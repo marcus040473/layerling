@@ -212,6 +212,25 @@ version on `shell-shelf`. Merge `shell-shelf` into `marcus`, never the other way
 Possible PRs to Stefan, only when Marcus says so: the Gridfinity floor (`shell-gridfinity-floor`), the two newer commits
 of `shell-stackable`, the stacking foot and lid, the lid stacking top.
 
+## G. Save asks before writing over a file changed elsewhere (29 November 2026)
+
+Marcus asked whether the demo could keep encrypted copies of designs on a web storage of his (10 GB) as a safety net
+after a crash. Decided **not to build that**: a crash or a lost connection is already covered (every change is saved in
+the browser, interim states every 10 minutes, the backup folder), the demo is static and has no server, and Marcus
+would become the operator of a storage for other people's files. SolidCraft solves "another computer" the same way as
+layerling: a design file in a folder the user syncs to their own cloud. Its maintainers closed their cloud PR.
+
+Built instead, on branch `ccr-6b711d13-vpndcx` (based on the fork's working state at Stefan's 1.181.0, **not** on
+Stefan's main, so cherry-pick the feature commit onto a fresh branch from Stefan's main before a PR):
+- `lylFileAccess.ts` remembers each linked design file's size and time of last change when it is opened or saved.
+  Ctrl+S into a file that something else has changed since (a second computer through a synced folder) does not write:
+  the status line says so, stays, and offers "Overwrite anyway" (`status.fileChangedElsewhere`,
+  `status.overwriteChangedFile`, 21 languages). A file that is gone or unreadable is saved as before.
+- Guide chapter 12 has a paragraph on it in 16 languages. Unit tests in `tests/unit/lylFileAccess.test.ts`.
+- Checked in Chromium with a stand-in file dialog: save, change the file's time, save (question, nothing written),
+  the button (written), and the same after opening a file through the import window.
+- No changelog or What's new entry (Stefan writes those). No PR text yet; Marcus has not asked for a PR.
+
 ## Status page
 
 Marcus's overview is a page on claude.ai that Copilot cannot reach. Do not try. Tell Marcus in German what you did, and
