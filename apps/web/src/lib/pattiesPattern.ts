@@ -1612,9 +1612,10 @@ function pegboardFigures(context: Context): PattiesLoop[] {
 /**
  * A motif: a ready figure or one's own, once in every place of a honeycomb lattice. Every second row may show it
  * the other way: mirrored left to right, as it stands after its turn, or on its head. Both keep the figure inside
- * the circle it is drawn in, so the bars stay as wide as they are.
+ * the circle it is drawn in, so the bars stay as wide as they are. Each figure comes as the list of its parts, which
+ * the plate keeps or leaves out together (pattiesPlan).
  */
-function motifFigures(context: Context): PattiesLoop[] {
+function motifFigures(context: Context): PattiesLoop[][] {
   const { settings, region } = context;
   const full = (context.pitch - settings.gap) / 2;
   const outlines = pattiesMotifOutlines(settings.motif, settings.motifLoops).map((loop) => turned(loop, (settings.turn * Math.PI) / 180));
@@ -1623,25 +1624,31 @@ function motifFigures(context: Context): PattiesLoop[] {
     : settings.alternate === "turn"
       ? outlines.map((loop) => turned(loop, Math.PI))
       : outlines;
-  const figures: PattiesLoop[] = [];
+  const figures: PattiesLoop[][] = [];
   for (const centre of staggeredCentres(context, Math.max(full * 2, 0), (context.pitch * Math.sqrt(3)) / 2)) {
     const k = context.shrink(centre.v - context.pitch / 2, centre.v + context.pitch / 2);
     const r = ((context.pitch - settings.gap * k) / 2) * bulgeScale(settings, region, centre.u, centre.v);
     if (r < MIN_FIGURE * k) continue;
-    const parts = (centre.odd ? others : outlines).map((outline) => placed(outline, centre.u, centre.v, r));
-    // A figure of several parts is kept whole or not at all: two toes of a paw without the paw are no figure.
-    const whole = parts.every((part) => part.every((p) =>
-      p.y >= region.minV - 1e-7 && p.y <= region.maxV + 1e-7 && (region.period !== null || (p.x >= region.minU - 1e-7 && p.x <= region.maxU + 1e-7))));
-    if (settings.cutEdge || whole) figures.push(...parts);
+    figures.push((centre.odd ? others : outlines).map((outline) => placed(outline, centre.u, centre.v, r)));
   }
   return figures;
 }
 
-function patternFigures(settings: PattiesSettings, region: Region, chord: number): PattiesLoop[] {
+/**
+ * The pattern's figures, each as the list of its parts: one loop for most patterns, a motif's several (a paw's pad
+ * and toes) for the motif.
+ */
+function patternFigures(settings: PattiesSettings, region: Region, chord: number): PattiesLoop[][] {
   // A pattern with measures of its own asks for neither a number of figures nor a bar.
   const context = latticeContext(pattiesPatternFixed(settings.pattern) ? { ...settings, count: 1, gap: PATTIES_MIN_GAP } : settings, region, chord);
   if (!context) return [];
-  switch (settings.pattern) {
+  if (settings.pattern === "motif") return motifFigures(context);
+  return plainFigures(settings.pattern, context).map((loop) => [loop]);
+}
+
+/** The figures of a pattern whose every figure is one loop. */
+function plainFigures(pattern: Exclude<PattiesPattern, "motif">, context: Context): PattiesLoop[] {
+  switch (pattern) {
     case "warp":
       return warpFigures(context);
     case "dots":
@@ -1668,8 +1675,6 @@ function patternFigures(settings: PattiesSettings, region: Region, chord: number
       return rayFigures(context);
     case "pegboard":
       return pegboardFigures(context);
-    case "motif":
-      return motifFigures(context);
   }
 }
 
@@ -2097,56 +2102,52 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
   let tooMany = false;
   const region = layout.region;
   if (region) {
+    // Each figure as the list of its parts: one loop, or a motif's several.
+    let groups: PattiesLoop[][] = [];
     let chord = CHORD;
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      figures = patternFigures(settings, region, chord);
-      const points = figures.reduce((sum, loop) => sum + loop.length, 0);
+      groups = patternFigures(settings, region, chord);
+      const points = groups.reduce((sum, group) => group.reduce((inner, loop) => inner + loop.length, sum), 0);
       if (points <= POINT_BUDGET) break;
       // Half as many points take an arc four times as coarse.
       chord = Math.min(0.4, chord * Math.max(2, (points / POINT_BUDGET) ** 2));
     }
-    if (figures.length > PATTIES_MAX_FIGURES) {
-      figures = [];
+    if (groups.reduce((sum, group) => sum + group.length, 0) > PATTIES_MAX_FIGURES) {
+      groups = [];
       tooMany = true;
     }
+    // Cutting at the edge takes from every part what reaches over it. Without the cut a figure is kept whole or not at
+    // all, at the box of the pattern as at the plate's own edge: two toes of a paw without the paw are no figure. Only
+    // the box checked the parts together, so a round or a star plate left out single toes and kept the rest.
+    const atEdge = (inside: (loop: PattiesLoop) => boolean, cut: (loop: PattiesLoop) => PattiesLoop[]) => {
+      groups = settings.cutEdge
+        ? groups.map((group) => group.flatMap((loop) => (inside(loop) ? [loop] : cut(loop))))
+        : groups.filter((group) => group.every(inside));
+    };
     // In pattern space the patterned ground is a box; round a full ring it has no left and right end.
     const inBox = (loop: PattiesLoop) => loop.every((p) =>
       p.y >= region.minV - 1e-7 && p.y <= region.maxV + 1e-7 && (region.period !== null || (p.x >= region.minU - 1e-7 && p.x <= region.maxU + 1e-7)));
-    if (settings.cutEdge) {
-      figures = figures.flatMap((loop) => {
-        if (inBox(loop)) return [loop];
-        const cut = clipLoopsToBox([loop], region.period !== null ? -Infinity : region.minU, region.period !== null ? Infinity : region.maxU, region.minV, region.maxV);
-        return keptPieces(cut, settings.gap);
-      });
-    } else {
-      figures = figures.filter(inBox);
-    }
-    figures = figures.map((loop) => carried(loop, layout));
+    atEdge(inBox, (loop) => keptPieces(clipLoopsToBox([loop], region.period !== null ? -Infinity : region.minU, region.period !== null ? Infinity : region.maxU, region.minV, region.maxV), settings.gap));
+    groups = groups.map((group) => group.map((loop) => carried(loop, layout)));
     if (layout.plateBox) {
       const box = layout.plateBox;
       const inside = (loop: PattiesLoop) => loop.every((p) => p.x >= box.minX && p.x <= box.maxX && p.y >= box.minY && p.y <= box.maxY);
-      figures = settings.cutEdge
-        ? figures.flatMap((loop) => (inside(loop) ? [loop] : keptPieces(clipLoopsToBox([loop], box.minX, box.maxX, box.minY, box.maxY), settings.gap)))
-        : figures.filter(inside);
+      atEdge(inside, (loop) => keptPieces(clipLoopsToBox([loop], box.minX, box.maxX, box.minY, box.maxY), settings.gap));
     }
     if (layout.plateEllipse) {
       const { a, b } = layout.plateEllipse;
       const inside = (loop: PattiesLoop) => loop.every((p) => (p.x * p.x) / (a * a) + (p.y * p.y) / (b * b) <= 1);
-      if (settings.cutEdge) {
-        const edge = ellipseLoop(a, b);
-        figures = figures.flatMap((loop) => {
-          if (inside(loop)) return [loop];
-          let pieces: PattiesLoop[] = [loop];
-          for (let i = 0; i < edge.length && pieces.length; i += 1) {
-            const p = edge[i], q = edge[(i + 1) % edge.length];
-            const nx = q.y - p.y, ny = -(q.x - p.x);
-            pieces = pieces.flatMap((piece) => clipPattiesLoop(piece, nx, ny, nx * p.x + ny * p.y));
-          }
-          return keptPieces(pieces, settings.gap);
-        });
-      } else {
-        figures = figures.filter(inside);
-      }
+      let edge: PattiesLoop | null = null;
+      atEdge(inside, (loop) => {
+        edge ??= ellipseLoop(a, b);
+        let pieces: PattiesLoop[] = [loop];
+        for (let i = 0; i < edge.length && pieces.length; i += 1) {
+          const p = edge[i], q = edge[(i + 1) % edge.length];
+          const nx = q.y - p.y, ny = -(q.x - p.x);
+          pieces = pieces.flatMap((piece) => clipPattiesLoop(piece, nx, ny, nx * p.x + ny * p.y));
+        }
+        return keptPieces(pieces, settings.gap);
+      });
     }
     if (layout.plateLoop) {
       const edge = layout.plateLoop;
@@ -2155,10 +2156,9 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
         const cut = clipPattiesLoopToEdge(loop, edge);
         return cut.length === 1 && cut[0].length === loop.length && cut[0].every((p, i) => p === loop[i]);
       };
-      figures = settings.cutEdge
-        ? figures.flatMap((loop) => (inside(loop) ? [loop] : keptPieces(clipPattiesLoopToEdge(loop, edge), settings.gap)))
-        : figures.filter(inside);
+      atEdge(inside, (loop) => keptPieces(clipPattiesLoopToEdge(loop, edge), settings.gap));
     }
+    figures = groups.flat();
   }
   const sx = layout.stretch.x * (safeWidth / layout.width);
   const sy = layout.stretch.y * (safeDepth / layout.depth);

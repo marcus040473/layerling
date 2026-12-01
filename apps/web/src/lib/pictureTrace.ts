@@ -634,9 +634,9 @@ function cutField(field: Float32Array, cover: Float32Array, width: number, heigh
 
 /**
  * A clicked area as a contour: the patch of pixels round the spot whose colour lies within `tolerance`
- * of the spot's (its 3 x 3 pixels' middle), joined side by side, its outer line only - a window with a
- * dot of other colour in it is the whole window. Null when the patch reaches the picture's edge: that is
- * the background, not an area of the object.
+ * of the spot's (its own, evened out with its 3 x 3 neighbours close to it), joined side by side, its
+ * outer line only - a window with a dot of other colour in it is the whole window. Null when the patch
+ * reaches the picture's edge: that is the background, not an area of the object.
  */
 function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: number): Contour | null {
   const cacheKey = `${area.id}:${area.x}:${area.y}:${tolerance.toFixed(3)}`;
@@ -646,14 +646,20 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
   const seedY = Math.floor(area.y / picture.scaleY);
   let contour: Contour | null = null;
   if (seedX >= 0 && seedY >= 0 && seedX < width && seedY < height) {
+    // The clicked pixel's own colour, evened out with those of its 3 x 3 neighbours that are close to it. A
+    // plain mean of all nine took the ground in too where the click lies on the area's edge: a white field on
+    // black, clicked on its corner pixel, sought a grey of four white and five black pixels that no pixel had.
+    const seedOffset = (seedY * width + seedX) * 4;
+    const own = [data[seedOffset], data[seedOffset + 1], data[seedOffset + 2]];
     const colour = [0, 0, 0];
     let counted = 0;
     for (let y = Math.max(0, seedY - 1); y <= Math.min(height - 1, seedY + 1); y += 1) {
       for (let x = Math.max(0, seedX - 1); x <= Math.min(width - 1, seedX + 1); x += 1) {
-        const offset = (y * width + x) * 4;
-        colour[0] += data[offset];
-        colour[1] += data[offset + 1];
-        colour[2] += data[offset + 2];
+        const index = y * width + x;
+        if (index !== seedY * width + seedX && (data[index * 4 + 3] < 128 || colourDistance(data, index, own) > tolerance)) continue;
+        colour[0] += data[index * 4];
+        colour[1] += data[index * 4 + 1];
+        colour[2] += data[index * 4 + 2];
         counted += 1;
       }
     }

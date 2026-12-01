@@ -99,3 +99,16 @@ describe("layer check: overhang places", () => {
   });
 });
 
+describe("layer check: a body sunk into the plate", () => {
+  it("reports a hollow body sunk into the plate once, with the area its walls take on the plate", async () => {
+    // A box 20 mm on each side with a closed cavity 10 mm on each side, sunk 8 mm: the cavity reaches 3 mm below the
+    // plate too. Its inward-facing walls are a piece of their own when the body is taken apart, which made a second
+    // finding with no area.
+    const result = await check((kernel, keep) => keep(keep(kernel.Manifold.difference(box(kernel, keep, [20, 20, 20], [0, 0, 0]), box(kernel, keep, [10, 10, 10], [5, 5, 5]))).translate([0, 0, -8])));
+    const inBed = result.findings.filter((finding) => finding.kind === "inBed");
+    expect(inBed).toHaveLength(1);
+    expect(inBed[0].value).toBeCloseTo(8, 6);
+    expect(inBed[0].areaMm2).toBeCloseTo(20 * 20 - 10 * 10, 6);
+  });
+});
+

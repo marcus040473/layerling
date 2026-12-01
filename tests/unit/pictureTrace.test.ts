@@ -282,6 +282,19 @@ describe("tracing a picture into points (Trace)", () => {
       expect(trace.rings.some((ring) => ring.source === "area")).toBe(false);
     });
 
+    it("takes an area clicked on its edge by the clicked pixel's own colour, not the mean with the ground beside it", () => {
+      // A white field on a black and on a transparent ground, clicked on the field's corner pixel (20, 20):
+      // its 3 x 3 pixels are four white and five of the ground, whose mean is a grey no pixel matched.
+      for (const ground of [BLACK, [0, 0, 0, 0] as [number, number, number, number]]) {
+        const field = picture(80, 80, (x, y) => (x >= 20 && x < 60 && y >= 20 && y < 60 ? WHITE : ground));
+        const { prepared, settings } = settingsFor(field);
+        const trace = tracePicture(prepared, { ...settings, areas: [{ id: "corner", x: 20.5, y: 20.5 }] });
+        expect(trace.rejected).toBeUndefined();
+        const taken = trace.rings.find((ring) => ring.key === "a:corner");
+        expect(area(outlinePoints(taken!.nodes))).toBeCloseTo(40 * 40, -2);
+      }
+    });
+
     it("takes an area in place of the hole that is the same patch, so the two do not cancel out", () => {
       const { prepared, settings } = settingsFor(toy, { holes: true });
       const trace = tracePicture(prepared, { ...settings, areas: [{ id: "logo", x: 45, y: 45 }] });

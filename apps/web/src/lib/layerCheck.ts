@@ -274,10 +274,16 @@ export function checkLayersOfSolid(
 
     // The whole first.
     if (z0 < -OVERHANG_PLATE_TOLERANCE) {
+      // The body's own section on the plate, with the cavities that reach that low taken out of it.
+      const onPlate = keep(up.slice(0));
       for (const piece of up.decompose().map(keep)) {
+        // A closed cavity comes apart as a piece of its own, its walls facing inward and its volume negative: it is
+        // part of the body around it, not a body that sits in the bed. Sunk with that body, it gave a second finding
+        // with no area.
+        if (!(piece.volume() > 0)) continue;
         const box = piece.boundingBox();
         if (box.min[2] >= -OVERHANG_PLATE_TOLERANCE) continue;
-        const cut = keep(piece.slice(0));
+        const cut = keep(keep(piece.slice(0)).intersect(onPlate));
         add({
           kind: "inBed", level: "problem", areaMm2: cut.area(), value: -box.min[2], unit: "mm",
           point: scenePoint((box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, 0),

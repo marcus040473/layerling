@@ -459,6 +459,32 @@ describe("Patties: bricks, triangles, diamonds, weave, herringbone, rays and mot
     expect(pattiesSettingsProblem({ motifLoops: "x" })).toBe(".motifLoops must be lists of numbers");
     expect(pattiesSettingsProblem({ motif: "dragon" })).toContain(".motif must be one of");
   });
+
+  it("keeps a motif of several parts whole or not at all on every plate when the edge does not cut", () => {
+    // A paw is a pad and four toes. Where the plate's own edge (a box, a circle, a star) left out only the toes that
+    // reach over it, a round plate showed paws without toes. With bars of 4 mm between the paws, the parts closer
+    // than 2 mm to each other are one paw's. (The fan is stretched to its size after, which does not keep the bars.)
+    for (const outline of PATTIES_OUTLINES.filter((one) => one !== "fan")) {
+      for (const layout of PATTIES_LAYOUTS) {
+        const label = `${outline} ${layout}`;
+        const { figures } = pattiesPlan(settingsFor("motif", { motif: "paw", outline, layout, count: 6, gap: 4, cutEdge: false }), 80, 80);
+        expect(figures.length, label).toBeGreaterThan(0);
+        const paw = figures.map((_, index) => index);
+        const root = (index: number): number => (paw[index] === index ? index : (paw[index] = root(paw[index])));
+        const boxes = figures.map(box);
+        for (let i = 0; i < figures.length; i += 1) {
+          for (let j = i + 1; j < figures.length; j += 1) {
+            const a = boxes[i], b = boxes[j];
+            if (a.minX > b.maxX + 2 || b.minX > a.maxX + 2 || a.minY > b.maxY + 2 || b.minY > a.maxY + 2) continue;
+            if (loopDistance(figures[i], figures[j]) < 2) paw[root(i)] = root(j);
+          }
+        }
+        const parts = new Map<number, number>();
+        figures.forEach((_, index) => parts.set(root(index), (parts.get(root(index)) ?? 0) + 1));
+        expect([...parts.values()].filter((count) => count !== 5), label).toEqual([]);
+      }
+    }
+  });
 });
 
 describe("Patties: the fan for a vessel", () => {

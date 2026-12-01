@@ -315,6 +315,27 @@ describe("making a mesh exact", () => {
     }
   });
 
+  it("lets a kernel that ran out of memory while drawing an ellipse reach the worker, not draw the edge another way", () => {
+    // The slanted cut of a cylinder is an ellipse. A memory fault from the kernel there was caught like an arc it
+    // would not make, and the work went on in a kernel whose memory is not to be trusted.
+    const mesh = cad.tessellate(parts.obliqueCut(), COARSE);
+    let arcs = 0;
+    const faulty = new Proxy(cad, {
+      get(target, key, receiver) {
+        if (key === "makeEllipseArc") {
+          return () => {
+            arcs += 1;
+            throw new Error("makeEllipseArc: memory access out of bounds");
+          };
+        }
+        const value = Reflect.get(target, key, receiver);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    expect(() => exactSolidFromMesh(faulty, mesh.positions, mesh.indices)).toThrow(/memory access out of bounds/);
+    expect(arcs).toBe(1);
+  });
+
   it("gives up on a mesh that is not closed", () => {
     const mesh = cad.tessellate(parts.plateWithHole(), COARSE);
     // Without its last triangles the mesh has a hole in its surface.
