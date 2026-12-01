@@ -94,7 +94,20 @@ export type TransformDragState = {
   rotationWheelSnapDegrees?: number;
   wheelCenter?: RotationWheelView;
   hasMoved?: boolean;
+  /** The height a drag on a height handle last gave the shapes (heightDragHasNewHeight). */
+  lastFrameHeight?: number;
 };
+
+/**
+ * Whether a drag on a height handle has a height to give that it did not give last time, which is then remembered.
+ * The pointer moves many times within one step of the grid, and every time a tilted import was baked anew: a new mesh
+ * with the same numbers, for which the viewport built its geometry and search tree again.
+ */
+export function heightDragHasNewHeight(transform: Pick<TransformDragState, "lastFrameHeight">, nextFrameHeight: number) {
+  if (transform.lastFrameHeight === nextFrameHeight) return false;
+  transform.lastFrameHeight = nextFrameHeight;
+  return true;
+}
 
 export type TransformDragItem = {
   id: string;
@@ -184,6 +197,26 @@ export function patchWithPreservedWorldYEdge(shape: WorkplaneShape, patch: Parti
   return {
     ...patch,
     elevation: cleanNearZero(clamp((draftShape.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+  };
+}
+
+/**
+ * Alt+Enter on a size (Discussion #2000): the body grows round its middle in all three directions. Keeping only the
+ * bottom edge made a hole lying on its side climb as it got wider.
+ */
+export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  const startFrame = selectionFrameForShapes([shape], [shape.id]);
+  const draftShape = { ...shape, ...patch };
+  const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
+  if (!startFrame || !draftFrame) {
+    return patch;
+  }
+  const delta = startFrame.center.clone().sub(draftFrame.center);
+  return {
+    ...patch,
+    x: cleanNearZero(draftShape.x + delta.x, 0.0005),
+    z: cleanNearZero(draftShape.z + delta.z, 0.0005),
+    elevation: cleanNearZero(clamp((draftShape.elevation ?? 0) + delta.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
   };
 }
 

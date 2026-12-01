@@ -1,19 +1,19 @@
 ---
 title: 用 AI 建模（MCP）
-summary: Gemini、Claude 或 Codex 等 AI 助手如何在已開啟的編輯器中建立與修改形狀、把形狀群組起來，並為檢視畫面拍照。
+summary: Antigravity、Claude 或 Codex 等 AI 助手如何在已開啟的編輯器中建立與修改形狀、把形狀群組起來，並為檢視畫面拍照。
 ---
 
-layerling 內建 MCP 伺服器。MCP 是一種標準，讓 AI 助手能使用其他程式中的工具。透過它，Gemini、Claude 或 Codex 等 AI 用戶端能看到已開啟的編輯器分頁並在其中工作：建立形狀、修改尺寸、群組、切割、為邊做圓角、讀取場景，以及為檢視畫面拍照。你描述零件，AI 負責建立，你在旁邊觀看，隨時都能接手。
+layerling 內建 MCP 伺服器。MCP 是一種標準，讓 AI 助手能使用其他程式中的工具。透過它，Antigravity、Claude 或 Codex 等 AI 用戶端能看到已開啟的編輯器分頁並在其中工作：建立形狀、修改尺寸、群組、切割、為邊做圓角、讀取場景，以及為檢視畫面拍照。你描述零件，AI 負責建立，你在旁邊觀看，隨時都能接手。
 
 AI 用戶端與編輯器之間的橋接**在你自己的電腦上本機執行**。但請留意：AI 讀取的內容，也就是場景與檢視畫面圖片，會像其他任何輸入一樣，傳送到你的 AI 用戶端供應商。
 
 > **重要：** MCP 橋接只存在於你在自己電腦上啟動的開發伺服器。在 layerling.com 以及採用靜態主機代管的安裝中，它是關閉的。自行架設的副本（例如 NAS 上的 Docker 映像檔）可以用存取權杖開啟；參見下文「NAS 或伺服器上的副本」。
 
+> **最簡單的方法：讓你的 AI 來做。**把這個專案的網址 `https://github.com/henmedia/layerling` 交給你的 AI 助理，然後寫：「我想透過 layerling 的 MCP 伺服器和你一起建立 3D 模型。請在我的電腦上把一切設定好。」它會下載並安裝 layerling，自己連上 MCP 伺服器，準備好後告訴你。這需要一個能在你電腦上工作的 AI，例如 Claude 應用程式的 Code 分頁、Claude Code、Codex、Antigravity 或 Grok Build；瀏覽器裡的聊天無法安裝任何東西。如果不成功，請依照下面的步驟操作。
+
 ## 新手逐步指南
 
 你不需要懂任何程式設計。
-
-**最簡單的方法：**把專案網址 `https://github.com/henmedia/layerling` 交給你喜歡的 AI，並請它：「在我的電腦上設定好 layerling，讓我能透過它的 MCP 伺服器和你一起建立 3D 模型。」它會自己下載並安裝所有東西，完成後告訴你。這需要一個能在你電腦上工作的 AI，例如 Claude 應用程式的 Code 分頁、Codex、Antigravity 或 Gemini CLI。瀏覽器裡的聊天做不到，因為它無法在你的電腦上安裝任何東西。
 
 **或者自己動手，在 Windows 上使用 Claude 應用程式，分五步：**
 
@@ -47,6 +47,8 @@ curl -fsSL https://raw.githubusercontent.com/henmedia/layerling/main/scripts/mac
 
 ## 設定
 
+請先試試本章開頭最簡單的方法：把專案網址交給你的 AI，讓它把一切設定好。下面的步驟用於手動設定，或在那樣不成功時使用。
+
 1. 從 [GitHub](https://github.com/henmedia/layerling) 取得 layerling，並在專案資料夾中以 `npm run dev` 啟動。必須安裝 Node.js。在 Windows 上，README 中的快速開始指令會幫你處理。
 2. 開啟一個編輯器分頁，例如 `http://127.0.0.1:3000/?editor=1`。也可以交給 AI：沒有編輯器開啟時，第一個需要編輯器的工具會啟動瀏覽器並開啟編輯器，然後等待它連線。這對你自己電腦上的 layerling 有效；NAS 或伺服器上的副本則需要你自行開啟編輯器。若要關閉這個行為，請為 MCP 伺服器設定 `LAYERLING_MCP_OPEN_EDITOR=0`。
 3. 把你的 AI 用戶端連線到 MCP 伺服器。用戶端會自行以 `node scripts/layerling-mcp-server.mjs` 啟動它。
@@ -63,9 +65,13 @@ Claude Desktop 不會讀取專案檔案。要在它自己的設定中加入伺�
 
 把 `docs/skills/layerling-mcp-skill` 的技能複製到 Codex 的技能資料夾，參考 `docs/mcp/codex-config.example.toml` 把伺服器寫進 Codex 設定，然後重新啟動 Codex。
 
-### Gemini & Antigravity
+### Antigravity
 
-Antigravity 會自動找到 `.agents/skills/layerling-mcp-skill` 中的工作區技能。使用 Gemini CLI 時，把 `docs/skills/layerling-mcp-skill` 的技能複製到全域技能資料夾（`~/.gemini/skills/`），參考 `docs/mcp/gemini-config.example.json` 把伺服器加入設定，然後重新啟動用戶端。
+Google Antigravity（應用程式，以及命令列工具 `agy`）會自動在專案資料夾的 `.agents/skills/layerling-mcp-skill` 中找到技能。伺服器要寫入 Antigravity 的全域設定 `~/.gemini/config/mcp_config.json`（在應用程式中位於 Customizations › Installed › MCP Servers），以 `docs/mcp/antigravity-config.example.json` 為範本，並填入指令碼在你電腦上的絕對路徑；Antigravity 不會讀取專案資料夾裡的伺服器檔案。接著開始新的對話；如果工具沒有出現，請重新啟動 Antigravity。自 2026 年 6 月起，Gemini CLI 已無法再用於個人 Google 帳號，由 Antigravity 取代。
+
+### Grok Build
+
+Grok Build 是 xAI 的命令列工具（`grok`），它也會讀取專案裡的 `.mcp.json`：在 layerling 資料夾中啟動它，伺服器就已接好。在其他位置，用 `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` 加入，並換成你電腦上的完整路徑。網頁上、其應用程式裡或 X 上的 Grok 聊天做不到這一點，因為它無法在你的電腦上啟動任何程式。我們自己還沒有試過 Grok Build。
 
 各用戶端的詳細說明見 [GitHub 上的 README](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill)。
 
@@ -90,6 +96,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_hide_others` | 隱藏選取或指定物件以外的所有內容，只佔一步復原 |
 | `layerling_delete_objects` | 刪除物件 |
 | `layerling_move_object` | 把物件移到物件清單中的另一個位置 |
+| `layerling_shape_settings` | 提供一種或多種形狀的設定項目及其單位和限制；AI 在設定之前先查詢 |
 | `layerling_create_shape` | 建立形狀：方塊、圓柱、文字（也能彎曲）、螺紋、齒輪、草圖實體，以及其他所有形狀 |
 | `layerling_import_file` | 像匯入視窗一樣匯入檔案：彩色 OBJ 或 3MF 會依顏色各成一個實體，含多個物件的 3MF 則依物件各成一個實體 |
 | `layerling_add_font` | 為文字新增自訂字型，支援 TrueType、OpenType 或 WOFF 檔案；字型會留在瀏覽器中，設計只保留用到的字母 |
@@ -130,7 +137,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_apply_edge_treatment` | 對選定的邊倒角或圓角 |
 | `layerling_change_edge_treatment` | 給已有的倒角或圓角換一個尺寸；較新的會重新套用 |
 | `layerling_hollow_object` | 以均勻壁厚抽殼實體 |
-| `layerling_cut_out` | 從一個實體中挖出另一個實體使兩者配合：零件保留，依間隙放大的副本從另一個實體中減去 |
+| `layerling_cut_out` | 從一個實體中挖出另一個實體使兩者配合：零件保留，依間隙放大的副本從另一個實體中減去；使用 `keepBoth` 時零件作為切割形狀，實體在原位切成兩部分 |
 | `layerling_punch` | 沿 x、y 或 z 把一個實體的輪廓筆直沖穿另一個實體；沖頭保留，且不必接觸它 |
 | `layerling_offset_object` | 移動實體的所有面以得到配合間隙：放大或縮小實體，或把放大的副本作為孔加入，或只移動側面 |
 | `layerling_list_faces` | 列出精確實體的面 |
@@ -187,6 +194,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_export_section_svg` | 以 1:1 的 SVG 回傳剖切平面上的輪廓，所用實體與匯出時相同 |
 | `layerling_sketch_from_section` | 用剖切平面上的輪廓建立一個位於切口上的草圖：在編輯器中開啟以便修改，或立即建構為指定高度的實體 |
 | `layerling_sketch_from_face` | 用物件某個平整側面的輪廓（包括其中的孔）建立一個位於該側面上的草圖：在編輯器中開啟以便修改，或立即建構為指定高度的實體 |
+| `layerling_sketch_from_outline` | 用整個物件垂直投影到目前工作平面上的輪廓建立位於該平面上的草圖：在編輯器中開啟以便修改，或直接依給定高度產生實體 |
 | `layerling_export_drawing` | 製作「2D」匯出的工程圖：在 ISO 圖紙上以 1:1 繪出三個視圖，標註整體尺寸並附圓孔表格，可輸出 SVG 文字或 PDF |
 | `layerling_export_mesh` | 寫出匯出視窗的檔案，可為 STL、3MF、OBJ、SVG（俯視、底面輪廓、可見邊或目前視圖的線條）或用於雷射切割的 DXF，所用實體相同；可寫到這台電腦上的路徑，或以 base64 回傳 |
 | `layerling_save_project` | 把整個可編輯設計儲存成 .lyl 檔，寫到執行 MCP 伺服器的那台電腦上的路徑，不會跳出對話方塊；既有檔案只有在指定 `overwrite` 時才會被取代，寫入時會先經過暫存檔，而編輯器中 Ctrl+S 的目標維持不變 |
