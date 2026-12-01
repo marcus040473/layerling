@@ -257,6 +257,8 @@ export function readSvg(text) {
     const [, close, tagRaw, attrText, selfClose] = m
     const tag = tagRaw.toLowerCase().replace(/^svg:/, '')
     if (close) {
+      // Every element opened without `/>` pushed one transform (or counted one skipped level), so a closing tag
+      // takes back exactly that one.
       if (skipDepth > 0) skipDepth--
       else if (stack.length > 1) stack.pop()
       continue
@@ -287,6 +289,10 @@ export function readSvg(text) {
     }
     if (shapes) {
       for (const sh of shapes) raw.push({ ...sh, m: m2 })
+      // A shape written with a closing tag (`<path ...></path>`, often with a <title> inside) holds a place on the
+      // stack like any other element, so that its closing tag pops that place and not the enclosing group's
+      // transform: before, the second path in `<g transform="scale(2)">` came in at half its size.
+      if (!selfClose) stack.push(m2)
       continue
     }
     // Group or unknown container: its transform applies to everything inside it.

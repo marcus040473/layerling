@@ -4,7 +4,7 @@ import { meshForShape } from "@/lib/editorMeshCore";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { analyzeTriangleSoup } from "@/lib/svgImport";
-import { svgToProfile, svgToSection } from "@/lib/vase/svg-import.mjs";
+import { readSvg, svgToProfile, svgToSection } from "@/lib/vase/svg-import.mjs";
 import { meshToProfile } from "@/lib/vase/vase-import.mjs";
 import { findObject, outlineObject, photoProfile } from "@/lib/vase/vase-photo.mjs";
 import { edgePath, snapToEdge } from "@/lib/pictureEdgePath";
@@ -71,6 +71,33 @@ describe("drawing a vase", () => {
     // A star's points do not reach the frame's corners: its box is smaller than 90 mm one way.
     expect(Math.min(star.width, star.depth)).toBeLessThan(90);
     expect(closed(star)).toBe(true);
+  });
+
+  it("keeps a group's transform for every shape in it, whether the shapes close with `/>` or a closing tag", () => {
+    // Two squares of 10 user units in a group scaled by 2: each comes in 20 mm wide. Before, `</path>` and `</rect>`
+    // took back the group's transform, and the second shape came in at half its size.
+    const size = (shape: string) => {
+      const { paths } = readSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><g transform="scale(2)">${shape}${shape}</g></svg>`);
+      return paths.map((path: { start: number[]; segs: Array<{ p: number[] }> }) => {
+        const xs = [path.start[0], ...path.segs.map((seg) => seg.p[0])];
+        return Math.max(...xs) - Math.min(...xs);
+      });
+    };
+    for (const shape of [
+      `<path d="M0 0 H10 V10 H0 Z"/>`,
+      `<path d="M0 0 H10 V10 H0 Z"></path>`,
+      `<path d="M0 0 H10 V10 H0 Z"><title>a square</title></path>`,
+      `<rect width="10" height="10"></rect>`,
+      `<polygon points="0,0 10,0 10,10 0,10"></polygon>`,
+    ]) {
+      const widths = size(shape);
+      expect(widths, shape).toHaveLength(2);
+      for (const width of widths) expect(width, shape).toBeCloseTo(20, 6);
+    }
+    // After the group the transform is gone again: a shape behind it keeps its own size.
+    const { paths } = readSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><g transform="scale(2)"><path d="M0 0 H10 V10 H0 Z"></path></g><path d="M0 0 H10 V10 H0 Z"></path></svg>`);
+    const xs = [paths[1].start[0], ...paths[1].segs.map((seg: { p: number[] }) => seg.p[0])];
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(10, 6);
   });
 
   it("takes height and diameter from the drawing into the frame, legs moulded on below", () => {

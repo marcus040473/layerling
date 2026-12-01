@@ -70,18 +70,37 @@ function bridge(poly, hole, pts) {
   }
   if (bestEdge < 0) throw new Error('Loch liegt nicht im Vieleck')
   const ea = poly[bestEdge], eb = poly[(bestEdge + 1) % poly.length]
-  let P = pts[ea][0] > pts[eb][0] ? bestEdge : (bestEdge + 1) % poly.length
   const I = [bestX, M[1]]
-  // If border points lie in the triangle M-I-P, take the one with the smallest angle to the ray.
-  const tri = [M, I, pts[poly[P]]]
-  const ccwTri = cross(tri[0], tri[1], tri[2]) >= 0 ? tri : [tri[0], tri[2], tri[1]]
-  let bestAngle = Infinity
-  for (let k = 0; k < poly.length; k++) {
-    const q = pts[poly[k]]
-    if (k === P || q[0] < M[0]) continue
-    if (!inTriangle(q, ccwTri[0], ccwTri[1], ccwTri[2])) continue
-    const ang = Math.abs(Math.atan2(q[1] - M[1], q[0] - M[0]))
-    if (ang < bestAngle) { bestAngle = ang; P = k }
+  // The ray can end exactly on a corner of the border: holes laid out mirror-symmetrically, as the windows between
+  // two, four or six spokes of a lampshade's carrier are, put a corner of one window exactly level with the rightmost
+  // point of its mirror image. That corner is then in plain sight and is the bridge's end. The edge's other end, which
+  // the rule below takes otherwise, need not be: the corner's other edge can stand between it and M, the bridge to it
+  // crosses the border, and the ear clipping comes up short. Only a corner exactly on the ray counts; one a rounding
+  // error off it leaves a proper triangle M-I-P, which the search below handles as it always did.
+  const onRay = (k) => pts[poly[k]][1] === M[1]
+  const next = (bestEdge + 1) % poly.length
+  const corner = onRay(bestEdge) ? bestEdge : onRay(next) ? next : -1
+  let P = corner >= 0 ? corner : pts[ea][0] > pts[eb][0] ? bestEdge : next
+  if (corner >= 0) {
+    // The triangle M-I-P has shrunk to a line, so the search below would take any corner on the ray, even one beyond
+    // P. Nothing crosses the ray before P, but a corner whose edges both go down from it can touch the ray on the way
+    // without counting as a crossing above: the nearest corner on the ray is the one in sight.
+    for (let k = 0; k < poly.length; k++) {
+      const q = pts[poly[k]]
+      if (onRay(k) && q[0] >= M[0] && q[0] < pts[poly[P]][0]) P = k
+    }
+  } else {
+    // If border points lie in the triangle M-I-P, take the one with the smallest angle to the ray.
+    const tri = [M, I, pts[poly[P]]]
+    const ccwTri = cross(tri[0], tri[1], tri[2]) >= 0 ? tri : [tri[0], tri[2], tri[1]]
+    let bestAngle = Infinity
+    for (let k = 0; k < poly.length; k++) {
+      const q = pts[poly[k]]
+      if (k === P || q[0] < M[0]) continue
+      if (!inTriangle(q, ccwTri[0], ccwTri[1], ccwTri[2])) continue
+      const ang = Math.abs(Math.atan2(q[1] - M[1], q[0] - M[0]))
+      if (ang < bestAngle) { bestAngle = ang; P = k }
+    }
   }
   // If the point occurs more than once (the end of an earlier bridge), take the occurrence whose
   // angle holds the new bridge - otherwise it would cross the old one.

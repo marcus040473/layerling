@@ -66,6 +66,22 @@ describe("a lampshade's carrier", () => {
     expect(undersideArea(buildVase({ ...shade, lampSpokes: 3, lampRing: 20 }))).toBeGreaterThan(undersideArea(buildVase({ ...shade, lampSpokes: 3 })));
   }, 60000);
 
+  it("closes its plate where a window's corner lies exactly level with the rightmost point of its mirror image", () => {
+    // Two, four or six spokes lay the windows out mirror-symmetrically; for these settings the ray from one window's
+    // rightmost point ended exactly on a corner of another, the bridge went to the wrong end of that edge, and the
+    // plate failed with "a hole in the floor lies too close to the rim".
+    const settings = [
+      { profile: "schirmKegel", height: 220, diameter: 160, wall: 0.8, lampSpokes: 4, lampSpokeWidth: 8 },
+      { profile: "schirmKegel", height: 160, diameter: 160, wall: 1.2, lampSpokes: 6, lampSpokeWidth: 4 },
+      { profile: "schirmTrommel", height: 160, diameter: 220, wall: 1.2, lampSpokes: 2, lampSpokeWidth: 8 },
+    ];
+    for (const setting of settings) {
+      const mesh = buildVase({ ...shade, ...setting });
+      expect(openEdges(mesh), JSON.stringify(setting)).toBe(0);
+      expect(mesh.floor.drains, JSON.stringify(setting)).toHaveLength(1 + setting.lampSpokes);
+    }
+  }, 60000);
+
   it("follows a cross-section with corners, a standing lamp's hollow foot and a socket of one's own size", () => {
     expect(openEdges(buildVase({ ...shade, lampSpokes: 4, section: "vieleck", polySides: 6 }))).toBe(0);
     expect(openEdges(buildVase({ ...shade, lampSpokes: 3, lamp: "stehend", footHeight: 12 }))).toBe(0);
