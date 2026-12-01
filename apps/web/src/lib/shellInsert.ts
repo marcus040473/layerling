@@ -17,8 +17,9 @@ import type { ManifoldSolid } from "@/lib/editorMeshCore";
  *
  * Without dividers the insert is a plain tray (Discussion #2193): the plate and the wall of its own round it, nothing
  * else, as high as it is set or up to where a lid's lip begins. In a box with a shelf ledge the tray rests on the ledge
- * instead of the floor, so there is room under it; it is then no wider than the box is open at any height above the
- * ledge, and so goes in past ledges further up as well.
+ * instead of the floor, so there is room under it. Like the insert it is at every height no wider than the box is open
+ * there and anywhere above, looked at a millimetre at a time, and so goes in past ledges further up as well; over such
+ * a ledge, which it never has to pass, it is as wide as the box again.
  *
  * A box open at one side as well as the top (Discussion #2221) gets its tray as a drawer: the tray's own wall stands in
  * the open side, the play behind the box's face, and the tray is pulled out there. Such a tray can carry a knob or a
@@ -202,12 +203,22 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     const rimTop = Math.min(wallTop, Math.round((top - lidRoom) * 1000) / 1000);
     const rimmed = wall > 0 && rimTop - floor - plate >= MIN_INSERT_WALL_HEIGHT;
     if (rimmed && rimTop < wallTop - 0.05) steps.add(rimTop);
+    // A tray is cut a millimetre at a time over its plate, so that no ledge it passes on its way in falls between two of
+    // its heights. Each slab is then as wide as the box is open from its own foot up and no narrower: the narrowest
+    // section anywhere over the plate, given to every slab, made a box 60 x 60 x 40 with a floor edge rounded 8 mm hold a
+    // tray 49.35 mm wide instead of 55.5, and one 47.0 to 49.4 mm wide as the box was 40 to 40.75 mm high.
+    if (plain) {
+      for (let z = wallTop - TRAY_WAY_STEP; z > floor + plate + 0.05; z -= TRAY_WAY_STEP) {
+        const height = Math.round(z * 1000) / 1000;
+        if ([...steps].every((step) => Math.abs(step - height) > 0.1)) steps.add(height);
+      }
+    }
     const heights = [...steps].sort((a, b) => b - a);
     // From the rim down: what is open at a height and at every height above it, so what goes down into the box.
     let free = atRim;
     if (wallTop < rim) free = keep(free.intersect(openingAt(wallTop - FOUND)));
-    // A tray that rests on a ledge passes every ledge above it on its way in: the whole way down is looked at.
-    if (plain) for (let z = rim - TRAY_WAY_STEP; z > floor + plate; z -= TRAY_WAY_STEP) free = keep(free.intersect(openingAt(z)));
+    // Above its top a tray passes the room a lid's lip takes as a whole, every slab of it: that way is looked at too.
+    if (plain) for (let z = rim - TRAY_WAY_STEP; z > wallTop; z -= TRAY_WAY_STEP) free = keep(free.intersect(openingAt(z)));
     const levels: { z: number; free: CrossSection }[] = [];
     for (const z of heights) {
       free = keep(free.intersect(openingAt(z)));
@@ -217,15 +228,23 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     const slabs: ManifoldSolid[] = [];
     const outlines: { low: number; outline: CrossSection }[] = [];
     const prism = (area: CrossSection, low: number, high: number) => keep(keep(area.extrude(high - low)).translate([0, 0, low]));
+    const shrunk = levels.map((level) => keep(level.free.offset(-play, "Round", 2, 48)));
     levels.forEach((level, index) => {
       const upper = index === 0 ? wallTop : levels[index - 1].z;
       const lowest = index === levels.length - 1;
-      const outline = keep(level.free.offset(-play, "Round", 2, 48));
+      const outline = shrunk[index];
       if (outline.area() < MIN_AREA) return;
       // The lowest slab stands on the floor itself; the others reach a little into the one below.
       const low = lowest ? floor : level.z - BITE;
       // Above the plate: the dividers, and round them the insert's own wall, a ring along its outline, as far up as it goes.
-      const ring = rimmed && upper <= rimTop + 1e-6 ? keep(outline.subtract(keep(outline.offset(-wall, "Miter", 2, 48)))) : null;
+      // Where the box widens upwards (a wall that leans, a rounded floor edge, a ledge passed below) the slab under it is
+      // narrower, and a ring a wall thick could miss the one under it and the wall above fall away. It reaches in then
+      // until it stands half a wall on that ring, so the wall stays one piece however far apart two outlines lie; where
+      // they lie closer than that it is a wall thick as it is.
+      const under = lowest ? null : shrunk[index + 1];
+      const inside = keep(outline.offset(-wall, "Miter", 2, 48));
+      const hole = under && under.area() >= MIN_AREA ? keep(inside.intersect(keep(under.offset(-wall / 2, "Miter", 2, 48)))) : inside;
+      const ring = rimmed && upper <= rimTop + 1e-6 ? keep(outline.subtract(hole)) : null;
       const standing = section ? keep(outline.intersect(section)) : null;
       const area = upper <= floor + plate + 1e-6 ? outline : ring && standing ? keep(standing.add(ring)) : ring ?? standing;
       if (!area || area.area() < 0.01) return;
@@ -247,8 +266,13 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         if (!side) return { error: "knobClosed" };
         knobSize = shellInsertKnobSize(options.knobSize, wallTop - floor);
         if (knobSize <= 0) return { error: "knobNoRoom" };
-        const along = side === "front" || side === "back" ? own.max[0] - own.min[0] : own.max[1] - own.min[1];
         const half = knobSize / 2;
+        // How long the tray's front is where a grip bar stands on it, either way from the knob's middle: taken from the
+        // slab under the bar's lower edge, which is no wider than the box is open anywhere above, the play less.
+        const frontways = side === "front" || side === "back" ? 0 : 1;
+        const centre = (own.min[frontways] + own.max[frontways]) / 2;
+        const foot = (outlines.find((entry) => entry.low <= middle - half) ?? outlines[outlines.length - 1]).outline.bounds();
+        const along = 2 * Math.min(centre - foot.min[frontways], foot.max[frontways] - centre);
         const neck = knobNeck(knobSize);
         const reachOut = shellInsertKnobReach(knobSize);
         // Reaching into the tray's wall, so the two are one body; no further than the wall is thick.
@@ -258,8 +282,12 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         const profile: [number, number][] = [[0, -root], [neck, -root], [neck, 0], [half, half - neck], [half, reachOut - KNOB_CHAMFER], [half - KNOB_CHAMFER, reachOut], [0, reachOut]];
         let body: ManifoldSolid;
         if (options.knob === "bar") {
-          // A bar: the whole section, both halves, drawn out along the wall. It leaves the corners of the tray free.
-          const width = Math.max(knobSize, Math.min(knobSize * KNOB_BAR_WIDTH, along - 2 * (wall + 2)));
+          // A bar: the whole section, both halves, drawn out along the wall. It leaves the corners of the tray free where
+          // the front is long enough, and is as wide as it is high where it is not; never wider than the front itself. It
+          // is that wide right at the tray's wall, which stands the play behind the box's face, between the ends of the
+          // box's side walls: a bar 16 mm high on a tray 11.5 mm wide (a box 16 mm wide) reached 2.25 mm into each of
+          // them there, and the drawer did not close.
+          const width = Math.min(along, Math.max(knobSize, Math.min(knobSize * KNOB_BAR_WIDTH, along - 2 * (wall + 2))));
           const whole = keep(new runtime.CrossSection([[...profile.map(([across, out]) => [out, across] as [number, number]), ...profile.slice(1, -1).reverse().map(([across, out]) => [out, -across] as [number, number])].reverse()], "Positive"));
           // Drawn out along z, then turned so that it runs along x, stands up along y and points out along +z.
           body = keep(keep(keep(whole.extrude(width)).translate([0, 0, -width / 2])).rotate([0, -90, 0]));

@@ -1,4 +1,7 @@
 import { MAX_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, type ShellInsertKnobKind } from "@/lib/shellInsert";
+import { shellOpenSides } from "@/lib/shellLimits";
+import { shellShelfEntry } from "@/lib/shellShelfLimits";
+import type { ShellOpenings, ShellSide } from "@/types/layerling";
 import { DEFAULT_GRIDFINITY_DIVIDER_THICKNESS, GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_DRAWER_CLEARANCE, GRIDFINITY_FLOOR, GRIDFINITY_GRID, MAX_GRIDFINITY_DIVIDER_THICKNESS, MAX_GRIDFINITY_LARGE_PLATE_UNITS, MIN_GRIDFINITY_DIVIDER_HEIGHT, MIN_GRIDFINITY_DIVIDER_THICKNESS } from "@/lib/gridfinityGeometry";
 
 /* What the Gridfinity floor, the fit to the grid and the dividers of a hollowed box offer; no kernel in here, so the panel can use it. */
@@ -155,6 +158,43 @@ export function normalizeShellDividers(value: unknown): ShellDividers | null {
 export function shellDividerCount(dividers: Pick<ShellDividers, "x" | "z" | "manual" | "walls"> | null | undefined) {
   if (!dividers) return 0;
   return dividers.manual ? dividers.walls?.length ?? 0 : dividers.x + dividers.z;
+}
+
+/**
+ * Whether a loose tray can carry a knob or a grip bar (Discussion #2221): only in a box open at the top and at an upright
+ * side as well, where the tray is a drawer pulled out at that side. Closed all round, the knob would stand in the box's
+ * wall. The Hollow panel shows the knob's switches only then.
+ */
+export function shellTrayKnobOffered(sides: readonly ShellSide[]) {
+  return sides.includes("top") && sides.some((side) => side !== "top" && side !== "bottom");
+}
+
+/** The Hollow panel's settings that depend on which sides of the box are open. */
+export type ShellOpeningsSettings = { openings: ShellOpenings; stack?: number; gridCells?: number; gridFit?: boolean; dividers?: ShellDividers | null; shelf?: number };
+
+/**
+ * The Hollow panel's settings once the open sides are set to `openings`. Stacking, the Gridfinity floor and the dividers
+ * are only for a box with the top as its one open side; a loose tray without dividers stays for a box open at one upright
+ * side as well, where it is a drawer (Discussion #2221). What the panel then no longer offers goes too, as its switches
+ * are hidden and it could not be switched off again: the shelf ledge where its plates have no way in (open at the top
+ * and a side, say: #1663, #2188), which the kernel refuses, and the tray's knob or grip bar where no upright side is
+ * open, which made the tray fail as `knobClosed`.
+ */
+export function shellSettingsForOpenings<T extends ShellOpeningsSettings>(current: T, openings: ShellOpenings): T {
+  const sides = shellOpenSides(openings);
+  const topOnly = sides.length === 1 && sides[0] === "top";
+  const drawer = sides.length === 2 && sides.includes("top") && !sides.includes("bottom") && current.dividers?.insert === true && shellDividerCount(current.dividers) === 0;
+  const tray: ShellDividers | null = drawer && current.dividers ? { x: 0, z: 0, insert: true, ...(current.dividers.insertPlay !== undefined ? { insertPlay: current.dividers.insertPlay } : {}), ...(current.dividers.height !== undefined ? { height: current.dividers.height } : {}), ...(current.dividers.insertKnob ? { insertKnob: current.dividers.insertKnob } : {}), ...(current.dividers.insertKnobSize !== undefined ? { insertKnobSize: current.dividers.insertKnobSize } : {}) } : null;
+  const kept = topOnly ? current.dividers : tray;
+  // The knob's size stays, as when the knob is switched off in the panel: it comes back with the knob.
+  const knobless = kept?.insertKnob && !shellTrayKnobOffered(sides) ? (({ insertKnob: _knob, ...rest }) => rest)(kept) : kept;
+  return {
+    ...current,
+    openings,
+    ...(topOnly ? {} : { stack: 0, gridCells: 0, gridFit: false }),
+    ...(knobless !== current.dividers ? { dividers: knobless } : {}),
+    ...((current.shelf ?? 0) > 0 && shellShelfEntry(sides) === null ? { shelf: 0 } : {}),
+  };
 }
 
 /** A list in the tool's settings as it was sent (walls, scoops, pockets): the list itself, or the text of one; anything else is no list. */

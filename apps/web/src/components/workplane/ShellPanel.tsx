@@ -13,7 +13,7 @@ import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { SHELL_STACK_GRIP_AT_MAX, SHELL_STACK_GRIP_HEIGHT_MAX, SHELL_STACK_GRIP_HEIGHT_MIN, SHELL_STACK_GRIP_SIDES, DEFAULT_SHELL_STACK_GRIP, DEFAULT_SHELL_STACK_GRIP_DEPTH, DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_GRIP_DEPTH_MAX, SHELL_STACK_GRIP_DEPTH_MIN, SHELL_STACK_GRIP_MAX, SHELL_STACK_GRIP_MIN, SHELL_STACK_MAX_HEIGHT, SHELL_STACK_MIN_HEIGHT, SHELL_STACK_MIN_WALL, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { ShellScoopsEditor, ShellWallsEditor, shellGridWalls } from "@/components/workplane/ShellWallsEditor";
-import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, type ShellDividers } from "@/lib/shellGridLimits";
+import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellTrayKnobOffered, type ShellDividers } from "@/lib/shellGridLimits";
 import { DEFAULT_SHELL_SHELF_SPACING, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_SPACING, SHELL_SHELF_MIN_SPACING, SHELL_SHELF_STEP, clampShellShelfCount, shellShelfEntry, shellShelfMaxCount, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, shellShelfDrop } from "@/lib/shellShelfLimits";
 import { MIN_SHELL_WALL, SHELL_SIDES, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -234,7 +234,7 @@ export function ShellPanel({
         <span className="shell-openings-summary">{t("shell.trayHint")}</span>
         {shelf > 0 ? <span className="shell-openings-summary">{t("shell.trayOnShelfHint")}</span> : null}
         {/* In a box open at one side as well the tray is a drawer, with a knob to pull it out by (Discussion #2221). */}
-        {openSides.includes("top") && openSides.some((side) => side !== "top" && side !== "bottom") ? (() => {
+        {shellTrayKnobOffered(openSides) ? (() => {
           // The knob is no larger than the tray's wall is high; the slider ends there.
           const tall = Math.min(dividers.height ?? trayFullHeight, trayFullHeight);
           const largest = shellInsertKnobSize(MAX_SHELL_INSERT_KNOB_SIZE, tall);

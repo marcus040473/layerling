@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SHELL_DIVIDERS, MAX_SHELL_GRID_CELLS, normalizeShellDividers, shellDividerCount, normalizeShellGrid, SHELL_GRID_FLOOR, shellGridEstimate, shellGridFloor } from "@/lib/shellGridLimits";
+import { MAX_SHELL_DIVIDERS, MAX_SHELL_GRID_CELLS, normalizeShellDividers, shellDividerCount, normalizeShellGrid, SHELL_GRID_FLOOR, shellGridEstimate, shellGridFloor, shellSettingsForOpenings, shellTrayKnobOffered } from "@/lib/shellGridLimits";
 import { clampShellStackHeight } from "@/lib/shellStackLimits";
 
 describe("what the Gridfinity floor, the dividers and the stacking of a hollow box offer", () => {
@@ -77,5 +77,33 @@ describe("what the Gridfinity floor, the dividers and the stacking of a hollow b
     expect(shellDividerCount({ x: 0, z: 0, manual: true, walls: [{ dir: "x", at: 20, from: 0, to: 60 }] })).toBe(1);
     // Scoops and pockets stay stored beside it, for when the dividers are fixed again.
     expect(normalizeShellDividers({ x: 1, z: 1, insert: true, scoops: [{ x: 10, z: 10, side: "front" }] })).toMatchObject({ insert: true, scoops: [{ x: 10, z: 10, side: "front" }] });
+  });
+
+  it("lets go of what the panel no longer offers when the open sides change: the shelf ledge, and a tray's knob", () => {
+    // The knob's switches are shown for a box open at the top and at an upright side, and nowhere else.
+    expect(shellTrayKnobOffered(["top", "front"])).toBe(true);
+    expect(shellTrayKnobOffered(["top", "left", "right"])).toBe(true);
+    expect(shellTrayKnobOffered(["top"])).toBe(false);
+    expect(shellTrayKnobOffered(["top", "bottom"])).toBe(false);
+    expect(shellTrayKnobOffered(["front"])).toBe(false);
+    const drawer = { openings: ["top", "front"] as ("top" | "front")[], thickness: 2, dividers: { x: 0, z: 0, insert: true, insertPlay: 0.4, insertKnob: "bar" as const, insertKnobSize: 12 }, shelf: 0 };
+    // Front shut again: the tray stays, its knob goes (it would stand in the box's wall), its size is kept for the next time.
+    const closed = shellSettingsForOpenings(drawer, "top");
+    expect(closed.dividers).toEqual({ x: 0, z: 0, insert: true, insertPlay: 0.4, insertKnobSize: 12 });
+    expect(closed.thickness).toBe(2);
+    // Another upright side instead: still a drawer, with its knob.
+    expect(shellSettingsForOpenings(drawer, ["top", "left"]).dividers).toEqual(drawer.dividers);
+    // Open at the bottom as well: no tray at all, as before.
+    expect(shellSettingsForOpenings(drawer, ["top", "bottom", "front"]).dividers).toBeNull();
+    // A shelf ledge goes where its plates have no way in: open at the top and a side, or at the top and the bottom. It
+    // stays where they come in from the top alone, or from a side or two opposite sides alone (#2188).
+    const shelved = { openings: "top" as const, thickness: 2, stack: 4, gridCells: 0, dividers: { x: 1, z: 0 }, shelf: 3 };
+    expect(shellSettingsForOpenings(shelved, ["top", "front"])).toMatchObject({ shelf: 0, stack: 0, dividers: null });
+    expect(shellSettingsForOpenings(shelved, "top-bottom").shelf).toBe(0);
+    expect(shellSettingsForOpenings(shelved, "top")).toEqual(shelved);
+    expect(shellSettingsForOpenings(shelved, ["front"]).shelf).toBe(3);
+    expect(shellSettingsForOpenings(shelved, ["left", "right"]).shelf).toBe(3);
+    // Stacking, the Gridfinity floor and the dividers are for the top alone, as they were.
+    expect(shellSettingsForOpenings({ ...shelved, gridCells: 4, gridFit: true }, ["front"])).toMatchObject({ stack: 0, gridCells: 0, gridFit: false, dividers: null, shelf: 3 });
   });
 });

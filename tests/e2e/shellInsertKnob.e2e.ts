@@ -17,15 +17,15 @@ const DEPTH = 70;
 const WALL = 2;
 
 /**
- * A box as Hollow leaves it: 100 wide (x), 35 high (y, up), 70 deep (z), 2 mm of wall and floor, open at the top and,
- * with `open`, at that side as well, where its wall is left out from the floor up.
+ * A box as Hollow leaves it: 100 wide (x, or `width`), 35 high (y, up), 70 deep (z), 2 mm of wall and floor, open at the
+ * top and, with `open`, at that side as well, where its wall is left out from the floor up.
  */
-function box(kernel: Kernel, open?: ShellInsertSide, height = HEIGHT): Body {
-  const outer = kernel.Manifold.cube([WIDTH, height, DEPTH], true).translate([0, height / 2, 0]);
-  const inner = kernel.Manifold.cube([WIDTH - 2 * WALL, height, DEPTH - 2 * WALL], true).translate([0, height / 2 + WALL, 0]);
+function box(kernel: Kernel, open?: ShellInsertSide, height = HEIGHT, width = WIDTH): Body {
+  const outer = kernel.Manifold.cube([width, height, DEPTH], true).translate([0, height / 2, 0]);
+  const inner = kernel.Manifold.cube([width - 2 * WALL, height, DEPTH - 2 * WALL], true).translate([0, height / 2 + WALL, 0]);
   const gap = open === "front" || open === "back"
-    ? kernel.Manifold.cube([WIDTH - 2 * WALL, height, 3 * WALL], true).translate([0, height / 2 + WALL, (open === "front" ? 1 : -1) * (DEPTH / 2 - WALL)])
-    : open ? kernel.Manifold.cube([3 * WALL, height, DEPTH - 2 * WALL], true).translate([(open === "right" ? 1 : -1) * (WIDTH / 2 - WALL), height / 2 + WALL, 0]) : null;
+    ? kernel.Manifold.cube([width - 2 * WALL, height, 3 * WALL], true).translate([0, height / 2 + WALL, (open === "front" ? 1 : -1) * (DEPTH / 2 - WALL)])
+    : open ? kernel.Manifold.cube([3 * WALL, height, DEPTH - 2 * WALL], true).translate([(open === "right" ? 1 : -1) * (width / 2 - WALL), height / 2 + WALL, 0]) : null;
   return gap ? outer.subtract(inner).subtract(gap) : outer.subtract(inner);
 }
 
@@ -130,6 +130,27 @@ describe("a loose tray as a drawer with a knob (Discussion #2221, real Manifold 
     const grip = (wide.insert.trimByPlane([1, 0, 0], WIDTH / 2 - SHELL_INSERT_PLAY + shellInsertKnobReach(wide.knob) - 1) as Body).boundingBox();
     expect(grip.max[2] - grip.min[2]).toBeCloseTo(DEPTH - 2 * WALL - 2 * SHELL_INSERT_PLAY - 2 * (SHELL_INSERT_WALL + 2), 1);
     expect((grip.max[2] + grip.min[2]) / 2).toBeCloseTo(0, 2);
+  });
+
+  it("makes a grip bar no wider than the tray's front, so it stays clear of the ends of the box's side walls and the drawer closes", async () => {
+    const kernel = await runtime();
+    // A box 16 mm wide: its tray is 11.5 mm wide, less than the bar is high.
+    const narrow = box(kernel, "front", HEIGHT, 16);
+    const front = 16 - 2 * WALL - 2 * SHELL_INSERT_PLAY;
+    const made = trayOf(kernel, narrow, { knob: "bar", knobSize: 16 });
+    expect(made.knob).toBe(16);
+    expect(made.insert.decompose().length).toBe(1);
+    const face = DEPTH / 2 - SHELL_INSERT_PLAY;
+    // At the tray's wall, behind the box's face, and at its front alike: as wide as the tray, no wider.
+    for (const out of [0.05, SHELL_INSERT_PLAY / 2, shellInsertKnobReach(16) - 1]) expect(across(made.insert, face + out).width).toBeCloseTo(front, 1);
+    // Pushed all the way in, the drawer touches nothing: before, the bar stood 2.25 mm into each side wall's front end.
+    expect(made.insert.intersect(narrow).volume()).toBeLessThan(0.001);
+    // Where the front is long enough for the corners to stay free but not for a bar 2.5 times as wide as high, it is as
+    // wide as it is high, as before.
+    const middling = box(kernel, "front", HEIGHT, 24);
+    const bar = trayOf(kernel, middling, { knob: "bar", knobSize: 16 });
+    expect(across(bar.insert, face + shellInsertKnobReach(16) - 1).width).toBeCloseTo(16, 1);
+    expect(bar.insert.intersect(middling).volume()).toBeLessThan(0.001);
   });
 
   it("stands at whichever side the box is open at", async () => {

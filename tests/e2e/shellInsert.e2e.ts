@@ -275,18 +275,87 @@ describe("the dividers of a hollowed box as a loose insert (real Manifold kernel
     // It overlaps the ledge seen from above: that is what carries it.
     const reach = made.insert.translate([0, -1, 0]).intersect(one).volume();
     expect(reach).toBeGreaterThan(50);
-    // Without the seat the same tray would go down to the floor, through the ledge's opening.
-    const through = insertOf(kernel, one, one, { plain: true }).insert.boundingBox();
+    // Without the seat the same tray would go down to the floor, through the ledge's opening, and widen over the ledge in
+    // one piece with its foot.
+    const UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1] as never;
+    const down = insertOf(kernel, one, one, { plain: true }).insert;
+    const through = down.boundingBox();
     expect(through.min[1]).toBeCloseTo(WALL, 1);
-    expect(through.max[0]).toBeCloseTo(WIDTH / 2 - WALL - 3 - SHELL_INSERT_PLAY, 2);
-    // A second ledge above, at a height none of the tray's own steps falls on: the tray is cut to pass it.
+    expect(down.transform(UP).slice(WALL + 10).bounds().max[0]).toBeCloseTo(WIDTH / 2 - WALL - 3 - SHELL_INSERT_PLAY, 2);
+    expect(through.max[0]).toBeCloseTo(WIDTH / 2 - WALL - SHELL_INSERT_PLAY, 2);
+    expect(down.decompose().length).toBe(1);
+    expect(down.intersect(one).volume()).toBeLessThan(0.001);
+    // A second ledge above, at a height none of the tray's own steps falls on: the tray is cut to pass it, from its foot
+    // up to the ledge. Over the ledge, where it never has to pass it, it is as wide as the box again, and its wall there,
+    // 1.5 mm further out than under the ledge and so more than a wall thick, still stands on the wall below in one piece.
     const two = one.add(ledge(1.5, 31.5));
     const past = insertOf(kernel, two, two, { plain: true, seat: 15, lidRoom: 0 });
     const narrowed = past.insert.boundingBox();
     expect(narrowed.min[1]).toBeCloseTo(WALL + 15, 1);
-    expect(narrowed.max[0]).toBeCloseTo(WIDTH / 2 - WALL - 1.5 - SHELL_INSERT_PLAY, 2);
+    const reachAt = (y: number) => past.insert.transform(UP).slice(y).bounds().max[0];
+    for (const y of [WALL + 16, WALL + 25, WALL + 31]) expect(reachAt(y)).toBeCloseTo(WIDTH / 2 - WALL - 1.5 - SHELL_INSERT_PLAY, 2);
+    expect(reachAt(HEIGHT - 0.5)).toBeCloseTo(WIDTH / 2 - WALL - SHELL_INSERT_PLAY, 2);
+    expect(narrowed.max[1]).toBeCloseTo(HEIGHT, 1);
+    expect(past.insert.decompose().length).toBe(1);
     expect(past.insert.intersect(two).volume()).toBeLessThan(0.001);
     // Lifted straight up and out, it touches nothing.
     for (const lift of [3, 9, 20]) expect(past.insert.translate([0, lift, 0]).intersect(two).volume()).toBeLessThan(0.001);
+  }, 60000);
+
+  it("makes a plain tray as wide as the box is open from each of its heights up: a rounded floor edge or a wall that leans narrows only its foot", async () => {
+    const kernel = await runtime();
+    const UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1] as never;
+    const SIZE = 60;
+    const inside = SIZE - 2 * WALL;
+    /** A box 60 x 60, `height` high, its inside's edges along the floor rounded 8 mm, as a box with rounded edges is hollowed. */
+    const rounded = (height: number) => {
+      const r = 8;
+      const middle = inside / 2 - r;
+      const ball = (x: number, z: number) => kernel.Manifold.sphere(r, 96).translate([x, WALL + r, z]);
+      const upper = kernel.Manifold.cube([inside, height, inside], true).translate([0, WALL + r + height / 2, 0]);
+      const cavity = kernel.Manifold.hull([upper, ball(middle, middle), ball(-middle, middle), ball(middle, -middle), ball(-middle, -middle)]);
+      return kernel.Manifold.cube([SIZE, height, SIZE], true).translate([0, height / 2, 0]).subtract(cavity);
+    };
+    // The whole width over the rounded edge, the play less, however high the box is: no longer the narrowest section over
+    // the plate, which was 47.0 to 49.4 mm here as the 1 mm steps fell.
+    for (const height of [40, 40.25, 40.5, 40.75]) {
+      const box = rounded(height);
+      const made = insertOf(kernel, box, box, { plain: true });
+      const bounds = made.insert.boundingBox();
+      expect(bounds.max[0] - bounds.min[0]).toBeCloseTo(inside - 2 * SHELL_INSERT_PLAY, 2);
+      expect(bounds.max[2] - bounds.min[2]).toBeCloseTo(inside - 2 * SHELL_INSERT_PLAY, 2);
+      expect(bounds.max[1]).toBeCloseTo(height - SHELL_INSERT_LID_ROOM, 1);
+      expect(made.insert.decompose().length).toBe(1);
+      // Narrow at its foot only, where the rounded edge is: just over its plate it keeps more than 3 mm from each side.
+      const foot = made.insert.transform(UP).slice(WALL + SHELL_INSERT_PLATE + 0.1).bounds();
+      expect(foot.max[0] - foot.min[0]).toBeLessThan(inside - 2 * SHELL_INSERT_PLAY - 6);
+      // Lifted out, it touches nothing on its way. (Its lowest 0.05 mm, under the first of its heights, grazes the
+      // rounded edge by under a cubic millimetre, as it did before: that sliver takes the outline 0.05 mm over the floor.)
+      expect(made.insert.intersect(box).volume()).toBeLessThan(1);
+      for (const lift of [0.5, 5, 20]) expect(made.insert.translate([0, lift, 0]).intersect(box).volume()).toBeLessThan(0.001);
+    }
+    // A box whose inside leans out by 20 degrees towards the top: the tray widens with it, a step a millimetre, and its wall
+    // stays one piece up to where the lid's lip begins.
+    const lean = Math.tan((20 * Math.PI) / 180) * (HEIGHT - WALL);
+    const narrow = inside - 2 * lean;
+    const cavity = kernel.Manifold.extrude(kernel.CrossSection.square([narrow, narrow], true), HEIGHT - WALL, 0, 0, [inside / narrow, inside / narrow])
+      .rotate([-90, 0, 0]).translate([0, WALL, 0])
+      .add(kernel.Manifold.cube([inside, 2, inside], true).translate([0, HEIGHT + 0.99, 0]));
+    const tapered = kernel.Manifold.cube([SIZE, HEIGHT, SIZE], true).translate([0, HEIGHT / 2, 0]).subtract(cavity);
+    const made = insertOf(kernel, tapered, tapered, { plain: true });
+    expect(made.insert.decompose().length).toBe(1);
+    expect(made.insert.boundingBox().max[1]).toBeCloseTo(HEIGHT - SHELL_INSERT_LID_ROOM, 1);
+    const across = (y: number) => {
+      const cut = made.insert.transform(UP).slice(y).bounds();
+      return cut.max[0] - cut.min[0];
+    };
+    // Half a millimetre under its top it is as wide as the box is open a millimetre lower, the play less; at its foot as
+    // narrow as the floor. It was as narrow as that all the way up, cut to the narrowest section over its plate.
+    const near = HEIGHT - SHELL_INSERT_LID_ROOM - 0.5;
+    expect(across(near)).toBeGreaterThan(narrow + 2 * Math.tan((20 * Math.PI) / 180) * (near - 1 - WALL) - 2 * SHELL_INSERT_PLAY - 0.05);
+    expect(across(near)).toBeLessThan(narrow + 2 * Math.tan((20 * Math.PI) / 180) * (near - WALL) - 2 * SHELL_INSERT_PLAY);
+    expect(across(WALL + 0.5)).toBeLessThan(narrow + 0.5);
+    expect(made.insert.intersect(tapered).volume()).toBeLessThan(0.001);
+    for (const lift of [0.5, 5]) expect(made.insert.translate([0, lift, 0]).intersect(tapered).volume()).toBeLessThan(0.001);
   }, 60000);
 });
