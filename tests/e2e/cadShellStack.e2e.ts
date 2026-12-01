@@ -143,6 +143,27 @@ describe("stacking a hollowed box with the real OCCT kernel", () => {
     expect(at(stacked, 0, 9, 5)).toBe(false);
   });
 
+  it("makes the grip of a low box no deeper than the room under its rim lets it be, so it is cut and not added", () => {
+    // The defaults (wall 0.8, foot 1, depth 4) on a box 6 mm high, and a deep grip on one 9 mm high, at the bottom and up
+    // the side: the room under the rim makes the recess 4 and 7 mm tall, so it is 3.5 and 6.5 mm deep.
+    for (const [height, depth, deep] of [[6, 4, 3.5], [9, 8, 6.5]]) {
+      const { original, hollow } = made(0.8, height);
+      const plain = kernel.getVolume(shellStackSolid(kernel, hollow, 1, 0.8, original));
+      for (const gripAt of [0, 50]) {
+        const label = `${height} mm high, ${depth} deep, at ${gripAt} %`;
+        const stacked = shellStackSolid(kernel, hollow, 1, 0.8, original, { grip: 30, gripDepth: depth, gripAt });
+        expect(kernel.isValid(stacked), label).toBe(true);
+        expect(kernel.getSubShapes(stacked, "solid"), label).toHaveLength(1);
+        expect(kernel.getVolume(stacked), label).toBeLessThan(plain - 100);
+        // Open where the solid foot was: just in from its inner face, and under its ceiling half way out.
+        expect(at(stacked, 0, 0.3, 15 - deep + 0.3), label).toBe(false);
+        expect(at(stacked, 0, 1, 15 - deep / 2), label).toBe(false);
+        // Behind its inner face the hump closes it off.
+        expect(at(stacked, 0, 0.3, 15 - deep - 0.4), label).toBe(true);
+      }
+    }
+  });
+
   it("makes a round box's foot hollow too, with no slab left over it", () => {
     const cylinder = yUp(kernel.makeCylinder(25, 20));
     const stacked = shellStackSolid(kernel, shellSolid(kernel, cylinder, 2, "top"), 3, 2, cylinder, { hollow: true });

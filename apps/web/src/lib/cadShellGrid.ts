@@ -436,11 +436,51 @@ export function cavityTurn(polygon: readonly Cell[], hint?: number): number {
   return Math.abs(turned) < 1e-9 ? 0 : turned;
 }
 
-/** The height of the cavity's floor: where the middle of the inside starts to be hollow, found by walking up. */
-function cavityFloor(cad: OcctKernel, body: ShapeHandle, polygon: readonly Cell[], bottom: number, top: number) {
+/**
+ * A point well inside the cavity's outline, as far from its sides as can be found: the middle of the widest stretch inside
+ * the outline along lines across it. The middle of the outline's bounds is not always inside: in an L, U or C shaped box
+ * it is outside the box or in a wall, and the floor walked up to there was the box's bottom, so dividers set over the
+ * floor came out a wall lower than set (8 mm high where 10 mm was asked in a box with a 2 mm floor).
+ */
+function cavityProbe(polygon: readonly Cell[]): Cell {
   const b = bounds(polygon);
-  const x = (b.minX + b.maxX) / 2;
-  const z = (b.minZ + b.maxZ) / 2;
+  const fromSides = (p: Cell) => polygon.reduce((nearest, a, index) => {
+    const q = polygon[(index + 1) % polygon.length];
+    const dx = q.x - a.x;
+    const dz = q.z - a.z;
+    const length = dx * dx + dz * dz;
+    const t = length > 0 ? Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.z - a.z) * dz) / length)) : 0;
+    return Math.min(nearest, Math.hypot(p.x - (a.x + t * dx), p.z - (a.z + t * dz)));
+  }, Infinity);
+  let best: Cell = { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 };
+  let bestRoom = -1;
+  // Lines along x at even steps across z; a corner lying on one counts once, as above the line or not.
+  const lines = 41;
+  for (let i = 0; i < lines; i += 1) {
+    const z = b.minZ + ((b.maxZ - b.minZ) * (i + 0.5)) / lines;
+    const crossings: number[] = [];
+    polygon.forEach((a, index) => {
+      const q = polygon[(index + 1) % polygon.length];
+      if ((a.z > z) === (q.z > z)) return;
+      crossings.push(a.x + ((z - a.z) * (q.x - a.x)) / (q.z - a.z));
+    });
+    crossings.sort((p, q) => p - q);
+    // Inside between the first crossing and the second, the third and the fourth, and so on.
+    for (let k = 0; k + 1 < crossings.length; k += 2) {
+      const candidate = { x: (crossings[k] + crossings[k + 1]) / 2, z };
+      const room = fromSides(candidate);
+      if (room > bestRoom) {
+        bestRoom = room;
+        best = candidate;
+      }
+    }
+  }
+  return best;
+}
+
+/** The height of the cavity's floor: where the inside starts to be hollow, found by walking up at a point well inside it. */
+function cavityFloor(cad: OcctKernel, body: ShapeHandle, polygon: readonly Cell[], bottom: number, top: number) {
+  const { x, z } = cavityProbe(polygon);
   const steps = 200;
   for (let k = 0; k <= steps; k += 1) {
     const y = bottom + ((top - bottom) * k) / steps;

@@ -128,9 +128,16 @@ export function shellStackSolid(kernel: OcctKernel, solid: ShapeHandle, height: 
       // The grip: a recess at the front (+z) of the bottom, `grip` wide and `gripDepth` deep, its ceiling at 45 degrees so it
       // prints without support. Where it comes near the inside, a hump the wall's thickness round it closes it off.
       // On each side asked for (the front by default), in the middle of it; never wider than that side less 2 mm each end.
-      const depth = style.gripDepth ?? 4;
+      const asked = style.gripDepth ?? 4;
       const gripWidth = style.grip;
-      const tall = Math.min(shellStackGripHeight(foot, depth, style.gripHeight), top - bottom - SHELL_STACK_GRIP_RIM);
+      const tall = Math.min(shellStackGripHeight(foot, asked, style.gripHeight), top - bottom - SHELL_STACK_GRIP_RIM);
+      // In a low box the room under the rim makes the recess lower than its depth and half a millimetre, which
+      // shellStackGripHeight keeps it to otherwise. Its ceiling, coming down at 45 degrees from the outside, then reached its
+      // floor before the inner face: the outline crossed itself, and the kernel either failed on a line of no length (a box
+      // 6 mm high, depth 4, the defaults) or took the crossed outline the wrong way round and added the hump without the
+      // recess (a box 9 mm high, depth 8: 317 mm³ more than without a grip). So it is no deeper than its height less half a
+      // millimetre there; a box the stacking allows is at least 5.85 mm high, so where it is cut back it stays 3.35 mm deep at least.
+      const depth = Math.min(asked, tall - 0.5);
       // Up the side: at 0 % open at the bottom, at 100 % its top 2 mm under the rim; in between a pocket with a floor.
       const at = Math.min(SHELL_STACK_GRIP_AT_MAX, Math.max(0, style.gripAt ?? 0)) / 100;
       const low = at > 0 ? bottom + at * Math.max(0, top - SHELL_STACK_GRIP_RIM - tall - bottom) : bottom - 1;

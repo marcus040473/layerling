@@ -349,6 +349,26 @@ describe("a Gridfinity floor, fit and dividers with the real OCCT kernel", () =>
     expect(solid(plain, 1, 10, 5)).toBe(false);
   });
 
+  it("finds the floor of an L, U or C shaped box, whose middle is outside it or in a wall, so dividers are as high as set", () => {
+    // A box 60 x 40 x 30 with a notch cut out of it (x0, z0 to x1, z1), hollowed with a 2 mm wall and floor. The middle of
+    // the inside's bounds (0, 0) lies in the wall of the L, and outside the box in the notch of the U and the C.
+    const shapes = {
+      L: { notch: [1, 1, 31, 21], probe: -10 },
+      U: { notch: [-15, -5, 15, 21], probe: -12 },
+      C: { notch: [-5, -8, 31, 8], probe: -14 },
+    };
+    for (const [name, { notch, probe }] of Object.entries(shapes)) {
+      const [x0, z0, x1, z1] = notch;
+      const original = kernel.cut(kernel.makeBoxFromCorners({ x: -30, y: 0, z: -20 }, { x: 30, y: 30, z: 20 }), kernel.makeBoxFromCorners({ x: x0, y: -1, z: z0 }, { x: x1, y: 31, z: z1 }));
+      const shelled = shellSolid(kernel, original, 2, "top");
+      // One divider across, at x = 0; 8 mm over the 2 mm floor it ends at 10 mm, not at 8.
+      const divided = shellDividersSolid(kernel, original, shelled, { x: 1, z: 0, height: 8 }, null);
+      expect(kernel.getSubShapes(divided, "solid"), name).toHaveLength(1);
+      expect(solid(divided, 0, 9.9, probe), name).toBe(true);
+      expect(solid(divided, 0, 10.1, probe), name).toBe(false);
+    }
+  });
+
   it("ends the dividers level with a shelf ledge, so the shelf plate lies on them too", () => {
     const { original, shelled } = hollow(100, 80, 40);
     const under = shellDividersSolid(kernel, original, shelled, { x: 1, z: 0 }, null, 10);
