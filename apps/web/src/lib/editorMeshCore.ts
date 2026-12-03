@@ -23,6 +23,7 @@ import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { boxGeneratorFieldsOf, createBoxGeneratorGeometry } from "@/lib/boxGeneratorGeometry";
+import { createSkadisGeometry } from "@/lib/skadisGeometry";
 import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createHingeGeometry } from "@/lib/hingeGeometry";
 import { createGridfinityGeometry, gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
@@ -697,6 +698,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         dovetailClearance: shape.dovetailClearance,
         hole: shape.hole,
       });
+      break;
+    case "skadis":
+      geometry = createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance });
       break;
     case "gear":
       geometry = createGearGeometry({
