@@ -27,6 +27,7 @@ import { isPolygonPortProfile, normalizePortCorner, portChamfer, portPolygonCorn
 import { normalizePyramidTop, pyramidOutline } from "@/lib/pyramidGeometry";
 import { screwHoleProfile, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { curvedConeSection } from "@/lib/curvedCone";
 import { finishingWasherMeasures } from "@/lib/finishingWasherGeometry";
 import { DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillet, normalizeCornerFillets, normalizeEndFillets, normalizeRoundedBoxQuality } from "@/lib/roundedBoxGeometry";
@@ -227,6 +228,9 @@ export function starProfileLoops(
     if (t <= 1e-4 || r <= 1e-4) return { start: corner, end: corner };
     const previous = base[(index - 1 + total) % total];
     const next = base[(index + 1) % total];
+    // Both edges in one line: no corner to round, as in buildStarContourPoints. Rounded all the same, the arc was
+    // drawn around the point itself and stood its whole radius out of the star.
+    if (Math.hypot(previous.x + next.x - 2 * corner.x, previous.z + next.z - 2 * corner.z) < 1e-9 * edgeLength) return { start: corner, end: corner };
     return roundedCorner(previous, corner, next, t, r, cornerAngles(previous, corner, next).sinAlpha);
   });
   return [mapLoop(loopFromCorners(corners), safeWidth / outerSize, 0, safeDepth / outerSize, 0)];
@@ -502,7 +506,7 @@ export function gearProfileLoops(
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;
@@ -977,6 +981,17 @@ function upright(stretch = 1) {
   return new THREE.Matrix4().makeScale(1, 1, stretch).multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
 }
 
+/**
+ * A box hole with corner relief (Discussion #2296): the rectangle with three quarters of a circle round each corner,
+ * counter-clockwise like the rounded rectangle; exact lines and arcs, so the kernel builds it as a CAD body.
+ */
+export function cornerReliefLoop(width: number, depth: number, diameter: number): CadModifierProfileLoop {
+  return loopFromCorners(cornerReliefArcs(width, depth, diameter).map(({ cx, cz, r, start, end }) => {
+    const arc: Arc = { cx, cz, rx: r, rz: r, start, end };
+    return { start: profileArcPoint(arc, start), end: profileArcPoint(arc, end), arc };
+  }));
+}
+
 /** A rectangle with all four corners rounded by `radius`, counter-clockwise from the lower right. */
 function roundedRectLoop(width: number, depth: number, radius: number, own?: readonly number[]): CadModifierProfileLoop {
   const hw = width / 2;
@@ -1244,6 +1259,12 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       const own = anyEnd ? undefined : normalizeCornerFillets(shape.cornerFillets, Math.min(width, depth) / 2);
       // Quality 1 is drawn as a flat chamfer (#239); the exact round would contradict what the view shows.
       if (normalizeRoundedBoxQuality(shape.roundedBoxQuality) === 1 && (corner > 1e-4 || anyEnd || own?.some((value) => value > 1e-4))) return null;
+      // An end rounded further than half the narrower side is drawn as part of an ellipse (createRoundedBoxGeometry
+      // sets it in no further than that). The kernel's round is a circle: there it either fails or comes back valid
+      // but turned inside out at the end (10 × 10 × 30 with 6 mm: the middle of the top lies outside the body), and
+      // the volume check does not see it. Such a box stays the mesh the view shows.
+      const maxCircularEnd = Math.min(width, depth) / 2;
+      if (top > maxCircularEnd + 1e-6 || bottom > maxCircularEnd + 1e-6) return null;
       const loops = [roundedRectLoop(width, depth, corner, own)];
       // Top and bottom on their own: the top radius is `capFillet` (0 when flat) and the bottom one `capFilletBottom`.
       if (shape.bottomFillet !== undefined && shape.bottomFillet !== null) return { loops, ...(anyEnd ? { capFillet: top, capFilletBottom: bottom } : {}) };
@@ -1649,6 +1670,16 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
       return null;
     }
   }
+  const relief = shapeCornerReliefDiameter(shape);
+  if (relief > 0) {
+    try {
+      const part: CadModifierProfilePart = { kind: "extrusion", loops: [cornerReliefLoop(width, depth, relief)], height: shape.height, transform: profileTransformForShape(shape) };
+      validateCadProfile(part);
+      return part;
+    } catch {
+      return null;
+    }
+  }
   if (!CAD_PROFILE_SHAPE_KINDS.has(shape.kind)) return null;
   try {
     // A spiral bevel gear (Discussion #1299) has twisted flanks the loft cannot build: it stays its mesh.
@@ -1832,9 +1863,10 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
   }));
   // An overhang built as a ring (solid, or the lip kept on the grid) plans the bin without it: the part is the whole box.
   // A plate with the GridFlock puzzle is its box, the tabs in it.
+  const box = plan.overhang?.outer ?? plan.box;
   return {
-    width: plan.overhang?.outer.width ?? plan.box.width,
-    depth: plan.overhang?.outer.depth ?? plan.box.depth,
+    width: box.width,
+    depth: box.depth,
     height: plan.size.height,
     gridfinityType: plan.type,
     gridfinityLip: plan.lip,
@@ -1911,8 +1943,9 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     ...(letters.length > 0 ? { gridfinityLetters: letters } : {}),
     // Mesh and body are built at the size of the grid units, which canonicalizeShape
     // keeps the shape's box at; a box that differs anyway stretches the body to it. A
-    // solid overhang's plan is the bin on the grid, and the box is its whole outline.
-    transform: profileTransformForShape(shape, new THREE.Matrix4().makeScale(width / (plan.overhang?.outer.width ?? plan.size.width), shape.height / plan.size.height, depth / (plan.overhang?.outer.depth ?? plan.size.depth))),
+    // solid overhang's plan is the bin on the grid, and the box is its whole outline, as a
+    // puzzle plate's box is with its tabs (Discussion #2232).
+    transform: profileTransformForShape(shape, new THREE.Matrix4().makeScale(width / box.width, shape.height / plan.size.height, depth / box.depth)),
   };
 }
 
@@ -2177,18 +2210,51 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
   });
   const quantum = Math.max(1e-9, extent * 1e-7);
   // Numbers, not text keys: the print estimate of a 300,000-triangle import spent over a second on them.
-  const { ids, count } = weldOnGrid(vertices, quantum);
-  const weldedCount = Math.max(1, count);
-  const edgeFaces = new Map<number, number[]>();
-  const edgeKey = (a: number, b: number) => (a < b ? a * weldedCount + b : b * weldedCount + a);
-  faces.forEach((face, index) => {
+  const { ids } = weldOnGrid(vertices, quantum);
+  const faceCount = faces.length;
+  /*
+   * The faces at each edge, in a flat table instead of a list per edge: a million triangles made one and a half million
+   * small lists and took 400 MB for them. An edge is its two welded corners, the smaller first; the table holds the
+   * first two faces at it, in the order the faces come, and the rare edge with more (where bodies touch along an edge)
+   * keeps the rest in `more`, in that order too. The walk below depends on the order, so it must stay.
+   */
+  let capacity = 4;
+  while (capacity < faceCount * 4) capacity <<= 1;
+  const mask = capacity - 1;
+  const edgeLow = new Int32Array(capacity).fill(-1);
+  const edgeHigh = new Int32Array(capacity);
+  const edgeFirst = new Int32Array(capacity);
+  const edgeSecond = new Int32Array(capacity).fill(-1);
+  const more = new Map<number, number[]>();
+  /** The edge's place in the table, or the free place where it belongs. */
+  const slotOf = (a: number, b: number) => {
+    const low = a < b ? a : b;
+    const high = a < b ? b : a;
+    let slot = (Math.imul(low, 73856093) ^ Math.imul(high, 19349663)) & mask;
+    while (edgeLow[slot] !== -1 && (edgeLow[slot] !== low || edgeHigh[slot] !== high)) slot = (slot + 1) & mask;
+    return slot;
+  };
+  for (let index = 0; index < faceCount; index += 1) {
+    const face = faces[index];
     for (let corner = 0; corner < 3; corner += 1) {
-      const key = edgeKey(ids[face[corner]], ids[face[(corner + 1) % 3]]);
-      const list = edgeFaces.get(key);
-      if (list) list.push(index);
-      else edgeFaces.set(key, [index]);
+      const a = ids[face[corner]];
+      const b = ids[face[(corner + 1) % 3]];
+      // An edge from a corner to itself is never walked across.
+      if (a === b) continue;
+      const slot = slotOf(a, b);
+      if (edgeLow[slot] === -1) {
+        edgeLow[slot] = a < b ? a : b;
+        edgeHigh[slot] = a < b ? b : a;
+        edgeFirst[slot] = index;
+      } else if (edgeSecond[slot] === -1) {
+        edgeSecond[slot] = index;
+      } else {
+        const rest = more.get(slot);
+        if (rest) rest.push(index);
+        else more.set(slot, [index]);
+      }
     }
-  });
+  }
   /** +1 when the face runs a -> b along one of its edges, -1 when b -> a, 0 when it has no such edge. */
   const runs = (faceIndex: number, a: number, b: number) => {
     const face = faces[faceIndex];
@@ -2206,38 +2272,46 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     const [cx, cy, cz] = vertices[faces[faceIndex][2]];
     return (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
   };
-  const orientation = new Array<number>(faces.length).fill(0);
-  const pieceOf = new Array<number>(faces.length).fill(-1);
+  const orientation = new Int8Array(faceCount);
+  const pieceOf = new Int32Array(faceCount).fill(-1);
   const pieceVolume: number[] = [];
-  for (let seed = 0; seed < faces.length; seed += 1) {
+  // Each face is put on the stack once, when it gets its orientation.
+  const stack = new Int32Array(faceCount);
+  for (let seed = 0; seed < faceCount; seed += 1) {
     if (orientation[seed] !== 0) continue;
     const pieceIndex = pieceVolume.length;
     orientation[seed] = 1;
     pieceOf[seed] = pieceIndex;
-    const queue = [seed];
+    let height = 0;
+    stack[height++] = seed;
     let piece = 0;
-    while (queue.length) {
-      const current = queue.pop() as number;
+    while (height > 0) {
+      const current = stack[--height];
       piece += orientation[current] * signedVolume(current);
       const face = faces[current];
       for (let corner = 0; corner < 3; corner += 1) {
         const a = ids[face[corner]];
         const b = ids[face[(corner + 1) % 3]];
         if (a === b) continue;
-        (edgeFaces.get(edgeKey(a, b)) ?? []).forEach((neighbour) => {
-          if (orientation[neighbour] !== 0) return;
+        const slot = slotOf(a, b);
+        const rest = edgeSecond[slot] === -1 ? undefined : more.get(slot);
+        const around = 2 + (rest ? rest.length : 0);
+        for (let place = 0; place < around; place += 1) {
+          const neighbour = place === 0 ? edgeFirst[slot] : place === 1 ? edgeSecond[slot] : (rest as number[])[place - 2];
+          if (neighbour < 0 || orientation[neighbour] !== 0) continue;
           // Agreeing neighbours run a shared edge in opposite directions.
           const direction = runs(neighbour, a, b);
-          if (direction === 0) return;
+          if (direction === 0) continue;
           orientation[neighbour] = -direction * orientation[current];
           pieceOf[neighbour] = pieceIndex;
-          queue.push(neighbour);
-        });
+          stack[height++] = neighbour;
+        }
       }
     }
     pieceVolume.push(piece);
   }
-  const flip = orientation.map((value, index) => (pieceVolume[pieceOf[index]] < 0 ? -value : value));
+  const flip = new Int8Array(faceCount);
+  for (let index = 0; index < faceCount; index += 1) flip[index] = pieceVolume[pieceOf[index]] < 0 ? -orientation[index] : orientation[index];
   return { flip, pieceVolume: pieceVolume.map(Math.abs) };
 }
 

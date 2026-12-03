@@ -1,4 +1,6 @@
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhangLimits";
+import { latchPlan, MAX_LATCH_GRIP, MAX_LATCH_SPACING, MAX_LATCH_WIDTH, MIN_LATCH_GRIP, MIN_LATCH_WIDTH } from "@/lib/latchShape";
+import { MIN_SLOT_END_RATIO } from "@/lib/slotGeometry";
 import type { CustomSnapGrid, CustomSnapGridSize, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
@@ -12,6 +14,7 @@ import { MAX_HIRTH_STEEP_FLANK, MAX_HIRTH_TEETH, MIN_HIRTH_STEEP_FLANK, MIN_HIRT
 import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesPattern";
 import { PORT_PROFILES } from "@/lib/portGeometry";
 import { MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE } from "@/lib/drillPoint";
+import { MAX_CORNER_RELIEF, MIN_CORNER_RELIEF } from "@/lib/cornerRelief";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
 import { GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_TEXT_SIZE } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
@@ -91,6 +94,7 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   lightElevation: DEFAULT_LIGHT_ELEVATION,
   sketchBackground: DEFAULT_SKETCH_BACKGROUND,
   sketchGridColor: DEFAULT_SKETCH_GRID_COLOR,
+  sketchGridMajorColor: "",
   sketchPlateColor: DEFAULT_SKETCH_PLATE_COLOR,
   overhangAngle: DEFAULT_OVERHANG_ANGLE,
   showGrid: true,
@@ -241,6 +245,23 @@ export function normalizeCustomSnapGrids(value: unknown, fallback: CustomSnapGri
   return grids;
 }
 
+/**
+ * The custom measures with the one at `from` moved to `to`. Their order is the order the snap menu lists them in,
+ * after the fixed steps (Discussion #2122).
+ */
+export function moveCustomSnapGrid<T>(grids: readonly T[], from: number, to: number): T[] {
+  const moved = [...grids];
+  if (from < 0 || from >= moved.length) return moved;
+  const [grid] = moved.splice(from, 1);
+  moved.splice(Math.max(0, Math.min(to, moved.length)), 0, grid);
+  return moved;
+}
+
+/** The custom measures from small to large, once, as "Sort by size" does (Discussion #2122); equal sizes keep their order. */
+export function sortCustomSnapGridsBySize(grids: readonly CustomSnapGrid[]): CustomSnapGrid[] {
+  return [...grids].sort((a, b) => a.size - b.size);
+}
+
 /** The snap steps offered for a unit system: inch fractions for Imperial, millimetres otherwise. */
 export function snapGridOptionsForUnits(units: string): GridSize[] {
   return units === "Imperial" ? IMPERIAL_SNAP_GRIDS : METRIC_SNAP_GRIDS;
@@ -339,7 +360,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "screwBoss", "snapFit", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -436,7 +457,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "cone") {
       entry.topRadius = optionalShapeNumber(source.topRadius, fallbackEntry?.topRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
-      entry.baseRadius = optionalShapeNumber(source.baseRadius, fallbackEntry?.baseRadius, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      // 0 is a cone on its tip (MCP, scripts): raised to 0.01 its top radius was read as 1000 times the base's.
+      entry.baseRadius = optionalShapeNumber(source.baseRadius, fallbackEntry?.baseRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
     }
     if (kind === "curvedCone") {
       entry.curvedConeTop = optionalShapeNumber(source.curvedConeTop, fallbackEntry?.curvedConeTop, 0, 1);
@@ -459,6 +481,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     if (kind === "heart") {
       entry.heartTipFillet = optionalShapeNumber(source.heartTipFillet, fallbackEntry?.heartTipFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.heartQuality = optionalShapeNumber(source.heartQuality, fallbackEntry?.heartQuality, 16, 64, true);
+    }
+    // A capsule's smaller end and a cove's radius and edge thickness: "Save as default" kept them, and they were dropped here.
+    if (kind === "slot") {
+      entry.slotEndRatio = optionalShapeNumber(source.slotEndRatio, fallbackEntry?.slotEndRatio, MIN_SLOT_END_RATIO, 1);
+    }
+    if (kind === "cove") {
+      // In mm; makeShapeFromAsset fits them to the sides the new strip gets.
+      entry.coveRadius = optionalShapeNumber(source.coveRadius, fallbackEntry?.coveRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.coveLand = optionalShapeNumber(source.coveLand, fallbackEntry?.coveLand, 0, MAX_CUSTOM_SHAPE_DIMENSION);
     }
     if (kind === "sector") {
       entry.sectorAngle = optionalShapeNumber(source.sectorAngle, fallbackEntry?.sectorAngle, 1, 360);
@@ -496,6 +527,12 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.drillPointAngle = typeof source.drillPointAngle === "number" && source.drillPointAngle <= 0
         ? 0
         : optionalShapeNumber(source.drillPointAngle, fallbackEntry?.drillPointAngle, MIN_DRILL_POINT_ANGLE, MAX_DRILL_POINT_ANGLE);
+    }
+    if (kind === "box") {
+      // Corner relief on a box hole (Discussion #2296); 0 or less stands for none, so a patch can switch it off.
+      entry.cornerRelief = typeof source.cornerRelief === "number" && source.cornerRelief <= 0
+        ? 0
+        : optionalShapeNumber(source.cornerRelief, fallbackEntry?.cornerRelief, MIN_CORNER_RELIEF, MAX_CORNER_RELIEF);
     }
     if (kind === "hinge") {
       entry.hingeKnuckles = optionalShapeNumber(source.hingeKnuckles, fallbackEntry?.hingeKnuckles, 3, 15, true);
@@ -635,6 +672,14 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.snapFitLeadAngle = optionalShapeNumber(source.snapFitLeadAngle, fallbackEntry?.snapFitLeadAngle, 10, 60);
       entry.snapFitRetainAngle = optionalShapeNumber(source.snapFitRetainAngle, fallbackEntry?.snapFitRetainAngle, 30, 90);
       entry.snapFitFoot = optionalShapeNumber(source.snapFitFoot, fallbackEntry?.snapFitFoot, 0, 20);
+    }
+    if (kind === "latch") {
+      entry.latchPart = source.latchPart === "both" || source.latchPart === "pins" || source.latchPart === "clip" ? source.latchPart : fallbackEntry?.latchPart;
+      entry.latchWidth = optionalShapeNumber(source.latchWidth, fallbackEntry?.latchWidth, MIN_LATCH_WIDTH, MAX_LATCH_WIDTH);
+      entry.latchGrip = optionalShapeNumber(source.latchGrip, fallbackEntry?.latchGrip, MIN_LATCH_GRIP, MAX_LATCH_GRIP);
+      // The pins are never nearer than this width and grip allow: a smaller spacing kept would be reported, not built.
+      const latchSpacing = optionalShapeNumber(source.latchSpacing, fallbackEntry?.latchSpacing, 1, MAX_LATCH_SPACING);
+      entry.latchSpacing = latchSpacing === undefined ? undefined : Math.max(latchSpacing, latchPlan({ latchPart: entry.latchPart, latchWidth: entry.latchWidth, latchGrip: entry.latchGrip }).minSpacing);
     }
     if (kind === "rib") {
       entry.ribStyle = source.ribStyle === "straight" || source.ribStyle === "gusset" ? source.ribStyle : fallbackEntry?.ribStyle;
@@ -994,6 +1039,7 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     lightElevation: Math.round(Math.max(10, Math.min(90, numberOrDefault(candidate.lightElevation, fallback.lightElevation)))),
     sketchBackground: colorOrDefault(candidate.sketchBackground, fallback.sketchBackground),
     sketchGridColor: colorOrDefault(candidate.sketchGridColor, fallback.sketchGridColor),
+    sketchGridMajorColor: candidate.sketchGridMajorColor === "" ? "" : colorOrDefault(candidate.sketchGridMajorColor, fallback.sketchGridMajorColor),
     sketchPlateColor: colorOrDefault(candidate.sketchPlateColor, fallback.sketchPlateColor),
     overhangAngle: normalizeOverhangAngle(candidate.overhangAngle, fallback.overhangAngle),
     showGrid: booleanOrDefault(candidate.showGrid, fallback.showGrid),

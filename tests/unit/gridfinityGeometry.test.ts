@@ -4521,6 +4521,10 @@ describe("gridfinity swallowtail", () => {
     expect(workplaneShapesEqual(shape, { ...shape, gridfinitySwallowtail: false })).toBe(false);
     expect(shapeGeometrySignature(shape)).not.toBe(shapeGeometrySignature({ ...shape, gridfinitySwallowtail: false }));
     expect(tapeShapeTopologyKey(shape)).not.toBe(tapeShapeTopologyKey({ ...shape, gridfinitySwallowtail: false }));
+    // Drawn as the plate on its floor until Manifold is there, the plate is drawn again when it is: its keys hold that revision.
+    expect(shapeGeometrySignature(shape)).toContain('"labelKernel":1');
+    expect(tapeShapeTopologyKey(shape)).toContain('"labelKernel":1');
+    expect(shapeGeometrySignature({ ...shape, gridfinitySwallowtail: false })).not.toContain('"labelKernel"');
     const drawn = new THREE.Box3().setFromObject(createShapeObject(shape, false, undefined, false));
     expect(drawn.max.y - drawn.min.y).toBeCloseTo(7.4, 3);
     expect(Math.max(...meshForShape(shape).vertices.map(([, y]) => y))).toBeCloseTo(7.4, 6);
@@ -5141,6 +5145,11 @@ describe("gridfinity clip notches", () => {
     expect(workplaneShapesEqual(shape, { ...shape, gridfinityClipOf: "a" })).toBe(false);
     expect(workplaneShapesEqual(shape, { ...shape, gridfinityClipNotches: false })).toBe(false);
     expect(shapeGeometrySignature(shape)).not.toBe(shapeGeometrySignature({ ...shape, gridfinityClipNotches: false }));
+    // Drawn as the plain plate until Manifold is there, the plate is drawn again when it is: its keys hold that revision.
+    rememberManifoldRuntime(runtime);
+    expect(shapeGeometrySignature(shape)).toContain('"labelKernel":1');
+    expect(tapeShapeTopologyKey(shape)).toContain('"labelKernel":1');
+    expect(shapeGeometrySignature({ ...shape, gridfinityClipNotches: false })).not.toContain('"labelKernel"');
     expect(cadModifierGridfinityForShape(shape)).toMatchObject({ gridfinityClipNotches: true, height: 5 });
     expect(sceneShape(shape)).toMatchObject({ gridfinityClipNotches: true });
     expect(mcpShapeSummary(shape)).toMatchObject({ settings: { gridfinityClipNotches: true } });
@@ -5206,6 +5215,47 @@ describe("gridfinity half cells in a baseplate's padding (Discussion #2078)", { 
     expect(gridfinityPlan(shape).pockets.map((p) => `${p.side} ${p.x} ${p.z}`).sort()).toEqual(["front -63 75.5", "front 63 75.5", "left -84 -29.5", "left -84 54.5", "right 84 -29.5", "right 84 54.5"]);
     expect(places(shape)).toHaveLength(8);
     expect(places(shape)).toEqual(places({ ...shape, gridfinitySwallowtailCorners: undefined }));
+  });
+
+  it("puts Swallowtail pockets and clip notches on a side whose half cells reach it, as a plain plate has them", () => {
+    // 2 x 1 units, 21 mm at the back: the row reaches the back at z = -31.5, and the pockets stand at the middles of the
+    // 42 mm columns, x = -21 and 21, where a plain plate's would, between two half cells each.
+    const middles = (shape: ReturnType<typeof plate>, key: "pockets" | "clips") => gridfinityPlan(shape)[key].map((p) => `${p.side} ${p.x} ${p.z}`).sort();
+    const reaching = halved(2, 1, 21, 0, 0, 0, { gridfinitySwallowtail: true, gridfinityClipNotches: true });
+    const expected = ["back -21 -31.5", "back 21 -31.5", "front -21 31.5", "front 21 31.5", "left -42 10.5", "right 42 10.5"];
+    expect(middles(reaching, "pockets")).toEqual(expected);
+    expect(middles(reaching, "clips")).toEqual(expected);
+    // Every side: 1 x 1 unit with 21 mm all round, 84 mm square, has one of each at the middle of each side, and a key for
+    // the back's and the right's.
+    const allRound = halved(1, 1, 21, 21, 21, 21, { gridfinitySwallowtail: true, gridfinityClipNotches: true });
+    expect(middles(allRound, "pockets")).toEqual(["back 0 -42", "front 0 42", "left -42 0", "right 42 0"]);
+    expect(middles(allRound, "clips")).toEqual(["back 0 -42", "front 0 42", "left -42 0", "right 42 0"]);
+    expect(gridfinitySwallowtailKeyCount({ kind: "gridfinity", ...allRound })).toBe(2);
+    // Without half cells, with padding short of a row or past it (a drawer's edge), the padded side has none, as before.
+    for (const shape of [{ ...reaching, gridfinityHalfCells: false }, halved(2, 1, 10, 0, 0, 0, { gridfinitySwallowtail: true, gridfinityClipNotches: true }), halved(2, 1, 21.01, 0, 0, 0, { gridfinitySwallowtail: true, gridfinityClipNotches: true })]) {
+      expect(middles(shape, "pockets").filter((entry) => entry.startsWith("back")), JSON.stringify(shape)).toEqual([]);
+      expect(middles(shape, "clips").filter((entry) => entry.startsWith("back")), JSON.stringify(shape)).toEqual([]);
+    }
+    // No pocket at a corner half cell beyond the grid: 21 mm at the back and on the left, the back's pockets stay at the
+    // two columns, x = -10.5 and 31.5, and the left's at the one row.
+    expect(middles(halved(2, 1, 21, 0, 21, 0, { gridfinitySwallowtail: true }), "pockets").filter((entry) => !entry.startsWith("front") && !entry.startsWith("right"))).toEqual(["back -10.5 -31.5", "back 31.5 -31.5", "left -52.5 10.5"]);
+    // Corner pockets only: the first and last column of a long side with half cells.
+    expect(middles(halved(4, 3, 21, 0, 0, 0, { gridfinitySwallowtail: true, gridfinitySwallowtailCorners: true }), "pockets").filter((entry) => entry.startsWith("back"))).toEqual(["back -63 -73.5", "back 63 -73.5"]);
+  });
+
+  it("cuts the pockets and notches of a side with half cells into one closed body", () => {
+    for (const fields of [{ gridfinitySwallowtail: true }, { gridfinityClipNotches: true }]) {
+      const [reaching, , deeper] = [halved(2, 1, 21, 0, 0, 0, fields), halved(1, 1, 21, 21, 21, 21, fields), halved(2, 1, 21.01, 0, 0, 0, fields)].map((shape) => {
+        const context = JSON.stringify(shape);
+        const triangles = gridfinityLabelledTriangles(runtime, shape) as V[][];
+        expect(edgeProblems(triangles), context).toBe(0);
+        expect(components(triangles), context).toBe(1);
+        return signedVolume(triangles);
+      });
+      // Each of the back's two cuts takes about 100 mm³ (a pocket 111, a notch 100) against the same plate 0.01 mm deeper
+      // at the back, whose side keeps none; the 0.01 mm adds at most 7 mm³. A cut that failed and fell back would not.
+      expect((deeper - reaching) / 2, JSON.stringify(fields)).toBeGreaterThan(90);
+    }
   });
 
   it("is left alone by the drawer fit, whose even split gives a row once the padding is moved to one side", () => {
