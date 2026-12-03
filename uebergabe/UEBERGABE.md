@@ -212,6 +212,34 @@ version on `shell-shelf`. Merge `shell-shelf` into `marcus`, never the other way
 Possible PRs to Stefan, only when Marcus says so: the Gridfinity floor (`shell-gridfinity-floor`), the two newer commits
 of `shell-stackable`, the stacking foot and lid, the lid stacking top.
 
+## G. Tool insert from a photo or an SVG: built, all checks green (3 December 2026)
+
+Branch `claude/youthful-ritchie-g24sk8`, based on the fork's `main` (Stefan's v1.190.0). Not in `marcus`, no PR.
+**Nothing was posted at Stefan's.**
+
+Tool insert (German "Werkzeugeinlage") is a new entry in the shape library beside Gridfinity. It opens a window that
+takes a photo of tools lying on a sheet of paper, or an SVG drawing, and builds a tray with a fitted pocket for
+every tool: a block for a box or drawer (free size or a set width and depth) or a filled Gridfinity bin.
+
+- The sheet gives the scale: A3 to A6, B5, Letter, Legal, Tabloid, Half Letter, Executive or an own size. The sheet
+  is found in the photo and straightened (`lib/paperPhoto.ts`); its corners can be dragged when it is not found.
+- `lib/toolInsert.ts` tells the tools from the paper, grows them by the room all round and traces the pockets;
+  `lib/editorToolInsert.ts` builds the group (tray, pockets as one sketch body, grip recesses as round holes);
+  `components/workplane/ToolInsertPanel.tsx` is the window.
+- MCP tool `layerling_create_tool_insert`, named in the three SKILL.md copies and in guide chapter 14.
+- Guide: section "Tool insert" after Gridfinity in chapter 09, in all 16 languages that have that chapter. UI texts
+  in all 22 languages; no native speaker has read the translations.
+- Tests: `tests/unit/paperPhoto.test.ts`, `tests/unit/toolInsert.test.ts`, `tests/unit/toolInsertEditor.test.ts`,
+  `tests/e2e/toolInsert.e2e.ts`.
+
+Known limits, also said in the guide: only what lies flat on the sheet is true to scale, so a thick tool photographed
+from near by comes out too large; the table must be darker than the paper; all pockets are equally deep; a Gridfinity
+insert is at most 6 x 6 cells. The insert is a plain group: the window does not open again for it, a change of
+clearance means making it anew.
+
+Before it goes into `marcus`: the window is a card of the icon tag's kind, and `marcus` has docked windows and folded
+hints, so the panel has to be rebuilt as a docked window there.
+
 ## Status page
 
 Marcus's overview is a page on claude.ai that Copilot cannot reach. Do not try. Tell Marcus in German what you did, and
