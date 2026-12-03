@@ -294,3 +294,17 @@ We wzorze {{ui:patties.pattern.motif}} powtarzana jest jedna figura: serce, krop
 {{ui:inspector.pattiesSvg}}, pod ustawieniami, zapisuje brzeg płytki i każdą figurę jako rysunek w milimetrach, dla wycinarki laserowej lub plotera tnącego.
 
 Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+
+## Elementy budynków do makiet domów
+
+Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety domu lub kolejki: biblioteka ma je w sekcji {{ui:library.section.architecture}}, po jednym kafelku na każdy styl. Kafelek wstawia element w swoim stylu; w karcie elementu w polu {{ui:archPart.model}} wybierzesz potem dowolny z 60 elementów, zawężając listę przez {{ui:archPart.style}} lub słowem w polu {{ui:archPart.search}}. Element powstaje ze swoich ustawień, więc wszystko można zmienić w każdej chwili:
+
+- {{ui:archPart.width}} i {{ui:archPart.height}} budują element od nowa w tym rozmiarze, więc łuki i cegły zachowują kształt. Ciągnięcie za uchwyty tylko go rozciąga.
+- Wiersze poniżej pokazują, co ma ten element: {{ui:archPart.relief}}, jego podział (szprosy, płyciny, deski), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} przy lukarnie, {{ui:archPart.text}} przy szyldzie, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} dla wytwornicy dymu oraz {{ui:archPart.openPanes}}, aby od tyłu włożyć przezroczystą folię.
+- {{ui:archPart.bevel}}: parapety i gzymsy są od spodu skośne, więc element drukuje się bez podpór.
+
+Nowy element leży na plecach, na stronie, którą się przykleja: tak też najlepiej się drukuje. Przesuń go nad ścianę, a stanie na niej pionowo, tak jak każdy nowy kształt ląduje na powierzchni pod kursorem; element, który już masz, przeniesiesz tam klawiszem [[C]]. Lukarna tak samo ląduje na skośnym dachu. Szyld wiszący i komin oferują w polu {{ui:archPart.pose}} także {{ui:archPart.posePrint}}.
+
+Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły, kamienie, deski i mur pruski kończą się czysto wokół każdego elementu na ścianie, z odstępem {{ui:archPart.clearance}}, a element leży na gładkim podłożu. {{ui:archPart.smoothTexture}} wyłącza to dla jednego elementu. Jeśli później przesuniesz element, utwórz fakturę ponownie.
+
+{{ui:archPart.addCutout}} kładzie obok elementu otwór, który należy za nim, jako otwór do wycięcia: otwory za szybami na lampkę, otwór pod lukarną, przewód dymowy pustego komina przez dach. {{ui:archPart.wall}} określa, jak głęboko sięga. Zgrupuj go ze ścianą lub dachem, a przejdzie na wylot.

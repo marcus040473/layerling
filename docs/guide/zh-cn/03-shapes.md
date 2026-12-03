@@ -290,3 +290,17 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 设置下方的 {{ui:inspector.pattiesSvg}} 会把板的边缘和每个图形保存为以毫米为单位的图纸，用于激光切割机或刻字机。
 
 图案板是网格，和导入的模型一样：可以成组、切割，并导出为 STL 或 3MF；STEP 导出会略过它。
+
+## 模型房屋的建筑部件
+
+用于模型房屋或铁路模型的门、窗、店面、老虎窗、烟囱、滴水兽和招牌：库中的 {{ui:library.section.architecture}} 下有它们，每种风格一个图块。图块会放入该风格的一个部件；然后在部件卡片的 {{ui:archPart.model}} 中可选择 60 个部件中的任意一个，可用 {{ui:archPart.style}} 或在 {{ui:archPart.search}} 中输入词语来缩小范围。部件由自身的设置生成，因此随时都能修改：
+
+- {{ui:archPart.width}} 和 {{ui:archPart.height}} 会按该尺寸重新生成部件，拱和砖块保持原有形状。拖动手柄只会拉伸它。
+- 下面的各行显示这个部件具备的选项：{{ui:archPart.relief}}、它的分格（窗棂、镶板、木板）、{{ui:archPart.arch}}、老虎窗的 {{ui:archPart.roofAngle}}、招牌的 {{ui:archPart.text}}、用于发烟器的 {{ui:archPart.hollow}} 和 {{ui:archPart.smokeDia}}，以及从背面装入透明胶片的 {{ui:archPart.openPanes}}。
+- {{ui:archPart.bevel}}：窗台和檐口底部是斜的，因此部件无需支撑即可打印。
+
+新部件背面朝下躺着，即粘贴的那一面：这样打印效果也最好。把它移到墙上方，它就会竖直落在墙上，就像每个新形状都会落在指针下方的面上一样；已有的部件可以用 [[C]] 移过去。老虎窗同样会落在斜屋顶上。挂式招牌和烟囱在 {{ui:archPart.pose}} 中还提供 {{ui:archPart.posePrint}}。
+
+先放好部件，再给墙生成表面纹理：砖、石、木板和木框架会在墙上每个部件周围整齐地结束，留出 {{ui:archPart.clearance}}，部件坐在平滑的底面上。{{ui:archPart.smoothTexture}} 可为单个部件关闭此功能。之后如果移动了部件，请重新生成纹理。
+
+{{ui:archPart.addCutout}} 会把部件背后所需的开口作为孔放在它旁边：玻璃后面放灯的开口、老虎窗下方的开口、空心烟囱穿过屋顶的烟道。{{ui:archPart.wall}} 决定它有多深。将它与墙或屋顶组合，它就会穿透过去。

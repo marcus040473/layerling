@@ -294,3 +294,17 @@ Con {{ui:patties.pattern.motif}} se repite una sola figura: un corazón, una got
 {{ui:inspector.pattiesSvg}}, debajo de los ajustes, guarda el borde de la placa y cada figura como dibujo en milímetros, para una cortadora láser o un plóter de corte.
 
 Una placa con patrón es una malla, como un modelo importado: se puede agrupar, cortar y exportar como STL o 3MF; una exportación STEP la deja fuera.
+
+## Piezas para casas en miniatura
+
+Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros para una casa en miniatura o una maqueta de tren: la biblioteca los tiene en {{ui:library.section.architecture}}, una ficha por estilo. Una ficha añade una pieza de su estilo; en la tarjeta de la pieza eliges cualquiera de las 60 piezas en {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una palabra en {{ui:archPart.search}}. La pieza se construye a partir de sus ajustes, así que todo se puede cambiar en cualquier momento:
+
+- {{ui:archPart.width}} y {{ui:archPart.height}} construyen la pieza de nuevo con ese tamaño, así los arcos y los ladrillos mantienen su forma. Tirar de los tiradores solo la estira.
+- Las filas de debajo muestran lo que tiene esta pieza: {{ui:archPart.relief}}, sus divisiones (parteluces, cuarterones, tablas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} en una buhardilla, {{ui:archPart.text}} en un letrero, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} para un generador de humo, y {{ui:archPart.openPanes}} para poner lámina transparente por detrás.
+- {{ui:archPart.bevel}}: los alféizares y cornisas están inclinados por debajo, así la pieza se imprime sin soportes.
+
+Una pieza nueva está tumbada de espaldas, sobre el lado que se pega: así es también como mejor se imprime. Pásala sobre una pared y se coloca en ella de pie, igual que toda forma nueva se coloca en la cara bajo el puntero; una pieza que ya tienes llega allí con [[C]]. Una buhardilla se coloca igual sobre un tejado inclinado. Un letrero colgante y una chimenea ofrecen también {{ui:archPart.posePrint}} en {{ui:archPart.pose}}.
+
+Coloca primero las piezas y luego da a la pared su textura de superficie: ladrillos, piedras, tablas y entramado terminan limpiamente alrededor de cada pieza de la pared, con la {{ui:archPart.clearance}} de más, y la pieza se apoya en un lecho liso. {{ui:archPart.smoothTexture}} lo desactiva para una pieza. Si mueves una pieza después, vuelve a crear la textura.
+
+{{ui:archPart.addCutout}} deja junto a la pieza, como hueco, la abertura que va detrás de ella: las aberturas tras los cristales para una luz, la abertura bajo una buhardilla, el conducto de una chimenea hueca a través del tejado. {{ui:archPart.wall}} fija su profundidad. Agrúpala con la pared o el tejado y la atraviesa.

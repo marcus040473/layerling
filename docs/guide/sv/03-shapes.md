@@ -294,3 +294,17 @@ Med {{ui:patties.pattern.motif}} upprepas en figur: ett hjärta, en droppe, en m
 {{ui:inspector.pattiesSvg}}, under inställningarna, sparar plattans kant och varje figur som en ritning i millimeter, för en laserskärare eller en skärplotter.
 
 En mönsterplatta är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
+
+## Husdelar för modellhus
+
+Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skyltar för ett modellhus eller en modelljärnväg: biblioteket har dem under {{ui:library.section.architecture}}, en ruta för varje stil. En ruta lägger in en del i sin stil; i delens kort väljer du vilken som helst av de 60 delarna under {{ui:archPart.model}}, avgränsat med {{ui:archPart.style}} eller med ett ord i {{ui:archPart.search}}. Delen byggs av sina inställningar, så allt kan ändras när som helst:
+
+- {{ui:archPart.width}} och {{ui:archPart.height}} bygger delen på nytt i den storleken, så valv och tegel behåller sin form. Att dra i handtagen sträcker den bara.
+- Raderna under visar vad den här delen har: {{ui:archPart.relief}}, dess indelning (spröjsar, speglar, brädor), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} för en takkupa, {{ui:archPart.text}} för en skylt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} för en rökgenerator, och {{ui:archPart.openPanes}} för att sätta in klar plastfilm bakifrån.
+- {{ui:archPart.bevel}}: fönsterbänkar och lister är sneda undertill, så delen skrivs ut utan stöd.
+
+En ny del ligger på rygg, på sidan som limmas fast: så skrivs den också ut bäst. För den över en vägg så landar den upprätt på väggen, precis som varje ny form landar på ytan under pekaren; en del du redan har flyttar du dit med [[C]]. En takkupa landar på samma sätt på ett lutande tak. En hängande skylt och en skorsten erbjuder också {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
+
+Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädor och korsvirke slutar rent runt varje del på väggen, med {{ui:archPart.clearance}} till, och delen sitter på en slät bädd. {{ui:archPart.smoothTexture}} stänger av det för en del. Flyttar du en del senare, gör mönstret på nytt.
+
+{{ui:archPart.addCutout}} lägger öppningen som hör hemma bakom delen bredvid den, som ett hål: öppningarna bakom rutorna för en lampa, öppningen under en takkupa, rökkanalen i en ihålig skorsten genom taket. {{ui:archPart.wall}} anger hur djupt det når. Gruppera det med väggen eller taket så går det igenom.

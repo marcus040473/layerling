@@ -299,3 +299,17 @@ Med {{ui:patties.pattern.motif}} gentages én figur: et hjerte, en dråbe, en m�
 {{ui:inspector.pattiesSvg}}, under indstillingerne, gemmer pladens kant og hver figur som en tegning i millimeter, til en laserskærer eller en skæreplotter.
 
 En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+
+## Bygningsdele til modelhuse
+
+Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et modelhus eller en modeljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én flise for hver stil. En flise sætter en del i sin stil ind; i delens kort vælger du derefter en hvilken som helst af de 60 dele under {{ui:archPart.model}}, afgrænset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ud fra sine indstillinger, så alt kan ændres når som helst:
+
+- {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen igen i den størrelse, så buer og mursten beholder deres form. At trække i håndtagene strækker den kun.
+- Rækkerne nedenunder viser, hvad netop denne del har: {{ui:archPart.relief}}, dens inddeling (sprosser, fyldinger, brædder), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en kvist, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} til en røggenerator og {{ui:archPart.openPanes}} til at sætte klar folie i bagfra.
+- {{ui:archPart.bevel}}: vindueskarme og gesimser er skrå forneden, så delen printes uden støtte.
+
+En ny del ligger på ryggen, på den side der limes på: sådan printes den også bedst. Før den hen over en væg, så lander den oprejst på væggen, ligesom enhver ny form lander på fladen under markøren; en del du allerede har, flytter du derhen med [[C]]. En kvist lander på samme måde på et skråt tag. Et hængeskilt og en skorsten tilbyder også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
+
+Placér delene først, og giv så væggen dens overflademønster: mursten, sten, brædder og bindingsværk slutter pænt rundt om hver del på væggen, med {{ui:archPart.clearance}} afstand, og delen sidder på et glat leje. {{ui:archPart.smoothTexture}} slår det fra for én del. Flytter du en del senere, så lav mønstret igen.
+
+{{ui:archPart.addCutout}} lægger åbningen, der hører bag delen, ved siden af den som et hul: åbningerne bag ruderne til en lampe, åbningen under en kvist, røgkanalen i en hul skorsten gennem taget. {{ui:archPart.wall}} bestemmer, hvor dybt det går. Gruppér det med væggen eller taget, så går det igennem.

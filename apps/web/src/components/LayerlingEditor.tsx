@@ -307,6 +307,7 @@ import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGE
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
+import { archPartCutoutShape, archPartSettingsPatch, mcpArchPartFields, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
 import { normalizeVaseSettings, parseVaseSettingsInput } from "@/lib/vaseSettings";
@@ -11116,7 +11117,7 @@ export function LayerlingEditor({
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
         let positions: Float64Array = surfaceTextureInput(rebuilt);
         for (const layer of surfaceTextureLayersToMake(settings, layers)) {
-          const made = await textureSurfaceOffThread(positions, layer);
+          const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapesRef.current, positions));
           outcomes.push(made);
           positions = made.positions;
         }
@@ -15205,7 +15206,8 @@ export function LayerlingEditor({
       // Several layers are made one after the other on the same body, each on the faces it takes (see surfaceTextureLayersToMake).
       let positions: Float64Array = surfaceTextureInput(source);
       for (const layer of surfaceTextureLayersToMake(used, usedLayers)) {
-        const made = await textureSurfaceOffThread(positions, layer);
+        // The architectural parts glued onto the body keep the pattern away from under them (archPartWall.ts).
+        const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, current, shapesRef.current, positions));
         outcomes.push(made);
         positions = made.positions;
       }
@@ -15814,6 +15816,19 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? fanOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedFan } : null;
   }, [regenerateSelectedFan, selectedShape, selectedShapes.length]);
+
+  /** Lays the selected building part's cutout beside it, as a hole that stands where it goes (archPartCutoutShape). */
+  const addArchPartCutout = useCallback(() => {
+    if (selectedShapes.length !== 1 || !selectedShape || selectedShape.kind !== "archPart") return;
+    const part = selectedShape;
+    const made = archPartCutoutShape(part);
+    if (!made) {
+      setNotice(t("archPart.noCutout"));
+      return;
+    }
+    const cutout = canonicalizeShape({ ...made, id: createLocalId("shape"), name: t("archPart.cutoutName", { name: displayShapeName(part) }) } as WorkplaneShape);
+    commitShapes([...shapesRef.current, cutout], [cutout.id], t("archPart.cutoutAdded"));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
 
   const sbcBoardControls = useMemo(() => {
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? sbcBoardOf(selectedShape) : null;
@@ -16725,6 +16740,21 @@ export function LayerlingEditor({
           if (shape.kind === "cove" && params.coveLand !== undefined) shape = { ...shape, coveLand: mcpCoveLand(params.coveLand, shapeWidth(shape), shape.height) };
           if (shape.kind === "cove" && params.coveRadius !== undefined) shape = { ...shape, coveRadius: mcpCoveRadius(params.coveRadius, shapeWidth(shape), shape.height, shape.coveLand ?? 0) };
           if (typeof params.tubeBoreHole === "boolean" && (shape.kind === "tube" || shape.kind === "ring" || shape.kind === "bentTube")) shape = { ...shape, tubeBoreHole: params.tubeBoreHole || undefined };
+          // A building part (archPartShape.ts) in its own size for its settings, unless a size is asked for.
+          if (shape.kind === "archPart") {
+            const fields = mcpArchPartFields(params);
+            const sized = { ...shape, ...archPartSettingsPatch(shape, fields) };
+            shape = {
+              ...sized,
+              x: shape.x,
+              z: shape.z,
+              elevation: shape.elevation,
+              ...(requestedWidth !== undefined ? { width: requestedWidth } : {}),
+              ...(requestedDepth !== undefined ? { depth: requestedDepth } : {}),
+              ...(requestedHeight !== undefined ? { height: requestedHeight } : {}),
+            };
+            shape = { ...shape, size: resizedShapeSize(shapeWidth(shape), shapeDepth(shape)) };
+          }
           if (shape.kind === "thread") {
             shape = applyMcpThreadSettings(shape, shapeParams, true);
           }
@@ -16969,6 +16999,13 @@ export function LayerlingEditor({
         // A filleted tube is a mesh, which the shape's own settings below do not cover; its bore still can cut (#1067).
         if (typeof params.tubeBoreHole === "boolean" && tubeBeforeEdgeTreatments(target)) patch.tubeBoreHole = params.tubeBoreHole;
         if (target.kind === "slot" && params.slotEndRatio !== undefined) patch.slotEndRatio = mcpSlotEndRatio(params.slotEndRatio);
+        // A building part's settings build it anew, its box following (archPartSettingsPatch); a size given as well wins.
+        if (target.kind === "archPart" && mcpNamesArchPartFields(params)) {
+          const fitted = archPartSettingsPatch(target, mcpArchPartFields(params));
+          Object.entries(fitted).forEach(([key, value]) => {
+            if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
+        }
         if (target.kind === "cove" && (params.coveRadius !== undefined || params.coveLand !== undefined)) {
           const coveWidth = mcpNumber(params.width, shapeWidth(target));
           const coveHeight = mcpNumber(params.height, target.height);
@@ -19183,7 +19220,7 @@ export function LayerlingEditor({
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
         let layerPositions: Float64Array = surfaceTextureInput(source);
         for (const layer of surfaceTextureLayersToMake(settings, layerSettings)) {
-          const made = await textureSurfaceOffThread(layerPositions, layer);
+          const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions));
           outcomes.push(made);
           layerPositions = made.positions;
         }
@@ -23786,6 +23823,7 @@ export function LayerlingEditor({
           onTextTags={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? makeTextTags : undefined}
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
+          onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && selectedShape?.kind === "port" && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}

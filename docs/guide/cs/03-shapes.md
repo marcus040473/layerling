@@ -290,3 +290,17 @@ U vzoru {{ui:patties.pattern.motif}} se opakuje jeden tvar: srdce, kapka, měsí
 {{ui:inspector.pattiesSvg}} pod nastavením uloží okraj desky a každý tvar jako výkres v milimetrech pro laserovou řezačku nebo řezací plotr.
 
 Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ji vynechá.
+
+## Stavební díly pro modely domů
+
+Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro model domu nebo kolejiště: knihovna je má v oddílu {{ui:library.section.architecture}}, jednu dlaždici pro každý styl. Dlaždice vloží díl svého stylu; v kartě dílu pak v poli {{ui:archPart.model}} vybereš kterýkoli z 60 dílů, zúžený přes {{ui:archPart.style}} nebo slovem v poli {{ui:archPart.search}}. Díl se staví ze svého nastavení, takže vše jde kdykoli změnit:
+
+- {{ui:archPart.width}} a {{ui:archPart.height}} postaví díl znovu v této velikosti, takže oblouky a cihly si zachovají tvar. Tažení za úchyty ho jen roztáhne.
+- Řádky pod tím ukazují, co tento díl má: {{ui:archPart.relief}}, jeho dělení (příčky, kazety, prkna), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} u vikýře, {{ui:archPart.text}} u štítu, {{ui:archPart.hollow}} s {{ui:archPart.smokeDia}} pro vyvíječ kouře a {{ui:archPart.openPanes}} pro vložení průhledné fólie zezadu.
+- {{ui:archPart.bevel}}: parapety a římsy jsou zespodu zkosené, takže se díl tiskne bez podpor.
+
+Nový díl leží na zádech, na straně, která se lepí: tak se také nejlépe tiskne. Přejeď s ním nad stěnu a postaví se na ni svisle, tak jako každý nový tvar přistane na ploše pod ukazatelem; díl, který už máš, tam přesuneš klávesou [[C]]. Vikýř přistane stejně na šikmé střeše. Vývěsní štít a komín nabízejí v poli {{ui:archPart.pose}} také {{ui:archPart.posePrint}}.
+
+Nejdřív rozmísti díly, potom dej stěně texturu povrchu: cihly, kameny, prkna a hrázděné zdivo čistě končí kolem každého dílu na stěně, o {{ui:archPart.clearance}} dál, a díl sedí na hladkém lůžku. {{ui:archPart.smoothTexture}} to pro jeden díl vypne. Když díl později posuneš, vytvoř texturu znovu.
+
+{{ui:archPart.addCutout}} položí vedle dílu otvor, který patří za něj, jako díru: otvory za skly pro světlo, otvor pod vikýřem, kouřovod dutého komína skrz střechu. {{ui:archPart.wall}} určuje, jak hluboko sahá. Seskup ho se stěnou nebo střechou a projde jimi.
