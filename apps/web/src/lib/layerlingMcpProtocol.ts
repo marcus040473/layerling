@@ -212,6 +212,7 @@ export type LayerlingMcpCommandName =
   | "text_block"
   | "layer_icon"
   | "create_qr_code"
+  | "create_tool_insert"
   | "create_sbc_board"
   | "create_fan"
   | "reference_image"
