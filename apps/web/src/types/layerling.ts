@@ -17,6 +17,7 @@ export type ShapeKind =
   | "curvedCone"
   | "screwBoss"
   | "snapFit"
+  | "latch"
   | "rib"
   | "torus"
   | "tube"
@@ -172,6 +173,12 @@ export type ShapeCustomization = {
   snapFitRetainAngle?: number;
   /** Snap-fit: the foot's thickness under the arm in mm (0: no foot). */
   snapFitFoot?: number;
+  /** Latch: the pins and the clip together, the pins alone or the clip alone (Discussion #2063). */
+  latchPart?: "both" | "pins" | "clip";
+  /** Latch: the clip's width, how hard it grips its pins and how far apart the pins are, in mm. */
+  latchWidth?: number;
+  latchGrip?: number;
+  latchSpacing?: number;
   /** Rib: a straight rib or a gusset, and a straight rib's top. */
   ribStyle?: "straight" | "gusset";
   ribTop?: "flat" | "round" | "chamfer";
@@ -331,7 +338,7 @@ export type ShapeCustomization = {
   gridfinityHalfGrid?: boolean;
   /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
   gridfinityLargePlate?: boolean;
-  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding (#1061); missing means off. */
+  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
   /** Gridfinity baseplate: notches in its sides for ostat's wall clips, which join plates printed in pieces. */
   gridfinityClipNotches?: boolean;
@@ -531,6 +538,8 @@ export type ShapeCustomization = {
    * countersink take it while they are holes. The height still counts to the shoulder, the tip lies below it.
    */
   drillPointAngle?: number;
+  /** Box set as a hole: corner relief (Discussion #2296), the diameter of the round hole on each corner, as on the shape. */
+  cornerRelief?: number;
   /** Counterbore, countersink and double countersink: a slotted hole (Discussion #1531), as on the shape. */
   screwHoleSlot?: boolean;
   /** Countersink and double countersink: how far in mm the head sits below the face (Discussion #1531), as on the shape. */
@@ -632,6 +641,8 @@ export type WorkplaneWorkspaceSettings = {
   sketchBackground: string;
   /** The sketch view's grid colour in the light theme. */
   sketchGridColor: string;
+  /** The sketch view's darker grid lines in the light theme; "" draws them from the grid colour. */
+  sketchGridMajorColor: string;
   /** The sketch view's area under the grid in the light theme (#143). */
   sketchPlateColor: string;
   /** Overhangs steeper than this (degrees from vertical) show red when overhangs are shown. */
@@ -775,10 +786,10 @@ export type SketchStrokeCap = "flat" | "square" | "round";
 /**
  * Text on the back of a name tag or an icon tag (phone number, e-mail): its lines (Enter starts a new one), centred
  * under each other and sunk `depth` mm into the bottom layer's underside, mirrored so they read from below. `size` is
- * a capital's height in mm; `font` the letters' typeface (the name tag's own, else the usual one). With `fill`, a part
+ * a capital's height in mm, at the most (text that does not fit is made smaller, `fitted`); `font` the letters' typeface (the name tag's own, else the usual one). With `fill`, a part
  * in that colour fills the letters flush with the underside. Kept on the bottom layer, the fill part flagged as such.
  */
-export type TagBack = { text: string; size: number; depth: number; font?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean };
+export type TagBack = { text: string; size: number; depth: number; font?: string; /** The font picked for the back itself; without it a name tag's back takes the tag's own font. */ ownFont?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
 
 export type FlushLayer = {
   depth: number;
@@ -849,6 +860,8 @@ export type SketchProfile = {
   inset?: SketchInset;
   /** Which edge of a swept cross-section runs along the path: "center" (the default, left out) or "left"/"right" as seen along the path. */
   sweepAnchor?: SweepAnchor;
+  /** How large a swept cross-section is at the end of its path, in percent of its start: 100 (the default, left out) keeps its size. */
+  sweepEndSize?: number;
   /** The sketch body's notes, only while the sketch is open, so that undo takes them along; a body never keeps them here. */
   notes?: SketchNote[];
 };
@@ -886,13 +899,17 @@ export type GridfinityCompartmentLabel = {
 /**
  * One compartment of a Gridfinity bin with dividers split further (#1799): column 0 is the left, row 0 the back, as for
  * a label. `x` is how many parts it is split into across and `z` how many deep, each a whole number from 1 (missing is
- * 1); the parts are evenly spaced, with dividers as thick and as high as the bin's between them.
+ * 1); the parts are evenly spaced, with dividers as thick and as high as the bin's between them, unless their walls were
+ * moved: `positionsX` and `positionsZ` are then each wall's middle in mm from the compartment's left or back face, as
+ * `gridfinityDividerPositionsX` and `Z` are the bin's dividers'.
  */
 export type GridfinityCompartmentSplit = {
   column: number;
   row: number;
   x?: number;
   z?: number;
+  positionsX?: number[];
+  positionsZ?: number[];
 };
 
 /**
@@ -990,7 +1007,7 @@ export type EdgeTreatmentFeature = {
   /** Only for "shell" with the top open: a Gridfinity baseplate in the floor with at most `cells` cells; with `fit` the walls are thickened to the cells. */
   shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; screws?: boolean };
   /** Only for "shell" with the top open: this many dividers across (x) and along (z) the inside, evenly spaced. */
-  shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number };
+  shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar"; insertKnobSize?: number };
   /** Only for "shell" with the top open (#1663): the width in mm of a ledge round the inside of the wall for a plate to rest on; missing means none. */
   shellShelf?: number;
   /** Only with `shellShelf`: how high in mm the top of the ledge lies above the inside of the floor. */
@@ -1192,6 +1209,12 @@ export type WorkplaneShape = {
   snapFitRetainAngle?: number;
   /** Snap-fit: the foot's thickness under the arm in mm (0: no foot). */
   snapFitFoot?: number;
+  /** Latch: the pins and the clip together, the pins alone or the clip alone (Discussion #2063). */
+  latchPart?: "both" | "pins" | "clip";
+  /** Latch: the clip's width, how hard it grips its pins and how far apart the pins are, in mm. */
+  latchWidth?: number;
+  latchGrip?: number;
+  latchSpacing?: number;
   /** Rib: a straight rib or a gusset, and a straight rib's top. */
   ribStyle?: "straight" | "gusset";
   ribTop?: "flat" | "round" | "chamfer";
@@ -1397,7 +1420,7 @@ export type WorkplaneShape = {
   gridfinityHalfGrid?: boolean;
   /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
   gridfinityLargePlate?: boolean;
-  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding (#1061); missing means off. */
+  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
   /** Gridfinity baseplate: notches in its sides for ostat's wall clips, which join plates printed in pieces. */
   gridfinityClipNotches?: boolean;
@@ -1529,7 +1552,7 @@ export type WorkplaneShape = {
   gridfinityDividerPositionsZ?: number[];
   /** Gridfinity bin with dividers: the compartments' labels, one for each compartment that has one. */
   gridfinityCompartmentLabels?: GridfinityCompartmentLabel[];
-  /** Gridfinity bin with dividers: the compartments split further into evenly spaced parts (#1799), one entry for each split compartment. */
+  /** Gridfinity bin with dividers: the compartments split further into parts (#1799), one entry for each split compartment. */
   gridfinityCompartmentSplits?: GridfinityCompartmentSplit[];
   /** Gridfinity bin: how far each side switched open is opened (#455), one entry a side; missing is the whole side. */
   gridfinityOpenings?: GridfinityOpening[];
@@ -1626,6 +1649,12 @@ export type WorkplaneShape = {
    */
   drillPointAngle?: number;
   /**
+   * Corner relief (Discussion #2296): the diameter in mm of a small round hole on each corner of a box set as a
+   * hole, so a part with sharp corners fits although the nozzle rounds the hole's corners. Missing or 0 means none;
+   * a solid box keeps it and builds sharp (cornerRelief.ts).
+   */
+  cornerRelief?: number;
+  /**
    * Counterbore, countersink and double countersink: a slotted hole (Discussion #1531). The head and the shaft run
    * along a slot instead of standing round, so the part can still be moved a little before the screw is tightened.
    * The shorter of width and depth is the head's diameter, the difference the slot's length, along the longer one.
@@ -1674,6 +1703,13 @@ export type WorkplaneShape = {
   textInward?: boolean;
   /** Curved text: same place on the circle, letters turned upside down (read from the other side). */
   textFlipped?: boolean;
+  /**
+   * Curved text (#2196): the box is the letters' own and its middle is theirs. Left out on curved text from before, whose
+   * box was symmetric about the circle's centre - 664 mm deep for a name on a 330 mm arc. Such a text is moved over to
+   * this when it is loaded (textGeometry's curvedTextMovedOver), the letters staying where they were; one with a fillet
+   * or chamfer keeps the old box, as its body was made in that frame. A text closing its circle is centred on it anyway.
+   */
+  textArcTight?: boolean;
   /**
    * Text only (#215): drawn as a line of this width round the letters - outside, inside or
    * centred on their outline - or widened by it ("grow"), instead of the filled letters.

@@ -188,6 +188,66 @@ describe("fonts of one's own", () => {
     expect(customFontEntry(typeface.id)?.complete).toBe(true);
   });
 
+  it("keeps the letters of the text on a tag's back as well, also where front and back share one font of one's own", async () => {
+    const typeface = await typefaceFromFontFile(fileBytes(notoPath), "noto.ttf", runtime);
+    registerCustomFont(typeface, true);
+    const tag = (font: string, back: string | undefined, backFont: string | undefined): WorkplaneShape => ({
+      id: "t", name: "Tag", kind: "text", color: "#000", x: 0, z: 0, size: 40, width: 40, depth: 10, height: 3, rotation: 0, text: "Abc", font,
+      ...(back ? { textBack: { text: back, size: 4, depth: 0.6, font: backFont } } : {}),
+    } as WorkplaneShape);
+    const exported = async (shapes: WorkplaneShape[]) => {
+      const bytes = await exportLylProject({
+        projectName: "Fonts", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000, shapes,
+        history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+      });
+      const document = JSON.parse(strFromU8(unzipSync(bytes)["project.json"])) as LylProjectDocumentV1;
+      return (document.fonts ?? []).map((font) => Object.keys((font.typeface as { glyphs: object }).glyphs).sort());
+    };
+    // Sans in front, a font of one's own on the back (two lines): its letters travel, the line break does not.
+    expect(await exported([tag("Sans", "Zug\n12", typeface.id)])).toEqual([[" ", "1", "2", "Z", "g", "u"]]);
+    // The same font of one's own on both sides: the letters of both.
+    expect(await exported([tag(typeface.id, "Zug", typeface.id)])).toEqual([[" ", "A", "Z", "b", "c", "g", "u"]]);
+    // A back in a font that is not of one's own adds none, and a tag without a back is as before.
+    expect(await exported([tag("Sans", "Zug", "Sans")])).toEqual([]);
+    expect(await exported([tag(typeface.id, undefined, undefined)])).toEqual([[" ", "A", "b", "c"]]);
+    // An icon tag (a layered sketch) keeps its back text in the bottom layer's sketch, also inside its group.
+    const bottom = {
+      id: "s", name: "Layer", kind: "sketch", color: "#000", x: 0, z: 0, size: 40, width: 40, depth: 40, height: 1, rotation: 0,
+      sketchProfile: { points: [], segments: [], back: { text: "Zug", size: 4, depth: 0.6, font: typeface.id } },
+    } as unknown as WorkplaneShape;
+    expect(await exported([bottom])).toEqual([[" ", "Z", "g", "u"]]);
+    expect(await exported([{ ...bottom, id: "g", kind: "group", sketchProfile: undefined, groupedShapes: [bottom] } as WorkplaneShape])).toEqual([[" ", "Z", "g", "u"]]);
+  });
+
+  it("keeps the letters of a text as it was before a fillet or chamfer, which taking the edges back builds again", async () => {
+    const typeface = await typefaceFromFontFile(fileBytes(notoPath), "noto.ttf", runtime);
+    registerCustomFont(typeface, true);
+    const text = (id: string, value: string, extra: Partial<WorkplaneShape> = {}): WorkplaneShape => ({ id, name: "Text", kind: "text", color: "#000", x: 0, z: 0, size: 40, width: 40, depth: 10, height: 3, rotation: 0, text: value, font: typeface.id, ...extra } as WorkplaneShape);
+    const before = (shape: WorkplaneShape) => [{ id: `history-${shape.id}`, createdAt: 1, feature: { kind: "chamfer" as const, amount: 0.2, edgeCount: 1 }, before: shape }];
+    const exported = async (shapes: WorkplaneShape[]) => {
+      const bytes = await exportLylProject({
+        projectName: "Fonts", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000, shapes,
+        history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+      });
+      const document = JSON.parse(strFromU8(unzipSync(bytes)["project.json"])) as LylProjectDocumentV1;
+      return { bytes, glyphs: (document.fonts ?? []).map((font) => Object.keys((font.typeface as { glyphs: object }).glyphs).sort()) };
+    };
+    // The treated body is a mesh in no font; the text it was made from is kept in its history alone.
+    const mesh = { positions: [0, 0, 0, 10, 0, 0, 0, 10, 0], baseWidth: 10, baseDepth: 10, baseHeight: 10, triangleCount: 1, sourceFormat: "json" as const };
+    const treated: WorkplaneShape = { ...text("m", ""), kind: "mesh", text: undefined, font: undefined, importedMesh: mesh, edgeTreatmentHistory: before(text("a", "XYZ")) };
+    const { bytes, glyphs } = await exported([treated]);
+    expect(glyphs).toEqual([[" ", "X", "Y", "Z"]]);
+    // Inside a group, and under a second treatment whose own text is the first one's result.
+    const twice: WorkplaneShape = { ...treated, id: "n", edgeTreatmentHistory: before({ ...treated, id: "o", edgeTreatmentHistory: before(text("b", "Abc")) }) };
+    const group: WorkplaneShape = { ...text("g", ""), kind: "group", text: undefined, font: undefined, groupedShapes: [twice] };
+    expect((await exported([group])).glyphs).toEqual([[" ", "A", "b", "c"]]);
+    // Opened where the font is not installed, the text can be built again with its letters.
+    resetCustomFontsForTests();
+    const restored = await importLylProject(bytes);
+    expect(restored.shapes[0].edgeTreatmentHistory?.[0].before.font).toBe(typeface.id);
+    expect(Object.keys(customFontEntry(typeface.id)!.data.glyphs as object).sort()).toEqual([" ", "X", "Y", "Z"]);
+  });
+
   it("refuses a design whose font outline holds anything but outline commands", () => {
     const good = { resolution: 1000, boundingBox: { xMin: 0, yMin: 0, xMax: 1, yMax: 1 }, underlineThickness: 50, glyphs: { A: { ha: 600, x_min: 0, x_max: 500, o: "m 0 0 l 10 0 l 10 10" } } };
     expect(() => checkedTypefaceData(good, "font")).not.toThrow();
