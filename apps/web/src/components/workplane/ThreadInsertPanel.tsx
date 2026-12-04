@@ -61,8 +61,10 @@ export function ThreadInsertPanel({
   const millimetres = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale());
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
-  useEffect(() => setXText(coordinates ? millimetres(coordinates.x) : ""), [coordinates?.x]);
-  useEffect(() => setYText(coordinates ? millimetres(coordinates.y) : ""), [coordinates?.y]);
+  /** A coordinate is written anew only when its text no longer reads as it, so "1," on the way to "1,5" keeps its comma. */
+  const shown = (text: string, value: number) => (text.trim() !== "" && Number(text.trim().replace(",", ".")) === value ? text : millimetres(value));
+  useEffect(() => setXText((text) => (coordinates ? shown(text, coordinates.x) : "")), [coordinates?.x]);
+  useEffect(() => setYText((text) => (coordinates ? shown(text, coordinates.y) : "")), [coordinates?.y]);
   const changeCoordinate = (axis: "x" | "y", text: string) => {
     if (axis === "x") setXText(text);
     else setYText(text);

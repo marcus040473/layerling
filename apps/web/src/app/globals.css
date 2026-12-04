@@ -4013,6 +4013,11 @@ html[data-theme="dark"] .lid-preview {
   padding: 0 7px;
 }
 
+/* Diameter and height side by side: a label that wraps to two lines must not push its box below the other one. */
+.magnet-pocket-panel .shell-opening-options {
+  align-items: end;
+}
+
 /* The magnet pocket's typed measures (and the thread insert's own size): boxes like the selects beside them. */
 .magnet-pocket-panel .edge-modifier-field input[type="text"] {
   display: block;

@@ -22,6 +22,9 @@ import { useLanguage } from "@/lib/useLanguage";
 
 type Coordinates = { x: number; y: number };
 
+/** A typed length, read with a decimal comma or point. */
+const parseMillimetres = (text: string) => Number(text.trim().replace(",", "."));
+
 /** The part that meets the picked spot, for the same pocket facing it (magnetPocketGeometry.ts). */
 export type MagnetPartnerState =
   | { state: "none" }
@@ -83,23 +86,39 @@ export function MagnetPocketPanel({
   const [diameterText, setDiameterText] = useState(millimetres(spec.diameter));
   const [heightText, setHeightText] = useState(millimetres(spec.height));
   const [gapText, setGapText] = useState(millimetres(spec.gap));
-  useEffect(() => setXText(coordinates ? millimetres(coordinates.x) : ""), [coordinates?.x]);
-  useEffect(() => setYText(coordinates ? millimetres(coordinates.y) : ""), [coordinates?.y]);
-  useEffect(() => setDiameterText(millimetres(spec.diameter)), [spec.diameter]);
-  useEffect(() => setHeightText(millimetres(spec.height)), [spec.height]);
-  useEffect(() => setGapText(millimetres(spec.gap)), [spec.gap]);
+  /**
+   * A field is written anew only when its text no longer reads as the value: "0," or "0,0" on the way to "0,05" is the
+   * value 0 and stays as typed, so the comma is not lost and the next digit does not make "02", held at 0,5 mm.
+   */
+  const shown = (text: string, value: number) => (text.trim() !== "" && parseMillimetres(text) === value ? text : millimetres(value));
+  useEffect(() => setXText((text) => (coordinates ? shown(text, coordinates.x) : "")), [coordinates?.x]);
+  useEffect(() => setYText((text) => (coordinates ? shown(text, coordinates.y) : "")), [coordinates?.y]);
+  useEffect(() => setDiameterText((text) => shown(text, spec.diameter)), [spec.diameter]);
+  useEffect(() => setHeightText((text) => shown(text, spec.height)), [spec.height]);
+  useEffect(() => setGapText((text) => shown(text, spec.gap)), [spec.gap]);
   const changeCoordinate = (axis: "x" | "y", text: string) => {
     if (axis === "x") setXText(text);
     else setYText(text);
     if (!coordinates || busy || text.trim() === "") return;
-    const value = Number(text.replace(",", "."));
+    const value = parseMillimetres(text);
     if (Number.isFinite(value)) onCoordinates(axis === "x" ? value : coordinates.x, axis === "y" ? value : coordinates.y);
   };
-  /** A typed measure is taken when it is a number, held within its limits. */
+  /**
+   * A typed measure is taken while it is a number within its limits. One outside them ("0" on the way to "0,8" for a
+   * height of at least 0,5 mm) stays as typed and is held within the limits only when the field is left.
+   */
   const changeMeasure = (field: "diameter" | "height" | "gap", text: string, setText: (text: string) => void) => {
     setText(text);
-    const value = Number(text.replace(",", "."));
-    if (text.trim() !== "" && Number.isFinite(value)) onSpec(normalizeMagnetPocketSpec({ ...spec, [field]: value }));
+    const value = parseMillimetres(text);
+    if (text.trim() === "" || !Number.isFinite(value)) return;
+    const next = normalizeMagnetPocketSpec({ ...spec, [field]: value });
+    if (next[field] === value) onSpec(next);
+  };
+  const leaveMeasure = (field: "diameter" | "height" | "gap", text: string, setText: (text: string) => void) => {
+    const value = parseMillimetres(text);
+    const next = text.trim() !== "" && Number.isFinite(value) ? normalizeMagnetPocketSpec({ ...spec, [field]: value }) : spec;
+    if (next[field] !== spec[field]) onSpec(next);
+    setText(millimetres(next[field]));
   };
 
   const status = !ready
@@ -175,17 +194,17 @@ export function MagnetPocketPanel({
         <div className="shell-opening-options">
           <label>
             <span>{t("magnetPocket.diameter")}</span>
-            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.diameter")} value={diameterText} disabled={busy} onChange={(event) => changeMeasure("diameter", event.target.value, setDiameterText)} />
+            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.diameter")} value={diameterText} disabled={busy} onChange={(event) => changeMeasure("diameter", event.target.value, setDiameterText)} onBlur={(event) => leaveMeasure("diameter", event.target.value, setDiameterText)} />
           </label>
           <label>
             <span>{t("magnetPocket.height")}</span>
-            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.height")} value={heightText} disabled={busy} onChange={(event) => changeMeasure("height", event.target.value, setHeightText)} />
+            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.height")} value={heightText} disabled={busy} onChange={(event) => changeMeasure("height", event.target.value, setHeightText)} onBlur={(event) => leaveMeasure("height", event.target.value, setHeightText)} />
           </label>
         </div>
       </div>
       <label className="edge-modifier-field">
         <span>{t("magnetPocket.gap")}</span>
-        <input type="text" inputMode="decimal" value={gapText} disabled={busy} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
+        <input type="text" inputMode="decimal" value={gapText} disabled={busy} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} onBlur={(event) => leaveMeasure("gap", event.target.value, setGapText)} />
       </label>
       <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
         <input type="checkbox" checked={spec.well} disabled={busy} onChange={(event) => onSpec({ ...spec, well: event.currentTarget.checked })} />
