@@ -1114,6 +1114,12 @@ export function WorkspaceSettingsModal({
                     onChange={(showSlideArrows) => patchWorkspace({ showSlideArrows })}
                   />
                   <WorkspaceToggle
+                    label={t("workspace.showHoverHints")}
+                    description={t("workspace.showHoverHintsHint")}
+                    checked={workspace.showHoverHints}
+                    onChange={(showHoverHints) => patchWorkspace({ showHoverHints })}
+                  />
+                  <WorkspaceToggle
                     label={t("workspace.startInPerspective")}
                     checked={startInPerspective}
                     onChange={onStartInPerspectiveChange}
