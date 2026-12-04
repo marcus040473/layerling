@@ -14,6 +14,7 @@ import { downloadWallPart, wallPart3mf, wallPartFileBase, wallPartStl } from "@/
 import { roundTenth } from "@/generators/engine/primitives";
 import { defaultValues, hasErrors, validate, visibleParams, type Bed, type Issue } from "@/generators/engine/validate";
 import { presetById, presetPart } from "@/generators/index";
+import { withRoomForMagnets } from "@/generators/mixins/magnetPockets";
 import { mountById } from "@/generators/mounts";
 import { DEFAULT_PRESET_ID } from "@/generators/parts/presets";
 import type { Message, ParamValues, PrintHint } from "@/generators/types";
@@ -171,7 +172,10 @@ export function GeneratorPanel({ bed, onPreview, onInsert, onClose }: {
     // Typing a number is one step back, not one per key.
     if (now - lastPush.current > 600) setHistory((past) => [...past.slice(-HISTORY_LIMIT + 1), values]);
     lastPush.current = now;
-    setValues((current) => ({ ...current, [key]: value }));
+    setValues((current) => {
+      const next = { ...current, [key]: value };
+      return key === "magnets" || key === "magnetHeight" ? withRoomForMagnets(part, next) : next;
+    });
     if (key === "fit") rememberFit(value);
   };
   const undo = () => {

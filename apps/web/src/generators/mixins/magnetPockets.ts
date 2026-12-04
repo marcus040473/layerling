@@ -85,6 +85,22 @@ export function magnetRules(part: PartDefinition): Rule[] {
   ];
 }
 
+/**
+ * Switching the magnets on (or making them taller) makes a bin's floor as thick as they need, so the default magnets
+ * work at once instead of ending in a red message about a field folded away under Advanced. Only the floor grows, never
+ * a cup's wall, and only within the floor's own range; otherwise the values stay and the rule above says what to do.
+ */
+export function withRoomForMagnets(part: PartDefinition, p: ParamValues): ParamValues {
+  if (p.magnets !== true) return p;
+  const floor = part.magnetFloor?.(p);
+  if (!floor || floor.field !== "floor") return p;
+  const field = part.params.find((param) => param.key === "floor");
+  if (!field || field.kind !== "number") return p;
+  const needed = Math.ceil((magnetFloorNeeded(p) - 1e-9) * 10) / 10;
+  if (!(needed > Number(p.floor)) || needed > field.max) return p;
+  return { ...p, floor: needed };
+}
+
 /** The height to pause the print at, in mm above the bed, or null without magnets. */
 export function magnetPauseHeight(part: PartDefinition, p: ParamValues): number | null {
   if (p.magnets !== true) return null;

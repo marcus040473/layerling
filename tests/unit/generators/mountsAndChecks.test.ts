@@ -104,3 +104,33 @@ describe("wall part checks", () => {
     expect(threeMf.size).toBeGreaterThan(200);
   });
 });
+
+describe("presets and magnets", () => {
+  const mount = mountById("skadis");
+
+  it("opens every preset without an error and without a warning other than the bed size", async () => {
+    const { PRESETS, presetPart } = await import("@/generators/index");
+    const bed = { width: 256, depth: 256, height: 256 };
+    for (const preset of PRESETS) {
+      const part = presetPart(preset);
+      const keys = validate(part, mount, defaultValues(part, mount, preset), { bed }).map((issue) => issue.message.key);
+      expect(keys.filter((key) => key !== "wallGen.rule.bedTooSmall" && key !== "wallGen.rule.spacingWidened"), preset.id).toEqual([]);
+    }
+  });
+
+  it("thickens a bin's floor when the magnets are switched on, so the default magnets work at once", async () => {
+    const { PRESETS, presetPart } = await import("@/generators/index");
+    const { withRoomForMagnets } = await import("@/generators/mixins/magnetPockets");
+    for (const preset of PRESETS.filter((entry) => entry.base === "bin" && entry.values.drainHole !== true)) {
+      const part = presetPart(preset);
+      const values = withRoomForMagnets(part, { ...defaultValues(part, mount, preset), magnets: true });
+      expect(values.floor, preset.id).toBe(3.9);
+      expect(hasErrors(validate(part, mount, values)), preset.id).toBe(false);
+    }
+    const bin = partById("bin")!;
+    const off = { ...defaultValues(bin, mount), magnets: false };
+    expect(withRoomForMagnets(bin, off)).toBe(off);
+    const thick = { ...defaultValues(bin, mount), magnets: true, floor: 6 };
+    expect(withRoomForMagnets(bin, thick).floor).toBe(6);
+  });
+});

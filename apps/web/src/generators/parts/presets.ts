@@ -50,7 +50,7 @@ export const PRESETS: readonly Preset[] = [
   { id: "magnet-bar", name: "wallGen.preset.magnet-bar", base: "slotBar", category: "leisten", area: "werkstatt", values: { slots: 8, slotType: "bohrung", slotSize: 6.2, spacing: 25, depth: 12 } },
   { id: "caliper-hook", name: "wallGen.preset.caliper-hook", base: "hook", category: "haken", area: "werkstatt", values: { length: 30, tipHeight: 12, width: 30, thickness: 6 } },
   { id: "parts-bin", name: "wallGen.preset.parts-bin", base: "bin", category: "behaelter", area: "werkstatt", values: bin(80, 50, 50, { slopeAngle: 25 }) },
-  { id: "parts-bin-3", name: "wallGen.preset.parts-bin-3", base: "bin", category: "behaelter", area: "werkstatt", values: bin(140, 50, 45, { dividers: 2, slopeAngle: 25 }) },
+  { id: "parts-bin-3", name: "wallGen.preset.parts-bin-3", base: "bin", category: "behaelter", area: "werkstatt", values: bin(140, 50, 45, { frontHeight: 45, dividers: 2, slopeAngle: 25 }) },
   { id: "shelf", name: "wallGen.preset.shelf", base: "bin", category: "behaelter", area: "werkstatt", values: bin(120, 70, 40, { frontHeight: 12 }) },
   { id: "shelf-wide", name: "wallGen.preset.shelf-wide", base: "bin", category: "behaelter", area: "werkstatt", values: bin(180, 90, 45, { frontHeight: 15 }) },
   // Calibration
