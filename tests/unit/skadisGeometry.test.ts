@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import {
   createSkadisGeometry,
@@ -14,8 +15,23 @@ import {
   SKADIS_PITCH,
   SKADIS_SLOT_HEIGHT,
   SKADIS_SLOT_WIDTH,
+  DEFAULT_SKADIS_BOARD,
+  DEFAULT_SKADIS_CORNER_RADIUS,
+  DEFAULT_SKADIS_SPACER,
+  MIN_SKADIS_WALL,
+  normalizeSkadisBoard,
+  normalizeSkadisFloor,
+  normalizeSkadisPart,
+  normalizeSkadisWall,
+  SKADIS_BOSS_DIAMETER,
+  skadisBoardLayout,
+  skadisDepthForHolder,
+  skadisHolderDepth,
+  skadisSpacer,
 } from "@/lib/skadisGeometry";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import type { WorkplaneShape } from "@/types/layerling";
+import { displayShapeName, libraryShapeAssets, makeShapeFromAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
 import { guideSectionForShape } from "@/lib/guideLinks";
 
@@ -117,5 +133,155 @@ describe("Skådis hook (Discussion #1427)", () => {
     expect(shape.depth).toBeCloseTo(skadisDepthForPlate(DEFAULT_SKADIS_PLATE));
     expect(shape.skadisClearance).toBe(DEFAULT_SKADIS_CLEARANCE);
     expect(guideSectionForShape(shape)).toBe("skadis");
+  });
+});
+
+describe("Skådis bin, cup and board", () => {
+  beforeAll(async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  const holderShape = (part: "bin" | "cup", width: number, height: number, holder: number, extra: Partial<WorkplaneShape> = {}) => ({
+    width,
+    height,
+    depth: skadisDepthForHolder(holder, DEFAULT_SKADIS_CLEARANCE),
+    skadisClearance: DEFAULT_SKADIS_CLEARANCE,
+    skadisPart: part,
+    ...extra,
+  });
+
+  /** Triangles whose middle lies behind the plane z = at: the hooks behind a holder's back. */
+  const trianglesBehind = (geometry: THREE.BufferGeometry, at: number) => {
+    const p = geometry.getAttribute("position").array as Float32Array;
+    let count = 0;
+    for (let i = 0; i < p.length; i += 9) if ((p[i + 2] + p[i + 5] + p[i + 8]) / 3 < at - 0.05) count += 1;
+    return count;
+  };
+
+  it("builds a bin and a cup as closed bodies that fill their box, their back flat with the hooks behind it", () => {
+    for (const shape of [holderShape("bin", 80, 50, 50), holderShape("bin", 124, 100, 30, { skadisCornerRadius: 0 }), holderShape("cup", 60, 90, 60), holderShape("cup", 40, 30, 70, { skadisFloor: 0 })]) {
+      const geometry = createSkadisGeometry(shape);
+      const label = `${shape.skadisPart} ${shape.width}x${shape.height}`;
+      expect(openEdges(geometry), label).toBe(0);
+      expect(signedVolume(geometry), label).toBeGreaterThan(0);
+      const box = geometry.boundingBox!;
+      expect(box.max.x - box.min.x, label).toBeCloseTo(shape.width, 1);
+      expect(box.min.y, label).toBeCloseTo(0);
+      expect(box.max.y, label).toBeCloseTo(shape.height);
+      expect(box.max.z - box.min.z, label).toBeCloseTo(shape.depth, 1);
+      expect(box.max.z + box.min.z, label).toBeCloseTo(0, 1);
+    }
+  });
+
+  it("is hollow: a bin holds less than its box, a cup less than its round, an open cup less than a closed one", () => {
+    const bin = holderShape("bin", 80, 50, 50);
+    const binVolume = signedVolume(createSkadisGeometry(bin));
+    expect(binVolume).toBeLessThan(80 * 50 * 50 * 0.4);
+    expect(binVolume).toBeGreaterThan(80 * 50 * 50 - 76 * 48 * 46 - 1);
+    // Its front corners are round: rounder ones take material off them.
+    const square = signedVolume(createSkadisGeometry(holderShape("bin", 80, 50, 50, { skadisCornerRadius: 0 })));
+    const round = signedVolume(createSkadisGeometry(holderShape("bin", 80, 50, 50, { skadisCornerRadius: 20 })));
+    expect(round).toBeLessThan(square - 2 * (4 - Math.PI) * (20 * 20 - 18 * 18) / 4 * 48 * 0.5);
+    const closed = signedVolume(createSkadisGeometry(holderShape("cup", 60, 90, 60)));
+    const open = signedVolume(createSkadisGeometry(holderShape("cup", 60, 90, 60, { skadisFloor: 0 })));
+    expect(closed).toBeLessThan(Math.PI * 30 * 30 * 90 * 0.4);
+    expect(open).toBeLessThan(closed - Math.PI * 27 * 27 * 1.5);
+  });
+
+  it("grows hooks with its size instead of stretching them", () => {
+    const back = (shape: ReturnType<typeof holderShape>) => shape.depth / 2 - skadisHolderDepth(shape.depth, DEFAULT_SKADIS_CLEARANCE);
+    const narrow = holderShape("bin", 40, 30, 40);
+    const wide = holderShape("bin", 124, 30, 40);
+    const tall = holderShape("bin", 124, 110, 40);
+    const hooks = (shape: ReturnType<typeof holderShape>) => trianglesBehind(createSkadisGeometry(shape), back(shape));
+    expect(skadisLayout(40, 30).columns.length).toBe(1);
+    expect(skadisLayout(124, 30).columns.length).toBe(3);
+    expect(hooks(wide)).toBeCloseTo(3 * hooks(narrow), -1);
+    expect(hooks(tall)).toBeGreaterThan(hooks(wide));
+  });
+
+  it("lays the board's slots in the Skådis pattern, with screw holes where a corner column has none", () => {
+    const layout = skadisBoardLayout(200, 200, 0);
+    const xs = [...new Set(layout.slots.map((slot) => slot.x))].sort((a, b) => a - b);
+    expect(xs.length).toBe(10);
+    expect(xs[1] - xs[0]).toBeCloseTo(20);
+    expect(xs[0] + xs[xs.length - 1]).toBeCloseTo(0);
+    // In each column the slots are 40 mm apart, and the column beside it is 20 mm higher or lower.
+    const column = (x: number) => layout.slots.filter((slot) => slot.x === x).map((slot) => slot.y).sort((a, b) => a - b);
+    expect(column(xs[0])[1] - column(xs[0])[0]).toBeCloseTo(40);
+    expect(Math.abs(column(xs[1])[0] - column(xs[0])[0])).toBeCloseTo(20);
+    // Every slot keeps its distance to the board's edges.
+    for (const slot of layout.slots) {
+      expect(Math.abs(slot.x) + SKADIS_SLOT_WIDTH / 2).toBeLessThanOrEqual(100 - 7.5 + 1e-6);
+      expect(slot.y - SKADIS_SLOT_HEIGHT / 2).toBeGreaterThanOrEqual(7.5 - 1e-6);
+    }
+    // Four screw holes, each clear of every slot by more than its own radius.
+    expect(layout.screws.length).toBe(4);
+    for (const screw of layout.screws) {
+      for (const slot of layout.slots) {
+        const dx = Math.max(0, Math.abs(screw.x - slot.x) - SKADIS_SLOT_WIDTH / 2);
+        const dy = Math.max(0, Math.abs(screw.y - slot.y) - SKADIS_SLOT_HEIGHT / 2);
+        expect(Math.hypot(dx, dy)).toBeGreaterThan(SKADIS_BOSS_DIAMETER / 2);
+      }
+    }
+    expect(skadisBoardLayout(200, 200, 0, false).screws).toEqual([]);
+  });
+
+  it("builds the board with its slots cut through and bosses behind, as deep as board and bosses", () => {
+    const depth = DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER;
+    const shape = { width: 120, height: 100, depth, skadisPart: "board" as const, skadisClearance: 0 };
+    const geometry = createSkadisGeometry(shape);
+    expect(openEdges(geometry)).toBe(0);
+    const box = geometry.boundingBox!;
+    expect(box.max.x - box.min.x).toBeCloseTo(120, 1);
+    expect(box.max.y - box.min.y).toBeCloseTo(100, 1);
+    expect(box.max.z - box.min.z).toBeCloseTo(depth, 1);
+    const layout = skadisBoardLayout(120, 100, 0);
+    const slotArea = layout.slots.length * (SKADIS_SLOT_WIDTH * SKADIS_SLOT_HEIGHT - (4 - Math.PI) * (SKADIS_SLOT_WIDTH / 2) ** 2);
+    const plate = 120 * 100 - (4 - Math.PI) * DEFAULT_SKADIS_CORNER_RADIUS ** 2;
+    const bosses = layout.screws.length * Math.PI * (SKADIS_BOSS_DIAMETER / 2) ** 2 * DEFAULT_SKADIS_SPACER;
+    const expected = (plate - slotArea) * DEFAULT_SKADIS_BOARD + bosses;
+    // Less the screw holes and their countersinks, a little.
+    expect(signedVolume(geometry)).toBeLessThan(expected);
+    expect(signedVolume(geometry)).toBeGreaterThan(expected - layout.screws.length * 400);
+    const flat = createSkadisGeometry({ ...shape, depth: DEFAULT_SKADIS_BOARD, skadisScrewHoles: false });
+    expect(flat.boundingBox!.max.z - flat.boundingBox!.min.z).toBeCloseTo(DEFAULT_SKADIS_BOARD, 1);
+  });
+
+  it("comes from the library right after the hook, each part in its own size and with more hooks the bigger it is", () => {
+    const ids = libraryShapeAssets.map((asset) => asset.id);
+    expect(ids.slice(ids.indexOf("skadis"), ids.indexOf("skadis") + 4)).toEqual(["skadis", "skadisBin", "skadisCup", "skadisBoard"]);
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "systems")?.shapes).toEqual(expect.arrayContaining(["skadisBin", "skadisCup", "skadisBoard"]));
+    const make = (id: string) => makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === id)!, { x: 0, z: 0 });
+    const bin = make("skadisBin");
+    expect(bin).toMatchObject({ kind: "skadis", skadisPart: "bin", width: 80, height: 50, skadisWall: 2, skadisFloor: 2, skadisCornerRadius: 5 });
+    expect(skadisHolderDepth(bin.depth, bin.skadisClearance)).toBeCloseTo(50);
+    const cup = make("skadisCup");
+    expect(cup).toMatchObject({ kind: "skadis", skadisPart: "cup", width: 60, height: 90 });
+    expect(skadisHolderDepth(cup.depth, cup.skadisClearance)).toBeCloseTo(60);
+    const board = make("skadisBoard");
+    expect(board).toMatchObject({ kind: "skadis", skadisPart: "board", width: 200, height: 200, skadisBoard: 5 });
+    expect(board.depth).toBeCloseTo(DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER);
+    expect(skadisSpacer(board)).toBeCloseTo(DEFAULT_SKADIS_SPACER);
+    for (const shape of [bin, cup, board]) {
+      expect(guideSectionForShape(shape)).toBe("skadis");
+      expect(displayShapeName(shape)).toBe(shapeAssetLabel(libraryShapeAssets.find((asset) => asset.name === shape.name)!));
+    }
+    // The hook stays what it was.
+    expect(make("skadis").skadisPart).toBeUndefined();
+  });
+
+  it("keeps its fields in range", () => {
+    expect(normalizeSkadisPart("shelf")).toBe("hook");
+    expect(normalizeSkadisPart("cup")).toBe("cup");
+    expect(normalizeSkadisWall(0)).toBe(MIN_SKADIS_WALL);
+    expect(normalizeSkadisFloor(0, "cup")).toBe(0);
+    expect(normalizeSkadisFloor(0, "bin")).toBe(MIN_SKADIS_WALL);
+    expect(normalizeSkadisBoard(50)).toBe(10);
+    expect(skadisHolderDepth(skadisDepthForHolder(42, 0.3), 0.3)).toBeCloseTo(42);
+    expect(skadisSpacer({ depth: 13, skadisBoard: 5 })).toBeCloseTo(8);
+    expect(skadisSpacer({ depth: 13, skadisBoard: 5, skadisScrewHoles: false })).toBe(0);
   });
 });

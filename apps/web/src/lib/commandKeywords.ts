@@ -106,6 +106,10 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   sphere: ["ball", "kugel"],
   // The French names have left the carpenter's and the machinist's words behind; the old ones still find the shape.
   skadis: ["skadis", "skådis", "ikea", "pegboard", "peg board", "lochwand", "lochplatte", "pegboard hook", "haken", "wandhalter", "wall mount", "hook"],
+  // The bin, the cup and the board beside the hook.
+  skadisBin: ["skadis", "skådis", "ikea", "pegboard", "bin", "box", "tray", "shelf", "kiste", "schale", "kasten", "ablage", "behälter", "skapa"],
+  skadisCup: ["skadis", "skådis", "ikea", "pegboard", "cup", "round", "holder", "pen", "spray", "becher", "rund", "halter", "stifte", "köcher", "dose"],
+  skadisBoard: ["skadis", "skådis", "ikea", "pegboard", "peg board", "board", "panel", "lochwand", "lochplatte", "platte", "wand", "skrädda", "skraedda"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],

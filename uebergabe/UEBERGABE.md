@@ -242,6 +242,35 @@ Into `marcus` it went as exactly the branch's own changes on top of `marcus` (a 
 plain merge: the two branches have many old merge bases between them, and a plain merge conflicts in files the tool
 insert never touched.
 
+## H. Skådis bin, round cup and pegboard: built, in `marcus` (4 December 2026)
+
+Same branch `claude/youthful-ritchie-g24sk8`, merged into `marcus` like G. No PR to Stefan. **Nothing was posted at
+Stefan's.** Marcus asked for bins like SKÅPA (skapa.build), a round holder with any diameter, and a pegboard like
+Skrädda (skraedda.torminal.com), with the hooks growing with the size.
+
+Built into Stefan's Skådis hook (`kind: "skadis"`), not as a separate generator: a new field `skadisPart`
+(`hook` when unset, `bin`, `cup`, `board`) and three library entries after the hook (`skadisBin`, `skadisCup`,
+`skadisBoard`, PNG icons in `shape-icons-gray`). They are live shapes: drawn bigger, a bin or cup gets another hook column
+per 40 mm of width and another peg row per 40 mm of height (Stefan's `skadisLayout`), the hooks are not stretched.
+
+- `lib/skadisGeometry.ts`: `skadisHookBoxes` (the hooks split out of Stefan's `skadisBoxes`, same body for the hook),
+  the bin (front corners rounded, back flat), the cup (round or oval, on a back plate; floor 0 = open ring) and the board
+  (slots 5 x 15 mm, columns 20 mm apart, every second one 20 mm higher, 40 mm apart in a column; countersunk 4 mm screw
+  holes with bosses behind in the corners, where a column has no slot). Built with Manifold, drawn plain from boxes until
+  it has loaded (`skadisKernel` in the viewport cache key). Depth of bin/cup = holder + hooks, of the board = board +
+  bosses.
+- Fields: `skadisWall`, `skadisFloor`, `skadisCornerRadius`, `skadisBoard`, `skadisScrewHoles` (types, lylProject,
+  shapeDefaults, workplaneSettings, workplaneShapes equality, mcpShapeSettings, MCP tool parameters, SKILL.md x3).
+- Inspector: a "Part" choice on every Skådis shape (switching starts the part in its own size), then the part's rows.
+- Guide: subsection "Bin, cup and pegboard" under IKEA Skådis in chapter 09, every guide language. UI texts in every
+  language; no native speaker has read the translations.
+- Tests: `tests/unit/skadisGeometry.test.ts` (new describe), `tests/e2e/skadisHook.e2e.ts` (bin through the kernel),
+  library count in `tests/unit/nameTag.test.ts`.
+
+There is also a branch `skadis-generator` (another agent, 4 December) with a separate "Skådis holder" generator window.
+It places a finished mesh, so its hooks stretch when the part is resized; it is not in `marcus`. Ask Marcus before doing
+anything with it.
+
 ## Status page
 
 Marcus's overview is a page on claude.ai that Copilot cannot reach. Do not try. Tell Marcus in German what you did, and

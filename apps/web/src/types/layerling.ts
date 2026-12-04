@@ -478,6 +478,21 @@ export type ShapeCustomization = {
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
   /**
+   * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
+   * a round cup, both with the hooks on their back, or the pegboard itself.
+   */
+  skadisPart?: "hook" | "bin" | "cup" | "board";
+  /** Skådis bin and cup: the wall's thickness in mm. */
+  skadisWall?: number;
+  /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
+  skadisFloor?: number;
+  /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
+  skadisCornerRadius?: number;
+  /** Skådis board: its thickness in mm; the shape's depth is the board and the bosses behind it. */
+  skadisBoard?: number;
+  /** Skådis board: screw holes with bosses behind them in its four corners; on unless false. */
+  skadisScrewHoles?: boolean;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -1581,6 +1596,21 @@ export type WorkplaneShape = {
   dovetailClearance?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
+  /**
+   * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
+   * a round cup, both with the hooks on their back, or the pegboard itself.
+   */
+  skadisPart?: "hook" | "bin" | "cup" | "board";
+  /** Skådis bin and cup: the wall's thickness in mm. */
+  skadisWall?: number;
+  /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
+  skadisFloor?: number;
+  /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
+  skadisCornerRadius?: number;
+  /** Skådis board: its thickness in mm; the shape's depth is the board and the bosses behind it. */
+  skadisBoard?: number;
+  /** Skådis board: screw holes with bosses behind them in its four corners; on unless false. */
+  skadisScrewHoles?: boolean;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
