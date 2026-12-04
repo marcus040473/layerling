@@ -999,6 +999,12 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     boxGeneratorPocketsEqual(a.boxPockets, b.boxPockets) &&
     a.boxPocketFill === b.boxPocketFill &&
     a.skadisClearance === b.skadisClearance &&
+    a.skadisPart === b.skadisPart &&
+    a.skadisWall === b.skadisWall &&
+    a.skadisFloor === b.skadisFloor &&
+    a.skadisCornerRadius === b.skadisCornerRadius &&
+    a.skadisBoard === b.skadisBoard &&
+    a.skadisScrewHoles === b.skadisScrewHoles &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
     a.boxPart === b.boxPart &&

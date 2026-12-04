@@ -21,7 +21,7 @@ import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { boxGeneratorFieldsOf, boxGeneratorNeedsKernel, createBoxGeneratorGeometry } from "@/lib/boxGeneratorGeometry";
-import { createSkadisGeometry } from "@/lib/skadisGeometry";
+import { createSkadisGeometry, skadisNeedsKernel } from "@/lib/skadisGeometry";
 import { createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -536,6 +536,14 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     ...boxGeneratorFieldsOf(shape),
     boxKernel: shape.boxGridfinityPlate || boxGeneratorNeedsKernel(shape) ? manifoldRevision() : undefined,
     skadisClearance: shape.skadisClearance,
+    skadisPart: shape.skadisPart,
+    skadisWall: shape.skadisWall,
+    skadisFloor: shape.skadisFloor,
+    skadisCornerRadius: shape.skadisCornerRadius,
+    skadisBoard: shape.skadisBoard,
+    skadisScrewHoles: shape.skadisScrewHoles,
+    // The bin, cup and board are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
+    skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart) ? manifoldRevision() : undefined,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -1027,6 +1035,14 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     ...boxGeneratorFieldsOf(shape),
     boxKernel: shape.boxGridfinityPlate || boxGeneratorNeedsKernel(shape) ? manifoldRevision() : undefined,
     skadisClearance: shape.skadisClearance,
+    skadisPart: shape.skadisPart,
+    skadisWall: shape.skadisWall,
+    skadisFloor: shape.skadisFloor,
+    skadisCornerRadius: shape.skadisCornerRadius,
+    skadisBoard: shape.skadisBoard,
+    skadisScrewHoles: shape.skadisScrewHoles,
+    // The bin, cup and board are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
+    skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart) ? manifoldRevision() : undefined,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -2560,7 +2576,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({

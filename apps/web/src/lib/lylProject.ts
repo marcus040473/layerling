@@ -2361,6 +2361,18 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     const value = finiteNumber(definition.skadisClearance, `${label}.skadisClearance`);
     if (value < 0 || value > 1e6) throw new Error(`${label}.skadisClearance is outside the supported range`);
   }
+  if (kind === "skadis") {
+    // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.
+    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board"].includes(definition.skadisPart as string)) {
+      throw new Error(`${label}.skadisPart must be hook, bin, cup or board`);
+    }
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard"] as const) {
+      if (definition[key] === undefined) continue;
+      const value = finiteNumber(definition[key], `${label}.${key}`);
+      if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+    if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
+  }
   if (kind === "honeycomb") {
     if (definition.honeycombCellSize !== undefined) {
       const honeycombCellSize = finiteNumber(definition.honeycombCellSize, `${label}.honeycombCellSize`);

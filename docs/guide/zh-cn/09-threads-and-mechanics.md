@@ -230,6 +230,14 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 把要承载的东西——杯子、小搁板、盒子——贴在板的正面，并把两者组合成一个零件。挂上时，把挂钩直直插入槽中，让零件向下落；向上抬起即可取下。打印时正面朝下平放，挂钩朝上，并为伸到洞洞板后面的钩唇加支撑。
 
+### 收纳盒、杯子和洞洞板
+
+在形状库中，紧接其后还有三个条目。{{ui:shape.skadisBin}} 是一个顶部敞开的盒子，{{ui:shape.skadisCup}} 是一块背板前的圆杯，两者背面都带有和 Skådis 挂钩一样的挂钩。{{ui:shape.skadisBoard}} 就是洞洞板本身，尺寸随意。这三个都是换了 {{ui:prop.skadisPart}} 的 Skådis 挂钩，因此可以在属性中相互切换。
+
+收纳盒和杯子变大时，挂钩也会随之增加：拉宽时每 40 mm 多一列挂钩，拉高时多一排销，而挂钩保持洞洞板所需的尺寸，不会被拉伸。宽度下方的一行会显示有多少个。收纳盒的宽度和高度就是它自身的尺寸；{{ui:prop.skadisBinDepth}} 是从正面到贴着洞洞板的背面的距离，后面的挂钩另外加上。{{ui:prop.skadisWall}} 和 {{ui:prop.skadisFloor}} 设置侧壁和底部的厚度，{{ui:prop.skadisCornerRadius}} 把前面的两个角倒圆；背面保持平整，贴着洞洞板。杯子没有宽度，而是 {{ui:prop.skadisDiameter}}：在这里输入数值，它就保持圆形；只改 {{ui:prop.skadisCupDepth}}，或拖动控制柄，会让它变成椭圆。底部为 0 时，杯子底部敞开，成为一个可以套住喷漆罐或一卷胶带的圆环。打印收纳盒和杯子时，按挂着的样子立着打印，开口朝上；挂钩在背面伸出，形成短悬垂。
+
+洞洞板上的槽为 5 × 15 mm，排成间距 20 mm 的列，每隔一列高出 20 mm，同一列中的槽间距 40 mm，与 IKEA 的洞洞板相同，所以商店买的 Skådis 挂钩和形状库里的挂钩都能挂上。宽度和高度就是洞洞板的尺寸；槽居中填满整块板，离边缘至少 7.5 mm。{{ui:prop.skadisBoard}} 为 5 mm，与 IKEA 相同。{{ui:prop.skadisScrewHoles}} 会在每个角上、列中没有槽的位置开一个用于 4 mm 螺丝的锥形沉孔，背后带一个圆形垫柱，让洞洞板离开墙面；{{ui:prop.skadisSpacer}} 默认为 8 mm：挂钩会伸到洞洞板后面约 4 mm，那里需要留出空间。{{ui:prop.skadisClearance}} 让每侧的槽加大这么多，因为打印出来的孔会稍小一些。比打印机平台更大的洞洞板，可以用 {{ui:editor.tool.split}} 工具分割。打印洞洞板时正面朝下平放，垫柱朝上。
+
 ## 铰链
 
 {{ui:shape.hinge}} 一次打印成型，之后可以活动（打印即组装）：两片叶片平摊在平台上，中间沿一根轴交替排列铰链节。销属于后片，并带间隙穿过前片的铰链节。你设置 {{ui:prop.hingeLength}}、{{ui:prop.hingeOpenWidth}} 和 {{ui:prop.hingeKnuckleDiameter}}，还有 {{ui:prop.hingeKnuckles}} 的数量（奇数，这样销两端都被固定）、{{ui:prop.hingePinDiameter}} 和 {{ui:prop.hingeLeafThickness}}。

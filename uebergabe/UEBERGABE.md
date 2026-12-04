@@ -173,6 +173,65 @@ version on `shell-shelf`. Merge `shell-shelf` into `marcus`, never the other way
 Possible PRs to Stefan, only when Marcus says so: the Gridfinity floor (`shell-gridfinity-floor`), the two newer commits
 of `shell-stackable`, the stacking foot and lid, the lid stacking top.
 
+## G. Tool insert from a photo or an SVG: built, in `marcus` (4 December 2026)
+
+Branch `claude/youthful-ritchie-g24sk8`, Stefan's main (1.191.0, `1e5e6b4c2`) merged in. Merged into `marcus` on Marcus's
+request, so it is on the demo. No PR to Stefan. **Nothing was posted at Stefan's.**
+
+Tool insert (German "Werkzeugeinlage") is a new entry in the shape library beside Gridfinity. It opens a window that
+takes a photo of tools lying on a sheet of paper, or an SVG drawing, and builds a tray with a fitted pocket for
+every tool: a block for a box or drawer (free size or a set width and depth) or a filled Gridfinity bin.
+
+- The sheet gives the scale: A3 to A6, B5, Letter, Legal, Tabloid, Half Letter, Executive or an own size. The sheet
+  is found in the photo and straightened (`lib/paperPhoto.ts`); its corners can be dragged when it is not found.
+- `lib/toolInsert.ts` tells the tools from the paper, grows them by the room all round and traces the pockets;
+  `lib/editorToolInsert.ts` builds the group (tray, pockets as one sketch body, grip recesses as round holes);
+  `components/workplane/ToolInsertPanel.tsx` is the window.
+- MCP tool `layerling_create_tool_insert`, named in the three SKILL.md copies and in guide chapter 14.
+- Guide: section "Tool insert" after Gridfinity in chapter 09, in every guide language. UI texts in every language;
+  no native speaker has read the translations.
+- Tests: `tests/unit/paperPhoto.test.ts`, `tests/unit/toolInsert.test.ts`, `tests/unit/toolInsertEditor.test.ts`,
+  `tests/e2e/toolInsert.e2e.ts`.
+
+Known limits, also said in the guide: only what lies flat on the sheet is true to scale, so a thick tool photographed
+from near by comes out too large; the table must be darker than the paper; all pockets are equally deep; a Gridfinity
+insert is at most 6 x 6 cells. The insert is a plain group: the window does not open again for it, a change of
+clearance means making it anew.
+
+The window is a card like the QR code's and the icon tag's, which stay cards in `marcus` too, so it needed no docking.
+Into `marcus` it went as exactly the branch's own changes on top of `marcus` (a merge commit with both parents), not as a
+plain merge: the two branches have many old merge bases between them, and a plain merge conflicts in files the tool
+insert never touched.
+
+## H. Skådis bin, round cup and pegboard: built, in `marcus` (4 December 2026)
+
+Same branch `claude/youthful-ritchie-g24sk8`, merged into `marcus` (this time a plain merge). No PR to Stefan. **Nothing was posted at
+Stefan's.** Marcus asked for bins like SKÅPA (skapa.build), a round holder with any diameter, and a pegboard like
+Skrädda (skraedda.torminal.com), with the hooks growing with the size.
+
+Built into Stefan's Skådis hook (`kind: "skadis"`), not as a separate generator: a new field `skadisPart`
+(`hook` when unset, `bin`, `cup`, `board`) and three library entries after the hook (`skadisBin`, `skadisCup`,
+`skadisBoard`, PNG icons in `shape-icons-gray`). They are live shapes: drawn bigger, a bin or cup gets another hook column
+per 40 mm of width and another peg row per 40 mm of height (Stefan's `skadisLayout`), the hooks are not stretched.
+
+- `lib/skadisGeometry.ts`: `skadisHookBoxes` (the hooks split out of Stefan's `skadisBoxes`, same body for the hook),
+  the bin (front corners rounded, back flat), the cup (round or oval, on a back plate; floor 0 = open ring) and the board
+  (slots 5 x 15 mm, columns 20 mm apart, every second one 20 mm higher, 40 mm apart in a column; countersunk 4 mm screw
+  holes with bosses behind in the corners, where a column has no slot). Built with Manifold, drawn plain from boxes until
+  it has loaded (`skadisKernel` in the viewport cache key). Depth of bin/cup = holder + hooks, of the board = board +
+  bosses.
+- Fields: `skadisWall`, `skadisFloor`, `skadisCornerRadius`, `skadisBoard`, `skadisScrewHoles` (types, lylProject,
+  shapeDefaults, workplaneSettings, workplaneShapes equality, mcpShapeSettings, MCP tool parameters, SKILL.md x3).
+- Inspector: a "Part" choice on every Skådis shape (switching starts the part in its own size), then the part's rows.
+- Guide: subsection "Bin, cup and pegboard" under IKEA Skådis in chapter 09, every guide language. UI texts in every
+  language; no native speaker has read the translations.
+- Tests: `tests/unit/skadisGeometry.test.ts` (new describe), `tests/e2e/skadisHook.e2e.ts` (bin through the kernel),
+  library count in `tests/unit/nameTag.test.ts`.
+
+There is also a branch `skadis-generator` (another agent, 4 December) with a separate "Skådis holder" generator window.
+It places a finished mesh, so its hooks stretch when the part is resized; it is not in `marcus`. Ask Marcus before doing
+anything with it.
+
 ## Status page
 
 Marcus's overview is a page on claude.ai that Copilot cannot reach. Do not try. Tell Marcus in German what you did, and
