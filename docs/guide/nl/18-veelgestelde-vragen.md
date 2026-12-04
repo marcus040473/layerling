@@ -26,6 +26,18 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 Meer: [Eerdere versies](chapter:bestanden-en-opslaan#eerdere-versies)
 
+### Hoe maak ik op een iPhone of iPad een back-up in een map?
+
+Op iPhone en iPad geeft {{ui:dashboard.backupAll}} het ZIP-bestand aan het deelmenu. Kies daar 'Bewaar in Bestanden' en een map, bijvoorbeeld op de iPad of in iCloud Drive. Duurt het inpakken langer, dan opent pas een tik op {{ui:status.backupShareNow}} in de melding het menu, want Safari wil daarvoor een verse tik. Sluit je het menu zonder te bewaren, dan biedt de melding {{ui:status.saveAsDownload}} aan. Als download vraagt Safari of je het bestand 'op layerling.com' wilt downloaden; bedoeld is: van layerling.com.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
+### Bestanden uit Dropbox ontbreken in layerling op een iPad. Wat nu?
+
+layerling ziet alleen wat de app Bestanden toont, want het bestandsvenster op een iPad is dat van het systeem. Ontbreken daar mappen of bestanden terwijl de Dropbox-app ze wel toont, open dan Dropbox op de iPad, ga naar Account → Settings → Files en kies “Convert all to classic integration”. Open daarna Bestanden en kijk nog eens naar Dropbox.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
 ### Welke back-up-ZIP's moet ik bewaren?
 
 Elke ZIP van {{ui:dashboard.backupAll}} bevat alle ontwerpen van deze browser op dat moment, met hun mappen en je eigen vormen, dus de nieuwste alleen haalt alles terug. Oudere ZIP's heb je alleen nodig voor een ontwerp dat je sindsdien hebt verwijderd of voor een oudere stand van een ontwerp. De laatste paar en één per maand bewaren is ruim voldoende.
@@ -66,7 +78,7 @@ Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en
 
 ### Is er een app om te downloaden?
 
-layerling installeer je vanuit de browser: het krijgt dan een eigen pictogram en venster en start zonder netwerk. Er is geen installatieprogramma om te downloaden, en het origineel staat alleen op layerling.com. **Download of start geen "layerling"-installatieprogramma van een andere website:** het komt niet van layerling en kan malware bevatten. Wil je een eigen kopie draaien, dan is er een snelstart voor Windows en een Docker-image.
+layerling installeer je vanuit de browser: het krijgt dan een eigen pictogram en venster en start zonder netwerk. Er is geen installatieprogramma om te downloaden, en er komt er ook geen voor Windows, macOS, iOS, iPadOS, Linux of een ander systeem: de browserversie draait al op bijna elk platform, voor elk systeem zou bij elke update opnieuw een versie gebouwd moeten worden, dat kost geld, en apps voor Apple-apparaten kunnen alleen op Apple-apparaten worden gebouwd. Zulke versies zouden geen voordeel opleveren in snelheid, veiligheid of anders, eerder het tegendeel: ze brengen extra ballast mee, omdat elk daarvan een eigen webserver zou moeten meeleveren. Het origineel staat alleen op layerling.com. **Download of start geen "layerling"-installatieprogramma voor welk systeem ook van een andere website:** het komt niet van layerling en kan malware bevatten. Haal layerling voor de zekerheid altijd alleen van layerling.com. Wil je een eigen kopie draaien, dan is er een snelstart voor Windows en een Docker-image.
 
 Meer: [Installeren als app](chapter:offline-en-installeren#installeren-als-app) en [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 
@@ -140,7 +152,7 @@ Meer: [Antigravity](chapter:ai-met-mcp#antigravity)
 
 ### Hoe krijgt mijn eigen kopie updates?
 
-Start je hem met de snelkoppeling "Start layerling", dan haalt hij bij elke start de nieuwste versie op, de MCP-server inbegrepen. Is hij op een andere manier gestart, bijvoorbeeld door de AI met `npm run dev`, dan blijft hij zoals hij is: start hem voortaan met de snelkoppeling, of vraag de AI om layerling bij te werken (`git pull` en `npm install`) en opnieuw te starten. Start daarna ook de AI-client opnieuw, zodat die de nieuwe tools ziet. Draait layerling nog, dan opent de snelkoppeling het alleen opnieuw: sluit eerst het venster "layerling server". Het venster dat de snelkoppeling opent, zegt of het heeft bijgewerkt of waarom het de update heeft overgeslagen, bijvoorbeeld omdat bestanden in de map zijn gewijzigd. Het zip-bestand uit de release notes heb je niet nodig.
+Start je hem met de snelkoppeling "Start layerling", dan haalt hij bij elke start de nieuwste versie op, de MCP-server inbegrepen. Is hij op een andere manier gestart, bijvoorbeeld door de AI met `npm run dev`, dan blijft hij zoals hij is: start hem voortaan met de snelkoppeling, of vraag de AI om layerling bij te werken (`git pull` en `npm install`) en opnieuw te starten. Start daarna ook de AI-client opnieuw, zodat die de nieuwe tools ziet. Draait layerling nog, dan opent de snelkoppeling het alleen opnieuw: sluit eerst het venster "layerling server". Het venster dat de snelkoppeling opent, zegt of het heeft bijgewerkt of waarom het de update heeft overgeslagen, bijvoorbeeld omdat bestanden in de map zijn gewijzigd. Wil je de versie houden zoals ze is en niet bijwerken, maak dan in de layerling-map een leeg bestand met de naam no-update.txt; verwijder het om weer updates te krijgen. Het zip-bestand uit de release notes heb je niet nodig.
 
 Meer: [Instellen](chapter:ai-met-mcp#instellen)
 
@@ -271,6 +283,12 @@ Meer: [Er een lichaam van maken](chapter:schetsen#er-een-lichaam-van-maken)
 STL, OBJ en 3MF bevatten alleen driehoeken, en de randgereedschappen werken op meshes tot 4.000 driehoeken. {{ui:editor.tool.makeExact}} maakt van een technisch onderdeel een echt CAD-lichaam, waarop een boring één ronde rand heeft die een afronding kan volgen. Een STEP-bestand brengt vanaf het begin exacte geometrie mee.
 
 Meer: [Een geïmporteerde mesh exact maken](chapter:bestanden-en-opslaan#een-geimporteerde-mesh-exact-maken)
+
+### Waarom liggen de kopieën van een cirkelpatroon zo ver uit elkaar?
+
+Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op de eigen positie van het onderdeel, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak van het onderdeel.
+
+Meer: [Patronen: rij en cirkel](chapter:selecteren-en-schikken#patronen-rij-en-cirkel)
 
 ## Groepen, gaten en maten
 

@@ -26,6 +26,18 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 Mer: [Tidigare versioner](chapter:files-and-saving#tidigare-versioner)
 
+### Hur säkerhetskopierar jag till en mapp på iPhone eller iPad?
+
+På iPhone och iPad lämnar {{ui:dashboard.backupAll}} ZIP-filen till delningsmenyn. Välj ”Spara i Filer” där och en mapp, till exempel på iPaden eller i iCloud Drive. Tar packningen längre tid öppnar först ett tryck på {{ui:status.backupShareNow}} i meddelandet menyn, eftersom Safari kräver ett nytt tryck för det. Stänger du menyn utan att spara erbjuder meddelandet {{ui:status.saveAsDownload}}. Som nedladdning frågar Safari om filen ska laddas ned ”på layerling.com”; det betyder: från layerling.com.
+
+Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Filer från Dropbox saknas i layerling på en iPad. Vad göra?
+
+layerling ser bara det som appen Filer visar, eftersom fönstret för filer på en iPad är systemets. Saknas mappar eller filer där fast Dropbox-appen visar dem, öppna Dropbox på iPaden, gå till Account → Settings → Files och välj ”Convert all to classic integration”. Öppna sedan Filer och titta på Dropbox igen.
+
+Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Vilka säkerhetskopior i ZIP behöver jag spara?
 
 Varje ZIP från {{ui:dashboard.backupAll}} innehåller alla designer i den här webbläsaren vid det tillfället, med sina mappar och dina egna former, så den senaste ensam tar tillbaka allt. Äldre ZIP-filer behövs bara för en design du har tagit bort sedan dess eller för ett äldre läge av en design. Att spara de senaste och en per månad räcker gott.
@@ -66,7 +78,7 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och
 
 ### Finns det en app att ladda ner?
 
-layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. Vill du köra en egen kopia finns det en snabbstart för Windows och en Docker-avbildning.
+layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och det kommer inte heller något för Windows, macOS, iOS, iPadOS, Linux eller något annat system: webbläsarversionen fungerar redan på nästan alla plattformar, en version för varje system skulle behöva byggas om vid varje uppdatering, det kostar pengar, och appar för Apple-enheter kan bara byggas på Apple-enheter. Sådana versioner skulle inte ge några fördelar i prestanda, säkerhet eller något annat, snarare tvärtom: de skulle ge extra ballast, eftersom var och en måste leverera sin egen webbserver. Originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” för något system från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. För säkerhets skull ska du alltid hämta layerling bara från layerling.com. Vill du köra en egen kopia finns det en snabbstart för Windows och en Docker-avbildning.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
@@ -140,7 +152,7 @@ Mer: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Hur får min egen kopia uppdateringar?
 
-Startar du den med genvägen "Start layerling" hämtar den den senaste versionen varje gång den startar, MCP-servern inräknad. Har den startats på annat sätt, till exempel av AI:n med `npm run dev`, förblir den som den är: starta den med genvägen från och med nu, eller be AI:n uppdatera layerling (`git pull` och `npm install`) och starta den igen. Starta sedan om AI-klienten också, så att den ser nya verktyg. Medan layerling fortfarande körs öppnar genvägen det bara igen: stäng först fönstret "layerling server". Fönstret som genvägen öppnar säger om det uppdaterade eller varför uppdateringen hoppades över, till exempel för att filer i mappen ändrats. Du behöver inte zip-filen från versionsinformationen.
+Startar du den med genvägen "Start layerling" hämtar den den senaste versionen varje gång den startar, MCP-servern inräknad. Har den startats på annat sätt, till exempel av AI:n med `npm run dev`, förblir den som den är: starta den med genvägen från och med nu, eller be AI:n uppdatera layerling (`git pull` och `npm install`) och starta den igen. Starta sedan om AI-klienten också, så att den ser nya verktyg. Medan layerling fortfarande körs öppnar genvägen det bara igen: stäng först fönstret "layerling server". Fönstret som genvägen öppnar säger om det uppdaterade eller varför uppdateringen hoppades över, till exempel för att filer i mappen ändrats. Vill du behålla versionen som den är och hoppa över uppdateringen, skapa en tom fil med namnet no-update.txt i layerling-mappen; ta bort den för att få uppdateringar igen. Du behöver inte zip-filen från versionsinformationen.
 
 Mer: [Ställa in](chapter:ai-with-mcp#staella-in)
 
@@ -271,6 +283,12 @@ Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
 STL, OBJ och 3MF innehåller bara trianglar, och kantverktygen fungerar på mesh med upp till 4 000 trianglar. {{ui:editor.tool.makeExact}} gör en teknisk del till en riktig CAD-kropp, där ett borrhål har en enda rund kant som en avrundning kan följa. En STEP-fil har exakt geometri från början.
 
 Mer: [Göra en importerad mesh exakt](chapter:files-and-saving#goera-en-importerad-mesh-exakt)
+
+### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
+
+Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till delens egen position, eller klickar på en yta på delen med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
+
+Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
 
 ## Grupper, hål och storlekar
 
