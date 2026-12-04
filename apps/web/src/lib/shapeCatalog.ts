@@ -164,14 +164,6 @@ import {
 } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisWall, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
-  DEFAULT_BOX_GENERATOR_DEPTH,
-  DEFAULT_BOX_GENERATOR_HEIGHT,
-  DEFAULT_BOX_GENERATOR_WIDTH,
-  boxGeneratorFieldsOf,
-  normalizeBoxGenerator,
-  normalizeBoxGeneratorFields,
-} from "@/lib/boxGeneratorGeometry";
-import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
   DEFAULT_HINGE_HEIGHT,
@@ -285,7 +277,6 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   hinge: "shape.hinge",
   knurl: "shape.knurl",
   dovetail: "shape.dovetail",
-  boxGenerator: "shape.boxGenerator",
   skadis: "shape.skadis",
   screwBoss: "shape.screwBoss",
   snapFit: "shape.snapFit",
@@ -347,7 +338,6 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "knurl", name: "Knurl", src: "assets/editor/shape-icons-gray/knurl.png", menuIcon: "assets/editor/shape-icons-gray/knurl.png", kind: "knurl", color: "#7a8a99" },
   { id: "hinge", name: "Hinge", src: "assets/editor/shape-icons-gray/hinge.png", menuIcon: "assets/editor/shape-icons-gray/hinge.png", kind: "hinge", color: "#3f8f6b" },
   { id: "dovetail", name: "Dovetail", src: "assets/editor/shape-icons-gray/dovetail.png", menuIcon: "assets/editor/shape-icons-gray/dovetail.png", kind: "dovetail", color: "#a0522d" },
-  { id: "boxGenerator", name: "Box generator", src: "assets/editor/shape-icons-gray/boxGenerator.png", menuIcon: "assets/editor/shape-icons-gray/boxGenerator.png", kind: "boxGenerator", color: "#4f7cac" },
   { id: "screwBoss", name: "Screw boss", src: "assets/editor/shape-icons-gray/screwBoss.png", menuIcon: "assets/editor/shape-icons-gray/screwBoss.png", kind: "screwBoss", color: "#8c7b6b" },
   { id: "snapFit", name: "Snap-fit", src: "assets/editor/shape-icons-gray/snapFit.png", menuIcon: "assets/editor/shape-icons-gray/snapFit.png", kind: "snapFit", color: "#4f8f7a" },
   { id: "latch", name: "Latch", src: "assets/editor/shape-icons-gray/latch.png", menuIcon: "assets/editor/shape-icons-gray/latch.png", kind: "latch", color: "#5c8aa8" },
@@ -530,12 +520,6 @@ export const lampshadeAsset: ToolbarShapeAsset = {
 const VASE_ASSET_PURPOSES: Record<string, string> = { planter: "topf", lampshade: "lampe" };
 
 /**
- * Shapes that are no longer offered for adding: a design that has one still opens and shows it, and its settings still
- * work. The box generator went this way: a box is made by hollowing a body (Hollow), which has its dividers, scoops and
- * the rest.
- */
-export const RETIRED_SHAPE_IDS: ReadonlySet<string> = new Set(["boxGenerator"]);
-/**
  * A bin, a round cup and the pegboard for IKEA Skådis: the Skådis hook as another part (its
  * `skadisPart`), each an entry of its own right after the hook. The bin and the cup carry the hook's hooks on their back
  * and get more of them when drawn bigger; the board is the pegboard itself, in any size.
@@ -582,7 +566,7 @@ export const magnetPocketLibraryAsset: ToolbarShapeAsset = {
   color: "#b04a4a",
 };
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.filter((asset) => !RETIRED_SHAPE_IDS.has(asset.id)).flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -698,9 +682,6 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "port") {
     const preset = PORT_PRESETS[DEFAULT_PORT_PRESET];
     return { width: preset.width, depth: DEFAULT_PORT_DEPTH, height: preset.height };
-  }
-  if (kind === "boxGenerator") {
-    return { width: DEFAULT_BOX_GENERATOR_WIDTH, depth: DEFAULT_BOX_GENERATOR_DEPTH, height: DEFAULT_BOX_GENERATOR_HEIGHT };
   }
   if (kind === "dovetail") {
     return { width: DEFAULT_DOVETAIL_WIDTH, depth: DEFAULT_DOVETAIL_DEPTH, height: DEFAULT_DOVETAIL_HEIGHT };
@@ -856,30 +837,6 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   }
   if (kind === "loft") {
     return loftFieldsFromMeasures(normalizeLoftMeasures(DEFAULT_LOFT));
-  }
-  if (kind === "boxGenerator") {
-    const box = normalizeBoxGenerator(dimensions);
-    return {
-      boxShape: box.boxShape,
-      boxSides: box.boxSides,
-      boxCornerRadius: box.boxCornerRadius,
-      boxWall: box.boxWall,
-      boxFloor: box.boxFloor,
-      boxColumns: box.boxColumns,
-      boxRows: box.boxRows,
-      boxDivider: box.boxDivider,
-      boxPart: box.boxPart,
-      boxLidStyle: box.boxLidStyle,
-      boxLidPlate: box.boxLidPlate,
-      boxFit: box.boxFit,
-      boxGridfinity: box.boxGridfinity,
-      boxGridfinityColumns: box.boxGridfinityColumns,
-      boxGridfinityRows: box.boxGridfinityRows,
-      boxGridfinityFloor: box.boxGridfinityFloor,
-      boxGridfinityPlate: box.boxGridfinityPlate,
-      boxStackable: box.boxStackable,
-      boxStackHeight: box.boxStackHeight,
-    };
   }
   if (kind === "dovetail") {
     return {
@@ -1225,7 +1182,6 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     knurlChamfer: shape.knurlChamfer,
     dovetailNeckWidth: shape.dovetailNeckWidth,
     dovetailClearance: shape.dovetailClearance,
-    ...boxGeneratorFieldsOf(shape),
     skadisClearance: shape.skadisClearance,
     skadisWall: shape.skadisWall,
     skadisFloor: shape.skadisFloor,
@@ -1779,7 +1735,6 @@ export function makeShapeFromAsset(
     vase: asset.kind === "vase" ? normalizeVaseSettings(vaseStart?.patch) : undefined,
     dovetailNeckWidth: asset.kind === "dovetail" ? normalizeDovetailNeckWidth(customization.dovetailNeckWidth, width) : undefined,
     dovetailClearance: asset.kind === "dovetail" ? normalizeDovetailClearance(customization.dovetailClearance ?? DEFAULT_DOVETAIL_CLEARANCE) : undefined,
-    ...(asset.kind === "boxGenerator" ? normalizeBoxGeneratorFields({ width, depth, height }, customization) : {}),
     skadisClearance: asset.kind === "skadis" ? normalizeSkadisClearance(customization.skadisClearance) : undefined,
     skadisPart: skadisPart && skadisPart !== "hook" ? skadisPart : undefined,
     skadisWall: skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisWall(customization.skadisWall) : undefined,

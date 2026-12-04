@@ -111,7 +111,6 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   skadisCup: ["skadis", "skådis", "ikea", "pegboard", "cup", "round", "holder", "pen", "spray", "becher", "rund", "halter", "stifte", "köcher", "dose"],
   skadisBoard: ["skadis", "skådis", "ikea", "pegboard", "peg board", "board", "panel", "lochwand", "lochplatte", "platte", "wand", "skrädda", "skraedda"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
-  boxGenerator: ["box generator", "box", "enclosure", "case", "lid", "container", "boxen-generator", "boxen", "box mit deckel", "schachtel", "behälter", "behaelter", "dose", "gehäuse", "gehaeuse", "deckel"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],
   countersink: ["fraisage", "kegelsenkung", "senkkopf", "double countersink", "both sides", "double fraisage", "doppelsenkung", "beidseitig", "drill point", "bohrerspitze", "slotted hole", "langloch", "recessed", "versenkt", "tiefer"],

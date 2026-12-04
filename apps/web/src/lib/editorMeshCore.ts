@@ -22,7 +22,6 @@ import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
-import { boxGeneratorFieldsOf, createBoxGeneratorGeometry } from "@/lib/boxGeneratorGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
 import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createHingeGeometry } from "@/lib/hingeGeometry";
@@ -700,9 +699,6 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "loft":
       geometry = createLoftGeometry({ ...shape, width, depth, height });
-      break;
-    case "boxGenerator":
-      geometry = createBoxGeneratorGeometry({ width, depth, height }, boxGeneratorFieldsOf(shape));
       break;
     case "dovetail":
       geometry = createDovetailGeometry({

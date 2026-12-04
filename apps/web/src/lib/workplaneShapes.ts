@@ -6,7 +6,6 @@ import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual } from "@/lib/bentTubeGeometry";
-import { boxGeneratorPocketsEqual, boxGeneratorScoopsEqual, boxGeneratorWallsEqual } from "@/lib/boxGeneratorGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
 import { qrSettingsEqual } from "@/lib/qrCode";
 import { pattiesSettingsEqual } from "@/lib/pattiesPattern";
@@ -160,7 +159,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * haben feste Masse fuer Einsatz, Haken und Fuss. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "boxGenerator", "patties", "skadis"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "patties", "skadis"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1007,21 +1006,6 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     gridfinityOutlinesEqual(a.gridfinityOutline, b.gridfinityOutline) &&
     a.dovetailNeckWidth === b.dovetailNeckWidth &&
     a.dovetailClearance === b.dovetailClearance &&
-    a.boxShape === b.boxShape &&
-    a.boxSides === b.boxSides &&
-    a.boxCornerRadius === b.boxCornerRadius &&
-    a.boxWall === b.boxWall &&
-    a.boxFloor === b.boxFloor &&
-    a.boxColumns === b.boxColumns &&
-    a.boxRows === b.boxRows &&
-    a.boxDivider === b.boxDivider &&
-    (a.boxDividerMode ?? "grid") === (b.boxDividerMode ?? "grid") &&
-    boxGeneratorWallsEqual(a.boxWalls, b.boxWalls) &&
-    boxGeneratorScoopsEqual(a.boxScoops, b.boxScoops) &&
-    a.boxScoopRadius === b.boxScoopRadius &&
-    a.boxInsert === b.boxInsert &&
-    boxGeneratorPocketsEqual(a.boxPockets, b.boxPockets) &&
-    a.boxPocketFill === b.boxPocketFill &&
     a.skadisClearance === b.skadisClearance &&
     a.skadisPart === b.skadisPart &&
     a.skadisWall === b.skadisWall &&
@@ -1031,18 +1015,6 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisScrewHoles === b.skadisScrewHoles &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
-    a.boxPart === b.boxPart &&
-    a.boxLidStyle === b.boxLidStyle &&
-    a.boxLidPlate === b.boxLidPlate &&
-    a.boxFit === b.boxFit &&
-    (a.boxLidCompartments !== false) === (b.boxLidCompartments !== false) &&
-    a.boxGridfinity === b.boxGridfinity &&
-    a.boxGridfinityColumns === b.boxGridfinityColumns &&
-    a.boxGridfinityRows === b.boxGridfinityRows &&
-    a.boxGridfinityFloor === b.boxGridfinityFloor &&
-    a.boxGridfinityPlate === b.boxGridfinityPlate &&
-    a.boxStackable === b.boxStackable &&
-    a.boxStackHeight === b.boxStackHeight &&
     a.loftBottomOutline === b.loftBottomOutline &&
     a.loftTopOutline === b.loftTopOutline &&
     a.loftBottomWidth === b.loftBottomWidth &&

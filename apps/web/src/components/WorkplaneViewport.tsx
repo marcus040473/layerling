@@ -140,8 +140,6 @@ import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWork
 import { pointInsideOutline } from "@/lib/screenHull";
 import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover } from "./workplane/viewportTransformOverlays";
-import { BoxWallsOverlay, boxWallsEditable, syncBoxWallsOverlay, type BoxWallsOverlayState } from "./workplane/BoxWallsOverlay";
-import type { BoxWallsPick } from "./workplane/BoxWallsPlan";
 import { ShellWallsOverlay, syncShellWallsOverlay, type ShellWallsOverlayState, type ShellWallsSource } from "./workplane/ShellWallsOverlay";
 import type { ShellWallsPick } from "./workplane/ShellWallsPlan";
 import { endGridfinityDividerDrag, GridfinityDividersOverlay, syncGridfinityDividersOverlay, type GridfinityDividerDrag, type GridfinityDividersOverlayState } from "./workplane/GridfinityDividersOverlay";
@@ -288,8 +286,6 @@ type WorkplaneViewportProps = {
   onSelectionUpdateShapes?: (changes: readonly { id: string; patch: Partial<WorkplaneShape> }[], message?: string) => void;
   /** Fits the selected baseplate into the outline of the other selected shape (#1061). */
   onSelectionFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
-  /** Box generator: a pocket in the box (the first id) shaped as the other part is seen from above. */
-  onSelectionMakeBoxPocket?: (boxId: string, sourceId: string) => Promise<void> | void;
   onSelectionLock?: () => void;
   onSelectionHide?: () => void;
   /** Puts the selected mesh's turn into its points, so its angles read 0 (Discussion #2067). */
@@ -318,8 +314,6 @@ type WorkplaneViewportProps = {
   vaseAssemblyReport?: string[];
   /** Lays the selected Swallowtail baseplate's keys out in front of it (#1061). */
   onGridfinityKeys?: () => void;
-  onMakeBoxLid?: () => void;
-  onMakeBoxInsert?: () => void;
   /**
    * Hollow, while its panel is open on the one body selected: the dividers and scoops it is set to, so their grips show
    * and the sizes of the compartments show on the body in the view, and what the grips change.
@@ -1994,7 +1988,6 @@ export function WorkplaneViewport({
   onSelectionColor,
   onSelectionUpdateShapes,
   onSelectionFitGridfinityOutline,
-  onSelectionMakeBoxPocket,
   onSelectionLock,
   onSelectionHide,
   onTakeRotationAsZero,
@@ -2013,8 +2006,6 @@ export function WorkplaneViewport({
   onVaseAssembled,
   vaseAssemblyReport,
   onGridfinityKeys,
-  onMakeBoxLid,
-  onMakeBoxInsert,
   shellWalls = null,
   onPattiesSvg,
   onGridfinitySplit,
@@ -2279,10 +2270,6 @@ export function WorkplaneViewport({
   const sectionMeasureOverlayRef = useRef<SectionMeasureOverlayState | null>(null);
   const [clearanceMarkOverlay, setClearanceMarkOverlay] = useState<ClearanceMarkOverlayState | null>(null);
   const clearanceMarkOverlayRef = useRef<ClearanceMarkOverlayState | null>(null);
-  // Box generator, dividers by hand: the grips on the box itself, and the wall or compartment picked there or in the settings.
-  const [boxWallsOverlay, setBoxWallsOverlay] = useState<BoxWallsOverlayState | null>(null);
-  const boxWallsOverlayRef = useRef<BoxWallsOverlayState | null>(null);
-  const [boxWallsPick, setBoxWallsPick] = useState<BoxWallsPick>(null);
   // Hollow, dividers and finger scoops: the grips on the body itself while the panel is open, and the wall picked there.
   const [shellWallsOverlay, setShellWallsOverlay] = useState<ShellWallsOverlayState | null>(null);
   const shellWallsOverlayRef = useRef<ShellWallsOverlayState | null>(null);
@@ -2967,9 +2954,6 @@ export function WorkplaneViewport({
   });
 
   const selectedShape = useMemo(() => (selectedIds.length === 1 ? shapes.find((shape) => shape.id === selectedIds[0]) ?? null : null), [selectedIds, shapes]);
-  // The wall picked belongs to one box; another selection starts with none.
-  const selectedShapeId = selectedShape?.id;
-  useEffect(() => setBoxWallsPick(null), [selectedShapeId]);
   useEffect(() => {
     syncBentTubeSegment(threeRef.current, selectedShape, bentTubeSegment);
   }, [bentTubeSegment, selectedShape]);
@@ -4342,7 +4326,6 @@ export function WorkplaneViewport({
         syncSectionMeasureOverlay(state, sectionMeasureModeRef.current && sectionSettingsRef.current.enabled, sectionMeasureRef.current, sectionMeasureOverlayRef, setSectionMeasureOverlay, workspaceRef.current.accuracy);
         syncProtractorOverlay(state, protractorOpenRef.current, protractorModelRef.current, protractorOverlayRef, setProtractorOverlay);
         syncClearanceMarkOverlay(state, clearanceMarkRef.current, clearanceMarkOverlayRef, setClearanceMarkOverlay);
-        syncBoxWallsOverlay(state, selectedIdsRef.current.length === 1 && !transformRef.current && !dragRef.current ? shapesRef.current.find((shape) => shape.id === selectedIdsRef.current[0]) ?? null : null, boxWallsOverlayRef, setBoxWallsOverlay);
         syncShellWallsOverlay(state, selectedIdsRef.current.length === 1 && !transformRef.current && !dragRef.current ? shapesRef.current.find((shape) => shape.id === selectedIdsRef.current[0]) ?? null : null, shellWallsOverlayRef, setShellWallsOverlay, shellWallsSourceRef.current);
         const moveArrows = gridfinitySizeLabelArrows(transformOverlayRef.current, workspaceRef.current.showSlideArrows, transformHandleModeRef.current);
         syncGridfinityDividersOverlay(state, selectedIdsRef.current.length === 1 && !transformRef.current && !dragRef.current ? shapesRef.current.find((shape) => shape.id === selectedIdsRef.current[0]) ?? null : null, gridfinityDividersOverlayRef, setGridfinityDividersOverlay, gridfinityDividerDragRef.current, moveArrows);
@@ -11084,17 +11067,6 @@ export function WorkplaneViewport({
               onWallsChange={shellWalls.onWallsChange}
               onScoopsChange={shellWalls.onScoopsChange}
             />
-          ) : boxWallsOverlay && selectedShape && boxWallsEditable(selectedShape) && !workplaneMode && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode ? (
-            <BoxWallsOverlay
-              overlay={boxWallsOverlay}
-              shape={selectedShape}
-              pick={boxWallsPick}
-              threeRef={threeRef}
-              onPick={setBoxWallsPick}
-              onWallsChange={(boxWalls) => onUpdateShape(selectedShape.id, { boxWalls })}
-              onScoopsChange={(boxScoops) => onUpdateShape(selectedShape.id, { boxScoops: boxScoops.length > 0 ? boxScoops : undefined })}
-              onDragActiveChange={onInteractionActiveChange}
-            />
           ) : null}
           {gridfinityDividersOverlay && selectedShape && transformOverlayShown && !shellWalls ? (
             <GridfinityDividersOverlay
@@ -11239,8 +11211,6 @@ export function WorkplaneViewport({
           }}
           proportionLock={proportionLock}
           onProportionLockChange={changeProportionLock}
-          boxWallsPick={boxWallsPick}
-          onBoxWallsPickChange={setBoxWallsPick}
           onBentTubeSegmentChange={changeBentTubeSegment}
           onShapeDefaultsChange={(kind, entry) => {
             changeWorkspace((current) => ({ ...current, shapeCustomizations: withShapeDefaults(current.shapeCustomizations, kind, entry) }));
@@ -11277,8 +11247,6 @@ export function WorkplaneViewport({
           onVaseAssembled={onVaseAssembled}
           vaseAssemblyReport={vaseAssemblyReport}
           onGridfinityKeys={onGridfinityKeys}
-          onMakeBoxLid={onMakeBoxLid}
-          onMakeBoxInsert={onMakeBoxInsert}
           onPattiesSvg={onPattiesSvg}
           onGridfinitySplit={onGridfinitySplit}
           onBoltSplit={onBoltSplit}
@@ -11316,7 +11284,6 @@ export function WorkplaneViewport({
             }));
           } : undefined}
           onFitGridfinityOutline={onSelectionFitGridfinityOutline}
-          onMakeBoxPocket={onSelectionMakeBoxPocket}
           onToggleLocked={onSelectionLock}
           onToggleHidden={onSelectionHide}
           onInteractionActiveChange={onInteractionActiveChange}

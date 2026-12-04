@@ -16,7 +16,6 @@ import { PORT_PROFILES } from "@/lib/portGeometry";
 import { MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE } from "@/lib/drillPoint";
 import { MAX_CORNER_RELIEF, MIN_CORNER_RELIEF } from "@/lib/cornerRelief";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
-import { boxGeneratorWallList, normalizeBoxGeneratorPockets, normalizeBoxGeneratorScoops, normalizeBoxGeneratorWalls } from "@/lib/boxGeneratorGeometry";
 import { GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_TEXT_SIZE } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
 
@@ -362,7 +361,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "boxGenerator", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -710,40 +709,6 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.ribThickness = optionalShapeNumber(source.ribThickness, fallbackEntry?.ribThickness, 0.2, 50);
       entry.ribFootThickness = optionalShapeNumber(source.ribFootThickness, fallbackEntry?.ribFootThickness, 0.2, 50);
       entry.ribFootShape = source.ribFootShape === "square" || source.ribFootShape === "oval" ? source.ribFootShape : fallbackEntry?.ribFootShape;
-    }
-    if (kind === "boxGenerator") {
-      entry.boxShape = source.boxShape === "rectangle" || source.boxShape === "round" || source.boxShape === "polygon" ? source.boxShape : fallbackEntry?.boxShape;
-      entry.boxSides = optionalShapeNumber(source.boxSides, fallbackEntry?.boxSides, 3, 12);
-      entry.boxCornerRadius = optionalShapeNumber(source.boxCornerRadius, fallbackEntry?.boxCornerRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
-      entry.boxWall = optionalShapeNumber(source.boxWall, fallbackEntry?.boxWall, 0.4, MAX_CUSTOM_SHAPE_DIMENSION / 2);
-      entry.boxFloor = optionalShapeNumber(source.boxFloor, fallbackEntry?.boxFloor, 0.4, MAX_CUSTOM_SHAPE_DIMENSION);
-      entry.boxColumns = optionalShapeNumber(source.boxColumns, fallbackEntry?.boxColumns, 1, 12);
-      entry.boxRows = optionalShapeNumber(source.boxRows, fallbackEntry?.boxRows, 1, 12);
-      entry.boxDivider = optionalShapeNumber(source.boxDivider, fallbackEntry?.boxDivider, 0.4, 20);
-      entry.boxDividerMode = source.boxDividerMode === "grid" || source.boxDividerMode === "manual" ? source.boxDividerMode : fallbackEntry?.boxDividerMode;
-      // The walls set by hand come as a list, or as the text of one, which is how layerling_read_scene gives them.
-      const boxWalls = boxGeneratorWallList(source.boxWalls);
-      entry.boxWalls = boxWalls ? normalizeBoxGeneratorWalls(boxWalls) : fallbackEntry?.boxWalls;
-      const boxScoops = boxGeneratorWallList(source.boxScoops);
-      entry.boxScoops = boxScoops ? normalizeBoxGeneratorScoops(boxScoops) : fallbackEntry?.boxScoops;
-      entry.boxScoopRadius = optionalShapeNumber(source.boxScoopRadius, fallbackEntry?.boxScoopRadius, 2, 60);
-      const boxPockets = boxGeneratorWallList(source.boxPockets);
-      entry.boxPockets = boxPockets ? normalizeBoxGeneratorPockets(boxPockets) : fallbackEntry?.boxPockets;
-      entry.boxPocketFill = optionalShapeNumber(source.boxPocketFill, fallbackEntry?.boxPocketFill, 1, MAX_CUSTOM_SHAPE_DIMENSION);
-      entry.boxPart = source.boxPart === "box" || source.boxPart === "lid" || source.boxPart === "insert" ? source.boxPart : fallbackEntry?.boxPart;
-      entry.boxInsert = source.boxInsert === true ? true : source.boxInsert === false ? undefined : fallbackEntry?.boxInsert;
-      entry.boxLidStyle = source.boxLidStyle === "restOn" || source.boxLidStyle === "overlap" || source.boxLidStyle === "plug" ? source.boxLidStyle : fallbackEntry?.boxLidStyle;
-      entry.boxLidPlate = optionalShapeNumber(source.boxLidPlate, fallbackEntry?.boxLidPlate, 0.4, MAX_CUSTOM_SHAPE_DIMENSION);
-      entry.boxFit = optionalShapeNumber(source.boxFit, fallbackEntry?.boxFit, 0, 2);
-      // Unset means yes, so only a no is kept.
-      entry.boxLidCompartments = source.boxLidCompartments === false ? false : source.boxLidCompartments === true ? undefined : fallbackEntry?.boxLidCompartments;
-      entry.boxGridfinity = source.boxGridfinity === true ? true : source.boxGridfinity === false ? undefined : fallbackEntry?.boxGridfinity;
-      entry.boxGridfinityColumns = optionalShapeNumber(source.boxGridfinityColumns, fallbackEntry?.boxGridfinityColumns, 1, 12);
-      entry.boxGridfinityRows = optionalShapeNumber(source.boxGridfinityRows, fallbackEntry?.boxGridfinityRows, 1, 12);
-      entry.boxGridfinityFloor = source.boxGridfinityFloor === true ? true : source.boxGridfinityFloor === false ? undefined : fallbackEntry?.boxGridfinityFloor;
-      entry.boxGridfinityPlate = source.boxGridfinityPlate === true ? true : source.boxGridfinityPlate === false ? undefined : fallbackEntry?.boxGridfinityPlate;
-      entry.boxStackable = source.boxStackable === true ? true : source.boxStackable === false ? undefined : fallbackEntry?.boxStackable;
-      entry.boxStackHeight = optionalShapeNumber(source.boxStackHeight, fallbackEntry?.boxStackHeight, 1, 10);
     }
     if (kind === "dovetail") {
       entry.dovetailNeckWidth = optionalShapeNumber(source.dovetailNeckWidth, fallbackEntry?.dovetailNeckWidth, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);

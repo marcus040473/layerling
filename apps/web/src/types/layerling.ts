@@ -34,7 +34,6 @@ export type ShapeKind =
   | "hinge"
   | "knurl"
   | "dovetail"
-  | "boxGenerator"
   | "skadis"
   | "counterbore"
   | "countersink"
@@ -476,35 +475,6 @@ export type ShapeCustomization = {
   dovetailNeckWidth?: number;
   /** Dovetail: gap in mm added on every side when the dovetail is a cut-out (its socket). */
   dovetailClearance?: number;
-  /** Box generator: the outline seen from above, its polygon corners, the corner radius of a rectangle, in mm. */
-  boxShape?: "rectangle" | "round" | "polygon";
-  boxSides?: number;
-  boxCornerRadius?: number;
-  /** Box generator: wall and floor thickness, the compartments across and along, the divider thickness, in mm. */
-  boxWall?: number;
-  boxFloor?: number;
-  boxColumns?: number;
-  boxRows?: number;
-  boxDivider?: number;
-  /**
-   * Box generator: dividers from the grid of columns and rows (unset or "grid") or set by hand ("manual"), and the walls
-   * set by hand: each runs along the width ("x") or the depth ("z"), with `at`, `from` and `to` in mm from the left and
-   * the back of the inside (see BoxGeneratorWall in boxGeneratorGeometry.ts).
-   */
-  boxDividerMode?: "grid" | "manual";
-  boxWalls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[];
-  /**
-   * Box generator: finger scoops, each for the compartment that holds its point (x, z in mm from the left and the back of
-   * the inside), the floor running up into that side in a quarter round of boxScoopRadius mm.
-   */
-  boxScoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[];
-  boxScoopRadius?: number;
-  /**
-   * Box generator: shaped pockets. The box is filled boxPocketFill mm high above its floor (unset: to the rim) and each
-   * pocket's outline, in mm from the left and the back of the inside, is cut `depth` mm into the filling.
-   */
-  boxPockets?: { points: { x: number; z: number }[]; depth: number }[];
-  boxPocketFill?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
   /**
@@ -536,26 +506,6 @@ export type ShapeCustomization = {
    * hollowed again or resized the insert is made again in its place, and taken away when the dividers are fixed again.
    */
   insertFor?: { body: string };
-  /** Box generator: the box or its lid, the lid's style, the lid plate's thickness and the fit per side, in mm. */
-  boxPart?: "box" | "lid" | "insert";
-  /** Box generator: the dividers are a loose insert (a copy with boxPart "insert"); the box itself is drawn smooth inside. */
-  boxInsert?: boolean;
-  boxLidStyle?: "restOn" | "overlap" | "plug";
-  boxLidPlate?: number;
-  boxFit?: number;
-  /** Box generator: a plug lid of a box with dividers reaches into every compartment (unset or true) or has one ring (false). */
-  boxLidCompartments?: boolean;
-  /** Box generator: ready for Gridfinity, with the cells across and along (a rectangular box takes its size from them). */
-  boxGridfinity?: boolean;
-  boxGridfinityColumns?: number;
-  boxGridfinityRows?: number;
-  /** Box generator: the Gridfinity floor is fitted to the box as given, whatever its outline (the box is not resized). */
-  boxGridfinityFloor?: boolean;
-  /** Box generator: the floor is a Gridfinity baseplate, the sockets of the existing grid cut into it. */
-  boxGridfinityPlate?: boolean;
-  /** Box generator: stackable (a collar on top, a skirt under the bottom) and the height of that step, in mm. */
-  boxStackable?: boolean;
-  boxStackHeight?: number;
   /** Transition (loft, #188): the outline at the bottom and at the top. */
   loftBottomOutline?: "round" | "rectangle" | "polygon";
   loftTopOutline?: "round" | "rectangle" | "polygon";
@@ -1666,35 +1616,6 @@ export type WorkplaneShape = {
   dovetailNeckWidth?: number;
   /** Dovetail: gap in mm added on every side when the dovetail is a cut-out (its socket). */
   dovetailClearance?: number;
-  /** Box generator: the outline seen from above, its polygon corners, the corner radius of a rectangle, in mm. */
-  boxShape?: "rectangle" | "round" | "polygon";
-  boxSides?: number;
-  boxCornerRadius?: number;
-  /** Box generator: wall and floor thickness, the compartments across and along, the divider thickness, in mm. */
-  boxWall?: number;
-  boxFloor?: number;
-  boxColumns?: number;
-  boxRows?: number;
-  boxDivider?: number;
-  /**
-   * Box generator: dividers from the grid of columns and rows (unset or "grid") or set by hand ("manual"), and the walls
-   * set by hand: each runs along the width ("x") or the depth ("z"), with `at`, `from` and `to` in mm from the left and
-   * the back of the inside (see BoxGeneratorWall in boxGeneratorGeometry.ts).
-   */
-  boxDividerMode?: "grid" | "manual";
-  boxWalls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[];
-  /**
-   * Box generator: finger scoops, each for the compartment that holds its point (x, z in mm from the left and the back of
-   * the inside), the floor running up into that side in a quarter round of boxScoopRadius mm.
-   */
-  boxScoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[];
-  boxScoopRadius?: number;
-  /**
-   * Box generator: shaped pockets. The box is filled boxPocketFill mm high above its floor (unset: to the rim) and each
-   * pocket's outline, in mm from the left and the back of the inside, is cut `depth` mm into the filling.
-   */
-  boxPockets?: { points: { x: number; z: number }[]; depth: number }[];
-  boxPocketFill?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
   /**
@@ -1726,26 +1647,6 @@ export type WorkplaneShape = {
    * hollowed again or resized the insert is made again in its place, and taken away when the dividers are fixed again.
    */
   insertFor?: { body: string };
-  /** Box generator: the box or its lid, the lid's style, the lid plate's thickness and the fit per side, in mm. */
-  boxPart?: "box" | "lid" | "insert";
-  /** Box generator: the dividers are a loose insert (a copy with boxPart "insert"); the box itself is drawn smooth inside. */
-  boxInsert?: boolean;
-  boxLidStyle?: "restOn" | "overlap" | "plug";
-  boxLidPlate?: number;
-  boxFit?: number;
-  /** Box generator: a plug lid of a box with dividers reaches into every compartment (unset or true) or has one ring (false). */
-  boxLidCompartments?: boolean;
-  /** Box generator: ready for Gridfinity, with the cells across and along (a rectangular box takes its size from them). */
-  boxGridfinity?: boolean;
-  boxGridfinityColumns?: number;
-  boxGridfinityRows?: number;
-  /** Box generator: the Gridfinity floor is fitted to the box as given, whatever its outline (the box is not resized). */
-  boxGridfinityFloor?: boolean;
-  /** Box generator: the floor is a Gridfinity baseplate, the sockets of the existing grid cut into it. */
-  boxGridfinityPlate?: boolean;
-  /** Box generator: stackable (a collar on top, a skirt under the bottom) and the height of that step, in mm. */
-  boxStackable?: boolean;
-  boxStackHeight?: number;
   /** Transition (loft, #188): the outline at the bottom and at the top. */
   loftBottomOutline?: "round" | "rectangle" | "polygon";
   loftTopOutline?: "round" | "rectangle" | "polygon";

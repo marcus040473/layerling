@@ -332,32 +332,6 @@ microSD 卡槽也是左边缘的接口，位于电路板下方（Zero 2 W 上在
 
 {{ui:shape.finishingWasher}}（一种装饰垫圈，Discussion #1131）是放在沉头或半沉头螺钉下面的拱形垫圈，用于在木头或盖板上显得整洁。它是实心件，底面平；从较低的边缘起，拱顶升到座面，座面是承托螺钉头的锥面，下面是孔。在 {{ui:prop.screwHoleSize}} 下选择 M2 到 M20：孔是该规格的过孔，座面是该规格的沉头孔，{{ui:prop.diameter}} 和 {{ui:prop.height}} 由此得出（M3：10.3 × 2.95 mm，M6：16.6 × 4.5 mm）。你也可以自己设定 {{ui:prop.diameter}}、{{ui:prop.height}}、{{ui:prop.centerHole}}、座面顶部的 {{ui:prop.screwHoleHead}} 及其 {{ui:prop.screwHoleAngle}}。它保持圆形，并且是精确实体，因此边工具和 STEP 都能处理它。
 
-## 盒子生成器
-
-> **注意：**{{ui:shape.boxGenerator}} 已不在形状列表中。现在用 {{ui:editor.tool.hollow}} 把任意形状做成盒子，它有隔板、自己放置的壁、取物凹槽、形状槽和可取出的内衬；盖子用 {{ui:editor.tool.lid}} 来做，修改盒子时盖子会跟着变。两者都在“边缘与掏空”一章里说明。含有生成器盒子的设计仍然可以打开，下面的内容对它仍然适用。
-
-{{ui:shape.boxGenerator}}根据几项设置做出一个盒子和它的盖子。只保存设置；每次都由设置重新生成实体，所以项目每次打开都一样。在{{ui:prop.boxShape}}下选择{{ui:boxGenerator.shapeRectangle}}（带{{ui:prop.boxCornerRadius}}）、{{ui:boxGenerator.shapeRound}}（宽和长相等时是圆）或带{{ui:prop.boxSides}}个角的{{ui:boxGenerator.shapePolygon}}。宽、长、高是外部尺寸。{{ui:prop.boxWall}}和{{ui:prop.boxFloor}}起始为 2.4 mm，这是 FDM 打印的好值。壁对盒子来说太厚时，里面没有空间，面板会明确告诉你，而不是悄悄画出一个实心块。
-
-{{ui:prop.boxColumns}}和{{ui:prop.boxRows}}把盒子分成格子。隔板厚{{ui:prop.boxDivider}}，与壁和底是一体的。比 2 mm 窄的格子保持实心，面板会告诉你有几个。
-
-把 {{ui:prop.boxDividerMode}} 设为 {{ui:boxGenerator.dividersManual}} 后，每一块隔板都由你自己放置，而不再使用均匀网格。{{ui:inspector.boxWalls}} 卡片从上方显示盒子，后侧在上方，并标出每个格子的尺寸。{{ui:boxGenerator.wallAddAcross}} 和 {{ui:boxGenerator.wallAddAlong}} 会在你点击的格子中间放一块隔板；如果没有选中格子，就放在最大的格子里。这样隔板可以止于另一块隔板，而不必贯穿整个盒子。拖动隔板可移动它，拖动它两端中的一端可把它缩短或加长；端点会吸附到盒子的侧边和与它相交的隔板上，隔板也可以独立立在中间。需要精确数值时，选中一块隔板，输入它的距离、{{ui:prop.boxWallStart}} 和 {{ui:prop.boxWallEnd}}；{{ui:boxGenerator.wallTurn}} 把它旋转，{{ui:boxGenerator.wallRemove}} 把它删除，{{ui:boxGenerator.wallsClear}} 则重新开始。第一次切换时会沿用网格的隔板，切换回 {{ui:boxGenerator.dividersGrid}} 后你的隔板仍会保留。一个盒子最多可放 40 块隔板。也可以直接在视图中的盒子上操作：拖动隔板上的圆点可移动它，拖动两端的圆点可改变长度，用格子里的两个小按钮可分割格子。隔板也可以斜着放：把它的一端拖离它的直线，或者为选中的隔板设置 {{ui:prop.boxWallSlant}}，也就是终点相对起点横向偏移多少毫米。只要端点仍靠近直线，隔板就保持笔直；按住 Alt 可关闭这一点。
-
-{{ui:boxGenerator.wallsMirrorX}} 和 {{ui:boxGenerator.wallsMirrorZ}} 会为每块隔板添加镜像，使盒子的两半分隔方式相同。格子可以加上取物弧坡：点击盒子上该格子里的手形按钮，或者在卡片中选中格子（使用网格的盒子上这张卡片叫 {{ui:inspector.boxCompartments}}），再在 {{ui:prop.boxScoop}} 下选择一侧。这样底面会在这一侧按 {{ui:prop.boxScoopRadius}} 呈圆弧向上，方便用手指把小零件推出来。类型为 {{ui:boxGenerator.lidPlug}} 的盖子会跟随格子：打开 {{ui:prop.boxLidCompartments}} 后，盖子下方为每个格子各做一个环，这样盖子能盖在隔板上方，东西不会从一个格子滑到另一个格子。盖子按打印时的样子倒着绘制，环左右镜像：向侧面翻转后再盖上。隔板也可以不做成固定的，而是做成可取出的内衬：{{ui:inspector.boxMakeInsert}} 会把它们作为单独的零件（{{ui:boxGenerator.partInsert}}）放在盒子前面，这是一块立着隔板的薄板，四周留有间隙，正好放进盒子内部；同时为盒子打开 {{ui:prop.boxInsert}}，盒子内部就变得光滑。内衬的隔板与盒子的隔板一样设置，在内衬上操作即可。
-
-零件可以在盒子里得到一个与自身形状相同的槽，就像工具托盘那样。把零件放到它应该在的位置，位于盒子上方（如果需要更大或更小，请先调整它的大小；自己画的草图或描摹的图片也一样可以），同时选中盒子和零件，然后点击 {{ui:inspector.boxMakePocket}}。盒子会被填实，零件从上方看到的轮廓会切入填充中，四周留有盒子的间隙，深度等于零件的高度；零件本身保持不变。一个盒子最多可有 12 个仿形槽。{{ui:prop.boxPocketFill}} 设定盒子在底面以上填充多高（填满时顶面是一个平面），{{ui:prop.boxPocketDepth}} 设定最后做的那个槽的深度，{{ui:boxGenerator.pocketRemoveLast}} 和 {{ui:boxGenerator.pocketRemoveAll}} 可把槽去掉；没有仿形槽时，盒子像之前一样是敞开的。槽与盒壁保持 0.8 毫米的距离，并且绝不会穿透底面。
-
-盖子是同一个形状的副本，把{{ui:prop.boxPart}}设为{{ui:boxGenerator.partLid}}。它按打印时的样子绘制，盖板贴在打印床上。{{ui:boxGenerator.lidRestOn}}是与盒子一样大的平板。{{ui:boxGenerator.lidOverlap}}带一圈和壁一样厚的裙边，向下罩住盒子外侧；{{ui:prop.boxLidPlate}}是盖板的厚度，{{ui:prop.boxFit}}是每一侧的间隙。一个部件的宽和长始终是它自己的，所以罩盖比盒子大：在{{ui:prop.boxFit}}下，面板会给出合适的尺寸。 {{ui:boxGenerator.lidPlug}} 与盒子一样大：一块板，上面立着一个插入盒子的环，厚度与壁相同，每侧比内部小 {{ui:prop.boxFit}}；{{ui:prop.boxLidPlate}} 是板的厚度。打印时板贴着打印板，所以环不需要支撑。 在盒子的设置下方，{{ui:inspector.boxMakeLid}} 会在旁边放上配套的盖子：轮廓、壁、间隙、盖子类型和堆叠都相同，并设好盖子所需的尺寸和高度（罩住的盖子更宽，可堆叠的盖子留有凹槽和凸缘的空间）。
-
-> **提示：** 打印出来的配合比绘制的略紧。先打印盖子，并以十分之一毫米为单位调整{{ui:prop.boxFit}}，直到能顺畅合上。铰链和锁扣还不属于这个形状；请在旁边使用铰链和卡扣形状。
-
-盒子生成器不会自己做 Gridfinity：{{ui:shape.gridfinity}} 形状已经有底板和收纳盒，直接放进盒子里即可。要让盒子做好准备，打开 {{ui:prop.boxGridfinity}}，并在 {{ui:prop.boxGridfinityCells}} 中选格数，例如 3 乘 4。矩形盒子随后会取一个尺寸，使这么多格的底板刚好放进壁内，每格 42 毫米加 0.5 毫米间隙；改变壁厚，尺寸随之变化。圆形或多边形盒子不会改变尺寸：面板会说明格子能否放下，并指出轮廓内能放下的最大格子。开关关闭时，{{ui:prop.boxFloor}} 下的面板只说明盒内有多少空间。
-
-第二个开关 {{ui:prop.boxGridfinityFloor}} 反过来工作：盒子保持你输入的尺寸，无论是矩形、圆形、椭圆还是多边形，底部随之适配。面板会告诉你盒内能放下多少个完整的 42 毫米格子；底板本身请添加一个 Gridfinity {{ui:gridfinity.baseplate}}，与盒子一起选中，再按 {{ui:inspector.gridfinityOutlineFit}}。它会连同放得下的完整格子一起适配到壁内，底部其余部分保持实心。两个开关互相排斥。
-
-{{ui:prop.boxStackable}} 制作可以相互叠放的盒子，任何轮廓都适用。墙的内侧一半作为凸缘，高出盒子上沿一圈的台阶，并使上方的盒子对中。下方，墙下的一道窄凹槽容纳下面盒子的凸缘。底部保持平放在打印板上，所以大面能打印得干净。凸缘高出 {{ui:prop.boxStackHeight}}，它包含在盒子的高度内。凸缘与凹槽之间的间隙是 {{ui:prop.boxFit}}。如果墙太薄，或盒子矮于凸缘的两倍，面板会提示，盒子保持不可堆叠。盖子不堆叠。 放在上面的盖子也可以是 {{ui:prop.boxStackable}}。它做成一个低矮的可堆叠盒子：边缘下的凹槽容纳下方盒子的凸缘，自己顶部的凸缘使上方的盒子对中。{{ui:prop.boxLidPlate}} 是它的底，高度必须超过 {{ui:prop.boxStackHeight}} 的两倍再加 1.4 毫米。
-
-{{ui:prop.boxGridfinityPlate}} 把盒子的底部直接做成 Gridfinity 底板，无需再放入底板。现有 Gridfinity 网格的凹槽会切入底部，每个能放进内部的 42 毫米单元都有，任何轮廓都适用，面板会告诉你有多少个。底部厚度等于一块底板（5 毫米）加上它封闭的底（1.2 毫米），所以盒子必须高于 7.2 毫米；{{ui:prop.boxFloor}} 不再起作用。与 {{ui:prop.boxGridfinity}} 一起使用时，盒子按整数个单元确定尺寸。盖子不受影响。
-
 ## 螺丝柱
 
 {{ui:shape.screwBoss}} 是外壳里用来拧紧盖子或电路板的柱子：圆形，从顶部开孔。在 {{ui:prop.screwBossFastener}} 中选择装入什么。{{ui:screwBoss.insert}} 是用烙铁压入的黄铜螺母：{{ui:prop.screwBossSize}} 提供 M2 到 M5 以及 #2-56 到 1/4-20，孔按常见热熔螺母的要求（M3：长 5.7 mm 的螺母用 4.0 mm 孔），比螺母深一毫米，让被挤开的塑料有地方去，柱子约为孔的两倍粗。{{ui:screwBoss.selfTapping}} 自己攻出螺纹：ST2.2 到 ST4.2（DIN 7981）、2.5 到 5 mm (K25–K50) 的塑料螺丝或 #2 到 #10，底孔约为螺丝的 0.8 倍，柱子 2.5 倍，孔深约 2.5 个螺丝直径。{{ui:screwBoss.custom}} 使用你输入的孔径和孔深。

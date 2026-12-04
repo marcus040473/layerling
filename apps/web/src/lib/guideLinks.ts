@@ -102,7 +102,6 @@ export const GUIDE_SECTIONS = {
   hinge: { chapter: "threads", "pt-br": "dobradica", de: "scharnier", en: "hinge", nl: "scharnier", ru: "petlya", cs: "pant", sl: "tecaj", hu: "zsaner", es: "bisagra", sv: "gangjaern" },
   flexi: { chapter: "threads", "pt-br": "articulacoes-flexi", de: "flexi-gelenke", en: "flexi-joints", nl: "flexi-scharnieren", ru: "fleksi-sharniry", cs: "flexi-klouby", sl: "flexi-zgibi", hu: "flexi-csuklok", es: "articulaciones-flexi", fr: "articulations-flexi", sv: "flexileder" },
   knurl: { chapter: "threads", "pt-br": "serrilhado", de: "raendelung", en: "knurling", nl: "kartel", ru: "nakatka", cs: "ryhovane-uchopy", sl: "narebricenje", hu: "recezes", es: "moleteado", sv: "laettring" },
-  boxGenerator: { chapter: "threads", "pt-br": "gerador-de-caixas", de: "boxen-generator", en: "box-generator", nl: "dozengenerator", fr: "generateur-de-boite", ru: "generator-korobok", cs: "generator-krabicek", sl: "generator-skatel", da: "kassegenerator", hu: "dobozgenerator", es: "generador-de-cajas", it: "generatore-di-scatole", pl: "generator-pudelek", ar: "box-generator", sv: "ladgenerator" },
   dovetail: { chapter: "threads", "pt-br": "rabo-de-andorinha", de: "schwalbenschwanz", en: "dovetail", nl: "zwaluwstaart", ru: "lastochkin-khvost", cs: "rybinovy-spoj", sl: "lastovicji-rep", hu: "fecskefark", es: "cola-de-milano", sv: "laxstjaert" },
   screwBoss: { chapter: "threads", "pt-br": "torre-para-parafuso", de: "schraubdom", en: "screw-boss", nl: "schroefpaal", fr: "bossage-a-vis", ru: "bobyshka-pod-vint", cs: "sroubovy-sloupek", sl: "vijacni-steber", da: "skruetap", hu: "csavaroszlop", es: "torreta-para-tornillo", it: "torretta-per-viti", pl: "tulejka-na-wkret", ar: "screw-boss", sv: "skruvfaeste" },
   snapFit: { chapter: "threads", "pt-br": "trava-de-encaixe", de: "schnapphaken", en: "snap-fit", nl: "klikhaak", fr: "clip-a-encliqueter", ru: "zashchelka", cs: "zaklapavaci-hacek", sl: "zaskocna-kljukica", da: "snaplas", hu: "pattintos-kampo", es: "clip-de-encaje", it: "gancio-a-scatto", pl: "zatrzask", ar: "snap-fit", sv: "snaepplas" },
@@ -270,8 +269,6 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "hinge";
     case "knurl":
       return "knurl";
-    case "boxGenerator":
-      return "boxGenerator";
     case "dovetail":
       return "dovetail";
     case "screwBoss":

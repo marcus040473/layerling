@@ -82,8 +82,8 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("hinge")).toBe(gearIndex + 4);
     expect(dovetailIndex).toBe(gearIndex + 5);
     // The enclosure parts come next (the latch with them, Discussion #2063), then the decorative shapes.
-    expect(kinds.slice(dovetailIndex + 1, dovetailIndex + 6)).toEqual(["boxGenerator", "screwBoss", "snapFit", "latch", "rib"]);
-    expect(kinds.indexOf("star")).toBe(dovetailIndex + 6);
+    expect(kinds.slice(dovetailIndex + 1, dovetailIndex + 5)).toEqual(["screwBoss", "snapFit", "latch", "rib"]);
+    expect(kinds.indexOf("star")).toBe(dovetailIndex + 5);
   });
 
   it("no longer offers the honeycomb: the hole pattern tool replaced it (#223)", () => {

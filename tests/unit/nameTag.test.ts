@@ -262,9 +262,7 @@ describe("finding the name tag (#215)", () => {
     // the folding handle (Discussion #1897) and the plant pot and the lampshade after the vase and the Skådis bin, cup and
     // pegboard after the Skådis hook are the library's twelve entries beyond the kinds, plus the thread insert and magnet pocket tools and the roof (#1931). The double
     // countersink is not listed on its own (#621): one entry less.
-    // The box generator is a kind of its own but no longer offered (a box is made with Hollow): one entry less.
-    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 13);
-    expect(libraryShapeAssets.some((asset) => asset.id === "boxGenerator")).toBe(false);
+    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 14);
     // The catalogue of kinds keeps one tile per kind.
     expect(toolbarShapeAssets.some((asset) => asset.id === "nameTag")).toBe(false);
     expect(parseDroppedShapeAsset(JSON.stringify(nameTagAsset))).toMatchObject({ id: "nameTag", kind: "text" });

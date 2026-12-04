@@ -10,8 +10,7 @@ import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicke
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
-import { BOX_WALLS_PLAN_MIN_LENGTH, BoxWallsPlan, type BoxWallsPick } from "@/components/workplane/BoxWallsPlan";
-import { FlipHorizontal2, FlipVertical2, Amphora, Boxes, BrickWall, Droplets, Layers2, Soup, Lamp, Lightbulb, Sprout, Scissors, AlignCenter, Cone, Check, ChevronDown, ChevronRight, ChevronUp, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { Amphora, Boxes, BrickWall, Droplets, Layers2, Soup, Lamp, Lightbulb, Sprout, Scissors, AlignCenter, Cone, Check, ChevronDown, ChevronRight, ChevronUp, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
@@ -223,40 +222,6 @@ import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAng
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
-import {
-  MAX_BOX_GENERATOR_COMPARTMENTS,
-  MAX_BOX_GENERATOR_FIT,
-  MAX_BOX_GENERATOR_STACK_HEIGHT,
-  MIN_BOX_GENERATOR_STACK_HEIGHT,
-  MAX_BOX_GENERATOR_SIDES,
-  MIN_BOX_GENERATOR_SIDES,
-  MIN_BOX_GENERATOR_WALL,
-  boxGeneratorIssues,
-  boxGeneratorGridWalls,
-  boxGeneratorSplitWall,
-  boxGeneratorMirroredWalls,
-  boxGeneratorScoopOf,
-  boxGeneratorScoopsWith,
-  normalizeBoxGeneratorScoopSide,
-  normalizeBoxGeneratorPart,
-  MIN_BOX_GENERATOR_SCOOP_RADIUS,
-  MAX_BOX_GENERATOR_SCOOP_RADIUS,
-  boxGeneratorWallEnds,
-  boxGeneratorWallFromEnds,
-  boxGeneratorWallRoom,
-  MAX_BOX_GENERATOR_WALLS,
-  type BoxGeneratorWall,
-  boxGeneratorPlan,
-  boxGeneratorGridfinityBoxSize,
-  boxGeneratorGridfinityFit,
-  boxGeneratorGridfinityFloor,
-  boxGeneratorGridfinityRoom,
-  MAX_BOX_GENERATOR_GRIDFINITY_CELLS,
-  boxGeneratorMatchingLidSize,
-  normalizeBoxGenerator,
-  normalizeBoxGeneratorLidStyle,
-  normalizeBoxGeneratorShape,
-} from "@/lib/boxGeneratorGeometry";
 import {
   DEFAULT_SKADIS_CLEARANCE,
   DEFAULT_SKADIS_HEIGHT,
@@ -922,7 +887,7 @@ function scrollingAncestor(element: HTMLElement): HTMLElement | null {
 export function propertyUsesLengthUnit(rowKey: string) {
   // A plant pot's and a lampshade's own blocks hold the same rows as the bottom's and the accessories' cards.
   const key = rowKey.replace(/^(vaseSaucer|vaseInner|vaseWall)\./, "vaseParts.").replace(/^vaseUse\./, "vaseFloor.");
-  return ["pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "boxWall", "boxFloor", "boxCornerRadius", "boxDivider", "boxLidPlate", "boxFit", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "slotSmallEnd", "slotCentreDistance", "torusTube", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "skadisPlate", "skadisClearance", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vasePrint.wall", "vasePrint.bottom", "vasePrint.rimEdgeSize", "vasePrint.baseEdgeSize", "vasePattern.ribDepth", "vasePattern.stripeDepth", "vasePattern.voronoiCell", "vasePattern.voronoiGap", "vasePattern.voronoiDepth", "vasePattern.waveAmplitude", "vasePattern.reliefDepth", "vasePatternMore.zoneFade", "vase.wall", "vase.bottom", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.floorSlope", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.saucerRise", "vaseParts.magnetDiameter", "vaseParts.magnetHeight", "vaseParts.lampWallScrew", "vaseFloor.lampWallScrew", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "vase.rimEdgeSize", "vase.baseEdgeSize"].includes(key);
+  return ["pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "slotSmallEnd", "slotCentreDistance", "torusTube", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "skadisPlate", "skadisClearance", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vasePrint.wall", "vasePrint.bottom", "vasePrint.rimEdgeSize", "vasePrint.baseEdgeSize", "vasePattern.ribDepth", "vasePattern.stripeDepth", "vasePattern.voronoiCell", "vasePattern.voronoiGap", "vasePattern.voronoiDepth", "vasePattern.waveAmplitude", "vasePattern.reliefDepth", "vasePatternMore.zoneFade", "vase.wall", "vase.bottom", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.floorSlope", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.saucerRise", "vaseParts.magnetDiameter", "vaseParts.magnetHeight", "vaseParts.lampWallScrew", "vaseFloor.lampWallScrew", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "vase.rimEdgeSize", "vase.baseEdgeSize"].includes(key);
 }
 
 /**
@@ -3407,202 +3372,6 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     return properties;
   }
 
-  if (shape.kind === "boxGenerator") {
-    const box = normalizeBoxGenerator({ width, depth, height: shape.height }, shape);
-    const issues = boxGeneratorIssues({ width, depth, height: shape.height }, shape);
-    const wallIssue = issues.some((issue) => issue.code === "wallTooThick" || issue.code === "lidNoSkirt") ? t("boxGenerator.issueWall") : undefined;
-    const solidIssue = issues.find((issue) => issue.code === "compartmentSolid");
-    const lidSize = boxGeneratorMatchingLidSize(box.boxPart === "box" ? { width, depth } : { width: width - 2 * (box.boxWall + box.boxFit), depth: depth - 2 * (box.boxWall + box.boxFit) }, box.boxWall, box.boxFit);
-    const fitHint = box.boxLidStyle === "overlap"
-      ? box.boxPart === "box"
-        ? t("boxGenerator.lidSizeHint", { width: plainNumber(lidSize.width), depth: plainNumber(lidSize.depth) })
-        : t("boxGenerator.boxSizeHint", { width: plainNumber(width - 2 * (box.boxWall + box.boxFit)), depth: plainNumber(depth - 2 * (box.boxWall + box.boxFit)) })
-      : undefined;
-    // Gridfinity is not made here: the hint points to the Gridfinity shape and says how much room the inside gives it.
-    const gridfinityRoom = boxGeneratorGridfinityRoom({ width, depth, height: shape.height }, shape);
-    const gridfinityFloor = box.boxPart === "box" && box.boxGridfinityFloor ? boxGeneratorGridfinityFloor({ width, depth, height: shape.height }, shape) : null;
-    const gridfinityHint = box.boxPart !== "box"
-      ? undefined
-      : gridfinityFloor
-        ? gridfinityFloor.cells > 0
-          ? t("boxGenerator.gridfinityFloorHint", { cells: String(gridfinityFloor.cells), plate: t("gridfinity.baseplate"), button: t("inspector.gridfinityOutlineFit") })
-          : t("boxGenerator.gridfinityFloorNone")
-        : !gridfinityRoom
-        ? t("boxGenerator.gridfinityOther")
-        : gridfinityRoom.columns < 1 || gridfinityRoom.rows < 1
-          ? t("boxGenerator.gridfinityTooSmall")
-          : t("boxGenerator.gridfinityHint", { width: plainNumber(gridfinityRoom.width), depth: plainNumber(gridfinityRoom.depth), columns: String(gridfinityRoom.columns), rows: String(gridfinityRoom.rows) });
-    // Ready for Gridfinity: the cells across and along. A rectangular box takes its size from them, a round or many-sided
-    // one only tells how large a grid fits; the baseplate and bins are the Gridfinity shape's own.
-    const gridfinityFit = box.boxPart === "box" && box.boxGridfinity ? boxGeneratorGridfinityFit({ width, depth, height: shape.height }, shape) : null;
-    const gridfinityRectangle = box.boxShape === "rectangle";
-    const gridfinityBoxPatch = (columns: number, rows: number, wall: number, cornerRadius = box.boxCornerRadius): Partial<WorkplaneShape> => {
-      const next = boxGeneratorGridfinityBoxSize(columns, rows, wall, cornerRadius);
-      return { width: next.width, depth: next.depth, size: resizedShapeSize(next.width, next.depth) };
-    };
-    const gridfinityCellsHint = !gridfinityFit
-      ? undefined
-      : gridfinityRectangle
-        ? t("boxGenerator.gridfinityFitRect", { width: plainNumber(gridfinityFit.innerWidth), depth: plainNumber(gridfinityFit.innerDepth), columns: String(box.boxGridfinityColumns), rows: String(box.boxGridfinityRows) })
-        : !gridfinityFit.best
-          ? t("boxGenerator.gridfinityFitNone")
-          : gridfinityFit.fits(box.boxGridfinityColumns, box.boxGridfinityRows)
-            ? t("boxGenerator.gridfinityFitMax", { columns: String(gridfinityFit.best.columns), rows: String(gridfinityFit.best.rows) })
-            : t("boxGenerator.gridfinityTooBig", { columns: String(box.boxGridfinityColumns), rows: String(box.boxGridfinityRows), maxColumns: String(gridfinityFit.best.columns), maxRows: String(gridfinityFit.best.rows) });
-    // A baseplate in the floor: how many cells of the Gridfinity grid are cut into it, or why none are.
-    const platePlan = box.boxPart === "box" && box.boxGridfinityPlate ? boxGeneratorPlan({ width, depth, height: shape.height }, shape) : null;
-    const plateHint = !platePlan
-      ? undefined
-      : platePlan.plate
-        ? t("boxGenerator.plateHint", { cells: String(platePlan.plate.cells.length), floor: plainNumber(platePlan.floorTop), box: t("prop.boxGridfinity") })
-        : t(platePlan.issues.some((issue) => issue.code === "plateTooLow") ? "boxGenerator.plateTooLow" : "boxGenerator.plateNoCell");
-    const properties: ShapePropertyConfig[] = [
-      {
-        type: "select",
-        id: "boxPart",
-        label: t("prop.boxPart"),
-        value: box.boxPart,
-        options: [{ value: "box", label: t("boxGenerator.partBox") }, { value: "lid", label: t("boxGenerator.partLid") }, { value: "insert", label: t("boxGenerator.partInsert") }],
-        hint: t(box.boxPart === "box" ? "boxGenerator.partBoxHint" : box.boxPart === "insert" ? "boxGenerator.partInsertHint" : "boxGenerator.partLidHint"),
-        onChange: (value) => onUpdate({ boxPart: normalizeBoxGeneratorPart(value) }),
-      },
-      {
-        type: "select",
-        id: "boxShape",
-        label: t("prop.boxShape"),
-        value: box.boxShape,
-        options: [{ value: "rectangle", label: t("boxGenerator.shapeRectangle") }, { value: "round", label: t("boxGenerator.shapeRound") }, { value: "polygon", label: t("boxGenerator.shapePolygon") }],
-        onChange: (value) => onUpdate({ boxShape: normalizeBoxGeneratorShape(value) }),
-      },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 400, onChange: setWidth },
-      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 400, onChange: setDepth },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 400, onChange: setHeight },
-    ];
-    if (box.boxShape === "rectangle") {
-      properties.push({ id: "boxCornerRadius", label: t("prop.boxCornerRadius"), value: box.boxCornerRadius, min: 0, max: Math.min(width, depth) / 2, step: 0.5, onChange: (value) => onUpdate(box.boxPart === "box" && box.boxGridfinity ? { boxCornerRadius: value, ...gridfinityBoxPatch(box.boxGridfinityColumns, box.boxGridfinityRows, box.boxWall, value) } : { boxCornerRadius: value }) });
-    }
-    if (box.boxShape === "polygon") {
-      properties.push({ id: "boxSides", label: t("prop.boxSides"), value: box.boxSides, min: MIN_BOX_GENERATOR_SIDES, max: MAX_BOX_GENERATOR_SIDES, step: 1, onChange: (value) => onUpdate({ boxSides: Math.round(value) }) });
-    }
-if (box.boxPart !== "insert") properties.push({ id: "boxWall", label: t("prop.boxWall"), value: box.boxWall, min: MIN_BOX_GENERATOR_WALL, max: Math.max(MIN_BOX_GENERATOR_WALL, Math.min(width, depth) / 2 - 0.5), step: 0.1, hint: wallIssue, onChange: (value) => onUpdate(box.boxPart === "box" && box.boxGridfinity && gridfinityRectangle ? { boxWall: value, ...gridfinityBoxPatch(box.boxGridfinityColumns, box.boxGridfinityRows, value) } : { boxWall: value }) });
-    if (box.boxPart !== "lid") {
-      properties.push(
-        { id: "boxFloor", label: t("prop.boxFloor"), value: box.boxFloor, min: MIN_BOX_GENERATOR_WALL, max: Math.max(MIN_BOX_GENERATOR_WALL, shape.height - 0.5), step: 0.1, hint: plateHint ?? (box.boxGridfinity && !box.boxGridfinityFloor ? undefined : gridfinityHint), onChange: (value) => onUpdate({ boxFloor: value }) },
-        {
-          // Dividers from the grid of columns and rows, or set by hand one by one (the card "Dividers by hand" below).
-          type: "select",
-          id: "boxDividerMode",
-          label: t("prop.boxDividerMode"),
-          value: box.boxDividerMode,
-          options: [{ value: "grid", label: t("boxGenerator.dividersGrid") }, { value: "manual", label: t("boxGenerator.dividersManual") }],
-          hint: box.boxDividerMode === "manual" ? (solidIssue ? t("boxGenerator.issueCompartments", { count: String(solidIssue.code === "compartmentSolid" ? solidIssue.count : 0) }) : t("boxGenerator.dividersManualHint")) : undefined,
-          // Set by hand for the first time, the grid's dividers become the walls to begin with; later the walls are kept.
-          onChange: (value) => onUpdate(value === "manual"
-            ? { boxDividerMode: "manual", ...(box.boxWalls.length === 0 ? { boxWalls: boxGeneratorGridWalls({ width, depth, height: shape.height }, shape) } : {}) }
-            : { boxDividerMode: undefined }),
-        },
-      );
-      if (box.boxDividerMode !== "manual") {
-        properties.push(
-          { id: "boxColumns", label: t("prop.boxColumns"), value: box.boxColumns, min: 1, max: MAX_BOX_GENERATOR_COMPARTMENTS, step: 1, onChange: (value) => onUpdate({ boxColumns: Math.round(value) }) },
-          { id: "boxRows", label: t("prop.boxRows"), value: box.boxRows, min: 1, max: MAX_BOX_GENERATOR_COMPARTMENTS, step: 1, hint: solidIssue ? t("boxGenerator.issueCompartments", { count: String(solidIssue.code === "compartmentSolid" ? solidIssue.count : 0) }) : undefined, onChange: (value) => onUpdate({ boxRows: Math.round(value) }) },
-        );
-      }
-      if (box.boxPart === "box") {
-      properties.push({
-        type: "toggle",
-        id: "boxGridfinity",
-        label: t("prop.boxGridfinity"),
-        value: box.boxGridfinity,
-        onChange: (value) => onUpdate(value
-          ? { boxGridfinity: true, boxGridfinityFloor: undefined, ...(gridfinityRectangle ? gridfinityBoxPatch(box.boxGridfinityColumns, box.boxGridfinityRows, box.boxWall) : {}) }
-          : { boxGridfinity: undefined }),
-      });
-      if (box.boxGridfinity) {
-        // One field for the grid, "3 x 4": it takes less room than two sliders. A rectangular box takes its size from it.
-        properties.push({
-          type: "text",
-          id: "boxGridfinityCells",
-          label: t("prop.boxGridfinityCells"),
-          value: `${box.boxGridfinityColumns} × ${box.boxGridfinityRows}`,
-          maxLength: 8,
-          hint: gridfinityCellsHint,
-          onChange: (text) => {
-            // "3 x 4", "3×4" or "3" (a square grid); anything half typed is left alone until it reads as a grid.
-            const grid = /^\s*(\d{1,2})\s*(?:[x×*]\s*(\d{1,2}))?\s*$/i.exec(text);
-            if (!grid) return;
-            const columns = Math.min(MAX_BOX_GENERATOR_GRIDFINITY_CELLS, Math.max(1, Number(grid[1])));
-            const rows = Math.min(MAX_BOX_GENERATOR_GRIDFINITY_CELLS, Math.max(1, Number(grid[2] ?? grid[1])));
-            onUpdate(gridfinityRectangle ? { boxGridfinityColumns: columns, boxGridfinityRows: rows, ...gridfinityBoxPatch(columns, rows, box.boxWall) } : { boxGridfinityColumns: columns, boxGridfinityRows: rows });
-          },
-        });
-      }
-      // The other way round: the box keeps the size it is given, whatever its outline, and the baseplate is fitted to its inside.
-      properties.push({
-        type: "toggle",
-        id: "boxGridfinityFloor",
-        label: t("prop.boxGridfinityFloor"),
-        value: box.boxGridfinityFloor,
-        onChange: (value) => onUpdate(value ? { boxGridfinityFloor: true, boxGridfinity: undefined } : { boxGridfinityFloor: undefined }),
-      });
-      // The floor itself is the baseplate: the existing grid's sockets are cut into it, so no baseplate has to be put in.
-      properties.push({
-        type: "toggle",
-        id: "boxGridfinityPlate",
-        label: t("prop.boxGridfinityPlate"),
-        value: box.boxGridfinityPlate,
-        onChange: (value) => onUpdate({ boxGridfinityPlate: value ? true : undefined }),
-      });
-      }
-      // The dividers as a loose insert: the box stays smooth inside, and a copy set to Insert carries the dividers.
-      if (box.boxPart === "box" && (box.boxInsert || box.boxDividerMode === "manual" || box.boxColumns * box.boxRows > 1)) {
-        properties.push({ type: "toggle", id: "boxInsert", label: t("prop.boxInsert"), value: box.boxInsert, onChange: (value) => onUpdate({ boxInsert: value ? true : undefined }) });
-      }
-      if (box.boxDividerMode === "manual" || box.boxColumns * box.boxRows > 1) {
-        properties.push({ id: "boxDivider", label: t("prop.boxDivider"), value: box.boxDivider, min: MIN_BOX_GENERATOR_WALL, max: 20, step: 0.1, onChange: (value) => onUpdate({ boxDivider: value }) });
-      }
-    }
-    // Stackable: a collar on top and a groove under the wall, so a box stands on a box, centred; for any outline.
-    const stackIssue = issues.find((issue) => issue.code === "stackWallThin" || issue.code === "stackTooLow");
-    // A lid that rests on top can stack too: it is made like a low stackable box, so the next box stands on it.
-    if (box.boxPart === "box" || (box.boxPart === "lid" && box.boxLidStyle === "restOn")) {
-      properties.push({ type: "toggle", id: "boxStackable", label: t("prop.boxStackable"), value: box.boxStackable, onChange: (value) => onUpdate({ boxStackable: value ? true : undefined }) });
-      if (box.boxStackable) {
-        properties.push({
-          id: "boxStackHeight",
-          label: t("prop.boxStackHeight"),
-          value: box.boxStackHeight,
-          min: MIN_BOX_GENERATOR_STACK_HEIGHT,
-          max: MAX_BOX_GENERATOR_STACK_HEIGHT,
-          step: 0.5,
-          hint: stackIssue ? t(stackIssue.code === "stackWallThin" ? "boxGenerator.issueStackWall" : "boxGenerator.issueStackLow") : t(box.boxPart === "lid" ? "boxGenerator.stackLidHint" : "boxGenerator.stackHint", { fit: plainNumber(box.boxFit) }),
-          onChange: (value) => onUpdate({ boxStackHeight: value }),
-        });
-      }
-    }
-    if (box.boxPart !== "insert") properties.push({
-      type: "select",
-      id: "boxLidStyle",
-      label: t("prop.boxLidStyle"),
-      value: box.boxLidStyle,
-      options: [{ value: "restOn", label: t("boxGenerator.lidRestOn") }, { value: "overlap", label: t("boxGenerator.lidOverlap") }, { value: "plug", label: t("boxGenerator.lidPlug") }],
-      // A plug lid that reaches into the compartments says so, and how it goes on the box.
-      hint: t(box.boxLidStyle === "overlap" ? "boxGenerator.lidOverlapHint" : box.boxLidStyle === "plug" ? (box.boxPart === "lid" && box.boxLidCompartments && (box.boxDividerMode === "manual" ? box.boxWalls.length > 0 : box.boxColumns * box.boxRows > 1) ? "boxGenerator.lidCompartmentsHint" : "boxGenerator.lidPlugHint") : "boxGenerator.lidRestOnHint"),
-      onChange: (value) => onUpdate({ boxLidStyle: normalizeBoxGeneratorLidStyle(value) }),
-    });
-    // A plug lid of a box with dividers: a ring for every compartment, or the one ring of a box without.
-    if (box.boxPart === "lid" && box.boxLidStyle === "plug" && (box.boxDividerMode === "manual" ? box.boxWalls.length > 0 : box.boxColumns * box.boxRows > 1)) {
-      properties.push({ type: "toggle", id: "boxLidCompartments", label: t("prop.boxLidCompartments"), value: box.boxLidCompartments, onChange: (value) => onUpdate({ boxLidCompartments: value ? undefined : false }) });
-    }
-    if (box.boxPart === "lid" && (box.boxLidStyle === "overlap" || box.boxLidStyle === "plug" || (box.boxLidStyle === "restOn" && box.boxStackable))) {
-      properties.push({ id: "boxLidPlate", label: t("prop.boxLidPlate"), value: box.boxLidPlate, min: MIN_BOX_GENERATOR_WALL, max: Math.max(MIN_BOX_GENERATOR_WALL, shape.height - 0.5), step: 0.1, onChange: (value) => onUpdate({ boxLidPlate: value }) });
-    }
-    if (box.boxPart === "insert" || box.boxLidStyle === "overlap" || (box.boxPart === "lid" && box.boxLidStyle === "plug") || (box.boxStackable && (box.boxPart === "box" || box.boxLidStyle === "restOn"))) {
-      properties.push({ id: "boxFit", label: t("prop.boxFit"), value: box.boxFit, min: 0, max: MAX_BOX_GENERATOR_FIT, step: 0.05, hint: box.boxPart !== "insert" && box.boxLidStyle === "overlap" ? fitHint : undefined, onChange: (value) => onUpdate({ boxFit: value }) });
-    }
-    return properties;
-  }
-
   if (shape.kind === "dovetail") {
     const neck = normalizeDovetailNeckWidth(shape.dovetailNeckWidth, width);
     return [
@@ -6040,8 +5809,6 @@ export function ShapeInspector({
   onVaseAssembled,
   vaseAssemblyReport,
   onGridfinityKeys,
-  onMakeBoxLid,
-  onMakeBoxInsert,
   onPattiesSvg,
   onGridfinitySplit,
   onBoltSplit,
@@ -6063,8 +5830,6 @@ export function ShapeInspector({
   proportionLock = false,
   onProportionLockChange,
   onBentTubeSegmentChange,
-  boxWallsPick,
-  onBoxWallsPickChange,
   onShapeDefaultsChange,
 }: {
   shape: WorkplaneShape;
@@ -6126,10 +5891,6 @@ export function ShapeInspector({
   vaseAssemblyReport?: string[];
   /** Lays this Swallowtail baseplate's keys out in front of it, ready to print (#1061). */
   onGridfinityKeys?: () => void;
-  /** A box generator box: lays out a matching lid beside it, with the box's own outline, wall, play and stacking. */
-  onMakeBoxLid?: () => void;
-  /** Box generator: lays the box's dividers beside it as a loose insert and draws the box smooth inside. */
-  onMakeBoxInsert?: () => void;
   /** Saves this pattern plate's edge and figures as a drawing for a cutter. */
   onPattiesSvg?: () => void;
   /** Splits this baseplate into plates that fit the printer, with their keys (#1388), the seams staggered or not (Discussion #2242). */
@@ -6169,9 +5930,6 @@ export function ShapeInspector({
   /** With the lock on, changing one of width, depth and height scales the other two by the same factor. */
   proportionLock?: boolean;
   onProportionLockChange?: (locked: boolean) => void;
-  /** Box generator, dividers by hand: the wall or compartment picked, shared with the grips on the box in the view; kept here when unset. */
-  boxWallsPick?: BoxWallsPick;
-  onBoxWallsPickChange?: (pick: BoxWallsPick) => void;
   /** The segment the bent tube's settings are about, or null when none is shown; the workplane lights it up on the tube. */
   onBentTubeSegmentChange?: (shapeId: string, segment: number | null) => void;
   /** Saves the shape's values as the defaults of its kind, or removes them (null): the same "Shape defaults" the settings hold. */
@@ -7211,24 +6969,6 @@ export function ShapeInspector({
                 ) : null}
               </>
             ) : null}
-            {shape.kind === "boxGenerator" && (shape.boxPart ?? "box") === "box" && onMakeBoxInsert && (shape.boxDividerMode === "manual" ? (shape.boxWalls?.length ?? 0) > 0 : (shape.boxColumns ?? 1) * (shape.boxRows ?? 1) > 1) ? (
-              <>
-                <p className="cylinder-wrap-hint">{t("inspector.boxMakeInsertHint")}</p>
-                <button className="inspector-action-button" type="button" disabled={frozen} data-testid="box-make-insert" onClick={onMakeBoxInsert}>
-                  <Plus size={17} strokeWidth={2.5} />
-                  <span>{t("inspector.boxMakeInsert")}</span>
-                </button>
-              </>
-            ) : null}
-            {shape.kind === "boxGenerator" && (shape.boxPart ?? "box") === "box" && onMakeBoxLid ? (
-              <>
-                <p className="cylinder-wrap-hint">{t("inspector.boxMakeLidHint")}</p>
-                <button className="inspector-action-button" type="button" disabled={frozen} onClick={onMakeBoxLid}>
-                  <Plus size={17} strokeWidth={2.5} />
-                  <span>{t("inspector.boxMakeLid")}</span>
-                </button>
-              </>
-            ) : null}
             {shape.kind === "patties" && onPattiesSvg ? (
               <>
                 <p className="cylinder-wrap-hint">{t("patties.svgHint")}</p>
@@ -7288,9 +7028,6 @@ export function ShapeInspector({
           </div>
         ) : null}
       </div>
-      {shape.kind === "boxGenerator" && shape.boxPart !== "lid" ? (
-        <BoxWallsCard key={`box-walls-${shape.id}`} shape={shape} workspace={workspace} locked={frozen} pick={boxWallsPick} onPickChange={onBoxWallsPickChange} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
-      ) : null}
       {shape.kind === "gridfinity" ? (
         <GridfinityCompartmentsCard shape={shape} workspace={workspace} locked={frozen} defaults={propertyDefaults?.compartments} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
       ) : null}
@@ -10856,224 +10593,6 @@ function GridfinityCompartmentsCard({
   );
 }
 
-/**
- * The box generator's dividers set by hand: the box from above with its compartments and walls (BoxWallsPlan), buttons
- * that put a wall across or along the compartment that is picked (or the whole box when none is), and for the wall that
- * is picked its place, beginning and end as numbers, a button that turns it and one that removes it.
- */
-function BoxWallsCard({
-  shape,
-  workspace,
-  locked,
-  pick: sharedPick,
-  onPickChange,
-  onUpdate,
-  onInteractionActiveChange,
-}: {
-  shape: WorkplaneShape;
-  workspace: WorkplaneWorkspaceSettings;
-  locked: boolean;
-  /** The pick when the view shares it with its grips on the box; without it the card keeps its own. */
-  pick?: BoxWallsPick;
-  onPickChange?: (pick: BoxWallsPick) => void;
-  onUpdate: ShapeInspectorUpdate;
-  onInteractionActiveChange?: (active: boolean) => void;
-}) {
-  const [open, setOpen] = useInspectorCard("boxWalls", true);
-  const [ownPick, setOwnPick] = useState<BoxWallsPick>(null);
-  const pick = onPickChange ? sharedPick ?? null : ownPick;
-  const setPick = onPickChange ?? setOwnPick;
-  const size = { width: shape.width, depth: shapeOverallFootprintDimensions(shape).depth, height: shape.height };
-  const box = normalizeBoxGenerator(size, shape);
-  const room = boxGeneratorWallRoom(size, shape);
-  if (!room) return null;
-  // With the grid's dividers the card shows the compartments and their finger scoops; the walls are there to set only by hand.
-  const manual = box.boxDividerMode === "manual";
-  const walls = manual ? box.boxWalls : [];
-  const wall = pick?.type === "wall" ? walls[pick.index] : undefined;
-  const compartment = pick?.type === "compartment" ? room.compartments[pick.index] : undefined;
-  const write = (next: BoxGeneratorWall[]) => onUpdate({ boxWalls: next });
-  const change = (index: number, next: BoxGeneratorWall) => write(walls.map((entry, position) => (position === index ? next : entry)));
-  const remove = (index: number) => {
-    write(walls.filter((_entry, position) => position !== index));
-    setPick(null);
-  };
-  // A new wall splits the compartment that is picked through its middle, or the largest one when none is.
-  const add = (dir: BoxGeneratorWall["dir"]) => {
-    const area = (entry: (typeof room.compartments)[number]) => (entry.maxX - entry.minX) * (entry.maxZ - entry.minZ);
-    const target = compartment ?? [...room.compartments].sort((a, b) => area(b) - area(a))[0] ?? { minX: 0, maxX: room.width, minZ: 0, maxZ: room.depth };
-    write([...walls, boxGeneratorSplitWall(target, dir, room, box.boxDivider)]);
-    setPick({ type: "wall", index: walls.length });
-  };
-  // Turned a quarter about its middle, and pushed back inside where the room is too small for it.
-  const turn = (index: number) => {
-    const [a, b] = boxGeneratorWallEnds(walls[index]);
-    const middle = { x: clamp((a.x + b.x) / 2, 0, room.width), z: clamp((a.z + b.z) / 2, 0, room.depth) };
-    const half = { x: -(b.z - a.z) / 2, z: (b.x - a.x) / 2 };
-    const fit = Math.min(1, half.x ? Math.min(middle.x, room.width - middle.x) / Math.abs(half.x) : 1, half.z ? Math.min(middle.z, room.depth - middle.z) / Math.abs(half.z) : 1);
-    const round = (value: number) => Math.round(value * 100) / 100;
-    const end = (sign: number) => ({ x: round(middle.x + sign * half.x * fit), z: round(middle.z + sign * half.z * fit) });
-    change(index, boxGeneratorWallFromEnds(end(-1), end(1)));
-  };
-  const full = walls.length >= MAX_BOX_GENERATOR_WALLS;
-  const properties: ShapePropertyConfig[] = [];
-  if (wall && pick?.type === "wall") {
-    const index = pick.index;
-    const run = wall.dir === "x" ? room.width : room.depth;
-    const across = wall.dir === "x" ? room.depth : room.width;
-    const from = clamp(wall.from, 0, run);
-    const to = clamp(wall.to, 0, run);
-    const round = (value: number) => Math.round(value * 100) / 100;
-    properties.push(
-      { id: "boxWallAt", label: t(wall.dir === "x" ? "prop.boxWallFromBack" : "prop.boxWallFromLeft"), value: clamp(wall.at, 0, across), min: 0, max: round(across), step: 0.1, onChange: (value) => change(index, { ...wall, at: round(clamp(value, 0, across)) }) },
-      { id: "boxWallStart", label: t("prop.boxWallStart"), value: from, min: 0, max: round(Math.max(0, to - BOX_WALLS_PLAN_MIN_LENGTH)), step: 0.1, hint: t(wall.dir === "x" ? "boxGenerator.wallMeasuredLeft" : "boxGenerator.wallMeasuredBack"), onChange: (value) => change(index, { ...wall, from: round(clamp(value, 0, to - BOX_WALLS_PLAN_MIN_LENGTH)), to }) },
-      { id: "boxWallEnd", label: t("prop.boxWallEnd"), value: to, min: round(Math.min(run, from + BOX_WALLS_PLAN_MIN_LENGTH)), max: round(run), step: 0.1, onChange: (value) => change(index, { ...wall, from, to: round(clamp(value, from + BOX_WALLS_PLAN_MIN_LENGTH, run)) }) },
-      // At a slant: how far the end lies across from the beginning, as far as the room goes; 0 is straight.
-      {
-        id: "boxWallSlant",
-        label: t("prop.boxWallSlant"),
-        value: clamp(wall.slant ?? 0, -clamp(wall.at, 0, across), across - clamp(wall.at, 0, across)),
-        min: -round(clamp(wall.at, 0, across)),
-        max: round(across - clamp(wall.at, 0, across)),
-        step: 0.5,
-        hint: t(wall.dir === "x" ? "boxGenerator.wallSlantFront" : "boxGenerator.wallSlantRight"),
-        onChange: (value) => {
-          const slant = round(clamp(value, -wall.at, across - wall.at));
-          const { slant: _slant, ...straight } = wall;
-          change(index, slant === 0 ? straight : { ...straight, slant });
-        },
-      },
-    );
-  }
-  // The finger scoop of the picked compartment: none, or the side its floor runs up into; with any scoop, their radius.
-  const scoopRows: ShapePropertyConfig[] = [];
-  if (compartment && box.boxPart === "box") {
-    const scoop = boxGeneratorScoopOf(compartment, box.boxScoops);
-    scoopRows.push({
-      type: "select",
-      id: "boxScoop",
-      label: t("prop.boxScoop"),
-      value: scoop?.side ?? "none",
-      options: [{ value: "none", label: t("boxGenerator.scoopNone") }, { value: "front", label: t("boxGenerator.scoopFront") }, { value: "back", label: t("boxGenerator.scoopBack") }, { value: "left", label: t("boxGenerator.scoopLeft") }, { value: "right", label: t("boxGenerator.scoopRight") }],
-      hint: t("boxGenerator.scoopHint"),
-      onChange: (value) => {
-        const next = boxGeneratorScoopsWith(box.boxScoops, compartment, value === "none" ? null : normalizeBoxGeneratorScoopSide(value));
-        onUpdate({ boxScoops: next.length > 0 ? next : undefined });
-      },
-    });
-  }
-  if (box.boxScoops.length > 0 && box.boxPart === "box") {
-    scoopRows.push({ id: "boxScoopRadius", label: t("prop.boxScoopRadius"), value: box.boxScoopRadius, min: MIN_BOX_GENERATOR_SCOOP_RADIUS, max: MAX_BOX_GENERATOR_SCOOP_RADIUS, step: 0.5, onChange: (value) => onUpdate({ boxScoopRadius: value }) });
-  }
-  // Shaped pockets: how high the box is filled, and the depth of the pocket made last.
-  const pocketRows: ShapePropertyConfig[] = [];
-  if (box.boxPart === "box" && box.boxPockets.length > 0) {
-    const inside = Math.max(1, Math.round((shape.height - Math.min(box.boxFloor, shape.height - 0.5)) * 10) / 10);
-    const last = box.boxPockets[box.boxPockets.length - 1];
-    pocketRows.push(
-      { id: "boxPocketFill", label: t("prop.boxPocketFill"), value: Math.min(box.boxPocketFill, inside), min: 1, max: inside, step: 0.5, hint: t("boxGenerator.pocketFillHint"), onChange: (value) => onUpdate({ boxPocketFill: value >= inside - 1e-6 ? undefined : value }) },
-      { id: "boxPocketDepth", label: t("prop.boxPocketDepth"), value: Math.min(last.depth, inside), min: 0.5, max: inside, step: 0.5, onChange: (value) => onUpdate({ boxPockets: box.boxPockets.map((pocket, index) => (index === box.boxPockets.length - 1 ? { ...pocket, depth: value } : pocket)) }) },
-    );
-  }
-  const plain = (value: number) => String(Math.round(value * 10) / 10);
-  return (
-    <div className={`property-card ${open ? "" : "collapsed"}`} data-testid="box-walls-card">
-      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`box-walls-${shape.id}`} onClick={() => setOpen((current) => !current)}>
-        <span>{t(manual ? "inspector.boxWalls" : "inspector.boxCompartments")}</span>
-        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
-      </button>
-      {open ? (
-        <div className="property-list" id={`box-walls-${shape.id}`}>
-          <BoxWallsPlan
-            room={room}
-            walls={walls}
-            thickness={box.boxDivider}
-            scoops={box.boxScoops}
-            pockets={box.boxPart === "box" ? box.boxPockets : []}
-            pick={pick}
-            disabled={locked}
-            label={t("boxGenerator.wallsPlan")}
-            wallLabel={(entry, index) => t(entry.dir === "x" ? "boxGenerator.wallAcross" : "boxGenerator.wallAlong", { number: index + 1 })}
-            compartmentLabel={(entry, index) => t("boxGenerator.compartment", { number: index + 1, width: plain(entry.maxX - entry.minX), depth: plain(entry.maxZ - entry.minZ) })}
-            onPick={setPick}
-            onWallChange={change}
-            onWallRemove={remove}
-            onDragActiveChange={onInteractionActiveChange}
-          />
-          <p className="cylinder-wrap-hint box-walls-hint" role="status">
-            {wall && pick?.type === "wall"
-              ? t(wall.dir === "x" ? "boxGenerator.wallAcross" : "boxGenerator.wallAlong", { number: pick.index + 1 })
-              : compartment && pick?.type === "compartment"
-                ? t("boxGenerator.compartmentPicked", { width: plain(compartment.maxX - compartment.minX), depth: plain(compartment.maxZ - compartment.minZ) })
-                : t(manual ? "boxGenerator.wallsHint" : "boxGenerator.compartmentsHint")}
-          </p>
-          {!pick && manual ? <p className="cylinder-wrap-hint box-walls-hint">{t("boxGenerator.wallsOnBoxHint")}</p> : null}
-          {manual ? <div className="bent-tube-segment-actions">
-            <button className="inspector-action-button" type="button" disabled={locked || full} data-testid="box-walls-add-across" onClick={() => add("x")}>
-              <Plus size={17} strokeWidth={2.5} />
-              <span>{t("boxGenerator.wallAddAcross")}</span>
-            </button>
-            <button className="inspector-action-button" type="button" disabled={locked || full} data-testid="box-walls-add-along" onClick={() => add("z")}>
-              <Plus size={17} strokeWidth={2.5} />
-              <span>{t("boxGenerator.wallAddAlong")}</span>
-            </button>
-          </div> : null}
-          {pocketRows.length > 0 ? (
-            <>
-              <p className="cylinder-wrap-hint box-walls-hint" data-testid="box-pockets-count">{t("boxGenerator.pocketsCount", { count: box.boxPockets.length })}</p>
-              <ShapePropertyRows properties={pocketRows} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
-              <div className="bent-tube-segment-actions">
-                <button className="inspector-action-button" type="button" disabled={locked} data-testid="box-pockets-remove-last" onClick={() => onUpdate({ boxPockets: box.boxPockets.length > 1 ? box.boxPockets.slice(0, -1) : undefined })}>
-                  <Trash2 size={17} strokeWidth={2.5} />
-                  <span>{t("boxGenerator.pocketRemoveLast")}</span>
-                </button>
-                <button className="inspector-action-button" type="button" disabled={locked} data-testid="box-pockets-remove-all" onClick={() => onUpdate({ boxPockets: undefined })}>
-                  <Eraser size={17} strokeWidth={2.5} />
-                  <span>{t("boxGenerator.pocketRemoveAll")}</span>
-                </button>
-              </div>
-            </>
-          ) : null}
-          {scoopRows.length > 0 ? <ShapePropertyRows properties={scoopRows} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} /> : null}
-          {wall && pick?.type === "wall" ? (
-            <>
-              <ShapePropertyRows properties={properties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
-              <div className="bent-tube-segment-actions">
-                <button className="inspector-action-button" type="button" disabled={locked} data-testid="box-walls-turn" onClick={() => turn(pick.index)}>
-                  <RefreshCw size={17} strokeWidth={2.5} />
-                  <span>{t("boxGenerator.wallTurn")}</span>
-                </button>
-                <button className="inspector-action-button" type="button" disabled={locked} data-testid="box-walls-remove" onClick={() => remove(pick.index)}>
-                  <Trash2 size={17} strokeWidth={2.5} />
-                  <span>{t("boxGenerator.wallRemove")}</span>
-                </button>
-              </div>
-            </>
-          ) : null}
-          {walls.length > 0 ? (
-            <div className="bent-tube-segment-actions">
-              <button className="inspector-action-button" type="button" disabled={locked || full} title={t("boxGenerator.wallsMirrorHint")} data-testid="box-walls-mirror-x" onClick={() => { write(boxGeneratorMirroredWalls(walls, room, "x")); setPick(null); }}>
-                <FlipHorizontal2 size={17} strokeWidth={2.5} />
-                <span>{t("boxGenerator.wallsMirrorX")}</span>
-              </button>
-              <button className="inspector-action-button" type="button" disabled={locked || full} title={t("boxGenerator.wallsMirrorHint")} data-testid="box-walls-mirror-z" onClick={() => { write(boxGeneratorMirroredWalls(walls, room, "z")); setPick(null); }}>
-                <FlipVertical2 size={17} strokeWidth={2.5} />
-                <span>{t("boxGenerator.wallsMirrorZ")}</span>
-              </button>
-            </div>
-          ) : null}
-          {walls.length > 0 ? (
-            <button className="inspector-action-button box-walls-clear" type="button" disabled={locked} data-testid="box-walls-clear" onClick={() => { write([]); setPick(null); }}>
-              <Eraser size={17} strokeWidth={2.5} />
-              <span>{t("boxGenerator.wallsClear")}</span>
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 type PropertyDefaultValues = ReadonlyMap<string, number | string | boolean>;
 
 /**
@@ -12685,7 +12204,6 @@ export function SelectionInspector({
   onUpdateShapes,
   onResizeParts,
   onFitGridfinityOutline,
-  onMakeBoxPocket,
   onToggleLocked,
   onToggleHidden,
   onInteractionActiveChange,
@@ -12707,8 +12225,6 @@ export function SelectionInspector({
   onResizeParts?: (changes: readonly SelectionPartChange[]) => void;
   /** A baseplate and one other shape selected: fit the plate into what the other stands on (#1061). */
   onFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
-  /** A box from the box generator and one other part: a pocket in the box shaped as the part is seen from above. */
-  onMakeBoxPocket?: (boxId: string, sourceId: string) => Promise<void> | void;
   onToggleLocked: () => void;
   /** Hides the selected parts, or shows them again when all of them are hidden (#491); the button of a single part's panel. */
   onToggleHidden?: () => void;
@@ -12761,9 +12277,6 @@ export function SelectionInspector({
   // A baseplate and one other shape: the plate can be fitted into what the other stands on (#1061).
   const outlinePlates = shapes.length === 2 ? shapes.filter((shape) => shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) === "baseplate") : [];
   const outlineSource = outlinePlates.length === 1 ? shapes.find((shape) => shape !== outlinePlates[0]) : undefined;
-  // A box from the box generator and one other part: the part gets a pocket of its own shape in the box.
-  const pocketBoxes = shapes.length === 2 ? shapes.filter((shape) => shape.kind === "boxGenerator" && (shape.boxPart ?? "box") === "box") : [];
-  const pocketSource = pocketBoxes.length === 1 ? shapes.find((shape) => shape !== pocketBoxes[0]) : undefined;
   const pick = (color: string) => {
     onSetColor(color);
     rememberColor(color);
@@ -12905,11 +12418,6 @@ export function SelectionInspector({
       {outlineSource && onFitGridfinityOutline ? (
         <button type="button" className="inspector-action-button" disabled={anyLocked} title={t("inspector.gridfinityOutlineFitHint")} onClick={() => void onFitGridfinityOutline(outlinePlates[0].id, outlineSource.id)}>
           {t("inspector.gridfinityOutlineFit")}
-        </button>
-      ) : null}
-      {pocketSource && onMakeBoxPocket ? (
-        <button type="button" className="inspector-action-button" disabled={anyLocked} title={t("inspector.boxMakePocketHint")} data-testid="box-make-pocket" onClick={() => void onMakeBoxPocket(pocketBoxes[0].id, pocketSource.id)}>
-          {t("inspector.boxMakePocket")}
         </button>
       ) : null}
       <p className="selection-inspector-hint">{t("inspector.selectionHint")}</p>
