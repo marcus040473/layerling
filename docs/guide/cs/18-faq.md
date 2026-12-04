@@ -26,6 +26,18 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 Více: [Dřívější verze](chapter:files-and-saving#drivejsi-verze)
 
+### Jak zálohovat do složky na iPhonu nebo iPadu?
+
+Na iPhonu a iPadu předá {{ui:dashboard.backupAll}} soubor ZIP nabídce sdílení. Zvolte v ní „Uložit do Souborů“ a složku, například na iPadu nebo na iCloud Drive. Pokud balení trvá déle, otevře nabídku až klepnutí na {{ui:status.backupShareNow}} ve zprávě, protože Safari k tomu vyžaduje čerstvé klepnutí. Zavřete-li nabídku bez uložení, zpráva nabídne {{ui:status.saveAsDownload}}. Při stahování se Safari ptá, zda soubor stáhnout „na layerling.com“; myslí se tím: z layerling.com.
+
+Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Soubory z Dropboxu chybí v layerlingu na iPadu. Co dělat?
+
+layerling vidí jen to, co ukazuje aplikace Soubory, protože okno souborů na iPadu je okno systému. Chybí-li tam složky nebo soubory, ačkoli je aplikace Dropbox ukazuje, otevřete na iPadu Dropbox, přejděte do Account → Settings → Files a zvolte „Convert all to classic integration“. Potom otevřete Soubory a podívejte se na Dropbox znovu.
+
+Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Které záložní soubory ZIP si musím nechat?
 
 Každý ZIP z {{ui:dashboard.backupAll}} obsahuje všechny návrhy tohoto prohlížeče v daném okamžiku, s jejich složkami a vašimi vlastními tvary, takže nejnovější sám vrátí všechno. Starší ZIPy potřebujete jen pro návrh, který jste mezitím smazali, nebo pro starší stav návrhu. Nechat si posledních pár a jeden za měsíc bohatě stačí.
@@ -66,7 +78,7 @@ Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-pre
 
 ### Existuje aplikace ke stažení?
 
-layerling se instaluje z prohlížeče: potom má vlastní ikonu a vlastní okno a spustí se i bez sítě. Žádný instalační program ke stažení neexistuje a originál najdete jen na layerling.com. **Nestahujte ani nespouštějte instalační program „layerling“ z žádného jiného webu:** nepochází od layerlingu a může obsahovat škodlivý software. Pro provoz vlastní kopie je k dispozici rychlé spuštění pro Windows a obraz Docker.
+layerling se instaluje z prohlížeče: potom má vlastní ikonu a vlastní okno a spustí se i bez sítě. Žádný instalační program ke stažení neexistuje a nebude ani pro Windows, macOS, iOS, iPadOS, Linux ani žádný jiný systém: verze v prohlížeči už běží téměř na každé platformě, verzi pro každý systém by bylo nutné při každé aktualizaci sestavovat znovu, stálo by to peníze a aplikace pro zařízení Apple lze sestavit jen na zařízeních Apple. Takové verze by nepřinesly žádnou výhodu ve výkonu, bezpečnosti ani v čemkoli jiném, spíše naopak: přinesly by zbytečnou zátěž navíc, protože každá by musela dodávat vlastní webový server. Originál najdete jen na layerling.com. **Nestahujte ani nespouštějte instalační program „layerling“ pro žádný systém z žádného jiného webu:** nepochází od layerlingu a může obsahovat škodlivý software. Abyste byli na bezpečné straně, získávejte layerling vždy jen z layerling.com. Pro provoz vlastní kopie je k dispozici rychlé spuštění pro Windows a obraz Docker.
 
 Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-aplikace) a [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
@@ -140,7 +152,7 @@ Více: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Jak se aktualizuje moje vlastní kopie?
 
-Když ji spouštíte zástupcem „Start layerling“, při každém spuštění si stáhne nejnovější verzi, včetně MCP serveru. Pokud byla spuštěna jinak, například AI příkazem `npm run dev`, zůstane, jak je: spouštějte ji od té doby zástupcem, nebo požádejte AI, aby layerling aktualizovala (`git pull` a `npm install`) a znovu spustila. Potom restartujte i AI klienta, aby viděl nové nástroje. Dokud layerling běží, zástupce ho jen znovu otevře: nejdřív zavřete okno „layerling server“. Okno, které zástupce otevře, řekne, zda aktualizoval, nebo proč aktualizaci přeskočil, třeba protože se ve složce změnily soubory. Soubor zip z poznámek k vydání nepotřebujete.
+Když ji spouštíte zástupcem „Start layerling“, při každém spuštění si stáhne nejnovější verzi, včetně MCP serveru. Pokud byla spuštěna jinak, například AI příkazem `npm run dev`, zůstane, jak je: spouštějte ji od té doby zástupcem, nebo požádejte AI, aby layerling aktualizovala (`git pull` a `npm install`) a znovu spustila. Potom restartujte i AI klienta, aby viděl nové nástroje. Dokud layerling běží, zástupce ho jen znovu otevře: nejdřív zavřete okno „layerling server“. Okno, které zástupce otevře, řekne, zda aktualizoval, nebo proč aktualizaci přeskočil, třeba protože se ve složce změnily soubory. Chcete-li verzi ponechat a neaktualizovat, vytvořte ve složce layerling prázdný soubor s názvem no-update.txt; smažte ho a aktualizace se vrátí. Soubor zip z poznámek k vydání nepotřebujete.
 
 Více: [Nastavení](chapter:ai-with-mcp#nastaveni)
 
@@ -271,6 +283,12 @@ Více: [Vytvoření tělesa](chapter:sketches#vytvoreni-telesa)
 STL, OBJ a 3MF přinášejí jen trojúhelníky a nástroje pro hrany pracují se sítěmi do 4 000 trojúhelníků. {{ui:editor.tool.makeExact}} udělá z technického dílu skutečné těleso CAD, na kterém má otvor jeden kulatý okraj, který může zaoblení sledovat. Soubor STEP přináší přesnou geometrii od začátku.
 
 Více: [Převod importované sítě na přesné těleso](chapter:files-and-saving#prevod-importovane-site-na-presne-teleso)
+
+### Proč jsou kopie kruhového vzoru tak daleko od sebe?
+
+Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu je poloměr. Pokud nenastavíte střed otáčení, je střed uprostřed desky. Díl ležící stranou od středu proto dostane velký kruh. Pro těsný prstenec nastavte {{ui:array.centerX}} a {{ui:array.centerY}} ve vzoru na vlastní polohu dílu, nebo před otevřením vzoru klikněte nástrojem {{ui:editor.tool.rotationPivot}} na plochu dílu.
+
+Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovani-v-rade-a-po-kruznici)
 
 ## Sloučení, otvory a rozměry
 

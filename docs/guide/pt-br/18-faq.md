@@ -26,6 +26,18 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 Saiba mais: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Como faço backup em uma pasta no iPhone ou iPad?
+
+No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o arquivo ZIP ao menu de compartilhamento. Escolha "Salvar em Arquivos" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se você fechar o menu sem salvar, a mensagem oferece {{ui:status.saveAsDownload}}. Como download, o Safari pergunta se deseja baixar o arquivo "em layerling.com"; significa: de layerling.com.
+
+Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Arquivos do Dropbox faltam no layerling em um iPad. O que fazer?
+
+O layerling só vê o que o app Arquivos mostra, porque a janela de arquivos no iPad é a do sistema. Se lá faltarem pastas ou arquivos embora o app Dropbox os mostre, abra o Dropbox no iPad, vá em Account → Settings → Files e escolha “Convert all to classic integration”. Depois abra o Arquivos e olhe o Dropbox de novo.
+
+Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Quais ZIPs de backup preciso guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador naquele momento, com suas pastas e suas formas próprias, então o mais recente sozinho traz tudo de volta. ZIPs mais antigos só são necessários para um design que você apagou depois ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.
@@ -66,7 +78,7 @@ Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-an
 
 ### Existe um app para baixar?
 
-O layerling se instala pelo navegador: ele passa a ter ícone e janela próprios e abre sem rede. Não há instalador para baixar, e o original fica somente em layerling.com. **Não baixe nem execute um instalador "layerling" de nenhum outro site:** ele não vem do layerling e pode conter malware. Para rodar a sua própria cópia, há um início rápido para Windows e uma imagem Docker.
+O layerling se instala pelo navegador: ele passa a ter ícone e janela próprios e abre sem rede. Não há instalador para baixar, e também não haverá um para Windows, macOS, iOS, iPadOS, Linux ou qualquer outro sistema: a versão do navegador já roda em quase todas as plataformas, uma versão para cada sistema teria de ser compilada de novo a cada atualização, isso custa dinheiro, e apps para dispositivos Apple só podem ser compilados em equipamentos Apple. Essas versões não trariam vantagem alguma em desempenho, segurança ou qualquer outra coisa; antes o contrário: trariam lastro extra, porque cada uma precisaria incluir o seu próprio servidor web. O original fica somente em layerling.com. **Não baixe nem execute um instalador "layerling" para qualquer sistema vindo de outro site:** ele não vem do layerling e pode conter malware. Para ficar do lado seguro, obtenha o layerling sempre e somente em layerling.com. Para rodar a sua própria cópia, há um início rápido para Windows e uma imagem Docker.
 
 Saiba mais: [Instalando como app](chapter:offline-and-install#instalando-como-app) e [Rodando por conta própria](chapter:offline-and-install#rodando-por-conta-propria)
 
@@ -271,6 +283,12 @@ Saiba mais: [Criando um sólido a partir dele](chapter:sketches#making-a-body-fr
 STL, OBJ e 3MF trazem apenas triângulos, e as ferramentas de aresta funcionam em malhas de até 4.000 triângulos. {{ui:editor.tool.makeExact}} transforma uma peça técnica em um sólido CAD de verdade, no qual um furo tem uma única borda redonda que um arredondamento pode seguir. Um arquivo STEP traz geometria exata desde o começo.
 
 Saiba mais: [Tornando exata uma malha importada](chapter:files-and-saving#making-an-imported-mesh-exact)
+
+### Por que as cópias de um padrão circular ficam tão afastadas?
+
+Um padrão circular gira as cópias em torno de um centro, e a distância da peça até esse centro é o raio. Se você não definir um ponto de rotação, o centro é o meio da placa. Uma peça afastada do meio ganha por isso um círculo grande. Para um anel justo, coloque {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição da própria peça, ou clique numa face da peça com {{ui:editor.tool.rotationPivot}} antes de abrir o padrão.
+
+Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-e-circulo)
 
 ## Grupos, furos e medidas
 

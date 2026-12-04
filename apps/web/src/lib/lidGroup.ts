@@ -6,6 +6,7 @@ import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { composedShapeRotation, quaternionForShape } from "@/lib/geometryRotation";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { groupedContentScale } from "@/lib/groupScale";
+import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { resizedShapeSize, shapeDepth, shapeWidth, shellRebuildEntry } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -81,6 +82,15 @@ export function lidToChange(shapes: readonly WorkplaneShape[], body: WorkplaneSh
   const lid = body.hole ? undefined : lidOnTop(shapes, body);
   const bare = lid ? (body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? lidGroupBody(body, isBox) : null) : body) : null;
   return lid && bare ? { lid, bare } : null;
+}
+
+/**
+ * The body a lid is made for or changed on: a textured body whose texture can be changed is taken as the body under the
+ * texture, under its own id (Discussion #2281), so its lid is found and its hinge's knuckles are not taken for a wall.
+ */
+export function lidBodyUnderTexture(body: WorkplaneShape): WorkplaneShape {
+  const under = body.surfaceTexture && canChangeSurfaceTexture(body) ? shapeUnderSurfaceTexture(body) : null;
+  return under ? { ...under, id: body.id } : body;
 }
 
 /** Whether `body` has a lid on an end that is not up now, and none on the end that is: the Lid tool makes a second lid, for this end. */
@@ -169,10 +179,30 @@ export function lidPlaceAgain(
  * Whether Make lid turns a hinged lid half round as it lays it beside the box (Discussion #2308). The lid is turned
  * over about the left-right axis to lie on its plate, which puts a hinge at the back of the box at the front of the lid.
  * Turned half round on the plate as well, its hinge lies on the same side as the box's, the two in line; a hinge on
- * the left or the right already does.
+ * the left or the right already does. A stacking top prints upright, not turned over, so its hinge is already on the
+ * box's side and it is not turned (PR #2340).
  */
-export function lidTurnsWithHinge(hinge: boolean, side: string): boolean {
-  return hinge && (side === "back" || side === "front");
+export function lidTurnsWithHinge(hinge: boolean, side: string, stackTop = false): boolean {
+  return hinge && !stackTop && (side === "back" || side === "front");
+}
+
+/**
+ * Whether a latch's loose parts are printed on the box rather than beside the lid (PR #2340): bolts stay in their
+ * tubes, turn latches' bars on their pins, draw latches' levers and hook clasps' hooks on the box. They stay where they are when the lid
+ * is turned with its hinge. Clips and sliders lie beside the lid and turn with it.
+ */
+export function lidLatchOnBox(style: string | undefined): boolean {
+  return style === "bolt" || style === "turn" || style === "draw" || style === "hook";
+}
+
+/**
+ * The lid and its loose parts turned half round about the lid's centre with its hinge (`lidTurnsWithHinge`), as Make
+ * lid lays them out and its grey preview shows them; the parts for which `onBox` is true are printed on the box and
+ * stay where they are (PR #2340).
+ */
+export function lidTurnedWithHinge(lid: WorkplaneShape, loose: readonly WorkplaneShape[], onBox: (part: WorkplaneShape) => boolean): { lid: WorkplaneShape; loose: WorkplaneShape[] } {
+  const [turned, ...parts] = lidPartsTurned([lid, ...loose], { x: lid.x, z: lid.z }, 180);
+  return { lid: turned, loose: loose.map((part, index) => (onBox(part) ? part : parts[index])) };
 }
 
 /**
