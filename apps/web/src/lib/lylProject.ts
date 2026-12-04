@@ -2420,6 +2420,24 @@ function validateFeatureGraph(features: unknown, activeObjectIds: Set<string>) {
   byId.forEach((_feature, id) => visit(id));
 }
 
+// The box generator was a shape of this version only, never of layerling itself, and is gone (a box is made with
+// Hollow and Lid now): a design that still holds one opens without it instead of not at all.
+const RETIRED_SHAPE_KINDS = new Set(["boxGenerator"]);
+
+function dropRetiredShapeNodes(document: LylProjectDocumentV1) {
+  for (const state of Array.isArray(document.states) ? document.states : []) {
+    if (!Array.isArray(state?.nodes)) continue;
+    const gone = new Set(state.nodes.filter((node) => RETIRED_SHAPE_KINDS.has(String((node?.definition as { kind?: unknown } | undefined)?.kind))).map((node) => node.nodeId));
+    if (gone.size === 0) continue;
+    state.nodes = state.nodes.filter((node) => !gone.has(node.nodeId));
+    if (Array.isArray(state.rootNodeIds)) state.rootNodeIds = state.rootNodeIds.filter((id) => !gone.has(id));
+    for (const node of state.nodes) {
+      if (Array.isArray(node.groupedShapeNodeIds)) node.groupedShapeNodeIds = node.groupedShapeNodeIds.filter((id) => !gone.has(id));
+      if (Array.isArray(node.edgeTreatmentHistory)) node.edgeTreatmentHistory = node.edgeTreatmentHistory.filter((entry) => !gone.has(entry.beforeNodeId));
+    }
+  }
+}
+
 async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
   const document = objectRecord(raw, "project.json") as unknown as LylProjectDocumentV1;
   if (!knownSchema(document.schema)) throw new Error("This file is not a layerling project");
@@ -2474,6 +2492,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
   // The list of files comes after the assets: it is checked against them.
   const attachments = validateAttachments(document, assetById);
 
+  dropRetiredShapeNodes(document);
   const stateById = new Map<string, LylStateV1>();
   const activeObjectIds = new Set<string>();
   for (let stateIndex = 0; stateIndex < document.states.length; stateIndex += 1) {
