@@ -82,6 +82,14 @@ describe("Skådis wall part generator panel", () => {
     expect([...panel.querySelectorAll<HTMLElement>("[data-shape]")].map((el) => el.dataset.shape)).toContain("wallGenerator");
   });
 
+  it("names the Skådis holder in the user's language in the library", async () => {
+    const asset = libraryShapeAssets.find((shape) => shape.id === "wallGenerator")!;
+    await setLanguage("en", false);
+    expect(shapeAssetMenuLabel(asset)).toBe("Skådis holder");
+    await setLanguage("de", false);
+    expect(shapeAssetMenuLabel(asset)).toBe("Skådis-Halter");
+  });
+
   it("builds a wall preview, rejects impossible values with a red message, switches presets and inserts a mesh", async () => {
     let preview: WallGenPreview = null;
     let inserted: { mesh: IndexedMesh; name: string } | null = null;

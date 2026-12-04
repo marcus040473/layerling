@@ -283,6 +283,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   dovetail: "shape.dovetail",
   boxGenerator: "shape.boxGenerator",
   skadis: "shape.skadis",
+  wallGenerator: "shape.wallGenerator",
   screwBoss: "shape.screwBoss",
   snapFit: "shape.snapFit",
   latch: "shape.latch",
