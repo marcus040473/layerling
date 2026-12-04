@@ -6,7 +6,6 @@ import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/Movable
 import { X } from "lucide-react";
 import { EdgeFeatureHistory, EdgeModifierSlider, type EdgeHistoryOption } from "@/components/workplane/EdgeModifierPanel";
 import { ToolAdvanced, ToolApply, ToolCancel, ToolHelp, ToolHint, ToolSection, ToolSelection, ToolStatus } from "@/components/workplane/ToolPanelParts";
-import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import type { ShellEdges, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -82,7 +81,7 @@ export function OffsetPanel({
         <div className="panel-header-actions">
           <ToolDockToggle />
           <GuideHelpLink section="offset" />
-          <button type="button" aria-label={t("offset.cancel")} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("offset.cancel")} disabled={busy} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -164,9 +163,9 @@ export function OffsetPanel({
         </label>
       </ToolAdvanced>
 
-      {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : busy ? <ToolStatus state="working" text={t("offset.working")} /> : null}
+      {error ? <div className="edge-modifier-error" role="alert">{error} <NoticeHelpLink message={error} /></div> : busy ? <ToolStatus state="working" text={t("offset.working")} /> : null}
       <div className="edge-modifier-footer">
-        <ToolCancel onClick={onCancel} />
+        <ToolCancel disabled={busy} onClick={onCancel} />
         <ToolApply label={t("offset.apply")} busy={busy} busyLabel={t("offset.working")} disabled={busy} onClick={onApply} />
       </div>
       </>)}

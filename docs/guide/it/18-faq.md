@@ -26,6 +26,18 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 Per saperne di più: [Versioni precedenti](chapter:files-and-saving#versioni-precedenti)
 
+### Come faccio il backup in una cartella su iPhone o iPad?
+
+Su iPhone e iPad, {{ui:dashboard.backupAll}} passa il file ZIP al menu di condivisione. Scegli lì «Salva su File» e una cartella, per esempio sull'iPad o in iCloud Drive. Se la preparazione richiede più tempo, un tocco su {{ui:status.backupShareNow}} nel messaggio apre il menu, perché Safari richiede un tocco recente. Se chiudi il menu senza salvare, il messaggio offre {{ui:status.saveAsDownload}}. Come download, Safari chiede se scaricare il file «su layerling.com»; significa: da layerling.com.
+
+Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#backing-up-and-passing-on)
+
+### I file di Dropbox mancano in layerling su un iPad. Cosa fare?
+
+layerling vede solo ciò che mostra l'app File, perché la finestra dei file su un iPad è quella del sistema. Se lì mancano cartelle o file anche se l'app Dropbox li mostra, apri Dropbox sull'iPad, vai su Account → Settings → Files e scegli «Convert all to classic integration». Poi apri File e guarda di nuovo Dropbox.
+
+Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Quali ZIP di backup devo conservare?
 
 Ogni ZIP di {{ui:dashboard.backupAll}} contiene tutti i progetti di questo browser in quel momento, con le loro cartelle e le tue forme personalizzate, quindi il più recente da solo riporta indietro tutto. Gli ZIP più vecchi servono solo per un progetto che hai eliminato nel frattempo o per uno stato precedente di un progetto. Tenere gli ultimi e uno al mese è più che sufficiente.
@@ -66,7 +78,7 @@ Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:
 
 ### C’è un’app da scaricare?
 
-layerling si installa dal browser: ha poi un’icona e una finestra proprie e si avvia senza rete. Non c’è nessun programma di installazione da scaricare, e l’originale si trova solo su layerling.com. **Non scaricare né eseguire un programma di installazione di "layerling" da nessun altro sito:** non proviene da layerling e può contenere malware. Per far funzionare una tua copia ci sono un avvio rapido per Windows e un’immagine Docker.
+layerling si installa dal browser: ha poi un’icona e una finestra proprie e si avvia senza rete. Non c’è nessun programma di installazione da scaricare, e non ce ne sarà nemmeno uno per Windows, macOS, iOS, iPadOS, Linux o altri sistemi: la versione nel browser funziona già su quasi tutte le piattaforme, una versione per ogni sistema andrebbe ricostruita a ogni aggiornamento, costa denaro, e le app per i dispositivi Apple si possono costruire solo su hardware Apple. Queste versioni non porterebbero alcun vantaggio in prestazioni, sicurezza o altro, semmai il contrario: porterebbero zavorra in più, perché ciascuna dovrebbe fornire un proprio server web. L’originale si trova solo su layerling.com. **Non scaricare né eseguire un programma di installazione di "layerling" per nessun sistema da nessun altro sito:** non proviene da layerling e può contenere malware. Per stare sul sicuro, scarica layerling sempre e solo da layerling.com. Per far funzionare una tua copia ci sono un avvio rapido per Windows e un’immagine Docker.
 
 Per saperne di più: [Installare come app](chapter:offline-and-install#installare-come-app) e [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
 
@@ -140,7 +152,7 @@ Per saperne di più: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Come si aggiorna la mia copia?
 
-Se la avvii con il collegamento "Start layerling", a ogni avvio scarica la versione più recente, server MCP compreso. Se è stata avviata in un altro modo, per esempio dall’IA con `npm run dev`, resta com’è: da allora avviala con il collegamento, oppure chiedi all’IA di aggiornare layerling (`git pull` e `npm install`) e di riavviarlo. Poi riavvia anche il client dell’IA, così vede i nuovi strumenti. Finché layerling è ancora in esecuzione, il collegamento lo riapre soltanto: chiudi prima la finestra "layerling server". La finestra che apre il collegamento dice se ha aggiornato o perché ha saltato l'aggiornamento, per esempio perché dei file nella cartella sono stati modificati. Lo zip delle note di rilascio non ti serve.
+Se la avvii con il collegamento "Start layerling", a ogni avvio scarica la versione più recente, server MCP compreso. Se è stata avviata in un altro modo, per esempio dall’IA con `npm run dev`, resta com’è: da allora avviala con il collegamento, oppure chiedi all’IA di aggiornare layerling (`git pull` e `npm install`) e di riavviarlo. Poi riavvia anche il client dell’IA, così vede i nuovi strumenti. Finché layerling è ancora in esecuzione, il collegamento lo riapre soltanto: chiudi prima la finestra "layerling server". La finestra che apre il collegamento dice se ha aggiornato o perché ha saltato l'aggiornamento, per esempio perché dei file nella cartella sono stati modificati. Se vuoi tenere la versione com'è e non aggiornare, crea nella cartella di layerling un file vuoto chiamato no-update.txt; cancellalo per tornare ad avere gli aggiornamenti. Lo zip delle note di rilascio non ti serve.
 
 Per saperne di più: [Configurazione](chapter:ai-with-mcp#configurazione)
 
@@ -271,6 +283,12 @@ Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasf
 STL, OBJ e 3MF portano solo triangoli, e gli strumenti per gli spigoli funzionano su mesh fino a 4.000 triangoli. {{ui:editor.tool.makeExact}} trasforma un pezzo tecnico in un vero corpo CAD, nel quale un foro ha un unico bordo rotondo che un raccordo può seguire. Un file STEP porta fin dall’inizio la geometria esatta.
 
 Per saperne di più: [Rendere esatta una mesh importata](chapter:files-and-saving#rendere-esatta-una-mesh-importata)
+
+### Perché le copie di uno schema circolare sono così distanti?
+
+Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo da quel centro è il raggio. Se non imposti un punto di rotazione, il centro è il centro del piano. Un pezzo lontano dal centro ottiene quindi un cerchio ampio. Per un anello stretto imposta {{ui:array.centerX}} e {{ui:array.centerY}} dello schema sulla posizione del pezzo stesso, oppure fai clic su una faccia del pezzo con {{ui:editor.tool.rotationPivot}} prima di aprire lo schema.
+
+Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
 
 ## Gruppi, fori e misure
 

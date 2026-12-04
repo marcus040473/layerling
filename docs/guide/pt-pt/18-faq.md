@@ -26,6 +26,18 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Como faço uma cópia de segurança para uma pasta no iPhone ou iPad?
+
+No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o ficheiro ZIP ao menu de partilha. Escolhe "Guardar em Ficheiros" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se fechares o menu sem guardar, a mensagem oferece {{ui:status.saveAsDownload}}. Como transferência, o Safari pergunta se queres transferir o ficheiro "em layerling.com"; quer dizer: de layerling.com.
+
+Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Faltam ficheiros do Dropbox no layerling num iPad. O que fazer?
+
+O layerling só vê o que a app Ficheiros mostra, porque a janela de ficheiros no iPad é a do sistema. Se lá faltarem pastas ou ficheiros embora a app Dropbox os mostre, abre o Dropbox no iPad, vai a Account → Settings → Files e escolhe “Convert all to classic integration”. Depois abre os Ficheiros e vê o Dropbox outra vez.
+
+Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Que ZIPs de cópia de segurança preciso de guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador nesse momento, com as suas pastas e as suas formas próprias, por isso o mais recente sozinho recupera tudo. Os ZIPs mais antigos só são precisos para um design que entretanto apagou ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.
@@ -66,7 +78,7 @@ Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-
 
 ### Existe uma aplicação para transferir?
 
-O layerling instala-se a partir do navegador: fica então com um ícone e uma janela próprios e arranca sem rede. Não há nenhum instalador para transferir, e o original está apenas em layerling.com. **Não transfiras nem executes um instalador "layerling" de nenhum outro site:** não vem do layerling e pode conter software malicioso. Para executares a tua própria cópia, há um arranque rápido para Windows e uma imagem Docker.
+O layerling instala-se a partir do navegador: fica então com um ícone e uma janela próprios e arranca sem rede. Não há nenhum instalador para transferir, e também não haverá um para Windows, macOS, iOS, iPadOS, Linux ou qualquer outro sistema: a versão do navegador já funciona em quase todas as plataformas, uma versão para cada sistema teria de ser compilada de novo a cada atualização, isso custa dinheiro, e as aplicações para dispositivos Apple só podem ser compiladas em equipamento Apple. Essas versões não trariam vantagem alguma em desempenho, segurança ou qualquer outra coisa; antes pelo contrário: trariam lastro extra, porque cada uma teria de incluir o seu próprio servidor web. O original está apenas em layerling.com. **Não transfiras nem executes um instalador "layerling" para qualquer sistema vindo de outro site:** não vem do layerling e pode conter software malicioso. Para estares do lado seguro, obtém o layerling sempre e apenas em layerling.com. Para executares a tua própria cópia, há um arranque rápido para Windows e uma imagem Docker.
 
 Mais informações: [Instalar como aplicação](chapter:offline-and-install#installing-as-an-app) e [Executar por conta própria](chapter:offline-and-install#running-it-yourself)
 
@@ -271,6 +283,12 @@ Mais informações: [Criar um sólido a partir dele](chapter:sketches#making-a-b
 O STL, o OBJ e o 3MF trazem apenas triângulos, e as ferramentas de arestas funcionam em malhas com um máximo de 4000 triângulos. {{ui:editor.tool.makeExact}} transforma uma peça técnica num verdadeiro sólido CAD, no qual um furo tem um único rebordo redondo que um arredondamento pode seguir. Um ficheiro STEP traz geometria exata desde o início.
 
 Mais informações: [Converter uma malha importada em sólido exato](chapter:files-and-saving#making-an-imported-mesh-exact)
+
+### Porque ficam as cópias de um padrão circular tão afastadas?
+
+Um padrão circular roda as cópias em torno de um centro, e a distância da peça a esse centro é o raio. Se não definires um pivô de rotação, o centro é o meio da placa. Uma peça afastada do meio fica por isso com um círculo grande. Para um anel justo, põe {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição da própria peça, ou clica numa face da peça com {{ui:editor.tool.rotationPivot}} antes de abrires o padrão.
+
+Mais informações: [Padrões: fileira e círculo](chapter:select-and-arrange#patterns-row-and-circle)
 
 ## Grupos, furos e medidas
 

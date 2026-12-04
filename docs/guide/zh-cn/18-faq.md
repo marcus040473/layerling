@@ -26,6 +26,18 @@ contents: questions
 
 更多：[早期版本](chapter:files-and-saving#earlier-versions)
 
+### 在 iPhone 或 iPad 上如何把备份存到文件夹？
+
+在 iPhone 和 iPad 上，{{ui:dashboard.backupAll}} 会把 ZIP 文件交给共享菜单。在那里选择“存储到‘文件’”和一个文件夹，例如 iPad 上或 iCloud 云盘中。如果打包时间较长，需要轻点消息中的 {{ui:status.backupShareNow}} 才会打开菜单，因为 Safari 要求一次新的轻点。如果没有存储就关闭了菜单，消息会提供 {{ui:status.saveAsDownload}}。作为下载时，Safari 会问是否“在 layerling.com 上”下载该文件，意思是从 layerling.com 下载。
+
+更多：[备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
+
+### 在 iPad 上，layerling 里看不到 Dropbox 的文件，怎么办？
+
+layerling 只能看到“文件”App 显示的内容，因为 iPad 上的文件窗口是系统的窗口。如果 Dropbox App 里有，而“文件”里缺少文件夹或文件，请在 iPad 上打开 Dropbox，进入 Account → Settings → Files，选择“Convert all to classic integration”。然后打开“文件”，再看一次 Dropbox。
+
+更多：[备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### 备份 ZIP 需要保留哪些？
 
 {{ui:dashboard.backupAll}} 生成的每个 ZIP 都包含此浏览器当时的全部设计，连同文件夹和你的自定义形状，所以只用最新的一个就能恢复一切。较旧的 ZIP 只在需要找回之后删除的设计或某个设计的较早状态时才用得上。保留最近几个，再每月留一个，就足够了。
@@ -66,7 +78,7 @@ contents: questions
 
 ### 有可以下载的应用吗？
 
-layerling 从浏览器中安装：安装后它有自己的图标和窗口，没有网络也能启动。没有需要下载的安装程序，正版只在 layerling.com。**不要从任何其他网站下载或运行“layerling”安装程序：** 它并非来自 layerling，可能含有恶意软件。如果要运行自己的副本，有 Windows 快速开始方式和 Docker 映像。
+layerling 从浏览器中安装：安装后它有自己的图标和窗口，没有网络也能启动。没有需要下载的安装程序，也不会有适用于 Windows、macOS、iOS、iPadOS、Linux 或其他任何系统的安装程序：浏览器版本已经几乎能在所有平台上运行，为每个系统制作的版本每次更新都要重新构建，还要花钱，而且 Apple 设备的应用只能在 Apple 设备上构建。这样的版本在性能、安全或其他方面都不会带来任何好处，反而恰恰相反：它们只会带来额外的负担，因为每个版本都得自带一个网页服务器。正版只在 layerling.com。**不要从任何其他网站下载或运行任何系统的“layerling”安装程序：** 它并非来自 layerling，可能含有恶意软件。为了安全，请始终只从 layerling.com 获取 layerling。如果要运行自己的副本，有 Windows 快速开始方式和 Docker 映像。
 
 更多：[安装为应用](chapter:offline-and-install#installing-as-an-app)和[自行运行](chapter:offline-and-install#running-it-yourself)
 
@@ -140,7 +152,7 @@ AI 与编辑器之间的桥接只存在于运行在你自己电脑上的 layerli
 
 ### 我自己的副本怎么更新？
 
-如果你用快捷方式“Start layerling”启动它，它每次启动时都会先获取最新版本，MCP 服务器也一并更新。如果它是以别的方式启动的，例如由 AI 用 `npm run dev` 启动，它就保持原样：以后改用快捷方式启动，或者请 AI 更新 layerling（`git pull` 和 `npm install`）并重新启动。之后也请重启 AI 客户端，让它看到新工具。 如果 layerling 仍在运行，快捷方式只会再次打开它：请先关闭“layerling server”窗口。快捷方式打开的窗口会说明是否已更新，或为何跳过了更新，例如因为文件夹中的文件被改动过。你不需要发布说明里的 zip 文件。
+如果你用快捷方式“Start layerling”启动它，它每次启动时都会先获取最新版本，MCP 服务器也一并更新。如果它是以别的方式启动的，例如由 AI 用 `npm run dev` 启动，它就保持原样：以后改用快捷方式启动，或者请 AI 更新 layerling（`git pull` 和 `npm install`）并重新启动。之后也请重启 AI 客户端，让它看到新工具。 如果 layerling 仍在运行，快捷方式只会再次打开它：请先关闭“layerling server”窗口。快捷方式打开的窗口会说明是否已更新，或为何跳过了更新，例如因为文件夹中的文件被改动过。如果想保持当前版本、不再更新，请在 layerling 文件夹中新建一个名为 no-update.txt 的空文件；删除它即可恢复更新。 你不需要发布说明里的 zip 文件。
 
 更多：[设置](chapter:ai-with-mcp#setting-up)
 
@@ -271,6 +283,12 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 个三角形的网格。{{ui:editor.tool.makeExact}} 会把技术零件变成真正的 CAD 实体，其上的钻孔有一条圆圆的完整边缘，圆角可以沿着它走。STEP 文件从一开始就带有精确几何。
 
 更多：[将导入的网格转为精确实体](chapter:files-and-saving#making-an-imported-mesh-exact)
+
+### 为什么圆形阵列的副本离得这么远？
+
+圆形阵列让副本围绕一个中心旋转，零件到这个中心的距离就是半径。如果没有设置旋转中心，中心就是工作板的中央，所以离中央较远的零件会得到一个很大的圆。要得到紧凑的圆环，请把阵列里的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 设为零件自身的位置，或者在打开阵列之前用 {{ui:editor.tool.rotationPivot}} 点击零件的一个面。
+
+更多： [阵列：直线与圆周](chapter:select-and-arrange#patterns-row-and-circle)
 
 ## 分组、孔与尺寸
 

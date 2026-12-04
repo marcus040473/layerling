@@ -17,6 +17,7 @@ import type { HeightColourPlan } from "@/lib/threemfImport";
 import { meshExportFile, type MeshExportFormat } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import { meshOffsetPositions } from "@/lib/meshOffset";
+import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
@@ -25,7 +26,7 @@ import { setLanguage } from "@/lib/i18n";
 import { buildWallPart, type WallPartRequest } from "@/generators/engine/build";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Groups, cuts, splits, makes flexi links and lids and reads STL and OBJ files off the page, so the editor keeps moving while Manifold works
@@ -122,8 +123,8 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
       const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
       result = { text: await blob.text(), exportedCount, skipped };
     } else if (request.task === "meshExport") {
-      const { shapes, format, title } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string };
-      result = await meshExportFile(shapes, format, title);
+      const { shapes, format, title, thumbnail } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array };
+      result = await meshExportFile(shapes, format, title, thumbnail);
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);
@@ -134,6 +135,9 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
     } else if (request.task === "meshOffset") {
       const { shape, distance, shrink } = args as { shape: WorkplaneShape; distance: number; shrink: boolean };
       result = await meshOffsetPositions(shape, distance, shrink);
+    } else if (request.task === "openWall") {
+      const { outer, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
+      result = await openWallPositions(outer, hollowed, settings, wall, openSides);
     } else if (request.task === "simplifyForget") {
       forgetSimplifySources();
       result = null;
