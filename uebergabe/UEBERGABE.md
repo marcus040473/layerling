@@ -212,10 +212,10 @@ version on `shell-shelf`. Merge `shell-shelf` into `marcus`, never the other way
 Possible PRs to Stefan, only when Marcus says so: the Gridfinity floor (`shell-gridfinity-floor`), the two newer commits
 of `shell-stackable`, the stacking foot and lid, the lid stacking top.
 
-## G. Tool insert from a photo or an SVG: built, all checks green (3 December 2026)
+## G. Tool insert from a photo or an SVG: built, in `marcus` (4 December 2026)
 
-Branch `claude/youthful-ritchie-g24sk8`, based on the fork's `main` (Stefan's v1.190.0). Not in `marcus`, no PR.
-**Nothing was posted at Stefan's.**
+Branch `claude/youthful-ritchie-g24sk8`, Stefan's main (1.191.0, `1e5e6b4c2`) merged in. Merged into `marcus` on Marcus's
+request, so it is on the demo. No PR to Stefan. **Nothing was posted at Stefan's.**
 
 Tool insert (German "Werkzeugeinlage") is a new entry in the shape library beside Gridfinity. It opens a window that
 takes a photo of tools lying on a sheet of paper, or an SVG drawing, and builds a tray with a fitted pocket for
@@ -227,8 +227,8 @@ every tool: a block for a box or drawer (free size or a set width and depth) or 
   `lib/editorToolInsert.ts` builds the group (tray, pockets as one sketch body, grip recesses as round holes);
   `components/workplane/ToolInsertPanel.tsx` is the window.
 - MCP tool `layerling_create_tool_insert`, named in the three SKILL.md copies and in guide chapter 14.
-- Guide: section "Tool insert" after Gridfinity in chapter 09, in all 16 languages that have that chapter. UI texts
-  in all 22 languages; no native speaker has read the translations.
+- Guide: section "Tool insert" after Gridfinity in chapter 09, in every guide language. UI texts in every language;
+  no native speaker has read the translations.
 - Tests: `tests/unit/paperPhoto.test.ts`, `tests/unit/toolInsert.test.ts`, `tests/unit/toolInsertEditor.test.ts`,
   `tests/e2e/toolInsert.e2e.ts`.
 
@@ -237,8 +237,10 @@ from near by comes out too large; the table must be darker than the paper; all p
 insert is at most 6 x 6 cells. The insert is a plain group: the window does not open again for it, a change of
 clearance means making it anew.
 
-Before it goes into `marcus`: the window is a card of the icon tag's kind, and `marcus` has docked windows and folded
-hints, so the panel has to be rebuilt as a docked window there.
+The window is a card like the QR code's and the icon tag's, which stay cards in `marcus` too, so it needed no docking.
+Into `marcus` it went as exactly the branch's own changes on top of `marcus` (a merge commit with both parents), not as a
+plain merge: the two branches have many old merge bases between them, and a plain merge conflicts in files the tool
+insert never touched.
 
 ## Status page
 
