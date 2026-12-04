@@ -26,6 +26,18 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 More: [Earlier versions](chapter:files-and-saving#earlier-versions)
 
+### How do I back up into a folder on an iPhone or iPad?
+
+On an iPhone or iPad, {{ui:dashboard.backupAll}} hands the ZIP file to the share menu. Choose "Save to Files" there and a folder, on the iPad or in iCloud Drive for example. If packing takes longer, a tap on {{ui:status.backupShareNow}} in the message opens the menu, since Safari wants a fresh tap for it. If you close the menu without saving, the message offers {{ui:status.saveAsDownload}}. As a download, Safari asks "Do you want to download … on layerling.com?"; it means downloading from layerling.com.
+
+More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Files from Dropbox are missing in layerling on an iPad. What now?
+
+layerling only sees what the Files app shows, because the file window on an iPad is the one of the system. If folders or files are missing there although the Dropbox app shows them, open Dropbox on the iPad, go to Account → Settings → Files and choose “Convert all to classic integration”. Then open Files and look at Dropbox again.
+
+More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Which backup ZIPs do I need to keep?
 
 Each ZIP from {{ui:dashboard.backupAll}} holds every design of this browser at that moment, with its folders and your custom shapes, so the newest one alone brings everything back. Older ZIPs are only needed for a design you have deleted since or for an older state of a design. Keeping the last few and one per month is plenty.
@@ -66,7 +78,7 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 
 ### Is there an app to download?
 
-layerling installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download, and the original is only at layerling.com. **Do not download or run a "layerling" installer from any other site:** it does not come from layerling and may contain malware. To run your own copy there is a quick start for Windows and a Docker image.
+layerling installs from the browser: it then has an icon and a window of its own and starts without a network. There is no installer to download, and there will be none for Windows, macOS, iOS, iPadOS, Linux or any other system: the browser version already runs on almost every platform, a version for each system would have to be built again with every update and costs money, and apps for Apple devices can only be built on Apple hardware. Such versions would bring no advantage in performance, security or anything else; if anything, the opposite: they would bring extra ballast, because each one would have to ship its own web server. The original is only at layerling.com. **Do not download or run a "layerling" installer for any system from any other site:** it does not come from layerling and may contain malware. To be on the safe side, always get layerling only from layerling.com. To run your own copy there is a quick start for Windows and a Docker image.
 
 More: [Installing as an app](chapter:offline-and-install#installing-as-an-app) and [Running it yourself](chapter:offline-and-install#running-it-yourself)
 
@@ -140,7 +152,7 @@ More: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### How does my own copy get updates?
 
-If you start it with the "Start layerling" shortcut, it fetches the newest version each time it starts, the MCP server included. If it was started another way, for example by the AI with `npm run dev`, it stays as it is: start it with the shortcut from then on, or ask the AI to update layerling (`git pull` and `npm install`) and start it again. Restart the AI client afterwards so it sees new tools. While layerling is still running, the shortcut only opens it again: close the "layerling server" window first. The window that the shortcut opens says whether it updated, or why it skipped the update, for example because files in the folder were changed. You do not need the zip from the release notes.
+If you start it with the "Start layerling" shortcut, it fetches the newest version each time it starts, the MCP server included. If it was started another way, for example by the AI with `npm run dev`, it stays as it is: start it with the shortcut from then on, or ask the AI to update layerling (`git pull` and `npm install`) and start it again. Restart the AI client afterwards so it sees new tools. While layerling is still running, the shortcut only opens it again: close the "layerling server" window first. The window that the shortcut opens says whether it updated, or why it skipped the update, for example because files in the folder were changed. To keep the version as it is and skip the update, create an empty file named no-update.txt in the layerling folder; delete it to get updates again. You do not need the zip from the release notes.
 
 More: [Setting up](chapter:ai-with-mcp#setting-up)
 
@@ -339,6 +351,12 @@ More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 {{ui:editor.tool.hollow}} gives the walls and the floor the same thickness. Hollow the body first, then select it and open {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group, click the inside of the floor, choose {{ui:faceTool.direction.out}}, leave {{ui:faceTool.inset}} at 0 and set {{ui:faceTool.depth}} to the extra thickness, for example 2 mm for a 4 mm floor under 2 mm walls. Then click {{ui:faceTool.apply}}. The outside size stays as it is.
 
 More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Why are the copies of a circle pattern so far apart?
+
+A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set {{ui:array.centerX}} and {{ui:array.centerY}} in the pattern to the part's own position, or click a face of the part with {{ui:editor.tool.rotationPivot}} before opening the pattern.
+
+More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-circle)
 
 ## Printing and export
 

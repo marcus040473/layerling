@@ -102,11 +102,11 @@ import { BackupDiffersDialog } from "@/components/BackupDiffersDialog";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
-import { backupNoteState, readLastFullBackup, rememberFullBackup } from "@/lib/backupState";
+import { backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
 import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
-import { addFileBackup, FILE_BACKUP_SETTINGS_EVENT, readFileBackupSettings } from "@/lib/fileBackups";
-import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS } from "@/lib/fileBackupRules";
-import { downloadBackup, pngDataUrl, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
+import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
+import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, fullBackupDue } from "@/lib/fileBackupRules";
+import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
@@ -310,6 +310,10 @@ const NEW_DESIGNS_ON_SERVER_KEY = "layerling.newDesignsOnServer";
 const BACKUP_PROGRESS_KEY = "layerling.backupInProgress";
 type BackupProgress = { index: number; total: number; name: string };
 
+function backupDoneNotice(count: number, shapes: number, name: string) {
+  return t(backupDoneKey(count, shapes), { count, shapes, name });
+}
+
 function writeBackupProgress(progress: BackupProgress | null) {
   try {
     if (progress) window.localStorage.setItem(BACKUP_PROGRESS_KEY, JSON.stringify(progress));
@@ -445,8 +449,7 @@ async function keepBeforeReplacing(project: Pick<DashboardProject, "id" | "name"
     const bytes = await withLylProjectName(stored, project.name, readDesignDescription(project.id));
     // One larger than this goes into a backup folder only, never into the browser.
     if (bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) return false;
-    const settings = readFileBackupSettings();
-    await addFileBackup({ kind: "snapshot", bytes, projectId: project.id, projectName: project.name, settings: { ...settings, snapshotMinutes: settings.snapshotMinutes || 10 } });
+    await addFileBackup({ kind: "snapshot", bytes, projectId: project.id, projectName: project.name });
     return true;
   } catch {
     return false;
@@ -1110,11 +1113,58 @@ export default function Home() {
   // A notice may carry one button, shown while that notice stands: a backup whose save dialog handed back no file
   // offers to make it a download instead (Facebook group, 12.11.2026).
   const [dashboardNoticeAction, setDashboardNoticeAction] = useState<{ notice: string; label: string; run: () => void } | null>(null);
+  // A button belongs to its message: once another message replaces it, or it is cleared, the button goes too, and with
+  // it whatever its click held on to - a packed backup ZIP waiting for the share sheet, say. Such a backup then does not
+  // count as made, so the note about the last backup still asks for one.
+  useEffect(() => {
+    setDashboardNoticeAction((action) => (action && action.notice !== dashboardNotice ? null : action));
+  }, [dashboardNotice]);
   const noticeNoBackupChosen = useCallback((retryAsDownload: () => void) => {
     const notice = t("notice.backupNothingChosen");
     setDashboardNotice(notice);
     setDashboardNoticeAction({ notice, label: t("status.saveAsDownload"), run: retryAsDownload });
   }, []);
+  // A finished backup ZIP without a picked file: a download, or on an iPhone or iPad the share sheet with "Save to
+  // Files" (mail from Jürgen Keller, 03.12.2026). true when it is out now; false when `onSaved` follows later, after a
+  // tap on the message once the browser wants a fresh one, or never, when the sheet is closed without saving.
+  // One backup at a time: a second tap on Back up while the first is packing or its share sheet is open would ask for a
+  // second sheet, which iOS refuses.
+  const backupBusyRef = useRef(false);
+  const oneBackupAtATime = useCallback(async (run: () => Promise<void>) => {
+    if (backupBusyRef.current) return;
+    backupBusyRef.current = true;
+    try {
+      await run();
+    } finally {
+      backupBusyRef.current = false;
+    }
+  }, []);
+  const handOverBackup = useCallback(async (fileName: string, zip: Blob, onSaved: () => void): Promise<boolean> => {
+    const file = backupShareFile(zip, fileName);
+    if (!file) {
+      downloadBackup(zip, fileName);
+      return true;
+    }
+    // A second try from the tap on "Save backup" that fails again, or a sheet that cannot open at all, offers the
+    // download from a fresh tap: a download started without one may be blocked on iOS without a word.
+    const settle = (result: BackupShareResult, retried = false): boolean => {
+      if (result === "saved") return true;
+      if (result === "needsTap" && !retried) {
+        const notice = t("notice.backupShareReady", { name: fileName });
+        setDashboardNotice(notice);
+        setDashboardNoticeAction({ notice, label: t("status.backupShareNow"), run: () => void oneBackupAtATime(async () => { if (settle(await shareBackupFile(file), true)) onSaved(); }) });
+        return false;
+      }
+      const notice = t(result === "cancelled" ? "notice.backupShareCancelled" : "notice.backupShareFailed");
+      setDashboardNotice(notice);
+      setDashboardNoticeAction({ notice, label: t("status.saveAsDownload"), run: () => {
+        downloadBackup(zip, fileName);
+        onSaved();
+      } });
+      return false;
+    };
+    return settle(await shareBackupFile(file));
+  }, [oneBackupAtATime]);
   // A backup that holds the settings of the browser it came from asks, before it is restored, whether they come along
   // (Discussion #1678). The answer: true or false for the tick box, null for Cancel.
   const [backupSettingsAsk, setBackupSettingsAsk] = useState<{ fileName: string; take: boolean; resolve: (answer: boolean | null) => void } | null>(null);
@@ -1131,6 +1181,9 @@ export default function Home() {
   // When "Back up all" last took every design of this browser, for the notice over them; read once on the page.
   const [lastFullBackup, setLastFullBackup] = useState<number | null>(null);
   useEffect(() => setLastFullBackup(readLastFullBackup()), []);
+  // When all designs last went into the backup folder by themselves.
+  const [lastFolderBackup, setLastFolderBackup] = useState<number | null>(null);
+  useEffect(() => setLastFolderBackup(readLastFolderBackup()), []);
   // The automatic backups' settings, for how loud the notice over the designs grows; they belong to the browser.
   const [fileBackupSettings, setFileBackupSettings] = useState(DEFAULT_FILE_BACKUP_SETTINGS);
   useEffect(() => {
@@ -1138,6 +1191,14 @@ export default function Home() {
     const follow = () => setFileBackupSettings(readFileBackupSettings());
     window.addEventListener(FILE_BACKUP_SETTINGS_EVENT, follow);
     return () => window.removeEventListener(FILE_BACKUP_SETTINGS_EVENT, follow);
+  }, []);
+  // The backup folder (Chrome and Edge): with one the page may write to, all designs are backed up by themselves.
+  const [backupFolder, setBackupFolder] = useState<BackupFolderState>(null);
+  useEffect(() => {
+    const read = () => void backupFolderState().then(setBackupFolder).catch(() => setBackupFolder(null));
+    read();
+    window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
+    return () => window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
   }, []);
   // "Earlier versions" open: of one design, or (null) of every design; undefined while closed.
   const [backupsScope, setBackupsScope] = useState<FileBackupsScope | undefined>(undefined);
@@ -1187,6 +1248,8 @@ export default function Home() {
   ), []);
   // Left open on an iPad, which greys out files of types it does not know (#219).
   const dashboardImportAccept = useFileAccept(`.lyl,.skf,.zip,.stl,.obj,.mtl,.3mf,.step,.stp,.svg,.dxf,image/svg+xml,${PICTURE_FILE_ACCEPT}`);
+  // A backup ZIP or a .lyl from a backup folder; left open on an iPad too, which greys out .lyl (#2385).
+  const backupRestoreAccept = useFileAccept(".zip,application/zip,.lyl");
   const dashboardImportInputRef = useRef<HTMLInputElement | null>(null);
   const backupRestoreInputRef = useRef<HTMLInputElement | null>(null);
   const nextProjectRevisionRef = useRef(0);
@@ -2776,6 +2839,55 @@ export default function Home() {
     }
   }, [projects, refreshSharedProjects, removeWorkingCopies]);
 
+  // The designs of a backup in one ZIP: each design goes into the file as it comes and is let go, instead of all of them
+  // and then the whole ZIP once more in memory, where large designs made Safari reload the page without a word (#887).
+  // Used for "Back up all" and for the full backup that goes into the backup folder by itself.
+  const packBackup = useCallback(async (
+    designs: DashboardProject[],
+    scope: { designIds: string[] } | { folderId: string } | null,
+    shapeEntries: Array<{ name: string; bytes: Uint8Array }>,
+    onDesign?: (index: number, total: number, name: string) => void,
+  ) => {
+    const inFolder = (folderId: string, id: string | null | undefined) => folderTrail(designFolders, folderOfDesign(designFolders, id)).some((folder) => folder.id === folderId);
+    // A design in a folder goes into the ZIP in that folder, so a restore puts it back there (#496).
+    const names = backupEntryPaths(designs.map((project) => ({ name: project.name, folder: folderPathNames(designFolders, project.folderId) })), t("dashboard.backupFallbackName"));
+    const writer = createBackupWriter();
+    const skipped: string[] = [];
+    // Designs the browser holds nothing for: in the backup as empty designs, and named in the notice (#1638).
+    const empty: string[] = [];
+    for (let index = 0; index < designs.length; index += 1) {
+      onDesign?.(index + 1, designs.length, designs[index].name);
+      try {
+        const { bytes, missing } = await projectPackageBytes(designs[index]);
+        writer.add(names[index], bytes);
+        if (missing) empty.push(designs[index].name);
+      } catch (error) {
+        // One design that cannot be read does not cost the backup of the others; the message names it.
+        skipped.push(`${designs[index].name} (${error instanceof Error ? localizedError(error.message) : String(error)})`);
+        continue;
+      }
+      // The card picture goes along, so a restore shows it at once.
+      const thumbnail = await projectThumbnailPngBytes(designs[index].thumbnailUrl).catch(() => null);
+      if (thumbnail) writer.add(backupThumbnailPath(names[index]), thumbnail);
+    }
+    shapeEntries.forEach((entry) => writer.add(entry.name, entry.bytes));
+    // A backup of everything takes this browser's settings along (Discussion #1678); a restore asks whether to take
+    // them over. Settings that cannot be read do not cost the backup.
+    if (!scope) {
+      try {
+        writer.add(SETTINGS_BACKUP_FILE, new TextEncoder().encode(settingsFileText(browserSettingsFile())));
+      } catch {
+        // Without them, as before.
+      }
+    }
+    // Folders with no design anywhere inside them go along as empty folders.
+    const holding = new Set(designs.flatMap((project) => folderTrail(designFolders, folderOfDesign(designFolders, project.folderId)).map((folder) => folder.id)));
+    const foldersAlong = !scope ? designFolders : "folderId" in scope ? designFolders.filter((folder) => inFolder(scope.folderId, folder.id)) : [];
+    const emptyFolders = foldersAlong.filter((folder) => !holding.has(folder.id) && !designFolders.some((other) => other.parentId === folder.id));
+    backupFolderPaths(emptyFolders.map((folder) => folderPathNames(designFolders, folder.id))).forEach((name) => writer.add(name, new Uint8Array()));
+    return { zip: writer.finish(), skipped, empty };
+  }, [designFolders]);
+
   // Designs of this browser, each as its own .lyl, together in one ZIP. "Back up all" takes every design
   // and the custom shapes of this browser in a folder beside them; the chosen designs or one folder (#991)
   // go without the shapes. Empty folders go along when all or a folder is backed up.
@@ -2803,7 +2915,7 @@ export default function Home() {
     // take a while. Chrome and Edge show a save dialog that remembers its folder; elsewhere it is a download.
     let target = designs.length > 0 ? await pickBackupTarget(suggestedName, asDownload) : null;
     if (designs.length > 0 && !target) {
-      noticeNoBackupChosen(() => void backupProjects(scope, true));
+      noticeNoBackupChosen(() => void oneBackupAtATime(() => backupProjects(scope, true)));
       return;
     }
     const shapeEntries = scope ? [] : await customShapesBackupEntries().catch(() => []);
@@ -2815,73 +2927,100 @@ export default function Home() {
     // Only custom shapes: asked once they are read, which is quick.
     target ??= await pickBackupTarget(suggestedName, asDownload);
     if (!target) {
-      noticeNoBackupChosen(() => void backupProjects(scope, true));
+      noticeNoBackupChosen(() => void oneBackupAtATime(() => backupProjects(scope, true)));
       return;
     }
     try {
-      // A design in a folder goes into the ZIP in that folder, so a restore puts it back there (#496).
-      const names = backupEntryPaths(designs.map((project) => ({ name: project.name, folder: folderPathNames(designFolders, project.folderId) })), t("dashboard.backupFallbackName"));
-      // Each design goes into the file as it comes and is let go, instead of all of them and then the whole ZIP once
-      // more in memory, where large designs made Safari reload the page without a word (#887).
-      const writer = createBackupWriter();
-      const skipped: string[] = [];
-      // Designs the browser holds nothing for: in the backup as empty designs, and named in the notice (#1638).
-      const empty: string[] = [];
-      for (let index = 0; index < designs.length; index += 1) {
-        setDashboardNotice(t("notice.backingUp", { index: index + 1, total: designs.length }));
+      const { zip, skipped, empty } = await packBackup(designs, scope, shapeEntries, (index, total, name) => {
+        setDashboardNotice(t("notice.backingUp", { index, total }));
         // Noted before the design is read, so a page that is gone in the middle can say afterwards where it stopped.
-        writeBackupProgress({ index: index + 1, total: designs.length, name: designs[index].name });
-        try {
-          const { bytes, missing } = await projectPackageBytes(designs[index]);
-          writer.add(names[index], bytes);
-          if (missing) empty.push(designs[index].name);
-        } catch (error) {
-          // One design that cannot be read does not cost the backup of the others; the message names it.
-          skipped.push(`${designs[index].name} (${error instanceof Error ? localizedError(error.message) : String(error)})`);
-          continue;
-        }
-        // The card picture goes along, so a restore shows it at once.
-        const thumbnail = await projectThumbnailPngBytes(designs[index].thumbnailUrl).catch(() => null);
-        if (thumbnail) writer.add(backupThumbnailPath(names[index]), thumbnail);
-      }
-      shapeEntries.forEach((entry) => writer.add(entry.name, entry.bytes));
-      // A backup of everything takes this browser's settings along (Discussion #1678); a restore asks whether to take
-      // them over. Settings that cannot be read do not cost the backup.
-      if (!scope) {
-        try {
-          writer.add(SETTINGS_BACKUP_FILE, new TextEncoder().encode(settingsFileText(browserSettingsFile())));
-        } catch {
-          // Without them, as before.
-        }
-      }
-      // Folders with no design anywhere inside them go along as empty folders.
-      const holding = new Set(designs.flatMap((project) => folderTrail(designFolders, folderOfDesign(designFolders, project.folderId)).map((folder) => folder.id)));
-      const foldersAlong = !scope ? designFolders : "folderId" in scope ? designFolders.filter((folder) => inFolder(scope.folderId, folder.id)) : [];
-      const emptyFolders = foldersAlong.filter((folder) => !holding.has(folder.id) && !designFolders.some((other) => other.parentId === folder.id));
-      backupFolderPaths(emptyFolders.map((folder) => folderPathNames(designFolders, folder.id))).forEach((name) => writer.add(name, new Uint8Array()));
-      await writeBackupTarget(target, writer.finish(), (name, zip) => downloadBackup(zip, name));
-      const fileName = target.fileName;
+        writeBackupProgress({ index, total, name });
+      });
       writeBackupProgress(null);
+      const fileName = target.fileName;
       const saved = designs.length - skipped.length;
-      if (!scope && skipped.length === 0 && designs.length > 0) {
-        rememberFullBackup(startedAt);
-        setLastFullBackup(startedAt);
-      }
-      const done = shapeCount
-        ? t("notice.backupDoneWithShapes", { count: saved, shapes: shapeCount, name: fileName })
-        : t("notice.backupDone", { count: saved, name: fileName });
-      const notes = [
-        done,
-        ...(skipped.length ? [t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })] : []),
-        ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
-      ];
-      setDashboardNotice(notes.join(" "));
+      // Only a backup that is really out counts as the last one; on an iPad that can be after a tap on the message.
+      const finished = () => {
+        if (!scope && skipped.length === 0 && designs.length > 0) {
+          rememberFullBackup(startedAt);
+          setLastFullBackup(startedAt);
+        }
+        const notes = [
+          backupDoneNotice(saved, shapeCount, fileName),
+          ...(skipped.length ? [t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })] : []),
+          ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
+        ];
+        setDashboardNotice(notes.join(" "));
+      };
+      if (await writeBackupTarget(target, zip, (name, packed) => handOverBackup(name, packed, finished))) finished();
     } catch (error) {
       writeBackupProgress(null);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
-  }, [designFolders, localDesigns, noticeNoBackupChosen]);
-  const backupAllProjects = useCallback(() => backupProjects(null), [backupProjects]);
+  }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup, oneBackupAtATime, packBackup]);
+  const backupAllProjects = useCallback(() => oneBackupAtATime(() => backupProjects(null)), [backupProjects, oneBackupAtATime]);
+
+  // All designs together go into the backup folder by themselves, once an hour and only when one changed since the
+  // last time; the last three stay. It asks nothing and says nothing: a folder the browser wants to be asked about
+  // again waits for the button on the start page, because only a click may ask. A manual backup is never interrupted.
+  const autoBackupDesignsRef = useRef(localDesigns);
+  autoBackupDesignsRef.current = localDesigns;
+  const autoBackupTriedRef = useRef(0);
+  const autoBackupRunningRef = useRef(false);
+  const backupAllIntoFolder = useCallback(async () => {
+    if (autoBackupRunningRef.current || backupBusyRef.current) return;
+    const designs = autoBackupDesignsRef.current;
+    const last = Math.max(readLastFolderBackup() ?? 0, autoBackupTriedRef.current) || null;
+    if (!fullBackupDue({ lastFullBackup: last, designs, now: Date.now() })) return;
+    autoBackupRunningRef.current = true;
+    try {
+      if (!(await backupFolderWritable())) return;
+      // Counted from when it began, and tried once an hour even when a design could not be read.
+      const startedAt = Date.now();
+      autoBackupTriedRef.current = startedAt;
+      const shapeEntries = await customShapesBackupEntries().catch(() => []);
+      const { zip, skipped } = await packBackup(designs, null, shapeEntries);
+      if ((await writeFullBackupIntoFolder(zip, new Date(startedAt))) === "written" && skipped.length === 0) {
+        rememberFolderBackup(startedAt);
+        setLastFolderBackup(startedAt);
+        // It is a full backup too, so the reminders for "Back up all" stay quiet.
+        rememberFullBackup(startedAt);
+        setLastFullBackup(startedAt);
+      }
+    } catch {
+      // The next hour tries again; the designs stay where they are.
+    } finally {
+      autoBackupRunningRef.current = false;
+    }
+  }, [packBackup]);
+  useEffect(() => {
+    const first = window.setTimeout(() => void backupAllIntoFolder(), 5_000);
+    const timer = window.setInterval(() => void backupAllIntoFolder(), 60_000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+    };
+  }, [backupAllIntoFolder, backupFolder?.permission]);
+  // The two buttons of the start page's notice: choose the folder, or allow it again after a reload. Both are clicks,
+  // so the browser may ask; the first backup into the folder follows at once.
+  const chooseBackupFolderNow = useCallback(async () => {
+    try {
+      // A new folder holds nothing yet: the first copy goes there at once.
+      if (await chooseBackupFolder()) {
+        rememberFolderBackup(null);
+        setLastFolderBackup(null);
+        autoBackupTriedRef.current = 0;
+      }
+    } catch (error) {
+      setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
+    }
+    void backupAllIntoFolder();
+  }, [backupAllIntoFolder]);
+  const allowBackupFolderNow = useCallback(async () => {
+    await allowBackupFolder().catch(() => false);
+    window.dispatchEvent(new CustomEvent(FILE_BACKUPS_CHANGED_EVENT));
+    void backupAllIntoFolder();
+  }, [backupAllIntoFolder]);
 
   // Every design of the server, in its folders, and its custom shapes, as the same kind of ZIP:
   // "Restore backup" brings it back, on this computer or another.
@@ -2889,7 +3028,7 @@ export default function Home() {
     // Asked before the designs are fetched, while the click still counts (see backupProjects).
     const target = await pickBackupTarget(backupFileName(new Date(), "layerling-server-backup"), asDownload);
     if (!target) {
-      noticeNoBackupChosen(() => void backupAllServerDesigns(true));
+      noticeNoBackupChosen(() => void oneBackupAtATime(() => backupAllServerDesigns(true)));
       return;
     }
     try {
@@ -2913,17 +3052,16 @@ export default function Home() {
         setDashboardNotice(t("notice.backupEmpty"));
         return;
       }
-      await writeBackupTarget(target, writer.finish(), (name, zip) => downloadBackup(zip, name));
-      const fileName = target.fileName;
-      const done = shapes.count
-        ? t("notice.backupDoneWithShapes", { count, shapes: shapes.count, name: fileName })
-        : t("notice.backupDone", { count, name: fileName });
-      setDashboardNotice(skipped.length ? `${done} ${t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })}` : done);
+      const finished = () => {
+        const done = backupDoneNotice(count, shapes.count, target.fileName);
+        setDashboardNotice(skipped.length ? `${done} ${t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })}` : done);
+      };
+      if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {
       writeBackupProgress(null);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
-  }, [noticeNoBackupChosen]);
+  }, [noticeNoBackupChosen, handOverBackup, oneBackupAtATime]);
 
   // A backup brings every design back as a new design of this browser; the
   // editor stays closed, so the whole set lands on the start page at once.
@@ -3608,12 +3746,12 @@ export default function Home() {
           event.currentTarget.value = "";
         }}
       />
-      {/* The backup button in the storage notice: the same restore as "Open a design or import geometry", but asks for a ZIP only. */}
+      {/* The backup button in the storage notice: the same restore as "Open a design or import geometry", but asks for a backup ZIP or a .lyl from a backup folder only. */}
       <input
         ref={backupRestoreInputRef}
         className="hidden-file-input"
         type="file"
-        accept=".zip,application/zip"
+        accept={backupRestoreAccept}
         aria-label={t("dashboard.restoreBackup")}
         onChange={(event) => {
           const files = event.currentTarget.files ? Array.from(event.currentTarget.files) : [];
@@ -3641,6 +3779,10 @@ export default function Home() {
           localDesigns={localDesigns}
           lastFullBackup={lastFullBackup}
           backupReminderDays={fileBackupSettings.reminderDays}
+          backupFolder={backupFolder}
+          lastFolderBackup={lastFolderBackup}
+          onChooseBackupFolder={() => void chooseBackupFolderNow()}
+          onAllowBackupFolder={() => void allowBackupFolderNow()}
           onShowBackups={setBackupsScope}
           onOpenFolder={(folderId) => {
             setOpenFolderId(folderId);
@@ -3686,9 +3828,9 @@ export default function Home() {
           onSaveSharedDescription={saveSharedDescription}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
-          onBackupProjects={(designIds) => void backupProjects({ designIds })}
-          onBackupFolder={(folderId) => void backupProjects({ folderId })}
-          onBackupAllServer={() => void backupAllServerDesigns()}
+          onBackupProjects={(designIds) => void oneBackupAtATime(() => backupProjects({ designIds }))}
+          onBackupFolder={(folderId) => void oneBackupAtATime(() => backupProjects({ folderId }))}
+          onBackupAllServer={() => void oneBackupAtATime(() => backupAllServerDesigns())}
           onRestoreBackup={() => backupRestoreInputRef.current?.click()}
           openingSharedKey={openingSharedKey}
           onOpenSharedProject={(project) => void openSharedProject(project)}
@@ -3929,6 +4071,10 @@ function Dashboard({
   localDesigns,
   lastFullBackup,
   backupReminderDays,
+  backupFolder,
+  lastFolderBackup,
+  onChooseBackupFolder,
+  onAllowBackupFolder,
   onShowBackups,
   onOpenFolder,
   onCreateFolder,
@@ -4006,6 +4152,12 @@ function Dashboard({
   lastFullBackup: number | null;
   /** Days without "Back up all" before the notice grows louder; 0 never. */
   backupReminderDays: number;
+  /** The backup folder, or null without one (Chrome and Edge only; elsewhere none can be chosen). */
+  backupFolder: BackupFolderState;
+  /** When all designs last went into the backup folder by themselves, or null. */
+  lastFolderBackup: number | null;
+  onChooseBackupFolder: () => void;
+  onAllowBackupFolder: () => void;
   /** Opens "Earlier versions" of one design, or of every design with null. */
   onShowBackups: (scope: FileBackupsScope) => void;
   onOpenFolder: (folderId: string | null) => void;
@@ -5130,9 +5282,14 @@ function Dashboard({
             </>
           ) : (
             <>
-              {localDesigns.length > 0 ? <YourBackupCard onBackUpNow={onBackupAll} /> : null}
+              {/* Not while the designs are backed up into a folder by themselves: the notice below says so, calmly. */}
+              {localDesigns.length > 0 && !(backupFolderSupported() && backupFolder?.permission === "granted" && lastFolderBackup !== null) ? <YourBackupCard onBackUpNow={onBackupAll} /> : null}
               {localDesigns.length > 0 ? (
                 <BrowserBackupNote
+                  folder={backupFolderSupported() ? (backupFolder ?? "none") : "unsupported"}
+                  automaticWhen={lastFolderBackup === null ? "" : formatBackupTime(lastFolderBackup, language)}
+                  onChooseFolder={onChooseBackupFolder}
+                  onAllowFolder={onAllowBackupFolder}
                   state={backupNote}
                   when={backupNote.kind === "never" ? "" : formatBackupTime(backupNote.at, language)}
                   urgency={backupLevel}
