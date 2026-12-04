@@ -24,6 +24,7 @@ import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@
 import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
 import type { WorkplaneShape } from "@/types/layerling";
+import { buildWallPart, type WallPartRequest, type WallPartResult } from "@/generators/engine/build";
 
 /**
  * Grouping, cutting and splitting in workers/geometry.worker.ts, so the editor does not freeze
@@ -726,4 +727,19 @@ export function createFaceReadKeeper(onRead: (fingerprint: string, positions: Fl
       callOffFaceRead(entry?.abort, closing);
     },
   };
+}
+
+/**
+ * A part of the wall part generator (apps/web/src/generators), built off the page so the panel's fields keep moving
+ * while Manifold works. A build called off by the next change runs to its end in the worker instead of stopping it:
+ * the next one would otherwise wait for a fresh worker and Manifold to load again. Without a worker it is built here.
+ */
+export function buildWallPartOffThread(request: WallPartRequest, signal?: AbortSignal): Promise<WallPartResult> {
+  const onPage = async () => {
+    const { getManifoldRuntime } = await import("@/lib/editorMeshCore");
+    return buildWallPart(await getManifoldRuntime(), request);
+  };
+  return runGeometryTask<WallPartResult>("wallPart", request, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal, true, undefined, true);
 }

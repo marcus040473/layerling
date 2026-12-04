@@ -22,6 +22,7 @@ import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile } from "@/lib/stepFileImport";
 import { setLanguage } from "@/lib/i18n";
+import { buildWallPart, type WallPartRequest } from "@/generators/engine/build";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -139,6 +140,9 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
     } else if (request.task === "face") {
       const { shape } = args as { shape: WorkplaneShape };
       result = await faceReadPositions(shape);
+    } else if (request.task === "wallPart") {
+      // The wall part generator's part (apps/web/src/generators), built anew at every change of a value.
+      result = buildWallPart(await getManifoldRuntime(), args as WallPartRequest);
     } else if (request.task === "warm") {
       await getManifoldRuntime();
       result = null;

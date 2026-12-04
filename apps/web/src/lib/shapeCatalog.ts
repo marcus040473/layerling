@@ -417,6 +417,19 @@ export const fanAsset: ToolbarShapeAsset = {
 };
 
 /**
+ * The wall part generator for IKEA Skådis (apps/web/src/generators): hooks, bins, cups and bars with clips for the
+ * board. Like the QR code, the library entry opens a window; the kind only names its picture.
+ */
+export const wallGeneratorAsset: ToolbarShapeAsset = {
+  id: "wallGenerator",
+  name: "Skadis holder",
+  src: "assets/editor/shape-icons-gray/wallGenerator.png",
+  menuIcon: "assets/editor/shape-icons-gray/wallGenerator.png",
+  kind: "box",
+  color: "#4f8fd8",
+};
+
+/**
  * The roof (#1931): the three-sided polygon, put in lying on one flat side like Tinkercad's Roof, so a
  * triangle lying on the plate is found by looking. People turned a wedge until it looked like one and then
  * had no handle for the triangle's height; the polygon tile shows a hexagon. Underneath it is a polygon with
@@ -511,7 +524,7 @@ export const magnetPocketLibraryAsset: ToolbarShapeAsset = {
   color: "#b04a4a",
 };
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.filter((asset) => !RETIRED_SHAPE_IDS.has(asset.id)).flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.filter((asset) => !RETIRED_SHAPE_IDS.has(asset.id)).flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, wallGeneratorAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1737,6 +1750,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Icon tag": "shape.iconTag",
   "QR code": "shape.qrCode",
   "QR plate": "shape.qrPlate",
+  "Skadis holder": "shape.wallGenerator",
   Board: "sbcBoard.board",
   // The roof (#1931) is a polygon from the library, not the toolbar, so its name is not found among the toolbar shapes.
   Roof: "shape.roof",

@@ -13,6 +13,7 @@ import "./viewScrollbars.css";
 import "./shortcuts.css";
 import "./ribbonButtons.css";
 import "./sketchImage.css";
+import "./wallGenerator.css";
 import "./sketchLock.css";
 import "./dashboardSelect.css";
 import "./focusMode.css";

@@ -194,6 +194,18 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 收納盒可以伸到底板的襯邊上方，這樣沿抽屜壁擺放的收納盒就能補上到壁的縫隙，旁邊不會有東西掉下去：{{ui:prop.gridfinityOverhangBack}}、{{ui:prop.gridfinityOverhangFront}}、{{ui:prop.gridfinityOverhangLeft}} 與 {{ui:prop.gridfinityOverhangRight}} 讓收納盒底腳以上的部分在該側伸出網格，0 到 41 mm，從網格線量起。底腳留在網格上，因此收納盒仍放在底板中，而且底腳維持原位：收納盒在那一側變大。在同一側輸入底板的襯邊，收納盒就會與底板切齊；角落裡的收納盒要設定兩側。收納盒的尺寸是包括外伸在內的整個收納盒，改變單元數會保持外伸。收納盒一直中空到新的壁，唇邊沿著新壁延伸，隔間、標籤架與指槽鋪滿整個內部。外伸部分的底面平貼在襯邊上，印表機無法憑空列印，所以這樣的收納盒要加支撐列印，或者設定 {{ui:prop.gridfinityOverhangChamfer}}：底面會從底腳結束處（收納盒的壁上，網格線以內 0.25 mm）筆直斜升到外壁處的該高度，斜面上方留有 1.2 mm 厚的底。每一側都升到相同的高度，因此伸出較少的一側更陡，斜面在角上整齊相接。只有四個側面都外伸的收納盒，邊緣工具才能對外伸的外側底邊倒圓角或倒角：否則這條邊會繞過角延伸到沒有外伸的一側，工具無法沿著它繼續。升高至少與伸出一樣多的一側，即 45° 或更陡，不需支撐即可列印；提示會列出可能需要支撐的較平緩側面。較矮的收納盒容不下很高的斜面；實心外伸在外壁處最高可升到其頂面下方 0.6 mm。{{ui:prop.gridfinityOverhangSolid}} 讓外伸部分變成實心，並把內部、隔間與隔板留在網格上；有唇邊時，它的平整頂面與唇邊頂部齊平，唇邊的銳邊削去 0.05 mm 與之相接。完全開啟的一側在實心外伸處同樣保持敞開，底一直延伸到外形邊緣；而部分開口只切在收納盒自身的壁上，外伸會把它封住；外伸那幾列下方的提示會說明這一點。疊放在帶外伸的收納盒上的收納盒只在沒有外伸的幾側被卡住；{{ui:prop.gridfinityOverhangLipOnGrid}} 把唇邊留在網格上，這樣一般收納盒就能像疊在其他收納盒上一樣疊在它上面，同時讓外伸部分變成實心，頂面平整，與唇邊根部齊平，因此開啟時 {{ui:prop.gridfinityOverhangSolid}} 會呈灰色。外伸不屬於 Gridfinity 規範。
 
+## Skådis 掛件
+
+針對 IKEA Skådis 洞洞板，Layerling 可以產生透過背扣掛入板孔的各類配件：掛鉤、收納盒與層架、筆筒與掛環、多孔工具條以及公差測試片。你可以在形狀庫的 {{ui:library.section.systems}} 分類下找到 {{ui:shape.wallGenerator}}，點擊即可開啟產生器視窗。
+
+頂部點擊 {{ui:wallGen.change}} 可從目錄選擇零件：內建 {{ui:wallGen.preset.parts-bin}}、{{ui:wallGen.preset.pen-cup}}、{{ui:wallGen.preset.bit-bar}} 等 30 種預設，支援搜尋與 {{ui:wallGen.category.haken}}、{{ui:wallGen.category.behaelter}}、{{ui:wallGen.category.koecher}}、{{ui:wallGen.category.leisten}} 及 {{ui:wallGen.category.kalibrierung}} 分頁。下方為主要尺寸，較少調整的項目收合在 {{ui:toolSidebar.advanced}} 中。每次變更都會立即檢查：不可行的數值會標紅並在下方說明原因；只要有紅字錯誤就不會建立實體，而超出列印底板等黃色提醒則不會阻擋。
+
+掛扣排列在零件背面，對應洞洞板每直行一個，並隨板孔隔行上下錯開 20 mm；背板足夠高時下方還會加上防晃動定位銷。在 {{ui:wallGen.section.wall}} 中可設定 {{ui:wallGen.param.fit}}，也就是掛扣比板孔收窄的間隙。IKEA 並未公開洞洞板官方尺寸，數據取自社群實測，建議先點擊 {{ui:wallGen.printFitTest}} 列印五片 0.10–0.30 mm 間隙的小樣片：掰開後逐一試插你的洞洞板，選出不需硬塞又不晃動的最小數值，Layerling 會在這個瀏覽器中記住設定。
+
+{{ui:wallGen.view.wall}} 會在場景中連同一小塊洞洞板預覽掛牆狀態，{{ui:wallGen.view.print}} 則依列印方向擺放在底板上，並在下方顯示列印方向與支撐建議。收納盒與封底筆筒可開啟 {{ui:wallGen.param.magnets}}，在底板內預留磁鐵槽並顯示暫停列印的高度；{{ui:wallGen.param.labelSlot}} 則可在正面加上紙條插框或凸起文字。
+
+點擊 {{ui:wallGen.insert}} 會將列印擺放方向的零件作為新實體放入工作台中央；點擊 STL 或 3MF 可直接匯出給切片軟體，檔名會自動帶入零件名稱與外尺寸。這些掛件非 IKEA 製造，亦與 IKEA 無任何關聯。
+
 ## 鉸鏈
 
 {{ui:shape.hinge}} 一次列印成型，之後可以活動（列印即組裝）：兩片葉片平攤在平台上，中間沿同一軸線交替排列鉸鏈節。銷屬於後片，並帶間隙穿過前片的鉸鏈節。你設定 {{ui:prop.hingeLength}}、{{ui:prop.hingeOpenWidth}} 與 {{ui:prop.hingeKnuckleDiameter}}，還有 {{ui:prop.hingeKnuckles}} 的數量（奇數，讓銷兩端都被固定）、{{ui:prop.hingePinDiameter}} 與 {{ui:prop.hingeLeafThickness}}。

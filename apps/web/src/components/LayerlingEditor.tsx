@@ -59,6 +59,9 @@ import type { IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayer
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, mirrorHidesReferenceImage, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { IconTagPanel } from "@/components/workplane/IconTagPanel";
 import { QrCodePanel } from "@/components/workplane/QrCodePanel";
+import { GeneratorPanel, type WallGenPreview } from "@/generators/ui/GeneratorPanel";
+import { trianglePositions } from "@/generators/engine/export";
+import type { IndexedMesh } from "@/generators/engine/build";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
@@ -248,7 +251,7 @@ import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackups
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
-import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, wallGeneratorAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerSizes";
@@ -3498,6 +3501,9 @@ export function LayerlingEditor({
   /** The icon tag window: an SVG file, its width and OK (the library's Icon tag). */
   const [iconTagPanelOpen, setIconTagPanelOpen] = useState(false);
   const [qrCodePanelOpen, setQrCodePanelOpen] = useState(false);
+  /** The wall part generator for Skådis (apps/web/src/generators) and the part it shows in the scene while open. */
+  const [wallGenOpen, setWallGenOpen] = useState(false);
+  const [wallGenPreview, setWallGenPreview] = useState<WallGenPreview>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // The list of updates over the design (#1530), so it can be read while a new tool is tried.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -4571,7 +4577,12 @@ export function LayerlingEditor({
   // click: the one taken up last wins and puts the other one down.
   const startCruise = useCallback((asset: ShapeAsset) => {
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === wallGeneratorAsset.id) storeRecentShape(asset.id);
+    // The wall part generator is a window too: it builds the part and puts it in itself.
+    if (asset.id === wallGeneratorAsset.id) {
+      setWallGenOpen(true);
+      return;
+    }
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -5006,8 +5017,19 @@ export function LayerlingEditor({
     mark(cableTool.exit, "cable-channel-exit", "#c83c32");
     return preview;
   }, [cableSearch?.result, cableTool]);
+  // The wall part generator's part, and in the wall view the piece of board behind it, seen through.
+  const wallGenPreviewShapes = useMemo((): WorkplaneShape[] => {
+    if (!wallGenOpen || !wallGenPreview) return [];
+    const made: WorkplaneShape[] = [];
+    const part = clearanceMeshShape("wall-generator-preview", t("wallGen.title"), "#4f8fd8", trianglePositions(wallGenPreview.mesh));
+    if (part) made.push({ ...part, locked: true, previewOnly: true } as WorkplaneShape);
+    const board = wallGenPreview.board ? clearanceMeshShape("wall-generator-board", t("wallGen.mount.skadis"), "#b9b4aa", trianglePositions(wallGenPreview.board)) : null;
+    if (board) made.push({ ...board, locked: true, previewOnly: true, transparent: true } as WorkplaneShape);
+    return made;
+  }, [wallGenOpen, wallGenPreview]);
   const viewportShapes = useMemo(() => {
     let shown = baseViewportShapes;
+    if (wallGenPreviewShapes.length) shown = [...shown, ...wallGenPreviewShapes];
     if (cablePreviewShapes.length && cableTool) {
       shown = [...shown.map((shape) => (shape.id === cableTool.targetId ? { ...shape, transparent: true } : shape)), ...cablePreviewShapes];
     }
@@ -5020,7 +5042,7 @@ export function LayerlingEditor({
       shown = [...shown.map((shape) => (clearanceGhostIds.has(shape.id) ? { ...shape, transparent: true } : shape)), ...clearanceOverlapShapes];
     }
     return shown;
-  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape]);
+  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, wallGenPreviewShapes]);
   // A revolve sketch on the base plate is a side view: the bodies are shown from the front, as the profile is drawn (#525).
   // Opened again to edit a body that stands upright, it is the same side view: that body stands at its height, not on the plate's workplane.
   const editedRevolveShape = sketchActive && sketchOperation === "revolve" && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
@@ -7331,6 +7353,10 @@ export function LayerlingEditor({
       if (asset.id === qrCodeAsset.id) {
         setIconTagPanelOpen(false);
         setQrCodePanelOpen(true);
+        return;
+      }
+      if (asset.id === wallGeneratorAsset.id) {
+        setWallGenOpen(true);
         return;
       }
       // The SBC board (#1098) is built where it was dropped.
@@ -15832,6 +15858,15 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.qrCodeAdded"));
     setQrCodePanelOpen(false);
   }, [commitShapes]);
+
+  /** The wall part generator's "Insert": the part as it is printed, a new body on the plate's middle, selected. */
+  const insertWallPart = useCallback((mesh: IndexedMesh, name: string) => {
+    const shape = clearanceMeshShape(createLocalId("wall-part"), name, "#4f8fd8", trianglePositions(mesh));
+    if (!shape) return;
+    commitShapes([...shapesRef.current, shape], [shape.id], t("wallGen.status.added", { name }));
+    setWallGenOpen(false);
+  }, [commitShapes]);
+  const wallGenBed = useMemo(() => ({ width: workspaceSettings.width, depth: workspaceSettings.depth, height: printerPresetById(workspaceSettings.printer)?.height }), [workspaceSettings.depth, workspaceSettings.printer, workspaceSettings.width]);
 
   /** The QR code card's "Make again": the selected code with a new text, where it stood and as wide as it is. */
   const regenerateSelectedQrCode = useCallback(async (text: string) => {
@@ -24832,6 +24867,9 @@ export function LayerlingEditor({
       ) : null}
       {qrCodePanelOpen && !historyViewState ? (
         <QrCodePanel onClose={() => setQrCodePanelOpen(false)} onCreate={createQrCode} />
+      ) : null}
+      {wallGenOpen && !historyViewState ? (
+        <GeneratorPanel bed={wallGenBed} onPreview={setWallGenPreview} onInsert={insertWallPart} onClose={() => setWallGenOpen(false)} />
       ) : null}
       {topPanel ? (
         <TopActionPanel

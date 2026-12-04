@@ -194,6 +194,18 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 收纳盒可以伸到底板的衬边上方，这样沿抽屉壁摆放的收纳盒就能补上到壁的缝隙，旁边不会有东西掉下去：{{ui:prop.gridfinityOverhangBack}}、{{ui:prop.gridfinityOverhangFront}}、{{ui:prop.gridfinityOverhangLeft}} 和 {{ui:prop.gridfinityOverhangRight}} 让收纳盒底脚以上的部分在该侧伸出网格，0 到 41 mm，从网格线量起。底脚留在网格上，因此收纳盒仍放在底板中，而且底脚保持原位：收纳盒在那一侧变大。在同一侧输入底板的衬边，收纳盒就与底板齐平；角落里的收纳盒要设两侧。收纳盒的尺寸是包括外伸在内的整个收纳盒，改变单元数会保持外伸。收纳盒一直空心到新的壁，唇边沿新壁延伸，隔间、标签台和指槽铺满整个内部。外伸部分的底面平贴在衬边上，打印机无法凭空打印，所以这样的收纳盒要加支撑打印，或者设定 {{ui:prop.gridfinityOverhangChamfer}}：底面会从底脚结束处（收纳盒的壁上，网格线以内 0.25 mm）笔直斜升到外壁处的该高度，斜面上方留有 1.2 mm 厚的底。每一侧都升到相同的高度，因此伸出较少的一侧更陡，斜面在角上整齐相接。只有四个侧面都外伸的收纳盒，边缘工具才能对外伸的外侧底边倒圆角或倒角：否则这条边会绕过角延伸到没有外伸的一侧，工具无法沿着它继续。升高至少与伸出一样多的一侧，即 45° 或更陡，无需支撑即可打印；提示会列出可能需要支撑的较平缓的侧面。较矮的收纳盒容不下很高的斜面；实心外伸在外壁处最高可升到其顶面下方 0.6 mm。{{ui:prop.gridfinityOverhangSolid}} 让外伸部分成为实心，并把内部、隔间和隔板留在网格上；有唇边时，它的平整顶面与唇边顶部齐平，唇边的锐边削去 0.05 mm 与之相接。完全打开的一侧在实心外伸处同样保持敞开，底一直延伸到外形边缘；而部分开口只切在收纳盒自身的壁上，外伸会把它封住；外伸那几行下方的提示会说明这一点。叠放在带外伸的收纳盒上的收纳盒只在没有外伸的几侧被卡住；{{ui:prop.gridfinityOverhangLipOnGrid}} 把唇边留在网格上，这样普通收纳盒就能像叠在其他收纳盒上一样叠在它上面，同时让外伸部分成为实心，顶面平整，与唇边根部齐平，因此开启时 {{ui:prop.gridfinityOverhangSolid}} 显示为灰色。外伸不属于 Gridfinity 规范。
 
+## Skådis 挂件
+
+针对 IKEA Skådis 洞洞板，Layerling 可以生成通过背扣挂入板孔的各类配件：挂钩、收纳盒与置物架、笔筒与挂环、多孔工具条以及配合测试片。你可以在形状库的 {{ui:library.section.systems}} 分类下找到 {{ui:shape.wallGenerator}}，点击即可打开生成器窗口。
+
+顶部点击 {{ui:wallGen.change}} 可从目录中选择零件：内置 {{ui:wallGen.preset.parts-bin}}、{{ui:wallGen.preset.pen-cup}}、{{ui:wallGen.preset.bit-bar}} 等 30 种预设，支持搜索以及按 {{ui:wallGen.category.haken}}、{{ui:wallGen.category.behaelter}}、{{ui:wallGen.category.koecher}}、{{ui:wallGen.category.leisten}} 和 {{ui:wallGen.category.kalibrierung}} 分类筛选。下方是主要尺寸，较少改动的首选项折叠在 {{ui:toolSidebar.advanced}} 中。每次修改都会立即检查：不合理的数值会标红并在下方给出修改提示；只要仍有红字错误就不会生成模型，而超出打印热床等黄色提醒不会阻止生成。
+
+挂扣排布在零件背面，对应洞洞板每列一个，并随板孔隔列上下错开 20 mm；背板足够高时还会在下方增加防晃动短销。在 {{ui:wallGen.section.wall}} 中可调节 {{ui:wallGen.param.fit}}，即挂扣相对板孔收窄的间隙。IKEA 并未公布洞洞板官方图纸，尺寸来自社区实测，因此建议先点击 {{ui:wallGen.printFitTest}} 打印五片 0.10–0.30 mm 间隙的小样片：掰开后逐一试插你的洞洞板，选出无需硬塞又不晃动的最小数值，Layerling 会在当前浏览器中记住该设置。
+
+{{ui:wallGen.view.wall}} 会在场景中连同一小块洞洞板预览挂墙效果，{{ui:wallGen.view.print}} 则按实际打印朝向平放在热床上，并在下方说明打印方向和支撑建议。收纳盒与封底笔筒可以开启 {{ui:wallGen.param.magnets}}，在底板内预留磁铁腔并提示暂停打印的层高；{{ui:wallGen.param.labelSlot}} 则可在正面添加纸条插框或凸起文字。
+
+点击 {{ui:wallGen.insert}} 会将打印朝向的零件作为新实体放入工作台中央；点击 STL 或 3MF 可直接导出切片文件，文件名自动包含零件名称与外尺寸。这些挂件非 IKEA 制造，亦与 IKEA 无任何关联。
+
 ## 铰链
 
 {{ui:shape.hinge}} 一次打印成型，之后可以活动（打印即组装）：两片叶片平摊在平台上，中间沿一根轴交替排列铰链节。销属于后片，并带间隙穿过前片的铰链节。你设置 {{ui:prop.hingeLength}}、{{ui:prop.hingeOpenWidth}} 和 {{ui:prop.hingeKnuckleDiameter}}，还有 {{ui:prop.hingeKnuckles}} 的数量（奇数，这样销两端都被固定）、{{ui:prop.hingePinDiameter}} 和 {{ui:prop.hingeLeafThickness}}。

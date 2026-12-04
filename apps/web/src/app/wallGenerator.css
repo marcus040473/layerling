@@ -1,0 +1,218 @@
+/* The wall part generator's window (apps/web/src/generators/ui): the parts it has beyond the editor's tool panels. */
+
+.wallgen-panel .wallgen-field {
+  display: grid;
+  gap: 3px;
+}
+
+.wallgen-panel .wallgen-field-help {
+  color: #77706a;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.wallgen-panel .wallgen-field-error {
+  color: #c4312b;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.wallgen-panel .wallgen-field.invalid input[type="text"],
+.wallgen-panel .wallgen-field.invalid input:not([type]) {
+  border-color: #c4312b;
+  box-shadow: 0 0 0 1px #c4312b inset;
+}
+
+.wallgen-panel .wallgen-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.wallgen-panel .wallgen-step {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #ddd5c8;
+  border-radius: 5px;
+  background: #fff;
+  color: #4a4440;
+  cursor: pointer;
+}
+
+.wallgen-panel .wallgen-step:hover:not(:disabled) {
+  border-color: #dd7906;
+}
+
+.wallgen-panel .wallgen-text input {
+  width: 100%;
+}
+
+.wallgen-panel .wallgen-current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wallgen-panel .wallgen-current > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wallgen-panel .wallgen-current span,
+.wallgen-panel .wallgen-wall-tile span {
+  color: #77706a;
+  font-size: 12px;
+}
+
+.wallgen-panel .wallgen-current .secondary,
+.wallgen-panel .wallgen-back,
+.wallgen-panel .wallgen-link {
+  flex: none;
+  border: 1px solid #ddd5c8;
+  border-radius: 6px;
+  background: #fff;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.wallgen-panel .wallgen-link {
+  justify-self: start;
+  border: none;
+  background: none;
+  padding: 2px 0;
+  color: #b25f00;
+  text-decoration: underline;
+}
+
+.wallgen-panel .wallgen-wall-tile {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid #dd7906;
+  border-radius: 8px;
+  background: #fff8ef;
+}
+
+.wallgen-panel .wallgen-hints {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  color: #4a4440;
+  font-size: 12.5px;
+}
+
+.wallgen-panel .wallgen-issues {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+
+.wallgen-panel .wallgen-issues li {
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.wallgen-panel .wallgen-issues li.warning {
+  background: #fff6db;
+  color: #6b5200;
+}
+
+.wallgen-panel .wallgen-issues li.error {
+  background: #fde8e7;
+  color: #a12620;
+}
+
+.wallgen-panel .wallgen-footer {
+  flex-wrap: wrap;
+}
+
+.wallgen-panel .wallgen-footer .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wallgen-panel .wallgen-disclaimer {
+  display: block;
+  margin-top: 8px;
+  color: #8a837c;
+  font-size: 11px;
+}
+
+.wallgen-panel .wallgen-picker {
+  display: grid;
+  gap: 10px;
+}
+
+.wallgen-panel .wallgen-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+}
+
+.wallgen-panel .wallgen-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid #ddd5c8;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.wallgen-panel .wallgen-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+}
+
+.wallgen-panel .wallgen-tabs {
+  flex-wrap: wrap;
+}
+
+.wallgen-panel .wallgen-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallgen-panel .wallgen-list button {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #eee7da;
+  border-radius: 7px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wallgen-panel .wallgen-list button span {
+  color: #77706a;
+  font-size: 12px;
+}
+
+.wallgen-panel .wallgen-list button:hover,
+.wallgen-panel .wallgen-list button.active {
+  border-color: #dd7906;
+  background: #fff8ef;
+}
+
+.wallgen-panel .wallgen-empty {
+  color: #77706a;
+  font-size: 12.5px;
+}
