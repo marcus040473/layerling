@@ -123,10 +123,10 @@ describe("Skådis hook (Discussion #1427)", () => {
     }
   });
 
-  it("comes from the library under systems, with its own guide section", () => {
+  it("comes from the library under Wall-System, with its own guide section", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.id === "skadis");
     expect(asset?.kind).toBe("skadis");
-    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "systems")?.shapes).toContain("skadis");
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "wallSystem")?.shapes).toContain("skadis");
     const shape = makeShapeFromAsset(asset!, { x: 0, z: 0 });
     expect(shape.width).toBe(30);
     expect(shape.height).toBe(30);
@@ -253,7 +253,9 @@ describe("Skådis bin, cup and board", () => {
   it("comes from the library right after the hook, each part in its own size and with more hooks the bigger it is", () => {
     const ids = libraryShapeAssets.map((asset) => asset.id);
     expect(ids.slice(ids.indexOf("skadis"), ids.indexOf("skadis") + 4)).toEqual(["skadis", "skadisBin", "skadisCup", "skadisBoard"]);
-    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "systems")?.shapes).toEqual(expect.arrayContaining(["skadisBin", "skadisCup", "skadisBoard"]));
+    // The hook, the box, the cup and the board have a section of their own, Wall-System, and nothing else is in it.
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "wallSystem")?.shapes).toEqual(["skadis", "skadisBin", "skadisCup", "skadisBoard"]);
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "systems")?.shapes).not.toEqual(expect.arrayContaining(["skadis"]));
     const make = (id: string) => makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === id)!, { x: 0, z: 0 });
     const bin = make("skadisBin");
     expect(bin).toMatchObject({ kind: "skadis", skadisPart: "bin", width: 80, height: 50, skadisWall: 2, skadisFloor: 2, skadisCornerRadius: 5 });

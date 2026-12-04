@@ -331,7 +331,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "finishingWasher", name: "Finishing Washer", src: "assets/editor/shape-icons-gray/finishingWasher.png", menuIcon: "assets/editor/shape-icons-gray/finishingWasher.png", kind: "finishingWasher", color: "#9aa4ae" },
   { id: "spring", name: "Spring", src: "assets/editor/shape-icons-gray/spring.png", menuIcon: "assets/editor/shape-icons-gray/spring.png", kind: "spring", color: "#18b99a" },
   { id: "gridfinity", name: "Gridfinity", src: "assets/editor/shape-icons-gray/gridfinity.png", menuIcon: "assets/editor/shape-icons-gray/gridfinity.png", kind: "gridfinity", color: "#4f7fa8" },
-  { id: "skadis", name: "Skådis hook", src: "assets/editor/shape-icons-gray/skadis.svg", menuIcon: "assets/editor/shape-icons-gray/skadis.svg", kind: "skadis", color: "#5f7f9a" },
+  { id: "skadis", name: "Nordic Hook", src: "assets/editor/shape-icons-gray/skadis.svg", menuIcon: "assets/editor/shape-icons-gray/skadis.svg", kind: "skadis", color: "#5f7f9a" },
   { id: "gear", name: "Gear", src: "assets/editor/gear-types/spur.png", menuIcon: "assets/editor/gear-types/spur.png", kind: "gear", color: "#6f7f8d" },
   { id: "hirth", name: "Hirth Joint", src: "assets/editor/shape-icons-gray/hirth.png", menuIcon: "assets/editor/shape-icons-gray/hirth.png", kind: "hirth", color: "#7d8f9e" },
   { id: "pulley", name: "GT2 Pulley", src: "assets/editor/shape-icons-gray/pulley.png", menuIcon: "assets/editor/shape-icons-gray/pulley.png", kind: "pulley", color: "#8a96a3" },
@@ -526,7 +526,7 @@ const VASE_ASSET_PURPOSES: Record<string, string> = { planter: "topf", lampshade
  */
 export const skadisBinAsset: ToolbarShapeAsset = {
   id: "skadisBin",
-  name: "Skådis bin",
+  name: "Nordic Box",
   src: "assets/editor/shape-icons-gray/skadisBin.png",
   menuIcon: "assets/editor/shape-icons-gray/skadisBin.png",
   kind: "skadis",
@@ -534,7 +534,7 @@ export const skadisBinAsset: ToolbarShapeAsset = {
 };
 export const skadisCupAsset: ToolbarShapeAsset = {
   id: "skadisCup",
-  name: "Skådis cup",
+  name: "Nordic Cup",
   src: "assets/editor/shape-icons-gray/skadisCup.png",
   menuIcon: "assets/editor/shape-icons-gray/skadisCup.png",
   kind: "skadis",
@@ -542,7 +542,7 @@ export const skadisCupAsset: ToolbarShapeAsset = {
 };
 export const skadisBoardAsset: ToolbarShapeAsset = {
   id: "skadisBoard",
-  name: "Skådis pegboard",
+  name: "Nordic Board",
   src: "assets/editor/shape-icons-gray/skadisBoard.png",
   menuIcon: "assets/editor/shape-icons-gray/skadisBoard.png",
   kind: "skadis",
