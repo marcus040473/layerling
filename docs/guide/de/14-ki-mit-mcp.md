@@ -99,7 +99,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_shape_settings` | nennt die Einstellungen einer oder mehrerer Formarten mit Einheiten und Grenzen; die KI schlägt sie nach, bevor sie sie setzt |
 | `layerling_create_shape` | legt eine Form an: Quader, Zylinder, Text (auch gebogen), Gewinde, Zahnrad, Skizzenkörper und alle anderen |
 | `layerling_import_file` | importiert eine Datei wie das Importfenster, eine farbige OBJ oder 3MF als ein Körper je Farbe, eine 3MF mit mehreren Objekten als ein Körper je Objekt |
-| `layerling_add_font` | fügt eine eigene Schrift für Text hinzu, aus einer TrueType-, OpenType- oder WOFF-Datei; sie bleibt im Browser, ein Entwurf behält nur die benutzten Buchstaben |
+| `layerling_add_font` | fügt eine eigene Schrift für Text hinzu, aus einer TrueType-, OpenType- oder WOFF-Datei; sie bleibt im Browser, ein Entwurf behält nur A bis Z, a bis z und die übrigen benutzten Buchstaben |
 | `layerling_list_fonts` | listet die mitgelieferten und die eigenen Schriften, mit Id und Name |
 | `layerling_import_mesh` | bringt ein Dreiecksnetz in den Entwurf |
 | `layerling_update_object` | ändert Maße, Lage, Farbe, Name, Körper oder Aussparung und alles, was die Form sonst ausmacht, bei einem Text auch die Buchstabenkante |
@@ -151,6 +151,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_create_tool_insert` | baut eine Einlage mit passenden Mulden für Werkzeuge, wie {{ui:shape.toolInsert}} in der Formenbibliothek - aus einem Foto der Werkzeuge auf einem Blatt Papier (A4, Letter und andere Formate, oder mit angegebenen Ecken des Blatts) oder aus einer SVG-Zeichnung, mit Platz rundum, Tiefe der Mulden, Boden, Griffmulden, und als Block für Kiste oder Schublade oder als Gridfinity-Behälter |
 | `layerling_create_sbc_board` | setzt eine SBC-Platine in echter Größe, wie {{ui:shape.sbcBoard}} in der Formenbibliothek - Raspberry Pi 5, 4, 3 B+, Zero 2 W oder BIGTREETECH Pi, mit Löchern und Anschlüssen, dem Spiel um die Randanschlüsse, der Position und als Aussparung für ein Gehäuse |
 | `layerling_create_fan` | setzt einen Lüfter in echter Größe, wie {{ui:shape.fan}} in der Formenbibliothek - den 5015-Radiallüfter oder den 30 x 10 Axiallüfter; Einlass, Auslass und Schraubenlöcher können hinausreichen, um eine Wand zu durchschneiden |
+| `layerling_create_folding_handle` | setzt einen Klappgriff, wie {{ui:shape.foldingHandle}} in der Formenbibliothek: mit Lagern und Stiften fertig gedruckt, auf einer Fläche oder versenkt in einer eigenen Mulde |
 | `layerling_reference_image` | legt ein Referenzbild aus einem Bild an wie {{ui:import.referenceImage}} oder verschiebt, dreht, kalibriert (zwei Punkte des Bildes und ihr wirklicher Abstand), blendet oder sperrt eines - eine Hilfe, die nie exportiert oder gedruckt wird; `trace` macht aus dem dunklen oder hellen Teil einen Skizzenkörper, der darauf steht |
 | `layerling_measure_section` | misst auf einer Schnittebene zwischen zwei Punkten, die am Umriss einrasten – Wandstärken, Spalte, Passungen |
 | `layerling_show_overhangs` | schaltet die Überhang-Schraffur ein oder aus, setzt den Winkel und nennt je Körper die Fläche, die Stützen bräuchte |

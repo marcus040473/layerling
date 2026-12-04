@@ -26,6 +26,18 @@ A kezdőlapon a {{ui:dashboard.backupAll}} az összes tervet egyetlen ZIP-fájlb
 
 Bővebben: [Korábbi változatok](chapter:files-and-saving#korabbi-valtozatok)
 
+### Hogyan menthetek mappába iPhone-on vagy iPaden?
+
+iPhone-on és iPaden a(z) {{ui:dashboard.backupAll}} a ZIP-fájlt a megosztás menünek adja át. Ott válaszd a „Mentés a Fájlokba” lehetőséget és egy mappát, például az iPaden vagy az iCloud Drive-on. Ha a csomagolás tovább tart, a menüt csak az üzenetben a(z) {{ui:status.backupShareNow}} gombra koppintás nyitja meg, mert a Safari ehhez friss koppintást kér. Ha mentés nélkül bezárod a menüt, az üzenet felajánlja: {{ui:status.saveAsDownload}}. Letöltésként a Safari megkérdezi, letöltse-e a fájlt „a layerling.com-on”; ez azt jelenti: a layerling.com-ról.
+
+Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backing-up-and-passing-on)
+
+### A Dropbox fájljai hiányoznak a layerlingben iPaden. Mit tegyek?
+
+A layerling csak azt látja, amit a Fájlok app mutat, mert az iPad fájlablaka a rendszeré. Ha ott hiányoznak mappák vagy fájlok, bár a Dropbox app mutatja őket, nyisd meg a Dropboxot az iPaden, menj az Account → Settings → Files menübe, és válaszd a „Convert all to classic integration” lehetőséget. Ezután nyisd meg a Fájlok appot, és nézd meg újra a Dropboxot.
+
+Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Mely biztonsági ZIP-fájlokat kell megtartanom?
 
 A(z) {{ui:dashboard.backupAll}} minden ZIP-je az adott pillanatban tartalmazza a böngésző összes tervét, a mappáikkal és a saját alakzataiddal együtt, így a legújabb egymagában mindent visszahoz. A régebbi ZIP-ekre csak egy azóta törölt tervhez vagy egy terv korábbi állapotához van szükség. Bőven elég az utolsó néhányat és havonta egyet megtartani.
@@ -66,7 +78,7 @@ Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#bizto
 
 ### Van letölthető alkalmazás?
 
-A layerling a böngészőből telepíthető: ekkor saját ikonja és ablaka van, és hálózat nélkül is elindul. Letölthető telepítőprogram nincs, és az eredeti csak a layerling.com-on található. **Ne tölts le és ne futtass „layerling” telepítőt semmilyen más oldalról:** nem a layerlingtől származik, és kártevőt tartalmazhat. Saját példány futtatásához Windowshoz gyors indítás, valamint Docker-image áll rendelkezésre.
+A layerling a böngészőből telepíthető: ekkor saját ikonja és ablaka van, és hálózat nélkül is elindul. Letölthető telepítőprogram nincs, és nem is lesz sem Windowshoz, macOS-hez, iOS-hez, iPadOS-hez, Linuxhoz, sem más rendszerhez: a böngészős változat már szinte minden platformon fut, minden rendszerhez minden frissítésnél újra kellene építeni egy változatot, ez pénzbe kerül, az Apple-eszközökre szánt alkalmazások pedig csak Apple-eszközön építhetők. Az ilyen változatok sem teljesítményben, sem biztonságban, sem másban nem hoznának előnyt, inkább az ellenkezőjét: többletterhet hoznának magukkal, mert mindegyiknek saját webszervert kellene mellékelnie. Az eredeti csak a layerling.com-on található. **Ne tölts le és ne futtass „layerling” telepítőt semmilyen rendszerhez semmilyen más oldalról:** nem a layerlingtől származik, és kártevőt tartalmazhat. A biztonság kedvéért a layerlinget mindig csak a layerling.com-ról szerezd be. Saját példány futtatásához Windowshoz gyors indítás, valamint Docker-image áll rendelkezésre.
 
 Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-alkalmazaskent) és [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
@@ -271,6 +283,12 @@ Bővebben: [Test készítése belőle](chapter:sketches#test-keszitese-belole)
 Az STL, az OBJ és a 3MF csak háromszögeket hoz magával, az éleszközök pedig legfeljebb 4 000 háromszögből álló hálókon működnek. A {{ui:editor.tool.makeExact}} egy műszaki alkatrészből valódi CAD-testet készít, amelyen egy furatnak egyetlen kerek pereme van, amelyet a lekerekítés követni tud. A STEP-fájl eleve pontos geometriát hoz.
 
 Bővebben: [Importált háló pontossá tétele](chapter:files-and-saving#importalt-halo-pontossa-tetele)
+
+### Miért vannak a körminta másolatai ilyen messze egymástól?
+
+A körminta a másolatokat egy középpont körül forgatja, és a darab távolsága ettől a ponttól a sugár. Ha nem adsz meg forgatási pontot, a középpont a lap közepe. A középtől távol álló darab ezért nagy kört kap. Szoros gyűrűhöz állítsd a minta {{ui:array.centerX}} és {{ui:array.centerY}} mezőjét a darab saját helyére, vagy a minta megnyitása előtt kattints a darab egy lapjára a {{ui:editor.tool.rotationPivot}} paranccsal.
+
+Továbbiak: [Ismétlés: sor és kör](chapter:select-and-arrange#ismetles-sor-es-koer)
 
 ## Csoportok, lyukak és méretek
 

@@ -26,6 +26,18 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 Mere: [Tidligere versioner](chapter:files-and-saving#tidligere-versioner)
 
+### Hvordan sikkerhedskopierer jeg til en mappe på iPhone eller iPad?
+
+På iPhone og iPad giver {{ui:dashboard.backupAll}} ZIP-filen videre til delingsmenuen. Vælg "Gem i Filer" dér og en mappe, for eksempel på iPad'en eller i iCloud Drive. Tager pakningen længere tid, åbner først et tryk på {{ui:status.backupShareNow}} i beskeden menuen, for Safari kræver et nyt tryk til det. Lukker du menuen uden at gemme, tilbyder beskeden {{ui:status.saveAsDownload}}. Som download spørger Safari, om filen skal hentes "på layerling.com"; det betyder: fra layerling.com.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Filer fra Dropbox mangler i layerling på en iPad. Hvad gør jeg?
+
+layerling ser kun det, appen Filer viser, fordi filvinduet på en iPad er systemets. Mangler der mapper eller filer dér, selv om Dropbox-appen viser dem, så åbn Dropbox på iPad'en, gå til Account → Settings → Files og vælg „Convert all to classic integration“. Åbn derefter Filer og se på Dropbox igen.
+
+Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Hvilke backup-ZIP-filer skal jeg gemme?
 
 Hver ZIP fra {{ui:dashboard.backupAll}} indeholder alle denne browsers designs på det tidspunkt, med deres mapper og dine egne former, så den nyeste alene henter det hele tilbage. Ældre ZIP-filer skal du kun bruge til et design, du har slettet siden, eller til en ældre udgave af et design. Det rækker rigeligt at gemme de seneste par stykker og én om måneden.
@@ -66,7 +78,7 @@ Mere: [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopie
 
 ### Er der en app, jeg kan downloade?
 
-layerling installeres fra browseren: så får det sit eget ikon og vindue og starter uden netværk. Der er intet installationsprogram at downloade, og originalen findes kun på layerling.com. **Download eller kør ikke et "layerling"-installationsprogram fra et andet websted:** det kommer ikke fra layerling og kan indeholde malware. Vil du køre din egen kopi, er der en hurtig start til Windows og et Docker-image.
+layerling installeres fra browseren: så får det sit eget ikon og vindue og starter uden netværk. Der er intet installationsprogram at downloade, og der kommer heller ikke et til Windows, macOS, iOS, iPadOS, Linux eller noget andet system: browserversionen kører allerede på næsten alle platforme, en version til hvert system skulle bygges forfra ved hver opdatering og koster penge, og apps til Apple-enheder kan kun bygges på Apple-enheder. Sådanne versioner ville ikke give nogen fordel i hastighed, sikkerhed eller andet, snarere det modsatte: de ville medføre ekstra ballast, fordi hver af dem skulle levere sin egen webserver. Originalen findes kun på layerling.com. **Download eller kør ikke et "layerling"-installationsprogram til noget system fra et andet websted:** det kommer ikke fra layerling og kan indeholde malware. For at være på den sikre side skal du altid kun hente layerling fra layerling.com. Vil du køre din egen kopi, er der en hurtig start til Windows og et Docker-image.
 
 Mere: [Installér som app](chapter:offline-and-install#installer-som-app) og [Kør det selv](chapter:offline-and-install#k-r-det-selv)
 
@@ -140,7 +152,7 @@ Mere: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Hvordan får min egen kopi opdateringer?
 
-Starter du den med genvejen "Start layerling", henter den den nyeste version, hver gang den starter, MCP-serveren med. Er den startet på en anden måde, for eksempel af AI'en med `npm run dev`, forbliver den, som den er: start den fremover med genvejen, eller bed AI'en om at opdatere layerling (`git pull` og `npm install`) og starte den igen. Genstart bagefter også AI-klienten, så den ser nye værktøjer. Kører layerling stadig, åbner genvejen det bare igen: luk først vinduet "layerling server". Vinduet, som genvejen åbner, fortæller, om det opdaterede, eller hvorfor det sprang opdateringen over, for eksempel fordi filer i mappen er ændret. Du skal ikke bruge zip-filen fra udgivelsesnoterne.
+Starter du den med genvejen "Start layerling", henter den den nyeste version, hver gang den starter, MCP-serveren med. Er den startet på en anden måde, for eksempel af AI'en med `npm run dev`, forbliver den, som den er: start den fremover med genvejen, eller bed AI'en om at opdatere layerling (`git pull` og `npm install`) og starte den igen. Genstart bagefter også AI-klienten, så den ser nye værktøjer. Kører layerling stadig, åbner genvejen det bare igen: luk først vinduet "layerling server". Vinduet, som genvejen åbner, fortæller, om det opdaterede, eller hvorfor det sprang opdateringen over, for eksempel fordi filer i mappen er ændret. Vil du beholde versionen og springe opdateringen over, så opret en tom fil med navnet no-update.txt i layerling-mappen; slet den, så kommer opdateringerne igen. Du skal ikke bruge zip-filen fra udgivelsesnoterne.
 
 Mere: [Opsætning](chapter:ai-with-mcp#ops-tning)
 
@@ -271,6 +283,12 @@ Mere: [Lav en form af det](chapter:sketches#lav-en-form-af-det)
 STL, OBJ og 3MF indeholder kun trekanter, og kantværktøjerne virker på mesh med op til 4.000 trekanter. {{ui:editor.tool.makeExact}} gør en teknisk del til et rigtigt CAD-legeme, hvor en boring har én rund kant, som en runding kan følge. En STEP-fil har eksakt geometri fra begyndelsen.
 
 Mere: [Gør et importeret mesh eksakt](chapter:files-and-saving#g-r-et-importeret-mesh-eksakt)
+
+### Hvorfor ligger kopierne i et cirkelmønster så langt fra hinanden?
+
+Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til centrum er radius. Har du ikke sat et rotationspunkt, er centrum midten af pladen. En del uden for midten får derfor en stor cirkel. For en tæt ring sætter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til delens egen position, eller du klikker på en flade af delen med {{ui:editor.tool.rotationPivot}}, før du åbner mønsteret.
+
+Mere: [Mønstre: række og cirkel](chapter:select-and-arrange#m-nstre-r-kke-og-cirkel)
 
 ## Grupper, huller og størrelser
 

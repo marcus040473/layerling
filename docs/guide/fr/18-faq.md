@@ -26,6 +26,18 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 Pour en savoir plus : [Versions précédentes](chapter:files-and-saving#versions-precedentes)
 
+### Comment sauvegarder dans un dossier sur iPhone ou iPad ?
+
+Sur iPhone et iPad, {{ui:dashboard.backupAll}} transmet le fichier ZIP au menu de partage. Choisissez-y « Enregistrer dans Fichiers » et un dossier, par exemple sur l'iPad ou dans iCloud Drive. Si l'emballage prend plus de temps, un toucher sur {{ui:status.backupShareNow}} dans le message ouvre le menu, car Safari exige pour cela un toucher récent. Si vous fermez le menu sans enregistrer, le message propose {{ui:status.saveAsDownload}}. En téléchargement, Safari demande s'il faut télécharger le fichier « sur layerling.com » ; cela signifie : depuis layerling.com.
+
+Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Les fichiers de Dropbox manquent dans layerling sur un iPad. Que faire ?
+
+layerling ne voit que ce que l'app Fichiers affiche, car la fenêtre de fichiers d'un iPad est celle du système. Si des dossiers ou des fichiers y manquent alors que l'app Dropbox les montre, ouvrez Dropbox sur l'iPad, allez dans Account → Settings → Files et choisissez « Convert all to classic integration ». Ouvrez ensuite Fichiers et regardez Dropbox de nouveau.
+
+Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Quels ZIP de sauvegarde dois-je garder ?
 
 Chaque ZIP de {{ui:dashboard.backupAll}} contient toutes les créations de ce navigateur à ce moment-là, avec leurs dossiers et vos formes personnelles : le plus récent suffit donc à tout récupérer. Les ZIP plus anciens ne servent que pour une création supprimée depuis ou pour un état antérieur d'une création. Garder les derniers et un par mois suffit largement.
@@ -66,7 +78,7 @@ Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauv
 
 ### Y a-t-il une application à télécharger ?
 
-layerling s'installe depuis le navigateur : il a alors sa propre icône et sa propre fenêtre, et démarre sans réseau. Il n'y a pas de programme d'installation à télécharger, et l'original se trouve uniquement sur layerling.com. **Ne téléchargez et n'exécutez aucun programme d'installation « layerling » provenant d'un autre site :** il ne vient pas de layerling et peut contenir un logiciel malveillant. Pour faire tourner votre propre copie, il existe un démarrage rapide pour Windows et une image Docker.
+layerling s'installe depuis le navigateur : il a alors sa propre icône et sa propre fenêtre, et démarre sans réseau. Il n'y a pas de programme d'installation à télécharger, et il n'y en aura pas non plus pour Windows, macOS, iOS, iPadOS, Linux ni aucun autre système : la version du navigateur fonctionne déjà sur presque toutes les plateformes, il faudrait reconstruire une version pour chaque système à chaque mise à jour, cela coûte de l'argent, et les applications pour les appareils Apple ne peuvent être construites que sur du matériel Apple. De telles versions n'apporteraient aucun avantage en matière de performances, de sécurité ou autre, plutôt le contraire : elles apporteraient un surcroît de lest, car chacune devrait embarquer son propre serveur web. L'original se trouve uniquement sur layerling.com. **Ne téléchargez et n'exécutez aucun programme d'installation « layerling », pour quelque système que ce soit, provenant d'un autre site :** il ne vient pas de layerling et peut contenir un logiciel malveillant. Pour être sûr, procurez-vous layerling toujours et uniquement sur layerling.com. Pour faire tourner votre propre copie, il existe un démarrage rapide pour Windows et une image Docker.
 
 Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-install#installation-en-tant-qu-application) et [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
 
@@ -140,7 +152,7 @@ Pour en savoir plus : [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Comment ma propre copie reçoit-elle les mises à jour ?
 
-Si vous la lancez avec le raccourci « Start layerling », elle récupère la dernière version à chaque démarrage, serveur MCP compris. Si elle a été lancée autrement, par exemple par l'IA avec `npm run dev`, elle reste telle quelle : lancez-la désormais avec le raccourci, ou demandez à l'IA de mettre layerling à jour (`git pull` et `npm install`) et de le relancer. Relancez ensuite aussi le client IA pour qu'il voie les nouveaux outils. Tant que layerling tourne encore, le raccourci ne fait que le rouvrir : fermez d'abord la fenêtre « layerling server ». La fenêtre qu'ouvre le raccourci indique s'il a fait la mise à jour ou pourquoi il l'a sautée, par exemple parce que des fichiers du dossier ont été modifiés. Vous n'avez pas besoin du zip des notes de version.
+Si vous la lancez avec le raccourci « Start layerling », elle récupère la dernière version à chaque démarrage, serveur MCP compris. Si elle a été lancée autrement, par exemple par l'IA avec `npm run dev`, elle reste telle quelle : lancez-la désormais avec le raccourci, ou demandez à l'IA de mettre layerling à jour (`git pull` et `npm install`) et de le relancer. Relancez ensuite aussi le client IA pour qu'il voie les nouveaux outils. Tant que layerling tourne encore, le raccourci ne fait que le rouvrir : fermez d'abord la fenêtre « layerling server ». La fenêtre qu'ouvre le raccourci indique s'il a fait la mise à jour ou pourquoi il l'a sautée, par exemple parce que des fichiers du dossier ont été modifiés. Pour garder la version telle quelle et ne pas mettre à jour, créez dans le dossier layerling un fichier vide nommé no-update.txt ; supprimez-le pour retrouver les mises à jour. Vous n'avez pas besoin du zip des notes de version.
 
 Pour en savoir plus : [Configuration](chapter:ai-with-mcp#configuration)
 
@@ -271,6 +283,12 @@ Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
 STL, OBJ et 3MF n'apportent que des triangles, et les outils d'arêtes travaillent sur des maillages de 4 000 triangles au maximum. {{ui:editor.tool.makeExact}} transforme une pièce technique en un vrai corps CAO, sur lequel un perçage a un seul bord rond qu'un congé peut suivre. Un fichier STEP apporte une géométrie exacte dès le départ.
 
 Pour en savoir plus : [Rendre exact un maillage importé](chapter:files-and-saving#rendre-exact-un-maillage-importe)
+
+### Pourquoi les copies d'un modèle circulaire sont-elles si éloignées ?
+
+Un modèle circulaire fait tourner les copies autour d'un centre, et la distance entre la pièce et ce centre est le rayon. Si vous ne définissez pas de pivot de rotation, le centre est le milieu du plateau. Une pièce éloignée du milieu obtient donc un grand cercle. Pour un anneau serré, mettez {{ui:array.centerX}} et {{ui:array.centerY}} du modèle sur la position de la pièce elle-même, ou cliquez sur une face de la pièce avec {{ui:editor.tool.rotationPivot}} avant d'ouvrir le modèle.
+
+Plus : [Modèles : rangée et cercle](chapter:select-and-arrange#modeles-rangee-et-cercle)
 
 ## Groupes, trous et dimensions
 
