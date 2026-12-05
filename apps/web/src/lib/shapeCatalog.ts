@@ -162,7 +162,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
-import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisWall, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisWall, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -845,7 +845,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
     };
   }
   if (kind === "skadis") {
-    return { skadisClearance: DEFAULT_SKADIS_CLEARANCE };
+    return { skadisClearance: DEFAULT_SKADIS_CLEARANCE, skadisFillet: DEFAULT_SKADIS_FILLET, skadisRound: 0 };
   }
   if (kind === "honeycomb") {
     return {
@@ -1183,6 +1183,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     dovetailNeckWidth: shape.dovetailNeckWidth,
     dovetailClearance: shape.dovetailClearance,
     skadisClearance: shape.skadisClearance,
+    skadisFillet: shape.skadisFillet,
+    skadisRound: shape.skadisRound,
     skadisWall: shape.skadisWall,
     skadisFloor: shape.skadisFloor,
     skadisCornerRadius: shape.skadisCornerRadius,
@@ -1736,6 +1738,8 @@ export function makeShapeFromAsset(
     dovetailNeckWidth: asset.kind === "dovetail" ? normalizeDovetailNeckWidth(customization.dovetailNeckWidth, width) : undefined,
     dovetailClearance: asset.kind === "dovetail" ? normalizeDovetailClearance(customization.dovetailClearance ?? DEFAULT_DOVETAIL_CLEARANCE) : undefined,
     skadisClearance: asset.kind === "skadis" ? normalizeSkadisClearance(customization.skadisClearance) : undefined,
+    skadisFillet: asset.kind === "skadis" && skadisPart !== "board" ? normalizeSkadisFillet(customization.skadisFillet ?? DEFAULT_SKADIS_FILLET, customization.skadisClearance) : undefined,
+    skadisRound: asset.kind === "skadis" && skadisPart !== "board" && (customization.skadisRound ?? 0) > 0 ? normalizeSkadisRound(customization.skadisRound, customization.skadisClearance) : undefined,
     skadisPart: skadisPart && skadisPart !== "hook" ? skadisPart : undefined,
     skadisWall: skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisWall(customization.skadisWall) : undefined,
     skadisFloor: skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisFloor(customization.skadisFloor, skadisPart) : undefined,

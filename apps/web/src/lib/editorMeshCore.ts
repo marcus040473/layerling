@@ -716,6 +716,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         depth,
         height,
         skadisClearance: shape.skadisClearance,
+        skadisFillet: shape.skadisFillet,
+        skadisRound: shape.skadisRound,
         skadisPart: shape.skadisPart,
         skadisWall: shape.skadisWall,
         skadisFloor: shape.skadisFloor,

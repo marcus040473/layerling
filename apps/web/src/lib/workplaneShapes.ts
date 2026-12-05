@@ -1007,6 +1007,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.dovetailNeckWidth === b.dovetailNeckWidth &&
     a.dovetailClearance === b.dovetailClearance &&
     a.skadisClearance === b.skadisClearance &&
+    a.skadisFillet === b.skadisFillet &&
+    a.skadisRound === b.skadisRound &&
     a.skadisPart === b.skadisPart &&
     a.skadisWall === b.skadisWall &&
     a.skadisFloor === b.skadisFloor &&

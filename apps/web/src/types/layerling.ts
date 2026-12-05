@@ -477,6 +477,10 @@ export type ShapeCustomization = {
   dovetailClearance?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
+  /** Skådis hook, bin and cup: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
+  skadisFillet?: number;
+  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs and of the visible edges of its body; 0 or missing for sharp ones. */
+  skadisRound?: number;
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, or the pegboard itself.
@@ -1618,6 +1622,10 @@ export type WorkplaneShape = {
   dovetailClearance?: number;
   /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
   skadisClearance?: number;
+  /** Skådis hook, bin and cup: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
+  skadisFillet?: number;
+  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs and of the visible edges of its body; 0 or missing for sharp ones. */
+  skadisRound?: number;
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, or the pegboard itself.

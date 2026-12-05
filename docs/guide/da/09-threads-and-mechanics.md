@@ -230,6 +230,10 @@ Linjen under indstillingerne viser den færdige størrelse. {{ui:toolInsert.ok}}
 
 {{ui:shape.skadis}} (formbiblioteket, under {{ui:library.section.wallSystem}}) hænger ting op på en hulplade. Den står, som den hænger på væggen: en plade med kroge på bagsiden, der går ind i tavlens slidser, 5 × 15 mm i et net på 40 mm, i en tavle på ca. 5 mm. Bredde og højde er pladens. Øverst løber en række kroge med 40 mm imellem, så mange som bredden rummer: 30 mm giver én krog, 80 mm to. For hver 40 mm længere nede, så langt pladen rækker, kommer en række tapper, så den ikke vipper. {{ui:prop.skadisPlate}} bestemmer, hvor tyk pladen er, og {{ui:prop.skadisClearance}} frirummet pr. side i slidserne, 0,2 mm, medmindre du ændrer det: større, hvis krogen er svær at hænge i, mindre, hvis den vipper.
 
+{{ui:prop.skadisFillet}} afrunder inderhjørnet over hver krog og tap, hvor den går ud af pladen, så en belastning på pladen ikke trækker i et skarpt hak; en ny krog har 1 mm. Kun oversiden afrundes: undersiden hviler på slidsens kant, og læben ligger mod bagsiden af tavlen, så de forbliver skarpe. Afrundingen går ind i slidsen sammen med krogen, så den er højst 2 mm og mindre med lidt spillerum, for eksempel 1 mm ved 0,1 mm spillerum.
+
+{{ui:prop.skadisRound}} afrunder også yderkanterne, 0 mm medmindre du ændrer det: kanter og hjørner på kroge, næser og tappe og de synlige kanter på pladen, kassen eller bægeret. Det fjerner kun materiale, så krogene stadig går gennem slidsen, og det er højst 1,5 mm, halvdelen af den 3 mm tykke næse, så hver krog beholder en plan flade at hvile på. Begge afrundinger virker også på kassen og bægeret.
+
 Sæt det, den skal holde – et krus, en hylde, en kasse – mod pladens forside, og gruppér de to til én del. Hæng den op ved at skubbe krogene lige ind i slidserne og lade delen glide ned; løft den for at tage den af. Print den liggende på forsiden med krogene opad og med support under læberne, der rækker ned bag tavlen.
 
 ### Kasse, krus og opslagstavle

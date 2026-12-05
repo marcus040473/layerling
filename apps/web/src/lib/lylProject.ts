@@ -2308,10 +2308,14 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
   }
-  if (kind === "skadis" && definition.skadisClearance !== undefined) {
-    // Lenient as the dovetail's: the geometry clamps the room itself; only nonsense is refused.
-    const value = finiteNumber(definition.skadisClearance, `${label}.skadisClearance`);
-    if (value < 0 || value > 1e6) throw new Error(`${label}.skadisClearance is outside the supported range`);
+  if (kind === "skadis") {
+    // Lenient as the dovetail's: the geometry clamps the room and the roundings itself; only nonsense is refused. A
+    // design saved before the roundings has neither and keeps its sharp corners and edges.
+    for (const key of ["skadisClearance", "skadisFillet", "skadisRound"] as const) {
+      if (definition[key] === undefined) continue;
+      const value = finiteNumber(definition[key], `${label}.${key}`);
+      if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
   }
   if (kind === "skadis") {
     // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.

@@ -258,6 +258,8 @@ export const settingKinds = {
   torusWall: ["torus"],
   dovetailClearance: ["dovetail"],
   skadisClearance: ["skadis"],
+  skadisFillet: ["skadis"],
+  skadisRound: ["skadis"],
   skadisPart: ["skadis"],
   skadisWall: ["skadis"],
   skadisFloor: ["skadis"],

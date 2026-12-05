@@ -17,6 +17,18 @@ import type { WorkplaneShape } from "@/types/layerling";
  * straight and drops down; lifting it takes it off again.
  *
  * Something to hold - a cup, a shelf, a box - is drawn on the plate's front and combined with it.
+ *
+ * The inner corner above each tab and peg, where it leaves the plate, can be rounded (skadisFillet) so a load on the
+ * plate does not pull on a sharp notch there. Only the top side is rounded: the bottom of a tab rests on the slot's
+ * lower edge and the lip's front face lies against the back of the board, so material in those corners would hold the
+ * plate off the board. The radius stays within the room the slot has above hook and lip while the hook goes in, before
+ * it drops down (skadisMaxFillet), and within the plate above the top row.
+ *
+ * The outer edges can be rounded too (skadisRound, Discussion #1427): the convex edges and corners of tabs, lips and
+ * pegs, and the visible edges of the plate, bin or cup. The concave corners where a tab meets the plate stay as they
+ * are; they are the inner rounding's. Rounding only takes material off the hooks, so they still pass the slot, and the
+ * radius is held to half the thinnest piece that hangs in it (skadisMaxRound), so every tab and lip keeps a flat face to
+ * rest on. A rounded body is built by Manifold, like the bin and the cup.
  */
 
 /** The IKEA Skådis board: its slots, their grid and its thickness, in mm. */
@@ -41,12 +53,89 @@ const TOP_MARGIN = 2;
 /** Room left between an outer hook and the side of the plate. */
 const SIDE_MARGIN = 1;
 
+/** A new hook rounds its inner corners by 1 mm; a hook saved without the setting keeps its sharp corners. */
+export const DEFAULT_SKADIS_FILLET = 1;
+/** The rounded corners stay inside the room left on the plate above the top row of hooks. */
+export const MAX_SKADIS_FILLET = TOP_MARGIN;
+/** Grid stops closer than this are one stop (sortedStops), so a radius below it is no rounding. */
+const STOP_TOLERANCE = 1e-6;
+/** How many straight pieces draw a quarter circle of a rounded corner. */
+const FILLET_SEGMENTS = 8;
+/**
+ * The outer rounding is at most half the lip's thickness, the thinnest piece behind the plate: tab (5 mm tall, 4.6 mm
+ * wide at 0.2 mm room), lip (3 mm thick) and peg keep a flat face, and the lip still reaches 4.5 mm below the slot.
+ */
+export const MAX_SKADIS_ROUND = Math.min(LIP_THICKNESS, TAB_HEIGHT, SKADIS_SLOT_WIDTH - 2 * 1) / 2;
+/** How many pieces draw a quarter circle of an outer rounding. */
+const ROUND_SEGMENTS = 6;
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
 export function normalizeSkadisClearance(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_CLEARANCE, 0, MAX_SKADIS_CLEARANCE);
+}
+
+/**
+ * How much taller than hook and lip the slot is where the tab's corners pass it: the slot's ends are half circles, so
+ * it is shorter at the sides of the tab than in its middle. Below 0 the hook itself is too tall for the slot.
+ */
+function slotRoomAboveHook(clearance?: number) {
+  const gap = normalizeSkadisClearance(clearance);
+  const end = SKADIS_SLOT_WIDTH / 2;
+  const half = Math.min(end, SKADIS_SLOT_WIDTH / 2 - gap);
+  const usable = SKADIS_SLOT_HEIGHT - 2 * (end - Math.sqrt(end ** 2 - half ** 2));
+  return usable - TAB_HEIGHT - LIP_DROP;
+}
+
+/**
+ * How far a rounded corner of this radius reaches above the tab where the board's front face is. The hook goes in
+ * until the lip is behind the board - the plate is then twice the room in the slot away from the board - and only then
+ * drops; up to that moment hook and lip are in the slot together, so only this part of the rounding passes with them.
+ */
+export function skadisFilletRiseAtBoard(radius: number, clearance?: number) {
+  const behindPlate = 2 * normalizeSkadisClearance(clearance);
+  if (radius <= behindPlate) return 0;
+  return radius - Math.sqrt(radius ** 2 - (radius - behindPlate) ** 2);
+}
+
+/** The largest rounding that still lets hook and lip pass the slot together with this much room in it. */
+export function skadisMaxFillet(clearance?: number) {
+  const room = slotRoomAboveHook(clearance);
+  if (room <= 0) return 0;
+  if (skadisFilletRiseAtBoard(MAX_SKADIS_FILLET, clearance) <= room) return MAX_SKADIS_FILLET;
+  // The rise grows with the radius, so the largest radius that fits is found by halving the range.
+  let low = 0;
+  let high = MAX_SKADIS_FILLET;
+  for (let step = 0; step < 40; step += 1) {
+    const middle = (low + high) / 2;
+    if (skadisFilletRiseAtBoard(middle, clearance) <= room) low = middle;
+    else high = middle;
+  }
+  return Math.floor(low * 100) / 100;
+}
+
+/**
+ * The radius of the rounded inner corners above the tabs and pegs; a missing or broken value is no rounding. It is
+ * held to what still passes the slot with this much room in it.
+ */
+export function normalizeSkadisFillet(value?: number, clearance?: number) {
+  return clamp(Number.isFinite(value) ? (value as number) : 0, 0, skadisMaxFillet(clearance));
+}
+
+/**
+ * The largest outer rounding: half the thinnest piece in the slot - the lip's thickness, the tab's height or its width
+ * across the slot, which shrinks with the room - so each keeps a flat face where it rests on the board.
+ */
+export function skadisMaxRound(clearance?: number) {
+  const tabWidth = SKADIS_SLOT_WIDTH - 2 * normalizeSkadisClearance(clearance);
+  return Math.floor((Math.min(LIP_THICKNESS, TAB_HEIGHT, tabWidth) / 2) * 100) / 100;
+}
+
+/** The radius of the rounded outer edges; a missing or broken value is none, the sharp look of before. */
+export function normalizeSkadisRound(value?: number, clearance?: number) {
+  return clamp(Number.isFinite(value) ? (value as number) : 0, 0, skadisMaxRound(clearance));
 }
 
 /** How deep the hooks reach behind the plate: through the board, with room, and the lip behind it. */
@@ -97,17 +186,42 @@ export function skadisLayout(width: number, height: number, clearance?: number):
 }
 
 export type SkadisBox = { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number };
+/**
+ * A rounded inner corner along x, from x0 to x1: below it a body whose top is at y, in front of it a body whose back is
+ * at z. It fills the corner up to a quarter circle of radius r whose middle is at (y + r, z - r).
+ */
+export type SkadisFillet = { x0: number; x1: number; y: number; z: number; r: number };
+
+type SkadisBodyOptions = Pick<WorkplaneShape, "width" | "height" | "depth" | "skadisClearance" | "skadisFillet">;
 
 /** The body as boxes: the plate, and per column the hook's tab and lip and the pegs below. */
-export function skadisBoxes(shape: Pick<WorkplaneShape, "width" | "height" | "depth" | "skadisClearance">): SkadisBox[] {
+export function skadisBoxes(shape: SkadisBodyOptions): SkadisBox[] {
+  return skadisBody(shape).boxes;
+}
+
+/** The rounded inner corners above every tab and peg, where they leave the plate; none for a radius of 0. */
+export function skadisFillets(shape: SkadisBodyOptions): SkadisFillet[] {
+  return skadisBody(shape).fillets;
+}
+
+/** The hook plate's measures: its size held to the least, the room, the plate and where its back lies. */
+function skadisHookPlan(shape: SkadisBodyOptions) {
   const width = Math.max(MIN_SKADIS_WIDTH, shape.width);
   const height = Math.max(MIN_SKADIS_HEIGHT, shape.height);
   const gap = normalizeSkadisClearance(shape.skadisClearance);
   const plate = skadisPlateThickness(shape.depth ?? DEFAULT_SKADIS_PLATE, gap);
   const depth = plate + skadisHookDepth(gap);
   const front = depth / 2;
-  const plateBack = front - plate;
-  return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front }, ...skadisHookBoxes(width, height, plateBack, gap)];
+  return { width, height, gap, plate, depth, front, plateBack: front - plate };
+}
+
+function skadisBody(shape: SkadisBodyOptions): { boxes: SkadisBox[]; fillets: SkadisFillet[] } {
+  const { width, height, gap, front, plateBack } = skadisHookPlan(shape);
+  const radius = normalizeSkadisFillet(shape.skadisFillet, gap);
+  return {
+    boxes: [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front }, ...skadisHookBoxes(width, height, plateBack, gap)],
+    fillets: skadisHookFillets(width, height, plateBack, gap, radius),
+  };
 }
 
 /**
@@ -132,6 +246,24 @@ export function skadisHookBoxes(width: number, height: number, plateBack: number
   return boxes;
 }
 
+/**
+ * The rounded inner corners above every tab and peg of a back whose back face lies at `plateBack`, `radius` big; none
+ * for 0. `inset` keeps them that far from the sides of the tab, where its outer edges are rounded.
+ */
+export function skadisHookFillets(width: number, height: number, plateBack: number, clearance: number | undefined, radius: number, inset = 0): SkadisFillet[] {
+  if (radius <= STOP_TOLERANCE) return [];
+  const layout = skadisLayout(width, height, clearance);
+  const half = layout.tabWidth / 2 - inset;
+  if (half <= 0.05) return [];
+  const fillets: SkadisFillet[] = [];
+  for (const x of layout.columns) {
+    for (const top of [layout.tabTop, ...layout.pegRows.map((bottom) => bottom + TAB_HEIGHT)]) {
+      fillets.push({ x0: x - half, x1: x + half, y: top, z: plateBack, r: radius });
+    }
+  }
+  return fillets;
+}
+
 function sortedStops(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted.filter((value, index) => index === 0 || value - sorted[index - 1] > 1e-6);
@@ -141,11 +273,15 @@ function sortedStops(values: number[]) {
  * A closed, watertight body from boxes that touch only face to face. The boxes are laid on one grid through all their
  * sides; a face of the grid becomes part of the surface where a filled cell meets an empty one, so the corners on the
  * grid are shared and the surface has no cracks or T-junctions.
+ *
+ * A rounded corner adds its far ends to the grid too, so it fills exactly one empty cell in y and z. That cell's two
+ * faces against the bodies are left out and the quarter circle is drawn instead, from grid corner to grid corner, with
+ * a flat end where the cell beside it in x is not rounded as well.
  */
-function boxesToGeometry(boxes: SkadisBox[]) {
-  const xs = sortedStops(boxes.flatMap((box) => [box.x0, box.x1]));
-  const ys = sortedStops(boxes.flatMap((box) => [box.y0, box.y1]));
-  const zs = sortedStops(boxes.flatMap((box) => [box.z0, box.z1]));
+function boxesToGeometry(boxes: SkadisBox[], fillets: SkadisFillet[] = []) {
+  const xs = sortedStops(boxes.flatMap((box) => [box.x0, box.x1]).concat(fillets.flatMap((fillet) => [fillet.x0, fillet.x1])));
+  const ys = sortedStops(boxes.flatMap((box) => [box.y0, box.y1]).concat(fillets.flatMap((fillet) => [fillet.y, fillet.y + fillet.r])));
+  const zs = sortedStops(boxes.flatMap((box) => [box.z0, box.z1]).concat(fillets.flatMap((fillet) => [fillet.z - fillet.r, fillet.z])));
   const nx = xs.length - 1;
   const ny = ys.length - 1;
   const nz = zs.length - 1;
@@ -164,6 +300,23 @@ function boxesToGeometry(boxes: SkadisBox[]) {
     }
   }
   const isFilled = (i: number, j: number, k: number) => i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz && filled[cell(i, j, k)] === 1;
+  // The empty cells a rounded corner fills, with its radius. A corner is only drawn where its cell is exactly the
+  // corner's square in y and z and empty, with bodies below and in front, so the faces it replaces are really there.
+  const rounded = new Map<number, number>();
+  const stopIndex = (stops: number[], value: number) => stops.findIndex((stop) => Math.abs(stop - value) <= STOP_TOLERANCE);
+  for (const fillet of fillets) {
+    const j = stopIndex(ys, fillet.y);
+    const k = stopIndex(zs, fillet.z - fillet.r);
+    if (j < 0 || k < 0 || j + 1 >= ys.length || k + 1 >= zs.length) continue;
+    if (Math.abs(ys[j + 1] - (fillet.y + fillet.r)) > STOP_TOLERANCE || Math.abs(zs[k + 1] - fillet.z) > STOP_TOLERANCE) continue;
+    for (let i = 0; i < nx; i += 1) {
+      const cx = (xs[i] + xs[i + 1]) / 2;
+      if (cx <= fillet.x0 || cx >= fillet.x1) continue;
+      if (isFilled(i, j, k) || !isFilled(i, j - 1, k) || !isFilled(i, j, k + 1)) continue;
+      rounded.set(cell(i, j, k), fillet.r);
+    }
+  }
+  const isRounded = (i: number, j: number, k: number) => i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz && rounded.has(cell(i, j, k));
 
   const positions: number[] = [];
   const indices: number[] = [];
@@ -187,10 +340,42 @@ function boxesToGeometry(boxes: SkadisBox[]) {
         if (!isFilled(i - 1, j, k)) quad(corner(i, j, k), corner(i, j, k + 1), corner(i, j + 1, k + 1), corner(i, j + 1, k));
         if (!isFilled(i + 1, j, k)) quad(corner(i + 1, j, k), corner(i + 1, j + 1, k), corner(i + 1, j + 1, k + 1), corner(i + 1, j, k + 1));
         if (!isFilled(i, j - 1, k)) quad(corner(i, j, k), corner(i + 1, j, k), corner(i + 1, j, k + 1), corner(i, j, k + 1));
-        if (!isFilled(i, j + 1, k)) quad(corner(i, j + 1, k), corner(i, j + 1, k + 1), corner(i + 1, j + 1, k + 1), corner(i + 1, j + 1, k));
-        if (!isFilled(i, j, k - 1)) quad(corner(i, j, k), corner(i, j + 1, k), corner(i + 1, j + 1, k), corner(i + 1, j, k));
+        if (!isFilled(i, j + 1, k) && !isRounded(i, j + 1, k)) quad(corner(i, j + 1, k), corner(i, j + 1, k + 1), corner(i + 1, j + 1, k + 1), corner(i + 1, j + 1, k));
+        if (!isFilled(i, j, k - 1) && !isRounded(i, j, k - 1)) quad(corner(i, j, k), corner(i, j + 1, k), corner(i + 1, j + 1, k), corner(i + 1, j, k));
         if (!isFilled(i, j, k + 1)) quad(corner(i, j, k + 1), corner(i + 1, j, k + 1), corner(i + 1, j + 1, k + 1), corner(i, j + 1, k + 1));
       }
+    }
+  }
+  // The rounded corners. The arc runs from the body below (grid corner j, k) to the body in front (j + 1, k + 1); its
+  // inner points are shared between the curved strip and the flat ends beside it.
+  const arcPoints = new Map<string, number>();
+  const arcPoint = (i: number, j: number, k: number, step: number, radius: number) => {
+    if (step === 0) return corner(i, j, k);
+    if (step === FILLET_SEGMENTS) return corner(i, j + 1, k + 1);
+    const key = `${i}:${j}:${k}:${step}`;
+    let index = arcPoints.get(key);
+    if (index === undefined) {
+      const angle = (step / FILLET_SEGMENTS) * (Math.PI / 2);
+      index = positions.length / 3;
+      positions.push(xs[i], ys[j] + radius - radius * Math.cos(angle), zs[k] + radius * Math.sin(angle));
+      arcPoints.set(key, index);
+    }
+    return index;
+  };
+  for (const [key, radius] of rounded) {
+    const k = key % nz;
+    const j = ((key - k) / nz) % ny;
+    const i = (key - k - j * nz) / (nz * ny);
+    for (let step = 0; step < FILLET_SEGMENTS; step += 1) {
+      quad(arcPoint(i, j, k, step, radius), arcPoint(i, j, k, step + 1, radius), arcPoint(i + 1, j, k, step + 1, radius), arcPoint(i + 1, j, k, step, radius));
+    }
+    // The flat ends close the corner against the faces of the bodies, so they fan out from the corner's inside edge.
+    const inside = [corner(i, j, k + 1), corner(i + 1, j, k + 1)];
+    if (!isRounded(i - 1, j, k)) {
+      for (let step = 0; step < FILLET_SEGMENTS; step += 1) indices.push(inside[0], arcPoint(i, j, k, step + 1, radius), arcPoint(i, j, k, step, radius));
+    }
+    if (!isRounded(i + 1, j, k)) {
+      for (let step = 0; step < FILLET_SEGMENTS; step += 1) indices.push(inside[1], arcPoint(i + 1, j, k, step, radius), arcPoint(i + 1, j, k, step + 1, radius));
     }
   }
   const indexed = new THREE.BufferGeometry();
@@ -201,7 +386,7 @@ function boxesToGeometry(boxes: SkadisBox[]) {
 
 export type SkadisGeometryOptions = Pick<
   WorkplaneShape,
-  "width" | "height" | "depth" | "skadisClearance" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisBoard" | "skadisScrewHoles"
+  "width" | "height" | "depth" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisBoard" | "skadisScrewHoles"
 >;
 
 /*
@@ -386,7 +571,9 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const holder = skadisHolderDepth(options.depth ?? 0, gap);
   const depth = part === "board" ? Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0) : holder + skadisHookDepth(gap);
   const front = depth / 2;
-  return { part, wall, width, height, gap, floor, corner, holder, depth, front, plateBack: front - holder };
+  const fillet = part === "board" ? 0 : normalizeSkadisFillet(options.skadisFillet, gap);
+  const round = part === "board" ? 0 : normalizeSkadisRound(options.skadisRound, gap);
+  return { part, wall, width, height, gap, floor, corner, holder, depth, front, plateBack: front - holder, fillet, round };
 }
 
 /** The bin, cup or board drawn plain from boxes, while Manifold is not there yet. */
@@ -408,14 +595,114 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
   return [...boxes, ...skadisHookBoxes(width, height, plateBack, plan.gap)];
 }
 
+type Vec3 = [number, number, number];
+
+/**
+ * The points a rounded box is the hull of: an eighth of a sphere of radius r in each corner, or, on the face `flat`
+ * (the one that joins the plate or lies on the board), a quarter circle in that face, so that face stays flat and only
+ * its corners in x and y are round.
+ */
+function roundedBoxPoints(box: SkadisBox, radius: number, flat: "front" | "back" | null = null): Vec3[] {
+  const r = clamp(radius, 0, Math.min(box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0) / 2 - 1e-4);
+  const points: Vec3[] = [];
+  const n = r > 1e-6 ? ROUND_SEGMENTS : 0;
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const cx = sx < 0 ? box.x0 + r : box.x1 - r;
+        const cy = sy < 0 ? box.y0 + r : box.y1 - r;
+        const onFlat = (flat === "front" && sz > 0) || (flat === "back" && sz < 0);
+        const cz = onFlat ? (sz < 0 ? box.z0 : box.z1) : sz < 0 ? box.z0 + r : box.z1 - r;
+        for (let a = 0; a <= n; a += 1) {
+          const polar = onFlat ? Math.PI / 2 : (a / Math.max(1, n)) * (Math.PI / 2);
+          for (let b = 0; b <= n; b += 1) {
+            const around = (b / Math.max(1, n)) * (Math.PI / 2);
+            points.push([cx + sx * r * Math.sin(polar) * Math.cos(around), cy + sy * r * Math.sin(polar) * Math.sin(around), cz + sz * r * Math.cos(polar)]);
+          }
+          if (onFlat) break;
+        }
+      }
+    }
+  }
+  return points;
+}
+
+/**
+ * The points of an upright body whose footprint (x, z) is `ringAt(0)`, with its bottom edge rounded by `bottom` and its
+ * top edge by `top`: the footprint drawn smaller by `ringAt(d)` in layers along a quarter circle. The hull of them is
+ * the body, so the footprint has to be convex.
+ */
+function layeredPoints(ringAt: (inset: number) => Ring, height: number, bottom: number, top: number): Vec3[] {
+  const points: Vec3[] = [];
+  const add = (inset: number, y: number) => ringAt(inset).forEach(([x, z]) => points.push([x, y, z]));
+  for (let step = 0; step <= ROUND_SEGMENTS; step += 1) {
+    const angle = (step / ROUND_SEGMENTS) * (Math.PI / 2);
+    add(bottom * (1 - Math.sin(angle)), bottom * (1 - Math.cos(angle)));
+    add(top * (1 - Math.sin(angle)), height - top * (1 - Math.cos(angle)));
+  }
+  return points;
+}
+
+type Keep = <T extends { delete: () => void }>(value: T) => T;
+
+/** A rounded inner corner as a solid: the corner's square less a cylinder along x. */
+function filletSolid(runtime: ManifoldToplevel, fillet: SkadisFillet, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const length = fillet.x1 - fillet.x0;
+  const overlap = 0.01;
+  const block = keep(keep(Manifold.cube([length, fillet.r + overlap, fillet.r + overlap])).translate([fillet.x0, fillet.y - overlap, fillet.z - fillet.r]));
+  const cylinder = keep(keep(keep(Manifold.cylinder(length + 2, fillet.r, fillet.r, 32)).rotate([0, 90, 0])).translate([fillet.x0 - 1, fillet.y + fillet.r, fillet.z - fillet.r]));
+  return keep(block.subtract(cylinder));
+}
+
+/**
+ * The hooks and pegs behind a back of this width and height, with their inner corners rounded by `fillet` and their
+ * outer edges by `round`. A rounded tab reaches back through its lip, so the two meet without a groove on top.
+ */
+function hookSolids(runtime: ManifoldToplevel, width: number, height: number, plateBack: number, gap: number, fillet: number, round: number, keep: Keep): Solid[] {
+  const { Manifold } = runtime;
+  const overlap = 0.01;
+  const fillets = skadisHookFillets(width, height, plateBack, gap, fillet, round).map((entry) => filletSolid(runtime, entry, keep));
+  if (round <= STOP_TOLERANCE) {
+    const cubes = skadisHookBoxes(width, height, plateBack, gap, overlap).map((box) => keep(keep(Manifold.cube([box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0])).translate([box.x0, box.y0, box.z0])));
+    return [...cubes, ...fillets];
+  }
+  const tabBack = plateBack - (SKADIS_BOARD_THICKNESS + 2 * gap);
+  const lipBack = tabBack - LIP_THICKNESS;
+  const layout = skadisLayout(width, height, gap);
+  const half = layout.tabWidth / 2;
+  const solids: Solid[] = [];
+  const hull = (points: Vec3[]) => keep(Manifold.hull(points));
+  for (const x of layout.columns) {
+    solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: layout.tabBottom, y1: layout.tabTop, z0: lipBack, z1: plateBack + overlap }, round, "front")));
+    solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: Math.max(0, layout.tabBottom - LIP_DROP), y1: layout.tabTop, z0: lipBack, z1: tabBack + overlap }, round)));
+    for (const bottom of layout.pegRows) {
+      solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: bottom, y1: bottom + TAB_HEIGHT, z0: tabBack, z1: plateBack + overlap }, round, "front")));
+    }
+  }
+  return [...solids, ...fillets];
+}
+
+/** The hook plate with rounded outer edges: the plate's front edges and its corners, and every hook and peg. */
+function skadisRoundHookSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptions, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const { width, height, gap, plate, front, plateBack } = skadisHookPlan(options);
+  const round = normalizeSkadisRound(options.skadisRound, gap);
+  const fillet = normalizeSkadisFillet(options.skadisFillet, gap);
+  // The plate's back lies on the board and stays flat; a thin plate is rounded no more than half its thickness.
+  const plateSolid = keep(Manifold.hull(roundedBoxPoints({ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front }, Math.min(round, plate / 2), "back")));
+  return keep(Manifold.union([plateSolid, ...hookSolids(runtime, width, height, plateBack, gap, fillet, round, keep)]));
+}
+
 /**
  * The bin, cup or board as one Manifold body. Footprints in the floor plane (x, z) are extruded upwards; the board's
  * outline in its own plane (x, y) is extruded through its thickness.
  */
-function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptions, keep: <T extends { delete: () => void }>(value: T) => T): Solid {
+function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptions, keep: Keep): Solid {
   const { Manifold, CrossSection } = runtime;
   const plan = skadisPartPlan(options);
-  const { width, height, wall, front, plateBack, holder, corner, gap } = plan;
+  if (plan.part === "hook") return skadisRoundHookSolid(runtime, options, keep);
+  const { width, height, wall, front, plateBack, holder, corner, gap, round } = plan;
   // A ring in the floor plane, as (x, -z) so that it stands upright after the turn below, counter-clockwise.
   const standing = (ring: Ring, from: number, to: number) => {
     const flat: Ring = ring.map(([x, z]) => [x, -z]);
@@ -426,8 +713,10 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     if (area < 0) flat.reverse();
     return keep(keep(keep(Manifold.extrude([flat], to - from)).rotate([-90, 0, 0])).translate([0, from, 0]));
   };
-  const cube = (box: SkadisBox) => keep(keep(Manifold.cube([box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0])).translate([box.x0, box.y0, box.z0]));
-  const hooks = () => skadisHookBoxes(width, height, plateBack, gap, 0.01).map(cube);
+  const hooks = () => hookSolids(runtime, width, height, plateBack, gap, plan.fillet, round, keep);
+  // With rounded edges the top rim keeps at least half the wall flat, and the bottom edge stays inside wall and floor.
+  const roundTop = Math.min(round, wall / 2);
+  const roundBottom = plan.floor > 0 ? Math.min(round, wall, plan.floor) : roundTop;
 
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
@@ -458,11 +747,13 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   }
 
   if (plan.part === "bin") {
-    // A box open at the top, its back flat against the board and its front corners rounded.
-    const outer = roundedRectangle(-width / 2, plateBack, width / 2, front, [0, 0, corner, corner]);
-    let body = standing(outer, 0, height);
+    // A box open at the top, its back flat against the board and its front corners rounded. Rounded edges round its
+    // front corners at least that much, and its bottom edge and rim on the sides and in front.
+    const frontCorner = round > STOP_TOLERANCE ? Math.max(corner, Math.min(round, wall)) : corner;
+    const outline = (inset: number) => roundedRectangle(-width / 2 + inset, plateBack, width / 2 - inset, front - inset, [0, 0, Math.max(0, frontCorner - inset), Math.max(0, frontCorner - inset)]);
+    let body = round > STOP_TOLERANCE ? keep(Manifold.hull(layeredPoints(outline, height, roundBottom, roundTop))) : standing(outline(0), 0, height);
     if (width - 2 * wall >= 0.5 && holder - 2 * wall >= 0.5) {
-      const innerCorner = Math.max(0, corner - wall);
+      const innerCorner = Math.max(0, frontCorner - wall);
       const inner = roundedRectangle(-width / 2 + wall, plateBack + wall, width / 2 - wall, front - wall, [0, 0, innerCorner, innerCorner]);
       body = keep(body.subtract(standing(inner, plan.floor, height + 1)));
     }
@@ -473,8 +764,17 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   const middle = plateBack + holder / 2;
   const back = Math.max(wall, 3);
   const plate = standing(roundedRectangle(-width / 2, plateBack, width / 2, plateBack + back, [0, 0, 0, 0]), 0, height);
-  const cup = standing(ellipse(0, middle, width / 2, holder / 2), 0, height);
-  let body = keep(Manifold.union([plate, cup]));
+  let outside: Solid;
+  if (round > STOP_TOLERANCE) {
+    // The back's front corners and the edges of cup and back at the bottom and the rim are rounded; the back stays flat.
+    const backCorner = Math.min(round, back / 2);
+    const backRing = (inset: number) => roundedRectangle(-width / 2 + inset, plateBack, width / 2 - inset, plateBack + back - inset, [0, 0, Math.max(0, backCorner - inset), Math.max(0, backCorner - inset)]);
+    const cupRing = (inset: number) => ellipse(0, middle, width / 2 - inset, holder / 2 - inset);
+    outside = keep(Manifold.union([keep(Manifold.hull(layeredPoints(backRing, height, roundBottom, roundTop))), keep(Manifold.hull(layeredPoints(cupRing, height, roundBottom, roundTop)))]));
+  } else {
+    outside = keep(Manifold.union([plate, standing(ellipse(0, middle, width / 2, holder / 2), 0, height)]));
+  }
+  let body = outside;
   if (width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25) {
     const hollow = keep(standing(ellipse(0, middle, width / 2 - wall, holder / 2 - wall), plan.floor > 0 ? plan.floor : -1, height + 1).subtract(plate));
     body = keep(body.subtract(hollow));
@@ -494,7 +794,17 @@ function geometryFromSolid(solid: Solid) {
   return raw;
 }
 
-/** The bin, cup or board; plain from boxes until Manifold has loaded, and when it cannot build the body. */
+/** The body drawn plain from boxes: the hook with sharp outer edges, the bin and cup square, the board without slots. */
+function skadisPlainGeometry(options: SkadisGeometryOptions) {
+  const plan = skadisPartPlan(options);
+  if (plan.part === "hook") {
+    const body = skadisBody(options);
+    return boxesToGeometry(body.boxes, body.fillets);
+  }
+  return boxesToGeometry(skadisPlainBoxes(options), skadisHookFillets(plan.width, plan.height, plan.plateBack, plan.gap, plan.fillet));
+}
+
+/** The body built by Manifold; plain from boxes until Manifold has loaded, and when it cannot build the body. */
 function createSkadisPartGeometry(options: SkadisGeometryOptions): THREE.BufferGeometry {
   const runtime = loadedManifoldRuntime();
   if (!runtime) requestManifoldRuntime();
@@ -519,22 +829,26 @@ function createSkadisPartGeometry(options: SkadisGeometryOptions): THREE.BufferG
       new Set(made).forEach((value) => value.delete());
     }
   }
-  const indexed = boxesToGeometry(skadisPlainBoxes(options));
+  const indexed = skadisPlainGeometry(options);
   const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(30));
   indexed.dispose();
   geometry.computeBoundingBox();
   return geometry;
 }
 
-/** Whether the part is built by Manifold, so that it is drawn again once Manifold has loaded. */
-export function skadisNeedsKernel(part?: string | null) {
-  return normalizeSkadisPart(part) !== "hook";
+/**
+ * Whether the part is built by Manifold, so that it is drawn again once Manifold has loaded: the bin, cup and board,
+ * and a hook with rounded outer edges.
+ */
+export function skadisNeedsKernel(part?: string | null, round?: number, clearance?: number) {
+  return normalizeSkadisPart(part) !== "hook" || normalizeSkadisRound(round, clearance) > STOP_TOLERANCE;
 }
 
-/** A closed, watertight Skådis hook, bin, cup or board from y = 0 to y = height, centred in x and z. */
+/** A closed, watertight Nordic hook, bin, cup or board from y = 0 to y = height, centred in x and z. */
 export function createSkadisGeometry(options: SkadisGeometryOptions): THREE.BufferGeometry {
-  if (skadisNeedsKernel(options.skadisPart)) return createSkadisPartGeometry(options);
-  const indexed = boxesToGeometry(skadisBoxes(options));
+  if (skadisNeedsKernel(options.skadisPart, options.skadisRound, options.skadisClearance)) return createSkadisPartGeometry(options);
+  const body = skadisBody(options);
+  const indexed = boxesToGeometry(body.boxes, body.fillets);
   const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(30));
   indexed.dispose();
   geometry.computeBoundingBox();
