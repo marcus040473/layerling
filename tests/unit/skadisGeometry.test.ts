@@ -48,6 +48,9 @@ import {
   SKADIS_BOSS_DIAMETER,
   skadisBoardLayout,
   skadisDepthForHolder,
+  skadisCupPlateWidth,
+  SKADIS_CUP_PLATE_MARGIN,
+  MIN_SKADIS_CUP_PLATE,
   skadisHolderDepth,
   skadisSpacer,
 } from "@/lib/skadisGeometry";
@@ -603,5 +606,44 @@ describe("Nordic Hook styles", () => {
     let inGap = 0;
     for (let i = 0; i < p.length; i += 3) if (p[i + 2] > front + 1 && Math.abs(p[i]) < 5 - 1e-3) inGap += 1;
     expect(inGap).toBe(0);
+  });
+});
+
+describe("Nordic Cup back as wide as its hooks", () => {
+  beforeAll(async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  it("ends 2.5 mm beside the outermost hook, at least 16 mm wide and never wider than the cup", () => {
+    for (const [width, clearance] of [[74, 0.2], [60, 0.2], [130, 0.5], [200, 0]]) {
+      const layout = skadisLayout(width, 90, clearance);
+      const outer = Math.max(...layout.columns.map(Math.abs)) + layout.tabWidth / 2;
+      expect(skadisCupPlateWidth(width, clearance), `${width}`).toBeCloseTo(Math.max(2 * (outer + SKADIS_CUP_PLATE_MARGIN), MIN_SKADIS_CUP_PLATE), 6);
+    }
+    expect(skadisCupPlateWidth(74, 0.2)).toBeCloseTo(2 * (20 + 2.3 + 2.5), 6);
+    expect(skadisCupPlateWidth(12, 0.2)).toBe(12);
+  });
+
+  it("builds a closed cup whose back stops beside the hooks, its box the same", () => {
+    for (const [width, holder, floor] of [[74, 74, 2], [60, 60, 2], [130, 70, 0], [20, 30, 2]]) {
+      const shape = { width, height: 90, depth: skadisDepthForHolder(holder, 0.2), skadisClearance: 0.2, skadisPart: "cup" as const, skadisFloor: floor };
+      const label = `${width}x${holder} f${floor}`;
+      const geometry = createSkadisGeometry(shape);
+      expect(openEdges(geometry), label).toBe(0);
+      expect(signedVolume(geometry), label).toBeGreaterThan(0);
+      const box = geometry.boundingBox!;
+      expect(box.max.x - box.min.x, label).toBeCloseTo(width, 1);
+      expect(box.max.z - box.min.z, label).toBeCloseTo(shape.depth, 1);
+      // Just in front of the back face only the back and the hooks' joint are there, no wider than the back.
+      const plateBack = shape.depth / 2 - skadisHolderDepth(shape.depth, 0.2);
+      const half = skadisCupPlateWidth(width, 0.2) / 2;
+      const p = geometry.getAttribute("position").array as Float32Array;
+      let widest = 0;
+      for (let i = 0; i < p.length; i += 3) if (Math.abs(p[i + 2] - plateBack) < 1e-3) widest = Math.max(widest, Math.abs(p[i]));
+      expect(widest, label).toBeLessThanOrEqual(half + 1e-3);
+      expect(widest, label).toBeGreaterThan(half - 1e-3);
+    }
   });
 });

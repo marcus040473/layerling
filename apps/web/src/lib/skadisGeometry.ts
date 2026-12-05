@@ -599,6 +599,21 @@ export function normalizeSkadisBoard(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_BOARD, MIN_SKADIS_BOARD, MAX_SKADIS_BOARD);
 }
 
+/** How far the cup's back reaches beside the outermost hook and peg. */
+export const SKADIS_CUP_PLATE_MARGIN = 2.5;
+/** The least width of the cup's back, so that a cup with one column of hooks still sits on a sound joint. */
+export const MIN_SKADIS_CUP_PLATE = 16;
+
+/**
+ * The width of the cup's back: the hooks and pegs with 2.5 mm beside the outermost ones, at least 16 mm for a sound
+ * joint with the cup, and never wider than the cup. The bin's back is its back wall and stays as wide as the bin.
+ */
+export function skadisCupPlateWidth(width: number, clearance?: number) {
+  const layout = skadisLayout(width, MIN_SKADIS_HEIGHT, clearance);
+  const outer = Math.max(...layout.columns.map((x) => Math.abs(x))) + layout.tabWidth / 2;
+  return Math.min(Math.max(MIN_SKADIS_WIDTH, width), Math.max(2 * (outer + SKADIS_CUP_PLATE_MARGIN), MIN_SKADIS_CUP_PLATE));
+}
+
 /** The holder's depth, front to back, of a bin or cup: the shape's depth less the hooks behind it. */
 export function skadisHolderDepth(depth: number, clearance?: number) {
   return Math.max(MIN_SKADIS_WIDTH, depth - skadisHookDepth(clearance));
@@ -944,10 +959,12 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     return keep(Manifold.union([body, ...hooks()]));
   }
 
-  // A round cup in front of a back as wide as it is, the hooks on the back. Wider than deep, or deeper, it is an oval.
+  // A round cup in front of a back that carries the hooks. Wider than deep, or deeper, it is an oval. The back ends
+  // beside the outermost hook (skadisCupPlateWidth), not at the cup's sides.
   const middle = plateBack + holder / 2;
   const back = Math.max(wall, 3);
-  const plate = standing(roundedRectangle(-width / 2, plateBack, width / 2, plateBack + back, [0, 0, 0, 0]), 0, height);
+  const half = skadisCupPlateWidth(width, gap) / 2;
+  const plate = standing(roundedRectangle(-half, plateBack, half, plateBack + back, [0, 0, 0, 0]), 0, height);
   let body = keep(Manifold.union([plate, standing(ellipse(0, middle, width / 2, holder / 2), 0, height)]));
   if (width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25) {
     const hollow = keep(standing(ellipse(0, middle, width / 2 - wall, holder / 2 - wall), plan.floor > 0 ? plan.floor : -1, height + 1).subtract(plate));
