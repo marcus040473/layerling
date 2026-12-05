@@ -4196,7 +4196,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.skadisFillet": "Runde Innenecken",
   "skadis.filletHint": "Rundet die Ecke über jedem Haken und Zapfen ab, wo er aus der Platte kommt, damit der Haken nicht so leicht bricht. Bis {max} mm bei dieser Luft im Schlitz. Die Unterseite bleibt kantig, weil sie auf dem Rand des Schlitzes aufliegt.",
   "prop.skadisRound": "Kanten runden",
-  "skadis.roundHint": "Rundet die Außenkanten der Haken, Nasen und Zapfen und die sichtbaren Kanten des Körpers. Bis {max} mm, die Hälfte des dünnsten Teils im Schlitz, damit die Haken weiter hindurchpassen und flach aufliegen. 0 lässt die Kanten scharf.",
+  "skadis.roundHint": "Rundet nur die Außenkanten der Haken, Nasen und Zapfen, die in die Schlitze greifen, und den Arm einer Hakenform; Platte, Kiste und Becher behalten ihre Kanten. Bis {max} mm, die Hälfte des dünnsten Teils im Schlitz, damit die Haken weiter hindurchpassen und flach aufliegen. 0 lässt die Kanten scharf.",
   "prop.skadisHookStyle": "Hakenform",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "J-Haken",

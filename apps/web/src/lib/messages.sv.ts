@@ -4268,7 +4268,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Rundade innerhörn",
   "skadis.filletHint": "Rundar av hörnet ovanför varje krok och tapp, där den går ut från plattan, så att kroken inte bryts lika lätt. Upp till {max} mm med det här spelet i springan. Undersidan förblir skarp eftersom den vilar på springans kant.",
   "prop.skadisRound": "Runda kanter",
-  "skadis.roundHint": "Rundar av ytterkanterna på krokar, näbbar och tappar och kroppens synliga kanter. Upp till {max} mm, hälften av den tunnaste delen i springan, så att krokarna fortfarande går igenom och ligger plant. 0 lämnar kanterna skarpa.",
+  "skadis.roundHint": "Rundar bara av ytterkanterna på krokarna, näbbarna och tapparna som går in i springorna, och armen på en krokform; plattan, lådan och koppen behåller sina kanter. Upp till {max} mm, hälften av den tunnaste delen i springan, så att krokarna fortfarande går igenom och ligger plant. 0 lämnar kanterna skarpa.",
   "prop.skadisHookStyle": "Krokform",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "J-krok",

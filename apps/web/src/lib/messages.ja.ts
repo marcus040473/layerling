@@ -4178,7 +4178,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "内側の角を丸める",
   "skadis.filletHint": "各フックとピンがプレートから出る部分の上側の角を丸め、フックを折れにくくします。このスロットのすき間では最大 {max} mm です。下側はスロットの縁に載るため、角のままです。",
   "prop.skadisRound": "エッジを丸める",
-  "skadis.roundHint": "フック、つめ、ピンの外側のエッジと本体の見えるエッジを丸めます。最大 {max} mm（スロットに入る最も薄い部分の半分）なので、フックは引き続きスロットを通り、平らに当たります。0 ではエッジは鋭いままです。",
+  "skadis.roundHint": "スロットに入るフック、つめ、ピンの外側のエッジとフック形状のアームだけを丸めます。プレート、ボックス、カップのエッジはそのままです。最大 {max} mm（スロットに入る最も薄い部分の半分）なので、フックは引き続きスロットを通り、平らに当たります。0 ではエッジは鋭いままです。",
   "prop.skadisHookStyle": "フックの形",
   "skadis.styleStandard": "標準",
   "skadis.styleJ": "J フック",

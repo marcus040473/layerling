@@ -4183,7 +4183,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Coins intérieurs arrondis",
   "skadis.filletHint": "Arrondit le coin au-dessus de chaque crochet et tenon, là où il sort de la plaque, pour que le crochet casse moins facilement. Jusqu'à {max} mm avec ce jeu dans la fente. Le dessous reste vif, car il repose sur le bord de la fente.",
   "prop.skadisRound": "Arrondir les arêtes",
-  "skadis.roundHint": "Arrondit les arêtes extérieures des crochets, ergots et tenons et les arêtes visibles du corps. Jusqu'à {max} mm, la moitié de la pièce la plus fine dans la fente, pour que les crochets y passent encore et reposent à plat. 0 laisse les arêtes vives.",
+  "skadis.roundHint": "Arrondit seulement les arêtes extérieures des crochets, ergots et tenons qui entrent dans les fentes, et le bras d'une forme de crochet ; la plaque, la boîte et le gobelet gardent leurs arêtes. Jusqu'à {max} mm, la moitié de la pièce la plus fine dans la fente, pour que les crochets y passent encore et reposent à plat. 0 laisse les arêtes vives.",
   "prop.skadisHookStyle": "Forme du crochet",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "Crochet en J",

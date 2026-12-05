@@ -4251,7 +4251,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Angoli interni arrotondati",
   "skadis.filletHint": "Arrotonda l'angolo sopra ogni gancio e perno, dove esce dalla piastra, così il gancio si rompe meno facilmente. Fino a {max} mm con questo gioco nella fessura. Il lato inferiore resta vivo perché poggia sul bordo della fessura.",
   "prop.skadisRound": "Arrotonda gli spigoli",
-  "skadis.roundHint": "Arrotonda gli spigoli esterni di ganci, dentini e perni e gli spigoli visibili del corpo. Fino a {max} mm, metà del pezzo più sottile nella fessura, così i ganci ci passano ancora e poggiano in piano. 0 lascia gli spigoli vivi.",
+  "skadis.roundHint": "Arrotonda solo gli spigoli esterni di ganci, dentini e perni che entrano nelle fessure, e il braccio di una forma di gancio; piastra, scatola e bicchiere mantengono i loro spigoli. Fino a {max} mm, metà del pezzo più sottile nella fessura, così i ganci ci passano ancora e poggiano in piano. 0 lascia gli spigoli vivi.",
   "prop.skadisHookStyle": "Forma del gancio",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "Gancio a J",

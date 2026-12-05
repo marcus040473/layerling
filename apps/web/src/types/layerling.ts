@@ -479,7 +479,7 @@ export type ShapeCustomization = {
   skadisClearance?: number;
   /** Skådis hook, bin and cup: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
   skadisFillet?: number;
-  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs and of the visible edges of its body; 0 or missing for sharp ones. */
+  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs (and a hook style's arm); the plate, bin and cup keep their edges. 0 or missing for sharp ones. */
   skadisRound?: number;
   /**
    * Skådis hook: the holder on the plate's front (skadisGeometry.ts): none ("standard", also when unset, the plate as
@@ -1639,7 +1639,7 @@ export type WorkplaneShape = {
   skadisClearance?: number;
   /** Skådis hook, bin and cup: radius in mm of the rounded inner corners above its tabs and pegs, where they leave the plate; 0 or missing for sharp ones. */
   skadisFillet?: number;
-  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs and of the visible edges of its body; 0 or missing for sharp ones. */
+  /** Skådis hook, bin and cup: radius in mm of the rounded outer edges of its tabs, lips and pegs (and a hook style's arm); the plate, bin and cup keep their edges. 0 or missing for sharp ones. */
   skadisRound?: number;
   /**
    * Skådis hook: the holder on the plate's front (skadisGeometry.ts): none ("standard", also when unset, the plate as

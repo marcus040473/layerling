@@ -4197,7 +4197,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.skadisFillet": "Ronde binnenhoeken",
   "skadis.filletHint": "Rondt de hoek boven elke haak en pen af, waar die uit de plaat komt, zodat de haak minder snel breekt. Tot {max} mm bij deze speling in de sleuf. De onderkant blijft scherp, omdat die op de rand van de sleuf rust.",
   "prop.skadisRound": "Randen afronden",
-  "skadis.roundHint": "Rondt de buitenranden van de haken, lippen en pennen en de zichtbare randen van het lichaam af. Tot {max} mm, de helft van het dunste deel in de sleuf, zodat de haken er nog door passen en vlak aanliggen. 0 laat de randen scherp.",
+  "skadis.roundHint": "Rondt alleen de buitenranden af van de haken, lippen en pennen die in de sleuven gaan, en de arm van een haakvorm; plaat, bak en beker houden hun randen. Tot {max} mm, de helft van het dunste deel in de sleuf, zodat de haken er nog door passen en vlak aanliggen. 0 laat de randen scherp.",
   "prop.skadisHookStyle": "Haakvorm",
   "skadis.styleStandard": "Standaard",
   "skadis.styleJ": "J-haak",

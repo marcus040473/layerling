@@ -4226,7 +4226,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Lekerekített belső sarkok",
   "skadis.filletHint": "Lekerekíti a sarkot minden kampó és csap fölött, ahol kilép a lapból, hogy a kampó ne törjön el olyan könnyen. Legfeljebb {max} mm ennél a hézagnál a résben. Az alsó oldal éles marad, mert a rés szélén fekszik fel.",
   "prop.skadisRound": "Élek lekerekítése",
-  "skadis.roundHint": "Lekerekíti a kampók, fülek és csapok külső éleit és a test látható éleit. Legfeljebb {max} mm, a résben lévő legvékonyabb rész fele, hogy a kampók továbbra is átférjenek és laposan feküdjenek fel. 0 esetén az élek élesek maradnak.",
+  "skadis.roundHint": "Csak a résekbe nyúló kampók, fülek és csapok külső éleit és egy kampóforma karját kerekíti le; a lap, a doboz és a pohár megtartja az éleit. Legfeljebb {max} mm, a résben lévő legvékonyabb rész fele, hogy a kampók továbbra is átférjenek és laposan feküdjenek fel. 0 esetén az élek élesek maradnak.",
   "prop.skadisHookStyle": "Kampó formája",
   "skadis.styleStandard": "Normál",
   "skadis.styleJ": "J-kampó",

@@ -4600,7 +4600,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Afrundede inderhjørner",
   "skadis.filletHint": "Afrunder hjørnet over hver krog og tap, hvor den går ud af pladen, så krogen ikke så let knækker. Op til {max} mm med dette spillerum i slidsen. Undersiden forbliver skarp, fordi den hviler på slidsens kant.",
   "prop.skadisRound": "Afrund kanter",
-  "skadis.roundHint": "Afrunder yderkanterne på kroge, næser og tappe og de synlige kanter på kroppen. Op til {max} mm, halvdelen af den tyndeste del i slidsen, så krogene stadig passer igennem og ligger plant. 0 lader kanterne være skarpe.",
+  "skadis.roundHint": "Afrunder kun yderkanterne på de kroge, næser og tappe, der går ind i slidserne, og armen på en krogform; plade, kasse og bæger beholder deres kanter. Op til {max} mm, halvdelen af den tyndeste del i slidsen, så krogene stadig passer igennem og ligger plant. 0 lader kanterne være skarpe.",
   "prop.skadisHookStyle": "Krogform",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "J-krog",

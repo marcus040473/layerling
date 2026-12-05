@@ -4197,7 +4197,7 @@ export const MESSAGES_EN = {
   "prop.skadisFillet": "Rounded inner corners",
   "skadis.filletHint": "Rounds the corner above every hook and peg, where it leaves the plate, so the hook breaks less easily. Up to {max} mm with this room in the slot. The underside stays sharp because it rests on the slot's edge.",
   "prop.skadisRound": "Round edges",
-  "skadis.roundHint": "Rounds the outer edges of the hooks, lips and pegs and the visible edges of the body. Up to {max} mm, half the thinnest piece in the slot, so the hooks still pass it and rest flat. 0 keeps the edges sharp.",
+  "skadis.roundHint": "Rounds only the outer edges of the hooks, lips and pegs that go into the slots, and a hook style's arm; the plate, box and cup keep their edges. Up to {max} mm, half the thinnest piece in the slot, so the hooks still pass it and rest flat. 0 keeps the edges sharp.",
   "prop.skadisHookStyle": "Hook style",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "J hook",

@@ -4170,7 +4170,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Colțuri interioare rotunjite",
   "skadis.filletHint": "Rotunjește colțul de deasupra fiecărui cârlig și știft, acolo unde iese din placă, ca să nu se rupă cârligul atât de ușor. Până la {max} mm cu acest joc în fantă. Partea de jos rămâne ascuțită, pentru că se sprijină pe marginea fantei.",
   "prop.skadisRound": "Rotunjește muchiile",
-  "skadis.roundHint": "Rotunjește muchiile exterioare ale cârligelor, limbilor și știfturilor și muchiile vizibile ale corpului. Până la {max} mm, jumătate din cea mai subțire piesă din fantă, ca cârligele să treacă în continuare și să stea drept. 0 lasă muchiile ascuțite.",
+  "skadis.roundHint": "Rotunjește doar muchiile exterioare ale cârligelor, limbilor și știfturilor care intră în fante, și brațul unei forme de cârlig; placa, cutia și paharul își păstrează muchiile. Până la {max} mm, jumătate din cea mai subțire piesă din fantă, ca cârligele să treacă în continuare și să stea drept. 0 lasă muchiile ascuțite.",
   "prop.skadisHookStyle": "Forma cârligului",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "Cârlig J",

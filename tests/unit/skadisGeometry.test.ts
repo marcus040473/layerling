@@ -383,7 +383,7 @@ describe("Skådis bin, cup and board", () => {
   });
 });
 
-describe("Nordic hook, box and cup with rounded outer edges (Discussion #1427)", () => {
+describe("Nordic hook, box and cup with rounded hooks (Discussion #1427)", () => {
   beforeAll(async () => {
     const runtime = await manifoldModule();
     runtime.setup();
@@ -459,19 +459,41 @@ describe("Nordic hook, box and cup with rounded outer edges (Discussion #1427)",
     }
   });
 
-  it("rounds the box and the cup and keeps them closed, their box the same", () => {
+  it("rounds only the hooks of the box and the cup and keeps them closed, their box the same", () => {
     for (const shape of [holder("bin", { skadisRound: 1.5 }), holder("bin", { skadisRound: 1, skadisCornerRadius: 0, skadisFillet: 1 }), holder("cup", { skadisRound: 1.5 }), holder("cup", { skadisRound: 1, skadisFloor: 0 })]) {
       const label = `${shape.skadisPart} r${shape.skadisRound}`;
       const geometry = createSkadisGeometry(shape);
       expect(openEdges(geometry), label).toBe(0);
       const sharp = signedVolume(createSkadisGeometry({ ...shape, skadisRound: 0 }));
       expect(signedVolume(geometry), label).toBeGreaterThan(0);
-      expect(signedVolume(geometry), label).toBeLessThan(sharp - 1);
+      expect(signedVolume(geometry), label).toBeLessThan(sharp - 0.1);
       const box = geometry.boundingBox!;
       expect(box.max.x - box.min.x, label).toBeCloseTo(shape.width, 1);
       expect(box.min.y, label).toBeCloseTo(0, 1);
       expect(box.max.y, label).toBeCloseTo(shape.height, 1);
       expect(box.max.z - box.min.z, label).toBeCloseTo(shape.depth, 1);
+    }
+  });
+
+  it("keeps the plate, the box and the cup as they are; only the hooks behind them are rounded", () => {
+    const front = (geometry: THREE.BufferGeometry, from: number) => {
+      const p = geometry.getAttribute("position").array as Float32Array;
+      const set = new Set<string>();
+      for (let i = 0; i < p.length; i += 3) if (p[i + 2] > from) set.add(`${p[i].toFixed(3)},${p[i + 1].toFixed(3)},${p[i + 2].toFixed(3)}`);
+      return set;
+    };
+    // The hook's plate is a plain box in front of its back: only its eight corners, nothing rounded off.
+    for (const [width, height, radius, fillet] of [[30, 30, 1.5, 0], [84, 90, 1, 1]]) {
+      const shape = hook({ width, height, skadisRound: radius, skadisFillet: fillet });
+      const plateBack = shape.depth / 2 - skadisPlateThickness(shape.depth, 0.2);
+      const corners = new Set<string>();
+      for (const x of [-width / 2, width / 2]) for (const y of [0, height]) corners.add(`${x.toFixed(3)},${y.toFixed(3)},${(shape.depth / 2).toFixed(3)}`);
+      expect([...front(createSkadisGeometry(shape), plateBack + 0.05)].sort(), `${width}x${height}`).toEqual([...corners].sort());
+    }
+    for (const shape of [holder("bin", { skadisRound: 1.5 }), holder("bin", { skadisRound: 1, skadisCornerRadius: 0, skadisFillet: 1 }), holder("cup", { skadisRound: 1.5 }), holder("cup", { skadisRound: 1, skadisFloor: 0 })]) {
+      const plateBack = shape.depth / 2 - skadisHolderDepth(shape.depth, 0.2);
+      const label = `${shape.skadisPart} r${shape.skadisRound}`;
+      expect([...front(createSkadisGeometry(shape), plateBack + 0.05)].sort(), label).toEqual([...front(createSkadisGeometry({ ...shape, skadisRound: 0 }), plateBack + 0.05)].sort());
     }
   });
 });

@@ -4170,7 +4170,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "안쪽 모서리 둥글게",
   "skadis.filletHint": "각 고리와 핀이 판에서 나오는 부분의 위쪽 모서리를 둥글게 해 고리가 쉽게 부러지지 않게 합니다. 이 슬롯 여유에서는 최대 {max} mm입니다. 아래쪽은 슬롯 가장자리에 얹히므로 각진 채로 둡니다.",
   "prop.skadisRound": "모서리 둥글게",
-  "skadis.roundHint": "고리, 걸림턱, 핀의 바깥 모서리와 본체의 보이는 모서리를 둥글게 합니다. 최대 {max} mm로, 슬롯에 들어가는 가장 얇은 부분의 절반이라 고리가 계속 슬롯을 통과하고 평평하게 걸립니다. 0이면 모서리가 날카롭게 남습니다.",
+  "skadis.roundHint": "슬롯에 들어가는 고리, 걸림턱, 핀의 바깥 모서리와 고리 형태의 팔만 둥글게 합니다. 판, 박스, 컵의 모서리는 그대로입니다. 최대 {max} mm로, 슬롯에 들어가는 가장 얇은 부분의 절반이라 고리가 계속 슬롯을 통과하고 평평하게 걸립니다. 0이면 모서리가 날카롭게 남습니다.",
   "prop.skadisHookStyle": "고리 형태",
   "skadis.styleStandard": "기본",
   "skadis.styleJ": "J 고리",

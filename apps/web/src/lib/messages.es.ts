@@ -4266,7 +4266,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Esquinas interiores redondeadas",
   "skadis.filletHint": "Redondea la esquina sobre cada gancho y espiga, donde sale de la placa, para que el gancho se rompa con menos facilidad. Hasta {max} mm con esta holgura en la ranura. La parte de abajo queda en ángulo recto porque se apoya en el borde de la ranura.",
   "prop.skadisRound": "Redondear aristas",
-  "skadis.roundHint": "Redondea las aristas exteriores de los ganchos, pestañas y espigas y las aristas visibles del cuerpo. Hasta {max} mm, la mitad de la pieza más delgada en la ranura, para que los ganchos sigan pasando y apoyen planos. 0 deja las aristas vivas.",
+  "skadis.roundHint": "Redondea solo las aristas exteriores de los ganchos, pestañas y espigas que entran en las ranuras, y el brazo de una forma de gancho; la placa, la caja y el vaso conservan sus aristas. Hasta {max} mm, la mitad de la pieza más delgada en la ranura, para que los ganchos sigan pasando y apoyen planos. 0 deja las aristas vivas.",
   "prop.skadisHookStyle": "Tipo de gancho",
   "skadis.styleStandard": "Estándar",
   "skadis.styleJ": "Gancho J",

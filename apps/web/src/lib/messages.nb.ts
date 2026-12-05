@@ -4170,7 +4170,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Avrundede innerhjørner",
   "skadis.filletHint": "Runder av hjørnet over hver krok og tapp, der den går ut av platen, så kroken ikke knekker så lett. Opptil {max} mm med denne klaringen i spalten. Undersiden forblir skarp fordi den hviler på kanten av spalten.",
   "prop.skadisRound": "Avrund kanter",
-  "skadis.roundHint": "Runder av ytterkantene på kroker, nebb og tapper og de synlige kantene på kroppen. Opptil {max} mm, halvparten av den tynneste delen i spalten, så krokene fortsatt går gjennom og ligger flatt. 0 lar kantene være skarpe.",
+  "skadis.roundHint": "Runder bare av ytterkantene på krokene, nebbene og tappene som går inn i spaltene, og armen på en krokform; platen, boksen og koppen beholder kantene sine. Opptil {max} mm, halvparten av den tynneste delen i spalten, så krokene fortsatt går gjennom og ligger flatt. 0 lar kantene være skarpe.",
   "prop.skadisHookStyle": "Krokform",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "J-krok",

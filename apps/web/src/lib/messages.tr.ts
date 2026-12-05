@@ -4170,7 +4170,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Yuvarlatılmış iç köşeler",
   "skadis.filletHint": "Her kanca ve pimin plakadan çıktığı yerdeki üst köşeyi yuvarlatır, böylece kanca o kadar kolay kırılmaz. Yuvadaki bu boşlukla en fazla {max} mm. Alt taraf keskin kalır, çünkü yuvanın kenarına oturur.",
   "prop.skadisRound": "Kenarları yuvarlat",
-  "skadis.roundHint": "Kancaların, dillerin ve pimlerin dış kenarlarını ve gövdenin görünen kenarlarını yuvarlatır. En fazla {max} mm, yuvadaki en ince parçanın yarısı; böylece kancalar yine geçer ve düz oturur. 0 kenarları keskin bırakır.",
+  "skadis.roundHint": "Yalnızca yuvalara giren kancaların, dillerin ve pimlerin dış kenarlarını ve bir kanca biçiminin kolunu yuvarlatır; plaka, kutu ve bardak kenarlarını korur. En fazla {max} mm, yuvadaki en ince parçanın yarısı; böylece kancalar yine geçer ve düz oturur. 0 kenarları keskin bırakır.",
   "prop.skadisHookStyle": "Kanca biçimi",
   "skadis.styleStandard": "Standart",
   "skadis.styleJ": "J kanca",

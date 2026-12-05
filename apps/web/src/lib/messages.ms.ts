@@ -4170,7 +4170,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Sudut dalam dibulatkan",
   "skadis.filletHint": "Membulatkan sudut di atas setiap cangkuk dan pasak, di tempat ia keluar dari plat, supaya cangkuk tidak mudah patah. Sehingga {max} mm dengan ruang ini dalam alur. Bahagian bawah kekal tajam kerana ia terletak pada tepi alur.",
   "prop.skadisRound": "Bulatkan tepi",
-  "skadis.roundHint": "Membulatkan tepi luar cangkuk, bibir dan pasak serta tepi badan yang kelihatan. Sehingga {max} mm, separuh bahagian paling nipis dalam alur, supaya cangkuk masih boleh melaluinya dan terletak rata. 0 mengekalkan tepi tajam.",
+  "skadis.roundHint": "Membulatkan hanya tepi luar cangkuk, bibir dan pasak yang masuk ke dalam alur, serta lengan bentuk cangkuk; plat, kotak dan cawan mengekalkan tepinya. Sehingga {max} mm, separuh bahagian paling nipis dalam alur, supaya cangkuk masih boleh melaluinya dan terletak rata. 0 mengekalkan tepi tajam.",
   "prop.skadisHookStyle": "Bentuk cangkuk",
   "skadis.styleStandard": "Standard",
   "skadis.styleJ": "Cangkuk J",

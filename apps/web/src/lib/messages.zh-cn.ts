@@ -4138,7 +4138,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "内角圆角",
   "skadis.filletHint": "把每个挂钩和插销从板上伸出处的上方内角做成圆角，让挂钩不那么容易断。在当前槽内间隙下最大 {max} mm。下侧保持直角，因为它搭在槽的边缘上。",
   "prop.skadisRound": "边缘倒圆",
-  "skadis.roundHint": "将挂钩、卡舌和插销的外边缘以及主体可见的边缘做成圆角。最大 {max} mm，即槽内最薄部件的一半，这样挂钩仍能穿过槽并平稳贴合。0 保持锐边。",
+  "skadis.roundHint": "只将插入槽中的挂钩、卡舌和插销的外边缘以及挂钩样式的臂做成圆角；底板、盒子和杯子保留原有边缘。最大 {max} mm，即槽内最薄部件的一半，这样挂钩仍能穿过槽并平稳贴合。0 保持锐边。",
   "prop.skadisHookStyle": "挂钩样式",
   "skadis.styleStandard": "标准",
   "skadis.styleJ": "J 形钩",

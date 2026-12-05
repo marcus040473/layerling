@@ -4170,7 +4170,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Pyöristetyt sisäkulmat",
   "skadis.filletHint": "Pyöristää kulman jokaisen koukun ja tapin yläpuolella, kohdassa jossa se lähtee levystä, jotta koukku ei katkea yhtä helposti. Enintään {max} mm tällä välyksellä raossa. Alapuoli jää teräväksi, koska se lepää raon reunalla.",
   "prop.skadisRound": "Pyöristä reunat",
-  "skadis.roundHint": "Pyöristää koukkujen, kielekkeiden ja tappien ulkoreunat sekä kappaleen näkyvät reunat. Enintään {max} mm, puolet raossa olevan ohuimman osan paksuudesta, jotta koukut mahtuvat yhä läpi ja lepäävät tasaisesti. 0 jättää reunat teräviksi.",
+  "skadis.roundHint": "Pyöristää vain rakoihin menevien koukkujen, kielekkeiden ja tappien ulkoreunat sekä koukkumallin varren; levy, laatikko ja kuppi säilyttävät reunansa. Enintään {max} mm, puolet raossa olevan ohuimman osan paksuudesta, jotta koukut mahtuvat yhä läpi ja lepäävät tasaisesti. 0 jättää reunat teräviksi.",
   "prop.skadisHookStyle": "Koukun muoto",
   "skadis.styleStandard": "Vakio",
   "skadis.styleJ": "J-koukku",

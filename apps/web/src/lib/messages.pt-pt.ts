@@ -4170,7 +4170,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Cantos interiores arredondados",
   "skadis.filletHint": "Arredonda o canto acima de cada gancho e pino, onde sai da placa, para que o gancho parta com menos facilidade. Até {max} mm com esta folga na ranhura. A parte de baixo fica em aresta viva porque assenta na borda da ranhura.",
   "prop.skadisRound": "Arredondar arestas",
-  "skadis.roundHint": "Arredonda as arestas exteriores dos ganchos, abas e pinos e as arestas visíveis do corpo. Até {max} mm, metade da peça mais fina na ranhura, para que os ganchos continuem a passar e assentem planos. 0 mantém as arestas vivas.",
+  "skadis.roundHint": "Arredonda só as arestas exteriores dos ganchos, abas e pinos que entram nas ranhuras, e o braço de uma forma de gancho; a placa, a caixa e o copo mantêm as suas arestas. Até {max} mm, metade da peça mais fina na ranhura, para que os ganchos continuem a passar e assentem planos. 0 mantém as arestas vivas.",
   "prop.skadisHookStyle": "Forma do gancho",
   "skadis.styleStandard": "Padrão",
   "skadis.styleJ": "Gancho J",

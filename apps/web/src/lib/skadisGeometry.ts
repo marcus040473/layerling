@@ -24,11 +24,12 @@ import type { WorkplaneShape } from "@/types/layerling";
  * plate off the board. The radius stays within the room the slot has above hook and lip while the hook goes in, before
  * it drops down (skadisMaxFillet), and within the plate above the top row.
  *
- * The outer edges can be rounded too (skadisRound, Discussion #1427): the convex edges and corners of tabs, lips and
- * pegs, and the visible edges of the plate, bin or cup. The concave corners where a tab meets the plate stay as they
- * are; they are the inner rounding's. Rounding only takes material off the hooks, so they still pass the slot, and the
- * radius is held to half the thinnest piece that hangs in it (skadisMaxRound), so every tab and lip keeps a flat face to
- * rest on. A rounded body is built by Manifold, like the bin and the cup.
+ * The outer edges of the hooks can be rounded too (skadisRound, Discussion #1427): the convex edges and corners of the
+ * tabs, lips and pegs that go into the slots, and the arm of a hook style. The plate, bin and cup keep their edges, and
+ * the concave corners where a tab meets the plate stay as they are; they are the inner rounding's. Rounding only takes
+ * material off the hooks, so they still pass the slot, and the radius is held to half the thinnest piece that hangs in
+ * it (skadisMaxRound), so every tab and lip keeps a flat face to rest on. Rounded hooks are built by Manifold, like the
+ * bin and the cup.
  *
  * The hook plate can carry a holder of its own in front (skadisHookStyle): a J-shaped arm that curves up, two straight
  * arms with a raised tip, a fork of two prongs, a small shelf with a raised front edge, or a row of pins with knobs.
@@ -765,22 +766,6 @@ function roundedBoxPoints(box: SkadisBox, radius: number, flat: "front" | "back"
   return points;
 }
 
-/**
- * The points of an upright body whose footprint (x, z) is `ringAt(0)`, with its bottom edge rounded by `bottom` and its
- * top edge by `top`: the footprint drawn smaller by `ringAt(d)` in layers along a quarter circle. The hull of them is
- * the body, so the footprint has to be convex.
- */
-function layeredPoints(ringAt: (inset: number) => Ring, height: number, bottom: number, top: number): Vec3[] {
-  const points: Vec3[] = [];
-  const add = (inset: number, y: number) => ringAt(inset).forEach(([x, z]) => points.push([x, y, z]));
-  for (let step = 0; step <= ROUND_SEGMENTS; step += 1) {
-    const angle = (step / ROUND_SEGMENTS) * (Math.PI / 2);
-    add(bottom * (1 - Math.sin(angle)), bottom * (1 - Math.cos(angle)));
-    add(top * (1 - Math.sin(angle)), height - top * (1 - Math.cos(angle)));
-  }
-  return points;
-}
-
 type Keep = <T extends { delete: () => void }>(value: T) => T;
 
 /** A rounded inner corner as a solid: the corner's square less a cylinder along x. */
@@ -855,7 +840,7 @@ function armSolids(runtime: ManifoldToplevel, options: SkadisGeometryOptions, pl
   // The side view in (z, y): the strip into the plate, the arm along the bottom, and its end.
   const strip = Math.max(0.01, plan.plate * 0.9);
   const rect = (z0: number, y0: number, z1: number, y1: number): Ring => [[z0, y0], [z1, y0], [z1, y1], [z0, y1]];
-  const rings: Ring[] = [rect(front - strip, 0, front, height - Math.min(round, plan.plate / 2) - 0.01)];
+  const rings: Ring[] = [rect(front - strip, 0, front, height - 0.01)];
   if (arm.style === "j") {
     const outer = arm.inner + t;
     const bend = end - outer;
@@ -886,20 +871,15 @@ function armSolids(runtime: ManifoldToplevel, options: SkadisGeometryOptions, pl
 }
 
 /**
- * The hook plate built by Manifold: rounded outer edges (the plate's front edges and corners, every hook and peg), a
- * holder in front, or both.
+ * The hook plate built by Manifold: rounded hooks and pegs, a holder in front, or both. The plate keeps its edges.
  */
 function skadisHookSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptions, keep: Keep): Solid {
   const { Manifold } = runtime;
   const plan = skadisHookPlan(options);
-  const { width, height, gap, plate, front, plateBack } = plan;
+  const { width, height, gap, plate, plateBack } = plan;
   const round = normalizeSkadisRound(options.skadisRound, gap);
   const fillet = normalizeSkadisFillet(options.skadisFillet, gap);
-  // The plate's back lies on the board and stays flat; a thin plate is rounded no more than half its thickness.
-  const plateBox = { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front };
-  const plateSolid = round > STOP_TOLERANCE
-    ? keep(Manifold.hull(roundedBoxPoints(plateBox, Math.min(round, plate / 2), "back")))
-    : keep(keep(Manifold.cube([width, height, plate])).translate([-width / 2, 0, plateBack]));
+  const plateSolid = keep(keep(Manifold.cube([width, height, plate])).translate([-width / 2, 0, plateBack]));
   return keep(Manifold.union([plateSolid, ...hookSolids(runtime, width, height, plateBack, gap, fillet, round, keep), ...armSolids(runtime, options, plan, round, fillet, keep)]));
 }
 
@@ -923,9 +903,6 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     return keep(keep(keep(Manifold.extrude([flat], to - from)).rotate([-90, 0, 0])).translate([0, from, 0]));
   };
   const hooks = () => hookSolids(runtime, width, height, plateBack, gap, plan.fillet, round, keep);
-  // With rounded edges the top rim keeps at least half the wall flat, and the bottom edge stays inside wall and floor.
-  const roundTop = Math.min(round, wall / 2);
-  const roundBottom = plan.floor > 0 ? Math.min(round, wall, plan.floor) : roundTop;
 
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
@@ -956,13 +933,11 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   }
 
   if (plan.part === "bin") {
-    // A box open at the top, its back flat against the board and its front corners rounded. Rounded edges round its
-    // front corners at least that much, and its bottom edge and rim on the sides and in front.
-    const frontCorner = round > STOP_TOLERANCE ? Math.max(corner, Math.min(round, wall)) : corner;
-    const outline = (inset: number) => roundedRectangle(-width / 2 + inset, plateBack, width / 2 - inset, front - inset, [0, 0, Math.max(0, frontCorner - inset), Math.max(0, frontCorner - inset)]);
-    let body = round > STOP_TOLERANCE ? keep(Manifold.hull(layeredPoints(outline, height, roundBottom, roundTop))) : standing(outline(0), 0, height);
+    // A box open at the top, its back flat against the board and its front corners rounded.
+    const outline = roundedRectangle(-width / 2, plateBack, width / 2, front, [0, 0, corner, corner]);
+    let body = standing(outline, 0, height);
     if (width - 2 * wall >= 0.5 && holder - 2 * wall >= 0.5) {
-      const innerCorner = Math.max(0, frontCorner - wall);
+      const innerCorner = Math.max(0, corner - wall);
       const inner = roundedRectangle(-width / 2 + wall, plateBack + wall, width / 2 - wall, front - wall, [0, 0, innerCorner, innerCorner]);
       body = keep(body.subtract(standing(inner, plan.floor, height + 1)));
     }
@@ -973,17 +948,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   const middle = plateBack + holder / 2;
   const back = Math.max(wall, 3);
   const plate = standing(roundedRectangle(-width / 2, plateBack, width / 2, plateBack + back, [0, 0, 0, 0]), 0, height);
-  let outside: Solid;
-  if (round > STOP_TOLERANCE) {
-    // The back's front corners and the edges of cup and back at the bottom and the rim are rounded; the back stays flat.
-    const backCorner = Math.min(round, back / 2);
-    const backRing = (inset: number) => roundedRectangle(-width / 2 + inset, plateBack, width / 2 - inset, plateBack + back - inset, [0, 0, Math.max(0, backCorner - inset), Math.max(0, backCorner - inset)]);
-    const cupRing = (inset: number) => ellipse(0, middle, width / 2 - inset, holder / 2 - inset);
-    outside = keep(Manifold.union([keep(Manifold.hull(layeredPoints(backRing, height, roundBottom, roundTop))), keep(Manifold.hull(layeredPoints(cupRing, height, roundBottom, roundTop)))]));
-  } else {
-    outside = keep(Manifold.union([plate, standing(ellipse(0, middle, width / 2, holder / 2), 0, height)]));
-  }
-  let body = outside;
+  let body = keep(Manifold.union([plate, standing(ellipse(0, middle, width / 2, holder / 2), 0, height)]));
   if (width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25) {
     const hollow = keep(standing(ellipse(0, middle, width / 2 - wall, holder / 2 - wall), plan.floor > 0 ? plan.floor : -1, height + 1).subtract(plate));
     body = keep(body.subtract(hollow));

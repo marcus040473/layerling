@@ -4152,7 +4152,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.skadisFillet": "Zaokrąglone narożniki wewnętrzne",
   "skadis.filletHint": "Zaokrągla narożnik nad każdym hakiem i kołkiem, tam gdzie wychodzi z płytki, żeby hak trudniej się łamał. Do {max} mm przy tym luzie w szczelinie. Spód zostaje ostry, bo opiera się na krawędzi szczeliny.",
   "prop.skadisRound": "Zaokrąglij krawędzie",
-  "skadis.roundHint": "Zaokrągla zewnętrzne krawędzie haków, zaczepów i kołków oraz widoczne krawędzie bryły. Do {max} mm, połowa najcieńszej części w szczelinie, aby haki nadal przez nią przechodziły i leżały płasko. 0 zostawia ostre krawędzie.",
+  "skadis.roundHint": "Zaokrągla tylko zewnętrzne krawędzie haków, zaczepów i kołków wchodzących w szczeliny oraz ramię kształtu haka; płytka, pojemnik i kubek zachowują swoje krawędzie. Do {max} mm, połowa najcieńszej części w szczelinie, aby haki nadal przez nią przechodziły i leżały płasko. 0 zostawia ostre krawędzie.",
   "prop.skadisHookStyle": "Kształt haka",
   "skadis.styleStandard": "Standardowy",
   "skadis.styleJ": "Hak J",

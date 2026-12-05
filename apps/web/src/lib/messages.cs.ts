@@ -4259,7 +4259,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.skadisFillet": "Zaoblené vnitřní rohy",
   "skadis.filletHint": "Zaoblí roh nad každým háčkem a čepem, kde vychází z destičky, aby se háček tak snadno nezlomil. Až {max} mm při této vůli ve štěrbině. Spodní strana zůstává ostrá, protože leží na okraji štěrbiny.",
   "prop.skadisRound": "Zaoblit hrany",
-  "skadis.roundHint": "Zaoblí vnější hrany háčků, západek a čepů a viditelné hrany tělesa. Až {max} mm, polovina nejtenčí části ve štěrbině, aby háčky dál procházely a ležely rovně. 0 nechá hrany ostré.",
+  "skadis.roundHint": "Zaoblí jen vnější hrany háčků, západek a čepů, které zapadají do štěrbin, a rameno tvaru háčku; destička, krabička a kelímek si hrany ponechají. Až {max} mm, polovina nejtenčí části ve štěrbině, aby háčky dál procházely a ležely rovně. 0 nechá hrany ostré.",
   "prop.skadisHookStyle": "Tvar háčku",
   "skadis.styleStandard": "Standardní",
   "skadis.styleJ": "Háček J",
