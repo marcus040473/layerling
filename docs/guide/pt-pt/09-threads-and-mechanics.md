@@ -217,7 +217,9 @@ As restantes definições são iguais para ambos:
 - **{{ui:toolInsert.clearance}}:** a folga entre a ferramenta e a parede do encaixe, de 0 a 5 mm. Com 0,5 mm a ferramenta entra e sai facilmente sem escorregar. Ferramentas mais próximas do que o dobro desta folga partilham um encaixe.
 - **{{ui:toolInsert.pocketDepth}}:** a profundidade dos encaixes, de 1 a 120 mm. Todos têm a mesma profundidade; cerca de metade da espessura da ferramenta mais grossa segura-a bem e continua fácil de pegar.
 - **{{ui:toolInsert.floor}}:** o que fica por baixo dos encaixes, a partir de 0,6 mm.
+- **{{ui:toolInsert.chamfer}}:** chanfra a 45° as arestas de cima dos alojamentos, de 0 a 5 mm, para a ferramenta entrar com mais facilidade. Com 0 a aresta fica viva. O chanfro é feito em degraus de 0,2 mm, uma camada de impressão cada, e nunca atravessa a lateral do organizador.
 - **{{ui:toolInsert.gripDiameter}}:** a largura dos rebaixos para os dedos, de 8 a 50 mm. Clique na imagem {{ui:toolInsert.view.pockets}} para colocar um rebaixo redondo tão fundo como os encaixes, para que um dedo chegue por baixo da ferramenta - de preferência atravessando uma haste, meio ao lado dela. Arraste um rebaixo para o mover, clique de novo para o retirar; pode haver até 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} desce a direito com o fundo plano; {{ui:toolInsert.gripShape.round}} escava o rebaixo como uma taça até ao fundo dos alojamentos, mais confortável para o dedo.
 
 Em {{ui:toolInsert.base}} escolhe para que serve o inserto:
 

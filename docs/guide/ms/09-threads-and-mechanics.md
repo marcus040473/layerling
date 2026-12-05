@@ -217,7 +217,9 @@ Tetapan lain sama untuk kedua-duanya:
 - **{{ui:toolInsert.clearance}}:** jurang antara alat dan dinding poketnya, 0 hingga 5 mm. Dengan 0.5 mm alat masuk dan keluar dengan mudah tanpa tergelincir. Alat yang lebih rapat daripada dua kali jurang ini berkongsi satu poket.
 - **{{ui:toolInsert.pocketDepth}}:** kedalaman poket, 1 hingga 120 mm. Semua poket sama dalam; kira-kira separuh ketebalan alat paling tebal memegangnya dengan baik dan masih mudah dicapai.
 - **{{ui:toolInsert.floor}}:** apa yang tinggal di bawah poket, dari 0.6 mm.
+- **{{ui:toolInsert.chamfer}}:** menyerongkan tepi atas poket pada 45°, 0 hingga 5 mm, supaya alat lebih mudah masuk. Dengan 0 tepinya kekal tegak. Serong dibina dalam anak tangga 0.2 mm, satu lapisan cetakan setiap satu, dan tidak pernah memotong menembusi sisi sisipan.
 - **{{ui:toolInsert.gripDiameter}}:** lebar ceruk jari, 8 hingga 50 mm. Klik dalam gambar {{ui:toolInsert.view.pockets}} untuk meletakkan ceruk bulat sedalam poket, supaya jari dapat masuk ke bawah alat - sebaiknya merentasi batang, separuh di sebelahnya. Seret ceruk untuk mengalihkannya, klik sekali lagi untuk membuangnya; boleh ada sehingga 24.
+- **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} turun tegak dengan dasar rata; {{ui:toolInsert.gripShape.round}} mengorek lekuk seperti mangkuk hingga ke dasar poket, yang lebih selesa untuk jari.
 
 Di bawah {{ui:toolInsert.base}} anda memilih untuk apa sisipan itu:
 

@@ -198,6 +198,13 @@ from near by comes out too large; the table must be darker than the paper; all p
 insert is at most 6 x 6 cells. The insert is a plain group: the window does not open again for it, a change of
 clearance means making it anew.
 
+Added 5 December 2026 on Marcus's request: a bevel on the pockets' rims (`chamfer`, 0 to 5 mm, default 0) and round
+grip recesses (`gripShape` `straight` (default) or `round`: half an ellipsoid down to the pockets' floor). The kernel
+(OCCT) could not chamfer or loft the traced pocket outlines reliably (invalid solids, a crash in `chamfer`), so the bevel
+is its own hole body in the group ("Insert pocket bevel"), built with Manifold from the outlines grown in 0.2 mm steps
+(`lib/toolInsertBevel.ts`). `toolInsertChamfer` keeps it no deeper than the pockets and never through the insert's side.
+Panel, MCP parameters, texts in every language and guide bullets went with it.
+
 The window is a card like the QR code's and the icon tag's, which stay cards in `marcus` too, so it needed no docking.
 Into `marcus` it went as exactly the branch's own changes on top of `marcus` (a merge commit with both parents), not as a
 plain merge: the two branches have many old merge bases between them, and a plain merge conflicts in files the tool
