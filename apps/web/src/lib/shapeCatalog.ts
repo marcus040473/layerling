@@ -331,7 +331,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "finishingWasher", name: "Finishing Washer", src: "assets/editor/shape-icons-gray/finishingWasher.png", menuIcon: "assets/editor/shape-icons-gray/finishingWasher.png", kind: "finishingWasher", color: "#9aa4ae" },
   { id: "spring", name: "Spring", src: "assets/editor/shape-icons-gray/spring.png", menuIcon: "assets/editor/shape-icons-gray/spring.png", kind: "spring", color: "#18b99a" },
   { id: "gridfinity", name: "Gridfinity", src: "assets/editor/shape-icons-gray/gridfinity.png", menuIcon: "assets/editor/shape-icons-gray/gridfinity.png", kind: "gridfinity", color: "#4f7fa8" },
-  { id: "skadis", name: "Nordic Hook", src: "assets/editor/shape-icons-gray/skadis.svg", menuIcon: "assets/editor/shape-icons-gray/skadis.svg", kind: "skadis", color: "#5f7f9a" },
+  { id: "skadis", name: "Nordic Hook", src: "assets/editor/shape-icons-gray/skadis.png", menuIcon: "assets/editor/shape-icons-gray/skadis.png", kind: "skadis", color: "#5f7f9a" },
   { id: "gear", name: "Gear", src: "assets/editor/gear-types/spur.png", menuIcon: "assets/editor/gear-types/spur.png", kind: "gear", color: "#6f7f8d" },
   { id: "hirth", name: "Hirth Joint", src: "assets/editor/shape-icons-gray/hirth.png", menuIcon: "assets/editor/shape-icons-gray/hirth.png", kind: "hirth", color: "#7d8f9e" },
   { id: "pulley", name: "GT2 Pulley", src: "assets/editor/shape-icons-gray/pulley.png", menuIcon: "assets/editor/shape-icons-gray/pulley.png", kind: "pulley", color: "#8a96a3" },
@@ -435,8 +435,8 @@ export const fanAsset: ToolbarShapeAsset = {
 export const foldingHandleAsset: ToolbarShapeAsset = {
   id: "foldingHandle",
   name: "Folding handle",
-  src: "assets/editor/shape-icons-gray/foldingHandle.svg",
-  menuIcon: "assets/editor/shape-icons-gray/foldingHandle.svg",
+  src: "assets/editor/shape-icons-gray/foldingHandle.png",
+  menuIcon: "assets/editor/shape-icons-gray/foldingHandle.png",
   kind: "box",
   color: "#3d7fbf",
 };
@@ -489,8 +489,8 @@ export function libraryAssetTurnX(asset: ShapeAsset): number {
 export const threadInsertLibraryAsset: ToolbarShapeAsset = {
   id: "threadInsert",
   name: "Thread insert",
-  src: "assets/editor/shape-icons-gray/threadInsert.svg",
-  menuIcon: "assets/editor/shape-icons-gray/threadInsert.svg",
+  src: "assets/editor/shape-icons-gray/threadInsert.png",
+  menuIcon: "assets/editor/shape-icons-gray/threadInsert.png",
   kind: "counterbore",
   color: "#b69b46",
 };
@@ -560,8 +560,8 @@ function skadisAssetPart(asset: ShapeAsset, customization: ShapeCustomization): 
 export const magnetPocketLibraryAsset: ToolbarShapeAsset = {
   id: "magnetPocket",
   name: "Magnet pocket",
-  src: "assets/editor/shape-icons-gray/magnetPocket.svg",
-  menuIcon: "assets/editor/shape-icons-gray/magnetPocket.svg",
+  src: "assets/editor/shape-icons-gray/magnetPocket.png",
+  menuIcon: "assets/editor/shape-icons-gray/magnetPocket.png",
   kind: "counterbore",
   color: "#b04a4a",
 };
