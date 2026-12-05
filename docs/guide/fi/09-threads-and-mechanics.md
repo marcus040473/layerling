@@ -234,6 +234,8 @@ Asetusten alla oleva rivi kertoo valmiin koon. Painike {{ui:toolInsert.ok}} aset
 
 {{ui:prop.skadisRound}} pyöristää myös ulkoreunat, 0 mm ellet muuta sitä: koukkujen, kielekkeiden ja tappien reunat ja kulmat sekä levyn, laatikon tai kupin näkyvät reunat. Se vain poistaa materiaalia, joten koukut mahtuvat yhä rakoon, ja se on enintään 1,5 mm, puolet 3 mm paksusta kielekkeestä, jotta jokaisella koukulla on tasainen pinta, jonka varassa levätä. Molemmat pyöristykset toimivat myös laatikossa ja kupissa.
 
+{{ui:prop.skadisHookStyle}} antaa levylle oman pidikkeen eteen samoihin koukkuihin: {{ui:skadis.styleStandard}} on pelkkä levy kuten ennenkin, {{ui:skadis.styleJ}} ylös kaartuva varsi ({{ui:prop.skadisOpening}} kuulokkeille tai kaapeleille), {{ui:skadis.styleDouble}} kaksi suoraa vartta nostetulla päällä, {{ui:skadis.styleFork}} kaksi piikkiä, joiden välissä on {{ui:prop.skadisForkGap}} pihdeille tai ruuvitaltoille, {{ui:skadis.styleShelf}} pieni hylly korotetulla etureunalla ja {{ui:skadis.stylePins}} rivi nupillisia tappeja avaimille; {{ui:prop.skadisArm}} (kuuluu syvyyteen, levy säilyttää paksuutensa), {{ui:prop.skadisArmThickness}} ja {{ui:prop.skadisTip}} mitoittavat ne isommille esineille levyn leveyden ja korkeuden rajoissa.
+
 Aseta kannateltava osa – kuppi, hylly, laatikko – levyn etupuolta vasten ja ryhmitä ne yhdeksi kappaleeksi. Ripusta se työntämällä koukut suoraan aukkoihin ja päästämällä osa laskeutumaan alas; nosta ylöspäin irrottaaksesi sen. Tulosta se etupuoli alustaa vasten koukut ylöspäin osoittaen ja lisää tuet kielekkeille, jotka laskeutuvat taulun taakse.
 
 ### Laatikko, kuppi ja reikätaulu

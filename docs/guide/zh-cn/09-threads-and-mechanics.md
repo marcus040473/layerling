@@ -232,6 +232,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.skadisRound}} 也会把外边缘倒圆，默认 0 mm：挂钩、卡舌和插销的边与角，以及板、盒子或杯子可见的边缘。它只去除材料，所以挂钩仍能穿过槽；最大 1.5 mm，即 3 mm 厚卡舌的一半，让每个挂钩都保留可以贴靠的平面。两种圆角也都适用于盒子和杯子。
 
+{{ui:prop.skadisHookStyle}} 在同样的挂钩上给板前面加一个自带的支架：{{ui:skadis.styleStandard}} 和以前一样只有板，{{ui:skadis.styleJ}} 是向上弯起的臂（带 {{ui:prop.skadisOpening}}，挂耳机或线缆），{{ui:skadis.styleDouble}} 是两根末端翘起的直臂，{{ui:skadis.styleFork}} 是两根齿，中间留出 {{ui:prop.skadisForkGap}}，放钳子或螺丝刀，{{ui:skadis.styleShelf}} 是前缘翘起的小托板，{{ui:skadis.stylePins}} 是一排带圆头的挂钉，挂钥匙；{{ui:prop.skadisArm}}（计入深度，板厚不变）、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 可在板的宽度和高度范围内把它们调大，挂更占地方的东西。
+
 把要承载的东西——杯子、小搁板、盒子——贴在板的正面，并把两者组合成一个零件。挂上时，把挂钩直直插入槽中，让零件向下落；向上抬起即可取下。打印时正面朝下平放，挂钩朝上，并为伸到洞洞板后面的钩唇加支撑。
 
 ### 收纳盒、杯子和洞洞板

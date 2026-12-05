@@ -234,6 +234,8 @@ Rândul de sub setări arată mărimea finală. {{ui:toolInsert.ok}} așază ins
 
 {{ui:prop.skadisRound}} rotunjește și muchiile exterioare, 0 mm dacă nu îl schimbi: muchiile și colțurile cârligelor, limbilor și știfturilor și muchiile vizibile ale plăcii, cutiei sau paharului. Doar îndepărtează material, așa că cârligele trec în continuare prin fantă, și este cel mult 1,5 mm, jumătate din limba de 3 mm, ca fiecare cârlig să păstreze o față plată pe care să se sprijine. Ambele rotunjiri funcționează și la cutie și pahar.
 
+{{ui:prop.skadisHookStyle}} dă plăcii un suport propriu în față, pe aceleași cârlige: {{ui:skadis.styleStandard}} este doar placa, ca până acum, {{ui:skadis.styleJ}} un braț care se curbează în sus (cu {{ui:prop.skadisOpening}} pentru căști sau cabluri), {{ui:skadis.styleDouble}} două brațe drepte cu capătul ridicat, {{ui:skadis.styleFork}} doi dinți cu {{ui:prop.skadisForkGap}} pentru clești sau șurubelnițe, {{ui:skadis.styleShelf}} un raft mic cu marginea din față ridicată și {{ui:skadis.stylePins}} un șir de știfturi cu buton pentru chei; {{ui:prop.skadisArm}} (face parte din adâncime, placa își păstrează grosimea), {{ui:prop.skadisArmThickness}} și {{ui:prop.skadisTip}} le potrivesc pentru obiecte mai voluminoase, în lățimea și înălțimea plăcii.
+
 Pune ce trebuie să țină - o cană, un raft, o cutie - lipit de fața plăcii și grupează-le într-o singură piesă. Ca s-o agăți, împinge cârligele drept în fante și lasă piesa să cadă; ridică-o ca s-o scoți. Printează-o culcată pe față, cu cârligele în sus, cu suporturi pentru buzele care coboară în spatele panoului.
 
 ### Cutie, pahar și panou perforat

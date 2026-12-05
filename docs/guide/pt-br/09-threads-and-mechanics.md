@@ -234,6 +234,8 @@ O {{ui:shape.skadis}} (biblioteca de formas, em {{ui:library.section.wallSystem}
 
 {{ui:prop.skadisRound}} arredonda também as arestas externas, 0 mm a menos que você mude: as arestas e cantos dos ganchos, abas e pinos e as arestas visíveis da placa, da caixa ou do copo. Ele só remove material, então os ganchos continuam passando pelo rasgo, e é no máximo 1,5 mm, metade da aba de 3 mm, para que cada gancho mantenha uma face plana para se apoiar. Os dois arredondamentos funcionam também na caixa e no copo.
 
+{{ui:prop.skadisHookStyle}} dá à placa um suporte próprio na frente, nos mesmos ganchos: {{ui:skadis.styleStandard}} é só a placa, como antes, {{ui:skadis.styleJ}} um braço que se curva para cima (com sua {{ui:prop.skadisOpening}} para fones ou cabos), {{ui:skadis.styleDouble}} dois braços retos com a ponta levantada, {{ui:skadis.styleFork}} duas hastes com um {{ui:prop.skadisForkGap}} para alicates ou chaves de fenda, {{ui:skadis.styleShelf}} uma pequena prateleira com a borda da frente levantada e {{ui:skadis.stylePins}} uma fileira de pinos com pomo para chaves; {{ui:prop.skadisArm}} (faz parte da profundidade, a placa mantém a espessura), {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} os ajustam para objetos maiores, dentro da largura e da altura da placa.
+
 Coloque o que ele deve segurar — um copo, uma prateleira, uma caixa — contra a frente da placa e agrupe os dois em uma só peça. Para pendurar, empurre os ganchos reto para dentro das fendas e deixe a peça descer; levante para tirar. Imprima-a deitada de frente, com os ganchos apontando para cima, com suportes para as pontas que descem atrás do painel.
 
 ### Caixa, copo e painel perfurado

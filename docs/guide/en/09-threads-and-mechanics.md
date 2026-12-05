@@ -234,6 +234,8 @@ The {{ui:shape.skadis}} (shape library, under {{ui:library.section.wallSystem}})
 
 {{ui:prop.skadisRound}} rounds the outer edges as well, 0 mm unless you change it: the edges and corners of the hooks, lips and pegs and the visible edges of the plate, box or cup. It only takes material off, so the hooks still pass the slot, and it is at most 1.5 mm, half the 3 mm lip, so every tab keeps a flat face to rest on. Both roundings work on the box and the cup too.
 
+{{ui:prop.skadisHookStyle}} gives the plate a holder of its own in front, on the same hooks: {{ui:skadis.styleStandard}} is the plain plate as before, {{ui:skadis.styleJ}} an arm that curves up (its {{ui:prop.skadisOpening}} for headphones or cables), {{ui:skadis.styleDouble}} two straight arms with a raised end, {{ui:skadis.styleFork}} two prongs with a {{ui:prop.skadisForkGap}} for pliers or screwdrivers, {{ui:skadis.styleShelf}} a small ledge with a raised front edge and {{ui:skadis.stylePins}} a row of pins with knobs for keys; {{ui:prop.skadisArm}} (part of the depth, the plate keeps its thickness), {{ui:prop.skadisArmThickness}} and {{ui:prop.skadisTip}} size them for bulkier things, within the plate's width and height.
+
 Put what it should hold - a cup, a shelf, a box - against the plate's front and group the two into one part. To hang it, push the hooks straight into the slots and let the part drop; lift it to take it off. Print it lying on its front, the hooks pointing up, with supports for the lips that reach down behind the board.
 
 ### Bin, cup and pegboard

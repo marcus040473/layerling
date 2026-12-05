@@ -234,6 +234,8 @@ V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 
 {{ui:prop.skadisRound}} zaoblí i vnější hrany, 0 mm, dokud to nezměníte: hrany a rohy háčků, západek a čepů a viditelné hrany destičky, krabičky nebo kelímku. Materiál jen ubírá, takže háčky štěrbinou dál projdou, a je nejvýš 1,5 mm, polovina 3 mm silné západky, aby každý háček měl rovnou plochu, na které leží. Obě zaoblení fungují i u krabičky a kelímku.
 
+{{ui:prop.skadisHookStyle}} dá destičce vpředu vlastní držák na týchž háčcích: {{ui:skadis.styleStandard}} je samotná destička jako dosud, {{ui:skadis.styleJ}} rameno zahnuté nahoru (s {{ui:prop.skadisOpening}} pro sluchátka nebo kabely), {{ui:skadis.styleDouble}} dvě rovná ramena se zvednutým koncem, {{ui:skadis.styleFork}} dva hroty s {{ui:prop.skadisForkGap}} pro kleště nebo šroubováky, {{ui:skadis.styleShelf}} malá polička se zvýšenou přední hranou a {{ui:skadis.stylePins}} řada kolíků s knoflíky na klíče; {{ui:prop.skadisArm}} (patří do hloubky, destička si ponechá tloušťku), {{ui:prop.skadisArmThickness}} a {{ui:prop.skadisTip}} je přizpůsobí objemnějším věcem, v rámci šířky a výšky destičky.
+
 Přiložte k přední straně destičky to, co má držet – hrnek, poličku, krabičku – a seskupte obojí do jednoho dílu. Pověsíte ho tak, že háčky zasunete rovně do štěrbin a díl necháte sjet dolů; sejmete ho nadzvednutím. Tiskněte ho položený na přední straně, háčky nahoru, s podpěrami pod výstupky, které sahají dolů za desku.
 
 ### Krabice, kelímek a děrovaná deska

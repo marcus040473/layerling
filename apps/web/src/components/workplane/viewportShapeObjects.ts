@@ -566,6 +566,12 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     skadisClearance: shape.skadisClearance,
     skadisFillet: shape.skadisFillet,
     skadisRound: shape.skadisRound,
+    skadisHookStyle: shape.skadisHookStyle,
+    skadisArm: shape.skadisArm,
+    skadisArmThickness: shape.skadisArmThickness,
+    skadisTip: shape.skadisTip,
+    skadisOpening: shape.skadisOpening,
+    skadisForkGap: shape.skadisForkGap,
     skadisPart: shape.skadisPart,
     skadisWall: shape.skadisWall,
     skadisFloor: shape.skadisFloor,
@@ -573,7 +579,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     skadisBoard: shape.skadisBoard,
     skadisScrewHoles: shape.skadisScrewHoles,
     // The bin, cup, board and a rounded hook are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
-    skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance) ? manifoldRevision() : undefined,
+    skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance, shape.skadisHookStyle) ? manifoldRevision() : undefined,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -1075,6 +1081,12 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     skadisClearance: shape.skadisClearance,
     skadisFillet: shape.skadisFillet,
     skadisRound: shape.skadisRound,
+    skadisHookStyle: shape.skadisHookStyle,
+    skadisArm: shape.skadisArm,
+    skadisArmThickness: shape.skadisArmThickness,
+    skadisTip: shape.skadisTip,
+    skadisOpening: shape.skadisOpening,
+    skadisForkGap: shape.skadisForkGap,
     skadisPart: shape.skadisPart,
     skadisWall: shape.skadisWall,
     skadisFloor: shape.skadisFloor,
@@ -1082,7 +1094,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     skadisBoard: shape.skadisBoard,
     skadisScrewHoles: shape.skadisScrewHoles,
     // The bin, cup, board and a rounded hook are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
-    skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance) ? manifoldRevision() : undefined,
+    skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance, shape.skadisHookStyle) ? manifoldRevision() : undefined,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -2622,7 +2634,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({

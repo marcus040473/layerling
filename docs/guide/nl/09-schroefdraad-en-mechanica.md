@@ -234,6 +234,8 @@ De {{ui:shape.skadis}} (vormenbibliotheek, onder {{ui:library.section.wallSystem
 
 {{ui:prop.skadisRound}} rondt ook de buitenranden af, 0 mm tenzij je het verandert: de randen en hoeken van haken, lippen en pennen en de zichtbare randen van de plaat, bak of beker. Het haalt alleen materiaal weg, dus de haken passen nog door de sleuf, en het is hoogstens 1,5 mm, de helft van de 3 mm dikke lip, zodat elke haak een vlak vlak houdt om op te rusten. Beide afrondingen werken ook bij de bak en de beker.
 
+{{ui:prop.skadisHookStyle}} geeft de plaat een eigen houder aan de voorkant, aan dezelfde haken: {{ui:skadis.styleStandard}} is alleen de plaat zoals voorheen, {{ui:skadis.styleJ}} een arm die omhoog buigt (met {{ui:prop.skadisOpening}} voor een koptelefoon of kabels), {{ui:skadis.styleDouble}} twee rechte armen met een opgewipt eind, {{ui:skadis.styleFork}} twee tanden met {{ui:prop.skadisForkGap}} voor tangen of schroevendraaiers, {{ui:skadis.styleShelf}} een klein plankje met verhoogde voorrand en {{ui:skadis.stylePins}} een rij pennen met knoppen voor sleutels; {{ui:prop.skadisArm}} (hoort bij de diepte, de plaat houdt haar dikte), {{ui:prop.skadisArmThickness}} en {{ui:prop.skadisTip}} maken ze geschikt voor grotere dingen, binnen de breedte en hoogte van de plaat.
+
 Zet wat hij moet dragen – een beker, een plankje, een bakje – tegen de voorkant van de plaat en groepeer beide tot één onderdeel. Ophangen: duw de haken recht in de sleuven en laat het onderdeel zakken; til het op om het eraf te halen. Print hem liggend op de voorkant, de haken omhoog, met ondersteuning voor de lippen die achter het bord omlaag reiken.
 
 ### Bak, beker en gaatjesbord

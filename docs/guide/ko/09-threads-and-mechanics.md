@@ -234,6 +234,8 @@ SVG 파일에서는 닫힌 윤곽선 하나하나가 공구가 됩니다. {{ui:t
 
 {{ui:prop.skadisRound}}은 바깥 모서리도 둥글게 하며, 바꾸지 않으면 0 mm입니다. 고리, 걸림턱, 핀의 모서리와 꼭짓점, 그리고 판, 박스, 컵의 보이는 모서리가 대상입니다. 재료를 깎기만 하므로 고리는 계속 슬롯을 통과하고, 최대 1.5 mm(3 mm 두께 걸림턱의 절반)라서 모든 고리에 기댈 평평한 면이 남습니다. 두 가지 둥글림 모두 박스와 컵에서도 쓸 수 있습니다.
 
+{{ui:prop.skadisHookStyle}}은 같은 고리에 판 앞쪽 전용 홀더를 더합니다. {{ui:skadis.styleStandard}}은 지금까지와 같은 판만, {{ui:skadis.styleJ}}는 위로 휘는 팔(헤드폰이나 케이블용 {{ui:prop.skadisOpening}} 포함), {{ui:skadis.styleDouble}}는 끝이 올라간 곧은 팔 두 개, {{ui:skadis.styleFork}}는 펜치나 드라이버용 {{ui:prop.skadisForkGap}}을 둔 두 갈래, {{ui:skadis.styleShelf}}은 앞 가장자리가 올라간 작은 선반, {{ui:skadis.stylePins}}는 열쇠용 손잡이 달린 핀 한 줄입니다. {{ui:prop.skadisArm}}(깊이에 포함되며 판 두께는 그대로), {{ui:prop.skadisArmThickness}}, {{ui:prop.skadisTip}}으로 판의 너비와 높이 안에서 부피 큰 물건에 맞출 수 있습니다.
+
 컵, 선반, 상자 등 걸고 싶은 물건을 판 앞면에 붙이고 두 개체를 하나로 그룹화하세요. 타공판에 걸 때는 고리를 슬롯에 곧장 밀어 넣은 뒤 아래로 내리면 고정되고, 들어 올리면 빠집니다. 출력할 때는 고리가 위를 향하도록 판 앞면을 바닥에 눕히고, 판 뒤로 내려가는 고리 걸림 턱 부분에 서포트를 설정하세요.
 
 ### 수납함, 컵, 타공판

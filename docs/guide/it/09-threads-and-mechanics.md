@@ -235,6 +235,8 @@ Il {{ui:shape.skadis}} (libreria delle forme, in {{ui:library.section.wallSystem
 
 {{ui:prop.skadisRound}} arrotonda anche gli spigoli esterni, 0 mm se non lo cambi: spigoli e angoli di ganci, dentini e perni e gli spigoli visibili della piastra, della scatola o del bicchiere. Toglie solo materiale, quindi i ganci passano ancora nella fessura, ed è al massimo 1,5 mm, metà del dentino da 3 mm, così ogni gancio conserva una faccia piana su cui poggiare. Entrambi gli arrotondamenti funzionano anche su scatola e bicchiere.
 
+{{ui:prop.skadisHookStyle}} dà alla piastra un supporto suo davanti, sugli stessi ganci: {{ui:skadis.styleStandard}} è la piastra da sola come prima, {{ui:skadis.styleJ}} un braccio che curva verso l'alto (con la sua {{ui:prop.skadisOpening}} per cuffie o cavi), {{ui:skadis.styleDouble}} due bracci dritti con l'estremità rialzata, {{ui:skadis.styleFork}} due rebbi con una {{ui:prop.skadisForkGap}} per pinze o cacciaviti, {{ui:skadis.styleShelf}} una piccola mensola con il bordo anteriore rialzato e {{ui:skadis.stylePins}} una fila di pioli con pomello per le chiavi; {{ui:prop.skadisArm}} (fa parte della profondità, la piastra mantiene il suo spessore), {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} li adattano a oggetti più ingombranti, entro larghezza e altezza della piastra.
+
 Metti ciò che deve reggere – un bicchiere, una mensola, una scatola – contro il fronte della piastra e raggruppa i due in un solo pezzo. Per appenderlo, spingi i ganci dritti nelle fessure e lascia scendere il pezzo; sollevalo per toglierlo. Stampalo sdraiato sul fronte, con i ganci verso l'alto e i supporti per i labbri che scendono dietro il pannello.
 
 ### Contenitore, bicchiere e pannello forato

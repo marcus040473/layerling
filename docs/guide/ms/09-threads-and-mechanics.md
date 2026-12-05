@@ -234,6 +234,8 @@ Baris di bawah tetapan memberikan saiz siap. {{ui:toolInsert.ok}} meletakkan sis
 
 {{ui:prop.skadisRound}} turut membulatkan tepi luar, 0 mm melainkan anda mengubahnya: tepi dan bucu cangkuk, bibir dan pasak serta tepi plat, kotak atau cawan yang kelihatan. Ia hanya membuang bahan, jadi cangkuk masih melalui alur, dan ia paling banyak 1.5 mm, separuh bibir setebal 3 mm, supaya setiap cangkuk mengekalkan muka rata untuk bersandar. Kedua-dua pembulatan juga berfungsi pada kotak dan cawan.
 
+{{ui:prop.skadisHookStyle}} memberi plat pemegangnya sendiri di hadapan, pada cangkuk yang sama: {{ui:skadis.styleStandard}} ialah plat sahaja seperti dahulu, {{ui:skadis.styleJ}} lengan yang melengkung ke atas (dengan {{ui:prop.skadisOpening}} untuk fon kepala atau kabel), {{ui:skadis.styleDouble}} dua lengan lurus dengan hujung terangkat, {{ui:skadis.styleFork}} dua serampang dengan {{ui:prop.skadisForkGap}} untuk playar atau pemutar skru, {{ui:skadis.styleShelf}} rak kecil dengan tepi hadapan terangkat dan {{ui:skadis.stylePins}} sebaris pin bertombol untuk kunci; {{ui:prop.skadisArm}} (sebahagian daripada kedalaman, plat mengekalkan ketebalannya), {{ui:prop.skadisArmThickness}} dan {{ui:prop.skadisTip}} menyesuaikannya untuk barang yang lebih besar, dalam lebar dan ketinggian plat.
+
 Letakkan objek yang hendak dipegang — cawan, rak, kotak — rapat pada bahagian hadapan plat dan kumpulkan kedua-duanya menjadi satu bahagian. Untuk menggantungnya, tolak cangkuk lurus ke dalam slot dan lepaskan bahagian itu supaya turun mengunci; angkat ke atas untuk menanggalkannya. Cetak secara terbaring pada bahagian hadapannya dengan cangkuk menghala ke atas, menggunakan penyokong bagi bibir cangkuk yang menjulur ke bawah di belakang papan.
 
 ### Bekas, cawan dan papan pasak

@@ -234,6 +234,8 @@ El {{ui:shape.skadis}} (biblioteca de formas, en {{ui:library.section.wallSystem
 
 {{ui:prop.skadisRound}} redondea también las aristas exteriores, 0 mm salvo que lo cambies: las aristas y esquinas de ganchos, pestañas y espigas y las aristas visibles de la placa, la caja o el vaso. Solo quita material, así que los ganchos siguen pasando por la ranura, y es como mucho 1,5 mm, la mitad de la pestaña de 3 mm, para que cada gancho conserve una cara plana en la que apoyarse. Ambos redondeos funcionan también en la caja y el vaso.
 
+{{ui:prop.skadisHookStyle}} da a la placa un soporte propio delante, sobre los mismos ganchos: {{ui:skadis.styleStandard}} es la placa sola como antes, {{ui:skadis.styleJ}} un brazo que se curva hacia arriba (con su {{ui:prop.skadisOpening}} para auriculares o cables), {{ui:skadis.styleDouble}} dos brazos rectos con el extremo levantado, {{ui:skadis.styleFork}} dos púas con una {{ui:prop.skadisForkGap}} para alicates o destornilladores, {{ui:skadis.styleShelf}} una pequeña repisa con el borde delantero alzado y {{ui:skadis.stylePins}} una fila de pernos con pomo para llaves; {{ui:prop.skadisArm}} (forma parte de la profundidad, la placa conserva su grosor), {{ui:prop.skadisArmThickness}} y {{ui:prop.skadisTip}} los ajustan a cosas más voluminosas, dentro del ancho y la altura de la placa.
+
 Coloca lo que debe sostener – un vaso, una repisa, una caja – contra el frente de la placa y agrupa ambos en una sola pieza. Para colgarlo, empuja los ganchos rectos en las ranuras y deja que la pieza baje; levántala para quitarla. Imprímelo tumbado sobre su frente, con los ganchos hacia arriba y soportes para los labios que bajan detrás del tablero.
 
 ### Caja, vaso y tablero perforado

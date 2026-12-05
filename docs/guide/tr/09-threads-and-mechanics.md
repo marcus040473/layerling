@@ -234,6 +234,8 @@ Ayarların altındaki satır bitmiş boyutu verir. {{ui:toolInsert.ok}}, tablay�
 
 {{ui:prop.skadisRound}} dış kenarları da yuvarlatır, siz değiştirmedikçe 0 mm: kancaların, dillerin ve pimlerin kenar ve köşeleri ile plakanın, kutunun ya da bardağın görünen kenarları. Yalnızca malzeme alır, bu yüzden kancalar yuvadan yine geçer; en fazla 1,5 mm'dir, 3 mm kalınlığındaki dilin yarısı, böylece her kancanın dayanacağı düz bir yüzü kalır. İki yuvarlatma da kutu ve bardakta çalışır.
 
+{{ui:prop.skadisHookStyle}}, aynı kancalar üzerinde plakanın önüne kendi tutucusunu ekler: {{ui:skadis.styleStandard}} eskisi gibi yalnızca plakadır, {{ui:skadis.styleJ}} yukarı kıvrılan bir koldur (kulaklık ya da kablolar için {{ui:prop.skadisOpening}} ile), {{ui:skadis.styleDouble}} ucu kalkık iki düz kol, {{ui:skadis.styleFork}} pense ya da tornavidalar için aralarında {{ui:prop.skadisForkGap}} olan iki diş, {{ui:skadis.styleShelf}} ön kenarı yükseltilmiş küçük bir raf, {{ui:skadis.stylePins}} ise anahtarlar için topuzlu pimlerden bir sıradır; {{ui:prop.skadisArm}} (derinliğe dahildir, plaka kalınlığını korur), {{ui:prop.skadisArmThickness}} ve {{ui:prop.skadisTip}} onları plakanın genişliği ve yüksekliği içinde daha hacimli şeylere göre boyutlandırır.
+
 Tutacağı şeyi — bir bardak, bir raf, bir kutu — plakanın ön yüzüne yerleştirin ve ikisini tek bir parça hâlinde gruplayın. Asmak için kancaları doğrudan yuvalara itin ve parçayı aşağı bırakın; çıkarmak için yukarı kaldırın. Ön yüzü üzerine yatırılmış, kancaları yukarı bakacak şekilde, panonun arkasından aşağı inen çıkıntılar için destekle basın.
 
 ### Kutu, bardak ve delikli pano

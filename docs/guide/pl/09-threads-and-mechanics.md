@@ -234,6 +234,8 @@ Wiersz pod ustawieniami podaje gotowy rozmiar. {{ui:toolInsert.ok}} stawia wkła
 
 {{ui:prop.skadisRound}} zaokrągla też krawędzie zewnętrzne, domyślnie 0 mm: krawędzie i narożniki haków, zaczepów i kołków oraz widoczne krawędzie płytki, pojemnika lub kubka. Tylko usuwa materiał, więc haki nadal przechodzą przez szczelinę, i wynosi najwyżej 1,5 mm, połowę zaczepu o grubości 3 mm, aby każdy hak zachował płaską powierzchnię oparcia. Oba zaokrąglenia działają także w pojemniku i kubku.
 
+{{ui:prop.skadisHookStyle}} daje płytce własny uchwyt z przodu, na tych samych hakach: {{ui:skadis.styleStandard}} to sama płytka jak dotąd, {{ui:skadis.styleJ}} ramię wygięte w górę (z {{ui:prop.skadisOpening}} na słuchawki lub kable), {{ui:skadis.styleDouble}} dwa proste ramiona z podniesionym końcem, {{ui:skadis.styleFork}} dwa zęby z {{ui:prop.skadisForkGap}} na szczypce lub śrubokręty, {{ui:skadis.styleShelf}} mała półka z podniesioną przednią krawędzią, a {{ui:skadis.stylePins}} rząd kołków z gałkami na klucze; {{ui:prop.skadisArm}} (wlicza się do głębokości, płytka zachowuje grubość), {{ui:prop.skadisArmThickness}} i {{ui:prop.skadisTip}} dopasowują je do większych rzeczy, w granicach szerokości i wysokości płytki.
+
 Przyłóż to, co ma trzymać – kubek, półkę, pudełko – do przodu płytki i zgrupuj oba w jedną część. Aby powiesić, wsuń haczyki prosto w szczeliny i pozwól części opaść; unieś ją, aby zdjąć. Drukuj ją leżącą na przodzie, haczykami do góry, z podporami pod wargami, które sięgają w dół za tablicą.
 
 ### Pojemnik, kubek i tablica perforowana

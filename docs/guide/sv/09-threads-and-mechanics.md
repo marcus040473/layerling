@@ -234,6 +234,8 @@ Raden under inställningarna anger den färdiga storleken. {{ui:toolInsert.ok}} 
 
 {{ui:prop.skadisRound}} rundar också av ytterkanterna, 0 mm om du inte ändrar det: kanterna och hörnen på krokar, näbbar och tappar och de synliga kanterna på plattan, lådan eller koppen. Den tar bara bort material, så krokarna går fortfarande genom springan, och den är högst 1,5 mm, hälften av den 3 mm tjocka näbben, så att varje krok behåller en plan yta att vila på. Båda avrundningarna fungerar också på lådan och koppen.
 
+{{ui:prop.skadisHookStyle}} ger plattan en egen hållare framtill, på samma krokar: {{ui:skadis.styleStandard}} är bara plattan som förut, {{ui:skadis.styleJ}} en arm som böjer sig uppåt (med {{ui:prop.skadisOpening}} för hörlurar eller kablar), {{ui:skadis.styleDouble}} två raka armar med uppvikt ände, {{ui:skadis.styleFork}} två grenar med {{ui:prop.skadisForkGap}} för tänger eller skruvmejslar, {{ui:skadis.styleShelf}} en liten hylla med upphöjd framkant och {{ui:skadis.stylePins}} en rad piggar med knoppar för nycklar; {{ui:prop.skadisArm}} (ingår i djupet, plattan behåller sin tjocklek), {{ui:prop.skadisArmThickness}} och {{ui:prop.skadisTip}} anpassar dem till större saker, inom plattans bredd och höjd.
+
 Ställ det den ska hålla – en mugg, en hylla, en låda – mot plattans framsida och gruppera dem till en del. Häng upp den genom att skjuta krokarna rakt in i slitsarna och låta delen glida ner; lyft den för att ta bort den. Skriv ut den liggande på framsidan med krokarna uppåt och med stöd under läpparna som når ner bakom tavlan.
 
 ### Låda, mugg och tavla
