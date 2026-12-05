@@ -3,8 +3,8 @@
 Bilder: `bilder/de/` und `bilder/en/` (je 5 Bilder, 2048 × 1152), für Facebook auch im Zip
 `Facebook-Bilder-Rahmen-Generator.zip`. Bilder für GitHub sind unten schon fest verlinkt.
 
-**Wichtig vor dem Posten:** Der Link https://marcus040473.github.io/rahmen-generator/ funktioniert erst, wenn der Zweig
-`claude/sweet-ramanujan-5b2azj` in marcus040473.github.io in `main` übernommen ist und die Seite neu gebaut wurde.
+Die Seite ist online: https://marcus040473.github.io/rahmen-generator/ (Stand 5.12.: mit Aufsteller, konischem
+Schwalbenschwanz und Keil-Riegeln). Die Bilder zeigen den Stand davor; der Aufsteller ist darauf noch nicht zu sehen.
 
 Reihenfolge: zuerst Stefan fragen (1), dann Facebook (2). Den Einbau in Layerling baue ich erst nach Stefans Antwort.
 
@@ -27,8 +27,8 @@ What it does today:
 - **Nine profiles** (flat, sloped, rising, cove, round, ogee, steps, beading, groove) with width, height and relief depth, and five outer edges (plain, waves, scallops, pearls, zigzag).
 - **Surfaces:** wood grain, ribs, knurling, hammered, cells, honeycomb, waves, dots, or your own greyscale picture as relief, and lettering raised or engraved on the frame.
 - **The rabbet** follows glass or acrylic, the picture, a mat and the backing. Backing and mat are printed too (the mat in a second colour in the 3MF), tiled if needed.
-- **Pieces for any bed:** 50 × 70 cm on a 180 mm bed gives 12 pieces. They're joined with a sliding dovetail with adjustable play, or with 1.75 mm filament as pins. Every piece carries its number on the back.
-- **On the back:** slide-in clips hold the backing, keyholes to hang it, and stand feet if you like.
+- **Pieces for any bed:** 50 × 70 cm on a 180 mm bed gives 12 pieces. They're joined with a sliding dovetail, slightly tapered so it presses tight as you push it in, with adjustable height and play, or with 1.75 mm filament as pins. Every piece carries its number on the back.
+- **On the back:** slide-in clips with a small wedge press the backing in, keyholes to hang it, and two stand feet or a stand: a holder on the backing and a leg that plugs into it, with the angle you choose (8–30°). The backing is then printed upside down with the holder on top, the leg lies flat.
 - **Files:** one 3MF per plate, everything in one 3MF, or STL, with assembly instructions. Filament and print time are estimated.
 
 ![A big frame split into pieces that fit](https://raw.githubusercontent.com/marcus040473/layerling_msto/0d6aa4e7ccc8e384b1502bee75ea031065486afe/uebergabe/rahmen-generator/bilder/en/2-grosser-rahmen.jpg)
@@ -66,8 +66,8 @@ Was er heute kann:
 - **Neun Profile** (flach, schräg, ansteigend, Hohlkehle, Wulst, Karnies, Stufen, Perlstab, Rinne) mit Breite, Höhe und Relieftiefe, dazu fünf Außenkanten (glatt, Wellen, Bögen, Perlen, Zacken).
 - **Oberflächen:** Holzmaserung, Riefen, Rändel, Hammerschlag, Zellen, Waben, Wellen, Punkte oder ein eigenes Graustufenbild als Relief, dazu Schrift erhaben oder vertieft auf dem Rahmen.
 - **Der Falz** richtet sich nach Glas oder Acrylglas, Bild, Passepartout und Rückwand. Rückwand und Passepartout werden mitgedruckt (das Passepartout in zweiter Farbe im 3MF), bei Bedarf gekachelt.
-- **Teile für jedes Bett:** 50 × 70 cm auf einem 180-mm-Bett ergibt 12 Teile. Sie werden mit einem Schwalbenschwanz mit einstellbarem Spiel verbunden oder mit 1,75-mm-Filament als Stiften. Jedes Teil trägt hinten seine Nummer.
-- **Hinten:** Schieberiegel halten die Rückwand, Schlüssellöcher zum Aufhängen, auf Wunsch Aufstellfüße.
+- **Teile für jedes Bett:** 50 × 70 cm auf einem 180-mm-Bett ergibt 12 Teile. Sie werden mit einem Schwalbenschwanz verbunden, leicht konisch, damit er beim Eindrücken fest anpresst, mit einstellbarer Höhe und einstellbarem Spiel, oder mit 1,75-mm-Filament als Stiften. Jedes Teil trägt hinten seine Nummer.
+- **Hinten:** Schieberiegel mit kleinem Keil drücken die Rückwand an, Schlüssellöcher zum Aufhängen, dazu zwei Standfüße oder ein Aufsteller: ein Halter auf der Rückwand und eine Stütze zum Einstecken, mit wählbarer Neigung (8–30°). Die Rückwand wird dann umgedreht gedruckt, mit dem Halter nach oben, die Stütze liegt flach.
 - **Dateien:** ein 3MF je Platte, alles in einem 3MF oder STL, mit Aufbauanleitung. Filament und Druckzeit werden geschätzt.
 
 [Bild 2, 3, 4]
@@ -100,7 +100,9 @@ ich habe einen Bilderrahmen-Generator gebaut, und ihr könnt ihn ab sofort im Br
 
 📐 Der Falz passt sich an Glas oder Acrylglas, Bild, Passepartout und Rückwand an. Rückwand und Passepartout werden gleich mitgedruckt.
 
-🧩 Euer Druckbett ist zu klein? Dann zerlegt der Generator den Rahmen in Teile, die passen. Ein 50 × 70 cm großer Rahmen wird auf einem A1 mini zu 12 Leisten. Die Teile werden mit einem Schwalbenschwanz zusammengesteckt, das Spiel könnt ihr einstellen. Jedes Teil hat hinten seine Nummer.
+🧩 Euer Druckbett ist zu klein? Dann zerlegt der Generator den Rahmen in Teile, die passen. Ein 50 × 70 cm großer Rahmen wird auf einem A1 mini zu 12 Leisten. Die Teile werden mit einem leicht konischen Schwalbenschwanz zusammengesteckt, der beim Eindrücken fest anpresst. Höhe und Spiel könnt ihr einstellen. Jedes Teil hat hinten seine Nummer.
+
+🪑 Zum Hinstellen gibt es zwei Standfüße oder einen Aufsteller: Ein Halter sitzt hinten auf der Rückwand, die Stütze wird einfach eingesteckt. Die Neigung wählt ihr selbst. Die Riegel hinten haben einen kleinen Keil und drücken die Rückwand fest an.
 
 📦 Heraus kommen fertig gelegte Druckplatten als 3MF oder STL, mit Aufbauanleitung, Filamentmenge und Druckzeit. Über 240 Drucker sind hinterlegt, ihr könnt aber auch euer eigenes Bett eintragen.
 
@@ -125,7 +127,9 @@ I've built a picture frame generator, and you can try it in your browser right n
 
 📐 The rabbet fits glass or acrylic, the picture, a mat and the backing. Backing and mat are printed right along with it.
 
-🧩 Bed too small? The generator splits the frame into pieces that fit. A 50 × 70 cm frame becomes 12 pieces on an A1 mini. They slide together with a dovetail joint, and you can set the play. Every piece has its number on the back.
+🧩 Bed too small? The generator splits the frame into pieces that fit. A 50 × 70 cm frame becomes 12 pieces on an A1 mini. They slide together with a slightly tapered dovetail that presses tight as you push it in. You can set its height and play. Every piece has its number on the back.
+
+🪑 To stand it up, there are two feet or a stand: a holder sits on the back of the backing and the leg just plugs in. You choose the angle. The clips on the back have a small wedge and press the backing in firmly.
 
 📦 You get plates laid out and ready as 3MF or STL, with assembly instructions, filament amount and print time. Over 240 printers are in the list, or you enter your own bed.
 
