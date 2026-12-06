@@ -205,6 +205,13 @@ is its own hole body in the group ("Insert pocket bevel"), built with Manifold f
 (`lib/toolInsertBevel.ts`). `toolInsertChamfer` keeps it no deeper than the pockets and never through the insert's side.
 Panel, MCP parameters, texts in every language and guide bullets went with it.
 
+Added 6 December 2026 after makinglayerschannel's feedback in Discussion #2427 (comment 20175157): the preview can be
+shown large over the editor (a dot marks a recess's middle, a dashed circle shows where the next click sets one);
+"Smooth the outlines" (`smoothing`, 0 to 5 mm, default 0) closes every pocket on its own with a ball of that radius
+(`closedPocketDistance` in `lib/toolInsert.ts`), so a ragged edge becomes straight and the pocket only grows; and a
+click can take a pocket out (a speck or shadow taken for a tool) and put it back (`pocketsWithout`, panel only, spots
+kept so it stays out when the outlines are found again). Both the bevel and this went to Stefan in PR #2468.
+
 The window is a card like the QR code's and the icon tag's, which stay cards in `marcus` too, so it needed no docking.
 Into `marcus` it went as exactly the branch's own changes on top of `marcus` (a merge commit with both parents), not as a
 plain merge: the two branches have many old merge bases between them, and a plain merge conflicts in files the tool
