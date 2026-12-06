@@ -1,3 +1,4 @@
+import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import { loftEaseShare, LOFT_SMOOTH_SECTIONS } from "@/lib/loftEase";
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
@@ -1293,12 +1294,26 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
       // The two ends rounded so far that they meet in the middle (the slider at its end: 20 × 20 × 10 with 5 mm, or
       // 3 and 7 mm) leave no side wall, and the kernel refuses. 0.01 mm less on each end is the first step it takes,
       // so the radii are trimmed together to 0.02 mm short of the height, far below what a printer shows.
-      const sum = topFillet + bottomFillet;
+      // An end rounded to exactly half the narrower side leaves no flat cap either: 0.01 mm less is the first radius
+      // the kernel takes (Antigravity, PR #2443).
+      const solidBox = cad.getBoundingBox(solid);
+      const cap = Math.min(solidBox.xmax - solidBox.xmin, solidBox.zmax - solidBox.zmin) / 2 - 0.01;
+      let [topRadius, bottomRadius] = [topFillet, bottomFillet];
+      let trimmed = false;
+      if (cap > 0.02 && (topRadius > cap || bottomRadius > cap)) {
+        topRadius = Math.min(topRadius, cap);
+        bottomRadius = Math.min(bottomRadius, cap);
+        trimmed = true;
+      }
+      const sum = topRadius + bottomRadius;
       const limit = profile.height - 0.02;
       if (sum > limit && limit > 0.02) {
         const scale = limit / sum;
-        return roundBoth(topFillet * scale, bottomFillet * scale);
+        topRadius *= scale;
+        bottomRadius *= scale;
+        trimmed = true;
       }
+      if (trimmed) return roundBoth(topRadius, bottomRadius);
       throw error;
     }
   }
@@ -1347,7 +1362,8 @@ function pulleySolid(cad: OcctKernel, profile: CadModifierProfilePart, pulley: N
   const face = cad.makeFace(loopWire(cad, profile.loops[0], profileExtent(profile) * 1e-6));
   let solid = one(cad.translate(cad.extrude(face, 0, teethTop - teethBottom, 0), 0, teethBottom, 0), "teeth");
   for (const disc of discs) solid = one(cad.fuse(solid, cylinder(disc.radius, disc.bottom, disc.top)), "with its flanges and hub");
-  if (boreRadius > 0) solid = one(cad.cut(solid, cylinder(boreRadius, -1, profile.height + 1)), "with its bore");
+  // Round, or with the flats of a motor shaft (Discussion #2436).
+  if (boreRadius > 0) solid = one(cad.cut(solid, shaftBoreCutter(cad, boreRadius, pulley.boreFlat, profile.height)), "with its bore");
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The pulley body is not a valid solid");
   return solid;
 }

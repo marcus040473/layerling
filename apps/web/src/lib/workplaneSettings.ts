@@ -1,3 +1,4 @@
+import { MAX_BORE_CLEARANCE } from "@/lib/shaftBore";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhangLimits";
 import { latchPlan, MAX_LATCH_GRIP, MAX_LATCH_SPACING, MAX_LATCH_WIDTH, MIN_LATCH_GRIP, MIN_LATCH_WIDTH } from "@/lib/latchShape";
 import { MIN_SLOT_END_RATIO } from "@/lib/slotGeometry";
@@ -117,6 +118,7 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   showRotationAngles: true,
   showSlideArrows: true,
   showHoverHints: true,
+  hoverHintsOffOnWorkplaneOnly: false,
   startWithScrollbars: false,
   viewBarOpensOnHover: false,
   showStepNotices: true,
@@ -362,7 +364,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -538,16 +540,20 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // A slice, from twelve o'clock clockwise (cylinderAngle.ts).
       entry.cylinderAngle = optionalShapeNumber(source.cylinderAngle, fallbackEntry?.cylinderAngle, 1, 360);
     }
-    if (kind === "box") {
-      // An open frame (boxFrame.ts).
+    if (kind === "box" || kind === "roundedBox") {
+      // An open frame (boxFrame.ts); a Rounded box's corners round it.
       entry.boxFrame = typeof source.boxFrame === "boolean" ? source.boxFrame : fallbackEntry?.boxFrame;
       entry.boxFrameX = optionalShapeNumber(source.boxFrameX, fallbackEntry?.boxFrameX, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boxFrameY = optionalShapeNumber(source.boxFrameY, fallbackEntry?.boxFrameY, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boxFrameZ = optionalShapeNumber(source.boxFrameZ, fallbackEntry?.boxFrameZ, 0, MAX_CUSTOM_SHAPE_DIMENSION);
-      // An opening of nothing is no opening: left out, the frame keeps its default bars (the .lyl file refuses a 0).
-      if (entry.boxFrameX !== undefined && entry.boxFrameX <= 0) entry.boxFrameX = undefined;
-      if (entry.boxFrameY !== undefined && entry.boxFrameY <= 0) entry.boxFrameY = undefined;
-      if (entry.boxFrameZ !== undefined && entry.boxFrameZ <= 0) entry.boxFrameZ = undefined;
+      // The opening's corners: following the outside unless rounded on their own.
+      entry.boxFrameInnerOwn = typeof source.boxFrameInnerOwn === "boolean" ? source.boxFrameInnerOwn : fallbackEntry?.boxFrameInnerOwn;
+      entry.boxFrameInnerRadius = optionalShapeNumber(source.boxFrameInnerRadius, fallbackEntry?.boxFrameInnerRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      entry.boxFrameInnerEach = typeof source.boxFrameInnerEach === "boolean" ? source.boxFrameInnerEach : fallbackEntry?.boxFrameInnerEach;
+      entry.boxFrameInnerTop = optionalShapeNumber(source.boxFrameInnerTop, fallbackEntry?.boxFrameInnerTop, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      entry.boxFrameInnerFront = optionalShapeNumber(source.boxFrameInnerFront, fallbackEntry?.boxFrameInnerFront, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      entry.boxFrameInnerSide = optionalShapeNumber(source.boxFrameInnerSide, fallbackEntry?.boxFrameInnerSide, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      // An opening of 0 is kept: no cut that way (a square tube with z at 0).
     }
     if (kind === "box") {
       // Corner relief on a box hole (Discussion #2296); 0 or less stands for none, so a patch can switch it off.
@@ -566,6 +572,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.hingeStyle = source.hingeStyle === "cone" || source.hingeStyle === "pinless" || source.hingeStyle === "pin" || source.hingeStyle === "liftOff" || source.hingeStyle === "snap" ? source.hingeStyle : fallbackEntry?.hingeStyle;
       entry.hingeConeSize = optionalShapeNumber(source.hingeConeSize, fallbackEntry?.hingeConeSize, 0.6, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.hingeSnapGrip = optionalShapeNumber(source.hingeSnapGrip, fallbackEntry?.hingeSnapGrip, 0.05, 1.5);
+      entry.hingeTeardrop = typeof source.hingeTeardrop === "boolean" ? source.hingeTeardrop : fallbackEntry?.hingeTeardrop;
+      entry.hingePinTight = typeof source.hingePinTight === "boolean" ? source.hingePinTight : fallbackEntry?.hingePinTight;
       entry.hingeScrewHoles = optionalShapeNumber(source.hingeScrewHoles, fallbackEntry?.hingeScrewHoles, 0, 6, true);
       entry.hingeScrewDiameter = optionalShapeNumber(source.hingeScrewDiameter, fallbackEntry?.hingeScrewDiameter, 1, 12);
       entry.hingeScrewSpacing = optionalShapeNumber(source.hingeScrewSpacing, fallbackEntry?.hingeScrewSpacing, 0, MAX_CUSTOM_SHAPE_DIMENSION);
@@ -883,6 +891,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         : optionalShapeNumber(source.hirthSteepFlank, fallbackEntry?.hirthSteepFlank, MIN_HIRTH_STEEP_FLANK, MAX_HIRTH_STEEP_FLANK);
       entry.hirthReverse = typeof source.hirthReverse === "boolean" ? source.hirthReverse || undefined : fallbackEntry?.hirthReverse;
     }
+    if (kind === "gear" || kind === "hirth" || kind === "pulley") {
+      // The bore for a motor shaft (Discussion #2436); a round one keeps nothing.
+      if (source.boreForm === "round" || source.boreForm === "d" || source.boreForm === "doubleD") entry.boreForm = source.boreForm === "round" ? undefined : source.boreForm;
+      else entry.boreForm = fallbackEntry?.boreForm;
+      // A width across a flat belongs to its form: a new form given without one starts from its own.
+      const formChanged = source.boreForm !== undefined && entry.boreForm !== fallbackEntry?.boreForm;
+      entry.boreFlat = optionalShapeNumber(source.boreFlat, formChanged ? undefined : fallbackEntry?.boreFlat, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.boreClearance = optionalShapeNumber(source.boreClearance, fallbackEntry?.boreClearance, 0, MAX_BORE_CLEARANCE);
+    }
     if (kind === "patties") {
       // The pattern plate's settings travel as one object; what is given is laid over what was there, and every
       // setting comes out within its range.
@@ -1114,6 +1131,7 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     showRotationAngles: booleanOrDefault(candidate.showRotationAngles, fallback.showRotationAngles),
     showSlideArrows: booleanOrDefault(candidate.showSlideArrows, fallback.showSlideArrows),
     showHoverHints: booleanOrDefault(candidate.showHoverHints, fallback.showHoverHints),
+    hoverHintsOffOnWorkplaneOnly: booleanOrDefault(candidate.hoverHintsOffOnWorkplaneOnly, fallback.hoverHintsOffOnWorkplaneOnly),
     startWithScrollbars: booleanOrDefault(candidate.startWithScrollbars, fallback.startWithScrollbars),
     viewBarOpensOnHover: booleanOrDefault(candidate.viewBarOpensOnHover, fallback.viewBarOpensOnHover),
     showStepNotices: booleanOrDefault(candidate.showStepNotices, fallback.showStepNotices),

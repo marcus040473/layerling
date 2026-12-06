@@ -16,7 +16,7 @@ Mais informações: [Onde ficam os teus projetos](chapter:files-and-saving#where
 
 ### Os meus projetos desapareceram. O que aconteceu?
 
-Os projetos ficam num único navegador de um único computador. Desaparecem quando os dados que o navegador guardava da página são apagados, e não aparecem noutro navegador nem noutro computador. O Safari no Mac, no iPhone e no iPad elimina os dados de uma página ao fim de sete dias sem visitas, a não ser que o layerling esteja instalado como aplicação. Se tiveres uma cópia de segurança, {{ui:dashboard.restoreBackup}} na página inicial recupera os projetos, com as respetivas pastas e imagens. Se o cartão de um projeto continua lá, mas o conteúdo desapareceu, o layerling não o abre vazio, para que nada seja guardado por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}.
+Os projetos ficam num único navegador de um único computador. Desaparecem quando os dados que o navegador guardava da página são apagados, e não aparecem noutro navegador nem noutro computador. O Safari no Mac, no iPhone e no iPad elimina os dados de uma página ao fim de sete dias sem visitas, a não ser que o layerling esteja instalado como aplicação. Se tiveres uma cópia de segurança, {{ui:dashboard.restoreBackup}} na página inicial recupera os projetos, com as respetivas pastas e imagens. Se o cartão de um projeto continua lá, mas o conteúdo desapareceu, o layerling não o abre vazio, para que nada seja guardado por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se houver projetos que perderam o conteúdo, {{ui:dashboard.backupAll}} indica-os antes da cópia, e a pasta de cópias fica como está, para que uma cópia mais antiga que ainda os contém não seja substituída.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -55,6 +55,12 @@ Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-
 Os projetos guardados nesse navegador são eliminados, tal como as versões anteriores que o layerling aí guardava. Um ZIP criado com {{ui:dashboard.backupAll}}, os teus ficheiros .lyl e uma pasta de cópias de segurança no teu disco não são afetados. Faz primeiro a cópia de segurança e só depois limpa.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
+
+### As minhas definições não ficam para novos projetos. O que faço?
+
+As alterações na janela de definições aplicam-se ao projeto aberto. Para que cada novo projeto, e cada ficheiro STL ou 3MF que abrir, comece com elas, prima {{ui:workspace.makeDefault}} no fundo da janela de definições; o botão mostra então {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} nas propriedades de uma forma guarda apenas o tamanho, as definições e a cor desse tipo de forma. Um ficheiro .lyl traz as suas próprias definições; {{ui:workspace.useMyDefault}} dá as suas a esse projeto. No layerling.com a predefinição fica no armazenamento do navegador, por isso limpar os dados do navegador, também ao fechá-lo, apaga-a.
+
+Mais informações: [A janela de definições](chapter:view-and-workplane#a-janela-de-definicoes)
 
 ### Como volto a um estado anterior?
 
@@ -184,7 +190,7 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 ### O projeto não é guardado, embora o armazenamento esteja quase vazio. E agora?
 
-Então o armazenamento do navegador para layerling.com está danificado: recusa qualquer escrita apesar de haver espaço, e nem eliminar projetos nem uma atualização ajudam. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`; isto vale também para a app instalada), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco.
+Então o armazenamento do navegador para layerling.com está danificado: recusa qualquer escrita apesar de haver espaço, e nem eliminar projetos nem uma atualização ajudam. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`; isto vale também para a app instalada), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido numa pequena faixa com a seta no canto superior direito e movido pela barra de título.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -400,6 +406,14 @@ Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um 
 Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Sobre o layerling
+
+### Como é construído o layerling e quanto custa?
+
+O layerling é desenvolvido a tempo inteiro, todos os dias, em conjunto com agentes de IA. Um agente constrói uma alteração, outros agentes analisam-na de forma independente, tentam encontrar erros e testam-na, e depois ela volta ao primeiro para ser corrigida. Isto repete-se ao longo de muitas rondas, e cada ronda demora muito, porque cada passo é verificado a sério antes de algo ser publicado. Os módulos que outros contribuíram para o layerling passam exatamente pelas mesmas verificações, tal como os relatos e os pull requests dos utilizadores: a IA trabalha em tudo isto.
+
+O layerling é gratuito, não precisa de conta e vai continuar gratuito. Fazê-lo é que não é gratuito: os agentes de IA por trás dele custam muito dinheiro todos os meses, e o layerling é um trabalho a tempo inteiro que também tem de dar para viver. Um [pequeno donativo](support:) ajuda a pagar tudo isto: o trabalho da IA, o servidor e o tempo do programador.
+
+Mais informações: [Executar por conta própria](chapter:offline-and-install#running-it-yourself)
 
 ### O layerling é gratuito? Posso vender o que desenho com ele?
 

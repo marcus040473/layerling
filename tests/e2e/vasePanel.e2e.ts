@@ -203,12 +203,42 @@ describe("a vase in its settings", () => {
     openTab(planter.panel, "Form");
     expect(tile(planter.panel, "Classic")).toBeDefined();
     expect(planter.panel.querySelector(".vase-use .vase-use-title")?.textContent).toBe("Drainage");
-    expect(rangeNamed(planter.panel.querySelector<HTMLElement>(".vase-use")!, "Number of holes")).toBeDefined();
+    expect(rangeNamed(planter.panel.querySelector<HTMLElement>(".vase-use")!, "Holes around")).toBeDefined();
     // Back to a vase: no lamp, a vase's form; a size one has set oneself is kept.
     act(() => use(planter.panel, "Vase").click());
     const back = planter.calls.updates.at(-1)!;
     expect(back.vase).toMatchObject({ purpose: "vase", lamp: "keine", profile: "flasche" });
     expect(back.height).toBeUndefined();
+  });
+
+  it("sets the drain holes in detail: a middle hole of its own size, the circle and start angle of the holes around (Discussion #2402)", () => {
+    const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", drainHoles: 5, saucerMode: "keine" };
+    const drainage = (target: HTMLElement) => {
+      openTab(target, "Form");
+      return [...target.querySelectorAll<HTMLElement>(".vase-use")].find((entry) => entry.querySelector(".vase-use-title")?.textContent === "Drainage")!;
+    };
+    const switchIn = (target: HTMLElement, name: string) => [...target.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent?.startsWith(name))?.querySelector("input");
+    const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
+    // A middle hole and four around it; all five fit, and the block says so.
+    const block = drainage(panel);
+    const middle = switchIn(block, "Include center hole")!;
+    expect(middle.checked).toBe(true);
+    expect(block.textContent).toContain("Drain holes in the bottom: 5");
+    for (const name of ["Center hole diameter", "Holes around", "Diameter of the holes around", "Outer hole center diameter", "Start angle", "Slope to the holes"]) expect(rangeNamed(block, name), name).toBeDefined();
+    expect(rangeNamed(block, "Holes around")!.querySelector<HTMLInputElement>("input[type=range]")!.value).toBe("4");
+    // Without the middle hole the four around stay four.
+    act(() => middle.click());
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "nein", drainHoles: 4 });
+    const plain = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainCenter: "nein", drainHoles: 4 } });
+    const plainBlock = drainage(plain.panel);
+    expect(rangeNamed(plainBlock, "Center hole diameter")).toBeUndefined();
+    act(() => switchIn(plainBlock, "Include center hole")!.click());
+    expect(plain.calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "ja", drainHoles: 5 });
+    // Only the middle hole: nothing to set for holes around it.
+    const single = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 1 } });
+    const singleBlock = drainage(single.panel);
+    expect(rangeNamed(singleBlock, "Outer hole center diameter")).toBeUndefined();
+    expect(rangeNamed(singleBlock, "Center hole diameter")).toBeDefined();
   });
 
   it("gives a plant pot blocks of its own: drainage, saucer, inner pot and wall mount", () => {
@@ -221,14 +251,14 @@ describe("a vase in its settings", () => {
     // The drain holes are switched on and off; how many and how wide is set beside the switch.
     const holes = [...block("Drainage").querySelectorAll<HTMLLabelElement>("label.check-property")].find((entry) => entry.textContent?.includes("Drain holes"))!.querySelector("input")!;
     expect(holes.checked).toBe(true);
-    expect(rangeNamed(block("Drainage"), "Number of holes")).toBeDefined();
-    expect(rangeNamed(block("Drainage"), "Hole diameter")).toBeDefined();
+    expect(rangeNamed(block("Drainage"), "Holes around")).toBeDefined();
+    expect(rangeNamed(block("Drainage"), "Diameter of the holes around")).toBeDefined();
     act(() => holes.click());
     expect(calls.updates.at(-1)?.vase?.drainHoles).toBe(0);
     const tight = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 0 } });
     openTab(tight.panel, "Form");
     const tightBlock = [...tight.panel.querySelectorAll<HTMLElement>(".vase-use")][0];
-    expect(rangeNamed(tightBlock, "Number of holes")).toBeUndefined();
+    expect(rangeNamed(tightBlock, "Holes around")).toBeUndefined();
     act(() => tightBlock.querySelector<HTMLInputElement>("label.check-property input")!.click());
     expect(tight.calls.updates.at(-1)?.vase?.drainHoles).toBe(3);
     // The saucer: a dish (a plate, or hugging the pot; with a slanted rim), a bowl docked under the pot, or hidden.

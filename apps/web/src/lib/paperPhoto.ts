@@ -363,22 +363,44 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
   return orderedCorners(corners);
 }
 
+/**
+ * How far past the photo's edge a corner of the sheet may be dragged, as a share of the photo's longer side: a
+ * sheet photographed with a corner cut off still gets that corner where it lies (#2427).
+ */
+export const PAPER_CORNER_REACH = 0.15;
+
+/** The room round a photo in which its sheet's corners may lie, in the photo's pixels. */
+export function paperCornerReach({ width, height }: Pick<RasterPixels, "width" | "height">) {
+  return Math.round(PAPER_CORNER_REACH * Math.max(width, height));
+}
+
 /** Corners for a picture in which no sheet was found: a frame a little inside the picture, to be moved by hand. */
 export function fallbackPaperCorners({ width, height }: Pick<RasterPixels, "width" | "height">): PaperCorners {
   const inset = 0.1 * Math.min(width, height);
   return [{ x: inset, y: inset }, { x: width - inset, y: inset }, { x: width - inset, y: height - inset }, { x: inset, y: height - inset }];
 }
 
-/** Whether four corners make a sheet that can be read: none of them in line with its neighbours, none turned inwards. */
+/**
+ * Whether four corners make a sheet that can be read: none of them in line with its neighbours, none turned inwards,
+ * and in the order the picture shows them (top left, top right, bottom right, bottom left, as `orderedCorners` puts
+ * them): corners dragged across each other would make a mirrored sheet and a mirrored tool.
+ */
 export function paperCornersUsable(corners: PaperCorners) {
-  let sign = 0;
   for (let index = 0; index < 4; index += 1) {
     const turn = cross(corners[index], corners[(index + 1) % 4], corners[(index + 2) % 4]);
-    if (Math.abs(turn) < 1) return false;
-    if (sign !== 0 && Math.sign(turn) !== sign) return false;
-    sign = Math.sign(turn);
+    if (turn < 1) return false;
   }
   return true;
+}
+
+/**
+ * Corners dragged onto a sheet in the wrong turning order (all four in place, none crossed) put in the order the
+ * picture shows them; corners that already make a sheet stay as they are, and anything crossed or folded gives null.
+ */
+export function uprightPaperCorners(corners: PaperCorners): PaperCorners | null {
+  if (paperCornersUsable(corners)) return corners;
+  const reversed: PaperCorners = [corners[0], corners[3], corners[2], corners[1]];
+  return paperCornersUsable(reversed) ? orderedCorners(reversed) : null;
 }
 
 /** Whether the sheet lies crosswise in the picture: its top and bottom sides are the long ones. */
@@ -434,6 +456,11 @@ export type FlatPaper = {
   /** The part of the sheet the picture shows, in mm: the sheet without the strip left out along its edges. */
   width: number;
   height: number;
+  /**
+   * The pixels of the sheet the photo does not show (a corner it cut off, #2427), 1 each, or none when it shows it
+   * all. They carry the colour of the paper beside them, for the eye; the tools are looked for only outside them.
+   */
+  outside?: Uint8Array;
 };
 
 /** The longer side of a sheet's picture, in pixels at most: what the tracer takes. */
@@ -461,10 +488,20 @@ export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { w
   const width = Math.max(1, Math.round(shown.width * pixelsPerMm));
   const height = Math.max(1, Math.round(shown.height * pixelsPerMm));
   const data = new Uint8ClampedArray(width * height * 4);
+  const outside = new Uint8Array(width * height);
+  let anyOutside = false;
   const source = pixels.data;
   for (let row = 0; row < height; row += 1) {
     for (let column = 0; column < width; column += 1) {
       const spot = projected(matrix, { x: margin + (column + 0.5) / pixelsPerMm, y: margin + (row + 0.5) / pixelsPerMm });
+      const at = (row * width + column) * 4;
+      // A part of the sheet the photo does not show (a corner dragged past its edge, #2427) is marked, not read:
+      // the photo's edge drawn out over it would put the table in as a tool.
+      if (!(spot.x >= 0 && spot.y >= 0 && spot.x <= pixels.width && spot.y <= pixels.height)) {
+        outside[row * width + column] = 1;
+        anyOutside = true;
+        continue;
+      }
       // Pixel centres lie at the half: the photo's pixel (0, 0) covers 0 to 1.
       const x = Math.min(pixels.width - 1, Math.max(0, spot.x - 0.5));
       const y = Math.min(pixels.height - 1, Math.max(0, spot.y - 0.5));
@@ -474,7 +511,6 @@ export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { w
       const bottom = Math.min(pixels.height - 1, top + 1);
       const shareX = x - left;
       const shareY = y - top;
-      const at = (row * width + column) * 4;
       for (let channel = 0; channel < 4; channel += 1) {
         const upper = source[(top * pixels.width + left) * 4 + channel] * (1 - shareX) + source[(top * pixels.width + right) * 4 + channel] * shareX;
         const lower = source[(bottom * pixels.width + left) * 4 + channel] * (1 - shareX) + source[(bottom * pixels.width + right) * 4 + channel] * shareX;
@@ -482,5 +518,28 @@ export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { w
       }
     }
   }
-  return { pixels: { width, height, data }, pixelsPerMm, width: shown.width, height: shown.height };
+  if (anyOutside) fillWithPaper(data, outside);
+  return { pixels: { width, height, data }, pixelsPerMm, width: shown.width, height: shown.height, ...(anyOutside ? { outside } : {}) };
+}
+
+/**
+ * The pixels marked outside painted in the colour of the paper the picture shows: the lighter part of the rest,
+ * so the part of the sheet beyond the photo looks like the sheet and not like a hole in it.
+ */
+function fillWithPaper(data: Uint8ClampedArray, outside: Uint8Array) {
+  const light = (index: number) => 0.2126 * data[index * 4] + 0.7152 * data[index * 4 + 1] + 0.0722 * data[index * 4 + 2];
+  const shown: number[] = [];
+  for (let index = 0; index < outside.length; index += 1) if (!outside[index]) shown.push(light(index));
+  const level = shown.length ? splitLevel(shown) : 0;
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let index = 0; index < outside.length; index += 1) {
+    if (outside[index] || light(index) <= level) continue;
+    for (let channel = 0; channel < 3; channel += 1) sum[channel] += data[index * 4 + channel];
+    count += 1;
+  }
+  const paper = count ? sum.map((value) => Math.round(value / count)) : [255, 255, 255];
+  for (let index = 0; index < outside.length; index += 1) {
+    if (outside[index]) data.set([paper[0], paper[1], paper[2], 255], index * 4);
+  }
 }

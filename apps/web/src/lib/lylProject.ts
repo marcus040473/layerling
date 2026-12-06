@@ -82,7 +82,7 @@ export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
 export const LYL_SETTING_PICTURES_FORMAT_VERSION = 5;
 export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_SETTING_PICTURES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
-export const LYL_CREATED_WITH_VERSION = "1.192.0";
+export const LYL_CREATED_WITH_VERSION = "1.193.0";
 export const LYL_MEDIA_TYPE = "application/vnd.layerling.project+zip";
 
 export const LYL_LIMITS = {
@@ -100,7 +100,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 const FEATURE_TYPES = new Set([
@@ -1679,6 +1679,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     const problem = pattiesSettingsProblem(definition.patties);
     if (problem) throw new Error(`${label}.patties${problem}`);
   }
+  // A picture frame's settings (Discussion #2448): an object; each value is brought within its limits when the frame is
+  // built (lib/pictureFrame/frameSettings), so only what is not an object at all is refused.
+  if (definition.pictureFrame !== undefined && (definition.pictureFrame === null || typeof definition.pictureFrame !== "object" || Array.isArray(definition.pictureFrame))) {
+    throw new Error(`${label}.pictureFrame must be an object of frame settings`);
+  }
   // A QR code's settings (#553): a text and known choices. Old projects have none.
   if (definition.qrCode !== undefined && !normalizeQrSettings(definition.qrCode)) {
     throw new Error(`${label}.qrCode must hold the code's text`);
@@ -2172,6 +2177,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         throw new Error(`${label}.gridfinityPuzzleSides must list back, front, left or right at most once each`);
       }
     }
+    if (definition.gridfinityStrip !== undefined) {
+      const strip = definition.gridfinityStrip;
+      if (!strip || typeof strip !== "object" || Array.isArray(strip) || Object.entries(strip).some(([side, places]) => !["back", "front", "left", "right"].includes(side) || !Array.isArray(places) || places.length > 64 || places.some((place) => typeof place !== "number" || !Number.isFinite(place) || Math.abs(place) > 1e6))) {
+        throw new Error(`${label}.gridfinityStrip must give back, front, left or right each a list of at most 64 places`);
+      }
+    }
     if (definition.gridfinityOpenings !== undefined) {
       if (!Array.isArray(definition.gridfinityOpenings)) throw new Error(`${label}.gridfinityOpenings must be an array`);
       const openings = definition.gridfinityOpenings as unknown[];
@@ -2211,6 +2222,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       // The opening angle may fold the leaf down below lying flat (#1259).
       if ((key !== "hingeAngle" && value < 0) || Math.abs(value) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
+    for (const key of ["hingeTeardrop", "hingePinTight"] as const) {
+      if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
   }
   if (kind === "torus" && definition.torusTubeRatio !== undefined) {
     // Up to 1, not 0.5: a design from before #981 carries its height as the tube, and that may have been taller than the hole allowed.
@@ -2225,12 +2239,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     const angle = finiteNumber(definition.cylinderAngle, `${label}.cylinderAngle`);
     if (angle < 1 || angle > 360) throw new Error(`${label}.cylinderAngle is outside the supported range`);
   }
-  if (kind === "box" && definition.boxFrame !== undefined && typeof definition.boxFrame !== "boolean") {
+  if ((kind === "box" || kind === "roundedBox") && definition.boxFrame !== undefined && typeof definition.boxFrame !== "boolean") {
     throw new Error(`${label}.boxFrame must be true or false`);
   }
-  for (const field of ["boxFrameX", "boxFrameY", "boxFrameZ"] as const) {
-    if (kind === "box" && definition[field] !== undefined && finiteNumber(definition[field], `${label}.${field}`) <= 0) {
-      throw new Error(`${label}.${field} must be above 0`);
+  for (const field of ["boxFrameInnerOwn", "boxFrameInnerEach"] as const) {
+    if ((kind === "box" || kind === "roundedBox") && definition[field] !== undefined && typeof definition[field] !== "boolean") {
+      throw new Error(`${label}.${field} must be true or false`);
+    }
+  }
+  for (const field of ["boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide"] as const) {
+    if ((kind === "box" || kind === "roundedBox") && definition[field] !== undefined && finiteNumber(definition[field], `${label}.${field}`) < 0) {
+      throw new Error(`${label}.${field} must not be below 0`);
     }
   }
   if (kind === "torus" && definition.torusRingAngle !== undefined) {
@@ -2249,6 +2268,20 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "cove" && definition.coveLand !== undefined && finiteNumber(definition.coveLand, `${label}.coveLand`) < 0) {
     throw new Error(`${label}.coveLand must not be below 0`);
+  }
+  if (kind === "archPart") {
+    // Lenient on purpose: the generator brings every value within its limits itself (lib/archPartShape); only nonsense is refused.
+    for (const key of ["archPartWidth", "archPartHeight", "archPartRelief", "archPartPanes", "archPartArch", "archPartSmokeDia", "archPartRoofAngle", "archPartWall", "archPartClearance"]) {
+      if (definition[key] === undefined) continue;
+      if (Math.abs(finiteNumber(definition[key], `${label}.${key}`)) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+    for (const key of ["archPartModel", "archPartText"]) {
+      if (definition[key] !== undefined && (typeof definition[key] !== "string" || (definition[key] as string).length > 200)) throw new Error(`${label}.${key} must be a short text`);
+    }
+    if (definition.archPartPose !== undefined && definition.archPartPose !== "mount" && definition.archPartPose !== "print") throw new Error(`${label}.archPartPose must be mount or print`);
+    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartCutout", "archPartSmoothTexture"]) {
+      if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
   }
   if (kind === "slot" && definition.slotEndRatio !== undefined) {
     const ratio = finiteNumber(definition.slotEndRatio, `${label}.slotEndRatio`);

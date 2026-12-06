@@ -16,7 +16,7 @@ Pour en savoir plus : [Où vivent vos créations](chapter:files-and-saving#ou-vi
 
 ### Mes designs ont disparu. Que s'est-il passé ?
 
-Les designs se trouvent dans un seul navigateur, sur un seul ordinateur. Ils disparaissent quand les données que le navigateur gardait pour la page ont été effacées, et ils n'apparaissent pas dans un autre navigateur ni sur un autre ordinateur. Safari sur Mac, iPhone et iPad supprime les données d'une page après sept jours sans visite, sauf si layerling est installé comme application. Si vous avez une sauvegarde, {{ui:dashboard.restoreBackup}} sur la page d'accueil ramène les designs, avec leurs dossiers et leurs images. Si la carte d'un projet est toujours là mais que son contenu a disparu, layerling ne l'ouvre pas vide, afin que rien ne soit enregistré par-dessus ; récupérez-le avec {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}.
+Les designs se trouvent dans un seul navigateur, sur un seul ordinateur. Ils disparaissent quand les données que le navigateur gardait pour la page ont été effacées, et ils n'apparaissent pas dans un autre navigateur ni sur un autre ordinateur. Safari sur Mac, iPhone et iPad supprime les données d'une page après sept jours sans visite, sauf si layerling est installé comme application. Si vous avez une sauvegarde, {{ui:dashboard.restoreBackup}} sur la page d'accueil ramène les designs, avec leurs dossiers et leurs images. Si la carte d'un projet est toujours là mais que son contenu a disparu, layerling ne l'ouvre pas vide, afin que rien ne soit enregistré par-dessus ; récupérez-le avec {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Si des projets ont perdu leur contenu, {{ui:dashboard.backupAll}} les nomme avant de sauvegarder, et le dossier de sauvegarde reste tel quel, pour qu'une sauvegarde plus ancienne qui les contient encore ne soit pas écrasée.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
@@ -55,6 +55,12 @@ Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauv
 Les designs enregistrés dans ce navigateur sont supprimés, tout comme les versions précédentes que layerling y gardait. Un ZIP créé avec {{ui:dashboard.backupAll}}, vos fichiers .lyl et un dossier de sauvegarde sur votre disque ne sont pas touchés. Sauvegardez d'abord, effacez ensuite.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
+
+### Mes réglages ne restent pas pour les nouveaux designs. Que faire ?
+
+Les changements dans la fenêtre des réglages s'appliquent au design ouvert. Pour que chaque nouveau design, et chaque fichier STL ou 3MF que vous ouvrez, commence avec eux, appuyez sur {{ui:workspace.makeDefault}} en bas de la fenêtre des réglages ; le bouton affiche alors {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} dans les propriétés d'une forme ne garde que la taille, les réglages et la couleur de ce type de forme. Un fichier .lyl apporte ses propres réglages ; {{ui:workspace.useMyDefault}} donne les vôtres à un tel design. Sur layerling.com, la valeur par défaut est gardée dans le stockage du navigateur : effacer les données du navigateur, même à sa fermeture, la supprime.
+
+Pour en savoir plus : [La fenêtre des réglages](chapter:view-and-workplane#la-fenetre-des-reglages)
 
 ### Comment revenir à un état antérieur ?
 
@@ -184,7 +190,7 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 ### Le design n'est pas enregistré alors que le stockage est presque vide. Que faire ?
 
-Le stockage du navigateur pour layerling.com est alors endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque.
+Le stockage du navigateur pour layerling.com est alors endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
@@ -400,6 +406,14 @@ Un trou couché doit être ponté en haut, et le filament s'y affaisse. Un trou 
 En savoir plus : [Goutte d'eau](chapter:threads-and-mechanics#goutte-d-eau)
 
 ## À propos de layerling
+
+### Comment layerling est-il développé, et combien cela coûte-t-il ?
+
+layerling est développé à plein temps, chaque jour, avec des agents IA. Un agent construit une modification, d'autres agents l'examinent indépendamment, cherchent des erreurs et la testent, puis elle retourne au premier agent pour être corrigée. Cela fait des allers-retours sur de nombreux tours, et chaque tour prend beaucoup de temps, car chaque étape est vérifiée sérieusement avant que quoi que ce soit ne sorte. Les modules que d'autres ont apportés à layerling passent exactement par les mêmes contrôles, de même que les signalements et les pull requests des utilisateurs : l'IA travaille sur tout cela.
+
+layerling est gratuit, ne demande pas de compte et le restera. Mais le fabriquer n'est pas gratuit : les agents IA qui sont derrière coûtent beaucoup d'argent chaque mois, et layerling est un travail à plein temps qui doit aussi permettre de vivre. Un [petit don](support:) aide à tout payer : le travail de l'IA, le serveur et le temps du développeur.
+
+Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
 
 ### layerling est-il gratuit, et puis-je vendre ce que je conçois avec ?
 

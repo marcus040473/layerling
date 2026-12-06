@@ -165,7 +165,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 ### 設定ウィンドウ
 
-タイトル行の歯車（{{ui:editor.workspaceSettings}}）を押すと設定が開きます。左側に 9 つのグループがあります：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}}、{{ui:backups.settingsTitle}} です。変更はすぐに効きます。下の{{ui:workspace.makeDefault}}は、新しいデザインがそこから始まるように、いまの設定を初期値として保存します。開いたファイルはそれぞれの設定を持ってきますが、隣の{{ui:workspace.useMyDefault}}を押すと、単位はそのままにして、保存しておいた色やグリッドなどを開いているデザインに当てはめます。もしあなたの初期値にプリンターが設定されていれば、そのプリンターとプレートの大きさもいっしょに使われ、プリンターがなければデザインのプレートとプリンターがそのまま残ります。右上の{{ui:workspace.close}}でウィンドウを閉じます。このあと、設定を 1 つずつ見ていきます。
+タイトル行の歯車（{{ui:editor.workspaceSettings}}）を押すと設定が開きます。左側に 9 つのグループがあります：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}}、{{ui:backups.settingsTitle}} です。変更はすぐに効きます。下の{{ui:workspace.makeDefault}}は、新しいデザインがそこから始まるように、いまの設定を初期値として保存します。開いたファイルはそれぞれの設定を持ってきますが、隣の{{ui:workspace.useMyDefault}}を押すと、単位はそのままにして、保存しておいた色やグリッドなどを開いているデザインに当てはめます。もしあなたの初期値にプリンターが設定されていれば、そのプリンターとプレートの大きさもいっしょに使われ、プリンターがなければデザインのプレートとプリンターがそのまま残ります。右上の{{ui:workspace.close}}でウィンドウを閉じます。このあと、設定を 1 つずつ見ていきます。スタートページでは、上の{{ui:dashboard.settings}}がデザインなしで同じウィンドウを開きます。そこでの変更はすぐに新しいデザインの既定になり、デザインと既定のあいだで設定を移すボタンはありません。{{ui:backups.settingsTitle}}など、このブラウザーに属する項目はどちらでも同じです。
 
 その上にある{{ui:profiles.title}}では、プリンターごとに 1 つずつというように、いくつもの設定のセットを持っておけます。{{ui:profiles.save}}はウィンドウの設定に名前を付けてこのブラウザーに最大 12 個まで保存し、{{ui:profiles.apply}}は{{ui:workspace.useMyDefault}}と同じように、プリンターとプレート、スナップ刻みもふくめて開いているデザインに当てはめます。設定ファイルにもこれらがいっしょに保存されます。
 
@@ -189,7 +189,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 外したものはリボンからなくなるだけで、コマンド検索（[[Ctrl]]+[[K]]）ではそのまま見つかりますし、キーボードショートカットでも動きます。グループの横の矢印でリストの上下に動かせ、それがそのままリボンでの位置になります。{{ui:workspace.ribbonResetOrder}}で最初の順番にもどります。ボタンの横の矢印も同じようにグループの中での順番を動かします。「ヘルプ」はいつでも残ります。「シェイプ」グループはほかのグループと同じように動かしたり外したりでき、外してもパネルはコマンド検索から開けます。この選び方はこのブラウザーに保存され、{{ui:workspace.exportSettings}}のファイルにも入ります。これが効くのは 3D エディターで、スケッチには専用のバーがあります。スケッチでは、3D リボンで{{ui:editor.group.clipboard}}と{{ui:editor.group.history}}が{{ui:editor.group.shapes}}より前にあるあいだは先頭に並び、{{ui:editor.group.shapes}}の後ろへ動かすと{{ui:sketch.group.select}}の後ろに並びます。
 
-グループのリストで{{ui:workspace.ribbonGroupShown}}の下にある{{ui:workspace.ribbonFold}}は、ウィンドウにすべてが入りきらないときにそのグループをどうするかを決めます。はじめは{{ui:workspace.ribbonFoldAuto}}で、あまり使われないグループから先にたたまれます。{{ui:workspace.ribbonFoldAlways}}は、広いウィンドウでも 1 つのボタンにたたんでおくので、場所をとらずにすぐ使えます。{{ui:workspace.ribbonFoldKeep}}は、ほかのすべてのグループがたたまれたあと最後にたたまれます。{{ui:workspace.ribbonResetOrder}}でこの設定も元にもどります。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}}、{{ui:editor.section.surface}}は 4 つの独立したグループで、それぞれ別々に動かしたり、たたんだり、外したりできます。
+グループのリストで{{ui:workspace.ribbonGroupShown}}の下にある{{ui:workspace.ribbonFold}}は、ウィンドウにすべてが入りきらないときにそのグループをどうするかを決めます。はじめは{{ui:workspace.ribbonFoldAuto}}で、あまり使われないグループから先にたたまれます。{{ui:workspace.ribbonFoldAlways}}は、広いウィンドウでも 1 つのボタンにたたんでおくので、場所をとらずにすぐ使えます。{{ui:workspace.ribbonFoldKeep}}は、ほかのすべてのグループがたたまれたあと最後にたたまれます。{{ui:workspace.ribbonResetOrder}}でこの設定も元にもどります。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}}、{{ui:editor.section.surface}}は 4 つの独立したグループで、それぞれ別々に動かしたり、たたんだり、外したりできます。 リストの上の{{ui:workspace.ribbonFoldAll}}はすべてのグループを一度にたたみます。リボンは短くなり、各グループはマウスを乗せると開きます。{{ui:workspace.ribbonUnfoldAll}}で元に戻ります。
 
 {{ui:favorites.title}}は、どのグループからでもよく使うツールを 1 か所に集めます。リボンのボタンかライブラリのシェイプを右クリックして{{ui:favorites.add}}を選びます（タブレットではしばらく長押しします）。上のリストにあるボタンの横の星印でも同じことができます。お気に入りは{{ui:editor.group.file}}の隣に 1 つのグループとして並びます。その名前を下へドラッグしてビューの中に持っていくと、計測バーのようにビューの上に浮かぶバーになります：一番最初のボタンで折りたたみ、そのボタンをドラッグすると動かせ、リボンの上に離すとリボンにもどります。右下角のつまみで、1 列から 1 行まで横に並べるボタンの数を変えられます。お気に入りを別のお気に入りの上にドラッグすると順番を変えられ（タブレットでは少し長押ししてから動かします）、右クリックでも操作できます。お気に入りは、そのボタンを元のグループから外しても残ります。すべてこのブラウザーに保存され、{{ui:workspace.exportSettings}}のファイルにも入ります。
 
@@ -255,7 +255,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 {{ui:workspace.showStepNotices}}：結合などの操作のあとに、何をしたかを伝えて{{ui:shortcuts.undo}}を出す短いメッセージがビューキューブの横に出ます。オフにするとこれらのメッセージは出なくなりますが、あなたの操作が必要なメッセージや問題を知らせるメッセージはそのまま出ます。また、リボンの{{ui:editor.tool.undo}}にポインターを合わせればそのステップの名前を見られます。
 
-{{ui:workspace.showHoverHints}}：マウスがボタン、ハンドル、矢印の上で止まったときに出る小さなラベルです。オフにすると、どこにも表示されません。「？」とコマンド検索（[[Ctrl]]+[[K]]）は引き続きツールを説明します。
+{{ui:workspace.showHoverHints}}：マウスがボタン、ハンドル、矢印の上で止まったときに出る小さなラベルです。オフにすると、どこにも表示されません。「？」とコマンド検索（[[Ctrl]]+[[K]]）は引き続きツールを説明します。 オフにしたとき、その下の{{ui:workspace.hoverHintsOffOnWorkplaneOnly}}を使うと、リボン、ビューバー、ウィンドウのヒントは残し、3Dビューとスケッチの上だけで消せます。
 
 {{ui:workspace.viewCubeKeepsTurn}}：ビューキューブの「上」か「下」をクリックしたり、5 や 6 キーを押したりしたときに、真上または真下から見ながら、いまのビューの回転を一番近い 90° 単位にして保ちます。たとえばプレートを右から見ていたなら、右側が下になったままになります。オフ（はじめの設定）のときは、いつも正面が下になります。
 

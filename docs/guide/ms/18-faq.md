@@ -16,7 +16,7 @@ Lagi: [Tempat reka bentuk anda disimpan](chapter:files-and-saving#where-your-des
 
 ### Reka bentuk saya telah hilang. Apa yang berlaku?
 
-Reka bentuk disimpan dalam satu pelayar pada satu komputer. Ia akan hilang apabila data pelayar untuk halaman tersebut dibersihkan, dan ia tidak dipaparkan dalam pelayar lain atau pada komputer lain. Safari pada Mac, iPhone dan iPad memadamkan data halaman selepas tujuh hari tanpa lawatan, melainkan layerling dipasang sebagai aplikasi. Jika anda mempunyai sandaran, {{ui:dashboard.restoreBackup}} pada halaman mula mengembalikan reka bentuk bersama folder dan gambarnya. Jika kad reka bentuk masih ada tetapi kandungannya tiada, layerling tidak membukanya secara kosong, jadi tiada apa yang disimpan menindihnya; kembalikannya dengan {{ui:dashboard.restoreBackup}} atau {{ui:backups.title}}.
+Reka bentuk disimpan dalam satu pelayar pada satu komputer. Ia akan hilang apabila data pelayar untuk halaman tersebut dibersihkan, dan ia tidak dipaparkan dalam pelayar lain atau pada komputer lain. Safari pada Mac, iPhone dan iPad memadamkan data halaman selepas tujuh hari tanpa lawatan, melainkan layerling dipasang sebagai aplikasi. Jika anda mempunyai sandaran, {{ui:dashboard.restoreBackup}} pada halaman mula mengembalikan reka bentuk bersama folder dan gambarnya. Jika kad reka bentuk masih ada tetapi kandungannya tiada, layerling tidak membukanya secara kosong, jadi tiada apa yang disimpan menindihnya; kembalikannya dengan {{ui:dashboard.restoreBackup}} atau {{ui:backups.title}}. Jika reka bentuk kehilangan kandungannya, {{ui:dashboard.backupAll}} menamakannya sebelum membuat backup, dan folder backup dibiarkan seperti sedia ada, supaya backup lebih lama yang masih memegangnya tidak ditulis ganti.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
@@ -55,6 +55,12 @@ Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-u
 Reka bentuk yang disimpan dalam pelayar tersebut akan dipadamkan, begitu juga versi terdahulu yang disimpan oleh layerling di sana. Fail ZIP daripada {{ui:dashboard.backupAll}}, fail .lyl anda dan folder sandaran pada cakera anda tidak disentuh. Buat sandaran dahulu, baru bersihkan.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
+
+### Tetapan saya tidak kekal untuk reka bentuk baharu. Apa perlu saya buat?
+
+Perubahan dalam tetingkap tetapan terpakai pada reka bentuk yang terbuka. Supaya setiap reka bentuk baharu, dan setiap fail STL atau 3MF yang anda buka, bermula dengannya, tekan {{ui:workspace.makeDefault}} di bahagian bawah tetingkap tetapan; butang itu kemudian menunjukkan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} dalam sifat sesuatu bentuk hanya menyimpan saiz, tetapan dan warna jenis bentuk itu. Fail .lyl membawa tetapannya sendiri; {{ui:workspace.useMyDefault}} memberi reka bentuk sebegitu tetapan anda. Di layerling.com, lalai disimpan dalam storan pelayar, jadi mengosongkan data pelayar, juga semasa ditutup, akan membuangnya.
+
+Lagi: [Tetingkap tetapan](chapter:view-and-workplane#tetingkap-tetapan)
 
 ### Bagaimanakah cara kembali ke keadaan yang lebih awal?
 
@@ -184,7 +190,7 @@ Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-yo
 
 ### Reka bentuk tidak disimpan, walaupun storan hampir kosong. Apa sekarang?
 
-Jika begitu, storan pelayar untuk layerling.com telah rosak: ia menolak setiap penulisan walaupun masih ada ruang, dan memadamkan reka bentuk mahupun kemas kini tidak membantu. Simpan reka bentuk anda dahulu: yang ini dengan eksport sebagai .lyl, dan yang lain dengan {{ui:dashboard.backupAll}} pada halaman mula. Kemudian padamkan data tapak layerling.com dalam tetapan pelayar (dalam Chrome di bawah `chrome://settings/content/all`; itu turut merangkumi aplikasi yang dipasang), buka layerling semula dan kembalikan semua dengan {{ui:dashboard.restoreBackup}}. Jika mesej itu muncul semula, semak baki ruang kosong pada cakera.
+Jika begitu, storan pelayar untuk layerling.com telah rosak: ia menolak setiap penulisan walaupun masih ada ruang, dan memadamkan reka bentuk mahupun kemas kini tidak membantu. Simpan reka bentuk anda dahulu: yang ini dengan eksport sebagai .lyl, dan yang lain dengan {{ui:dashboard.backupAll}} pada halaman mula. Kemudian padamkan data tapak layerling.com dalam tetapan pelayar (dalam Chrome di bawah `chrome://settings/content/all`; itu turut merangkumi aplikasi yang dipasang), buka layerling semula dan kembalikan semua dengan {{ui:dashboard.restoreBackup}}. Jika mesej itu muncul semula, semak baki ruang kosong pada cakera. Nota merah boleh dilipat menjadi jalur kecil dengan anak panah di bahagian atas kanan, dan dialihkan melalui bar tajuknya.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
@@ -400,6 +406,14 @@ Lubang yang terletak mendatar perlu dijambatani di bahagian atasnya, dan filamen
 Lagi: [Lubang titisan](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Mengenai layerling
+
+### Bagaimanakah layerling dibina, dan berapakah kosnya?
+
+layerling dibangunkan sepenuh masa, setiap hari, bersama ejen AI. Satu ejen membina sesuatu perubahan, ejen lain melihatnya secara bebas, cuba mencari kesilapan dan mengujinya, kemudian ia dikembalikan kepada ejen pertama untuk dibetulkan. Itu berulang-alik melalui banyak pusingan, dan setiap pusingan mengambil masa yang lama, kerana setiap langkah disemak dengan betul sebelum apa-apa dikeluarkan. Modul yang disumbangkan oleh orang lain kepada layerling melalui semakan yang sama sepenuhnya, begitu juga laporan dan pull request daripada pengguna: AI mengusahakan semuanya.
+
+layerling percuma, tidak memerlukan akaun dan akan kekal percuma. Namun membinanya tidak percuma: ejen AI di sebaliknya menelan banyak wang setiap bulan, dan layerling ialah kerja sepenuh masa yang perlu menyara hidup juga. [Sumbangan kecil](support:) membantu membayar semuanya: kerja AI, pelayan dan masa pembangun.
+
+Lagi: [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
 
 ### Adakah layerling percuma, dan bolehkah saya menjual hasil yang saya reka dengannya?
 

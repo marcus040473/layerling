@@ -30,7 +30,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板，以及 {{ui:shape.sbcBoard}}，一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼；還有 {{ui:shape.fan}}，離心與軸流風扇，其螺絲孔和風口可以穿過牆壁。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用於槽為 5 × 15 mm、間距 40 mm 的洞洞板。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧排列，以及 {{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
-- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}，以及 {{ui:shape.patties}}，一塊用於鏤空模板和印章的圖案板。
+- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是量測工具，永遠不會出現在匯出檔案中。
 
 要得到三角形有兩種方式：三邊的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的「Roof」；{{ui:shape.wedge}} 則是直角三角形。兩者都是真正的三角柱。想挖出三角形孔，可複製該形狀、把副本縮小、標記為孔，再用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 對齊。兩者都按形狀的邊界框運作，也就是包住它的最小方框，所以切掉一半的正方形仍算作完整正方形。命令搜尋（[[Ctrl]]+[[K]]）在「triangle」或「roof」下也找得到這兩種形狀。楔形的屬性裡還有{{ui:prop.wedgeAngle}}，即其斜面與平台的夾角。輸入一個角度，高度會在寬度不變的情況下隨之改變，便於把面上的工作平面設成一定的傾角。
@@ -45,7 +45,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:shape.cylinder}}也可以用同樣的方式切掉一部分：{{ui:prop.cylinderAngle}}小於 360° 時，會從十二點鐘方向順時針留下一塊，像一塊蛋糕。此時對這一塊不起作用的設定（例如邊數）會隱藏。切出的這一塊仍是精確實體。
 
-{{ui:prop.boxFrame}}一步就把{{ui:shape.box}}變成鏤空框架：只留下沿十二條稜的桿。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}和{{ui:prop.boxFrameZ}}設定開口，開口在三個方向上都貫通；寬度、長度和高度減去開口後剩下的部分就是桿，初始為 2 mm 粗。帶傾斜、收窄或錐度的長方體不能做成框架，因此那時開關為灰色。框架仍是精確實體，可用於圓角和 STEP。
+{{ui:prop.boxFrame}}一步就把{{ui:shape.box}}變成鏤空框架：只留下沿十二條稜的桿。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}和{{ui:prop.boxFrameZ}}設定開口，開口在三個方向上都貫通；寬度、長度和高度減去開口後剩下的部分就是桿，初始為 2 mm 粗。帶傾斜、收窄或錐度的長方體不能做成框架，因此那時開關為灰色。框架仍是精確實體，可用於圓角和 STEP。 開口為 0 時，需要它的切口會被省去：{{ui:prop.boxFrameZ}}為 0 時，長方體變成方管。 {{ui:shape.roundedBox}}也可以做成框架：它的圓角把框架豎直的外稜倒圓，頂部和底部的圓角把頂面和底面四周的外稜倒圓，每個開口至少與側面、頂面和底面保持這段距離。除了角上的點，前面還有一個點用來設定頂邊圓角；普通{{ui:shape.box}}第一次拖動就會變成{{ui:shape.roundedBox}}。 三個開口的角在全部六個面上同時倒圓：{{ui:prop.boxFrameInnerLinked}}開啟時與外側角相同；關閉後由{{ui:prop.boxFrameInnerRadius}}單獨設定，每個開口最大為其較窄一邊的一半。 開啟{{ui:prop.boxFrameInnerEach}}後，每個開口都有自己的滑桿：上/下、前/後、左/右。
 
 {{ui:shape.polygon}} 在 {{ui:prop.sides}} 下方有 {{ui:prop.cornerFillet}} 滑桿，模型上還有一個拖曳點，與 {{ui:shape.roundedBox}} 一樣。無論有多少條邊，一個半徑適用於所有角。它以毫米為單位，所以拉伸後的多邊形仍保持圓角；最大值是相鄰圓角恰好相接的位置，0 則是普通多邊形。
 
@@ -203,6 +203,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 卡片會記住你最後做的紋理：下一個物體以相同的圖案和全部設定開始，點一下 {{ui:inspector.surfaceApply}} 就能得到同樣的紋理。選取的面、畫出的區域和輔助物體屬於製作它們的那個物體，不會被帶過去。這會一直保持到編輯器關閉或重新載入；之後卡片又從一般設定開始。
 
+要把另一個物體的紋理給已經有紋理的物體，就像複製格式一樣：選擇帶有想要紋理的物體，點擊 {{ui:inspector.surfaceCopy}}，然後選擇另一個物體並點擊 {{ui:inspector.surfacePaste}}。它的紋理會立即用複製的圖案和全部設定重新產生，放在它原有紋理所在的面或區域上；它上面的其他紋理群組保留。沒有紋理的物體不需要貼上：它直接以複製的紋理開始，點擊 {{ui:inspector.surfaceApply}} 即可產生。復原可以取回貼上的紋理。
+
 如果只想給部分面加圖案，例如只給盒子的頂面，點擊 {{ui:inspector.surfaceFacesPick}}，再在檢視中點擊這些面：頂面、底面或某個側面。一個面一直延伸到實體的銳利稜邊；圓柱的側面是一個面，頂面和底面各是一個面。選取的面會亮起，再點擊一次可以取消，{{ui:inspector.surfaceFacesClear}} 讓圖案重新覆蓋整個實體。選取完成後，{{ui:inspector.surfaceFacesShow}} 會再次點亮目前顯示圖樣群組所選的面供檢查，不會改動它們；一個實體上有多個圖樣時很有用。只有選取的面得到圖案，其他面保持原樣，三角形也很少。在頂面或底面上圖案是平鋪的；在圓形頂面上，凹槽、繩紋和針織紋繞中心排成一圈圈，像樹的年輪。{{ui:inspector.surfaceFaceTurn}} 轉動頂面和底面上的圖案：0° 時各列沿前緣，90° 時沿側緣。{{ui:inspector.surfaceCapStyle}} 讓那裡的凹槽、繩紋和針織紋在列與環之間切換；在稜角實體上，環會沿外輪廓走。{{ui:inspector.surfaceCapEdge}} 決定側面與帶圖案的頂面或底面之間的稜邊怎麼處理：{{ui:surfaceTexture.edgeSharp}} 讓兩者都止於稜邊。選 {{ui:surfaceTexture.edgeOver}} 時，側面的圖案繞過稜邊鋪滿整個頂面：繩紋、針織紋和水平凹槽的各列以環的形式延續，垂直和斜向的凹槽則作為射線幾乎延伸到中心。{{ui:surfaceTexture.edgeFold}} 效果相同，但只作為一圈邊；裡面是頂面自己的圖案，依 {{ui:inspector.surfaceCapStyle}} 的設定。{{ui:surfaceTexture.edgeBead}} 為任何圖案在稜邊加一圈飾邊：一條繩、一道收針鏈或一道圓珠邊。較窄的圓角也會結束一個面：杯緣有圓角的杯子，其外側、圓角、杯緣、內側和杯底各自是獨立的面，所以點擊外側只會選到外側。較寬的圓角（約占實體四分之一或更多）屬於該面，就像球是一個面。選了面時，{{ui:inspector.surfaceOutside}} 和 {{ui:inspector.surfaceInside}} 不起作用。選取的面以藍色亮起；在藍色或青綠色的物體上（例如保持初始顏色的匯入模型），則以橘色亮起，方便看清。
 
 一個實體上的多種圖案——四周是磚牆，頂面是滾花——就是圖樣群組：第一個旁邊的 {{ui:inspector.surfaceLayerAddShort}} 會新增一組，並立即為它開啟選面；點擊它應覆蓋的面。之後的每一組只作用於它自己的面，第一組作用於其餘所有面。分頁一次顯示一個圖樣群組及其設定，{{ui:inspector.surfaceLayerRemove}} 刪除一組。所有圖樣群組都在紋理下方的實體上一起產生，因此修改其中一組或移除紋理，和單一圖案時一樣。文字作為圖樣群組不需要選面：放在哪裡就在哪裡。
@@ -289,7 +291,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:inspector.vaseFloor}} 區段收納實體在形狀之外還需要的東西。空心花瓶上：帶有朝向排水孔坡度的排水孔、空心底腳、鏤空的壁（{{ui:prop.vaseCutout}}：Voronoi、蜂巢、菱形或圓形，適合燈籠和籃子），以及 {{ui:prop.vaseLamp}}：吊掛、裝在燈座上或罩在 LED 燈片上。實心花瓶上，{{ui:prop.vaseReinforce}} 會切出細縫，切片軟體在花瓶模式下藉此一次列印出內部加強肋或雙層壁。橡膠腳墊的凹槽兩種都可用。在「造型」分頁頂部，{{ui:vase.purpose}}說明這個物體的用途：花瓶、{{ui:vase.purposePot}}或{{ui:prop.vaseLamp}}。選擇後會帶來合適的造型，並在那裡直接顯示相關設定：花盆是排水孔，燈罩是{{ui:prop.vaseLampSocket}}區塊，包含 E27、E14 或自訂尺寸的孔以及{{ui:prop.vaseLampSpokes}}：設 2 到 6 根輻條時，燈座周圍的底板變成由輻條支撐的環，光和熱空氣可以通過。只使用 LED 燈泡。選擇{{ui:vase.lampOnBase}}時，燈罩沒有底，立在一個獨立的底座上，底座有六種造型：可以從上面放入{{ui:vase.baseLightDisc}}（常見的 USB 圓片直徑約 59 mm），或裝一個{{ui:vase.baseLightSocket}}用於燈泡；電線從底腳後面的槽引出。{{ui:vase.lampBaseMake}}把底座擺在燈罩旁邊；它倒過來列印，不需要支撐。選擇{{ui:vase.lampWall}}時，燈罩變成壁燈：它的前半部分，從中間切開、背面用平面封住，上下敞開，讓光沿牆面向上向下灑開。{{ui:vase.lampWallMake}}把背板擺在旁邊，上面有兩個螺絲孔和一個線孔；把燈罩套到背板上並黏好。
 
-選擇{{ui:vase.purposePot}}時，「形狀」分頁中有四個專屬區塊。{{ui:vase.potDrain}}用於開關排水孔，並設定孔的數量和寬度。{{ui:prop.vaseSaucer}}提供一個讓花盆立於其中的接水碗（{{ui:vase.saucerBowl}}），可為平盤或貼合花盆，可以水平，也可以設定{{ui:prop.vaseSaucerRise}}，讓邊緣一側較高並半包住花盆；{{ui:vase.saucerDocked}}：接水碗向下延續花盆的輪廓，靠定位銷固定，或靠黏入碗和花盆中的磁鐵固定；也可以選擇藏在中空底座內的接水碗。{{ui:prop.vaseInnerPot}}可加入一個有孔的內盆，澆水時可取出，也可加入附儲水層的內盆。{{ui:prop.vaseWallMount}}讓花盆背面變成平面並附有滑軌：支架以螺絲鎖在牆上，花盆從上方滑入並遮住螺絲。掛在牆上時，請選用附磁鐵的對接式接水碗，讓水有處可去，或關閉排水孔。{{ui:inspector.vasePartsMake}}會把底盤、內盆和支架放在花盆旁邊，可直接列印。 {{ui:vase.partsAssemble}} 會把各零件圍繞花盆組裝起來，以檢查配合情況；列印時需重新擺放。 同時會檢查零件之間是否碰撞，並指出是哪些。
+選擇{{ui:vase.purposePot}}時，「形狀」分頁中有四個專屬區塊。{{ui:vase.potDrain}}用於開關排水孔，並設定孔的數量和寬度。{{ui:prop.vaseDrainCenter}}在中間開一個單獨設定大小的孔；{{ui:prop.vaseDrainAround}}排在可調的{{ui:prop.vaseDrainRing}}上（為 0 時依底部大小選擇），從{{ui:prop.vaseDrainStartAngle}}開始。放不下的孔會被省去，檢查會說明原因。{{ui:prop.vaseSaucer}}提供一個讓花盆立於其中的接水碗（{{ui:vase.saucerBowl}}），可為平盤或貼合花盆，可以水平，也可以設定{{ui:prop.vaseSaucerRise}}，讓邊緣一側較高並半包住花盆；{{ui:vase.saucerDocked}}：接水碗向下延續花盆的輪廓，靠定位銷固定，或靠黏入碗和花盆中的磁鐵固定；也可以選擇藏在中空底座內的接水碗。{{ui:prop.vaseInnerPot}}可加入一個有孔的內盆，澆水時可取出，也可加入附儲水層的內盆。{{ui:prop.vaseWallMount}}讓花盆背面變成平面並附有滑軌：支架以螺絲鎖在牆上，花盆從上方滑入並遮住螺絲。掛在牆上時，請選用附磁鐵的對接式接水碗，讓水有處可去，或關閉排水孔。{{ui:inspector.vasePartsMake}}會把底盤、內盆和支架放在花盆旁邊，可直接列印。 {{ui:vase.partsAssemble}} 會把各零件圍繞花盆組裝起來，以檢查配合情況；列印時需重新擺放。 同時會檢查零件之間是否碰撞，並指出是哪些。
 
 在 {{ui:inspector.vaseParts}} 區段為花瓶加入配件。{{ui:prop.vaseLegs}} 可以一體成型（成為花瓶的一部分），也可以做成插接式，在底部留插座；支架從下面托住花瓶。{{ui:prop.vaseSaucer}} 接住水，或藏在底腳裡。空心花瓶可以放 {{ui:prop.vaseInsert}}：植物內膽、帶儲水層的自動澆水內膽、花莖或試管架。{{ui:prop.vaseLid}} 可以蓋在瓶口上、卡進凹槽，或旋在壁內的螺紋上。{{ui:vase.lidStopper}} 是像醒酒瓶那樣的圓形塞子，帶 2° 錐度，壓入時就能密封；{{ui:prop.vaseStopperLength}} 決定它伸進瓶頸多深，{{ui:prop.vaseStopperRing}} 給它加一道凹槽，用於線徑 2 mm 的 O 型環。選擇 {{ui:vase.lidTeapot}} 時，花瓶本身的頂部就成為蓋子，像茶壺那樣：{{ui:prop.vaseLidHeight}}（或從底部算起的 {{ui:prop.vaseLidJoint}}）決定多少，圖案與扭轉會延續過接縫，一圈唇邊把它固定在開口裡，{{ui:prop.vaseLidKnob}} 會加上一個黏進頂部孔裡的把手。{{ui:inspector.vasePartsMake}} 把這些零件作為獨立物件擺在花瓶旁邊，可直接列印，倒過來列印較好的會倒放。花瓶上已經有插座、凹槽或螺紋。更改後請重新擺放：之前的零件會被取代。如果某個零件不適合這個花瓶，編輯器會提示，例如內膽穿不過窄瓶頸時。茶壺蓋依列印時的姿態檢查，即倒放在它的頂面上。
 
@@ -318,3 +320,40 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 設定下方的 {{ui:inspector.pattiesSvg}} 會把板的邊緣和每個圖形儲存為以公釐為單位的圖面，用於雷射切割機或割字機。
 
 圖案板是網格，和匯入的模型一樣：可以成組、切割，並匯出為 STL 或 3MF；STEP 匯出會略過它。
+
+## 相框
+
+{{ui:shape.pictureFrame}} 是用來裝照片或印刷畫的框，背面有裁口，用來放玻璃、圖片、卡紙和背板。它在資料庫的 {{ui:library.section.decorative}} 中。它背面朝下平躺，正面朝上，這樣列印不需要支撐。相框每次都由它的設定產生，所以一切隨時都能更改：
+
+- {{ui:pictureFrame.format}}：常見尺寸，如 13 × 18 cm 或 A4，或者選 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面壓住圖片邊緣的寬度。
+- {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 決定裁口有多深。開啟 {{ui:pictureFrame.mat}} 後，照片前面會放一張卡紙；{{ui:pictureFrame.matBorder}} 是卡紙在照片四周露出的寬度，相框也隨之變大同樣的尺寸。
+- {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（搭配 {{ui:pictureFrame.cornerRadius}}）、{{ui:pictureFrame.outline.arch}} 或 {{ui:pictureFrame.outline.oval}}。
+- {{ui:pictureFrame.profile}}：{{ui:pictureFrame.profile.flat}}、{{ui:pictureFrame.profile.bevel}}、{{ui:pictureFrame.profile.rising}}、{{ui:pictureFrame.profile.cove}}、{{ui:pictureFrame.profile.bead}}、{{ui:pictureFrame.profile.ogee}}、{{ui:pictureFrame.profile.steps}}、{{ui:pictureFrame.profile.astragal}} 或 {{ui:pictureFrame.profile.channel}}。{{ui:pictureFrame.profileWidth}} 和 {{ui:pictureFrame.profileHeight}} 是框條的尺寸，{{ui:pictureFrame.relief}} 是其形狀的深度，{{ui:pictureFrame.edgeBreak}} 讓兩條可見的稜邊不再鋒利。
+- {{ui:pictureFrame.edge}}：{{ui:pictureFrame.edge.plain}}、{{ui:pictureFrame.edge.waves}}、{{ui:pictureFrame.edge.scallops}}、{{ui:pictureFrame.edge.pearls}} 或 {{ui:pictureFrame.edge.zigzag}}，並可設定 {{ui:pictureFrame.edgeAmplitude}} 和 {{ui:pictureFrame.edgePitch}}。花邊的間距會自動調整，使它繞相框一圈均勻閉合。
+
+設定下方的一行說明玻璃、卡紙和背板最大能有多大、圖片能露出多少，以及裁口有多深。如果裁口需要的空間比框條多，框條會做得更高或更寬，這一行也會說明。
+
+比列印平台大的相框，目前可以用 {{ui:editor.tool.split}} 切開。相框是網格，和匯入的模型一樣：可以成組、切割，並匯出為 STL 或 3MF；STEP 匯出會略過它。
+
+## 模型房屋的建築部件
+
+用於模型房屋或鐵道模型的門、窗、店面、老虎窗、煙囪、滴水獸和招牌：資料庫的 {{ui:library.section.architecture}} 下有它們，每種風格一個圖塊。圖塊會放入該風格的一個部件；接著在部件卡片的 {{ui:archPart.model}} 中可選擇 60 個部件中的任何一個，可用 {{ui:archPart.style}} 或在 {{ui:archPart.search}} 中輸入詞語來縮小範圍。部件由自身的設定產生，因此隨時都能修改：
+
+- {{ui:archPart.width}} 和 {{ui:archPart.height}} 會依該尺寸重新產生部件，拱和磚塊保持原有形狀。拖曳控制點只會拉伸它。
+- 下方各列顯示這個部件具備的選項：{{ui:archPart.relief}}、它的分格（窗櫺、鑲板、木板）、{{ui:archPart.arch}}、老虎窗的 {{ui:archPart.roofAngle}}、招牌的 {{ui:archPart.text}}、用於發煙器的 {{ui:archPart.hollow}} 和 {{ui:archPart.smokeDia}}，以及從背面裝入透明膠片的 {{ui:archPart.openPanes}}。
+- {{ui:archPart.bevel}}：窗台和簷口底部是斜的，因此部件不需支撐即可列印。
+
+新部件背面朝下躺著，也就是黏貼的那一面：這樣列印效果也最好。把它移到牆上方，它就會直立落在牆上，就像每個新形狀都會落在指標下方的面上一樣；已有的部件可以用 [[C]] 移過去。老虎窗同樣會落在斜屋頂上。掛式招牌和煙囪在 {{ui:archPart.pose}} 中還提供 {{ui:archPart.posePrint}}。
+
+先放好部件，再為牆產生表面紋理：磚、石、木板和木構架會在牆上每個部件周圍整齊地結束，留出 {{ui:archPart.clearance}}，部件坐在平滑的底面上。{{ui:archPart.smoothTexture}} 可為單一部件關閉此功能。之後若移動了部件，請重新產生紋理。
+
+{{ui:archPart.addCutout}} 會把部件背後所需的開口當作孔放在它旁邊：玻璃後方放燈的開口、老虎窗下方的開口、空心煙囪穿過屋頂的煙道。{{ui:archPart.wall}} 決定它有多深。將它與牆或屋頂組成群組，它就會穿透過去。
+
+### 逐步操作：有窗戶的磚牆
+
+1. 放入一個 {{ui:shape.box}} 當作牆，例如設為 100 × 4 × 70 mm。
+2. 在資料庫中開啟 {{ui:library.section.architecture}}，把一扇窗拖到牆的正面。它會直立在牆上，背面貼著牆。
+3. 如果需要，可在窗戶的卡片中從 {{ui:archPart.model}} 選擇另一個部件，並設定 {{ui:archPart.width}} 和 {{ui:archPart.height}}。
+4. 若要在房屋裡裝燈，把 {{ui:archPart.wall}} 設為牆的厚度（這裡是 4 mm），然後點擊 {{ui:archPart.addCutout}}。選取牆和開孔，點擊 {{ui:editor.tool.group}}（[[Ctrl]]+[[G]]）：現在牆上就有了玻璃後方的開口。
+5. 選取牆，開啟 {{ui:inspector.surfaceTexture}}，選擇 {{ui:surfaceTexture.bricks}}。磚塊會在窗戶周圍停止，窗戶保留一塊平滑的底面以便黏貼。
+6. 讓窗戶背面朝下列印，就像新部件躺著的樣子，然後把它黏到底面上。也可以讓牆背面朝下，把窗戶和牆一起列印：傾斜的窗台不需支撐。

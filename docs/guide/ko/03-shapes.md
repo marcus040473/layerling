@@ -30,7 +30,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 보관함 및 베이스플레이트, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬).
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호를 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. 두 정렬 도구는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로, 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle" 또는 "roof"를 검색해도 두 도형을 모두 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
@@ -45,7 +45,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:shape.cylinder}}도 같은 방식으로 잘라낼 수 있습니다. {{ui:prop.cylinderAngle}}를 360°보다 작게 하면 12시 방향에서 시계 방향으로 케이크 조각 같은 부분이 남습니다. 이때 면 수처럼 조각에는 효과가 없는 설정은 숨겨집니다. 조각도 정확한 솔리드로 남습니다.
 
-{{ui:prop.boxFrame}}를 켜면 {{ui:shape.box}}가 한 번에 열린 프레임이 되어 12개 모서리를 따라 있는 막대만 남습니다. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}}, {{ui:prop.boxFrameZ}}로 개구부 크기를 정하며, 개구부는 세 방향 모두로 관통합니다. 너비, 길이, 높이에서 남는 부분이 막대가 되고 처음에는 2 mm 두께입니다. 경사, 좁아짐, 테이퍼가 있는 상자는 프레임이 될 수 없으므로 그때는 스위치가 회색입니다. 프레임도 정확한 솔리드로 남아 필렛과 STEP에 쓸 수 있습니다.
+{{ui:prop.boxFrame}}를 켜면 {{ui:shape.box}}가 한 번에 열린 프레임이 되어 12개 모서리를 따라 있는 막대만 남습니다. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}}, {{ui:prop.boxFrameZ}}로 개구부 크기를 정하며, 개구부는 세 방향 모두로 관통합니다. 너비, 길이, 높이에서 남는 부분이 막대가 되고 처음에는 2 mm 두께입니다. 경사, 좁아짐, 테이퍼가 있는 상자는 프레임이 될 수 없으므로 그때는 스위치가 회색입니다. 프레임도 정확한 솔리드로 남아 필렛과 STEP에 쓸 수 있습니다. 개구부를 0으로 하면 그 개구부가 필요한 절단이 빠집니다. {{ui:prop.boxFrameZ}}를 0으로 하면 상자가 사각 파이프가 됩니다. {{ui:shape.roundedBox}}도 프레임이 될 수 있습니다. 모서리 둥글기는 프레임의 세로 바깥 모서리를, 위아래 둥글기는 윗면과 아랫면 둘레의 바깥 모서리를 둥글게 하고, 모든 개구부는 적어도 그만큼 측면, 윗면, 아랫면에서 떨어집니다. 모서리 점 외에 앞면의 점이 윗모서리 둥글기를 정합니다. 일반 {{ui:shape.box}}는 처음 끌면 {{ui:shape.roundedBox}}가 됩니다. 세 개구부의 모서리가 여섯 면 모두에서 한꺼번에 둥글어집니다. {{ui:prop.boxFrameInnerLinked}}가 켜져 있으면 바깥 모서리처럼, 끄면 {{ui:prop.boxFrameInnerRadius}}로 따로 둥글게 하며, 각 개구부의 좁은 변의 절반까지입니다. {{ui:prop.boxFrameInnerEach}}를 켜면 개구부마다 위/아래, 앞/뒤, 왼쪽/오른쪽 슬라이더가 따로 생깁니다.
 
 {{ui:shape.polygon}} 도형에는 {{ui:prop.sides}} 아래에 {{ui:prop.cornerFillet}} 슬라이더와 모델 위의 드래그 점이 있어 {{ui:shape.roundedBox}}처럼 사용할 수 있습니다. 변의 수에 상관없이 모든 모서리에 동일한 반지름이 적용됩니다. 단위가 밀리미터이므로 다각형을 한쪽으로 늘려도 모서리의 둥근 정도가 균일하게 유지됩니다. 최대값은 인접한 두 모깎기가 만나는 지점이며, 0으로 설정하면 일반 다각형이 됩니다.
 
@@ -207,6 +207,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 이 카드는 직전에 만든 텍스처 설정을 기억합니다. 따라서 다음 바디를 선택하면 동일한 패턴과 설정값이 미리 채워져 있어 {{ui:inspector.surfaceApply}} 버튼만 누르면 똑같은 텍스처를 입힐 수 있습니다. 단, 지정한 면, 그린 영역 및 마스크 보조 바디는 해당 바디에 종속된 것이므로 따라오지 않습니다. 기억된 설정은 에디터를 닫거나 새로고침할 때까지 유지되며, 다시 열면 기본 설정으로 초기화됩니다.
 
+이미 텍스처가 있는 바디에 다른 바디의 텍스처를 주려면 서식 복사처럼 하세요. 원하는 텍스처가 있는 바디를 선택하고 {{ui:inspector.surfaceCopy}}을 클릭한 다음, 다른 바디를 선택하고 {{ui:inspector.surfacePaste}}를 클릭합니다. 그 텍스처는 복사한 패턴과 모든 설정으로 바로 다시 만들어지며, 원래 텍스처가 있던 면이나 영역에 놓입니다. 그 위의 다른 텍스처 그룹은 그대로 남습니다. 텍스처가 없는 바디는 붙여넣기가 필요 없습니다. 복사한 텍스처로 시작하며 {{ui:inspector.surfaceApply}}로 만들 수 있습니다. 실행 취소하면 붙여넣은 텍스처가 되돌려집니다.
+
 상자의 윗면만처럼 일부 면에만 패턴을 적용하려면 {{ui:inspector.surfaceFacesPick}} 버튼을 클릭한 뒤 화면에서 윗면, 아랫면 또는 옆면 등 원하는 면을 클릭하세요. 하나의 면은 바디의 날카로운 모서리까지를 범위로 합니다. 원기둥의 경우 옆면 전체가 하나의 면이고, 윗면과 아랫면이 각각 하나의 면입니다. 선택된 면은 강조 표시되며, 다시 클릭하면 선택이 해제되고 {{ui:inspector.surfaceFacesClear}} 버튼을 누르면 다시 바디 전체가 대상이 됩니다. 선택을 마친 뒤에도 {{ui:inspector.surfaceFacesShow}} 버튼을 누르면 설정을 바꾸지 않고 현재 표시된 텍스처 그룹에 선택된 면이 어디인지 다시 강조해 확인할 수 있어, 한 바디에 여러 패턴을 쓸 때 유용합니다. 선택된 면에만 패턴이 생성되고 나머지 면은 원래 상태를 유지하므로 삼각형 수가 불필요하게 늘어나지 않습니다. 윗면과 아랫면에는 패턴이 평평하게 놓이며, 둥근 윗면에서는 홈, 로프, 뜨개질 무늬가 나무 나이테처럼 중앙을 중심으로 동심원을 그리며 배치됩니다. {{ui:inspector.surfaceFaceTurn}} 값은 윗면과 아랫면 패턴의 각도를 돌립니다(0°는 앞쪽 모서리 방향, 90°는 옆쪽 모서리 방향). {{ui:inspector.surfaceCapStyle}} 옵션은 윗면·아랫면의 홈, 로프, 뜨개질 무늬를 직선 줄과 동심원 고리 중 선택하게 해 주며, 각진 바디에서는 고리가 바디의 외곽선 모양을 따라갑니다. {{ui:inspector.surfaceCapEdge}} 옵션은 측면과 패턴이 들어간 윗면·아랫면 사이의 모서리 처리를 정합니다. {{ui:surfaceTexture.edgeSharp}} 옵션은 양쪽 패턴이 모서리에서 각자 끝나게 하고, {{ui:surfaceTexture.edgeOver}} 옵션은 측면의 패턴이 모서리를 넘어 윗면 전체를 덮도록 이어집니다(로프, 뜨개질, 수평 홈은 고리로 이어지고 수직·사선 홈은 중앙 가까이까지 뻗는 방사형으로 이어집니다). {{ui:surfaceTexture.edgeFold}} 옵션은 테두리 부분만 감싸 넘어가게 하고 안쪽은 {{ui:inspector.surfaceCapStyle}} 설정대로 윗면 고유의 패턴을 채웁니다. {{ui:surfaceTexture.edgeBead}} 옵션은 어떤 패턴에서든 모서리를 따라 끈, 코막음 체인 또는 둥근 구슬 테두리를 둘러 줍니다. 모깎기 같은 좁은 라운드도 면의 경계가 되므로, 입구가 둥근 컵은 바깥면, 둥근 테두리, 상단 림, 안쪽면, 바닥면이 각각 별도의 면으로 구분되어 바깥면만 클릭해 선택할 수 있습니다. 반면 바디 전체의 약 1/4 이상을 차지하는 넓은 곡면은 하나의 면으로 취급되며, 구는 전체가 하나의 면입니다. 면을 직접 선택한 경우에는 {{ui:inspector.surfaceOutside}}와 {{ui:inspector.surfaceInside}} 옵션이 무시됩니다. 선택된 면은 보통 파란색으로 빛나며, 처음 가져온 모델처럼 파란색이나 청록색 바디 위에서는 눈에 잘 띄도록 주황색으로 빛납니다.
 
 한 바디에 여러 패턴(예: 옆면은 벽돌, 윗면은 널링)을 함께 쓰려면 텍스처 그룹을 사용하세요. 첫 번째 그룹 옆의 {{ui:inspector.surfaceLayerAddShort}} 버튼을 누르면 새 그룹이 추가되며 즉시 면 선택 모드가 켜지므로 원하는 면을 클릭하면 됩니다. 추가로 만든 텍스처 그룹은 자신이 지정한 면에만 적용되고, 첫 번째 그룹은 나머지 모든 면에 적용됩니다. 상단 탭에는 한 번에 하나의 텍스처 그룹 번호, 패턴 및 설정이 표시되며 {{ui:inspector.surfaceLayerRemove}} 버튼으로 그룹을 삭제할 수 있습니다. 모든 텍스처 그룹은 바디의 단일 텍스처 결과물로 함께 생성되므로, 수정하거나 제거할 때도 단일 패턴처럼 한 번에 처리됩니다. 텍스트 패턴은 텍스처 그룹으로 쓸 때 별도의 면 선택 없이 지정한 위치에 바로 배치됩니다.
@@ -276,7 +278,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 화병 설정 상단의 {{ui:inspector.vaseDraw}} 버튼을 누르면 작업 화면 위에 실제 밀리미터 단위로 직접 화병을 그릴 수 있는 큰 전용 창이 열립니다. 제목 표시줄로 창을 옮기고 모서리를 끌어 크기를 조절할 수 있으며, 그리는 모든 내용이 3D 화면의 화병에 실시간으로 반영됩니다. {{ui:vaseDraw.tabProfile}} 탭에서는 측면 윤곽을 그립니다. 조절점을 드래그할 수 있으며 맨 위 점이 높이를, 가장 넓은 점이 지름을 결정합니다. {{ui:vaseDraw.handle}}은 점에 곡선 기울기 핸들을 주고, {{ui:vaseDraw.corner}}는 날카롭게 꺾이는 꼭짓점을 만듭니다. {{ui:vaseDraw.tabSection}} 탭에서는 위에서 내려다본 단면 모양을 그리며 {{ui:prop.vaseDrawSymmetry}} 기능으로 대칭 복사하거나 원형으로 반복할 수 있습니다. {{ui:vaseDraw.tabTwist}} 탭에서는 높이에 따른 비틀림 정도를 곡선으로 그립니다. 그래픽 프로그램에서 만든 SVG 파일을 불러와 단면이나 측면 몸체 윤곽으로 쓸 수 있고, 기존 모델 화병 메시(STL, 3MF, OBJ)에서 몸체 윤곽을 추출해 쓸 수도 있습니다. 또한 화병 사진을 배경에 깔고 따라 그리거나 {{ui:vaseDraw.takeOutline}} 버튼으로 사진 속 윤곽선을 바로 추출할 수 있습니다. {{ui:vaseDraw.trace}} 옵션에서는 물체가 배경과 얼마나 뚜렷이 구분되어야 하는지 정하는 {{ui:vaseDraw.traceThreshold}}, 조절점 수인 {{ui:vaseDraw.tracePoints}}(3~40개) 및 {{ui:vaseDraw.traceCorners}} 값을 조정할 수 있습니다. 추출된 새 윤곽선은 먼저 사진 위에 빨간 선으로 표시되며, {{ui:vaseDraw.traceApply}} 버튼을 누르면 화병에 적용됩니다. 선반이나 방 안처럼 복잡한 배경 앞에 화병이 놓여 있어 자동 검색이 윤곽을 찾지 못할 때는 **{{ui:vaseDraw.traceLasso}}** 도구를 쓰세요. 화병 주위를 따라 대략 클릭하면 두 점 사이의 선이 물체 경계를 스스로 찾아 붙으며, 첫 번째 점을 클릭하거나 더블 클릭 또는 [[Enter]]를 누르면 닫히면서 올가미에서 윤곽선이 추출됩니다. {{ui:vaseDraw.traceLassoOff}}를 누르면 다시 자동 검색 모드로 돌아갑니다. 마우스 드래그 한 번이 실행 취소 한 단계로 기록되며, 드래그하는 동안에는 화병이 간략하게 미리보기됩니다.
 
-{{ui:inspector.vaseForm}} 카드 맨 위의 {{ui:vase.purpose}} 메뉴에서는 이 바디의 용도를 고릅니다. 일반 {{ui:shape.vase}} 외에 {{ui:vase.purposePot}}을 선택할 수 있으며, 도형 라이브러리에도 화분 전용 타일이 따로 있습니다. 화분을 선택하면 화분 전용 몸체 모양({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}})과 함께 실제 벽 두께, 배수구, 물받이 접시가 제공되며 관련 설정이 담긴 {{ui:vase.purposePot}} 카드가 나타납니다. {{ui:vase.potDrain}}으로 바닥 배수구를 켜고 끄며 구멍 수와 크기를 정합니다. {{ui:prop.vaseSaucer}}는 화분이 놓이는 접시를 추가합니다. {{ui:vase.saucerFormPlate}} 형태나 {{ui:vase.saucerFormHug}} 형태 중 선택할 수 있으며, 평평하게 하거나 화분 아랫부분을 절반쯤 감싸 올라오는 {{ui:prop.vaseSaucerRise}} 높이를 줄 수 있습니다. {{ui:vase.saucerDocked}} 옵션은 화분 아래에 틈 없이 밀착되어 외곽선이 아래로 매끄럽게 이어지는 접시를 만들며, 핀이나 자석으로 고정됩니다. {{ui:prop.vaseInnerPot}} 옵션은 물을 줄 때 꺼낼 수 있도록 바닥에 구멍이 뚫린 내통 화분을 추가하며, 화분에 날개나 아치형 단면이 있는 곳에서도 내벽과의 간격을 일정하게 유지합니다. {{ui:prop.vaseWallMount}} 옵션은 화분 뒷면을 평평하게 만들고 레일을 달아 주며, 벽에 나사로 고정한 뒤 화분을 위에서 끼워 넣어 나사를 가릴 수 있는 벽걸이 브래킷을 함께 생성합니다. {{ui:vase.partsAssemble}} 버튼은 물받이 접시, 내통 화분, 뚜껑 또는 벽걸이 홀더를 화분 주변의 실제 결합 위치로 모아 잘 맞는지 보여 주고 부품 간 간섭 여부를 검사합니다. 카드에 서로 겹치거나 부딪히는 부품 쌍이 나열되거나, 문제가 없으면 {{ui:vase.assemblyFits}} 메시지가 뜹니다. {{ui:inspector.vasePartsMake}} 버튼을 누르면 다시 출력하기 좋게 바닥에 펼쳐 놓습니다.
+{{ui:inspector.vaseForm}} 카드 맨 위의 {{ui:vase.purpose}} 메뉴에서는 이 바디의 용도를 고릅니다. 일반 {{ui:shape.vase}} 외에 {{ui:vase.purposePot}}을 선택할 수 있으며, 도형 라이브러리에도 화분 전용 타일이 따로 있습니다. 화분을 선택하면 화분 전용 몸체 모양({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}})과 함께 실제 벽 두께, 배수구, 물받이 접시가 제공되며 관련 설정이 담긴 {{ui:vase.purposePot}} 카드가 나타납니다. {{ui:vase.potDrain}}으로 바닥 배수구를 켜고 끄며 구멍 수와 크기를 정합니다. {{ui:prop.vaseDrainCenter}}은 가운데에 따로 크기를 정하는 구멍을 냅니다. {{ui:prop.vaseDrainAround}}은 조절 가능한 {{ui:prop.vaseDrainRing}}(0이면 바닥 크기에 맞춤) 위에 {{ui:prop.vaseDrainStartAngle}}부터 놓입니다. 들어가지 않는 구멍은 빠지고, 점검이 그 이유를 알려 줍니다. {{ui:prop.vaseSaucer}}는 화분이 놓이는 접시를 추가합니다. {{ui:vase.saucerFormPlate}} 형태나 {{ui:vase.saucerFormHug}} 형태 중 선택할 수 있으며, 평평하게 하거나 화분 아랫부분을 절반쯤 감싸 올라오는 {{ui:prop.vaseSaucerRise}} 높이를 줄 수 있습니다. {{ui:vase.saucerDocked}} 옵션은 화분 아래에 틈 없이 밀착되어 외곽선이 아래로 매끄럽게 이어지는 접시를 만들며, 핀이나 자석으로 고정됩니다. {{ui:prop.vaseInnerPot}} 옵션은 물을 줄 때 꺼낼 수 있도록 바닥에 구멍이 뚫린 내통 화분을 추가하며, 화분에 날개나 아치형 단면이 있는 곳에서도 내벽과의 간격을 일정하게 유지합니다. {{ui:prop.vaseWallMount}} 옵션은 화분 뒷면을 평평하게 만들고 레일을 달아 주며, 벽에 나사로 고정한 뒤 화분을 위에서 끼워 넣어 나사를 가릴 수 있는 벽걸이 브래킷을 함께 생성합니다. {{ui:vase.partsAssemble}} 버튼은 물받이 접시, 내통 화분, 뚜껑 또는 벽걸이 홀더를 화분 주변의 실제 결합 위치로 모아 잘 맞는지 보여 주고 부품 간 간섭 여부를 검사합니다. 카드에 서로 겹치거나 부딪히는 부품 쌍이 나열되거나, 문제가 없으면 {{ui:vase.assemblyFits}} 메시지가 뜹니다. {{ui:inspector.vasePartsMake}} 버튼을 누르면 다시 출력하기 좋게 바닥에 펼쳐 놓습니다.
 
 {{ui:vase.purpose}}의 세 번째 선택지는 {{ui:prop.vaseLamp}}입니다(이 역시 라이브러리에 전용 타일이 있습니다). 전등갓을 고르면 서포트 없이 출력 가능한 전등갓 형태({{ui:vase.profileShadeCone}}, {{ui:vase.profileShadeBell}}, {{ui:vase.profileShadeDome}}, {{ui:vase.profileShadeLantern}}, {{ui:vase.profileShadeDrum}}), 얇은 벽 및 전구 소켓 거치대가 제공됩니다. {{ui:prop.vaseLampSpokes}} 옵션을 켜면 소켓 주위의 원판이 살(Spoke)로 지지되는 고리 형태로 바뀌어 빛과 뜨거운 공기가 위아래로 잘 통합니다. {{ui:vase.lampOnBase}} 옵션은 바닥이 없는 전등갓을 LED 퍽이나 나사식 소켓이 들어가는 별도의 받침대 위에 올려놓습니다({{ui:prop.vaseLampBaseShape}}, {{ui:prop.vaseLampBaseHeight}}, {{ui:prop.vaseLampBaseRibs}} 설정 가능). 전원 케이블은 받침대 뒤쪽으로 빠져나갑니다. {{ui:vase.lampWall}} 옵션은 뒷면이 평평한 전등갓 앞쪽 절반과 나사 구멍이 뚫린 별도의 벽면 고정판으로 구성된 벽등을 만듭니다. {{ui:prop.vaseLampBulb}} 옵션은 일반 전구(또는 직접 입력한 전구 치수)를 전등갓 안에 가상으로 대보아 출력 점검 시 전구가 들어갈 공간이 충분한지, 벽면과 얼마나 가까운지 알려 줍니다. 슬라이서의 화병 모드로 출력할 때는 바닥 레이어 없이 출력해 받침대나 LED 퍽 위에 올려놓아 사용합니다.
 
@@ -313,3 +315,40 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 설정 아래의 {{ui:inspector.pattiesSvg}} 버튼은 판의 외곽선과 모든 무늬를 밀리미터 단위의 도면 파일로 저장하여 레이저 커터나 커팅 플로터에서 바로 사용할 수 있게 해 줍니다.
 
 패턴 판은 가져온 모델과 같은 메시 형태이므로 그룹화, 자르기, STL 및 3MF 내보내기가 모두 가능하지만 STEP 내보내기에는 포함되지 않습니다.
+
+## 사진 액자
+
+{{ui:shape.pictureFrame}} 도형은 사진이나 인쇄물을 넣는 액자로, 뒤쪽에 유리, 사진, 매트, 뒤판을 넣는 턱이 있습니다. 라이브러리의 {{ui:library.section.decorative}} 섹션에 있습니다. 앞면이 위를 향하도록 뒤로 누워 있는데, 이렇게 두어야 서포트 없이 출력할 수 있기 때문입니다. 액자는 설정값에 따라 매번 새로 생성되므로 언제든지 모든 것을 바꿀 수 있습니다.
+
+- {{ui:pictureFrame.format}}: 13 × 18 cm나 A4 같은 일반적인 크기, 또는 {{ui:pictureFrame.artWidth}}와 {{ui:pictureFrame.artHeight}}를 입력하는 {{ui:pictureFrame.formatOwn}}. {{ui:pictureFrame.overlap}}은 앞면에서 액자가 사진 가장자리를 덮는 폭입니다.
+- {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}}, {{ui:pictureFrame.backerThickness}}로 턱의 깊이가 정해집니다. {{ui:pictureFrame.mat}}을 켜면 사진 앞에 매트가 들어가며, {{ui:pictureFrame.matBorder}}는 사진 둘레에 보이는 매트의 폭이고 액자도 그만큼 커집니다.
+- {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}}({{ui:pictureFrame.cornerRadius}} 포함), {{ui:pictureFrame.outline.arch}}, {{ui:pictureFrame.outline.oval}}.
+- {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}}, {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}}와 {{ui:pictureFrame.profileHeight}}는 몰딩의 크기, {{ui:pictureFrame.relief}}는 그 모양의 깊이이며, {{ui:pictureFrame.edgeBreak}}는 보이는 두 모서리의 날카로움을 없앱니다.
+- {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}}, {{ui:pictureFrame.edge.zigzag}}와 함께 {{ui:pictureFrame.edgeAmplitude}}, {{ui:pictureFrame.edgePitch}}를 설정합니다. 무늬는 액자 둘레를 따라 고르게 맞물리도록 간격이 조정됩니다.
+
+설정 아래 줄에는 유리, 매트, 뒤판의 최대 크기, 사진이 보이는 범위, 턱의 깊이가 표시됩니다. 턱에 몰딩보다 더 많은 공간이 필요하면 몰딩이 더 높거나 넓게 만들어지며, 이 줄에 그 내용도 표시됩니다.
+
+출력 베드보다 큰 액자는 지금은 {{ui:editor.tool.split}}로 자를 수 있습니다. 사진 액자는 가져온 모델과 같은 메시 형태이므로 그룹화, 자르기, STL 및 3MF 내보내기가 모두 가능하지만 STEP 내보내기에는 포함되지 않습니다.
+
+## 모형 집을 위한 건축 부품
+
+모형 집이나 철도 모형 레이아웃에 쓸 문, 창문, 상점 전면, 지붕창, 굴뚝, 가고일, 간판은 라이브러리의 {{ui:library.section.architecture}} 섹션에 있으며, 스타일마다 타일이 하나씩 있습니다. 타일은 그 스타일의 부품을 하나 넣습니다. 그다음 부품 카드의 {{ui:archPart.model}}에서 60개 부품 중 아무거나 고를 수 있고, {{ui:archPart.style}}이나 {{ui:archPart.search}}에 입력한 단어로 범위를 좁힐 수 있습니다. 부품은 설정에서 만들어지므로 언제든지 모든 것을 바꿀 수 있습니다.
+
+- {{ui:archPart.width}}와 {{ui:archPart.height}}는 부품을 그 크기로 새로 만들기 때문에 아치와 벽돌의 모양이 유지됩니다. 핸들을 끌면 늘어나기만 합니다.
+- 그 아래 줄에는 이 부품에 있는 항목이 표시됩니다: {{ui:archPart.relief}}, 분할(창살, 판넬, 판자), {{ui:archPart.arch}}, 지붕창의 {{ui:archPart.roofAngle}}, 간판의 {{ui:archPart.text}}, 연기 발생기를 위한 {{ui:archPart.hollow}}와 {{ui:archPart.smokeDia}}, 그리고 뒤에서 투명 필름을 끼우기 위한 {{ui:archPart.openPanes}}.
+- {{ui:archPart.bevel}}: 창턱과 돌림띠의 아래쪽이 경사져 있어 부품을 서포트 없이 출력할 수 있습니다.
+
+새 부품은 접착하는 면을 아래로 하고 등을 대고 누워 있습니다. 이렇게 출력하는 것이 가장 좋기도 합니다. 벽 위로 움직이면 부품이 벽 위에 똑바로 서서 놓입니다. 새 도형이 언제나 포인터 아래의 면에 놓이는 것과 같습니다. 이미 있는 부품은 [[C]]로 그곳에 옮길 수 있습니다. 지붕창도 같은 방식으로 경사진 지붕 위에 놓입니다. 매달린 간판과 굴뚝은 {{ui:archPart.pose}}에서 {{ui:archPart.posePrint}}도 제공합니다.
+
+먼저 부품을 배치한 다음 벽에 표면 텍스처를 입히세요. 벽돌, 돌, 판자, 반목조 무늬가 벽 위의 모든 부품 둘레에서 {{ui:archPart.clearance}}만큼 바깥에서 깔끔하게 끝나고, 부품은 매끄러운 바닥 위에 앉습니다. {{ui:archPart.smoothTexture}} 옵션으로 부품 하나에 대해 이 기능을 끌 수 있습니다. 나중에 부품을 옮겼다면 텍스처를 다시 만드세요.
+
+{{ui:archPart.addCutout}}는 부품 뒤에 필요한 개구부를 구멍으로 부품 옆에 놓습니다. 조명을 위한 유리창 뒤의 개구부, 지붕창 아래의 개구부, 속이 빈 굴뚝이 지붕을 뚫고 내려가는 연도 등입니다. {{ui:archPart.wall}}은 그 깊이를 정합니다. 벽이나 지붕과 그룹화하면 그것을 뚫고 지나갑니다.
+
+### 단계별 따라 하기: 창문이 있는 벽돌 벽
+
+1. 벽으로 쓸 {{ui:shape.box}}를 넣고 크기를 예를 들어 100 × 4 × 70 mm로 정합니다.
+2. 라이브러리에서 {{ui:library.section.architecture}}를 열고 창문을 벽 앞면으로 끌어다 놓습니다. 창문은 등을 벽에 대고 벽 위에 똑바로 섭니다.
+3. 원하면 창문 카드의 {{ui:archPart.model}}에서 다른 부품을 고르고, {{ui:archPart.width}}와 {{ui:archPart.height}}를 설정합니다.
+4. 집 안에 조명을 넣으려면 {{ui:archPart.wall}}을 벽 두께(여기서는 4 mm)로 설정하고 {{ui:archPart.addCutout}}를 클릭합니다. 벽과 절개부를 선택하고 {{ui:editor.tool.group}}([[Ctrl]]+[[G]])를 클릭하면 벽에 유리창 뒤의 개구부가 생깁니다.
+5. 벽을 선택하고 {{ui:inspector.surfaceTexture}}를 열어 {{ui:surfaceTexture.bricks}}을 고릅니다. 벽돌은 창문 둘레에서 멈추고, 창문을 붙일 매끄러운 바닥이 남습니다.
+6. 창문은 새 부품이 놓인 그대로 등을 대고 눕혀 출력한 뒤 그 바닥에 붙입니다. 또는 벽을 등을 대고 눕힌 채 창문을 벽과 함께 출력할 수도 있습니다. 경사진 창턱에는 서포트가 필요 없습니다.

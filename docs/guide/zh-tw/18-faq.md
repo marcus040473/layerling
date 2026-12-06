@@ -16,7 +16,7 @@ contents: questions
 
 ### 我的設計不見了。怎麼回事？
 
-設計只存在於一台電腦上的一個瀏覽器裡。如果瀏覽器中該頁面的資料被清除，設計就沒了；在另一個瀏覽器或另一台電腦上也看不到它們。Mac、iPhone 和 iPad 上的 Safari 會在七天沒有造訪頁面後刪除它的資料，除非 layerling 已安裝為應用程式。如果你有備份，起始頁上的 {{ui:dashboard.restoreBackup}} 可以把設計連同資料夾和圖片一起找回來。 如果設計的卡片還在，但內容已經不見了，layerling 不會把它當成空白設計開啟，這樣就不會有空白內容覆蓋儲存；請用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。
+設計只存在於一台電腦上的一個瀏覽器裡。如果瀏覽器中該頁面的資料被清除，設計就沒了；在另一個瀏覽器或另一台電腦上也看不到它們。Mac、iPhone 和 iPad 上的 Safari 會在七天沒有造訪頁面後刪除它的資料，除非 layerling 已安裝為應用程式。如果你有備份，起始頁上的 {{ui:dashboard.restoreBackup}} 可以把設計連同資料夾和圖片一起找回來。 如果設計的卡片還在，但內容已經不見了，layerling 不會把它當成空白設計開啟，這樣就不會有空白內容覆蓋儲存；請用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有設計遺失了內容，{{ui:dashboard.backupAll}} 會在備份前列出它們，備份資料夾保持不變，這樣仍包含它們的較早備份不會被覆寫。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -55,6 +55,12 @@ layerling 只能看到「檔案」App 顯示的內容，因為 iPad 上的檔案
 存在該瀏覽器裡的設計會被刪除，layerling 保留在那裡的早期版本也一樣。用 {{ui:dashboard.backupAll}} 產生的 ZIP、你的 .lyl 檔案以及硬碟上的備份資料夾不受影響。請先備份，再清除。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
+
+### 我的設定在新設計中沒有保留，怎麼辦？
+
+設定視窗中的變更只作用於目前開啟的設計。要讓每個新設計以及你開啟的每個 STL 或 3MF 檔案都以這些設定開始，請按設定視窗底部的{{ui:workspace.makeDefault}}，按鈕隨後會顯示{{ui:workspace.defaultSaved}}。形狀屬性中的{{ui:inspector.saveDefaults}}只保存該類形狀的尺寸、設定和顏色。.lyl 檔案帶有自己的設定；{{ui:workspace.useMyDefault}}可把你的設定套用到這樣的設計上。在 layerling.com 上，預設值保存在瀏覽器儲存空間中，因此清除瀏覽器資料（包括關閉時自動清除）會將其刪除。
+
+更多：[設定視窗](chapter:view-and-workplane#the-settings-window)
 
 ### 怎樣回到先前的狀態？
 
@@ -184,7 +190,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 儲存空間幾乎是空的，設計卻存不了，怎麼辦？
 
-這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。
+這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -400,6 +406,14 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 更多：[淚滴孔](chapter:threads-and-mechanics#teardrop-hole)
 
 ## 關於 layerling
+
+### layerling 是怎麼做出來的？費用是多少？
+
+layerling 由開發者每天全職投入，並與 AI 代理一起開發。一個代理完成一項改動，其他代理獨立地審查它、設法找出錯誤並測試，然後再交回第一個代理去修正。這樣來回要經過很多輪，每一輪都要花很長時間，因為在任何內容發布之前，每一步都要認真檢查。別人為 layerling 貢獻的模組要經過完全相同的檢查，使用者的回報和 pull requests 也一樣：這一切都由 AI 來處理。
+
+layerling 免費、不需要帳號，並且會一直免費。但做出它並不免費：它背後的 AI 代理每個月都要花很多錢，而且 layerling 是一份全職工作，也得養活做它的人。一筆[小額捐款](support:)可以幫忙支付這一切：AI 的工作、伺服器和開發者的時間。
+
+更多：[自行執行](chapter:offline-and-install#running-it-yourself)
 
 ### layerling 免費嗎？我可以販售用它設計的東西嗎？
 

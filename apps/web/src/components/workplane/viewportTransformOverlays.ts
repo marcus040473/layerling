@@ -9,13 +9,13 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
-import { handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
+import { CORNER_DOT_MIN_SCREEN_DISTANCE, handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
 import { SLIDE_AXES, SLIDE_HANDLE_KEYS, slideArrowLayout, slideAxisVector } from "@/lib/slideArrows";
 import { dimensionMarkNeedsScreenLayout, dimensionMarkScreenPush, isPointInsideTransformBounds, screenSpaceDimensionMark, rotateHandleArrow, rotationPlaneDirectionSign, transformBoundsIntersectClipVolume, transformOverlayScreenPoint, type DimensionMark, type RotationAxis, type RotationPlaneView, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
 import type { AlignAxis, AlignHandleStatus, AlignTarget, MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
 import { outwardFaceNormal } from "@/lib/layFlat";
-import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, normalizeCornerFillets } from "@/lib/roundedBoxGeometry";
+import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
 import { spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
 import { narrowEndWidth, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeEndHeight } from "@/lib/slopeAlong";
 import { JOINED_FACE_REACH, litFaceHolds, nearestFaceTriangle, planarFaceTriangles, type LitFace } from "@/lib/rotationPivot";
@@ -26,8 +26,8 @@ import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES } from "@/components/wor
 import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { shapeBoxFrame } from "@/lib/boxFrame";
 import { keepsRoundFootprint } from "@/lib/workplaneShapes";
+import { pinnedSizesOf, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
 export const LIFT_HANDLE_HEIGHT_OFFSET_FRACTION = 0.30;
@@ -484,9 +484,8 @@ export function syncTransformOverlay(
   // dragged along the edge, the radius follows. A plain Box has it too, with no radius yet: the first pull turns it into
   // a Rounded box with flat top and bottom. The dot keeps clear of the other handles on the screen.
   // A box hole with corner relief (Discussion #2296) keeps it: rounding its corners would undo the relief.
-  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0) && shapeCornerReliefDiameter(frame.singleShape) === 0
-    // An open frame is no plain box: rounding its corners would turn it into a solid rounded box.
-    && !shapeBoxFrame(frame.singleShape);
+  // An open frame keeps it: the Rounded box it turns into stays a frame, its corners rounded (boxFrame.ts).
+  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0) && shapeCornerReliefDiameter(frame.singleShape) === 0;
   const cornerShape = frame.singleShape?.kind === "roundedBox" || plainBox ? frame.singleShape : null;
   const polygonShape = frame.singleShape?.kind === "polygon" ? frame.singleShape : null;
   const cornerEntries = (() => {
@@ -521,6 +520,28 @@ export function syncTransformOverlay(
       if (clear.visible) others.push(clear);
       return { point: clear, handle: { key, className: "height-top slope-end", kind: "height" as const, x: clear.x, y: clear.y, title: t("transform.cornerRadius") } };
     });
+  })();
+  // The edge dot: the rounding of the top edges, on the front halfway across, where the rounding starts down the front;
+  // dragged up and down, the rounding follows (pulled down it grows). A plain Box has it too: the first pull turns it
+  // into a Rounded box with sharp corners. It keeps clear of the other handles, the corner dots too, sliding along the front.
+  const endEntries = (() => {
+    if (!cornerShape) return [];
+    const height = dotFrame.max.y - dotFrame.min.y;
+    const top = plainBox ? 0 : normalizeEndFillets(cornerShape.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, cornerShape.bottomFillet, height)[0];
+    const midX = (dotFrame.min.x + dotFrame.max.x) / 2;
+    const point = project(framePoint(dotFrame, midX, dotFrame.max.y - top, dotFrame.max.z));
+    // To leave room it slides down the front, along it left or right as the corner dots slide along their edge, or in
+    // over the top: the first way that clears every other handle (seen from above the front's handles crowd together).
+    const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, slopePoint, narrowPoint, liftPoint, ...cornerEntries.map((entry) => entry.point)].filter((other) => other.visible);
+    const ways = [
+      project(framePoint(dotFrame, midX, dotFrame.min.y, dotFrame.max.z)),
+      project(framePoint(dotFrame, dotFrame.min.x, dotFrame.max.y - top, dotFrame.max.z)),
+      project(framePoint(dotFrame, dotFrame.max.x, dotFrame.max.y - top, dotFrame.max.z)),
+      project(framePoint(dotFrame, midX, dotFrame.max.y, (dotFrame.min.z + dotFrame.max.z) / 2)),
+    ];
+    const isClear = (candidate: { x: number; y: number }) => others.every((other) => Math.hypot(other.x - candidate.x, other.y - candidate.y) >= CORNER_DOT_MIN_SCREEN_DISTANCE - 1e-6);
+    const clear = ways.map((way) => handleClearOfOthers(point, { x: way.x - point.x, y: way.y - point.y }, others)).find(isClear) ?? point;
+    return [{ point: clear, handle: { key: "end-radius", className: "height-top slope-end", kind: "height" as const, x: clear.x, y: clear.y, title: t("transform.endRadius") } }];
   })();
   const liftTargetAngle = THREE.MathUtils.radToDeg(
     Math.atan2(liftPoint.y - liftBasePoint.y, liftPoint.x - liftBasePoint.x),
@@ -705,6 +726,7 @@ export function syncTransformOverlay(
     { point: slopePoint, handle: { key: "slope-end", className: "height-top slope-end", kind: "height" as const, x: slopePoint.x, y: slopePoint.y, title: t("transform.slope") } },
     { point: narrowPoint, handle: { key: "narrow-end", className: "height-top slope-end", kind: "height" as const, x: narrowPoint.x, y: narrowPoint.y, title: t("transform.narrow") } },
     ...cornerEntries,
+    ...endEntries,
     { point: liftPoint, handle: { key: liftHandleKey, className: showLowerLiftHandle ? "height-lift lower" : "height-lift", kind: "lift" as const, x: liftPoint.x, y: liftPoint.y, title: t("transform.lift"), angle: liftHandleAngle } },
   ].filter(({ point, handle }) => point.visible && !endOnHandles.has(handle.key)).map(({ handle }) => handle);
   const rotationChromeVisible = !cameraInsideSelection && centerPoint.visible;
@@ -789,6 +811,11 @@ export function syncTransformOverlay(
   const alwaysVisibleDimensionKeys = dimensionsAlwaysVisible
     ? alwaysVisibleDimensionKeysFor(isCircularFootprint, lift.elevation, { width: widthMidHandleKey, depth: depthMidHandleKey, height: heightHandleKey, lift: liftHandleKey })
     : [];
+  // The sizes pinned on the lone selected body (Discussion #2458) stay on screen, like the always-visible ones.
+  const pinnedAxes = frame.singleShape && selectedIds.length === 1 ? pinnedSizesOf(frame.singleShape) : [];
+  const pinnedDimensionKeys = pinnedAxes
+    .filter((axis) => !(isCircularFootprint && axis === "depth"))
+    .map((axis) => (axis === "width" ? widthMidHandleKey : axis === "depth" ? depthMidHandleKey : heightHandleKey));
 
   const next = {
     id: frame.ids.join("|"),
@@ -800,6 +827,7 @@ export function syncTransformOverlay(
     slideHandles,
     dimensions: dimensionMarks,
     alwaysVisibleDimensionKeys,
+    pinnedDimensionKeys,
     rotationWheel: rotationWheels.y,
     rotationWheels,
     rotationPlaneCenters,
@@ -811,6 +839,79 @@ export function syncTransformOverlay(
     updateTransformOverlayDom(state, next);
   }
   updateTransformOverlayIfChanged(overlayRef, setOverlay, next);
+}
+
+/** One pinned size of a body that is not selected (Discussion #2458): the rails and the number, with the body it belongs to. */
+export type PinnedSizeMark = DimensionMark & { shapeId: string; pinAxis: PinnedSizeAxis };
+
+export type PinnedSizeOverlayState = { width: number; height: number; marks: PinnedSizeMark[] };
+
+/**
+ * The pinned sizes of every body that has some. The lone selected body's own overlay shows them too (see
+ * pinnedDimensionKeys), so the viewport leaves its marks out while that overlay is up. Each size stands on the side facing the camera, as the always-visible ones do.
+ */
+export function computePinnedSizeOverlay(
+  state: ThreeState,
+  shapes: WorkplaneShape[],
+  selectedIds: string[],
+  accuracy: MeasurementAccuracy,
+  workplane: PlacementWorkplane,
+): PinnedSizeOverlayState | null {
+  const pinned = shapes.filter((shape) => !shape.hidden && pinnedSizesOf(shape).length > 0);
+  if (pinned.length === 0) return null;
+  const rect = state.renderer.domElement.getBoundingClientRect();
+  state.camera.updateMatrixWorld();
+  const flatView = state.camera instanceof THREE.OrthographicCamera;
+  const project = (point: THREE.Vector3) => {
+    const cameraSpace = point.clone().applyMatrix4(state.camera.matrixWorldInverse);
+    const projected = cameraSpace.clone().applyMatrix4(state.camera.projectionMatrix);
+    return transformOverlayScreenPoint(projected, flatView ? -1 : cameraSpace.z, rect.width, rect.height);
+  };
+  const marks: PinnedSizeMark[] = [];
+  for (const shape of pinned) {
+    const frame = selectionFrameForShapes(shapes, [shape.id], workplane);
+    if (!frame) continue;
+    // A body outside the view, or behind the camera, has no marks: they would land mirrored on the screen.
+    const viewProjection = new THREE.Matrix4().multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
+    const inView = transformBoundsIntersectClipVolume(selectionFrameCorners(frame).map((corner) => {
+      const clip = new THREE.Vector4(corner.x, corner.y, corner.z, 1).applyMatrix4(viewProjection);
+      return { x: clip.x, y: clip.y, z: clip.z, w: clip.w };
+    }));
+    if (!inView) continue;
+    const xAxis = frame.xAxis.clone().normalize();
+    const zAxis = frame.zAxis.clone().normalize();
+    const cameraView = state.camera.position.clone().sub(frame.center);
+    const nearSide = cameraView.dot(zAxis) >= 0;
+    const rightSide = cameraView.dot(xAxis) >= 0;
+    const footprintY = workplaneFootprintY(frame, workplane);
+    const circular = !frame.lying && Boolean(frame.singleShape && keepsRoundFootprint(frame.singleShape));
+    const add = (pinAxis: PinnedSizeAxis, label: number, from: THREE.Vector3, to: THREE.Vector3, outward: THREE.Vector3) => {
+      const mark = makeDimensionMark(`pinned-${shape.id}-${pinAxis}`, `pinned-${pinAxis}`, pinAxis, formatMeasure(label, accuracy), from, to, outward, project);
+      if ([mark.labelX, mark.labelY].every(Number.isFinite)) marks.push({ ...mark, shapeId: shape.id, pinAxis });
+    };
+    for (const axis of pinnedSizesOf(shape)) {
+      if (axis === "width") {
+        const z = nearSide ? frame.max.z : frame.min.z;
+        add("width", frame.width, framePoint(frame, frame.min.x, footprintY, z), framePoint(frame, frame.max.x, footprintY, z), zAxis.clone().multiplyScalar(nearSide ? 1 : -1));
+      } else if (axis === "depth" && !circular) {
+        const x = rightSide ? frame.max.x : frame.min.x;
+        add("depth", frame.depth, framePoint(frame, x, footprintY, frame.max.z), framePoint(frame, x, footprintY, frame.min.z), xAxis.clone().multiplyScalar(rightSide ? 1 : -1));
+      } else if (axis === "height") {
+        // The vertical edge standing furthest right on the screen, outside the body, as the selected body's height does.
+        let edge: { low: THREE.Vector3; high: THREE.Vector3; outward: THREE.Vector3; screenX: number } | null = null;
+        for (const [cornerX, cornerZ] of [[frame.min.x, frame.min.z], [frame.max.x, frame.min.z], [frame.max.x, frame.max.z], [frame.min.x, frame.max.z]]) {
+          const low = framePoint(frame, cornerX, frame.min.y, cornerZ);
+          const high = framePoint(frame, cornerX, frame.max.y, cornerZ);
+          const screenX = project(low.clone().lerp(high, 0.5)).x;
+          if (edge && screenX <= edge.screenX) continue;
+          const outward = xAxis.clone().multiplyScalar(Math.sign(cornerX)).addScaledVector(zAxis, Math.sign(cornerZ));
+          edge = { low, high, outward: outward.lengthSq() > 1e-9 ? outward.normalize() : xAxis.clone(), screenX };
+        }
+        if (edge) add("height", frame.height, edge.low, edge.high, edge.outward);
+      }
+    }
+  }
+  return marks.length > 0 ? { width: rect.width, height: rect.height, marks } : null;
 }
 
 // The exact box of a drawn surface, kept until it moves or changes: the align overlay asks for

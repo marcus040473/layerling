@@ -8,6 +8,7 @@ import {
   normalizePaperFormat,
   PAPER_FORMATS,
   paperCornersUsable,
+  uprightPaperCorners,
   paperLiesCrosswise,
   paperSides,
   paperSizeInPicture,
@@ -154,6 +155,25 @@ describe("paperCornersUsable", () => {
     expect(paperCornersUsable([SLANTED[0], SLANTED[2], SLANTED[1], SLANTED[3]])).toBe(false);
     expect(paperCornersUsable([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 80 }])).toBe(false);
   });
+
+  it("refuses corners turned the wrong way round, which would mirror the tool (Antigravity on #2426)", () => {
+    // Top left, top right, bottom right, bottom left is the order the picture shows them.
+    const sheet = [{ x: 10, y: 10 }, { x: 110, y: 10 }, { x: 110, y: 90 }, { x: 10, y: 90 }] as const;
+    expect(paperCornersUsable([sheet[0], sheet[1], sheet[2], sheet[3]])).toBe(true);
+    // Flipped left to right, and counter-clockwise from the top left.
+    expect(paperCornersUsable([sheet[1], sheet[0], sheet[3], sheet[2]])).toBe(false);
+    expect(paperCornersUsable([sheet[0], sheet[3], sheet[2], sheet[1]])).toBe(false);
+    // Handles dragged past each other on a sheet that is all in place are put right; crossed ones are not.
+    const cw = [sheet[0], sheet[1], sheet[2], sheet[3]] as const;
+    expect(uprightPaperCorners([...cw] as never)).toEqual(cw);
+    for (const corners of [[sheet[3], sheet[2], sheet[1], sheet[0]], [sheet[1], sheet[0], sheet[3], sheet[2]], [sheet[0], sheet[3], sheet[2], sheet[1]]]) {
+      const put = uprightPaperCorners(corners as never);
+      expect(put).not.toBeNull();
+      expect(paperCornersUsable(put!)).toBe(true);
+      expect(put![0]).toEqual(sheet[0]);
+    }
+    expect(uprightPaperCorners([sheet[0], sheet[2], sheet[1], sheet[3]] as never)).toBeNull();
+  });
 });
 
 describe("flatPaper", () => {
@@ -190,6 +210,31 @@ describe("flatPaper", () => {
     expect(Math.abs(mm(right) - mm(left) - tool.width)).toBeLessThan(0.6);
     expect(Math.abs(mm(bottom) - mm(top) - tool.height)).toBeLessThan(0.6);
     expect(dark / flat.pixelsPerMm ** 2).toBeCloseTo(tool.width * tool.height, -2);
+  });
+
+  it("marks the part of a sheet the photo cut off and paints it as paper, not as the table at the photo's edge (#2427)", () => {
+    const tool = { x: 60, y: 50, width: 160, height: 30 };
+    // The photo ends at x = 680: the sheet's bottom right corner (706.8, 458.1) lies outside it, its right side partly too.
+    const source = photo(680, 560, SLANTED, A4_CROSSWISE, tool);
+    expect(SLANTED[2].x).toBeGreaterThan(source.width);
+    const flat = flatPaper(source, SLANTED, A4_CROSSWISE)!;
+    let dark = 0;
+    let right = -Infinity;
+    for (let y = 0; y < flat.pixels.height; y += 1) {
+      for (let x = 0; x < flat.pixels.width; x += 1) {
+        if (flat.pixels.data[(y * flat.pixels.width + x) * 4] > 128) continue;
+        dark += 1;
+        right = Math.max(right, x + 1);
+      }
+    }
+    // Only the tool is dark: no strip of table drawn out over the part beyond the photo's edge.
+    expect(right / flat.pixelsPerMm + 3).toBeCloseTo(tool.x + tool.width, 0);
+    expect(dark / flat.pixelsPerMm ** 2).toBeCloseTo(tool.width * tool.height, -2);
+    // The sheet's bottom right, which the photo does not show, is marked and carries the paper's colour.
+    const last = flat.pixels.height * flat.pixels.width - 1;
+    expect(flat.outside?.[last]).toBe(1);
+    expect(flat.outside?.[0]).toBe(0);
+    expect([...flat.pixels.data.slice(last * 4, last * 4 + 4)]).toEqual([...PAPER, 255]);
   });
 
   it("reads nothing out of corners that make no sheet", () => {

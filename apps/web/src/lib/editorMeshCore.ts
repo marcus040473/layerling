@@ -20,6 +20,8 @@ import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
+import { createArchPartGeometry } from "@/lib/archPartShape";
+import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -35,10 +37,11 @@ import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { createBoxFrameGeometry, shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeBoxFrame } from "@/lib/boxFrame";
+import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
-import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
+import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createBentTubeGeometry } from "@/lib/bentTubeGeometry";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { polygonFlatAngle } from "@/lib/regularPolygonFootprint";
@@ -55,7 +58,7 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -444,7 +447,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
           ? createCornerReliefBoxGeometry(width, height, depth, shapeCornerReliefDiameter(shape))
           // An open frame: an opening cut through the box in all three directions.
           : shapeBoxFrame(shape)
-            ? createBoxFrameGeometry(width, height, depth, shapeBoxFrame(shape)!)
+            ? createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!)
             : new THREE.BoxGeometry(width, height, depth);
       break;
     case "ruler":
@@ -602,6 +605,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         hingeConeSize: shape.hingeConeSize,
         hingeStyle: shape.hingeStyle,
         hingeSnapGrip: shape.hingeSnapGrip,
+        hingeTeardrop: shape.hingeTeardrop,
+        hingePinTight: shape.hingePinTight,
         hingePinDiameter: shape.hingePinDiameter,
         hingeLeafThickness: shape.hingeLeafThickness,
         hingeClearance: shape.hingeClearance,
@@ -636,6 +641,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gridfinityPuzzle: shape.gridfinityPuzzle,
         gridfinityPuzzleSides: shape.gridfinityPuzzleSides,
         gridfinityPuzzleFit: shape.gridfinityPuzzleFit,
+        gridfinityStrip: shape.gridfinityStrip,
         gridfinityLabelBack: shape.gridfinityLabelBack,
         gridfinityLabelFront: shape.gridfinityLabelFront,
         gridfinityLabelLeft: shape.gridfinityLabelLeft,
@@ -750,6 +756,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         toothSize: shape.toothSize,
         toothWidth: shape.toothWidth,
         centerHoleSize: shape.centerHoleSize,
+        boreForm: shape.boreForm,
+        boreFlat: shape.boreFlat,
+        boreClearance: shape.boreClearance,
         gearType: shape.gearType,
         gearRim: shape.gearRim,
         helixAngle: shape.helixAngle,
@@ -795,6 +804,11 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       });
       break;
     case "roundedBox":
+      // Made a frame: the frame's bars, its outer upright corners rounded.
+      if (shapeBoxFrame(shape)) {
+        geometry = createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality ?? DEFAULT_ROUNDED_BOX_QUALITY);
+        break;
+      }
       geometry = createRoundedBoxGeometry({
         width,
         depth,
@@ -857,6 +871,13 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "cove":
       geometry = createCoveGeometry(width, height, depth, shape.coveRadius, shape.coveLand);
+      break;
+    case "archPart":
+      // As a body for the other tools: the pieces joined, without the open bits the kernel could not take.
+      geometry = createArchPartGeometry(shape, false);
+      break;
+    case "pictureFrame":
+      geometry = createPictureFrameGeometry(shape);
       break;
     case "polygon":
       geometry = (shape.cornerFillet ?? 0) > 0
@@ -1064,6 +1085,8 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
 }
 
 function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
+  // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
+  if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
   if (shape.kind === "text" || (lettered(shape) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
   unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontRevision: customFontRevision(shape.gridfinityLabelFont) });
   let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);

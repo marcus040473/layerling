@@ -34,6 +34,8 @@ import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPulleyGeometry } from "@/lib/pulleyGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
+import { ARCH_PART_DEFAULT_MODEL, ARCH_PART_LIBRARY_ENTRIES, archPartNaturalSize, createArchPartGeometry } from "@/lib/archPartShape";
+import { createPictureFrameGeometry, pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -881,6 +883,34 @@ describe("palette icon of the SBC board (#1098)", () => {
   });
 });
 
+describe("palette icons of the building parts", () => {
+  it("renders each style's first part upright, the front towards the viewer", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const entries = [{ id: "archPart", model: ARCH_PART_DEFAULT_MODEL }, ...ARCH_PART_LIBRARY_ENTRIES.filter((entry) => entry.id !== "archPart")];
+    for (const entry of entries) {
+      const natural = archPartNaturalSize({ archPartModel: entry.model });
+      const geometry = createArchPartGeometry({ archPartModel: entry.model, ...natural }, true);
+      // Built lying on its back (the glued side down): stand it up, the front facing the viewer. A dormer's back is
+      // the roof's slope: tipped back by about that much, its front stands upright as on a roof.
+      geometry.rotateX(Math.PI / 2 - (entry.id === "archPart-roof" ? 1 : 0));
+      geometry.computeBoundingBox();
+      const box = geometry.boundingBox!;
+      geometry.translate(0, -box.min.y, 0);
+      const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+      render({
+        name: `apps/web/public/assets/editor/shape-icons-gray/${entry.id}.png`,
+        height: box.max.y - box.min.y,
+        lay: false,
+        azimuth: 25,
+        elevation: 18,
+        build: () => flat,
+      });
+    }
+  }, 120_000);
+});
+
 /** A Manifold body (the kernel's z up) as a picture's geometry (y up), with flat normals. */
 async function kernelGeometry(solid: { getMesh: () => { triVerts: Uint32Array; vertProperties: Float32Array; numProp: number } }) {
   const mesh = solid.getMesh();
@@ -1027,6 +1057,27 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
       azimuth: 30,
       elevation: 26,
       build: () => geometry,
+    });
+  });
+});
+
+describe("palette icon of the picture frame", () => {
+  it("renders the frame upright, its face towards the viewer", () => {
+    const natural = pictureFrameNaturalSize({});
+    const geometry = createPictureFrameGeometry({ pictureFrame: {}, ...natural });
+    // Built lying on its back (the face up, the picture's top towards -z): stood up, the face looks at the viewer.
+    geometry.rotateX(Math.PI / 2);
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    geometry.translate(0, -box.min.y, 0);
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/pictureFrame.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 25,
+      elevation: 18,
+      build: () => flat,
     });
   });
 });
