@@ -17,5 +17,9 @@
   `benachrichtigungen` reads Marcus's GitHub inbox.
 - **What is new or open:** "Layerling · GitHub einordnen (KI)" (id `VxzCh4I17kOK1Xnq`) sorts his GitHub notifications
   (or his recent discussions) with Claude into answer / build / check / note / done, each with a next step.
+- **Lagebericht** ("Bericht", "Status", "was ist neu/offen", "schau in GitHub"): follow the skill
+  `.claude/skills/layerling-bericht/SKILL.md` (Stefan's version, Marcus' PRs, issues, discussions and mentions,
+  status page: PRs and answers ready, builds asked for, failed builds, demo, daily sync). Report only; the last report
+  is kept on the status page as entry `bericht-aktuell`.
 - Posting at Stefan's only through the gate workflow "Layerling · bei Stefan posten (Gate)", and only with Marcus's OK.
 - Talk to Marcus in German, short and simple, without English technical words.
