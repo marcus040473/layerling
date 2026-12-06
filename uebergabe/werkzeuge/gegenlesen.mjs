@@ -13,7 +13,8 @@
 //   node uebergabe/werkzeuge/gegenlesen.mjs --stand              bisherige Runden zeigen, nichts senden
 //   node uebergabe/werkzeuge/gegenlesen.mjs --neu                neue Zählung beginnen (neues Thema)
 // Weitere Schalter: --basis <zweig>, --modell <name>, --alles (nichts weglassen), --max-zeichen <n>,
-//   --projekt <text> (Beschreibung eines anderen Projekts), --json, und nach "--" einzelne Pfade.
+//   --projekt <text> (Beschreibung eines anderen Projekts), --json (auf der Standardausgabe steht dann nur ein
+//   JSON-Dokument, alles Übrige auf der Fehlerausgabe), und nach "--" einzelne Pfade.
 // Liegt das Skript nicht im Zweig (Zweige von upstream/main haben es nicht):
 //   git show origin/main:uebergabe/werkzeuge/gegenlesen.mjs > /tmp/gegenlesen.mjs && node /tmp/gegenlesen.mjs
 //
@@ -111,11 +112,13 @@ export function sammleAenderung({ cwd, basis, pfade = [], alles = false, maxZeic
   // Wer Pfade nennt, will genau diese: dann bleiben nur Bilder und Ähnliches weg.
   const dateien = geaendert.filter((d) => mitschicken(d, { alles: alles || pfade.length > 0 }));
   const weggelassen = geaendert.filter((d) => !dateien.includes(d));
-  const unfertig = git(['status', '--porcelain', '--untracked-files=no'], wurzel).trim() !== '';
+  // Auch neue Dateien, die noch nicht festgeschrieben sind: eine vergessene Datei fehlt sonst unbemerkt in der Sendung.
+  const unfertig = git(['status', '--porcelain'], wurzel).trim() !== '';
   if (dateien.length === 0) {
     return { wurzel, basis, ab, kopf, zweig, dateien, weggelassen, unfertig, diff: '', volltexte: [], diffHash: '' };
   }
-  const diff = git(['diff', '--no-color', '-U10', '-M', ab, 'HEAD', '--', ...dateien], wurzel);
+  // Die Namen wörtlich nehmen: sonst gälte "[lang]" in einem Ordnernamen als Muster.
+  const diff = git(['--literal-pathspecs', 'diff', '--no-color', '-U10', '-M', ab, 'HEAD', '--', ...dateien], wurzel);
   if (diff.length > maxZeichen) {
     throw new Error(
       `Die Änderung ist zu groß für eine Sendung (${diff.length} Zeichen, erlaubt ${maxZeichen}). ` +
@@ -207,9 +210,9 @@ Below are your findings from the earlier rounds and what the author did about ea
 
 /** Macht aus Geminis Antworttext ein geprüftes Ergebnis. Wirft, wenn die Antwort nicht zu gebrauchen ist. */
 export function leseAntwort(text) {
-  let roh = String(text ?? '').trim();
-  const zaun = roh.match(/```(?:json)?\s*([\s\S]*?)```/);
-  if (zaun) roh = zaun[1].trim();
+  const roh = String(text ?? '').trim();
+  // Erst von der ersten bis zur letzten geschweiften Klammer lesen. Das trifft auch JSON in einem Codezaun oder mit
+  // Text davor, und ein Codezaun mitten in einem Punkt (Gemini zeigt gern Code) stört so nicht.
   const von = roh.indexOf('{');
   const bis = roh.lastIndexOf('}');
   if (von < 0 || bis <= von) throw new Error('Die Antwort enthält kein JSON.');
@@ -219,6 +222,7 @@ export function leseAntwort(text) {
   } catch (fehler) {
     throw new Error(`Die Antwort ist kein gültiges JSON (${fehler.message}).`);
   }
+  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) throw new Error('Die Antwort ist kein JSON-Objekt.');
   const genannt = String(daten.verdict ?? '').trim().toUpperCase().replace(/[\s-]+/g, '_');
   if (genannt !== 'OK' && genannt !== 'NOT_OK') throw new Error(`Unbekanntes Urteil: ${JSON.stringify(daten.verdict)}`);
   if (daten.findings != null && !Array.isArray(daten.findings)) throw new Error('"findings" ist keine Liste.');
@@ -247,6 +251,17 @@ export function leseAntwort(text) {
 
 const schlafen = (sekunden) => new Promise((fertig) => setTimeout(fertig, sekunden * 1000));
 
+const LAENGSTE_SPERRE_S = 120;
+
+/** Die Wartezeit in ganzen Sekunden (mit etwas Luft), die Gemini bei "zu viele Anfragen" nennt, oder null. */
+function sperrzeit(daten) {
+  for (const d of daten?.error?.details ?? []) {
+    const m = typeof d?.retryDelay === 'string' ? d.retryDelay.match(/^(\d+(?:\.\d+)?)s$/) : null;
+    if (m) return Math.ceil(Number(m[1])) + 1;
+  }
+  return null;
+}
+
 /** Fragt Gemini. Bei Überlastung wird gewartet und wiederholt, danach das nächste Modell versucht. */
 export async function frageGemini({ prompt, modelle = MODELLE, fetchFn = fetch, warte = schlafen, melde = () => {}, schluessel }) {
   const fehler = [];
@@ -262,7 +277,7 @@ export async function frageGemini({ prompt, modelle = MODELLE, fetchFn = fetch, 
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             generationConfig: { responseMimeType: 'application/json' },
           }),
-          signal: AbortSignal.timeout(15 * 60 * 1000),
+          signal: AbortSignal.timeout(10 * 60 * 1000),
         });
         const rohtext = await antwort.text();
         let daten = null;
@@ -285,19 +300,33 @@ export async function frageGemini({ prompt, modelle = MODELLE, fetchFn = fetch, 
         } else {
           const meldung = String(daten?.error?.message ?? rohtext).replace(/\s+/g, ' ').slice(0, 200);
           grund = `${antwort.status} ${meldung}`;
-          const kontingent = antwort.status === 429 && /quota|billing/i.test(meldung);
-          nochmal = !kontingent && [429, 500, 502, 503, 504].includes(antwort.status);
+          if (antwort.status === 429) {
+            // Zu viele Anfragen in kurzer Zeit: Gemini nennt die Wartezeit. Eine kurze abwarten, bei einer langen
+            // (oder wenn das Kontingent ganz leer ist) gleich das nächste Modell nehmen.
+            const sperre = sperrzeit(daten);
+            if (sperre !== null && sperre <= LAENGSTE_SPERRE_S && versuch < WARTEZEITEN_S.length) {
+              fehler.push(`${modell}: ${grund}`);
+              melde(`${modell}: zu viele Anfragen – neuer Versuch in ${sperre} s`);
+              await warte(sperre);
+              continue;
+            }
+            nochmal = sperre === null && !/quota|billing/i.test(meldung);
+          } else {
+            nochmal = [500, 502, 503, 504].includes(antwort.status);
+          }
         }
       } catch (netz) {
         grund = `keine Verbindung: ${netz.message}`;
         nochmal = true;
       }
       fehler.push(`${modell}: ${grund}`);
-      if (!nochmal || versuch === WARTEZEITEN_S.length) break;
+      if (!nochmal || versuch === WARTEZEITEN_S.length) {
+        melde(`${modell}: ${grund} – dieses Modell geht gerade nicht.`);
+        break;
+      }
       melde(`${modell}: ${grund} – neuer Versuch in ${WARTEZEITEN_S[versuch]} s`);
       await warte(WARTEZEITEN_S[versuch]);
     }
-    melde(`${modell} geht gerade nicht, nächstes Modell.`);
   }
   throw new Error(`Gemini war nicht zu erreichen:\n  ${fehler.join('\n  ')}`);
 }
@@ -364,7 +393,10 @@ function leseSchalter(argv) {
     else if (a === '--json') o.json = true;
     else if (a === '--hilfe' || a === '--help' || a === '-h') o.hilfe = true;
     else if (a === '--basis') o.basis = wert(a, i++);
-    else if (a === '--modell') o.modelle = wert(a, i++).split(',').map((m) => m.trim()).filter(Boolean);
+    else if (a === '--modell') {
+      o.modelle = wert(a, i++).split(',').map((m) => m.trim()).filter(Boolean);
+      if (o.modelle.length === 0) throw new Error('Nach --modell fehlt der Name des Modells.');
+    }
     else if (a === '--antworten') o.antworten = wert(a, i++);
     else if (a === '--projekt') o.projekt = wert(a, i++);
     else if (a === '--max-zeichen') {
@@ -394,28 +426,35 @@ export async function laufe(argv, { cwd = process.cwd(), fetchFn = fetch, warte 
     aus(HILFE);
     return 0;
   }
+  // Mit --json steht auf der Standardausgabe genau ein JSON-Dokument; der lesbare Text geht dann auf die Fehlerausgabe.
+  const sag = o.json ? melde : aus;
+  const gib = (daten) => {
+    if (o.json) aus(JSON.stringify(daten, null, 2));
+  };
   try {
     const aenderung = sammleAenderung({ cwd, basis: o.basis, pfade: o.pfade, alles: o.alles, maxZeichen: o.maxZeichen });
     const datei = standDatei(aenderung.wurzel, aenderung.zweig);
     const stand = leseStand(datei);
 
     if (o.stand) {
-      if (stand.runden.length === 0) aus(`Zweig ${aenderung.zweig}: noch keine Runde mit Gemini.`);
+      const letzte = stand.runden.at(-1);
+      const seitherGeaendert = Boolean(letzte && letzte.urteil === 'OK' && letzte.diffHash !== aenderung.diffHash);
+      if (!letzte) sag(`Zweig ${aenderung.zweig}: noch keine Runde mit Gemini.`);
       else {
-        aus(`Zweig ${aenderung.zweig} gegen ${aenderung.basis}: ${stand.runden.length} Runde(n) von höchstens ${HOECHSTENS_RUNDEN}`);
-        for (const r of stand.runden) aus(zeigeRunde(r));
-        const letzte = stand.runden.at(-1);
-        if (letzte.urteil === 'OK' && letzte.diffHash !== aenderung.diffHash) aus('Achtung: Seit dem OK wurde noch etwas geändert. Das ist noch nicht gegengelesen.');
+        sag(`Zweig ${aenderung.zweig} gegen ${aenderung.basis}: ${stand.runden.length} Runde(n) von höchstens ${HOECHSTENS_RUNDEN}`);
+        for (const r of stand.runden) sag(zeigeRunde(r));
+        if (seitherGeaendert) sag('Achtung: Seit dem OK wurde noch etwas geändert. Das ist noch nicht gegengelesen.');
       }
-      if (stand.frueher.length) aus(`(${stand.frueher.length} frühere Prüfreihe(n) in diesem Zweig)`);
-      if (o.json) aus(JSON.stringify(stand, null, 2));
+      if (stand.frueher.length) sag(`(${stand.frueher.length} frühere Prüfreihe(n) in diesem Zweig)`);
+      gib({ art: 'stand', zweig: aenderung.zweig, basis: aenderung.basis, seitherGeaendert, runden: stand.runden, frueher: stand.frueher });
       return 0;
     }
     if (o.neu) {
       if (stand.runden.length) stand.frueher.push(stand.runden);
       stand.runden = [];
       schreibeStand(datei, stand);
-      aus(`Zweig ${aenderung.zweig}: neue Zählung, die nächste Runde ist Runde 1.`);
+      sag(`Zweig ${aenderung.zweig}: neue Zählung, die nächste Runde ist Runde 1.`);
+      gib({ art: 'neu', zweig: aenderung.zweig });
       return 0;
     }
 
@@ -434,17 +473,20 @@ export async function laufe(argv, { cwd = process.cwd(), fetchFn = fetch, warte 
     const schritt = naechsterSchritt(stand.runden, aenderung.diffHash, antworten !== null);
     if (schritt.art === 'schon_ok') {
       const r = stand.runden.at(-1);
-      aus(`Dieser Stand hat schon ein OK von Gemini (Runde ${r.nr}, ${r.modell}). Nichts gesendet.`);
+      sag(`Dieser Stand hat schon ein OK von Gemini (Runde ${r.nr}, ${r.modell}). Nichts gesendet.`);
+      gib({ art: 'schon_ok', gesendet: false, runde: r });
       return 0;
     }
     if (schritt.art === 'ende') {
-      aus(`${HOECHSTENS_RUNDEN} Runden ohne OK. Jetzt nicht weiter senden, sondern Marcus berichten, mit den offenen Punkten:`);
-      aus(zeigeRunde(stand.runden.at(-1)));
+      sag(`${HOECHSTENS_RUNDEN} Runden ohne OK. Jetzt nicht weiter senden, sondern Marcus berichten, mit den offenen Punkten:`);
+      sag(zeigeRunde(stand.runden.at(-1)));
+      gib({ art: 'ende', gesendet: false, runde: stand.runden.at(-1) });
       return 3;
     }
     if (schritt.art === 'unveraendert') {
       melde('Seit der letzten Runde hat sich nichts geändert. Erst die Punkte prüfen und beheben, oder mit --antworten <datei> begründen, warum ein Punkt nicht stimmt.');
-      aus(zeigeRunde(stand.runden.at(-1)));
+      sag(zeigeRunde(stand.runden.at(-1)));
+      gib({ art: 'unveraendert', gesendet: false, runde: stand.runden.at(-1) });
       return 2;
     }
     if (schritt.art === 'neue_reihe') {
@@ -452,7 +494,7 @@ export async function laufe(argv, { cwd = process.cwd(), fetchFn = fetch, warte 
       stand.runden = [];
     }
     if (antworten !== null) stand.runden.at(-1).antworten = antworten;
-    if (aenderung.unfertig) melde('Achtung: Es gibt Änderungen, die noch nicht festgeschrieben sind. Geprüft wird nur, was festgeschrieben ist.');
+    if (aenderung.unfertig) melde('Achtung: Es gibt geänderte oder neue Dateien, die noch nicht festgeschrieben sind. Geprüft wird nur, was festgeschrieben ist.');
 
     const prompt = bauePrompt({ projekt: o.projekt, aenderung, vorrunden: stand.runden, nr: schritt.nr });
     melde(`Runde ${schritt.nr} von höchstens ${HOECHSTENS_RUNDEN}: ${aenderung.dateien.length} Datei(en) an Gemini, ` +
@@ -475,18 +517,19 @@ export async function laufe(argv, { cwd = process.cwd(), fetchFn = fetch, warte 
     schreibeStand(datei, stand);
     if (verbrauch) melde(`Verbrauch: ${verbrauch.totalTokenCount ?? '?'} Token`);
 
-    if (o.json) aus(JSON.stringify(runde, null, 2));
-    else aus(zeigeRunde(runde));
+    const ausweichmodell = modell !== modelle[0];
+    gib({ art: 'runde', gesendet: true, ausweichmodell, runde });
+    sag(zeigeRunde(runde));
     // Ein Urteil vom Ausweichmodell gilt, gehört aber so in den Bericht: es prüft weniger gründlich.
-    if (modell !== modelle[0]) aus(`Hinweis für den Bericht: ${modelle[0]} war nicht zu erreichen, geprüft hat das Ausweichmodell ${modell}.`);
+    if (ausweichmodell) sag(`Hinweis für den Bericht: ${modelle[0]} war nicht zu erreichen, geprüft hat das Ausweichmodell ${modell}.`);
     if (runde.urteil === 'OK') {
-      aus(runde.punkte.length
+      sag(runde.punkte.length
         ? 'Gemini sagt OK. Die kleinen Hinweise trotzdem ansehen. Dann: Statusbericht an Marcus.'
         : 'Gemini sagt OK. Jetzt: Statusbericht an Marcus.');
       return 0;
     }
     const rest = HOECHSTENS_RUNDEN - runde.nr;
-    aus(rest > 0
+    sag(rest > 0
       ? `Jetzt jeden Punkt selbst prüfen (stimmt er wirklich?), beheben und mit einem Test absichern, alle Tests wieder grün, dann erneut senden mit --antworten <datei>. Noch ${rest} Runde(n).`
       : `Das war Runde ${HOECHSTENS_RUNDEN}. Nicht weiter senden: Marcus berichten, mit den offenen Punkten.`);
     return rest > 0 ? 2 : 3;

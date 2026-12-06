@@ -62,6 +62,11 @@ describe('leseAntwort', () => {
     assert.equal(r.urteil, 'NOT_OK');
     assert.deepEqual(r.punkte, [{ severity: 'high', area: 'reset', file: 'a.ts', unseen: false, problem: 'p', fix: 'f' }]);
   });
+  test('ein Codezaun mitten in einem Punkt stört nicht', () => {
+    const r = leseAntwort(JSON.stringify({ verdict: 'NOT_OK', findings: [punkt('high', { fix: 'Use:\n```ts\nif (x === 0) return;\n```\nthen test.' })] }, null, 2));
+    assert.equal(r.punkte.length, 1);
+    assert.match(r.punkte[0].fix, /if \(x === 0\) return;/);
+  });
   test('OK mit nur kleinen Hinweisen bleibt OK', () => {
     const r = leseAntwort(JSON.stringify({ verdict: 'OK', findings: [punkt('low')] }));
     assert.equal(r.urteil, 'OK');
@@ -173,6 +178,23 @@ describe('frageGemini', () => {
     assert.equal(n, 3);
     assert.deepEqual(gewartet, [15, 45]);
   });
+  test('eine kurze Sperre wegen zu vieler Anfragen wird abgewartet', async () => {
+    let n = 0;
+    const gewartet = [];
+    const sperre = { error: { message: 'You exceeded your current quota', details: [{ '@type': 'type.googleapis.com/google.rpc.RetryInfo', retryDelay: '34.2s' }] } };
+    const r = await frageGemini({ prompt: 'p', modelle: ['m1', 'm2'], warte: async (s) => gewartet.push(s), fetchFn: async () =>
+      (++n === 1 ? antwortVon(sperre, 429) : antwortVon({ verdict: 'OK', findings: [] })) });
+    assert.equal(r.modell, 'm1');
+    assert.deepEqual(gewartet, [36]);
+  });
+  test('eine lange Sperre wird nicht abgewartet', async () => {
+    const gewartet = [];
+    const sperre = { error: { message: 'You exceeded your current quota', details: [{ retryDelay: '3600s' }] } };
+    const r = await frageGemini({ prompt: 'p', modelle: ['m1', 'm2'], warte: async (s) => gewartet.push(s), fetchFn: async (url) =>
+      (url.includes('/m1:') ? antwortVon(sperre, 429) : antwortVon({ verdict: 'OK', findings: [] })) });
+    assert.equal(r.modell, 'm2');
+    assert.deepEqual(gewartet, []);
+  });
   test('ist das Kontingent leer, kommt sofort das nächste Modell', async () => {
     const gefragt = [];
     const r = await frageGemini({ prompt: 'p', modelle: ['teuer', 'frei'], warte: nichtWarten, fetchFn: async (url) => {
@@ -281,8 +303,25 @@ describe('der ganze Ablauf in einem Probe-Repo', () => {
     assert.equal(a.unfertig, false);
     assert.throws(() => sammleAenderung({ cwd, basis: 'main', maxZeichen: 50 }), /zu groß/);
     assert.throws(() => sammleAenderung({ cwd, basis: 'gibt-es-nicht' }), /gibt es hier nicht/);
+    // Eine neue, noch nicht festgeschriebene Datei zählt als unfertig.
+    schreibe(cwd, 'apps/web/src/lib/vergessen.ts', 'export {};\n');
+    assert.equal(sammleAenderung({ cwd, basis: 'main' }).unfertig, true);
+    rmSync(path.join(cwd, 'apps/web/src/lib/vergessen.ts'));
     // Genannte Pfade gehen mit, auch wenn sie sonst wegblieben; Bilder nie.
     assert.deepEqual(sammleAenderung({ cwd, basis: 'main', pfade: ['apps/web/src/lib/messages.fr.ts', 'docs'] }).dateien, ['apps/web/src/lib/messages.fr.ts']);
+  });
+
+  test('Dateinamen mit eckigen Klammern und Sternchen gehen wörtlich mit', () => {
+    const cwd = probeRepo();
+    schreibe(cwd, 'apps/web/src/app/[lang]/seite.ts', 'export const seite = "klammer";\n');
+    schreibe(cwd, 'apps/web/src/app/l/seite.ts', 'export const seite = "l";\n');
+    g(cwd, 'add', '-A');
+    g(cwd, 'commit', '-q', '-m', 'Klammern');
+    const a = sammleAenderung({ cwd, basis: 'main' });
+    assert.ok(a.dateien.includes('apps/web/src/app/[lang]/seite.ts'));
+    assert.ok(a.diff.includes('+export const seite = "klammer";'));
+    assert.ok(a.diff.includes('+export const seite = "l";'));
+    assert.ok(a.volltexte.some((v) => v.datei === 'apps/web/src/app/[lang]/seite.ts'));
   });
 
   test('nicht OK, nachbessern, OK: Runden werden gezählt und Antworten mitgegeben', async () => {
@@ -379,9 +418,42 @@ describe('der ganze Ablauf in einem Probe-Repo', () => {
     assert.match(r.text, /noch keine Runde/);
   });
 
+  test('mit --json steht auf der Standardausgabe immer genau ein JSON-Dokument', async () => {
+    const cwd = probeRepo();
+    const { fetchFn } = gemini([{ verdict: 'NOT_OK', findings: [punkt()] }, { verdict: 'OK', findings: [punkt('low')] }]);
+    const lies = async (argv) => {
+      const r = await lauf(cwd, [...argv, '--json'], fetchFn);
+      return { code: r.code, daten: JSON.parse(r.text), meldungen: r.meldungen };
+    };
+    let r = await lies(['--stand']);
+    assert.deepEqual([r.daten.art, r.daten.runden.length], ['stand', 0]);
+    r = await lies([]);
+    assert.equal(r.code, 2);
+    assert.deepEqual([r.daten.art, r.daten.gesendet, r.daten.runde.nr, r.daten.runde.urteil, r.daten.runde.punkte.length], ['runde', true, 1, 'NOT_OK', 1]);
+    assert.match(r.meldungen, /Runde 1: NICHT OK/);
+    r = await lies([]);
+    assert.equal(r.code, 2);
+    assert.deepEqual([r.daten.art, r.daten.gesendet], ['unveraendert', false]);
+    aendere(cwd, 'export const a = 5;\n');
+    r = await lies([]);
+    assert.equal(r.code, 0);
+    assert.deepEqual([r.daten.art, r.daten.runde.nr, r.daten.runde.urteil, r.daten.ausweichmodell], ['runde', 2, 'OK', false]);
+    r = await lies([]);
+    assert.deepEqual([r.code, r.daten.art, r.daten.runde.nr], [0, 'schon_ok', 2]);
+    r = await lies(['--stand']);
+    assert.deepEqual([r.daten.runden.length, r.daten.seitherGeaendert], [2, false]);
+    r = await lies(['--neu']);
+    assert.deepEqual([r.code, r.daten.art], [0, 'neu']);
+  });
+
   test('Fehlbedienung wird erklärt', async () => {
     const cwd = probeRepo();
     assert.equal((await lauf(cwd, ['--gibtsnicht'], null)).code, 1);
+    for (const leer of ['', ',', ' , ']) {
+      const r = await lauf(cwd, ['--modell', leer], null);
+      assert.equal(r.code, 1);
+      assert.match(r.meldungen, /fehlt der Name des Modells/);
+    }
     assert.equal((await lauf(cwd, ['--antworten'], null)).code, 1);
     schreibe(cwd, 'antworten.md', 'x');
     const r = await lauf(cwd, ['--antworten', 'antworten.md'], null);
