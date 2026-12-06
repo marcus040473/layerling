@@ -19,5 +19,9 @@ git show origin/main:uebergabe/UEBERGABE.md
   Stefan, through the gate workflow "Layerling · bei Stefan posten (Gate)". Finished work also goes into `marcus`. The
   steps, the checklist (AI interface, limits, reset, interplay with other features, real examples) and the report are
   in `uebergabe/PRUEFSCHLEIFE.md`: **read it before you report any work as finished.**
+- **Lagebericht** ("Bericht", "Status", "was ist neu/offen", "schau in GitHub"): follow the skill
+  `.claude/skills/layerling-bericht/SKILL.md` (Stefan's version, Marcus' PRs, issues, discussions and mentions,
+  status page: PRs and answers ready, builds asked for, failed builds, demo, daily sync). Report only; the last report
+  is kept on the status page as entry `bericht-aktuell`.
 - Never base a pull request for Stefan on `marcus`. Topic branches are merged into `marcus`, never the other way round.
 - Talk to Marcus in German, short and simple, without English technical words.
