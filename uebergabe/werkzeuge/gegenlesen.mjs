@@ -252,6 +252,7 @@ export function leseAntwort(text) {
 const schlafen = (sekunden) => new Promise((fertig) => setTimeout(fertig, sekunden * 1000));
 
 const LAENGSTE_SPERRE_S = 120;
+const MINUTENGRENZE_S = 65;
 
 /** Die Wartezeit in ganzen Sekunden (mit etwas Luft), die Gemini bei "zu viele Anfragen" nennt, oder null. */
 function sperrzeit(daten) {
@@ -266,6 +267,7 @@ function sperrzeit(daten) {
 export async function frageGemini({ prompt, modelle = MODELLE, fetchFn = fetch, warte = schlafen, melde = () => {}, schluessel }) {
   const fehler = [];
   for (const modell of modelle) {
+    let schonGewartet = false;
     for (let versuch = 0; versuch <= WARTEZEITEN_S.length; versuch++) {
       let grund;
       let nochmal = false;
@@ -301,16 +303,19 @@ export async function frageGemini({ prompt, modelle = MODELLE, fetchFn = fetch, 
           const meldung = String(daten?.error?.message ?? rohtext).replace(/\s+/g, ' ').slice(0, 200);
           grund = `${antwort.status} ${meldung}`;
           if (antwort.status === 429) {
-            // Zu viele Anfragen in kurzer Zeit: Gemini nennt die Wartezeit. Eine kurze abwarten, bei einer langen
-            // (oder wenn das Kontingent ganz leer ist) gleich das nächste Modell nehmen.
-            const sperre = sperrzeit(daten);
+            // Zu viel in kurzer Zeit. Die kostenlose Stufe zählt je Minute, und eine große Sendung stößt schnell
+            // daran: nennt Gemini eine kurze Wartezeit, diese abwarten; nennt es keine, einmal gut eine Minute warten.
+            // Bei einer langen Sperre, oder wenn es danach noch nicht geht, das nächste Modell nehmen.
+            const genannt = sperrzeit(daten);
+            const sperre = genannt ?? (schonGewartet ? null : MINUTENGRENZE_S);
             if (sperre !== null && sperre <= LAENGSTE_SPERRE_S && versuch < WARTEZEITEN_S.length) {
+              schonGewartet = true;
               fehler.push(`${modell}: ${grund}`);
-              melde(`${modell}: zu viele Anfragen – neuer Versuch in ${sperre} s`);
+              melde(`${modell}: zu viele Anfragen in kurzer Zeit – neuer Versuch in ${sperre} s`);
               await warte(sperre);
               continue;
             }
-            nochmal = sperre === null && !/quota|billing/i.test(meldung);
+            nochmal = false;
           } else {
             nochmal = [500, 502, 503, 504].includes(antwort.status);
           }

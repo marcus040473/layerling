@@ -195,14 +195,22 @@ describe('frageGemini', () => {
     assert.equal(r.modell, 'm2');
     assert.deepEqual(gewartet, []);
   });
-  test('ist das Kontingent leer, kommt sofort das nächste Modell', async () => {
+  test('ist das Kontingent leer, wird einmal gut eine Minute gewartet, dann kommt das nächste Modell', async () => {
     const gefragt = [];
-    const r = await frageGemini({ prompt: 'p', modelle: ['teuer', 'frei'], warte: nichtWarten, fetchFn: async (url) => {
+    const gewartet = [];
+    const r = await frageGemini({ prompt: 'p', modelle: ['teuer', 'frei'], warte: async (s) => gewartet.push(s), fetchFn: async (url) => {
       gefragt.push(url.includes('teuer') ? 'teuer' : 'frei');
       return url.includes('teuer') ? antwortVon({ error: { message: 'You exceeded your current quota, check billing' } }, 429) : antwortVon({ verdict: 'OK', findings: [] });
     } });
     assert.equal(r.modell, 'frei');
-    assert.deepEqual(gefragt, ['teuer', 'frei']);
+    assert.deepEqual(gefragt, ['teuer', 'teuer', 'frei']);
+    assert.deepEqual(gewartet, [65]);
+  });
+  test('war es nur die Grenze je Minute, antwortet nach dem Warten dasselbe Modell', async () => {
+    let n = 0;
+    const r = await frageGemini({ prompt: 'p', modelle: ['m1', 'm2'], warte: nichtWarten, fetchFn: async () =>
+      (++n === 1 ? antwortVon({ error: { message: 'You exceeded your current quota' } }, 429) : antwortVon({ verdict: 'OK', findings: [] })) });
+    assert.equal(r.modell, 'm1');
   });
   test('bleibt ein Modell überlastet, kommt nach vier Versuchen das nächste', async () => {
     const gefragt = [];

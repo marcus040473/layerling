@@ -75,7 +75,8 @@ send only those. A very large change is refused: send it in parts (`-- <paths>`)
 
 The key is in the cloud environment "Layerling" (network secret for `generativelanguage.googleapis.com`, header
 `x-goog-api-key`); the proxy puts it in, the script never sees it. The free tier allows `gemini-4-hydrogen` and the
-Flash models; the script tries them in this order when one is overloaded. The stronger `gemini-4-carbon` needs billing
+Flash models; the script tries them in this order when one is overloaded or its limit per minute is reached (it waits
+and tries again first, so a round can take ten minutes and more). The stronger `gemini-4-carbon` needs billing
 set up in AI Studio (`--modell gemini-4-carbon`).
 
 When the first model was overloaded and a fallback model gave the verdict, the script says so. That verdict counts, but
