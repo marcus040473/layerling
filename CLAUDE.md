@@ -18,12 +18,12 @@
 - **What is new or open:** "Layerling · GitHub einordnen (KI)" (id `VxzCh4I17kOK1Xnq`) sorts his GitHub notifications
   (or his recent discussions) with Claude into answer / build / check / note / done, each with a next step.
 - **Lagebericht** ("Bericht", "Status", "was ist neu/offen", "schau in GitHub"): follow the skill
-  `.claude/skills/layerling-bericht/SKILL.md` (Stefan's version, Marcus' PRs, issues, discussions and mentions,
-  status page: PRs and answers ready, builds asked for, failed builds, demo, daily sync). **Before every report,
-  bring everything up to Stefan's newest version** (Marcus's standing order, 6 December 2026): merge `upstream/main`
-  into `main`, into `marcus` (checks green, then the demo build) and into the finished branches that wait for his
-  "PR an Stefan" button, as the skill's first section says. If something cannot be merged safely, leave that branch,
-  go on and say so in the report. Nothing is posted at Stefan's for a report; the last report is kept on the status
-  page as entry `bericht-aktuell`.
+  `.claude/skills/layerling-bericht/SKILL.md` (Stefan's version, Marcus' PRs, issues, discussions and mentions, status
+  page: PRs and answers ready, builds asked for, failed builds, demo, daily sync). **With every report, a quick check
+  against Stefan's newest version** (Marcus's decision, 6 December 2026): `main` is merged with `upstream/main`
+  (seconds, no tests). Every finished branch that waits for his "PR an Stefan" button is only checked with `git
+  merge-tree`; only a branch that no longer merges cleanly is merged, tested and pushed. `marcus` and the demo are left
+  to the daily task in the morning. The skill's first section has the steps. Nothing is posted at Stefan's for a report;
+  the last report is kept on the status page as entry `bericht-aktuell`.
 - Posting at Stefan's only through the gate workflow "Layerling · bei Stefan posten (Gate)", and only with Marcus's OK.
 - Talk to Marcus in German, short and simple, without English technical words.
