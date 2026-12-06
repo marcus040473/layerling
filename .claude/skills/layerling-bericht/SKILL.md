@@ -1,13 +1,14 @@
 ---
 name: layerling-bericht
-description: Marcus' Layerling-Lagebericht. Use when Marcus asks for "Bericht", "Status", "Check für Status", "was ist neu", "was ist offen", "schau in GitHub", "neue Nachrichten/Issues/Posts", or what can go to Stefan as a PR. Collects Stefan's version, Marcus' PRs, issues, discussions and mentions, the status page (PRs ready, answers ready, builds asked for, failed builds), the demo and the daily sync, and reports it in short, simple German. Report only: nothing is posted, merged or built.
+description: Marcus' Layerling-Lagebericht. Use when Marcus asks for "Bericht", "Status", "Check für Status", "was ist neu", "was ist offen", "schau in GitHub", "neue Nachrichten/Issues/Posts", or what can go to Stefan as a PR. Collects Stefan's version, Marcus' PRs, issues, discussions and mentions, the status page (PRs ready, answers ready, builds asked for, failed builds), the demo and the daily sync, and reports it in short, simple German. First brings the fork (main, marcus, the finished branches that wait) up to Stefan's newest version. Nothing is posted at Stefan's and no build button is pressed.
 ---
 
 # Layerling-Lagebericht für Marcus
 
 Marcus (marcus040473) is not a programmer. He wants one overview, the same in every chat: what is new, what went
-wrong, what can go to Stefan, what is waiting for him. **This is a report only.** Never post at Stefan's, never open a
-PR, never merge, never press a build. Marcus does that himself with the buttons on his status page.
+wrong, what can go to Stefan, what is waiting for him. **This is a report.** Never post at Stefan's, never open a
+PR, never merge anything at Stefan's, never press a build. Marcus does that himself with the buttons on his status
+page. The one thing a report changes is Marcus' own fork: it is brought up to Stefan's newest version first.
 
 ## Where things are
 
@@ -30,6 +31,31 @@ PR, never merge, never press a build. Marcus does that himself with the buttons 
 - GitHub from a chat: only `gh api` REST works (no GraphQL, no `gh pr`/`gh issue`). `search/issues` works for
   henmedia/layerling (`-f q='repo:henmedia/layerling is:pr ...'`); `repos/henmedia/...` endpoints may be refused, then
   use n8n or the web-fetch helper. Discussions only through n8n or web-fetch.
+
+## First: bring the fork up to Stefan's newest version
+
+Marcus's standing order of 6 December 2026: with every report, everything is on Stefan's newest version first. The
+report always comes, also when a step here gets stuck; then it says what is stuck. Tell Marcus in one line that this
+is running, it can take a while.
+
+1. **Look.** `git fetch https://github.com/henmedia/layerling main:refs/remotes/upstream/main` and fetch `origin`.
+   If `origin/main` and `origin/marcus` contain `upstream/main` and every waiting branch (step 4) merges cleanly,
+   there is nothing to do: go on with "Collect".
+2. **`main`.** Merge `upstream/main` (never rebase, never force) and push. It carries only `uebergabe/`, `CLAUDE.md`,
+   `.github/copilot-instructions.md` and this skill on top of Stefan's code, so it needs no test run.
+3. **`marcus`.** In a worktree of its own: merge `upstream/main`. On a conflict Stefan's version wins and Marcus' own
+   folders stay; if the content is in doubt, do not guess. Then `npm ci`, `npm run copy:occt`, `npm run typecheck` and
+   the full `npm test`, all green, commit as `merge: …` and push. Then start the demo build:
+   `gh api -X POST repos/marcus040473/marcus040473.github.io/actions/workflows/layerling.yml/dispatches -f ref=main`
+   and look at its run after a few minutes. If this chat cannot reach that repository, say so in the report; the daily
+   task builds the demo the next morning.
+4. **Finished branches that wait.** Every entry of the status page with `pr.zweig`, no `pr.gepostet_am` and no PR of
+   that branch open or merged at Stefan's: merge `upstream/main` into the branch, solve conflicts in the sense of the
+   change, `npm run typecheck` and the tests that touch the change (unit and e2e), all green, push. A branch whose PR is
+   already open at Stefan's is left as it is.
+5. **Stuck?** A merge that cannot be solved safely or a check that stays red: do not push that branch, leave it as it
+   was, go on with the next one and name it in the report under "Fehler und Probleme" with one simple sentence.
+6. Commit messages without model names; never skip or switch off a test; nothing goes to henmedia/layerling.
 
 ## Collect (work sparingly; run independent steps in parallel)
 
@@ -68,7 +94,7 @@ PR, never merge, never press a build. Marcus does that himself with the buttons 
 ## Report (German, short, simple, no English technical words; links as full URLs)
 
 ```
-**Stand <Datum>** · Stefans Version <x.y.z> · dein main/marcus: aktuell | <n> Schritte zurück · Demo: läuft | Fehler
+**Stand <Datum>** · Stefans Version <x.y.z> · dein main/marcus: aktuell (angeglichen: <was>) | <was hängt> · Demo: läuft | Fehler
 
 **Von Stefan übernommen** – PR #… <Titel>: was er nachgebessert hat (1 Zeile)
 **Wartet auf dich (Knöpfe auf der Statusseite)**
@@ -94,5 +120,5 @@ Leave out empty sections. Say plainly what could not be read (for example "n8n w
 - If someone asked Marcus for something and there is no entry yet, you may add one entry per request (`art` problem /
   wunsch / frage, `titel`, `kurz`, `text`, `vorschlag`, `quellen`, `braucht_entscheidung: true`, `entscheidung: ""`),
   so he can press "Bauen". Ask before changing anything else.
-- Rules: no model names in anything written to GitHub or the repo; never post, open PRs, merge or press buttons for
+- Rules: no model names in anything written to GitHub or the repo; never post, open PRs or merge at Stefan's, never press buttons for
   Marcus; nothing from CRM or other projects.
