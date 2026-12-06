@@ -16,7 +16,7 @@ Meer: [Waar je ontwerpen staan](chapter:bestanden-en-opslaan#waar-je-ontwerpen-s
 
 ### Mijn ontwerpen zijn weg. Wat is er gebeurd?
 
-Ontwerpen staan in één browser op één computer. Ze zijn weg als de browsergegevens van de pagina zijn gewist, en ze verschijnen niet in een andere browser of op een andere computer. Safari op Mac, iPhone en iPad wist de gegevens van een pagina na zeven dagen zonder bezoek, tenzij layerling als app is geïnstalleerd. Heb je een back-up, dan haalt {{ui:dashboard.restoreBackup}} op de startpagina de ontwerpen terug, met hun mappen en afbeeldingen. Staat de kaart van een ontwerp er nog, maar is de inhoud weg, dan opent layerling het niet leeg, zodat er niets overheen wordt opgeslagen; haal het terug met {{ui:dashboard.restoreBackup}} of {{ui:backups.title}}.
+Ontwerpen staan in één browser op één computer. Ze zijn weg als de browsergegevens van de pagina zijn gewist, en ze verschijnen niet in een andere browser of op een andere computer. Safari op Mac, iPhone en iPad wist de gegevens van een pagina na zeven dagen zonder bezoek, tenzij layerling als app is geïnstalleerd. Heb je een back-up, dan haalt {{ui:dashboard.restoreBackup}} op de startpagina de ontwerpen terug, met hun mappen en afbeeldingen. Staat de kaart van een ontwerp er nog, maar is de inhoud weg, dan opent layerling het niet leeg, zodat er niets overheen wordt opgeslagen; haal het terug met {{ui:dashboard.restoreBackup}} of {{ui:backups.title}}. Zijn ontwerpen hun inhoud kwijt, dan noemt {{ui:dashboard.backupAll}} ze vóór de back-up, en de back-upmap blijft zoals hij is, zodat een oudere back-up die ze nog bevat niet wordt overschreven.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
@@ -55,6 +55,12 @@ Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en
 De ontwerpen die in die browser zijn opgeslagen, worden verwijderd, net als de eerdere versies die layerling daar bewaarde. Een ZIP-bestand van {{ui:dashboard.backupAll}}, je .lyl-bestanden en een back-upmap op je schijf blijven onaangeroerd. Maak dus eerst een back-up en wis daarna.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
+
+### Mijn instellingen blijven niet voor nieuwe ontwerpen. Wat nu?
+
+Wijzigingen in het instellingenvenster gelden voor het ontwerp dat open is. Om elk nieuw ontwerp, en elk STL- of 3MF-bestand dat je opent, ermee te laten beginnen, druk je onderaan het instellingenvenster op {{ui:workspace.makeDefault}}; de knop toont dan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} in de eigenschappen van een vorm onthoudt alleen grootte, instellingen en kleur van dat soort vorm. Een .lyl-bestand brengt zijn eigen instellingen mee; {{ui:workspace.useMyDefault}} geeft zo'n ontwerp de jouwe. Op layerling.com staat de standaard in de opslag van de browser, dus het wissen van browsergegevens, ook bij het sluiten, haalt hem weg.
+
+Meer: [Het instellingenvenster](chapter:weergave-en-werkvlak#het-instellingenvenster)
 
 ### Hoe kom ik terug bij een eerdere stand?
 
@@ -184,7 +190,7 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 ### Het ontwerp wordt niet opgeslagen, hoewel de opslag bijna leeg is. Wat nu?
 
-Dan is de opslag van de browser voor layerling.com beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is.
+Dan is de opslag van de browser voor layerling.com beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
@@ -400,6 +406,14 @@ Een liggend gat moet bovenaan overbrugd worden, en daar zakt het filament door. 
 Meer hierover: [Druppelgat](chapter:schroefdraad-en-mechanica#druppelgat)
 
 ## Over layerling
+
+### Hoe is layerling gebouwd, en wat kost het?
+
+layerling wordt fulltime ontwikkeld, elke dag, samen met AI-agenten. Een agent bouwt een wijziging, andere agenten bekijken die onafhankelijk, zoeken naar fouten en testen haar, en dan gaat ze terug naar de eerste om verbeterd te worden. Dat gaat in veel rondes heen en weer, en elke ronde duurt lang, omdat elke stap goed wordt gecontroleerd voordat er iets uitgaat. Modules die anderen aan layerling hebben bijgedragen gaan door precies dezelfde controles, en dat geldt ook voor meldingen en pull requests van gebruikers: de AI werkt aan alles.
+
+layerling is gratis, heeft geen account nodig en blijft gratis. Maken is wel niet gratis: de AI-agenten erachter kosten elke maand veel geld, en layerling is een fulltime baan die ook een inkomen moet opleveren. Een [kleine bijdrage](support:) helpt om dat allemaal te betalen: het AI-werk, de server en de tijd van de ontwikkelaar.
+
+Meer: [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 
 ### Is layerling gratis, en mag ik verkopen wat ik ermee ontwerp?
 

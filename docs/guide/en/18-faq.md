@@ -16,7 +16,7 @@ More: [Where your designs live](chapter:files-and-saving#where-your-designs-live
 
 ### My designs are gone. What happened?
 
-Designs live in one browser on one computer. They are gone when the browser's data for the page was cleared, and they do not show in another browser or on another computer. Safari on Mac, iPhone and iPad deletes a page's data after seven days without a visit, unless layerling is installed as an app. If you have a backup, {{ui:dashboard.restoreBackup}} on the start page brings the designs back, with their folders and pictures. If a design's card is still there but its content is gone, layerling does not open it empty, so nothing is saved over it; bring it back with {{ui:dashboard.restoreBackup}} or {{ui:backups.title}}.
+Designs live in one browser on one computer. They are gone when the browser's data for the page was cleared, and they do not show in another browser or on another computer. Safari on Mac, iPhone and iPad deletes a page's data after seven days without a visit, unless layerling is installed as an app. If you have a backup, {{ui:dashboard.restoreBackup}} on the start page brings the designs back, with their folders and pictures. If a design's card is still there but its content is gone, layerling does not open it empty, so nothing is saved over it; bring it back with {{ui:dashboard.restoreBackup}} or {{ui:backups.title}}. If designs have lost their content, {{ui:dashboard.backupAll}} names them before it backs up, and the backup folder is left as it is, so an older backup that still holds them is not written over.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -55,6 +55,12 @@ More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passin
 The designs stored in that browser are deleted, and so are the earlier versions layerling kept there. A ZIP from {{ui:dashboard.backupAll}}, your .lyl files and a backup folder on your disk are not touched. Back up first, then clear.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
+
+### My settings do not stick for new designs. What do I do?
+
+Changes in the settings window apply to the design that is open. To start every new design with them, and every STL or 3MF file you open, press {{ui:workspace.makeDefault}} at the bottom of the settings window; the button then shows {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} in a shape's properties keeps only the size, settings and colour of that kind of shape. A .lyl file brings its own settings; {{ui:workspace.useMyDefault}} gives such a design yours. On layerling.com the default is kept in the browser's storage, so clearing the browser's data, also when it closes, takes it away.
+
+More: [The settings window](chapter:view-and-workplane#the-settings-window)
 
 ### How do I get back to an earlier state?
 
@@ -184,7 +190,7 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 ### The design is not saved, although the storage is nearly empty. What now?
 
-Then the browser's storage for layerling.com is damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk.
+Then the browser's storage for layerling.com is damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -400,6 +406,14 @@ A hole lying level has to be bridged over its top, and the filament droops there
 More: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
 ## About layerling
+
+### How is layerling built, and what does it cost?
+
+layerling is developed full time, every day, together with AI agents. An agent builds a change, other agents look at it independently, try to find mistakes and test it, and then it goes back to the first one to be corrected. That goes back and forth through many rounds, and every round takes a long time, because each step is checked properly before anything goes out. Modules that others have contributed to layerling go through exactly the same checks, and so do reports and pull requests from users: the AI works on all of it.
+
+layerling is free, needs no account and will stay free. It is not free to make: the AI agents behind it cost a lot of money every month, and layerling is a full-time job that has to earn a living as well. A [small donation](support:) helps to pay for all of it: the AI work, the server and the developer's time.
+
+More: [Running it yourself](chapter:offline-and-install#running-it-yourself)
 
 ### Is layerling free, and may I sell what I design with it?
 

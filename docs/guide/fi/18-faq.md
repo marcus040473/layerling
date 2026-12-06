@@ -16,7 +16,7 @@ Lisätietoja: [Missä suunnitelmasi sijaitsevat](chapter:files-and-saving#where-
 
 ### Suunnitelmani ovat kadonneet. Mitä tapahtui?
 
-Suunnitelmat sijaitsevat yhden tietokoneen yhdessä selaimessa. Ne katoavat, jos selaimen sivustotiedot on tyhjennetty, eivätkä ne näy toisessa selaimessa tai toisella tietokoneella. Macin, iPhonen ja iPadin Safari poistaa sivuston tiedot seitsemän päivän kuluttua ilman käyntiä, ellei layerling ole asennettuna sovelluksena. Jos sinulla on varmuuskopio, aloitussivun toiminto {{ui:dashboard.restoreBackup}} tuo suunnitelmat takaisin kansioineen ja kuvineen. Jos suunnitelman kortti on yhä paikallaan mutta sen sisältö puuttuu, layerling ei avaa sitä tyhjänä, jotta mitään ei tallenneta sen päälle; palauta se toiminnolla {{ui:dashboard.restoreBackup}} tai {{ui:backups.title}}.
+Suunnitelmat sijaitsevat yhden tietokoneen yhdessä selaimessa. Ne katoavat, jos selaimen sivustotiedot on tyhjennetty, eivätkä ne näy toisessa selaimessa tai toisella tietokoneella. Macin, iPhonen ja iPadin Safari poistaa sivuston tiedot seitsemän päivän kuluttua ilman käyntiä, ellei layerling ole asennettuna sovelluksena. Jos sinulla on varmuuskopio, aloitussivun toiminto {{ui:dashboard.restoreBackup}} tuo suunnitelmat takaisin kansioineen ja kuvineen. Jos suunnitelman kortti on yhä paikallaan mutta sen sisältö puuttuu, layerling ei avaa sitä tyhjänä, jotta mitään ei tallenneta sen päälle; palauta se toiminnolla {{ui:dashboard.restoreBackup}} tai {{ui:backups.title}}. Jos suunnitelmat ovat menettäneet sisältönsä, {{ui:dashboard.backupAll}} luettelee ne ennen varmuuskopiointia, ja varmuuskopiokansio jää ennalleen, jotta vanhempaa varmuuskopiota, jossa ne vielä ovat, ei korvata.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -55,6 +55,12 @@ Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-u
 Kyseiseen selaimeen tallennetut suunnitelmat poistuvat, ja samoin katoavat sinne tallennetut layerling-ohjelman aiemmat versiot. Toiminnolla {{ui:dashboard.backupAll}} tehty ZIP-paketti, .lyl-tiedostosi ja kiintolevyllä oleva varmuuskopiokansio pysyvät koskemattomina. Varmuuskopioi ensin ja tyhjennä vasta sitten.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
+
+### Asetukseni eivät pysy uusissa suunnitelmissa. Mitä teen?
+
+Asetusikkunan muutokset koskevat avointa suunnitelmaa. Jotta jokainen uusi suunnitelma ja jokainen avaamasi STL- tai 3MF-tiedosto alkaisi niillä, paina asetusikkunan alareunassa {{ui:workspace.makeDefault}}; painike näyttää sen jälkeen {{ui:workspace.defaultSaved}}. Muodon ominaisuuksien {{ui:inspector.saveDefaults}} muistaa vain sen muotolajin koon, asetukset ja värin. .lyl-tiedosto tuo omat asetuksensa; {{ui:workspace.useMyDefault}} antaa sellaiselle suunnitelmalle sinun asetuksesi. layerling.comissa oletus on selaimen tallennustilassa, joten selaimen tietojen tyhjentäminen, myös sulkemisen yhteydessä, poistaa sen.
+
+Lisätietoja: [Asetusikkuna](chapter:view-and-workplane#asetusikkuna)
 
 ### Miten palaan aiempaan tilaan?
 
@@ -184,7 +190,7 @@ Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#you
 
 ### Suunnitelma ei tallennu, vaikka tallennustila on lähes tyhjä. Mitä nyt?
 
-Silloin sivuston layerling.com tallennustila selaimessa on vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa.
+Silloin sivuston layerling.com tallennustila selaimessa on vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -400,6 +406,14 @@ Vaakasuorassa oleva reikä joudutaan silloittamaan yläreunastaan, jolloin filam
 Lisätietoja: [Pisaranmuotoinen reikä](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Tietoja layerling-ohjelmasta
+
+### Miten layerling tehdään, ja paljonko se maksaa?
+
+layerlingiä kehitetään kokopäiväisesti, joka päivä, yhdessä tekoälyagenttien kanssa. Yksi agentti rakentaa muutoksen, muut agentit tarkastelevat sitä itsenäisesti, yrittävät löytää virheitä ja testaavat sen, ja sitten se palaa ensimmäiselle agentille korjattavaksi. Tämä käy edestakaisin monen kierroksen ajan, ja jokainen kierros vie paljon aikaa, koska jokainen vaihe tarkistetaan kunnolla ennen kuin mitään julkaistaan. Muiden layerlingiin tekemät moduulit käyvät läpi täsmälleen samat tarkistukset, samoin käyttäjien ilmoitukset ja pull requestit: tekoäly työstää kaiken tämän.
+
+layerling on ilmainen, ei vaadi käyttäjätiliä ja pysyy ilmaisena. Sen tekeminen ei kuitenkaan ole ilmaista: sen takana olevat tekoälyagentit maksavat joka kuukausi paljon rahaa, ja layerling on kokopäivätyö, jonka on myös elätettävä tekijänsä. [Pieni lahjoitus](support:) auttaa maksamaan kaiken tämän: tekoälytyön, palvelimen ja kehittäjän ajan.
+
+Lisätietoja: [Ajaminen omalla koneella tai palvelimella](chapter:offline-and-install#running-it-yourself)
 
 ### Onko layerling ilmainen, ja saanko myydä sillä suunnittelemiani malleja?
 

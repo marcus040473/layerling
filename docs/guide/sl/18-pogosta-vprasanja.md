@@ -16,7 +16,7 @@ Več: [Kje ležijo tvoji načrti](chapter:datoteke-in-shranjevanje#kje-lezijo-tv
 
 ### Mojih načrtov ni več. Kaj se je zgodilo?
 
-Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrnite ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}.
+Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrnite ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}. Če so načrti izgubili vsebino, jih {{ui:dashboard.backupAll}} našteje pred varnostnim kopiranjem, mapa varnostnih kopij pa ostane, kakršna je, da starejša kopija, ki jih še vsebuje, ni prepisana.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -55,6 +55,12 @@ Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnost
 Načrti, shranjeni v tem brskalniku, se izbrišejo, prav tako prejšnje različice, ki jih je layerling tam hranil. Datoteka ZIP iz {{ui:dashboard.backupAll}}, tvoje datoteke .lyl in mapa z varnostnimi kopijami na disku ostanejo nedotaknjene. Najprej naredi kopijo, nato briši.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
+
+### Moje nastavitve ne ostanejo za nove načrte. Kaj naj naredim?
+
+Spremembe v oknu nastavitev veljajo za odprt načrt. Da se z njimi začne vsak nov načrt in vsaka odprta datoteka STL ali 3MF, pritisnite {{ui:workspace.makeDefault}} na dnu okna nastavitev; gumb nato pokaže {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} v lastnostih oblike si zapomni le velikost, nastavitve in barvo te vrste oblike. Datoteka .lyl prinese svoje nastavitve; {{ui:workspace.useMyDefault}} takemu načrtu da vaše. Na layerling.com je privzeto shranjeno v shrambi brskalnika, zato ga brisanje podatkov brskalnika, tudi ob zapiranju, odstrani.
+
+Več: [Okno nastavitev](chapter:pogled-in-delovna-ravnina#okno-nastavitev)
 
 ### Kako se vrnem na prejšnje stanje?
 
@@ -184,7 +190,7 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 ### Načrt se ne shrani, čeprav je shramba skoraj prazna. Kaj zdaj?
 
-Potem je shramba brskalnika za layerling.com poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku.
+Potem je shramba brskalnika za layerling.com poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku. Rdeče obvestilo lahko s puščico zgoraj desno skrčite v majhen trak in ga premaknete za naslovno vrstico.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -400,6 +406,14 @@ Vodoravno luknjo je treba zgoraj premostiti in tam se filament povesi. Luknja s 
 Več: [Kapljična izvrtina](chapter:navoji-in-mehanika#kapljicna-izvrtina)
 
 ## O programu layerling
+
+### Kako nastaja layerling in koliko stane?
+
+layerling razvijamo polni delovni čas, vsak dan, skupaj z agenti umetne inteligence. En agent zgradi spremembo, drugi agenti jo neodvisno pregledajo, poskusijo najti napake in jo preizkusijo, nato se vrne k prvemu, da jo popravi. To se ponavlja v številnih krogih in vsak krog traja dolgo, ker se vsak korak temeljito preveri, preden gre karkoli ven. Moduli, ki so jih drugi prispevali v layerling, gredo skozi popolnoma enaka preverjanja, prav tako prijave in pull requesti uporabnikov: umetna inteligenca dela na vsem tem.
+
+layerling je brezplačen, ne zahteva računa in bo ostal brezplačen. Ni pa brezplačno narediti ga: agenti umetne inteligence zanj vsak mesec stanejo veliko denarja, layerling pa je delo s polnim delovnim časom, ki mora tudi nekaj prinesti za preživetje. [Majhna donacija](support:) pomaga pokriti vse to: delo umetne inteligence, strežnik in razvijalčev čas.
+
+Več: [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
 
 ### Ali je layerling brezplačen in ali smem prodajati, kar v njem oblikujem?
 

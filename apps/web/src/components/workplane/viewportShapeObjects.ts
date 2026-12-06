@@ -20,7 +20,7 @@ import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
-import { createSkadisGeometry } from "@/lib/skadisGeometry";
+import { createSkadisGeometry, skadisNeedsKernel } from "@/lib/skadisGeometry";
 import { createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -41,15 +41,19 @@ import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
-import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
+import { boxFrameNeedsMeshKernel, createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
+import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { createBoxFrameGeometry, shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { createArchPartGeometry } from "@/lib/archPartShape";
+import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
+import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision } from "@/lib/textFonts";
@@ -335,6 +339,12 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     boxFrameX: shape.boxFrameX,
     boxFrameY: shape.boxFrameY,
     boxFrameZ: shape.boxFrameZ,
+    boxFrameInnerOwn: shape.boxFrameInnerOwn,
+    boxFrameInnerRadius: shape.boxFrameInnerRadius,
+    boxFrameInnerEach: shape.boxFrameInnerEach,
+    boxFrameInnerTop: shape.boxFrameInnerTop,
+    boxFrameInnerFront: shape.boxFrameInnerFront,
+    boxFrameInnerSide: shape.boxFrameInnerSide,
     bevel: shape.bevel,
     segments: shape.segments,
     topRadius: shape.topRadius,
@@ -393,6 +403,9 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     toothSize: shape.toothSize,
     toothWidth: shape.toothWidth,
     centerHoleSize: shape.centerHoleSize,
+    boreForm: shape.boreForm,
+    boreFlat: shape.boreFlat,
+    boreClearance: shape.boreClearance,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
     patties: shape.patties,
@@ -464,6 +477,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     hingeConeSize: shape.hingeConeSize,
     hingeStyle: shape.hingeStyle,
     hingeSnapGrip: shape.hingeSnapGrip,
+    hingeTeardrop: shape.hingeTeardrop,
+    hingePinTight: shape.hingePinTight,
     hingePinDiameter: shape.hingePinDiameter,
     hingeLeafThickness: shape.hingeLeafThickness,
     hingeClearance: shape.hingeClearance,
@@ -490,6 +505,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     gridfinityPuzzle: shape.gridfinityPuzzle,
     gridfinityPuzzleSides: shape.gridfinityPuzzleSides,
     gridfinityPuzzleFit: shape.gridfinityPuzzleFit,
+    gridfinityStrip: shape.gridfinityStrip,
     gridfinityLabelBack: shape.gridfinityLabelBack,
     gridfinityLabelFront: shape.gridfinityLabelFront,
     gridfinityLabelLeft: shape.gridfinityLabelLeft,
@@ -564,6 +580,31 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     dovetailNeckWidth: shape.dovetailNeckWidth,
     dovetailClearance: shape.dovetailClearance,
     skadisClearance: shape.skadisClearance,
+    skadisFillet: shape.skadisFillet,
+    skadisRound: shape.skadisRound,
+    skadisHookStyle: shape.skadisHookStyle,
+    skadisArm: shape.skadisArm,
+    skadisArmThickness: shape.skadisArmThickness,
+    skadisTip: shape.skadisTip,
+    skadisOpening: shape.skadisOpening,
+    skadisForkGap: shape.skadisForkGap,
+    skadisPart: shape.skadisPart,
+    skadisWall: shape.skadisWall,
+    skadisFloor: shape.skadisFloor,
+    skadisCornerRadius: shape.skadisCornerRadius,
+    skadisBoard: shape.skadisBoard,
+    skadisScrewHoles: shape.skadisScrewHoles,
+    skadisLabel: shape.skadisLabel,
+    skadisLabelWidth: shape.skadisLabelWidth,
+    skadisLabelHeight: shape.skadisLabelHeight,
+    skadisLabelThickness: shape.skadisLabelThickness,
+    skadisNotchLeft: shape.skadisNotchLeft,
+    skadisNotchFront: shape.skadisNotchFront,
+    skadisNotchRight: shape.skadisNotchRight,
+    skadisNotchWidth: shape.skadisNotchWidth,
+    skadisNotchDepth: shape.skadisNotchDepth,
+    // The bin, cup, board and a rounded hook are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
+    skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance, shape.skadisHookStyle) ? manifoldRevision() : undefined,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -586,6 +627,26 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     slotEndRatio: shape.slotEndRatio,
     coveRadius: shape.coveRadius,
     coveLand: shape.coveLand,
+    archPartModel: shape.archPartModel,
+    archPartWidth: shape.archPartWidth,
+    archPartHeight: shape.archPartHeight,
+    archPartRelief: shape.archPartRelief,
+    archPartPanes: shape.archPartPanes,
+    archPartArch: shape.archPartArch,
+    archPartOpenPanes: shape.archPartOpenPanes,
+    archPartLightHole: shape.archPartLightHole,
+    archPartHollow: shape.archPartHollow,
+    archPartSmokeDia: shape.archPartSmokeDia,
+    archPartText: shape.archPartText,
+    archPartRoofAngle: shape.archPartRoofAngle,
+    archPartWall: shape.archPartWall,
+    archPartClearance: shape.archPartClearance,
+    archPartBevel: shape.archPartBevel,
+    archPartPose: shape.archPartPose,
+    archPartCutout: shape.archPartCutout,
+    // A building part is joined into one body once the kernel is there (archPartShape.ts).
+    archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
+    pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
     loftTiltX: shape.loftTiltX,
     loftTiltZ: shape.loftTiltZ,
     screwHoleShaft: shape.screwHoleShaft,
@@ -794,8 +855,15 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     if (relief > 0) return JSON.stringify({ kind: "box", relief, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
     // A frame is built at its size: its bars keep their thickness when the box is resized.
     const frame = shapeBoxFrame(shape);
-    if (frame) return JSON.stringify({ kind: "box", frame, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
+    // Openings with rounded corners from the front and side are cut by the mesh kernel: built again once it has loaded.
+    if (frame) return JSON.stringify({ kind: "box", frame, kernel: boxFrameNeedsMeshKernel(frame) ? manifoldRevision() : 0, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
     return JSON.stringify({ kind: "box", taper, deform, size });
+  }
+  if (shape.kind === "roundedBox") {
+    // Made a frame, it is built at its size with its corners and the opening's corners in the frame.
+    const frame = shapeBoxFrame(shape);
+    // With a rounded top or bottom it is cut by the mesh kernel, so it is built again once that has loaded (boxFrameEnds.ts).
+    if (frame) return JSON.stringify({ kind: "roundedBox", frame, quality: shape.roundedBoxQuality, kernel: boxFrameNeedsMeshKernel(frame) ? manifoldRevision() : 0, size: [shapeWidth(shape), shapeDepth(shape), shape.height] });
   }
   if (shape.kind === "cylinder" || shape.kind === "ellipse") {
     // A drilled hole is built at its size (Discussion #621): its tip follows the diameter, not the height.
@@ -890,6 +958,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     toothSize: shape.toothSize,
     toothWidth: shape.toothWidth,
     centerHoleSize: shape.centerHoleSize,
+    boreForm: shape.boreForm,
+    boreFlat: shape.boreFlat,
+    boreClearance: shape.boreClearance,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
     patties: shape.patties,
@@ -961,6 +1032,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     hingeConeSize: shape.hingeConeSize,
     hingeStyle: shape.hingeStyle,
     hingeSnapGrip: shape.hingeSnapGrip,
+    hingeTeardrop: shape.hingeTeardrop,
+    hingePinTight: shape.hingePinTight,
     hingePinDiameter: shape.hingePinDiameter,
     hingeLeafThickness: shape.hingeLeafThickness,
     hingeClearance: shape.hingeClearance,
@@ -987,6 +1060,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     gridfinityPuzzle: shape.gridfinityPuzzle,
     gridfinityPuzzleSides: shape.gridfinityPuzzleSides,
     gridfinityPuzzleFit: shape.gridfinityPuzzleFit,
+    gridfinityStrip: shape.gridfinityStrip,
     gridfinityLabelBack: shape.gridfinityLabelBack,
     gridfinityLabelFront: shape.gridfinityLabelFront,
     gridfinityLabelLeft: shape.gridfinityLabelLeft,
@@ -1063,6 +1137,31 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     dovetailNeckWidth: shape.dovetailNeckWidth,
     dovetailClearance: shape.dovetailClearance,
     skadisClearance: shape.skadisClearance,
+    skadisFillet: shape.skadisFillet,
+    skadisRound: shape.skadisRound,
+    skadisHookStyle: shape.skadisHookStyle,
+    skadisArm: shape.skadisArm,
+    skadisArmThickness: shape.skadisArmThickness,
+    skadisTip: shape.skadisTip,
+    skadisOpening: shape.skadisOpening,
+    skadisForkGap: shape.skadisForkGap,
+    skadisPart: shape.skadisPart,
+    skadisWall: shape.skadisWall,
+    skadisFloor: shape.skadisFloor,
+    skadisCornerRadius: shape.skadisCornerRadius,
+    skadisBoard: shape.skadisBoard,
+    skadisScrewHoles: shape.skadisScrewHoles,
+    skadisLabel: shape.skadisLabel,
+    skadisLabelWidth: shape.skadisLabelWidth,
+    skadisLabelHeight: shape.skadisLabelHeight,
+    skadisLabelThickness: shape.skadisLabelThickness,
+    skadisNotchLeft: shape.skadisNotchLeft,
+    skadisNotchFront: shape.skadisNotchFront,
+    skadisNotchRight: shape.skadisNotchRight,
+    skadisNotchWidth: shape.skadisNotchWidth,
+    skadisNotchDepth: shape.skadisNotchDepth,
+    // The bin, cup, board and a rounded hook are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
+    skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance, shape.skadisHookStyle) ? manifoldRevision() : undefined,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -1085,6 +1184,26 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     slotEndRatio: shape.slotEndRatio,
     coveRadius: shape.coveRadius,
     coveLand: shape.coveLand,
+    archPartModel: shape.archPartModel,
+    archPartWidth: shape.archPartWidth,
+    archPartHeight: shape.archPartHeight,
+    archPartRelief: shape.archPartRelief,
+    archPartPanes: shape.archPartPanes,
+    archPartArch: shape.archPartArch,
+    archPartOpenPanes: shape.archPartOpenPanes,
+    archPartLightHole: shape.archPartLightHole,
+    archPartHollow: shape.archPartHollow,
+    archPartSmokeDia: shape.archPartSmokeDia,
+    archPartText: shape.archPartText,
+    archPartRoofAngle: shape.archPartRoofAngle,
+    archPartWall: shape.archPartWall,
+    archPartClearance: shape.archPartClearance,
+    archPartBevel: shape.archPartBevel,
+    archPartPose: shape.archPartPose,
+    archPartCutout: shape.archPartCutout,
+    // A building part is joined into one body once the kernel is there (archPartShape.ts).
+    archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
+    pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
     loftTiltX: shape.loftTiltX,
     loftTiltZ: shape.loftTiltZ,
     screwHoleShaft: shape.screwHoleShaft,
@@ -2395,7 +2514,7 @@ export function createShapeObject(
             : relief > 0
               ? createCornerReliefBoxGeometry(width, height, depth, relief)
               : frame
-                ? createBoxFrameGeometry(width, height, depth, frame)
+                ? createBoxFrameWithEndsGeometry(width, height, depth, frame)
                 : new THREE.BoxGeometry(1, 1, 1),
         ),
         shape.imagePlate && !shape.hole ? createImagePlateMaterials(shape, material, onTextureReady) : material,
@@ -2486,6 +2605,8 @@ export function createShapeObject(
         hingeConeSize: shape.hingeConeSize,
         hingeStyle: shape.hingeStyle,
         hingeSnapGrip: shape.hingeSnapGrip,
+        hingeTeardrop: shape.hingeTeardrop,
+        hingePinTight: shape.hingePinTight,
         hingePinDiameter: shape.hingePinDiameter,
         hingeLeafThickness: shape.hingeLeafThickness,
         hingeClearance: shape.hingeClearance,
@@ -2520,6 +2641,7 @@ export function createShapeObject(
         gridfinityPuzzle: shape.gridfinityPuzzle,
         gridfinityPuzzleSides: shape.gridfinityPuzzleSides,
         gridfinityPuzzleFit: shape.gridfinityPuzzleFit,
+        gridfinityStrip: shape.gridfinityStrip,
         gridfinityLabelBack: shape.gridfinityLabelBack,
         gridfinityLabelFront: shape.gridfinityLabelFront,
         gridfinityLabelLeft: shape.gridfinityLabelLeft,
@@ -2602,7 +2724,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({
@@ -2716,6 +2838,9 @@ export function createShapeObject(
         toothSize: shape.toothSize,
         toothWidth: shape.toothWidth,
         centerHoleSize: shape.centerHoleSize,
+        boreForm: shape.boreForm,
+        boreFlat: shape.boreFlat,
+        boreClearance: shape.boreClearance,
         gearType: shape.gearType,
         gearRim: shape.gearRim,
         helixAngle: shape.helixAngle,
@@ -2761,6 +2886,11 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "roundedBox":
+      // Made a frame: the frame's bars, its outer upright corners rounded.
+      if (shapeBoxFrame(shape)) {
+        addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createBoxFrameWithEndsGeometry(width, height, depth, shapeBoxFrame(shape)!, shape.roundedBoxQuality ?? DEFAULT_ROUNDED_BOX_QUALITY)), material, shape);
+        break;
+      }
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createRoundedBoxGeometry({
         width,
         depth,
@@ -2823,6 +2953,13 @@ export function createShapeObject(
       break;
     case "cove":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createCoveGeometry(width, height, depth, shape.coveRadius, shape.coveLand)), material, shape);
+      break;
+    case "archPart":
+      // Drawn as built until the kernel arrives to join its pieces, then built again (the key holds its revision).
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createArchPartGeometry(shape)), material, shape);
+      break;
+    case "pictureFrame":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPictureFrameGeometry(shape)), material, shape);
       break;
     case "icosahedron":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => new THREE.IcosahedronGeometry(size / 2, 1)), material, shape);
@@ -3402,14 +3539,17 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
+  const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
   const skipHeavyImportedEdges = (Boolean(shape.importedMesh) && importedTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)
-    || (shape.kind === "vase" && fittedVaseMesh(shape).triangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT);
+    || (shape.kind === "vase" && fittedVaseMesh(shape).triangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)
+    // A picture frame with a pattern on its outer edge has thousands of stations: no line at each of them.
+    || frameTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT;
   // The setting draws a line on every body, in the colour chosen.
   // "Show holes more clearly" (#662) gives every hole that line too, darker.
-  const allEdgeLines = (edgeLineStyle.enabled || (strongHoles && Boolean(shape.hole))) && importedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT;
+  const allEdgeLines = (edgeLineStyle.enabled || (strongHoles && Boolean(shape.hole))) && importedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && frameTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT;
   if ((group.userData.showEdges || complexEdges || allEdgeLines) && (!skipHeavyImportedEdges || (allEdgeLines && !group.userData.showEdges))) {
     const selectedOutline = Boolean(group.userData.showEdges);
     const selectedRoundedBox = selectedOutline && shape.kind === "box" && Boolean(shape.radius && shape.radius > 0);

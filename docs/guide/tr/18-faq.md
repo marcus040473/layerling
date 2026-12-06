@@ -16,7 +16,7 @@ Ayrıntılar: [Tasarımlarınızın bulunduğu yer](chapter:files-and-saving#whe
 
 ### Tasarımlarım kayboldu. Ne oldu?
 
-Tasarımlar tek bir bilgisayardaki tek bir tarayıcıda bulunur. Sayfa için tarayıcı verileri temizlendiğinde silinirler; ayrıca başka bir tarayıcıda veya başka bir bilgisayarda görünmezler. Mac, iPhone ve iPad'deki Safari, layerling uygulama olarak yüklenmediği sürece ziyaret edilmeyen bir sayfanın verilerini yedi gün sonra siler. Yedeğiniz varsa, başlangıç sayfasındaki {{ui:dashboard.restoreBackup}} tasarımları klasörleri ve resimleriyle birlikte geri getirir. Bir tasarımın kartı hâlâ oradaysa ancak içeriği kaybolmuşsa, layerling onu boş olarak açmaz, böylece üzerine hiçbir şey kaydedilmez; {{ui:dashboard.restoreBackup}} veya {{ui:backups.title}} ile geri getirin.
+Tasarımlar tek bir bilgisayardaki tek bir tarayıcıda bulunur. Sayfa için tarayıcı verileri temizlendiğinde silinirler; ayrıca başka bir tarayıcıda veya başka bir bilgisayarda görünmezler. Mac, iPhone ve iPad'deki Safari, layerling uygulama olarak yüklenmediği sürece ziyaret edilmeyen bir sayfanın verilerini yedi gün sonra siler. Yedeğiniz varsa, başlangıç sayfasındaki {{ui:dashboard.restoreBackup}} tasarımları klasörleri ve resimleriyle birlikte geri getirir. Bir tasarımın kartı hâlâ oradaysa ancak içeriği kaybolmuşsa, layerling onu boş olarak açmaz, böylece üzerine hiçbir şey kaydedilmez; {{ui:dashboard.restoreBackup}} veya {{ui:backups.title}} ile geri getirin. İçeriğini kaybeden tasarımlar varsa {{ui:dashboard.backupAll}} yedeklemeden önce onları sayar ve yedek klasörü olduğu gibi bırakılır; böylece onları hâlâ içeren eski bir yedeğin üzerine yazılmaz.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -55,6 +55,12 @@ Ayrıntılar: [Yedekleme ve aktarma](chapter:files-and-saving#backing-up-and-pas
 O tarayıcıda saklanan tasarımlar ve layerling'in orada tuttuğu önceki sürümler silinir. {{ui:dashboard.backupAll}} ile alınan bir ZIP dosyasına, .lyl dosyalarınıza ve diskinizdeki yedekleme klasörüne dokunulmaz. Önce yedekleyin, sonra temizleyin.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
+
+### Ayarlarım yeni tasarımlarda kalmıyor. Ne yapmalıyım?
+
+Ayarlar penceresindeki değişiklikler açık olan tasarım için geçerlidir. Her yeni tasarımın ve açtığın her STL ya da 3MF dosyasının bunlarla başlaması için ayarlar penceresinin altındaki {{ui:workspace.makeDefault}} düğmesine bas; düğme ardından {{ui:workspace.defaultSaved}} gösterir. Bir şeklin özelliklerindeki {{ui:inspector.saveDefaults}} yalnızca o tür şeklin boyutunu, ayarlarını ve rengini saklar. Bir .lyl dosyası kendi ayarlarını getirir; {{ui:workspace.useMyDefault}} böyle bir tasarıma seninkileri verir. layerling.com'da varsayılan tarayıcının depolama alanında tutulur, bu yüzden tarayıcı verilerini silmek, kapanırken de olsa, onu siler.
+
+Ayrıntılar: [Ayarlar penceresi](chapter:view-and-workplane#ayarlar-penceresi)
 
 ### Daha eski bir duruma nasıl geri dönerim?
 
@@ -184,7 +190,7 @@ Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-desi
 
 ### Depolama alanı neredeyse boş olmasına rağmen tasarım kaydedilmiyor. Ne yapmalıyım?
 
-O halde tarayıcının layerling.com için depolama alanı bozulmuştur: yer olmasına rağmen her yazmayı reddeder ve ne tasarımları silmek ne de güncelleme yapmak işe yarar. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında; bu, yüklü uygulamayı da kapsar), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin.
+O halde tarayıcının layerling.com için depolama alanı bozulmuştur: yer olmasına rağmen her yazmayı reddeder ve ne tasarımları silmek ne de güncelleme yapmak işe yarar. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında; bu, yüklü uygulamayı da kapsar), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -400,6 +406,14 @@ Yatay duran bir deliğin üst kısmının köprülenmesi gerekir ve filament ora
 Daha fazla bilgi: [Gözyaşı damlası delik](chapter:threads-and-mechanics#teardrop-hole)
 
 ## layerling hakkında
+
+### layerling nasıl geliştiriliyor ve maliyeti nedir?
+
+layerling her gün, tam zamanlı olarak, yapay zekâ ajanlarıyla birlikte geliştiriliyor. Bir ajan bir değişiklik yapar, diğer ajanlar onu bağımsız olarak inceler, hata bulmaya çalışır ve test eder, sonra düzeltilmek üzere ilk ajana geri döner. Bu, birçok tur boyunca gider gelir ve her tur uzun sürer, çünkü bir şey yayına çıkmadan önce her adım düzgünce kontrol edilir. Başkalarının layerling'e kattığı modüller de tamamen aynı kontrollerden geçer; kullanıcıların bildirimleri ve pull request'leri de öyle: hepsi üzerinde yapay zekâ çalışır.
+
+layerling ücretsizdir, hesap gerektirmez ve ücretsiz kalacaktır. Ama onu yapmak ücretsiz değil: arkasındaki yapay zekâ ajanları her ay çok para tutuyor ve layerling, aynı zamanda geçimini de sağlaması gereken tam zamanlı bir iş. [Küçük bir bağış](support:) bunların hepsini karşılamaya yardımcı olur: yapay zekâ çalışmasını, sunucuyu ve geliştiricinin zamanını.
+
+Daha fazla bilgi: [Kendiniz çalıştırma](chapter:offline-and-install#running-it-yourself)
 
 ### layerling ücretsiz mi ve onunla tasarladıklarımı satabilir miyim?
 

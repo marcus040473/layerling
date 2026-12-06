@@ -16,7 +16,7 @@ contents: questions
 
 ### 디자인이 사라졌습니다. 어떻게 된 건가요?
 
-디자인은 한 컴퓨터의 한 브라우저 안에 보관됩니다. 해당 페이지의 브라우저 데이터가 삭제되면 디자인도 함께 사라지며, 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. Mac, iPhone, iPad의 Safari는 layerling을 앱으로 설치하지 않은 상태에서 7일 동안 방문하지 않으면 페이지 데이터를 삭제합니다. 백업 파일이 있다면 시작 페이지의 {{ui:dashboard.restoreBackup}} 버튼으로 폴더 및 사진과 함께 디자인을 복원할 수 있습니다. 디자인 카드는 남아 있는데 내용이 사라졌다면, layerling은 그 위에 아무것도 저장되지 않도록 빈 상태로 열지 않습니다. {{ui:dashboard.restoreBackup}} 또는 {{ui:backups.title}}로 되돌리세요.
+디자인은 한 컴퓨터의 한 브라우저 안에 보관됩니다. 해당 페이지의 브라우저 데이터가 삭제되면 디자인도 함께 사라지며, 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. Mac, iPhone, iPad의 Safari는 layerling을 앱으로 설치하지 않은 상태에서 7일 동안 방문하지 않으면 페이지 데이터를 삭제합니다. 백업 파일이 있다면 시작 페이지의 {{ui:dashboard.restoreBackup}} 버튼으로 폴더 및 사진과 함께 디자인을 복원할 수 있습니다. 디자인 카드는 남아 있는데 내용이 사라졌다면, layerling은 그 위에 아무것도 저장되지 않도록 빈 상태로 열지 않습니다. {{ui:dashboard.restoreBackup}} 또는 {{ui:backups.title}}로 되돌리세요. 내용을 잃은 디자인이 있으면 {{ui:dashboard.backupAll}}가 백업 전에 그 디자인들을 알려 주고, 백업 폴더는 그대로 두어 그것들이 아직 들어 있는 이전 백업을 덮어쓰지 않습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -55,6 +55,12 @@ layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창�
 해당 브라우저에 저장된 디자인과 layerling이 그 안에 보관하던 이전 버전이 모두 삭제됩니다. {{ui:dashboard.backupAll}} 버튼으로 만든 ZIP 파일, .lyl 파일, 디스크에 저장한 백업 폴더는 영향을 받지 않습니다. 데이터를 지우기 전에 먼저 백업하세요.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
+
+### 내 설정이 새 디자인에 유지되지 않습니다. 어떻게 하나요?
+
+설정 창의 변경 사항은 열려 있는 디자인에 적용됩니다. 모든 새 디자인과 여는 모든 STL 또는 3MF 파일이 그 설정으로 시작하게 하려면 설정 창 아래쪽의 {{ui:workspace.makeDefault}}을 누르세요. 그러면 버튼에 {{ui:workspace.defaultSaved}}이 표시됩니다. 도형 속성의 {{ui:inspector.saveDefaults}}은 그 종류 도형의 크기, 설정, 색상만 저장합니다. .lyl 파일은 자체 설정을 가져옵니다. {{ui:workspace.useMyDefault}}을 누르면 그런 디자인에 내 설정이 적용됩니다. layerling.com에서는 기본값이 브라우저 저장소에 보관되므로 브라우저 데이터를 지우면(닫을 때 지우는 경우도 포함) 사라집니다.
+
+자세히 보기: [설정 창](chapter:view-and-workplane#the-settings-window)
 
 ### 이전 상태로 돌아가려면 어떻게 하나요?
 
@@ -184,7 +190,7 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 
 ### 저장 공간이 거의 비어 있는데도 디자인이 저장되지 않습니다. 어떻게 해야 하나요?
 
-layerling.com에 대한 브라우저 저장소가 손상된 상태입니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요.
+layerling.com에 대한 브라우저 저장소가 손상된 상태입니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -400,6 +406,14 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 자세히 보기: [물방울 구멍](chapter:threads-and-mechanics#teardrop-hole)
 
 ## layerling 소개
+
+### layerling은 어떻게 만들어지고, 비용은 얼마인가요?
+
+layerling은 매일 풀타임으로 AI 에이전트와 함께 개발됩니다. 한 에이전트가 변경 사항을 만들면 다른 에이전트들이 독립적으로 살펴보고, 실수를 찾고 테스트한 다음, 처음 에이전트에게 돌려보내 고치게 합니다. 이 과정이 여러 차례 오가고 한 차례마다 시간이 많이 걸립니다. 무언가를 내보내기 전에 모든 단계를 제대로 확인하기 때문입니다. 다른 사람이 layerling에 기여한 모듈도 똑같은 확인을 거치고, 사용자의 신고와 풀 리퀘스트도 마찬가지입니다. 이 모든 일을 AI가 처리합니다.
+
+layerling은 무료이고, 계정이 필요 없으며, 앞으로도 무료로 남습니다. 다만 만드는 데는 돈이 듭니다. 뒤에서 일하는 AI 에이전트에 매달 많은 비용이 들고, layerling은 생계도 꾸려야 하는 풀타임 일이기 때문입니다. [작은 후원](support:)이 AI 작업, 서버, 개발자의 시간까지 모든 비용을 감당하는 데 도움이 됩니다.
+
+자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
 ### layerling은 무료인가요? 이 프로그램으로 디자인한 것을 판매해도 되나요?
 

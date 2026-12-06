@@ -27,6 +27,8 @@ export const GUIDE_CHAPTERS = {
   offline: { de: "offline-und-installieren", en: "offline-and-install", nl: "offline-en-installeren", ru: "offline-and-install", cs: "offline-and-install", sl: "offline-in-namestitev", hu: "offline-and-install", es: "offline-and-install" },
   // Frequent questions, each answered in a few sentences with the way into the chapters.
   faq: { de: "haeufige-fragen", en: "faq", cs: "faq", es: "faq", hu: "faq", nl: "veelgestelde-vragen", ru: "faq", sl: "pogosta-vprasanja" },
+  // Everything layerling can do in one list; the start page and the README link to it.
+  features: { de: "alles-auf-einen-blick", en: "features", nl: "alles-in-een-oogopslag", ru: "features", cs: "features" },
 } as const satisfies Record<string, { en: string } & Partial<Record<Language, string>>>;
 
 export type GuideChapter = keyof typeof GUIDE_CHAPTERS;
@@ -97,7 +99,9 @@ export const GUIDE_SECTIONS = {
   loft: { chapter: "threads", "pt-br": "transicao", de: "uebergang", en: "loft", nl: "loft", ru: "perekhod", cs: "propojeni-profilu", sl: "prehod", hu: "atmenet", es: "recubrimiento", sv: "loft" },
   vase: { chapter: "shapes", "pt-br": "um-vaso", de: "eine-vase", en: "a-vase", nl: "een-vaas", fr: "un-vase", ru: "vaza", cs: "vaza", sl: "vaza", es: "un-jarron", sv: "en-vas" },
   patties: { chapter: "shapes", "pt-br": "patties-uma-placa-com-padrao", de: "patties-eine-musterplatte", en: "patties-a-pattern-plate", nl: "patties-een-patroonplaat", fr: "patties-une-plaque-a-motif", ru: "patties-plastina-s-uzorom", cs: "patties-deska-se-vzorem", sl: "patties-plosca-z-vzorcem", es: "patties-una-placa-con-patron", sv: "patties-en-moensterplatta" },
-  skadis: { chapter: "threads", "pt-br": "ikea-skadis", de: "ikea-skadis", en: "ikea-skadis", nl: "ikea-skadis", ru: "ikea-skadis", cs: "ikea-skadis", sl: "ikea-skadis", hu: "ikea-skadis", es: "ikea-skadis", sv: "ikea-skadis" },
+  // The heading is "Wall-System" in every language.
+  pictureFrame: { chapter: "shapes", en: "a-picture-frame", cs: "ramecek-na-obrazky", da: "en-billedramme", de: "ein-bilderrahmen", es: "un-marco-de-fotos", fi: "kuvakehys", fr: "un-cadre-photo", hu: "egy-kepkeret", it: "una-cornice", ms: "bingkai-gambar", nb: "en-bilderamme", nl: "een-fotolijst", pl: "ramka-na-zdjecie", "pt-br": "um-porta-retrato", "pt-pt": "uma-moldura", ro: "o-rama-foto", ru: "ramka-dlya-foto", sl: "okvir-za-sliko", sv: "en-tavelram", tr: "bir-resim-cercevesi" },
+  skadis: { chapter: "threads", "pt-br": "wall-system", de: "wall-system", en: "wall-system", nl: "wall-system", ru: "wall-system", cs: "wall-system", sl: "wall-system", hu: "wall-system", es: "wall-system", sv: "wall-system" },
   gridfinity: { chapter: "threads", "pt-br": "gridfinity", de: "gridfinity", en: "gridfinity", nl: "gridfinity", ru: "gridfinity", cs: "gridfinity", sl: "gridfinity", hu: "gridfinity", es: "gridfinity", sv: "gridfinity" },
   hinge: { chapter: "threads", "pt-br": "dobradica", de: "scharnier", en: "hinge", nl: "scharnier", ru: "petlya", cs: "pant", sl: "tecaj", hu: "zsaner", es: "bisagra", sv: "gangjaern" },
   flexi: { chapter: "threads", "pt-br": "articulacoes-flexi", de: "flexi-gelenke", en: "flexi-joints", nl: "flexi-scharnieren", ru: "fleksi-sharniry", cs: "flexi-klouby", sl: "flexi-zgibi", hu: "flexi-csuklok", es: "articulaciones-flexi", fr: "articulations-flexi", sv: "flexileder" },
@@ -109,6 +113,8 @@ export const GUIDE_SECTIONS = {
   ribs: { chapter: "threads", "pt-br": "nervuras", de: "rippen", en: "ribs", nl: "ribben", fr: "nervures", ru: "rebra", cs: "zebra", sl: "rebra", da: "ribber", hu: "bordak", es: "nervios", it: "nervature", pl: "zebra", ar: "ribs", sv: "ribbor" },
   teardrop: { chapter: "threads", "pt-br": "furo-em-gota", de: "tropfenbohrung", en: "teardrop-hole", nl: "druppelgat", ru: "kaplevidnoe-otverstie", cs: "kapkovity-otvor", sl: "kapljicna-izvrtina", hu: "csepp-alaku-lyuk", es: "orificio-en-lagrima", sv: "dropphal" },
   ports: { chapter: "threads", "pt-br": "aberturas-de-conector", de: "anschlussoeffnungen", en: "port-openings", nl: "aansluitopeningen", ru: "otverstiya-pod-razemy", cs: "otvory-pro-konektory", sl: "odprtine-za-prikljucke", hu: "csatlakozonyilasok", es: "aberturas-para-conectores", fr: "ouvertures-de-connecteur", it: "aperture-per-connettori", pl: "otwory-na-zlacza", da: "stikabninger", ar: "port-openings", sv: "portoeppningar" },
+  // The tool insert stands beside Gridfinity in the library and has its own section after it.
+  toolInsert: { chapter: "threads", "pt-br": "organizador-de-ferramentas", fi: "tyoekalusisaeosa", nb: "verkt-yinnsats", ro: "insertie-pentru-scule", ar: "tool-insert", cs: "vlozka-na-naradi", da: "v-rkt-jsindsats", de: "werkzeugeinlage", en: "tool-insert", es: "organizador-de-herramientas", fr: "range-outils", hu: "szerszambetet", it: "inserto-per-attrezzi", nl: "gereedschapsinleg", pl: "wkladka-na-narzedzia", ru: "vstavka-dlya-instrumentov", sl: "vlozek-za-orodje", sv: "verktygsinsats" },
   sbcBoard: { chapter: "threads", "pt-br": "placas-sbc", de: "sbc-platinen", en: "sbc-boards", nl: "sbc-borden", ru: "platy-sbc", cs: "desky-sbc", hu: "sbc-lapok", es: "placas-sbc", sv: "sbc-kort" },
   screwHoles: { chapter: "threads", "pt-br": "rebaixo-e-escareado", de: "stufen-und-senkbohrung", en: "counterbore-and-countersink", nl: "verzinkboring-en-verzinking", ru: "tsekovka-i-zenkovka", cs: "valcove-a-kuzelove-zahloubeni", sl: "stopnicasta-in-udirna-izvrtina", hu: "hengeres-es-kupos-suellyesztes", es: "escariado-y-avellanado", sv: "planfoersaenkning-och-foersaenkning" },
   ruler: { chapter: "measuring", "pt-br": "a-regua", de: "das-lineal", en: "the-ruler", nl: "de-liniaal", ru: "lineyka", cs: "pravitko", sl: "ravnilo", hu: "a-vonalzo", es: "la-regla", sv: "linjalen" },
@@ -256,6 +262,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "vase";
     case "patties":
       return "patties";
+    case "pictureFrame":
+      return "pictureFrame";
     case "honeycomb":
       // No longer a shape of its own: the hole pattern tool took its place (#223).
       return "holePattern";

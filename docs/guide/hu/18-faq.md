@@ -16,7 +16,7 @@ Bővebben: [Hol vannak a terveid](chapter:files-and-saving#hol-vannak-a-terveid)
 
 ### Eltűntek a terveim. Mi történt?
 
-A tervek egy számítógép egyetlen böngészőjében vannak. Eltűnnek, ha a böngészőben törölték az oldal adatait, és másik böngészőben vagy másik számítógépen nem jelennek meg. A Safari Macen, iPhone-on és iPaden hét látogatás nélküli nap után törli egy oldal adatait, kivéve, ha a layerling alkalmazásként van telepítve. Ha van biztonsági mentésed, a kezdőlapon a {{ui:dashboard.restoreBackup}} visszahozza a terveket a mappáikkal és képeikkel együtt. Ha egy terv kártyája még megvan, de a tartalma eltűnt, a layerling nem nyitja meg üresen, így semmi sem mentődik rá; hozza vissza a(z) {{ui:dashboard.restoreBackup}} vagy a(z) {{ui:backups.title}} segítségével.
+A tervek egy számítógép egyetlen böngészőjében vannak. Eltűnnek, ha a böngészőben törölték az oldal adatait, és másik böngészőben vagy másik számítógépen nem jelennek meg. A Safari Macen, iPhone-on és iPaden hét látogatás nélküli nap után törli egy oldal adatait, kivéve, ha a layerling alkalmazásként van telepítve. Ha van biztonsági mentésed, a kezdőlapon a {{ui:dashboard.restoreBackup}} visszahozza a terveket a mappáikkal és képeikkel együtt. Ha egy terv kártyája még megvan, de a tartalma eltűnt, a layerling nem nyitja meg üresen, így semmi sem mentődik rá; hozza vissza a(z) {{ui:dashboard.restoreBackup}} vagy a(z) {{ui:backups.title}} segítségével. Ha tervek elvesztették a tartalmukat, a(z) {{ui:dashboard.backupAll}} mentés előtt felsorolja őket, a biztonsági mentések mappája pedig változatlan marad, hogy egy régebbi mentés, amely még tartalmazza őket, ne íródjon felül.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -55,6 +55,12 @@ Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#bizto
 Az abban a böngészőben tárolt tervek törlődnek, és azok a korábbi változatok is, amelyeket a layerling ott őrzött. A {{ui:dashboard.backupAll}} által készített ZIP, a .lyl-fájljaid és a lemezeden lévő mentési mappa érintetlen marad. Először ments, aztán törölj.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
+
+### A beállításaim nem maradnak meg az új terveknél. Mit tegyek?
+
+A beállítások ablakában tett változtatások a nyitott tervre vonatkoznak. Hogy minden új terv és minden megnyitott STL- vagy 3MF-fájl ezekkel induljon, nyomd meg a beállítások ablakának alján a {{ui:workspace.makeDefault}} gombot; ezután a gomb ezt mutatja: {{ui:workspace.defaultSaved}}. Egy forma tulajdonságainál a {{ui:inspector.saveDefaults}} csak az adott formafajta méretét, beállításait és színét jegyzi meg. Egy .lyl-fájl a saját beállításait hozza; a {{ui:workspace.useMyDefault}} az ilyen tervnek a tiédet adja. A layerling.com-on az alapértelmezés a böngésző tárhelyén van, ezért a böngészőadatok törlése, bezáráskor is, eltünteti.
+
+Bővebben: [A beállítások ablaka](chapter:view-and-workplane#a-beallitasok-ablaka)
 
 ### Hogyan térhetek vissza egy korábbi állapothoz?
 
@@ -184,7 +190,7 @@ Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-te
 
 ### Nem mentődik a terv, pedig a tárhely szinte üres. Mit tegyek?
 
-Ilyenkor a böngésző tárhelye a layerling.com számára megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen.
+Ilyenkor a böngésző tárhelye a layerling.com számára megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen. A piros üzenet a jobb felső nyíllal kis sávvá hajtható össze, és a címsoránál fogva áthelyezhető.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -400,6 +406,14 @@ A vízszintes lyukat felül át kell hidalni, és ott a filament belóg. A felü
 Bővebben: [Csepp alakú lyuk](chapter:threads-and-mechanics#csepp-alaku-lyuk)
 
 ## A layerlingről
+
+### Hogyan készül a layerling, és mennyibe kerül?
+
+A layerlinget teljes munkaidőben fejlesztik, minden nap, MI-ügynökökkel együtt. Az egyik ügynök elkészít egy módosítást, más ügynökök függetlenül megnézik, hibákat keresnek benne és tesztelik, majd visszakerül az elsőhöz javításra. Ez sok körön át megy oda-vissza, és minden kör sokáig tart, mert minden lépést alaposan ellenőriznek, mielőtt bármi kikerülne. A layerlingbe mások által készített modulok pontosan ugyanezeken az ellenőrzéseken mennek át, ahogy a felhasználók hibabejelentései és pull requestjei is: az MI mindezen dolgozik.
+
+A layerling ingyenes, nem kér fiókot, és ingyenes is marad. Elkészíteni viszont nem ingyen lehet: a mögötte álló MI-ügynökök havonta sok pénzbe kerülnek, és a layerling teljes munkaidős munka, amelyből a fejlesztőnek meg is kell élnie. Egy [kis adomány](support:) segít mindezt kifizetni: az MI munkáját, a szervert és a fejlesztő idejét.
+
+Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
 ### Ingyenes a layerling, és eladhatom, amit benne tervezek?
 

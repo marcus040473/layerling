@@ -16,7 +16,7 @@ Mer: [Var dina designer bor](chapter:files-and-saving#var-dina-designer-bor)
 
 ### Mina designer är borta. Vad har hänt?
 
-Designer finns i en webbläsare på en dator. De är borta om webbläsarens data för sidan har rensats, och de syns inte i en annan webbläsare eller på en annan dator. Safari på Mac, iPhone och iPad raderar en sidas data efter sju dagar utan besök, om inte layerling är installerat som app. Har du en säkerhetskopia hämtar {{ui:dashboard.restoreBackup}} på startsidan tillbaka designerna, med deras mappar och bilder. Om ett designs kort finns kvar men innehållet är borta öppnar layerling det inte tomt, så att inget sparas över det; hämta tillbaka det med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}.
+Designer finns i en webbläsare på en dator. De är borta om webbläsarens data för sidan har rensats, och de syns inte i en annan webbläsare eller på en annan dator. Safari på Mac, iPhone och iPad raderar en sidas data efter sju dagar utan besök, om inte layerling är installerat som app. Har du en säkerhetskopia hämtar {{ui:dashboard.restoreBackup}} på startsidan tillbaka designerna, med deras mappar och bilder. Om ett designs kort finns kvar men innehållet är borta öppnar layerling det inte tomt, så att inget sparas över det; hämta tillbaka det med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har designer förlorat sitt innehåll nämner {{ui:dashboard.backupAll}} dem före säkerhetskopieringen, och säkerhetskopiemappen lämnas som den är, så att en äldre säkerhetskopia som fortfarande har dem inte skrivs över.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -55,6 +55,12 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och
 Designerna som finns i den webbläsaren tas bort, och även de tidigare versioner som layerling sparade där. En ZIP-fil från {{ui:dashboard.backupAll}}, dina .lyl-filer och en säkerhetskopieringsmapp på din hårddisk påverkas inte. Säkerhetskopiera först och rensa sedan.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
+
+### Mina inställningar följer inte med till nya designer. Vad gör jag?
+
+Ändringar i inställningsfönstret gäller designen som är öppen. För att varje ny design, och varje STL- eller 3MF-fil du öppnar, ska börja med dem trycker du på {{ui:workspace.makeDefault}} längst ner i inställningsfönstret; knappen visar sedan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} i en forms egenskaper sparar bara storlek, inställningar och färg för den sortens form. En .lyl-fil har med sig sina egna inställningar; {{ui:workspace.useMyDefault}} ger en sådan design dina. På layerling.com ligger standarden i webbläsarens lagring, så om webbläsarens data rensas, även när den stängs, försvinner den.
+
+Mer: [Inställningsfönstret](chapter:view-and-workplane#instaellningsfoenstret)
 
 ### Hur kommer jag tillbaka till ett tidigare läge?
 
@@ -184,7 +190,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken.
+Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -400,6 +406,14 @@ Ett liggande hål måste överbryggas upptill, och där hänger filamentet ned. 
 Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
 
 ## Om layerling
+
+### Hur byggs layerling, och vad kostar det?
+
+layerling utvecklas på heltid, varje dag, tillsammans med AI-agenter. En agent bygger en ändring, andra agenter granskar den oberoende av varandra, försöker hitta fel och testar den, och sedan går den tillbaka till den första för att rättas. Det går fram och tillbaka genom många varv, och varje varv tar lång tid, eftersom varje steg kontrolleras ordentligt innan något går ut. Moduler som andra har bidragit med till layerling går igenom exakt samma kontroller, och det gör även rapporter och pull requests från användare: AI:n arbetar med allt detta.
+
+layerling är gratis, kräver inget konto och kommer att förbli gratis. Att göra det är däremot inte gratis: AI-agenterna bakom kostar mycket pengar varje månad, och layerling är ett heltidsjobb som också måste gå att leva på. En [liten donation](support:) hjälper till att betala för allt detta: AI-arbetet, servern och utvecklarens tid.
+
+Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
 ### Är layerling gratis, och får jag sälja det jag designar med det?
 

@@ -3,7 +3,7 @@ import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
-import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual } from "@/lib/bentTubeGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
@@ -12,6 +12,7 @@ import { pattiesSettingsEqual } from "@/lib/pattiesPattern";
 import { torusTubeRatio } from "@/lib/torusShape";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
+import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
@@ -647,6 +648,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     // The GridFlock puzzle's sides as the geometry reads them, its fit 0 to 1.
     if (next.gridfinityPuzzleSides !== undefined) next.gridfinityPuzzleSides = normalizeGridfinityPuzzleSides(next.gridfinityPuzzleSides);
     if (typeof next.gridfinityPuzzleFit === "number") next.gridfinityPuzzleFit = gridfinityPuzzleFit(next);
+    // A padding strip's joins as the geometry reads them (Discussion #2236), on a baseplate alone.
+    if (next.gridfinityStrip !== undefined) next.gridfinityStrip = normalizeGridfinityType(next.gridfinityType) === "baseplate" ? normalizeGridfinityStrip(next.gridfinityStrip) : undefined;
     if (typeof next.gridfinityOverhangChamfer === "number") next.gridfinityOverhangChamfer = Number.isFinite(next.gridfinityOverhangChamfer) ? Math.max(0, Math.round(next.gridfinityOverhangChamfer * 100) / 100) : 0;
     const footprint = gridfinityFootprintPatch(next);
     Object.assign(next, footprint);
@@ -836,6 +839,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.toothSize === b.toothSize &&
     a.toothWidth === b.toothWidth &&
     a.centerHoleSize === b.centerHoleSize &&
+    a.boreForm === b.boreForm &&
+    a.boreFlat === b.boreFlat &&
+    a.boreClearance === b.boreClearance &&
     a.hirthSteepFlank === b.hirthSteepFlank &&
     a.hirthReverse === b.hirthReverse &&
     pattiesSettingsEqual(a.patties, b.patties) &&
@@ -914,6 +920,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hingeStyle === b.hingeStyle &&
     a.hingeConeSize === b.hingeConeSize &&
     a.hingeSnapGrip === b.hingeSnapGrip &&
+    a.hingeTeardrop === b.hingeTeardrop &&
+    a.hingePinTight === b.hingePinTight &&
     a.hingePinDiameter === b.hingePinDiameter &&
     a.hingeLeafThickness === b.hingeLeafThickness &&
     a.hingeClearance === b.hingeClearance &&
@@ -939,6 +947,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityPuzzle === b.gridfinityPuzzle &&
     (a.gridfinityPuzzleSides === undefined) === (b.gridfinityPuzzleSides === undefined) && (a.gridfinityPuzzleSides ?? []).join() === (b.gridfinityPuzzleSides ?? []).join() &&
     a.gridfinityPuzzleFit === b.gridfinityPuzzleFit &&
+    gridfinityStripsEqual(a.gridfinityStrip, b.gridfinityStrip) &&
     a.gridfinityClipCount === b.gridfinityClipCount &&
     a.gridfinitySwallowtailClearance === b.gridfinitySwallowtailClearance &&
     a.gridfinitySwallowtailCorners === b.gridfinitySwallowtailCorners &&
@@ -1007,6 +1016,29 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.dovetailNeckWidth === b.dovetailNeckWidth &&
     a.dovetailClearance === b.dovetailClearance &&
     a.skadisClearance === b.skadisClearance &&
+    a.skadisFillet === b.skadisFillet &&
+    a.skadisRound === b.skadisRound &&
+    a.skadisHookStyle === b.skadisHookStyle &&
+    a.skadisArm === b.skadisArm &&
+    a.skadisArmThickness === b.skadisArmThickness &&
+    a.skadisTip === b.skadisTip &&
+    a.skadisOpening === b.skadisOpening &&
+    a.skadisForkGap === b.skadisForkGap &&
+    a.skadisPart === b.skadisPart &&
+    a.skadisWall === b.skadisWall &&
+    a.skadisFloor === b.skadisFloor &&
+    a.skadisCornerRadius === b.skadisCornerRadius &&
+    a.skadisBoard === b.skadisBoard &&
+    a.skadisScrewHoles === b.skadisScrewHoles &&
+    a.skadisLabel === b.skadisLabel &&
+    a.skadisLabelWidth === b.skadisLabelWidth &&
+    a.skadisLabelHeight === b.skadisLabelHeight &&
+    a.skadisLabelThickness === b.skadisLabelThickness &&
+    a.skadisNotchLeft === b.skadisNotchLeft &&
+    a.skadisNotchFront === b.skadisNotchFront &&
+    a.skadisNotchRight === b.skadisNotchRight &&
+    a.skadisNotchWidth === b.skadisNotchWidth &&
+    a.skadisNotchDepth === b.skadisNotchDepth &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
     a.loftBottomOutline === b.loftBottomOutline &&
@@ -1031,6 +1063,25 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.slotEndRatio === b.slotEndRatio &&
     a.coveRadius === b.coveRadius &&
     a.coveLand === b.coveLand &&
+    a.archPartModel === b.archPartModel &&
+    a.archPartWidth === b.archPartWidth &&
+    a.archPartHeight === b.archPartHeight &&
+    a.archPartRelief === b.archPartRelief &&
+    a.archPartPanes === b.archPartPanes &&
+    a.archPartArch === b.archPartArch &&
+    a.archPartOpenPanes === b.archPartOpenPanes &&
+    a.archPartLightHole === b.archPartLightHole &&
+    a.archPartHollow === b.archPartHollow &&
+    a.archPartSmokeDia === b.archPartSmokeDia &&
+    a.archPartText === b.archPartText &&
+    a.archPartRoofAngle === b.archPartRoofAngle &&
+    a.archPartWall === b.archPartWall &&
+    a.archPartClearance === b.archPartClearance &&
+    a.archPartBevel === b.archPartBevel &&
+    a.archPartPose === b.archPartPose &&
+    a.archPartCutout === b.archPartCutout &&
+    a.archPartSmoothTexture === b.archPartSmoothTexture &&
+    pictureFrameSettingsEqual(a.pictureFrame, b.pictureFrame) &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&
@@ -1039,6 +1090,12 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.boxFrameX === b.boxFrameX &&
     a.boxFrameY === b.boxFrameY &&
     a.boxFrameZ === b.boxFrameZ &&
+    a.boxFrameInnerOwn === b.boxFrameInnerOwn &&
+    a.boxFrameInnerRadius === b.boxFrameInnerRadius &&
+    a.boxFrameInnerEach === b.boxFrameInnerEach &&
+    a.boxFrameInnerTop === b.boxFrameInnerTop &&
+    a.boxFrameInnerFront === b.boxFrameInnerFront &&
+    a.boxFrameInnerSide === b.boxFrameInnerSide &&
     a.torusHollow === b.torusHollow &&
     a.torusWall === b.torusWall &&
     a.loftTiltX === b.loftTiltX &&
@@ -1149,6 +1206,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     Boolean(a.shapeLocked) === Boolean(b.shapeLocked) &&
     a.hidden === b.hidden &&
     a.transparent === b.transparent &&
+    JSON.stringify(a.pinnedSizes ?? null) === JSON.stringify(b.pinnedSizes ?? null) &&
     a.finish === b.finish
   );
 }

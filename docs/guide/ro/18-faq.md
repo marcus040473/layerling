@@ -16,7 +16,7 @@ Mai mult: [Unde se află proiectele tale](chapter:files-and-saving#where-your-de
 
 ### Proiectele mele au dispărut. Ce s-a întâmplat?
 
-Proiectele se află într-un singur browser, pe un singur calculator. Ele dispar când datele browserului pentru pagină au fost șterse și nu apar în alt browser sau pe alt calculator. Safari pe Mac, iPhone și iPad șterge datele unei pagini după șapte zile fără vreo vizită, dacă layerling nu este instalat ca aplicație. Dacă ai o copie de siguranță, {{ui:dashboard.restoreBackup}} din pagina de start readuce proiectele, cu dosarele și imaginile lor. Dacă fișa unui design este încă acolo, dar conținutul a dispărut, layerling nu îl deschide gol, ca să nu se salveze nimic peste el; adu-l înapoi cu {{ui:dashboard.restoreBackup}} sau {{ui:backups.title}}.
+Proiectele se află într-un singur browser, pe un singur calculator. Ele dispar când datele browserului pentru pagină au fost șterse și nu apar în alt browser sau pe alt calculator. Safari pe Mac, iPhone și iPad șterge datele unei pagini după șapte zile fără vreo vizită, dacă layerling nu este instalat ca aplicație. Dacă ai o copie de siguranță, {{ui:dashboard.restoreBackup}} din pagina de start readuce proiectele, cu dosarele și imaginile lor. Dacă fișa unui design este încă acolo, dar conținutul a dispărut, layerling nu îl deschide gol, ca să nu se salveze nimic peste el; adu-l înapoi cu {{ui:dashboard.restoreBackup}} sau {{ui:backups.title}}. Dacă unele proiecte și-au pierdut conținutul, {{ui:dashboard.backupAll}} le numește înainte de copiere, iar dosarul de copii rămâne cum este, ca o copie mai veche care încă le conține să nu fie suprascrisă.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
@@ -55,6 +55,12 @@ Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backin
 Proiectele stocate în acel browser sunt șterse, la fel și versiunile anterioare păstrate acolo de layerling. Un ZIP de la {{ui:dashboard.backupAll}}, fișierele tale .lyl și un dosar de copii de siguranță de pe disc nu sunt afectate. Fă mai întâi o copie de siguranță, apoi șterge.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
+
+### Setările mele nu rămân pentru proiectele noi. Ce fac?
+
+Modificările din fereastra de setări se aplică proiectului deschis. Ca fiecare proiect nou și fiecare fișier STL sau 3MF pe care îl deschizi să înceapă cu ele, apasă {{ui:workspace.makeDefault}} jos în fereastra de setări; butonul arată apoi {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} din proprietățile unei forme păstrează doar mărimea, setările și culoarea acelui tip de formă. Un fișier .lyl își aduce propriile setări; {{ui:workspace.useMyDefault}} îi dă unui astfel de proiect setările tale. Pe layerling.com implicitul stă în stocarea browserului, așa că ștergerea datelor browserului, și la închidere, îl elimină.
+
+Mai mult: [Fereastra de setări](chapter:view-and-workplane#fereastra-de-setari)
 
 ### Cum mă întorc la o stare anterioară?
 
@@ -184,7 +190,7 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 ### Proiectul nu se salvează, deși spațiul de stocare este aproape gol. Ce fac?
 
-Atunci spațiul de stocare al browserului pentru layerling.com este deteriorat: refuză orice scriere, deși există loc, și nici ștergerea proiectelor, nici o actualizare nu ajută. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`; asta acoperă și aplicația instalată), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc.
+Atunci spațiul de stocare al browserului pentru layerling.com este deteriorat: refuză orice scriere, deși există loc, și nici ștergerea proiectelor, nici o actualizare nu ajută. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`; asta acoperă și aplicația instalată), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc. Mesajul roșu poate fi restrâns într-o bandă mică cu săgeata din dreapta sus și mutat de bara sa de titlu.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
@@ -400,6 +406,14 @@ O gaură așezată orizontal trebuie acoperită printr-un pod la partea de sus, 
 Mai mult: [Gaura în formă de picătură](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Despre layerling
+
+### Cum este construit layerling și cât costă?
+
+layerling este dezvoltat cu normă întreagă, în fiecare zi, împreună cu agenți AI. Un agent construiește o modificare, alți agenți o privesc independent, încearcă să găsească greșeli și o testează, apoi ea se întoarce la primul ca să fie corectată. Asta se repetă prin multe runde, iar fiecare rundă durează mult, pentru că fiecare pas este verificat temeinic înainte să iasă ceva. Modulele pe care alții le-au adus în layerling trec prin exact aceleași verificări, la fel și rapoartele și pull requests ale utilizatorilor: AI-ul lucrează la toate acestea.
+
+layerling este gratuit, nu cere cont și va rămâne gratuit. Dar a-l face nu este gratuit: agenții AI din spatele lui costă foarte mulți bani în fiecare lună, iar layerling este o muncă cu normă întreagă, care trebuie să aducă și un trai. O [mică donație](support:) ajută să se plătească toate acestea: munca AI-ului, serverul și timpul dezvoltatorului.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
 
 ### Este layerling gratuit și pot vinde ce proiectez cu el?
 

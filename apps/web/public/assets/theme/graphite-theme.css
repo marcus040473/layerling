@@ -282,13 +282,18 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .dashboard-trademark {
   box-shadow: 0 8px 24px rgba(44, 44, 44, 0.12), 0 2px 6px rgba(44, 44, 44, 0.06);
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .language-menu-footer {
+  background: inherit;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .theme-dropdown-item {
   color: #555555;
   background: transparent;
   border: 0;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .theme-dropdown-item:hover,
+:where(html[data-theme="dark"][data-palette="graphite"]) .theme-dropdown-item:not(:disabled):hover,
 :where(html[data-theme="dark"][data-palette="graphite"]) .theme-dropdown-item:focus-visible {
   color: #2d2d2d;
   background: #ebebeb;
@@ -8001,7 +8006,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .theme-dropdown-item {
   color: #b3b3b3;
 }
 
-html[data-theme="dark"]:where([data-palette="graphite"]) .theme-dropdown-item:hover,
+html[data-theme="dark"]:where([data-palette="graphite"]) .theme-dropdown-item:not(:disabled):hover,
 html[data-theme="dark"]:where([data-palette="graphite"]) .theme-dropdown-item:focus-visible {
   color: #ededed;
   background: #2e2e2e;
@@ -8520,6 +8525,20 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .export-holes-only-warn
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .unsaved-design-banner .unsaved-design-fold {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .unsaved-design-banner .unsaved-design-fold:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .unsaved-design-banner .unsaved-design-fold:focus-visible {
+  outline: 2px solid #fff;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .unsaved-design-banner .unsaved-design-actions {
   border-top: 1px solid rgba(255, 255, 255, 0.35);
 }
@@ -8964,6 +8983,51 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .top-action-body .icon-
 html[data-theme="dark"]:where([data-palette="graphite"]) .qr-code-text small.qr-code-warning,
 html[data-theme="dark"]:where([data-palette="graphite"]) .qr-code-panel small.qr-code-warning {
   color: #ff8a70;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-paper select {
+  color: #3f3f3f;
+  background: #fff;
+  border: 1px solid #e1e1e1;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-sheet-edge {
+  fill: rgba(208, 114, 16, 0.12);
+  stroke: #d07210;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-corner {
+  fill: rgba(255, 255, 255, 0.55);
+  stroke: #d07210;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-ground {
+  fill: #fff;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-edge {
+  fill: none;
+  stroke: #2f6fb3;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-pocket {
+  fill: rgba(208, 114, 16, 0.22);
+  stroke: #d07210;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-grip {
+  fill: rgba(47, 111, 179, 0.3);
+  stroke: #2f6fb3;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-insert-panel .tool-insert-size {
+  color: var(--foreground);
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .tool-insert-paper select {
+  color: #cbcbcb;
+  background: #2d2d2d;
+  border-color: #4d4d4d;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .new-version-notice {

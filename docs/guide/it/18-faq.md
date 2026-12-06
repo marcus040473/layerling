@@ -16,7 +16,7 @@ Per saperne di più: [Dove si trovano i progetti](chapter:files-and-saving#dove-
 
 ### I miei progetti sono spariti. Che cosa è successo?
 
-I progetti si trovano in un solo browser su un solo computer. Spariscono se sono stati cancellati i dati che il browser conservava per la pagina, e non compaiono in un altro browser o su un altro computer. Safari su Mac, iPhone e iPad elimina i dati di una pagina dopo sette giorni senza visite, a meno che layerling non sia installato come app. Se hai un backup, {{ui:dashboard.restoreBackup}} nella pagina iniziale riporta i progetti, con le loro cartelle e immagini. Se la scheda di un progetto c'è ancora ma il suo contenuto è sparito, layerling non lo apre vuoto, così sopra non viene salvato nulla; recuperalo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}.
+I progetti si trovano in un solo browser su un solo computer. Spariscono se sono stati cancellati i dati che il browser conservava per la pagina, e non compaiono in un altro browser o su un altro computer. Safari su Mac, iPhone e iPad elimina i dati di una pagina dopo sette giorni senza visite, a meno che layerling non sia installato come app. Se hai un backup, {{ui:dashboard.restoreBackup}} nella pagina iniziale riporta i progetti, con le loro cartelle e immagini. Se la scheda di un progetto c'è ancora ma il suo contenuto è sparito, layerling non lo apre vuoto, così sopra non viene salvato nulla; recuperalo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Se dei progetti hanno perso il contenuto, {{ui:dashboard.backupAll}} li elenca prima del backup, e la cartella dei backup resta com'è, così un backup più vecchio che li contiene ancora non viene sovrascritto.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -55,6 +55,12 @@ Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:
 I progetti salvati in quel browser vengono eliminati, e così pure le versioni precedenti che layerling conservava lì. Uno ZIP creato con {{ui:dashboard.backupAll}}, i tuoi file .lyl e una cartella di backup sul tuo disco non vengono toccati. Prima fai il backup, poi cancella.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
+
+### Le mie impostazioni non restano per i nuovi progetti. Cosa faccio?
+
+Le modifiche nella finestra delle impostazioni valgono per il progetto aperto. Perché ogni nuovo progetto, e ogni file STL o 3MF che apri, parta con esse, premi {{ui:workspace.makeDefault}} in fondo alla finestra delle impostazioni; il pulsante mostra poi {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} nelle proprietà di una forma conserva solo dimensioni, impostazioni e colore di quel tipo di forma. Un file .lyl porta con sé le proprie impostazioni; {{ui:workspace.useMyDefault}} dà le tue a un progetto così. Su layerling.com il predefinito è nella memoria del browser, quindi cancellare i dati del browser, anche alla chiusura, lo elimina.
+
+Per saperne di più: [La finestra delle impostazioni](chapter:view-and-workplane#la-finestra-delle-impostazioni)
 
 ### Come torno a uno stato precedente?
 
@@ -184,7 +190,7 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 ### Il progetto non viene salvato, anche se lo spazio di archiviazione è quasi vuoto. E adesso?
 
-Allora lo spazio di archiviazione del browser per layerling.com è danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco.
+Allora lo spazio di archiviazione del browser per layerling.com è danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -400,6 +406,14 @@ Un foro orizzontale va coperto a ponte in alto, e lì il filamento cede. Un foro
 Per saperne di più: [Foro teardrop](chapter:threads-and-mechanics#foro-teardrop)
 
 ## Informazioni su layerling
+
+### Come è fatto layerling e quanto costa?
+
+layerling viene sviluppato a tempo pieno, ogni giorno, insieme ad agenti IA. Un agente costruisce una modifica, altri agenti la guardano in modo indipendente, cercano errori e la provano, poi torna al primo per essere corretta. Questo va avanti e indietro per molti giri, e ogni giro richiede molto tempo, perché ogni passaggio viene controllato bene prima che esca qualcosa. I moduli che altri hanno contribuito a layerling passano esattamente gli stessi controlli, e lo stesso vale per le segnalazioni e le pull request degli utenti: l'IA lavora su tutto.
+
+layerling è gratuito, non richiede nessun account e resterà gratuito. Farlo però non è gratis: gli agenti IA che ci stanno dietro costano molti soldi ogni mese, e layerling è un lavoro a tempo pieno che deve anche dare da vivere. Un [piccolo contributo](support:) aiuta a pagare tutto questo: il lavoro dell'IA, il server e il tempo dello sviluppatore.
+
+Per saperne di più: [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
 
 ### layerling è gratuito? Posso vendere quello che progetto con layerling?
 
