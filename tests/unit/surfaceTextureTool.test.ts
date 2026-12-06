@@ -226,8 +226,7 @@ describe("the surface texture card with several texture groups", () => {
     mount(texturedWith("c1", [{ pattern: "knurl" }]));
     expect(container!.querySelector(".surface-layer-add")?.textContent?.trim()).toBe("Texture group");
     const actions = Array.from(container!.querySelectorAll(".surface-texture-actions button")).map((button) => button.textContent?.trim());
-    // (The docked tools' buttons all read "Apply"; this one changes the texture there is.)
-    expect(actions).toEqual(["Apply"]);
+    expect(actions).toEqual(["Change texture"]);
   });
 
   it("offers Show texture clearly only on a textured body, as a look the view holds", () => {
@@ -295,7 +294,7 @@ describe("the edges and the frame in the surface texture card", () => {
       input.dispatchEvent(new FocusEvent("blur", { bubbles: true }));
       input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     });
-    const apply = Array.from(container!.querySelectorAll<HTMLButtonElement>(".surface-texture-actions button")).find((button) => button.textContent?.trim() === "Apply")!;
+    const apply = Array.from(container!.querySelectorAll<HTMLButtonElement>(".surface-texture-actions button")).find((button) => button.textContent?.includes("Apply texture"))!;
     act(() => apply.click());
     expect(applied).toHaveLength(1);
     expect(applied[0]).toMatchObject({ margin: 6 });

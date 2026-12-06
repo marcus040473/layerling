@@ -2,10 +2,9 @@
 
 import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
-import { Eraser, X } from "lucide-react";
+import { Check, Eraser, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
-import { ToolApply, ToolHint, ToolSection, ToolSelection } from "@/components/workplane/ToolPanelParts";
+import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
 import { SOLID_COLORS } from "@/lib/solidColors";
@@ -87,7 +86,7 @@ export function PaintPanel({
   );
 
   return (
-    <MovableToolPanel className="edge-modifier-panel paint-panel" ariaLabel={title} dock="withObject" onClose={onClose}>
+    <MovableToolPanel className="edge-modifier-panel paint-panel" ariaLabel={title}>
       {(handleProps) => (<>
       <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
@@ -95,17 +94,16 @@ export function PaintPanel({
           <span>{t("paint.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
-          <ToolDockToggle />
           <GuideHelpLink section="paint" />
           <button type="button" aria-label={t("paint.close")} onClick={onClose}><X size={20} /></button>
         </div>
       </div>
 
-      <ToolSection title={t("toolSidebar.selection")}>
-        <ToolSelection ready confirm text={targetName} detail={hint} />
-      </ToolSection>
+      <div className="edge-modifier-target">
+        <strong>{targetName}</strong>
+        <span role="status">{hint}</span>
+      </div>
 
-      <ToolSection title={t("toolSidebar.settings")}>
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("paint.mode")}>
         <span>{t("paint.mode")}</span>
         <div className="shell-opening-options">
@@ -174,12 +172,12 @@ export function PaintPanel({
         />
       ) : null}
       {settings.mode === "circle" || settings.mode === "brush" ? (<>
-        <ToolHint text={t("paint.resizeHint")} />
+        <p className="cylinder-wrap-hint">{t("paint.resizeHint")}</p>
         <label className="edge-modifier-field offset-copy">
           <input type="checkbox" checked={settings.ball} onChange={(event) => onChange({ ball: event.target.checked })} />
           <span>{t("paint.ball")}</span>
         </label>
-        <ToolHint text={t("paint.ballHint")} />
+        <p className="cylinder-wrap-hint">{t("paint.ballHint")}</p>
       </>) : null}
       {settings.mode === "height" ? (
         <EdgeModifierSlider
@@ -199,9 +197,9 @@ export function PaintPanel({
           <input type="checkbox" checked={settings.pressure} onChange={(event) => onChange({ pressure: event.target.checked })} />
           <span>{t("paint.pressure")}</span>
         </label>
-        <ToolHint text={t("paint.pressureHint")} />
+        <p className="cylinder-wrap-hint">{t("paint.pressureHint")}</p>
       </>) : null}
-      {settings.mode === "fill" ? <ToolHint text={t("paint.angleHint")} /> : null}
+      {settings.mode === "fill" ? <p className="cylinder-wrap-hint">{t("paint.angleHint")}</p> : null}
       {settings.mode === "lasso" || settings.mode === "magnet" ? (<>
         <EdgeModifierSlider
           label={t("paint.smooth")}
@@ -213,11 +211,11 @@ export function PaintPanel({
           workspace={workspace}
           onChange={(value) => onChange({ smooth: value })}
         />
-        <ToolHint text={t("paint.smoothHint")} />
+        <p className="cylinder-wrap-hint">{t("paint.smoothHint")}</p>
       </>) : null}
-      {settings.mode === "magnet" ? <ToolHint text={t("paint.magnetHint")} /> : null}
+      {settings.mode === "magnet" ? <p className="cylinder-wrap-hint">{t("paint.magnetHint")}</p> : null}
 
-      {wholeFaces ? <ToolHint text={t("paint.wholeFaces")} /> : null}
+      {wholeFaces ? <p className="cylinder-wrap-hint">{t("paint.wholeFaces")}</p> : null}
       <div className="paint-gaps">
         <EdgeModifierSlider
           label={t("paint.gapArea")}
@@ -230,18 +228,20 @@ export function PaintPanel({
           onChange={(value) => onChange({ gapArea: value })}
         />
         <button type="button" className="paint-eraser paint-gaps-button" disabled={!strokes} onClick={onFillGaps}>{t("paint.gaps")}</button>
-        <ToolHint text={t("paint.gapsHint")} />
+        <p className="cylinder-wrap-hint">{t("paint.gapsHint")}</p>
       </div>
       <p className="cylinder-wrap-hint paint-count">
         {strokes ? t("paint.strokes", { count: strokes }) : t("paint.noStrokes")}
       </p>
-      </ToolSection>
 
       <div className="edge-modifier-footer">
         <button type="button" className="secondary" disabled={!strokes} onClick={onClear}>
           {t("paint.clear")}
         </button>
-        <ToolApply label={t("paint.done")} onClick={onClose} />
+        <button type="button" className="primary" onClick={onClose}>
+          <Check size={17} />
+          {t("paint.done")}
+        </button>
       </div>
       </>)}
     </MovableToolPanel>

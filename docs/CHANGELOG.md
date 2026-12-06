@@ -6,13 +6,44 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Building parts
+
+- **Separate Parts takes a building part apart (PR #2472, @marcus040473, Discussion #2465, @kelskyg-design):** Select a door, window, shop front or sign and click Separate Parts (inspector, right-click menu or MCP `separate_parts`): the part comes apart into its pieces, one body per colour, such as frame, door leaf, panels, muntins, glass, sign and letters. Each piece stays exactly where it was, so you can colour it or texture it on its own, put a hinge on a door or print the letters in another filament. The pieces are plain meshes and do not keep the part's settings, so set the size first.
+- **Bay window: muntin rows reach all three windows (PR #2473, @marcus040473, Issue #2467, @kelskyg-design):** The Three-Sided Angled Bay Window drew its muntin rows only in the front window. All three windows now get the same muntins, Muntin Rows = 0 gives a single pane in every window, and with open panes every bar runs into the corner posts so none floats.
+
+### Development
+
+- **CAD kernel occt-wasm 5.25.0 (from 5.24.1):** adds `castRays`, which layerling does not use yet; nothing else changes.
+- **The Graphite theme is built, not kept by hand (Discussion #2470, @plazmabokor):** `graphite-theme.css` was generated from `globals.css` by hand and kept in Git, and a unit test failed whenever a colour change was not followed by `npm run theme:graphite`; it fell behind often, and a fork's CI went red on it. It is now written on every dev start, build and static export (`predev`, `prebuild`, `build-static-export.mjs`), like the guide, and ignored by Git; the test that compared it is gone. The theme itself is unchanged.
+
+## 1.194.0
+
+### Wall-System
+
+- **Wall-System: hook styles, round edges, a label holder and grip notches on the pegboard parts (PR #2447, @marcus040473, Discussion #1427, @MickyP63):** The Nordic Hook, Box, Cup and Board now have a library section of their own, Wall-System, and they are compatible with IKEA Skådis pegboards (layerling is not affiliated with IKEA); the interface itself describes the pegboard by its measures, 5 × 15 mm slots on a 40 mm grid, about 5 mm thick; internal ids and `skadis` as a search word stay, so existing designs and MCP clients keep working. **Hook style:** Standard (the plate as before), J hook, Double hook, Fork, Shelf and Pin rack, with arm length (5 to 150 mm), arm thickness (2 to 15 mm), tip height (0 to 100 mm), J opening (2 to 150 mm) and fork gap (2 to 80 mm). **Round edges** (0 by default) round the hooks, lips, pegs and arms, at most 1.5 mm, so the hooks still pass the slot and catch; **inner corners** now also work on the Box and Cup. **Box:** a slide-in label holder on the front with 45° undersides, so it prints upright without supports, and a new part **Label**, a flat tag that fits it and can carry text. **Box and Cup:** grip notches left, front and right with a shared width and depth (the front one is left out while the label holder is on). The Cup's back plate now ends 2.5 mm beside the outermost hooks.
+
+### Picture frame
+
+- **Picture frame, a new shape (PR #2451, @marcus040473, Discussion #2448):** In the shape library under Decorative: a frame for a picture of the size you enter. **Outline:** rectangle, rounded corners, an arch on top or an oval. **Nine profiles:** flat, sloping inwards, rising inwards, cove, half-round, ogee, steps, flat band with bead and channel, with moulding width, height, relief depth and broken edges. **Five outer edges:** plain, waves, scallops, pearls and zigzag, the count rounded so the pattern closes evenly. **Rabbet** deep enough for clips, backing, photo, mat and glass (none, film, acrylic 1 or 2 mm, glass 2 or 3 mm); a moulding too low or too narrow for it is built higher or wider, and a mat widens the opening by its border. A line under the picture size says what glass, mat and backing are cut to. The frame lies face up and prints without supports; dragging its box stretches it. Saved in `.lyl`, offered through MCP (`create_shape` and `update_object` with a `pictureFrame` object), guide chapter 03 in all languages. A frame larger than the bed is cut with Split; dovetails for that, clips, a stand and surfaces are planned.
+
 ### Tool insert
 
 - **A corner of the sheet that the photo cut off can be set where it lies (Discussion #2427, @9ballrider):** The view with the sheet showed only the photo, and a corner could not be dragged past its edge. A corner the photo cut off, found outside it or meant to be there, could not be grabbed or set, so the sheet was read out skewed and the pockets came out the wrong size. The view now leaves room round the photo, 15% of its longer side and more where a corner was found further out, and the corners can be dragged into it. The part of the sheet the photo does not show is left out when the paper and the tools are measured and is shown in the paper's colour; before, the photo's edge was drawn out over it and a dark table came in as a tool. `layerling_create_tool_insert` takes such corners too (-1 to 2), also the ones its answer gives back.
+- **The sheet is found on a cutting mat (Discussion #2427, @9ballrider):** On a cutting mat, the light grid lines that run up to the sheet were taken as part of it, and the frame was laid round half the mat. Light strokes thinner than about 0.6% of the photo's longer side are now left out before the sheet's outline is drawn, and its sides are laid a second time along the first ones. Where two edge points sat right by a corner, the outline could also lose that corner; the flattest point is now dropped one at a time. A grid line that runs right along a side can still pull that side out by about its width. Tests in `paperPhoto.test.ts`.
+
+- **Tool insert: a bevel on the pockets' rims, round grip recesses, the picture shown large, smoothed outlines, a pocket taken out (PR #2468, @marcus040473, Discussion #2427):** **Bevel on the pockets** (0 to 5 mm, default 0) bevels their top edges at 45° so a tool drops in more easily; it is never deeper than the pockets and keeps the insert's side at least 0.8 mm thick. **Grip recess shape:** Straight (as before) or Round, a half ellipsoid with its bottom on the pockets' floor. **The picture shown large:** a button at the preview's top right corner (or Escape to go back) shows it almost window-sized to set the sheet's corners and the grip recesses exactly; a dot marks each recess's middle and a dashed circle where the next click sets one. **Smooth the outlines** (0 to 5 mm, default 0) fills dents and ragged steps from a rough photo; the pockets only grow, so a tool always fits, and pockets near each other are not joined. **Takes a pocket out** (under *A click in the picture*) leaves out the pocket a click lands in, such as a speck or a shadow, and a second click puts it back. Defaults are as before, so existing inserts are unchanged. Texts in all 27 languages, guide chapter 09, `layerling_create_tool_insert` takes `chamfer`, `gripShape` and `smoothing`.
 
 ### Gridfinity
 
-- **Gridfinity: Keep the drawer size, so a change of padding moves the border across instead of resizing the plate (Discussion #2242, Joepic9):** A baseplate's padding rows get a switch **Keep the drawer size**, off by default. With it on, a change of one side's padding is taken from or given to the opposite side, so **Drawer width** and **Drawer depth** stay as they are: with 10 mm at the back and 30 mm at the front, 21 mm typed at the back leaves 19 mm at the front, and with **Half cells in the padding (21 mm)** the row of half cells moves to the back. Each side keeps between 0 and 41 mm, so a side changes only as far as the opposite one can give or take, and padding does not move onto a side with the GridFlock puzzle, nor off a side the puzzle would then take, as that would change the plate's size. The switch is not saved with the plate. Texts in every language; guide chapter 9 in 27 languages. Tests in `gridfinityGeometry.test.ts` and `gridfinityPaddingPanel.e2e.ts`. Contributed by @mlugo-apx.
+- **Gridfinity: Keep the drawer size, so a change of padding moves the border across instead of resizing the plate (PR #2445, @mlugo-apx, Discussion #2242, Joepic9):** A baseplate's padding rows get a switch **Keep the drawer size**, off by default. With it on, a change of one side's padding is taken from or given to the opposite side, so **Drawer width** and **Drawer depth** stay as they are: with 10 mm at the back and 30 mm at the front, 21 mm typed at the back leaves 19 mm at the front, and with **Half cells in the padding (21 mm)** the row of half cells moves to the back. Each side keeps between 0 and 41 mm, so a side changes only as far as the opposite one can give or take, and padding does not move onto a side with the GridFlock puzzle, nor off a side the puzzle would then take, as that would change the plate's size. The switch is not saved with the plate. Texts in every language; guide chapter 9 in 27 languages. Tests in `gridfinityGeometry.test.ts` and `gridfinityPaddingPanel.e2e.ts`. Contributed by @mlugo-apx.
+
+### Tape measure
+
+- **The centre of a small hole is caught without zooming in, and the second point goes straight across to another part (Discussion #2464, @BigToyBox):** A hole only a few pixels wide in the view, such as a 3 mm bolt hole in a large part seen whole, was all rim: everywhere in it the rim lay nearer the pointer than the middle, so the point went onto the rim (with whole edges on, a diameter measurement) and the centre was caught only within about a pixel of it. Near the middle, the hole's own rims and wall now give way to its centre, the further out the smaller the hole is on the screen (up to the centre's full reach of 14 px); a larger hole keeps its rim for the diameter as before, and a real corner nearer the pointer still wins. Of the two rims of a hole seen along it, the one in front gives the centre. While the second point is placed, it now also snaps straight along X, Y or Z from the first one onto an edge or the face under the pointer when the pointer comes within 16 px of that spot, so a measurement from the end of one part to the end of another reads along one axis; a corner nearer the pointer and a right angle onto a nearer edge still win, and Shift works as before. Guide chapter 10 (en, de). Tests in `tapeStraightAndSmallHoles.test.ts`.
+
+### Sizes
+
+- **Pinned sizes (Discussion #2458, @BigToyBox):** Showing one size of a body meant going into the dimensions ribbon. Beside each size of a selected body sits a small pin now: click it and the size stays on screen when the body is not selected, follows the body when you change it and is saved with the design. Click the number of a pinned size to select its body, the orange pin to let the size go; Q hides pinned sizes as well. A pin is display only, so a locked body and a body held by another selection take one; a body outside the view or behind the camera draws none, and the pin keeps clear of long numbers.
 
 ### Splitting
 
@@ -21,6 +52,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Backups
 
 - **No backup takes the last copy of a lost design away (Issue #2411, danynos):** When the browser had lost the content of designs while their cards still counted shapes, every backup kept them as empty designs without asking. The hourly backup into the backup folder then wrote such a ZIP each hour, and as the folder keeps the last three, after three hours none held the designs any more; a backup by hand saved over an older file did the same. The folder backup now writes nothing while a design's card counts shapes and the browser holds nothing for it, leaves the older ZIPs as they are and says so once per visit. **Back up all** and a backup of chosen designs or a folder first open a window **Designs without content** that names them and warns not to save the backup over an older one; **Cancel** backs up nothing. A restore names the designs that were empty in the backup itself, and their cards get no picture of shapes they do not have. Texts in all 27 languages; guide chapter 12 and the FAQ "My designs are gone" in every language.
+- **Restore backup opens in the backup folder (Discussion #2462, @plazmabokor; PR #2469):** In Chrome and Edge the file dialog of **Restore backup** now starts in the backup folder, so the hourly ZIPs and the copies of the designs are there at once. Without a folder, in Firefox and Safari, or when the dialog cannot open there, the usual file choice opens as before. Nothing else changes; the guide's backup folder paragraph has a sentence about it in every language.
 
 ### Start page
 
@@ -33,6 +65,18 @@ code still carries it - so a lower number further down is older, not newer.
 ### Notes
 
 - **A note says how to start a new line (Discussion #2463, @BigToyBox):** In a note, Shift+Enter starts a new line, while Enter keeps the text and closes the field. Nothing in the note said so, and a list of parts was padded out with spaces instead. While you write, a line under the field now reads "Enter keeps the note, Shift+Enter starts a new line." (in all 22 complete languages).
+
+### Align
+
+- **Align: the Size mode switch no longer sits half under the tool rail:** With a mouse the switch started under the rail of two buttons; it now starts beside it.
+
+### FAQ
+
+- **FAQ: my settings do not stick for new designs (Discussion #2452, @HWP-VB):** A new question in the guide: changes in the settings window apply to the design that is open; **Save as default for new designs** at the bottom keeps them for every new design and every STL or 3MF file you open, and on layerling.com the default lives in the browser's storage, so clearing it takes it away.
+
+### Arabic
+
+- **Arabic for 1.182.0 to 1.193.0 (PR #2456, by @sevagjb):** The release notes of 1.182.0 to 1.193.0 in Arabic with their topic names, corrections to the interface texts that follow the glossary (pin, bolt, solid, workplane, outline, grip recess; "round" no longer written as the word for rotate; new terms for open wall, grip notch and mat), the new chapter 19 in the guide, glossary terms in chapters 2, 3, 4, 5, 6, 9, 12, 14 and the FAQ, and the README's server section.
 
 ## 1.193.0
 

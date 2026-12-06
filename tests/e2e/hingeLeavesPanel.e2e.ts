@@ -100,11 +100,7 @@ describe("the hinge's leaves in its settings", () => {
     expect(select(panel, "fingers").value).toBe("fingers");
     expect(row(panel, "Screw holes per leaf")).toBeUndefined();
     expect(row(panel, "Hole diameter")).toBeUndefined();
-    // The hint shows its first sentence; how the fingers are joined is behind its More.
-    const hint = [...panel.querySelectorAll<HTMLElement>(".tool-hint")].find((entry) => entry.textContent?.startsWith("Each knuckle carries its own finger"))!;
-    expect(hint.textContent).not.toContain("join them to your model");
-    act(() => hint.querySelector<HTMLButtonElement>(".tool-hint-more")!.click());
-    expect(hint.textContent).toContain("join them to your model");
+    expect(panel.textContent).toContain("join them to your model");
   });
 
   it("offers nut pockets with the nut's width, and says how deep the pocket goes", () => {
@@ -126,8 +122,6 @@ describe("the hinge's leaves in its settings", () => {
     expect(patches).toEqual([{ hingeLeafStyle: "raised" }, { hingeAngle: -90 }]);
     const raised = mount({ hingeLeafStyle: "raised" });
     expect(select(raised, "raised").value).toBe("raised");
-    // In this build the hint shows its first sentence; the supports are behind its More.
-    act(() => raised.querySelectorAll<HTMLButtonElement>("button.tool-hint-more[aria-expanded=false]").forEach((more) => more.click()));
     expect(raised.textContent).toContain("Print it with supports under the raised leaf.");
     expect(field(mount({ hingeAngle: -500 }), "Opening angle").value).toBe("-180");
   });

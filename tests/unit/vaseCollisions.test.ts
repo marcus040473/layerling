@@ -90,7 +90,6 @@ describe("a vase's accessories put together", () => {
     ["a snap lid", { profile: "fass", lidMode: "schnapp" }],
     ["a screw lid", { profile: "fass", lidMode: "schraube" }],
     ["a teapot lid with its knob", { profile: "bauchig", lidMode: "kanne", lidKnob: "ja" }],
-    ["a stopper with an O-ring groove", { profile: "flasche", lidMode: "stopfen", stopperRing: "ja" }],
     ["a flower frog", { profile: "fass", insertMode: "stecker" }],
     ["a water tube", { profile: "fass", insertMode: "roehrchen" }],
     ["a lampshade on its base", { profile: "schirmTrommel", lamp: "sockel", height: 160, diameter: 180, wall: 1.6 }],

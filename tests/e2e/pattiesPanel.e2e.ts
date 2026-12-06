@@ -129,9 +129,7 @@ describe("Patties in the settings panel", () => {
     const panel = mount({ outline: "fan" }, (patch) => patches.push(patch), { width: fan.width, depth: fan.depth });
     expect(rangeNames(panel)).toEqual(expect.arrayContaining(["Top diameter", "Bottom diameter", "Side length"]));
     expect(selectWith(panel, "polar")).toBeUndefined();
-    // The panel's hints show their first part and keep the rest behind "More": opened, the hint reads in full.
-    act(() => panel.querySelectorAll<HTMLButtonElement>(".tool-hint-more").forEach((more) => more.click()));
-    expect(text(panel).replace(/\s+/g, " ")).toContain("The side of the vessel, unrolled flat: 246.25 × 106.28 mm.");
+    expect(text(panel)).toContain("The side of the vessel, unrolled flat: 246.25 × 106.28 mm.");
     // A longer side makes the plate deeper; a wider bar leaves its size alone.
     type(field(panel, "Side length"), "120");
     expect(patches.at(-1)?.depth).toBeGreaterThan(fan.depth);
@@ -230,9 +228,7 @@ describe("Patties in the settings panel", () => {
     const alternate = selectWith(panel, "mirror")!;
     expect([...alternate.options].map((option) => option.textContent)).toEqual(["The same", "Mirrored", "Upside down"]);
     expect(alternate.value).toBe("none");
-    // The panel's hints show their first part and keep the rest behind "More": opened, the hint reads in full.
-    act(() => panel.querySelectorAll<HTMLButtonElement>(".tool-hint-more").forEach((more) => more.click()));
-    expect(text(panel).replace(/\s+/g, " ")).toContain("goes there and back, row by row");
+    expect(text(panel)).toContain("goes there and back, row by row");
     choose(alternate, "mirror");
     expect(patches.at(-1)?.patties).toMatchObject({ pattern: "motif", motif: "moon", alternate: "mirror" });
     act(() => root?.unmount());

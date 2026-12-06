@@ -1,10 +1,9 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
-import { X } from "lucide-react";
+import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { ToolAdvanced, ToolApply, ToolCancel, ToolHelp, ToolHint, ToolSection, ToolSelection, ToolStatus } from "@/components/workplane/ToolPanelParts";
 import { numberLocale, t } from "@/lib/i18n";
 import { formatClearanceLength } from "@/components/workplane/ClearancePanel";
 import { findingKindName, findingRemedy, findingValueText } from "@/components/workplane/findingText";
@@ -134,7 +133,7 @@ export function MoldPanel({
   const grams = (value: number) => formatEstimateNumber(value, 0);
   const clearance = moldDieClearance(settings.dieMode, settings.material).toLocaleString(numberLocale());
   return (
-    <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel mold-panel" ariaLabel={title} dock="withObject" onClose={onCancel}>
+    <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel mold-panel" ariaLabel={title}>
       {(handleProps) => (<>
       <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
@@ -142,18 +141,17 @@ export function MoldPanel({
           <span>{t("mold.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
-          <ToolDockToggle />
           <GuideHelpLink section="mold" />
           <button type="button" aria-label={t("mold.cancel")} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
-      <ToolSection title={t("toolSidebar.selection")}>
-        <ToolSelection ready text={targetName} />
-        <ToolHelp>{t("mold.help")}</ToolHelp>
-      </ToolSection>
+      <div className="edge-modifier-target">
+        <strong>{targetName}</strong>
+        <span>{t("mold.help")}</span>
+      </div>
 
-      <ToolSection title={t("toolSidebar.settings")}>
+      <>
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("mold.kind")}>
           <span>{t("mold.kind")}</span>
           <div className="shell-opening-options">
@@ -171,37 +169,37 @@ export function MoldPanel({
               </button>
             ))}
           </div>
-          <ToolHint text={t(`mold.kindHint.${kind}`)} />
+          <span className="shell-openings-summary">{t(`mold.kindHint.${kind}`)}</span>
         </div>
 
         {kind === "twoPart" ? (<>
           {radio("castMaterial", MOLD_CAST_MATERIALS, (option) => t(`mold.castMaterial.${option}`))}
-          <ToolHint text={t("mold.castMaterialHint")} />
+          <span className="shell-openings-summary">{t("mold.castMaterialHint")}</span>
           {radio("pieces", MOLD_PIECES, (option) => t(`mold.pieces.${option}`))}
           {four ? hint(t("mold.piecesHint.four")) : null}
           {directionRadio(MOLD_DIRECTIONS)}
-          {best ? <ToolHint text={t("mold.directionHint", { direction: t(`mold.direction.${best.axis}`) })} /> : null}
+          {best ? <span className="shell-openings-summary">{t("mold.directionHint", { direction: t(`mold.direction.${best.axis}`) })}</span> : null}
           {settings.direction === "free" ? (<>
             {slider("openTilt", 1, t("mold.openTilt"), "°")}
             {slider("openTurn", 1, t("mold.openTurn"), "°")}
-            <ToolHint text={t("mold.openHint")} />
+            <span className="shell-openings-summary">{t("mold.openHint")}</span>
           </>) : null}
           {four ? null : (<>
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.autoParting} disabled={busy} onChange={(event) => onChange({ autoParting: event.target.checked })} />
             <span>{t("mold.autoParting")}</span>
           </label>
-          {settings.autoParting ? <ToolHint text={t("mold.autoPartingHint")} /> : (<>
+          {settings.autoParting ? <span className="shell-openings-summary">{t("mold.autoPartingHint")}</span> : (<>
             {slider("parting", 1, t("mold.parting"), "%")}
-            <ToolHint text={t("mold.partingHint")} />
+            <span className="shell-openings-summary">{t("mold.partingHint")}</span>
           </>)}
           {radio("pour", MOLD_POURS, (option) => t(`mold.pour.${option}`))}
           {hint(t(`mold.pourHint.${settings.pour}`))}
           {radio("outer", MOLD_OUTERS, (option) => t(`mold.outer.${option}`))}
-          <ToolHint text={t(`mold.outerHint.${settings.outer}`)} />
+          <span className="shell-openings-summary">{t(`mold.outerHint.${settings.outer}`)}</span>
           </>)}
           {slider("wall", 0.5)}
-          {settings.wall < MOLD_MIN_STRONG_WALL ? <ToolHint text={t("mold.warning.thinWall")} /> : null}
+          {settings.wall < MOLD_MIN_STRONG_WALL ? <span className="shell-openings-summary">{t("mold.warning.thinWall")}</span> : null}
           {check("keys")}
           {four ? null : check("seal")}
           {four || seam ? null : (
@@ -212,7 +210,7 @@ export function MoldPanel({
           )}
           {own ? (<>
             {/* The user sets the openings (Discussion #1806): the kind a click in the view sets, and the list of those set. */}
-            <ToolHint text={t("mold.ownOpeningsHint")} />
+            <span className="shell-openings-summary">{t("mold.ownOpeningsHint")}</span>
             <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("mold.openings.kind")}>
               <span>{t("mold.openings.kind")}</span>
               <div className="shell-opening-options">
@@ -253,7 +251,7 @@ export function MoldPanel({
                 <button type="button" disabled={busy || !settings.openings.length} onClick={() => onChange({ openings: [] })}>{t("mold.openings.removeAll")}</button>
               </div>
             </div>
-            {settings.openings.some((opening) => opening.kind === "sprue") ? null : <ToolHint text={t("mold.warning.noSprue")} />}
+            {settings.openings.some((opening) => opening.kind === "sprue") ? null : <span className="shell-openings-summary">{t("mold.warning.noSprue")}</span>}
           </>) : (<>
           {check("sprue")}
           {check("vents", !settings.sprue)}
@@ -283,16 +281,16 @@ export function MoldPanel({
           </>)}
           {settings.outer === "block" || four ? check("bands") : null}
           {slider("shrinkage", 0.05, t("mold.shrinkage"), "%")}
-          <ToolHint text={t("mold.shrinkageHint")} />
+          <span className="shell-openings-summary">{t("mold.shrinkageHint")}</span>
           {radio("output", MOLD_OUTPUTS, (option) => t(`mold.output.${option}`))}
-          <ToolHint text={t(`mold.outputHint.${settings.output}`)} />
+          <span className="shell-openings-summary">{t(`mold.outputHint.${settings.output}`)}</span>
         </>) : null}
 
         {kind === "box" ? (<>
           {radio("boxShape", MOLD_BOX_SHAPES, (option) => t(`mold.boxShape.${option}`))}
           {settings.boxShape === "contour" ? hint(t("mold.boxShapeHint.contour")) : null}
           {slider("gap", 0.5)}
-          <ToolHint text={t("mold.gapHint")} />
+          <span className="shell-openings-summary">{t("mold.gapHint")}</span>
           {slider("above", 0.5)}
           {slider("wall", 0.5, t("mold.frameWall"))}
           {slider("floor", 0.5, t("mold.basePlate"))}
@@ -349,7 +347,7 @@ export function MoldPanel({
 
         {kind === "tray" ? (<>
           {slider("wall", 0.5)}
-          {settings.wall < MOLD_MIN_STRONG_WALL ? <ToolHint text={t("mold.warning.thinWall")} /> : null}
+          {settings.wall < MOLD_MIN_STRONG_WALL ? <span className="shell-openings-summary">{t("mold.warning.thinWall")}</span> : null}
           {slider("floor", 0.5)}
         </>) : null}
 
@@ -373,21 +371,22 @@ export function MoldPanel({
             </div>
           </div>
           {slider("material", 0.1)}
-          <ToolHint text={t(settings.dieMode === "cut" ? "mold.clearanceCut" : "mold.clearanceForm", { mm: clearance })} />
-          {settings.dieMode === "relief" ? <ToolHint text={t("mold.reliefHint")} /> : slider("depth", 0.5)}
+          <span className="shell-openings-summary">{t(settings.dieMode === "cut" ? "mold.clearanceCut" : "mold.clearanceForm", { mm: clearance })}</span>
+          {settings.dieMode === "relief" ? <span className="shell-openings-summary">{t("mold.reliefHint")}</span> : slider("depth", 0.5)}
           {slider("base", 0.5)}
           {check("pins")}
         </>) : null}
 
-        {kind === "twoPart" || kind === "tray" || kind === "core" ? <ToolHint text={t("mold.heatHint")} /> : null}
-        {kind === "box" ? <ToolHint text={t("mold.siliconeHint")} /> : null}
+        {kind === "twoPart" || kind === "tray" || kind === "core" ? <span className="shell-openings-summary">{t("mold.heatHint")}</span> : null}
+        {kind === "box" ? <span className="shell-openings-summary">{t("mold.siliconeHint")}</span> : null}
         {kind === "skin" ? hint(t("mold.skinHint")) : null}
         {kind === "core" ? hint(t("mold.coreHint")) : null}
         {kind === "halves" ? hint(t("mold.halvesHint")) : null}
-      </ToolSection>
+      </>
 
       {kind === "twoPart" ? (
-        <ToolAdvanced tool="mold" summary={t("mold.advancedTwoPart")}>
+        <details className="edge-modifier-field">
+          <summary>{t("mold.advancedTwoPart")}</summary>
           {settings.keys ? (<>{slider("keySize", 0.5)}{slider("keyFit", 0.05)}</>) : null}
           {own || settings.sprue ? slider("sprueDiameter", 0.5) : null}
           {own || (settings.sprue && settings.vents) ? slider("ventDiameter", 0.5) : null}
@@ -397,7 +396,7 @@ export function MoldPanel({
           {settings.sprue && !own && !four && !seam ? (<>{slider("sprueShiftX", 0.5)}{slider("sprueShiftY", 0.5)}</>) : null}
           {MOLD_CAST_MATERIAL_DATA[settings.castMaterial].rigid ? slider("draftLimit", 0.5, t("mold.draftLimit"), "°") : null}
           {slider("density", 0.05, t("mold.density"), "g/cm³")}
-        </ToolAdvanced>
+        </details>
       ) : null}
       {kind === "skin" ? (
         <details className="edge-modifier-field">
@@ -415,15 +414,17 @@ export function MoldPanel({
         </details>
       ) : null}
       {kind === "die" ? (
-        <ToolAdvanced tool="mold" summary={t("mold.advancedDie")}>
-          {settings.dieMode === "form" ? (<>{slider("rounding", 0.1)}<ToolHint text={t("mold.roundingHint")} /></>) : null}
+        <details className="edge-modifier-field">
+          <summary>{t("mold.advancedDie")}</summary>
+          {settings.dieMode === "form" ? (<>{slider("rounding", 0.1)}<span className="shell-openings-summary">{t("mold.roundingHint")}</span></>) : null}
           {settings.pins ? (<>{slider("pinDiameter", 0.5)}{slider("pinFit", 0.05)}</>) : null}
-        </ToolAdvanced>
+        </details>
       ) : null}
 
       {kind === "twoPart" || kind === "halves" ? (
-        <ToolSection title={t("mold.analysis")}>
-          {analysing && !analysis ? <ToolStatus state="working" text={t("mold.analysis.running")} /> : null}
+        <div className="edge-modifier-field tool-plain-section">
+          <strong>{t("mold.analysis")}</strong>
+          {analysing && !analysis ? <span className="shell-openings-summary" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("mold.analysis.running")}</span> : null}
           {analysis ? (
             <div className={`mold-analysis${analysing ? " stale" : ""}`} aria-live="polite">
               <p>{t("mold.analysis.outer", { x: formatEstimateNumber(analysis.outer[0], 1), y: formatEstimateNumber(analysis.outer[1], 1), z: length(analysis.outer[2]) })}</p>
@@ -446,14 +447,15 @@ export function MoldPanel({
                   ))}
                 </ul>
               ) : null}
-              <ToolHint text={t("mold.analysis.preview")} />
+              <span className="shell-openings-summary">{t("mold.analysis.preview")}</span>
             </div>
           ) : null}
-        </ToolSection>
+        </div>
       ) : null}
       {kind !== "die" ? (
-        <ToolSection title={t("mold.mix")}>
-          {analysing && !figures ? <ToolStatus state="working" text={t("mold.analysis.running")} /> : null}
+        <div className="edge-modifier-field tool-plain-section mold-mix">
+          <strong>{t("mold.mix")}</strong>
+          {analysing && !figures ? <span className="shell-openings-summary" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("mold.analysis.running")}</span> : null}
           {figures ? (
             <div className={`mold-analysis${analysing ? " stale" : ""}`} aria-live="polite">
               {kind !== "twoPart" && kind !== "halves" && figures.outer ? <p>{t("mold.analysis.outer", { x: formatEstimateNumber(figures.outer[0], 1), y: formatEstimateNumber(figures.outer[1], 1), z: length(figures.outer[2]) })}</p> : null}
@@ -485,13 +487,16 @@ export function MoldPanel({
             {kind === "tray" ? slider("density", 0.05, t("mold.density"), "g/cm³") : null}
             {hint(t("mold.mixHint"))}
           </details>
-        </ToolSection>
+        </div>
       ) : null}
-      {regenerateOf ? <ToolHint text={t("mold.regenerateHint", { name: regenerateOf })} /> : null}
-      {error ? <div className="edge-modifier-error" role="alert">{error}</div> : busy ? <ToolStatus state="working" text={t("mold.working")} /> : null}
+      {regenerateOf ? <span className="shell-openings-summary">{t("mold.regenerateHint", { name: regenerateOf })}</span> : null}
+      {error ? <div className="edge-modifier-error" role="alert">{error}</div> : busy ? <span className="shell-openings-summary" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("mold.working")}</span> : null}
       <div className="edge-modifier-footer">
-        <ToolCancel onClick={onCancel} />
-        <ToolApply label={regenerateOf ? t("mold.regenerate") : t("mold.apply")} busy={busy} busyLabel={t("mold.working")} disabled={busy} onClick={onApply} />
+        <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="primary" disabled={busy} onClick={onApply}>
+          {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
+          {busy ? t("mold.working") : regenerateOf ? t("mold.regenerate") : t("mold.apply")}
+        </button>
       </div>
       </>)}
     </MovableToolPanel>

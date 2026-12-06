@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, MousePointerClick, X } from "lucide-react";
+import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
@@ -8,8 +8,7 @@ import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumb
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
-import { ToolApply, ToolCancel, ToolHelp, ToolHint, ToolSection, ToolSelection, ToolStatus } from "@/components/workplane/ToolPanelParts";
+import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { t } from "@/lib/i18n";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
@@ -304,7 +303,7 @@ export function SplitPanel({
   };
 
   return (
-    <MovableToolPanel className="split-panel edge-modifier-panel" ariaLabel={t("split.title")} focusOnOpen dock="alone" onClose={onCancel}>
+    <MovableToolPanel className="split-panel" ariaLabel={t("split.title")} focusOnOpen>
       {(handleProps) => (<>
       <div className="split-panel-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
@@ -312,431 +311,418 @@ export function SplitPanel({
           <span>{evenly ? t("split.piecesSubtitle", { count: pieces }) : t(mode === "stretch" ? "split.stretchSubtitle" : "split.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
-          <ToolDockToggle />
           <GuideHelpLink section="splitting" />
           <button type="button" aria-label={t("split.cancelAria")} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
-      <ToolSection title={t("toolSidebar.selection")}>
-        <ToolSelection ready={targetCount > 0} text={targetCount === 1 ? t("split.targetOne") : t("split.targetMany", { count: targetCount })} detail={evenly ? t("split.piecesTargetHint", { count: pieces }) : t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")} />
-      </ToolSection>
+      <div className="split-panel-target">
+        <strong>{targetCount === 1 ? t("split.targetOne") : t("split.targetMany", { count: targetCount })}</strong>
+        <span>{evenly ? t("split.piecesTargetHint", { count: pieces }) : t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")}</span>
+      </div>
 
-      <ToolSection title={t("toolSidebar.settings")}>
-        <fieldset className="split-axis-control split-mode-control" disabled={busy}>
-          <legend>{t("split.mode")}</legend>
-          <div>
-            {SPLIT_MODES.map((entry) => (
-              <button
-                type="button"
-                className={mode === entry.mode ? "active" : ""}
-                aria-pressed={mode === entry.mode}
-                key={entry.mode}
-                title={t(entry.hint)}
-                onClick={() => onModeChange(entry.mode)}
-              >
-                {t(entry.label)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="split-axis-control" disabled={busy}>
-          <legend>{t("split.orientation")}</legend>
-          <div>
-            {SPLIT_AXIS_DISPLAY_ORDER.map((candidate) => (
-              <button
-                type="button"
-                className={axis === candidate ? "active" : ""}
-                aria-pressed={axis === candidate}
-                key={candidate}
-                onClick={() => onAxisChange(candidate)}
-              >
-                {splitAxisLabel(candidate)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        {/* On the plate's own workplane the row did what X, Y and Z do (Discussion #2428): shown only for a workplane of one's own. */}
-        {workplaneAlignable ? (
-          <fieldset className="split-axis-control split-workplane-control" disabled={busy}>
-            <legend>{t("split.workplane")}</legend>
-            <div>
-              {SPLIT_WORKPLANE_DIRECTIONS.map(({ direction, label, hint }) => (
-                <button type="button" key={direction} title={t(hint)} onClick={() => onAlignToWorkplane(direction)}>
-                  {t(label)}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        ) : null}
-
-        <div className="split-position-control">
-          <span>
-            <strong>{t("split.position")}</strong>
-            <span className="split-position-value">
-              <input
-                ref={positionInputRef}
-                type="text"
-                inputMode="decimal"
-                value={positionEditing ? positionDraft : formattedPosition}
-                aria-label={t("split.positionAria")}
-                aria-describedby="split-position-unit"
-                disabled={positionLocked}
-                onFocus={(event) => {
-                  positionWheelShownRef.current = null;
-                  setPositionDraft(formattedPosition);
-                  setPositionEditing(true);
-                  selectWholeValue(event.currentTarget);
-                }}
-                onChange={(event) => {
-                  positionWheelShownRef.current = null;
-                  setPositionDraft(event.currentTarget.value);
-                }}
-                onBlur={commitPositionDraft}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    event.currentTarget.blur();
-                  } else if (event.key === "Escape") {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setPositionDraft(formattedPosition);
-                    setPositionEditing(false);
-                  }
-                }}
-              />
-              <small id="split-position-unit">{unit}</small>
-            </span>
-          </span>
-          {/* With its name beside the symbol (Discussion #2082): the symbol alone did not say what it does. */}
-          <button
-            type="button"
-            className={`split-position-pick ${picking ? "active" : ""}`}
-            aria-pressed={picking}
-            title={t("split.pickFaceHint")}
-            disabled={busy}
-            onClick={onPickToggle}
-          >
-            <MousePointerClick size={17} aria-hidden="true" />
-            <span>{t("split.pickFace")}</span>
-          </button>
-          {displayFace !== null && !evenly ? (
-            <SplitFaceOffsetField
-              value={splitDisplayNumber(displayPosition - displayFace)}
-              unit={unit}
-              accuracy={workspace.accuracy}
-              step={displayStep}
-              disabled={positionLocked}
-              onCommit={(offset) => applyDisplayPosition(displayFace + offset)}
-            />
-          ) : null}
-          <input
-            type="range"
-            min={displayMin}
-            max={displayMax}
-            step={displayStep}
-            value={displayPosition}
-            aria-label={t("split.positionSliderAria")}
-            aria-valuetext={t("split.positionValue", { value: formattedPosition, unit })}
-            disabled={positionLocked}
-            onChange={(event) => applyDisplayPosition(event.currentTarget.valueAsNumber)}
-          />
+      <fieldset className="split-axis-control split-mode-control" disabled={busy}>
+        <legend>{t("split.mode")}</legend>
+        <div>
+          {SPLIT_MODES.map((entry) => (
+            <button
+              type="button"
+              className={mode === entry.mode ? "active" : ""}
+              aria-pressed={mode === entry.mode}
+              key={entry.mode}
+              title={t(entry.hint)}
+              onClick={() => onModeChange(entry.mode)}
+            >
+              {t(entry.label)}
+            </button>
+          ))}
         </div>
+      </fieldset>
 
-        {rotationAxes.map((rotationAxis, index) => (
-          <SplitRotationControl
-            key={rotationAxis}
-            axisLabel={splitAxisLabel(rotationAxis)}
-            // A tilt about Y turns the right-handed way (#182): minus the inside turn about z.
-            rotation={rotationAxis === "z" ? -rotation[index] || 0 : rotation[index]}
-            busy={busy}
-            onChange={(value) => onRotationChange(index as 0 | 1, rotationAxis === "z" ? -value || 0 : value)}
+      <fieldset className="split-axis-control" disabled={busy}>
+        <legend>{t("split.orientation")}</legend>
+        <div>
+          {SPLIT_AXIS_DISPLAY_ORDER.map((candidate) => (
+            <button
+              type="button"
+              className={axis === candidate ? "active" : ""}
+              aria-pressed={axis === candidate}
+              key={candidate}
+              onClick={() => onAxisChange(candidate)}
+            >
+              {splitAxisLabel(candidate)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      {/* On the plate's own workplane the row did what X, Y and Z do (Discussion #2428): shown only for a workplane of one's own. */}
+      {workplaneAlignable ? (
+        <fieldset className="split-axis-control split-workplane-control" disabled={busy}>
+          <legend>{t("split.workplane")}</legend>
+          <div>
+            {SPLIT_WORKPLANE_DIRECTIONS.map(({ direction, label, hint }) => (
+              <button type="button" key={direction} title={t(hint)} onClick={() => onAlignToWorkplane(direction)}>
+                {t(label)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+
+      <div className="split-position-control">
+        <span>
+          <strong>{t("split.position")}</strong>
+          <span className="split-position-value">
+            <input
+              ref={positionInputRef}
+              type="text"
+              inputMode="decimal"
+              value={positionEditing ? positionDraft : formattedPosition}
+              aria-label={t("split.positionAria")}
+              aria-describedby="split-position-unit"
+              disabled={positionLocked}
+              onFocus={(event) => {
+                positionWheelShownRef.current = null;
+                setPositionDraft(formattedPosition);
+                setPositionEditing(true);
+                selectWholeValue(event.currentTarget);
+              }}
+              onChange={(event) => {
+                positionWheelShownRef.current = null;
+                setPositionDraft(event.currentTarget.value);
+              }}
+              onBlur={commitPositionDraft}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  event.currentTarget.blur();
+                } else if (event.key === "Escape") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setPositionDraft(formattedPosition);
+                  setPositionEditing(false);
+                }
+              }}
+            />
+            <small id="split-position-unit">{unit}</small>
+          </span>
+        </span>
+        {/* With its name beside the symbol (Discussion #2082): the symbol alone did not say what it does. */}
+        <button
+          type="button"
+          className={`split-position-pick ${picking ? "active" : ""}`}
+          aria-pressed={picking}
+          title={t("split.pickFaceHint")}
+          disabled={busy}
+          onClick={onPickToggle}
+        >
+          <MousePointerClick size={17} aria-hidden="true" />
+          <span>{t("split.pickFace")}</span>
+        </button>
+        {displayFace !== null && !evenly ? (
+          <SplitFaceOffsetField
+            value={splitDisplayNumber(displayPosition - displayFace)}
+            unit={unit}
+            accuracy={workspace.accuracy}
+            step={displayStep}
+            disabled={positionLocked}
+            onCommit={(offset) => applyDisplayPosition(displayFace + offset)}
           />
-        ))}
+        ) : null}
+        <input
+          type="range"
+          min={displayMin}
+          max={displayMax}
+          step={displayStep}
+          value={displayPosition}
+          aria-label={t("split.positionSliderAria")}
+          aria-valuetext={t("split.positionValue", { value: formattedPosition, unit })}
+          disabled={positionLocked}
+          onChange={(event) => applyDisplayPosition(event.currentTarget.valueAsNumber)}
+        />
+      </div>
 
-        {mode === "split" ? (<>
+      {rotationAxes.map((rotationAxis, index) => (
+        <SplitRotationControl
+          key={rotationAxis}
+          axisLabel={splitAxisLabel(rotationAxis)}
+          // A tilt about Y turns the right-handed way (#182): minus the inside turn about z.
+          rotation={rotationAxis === "z" ? -rotation[index] || 0 : rotation[index]}
+          busy={busy}
+          onChange={(value) => onRotationChange(index as 0 | 1, rotationAxis === "z" ? -value || 0 : value)}
+        />
+      ))}
+
+      {mode === "split" ? (<>
+        <EdgeModifierSlider
+          label={t("split.pieces")}
+          value={pieces}
+          min={2}
+          max={MAX_SPLIT_PIECES}
+          step={1}
+          decimals={0}
+          workspace={workspace}
+          disabled={busy}
+          onChange={(value) => onPiecesChange(clampSplitPieces(value))}
+        />
+        {evenly ? <p className="split-panel-help">{t("split.piecesHelp", { count: pieces })}</p> : null}
+      </>) : null}
+
+      {mode === "stretch" ? (<>
+        {/* Which side moves (Discussion #2428): the arrow turns round and the other side moves, the other way. */}
+        <button
+          type="button"
+          className={`split-position-pick split-stretch-flip ${stretchFlipped ? "active" : ""}`}
+          aria-pressed={stretchFlipped}
+          title={t("split.stretchFlipHint")}
+          disabled={busy}
+          onClick={onStretchFlip}
+        >
+          <ArrowLeftRight size={17} aria-hidden="true" />
+          <span>{t("split.stretchFlip")}</span>
+        </button>
+        <EdgeModifierSlider
+          label={t("split.stretchLength")}
+          value={stretch}
+          min={-STRETCH_SLIDER_LIMIT}
+          max={STRETCH_SLIDER_LIMIT}
+          step={0.5}
+          decimals={2}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={onStretchChange}
+        />
+        <p className="split-panel-help">{t("split.stretchHelp")}</p>
+      </>) : (<>
+      <fieldset className="split-axis-control split-connector-control" disabled={busy}>
+        <legend>{t("split.connectors")}</legend>
+        <div>
+          {SPLIT_CONNECTOR_KINDS.map((kind) => (
+            <button
+              type="button"
+              className={connectors.kind === kind ? "active" : ""}
+              aria-pressed={connectors.kind === kind}
+              key={kind}
+              title={t(`split.connectors.${kind}Hint`)}
+              onClick={() => onConnectorsChange({ kind })}
+            >
+              {t(`split.connectors.${kind}`)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      {connectors.kind === "none" ? null : (<>
+        <p className="split-panel-help">{t(`split.connectors.${connectors.kind}Hint`)}</p>
+        {/* A lip is one ring on each hollow cut face: nothing to count. */}
+        {connectors.kind === "lip" ? null : (
           <EdgeModifierSlider
-            label={t("split.pieces")}
-            value={pieces}
-            min={2}
-            max={MAX_SPLIT_PIECES}
+            label={t("split.connectorCount")}
+            value={connectors.count}
+            min={0}
+            max={MAX_CONNECTOR_COUNT}
             step={1}
             decimals={0}
             workspace={workspace}
             disabled={busy}
-            onChange={(value) => onPiecesChange(clampSplitPieces(value))}
+            onChange={(value) => onConnectorsChange({ count: value })}
           />
-          {evenly ? <ToolHint text={t("split.piecesHelp", { count: pieces })} /> : null}
-        </>) : null}
-
-        {mode === "stretch" ? (<>
-          {/* Which side moves (Discussion #2428): the arrow turns round and the other side moves, the other way. */}
-          <button
-            type="button"
-            className={`split-position-pick split-stretch-flip ${stretchFlipped ? "active" : ""}`}
-            aria-pressed={stretchFlipped}
-            title={t("split.stretchFlipHint")}
-            disabled={busy}
-            onClick={onStretchFlip}
-          >
-            <ArrowLeftRight size={17} aria-hidden="true" />
-            <span>{t("split.stretchFlip")}</span>
-          </button>
+        )}
+        {connectors.kind === "lip" ? (<>
           <EdgeModifierSlider
-            label={t("split.stretchLength")}
-            value={stretch}
-            min={-STRETCH_SLIDER_LIMIT}
-            max={STRETCH_SLIDER_LIMIT}
+            label={t("split.lipDepth")}
+            value={connectors.depth}
+            min={MIN_CONNECTOR_DEPTH}
+            max={MAX_CONNECTOR_DEPTH}
             step={0.5}
-            decimals={2}
             workspace={workspace}
             length
             disabled={busy}
-            onChange={onStretchChange}
+            onChange={(value) => onConnectorsChange({ depth: value })}
           />
-          <ToolHint text={t("split.stretchHelp")} />
-        </>) : null}
-
-        <ToolHelp>{t("split.help")}</ToolHelp>
-      </ToolSection>
-
-      {/* Connectors that line the halves up again (Discussion #832); Stretch leaves the body in one piece. */}
-      {mode === "stretch" ? null : <ToolSection title={t("split.connectors")}>
-        <fieldset className="split-axis-control split-connector-control" disabled={busy}>
-          <div>
-            {SPLIT_CONNECTOR_KINDS.map((kind) => (
-              <button
-                type="button"
-                className={connectors.kind === kind ? "active" : ""}
-                aria-pressed={connectors.kind === kind}
-                key={kind}
-                title={t(`split.connectors.${kind}Hint`)}
-                onClick={() => onConnectorsChange({ kind })}
-              >
-                {t(`split.connectors.${kind}`)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        {connectors.kind === "none" ? null : (<>
-          <ToolHint className="cylinder-wrap-hint" text={t(`split.connectors.${connectors.kind}Hint`)} />
-          {/* A lip is one ring on each hollow cut face: nothing to count. */}
-          {connectors.kind === "lip" ? null : (
+          <EdgeModifierSlider
+            label={t("split.lipWidth")}
+            value={connectors.lipWidth}
+            min={0}
+            max={MAX_LIP_WIDTH}
+            step={0.2}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ lipWidth: value })}
+          />
+          {connectors.lipWidth === 0 ? <span className="shell-openings-summary">{t("split.lipWidthAuto")}</span> : null}
+        </>) : connectors.kind === "dovetail" ? (<>
+          <EdgeModifierSlider
+            label={t("split.dovetailWidth")}
+            value={connectors.dovetailWidth}
+            min={MIN_DOVETAIL_WIDTH}
+            max={MAX_DOVETAIL_WIDTH}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ dovetailWidth: value })}
+          />
+          <EdgeModifierSlider
+            label={t("split.dovetailDepth")}
+            value={connectors.dovetailDepth}
+            min={MIN_DOVETAIL_DEPTH}
+            max={MAX_DOVETAIL_DEPTH}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ dovetailDepth: value })}
+          />
+          <EdgeModifierSlider
+            label={t("split.dovetailAngle")}
+            value={connectors.dovetailAngle}
+            min={MIN_DOVETAIL_ANGLE}
+            max={MAX_DOVETAIL_ANGLE}
+            step={1}
+            unit="°"
+            workspace={workspace}
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ dovetailAngle: value })}
+          />
+          {/* The chamfers help the halves find each other; off, the joint ends flush, as one in wood (Discussion #2258). */}
+          <label className="edge-modifier-check" title={t("split.dovetailChamfersHint")}>
+            <input type="checkbox" checked={connectors.dovetailChamfers} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailChamfers: event.currentTarget.checked })} />
+            <span>{t("split.dovetailChamfers")}</span>
+          </label>
+          {/* A switch of its own, so that 0 can be asked for: lengthwise, whatever the face has room for (Discussion #2201). */}
+          <label className="edge-modifier-check" title={t("split.dovetailAutoTurnHint")}>
+            <input type="checkbox" checked={connectors.dovetailAutoTurn} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailAutoTurn: event.currentTarget.checked })} />
+            <span>{t("split.dovetailAutoTurn")}</span>
+          </label>
+          {connectors.dovetailAutoTurn ? null : (
             <EdgeModifierSlider
-              label={t("split.connectorCount")}
-              value={connectors.count}
-              min={0}
-              max={MAX_CONNECTOR_COUNT}
-              step={1}
-              decimals={0}
-              workspace={workspace}
-              disabled={busy}
-              onChange={(value) => onConnectorsChange({ count: value })}
-            />
-          )}
-          {connectors.kind === "lip" ? (<>
-            <EdgeModifierSlider
-              label={t("split.lipDepth")}
-              value={connectors.depth}
-              min={MIN_CONNECTOR_DEPTH}
-              max={MAX_CONNECTOR_DEPTH}
-              step={0.5}
-              workspace={workspace}
-              length
-              disabled={busy}
-              onChange={(value) => onConnectorsChange({ depth: value })}
-            />
-            <EdgeModifierSlider
-              label={t("split.lipWidth")}
-              value={connectors.lipWidth}
-              min={0}
-              max={MAX_LIP_WIDTH}
-              step={0.2}
-              workspace={workspace}
-              length
-              disabled={busy}
-              onChange={(value) => onConnectorsChange({ lipWidth: value })}
-            />
-            {connectors.lipWidth === 0 ? <ToolHint text={t("split.lipWidthAuto")} /> : null}
-          </>) : connectors.kind === "dovetail" ? (<>
-            <EdgeModifierSlider
-              label={t("split.dovetailWidth")}
-              value={connectors.dovetailWidth}
-              min={MIN_DOVETAIL_WIDTH}
-              max={MAX_DOVETAIL_WIDTH}
-              step={0.5}
-              workspace={workspace}
-              length
-              disabled={busy}
-              onChange={(value) => onConnectorsChange({ dovetailWidth: value })}
-            />
-            <EdgeModifierSlider
-              label={t("split.dovetailDepth")}
-              value={connectors.dovetailDepth}
-              min={MIN_DOVETAIL_DEPTH}
-              max={MAX_DOVETAIL_DEPTH}
-              step={0.5}
-              workspace={workspace}
-              length
-              disabled={busy}
-              onChange={(value) => onConnectorsChange({ dovetailDepth: value })}
-            />
-            <EdgeModifierSlider
-              label={t("split.dovetailAngle")}
-              value={connectors.dovetailAngle}
-              min={MIN_DOVETAIL_ANGLE}
-              max={MAX_DOVETAIL_ANGLE}
+              label={t("split.dovetailTurn")}
+              value={connectors.dovetailTurn}
+              min={-MAX_DOVETAIL_TURN}
+              max={MAX_DOVETAIL_TURN}
               step={1}
               unit="°"
               workspace={workspace}
               disabled={busy}
-              onChange={(value) => onConnectorsChange({ dovetailAngle: value })}
+              onChange={(value) => onConnectorsChange({ dovetailTurn: value })}
             />
-            {/* The chamfers help the halves find each other; off, the joint ends flush, as one in wood (Discussion #2258). */}
-            <label className="edge-modifier-check" title={t("split.dovetailChamfersHint")}>
-              <input type="checkbox" checked={connectors.dovetailChamfers} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailChamfers: event.currentTarget.checked })} />
-              <span>{t("split.dovetailChamfers")}</span>
-            </label>
-            {/* A switch of its own, so that 0 can be asked for: lengthwise, whatever the face has room for (Discussion #2201). */}
-            <label className="edge-modifier-check" title={t("split.dovetailAutoTurnHint")}>
-              <input type="checkbox" checked={connectors.dovetailAutoTurn} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailAutoTurn: event.currentTarget.checked })} />
-              <span>{t("split.dovetailAutoTurn")}</span>
-            </label>
-            {connectors.dovetailAutoTurn ? null : (
-              <EdgeModifierSlider
-                label={t("split.dovetailTurn")}
-                value={connectors.dovetailTurn}
-                min={-MAX_DOVETAIL_TURN}
-                max={MAX_DOVETAIL_TURN}
-                step={1}
-                unit="°"
-                workspace={workspace}
-                disabled={busy}
-                onChange={(value) => onConnectorsChange({ dovetailTurn: value })}
-              />
-            )}
-          </>) : connectors.kind === "magnets" ? (<>
-            <label className="edge-modifier-field">
-              <span>{t("magnetPocket.size")}</span>
-              <select
-                aria-label={t("magnetPocket.size")}
-                value={magnetSizeId({ diameter: connectors.magnetDiameter, height: connectors.magnetHeight })}
-                disabled={busy}
-                onChange={(event) => {
-                  const size = magnetSizeFromId(event.currentTarget.value);
-                  if (size) onConnectorsChange({ magnetDiameter: size.diameter, magnetHeight: size.height });
-                }}
-              >
-                {MAGNET_POCKET_SIZES.map((size) => <option key={`${size.diameter}x${size.height}`} value={`${size.diameter}x${size.height}`}>{t("magnetPocket.sizeOption", { size: magnetSizeName(size) })}</option>)}
-                <option value={CUSTOM_MAGNET_SIZE}>{t("magnetPocket.custom")}</option>
-              </select>
-            </label>
-            <EdgeModifierSlider
-              label={t("magnetPocket.diameter")}
-              value={connectors.magnetDiameter}
-              min={MIN_MAGNET_POCKET_DIAMETER}
-              max={MAX_MAGNET_POCKET_DIAMETER}
-              step={0.5}
-              workspace={workspace}
-              length
+          )}
+        </>) : connectors.kind === "magnets" ? (<>
+          <label className="edge-modifier-field">
+            <span>{t("magnetPocket.size")}</span>
+            <select
+              aria-label={t("magnetPocket.size")}
+              value={magnetSizeId({ diameter: connectors.magnetDiameter, height: connectors.magnetHeight })}
               disabled={busy}
-              onChange={(value) => onConnectorsChange({ magnetDiameter: value })}
-            />
-            <EdgeModifierSlider
-              label={t("magnetPocket.height")}
-              value={connectors.magnetHeight}
-              min={MIN_MAGNET_POCKET_HEIGHT}
-              max={MAX_MAGNET_POCKET_HEIGHT}
-              step={0.5}
-              workspace={workspace}
-              length
-              disabled={busy}
-              onChange={(value) => onConnectorsChange({ magnetHeight: value })}
-            />
-            <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
-              <input type="checkbox" checked={connectors.magnetWell} disabled={busy} onChange={(event) => onConnectorsChange({ magnetWell: event.currentTarget.checked })} />
-              <span>{t("magnetPocket.well")}</span>
-            </label>
-            <ToolHint text={magnetPocketSummary(splitMagnetPocket(connectors))} />
-          </>) : (<>
-            {connectors.kind === "dowels" ? (
-              // Pieces of filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
-              <label className="edge-modifier-check" title={t("split.dowelFilamentHint")}>
-                <input type="checkbox" checked={connectors.dowelFilament} disabled={busy} onChange={(event) => onConnectorsChange({ dowelFilament: event.currentTarget.checked })} />
-                <span>{t("split.dowelFilament")}</span>
-              </label>
-            ) : null}
-            {filamentDowels(connectors) ? null : (
-              <EdgeModifierSlider
-                label={t("split.connectorDiameter")}
-                value={connectors.diameter}
-                min={MIN_CONNECTOR_DIAMETER}
-                max={MAX_CONNECTOR_DIAMETER}
-                step={0.5}
-                workspace={workspace}
-                length
-                disabled={busy}
-                onChange={(value) => onConnectorsChange({ diameter: value })}
-              />
-            )}
-            <EdgeModifierSlider
-              label={t("split.connectorDepth")}
-              value={connectors.depth}
-              min={MIN_CONNECTOR_DEPTH}
-              max={MAX_CONNECTOR_DEPTH}
-              step={0.5}
-              workspace={workspace}
-              length
-              disabled={busy}
-              onChange={(value) => onConnectorsChange({ depth: value })}
-            />
-            {filamentDowels(connectors) ? (
-              <ToolHint text={t("split.dowelFilamentCut", { length: String(filamentDowelLength(connectors)) })} />
-            ) : connectors.kind === "dowels" ? (
-              // For a printer whose bed moves, where the standing dowels wobble loose (breakawayBase.ts).
-              <label className="edge-modifier-check" title={t("split.dowelBaseHint")}>
-                <input type="checkbox" checked={connectors.dowelBase} disabled={busy} onChange={(event) => onConnectorsChange({ dowelBase: event.currentTarget.checked })} />
-                <span>{t("split.dowelBase")}</span>
-              </label>
-            ) : null}
-          </>)}
+              onChange={(event) => {
+                const size = magnetSizeFromId(event.currentTarget.value);
+                if (size) onConnectorsChange({ magnetDiameter: size.diameter, magnetHeight: size.height });
+              }}
+            >
+              {MAGNET_POCKET_SIZES.map((size) => <option key={`${size.diameter}x${size.height}`} value={`${size.diameter}x${size.height}`}>{t("magnetPocket.sizeOption", { size: magnetSizeName(size) })}</option>)}
+              <option value={CUSTOM_MAGNET_SIZE}>{t("magnetPocket.custom")}</option>
+            </select>
+          </label>
           <EdgeModifierSlider
-            label={t("split.connectorClearance")}
-            value={connectors.clearance}
-            min={0}
-            max={MAX_CONNECTOR_CLEARANCE}
-            step={0.05}
+            label={t("magnetPocket.diameter")}
+            value={connectors.magnetDiameter}
+            min={MIN_MAGNET_POCKET_DIAMETER}
+            max={MAX_MAGNET_POCKET_DIAMETER}
+            step={0.5}
             workspace={workspace}
             length
             disabled={busy}
-            onChange={(value) => onConnectorsChange({ clearance: value })}
+            onChange={(value) => onConnectorsChange({ magnetDiameter: value })}
           />
-          {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
-          <div className="split-connector-summary" role="status">
-            {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, connectors).map((line) => <span key={line}>{line}</span>)}
-          </div>
+          <EdgeModifierSlider
+            label={t("magnetPocket.height")}
+            value={connectors.magnetHeight}
+            min={MIN_MAGNET_POCKET_HEIGHT}
+            max={MAX_MAGNET_POCKET_HEIGHT}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ magnetHeight: value })}
+          />
+          <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
+            <input type="checkbox" checked={connectors.magnetWell} disabled={busy} onChange={(event) => onConnectorsChange({ magnetWell: event.currentTarget.checked })} />
+            <span>{t("magnetPocket.well")}</span>
+          </label>
+          <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors))}</span>
+        </>) : (<>
+          {connectors.kind === "dowels" ? (
+            // Pieces of filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
+            <label className="edge-modifier-check" title={t("split.dowelFilamentHint")}>
+              <input type="checkbox" checked={connectors.dowelFilament} disabled={busy} onChange={(event) => onConnectorsChange({ dowelFilament: event.currentTarget.checked })} />
+              <span>{t("split.dowelFilament")}</span>
+            </label>
+          ) : null}
+          {filamentDowels(connectors) ? null : (
+            <EdgeModifierSlider
+              label={t("split.connectorDiameter")}
+              value={connectors.diameter}
+              min={MIN_CONNECTOR_DIAMETER}
+              max={MAX_CONNECTOR_DIAMETER}
+              step={0.5}
+              workspace={workspace}
+              length
+              disabled={busy}
+              onChange={(value) => onConnectorsChange({ diameter: value })}
+            />
+          )}
+          <EdgeModifierSlider
+            label={t("split.connectorDepth")}
+            value={connectors.depth}
+            min={MIN_CONNECTOR_DEPTH}
+            max={MAX_CONNECTOR_DEPTH}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ depth: value })}
+          />
+          {filamentDowels(connectors) ? (
+            <span className="shell-openings-summary">{t("split.dowelFilamentCut", { length: String(filamentDowelLength(connectors)) })}</span>
+          ) : connectors.kind === "dowels" ? (
+            // For a printer whose bed moves, where the standing dowels wobble loose (breakawayBase.ts).
+            <label className="edge-modifier-check" title={t("split.dowelBaseHint")}>
+              <input type="checkbox" checked={connectors.dowelBase} disabled={busy} onChange={(event) => onConnectorsChange({ dowelBase: event.currentTarget.checked })} />
+              <span>{t("split.dowelBase")}</span>
+            </label>
+          ) : null}
         </>)}
-      </ToolSection>}
-
-
-      {error ? <div className="split-panel-error" role="alert">{error}</div> : busy || max - min <= 0.0001 ? (
-        <ToolStatus
-          state={busy ? "working" : "needed"}
-          text={busy ? t(mode === "stretch" ? "split.stretchApplying" : "split.applying") : t("split.error.movePlane")}
+        <EdgeModifierSlider
+          label={t("split.connectorClearance")}
+          value={connectors.clearance}
+          min={0}
+          max={MAX_CONNECTOR_CLEARANCE}
+          step={0.05}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onConnectorsChange({ clearance: value })}
         />
-      ) : null}
+        {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
+        <div className="split-connector-summary" role="status">
+          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, connectors).map((line) => <span key={line}>{line}</span>)}
+        </div>
+      </>)}
+      </>)}
 
-      <div className="split-panel-footer edge-modifier-footer">
-        <ToolCancel disabled={busy} onClick={onCancel} />
-        <ToolApply
-          label={t(mode === "stretch" ? "split.stretchApply" : "split.apply")}
-          busy={busy}
-          busyLabel={t(mode === "stretch" ? "split.stretchApplying" : "split.applying")}
-          disabled={busy || max - min <= 0.0001 || (mode === "stretch" && Math.abs(stretch) < 0.001)}
-          onClick={onApply}
-        />
+      <p className="split-panel-help">{t("split.help")}</p>
+      {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
+
+      <div className="split-panel-footer">
+        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (mode === "stretch" && Math.abs(stretch) < 0.001)} onClick={onApply}>
+          {busy ? <LoaderCircle className="split-panel-spinner" size={17} /> : <Check size={17} />}
+          {mode === "stretch" ? (busy ? t("split.stretchApplying") : t("split.stretchApply")) : busy ? t("split.applying") : t("split.apply")}
+        </button>
       </div>
       </>)}
     </MovableToolPanel>

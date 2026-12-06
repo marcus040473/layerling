@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Eraser, FlipHorizontal2, FlipVertical2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { SHELL_WALLS_PLAN_MIN_LENGTH, ShellWallsPlan, type ShellWallsPick } from "@/components/workplane/ShellWallsPlan";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { ToolHint } from "@/components/workplane/ToolPanelParts";
 import { t } from "@/lib/i18n";
 import { formatLengthShort, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { MAX_SHELL_DIVIDER_WALLS, type ShellDividerWall, type ShellScoop } from "@/lib/shellGridLimits";
@@ -98,11 +97,11 @@ export function ShellWallsEditor({
         onWallChange={change}
         onWallRemove={remove}
       />
-      <ToolHint text={wall && pick?.type === "wall"
+      <span className="shell-openings-summary">{wall && pick?.type === "wall"
         ? t(wall.dir === "x" ? "shell.wallAcross" : "shell.wallAlong", { number: pick.index + 1 })
         : compartment
           ? t("shell.compartmentPicked", { width: length(compartment.maxX - compartment.minX), depth: length(compartment.maxZ - compartment.minZ) })
-          : t("shell.wallsHint")} />
+          : t("shell.wallsHint")}</span>
       <div className="shell-walls-actions">
         <button type="button" disabled={disabled || full} data-testid="shell-walls-add-across" onClick={() => add("x")}><Plus size={15} strokeWidth={2.5} /><span>{t("shell.wallAddAcross")}</span></button>
         <button type="button" disabled={disabled || full} data-testid="shell-walls-add-along" onClick={() => add("z")}><Plus size={15} strokeWidth={2.5} /><span>{t("shell.wallAddAlong")}</span></button>
@@ -206,7 +205,7 @@ export function ShellScoopsEditor({
         onWallChange={() => {}}
         onWallRemove={() => {}}
       />
-      <ToolHint text={t(compartment ? "shell.scoopsPick" : "shell.scoopsPanelHint")} />
+      <span className="shell-openings-summary">{t(compartment ? "shell.scoopsPick" : "shell.scoopsPanelHint")}</span>
       {compartment ? (
         <div className="shell-opening-options shell-scoop-sides" role="group" aria-label={t("shell.scoops")}>
           {sides.map(([side, label]) => (

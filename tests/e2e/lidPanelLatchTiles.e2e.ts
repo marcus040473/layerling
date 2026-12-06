@@ -17,14 +17,11 @@ afterEach(() => {
   container?.remove();
   container = null;
   root = null;
-  window.localStorage.removeItem("layerling.toolAdvanced.lid-latches");
 });
 
 /** The lid's panel with these settings; what it hands on comes back in `changes`. */
 function mount(settings: Partial<LidOptions> = {}) {
   const changes: Partial<LidOptions>[] = [];
-  // The docked lid panel folds the latches away until their group is opened, as one opened before stays open.
-  window.localStorage.setItem("layerling.toolAdvanced.lid-latches", "open");
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);

@@ -4,13 +4,10 @@ import { SOLID_COLORS } from "@/lib/solidColors";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
 import { capturePointer } from "@/lib/pointerCapture";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
-import { ToolAdvanced, ToolApply, ToolCancel, ToolHelp, ToolHint, ToolOutcome, ToolSection, ToolSelection, ToolStatus } from "@/components/workplane/ToolPanelParts";
-import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
-import { Amphora, Boxes, BrickWall, Droplets, Layers2, Soup, Lamp, Lightbulb, Sprout, Scissors, AlignCenter, Cone, Check, ChevronDown, ChevronRight, ChevronUp, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Tags, Trash2, TrendingDown, Unlock, Waves, X, ClipboardPaste, Copy } from "lucide-react";
+import { Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
@@ -190,8 +187,8 @@ import {
 } from "@/lib/bentTubeGeometry";
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
-import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, localDecimals, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
-import { numberLocale, t, type MessageKey, getLanguage } from "@/lib/i18n";
+import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
+import { getLanguage, numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions } from "@/lib/shapeCatalog";
@@ -202,16 +199,16 @@ import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/su
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
 import { offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureEntry, surfaceTextureLayerPlaced } from "@/lib/surfaceTextureShape";
-import { DRAW_PROFILE, LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, PROFILES, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, type VaseChoiceKey, type VaseNumberKey, floorLayout } from "@/lib/vase/vase-geometry.mjs";
-import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
-import { VaseDrawingWindow } from "@/components/workplane/VaseDrawingWindow";
-import { LeafEditor, PatternPicture, ProfilePicture, VaseZoneRange } from "@/components/workplane/VaseDesignerParts";
+import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
 import { OWN_TEXT_LENGTH, normalizeOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
+import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
+import { applyVaseChange, beginVaseDraft, endVaseDraft, usePendingVase } from "@/lib/vaseDraft";
 import { vaseSettingsWithTextPicture } from "@/lib/vaseRelief";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
-import { applyVaseChange, beginVaseDraft, endVaseDraft, usePendingVase } from "@/lib/vaseDraft";
-import { VasePrintBadge, VasePrintReport } from "@/components/workplane/VasePrintReport";
+import { LeafEditor, PatternPicture } from "@/components/workplane/VasePatternParts";
+import { VaseDrawingWindow } from "@/components/workplane/VaseDrawingWindow";
+import { VasePrintReport } from "@/components/workplane/VasePrintReport";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { fromPrinterPlay, printerPlayShapeRows, withPrinterPlay } from "@/lib/printerPlay";
 import { MAX_BORE_CLEARANCE, normalizeBoreClearance, normalizeBoreFlat, normalizeShaftBoreForm, SHAFT_PRESETS, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
@@ -313,6 +310,7 @@ import { limitedText, MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { addTextLayer, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, nameTagFinishedWidth, nameTagLetterSizeFor, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, textWordsPatch, type NameTagStack } from "@/lib/nameTag";
 import { FONT_MANAGER_OPTION, requestFontManager } from "@/lib/fontManagerEvents";
 import { FontPicker } from "@/components/workplane/FontPicker";
+import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FAN_LABEL_KEYS, FAN_ORDER, FANS, MAX_FAN_CLEARANCE, MAX_FAN_REACH, normalizeFanSettings, type FanSettings, type FanType } from "@/lib/fans";
@@ -644,7 +642,7 @@ const VASE_CHOICES: Partial<Record<VaseChoiceKey, Record<string, MessageKey>>> =
   saucerHold: { zapfen: "vase.saucerHoldPins", magnet: "vase.saucerHoldMagnets" },
   wallMount: { keine: "vase.wallMountNone", schiene: "vase.wallMountRail" },
   insertMode: { keine: "vase.insertNone", pflanze: "vase.insertPlant", bewaesserung: "vase.insertWatering", stecker: "vase.insertFrog", roehrchen: "vase.insertTube" },
-  lidMode: { keiner: "vase.lidNone", stuelp: "vase.lidSlip", schnapp: "vase.lidSnap", schraube: "vase.lidScrew", kanne: "vase.lidTeapot", stopfen: "vase.lidStopper" },
+  lidMode: { keiner: "vase.lidNone", stuelp: "vase.lidSlip", schnapp: "vase.lidSnap", schraube: "vase.lidScrew", kanne: "vase.lidTeapot" },
 };
 /** The uses of a vase with their signs, in the order the form card offers them as tiles. */
 const VASE_PURPOSE_ICONS: Record<string, typeof Amphora> = { vase: Amphora, topf: Sprout, lampe: Lamp };
@@ -917,7 +915,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "vaseUse.drainStartAngle", "vaseFloor.drainStartAngle"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -930,10 +928,8 @@ function scrollingAncestor(element: HTMLElement): HTMLElement | null {
   return null;
 }
 
-export function propertyUsesLengthUnit(rowKey: string) {
-  // A plant pot's and a lampshade's own blocks hold the same rows as the bottom's and the accessories' cards.
-  const key = rowKey.replace(/^(vaseSaucer|vaseInner|vaseWall)\./, "vaseParts.").replace(/^vaseUse\./, "vaseFloor.");
-  return ["pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "slotSmallEnd", "slotCentreDistance", "torusTube", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "skadisPlate", "skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisLabelPartHeight", "skadisNotchWidth", "skadisNotchDepth", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vasePrint.wall", "vasePrint.bottom", "vasePrint.rimEdgeSize", "vasePrint.baseEdgeSize", "vasePattern.ribDepth", "vasePattern.stripeDepth", "vasePattern.voronoiCell", "vasePattern.voronoiGap", "vasePattern.voronoiDepth", "vasePattern.waveAmplitude", "vasePattern.reliefDepth", "vasePatternMore.zoneFade", "vase.wall", "vase.bottom", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.floorSlope", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.saucerRise", "vaseParts.magnetDiameter", "vaseParts.magnetHeight", "vaseParts.lampWallScrew", "vaseFloor.lampWallScrew", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "vase.rimEdgeSize", "vase.baseEdgeSize", "boreFlat", "boreClearance", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "vaseFloor.drainCenterDiameter", "vaseFloor.drainRingDiameter", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartWall", "archPartClearance", "pictureFrame.artWidth", "pictureFrame.artHeight", "pictureFrame.overlap", "pictureFrame.artThickness", "pictureFrame.matBorder", "pictureFrame.matThickness", "pictureFrame.backerThickness", "pictureFrame.cornerRadius", "pictureFrame.profileWidth", "pictureFrame.profileHeight", "pictureFrame.relief", "pictureFrame.edgeBreak", "pictureFrame.edgeAmplitude", "pictureFrame.edgePitch"].includes(key);
+export function propertyUsesLengthUnit(key: string) {
+  return ["pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "boreFlat", "boreClearance", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "skadisPlate", "skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisLabelPartHeight", "skadisNotchWidth", "skadisNotchDepth", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.drainCenterDiameter", "vaseFloor.drainRingDiameter", "vaseFloor.floorSlope", "vasePot.drainDiameter", "vasePot.drainCenterDiameter", "vasePot.drainRingDiameter", "vasePot.floorSlope", "vasePot.saucerHeight", "vasePot.saucerRise", "vasePot.saucerGap", "vasePot.saucerWall", "vasePot.insertWall", "vasePot.insertStandoff", "vasePot.reservoirHeight", "vasePot.frogHole", "vasePot.tubeDiameter", "vaseParts.saucerRise", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartWall", "archPartClearance", "pictureFrame.artWidth", "pictureFrame.artHeight", "pictureFrame.overlap", "pictureFrame.artThickness", "pictureFrame.matBorder", "pictureFrame.matThickness", "pictureFrame.backerThickness", "pictureFrame.cornerRadius", "pictureFrame.profileWidth", "pictureFrame.profileHeight", "pictureFrame.relief", "pictureFrame.edgeBreak", "pictureFrame.edgeAmplitude", "pictureFrame.edgePitch"].includes(key);
 }
 
 /**
@@ -2611,8 +2607,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
   if (shape.kind === "vase") {
     const vase = normalizeVaseSettings(shape.vase);
     // A new choice can change the outline (a hexagon is narrower across its flats): the frame follows it.
-    // The body is built on a worker, and the change comes once it is there.
-    // While a value is held (a slider dragged) the body is the coarse one, and the full one follows the hold (vaseDraft.ts).
+    // The body is built on a worker, and the change comes once it is there; while a value is held (a slider dragged)
+    // the body is a coarse one, and the full one follows when it is let go (vaseDraft.ts).
     const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(vasePatch));
     const limits = (key: VaseNumberKey): [number, number] => VASE_LIMITS[key] ?? [0, 100];
     const range = (key: VaseNumberKey, label: MessageKey, step: number, hint?: MessageKey): ShapePropertyConfig => {
@@ -2644,131 +2640,73 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         onChange: (value) => onUpdate({ width: (width * value) / size, depth: (depth * value) / size, size: value }, { resizeAxis: "width" }),
       },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 400, onChange: setHeight },
-      choice("profile", "prop.vaseProfile"),
     ];
-    // The vase designer (VaseDesigner) lays these rows out on three tabs by their ids: "vase." is Form, "vaseMore."
-    // Form under Advanced, "vasePattern." the pattern tab and "vasePatternMore." its Advanced, "vasePrint." Print, and
-    // "vaseFloor." and "vaseParts." the two sections under Print.
-    const as = (prefix: string, config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, `${prefix}.`) });
-    const more = (config: ShapePropertyConfig) => as("vaseMore", config);
-    properties.push(choice("section", "prop.vaseSection"));
+    // What the body is for (drawn as tiles on the form card): choosing a use sets what belongs to it, a body shape of
+    // that kind and, where the vase still has a new vase's size, a size that suits it.
+    const purpose = choice("purpose", "vase.purpose");
+    if (purpose.type === "select") {
+      properties.push({
+        ...purpose,
+        onChange: (value: string) => {
+          if (value === vase.purpose) return;
+          const { patch, size: start } = vasePurposeChoice(vase, value, { width, depth, height: shape.height });
+          const frame = start ? { id: shape.id, width: start.width, depth: start.width, height: start.height } : { id: shape.id, width, depth, height: shape.height };
+          applyVaseChange(frame, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(start ? { ...vasePatch, height: start.height } : vasePatch));
+        },
+      });
+    }
+    // The body shapes of the use (the drawn one is always there).
+    const profile = choice("profile", "prop.vaseProfile");
+    const offered = VASE_PURPOSE_PROFILES[vase.purpose] ?? VASE_PURPOSE_PROFILES.vase;
+    properties.push(profile.type === "select" ? { ...profile, options: profile.options.filter((option) => offered.includes(option.value) || option.value === vase.profile) } : profile, choice("section", "prop.vaseSection"));
     if (vase.section === "vieleck") properties.push(range("polySides", "prop.vaseSides", 1), percent("polyRound", "prop.vaseCornerRound"));
     if (vase.section === "welle") properties.push(range("sectionWaves", "prop.vaseWaves", 1), percent("sectionWaveAmp", "prop.vaseWaveDepth"), choice("sectionWaveStyle", "prop.vaseWaveStyle"));
-    if (vase.twistMode !== "kurve") properties.push(range("twist", "prop.vaseTwist", 1));
+    properties.push(choice("section2", "prop.vaseSection2", "vase.section2Hint"));
+    if (vase.section2 === "vieleck") properties.push(range("section2Sides", "prop.vaseSides2", 1), percent("section2Round", "prop.vaseCornerRound2"));
+    if (vase.section2 === "welle") properties.push(range("section2Waves", "prop.vaseWaves2", 1), percent("section2WaveAmp", "prop.vaseWaveDepth2"), choice("section2WaveStyle", "prop.vaseWaveStyle2"));
+    if (vase.section2 !== "keiner") properties.push(range("section2From", "prop.vaseSection2From", 1), range("section2To", "prop.vaseSection2To", 1));
     // A drawn cross-section: the symmetry that makes the whole outline of the part drawn (card Draw).
     if (vase.section === "gezeichnet" || vase.section2 === "gezeichnet") {
-      properties.push(more(choice("drawSymmetry", "prop.vaseDrawSymmetry", "vase.drawSymmetryHint")));
-      if (vase.drawSymmetry === "windmuehle") properties.push(more(range("drawRepeat", "prop.vaseDrawRepeat", 1)));
+      properties.push(choice("drawSymmetry", "prop.vaseDrawSymmetry", "vase.drawSymmetryHint"));
+      if (vase.drawSymmetry === "windmuehle") properties.push(range("drawRepeat", "prop.vaseDrawRepeat", 1));
     }
-    properties.push(more(choice("section2", "prop.vaseSection2", "vase.section2Hint")));
-    if (vase.section2 === "vieleck") properties.push(more(range("section2Sides", "prop.vaseSides2", 1)), more(percent("section2Round", "prop.vaseCornerRound2")));
-    if (vase.section2 === "welle") properties.push(more(range("section2Waves", "prop.vaseWaves2", 1)), more(percent("section2WaveAmp", "prop.vaseWaveDepth2")), more(choice("section2WaveStyle", "prop.vaseWaveStyle2")));
-    if (vase.section2 !== "keiner") properties.push(more(range("section2From", "prop.vaseSection2From", 1)), more(range("section2To", "prop.vaseSection2To", 1)));
-    // A twist as a curve is drawn (card Draw); evenly, it comes from the slider above and the sway here.
-    properties.push(more(choice("twistMode", "prop.vaseTwistMode")));
+    // A twist as a curve is drawn (card Draw); evenly, it comes from these sliders.
+    properties.push(choice("twistMode", "prop.vaseTwistMode"));
     if (vase.twistMode !== "kurve") {
-      properties.push(more(range("swayAngle", "prop.vaseSway", 1, "vase.swayHint")));
-      if (vase.swayAngle > 0) properties.push(more(range("swayCount", "prop.vaseSwayCount", 1)));
+      properties.push(range("twist", "prop.vaseTwist", 1), range("swayAngle", "prop.vaseSway", 1, "vase.swayHint"));
+      if (vase.swayAngle > 0) properties.push(range("swayCount", "prop.vaseSwayCount", 1));
     }
-    if (vase.twistMode === "kurve" || vase.twist !== 0 || vase.swayAngle > 0) properties.push(more(choice("twistAlong", "prop.vaseTwistAlong")));
-    properties.push(more(choice("quality", "prop.vaseQuality", "vase.qualityHint")));
-    // The pattern: the gallery's choice, then three sliders that matter most for it, the height range, and the rest under Advanced.
-    const pattern = (config: ShapePropertyConfig) => as("vasePattern", config);
-    const patternMore = (config: ShapePropertyConfig) => as("vasePatternMore", config);
-    properties.push(pattern(choice("effect", "prop.vaseEffect")));
-    const relief = isVaseReliefPattern(vase.effect);
-    const reliefDepth = pattern(range("reliefDepth", "prop.vaseReliefDepth", 0.1));
-    const count = pattern(range("patternCount", "prop.vasePatternCount", 1, "vase.patternCountHint"));
-    const lean = (config: (c: ShapePropertyConfig) => ShapePropertyConfig) => config(range("patternTwist", "prop.vasePatternTwist", 1));
-    const aspect = patternMore(percent("patternAspect", "prop.vasePatternAspect"));
-    if (vase.effect === "rillen") {
-      properties.push(pattern(range("ribDepth", "prop.vaseGrooveDepth", 0.1)), pattern(range("ribCount", "prop.vaseGrooveCount", 1)), pattern(range("waveAmplitude", "prop.vaseGrooveWave", 0.5)));
-      properties.push(patternMore(percent("grooveWidth", "prop.vaseGrooveWidth")), patternMore(choice("ribShape", "prop.vaseGrooveShape")));
-      if (vase.waveAmplitude > 0) properties.push(patternMore(range("waveCount", "prop.vaseGrooveWaves", 1)));
-    }
-    if (vase.effect === "streifen") {
-      properties.push(pattern(range("stripeDepth", "prop.vaseStripeDepth", 0.1)), pattern(range("stripeCount", "prop.vaseStripeCount", 1)), pattern(range("stripeTurn", "prop.vaseStripeTurn", 1)));
-      properties.push(patternMore(percent("stripeWidth", "prop.vaseStripeWidth")), patternMore(choice("stripeStyle", "prop.vaseStripeStyle")));
-    }
-    if (vase.effect === "voronoi") {
-      properties.push(pattern(range("voronoiDepth", "prop.vaseCellDepth", 0.1)), pattern(range("voronoiCell", "prop.vaseCellSize", 0.5)), pattern(range("voronoiGap", "prop.vaseCellGap", 0.1)));
-      properties.push(patternMore(range("voronoiSeed", "prop.vaseSeed", 1)));
-    }
-    if (vase.effect === "lowpoly") {
-      properties.push(pattern(range("lowpolyAround", "prop.vaseFacetsAround", 1)), pattern(range("lowpolyRows", "prop.vaseFacetRows", 1)), pattern(percent("lowpolyJitter", "prop.vaseFacetJitter")));
-      properties.push(patternMore(range("lowpolySeed", "prop.vaseSeed", 1)));
-    }
-    // A pattern may keep its size where the vase narrows: fewer of it round there instead of a smaller one (not wisp
-    // ribs, which run up the vase in one piece).
-    const leafFixed = pattern({ type: "toggle", id: "vase.leafFixed", label: t("prop.vaseLeafFixed"), value: vase.leafFixed === "ja", onChange: (value) => setVase({ leafFixed: value ? "ja" : "nein" }) });
-    // A pattern from a picture: how high, how often round, how it leans; stretched or turned inside out under Advanced.
-    if (isVasePicturePattern(vase.effect)) {
-      // One's own picture or a text: the text (its picture is drawn here, where there is a canvas) and how it is put on.
-      if (vase.effect === "bild") {
-        properties.push(
-          pattern({ type: "text", id: "vase.patternText", label: t("prop.vasePatternText"), value: vase.patternText, maxLength: OWN_TEXT_LENGTH, onChange: (value) => setVase(vaseSettingsWithTextPicture({ patternText: value, patternImage: vase.patternImage }, vase)) }),
-          pattern(choice("patternFit", "prop.vasePatternFit")),
-        );
-      }
-      properties.push(reliefDepth, count, lean(pattern), leafFixed, aspect, patternMore({ type: "toggle", id: "vase.patternInvert", label: t("prop.vasePatternInvert"), value: vase.patternInvert === "ja", onChange: (value) => setVase({ patternInvert: value ? "ja" : "nein" }) }));
-    }
-    // A worked-out pattern: how high, how often round, how it leans (rings do not); how broad its joints, studs or
-    // strands are (gentle hills have none), stretched or turned inside out under Advanced.
-    if (isComputedPattern(vase.effect)) {
-      properties.push(reliefDepth, count);
-      if (vase.effect !== "ringe") properties.push(lean(pattern));
-      properties.push(leafFixed);
-      if (vase.effect !== "rauschen") properties.push(patternMore(percent("patternWidth", "prop.vasePatternStrength")));
-      properties.push(aspect, patternMore({ type: "toggle", id: "vase.patternInvert", label: t("prop.vasePatternInvert"), value: vase.patternInvert === "ja", onChange: (value) => setVase({ patternInvert: value ? "ja" : "nein" }) }));
-    }
-    if (vase.effect === "wisp") properties.push(reliefDepth, count, lean(pattern), patternMore(range("patternGroup", "prop.vasePatternGroup", 1)), patternMore(percent("patternWidth", "prop.vasePatternChannel")));
-    if (vase.effect === "tulpenblaetter") properties.push(reliefDepth, count, lean(pattern), leafFixed, patternMore(range("leafOverlap", "prop.vaseLeafOverlap", 1)));
-    if (vase.effect === "blaetter") {
-      properties.push(pattern(choice("leafShape", "prop.vaseLeafShape")));
-      properties.push(pattern(range("leafSize", "prop.vaseLeafSize", 1)), reliefDepth, pattern(range("leafOverlap", "prop.vaseLeafOverlap", 1)), leafFixed);
-      properties.push(
-        patternMore(choice("leafLayout", "prop.vaseLeafLayout")),
-        patternMore(percent("leafCurve", "prop.vaseLeafCurve")),
-        patternMore(range("leafTilt", "prop.vaseLeafTilt", 1)),
-        patternMore(percent("leafAspect", "prop.vaseLeafAspect")),
-        patternMore({ type: "toggle", id: "vase.leafVeins", label: t("prop.vaseLeafVeins"), value: vase.leafVeins === "ja", onChange: (value) => setVase({ leafVeins: value ? "ja" : "nein" }) }),
-      );
-    }
-    if (vase.effect !== "keine" && vase.effect !== "lowpoly") {
-      properties.push(pattern(range("zoneFrom", "prop.vaseZoneFrom", 1)), pattern(range("zoneTo", "prop.vaseZoneTo", 1)), patternMore(range("zoneFade", "prop.vaseZoneFade", 0.5, "vase.zoneFadeHint")));
-    }
-    if (relief) {
-      properties.push(patternMore({ type: "toggle", id: "vase.printFriendly", label: t("prop.vasePrintFriendly"), value: vase.printFriendly === "ja", onChange: (value) => setVase({ printFriendly: value ? "ja" : "nein" }) }));
-    }
-    // Printing (ids "vasePrint."): how the body is built, the material and, in the slicer's vase mode, the line.
-    const print = (config: ShapePropertyConfig) => as("vasePrint", config);
+    if (vase.twistMode === "kurve" || vase.twist !== 0 || vase.swayAngle > 0) properties.push(choice("twistAlong", "prop.vaseTwistAlong"));
     // The slicer's vase mode as a switch: on, the vase is the solid body that mode asks for and the slicer prints one
     // wall of it in a spiral; off, it has a real wall and bottom. With it, how the editor draws such a vase: as it is
-    // printed (a thin vessel, open at the top) or as the solid it is. A shade with a plate of its own needs a real
-    // wall, so in vase mode it stands on a base instead.
-    properties.push(print({
+    // printed (a thin vessel, open at the top) or as the solid it is.
+    properties.push({
       type: "toggle",
       id: "vase.body",
       label: t("prop.vaseVaseMode"),
       value: vase.body === "voll",
+      hint: t(vase.body === "voll" ? "vase.vaseModeHint" : "vase.bodyHollowHint"),
+      // (A hanging or standing shade has a plate of its own, which needs a real wall: in vase mode it stands on a base.)
       onChange: (value) => setVase(value ? { body: "voll", ...(vase.lamp === "haengend" || vase.lamp === "stehend" ? { lamp: "sockel" } : {}) } : { body: "hohl" }),
-    }));
-    if (vase.body === "voll") properties.push(print({ type: "toggle", id: "vase.printView", sub: true, label: t("prop.vasePrintView"), value: vase.printView === "ja", onChange: (value) => setVase({ printView: value ? "ja" : "nein" }) }));
-    if (vase.body === "hohl") properties.push(print(range("wall", "prop.vaseWall", 0.1)), print(range("bottom", "prop.vaseBottom", 0.1, "vase.bottomHint")), print(choice("innerShape", "prop.vaseInner")));
+    });
+    if (vase.body === "voll") properties.push({ type: "toggle", id: "vase.printView", sub: true, label: t("prop.vasePrintView"), value: vase.printView === "ja", onChange: (value) => setVase({ printView: value ? "ja" : "nein" }) });
+    if (vase.body === "hohl") properties.push(range("wall", "prop.vaseWall", 0.1), range("bottom", "prop.vaseBottom", 0.1, "vase.bottomHint"), choice("innerShape", "prop.vaseInner"));
     // The vase's own edges (Discussion #1965): the rim at the top and the outer edge of the bottom. Facets and the
     // slitted body for the slicer's vase mode keep straight edges, and so does a rim that carries a lid.
     if (vase.effect !== "lowpoly" && (vase.body === "hohl" || vase.reinforce === "keine")) {
       if (vase.body !== "hohl" || vase.lidMode === "keiner") {
-        properties.push(print(choice("rimEdge", "prop.vaseRimEdge", "vase.rimEdgeHint")));
-        if (vase.rimEdge !== "gerade") properties.push(print(range("rimEdgeSize", "lid.topEdgeSize", 0.1)));
+        properties.push(choice("rimEdge", "prop.vaseRimEdge", "vase.rimEdgeHint"));
+        if (vase.rimEdge !== "gerade") properties.push(range("rimEdgeSize", "lid.topEdgeSize", 0.1));
       }
-      properties.push(print(choice("baseEdge", "prop.vaseBaseEdge", "vase.baseEdgeHint")));
-      if (vase.baseEdge !== "gerade") properties.push(print(range("baseEdgeSize", "lid.topEdgeSize", 0.1)));
+      properties.push(choice("baseEdge", "prop.vaseBaseEdge", "vase.baseEdgeHint"));
+      if (vase.baseEdge !== "gerade") properties.push(range("baseEdgeSize", "lid.topEdgeSize", 0.1));
     }
+    properties.push(...vasePatternProperties(vase, setVase, range, percent, choice));
+    properties.push(choice("quality", "prop.vaseQuality", "vase.qualityHint"));
     // Bottom and wall, on a card of their own (ids "vaseFloor."): what the core builds into the body besides its form.
     const floor = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, "vaseFloor.") });
     const hollow = vase.body === "hohl";
-    properties.push(print({
+    properties.push(floor({
       type: "toggle",
       id: "vase.watertight",
       label: t("prop.vaseWatertight"),
@@ -2777,19 +2715,17 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     }));
     // Without a bottom (0 mm and no lamp) there are no drain holes and no foot.
     const open = hollow && vase.lamp === "keine" && vase.bottom === 0;
-    // What belongs to the vase's use stands on the Form tab, in a block of its own (ids "vaseUse."): a plant pot's
-    // drain holes, a lampshade's socket and its carrier. For a plain vase they stay with bottom and wall.
-    const use = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, "vaseUse.") });
+    // A plant pot has its drainage, saucer, inner pot and wall mount on a card of its own (ids "vasePot."); for a vase
+    // they stay with bottom and wall and the accessories.
     const pot = vase.purpose === "topf";
-    const potRow = pot ? use : floor;
-    const lampRow = vase.purpose === "lampe" ? use : floor;
+    const potRow = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, "vasePot.") });
     if (hollow && !open) {
       // How many holes the bottom really takes (Discussion #2402): what does not fit is left out, and a note says why.
       const drainsBuilt = vase.drainHoles > 0 && vase.lamp === "keine" ? floorLayout(vaseSettingsInFrame(vase, width, depth, shape.height)).drains.length : 0;
       const drainTotal = vase.drainHoles > 0 && vase.lamp === "keine" ? t("vase.drainTotal", { count: drainsBuilt }) : undefined;
       if (pot) {
         // A plant pot: the holes are switched on and off, and how many there are is a row of its own.
-        properties.push({ type: "toggle", id: "vaseUse.drainOn", label: t("prop.vaseDrainHoles"), value: vase.drainHoles > 0, hint: drainTotal, onChange: (value) => setVase({ drainHoles: value ? 3 : 0 }) });
+        properties.push({ type: "toggle", id: "vasePot.drainOn", label: t("prop.vaseDrainHoles"), value: vase.drainHoles > 0, hint: drainTotal, onChange: (value) => setVase({ drainHoles: value ? 3 : 0 }) });
       } else properties.push(floor({ id: "vase.drainHoles", label: t("prop.vaseDrainHoles"), value: vase.drainHoles, min: limits("drainHoles")[0], max: limits("drainHoles")[1], step: 1, hint: t("vase.floorHint"), note: drainTotal, onChange: (value) => setVase({ drainHoles: value }) }));
       const drainRow = pot ? potRow : floor;
       if (vase.drainHoles > 0) {
@@ -2837,10 +2773,11 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         );
       }
     }
-    // A lampshade's rows: with a real wall all kinds; in vase mode, for a lampshade, the two that need no plate.
+    // A lampshade's rows: with a real wall all kinds; in vase mode, for a lampshade, the ones that need no plate of
+    // their own (over an LED puck, on a base, on the wall). A lampshade has them on a card of its own (ids "vaseLamp.").
+    const lampRow = vase.purpose === "lampe" ? (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, "vaseLamp.") }) : floor;
     if (hollow || vase.purpose === "lampe") {
       const lampChoice = lampRow(choice("lamp", "prop.vaseLamp", vase.lamp === "sockel" ? "vase.lampBaseHint" : vase.lamp === "wand" ? "vase.lampWallHint" : "vase.lampHint"));
-      // In vase mode only the shades without a plate of their own: over an LED puck, or on a base.
       properties.push(hollow || lampChoice.type !== "select" ? lampChoice : { ...lampChoice, options: lampChoice.options.filter((option) => ["keine", "puck", "sockel", "wand"].includes(option.value)) });
       // A shade on a base: the base's form and size, its light (an LED disc or a screw socket) and the cable's slot.
       if (vase.lamp === "sockel") {
@@ -2874,11 +2811,6 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     }
     // Accessories, on a card of their own (ids "vaseParts."): the legs' sockets, a lid's groove or thread go into the body.
     const part = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, "vaseParts.") });
-    // A plant pot has its saucer, its inner pot and its wall holder in blocks of their own on the Form tab (ids
-    // "vaseSaucer.", "vaseInner.", "vaseWall."); for a vase they stay with the accessories.
-    const saucerRow = pot ? (config: ShapePropertyConfig) => as("vaseSaucer", config) : part;
-    const innerRow = pot ? (config: ShapePropertyConfig) => as("vaseInner", config) : part;
-    const wallRow = pot ? (config: ShapePropertyConfig) => as("vaseWall", config) : part;
     const yesNo = (key: VaseChoiceKey, label: MessageKey, row: (config: ShapePropertyConfig) => ShapePropertyConfig = part): ShapePropertyConfig => row({
       type: "toggle",
       id: `vase.${key}`,
@@ -2891,34 +2823,35 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       properties.push(part(range("legCount", "prop.vaseLegCount", 1)), part(range("legHeight", "prop.vaseLegHeight", 1)), part(range("legDiameter", "prop.vaseLegDiameter", 0.5)), part(choice("legShape", "prop.vaseLegShape")), part(range("legSplay", "prop.vaseLegSplay", 1)));
       if (vase.legMode !== "staender") properties.push(part(percent("legInset", "prop.vaseLegInset")));
     }
-    properties.push(saucerRow(choice("saucerMode", "prop.vaseSaucer", vase.saucerMode === "andock" ? "vase.saucerDockHint" : undefined)));
+    const potPart = pot ? potRow : part;
+    properties.push(potPart(choice("saucerMode", "prop.vaseSaucer", vase.saucerMode === "andock" ? "vase.saucerDockHint" : undefined)));
     if (vase.saucerMode === "schale") {
       // A dish: its form and height first, then the slanted rim; the finer points follow.
       properties.push(
-        saucerRow(choice("saucerForm", "prop.vaseSaucerForm")),
-        saucerRow(range("saucerHeight", "prop.vaseSaucerHeight", 1)),
-        saucerRow(range("saucerRise", "prop.vaseSaucerRise", 1, "vase.saucerRiseHint")),
-        saucerRow(range("saucerGap", "prop.vaseSaucerGap", 0.5)),
-        saucerRow(range("saucerWall", "prop.vaseSaucerWall", 0.1)),
-        yesNo("saucerRibs", "prop.vaseSaucerRibs", saucerRow),
-        yesNo("saucerSpout", "prop.vaseSaucerSpout", saucerRow),
-        yesNo("saucerGrip", "prop.vaseSaucerGrip", saucerRow),
+        potPart(choice("saucerForm", "prop.vaseSaucerForm")),
+        potPart(range("saucerHeight", "prop.vaseSaucerHeight", 1)),
+        potPart(range("saucerRise", "prop.vaseSaucerRise", 1, "vase.saucerRiseHint")),
+        potPart(range("saucerGap", "prop.vaseSaucerGap", 0.5)),
+        potPart(range("saucerWall", "prop.vaseSaucerWall", 0.1)),
+        yesNo("saucerRibs", "prop.vaseSaucerRibs", potPart),
+        yesNo("saucerSpout", "prop.vaseSaucerSpout", potPart),
+        yesNo("saucerGrip", "prop.vaseSaucerGrip", potPart),
       );
     } else if (vase.saucerMode === "andock") {
       // A docked bowl: how deep it is, its wall, and what holds it (with magnets, their size).
-      properties.push(saucerRow(range("saucerHeight", "prop.vaseSaucerHeight", 1)), saucerRow(range("saucerWall", "prop.vaseSaucerWall", 0.1)), saucerRow(choice("saucerHold", "prop.vaseSaucerHold")));
-      if (vase.saucerHold === "magnet") properties.push(saucerRow(range("magnetDiameter", "prop.vaseMagnetDiameter", 0.5)), saucerRow(range("magnetHeight", "prop.vaseMagnetHeight", 0.5)));
+      properties.push(potPart(range("saucerHeight", "prop.vaseSaucerHeight", 1)), potPart(range("saucerWall", "prop.vaseSaucerWall", 0.1)), potPart(choice("saucerHold", "prop.vaseSaucerHold")));
+      if (vase.saucerHold === "magnet") properties.push(potPart(range("magnetDiameter", "prop.vaseMagnetDiameter", 0.5)), potPart(range("magnetHeight", "prop.vaseMagnetHeight", 0.5)));
     }
     if (hollow) {
-      properties.push(innerRow(choice("insertMode", pot ? "prop.vaseInnerPot" : "prop.vaseInsert", pot ? "vase.innerPotHint" : undefined)));
-      if (vase.insertMode === "pflanze" || vase.insertMode === "bewaesserung") properties.push(innerRow(range("insertWall", "prop.vaseInsertWall", 0.1)), innerRow(range("insertStandoff", "prop.vaseInsertStandoff", 0.5)));
-      if (vase.insertMode === "bewaesserung") properties.push(innerRow(range("reservoirHeight", "prop.vaseReservoirHeight", 1)));
-      if (vase.insertMode === "stecker") properties.push(innerRow(range("frogHole", "prop.vaseFrogHole", 0.5)));
-      if (vase.insertMode === "roehrchen") properties.push(innerRow(range("tubeDiameter", "prop.vaseTubeDiameter", 0.5)));
-      // On the wall: a rail on the pot's flat back, and the holder's screw holes. Not for a lampshade (it has its own).
+      properties.push(potPart(choice("insertMode", pot ? "prop.vaseInnerPot" : "prop.vaseInsert", pot ? "vase.innerPotHint" : undefined)));
+      if (vase.insertMode === "pflanze" || vase.insertMode === "bewaesserung") properties.push(potPart(range("insertWall", "prop.vaseInsertWall", 0.1)), potPart(range("insertStandoff", "prop.vaseInsertStandoff", 0.5)));
+      if (vase.insertMode === "bewaesserung") properties.push(potPart(range("reservoirHeight", "prop.vaseReservoirHeight", 1)));
+      if (vase.insertMode === "stecker") properties.push(potPart(range("frogHole", "prop.vaseFrogHole", 0.5)));
+      if (vase.insertMode === "roehrchen") properties.push(potPart(range("tubeDiameter", "prop.vaseTubeDiameter", 0.5)));
+      // On the wall: a rail on the pot's flat back, and the holder's screw holes. Not for a lampshade.
       if (vase.lamp === "keine") {
-        properties.push(wallRow(choice("wallMount", "prop.vaseWallMount", vase.wallMount === "schiene" ? "vase.wallMountHint" : undefined)));
-        if (vase.wallMount === "schiene") properties.push(wallRow(range("lampWallScrew", "prop.vaseLampWallScrew", 0.1)));
+        properties.push(potPart(choice("wallMount", "prop.vaseWallMount", vase.wallMount === "schiene" ? "vase.wallMountHint" : undefined)));
+        if (vase.wallMount === "schiene") properties.push(potPart(range("lampWallScrew", "prop.vaseLampWallScrew", 0.1)));
       }
     }
     properties.push(part(choice("lidMode", "prop.vaseLid", "vase.lidHint")));
@@ -2940,9 +2873,6 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         part(range("lidDepth", "prop.vaseLidDepth", 0.5)),
       );
       properties.push(yesNo("lidKnob", "prop.vaseLidKnob"));
-    } else if (vase.lidMode === "stopfen") {
-      // A stopper: the fit at its top, its length in the neck, the head's thickness, and an O-ring groove if wanted.
-      properties.push(part(range("lidClearance", "prop.vaseLidClearance", 0.05)), part(range("lidDepth", "prop.vaseStopperLength", 0.5)), part(range("lidThickness", "prop.vaseLidThickness", 0.1)), yesNo("stopperRing", "prop.vaseStopperRing"));
     } else if (vase.lidMode !== "keiner") {
       properties.push(part(range("lidClearance", "prop.vaseLidClearance", 0.05)), part(range("lidThickness", "prop.vaseLidThickness", 0.1)), part(range("lidDepth", "prop.vaseLidDepth", 0.5)));
       if (vase.lidMode === "schraube") properties.push(part(range("threadPitch", "prop.vaseThreadPitch", 0.1)));
@@ -6526,8 +6456,7 @@ export function ShapeInspector({
   /** Wraps this body around a cylinder of the given diameter (#106). */
   onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean) => void;
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
-  /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). */
-  onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
+  onSurfaceTexture?: (settings: SurfaceTextureSettings) => Promise<void> | void;
   onRemoveSurfaceTexture?: () => void;
   /** Whether the surface texture card is open, when the editor holds it (the toolbar opens it too). */
   surfaceTextureOpen?: boolean;
@@ -6621,10 +6550,13 @@ export function ShapeInspector({
   const shapeLocked = Boolean(shape.shapeLocked);
   const frozen = locked || holdsShapeLock(shape);
   // A baseplate larger than the chosen printer's bed is offered the split (#1388), unless a single cell does not fit it either.
+  const [boltPins, setBoltPins] = useState(true);
+  const [boltFilament, setBoltFilament] = useState(false);
   const [gridfinityStaggered, setGridfinityStaggered] = useState(false);
   const [gridfinityStrips, setGridfinityStrips] = useState(false);
   // Keep the drawer size (Discussion #2242) is the panel's, as Staggered seams is, and not saved with the plate.
   const [gridfinityKeepDrawer, setGridfinityKeepDrawer] = useState(false);
+  const boltSplit = onBoltSplit && boltSplitFits(shape) ? { pinDiameter: boltPinDiameter(shape) } : null;
   const gridfinityFields = { ...shape, depth: shapeDepth(shape) };
   const splitPrinter = onGridfinitySplit ? printerPresetById(workspace.printer) : null;
   const gridfinitySplit = splitPrinter ? gridfinityPlateSplit(gridfinityFields, splitPrinter) : null;
@@ -6660,15 +6592,22 @@ export function ShapeInspector({
   };
   // The section of a loft the rows are about (#1034), back to the first for another body.
   const [loftSection, setLoftSection] = useState(0);
-  const [boltPins, setBoltPins] = useState(true);
-  const [boltFilament, setBoltFilament] = useState(false);
-  const boltSplit = onBoltSplit && boltSplitFits(shape) ? { pinDiameter: boltPinDiameter(shape) } : null;
   useEffect(() => setLoftSection(0), [shape.id]);
   const printerPlay = usePrinterPlay();
   // A vase's panel shows what was asked for last while its body is still on the way (vaseDraft.ts), so a dragged
   // slider follows the hand; the rows are built from that, and a change is laid over it.
   const pendingVase = usePendingVase(shape.kind === "vase" ? shape.id : undefined);
   const shownShape = pendingVase ? { ...shape, vase: pendingVase } : shape;
+  // A vase's value taken hold of (a slider dragged, a number being typed): the vase is built coarse meanwhile and in
+  // full when it is let go; the editor counts the hold as over once the full body is there, so it is one step to undo.
+  const reportHold = useRef(onInteractionActiveChange);
+  reportHold.current = onInteractionActiveChange;
+  const holdVase = useCallback((active: boolean) => {
+    if (active) {
+      beginVaseDraft(shape.id);
+      reportHold.current?.(true);
+    } else endVaseDraft(() => reportHold.current?.(false));
+  }, [shape.id]);
   const properties = withFitTestNotes(getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer }), shape.kind, printerPlay);
   const tiltedMeasures = orientedMeasures(shape).kind === "tilted";
   // A shape with settings of its own that got a fillet or chamfer shows only its measures now; the note names it
@@ -6707,7 +6646,16 @@ export function ShapeInspector({
   const threadHeadProperty = isThread ? findSelectProperty(properties, "threadHead") : null;
   const threadNutShapeProperty = isThread ? findSelectProperty(properties, "threadNutShape") : null;
   const threadDriveProperty = isThread ? findSelectProperty(properties, "threadDrive") : null;
-  // A vase: everything on the vase designer in this card (VaseDesigner); its measures are on the Form tab.
+  // A vase: its measures here, its form and pattern and its bottom and wall on cards of their own.
+  const vaseFormProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vase.") && property.id !== "vase.purpose") : [];
+  const vase = normalizeVaseSettings(shownShape.vase);
+  const vaseLampProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseLamp.")) : [];
+  const vasePotProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vasePot.")) : [];
+  const vasePurposeProperty = shape.kind === "vase" ? findSelectProperty(properties, "vase.purpose") : null;
+  const vasePatternRows = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vasePattern.") || property.id.startsWith("vasePatternMore.")) : [];
+  const vaseFloorProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseFloor.")) : [];
+  const vasePrintProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vasePrint.")) : [];
+  const vasePartProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseParts.")) : [];
   const primaryProperties = shape.kind === "vase"
     ? properties.filter((property) => !property.id.startsWith("vase"))
     : shape.kind === "gear"
@@ -7044,6 +6992,13 @@ export function ShapeInspector({
   const [slopeOpen, setSlopeOpen] = useInspectorCard("slope", false);
   const [narrowOpen, setNarrowOpen] = useInspectorCard("narrow", false);
   const [gearTeethOpen, setGearTeethOpen] = useInspectorCard("gearTeeth", true);
+  const [vaseFormOpen, setVaseFormOpen] = useInspectorCard("vaseForm", true);
+  const [vasePatternOpen, setVasePatternOpen] = useInspectorCard("vasePattern", true);
+  const [vasePotOpen, setVasePotOpen] = useInspectorCard("vasePot", true);
+  const [vaseLampOpen, setVaseLampOpen] = useInspectorCard("vaseLamp", true);
+  const [vaseFloorOpen, setVaseFloorOpen] = useInspectorCard("vaseFloor", false);
+  const [vasePartsOpen, setVasePartsOpen] = useInspectorCard("vaseParts", false);
+  const [vasePrintOpen, setVasePrintOpen] = useInspectorCard("vasePrint", false);
   // The window to draw the vase in; another body selected closes it.
   const [vaseDrawOpen, setVaseDrawOpen] = useState(false);
   useEffect(() => setVaseDrawOpen(false), [shape.id]);
@@ -7307,6 +7262,12 @@ export function ShapeInspector({
         </div>
       ) : null}
 
+      {shape.kind === "vase" ? (
+        <button className="edit-sketch-button" type="button" disabled={frozen} aria-pressed={vaseDrawOpen} onClick={() => setVaseDrawOpen((open) => !open)}>
+          <Pencil size={17} strokeWidth={2.5} />
+          <span>{t("inspector.vaseDraw")}</span>
+        </button>
+      ) : null}
       {shape.kind === "vase" && vaseDrawOpen ? (
         <VaseDrawingWindow shape={shape} disabled={frozen} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} onClose={() => setVaseDrawOpen(false)} />
       ) : null}
@@ -7555,23 +7516,6 @@ export function ShapeInspector({
                 ) : null}
                 <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={primaryProperties.slice(textFillEnd)} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
               </>
-            ) : shape.kind === "vase" ? (
-              <VaseDesigner
-                shape={shape}
-                shownVase={pendingVase}
-                properties={properties}
-                workspace={workspace}
-                disabled={frozen}
-                defaults={propertyDefaults?.main}
-                formulas={shape.formulas}
-                onFormula={noteFormula}
-                onUpdate={onUpdate}
-                onDrawContour={() => setVaseDrawOpen(true)}
-                onVaseAccessories={onVaseAccessories}
-                onVaseAssembled={onVaseAssembled}
-                vaseAssemblyReport={vaseAssemblyReport}
-                onInteractionActiveChange={onInteractionActiveChange}
-              />
             ) : (
               <>
                 <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={showKeepProportions ? primaryProperties.slice(0, keepProportionsAfter) : primaryProperties} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
@@ -7923,6 +7867,132 @@ export function ShapeInspector({
             </div>
           ) : null}
         </div>
+      ) : null}
+      {shape.kind === "vase" ? (
+        <>
+          <div className={`property-card ${vaseFormOpen ? "" : "collapsed"}`}>
+            <button className="property-card-header" type="button" aria-expanded={vaseFormOpen} aria-controls={`vase-form-${shape.id}`} onClick={() => setVaseFormOpen((open) => !open)}>
+              <span>{t("inspector.vaseForm")}</span>
+              <ChevronUp className={vaseFormOpen ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+            </button>
+            {vaseFormOpen ? (
+              <div className="property-list" id={`vase-form-${shape.id}`}>
+                {vasePurposeProperty ? (
+                  <IconOptionSelector
+                    label={vasePurposeProperty.label}
+                    value={vasePurposeProperty.value}
+                    columns={3}
+                    disabled={frozen}
+                    options={vasePurposeProperty.options.map((option) => {
+                      const Icon = VASE_PURPOSE_ICONS[option.value] ?? Amphora;
+                      return { value: option.value, label: option.label, preview: <Icon strokeWidth={1.6} aria-hidden="true" /> };
+                    })}
+                    onChange={vasePurposeProperty.onChange}
+                  />
+                ) : null}
+                <ShapePropertyRows properties={vaseFormProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />
+              </div>
+            ) : null}
+          </div>
+          {vasePotProperties.length ? (
+            <div className={`property-card ${vasePotOpen ? "" : "collapsed"}`}>
+              <button className="property-card-header" type="button" aria-expanded={vasePotOpen} aria-controls={`vase-pot-${shape.id}`} onClick={() => setVasePotOpen((open) => !open)}>
+                <span>{t("vase.purposePot")}</span>
+                <ChevronUp className={vasePotOpen ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+              </button>
+              {vasePotOpen ? (
+                <div className="property-list" id={`vase-pot-${shape.id}`}>
+                  <ShapePropertyRows properties={vasePotProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />
+                  {onVaseAccessories && (vase.saucerMode !== "keine" || vase.insertMode !== "keine" || vase.wallMount !== "keine") ? (
+                    <>
+                      <VaseAssembly shape={shape} disabled={frozen} report={vaseAssemblyReport} onAssemble={onVaseAssembled} />
+                      <button className="inspector-action-button" type="button" disabled={frozen} onClick={onVaseAccessories}>
+                        <Plus size={17} strokeWidth={2.5} />
+                        <span>{t("inspector.vasePartsMake")}</span>
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {vaseLampProperties.length ? (
+            <div className={`property-card ${vaseLampOpen ? "" : "collapsed"}`}>
+              <button className="property-card-header" type="button" aria-expanded={vaseLampOpen} aria-controls={`vase-lamp-${shape.id}`} onClick={() => setVaseLampOpen((open) => !open)}>
+                <span>{t("prop.vaseLamp")}</span>
+                <ChevronUp className={vaseLampOpen ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+              </button>
+              {vaseLampOpen ? (
+                <div className="property-list" id={`vase-lamp-${shape.id}`}>
+                  <ShapePropertyRows properties={vaseLampProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />
+                  {onVaseAccessories && (vase.lamp === "sockel" || (vase.lamp === "wand" && vase.body === "hohl")) ? (
+                    <>
+                      <VaseAssembly shape={shape} disabled={frozen} report={vaseAssemblyReport} onAssemble={onVaseAssembled} />
+                      <button className="inspector-action-button" type="button" disabled={frozen} onClick={onVaseAccessories}>
+                        <Plus size={17} strokeWidth={2.5} />
+                        <span>{t(vase.lamp === "wand" ? "vase.lampWallMake" : "vase.lampBaseMake")}</span>
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          <VasePatternCard
+            shape={shownShape}
+            rows={vasePatternRows}
+            workspace={workspace}
+            disabled={frozen}
+            open={vasePatternOpen}
+            onOpenChange={setVasePatternOpen}
+            onUpdate={onUpdate}
+            onInteractionActiveChange={holdVase}
+          />
+          <div className={`property-card ${vaseFloorOpen ? "" : "collapsed"}`}>
+            <button className="property-card-header" type="button" aria-expanded={vaseFloorOpen} aria-controls={`vase-floor-${shape.id}`} onClick={() => setVaseFloorOpen((open) => !open)}>
+              <span>{t("inspector.vaseFloor")}</span>
+              <ChevronUp className={vaseFloorOpen ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+            </button>
+            {vaseFloorOpen ? (
+              <div className="property-list" id={`vase-floor-${shape.id}`}>
+                <ShapePropertyRows properties={vaseFloorProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />
+              </div>
+            ) : null}
+          </div>
+          <div className={`property-card ${vasePartsOpen ? "" : "collapsed"}`}>
+            <button className="property-card-header" type="button" aria-expanded={vasePartsOpen} aria-controls={`vase-parts-${shape.id}`} onClick={() => setVasePartsOpen((open) => !open)}>
+              <span>{t("inspector.vaseParts")}</span>
+              <ChevronUp className={vasePartsOpen ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+            </button>
+            {vasePartsOpen ? (
+              <div className="property-list" id={`vase-parts-${shape.id}`}>
+                <ShapePropertyRows properties={vasePartProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />
+                {onVaseAccessories ? (
+                  <>
+                    <p className="cylinder-wrap-hint">{t("inspector.vasePartsHint")}</p>
+                    <VaseAssembly shape={shape} disabled={frozen} report={vaseAssemblyReport} onAssemble={onVaseAssembled} />
+                    <button className="inspector-action-button" type="button" disabled={frozen} onClick={onVaseAccessories}>
+                      <Plus size={17} strokeWidth={2.5} />
+                      <span>{t("inspector.vasePartsMake")}</span>
+                    </button>
+                  </>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          <div className={`property-card ${vasePrintOpen ? "" : "collapsed"}`}>
+            <button className="property-card-header" type="button" aria-expanded={vasePrintOpen} aria-controls={`vase-print-${shape.id}`} onClick={() => setVasePrintOpen((open) => !open)}>
+              <span>{t("inspector.vasePrint")}</span>
+              <ChevronUp className={vasePrintOpen ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+            </button>
+            {vasePrintOpen ? (
+              <div className="property-list" id={`vase-print-${shape.id}`}>
+                <ShapePropertyRows properties={vasePrintProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />
+                <VasePrintReport shape={shape} />
+              </div>
+            ) : null}
+          </div>
+        </>
       ) : null}
       {shape.kind === "gear" ? (
         <div className={`property-card ${gearTeethOpen ? "" : "collapsed"}`}>
@@ -9812,6 +9882,7 @@ export function SurfaceTextureCard({
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
+  /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). */
   onApply: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
   /** Takes the texture off; given while the body keeps what was under it. */
   onRemove?: () => void;
@@ -9907,7 +9978,7 @@ export function SurfaceTextureCard({
     if (regionDrawing) onRegionDraw?.(false);
   };
   const addLayer = () => {
-    // A new layer starts on no faces and asks for them: it goes only where it is picked.
+    // A new layer starts on no faces and asks for them at once: it goes only where it is picked.
     const next = normalizeSurfaceTexture({ pattern: "knurl" });
     const index = layers.length;
     setLayers((all) => [...all, next]);
@@ -9930,7 +10001,7 @@ export function SurfaceTextureCard({
     if (drawing && (facePicking || facesShown)) onFacePick?.(null, settings.edgeAngle);
     onRegionDraw?.(drawing);
   };
-  // A further layer needs faces of its own; the first, picking none, takes the faces left over.
+  // A further layer needs faces of its own; the first, picking none, takes the faces the others leave.
   const layerWithoutFaces = layers.findIndex((layer, index) => index > 0 && !surfaceTextureLayerPlaced(layer));
   const needsFaces = shownLayer > 0 && !surfaceTextureLayerPlaced(settings);
   // What the body carries, every layer's pattern: "Bricks + Knurling".
@@ -9950,7 +10021,6 @@ export function SurfaceTextureCard({
       disabled={disabled || busy}
       onChange={onChange}
       onInteractionActiveChange={onInteractionActiveChange}
-      primary={id === "surfaceDepth"}
     />
   );
   const striped = settings.pattern === "grooves" || settings.pattern === "knurl";
@@ -10055,41 +10125,460 @@ export function SurfaceTextureCard({
     setCopiedNote(false);
     setCopied(copiedSurfaceTexture());
   }
-  // Docked in the right column (the GUI concept): the card in the object's properties only opens and closes the tool,
-  // which lies where the properties are, with its parts in the order every tool has. Outside the editor (no column to
-  // dock in) the card holds them itself, as before.
-  const [host, setHost] = useState<HTMLElement | null>(null);
-  useEffect(() => setHost(cardRef.current?.closest<HTMLElement>(".layerling-editor") ?? null), []);
-  const appliedOnly = Boolean(applied && !changeable);
-  // Where the pattern is laid on, and the axis that goes with it, are set less often: docked, they are under Advanced.
-  const projectionShown = !cracks && !placedHere && !grain && !wood;
-  const axisShown = !grain && !(wood && settings.woodCut !== "log") && (cracks || placedHere || wood || settings.projection !== "allRound");
-  const axisInSettings = cracks || placedHere || wood;
-  const projectionField = (
-  <SelectProperty
-    type="select"
-    label={t("inspector.surfaceProjection")}
-    value={settings.projection}
-    options={options(SURFACE_TEXTURE_PROJECTIONS, (value) => t(SURFACE_TEXTURE_LABELS.projection[value]))}
-    hint={t(SURFACE_TEXTURE_LABELS.projectionHint[settings.projection])}
-    disabled={disabled || busy}
-    onChange={(value) => set({ projection: value as SurfaceTextureSettings["projection"] })}
-  />
-  );
-  const axisField = (
-    <SelectProperty
-      type="select"
-      label={t("inspector.surfaceAxis")}
-      value={settings.axis}
-      options={options(SURFACE_TEXTURE_AXES, (value) => value.toUpperCase())}
-      disabled={disabled || busy}
-      onChange={(value) => set({ axis: value as SurfaceTextureSettings["axis"] })}
-    />
-  );
-  // Where the pattern goes, with the buttons to pick faces (the card's own; docked, the selection line holds them).
-  const facesPart = (withSummary: boolean) => text || !onFacePick || settings.region ? null : (
+  return (
+    <div className={`property-card ${open ? "" : "collapsed"}`} ref={cardRef}>
+      <button
+        className="property-card-header"
+        type="button"
+        aria-expanded={open}
+        aria-controls={`surface-texture-${shape.id}`}
+        onClick={() => setOpen(!open)}
+      >
+        <span>{t("inspector.surfaceTexture")}</span>
+        {maskMode && maskMode !== "none" && !open ? <span className="property-card-note">{t("inspector.surfaceMask")}: {t(SURFACE_TEXTURE_LABELS.mask[maskMode])}</span> : null}
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? (
+        <div className="property-list cylinder-wrap-body" id={`surface-texture-${shape.id}`}>
+          {maskMode && onMaskChange ? (
+            <>
+              <SelectProperty
+                type="select"
+                label={t("inspector.surfaceMask")}
+                value={maskMode}
+                options={(["none", ...SURFACE_TEXTURE_MASK_MODES] as const).map((value) => ({ value, label: t(SURFACE_TEXTURE_LABELS.mask[value]) }))}
+                disabled={disabled}
+                onChange={(value) => onMaskChange(value as "none" | SurfaceTextureMaskMode)}
+              />
+              {maskMode !== "none" ? (
+                <p className="cylinder-wrap-hint">
+                  {t("inspector.surfaceMaskHint")}
+                  <GuideHelpLink section="surfaceTexture" className="inspector-help-link" />
+                </p>
+              ) : null}
+            </>
+          ) : null}
+          {applied && !changeable ? (
+            <p className="cylinder-wrap-hint">
+              {t("inspector.surfaceApplied", { pattern: appliedPatterns })}
+              <GuideHelpLink section="surfaceTexture" className="inspector-help-link" />
+            </p>
+          ) : (
+            <>
+              {/* Several patterns on one body: a tab per layer; the first takes the faces the others leave. */}
+              {onFacePick ? (
+                <div className="surface-layers" role="tablist" aria-label={t("inspector.surfaceLayers")}>
+                  {layers.map((layer, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      role="tab"
+                      aria-selected={index === shownLayer}
+                      className={`${index === shownLayer ? "active" : ""} ${index > 0 && !surfaceTextureLayerPlaced(layer) ? "needed" : ""}`}
+                      disabled={busy}
+                      onClick={() => showLayer(index)}
+                    >
+                      <span className="surface-layer-number">{index + 1}</span>
+                      {surfacePatternLabel(layer.pattern)}
+                    </button>
+                  ))}
+                  {layers.length < SURFACE_TEXTURE_MAX_LAYERS ? (
+                    <button type="button" className="surface-layer-add" title={t("inspector.surfaceLayerAdd")} aria-label={t("inspector.surfaceLayerAdd")} disabled={disabled || busy} onClick={addLayer}>
+                      <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
+                      {t("inspector.surfaceLayerAddShort")}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              {layers.length > 1 ? <p className="cylinder-wrap-hint">{t("inspector.surfaceLayersHint")}</p> : null}
+              <SurfacePatternPicker value={settings.pattern} disabled={disabled || busy} onChange={(value) => set(surfaceSettingsForPattern(settings, value))} />
+              {settings.pattern === "topographic" ? (
+                <SelectProperty
+                  type="select"
+                  label={t("inspector.surfaceCrackStyle")}
+                  value={settings.topoStyle}
+                  options={options(SURFACE_TEXTURE_TOPO_STYLES, (value) => t(SURFACE_TEXTURE_LABELS.topoStyle[value]))}
+                  disabled={disabled || busy}
+                  // Each style with the depth it starts at: a line two layers high, terraces a layer a step.
+                  onChange={(value) => set({ topoStyle: value as SurfaceTextureSettings["topoStyle"], depth: SURFACE_TEXTURE_TOPO_DEPTH[value as SurfaceTextureSettings["topoStyle"]] })}
+                />
+              ) : null}
+              {cracks ? (
                 <>
-                  {withSummary ? <p className="cylinder-wrap-hint">{picked ? t("inspector.surfaceFacesSome", { count: settings.faces.length }) : t("inspector.surfaceFacesAll")}</p> : null}
+                  <SelectProperty
+                    type="select"
+                    label={t("inspector.surfaceCrackStyle")}
+                    value={settings.crackStyle}
+                    options={options(SURFACE_TEXTURE_CRACK_STYLES, (value) => t(SURFACE_TEXTURE_LABELS.crackStyle[value]))}
+                    disabled={disabled || busy}
+                    onChange={(value) => set({ crackStyle: value as SurfaceTextureSettings["crackStyle"] })}
+                  />
+                  <SelectProperty
+                    type="select"
+                    label={t("inspector.surfaceCrackStart")}
+                    value={settings.crackStart}
+                    options={options(SURFACE_TEXTURE_CRACK_STARTS, (value) => t(SURFACE_TEXTURE_LABELS.crackStart[value]))}
+                    disabled={disabled || busy}
+                    onChange={(value) => set({ crackStart: value as SurfaceTextureSettings["crackStart"] })}
+                  />
+                  {range("surfaceCrackCount", t("inspector.surfaceCrackCount"), settings.crackCount, [1, SURFACE_TEXTURE_LIMITS.crackCount[1]], 1, (crackCount) => set({ crackCount }))}
+                  {range("surfaceCrackLength", t("inspector.surfaceCrackLength"), settings.crackLength, [SURFACE_TEXTURE_LIMITS.crackLength[0], 150], 1, (crackLength) => set({ crackLength }))}
+                  {range("surfaceCrackWidth", t("inspector.surfaceCrackWidth"), settings.crackWidth, SURFACE_TEXTURE_LIMITS.crackWidth, 0.1, (crackWidth) => set({ crackWidth }))}
+                </>
+              ) : text ? (
+                <>
+                  <TextProperty type="text" label={t("inspector.surfaceTextContent")} value={settings.textContent} maxLength={200} disabled={disabled || busy} onChange={(textContent) => set({ textContent })} />
+                  <SelectProperty
+                    type="select"
+                    label={t("prop.font")}
+                    value={settings.textFont}
+                    options={surfaceTextFontOptions(settings.textFont)}
+                    disabled={disabled || busy}
+                    onChange={(textFont) => set({ textFont })}
+                  />
+                  <ToggleProperty label={t("prop.textVertical")} value={settings.textVertical} disabled={disabled || busy} onChange={(textVertical) => set({ textVertical })} />
+                  {range("surfaceTextSize", t("inspector.surfaceTextSize"), settings.textSize, [SURFACE_TEXTURE_LIMITS.textSize[0], 60], 0.5, (textSize) => set({ textSize }))}
+                  {range("surfaceTextAround", t("inspector.surfaceTextAround"), settings.textAround, SURFACE_TEXTURE_LIMITS.textAround, 1, (textAround) => set({ textAround }))}
+                  {range("surfaceTextHeight", t("inspector.surfaceTextHeight"), settings.textHeight, SURFACE_TEXTURE_LIMITS.textHeight, 1, (textHeight) => set({ textHeight }))}
+                  {range("surfaceTextTurn", t("inspector.surfaceTextTurn"), settings.textTurn, SURFACE_TEXTURE_LIMITS.textTurn, 1, (textTurn) => set({ textTurn }))}
+                  <p className="cylinder-wrap-hint">{t("inspector.surfaceTextHint")}</p>
+                </>
+              ) : (
+                <>
+                  {image ? (
+                    <>
+                      <SelectProperty
+                        type="select"
+                        label={t("inspector.surfaceImage")}
+                        value={settings.image}
+                        // One's own image is there to choose again once it is loaded.
+                        options={options(
+                          SURFACE_TEXTURE_IMAGES.filter((value) => value !== "own" || settings.imageOwn),
+                          (value) => t(SURFACE_TEXTURE_LABELS.image[value]),
+                        )}
+                        disabled={disabled || busy}
+                        onChange={(value) => {
+                          const next = value as SurfaceTextureSettings["image"];
+                          set({ image: next, spacing: surfaceTextureImageTile(next), tileHeight: 0 });
+                        }}
+                      />
+                      <input
+                        ref={imageInput}
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={(event) => {
+                          void loadImage(event.target.files?.[0]);
+                          event.target.value = "";
+                        }}
+                      />
+                      <button className="inspector-action-button" type="button" disabled={disabled || busy} onClick={() => imageInput.current?.click()}>
+                        <ImageUp size={17} strokeWidth={2.5} />
+                        <span>{t("inspector.surfaceImageLoad")}</span>
+                      </button>
+                      {imageError ? <p className="cylinder-wrap-hint">{imageError}</p> : null}
+                    </>
+                  ) : null}
+                  {carbon ? (
+                    <SelectProperty
+                      type="select"
+                      label={t("inspector.surfaceCarbonWeave")}
+                      value={settings.carbonWeave}
+                      options={options(SURFACE_TEXTURE_CARBON_WEAVES, (value) => t(SURFACE_TEXTURE_LABELS.carbonWeave[value]))}
+                      hint={t(SURFACE_TEXTURE_LABELS.carbonWeaveHint[settings.carbonWeave])}
+                      disabled={disabled || busy}
+                      onChange={(value) => set({ carbonWeave: value as SurfaceTextureSettings["carbonWeave"] })}
+                    />
+                  ) : null}
+                  {bricks ? (
+                    <SelectProperty
+                      type="select"
+                      label={t("inspector.surfaceBrickBond")}
+                      value={settings.brickBond}
+                      options={options(SURFACE_TEXTURE_BRICK_BONDS, (value) => t(SURFACE_TEXTURE_LABELS.brickBond[value]))}
+                      hint={t(SURFACE_TEXTURE_LABELS.brickBondHint[settings.brickBond])}
+                      disabled={disabled || busy}
+                      onChange={(value) => set({ brickBond: value as SurfaceTextureSettings["brickBond"] })}
+                    />
+                  ) : null}
+                  {siding ? (
+                    <SelectProperty
+                      type="select"
+                      label={t("inspector.surfaceSidingBoards")}
+                      value={settings.sidingBoards}
+                      options={options(SURFACE_TEXTURE_SIDING_BOARDS, (value) => t(SURFACE_TEXTURE_LABELS.sidingBoards[value]))}
+                      disabled={disabled || busy}
+                      onChange={(value) => set({ sidingBoards: value as SurfaceTextureSettings["sidingBoards"] })}
+                    />
+                  ) : null}
+                  {roof ? (
+                    <SelectProperty
+                      type="select"
+                      label={t("inspector.surfaceRoofType")}
+                      value={settings.roofType}
+                      options={options(SURFACE_TEXTURE_ROOF_TYPES, (value) => t(SURFACE_TEXTURE_LABELS.roofType[value]))}
+                      hint={t(SURFACE_TEXTURE_LABELS.roofTypeHint[settings.roofType])}
+                      disabled={disabled || busy}
+                      onChange={(value) => set({ roofType: value as SurfaceTextureSettings["roofType"] })}
+                    />
+                  ) : null}
+                  {timber ? (
+                    <SelectProperty
+                      type="select"
+                      label={t("inspector.surfaceTimberBracing")}
+                      value={settings.timberBracing}
+                      options={options(SURFACE_TEXTURE_TIMBER_BRACINGS, (value) => t(SURFACE_TEXTURE_LABELS.timberBracing[value]))}
+                      hint={t(SURFACE_TEXTURE_LABELS.timberBracingHint[settings.timberBracing])}
+                      disabled={disabled || busy}
+                      onChange={(value) => set({ timberBracing: value as SurfaceTextureSettings["timberBracing"] })}
+                    />
+                  ) : null}
+                  {bark ? (
+                    <SelectProperty
+                      type="select"
+                      label={t("inspector.surfaceBarkType")}
+                      value={settings.barkType}
+                      options={options(SURFACE_TEXTURE_BARK_TYPES, (value) => t(SURFACE_TEXTURE_LABELS.barkType[value]))}
+                      hint={t(SURFACE_TEXTURE_LABELS.barkTypeHint[settings.barkType])}
+                      disabled={disabled || busy}
+                      onChange={(value) => {
+                        const barkType = value as SurfaceTextureSettings["barkType"];
+                        set({ barkType, spacing: BARK_STARTS[barkType].spacing, depth: BARK_STARTS[barkType].depth });
+                      }}
+                    />
+                  ) : null}
+                  {wood ? (
+                    <>
+                      <SelectProperty
+                        type="select"
+                        label={t("inspector.surfaceWoodType")}
+                        value={settings.woodType}
+                        options={options(SURFACE_TEXTURE_WOOD_TYPES, (value) => t(SURFACE_TEXTURE_LABELS.woodType[value]))}
+                        disabled={disabled || busy}
+                        onChange={(value) => {
+                          const woodType = value as SurfaceTextureSettings["woodType"];
+                          set({ woodType, ringWidth: WOOD_RINGS[woodType] });
+                        }}
+                      />
+                      <SelectProperty
+                        type="select"
+                        label={t("inspector.surfaceWoodCut")}
+                        value={settings.woodCut}
+                        options={options(SURFACE_TEXTURE_WOOD_CUTS, (value) => t(SURFACE_TEXTURE_LABELS.woodCut[value]))}
+                        hint={t(SURFACE_TEXTURE_LABELS.woodCutHint[settings.woodCut])}
+                        disabled={disabled || busy}
+                        onChange={(value) => set({ woodCut: value as SurfaceTextureSettings["woodCut"] })}
+                      />
+                    </>
+                  ) : (
+                    range(
+                      "surfaceSpacing",
+                      t(once ? "inspector.surfaceImageWidth" : (SURFACE_SPACING_LABEL[settings.pattern] ?? "inspector.surfaceSpacing")),
+                      settings.spacing,
+                      [SURFACE_TEXTURE_LIMITS.spacing[0], image ? SURFACE_TEXTURE_LIMITS.spacing[1] : 50],
+                      0.1,
+                      (spacing) => set({ spacing }),
+                    )
+                  )}
+                  {bark || wood ? (
+                    <>
+                      <ToggleProperty
+                        label={t("inspector.surfaceEndRings")}
+                        value={endRings}
+                        disabled={disabled || busy}
+                        onChange={(on) => set({ topFree: on ? 0 : SURFACE_TEXTURE_DEFAULTS.topFree, bottomFree: on ? 0 : SURFACE_TEXTURE_DEFAULTS.bottomFree })}
+                      />
+                      {wood || endRings ? range("surfaceRingWidth", t("inspector.surfaceRingWidth"), settings.ringWidth, [SURFACE_TEXTURE_LIMITS.ringWidth[0], 10], 0.1, (ringWidth) => set({ ringWidth })) : null}
+                    </>
+                  ) : null}
+                  {image ? (
+                    <>
+                      {range("surfaceTileHeight", t(once ? "inspector.surfaceImageHeight" : "inspector.surfaceTileHeight"), settings.tileHeight, SURFACE_TEXTURE_LIMITS.tileHeight, 0.5, (tileHeight) => set({ tileHeight }))}
+                      <SelectProperty
+                        type="select"
+                        label={t("inspector.surfaceImageTiling")}
+                        value={settings.imageTiling}
+                        options={options(SURFACE_TEXTURE_TILINGS, (value) => t(SURFACE_TEXTURE_LABELS.tiling[value]))}
+                        disabled={disabled || busy}
+                        // Once starts no wider than 40 mm: a tile is often wider than the body it goes on.
+                        onChange={(value) => set({ imageTiling: value as SurfaceTextureSettings["imageTiling"], ...(value === "once" && settings.spacing > 40 ? { spacing: 40 } : {}) })}
+                      />
+                      {/* Once: where its middle goes, as for a text; it turns with the image's own turn. */}
+                      {once ? range("surfaceTextAround", t("inspector.surfaceTextAround"), settings.textAround, SURFACE_TEXTURE_LIMITS.textAround, 1, (textAround) => set({ textAround })) : null}
+                      {once ? range("surfaceTextHeight", t("inspector.surfaceTextHeight"), settings.textHeight, SURFACE_TEXTURE_LIMITS.textHeight, 1, (textHeight) => set({ textHeight })) : null}
+                      {once ? range("surfaceImageTurn", t("inspector.surfaceImageTurn"), settings.imageTurn, SURFACE_TEXTURE_LIMITS.imageTurn, 1, (imageTurn) => set({ imageTurn })) : null}
+                      <ToggleProperty label={t("inspector.surfaceImageInvert")} value={settings.imageInvert} disabled={disabled || busy} onChange={(imageInvert) => set({ imageInvert })} />
+                      <p className="cylinder-wrap-hint">{t(once ? "inspector.surfaceImageOnceHint" : "inspector.surfaceImageHint")}</p>
+                    </>
+                  ) : null}
+                  {carbon ? (
+                    <>
+                      {range("surfaceCarbonCross", t("inspector.surfaceCarbonCross"), settings.carbonCross, [SURFACE_TEXTURE_LIMITS.carbonCross[0], 10], 0.1, (carbonCross) => set({ carbonCross }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceCarbonHint")}</p>
+                    </>
+                  ) : null}
+                  {bricks ? (
+                    <>
+                      {range("surfaceBrickHeight", t("inspector.surfaceBrickHeight"), settings.brickHeight, [SURFACE_TEXTURE_LIMITS.brickHeight[0], 30], 0.1, (brickHeight) => set({ brickHeight }))}
+                      {range("surfaceBrickJoint", t("inspector.surfaceBrickJoint"), settings.brickJoint, [SURFACE_TEXTURE_LIMITS.brickJoint[0], 5], 0.05, (brickJoint) => set({ brickJoint }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceBrickHint")}</p>
+                    </>
+                  ) : null}
+                  {siding ? (
+                    <>
+                      {percent("surfaceSidingLap", t("inspector.surfaceSidingLap"), settings.sidingLap, (sidingLap) => set({ sidingLap }))}
+                      {range("surfaceSidingGap", t("inspector.surfaceSidingGap"), settings.sidingGap, [SURFACE_TEXTURE_LIMITS.sidingGap[0], 3], 0.05, (sidingGap) => set({ sidingGap }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceSidingHint")}</p>
+                    </>
+                  ) : null}
+                  {timber ? (
+                    <>
+                      {range("surfaceTimberHeight", t("inspector.surfaceTimberHeight"), settings.timberHeight, [SURFACE_TEXTURE_LIMITS.timberHeight[0], 100], 0.5, (timberHeight) => set({ timberHeight }))}
+                      {range("surfaceTimberBeam", t("inspector.surfaceTimberBeam"), settings.timberBeam, [SURFACE_TEXTURE_LIMITS.timberBeam[0], 10], 0.1, (timberBeam) => set({ timberBeam }))}
+                      {range("surfaceTimberRails", t("inspector.surfaceTimberRails"), settings.timberRails, SURFACE_TEXTURE_LIMITS.timberRails, 1, (timberRails) => set({ timberRails }))}
+                      {percent("surfaceTimberGrain", t("inspector.surfaceTimberGrain"), settings.timberGrain, (timberGrain) => set({ timberGrain }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceTimberGrainHint")}</p>
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceTimberHint")}</p>
+                    </>
+                  ) : null}
+                  {roof ? (
+                    <>
+                      {range("surfaceRoofWidth", t("inspector.surfaceRoofWidth"), settings.roofWidth, [SURFACE_TEXTURE_LIMITS.roofWidth[0], 30], 0.1, (roofWidth) => set({ roofWidth }))}
+                      {settings.roofType === "tiles" || settings.roofType === "metal" ? null : range("surfaceRoofGap", t("inspector.surfaceRoofGap"), settings.roofGap, [SURFACE_TEXTURE_LIMITS.roofGap[0], 2], 0.05, (roofGap) => set({ roofGap }))}
+                      {settings.roofType === "shakes" || settings.roofType === "slate" ? range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed })) : null}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceRoofHint")}</p>
+                    </>
+                  ) : null}
+                  {stones ? (
+                    <>
+                      {percent("surfaceStoneVary", t("inspector.surfaceStoneVary"), settings.stoneVary, (stoneVary) => set({ stoneVary }))}
+                      {percent("surfaceStoneRound", t("inspector.surfaceStoneRound"), settings.stoneRound, (stoneRound) => set({ stoneRound }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceStoneRoundHint")}</p>
+                      {range("surfaceStoneJoint", t("inspector.surfaceBrickJoint"), settings.stoneJoint, [SURFACE_TEXTURE_LIMITS.stoneJoint[0], 5], 0.05, (stoneJoint) => set({ stoneJoint }))}
+                      {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceStoneSeedHint")}</p>
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceStoneHint")}</p>
+                    </>
+                  ) : null}
+                  {tiles ? (
+                    <>
+                      {range("surfaceTileGap", t("inspector.surfaceTileGap"), settings.tileGap, [SURFACE_TEXTURE_LIMITS.tileGap[0], 20], 0.1, (tileGap) => set({ tileGap }))}
+                      <ToggleProperty label={t("inspector.surfaceTileFromBottom")} value={settings.tileFromBottom} disabled={disabled || busy} onChange={(tileFromBottom) => set({ tileFromBottom })} />
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceTileHint")}</p>
+                    </>
+                  ) : null}
+                  {settings.pattern === "cells" || settings.pattern === "hammered" || settings.pattern === "topographic" || grain ? (
+                    <>
+                      {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
+                      <p className="cylinder-wrap-hint">{t(settings.pattern === "hammered" ? "inspector.surfaceHammeredHint" : settings.pattern === "topographic" ? "inspector.surfaceTopographicHint" : "inspector.surfaceSeedHint")}</p>
+                    </>
+                  ) : null}
+                </>
+              )}
+              {settings.pattern === "bumps" ? (
+                <>
+                  <SelectProperty
+                    type="select"
+                    label={t("inspector.surfaceBumpShape")}
+                    value={settings.profile}
+                    options={options(BUMP_SHAPES, (value) => t(SURFACE_TEXTURE_LABELS.bumpShape[value]))}
+                    disabled={disabled || busy}
+                    onChange={(value) => set({ profile: value as SurfaceTextureSettings["profile"] })}
+                  />
+                  <SelectProperty
+                    type="select"
+                    label={t("inspector.surfaceBumpGrid")}
+                    value={settings.bumpGrid}
+                    options={options(SURFACE_TEXTURE_BUMP_GRIDS, (value) => t(SURFACE_TEXTURE_LABELS.bumpGrid[value]))}
+                    disabled={disabled || busy}
+                    onChange={(value) => set({ bumpGrid: value as SurfaceTextureSettings["bumpGrid"] })}
+                  />
+                </>
+              ) : null}
+              {range("surfaceDepth", t(timber ? "inspector.surfaceDepthTimber" : "inspector.surfaceDepth"), settings.depth, SURFACE_TEXTURE_LIMITS.depth, 0.05, (depth) => set({ depth }))}
+              <SelectProperty
+                type="select"
+                label={t("inspector.surfaceDirection")}
+                value={settings.direction}
+                options={options(SURFACE_TEXTURE_DIRECTIONS, (value) => t(SURFACE_TEXTURE_LABELS.direction[value]))}
+                disabled={disabled || busy}
+                onChange={(value) => set({ direction: value as SurfaceTextureSettings["direction"] })}
+              />
+              {cracks ? (
+                <>
+                  {/* The gold: a part of its own in the notch, for a second filament. */}
+                  <ToggleProperty
+                    label={t("inspector.surfaceCrackGold")}
+                    value={settings.crackGold}
+                    disabled={disabled || busy}
+                    // The gold is the cracks' part of its own: the first layer's gold and the pattern part go one or the other.
+                    onChange={(crackGold) => set({ crackGold, ...(crackGold ? { direction: "inward" as const, ...(shownLayer === 0 ? { patternPart: false } : {}) } : {}) })}
+                  />
+                  {settings.crackGold ? range("surfaceCrackRecess", t("inspector.surfaceCrackRecess"), settings.crackRecess, SURFACE_TEXTURE_LIMITS.crackRecess, 0.05, (crackRecess) => set({ crackRecess })) : null}
+                  {settings.crackGold ? <p className="cylinder-wrap-hint">{t("inspector.surfaceCrackGoldHint")}</p> : null}
+                </>
+              ) : placedHere ? null : grain ? (
+                <p className="cylinder-wrap-hint">{t("inspector.surfaceGrainHint")}</p>
+              ) : wood ? (
+                <p className="cylinder-wrap-hint">{t("inspector.surfaceWoodHint")}</p>
+              ) : (
+                <SelectProperty
+                  type="select"
+                  label={t("inspector.surfaceProjection")}
+                  value={settings.projection}
+                  options={options(SURFACE_TEXTURE_PROJECTIONS, (value) => t(SURFACE_TEXTURE_LABELS.projection[value]))}
+                  hint={t(SURFACE_TEXTURE_LABELS.projectionHint[settings.projection])}
+                  disabled={disabled || busy}
+                  onChange={(value) => set({ projection: value as SurfaceTextureSettings["projection"] })}
+                />
+              )}
+              {/* A board's pith runs along its longest side: only a log asks for its axis. */}
+              {!grain && !(wood && settings.woodCut !== "log") && (cracks || placedHere || wood || settings.projection !== "allRound") ? (
+                <SelectProperty
+                  type="select"
+                  label={t("inspector.surfaceAxis")}
+                  value={settings.axis}
+                  options={options(SURFACE_TEXTURE_AXES, (value) => value.toUpperCase())}
+                  disabled={disabled || busy}
+                  onChange={(value) => set({ axis: value as SurfaceTextureSettings["axis"] })}
+                />
+              ) : null}
+              {/* The pattern as a part of its own, in a colour of its own: a bundle of the body and the pattern. */}
+              <ToggleProperty
+                label={t("inspector.surfacePatternPart")}
+                value={patternPart}
+                disabled={disabled || busy}
+                onChange={(on) => setFirst({ patternPart: on, ...(on ? { crackGold: false } : {}) })}
+              />
+              {patternPart ? (
+                <>
+                  {/* As the colour card's own colour: the picker in a pill with the colour's code, beside its name. */}
+                  <label className="select-property surface-pattern-color">
+                    <span>{t("inspector.surfacePatternColor")}</span>
+                    <span className={disabled || busy ? "custom-color disabled" : "custom-color"}>
+                      <CustomColorInput color={patternColor} disabled={disabled || busy} onCommit={(color) => setFirst({ patternColor: color })} onInteractionActiveChange={onInteractionActiveChange} />
+                      <span>{patternColor.toUpperCase()}</span>
+                    </span>
+                  </label>
+                  <p className="cylinder-wrap-hint">
+                    {t(patternWay === "outward" ? "inspector.surfacePatternRaisedHint" : patternWay === "inward" ? "inspector.surfacePatternCutHint" : "inspector.surfacePatternWayHint")}
+                  </p>
+                </>
+              ) : null}
+              {/* Where it goes: every face, or only the faces clicked in the view (a text goes where it is put). An image
+                  once goes onto the picked faces too, its middle on them where Around and Height aim past them (#1206, #1462).
+                  A region drawn on a face takes the place of the faces (Discussion #1579). */}
+              {text || !onFacePick || settings.region ? null : (
+                <>
+                  <p className={`cylinder-wrap-hint ${needsFaces ? "surface-layer-missing" : ""}`}>
+                    {picked
+                      ? t("inspector.surfaceFacesSome", { count: settings.faces.length })
+                      : needsFaces
+                        ? t("inspector.surfaceLayerNeedsFaces")
+                        : layers.length > 1
+                          ? t("inspector.surfaceFacesRest")
+                          : t("inspector.surfaceFacesAll")}
+                  </p>
                   <button
                     className={`inspector-action-button ${facePicking ? "active" : ""}`}
                     type="button"
@@ -10128,45 +10617,41 @@ export function SurfaceTextureCard({
                       <span>{t("inspector.surfaceFacesClear")}</span>
                     </button>
                   ) : null}
-                  {facePicking ? <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceFacesPickHint")} /> : null}
+                  {facePicking ? <p className="cylinder-wrap-hint">{t("inspector.surfaceFacesPickHint")}</p> : null}
                 </>
-  );
-  // The edges and the frame round the pattern together, in sight and not under More (Discussion #2281): how the side
-  // meets the top, which edges stay smooth, how far the pattern keeps away from them and how it fades in.
-  const edgesPart = (
-    <>
-      <div className="property-subheading">
-        <span>{t("inspector.surfaceEdgesGroup")}</span>
-      </div>
-      {placedHere ? null : (
-        <>
-          {/* Where the side meets a patterned top or bottom: sharp, the side's rows running over (ring patterns), a border. */}
-          {settings.projection !== "allRound" && settings.projection !== "flat" && !grain && !cracks && !wood && settings.pattern !== "text" ? (
-            <>
-              <SelectProperty
-                type="select"
-                label={t("inspector.surfaceCapEdge")}
-                value={capEdgeShown}
-                options={options(SURFACE_TEXTURE_CAP_EDGES.filter((value) => ringPattern || (value !== "over" && value !== "fold")), (value) => t(SURFACE_TEXTURE_LABELS.capEdge[value]))}
-                disabled={disabled || busy}
-                onChange={(value) => set({ capEdge: value as SurfaceTextureSettings["capEdge"] })}
-              />
-              {/* What the chosen edge does, one line under the whole row: the long label leaves the hint column too narrow. */}
-              <ToolHint className="cylinder-wrap-hint" text={t(SURFACE_TEXTURE_LABELS.capEdgeHint[capEdgeShown])} />
-            </>
-          ) : null}
-          <ToggleProperty label={t("inspector.surfaceKeepEdges")} value={settings.keepEdges} disabled={disabled || busy} onChange={(keepEdges) => set({ keepEdges })} />
-        </>
-      )}
-      {range("surfaceMargin", t("inspector.surfaceMargin"), settings.margin, SURFACE_TEXTURE_LIMITS.margin, 0.5, (margin) => set({ margin }))}
-      <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceMarginHint")} />
-      {range("surfaceFade", t("inspector.surfaceFade"), settings.fade, SURFACE_TEXTURE_LIMITS.fade, 0.1, (fade) => set({ fade }))}
-      <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceFadeHint")} />
-    </>
-  );
-  // Or a region drawn on a face (Discussion #1579): the pattern only inside it, the rest of the face smooth or another
-  // layer's. Several layers can each have one on the same face.
-  const regionPart = text || !onRegionDraw ? null : (
+              )}
+              {/* The edges and the frame round the pattern together, in sight and not under More (Discussion #2281): how the
+                  side meets the top, which edges stay smooth, how far the pattern keeps away from them and how it fades in. */}
+              <div className="property-subheading">
+                <span>{t("inspector.surfaceEdgesGroup")}</span>
+              </div>
+              {placedHere ? null : (
+                <>
+                  {/* Where the side meets a patterned top or bottom: sharp, the side's rows running over (ring patterns), a border. */}
+                  {settings.projection !== "allRound" && settings.projection !== "flat" && !grain && !cracks && !wood && settings.pattern !== "text" ? (
+                    <>
+                      <SelectProperty
+                        type="select"
+                        label={t("inspector.surfaceCapEdge")}
+                        value={capEdgeShown}
+                        options={options(SURFACE_TEXTURE_CAP_EDGES.filter((value) => ringPattern || (value !== "over" && value !== "fold")), (value) => t(SURFACE_TEXTURE_LABELS.capEdge[value]))}
+                        disabled={disabled || busy}
+                        onChange={(value) => set({ capEdge: value as SurfaceTextureSettings["capEdge"] })}
+                      />
+                      {/* What the chosen edge does, one line under the whole row: the long label leaves the hint column too narrow. */}
+                      <p className="cylinder-wrap-hint">{t(SURFACE_TEXTURE_LABELS.capEdgeHint[capEdgeShown])}</p>
+                    </>
+                  ) : null}
+                  <ToggleProperty label={t("inspector.surfaceKeepEdges")} value={settings.keepEdges} disabled={disabled || busy} onChange={(keepEdges) => set({ keepEdges })} />
+                </>
+              )}
+              {range("surfaceMargin", t("inspector.surfaceMargin"), settings.margin, SURFACE_TEXTURE_LIMITS.margin, 0.5, (margin) => set({ margin }))}
+              <p className="cylinder-wrap-hint">{t("inspector.surfaceMarginHint")}</p>
+              {range("surfaceFade", t("inspector.surfaceFade"), settings.fade, SURFACE_TEXTURE_LIMITS.fade, 0.1, (fade) => set({ fade }))}
+              <p className="cylinder-wrap-hint">{t("inspector.surfaceFadeHint")}</p>
+              {/* Or a region drawn on a face (Discussion #1579): the pattern only inside it, the rest of the face smooth or
+                  another layer's. Several layers can each have one on the same face. */}
+              {text || !onRegionDraw ? null : (
                 <>
                   <p className="cylinder-wrap-hint">
                     {settings.region ? t("inspector.surfaceRegionSome", { count: settings.region.points.length }) : t("inspector.surfaceRegionNone")}
@@ -10195,771 +10680,118 @@ export function SurfaceTextureCard({
                       <span>{t("inspector.surfaceRegionClear")}</span>
                     </button>
                   ) : null}
-                  {regionDrawing ? <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceRegionDrawHint")} /> : null}
+                  {regionDrawing ? <p className="cylinder-wrap-hint">{t("inspector.surfaceRegionDrawHint")}</p> : null}
                 </>
-  );
-  const patternLabel = (pattern: SurfaceTexturePattern) => t(SURFACE_TEXTURE_LABELS.pattern[pattern]);
-  const title = t("inspector.surfaceTexture");
-  const bodyId = `surface-texture-${shape.id}`;
-  // Folded, Advanced names what it holds for this pattern; the mask tip moved to "How it works".
-  const advancedSummary = (cracks
-    ? [t("inspector.surfaceCrackBranch"), t("inspector.surfaceCrackJag"), t("inspector.surfaceCrackRough"), t("inspector.surfaceCrackSeed")]
-    : bark || wood
-      ? [...(wood ? [t("inspector.surfaceWoodKnots"), t("inspector.surfaceWoodWobble")] : []), t("inspector.surfaceSeed")]
-      : image
-        ? (once ? [t("inspector.surfaceImageBlur")] : [t("inspector.surfaceImageTurn"), t("inspector.surfaceImageBlur")])
-        : bricks
-          ? [t("inspector.surfaceBrickVary")]
-          : text || grain || siding || timber || stones || roof
-            ? []
-            : [t(SURFACE_COVERAGE_LABEL[settings.pattern] ?? "inspector.surfaceCoverage"), ...(settings.pattern === "bumps" ? [] : [t("inspector.surfaceProfile")])]
-  ).concat(placedHere ? [] : [t("inspector.surfaceZones")], [t("inspector.surfaceDetail")]).join(", ");
-  // What follows the direction: the gold of cracks, or what grain and wood say about where they lie.
-  const afterDirection = cracks ? (
-                <>
-                  {/* The gold: a part of its own in the notch, for a second filament. */}
-                  <ToggleProperty
-                    label={t("inspector.surfaceCrackGold")}
-                    value={settings.crackGold}
-                    disabled={disabled || busy}
-                    // The gold is the cracks' part of its own: the first layer's gold and the pattern part go one or the other.
-                    onChange={(crackGold) => set({ crackGold, ...(crackGold ? { direction: "inward" as const, ...(shownLayer === 0 ? { patternPart: false } : {}) } : {}) })}
-                  />
-                  {settings.crackGold ? range("surfaceCrackRecess", t("inspector.surfaceCrackRecess"), settings.crackRecess, SURFACE_TEXTURE_LIMITS.crackRecess, 0.05, (crackRecess) => set({ crackRecess })) : null}
-                  {settings.crackGold ? <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceCrackGoldHint")} /> : null}
-                </>
-              ) : placedHere ? null : grain ? (
-                <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceGrainHint")} />
-              ) : wood ? (
-                <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceWoodHint")} />
-  ) : null;
-  // The pattern as a part of its own, in a colour of its own: a bundle of the body and the pattern (Discussion #1347).
-  const patternPartFields = (
-    <>
-      <ToggleProperty
-        label={t("inspector.surfacePatternPart")}
-        value={patternPart}
-        disabled={disabled || busy}
-        onChange={(on) => setFirst({ patternPart: on, ...(on ? { crackGold: false } : {}) })}
-      />
-      {patternPart ? (
-        <>
-          {/* As the colour card's own colour: the picker in a pill with the colour's code, beside its name. */}
-          <label className="select-property surface-pattern-color">
-            <span>{t("inspector.surfacePatternColor")}</span>
-            <span className={disabled || busy ? "custom-color disabled" : "custom-color"}>
-              <CustomColorInput color={patternColor} disabled={disabled || busy} onCommit={(color) => setFirst({ patternColor: color })} onInteractionActiveChange={onInteractionActiveChange} />
-              <span>{patternColor.toUpperCase()}</span>
-            </span>
-          </label>
-          <ToolHint
-            className="cylinder-wrap-hint"
-            text={t(patternWay === "outward" ? "inspector.surfacePatternRaisedHint" : patternWay === "inward" ? "inspector.surfacePatternCutHint" : "inspector.surfacePatternWayHint")}
-          />
-        </>
-      ) : null}
-    </>
-  );
-  // The pattern and what goes with it, and the rarer settings, are the same in the card and in the docked tool.
-  const patternFields = (
-    <>
-    {/* The patterns by their pictures, in the card as in the docked tool. */}
-    <SurfacePatternPicker
-      value={settings.pattern}
-      disabled={disabled || busy}
-      onChange={(value) => set(surfaceSettingsForPattern(settings, value))}
-    />
-    {settings.pattern === "topographic" ? (
-      <SelectProperty
-        type="select"
-        label={t("inspector.surfaceCrackStyle")}
-        value={settings.topoStyle}
-        options={options(SURFACE_TEXTURE_TOPO_STYLES, (value) => t(SURFACE_TEXTURE_LABELS.topoStyle[value]))}
-        disabled={disabled || busy}
-        // Each style with the depth it starts at: a line two layers high, terraces a layer a step.
-        onChange={(value) => set({ topoStyle: value as SurfaceTextureSettings["topoStyle"], depth: SURFACE_TEXTURE_TOPO_DEPTH[value as SurfaceTextureSettings["topoStyle"]] })}
-      />
-    ) : null}
-    {cracks ? (
-      <>
-        <SelectProperty
-          type="select"
-          label={t("inspector.surfaceCrackStyle")}
-          value={settings.crackStyle}
-          options={options(SURFACE_TEXTURE_CRACK_STYLES, (value) => t(SURFACE_TEXTURE_LABELS.crackStyle[value]))}
-          disabled={disabled || busy}
-          onChange={(value) => set({ crackStyle: value as SurfaceTextureSettings["crackStyle"] })}
-        />
-        <SelectProperty
-          type="select"
-          label={t("inspector.surfaceCrackStart")}
-          value={settings.crackStart}
-          options={options(SURFACE_TEXTURE_CRACK_STARTS, (value) => t(SURFACE_TEXTURE_LABELS.crackStart[value]))}
-          disabled={disabled || busy}
-          onChange={(value) => set({ crackStart: value as SurfaceTextureSettings["crackStart"] })}
-        />
-        {range("surfaceCrackCount", t("inspector.surfaceCrackCount"), settings.crackCount, [1, SURFACE_TEXTURE_LIMITS.crackCount[1]], 1, (crackCount) => set({ crackCount }))}
-        {range("surfaceCrackLength", t("inspector.surfaceCrackLength"), settings.crackLength, [SURFACE_TEXTURE_LIMITS.crackLength[0], 150], 1, (crackLength) => set({ crackLength }))}
-        {range("surfaceCrackWidth", t("inspector.surfaceCrackWidth"), settings.crackWidth, SURFACE_TEXTURE_LIMITS.crackWidth, 0.1, (crackWidth) => set({ crackWidth }))}
-      </>
-    ) : text ? (
-      <>
-        <TextProperty type="text" label={t("inspector.surfaceTextContent")} value={settings.textContent} maxLength={200} disabled={disabled || busy} onChange={(textContent) => set({ textContent })} />
-        <SelectProperty
-          type="select"
-          label={t("prop.font")}
-          value={settings.textFont}
-          options={surfaceTextFontOptions(settings.textFont)}
-          disabled={disabled || busy}
-          onChange={(textFont) => set({ textFont })}
-        />
-        <ToggleProperty label={t("prop.textVertical")} value={settings.textVertical} disabled={disabled || busy} onChange={(textVertical) => set({ textVertical })} />
-        {range("surfaceTextSize", t("inspector.surfaceTextSize"), settings.textSize, [SURFACE_TEXTURE_LIMITS.textSize[0], 60], 0.5, (textSize) => set({ textSize }))}
-        {range("surfaceTextAround", t("inspector.surfaceTextAround"), settings.textAround, SURFACE_TEXTURE_LIMITS.textAround, 1, (textAround) => set({ textAround }))}
-        {range("surfaceTextHeight", t("inspector.surfaceTextHeight"), settings.textHeight, SURFACE_TEXTURE_LIMITS.textHeight, 1, (textHeight) => set({ textHeight }))}
-        {range("surfaceTextTurn", t("inspector.surfaceTextTurn"), settings.textTurn, SURFACE_TEXTURE_LIMITS.textTurn, 1, (textTurn) => set({ textTurn }))}
-        <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceTextHint")} />
-      </>
-    ) : (
-      <>
-        {image ? (
-          <>
-            <SelectProperty
-              type="select"
-              label={t("inspector.surfaceImage")}
-              value={settings.image}
-              // One's own image is there to choose again once it is loaded.
-              options={options(
-                SURFACE_TEXTURE_IMAGES.filter((value) => value !== "own" || settings.imageOwn),
-                (value) => t(SURFACE_TEXTURE_LABELS.image[value]),
               )}
-              disabled={disabled || busy}
-              onChange={(value) => {
-                const next = value as SurfaceTextureSettings["image"];
-                set({ image: next, spacing: surfaceTextureImageTile(next), tileHeight: 0 });
-              }}
-            />
-            <input
-              ref={imageInput}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(event) => {
-                void loadImage(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-            />
-            <button className="inspector-action-button" type="button" disabled={disabled || busy} onClick={() => imageInput.current?.click()}>
-              <ImageUp size={17} strokeWidth={2.5} />
-              <span>{t("inspector.surfaceImageLoad")}</span>
-            </button>
-            {imageError ? <p className="cylinder-wrap-hint">{imageError}</p> : null}
-          </>
-        ) : null}
-        {carbon ? (
-          <SelectProperty
-            type="select"
-            label={t("inspector.surfaceCarbonWeave")}
-            value={settings.carbonWeave}
-            options={options(SURFACE_TEXTURE_CARBON_WEAVES, (value) => t(SURFACE_TEXTURE_LABELS.carbonWeave[value]))}
-            hint={t(SURFACE_TEXTURE_LABELS.carbonWeaveHint[settings.carbonWeave])}
-            disabled={disabled || busy}
-            onChange={(value) => set({ carbonWeave: value as SurfaceTextureSettings["carbonWeave"] })}
-          />
-        ) : null}
-        {bricks ? (
-          <SelectProperty
-            type="select"
-            label={t("inspector.surfaceBrickBond")}
-            value={settings.brickBond}
-            options={options(SURFACE_TEXTURE_BRICK_BONDS, (value) => t(SURFACE_TEXTURE_LABELS.brickBond[value]))}
-            hint={t(SURFACE_TEXTURE_LABELS.brickBondHint[settings.brickBond])}
-            disabled={disabled || busy}
-            onChange={(value) => set({ brickBond: value as SurfaceTextureSettings["brickBond"] })}
-          />
-        ) : null}
-        {siding ? (
-          <SelectProperty
-            type="select"
-            label={t("inspector.surfaceSidingBoards")}
-            value={settings.sidingBoards}
-            options={options(SURFACE_TEXTURE_SIDING_BOARDS, (value) => t(SURFACE_TEXTURE_LABELS.sidingBoards[value]))}
-            disabled={disabled || busy}
-            onChange={(value) => set({ sidingBoards: value as SurfaceTextureSettings["sidingBoards"] })}
-          />
-        ) : null}
-        {roof ? (
-          <SelectProperty
-            type="select"
-            label={t("inspector.surfaceRoofType")}
-            value={settings.roofType}
-            options={options(SURFACE_TEXTURE_ROOF_TYPES, (value) => t(SURFACE_TEXTURE_LABELS.roofType[value]))}
-            hint={t(SURFACE_TEXTURE_LABELS.roofTypeHint[settings.roofType])}
-            disabled={disabled || busy}
-            onChange={(value) => set({ roofType: value as SurfaceTextureSettings["roofType"] })}
-          />
-        ) : null}
-        {timber ? (
-          <SelectProperty
-            type="select"
-            label={t("inspector.surfaceTimberBracing")}
-            value={settings.timberBracing}
-            options={options(SURFACE_TEXTURE_TIMBER_BRACINGS, (value) => t(SURFACE_TEXTURE_LABELS.timberBracing[value]))}
-            hint={t(SURFACE_TEXTURE_LABELS.timberBracingHint[settings.timberBracing])}
-            disabled={disabled || busy}
-            onChange={(value) => set({ timberBracing: value as SurfaceTextureSettings["timberBracing"] })}
-          />
-        ) : null}
-        {bark ? (
-          <SelectProperty
-            type="select"
-            label={t("inspector.surfaceBarkType")}
-            value={settings.barkType}
-            options={options(SURFACE_TEXTURE_BARK_TYPES, (value) => t(SURFACE_TEXTURE_LABELS.barkType[value]))}
-            hint={t(SURFACE_TEXTURE_LABELS.barkTypeHint[settings.barkType])}
-            disabled={disabled || busy}
-            onChange={(value) => {
-              const barkType = value as SurfaceTextureSettings["barkType"];
-              set({ barkType, spacing: BARK_STARTS[barkType].spacing, depth: BARK_STARTS[barkType].depth });
-            }}
-          />
-        ) : null}
-        {wood ? (
-          <>
-            <SelectProperty
-              type="select"
-              label={t("inspector.surfaceWoodType")}
-              value={settings.woodType}
-              options={options(SURFACE_TEXTURE_WOOD_TYPES, (value) => t(SURFACE_TEXTURE_LABELS.woodType[value]))}
-              disabled={disabled || busy}
-              onChange={(value) => {
-                const woodType = value as SurfaceTextureSettings["woodType"];
-                set({ woodType, ringWidth: WOOD_RINGS[woodType] });
-              }}
-            />
-            <SelectProperty
-              type="select"
-              label={t("inspector.surfaceWoodCut")}
-              value={settings.woodCut}
-              options={options(SURFACE_TEXTURE_WOOD_CUTS, (value) => t(SURFACE_TEXTURE_LABELS.woodCut[value]))}
-              hint={t(SURFACE_TEXTURE_LABELS.woodCutHint[settings.woodCut])}
-              disabled={disabled || busy}
-              onChange={(value) => set({ woodCut: value as SurfaceTextureSettings["woodCut"] })}
-            />
-          </>
-        ) : (
-          range(
-            "surfaceSpacing",
-            t(once ? "inspector.surfaceImageWidth" : (SURFACE_SPACING_LABEL[settings.pattern] ?? "inspector.surfaceSpacing")),
-            settings.spacing,
-            [SURFACE_TEXTURE_LIMITS.spacing[0], image ? SURFACE_TEXTURE_LIMITS.spacing[1] : 50],
-            0.1,
-            (spacing) => set({ spacing }),
-          )
-        )}
-        {bark || wood ? (
-          <>
-            <ToggleProperty
-              label={t("inspector.surfaceEndRings")}
-              value={endRings}
-              disabled={disabled || busy}
-              onChange={(on) => set({ topFree: on ? 0 : SURFACE_TEXTURE_DEFAULTS.topFree, bottomFree: on ? 0 : SURFACE_TEXTURE_DEFAULTS.bottomFree })}
-            />
-            {wood || endRings ? range("surfaceRingWidth", t("inspector.surfaceRingWidth"), settings.ringWidth, [SURFACE_TEXTURE_LIMITS.ringWidth[0], 10], 0.1, (ringWidth) => set({ ringWidth })) : null}
-          </>
-        ) : null}
-        {image ? (
-          <>
-            {range("surfaceTileHeight", t(once ? "inspector.surfaceImageHeight" : "inspector.surfaceTileHeight"), settings.tileHeight, SURFACE_TEXTURE_LIMITS.tileHeight, 0.5, (tileHeight) => set({ tileHeight }))}
-            <SelectProperty
-              type="select"
-              label={t("inspector.surfaceImageTiling")}
-              value={settings.imageTiling}
-              options={options(SURFACE_TEXTURE_TILINGS, (value) => t(SURFACE_TEXTURE_LABELS.tiling[value]))}
-              disabled={disabled || busy}
-              // Once starts no wider than 40 mm: a tile is often wider than the body it goes on.
-              onChange={(value) => set({ imageTiling: value as SurfaceTextureSettings["imageTiling"], ...(value === "once" && settings.spacing > 40 ? { spacing: 40 } : {}) })}
-            />
-            {/* Once: where its middle goes, as for a text; it turns with the image's own turn. */}
-            {once ? range("surfaceTextAround", t("inspector.surfaceTextAround"), settings.textAround, SURFACE_TEXTURE_LIMITS.textAround, 1, (textAround) => set({ textAround })) : null}
-            {once ? range("surfaceTextHeight", t("inspector.surfaceTextHeight"), settings.textHeight, SURFACE_TEXTURE_LIMITS.textHeight, 1, (textHeight) => set({ textHeight })) : null}
-            {once ? range("surfaceImageTurn", t("inspector.surfaceImageTurn"), settings.imageTurn, SURFACE_TEXTURE_LIMITS.imageTurn, 1, (imageTurn) => set({ imageTurn })) : null}
-            <ToggleProperty label={t("inspector.surfaceImageInvert")} value={settings.imageInvert} disabled={disabled || busy} onChange={(imageInvert) => set({ imageInvert })} />
-            <ToolHint className="cylinder-wrap-hint" text={t(once ? "inspector.surfaceImageOnceHint" : "inspector.surfaceImageHint")} />
-          </>
-        ) : null}
-        {carbon ? (
-          <>
-            {range("surfaceCarbonCross", t("inspector.surfaceCarbonCross"), settings.carbonCross, [SURFACE_TEXTURE_LIMITS.carbonCross[0], 10], 0.1, (carbonCross) => set({ carbonCross }))}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceCarbonHint")} />
-          </>
-        ) : null}
-        {bricks ? (
-          <>
-            {range("surfaceBrickHeight", t("inspector.surfaceBrickHeight"), settings.brickHeight, [SURFACE_TEXTURE_LIMITS.brickHeight[0], 30], 0.1, (brickHeight) => set({ brickHeight }))}
-            {range("surfaceBrickJoint", t("inspector.surfaceBrickJoint"), settings.brickJoint, [SURFACE_TEXTURE_LIMITS.brickJoint[0], 5], 0.05, (brickJoint) => set({ brickJoint }))}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceBrickHint")} />
-          </>
-        ) : null}
-        {siding ? (
-          <>
-            {percent("surfaceSidingLap", t("inspector.surfaceSidingLap"), settings.sidingLap, (sidingLap) => set({ sidingLap }))}
-            {range("surfaceSidingGap", t("inspector.surfaceSidingGap"), settings.sidingGap, [SURFACE_TEXTURE_LIMITS.sidingGap[0], 3], 0.05, (sidingGap) => set({ sidingGap }))}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceSidingHint")} />
-          </>
-        ) : null}
-        {timber ? (
-          <>
-            {range("surfaceTimberHeight", t("inspector.surfaceTimberHeight"), settings.timberHeight, [SURFACE_TEXTURE_LIMITS.timberHeight[0], 100], 0.5, (timberHeight) => set({ timberHeight }))}
-            {range("surfaceTimberBeam", t("inspector.surfaceTimberBeam"), settings.timberBeam, [SURFACE_TEXTURE_LIMITS.timberBeam[0], 10], 0.1, (timberBeam) => set({ timberBeam }))}
-            {range("surfaceTimberRails", t("inspector.surfaceTimberRails"), settings.timberRails, SURFACE_TEXTURE_LIMITS.timberRails, 1, (timberRails) => set({ timberRails }))}
-            {percent("surfaceTimberGrain", t("inspector.surfaceTimberGrain"), settings.timberGrain, (timberGrain) => set({ timberGrain }))}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceTimberGrainHint")} />
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceTimberHint")} />
-          </>
-        ) : null}
-        {roof ? (
-          <>
-            {range("surfaceRoofWidth", t("inspector.surfaceRoofWidth"), settings.roofWidth, [SURFACE_TEXTURE_LIMITS.roofWidth[0], 30], 0.1, (roofWidth) => set({ roofWidth }))}
-            {settings.roofType === "tiles" || settings.roofType === "metal" ? null : range("surfaceRoofGap", t("inspector.surfaceRoofGap"), settings.roofGap, [SURFACE_TEXTURE_LIMITS.roofGap[0], 2], 0.05, (roofGap) => set({ roofGap }))}
-            {settings.roofType === "shakes" || settings.roofType === "slate" ? range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed })) : null}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceRoofHint")} />
-          </>
-        ) : null}
-        {stones ? (
-          <>
-            {percent("surfaceStoneVary", t("inspector.surfaceStoneVary"), settings.stoneVary, (stoneVary) => set({ stoneVary }))}
-            {percent("surfaceStoneRound", t("inspector.surfaceStoneRound"), settings.stoneRound, (stoneRound) => set({ stoneRound }))}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceStoneRoundHint")} />
-            {range("surfaceStoneJoint", t("inspector.surfaceBrickJoint"), settings.stoneJoint, [SURFACE_TEXTURE_LIMITS.stoneJoint[0], 5], 0.05, (stoneJoint) => set({ stoneJoint }))}
-            {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceStoneSeedHint")} />
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceStoneHint")} />
-          </>
-        ) : null}
-        {tiles ? (
-          <>
-            {range("surfaceTileGap", t("inspector.surfaceTileGap"), settings.tileGap, [SURFACE_TEXTURE_LIMITS.tileGap[0], 20], 0.1, (tileGap) => set({ tileGap }))}
-            <ToggleProperty label={t("inspector.surfaceTileFromBottom")} value={settings.tileFromBottom} disabled={disabled || busy} onChange={(tileFromBottom) => set({ tileFromBottom })} />
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceTileHint")} />
-          </>
-        ) : null}
-        {settings.pattern === "cells" || settings.pattern === "hammered" || settings.pattern === "topographic" || grain ? (
-          <>
-            {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
-            <ToolHint className="cylinder-wrap-hint" text={t(settings.pattern === "hammered" ? "inspector.surfaceHammeredHint" : settings.pattern === "topographic" ? "inspector.surfaceTopographicHint" : "inspector.surfaceSeedHint")} />
-          </>
-        ) : null}
-      </>
-    )}
-    {settings.pattern === "bumps" ? (
-      <>
-        <SelectProperty
-          type="select"
-          label={t("inspector.surfaceBumpShape")}
-          value={settings.profile}
-          options={options(BUMP_SHAPES, (value) => t(SURFACE_TEXTURE_LABELS.bumpShape[value]))}
-          disabled={disabled || busy}
-          onChange={(value) => set({ profile: value as SurfaceTextureSettings["profile"] })}
-        />
-        <SelectProperty
-          type="select"
-          label={t("inspector.surfaceBumpGrid")}
-          value={settings.bumpGrid}
-          options={options(SURFACE_TEXTURE_BUMP_GRIDS, (value) => t(SURFACE_TEXTURE_LABELS.bumpGrid[value]))}
-          disabled={disabled || busy}
-          onChange={(value) => set({ bumpGrid: value as SurfaceTextureSettings["bumpGrid"] })}
-        />
-      </>
-    ) : null}
-    {range("surfaceDepth", t(timber ? "inspector.surfaceDepthTimber" : "inspector.surfaceDepth"), settings.depth, SURFACE_TEXTURE_LIMITS.depth, 0.05, (depth) => set({ depth }))}
-    <SelectProperty
-      type="select"
-      label={t("inspector.surfaceDirection")}
-      value={settings.direction}
-      options={options(SURFACE_TEXTURE_DIRECTIONS, (value) => t(SURFACE_TEXTURE_LABELS.direction[value]))}
-      disabled={disabled || busy}
-      onChange={(value) => set({ direction: value as SurfaceTextureSettings["direction"] })}
-    />
-    </>
-  );
-  const moreFields = (
-    <>
-    {cracks ? (
-      <>
-        {percent("surfaceCrackBranch", t("inspector.surfaceCrackBranch"), settings.crackBranch, (crackBranch) => set({ crackBranch }))}
-        {percent("surfaceCrackJag", t("inspector.surfaceCrackJag"), settings.crackJag, (crackJag) => set({ crackJag }))}
-        {percent("surfaceCrackRough", t("inspector.surfaceCrackRough"), settings.crackRough, (crackRough) => set({ crackRough }))}
-        {range("surfaceCrackSeed", t("inspector.surfaceCrackSeed"), settings.crackSeed, [0, 999], 1, (crackSeed) => set({ crackSeed }))}
-        <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceCrackSeedHint")} />
-      </>
-    ) : bark || wood ? (
-      <>
-        {wood ? range("surfaceWoodKnots", t("inspector.surfaceWoodKnots"), settings.woodKnots, SURFACE_TEXTURE_LIMITS.woodKnots, 1, (woodKnots) => set({ woodKnots })) : null}
-        {wood ? percent("surfaceWoodWobble", t("inspector.surfaceWoodWobble"), settings.woodWobble, (woodWobble) => set({ woodWobble })) : null}
-        {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
-        <ToolHint className="cylinder-wrap-hint" text={t(wood ? "inspector.surfaceWoodSeedHint" : "inspector.surfaceBarkSeedHint")} />
-      </>
-    ) : text || grain ? null : image ? (
-      <>
-        {once ? null : range("surfaceImageTurn", t("inspector.surfaceImageTurn"), settings.imageTurn, SURFACE_TEXTURE_LIMITS.imageTurn, 1, (imageTurn) => set({ imageTurn }))}
-        {range("surfaceImageBlur", t("inspector.surfaceImageBlur"), settings.imageBlur, SURFACE_TEXTURE_LIMITS.imageBlur, 1, (imageBlur) => set({ imageBlur }))}
-      </>
-    ) : bricks ? (
-      <>
-        {percent("surfaceBrickVary", t("inspector.surfaceBrickVary"), settings.brickVary, (brickVary) => set({ brickVary }))}
-        {settings.brickVary > 0 ? (
-          <>
-            {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceBrickVaryHint")} />
-          </>
-        ) : null}
-      </>
-    ) : tiles || siding || timber || stones || roof ? null : (
-      range(
-        "surfaceCoverage",
-        t(SURFACE_COVERAGE_LABEL[settings.pattern] ?? "inspector.surfaceCoverage"),
-        Math.round(settings.width * 100),
-        [SURFACE_TEXTURE_LIMITS.width[0] * 100, 100],
-        1,
-        (share) => set({ width: share / 100 }),
-      )
-    )}
-    {placedHere ? null : (
-      <>
-        {settings.pattern === "bumps" || grain || image || bark || wood || siding || timber || stones || roof ? null : (
-          <SelectProperty
-            type="select"
-            label={t("inspector.surfaceProfile")}
-            value={settings.profile}
-            options={options(SURFACE_TEXTURE_PROFILES, (value) => t(SURFACE_TEXTURE_LABELS.profile[value]))}
-            // Squares and triangles: what the profile makes of a tile.
-            hint={tiles ? t("inspector.surfaceTileProfileHint") : undefined}
-            disabled={disabled || busy}
-            onChange={(value) => set({ profile: value as SurfaceTextureSettings["profile"] })}
-          />
-        )}
-        {striped ? range("surfaceAngle", t("inspector.surfaceAngle"), settings.angle, SURFACE_TEXTURE_LIMITS.angle, 1, (angle) => set({ angle })) : null}
-        {/* Top and bottom: grooves, rope and knitting in rows or rings, and the pattern's direction there. */}
-        {ringPattern && settings.projection !== "allRound" && settings.projection !== "flat" ? (
-          <>
-            <SelectProperty
-              type="select"
-              label={t("inspector.surfaceCapStyle")}
-              value={settings.capStyle}
-              options={options(SURFACE_TEXTURE_CAP_STYLES, (value) => t(SURFACE_TEXTURE_LABELS.capStyle[value]))}
-              hint={t("inspector.surfaceCapStyleHint")}
-              disabled={disabled || busy}
-              onChange={(value) => set({ capStyle: value as SurfaceTextureSettings["capStyle"] })}
-            />
-          </>
-        ) : null}
-        {grain || cracks || bricks || tiles || timber || stones || wood || bark ? null : (
-          <>
-            {range("surfaceFaceTurn", t("inspector.surfaceFaceTurn"), settings.faceTurn, SURFACE_TEXTURE_LIMITS.faceTurn, 1, (faceTurn) => set({ faceTurn }))}
-            <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceFaceTurnHint")} />
-          </>
-        )}
-        {/* Picked faces say where it goes: walls, top, bottom and the height band then do not count. */}
-        {picked ? null : (
-          <>
-            <ToggleProperty label={t("inspector.surfaceOutside")} value={settings.outside} disabled={disabled || busy} onChange={(outside) => set({ outside })} />
-            <ToggleProperty label={t("inspector.surfaceInside")} value={settings.inside} disabled={disabled || busy} onChange={(inside) => set({ inside })} />
-            {range("surfaceBottomFree", t("inspector.surfaceBottomFree"), settings.bottomFree, SURFACE_TEXTURE_LIMITS.bottomFree, 1, (bottomFree) => set({ bottomFree }))}
-            {range("surfaceTopFree", t("inspector.surfaceTopFree"), settings.topFree, SURFACE_TEXTURE_LIMITS.topFree, 1, (topFree) => set({ topFree }))}
-            {range("surfaceZoneFrom", t("inspector.surfaceZoneFrom"), settings.zoneFrom, SURFACE_TEXTURE_LIMITS.zoneFrom, 1, (zoneFrom) => set({ zoneFrom }))}
-            {range("surfaceZoneTo", t("inspector.surfaceZoneTo"), settings.zoneTo, SURFACE_TEXTURE_LIMITS.zoneTo, 1, (zoneTo) => set({ zoneTo }))}
-          </>
-        )}
-      </>
-    )}
-    <SelectProperty
-      type="select"
-      label={t("inspector.surfaceDetail")}
-      value={settings.detail}
-      options={options(SURFACE_TEXTURE_DETAILS, (value) => t(SURFACE_TEXTURE_LABELS.detail[value]))}
-      disabled={disabled || busy}
-      onChange={(value) => set({ detail: value as SurfaceTextureSettings["detail"] })}
-    />
-    <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceMaskTip")} />
-    </>
-  );
-  if (host) {
-    return (
-      <div className="property-card collapsed surface-texture-card" ref={cardRef}>
-        <button className="property-card-header" type="button" aria-expanded={open} aria-controls={open ? bodyId : undefined} onClick={() => setOpen(!open)}>
-          <span>{title}</span>
-          {maskMode && maskMode !== "none" ? <small className="property-card-summary">{t("inspector.surfaceMask")}: {t(SURFACE_TEXTURE_LABELS.mask[maskMode])}</small> : null}
-          {applied ? <small className="property-card-summary">{[applied.pattern, ...(shape.surfaceTextureLayers ?? []).map((layer) => layer.pattern)].map(patternLabel).join(" + ")}</small> : null}
-          <ChevronRight size={22} strokeWidth={2.6} />
-        </button>
-        {open ? createPortal(
-          <MovableToolPanel className="edge-modifier-panel shell-panel surface-panel" ariaLabel={title} dock="withObject" onClose={() => setOpen(false)}>
-            {(handleProps) => (<>
-              <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...handleProps}>
-                <div>
-                  <strong>{title}</strong>
-                  <span>{shape.name}</span>
-                </div>
-                <div className="panel-header-actions">
-                  <ToolDockToggle />
-                  <GuideHelpLink section="surfaceTexture" />
-                  <button type="button" aria-label={t("common.cancel")} onClick={() => setOpen(false)}><X size={20} /></button>
-                </div>
-              </div>
-              <div className="tool-panel-body" id={bodyId}>
-                <ToolSection title={t("toolSidebar.selection")}>
-                  {/* Whether this body is a mask that keeps the texture off where it touches (Discussion #1573). */}
-                  {maskMode && onMaskChange ? (
-                    <>
-                      <SelectProperty
-                        type="select"
-                        label={t("inspector.surfaceMask")}
-                        value={maskMode}
-                        options={(["none", ...SURFACE_TEXTURE_MASK_MODES] as const).map((value) => ({ value, label: t(SURFACE_TEXTURE_LABELS.mask[value]) }))}
-                        disabled={disabled}
-                        onChange={(value) => onMaskChange(value as "none" | SurfaceTextureMaskMode)}
-                      />
-                      {maskMode !== "none" ? <ToolHint className="cylinder-wrap-hint" text={t("inspector.surfaceMaskHint")} /> : null}
-                    </>
-                  ) : null}
-                  {/* Several patterns on one body: a tab per layer, the first taking the faces the others leave. */}
-                  {!appliedOnly && onFacePick ? (
-                    <div className="surface-layers" role="tablist" aria-label={t("inspector.surfaceLayers")}>
-                      {layers.map((layer, index) => (
-                        <button
-                          key={index}
-                          type="button"
-                          role="tab"
-                          aria-selected={index === shownLayer}
-                          className={`${index === shownLayer ? "active" : ""} ${index > 0 && !surfaceTextureLayerPlaced(layer) ? "needed" : ""}`}
-                          disabled={busy}
-                          onClick={() => showLayer(index)}
-                        >
-                          <span className="surface-layer-number">{index + 1}</span>
-                          {patternLabel(layer.pattern)}
-                        </button>
-                      ))}
-                      {layers.length < SURFACE_TEXTURE_MAX_LAYERS ? (
-                        <button type="button" className="surface-layer-add" title={t("inspector.surfaceLayerAdd")} aria-label={t("inspector.surfaceLayerAdd")} disabled={disabled || busy} onClick={addLayer}>
-                          <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
-                          {t("inspector.surfaceLayerAddShort")}
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  <ToolSelection
-                    ready={!needsFaces}
-                    confirm={picked}
-                    text={shape.name}
-                    scope={appliedOnly || text || !onFacePick ? undefined : settings.region ? t("inspector.surfaceRegionSome", { count: settings.region.points.length }) : picked ? (settings.faces.length === 1 ? t("toolSidebar.facesOne") : t("toolSidebar.facesCount", { count: settings.faces.length })) : layers.length > 1 && shownLayer === 0 ? t("inspector.surfaceLayerRest") : needsFaces ? undefined : t("toolSidebar.allFaces")}
-                    detail={appliedOnly ? t("inspector.surfaceApplied", { pattern: appliedPatterns }) : needsFaces ? t("inspector.surfaceLayerNeedsFaces") : undefined}
-                    action={appliedOnly || text || !onFacePick ? undefined : (
-                      <button
-                        type="button"
-                        className={facePicking ? "active" : ""}
-                        aria-pressed={facePicking}
-                        disabled={disabled || busy}
-                        onClick={() => onFacePick(facePicking ? null : settings.faces, settings.edgeAngle)}
-                      >
-                        {t(facePicking ? "inspector.surfaceFacesDone" : "inspector.surfaceFacesPick")}
-                      </button>
-                    )}
-                  />
-                  {!appliedOnly && onFacePick && ((!placedHere && (picked || facePicking)) || shownLayer > 0) ? (
-                    <div className="tool-selection-links">
-                      {shownLayer > 0 ? (
-                        <button type="button" className="tool-hint-more" disabled={disabled || busy} onClick={() => removeLayer(shownLayer)}>
-                          {t("inspector.surfaceLayerRemove")}
-                        </button>
-                      ) : null}
-                      {picked && shownLayer === 0 ? (
-                        <button
-                          type="button"
-                          className="tool-hint-more"
-                          disabled={disabled || busy}
-                          onClick={() => {
-                            set({ faces: [] });
-                            if (facePicking) onFacePick([], settings.edgeAngle);
-                          }}
-                        >
-                          {t("inspector.surfaceFacesClear")}
-                        </button>
-                      ) : null}
-                      {facePicking && !placedHere ? <span>{t("inspector.surfaceFacesPickHint")}</span> : null}
-                    </div>
-                  ) : null}
-                  {!appliedOnly && !text && onRegionDraw ? (
-                    <div className="tool-selection-links">
-                      <button type="button" className="tool-hint-more" aria-pressed={regionDrawing} disabled={disabled || busy} onClick={() => drawRegion(!regionDrawing)}>
-                        {t(regionDrawing ? "inspector.surfaceRegionStop" : settings.region ? "inspector.surfaceRegionAgain" : "inspector.surfaceRegionDraw")}
-                      </button>
-                      {settings.region ? (
-                        <button
-                          type="button"
-                          className="tool-hint-more"
-                          disabled={disabled || busy}
-                          onClick={() => {
-                            set({ region: null });
-                            if (regionDrawing) onRegionDraw(false);
-                          }}
-                        >
-                          {t("inspector.surfaceRegionClear")}
-                        </button>
-                      ) : null}
-                      {regionDrawing ? <span>{t("inspector.surfaceRegionDrawHint")}</span> : null}
-                    </div>
-                  ) : null}
-                  {applied && onRemove ? (
-                    <button className="tool-secondary-action" type="button" disabled={disabled || busy} onClick={onRemove}>
-                      <Eraser size={15} strokeWidth={2.5} />
-                      <span>{t("inspector.surfaceRemove")}</span>
-                    </button>
-                  ) : null}
-                  {/* Copy and paste (Discussion #2333): the texture of this body onto another that has one, like a format painter. */}
-                  {applied ? (
-                    <div className="surface-texture-copy">
-                      <button className="tool-secondary-action" type="button" disabled={disabled || busy} onClick={copyTexture}>
-                        <Copy size={15} strokeWidth={2.5} />
-                        <span>{t("inspector.surfaceCopy")}</span>
-                      </button>
-                      <button
-                        className="tool-secondary-action"
-                        type="button"
-                        disabled={disabled || busy || !copied}
-                        title={copied ? t("inspector.surfacePasteTitle", { pattern: surfacePatternLabel(copied.pattern) }) : t("inspector.surfacePasteNone")}
-                        onClick={pasteTexture}
-                      >
-                        <ClipboardPaste size={15} strokeWidth={2.5} />
-                        <span>{t("inspector.surfacePaste")}</span>
-                      </button>
-                    </div>
-                  ) : null}
-                  {applied && copiedNote && copied ? <p className="cylinder-wrap-hint" role="status">{t("inspector.surfaceCopied", { pattern: surfacePatternLabel(copied.pattern) })}</p> : null}
-                  <ToolHelp>{applied ? t("inspector.surfaceChangeHint", { pattern: appliedPatterns }) : t("inspector.surfaceHint")} {t("inspector.surfaceLayersHint")} {t("inspector.surfaceMaskTip")}</ToolHelp>
-                </ToolSection>
-                {appliedOnly ? null : (<>
-                  <ToolSection title={t("toolSidebar.settings")}>
-                    {patternFields}
-                    {afterDirection}
-                    {projectionShown ? projectionField : null}
-                    {axisShown ? axisField : null}
-                    {patternPartFields}
-                    {edgesPart}
-                  </ToolSection>
-                  {advancedSummary ? (
-                    <ToolAdvanced tool="surface" summary={advancedSummary}>
-                      {moreFields}
-                    </ToolAdvanced>
-                  ) : null}
-                  {busy ? <ToolStatus state="working" text={t("inspector.surfaceWorking")} /> : layerWithoutFaces > 0 ? <ToolStatus state="needed" text={t("inspector.surfaceLayerNeedsFacesNumber", { number: layerWithoutFaces + 1 })} /> : null}
-                </>)}
-                {/* A look only (Discussion #1972): the relief is hard to make out on a white body. */}
-                {applied && onTextureLookChange ? (
-                  <>
-                    <ToggleProperty label={t("inspector.surfaceLook")} value={textureLook} disabled={busy} onChange={onTextureLookChange} />
-                    {textureLook ? <p className="cylinder-wrap-hint">{t("inspector.surfaceLookHint")}</p> : null}
-                  </>
-                ) : null}
-              </div>
-              <div className="edge-modifier-footer">
-                {appliedOnly ? null : <ToolOutcome text={t("inspector.surfaceOutcome")} />}
-                <ToolCancel onClick={() => setOpen(false)} />
-                {appliedOnly ? null : (
-                  <ToolApply label={t(applied ? "inspector.surfaceChange" : "inspector.surfaceApply")} busy={busy} busyLabel={t("inspector.surfaceWorking")} disabled={disabled || busy || layerWithoutFaces > 0} onClick={apply} />
-                )}
-              </div>
-            </>)}
-          </MovableToolPanel>,
-          host,
-        ) : null}
-      </div>
-    );
-  }
-
-  return (
-    <div className={`property-card ${open ? "" : "collapsed"}`} ref={cardRef}>
-      <button
-        className="property-card-header"
-        type="button"
-        aria-expanded={open}
-        aria-controls={`surface-texture-${shape.id}`}
-        onClick={() => setOpen(!open)}
-      >
-        <span>{t("inspector.surfaceTexture")}</span>
-        {maskMode && maskMode !== "none" && !open ? <span className="property-card-note">{t("inspector.surfaceMask")}: {t(SURFACE_TEXTURE_LABELS.mask[maskMode])}</span> : null}
-        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
-      </button>
-      {open ? (
-        <div className="property-list cylinder-wrap-body" id={`surface-texture-${shape.id}`}>
-          {/* Outside an editor's tool column the card holds the mask choice itself, as the docked tool does (Discussion #1573). */}
-          {maskMode && onMaskChange ? (
-            <>
-              <SelectProperty
-                type="select"
-                label={t("inspector.surfaceMask")}
-                value={maskMode}
-                options={(["none", ...SURFACE_TEXTURE_MASK_MODES] as const).map((value) => ({ value, label: t(SURFACE_TEXTURE_LABELS.mask[value]) }))}
-                disabled={disabled}
-                onChange={(value) => onMaskChange(value as "none" | SurfaceTextureMaskMode)}
-              />
-              {maskMode !== "none" ? (
-                <p className="cylinder-wrap-hint">
-                  {t("inspector.surfaceMaskHint")}
-                  <GuideHelpLink section="surfaceTexture" className="inspector-help-link" />
-                </p>
+              {shownLayer > 0 ? (
+                <button className="inspector-action-button" type="button" disabled={disabled || busy} onClick={() => removeLayer(shownLayer)}>
+                  <Trash2 size={17} strokeWidth={2.5} />
+                  <span>{t("inspector.surfaceLayerRemove")}</span>
+                </button>
               ) : null}
-            </>
-          ) : null}
-          {applied && !changeable ? (
-            <p className="cylinder-wrap-hint">
-              {t("inspector.surfaceApplied", { pattern: surfacePatternLabel(applied.pattern) })}
-              <GuideHelpLink section="surfaceTexture" className="inspector-help-link" />
-            </p>
-          ) : (
-            <>
-              {/* Several patterns on one body: a tab per texture group; the first takes the faces the others leave. */}
-              {onFacePick ? (
-                <div className="surface-layers" role="tablist" aria-label={t("inspector.surfaceLayers")}>
-                  {layers.map((layer, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      role="tab"
-                      aria-selected={index === shownLayer}
-                      className={`${index === shownLayer ? "active" : ""} ${index > 0 && !surfaceTextureLayerPlaced(layer) ? "needed" : ""}`}
-                      disabled={busy}
-                      onClick={() => showLayer(index)}
-                    >
-                      <span className="surface-layer-number">{index + 1}</span>
-                      {patternLabel(layer.pattern)}
-                    </button>
-                  ))}
-                  {layers.length < SURFACE_TEXTURE_MAX_LAYERS ? (
-                    <button type="button" className="surface-layer-add" title={t("inspector.surfaceLayerAdd")} aria-label={t("inspector.surfaceLayerAdd")} disabled={disabled || busy} onClick={addLayer}>
-                      <Plus size={14} strokeWidth={2.6} aria-hidden="true" />
-                      {t("inspector.surfaceLayerAddShort")}
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
-              {layers.length > 1 ? <p className="cylinder-wrap-hint">{t("inspector.surfaceLayersHint")}</p> : null}
-              {patternFields}
-              {projectionShown ? projectionField : afterDirection}
-              {/* A board's pith runs along its longest side: only a log asks for its axis. */}
-              {axisShown ? axisField : null}
-              {patternPartFields}
-              {/* Where it goes: every face, or only the faces clicked in the view (a text goes where it is put). */}
-              {facesPart(true)}
-              {edgesPart}
-              {regionPart}
               <button className="name-tag-more" type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((current) => !current)}>
                 <ChevronDown className={moreOpen ? "open" : ""} size={15} strokeWidth={2.6} />
                 <span>{t(moreOpen ? "inspector.less" : "inspector.more")}</span>
               </button>
               {moreOpen ? (
                 <>
-                  {moreFields}
+                  {cracks ? (
+                    <>
+                      {percent("surfaceCrackBranch", t("inspector.surfaceCrackBranch"), settings.crackBranch, (crackBranch) => set({ crackBranch }))}
+                      {percent("surfaceCrackJag", t("inspector.surfaceCrackJag"), settings.crackJag, (crackJag) => set({ crackJag }))}
+                      {percent("surfaceCrackRough", t("inspector.surfaceCrackRough"), settings.crackRough, (crackRough) => set({ crackRough }))}
+                      {range("surfaceCrackSeed", t("inspector.surfaceCrackSeed"), settings.crackSeed, [0, 999], 1, (crackSeed) => set({ crackSeed }))}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceCrackSeedHint")}</p>
+                    </>
+                  ) : bark || wood ? (
+                    <>
+                      {wood ? range("surfaceWoodKnots", t("inspector.surfaceWoodKnots"), settings.woodKnots, SURFACE_TEXTURE_LIMITS.woodKnots, 1, (woodKnots) => set({ woodKnots })) : null}
+                      {wood ? percent("surfaceWoodWobble", t("inspector.surfaceWoodWobble"), settings.woodWobble, (woodWobble) => set({ woodWobble })) : null}
+                      {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
+                      <p className="cylinder-wrap-hint">{t(wood ? "inspector.surfaceWoodSeedHint" : "inspector.surfaceBarkSeedHint")}</p>
+                    </>
+                  ) : text || grain ? null : image ? (
+                    <>
+                      {once ? null : range("surfaceImageTurn", t("inspector.surfaceImageTurn"), settings.imageTurn, SURFACE_TEXTURE_LIMITS.imageTurn, 1, (imageTurn) => set({ imageTurn }))}
+                      {range("surfaceImageBlur", t("inspector.surfaceImageBlur"), settings.imageBlur, SURFACE_TEXTURE_LIMITS.imageBlur, 1, (imageBlur) => set({ imageBlur }))}
+                    </>
+                  ) : bricks ? (
+                    <>
+                      {percent("surfaceBrickVary", t("inspector.surfaceBrickVary"), settings.brickVary, (brickVary) => set({ brickVary }))}
+                      {settings.brickVary > 0 ? (
+                        <>
+                          {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
+                          <p className="cylinder-wrap-hint">{t("inspector.surfaceBrickVaryHint")}</p>
+                        </>
+                      ) : null}
+                    </>
+                  ) : tiles || siding || timber || stones || roof ? null : (
+                    range(
+                      "surfaceCoverage",
+                      t(SURFACE_COVERAGE_LABEL[settings.pattern] ?? "inspector.surfaceCoverage"),
+                      Math.round(settings.width * 100),
+                      [SURFACE_TEXTURE_LIMITS.width[0] * 100, 100],
+                      1,
+                      (share) => set({ width: share / 100 }),
+                    )
+                  )}
+                  {placedHere ? null : (
+                    <>
+                      {settings.pattern === "bumps" || grain || image || bark || wood || siding || timber || stones || roof ? null : (
+                        <SelectProperty
+                          type="select"
+                          label={t("inspector.surfaceProfile")}
+                          value={settings.profile}
+                          options={options(SURFACE_TEXTURE_PROFILES, (value) => t(SURFACE_TEXTURE_LABELS.profile[value]))}
+                          // Squares and triangles: what the profile makes of a tile.
+                          hint={tiles ? t("inspector.surfaceTileProfileHint") : undefined}
+                          disabled={disabled || busy}
+                          onChange={(value) => set({ profile: value as SurfaceTextureSettings["profile"] })}
+                        />
+                      )}
+                      {striped ? range("surfaceAngle", t("inspector.surfaceAngle"), settings.angle, SURFACE_TEXTURE_LIMITS.angle, 1, (angle) => set({ angle })) : null}
+                      {/* Top and bottom: grooves, rope and knitting in rows or rings, and the pattern's direction there. */}
+                      {ringPattern && settings.projection !== "allRound" && settings.projection !== "flat" ? (
+                        <>
+                          <SelectProperty
+                            type="select"
+                            label={t("inspector.surfaceCapStyle")}
+                            value={settings.capStyle}
+                            options={options(SURFACE_TEXTURE_CAP_STYLES, (value) => t(SURFACE_TEXTURE_LABELS.capStyle[value]))}
+                            hint={t("inspector.surfaceCapStyleHint")}
+                            disabled={disabled || busy}
+                            onChange={(value) => set({ capStyle: value as SurfaceTextureSettings["capStyle"] })}
+                          />
+                        </>
+                      ) : null}
+                      {grain || cracks || bricks || tiles || timber || stones || wood || bark ? null : (
+                        <>
+                          {range("surfaceFaceTurn", t("inspector.surfaceFaceTurn"), settings.faceTurn, SURFACE_TEXTURE_LIMITS.faceTurn, 1, (faceTurn) => set({ faceTurn }))}
+                          <p className="cylinder-wrap-hint">{t("inspector.surfaceFaceTurnHint")}</p>
+                        </>
+                      )}
+                      {/* Picked faces say where it goes: walls, top, bottom and the height band then do not count. */}
+                      {picked ? null : (
+                        <>
+                          <ToggleProperty label={t("inspector.surfaceOutside")} value={settings.outside} disabled={disabled || busy} onChange={(outside) => set({ outside })} />
+                          <ToggleProperty label={t("inspector.surfaceInside")} value={settings.inside} disabled={disabled || busy} onChange={(inside) => set({ inside })} />
+                          {range("surfaceBottomFree", t("inspector.surfaceBottomFree"), settings.bottomFree, SURFACE_TEXTURE_LIMITS.bottomFree, 1, (bottomFree) => set({ bottomFree }))}
+                          {range("surfaceTopFree", t("inspector.surfaceTopFree"), settings.topFree, SURFACE_TEXTURE_LIMITS.topFree, 1, (topFree) => set({ topFree }))}
+                          {range("surfaceZoneFrom", t("inspector.surfaceZoneFrom"), settings.zoneFrom, SURFACE_TEXTURE_LIMITS.zoneFrom, 1, (zoneFrom) => set({ zoneFrom }))}
+                          {range("surfaceZoneTo", t("inspector.surfaceZoneTo"), settings.zoneTo, SURFACE_TEXTURE_LIMITS.zoneTo, 1, (zoneTo) => set({ zoneTo }))}
+                        </>
+                      )}
+                    </>
+                  )}
+                  <SelectProperty
+                    type="select"
+                    label={t("inspector.surfaceDetail")}
+                    value={settings.detail}
+                    options={options(SURFACE_TEXTURE_DETAILS, (value) => t(SURFACE_TEXTURE_LABELS.detail[value]))}
+                    disabled={disabled || busy}
+                    onChange={(value) => set({ detail: value as SurfaceTextureSettings["detail"] })}
+                  />
+                  <p className="cylinder-wrap-hint">{t("inspector.surfaceMaskTip")}</p>
                 </>
               ) : null}
               <p className="cylinder-wrap-hint">
@@ -11882,10 +11714,9 @@ function RangeProperty({
   formula,
   onFormula,
   onInteractionActiveChange,
-  primary = false,
   mixed = false,
   onPercent,
-}: RangePropertyConfig & { primary?: boolean; workspace: WorkplaneWorkspaceSettings; disabled?: boolean; onReset?: () => void; onDefault?: () => void; formula?: string; onFormula?: (text: string | null | undefined) => void; onInteractionActiveChange?: (active: boolean) => void;
+}: RangePropertyConfig & { workspace: WorkplaneWorkspaceSettings; disabled?: boolean; onReset?: () => void; onDefault?: () => void; formula?: string; onFormula?: (text: string | null | undefined) => void; onInteractionActiveChange?: (active: boolean) => void;
   /** Several parts with different values (#2293): the field stays empty, and only a value typed or set by the slider changes them. */
   mixed?: boolean;
   /** With several parts, "120%" gives each its own share instead of the shown value's. */
@@ -11924,13 +11755,13 @@ function RangeProperty({
   };
   const position = ((sliderValue - controlMin) / Math.max(Number.EPSILON, controlMax - controlMin)) * 100;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(ROTATION_PROPERTY_IDS.has(id) ? localDecimals(String(Number(controlValue.toFixed(2)))) : formatPropertyNumber(controlValue, accuracy, controlStep));
+  const [draft, setDraft] = useState(ROTATION_PROPERTY_IDS.has(id) ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep));
   const unit = isLength ? lengthDisplayUnit(workspace).label : ROTATION_PROPERTY_IDS.has(id) ? "°" : null;
   // Inches read as fractions (1⅝), like similar tools; the slider and typed decimals stay exact.
   // An angle keeps two decimals (11.25 stays 11.25, #552); the other whole-step fields show whole numbers.
   const formatShown = (shown: number) => (unit === "in" && showsInchFractions(workspace)
     ? formatFractionalInches(shown)
-    : ROTATION_PROPERTY_IDS.has(id) ? localDecimals(String(Number(shown.toFixed(2)))) : formatPropertyNumber(shown, accuracy, controlStep));
+    : ROTATION_PROPERTY_IDS.has(id) ? String(Number(shown.toFixed(2))) : formatPropertyNumber(shown, accuracy, controlStep));
   const toModelValue = (nextValue: number) => isLength ? displayToMillimeters(nextValue, workspace) : nextValue;
   // The calculation the field was last set from comes back when it is entered (#180), as long as
   // the value still equals it; a value changed by a handle or the slider shows the number again.
@@ -12084,7 +11915,7 @@ function RangeProperty({
     setDraft(formatShown(next));
   };
   const row = (
-    <label className={primary ? "range-property primary" : "range-property"} data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className="range-property" data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className="range-property-header">
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}
@@ -12252,9 +12083,6 @@ function TextProperty({ label, value, hint, disabled, maxLength = 24, onChange, 
   return hint ? <>{row}<p className="property-hint">{hint}</p></> : row;
 }
 
-/** A chosen entry longer than this many characters does not fit beside its label in the column. */
-const LONG_CHOICE = 14;
-
 function SelectProperty({ label, value, options, hint, fontSample, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
   // As for a number: a click on the label goes to the list and does not press the reset arrow.
   const selectId = useId();
@@ -12267,12 +12095,8 @@ function SelectProperty({ label, value, options, hint, fontSample, disabled, onC
     if (last && last.group === option.group) last.items.push(option);
     else blocks.push({ group: option.group, items: [option] });
   });
-  // A long choice ("Solid (vase mode)") would be cut off beside its label: while one is chosen, the field takes the
-  // row's width, with the label above it. Short ones stay beside their label, so more of them fit on the screen; the
-  // open list shows every choice in full either way.
-  const long = (options.find((option) => option.value === value)?.label.length ?? 0) > LONG_CHOICE;
   return (
-    <label className={long ? "select-property long" : "select-property"} htmlFor={selectId}>
+    <label className="select-property" htmlFor={selectId}>
       <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}</span>
       <select id={selectId} value={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>
         {blocks.map((block) => (
@@ -12291,7 +12115,7 @@ function SelectProperty({ label, value, options, hint, fontSample, disabled, onC
           )
         ))}
       </select>
-      {hint ? <ToolHint className="select-property-hint" text={hint} /> : null}
+      {hint ? <small className="select-property-hint">{hint}</small> : null}
     </label>
   );
 }
@@ -12316,453 +12140,6 @@ function ToggleProperty({ label, value, area, sub, hint, disabled, onChange, onR
     </label>
   );
   return hint ? <>{row}<p className="property-hint">{hint}</p></> : row;
-}
-
-/** Choices that mean "nothing chosen": a folded card's line leaves them out. */
-const NO_CHOICE = new Set(["keine", "keiner", "kein", "none"]);
-
-
-/** The vase designer's tabs; the open one is kept while the editor runs, so a change does not jump back to Form. */
-type VaseTab = "form" | "pattern" | "print";
-let lastVaseTab: VaseTab = "form";
-
-/** Pattern families in the gallery's order: smooth first, then the vase's older surfaces, then the reliefs from pictures, the worked-out ones, and leaves and one's own picture or text last. */
-const VASE_GALLERY = ["keine", "rillen", "streifen", "voronoi", "lowpoly", "blueten", "rautenwelle", "tulpenblaetter", "blattfluss", "wisp", "wellen", "zellen", "kiesel", "waben", "geflecht", "schuppen", "adern", "wabennetz", "ziegel", "noppen", "gehaemmert", "strick", "korb", "ringe", "rauschen", "blaetter", "bild"] as const;
-const VASE_LEAVES = ["tulpe", "ginkgo", "lotus", "efeu", "ahorn", "monstera", "farn", "eiche", "linde", "weide", "eigen"] as const;
-/** The uses of a vase with their signs, in the order they are offered. */
-const VASE_PURPOSES = [
-  { value: "vase", label: "shape.vase", icon: Amphora },
-  { value: "topf", label: "vase.purposePot", icon: Sprout },
-  { value: "lampe", label: "prop.vaseLamp", icon: Lamp },
-] as const;
-
-
-/**
- * The vase on one card with three tabs (the vase designer, Discussion of the concept "Vase designer 2.0"): Form with
- * the body shape as tiles, its measures, the cross-section and twist and a button to edit the contour; Pattern with
- * a gallery of pattern families (leaves with their own row of leaf shapes), the three sliders that matter most for
- * the chosen one, the height range with two handles and the rest under Advanced; Print with how the body is built,
- * the material and the print check, and bottom and wall and the accessories as sections that fold. The rows come
- * from vase's property list (their ids say where they belong); only the tiles, the height range and one's own leaf
- * are drawn here.
- */
-function VaseDesigner({
-  shape,
-  shownVase,
-  properties,
-  workspace,
-  disabled,
-  defaults,
-  formulas,
-  onFormula,
-  onUpdate,
-  onDrawContour,
-  onVaseAccessories,
-  onVaseAssembled,
-  vaseAssemblyReport,
-  onInteractionActiveChange,
-}: {
-  shape: WorkplaneShape;
-  /** The settings asked for last while their body is on the way: the tiles and handles show these, not the vase's. */
-  shownVase?: VaseSettings | null;
-  properties: ShapePropertyConfig[];
-  workspace: WorkplaneWorkspaceSettings;
-  disabled?: boolean;
-  defaults?: PropertyDefaultValues | null;
-  formulas?: FieldFormulas;
-  onFormula?: (id: string, text: string | null | undefined) => void;
-  onUpdate: ShapeInspectorUpdate;
-  onDrawContour: () => void;
-  onVaseAccessories?: () => void;
-  onVaseAssembled?: () => void;
-  vaseAssemblyReport?: string[];
-  onInteractionActiveChange?: (active: boolean) => void;
-}) {
-  const [tab, setTabState] = useState<VaseTab>(lastVaseTab);
-  const setTab = (next: VaseTab) => {
-    lastVaseTab = next;
-    setTabState(next);
-  };
-  const [formMore, setFormMore] = useInspectorCard("vaseFormMore", false);
-  const [patternMore, setPatternMore] = useInspectorCard("vasePatternMore", false);
-  const [floorOpen, setFloorOpen] = useInspectorCard("vaseFloor", false);
-  const [partsOpen, setPartsOpen] = useInspectorCard("vaseParts", false);
-  const vase = normalizeVaseSettings(shownVase ?? shape.vase);
-  const width = shape.width ?? shape.size;
-  const depth = shape.depth ?? shape.size;
-  const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(vasePatch));
-  // A value taken hold of (a slider dragged, a number being typed): the vase is built coarse meanwhile and in full when
-  // it is let go; the editor counts the hold as over once the full body is there, so it all is one step to undo.
-  const reportHold = useRef(onInteractionActiveChange);
-  reportHold.current = onInteractionActiveChange;
-  const holdVase = useCallback((active: boolean) => {
-    if (active) {
-      beginVaseDraft(shape.id);
-      reportHold.current?.(true);
-    } else endVaseDraft(() => reportHold.current?.(false));
-  }, [shape.id]);
-  // One's own picture for a relief, from a file: drawn small and grey as a Surface Texture's own image is. It takes
-  // the place of a text's picture, so the text goes.
-  const pictureInput = useRef<HTMLInputElement>(null);
-  const [pictureError, setPictureError] = useState("");
-  const loadPicture = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const own = await surfaceImageFromFile(file);
-      const picture = normalizeOwnPicture({ width: own.width, height: own.height, data: own.data });
-      if (!picture) throw new Error("no picture");
-      setPictureError("");
-      setVase({ patternImage: picture, patternText: "" });
-    } catch (error) {
-      setPictureError(t("status.surfaceImageFailed", { error: error instanceof Error ? error.message : String(error) }));
-    }
-  };
-  const byPrefix = (prefix: string) => properties.filter((property) => property.id.startsWith(`${prefix}.`) || (prefix === "vase" && (property.id === "diameter" || property.id === "height")));
-  const rows = (list: ShapePropertyConfig[]) => (
-    <ShapePropertyRows formulas={formulas} onFormula={onFormula} properties={list} defaults={defaults} workspace={workspace} disabled={disabled} onInteractionActiveChange={holdVase} />
-  );
-  const advanced = (open: boolean, toggle: () => void, content: ReactNode) => (
-    <>
-      <button className="name-tag-more vase-more" type="button" aria-expanded={open} onClick={toggle}>
-        <ChevronDown className={open ? "open" : ""} size={15} strokeWidth={2.6} />
-        <span>{t("vase.advanced")}</span>
-      </button>
-      {open ? <div className="vase-more-body">{content}</div> : null}
-    </>
-  );
-  const section = (title: string, summary: string, open: boolean, toggle: () => void, content: ReactNode) => (
-    <div className={`vase-section ${open ? "open" : ""}`}>
-      <button type="button" className="vase-section-header" aria-expanded={open} onClick={toggle}>
-        <span>{title}</span>
-        {open ? null : <small>{summary}</small>}
-        <ChevronDown className={open ? "open" : ""} size={16} strokeWidth={2.6} />
-      </button>
-      {open ? <div className="vase-section-body">{content}</div> : null}
-    </div>
-  );
-
-  // Print: the vase mode's switch and how such a vase is drawn come first, with a line that says what the mode means.
-  const printModeRows = byPrefix("vasePrint").filter((property) => property.id === "vasePrint.body" || property.id === "vasePrint.printView");
-  // The use (vase, plant pot, lampshade): its settings, and its size where the vase still has a new vase's.
-  const choosePurpose = (purpose: string) => {
-    if (purpose === vase.purpose) return;
-    const { patch, size } = vasePurposeChoice(vase, purpose, { width, depth, height: shape.height });
-    const next = normalizeVaseSettings({ ...vase, ...patch });
-    const frame = size ? { id: shape.id, width: size.width, depth: size.width, height: size.height } : { id: shape.id, width, depth, height: shape.height };
-    applyVaseChange(frame, next, (vasePatch) => onUpdate(size ? { ...vasePatch, height: size.height } : vasePatch));
-  };
-  // What belongs to the use, in a block of its own under the body shapes: a lampshade's socket and carrier, a plant pot's drain holes.
-  const useRows = byPrefix("vaseUse");
-  const useTitle = vase.purpose === "lampe" ? t("prop.vaseLampSocket") : t("vase.potDrain");
-  const UseIcon = vase.purpose === "lampe" ? Lightbulb : Droplets;
-  // The accessories put together round the vase, to look at how they fit: a button one cannot miss, and while they
-  // are put together a line that says so (they sit in one another then - to print, they are laid out again).
-  const assembleButton = onVaseAssembled ? (
-    <>
-      <button className="inspector-action-button vase-assemble-button" type="button" disabled={disabled} aria-pressed={shape.vaseAssembled !== undefined} onClick={onVaseAssembled}>
-        <Boxes size={18} strokeWidth={2.4} />
-        <span>{t("vase.partsAssemble")}</span>
-      </button>
-      {shape.vaseAssembled !== undefined ? <p className="cylinder-wrap-hint vase-assembled-note">{t("vase.partsAssembledHint")}</p> : null}
-      {shape.vaseAssembled !== undefined && vaseAssemblyReport ? (
-        <div className="vase-assembly-report" role="status">
-          {vaseAssemblyReport.length
-            ? vaseAssemblyReport.map((line) => <p key={line} className="vase-print-verdict supports">{line}</p>)
-            : <p className="vase-print-verdict fine"><span className="vase-print-dot" aria-hidden="true" />{t("vase.assemblyFits")}</p>}
-        </div>
-      ) : null}
-    </>
-  ) : null;
-  // A plant pot has three more blocks: its saucer, its inner pot, and how it hangs on the wall.
-  const potBlocks = vase.purpose === "topf"
-    ? [
-        { id: "saucer", title: t("prop.vaseSaucer"), Icon: Soup, list: byPrefix("vaseSaucer") },
-        { id: "inner", title: t("prop.vaseInnerPot"), Icon: Layers2, list: byPrefix("vaseInner") },
-        { id: "wall", title: t("prop.vaseWallMount"), Icon: BrickWall, list: byPrefix("vaseWall") },
-      ].filter((block) => block.list.length)
-    : [];
-  const potHasParts = vase.purpose === "topf" && (vase.saucerMode !== "keine" || vase.insertMode !== "keine" || vase.wallMount !== "keine");
-  // Form: the body shape's tiles; the measures, cross-section and twist; the contour button.
-  const form = byPrefix("vase").filter((property) => property.id !== "vase.profile");
-  const profile = findSelectProperty(properties, "vase.profile");
-  // Pattern: the gallery, the leaf shapes, the height range and the three main sliders.
-  const patternRows = byPrefix("vasePattern");
-  const effect = findSelectProperty(properties, "vasePattern.effect");
-  const leafShape = findSelectProperty(properties, "vasePattern.leafShape");
-  const zoneRows = patternRows.filter((property) => property.id === "vasePattern.zoneFrom" || property.id === "vasePattern.zoneTo");
-  const mainPattern = patternRows.filter((property) => !["vasePattern.effect", "vasePattern.leafShape", "vasePattern.zoneFrom", "vasePattern.zoneTo"].includes(property.id));
-  const tileSettings = (patch: Record<string, unknown>) => ({ ...DEFAULT_VASE_PATTERN_LOOK, ...patch });
-  const safeZone = lidSafeZoneTo(vase);
-  const zoneIntoNeck = safeZone !== null && vase.body === "hohl" && vase.effect !== "keine" && vase.effect !== "lowpoly" && vase.zoneTo > safeZone;
-
-  const tabs: Array<{ id: VaseTab; label: string }> = [
-    { id: "form", label: t("vase.tabForm") },
-    { id: "pattern", label: t("vase.tabPattern") },
-    { id: "print", label: t("vase.tabPrint") },
-  ];
-  return (
-    <div className="vase-designer">
-      <div className="vase-tabs" role="tablist" aria-label={t("shape.vase")}>
-        {tabs.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            role="tab"
-            id={`vase-tab-${entry.id}-${shape.id}`}
-            aria-selected={tab === entry.id}
-            aria-controls={`vase-panel-${shape.id}`}
-            className={tab === entry.id ? "active" : ""}
-            onClick={() => setTab(entry.id)}
-          >
-            {entry.label}
-          </button>
-        ))}
-      </div>
-      <div className="vase-panel" role="tabpanel" id={`vase-panel-${shape.id}`} aria-labelledby={`vase-tab-${tab}-${shape.id}`}>
-        {tab === "form" ? (
-          <>
-            <div className="vase-tiles-group" role="radiogroup" aria-label={t("vase.purpose")}>
-              <span className="vase-tiles-label">{t("vase.purpose")}</span>
-              <div className="vase-tiles vase-purpose-tiles">
-                {VASE_PURPOSES.map(({ value, label, icon: Icon }) => (
-                  <button key={value} type="button" role="radio" disabled={disabled} className={vase.purpose === value ? "selected" : ""} aria-checked={vase.purpose === value} title={t(label)} onClick={() => choosePurpose(value)}>
-                    <Icon size={22} strokeWidth={2} aria-hidden="true" />
-                    <span>{t(label)}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            {profile ? (
-              <div className="vase-tiles-group" role="group" aria-label={profile.label}>
-                <span className="vase-tiles-label">{profile.label}</span>
-                <div className="vase-tiles vase-profile-tiles">
-                  {(VASE_PURPOSE_PROFILES[vase.purpose] ?? VASE_PURPOSE_PROFILES.vase).map((value) => {
-                    const option = profile.options.find((entry) => entry.value === value);
-                    if (!option) return null;
-                    const points = value === "gezeichnet" ? vase.profilePoints ?? DRAW_PROFILE : PROFILES[value].points;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        disabled={disabled}
-                        className={vase.profile === value ? "selected" : ""}
-                        aria-pressed={vase.profile === value}
-                        title={option.label}
-                        onClick={() => {
-                          profile.onChange(value);
-                          // A drawn body is drawn: the contour opens with it.
-                          if (value === "gezeichnet") onDrawContour();
-                        }}
-                      >
-                        <ProfilePicture points={points} />
-                        <span>{option.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-            <button className="edit-sketch-button vase-contour-button" type="button" disabled={disabled} onClick={onDrawContour}>
-              <Pencil size={16} strokeWidth={2.5} />
-              <span>{t("vase.editContour")}</span>
-            </button>
-            {useRows.length ? (
-              <section className="vase-use" aria-label={useTitle}>
-                <h4 className="vase-use-title">
-                  <UseIcon size={16} strokeWidth={2.4} aria-hidden="true" />
-                  <span>{useTitle}</span>
-                </h4>
-                {rows(useRows)}
-                {(vase.lamp === "sockel" || (vase.lamp === "wand" && vase.body === "hohl")) && vase.purpose === "lampe" && onVaseAccessories ? (
-                  <>
-                    {assembleButton}
-                    <button className="inspector-action-button" type="button" disabled={disabled} onClick={onVaseAccessories}>
-                      <Plus size={17} strokeWidth={2.5} />
-                      <span>{t(vase.lamp === "wand" ? "vase.lampWallMake" : "vase.lampBaseMake")}</span>
-                    </button>
-                  </>
-                ) : null}
-              </section>
-            ) : null}
-            {potBlocks.map(({ id, title, Icon, list }) => (
-              <section key={id} className="vase-use" aria-label={title}>
-                <h4 className="vase-use-title">
-                  <Icon size={16} strokeWidth={2.4} aria-hidden="true" />
-                  <span>{title}</span>
-                </h4>
-                {rows(list)}
-              </section>
-            ))}
-            {potHasParts && onVaseAccessories ? (
-              <>
-                {assembleButton}
-                <button className="inspector-action-button vase-pot-parts" type="button" disabled={disabled} onClick={onVaseAccessories}>
-                  <Plus size={17} strokeWidth={2.5} />
-                  <span>{t("inspector.vasePartsMake")}</span>
-                </button>
-              </>
-            ) : null}
-            {rows(form)}
-            {advanced(formMore, () => setFormMore((open) => !open), rows(byPrefix("vaseMore")))}
-          </>
-        ) : null}
-        {tab === "pattern" ? (
-          <>
-            {effect ? (
-              <div className="vase-tiles-group" role="group" aria-label={effect.label}>
-                <span className="vase-tiles-label">{effect.label}</span>
-                <div className="vase-tiles vase-pattern-tiles">
-                  {VASE_GALLERY.map((value) => {
-                    const option = effect.options.find((entry) => entry.value === value);
-                    if (!option) return null;
-                    return (
-                      <button key={value} type="button" disabled={disabled} className={vase.effect === value ? "selected" : ""} aria-pressed={vase.effect === value} title={option.label} onClick={() => setVase(vasePatternChoice(vase, value))}>
-                        <PatternPicture settings={tileSettings(value === "bild" ? { effect: value, patternImage: vase.patternImage } : { effect: value })} />
-                        <span>{option.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-            {leafShape ? (
-              <div className="vase-tiles-group" role="group" aria-label={leafShape.label}>
-                <span className="vase-tiles-label">{leafShape.label}</span>
-                <div className="vase-tiles vase-leaf-tiles">
-                  {VASE_LEAVES.map((value) => {
-                    const option = leafShape.options.find((entry) => entry.value === value);
-                    if (!option) return null;
-                    return (
-                      <button key={value} type="button" disabled={disabled} className={vase.leafShape === value ? "selected" : ""} aria-pressed={vase.leafShape === value} title={option.label} onClick={() => leafShape.onChange(value)}>
-                        <PatternPicture size={44} settings={tileSettings({ effect: "blaetter", leafShape: value, leafPoints: value === "eigen" ? vase.leafPoints : null, leafOverlap: 10 })} />
-                        <span>{option.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-            {vase.effect === "blaetter" && vase.leafShape === "eigen" ? (
-              <LeafEditor
-                points={vase.leafPoints}
-                disabled={disabled}
-                labels={{ title: t("vase.leafOwnTitle"), hint: t("vase.leafOwnHint"), reset: t("vase.leafOwnReset") }}
-                onChange={(points) => setVase({ leafPoints: points })}
-                onInteractionActiveChange={holdVase}
-              />
-            ) : null}
-            {vase.effect === "bild" ? (
-              <div className="vase-own-picture">
-                <input
-                  ref={pictureInput}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(event) => {
-                    void loadPicture(event.target.files?.[0]);
-                    event.target.value = "";
-                  }}
-                />
-                <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => pictureInput.current?.click()}>
-                  <ImageUp size={17} strokeWidth={2.5} />
-                  <span>{t("inspector.surfaceImageLoad")}</span>
-                </button>
-                <p className="cylinder-wrap-hint">{pictureError || t("vase.pictureHint")}</p>
-              </div>
-            ) : null}
-            {vase.effect === "keine" ? <p className="cylinder-wrap-hint">{t("vase.patternNoneHint")}</p> : null}
-            {rows(mainPattern)}
-            {zoneRows.length === 2 ? (
-              <VaseZoneRange
-                from={vase.zoneFrom}
-                to={vase.zoneTo}
-                vase={vase}
-                disabled={disabled}
-                labels={{
-                  title: t("vase.zoneTitle"),
-                  start: t("vase.zoneStart"),
-                  end: t("vase.zoneEnd"),
-                  presets: [
-                    { label: t("vase.zoneAll"), from: 0, to: 100 },
-                    { label: t("vase.zoneMiddle"), from: 15, to: 85 },
-                    { label: t("vase.zoneLow"), from: 0, to: 65 },
-                    { label: t("vase.zoneHigh"), from: 60, to: 100 },
-                  ],
-                }}
-                onChange={(from, to) => setVase({ zoneFrom: from, zoneTo: to })}
-                onInteractionActiveChange={holdVase}
-              />
-            ) : null}
-            {zoneIntoNeck ? (
-              <div className="vase-neck-hint">
-                <p className="cylinder-wrap-hint">{t("vase.zoneNeckHint", { lid: t(VASE_CHOICES.lidMode?.[vase.lidMode] ?? "vase.lidNone") })}</p>
-                <button type="button" className="inspector-action-button" disabled={disabled} onClick={() => setVase({ zoneTo: safeZone! })}>
-                  <span>{t("vase.zoneNeckSmooth", { percent: String(safeZone) })}</span>
-                </button>
-              </div>
-            ) : null}
-            {byPrefix("vasePatternMore").length ? advanced(patternMore, () => setPatternMore((open) => !open), rows(byPrefix("vasePatternMore"))) : null}
-            {vase.effect !== "keine" ? (
-              <div className="vase-print-line">
-                <span>{t("vase.printCheck")}</span>
-                <VasePrintBadge shape={shape} onOpen={() => setTab("print")} />
-              </div>
-            ) : null}
-          </>
-        ) : null}
-        {tab === "print" ? (
-          <>
-            {rows(printModeRows)}
-            <p className="cylinder-wrap-hint">{t(vase.body === "voll" ? "vase.vaseModeHint" : "vase.bodyHollowHint")}</p>
-            {rows(byPrefix("vasePrint").filter((property) => !printModeRows.includes(property)))}
-            <div className="vase-print-block">
-              <span className="vase-tiles-label">{t("vase.printCheck")}</span>
-              <VasePrintReport shape={shape} />
-            </div>
-            {section(t("inspector.vaseFloor"), chosenSummary(byPrefix("vaseFloor"), ["cutout", "reinforce", "lamp"]), floorOpen, () => setFloorOpen((open) => !open), rows(byPrefix("vaseFloor")))}
-            {section(
-              t("inspector.vaseParts"),
-              chosenSummary(byPrefix("vaseParts"), ["legMode", "saucerMode", "insertMode", "lidMode"]),
-              partsOpen,
-              () => setPartsOpen((open) => !open),
-              <>
-                {rows(byPrefix("vaseParts"))}
-                {onVaseAccessories ? (
-                  <>
-                    <p className="cylinder-wrap-hint">{t("inspector.vasePartsHint")}</p>
-                    {assembleButton}
-                    <button className="inspector-action-button" type="button" disabled={disabled} onClick={onVaseAccessories}>
-                      <Plus size={17} strokeWidth={2.5} />
-                      <span>{t("inspector.vasePartsMake")}</span>
-                    </button>
-                  </>
-                ) : null}
-              </>,
-            )}
-          </>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-/** How the gallery draws every family: the core's defaults, so a tile shows the family and not this vase's tuning. */
-const DEFAULT_VASE_PATTERN_LOOK: Record<string, unknown> = {
-  patternTwist: 0, patternAspect: 1, patternWidth: 0.45, patternGroup: 4, patternInvert: "nein",
-  leafShape: "tulpe", leafSize: 100, leafOverlap: 20, leafLayout: "regelmaessig", leafTilt: 0, leafCurve: 0.7, leafVeins: "ja", leafAspect: 1, leafPoints: null,
-};
-
-/**
- * The line a folded card shows beside its title (the GUI concept, 5.4): what is chosen in it, named by the choices'
- * keys in order (the part after the last dot of a property's id), leaving out the ones that mean nothing chosen.
- */
-function chosenSummary(properties: ShapePropertyConfig[], keys: string[]) {
-  return keys
-    .map((key) => properties.find((property) => property.id.endsWith(`.${key}`)))
-    .filter((property): property is SelectPropertyConfig => property?.type === "select" && !NO_CHOICE.has(property.value))
-    .map((property) => property.options.find((option) => option.value === property.value)?.label ?? "")
-    .filter(Boolean)
-    .join(" · ");
 }
 
 /** Holt eine Auswahl aus der Merkmalsliste heraus, um sie woanders zu zeichnen. */

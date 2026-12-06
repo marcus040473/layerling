@@ -253,9 +253,7 @@ describe("the hole pattern window with a random arrangement", () => {
     targetName: "Box", step: "ready", settings, workspace: DEFAULT_WORKPLANE_WORKSPACE, thickness: 10, holeCount, tooMany: false, wall,
     customChoices: [], customIsHole: false, busy: false, onChange: noop, onRepick: noop, onApply: noop, onCancel: noop,
   }));
-  // In this build the line stands under the face's name while the holes fit, and in the status line at the foot when none do.
-  const status = (html: string) => html.match(/class="tool-selection-text"><strong>[^<]*<\/strong><small>([^<]*)<\/small>/)?.[1]
-    ?? html.match(/<p class="tool-status needed" role="status"[^>]*>(?:<svg[\s\S]*?<\/svg>)?([^<]*)<\/p>/)?.[1];
+  const status = (html: string) => html.match(/<span role="status">([^<]*)<\/span>/)?.[1];
 
   it("says how many holes there is room for when fewer are made", () => {
     expect(status(markup(random(), 12))).toContain("12 of 30");

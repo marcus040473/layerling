@@ -1,9 +1,8 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
-import { ToolApply, ToolCancel, ToolHint, ToolSection, ToolSelection, ToolStatus } from "@/components/workplane/ToolPanelParts";
-import { X } from "lucide-react";
+import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { numberLocale, t } from "@/lib/i18n";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
@@ -96,7 +95,7 @@ export function ThreadInsertPanel({
   const allowed = Boolean(ready && result?.allowed && spec);
 
   return (
-    <MovableToolPanel className="edge-modifier-panel thread-insert-panel" ariaLabel={title} dock="withObject" onClose={onCancel}>
+    <MovableToolPanel className="edge-modifier-panel thread-insert-panel" ariaLabel={title}>
       {(handleProps) => (<>
       <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
@@ -104,17 +103,17 @@ export function ThreadInsertPanel({
           <span>{t("threadInsert.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
-          <ToolDockToggle />
           <GuideHelpLink section="threadInsert" />
           <button type="button" aria-label={t("threadInsert.cancel")} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
-      <ToolSection title={t("toolSidebar.selection")}>
-        <ToolSelection ready={ready} confirm text={targetName} detail={ready && status ? status : undefined} />
-      </ToolSection>
+      <div className="edge-modifier-target">
+        <strong>{targetName}</strong>
+        {status ? <span role="status">{status}</span> : null}
+        {problems}
+      </div>
 
-      <ToolSection title={t("toolSidebar.settings")}>
       <label className="edge-modifier-field">
         <span>{t("threadInsert.size")}</span>
         <select value={preset} disabled={busy} onChange={(event) => onPreset(event.target.value)}>
@@ -134,7 +133,11 @@ export function ThreadInsertPanel({
           </label>
         </>
       ) : null}
-      {spec ? <ToolHint text={t("threadInsert.summary", { diameter: millimetres(spec.d3), depth: millimetres(spec.L), wall: millimetres(spec.W) })} /> : null}
+      {spec ? (
+        <div className="edge-modifier-target">
+          <span>{t("threadInsert.summary", { diameter: millimetres(spec.d3), depth: millimetres(spec.L), wall: millimetres(spec.W) })}</span>
+        </div>
+      ) : null}
 
       {ready ? (
         <>
@@ -151,26 +154,27 @@ export function ThreadInsertPanel({
                   <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
-              <ToolHint text={t("threadInsert.positionHint")} />
+              <span>{t("threadInsert.positionHint")}</span>
             </div>
           ) : null}
           <div className="edge-modifier-field shell-openings">
             <div className="shell-opening-options">
               <button type="button" disabled={!centerAvailable || busy} onClick={onCenter}>{t("threadInsert.center")}</button>
             </div>
-            <ToolHint text={centerAvailable ? t("threadInsert.centerHint") : t("threadInsert.centerNone")} />
+            <span>{centerAvailable ? t("threadInsert.centerHint") : t("threadInsert.centerNone")}</span>
           </div>
-          <ToolHint text={t("threadInsert.dragHint")} />
+          <div className="edge-modifier-field"><span>{t("threadInsert.dragHint")}</span></div>
         </>
       ) : null}
-      </ToolSection>
-
-      {problems ? null : <ToolStatus state={busy ? "working" : allowed ? "ready" : "needed"} text={busy ? t("cutOut.working") : allowed ? t("toolSidebar.ready") : status ?? t("toolSidebar.waiting")} />}
-      {problems ? <div className="edge-modifier-error">{problems}</div> : null}
 
       <div className="edge-modifier-footer">
-        <ToolCancel back={ready} label={ready ? t("threadInsert.repick") : undefined} onClick={ready ? onRepick : onCancel} />
-        <ToolApply label={t("threadInsert.apply")} disabled={!allowed || busy} onClick={onApply} />
+        <button type="button" className="secondary" onClick={ready ? onRepick : onCancel}>
+          {ready ? t("threadInsert.repick") : t("common.cancel")}
+        </button>
+        <button type="button" className="primary" disabled={!allowed || busy} onClick={onApply}>
+          <Check size={17} />
+          {t("threadInsert.apply")}
+        </button>
       </div>
       </>)}
     </MovableToolPanel>

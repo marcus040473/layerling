@@ -249,8 +249,6 @@ type WorkplaneViewportProps = {
   onShapeContextMenu?: (request: { shapeId: string | null; clientX: number; clientY: number; stackIds: string[]; inSelection?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PlacementWorkplane }) => void;
   /** Bodies marked with an outline that shows through what stands in front: the one a row of "Select other" points at (#804). */
   highlightIds?: readonly string[];
-  /** Bodies a tool gives a role, each tinted and outlined in its role's colour (Cut out: the shaping body and the one that gets the cavity). */
-  roleHighlights?: readonly { id: string; color: string }[];
   /** The place a row of the clearance check stands for: a line with the gap, or the middle of an overlap; the camera goes there. */
   clearanceMark?: ClearanceMark | null;
   /** The print check's thin walls, painted red on the bodies, and the place its Show brings the camera to. */
@@ -1184,14 +1182,13 @@ function syncOriginDimensionOverlay(
 function syncPinnedSizeOverlay(
   state: ThreeState | null,
   shapes: WorkplaneShape[],
-  selectedIds: string[],
   workplane: PlacementWorkplane,
   accuracy: MeasurementAccuracy,
   overlayRef: MutableRefObject<PinnedSizeOverlayState | null>,
   setOverlay: Dispatch<SetStateAction<PinnedSizeOverlayState | null>>,
 ) {
   if (!state) return;
-  const next = shapes.some((shape) => pinnedSizesOf(shape).length > 0) ? computePinnedSizeOverlay(state, shapes, selectedIds, accuracy, workplane) : null;
+  const next = shapes.some((shape) => pinnedSizesOf(shape).length > 0) ? computePinnedSizeOverlay(state, shapes, accuracy, workplane) : null;
   if (JSON.stringify(overlayRef.current) === JSON.stringify(next)) return;
   overlayRef.current = next;
   setOverlay(next);
@@ -1987,7 +1984,6 @@ export function WorkplaneViewport({
   onSelectShape,
   onShapeContextMenu,
   highlightIds,
-  roleHighlights,
   clearanceMark = null,
   printCheckView = null,
   layerView = null,
@@ -2181,7 +2177,6 @@ export function WorkplaneViewport({
   const [editingRotation, setEditingRotation] = useState<EditingRotation>(null);
   const [tapeMode, setTapeMode] = useState(false);
   // A click on an edge measures the whole edge (the length of a circle, say); off, it sets a point on the edge (#308).
-  // Read from what the editor keeps, so the switch is as it was left when the view comes back from a sketch (Issue #1805).
   const [tapeWholeEdges, setTapeWholeEdges] = useState(true);
   const [tapeDeleteMode, setTapeDeleteMode] = useState(false);
   const [tapeQuickDelete, setTapeQuickDelete] = useState(false);
@@ -3542,7 +3537,7 @@ export function WorkplaneViewport({
         originDimensionOverlayRef,
         setOriginDimensionOverlay,
       );
-      syncPinnedSizeOverlay(threeRef.current, shapes, selectedIdsRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
+      syncPinnedSizeOverlay(threeRef.current, shapes, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
       threeRef.current.needsRender = true;
     }
   }, [shapes, drawRound]);
@@ -3642,7 +3637,7 @@ export function WorkplaneViewport({
         originDimensionOverlayRef,
         setOriginDimensionOverlay,
       );
-      syncPinnedSizeOverlay(threeRef.current, shapesRef.current, selectedIds, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
+      syncPinnedSizeOverlay(threeRef.current, shapesRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
       threeRef.current.needsRender = true;
     }
   }, [clearMoveDimensions, selectedIds]);
@@ -4410,7 +4405,7 @@ export function WorkplaneViewport({
           originDimensionOverlayRef,
           setOriginDimensionOverlay,
         );
-        syncPinnedSizeOverlay(state, previewShapes, selectedIdsRef.current, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
+        syncPinnedSizeOverlay(state, previewShapes, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
         state.lastOverlaySync = now;
       }
       const renderStart = performance.now();
@@ -6974,17 +6969,6 @@ export function WorkplaneViewport({
     if (!state) return;
     syncPickHighlight(state, highlightKey ? highlightKey.split("\0") : [], "menu-pick-highlight");
   }, [highlightKey, shapes]);
-  const roleKey = roleHighlights?.map((role) => `${role.id}\u0001${role.color}`).join("\0") ?? "";
-  useEffect(() => {
-    const state = threeRef.current;
-    if (!state) return;
-    // Two layers, so a body keeps its colour when the other's role changes; a role taken off clears its layer.
-    const roles = roleKey ? roleKey.split("\0").map((entry) => entry.split("\u0001")) : [];
-    for (let index = 0; index < 2; index += 1) {
-      const role = roles[index];
-      syncPickHighlight(state, role ? [role[0]] : [], `role-highlight-${index}`, role?.[1]);
-    }
-  }, [roleKey, shapes]);
   // A row of the clearance check clicked: the camera goes to its place, from the side the view looks from.
   const clearanceRequest = clearanceMark?.request ?? 0;
   useEffect(() => {
@@ -9850,15 +9834,6 @@ export function WorkplaneViewport({
       syncViewCube(state, viewCubeRef.current);
     };
   }, [layerViewOpen, syncSectionClippingState]);
-  const layerViewRequest = layerView?.request ?? 0;
-  useEffect(() => {
-    const state = threeRef.current;
-    const focus = layerViewRef.current?.focus;
-    if (!state || !focus || !layerViewRequest) return;
-    frameBounds(state, clearanceFocusBox({ box: focus }));
-    syncViewCube(state, viewCubeRef.current);
-    state.needsRender = true;
-  }, [layerViewRequest]);
 
   useEffect(() => {
     if (!sectionFineDraggingRef.current) setSectionFineAnchor(sectionSettings.offset);

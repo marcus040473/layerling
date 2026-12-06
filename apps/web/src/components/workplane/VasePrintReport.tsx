@@ -28,18 +28,6 @@ function useReport(shape: WorkplaneShape) {
   return useMemo(() => vasePrintReport({ id: shape.id, width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height, vase: shape.vase }), [shape.id, shape.width, shape.depth, shape.size, shape.height, shape.vase]);
 }
 
-/** The verdict as a small badge, for the pattern tab; `onOpen` leads to the print tab with the details. */
-export function VasePrintBadge({ shape, onOpen }: { shape: WorkplaneShape; onOpen?: () => void }) {
-  useLanguage();
-  const verdict = vasePrintVerdict(useReport(shape).notes);
-  return (
-    <button type="button" className={`vase-print-badge ${verdict}`} onClick={onOpen}>
-      <span className="vase-print-dot" aria-hidden="true" />
-      <span>{t(verdict === "fine" ? "vase.verdictFine" : verdict === "supports" ? "vase.verdictSupports" : "vase.verdictNotes")}</span>
-    </button>
-  );
-}
-
 /** What printing the vase takes - weight and filament - its verdict and the core's notes on printing it, in the current language. */
 export function VasePrintReport({ shape }: { shape: WorkplaneShape }) {
   const language = useLanguage();

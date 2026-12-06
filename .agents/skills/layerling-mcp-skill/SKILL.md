@@ -122,7 +122,7 @@ Editors, scene, selection
 
 Creating
 - `shape_settings` - the settings of a shape kind; ask before using any beyond the ones `create_shape` shows.
-- `create_shape` - every shape of the editor: basics, threads, springs, gears, Hirth joints, pulleys (a gear, Hirth joint or pulley fits a motor shaft with `boreForm` d or doubleD, `boreFlat` and `boreClearance`), hinges (teardrop bores with `hingeTeardrop`, a piece of filament as the pin with style `pinless` and `hingePinTight`), Gridfinity, Wall-System parts (`skadis` with `skadisPart`): Nordic Hook, Nordic Box, Nordic Cup and Nordic Board for pegboards with 5 × 15 mm slots on the common 40 mm grid, screw holes, ports, enclosure parts, building parts for model houses (`archPart`), picture frames (`pictureFrame`), loft, vase (a decanter stopper among its lids), pattern plate, text, sketch.
+- `create_shape` - every shape of the editor: basics, threads, springs, gears, Hirth joints, pulleys (a gear, Hirth joint or pulley fits a motor shaft with `boreForm` d or doubleD, `boreFlat` and `boreClearance`), hinges (teardrop bores with `hingeTeardrop`, a piece of filament as the pin with style `pinless` and `hingePinTight`), Gridfinity, Wall-System parts (`skadis` with `skadisPart`): Nordic Hook, Nordic Box, Nordic Cup and Nordic Board for pegboards with 5 × 15 mm slots on the common 40 mm grid, screw holes, ports, enclosure parts, building parts for model houses (`archPart`), picture frames (`pictureFrame`), loft, vase, pattern plate, text, sketch.
 - `text_block` (several lines), `layer_text` / `layer_icon` (layered multicolour text or SVG icon tag), `create_qr_code`, `create_sbc_board` (Raspberry Pi, ESP32, Arduino ... true to size), `create_fan`, `create_folding_handle` (a carry handle that folds flat, printed in place with its lugs and pins, on a face or in a tray of its own), `create_tool_insert` (a tray with pockets fitted to tools, from a photo of them on a sheet of paper or from an SVG; box insert or Gridfinity block), `reference_image`.
 - `sweep_sketch` (a section along a path), `loft_sketches` (between two sketch bodies), `sketch_from_section`, `sketch_from_face` (start a mating part from an outline), `sketch_from_outline` (whole objects seen onto the workplane).
 - `import_file` (STL, OBJ, 3MF, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
@@ -136,7 +136,7 @@ Changing and placing
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `bundle_objects` (hold together without merging).
 - `open_group` / `close_group`, `add_to_group` / `take_out_of_group`.
-- `separate_parts`, `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
+- `separate_parts` (a building part comes apart into one mesh per colour: frame, leaf, glass, sign, letters), `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.

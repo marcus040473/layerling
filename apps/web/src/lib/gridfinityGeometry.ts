@@ -5027,7 +5027,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
 }
 
 /** Triangles welded into an indexed mesh as a Manifold (meshDataToManifoldMesh would close an import cycle here). */
-export function manifoldOfTriangles(runtime: ManifoldToplevel, triangles: Vec3[][]) {
+function manifoldOfTriangles(runtime: ManifoldToplevel, triangles: Vec3[][]) {
   // Numbered on a grid of 1/100000 mm without a text per corner; the numbers are the same.
   const positions = new Float64Array(triangles.length * 9);
   let k = 0;
@@ -5064,7 +5064,7 @@ function withoutPinchedTriangles(triangles: Vec3[][]) {
 }
 
 /** A Manifold's mesh as triangles, the other way from manifoldOfTriangles. */
-export function trianglesOfManifold(manifold: ReturnType<ManifoldToplevel["Manifold"]["cube"]>) {
+function trianglesOfManifold(manifold: ReturnType<ManifoldToplevel["Manifold"]["cube"]>) {
   const out = manifold.getMesh();
   const triangles: Vec3[][] = [];
   for (let t = 0; t < out.triVerts.length; t += 3) {

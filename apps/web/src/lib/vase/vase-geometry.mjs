@@ -104,12 +104,12 @@ export const PART_KEYS = ['legMode', 'legCount', 'legHeight', 'legDiameter', 'le
   'saucerMode', 'saucerRibs', 'saucerSpout', 'saucerGrip', 'saucerGap', 'saucerHeight', 'saucerWall',
   'saucerForm', 'saucerRise', 'saucerHold', 'magnetDiameter', 'magnetHeight', 'wallMount',
   'insertMode', 'insertWall', 'insertStandoff', 'reservoirHeight', 'tubeDiameter', 'frogHole',
-  'lidMode', 'lidClearance', 'lidThickness', 'lidDepth', 'threadPitch', 'lidGrip', 'lidHeight', 'lidKnob', 'stopperRing']
+  'lidMode', 'lidClearance', 'lidThickness', 'lidDepth', 'threadPitch', 'lidGrip', 'lidHeight', 'lidKnob']
 /**
  * Lid: slip lid (a plate with a lip that sits in the opening), snap lid (a lip with a bead, a groove
  * in the inner wall), screw lid (internal thread in the neck, threaded spigot on the lid).
  */
-export const LID_MODES = { keiner: 'Keiner', stuelp: 'Stülpdeckel', schnapp: 'Schnappdeckel', schraube: 'Schraubdeckel', kanne: 'Teekannendeckel', stopfen: 'Steckstopfen' }
+export const LID_MODES = { keiner: 'Keiner', stuelp: 'Stülpdeckel', schnapp: 'Schnappdeckel', schraube: 'Schraubdeckel', kanne: 'Teekannendeckel' }
 export const SYMMETRIES = { halb: 'Hälfte', viertel: 'Viertel', windmuehle: 'Windmühle', frei: 'Frei' }
 export const EFFECTS = { keine: 'Keine', rillen: 'Rillen', streifen: 'Streifen', voronoi: 'Voronoi', lowpoly: 'Low Poly', ...PATTERNS }
 /** Rotation of the cross-section over the height: even (twist + sway) or as a drawn curve. */
@@ -266,8 +266,6 @@ export const DEFAULTS = Object.freeze({
   // Teapot lid: the top of the vase, this tall, is the lid (its own wall and pattern); a knob on top, printed apart.
   lidHeight: 30,
   lidKnob: 'ja',
-  // Stopper (decanter): a tapering plug in the neck, with a groove for an O-ring if wanted.
-  stopperRing: 'nein',
   quality: 'standard',
   // Pierced wall (hollow vase): pattern, cell size, web width, height range (%), stretch, arrangement,
   // cut holes off at the edge of the range or only whole holes.
@@ -577,7 +575,6 @@ export function normalizeParams(input = {}) {
   if (!YES_NO[p.drainCenter]) p.drainCenter = DEFAULTS.drainCenter
   if (!YES_NO[p.lidGrip]) p.lidGrip = DEFAULTS.lidGrip
   if (!YES_NO[p.lidKnob]) p.lidKnob = DEFAULTS.lidKnob
-  if (!YES_NO[p.stopperRing]) p.stopperRing = DEFAULTS.stopperRing
   if (!YES_NO[p.leafVeins]) p.leafVeins = DEFAULTS.leafVeins
   if (!YES_NO[p.printFriendly]) p.printFriendly = DEFAULTS.printFriendly
   if (!YES_NO[p.printView]) p.printView = DEFAULTS.printView
@@ -2079,10 +2076,10 @@ export function vaseChecks(input) {
   return notes
 }
 
-/** The share of the height (%) up to which a relief leaves the neck smooth for a lid: below the lid's lip or plug. */
+/** The share of the height (%) up to which a relief leaves the neck smooth for a lid: below the lid's lip. */
 export function lidSafeZoneTo(input) {
   const p = normalizeParams(input)
-  if (!['stuelp', 'schnapp', 'schraube', 'stopfen'].includes(p.lidMode)) return null
+  if (!['stuelp', 'schnapp', 'schraube'].includes(p.lidMode)) return null
   return Math.max(0, Math.floor(((p.height - p.lidDepth - 3) / p.height) * 100))
 }
 

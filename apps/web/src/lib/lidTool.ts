@@ -3630,12 +3630,12 @@ export function lidTopRound(runtime: ManifoldToplevel, body: ManifoldSolid): { o
  */
 export function lidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions): LidResult {
   const options = normalizeLidOptions(given);
-  // A hinge, latches and a handle go along a side that runs across or front to back, magnets and corner screws into
-  // corners between such sides. A box set down turned on the plate has none: it is worked out turned back square, and
-  // everything made for it turned as the box stands. A slide-in lid does so itself (`slideBoxTurn`).
+  // A hinge, latches and a handle go along a side that runs across or front to back, magnets into corners between such
+  // sides. A box set down turned on the plate has none: it is worked out turned back square, and everything made for it
+  // turned as the box stands. A slide-in lid does so itself (`slideBoxTurn`).
   // Labels read along the box's own sides too.
   const labelled = options.labelSide !== "none" && options.labels.some(Boolean);
-  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || options.cornerScrews || labelled) && options.type !== "slide" ? lidBoxTurn(runtime, body) : 0;
+  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled) && options.type !== "slide" ? lidBoxTurn(runtime, body) : 0;
   if (!turn) return options.type === "slide" ? slideLidForSolid(runtime, body, given) : lidForStandingSolid(runtime, body, given);
   const square = body.rotate([0, -turn, 0]);
   try {

@@ -65,9 +65,7 @@ describe("the lid's panel with screws in the corners (Discussion #1938)", () => 
     expect(radios(on.panel, "Screw").map((button) => button.textContent)).toEqual(["M2", "M2.5", "M3", "M4", "M5"]);
     expect(radios(on.panel, "Hole in the lid").map((button) => button.textContent)).toEqual(["Countersunk", "Plain"]);
     expect(radios(on.panel, "Screw").find((button) => button.getAttribute("aria-checked") === "true")?.textContent).toBe("M3");
-    // The hint says what the body gets: an M3 insert's hole. In this build a hint shows its first sentence and keeps the
-    // rest behind its More.
-    act(() => [...on.panel.querySelectorAll<HTMLButtonElement>("button.tool-hint-more")].find((more) => more.parentElement?.textContent?.startsWith("Four screws hold the lid down."))?.click());
+    // The hint says what the body gets: an M3 insert's hole.
     expect(texts(on.panel)).toContain("a hole 4 mm wide and 6.7 mm deep");
     act(() => radios(on.panel, "Screws go into")[1].click());
     expect(on.changes.at(-1)).toEqual({ cornerScrewFastener: "selfTapping" });

@@ -104,7 +104,7 @@ import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { loadedManifoldRuntime, onManifoldReady } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -124,7 +124,7 @@ import { SketchWorkspace, type SketchMeasurement, type SketchPrimitive, type Ske
 import { EdgeModifierPanel } from "./workplane/EdgeModifierPanel";
 import { ShellPanel } from "./workplane/ShellPanel";
 import { OffsetPanel } from "./workplane/OffsetPanel";
-import { CUT_OUT_ROLE_COLORS, CutOutPanel } from "./workplane/CutOutPanel";
+import { CutOutPanel } from "./workplane/CutOutPanel";
 import { PunchPanel } from "./workplane/PunchPanel";
 import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleShape, punchPlan } from "@/lib/punchTool";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, CookieCutterPanel, type CookieCutterSettings } from "./workplane/CookieCutterPanel";
@@ -170,13 +170,13 @@ import { ArrayPanel } from "./workplane/ArrayPanel";
 import { DEFAULT_SCALE_PERCENT_SETTINGS, ScalePercentPanel, type ScalePercentSettings } from "./workplane/ScalePercentPanel";
 import { ClearancePanel, clearanceMarkFor, clearanceRowIds, type ClearanceSettings, type ClearanceToolState } from "./workplane/ClearancePanel";
 import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, writeClearanceSettings } from "@/lib/clearanceCheck";
-import { PrintCheckPanel, printCheckLineFocus, printCheckLineIds, type PrintCheckLine, type PrintCheckSettings, type PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { LayerCheckPanel, LAYER_VIEW_DEFAULTS, type LayerCheckSettings, type LayerCheckToolState, type LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
 import { readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
+import { filterFindings, stepFinding, type Finding, type FindingKind } from "@/lib/findings";
 import { findingLine, findingRemedy } from "./workplane/findingText";
 import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
-import { filterFindings, stepFinding, type Finding, type FindingKind } from "@/lib/findings";
+import { PrintCheckPanel, printCheckLineFocus, printCheckLineIds, type PrintCheckLine, type PrintCheckSettings, type PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
 import { scaleShapesByPercent, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type ModelScaleAxis } from "@/lib/modelScale";
@@ -213,7 +213,7 @@ import { WhatsNewWindow } from "./workplane/WhatsNewWindow";
 import { InteractiveHelp } from "./InteractiveHelp";
 import { ShapeContextMenu, type ShapeContextMenuItem } from "./workplane/ShapeContextMenu";
 import { nextSelectionTransparency } from "@/lib/selectionTransparency";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteCenteringShift, pasteNudged } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset } from "@/lib/workplaneCentering";
@@ -346,13 +346,13 @@ import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWr
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { useToolForBody } from "@/lib/toolSidebar";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
 import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
@@ -372,7 +372,7 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
 import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -2823,6 +2823,9 @@ function separablePartCount(shape: WorkplaneShape) {
   // every change of a setting held the editor up for a third of a second.
   if (shape.kind === "vase" && !shape.importedMesh) return 1;
   if (shape.groupedShapes?.length && !shape.importedMesh) return shape.groupedShapes.length;
+  // A building part comes apart into its pieces, one per colour of the catalogue (#2465), not by the loose bodies of
+  // its joined mesh (it has one).
+  if (shape.kind === "archPart" && !shape.importedMesh) return archPartPieceCount(shape);
   if (!shape.importedMesh) {
     // Text stands in for itself until its font has loaded, so it is counted each time.
     const known = shape.kind === "text" ? undefined : builtPartCounts.find((entry) => sameShapeApartFromPlacement(entry.shape, shape));
@@ -2847,7 +2850,48 @@ function separateShapeParts(shape: WorkplaneShape) {
     const restored = restoreGroupedChildren(shape);
     return restored.length > 1 ? restored : [];
   }
+  if (shape.kind === "archPart" && !shape.importedMesh) return separateArchPartPieces(shape);
   return separateMeshParts(shape);
+}
+
+/**
+ * A building part taken apart into its pieces (Discussion #2465): every colour of the catalogue - frame, door leaf,
+ * glass, sign, letters - becomes a mesh of its own in that colour, where it lay in the part, so a door can get a hinge,
+ * a sign its own colour and the stone a texture of its own. Each piece goes through a stand-in mesh with the part's own
+ * box and placement, so it lands exactly where the part drew it.
+ */
+function separateArchPartPieces(shape: WorkplaneShape) {
+  const pieces = archPartPieces(shape);
+  if (pieces.length < 2) return [];
+  const width = shapeWidth(shape), depth = shapeDepth(shape);
+  // Taper and twist work over the whole part, not over each piece on its own: the frame comes from all pieces together.
+  let wholeFrame: ReturnType<typeof importedMeshDeformFrame>;
+  if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape)) {
+    const all = new Float32Array(pieces.reduce((sum, piece) => sum + piece.positions.length, 0));
+    let at = 0;
+    for (const piece of pieces) {
+      all.set(piece.positions, at);
+      at += piece.positions.length;
+    }
+    wholeFrame = importedMeshDeformFrame({ ...shape, kind: "mesh", importedMesh: { positions: Array.from(all), baseWidth: width, baseDepth: depth, baseHeight: shape.height, triangleCount: all.length / 9, sourceFormat: "json" } });
+  }
+  return pieces
+    .map((piece, index) => {
+      const standIn: WorkplaneShape = {
+        ...shape,
+        kind: "mesh",
+        importedMesh: { positions: Array.from(piece.positions), baseWidth: width, baseDepth: depth, baseHeight: shape.height, triangleCount: piece.positions.length / 9, sourceFormat: "json" },
+        edgeTreatments: undefined,
+        edgeTreatmentHistory: undefined,
+        edgeResizeMode: undefined,
+        cadBrep: undefined,
+        cadDisplayEdges: undefined,
+      };
+      const mesh = importedPieceMesh(standIn, wholeFrame);
+      const part = meshComponentShape(shape, mesh, mesh.faces.map((_, face) => face), index, pieces.length);
+      return part ? canonicalizeShape({ ...part, color: piece.color }) : null;
+    })
+    .filter((part): part is WorkplaneShape => Boolean(part));
 }
 
 /**
@@ -3268,17 +3312,6 @@ function withSelectionPivot(shape: WorkplaneShape, pivot: PivotPoint | null): Wo
 /** Where the cookie cutter panel keeps its settings for the next cutter (#982). */
 const COOKIE_CUTTER_SETTINGS_STORAGE_KEY = "layerling.cookieCutterSettings";
 
-/**
- * A body's name in Cut out. Two of the same name ("Box" and "Box") are told apart by a number from their order in the
- * scene, so each keeps its number when the two are swapped.
- */
-function cutOutName(shapes: WorkplaneShape[], id: string, otherId: string) {
-  const index = shapes.findIndex((shape) => shape.id === id);
-  const otherIndex = shapes.findIndex((shape) => shape.id === otherId);
-  const shape = shapes[index];
-  if (!shape) return "";
-  return otherIndex >= 0 && shapes[otherIndex].name === shape.name ? `${shape.name} ${index < otherIndex ? 1 : 2}` : shape.name;
-}
 /** The shapes a hole pattern can repeat as its own shape (#1235): every other object of the scene that is a body or a hole. */
 function holePatternCustomChoices(shapes: readonly WorkplaneShape[], sourceId: string) {
   return shapes.filter((shape) => shape.id !== sourceId && !isNonSolidShape(shape));
@@ -4795,9 +4828,13 @@ export function LayerlingEditor({
   const selectedEdgeFeatureCount = useMemo(() => selectedShape ? edgeTreatmentFeatureCount(selectedShape) : 0, [selectedShape]);
   const selectedReversibleEdgeFeatureCount = useMemo(() => selectedShape ? reversibleEdgeTreatmentCount(selectedShape) : 0, [selectedShape]);
   const selectedEdgeHistoryOptions = useMemo(() => selectedShape ? edgeTreatmentHistoryOptions(selectedShape) : [], [selectedShape]);
+  // A building part counts its pieces once the kernel has loaded.
+  const [partsKernelRevision, setPartsKernelRevision] = useState(() => manifoldRevision());
+  useEffect(() => onManifoldReady(() => setPartsKernelRevision(manifoldRevision())), []);
   const canSeparateSelectedParts = useMemo(
     () => selectedShapes.length === 1 && Boolean(selectedShape && selectedShape.groupOperation !== "bundle" && (separatesBySketch(selectedShape) || separablePartCount(selectedShape) > 1)),
-    [selectedShape, selectedShapes.length],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedShape, selectedShapes.length, partsKernelRevision],
   );
   // A bundle has no loose bodies to split off: "Separate Parts" takes it apart, as Ctrl+Shift+G does.
   const selectedIsSingleBundle = selectedShapes.length === 1 && selectedShape?.groupOperation === "bundle" && Boolean(selectedShape.groupedShapes?.length);
@@ -6956,21 +6993,6 @@ export function LayerlingEditor({
   const openSketchImagePicker = useCallback(() => {
     if (sketchTool !== "select") chooseSketchTool("select");
     sketchImageInputRef.current?.click();
-  }, [chooseSketchTool, sketchTool]);
-
-  // A drawn house to try Trace and the magnetic lasso on, put under the sketch like a picture of one's own.
-  const addSketchImageFileRef = useRef(addSketchImageFile);
-  addSketchImageFileRef.current = addSketchImageFile;
-  const addSketchExamplePicture = useCallback(async () => {
-    if (sketchTool !== "select") chooseSketchTool("select");
-    try {
-      const response = await fetch("assets/editor/trace-example/house.webp");
-      if (!response.ok) throw new Error(String(response.status));
-      const blob = await response.blob();
-      await addSketchImageFileRef.current(new File([blob], `${t("sketch.examplePictureName")}.webp`, { type: "image/webp" }));
-    } catch (error) {
-      setNotice(t("status.surfaceImageFailed", { error: error instanceof Error ? error.message : String(error) }));
-    }
   }, [chooseSketchTool, sketchTool]);
 
   const copySketchSelectionToClipboard = useCallback(() => {
@@ -14432,8 +14454,8 @@ export function LayerlingEditor({
     return () => window.clearTimeout(timer);
   }, [exitIntersectPreview, intersectPreviewIds, shapes]);
 
-  // Another tool opens its panel where this one stands, and what it applies changes the design anyway: the check gives way.
-  // (Opened itself, it closes the tool before it, as every tool docked in the column does.)
+  // Another tool opens its panel where this one stands, and what it applies changes the design anyway: the check gives way,
+  // and does not open over it.
   const otherToolPanelOpen = Boolean(
     arrayTool || scalePercentTool || simplifyToolId || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || mateTool || cookieCutterTool || flexiTool
     || lidTool || moldTool || cableTool || cutOutTool || punchTool || shellTool || deleteFaceTool || splitSession || edgeModifier,
@@ -14471,6 +14493,10 @@ export function LayerlingEditor({
       closeClearanceCheck();
       return;
     }
+    if (otherToolPanelOpen) {
+      setNotice(t("clearance.otherTool"));
+      return;
+    }
     const scope = selectedShapes.length ? selectedShapes : shapes;
     if (!clearanceSourceShapes(scope).length) {
       setNotice(t("clearance.nothing"));
@@ -14479,7 +14505,7 @@ export function LayerlingEditor({
     const settings = readClearanceSettings(getPrinterPlay());
     setClearanceTool({ settings, result: null, running: true, error: null, checked: null, scopeIds: null, activeRow: null, request: 0 });
     void runClearanceCheck(settings);
-  }, [clearanceTool, closeClearanceCheck, runClearanceCheck, selectedShapes, shapes]);
+  }, [clearanceTool, closeClearanceCheck, otherToolPanelOpen, runClearanceCheck, selectedShapes, shapes]);
 
   /** The threshold only moves the line between too tight and fine; the switch for separate parts checks again. */
   const changeClearanceSettings = useCallback((patch: Partial<ClearanceSettings>) => {
@@ -15596,10 +15622,6 @@ export function LayerlingEditor({
     );
   }, [commitShapes, cylinderWrapErrorText, selectedShape, selectedShapes.length, shapes]);
 
-  // The surface texture tool, opened and closed by the button under "Modify" as by its own header. In this build it is a
-  // tool in the right column, so it is open only for the body it was started for (see useToolForBody).
-  const { open: surfaceTextureOpen, setOpen: setSurfaceTextureOpen, follow: followSurfaceTextureTool } = useToolForBody(selectedIds.length === 1 ? selectedIds[0] : null);
-
   /** Puts a mesh's turn into its points (Discussion #2067): its angles read 0, nothing moves, notes pinned to it stay. */
   const commitRotationAsZero = useCallback((target: WorkplaneShape, message: string) => {
     const straight = rotationTakenAsZero(target);
@@ -15745,8 +15767,7 @@ export function LayerlingEditor({
     if (patternPart && used.patternColor) rememberPatternColor(patternPart.color);
     // The gold of cracks made before gives way; new gold comes in as a part of its own.
     commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, textured, gold), [textured.id], message);
-    followSurfaceTextureTool(current.id, textured.id);
-  }, [commitShapes, selectedShape, selectedShapes.length, followSurfaceTextureTool]);
+  }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /** Takes the texture off the selected body: the body under it comes back, where the textured one stands. */
   const removeSelectedSurfaceTexture = useCallback(() => {
@@ -15762,8 +15783,7 @@ export function LayerlingEditor({
     }
     const pattern = surfacePatternLabel(selectedShape.surfaceTexture?.pattern ?? "knurl");
     commitShapes(sceneWithSurfaceBody(shapesRef.current, selectedShape.id, under, null), [under.id], t("status.surfaceRemoved", { pattern }));
-    followSurfaceTextureTool(selectedShape.id, under.id);
-  }, [commitShapes, selectedShape, selectedShapes.length, followSurfaceTextureTool]);
+  }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /**
    * A Swallowtail plate's keys (#1061), laid flat in a row in front of it, 4 mm apart, as sketch bodies ready to print: one for
@@ -15795,14 +15815,22 @@ export function LayerlingEditor({
     try {
       const { loops } = await silhouetteLoops([withHoleMode(part, false)]);
       const own = gridfinityOutlineToPlate(loops.map((loop) => loop.map(([x, z]) => ({ x, z }))), target).map((loop) => loop.map((point) => ({ x: point.x + width / 2, z: point.z + depth / 2 })));
-      const outlines = shellPocketOutlines(await getManifoldRuntime(), own, 0.3, { width, depth }).slice(0, MAX_SHELL_POCKETS - had.length);
+      const allOutlines = shellPocketOutlines(await getManifoldRuntime(), own, 0.3, { width, depth });
+      // Read the room again here: a second click while the outline was being read has added pockets since.
+      const room = MAX_SHELL_POCKETS - (shellToolRef.current?.dividers?.pockets?.length ?? had.length);
+      const outlines = allOutlines.slice(0, Math.max(0, room));
       if (outlines.length === 0) {
-        setNotice(t("status.shellPocketOutside"));
+        setNotice(allOutlines.length > 0 ? t("status.shellPocketFull", { count: MAX_SHELL_POCKETS }) : t("status.shellPocketOutside"));
         return;
       }
       const pocketDepth = Math.max(1, Math.round(part.height * 10) / 10);
-      setShellTool((current) => current ? { ...current, dividers: { ...(current.dividers ?? { x: 0, z: 0 }), pockets: [...(current.dividers?.pockets ?? []), ...outlines.map((points) => ({ points, depth: pocketDepth }))] }, error: null } : current);
-      setNotice(t("status.shellPocketMade", { name: displayShapeName(part) }));
+      setShellTool((current) => current ? { ...current, dividers: { ...(current.dividers ?? { x: 0, z: 0 }), pockets: [...(current.dividers?.pockets ?? []), ...outlines.map((points) => ({ points, depth: pocketDepth }))].slice(0, MAX_SHELL_POCKETS) }, error: null } : current);
+      // A part of several outlines can run past the limit: say that pockets were left out, not that all were made (#2466).
+      if (outlines.length < allOutlines.length) {
+        setNotice(t("status.shellPocketsCut", { made: outlines.length, total: allOutlines.length, name: displayShapeName(part), count: MAX_SHELL_POCKETS }), true);
+      } else {
+        setNotice(t("status.shellPocketMade", { name: displayShapeName(part) }));
+      }
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.shellPocketOutside"), true);
     }
@@ -16449,6 +16477,16 @@ export function LayerlingEditor({
     };
   }, [commitShapes, historyViewState, imageCalibration, selectedReferenceImage]);
 
+  // The surface texture card, opened and closed by the button under "Modify" as by its own header. Unlike the other
+  // cards it is not kept: it starts closed and closes when another body or none is chosen (surfaceTextureCardStaysOpen).
+  const [surfaceTextureOpen, setSurfaceTextureOpen] = useState(false);
+  const surfaceTextureBody = selectedIds.length === 1 ? selectedIds[0] : null;
+  const surfaceTextureBodyRef = useRef(surfaceTextureBody);
+  useEffect(() => {
+    const before = surfaceTextureBodyRef.current;
+    surfaceTextureBodyRef.current = surfaceTextureBody;
+    if (!surfaceTextureCardStaysOpen(before, surfaceTextureBody, (id) => shapesRef.current.some((shape) => shape.id === id))) setSurfaceTextureOpen(false);
+  }, [surfaceTextureBody]);
   // Picking faces ends with the card closed, another selection, or the body changed (moved, resized, textured) - and so
   // does drawing a region.
   useEffect(() => {
@@ -16462,7 +16500,7 @@ export function LayerlingEditor({
     if (!surfaceTextureOpen || selectedIds.length !== 1 || selectedIds[0] !== surfaceRegionDraw.shapeId || body !== surfaceRegionDraw.shape) setSurfaceRegionDraw(null);
   }, [selectedIds, shapes, surfaceRegionDraw, surfaceTextureOpen]);
   const canSurfaceTexture = selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) && !bodyLocked(selectedShape);
-  const toggleSurfaceTextureTool = useCallback(() => setSurfaceTextureOpen(!surfaceTextureOpen), [setSurfaceTextureOpen, surfaceTextureOpen]);
+  const toggleSurfaceTextureTool = useCallback(() => setSurfaceTextureOpen((open) => !open), [setSurfaceTextureOpen]);
 
   const simplifyToolShape = simplifyToolId && selectedShapes.length === 1 && selectedShape?.id === simplifyToolId && offersMeshSimplify(selectedShape)
     ? selectedShape
@@ -24094,7 +24132,6 @@ export function LayerlingEditor({
         sketchShapeOptions={sketchShapeOptions}
         onSketchShapeOptions={setSketchShapeOptions}
         onSketchImage={openSketchImagePicker}
-        onSketchExample={addSketchExamplePicture}
         onSketchCopy={copySketchSelectionToClipboard}
         onSketchPaste={pasteSketchSelection}
         onSketchDuplicate={duplicateSketchSelection}
@@ -24147,9 +24184,9 @@ export function LayerlingEditor({
         clearanceActive={Boolean(clearanceTool)}
         canCheckClearance={canCheckClearance}
         onPrintCheck={togglePrintCheck}
-        printCheckActive={Boolean(printCheckTool)}
         onLayerCheck={toggleLayerCheck}
         layerCheckActive={Boolean(layerCheckTool)}
+        printCheckActive={Boolean(printCheckTool)}
         onFillet={() => edgeModifier?.kind === "fillet" ? cancelEdgeModifier() : startEdgeModifier("fillet")}
         onHollow={startShellTool}
         hollowActive={Boolean(shellTool && shellTool.mode !== "offset")}
@@ -24482,7 +24519,6 @@ export function LayerlingEditor({
           onShapeContextMenu={historyViewState ? undefined : openShapeContextMenu}
           highlightIds={clearanceHighlightIds ?? menuHighlightIds}
           clearanceMark={clearanceMark}
-          roleHighlights={cutOutTool ? [{ id: cutOutTool.partId, color: CUT_OUT_ROLE_COLORS.part }, { id: cutOutTool.hostId, color: CUT_OUT_ROLE_COLORS.host }] : undefined}
           printCheckView={printCheckView ?? layerFocusView ?? moldUndercutView}
           layerView={layerView}
           moldPreview={moldPreview}
@@ -25136,8 +25172,8 @@ export function LayerlingEditor({
       ) : null}
       {cutOutTool ? (
         <CutOutPanel
-          partName={cutOutName(shapesRef.current, cutOutTool.partId, cutOutTool.hostId)}
-          hostName={cutOutName(shapesRef.current, cutOutTool.hostId, cutOutTool.partId)}
+          partName={shapesRef.current.find((shape) => shape.id === cutOutTool.partId)?.name ?? ""}
+          hostName={shapesRef.current.find((shape) => shape.id === cutOutTool.hostId)?.name ?? ""}
           clearance={cutOutTool.clearance}
           keepBoth={cutOutTool.keepBoth}
           workspace={workspaceSettings}

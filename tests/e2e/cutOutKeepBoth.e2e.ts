@@ -67,11 +67,7 @@ describe("the Keep both pieces switch", () => {
   it("is off at first and names the part that stays", () => {
     const panel = mount(false);
     expect(checkbox(panel).checked).toBe(false);
-    // Marcus' panel: each role in a row of its own, its label, the body's name and what happens to it.
-    const part = panel.querySelector(".cut-out-role.part")!.textContent;
-    expect(part).toContain("Shaping body");
-    expect(part).toContain("Cutter");
-    expect(part).toContain("Stays as it is.");
+    expect(panel.textContent).toContain("Part (stays): Cutter");
   });
 
   it("hands its state on and names the cutting shape when it is on", () => {
@@ -83,10 +79,7 @@ describe("the Keep both pieces switch", () => {
     container?.remove();
     const on = mount(true);
     expect(checkbox(on).checked).toBe(true);
-    const cutter = on.querySelector(".cut-out-role.part")!.textContent;
-    expect(cutter).toContain("Cutting shape");
-    expect(cutter).toContain("Cutter");
-    expect(cutter).not.toContain("Stays as it is.");
+    expect(on.textContent).toContain("Cutting shape: Cutter");
     expect(on.textContent).toContain("The cutting shape is deleted.");
   });
 });

@@ -1,9 +1,8 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { MovableToolPanel, ToolDockToggle } from "@/components/workplane/MovableToolPanel";
-import { ToolApply, ToolCancel, ToolHint, ToolSection, ToolSelection, ToolStatus } from "@/components/workplane/ToolPanelParts";
-import { X } from "lucide-react";
+import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { numberLocale, t } from "@/lib/i18n";
 import {
@@ -137,7 +136,7 @@ export function MagnetPocketPanel({
   const sizeId = magnetSizeId(spec);
 
   return (
-    <MovableToolPanel className="edge-modifier-panel thread-insert-panel magnet-pocket-panel" ariaLabel={title} dock="withObject" onClose={onCancel}>
+    <MovableToolPanel className="edge-modifier-panel thread-insert-panel magnet-pocket-panel" ariaLabel={title}>
       {(handleProps) => (<>
       <div className="edge-modifier-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
@@ -145,17 +144,17 @@ export function MagnetPocketPanel({
           <span>{t("magnetPocket.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
-          <ToolDockToggle />
           <GuideHelpLink section="magnetPocket" />
           <button type="button" aria-label={t("magnetPocket.cancel")} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
-      <ToolSection title={t("toolSidebar.selection")}>
-        <ToolSelection ready={ready} confirm text={targetName} detail={ready && status ? status : undefined} />
-      </ToolSection>
+      <div className="edge-modifier-target">
+        <strong>{targetName}</strong>
+        {status ? <span role="status">{status}</span> : null}
+        {problems}
+      </div>
 
-      <ToolSection title={t("toolSidebar.settings")}>
       <label className="edge-modifier-field">
         <span>{t("magnetPocket.size")}</span>
         <select
@@ -192,12 +191,14 @@ export function MagnetPocketPanel({
         <input type="checkbox" checked={spec.well} disabled={busy} onChange={(event) => onSpec({ ...spec, well: event.currentTarget.checked })} />
         <span>{t("magnetPocket.well")}</span>
       </label>
-      <ToolHint text={magnetPocketSummary(magnetPocketMeasures(spec))} />
+      <div className="edge-modifier-target">
+        <span>{magnetPocketSummary(magnetPocketMeasures(spec))}</span>
+      </div>
       <label className="edge-modifier-check" title={t("magnetPocket.bothHint")}>
         <input type="checkbox" checked={both} disabled={busy} onChange={(event) => onBoth(event.currentTarget.checked)} />
         <span>{t("magnetPocket.both")}</span>
       </label>
-      {partnerLine ? <div role="status"><ToolHint text={partnerLine} /></div> : null}
+      {partnerLine ? <div className="edge-modifier-target"><span role="status">{partnerLine}</span></div> : null}
 
       {ready ? (
         <>
@@ -214,27 +215,28 @@ export function MagnetPocketPanel({
                   <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
-              <ToolHint text={t("threadInsert.positionHint")} />
+              <span>{t("threadInsert.positionHint")}</span>
             </div>
           ) : null}
           <div className="edge-modifier-field shell-openings">
             <div className="shell-opening-options">
               <button type="button" disabled={!centerAvailable || busy} onClick={onCenter}>{t("threadInsert.center")}</button>
             </div>
-            <ToolHint text={centerAvailable ? t("threadInsert.centerHint") : t("threadInsert.centerNone")} />
+            <span>{centerAvailable ? t("threadInsert.centerHint") : t("threadInsert.centerNone")}</span>
           </div>
-          <ToolHint text={t("magnetPocket.dragHint")} />
+          <div className="edge-modifier-field"><span>{t("magnetPocket.dragHint")}</span></div>
         </>
       ) : null}
-      <ToolHint text={t("magnetPocket.polarityHint")} />
-      </ToolSection>
-
-      {problems ? null : <ToolStatus state={busy ? "working" : allowed ? "ready" : "needed"} text={busy ? t("cutOut.working") : allowed ? t("toolSidebar.ready") : status ?? t("toolSidebar.waiting")} />}
-      {problems ? <div className="edge-modifier-error">{problems}</div> : null}
+      <div className="edge-modifier-field"><span>{t("magnetPocket.polarityHint")}</span></div>
 
       <div className="edge-modifier-footer">
-        <ToolCancel back={ready} label={ready ? t("threadInsert.repick") : undefined} onClick={ready ? onRepick : onCancel} />
-        <ToolApply label={t("magnetPocket.apply")} disabled={!allowed || busy} onClick={onApply} />
+        <button type="button" className="secondary" onClick={ready ? onRepick : onCancel}>
+          {ready ? t("threadInsert.repick") : t("common.cancel")}
+        </button>
+        <button type="button" className="primary" disabled={!allowed || busy} onClick={onApply}>
+          <Check size={17} />
+          {t("magnetPocket.apply")}
+        </button>
       </div>
       </>)}
     </MovableToolPanel>

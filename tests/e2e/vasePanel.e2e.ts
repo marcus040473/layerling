@@ -11,9 +11,10 @@ import type { WorkplaneShape } from "@/types/layerling";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /**
- * A vase in its settings: the vase designer, one card with the tabs Form, Pattern and Print. Body shapes, patterns and
- * leaves are tiles, the pattern's height range has two handles, a choice shows the rows that belong to it and changes
- * the vase's settings, the Print tab shows how it prints and lays out the accessories.
+ * A vase in its settings: its measures under Properties, its form, its pattern, bottom and wall, accessories and
+ * printing on cards of their own; a choice shows the rows that belong to it and changes the vase's settings, and
+ * the accessories card lays them out. The pattern card offers the patterns as tiles, one's own picture or text, and
+ * the rows of the chosen pattern; the slicer's vase mode is a switch.
  */
 beforeAll(() => {
   // jsdom lays nothing out; the panel only scrolls itself back to the top.
@@ -32,8 +33,8 @@ afterEach(() => {
 
 type Calls = { updates: Array<Partial<WorkplaneShape>>; accessories: number; assembled: number };
 
-/** The settings panel for a vase from the shape library, with these fields. */
-function mount(fields: Partial<WorkplaneShape> = {}, assemblyReport?: string[]) {
+/** The settings panel for a vase from the shape library, with these fields (and what the assembly check found). */
+function mount(fields: Partial<WorkplaneShape> = {}, report?: string[]) {
   const calls: Calls = { updates: [], accessories: 0, assembled: 0 };
   const asset = toolbarShapeAssets.find((entry) => entry.kind === "vase")!;
   const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), ...fields } as WorkplaneShape;
@@ -55,20 +56,14 @@ function mount(fields: Partial<WorkplaneShape> = {}, assemblyReport?: string[]) 
       onVaseAssembled: () => {
         calls.assembled += 1;
       },
-      vaseAssemblyReport: assemblyReport,
+      vaseAssemblyReport: report,
     }));
   });
   return { panel: container, calls, shape };
 }
 
-// A folded card names what is chosen in it beside its title (Print · PLA); the title is the rest.
-const title = (header: HTMLElement) => [...header.childNodes]
-  .filter((node) => !(node instanceof HTMLElement && node.classList.contains("property-card-summary")))
-  .map((node) => node.textContent)
-  .join("")
-  .trim();
-const headers = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLButtonElement>(".property-card-header")].map(title);
-const header = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>(".property-card-header")].find((entry) => title(entry) === name)!;
+const headers = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLButtonElement>(".property-card-header")].map((header) => header.textContent?.trim());
+const header = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>(".property-card-header")].find((entry) => entry.textContent?.trim() === name)!;
 const selectNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.select-property")]
   .find((row) => row.querySelector("span")?.textContent === name)
   ?.querySelector("select") ?? undefined;
@@ -91,14 +86,14 @@ function type(input: HTMLInputElement, value: string) {
   act(() => input.blur());
 }
 
-/** The vase designer's tabs, its section headers and its tiles. */
-const tab = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>("[role=tab]")].find((entry) => entry.textContent === name)!;
-const openTab = (panel: HTMLElement, name: string) => act(() => tab(panel, name).click());
-const section = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>(".vase-section-header")].find((entry) => entry.querySelector("span")?.textContent === name)!;
-const openSection = (panel: HTMLElement, name: string) => {
-  if (section(panel, name).getAttribute("aria-expanded") !== "true") act(() => section(panel, name).click());
+/** The pattern card's tiles, its More button, and switches and buttons by their names. */
+const tile = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>(".vase-pattern-options button")].find((entry) => entry.textContent === name);
+const patternMore = (panel: HTMLElement) => {
+  const card = header(panel, "Pattern").closest<HTMLElement>(".property-card")!;
+  const more = card.querySelector<HTMLButtonElement>(".name-tag-more")!;
+  if (more.getAttribute("aria-expanded") !== "true") act(() => more.click());
 };
-const tile = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>(".vase-tiles button")].find((entry) => entry.textContent === name);
+const switchNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === name)?.querySelector("input");
 const buttonNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>("button")].find((entry) => entry.textContent === name);
 
 describe("a vase in its settings", () => {
@@ -109,255 +104,54 @@ describe("a vase in its settings", () => {
     expect(shape.vase?.effect).toBe("keine");
   });
 
-  it("is one card with three tabs: Form, Pattern and Print", () => {
+  it("has its form, its pattern, its bottom and wall, its accessories and printing on cards of their own", () => {
     const { panel } = mount();
-    expect([...panel.querySelectorAll("[role=tab]")].map((entry) => entry.textContent)).toEqual(["Form", "Pattern", "Print"]);
-    // The old cards are gone; everything is on the tabs.
-    expect(headers(panel)).not.toEqual(expect.arrayContaining(["Form and pattern"]));
-    openTab(panel, "Form");
-    expect(tab(panel, "Form").getAttribute("aria-selected")).toBe("true");
-    expect(tile(panel, "Bottle")?.getAttribute("aria-pressed")).toBe("true");
-    expect(buttonNamed(panel, "Edit contour")).toBeDefined();
-    expect(rangeNamed(panel, "Height")).toBeDefined();
-  });
-
-  it("chooses the body shape from its tiles", () => {
-    const { panel, calls } = mount();
-    openTab(panel, "Form");
-    act(() => tile(panel, "Bellied")!.click());
-    expect(calls.updates.at(-1)?.vase?.profile).toBe("bauchig");
+    expect(headers(panel)).toEqual(expect.arrayContaining(["Form", "Pattern", "Bottom and wall", "Accessories", "Print"]));
+    expect(selectNamed(panel, "Body form")?.value).toBe("flasche");
+    expect([...panel.querySelectorAll("button")].some((button) => button.textContent === "Draw the vase")).toBe(true);
   });
 
   it("shows the rows of a choice and changes the vase's settings with it", () => {
     const { panel, calls } = mount();
-    openTab(panel, "Form");
     expect(rangeNamed(panel, "Corners")).toBeUndefined();
     choose(selectNamed(panel, "Cross-section")!, "vieleck");
     expect(calls.updates.at(-1)?.vase?.section).toBe("vieleck");
     const polygon = mount({ vase: { ...calls.updates.at(-1)!.vase! } });
-    openTab(polygon.panel, "Form");
     expect(rangeNamed(polygon.panel, "Corners")).toBeDefined();
   });
 
-  it("says what the body is for - vase, plant pot or lampshade - and shows what belongs to that use on the Form tab", () => {
+  it("chooses a pattern from its tiles and shows the rows that matter most, the finer ones under More", () => {
     const { panel, calls } = mount();
-    openTab(panel, "Form");
-    const use = (target: HTMLElement, name: string) => [...target.querySelectorAll<HTMLButtonElement>(".vase-purpose-tiles button")].find((entry) => entry.textContent === name)!;
-    expect([...panel.querySelectorAll(".vase-purpose-tiles button")].map((entry) => entry.textContent)).toEqual(["Vase", "Plant pot", "Lampshade"]);
-    expect(use(panel, "Vase").getAttribute("aria-checked")).toBe("true");
-    expect(panel.querySelector(".vase-use")).toBeNull();
-    // A lampshade: hollow, hanging, with a carrier of three spokes, a lampshade's form, and the size a shade has.
-    act(() => use(panel, "Lampshade").click());
-    const lamp = calls.updates.at(-1)!;
-    expect(lamp.vase).toMatchObject({ purpose: "lampe", body: "hohl", lamp: "haengend", lampSpokes: 3, profile: "schirmKegel", wall: 1.2 });
-    expect(lamp.height).toBe(160);
-    expect(Math.max(lamp.width!, lamp.depth!)).toBeCloseTo(180, 0);
-    const shade = mount({ ...lamp });
-    openTab(shade.panel, "Form");
-    expect(use(shade.panel, "Lampshade").getAttribute("aria-checked")).toBe("true");
-    for (const name of ["Cone", "Bell", "Dome", "Lantern", "Drum"]) expect(tile(shade.panel, name), name).toBeDefined();
-    expect(tile(shade.panel, "Bottle")).toBeUndefined();
-    // The socket and its carrier, in a block of their own under the body forms.
-    const block = shade.panel.querySelector<HTMLElement>(".vase-use")!;
-    expect(block.querySelector(".vase-use-title")?.textContent).toBe("Socket");
-    expect(selectNamed(block, "Lampshade")).toBeDefined();
-    expect(selectNamed(block, "Socket")).toBeDefined();
-    expect(rangeNamed(block, "Spokes")).toBeDefined();
-    expect(rangeNamed(block, "Ring width")).toBeDefined();
-    expect(rangeNamed(block, "Spoke width")).toBeDefined();
-    act(() => tile(shade.panel, "Drum")!.click());
-    expect(shade.calls.updates.at(-1)?.vase?.profile).toBe("schirmTrommel");
-    // The bulb the print check holds against the shade: common ones, or one's own measures.
-    expect([...selectNamed(block, "Check the bulb")!.options].map((option) => option.textContent)).toEqual(["Do not check", "Bulb A60 (Ø 60 mm)", "Drop G45 (Ø 45 mm)", "Candle C35 (Ø 35 mm)", "Globe G95 (Ø 95 mm)", "Globe G125 (Ø 125 mm)", "Own size"]);
-    expect(rangeNamed(block, "Bulb diameter")).toBeUndefined();
-    choose(selectNamed(block, "Check the bulb")!, "g95");
-    expect(shade.calls.updates.at(-1)?.vase).toMatchObject({ lampBulb: "g95", lampBulbDiameter: 95, lampBulbLength: 140 });
-    // A shade on a base: the base's form and size, its light, the cable's slot, and a button that lays the base out.
-    choose(selectNamed(block, "Lampshade")!, "sockel");
-    expect(shade.calls.updates.at(-1)?.vase?.lamp).toBe("sockel");
-    const standing = mount({ ...lamp, vase: { ...lamp.vase!, lamp: "sockel" } });
-    openTab(standing.panel, "Form");
-    const baseBlock = standing.panel.querySelector<HTMLElement>(".vase-use")!;
-    expect([...selectNamed(baseBlock, "Base form")!.options].map((option) => option.textContent)).toEqual(["Belly", "Cylinder", "Cone", "Goblet", "Bell", "Step"]);
-    expect([...selectNamed(baseBlock, "Light")!.options].map((option) => option.textContent)).toEqual(["LED disc", "Screw socket"]);
-    for (const name of ["Base height", "Foot width (%)", "Grooves on the base", "LED disc Ø", "LED disc height"]) expect(rangeNamed(baseBlock, name), name).toBeDefined();
-    expect(rangeNamed(baseBlock, "Spokes")).toBeUndefined();
-    choose(selectNamed(baseBlock, "Light")!, "fassung");
-    expect(standing.calls.updates.at(-1)?.vase?.lampBaseLight).toBe("fassung");
-    act(() => buttonNamed(baseBlock, "Lay out the base")!.click());
-    expect(standing.calls.accessories).toBe(1);
-    // A shade for the wall: the screws of its back plate, and a button that lays the plate out.
-    const wall = mount({ ...lamp, vase: { ...lamp.vase!, lamp: "wand" } });
-    openTab(wall.panel, "Form");
-    const wallBlock = wall.panel.querySelector<HTMLElement>(".vase-use")!;
-    expect(selectNamed(wallBlock, "Lampshade")!.value).toBe("wand");
-    expect(rangeNamed(wallBlock, "Screw hole Ø")).toBeDefined();
-    expect(rangeNamed(wallBlock, "Spokes")).toBeUndefined();
-    act(() => buttonNamed(wallBlock, "Lay out the wall plate")!.click());
-    expect(wall.calls.accessories).toBe(1);
-    // A plant pot: drain holes and a saucer, a pot's form; its drain holes stand in the block.
-    act(() => use(shade.panel, "Plant pot").click());
-    const pot = shade.calls.updates.at(-1)!;
-    expect(pot.vase).toMatchObject({ purpose: "topf", body: "hohl", lamp: "keine", drainHoles: 3, saucerMode: "schale", profile: "topfKlassik" });
-    const planter = mount({ ...lamp, ...pot });
-    openTab(planter.panel, "Form");
-    expect(tile(planter.panel, "Classic")).toBeDefined();
-    expect(planter.panel.querySelector(".vase-use .vase-use-title")?.textContent).toBe("Drainage");
-    expect(rangeNamed(planter.panel.querySelector<HTMLElement>(".vase-use")!, "Holes around")).toBeDefined();
-    // Back to a vase: no lamp, a vase's form; a size one has set oneself is kept.
-    act(() => use(planter.panel, "Vase").click());
-    const back = planter.calls.updates.at(-1)!;
-    expect(back.vase).toMatchObject({ purpose: "vase", lamp: "keine", profile: "flasche" });
-    expect(back.height).toBeUndefined();
-  });
-
-  it("sets the drain holes in detail: a middle hole of its own size, the circle and start angle of the holes around (Discussion #2402)", () => {
-    const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", drainHoles: 5, saucerMode: "keine" };
-    const drainage = (target: HTMLElement) => {
-      openTab(target, "Form");
-      return [...target.querySelectorAll<HTMLElement>(".vase-use")].find((entry) => entry.querySelector(".vase-use-title")?.textContent === "Drainage")!;
-    };
-    const switchIn = (target: HTMLElement, name: string) => [...target.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent?.startsWith(name))?.querySelector("input");
-    const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
-    // A middle hole and four around it; all five fit, and the block says so.
-    const block = drainage(panel);
-    const middle = switchIn(block, "Include center hole")!;
-    expect(middle.checked).toBe(true);
-    expect(block.textContent).toContain("Drain holes in the bottom: 5");
-    for (const name of ["Center hole diameter", "Holes around", "Diameter of the holes around", "Outer hole center diameter", "Start angle", "Slope to the holes"]) expect(rangeNamed(block, name), name).toBeDefined();
-    expect(rangeNamed(block, "Holes around")!.querySelector<HTMLInputElement>("input[type=range]")!.value).toBe("4");
-    // Without the middle hole the four around stay four.
-    act(() => middle.click());
-    expect(calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "nein", drainHoles: 4 });
-    const plain = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainCenter: "nein", drainHoles: 4 } });
-    const plainBlock = drainage(plain.panel);
-    expect(rangeNamed(plainBlock, "Center hole diameter")).toBeUndefined();
-    act(() => switchIn(plainBlock, "Include center hole")!.click());
-    expect(plain.calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "ja", drainHoles: 5 });
-    // Only the middle hole: nothing to set for holes around it.
-    const single = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 1 } });
-    const singleBlock = drainage(single.panel);
-    expect(rangeNamed(singleBlock, "Outer hole center diameter")).toBeUndefined();
-    expect(rangeNamed(singleBlock, "Center hole diameter")).toBeDefined();
-  });
-
-  it("gives a plant pot blocks of its own: drainage, saucer, inner pot and wall mount", () => {
-    const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", drainHoles: 3, saucerMode: "schale" };
-    const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
-    openTab(panel, "Form");
-    const blocks = () => [...panel.querySelectorAll<HTMLElement>(".vase-use")];
-    const block = (name: string) => blocks().find((entry) => entry.querySelector(".vase-use-title")?.textContent === name)!;
-    expect(blocks().map((entry) => entry.querySelector(".vase-use-title")?.textContent)).toEqual(["Drainage", "Saucer", "Inner pot", "Wall mount"]);
-    // The drain holes are switched on and off; how many and how wide is set beside the switch.
-    const holes = [...block("Drainage").querySelectorAll<HTMLLabelElement>("label.check-property")].find((entry) => entry.textContent?.includes("Drain holes"))!.querySelector("input")!;
-    expect(holes.checked).toBe(true);
-    expect(rangeNamed(block("Drainage"), "Holes around")).toBeDefined();
-    expect(rangeNamed(block("Drainage"), "Diameter of the holes around")).toBeDefined();
-    act(() => holes.click());
-    expect(calls.updates.at(-1)?.vase?.drainHoles).toBe(0);
-    const tight = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 0 } });
-    openTab(tight.panel, "Form");
-    const tightBlock = [...tight.panel.querySelectorAll<HTMLElement>(".vase-use")][0];
-    expect(rangeNamed(tightBlock, "Holes around")).toBeUndefined();
-    act(() => tightBlock.querySelector<HTMLInputElement>("label.check-property input")!.click());
-    expect(tight.calls.updates.at(-1)?.vase?.drainHoles).toBe(3);
-    // The saucer: a dish (a plate, or hugging the pot; with a slanted rim), a bowl docked under the pot, or hidden.
-    expect([...selectNamed(block("Saucer"), "Saucer")!.options].map((option) => option.textContent)).toEqual(["None", "Bowl", "Docked under the pot", "Hidden in the foot"]);
-    expect([...selectNamed(block("Saucer"), "Dish form")!.options].map((option) => option.textContent)).toEqual(["Plate", "Hugging the pot"]);
-    for (const name of ["Saucer height", "Slanted rim", "Gap to the pot", "Saucer wall"]) expect(rangeNamed(block("Saucer"), name), name).toBeDefined();
-    choose(selectNamed(block("Saucer"), "Dish form")!, "huelle");
-    expect(calls.updates.at(-1)?.vase?.saucerForm).toBe("huelle");
-    choose(selectNamed(block("Saucer"), "Saucer")!, "andock");
-    expect(calls.updates.at(-1)?.vase?.saucerMode).toBe("andock");
-    const docked = mount({ vase: { ...normalizeVaseSettings({}), ...pot, saucerMode: "andock", saucerHold: "magnet" } });
-    openTab(docked.panel, "Form");
-    const dock = [...docked.panel.querySelectorAll<HTMLElement>(".vase-use")][1];
-    expect([...selectNamed(dock, "Held by")!.options].map((option) => option.textContent)).toEqual(["Pins", "Magnets"]);
-    for (const name of ["Saucer height", "Magnet Ø", "Magnet height"]) expect(rangeNamed(dock, name), name).toBeDefined();
-    expect(rangeNamed(dock, "Slanted rim")).toBeUndefined();
-    // The inner pot and the wall mount; one button lays all the parts out.
-    expect([...selectNamed(block("Inner pot"), "Inner pot")!.options].map((option) => option.textContent)).toEqual(["None", "Plant insert", "Self-watering", "Flower frog", "Water tube"]);
-    choose(selectNamed(block("Inner pot"), "Inner pot")!, "pflanze");
-    expect(calls.updates.at(-1)?.vase?.insertMode).toBe("pflanze");
-    expect([...selectNamed(block("Wall mount"), "Wall mount")!.options].map((option) => option.textContent)).toEqual(["None", "Wall rail"]);
-    expect(rangeNamed(block("Wall mount"), "Screw hole Ø")).toBeUndefined();
-    choose(selectNamed(block("Wall mount"), "Wall mount")!, "schiene");
-    expect(calls.updates.at(-1)?.vase?.wallMount).toBe("schiene");
-    const hung = mount({ vase: { ...normalizeVaseSettings({}), ...pot, wallMount: "schiene" } });
-    openTab(hung.panel, "Form");
-    expect(rangeNamed([...hung.panel.querySelectorAll<HTMLElement>(".vase-use")][3], "Screw hole Ø")).toBeDefined();
-    act(() => buttonNamed(hung.panel, "Lay out accessories")!.click());
-    expect(hung.calls.accessories).toBe(1);
-    // Above it, the button that puts the parts together round the pot: filled, so it is seen at once.
-    const assemble = buttonNamed(hung.panel, "Show assembled")!;
-    expect(assemble.classList.contains("vase-assemble-button")).toBe(true);
-    expect(assemble.getAttribute("aria-pressed")).toBe("false");
-    expect(assemble.compareDocumentPosition(buttonNamed(hung.panel, "Lay out accessories")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(hung.panel.querySelector(".vase-assembled-note")).toBeNull();
-    act(() => assemble.click());
-    expect(hung.calls.assembled).toBe(1);
-    expect(hung.calls.accessories).toBe(1);
-    // While the parts are put together the button is pressed in and a line says they are for looking only.
-    const together = mount({ vaseAssembled: 4.5, vase: { ...normalizeVaseSettings({}), ...pot, wallMount: "schiene" } });
-    openTab(together.panel, "Form");
-    expect(buttonNamed(together.panel, "Show assembled")!.getAttribute("aria-pressed")).toBe("true");
-    expect(together.panel.querySelector(".vase-assembled-note")?.textContent).toBe("Assembled, for looking only: the parts sit inside one another. To print, lay them out again with the button below.");
-    // What the check found stands under it: a green line when nothing collides, else a line for every collision.
-    expect(together.panel.querySelector(".vase-assembly-report")).toBeNull();
-    const fits = mount({ vaseAssembled: 4.5, vase: { ...normalizeVaseSettings({}), ...pot } }, []);
-    openTab(fits.panel, "Form");
-    expect([...fits.panel.querySelectorAll(".vase-assembly-report p")].map((line) => [line.textContent, line.classList.contains("fine")])).toEqual([["Checked: no collisions.", true]]);
-    const clash = mount({ vaseAssembled: 4.5, vase: { ...normalizeVaseSettings({}), ...pot } }, ["Collision: Plant insert and Lid run into each other."]);
-    openTab(clash.panel, "Form");
-    expect([...clash.panel.querySelectorAll(".vase-assembly-report p")].map((line) => [line.textContent, line.classList.contains("supports")])).toEqual([["Collision: Plant insert and Lid run into each other.", true]]);
-    // Laid out for printing again, the report is gone with the note.
-    const printing = mount({ vase: { ...normalizeVaseSettings({}), ...pot } }, ["Collision: Plant insert and Lid run into each other."]);
-    openTab(printing.panel, "Form");
-    expect(printing.panel.querySelector(".vase-assembly-report")).toBeNull();
-    // A pot without a saucer, an inner pot or a holder has nothing to put together.
-    const bare = mount({ vase: { ...normalizeVaseSettings({}), ...pot, saucerMode: "keine" } });
-    openTab(bare.panel, "Form");
-    expect(buttonNamed(bare.panel, "Show assembled")).toBeUndefined();
-    // A vase keeps saucer, insert and wall mount with its accessories on the Print tab.
-    const vase = mount({ vase: { ...normalizeVaseSettings({}), body: "hohl" } });
-    openTab(vase.panel, "Form");
-    expect(vase.panel.querySelector(".vase-use")).toBeNull();
-    openTab(vase.panel, "Print");
-    openSection(vase.panel, "Accessories");
-    expect(selectNamed(vase.panel, "Saucer")).toBeDefined();
-    expect(selectNamed(vase.panel, "Insert")).toBeDefined();
-    expect(selectNamed(vase.panel, "Wall mount")).toBeDefined();
-    // There, too, the parts can be put together.
-    act(() => buttonNamed(vase.panel, "Show assembled")!.click());
-    expect(vase.calls.assembled).toBe(1);
-  });
-
-  it("chooses a pattern from the gallery and shows its three main sliders and the height range", () => {
-    const { panel, calls } = mount();
-    openTab(panel, "Pattern");
+    // Every pattern is a tile with a picture; a new vase is smooth.
+    expect(panel.querySelectorAll(".vase-pattern-options button")).toHaveLength(27);
     expect(tile(panel, "None")?.getAttribute("aria-pressed")).toBe("true");
-    expect(panel.querySelector(".vase-zone")).toBeNull();
+    expect(panel.querySelector(".vase-pattern-options .vase-tile-picture")).not.toBeNull();
     act(() => tile(panel, "Leaves")!.click());
-    expect(calls.updates.at(-1)?.vase?.effect).toBe("blaetter");
+    // Leaves start with a relief strong enough to read.
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ effect: "blaetter", reliefDepth: 2.4 });
     const leaves = mount({ vase: { ...calls.updates.at(-1)!.vase! } });
-    openTab(leaves.panel, "Pattern");
-    // The leaf shapes as tiles of their own, and only three sliders before Advanced.
+    // The leaf shapes as tiles of their own, and the main sliders before More.
     expect(tile(leaves.panel, "Ginkgo")).toBeDefined();
     expect(rangeNamed(leaves.panel, "Leaf size (%)")).toBeDefined();
     expect(rangeNamed(leaves.panel, "Relief height")).toBeDefined();
     expect(rangeNamed(leaves.panel, "Overlap (%)")).toBeDefined();
+    expect(rangeNamed(leaves.panel, "Pattern from (%)")).toBeDefined();
     expect(rangeNamed(leaves.panel, "Tilt (°)")).toBeUndefined();
-    act(() => leaves.panel.querySelector<HTMLButtonElement>(".vase-more")!.click());
+    patternMore(leaves.panel);
     expect(rangeNamed(leaves.panel, "Tilt (°)")).toBeDefined();
+    expect(selectNamed(leaves.panel, "Arrangement")?.value).toBe("verstreut");
     act(() => tile(leaves.panel, "Maple")!.click());
     expect(leaves.calls.updates.at(-1)?.vase?.leafShape).toBe("ahorn");
+    // One's own leaf: a board to draw half of it on.
+    const own = mount({ vase: { ...leaves.shape.vase!, leafShape: "eigen" } });
+    expect(own.panel.querySelector(".vase-leaf-editor svg")).not.toBeNull();
+    expect(own.panel.querySelectorAll(".vase-leaf-point").length).toBeGreaterThan(3);
   });
 
   it("takes one's own picture or a text as the pattern: a button to load, a text field and how it is put on", () => {
     const { panel, calls } = mount();
-    openTab(panel, "Pattern");
-    // The last tile of the gallery; nothing to load or type before it is chosen.
-    const tiles = [...panel.querySelectorAll<HTMLButtonElement>(".vase-pattern-tiles button")];
+    // The last tile; nothing to load or type before it is chosen.
+    const tiles = [...panel.querySelectorAll<HTMLButtonElement>(".vase-pattern-options button")];
     expect(tiles.at(-1)?.textContent).toBe("Picture or text");
     expect(panel.querySelector(".vase-own-picture")).toBeNull();
     act(() => tile(panel, "Picture or text")!.click());
@@ -365,12 +159,10 @@ describe("a vase in its settings", () => {
     // A quarter of the way round, large enough to read.
     expect(calls.updates.at(-1)?.vase?.patternCount).toBe(4);
     const own = mount({ vase: { ...calls.updates.at(-1)!.vase! } });
-    openTab(own.panel, "Pattern");
     const block = own.panel.querySelector<HTMLElement>(".vase-own-picture")!;
     expect(buttonNamed(block, "Load your own image…")).toBeDefined();
     expect(block.querySelector("input[type=file]")?.getAttribute("accept")).toBe("image/*");
     expect(block.querySelector(".cylinder-wrap-hint")?.textContent).toBe("Load a picture or type a text. Light places stand out, dark ones lie deeper.");
-    // The text, how it is put on, then the three sliders; stretching and turning inside out under Advanced.
     const text = [...own.panel.querySelectorAll<HTMLLabelElement>("label.text-property")].find((row) => row.querySelector("span")?.textContent === "Text")!.querySelector("input")!;
     expect(text.maxLength).toBe(60);
     const placement = selectNamed(own.panel, "Placement")!;
@@ -382,77 +174,48 @@ describe("a vase in its settings", () => {
     expect(own.calls.updates.at(-1)?.vase?.patternFit).toBe("einmal");
     type(text, "Anna");
     expect(own.calls.updates.at(-1)?.vase?.patternText).toBe("Anna");
-    expect(own.panel.querySelector(".vase-zone")).not.toBeNull();
   });
 
-  it("offers the worked-out patterns as tiles, with the width of their joints under Advanced", () => {
+  it("offers the worked-out patterns as tiles, the same size where the vase narrows, the width of their joints under More", () => {
     const { panel, calls } = mount();
-    openTab(panel, "Pattern");
     for (const name of ["Honeycomb", "Bricks", "Studs", "Hammered", "Knit", "Basket weave", "Rings", "Gentle hills"]) expect(tile(panel, name), name).toBeDefined();
     act(() => tile(panel, "Bricks")!.click());
     expect(calls.updates.at(-1)?.vase?.effect).toBe("ziegel");
     const bricks = mount({ vase: { ...calls.updates.at(-1)!.vase! } });
-    openTab(bricks.panel, "Pattern");
     expect(rangeNamed(bricks.panel, "Relief height")).toBeDefined();
     expect(rangeNamed(bricks.panel, "Repeats around")).toBeDefined();
     expect(rangeNamed(bricks.panel, "Lean (°)")).toBeDefined();
-    // (Advanced keeps the state it was left in: opened here only if it is closed.)
-    if (bricks.panel.querySelector(".vase-more")?.getAttribute("aria-expanded") !== "true") act(() => bricks.panel.querySelector<HTMLButtonElement>(".vase-more")!.click());
+    patternMore(bricks.panel);
     expect(rangeNamed(bricks.panel, "Width (%)")).toBeDefined();
-    // A pattern may keep its size where the vase narrows, as leaves may; wisp ribs run up the vase in one piece.
-    const keep = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === "Keep the same size")?.querySelector("input");
-    expect(keep(bricks.panel)).toBeDefined();
-    act(() => keep(bricks.panel)!.click());
+    expect(switchNamed(bricks.panel, "Print-friendly")?.checked).toBe(true);
+    // A pattern may keep its size where the vase narrows; wisp ribs run up the vase in one piece.
+    expect(switchNamed(bricks.panel, "Keep the same size")).toBeDefined();
+    act(() => switchNamed(bricks.panel, "Keep the same size")!.click());
     expect(bricks.calls.updates.at(-1)?.vase?.leafFixed).toBe("ja");
-    const hexagons = mount({ vase: { ...bricks.shape.vase!, effect: "waben" } });
-    openTab(hexagons.panel, "Pattern");
-    expect(keep(hexagons.panel)).toBeDefined();
-    const wisp = mount({ vase: { ...bricks.shape.vase!, effect: "wisp" } });
-    openTab(wisp.panel, "Pattern");
-    expect(keep(wisp.panel)).toBeUndefined();
+    expect(switchNamed(mount({ vase: { ...bricks.shape.vase!, effect: "waben" } }).panel, "Keep the same size")).toBeDefined();
+    expect(switchNamed(mount({ vase: { ...bricks.shape.vase!, effect: "wisp" } }).panel, "Keep the same size")).toBeUndefined();
     // Rings run round the vase: nothing to lean.
     const rings = mount({ vase: { ...bricks.shape.vase!, effect: "ringe" } });
-    openTab(rings.panel, "Pattern");
     expect(rangeNamed(rings.panel, "Relief height")).toBeDefined();
     expect(rangeNamed(rings.panel, "Lean (°)")).toBeUndefined();
-  });
-
-  it("sets the pattern's height range with two handles, typed numbers or a quick choice; start never passes end", () => {
-    const plain = mount().shape;
-    const { panel, calls } = mount({ vase: { ...plain.vase!, effect: "waben" } });
-    openTab(panel, "Pattern");
-    const zone = panel.querySelector<HTMLElement>(".vase-zone")!;
-    expect(zone.querySelectorAll("input[type=range]")).toHaveLength(2);
-    act(() => buttonNamed(zone, "Rim and foot smooth")!.click());
-    expect(calls.updates.at(-1)?.vase?.zoneFrom).toBe(15);
-    expect(calls.updates.at(-1)?.vase?.zoneTo).toBe(85);
-    const [start, end] = [...zone.querySelectorAll<HTMLInputElement>(".vase-zone-number input")];
-    type(start, "30");
-    expect(calls.updates.at(-1)?.vase?.zoneFrom).toBe(30);
-    // An end typed below the start: start and end swap no further than to meet.
-    type(end, "-5");
-    expect(calls.updates.at(-1)?.vase?.zoneTo).toBe(0);
-    expect(calls.updates.at(-1)?.vase?.zoneFrom).toBe(0);
   });
 
   it("offers a smooth neck where a lid sits", () => {
     const plain = mount().shape;
     const { panel, calls } = mount({ vase: { ...plain.vase!, body: "hohl", effect: "waben", lidMode: "stuelp" } });
-    openTab(panel, "Pattern");
-    const smooth = [...panel.querySelectorAll<HTMLButtonElement>(".vase-neck-hint button")][0];
+    const smooth = panel.querySelector<HTMLButtonElement>(".vase-neck-hint button")!;
     expect(smooth.textContent).toBe("Keep the neck smooth (pattern up to 91 %)");
     act(() => smooth.click());
     expect(calls.updates.at(-1)?.vase?.zoneTo).toBe(91);
+    expect(mount({ vase: { ...plain.vase!, body: "hohl", effect: "waben", lidMode: "stuelp", zoneTo: 91 } }).panel.querySelector(".vase-neck-hint")).toBeNull();
   });
 
-  it("has the slicer's vase mode as a switch on the Print tab, with how the vase is drawn; a shade then stands on a base", () => {
-    const switchNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === name)?.querySelector("input");
+  it("has the slicer's vase mode as a switch, with how the vase is drawn", () => {
     const { panel, calls } = mount();
-    openTab(panel, "Print");
     // A new vase is for the vase mode, and drawn as it is printed.
     expect(switchNamed(panel, "Vase mode")?.checked).toBe(true);
     expect(switchNamed(panel, "Show as printed")?.checked).toBe(true);
-    expect([...panel.querySelectorAll(".vase-panel .cylinder-wrap-hint")].some((line) => line.textContent?.startsWith("The vase is a solid body, and the slicer prints a single wall of it in a spiral"))).toBe(true);
+    expect([...panel.querySelectorAll(".property-hint")].some((line) => line.textContent?.startsWith("The vase is a solid body, and the slicer prints a single wall of it in a spiral"))).toBe(true);
     expect(rangeNamed(panel, "Wall")).toBeUndefined();
     act(() => switchNamed(panel, "Show as printed")!.click());
     expect(calls.updates.at(-1)?.vase?.printView).toBe("nein");
@@ -460,25 +223,187 @@ describe("a vase in its settings", () => {
     expect(calls.updates.at(-1)?.vase?.body).toBe("hohl");
     // With a real wall: the wall's measures, and nothing about how it is drawn.
     const hollow = mount({ vase: { ...calls.updates.at(-1)!.vase! } });
-    openTab(hollow.panel, "Print");
     expect(switchNamed(hollow.panel, "Vase mode")?.checked).toBe(false);
     expect(switchNamed(hollow.panel, "Show as printed")).toBeUndefined();
     expect(rangeNamed(hollow.panel, "Wall")).toBeDefined();
-    // A hanging shade has a plate of its own, which needs a real wall: in vase mode it stands on a base instead.
-    const shade = mount({ vase: { ...hollow.shape.vase!, purpose: "lampe", lamp: "haengend", lampSpokes: 3 } });
-    openTab(shade.panel, "Print");
-    act(() => switchNamed(shade.panel, "Vase mode")!.click());
-    expect(shade.calls.updates.at(-1)?.vase).toMatchObject({ body: "voll", lamp: "sockel" });
-    const thin = mount({ vase: { ...shade.calls.updates.at(-1)!.vase! } });
-    openTab(thin.panel, "Form");
-    const block = thin.panel.querySelector<HTMLElement>(".vase-use")!;
-    expect([...selectNamed(block, "Lampshade")!.options].map((option) => option.textContent)).toEqual(["None", "Over an LED puck", "On a base", "On the wall"]);
-    expect(selectNamed(block, "Base form")).toBeDefined();
   });
 
-  it("rounds or chamfers the rim and the bottom edge on the Print tab, each with its size (Discussion #1965)", () => {
+  it("says at a glance how it prints", () => {
+    const plain = mount().shape;
+    const { panel } = mount({ vase: { ...plain.vase!, effect: "blaetter", printFriendly: "nein", body: "hohl", reliefDepth: 2.4 } });
+    if (!panel.querySelector(".vase-print-report")) act(() => header(panel, "Print").click());
+    expect(panel.querySelector(".vase-print-verdict")?.textContent).toBe("Supports recommended");
+    expect(panel.querySelector(".vase-print-disclaimer")?.textContent).toBe("A guide, not a guarantee: material, layer height and slicer decide as well.");
+  }, 60000);
+
+  it("says what the body is for - a vase, a plant pot or a lampshade - and gives a plant pot its own body shapes", () => {
+    const { panel, calls } = mount();
+    const use = (target: HTMLElement, name: string) => [...target.querySelectorAll<HTMLButtonElement>(".gear-type-property[aria-label='Use'] button")].find((entry) => entry.textContent === name)!;
+    expect([...panel.querySelectorAll(".gear-type-property[aria-label='Use'] button")].map((entry) => entry.textContent)).toEqual(["Vase", "Plant pot", "Lampshade"]);
+    expect(use(panel, "Vase").getAttribute("aria-pressed")).toBe("true");
+    expect(headers(panel)).not.toContain("Plant pot");
+    // A plant pot: hollow, drain holes and a saucer, a pot's form, and the size a pot has.
+    act(() => use(panel, "Plant pot").click());
+    const pot = calls.updates.at(-1)!;
+    expect(pot.vase).toMatchObject({ purpose: "topf", body: "hohl", lamp: "keine", drainHoles: 3, saucerMode: "schale", profile: "topfKlassik" });
+    expect(pot.height).toBe(120);
+    expect(Math.max(pot.width!, pot.depth!)).toBeCloseTo(140, 0);
+    const planter = mount({ ...pot });
+    expect(use(planter.panel, "Plant pot").getAttribute("aria-pressed")).toBe("true");
+    expect([...selectNamed(planter.panel, "Body form")!.options].map((option) => option.value)).toEqual(["zylinder", "trichter", "gezeichnet", "topfKlassik", "topfKuebel", "topfSchale"]);
+    expect(headers(planter.panel)).toContain("Plant pot");
+    // Back to a vase: a vase's form; a size one has set oneself is kept.
+    act(() => use(planter.panel, "Vase").click());
+    const back = planter.calls.updates.at(-1)!;
+    expect(back.vase).toMatchObject({ purpose: "vase", profile: "flasche" });
+    expect(back.height).toBeUndefined();
+  });
+
+  it("sets the drain holes in detail: a middle hole of its own size, the circle and start angle of the holes around (Discussion #2402)", () => {
+    const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", drainHoles: 5, saucerMode: "keine" };
+    const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
+    const card = (target: HTMLElement) => header(target, "Plant pot").closest<HTMLElement>(".property-card")!;
+    // A middle hole and four around it; all five fit, and the card says so.
+    const middle = switchNamed(card(panel), "Include center hole")!;
+    expect(middle.checked).toBe(true);
+    expect(card(panel).textContent).toContain("Drain holes in the bottom: 5");
+    for (const name of ["Center hole diameter", "Holes around", "Diameter of the holes around", "Outer hole center diameter", "Start angle", "Slope to the holes"]) expect(rangeNamed(card(panel), name), name).toBeDefined();
+    expect(rangeNamed(card(panel), "Holes around")!.querySelector<HTMLInputElement>("input[type=range]")!.value).toBe("4");
+    // Without the middle hole the four around stay four.
+    act(() => middle.click());
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "nein", drainHoles: 4 });
+    const plain = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainCenter: "nein", drainHoles: 4 } });
+    expect(rangeNamed(card(plain.panel), "Center hole diameter")).toBeUndefined();
+    act(() => switchNamed(card(plain.panel), "Include center hole")!.click());
+    expect(plain.calls.updates.at(-1)?.vase).toMatchObject({ drainCenter: "ja", drainHoles: 5 });
+    // Only the middle hole: nothing to set for holes around it.
+    const single = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 1 } });
+    expect(rangeNamed(card(single.panel), "Outer hole center diameter")).toBeUndefined();
+    expect(rangeNamed(card(single.panel), "Center hole diameter")).toBeDefined();
+  });
+
+  it("gives a plant pot a card of its own: drainage, saucer, inner pot and wall mount, and puts the parts together", () => {
+    const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", drainHoles: 3, saucerMode: "schale" };
+    const { panel, calls } = mount({ vase: { ...normalizeVaseSettings({}), ...pot } });
+    const card = (target: HTMLElement) => header(target, "Plant pot").closest<HTMLElement>(".property-card")!;
+    // The drain holes are switched on and off; how many and how wide is set beside the switch.
+    const holes = switchNamed(card(panel), "Drain holes")!;
+    expect(holes.checked).toBe(true);
+    expect(rangeNamed(card(panel), "Holes around")).toBeDefined();
+    expect(rangeNamed(card(panel), "Diameter of the holes around")).toBeDefined();
+    act(() => holes.click());
+    expect(calls.updates.at(-1)?.vase?.drainHoles).toBe(0);
+    const tight = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 0 } });
+    expect(rangeNamed(card(tight.panel), "Holes around")).toBeUndefined();
+    act(() => switchNamed(card(tight.panel), "Drain holes")!.click());
+    expect(tight.calls.updates.at(-1)?.vase?.drainHoles).toBe(3);
+    // The saucer: a dish (a plate, or hugging the pot; with a slanted rim), a bowl docked under the pot, or hidden.
+    expect([...selectNamed(card(panel), "Saucer")!.options].map((option) => option.textContent)).toEqual(["None", "Bowl", "Docked under the pot", "Hidden in the foot"]);
+    expect([...selectNamed(card(panel), "Dish form")!.options].map((option) => option.textContent)).toEqual(["Plate", "Hugging the pot"]);
+    for (const name of ["Saucer height", "Slanted rim", "Gap to the pot", "Saucer wall"]) expect(rangeNamed(card(panel), name), name).toBeDefined();
+    choose(selectNamed(card(panel), "Dish form")!, "huelle");
+    expect(calls.updates.at(-1)?.vase?.saucerForm).toBe("huelle");
+    choose(selectNamed(card(panel), "Saucer")!, "andock");
+    expect(calls.updates.at(-1)?.vase?.saucerMode).toBe("andock");
+    const docked = mount({ vase: { ...normalizeVaseSettings({}), ...pot, saucerMode: "andock", saucerHold: "magnet" } });
+    expect([...selectNamed(card(docked.panel), "Held by")!.options].map((option) => option.textContent)).toEqual(["Pins", "Magnets"]);
+    for (const name of ["Saucer height", "Magnet Ø", "Magnet height"]) expect(rangeNamed(card(docked.panel), name), name).toBeDefined();
+    expect(rangeNamed(card(docked.panel), "Slanted rim")).toBeUndefined();
+    // The inner pot and the wall mount.
+    expect([...selectNamed(card(panel), "Inner pot")!.options].map((option) => option.textContent)).toEqual(["None", "Plant insert", "Self-watering", "Flower frog", "Water tube"]);
+    choose(selectNamed(card(panel), "Inner pot")!, "pflanze");
+    expect(calls.updates.at(-1)?.vase?.insertMode).toBe("pflanze");
+    expect([...selectNamed(card(panel), "Wall mount")!.options].map((option) => option.textContent)).toEqual(["None", "Wall rail"]);
+    expect(rangeNamed(card(panel), "Screw hole Ø")).toBeUndefined();
+    choose(selectNamed(card(panel), "Wall mount")!, "schiene");
+    expect(calls.updates.at(-1)?.vase?.wallMount).toBe("schiene");
+    const hung = mount({ vase: { ...normalizeVaseSettings({}), ...pot, wallMount: "schiene" } });
+    expect(rangeNamed(card(hung.panel), "Screw hole Ø")).toBeDefined();
+    // The parts laid out for printing, or put together round the pot to look at how they fit.
+    act(() => buttonNamed(card(hung.panel), "Lay out accessories")!.click());
+    expect(hung.calls.accessories).toBe(1);
+    const assemble = buttonNamed(card(hung.panel), "Show assembled")!;
+    expect(assemble.getAttribute("aria-pressed")).toBe("false");
+    act(() => assemble.click());
+    expect(hung.calls.assembled).toBe(1);
+    // While they are put together the button is pressed in, a line says they are for looking only, and the check's
+    // findings follow: a green line when nothing collides, else a line for every collision.
+    const fits = mount({ vaseAssembled: 4.5, vase: { ...normalizeVaseSettings({}), ...pot } }, []);
+    expect(buttonNamed(card(fits.panel), "Show assembled")!.getAttribute("aria-pressed")).toBe("true");
+    expect([...card(fits.panel).querySelectorAll(".cylinder-wrap-hint")].some((line) => line.textContent === "Assembled, for looking only: the parts sit inside one another. To print, lay them out again with the button below.")).toBe(true);
+    expect([...card(fits.panel).querySelectorAll(".vase-assembly-report p")].map((line) => [line.textContent, line.classList.contains("fine")])).toEqual([["Checked: no collisions.", true]]);
+    const clash = mount({ vaseAssembled: 4.5, vase: { ...normalizeVaseSettings({}), ...pot } }, ["Collision: Plant insert and Lid run into each other."]);
+    expect([...card(clash.panel).querySelectorAll(".vase-assembly-report p")].map((line) => [line.textContent, line.classList.contains("supports")])).toEqual([["Collision: Plant insert and Lid run into each other.", true]]);
+    // Laid out for printing again, the report is gone.
+    expect(mount({ vase: { ...normalizeVaseSettings({}), ...pot } }, ["Collision: Plant insert and Lid run into each other."]).panel.querySelector(".vase-assembly-report")).toBeNull();
+    // A pot without a saucer, an inner pot or a holder has nothing to put together.
+    expect(buttonNamed(card(mount({ vase: { ...normalizeVaseSettings({}), ...pot, saucerMode: "keine" } }).panel), "Show assembled")).toBeUndefined();
+    // A vase keeps saucer, insert and wall mount with its accessories, and can be put together there too.
+    const vase = mount({ vase: { ...normalizeVaseSettings({}), body: "hohl" } });
+    expect(headers(vase.panel)).not.toContain("Plant pot");
+    const opened = !selectNamed(vase.panel, "Saucer");
+    if (opened) act(() => header(vase.panel, "Accessories").click());
+    expect(selectNamed(vase.panel, "Saucer")).toBeDefined();
+    expect(selectNamed(vase.panel, "Insert")).toBeDefined();
+    expect(selectNamed(vase.panel, "Wall mount")).toBeDefined();
+    act(() => buttonNamed(vase.panel, "Show assembled")!.click());
+    expect(vase.calls.assembled).toBe(1);
+    // (The card is left as it was found: cards remember whether they are open.)
+    if (opened) act(() => header(vase.panel, "Accessories").click());
+  });
+
+  it("gives a lampshade its forms and a card of its own: socket, carrier, bulb check, base and wall light", () => {
+    const { panel, calls } = mount();
+    const use = (target: HTMLElement, name: string) => [...target.querySelectorAll<HTMLButtonElement>(".gear-type-property[aria-label='Use'] button")].find((entry) => entry.textContent === name)!;
+    // A lampshade: hollow, hanging, with a carrier of three spokes, a lampshade's form, and the size a shade has.
+    act(() => use(panel, "Lampshade").click());
+    const lamp = calls.updates.at(-1)!;
+    expect(lamp.vase).toMatchObject({ purpose: "lampe", body: "hohl", lamp: "haengend", lampSpokes: 3, profile: "schirmKegel", wall: 1.2 });
+    expect(lamp.height).toBe(160);
+    expect(Math.max(lamp.width!, lamp.depth!)).toBeCloseTo(180, 0);
+    const shade = mount({ ...lamp });
+    const card = (target: HTMLElement) => header(target, "Lampshade").closest<HTMLElement>(".property-card")!;
+    expect([...selectNamed(shade.panel, "Body form")!.options].map((option) => option.textContent)).toEqual(["Cylinder", "Drawn", "Cone", "Bell", "Dome", "Lantern", "Drum"]);
+    // The socket and its carrier on the lampshade's card, not under bottom and wall.
+    expect(selectNamed(card(shade.panel), "Lampshade")?.value).toBe("haengend");
+    expect(selectNamed(card(shade.panel), "Socket")).toBeDefined();
+    for (const name of ["Spokes", "Ring width", "Spoke width"]) expect(rangeNamed(card(shade.panel), name), name).toBeDefined();
+    // The bulb the print check holds against the shade: common ones, or one's own measures.
+    const bulb = selectNamed(card(shade.panel), "Check the bulb")!;
+    expect([...bulb.options].map((option) => option.textContent)).toEqual(["Do not check", "Bulb A60 (Ø 60 mm)", "Drop G45 (Ø 45 mm)", "Candle C35 (Ø 35 mm)", "Globe G95 (Ø 95 mm)", "Globe G125 (Ø 125 mm)", "Own size"]);
+    expect(rangeNamed(card(shade.panel), "Bulb diameter")).toBeUndefined();
+    choose(bulb, "g95");
+    expect(shade.calls.updates.at(-1)?.vase).toMatchObject({ lampBulb: "g95", lampBulbDiameter: 95, lampBulbLength: 140 });
+    // A shade on a base: the base's form and size, its light, the cable's slot, and a button that lays the base out.
+    choose(selectNamed(card(shade.panel), "Lampshade")!, "sockel");
+    expect(shade.calls.updates.at(-1)?.vase?.lamp).toBe("sockel");
+    const standing = mount({ ...lamp, vase: { ...lamp.vase!, lamp: "sockel" } });
+    expect([...selectNamed(card(standing.panel), "Base form")!.options].map((option) => option.textContent)).toEqual(["Belly", "Cylinder", "Cone", "Goblet", "Bell", "Step"]);
+    expect([...selectNamed(card(standing.panel), "Light")!.options].map((option) => option.textContent)).toEqual(["LED disc", "Screw socket"]);
+    for (const name of ["Base height", "Foot width (%)", "Grooves on the base", "LED disc Ø", "LED disc height"]) expect(rangeNamed(card(standing.panel), name), name).toBeDefined();
+    expect(rangeNamed(card(standing.panel), "Spokes")).toBeUndefined();
+    choose(selectNamed(card(standing.panel), "Light")!, "fassung");
+    expect(standing.calls.updates.at(-1)?.vase?.lampBaseLight).toBe("fassung");
+    act(() => buttonNamed(card(standing.panel), "Lay out the base")!.click());
+    expect(standing.calls.accessories).toBe(1);
+    act(() => buttonNamed(card(standing.panel), "Show assembled")!.click());
+    expect(standing.calls.assembled).toBe(1);
+    // A shade for the wall: the screws of its back plate, and a button that lays the plate out.
+    const wall = mount({ ...lamp, vase: { ...lamp.vase!, lamp: "wand" } });
+    expect(rangeNamed(card(wall.panel), "Screw hole Ø")).toBeDefined();
+    expect(rangeNamed(card(wall.panel), "Spokes")).toBeUndefined();
+    act(() => buttonNamed(card(wall.panel), "Lay out the wall plate")!.click());
+    expect(wall.calls.accessories).toBe(1);
+    // A hanging shade has a plate of its own, which needs a real wall: in vase mode it stands on a base instead, and
+    // only the shades without a plate of their own are offered.
+    act(() => switchNamed(shade.panel, "Vase mode")!.click());
+    expect(shade.calls.updates.at(-1)?.vase).toMatchObject({ body: "voll", lamp: "sockel" });
+    const thin = mount({ ...lamp, vase: { ...shade.calls.updates.at(-1)!.vase! } });
+    expect([...selectNamed(card(thin.panel), "Lampshade")!.options].map((option) => option.textContent)).toEqual(["None", "Over an LED puck", "On a base", "On the wall"]);
+  });
+
+  it("rounds or chamfers the rim and the bottom edge, each with its size (Discussion #1965)", () => {
     const { panel, calls, shape } = mount();
-    openTab(panel, "Print");
     expect(selectNamed(panel, "Rim edge")?.value).toBe("gerade");
     expect(selectNamed(panel, "Bottom edge")?.value).toBe("gerade");
     expect(rangeNamed(panel, "Edge size")).toBeUndefined();
@@ -486,57 +411,32 @@ describe("a vase in its settings", () => {
     expect(calls.updates.at(-1)?.vase?.rimEdge).toBe("rund");
     // The size shows once an edge is round or chamfered.
     const round = mount({ vase: { ...calls.updates.at(-1)!.vase! } });
-    openTab(round.panel, "Print");
     expect(rangeNamed(round.panel, "Edge size")).toBeDefined();
     choose(selectNamed(round.panel, "Bottom edge")!, "fase");
     expect(round.calls.updates.at(-1)?.vase).toMatchObject({ rimEdge: "rund", baseEdge: "fase" });
     // A rim that carries a lid stays square, and facets keep both edges straight: the rows go.
     const lidded = mount({ vase: { ...shape.vase!, body: "hohl", lidMode: "schraube" } });
-    openTab(lidded.panel, "Print");
     expect(selectNamed(lidded.panel, "Rim edge")).toBeUndefined();
     expect(selectNamed(lidded.panel, "Bottom edge")).toBeDefined();
     const facets = mount({ vase: { ...shape.vase!, effect: "lowpoly" } });
-    openTab(facets.panel, "Print");
     expect(selectNamed(facets.panel, "Rim edge")).toBeUndefined();
     expect(selectNamed(facets.panel, "Bottom edge")).toBeUndefined();
   });
 
-  it("shows how it prints on the Print tab, and the pattern tab leads there", () => {
-    const plain = mount().shape;
-    const { panel } = mount({ vase: { ...plain.vase!, effect: "blaetter", printFriendly: "nein", body: "hohl", reliefDepth: 2.4 } });
-    openTab(panel, "Pattern");
-    const badge = panel.querySelector<HTMLButtonElement>(".vase-print-badge")!;
-    expect(badge.textContent).toBe("Supports recommended");
-    act(() => badge.click());
-    expect(tab(panel, "Print").getAttribute("aria-selected")).toBe("true");
-    expect(panel.querySelector(".vase-print-verdict")?.textContent).toBe("Supports recommended");
-    expect(selectNamed(panel, "Material")?.value).toBe("pla");
-  });
-
-  it("lays its accessories out from their section on the Print tab", () => {
+  it("lays its accessories out from their card", () => {
     const { panel, calls } = mount();
-    openTab(panel, "Print");
-    openSection(panel, "Accessories");
-    act(() => buttonNamed(panel, "Lay out accessories")!.click());
+    act(() => header(panel, "Accessories").click());
+    const button = [...panel.querySelectorAll<HTMLButtonElement>("button")].find((entry) => entry.textContent === "Lay out accessories")!;
+    act(() => button.click());
     expect(calls.accessories).toBe(1);
-  });
-
-  it("offers a stopper with its length and an O-ring groove", () => {
-    const plain = mount().shape;
-    const { panel } = mount({ vase: { ...plain.vase!, body: "hohl", lidMode: "stopfen" } });
-    openTab(panel, "Print");
-    openSection(panel, "Accessories");
-    expect(selectNamed(panel, "Lid")?.value).toBe("stopfen");
-    expect(rangeNamed(panel, "Plug length")).toBeDefined();
-    expect([...panel.querySelectorAll("label.check-property")].some((row) => row.textContent === "Groove for an O-ring")).toBe(true);
   });
 
   it("fills the teapot lid's height and the joint up to the vase's height, whichever is typed", () => {
     const plain = mount().shape;
     const teapot = (lidHeight: number) => {
       const opened = mount({ height: 140, vase: { ...plain.vase!, body: "hohl", lidMode: "kanne", lidHeight } });
-      openTab(opened.panel, "Print");
-      openSection(opened.panel, "Accessories");
+      // The card stays open once opened.
+      if (!rangeNamed(opened.panel, "Lid height")) act(() => header(opened.panel, "Accessories").click());
       const field = (name: string) => rangeNamed(opened.panel, name)!.querySelector<HTMLInputElement>("input[type=text]")!;
       return { ...opened, lid: field("Lid height"), joint: field("Body up to · lid from") };
     };

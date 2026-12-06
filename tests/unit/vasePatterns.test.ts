@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildVase, normalizeParams, vaseChecks, vaseShape, lidSafeZoneTo } from "@/lib/vase/vase-geometry.mjs";
-import { buildParts } from "@/lib/vase/vase-parts.mjs";
 import { LEAF_SHAPES, PATTERNS, leafHeight, normalizeLeafPoints, patternHeight, patternPreview, reliefField } from "@/lib/vase/vase-patterns.mjs";
 
 /*
@@ -293,38 +292,5 @@ describe("print checks of a relief", () => {
     expect(into.some((note: string) => note.startsWith("Das Muster reicht bis in den Hals"))).toBe(true);
     const clear = vaseChecks({ body: "hohl", effect: "waben", lidMode: "stuelp", zoneTo: safe });
     expect(clear.some((note: string) => note.startsWith("Das Muster reicht bis in den Hals"))).toBe(false);
-  });
-});
-
-describe("the stopper", () => {
-  it("is a closed plug that fits the neck with the fit, tapering down, with an O-ring groove if wanted", () => {
-    const plain = buildParts({ profile: "flasche", body: "hohl", lidMode: "stopfen" });
-    const ring = buildParts({ profile: "flasche", body: "hohl", lidMode: "stopfen", stopperRing: "ja" });
-    const stopper = plain.parts.find((part) => part.id === "deckel")!;
-    const ringed = ring.parts.find((part) => part.id === "deckel")!;
-    expect(openEdges(stopper.mesh)).toBe(0);
-    expect(openEdges(ringed.mesh)).toBe(0);
-    expect(ringed.mesh.indices.length).toBeGreaterThan(stopper.mesh.indices.length);
-    // At the rim the plug is the neck's narrowest opening less the fit.
-    const shape = vaseShape({ profile: "flasche", body: "hohl" });
-    let neck = Infinity;
-    for (let i = 0; i <= 12; i += 1) for (let k = 0; k < 360; k += 1) neck = Math.min(neck, shape.innerAt((2 * Math.PI * k) / 360, 180 - 12 + i));
-    const H = 180;
-    let top = 0;
-    let low = Infinity;
-    for (let i = 0; i < stopper.mesh.vertices.length; i += 3) {
-      const z = stopper.mesh.vertices[i + 2];
-      const r = Math.hypot(stopper.mesh.vertices[i], stopper.mesh.vertices[i + 1]);
-      if (Math.abs(z - H) < 1e-6 && r < neck) top = Math.max(top, r);
-      if (Math.abs(z - (H - 12)) < 1e-6 && r > 0) low = Math.min(low, r);
-    }
-    expect(top).toBeCloseTo(neck - 0.35, 0);
-    expect(low).toBeLessThan(top);
-  });
-
-  it("needs a hollow vase", () => {
-    const solid = buildParts({ profile: "flasche", body: "voll", lidMode: "stopfen" });
-    expect(solid.parts.some((part) => part.id === "deckel")).toBe(false);
-    expect(solid.notes.some((note) => note.startsWith("Ein Steckstopfen braucht"))).toBe(true);
   });
 });
