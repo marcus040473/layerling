@@ -3486,6 +3486,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Полая труба (для дыма)",
   "archPart.smokeDia": "Ширина дымохода",
   "archPart.text": "Текст на вывеске",
+  "archPart.signBothSides": "Текст с обеих сторон",
+  "archPart.signBothSidesHint": "Две половины, склеенные спинками; для печати они лежат рядом.",
   "archPart.roofAngle": "Уклон крыши",
   "archPart.wall": "Толщина стены (для выреза)",
   "archPart.clearance": "Зазор для клея",

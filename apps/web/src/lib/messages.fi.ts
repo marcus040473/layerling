@@ -3474,6 +3474,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Ontto savupiippu (savulle)",
   "archPart.smokeDia": "Savuhormin leveys",
   "archPart.text": "Kyltin teksti",
+  "archPart.signBothSides": "Teksti molemmilla puolilla",
+  "archPart.signBothSidesHint": "Kaksi puoliskoa liimataan selät vastakkain; tulostettaessa ne ovat vierekkäin.",
   "archPart.roofAngle": "Katon kaltevuus",
   "archPart.wall": "Seinän paksuus (aukkoa varten)",
   "archPart.clearance": "Liimarako",

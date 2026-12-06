@@ -3491,6 +3491,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "archPart.hollow": "Holle schoorsteen (voor rook)",
   "archPart.smokeDia": "Breedte van het rookkanaal",
   "archPart.text": "Tekst op het bord",
+  "archPart.signBothSides": "Tekst aan beide kanten",
+  "archPart.signBothSidesHint": "Twee helften rug aan rug gelijmd; om te printen liggen ze naast elkaar.",
   "archPart.roofAngle": "Dakhelling",
   "archPart.wall": "Wanddikte (voor de uitsparing)",
   "archPart.clearance": "Lijmspleet",

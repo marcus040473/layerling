@@ -3490,6 +3490,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "archPart.hollow": "Kamin hohl (für Rauch)",
   "archPart.smokeDia": "Breite des Rauchrohrs",
   "archPart.text": "Text auf dem Schild",
+  "archPart.signBothSides": "Text auf beiden Seiten",
+  "archPart.signBothSidesHint": "Zwei Hälften, Rücken an Rücken geklebt; zum Drucken liegen sie nebeneinander.",
   "archPart.roofAngle": "Dachneigung",
   "archPart.wall": "Wandstärke (für die Aussparung)",
   "archPart.clearance": "Klebespalt",

@@ -415,6 +415,7 @@ export const shapeSettingSchema = {
   archPartHollow: { type: "boolean", description: "Chimney only: hollow, with a flue for a smoke generator; its cutout then runs down through the roof." },
   archPartSmokeDia: { type: "number", description: "Hollow chimney only: the flue's width in mm (3.5 to 10, default 5)." },
   archPartText: { type: "string", description: "Sign only: its text, at most 24 characters, in raised block letters (A to Z, 0 to 9, - . &, Ä Ö Ü)." },
+  archPartSignBothSides: { type: "boolean", description: "Hanging sign only (nasenschild_wappen, nasenschild_zunft, western_haengeschild): true puts its text on both sides, readable from either side. The sign is then two halves glued back to back, the second the mirror image of the first with its letters reading the right way; in the print pose (archPartPose print) the two halves lie side by side on the bed, each flat on its back with its letters up, to be printed and glued together (default false: text on one side)." },
   archPartRoofAngle: { type: "number", description: "Dormer or roof chimney only: the roof's pitch in degrees (25 to 58), so its underside fits the roof." },
   archPartWall: { type: "number", description: "Building part only: how thick the wall or roof is, in mm (0.8 to 30): how deep its cutout reaches." },
   archPartClearance: { type: "number", description: "Building part only: the glue gap in mm (0 to 2, default 0.2) around it: a wall's texture is kept away from under it by that much more." },

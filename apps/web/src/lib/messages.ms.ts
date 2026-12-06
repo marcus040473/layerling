@@ -3474,6 +3474,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Cerobong berongga (untuk asap)",
   "archPart.smokeDia": "Lebar serombong",
   "archPart.text": "Teks papan tanda",
+  "archPart.signBothSides": "Teks pada kedua-dua belah",
+  "archPart.signBothSidesHint": "Dua bahagian dilekatkan belakang ke belakang; untuk dicetak ia diletakkan bersebelahan.",
   "archPart.roofAngle": "Kecerunan bumbung",
   "archPart.wall": "Ketebalan dinding (untuk potongan)",
   "archPart.clearance": "Celah gam",

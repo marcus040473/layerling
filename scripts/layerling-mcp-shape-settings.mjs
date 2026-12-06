@@ -262,6 +262,7 @@ export const settingKinds = {
   archPartHollow: ["archPart"],
   archPartSmokeDia: ["archPart"],
   archPartText: ["archPart"],
+  archPartSignBothSides: ["archPart"],
   archPartRoofAngle: ["archPart"],
   archPartWall: ["archPart"],
   archPartClearance: ["archPart"],

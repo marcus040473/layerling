@@ -3480,6 +3480,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Üreges kémény (füsthöz)",
   "archPart.smokeDia": "Füstcső szélessége",
   "archPart.text": "Tábla szövege",
+  "archPart.signBothSides": "Felirat mindkét oldalon",
+  "archPart.signBothSidesHint": "Két fél, háttal egymásnak ragasztva; nyomtatáshoz egymás mellett fekszenek.",
   "archPart.roofAngle": "Tetőhajlás",
   "archPart.wall": "Falvastagság (a kivágáshoz)",
   "archPart.clearance": "Ragasztási hézag",

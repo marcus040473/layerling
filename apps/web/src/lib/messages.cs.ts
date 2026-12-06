@@ -3588,6 +3588,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "archPart.hollow": "Dutý komín (na kouř)",
   "archPart.smokeDia": "Šířka kouřovodu",
   "archPart.text": "Text na štítu",
+  "archPart.signBothSides": "Text na obou stranách",
+  "archPart.signBothSidesHint": "Dvě poloviny slepené zády k sobě; k tisku leží vedle sebe.",
   "archPart.roofAngle": "Sklon střechy",
   "archPart.wall": "Tloušťka stěny (pro výřez)",
   "archPart.clearance": "Mezera na lepidlo",

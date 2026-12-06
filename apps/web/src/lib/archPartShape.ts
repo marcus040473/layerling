@@ -28,7 +28,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  *   front down the slope; and a wall part lies on the plate as it prints, flat and without supports.
  * - "print": as the generator lays it for printing where that differs from its back (a hanging sign on its side, a roof
  *   chimney upside down on its cap, the cottage's outside chimney upright on its foot); for every other part it is the
- *   mount pose.
+ *   mount pose. A hanging sign with its text on both sides (archPartSignBothSides) is two halves glued back to back: in
+ *   the mount pose as it hangs, in the print pose its two halves side by side, each on its back with its letters up.
  *
  * With the wall: the part is glued on, the wall stays whole. Two things join it to the house:
  * - A wall or roof with a surface texture (bricks, stones, boards, half-timbering) keeps the texture away from under
@@ -110,6 +111,7 @@ export type ArchPartFields = Pick<
   | "archPartHollow"
   | "archPartSmokeDia"
   | "archPartText"
+  | "archPartSignBothSides"
   | "archPartRoofAngle"
   | "archPartWall"
   | "archPartClearance"
@@ -130,6 +132,7 @@ export const ARCH_PART_FIELD_KEYS = [
   "archPartHollow",
   "archPartSmokeDia",
   "archPartText",
+  "archPartSignBothSides",
   "archPartRoofAngle",
   "archPartWall",
   "archPartClearance",
@@ -171,6 +174,8 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
     chimneyHollow: fields.archPartHollow !== false,
     smokeDia: clampTo(fields.archPartSmokeDia, ARCH_PART_LIMITS.smokeDia, ARCH_PART_DEFAULTS.smokeDia),
     signText: normalizeArchPartText(fields.archPartText) ?? model.defaultText,
+    // Only a hanging sign has two sides to letter; for any other part the switch is ignored (and not in the cache key).
+    signBothSides: model.mount === "wallSign" && fields.archPartSignBothSides === true,
     roofAngle: clampTo(fields.archPartRoofAngle, ARCH_PART_LIMITS.roofAngle, d.roofAngle),
     clearance: clampTo(fields.archPartClearance, ARCH_PART_LIMITS.clearance, ARCH_PART_DEFAULTS.clearance),
     brickDepth: ARCH_PART_DEFAULTS.brickDepth,
@@ -187,6 +192,8 @@ export function archPartOffers(model: ArchPartModel) {
     lightHole: Boolean(model.hasGlass),
     chimney: Boolean(model.isChimney),
     text: Boolean(model.hasSign),
+    /** A hanging sign: its text on both sides, two halves glued back to back (Discussion #2477). */
+    bothSides: model.mount === "wallSign",
     roof: model.mount === "roof",
     /** A cutout to make: a light behind its panes, an opening under a dormer, or a flue down through the roof. */
     cutout: Boolean(model.hasGlass) || model.mount === "roof",

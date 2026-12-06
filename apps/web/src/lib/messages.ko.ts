@@ -3474,6 +3474,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "속이 빈 굴뚝(연기용)",
   "archPart.smokeDia": "연도 너비",
   "archPart.text": "간판 문구",
+  "archPart.signBothSides": "양면에 글자",
+  "archPart.signBothSidesHint": "두 반쪽을 등을 맞대어 붙입니다. 인쇄할 때는 나란히 놓입니다.",
   "archPart.roofAngle": "지붕 경사",
   "archPart.wall": "벽 두께(절개부용)",
   "archPart.clearance": "접착 간격",

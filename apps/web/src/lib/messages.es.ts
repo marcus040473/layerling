@@ -3570,6 +3570,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Chimenea hueca (para el humo)",
   "archPart.smokeDia": "Ancho del conducto",
   "archPart.text": "Texto del letrero",
+  "archPart.signBothSides": "Texto por ambos lados",
+  "archPart.signBothSidesHint": "Dos mitades pegadas espalda con espalda; para imprimir se colocan una junto a otra.",
   "archPart.roofAngle": "Inclinación del tejado",
   "archPart.wall": "Grosor de la pared (para el hueco)",
   "archPart.clearance": "Holgura para el pegamento",

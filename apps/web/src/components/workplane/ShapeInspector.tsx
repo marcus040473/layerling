@@ -1340,6 +1340,15 @@ function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
       maxLength: ARCH_PART_MAX_TEXT,
       onChange: (value: string) => set({ archPartText: value }),
     }] : []),
+    // A hanging sign's text on both sides (Discussion #2477): off is the field left out, as in projects from before.
+    ...(offers.bothSides ? [{
+      type: "toggle" as const,
+      id: "archPartSignBothSides",
+      label: t("archPart.signBothSides"),
+      value: params.signBothSides === true,
+      hint: t("archPart.signBothSidesHint"),
+      onChange: (next: boolean) => set({ archPartSignBothSides: next ? true : undefined }),
+    }] : []),
     ...(offers.glass ? [toggle("archPartOpenPanes", t("archPart.openPanes"), params.windowEmpty)] : []),
     ...(offers.lightHole ? [toggle("archPartLightHole", t("archPart.lightHole"), params.lightHole)] : []),
     ...(offers.chimney ? [toggle("archPartHollow", t("archPart.hollow"), params.chimneyHollow)] : []),

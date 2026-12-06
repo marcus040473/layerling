@@ -1074,6 +1074,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartHollow === b.archPartHollow &&
     a.archPartSmokeDia === b.archPartSmokeDia &&
     a.archPartText === b.archPartText &&
+    a.archPartSignBothSides === b.archPartSignBothSides &&
     a.archPartRoofAngle === b.archPartRoofAngle &&
     a.archPartWall === b.archPartWall &&
     a.archPartClearance === b.archPartClearance &&

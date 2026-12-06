@@ -3562,6 +3562,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Ihålig skorsten (för rök)",
   "archPart.smokeDia": "Rökkanalens bredd",
   "archPart.text": "Text på skylten",
+  "archPart.signBothSides": "Text på båda sidor",
+  "archPart.signBothSidesHint": "Två halvor limmade rygg mot rygg; vid utskrift ligger de bredvid varandra.",
   "archPart.roofAngle": "Taklutning",
   "archPart.wall": "Väggtjocklek (för urtaget)",
   "archPart.clearance": "Limspalt",

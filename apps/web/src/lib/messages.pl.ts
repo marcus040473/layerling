@@ -3456,6 +3456,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "archPart.hollow": "Pusty komin (na dym)",
   "archPart.smokeDia": "Szerokość przewodu dymowego",
   "archPart.text": "Tekst na szyldzie",
+  "archPart.signBothSides": "Napis po obu stronach",
+  "archPart.signBothSidesHint": "Dwie połówki sklejone tyłami; do druku leżą obok siebie.",
   "archPart.roofAngle": "Nachylenie dachu",
   "archPart.wall": "Grubość ściany (dla wycięcia)",
   "archPart.clearance": "Szczelina na klej",

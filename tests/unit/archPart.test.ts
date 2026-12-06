@@ -7,6 +7,7 @@ import {
   archPartModelText,
   archPartNaturalSize,
   archPartOffers,
+  archPartBuild,
   archPartOutlines,
   archPartParams,
   archPartPieceCount,
@@ -14,7 +15,7 @@ import {
   archPartTriangles,
   unionArchPartShells,
 } from "@/lib/archPartShape";
-import { buildScene, COL } from "@/lib/archParts/engine";
+import { buildScene, COL, computeBounds, orientPartForPrintBed, SIGN_HALVES_GAP, type MeshBuilder } from "@/lib/archParts/engine";
 import {
   archPartCutoutShape,
   archPartModelPatch,
@@ -122,6 +123,43 @@ function bayWindow(panes: number, windowEmpty: boolean) {
   const barW = Math.max(0.75, Math.max(1.4, Math.min(params.w, params.h) * 0.1) * 0.42);
   const crossBars = solids.filter((entry) => entry.frame && Math.abs(entry.height - barW) < 1e-3);
   return { solids, crossBars, frameCount: solids.filter((entry) => entry.frame).length };
+}
+
+const HANGING_SIGNS = ["nasenschild_wappen", "nasenschild_zunft", "western_haengeschild"] as const;
+
+/** A hanging sign built by the generator with this text, on one side or on both. */
+function hangingSign(id: string, signText: string, signBothSides: boolean) {
+  const model = ARCH_PART_MODELS.find((entry) => entry.id === id)!;
+  const params = { ...archPartParams({ archPartModel: id }), signText, signBothSides };
+  return { model, params, part: buildScene(model, params, true, false).part };
+}
+
+/** Each closed piece's signed volume (positive: it faces outward), from a builder's triangles. */
+function pieceVolumes(mb: MeshBuilder) {
+  const volumes = new Map<number, number>();
+  mb.stlTris.forEach((t, index) => {
+    const piece = mb.stlPieces[index];
+    const v = (t[0] * (t[4] * t[8] - t[5] * t[7]) - t[1] * (t[3] * t[8] - t[5] * t[6]) + t[2] * (t[3] * t[7] - t[4] * t[6])) / 6;
+    volumes.set(piece, (volumes.get(piece) ?? 0) + v);
+  });
+  return volumes;
+}
+
+/** The points some triangles have corners at, moved by `map`, as sorted keys to compare (each once: shapes the same but triangulated otherwise compare equal). */
+function cornerKeys(tris: readonly (readonly number[])[], map: (x: number, y: number, z: number) => [number, number, number]) {
+  const keys = new Set<string>();
+  for (const t of tris) for (let k = 0; k < 3; k += 1) keys.add(map(t[k * 3], t[k * 3 + 1], t[k * 3 + 2]).map((value) => (Math.abs(value) < 5e-4 ? 0 : value).toFixed(3)).join(","));
+  return [...keys].sort();
+}
+
+function boxOf(tris: readonly (readonly number[])[]) {
+  return bounds(tris.flatMap((t) => t.slice(0, 9)));
+}
+
+/** The middle of a few triangles along one axis. */
+function middleOf(tris: readonly (readonly number[])[], axis: number) {
+  const box = boxOf(tris);
+  return (box.lo[axis] + box.hi[axis]) / 2;
 }
 
 describe("building parts (archPart)", () => {
@@ -283,8 +321,9 @@ describe("building parts (archPart)", () => {
       archPartWidth: 40, archPartHeight: 60, archPartRelief: 2, archPartPanes: 3, archPartArch: 40, archPartOpenPanes: false,
       archPartLightHole: false, archPartClearance: 0.4, archPartBevel: false, archPartSmoothTexture: false, archPartText: "Bakery",
     });
+    const sign = part({ id: "sign", archPartModel: "nasenschild_zunft", archPartText: "Inn", archPartSignBothSides: true, archPartPose: "print" });
     const cutout = { ...part({ id: "cutout", archPartCutout: true, hole: true }) };
-    const shapes = [shape, cutout];
+    const shapes = [shape, cutout, sign];
     const bytes = await exportLylProject({
       projectId: "p", projectName: "House", createdAt: 1, modifiedAt: 2, shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0,
       assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
@@ -294,7 +333,7 @@ describe("building parts (archPart)", () => {
   });
 
   it("refuses a project in which an arch part switch is not true or false (Antigravity on #2426)", async () => {
-    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartCutout", "archPartSmoothTexture"]) {
+    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartCutout", "archPartSmoothTexture", "archPartSignBothSides"]) {
       const bad = { ...part(), [key]: "yes" } as never;
       const shapes = [bad];
       await expect((async () => {
@@ -310,7 +349,7 @@ describe("building parts (archPart)", () => {
   it("tells parts with other settings apart", () => {
     const shape = canonicalizeShape(part());
     expect(workplaneShapesEqual(shape, canonicalizeShape(part()))).toBe(true);
-    for (const patch of [{ archPartModel: "spitzbogenfenster" }, { archPartPanes: 2 }, { archPartText: "Inn" }, { archPartPose: "print" as const }, { archPartSmoothTexture: false }]) {
+    for (const patch of [{ archPartModel: "spitzbogenfenster" }, { archPartPanes: 2 }, { archPartText: "Inn" }, { archPartPose: "print" as const }, { archPartSmoothTexture: false }, { archPartSignBothSides: true }]) {
       expect(workplaneShapesEqual(shape, canonicalizeShape(part(patch))), JSON.stringify(patch)).toBe(false);
     }
   });
@@ -345,6 +384,8 @@ describe("building parts (archPart)", () => {
     expect(() => mcpArchPartFields({ archPartModel: "castle" })).toThrow(/archPartModel/);
     expect(() => mcpArchPartFields({ archPartWidth: 1 })).toThrow(/archPartWidth/);
     expect(() => mcpArchPartFields({ archPartHollow: "yes" })).toThrow(/archPartHollow/);
+    expect(mcpArchPartFields({ archPartSignBothSides: true })).toEqual({ archPartSignBothSides: true });
+    expect(() => mcpArchPartFields({ archPartSignBothSides: "yes" })).toThrow(/archPartSignBothSides/);
     expect(() => mcpArchPartFields({ archPartText: "x".repeat(25) })).toThrow(/archPartText/);
     expect(mcpNamesArchPartFields({ archPartRelief: 2 })).toBe(true);
     expect(mcpNamesArchPartFields({ width: 2 })).toBe(false);
@@ -371,7 +412,7 @@ describe("building parts (archPart)", () => {
     expect(creatableShapeKinds).toContain("archPart");
     const schema = shapeSettingSchema as Record<string, { enum?: string[] }>;
     expect(schema.archPartModel.enum).toEqual(ARCH_PART_MODELS.map((model) => model.id));
-    for (const key of ["archPartModel", "archPartWidth", "archPartText", "archPartPose", "archPartSmoothTexture"]) {
+    for (const key of ["archPartModel", "archPartWidth", "archPartText", "archPartPose", "archPartSmoothTexture", "archPartSignBothSides"]) {
       expect(MCP_SHAPE_SETTING_KEYS as readonly string[]).toContain(key);
       expect(schema[key], key).toBeDefined();
     }
@@ -421,4 +462,144 @@ describe("building parts (archPart)", () => {
       }
     }
   });
+
+  it("offers text on both sides only to the hanging signs, and builds them as before while it is off (Discussion #2477)", () => {
+    const signs = ARCH_PART_MODELS.filter((model) => archPartOffers(model).bothSides).map((model) => model.id);
+    expect(signs.sort()).toEqual([...HANGING_SIGNS].sort());
+    for (const model of ARCH_PART_MODELS) expect(archPartOffers(model).bothSides, model.id).toBe(model.mount === "wallSign");
+    // Another part ignores the switch, so it does not build anew for it either.
+    expect(archPartParams({ archPartModel: "fassadenschild_band", archPartSignBothSides: true }).signBothSides).toBe(false);
+    expect(archPartParams({ archPartModel: "nasenschild_zunft", archPartSignBothSides: true }).signBothSides).toBe(true);
+    expect(archPartParams({ archPartModel: "nasenschild_zunft" }).signBothSides).toBe(false);
+    // As the generator built them before the switch: the same triangles, the back flush on x = -0.9, the plate out to 2.7.
+    const before = { nasenschild_wappen: [336, 28, 28.4], nasenschild_zunft: [488, 28, 32.4], western_haengeschild: [512, 26, 30] } as const;
+    for (const id of HANGING_SIGNS) {
+      const model = ARCH_PART_MODELS.find((entry) => entry.id === id)!;
+      const params = archPartParams({ archPartModel: id });
+      const scene = buildScene(model, params, true, false);
+      const box = computeBounds(scene.part);
+      expect(scene.part.stlTris.length, id).toBe(before[id][0]);
+      expect([box.x0, box.x1, box.y0, box.y1, box.z0], id).toEqual([-0.9, 2.7, 0, before[id][1], 0]);
+      expect(box.z1, id).toBeCloseTo(before[id][2], 9);
+      expect(scene.part.signHalves, id).toBeUndefined();
+      const off = buildScene(model, { ...params, signBothSides: false }, true, false).part;
+      expect(off.stlTris, id).toEqual(scene.part.stlTris);
+      const laid = computeBounds(orientPartForPrintBed(scene.part, model, params));
+      expect(laid.y0, id).toBeCloseTo(0, 9);
+      expect(laid.y1, id).toBeCloseTo(3.6, 9);
+    }
+  });
+
+  it("glues a sign with text on both sides back to back with its mirror image, its letters reading the right way on each side", () => {
+    for (const id of HANGING_SIGNS) {
+      const one = hangingSign(id, "TAVERN", false).part, both = hangingSign(id, "TAVERN", true).part;
+      const bare = hangingSign(id, "", false).part.stlTris.length;
+      const half = one.stlTris.length;
+      expect(both.stlTris.length, id).toBe(2 * half);
+      expect(both.signHalves, id).toHaveLength(2);
+      // Twice the closed pieces, each its own, closed and facing outward.
+      const onePieces = new Set(one.stlPieces), bothPieces = new Set(both.stlPieces);
+      expect(onePieces.has(-1) || bothPieces.has(-1), id).toBe(false);
+      expect(bothPieces.size, id).toBe(2 * onePieces.size);
+      for (const [piece, volume] of pieceVolumes(both)) expect(volume, `${id} piece ${piece}`).toBeGreaterThan(1e-6);
+      const solids = [...bothPieces].map((piece) => {
+        const tris = both.stlTris.filter((_, index) => both.stlPieces[index] === piece);
+        const mesh = new manifold.Mesh({ numProp: 3, vertProperties: Float32Array.from(tris.flatMap((t) => t.slice(0, 9))), triVerts: Uint32Array.from({ length: tris.length * 3 }, (_, i) => i) });
+        mesh.merge();
+        return new manifold.Manifold(mesh);
+      });
+      for (const solid of solids) {
+        expect(solid.status(), id).toBe("NoError");
+        expect(solid.volume(), id).toBeGreaterThan(0);
+      }
+      // Mirrored across the back plane x = -0.9: as wide on both sides of it, as high and as far out as the sign.
+      const boxOne = computeBounds(one), boxBoth = computeBounds(both);
+      expect((boxBoth.x0 + boxBoth.x1) / 2, id).toBeCloseTo(-0.9, 9);
+      expect(boxBoth.x1, id).toBeCloseTo(boxOne.x1, 9);
+      for (const key of ["y0", "y1", "z0", "z1"] as const) expect(boxBoth[key], `${id} ${key}`).toBeCloseTo(boxOne[key], 9);
+      // The mirror image without its letters is the sign's mirror image.
+      const shell = (tris: number[][], from: number) => tris.slice(from, from + bare);
+      expect(cornerKeys(shell(both.stlTris, half), (x, y, z) => [x, y, z]), id).toEqual(cornerKeys(shell(one.stlTris, 0), (x, y, z) => [-1.8 - x, y, z]));
+      // The letters: on the +X face of the first half, on the -X face of the second.
+      const front = both.stlTris.slice(bare, half), back = both.stlTris.slice(half + bare, 2 * half);
+      expect(boxOf(front).lo[0], id).toBeGreaterThan(0.9);
+      expect(boxOf(back).hi[0], id).toBeLessThan(-2.7);
+      // Read from +X the text runs towards -z, read from -X towards +z: T before N either way.
+      const strokes = (tris: number[][], from: number) => {
+        const first = both.stlPieces[from], last = both.stlPieces[from + tris.length - 1];
+        return [tris.filter((_, i) => both.stlPieces[from + i] === first), tris.filter((_, i) => both.stlPieces[from + i] === last)];
+      };
+      const [frontT, frontN] = strokes(front, bare), [backT, backN] = strokes(back, half + bare);
+      expect(middleOf(frontT, 2), id).toBeGreaterThan(middleOf(frontN, 2));
+      expect(middleOf(backT, 2), id).toBeLessThan(middleOf(backN, 2));
+      // The back's letters are the front's turned 180° about the vertical (a turn, not a mirror): they read as the front's do.
+      const turn = boxOf(back).lo[2] + boxOf(front).hi[2];
+      expect(cornerKeys(back, (x, y, z) => [x, y, z]), id).toEqual(cornerKeys(front, (x, y, z) => [-1.8 - x, y, turn - z]));
+    }
+  });
+
+  it("lays the two halves of a sign with text on both sides side by side to print, each on its back with its letters up", () => {
+    for (const id of HANGING_SIGNS) {
+      const { model, params, part: both } = hangingSign(id, "TAVERN", true);
+      const bare = hangingSign(id, "", false).part.stlTris.length, half = both.stlTris.length / 2;
+      const laid = orientPartForPrintBed(both, model, params);
+      expect(laid.stlTris.length, id).toBe(both.stlTris.length);
+      expect(laid.stlPieces, id).toEqual(both.stlPieces);
+      for (const [piece, volume] of pieceVolumes(laid)) expect(volume, `${id} piece ${piece}`).toBeGreaterThan(1e-6);
+      const first = laid.stlTris.slice(0, half), second = laid.stlTris.slice(half);
+      const boxA = boxOf(first), boxB = boxOf(second);
+      // Both flat on the bed, as thick as one half, apart along the bed by the gap.
+      for (const box of [boxA, boxB]) {
+        expect(box.lo[1], id).toBeCloseTo(0, 9);
+        expect(box.hi[1], id).toBeCloseTo(3.6, 9);
+      }
+      expect(boxB.lo[2] - boxA.hi[2], id).toBeCloseTo(SIGN_HALVES_GAP, 9);
+      expect(boxB.hi[0] - boxB.lo[0], id).toBeCloseTo(boxA.hi[0] - boxA.lo[0], 9);
+      // The letters on top of each half (above the board, 1.8 thick), and the same from above: the second half's are
+      // the first's moved along the bed, so both read from above the same way round.
+      const lettersA = first.slice(bare), lettersB = second.slice(bare);
+      for (const letters of [lettersA, lettersB]) expect(boxOf(letters).lo[1], id).toBeGreaterThan(1.8);
+      const [dx, dy, dz] = [0, 1, 2].map((k) => boxOf(lettersB).lo[k] - boxOf(lettersA).lo[k]);
+      expect(dy, id).toBeCloseTo(0, 9);
+      expect(cornerKeys(lettersB, (x, y, z) => [x - dx, y - dy, z - dz]), id).toEqual(cornerKeys(lettersA, (x, y, z) => [x, y, z]));
+      // T left of N, seen from above.
+      const pieceOf = (from: number, tris: number[][], which: "first" | "last") => {
+        const piece = laid.stlPieces[which === "first" ? from : from + tris.length - 1];
+        return tris.filter((_, i) => laid.stlPieces[from + i] === piece);
+      };
+      expect(middleOf(pieceOf(bare, lettersA, "first"), 0), id).toBeLessThan(middleOf(pieceOf(bare, lettersA, "last"), 0));
+    }
+  });
+
+  it("builds a sign with text on both sides in the editor, in both poses, every colour of it a closed body", () => {
+    for (const id of HANGING_SIGNS) {
+      for (const pose of [undefined, "print"] as const) {
+        const shape = part({ archPartModel: id, archPartSignBothSides: true, archPartPose: pose });
+        const natural = archPartNaturalSize(shape);
+        const sized = { ...shape, ...natural };
+        const one = archPartNaturalSize(part({ archPartModel: id, archPartPose: pose }));
+        if (pose === "print") {
+          // Side by side: twice as deep plus the gap, as thick as one half.
+          expect(natural.depth, id).toBeCloseTo(2 * one.depth + SIGN_HALVES_GAP, 6);
+          expect(natural.height, id).toBeCloseTo(one.height, 6);
+        } else {
+          expect(natural.width, id).toBeCloseTo(2 * one.width, 6);
+        }
+        const build = archPartBuild(shape);
+        expect(build.params.signBothSides, id).toBe(true);
+        const triangles = archPartTriangles(sized, false);
+        const { lo } = bounds(triangles);
+        expect(lo[1], `${id} ${pose}`).toBeGreaterThan(-1e-3);
+        const pieces = archPartPieces(sized);
+        expect(pieces.length, `${id} ${pose}`).toBeGreaterThan(1);
+        for (const piece of pieces) {
+          const mesh = new manifold.Mesh({ numProp: 3, vertProperties: piece.positions, triVerts: Uint32Array.from({ length: piece.positions.length / 3 }, (_, i) => i) });
+          mesh.merge();
+          const solid = new manifold.Manifold(mesh);
+          expect(solid.status(), `${id} ${pose} ${piece.color}`).toBe("NoError");
+          expect(solid.volume(), `${id} ${pose} ${piece.color}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  }, 60_000);
 });
