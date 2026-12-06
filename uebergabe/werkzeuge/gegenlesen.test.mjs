@@ -60,7 +60,7 @@ describe('leseAntwort', () => {
   test('JSON in einem Codezaun und mit Text davor', () => {
     const r = leseAntwort('Here you go:\n```json\n{"verdict":"not ok","findings":[{"severity":"HIGH","area":"reset","file":"a.ts","problem":"p","fix":"f"}]}\n```');
     assert.equal(r.urteil, 'NOT_OK');
-    assert.deepEqual(r.punkte, [{ severity: 'high', area: 'reset', file: 'a.ts', problem: 'p', fix: 'f' }]);
+    assert.deepEqual(r.punkte, [{ severity: 'high', area: 'reset', file: 'a.ts', unseen: false, problem: 'p', fix: 'f' }]);
   });
   test('OK mit nur kleinen Hinweisen bleibt OK', () => {
     const r = leseAntwort(JSON.stringify({ verdict: 'OK', findings: [punkt('low')] }));
@@ -75,6 +75,11 @@ describe('leseAntwort', () => {
     const r = leseAntwort(JSON.stringify({ verdict: 'OK', findings: [punkt('critical', { area: 'security' })] }));
     assert.equal(r.punkte[0].severity, 'medium');
     assert.equal(r.punkte[0].area, 'other');
+    assert.equal(r.urteil, 'NOT_OK');
+  });
+  test('"nicht einsehbar" wird übernommen und ändert das Urteil nicht', () => {
+    const r = leseAntwort(JSON.stringify({ verdict: 'NOT_OK', findings: [punkt('high', { unseen: true }), punkt('low', { unseen: 'yes' })] }));
+    assert.deepEqual(r.punkte.map((p) => p.unseen), [true, false]);
     assert.equal(r.urteil, 'NOT_OK');
   });
   test('Punkte ohne Problemtext fallen weg', () => {
@@ -119,11 +124,11 @@ describe('naechsterSchritt', () => {
 });
 
 describe('bauePrompt', () => {
-  const aenderung = { basis: 'upstream/main', weggelassen: ['apps/web/src/lib/messages.fr.ts'], diff: 'diff --git a/x b/x\n+neu', volltexte: [{ datei: 'x.ts', text: 'export const x = 1;' }] };
+  const aenderung = { basis: 'upstream/main', dateien: ['x.ts', 'riesig.tsx'], weggelassen: ['apps/web/src/lib/messages.fr.ts'], diff: 'diff --git a/x b/x\n+neu', volltexte: [{ datei: 'x.ts', text: 'export const x = 1;' }] };
   test('enthält die fünf Punkte der Prüfliste, die Runde, das Weggelassene, die Änderung und den Volltext', () => {
     const p = bauePrompt({ aenderung, nr: 1 });
     for (const stueck of ['(ai_interface)', '(limits)', '(reset)', '(interplay)', '(real_examples)', 'round 1 of at most 5',
-      'messages.fr.ts', '+neu', '===== x.ts =====', 'export const x = 1;']) {
+      'messages.fr.ts', '+neu', '===== x.ts =====', 'export const x = 1;', 'SHOWN ONLY AS DIFF (1)\nriesig.tsx', '"unseen"']) {
       assert.ok(p.includes(stueck), stueck);
     }
     assert.ok(!p.includes('EARLIER ROUNDS'));
@@ -283,13 +288,13 @@ describe('der ganze Ablauf in einem Probe-Repo', () => {
   test('nicht OK, nachbessern, OK: Runden werden gezählt und Antworten mitgegeben', async () => {
     const cwd = probeRepo();
     const { fetchFn, gesendet } = gemini([
-      { verdict: 'NOT_OK', summary: 'ein Punkt', findings: [punkt('high')] },
+      { verdict: 'NOT_OK', summary: 'ein Punkt', findings: [punkt('high', { unseen: true })] },
       { verdict: 'OK', summary: 'passt', findings: [] },
     ]);
     let r = await lauf(cwd, [], fetchFn);
     assert.equal(r.code, 2);
     assert.match(r.text, /Runde 1: NICHT OK/);
-    assert.match(r.text, /\[hoch\] \[Grenzwerte\] a\.ts/);
+    assert.match(r.text, /\[hoch\] \[Grenzwerte\] a\.ts \(für Gemini nicht ganz einsehbar/);
     assert.match(r.text, /Noch 4 Runde\(n\)/);
 
     // Ohne Änderung und ohne Antworten wird nichts gesendet.
@@ -305,7 +310,9 @@ describe('der ganze Ablauf in einem Probe-Repo', () => {
     assert.match(r.text, /Runde 2: OK/);
     assert.match(r.text, /Statusbericht an Marcus/);
     assert.equal(gesendet.length, 2);
-    assert.ok(gesendet[1].includes('Round 1 (NOT_OK)') && gesendet[1].includes('bricht bei 0') && gesendet[1].includes('0 wird abgefangen'));
+    assert.ok(gesendet[1].includes('Round 1 (NOT_OK)') && gesendet[1].includes('[high/limits/unseen] a.ts: bricht bei 0') && gesendet[1].includes('0 wird abgefangen'));
+    // Der Test wird nur als Diff gezeigt, die kleinen Quelldateien ganz.
+    assert.ok(gesendet[0].includes('SHOWN ONLY AS DIFF (1)\ntests/unit/a.test.ts'));
     assert.ok(gesendet[1].includes('round 2 of at most 5'));
 
     // Derselbe Stand noch einmal: schon OK, kein neuer Aufruf.

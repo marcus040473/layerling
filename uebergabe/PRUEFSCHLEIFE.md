@@ -30,7 +30,8 @@ The loop finds those points before the work reaches him.
    It compares the branch with `upstream/main`, sends the change with the checklist, prints Gemini's verdict and counts
    the rounds. It ends with 0 = OK, 2 = not OK, 3 = five rounds without OK, 1 = error (nothing was counted).
 5. **Check every point yourself.** Gemini can be wrong. For each point: is it true? Reproduce it, best with a test that
-   fails.
+   fails. Very large files (`LayerlingEditor.tsx`) reach Gemini only as changed lines, so it may call something
+   missing that is there; such points are marked "nicht ganz einsehbar": look into the file first.
    - True: fix it, and keep the test (it must fail without the fix).
    - Not true, or not wanted: write down in one or two sentences why.
    Write what became of each point into a file (plain text, numbered like the points).
