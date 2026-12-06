@@ -43,7 +43,7 @@ The loop finds those points before the work reaches him.
 7. **Repeat 5 and 6 until Gemini says OK, at most 5 rounds.** After round 5 without OK the script refuses to send.
    Then stop and tell Marcus which points are open and why. Do not start a new count to get around this.
 8. **Status report to Marcus** (see below). Then wait.
-9. **Only after Marcus's OK:** the proposal to Stefan, through the gate workflow (see below). Never any other way.
+9. **Only after Marcus's OK** (by button on the status page, see below): the proposal to Stefan, through the gate workflow (see below). Never any other way.
 10. **Finished work also goes into `marcus`**, so it is on the demo: merge the topic branch into `marcus` (never the
     other way round), follow "The marcus branch" in `.github/copilot-instructions.md`, all checks green there, push.
     This does not wait for Stefan.
@@ -98,13 +98,23 @@ In German, short and simple, no English technical words. It says:
   with pictures.
 Then ask for his OK. Without it nothing goes to Stefan.
 
+**How Marcus approves (his order of 6 December 2026): by button.** Every status report is also a status page (a claude.ai
+artifact, private to Marcus) with a card for each decision, answer buttons, an "Übergabe kopieren" button that copies the
+handoff for a new chat, and an "An Claude senden" button. The page declares the `comments` capability and sends the
+chosen answers with `sendToClaude` as a comment that starts with "Freigabe per Knopf auf der Statusseite, <date>:". That
+comment wakes the chat that published the page; a new chat calls the artifact tool `watch` with the page's slug first.
+Read it with `read_comments`, act only on comments Marcus sent himself (`by_user`), then do what it approves without
+asking again (post, open the pull request, build), and answer in the thread with `reply_comment`: what was done, with
+links, or why something could not be done. An answer he did not pick stays open. Current page: "Layerling Status 6.12."
+(slug `4f0b3b99-f770-48ff-930d-212d32e6cb1e`); build the next one on the same pattern or update that one.
+
 ## The proposal to Stefan
 
-Only after Marcus has said yes in the chat. n8n workflow **"Layerling · bei Stefan posten (Gate)"**, id
+Only after Marcus has said yes, by button on the status page or in the chat. n8n workflow **"Layerling · bei Stefan posten (Gate)"**, id
 `6gkJvQVYP1hA185f`, with the n8n MCP tool `execute_workflow`: `executionMode: "manual"`, `triggerNodeName: "Auftrag"`,
 `inputs: { webhookData: { method: "POST", body: { ... } } }`. For a pull request the body is
 `{ art: "pr", zweig: "<topic branch in the fork>", titel: "...", text: "...", freigabe: "..." }`. `freigabe` quotes
-Marcus's OK with the date, for example `"Marcus im Chat am 6.12.: ja, posten"`; the workflow refuses without it. The
+Marcus's OK with the date, for example `"Marcus per Knopf auf der Statusseite am 6.12.2026, 20:40: ja, posten"` or `"Marcus im Chat am 6.12.: ja, posten"`; the workflow refuses without it. The
 branch must be pushed to the fork first. Read the result with `get_workflow_execution` (node "Ergebnis": `link` or
 `fehler`). Other kinds: `pr_text_aendern`, `issue_kommentar`, `diskussion_kommentar`, `diskussion_neu`.
 
