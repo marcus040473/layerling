@@ -1,4 +1,4 @@
-import { DEFAULTS, normalizeParams, type VaseSettings } from "@/lib/vase/vase-geometry.mjs";
+import { DEFAULTS, LIMITS as VASE_LIMITS, normalizeParams, type VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import { ownPictureKey } from "@/lib/vase/vase-own-picture.mjs";
 
 /**
@@ -57,7 +57,23 @@ export function vaseSettingsChanges(settings: unknown): Partial<VaseSettings> {
     changes.drainCenterDiameter = full.drainCenterDiameter;
     changes.drainStartAngle = full.drainStartAngle;
   }
+  // The same for the recesses for feet (#2440): without a start angle they read as saved before and sit half a step round.
+  if ("rubberFeet" in changes) changes.rubberFootStartAngle = full.rubberFootStartAngle;
   return changes as Partial<VaseSettings>;
+}
+
+/**
+ * A new count of recesses for feet, with the start angle that goes with it: as long as nobody has set an angle of
+ * their own, the recesses stay half a step round, where they stood before an angle could be set (#2440). A vase
+ * without recesses has the default angle, which is half a step for four of them only.
+ */
+export function vaseFeetCountPatch(before: unknown, rubberFeet: number): Partial<VaseSettings> {
+  const had = normalizeVaseSettings(before);
+  const unset = had.rubberFeet > 0 ? 180 / had.rubberFeet : DEFAULTS.rubberFootStartAngle;
+  if (Math.abs(had.rubberFootStartAngle - unset) > 1e-6) return { rubberFeet };
+  // No more than the vase takes: an angle for ten recesses would not be half a step for the eight it builds.
+  const count = Math.min(VASE_LIMITS.rubberFeet![1], Math.round(rubberFeet));
+  return { rubberFeet, rubberFootStartAngle: count > 0 ? 180 / Math.max(3, count) : DEFAULTS.rubberFootStartAngle };
 }
 
 /** Settings sent as an object or as the JSON text the scene reports; anything else is none. */
