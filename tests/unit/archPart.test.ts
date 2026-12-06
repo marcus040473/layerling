@@ -12,6 +12,7 @@ import {
   archPartPieceCount,
   archPartPieces,
   archPartTriangles,
+  archPartBuild,
   unionArchPartShells,
 } from "@/lib/archPartShape";
 import { buildScene, COL } from "@/lib/archParts/engine";
@@ -418,6 +419,27 @@ describe("building parts (archPart)", () => {
         const solid = new manifold.Manifold(mesh);
         expect(solid.status(), `${id} ${piece.color}`).toBe("NoError");
         expect(solid.volume(), `${id} ${piece.color}`).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("loses no triangle of any part when it takes it apart: every colour is closed bodies only (#2472)", () => {
+    // The Gothic Gabled Portal's trim lost a flat sheet where its two arch loops share the bottom edge.
+    for (const model of ARCH_PART_MODELS) {
+      for (const pose of ["mount", "print"] as const) {
+        const build = archPartBuild({ archPartModel: model.id, archPartPose: pose });
+        const groups = new Map<string, number[]>();
+        for (let t = 0; t < build.pieces.length; t += 1) {
+          const key = Array.from(build.colors.subarray(t * 3, t * 3 + 3), (v) => Math.round(v * 255)).join(",");
+          groups.set(key, [...(groups.get(key) ?? []), t]);
+        }
+        if (groups.size < 2) continue;
+        for (const [color, triangles] of groups) {
+          const positions = new Float32Array(triangles.length * 9);
+          triangles.forEach((t, i) => positions.set(build.positions.subarray(t * 9, t * 9 + 9), i * 9));
+          const joined = unionArchPartShells(manifold, positions, Int32Array.from(triangles, (t) => build.pieces[t]));
+          expect(joined, `${model.id} ${pose} ${color}`).not.toBeNull();
+          expect(joined!.open, `${model.id} ${pose} ${color}`).toEqual([]);
+        }
       }
     }
   });

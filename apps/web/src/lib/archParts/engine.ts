@@ -1538,11 +1538,17 @@ export function addFittedArchMuntins(mb: MeshBuilder, spIn: ArchSpec, spOut: Arc
   }
 }
 
-// Builds an arch frame between outerLoop and innerLoop (both must have the same number of points).
+// Builds an arch frame between outerLoop and innerLoop (both must have the same number of points). A quad without area
+// is left out: where both loops stand on the same line (their bottom edge on the Gothic Gabled Portal) it would be a flat
+// sheet, not a closed body, and "Separate parts" would drop it (#2472).
 function addArchRingFrame(mb: MeshBuilder, innerLoop: readonly Pt[], outerLoop: readonly Pt[], z0: number, z1: number, color: Color) {
   for (let i = 0; i < innerLoop.length; i++) {
     const j = (i + 1) % innerLoop.length;
-    mb.addExtrudedZ([innerLoop[i], outerLoop[i], outerLoop[j], innerLoop[j]], z0, z1, color, true, 0.95);
+    const quad: Pt[] = [innerLoop[i], outerLoop[i], outerLoop[j], innerLoop[j]];
+    let area = 0;
+    for (let k = 0; k < 4; k++) area += quad[k][0] * quad[(k + 1) % 4][1] - quad[(k + 1) % 4][0] * quad[k][1];
+    if (Math.abs(area) < 1e-6) continue;
+    mb.addExtrudedZ(quad, z0, z1, color, true, 0.95);
   }
 }
 
