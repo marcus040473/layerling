@@ -266,11 +266,14 @@ export async function frageGemini({ prompt, modelle = MODELLE, fetchFn = fetch, 
           // kein JSON: unten als Fehler behandelt
         }
         if (antwort.ok && daten) {
-          const text = (daten.candidates?.[0]?.content?.parts ?? []).map((t) => t.text ?? '').join('');
+          // Geminis Denknotizen (thought) gehören nicht zur Antwort.
+          const text = (daten.candidates?.[0]?.content?.parts ?? []).filter((t) => !t.thought).map((t) => t.text ?? '').join('');
           try {
             return { modell, ergebnis: leseAntwort(text), verbrauch: daten.usageMetadata ?? null };
           } catch (unbrauchbar) {
-            grund = `unbrauchbare Antwort: ${unbrauchbar.message} (Ende: ${daten.candidates?.[0]?.finishReason ?? 'unbekannt'})`;
+            const anfang = text.trim() ? `Anfang: ${JSON.stringify(text.trim().slice(0, 120))}` : 'leere Antwort';
+            const ende = daten.candidates?.[0]?.finishReason ?? daten.promptFeedback?.blockReason ?? 'unbekannt';
+            grund = `unbrauchbare Antwort: ${unbrauchbar.message} (${anfang}, Ende: ${ende})`;
             nochmal = versuch === 0; // einmal neu fragen, dann weiter zum nächsten Modell
           }
         } else {
@@ -448,7 +451,8 @@ export async function laufe(argv, { cwd = process.cwd(), fetchFn = fetch, warte 
     const prompt = bauePrompt({ projekt: o.projekt, aenderung, vorrunden: stand.runden, nr: schritt.nr });
     melde(`Runde ${schritt.nr} von höchstens ${HOECHSTENS_RUNDEN}: ${aenderung.dateien.length} Datei(en) an Gemini, ` +
       `${aenderung.weggelassen.length} weggelassen, ${aenderung.volltexte.length} im Volltext dabei, ${prompt.length} Zeichen. Das dauert bis zu ein paar Minuten …`);
-    const { modell, ergebnis, verbrauch } = await frageGemini({ prompt, modelle: o.modelle ?? MODELLE, fetchFn, warte, melde });
+    const modelle = o.modelle ?? MODELLE;
+    const { modell, ergebnis, verbrauch } = await frageGemini({ prompt, modelle, fetchFn, warte, melde });
     const runde = {
       nr: schritt.nr,
       zeit: new Date().toISOString(),
@@ -467,6 +471,8 @@ export async function laufe(argv, { cwd = process.cwd(), fetchFn = fetch, warte 
 
     if (o.json) aus(JSON.stringify(runde, null, 2));
     else aus(zeigeRunde(runde));
+    // Ein Urteil vom Ausweichmodell gilt, gehört aber so in den Bericht: es prüft weniger gründlich.
+    if (modell !== modelle[0]) aus(`Hinweis für den Bericht: ${modelle[0]} war nicht zu erreichen, geprüft hat das Ausweichmodell ${modell}.`);
     if (runde.urteil === 'OK') {
       aus(runde.punkte.length
         ? 'Gemini sagt OK. Die kleinen Hinweise trotzdem ansehen. Dann: Statusbericht an Marcus.'

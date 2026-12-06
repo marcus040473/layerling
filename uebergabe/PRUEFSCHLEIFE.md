@@ -77,6 +77,10 @@ The key is in the cloud environment "Layerling" (network secret for `generativel
 Flash models; the script tries them in this order when one is overloaded. The stronger `gemini-4-carbon` needs billing
 set up in AI Studio (`--modell gemini-4-carbon`).
 
+When the first model was overloaded and a fallback model gave the verdict, the script says so. That verdict counts, but
+name the model in the report: the Flash models read less thoroughly. If there is time, send once more later
+(`--neu`, then `--modell gemini-4-hydrogen`).
+
 If Gemini cannot be reached at all, say so in the report. Never write that something was reviewed when it was not, and
 never make up a verdict.
 

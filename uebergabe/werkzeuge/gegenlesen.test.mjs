@@ -194,6 +194,15 @@ describe('frageGemini', () => {
     assert.equal(n, 2);
     assert.equal(r.ergebnis.urteil, 'NOT_OK');
   });
+  test('Denknotizen zählen nicht zur Antwort, und eine leere Antwort wird als solche gemeldet', async () => {
+    const mitNotiz = { ok: true, status: 200, text: async () => JSON.stringify({ candidates: [{ content: { parts: [
+      { thought: true, text: 'Maybe {"verdict":"NOT_OK"} ... let me think {' },
+      { text: '{"verdict":"OK","findings":[]}' },
+    ] } }] }) };
+    assert.equal((await frageGemini({ prompt: 'p', modelle: ['m1'], warte: nichtWarten, fetchFn: async () => mitNotiz })).ergebnis.urteil, 'OK');
+    const leer = { ok: true, status: 200, text: async () => JSON.stringify({ candidates: [{ content: { parts: [] }, finishReason: 'MAX_TOKENS' }] }) };
+    await assert.rejects(frageGemini({ prompt: 'p', modelle: ['m1'], warte: nichtWarten, fetchFn: async () => leer }), /leere Antwort, Ende: MAX_TOKENS/);
+  });
   test('geht gar nichts, gibt es einen Fehler und kein erfundenes Urteil', async () => {
     await assert.rejects(
       frageGemini({ prompt: 'p', modelle: ['a', 'b'], warte: nichtWarten, fetchFn: async () => { throw new Error('ECONNRESET'); } }),
@@ -314,7 +323,9 @@ describe('der ganze Ablauf in einem Probe-Repo', () => {
   test('nach einem OK beginnt eine weitere Änderung eine neue Zählung und --stand warnt vorher', async () => {
     const cwd = probeRepo();
     const { fetchFn, gesendet } = gemini([{ verdict: 'OK', findings: [] }, { verdict: 'NOT_OK', findings: [punkt()] }]);
-    assert.equal((await lauf(cwd, [], fetchFn)).code, 0);
+    const erste = await lauf(cwd, [], fetchFn);
+    assert.equal(erste.code, 0);
+    assert.ok(!erste.text.includes('Ausweichmodell'));
     aendere(cwd, 'export const a = 4;\n');
     assert.match((await lauf(cwd, ['--stand'], fetchFn)).text, /noch nicht gegengelesen/);
     const r = await lauf(cwd, [], fetchFn);
@@ -341,6 +352,15 @@ describe('der ganze Ablauf in einem Probe-Repo', () => {
     // Erst --neu erlaubt wieder eine Runde.
     assert.equal((await lauf(cwd, ['--neu'], fetchFn)).code, 0);
     assert.deepEqual(naechsterSchritt(JSON.parse(readFileSync(path.join(cwd, '.git/gegenlesen/thema.json'), 'utf8')).runden, 'x'), { art: 'runde', nr: 1 });
+  });
+
+  test('prüft ein Ausweichmodell, steht das im Ergebnis', async () => {
+    const cwd = probeRepo();
+    const r = await lauf(cwd, ['--modell', 'haupt,ersatz'], async (url) =>
+      (url.includes('/haupt:') ? antwortVon({ error: { message: 'quota billing' } }, 429) : antwortVon({ verdict: 'OK', findings: [] })));
+    assert.equal(r.code, 0);
+    assert.match(r.text, /Runde 1: OK \(ersatz\)/);
+    assert.match(r.text, /haupt war nicht zu erreichen, geprüft hat das Ausweichmodell ersatz/);
   });
 
   test('ist Gemini nicht zu erreichen, zählt die Runde nicht', async () => {
