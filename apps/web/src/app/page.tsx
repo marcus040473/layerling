@@ -105,7 +105,7 @@ import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
 import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
-import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
+import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
@@ -161,6 +161,16 @@ type SharedProject = {
  * into a description work as tags: "coaster, drinks" there finds the design by "coaster"
  * (Discussion #2278). `normalizedQuery` is already trimmed and lower case.
  */
+/**
+ * Whether a drag left a drop target only for something inside it (a card's title, its picture). It is still over the
+ * target then and the next dragover marks it again; clearing the mark in between only renders the start page twice
+ * more. A browser that gives no relatedTarget clears it as before.
+ */
+function dragLeftForInside(event: { currentTarget: EventTarget; relatedTarget: EventTarget | null }) {
+  const into = event.relatedTarget;
+  return into instanceof Node && event.currentTarget instanceof Node && event.currentTarget.contains(into);
+}
+
 /**
  * What the start page shows of a card menu's surroundings: the box it scrolls in (not the window), from under the title
  * bar that stays at the top to the bottom of the window (Discussion #2318).
@@ -831,9 +841,17 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
 
 async function deleteProjectShapes(projectId: string) {
   const database = await openProjectShapesDb();
+  knownProjectResourceKeys.delete(projectId);
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
-    const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readwrite");
+    const transaction = database.transaction([PROJECT_SHAPES_STORE_NAME, PROJECT_SHAPE_RESOURCES_STORE_NAME], "readwrite");
     transaction.objectStore(PROJECT_SHAPES_STORE_NAME).delete(projectId);
+    // A design stored before designs were kept as packages has its meshes and pictures beside it, under
+    // "<design>:<kind>:<id>". Nothing writes there any more, so nothing else would ever take them away.
+    // Design ids hold no ":" (createLocalId), so the range holds this design's records only; an id that did would
+    // share its range with another design's, and its records stay.
+    if (!projectId.includes(":")) {
+      transaction.objectStore(PROJECT_SHAPE_RESOURCES_STORE_NAME).delete(IDBKeyRange.bound(`${projectId}:`, `${projectId}:\uffff`));
+    }
     transaction.oncomplete = () => {
       database.close();
       resolve();
@@ -1318,6 +1336,8 @@ export default function Home() {
   const projectShapeSaveQueuesRef = useRef<Record<string, Promise<ProjectShapesSaveResult | void>>>({});
   /** Designs whose stored history was cut for size and that were told so already (#475). */
   const trimmedHistoryToldRef = useRef<Set<string>>(new Set());
+  /** Designs deleted in this tab: a save of one that fails afterwards leaves nothing unsaved behind (ids are never reused). */
+  const deletedProjectIdsRef = useRef<Set<string>>(new Set());
   /** The upload to the server still running per design, so removing it can wait for its revision. */
   const sharedSavesRef = useRef<Record<string, Promise<SharedProject | undefined>>>({});
   /** The newest list, for work that resumes after waiting on a save. */
@@ -2065,7 +2085,8 @@ export default function Home() {
         );
       })
       .catch((error) => {
-        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave) {
+        // A design deleted meanwhile has nothing left to save.
+        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave && !deletedProjectIdsRef.current.has(snapshot.projectId)) {
           // The dashboard is not on screen while someone works; the editor has to say it too.
           // With the reason when it is one a person can act on: too big for the project file, or no room left (#475).
           // An error of such a kind may come without any text (#1639); the reason is then the kind's own sentence.
@@ -2296,10 +2317,26 @@ export default function Home() {
     }
   }, [openLylProjectFromFile]);
 
+  /**
+   * A design that is gone has nothing left unsaved: a save of it that failed would otherwise keep the browser asking
+   * before every close or reload of the tab, and its note on the screen, for a design nobody can open any more.
+   */
+  const forgetUnsavedDesigns = useCallback((projectIds: Iterable<string>) => {
+    const ids = new Set(projectIds);
+    ids.forEach((projectId) => {
+      // Also for a save still on its way: failing after this, it does not mark the design unsaved again.
+      deletedProjectIdsRef.current.add(projectId);
+      unsavedProjectsRef.current.delete(projectId);
+      trimmedHistoryToldRef.current.delete(projectId);
+    });
+    setUnsavedDesign((current) => (current && ids.has(current.projectId) ? null : current));
+  }, []);
+
   /** Takes designs out of this browser for good: the card, the shapes and the thumbnail. */
   const removeWorkingCopies = useCallback(async (projectIds: string[]) => {
     if (!projectIds.length) return;
     // A save on its way out may still be writing; removing first would let it bring the design back.
+    forgetUnsavedDesigns(projectIds);
     await Promise.all(projectIds.map((projectId) => (projectShapeSaveQueuesRef.current[projectId] ?? Promise.resolve()).catch(() => undefined)));
     setProjects((current) => current.filter((project) => !projectIds.includes(project.id)));
     setProjectShapesById((current) => {
@@ -3579,6 +3616,17 @@ export default function Home() {
   );
   openLaunchedFileRef.current = (file, handle) => importFilesFromDashboard([file], handle);
 
+  // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
+  // Firefox and Safari, the usual file choice opens, as before.
+  const restoreBackupFromFolder = useCallback(async () => {
+    const picked = await pickBackupFromFolder().catch(() => "unavailable" as const);
+    if (picked === "unavailable") {
+      backupRestoreInputRef.current?.click();
+      return;
+    }
+    if (picked) await importFilesFromDashboard([picked]);
+  }, [importFilesFromDashboard]);
+
   /** Chrome and Edge: a file dialog that hands over the file's place, so Save can write back into it (#251). */
   const pickDashboardImport = async () => {
     if (lylFileAccessSupported()) {
@@ -3634,6 +3682,7 @@ export default function Home() {
     if (activeProjectId && ids.has(activeProjectId)) {
       setActiveProjectId(null);
     }
+    forgetUnsavedDesigns(deleted.map((project) => project.id));
     deleted.forEach((project) => {
       const projectId = project.id;
       if (!STATIC_EXPORT_BUILD) {
@@ -3987,7 +4036,7 @@ export default function Home() {
           onBackupProjects={(designIds) => void oneBackupAtATime(() => backupProjects({ designIds }))}
           onBackupFolder={(folderId) => void oneBackupAtATime(() => backupProjects({ folderId }))}
           onBackupAllServer={() => void oneBackupAtATime(() => backupAllServerDesigns())}
-          onRestoreBackup={() => backupRestoreInputRef.current?.click()}
+          onRestoreBackup={() => void restoreBackupFromFolder()}
           openingSharedKey={openingSharedKey}
           onOpenSharedProject={(project) => void openSharedProject(project)}
           onOpenProject={openEditor}
@@ -4536,7 +4585,12 @@ function Dashboard({
   useEffect(() => {
     if (!selecting || selectionDeletePending) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") endSelecting();
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // An Escape that closed a dialog or a menu opened while selecting (a new folder, a card's menu) leaves the selection
+      // as it is: the dialog's own handler closed it on the way here (Antigravity, round 21). The target stays inside the
+      // dialog even when the dialog is already gone from the page.
+      if (event.target instanceof Element && event.target.closest('[role="dialog"], [role="menu"], [aria-modal="true"]')) return;
+      endSelecting();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -4648,7 +4702,9 @@ function Dashboard({
       event.dataTransfer.dropEffect = "move";
       setDropFolderPath(targetPath);
     },
-    onDragLeave: () => setDropFolderPath((current) => (current === targetPath ? null : current)),
+    onDragLeave: (event: DragEvent<HTMLElement>) => {
+      if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === targetPath ? null : current));
+    },
     onDrop: (event: DragEvent<HTMLElement>) => {
       event.preventDefault();
       const dragged = sharedProjects.find((project) => sharedProjectKey(project) === draggedSharedKey);
@@ -4759,7 +4815,9 @@ function Dashboard({
         event.dataTransfer.dropEffect = "move";
         setLocalDropTarget(key);
       },
-      onDragLeave: () => setLocalDropTarget((current) => (current === key ? null : current)),
+      onDragLeave: (event: DragEvent<HTMLElement>) => {
+        if (!dragLeftForInside(event)) setLocalDropTarget((current) => (current === key ? null : current));
+      },
       onDrop: (event: DragEvent<HTMLElement>) => {
         event.preventDefault();
         const projectId = draggedProjectId;
@@ -4838,7 +4896,9 @@ function Dashboard({
         event.dataTransfer.dropEffect = "move";
         setDropFolderPath(":browser");
       },
-      onDragLeave: () => setDropFolderPath((current) => (current === ":browser" ? null : current)),
+      onDragLeave: (event) => {
+        if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === ":browser" ? null : current));
+      },
       onDrop: (event) => {
         event.preventDefault();
         const dragged = sharedProjects.find((project) => sharedProjectKey(project) === draggedSharedKey);
@@ -4861,7 +4921,9 @@ function Dashboard({
         event.dataTransfer.dropEffect = "move";
         setDropFolderPath("server");
       },
-      onDragLeave: () => setDropFolderPath((current) => (current === "server" ? null : current)),
+      onDragLeave: (event) => {
+        if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === "server" ? null : current));
+      },
       onDrop: (event) => {
         event.preventDefault();
         const projectId = draggedProjectId;
