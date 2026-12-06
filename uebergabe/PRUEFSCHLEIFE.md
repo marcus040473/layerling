@@ -1,0 +1,112 @@
+# The review loop ("Prüfschleife")
+
+Marcus's standing order of 6 December 2026. It holds for **every piece of work** in this fork, in every chat, without
+being asked: nothing is reported as finished, and nothing is proposed to Stefan, before it went through this loop.
+Stefan lets Antigravity (Gemini) review every pull request and then fixes what it finds in "review round" commits.
+The loop finds those points before the work reaches him.
+
+## The steps
+
+1. **Start from Stefan's newest state.** One topic per branch.
+   ```
+   git fetch upstream main
+   git checkout -b <topic> upstream/main
+   ```
+   Never start from `marcus` or from this fork's `main`. An older topic branch first gets Stefan's newest main merged in
+   (merge, never rebase).
+2. **Build it**, with tests. Before the first round go through the checklist below yourself.
+3. **All checks green** (`.github/copilot-instructions.md`, hard rule 3): `npm run typecheck`, the full `npm test`,
+   `npm run test:e2e`, `npm run guide`, `npm run i18n:status`. Commit.
+4. **Send it to Gemini:**
+   ```
+   node uebergabe/werkzeuge/gegenlesen.mjs
+   ```
+   Topic branches do not carry the script. Take it from this fork's `main`:
+   ```
+   git fetch origin main
+   git show origin/main:uebergabe/werkzeuge/gegenlesen.mjs > "$TMPDIR/gegenlesen.mjs"   # any folder outside the repo
+   node "$TMPDIR/gegenlesen.mjs"
+   ```
+   It compares the branch with `upstream/main`, sends the change with the checklist, prints Gemini's verdict and counts
+   the rounds. It ends with 0 = OK, 2 = not OK, 3 = five rounds without OK, 1 = error (nothing was counted).
+5. **Check every point yourself.** Gemini can be wrong. For each point: is it true? Reproduce it, best with a test that
+   fails.
+   - True: fix it, and keep the test (it must fail without the fix).
+   - Not true, or not wanted: write down in one or two sentences why.
+   Write what became of each point into a file (plain text, numbered like the points).
+6. **All checks green again**, commit, and send again with the answers:
+   ```
+   node uebergabe/werkzeuge/gegenlesen.mjs --antworten <file>
+   ```
+   Gemini gets its earlier points and your answers, so it checks the fixes and does not start over.
+7. **Repeat 5 and 6 until Gemini says OK, at most 5 rounds.** After round 5 without OK the script refuses to send.
+   Then stop and tell Marcus which points are open and why. Do not start a new count to get around this.
+8. **Status report to Marcus** (see below). Then wait.
+9. **Only after Marcus's OK:** the proposal to Stefan, through the gate workflow (see below). Never any other way.
+10. **Finished work also goes into `marcus`**, so it is on the demo: merge the topic branch into `marcus` (never the
+    other way round), follow "The marcus branch" in `.github/copilot-instructions.md`, all checks green there, push.
+    This does not wait for Stefan.
+
+`node uebergabe/werkzeuge/gegenlesen.mjs --stand` shows the rounds so far with all points and answers.
+
+## The checklist
+
+Gemini is asked for these five things. Go through them yourself first, they are what Stefan's review finds most:
+
+1. **AI interface (KI-Schnittstelle):** every new setting is in the MCP tool (`scripts/layerling-mcp-tools.mjs`), in its
+   handler, in what `read_scene` returns, in save and load, and in the three `SKILL.md` copies. The documented range is
+   accepted exactly, the boundary values included.
+2. **Limits (Grenzwerte):** empty, 0, negative, smallest and largest value, exactly on a boundary, rounding at a
+   boundary, the largest size (time and memory).
+3. **Reset (Zurücksetzen):** what is not reset or computed again when an input changes, a window is closed and opened
+   again, after undo and redo, when another body is selected.
+4. **Interplay (Zusammenspiel mit anderen Funktionen):** together with the neighbouring tools on the same body, undo,
+   copy and paste, save and load, export, groups, turned and mirrored bodies, the exact kernel and the mesh.
+5. **Real examples (echte Beispiele):** try it with what people really use: a real photo, a real file, a real printer
+   size. Not only the clean data of the tests. Look at it in the browser.
+
+## What the script sends and what not
+
+It sends the diff against `upstream/main` and, where there is room, the whole text of the changed source files. Left out:
+pictures, `package-lock.json`, UI texts and guide pages in languages other than English and German, the two copies of
+`SKILL.md` under `.agents` and `.claude`, and `uebergabe/`. `--alles` sends everything but pictures; paths after `--`
+send only those. A very large change is refused: send it in parts (`-- <paths>`).
+
+The key is in the cloud environment "Layerling" (network secret for `generativelanguage.googleapis.com`, header
+`x-goog-api-key`); the proxy puts it in, the script never sees it. The free tier allows `gemini-4-hydrogen` and the
+Flash models; the script tries them in this order when one is overloaded. The stronger `gemini-4-carbon` needs billing
+set up in AI Studio (`--modell gemini-4-carbon`).
+
+If Gemini cannot be reached at all, say so in the report. Never write that something was reviewed when it was not, and
+never make up a verdict.
+
+## The status report to Marcus
+
+In German, short and simple, no English technical words. It says:
+- what was built, and for which request (the Discussion's number),
+- that all checks are green (which ones ran),
+- how many rounds with Gemini, which model, and the result,
+- for every point Gemini found: what it was, in plain words, and whether it was fixed or why not,
+- what is still open or uncertain,
+- the proposal for Stefan: the pull request's title and text (English for Stefan, a German translation for Marcus),
+  with pictures.
+Then ask for his OK. Without it nothing goes to Stefan.
+
+## The proposal to Stefan
+
+Only after Marcus has said yes in the chat. n8n workflow **"Layerling · bei Stefan posten (Gate)"**, id
+`6gkJvQVYP1hA185f`, with the n8n MCP tool `execute_workflow`: `executionMode: "manual"`, `triggerNodeName: "Auftrag"`,
+`inputs: { webhookData: { method: "POST", body: { ... } } }`. For a pull request the body is
+`{ art: "pr", zweig: "<topic branch in the fork>", titel: "...", text: "...", freigabe: "..." }`. `freigabe` quotes
+Marcus's OK with the date, for example `"Marcus im Chat am 6.12.: ja, posten"`; the workflow refuses without it. The
+branch must be pushed to the fork first. Read the result with `get_workflow_execution` (node "Ergebnis": `link` or
+`fehler`). Other kinds: `pr_text_aendern`, `issue_kommentar`, `diskussion_kommentar`, `diskussion_neu`.
+
+When Stefan's own review then finds something the loop missed: fix it, and note the kind of point here in the
+checklist, so the next round looks for it.
+
+## The script's own tests
+
+```
+node --test uebergabe/werkzeuge/gegenlesen.test.mjs
+```
