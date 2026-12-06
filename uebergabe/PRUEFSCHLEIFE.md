@@ -21,10 +21,10 @@ The loop finds those points before the work reaches him.
    ```
    node uebergabe/werkzeuge/gegenlesen.mjs
    ```
-   Topic branches do not carry the script. Take it from this fork's `main`:
+   Topic branches do not carry the script. Take it from the fork's `marcus` branch:
    ```
-   git fetch origin main
-   git show origin/main:uebergabe/werkzeuge/gegenlesen.mjs > "$TMPDIR/gegenlesen.mjs"   # any folder outside the repo
+   git fetch origin marcus
+   git show origin/marcus:uebergabe/werkzeuge/gegenlesen.mjs > "$TMPDIR/gegenlesen.mjs"   # any folder outside the repo
    node "$TMPDIR/gegenlesen.mjs"
    ```
    It compares the branch with `upstream/main`, sends the change with the checklist, prints Gemini's verdict and counts

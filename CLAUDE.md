@@ -4,7 +4,7 @@
 - **Review loop, always, without being asked** (Marcus's standing order, 6 December 2026): new work starts from
   Stefan's newest `upstream/main`, one topic per branch. When it is built and all checks are green, send the change to
   Google Gemini with `node uebergabe/werkzeuge/gegenlesen.mjs` (on a topic branch: take the script from
-  `origin/main` with `git show`). Check every point it finds yourself, fix what is true, send again with
+  `origin/marcus` with `git show`). Check every point it finds yourself, fix what is true, send again with
   `--antworten`, until it says OK, at most 5 rounds. Then a status report to Marcus. Only after his OK the proposal to
   Stefan, through the gate workflow. Finished work also goes into `marcus`. The steps, the checklist (AI interface,
   limits, reset, interplay with other features, real examples) and the report are in `uebergabe/PRUEFSCHLEIFE.md`:

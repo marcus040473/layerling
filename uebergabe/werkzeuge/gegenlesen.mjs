@@ -16,7 +16,8 @@
 //   --projekt <text> (Beschreibung eines anderen Projekts), --json (auf der Standardausgabe steht dann nur ein
 //   JSON-Dokument, alles Übrige auf der Fehlerausgabe), und nach "--" einzelne Pfade.
 // Liegt das Skript nicht im Zweig (Zweige von upstream/main haben es nicht):
-//   git show origin/main:uebergabe/werkzeuge/gegenlesen.mjs > /tmp/gegenlesen.mjs && node /tmp/gegenlesen.mjs
+//   git fetch origin marcus
+//   git show origin/marcus:uebergabe/werkzeuge/gegenlesen.mjs > /tmp/gegenlesen.mjs && node /tmp/gegenlesen.mjs
 //
 // Ende mit: 0 = OK, 2 = nicht OK (Punkte prüfen), 3 = 5 Runden ohne OK (an Marcus berichten), 1 = Fehler.
 //
@@ -315,6 +316,7 @@ export async function frageGemini({ prompt, modelle = MODELLE, fetchFn = fetch, 
               await warte(sperre);
               continue;
             }
+            if (genannt !== null) grund += ` (Sperre: ${genannt} s)`;
             nochmal = false;
           } else {
             nochmal = [500, 502, 503, 504].includes(antwort.status);
