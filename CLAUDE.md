@@ -1,0 +1,22 @@
+# Notes for Claude on the `marcus` branch
+
+`marcus` is Marcus's own variant of Layerling; the demo https://marcus040473.github.io is built from it. The rules for
+this fork live on its `main` branch. Read them first:
+
+```
+git fetch origin main
+git show origin/main:CLAUDE.md
+git show origin/main:.github/copilot-instructions.md
+git show origin/main:uebergabe/UEBERGABE.md
+```
+
+- **Review loop, always, without being asked** (Marcus's standing order, 6 December 2026): new work starts from
+  Stefan's newest `upstream/main`, one topic per branch, never from `marcus`. When it is built and all checks are green,
+  send the change to Google Gemini with `node uebergabe/werkzeuge/gegenlesen.mjs` (on a topic branch: take the script
+  from `origin/marcus` with `git show`). Check every point it finds yourself, fix what is true, send again with
+  `--antworten`, until it says OK, at most 5 rounds. Then a status report to Marcus. Only after his OK the proposal to
+  Stefan, through the gate workflow "Layerling · bei Stefan posten (Gate)". Finished work also goes into `marcus`. The
+  steps, the checklist (AI interface, limits, reset, interplay with other features, real examples) and the report are
+  in `uebergabe/PRUEFSCHLEIFE.md`: **read it before you report any work as finished.**
+- Never base a pull request for Stefan on `marcus`. Topic branches are merged into `marcus`, never the other way round.
+- Talk to Marcus in German, short and simple, without English technical words.

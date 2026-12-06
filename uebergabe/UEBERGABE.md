@@ -1,7 +1,8 @@
 # Handoff: state of work on 11 November 2026
 
 For GitHub Copilot (and any other helper) continuing Marcus's Layerling work. Read `.github/copilot-instructions.md`
-first: it has the rules. This file says **what is done and what is open**. Marcus's own German guide is
+first: it has the rules. Before any work is reported as finished it goes through the review loop in
+`uebergabe/PRUEFSCHLEIFE.md`. This file says **what is done and what is open**. Marcus's own German guide is
 `uebergabe/LIESMICH-MARCUS.md`.
 
 Stefan's newest version: **v1.156.4**.
