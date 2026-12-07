@@ -40,7 +40,7 @@ Za darmo, bez konta, bez instalacji: otwórz **https://layerling.com/** i buduj.
 
 ## Co możesz zrobić
 
-- **Buduj tak, jak to znasz** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach.
+- **Buduj tak, jak to znasz** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach. Foldery utrzymują porządek na długiej liście obiektów.
 - **Wykończ krawędzie** – sfazuj albo zaokrąglij każdą krawędź, także wklęsło, a później zmień ją lub usuń. Geometria pozostaje dokładna.
 - **Rysuj i formuj** – szkice z dokładnymi długościami i kątami, wyciągane, obracane, prowadzone wzdłuż ścieżki albo łączone przejściem w bryły; zdjęcie odrysowane w linie. Wydrąż bryłę do równej ścianki, podziel ją płaszczyzną albo rozciągnij w tym miejscu, odsuń, wykrój, otocz, wyznacz część wspólną.
 - **Części, które do siebie pasują** – gwinty (metryczne, UNC/UNF, G i NPT), śruby, nakrętki i otwory gwintowane, otwory na wkładki wtapiane i magnesy, pokrywki zatrzaskowe lub z zaczepem, zawiasy drukowane w całości, koła zębate i koła pasowe GT2 oraz sprawdzenie luzów przed drukiem.
@@ -539,6 +539,17 @@ powodem, dla którego ten istnieje.
 ## Znaki towarowe
 
 Tinkercad jest znakiem towarowym firmy Autodesk, Inc. layerling jest niezależnym projektem i nie jest powiązany z Autodesk, popierany ani sponsorowany przez tę firmę.
+
+### Nazwa layerling i oficjalna strona
+
+Kod jest wolnym oprogramowaniem na licencji AGPL: możesz go kopiować, zmieniać i uruchamiać, o ile przestrzegasz licencji.
+Licencja nie daje ci prawa do używania nazwy „layerling”, jej logo ani wyglądu dla innego produktu (zob. sekcję 7e
+licencji, która dopuszcza to zastrzeżenie). Jeśli publikujesz fork lub kopię, nadaj jej proszę własną nazwę i własne logo
+i wyraźnie napisz, że to niezależna wersja, a nie oficjalna.
+
+Jedyną oficjalną stroną jest **https://layerling.com**. Inne strony, które używają tej nazwy lub osadzają edytor, nie są
+prowadzone przez ten projekt i nie możemy ręczyć za to, co robią. layerling nie wymaga konta i nie ma kont w mediach
+społecznościowych: profil, który nazywa się „layerling official”, to nie my.
 
 ## Licencja
 

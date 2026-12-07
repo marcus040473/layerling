@@ -36,7 +36,7 @@ Os backups no navegador somem quando os dados do navegador são limpos. Por isso
 
 Com dezenas de projetos, uma lista única não basta. Na página inicial, {{ui:shared.newFolder}} cria uma pasta para os projetos deste navegador; um clique na pasta a abre. Pastas podem conter pastas.
 
-- **Para dentro de uma pasta:** arraste um projeto sobre a pasta, ou escolha {{ui:shared.moveTo}} no menu do projeto, que lista todas as pastas. Um projeto novo, e um arquivo aberto ou importado, criado enquanto uma pasta está aberta vai parar nessa pasta.
+- **Para dentro de uma pasta:** arraste um projeto sobre a pasta, ou escolha {{ui:shared.moveTo}} no menu do projeto, que lista todas as pastas. {{ui:shared.newFolder}}, no rodapé dessa janela, cria uma pasta e já coloca o design nela. Um projeto novo, e um arquivo aberto ou importado, criado enquanto uma pasta está aberta vai parar nessa pasta.
 - **Para fora de novo:** o primeiro bloco em uma pasta, `..`, e a linha abaixo das abas levam de volta; você também pode soltar um projeto neles. Uma pasta arrastada sobre outra vai para dentro dela.
 - **Renomear e excluir** ficam no menu da pasta. Excluir uma pasta não exclui nenhum projeto: o que estava nela sobe um nível.
 - **Uma imagem para a pasta:** comece o nome dela com um emoji, como `💡 Ideias`. A pasta então mostra o emoji grande no lugar do ícone de pasta, e o resto como nome. Como o emoji faz parte do nome, ele vai para onde a pasta for; renomeie a pasta para trocá-lo ou tirá-lo. Isso também funciona para as pastas em um servidor.
@@ -145,6 +145,8 @@ A projeção é baseada no trabalho de desenho do Cadverix-3D por WC3D.
 
 ### Quanto filamento é gasto?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Para STL, 3MF, OBJ e STEP, a caixa {{ui:export.estimateTitle}} mostra o volume, o peso e o comprimento de filamento de 1,75 mm do que é exportado. Ela conta como o arquivo: apenas corpos visíveis, buracos descontados, sobreposições contadas só uma vez. À direita você escolhe o filamento — PLA, PETG, ABS, ASA, TPU ou PA (náilon) — e o peso segue a densidade dele. O volume é o do próprio corpo. Peso e filamento são uma estimativa aproximada para uma impressão com paredes e preenchimento: você define {{ui:export.estimateInfillLabel}} (15 % no início) e {{ui:export.estimateWallsLabel}} (2) abaixo do título, e a caixa diz o que contou e quanto a mesma peça pesaria maciça. As configurações do seu fatiador decidem o número real, então use como referência: bom para comparar projetos e ver se o carretel vai dar. Com 100 % de preenchimento, a caixa conta a peça como maciça, o limite máximo. A caixa calcula os números quando você pressiona {{ui:export.estimateCalculate}}, para que a janela de exportação abra na hora mesmo para um modelo muito detalhado.
 
 ### Enviando para o fatiador
@@ -175,7 +177,7 @@ Imagens de referência são adicionadas no modo de esboço, veja [Esboços](chap
 
 ## Malhas grandes
 
-O layerling foi feito antes de tudo para construir corpos CAD exatos: um cilindro é guardado como um círculo e uma altura, um arredondamento como uma face curva. Uma malha importada é uma aproximação feita de triângulos — quanto mais fina, mais triângulos —, e cada um deles fica na memória, é desenhado e é salvo. Peças menores como malhas não são problema. Malhas muito grandes, como escaneamentos, esculturas ou modelos do Blender com centenas de milhares ou milhões de triângulos, deixam o editor mais lento, consomem muita memória e tornam o salvamento devagar, e cortá-las pode até nem funcionar. Depois de uma importação que traz malhas assim, o layerling avisa uma vez. Simplifique uma malha dessas primeiro (veja abaixo), importe apenas as peças de que precisa ou construa peças simples com as formas do próprio layerling.
+O layerling foi feito antes de tudo para construir corpos CAD exatos: um cilindro é guardado como um círculo e uma altura, um arredondamento como uma face curva. Uma malha importada é uma aproximação feita de triângulos — quanto mais fina, mais triângulos —, e cada um deles fica na memória, é desenhado e é salvo. Peças menores como malhas não são problema. Malhas muito grandes, como escaneamentos, esculturas ou modelos do Blender com centenas de milhares ou milhões de triângulos, deixam o editor mais lento, consomem muita memória e tornam o salvamento devagar, e cortá-las pode até nem funcionar. Depois de uma importação que traz malhas assim, o layerling avisa uma vez. Simplifique uma malha dessas primeiro (veja abaixo), importe apenas as peças de que precisa ou construa peças simples com as formas do próprio layerling. A mensagem tem o botão {{ui:status.largeMeshesSimplify}}: ele abre {{ui:simplify.title}} para a malha mais pesada.
 
 ## Simplificando uma malha importada
 

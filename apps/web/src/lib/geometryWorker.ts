@@ -1,3 +1,4 @@
+import type { StretchOptions } from "@/lib/stretchPattern";
 import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } from "@/lib/boltSplit";
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
@@ -14,7 +15,7 @@ import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
 import { getLanguage, t } from "@/lib/i18n";
 import type { HeightColourPlan } from "@/lib/threemfImport";
-import type { MeshExportFile, MeshExportFormat } from "@/lib/meshExportFile";
+import type { MeshExportFile, MeshExportFormat, MeshExportOptions } from "@/lib/meshExportFile";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
@@ -279,18 +280,18 @@ export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleL
 
 type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
 
-function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connectors: SplitConnectorOptions | undefined, stretch: number | undefined, signal?: AbortSignal, quiet = false) {
-  const onPage = () => splitShapeIfCrossed(shape, plane, connectors, stretch);
+function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connectors: SplitConnectorOptions | undefined, stretch: number | undefined, signal?: AbortSignal, quiet = false, stretchOptions?: StretchOptions) {
+  const onPage = () => splitShapeIfCrossed(shape, plane, connectors, stretch, stretchOptions);
   if (containsText([shape])) return onPage();
-  return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, quiet);
+  return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}), ...(stretchOptions ? { stretchOptions } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, quiet);
 }
 
 /**
  * splitShapesByPlane (lib/editorBooleans.ts) with each cut made off the page, with connectors when they are asked for - or,
  * with `stretch`, each body made that much longer at the plane (Discussions #506, #1569); a group with `rebuildGroup` part by part, so it stays a group (Discussion #1707).
  */
-export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup): Promise<SplitShapesOutcome> {
-  return splitShapesByPlane(targets, plane, stillCurrent, (shape, shapePlane, asked, length) => splitShapeOffThread(shape, shapePlane, asked, length, signal), connectors, stretch, rebuildGroup);
+export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup, stretchOptions?: StretchOptions): Promise<SplitShapesOutcome> {
+  return splitShapesByPlane(targets, plane, stillCurrent, (shape, shapePlane, asked, length, options) => splitShapeOffThread(shape, shapePlane, asked, length, signal, false, options), connectors, stretch, rebuildGroup, stretchOptions);
 }
 
 /**
@@ -299,9 +300,9 @@ export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], 
  * hold it up on every keystroke; a part the plane misses; a failure). Groups are stretched as one body here, which looks
  * the same as part by part. A preview the signal calls off never answers.
  */
-export async function previewStretchOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, length: number, signal: AbortSignal): Promise<WorkplaneShape[] | null> {
+export async function previewStretchOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, length: number, signal: AbortSignal, stretchOptions?: StretchOptions): Promise<WorkplaneShape[] | null> {
   if (containsText([...targets])) return null;
-  const outcome = await splitShapesByPlane(targets, plane, () => !signal.aborted, (shape, shapePlane, asked, stretch) => splitShapeOffThread(shape, shapePlane, asked, stretch, signal, true), undefined, length);
+  const outcome = await splitShapesByPlane(targets, plane, () => !signal.aborted, (shape, shapePlane, asked, stretch, options) => splitShapeOffThread(shape, shapePlane, asked, stretch, signal, true, options), undefined, length, undefined, stretchOptions);
   if (outcome.status !== "done" || outcome.splitCount === 0) return null;
   return [...outcome.replacements.values()].flat();
 }
@@ -517,12 +518,12 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
  * the file had been picked. A design with text in it is written on the page, where the fonts are; so is one the
  * worker fails on, so an export never goes wrong only because it was moved.
  */
-export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
-  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail);
+export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile> {
+  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail, options);
   if (containsText(shapes)) return onPage();
   const timedOut = new Error(t("status.computeTimedOut"));
   try {
-    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail }, onPage, () => {
+    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail, options }, onPage, () => {
       throw timedOut;
     });
   } catch (error) {

@@ -40,7 +40,7 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 
 ## Vad du kan göra
 
-- **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor.
+- **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt och ändra eller ta bort den senare. Geometrin förblir exakt.
 - **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, snitt.
 - **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper eller låser fast, gångjärn som skrivs ut färdiga, kugghjul och GT2-remskivor samt en kontroll av spelrum innan du skriver ut.
@@ -457,6 +457,17 @@ layerling är en fork av [SketchForge-3D](https://github.com/Formsmith746/Sketch
 ## Varumärken
 
 Tinkercad är ett varumärke som tillhör Autodesk, Inc. layerling är ett fristående projekt och har ingen koppling till, rekommenderas inte av och sponsras inte av Autodesk.
+
+### Namnet layerling och den officiella webbplatsen
+
+Koden är fri programvara under AGPL: du får kopiera, ändra och köra den så länge du följer licensen. Licensen ger dig
+inte rätt att använda namnet "layerling", dess logotyp eller dess utseende för en annan produkt (se avsnitt 7e i
+licensen, som tillåter detta förbehåll). Om du publicerar en fork eller en kopia, ge den gärna ett eget namn och en egen
+logotyp och säg tydligt att det är en fristående version, inte den officiella.
+
+Den enda officiella webbplatsen är **https://layerling.com**. Andra webbplatser som använder namnet eller bäddar in
+redigeraren drivs inte av det här projektet, och vi kan inte gå i god för vad de gör. layerling kräver inget konto och har
+inga konton i sociala medier: en profil som kallar sig "layerling official" är inte vi.
 
 ## Licens
 

@@ -102,7 +102,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_add_font` | tilføjer en font du selv har til tekst fra en TrueType-, OpenType- eller WOFF-fil; den bliver i browseren, et design beholder kun A til Z, a til z og de andre bogstaver det bruger |
 | `layerling_list_fonts` | lister de indbyggede fonte og dine egne fonte, med id og navn |
 | `layerling_import_mesh` | bringer et trekantsmesh ind i designet |
-| `layerling_update_object` | ændrer dimensioner, position, farve, navn, solid eller hul og alt andet der udgør formen, en teksts bogstavkant inkluderet |
+| `layerling_update_object` | ændrer dimensioner, position, farve, navn, solid eller hul og alt andet der udgør formen, en teksts bogstavkant inkluderet; mappen i objektlisten |
 | `layerling_align_objects` | justerer objekter med hinanden |
 | `layerling_scale_objects` | skalerer objekter med en procent, sammen eller hver på stedet, eller til en modelskala som 1:87 |
 | `layerling_lay_flat` | lægger et objekt med én flade på pladen |
@@ -176,6 +176,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_simplify_mesh` | reducerer trekantsantallet i et importeret mesh, til en andel i procent eller til et antal trekanter |
 | `layerling_make_exact` | gør et importeret mesh til en eksakt CAD-form: planer, cylindre, kegler, kugler og tori bliver rigtige flader, så kanter rundes rent, og STEP bærer dem |
 | `layerling_save_custom_shape` | beholder former som en egen form, på serveren eller i browseren, for at indsætte dem i andre designs |
+| `layerling_new_design_from_selection` | opretter et nyt design med kun de markerede legemer (eller `ids`) og lader det åbne design være uændret |
 | `layerling_list_custom_shapes` | lister de egne former på serveren og i browseren |
 | `layerling_insert_custom_shape` | indsætter en egen form i det åbne design, evt. på en position x/z |
 | `layerling_delete_custom_shape` | fjerner en egen form; indsatte former bevares |

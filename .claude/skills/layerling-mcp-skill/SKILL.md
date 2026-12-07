@@ -69,6 +69,7 @@ layerling_list_objects({ editorNumber })
 ### Placing and verifying
 
 - Holes are objects: create a shape with `hole: true` (or set it with `layerling_update_object`), place it, then group it with the body (`layerling_group_objects`) or cut with `layerling_boolean_cut`. Let a hole reach a little past the surface it opens.
+- The object list has folders: `layerling_update_object` with `folder` puts an object into the folder of that name (made by naming it), an empty text takes it out; `layerling_list_objects` and `layerling_read_scene` report `folder`. A folder only orders the list and joins nothing.
 - Build features from the editor's own shapes and tools rather than approximating them: a thread is `kind: "thread"`, a screw hole `counterbore`/`countersink` with `screwSize`, a hinge `kind: "hinge"`, a socket opening `kind: "port"`, a print-friendly horizontal hole `kind: "teardrop"`.
 - Lay parts against each other with `layerling_align_objects`, `layerling_mate_faces` or `layerling_place_on_face` instead of computing positions by hand; check the result with `layerling_list_objects`.
 - After every geometry change read back the numbers (`layerling_list_objects`) and, for anything the user will look at or print, take a picture (see Pictures).
@@ -127,7 +128,7 @@ Creating
 - `text_block` (several lines), `layer_text` / `layer_icon` (layered multicolour text or SVG icon tag), `create_qr_code`, `create_sbc_board` (Raspberry Pi, ESP32, Arduino ... true to size), `create_fan`, `create_folding_handle` (a carry handle that folds flat, printed in place with its lugs and pins, on a face or in a tray of its own), `create_tool_insert` (a tray with pockets fitted to tools, from a photo of them on a sheet of paper or from an SVG; box insert or Gridfinity block), `reference_image`.
 - `sweep_sketch` (a section along a path), `loft_sketches` (between two sketch bodies), `sketch_from_section`, `sketch_from_face` (start a mating part from an outline), `sketch_from_outline` (whole objects seen onto the workplane).
 - `import_file` (STL, OBJ, 3MF, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
-- `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - bodies kept for later designs.
+- `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - bodies kept for later designs; `new_design_from_selection` - makes a new design holding only the selected bodies (or `ids`), leaving the open design untouched.
 
 Changing and placing
 - `update_object` - size, position, rotation, colour, hole, lock, hide, pivot, sketch and text fill, every shape setting. `finish` gives a solid a material look in the view only (matte, glossy, metal, brushed, wood, stone; standard takes it away): grey metal reads as steel, golden metal as brass. Exports and the print stay as they are.
@@ -137,7 +138,7 @@ Changing and placing
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `bundle_objects` (hold together without merging).
 - `open_group` / `close_group`, `add_to_group` / `take_out_of_group`.
-- `separate_parts` (a building part comes apart into one mesh per colour: frame, leaf, glass, sign, letters), `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
+- `separate_parts` (a building part comes apart into one mesh per colour: frame, leaf, glass, sign, letters), `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length; with `stretch` longer or shorter at the plane instead, and with `stretchFill` "pattern" a honeycomb or knurl repeated rather than drawn out, or "replace" a texture after a plain ring taken away with the length kept), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
@@ -158,7 +159,7 @@ View and pictures
 
 History and files
 - `set_history_view` (look back, list steps), `restore_from_history` (bring objects back), `delete_history_steps`, `clear_history`, `list_backups` / `open_backup` (automatic backups in this browser).
-- `save_project` / `open_project` (.lyl on the MCP server's computer), `export_mesh` (STL, 3MF, OBJ, STEP ...), `export_drawing` (workshop drawing, with the dimensions picked by hand in the 2D tab or given as `dimensions`), `export_section_svg` (a cut as SVG at 1:1).
+- `save_project` / `open_project` (.lyl on the MCP server's computer), `export_mesh` (STL, 3MF, OBJ, STEP ...; `keepOverlaps: true` writes overlapping bodies whole, neither merged nor cut for each other, for a file to work on in another program), `export_drawing` (workshop drawing, with the dimensions picked by hand in the 2D tab or given as `dimensions`), `export_section_svg` (a cut as SVG at 1:1).
 - `list_attachments`, `get_attachment`, `add_attachment`, `rename_attachment`, `remove_attachment` - files kept inside the design (the user finds them under the paperclip in the Manage toolbar), moved as base64; decoding, encoding and names are up to you.
 
 ## Safety

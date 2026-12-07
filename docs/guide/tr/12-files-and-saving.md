@@ -37,7 +37,7 @@ Tarayıcıdaki yedekler, tarayıcının verileri temizlendiğinde silinir. Bu ne
 
 Onlarca tasarım olduğunda tek bir liste yeterli olmaz. Başlangıç sayfasında {{ui:shared.newFolder}}, bu tarayıcının tasarımları için bir klasör oluşturur; klasöre tıklamak onu açar. Klasörler başka klasörleri barındırabilir.
 
-- **Klasörün içine:** bir tasarımı klasörün üzerine sürükleyin veya tasarımın menüsünde tüm klasörleri listeleyen {{ui:shared.moveTo}} seçeneğini belirleyin. Bir klasör açıkken oluşturulan yeni bir tasarım ve açtığınız veya içe aktardığınız bir dosya o klasörün içine düşer.
+- **Klasörün içine:** bir tasarımı klasörün üzerine sürükleyin veya tasarımın menüsünde tüm klasörleri listeleyen {{ui:shared.moveTo}} seçeneğini belirleyin. O pencerenin altındaki {{ui:shared.newFolder}} bir klasör oluşturur ve tasarımı doğrudan içine koyar. Bir klasör açıkken oluşturulan yeni bir tasarım ve açtığınız veya içe aktardığınız bir dosya o klasörün içine düşer.
 - **Tekrar dışarı:** bir klasörün içindeki ilk kutucuk olan `..` ve sekmelerin altındaki satır geri götürür; bir tasarımı bunların üzerine de bırakabilirsiniz. Başka bir klasörün üzerine sürüklenen bir klasör onun içine girer.
 - **Yeniden adlandır ve sil** seçenekleri klasörün menüsündedir. Bir klasörü silmek hiçbir tasarımı silmez: içindekiler bir üst düzeye taşınır.
 - **Bir klasör için simge:** adını bir emoji ile başlatın, örneğin `💡 Fikirler`. Klasör o zaman klasör simgesi yerine emojiyi büyük olarak gösterir ve geri kalanını adı olarak kullanır. Emoji adın bir parçası olduğundan, klasör nereye giderse oraya gider; değiştirmek veya kaldırmak için klasörü yeniden adlandırın. Bu, sunucudaki klasörler için de geçerlidir.
@@ -146,6 +146,8 @@ Yazdırırken %100 veya "gerçek boyut" seçeneğini kullanın, aksi halde uzunl
 
 ### Ne kadar filament gerekir?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 STL, 3MF, OBJ ve STEP için {{ui:export.estimateTitle}} kutusu, dışa aktarılanların hacmini, ağırlığını ve 1,75 mm filament uzunluğunu gösterir. Dosyayla aynı şekilde hesaplar: yalnızca görünür gövdeler, delikler çıkarılmış ve çakışmalar yalnızca bir kez sayılmış olarak. Sağ tarafta filamenti — PLA, PETG, ABS, ASA, TPU veya PA (naylon) — seçersiniz ve ağırlık onun yoğunluğuna göre hesaplanır. Hacim gövdenin kendi hacmidir. Ağırlık ve filament, duvarlı ve dolgulu bir baskı için kabaca bir tahmindir: başlığın altında {{ui:export.estimateInfillLabel}} (başlangıçta %15) ve {{ui:export.estimateWallsLabel}} (2) değerlerini ayarlarsınız; kutu ne hesapladığını ve aynı parçanın tam dolu (katı) halde ne kadar ağırlıkta olacağını belirtir. Gerçek değeri dilimleyicinizin kendi ayarları belirler, bu yüzden bunu bir rehber olarak görün: tasarımları karşılaştırmak ve makaranın yetip yetmeyeceğini anlamak için kullanışlıdır. %100 dolulukta kutu parçayı üst sınır olan tam dolu olarak hesaplar. Kutu, sayılarını {{ui:export.estimateCalculate}} düğmesine bastığınızda hesaplar; böylece ince ayrıntılı bir model için bile dışa aktarma penceresi anında açılır.
 
 ### Dilimleyiciye gönderme
@@ -176,7 +178,7 @@ Bugün bunu yapabilen dilimleyiciler: Eklentileri kendi sekmesinde bir web sayfa
 
 ## Büyük ağlar
 
-layerling öncelikle tam CAD gövdeleri oluşturmak için tasarlanmıştır: bir silindir bir daire ve bir yükseklik olarak, bir yuvarlatma ise tek bir kavisli yüzey olarak saklanır. İçe aktarılan bir ağ üçgenlerden oluşan bir yaklaşımdır; üçgen sayısı ne kadar fazlaysa o kadar ince olur ve her bir üçgen bellekte tutulur, çizilir ve kaydedilir. Ağ biçimindeki küçük parçalar sorun yaratmaz. Taramalar, heykeller veya Blender'dan gelen yüz binlerce ya da milyonlarca üçgenli çok büyük ağlar düzenleyiciyi yavaşlatır, çok fazla bellek tüketir ve kaydetmeyi yavaşlatır; bunları kesmek ise hiç çalışmayabilir. Bu tür ağları içeri getiren bir içe aktarma sonrasında layerling bunu bir kez bildirir. Böyle bir ağı önce sadeleştirin (aşağıya bakın), yalnızca ihtiyacınız olan parçaları içe aktarın veya basit parçaları layerling'in kendi şekilleriyle oluşturun.
+layerling öncelikle tam CAD gövdeleri oluşturmak için tasarlanmıştır: bir silindir bir daire ve bir yükseklik olarak, bir yuvarlatma ise tek bir kavisli yüzey olarak saklanır. İçe aktarılan bir ağ üçgenlerden oluşan bir yaklaşımdır; üçgen sayısı ne kadar fazlaysa o kadar ince olur ve her bir üçgen bellekte tutulur, çizilir ve kaydedilir. Ağ biçimindeki küçük parçalar sorun yaratmaz. Taramalar, heykeller veya Blender'dan gelen yüz binlerce ya da milyonlarca üçgenli çok büyük ağlar düzenleyiciyi yavaşlatır, çok fazla bellek tüketir ve kaydetmeyi yavaşlatır; bunları kesmek ise hiç çalışmayabilir. Bu tür ağları içeri getiren bir içe aktarma sonrasında layerling bunu bir kez bildirir. Böyle bir ağı önce sadeleştirin (aşağıya bakın), yalnızca ihtiyacınız olan parçaları içe aktarın veya basit parçaları layerling'in kendi şekilleriyle oluşturun. İletide {{ui:status.largeMeshesSimplify}} düğmesi vardır: en ağır ağ için {{ui:simplify.title}} penceresini açar.
 
 ## İçe aktarılan bir ağı sadeleştirme
 

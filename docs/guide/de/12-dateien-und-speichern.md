@@ -36,7 +36,7 @@ Die Sicherungen im Browser gehen mit den Browserdaten verloren. Darum ersetzen s
 
 Bei Dutzenden Entwürfen reicht eine Liste nicht mehr. Auf der Startseite legt {{ui:shared.newFolder}} einen Ordner für die Entwürfe dieses Browsers an; ein Klick auf den Ordner öffnet ihn. Ordner können Ordner enthalten.
 
-- **In einen Ordner:** Zieh einen Entwurf auf den Ordner, oder wähle im Menü des Entwurfs {{ui:shared.moveTo}}, das jeden Ordner anbietet. Ein neuer Entwurf, und eine Datei, die du öffnest oder importierst, landet in dem Ordner, der gerade offen ist.
+- **In einen Ordner:** Zieh einen Entwurf auf den Ordner, oder wähle im Menü des Entwurfs {{ui:shared.moveTo}}, das jeden Ordner anbietet. {{ui:shared.newFolder}} unten in diesem Fenster legt einen Ordner an und schiebt den Entwurf gleich hinein. Ein neuer Entwurf, und eine Datei, die du öffnest oder importierst, landet in dem Ordner, der gerade offen ist.
 - **Wieder hinaus:** Die erste Kachel in einem Ordner, `..`, und die Zeile unter den Reitern führen zurück; auch auf sie kannst du einen Entwurf ziehen. Ein Ordner, den du auf einen anderen ziehst, kommt in diesen hinein.
 - **Umbenennen und Löschen** stehen im Menü des Ordners. Das Löschen eines Ordners löscht keinen Entwurf: Was darin lag, rückt eine Ebene nach oben.
 - **Ein Bild für den Ordner:** Beginne seinen Namen mit einem Emoji, etwa `💡 Ideen`. Der Ordner zeigt das Emoji dann groß statt des Ordnersymbols und den Rest als Namen. Weil das Emoji zum Namen gehört, geht es überall mit, wohin der Ordner geht; zum Ändern oder Entfernen benennst du den Ordner um. Das gilt auch für die Ordner auf einem Server.
@@ -145,6 +145,8 @@ Die Projektion beruht auf der Zeichnungsarbeit von Cadverix-3D von WC3D.
 
 ### Wie viel Filament braucht das?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Bei STL, 3MF, OBJ und STEP zeigt das Feld {{ui:export.estimateTitle}} Volumen, Gewicht und Filamentlänge (1,75 mm) dessen, was exportiert wird. Gezählt wird wie in der Datei: nur sichtbare Körper, Aussparungen abgezogen, Überlappungen nur einmal. Rechts wählst du das Filament – PLA, PETG, ABS, ASA, TPU oder PA (Nylon) –, das Gewicht folgt seiner Dichte. Das Volumen ist das des Körpers. Gewicht und Filament sind eine grobe Schätzung für einen Druck mit Wänden und Füllung: Unter der Überschrift stellst du die {{ui:export.estimateInfillLabel}} (zu Beginn 15 %) und die {{ui:export.estimateWallsLabel}} (2) ein, und das Feld sagt, was es gezählt hat und wie viel dasselbe Teil massiv wöge. Die Einstellungen deines Slicers entscheiden über die echte Zahl, nimm sie also als Richtwert, gut zum Vergleichen von Entwürfen und dafür, ob die Rolle noch reicht. Bei 100 % Füllung zählt das Feld das Teil als massiv, die Obergrenze und taugt gut zum Vergleichen und dafür, ob die Rolle noch reicht. Das Feld rechnet erst, wenn du auf {{ui:export.estimateCalculate}} drückst, damit sich das Export-Fenster auch bei einem fein nachgezeichneten Modell sofort öffnet.
 
 ### An einen Slicer senden
@@ -175,7 +177,7 @@ Bilder als Vorlage fügst du im Skizzenmodus ein, siehe [Skizzen](chapter:skizze
 
 ## Große Netze
 
-layerling ist vor allem dafür gemacht, exakte CAD-Körper zu bauen: Ein Zylinder wird als Kreis und Höhe gespeichert, eine Rundung als eine gekrümmte Fläche. Ein importiertes Netz ist dagegen eine Näherung aus Dreiecken, je feiner, desto mehr, und jedes davon liegt im Speicher, wird gezeichnet und gespeichert. Kleinere Teile als Netz sind kein Problem. Sehr große Netze, etwa Scans, Skulpturen oder Modelle aus Blender mit Hunderttausenden oder Millionen Dreiecken, machen den Editor langsamer, belegen viel Speicher und verlangsamen das Speichern, und Schneiden geht damit unter Umständen gar nicht. Bringt ein Import solche Netze herein, sagt layerling das einmal. Vereinfache ein solches Netz zuerst (siehe unten), importiere nur die Teile, die du brauchst, oder baue einfache Teile aus layerlings eigenen Formen.
+layerling ist vor allem dafür gemacht, exakte CAD-Körper zu bauen: Ein Zylinder wird als Kreis und Höhe gespeichert, eine Rundung als eine gekrümmte Fläche. Ein importiertes Netz ist dagegen eine Näherung aus Dreiecken, je feiner, desto mehr, und jedes davon liegt im Speicher, wird gezeichnet und gespeichert. Kleinere Teile als Netz sind kein Problem. Sehr große Netze, etwa Scans, Skulpturen oder Modelle aus Blender mit Hunderttausenden oder Millionen Dreiecken, machen den Editor langsamer, belegen viel Speicher und verlangsamen das Speichern, und Schneiden geht damit unter Umständen gar nicht. Bringt ein Import solche Netze herein, sagt layerling das einmal. Vereinfache ein solches Netz zuerst (siehe unten), importiere nur die Teile, die du brauchst, oder baue einfache Teile aus layerlings eigenen Formen. Die Meldung hat den Knopf {{ui:status.largeMeshesSimplify}}: Er öffnet {{ui:simplify.title}} für das schwerste Netz.
 
 ## Ein importiertes Netz vereinfachen
 

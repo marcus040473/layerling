@@ -102,7 +102,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_add_font` | TrueType, OpenType 또는 WOFF 파일에서 텍스트용 사용자 글꼴을 추가합니다. 글꼴은 브라우저에 저장되며 디자인에는 사용된 글자만 포함됩니다 |
 | `layerling_list_fonts` | 기본 제공 글꼴과 사용자 글꼴 목록을 ID 및 이름과 함께 조회합니다 |
 | `layerling_import_mesh` | 삼각형 메시를 디자인으로 가져옵니다 |
-| `layerling_update_object` | 치수, 위치, 색상, 이름, 솔리드/구멍 전환, 텍스트의 글자 모서리 등 도형을 구성하는 모든 속성을 변경합니다 |
+| `layerling_update_object` | 치수, 위치, 색상, 이름, 솔리드/구멍 전환, 텍스트의 글자 모서리 등 도형을 구성하는 모든 속성을 변경합니다; 객체 목록의 폴더 |
 | `layerling_align_objects` | 개체들을 서로 맞춥니다(정렬) |
 | `layerling_scale_objects` | 개체 크기를 백분율로 한꺼번에 또는 각자 제자리에서 조절하거나 1:87 같은 모형 축척으로 맞춥니다 |
 | `layerling_lay_flat` | 개체의 한 면을 빌드 플레이트에 평평하게 놓습니다 |
@@ -176,6 +176,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_simplify_mesh` | 가져온 메시의 삼각형 개수를 백분율 또는 지정한 삼각형 수로 줄입니다 |
 | `layerling_make_exact` | 가져온 메시를 정밀 CAD 바디로 변환합니다. 평면, 원통, 원뿔, 구 및 토러스가 실제 CAD 면으로 변환되어 모서리 둥글리기가 깔끔하게 적용되고 STEP 파일에도 그대로 저장됩니다 |
 | `layerling_save_custom_shape` | 다른 디자인에서도 불러와 사용할 수 있도록 바디를 서버 또는 브라우저에 사용자 정의 도형으로 저장합니다 |
+| `layerling_new_design_from_selection` | 열려 있는 디자인을 바꾸지 않고 선택한 바디(또는 `ids`)만으로 새 디자인을 만듭니다 |
 | `layerling_list_custom_shapes` | 서버와 브라우저에 저장된 사용자 정의 도형 목록을 조회합니다 |
 | `layerling_insert_custom_shape` | 열려 있는 디자인에 사용자 정의 도형을 삽입합니다. 원하는 경우 x/z 좌표를 지정할 수 있습니다 |
 | `layerling_delete_custom_shape` | 사용자 정의 도형을 삭제합니다. 이미 디자인에 삽입된 바디는 유지됩니다 |

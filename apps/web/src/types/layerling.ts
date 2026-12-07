@@ -262,6 +262,11 @@ export type ShapeCustomization = {
   threadHeadChamfer?: number;
   /** Screw only (#1052): the head diameter (across flats on a hex head), the drive in its free face, and the drive's size and depth. Unset = the standard measure. */
   threadHeadDiameter?: number;
+  /** Wing and star knob (Discussion #2498): a nut's span or diameter, the wings' width, the knob's points and the width of a notch. Unset = the standard measure. */
+  threadNutSize?: number;
+  threadWingWidth?: number;
+  threadKnobLobes?: number;
+  threadKnobNotch?: number;
   threadDrive?: ThreadDrive;
   threadDriveSize?: number;
   threadDriveDepth?: number;
@@ -767,6 +772,8 @@ export type WorkplaneWorkspaceSettings = {
   dimensionAxisColors: boolean;
   /** A turned body shows its angles about X, Y and Z beside it while it is selected. */
   showRotationAngles: boolean;
+  /** The curved arrows turn about the axes of the plate (or the placed workplane), not about the shape's own. */
+  rotationArrowsOnPlate: boolean;
   /** The red X and green Y arrows round the top of a selection that move it along one axis (Discussion #1434); on by default. */
   showSlideArrows: boolean;
   /** The browser's own hover hints on buttons and handles (Discussion #2400); on by default, off removes them everywhere. */
@@ -1442,6 +1449,11 @@ export type WorkplaneShape = {
   threadHeadChamfer?: number;
   /** Screw only (#1052): the head diameter (across flats on a hex head), the drive in its free face, and the drive's size and depth. Unset = the standard measure. */
   threadHeadDiameter?: number;
+  /** Wing and star knob (Discussion #2498): a nut's span or diameter, the wings' width, the knob's points and the width of a notch. Unset = the standard measure. */
+  threadNutSize?: number;
+  threadWingWidth?: number;
+  threadKnobLobes?: number;
+  threadKnobNotch?: number;
   threadDrive?: ThreadDrive;
   threadDriveSize?: number;
   threadDriveDepth?: number;
@@ -2210,6 +2222,8 @@ export type WorkplaneShape = {
    */
   shapeLocked?: boolean;
   hidden?: boolean;
+  /** The folder of the object list it lies in (Discussion #2311): a name only, it changes no body. See lib/listFolders. */
+  listFolder?: string;
   /** Drawn see-through in its own colour, like the usual "Transparent". Display only - a solid stays a solid. */
   transparent?: boolean;
   /** Sizes pinned on screen (Discussion #2458): they stay visible, and follow the body, when it is not selected. Display only. */

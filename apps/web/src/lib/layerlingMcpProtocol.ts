@@ -19,6 +19,8 @@ export type LayerlingMcpShapeSummary = {
   /** Lock shape (#1277): moves, turns and groups, but keeps its size, settings, name and body. */
   shapeLocked?: boolean;
   hidden: boolean;
+  /** The folder of the object list the object lies in. */
+  folder?: string;
   position: {
     x: number;
     z: number;
@@ -181,6 +183,7 @@ export type LayerlingMcpCommandName =
   | "simplify_mesh"
   | "make_exact"
   | "save_custom_shape"
+  | "new_design_from_selection"
   | "list_custom_shapes"
   | "insert_custom_shape"
   | "delete_custom_shape"

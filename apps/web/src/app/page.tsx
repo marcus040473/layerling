@@ -39,14 +39,13 @@ import {
   type DesignFolder,
 } from "@/lib/designFolders";
 import dynamic from "next/dynamic";
-import { importFailureReason, importFailureSummary, importModelFiles } from "@/lib/modelImport";
-import { loadTextFonts } from "@/lib/textFonts";
-import { loadStoredCustomFonts } from "@/lib/customFontStore";
 import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serverDefaults";
 import { setServerSimpleMode } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppTheme, resolveAppTheme, setAppTheme, storeAppTheme, subscribeToAppTheme, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
-import { hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
+import type { EditorHistoryEntry } from "@/lib/editorHistory";
+import { signatureFromSerialized } from "@/lib/resourceSignature";
+import { notesForHistoryIndex } from "@/lib/workplaneNotes";
 import { detectLanguage, setLanguage, t, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
@@ -78,7 +77,7 @@ import {
   normalizePlacementWorkplane,
   placementWorkplaneFingerprint,
   type PlacementWorkplane,
-} from "@/lib/placementWorkplane";
+} from "@/lib/placementWorkplaneFrame";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
@@ -94,24 +93,20 @@ import { loadServerDescription, saveServerDescription, type ServerDescription } 
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
-import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";
-import { relieveOverFineCadMeshes, type RemeshCadBrep } from "@/lib/cadMeshRelief";
-import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
-import { BackupDiffersDialog } from "@/components/BackupDiffersDialog";
-import { BackupLostDialog } from "@/components/BackupLostDialog";
-import { StartPageSettings } from "@/components/StartPageSettings";
+import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
+import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
+import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
-import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
+import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
-import { PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
 import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { removeDesignStorage } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
@@ -389,8 +384,11 @@ function loadEditorModule() {
   // Fonts of one's own kept in this browser come along; without them the built-in ones still work.
   editorModulePromise ??= Promise.all([
     import("@/components/LayerlingEditor"),
-    loadTextFonts(),
-    loadStoredCustomFonts(),
+    // The editor reports its designs to the start page, which stores them by the history's rules.
+    loadEditorHistory(),
+    // The typefaces' loaders come with the editor too: the start page draws no text of its own.
+    import("@/lib/textFonts").then(({ loadTextFonts }) => loadTextFonts()),
+    import("@/lib/customFontStore").then(({ loadStoredCustomFonts }) => loadStoredCustomFonts()),
     // The 2D kernel builds the wider layers of a name tag and every text fill (#215); drawn before
     // it is there, such a text stands as plain letters for a moment. It comes with the editor
     // (0.6 MB, kept by the browser); should it fail, the editor opens and texts ask for it again.
@@ -424,6 +422,37 @@ function formatBackupTime(timestamp: number, language: Language) {
   return new Intl.DateTimeFormat(language, { year: sameYear ? undefined : "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(timestamp));
 }
 
+/** A backup's ZIP code (projectBackup.ts with fflate): loaded when a backup is made or opened, not with the start page. */
+const loadBackupZip = () => import("@/lib/projectBackup");
+
+let editorHistoryLoading: Promise<typeof import("@/lib/editorHistory")> | null = null;
+let editorHistoryLoaded: typeof import("@/lib/editorHistory") | null = null;
+
+/**
+ * The history's rules bring every shape's along (its form as stored, the limits of its settings): some 2 MB of code
+ * the start page does not need to show its cards. They load behind it and are awaited where a design is read,
+ * restored or compared.
+ */
+function loadEditorHistory() {
+  editorHistoryLoading ??= import("@/lib/editorHistory").then(
+    (mod) => {
+      editorHistoryLoaded = mod;
+      return mod;
+    },
+    (error) => {
+      editorHistoryLoading = null;
+      throw error;
+    },
+  );
+  return editorHistoryLoading;
+}
+
+/** An empty design's entry, as the history's rules give it for no shapes (editorHistoryEntry; tested to be the same). */
+function emptyProjectShapeCacheEntry(revision: number, assets: ProjectAsset[] = [], attachments: ProjectAttachment[] = []): ProjectShapeCacheEntry {
+  const shapes: WorkplaneShape[] = [];
+  return { revision, shapes, history: [{ shapes, selectedIds: [], ...signatureFromSerialized("[]") }], historyIndex: 0, assets: dedupeProjectAssets(assets), attachments };
+}
+
 function projectShapeCacheEntry(
   revision: number,
   shapes: WorkplaneShape[],
@@ -432,7 +461,13 @@ function projectShapeCacheEntry(
   assets: ProjectAsset[] = [],
   attachments: ProjectAttachment[] = [],
 ): ProjectShapeCacheEntry {
-  const hydrated = hydrateEditorHistoryState(shapes, history, historyIndex, "unlimited", notesForHistoryIndex(history, historyIndex));
+  const lib = editorHistoryLoaded;
+  if (!lib) {
+    // A new design is made at a click, before the rules may be there: its one step holds nothing to bring into form.
+    if (shapes.length === 0 && !(Array.isArray(history) && history.length > 0)) return emptyProjectShapeCacheEntry(revision, assets, attachments);
+    throw new Error("The history rules are not loaded.");
+  }
+  const hydrated = lib.hydrateEditorHistoryState(shapes, history, historyIndex, "unlimited", notesForHistoryIndex(history, historyIndex));
   return {
     revision,
     shapes: hydrated.entries[hydrated.index]?.shapes ?? shapes,
@@ -446,7 +481,37 @@ function projectShapeCacheEntry(
 /** What a version of a design holds - bodies and notes; saving, opening and restoring change its times, not this. */
 function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: ProjectShapeCacheEntry["history"]; historyIndex?: number }) {
   const hydrated = projectShapeCacheEntry(0, entry.shapes, entry.history, entry.historyIndex);
-  return projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
+  if (!editorHistoryLoaded) throw new Error("The history rules are not loaded.");
+  return editorHistoryLoaded.projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
+}
+
+// Windows that open on a click come when they are first opened, not with the start page: the settings alone
+// brought the workspace settings' window with every shape's defaults, the colour picker and the kernel's types.
+const StartPageSettings = dynamic(() => import("@/components/StartPageSettings").then((mod) => mod.StartPageSettings), { ssr: false });
+const FileBackupsDialog = dynamic(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog), { ssr: false });
+const BackupDiffersDialog = dynamic(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), { ssr: false });
+const BackupLostDialog = dynamic(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), { ssr: false });
+
+/** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
+async function relieveOverFineCadMeshes<T extends { shapes: WorkplaneShape[]; history?: EditorHistoryEntry[] }>(project: T, remesh: RemeshCadBrep) {
+  return (await import("@/lib/cadMeshRelief")).relieveOverFineCadMeshes(project, remesh);
+}
+
+let lylProjectModulePromise: Promise<typeof import("@/lib/lylProject")> | null = null;
+let lylProjectModuleLoaded: typeof import("@/lib/lylProject") | null = null;
+
+function loadLylProject() {
+  lylProjectModulePromise ??= Promise.all([import("@/lib/lylProject"), loadEditorHistory()]).then(
+    ([mod]) => {
+      lylProjectModuleLoaded = mod;
+      return mod;
+    },
+    (error) => {
+      lylProjectModulePromise = null;
+      throw error;
+    },
+  );
+  return lylProjectModulePromise;
 }
 
 /**
@@ -457,6 +522,7 @@ async function keepBeforeReplacing(project: Pick<DashboardProject, "id" | "name"
   try {
     const stored = await loadProjectPackage(project.id);
     if (!stored) return false;
+    const { withLylProjectName } = await loadLylProject();
     const bytes = await withLylProjectName(stored, project.name, readDesignDescription(project.id));
     // One larger than this goes into a backup folder only, never into the browser.
     if (bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) return false;
@@ -577,6 +643,7 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
   const storedPackage = record.lylPackage ?? record.skfPackage;
   if (storedPackage) {
     database.close();
+    const { importLylProject } = await loadLylProject();
     const { project: restored, relieved } = await relieveOverFineCadMeshes(await importLylProject(storedPackage, options), remeshCadBrepLater);
     return {
       ...record,
@@ -645,13 +712,14 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
 }
 
 /** A design's state packed as a .lyl, as the browser keeps it. */
-function packProjectEntry(
+async function packProjectEntry(
   projectId: string,
   entry: Pick<ProjectShapeCacheEntry, "revision" | "shapes" | "assets" | "attachments">,
   context: ProjectShapeSaveContext,
   history: ProjectShapeCacheEntry["history"],
   historyIndex: number,
 ) {
+  const { exportLylProject } = await loadLylProject();
   return exportLylProject({
     projectId,
     projectName: context.projectName,
@@ -681,9 +749,13 @@ async function projectPackageBytes(project: DashboardProject): Promise<{ bytes: 
   const stored = await loadProjectPackage(project.id);
   // Under the card's name: a rename on the start page leaves the old one in the saved package (#689).
   // The description written on the start page goes in the same way (Discussion #2278).
-  if (stored) return { bytes: await withLylProjectName(stored, project.name, readDesignDescription(project.id)), missing: false };
+  if (stored) {
+    const { withLylProjectName } = await loadLylProject();
+    return { bytes: await withLylProjectName(stored, project.name, readDesignDescription(project.id)), missing: false };
+  }
   // A record written before designs were kept as packages has its shapes beside it; packing nothing lost them.
   const record = await loadProjectShapes(project.id);
+  await loadEditorHistory();
   const entry = projectShapeCacheEntry(project.updatedAt, record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
   const bytes = await packProjectEntry(project.id, entry, projectShapeSaveContext(project), entry.history, entry.historyIndex);
   return { bytes, missing: !record };
@@ -758,7 +830,7 @@ async function saveProjectShapes(projectId: string, entry: ProjectShapeCacheEntr
   );
 }
 
-async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof exportLylProject>>): Promise<void> {
+async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof import("@/lib/lylProject").exportLylProject>>): Promise<void> {
   const database = await openProjectShapesDb();
   // A transaction the browser refuses outright throws: the database is closed then as well (Antigravity, 04.12.2026).
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
@@ -910,6 +982,7 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Dash
   const recovered: DashboardProject[] = [];
   for (const { id: projectId, record, bytes } of designsToRecover(listed, candidates)) {
     try {
+      const { importLylProject } = await loadLylProject();
       const restored = await importLylProject(bytes);
       const updatedAt = Number.isFinite(restored.modifiedAt) ? restored.modifiedAt : (record.updatedAt ?? Date.now());
       recovered.push({
@@ -953,6 +1026,7 @@ async function orphanedProjectRecords(listedIds: string[]) {
       const stored = record?.lylPackage ?? record?.skfPackage;
       if (!record || !stored) continue;
       const bytes = new Uint8Array(stored);
+      const { inspectLylProjectPackage } = await loadLylProject();
       const summary = await inspectLylProjectPackage(bytes);
       candidates.push({ id: projectId, name: summary.projectName, createdAt: summary.createdAt, revision: record.revision, record, bytes });
     } catch {
@@ -966,7 +1040,7 @@ async function orphanedProjectRecords(listedIds: string[]) {
 const knownDesignThumbnails = new Map<string, string>();
 
 function readStoredProjects() {
-  const legacyShapes: Record<string, ProjectShapeCacheEntry> = {};
+  const legacyShapes: Record<string, { revision: number; shapes: WorkplaneShape[] }> = {};
   if (typeof window === "undefined") return { projects: [] as DashboardProject[], legacyShapes };
   try {
     const parsed = JSON.parse(window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]") as StoredDashboardProject[];
@@ -978,7 +1052,7 @@ function readStoredProjects() {
         const revision = typeof project.revision === "number" ? project.revision : updatedAt;
         const designShapes = Array.isArray(project.designShapes) ? (project.designShapes as WorkplaneShape[]) : null;
         if (designShapes) {
-          legacyShapes[id] = projectShapeCacheEntry(revision, designShapes);
+          legacyShapes[id] = { revision, shapes: designShapes };
         }
         return {
           id,
@@ -1301,6 +1375,10 @@ export default function Home() {
   const [sharedSearchNonce, setSharedSearchNonce] = useState(0);
   const [projectShapesById, setProjectShapesById] = useState<Record<string, ProjectShapeCacheEntry>>({});
   const projectShapesByIdRef = useRef(projectShapesById);
+  // Shapes a very old version kept beside the list of designs: they stay in that list until they are stored as a
+  // design of their own, and a design among them is not opened before its entry is made.
+  const legacyShapesPendingRef = useRef<Record<string, { revision: number; shapes: WorkplaneShape[] }>>({});
+  const legacyShapesAwaitedRef = useRef(false);
   projectShapesByIdRef.current = projectShapesById;
   /**
    * The entries of projectShapesById that are in the browser's storage as they stand: read from it, or written
@@ -1529,13 +1607,31 @@ export default function Home() {
     designFoldersJsonRef.current = JSON.stringify(storedFolders);
     setDesignFolders(storedFolders);
     if (Object.keys(legacyShapes).length > 0) {
-      setProjectShapesById(legacyShapes);
-      Object.entries(legacyShapes).forEach(([projectId, entry]) => {
-        const project = storedProjects.find((candidate) => candidate.id === projectId);
-        if (!project) return;
-        void saveProjectShapes(projectId, entry, projectShapeSaveContext(project)).catch(() => {
+      // Asked for first, so this runs before any opening that waits for the same rules: the design then finds its
+      // shapes here and is not taken for one whose content was lost.
+      legacyShapesPendingRef.current = { ...legacyShapes };
+      legacyShapesAwaitedRef.current = true;
+      void loadEditorHistory().then(() => {
+        const entries = Object.fromEntries(Object.entries(legacyShapes).map(([projectId, legacy]) => [projectId, projectShapeCacheEntry(legacy.revision, legacy.shapes)]));
+        legacyShapesAwaitedRef.current = false;
+        projectShapesByIdRef.current = { ...entries, ...projectShapesByIdRef.current };
+        setProjectShapesById((current) => ({ ...entries, ...current }));
+        void Promise.all(Object.entries(entries).map(async ([projectId, entry]) => {
+          const project = storedProjects.find((candidate) => candidate.id === projectId);
+          // A card that is gone has nothing to store; one that could not be stored keeps its shapes in the list.
+          if (project) await saveProjectShapes(projectId, entry, projectShapeSaveContext(project));
+          delete legacyShapesPendingRef.current[projectId];
+        })).catch(() => {
           setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+        }).finally(() => {
+          // The list is written again, now without the shapes that are stored.
+          setProjects((current) => [...current]);
         });
+      }).catch(() => {
+        // The rules did not load: the shapes stay in the list for the next visit, and an opening held back goes on.
+        legacyShapesAwaitedRef.current = false;
+        setProjectShapesById((current) => ({ ...current }));
+        setDashboardNotice(t("notice.projectShapesMigrateFailed"));
       });
     }
 
@@ -1624,7 +1720,10 @@ export default function Home() {
       knownDesignThumbnails.set(project.id, project.thumbnailUrl);
       void saveDesignThumbnail(project.id, project.thumbnailUrl).catch(() => undefined);
     });
-    const serialized = JSON.stringify(projectListForLocalStorage(storageProjects));
+    const pendingLegacy = legacyShapesPendingRef.current;
+    const serialized = JSON.stringify(projectListForLocalStorage(storageProjects).map((project) => (
+      pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
+    )));
     if (projectsJsonRef.current === serialized) return;
     // A list that does not fit leaves the one before it in place (#656). The browser's own text
     // ("QuotaExceededError ... exceeded the quota") helps nobody.
@@ -1723,15 +1822,37 @@ export default function Home() {
     if (!activeProject) return;
     const cached = projectShapesById[activeProjectId];
     if (cached && cached.revision >= (activeProject.revision ?? 0)) return;
+    // Its shapes are still being brought into form (a very old design): this runs again when they are there, and no
+    // opening mark is set that nothing would take away.
+    if (legacyShapesAwaitedRef.current && legacyShapesPendingRef.current[activeProjectId]) return;
 
     let canceled = false;
     // Taken away once the design has opened; still there after a crash, it keeps a reload from opening it again (#1157).
     markDesignOpening(window.localStorage, activeProjectId);
-    void loadProjectShapes(activeProjectId)
-      .then((record) => {
+    void Promise.all([loadProjectShapes(activeProjectId), loadEditorHistory()])
+      .then(([record]) => {
         // A newer run of this effect (the list written back, the design switched) owns the opening mark and its timer;
         // this one arms none, or it would clear the mark of a later opening (Antigravity, #2411).
         if (canceled) return;
+        // A very old design whose shapes still stand in the list, because the rules did not load when the start page
+        // came up (offline, a newer release on the server): they are there now, so its shapes come in and are stored
+        // as a design of their own, as the start page would have done. It is not taken for a design whose content was
+        // lost, and a second opening does not start it empty over them (Antigravity, round 22).
+        const legacy = record ? undefined : legacyShapesPendingRef.current[activeProjectId];
+        if (legacy) {
+          window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
+          const legacyEntry = projectShapeCacheEntry(Math.max(legacy.revision, activeProject.revision ?? 0, 1), legacy.shapes);
+          projectShapesByIdRef.current = { ...projectShapesByIdRef.current, [activeProjectId]: legacyEntry };
+          setProjectShapesById((current) => (current[activeProjectId] ? current : { ...current, [activeProjectId]: legacyEntry }));
+          void saveProjectShapes(activeProjectId, legacyEntry, projectShapeSaveContext(activeProject)).then(() => {
+            delete legacyShapesPendingRef.current[activeProjectId];
+            // The list is written again, now without the shapes that are stored.
+            setProjects((current) => [...current]);
+          }).catch(() => {
+            setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+          });
+          return;
+        }
         // The card counts shapes, but the browser holds nothing for the design: its content was lost (the browser
         // cleared its storage, #2411). Opened empty, the first save would write the empty design over the card for
         // good. It stays on the start page instead, with a word on where the design can come back from; opening it a
@@ -1875,6 +1996,15 @@ export default function Home() {
     const target = folderId ? designFolders.find((folder) => folder.id === folderId) : null;
     setDashboardNotice(target ? t("notice.movedToFolder", { name: project.name, folder: target.name }) : t("notice.movedToRoot", { name: project.name }));
   };
+  // From the move dialog (Discussion #2502): the folder is made in the one the dialog names and the design goes into it.
+  const moveDesignToNewFolder = (projectId: string, name: string, parentId: string | null) => {
+    const project = projects.find((entry) => entry.id === projectId);
+    if (!project || !name.trim()) return;
+    const folderId = createLocalId("folder");
+    setDesignFolders((current) => createDesignFolder(current, name, parentId, folderId, Date.now()));
+    setProjects((current) => moveDesignsToFolder(current, [projectId], folderId));
+    setDashboardNotice(t("notice.movedToFolder", { name: project.name, folder: name.trim() }));
+  };
   const moveFolder = (folderId: string, targetId: string | null) => {
     setDesignFolders((current) => moveDesignFolder(current, folderId, targetId));
   };
@@ -2004,7 +2134,7 @@ export default function Home() {
   useEffect(() => {
     releaseIdleProjectShapes();
     // What packing the last design kept ready is of no use to the next one.
-    forgetProjectPackingCaches();
+    lylProjectModuleLoaded?.forgetProjectPackingCaches();
   }, [activeProjectId, releaseIdleProjectShapes]);
 
   const updateProjectShapes = useCallback((snapshot: {
@@ -2159,7 +2289,10 @@ export default function Home() {
       if (!changed) return current;
       try {
         const storageProjects = mergeProjectsForStorage(next);
-        const serialized = JSON.stringify(projectListForLocalStorage(storageProjects));
+        const pendingLegacy = legacyShapesPendingRef.current;
+    const serialized = JSON.stringify(projectListForLocalStorage(storageProjects).map((project) => (
+      pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
+    )));
         window.localStorage.setItem(PROJECTS_STORAGE_KEY, serialized);
         projectsJsonRef.current = serialized;
         return next;
@@ -2210,6 +2343,7 @@ export default function Home() {
     try {
       const bytes = await file.arrayBuffer();
       step = 2;
+      const { importLylProject } = await loadLylProject();
       const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
       step = 3;
       const now = Date.now();
@@ -2236,6 +2370,7 @@ export default function Home() {
         sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         sharedProject: sharedProject ? { fileName: sharedProject.fileName, revision: sharedProject.revision, path: sharedProject.path ?? "" } : undefined,
       };
+      await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
       // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
@@ -2531,6 +2666,7 @@ export default function Home() {
         throw new Error(payload.error ?? t("notice.openSharedFailed"));
       }
       const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || sharedProject.revision;
+      const { importLylProject } = await loadLylProject();
       const restored = (await relieveOverFineCadMeshes(await importLylProject(await response.arrayBuffer()), remeshCadBrepLater)).project;
       // The picture lives beside the file on the server and goes with it, so this browser keeps a copy of its own.
       const kept = existing?.thumbnailUrl;
@@ -2551,6 +2687,7 @@ export default function Home() {
         folderId: null,
         sharedProject: undefined,
       };
+      await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
       // Before the save, which packs these values with the design.
       if (!existing) {
@@ -2663,6 +2800,7 @@ export default function Home() {
     const packed = await projectPackageBytes(project);
     // A design whose content the browser lost goes up empty and its card is bound to that empty file (#2411).
     if (packed.missing && project.shapes > 0) throw new Error(t("notice.designContentMissing", { name: project.name }));
+    const { withLylThumbnail } = await loadLylProject();
     const bytes = await withLylThumbnail(packed.bytes, await projectThumbnailPngBytes(project.thumbnailUrl).catch(() => null));
     const { fileName } = sharedProjectSaveTarget({ projectName: project.name, exportName: project.name, binding: undefined });
     const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
@@ -2903,6 +3041,12 @@ export default function Home() {
   const createStoreFolderRef = useRef(createStoreFolder);
   createStoreFolderRef.current = createStoreFolder;
 
+  // The same for a design on the server; a folder the server refuses leaves the design where it is.
+  const moveSharedProjectToNewFolder = useCallback(async (sharedProject: SharedProject, name: string) => {
+    const target = joinStorePath(sharedPathRef.current, name.trim());
+    if (await createStoreFolder(name)) await moveSharedProject(sharedProject, target);
+  }, [createStoreFolder, moveSharedProject]);
+
   /**
    * Renaming a folder on the server. Everything inside travels with it, so the
    * working copies in this browser have to be told where their file went - a
@@ -2978,6 +3122,7 @@ export default function Home() {
     const inFolder = (folderId: string, id: string | null | undefined) => folderTrail(designFolders, folderOfDesign(designFolders, id)).some((folder) => folder.id === folderId);
     // A design in a folder goes into the ZIP in that folder, so a restore puts it back there (#496).
     const names = backupEntryPaths(designs.map((project) => ({ name: project.name, folder: folderPathNames(designFolders, project.folderId) })), t("dashboard.backupFallbackName"));
+    const { createBackupWriter } = await loadBackupZip();
     const writer = createBackupWriter();
     const skipped: string[] = [];
     // Designs the browser holds nothing for: in the backup as empty designs, and named in the notice (#1638).
@@ -3093,6 +3238,8 @@ export default function Home() {
       if (await writeBackupTarget(target, zip, (name, packed) => handOverBackup(name, packed, finished))) finished();
     } catch (error) {
       writeBackupProgress(null);
+      // The file picked first is empty yet: it goes again, so no ZIP of nothing stays behind (round 23).
+      await dropBackupTarget(target);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
   }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup, oneBackupAtATime, packBackup]);
@@ -3200,6 +3347,7 @@ export default function Home() {
       return;
     }
     try {
+      const { createBackupWriter } = await loadBackupZip();
       const writer = createBackupWriter();
       const { count, skipped } = await writeServerBackup(writer, t("dashboard.backupFallbackName"), (index, total, name) => {
         setDashboardNotice(t("notice.backingUp", { index, total }));
@@ -3227,6 +3375,7 @@ export default function Home() {
       if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {
       writeBackupProgress(null);
+      await dropBackupTarget(target);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
   }, [noticeNoBackupChosen, handOverBackup, oneBackupAtATime]);
@@ -3239,14 +3388,18 @@ export default function Home() {
     let emptyFolderPaths: string[][] = [];
     let shapes = { added: 0, skipped: 0 };
     let bytes: Uint8Array;
+    let backupZip: Awaited<ReturnType<typeof loadBackupZip>>;
     try {
       bytes = new Uint8Array(await file.arrayBuffer());
+      // The ZIP code may fail to load (offline, a newer release on the server): the backup is then not read either.
+      backupZip = await loadBackupZip();
     } catch {
       setDashboardNotice(t("notice.backupNotReadable", { name: file.name }));
       return;
     }
     // The settings the backup brings (Discussion #1678): asked before anything is restored. The box is ticked when this
     // browser has no default of its own yet, as after a new computer or lost browser data.
+    const { listBackupDesigns, readBackupDesign, unpackBackupFolders, unpackBackupSettingsText } = backupZip;
     const backupSettingsText = unpackBackupSettingsText(bytes);
     const backupSettings = backupSettingsText ? parseSettingsFile(backupSettingsText) : null;
     let settingsNote = "";
@@ -3336,6 +3489,7 @@ export default function Home() {
       setDashboardNotice(t("notice.restoringBackup", { index: index + 1, total: entries.length }));
       try {
         const design = readBackupDesign(bytes, entries[index]);
+        const { importLylProject } = await loadLylProject();
         const restored = await importLylProject(design.bytes);
         // A restore keeps the creation time of a design, so the same name and creation time means it is already here (#407).
         const restoredName = restored.projectName || projectNameFromFileName(entries[index].name);
@@ -3359,6 +3513,7 @@ export default function Home() {
               placementWorkplane: restored.placementWorkplane,
               sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
             };
+            await loadEditorHistory();
             const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
             // Before the save, which packs these values with the design.
             if (restored.view) writeDesignView(refilled.id, restored.view);
@@ -3380,6 +3535,7 @@ export default function Home() {
           // A copy added by an earlier restore counts too: the same backup again then asks nothing.
           const copyName = t("backupDiffers.copyName", { name: restoredName });
           const versions = [...mine, ...projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
+          await loadEditorHistory();
           const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
           let difference: ReturnType<typeof backupDifference> = "same";
           for (const [position, version] of versions.entries()) {
@@ -3414,6 +3570,7 @@ export default function Home() {
           placementWorkplane: restored.placementWorkplane,
           sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         };
+        await loadEditorHistory();
         const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
         // Before the save and the upload, which pack these values with the design; the design keeps this id on a server.
         if (restored.view) writeDesignView(local.id, restored.view);
@@ -3446,6 +3603,7 @@ export default function Home() {
       for (const { index, card, name } of choice === "skip" ? [] : differing) {
         try {
           const design = readBackupDesign(bytes, entries[index]);
+          const { importLylProject } = await loadLylProject();
           const restored = await importLylProject(design.bytes);
           if (choice === "replace" && !(await keepBeforeReplacing(card))) {
             notKept += 1;
@@ -3469,6 +3627,7 @@ export default function Home() {
             placementWorkplane: restored.placementWorkplane,
             sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
           };
+          await loadEditorHistory();
           const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
           if (restored.view) writeDesignView(taken.id, restored.view);
           if (restored.savedViews) writeSavedViews(taken.id, restored.savedViews);
@@ -3546,7 +3705,18 @@ export default function Home() {
     async (files: File[], fileHandle?: LylFileHandle) => {
       if (!files.length) return;
       const zips = files.filter((file) => isBackupFileName(file.name));
-      const zipContents = await Promise.all(zips.map(async (file) => zipHoldsDesigns(new Uint8Array(await file.arrayBuffer()))));
+      let zipContents: boolean[] = [];
+      if (zips.length) {
+        try {
+          const { zipHoldsDesigns } = await loadBackupZip();
+          zipContents = await Promise.all(zips.map(async (file) => zipHoldsDesigns(new Uint8Array(await file.arrayBuffer()))));
+        } catch {
+          // The ZIP code did not load (offline, a newer release on the server), or a file could not be read (taken
+          // away meanwhile): a ZIP cannot be told from a backup now.
+          setDashboardNotice(t("notice.backupNotReadable", { name: zips[0].name }));
+          return;
+        }
+      }
       const backups = zips.filter((_, index) => zipContents[index]);
       if (backups.length) {
         if (files.length !== 1) {
@@ -3565,6 +3735,15 @@ export default function Home() {
         await openLylProjectFromFile(projectFiles[0], undefined, fileHandle);
         return;
       }
+      let modelImport: typeof import("@/lib/modelImport");
+      try {
+        modelImport = await import("@/lib/modelImport");
+      } catch {
+        // The import code did not load (offline, a newer release on the server): a word instead of nothing at all.
+        setDashboardNotice(t("notice.importProjectFailed"));
+        return;
+      }
+      const { importFailureReason, importFailureSummary, importModelFiles } = modelImport;
       const result = await importModelFiles(files, {
         onProgress: (index, total, file) => setDashboardNotice(t("notice.importing", { index: index + 1, total, name: file.name })),
         askHeightColours,
@@ -3594,6 +3773,7 @@ export default function Home() {
           : t("notice.importedDesignName", { count: importedFileNames.length });
         const project = newProject(projectName, projects.length, importedShapes.length, openFolderId);
         const revision = project.revision ?? project.updatedAt;
+        await loadEditorHistory();
         const entry = projectShapeCacheEntry(revision, importedShapes, undefined, undefined, dedupeProjectAssets(importedAssets));
         await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
         setProjectShapesById((current) => ({
@@ -3768,6 +3948,7 @@ export default function Home() {
       const history = stored.history ?? [];
       const current = history[Math.min(Math.max(0, stored.historyIndex ?? history.length - 1), history.length - 1)];
       const revision = Math.max(Date.now(), (project.revision ?? 0) + 1);
+      await loadEditorHistory();
       const entry = projectShapeCacheEntry(revision, current?.shapes ?? stored.shapes ?? [], current ? [current] : undefined, 0, stored.assets ?? [], stored.attachments);
       await saveProjectShapes(projectId, entry, projectShapeSaveContext(project));
       // The cut entry is newer than any stored revision, so the editor takes it instead of reading the package again.
@@ -3801,6 +3982,7 @@ export default function Home() {
         thumbnailUrl: null,
         thumbnailVersion: undefined,
       };
+      await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, stored.shapes ?? [], stored.history, stored.historyIndex, stored.assets ?? [], stored.attachments);
       // The bodies keep their ids in the copy, so the measurements of the tape measure fit it as they did the original (#881).
       // All three before the save, which packs them with the copy.
@@ -3834,12 +4016,13 @@ export default function Home() {
    * Projekt, in dem er ist; der Satz, der zurueckgeht, sagt, wo das neue liegt.
    */
   const createProjectFromHistoryState = useCallback(async (request: HistoryProjectRequest) => {
+    if (!editorHistoryLoaded) await loadEditorHistory();
     const source = request.sourceProjectId ? projects.find((project) => project.id === request.sourceProjectId) : undefined;
     const taken = projects.map((project) => project.name);
     const isTaken = (name: string) => taken.some((candidate) => candidate.trim().toLowerCase() === name.trim().toLowerCase());
     const wished = request.name?.trim().slice(0, PROJECT_NAME_LIMIT);
-    // Der Wunschname traegt die Zeit des Standes. Steht er schon in der
-    // Uebersicht - derselbe Stand ein zweites Mal -, wird er zur Kopie.
+    // Der Wunschname traegt die Zeit des Standes oder den eingegebenen Namen. Steht er schon in der
+    // Uebersicht, wird er zur Kopie.
     const name = wished && !isTaken(wished)
       ? wished
       : duplicateName(wished || source?.name || t("dashboard.untitledDesign", { number: projects.length + 1 }), taken, duplicateNamePatterns(), PROJECT_NAME_LIMIT);
@@ -3873,7 +4056,8 @@ export default function Home() {
       // der Ersatzflaeche da, das Projekt ist trotzdem angelegt.
       await updateProjectSnapshot({ image: request.thumbnailDataUrl, projectId: placed.id, shapes: placed.shapes }).catch(() => undefined);
     }
-    return t("notice.createdFromHistory", { name: placed.name }) + (problem ? ` ${problem}` : "");
+    request.onCreated?.({ id: placed.id, name: placed.name });
+    return t(request.noticeKey ?? "notice.createdFromHistory", { name: placed.name }) + (problem ? ` ${problem}` : "");
   }, [placeNewDesign, projects, refreshSharedProjects, updateProjectSnapshot]);
 
   const renameProject = (projectId: string, name: string) => {
@@ -3997,6 +4181,7 @@ export default function Home() {
           onRenameFolder={renameFolder}
           onDeleteFolder={deleteFolder}
           onMoveDesign={moveDesign}
+          onMoveDesignToNewFolder={moveDesignToNewFolder}
           onMoveFolder={moveFolder}
           query={query}
           sharedFolders={sharedFolders}
@@ -4007,6 +4192,7 @@ export default function Home() {
           onDeleteStoreFolder={(folderPath, recursive) => void deleteStoreFolder(folderPath, recursive)}
           onOpenStoreFolder={openStoreFolder}
           onMoveSharedProject={(project, targetPath) => void moveSharedProject(project, targetPath)}
+          onMoveSharedProjectToNewFolder={(project, name) => void moveSharedProjectToNewFolder(project, name)}
           onSendProjectToServer={(projectId) => void sendProjectToServer(projectId)}
           onTakeSharedProjectIntoBrowser={(project) => void takeSharedProjectIntoBrowser(project)}
           sharedProjectsEnabled={sharedProjectsEnabled}
@@ -4287,6 +4473,7 @@ function Dashboard({
   onRenameFolder,
   onDeleteFolder,
   onMoveDesign,
+  onMoveDesignToNewFolder,
   onMoveFolder,
   query,
   sharedFolders,
@@ -4297,6 +4484,7 @@ function Dashboard({
   onDeleteStoreFolder,
   onOpenStoreFolder,
   onMoveSharedProject,
+  onMoveSharedProjectToNewFolder,
   onSendProjectToServer,
   onTakeSharedProjectIntoBrowser,
   sharedProjectsEnabled,
@@ -4371,6 +4559,7 @@ function Dashboard({
   onRenameFolder: (folderId: string, name: string) => void;
   onDeleteFolder: (folderId: string) => void;
   onMoveDesign: (projectId: string, folderId: string | null) => void;
+  onMoveDesignToNewFolder: (projectId: string, name: string, parentId: string | null) => void;
   onMoveFolder: (folderId: string, targetId: string | null) => void;
   query: string;
   sharedFolders: SharedFolder[];
@@ -4381,6 +4570,7 @@ function Dashboard({
   onDeleteStoreFolder: (folderPath: string, recursive: boolean) => void;
   onOpenStoreFolder: (path: string) => void;
   onMoveSharedProject: (project: SharedProject, targetPath: string) => void;
+  onMoveSharedProjectToNewFolder: (project: SharedProject, name: string) => void;
   onSendProjectToServer: (projectId: string) => void;
   onTakeSharedProjectIntoBrowser: (project: SharedProject) => void;
   sharedProjectsEnabled: boolean;
@@ -4748,6 +4938,8 @@ function Dashboard({
   };
 
   const localSearch = query.trim().length > 0;
+  // A search shows designs of every folder and not the one that was open, so a folder made from it goes to the top.
+  const moveFolderParentId = localSearch ? null : openFolderId;
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const openTrail = folderTrail(designFolders, openFolderId);
   const openParentId = openTrail.length ? openTrail[openTrail.length - 1].parentId : null;
@@ -6099,6 +6291,7 @@ function Dashboard({
           <div className="dashboard-confirm-dialog">
             <header>
               <strong id="move-project-title">{t("shared.moveToTitle", { name: projectPendingMove.name })}</strong>
+              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
               <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setProjectPendingMoveKey(null)}>
                 <X size={18} />
               </button>
@@ -6136,11 +6329,16 @@ function Dashboard({
             ) : (
               <p>{t("shared.moveNoTargets")}</p>
             )}
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setProjectPendingMoveKey(null)}>
-                {t("confirm.cancel")}
-              </button>
-            </div>
+            <MoveDialogFoot
+              suggestName={() => suggestStoreFolderName(t("shared.newFolderSuggestion"), sharedFolders.map((folder) => folder.name))}
+              problemOf={(name) => storeFolderNameProblem(name, sharedFolders.map((folder) => folder.name))}
+              messageOf={folderProblemText}
+              onCreate={(name) => {
+                onMoveSharedProjectToNewFolder(projectPendingMove, name);
+                setProjectPendingMoveKey(null);
+              }}
+              onCancel={() => setProjectPendingMoveKey(null)}
+            />
           </div>
         </section>
       ) : null}
@@ -6268,6 +6466,7 @@ function Dashboard({
           <div className="dashboard-confirm-dialog">
             <header>
               <strong id="move-design-title">{t("shared.moveToTitle", { name: designPendingMove.name })}</strong>
+              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
               <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setDesignPendingMoveId(null)}>
                 <X size={18} />
               </button>
@@ -6298,11 +6497,16 @@ function Dashboard({
             ) : (
               <p>{t("dashboard.moveNoFolders")}</p>
             )}
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setDesignPendingMoveId(null)}>
-                {t("confirm.cancel")}
-              </button>
-            </div>
+            <MoveDialogFoot
+              suggestName={() => suggestDesignFolderName(designFolders, t("shared.newFolderSuggestion"), moveFolderParentId)}
+              problemOf={(name) => designFolderNameProblem(designFolders, name, moveFolderParentId)}
+              messageOf={folderProblemText}
+              onCreate={(name) => {
+                onMoveDesignToNewFolder(designPendingMove.id, name, moveFolderParentId);
+                setDesignPendingMoveId(null);
+              }}
+              onCancel={() => setDesignPendingMoveId(null)}
+            />
           </div>
         </section>
       ) : null}
@@ -6360,6 +6564,64 @@ function Dashboard({
       ) : null}
 
     </main>
+  );
+}
+
+/** The foot of a move dialog (Discussion #2502): a folder that is not there yet is made here, and the design goes straight into it. */
+function MoveDialogFoot({ suggestName, problemOf, messageOf, onCreate, onCancel }: {
+  suggestName: () => string;
+  problemOf: (name: string) => ReturnType<typeof storeFolderNameProblem>;
+  messageOf: (problem: ReturnType<typeof storeFolderNameProblem>) => string;
+  onCreate: (name: string) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState<string | null>(null);
+  const cancel = (
+    <button className="dashboard-confirm-cancel" type="button" onClick={onCancel}>
+      {t("confirm.cancel")}
+    </button>
+  );
+  if (name === null) {
+    return (
+      <div className="dashboard-confirm-actions">
+        <button className="dashboard-confirm-cancel dashboard-move-new-folder" type="button" onClick={() => setName(suggestName())}>
+          <FolderPlus size={17} />
+          <span>{t("shared.newFolder")}</span>
+        </button>
+        {cancel}
+      </div>
+    );
+  }
+  const problem = problemOf(name);
+  const message = messageOf(problem);
+  return (
+    <form
+      className="dashboard-rename-dialog"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!problem) onCreate(name.trim());
+      }}
+    >
+      <label>
+        <span>{t("shared.folderName")}</span>
+        <input
+          autoFocus
+          maxLength={80}
+          value={name}
+          onChange={(event) => setName(event.currentTarget.value)}
+          onFocus={(event) => event.currentTarget.select()}
+          aria-invalid={problem && problem !== "empty" ? true : undefined}
+          aria-describedby={message ? "move-folder-problem" : undefined}
+        />
+        {message ? <span className="dashboard-dialog-problem" id="move-folder-problem" role="status">{message}</span> : null}
+      </label>
+      <div className="dashboard-confirm-actions">
+        {cancel}
+        <button className="dashboard-confirm-save" type="submit" disabled={Boolean(problem)}>
+          {t("shared.createAndMove")}
+        </button>
+      </div>
+    </form>
   );
 }
 

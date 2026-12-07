@@ -1,6 +1,103 @@
 [
   {
     "topic": {
+      "en": "Designs",
+      "de": "Entwürfe",
+      "ar": "التصاميم"
+    },
+    "title": {
+      "en": "New design from selection",
+      "de": "Neuer Entwurf aus der Auswahl",
+      "ar": "تصميم جديد من التحديد"
+    },
+    "body": {
+      "en": "Turn selected parts into a design of their own without copying and pasting or duplicating and deleting the rest.\n\n– Choose New design from selection in the right-click menu, the title bar of the object list or the command search (Ctrl+K), and give it a name.\n– The new design keeps only the selected bodies as they stand, with their groups, folders, workspace settings and snap grid, and starts with a fresh history without attachments, notes or reference points.\n– The open design stays unchanged, and the new one lands where new designs go.",
+      "de": "Ausgewählte Teile lassen sich jetzt direkt als eigener Entwurf anlegen, ohne Kopieren und Einfügen oder Duplizieren und Löschen.\n\n– Wähle Neuer Entwurf aus der Auswahl im Rechtsklickmenü, in der Titelzeile der Objektliste oder in der Befehlssuche (Strg+K) und vergib einen Namen.\n– Der neue Entwurf übernimmt nur die gewählten Körper genau wie sie stehen, samt Gruppen, Ordnern, Arbeitsflächeneinstellungen und Raster, und startet mit leerem Verlauf ohne Anhänge, Notizen und Bezugspunkte.\n– Der offene Entwurf bleibt unverändert, und der neue landet dort, wo neue Entwürfe angelegt werden.",
+      "ar": "حوّل الأجزاء المحددة إلى تصميم مستقل مباشرةً دون نسخ ولصق أو تكرار وحذف الباقي.\n\n– اختر «تصميم جديد من التحديد» من قائمة النقر الأيمن أو شريط عنوان قائمة الأجسام أو البحث عن الأوامر (Ctrl+K)، ثم أعطه اسمًا.\n– يحتفظ التصميم الجديد بالأجسام المحددة فقط كما هي، مع مجموعاتها ومجلداتها وإعدادات مساحة العمل والشبكة، ويبدأ بسجل جديد دون مرفقات أو ملاحظات أو نقاط مرجعية.\n– يبقى التصميم المفتوح دون تغيير، ويُحفظ الجديد حيث تُحفظ التصاميم الجديدة."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "Object list",
+      "de": "Objektliste",
+      "ar": "قائمة الأجسام"
+    },
+    "title": {
+      "en": "Folders in the object list",
+      "de": "Ordner in der Objektliste",
+      "ar": "مجلدات في قائمة الأجسام"
+    },
+    "body": {
+      "en": "With many objects the list is easier to keep in order now. Select some and click the folder button in its title bar, or choose New folder from selection with a right click.\n\n– A folder only orders the list. Nothing is joined, and every object in it is selected and edited as before.\n– A click on the folder selects all it holds; its eye and padlock hide or lock them together.\n– Drag objects in and out, rename the folder, or remove it while the objects stay.\n\nCopies stay in the same folder, and folders are saved with the design.",
+      "de": "Mit vielen Objekten lässt sich die Liste jetzt besser ordnen. Wähle einige aus und klicke auf den Ordnerknopf in ihrer Titelzeile, oder wähle mit Rechtsklick Neuer Ordner aus der Auswahl.\n\n– Ein Ordner ordnet nur die Liste. Nichts wird verbunden, und jedes Objekt darin wählst und bearbeitest du wie bisher.\n– Ein Klick auf den Ordner wählt alles darin; sein Auge und Schloss blenden es gemeinsam aus oder sperren es.\n– Objekte ziehst du hinein und heraus, den Ordner kannst du umbenennen oder entfernen, die Objekte bleiben.\n\nKopien bleiben im selben Ordner, und Ordner werden mit dem Entwurf gespeichert.",
+      "ar": "صار ترتيب القائمة أسهل مع كثرة الأجسام. حدد بعضها وانقر زر المجلد في شريط عنوانها، أو اختر «مجلد جديد من التحديد» بالنقر الأيمن.\n\n– المجلد يرتب القائمة فقط. لا يُدمج شيء، وكل جسم فيه يُحدد ويُحرر كالمعتاد.\n– النقر على المجلد يحدد كل ما فيه، وتخفيها عينه أو يقفلها قفله معًا.\n– اسحب الأجسام إليه ومنه، وأعد تسميته، أو أزله مع بقاء الأجسام.\n\nتبقى النسخ في المجلد نفسه، وتُحفظ المجلدات مع التصميم."
+    },
+    "guide": {
+      "section": "objectList"
+    }
+  },
+  {
+    "topic": {
+      "en": "Stretch",
+      "de": "Strecken",
+      "ar": "المطّ"
+    },
+    "title": {
+      "en": "Stretch repeats a pattern, or takes a texture away",
+      "de": "Strecken wiederholt ein Muster oder nimmt eine Struktur weg",
+      "ar": "المطّ يكرّر النقش أو يزيل الملمس"
+    },
+    "body": {
+      "en": "Stretch has a new choice, Fill with, under Split.\n\n– Pattern: made longer through a honeycomb grip, knurling or ribs, a body no longer gets long stripes. layerling finds how far apart the pattern repeats behind the plane, staggered rows of cells included, and lays it in as often as fits, each copy drawn out a little so the length comes out exactly. If it is not found, set the spacing by hand.\n– Replace: keeps the length and takes a texture away. Place the plane on a plain ring and point the arrow at the texture: over the length you set, the body is replaced by the plain cut at the plane, so the wall comes back smooth with the same outline, ready for a new texture.\n\nCut, the drawn-out cut, stays the default.",
+      "de": "Strecken hat unter Teilen eine neue Wahl, Füllen mit.\n\n– Muster: Durch einen Wabengriff, eine Rändelung oder Rippen verlängert, bekommt ein Körper keine langen Streifen mehr. layerling findet, in welchem Abstand sich das Muster hinter der Ebene wiederholt, auch bei versetzten Zellreihen, und setzt es so oft ein, wie es passt, jede Kopie ein wenig gezogen, damit die Länge genau aufgeht. Wird der Abstand nicht gefunden, gibst du ihn von Hand ein.\n– Ersetzen: lässt die Länge, wie sie ist, und nimmt eine Struktur weg. Lege die Ebene auf einen glatten Ring und richte den Pfeil auf die Struktur: Auf der eingestellten Länge wird der Körper durch den glatten Schnitt an der Ebene ersetzt, die Wand ist wieder glatt, mit demselben Umriss, bereit für eine neue Struktur.\n\nSchnitt, der gezogene Schnitt, bleibt die Voreinstellung.",
+      "ar": "للمطّ خيار جديد ضمن التقسيم: الملء بـ.\n\n– النقش: عند إطالة جسم عبر مقبض سداسي أو تخريش أو أضلاع، لا تظهر بعد الآن خطوط طويلة. يجد layerling المسافة التي يتكرّر بها النقش خلف المستوى، حتى مع صفوف الخلايا المتداخلة، ويضعه بقدر ما يتّسع، مع مدّ كل نسخة قليلًا ليأتي الطول دقيقًا. إن لم يُعثر عليها، أدخل المسافة يدويًا.\n– الاستبدال: يحافظ على الطول ويزيل الملمس. ضع المستوى على حلقة ملساء ووجّه السهم نحو الملمس: على الطول الذي تحدّده يُستبدل الجسم بالمقطع الأملس عند المستوى، فيعود الجدار أملس بالمحيط نفسه، جاهزًا لملمس جديد.\n\nيبقى القطع، أي المقطع الممدود، هو الافتراضي."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
+      "en": "Align faces",
+      "de": "Flächen ausrichten",
+      "ar": "محاذاة الأوجه"
+    },
+    "title": {
+      "en": "Align faces: the ends of capsules and rounded corners",
+      "de": "Flächen ausrichten: Kapselenden und abgerundete Ecken",
+      "ar": "محاذاة الأوجه: أطراف الكبسولات والزوايا المستديرة"
+    },
+    "body": {
+      "en": "Putting the round end of one capsule exactly over the end of another, even a turned one, now takes two clicks.\n\n– Same axis takes the round end of a capsule and a rounded corner as a round face. Before, the straight sides next to it got in the way and nothing was found.\n– Point to point also offers the middle of a round stretch of an edge, such as the middle of a capsule's end. Point near it and the dot shows it. So the tip or base of a cone goes onto the end of a capsule, even when its two ends differ in size.",
+      "de": "Das runde Ende einer Kapsel genau über das Ende einer anderen zu setzen, auch einer gedrehten, geht jetzt mit zwei Klicks.\n\n– Gleiche Achse nimmt das runde Ende einer Kapsel und eine abgerundete Ecke als runde Fläche. Bisher störten die geraden Seiten daneben, und es wurde nichts gefunden.\n– Punkt auf Punkt bietet auch die Mitte eines runden Stücks einer Kante an, etwa die Mitte eines Kapselendes. Zeige in ihre Nähe, dann zeigt der Punkt sie an. So kommt die Spitze oder der Fuß eines Kegels auf das Ende einer Kapsel, auch wenn ihre Enden verschieden groß sind.",
+      "ar": "صار وضع الطرف المستدير لكبسولة فوق طرف كبسولة أخرى تمامًا، حتى لو كانت مُدارة، يتمّ بنقرتين.\n\n– المحور نفسه يعدّ الطرف المستدير للكبسولة والزاوية المستديرة وجهًا مستديرًا. في السابق كانت الجوانب المستقيمة المجاورة تعيق ذلك فلم يُعثر على شيء.\n– نقطة إلى نقطة تعرض أيضًا منتصف الجزء المستدير من الحافة، مثل منتصف طرف الكبسولة. أشر بالقرب منه فتُظهره النقطة. هكذا يوضع رأس المخروط أو قاعدته على طرف الكبسولة، حتى لو اختلف حجم طرفيها."
+    },
+    "guide": {
+      "section": "layFlat"
+    }
+  },
+  {
+    "topic": {
+      "en": "Threads",
+      "de": "Gewinde",
+      "ar": "اللوالب"
+    },
+    "title": {
+      "en": "Wing nuts and star knobs in your own size",
+      "de": "Flügelmuttern und Sterngriffe in deiner Größe",
+      "ar": "صواميل بجناحين ومقابض نجمية بالمقاس الذي تريده"
+    },
+    "body": {
+      "en": "The grip of a wing or star knob nut was always five times as wide as the thread. Now you shape it, and the thread stays as it is.\n\n– Wing nut: span and wing width.\n– Star knob nut: knob diameter, points (3 to 12) and notch width.\n– Screws with a wing head or star knob: width, points and notches too, and the head can be smaller than before.",
+      "de": "Der Griff einer Flügel- oder Sterngriffmutter war immer fünfmal so breit wie das Gewinde. Jetzt formst du ihn selbst, und das Gewinde bleibt, wie es ist.\n\n– Flügelmutter: Spannweite und Flügelbreite.\n– Sterngriffmutter: Griffdurchmesser, Zacken (3 bis 12) und Kerbenbreite.\n– Schrauben mit Flügelkopf oder Sterngriff: ebenso Breite, Zacken und Kerben, und der Kopf darf kleiner sein als bisher.",
+      "ar": "كان مقبض الصامولة بجناحين أو بالمقبض النجمي دائمًا بعرض خمسة أضعاف اللولب. أنت الآن تشكّله، ويبقى اللولب كما هو.\n\n– الصامولة بجناحين: المسافة بين الطرفين وعرض الجناحين.\n– صامولة المقبض النجمي: قطر المقبض وعدد الرؤوس (من 3 إلى 12) وعرض الحزوز.\n– البراغي برأس بجناحين أو مقبض نجمي: العرض والرؤوس والحزوز أيضًا، ويمكن أن يكون الرأس أصغر من قبل."
+    }
+  },
+  {
+    "topic": {
       "ar": "لوحة المفاتيح",
       "de": "Tastatur",
       "en": "Keyboard"
@@ -23,14 +120,99 @@
       "ar": "السرعة"
     },
     "title": {
-      "en": "Large STL files: quicker in and out, with far less memory",
-      "de": "Große STL-Dateien: schneller rein und raus, mit viel weniger Speicher",
-      "ar": "ملفات STL الكبيرة: استيراد وتصدير أسرع وبذاكرة أقل بكثير"
+      "en": "Large meshes: quicker in and out, with far less memory",
+      "de": "Große Netze: schneller rein und raus, mit viel weniger Speicher",
+      "ar": "الشبكات الكبيرة: استيراد وتصدير أسرع وبذاكرة أقل بكثير"
     },
     "body": {
-      "en": "This is about single steps with very large imported meshes, not layerling as a whole.\n\nExporting imported meshes as STL needed about half a gigabyte of memory for 500,000 triangles and a whole gigabyte for a million. It now needs roughly a third of that and is three to four times quicker (500,000 triangles: 0.5 s before, 0.12 s now). The file is exactly the same. This holds for meshes that stand apart with no hole among them; everything else is exported as before.\n\nImporting a large STL is about twice as quick and needs less than half the memory while it is read.",
-      "de": "Es geht um einzelne Schritte mit sehr großen importierten Netzen, nicht um layerling insgesamt.\n\nDer STL-Export importierter Netze brauchte bei 500.000 Dreiecken etwa ein halbes Gigabyte Speicher, bei einer Million ein ganzes. Jetzt ist es rund ein Drittel davon, und der Export ist drei- bis viermal so schnell (500.000 Dreiecke: vorher 0,5 s, jetzt 0,12 s). Die Datei ist genau dieselbe. Das gilt für Netze, die einzeln stehen und kein Loch dabei haben; alles andere wird wie bisher exportiert.\n\nDer Import einer großen STL ist etwa doppelt so schnell und braucht beim Einlesen weniger als die Hälfte des Speichers.",
-      "ar": "يتعلق هذا بخطوات منفردة مع شبكات مستوردة كبيرة جدًا، وليس بـ layerling ككل.\n\nكان تصدير الشبكات المستوردة بصيغة STL يحتاج إلى نحو نصف غيغابايت من الذاكرة لـ 500,000 مثلث وغيغابايت كامل لمليون مثلث. الآن يحتاج إلى نحو ثلث ذلك وهو أسرع بثلاث إلى أربع مرات (500,000 مثلث: 0.5 ثانية سابقًا، 0.12 ثانية الآن). الملف هو نفسه تمامًا. ينطبق ذلك على الشبكات المنفصلة عن بعضها دون ثقب بينها؛ وكل ما عدا ذلك يُصدَّر كما كان.\n\nاستيراد ملف STL كبير أسرع بنحو الضعف ويحتاج إلى أقل من نصف الذاكرة أثناء القراءة."
+      "en": "This is about single steps with very large imported meshes, not layerling as a whole.\n\nExporting imported meshes as STL needed about half a gigabyte of memory for 500,000 triangles and a whole gigabyte for a million. It now needs roughly a third of that and is three to four times quicker (500,000 triangles: 0.5 s before, 0.12 s now). The file is exactly the same. This holds for meshes that stand apart with no hole among them; everything else is exported as before.\n\nImporting a large STL is about twice as quick and needs less than half the memory while it is read.\n\n3MF and OBJ go the same short way for such meshes in one colour each: with 500,000 triangles a 3MF needs about half the memory (0.6 GB before, 0.3 GB now), an OBJ is nearly twice as quick.\n\nThe history is lighter too. Every step that made a new mesh, such as Simplify mesh, kept that whole mesh. Steps more than five behind the current one now keep a large mesh in a third of the memory, and Undo brings it back exactly.\n\nSaving is lighter as well. Between two automatic saves layerling kept the finished file of every large mesh in the history, 36 MB for each mesh of 500,000 triangles. Now it keeps only the packed form: with eleven such meshes in the history, 79 MB stay held after a save where it was 455 MB.\n\nThe note after importing very large meshes has a new button, Simplify now, which opens Simplify mesh on the heaviest one.",
+      "de": "Es geht um einzelne Schritte mit sehr großen importierten Netzen, nicht um layerling insgesamt.\n\nDer STL-Export importierter Netze brauchte bei 500.000 Dreiecken etwa ein halbes Gigabyte Speicher, bei einer Million ein ganzes. Jetzt ist es rund ein Drittel davon, und der Export ist drei- bis viermal so schnell (500.000 Dreiecke: vorher 0,5 s, jetzt 0,12 s). Die Datei ist genau dieselbe. Das gilt für Netze, die einzeln stehen und kein Loch dabei haben; alles andere wird wie bisher exportiert.\n\nDer Import einer großen STL ist etwa doppelt so schnell und braucht beim Einlesen weniger als die Hälfte des Speichers.\n\n3MF und OBJ gehen für solche Netze in je einer Farbe denselben kurzen Weg: Bei 500.000 Dreiecken braucht eine 3MF etwa halb so viel Speicher (vorher 0,6 GB, jetzt 0,3 GB), eine OBJ ist fast doppelt so schnell.\n\nAuch der Verlauf ist leichter. Jeder Schritt, der ein neues Netz erzeugt hat, etwa „Netz vereinfachen“, behielt das ganze Netz. Schritte, die mehr als fünf hinter dem aktuellen liegen, halten ein großes Netz jetzt in einem Drittel des Speichers, und Rückgängig holt es genau so zurück.\n\nAuch das Speichern ist leichter. Zwischen zwei automatischen Speicherungen hielt layerling die fertige Datei jedes großen Netzes im Verlauf fest, 36 MB je Netz mit 500.000 Dreiecken. Jetzt bleibt nur die gepackte Form: Bei elf solchen Netzen im Verlauf bleiben nach dem Speichern 79 MB belegt, vorher waren es 455 MB.\n\nDer Hinweis nach dem Import sehr großer Netze hat einen neuen Knopf „Jetzt vereinfachen“, der „Netz vereinfachen“ für das schwerste Netz öffnet.",
+      "ar": "يتعلق هذا بخطوات منفردة مع شبكات مستوردة كبيرة جدًا، وليس بـ layerling ككل.\n\nكان تصدير الشبكات المستوردة بصيغة STL يحتاج إلى نحو نصف غيغابايت من الذاكرة لـ 500,000 مثلث وغيغابايت كامل لمليون مثلث. الآن يحتاج إلى نحو ثلث ذلك وهو أسرع بثلاث إلى أربع مرات (500,000 مثلث: 0.5 ثانية سابقًا، 0.12 ثانية الآن). الملف هو نفسه تمامًا. ينطبق ذلك على الشبكات المنفصلة عن بعضها دون ثقب بينها؛ وكل ما عدا ذلك يُصدَّر كما كان.\n\nاستيراد ملف STL كبير أسرع بنحو الضعف ويحتاج إلى أقل من نصف الذاكرة أثناء القراءة.\n\nتسلك صيغتا 3MF وOBJ الطريق القصير نفسه لهذه الشبكات حين يكون لكل منها لون واحد: مع 500,000 مثلث يحتاج ملف 3MF إلى نحو نصف الذاكرة (0.6 غيغابايت سابقًا، 0.3 غيغابايت الآن)، وملف OBJ أسرع بنحو الضعف.\n\nالسجل أخف أيضًا. كل خطوة أنشأت شبكة جديدة، مثل «تبسيط الشبكة»، كانت تحتفظ بالشبكة كاملة. الخطوات التي تبعد أكثر من خمس خطوات عن الحالية تحتفظ الآن بالشبكة الكبيرة في ثلث الذاكرة، والتراجع يعيدها كما كانت تمامًا.\n\nالحفظ أخف أيضًا. بين حفظين تلقائيين كان layerling يُبقي الملف الجاهز لكل شبكة كبيرة في السجل، 36 ميغابايت لكل شبكة من 500,000 مثلث. الآن يُبقي الصيغة المضغوطة فقط: مع إحدى عشرة شبكة كهذه في السجل تبقى 79 ميغابايت محجوزة بعد الحفظ بدل 455 ميغابايت.\n\nفي الملاحظة التي تظهر بعد استيراد شبكات كبيرة جدًا زر جديد «بسّط الآن» يفتح «تبسيط الشبكة» لأثقل شبكة."
+    }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "ar": "السرعة"
+    },
+    "title": {
+      "en": "The start page loads about half as much",
+      "de": "Die Startseite lädt nur noch etwa halb so viel",
+      "ar": "صفحة البداية تحمّل نحو نصف ما كانت تحمّله"
+    },
+    "body": {
+      "en": "Opening layerling brought along a good part of the editor: the settings window, the shapes with their geometry, the 3D library, the fonts and the rules for the history, although the start page only shows your designs.\n\nThese parts now load when they are needed, as you open a design, the settings or a backup. The start page loads 2.1 MB of program code instead of 4.4 MB; packed for the way through the network that is 0.6 MB instead of 1.6 MB. It is there sooner, most of all on a slow connection or a phone.\n\nNothing else changes: designs, settings and backups work as before.",
+      "de": "Beim Öffnen von layerling kam ein guter Teil des Editors mit: das Einstellungsfenster, die Formen mit ihrer Geometrie, die 3D-Bibliothek, die Schriften und die Regeln für den Verlauf, obwohl die Startseite nur deine Entwürfe zeigt.\n\nDiese Teile werden jetzt erst geladen, wenn sie gebraucht werden, also wenn du einen Entwurf, die Einstellungen oder eine Sicherung öffnest. Die Startseite lädt 2,1 MB Programmcode statt 4,4 MB; gepackt für den Weg durchs Netz sind das 0,6 MB statt 1,6 MB. Sie ist dadurch schneller da, vor allem bei langsamer Verbindung oder auf dem Handy.\n\nSonst ändert sich nichts: Entwürfe, Einstellungen und Sicherungen funktionieren wie bisher.",
+      "ar": "عند فتح layerling كان جزء كبير من المحرر يُحمَّل معه: نافذة الإعدادات والأشكال مع هندستها ومكتبة العرض ثلاثي الأبعاد والخطوط وقواعد السجل، مع أن صفحة البداية تعرض تصاميمك فقط.\n\nتُحمَّل هذه الأجزاء الآن عند الحاجة إليها، أي عند فتح تصميم أو الإعدادات أو نسخة احتياطية. تحمّل صفحة البداية 2.1 ميغابايت من كود البرنامج بدلًا من 4.4 ميغابايت؛ ومضغوطةً للنقل عبر الشبكة 0.6 ميغابايت بدلًا من 1.6 ميغابايت. فتظهر أسرع، خصوصًا مع اتصال بطيء أو على الهاتف.\n\nلا يتغير شيء آخر: التصاميم والإعدادات والنسخ الاحتياطية تعمل كما كانت."
+    }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "ar": "السرعة"
+    },
+    "title": {
+      "en": "The editor opens lighter, large sketches and scenes keep up",
+      "de": "Der Editor öffnet leichter, große Skizzen und Szenen kommen mit",
+      "ar": "المحرر يفتح أخف، والرسومات والمشاهد الكبيرة تواكب"
+    },
+    "body": {
+      "en": "This is about opening the editor and about very large sketches and scenes, not layerling as a whole.\n\nThe tool panels, the sketcher, the checks and most windows now load when you first open them, not with the editor. Opening a design loads 5.8 MB of program code instead of 6.5 MB (2.0 MB instead of 2.2 MB packed for the network).\n\n– Sketches with thousands of lines follow the mouse more smoothly: dragging next to many construction lines no longer waits for every crossing to be looked up again.\n– Moving one body among hundreds, and moving many chosen bodies at a handle, takes a fraction of the time it did.\n– The edge lines of dense meshes, such as knurled grips, are worked out about two and a half times as quickly.\n\nWhat you see and what is saved stay exactly the same.",
+      "de": "Es geht ums Öffnen des Editors und um sehr große Skizzen und Szenen, nicht um layerling insgesamt.\n\nDie Werkzeugfenster, der Skizzierer, die Prüfungen und die meisten Fenster werden jetzt erst geladen, wenn du sie zum ersten Mal öffnest, nicht mit dem Editor. Beim Öffnen eines Entwurfs kommen 5,8 MB Programmcode statt 6,5 MB (gepackt für den Weg durchs Netz 2,0 MB statt 2,2 MB).\n\n– Skizzen mit Tausenden Linien folgen der Maus flüssiger: Beim Ziehen neben vielen Hilfslinien wird nicht mehr jeder Schnittpunkt neu gesucht.\n– Einen Körper unter Hunderten zu verschieben, oder viele gewählte Körper an einem Griff, braucht nur noch einen Bruchteil der Zeit.\n– Die Kantenlinien dichter Netze, etwa gerändelter Griffe, sind etwa zweieinhalbmal so schnell berechnet.\n\nWas du siehst und was gespeichert wird, bleibt genau gleich.",
+      "ar": "يتعلق هذا بفتح المحرر وبالرسومات والمشاهد الكبيرة جدًا، وليس بـ layerling ككل.\n\nتُحمَّل الآن نوافذ الأدوات وأداة الرسم والفحوصات ومعظم النوافذ عند فتحها لأول مرة، لا مع المحرر. فتح تصميم يحمّل 5.8 ميغابايت من كود البرنامج بدلًا من 6.5 ميغابايت (2.0 ميغابايت بدلًا من 2.2 ميغابايت مضغوطةً للنقل عبر الشبكة).\n\n– الرسومات التي فيها آلاف الخطوط تتبع الفأرة بسلاسة أكبر: عند السحب قرب خطوط مساعدة كثيرة لا يُبحث عن كل نقطة تقاطع من جديد.\n– تحريك جسم واحد بين المئات، أو تحريك أجسام مختارة كثيرة من مقبض، يستغرق الآن جزءًا صغيرًا من الوقت السابق.\n– تُحسب خطوط الحواف للشبكات الكثيفة، مثل المقابض المخرّشة، أسرع بنحو مرتين ونصف.\n\nما تراه وما يُحفظ يبقيان كما هما تمامًا."
+    }
+  },
+  {
+    "topic": {
+      "en": "Export",
+      "de": "Export",
+      "ar": "التصدير"
+    },
+    "title": {
+      "en": "Export: keep overlapping bodies as they are",
+      "de": "Export: überlappende Körper unverändert lassen",
+      "ar": "التصدير: إبقاء الأجسام المتداخلة كما هي"
+    },
+    "body": {
+      "en": "Where bodies overlap, an STL, 3MF or OBJ joins those of one colour, and of two colours the earlier one leaves room for the later, so that no place belongs to two bodies. That is right for printing, but it cuts into a body you want whole, for another program or as parts that pass through each other.\n\nThe export window now has the tick box \"Keep overlapping bodies as they are\": every body is written whole, as it stands, in its own colour. Holes still cut. Slicers may warn about the overlap; the box is off unless you set it.",
+      "de": "Wo Körper sich überlappen, vereint eine STL, 3MF oder OBJ die einer Farbe, und bei zwei Farben macht der frühere dem späteren Platz, damit keine Stelle zwei Körpern gehört. Für den Druck ist das richtig, es schneidet aber in einen Körper, den du ganz brauchst: für ein anderes Programm oder als Teile, die sich durchdringen.\n\nDas Exportfenster hat jetzt das Häkchen „Überlappende Körper unverändert lassen“: Jeder Körper wird ganz geschrieben, so wie er steht, in seiner Farbe. Bohrungen schneiden weiterhin. Slicer können vor der Überlappung warnen; das Häkchen ist aus, bis du es setzt.",
+      "ar": "حيث تتداخل الأجسام، يدمج ملف STL أو 3MF أو OBJ الأجسام ذات اللون الواحد، ومع لونين يُفسح الجسم الأسبق مكانًا للّاحق، حتى لا ينتمي موضع إلى جسمين. هذا صحيح للطباعة، لكنه يقطع جسمًا تريده كاملًا، لبرنامج آخر أو كأجزاء يخترق بعضها بعضًا.\n\nفي نافذة التصدير الآن خانة «إبقاء الأجسام المتداخلة كما هي»: يُكتب كل جسم كاملًا كما هو وبلونه. الثقوب ما زالت تقطع. قد تحذّر برامج التقطيع من التداخل؛ الخانة غير مفعّلة ما لم تفعّلها."
+    }
+  },
+  {
+    "topic": {
+      "en": "Rotating",
+      "de": "Drehen",
+      "ar": "الدوران"
+    },
+    "title": {
+      "en": "Up stays up: rotation arrows with the plate",
+      "de": "Oben bleibt oben: Drehpfeile an der Platte",
+      "ar": "الأعلى يبقى أعلى: أسهم الدوران مع اللوح"
+    },
+    "body": {
+      "en": "The curved arrows turn with the shape, so on a tilted body they no longer point the way the plate does.\n\nThe settings now have \"Rotation arrows stay with the plate\": the arrows turn about the plate's axes, and a number typed at an arrow turns the shape by that much. The size handles stay with the shape. It is off unless you set it.",
+      "de": "Die Drehpfeile drehen sich mit dem Körper, bei einem gekippten zeigen sie nicht mehr so wie die Platte.\n\nIn den Einstellungen gibt es jetzt „Drehpfeile an der Platte ausrichten“: Die Pfeile drehen um die Achsen der Platte, und eine an einem Pfeil eingegebene Zahl dreht den Körper um so viel weiter. Die Maß-Anfasser bleiben am Körper. Aus, bis du es einschaltest.",
+      "ar": "تدور الأسهم المنحنية مع الشكل، فعلى جسم مائل لا تعود تشير كما يشير اللوح.\n\nفي الإعدادات الآن «أسهم الدوران تبقى مع اللوح»: تدور الأسهم حول محاور اللوح، والرقم المكتوب عند سهم يدير الشكل بهذا المقدار. مقابض القياس تبقى مع الشكل. معطّل ما لم تفعّله."
+    }
+  },
+  {
+    "topic": {
+      "en": "Start page",
+      "de": "Startseite",
+      "ar": "صفحة البداية"
+    },
+    "title": {
+      "en": "A new folder right where you move a design",
+      "de": "Neuer Ordner direkt beim Verschieben",
+      "ar": "مجلد جديد مباشرة عند نقل التصميم"
+    },
+    "body": {
+      "en": "Choose \"Move to\" for a design, and the folder you want is not there yet: \"New folder\" at the bottom of the window makes it and puts the design straight into it.",
+      "de": "Du wählst bei einem Entwurf „Verschieben nach“, und den passenden Ordner gibt es noch nicht: „Neuer Ordner“ unten im Fenster legt ihn an und schiebt den Entwurf gleich hinein.",
+      "ar": "تختار «نقل إلى» لتصميم والمجلد المطلوب غير موجود بعد: «مجلد جديد» في أسفل النافذة ينشئه وينقل التصميم إليه مباشرة."
     }
   }
 ]

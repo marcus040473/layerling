@@ -36,7 +36,7 @@ Varnostne kopije v brskalniku izginejo s podatki brskalnika. Zato ne nadomešča
 
 Pri desetinah projektov en seznam ni dovolj. Na začetni strani {{ui:shared.newFolder}} ustvari mapo za projekte tega brskalnika; klik na mapo jo odpre. Mape lahko vsebujejo mape.
 
-- **V mapo:** povleci projekt na mapo ali v meniju projekta izberi {{ui:shared.moveTo}}, ki ponudi vse mape. Nov projekt in datoteka, ki jo odpreš ali uvoziš, gre v mapo, ki je takrat odprta.
+- **V mapo:** povleci projekt na mapo ali v meniju projekta izberi {{ui:shared.moveTo}}, ki ponudi vse mape. {{ui:shared.newFolder}} na dnu tega okna ustvari mapo in načrt takoj prestavi vanjo. Nov projekt in datoteka, ki jo odpreš ali uvoziš, gre v mapo, ki je takrat odprta.
 - **Spet ven:** prva ploščica v mapi, `..`, in vrstica pod zavihki vodita nazaj; nanju lahko povlečeš tudi projekt. Mapa, ki jo povlečeš na drugo mapo, gre vanjo.
 - **Preimenovanje in brisanje** sta v meniju mape. Brisanje mape ne izbriše nobenega projekta: njena vsebina se pomakne za raven višje.
 - **Slika za mapo:** začni njeno ime z emojijem, na primer `💡 Ideje`. Mapa nato namesto ikone mape pokaže emoji v velikem, preostanek pa kot ime. Ker je emoji del imena, gre z mapo povsod; da ga spremeniš ali odstraniš, mapo preimenuj. To velja tudi za mape na strežniku.
@@ -145,6 +145,8 @@ Projekcija temelji na risarskem delu programa Cadverix-3D avtorja WC3D.
 
 ### Koliko filamenta to potrebuje?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Pri STL, 3MF, OBJ in STEP polje {{ui:export.estimateTitle}} pokaže prostornino, težo in dolžino filamenta (1,75 mm) tistega, kar se izvaža. Šteje se kot v datoteki: samo vidna telesa, luknje odštete, prekrivanja samo enkrat. Desno izbereš filament – PLA, PETG, ABS, ASA, TPU ali PA (najlon) –, teža sledi njegovi gostoti. Prostornina je prostornina samega telesa. Teža in filament sta groba ocena za tisk s stenami in polnilom: pod naslovom nastaviš {{ui:export.estimateInfillLabel}} (na začetku 15 %) in {{ui:export.estimateWallsLabel}} (2), polje pa pove, kaj je štelo in koliko bi tehtal isti del kot poln. Pravo številko določajo nastavitve tvojega rezalnika, zato jo vzemi kot vodilo: dobro je za primerjavo načrtov in za to, ali kolut še zadošča. Pri 100 % polnila polje šteje del kot polnega, kar je zgornja meja. Polje izračuna svoje številke, ko pritisneš {{ui:export.estimateCalculate}}, tako da se okno za izvoz odpre takoj, tudi pri fino obrisanem modelu.
 
 ### Pošiljanje v rezalnik
@@ -175,7 +177,7 @@ Slike kot predlogo vstaviš v skicirnem načinu, glej [Skice](chapter:skice).
 
 ## Velike mreže
 
-layerling je narejen predvsem za gradnjo natančnih CAD teles: valj se shrani kot krog in višina, zaokrožitev kot ena ukrivljena ploskev. Uvožena mreža pa je približek iz trikotnikov, čim bolj fina, tem več jih je, in vsak od njih je v pomnilniku, se riše in shranjuje. Manjši deli kot mreže niso težava. Zelo velike mreže, na primer skeni, skulpture ali modeli iz Blenderja s stotisoči ali milijoni trikotnikov, upočasnijo urejevalnik, zasedejo veliko pomnilnika in upočasnijo shranjevanje, rezanje pa morda sploh ne uspe. Po uvozu, ki prinese take mreže, layerling na to enkrat opozori. Tako mrežo najprej poenostavi (glej spodaj), uvozi samo dele, ki jih potrebuješ, ali preproste dele zgradi iz layerlingovih lastnih oblik.
+layerling je narejen predvsem za gradnjo natančnih CAD teles: valj se shrani kot krog in višina, zaokrožitev kot ena ukrivljena ploskev. Uvožena mreža pa je približek iz trikotnikov, čim bolj fina, tem več jih je, in vsak od njih je v pomnilniku, se riše in shranjuje. Manjši deli kot mreže niso težava. Zelo velike mreže, na primer skeni, skulpture ali modeli iz Blenderja s stotisoči ali milijoni trikotnikov, upočasnijo urejevalnik, zasedejo veliko pomnilnika in upočasnijo shranjevanje, rezanje pa morda sploh ne uspe. Po uvozu, ki prinese take mreže, layerling na to enkrat opozori. Tako mrežo najprej poenostavi (glej spodaj), uvozi samo dele, ki jih potrebuješ, ali preproste dele zgradi iz layerlingovih lastnih oblik. Sporočilo ima gumb {{ui:status.largeMeshesSimplify}}: odpre {{ui:simplify.title}} za najtežjo mrežo.
 
 ## Poenostavitev uvožene mreže
 

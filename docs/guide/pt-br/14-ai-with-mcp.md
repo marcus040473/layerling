@@ -102,7 +102,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_add_font` | adiciona uma fonte própria para texto a partir de um arquivo TrueType, OpenType ou WOFF; ela fica no navegador, e um projeto guarda apenas as letras que usa |
 | `layerling_list_fonts` | lista as fontes embutidas e as suas próprias fontes, com id e nome |
 | `layerling_import_mesh` | traz uma malha de triângulos para o projeto |
-| `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou buraco e tudo o mais que compõe a forma, incluindo a borda das letras de um texto |
+| `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou buraco e tudo o mais que compõe a forma, incluindo a borda das letras de um texto; a pasta na lista de objetos |
 | `layerling_align_objects` | alinha objetos entre si |
 | `layerling_scale_objects` | redimensiona objetos por uma porcentagem, juntos ou cada um no lugar, ou para uma escala de modelo como 1:87 |
 | `layerling_lay_flat` | deita um objeto com uma face sobre a mesa de impressão |
@@ -176,6 +176,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_simplify_mesh` | reduz a contagem de triângulos de uma malha importada, para uma porcentagem ou para um número de triângulos |
 | `layerling_make_exact` | transforma uma malha importada em um corpo CAD exato: planos, cilindros, cones, esferas e toros viram faces reais, para que as arestas se arredondem de forma limpa e o STEP as leve |
 | `layerling_save_custom_shape` | guarda corpos como uma forma personalizada, no servidor ou no navegador, para inseri-los em outros projetos |
+| `layerling_new_design_from_selection` | cria um novo projeto apenas com os corpos selecionados (ou `ids`), deixando o projeto aberto inalterado |
 | `layerling_list_custom_shapes` | lista as formas personalizadas no servidor e no navegador |
 | `layerling_insert_custom_shape` | insere uma forma personalizada no projeto aberto, em uma posição x/z se quiser |
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos permanecem |

@@ -36,7 +36,7 @@ Les sauvegardes du navigateur disparaissent avec les données du navigateur. C'e
 
 Avec des dizaines de dessins, une seule liste ne suffit plus. Sur la page d'accueil, {{ui:shared.newFolder}} crée un dossier pour les dessins de ce navigateur ; un clic sur le dossier l'ouvre. Un dossier peut contenir des dossiers.
 
-- **Dans un dossier :** faites glisser un dessin sur le dossier, ou choisissez {{ui:shared.moveTo}} dans le menu du dessin, qui propose tous les dossiers. Un nouveau dessin, et un fichier que vous ouvrez ou importez, va dans le dossier ouvert à ce moment.
+- **Dans un dossier :** faites glisser un dessin sur le dossier, ou choisissez {{ui:shared.moveTo}} dans le menu du dessin, qui propose tous les dossiers. {{ui:shared.newFolder}}, au bas de cette fenêtre, crée un dossier et y range aussitôt le modèle. Un nouveau dessin, et un fichier que vous ouvrez ou importez, va dans le dossier ouvert à ce moment.
 - **En ressortir :** la première tuile d'un dossier, `..`, et la ligne sous les onglets ramènent en arrière ; on peut aussi y déposer un dessin. Un dossier glissé sur un autre dossier va dedans.
 - **Renommer et supprimer** se trouvent dans le menu du dossier. Supprimer un dossier ne supprime aucun dessin : son contenu remonte d'un niveau.
 - **Une image pour un dossier :** commencez son nom par un emoji, par exemple `💡 Idées`. Le dossier affiche alors l'emoji en grand à la place de l'icône de dossier, et le reste comme nom. Comme l'emoji fait partie du nom, il suit le dossier partout ; renommez le dossier pour le changer ou l'enlever. Cela vaut aussi pour les dossiers sur un serveur.
@@ -145,6 +145,8 @@ La projection est basée sur le travail de dessin de Cadverix-3D de WC3D.
 
 ### Combien de filament faut-il ?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Pour STL, 3MF, OBJ et STEP, la case {{ui:export.estimateTitle}} indique le volume, le poids et la longueur de filament de 1,75 mm de ce qui est exporté. Elle compte comme le fichier : corps visibles seulement, trous déduits, chevauchements une seule fois. À droite, vous choisissez le filament - PLA, PETG, ABS, ASA, TPU ou PA (nylon) - et le poids suit sa densité. Le volume est celui du corps. Poids et filament sont une estimation grossière pour une impression avec parois et remplissage : vous réglez le {{ui:export.estimateInfillLabel}} (15 % au départ) et les {{ui:export.estimateWallsLabel}} (2) sous le titre, et la case dit ce qu'elle a compté et ce que la même pièce pèserait pleine. Les réglages de votre trancheur décident du vrai chiffre, prenez-le donc comme repère : bon pour comparer des conceptions et pour savoir si la bobine suffira. À 100 % de remplissage, la case compte la pièce comme pleine, la limite haute. La case calcule ses chiffres quand vous appuyez sur {{ui:export.estimateCalculate}}, si bien que la fenêtre d'export s'ouvre tout de suite même pour un modèle finement tracé.
 
 ### Envoyer à un trancheur
@@ -175,7 +177,7 @@ Les images modèles sont ajoutées en mode esquisse, voir [Esquisses](chapter:sk
 
 ## Gros maillages
 
-layerling est fait avant tout pour construire des corps CAO exacts : un cylindre est enregistré comme un cercle et une hauteur, un arrondi comme une seule face courbe. Un maillage importé est au contraire une approximation faite de triangles, d'autant plus nombreux qu'il est fin, et chacun d'eux est gardé en mémoire, dessiné et enregistré. De petites pièces en maillage ne posent aucun problème. Les très gros maillages, comme des scans, des sculptures ou des modèles de Blender avec des centaines de milliers ou des millions de triangles, ralentissent l'éditeur, prennent beaucoup de mémoire et ralentissent l'enregistrement, et les découper peut ne pas fonctionner du tout. Après un import qui apporte de tels maillages, layerling le signale une fois. Simplifiez d'abord un tel maillage (voir ci-dessous), n'importez que les pièces dont vous avez besoin, ou construisez les pièces simples avec les formes de layerling.
+layerling est fait avant tout pour construire des corps CAO exacts : un cylindre est enregistré comme un cercle et une hauteur, un arrondi comme une seule face courbe. Un maillage importé est au contraire une approximation faite de triangles, d'autant plus nombreux qu'il est fin, et chacun d'eux est gardé en mémoire, dessiné et enregistré. De petites pièces en maillage ne posent aucun problème. Les très gros maillages, comme des scans, des sculptures ou des modèles de Blender avec des centaines de milliers ou des millions de triangles, ralentissent l'éditeur, prennent beaucoup de mémoire et ralentissent l'enregistrement, et les découper peut ne pas fonctionner du tout. Après un import qui apporte de tels maillages, layerling le signale une fois. Simplifiez d'abord un tel maillage (voir ci-dessous), n'importez que les pièces dont vous avez besoin, ou construisez les pièces simples avec les formes de layerling. Le message a le bouton {{ui:status.largeMeshesSimplify}} : il ouvre {{ui:simplify.title}} pour le maillage le plus lourd.
 
 ## Simplifier un maillage importé
 

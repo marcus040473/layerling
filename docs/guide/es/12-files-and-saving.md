@@ -36,7 +36,7 @@ Las copias del navegador se pierden con los datos del navegador. Por eso no sust
 
 Cuando tienes decenas de diseños, una sola lista no basta. En la página de inicio, {{ui:shared.newFolder}} crea una carpeta para los diseños de este navegador; al hacer clic en la carpeta, se abre. Las carpetas pueden contener otras carpetas.
 
-- **Meter en una carpeta:** arrastra un diseño hasta la carpeta, o elige {{ui:shared.moveTo}} en el menú del diseño, que muestra todas las carpetas. Si tienes una carpeta abierta, los diseños nuevos y los archivos que abras o importes van a parar a ella.
+- **Meter en una carpeta:** arrastra un diseño hasta la carpeta, o elige {{ui:shared.moveTo}} en el menú del diseño, que muestra todas las carpetas. {{ui:shared.newFolder}}, al pie de esa ventana, crea una carpeta y mete el diseño directamente en ella. Si tienes una carpeta abierta, los diseños nuevos y los archivos que abras o importes van a parar a ella.
 - **Sacar de una carpeta:** la primera tarjeta de cada carpeta, `..`, y la línea que hay bajo las pestañas te llevan de vuelta; también puedes soltar un diseño sobre ellas. Una carpeta que arrastres sobre otra queda dentro de ella.
 - **Cambiar el nombre y eliminar** están en el menú de la carpeta. Al eliminar una carpeta no se elimina ningún diseño: lo que contenía sube un nivel.
 - **Una imagen para una carpeta:** empieza su nombre con un emoji, por ejemplo `💡 Ideas`. La carpeta muestra entonces el emoji en grande en lugar del icono de carpeta, y el resto como nombre. Como el emoji forma parte del nombre, va a todas partes con la carpeta; cambia el nombre de la carpeta para cambiarlo o quitarlo. También funciona con las carpetas de un servidor.
@@ -145,6 +145,8 @@ La proyección se basa en el trabajo de planos de Cadverix-3D, de WC3D.
 
 ### ¿Cuánto filamento hace falta?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 En STL, 3MF, OBJ y STEP, el recuadro {{ui:export.estimateTitle}} muestra el volumen, el peso y la longitud de filamento de 1,75 mm de lo que se exporta. Cuenta igual que el archivo: solo los cuerpos visibles, con los orificios restados y los solapamientos una sola vez. A la derecha eliges el filamento: PLA, PETG, ABS, ASA, TPU o PA (nailon); el peso se ajusta a su densidad. El volumen es el del propio cuerpo. El peso y el filamento son una estimación aproximada para una impresión con paredes y relleno: bajo el título ajustas {{ui:export.estimateInfillLabel}} (15 % para empezar) y {{ui:export.estimateWallsLabel}} (2), y el recuadro te dice qué ha contado y cuánto pesaría la misma pieza maciza. Los ajustes de tu laminador deciden la cifra real, así que tómala como orientación: sirve para comparar diseños y para saber si te llegará la bobina. Con un relleno del 100 %, el recuadro cuenta la pieza como maciza, el límite superior. El recuadro calcula sus cifras cuando pulsas {{ui:export.estimateCalculate}}, así que la ventana de exportación se abre al momento incluso con un modelo calcado con mucho detalle.
 
 ### Enviar a un laminador
@@ -175,7 +177,7 @@ Las imágenes de plantilla se añaden en el modo de boceto; consulta [Bocetos](c
 
 ## Mallas grandes
 
-layerling está hecho ante todo para construir cuerpos CAD exactos: un cilindro se guarda como un círculo y una altura, un redondeo como una sola cara curva. Una malla importada, en cambio, es una aproximación hecha de triángulos, cuanto más fina, más triángulos, y cada uno se guarda en memoria, se dibuja y se almacena. Las piezas pequeñas como mallas no son ningún problema. Las mallas muy grandes, como escaneos, esculturas o modelos de Blender con cientos de miles o millones de triángulos, hacen más lento el editor, ocupan mucha memoria y ralentizan el guardado, y puede que no se puedan cortar. Tras una importación que trae mallas así, layerling lo avisa una vez. Simplifica antes esa malla (ver abajo), importa solo las piezas que necesitas o construye las piezas sencillas con las formas propias de layerling.
+layerling está hecho ante todo para construir cuerpos CAD exactos: un cilindro se guarda como un círculo y una altura, un redondeo como una sola cara curva. Una malla importada, en cambio, es una aproximación hecha de triángulos, cuanto más fina, más triángulos, y cada uno se guarda en memoria, se dibuja y se almacena. Las piezas pequeñas como mallas no son ningún problema. Las mallas muy grandes, como escaneos, esculturas o modelos de Blender con cientos de miles o millones de triángulos, hacen más lento el editor, ocupan mucha memoria y ralentizan el guardado, y puede que no se puedan cortar. Tras una importación que trae mallas así, layerling lo avisa una vez. Simplifica antes esa malla (ver abajo), importa solo las piezas que necesitas o construye las piezas sencillas con las formas propias de layerling. El mensaje tiene el botón {{ui:status.largeMeshesSimplify}}: abre {{ui:simplify.title}} para la malla más pesada.
 
 ## Simplificar una malla importada
 

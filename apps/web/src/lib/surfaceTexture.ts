@@ -3890,6 +3890,92 @@ function sliceStripes(mesh: SurfaceMesh & { field?: Float64Array }, s: SurfaceTe
   return sliceByField(mesh, F.cross, F.crossDiff, P, offsets, sliced, F.alongDiff, withField, keep);
 }
 
+/**
+ * A pointed body round the axis (a cone) has the tip as a corner of every triangle of its side, and a triangle with a
+ * corner on the axis has no place round it, so it is not cut: the whole side stayed smooth. Cut each of those sides
+ * round the tip first: a small plain tip, and the rest like any other side. The ring lies at least the pattern's depth
+ * (and 0.5 mm) off the axis, or a groove cut in near the tip met itself from the other side; on a very small cone it
+ * lies half way down. Both triangles of a cut edge get the same point, so the body stays closed. Flat tops and bottoms
+ * (a fan round a middle) are left as they are.
+ */
+function openTips(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, smoothFace: Uint8Array): SurfaceMesh {
+  if (s.projection !== "cylinder" || layout.outline) return mesh;
+  const ax = AXIS_INDEX[s.axis];
+  const [i1, i2] = acrossAxes(s.axis);
+  const [c1, c2] = layout.center;
+  const ring = Math.max(s.depth, 0.5);
+  const v = mesh.vertices, I = mesh.indices, T = I.length / 3;
+  const onAxis = (p: number) => Math.hypot(v[p * 3 + i1] - c1, v[p * 3 + i2] - c2) < 1e-6;
+  const verts = Array.from(v);
+  const cuts = new Map<string, number>();
+  const key = (p: number, q: number) => (p < q ? `${p}:${q}` : `${q}:${p}`);
+  for (let f = 0; f < T; f += 1) {
+    if (smoothFace[mesh.parents[f]]) continue;
+    const corners = [I[f * 3], I[f * 3 + 1], I[f * 3 + 2]];
+    const tips = corners.filter(onAxis);
+    if (tips.length !== 1) continue;
+    const n = faceCross(v, corners[0], corners[1], corners[2]);
+    const l = Math.hypot(n[0], n[1], n[2]);
+    if (l === 0 || Math.abs(n[ax]) / l > 0.99) continue;
+    const tip = tips[0];
+    for (const q of corners) {
+      if (q === tip || cuts.has(key(tip, q))) continue;
+      const out = Math.hypot(v[q * 3 + i1] - c1, v[q * 3 + i2] - c2);
+      if (out < 1e-6) continue;
+      const t = Math.min(0.5, ring / out);
+      cuts.set(key(tip, q), verts.length / 3);
+      for (let k = 0; k < 3; k += 1) verts.push(v[tip * 3 + k] + t * (v[q * 3 + k] - v[tip * 3 + k]));
+    }
+  }
+  if (!cuts.size) return mesh;
+  const out: number[] = [], parents: number[] = [];
+  const put = (a: number, b: number, c: number, parent: number) => {
+    out.push(a, b, c);
+    parents.push(parent);
+  };
+  const d2 = (a: number, b: number) => (verts[a * 3] - verts[b * 3]) ** 2 + (verts[a * 3 + 1] - verts[b * 3 + 1]) ** 2 + (verts[a * 3 + 2] - verts[b * 3 + 2]) ** 2;
+  for (let f = 0; f < T; f += 1) {
+    const parent = mesh.parents[f];
+    // The triangle's outline with the cut points in place, then ears off it at the cuts.
+    const ring: number[] = [], added: boolean[] = [];
+    for (let k = 0; k < 3; k += 1) {
+      const p = I[f * 3 + k], q = I[f * 3 + ((k + 1) % 3)];
+      ring.push(p);
+      added.push(false);
+      const cut = cuts.get(key(p, q));
+      if (cut !== undefined) {
+        ring.push(cut);
+        added.push(true);
+      }
+    }
+    const count = ring.length - 3;
+    if (count === 0) put(ring[0], ring[1], ring[2], parent);
+    else if (count === 1) {
+      const at = added.indexOf(true);
+      const [a, x, b, c] = [0, 1, 2, 3].map((k) => ring[(at - 1 + k + 4) % 4]);
+      put(c, a, x, parent);
+      put(c, x, b, parent);
+    } else if (count === 2) {
+      // The corner between the two cuts lies alone on its side; the quad opposite over its shorter diagonal.
+      const at = [0, 1, 2, 3, 4].find((k) => added[(k + 4) % 5] && added[(k + 1) % 5])!;
+      const [r0, r1, r2, r3, r4] = [0, 1, 2, 3, 4].map((k) => ring[(at + k) % 5]);
+      put(r0, r1, r4, parent);
+      if (d2(r1, r3) <= d2(r2, r4)) {
+        put(r1, r2, r3, parent);
+        put(r1, r3, r4, parent);
+      } else {
+        put(r1, r2, r4, parent);
+        put(r2, r3, r4, parent);
+      }
+    } else {
+      const middle = verts.length / 3;
+      for (let k = 0; k < 3; k += 1) verts.push((verts[I[f * 3] * 3 + k] + verts[I[f * 3 + 1] * 3 + k] + verts[I[f * 3 + 2] * 3 + k]) / 3);
+      for (let k = 0; k < 6; k += 1) put(middle, ring[k], ring[(k + 1) % 6], parent);
+    }
+  }
+  return { vertices: Float64Array.from(verts), indices: Uint32Array.from(out), parents: Uint32Array.from(parents), limited: Boolean(mesh.limited) };
+}
+
 /** A groove's places of the profile within a period P: its middle at P/2 (stripe: |x - floor(x) - 0.5|), edges at P/2 ± w P/2. */
 function stripeOffsets(P: number, s: SurfaceTextureSettings, steps: number) {
   if (s.pattern === "siding") {
@@ -7488,16 +7574,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     } else if (slice) {
       // Along first, coarse (only triangles reaching further than `edge`, smooth faces not), at contour lines rather than by
       // halving edges: the middles of diagonals would lie on chords inside the roundness. Then across.
-      const F0 = stripeFields(base, s, layout);
-      const I = base.indices;
+      const open = openTips(baseMesh(base), s, layout, roundSkip);
+      const F0 = stripeFields(open, s, layout);
+      const I = open.indices;
       const alongSliced = new Uint8Array(I.length / 3);
       for (let t = 0; t < I.length; t += 3) {
         const a = I[t], b = I[t + 1], c = I[t + 2];
-        if (roundSkip[t / 3] || F0.pole[a] || F0.pole[b] || F0.pole[c]) continue;
+        if (roundSkip[open.parents[t / 3]] || F0.pole[a] || F0.pole[b] || F0.pole[c]) continue;
         const reach = Math.max(Math.abs(F0.alongDiff(a, b)), Math.abs(F0.alongDiff(b, c)), Math.abs(F0.alongDiff(c, a)));
         if (reach > edge) alongSliced[t / 3] = 1;
       }
-      const coarse = sliceByField(baseMesh(base), F0.along, F0.alongDiff, edge, [0], alongSliced, F0.crossDiff);
+      const coarse = sliceByField(open, F0.along, F0.alongDiff, edge, [0], alongSliced, F0.crossDiff);
       // A round profile gets half the places across per flank; too many triangles: fewer, at least one.
       let steps = CROSS_STEPS[s.detail] / 2;
       for (;;) {
@@ -7528,6 +7615,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // halved, a cylinder 50 mm across spent the budget on slivers and came out twice as coarse as asked, Fine no finer
       // than Medium, and the picture's outlines in steps of that grid.
       if ((s.pattern === "bark" || s.pattern === "timber" || s.pattern === "stones" || s.pattern === "image") && s.projection === "cylinder" && !layout.outline) start = cutStrips(start, s, layout, edge, smooth.faces);
+      // Bricks, squares and the other patterns cut along their joints leave out triangles with a corner on the axis too,
+      // and refine so coarsely that a pointed top stayed plain (see openTips).
+      if (cellsAreCut(s)) start = openTips(start, s, layout, roundSkip);
       // Grooves, bricks, squares and triangles on straight faces are cut, not refined: points only on such faces (or smooth
       // ones) stay as they are.
       let keep = smooth.points;

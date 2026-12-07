@@ -37,7 +37,7 @@ The backups in the browser go when the browser's data is cleared. That is why th
 
 With dozens of designs a single list is not enough. On the start page, {{ui:shared.newFolder}} makes a folder for the designs of this browser; a click on the folder opens it. Folders can hold folders.
 
-- **Into a folder:** drag a design onto the folder, or choose {{ui:shared.moveTo}} in the design's menu, which lists every folder. A new design, and a file you open or import, made while a folder is open lands in that folder.
+- **Into a folder:** drag a design onto the folder, or choose {{ui:shared.moveTo}} in the design's menu, which lists every folder. {{ui:shared.newFolder}} at the bottom of that window makes a folder and puts the design straight into it. A new design, and a file you open or import, made while a folder is open lands in that folder.
 - **Out again:** the first tile in a folder, `..`, and the line under the tabs lead back; you can drop a design on them too. A folder dragged onto another folder goes inside it.
 - **Rename and delete** are in the folder's menu. Deleting a folder deletes no design: what was in it moves one level up.
 - **A picture for a folder:** start its name with an emoji, such as `💡 Ideas`. The folder then shows the emoji big in place of the folder icon, and the rest as its name. As the emoji is part of the name, it goes wherever the folder goes; rename the folder to change it or take it off. This works for the folders on a server too.
@@ -146,6 +146,8 @@ The projection is based on the drawing work of Cadverix-3D by WC3D.
 
 ### How much filament does it take?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 For STL, 3MF, OBJ and STEP the {{ui:export.estimateTitle}} box shows the volume, weight and length of 1.75 mm filament of what is exported. It counts like the file: visible bodies only, holes taken off, overlaps only once. On the right you pick the filament - PLA, PETG, ABS, ASA, TPU or PA (nylon) - and the weight follows its density. The volume is the body's own. Weight and filament are a rough estimate for a print with walls and infill: you set the {{ui:export.estimateInfillLabel}} (15 % to begin with) and the {{ui:export.estimateWallsLabel}} (2) under the heading, and the box says what it counted and what the same part would weigh solid. Your slicer's own settings decide the real number, so take it as a guide: good for comparing designs and for whether the spool will last. At 100 % infill the box counts the part as solid, the upper bound. The box works out its numbers when you press {{ui:export.estimateCalculate}}, so the export window opens at once even for a finely traced model.
 
 ### Sending to a slicer
@@ -176,7 +178,7 @@ Template pictures are added in sketch mode, see [Sketches](chapter:sketches).
 
 ## Large meshes
 
-layerling is made first of all for building exact CAD bodies: a cylinder is stored as a circle and a height, a rounding as one curved face. An imported mesh is an approximation made of triangles, the finer the more of them, and every one of them is held in memory, drawn and saved. Smaller parts as meshes are no problem. Very large meshes, such as scans, sculpts or models from Blender with hundreds of thousands or millions of triangles, make the editor slower, take a lot of memory and make saving slow, and cutting them may not work at all. After an import that brings such meshes in, layerling says so once. Simplify such a mesh first (see below), import only the parts you need, or build simple parts from layerling's own shapes.
+layerling is made first of all for building exact CAD bodies: a cylinder is stored as a circle and a height, a rounding as one curved face. An imported mesh is an approximation made of triangles, the finer the more of them, and every one of them is held in memory, drawn and saved. Smaller parts as meshes are no problem. Very large meshes, such as scans, sculpts or models from Blender with hundreds of thousands or millions of triangles, make the editor slower, take a lot of memory and make saving slow, and cutting them may not work at all. After an import that brings such meshes in, layerling says so once. Simplify such a mesh first (see below), import only the parts you need, or build simple parts from layerling's own shapes. The message has the button {{ui:status.largeMeshesSimplify}}: it opens {{ui:simplify.title}} on the heaviest mesh.
 
 ## Simplifying an imported mesh
 

@@ -37,7 +37,7 @@ Sandaran di dalam pelayar akan hilang apabila data pelayar dikosongkan. Itulah s
 
 Apabila terdapat berpuluh-puluh reka bentuk, satu senarai tunggal tidak mencukupi. Pada halaman mula, {{ui:shared.newFolder}} mencipta satu folder untuk reka bentuk pelayar ini; satu klik pada folder akan membukanya. Folder boleh mengandungi folder lain.
 
-- **Ke dalam folder:** seret reka bentuk ke atas folder, atau pilih {{ui:shared.moveTo}} dalam menu reka bentuk yang menyenaraikan setiap folder. Reka bentuk baharu, serta fail yang anda buka atau import semasa sesuatu folder sedang dibuka, akan dimasukkan ke dalam folder tersebut.
+- **Ke dalam folder:** seret reka bentuk ke atas folder, atau pilih {{ui:shared.moveTo}} dalam menu reka bentuk yang menyenaraikan setiap folder. {{ui:shared.newFolder}} di bahagian bawah tetingkap itu mencipta folder dan terus memasukkan reka bentuk ke dalamnya. Reka bentuk baharu, serta fail yang anda buka atau import semasa sesuatu folder sedang dibuka, akan dimasukkan ke dalam folder tersebut.
 - **Keluar semula:** jubin pertama dalam folder, `..`, dan baris di bawah tab membawa anda kembali; anda juga boleh melepaskan reka bentuk padanya. Folder yang diseret ke atas folder lain akan masuk ke dalamnya.
 - **Namakan semula dan padam** terdapat dalam menu folder. Memadamkan folder tidak memadamkan reka bentuk: kandungan di dalamnya akan dialihkan satu aras ke atas.
 - **Gambar untuk folder:** mulakan namanya dengan emoji, seperti `💡 Ideas`. Folder tersebut kemudiannya akan memaparkan emoji itu secara besar menggantikan ikon folder, dan selebihnya sebagai namanya. Oleh sebab emoji itu sebahagian daripada nama, ia ikut bersama ke mana sahaja folder itu pergi; namakan semula folder untuk menukar atau membuangnya. Ini juga berfungsi untuk folder pada pelayan.
@@ -146,6 +146,8 @@ Unjuran ini berasaskan hasil kerja lukisan Cadverix-3D oleh WC3D.
 
 ### Berapa banyak filamen yang diperlukan?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Bagi STL, 3MF, OBJ dan STEP, kotak {{ui:export.estimateTitle}} menunjukkan isi padu, berat dan panjang filamen 1.75 mm bagi apa yang dieksport. Ia mengira sama seperti fail: jasad yang kelihatan sahaja, lubang ditolak, dan pertindihan dikira sekali sahaja. Di sebelah kanan anda memilih filamen - PLA, PETG, ABS, ASA, TPU atau PA (nilon) - dan beratnya mengikut ketumpatan bahan tersebut. Isi padu ialah isi padu jasad itu sendiri. Berat dan panjang filamen ialah anggaran kasar untuk cetakan berdinding dan berisian dalam: anda menetapkan {{ui:export.estimateInfillLabel}} (15 % sebagai permulaan) dan {{ui:export.estimateWallsLabel}} (2) di bawah tajuknya, dan kotak itu menyatakan apa yang dikira serta berat bahagian yang sama jika dicetak padu. Tetapan slicer anda sendiri yang menentukan angka sebenar, jadi anggap ia sebagai panduan: berguna untuk membandingkan reka bentuk dan menilai sama ada gelendong masih mencukupi. Pada isian 100 %, kotak mengira bahagian tersebut sebagai padu, iaitu had atas. Kotak ini mengira angkanya apabila anda menekan {{ui:export.estimateCalculate}}, supaya tetingkap eksport terbuka serta-merta walaupun untuk model yang dihalusi dengan terperinci.
 
 ### Menghantar ke slicer
@@ -176,7 +178,7 @@ Gambar templat ditambahkan dalam mod lakaran, lihat [Lakaran](chapter:sketches).
 
 ## Mesh besar
 
-layerling direka terutamanya untuk membina jasad CAD yang tepat: silinder disimpan sebagai bulatan dan ketinggian, manakala pembulatan disimpan sebagai satu muka melengkung. Mesh yang diimport ialah anggaran yang terdiri daripada segi tiga — semakin halus bentuknya, semakin banyak segi tiganya — dan setiap satunya disimpan dalam memori, dilukis serta disimpan ke fail. Bahagian kecil dalam bentuk mesh tidak menjadi masalah. Mesh yang sangat besar, seperti hasil imbasan, ukiran atau model daripada Blender dengan ratusan ribu atau jutaan segi tiga, memperlahankan editor, memakan banyak memori, melambatkan penyimpanan dan pemotongan mungkin tidak berjaya langsung. Selepas import yang membawa masuk mesh sebegitu, layerling akan memaklumkannya sekali. Permudahkan mesh seperti itu terlebih dahulu (lihat di bawah), import hanya bahagian yang anda perlukan, atau bina bahagian mudah daripada bentuk layerling sendiri.
+layerling direka terutamanya untuk membina jasad CAD yang tepat: silinder disimpan sebagai bulatan dan ketinggian, manakala pembulatan disimpan sebagai satu muka melengkung. Mesh yang diimport ialah anggaran yang terdiri daripada segi tiga — semakin halus bentuknya, semakin banyak segi tiganya — dan setiap satunya disimpan dalam memori, dilukis serta disimpan ke fail. Bahagian kecil dalam bentuk mesh tidak menjadi masalah. Mesh yang sangat besar, seperti hasil imbasan, ukiran atau model daripada Blender dengan ratusan ribu atau jutaan segi tiga, memperlahankan editor, memakan banyak memori, melambatkan penyimpanan dan pemotongan mungkin tidak berjaya langsung. Selepas import yang membawa masuk mesh sebegitu, layerling akan memaklumkannya sekali. Permudahkan mesh seperti itu terlebih dahulu (lihat di bawah), import hanya bahagian yang anda perlukan, atau bina bahagian mudah daripada bentuk layerling sendiri. Mesej itu mempunyai butang {{ui:status.largeMeshesSimplify}}: ia membuka {{ui:simplify.title}} untuk jejaring yang paling berat.
 
 ## Memudahkan mesh yang diimport
 

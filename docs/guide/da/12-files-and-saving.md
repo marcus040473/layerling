@@ -36,7 +36,7 @@ Sikkerhedskopierne i browseren forsvinder med browserens data. Derfor erstatter 
 
 Med snesevis af designs er én liste ikke nok. På startsiden laver {{ui:shared.newFolder}} en mappe til denne browsers designs; et klik på mappen åbner den. Mapper kan indeholde mapper.
 
-- **Ind i en mappe:** træk et design over på mappen, eller vælg {{ui:shared.moveTo}} i designets menu, som lister alle mapper. Et nyt design, og en fil du åbner eller importerer, lavet mens en mappe er åben, lander i den mappe.
+- **Ind i en mappe:** træk et design over på mappen, eller vælg {{ui:shared.moveTo}} i designets menu, som lister alle mapper. {{ui:shared.newFolder}} nederst i det vindue opretter en mappe og lægger designet direkte i den. Et nyt design, og en fil du åbner eller importerer, lavet mens en mappe er åben, lander i den mappe.
 - **Ud igen:** den første flise i en mappe, `..`, og linjen under fanerne fører tilbage; du kan også slippe et design på dem. En mappe der trækkes over på en anden mappe, kommer ind i den.
 - **Omdøb og slet** ligger i mappens menu. At slette en mappe sletter intet design: hvad der lå i den, rykker op ét niveau.
 - **Et billede til en mappe:** begynd navnet med en emoji, f.eks. `💡 Idéer`. Mappen viser så emojien stort i stedet for mappeikonet, og resten som navn. Da emojien er en del af navnet, følger den med overalt, hvor mappen kommer hen; omdøb mappen for at ændre eller fjerne den. Det gælder også mapperne på en server.
@@ -145,6 +145,8 @@ Projektionen er baseret på Cadverix-3D-tegningsarbejdet af WC3D.
 
 ### Hvor meget filament kræver det?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 For STL, 3MF, OBJ og STEP viser feltet {{ui:export.estimateTitle}} volumen, vægt og længde af 1,75 mm filament for det der eksporteres. Det tæller som filen: kun synlige former, huller trukket fra, overlap kun én gang. Til højre vælger du filamentet - PLA, PETG, ABS, ASA, TPU eller PA (nylon) - og vægten følger dets densitet. Volumenet er formens eget. Vægt og filament er et groft estimat for et print med vægge og fyldning: du sætter {{ui:export.estimateInfillLabel}} (15% for at starte) og {{ui:export.estimateWallsLabel}} (2) under overskriften, og feltet siger hvad det talte og hvad den samme del ville veje som solid. Din slicers egne indstillinger bestemmer det rigtige tal, så tag det som vejledning: godt til at sammenligne designs og til om spolen rækker. Ved 100% fyldning tæller feltet delen som solid, det øvre bånd. Feltet regner sine tal ud når du trykker på {{ui:export.estimateCalculate}}, så eksportvinduet åbner med det samme, også for en fint sporet model.
 
 ### Send til en slicer
@@ -175,7 +177,7 @@ Skabelonbilleder tilføjes i skitsetilstand, se [Skitser](chapter:sketches).
 
 ## Store mesh
 
-layerling er først og fremmest lavet til at bygge eksakte CAD-legemer: en cylinder gemmes som en cirkel og en højde, en afrunding som én krum flade. Et importeret mesh er derimod en tilnærmelse af trekanter, jo finere, jo flere, og hver af dem ligger i hukommelsen, tegnes og gemmes. Mindre dele som mesh er intet problem. Meget store mesh, som scanninger, skulpturer eller modeller fra Blender med hundredtusinder eller millioner af trekanter, gør editoren langsommere, optager meget hukommelse og gør gemning langsom, og det er ikke sikkert, at de kan skæres i. Efter en import, der bringer sådanne mesh ind, siger layerling det én gang. Forenkl sådan et mesh først (se nedenfor), importer kun de dele, du har brug for, eller byg enkle dele af layerlings egne former.
+layerling er først og fremmest lavet til at bygge eksakte CAD-legemer: en cylinder gemmes som en cirkel og en højde, en afrunding som én krum flade. Et importeret mesh er derimod en tilnærmelse af trekanter, jo finere, jo flere, og hver af dem ligger i hukommelsen, tegnes og gemmes. Mindre dele som mesh er intet problem. Meget store mesh, som scanninger, skulpturer eller modeller fra Blender med hundredtusinder eller millioner af trekanter, gør editoren langsommere, optager meget hukommelse og gør gemning langsom, og det er ikke sikkert, at de kan skæres i. Efter en import, der bringer sådanne mesh ind, siger layerling det én gang. Forenkl sådan et mesh først (se nedenfor), importer kun de dele, du har brug for, eller byg enkle dele af layerlings egne former. Meddelelsen har knappen {{ui:status.largeMeshesSimplify}}: den åbner {{ui:simplify.title}} for det tungeste mesh.
 
 ## Forenkling af et importeret mesh
 

@@ -36,7 +36,7 @@ Copiile de rezervă din browser dispar când datele browserului sunt șterse. De
 
 Cu zeci de proiecte, o singură listă nu mai este suficientă. Pe pagina de start, {{ui:shared.newFolder}} creează un dosar pentru proiectele acestui browser; un clic pe dosar îl deschide. Dosarele pot conține dosare.
 
-- **Într-un dosar:** trage un proiect peste dosar sau alege {{ui:shared.moveTo}} în meniul proiectului, care listează toate dosarele. Un proiect nou, precum și un fișier pe care îl deschizi sau îl imporți, create cât timp un dosar este deschis, ajung în acel dosar.
+- **Într-un dosar:** trage un proiect peste dosar sau alege {{ui:shared.moveTo}} în meniul proiectului, care listează toate dosarele. {{ui:shared.newFolder}} din josul acelei ferestre creează un dosar și pune direct designul în el. Un proiect nou, precum și un fișier pe care îl deschizi sau îl imporți, create cât timp un dosar este deschis, ajung în acel dosar.
 - **Din nou afară:** prima plăcuță dintr-un dosar, `..`, și rândul de sub file te duc înapoi; poți lăsa un proiect și peste ele. Un dosar tras peste alt dosar intră în el.
 - **Redenumirea și ștergerea** se află în meniul dosarului. Ștergerea unui dosar nu șterge niciun proiect: ceea ce era în el urcă un nivel.
 - **O imagine pentru un dosar:** începe numele lui cu un emoji, de exemplu `💡 Ideas`. Dosarul arată atunci emoji-ul mare în locul pictogramei de dosar, iar restul ca nume. Deoarece emoji-ul face parte din nume, el merge oriunde merge dosarul; redenumește dosarul ca să-l schimbi sau să-l scoți. Asta funcționează și pentru dosarele de pe un server.
@@ -145,6 +145,8 @@ Proiecția se bazează pe lucrarea de desen a Cadverix-3D de WC3D.
 
 ### Cât filament consumă?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Pentru STL, 3MF, OBJ și STEP, caseta {{ui:export.estimateTitle}} arată volumul, greutatea și lungimea de filament de 1,75 mm pentru ce se exportă. Numără ca fișierul: doar corpurile vizibile, cu găurile scăzute, suprapunerile o singură dată. În dreapta alegi filamentul - PLA, PETG, ABS, ASA, TPU sau PA (nailon) - iar greutatea urmează densitatea lui. Volumul este cel al corpului însuși. Greutatea și filamentul sunt o estimare aproximativă pentru un print cu pereți și umplere: setezi {{ui:export.estimateInfillLabel}} (15 % la început) și {{ui:export.estimateWallsLabel}} (2) sub titlu, iar caseta spune ce a numărat și cât ar cântări aceeași piesă plină. Setările propriului slicer decid numărul real, așa că ia-l ca reper: bun pentru a compara proiecte și pentru a vedea dacă ajunge bobina. La 100 % umplere, caseta numără piesa ca plină, limita superioară. Caseta își calculează cifrele când apeși {{ui:export.estimateCalculate}}, așa că fereastra de export se deschide imediat chiar și pentru un model trasat fin.
 
 ### Trimiterea către un slicer
@@ -175,7 +177,7 @@ Imaginile șablon se adaugă în modul schiță, vezi [Schițe](chapter:sketches
 
 ## Plase mari
 
-layerling este făcut în primul rând pentru construirea de corpuri CAD exacte: un cilindru este stocat ca un cerc și o înălțime, o rotunjire ca o singură față curbă. O plasă importată este o aproximare făcută din triunghiuri, cu atât mai fină cu cât are mai multe, iar fiecare dintre ele este ținut în memorie, desenat și salvat. Piesele mai mici ca plase nu sunt o problemă. Plasele foarte mari, cum ar fi scanările, sculpturile sau modelele din Blender cu sute de mii sau milioane de triunghiuri, fac editorul mai lent, consumă multă memorie și fac salvarea lentă, iar tăierea lor poate să nu funcționeze deloc. După un import care aduce asemenea plase, layerling spune asta o dată. Simplifică mai întâi o astfel de plasă (vezi mai jos), importă doar piesele de care ai nevoie sau construiește piese simple din formele proprii ale layerling.
+layerling este făcut în primul rând pentru construirea de corpuri CAD exacte: un cilindru este stocat ca un cerc și o înălțime, o rotunjire ca o singură față curbă. O plasă importată este o aproximare făcută din triunghiuri, cu atât mai fină cu cât are mai multe, iar fiecare dintre ele este ținut în memorie, desenat și salvat. Piesele mai mici ca plase nu sunt o problemă. Plasele foarte mari, cum ar fi scanările, sculpturile sau modelele din Blender cu sute de mii sau milioane de triunghiuri, fac editorul mai lent, consumă multă memorie și fac salvarea lentă, iar tăierea lor poate să nu funcționeze deloc. După un import care aduce asemenea plase, layerling spune asta o dată. Simplifică mai întâi o astfel de plasă (vezi mai jos), importă doar piesele de care ai nevoie sau construiește piese simple din formele proprii ale layerling. Mesajul are butonul {{ui:status.largeMeshesSimplify}}: deschide {{ui:simplify.title}} pentru cea mai grea plasă.
 
 ## Simplificarea unei plase importate
 

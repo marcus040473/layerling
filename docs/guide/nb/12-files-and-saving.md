@@ -36,7 +36,7 @@ Sikkerhetskopiene i nettleseren blir borte når nettleserens data slettes. Derfo
 
 Med flere titalls design strekker én enkelt liste ikke til. På startsiden oppretter {{ui:shared.newFolder}} en mappe for designene i denne nettleseren; et klikk på mappen åpner den. Mapper kan inneholde mapper.
 
-- **Inn i en mappe:** dra et design over på mappen, eller velg {{ui:shared.moveTo}} i designets meny, som lister opp alle mappene. Et nytt design, eller en fil du åpner eller importerer mens en mappe er åpen, havner i den mappen.
+- **Inn i en mappe:** dra et design over på mappen, eller velg {{ui:shared.moveTo}} i designets meny, som lister opp alle mappene. {{ui:shared.newFolder}} nederst i det vinduet lager en mappe og legger designet rett inn i den. Et nytt design, eller en fil du åpner eller importerer mens en mappe er åpen, havner i den mappen.
 - **Ut igjen:** den første ruten i en mappe, `..`, og linjen under fanene leder tilbake; du kan slippe et design på dem også. En mappe som dras over på en annen mappe, havner inni den.
 - **Gi nytt navn og slett** ligger i mappens meny. Sletter du en mappe, slettes ingen design: alt som lå i den, flyttes ett nivå opp.
 - **Et bilde til en mappe:** start navnet med en emoji, for eksempel `💡 Ideer`. Mappen viser da emojien stort i stedet for mappeikonet, og resten som navnet sitt. Siden emojien er en del av navnet, følger den med overalt der mappen går; gi mappen nytt navn for å endre eller fjerne den. Dette virker for mappene på en server også.
@@ -145,6 +145,8 @@ Projeksjonen bygger på tegningsarbeidet i Cadverix-3D av WC3D.
 
 ### Hvor mye filament går med?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 For STL, 3MF, OBJ og STEP viser boksen {{ui:export.estimateTitle}} volum, vekt og lengde av 1,75 mm filament for det som eksporteres. Den teller på samme måte som filen: bare synlige legemer, hull trukket fra, og overlappinger bare én gang. Til høyre velger du filamentet – PLA, PETG, ABS, ASA, TPU eller PA (nylon) – og vekten følger tettheten til materialet. Volumet er legemets eget. Vekt og filamentlengde er et grovt anslag for en utskrift med vegger og fyll: du stiller inn {{ui:export.estimateInfillLabel}} (15 % fra start) og {{ui:export.estimateWallsLabel}} (2) under overskriften, og boksen forteller hva den regnet med og hva den samme delen ville veid massiv. Innstillingene i sliceren din avgjør det virkelige tallet, så ta det som en rettesnor: fint til å sammenligne design og til å se om spolen holder. Ved 100 % fyll regner boksen delen som massiv, som en øvre grense. Boksen regner ut tallene når du trykker på {{ui:export.estimateCalculate}}, slik at eksportvinduet åpner seg med én gang selv for en svært detaljert modell.
 
 ### Sende til en slicer
@@ -175,7 +177,7 @@ Malbilder legges til i skissemodus, se [Skisser](chapter:sketches).
 
 ## Store nett
 
-layerling er først og fremst laget for å bygge eksakte CAD-legemer: en sylinder lagres som en sirkel og en høyde, og en avrunding som én buet flate. Et importert nett er en tilnærming laget av trekanter – jo finere, desto flere av dem – og hver eneste trekant holdes i minnet, tegnes og lagres. Mindre deler som nett er ikke noe problem. Svært store nett, som skanninger, skulpturer eller modeller fra Blender med hundretusener eller millioner av trekanter, gjør editoren tregere, bruker mye minne og gjør lagring treg, og det er ikke sikkert at det går å skjære i dem i det hele tatt. Etter en import som tar inn slike nett, sier layerling fra én gang. Forenkle et slikt nett først (se nedenfor), importer bare de delene du trenger, eller bygg enkle deler av de egne formene i layerling.
+layerling er først og fremst laget for å bygge eksakte CAD-legemer: en sylinder lagres som en sirkel og en høyde, og en avrunding som én buet flate. Et importert nett er en tilnærming laget av trekanter – jo finere, desto flere av dem – og hver eneste trekant holdes i minnet, tegnes og lagres. Mindre deler som nett er ikke noe problem. Svært store nett, som skanninger, skulpturer eller modeller fra Blender med hundretusener eller millioner av trekanter, gjør editoren tregere, bruker mye minne og gjør lagring treg, og det er ikke sikkert at det går å skjære i dem i det hele tatt. Etter en import som tar inn slike nett, sier layerling fra én gang. Forenkle et slikt nett først (se nedenfor), importer bare de delene du trenger, eller bygg enkle deler av de egne formene i layerling. Meldingen har knappen {{ui:status.largeMeshesSimplify}}: den åpner {{ui:simplify.title}} for det tyngste nettet.
 
 ## Forenkle et importert nett
 

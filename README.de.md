@@ -40,7 +40,7 @@ Kostenlos, ohne Konto, ohne Installation: **https://layerling.com/** öffnen und
 
 ## Was du damit machen kannst
 
-- **Bauen, wie du es kennst** – Formen auf die Platte ziehen, zu Löchern machen, gruppieren, ausrichten, an anderen Teilen einrasten, mit Alt-Ziehen kopieren. Genaue Maße und Positionen eintippen, wenn du sie brauchst, die Arbeitsebene auf jede Fläche legen, Formen auf schräge Flächen setzen.
+- **Bauen, wie du es kennst** – Formen auf die Platte ziehen, zu Löchern machen, gruppieren, ausrichten, an anderen Teilen einrasten, mit Alt-Ziehen kopieren. Genaue Maße und Positionen eintippen, wenn du sie brauchst, die Arbeitsebene auf jede Fläche legen, Formen auf schräge Flächen setzen. Ordner halten eine lange Objektliste übersichtlich.
 - **Kanten fertig machen** – jede Kante fasen oder verrunden, auch nach innen gewölbt, und später ändern oder wieder entfernen. Die Geometrie bleibt exakt.
 - **Zeichnen und formen** – Skizzen mit genauen Längen und Winkeln, extrudiert, gedreht, entlang eines Pfads gezogen oder zu einem Übergang verbunden; ein Foto in Linien nachgezeichnet. Einen Körper auf gleichmäßige Wand aushöhlen, an einer Ebene teilen oder strecken, versetzen, stanzen, umhüllen, schneiden.
 - **Teile, die zusammenpassen** – Gewinde (metrisch, UNC/UNF, G und NPT), Schrauben, Muttern und Gewindebohrungen, Löcher für Einschmelzmuttern und Magnete, Deckel mit Schnappverschluss oder Riegel, druckfertige Scharniere, Zahnräder und GT2-Riemenscheiben, und eine Spielprüfung vor dem Druck.
@@ -557,6 +557,18 @@ hervorragendes Projekt und der Grund, warum es dieses hier gibt.
 ## Marken
 
 Tinkercad ist eine Marke von Autodesk, Inc. layerling ist ein unabhängiges Projekt und steht in keiner Verbindung zu Autodesk, wird nicht von Autodesk unterstützt oder gesponsert.
+
+### Der Name layerling und die offizielle Seite
+
+Der Code ist freie Software unter der AGPL: Du darfst ihn kopieren, ändern und betreiben, wenn du die Lizenz einhältst. Die
+Lizenz gibt dir kein Recht, den Namen „layerling“, das Logo oder das Erscheinungsbild für ein anderes Produkt zu nutzen
+(siehe Abschnitt 7e der Lizenz, der diesen Vorbehalt erlaubt). Wenn du einen Fork oder eine Kopie veröffentlichst, gib ihr
+bitte einen eigenen Namen und ein eigenes Logo und sag deutlich, dass es eine unabhängige Fassung ist und nicht die
+offizielle.
+
+Die einzige offizielle Seite ist **https://layerling.com**. Andere Seiten, die den Namen nutzen oder den Editor einbetten,
+werden nicht von diesem Projekt betrieben, und wir können nicht für das einstehen, was sie tun. layerling braucht kein
+Konto und hat keine Konten in sozialen Netzwerken: Ein Profil, das sich „layerling official“ nennt, sind nicht wir.
 
 ## Lizenz
 

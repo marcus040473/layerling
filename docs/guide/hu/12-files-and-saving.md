@@ -37,7 +37,7 @@ A böngészőben lévő mentések a böngésző adataival együtt elvesznek. Ez�
 
 Több tucat tervnél egyetlen lista már nem elég. A kezdőlapon a {{ui:shared.newFolder}} mappát készít ennek a böngészőnek a terveihez; a mappára kattintva megnyílik. A mappák mappákat is tartalmazhatnak.
 
-- **Mappába:** húzz egy tervet a mappára, vagy válaszd a terv menüjében a {{ui:shared.moveTo}} pontot, amely minden mappát felsorol. Egy új terv, valamint egy fájl, amelyet nyitott mappa mellett nyitsz meg vagy importálsz, ebbe a mappába kerül.
+- **Mappába:** húzz egy tervet a mappára, vagy válaszd a terv menüjében a {{ui:shared.moveTo}} pontot, amely minden mappát felsorol. Az ablak alján lévő {{ui:shared.newFolder}} mappát hoz létre, és a tervet rögtön bele is teszi. Egy új terv, valamint egy fájl, amelyet nyitott mappa mellett nyitsz meg vagy importálsz, ebbe a mappába kerül.
 - **Ki újra:** egy mappa első csempéje, a `..`, és a fülek alatti sor vezet vissza; ezekre is ejthetsz tervet. Egy másik mappára húzott mappa abba kerül.
 - **Átnevezés és törlés** a mappa menüjében van. Egy mappa törlése nem töröl tervet: ami benne volt, egy szinttel feljebb kerül.
 - **Kép egy mappához:** kezdd a nevét egy emojival, például `💡 Ötletek`. A mappa ekkor a mappaikon helyett nagyban mutatja az emojit, a többit pedig névként. Mivel az emoji a név része, mindenhová megy a mappával; a módosításhoz vagy eltávolításhoz nevezd át a mappát. A szerveren lévő mappáknál is működik.
@@ -146,6 +146,8 @@ A vetítés a WC3D Cadverix-3D programjának rajzkészítő munkáján alapul.
 
 ### Mennyi filament kell hozzá?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 STL-nél, 3MF-nél, OBJ-nél és STEP-nél az {{ui:export.estimateTitle}} doboz az exportált dolog térfogatát, tömegét és 1,75 mm-es filamentben mért hosszát mutatja. Úgy számol, mint a fájl: csak a látható testeket, a lyukak levonásával, az átfedéseket csak egyszer. Jobbra kiválasztod a filamentet – PLA, PETG, ABS, ASA, TPU vagy PA (nejlon) –, és a tömeg a sűrűségét követi. A térfogat a test sajátja. A tömeg és a filament falakkal és kitöltéssel nyomtatott alkatrészre vonatkozó durva becslés: a címsor alatt állítod be a {{ui:export.estimateInfillLabel}} (kezdetben 15%) és a {{ui:export.estimateWallsLabel}} (2) értékét, a doboz pedig megmondja, mivel számolt, és mennyi lenne ugyanennek az alkatrésznek a tömege tömören. A valódi számot a szeletelőd beállításai döntik el, ezért vedd tájékoztatónak: tervek összehasonlítására és arra jó, hogy kitart-e a tekercs. 100%-os kitöltésnél a doboz tömörnek veszi az alkatrészt, ez a felső határ. A doboz akkor számolja ki a számait, amikor megnyomod a(z) {{ui:export.estimateCalculate}} gombot, így az exportablak egy finoman átrajzolt modellnél is azonnal megnyílik.
 
 ### Küldés szeletelőbe
@@ -176,7 +178,7 @@ A mintaképeket vázlatmódban adod hozzá, lásd a [Vázlatok](chapter:sketches
 
 ## Nagy hálók
 
-A layerling elsősorban pontos CAD-testek építésére készült: egy henger körként és magasságként, egy lekerekítés egyetlen görbült felületként tárolódik. Egy importált háló ezzel szemben háromszögekből álló közelítés, minél finomabb, annál több háromszöggel, és mindegyik a memóriában van, kirajzolódik és mentődik. Kisebb alkatrészek hálóként nem gondot okoznak. A nagyon nagy hálók, például szkennek, szobrok vagy Blenderből származó modellek százezres vagy milliós háromszögszámmal, lelassítják a szerkesztőt, sok memóriát foglalnak és lassítják a mentést, és a vágásuk akár egyáltalán nem sikerül. Ha egy importálás ilyen hálókat hoz be, a layerling ezt egyszer jelzi. Az ilyen hálót először egyszerűsítsd (lásd lent), csak a szükséges alkatrészeket importáld, vagy az egyszerű részeket a layerling saját alakzataiból építsd meg.
+A layerling elsősorban pontos CAD-testek építésére készült: egy henger körként és magasságként, egy lekerekítés egyetlen görbült felületként tárolódik. Egy importált háló ezzel szemben háromszögekből álló közelítés, minél finomabb, annál több háromszöggel, és mindegyik a memóriában van, kirajzolódik és mentődik. Kisebb alkatrészek hálóként nem gondot okoznak. A nagyon nagy hálók, például szkennek, szobrok vagy Blenderből származó modellek százezres vagy milliós háromszögszámmal, lelassítják a szerkesztőt, sok memóriát foglalnak és lassítják a mentést, és a vágásuk akár egyáltalán nem sikerül. Ha egy importálás ilyen hálókat hoz be, a layerling ezt egyszer jelzi. Az ilyen hálót először egyszerűsítsd (lásd lent), csak a szükséges alkatrészeket importáld, vagy az egyszerű részeket a layerling saját alakzataiból építsd meg. Az üzenetben ott a {{ui:status.largeMeshesSimplify}} gomb: megnyitja a {{ui:simplify.title}} ablakot a legnehezebb hálóhoz.
 
 ## Importált háló egyszerűsítése
 

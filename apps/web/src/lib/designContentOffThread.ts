@@ -1,5 +1,10 @@
 import { BUILD_ID, buildsDiffer, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
-import { designContentOf } from "@/lib/fileBackupRules";
+
+/**
+ * The same on the page, where no worker does it: its ZIP code is loaded then. Should that fail, the package counts as
+ * it is, as one that cannot be unpacked does: the backup is kept all the same, at worst one that holds nothing new.
+ */
+const designContentOnPage = (bytes: Uint8Array) => import("@/lib/designContent").then(({ designContentOf }) => designContentOf(bytes), () => bytes);
 
 /**
  * designContentOf in a worker of its own, so a backup of a large design does not hold up the page while its package is
@@ -7,13 +12,13 @@ import { designContentOf } from "@/lib/fileBackupRules";
  * of a backup stays what it was. Where no worker can be made, or it fails or is of another build, it runs here as before.
  */
 export function designContentOffThread(bytes: Uint8Array): Promise<Uint8Array> {
-  if (typeof Worker === "undefined") return Promise.resolve(designContentOf(bytes));
+  if (typeof Worker === "undefined") return designContentOnPage(bytes);
   return new Promise((resolve) => {
     let worker: Worker;
     try {
       worker = new Worker(new URL("../workers/designContent.worker.ts", import.meta.url), { type: "module" });
     } catch {
-      resolve(designContentOf(bytes));
+      resolve(designContentOnPage(bytes));
       return;
     }
     let done = false;
@@ -21,7 +26,7 @@ export function designContentOffThread(bytes: Uint8Array): Promise<Uint8Array> {
       if (done) return;
       done = true;
       worker.terminate();
-      resolve(content ?? designContentOf(bytes));
+      resolve(content ?? designContentOnPage(bytes));
     };
     worker.onmessage = (event: MessageEvent<unknown>) => {
       const message = event.data;

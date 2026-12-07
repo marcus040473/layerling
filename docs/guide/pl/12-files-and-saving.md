@@ -36,7 +36,7 @@ Kopie w przeglądarce znikają razem z jej danymi. Dlatego nie zastępują {{ui:
 
 Przy kilkudziesięciu projektach jedna lista nie wystarcza. Na stronie startowej {{ui:shared.newFolder}} tworzy folder na projekty z tej przeglądarki, a kliknięcie folderu go otwiera. Foldery mogą zawierać foldery.
 
-- **Do folderu:** przeciągnij projekt na folder albo wybierz {{ui:shared.moveTo}} w menu projektu, które pokazuje wszystkie foldery. Nowy projekt, a także plik otwarty albo zaimportowany, gdy folder jest otwarty, trafia do tego folderu.
+- **Do folderu:** przeciągnij projekt na folder albo wybierz {{ui:shared.moveTo}} w menu projektu, które pokazuje wszystkie foldery. {{ui:shared.newFolder}} na dole tego okna tworzy folder i od razu wkłada do niego projekt. Nowy projekt, a także plik otwarty albo zaimportowany, gdy folder jest otwarty, trafia do tego folderu.
 - **Z powrotem:** pierwszy kafelek w folderze, `..`, oraz wiersz pod kartami prowadzą z powrotem. Na nie też możesz upuścić projekt. Folder przeciągnięty na inny folder trafia do jego wnętrza.
 - **Zmiana nazwy i usuwanie** są w menu folderu. Usunięcie folderu nie usuwa żadnego projektu: jego zawartość przenosi się poziom wyżej.
 - **Obrazek dla folderu:** zacznij jego nazwę od emoji, np. `💡 Pomysły`. Folder pokaże wtedy emoji w dużym rozmiarze zamiast ikony folderu, a resztę jako nazwę. Ponieważ emoji jest częścią nazwy, wędruje wszędzie razem z folderem; aby je zmienić lub usunąć, zmień nazwę folderu. Działa to także dla folderów na serwerze.
@@ -145,6 +145,8 @@ Rzutowanie opiera się na pracy nad rysunkami w Cadverix-3D autorstwa WC3D.
 
 ### Ile filamentu to zużyje?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Dla STL, 3MF, OBJ i STEP pole {{ui:export.estimateTitle}} pokazuje objętość, masę i długość filamentu 1,75 mm dla tego, co jest eksportowane. Liczy tak jak plik: tylko widoczne bryły, z odjętymi otworami, części wspólne tylko raz. Po prawej wybierasz filament (PLA, PETG, ABS, ASA, TPU albo PA, czyli nylon), a masa wynika z jego gęstości. Objętość to objętość samej bryły. Masa i filament to zgrubne oszacowanie dla wydruku ze ściankami i wypełnieniem: pod nagłówkiem ustawiasz {{ui:export.estimateInfillLabel}} (na początek 15 %) i {{ui:export.estimateWallsLabel}} (2), a pole mówi, co policzyło i ile ta sama część ważyłaby jako pełna. O prawdziwej liczbie decydują ustawienia Twojego slicera, więc traktuj to jako orientację: dobre do porównywania projektów i do oceny, czy szpula wystarczy. Przy wypełnieniu 100 % pole liczy część jako pełną, czyli górną granicę. Pole oblicza swoje liczby po naciśnięciu {{ui:export.estimateCalculate}}, więc okno eksportu otwiera się od razu, nawet przy dokładnie obrysowanym modelu.
 
 ### Wysyłanie do slicera
@@ -175,7 +177,7 @@ Obrazy wzorcowe dodaje się w trybie szkicu, zobacz [Szkice](chapter:sketches).
 
 ## Duże siatki
 
-layerling jest stworzony przede wszystkim do budowania dokładnych brył CAD: walec zapisuje się jako okrąg i wysokość, zaokrąglenie jako jedną zakrzywioną powierzchnię. Zaimportowana siatka to natomiast przybliżenie z trójkątów, im dokładniejsze, tym ich więcej, a każdy z nich jest trzymany w pamięci, rysowany i zapisywany. Mniejsze części jako siatki nie stanowią problemu. Bardzo duże siatki, takie jak skany, rzeźby czy modele z Blendera z setkami tysięcy lub milionami trójkątów, spowalniają edytor, zajmują dużo pamięci i spowalniają zapisywanie, a ich cięcie może w ogóle się nie udać. Po imporcie, który wnosi takie siatki, layerling raz o tym informuje. Najpierw uprość taką siatkę (zobacz niżej), importuj tylko potrzebne części albo zbuduj proste części z własnych kształtów layerlinga.
+layerling jest stworzony przede wszystkim do budowania dokładnych brył CAD: walec zapisuje się jako okrąg i wysokość, zaokrąglenie jako jedną zakrzywioną powierzchnię. Zaimportowana siatka to natomiast przybliżenie z trójkątów, im dokładniejsze, tym ich więcej, a każdy z nich jest trzymany w pamięci, rysowany i zapisywany. Mniejsze części jako siatki nie stanowią problemu. Bardzo duże siatki, takie jak skany, rzeźby czy modele z Blendera z setkami tysięcy lub milionami trójkątów, spowalniają edytor, zajmują dużo pamięci i spowalniają zapisywanie, a ich cięcie może w ogóle się nie udać. Po imporcie, który wnosi takie siatki, layerling raz o tym informuje. Najpierw uprość taką siatkę (zobacz niżej), importuj tylko potrzebne części albo zbuduj proste części z własnych kształtów layerlinga. Komunikat ma przycisk {{ui:status.largeMeshesSimplify}}: otwiera {{ui:simplify.title}} dla najcięższej siatki.
 
 ## Upraszczanie zaimportowanej siatki
 
