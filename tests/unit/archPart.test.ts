@@ -4,6 +4,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import {
   ARCH_PART_LIBRARY_ENTRIES,
   ARCH_PART_MODELS,
+  archPartBuild,
   archPartModelText,
   archPartNaturalSize,
   archPartOffers,
@@ -282,6 +283,7 @@ describe("building parts (archPart)", () => {
     const shape = part({
       archPartWidth: 40, archPartHeight: 60, archPartRelief: 2, archPartPanes: 3, archPartArch: 40, archPartOpenPanes: false,
       archPartLightHole: false, archPartClearance: 0.4, archPartBevel: false, archPartSmoothTexture: false, archPartText: "Bakery",
+      archPartTextBothSides: true,
     });
     const cutout = { ...part({ id: "cutout", archPartCutout: true, hole: true }) };
     const shapes = [shape, cutout];
@@ -294,7 +296,7 @@ describe("building parts (archPart)", () => {
   });
 
   it("refuses a project in which an arch part switch is not true or false (Antigravity on #2426)", async () => {
-    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartCutout", "archPartSmoothTexture"]) {
+    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartCutout", "archPartSmoothTexture", "archPartTextBothSides"]) {
       const bad = { ...part(), [key]: "yes" } as never;
       const shapes = [bad];
       await expect((async () => {
@@ -310,7 +312,7 @@ describe("building parts (archPart)", () => {
   it("tells parts with other settings apart", () => {
     const shape = canonicalizeShape(part());
     expect(workplaneShapesEqual(shape, canonicalizeShape(part()))).toBe(true);
-    for (const patch of [{ archPartModel: "spitzbogenfenster" }, { archPartPanes: 2 }, { archPartText: "Inn" }, { archPartPose: "print" as const }, { archPartSmoothTexture: false }]) {
+    for (const patch of [{ archPartModel: "spitzbogenfenster" }, { archPartPanes: 2 }, { archPartText: "Inn" }, { archPartPose: "print" as const }, { archPartSmoothTexture: false }, { archPartTextBothSides: true }]) {
       expect(workplaneShapesEqual(shape, canonicalizeShape(part(patch))), JSON.stringify(patch)).toBe(false);
     }
   });
@@ -371,7 +373,7 @@ describe("building parts (archPart)", () => {
     expect(creatableShapeKinds).toContain("archPart");
     const schema = shapeSettingSchema as Record<string, { enum?: string[] }>;
     expect(schema.archPartModel.enum).toEqual(ARCH_PART_MODELS.map((model) => model.id));
-    for (const key of ["archPartModel", "archPartWidth", "archPartText", "archPartPose", "archPartSmoothTexture"]) {
+    for (const key of ["archPartModel", "archPartWidth", "archPartText", "archPartTextBothSides", "archPartPose", "archPartSmoothTexture"]) {
       expect(MCP_SHAPE_SETTING_KEYS as readonly string[]).toContain(key);
       expect(schema[key], key).toBeDefined();
     }
@@ -403,13 +405,66 @@ describe("building parts (archPart)", () => {
     }
   });
 
+  it("puts a hanging sign's text on both sides, readable from behind and still flat on its side to print (Discussion #2477)", () => {
+    const signs = ARCH_PART_MODELS.filter((model) => model.mount === "wallSign");
+    expect(signs.map((model) => model.id).sort()).toEqual(["nasenschild_wappen", "nasenschild_zunft", "western_haengeschild"]);
+    for (const model of signs) {
+      expect(archPartOffers(model).textBothSides, model.id).toBe(true);
+      const letterColor = model.id === "western_haengeschild" ? COL.frame : COL.gold;
+      // The letters' corners on one side of the board (x > 0 the front, x < 0 the back), from the generator's own frame.
+      const letters = (both: boolean, back: boolean) => {
+        const params = archPartParams({ archPartModel: model.id, archPartText: "INN", archPartTextBothSides: both });
+        const mb = buildScene(model, params, true, false).part;
+        const out: number[][] = [];
+        mb.stlTris.forEach((tri, index) => {
+          if (mb.stlColors[index] !== letterColor) return;
+          for (let k = 0; k < 9; k += 3) {
+            // Only the board's span: the gold screw heads sit on the wall plate, the lance tip at the arm's end.
+            const z = tri[k + 2];
+            if (z > params.w * 0.24 && z < params.w * 0.94 && (back ? tri[k] < -1.2 : tri[k] > 1.2)) out.push(tri.slice(k, k + 3));
+          }
+        });
+        return out;
+      };
+      expect(letters(false, true), `${model.id} front only`).toEqual([]);
+      const front = letters(true, false), back = letters(true, true);
+      expect(back.length, model.id).toBeGreaterThan(0);
+      // Walking round the sign turns it half way about the upright through the text's middle: the back's letters are the
+      // front's turned so, not mirrored, so they read the right way round.
+      // The text is centred on the board, which spans 24 % to 94 % of the reach.
+      const cz = archPartParams({ archPartModel: model.id }).w * 0.59;
+      const key = (p: number[]) => p.map((value) => value.toFixed(3)).join(",");
+      const turned = [...new Set(front.map(([x, y, z]) => key([-x, y, 2 * cz - z])))].sort();
+      expect([...new Set(back.map(key))].sort(), model.id).toEqual(turned);
+
+      // In the print pose it rests on the plate with its back: the wall plate, the arm and the lettering all reach down.
+      const shape = part({ archPartModel: model.id, archPartTextBothSides: true, archPartPose: "print" });
+      const triangles = archPartTriangles({ ...shape, ...archPartNaturalSize(shape) }, false);
+      const all = bounds(triangles);
+      expect(all.lo[1], model.id).toBeCloseTo(0, 3);
+      const onBed: number[] = [];
+      for (let t = 0; t < triangles.length; t += 9) {
+        if ([1, 4, 7].every((k) => triangles[t + k] < 1e-3)) onBed.push(...triangles.slice(t, t + 9));
+      }
+      const bed = bounds(onBed);
+      expect(bed.hi[0] - bed.lo[0], `${model.id} along the arm`).toBeGreaterThan((all.hi[0] - all.lo[0]) * 0.95);
+      expect(bed.hi[2] - bed.lo[2], `${model.id} across`).toBeGreaterThan((all.hi[2] - all.lo[2]) * 0.95);
+    }
+  });
+
+  it("keeps the text on both sides for hanging signs only", () => {
+    expect(archPartOffers(ARCH_PART_MODELS.find((model) => model.id === "fassadenschild_band")!).textBothSides).toBe(false);
+    expect(archPartParams({ archPartModel: "fassadenschild_band", archPartTextBothSides: true }).signBothSides).toBe(false);
+    expect(archPartParams({ archPartModel: "nasenschild_zunft" }).signBothSides).toBe(false);
+  });
+
   it("keeps a cutout in one piece", () => {
     const shape = part({ archPartModel: "rundbogenfenster", archPartLightHole: true, archPartCutout: true });
     expect(archPartPieceCount(shape)).toBe(1);
     expect(archPartPieces({ ...shape, ...archPartNaturalSize(shape) })).toEqual([]);
   });
   it("does not tear a closed shell open when it takes the chimney pot and the bay window glass apart (#2472)", () => {
-    for (const [id, extra] of [["cottage_aussenkamin", { archPartHollow: true }], ["cottage_aussenkamin", { archPartHollow: false }], ["erker", { archPartOpenPanes: false }]] as const) {
+    for (const [id, extra] of [["cottage_aussenkamin", { archPartHollow: true }], ["cottage_aussenkamin", { archPartHollow: false }], ["erker", { archPartOpenPanes: false }], ["gotik_portal_wimperg", {}]] as const) {
       const shape = part({ archPartModel: id, ...extra });
       const sized = { ...shape, ...archPartNaturalSize(shape) };
       for (const piece of archPartPieces(sized)) {
@@ -418,6 +473,16 @@ describe("building parts (archPart)", () => {
         const solid = new manifold.Manifold(mesh);
         expect(solid.status(), `${id} ${piece.color}`).toBe("NoError");
         expect(solid.volume(), `${id} ${piece.color}`).toBeGreaterThan(0);
+      }
+    }
+  });
+  it("builds every part of the catalogue from closed bodies only, so Separate Parts loses no piece (#2472)", () => {
+    for (const model of ARCH_PART_MODELS) {
+      for (const pose of ["mount", "print"] as const) {
+        const build = archPartBuild({ archPartModel: model.id, archPartPose: pose });
+        const joined = unionArchPartShells(manifold, build.positions, build.pieces);
+        expect(joined, `${model.id} ${pose}`).not.toBeNull();
+        expect(joined!.open, `${model.id} ${pose}`).toEqual([]);
       }
     }
   });

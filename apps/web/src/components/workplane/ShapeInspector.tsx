@@ -193,7 +193,7 @@ import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions } from "@/lib/shapeCatalog";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
-import { copiedSurfaceTexture, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
+import { copiedSurfaceTexture, onSurfaceTextureRemembered, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
@@ -202,7 +202,7 @@ import { offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, 
 import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
 import { OWN_TEXT_LENGTH, normalizeOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
-import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
+import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vaseFeetCountPatch, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
 import { applyVaseChange, beginVaseDraft, endVaseDraft, usePendingVase } from "@/lib/vaseDraft";
 import { vaseSettingsWithTextPicture } from "@/lib/vaseRelief";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
@@ -293,6 +293,13 @@ import {
   MAX_SKADIS_NOTCH_DEPTH,
   SKADIS_LABEL_PLAY,
   SKADIS_LABEL_LIP,
+  MAX_SKADIS_RAIL_DEPTH,
+  MIN_SKADIS_RAIL_DEPTH,
+  MIN_SKADIS_RAIL_HEIGHT,
+  MIN_SKADIS_RAIL_WIDTH,
+  normalizeSkadisRailDepth,
+  skadisPartWithoutHooks,
+  skadisRailSlots,
 } from "@/lib/skadisGeometry";
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
@@ -1340,6 +1347,7 @@ function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
       maxLength: ARCH_PART_MAX_TEXT,
       onChange: (value: string) => set({ archPartText: value }),
     }] : []),
+    ...(offers.textBothSides ? [toggle("archPartTextBothSides", t("archPart.textBothSides"), params.signBothSides === true, t("archPart.textBothSidesHint"))] : []),
     ...(offers.glass ? [toggle("archPartOpenPanes", t("archPart.openPanes"), params.windowEmpty)] : []),
     ...(offers.lightHole ? [toggle("archPartLightHole", t("archPart.lightHole"), params.lightHole)] : []),
     ...(offers.chimney ? [toggle("archPartHollow", t("archPart.hollow"), params.chimneyHollow)] : []),
@@ -1517,12 +1525,12 @@ const MOTIF_CHOICE = "motif:";
  */
 function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
   const part = normalizeSkadisPart(shape.skadisPart);
-  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel" };
+  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg" };
   return {
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
-    hint: t("skadis.fitsHint"),
+    hint: t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : "skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {
@@ -1535,7 +1543,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
         return;
       }
       const start = SKADIS_PART_START[next];
-      const nextDepth = next === "board" || next === "label" ? start.holder : skadisDepthForHolder(start.holder, clearance);
+      const nextDepth = skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
       const holds = next === "bin" || next === "cup";
       onUpdate({
         skadisPart: next,
@@ -1635,6 +1643,31 @@ function skadisPartProperties(
       { id: "width", label: t("prop.skadisLabelWidth"), value: width, min: MIN_SKADIS_LABEL, max: MAX_SKADIS_LABEL, step: 0.5, hint: t("skadis.labelPartHint", { lip: SKADIS_LABEL_LIP }), onChange: setWidth },
       { id: "skadisLabelPartHeight", label: t("prop.skadisLabelHeight"), value: depth, min: MIN_SKADIS_LABEL, max: MAX_SKADIS_LABEL, step: 0.5, onChange: (value) => onUpdate({ depth: Math.max(MIN_SKADIS_LABEL, value) }, { resizeAxis: "depth" }) },
       { id: "height", label: t("prop.skadisLabelThickness"), value: shape.height, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, onChange: setHeight },
+    ];
+  }
+
+  if (part === "railPeg") {
+    // The peg has one size, the slots' own; only the part can be chosen.
+    return [skadisPartChoice(shape, onUpdate)];
+  }
+
+  if (part === "rail") {
+    // The slot back: its size, which gives the number of slots, and its thickness (the shape's depth).
+    const slots = skadisRailSlots(width).length;
+    return [
+      skadisPartChoice(shape, onUpdate),
+      { id: "width", label: t("prop.width"), value: width, min: MIN_SKADIS_RAIL_WIDTH, max: 1000, hint: t("skadis.railLayoutHint", { slots }), onChange: setWidth },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_RAIL_HEIGHT, max: 1000, onChange: setHeight },
+      {
+        id: "skadisRailDepth",
+        label: t("prop.skadisRailDepth"),
+        value: normalizeSkadisRailDepth(depth),
+        min: MIN_SKADIS_RAIL_DEPTH,
+        max: MAX_SKADIS_RAIL_DEPTH,
+        step: 0.5,
+        hint: t("skadis.railDepthHint", { min: MIN_SKADIS_RAIL_DEPTH }),
+        onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth" }),
+      },
     ];
   }
 
@@ -2748,9 +2781,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       if (vase.lamp !== "puck" && vase.lamp !== "sockel") properties.push(floor(range("footHeight", "prop.vaseFootHeight", 1, "vase.footHeightHint")));
     }
     // The recesses for feet stand like the drain holes (Discussion #2440): on a circle of a chosen diameter, starting at
-    // a chosen angle. While the start angle is still the one half a step round, a new count keeps it there.
-    const feetHalfStep = vase.rubberFeet > 0 && Math.abs(vase.rubberFootStartAngle - 180 / vase.rubberFeet) < 1e-6;
-    properties.push(floor({ id: "vase.rubberFeet", label: t("prop.vaseRubberFeet"), value: vase.rubberFeet, min: limits("rubberFeet")[0], max: limits("rubberFeet")[1], step: 1, onChange: (value) => setVase(feetHalfStep && value > 0 ? { rubberFeet: value, rubberFootStartAngle: 180 / Math.max(3, Math.round(value)) } : { rubberFeet: value }) }));
+    // a chosen angle. While nobody has set one, a new count keeps them half a step round (vaseFeetCountPatch).
+    properties.push(floor({ id: "vase.rubberFeet", label: t("prop.vaseRubberFeet"), value: vase.rubberFeet, min: limits("rubberFeet")[0], max: limits("rubberFeet")[1], step: 1, onChange: (value) => setVase(vaseFeetCountPatch(vase, value)) }));
     if (vase.rubberFeet > 0) {
       properties.push(
         floor(range("rubberFootDiameter", "prop.vaseRubberFootDiameter", 0.5)),
@@ -10112,6 +10144,8 @@ export function SurfaceTextureCard({
   // texture of its own already. A body without one starts with the copied texture anyway (see surfaceTextureStart).
   const [copied, setCopied] = useState(() => copiedSurfaceTexture());
   const [copiedNote, setCopiedNote] = useState(false);
+  // A texture copied with Alt+C or from the menu at the pointer (Discussion #2333) is ready to paste here at once.
+  useEffect(() => onSurfaceTextureRemembered(() => setCopied(copiedSurfaceTexture())), []);
   /** Remembers the texture this body carries (its first layer, as made, not what the card shows unapplied) for the next body. */
   const copyTexture = () => {
     if (!applied) return;

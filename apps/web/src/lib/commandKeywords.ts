@@ -52,6 +52,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   simplify: ["simplify", "decimate", "reduce", "fewer triangles", "optimize", "vereinfachen", "reduzieren", "dezimieren", "weniger dreiecke", "netz", "mesh", "optimieren"],
   makeExact: ["make exact", "exact", "mesh to solid", "stl to step", "convert", "reverse engineer", "recognize", "cylinder", "brep", "b-rep", "solid", "exakt", "exakt machen", "netz in körper", "netz in koerper", "umwandeln", "konvertieren", "erkennen", "zylinder", "volumenkörper", "volumenkoerper", "step"],
   paint: ["paint", "painting", "colour", "color", "multicolour", "multicolor", "multi-colour", "multi-color", "multi material", "mmu", "ams", "brush", "fill", "bucket", "lasso", "smart fill", "paint_color", "bemalen", "malen", "einfärben", "einfaerben", "färben", "faerben", "farbe", "mehrfarbig", "pinsel", "füllen", "fuellen", "farbeimer"],
+  "surface-texture-copy": ["format painter", "copy texture", "copy pattern", "texture", "pattern", "surface", "oberfläche kopieren", "muster kopieren", "format übertragen", "textur"],
+  "surface-texture-paste": ["format painter", "paste texture", "paste pattern", "apply texture", "texture", "pattern", "surface", "oberfläche einfügen", "muster einfügen", "format übertragen", "textur"],
   surfaceTexture: ["surface", "texture", "relief", "knurl", "knurling", "grip", "honeycomb", "bumps", "grooves", "cracks", "kintsugi", "oberfläche", "oberflaeche", "struktur", "muster", "rändel", "raendel", "waben", "noppen", "rillen", "risse", "griffig", "cells", "voronoi", "bricks", "brick", "wall", "half-timbering", "half timbering", "timber frame", "timber", "beams", "stone wall", "stones", "rubble", "fieldstone", "siding", "clapboard", "weatherboard", "boards", "planks", "cladding", "holzverkleidung", "bretter", "stülpschalung", "verschalung", "fachwerk", "balken", "roof", "roofing", "shingles", "shakes", "slate", "pantiles", "roof tiles", "standing seam", "dach", "dachziegel", "dachpfannen", "schindeln", "schiefer", "biberschwanz", "blechdach", "natursteinmauer", "naturstein", "bruchstein", "feldstein", "steinmauer", "squares", "square", "triangles", "triangle", "tiles", "quadrate", "dreiecke", "kacheln", "fliesen", "knit", "knitting", "rope", "weave", "basket", "carbon", "twill", "fibre", "fiber", "bark", "wood", "tree", "log", "rings", "grain", "image", "heightmap", "zellen", "ziegel", "mauer", "backstein", "strick", "seil", "geflecht", "korb", "köper", "koeper", "kohlefaser", "karbon", "borke", "rinde", "holz", "maserung", "jahresringe", "baum", "stamm", "körnung", "koernung", "bild", "multicolor", "multicolour", "two colors", "two colours", "mehrfarbig", "zweifarbig"],
   hollow: ["hollow", "shell", "aushoehlen", "aushöhlen", "wand", "wandstaerke", "wandstärke", "hohl"],
   cutOut: ["cut out", "subtract", "subtract copy", "mating part", "fit", "clearance", "tolerance", "sleeve", "socket", "female", "male", "ausschneiden", "abziehen", "subtrahieren", "gegenstück", "gegenstueck", "passung", "spiel", "aussparung", "hülse", "huelse"],
@@ -120,6 +122,9 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   skadisBin: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "bin", "box", "tray", "shelf", "kiste", "schale", "kasten", "ablage", "behälter", "skapa"],
   skadisCup: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "cup", "round", "holder", "pen", "spray", "becher", "rund", "halter", "stifte", "köcher", "dose"],
   skadisBoard: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "peg board", "board", "panel", "lochwand", "lochplatte", "platte", "wand", "skrädda", "skraedda"],
+  // The slot back and its peg, for walls on a 25 mm grid whose parts slide down onto round pegs.
+  skadisRail: ["wall-system", "wall system", "slot", "slots", "rail", "back", "multiboard", "multiconnect", "grid wall", "25 mm", "schlitz", "schiene", "rückwand", "wandsystem"],
+  skadisRailPeg: ["wall-system", "wall system", "slot", "peg", "connector", "snap", "mushroom", "multiboard", "multiconnect", "knopf", "zapfen", "wandhalter", "schraube"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],
@@ -209,6 +214,8 @@ export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {
   "sketch-undo": "Ctrl+Z",
   "sketch-redo": "Ctrl+Y",
   carry: "C",
+  "surface-texture-copy": "Alt+C",
+  "surface-texture-paste": "Alt+V",
   "sketch-image": "Ctrl+I",
   // The sketch's drawing tools by number (SKETCH_TOOL_KEYS in SketchWorkspace.tsx).
   "sketch-line": "1",

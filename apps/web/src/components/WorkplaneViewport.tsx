@@ -67,7 +67,7 @@ import { highestTapeIdNumber, readTape, readTapeWholeEdges, savedTape, writeTape
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { fitCameraDepthRange, frameBounds, panCameraTo, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { fitCameraDepthRange, frameBounds, frameObjects, panCameraTo, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
@@ -95,7 +95,7 @@ import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
-import { cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
+import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import type { LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { ownHeightSidePressed, ownSideForMark } from "@/lib/dimensionSides";
 import { SelectionCounter } from "@/components/workplane/SelectionCounter";
@@ -234,6 +234,8 @@ type WorkplaneViewportProps = {
   onCarryDrop?: (target: { point: PlacementPoint; normal: PlacementPoint; workplane: PlacementWorkplane; sunk?: boolean }) => void;
   /** A custom shape dropped on the workplane, by its id. */
   onDropMyShape?: (id: string, point: PlacementPoint) => void;
+  /** Files dragged from the computer and let go over the view: imported as in the import window's drop zone. */
+  onDropFiles?: (files: File[]) => void;
   /** Places the fit test that measures the printer's play (fitTest.ts), from the button in the settings window. */
   onMakeFitTest?: () => void;
   /** Shape following the cursor until a click drops it. Null places immediately. */
@@ -645,7 +647,7 @@ declare global {
       clear?: boolean;
     }) => { shown: boolean; angle?: number; other?: number; text?: string };
     /** The four saved views (keys 7, 8, 9, 0) for MCP: saves or shows one when asked, returns which keys hold a view. */
-    layerlingSavedViews?: (request?: { save?: number; show?: number; startView?: "save" | "reset"; ontoWorkplane?: boolean }) => { keys: { key: string; saved: boolean }[]; shown?: boolean; startView: boolean };
+    layerlingSavedViews?: (request?: { save?: number; show?: number; startView?: "save" | "reset"; ontoWorkplane?: boolean; frame?: readonly string[] }) => { keys: { key: string; saved: boolean }[]; shown?: boolean; startView: boolean; framed?: boolean };
     /** Looks at the build plates `from` to `to` (Discussion #456), from the plate bar; false while the view is not ready. */
     layerlingFramePlates?: (from: number, to: number) => boolean;
   }
@@ -1980,6 +1982,7 @@ export function WorkplaneViewport({
   workspaceSettingsKey,
   onAddShape,
   onDropMyShape,
+  onDropFiles,
   onMakeFitTest,
   cruiseAsset = null,
   carryIds = null,
@@ -2172,7 +2175,10 @@ export function WorkplaneViewport({
   );
   // Lock shape (#1277): the selection moves and turns, but its size handles stay away.
   const selectionSizeLocked = useMemo(
-    () => selectedIds.some((id) => holdsShapeLock(shapes.find((shape) => shape.id === id))),
+    () => selectedIds.some((id) => {
+      const shape = shapes.find((entry) => entry.id === id);
+      return holdsShapeLock(shape) || hasFixedSize(shape);
+    }),
     [selectedIds, shapes],
   );
   // The lone selected body is the one whose sizes can be pinned from the labels beside it (Discussion #2458).
@@ -4591,7 +4597,8 @@ export function WorkplaneViewport({
     };
   }, []);
 
-  // The same keys for MCP (layerling_saved_view), through the functions the keys use.
+  // The same keys for MCP (layerling_saved_view), through the functions the keys use. frame is F on the
+  // objects given, or on every visible one when the list is empty, and comes last.
   useEffect(() => {
     window.layerlingSavedViews = (request = {}) => {
       if (request.save !== undefined && !saveView(request.save)) throw new Error("The view is not ready yet");
@@ -4599,11 +4606,18 @@ export function WorkplaneViewport({
       if (request.startView === "save" && !saveStartView()) throw new Error("The view is not ready yet");
       if (request.startView === "reset") resetStartView();
       if (request.ontoWorkplane && !lookOntoWorkplane()) throw new Error("The view is not ready yet");
+      if (request.frame) {
+        const state = threeRef.current;
+        if (!state) throw new Error("The view is not ready yet");
+        if (!frameObjects(state, request.frame)) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
+        syncViewCube(state, viewCubeRef.current);
+      }
       const views = readSavedViews(projectIdRef.current);
       return {
         keys: SAVED_VIEW_KEYS.map((key, slot) => ({ key, saved: Boolean(views[slot]) })),
         ...(shown !== undefined ? { shown } : {}),
         startView: readStartView() !== null,
+        ...(request.frame ? { framed: true } : {}),
       };
     };
     return () => {
@@ -9559,6 +9573,9 @@ export function WorkplaneViewport({
       }
       const raw = event.dataTransfer.getData("application/x-layerling-shape");
       if (!raw) {
+        // Files from the computer are imported as the import window's drop zone does (Antigravity, round 21).
+        const files = Array.from(event.dataTransfer.files ?? []);
+        if (files.length) onDropFiles?.(files);
         return;
       }
 
@@ -9575,7 +9592,7 @@ export function WorkplaneViewport({
       const point = toPlacementWorkplanePoint(event.clientX, event.clientY);
       onAddShape(asset, point ?? placementWorkplaneRef.current.origin);
     },
-    [onAddShape, onDropMyShape, pickPlacementSurface, toPlacementWorkplanePoint],
+    [onAddShape, onDropFiles, onDropMyShape, pickPlacementSurface, toPlacementWorkplanePoint],
   );
 
   /** Zooms to the selection; false when there is none to look at. */
@@ -11030,11 +11047,11 @@ export function WorkplaneViewport({
             ref={hostRef}
             onDragOver={(event) => {
               event.preventDefault();
-              // Only shapes from the library and the own shapes are taken here. A file from the computer showed the copy
-              // cursor and then nothing happened (Antigravity, round 21): it shows that it cannot be dropped instead.
+              // Shapes from the library, the own shapes and files from the computer (imported) are taken here; without
+              // an import to hand them to, a file shows that it cannot be dropped (Antigravity, round 21).
               const types = Array.from(event.dataTransfer.types);
               const ours = types.includes("application/x-layerling-shape") || types.includes("application/x-layerling-my-shape");
-              event.dataTransfer.dropEffect = ours || !types.includes("Files") ? "copy" : "none";
+              event.dataTransfer.dropEffect = ours || !types.includes("Files") || onDropFiles ? "copy" : "none";
             }}
             onDrop={handleDrop}
             onPointerDown={pickOnly ? pickOnlyPointer.onPointerDown : handlePointerDown}
