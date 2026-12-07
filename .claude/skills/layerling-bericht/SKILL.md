@@ -1,6 +1,6 @@
 ---
 name: layerling-bericht
-description: Marcus' Layerling-Lagebericht. Use when Marcus asks for "Bericht", "Status", "Check für Status", "was ist neu", "was ist offen", "schau in GitHub", "neue Nachrichten/Issues/Posts", or what can go to Stefan as a PR. Collects Stefan's version, Marcus' PRs, issues, discussions and mentions, the status page (PRs ready, answers ready, builds asked for, failed builds), the demo and the daily sync, and reports it in short, simple German. First a quick check of the fork against Stefan's newest version: main is merged, a waiting branch only when it no longer fits. Nothing is posted at Stefan's and no build button is pressed.
+description: Marcus' Layerling-Lagebericht, written into his status page (head, tiles, one card per thing with the answer ready). Use when Marcus asks for "Bericht", "Status", "Check für Status", "was ist neu", "was ist offen", "schau in GitHub", "neue Nachrichten/Issues/Posts", or what can go to Stefan as a PR. Collects Stefan's version, Marcus' PRs, issues, discussions and mentions, the status page (PRs ready, answers ready, builds asked for, failed builds), the demo and the daily sync, and reports it in short, simple German. First a quick check of the fork against Stefan's newest version: main is merged, a waiting branch only when it no longer fits. Nothing is posted at Stefan's and no build button is pressed.
 ---
 
 # Layerling-Lagebericht für Marcus
@@ -16,8 +16,9 @@ page. The one thing a report may change is Marcus' own fork: `main`, and a waiti
 - Stefan's project: `henmedia/layerling` (branch `main`). Marcus' fork: `marcus040473/layerling`:
   `main` = Stefan's main + `uebergabe/`, `CLAUDE.md`, `.claude/skills/layerling-bericht`; `marcus` = his collection
   branch with extras, the demo is built from it.
-- Status page: https://claude.ai/artifact/JYEnZqVZmTFAA1tNr2b55B, database collection `eintraege`
-  (tool `ArtifactData`; load it with ToolSearch if it is deferred).
+- Status page: https://claude.ai/artifact/JYEnZqVZmTFAA1tNr2b55B (slug `8e07e8e7-776b-4e81-96fd-25ec4a80d842`),
+  database: collection `eintraege` (the cards), `meta/bericht` (the head), `ideen` (Marcus' ideas). Tools `db_list`,
+  `db_get`, `db_write` (load them with ToolSearch if they are deferred).
 - Demo: https://marcus040473.github.io, built by the workflow `layerling.yml` in `marcus040473/marcus040473.github.io`.
 - n8n (read only, inactive, run with `execute_workflow`, `executionMode: "manual"`, trigger node `"Anfrage"`,
   `inputs: { webhookData: { method: "POST", body: {...} } }`, result via `get_workflow_execution` with
@@ -75,8 +76,8 @@ comes, also when a step here gets stuck; then it says what is stuck.
    `?discussions_q=marcus040473`, and read the threads where Marcus is asked something. Check every
    "@marcus040473" in the last messages: does it really ask him something, and did he already answer?
 5. **Mails (optional, once).** n8n `8n7sIuVCSMPZ3IUn`, only if steps 2 to 4 could not read the inbox.
-6. **Status page.** `ArtifactData list` `eintraege` with `query.limit` 1000 and `out_dir`, follow `next_cursor`, read
-   the files with a script. An entry is done when `entscheidung == "erledigt"` or `erledigt == true`. Among the open
+6. **Status page.** `db_list` `eintraege` with `limit` 1000 and `as_file: true`, follow `nextCursor`, read the files
+   with a script; also `meta/bericht` and `ideen`. An entry is done when `entscheidung == "erledigt"` or `erledigt == true`. Among the open
    ones:
    - **PR ready ("PR an Stefan")**: `pr.zweig` set, no `pr.gepostet_am`. Check with `git merge-tree --write-tree
      upstream/main origin/<zweig>` that it still merges cleanly; say so if not.
@@ -91,34 +92,62 @@ comes, also when a step here gets stuck; then it says what is stuck.
    (conclusion, date). Daily sync scheduled task `trig_01BgKK9KCGLb4TgRn7QvnzpK` and build button task
    `trig_0178bgtAQmJFRhaFcbSy4sHj`: `get_trigger` → `last_run.status`, if the tool is there.
 
-## Report (German, short, simple, no English technical words; links as full URLs)
+## The report is the status page (Marcus's wish of 7 December 2026)
+
+Every report looks like the status page https://claude.ai/artifact/JYEnZqVZmTFAA1tNr2b55B (as the morning report of
+7 December did): a head with a short text, three tiles, one card per thing Marcus acts on, with the answer ready to post
+and its buttons, then "Zum Lesen". The page builds itself from its database (tools `db_get`, `db_list`, `db_write`,
+slug `8e07e8e7-776b-4e81-96fd-25ec4a80d842`; read a document first and pass its `ifVersion`). German, short, simple,
+no English technical words; the answer texts for GitHub in English, warm, in Marcus' own voice. Times in the texts in
+Berlin time, the fields themselves as ISO times in UTC.
+
+1. **Head and version tile: `meta/bericht`** (one document, `merge`):
+   `zeit` (ISO, now), `kurz` (2 to 3 sentences: what is new from Stefan and what Marcus should do first; the
+   cards themselves carry the details), `naechster` ("morgen, 6 Uhr" when the daily report runs, else "auf Zuruf"),
+   `version: {tag: "v1.194.0", neu: <released since the last report>, datum: "2026-12-06", url: <release page>,
+   kurz: <one sentence: what of Marcus' is in it, and Stefan's main things>}`.
+   The tiles "Fertig gebaut" and "Noch offen" count themselves from the cards.
+2. **One card per thing Marcus acts on** (collection `eintraege`, `set` for a new one). Before you write one, look for
+   an entry with the same number, open or done in the last days: then update that one, or leave it, never a second
+   card. A new card:
+   - id `<art>-<nummer>-<two-or-three-words>-<date>`, for example `frage-2478-nordic-board-teilen-fase-2026-12-07`;
+   - `art`: `frage` (Stefan or a user asks Marcus), `problem` (a bug in one of his features), `wunsch` (a wish);
+   - `titel` "#<nummer> <what it is about>", `nummer`, `kurz` (one sentence: who asks what);
+   - `text` in short blocks: what is wanted (who, date), what Stefan says, "Was schon geht:", "Was fehlt:", whether
+     Marcus already answered;
+   - `vorschlag` (one line: "Bauen drücken, danach PR an Stefan und Antwort posten." or "Nur antworten.");
+   - `quellen: [{name: "Diskussion #…", url}]`;
+   - `posten: {art: "antwort", titel: "Antwort in #…", url: <thread>, ziel: {art: "diskussion_kommentar" |
+     "issue_kommentar", nummer}, kopien: [{label: "Antwort (Englisch)", text: <ready answer>}], deutsch: <the same
+     in German>}`: the answer that fits today (thanks, what he will do or what already works); the build chat writes
+     the final one after a build;
+   - `braucht_entscheidung: true`, `entscheidung: ""`, `erstellt` (ISO, now).
+3. **A note card** (`art: "info"`, `braucht_entscheidung: true`, same fields without `posten`) for what Marcus has to do
+   that is no build: answers still missing in threads although Stefan took the PR, buttons that would post twice, a
+   branch that does not fit any more, a failed build. One card per kind of thing, with all numbers in it.
+4. **"Zur Kenntnis – <TT.MM.JJJJ>"** (`id kenntnis-<date>`, `art: "info"`, `braucht_entscheidung: false`,
+   `vorschlag: "Nur lesen."`): bullets with "• " for what came in Stefan's version, which of Marcus' PRs Stefan took
+   (with his fixes in one line), the state of `main`, `marcus`, the waiting branches and the demo, and other news from
+   Stefan in 3 to 6 lines. A second report on the same day updates this card.
+5. **Facts that changed on existing cards:** when Stefan took a PR and the answer is in the thread too, tick the card
+   (`entscheidung: "erledigt"`, `erledigt_am`). When only one of the two happened, leave the card and say it in the
+   note card. Ask Marcus before you change anything else on a card.
+6. **His ideas:** collection `ideen`, each with `status: "neu"`: make it a card (step 2, `art: "wunsch"` or `frage`)
+   and set the idea to `status: "aufgenommen"` with `antwort` (one sentence where it is now).
+7. **No other report entry:** the old entry `bericht-aktuell` is not used any more; the head of the page is the report.
+
+## In the chat
+
+Only a short answer, the same in every chat:
 
 ```
-**Stand <Datum>** · Stefans Version <x.y.z> · dein main: aktuell | marcus: aktuell oder <n> Schritte zurück (gleicht morgens an) · wartende Zweige: passen | <welcher angeglichen/hängt> · Demo: läuft | Fehler
-
-**Von Stefan übernommen** – PR #… <Titel>: was er nachgebessert hat (1 Zeile)
-**Wartet auf dich (Knöpfe auf der Statusseite)**
-- „PR an Stefan“: …
-- „Antwort posten“ / „Beitrag posten“: …
-- Entscheiden: …
-- Facebook: …
-**Stefan oder Nutzer fragen dich** – #… wer, was (1 Zeile), schon beantwortet? Eintrag da?
-**Bauen angefragt / läuft** – …
-**Fehler und Probleme** – fehlgeschlagene Bauten (Grund), Zweige mit Konflikt, Demo-Fehler, Sync-Fehler,
-  neue Fehlermeldungen zu deinen Funktionen
-**Sonst neu bei Stefan** – 3 bis 6 Zeilen
+**Bericht <Datum, Uhrzeit>** – <kurz from meta/bericht>
+Neu auf der Statusseite: #… <titel> · #… <titel> (or "nichts Neues")
+Hängt: <only if something is stuck or could not be read, for example "n8n war nicht verbunden">
 Statusseite: https://claude.ai/artifact/JYEnZqVZmTFAA1tNr2b55B
 ```
 
-Leave out empty sections. Say plainly what could not be read (for example "n8n war nicht verbunden").
+## Rules
 
-## After the report
-
-- Save it on the status page so every chat and Marcus see the last one: `ArtifactData set` `eintraege/bericht-aktuell`
-  with `{art: "bericht", titel: "Lagebericht <Datum>", kurz: <one line>, text: <the report>, erstellt: <ISO now>,
-  entscheidung: "", erledigt: false}` (read it first and pass `if_version`).
-- If someone asked Marcus for something and there is no entry yet, you may add one entry per request (`art` problem /
-  wunsch / frage, `titel`, `kurz`, `text`, `vorschlag`, `quellen`, `braucht_entscheidung: true`, `entscheidung: ""`),
-  so he can press "Bauen". Ask before changing anything else.
-- Rules: no model names in anything written to GitHub or the repo; never post, open PRs or merge at Stefan's, never press buttons for
-  Marcus; nothing from CRM or other projects.
+- No model names in anything written to GitHub or the repo; never post, open PRs or merge at Stefan's, never press
+  buttons for Marcus; nothing from CRM or other projects.
