@@ -23,7 +23,8 @@
   against Stefan's newest version** (Marcus's decision, 6 December 2026): `main` is merged with `upstream/main`
   (seconds, no tests). Every finished branch that waits for his "PR an Stefan" button is only checked with `git
   merge-tree`; only a branch that no longer merges cleanly is merged, tested and pushed. `marcus` and the demo are left
-  to the daily task in the morning. The skill's first section has the steps. Nothing is posted at Stefan's for a report;
-  the last report is kept on the status page as entry `bericht-aktuell`.
+  to the daily task in the morning. The skill's first section has the steps. Nothing is posted at Stefan's for a report.
+  **Every report is written into the status page** (its head, the version tile and one card per thing, with the
+  answer ready to post), as the skill's section "The report is the status page" says; in the chat only a short answer.
 - Posting at Stefan's only through the gate workflow "Layerling · bei Stefan posten (Gate)", and only with Marcus's OK.
 - Talk to Marcus in German, short and simple, without English technical words.
