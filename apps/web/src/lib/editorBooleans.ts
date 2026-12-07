@@ -23,7 +23,7 @@ import { paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
-import { canonicalizeShape, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -2692,15 +2692,44 @@ async function manifoldUnionMeshShape(
 export function buildGroupDisplayMesh(shape: WorkplaneShape): NonNullable<WorkplaneShape["importedMesh"]> | null {
   const runtime = loadedManifoldRuntime();
   const parts = shape.groupedShapes;
-  // Plain, visible, solid primitives only. Bundles, nested groups, holes and imported meshes retain the existing
-  // renderer rather than risking a misleading partial merge.
+  // Plain, visible, solid primitives and plain groups of them only. Bundles, holes and imported meshes retain the
+  // existing renderer rather than risking a misleading partial merge. A plain group inside is opened into its
+  // solids, so they merge with the parts beside them.
   if (!runtime || !parts || !groupDisplayMergeable(shape)) return null;
   // Manifold's triangulation can depend on operand order, especially for coplanar/coincident faces.
   // Use a canonical order so selecting the same solids in a different order cannot change the displayed
   // boundary mesh. This order is only for the derived display mesh; saved child order is untouched.
-  const canonicalParts = [...parts].sort((left, right) => left.id.localeCompare(right.id));
+  const solids = displayMergeSolids(parts);
+  if (!solids) return null;
+  const canonicalParts = solids.sort((left, right) => left.id.localeCompare(right.id));
   const merged = manifoldUnionMeshShapeWithRuntime(canonicalParts, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, canonicalParts, { requireImported: false }, runtime);
   return merged?.importedMesh ?? null;
+}
+
+/**
+ * The solids a merged group is drawn from: its parts, with the plain groups among them opened, at any depth; or null
+ * where an inner group cannot be opened as it is drawn. A group resized after it was made stretches its parts' meshes,
+ * as it is drawn and exported; opened, a part takes the new size by its own measures instead, keeping its rounding,
+ * wall and twist and an upright shape at a slant (Antigravity, rounds 1 and 2): such a group keeps its parts.
+ */
+function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
+  const solids: WorkplaneShape[] = [];
+  for (const part of parts) {
+    if (!part.groupedShapes?.length) {
+      solids.push(part);
+      continue;
+    }
+    if (groupIsResized(part)) return null;
+    const opened = displayMergeSolids(restoreGroupedChildren(part));
+    if (!opened) return null;
+    solids.push(...opened);
+  }
+  return solids;
+}
+
+function groupIsResized(group: WorkplaneShape): boolean {
+  const scale = groupedContentScale(group, localGroupBounds(group.groupedShapes ?? []));
+  return scale.some((value) => Math.abs(value - 1) > 1e-6);
 }
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */
@@ -3342,7 +3371,7 @@ function mergedMeshShape(selection: WorkplaneShape[], groupChildren?: WorkplaneS
  */
 function newPlainGroup(selection: WorkplaneShape[]): WorkplaneShape | null {
   const group = groupedShape(selection);
-  return group && groupDisplayMergeable(group) ? { ...group, multicolor: false } : group;
+  return group && groupDisplayMergeable({ ...group, multicolor: false }) ? { ...group, multicolor: false } : group;
 }
 
 export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null {
@@ -3478,7 +3507,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
   return children.map((child, index) => {
     // The group stretches along its own axes; a turned part has its width, height and depth on others.
     const placement = placements?.[index];
-    const partScale = groupedPartSizeScale(groupPartAxes(child), placement?.stretch ?? [sx, sy, sz]);
+    // A part of one size (the Slot Peg) comes out of a stretched group as it is, where the group's stretch puts it.
+    const partScale = hasFixedSize(child) ? { width: 1, height: 1, depth: 1 } : groupedPartSizeScale(groupPartAxes(child), placement?.stretch ?? [sx, sy, sz]);
     const width = shapeWidth(child) * partScale.width;
     const depth = shapeDepth(child) * partScale.depth;
     const height = child.height * partScale.height;

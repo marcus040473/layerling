@@ -355,6 +355,7 @@ import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
+import { copiedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers } from "@/lib/surfaceTextureMemory";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
 import { normalizeVaseSettings, parseVaseSettingsInput } from "@/lib/vaseSettings";
@@ -508,6 +509,8 @@ function partsRemadeNote(message: string, parts: { remade: number; failed: strin
 
 /** What Make lid made, handed over instead of laid into the design: the body grouped with the lid's parts (null: it stays as it is), the lid, and the loose parts beside it. */
 /** What Make lid made, for `withLidsRemade`; `onBox` are the ids of the loose parts printed on the box (`lidLatchOnBox`). */
+/** A surface texture made on a body and not committed yet: the textured body, the gold of its cracks and what the status line says. */
+type SurfaceTextureMade = { textured: WorkplaneShape; gold: WorkplaneShape | null; message: string };
 type LidMade = { body: WorkplaneShape | null; lid: WorkplaneShape; loose: WorkplaneShape[]; onBox: string[]; message: string };
 
 type WithoutRequestId<T> = T extends unknown ? Omit<T, "requestId"> : never;
@@ -664,7 +667,7 @@ declare global {
     /** The tape measure's measurements for MCP: shows or hides them when asked, returns what is there (#881). */
     layerlingMeasurements?: (request?: TapeMeasurementsRequest) => TapeMeasurementsAnswer;
     /** The four saved views (keys 7, 8, 9, 0) for MCP: saves or shows one when asked, returns which keys hold a view. */
-    layerlingSavedViews?: (request?: { save?: number; show?: number; startView?: "save" | "reset"; ontoWorkplane?: boolean }) => { keys: { key: string; saved: boolean }[]; shown?: boolean; startView: boolean };
+    layerlingSavedViews?: (request?: { save?: number; show?: number; startView?: "save" | "reset"; ontoWorkplane?: boolean; frame?: readonly string[] }) => { keys: { key: string; saved: boolean }[]; shown?: boolean; startView: boolean; framed?: boolean };
   }
 }
 
@@ -7964,6 +7967,8 @@ export function LayerlingEditor({
         : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
       return { ok: false as const, message };
     }
+    // Only parts of one size, each on its own: nothing to change, and no undo step for it.
+    if (result.patches.length === 0) return { ok: true as const, count: 0, skipped: ids.length };
     const byId = new Map(result.patches.map((entry) => [entry.id, entry.patch]));
     const next = shapesRef.current.map((shape) => {
       const patch = byId.get(shape.id);
@@ -10992,12 +10997,26 @@ export function LayerlingEditor({
     setLidTool((current) => current && !current.busy && !(selectedIds.length === current.targetIds.length && current.targetIds.every((id) => selectedIds.includes(id))) ? null : current);
   }, [selectedIds]);
 
-  /** The search for a cable channel through `target`; the body's grid is kept while the body stays as it is. */
+  /**
+   * The search for a cable channel through `target`; the body's grid is kept while the body stays as it is. Holes of
+   * their own that reach into the body (a bore for an axle not yet grouped with it, Discussion #2454) are taken out of
+   * the grid, so the channel goes round them instead of through them.
+   */
   const searchCableChannel = useCallback(async (target: WorkplaneShape, entry: CableEnd, exit: CableEnd, options: CableChannelOptions): Promise<CableChannelResult> => {
-    const key = projectShapesFingerprint([target]);
+    const body = meshAabb(target);
+    const looseHoles = shapesRef.current.filter((shape) => {
+      if (!shape.hole || shape.hidden || shape.id === target.id) return false;
+      const box = meshAabb(shape);
+      return box.minX < body.maxX && box.maxX > body.minX && box.minY < body.maxY && box.maxY > body.minY && box.minZ < body.maxZ && box.maxZ > body.minZ;
+    });
+    const key = projectShapesFingerprint([target, ...looseHoles]);
     let grid = cableGridRef.current?.key === key ? cableGridRef.current.grid : null;
     if (!grid) {
-      grid = cableGrid(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal));
+      const holeTriangles = looseHoles.map((hole) => {
+        const mesh = meshForShape(hole);
+        return mesh.faces.flatMap((face) => face.flatMap((index) => mesh.vertices[index]));
+      });
+      grid = cableGrid(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), undefined, holeTriangles);
       cableGridRef.current = { key, grid };
     }
     return grid ? findCableChannel(grid, entry, exit, options) : { ok: false, error: "noBody" };
@@ -11058,7 +11077,13 @@ export function LayerlingEditor({
     });
   }, []);
 
-  // Both ends set: the search runs, and again a moment after an end or a setting changes.
+  // What the open cable channel search reads: its body and the holes of their own.
+  const cableSceneKey = useMemo(
+    () => (cableTool ? projectShapesFingerprint(shapes.filter((shape) => shape.id === cableTool.targetId || (shape.hole && !shape.hidden))) : ""),
+    [cableTool?.targetId, Boolean(cableTool), shapes],
+  );
+
+  // Both ends set: the search runs, and again a moment after an end, a setting, the body or a hole changes.
   useEffect(() => {
     if (!cableTool) {
       setCableSearch(null);
@@ -11085,7 +11110,7 @@ export function LayerlingEditor({
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel]);
+  }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel, cableSceneKey]);
 
   const applyCableTool = useCallback(() => {
     const path = cableSearch?.result;
@@ -11121,7 +11146,7 @@ export function LayerlingEditor({
     : cableSearch.working
       ? { state: "working" }
       : cableSearch.result?.ok
-        ? { state: "found", length: cableSearch.result.length, minBend: cableSearch.result.minBend, minWall: cableSearch.result.minWall, tight: cableSearch.result.tight, thin: cableSearch.result.thin }
+        ? { state: "found", length: cableSearch.result.length, minBend: cableSearch.result.minBend, minWall: cableSearch.result.minWall, tight: cableSearch.result.tight, thin: cableSearch.result.thin, holes: cableSearch.result.holes }
         : cableSearch.result
           ? { state: "error", message: cableErrorMessage(cableSearch.result.error) }
           : { state: "idle" };
@@ -15736,20 +15761,17 @@ export function LayerlingEditor({
   }, [commitGroupRotationAsZero, commitRotationAsZero, selectedShape, selectedShapes.length]);
 
   /**
-   * Lays a surface texture onto the selected body. The texture is computed on its worker; when the
-   * body changed meanwhile, the result is for something else and is dropped.
+   * Makes a surface texture on `current`, a body of the design, without committing it: the textured body, the gold of
+   * its cracks and the message for the status line - or, when nothing came of it, the notice that says why. The texture
+   * is computed on its worker; when the body changed meanwhile, the result is for something else and is dropped.
    */
-  const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []) => {
-    if (selectedShapes.length !== 1 || !selectedShape) {
-      setNotice(t("status.selectOneToTexture"));
-      return;
-    }
-    const current = selectedShape;
+  const makeSurfaceTexture = useCallback(async (current: WorkplaneShape, settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []): Promise<SurfaceTextureMade | string> => {
+    // A texture makes the body again: not one that is locked or keeps its shape, nor a group holding such a part.
+    if (bodyLocked(current)) return t("status.objectLocked");
     // A texture is changed by making it again on the body under it, where the textured body stands now.
     const under = canChangeSurfaceTexture(current) ? shapeUnderSurfaceTexture(current) : null;
     if (!under && !canTextureSurface(current)) {
-      setNotice(t(bodyLocked(current) ? "status.objectLocked" : current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture"));
-      return;
+      return t(current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture");
     }
     const source = under ?? current;
     setNotice(t("status.surfaceTexturing"));
@@ -15768,8 +15790,7 @@ export function LayerlingEditor({
       const first = await withOutline(settings);
       const more = await Promise.all(layers.map(withOutline));
       if (!first || more.some((layer) => !layer)) {
-        setNotice(t("status.surfaceNoText"));
-        return;
+        return t("status.surfaceNoText");
       }
       used = first;
       usedLayers = more as SurfaceTextureSettings[];
@@ -15783,34 +15804,28 @@ export function LayerlingEditor({
       }
       outcome = mergedSurfaceTextureOutcome(outcomes);
     } catch (error) {
-      setNotice(t("status.surfaceFailed", { error: error instanceof Error ? error.message : String(error) }));
-      return;
+      return t("status.surfaceFailed", { error: error instanceof Error ? error.message : String(error) });
     }
     if (shapesRef.current.find((shape) => shape.id === current.id) !== current) {
-      setNotice(t("status.surfaceOutdated"));
-      return;
+      return t("status.surfaceOutdated");
     }
     // With the pattern as a part of its own: the body and the pattern in a bundle (Discussion #1347).
     const textured = surfaceTextureResultShape(source, current, outcome, used, usedLayers, `${displayShapeName(source)} – ${t("surfaceTexture.patternPart")}`);
     if (!textured) {
-      setNotice(t("status.surfaceNothing"));
-      return;
+      return t("status.surfaceNothing");
     }
     const { stats } = outcome;
     // Cracks that found no way across the body would leave it as it was.
     if (stats.cracks && stats.cracks.lines === 0) {
-      setNotice(t("status.surfaceNoCracks"));
-      return;
+      return t("status.surfaceNoCracks");
     }
     // A text whose letters came onto no face that may get them (a mask over it) would leave the body as it was.
     if (stats.text && !stats.text.placed) {
-      setNotice(t("status.surfaceTextMissed"));
-      return;
+      return t("status.surfaceTextMissed");
     }
     // So would an image once that came onto no such face.
     if (stats.image && !stats.image.placed) {
-      setNotice(t("status.surfaceImageMissed"));
-      return;
+      return t("status.surfaceImageMissed");
     }
     const gold = outcome.fill ? surfaceTextureGoldShape(textured, outcome.fill, `${displayShapeName(textured)} – ${t("surfaceTexture.goldPart")}`) : null;
     // Several layers are named together: "Bricks + Knurling".
@@ -15836,9 +15851,85 @@ export function LayerlingEditor({
     // The pattern part's colour chosen is the next one's.
     const patternPart = surfacePatternPartOf(textured);
     if (patternPart && used.patternColor) rememberPatternColor(patternPart.color);
+    return { textured, gold, message };
+  }, []);
+
+  /** Lays a surface texture onto the selected body, as the texture card's Apply does. */
+  const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []) => {
+    if (selectedShapes.length !== 1 || !selectedShape) {
+      setNotice(t("status.selectOneToTexture"));
+      return;
+    }
+    const current = selectedShape;
+    const made = await makeSurfaceTexture(current, settings, layers);
+    if (typeof made === "string") {
+      setNotice(made);
+      return;
+    }
     // The gold of cracks made before gives way; new gold comes in as a part of its own.
-    commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, textured, gold), [textured.id], message);
-  }, [commitShapes, selectedShape, selectedShapes.length]);
+    commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, made.textured, made.gold), [made.textured.id], made.message);
+  }, [commitShapes, makeSurfaceTexture, selectedShape, selectedShapes.length]);
+
+  /**
+   * Copies the texture of the selected body, as the card's "Copy texture" does, from a key or the menu at the pointer
+   * (Discussion #2333): its pattern and all its settings, to paste onto other bodies.
+   */
+  const copySelectedSurfaceTexture = useCallback(() => {
+    const texture = selectedShapes.length === 1 ? selectedShapes[0].surfaceTexture : undefined;
+    if (!texture) {
+      setNotice(t("status.surfaceCopyNeedsTexture"));
+      return;
+    }
+    rememberSurfaceTexture(texture);
+    setNotice(t("status.surfaceCopiedKey", { pattern: surfacePatternLabel(texture.pattern) }));
+  }, [selectedShapes]);
+
+  /**
+   * Pastes the texture copied last onto every selected body that can take it (Discussion #2333), without the texture card:
+   * a body with a texture gets the copied one on the faces its own had, a body without one gets it all over (see
+   * surfaceTexturePasteLayers). All of them are one history step, so one undo takes the paste back.
+   */
+  const pasteSurfaceTextureOnSelection = useCallback(async () => {
+    const copied = copiedSurfaceTexture();
+    if (!copied) {
+      setNotice(t("inspector.surfacePasteNone"));
+      return;
+    }
+    const targets = selectedShapes.filter((shape) => !bodyLocked(shape) && (canChangeSurfaceTexture(shape) || canTextureSurface(shape)));
+    if (!targets.length) {
+      setNotice(t(selectedShapes.some(bodyLocked) ? "status.objectLocked" : "status.surfacePasteNoBody"));
+      return;
+    }
+    const before = shapesRef.current;
+    let scene = before;
+    const ids: string[] = [];
+    let message = "";
+    let failed = "";
+    for (const target of targets) {
+      const layers = surfaceTexturePasteLayers(target, copied);
+      const made = await makeSurfaceTexture(target, layers[0], layers.slice(1));
+      if (typeof made === "string") {
+        failed = made;
+        continue;
+      }
+      scene = sceneWithSurfaceBody(scene, target.id, made.textured, made.gold);
+      ids.push(made.textured.id);
+      message = made.message;
+    }
+    if (!ids.length) {
+      setNotice(failed || t("status.surfaceNothing"));
+      return;
+    }
+    // Changed meanwhile (moved, deleted, undone): the textures are for a design that is no longer there.
+    if (shapesRef.current !== before) {
+      setNotice(t("status.surfaceOutdated"));
+      return;
+    }
+    const pattern = surfacePatternLabel(copied.pattern);
+    const done = ids.length === 1 ? message : t("status.surfacePastedMany", { pattern, count: ids.length });
+    commitShapes(scene, ids, ids.length < selectedShapes.length ? `${done}. ${t("status.surfacePasteSomeFailed", { count: selectedShapes.length - ids.length })}` : done);
+  }, [commitShapes, makeSurfaceTexture, selectedShapes]);
+
 
   /** Takes the texture off the selected body: the body under it comes back, where the textured one stands. */
   const removeSelectedSurfaceTexture = useCallback(() => {
@@ -19807,6 +19898,7 @@ export function LayerlingEditor({
           chain: result.segments.map((segment) => ({ length: round(segment.length), bendAngle: round(segment.bendAngle), bendRadius: round(segment.bendRadius), roll: round(segment.roll) })),
           tight: result.tight,
           thin: result.thin,
+          holesAround: result.holes,
           entry: { x: round(entry.point[0]), y: round(entry.point[1]), z: round(entry.point[2]) },
           exit: { x: round(exit.point[0]), y: round(exit.point[1]), z: round(exit.point[2]) },
           diameter: options.diameter,
@@ -21143,7 +21235,10 @@ export function LayerlingEditor({
         const show = params.show === undefined ? undefined : slotOf(params.show);
         if (params.startView !== undefined && params.startView !== "save" && params.startView !== "reset") throw new Error('startView must be "save" or "reset"');
         const startView = params.startView as "save" | "reset" | undefined;
-        const result = window.layerlingSavedViews({ ...(save !== undefined ? { save } : {}), ...(show !== undefined ? { show } : {}), ...(startView ? { startView } : {}), ...(params.lookOntoWorkplane === true ? { ontoWorkplane: true } : {}) });
+        // frame: F on these objects, or on every visible one without ids, keeping the angle, so a picture taken next shows them whole.
+        if (params.ids !== undefined && params.frame !== true) throw new Error("ids goes with frame: true");
+        const frame = params.frame === true ? mcpObjectIds(params.ids) : undefined;
+        const result = window.layerlingSavedViews({ ...(save !== undefined ? { save } : {}), ...(show !== undefined ? { show } : {}), ...(startView ? { startView } : {}), ...(params.lookOntoWorkplane === true ? { ontoWorkplane: true } : {}), ...(frame ? { frame } : {}) });
         if (show !== undefined && !result.shown) throw new Error(`No view is saved under ${SAVED_VIEW_KEYS[show]}; save one first with save: "${SAVED_VIEW_KEYS[show]}"`);
         return result;
       }
@@ -23727,6 +23822,15 @@ export function LayerlingEditor({
         return;
       }
 
+      // Alt+C and Alt+V copy and paste a texture (Discussion #2333), like a format painter: click a body, press the key.
+      const textureKey = surfaceTextureClipboardKey(event);
+      if (textureKey) {
+        event.preventDefault();
+        if (textureKey === "copy") copySelectedSurfaceTexture();
+        else if (!event.repeat) void pasteSurfaceTextureOnSelection();
+        return;
+      }
+
       if (shortcut && !event.altKey && !event.shiftKey && key === "d") {
         event.preventDefault();
         duplicateSelected();
@@ -23880,6 +23984,8 @@ export function LayerlingEditor({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
+    copySelectedSurfaceTexture,
+    pasteSurfaceTextureOnSelection,
     closeHistoryView,
     closeClearanceCheck,
     closePrintCheck,
@@ -24093,6 +24199,11 @@ export function LayerlingEditor({
     const items: ShapeContextMenuItem[] = [
       { key: "duplicate", label: t("common.duplicate"), shortcut: "Ctrl+D", onSelect: duplicateSelected },
       { key: "copy", label: t("editor.tool.copy"), shortcut: "Ctrl+C", onSelect: copySelected },
+      // A texture's format painter at the pointer (Discussion #2333): copy it from one body, paste it onto the selected ones.
+      ...(single?.surfaceTexture ? [{ key: "copyTexture", label: t("inspector.surfaceCopy"), shortcut: "Alt+C", onSelect: copySelectedSurfaceTexture }] : []),
+      ...(copiedSurfaceTexture() && !bodyHeld && selectedShapes.some((shape) => canChangeSurfaceTexture(shape) || canTextureSurface(shape))
+        ? [{ key: "pasteTexture", label: t("inspector.surfacePaste"), shortcut: "Alt+V", onSelect: () => { void pasteSurfaceTextureOnSelection(); } }]
+        : []),
       { key: "invertSelection", label: t("contextMenu.invertSelection"), onSelect: () => { invertSelection(); } },
       // Every visible part in the colour of the selected ones (Discussion #1839).
       { key: "selectSameColor", label: t("contextMenu.selectSameColor"), onSelect: () => { selectSameColor(); } },
@@ -24334,6 +24445,9 @@ export function LayerlingEditor({
         makeExactBusy={makeExactBusy}
         canSurfaceTexture={canSurfaceTexture}
         onSurfaceTextureTool={toggleSurfaceTextureTool}
+        canCopySurfaceTexture={selectedShapes.length === 1 && Boolean(selectedShapes[0].surfaceTexture)}
+        onCopySurfaceTexture={copySelectedSurfaceTexture}
+        onPasteSurfaceTexture={() => void pasteSurfaceTextureOnSelection()}
         surfaceTextureActive={canSurfaceTexture && surfaceTextureOpen}
         canPaint={!selectionLocked && selectedShapes.length === 1 && canPaintShape(selectedShapes[0])}
         onPaint={togglePaint}
