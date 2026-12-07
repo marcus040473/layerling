@@ -2095,8 +2095,9 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         for (let i = 0; i < 16; i++) {
           const j = (i + 1) % 16;
           part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], COL.klinker);
-          part.addTri(0, H + 1.4, zHole, potLoop[j][0], H + 1.4, potLoop[j][1], potLoop[i][0], H + 1.4, potLoop[i][1], COL.klinker);
-          part.addTri(0, H - 1.2, zHole, potLoop[i][0], H - 1.2, potLoop[i][1], potLoop[j][0], H - 1.2, potLoop[j][1], COL.klinker);
+          // The lids turn the same way as the hollow pot's rim and floor, so the solid pot is a closed body too (#2472).
+          part.addTri(0, H + 1.4, zHole, potLoop[i][0], H + 1.4, potLoop[i][1], potLoop[j][0], H + 1.4, potLoop[j][1], COL.klinker);
+          part.addTri(0, H - 1.2, zHole, potLoop[j][0], H - 1.2, potLoop[j][1], potLoop[i][0], H - 1.2, potLoop[i][1], COL.klinker);
         }
       }
 
@@ -4113,7 +4114,8 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         const flues = Math.max(1, Math.min(3, panes)), flueR = Math.min(depth * 0.26, (effW / flues) * 0.28);
         for (let f = 0; f < flues; f++) {
           const fx = flues === 1 ? 0 : -effW * 0.3 + (effW * 0.6 * f) / (flues - 1), rOut = circleLoop(fx, zMid, flueR * 0.85, 14);
-          for (let s = 0; s < 14; s++) { const t = (s + 1) % 14; part.addTri(fx, totalTop + 0.02, zMid, rOut[t][0], totalTop + 0.02, rOut[t][1], rOut[s][0], totalTop + 0.02, rOut[s][1], COL.metal); }
+          // A thin disc set into the cap, its top where the flat flue mark was: a closed body Separate Parts keeps (#2472).
+          part.addExtrudedY(rOut, totalTop - 0.4, totalTop + 0.02, COL.metal);
         }
         footprints2D.push(rectLoop(-effW * 0.5 - flashOut, effW * 0.5 + flashOut, -zFF, -zFB));
       }

@@ -422,25 +422,42 @@ describe("building parts (archPart)", () => {
       }
     }
   });
-  it("loses no triangle of any part when it takes it apart: every colour is closed bodies only (#2472)", () => {
-    // The Gothic Gabled Portal's trim lost a flat sheet where its two arch loops share the bottom edge.
+  it("loses no triangle of any part when it takes it apart: every colour is closed bodies only, with every switch the part offers (#2472)", () => {
+    // The Gothic Gabled Portal's trim lost a flat sheet where its two arch loops share the bottom edge; with Hollow off
+    // the cottage chimney's solid pot had its lids turned inward and the chimney's flue marks were flat discs.
     for (const model of ARCH_PART_MODELS) {
-      for (const pose of ["mount", "print"] as const) {
-        const build = archPartBuild({ archPartModel: model.id, archPartPose: pose });
-        const groups = new Map<string, number[]>();
-        for (let t = 0; t < build.pieces.length; t += 1) {
-          const key = Array.from(build.colors.subarray(t * 3, t * 3 + 3), (v) => Math.round(v * 255)).join(",");
-          groups.set(key, [...(groups.get(key) ?? []), t]);
-        }
-        if (groups.size < 2) continue;
-        for (const [color, triangles] of groups) {
-          const positions = new Float32Array(triangles.length * 9);
-          triangles.forEach((t, i) => positions.set(build.positions.subarray(t * 9, t * 9 + 9), i * 9));
-          const joined = unionArchPartShells(manifold, positions, Int32Array.from(triangles, (t) => build.pieces[t]));
-          expect(joined, `${model.id} ${pose} ${color}`).not.toBeNull();
-          expect(joined!.open, `${model.id} ${pose} ${color}`).toEqual([]);
+      const offers = archPartOffers(model);
+      let variants: Partial<WorkplaneShape>[] = [{}];
+      const both = (key: keyof WorkplaneShape) => { variants = variants.flatMap((v) => [{ ...v, [key]: true }, { ...v, [key]: false }]); };
+      both("archPartBevel");
+      if (offers.chimney || model.id === "cottage_aussenkamin") both("archPartHollow");
+      if (offers.glass) both("archPartOpenPanes");
+      if (offers.lightHole) both("archPartLightHole");
+      for (const variant of variants) {
+        for (const pose of ["mount", "print"] as const) {
+          const build = archPartBuild({ archPartModel: model.id, archPartPose: pose, ...variant });
+          const groups = new Map<string, number[]>();
+          for (let t = 0; t < build.pieces.length; t += 1) {
+            const key = Array.from(build.colors.subarray(t * 3, t * 3 + 3), (v) => Math.round(v * 255)).join(",");
+            groups.set(key, [...(groups.get(key) ?? []), t]);
+          }
+          if (groups.size < 2) continue;
+          for (const [color, triangles] of groups) {
+            const label = `${model.id} ${pose} ${JSON.stringify(variant)} ${color}`;
+            const positions = new Float32Array(triangles.length * 9);
+            triangles.forEach((t, i) => positions.set(build.positions.subarray(t * 9, t * 9 + 9), i * 9));
+            const joined = unionArchPartShells(manifold, positions, Int32Array.from(triangles, (t) => build.pieces[t]));
+            expect(joined, label).not.toBeNull();
+            expect(joined!.open, label).toEqual([]);
+            const mesh = new manifold.Mesh({ numProp: 3, vertProperties: joined!.positions, triVerts: Uint32Array.from({ length: joined!.positions.length / 3 }, (_, i) => i) });
+            mesh.merge();
+            const solid = new manifold.Manifold(mesh);
+            expect(solid.status(), label).toBe("NoError");
+            expect(solid.volume(), label).toBeGreaterThan(0);
+            solid.delete();
+          }
         }
       }
     }
-  });
+  }, 120_000);
 });
