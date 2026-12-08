@@ -343,6 +343,7 @@ Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model 
 - {{ui:archPart.width}} and {{ui:archPart.height}} build the part anew at that size, so arches and bricks keep their shape. Pulling at the handles only stretches it.
 - The rows below show what this part has: {{ui:archPart.relief}}, its divisions (muntins, panels, planks), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for a dormer, {{ui:archPart.text}} for a sign, {{ui:archPart.hollow}} with its {{ui:archPart.smokeDia}} for a smoke generator, and {{ui:archPart.openPanes}} to put clear film in from behind.
 - {{ui:archPart.bevel}}: sills and ledges are sloped underneath, so the part prints without supports.
+- {{ui:archPart.barWidth}} (windows and doors with muntins): how wide the bars are. Without a value of its own they follow the size and get thin on a small window. For a 0.4 mm nozzle set 0.8 to 1 mm, and they print even on a 12 × 8 mm window. Make the window smaller with {{ui:archPart.width}} and {{ui:archPart.height}} for this: pulling at the box stretches the bars too.
 - {{ui:archPart.textBothSides}} (hanging signs): the text stands on both sides of the board, readable from either way along the street. The sign still prints flat on its side without supports.
 
 A new part lies on its back, the side that is glued on: that is also how it prints best. Move it over a wall and it lands on the wall upright, as every new shape lands on the face under the pointer; a part you already have goes there with [[C]]. A dormer lands on a sloped roof the same way. A hanging sign and a chimney also offer {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
@@ -361,3 +362,25 @@ Place the parts first, then give the wall its surface texture: bricks, stones, b
 4. For a light inside the house, set {{ui:archPart.wall}} to the wall's thickness (4 mm here) and click {{ui:archPart.addCutout}}. Select the wall and the cutout and click {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): the wall now has the opening behind the panes.
 5. Select the wall, open {{ui:inspector.surfaceTexture}} and choose {{ui:surfaceTexture.bricks}}. The bricks stop round the window, and it keeps a smooth bed to be glued on.
 6. Print the window on its back, as a new part lies, and glue it onto its bed. Or print it on the wall, with the wall lying on its back: the sloped sills need no supports.
+
+### A window frame
+
+{{ui:shape.windowFrame}} is a flat frame with openings of one size, measured in millimetres: an office window in N scale, a row of factory windows, a window with muntins. You find it under {{ui:library.section.architecture}}. {{ui:prop.width}} and {{ui:windowFrame.windowHeight}} are the window's outside size, {{ui:windowFrame.depth}} its thickness. It lies on its back, as it prints.
+
+- {{ui:windowFrame.columns}} and {{ui:windowFrame.rows}}: 3 and 1 are three openings side by side, 1 and 3 three openings one above the other, 2 and 3 a window with six panes.
+- {{ui:windowFrame.border}} is the width round the openings, {{ui:windowFrame.divider}} the width of the bars between them.
+
+The openings share what is left and are all the same size. The line under {{ui:windowFrame.divider}} gives the clear size of each opening. When the numbers leave no room, it says how many openings fit, and the frame stays closed until they do. It also warns when a border or bar is thinner than 0.4 mm, one line of a common nozzle. Border and bars keep their width when you change the size later, typed or with the handles.
+
+Example: 18 × 8 mm with 3 openings side by side, a 1 mm border and 0.8 mm dividers gives openings of 4.8 × 6 mm.
+
+### Pipe clamp
+
+{{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} and {{ui:pipeClamp.wall}} set the ring; {{ui:pipeClamp.widthAlongPipe}} is the box height.
+- {{ui:pipeClamp.gap}} is the slit the screw closes, and {{ui:pipeClamp.screwSize}} picks the clearance hole, head counterbore and hex nut pocket from M3 to M8.
+- {{ui:pipeClamp.sinkHead}} and {{ui:pipeClamp.nutPocket}} can each be turned off for a plain hole on that side.
+- {{ui:pipeClamp.parts}} switches between {{ui:pipeClamp.onePiece}} and {{ui:pipeClamp.twoHalves}} (two opposite gaps and two screws).
+
+The line under {{ui:pipeClamp.parts}} tells you which screw (ISO 4762) and nut to buy. If {{ui:pipeClamp.widthAlongPipe}} is too narrow for the screw head or nut pocket, the panel shows the smallest width that fits and keeps the body closed.

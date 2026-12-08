@@ -339,6 +339,7 @@ Deuren, ramen, winkelpuien, dakkapellen, schoorstenen, waterspuwers en uithangbo
 - {{ui:archPart.width}} en {{ui:archPart.height}} bouwen het deel opnieuw in die maat, zo houden bogen en stenen hun vorm. Aan de grepen trekken rekt het alleen uit.
 - De regels daaronder tonen wat dit deel heeft: {{ui:archPart.relief}}, de indeling (roeden, panelen, planken), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} bij een dakkapel, {{ui:archPart.text}} bij een bord, {{ui:archPart.hollow}} met {{ui:archPart.smokeDia}} voor een rookgenerator, en {{ui:archPart.openPanes}} om van achteren doorzichtige folie te plaatsen.
 - {{ui:archPart.bevel}}: vensterbanken en lijsten zijn onderaan schuin, zo print het deel zonder steun.
+- {{ui:archPart.barWidth}} (ramen en deuren met roeden): hoe breed de roeden zijn. Zonder eigen waarde volgen ze de grootte en worden ze dun bij een klein raam. Zet voor een spuitmond van 0,4 mm 0,8 tot 1 mm, dan printen ze zelfs bij een raam van 12 × 8 mm. Maak het raam kleiner met {{ui:archPart.width}} en {{ui:archPart.height}}: aan het kader trekken rekt de roeden ook mee.
 - {{ui:archPart.textBothSides}} (uithangborden): de tekst staat aan beide kanten van het bord en is vanuit beide richtingen van de straat leesbaar. Het bord print nog steeds plat op de zijkant zonder steun.
 
 Een nieuw bouwdeel ligt op zijn rug, de kant die wordt vastgelijmd: zo print het ook het best. Beweeg je het over een muur, dan landt het rechtop op de muur, zoals elke nieuwe vorm op het vlak onder de aanwijzer landt; een deel dat er al is breng je er met [[C]] heen. Een dakkapel landt zo ook op een schuin dak. Een uithangbord en een schoorsteen bieden onder {{ui:archPart.pose}} ook {{ui:archPart.posePrint}}.
@@ -357,3 +358,25 @@ Zet eerst de bouwdelen, geef dan de muur zijn oppervlak: bakstenen, stenen, plan
 4. Voor een lampje in het huis zet je {{ui:archPart.wall}} op de dikte van de muur (hier 4 mm) en klik je op {{ui:archPart.addCutout}}. Selecteer de muur en de uitsparing en klik op {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu heeft de muur de opening achter de ruiten.
 5. Selecteer de muur, open {{ui:inspector.surfaceTexture}} en kies {{ui:surfaceTexture.bricks}}. De bakstenen houden op rond het raam, en het raam houdt een glad bed om op te lijmen.
 6. Print het raam op zijn rug, zoals een nieuw bouwdeel ligt, en lijm het op zijn bed. Of print het samen met de muur, die dan op zijn rug ligt: de schuine vensterbanken hebben geen steun nodig.
+
+### Een raamkozijn
+
+{{ui:shape.windowFrame}} is een plat kozijn met openingen van één maat, op de millimeter: een kantoorraam in spoor N, een rij fabrieksramen, een raam met roeden. Je vindt het onder {{ui:library.section.architecture}}. {{ui:prop.width}} en {{ui:windowFrame.windowHeight}} zijn de buitenmaat van het raam, {{ui:windowFrame.depth}} de dikte. Het ligt op zijn rug, zoals het geprint wordt.
+
+- {{ui:windowFrame.columns}} en {{ui:windowFrame.rows}}: 3 en 1 zijn drie openingen naast elkaar, 1 en 3 drie onder elkaar, 2 en 3 een raam met zes ruitjes.
+- {{ui:windowFrame.border}} is de breedte rond de openingen, {{ui:windowFrame.divider}} de breedte van de stijlen ertussen.
+
+De openingen delen wat overblijft en zijn allemaal even groot. De regel onder {{ui:windowFrame.divider}} geeft de vrije maat van elke opening. Laten de getallen geen ruimte, dan zegt hij hoeveel openingen passen, en het kozijn blijft dicht tot ze passen. Hij waarschuwt ook als een rand of stijl dunner is dan 0,4 mm, één lijn van een gewone nozzle. Rand en stijlen houden hun breedte als je de maat later verandert, getypt of met de grepen.
+
+Voorbeeld: 18 × 8 mm met 3 openingen naast elkaar, een rand van 1 mm en stijlen van 0,8 mm geeft openingen van 4,8 × 6 mm.
+
+### Buisklem
+
+{{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} en {{ui:pipeClamp.wall}} bepalen de ring; {{ui:pipeClamp.widthAlongPipe}} is de hoogte.
+- {{ui:pipeClamp.gap}} is de spleet die de schroef sluit, en {{ui:pipeClamp.screwSize}} kiest het gat, de verzinking en de moeruitsparing van M3 tot M8.
+- {{ui:pipeClamp.sinkHead}} en {{ui:pipeClamp.nutPocket}} kun je apart uitzetten voor een gewoon gat.
+- {{ui:pipeClamp.parts}} schakelt tussen {{ui:pipeClamp.onePiece}} en {{ui:pipeClamp.twoHalves}}.
+
+De regel onder {{ui:pipeClamp.parts}} zegt welke bout (ISO 4762) en moer passen.

@@ -20,6 +20,7 @@ import { normalizeHeartTipFillet } from "@/lib/heartGeometry";
 import { buildCrescentContourPoints, normalizeCrescentQuality, normalizeCrescentThickness, normalizeCrescentTipFillet } from "@/lib/crescentGeometry";
 import { buildHoneycombHoles, normalizeHoneycombCellSize, normalizeHoneycombFrameWidth, normalizeHoneycombWallThickness } from "@/lib/honeycombGeometry";
 import { dovetailOutlineForShape } from "@/lib/dovetailGeometry";
+import { windowFrameOutline } from "@/lib/windowFrameLayout";
 import { loftProfileLoops } from "@/lib/loftGeometry";
 import { teardropExactSection } from "@/lib/teardropGeometry";
 import { coveArc, coveLand } from "@/lib/coveGeometry";
@@ -61,7 +62,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "slot", "honeycomb", "gear", "pulley", "knurl", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "sphere", "cone", "pyramid", "wedge", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "slot", "honeycomb", "windowFrame", "gear", "pulley", "knurl", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "sphere", "cone", "pyramid", "wedge", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -1093,6 +1094,11 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return { loops: slotProfileLoops(width, depth, shape.slotEndRatio) };
     case "honeycomb":
       return { loops: honeycombProfileLoops(width, depth, shape) };
+    case "windowFrame": {
+      // The outside and the openings, each a rectangle (windowFrameOutline); a frame without room for them is the plate.
+      const outline = windowFrameOutline(width, depth, shape);
+      return { loops: [polygonLoop(outline.outer), ...outline.holes.map((hole) => polygonLoop(hole))] };
+    }
     case "spring":
       // The flat spring (#1076) is an outline pushed up; the coil is built by springSolid.ts.
       return shape.springForm === "flat" ? { loops: flatSpringProfileLoops({ ...shape, width, depth }) } : null;
@@ -1902,6 +1908,7 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     gridfinityLargePlate: plan.largePlate,
     gridfinitySwallowtail: plan.swallowtail,
     gridfinitySwallowtailCorners: shape.gridfinitySwallowtailCorners,
+    gridfinityTrayRim: shape.gridfinityTrayRim,
     gridfinityClipNotches: plan.clipNotches,
     gridfinityHalfCells: plan.halfCells.length > 0,
     gridfinityPuzzle: shape.gridfinityPuzzle,
@@ -2122,7 +2129,7 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
  * boss set as a hole takes that along, so its body is its pocket alone (#1288). They take no taper or extrude deform.
  */
 export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifierEnclosurePart | null {
-  if (shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "rib") return null;
+  if (shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "rib" && shape.kind !== "pipeClamp") return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
@@ -2164,6 +2171,25 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
         snapFitRetainAngle: shape.snapFitRetainAngle,
         snapFitClearance: shape.snapFitClearance,
         snapFitFoot: shape.snapFitFoot,
+      },
+      transform,
+    };
+  }
+  if (shape.kind === "pipeClamp") {
+    return {
+      kind: "pipeClamp",
+      fields: {
+        width,
+        depth,
+        height,
+        pipeClampDiameter: shape.pipeClampDiameter,
+        pipeClampPlay: shape.pipeClampPlay,
+        pipeClampWall: shape.pipeClampWall,
+        pipeClampGap: shape.pipeClampGap,
+        pipeClampScrewSize: shape.pipeClampScrewSize,
+        pipeClampSinkHead: shape.pipeClampSinkHead,
+        pipeClampNutPocket: shape.pipeClampNutPocket,
+        pipeClampParts: shape.pipeClampParts,
       },
       transform,
     };

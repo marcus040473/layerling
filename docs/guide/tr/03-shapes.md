@@ -343,6 +343,7 @@ Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân c
 - {{ui:archPart.width}} ve {{ui:archPart.height}} parçayı o boyutta yeniden oluşturur, böylece kemerler ve tuğlalar biçimlerini korur. Tutamaçlardan çekmek onu yalnızca uzatır.
 - Alttaki satırlar bu parçada nelerin olduğunu gösterir: {{ui:archPart.relief}}, bölmeleri (kayıtlar, tablalar, tahtalar), {{ui:archPart.arch}}, çatı penceresi için {{ui:archPart.roofAngle}}, tabela için {{ui:archPart.text}}, duman jeneratörü için {{ui:archPart.hollow}} ile {{ui:archPart.smokeDia}} ve arkadan şeffaf film yerleştirmek için {{ui:archPart.openPanes}}.
 - {{ui:archPart.bevel}}: pencere denizlikleri ve silmeler alttan eğimlidir, böylece parça desteksiz yazdırılır.
+- {{ui:archPart.barWidth}} (kayıtlı pencere ve kapılar): kayıtların ne kadar geniş olduğu. Kendi değeri yoksa boyuta uyarlar ve küçük bir pencerede incelirler. 0,4 mm nozul için 0,8 ile 1 mm ayarla; 12 × 8 mm'lik bir pencerede bile basılırlar. Pencereyi {{ui:archPart.width}} ve {{ui:archPart.height}} ile küçült: çerçeveden çekmek kayıtları da uzatır.
 - {{ui:archPart.textBothSides}} (asma tabelalar): yazı tabelanın iki yüzünde de yer alır, sokağın iki yönünden okunur. Tabela yine yan yatırılarak desteksiz basılır.
 
 Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yazdırıldığı konum da budur. Onu bir duvarın üzerine getirdiğinizde duvara dik olarak oturur; tıpkı her yeni şeklin işaretçinin altındaki yüzeye oturması gibi. Zaten var olan bir parçayı oraya [[C]] ile taşırsınız. Bir çatı penceresi de eğimli bir çatıya aynı şekilde oturur. Asılı bir tabela ve bir baca, {{ui:archPart.pose}} altında {{ui:archPart.posePrint}} seçeneğini de sunar.
@@ -361,3 +362,25 @@ Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yaz
 4. Evin içinde bir ışık için {{ui:archPart.wall}} değerini duvarın kalınlığına (burada 4 mm) ayarlayın ve {{ui:archPart.addCutout}} öğesine tıklayın. Duvarı ve kesimi seçip {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]) öğesine tıklayın: duvarda artık camların arkasındaki açıklık var.
 5. Duvarı seçin, {{ui:inspector.surfaceTexture}} kartını açın ve {{ui:surfaceTexture.bricks}} seçeneğini seçin. Tuğlalar pencerenin çevresinde durur ve pencerenin yapıştırılacağı pürüzsüz bir yatak kalır.
 6. Pencereyi, yeni bir parçanın yattığı gibi sırtüstü yazdırın ve yatağına yapıştırın. Ya da duvar sırtüstü yatarken onu duvarla birlikte yazdırın: eğimli denizlikler destek gerektirmez.
+
+### Bir pencere çerçevesi
+
+{{ui:shape.windowFrame}}, aynı boyda açıklıkları olan, milimetresine kadar ölçülü düz bir çerçevedir: N ölçeğinde bir ofis penceresi, bir sıra fabrika penceresi, kayıtlı bir pencere. {{ui:library.section.architecture}} altında bulunur. {{ui:prop.width}} ve {{ui:windowFrame.windowHeight}} pencerenin dış ölçüsü, {{ui:windowFrame.depth}} kalınlığıdır. Basıldığı gibi sırtüstü yatar.
+
+- {{ui:windowFrame.columns}} ve {{ui:windowFrame.rows}}: 3 ve 1 yan yana üç açıklık, 1 ve 3 üst üste üç açıklık, 2 ve 3 altı camlı bir penceredir.
+- {{ui:windowFrame.border}} açıklıkların çevresindeki genişlik, {{ui:windowFrame.divider}} aralarındaki çıtaların genişliğidir.
+
+Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divider}} altındaki satır her açıklığın net ölçüsünü verir. Sayılar yer bırakmazsa kaç açıklığın sığdığını söyler ve çerçeve, sığana kadar kapalı kalır. Bir kenar veya çıta 0,4 mm'den, yani yaygın bir nozülün tek çizgisinden inceyse de uyarır. Kenar ve çıtalar, boyutu sonradan yazarak ya da tutamaçlarla değiştirdiğinde genişliklerini korur.
+
+Örnek: yan yana 3 açıklıklı, 1 mm kenarlı ve 0,8 mm kayıtlı 18 × 8 mm'lik bir çerçeve 4,8 × 6 mm açıklıklar verir.
+
+### Boru kelepçesi
+
+{{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ve {{ui:pipeClamp.wall}} halkayı belirler; {{ui:pipeClamp.widthAlongPipe}} yüksekliktir.
+- {{ui:pipeClamp.gap}} vidanın kapattığı yarıktır; {{ui:pipeClamp.screwSize}} M3–M8 arası delik, havşa ve somun yuvasını seçer.
+- {{ui:pipeClamp.sinkHead}} ve {{ui:pipeClamp.nutPocket}} ayrı ayrı kapatılabilir.
+- {{ui:pipeClamp.parts}}, {{ui:pipeClamp.onePiece}} ile {{ui:pipeClamp.twoHalves}} arasında geçiş yapar.
+
+{{ui:pipeClamp.parts}} altındaki satır hangi vida (ISO 4762) ve somunun alınacağını gösterir.

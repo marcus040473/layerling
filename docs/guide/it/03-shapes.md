@@ -339,6 +339,7 @@ Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in mi
 - {{ui:archPart.width}} e {{ui:archPart.height}} ricostruiscono l'elemento a quella misura, così archi e mattoni mantengono la forma. Trascinare le maniglie lo stira soltanto.
 - Le righe sotto mostrano ciò che ha questo elemento: {{ui:archPart.relief}}, le suddivisioni (traversini, pannelli, assi), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} per un abbaino, {{ui:archPart.text}} per un'insegna, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} per un generatore di fumo, e {{ui:archPart.openPanes}} per inserire da dietro una pellicola trasparente.
 - {{ui:archPart.bevel}}: davanzali e cornici sono inclinati sotto, così l'elemento si stampa senza supporti.
+- {{ui:archPart.barWidth}} (finestre e porte con traversine): quanto sono larghe le traversine. Senza un valore proprio seguono la dimensione e diventano sottili su una finestra piccola. Per un ugello da 0,4 mm imposta da 0,8 a 1 mm: si stampano anche su una finestra di 12 × 8 mm. Rimpicciolisci la finestra con {{ui:archPart.width}} e {{ui:archPart.height}}: tirare il riquadro allunga anche le traversine.
 - {{ui:archPart.textBothSides}} (insegne a bandiera): il testo è su entrambe le facce dell'insegna, leggibile da entrambe le direzioni della strada. L'insegna si stampa ancora piatta sul fianco senza supporti.
 
 Un elemento nuovo è sdraiato sul dorso, il lato che si incolla: è anche il modo in cui si stampa meglio. Passalo sopra un muro e vi si posa in piedi, come ogni forma nuova si posa sulla faccia sotto il puntatore; un elemento che hai già ci arriva con [[C]]. Un abbaino si posa allo stesso modo su un tetto inclinato. Un'insegna sporgente e un camino offrono anche {{ui:archPart.posePrint}} in {{ui:archPart.pose}}.
@@ -357,3 +358,25 @@ Posiziona prima gli elementi, poi dai al muro la sua trama di superficie: matton
 4. Per una luce dentro la casa, imposta {{ui:archPart.wall}} sullo spessore del muro (qui 4 mm) e fai clic su {{ui:archPart.addCutout}}. Seleziona il muro e l'apertura e fai clic su {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): ora il muro ha l'apertura dietro i vetri.
 5. Seleziona il muro, apri {{ui:inspector.surfaceTexture}} e scegli {{ui:surfaceTexture.bricks}}. I mattoni si fermano attorno alla finestra, che mantiene un letto liscio su cui incollarla.
 6. Stampa la finestra sdraiata sul dorso, come si trova un elemento nuovo, e incollala sul suo letto. Oppure stampala insieme al muro, con il muro sdraiato sul dorso: i davanzali inclinati non hanno bisogno di supporti.
+
+### Un telaio di finestra
+
+{{ui:shape.windowFrame}} è un telaio piatto con aperture tutte uguali, preciso al millimetro: una finestra d'ufficio in scala N, una fila di finestre di fabbrica, una finestra con le traversine. Si trova sotto {{ui:library.section.architecture}}. {{ui:prop.width}} e {{ui:windowFrame.windowHeight}} sono le misure esterne della finestra, {{ui:windowFrame.depth}} il suo spessore. È sdraiato sul dorso, come si stampa.
+
+- {{ui:windowFrame.columns}} e {{ui:windowFrame.rows}}: 3 e 1 sono tre aperture affiancate, 1 e 3 tre aperture una sopra l'altra, 2 e 3 una finestra a sei vetri.
+- {{ui:windowFrame.border}} è la larghezza intorno alle aperture, {{ui:windowFrame.divider}} quella delle barre tra di esse.
+
+Le aperture si dividono ciò che resta e sono tutte uguali. La riga sotto {{ui:windowFrame.divider}} indica la luce di ogni apertura. Se i numeri non lasciano spazio, dice quante aperture entrano, e il telaio resta chiuso finché non entrano. Avvisa anche quando un bordo o una barra è più sottile di 0,4 mm, una linea di un ugello comune. Bordo e barre mantengono la loro larghezza quando cambi la misura in seguito, digitandola o con le maniglie.
+
+Esempio: 18 × 8 mm con 3 aperture affiancate, un bordo di 1 mm e montanti di 0,8 mm danno aperture di 4,8 × 6 mm.
+
+### Fascetta per tubo
+
+{{ui:shape.pipeClamp}} avvolge un tubo o una barra e si stringe con vite e dado. Si trova in {{ui:library.section.connections}}. Poggia in piano come si stampa, con l'asse del tubo verticale e la vite orizzontale.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} e {{ui:pipeClamp.wall}} definiscono l'anello; {{ui:pipeClamp.widthAlongPipe}} è l'altezza del riquadro.
+- {{ui:pipeClamp.gap}} è la fessura chiusa dalla vite e {{ui:pipeClamp.screwSize}} imposta foro, incasso e sede del dado da M3 a M8.
+- {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} si possono disattivare singolarmente.
+- {{ui:pipeClamp.parts}} sceglie tra {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}.
+
+La riga sotto {{ui:pipeClamp.parts}} indica la vite (ISO 4762) e il dado da acquistare.

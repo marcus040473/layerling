@@ -343,6 +343,7 @@ Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros par
 - {{ui:archPart.width}} y {{ui:archPart.height}} construyen la pieza de nuevo con ese tamaño, así los arcos y los ladrillos mantienen su forma. Tirar de los tiradores solo la estira.
 - Las filas de debajo muestran lo que tiene esta pieza: {{ui:archPart.relief}}, sus divisiones (parteluces, cuarterones, tablas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} en una buhardilla, {{ui:archPart.text}} en un letrero, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} para un generador de humo, y {{ui:archPart.openPanes}} para poner lámina transparente por detrás.
 - {{ui:archPart.bevel}}: los alféizares y cornisas están inclinados por debajo, así la pieza se imprime sin soportes.
+- {{ui:archPart.barWidth}} (ventanas y puertas con parteluces): el ancho de los parteluces. Sin un valor propio siguen el tamaño y quedan finos en una ventana pequeña. Para una boquilla de 0,4 mm pon de 0,8 a 1 mm y se imprimen incluso en una ventana de 12 × 8 mm. Reduce la ventana con {{ui:archPart.width}} y {{ui:archPart.height}}: tirar del marco también estira los parteluces.
 - {{ui:archPart.textBothSides}} (letreros colgantes): el texto aparece en ambas caras del letrero y se lee desde los dos sentidos de la calle. El letrero sigue imprimiéndose plano de costado sin soportes.
 
 Una pieza nueva está tumbada de espaldas, sobre el lado que se pega: así es también como mejor se imprime. Pásala sobre una pared y se coloca en ella de pie, igual que toda forma nueva se coloca en la cara bajo el puntero; una pieza que ya tienes llega allí con [[C]]. Una buhardilla se coloca igual sobre un tejado inclinado. Un letrero colgante y una chimenea ofrecen también {{ui:archPart.posePrint}} en {{ui:archPart.pose}}.
@@ -361,3 +362,25 @@ Coloca primero las piezas y luego da a la pared su textura de superficie: ladril
 4. Para una luz dentro de la casa, pon {{ui:archPart.wall}} al grosor de la pared (aquí 4 mm) y haz clic en {{ui:archPart.addCutout}}. Selecciona la pared y el hueco y haz clic en {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): ahora la pared tiene la abertura detrás de los cristales.
 5. Selecciona la pared, abre {{ui:inspector.surfaceTexture}} y elige {{ui:surfaceTexture.bricks}}. Los ladrillos se detienen alrededor de la ventana, y esta conserva un lecho liso donde pegarla.
 6. Imprime la ventana tumbada de espaldas, como queda una pieza nueva, y pégala sobre su lecho. O imprímela junto con la pared, con la pared tumbada de espaldas: los alféizares inclinados no necesitan soportes.
+
+### Un marco de ventana
+
+{{ui:shape.windowFrame}} es un marco plano con huecos del mismo tamaño, al milímetro: una ventana de oficina en escala N, una fila de ventanas de fábrica, una ventana con cuarterones. Está en {{ui:library.section.architecture}}. {{ui:prop.width}} y {{ui:windowFrame.windowHeight}} son la medida exterior de la ventana, {{ui:windowFrame.depth}} su grosor. Queda tumbado boca arriba, como se imprime.
+
+- {{ui:windowFrame.columns}} y {{ui:windowFrame.rows}}: 3 y 1 son tres huecos uno al lado del otro, 1 y 3 tres huecos uno encima del otro, 2 y 3 una ventana de seis cristales.
+- {{ui:windowFrame.border}} es el ancho alrededor de los huecos, {{ui:windowFrame.divider}} el de las barras entre ellos.
+
+Los huecos se reparten lo que queda y tienen todos el mismo tamaño. La línea bajo {{ui:windowFrame.divider}} da la medida de luz de cada hueco. Si los números no dejan sitio, dice cuántos huecos caben, y el marco queda cerrado hasta que quepan. También avisa cuando un borde o una barra mide menos de 0,4 mm, una línea de una boquilla normal. Borde y barras conservan su ancho cuando cambias el tamaño después, escribiendo o con los tiradores.
+
+Ejemplo: 18 × 8 mm con 3 huecos uno al lado del otro, un borde de 1 mm y parteluces de 0,8 mm dan huecos de 4,8 × 6 mm.
+
+### Abrazadera de tubo
+
+{{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} y {{ui:pipeClamp.wall}} definen el anillo; {{ui:pipeClamp.widthAlongPipe}} es la altura de la caja.
+- {{ui:pipeClamp.gap}} es la ranura que cierra el tornillo y {{ui:pipeClamp.screwSize}} ajusta el agujero, el avellanado y el hueco de tuerca de M3 a M8.
+- {{ui:pipeClamp.sinkHead}} y {{ui:pipeClamp.nutPocket}} se pueden desactivar por separado para dejar un agujero liso.
+- {{ui:pipeClamp.parts}} cambia entre {{ui:pipeClamp.onePiece}} y {{ui:pipeClamp.twoHalves}}.
+
+La línea bajo {{ui:pipeClamp.parts}} indica el tornillo (ISO 4762) y la tuerca que necesitas comprar.

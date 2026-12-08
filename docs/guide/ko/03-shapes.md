@@ -343,6 +343,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - {{ui:archPart.width}}와 {{ui:archPart.height}}는 부품을 그 크기로 새로 만들기 때문에 아치와 벽돌의 모양이 유지됩니다. 핸들을 끌면 늘어나기만 합니다.
 - 그 아래 줄에는 이 부품에 있는 항목이 표시됩니다: {{ui:archPart.relief}}, 분할(창살, 판넬, 판자), {{ui:archPart.arch}}, 지붕창의 {{ui:archPart.roofAngle}}, 간판의 {{ui:archPart.text}}, 연기 발생기를 위한 {{ui:archPart.hollow}}와 {{ui:archPart.smokeDia}}, 그리고 뒤에서 투명 필름을 끼우기 위한 {{ui:archPart.openPanes}}.
 - {{ui:archPart.bevel}}: 창턱과 돌림띠의 아래쪽이 경사져 있어 부품을 서포트 없이 출력할 수 있습니다.
+- {{ui:archPart.barWidth}}(창살이 있는 창문과 문): 창살의 너비입니다. 따로 정하지 않으면 크기를 따라가서 작은 창에서는 가늘어집니다. 0.4 mm 노즐이면 0.8~1 mm로 하세요. 12 × 8 mm 창에서도 출력됩니다. 창을 줄일 때는 {{ui:archPart.width}}와 {{ui:archPart.height}}를 쓰세요. 상자를 끌면 창살도 함께 늘어나고 줄어듭니다.
 - {{ui:archPart.textBothSides}}(돌출 간판): 글자가 간판 양면에 들어가 거리 양쪽 방향에서 읽을 수 있습니다. 간판은 여전히 옆으로 눕혀 서포트 없이 출력됩니다.
 
 새 부품은 접착하는 면을 아래로 하고 등을 대고 누워 있습니다. 이렇게 출력하는 것이 가장 좋기도 합니다. 벽 위로 움직이면 부품이 벽 위에 똑바로 서서 놓입니다. 새 도형이 언제나 포인터 아래의 면에 놓이는 것과 같습니다. 이미 있는 부품은 [[C]]로 그곳에 옮길 수 있습니다. 지붕창도 같은 방식으로 경사진 지붕 위에 놓입니다. 매달린 간판과 굴뚝은 {{ui:archPart.pose}}에서 {{ui:archPart.posePrint}}도 제공합니다.
@@ -361,3 +362,25 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 4. 집 안에 조명을 넣으려면 {{ui:archPart.wall}}을 벽 두께(여기서는 4 mm)로 설정하고 {{ui:archPart.addCutout}}를 클릭합니다. 벽과 절개부를 선택하고 {{ui:editor.tool.group}}([[Ctrl]]+[[G]])를 클릭하면 벽에 유리창 뒤의 개구부가 생깁니다.
 5. 벽을 선택하고 {{ui:inspector.surfaceTexture}}를 열어 {{ui:surfaceTexture.bricks}}을 고릅니다. 벽돌은 창문 둘레에서 멈추고, 창문을 붙일 매끄러운 바닥이 남습니다.
 6. 창문은 새 부품이 놓인 그대로 등을 대고 눕혀 출력한 뒤 그 바닥에 붙입니다. 또는 벽을 등을 대고 눕힌 채 창문을 벽과 함께 출력할 수도 있습니다. 경사진 창턱에는 서포트가 필요 없습니다.
+
+### 창틀
+
+{{ui:shape.windowFrame}}은 같은 크기의 개구부가 있는 평평한 틀로, 밀리미터 단위로 맞출 수 있습니다. N 스케일의 사무실 창, 공장 창 한 줄, 살이 있는 창에 씁니다. {{ui:library.section.architecture}}에 있습니다. {{ui:prop.width}}와 {{ui:windowFrame.windowHeight}}는 창의 바깥 치수, {{ui:windowFrame.depth}}는 두께입니다. 출력할 때처럼 등을 대고 눕습니다.
+
+- {{ui:windowFrame.columns}}와 {{ui:windowFrame.rows}}: 3과 1은 나란히 세 개, 1과 3은 위아래로 세 개, 2와 3은 유리 여섯 장짜리 창입니다.
+- {{ui:windowFrame.border}}는 개구부 둘레의 폭, {{ui:windowFrame.divider}}은 그 사이 살의 폭입니다.
+
+개구부는 남는 공간을 나눠 모두 같은 크기가 됩니다. {{ui:windowFrame.divider}} 아래 줄에 각 개구부의 안치수가 나옵니다. 숫자에 여유가 없으면 몇 개가 들어가는지 알려 주고, 들어갈 때까지 틀은 막힌 채로 있습니다. 테두리나 살이 0.4 mm(일반 노즐의 한 줄)보다 얇아도 경고합니다. 나중에 입력이나 핸들로 크기를 바꿔도 테두리와 살의 폭은 그대로입니다.
+
+예: 18 × 8 mm에 나란히 개구부 3개, 테두리 1 mm, 살 0.8 mm이면 개구부는 4.8 × 6 mm입니다.
+
+### 파이프 클램프
+
+{{ui:shape.pipeClamp}}는 파이프나 봉을 감싸고 나사와 너트로 조이는 클램프입니다. {{ui:library.section.connections}}에 있습니다. 출력 방향 그대로 평평하게 놓이며 파이프 축은 수직, 나사 축은 수평입니다.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}}, {{ui:pipeClamp.wall}}이 링을 정하며 {{ui:pipeClamp.widthAlongPipe}}가 상자 높이입니다.
+- {{ui:pipeClamp.gap}}은 나사가 조이는 틈이고 {{ui:pipeClamp.screwSize}}는 M3~M8 구멍, 머리 매립, 너트 홈을 정합니다.
+- {{ui:pipeClamp.sinkHead}}와 {{ui:pipeClamp.nutPocket}}은 각각 끌 수 있습니다.
+- {{ui:pipeClamp.parts}}에서 {{ui:pipeClamp.onePiece}}과 {{ui:pipeClamp.twoHalves}}를 전환합니다.
+
+{{ui:pipeClamp.parts}} 아래 줄에서 맞는 나사(ISO 4762)와 너트를 확인할 수 있습니다.

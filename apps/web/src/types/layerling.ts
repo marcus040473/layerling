@@ -54,6 +54,8 @@ export type ShapeKind =
   | "ruler"
   | "archPart"
   | "pictureFrame"
+  | "windowFrame"
+  | "pipeClamp"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -302,6 +304,21 @@ export type ShapeCustomization = {
   honeycombCellSize?: number;
   honeycombWallThickness?: number;
   honeycombFrameWidth?: number;
+  /** Window frame (lib/windowFrameGeometry.ts, Discussion #2490): its openings side by side and one above the other, 1 to 30 each. */
+  windowFrameColumns?: number;
+  windowFrameRows?: number;
+  /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
+  windowFrameBorder?: number;
+  windowFrameDivider?: number;
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
+  pipeClampDiameter?: number;
+  pipeClampPlay?: number;
+  pipeClampWall?: number;
+  pipeClampGap?: number;
+  pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
+  pipeClampSinkHead?: boolean;
+  pipeClampNutPocket?: boolean;
+  pipeClampParts?: "onePiece" | "twoHalves";
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -376,6 +393,8 @@ export type ShapeCustomization = {
   gridfinitySwallowtailClearance?: number;
   /** Gridfinity baseplate with Swallowtail: pockets only under the first and last cell of each side (Discussion #1859); missing means under every cell. */
   gridfinitySwallowtailCorners?: boolean;
+  /** Gridfinity tray: Stacking rim (Discussion #2399), the bin's stacking lip on top and a hollow foot under it, so trays of one size stack on each other; missing means a flat tray. */
+  gridfinityTrayRim?: boolean;
   /** Gridfinity bin: a label shelf along the back wall. */
   gridfinityLabelBack?: boolean;
   /** Gridfinity bin: a label shelf along the front wall. */
@@ -519,7 +538,7 @@ export type ShapeCustomization = {
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, the pegboard itself, or a flat label for the bin's label holder.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
@@ -537,6 +556,10 @@ export type ShapeCustomization = {
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
+  /** Skådis board: a 45° chamfer of this many mm round the slots' front edges, for boards printed face down; 0 none. */
+  skadisSlotChamfer?: number;
+  /** Skådis board: cut into pieces with dovetail joints that each fit a print bed of this many mm; 0 or unset not. */
+  skadisSplitBed?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -1489,6 +1512,21 @@ export type WorkplaneShape = {
   honeycombCellSize?: number;
   honeycombWallThickness?: number;
   honeycombFrameWidth?: number;
+  /** Window frame (lib/windowFrameGeometry.ts, Discussion #2490): its openings side by side and one above the other, 1 to 30 each. */
+  windowFrameColumns?: number;
+  windowFrameRows?: number;
+  /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
+  windowFrameBorder?: number;
+  windowFrameDivider?: number;
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
+  pipeClampDiameter?: number;
+  pipeClampPlay?: number;
+  pipeClampWall?: number;
+  pipeClampGap?: number;
+  pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
+  pipeClampSinkHead?: boolean;
+  pipeClampNutPocket?: boolean;
+  pipeClampParts?: "onePiece" | "twoHalves";
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1563,6 +1601,8 @@ export type WorkplaneShape = {
   gridfinitySwallowtailClearance?: number;
   /** Gridfinity baseplate with Swallowtail: pockets only under the first and last cell of each side (Discussion #1859); missing means under every cell. */
   gridfinitySwallowtailCorners?: boolean;
+  /** Gridfinity tray: Stacking rim (Discussion #2399), the bin's stacking lip on top and a hollow foot under it, so trays of one size stack on each other; missing means a flat tray. */
+  gridfinityTrayRim?: boolean;
   /** Gridfinity bin: a label shelf along the back wall. */
   gridfinityLabelBack?: boolean;
   /** Gridfinity bin: a label shelf along the front wall. */
@@ -1726,7 +1766,7 @@ export type WorkplaneShape = {
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, the pegboard itself, or a flat label for the bin's label holder.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
@@ -1744,6 +1784,10 @@ export type WorkplaneShape = {
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
+  /** Skådis board: a 45° chamfer of this many mm round the slots' front edges, for boards printed face down; 0 none. */
+  skadisSlotChamfer?: number;
+  /** Skådis board: cut into pieces with dovetail joints that each fit a print bed of this many mm; 0 or unset not. */
+  skadisSplitBed?: number;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -1822,6 +1866,8 @@ export type WorkplaneShape = {
   archPartHollow?: boolean;
   /** The flue's inside diameter, mm (3.5 to 10). */
   archPartSmokeDia?: number;
+  /** The width of a window's muntins and glazing bars, mm (0.4 to 3; missing: sized to the part). */
+  archPartBarWidth?: number;
   /** Raised letters on a sign or shop front. */
   archPartText?: string;
   /** A hanging sign's text on both sides of its board, readable from either way along the street (missing: front only). */

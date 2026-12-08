@@ -343,6 +343,7 @@ Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes po
 - {{ui:archPart.width}} et {{ui:archPart.height}} reconstruisent l'élément à cette taille : les arcs et les briques gardent leur forme. Tirer sur les poignées ne fait que l'étirer.
 - Les lignes en dessous montrent ce que cet élément possède : {{ui:archPart.relief}}, ses divisions (petits-bois, panneaux, planches), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pour une lucarne, {{ui:archPart.text}} pour une enseigne, {{ui:archPart.hollow}} avec {{ui:archPart.smokeDia}} pour un générateur de fumée, et {{ui:archPart.openPanes}} pour glisser un film transparent par l'arrière.
 - {{ui:archPart.bevel}} : les appuis et corniches sont inclinés en dessous, l'élément s'imprime donc sans supports.
+- {{ui:archPart.barWidth}} (fenêtres et portes à petits-bois) : la largeur des petits-bois. Sans valeur propre, ils suivent la taille et deviennent fins sur une petite fenêtre. Pour une buse de 0,4 mm, mets 0,8 à 1 mm : ils s'impriment même sur une fenêtre de 12 × 8 mm. Réduis la fenêtre avec {{ui:archPart.width}} et {{ui:archPart.height}} : tirer sur le cadre étire aussi les petits-bois.
 - {{ui:archPart.textBothSides}} (enseignes suspendues) : le texte figure sur les deux faces du panneau, lisible dans les deux sens de la rue. L'enseigne s'imprime toujours à plat sur le côté sans supports.
 
 Un nouvel élément est couché sur le dos, le côté qui se colle : c'est aussi ainsi qu'il s'imprime le mieux. Passe-le au-dessus d'un mur et il s'y pose debout, comme toute nouvelle forme se pose sur la face sous le pointeur ; un élément déjà présent s'y déplace avec [[C]]. Une lucarne se pose de la même façon sur un toit en pente. Une enseigne suspendue et une cheminée proposent aussi {{ui:archPart.posePrint}} sous {{ui:archPart.pose}}.
@@ -361,3 +362,25 @@ Place d'abord les éléments, puis donne au mur sa texture de surface : briques,
 4. Pour une lumière dans la maison, règle {{ui:archPart.wall}} sur l'épaisseur du mur (ici 4 mm) et clique sur {{ui:archPart.addCutout}}. Sélectionne le mur et la découpe, puis clique sur {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]) : le mur a maintenant l'ouverture derrière les vitres.
 5. Sélectionne le mur, ouvre {{ui:inspector.surfaceTexture}} et choisis {{ui:surfaceTexture.bricks}}. Les briques s'arrêtent autour de la fenêtre, qui garde un lit lisse où la coller.
 6. Imprime la fenêtre couchée sur le dos, comme est couché un nouvel élément, et colle-la sur son lit. Ou imprime-la avec le mur, couché sur le dos : les appuis inclinés n'ont pas besoin de supports.
+
+### Un cadre de fenêtre
+
+{{ui:shape.windowFrame}} est un cadre plat aux ouvertures toutes de la même taille, au millimètre près : une fenêtre de bureau à l'échelle N, une rangée de fenêtres d'usine, une fenêtre à petits bois. Il se trouve sous {{ui:library.section.architecture}}. {{ui:prop.width}} et {{ui:windowFrame.windowHeight}} sont les dimensions extérieures de la fenêtre, {{ui:windowFrame.depth}} son épaisseur. Il est couché sur le dos, comme il s'imprime.
+
+- {{ui:windowFrame.columns}} et {{ui:windowFrame.rows}} : 3 et 1 font trois ouvertures côte à côte, 1 et 3 trois ouvertures superposées, 2 et 3 une fenêtre à six carreaux.
+- {{ui:windowFrame.border}} est la largeur autour des ouvertures, {{ui:windowFrame.divider}} celle des barres entre elles.
+
+Les ouvertures se partagent ce qui reste et ont toutes la même taille. La ligne sous {{ui:windowFrame.divider}} donne la dimension de jour de chaque ouverture. Si les nombres ne laissent pas de place, elle dit combien d'ouvertures tiennent, et le cadre reste fermé jusqu'à ce qu'elles tiennent. Elle avertit aussi quand une bordure ou une barre fait moins de 0,4 mm, une ligne d'une buse courante. Bordure et barres gardent leur largeur quand vous changez la taille plus tard, au clavier ou avec les poignées.
+
+Exemple : 18 × 8 mm avec 3 ouvertures côte à côte, une bordure de 1 mm et des meneaux de 0,8 mm donnent des ouvertures de 4,8 × 6 mm.
+
+### Collier de serrage
+
+{{ui:shape.pipeClamp}} entoure un tube ou une tige et se serre avec une vis et un écrou. Vous le trouvez sous {{ui:library.section.connections}}. Il repose à plat comme à l'impression, axe du tube vertical et vis horizontale.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} et {{ui:pipeClamp.wall}} définissent l'anneau ; {{ui:pipeClamp.widthAlongPipe}} est la hauteur de la boîte.
+- {{ui:pipeClamp.gap}} est la fente que ferme la vis, et {{ui:pipeClamp.screwSize}} choisit le perçage, le lamage et le logement d'écrou de M3 à M8.
+- {{ui:pipeClamp.sinkHead}} et {{ui:pipeClamp.nutPocket}} peuvent être désactivés séparément pour un trou simple.
+- {{ui:pipeClamp.parts}} bascule entre {{ui:pipeClamp.onePiece}} et {{ui:pipeClamp.twoHalves}}.
+
+La ligne sous {{ui:pipeClamp.parts}} indique la vis (ISO 4762) et l'écrou à acheter.

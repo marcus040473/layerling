@@ -343,6 +343,7 @@ Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja 
 - {{ui:archPart.width}} ja {{ui:archPart.height}} rakentavat osan uudelleen siinä koossa, joten kaaret ja tiilet säilyttävät muotonsa. Kahvoista vetäminen vain venyttää sitä.
 - Alla olevat rivit näyttävät, mitä tässä osassa on: {{ui:archPart.relief}}, sen jako (ikkunapuitteet, peilit, laudat), {{ui:archPart.arch}}, kattolyhdyn {{ui:archPart.roofAngle}}, kyltin {{ui:archPart.text}}, savugeneraattoria varten {{ui:archPart.hollow}} ja {{ui:archPart.smokeDia}} sekä {{ui:archPart.openPanes}}, jotta voit asettaa kirkkaan kalvon paikalleen takaa.
 - {{ui:archPart.bevel}}: ikkunalaudat ja listat ovat alta viistoja, joten osa tulostuu ilman tukia.
+- {{ui:archPart.barWidth}} (puitteelliset ikkunat ja ovet): kuinka leveitä puitteet ovat. Ilman omaa arvoa ne seuraavat kokoa ja ohenevat pienessä ikkunassa. 0,4 mm:n suuttimelle aseta 0,8–1 mm, niin ne tulostuvat 12 × 8 mm:n ikkunassakin. Pienennä ikkunaa kentillä {{ui:archPart.width}} ja {{ui:archPart.height}}: kehyksestä vetäminen venyttää myös puitteita.
 - {{ui:archPart.textBothSides}} (riippukyltit): teksti on kyltin molemmilla puolilla ja luettavissa kadun kummastakin suunnasta. Kyltti tulostuu silti kyljellään ilman tukia.
 
 Uusi osa makaa selällään, sillä puolella, joka liimataan kiinni: niin se myös tulostuu parhaiten. Vie se seinän päälle, niin se asettuu seinälle pystyyn, kuten jokainen uusi muoto asettuu osoittimen alla olevalle pinnalle; jo olemassa olevan osan viet sinne näppäimellä [[C]]. Kattolyhty asettuu samalla tavalla viistolle katolle. Riippuva kyltti ja savupiippu tarjoavat kohdassa {{ui:archPart.pose}} myös vaihtoehdon {{ui:archPart.posePrint}}.
@@ -361,3 +362,25 @@ Aseta osat ensin ja anna sitten seinälle sen pintakuviointi: tiilet, kivet, lau
 4. Jos haluat valon talon sisälle, aseta {{ui:archPart.wall}} seinän paksuiseksi (tässä 4 mm) ja napsauta {{ui:archPart.addCutout}}. Valitse seinä ja aukko ja napsauta {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nyt seinässä on aukko ikkunalasien takana.
 5. Valitse seinä, avaa {{ui:inspector.surfaceTexture}} ja valitse {{ui:surfaceTexture.bricks}}. Tiilet päättyvät ikkunan ympärille, ja ikkunalle jää sileä alusta, johon se liimataan.
 6. Tulosta ikkuna selällään, niin kuin uusi osa makaa, ja liimaa se alustalleen. Tai tulosta se seinän kanssa niin, että seinä makaa selällään: viistot ikkunalaudat eivät tarvitse tukia.
+
+### Ikkunankehys
+
+{{ui:shape.windowFrame}} on litteä kehys, jossa on samankokoiset aukot millimetrin tarkkuudella: konttorin ikkuna N-mittakaavassa, rivi tehtaan ikkunoita, ruudutettu ikkuna. Löydät sen kohdasta {{ui:library.section.architecture}}. {{ui:prop.width}} ja {{ui:windowFrame.windowHeight}} ovat ikkunan ulkomitat, {{ui:windowFrame.depth}} sen paksuus. Se makaa selällään, niin kuin se tulostetaan.
+
+- {{ui:windowFrame.columns}} ja {{ui:windowFrame.rows}}: 3 ja 1 ovat kolme aukkoa vierekkäin, 1 ja 3 kolme aukkoa päällekkäin, 2 ja 3 kuusiruutuinen ikkuna.
+- {{ui:windowFrame.border}} on leveys aukkojen ympärillä, {{ui:windowFrame.divider}} niiden välisten puitteiden leveys.
+
+Aukot jakavat sen, mitä jää, ja ovat kaikki samankokoisia. Rivi kohdan {{ui:windowFrame.divider}} alla kertoo jokaisen aukon vapaan mitan. Jos luvut eivät jätä tilaa, se kertoo, montako aukkoa mahtuu, ja kehys pysyy umpinaisena, kunnes ne mahtuvat. Se varoittaa myös, kun reuna tai puite on alle 0,4 mm, yhden tavallisen suuttimen viivan paksuinen. Reuna ja puitteet pitävät leveytensä, kun muutat kokoa myöhemmin, kirjoittamalla tai kahvoilla.
+
+Esimerkki: 18 × 8 mm, 3 aukkoa vierekkäin, 1 mm reuna ja 0,8 mm välipuitteet antavat 4,8 × 6 mm:n aukot.
+
+### Putkikiinnike
+
+{{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ja {{ui:pipeClamp.wall}} määrittävät renkaan; {{ui:pipeClamp.widthAlongPipe}} on korkeus.
+- {{ui:pipeClamp.gap}} on rako, jonka ruuvi kiristää, ja {{ui:pipeClamp.screwSize}} valitsee reiän, upotuksen ja mutteritaskun koosta M3–M8.
+- {{ui:pipeClamp.sinkHead}} ja {{ui:pipeClamp.nutPocket}} voidaan poistaa käytöstä erikseen.
+- {{ui:pipeClamp.parts}} vaihtaa tilojen {{ui:pipeClamp.onePiece}} ja {{ui:pipeClamp.twoHalves}} välillä.
+
+Rivi kohdan {{ui:pipeClamp.parts}} alla kertoo sopivan ruuvin (ISO 4762) ja mutterin.

@@ -339,6 +339,7 @@ Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro mode
 - {{ui:archPart.width}} a {{ui:archPart.height}} postaví díl znovu v této velikosti, takže oblouky a cihly si zachovají tvar. Tažení za úchyty ho jen roztáhne.
 - Řádky pod tím ukazují, co tento díl má: {{ui:archPart.relief}}, jeho dělení (příčky, kazety, prkna), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} u vikýře, {{ui:archPart.text}} u štítu, {{ui:archPart.hollow}} s {{ui:archPart.smokeDia}} pro vyvíječ kouře a {{ui:archPart.openPanes}} pro vložení průhledné fólie zezadu.
 - {{ui:archPart.bevel}}: parapety a římsy jsou zespodu zkosené, takže se díl tiskne bez podpor.
+- {{ui:archPart.barWidth}} (okna a dveře s příčkami): jak široké jsou příčky. Bez vlastní hodnoty se řídí velikostí a na malém okně jsou tenké. Pro trysku 0,4 mm nastav 0,8 až 1 mm, pak se vytisknou i na okně 12 × 8 mm. Zmenšuj okno pomocí {{ui:archPart.width}} a {{ui:archPart.height}}: tažení za rámeček natáhne i příčky.
 - {{ui:archPart.textBothSides}} (vývěsní štíty): text je na obou stranách desky a je čitelný z obou směrů ulice. Štít se stále tiskne naplocho na boku bez podpor.
 
 Nový díl leží na zádech, na straně, která se lepí: tak se také nejlépe tiskne. Přejeď s ním nad stěnu a postaví se na ni svisle, tak jako každý nový tvar přistane na ploše pod ukazatelem; díl, který už máš, tam přesuneš klávesou [[C]]. Vikýř přistane stejně na šikmé střeše. Vývěsní štít a komín nabízejí v poli {{ui:archPart.pose}} také {{ui:archPart.posePrint}}.
@@ -357,3 +358,25 @@ Nejdřív rozmísti díly, potom dej stěně texturu povrchu: cihly, kameny, prk
 4. Pro světlo uvnitř domu nastav {{ui:archPart.wall}} na tloušťku stěny (tady 4 mm) a klikni na {{ui:archPart.addCutout}}. Vyber stěnu a výřez a klikni na {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): stěna teď má otvor za skly.
 5. Vyber stěnu, otevři {{ui:inspector.surfaceTexture}} a zvol {{ui:surfaceTexture.bricks}}. Cihly končí kolem okna a okno si ponechá hladké lůžko k přilepení.
 6. Vytiskni okno na zádech, tak jak leží nový díl, a přilep ho na jeho lůžko. Nebo ho vytiskni se stěnou, která přitom leží na zádech: šikmé parapety nepotřebují podpory.
+
+### Okenní rám
+
+{{ui:shape.windowFrame}} je plochý rám s otvory stejné velikosti, na milimetr přesně: kancelářské okno ve velikosti N, řada továrních oken, okno s příčkami. Najdeš ho v {{ui:library.section.architecture}}. {{ui:prop.width}} a {{ui:windowFrame.windowHeight}} jsou vnější rozměry okna, {{ui:windowFrame.depth}} jeho tloušťka. Leží na zádech, tak jak se tiskne.
+
+- {{ui:windowFrame.columns}} a {{ui:windowFrame.rows}}: 3 a 1 jsou tři otvory vedle sebe, 1 a 3 tři otvory nad sebou, 2 a 3 okno se šesti tabulkami.
+- {{ui:windowFrame.border}} je šířka kolem otvorů, {{ui:windowFrame.divider}} šířka příček mezi nimi.
+
+Otvory si dělí, co zbývá, a jsou všechny stejně velké. Řádek pod {{ui:windowFrame.divider}} udává světlost každého otvoru. Když čísla nenechají místo, řekne, kolik otvorů se vejde, a rám zůstane plný, dokud se nevejdou. Varuje také, když je okraj nebo příčka tenčí než 0,4 mm, jedna linka běžné trysky. Okraj a příčky si šířku ponechají, když později změníš velikost, zadáním nebo úchyty.
+
+Příklad: 18 × 8 mm se 3 otvory vedle sebe, okrajem 1 mm a příčkami 0,8 mm dává otvory 4,8 × 6 mm.
+
+### Trubková objímka
+
+{{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdeš ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} a {{ui:pipeClamp.wall}} určují prstenec; {{ui:pipeClamp.widthAlongPipe}} je výška rámečku.
+- {{ui:pipeClamp.gap}} je mezera, kterou šroub stahuje, a {{ui:pipeClamp.screwSize}} volí rozměry otvoru, zapuštění hlavy a kapsy na matici od M3 do M8.
+- {{ui:pipeClamp.sinkHead}} a {{ui:pipeClamp.nutPocket}} lze vypnout a nechat na dané straně hladký průchozí otvor.
+- {{ui:pipeClamp.parts}} přepíná mezi {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}.
+
+Řádek pod {{ui:pipeClamp.parts}} uvádí vhodný šroub (ISO 4762) a matici.

@@ -5,6 +5,7 @@ import type { ThreadDriveOutline } from "@/lib/threadGeometry";
 import type { ScrewBossFields } from "@/lib/screwBoss";
 import type { SnapFitFields } from "@/lib/snapFit";
 import type { RibFields } from "@/lib/rib";
+import type { PipeClampFields } from "@/lib/pipeClamp";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
 export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "deleteFace" | "offset";
@@ -400,6 +401,7 @@ export type CadModifierGridfinityPart = {
   gridfinityLargePlate?: boolean;
   gridfinitySwallowtail?: boolean;
   gridfinitySwallowtailCorners?: boolean;
+  gridfinityTrayRim?: boolean;
   gridfinityClipNotches?: boolean;
   gridfinityHalfCells?: boolean;
   gridfinityPuzzle?: boolean;
@@ -484,6 +486,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "screwBoss"; fields: ScrewBossFields }
   | { kind: "snapFit"; fields: SnapFitFields }
   | { kind: "rib"; fields: RibFields }
+  | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {
   transform?: number[];
   expected?: { bounds: number[]; volume: number };

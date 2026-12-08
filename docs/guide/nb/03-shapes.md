@@ -343,6 +343,7 @@ Dører, vinduer, butikkfasader, arker, skorsteiner, gargoyler og skilt til et mo
 - {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen på nytt i den størrelsen, så buer og murstein beholder formen. Å dra i håndtakene strekker den bare.
 - Radene under viser hva akkurat denne delen har: {{ui:archPart.relief}}, inndelingen (sprosser, speil, bord), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en ark, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} for en røykgenerator, og {{ui:archPart.openPanes}} for å sette inn klar folie bakfra.
 - {{ui:archPart.bevel}}: vinduskarmer og gesimser er skrå på undersiden, så delen skrives ut uten støtte.
+- {{ui:archPart.barWidth}} (vinduer og dører med sprosser): hvor brede sprossene er. Uten egen verdi følger de størrelsen og blir tynne på et lite vindu. For en 0,4 mm dyse setter du 0,8 til 1 mm, så kan de skrives ut selv på et vindu på 12 × 8 mm. Gjør vinduet mindre med {{ui:archPart.width}} og {{ui:archPart.height}}: å dra i rammen strekker også sprossene.
 - {{ui:archPart.textBothSides}} (hengeskilt): teksten står på begge sider av skiltet og kan leses fra begge retninger i gaten. Skiltet skrives fortsatt ut flatt på siden uten støtte.
 
 En ny del ligger på ryggen, på siden som limes på: slik skrives den også best ut. Før den over en vegg, så lander den oppreist på veggen, slik hver ny form lander på flaten under pekeren; en del du allerede har, flytter du dit med [[C]]. En ark lander på samme måte på et skrått tak. Et hengeskilt og en skorstein tilbyr også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
@@ -361,3 +362,25 @@ Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein
 4. For en lampe inne i huset setter du {{ui:archPart.wall}} til veggens tykkelse (her 4 mm) og klikker på {{ui:archPart.addCutout}}. Velg veggen og utskjæringen, og klikk på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nå har veggen åpningen bak rutene.
 5. Velg veggen, åpne {{ui:inspector.surfaceTexture}} og velg {{ui:surfaceTexture.bricks}}. Mursteinene stopper rundt vinduet, og det beholder et glatt leie å limes på.
 6. Skriv ut vinduet på ryggen, slik en ny del ligger, og lim det på leiet sitt. Eller skriv det ut sammen med veggen, mens veggen ligger på ryggen: de skrå vinduskarmene trenger ingen støtte.
+
+### En vindusramme
+
+{{ui:shape.windowFrame}} er en flat ramme med like store åpninger, målt på millimeteren: et kontorvindu i skala N, en rekke fabrikkvinduer, et vindu med sprosser. Du finner den under {{ui:library.section.architecture}}. {{ui:prop.width}} og {{ui:windowFrame.windowHeight}} er vinduets yttermål, {{ui:windowFrame.depth}} tykkelsen. Den ligger på ryggen, slik den skrives ut.
+
+- {{ui:windowFrame.columns}} og {{ui:windowFrame.rows}}: 3 og 1 er tre åpninger side om side, 1 og 3 tre åpninger over hverandre, 2 og 3 et vindu med seks ruter.
+- {{ui:windowFrame.border}} er bredden rundt åpningene, {{ui:windowFrame.divider}} bredden på sprossene mellom dem.
+
+Åpningene deler det som er igjen og er like store. Linjen under {{ui:windowFrame.divider}} viser lysåpningen for hver åpning. Er det ikke plass, sier den hvor mange åpninger som får plass, og rammen forblir lukket til de får plass. Den advarer også når en kant eller sprosse er tynnere enn 0,4 mm, én linje fra en vanlig dyse. Kant og sprosser beholder bredden når du endrer størrelsen senere, skrevet inn eller med håndtakene.
+
+Eksempel: 18 × 8 mm med 3 åpninger side om side, 1 mm kant og 0,8 mm sprosser gir åpninger på 4,8 × 6 mm.
+
+### Rørklemme
+
+{{ui:shape.pipeClamp}} omslutter et rør eller en stang og strammes med skrue og mutter. Du finner den under {{ui:library.section.connections}}. Den ligger flatt slik den printes, med røret loddrett og skruen vannrett.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} og {{ui:pipeClamp.wall}} bestemmer ringen; {{ui:pipeClamp.widthAlongPipe}} er boksens høyde.
+- {{ui:pipeClamp.gap}} er spalten skruen lukker, og {{ui:pipeClamp.screwSize}} velger hull, forsenkning og mutterlomme fra M3 til M8.
+- {{ui:pipeClamp.sinkHead}} og {{ui:pipeClamp.nutPocket}} kan slås av hver for seg.
+- {{ui:pipeClamp.parts}} bytter mellom {{ui:pipeClamp.onePiece}} og {{ui:pipeClamp.twoHalves}}.
+
+Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og mutter som passer.

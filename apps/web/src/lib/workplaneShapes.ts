@@ -1,4 +1,5 @@
-import { SKADIS_RAIL_PEG_DIAMETER, SKADIS_RAIL_PEG_HEIGHT } from "@/lib/skadisGeometry";
+import { skadisFixedSize } from "@/lib/skadisGeometry";
+import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
@@ -161,7 +162,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * haben feste Masse fuer Einsatz, Haken und Fuss. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "patties", "skadis"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -620,7 +621,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> | null | undefined) {
-  return shape?.kind === "skadis" && shape.skadisPart === "railPeg";
+  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap");
 }
 
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
@@ -661,12 +662,20 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     Object.assign(next, footprint);
     next.size = resizedShapeSize(footprint.width, footprint.depth);
   }
-  // The Wall-System's Slot Peg has one size, the slots' own, whatever asks for another.
-  if (hasFixedSize(shape)) {
-    Object.assign(next, { width: SKADIS_RAIL_PEG_DIAMETER, depth: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT, size: SKADIS_RAIL_PEG_DIAMETER });
-  }
+  // The Wall-System's Slot Peg and openGrid Snap have one size each, whatever asks for another, and an openGrid Board
+  // is as large as its whole cells and as thick as its kind (Discussion #2492).
+  const fixedSize = shape.kind === "skadis" ? skadisFixedSize(next) : null;
+  if (fixedSize) Object.assign(next, { ...fixedSize, size: resizedShapeSize(fixedSize.width, fixedSize.depth) });
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));
+  // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.
+  if (shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const clamp = pipeClampPlan(next);
+    next.width = clamp.width;
+    next.depth = clamp.depth;
+    next.height = clamp.height;
+    next.size = resizedShapeSize(clamp.width, clamp.depth);
+  }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
   // creation, edit and project load runs through canonicalizeShape.
@@ -965,6 +974,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityClipCount === b.gridfinityClipCount &&
     a.gridfinitySwallowtailClearance === b.gridfinitySwallowtailClearance &&
     a.gridfinitySwallowtailCorners === b.gridfinitySwallowtailCorners &&
+    a.gridfinityTrayRim === b.gridfinityTrayRim &&
     a.gridfinityLabelBack === b.gridfinityLabelBack &&
     a.gridfinityLabelFront === b.gridfinityLabelFront &&
     a.gridfinityLabelLeft === b.gridfinityLabelLeft &&
@@ -1053,6 +1063,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisNotchRight === b.skadisNotchRight &&
     a.skadisNotchWidth === b.skadisNotchWidth &&
     a.skadisNotchDepth === b.skadisNotchDepth &&
+    a.skadisSlotChamfer === b.skadisSlotChamfer &&
+    a.skadisSplitBed === b.skadisSplitBed &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
     a.loftBottomOutline === b.loftBottomOutline &&
@@ -1087,6 +1099,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartLightHole === b.archPartLightHole &&
     a.archPartHollow === b.archPartHollow &&
     a.archPartSmokeDia === b.archPartSmokeDia &&
+    a.archPartBarWidth === b.archPartBarWidth &&
     a.archPartText === b.archPartText &&
     a.archPartTextBothSides === b.archPartTextBothSides &&
     a.archPartRoofAngle === b.archPartRoofAngle &&
@@ -1097,6 +1110,18 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartCutout === b.archPartCutout &&
     a.archPartSmoothTexture === b.archPartSmoothTexture &&
     pictureFrameSettingsEqual(a.pictureFrame, b.pictureFrame) &&
+    a.windowFrameColumns === b.windowFrameColumns &&
+    a.windowFrameRows === b.windowFrameRows &&
+    a.windowFrameBorder === b.windowFrameBorder &&
+    a.windowFrameDivider === b.windowFrameDivider &&
+    a.pipeClampDiameter === b.pipeClampDiameter &&
+    a.pipeClampPlay === b.pipeClampPlay &&
+    a.pipeClampWall === b.pipeClampWall &&
+    a.pipeClampGap === b.pipeClampGap &&
+    a.pipeClampScrewSize === b.pipeClampScrewSize &&
+    a.pipeClampSinkHead === b.pipeClampSinkHead &&
+    a.pipeClampNutPocket === b.pipeClampNutPocket &&
+    a.pipeClampParts === b.pipeClampParts &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

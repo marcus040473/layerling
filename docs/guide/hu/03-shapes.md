@@ -343,6 +343,7 @@ Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek 
 - Az {{ui:archPart.width}} és a {{ui:archPart.height}} újraépíti az elemet abban a méretben, így az ívek és a téglák megtartják alakjukat. A fogantyúk húzása csak megnyújtja.
 - Az alatta lévő sorok azt mutatják, mi van ennél az elemnél: {{ui:archPart.relief}}, a felosztása (osztók, betétek, deszkák), {{ui:archPart.arch}}, tetőablaknál {{ui:archPart.roofAngle}}, cégérnél {{ui:archPart.text}}, füstgenerátorhoz {{ui:archPart.hollow}} és {{ui:archPart.smokeDia}}, valamint {{ui:archPart.openPanes}}, hogy hátulról átlátszó fóliát tehess bele.
 - {{ui:archPart.bevel}}: az ablakpárkányok és a párkányok alul ferdék, így az elem támasz nélkül nyomtatható.
+- {{ui:archPart.barWidth}} (osztólécekkel rendelkező ablakok és ajtók): milyen szélesek a lécek. Saját érték nélkül a mérethez igazodnak, és kis ablakon vékonyak lesznek. 0,4 mm-es fúvókához állíts 0,8–1 mm-t, így egy 12 × 8 mm-es ablakon is kinyomtathatók. Az ablakot a {{ui:archPart.width}} és a {{ui:archPart.height}} mezővel kicsinyítsd: a keret húzása a léceket is megnyújtja.
 - {{ui:archPart.textBothSides}} (cégérek): a szöveg a tábla mindkét oldalán ott van, az utca mindkét irányából olvasható. A cégér továbbra is az oldalán fekve, támasz nélkül nyomtatható.
 
 Egy új elem a hátán fekszik, azon az oldalon, amelyet felragasztasz: így nyomtatható a legjobban is. Vidd egy fal fölé, és függőlegesen áll rá a falra, ahogy minden új alakzat a mutató alatti felületre kerül; egy meglévő elemet a [[C]] billentyűvel viszel oda. A tetőablak ugyanígy kerül a ferde tetőre. A függő cégér és a kémény a {{ui:archPart.pose}} mezőben {{ui:archPart.posePrint}} lehetőséget is kínál.
@@ -361,3 +362,25 @@ A {{ui:archPart.addCutout}} az elem mellé teszi lyukként azt a nyílást, amel
 4. Ha lámpát szeretnél a házba, állítsd a {{ui:archPart.wall}} értékét a fal vastagságára (itt 4 mm), és kattints a {{ui:archPart.addCutout}} gombra. Jelöld ki a falat és a kivágást, és kattints a {{ui:editor.tool.group}} gombra ([[Ctrl]]+[[G]]): a falban most ott a nyílás az üvegek mögött.
 5. Jelöld ki a falat, nyisd meg a {{ui:inspector.surfaceTexture}} kártyát, és válaszd a {{ui:surfaceTexture.bricks}} mintát. A téglák az ablak körül véget érnek, és az ablak megtart egy sima ágyat, amelyre felragaszthatod.
 6. Nyomtasd ki az ablakot a hátán fekve, ahogy egy új elem fekszik, és ragaszd fel az ágyára. Vagy nyomtasd ki a fallal együtt, a falat a hátára fektetve: a ferde ablakpárkányokhoz nem kell támasz.
+
+### Ablakkeret
+
+A {{ui:shape.windowFrame}} lapos keret egyforma nyílásokkal, milliméterre pontosan: irodaablak N méretarányban, gyári ablakok sora, osztott ablak. A {{ui:library.section.architecture}} alatt találod. A {{ui:prop.width}} és az {{ui:windowFrame.windowHeight}} az ablak külső mérete, a {{ui:windowFrame.depth}} a vastagsága. A hátán fekszik, ahogy nyomtatódik.
+
+- {{ui:windowFrame.columns}} és {{ui:windowFrame.rows}}: 3 és 1 három nyílás egymás mellett, 1 és 3 három nyílás egymás alatt, 2 és 3 hatüveges ablak.
+- A {{ui:windowFrame.border}} a nyílások körüli szélesség, az {{ui:windowFrame.divider}} a köztük lévő lécek szélessége.
+
+A nyílások elosztják, ami marad, és mind egyforma méretűek. A {{ui:windowFrame.divider}} alatti sor megadja minden nyílás szabad méretét. Ha a számok nem hagynak helyet, megmondja, hány nyílás fér el, és a keret zárt marad, amíg el nem férnek. Figyelmeztet akkor is, ha egy szegély vagy léc vékonyabb 0,4 mm-nél, egy szokásos fúvóka egy vonalánál. A szegély és a lécek megtartják szélességüket, ha később módosítod a méretet, beírva vagy a fogantyúkkal.
+
+Példa: 18 × 8 mm, 3 nyílás egymás mellett, 1 mm szegély és 0,8 mm osztók 4,8 × 6 mm-es nyílásokat adnak.
+
+### Csőbilincs
+
+A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.
+
+- A {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} és {{ui:pipeClamp.wall}} adja meg a gyűrűt; a {{ui:pipeClamp.widthAlongPipe}} a doboz magassága.
+- A {{ui:pipeClamp.gap}} a rés, amelyet a csavar összehúz, a {{ui:pipeClamp.screwSize}} pedig M3-tól M8-ig választja ki a furatot, süllyesztést és anyafészket.
+- A {{ui:pipeClamp.sinkHead}} és a {{ui:pipeClamp.nutPocket}} külön kikapcsolható.
+- A {{ui:pipeClamp.parts}} a {{ui:pipeClamp.onePiece}} és a {{ui:pipeClamp.twoHalves}} között vált.
+
+A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és anyát vegyél.

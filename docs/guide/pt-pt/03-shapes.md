@@ -343,6 +343,7 @@ Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma c
 - {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, por isso os arcos e os tijolos mantêm a forma. Puxar as pegas apenas a estica.
 - As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, as suas divisões (pinázios, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma trapeira, {{ui:archPart.text}} para uma tabuleta, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumo, e {{ui:archPart.openPanes}} para colocar película transparente por trás.
 - {{ui:archPart.bevel}}: os peitoris e as cornijas são inclinados por baixo, por isso a peça imprime sem suportes.
+- {{ui:archPart.barWidth}} (janelas e portas com caixilhos): a largura dos caixilhos. Sem um valor próprio, seguem o tamanho e ficam finos numa janela pequena. Para um bico de 0,4 mm, define 0,8 a 1 mm, e imprimem mesmo numa janela de 12 × 8 mm. Diminui a janela com {{ui:archPart.width}} e {{ui:archPart.height}}: puxar a caixa também estica os caixilhos.
 - {{ui:archPart.textBothSides}} (tabuletas suspensas): o texto fica nos dois lados da tabuleta e lê-se de ambos os sentidos da rua. A tabuleta continua a imprimir deitada de lado sem suportes.
 
 Uma peça nova está deitada de costas, sobre o lado que se cola: é também assim que imprime melhor. Passa-a por cima de uma parede e ela pousa de pé na parede, tal como qualquer forma nova pousa na face por baixo do ponteiro; uma peça que já tens vai para lá com [[C]]. Uma trapeira pousa da mesma forma num telhado inclinado. Uma tabuleta suspensa e uma chaminé também oferecem {{ui:archPart.posePrint}} em {{ui:archPart.pose}}.
@@ -361,3 +362,25 @@ Coloca primeiro as peças e depois dá à parede a sua textura de superfície: t
 4. Para uma luz dentro da casa, define {{ui:archPart.wall}} com a espessura da parede (aqui 4 mm) e clica em {{ui:archPart.addCutout}}. Seleciona a parede e o recorte e clica em {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): agora a parede tem a abertura atrás dos vidros.
 5. Seleciona a parede, abre {{ui:inspector.surfaceTexture}} e escolhe {{ui:surfaceTexture.bricks}}. Os tijolos param à volta da janela, e esta mantém uma base lisa onde ser colada.
 6. Imprime a janela deitada de costas, como fica uma peça nova, e cola-a na sua base. Ou imprime-a juntamente com a parede, com a parede deitada de costas: os peitoris inclinados não precisam de suportes.
+
+### Um caixilho de janela
+
+{{ui:shape.windowFrame}} é um caixilho plano com vãos do mesmo tamanho, ao milímetro: uma janela de escritório à escala N, uma fila de janelas de fábrica, uma janela com pinázios. Está em {{ui:library.section.architecture}}. {{ui:prop.width}} e {{ui:windowFrame.windowHeight}} são a medida exterior da janela, {{ui:windowFrame.depth}} a espessura. Fica deitado de costas, tal como é impresso.
+
+- {{ui:windowFrame.columns}} e {{ui:windowFrame.rows}}: 3 e 1 são três vãos lado a lado, 1 e 3 três vãos uns sobre os outros, 2 e 3 uma janela de seis vidros.
+- {{ui:windowFrame.border}} é a largura à volta dos vãos, {{ui:windowFrame.divider}} a das barras entre eles.
+
+Os vãos repartem o que sobra e têm todos o mesmo tamanho. A linha sob {{ui:windowFrame.divider}} indica a medida livre de cada vão. Se os números não deixam espaço, indica quantos vãos cabem, e o caixilho fica fechado até caberem. Também avisa quando um rebordo ou barra tem menos de 0,4 mm, uma linha de um bico comum. Rebordo e barras mantêm a largura quando muda o tamanho mais tarde, escrito ou com as pegas.
+
+Exemplo: 18 × 8 mm com 3 vãos lado a lado, rebordo de 1 mm e divisórias de 0,8 mm dão vãos de 4,8 × 6 mm.
+
+### Abraçadeira de tubo
+
+{{ui:shape.pipeClamp}} envolve um tubo ou vareta e aperta com parafuso e porca. Encontra-se em {{ui:library.section.connections}}. Fica deitada tal como imprime, com o eixo do tubo vertical e o parafuso horizontal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} e {{ui:pipeClamp.wall}} definem o anel; {{ui:pipeClamp.widthAlongPipe}} é a altura da caixa.
+- {{ui:pipeClamp.gap}} é a fenda que o parafuso fecha, e {{ui:pipeClamp.screwSize}} escolhe o furo, o rebaixo e o alojamento da porca de M3 a M8.
+- {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} podem ser desligados separadamente.
+- {{ui:pipeClamp.parts}} alterna entre {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}.
+
+A linha por baixo de {{ui:pipeClamp.parts}} indica o parafuso (ISO 4762) e a porca a comprar.

@@ -343,6 +343,7 @@ Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o cas
 - {{ui:archPart.width}} și {{ui:archPart.height}} reconstruiesc elementul la acea mărime, așa că arcele și cărămizile își păstrează forma. Tragerea de mânere doar îl întinde.
 - Rândurile de dedesubt arată ce are acest element: {{ui:archPart.relief}}, împărțirea lui (șprosuri, panouri, scânduri), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pentru o lucarnă, {{ui:archPart.text}} pentru o firmă, {{ui:archPart.hollow}} cu {{ui:archPart.smokeDia}} pentru un generator de fum și {{ui:archPart.openPanes}} pentru a pune folie transparentă din spate.
 - {{ui:archPart.bevel}}: glafurile și cornișele sunt înclinate dedesubt, așa că elementul se printează fără suporturi.
+- {{ui:archPart.barWidth}} (ferestre și uși cu șprosuri): cât de late sunt șprosurile. Fără o valoare proprie urmează mărimea și devin subțiri la o fereastră mică. Pentru o duză de 0,4 mm pune 0,8 până la 1 mm, și se imprimă chiar și la o fereastră de 12 × 8 mm. Micșorează fereastra cu {{ui:archPart.width}} și {{ui:archPart.height}}: tragerea de cadru întinde și șprosurile.
 - {{ui:archPart.textBothSides}} (firme suspendate): textul apare pe ambele fețe ale plăcii și se citește din ambele direcții ale străzii. Firma se imprimă în continuare culcată pe o parte, fără suporturi.
 
 Un element nou stă culcat pe spate, pe partea care se lipește: așa se și printează cel mai bine. Mută-l peste un perete și se așază vertical pe perete, așa cum orice formă nouă se așază pe fața de sub cursor; un element pe care îl ai deja ajunge acolo cu [[C]]. O lucarnă se așază la fel pe un acoperiș înclinat. O firmă suspendată și un coș de fum oferă și {{ui:archPart.posePrint}} sub {{ui:archPart.pose}}.
@@ -361,3 +362,25 @@ Așază întâi elementele, apoi dă-i peretelui textura de suprafață: cărăm
 4. Pentru o lumină în casă, setează {{ui:archPart.wall}} la grosimea peretelui (aici 4 mm) și fă clic pe {{ui:archPart.addCutout}}. Selectează peretele și decupajul și fă clic pe {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): acum peretele are deschiderea din spatele geamurilor.
 5. Selectează peretele, deschide {{ui:inspector.surfaceTexture}} și alege {{ui:surfaceTexture.bricks}}. Cărămizile se opresc în jurul ferestrei, iar ea păstrează un pat neted pe care să fie lipită.
 6. Printează fereastra culcată pe spate, așa cum stă un element nou, și lipește-o pe patul ei. Sau printeaz-o împreună cu peretele, cu peretele culcat pe spate: glafurile înclinate nu au nevoie de suporturi.
+
+### O ramă de fereastră
+
+{{ui:shape.windowFrame}} este o ramă plată cu ochiuri de aceeași mărime, la milimetru: o fereastră de birou la scara N, un șir de ferestre de fabrică, o fereastră cu șprosuri. O găsești la {{ui:library.section.architecture}}. {{ui:prop.width}} și {{ui:windowFrame.windowHeight}} sunt dimensiunile exterioare ale ferestrei, {{ui:windowFrame.depth}} grosimea ei. Stă culcată pe spate, așa cum se imprimă.
+
+- {{ui:windowFrame.columns}} și {{ui:windowFrame.rows}}: 3 și 1 sunt trei ochiuri unul lângă altul, 1 și 3 trei ochiuri unul peste altul, 2 și 3 o fereastră cu șase geamuri.
+- {{ui:windowFrame.border}} este lățimea din jurul ochiurilor, {{ui:windowFrame.divider}} lățimea barelor dintre ele.
+
+Ochiurile își împart ce rămâne și sunt toate la fel de mari. Rândul de sub {{ui:windowFrame.divider}} dă lumina fiecărui ochi. Când numerele nu lasă loc, spune câte ochiuri încap, iar rama rămâne plină până când încap. Avertizează și când o margine sau o bară e mai subțire de 0,4 mm, o linie a unei duze obișnuite. Marginea și barele își păstrează lățimea când schimbi mărimea mai târziu, tastând sau cu mânerele.
+
+Exemplu: 18 × 8 mm cu 3 ochiuri unul lângă altul, o margine de 1 mm și montanți de 0,8 mm dau ochiuri de 4,8 × 6 mm.
+
+### Colier de țeavă
+
+{{ui:shape.pipeClamp}} cuprinde o țeavă sau o tijă și se strânge cu șurub și piuliță. Îl găsești la {{ui:library.section.connections}}. Stă culcat așa cum se imprimă, cu axa țevii verticală și șurubul orizontal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} și {{ui:pipeClamp.wall}} stabilesc inelul; {{ui:pipeClamp.widthAlongPipe}} este înălțimea.
+- {{ui:pipeClamp.gap}} este fanta strânsă de șurub, iar {{ui:pipeClamp.screwSize}} alege gaura, adâncitura și locașul piuliței de la M3 la M8.
+- {{ui:pipeClamp.sinkHead}} și {{ui:pipeClamp.nutPocket}} pot fi oprite separat.
+- {{ui:pipeClamp.parts}} comută între {{ui:pipeClamp.onePiece}} și {{ui:pipeClamp.twoHalves}}.
+
+Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuliță să cumperi.

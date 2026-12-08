@@ -106,7 +106,7 @@ Innstillingen {{ui:shell.shelfSlope}} lar undersiden av hyllekanten falle i 45°
 
 En boks som i stedet er åpen foran, tar også imot hyllekanter, som en bokhylle eller et dukkehus: med én side som eneste åpne side, eller to motstående sider åpne, og toppen lukket. Hyllekantene løper da langs veggene som står igjen og ender i flukt med den åpne siden, og platene skyves vannrett inn derfra. Derfor beholder hver hyllekant full bredde, og {{ui:shell.shelfCount}} går opp til 20. Hver hyllekant må ligge minst 1 mm under innsiden av toppen.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Resultatet: et skall med 3 mm vegg, åpent øverst.](shot:hollow-result)
 
@@ -239,7 +239,7 @@ Under {{ui:mold.mix}} forteller vinduet hva du skal gjøre klart til støpingen,
 
 Verktøyet {{ui:editor.tool.cableChannel}} legger en rund tunnel gjennom et legeme for en kabel eller en LED-ledning, fra der den går inn til der den kommer ut, og finner veien selv. Velg legemet og klikk på {{ui:editor.tool.cableChannel}}, og klikk deretter på legemet der kabelen går inn ({{ui:cable.entry}}) og der den kommer ut ({{ui:cable.exit}}). Banen starter og slutter rett, vinkelrett på overflaten, går rett der det går og bøyer der den må, aldri krappere enn {{ui:cable.minBend}}, og holder seg så langt fra utsiden som mulig, aldri nærmere enn {{ui:cable.minWall}}. En kabel lar seg dytte gjennom en bøy på omtrent fem ganger diameteren sin; {{ui:cable.diameter}} er selve kanalens diameter. Et eget hull som når inn i legemet, for eksempel et hull til en aksel som ennå ikke er gruppert med det, teller også: kanalen går rundt det med veggen sin og ikke gjennom det.
 
-Mens panelet er åpent, vises legemet gjennomsiktig, med kanalen inni og et merke i hver ende. Panelet sier hvor lang kanalen er, den krappeste bøyen og den tynneste veggen, og viser dette i rødt når en bøy eller veggen måtte være mindre enn ønsket; da hjelper en lavere verdi for {{ui:cable.minBend}} eller en annen inngang eller utgang. Knappen {{ui:cable.pickAgain}} flytter en ende. {{ui:cable.apply}} skjærer kanalen inn: den blir et {{ui:shape.bentTube}} som et hull, gruppert med legemet, slik at legemet forblir eksakt, og etter at gruppen er delt opp, kan røret fortsatt endres. Et bøyd rør har høyst elleve bøyer; en bane som trenger flere, krever en annen inngang eller utgang.
+Mens panelet er åpent, vises legemet gjennomsiktig, med kanalen inni og et merke i hver ende. Panelet sier hvor lang kanalen er, den krappeste bøyen og den tynneste veggen, og viser dette i rødt når en bøy eller veggen måtte være mindre enn ønsket; da hjelper en lavere verdi for {{ui:cable.minBend}} eller en annen inngang eller utgang. Knappen {{ui:cable.pickAgain}} flytter en ende. {{ui:cable.apply}} skjærer kanalen inn: den blir et {{ui:shape.bentTube}} som et hull, gruppert med legemet, slik at legemet forblir eksakt, og etter at gruppen er delt opp, kan røret fortsatt endres. Et bøyd rør har høyst elleve bøyer; en bane som trenger flere, krever en annen inngang eller utgang. Mens panelet er åpent, søkes veien på nytt når et hull flyttes; etter {{ui:cable.apply}} blir røret som det er. Skal det gå rundt et hull som flyttes senere, slett kanalen og lag den på nytt.
 
 ## Forskyve legemer
 

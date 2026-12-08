@@ -13,6 +13,7 @@ import { markEscapeHandled } from "@/lib/escapeHandled";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
+import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { AlertTriangle, ClipboardPaste, Copy, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
@@ -204,6 +205,8 @@ export type SelectionFacts = {
   locked: boolean;
   /** Something selected is a group, or was one before its edges were treated. */
   hasGroup: boolean;
+  /** Something selected holds nested groups that Ungroup all levels would open. */
+  hasNestedGroups?: boolean;
   /** One imported mesh with enough triangles to simplify. */
   isMesh: boolean;
   /** Two sketch or SVG bodies a loft can join. */
@@ -336,6 +339,9 @@ export function SecondaryToolbar({
   onDropToWorkplane,
   onLayFlat,
   layFlatActive,
+  onAlignFrame,
+  canAlignFrame = false,
+  alignFrameActive = false,
   onMateFaces,
   mateFacesActive,
   onHolePattern,
@@ -545,6 +551,9 @@ export function SecondaryToolbar({
   onDropToWorkplane: () => void;
   onLayFlat: () => void;
   layFlatActive: boolean;
+  onAlignFrame?: () => void;
+  canAlignFrame?: boolean;
+  alignFrameActive?: boolean;
   onMateFaces: () => void;
   mateFacesActive: boolean;
   onHolePattern: () => void;
@@ -846,9 +855,12 @@ export function SecondaryToolbar({
   };
   const addShapeFromMenu = (shape: ShapeAsset) => {
     if (LIBRARY_TOOL_IDS.has(shape.id)) {
-      if (canHolePattern || threadInsertActive) {
+      // Opened with nothing selected, the tool waits for the part to be clicked (Discussion #2479); it is kept under
+      // "Recently used" as a shape put in is.
+      if (canHolePattern || threadInsertActive || !hasSelection) {
         if (shape.id === "magnetPocket") onMagnetPocket();
         else onThreadInsert();
+        storeRecentShape(shape.id);
         closeShapesAfterPick();
       }
       return;
@@ -979,7 +991,7 @@ export function SecondaryToolbar({
     const runOwnKey = (event: KeyboardEvent) => {
       runCustomShortcutKey(event, () => buildPaletteCommandsRef.current(), {
         blocked: splitActiveRef.current,
-        unavailable: (command) => onNoticeRef.current?.(t("customKeys.unavailable", { command: command.label })),
+        unavailable: (command) => onNoticeRef.current?.(command.reason || t("customKeys.unavailable", { command: command.label })),
       });
     };
     window.addEventListener("keydown", runOwnKey, true);
@@ -1171,7 +1183,7 @@ export function SecondaryToolbar({
         aria-label={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
         style={{ "--shape-default-color": shapeAssetColor(shape, shapeCustomizations[shape.kind]) } as CSSProperties}
         draggable={!coarsePointer && !LIBRARY_TOOL_IDS.has(shape.id)}
-        disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive}
+        disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive && hasSelection}
         onClick={() => {
           if (suppressNextShapeClickRef.current) {
             suppressNextShapeClickRef.current = false;
@@ -1270,7 +1282,7 @@ export function SecondaryToolbar({
         title={`${hint ? `${label}: ${hint}` : label}${COMMAND_SHORTCUTS[id] ? ` (${comboLabel(COMMAND_SHORTCUTS[id])})` : ""}`}
         onPointerEnter={onHover}
         onFocus={onHover}
-        onClick={enabled ? action : undefined}
+        onClick={enabled ? action : missing && onNotice ? () => onNotice(missing) : undefined}
         aria-disabled={enabled ? undefined : true}
       >
         <Icon />
@@ -1287,7 +1299,9 @@ export function SecondaryToolbar({
     const ownKeys = readCustomShortcuts();
     return buildAllPaletteCommands().map((command) => {
       const shown = ownKeys[command.id] ? { ...command, shortcut: ownKeys[command.id].combo } : command;
-      return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id) ? { ...shown, enabled: false } : shown;
+      return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id)
+        ? { ...shown, enabled: false, reason: t("editor.needs.historyView") }
+        : shown;
     });
   };
   // Opens or closes the shapes panel, as its button does: a command of its own, so it can go on a key (#1399).
@@ -1297,7 +1311,7 @@ export function SecondaryToolbar({
   };
   const buildAllPaletteCommands = (): PaletteCommand[] => {
     const fromTool = (
-      tool: { id: string; label: string; icon: PaletteCommand["icon"]; action: () => void; enabled: boolean; active?: boolean },
+      tool: { id: string; label: string; icon: PaletteCommand["icon"]; action: () => void; enabled: boolean; active?: boolean; needs?: ToolNeed; hint?: string | null },
       group: string,
     ): PaletteCommand => ({
       id: tool.id,
@@ -1307,6 +1321,7 @@ export function SecondaryToolbar({
       shortcut: COMMAND_SHORTCUTS[tool.id],
       icon: tool.icon,
       enabled: tool.enabled,
+      reason: missingForTool({ id: tool.id, enabled: tool.enabled, needs: tool.needs }, historyViewActive, selectionFacts) ?? (!tool.enabled ? tool.hint ?? null : null),
       active: tool.active,
       run: () => tool.action(),
     });
@@ -1419,7 +1434,16 @@ export function SecondaryToolbar({
       plain("overhangs", t("visibility.overhangs", { angle: overhangAngle }), visibilityGroup, true, onToggleOverhangs, { icon: AlertTriangle, active: overhangsVisible }),
       plain("look-onto-workplane", t("camera.lookOntoWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:look-onto-workplane")), { icon: ScanEye }),
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
-      plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, { icon: ToolbarUngroupIcon }),
+      plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, {
+        icon: ToolbarUngroupIcon,
+        reason: canUngroupAll
+          ? null
+          : historyViewActive
+            ? t("editor.needs.historyView")
+            : selectionFacts.locked && selectionFacts.hasNestedGroups
+              ? t("editor.needs.locked")
+              : null,
+      }),
       ...modifyTools.map((tool) => fromTool(tool, t(modifySectionLabel(tool.section)))),
       // Copy and paste a texture as commands of their own, so they can go on keys of your own too (Discussion #2333).
       ...(onCopySurfaceTexture ? [plain("surface-texture-copy", t("inspector.surfaceCopy"), t(modifySectionLabel("surface")), canCopySurfaceTexture, onCopySurfaceTexture, { icon: Copy })] : []),
@@ -1427,6 +1451,7 @@ export function SecondaryToolbar({
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
       plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection, onScalePercent, { icon: Percent, active: scalePercentActive }),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
+      ...(onAlignFrame ? [plain("alignFrame", t("inspector.alignFrame"), t("editor.group.arrange"), canAlignFrame, onAlignFrame, { icon: ToolbarLayFlatIcon, active: alignFrameActive })] : []),
       plain("note", t("editor.tool.note"), visibilityGroup, true, onNoteTool, { icon: ToolbarNoteIcon, active: noteMode }),
       plain("import", t("editor.import"), fileGroup, true, () => onTopPanel("import"), { icon: ToolbarImportIcon }),
       plain("export", t("editor.export"), fileGroup, true, () => onTopPanel("export"), { icon: ToolbarVectorExportIcon }),

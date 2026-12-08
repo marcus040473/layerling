@@ -983,13 +983,23 @@ button {
 /* Exactly the space under the bar. A stale 64px here against a 70px bar left
    the page six pixels too tall and put a scrollbar on content that fits. */
 .dashboard-layout {
+  display: flex;
+  flex-direction: column;
   min-height: calc(100vh - var(--dashboard-topbar-height));
   min-height: calc(100dvh - var(--dashboard-topbar-height));
 }
 
+/* The designs take the room the footer leaves, so with a few designs the footer stands at the bottom of the window
+   and with many after the last one (Discussion #2376). */
 .dashboard-main {
+  flex: 1 0 auto;
   min-width: 0;
   padding: 22px;
+}
+
+/* Out of the designs' section, so it keeps their side space; with their bottom space it stays 28px under them. */
+.dashboard-layout > .dashboard-legal {
+  margin: 6px 22px 22px;
 }
 
 /* The operator's legal pages, where a visitor expects them. */
@@ -3397,7 +3407,8 @@ html[data-theme="dark"] .dashboard-description-hint {
 }
 
 html[data-theme="dark"] .edge-modifier-quick-actions button:hover:not(:disabled),
-html[data-theme="dark"] .edge-modifier-footer button:hover:not(:disabled) {
+html[data-theme="dark"] .edge-modifier-footer button:hover:not(:disabled),
+html[data-theme="dark"] .edge-modifier-field.tool-roles button:hover:not(:disabled) {
   background: #43331f;
   border-color: #7a6450;
 }
@@ -3826,13 +3837,46 @@ html[data-theme="dark"] .shell-openings-summary {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 6px;
+  color: inherit;
+  font-weight: 400;
+}
+
+.edge-modifier-field.tool-roles .tool-role-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.35;
+}
+
+.edge-modifier-field.tool-roles .tool-role-row strong {
+  font-weight: 700;
 }
 
 .edge-modifier-field.tool-roles button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-top: 2px;
+  min-height: 30px;
+  padding: 0 11px;
+  color: #745e48;
+  background: white;
+  border: 1px solid #d8c8b7;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.edge-modifier-field.tool-roles button:hover:not(:disabled) {
+  background: #f3e7d8;
+  border-color: #c9ae92;
+}
+
+.edge-modifier-field.tool-roles button:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .edge-modifier-field select {
@@ -11192,14 +11236,15 @@ html[data-theme="dark"] .rotation-angle-badge {
 }
 
 .shape-inspector .edit-sketch-button:hover:not(:disabled),
-.shape-inspector .inspector-action-button:hover:not(:disabled) {
+.shape-inspector .inspector-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
   color: #98540d;
   background: #f8f4ed;
   border-color: #d1995e;
 }
 
 .shape-inspector .edit-sketch-button:disabled,
-.shape-inspector .inspector-action-button:disabled {
+.shape-inspector .inspector-action-button:disabled,
+.shape-inspector .inspector-action-button[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
@@ -11689,6 +11734,12 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
 .property-subheading-action:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.property-subheading-action.active {
+  background: var(--accent, #2e678f);
+  border-color: var(--accent, #2e678f);
+  color: #ffffff;
 }
 
 .gear-type-property {
@@ -16129,6 +16180,7 @@ html[data-theme="dark"] .top-action-body .import-drop-zone,
 html[data-theme="dark"] .edge-modifier-target,
 html[data-theme="dark"] .edge-modifier-quick-actions button,
 html[data-theme="dark"] .edge-modifier-footer .secondary,
+html[data-theme="dark"] .edge-modifier-field.tool-roles button,
 html[data-theme="dark"] .edge-modifier-field select,
 html[data-theme="dark"] .magnet-pocket-panel .edge-modifier-field input[type="text"],
 html[data-theme="dark"] .split-axis-control button,
@@ -16515,7 +16567,7 @@ html[data-theme="dark"] .shape-inspector .inspector-action-button {
 }
 
 html[data-theme="dark"] .shape-inspector .edit-sketch-button:hover:not(:disabled),
-html[data-theme="dark"] .shape-inspector .inspector-action-button:hover:not(:disabled) {
+html[data-theme="dark"] .shape-inspector .inspector-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
   color: #f5efe5;
   background: #3b2c1d;
   border-color: #81684f;
@@ -19207,6 +19259,10 @@ html[data-theme="dark"] .color-keep-button[aria-pressed="true"] {
 
 .shape-context-menu button.danger {
   color: #b42318;
+}
+
+.shape-context-menu button.disabled {
+  opacity: 0.5;
 }
 
 .shape-context-menu button.danger:hover,

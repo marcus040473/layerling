@@ -343,6 +343,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - {{ui:archPart.width}}と{{ui:archPart.height}}は、パーツをその大きさで作り直すので、アーチやレンガの形はくずれません。ハンドルを引っぱると、のびるだけです。
 - その下の行には、このパーツにあるものが出ます。{{ui:archPart.relief}}、分け方（格子、パネル、板）、{{ui:archPart.arch}}、屋根窓の{{ui:archPart.roofAngle}}、看板の{{ui:archPart.text}}、スモークジェネレーター用の{{ui:archPart.hollow}}と{{ui:archPart.smokeDia}}、うしろから透明なフィルムを入れるための{{ui:archPart.openPanes}}です。
 - {{ui:archPart.bevel}}：窓台や出っぱりの下がななめになっているので、パーツはサポートなしで印刷できます。
+- {{ui:archPart.barWidth}}（桟のある窓とドア）：桟の太さです。自分で値を決めないとサイズに合わせて決まり、小さな窓では細くなります。0.4 mm ノズルなら 0.8〜1 mm にすると、12 × 8 mm の窓でも印刷できます。窓を小さくするときは {{ui:archPart.width}} と {{ui:archPart.height}} を使ってください。枠を引っぱると桟も一緒に伸び縮みします。
 - {{ui:archPart.textBothSides}}（吊り看板）：文字が看板の両面に入り、通りのどちら側からも読めます。看板は今まで通り横向きに寝かせてサポートなしで印刷できます。
 
 新しいパーツは、接着する面を下にしてあおむけに寝ています。これがいちばんきれいに印刷できる向きでもあります。壁の上へ動かすと、パーツは壁の上にまっすぐ立って置かれます。新しいシェイプがいつもポインターの下の面に置かれるのと同じです。すでにあるパーツは [[C]] でそこへ動かせます。屋根窓も同じように、かたむいた屋根の上に置かれます。つり看板とえんとつには、{{ui:archPart.pose}}に{{ui:archPart.posePrint}}もあります。
@@ -361,3 +362,25 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 4. 家の中に明かりを入れるなら、{{ui:archPart.wall}}を壁の厚さ（ここでは 4 mm）にして、{{ui:archPart.addCutout}}をクリックします。壁と切り抜きを選んで{{ui:editor.tool.group}}（[[Ctrl]]+[[G]]）をクリックすると、壁の窓ガラスのうしろに開口ができます。
 5. 壁を選び、{{ui:inspector.surfaceTexture}}を開いて{{ui:surfaceTexture.bricks}}を選びます。レンガは窓のまわりで止まり、窓をはりつけるためのなめらかな台が残ります。
 6. 窓は新しいパーツと同じようにあおむけで印刷し、台の上に接着します。または、壁をあおむけに寝かせて、窓を壁といっしょに印刷します。ななめの窓台にサポートはいりません。
+
+### 窓枠
+
+{{ui:shape.windowFrame}} は、同じ大きさの開口を持つ平らな枠で、ミリ単位で寸法を決められます。N ゲージの事務所の窓、工場の窓の列、桟の入った窓などに使えます。{{ui:library.section.architecture}} にあります。{{ui:prop.width}} と {{ui:windowFrame.windowHeight}} が窓の外寸、{{ui:windowFrame.depth}} がその厚さです。印刷するときと同じく、背を下にして置かれます。
+
+- {{ui:windowFrame.columns}} と {{ui:windowFrame.rows}}：3 と 1 で横に 3 つ、1 と 3 で縦に 3 つ、2 と 3 で 6 枚ガラスの窓になります。
+- {{ui:windowFrame.border}} は開口のまわりの幅、{{ui:windowFrame.divider}} は開口のあいだの桟の幅です。
+
+開口は残りを分け合い、すべて同じ大きさになります。{{ui:windowFrame.divider}} の下の行に各開口の内寸が出ます。数値に余裕がないときは、いくつ入るかを示し、入るまで枠は閉じたままです。縁や桟が 0.4 mm（一般的なノズルの 1 本の線）より細いときも警告します。あとで入力やハンドルで大きさを変えても、縁と桟の幅は変わりません。
+
+例：18 × 8 mm、横に 3 つの開口、縁 1 mm、桟 0.8 mm なら、開口は 4.8 × 6 mm です。
+
+### パイプクランプ
+
+{{ui:shape.pipeClamp}}はパイプや棒を包み、ねじとナットで締め付けるクランプです。{{ui:library.section.connections}}にあります。印刷時の向きで平らに置かれ、パイプ軸が垂直、ねじ軸が水平になります。
+
+- {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}、{{ui:pipeClamp.wall}}でリングを決め、{{ui:pipeClamp.widthAlongPipe}}が高さになります。
+- {{ui:pipeClamp.gap}}は締め付けるスリットで、{{ui:pipeClamp.screwSize}}はM3〜M8の下穴・座ぐり・ナットポケットを選びます。
+- {{ui:pipeClamp.sinkHead}}と{{ui:pipeClamp.nutPocket}}は個別にオフにできます。
+- {{ui:pipeClamp.parts}}で{{ui:pipeClamp.onePiece}}と{{ui:pipeClamp.twoHalves}}を切り替えます。
+
+{{ui:pipeClamp.parts}}の下の行に、合うねじ（ISO 4762）とナットが表示されます。

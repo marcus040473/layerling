@@ -343,6 +343,7 @@ Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety dom
 - {{ui:archPart.width}} i {{ui:archPart.height}} budują element od nowa w tym rozmiarze, więc łuki i cegły zachowują kształt. Ciągnięcie za uchwyty tylko go rozciąga.
 - Wiersze poniżej pokazują, co ma ten element: {{ui:archPart.relief}}, jego podział (szprosy, płyciny, deski), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} przy lukarnie, {{ui:archPart.text}} przy szyldzie, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} dla wytwornicy dymu oraz {{ui:archPart.openPanes}}, aby od tyłu włożyć przezroczystą folię.
 - {{ui:archPart.bevel}}: parapety i gzymsy są od spodu skośne, więc element drukuje się bez podpór.
+- {{ui:archPart.barWidth}} (okna i drzwi ze szprosami): jak szerokie są szprosy. Bez własnej wartości zależą od rozmiaru i w małym oknie robią się cienkie. Dla dyszy 0,4 mm ustaw 0,8 do 1 mm, a wydrukują się nawet w oknie 12 × 8 mm. Zmniejszaj okno przez {{ui:archPart.width}} i {{ui:archPart.height}}: ciągnięcie za ramkę rozciąga też szprosy.
 - {{ui:archPart.textBothSides}} (szyldy wiszące): tekst jest po obu stronach tablicy i da się go przeczytać z obu kierunków ulicy. Szyld nadal drukuje się płasko na boku bez podpór.
 
 Nowy element leży na plecach, na stronie, którą się przykleja: tak też najlepiej się drukuje. Przesuń go nad ścianę, a stanie na niej pionowo, tak jak każdy nowy kształt ląduje na powierzchni pod kursorem; element, który już masz, przeniesiesz tam klawiszem [[C]]. Lukarna tak samo ląduje na skośnym dachu. Szyld wiszący i komin oferują w polu {{ui:archPart.pose}} także {{ui:archPart.posePrint}}.
@@ -361,3 +362,25 @@ Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły,
 4. Aby w domu było światło, ustaw {{ui:archPart.wall}} na grubość ściany (tu 4 mm) i kliknij {{ui:archPart.addCutout}}. Zaznacz ścianę i wycięcie, a potem kliknij {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): teraz ściana ma otwór za szybami.
 5. Zaznacz ścianę, otwórz {{ui:inspector.surfaceTexture}} i wybierz {{ui:surfaceTexture.bricks}}. Cegły kończą się wokół okna, a okno zachowuje gładkie podłoże do przyklejenia.
 6. Wydrukuj okno leżące na plecach, tak jak leży nowy element, i przyklej je na jego podłoże. Albo wydrukuj je razem ze ścianą, która leży wtedy na plecach: skośne parapety nie potrzebują podpór.
+
+### Rama okienna
+
+{{ui:shape.windowFrame}} to płaska rama z otworami jednej wielkości, z dokładnością do milimetra: okno biura w skali N, rząd okien fabrycznych, okno ze szprosami. Znajdziesz ją w {{ui:library.section.architecture}}. {{ui:prop.width}} i {{ui:windowFrame.windowHeight}} to zewnętrzne wymiary okna, {{ui:windowFrame.depth}} jego grubość. Leży na plecach, tak jak się drukuje.
+
+- {{ui:windowFrame.columns}} i {{ui:windowFrame.rows}}: 3 i 1 to trzy otwory obok siebie, 1 i 3 trzy otwory jeden nad drugim, 2 i 3 okno z sześcioma szybkami.
+- {{ui:windowFrame.border}} to szerokość wokół otworów, {{ui:windowFrame.divider}} szerokość listewek między nimi.
+
+Otwory dzielą to, co zostaje, i są równe. Wiersz pod {{ui:windowFrame.divider}} podaje wymiar w świetle każdego otworu. Gdy liczby nie zostawiają miejsca, mówi, ile otworów się zmieści, a rama zostaje pełna, dopóki się nie zmieszczą. Ostrzega też, gdy obrzeże lub listewka są cieńsze niż 0,4 mm, jedna linia zwykłej dyszy. Obrzeże i listewki zachowują szerokość, gdy później zmienisz rozmiar, wpisując go lub uchwytami.
+
+Przykład: 18 × 8 mm z 3 otworami obok siebie, obrzeżem 1 mm i słupkami 0,8 mm daje otwory 4,8 × 6 mm.
+
+### Obejma rurowa
+
+{{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} i {{ui:pipeClamp.wall}} określają pierścień; {{ui:pipeClamp.widthAlongPipe}} to wysokość bryły.
+- {{ui:pipeClamp.gap}} to szczelina ściskana śrubą, a {{ui:pipeClamp.screwSize}} dobiera otwór, pogłębienie i gniazdo nakrętki od M3 do M8.
+- {{ui:pipeClamp.sinkHead}} i {{ui:pipeClamp.nutPocket}} można osobno wyłączyć.
+- {{ui:pipeClamp.parts}} przełącza między {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}.
+
+Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakrętkę.

@@ -343,6 +343,7 @@ Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skylta
 - {{ui:archPart.width}} och {{ui:archPart.height}} bygger delen på nytt i den storleken, så valv och tegel behåller sin form. Att dra i handtagen sträcker den bara.
 - Raderna under visar vad den här delen har: {{ui:archPart.relief}}, dess indelning (spröjsar, speglar, brädor), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} för en takkupa, {{ui:archPart.text}} för en skylt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} för en rökgenerator, och {{ui:archPart.openPanes}} för att sätta in klar plastfilm bakifrån.
 - {{ui:archPart.bevel}}: fönsterbänkar och lister är sneda undertill, så delen skrivs ut utan stöd.
+- {{ui:archPart.barWidth}} (fönster och dörrar med spröjs): hur breda spröjsen är. Utan eget värde följer de storleken och blir tunna på ett litet fönster. För ett 0,4 mm munstycke ställer du in 0,8 till 1 mm, så går de att skriva ut även på ett fönster på 12 × 8 mm. Gör fönstret mindre med {{ui:archPart.width}} och {{ui:archPart.height}}: att dra i ramen sträcker även spröjsen.
 - {{ui:archPart.textBothSides}} (hängskyltar): texten står på båda sidor av skylten och kan läsas från båda hållen längs gatan. Skylten skrivs fortfarande ut platt på sidan utan stöd.
 
 En ny del ligger på rygg, på sidan som limmas fast: så skrivs den också ut bäst. För den över en vägg så landar den upprätt på väggen, precis som varje ny form landar på ytan under pekaren; en del du redan har flyttar du dit med [[C]]. En takkupa landar på samma sätt på ett lutande tak. En hängande skylt och en skorsten erbjuder också {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
@@ -361,3 +362,25 @@ Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädo
 4. För en lampa inne i huset ställer du {{ui:archPart.wall}} på väggens tjocklek (här 4 mm) och klickar på {{ui:archPart.addCutout}}. Markera väggen och urtaget och klicka på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu har väggen öppningen bakom rutorna.
 5. Markera väggen, öppna {{ui:inspector.surfaceTexture}} och välj {{ui:surfaceTexture.bricks}}. Teglet slutar runt fönstret, och fönstret behåller en slät bädd att limmas fast på.
 6. Skriv ut fönstret på rygg, så som en ny del ligger, och limma fast det på sin bädd. Eller skriv ut det tillsammans med väggen, som då ligger på rygg: de sneda fönsterbänkarna behöver inget stöd.
+
+### En fönsterram
+
+{{ui:shape.windowFrame}} är en platt ram med lika stora öppningar, mätt på millimetern: ett kontorsfönster i skala N, en rad fabriksfönster, ett fönster med spröjs. Du hittar den under {{ui:library.section.architecture}}. {{ui:prop.width}} och {{ui:windowFrame.windowHeight}} är fönstrets yttermått, {{ui:windowFrame.depth}} dess tjocklek. Den ligger på rygg, så som den skrivs ut.
+
+- {{ui:windowFrame.columns}} och {{ui:windowFrame.rows}}: 3 och 1 är tre öppningar bredvid varandra, 1 och 3 tre öppningar över varandra, 2 och 3 ett fönster med sex rutor.
+- {{ui:windowFrame.border}} är bredden runt öppningarna, {{ui:windowFrame.divider}} bredden på spröjsen mellan dem.
+
+Öppningarna delar på det som blir över och är lika stora. Raden under {{ui:windowFrame.divider}} anger ljusmåttet för varje öppning. Finns det ingen plats säger den hur många öppningar som får plats, och ramen förblir stängd tills de får plats. Den varnar också när en kant eller spröjs är tunnare än 0,4 mm, en linje från ett vanligt munstycke. Kant och spröjs behåller sin bredd när du ändrar storleken senare, inskrivet eller med handtagen.
+
+Exempel: 18 × 8 mm med 3 öppningar bredvid varandra, 1 mm kant och 0,8 mm spröjs ger öppningar på 4,8 × 6 mm.
+
+### Rörklämma
+
+{{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} och {{ui:pipeClamp.wall}} bestämmer ringen; {{ui:pipeClamp.widthAlongPipe}} är höjden.
+- {{ui:pipeClamp.gap}} är spalten som skruven drar ihop, och {{ui:pipeClamp.screwSize}} väljer hål, försänkning och mutterficka från M3 till M8.
+- {{ui:pipeClamp.sinkHead}} och {{ui:pipeClamp.nutPocket}} kan stängas av var för sig.
+- {{ui:pipeClamp.parts}} växlar mellan {{ui:pipeClamp.onePiece}} och {{ui:pipeClamp.twoHalves}}.
+
+Raden under {{ui:pipeClamp.parts}} visar vilken skruv (ISO 4762) och mutter som passar.

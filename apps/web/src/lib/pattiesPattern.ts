@@ -1389,7 +1389,8 @@ function pegboardFigures(context: Context): PattiesLoop[] {
 /**
  * A motif: a ready figure or one's own, once in every place of a honeycomb lattice. Every second row may show it
  * the other way: mirrored left to right, as it stands after its turn, or on its head. Both keep the figure inside
- * the circle it is drawn in, so the bars stay as wide as they are.
+ * the circle it is drawn in, so the bars stay as wide as they are. One's own figure on a flat plate also sets how
+ * far apart the rows stand (#2506), so the bar is kept between the rows as it is beside the figures.
  */
 function motifFigures(context: Context): PattiesLoop[] {
   const { settings, region } = context;
@@ -1406,6 +1407,10 @@ function motifFigures(context: Context): PattiesLoop[] {
   const room = region.maxV - region.minV;
   const reachX = Math.max(1e-9, ...outlines.flat().map((p) => Math.abs(p.x)), ...others.flat().map((p) => Math.abs(p.x)));
   const reachY = Math.max(1e-9, ...outlines.flat().map((p) => Math.abs(p.y)), ...others.flat().map((p) => Math.abs(p.y)));
+  // One's own figure may be of any proportion, so its rows follow it. The ready figures keep the honeycomb's rows.
+  const own = flat && settings.motif === "custom" && settings.motifLoops?.length
+    ? motifOwnFit(outlines, others, context.pitch, settings.gap, Math.max((context.pitch - settings.gap) / 2, Math.min((context.pitch - settings.gap) / 2 / reachX, room / 2 / reachY)))
+    : null;
   const fitted = (bar: number) => {
     const circle = (context.pitch - bar) / 2;
     if (!flat) return circle;
@@ -1414,11 +1419,14 @@ function motifFigures(context: Context): PattiesLoop[] {
     const cap = settings.cutEdge ? circle * 2 : Math.max(circle, Math.min(circle * 2, circle / reachX, room / 2 / reachY));
     return motifFitRadius(outlines, others, context.pitch, bar, cap);
   };
-  const full = fitted(settings.gap);
+  const full = own ? own.radius : fitted(settings.gap);
   // With the plate's edge cutting the figures, the rows keep the room of a circle; otherwise the tallest figure's.
-  const tall = settings.cutEdge ? context.pitch - settings.gap : Math.max(context.pitch - settings.gap, 2 * full * reachY);
+  const tall = own
+    ? settings.cutEdge ? Math.min(context.pitch - settings.gap, 2 * full * reachY) : 2 * full * reachY
+    : settings.cutEdge ? context.pitch - settings.gap : Math.max(context.pitch - settings.gap, 2 * full * reachY);
+  const rowStep = own ? own.rowStep : (context.pitch * Math.sqrt(3)) / 2;
   const figures: PattiesLoop[] = [];
-  for (const centre of staggeredCentres(context, Math.max(tall, 0), (context.pitch * Math.sqrt(3)) / 2)) {
+  for (const centre of staggeredCentres(context, Math.max(tall, 0), rowStep)) {
     const k = context.shrink(centre.v - context.pitch / 2, centre.v + context.pitch / 2);
     const r = (k === 1 ? full : (context.pitch - settings.gap * k) / 2) * bulgeScale(settings, region, centre.u, centre.v);
     if (r < MIN_FIGURE * k) continue;
@@ -1429,11 +1437,112 @@ function motifFigures(context: Context): PattiesLoop[] {
     if (!settings.cutEdge && !whole) continue;
     figures.push(...parts);
     for (const part of parts) MOTIF_PARTS.set(part, parts);
+    // Such a plate is not built, so nothing more is drawn: a flat figure has tens of thousands of places.
+    if (figures.length > PATTIES_MAX_FIGURES) break;
   }
   return figures;
 }
 
 const MOTIF_FITS = new Map<string, number>();
+const MOTIF_OWN_FITS = new Map<string, { radius: number; rowStep: number }>();
+
+function motifKey(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number) {
+  const text = (loops: readonly PattiesLoop[]) => loops.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|");
+  return `${pitch}:${bar}:${cap}:${text(own)}#${other === own ? "" : text(other)}`;
+}
+
+/**
+ * The highest `y` at which `second`, moved by `x` across and `y` up, comes closer than `near` to `first`; 0 where it
+ * never does above 0. Two edges are that near where the move lies within `near` of the parallelogram of their
+ * differences, so the highest such place on the line across at `x` is on one of its four sides.
+ */
+function highestNear(first: readonly PattiesLoop[], second: readonly PattiesLoop[], x: number, near: number) {
+  let highest = 0;
+  // The top, on the line at x, of everything within `near` of the stretch from p to q.
+  const side = (px: number, py: number, qx: number, qy: number) => {
+    const dp = x - px, dq = x - qx;
+    if (Math.abs(dp) < near) highest = Math.max(highest, py + Math.sqrt(near * near - dp * dp));
+    if (Math.abs(dq) < near) highest = Math.max(highest, qy + Math.sqrt(near * near - dq * dq));
+    const length = Math.hypot(qx - px, qy - py);
+    if (length < 1e-9) return;
+    // The normal of the stretch that points up carries its upper edge.
+    let nx = -(qy - py) / length, ny = (qx - px) / length;
+    if (ny < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    const from = px + nx * near, to = qx + nx * near;
+    if (Math.abs(to - from) < 1e-9) return;
+    const t = (x - from) / (to - from);
+    if (t >= 0 && t <= 1) highest = Math.max(highest, py + (qy - py) * t + ny * near);
+  };
+  for (const one of first) {
+    for (const two of second) {
+      for (let i = 0; i < one.length; i += 1) {
+        const a = one[i], b = one[(i + 1) % one.length];
+        for (let j = 0; j < two.length; j += 1) {
+          const c = two[j], d = two[(j + 1) % two.length];
+          // Out of reach across, or no higher than what is already found.
+          if (x < Math.min(a.x, b.x) - Math.max(c.x, d.x) - near || x > Math.max(a.x, b.x) - Math.min(c.x, d.x) + near) continue;
+          if (Math.max(a.y, b.y) - Math.min(c.y, d.y) + near <= highest) continue;
+          side(a.x - c.x, a.y - c.y, b.x - c.x, b.y - c.y);
+          side(b.x - c.x, b.y - c.y, b.x - d.x, b.y - d.y);
+          side(b.x - d.x, b.y - d.y, a.x - d.x, a.y - d.y);
+          side(a.x - d.x, a.y - d.y, a.x - c.x, a.y - c.y);
+        }
+      }
+    }
+  }
+  return highest;
+}
+
+/**
+ * One's own figure on a flat plate (#2506): first as large as lets it stand `bar` from its neighbours in the row,
+ * then the rows as close as lets every figure keep the bar to the rows above and below. `other` is the figure of every
+ * second row.
+ */
+function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number) {
+  const key = motifKey(own, other, pitch, bar, cap);
+  const known = MOTIF_OWN_FITS.get(key);
+  if (known) return known;
+  const scaled = (loops: readonly PattiesLoop[], radius: number, dx: number, dy: number) =>
+    loops.map((loop) => loop.map((p) => ({ x: dx + p.x * radius, y: dy + p.y * radius })));
+  // A figure inside the circle keeps the bar; walk outwards to the first radius that does not, then close in.
+  let radius = (pitch - bar) / 2;
+  const beside = (r: number) => {
+    const here = scaled(own, r, 0, 0);
+    return groupsApart(here, scaled(own, r, pitch, 0), bar - 1e-9) && groupsApart(here, scaled(own, r, -pitch, 0), bar - 1e-9);
+  };
+  if (cap > radius && beside(radius)) {
+    const stepSize = radius / 8;
+    let high = cap;
+    while (radius + stepSize < cap && beside(radius + stepSize)) radius += stepSize;
+    if (radius + stepSize < cap) high = radius + stepSize;
+    else if (beside(cap)) radius = cap;
+    for (let i = 0; i < 14 && high > radius; i += 1) {
+      const middle = (radius + high) / 2;
+      if (beside(middle)) radius = middle;
+      else high = middle;
+    }
+  }
+  // The rows as close as the highest place where a figure of a row above would come too near, worked out from the
+  // edges. Odd rows stand half a step along, and a row of `other` has `own` above and below it, which is not the same
+  // once it is turned on its head. Rows further up are further off than the first two, so this holds for them too.
+  const mine = scaled(own, radius, 0, 0);
+  const theirs = other === own ? mine : scaled(other, radius, 0, 0);
+  // A hair under the bar: figures side by side stand exactly that far apart and must not count.
+  const near = bar - 5e-7;
+  let rowStep = MIN_FIGURE;
+  for (const x of [-1.5, -0.5, 0.5, 1.5]) {
+    rowStep = Math.max(rowStep, highestNear(mine, theirs, x * pitch, near));
+    if (theirs !== mine) rowStep = Math.max(rowStep, highestNear(theirs, mine, x * pitch, near));
+  }
+  for (const x of [-1, 0, 1]) rowStep = Math.max(rowStep, highestNear(mine, mine, x * pitch, near) / 2);
+  const result = { radius, rowStep };
+  if (MOTIF_OWN_FITS.size > 200) MOTIF_OWN_FITS.clear();
+  MOTIF_OWN_FITS.set(key, result);
+  return result;
+}
 
 /**
  * The scale at which a figure of a honeycomb lattice stands `bar` from the figures round it at its closest point:
@@ -1443,7 +1552,7 @@ const MOTIF_FITS = new Map<string, number>();
  * circle's radius is returned.
  */
 function motifFitRadius(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number) {
-  const key = `${pitch}:${bar}:${cap}:${own.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}#${other === own ? "" : other.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}`;
+  const key = motifKey(own, other, pitch, bar, cap);
   const known = MOTIF_FITS.get(key);
   if (known !== undefined) return known;
   const step = (pitch * Math.sqrt(3)) / 2;
@@ -1587,6 +1696,9 @@ function loopsApart(first: readonly PattiesPoint[], second: readonly PattiesPoin
     const a = first[i], b = first[(i + 1) % first.length];
     for (let j = 0; j < second.length; j += 1) {
       const c = second[j], d = second[(j + 1) % second.length];
+      // Two edges whose boxes are that far apart neither cross nor come closer: most pairs of a drawn figure.
+      if (Math.min(a.x, b.x) - limit > Math.max(c.x, d.x) || Math.min(c.x, d.x) - limit > Math.max(a.x, b.x)
+        || Math.min(a.y, b.y) - limit > Math.max(c.y, d.y) || Math.min(c.y, d.y) - limit > Math.max(a.y, b.y)) continue;
       if (segmentsCross(a, b, c, d) || Math.min(pointToEdge(a, c, d), pointToEdge(c, a, b)) < limit) return false;
     }
   }
@@ -2123,7 +2235,7 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       figures = patternFigures(settings, region, chord);
       const points = figures.reduce((sum, loop) => sum + loop.length, 0);
-      if (points <= POINT_BUDGET) break;
+      if (points <= POINT_BUDGET || figures.length > PATTIES_MAX_FIGURES) break;
       // Half as many points take an arc four times as coarse.
       chord = Math.min(0.4, chord * Math.max(2, (points / POINT_BUDGET) ** 2));
     }

@@ -343,6 +343,7 @@ Pintu, tingkap, muka kedai, tingkap loteng, cerobong, gargoyle dan papan tanda u
 - {{ui:archPart.width}} dan {{ui:archPart.height}} membina semula bahagian pada saiz itu, jadi gerbang dan bata mengekalkan bentuknya. Menarik pemegang hanya meregangkannya.
 - Baris di bawahnya menunjukkan apa yang ada pada bahagian ini: {{ui:archPart.relief}}, pembahagiannya (jeriji, panel, papan), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} untuk tingkap loteng, {{ui:archPart.text}} untuk papan tanda, {{ui:archPart.hollow}} dengan {{ui:archPart.smokeDia}} untuk penjana asap, dan {{ui:archPart.openPanes}} untuk memasang filem lut sinar dari belakang.
 - {{ui:archPart.bevel}}: ambang tingkap dan bendul condong di sebelah bawah, jadi bahagian itu dicetak tanpa penyokong.
+- {{ui:archPart.barWidth}} (tingkap dan pintu berjejari): selebar mana jejarinya. Tanpa nilai sendiri ia mengikut saiz dan menjadi nipis pada tingkap kecil. Untuk muncung 0.4 mm tetapkan 0.8 hingga 1 mm, dan ia boleh dicetak walaupun pada tingkap 12 × 8 mm. Kecilkan tingkap dengan {{ui:archPart.width}} dan {{ui:archPart.height}}: menarik kotak juga meregangkan jejari.
 - {{ui:archPart.textBothSides}} (papan tanda tergantung): teks terdapat pada kedua-dua belah papan dan boleh dibaca dari kedua-dua arah jalan. Papan tanda masih dicetak rata pada sisinya tanpa penyokong.
 
 Bahagian baharu terbaring di atas belakangnya, iaitu sisi yang dilekatkan: begitu juga ia paling baik dicetak. Gerakkan ia ke atas dinding dan ia mendarat tegak pada dinding, sama seperti setiap bentuk baharu mendarat pada permukaan di bawah penuding; bahagian yang sudah ada boleh dipindahkan ke situ dengan [[C]]. Tingkap loteng mendarat pada bumbung condong dengan cara yang sama. Papan tanda gantung dan cerobong juga menawarkan {{ui:archPart.posePrint}} di bawah {{ui:archPart.pose}}.
@@ -361,3 +362,25 @@ Letakkan bahagian dahulu, kemudian berikan dinding tekstur permukaannya: bata, b
 4. Untuk lampu di dalam rumah, tetapkan {{ui:archPart.wall}} kepada ketebalan dinding (4 mm di sini) dan klik {{ui:archPart.addCutout}}. Pilih dinding dan potongan itu, kemudian klik {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): kini dinding mempunyai bukaan di belakang kaca tingkap.
 5. Pilih dinding, buka {{ui:inspector.surfaceTexture}} dan pilih {{ui:surfaceTexture.bricks}}. Bata berhenti di sekeliling tingkap, dan tingkap kekal dengan alas licin untuk dilekatkan.
 6. Cetak tingkap dalam keadaan terbaring di atas belakangnya, seperti bahagian baharu terletak, dan lekatkan pada alasnya. Atau cetak ia bersama dinding, dengan dinding terbaring di atas belakangnya: ambang tingkap yang condong tidak memerlukan penyokong.
+
+### Bingkai tingkap
+
+{{ui:shape.windowFrame}} ialah bingkai rata dengan bukaan yang sama saiz, tepat hingga milimeter: tingkap pejabat dalam skala N, sebaris tingkap kilang, tingkap berjeriji. Anda menemuinya di bawah {{ui:library.section.architecture}}. {{ui:prop.width}} dan {{ui:windowFrame.windowHeight}} ialah ukuran luar tingkap, {{ui:windowFrame.depth}} ketebalannya. Ia berbaring telentang, seperti ia dicetak.
+
+- {{ui:windowFrame.columns}} dan {{ui:windowFrame.rows}}: 3 dan 1 ialah tiga bukaan sebelah-menyebelah, 1 dan 3 tiga bukaan atas-bawah, 2 dan 3 tingkap enam kaca.
+- {{ui:windowFrame.border}} ialah lebar di sekeliling bukaan, {{ui:windowFrame.divider}} lebar palang di antaranya.
+
+Bukaan berkongsi baki ruang dan semuanya sama saiz. Baris di bawah {{ui:windowFrame.divider}} memberi ukuran bersih setiap bukaan. Jika nombor tidak meninggalkan ruang, ia memberitahu berapa bukaan yang muat, dan bingkai kekal tertutup sehingga ia muat. Ia juga memberi amaran apabila tepi atau palang lebih nipis daripada 0.4 mm, satu garisan muncung biasa. Tepi dan palang kekal lebarnya apabila anda menukar saiz kemudian, ditaip atau dengan pemegang.
+
+Contoh: 18 × 8 mm dengan 3 bukaan sebelah-menyebelah, tepi 1 mm dan pemisah 0.8 mm memberi bukaan 4.8 × 6 mm.
+
+### Pengapit paip
+
+{{ui:shape.pipeClamp}} membalut paip atau rod dan diketatkan dengan skru serta nat. Anda menemuinya di bawah {{ui:library.section.connections}}. Ia terletak rata seperti dicetak, dengan paksi paip menegak dan skru mendatar.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} dan {{ui:pipeClamp.wall}} menetapkan gelang; {{ui:pipeClamp.widthAlongPipe}} ialah tinggi kotak.
+- {{ui:pipeClamp.gap}} ialah celah yang dirapatkan skru dan {{ui:pipeClamp.screwSize}} memilih lubang, benaman kepala dan poket nat dari M3 hingga M8.
+- {{ui:pipeClamp.sinkHead}} dan {{ui:pipeClamp.nutPocket}} boleh dimatikan secara berasingan.
+- {{ui:pipeClamp.parts}} menukar antara {{ui:pipeClamp.onePiece}} dan {{ui:pipeClamp.twoHalves}}.
+
+Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang sesuai.

@@ -343,6 +343,7 @@ Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za model
 - {{ui:archPart.width}} in {{ui:archPart.height}} zgradita del na novo v tej velikosti, zato loki in opeke ohranijo obliko. Vlečenje ročic ga le raztegne.
 - Vrstice spodaj kažejo, kaj ima ta del: {{ui:archPart.relief}}, njegovo razdelitev (prečke, polnila, deske), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pri frčadi, {{ui:archPart.text}} pri izvesku, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} za generator dima in {{ui:archPart.openPanes}}, da od zadaj vstaviš prozorno folijo.
 - {{ui:archPart.bevel}}: okenske police in venci so spodaj poševni, zato se del natisne brez podpor.
+- {{ui:archPart.barWidth}} (okna in vrata s prečkami): kako široke so prečke. Brez lastne vrednosti sledijo velikosti in so na majhnem oknu tanke. Za šobo 0,4 mm nastavi 0,8 do 1 mm, pa se natisnejo tudi na oknu 12 × 8 mm. Okno pomanjšaj z {{ui:archPart.width}} in {{ui:archPart.height}}: vlečenje za okvir raztegne tudi prečke.
 - {{ui:archPart.textBothSides}} (viseči napisi): besedilo je na obeh straneh table in berljivo iz obeh smeri ulice. Napis se še vedno natisne ležeče na boku brez podpor.
 
 Nov del leži na hrbtu, na strani, ki se prilepi: tako se tudi najbolje natisne. Pelji ga nad steno in pristane na njej pokonci, tako kot vsaka nova oblika pristane na ploskvi pod kazalcem; del, ki ga že imaš, tja preneseš s [[C]]. Frčada enako pristane na poševni strehi. Izvesek in dimnik pod {{ui:archPart.pose}} ponujata tudi {{ui:archPart.posePrint}}.
@@ -361,3 +362,25 @@ Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in 
 4. Za luč v hiši nastavi {{ui:archPart.wall}} na debelino stene (tukaj 4 mm) in klikni {{ui:archPart.addCutout}}. Izberi steno in izrez ter klikni {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): zdaj ima stena odprtino za stekli.
 5. Izberi steno, odpri {{ui:inspector.surfaceTexture}} in izberi {{ui:surfaceTexture.bricks}}. Opeke se končajo okoli okna, ki obdrži gladko podlago za lepljenje.
 6. Natisni okno na hrbtu, tako kot leži nov del, in ga prilepi na njegovo podlago. Ali pa ga natisni skupaj s steno, ki pri tem leži na hrbtu: poševne okenske police ne potrebujejo podpor.
+
+### Okenski okvir
+
+{{ui:shape.windowFrame}} je ploščat okvir z enako velikimi odprtinami, natančen na milimeter: pisarniško okno v merilu N, vrsta tovarniških oken, okno s prečkami. Najdeš ga pod {{ui:library.section.architecture}}. {{ui:prop.width}} in {{ui:windowFrame.windowHeight}} sta zunanji meri okna, {{ui:windowFrame.depth}} njegova debelina. Leži na hrbtu, tako kot se natisne.
+
+- {{ui:windowFrame.columns}} in {{ui:windowFrame.rows}}: 3 in 1 so tri odprtine druga ob drugi, 1 in 3 tri odprtine druga nad drugo, 2 in 3 okno s šestimi stekli.
+- {{ui:windowFrame.border}} je širina okoli odprtin, {{ui:windowFrame.divider}} širina prečk med njimi.
+
+Odprtine si razdelijo, kar ostane, in so vse enako velike. Vrstica pod {{ui:windowFrame.divider}} pove svetlo mero vsake odprtine. Če številke ne pustijo prostora, pove, koliko odprtin gre, in okvir ostane zaprt, dokler ne gredo. Opozori tudi, ko je rob ali prečka tanjša od 0,4 mm, ene linije običajne šobe. Rob in prečke obdržijo širino, ko pozneje spremeniš velikost, vtipkano ali z ročaji.
+
+Primer: 18 × 8 mm s 3 odprtinami drugo ob drugi, robom 1 mm in prečkami 0,8 mm da odprtine 4,8 × 6 mm.
+
+### Objemka za cev
+
+{{ui:shape.pipeClamp}} objame cev ali palico in se zategne z vijakom in matico. Najdeš jo v {{ui:library.section.connections}}. Leži plosko, kot se tiska: os cevi je navpična, vijak pa vodoraven.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} in {{ui:pipeClamp.wall}} določajo obroč; {{ui:pipeClamp.widthAlongPipe}} je višina.
+- {{ui:pipeClamp.gap}} je reža, ki jo zapira vijak, {{ui:pipeClamp.screwSize}} pa izbere luknjo, poglobitev in žep za matico od M3 do M8.
+- {{ui:pipeClamp.sinkHead}} in {{ui:pipeClamp.nutPocket}} je mogoče izklopiti ločeno.
+- {{ui:pipeClamp.parts}} preklaplja med {{ui:pipeClamp.onePiece}} in {{ui:pipeClamp.twoHalves}}.
+
+Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupiti.
