@@ -186,6 +186,64 @@ export function sitesNear(sites: SurfaceSites, x: number, y: number, z: number, 
 const BALL_STRETCH = 1.5;
 /** And when its surface faces away from its middle everywhere, within about 60 degrees. */
 const BALL_FACING = 0.5;
+/** "auto" takes a body for a ball when no corner of it lies more than this many times as far from its middle as the middle of a face, */
+const BALL_ROUND = 1.2;
+/** and when every face looks away from the middle within about 25 degrees. */
+const BALL_ROUND_FACING = 0.9;
+
+/**
+ * Whether a body is a ball, or as good as one (see BALL_ROUND, BALL_ROUND_FACING): its corners and the middles of its
+ * faces all about as far from the middle of its surface, its faces looking away from it. A ball, coarse or fine, a
+ * slightly flattened or stretched one; not a cup, a knob as high as wide, a box, a box with rounded edges, a ring, a
+ * half ball with its flat side, nor a hollow ball, whose inside faces its middle. The corners count for the farthest
+ * and the faces for the nearest, so a box of twelve triangles, whose middles all lie as far, is none. "auto" lays a
+ * pattern without a direction evenly on such a body (see laidEvenlyByItself in surfaceTexture.ts); stricter than what
+ * starts the points from a ball's division (see ballStart), which an egg does too.
+ */
+export function isBallBody(mesh: { vertices: ArrayLike<number>; indices: ArrayLike<number> }) {
+  const v = mesh.vertices, I = mesh.indices;
+  const T = Math.floor(I.length / 3);
+  const mid = new Float64Array(T * 3), normal = new Float64Array(T * 3);
+  let ox = 0, oy = 0, oz = 0, total = 0;
+  for (let t = 0; t < T; t += 1) {
+    const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+    const ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2];
+    const wx = v[c] - v[a], wy = v[c + 1] - v[a + 1], wz = v[c + 2] - v[a + 2];
+    const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+    const twice = Math.hypot(nx, ny, nz);
+    mid[t * 3] = (v[a] + v[b] + v[c]) / 3;
+    mid[t * 3 + 1] = (v[a + 1] + v[b + 1] + v[c + 1]) / 3;
+    mid[t * 3 + 2] = (v[a + 2] + v[b + 2] + v[c + 2]) / 3;
+    // A triangle without area has no way to face: its normal stays 0 and it does not count below.
+    if (!(twice > 0)) continue;
+    normal[t * 3] = nx / twice;
+    normal[t * 3 + 1] = ny / twice;
+    normal[t * 3 + 2] = nz / twice;
+    ox += mid[t * 3] * twice;
+    oy += mid[t * 3 + 1] * twice;
+    oz += mid[t * 3 + 2] * twice;
+    total += twice;
+  }
+  if (!(total > 0)) return false;
+  ox /= total;
+  oy /= total;
+  oz /= total;
+  let near = Infinity, far = 0;
+  for (let t = 0; t < T; t += 1) {
+    const nx = normal[t * 3], ny = normal[t * 3 + 1], nz = normal[t * 3 + 2];
+    if (nx === 0 && ny === 0 && nz === 0) continue;
+    const dx = mid[t * 3] - ox, dy = mid[t * 3 + 1] - oy, dz = mid[t * 3 + 2] - oz;
+    const l = Math.hypot(dx, dy, dz);
+    if (!(l > 0) || (dx * nx + dy * ny + dz * nz) / l < BALL_ROUND_FACING) return false;
+    near = Math.min(near, l);
+    for (let k = 0; k < 3; k += 1) {
+      const p = I[t * 3 + k] * 3;
+      far = Math.max(far, Math.hypot(v[p] - ox, v[p + 1] - oy, v[p + 2] - oz));
+    }
+  }
+  return far <= BALL_ROUND * near;
+}
+
 /** A ball's division lies almost even already: moved to the middle of its cells only this often. */
 const BALL_RELAX = 12;
 

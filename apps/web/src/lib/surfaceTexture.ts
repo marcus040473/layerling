@@ -98,7 +98,7 @@ import { nearestSurfacePoint, unfoldSurface } from "@/lib/surfaceTextureUnfold";
 import { ROOF_KINDS, roofFit, roofValue } from "@/lib/surfaceTextureRoof";
 import { BARK_KINDS, BARK_STARTS, BARK_WOOD, barkValue, WOOD_CUTS, WOOD_KINDS, WOOD_RINGS, woodFrame, woodValue, type WoodFrame } from "@/lib/surfaceTextureWood";
 import { nearestOnOutline, outlineAngle, outlineRing, prismOutline, type SurfaceOutline } from "@/lib/surfaceTextureOutline";
-import { nearestSite, SITES_FACING, SITES_NEAR, SITES_NEAR_D2, sitesNear, surfaceSites, type SurfaceSites } from "@/lib/surfaceTextureSites";
+import { isBallBody, nearestSite, SITES_FACING, SITES_NEAR, SITES_NEAR_D2, sitesNear, surfaceSites, type SurfaceSites } from "@/lib/surfaceTextureSites";
 import {
   blurGreyImage,
   normalizeSurfaceTextureOwnImage,
@@ -945,6 +945,8 @@ export function normalizeSurfaceTexture(input: unknown): SurfaceTextureSettings 
   if (out.pattern === "wood" && source.ringWidth === undefined) out.ringWidth = WOOD_RINGS[out.woodType];
   // Laid evenly is only for patterns without a direction (see SURFACE_TEXTURE_EVEN_PATTERNS): another one is laid as the body asks.
   if (out.projection === "even" && !SURFACE_TEXTURE_EVEN_PATTERNS.includes(out.pattern)) out.projection = "auto";
+  // Laid evenly there is no pole for the pattern to meet in: not told how far the top stays smooth, it reaches the top.
+  if (out.projection === "even" && source.topFree === undefined) out.topFree = 0;
   out.masks = normalizeSurfaceTextureMasks(source.masks);
   out.region = normalizeSurfaceTextureRegion(source.region);
   // A region is the layer's place: faces picked as well would not count.
@@ -997,6 +999,24 @@ export const SURFACE_TEXTURE_STARTERS: Partial<Record<SurfaceTexturePattern, Par
   wood: { depth: 0.8, topFree: 0, bottomFree: 0, keepEdges: false },
   image: { depth: 0.6 },
 };
+
+/**
+ * The settings when another way to lay the pattern on is chosen, or (`pattern`) another pattern with it. Laid evenly,
+ * the pattern starts up to the top (see normalizeSurfaceTexture); leaving that way gives the top its smooth cap back,
+ * unless it was set to something since.
+ */
+export function surfaceSettingsForProjection(
+  current: SurfaceTextureSettings,
+  projection: SurfaceTextureProjection,
+  pattern: SurfaceTexturePattern = current.pattern,
+): Partial<SurfaceTextureSettings> {
+  const way = projection === "even" && !SURFACE_TEXTURE_EVEN_PATTERNS.includes(pattern) ? "auto" : projection;
+  if (way === "even" && current.projection !== "even") return { projection: way, topFree: 0 };
+  if (way !== "even" && current.projection === "even" && current.topFree === 0) {
+    return { projection: way, topFree: SURFACE_TEXTURE_STARTERS[pattern]?.topFree ?? SURFACE_TEXTURE_DEFAULTS.topFree };
+  }
+  return { projection: way };
+}
 
 /** A fitting tile width for an image, mm (one's own: 40). */
 export function surfaceTextureImageTile(image: SurfaceTextureImage) {
@@ -3287,6 +3307,14 @@ function robustCircleCenter(x: number[], y: number[], w0: number[]): [number, nu
   return center;
 }
 
+/**
+ * Whether "auto" lays this pattern evenly (see SURFACE_TEXTURE_EVEN_PATTERNS) on this body: on a ball, or a body like
+ * one (see isBallBody), where a pattern laid round the axis is squeezed towards the poles and meets there in a star.
+ */
+function laidEvenlyByItself(base: SurfaceBase, asked: SurfaceTextureSettings, ball?: boolean) {
+  return asked.projection === "auto" && SURFACE_TEXTURE_EVEN_PATTERNS.includes(asked.pattern) && (ball ?? isBallBody(base));
+}
+
 /** Laid evenly round points on the surface (see SurfaceTextureLayout.sites): all but the contour lines, a land in space. */
 function laidRoundSites(s: SurfaceTextureSettings) {
   return s.projection === "even" && s.pattern !== "topographic";
@@ -3336,9 +3364,12 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
   let s = asked;
   let shape = asked.projection === "cylinder" ? (outline ?? null) : null;
   if (outline === undefined && (asked.projection === "auto" || asked.projection === "cylinder")) {
-    const round = isRoundBody(base, asked.axis);
-    shape = round ? null : surfaceTextureOutline(base, asked);
-    if (asked.projection === "auto") s = { ...asked, projection: round || (shape && wrapsOutline(asked, shape)) ? "cylinder" : "allRound" };
+    if (laidEvenlyByItself(base, asked)) s = { ...asked, projection: "even" };
+    else {
+      const round = isRoundBody(base, asked.axis);
+      shape = round ? null : surfaceTextureOutline(base, asked);
+      if (asked.projection === "auto") s = { ...asked, projection: round || (shape && wrapsOutline(asked, shape)) ? "cylinder" : "allRound" };
+    }
     if (s.projection !== "cylinder") shape = null;
   }
   const [i1, i2] = acrossAxes(s.axis);
@@ -8563,11 +8594,16 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
 
   // Whether the body is round, per axis: asked once, not on every change of a setting.
   const roundness = new Map<SurfaceTextureAxis, boolean>();
+  // Whether the body is like a ball (see isBallBody): asked once too, when "auto" has a pattern that can lie evenly.
+  let ball: boolean | null = null;
   // An angular body's outline round each axis (see SurfaceTextureLayout.outline), by axis and edge angle.
   const outlines = new Map<string, SurfaceOutline | null>();
   function apply(input: unknown, options: SurfaceTextureOptions = {}): SurfaceTextureResult {
     const asked = normalizeSurfaceTexture(input);
-    const roundAxis = asked.projection === "auto" || asked.projection === "cylinder";
+    // "auto" on a ball, for a pattern without a direction: laid evenly (see laidEvenlyByItself), no axis to go round.
+    if (asked.projection === "auto" && SURFACE_TEXTURE_EVEN_PATTERNS.includes(asked.pattern)) ball ??= isBallBody(base);
+    const evenly = laidEvenlyByItself(base, asked, Boolean(ball));
+    const roundAxis = !evenly && (asked.projection === "auto" || asked.projection === "cylinder");
     if (roundAxis && !roundness.has(asked.axis)) roundness.set(asked.axis, isRoundBody(base, asked.axis));
     const round = Boolean(roundness.get(asked.axis));
     const outlineKey = `${asked.axis}|${asked.edgeAngle}`;
@@ -8575,7 +8611,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const outline = roundAxis && !round ? (outlines.get(outlineKey) ?? null) : null;
     // "auto" decided for this body: round the axis on a round body, along the outline on an angular one standing along it,
     // else all round. Everything below sees the choice.
-    const s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: round || (outline && wrapsOutline(asked, outline)) ? "cylinder" : "allRound" } : asked;
+    const s: SurfaceTextureSettings = evenly ? { ...asked, projection: "even" } : asked.projection === "auto" ? { ...asked, projection: round || (outline && wrapsOutline(asked, outline)) ? "cylinder" : "allRound" } : asked;
     const preview = Boolean(options.preview);
     const maxTriangles = Math.max(1000, Math.round(options.maxTriangles ?? (preview ? SURFACE_TEXTURE_PREVIEW_TRIANGLES : SURFACE_TEXTURE_MAX_TRIANGLES)));
     const maskFree = maskTest(s.masks);
