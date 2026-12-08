@@ -106,7 +106,7 @@ Når toppen er den eneste åbne side, lægger {{ui:shell.shelf}} en kant hele ve
 
 En kasse, der i stedet er åben foran, får også kanterne, som en bogreol eller et dukkehus: med én side som den eneste åbne side eller to modstående sider, og med toppen lukket. Kanterne løber så langs de vægge, der er tilbage, og ender plant med den åbne side, og pladerne skubbes vandret ind derfra. Derfor beholder hver kant den fulde bredde, og {{ui:shell.shelfCount}} går op til 20. Hver kant skal ligge mindst 1 mm under indersiden af toppen.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Resultatet: en skal med 3 mm væg, åben foroven.](shot:hollow-result)
 
@@ -239,7 +239,7 @@ Under {{ui:mold.mix}} fortæller vinduet, hvad du skal gøre klar til støbninge
 
 {{ui:editor.tool.cableChannel}} lægger en rund gang gennem et legeme til et kabel eller en LED-ledning, fra der hvor det går ind, til der hvor det kommer ud, og finder selv vejen. Vælg legemet og klik på {{ui:editor.tool.cableChannel}}, og klik så på legemet der, hvor kablet går ind ({{ui:cable.entry}}), og der, hvor det kommer ud ({{ui:cable.exit}}). Vejen begynder og ender lige, vinkelret på overfladen, går lige, hvor den kan, og bøjer, hvor den må, aldrig skarpere end {{ui:cable.minBend}}, og holder sig så langt fra ydersiden som muligt, aldrig tættere end {{ui:cable.minWall}}. Et kabel kan skubbes gennem en bøjning på cirka fem gange dets diameter; {{ui:cable.diameter}} er kanalens egen. Et selvstændigt hul, der rækker ind i legemet, fx et hul til en aksel, der endnu ikke er grupperet med det, tæller også med: kanalen går uden om det med sin væg og ikke igennem det.
 
-Mens panelet er åbent, ser du gennem legemet, med kanalen indeni og et mærke i hver ende. Panelet fortæller, hvor lang kanalen er, dens skarpeste bøjning og dens tyndeste væg, med rødt, når en bøjning eller væggen måtte blive mindre end ønsket; så hjælper en mindre værdi ved {{ui:cable.minBend}} eller en anden ind- eller udgang. {{ui:cable.pickAgain}} flytter en ende. {{ui:cable.apply}} skærer kanalen ind: den bliver et {{ui:shape.bentTube}} som hul, grupperet med legemet, så legemet forbliver eksakt, og efter at gruppen er opløst, kan røret stadig ændres. Et bøjet rør har højst elleve bøjninger; en vej, der kræver flere, beder om en anden ind- eller udgang.
+Mens panelet er åbent, ser du gennem legemet, med kanalen indeni og et mærke i hver ende. Panelet fortæller, hvor lang kanalen er, dens skarpeste bøjning og dens tyndeste væg, med rødt, når en bøjning eller væggen måtte blive mindre end ønsket; så hjælper en mindre værdi ved {{ui:cable.minBend}} eller en anden ind- eller udgang. {{ui:cable.pickAgain}} flytter en ende. {{ui:cable.apply}} skærer kanalen ind: den bliver et {{ui:shape.bentTube}} som hul, grupperet med legemet, så legemet forbliver eksakt, og efter at gruppen er opløst, kan røret stadig ændres. Et bøjet rør har højst elleve bøjninger; en vej, der kræver flere, beder om en anden ind- eller udgang. Mens panelet er åbent, søges vejen igen, når et hul flyttes; efter {{ui:cable.apply}} bliver røret, som det er. Skal det gå uden om et hul, der flyttes senere, så slet kanalen og lav den igen.
 
 ## Forskyd legemer
 

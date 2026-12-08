@@ -9,7 +9,6 @@
  * drive: they live in the same browser, or the folder chosen for them, on the same computer.
  */
 
-import { strFromU8, strToU8, unzipSync } from "fflate";
 
 export type FileBackupKind = "overwrite" | "snapshot";
 
@@ -192,6 +191,19 @@ export function fullBackupDue(options: { lastFullBackup: number | null; designs:
   return now - lastFullBackup >= FULL_BACKUP_INTERVAL_MS && designs.some((design) => design.updatedAt > lastFullBackup);
 }
 
+/**
+ * The backup folder is chosen and allowed, but nothing has been written into it for a day although designs changed
+ * since (a drive that is gone, full or read-only): the start page warns instead of showing the backup as active.
+ * Only once a try of this visit has failed (`failed`): after a day away the backup due is simply written first. Before the first folder backup (`lastFolderBackup` null) the usual notices speak, not this one.
+ */
+export const FOLDER_BACKUP_STALE_MS = DAY_MS;
+
+export function folderBackupStale(options: { lastFolderBackup: number | null; failed: boolean; designs: ReadonlyArray<{ updatedAt: number }>; now: number }) {
+  const { lastFolderBackup, failed, designs, now } = options;
+  if (!failed || lastFolderBackup === null) return false;
+  return now - lastFolderBackup >= FOLDER_BACKUP_STALE_MS && designs.some((design) => design.updatedAt > lastFolderBackup);
+}
+
 /** Whole days between two moments, never below zero. */
 export function daysBetween(from: number, to: number) {
   return Math.max(0, Math.floor((to - from) / DAY_MS));
@@ -252,43 +264,8 @@ export function editorBackupReminderDue(options: {
 }
 
 /** The picture a .lyl package carries; it is drawn anew on every save, so it says nothing about the design. */
-const PACKAGE_PICTURE = "thumbnail.png";
 
-/**
- * What a .lyl package holds of the design, to tell two saves apart: every file in it by name, without the picture
- * and without the time it was last changed, which a save writes anew even when nothing else changed. A package that
- * is no ZIP (an old JSON design) counts as it is. Its times (created, last changed) are left out too.
- */
-export function designContentOf(bytes: Uint8Array): Uint8Array {
-  let files: Record<string, Uint8Array>;
-  try {
-    files = unzipSync(bytes, { filter: (file) => file.name !== PACKAGE_PICTURE });
-  } catch {
-    return bytes;
-  }
-  const parts: Uint8Array[] = [];
-  for (const name of Object.keys(files).sort()) {
-    let content = files[name];
-    if (name.endsWith(".json")) {
-      try {
-        const parsed = JSON.parse(strFromU8(content)) as { metadata?: Record<string, unknown> };
-        if (parsed && typeof parsed === "object" && parsed.metadata && typeof parsed.metadata === "object") {
-          delete parsed.metadata.modifiedAt;
-          delete parsed.metadata.createdAt;
-          content = strToU8(JSON.stringify(parsed));
-        }
-      } catch {
-        // Not JSON after all: it counts as it is.
-      }
-    }
-    parts.push(strToU8(`${name} ${content.byteLength} `), content);
-  }
-  const total = parts.reduce((sum, part) => sum + part.byteLength, 0);
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const part of parts) {
-    out.set(part, offset);
-    offset += part.byteLength;
-  }
-  return out;
+/** The name a backup is shown and opened under: the file's, or the design's for a snapshot. */
+export function fileBackupName(backup: FileBackupMeta) {
+  return (backup.kind === "overwrite" && backup.fileName ? backup.fileName : backup.projectName).replace(/\.(lyl|skf)$/i, "");
 }

@@ -102,7 +102,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_add_font` | lägger till ett eget typsnitt för text från en TrueType-, OpenType- eller WOFF-fil; det stannar i webbläsaren och en design behåller bara A till Z, a till z och de andra bokstäver den använder |
 | `layerling_list_fonts` | listar de inbyggda typsnitten och dina egna typsnitt, med id och namn |
 | `layerling_import_mesh` | tar in ett triangelnät i designen |
-| `layerling_update_object` | ändrar mått, position, färg, namn, solid eller hål och allt annat som utgör formen, inklusive en texts bokstavskant |
+| `layerling_update_object` | ändrar mått, position, färg, namn, solid eller hål och allt annat som utgör formen, inklusive en texts bokstavskant; mappen i objektlistan |
 | `layerling_align_objects` | riktar in objekt mot varandra |
 | `layerling_scale_objects` | skalar objekt med en procentsats, tillsammans eller vart och ett på sin plats, eller till en modellskala som 1:87 |
 | `layerling_lay_flat` | lägger ett objekt med en yta mot plattan |
@@ -171,11 +171,12 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_remove_notes` | tar bort anteckningar efter id |
 | `layerling_inspect_errors` | visar det senaste meddelandet och det senaste felet, plus sessionens meddelanden och fel |
 | `layerling_wrap_around_cylinder` | sveper en kropp som ligger plant, till exempel en SVG eller text, runt en cylinder, utåt eller inåt som en gravyr |
-| `layerling_take_rotation_as_zero` | använder ett vridet näts nuvarande läge som 0: kroppen står kvar, dess vinklar är 0; en vanlig grupp grupperas om där den står, dess delar behåller sina mått |
+| `layerling_take_rotation_as_zero` | använder ett vridet näts nuvarande läge som 0: kroppen står kvar, dess vinklar är 0; en vanlig grupp grupperas om där den står, dess delar behåller sina mått; med `point` och `normal` för en plan yta riktas ramen i stället efter den ytan utan att flytta kroppen (även vid 0°) |
 | `layerling_texture_surface` | lägger en ytstruktur på en kropp: spår, lättring, bikaka eller knoppar, för grepp eller för utseendet, och ändrar eller tar bort den senare |
 | `layerling_simplify_mesh` | minskar antalet trianglar i ett importerat nät, till en andel i procent eller till ett antal trianglar |
 | `layerling_make_exact` | gör om ett importerat nät till en exakt CAD-kropp: plan, cylindrar, koner, sfärer och torusar blir riktiga ytor, så att kanter rundas av rent och STEP bär dem vidare |
 | `layerling_save_custom_shape` | sparar kroppar som en egen form, på servern eller i webbläsaren, för att kunna infoga dem i andra designer |
+| `layerling_new_design_from_selection` | skapar en ny design med bara de markerade kropparna (eller `ids`) och lämnar den öppna designen oförändrad |
 | `layerling_list_custom_shapes` | listar de egna formerna på servern och i webbläsaren |
 | `layerling_insert_custom_shape` | infogar en egen form i den öppna designen, på en plats x/z om du vill |
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |

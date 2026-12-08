@@ -9,7 +9,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { editorKeysHeld } from "@/lib/editorKeyTargets";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SketchRevolvePreview } from "@/components/SketchRevolvePreview";
@@ -18,6 +18,7 @@ import { DetailLevelControl } from "@/components/workplane/DetailLevelControl";
 import { setDetail } from "@/lib/detailLevel";
 import { useDetailLevel, useDetailPeekKey } from "@/lib/useDetailLevel";
 import { SketchLockBadge, SketchRotateHandles, SketchTurnRing } from "@/components/SketchHandles";
+import { SketchPointCircle, SketchSegmentPath, type SketchEntityEvents } from "@/components/SketchEntityShapes";
 import { lockBadgeSpot, rotateHandleSpots } from "@/lib/sketchHandleSpots";
 import { SKETCH_DOUBLE_CLICK_PIXELS, useSketchViewSlide } from "@/lib/useSketchViewSlide";
 import { ToolbarConstructionLineIcon, ToolbarNoteIcon, ToolbarParallelLineIcon, ToolbarPerpendicularLineIcon } from "@/components/toolbarIcons";
@@ -28,8 +29,9 @@ import { readViewScrollbars, storeViewScrollbars } from "@/lib/viewScroll";
 import { CAMERA_BAR_PANEL, CameraBarHandle, useCameraBarPeek } from "@/components/workplane/CameraBarHandle";
 import { constructionCrossings } from "@/lib/sketchConstruction";
 import { movingSelectionCentre, outlineSideMiddles, selectionSnapTargets, sketchSnapPoints, snappedSelectionTarget } from "@/lib/sketchSnapPoints";
-import { openEndPoints } from "@/lib/sketchPointJoin";
+import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPointSnap";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
+import { readSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -335,10 +337,6 @@ function formatPlainNumber(value: number, accuracy: 1 | 2 | 3) {
 
 function formatWholeNumber(value: number) {
   return String(Math.round(value));
-}
-
-function defaultCornerText() {
-  return formatLengthMm(2, 2);
 }
 
 function dimensionPillSize(label: string, screenUnit: number, extra = 24) {
@@ -1170,6 +1168,9 @@ export function SketchWorkspace({
   }, [keyNudge, pointerAction, profile]);
   // A drag that would move a locked outline (#653) shows nothing moving: the editor refuses it on release.
   const displayProfile = useMemo(() => previewProfile !== profile && changesLockedOutline(profile, previewProfile) ? profile : previewProfile, [previewProfile, profile]);
+  // What a dragged point snaps to on the sketch, worked out as the drag starts, not at every move (Antigravity, round 22).
+  const movingPointId = pointerAction?.kind === "move-point" ? pointerAction.pointId : null;
+  const movingSnap = useMemo(() => movingPointId ? movingPointSnap(profile, movingPointId) : null, [movingPointId, profile]);
   const displayImages = useMemo(() => {
     const images = profile.images ?? [];
     if (keyNudge?.kind === "image") {
@@ -1279,15 +1280,22 @@ export function SketchWorkspace({
     if (Math.abs(allowed.dx) < 1e-9 && Math.abs(allowed.dz) < 1e-9) return;
     onTransformPoints(translateSketchPoints(startPoints, allowed.dx, allowed.dz), t("sketch.shapeMoved"));
   };
-  const isPointSelected = (id: string) => selected?.kind === "point" ? selected.id === id : selected?.kind === "multiple" ? selected.pointIds.includes(id) : false;
-  const isSegmentSelected = (id: string) => selected?.kind === "segment" ? selected.id === id : selected?.kind === "multiple" ? selected.segmentIds.includes(id) : false;
+  // Asked once for every point and line drawn: with thousands of them selected a list would be gone through each time
+  // (Antigravity, round 22).
+  const selectedPointSet = useMemo(() => selected?.kind === "multiple" ? new Set(selected.pointIds) : null, [selected]);
+  const selectedSegmentSet = useMemo(() => selected?.kind === "multiple" ? new Set(selected.segmentIds) : null, [selected]);
+  const isPointSelected = (id: string) => selected?.kind === "point" ? selected.id === id : selectedPointSet ? selectedPointSet.has(id) : false;
+  const isSegmentSelected = (id: string) => selected?.kind === "segment" ? selected.id === id : selectedSegmentSet ? selectedSegmentSet.has(id) : false;
+  const entityEvents = useRef<SketchEntityEvents>(null!);
   const [localCornerDialog, setLocalCornerDialog] = useState<"fillet" | "chamfer" | null>(null);
   const activeCornerDialog = propCornerDialog !== undefined ? propCornerDialog : localCornerDialog;
   const setCornerDialog = useCallback((dialog: "fillet" | "chamfer" | null) => {
     setLocalCornerDialog(dialog);
     onCornerDialogChange?.(dialog);
   }, [onCornerDialogChange]);
-  const [cornerValue, setCornerValue] = useState(defaultCornerText);
+  // What was typed into the corner field; null while it is untouched. Untouched it shows the remembered size in the
+  // current unit and applies those millimetres as they are, not as the rounded text reads (#2505).
+  const [cornerDraft, setCornerDraft] = useState<string | null>(null);
   // Mirror (#512): the bar with the choice of axis, and the step where a line is picked as the axis.
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [mirrorPicking, setMirrorPicking] = useState(false);
@@ -1336,8 +1344,11 @@ export function SketchWorkspace({
 
   useEffect(() => {
     setCornerDialog(null);
-    setCornerValue(defaultCornerText());
   }, [selectedPoint?.id, setCornerDialog]);
+  // Fresh each time the dialog opens or changes tool, whether from the bar at the point or from the toolbar.
+  useLayoutEffect(() => {
+    setCornerDraft(null);
+  }, [activeCornerDialog]);
 
   // One corner, or several selected ones that get the same radius or distance at once (#269).
   const selectedCornerIds = sketchSelectedPointIds(selected);
@@ -1352,7 +1363,7 @@ export function SketchWorkspace({
   const canCurveThroughPoints = selected?.kind === "multiple" && Boolean(onCurveThroughPoints) && selectedCornerIds.length >= 3 && curveStretches(displayProfile, selectedCornerIds).length > 0;
   const handleApplyCorner = () => {
     if (selectedCornerIds.length === 0 || !activeCornerDialog) return;
-    const val = parseLengthMm(cornerValue);
+    const val = cornerDraft === null ? readSketchCornerSize(activeCornerDialog) : parseLengthMm(cornerDraft);
     if (!Number.isFinite(val) || val <= 0) return;
     if (activeCornerDialog === "fillet") {
       onApplyFillet?.(selectedCornerIds, val);
@@ -1373,8 +1384,8 @@ export function SketchWorkspace({
         type="text"
         inputMode="decimal"
         className="sketch-corner-input"
-        value={cornerValue}
-        onChange={(e) => setCornerValue(e.target.value)}
+        value={cornerDraft ?? (activeCornerDialog ? formatLengthMm(readSketchCornerSize(activeCornerDialog), 2) : "")}
+        onChange={(e) => setCornerDraft(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") handleApplyCorner();
           if (e.key === "Escape") setCornerDialog(null);
@@ -1637,7 +1648,7 @@ export function SketchWorkspace({
       let nearestDistance = reach;
       // A dragged point leaves out the middle of its own lines, which would move away under it.
       const targets = pointerAction?.kind === "move-point"
-        ? [...referenceSnapPoints, ...crossingSnapPoints, ...sketchSnapPoints(displayProfile, pointerAction.pointId), ...openEndPoints(displayProfile, pointerAction.pointId)]
+        ? [...referenceSnapPoints, ...crossingSnapPoints, ...movingPointSnapTargets(movingSnap, displayProfile, pointerAction.pointId)]
         : snapTargets;
       targets.forEach((candidate) => {
         const distance = Math.hypot(candidate.x - local.x, candidate.z - local.z);
@@ -2717,6 +2728,99 @@ export function SketchWorkspace({
     ...(workspace.sketchGridMajorColor ? { "--sketch-grid-major": workspace.sketchGridMajorColor } : {}),
   } as CSSProperties;
 
+  // The lines' and points' own handlers, the latest of them each time the sketch is drawn (see SketchEntityShapes).
+  entityEvents.current = {
+    segmentPointerMove: (event, segment) => {
+      if (tool !== "refine") return;
+      const target = pointFromEvent(event);
+      const start = pointById.get(segment.startId);
+      const end = pointById.get(segment.endId);
+      if (!target || !start || !end) return;
+      setRefinePreview({ segmentId: segment.id, placement: closestPointOnSketchSegment(segment, start, end, target) });
+    },
+    segmentPointerLeave: (segment) => {
+      if (tool === "refine") setRefinePreview((current) => current?.segmentId === segment.id ? null : current);
+    },
+    segmentPointerDown: (event, segment) => {
+      const point = pointFromEvent(event);
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.button === 1) beginPan(event);
+      else if (mirrorPicking && event.button === 0 && onMirror) {
+        onMirror({ segmentId: segment.id });
+        closeMirror();
+      }
+      else if (relatePicking && event.button === 0 && onRelateLine && relateSegmentId) {
+        // The selected line itself only gets the hint, and the pick stays open for another line.
+        onRelateLine(relateSegmentId, segment.id, relatePicking);
+        if (segment.id !== relateSegmentId) setRelatePicking(null);
+      }
+      else if (tool === "erase") onDeleteSegment(segment.id);
+      else if (event.button === 0 && tool === "refine" && point) {
+        const start = pointById.get(segment.startId);
+        const end = pointById.get(segment.endId);
+        if (start && end) {
+          const placement = closestPointOnSketchSegment(segment, start, end, point);
+          onInsertPoint(segment.id, placement.point, placement.amount);
+        }
+      }
+      else if (event.button === 0 && tool === "select" && point && !event.shiftKey && linePressRef.current?.id === segment.id
+        && event.timeStamp - linePressRef.current.at < SKETCH_DOUBLE_CLICK_MS
+        && Math.hypot(event.clientX - linePressRef.current.x, event.clientY - linePressRef.current.y) <= SKETCH_DOUBLE_CLICK_PIXELS) {
+        // A double click on a line adds a point there (#593), as a click with Add or Remove Points does.
+        linePressRef.current = null;
+        const start = pointById.get(segment.startId);
+        const end = pointById.get(segment.endId);
+        if (start && end) {
+          const placement = closestPointOnSketchSegment(segment, start, end, point);
+          onInsertPoint(segment.id, placement.point, placement.amount);
+        }
+      }
+      else if (event.button === 0 && tool === "select" && event.shiftKey) {
+        onToggleSelect({ kind: "segment", id: segment.id });
+      }
+      else if (event.button === 0 && tool === "select" && point) {
+        linePressRef.current = { id: segment.id, x: event.clientX, y: event.clientY, at: event.timeStamp };
+        // A line is moved by its two ends; one that belongs to a larger
+        // selection moves all of it. The line is selected as it is grabbed.
+        const moving = new Set(sketchSegmentDragPointIds(profile, selected, segment.id));
+        if (!(selected?.kind === "multiple" && selected.segmentIds.includes(segment.id))) onSelectSegment(segment.id);
+        const startPoints = profile.points
+          .filter((entry) => moving.has(entry.id))
+          .map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
+        beginEntityDrag(event, { kind: "move-selection", pointerId: event.pointerId, origin: point, current: point, startPoints });
+      } else if (event.button === 0) onSelectSegment(segment.id);
+    },
+    pointPointerEnter: (point) => setHoveredPointId(point.id),
+    pointPointerLeave: (point) => setHoveredPointId((current) => current === point.id ? null : current),
+    pointDoubleClick: (_event, point) => {
+      // A double click on the last point ends the chain (#520).
+      if (onFinishLine && activePointId === point.id && isChainDrawingTool(tool)) onFinishLine();
+    },
+    pointPointerDown: (event, point) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.button === 1) {
+        beginPan(event);
+      } else if (event.button === 0 && tool === "arc") {
+        // An end on an existing point joins it; as the third click it only gives the bend.
+        pickArcPoint({ x: point.x, z: point.z, pointId: point.id });
+      } else if (tool === "erase" || tool === "refine") {
+        onDeletePoint(point.id);
+      } else if (event.button === 0 && tool === "select" && event.shiftKey) {
+        // No drag here: Shift only changes what is selected.
+        onToggleSelect({ kind: "point", id: point.id });
+      } else if (event.button === 0 && tool === "select") {
+        onPointPress(point.id);
+        beginEntityDrag(event, { kind: "move-point", pointerId: event.pointerId, pointId: point.id, origin: { x: point.x, z: point.z }, current: { x: point.x, z: point.z }, press: { x: event.clientX, y: event.clientY }, dragging: false });
+      } else if (event.button === 0 && tool === "bezier" && activePointId !== point.id) {
+        // A Bezier side may start or end on a point that is already there, and pulling handles out of it works as on empty plane (#635).
+        beginEntityDrag(event, { kind: "bezier", pointerId: event.pointerId, origin: { x: point.x, z: point.z }, current: { x: point.x, z: point.z } });
+      } else if (event.button === 0) {
+        onPointPress(point.id);
+      }
+    },
+  };
   return (
     <main className="sketch-workspace-stage" style={sketchColorStyle}>
       {onOperationChange ? (
@@ -3131,73 +3235,12 @@ export function SketchWorkspace({
           ) : null}
           <g className="sketch-segments">
             {displayProfile.segments.map((segment) => (
-              <path
-                data-sketch-entity="segment"
-                data-segment-id={segment.id}
-                className={[isSegmentSelected(segment.id) ? "selected" : "", segment.construction ? "construction" : "", pointById.get(segment.startId)?.locked && pointById.get(segment.endId)?.locked ? "locked" : ""].filter(Boolean).join(" ")}
+              <SketchSegmentPath
                 key={segment.id}
+                segment={segment}
+                className={[isSegmentSelected(segment.id) ? "selected" : "", segment.construction ? "construction" : "", pointById.get(segment.startId)?.locked && pointById.get(segment.endId)?.locked ? "locked" : ""].filter(Boolean).join(" ")}
                 d={segmentData(segment, pointById)}
-                onPointerMove={(event) => {
-                  if (tool !== "refine") return;
-                  const target = pointFromEvent(event);
-                  const start = pointById.get(segment.startId);
-                  const end = pointById.get(segment.endId);
-                  if (!target || !start || !end) return;
-                  setRefinePreview({ segmentId: segment.id, placement: closestPointOnSketchSegment(segment, start, end, target) });
-                }}
-                onPointerLeave={() => {
-                  if (tool === "refine") setRefinePreview((current) => current?.segmentId === segment.id ? null : current);
-                }}
-                onPointerDown={(event) => {
-                  const point = pointFromEvent(event);
-                  event.preventDefault();
-                  event.stopPropagation();
-                  if (event.button === 1) beginPan(event);
-                  else if (mirrorPicking && event.button === 0 && onMirror) {
-                    onMirror({ segmentId: segment.id });
-                    closeMirror();
-                  }
-                  else if (relatePicking && event.button === 0 && onRelateLine && relateSegmentId) {
-                    // The selected line itself only gets the hint, and the pick stays open for another line.
-                    onRelateLine(relateSegmentId, segment.id, relatePicking);
-                    if (segment.id !== relateSegmentId) setRelatePicking(null);
-                  }
-                  else if (tool === "erase") onDeleteSegment(segment.id);
-                  else if (event.button === 0 && tool === "refine" && point) {
-                    const start = pointById.get(segment.startId);
-                    const end = pointById.get(segment.endId);
-                    if (start && end) {
-                      const placement = closestPointOnSketchSegment(segment, start, end, point);
-                      onInsertPoint(segment.id, placement.point, placement.amount);
-                    }
-                  }
-                  else if (event.button === 0 && tool === "select" && point && !event.shiftKey && linePressRef.current?.id === segment.id
-                    && event.timeStamp - linePressRef.current.at < SKETCH_DOUBLE_CLICK_MS
-                    && Math.hypot(event.clientX - linePressRef.current.x, event.clientY - linePressRef.current.y) <= SKETCH_DOUBLE_CLICK_PIXELS) {
-                    // A double click on a line adds a point there (#593), as a click with Add or Remove Points does.
-                    linePressRef.current = null;
-                    const start = pointById.get(segment.startId);
-                    const end = pointById.get(segment.endId);
-                    if (start && end) {
-                      const placement = closestPointOnSketchSegment(segment, start, end, point);
-                      onInsertPoint(segment.id, placement.point, placement.amount);
-                    }
-                  }
-                  else if (event.button === 0 && tool === "select" && event.shiftKey) {
-                    onToggleSelect({ kind: "segment", id: segment.id });
-                  }
-                  else if (event.button === 0 && tool === "select" && point) {
-                    linePressRef.current = { id: segment.id, x: event.clientX, y: event.clientY, at: event.timeStamp };
-                    // A line is moved by its two ends; one that belongs to a larger
-                    // selection moves all of it. The line is selected as it is grabbed.
-                    const moving = new Set(sketchSegmentDragPointIds(profile, selected, segment.id));
-                    if (!(selected?.kind === "multiple" && selected.segmentIds.includes(segment.id))) onSelectSegment(segment.id);
-                    const startPoints = profile.points
-                      .filter((entry) => moving.has(entry.id))
-                      .map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
-                    beginEntityDrag(event, { kind: "move-selection", pointerId: event.pointerId, origin: point, current: point, startPoints });
-                  } else if (event.button === 0) onSelectSegment(segment.id);
-                }}
+                events={entityEvents}
               />
             ))}
           </g>
@@ -3570,42 +3613,12 @@ export function SketchWorkspace({
           })() : null}
           <g className="sketch-points">
             {displayProfile.points.map((point) => (
-              <circle
-                data-sketch-entity="point"
-                className={`${isPointSelected(point.id) ? "selected" : ""} ${activePointId === point.id ? "active" : ""} ${point.locked ? "locked" : ""}`}
+              <SketchPointCircle
                 key={point.id}
-                cx={point.x}
-                cy={point.z}
-                r={pointRadius}
-                onPointerEnter={() => setHoveredPointId(point.id)}
-                onPointerLeave={() => setHoveredPointId((current) => current === point.id ? null : current)}
-                onDoubleClick={() => {
-                  // A double click on the last point ends the chain (#520).
-                  if (onFinishLine && activePointId === point.id && isChainDrawingTool(tool)) onFinishLine();
-                }}
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  if (event.button === 1) {
-                    beginPan(event);
-                  } else if (event.button === 0 && tool === "arc") {
-                    // An end on an existing point joins it; as the third click it only gives the bend.
-                    pickArcPoint({ x: point.x, z: point.z, pointId: point.id });
-                  } else if (tool === "erase" || tool === "refine") {
-                    onDeletePoint(point.id);
-                  } else if (event.button === 0 && tool === "select" && event.shiftKey) {
-                    // No drag here: Shift only changes what is selected.
-                    onToggleSelect({ kind: "point", id: point.id });
-                  } else if (event.button === 0 && tool === "select") {
-                    onPointPress(point.id);
-                    beginEntityDrag(event, { kind: "move-point", pointerId: event.pointerId, pointId: point.id, origin: { x: point.x, z: point.z }, current: { x: point.x, z: point.z }, press: { x: event.clientX, y: event.clientY }, dragging: false });
-                  } else if (event.button === 0 && tool === "bezier" && activePointId !== point.id) {
-                    // A Bezier side may start or end on a point that is already there, and pulling handles out of it works as on empty plane (#635).
-                    beginEntityDrag(event, { kind: "bezier", pointerId: event.pointerId, origin: { x: point.x, z: point.z }, current: { x: point.x, z: point.z } });
-                  } else if (event.button === 0) {
-                    onPointPress(point.id);
-                  }
-                }}
+                point={point}
+                className={`${isPointSelected(point.id) ? "selected" : ""} ${activePointId === point.id ? "active" : ""} ${point.locked ? "locked" : ""}`}
+                radius={pointRadius}
+                events={entityEvents}
               />
             ))}
           </g>
@@ -4019,10 +4032,7 @@ export function SketchWorkspace({
                   <button
                     type="button"
                     title={t("sketch.filletCorner")}
-                    onClick={() => {
-                      setCornerDialog("fillet");
-                      setCornerValue(defaultCornerText());
-                    }}
+                    onClick={() => setCornerDialog("fillet")}
                   >
                     <Spline />
                     <span>{t("sketch.fillet")}</span>
@@ -4030,10 +4040,7 @@ export function SketchWorkspace({
                   <button
                     type="button"
                     title={t("sketch.chamferCorner")}
-                    onClick={() => {
-                      setCornerDialog("chamfer");
-                      setCornerValue(defaultCornerText());
-                    }}
+                    onClick={() => setCornerDialog("chamfer")}
                   >
                     <Slash />
                     <span>{t("sketch.chamfer")}</span>
@@ -4058,10 +4065,7 @@ export function SketchWorkspace({
               <button
                 type="button"
                 title={t("sketch.filletCorners", { count: selectedCornerIds.length })}
-                onClick={() => {
-                  setCornerDialog("fillet");
-                  setCornerValue(defaultCornerText());
-                }}
+                onClick={() => setCornerDialog("fillet")}
               >
                 <Spline />
                 <span>{t("sketch.fillet")}</span>
@@ -4069,10 +4073,7 @@ export function SketchWorkspace({
               <button
                 type="button"
                 title={t("sketch.chamferCorners", { count: selectedCornerIds.length })}
-                onClick={() => {
-                  setCornerDialog("chamfer");
-                  setCornerValue(defaultCornerText());
-                }}
+                onClick={() => setCornerDialog("chamfer")}
               >
                 <Slash />
                 <span>{t("sketch.chamfer")}</span>

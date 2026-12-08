@@ -36,6 +36,8 @@ import { createPattiesGeometry } from "@/lib/pattiesGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { ARCH_PART_DEFAULT_MODEL, ARCH_PART_LIBRARY_ENTRIES, archPartNaturalSize, createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
+import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -996,6 +998,56 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the openGrid Board from the front, three by three cells, and the openGrid Snap with its bumps", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry } = await import("@/lib/skadisGeometry");
+    const board = createSkadisGeometry({ width: 84, height: 84, depth: 6.8, skadisPart: "openGrid" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisOpenGrid.png",
+      height: 84,
+      lay: false,
+      azimuth: 25,
+      elevation: 28,
+      build: () => board,
+    });
+    const snap = createSkadisGeometry({ width: 25.6, height: 25.6, depth: 6.8, skadisPart: "openGridSnap" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisOpenGridSnap.png",
+      height: 25.6,
+      lay: false,
+      azimuth: 210,
+      elevation: 35,
+      build: () => snap,
+    });
+  });
+
+  it("renders the T-Clip lying flat from above, its head and foot, and its seat from the front with the slot and the cone", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry, tClipLength, T_CLIP_HEAD_WIDTH, T_CLIP_THICKNESS, T_CLIP_SEAT_DIAMETER, T_CLIP_SEAT_THICKNESS } = await import("@/lib/skadisGeometry");
+    const clip = createSkadisGeometry({ width: T_CLIP_HEAD_WIDTH, height: T_CLIP_THICKNESS, depth: tClipLength(false, 5), skadisPart: "tClip" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisTClip.png",
+      height: T_CLIP_THICKNESS,
+      lay: false,
+      azimuth: 200,
+      elevation: 55,
+      build: () => clip,
+    });
+    const seat = createSkadisGeometry({ width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER, depth: T_CLIP_SEAT_THICKNESS, skadisPart: "tClipSeat" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisTClipSeat.png",
+      height: T_CLIP_SEAT_DIAMETER,
+      lay: false,
+      azimuth: 20,
+      elevation: 25,
+      build: () => seat,
+    });
+  });
+
   it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();
@@ -1102,6 +1154,43 @@ describe("palette icon of the picture frame", () => {
       lay: false,
       azimuth: 25,
       elevation: 18,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the window frame", () => {
+  it("renders a frame of two by three openings upright, its face towards the viewer", () => {
+    const geometry = createWindowFrameGeometry({ width: 20, depth: 26, height: 2.4, windowFrameColumns: 2, windowFrameRows: 3, windowFrameBorder: 2, windowFrameDivider: 1.4 });
+    // Built lying on its back (the window's top towards -z): stood up, the face looks at the viewer.
+    geometry.rotateX(Math.PI / 2);
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    geometry.translate(0, -box.min.y, 0);
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/windowFrame.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 25,
+      elevation: 18,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the pipe clamp", () => {
+  it("renders a 25 mm pipe clamp lying flat with its ears towards the back-right", () => {
+    const geometry = createPipeClampGeometry({ pipeClampDiameter: 25, pipeClampPlay: 0.4, pipeClampWall: 4, height: 12, pipeClampGap: 3, pipeClampScrewSize: "M4", pipeClampSinkHead: true, pipeClampNutPocket: true, pipeClampParts: "onePiece" });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/pipeClamp.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 38,
+      elevation: 32,
       build: () => flat,
     });
   });

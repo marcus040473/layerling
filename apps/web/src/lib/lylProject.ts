@@ -1,8 +1,10 @@
+import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
+export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { Inflate, strFromU8, strToU8, unzip } from "fflate";
-import { boundedProjectZip, forgetDeflatedProjectEntries } from "@/lib/boundedProjectZip";
+import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
 import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { importedShapeFromObj } from "@/lib/objImport";
@@ -82,8 +84,7 @@ export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
 export const LYL_SETTING_PICTURES_FORMAT_VERSION = 5;
 export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_SETTING_PICTURES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
-export const LYL_CREATED_WITH_VERSION = "1.194.0";
-export const LYL_MEDIA_TYPE = "application/vnd.layerling.project+zip";
+// Exported via lylConstants.ts so lightweight start-page UI does not pull the full packer.
 
 export const LYL_LIMITS = {
   archiveBytes: 512 * 1024 * 1024,
@@ -100,7 +101,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "pipeClamp", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 const FEATURE_TYPES = new Set([
@@ -608,7 +609,27 @@ function bytesToDataUrl(bytes: Uint8Array, mediaType: string) {
   return `data:${mediaType};base64,${globalThis.btoa(binary)}`;
 }
 
-type EncodedAssetPayload = { bytes: Uint8Array; sha256: string };
+type EncodedAssetPayload = { bytes: Uint8Array | LazyZipFile; sha256: string };
+
+/**
+ * From this size on, the file of a mesh or of its edges is not held between saves (500,000 triangles are 36 MB, and
+ * every step of the history with a mesh of its own held one): only its hash and length stay, and the file is made
+ * again when a save needs it - which is seldom, as its deflated form is kept (boundedProjectZip).
+ */
+const LAZY_ASSET_BYTES = 2 * 1024 * 1024;
+
+function lazyAssetFile(bytes: Uint8Array, encode: () => Uint8Array): LazyZipFile {
+  // The file made for the hash serves the save that asked for it, while nothing else has needed the memory.
+  let made: WeakRef<Uint8Array> | null = new WeakRef(bytes);
+  return {
+    byteLength: bytes.byteLength,
+    read: () => {
+      const kept = made?.deref();
+      made = null;
+      return kept ?? encode();
+    },
+  };
+}
 
 // Encoding and hashing a resource is the most expensive part of an autosave, and
 // shapes keep the same immutable mesh, edge, and asset objects across every undo
@@ -617,12 +638,13 @@ type EncodedAssetPayload = { bytes: Uint8Array; sha256: string };
 // often the project is saved again.
 const encodedAssetPayloads = new WeakMap<object, Promise<EncodedAssetPayload>>();
 
-function encodedAssetPayload(resource: object, encode: () => Uint8Array) {
+function encodedAssetPayload(resource: object, encode: () => Uint8Array, lazy = false) {
   const cached = encodedAssetPayloads.get(resource);
   if (cached) return cached;
-  const pending = (async () => {
+  const pending = (async (): Promise<EncodedAssetPayload> => {
     const bytes = encode();
-    return { bytes, sha256: await sha256Hex(bytes) };
+    const sha256 = await sha256Hex(bytes);
+    return { bytes: lazy && bytes.byteLength >= LAZY_ASSET_BYTES ? lazyAssetFile(bytes, encode) : bytes, sha256 };
   })();
   encodedAssetPayloads.set(resource, pending);
   // A failure is forgotten here, after the entry is in place: `encode` runs before the first await, so a
@@ -723,7 +745,7 @@ const serializedStateCache = new WeakMap<object, {
   sourceKey: string;
   /** The text with STATE_ID_PLACEHOLDER where the id of the state stands. */
   json: string;
-  used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }>;
+  used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }>;
   /** The indexes of the project file when this state is the active one, worked out the first time it is under an id. */
   indexes?: { stateId: string; value: ReturnType<typeof activeProjectIndexes> };
 }>();
@@ -741,16 +763,16 @@ function renameSerializedState(state: LylStateV1, from: string, to: string) {
 }
 
 class LylArchiveBuilder {
-  readonly files: ArchiveFiles = {};
+  readonly files: Record<string, Uint8Array | LazyZipFile> = {};
   readonly assets: LylAssetRecordV1[] = [];
   readonly sourceIdMap = new Map<string, string>();
   private readonly recordByKindAndHash = new Map<string, LylAssetRecordV1>();
-  private recorded: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }> | null = null;
+  private recorded: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }> | null = null;
 
   /** Runs `work` and returns which assets it registered, so a later save can register them again without redoing the work. */
   async recording<T>(work: () => Promise<T>) {
     const previous = this.recorded;
-    const used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }> = [];
+    const used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }> = [];
     this.recorded = used;
     try {
       return { result: await work(), used };
@@ -760,7 +782,7 @@ class LylArchiveBuilder {
   }
 
   /** Registers assets that a remembered state used; the first registration of an asset wins, as when it is made fresh. */
-  adopt(used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }>) {
+  adopt(used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }>) {
     for (const { record, bytes } of used) {
       const key = `${record.kind}:${record.sha256}`;
       if (this.recordByKindAndHash.has(key)) continue;
@@ -823,8 +845,9 @@ class LylArchiveBuilder {
     encode: () => Uint8Array,
     mediaType: string,
     options: { fileName?: string; sourceFormat?: ProjectAssetSourceFormat } = {},
+    lazy = false,
   ) {
-    return this.registerAsset(kind, await encodedAssetPayload(resource, encode), mediaType, options);
+    return this.registerAsset(kind, await encodedAssetPayload(resource, encode, lazy), mediaType, options);
   }
 
   async addSources(assets: ProjectAsset[], referencedIds: Set<string>) {
@@ -856,11 +879,11 @@ class LylArchiveBuilder {
   }
 
   addDerivedMesh(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
-    return this.addCachedAsset(mesh, "derived-mesh", () => encodeMeshCache(mesh), "application/vnd.layerling.mesh");
+    return this.addCachedAsset(mesh, "derived-mesh", () => encodeMeshCache(mesh), "application/vnd.layerling.mesh", {}, true);
   }
 
   addDisplayEdges(edges: CadDisplayEdge[]) {
-    return this.addCachedAsset(edges, "display-edges", () => encodeDisplayEdges(edges), "application/vnd.layerling.edges");
+    return this.addCachedAsset(edges, "display-edges", () => encodeDisplayEdges(edges), "application/vnd.layerling.edges", {}, true);
   }
 }
 
@@ -1197,7 +1220,7 @@ function activeProjectIndexes(state: LylStateV1) {
   return { features, groups, sketches, exactCad };
 }
 
-function zipAsync(files: ArchiveFiles, level: NonNullable<LylProjectExportInput["compressionLevel"]> = 6, stored?: ReadonlySet<string>, unchanging?: ReadonlySet<string>) {
+function zipAsync(files: Record<string, Uint8Array | LazyZipFile>, level: NonNullable<LylProjectExportInput["compressionLevel"]> = 6, stored?: ReadonlySet<string>, unchanging?: ReadonlySet<string>) {
   return boundedProjectZip(files, level, stored, unchanging);
 }
 
@@ -1654,6 +1677,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   for (const field of ["breakawayBase", "stencilBridge", "hullKeepHoles", "multicolor", "shapeLocked"] as const) {
     if (definition[field] !== undefined && typeof definition[field] !== "boolean") throw new Error(`${label}.${field} must be true or false`);
   }
+  // The folder of the object list it lies in (lib/listFolders).
+  if (definition.listFolder !== undefined && typeof definition.listFolder !== "string") throw new Error(`${label}.listFolder must be a name`);
   if (definition.supportRibFor !== undefined && typeof definition.supportRibFor !== "string") throw new Error(`${label}.supportRibFor must be an id`);
   // A mold part's master, group and settings (lib/moldTool).
   if (definition.moldOf !== undefined) {
@@ -1901,10 +1926,15 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.threadDrive !== undefined && !["hex", "torx", "phillips", "slot", "robertson", "none"].includes(definition.threadDrive as string)) {
       throw new Error(`${label}.threadDrive is invalid`);
     }
-    for (const field of ["threadHeadDiameter", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter"] as const) {
+    for (const field of ["threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobNotch", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter"] as const) {
       if (definition[field] === undefined) continue;
       const value = finiteNumber(definition[field], `${label}.${field}`);
-      if (value < 0 || value > 640) throw new Error(`${label}.${field} is outside the supported range`);
+      // Grips and collars go up to eight times the largest thread.
+      if (value < 0 || value > 1280) throw new Error(`${label}.${field} is outside the supported range`);
+    }
+    if (definition.threadKnobLobes !== undefined) {
+      const lobes = finiteNumber(definition.threadKnobLobes, `${label}.threadKnobLobes`);
+      if (!Number.isInteger(lobes) || lobes < 3 || lobes > 12) throw new Error(`${label}.threadKnobLobes is outside the supported range`);
     }
   }
   if (kind === "pyramid") {
@@ -2138,7 +2168,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.gridfinityType !== undefined && definition.gridfinityType !== "bin" && definition.gridfinityType !== "baseplate" && definition.gridfinityType !== "tray") {
       throw new Error(`${label}.gridfinityType is invalid`);
     }
-    for (const key of ["gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailCorners", "gridfinityClipNotches", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "hingePinless"] as const) {
+    for (const key of ["gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityClipNotches", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "hingePinless"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
     for (const key of ["gridfinityLabelBackWidth", "gridfinityClipCount", "gridfinityPuzzleFit", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityOpeningCornerSize", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight"] as const) {
@@ -2320,9 +2350,35 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "cove" && definition.coveLand !== undefined && finiteNumber(definition.coveLand, `${label}.coveLand`) < 0) {
     throw new Error(`${label}.coveLand must not be below 0`);
   }
+  if (kind === "windowFrame") {
+    // A window frame (lib/windowFrameGeometry): counts and widths are brought within their limits when it is built; only what is no positive number is refused.
+    for (const key of ["windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider"] as const) {
+      if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) throw new Error(`${label}.${key} must be above 0`);
+    }
+  }
+  if (kind === "pipeClamp") {
+    for (const key of ["pipeClampDiameter", "pipeClampWall", "pipeClampGap"] as const) {
+      if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) throw new Error(`${label}.${key} must be above 0`);
+    }
+    if (definition.pipeClampPlay !== undefined && finiteNumber(definition.pipeClampPlay, `${label}.pipeClampPlay`) < 0) {
+      throw new Error(`${label}.pipeClampPlay must not be below 0`);
+    }
+    if (definition.pipeClampScrewSize !== undefined && !["M3", "M4", "M5", "M6", "M8"].includes(String(definition.pipeClampScrewSize))) {
+      throw new Error(`${label}.pipeClampScrewSize must be M3, M4, M5, M6 or M8`);
+    }
+    if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves") {
+      throw new Error(`${label}.pipeClampParts must be onePiece or twoHalves`);
+    }
+    if (definition.pipeClampSinkHead !== undefined && typeof definition.pipeClampSinkHead !== "boolean") {
+      throw new Error(`${label}.pipeClampSinkHead must be a boolean`);
+    }
+    if (definition.pipeClampNutPocket !== undefined && typeof definition.pipeClampNutPocket !== "boolean") {
+      throw new Error(`${label}.pipeClampNutPocket must be a boolean`);
+    }
+  }
   if (kind === "archPart") {
     // Lenient on purpose: the generator brings every value within its limits itself (lib/archPartShape); only nonsense is refused.
-    for (const key of ["archPartWidth", "archPartHeight", "archPartRelief", "archPartPanes", "archPartArch", "archPartSmokeDia", "archPartRoofAngle", "archPartWall", "archPartClearance"]) {
+    for (const key of ["archPartWidth", "archPartHeight", "archPartRelief", "archPartPanes", "archPartArch", "archPartSmokeDia", "archPartBarWidth", "archPartRoofAngle", "archPartWall", "archPartClearance"]) {
       if (definition[key] === undefined) continue;
       if (Math.abs(finiteNumber(definition[key], `${label}.${key}`)) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
@@ -2406,10 +2462,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "skadis") {
     // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.
-    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg"].includes(definition.skadisPart as string)) {
-      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail or railPeg`);
+    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat"].includes(definition.skadisPart as string)) {
+      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip or tClipSeat`);
     }
-    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth"] as const) {
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
@@ -3217,7 +3273,7 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
  * Where a package carries the picture of its design, the one on the design's card: other programs, a file manager or a
  * library of models, show it without building the design (Discussion #1226). layerling itself does not read it.
  */
-export const LYL_THUMBNAIL_FILE = "thumbnail.png";
+// LYL_THUMBNAIL_FILE is re-exported from lylConstants.ts at top of file.
 
 /** The picture as an extra file of the package (`extraFiles`), or nothing when there is none. */
 export function lylThumbnailFiles(png: Uint8Array | null | undefined): Record<string, Uint8Array> | undefined {

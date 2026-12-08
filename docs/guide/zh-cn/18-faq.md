@@ -62,6 +62,12 @@ layerling 只能看到“文件”App 显示的内容，因为 iPad 上的文件
 
 更多：[设置窗口](chapter:view-and-workplane#the-settings-window)
 
+### 怎样在其他设计中重复使用零件？
+
+需要放进很多设计里的零件，请保存到{{ui:myShapes.title}}：选中它，打开形状库，点击{{ui:myShapes.saveSelection}}。之后在任何设计中点击或拖动即可放入。如果想让所选零件成为一个独立的设计，以它为起点做新的东西，请使用{{ui:newFromSelection.command}}；当前打开的设计保持不变。
+
+更多：[自定义形状](chapter:shapes#custom-shapes), [从所选内容新建设计](chapter:shapes#new-design-from-selection)
+
 ### 怎样回到之前的状态？
 
 撤销会一步一步地后退。历史记录视图用滑块显示每一步，不会改动设计，还能从任意一步生成一个新设计。如果想要今天早些时候或上周的状态，可以在早期版本列表中把旧版本作为新设计打开，当前设计保持原样。
@@ -325,6 +331,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 ### 为什么编组后有个零件不见了？
 
 在一个组里，孔会切掉组内它接触到的每一个实体。本该放在孔里的零件（比如镗孔里的衬套），如果一步把所有东西编在一起，也会被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解组，先把主体和它的孔编成组，再把这个组和那个零件一起选中，再编一次组。这样第一个组里的孔只切它组内的东西。
+
+更多：[分组](chapter:solids-and-holes#grouping)
+
+### 为什么我无法取消分组？
+
+该分组或组合包已锁定，或其形状已锁定（设置顶部的锁或盾牌图标亮起，控制柄旁也会显示一把锁）。按 [[Ctrl]]+[[L]]（形状锁定则按 [[Ctrl]]+[[Shift]]+[[L]]）解锁，或在设置或对象列表中点击锁或盾牌图标；之后 {{ui:editor.tool.ungroup}}（[[Ctrl]]+[[Shift]]+[[G]]）和 {{ui:inspector.separateParts}} 就会恢复可用。
 
 更多：[分组](chapter:solids-and-holes#grouping)
 

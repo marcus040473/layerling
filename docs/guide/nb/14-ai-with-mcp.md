@@ -102,7 +102,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_add_font` | legger til en egen skrifttype for tekst fra en TrueType-, OpenType- eller WOFF-fil; den blir i nettleseren, og et design beholder bare bokstavene det bruker |
 | `layerling_list_fonts` | lister opp de innebygde skrifttypene og dine egne, med id og navn |
 | `layerling_import_mesh` | legger et trekantnett inn i designet |
-| `layerling_update_object` | endrer mål, plassering, farge, navn, massiv eller hull og alt annet som utgjør formen, inkludert bokstavkanten på en tekst |
+| `layerling_update_object` | endrer mål, plassering, farge, navn, massiv eller hull og alt annet som utgjør formen, inkludert bokstavkanten på en tekst; mappen i objektlisten |
 | `layerling_align_objects` | justerer objekter i forhold til hverandre |
 | `layerling_scale_objects` | skalerer objekter med en prosentverdi, samlet eller hvert på stedet, eller til en modellskala som 1:87 |
 | `layerling_lay_flat` | legger et objekt med én flate ned på platen |
@@ -171,11 +171,12 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_remove_notes` | sletter notater etter id |
 | `layerling_inspect_errors` | viser den siste meldingen og den siste feilen, i tillegg til meldingene og feilene fra økten |
 | `layerling_wrap_around_cylinder` | legger et flatt liggende legeme, for eksempel en SVG eller tekst, rundt en sylinder – utover eller innover som en gravering |
-| `layerling_take_rotation_as_zero` | tar den nåværende stillingen til et dreid nett som null: legemet blir stående der det er, med vinklene satt til 0; en vanlig gruppe grupperes på nytt der den står, og delene beholder målene sine |
+| `layerling_take_rotation_as_zero` | tar den nåværende stillingen til et dreid nett som null: legemet blir stående der det er, med vinklene satt til 0; en vanlig gruppe grupperes på nytt der den står, og delene beholder målene sine; med `point` og `normal` for en plan flate rettes rammen i stedet inn etter flaten uten å flytte kroppen (også ved 0°) |
 | `layerling_texture_surface` | legger en overflatestruktur på et legeme: riller, riffling, bikube eller nupper, for bedre grep eller utseende, og endrer eller fjerner den senere |
 | `layerling_simplify_mesh` | reduserer antall trekanter i et importert nett, til en andel i prosent eller til et bestemt antall trekanter |
 | `layerling_make_exact` | gjør om et importert nett til et eksakt CAD-legeme: plan, sylindere, kjegler, kuler og toruser blir ekte flater, slik at kanter avrundes rent og STEP tar dem med |
 | `layerling_save_custom_shape` | lagrer legemer som en egen form, på serveren eller i nettleseren, for å sette dem inn i andre design |
+| `layerling_new_design_from_selection` | oppretter et nytt design med bare de valgte legemene (eller `ids`), og lar det åpne designet være uendret |
 | `layerling_list_custom_shapes` | lister opp egne former på serveren og i nettleseren |
 | `layerling_insert_custom_shape` | setter inn en egen form i det åpne designet, eventuelt på et punkt x/z |
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |

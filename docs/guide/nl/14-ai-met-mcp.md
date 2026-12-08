@@ -102,7 +102,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_add_font` | voegt een eigen lettertype voor tekst toe uit een TrueType-, OpenType- of WOFF-bestand; het blijft in de browser, een ontwerp bewaart alleen A tot Z, a tot z en de andere letters die het gebruikt |
 | `layerling_list_fonts` | somt de ingebouwde en de eigen lettertypen op, met id en naam |
 | `layerling_import_mesh` | brengt een driehoeksmesh in het ontwerp |
-| `layerling_update_object` | wijzigt maten, positie, kleur, naam, lichaam of gat en al het andere wat de vorm bepaalt, de letterrand van een tekst inbegrepen |
+| `layerling_update_object` | wijzigt maten, positie, kleur, naam, lichaam of gat en al het andere wat de vorm bepaalt, de letterrand van een tekst inbegrepen; de map in de objectlijst |
 | `layerling_align_objects` | lijnt objecten ten opzichte van elkaar uit |
 | `layerling_scale_objects` | schaalt objecten met een percentage, samen of elk op zijn plek, of naar een modelschaal zoals 1:87 |
 | `layerling_lay_flat` | legt een object met één vlak op de plaat |
@@ -171,11 +171,12 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_remove_notes` | verwijdert notities op id |
 | `layerling_inspect_errors` | toont de laatste melding en de laatste fout, plus de meldingen en fouten van de sessie |
 | `layerling_wrap_around_cylinder` | wikkelt een plat liggend lichaam, bijvoorbeeld een SVG of tekst, om een cilinder, naar buiten of naar binnen als gravure |
-| `layerling_take_rotation_as_zero` | neemt de huidige stand van een gedraaid net als 0: het lichaam blijft staan, zijn hoeken zijn 0; een gewone groep wordt opnieuw gegroepeerd waar hij staat, de delen houden hun maten |
+| `layerling_take_rotation_as_zero` | neemt de huidige stand van een gedraaid net als 0: het lichaam blijft staan, zijn hoeken zijn 0; een gewone groep wordt opnieuw gegroepeerd waar hij staat, de delen houden hun maten; met `point` en `normal` van een plat vlak lijnt het in plaats daarvan het kader op dat vlak uit zonder het lichaam te verplaatsen (ook bij 0°) |
 | `layerling_texture_surface` | brengt een oppervlaktestructuur aan op een lichaam: groeven, kartel, honingraat of noppen, voor grip of voor het oog, en wijzigt of verwijdert die later |
 | `layerling_simplify_mesh` | verlaagt het aantal driehoeken van een geïmporteerde mesh, tot een deel in procenten of tot een aantal driehoeken |
 | `layerling_make_exact` | maakt van een geïmporteerde mesh een exact CAD-lichaam: vlakken, cilinders, kegels, bollen en tori worden echte vlakken, zodat randen netjes afronden en STEP ze draagt |
 | `layerling_save_custom_shape` | bewaart lichamen als eigen vorm, op de server of in de browser, om ze in andere ontwerpen in te voegen |
+| `layerling_new_design_from_selection` | maakt een nieuw ontwerp met alleen de geselecteerde lichamen (of `ids`), zonder het geopende ontwerp te wijzigen |
 | `layerling_list_custom_shapes` | somt de eigen vormen op de server en in de browser op |
 | `layerling_insert_custom_shape` | voegt een eigen vorm in het geopende ontwerp in, desgewenst op een plek x/z |
 | `layerling_delete_custom_shape` | verwijdert een eigen vorm; ingevoegde lichamen blijven staan |

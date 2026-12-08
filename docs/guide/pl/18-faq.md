@@ -62,6 +62,12 @@ Zmiany w oknie ustawień dotyczą otwartego projektu. Aby każdy nowy projekt i 
 
 Więcej: [Okno ustawień](chapter:view-and-workplane#okno-ustawien)
 
+### Jak użyć części ponownie w innych projektach?
+
+Część, która ma trafiać do wielu projektów, zapisz w sekcji {{ui:myShapes.title}}: zaznacz ją, otwórz bibliotekę kształtów i kliknij {{ui:myShapes.saveSelection}}. Potem wstawisz ją do dowolnego projektu kliknięciem lub przeciągnięciem. Jeśli zaznaczone części mają raczej stać się osobnym projektem, od którego zaczniesz coś nowego, użyj {{ui:newFromSelection.command}}; otwarty projekt zostaje bez zmian.
+
+Więcej: [Własne kształty](chapter:shapes#wlasne-ksztalty), [Nowy projekt z zaznaczenia](chapter:shapes#nowy-projekt-z-zaznaczenia)
+
 ### Jak wrócić do wcześniejszego stanu?
 
 Cofanie idzie krok po kroku. Widok historii pokazuje suwakiem każdy krok bez zmieniania projektu i z każdego z nich potrafi zrobić nowy projekt. Gdy potrzebujesz stanu z dzisiejszego poranka albo z zeszłego tygodnia, lista wcześniejszych wersji otwiera starą wersję jako nowy projekt, a obecny zostawia bez zmian.
@@ -325,6 +331,12 @@ Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 ### Dlaczego po zgrupowaniu zniknęła jedna z części?
 
 W grupie otwory wycinają każdą pełną bryłę z tej grupy, której dotykają. Część, która ma siedzieć w otworze, na przykład tulejka w wierceniu, też zostaje wycięta, jeśli zgrupujesz wszystko naraz. Rozgrupuj ponownie skrótem [[Ctrl]]+[[Shift]]+[[G]], najpierw zgrupuj bryłę z jej otworami, potem zaznacz tę grupę razem z częścią i zgrupuj jeszcze raz. Otwory pierwszej grupy wycinają wtedy tylko to, co w niej jest.
+
+Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
+
+### Dlaczego nie mogę rozgrupować grupy?
+
+Grupa lub pakiet jest zablokowany albo zablokowany jest jego kształt (kłódka lub tarcza na górze ustawień świeci, a przy uchwytach widać kłódkę). Odblokuj go skrótem [[Ctrl]]+[[L]] (albo [[Ctrl]]+[[Shift]]+[[L]] dla blokady kształtu) lub kliknij kłódkę bądź tarczę w ustawieniach lub na liście obiektów; wtedy {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znów działają.
 
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 

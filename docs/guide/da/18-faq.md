@@ -62,6 +62,12 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 Mere: [Indstillingsvinduet](chapter:view-and-workplane#indstillingsvinduet)
 
+### Hvordan genbruger jeg dele i andre designs?
+
+En del, du vil sætte ind i mange designs, gemmer du under {{ui:myShapes.title}}: markér den, åbn formbiblioteket og klik på {{ui:myShapes.saveSelection}}. I ethvert design sætter du den ind med et klik eller ved at trække. Skal de markerede dele hellere blive deres eget design, som du bygger videre på, så brug {{ui:newFromSelection.command}}; det åbne design forbliver, som det er.
+
+Mere: [Egne former](chapter:shapes#egne-former), [Nyt design fra markering](chapter:shapes#nyt-design-fra-markering)
+
 ### Hvordan kommer jeg tilbage til en tidligere tilstand?
 
 Fortryd går tilbage trin for trin. Historikvisningen viser hvert trin med en skyder uden at ændre designet og kan lave et nyt design ud fra et hvilket som helst af dem. Til en tilstand fra tidligere i dag eller sidste uge åbner listen over tidligere versioner en gammel version som et nyt design og lader det nuværende være, som det er.
@@ -325,6 +331,12 @@ Mere: [Gruppering](chapter:solids-and-holes#gruppering)
 ### Hvorfor forsvandt en del, da jeg grupperede?
 
 I en gruppe skærer hullerne i alle massive legemer i gruppen, som de rører. En del, der hører til inde i et hul, fx en bøsning i en boring, bliver også skåret væk, hvis du grupperer det hele på én gang. Ophæv gruppen igen med [[Ctrl]]+[[Shift]]+[[G]], gruppér først legemet med dets huller, markér derefter den gruppe sammen med delen, og gruppér igen. Hullerne i den første gruppe skærer så kun i det, der er i den.
+
+Mere: [Gruppering](chapter:solids-and-holes#gruppering)
+
+### Hvorfor kan jeg ikke opløse en gruppe?
+
+Gruppen eller bundtet er låst, eller formen er låst (hængelåsen eller skjoldet øverst i indstillingerne lyser, og der sidder en hængelås ved håndtagene). Lås op med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Shift]]+[[L]] for formlåsen), eller klik på hængelåsen eller skjoldet i indstillingerne eller objektlisten; så virker {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) og {{ui:inspector.separateParts}} igen.
 
 Mere: [Gruppering](chapter:solids-and-holes#gruppering)
 

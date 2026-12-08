@@ -47,6 +47,7 @@ export function TopActionPanel({
   scopeLabel,
   selectionLeavesOut,
   plateScope,
+  keepOverlaps,
   onSelectAll,
   onlyHoles,
   hiddenCount = 0,
@@ -95,6 +96,8 @@ export function TopActionPanel({
   /** Set when a selection is exported that leaves out visible bodies: how many are selected, how many are visible. */
   selectionLeavesOut?: { selected: number; total: number } | null;
   /** With several build plates and nothing selected (#456): what to write - all plates, one file per plate, or one plate. */
+  /** "Keep overlapping bodies as they are" for STL, 3MF and OBJ (#2489). */
+  keepOverlaps?: { value: boolean; onChange: (value: boolean) => void } | null;
   plateScope?: { plates: readonly string[]; /** Each plate's own name, "" without one: what a plate's file is called (#1860). */ names?: readonly string[]; value: "all" | "each" | number; onChange: (value: "all" | "each" | number) => void } | null;
   onSelectAll?: () => void;
   onlyHoles?: boolean;
@@ -793,7 +796,22 @@ export function TopActionPanel({
                   {plateScope.plates.map((label, index) => <option key={index} value={String(index)}>{label}</option>)}
                 </select>
               </label>
-              <p className="export-plate-scope-hint">{t("export.platesHint")}</p>
+              <p className="export-plate-scope-hint">{t("export.platesHint")}{exportFormat === "3mf" ? ` ${t("export.platesArrange")}` : ""}</p>
+            </section>
+          ) : null}
+
+          {keepOverlaps && (exportFormat === "stl" || exportFormat === "3mf" || exportFormat === "obj") ? (
+            <section className="export-setting-section export-keep-overlaps">
+              <label className="import-option">
+                <input
+                  type="checkbox"
+                  checked={keepOverlaps.value}
+                  data-testid="export-keep-overlaps"
+                  onChange={(event) => keepOverlaps.onChange(event.currentTarget.checked)}
+                />
+                <span>{t("export.keepOverlaps")}</span>
+              </label>
+              <p className="export-plate-scope-hint">{t("export.keepOverlapsHint")}</p>
             </section>
           ) : null}
 

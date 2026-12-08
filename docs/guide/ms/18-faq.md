@@ -62,6 +62,12 @@ Perubahan dalam tetingkap tetapan terpakai pada reka bentuk yang terbuka. Supaya
 
 Lagi: [Tetingkap tetapan](chapter:view-and-workplane#tetingkap-tetapan)
 
+### Bagaimana saya guna semula bahagian dalam reka bentuk lain?
+
+Bahagian yang mahu dimasukkan ke dalam banyak reka bentuk disimpan dalam {{ui:myShapes.title}}: pilih bahagian itu, buka pustaka bentuk dan klik {{ui:myShapes.saveSelection}}. Selepas itu, masukkannya ke mana-mana reka bentuk dengan satu klik atau seretan. Jika bahagian yang dipilih patut menjadi reka bentuk tersendiri sebagai permulaan sesuatu yang baharu, gunakan {{ui:newFromSelection.command}}; reka bentuk yang terbuka kekal seperti sedia ada.
+
+Lagi: [Bentuk tersuai](chapter:shapes#bentuk-tersuai), [Reka bentuk baharu daripada pilihan](chapter:shapes#reka-bentuk-baharu-daripada-pilihan)
+
 ### Bagaimanakah cara kembali ke keadaan yang lebih awal?
 
 Buat asal mengundurkan langkah demi langkah. Paparan sejarah menunjukkan setiap langkah dengan peluncur tanpa mengubah reka bentuk, dan boleh mencipta reka bentuk baharu daripada mana-mana langkah tersebut. Untuk keadaan daripada awal hari ini atau minggu lepas, senarai versi terdahulu membuka versi lama sebagai reka bentuk baharu dan membiarkan reka bentuk semasa seperti sedia ada.
@@ -319,6 +325,12 @@ Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
 ### Mengapa satu bahagian hilang apabila saya mengumpulkannya?
 
 Dalam satu kumpulan, lubang memotong setiap pepejal di dalamnya yang disentuhnya. Bahagian yang sepatutnya berada di dalam lubang, contohnya sesendal di dalam lubang gerekan, turut terpotong jika anda mengumpulkan semuanya dalam satu langkah. Leraikan kumpulan itu semula dengan [[Ctrl]]+[[Shift]]+[[G]], kumpulkan badan bersama lubangnya dahulu, kemudian pilih kumpulan tersebut bersama bahagian itu dan kumpulkan sekali lagi. Lubang dalam kumpulan pertama itu kemudiannya hanya memotong apa yang ada di dalamnya.
+
+Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
+
+### Mengapa saya tidak dapat menyahkumpul kumpulan?
+
+Kumpulan atau berkas itu dikunci, atau bentuknya dikunci (mangga atau perisai di bahagian atas tetapannya menyala, dan mangga kelihatan di sebelah pemegang). Buka kuncinya dengan [[Ctrl]]+[[L]] (atau [[Ctrl]]+[[Shift]]+[[L]] untuk kunci bentuk), atau klik mangga atau perisai dalam tetapan atau senarai objek; selepas itu {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) dan {{ui:inspector.separateParts}} berfungsi semula.
 
 Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
 

@@ -28,6 +28,10 @@ import type { ManifoldSolid } from "@/lib/editorMeshCore";
  * A box closed at the top and open at one side only (Discussion #2256) gets its tray as a drawer in the same way, which
  * slides in at that side under the top. The underside of the top is found as the floor is, and the tray's wall ends a
  * little below it instead of where a lid's lip would begin, since no lid goes on.
+ *
+ * A drawer must also pass the mouth of the open side, which rounded edges of the box make smaller than its inside: it
+ * keeps only what has a free way out, stays below a rounded edge across the top of the mouth, and is refused where one
+ * across the foot of the mouth would stop it.
  */
 
 export const SHELL_INSERT_PLATE = 0.8;
@@ -88,7 +92,7 @@ export function shellInsertKnobReach(size: number): number {
   return Math.round((size / 2 - knobNeck(size) + KNOB_LAND) * 1000) / 1000;
 }
 
-export type ShellInsertError = "notOpen" | "noDividers" | "tooSmall" | "knobClosed" | "knobNoRoom";
+export type ShellInsertError = "notOpen" | "noDividers" | "tooSmall" | "lipped" | "knobClosed" | "knobNoRoom";
 /** The side of the box a tray is pulled out at, as the box stands in the scene: the front is towards +z. */
 export type ShellInsertSide = "front" | "back" | "left" | "right";
 export type ShellInsertResult = { insert: ManifoldSolid; plate: number; height: number; play: number; rim: number; side: ShellInsertSide | null; knob: number; roofed: boolean } | { error: ShellInsertError };
@@ -97,6 +101,8 @@ const SCENE_TO_UP: Mat4 = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1];
 const UP_TO_SCENE: Mat4 = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1];
 /** An opening or a wall's section smaller than this, in mm², is none. */
 const MIN_AREA = 1;
+/** Where less than this share of what is open has a way out of a drawer's mouth, something lies across it. */
+const BLOCKED_SHARE = 0.1;
 /** Slabs reach this far into the one below, so they are joined and do not merely touch. */
 const BITE = 0.02;
 /** How finely the floor and the dividers' top are found, in mm. */
@@ -151,15 +157,48 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     // A box open at a side as well as the top has no closed wall round its inside: what is open is then taken from the
     // hull of its walls, which closes the open side along the box's face.
     let sideOpen = false;
+    let cavity: CrossSection | null = null;
+    const cuts = new Map<number, CrossSection>();
+    const cutAt = (z: number) => cuts.get(z) ?? cuts.set(z, keep(box.slice(z))).get(z)!;
     /** What is open at a height: inside the body's outline, and no body. */
     const openingAt = (z: number) => {
-      const cut = keep(box.slice(z));
-      const open = keep((sideOpen ? keep(cut.hull()) : filled(cut)).subtract(cut));
+      const cut = cutAt(z);
+      let open = keep((sideOpen ? keep(cut.hull()) : filled(cut)).subtract(cut));
+      // The hull takes in hollows of the walls' outside as well, which are no part of the box's inside.
+      if (cavity) {
+        const inside = cavity;
+        const own = open.decompose().map((part) => keep(part)).filter((part) => keep(part.intersect(inside)).area() > 0.01);
+        open = keep(runtime.CrossSection.union(own));
+      }
       return more ? keep(open.subtract(keep(more.slice(z)))) : open;
     };
     let atRim = openingAt(rim);
     if (plain && atRim.area() < MIN_AREA) {
       sideOpen = true;
+      atRim = openingAt(rim);
+    } else if (plain) {
+      // A rounded box open at the top and a side keeps a strip across the top of that side, so its walls close round at
+      // the rim. Under the strip they stand as a U, with far more open between than they take and most of what is open at
+      // the rim still open. A solid floor, where the walls stop closing round as well, fills that.
+      for (let height = rim - 1; height > bottom; height -= 2) {
+        const across = cutAt(height);
+        if (keep(filled(across).subtract(across)).area() >= MIN_AREA) continue;
+        if (keep(across.intersect(atRim)).area() < atRim.area() / 2 && keep(keep(across.hull()).subtract(across)).area() > across.area()) {
+          sideOpen = true;
+          atRim = openingAt(rim);
+        }
+        break;
+      }
+    }
+    // The inside of a box open at a side: the largest open piece there is at any height.
+    if (sideOpen) {
+      let largest: CrossSection | null = null;
+      for (let height = rim; height > bottom; height -= 2) {
+        for (const part of openingAt(height).decompose().map((piece) => keep(piece))) {
+          if (!largest || part.area() > largest.area()) largest = part;
+        }
+      }
+      cavity = largest;
       atRim = openingAt(rim);
     }
     // A box closed at the top and open at a side only (Discussion #2256): halfway up its walls do not close round its
@@ -174,7 +213,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       const heights = [(bottom + top) / 2];
       for (let height = rim - 1; height > bottom; height -= 2) heights.push(height);
       const start = heights.find((height) => {
-        const across = keep(box.slice(height));
+        const across = cutAt(height);
         return keep(filled(across).subtract(across)).area() < MIN_AREA && openingAt(height).area() >= MIN_AREA;
       });
       if (start !== undefined) {
@@ -202,6 +241,89 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     }
     // Where the insert lies: on the box's floor, or a plain tray on the shelf ledge that high above it.
     const floor = open + (plain ? Math.max(0, options.seat ?? 0) : 0);
+    // The way a drawer comes out: across a side of the walls' hull that has no wall behind it, whichever way the box is
+    // turned. A hollow in a closed wall's outside is such a side too; the mouth is the one that lets the most out. Looked
+    // for halfway up first, and where a strip or lip closes the walls round there, lower and higher.
+    let way: [number, number] | null = null;
+    const span = 2 * Math.hypot(bounds.max[0] - bounds.min[0], bounds.max[1] - bounds.min[1]);
+    /** What of `opening` at a height can move out towards `towards` with no wall in its way. */
+    const wayOut = (opening: CrossSection, z: number, towards: [number, number] | null = way) => {
+      if (!towards) return opening;
+      const [dx, dy] = [towards[0] * span, towards[1] * span];
+      const walls = more ? keep(cutAt(z).add(keep(more.slice(z)))) : cutAt(z);
+      // The walls drawn back against the way out, behind which nothing gets past: each run of edges that faces that way
+      // sweeps one strip.
+      const strips: [number, number][][] = [];
+      for (const polygon of walls.toPolygons()) {
+        const count = polygon.length;
+        const faces = polygon.map(([x, y], index) => {
+          const [nx, ny] = polygon[(index + 1) % count];
+          return (ny - y) * dx - (nx - x) * dy < -1e-6;
+        });
+        const first = faces.indexOf(false);
+        for (let step = 1; step <= count; step += 1) {
+          if (!faces[(first + step) % count]) continue;
+          const run: [number, number][] = [[...polygon[(first + step) % count]] as [number, number]];
+          while (faces[(first + step) % count]) {
+            run.push([...polygon[(first + step + 1) % count]] as [number, number]);
+            step += 1;
+          }
+          strips.push([...run, ...run.map(([x, y]) => [x - dx, y - dy] as [number, number]).reverse()].reverse());
+        }
+      }
+      return strips.length ? keep(opening.subtract(keep(new runtime.CrossSection(strips, "Positive")))) : opening;
+    };
+    if (sideOpen) {
+      const high = ceiling - floor;
+      for (const z of [floor + high / 2, floor + 0.1, floor + high / 4, floor + (3 * high) / 4]) {
+        const cut = cutAt(z);
+        const opening = openingAt(z);
+        // A side that lets nothing out is no mouth: where a strip closes the mouth here, look at another height.
+        let most = MIN_AREA;
+        for (const polygon of keep(cut.hull()).toPolygons()) {
+          polygon.forEach(([x, y], index) => {
+            const [nx, ny] = polygon[(index + 1) % polygon.length];
+            const length = Math.hypot(nx - x, ny - y);
+            if (length < 1) return;
+            const out: [number, number] = [(ny - y) / length, (x - nx) / length];
+            const probe = keep(runtime.CrossSection.square([0.02, 0.02], true));
+            const inside = keep(probe.translate([(x + nx) / 2 - out[0] * 0.05, (y + ny) / 2 - out[1] * 0.05]));
+            if (keep(inside.intersect(cut)).area() > 0) return;
+            const free = wayOut(opening, z, out).area();
+            if (free <= most) return;
+            most = free;
+            way = out;
+          });
+        }
+        if (way) break;
+      }
+    }
+    const freeAt = (z: number) => wayOut(openingAt(z), z);
+    const blockedAt = (z: number) => {
+      const opening = openingAt(z);
+      return wayOut(opening, z).area() < opening.area() * BLOCKED_SHARE;
+    };
+    // A lip across the foot of the mouth stops the drawer; one across its top it slides in under.
+    let overhead: number | null = null;
+    if (way) {
+      const foot = floor + 0.1;
+      if (blockedAt(foot)) return { error: "lipped" };
+      const high = (roofed ? ceiling : rim) - FOUND;
+      if (blockedAt(high)) {
+        let under = foot;
+        let above = high;
+        while (above - under > FOUND) {
+          const middle = (above + under) / 2;
+          if (blockedAt(middle)) above = middle;
+          else under = middle;
+        }
+        overhead = under;
+      }
+    }
+    // Under a closed top or such a lip the tray slides in level, so only the heights it stands at count.
+    const slid = roofed || overhead !== null;
+    /** How high the tray's wall may stand: below a lid's lip, a closed top's underside and what lies across the mouth. */
+    const headroom = Math.round(Math.min(roofed ? ceiling - SHELL_INSERT_ROOF_ROOM : top - lidRoom, overhead === null ? Infinity : overhead - SHELL_INSERT_ROOF_ROOM) * 1000) / 1000;
     // The dividers at a height: what the box with dividers has there and the box without has not. Where the two bodies'
     // walls differ by a facet, slivers of it lie in the wall, outside the insert's outline, which cuts them away.
     const wallsAt = (z: number) => keep(keep(walled.slice(z)).subtract(keep(box.slice(z))));
@@ -210,7 +332,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     if (plain) {
       // A tray has no dividers to take its height from: as high as it is set, and no higher than where a lid's lip begins,
       // or under a closed top a little below its underside.
-      const room = Math.round((roofed ? ceiling - SHELL_INSERT_ROOF_ROOM : top - lidRoom) * 1000) / 1000;
+      const room = headroom;
       wallTop = options.height !== undefined && options.height > 0 ? Math.min(room, floor + options.height) : room;
       if (wall <= 0 || wallTop - floor - plate < MIN_INSERT_WALL_HEIGHT) return { error: "tooSmall" };
     } else {
@@ -238,23 +360,23 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     // The insert's own wall round the compartments: up to the room a lid's lip needs below the box's rim, no higher than
     // the dividers, and not at all where that leaves too little. The dividers stand on above it as high as they are, so
     // the lid's lips go down beside them and each compartment is closed from its neighbours as with fixed dividers.
-    const rimTop = Math.min(wallTop, Math.round((roofed ? ceiling - SHELL_INSERT_ROOF_ROOM : top - lidRoom) * 1000) / 1000);
+    const rimTop = Math.min(wallTop, headroom);
     const rimmed = wall > 0 && rimTop - floor - plate >= MIN_INSERT_WALL_HEIGHT;
     if (rimmed && rimTop < wallTop - 0.05) steps.add(rimTop);
     const heights = [...steps].sort((a, b) => b - a);
     // From the rim down: what is open at a height and at every height above it, so what goes down into the box.
     // Under a closed top the tray slides in at the side, so only the heights it stands at count: rounded edges where the
     // top meets the walls, above its wall, do not narrow it.
-    let free = roofed ? openingAt(wallTop - FOUND) : atRim;
-    if (!roofed && wallTop < rim) free = keep(free.intersect(openingAt(wallTop - FOUND)));
+    let free = slid ? freeAt(wallTop - FOUND) : wayOut(atRim, rim);
+    if (!slid && wallTop < rim) free = keep(free.intersect(freeAt(wallTop - FOUND)));
     // A tray that rests on a ledge passes every ledge above it on its way in: the way down to each height is looked at
     // as well. Only the way above a height narrows what stands there, so a box that is wider at the top than lower down
     // keeps its tray as wide as it is up there, and a ledge below a height does not narrow it.
     const levels: { z: number; free: CrossSection }[] = [];
-    let passed = roofed ? wallTop : rim;
+    let passed = slid ? wallTop : rim;
     for (const z of heights) {
-      if (plain) for (let at = passed - TRAY_WAY_STEP; at > Math.max(z, floor + plate); at -= TRAY_WAY_STEP) free = keep(free.intersect(openingAt(at)));
-      free = keep(free.intersect(openingAt(z)));
+      if (plain) for (let at = passed - TRAY_WAY_STEP; at > Math.max(z, floor + plate); at -= TRAY_WAY_STEP) free = keep(free.intersect(freeAt(at)));
+      free = keep(free.intersect(freeAt(z)));
       levels.push({ z, free });
       passed = Math.min(passed, z);
     }

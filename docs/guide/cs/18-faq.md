@@ -62,6 +62,12 @@ Změny v okně nastavení platí pro otevřený návrh. Aby s nimi začínal ka�
 
 Více: [Okno nastavení](chapter:view-and-workplane#okno-nastaveni)
 
+### Jak použiji díly znovu v jiných návrzích?
+
+Díl, který chcete dávat do mnoha návrhů, uložte mezi {{ui:myShapes.title}}: označte ho, otevřete knihovnu tvarů a klikněte na {{ui:myShapes.saveSelection}}. V každém návrhu ho pak vložíte kliknutím nebo přetažením. Pokud se mají vybrané díly raději stát samostatným návrhem, ze kterého začnete něco nového, použijte {{ui:newFromSelection.command}}; otevřený návrh zůstane beze změny.
+
+Více: [Vlastní tvary](chapter:shapes#vlastni-tvary), [Nový návrh z výběru](chapter:shapes#novy-navrh-z-vyberu)
+
 ### Jak se vrátím k dřívějšímu stavu?
 
 Funkce Zpět se vrací krok za krokem. Prohlížení historie ukazuje pomocí posuvníku každý krok, aniž by návrh měnilo, a z kteréhokoli z nich umí vytvořit nový návrh. Pro stav z dnešního rána nebo z minulého týdne slouží seznam dřívějších verzí: otevře starou verzi jako nový návrh a ten současný nechá tak, jak je.
@@ -325,6 +331,12 @@ Více: [Sloučení](chapter:solids-and-holes#slouceni)
 ### Proč při seskupení zmizel některý díl?
 
 Ve skupině otvory vyřezávají každé plné těleso v ní, kterého se dotýkají. Díl, který patří dovnitř otvoru, třeba pouzdro do díry, se vyřízne také, když seskupíte všechno najednou. Skupinu znovu rozeberte pomocí [[Ctrl]]+[[Shift]]+[[G]], nejprve seskupte těleso s jeho otvory, pak vyberte tuto skupinu spolu s dílem a seskupte znovu. Otvory první skupiny pak řežou jen to, co je v ní.
+
+Více: [Sloučení](chapter:solids-and-holes#slouceni)
+
+### Proč nemohu rozložit sloučení?
+
+Sloučení nebo svazek je zamčený, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkni ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikni na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 

@@ -62,6 +62,12 @@ Les changements dans la fenêtre des réglages s'appliquent au design ouvert. Po
 
 Pour en savoir plus : [La fenêtre des réglages](chapter:view-and-workplane#la-fenetre-des-reglages)
 
+### Comment réutiliser des pièces dans d'autres projets ?
+
+Une pièce à placer dans de nombreux projets se range dans {{ui:myShapes.title}} : sélectionnez-la, ouvrez la bibliothèque de formes et cliquez sur {{ui:myShapes.saveSelection}}. Vous l'insérez ensuite dans n'importe quel projet d'un clic ou en la faisant glisser. Si les pièces sélectionnées doivent plutôt former un projet à part, point de départ d'autre chose, utilisez {{ui:newFromSelection.command}} ; le projet ouvert reste tel quel.
+
+Pour en savoir plus : [Formes personnalisées](chapter:shapes#formes-personnalisees), [Nouveau projet depuis la sélection](chapter:shapes#nouveau-projet-depuis-la-selection)
+
 ### Comment revenir à un état antérieur ?
 
 L'annulation revient en arrière étape par étape. La vue historique montre chaque étape avec un curseur sans modifier le design, et peut créer un nouveau design à partir de n'importe laquelle. Pour un état datant de plus tôt dans la journée ou de la semaine dernière, la liste des versions précédentes ouvre une ancienne version comme nouveau design et laisse le design actuel tel quel.
@@ -325,6 +331,12 @@ Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 ### Pourquoi une pièce a-t-elle disparu quand j’ai groupé ?
 
 Dans un groupe, les trous découpent tous les solides du groupe qu’ils touchent. Une pièce qui doit se loger dans un trou, par exemple une bague dans un perçage, est elle aussi découpée si vous groupez tout en une seule fois. Dissociez le groupe avec [[Ctrl]]+[[Shift]]+[[G]], groupez d’abord le corps avec ses trous, puis sélectionnez ce groupe avec la pièce et groupez à nouveau. Les trous du premier groupe ne découpent alors que ce qu’il contient.
+
+Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
+
+### Pourquoi ne puis-je pas dégrouper un groupe ?
+
+Le groupe ou le lot est verrouillé, ou sa forme est verrouillée (le cadenas ou le bouclier en haut de ses réglages est allumé, et un cadenas apparaît près des poignées). Déverrouillez-le avec [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] pour le verrouillage de la forme), ou cliquez sur le cadenas ou le bouclier dans les réglages ou dans la liste d'objets ; {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) et {{ui:inspector.separateParts}} refonctionnent alors.
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 

@@ -28,7 +28,7 @@ layerling poleg tega sam ustvarja dve vrsti varnostnih kopij:
 
 V nastavitvah (zobnik na traku) stran {{ui:backups.settingsTitle}} določa, koliko prejšnjih različic datoteke ostane (nobena do 20, na začetku 5), kako pogosto se ohrani stanje (nikoli, vsakih 10 ali 30 minut) in od kdaj opominja. Te nastavitve pripadajo temu brskalniku, ne projektu. Vse varnostne kopije skupaj zasedejo največ 500 MB; nad tem najprej odpadejo najstarejša stanja.
 
-**Mapa varnostnih kopij (Chrome in Edge).** Pod {{ui:backups.folder}} lahko izberete mapo na računalniku. Vsaka varnostna kopija gre potem tudi tja kot datoteka `.lyl` z imenom projekta in časom, na primer `Nosilec 2026-11-11 20-31-05.lyl`, stanje z ` auto` pred končnico. Stare tam odpadejo kot v brskalniku; ničesar drugega v mapi se ne dotakne. Po ponovnem nalaganju brskalnik ob prvem shranjevanju znova vpraša za dovoljenje; stanje, ohranjeno pred tem, ostane v brskalniku, sporočilo pa ponudi {{ui:backups.allowFolder}}. Če vprašanje 20 sekund ostane brez odgovora, se načrt shrani brez kopije in sporočilo to pove. Mapa, ki se usklajuje z oblakom ali je na drugem pogonu, je tudi drugo mesto. {{ui:dashboard.restoreBackup}} odpre izbiro datoteke v tej mapi, tako da so varnostne kopije v njej takoj pri roki; brez mape ter v Firefoxu in Safariju se odpre kot doslej.
+**Mapa varnostnih kopij (Chrome in Edge).** Pod {{ui:backups.folder}} lahko izberete mapo na računalniku. Vsaka varnostna kopija gre potem tudi tja kot datoteka `.lyl` z imenom projekta in časom, na primer `Nosilec 2026-11-11 20-31-05.lyl`, stanje z ` auto` pred končnico. Stare tam odpadejo kot v brskalniku; ničesar drugega v mapi se ne dotakne. Po ponovnem nalaganju brskalnik ob prvem shranjevanju znova vpraša za dovoljenje; stanje, ohranjeno pred tem, ostane v brskalniku, sporočilo pa ponudi {{ui:backups.allowFolder}}. Če vprašanje 20 sekund ostane brez odgovora, se načrt shrani brez kopije in sporočilo to pove. Mapa, ki se usklajuje z oblakom ali je na drugem pogonu, je tudi drugo mesto. {{ui:dashboard.restoreBackup}} odpre izbiro datoteke v tej mapi, tako da so varnostne kopije v njej takoj pri roki; brez mape ter v Firefoxu in Safariju se odpre kot doslej. Dokler mapa sprejema varnostne kopije, začetna stran pokaže le zelen ščit ob Nastavitvah ({{ui:storageNotice.statusActive}}); klik nanj pokaže čas zadnje kopije. Ko varnostna kopija zahteva pozornost, ščit postane rdeč ({{ui:storageNotice.statusProblem}}) in nad načrti se pojavi opozorilo, tudi ko v mapo en dan ni bilo mogoče ničesar zapisati, čeprav so se načrti spreminjali.
 
 Varnostne kopije v brskalniku izginejo s podatki brskalnika. Zato ne nadomeščajo {{ui:dashboard.backupAll}}.
 
@@ -36,7 +36,7 @@ Varnostne kopije v brskalniku izginejo s podatki brskalnika. Zato ne nadomešča
 
 Pri desetinah projektov en seznam ni dovolj. Na začetni strani {{ui:shared.newFolder}} ustvari mapo za projekte tega brskalnika; klik na mapo jo odpre. Mape lahko vsebujejo mape.
 
-- **V mapo:** povleci projekt na mapo ali v meniju projekta izberi {{ui:shared.moveTo}}, ki ponudi vse mape. Nov projekt in datoteka, ki jo odpreš ali uvoziš, gre v mapo, ki je takrat odprta.
+- **V mapo:** povleci projekt na mapo ali v meniju projekta izberi {{ui:shared.moveTo}}, ki ponudi vse mape. {{ui:shared.newFolder}} na dnu tega okna ustvari mapo in načrt takoj prestavi vanjo. Nov projekt in datoteka, ki jo odpreš ali uvoziš, gre v mapo, ki je takrat odprta.
 - **Spet ven:** prva ploščica v mapi, `..`, in vrstica pod zavihki vodita nazaj; nanju lahko povlečeš tudi projekt. Mapa, ki jo povlečeš na drugo mapo, gre vanjo.
 - **Preimenovanje in brisanje** sta v meniju mape. Brisanje mape ne izbriše nobenega projekta: njena vsebina se pomakne za raven višje.
 - **Slika za mapo:** začni njeno ime z emojijem, na primer `💡 Ideje`. Mapa nato namesto ikone mape pokaže emoji v velikem, preostanek pa kot ime. Ker je emoji del imena, gre z mapo povsod; da ga spremeniš ali odstraniš, mapo preimenuj. To velja tudi za mape na strežniku.
@@ -145,6 +145,8 @@ Projekcija temelji na risarskem delu programa Cadverix-3D avtorja WC3D.
 
 ### Koliko filamenta to potrebuje?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Pri STL, 3MF, OBJ in STEP polje {{ui:export.estimateTitle}} pokaže prostornino, težo in dolžino filamenta (1,75 mm) tistega, kar se izvaža. Šteje se kot v datoteki: samo vidna telesa, luknje odštete, prekrivanja samo enkrat. Desno izbereš filament – PLA, PETG, ABS, ASA, TPU ali PA (najlon) –, teža sledi njegovi gostoti. Prostornina je prostornina samega telesa. Teža in filament sta groba ocena za tisk s stenami in polnilom: pod naslovom nastaviš {{ui:export.estimateInfillLabel}} (na začetku 15 %) in {{ui:export.estimateWallsLabel}} (2), polje pa pove, kaj je štelo in koliko bi tehtal isti del kot poln. Pravo številko določajo nastavitve tvojega rezalnika, zato jo vzemi kot vodilo: dobro je za primerjavo načrtov in za to, ali kolut še zadošča. Pri 100 % polnila polje šteje del kot polnega, kar je zgornja meja. Polje izračuna svoje številke, ko pritisneš {{ui:export.estimateCalculate}}, tako da se okno za izvoz odpre takoj, tudi pri fino obrisanem modelu.
 
 ### Pošiljanje v rezalnik
@@ -175,7 +177,7 @@ Slike kot predlogo vstaviš v skicirnem načinu, glej [Skice](chapter:skice).
 
 ## Velike mreže
 
-layerling je narejen predvsem za gradnjo natančnih CAD teles: valj se shrani kot krog in višina, zaokrožitev kot ena ukrivljena ploskev. Uvožena mreža pa je približek iz trikotnikov, čim bolj fina, tem več jih je, in vsak od njih je v pomnilniku, se riše in shranjuje. Manjši deli kot mreže niso težava. Zelo velike mreže, na primer skeni, skulpture ali modeli iz Blenderja s stotisoči ali milijoni trikotnikov, upočasnijo urejevalnik, zasedejo veliko pomnilnika in upočasnijo shranjevanje, rezanje pa morda sploh ne uspe. Po uvozu, ki prinese take mreže, layerling na to enkrat opozori. Tako mrežo najprej poenostavi (glej spodaj), uvozi samo dele, ki jih potrebuješ, ali preproste dele zgradi iz layerlingovih lastnih oblik.
+layerling je narejen predvsem za gradnjo natančnih CAD teles: valj se shrani kot krog in višina, zaokrožitev kot ena ukrivljena ploskev. Uvožena mreža pa je približek iz trikotnikov, čim bolj fina, tem več jih je, in vsak od njih je v pomnilniku, se riše in shranjuje. Manjši deli kot mreže niso težava. Zelo velike mreže, na primer skeni, skulpture ali modeli iz Blenderja s stotisoči ali milijoni trikotnikov, upočasnijo urejevalnik, zasedejo veliko pomnilnika in upočasnijo shranjevanje, rezanje pa morda sploh ne uspe. Po uvozu, ki prinese take mreže, layerling na to enkrat opozori. Tako mrežo najprej poenostavi (glej spodaj), uvozi samo dele, ki jih potrebuješ, ali preproste dele zgradi iz layerlingovih lastnih oblik. Sporočilo ima gumb {{ui:status.largeMeshesSimplify}}: odpre {{ui:simplify.title}} za najtežjo mrežo.
 
 ## Poenostavitev uvožene mreže
 

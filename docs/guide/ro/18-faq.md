@@ -62,6 +62,12 @@ Modificările din fereastra de setări se aplică proiectului deschis. Ca fiecar
 
 Mai mult: [Fereastra de setări](chapter:view-and-workplane#fereastra-de-setari)
 
+### Cum refolosesc piese în alte proiecte?
+
+O piesă pe care o vrei în multe proiecte se păstrează la {{ui:myShapes.title}}: selecteaz-o, deschide biblioteca de forme și apasă {{ui:myShapes.saveSelection}}. Apoi o pui în orice proiect cu un clic sau prin tragere. Dacă piesele selectate trebuie mai degrabă să devină un proiect separat, de la care pornești ceva nou, folosește {{ui:newFromSelection.command}}; proiectul deschis rămâne cum este.
+
+Mai mult: [Forme proprii](chapter:shapes#forme-proprii), [Proiect nou din selecție](chapter:shapes#proiect-nou-din-selectie)
+
 ### Cum mă întorc la o stare anterioară?
 
 Anularea merge înapoi pas cu pas. Vederea istoricului arată fiecare pas cu un cursor, fără să modifice proiectul, și poate crea un proiect nou din oricare dintre ei. Pentru o stare de mai devreme azi sau de săptămâna trecută, lista versiunilor anterioare deschide o versiune veche ca proiect nou și lasă proiectul curent neschimbat.
@@ -325,6 +331,12 @@ Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 ### De ce a dispărut o piesă când am grupat-o?
 
 Într-un grup, găurile taie fiecare corp solid din el pe care îl ating. O piesă care aparține în interiorul unei găuri, de exemplu o bucșă într-o alezare, este tăiată și ea dacă grupezi totul într-un singur pas. Desfă din nou grupul cu [[Ctrl]]+[[Shift]]+[[G]], grupează mai întâi corpul cu găurile lui, apoi selectează acel grup împreună cu piesa și grupează din nou. Găurile primului grup taie atunci doar ce se află în el.
+
+Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
+
+### De ce nu pot degrupa un grup?
+
+Grupul sau pachetul este blocat, ori forma sa este blocată (lacătul sau scutul din partea de sus a setărilor este aprins, iar lângă mânere apare un lacăt). Deblochează-l cu [[Ctrl]]+[[L]] (sau [[Ctrl]]+[[Shift]]+[[L]] pentru blocarea formei), ori fă clic pe lacăt sau scut în setări sau în lista de obiecte; apoi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) și {{ui:inspector.separateParts}} funcționează din nou.
 
 Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 

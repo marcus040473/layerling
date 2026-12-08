@@ -62,6 +62,12 @@ As alterações na janela de definições aplicam-se ao projeto aberto. Para que
 
 Mais informações: [A janela de definições](chapter:view-and-workplane#a-janela-de-definicoes)
 
+### Como reutilizo peças noutros desenhos?
+
+Uma peça que vai entrar em muitos desenhos guarda-se em {{ui:myShapes.title}}: selecione-a, abra a biblioteca de formas e clique em {{ui:myShapes.saveSelection}}. Depois pode inseri-la em qualquer desenho com um clique ou arrastando-a. Se as peças selecionadas devem antes passar a ser um desenho próprio, para começar algo novo a partir delas, use {{ui:newFromSelection.command}}; o desenho aberto fica como está.
+
+Mais informações: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo desenho a partir da seleção](chapter:shapes#novo-desenho-a-partir-da-selecao)
+
 ### Como volto a um estado anterior?
 
 Anular recua passo a passo. A vista do histórico mostra cada passo com um controlo deslizante sem alterar o projeto, e pode criar um projeto novo a partir de qualquer um deles. Para um estado de há umas horas ou da semana passada, a lista de versões anteriores abre uma versão antiga como projeto novo e deixa o atual como está.
@@ -325,6 +331,12 @@ Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 ### Porque desapareceu uma peça quando agrupei?
 
 Num grupo, os furos cortam todos os sólidos do grupo em que tocam. Uma peça que vai dentro de um furo, como um casquilho numa furação, também é cortada se agrupares tudo de uma vez. Desfaz o grupo com [[Ctrl]]+[[Shift]]+[[G]], agrupa primeiro o corpo com os seus furos, depois seleciona esse grupo juntamente com a peça e agrupa de novo. Assim os furos do primeiro grupo só cortam o que está dentro dele.
+
+Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
+
+### Porque não consigo desagrupar um grupo?
+
+O grupo ou conjunto está bloqueado, ou a sua forma está bloqueada (o cadeado ou o escudo no topo das definições está aceso e aparece um cadeado junto às pegas). Desbloqueie com [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] para o bloqueio de forma), ou clique no cadeado ou no escudo nas definições ou na lista de objetos; depois {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} voltam a funcionar.
 
 Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 

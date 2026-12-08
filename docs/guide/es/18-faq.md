@@ -62,6 +62,12 @@ Los cambios en la ventana de ajustes se aplican al diseño abierto. Para que cad
 
 Más información: [La ventana de ajustes](chapter:view-and-workplane#la-ventana-de-ajustes)
 
+### ¿Cómo reutilizo piezas en otros diseños?
+
+Una pieza que quieras usar en muchos diseños va a {{ui:myShapes.title}}: selecciónala, abre la biblioteca de formas y haz clic en {{ui:myShapes.saveSelection}}. Después la insertas en cualquier diseño con un clic o arrastrándola. Si las piezas seleccionadas deben ser más bien un diseño propio del que partir, usa {{ui:newFromSelection.command}}; el diseño abierto queda como está.
+
+Más información: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Nuevo diseño desde la selección](chapter:shapes#nuevo-diseno-desde-la-seleccion)
+
 ### ¿Cómo vuelvo a un estado anterior?
 
 Deshacer retrocede paso a paso. La vista del historial muestra cada paso con un control deslizante sin cambiar el diseño, y puede crear un diseño nuevo a partir de cualquiera de ellos. Para un estado de hace unas horas o de la semana pasada, la lista de versiones anteriores abre una versión antigua como diseño nuevo y deja el actual tal como está.
@@ -325,6 +331,12 @@ Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 ### ¿Por qué ha desaparecido una pieza al agrupar?
 
 En un grupo, los agujeros cortan todos los sólidos del grupo que tocan. Una pieza que va dentro de un agujero, por ejemplo un casquillo en un taladro, también se recorta si lo agrupas todo de una vez. Deshaz el grupo con [[Ctrl]]+[[Shift]]+[[G]], agrupa primero el cuerpo con sus agujeros, selecciona después ese grupo junto con la pieza y agrupa de nuevo. Así los agujeros del primer grupo solo cortan lo que hay en él.
+
+Más información: [Agrupar](chapter:solids-and-holes#agrupar)
+
+### ¿Por qué no puedo desagrupar un grupo?
+
+El grupo o el paquete está bloqueado, o su forma está bloqueada (el candado o el escudo en la parte superior de sus ajustes está iluminado y aparece un candado junto a los tiradores). Desbloquéalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Shift]]+[[L]] para el bloqueo de forma), o haz clic en el candado o el escudo en sus ajustes o en la lista de objetos; entonces {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) y {{ui:inspector.separateParts}} vuelven a funcionar.
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 

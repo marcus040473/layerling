@@ -102,7 +102,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_add_font` | lisää oman fontin tekstiä varten TrueType-, OpenType- tai WOFF-tiedostosta; fontti säilyy selaimessa, ja suunnitelma säilyttää vain käyttämänsä kirjaimet |
 | `layerling_list_fonts` | luettelee sisäänrakennetut ja omat fontit tunnisteineen ja nimineen |
 | `layerling_import_mesh` | tuo kolmioverkon suunnitelmaan |
-| `layerling_update_object` | muuttaa mittoja, sijaintia, väriä, nimeä, tilaa (kiinteä tai reikä) ja kaikkea muuta, mikä muotoon kuuluu, myös tekstin kirjainreunan |
+| `layerling_update_object` | muuttaa mittoja, sijaintia, väriä, nimeä, tilaa (kiinteä tai reikä) ja kaikkea muuta, mikä muotoon kuuluu, myös tekstin kirjainreunan; kappaleluettelon kansio |
 | `layerling_align_objects` | tasaa kohteita toisiinsa nähden |
 | `layerling_scale_objects` | skaalaa kohteita prosenttiarvolla, yhdessä tai kunkin paikallaan, tai pienoismallin mittakaavaan kuten 1:87 |
 | `layerling_lay_flat` | asettaa kohteen yhdellä pinnallaan tulostusalustalle |
@@ -171,11 +171,12 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_remove_notes` | poistaa muistiinpanoja tunnisteen mukaan |
 | `layerling_inspect_errors` | näyttää viimeisimmän ilmoituksen ja viimeisimmän virheen sekä istunnon ilmoitukset ja virheet |
 | `layerling_wrap_around_cylinder` | kiertää vaakatasossa makaavan kappaleen, esimerkiksi SVG-kuvan tai tekstin, sylinterin ympärille ulospäin tai sisäänpäin kaiverruksena |
-| `layerling_take_rotation_as_zero` | ottaa käännetyn verkon nykyisen asennon nollaksi: kappale jää paikalleen, ja sen kulmat ovat 0; tavallinen ryhmä ryhmitellään uudelleen paikallaan, ja sen osat säilyttävät mittansa |
+| `layerling_take_rotation_as_zero` | ottaa käännetyn verkon nykyisen asennon nollaksi: kappale jää paikalleen, ja sen kulmat ovat 0; tavallinen ryhmä ryhmitellään uudelleen paikallaan, ja sen osat säilyttävät mittansa; tasaisen pinnan `point`- ja `normal`-arvoilla kohdistaa kehyksen sen sijaan tuohon pintaan kappaletta liikuttamatta (myös 0°:ssa) |
 | `layerling_texture_surface` | lisää kappaleen pintaan pintakuvioinnin: urat, uurteituksen, kennoston tai nypyt parempaa pitoa tai ulkonäköä varten, ja muuttaa tai poistaa sen myöhemmin |
 | `layerling_simplify_mesh` | vähentää tuodun verkon kolmiomäärää prosenttiosuuteen tai tiettyyn kolmiomäärään |
 | `layerling_make_exact` | muuntaa tuodun verkon tarkaksi CAD-kappaleeksi: tasoista, sylintereistä, kartioista, palloista ja toruksista tulee oikeita pintoja, jotta särmät pyöristyvät siististi ja STEP-vienti säilyttää ne |
 | `layerling_save_custom_shape` | tallentaa kappaleita omaksi muodoksi palvelimelle tai selaimeen muihin suunnitelmiin lisättäväksi |
+| `layerling_new_design_from_selection` | luo uuden mallin vain valituista kappaleista (tai `ids`) ja jättää avoimen mallin ennalleen |
 | `layerling_list_custom_shapes` | luettelee palvelimella ja selaimessa olevat omat muodot |
 | `layerling_insert_custom_shape` | lisää oman muodon avoinna olevaan suunnitelmaan, halutessasi tiettyyn x/z-kohtaan |
 | `layerling_delete_custom_shape` | poistaa oman muodon; suunnitelmiin lisätyt kappaleet säilyvät |

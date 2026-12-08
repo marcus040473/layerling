@@ -106,7 +106,7 @@ Ko je zgornja stran edina odprta stran, {{ui:shell.shelf}} naredi rob po vsej no
 
 Robove dobi tudi škatla, ki je namesto tega odprta spredaj, kot knjižna polica ali hišica za punčke: z eno stranico kot edino odprto stranjo ali z dvema nasprotnima stranicama in z zaprtim vrhom. Robovi takrat tečejo vzdolž preostalih sten in se končajo poravnano z odprto stranjo, plošče pa se od tam vstavijo vodoravno. Zato vsak rob ohrani polno širino, {{ui:shell.shelfCount}} pa gre do 20. Vsak rob mora ležati vsaj 1 mm pod notranjo stranjo vrha.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Rezultat: lupina s steno 3 mm, zgoraj odprta.](shot:hollow-result)
 
@@ -239,7 +239,7 @@ Pod {{ui:mold.mix}} okno pove, kaj pripraviti za vlivanje, ne glede na to, kaj i
 
 {{ui:editor.tool.cableChannel}} napelje okrogel prehod skozi telo za kabel ali žico LED, od mesta, kjer vstopi, do mesta, kjer izstopi, in sam najde pot. Izberi telo in klikni {{ui:editor.tool.cableChannel}}, nato klikni na telo, kjer kabel vstopi ({{ui:cable.entry}}), in kjer izstopi ({{ui:cable.exit}}). Pot se začne in konča naravnost, pravokotno na površino, gre naravnost, kjer gre, in se ukrivi, kjer mora, nikoli ožje od {{ui:cable.minBend}}, in ostane čim dlje od zunanje površine, nikoli bliže od {{ui:cable.minWall}}. Kabel se da potisniti skozi lok s polmerom približno petkratnika njegovega premera; {{ui:cable.diameter}} je premer kanala. Šteje tudi samostojna luknja, ki sega v telo, na primer izvrtina za os, ki še ni združena z njim: kanal jo obide skupaj s svojo steno in ne gre skoznjo.
 
-Dokler je plošča odprta, vidiš skozi telo, s kanalom v njem in oznako na vsakem koncu. Plošča pove, kako dolg je kanal, kako ozek je najožji lok in kako tanka najtanjša stena, z rdečo, ko sta morala biti lok ali stena manjša od želenih; takrat pomaga manjša vrednost pri {{ui:cable.minBend}} ali drug vhod ali izhod. {{ui:cable.pickAgain}} premakne konec. {{ui:cable.apply}} izreže kanal: postane {{ui:shape.bentTube}} kot luknja, združena s telesom, ki tako ostane natančno, in po razdružitvi lahko cev še spremeniš. Ukrivljena cev ima največ enajst lokov; pot, ki jih potrebuje več, zahteva drug vhod ali izhod.
+Dokler je plošča odprta, vidiš skozi telo, s kanalom v njem in oznako na vsakem koncu. Plošča pove, kako dolg je kanal, kako ozek je najožji lok in kako tanka najtanjša stena, z rdečo, ko sta morala biti lok ali stena manjša od želenih; takrat pomaga manjša vrednost pri {{ui:cable.minBend}} ali drug vhod ali izhod. {{ui:cable.pickAgain}} premakne konec. {{ui:cable.apply}} izreže kanal: postane {{ui:shape.bentTube}} kot luknja, združena s telesom, ki tako ostane natančno, in po razdružitvi lahko cev še spremeniš. Ukrivljena cev ima največ enajst lokov; pot, ki jih potrebuje več, zahteva drug vhod ali izhod. Dokler je plošča odprta, se pot ob premiku luknje poišče znova; po {{ui:cable.apply}} cev ostane, kakršna je. Če naj obide luknjo, premaknjeno pozneje, kanal izbrišite in ga naredite znova.
 
 ## Odmik teles
 

@@ -102,7 +102,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_add_font` | bir TrueType, OpenType veya WOFF dosyasından metinler için kendi yazı tipinizi ekler; tarayıcıda kalır, tasarım yalnızca A'dan Z'ye, a'dan z'ye ve kullandığı diğer harfleri saklar |
 | `layerling_list_fonts` | yerleşik yazı tiplerini ve kendi eklediğiniz yazı tiplerini kimlik ve adlarıyla listeler |
 | `layerling_import_mesh` | tasarıma bir üçgen ağ getirir |
-| `layerling_update_object` | boyutları, konumu, rengi, adı, katı veya delik durumunu ve metnin harf kenarı dahil şekli oluşturan diğer her şeyi değiştirir |
+| `layerling_update_object` | boyutları, konumu, rengi, adı, katı veya delik durumunu ve metnin harf kenarı dahil şekli oluşturan diğer her şeyi değiştirir; nesne listesindeki klasör |
 | `layerling_align_objects` | nesneleri birbirine göre hizalar |
 | `layerling_scale_objects` | nesneleri birlikte veya her birini kendi yerinde yüzdeyle ya da 1:87 gibi bir model ölçeğine göre ölçekler |
 | `layerling_lay_flat` | bir nesneyi bir yüzeyi tabla üzerine gelecek şekilde düz yatırır |
@@ -171,11 +171,12 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_remove_notes` | notları kimliğe göre siler |
 | `layerling_inspect_errors` | son mesajı ve son hatayı, ayrıca oturumun mesajlarını ve hatalarını gösterir |
 | `layerling_wrap_around_cylinder` | örneğin bir SVG veya metin gibi düz yatan bir gövdeyi bir silindirin etrafına dışa doğru veya oyma olarak içe doğru sarar |
-| `layerling_take_rotation_as_zero` | döndürülmüş bir ağın mevcut konumunu sıfır olarak kabul eder: gövde olduğu yerde kalır, açıları 0 olur; düz bir grup durduğu yerde yeniden gruplanır, parçaları ölçülerini korur |
+| `layerling_take_rotation_as_zero` | döndürülmüş bir ağın mevcut konumunu sıfır olarak kabul eder: gövde olduğu yerde kalır, açıları 0 olur; düz bir grup durduğu yerde yeniden gruplanır, parçaları ölçülerini korur; düz bir yüzeyin `point` ve `normal` değerleriyle bunun yerine gövdeyi hareket ettirmeden çerçeveyi o yüzeye hizalar (0° iken de) |
 | `layerling_texture_surface` | bir gövdenin üzerine kavrama veya görünüm için bir yüzey dokusu uygular: oluklar, tırtıklama, bal peteği veya kabartmalar ve bunları daha sonra değiştirir veya kaldırır |
 | `layerling_simplify_mesh` | içe aktarılan bir ağın üçgen sayısını yüzde oranına veya belirli bir üçgen sayısına düşürür |
 | `layerling_make_exact` | içe aktarılan bir ağı hassas bir CAD gövdesine dönüştürür: düzlemler, silindirler, koniler, küreler ve toruslar gerçek yüzeyler haline gelir, böylece kenarlar temizce yuvarlatılır ve STEP dosyası bunları taşır |
 | `layerling_save_custom_shape` | gövdeleri diğer tasarımlara eklemek üzere sunucuda veya tarayıcıda özel şekil olarak saklar |
+| `layerling_new_design_from_selection` | yalnızca seçili gövdelerle (veya `ids`) yeni bir tasarım oluşturur, açık tasarımı değiştirmez |
 | `layerling_list_custom_shapes` | sunucudaki ve tarayıcıdaki özel şekilleri listeler |
 | `layerling_insert_custom_shape` | açık tasarıma, isterseniz belirli bir x/z konumuna bir özel şekil ekler |
 | `layerling_delete_custom_shape` | bir özel şekli kaldırır; eklenmiş gövdeler kalır |

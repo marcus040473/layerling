@@ -62,6 +62,12 @@ Le modifiche nella finestra delle impostazioni valgono per il progetto aperto. P
 
 Per saperne di più: [La finestra delle impostazioni](chapter:view-and-workplane#la-finestra-delle-impostazioni)
 
+### Come riuso dei pezzi in altri progetti?
+
+Un pezzo da inserire in molti progetti va tra le {{ui:myShapes.title}}: selezionalo, apri la libreria delle forme e fai clic su {{ui:myShapes.saveSelection}}. Poi lo inserisci in qualsiasi progetto con un clic o trascinandolo. Se invece i pezzi selezionati devono diventare un progetto a sé, da cui partire per qualcosa di nuovo, usa {{ui:newFromSelection.command}}; il progetto aperto resta com'è.
+
+Per saperne di più: [Forme personalizzate](chapter:shapes#forme-personalizzate), [Nuovo progetto dalla selezione](chapter:shapes#nuovo-progetto-dalla-selezione)
+
 ### Come torno a uno stato precedente?
 
 Annulla torna indietro un passaggio alla volta. La vista cronologia mostra ogni passaggio con un cursore senza modificare il progetto, e può creare un nuovo progetto da uno qualsiasi di essi. Per uno stato di qualche ora prima o della settimana scorsa, l’elenco delle versioni precedenti apre una vecchia versione come nuovo progetto e lascia quello attuale com’è.
@@ -325,6 +331,12 @@ Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 ### Perché un pezzo è sparito quando ho raggruppato?
 
 In un gruppo i fori tagliano tutti i solidi del gruppo che toccano. Anche un pezzo che va dentro un foro, per esempio una boccola in un alesaggio, viene tagliato via se raggruppi tutto in un solo passaggio. Separa di nuovo il gruppo con [[Ctrl]]+[[Shift]]+[[G]], raggruppa prima il corpo con i suoi fori, poi seleziona quel gruppo insieme al pezzo e raggruppa di nuovo. I fori del primo gruppo tagliano allora solo ciò che contiene.
+
+Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
+
+### Perché non riesco a separare un gruppo?
+
+Il gruppo o il fascio è bloccato, oppure è bloccata la sua forma (il lucchetto o lo scudo in alto nelle impostazioni è acceso e vicino alle maniglie compare un lucchetto). Sbloccalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Shift]]+[[L]] per il blocco della forma), oppure fai clic sul lucchetto o sullo scudo nelle impostazioni o nell'elenco oggetti; poi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} funzionano di nuovo.
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 

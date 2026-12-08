@@ -102,7 +102,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_add_font` | adaugă pentru text un font propriu dintr-un fișier TrueType, OpenType sau WOFF; rămâne în browser, iar un proiect păstrează doar literele pe care le folosește |
 | `layerling_list_fonts` | listează fonturile încorporate și fonturile proprii, cu id și nume |
 | `layerling_import_mesh` | aduce o plasă de triunghiuri în proiect |
-| `layerling_update_object` | schimbă dimensiuni, poziție, culoare, nume, corp sau gaură și tot ce definește forma, inclusiv muchia literelor unui text |
+| `layerling_update_object` | schimbă dimensiuni, poziție, culoare, nume, corp sau gaură și tot ce definește forma, inclusiv muchia literelor unui text; dosarul din lista de obiecte |
 | `layerling_align_objects` | aliniază obiectele între ele |
 | `layerling_scale_objects` | scalează obiecte cu un procent, împreună sau fiecare pe loc, sau la o scară de model precum 1:87 |
 | `layerling_lay_flat` | așază un obiect cu o față pe platformă |
@@ -171,11 +171,12 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_remove_notes` | șterge notițe după id |
 | `layerling_inspect_errors` | arată ultimul mesaj și ultima eroare, plus mesajele și erorile sesiunii |
 | `layerling_wrap_around_cylinder` | înfășoară în jurul unui cilindru un corp așezat plat, de exemplu un SVG sau un text, spre exterior sau spre interior ca gravură |
-| `layerling_take_rotation_as_zero` | ia poziția curentă a unei plase rotite drept zero: corpul rămâne unde este, unghiurile lui sunt 0; un grup simplu este grupat din nou unde se află, părțile lui își păstrează dimensiunile |
+| `layerling_take_rotation_as_zero` | ia poziția curentă a unei plase rotite drept zero: corpul rămâne unde este, unghiurile lui sunt 0; un grup simplu este grupat din nou unde se află, părțile lui își păstrează dimensiunile; cu `point` și `normal` ale unei fețe plane, aliniază cadrul după acea față fără a mișca corpul (și la 0°) |
 | `layerling_texture_surface` | aplică o textură de suprafață pe un corp: caneluri, moletare, fagure sau proeminențe, pentru priză sau pentru aspect, și o schimbă sau o elimină mai târziu |
 | `layerling_simplify_mesh` | reduce numărul de triunghiuri al unei plase importate, la o pondere în procente sau la un număr de triunghiuri |
 | `layerling_make_exact` | transformă o plasă importată într-un corp CAD exact: planurile, cilindrii, conurile, sferele și torurile devin fețe reale, astfel încât muchiile se rotunjesc curat, iar STEP le păstrează |
 | `layerling_save_custom_shape` | păstrează corpuri ca formă proprie, pe server sau în browser, pentru a le insera în alte proiecte |
+| `layerling_new_design_from_selection` | creează un proiect nou doar cu corpurile selectate (sau `ids`), lăsând proiectul deschis neschimbat |
 | `layerling_list_custom_shapes` | listează formele proprii de pe server și din browser |
 | `layerling_insert_custom_shape` | inserează o formă proprie în proiectul deschis, într-un loc x/z dacă vrei |
 | `layerling_delete_custom_shape` | elimină o formă proprie; corpurile inserate rămân |

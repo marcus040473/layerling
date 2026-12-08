@@ -102,7 +102,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_add_font` | adds a font of one's own for text from a TrueType, OpenType or WOFF file; it stays in the browser, a design keeps only A to Z, a to z and the other letters it uses |
 | `layerling_list_fonts` | lists the built-in fonts and the fonts of one's own, with id and name |
 | `layerling_import_mesh` | brings a triangle mesh into the design |
-| `layerling_update_object` | changes dimensions, position, colour, name, solid or hole and everything else that makes up the shape, a text's letter edge included |
+| `layerling_update_object` | changes dimensions, position, colour, name, solid or hole and everything else that makes up the shape, a text's letter edge included; the folder of the object list |
 | `layerling_align_objects` | aligns objects with each other |
 | `layerling_scale_objects` | scales objects by a percentage, together or each in place, or to a model scale such as 1:87 |
 | `layerling_lay_flat` | lays an object with one face on the plate |
@@ -171,11 +171,12 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_remove_notes` | deletes notes by id |
 | `layerling_inspect_errors` | shows the last message and the last error, plus the messages and errors of the session |
 | `layerling_wrap_around_cylinder` | wraps a body lying flat, an SVG or text for example, around a cylinder, outward or inward as an engraving |
-| `layerling_take_rotation_as_zero` | takes the current position of a turned mesh as zero: the body stays where it is, its angles are 0; a plain group is grouped again where it stands, its parts keep their measures |
+| `layerling_take_rotation_as_zero` | takes the current position of a turned mesh as zero: the body stays where it is, its angles are 0; a plain group is grouped again where it stands, its parts keep their measures; with `point` and `normal` of a flat face, aligns the frame to that face instead without moving the body (also at 0°) |
 | `layerling_texture_surface` | lays a surface texture onto a body: grooves, knurling, honeycomb or bumps, for grip or for looks, and changes or removes it later |
 | `layerling_simplify_mesh` | reduces the triangle count of an imported mesh, to a share in percent or to a number of triangles |
 | `layerling_make_exact` | turns an imported mesh into an exact CAD body: planes, cylinders, cones, spheres and tori become real faces, so edges round cleanly and STEP carries them |
 | `layerling_save_custom_shape` | keeps bodies as a custom shape, on the server or in the browser, to insert them into other designs |
+| `layerling_new_design_from_selection` | creates a new design holding only the selected bodies (or `ids`), leaving the open design unchanged |
 | `layerling_list_custom_shapes` | lists the custom shapes on the server and in the browser |
 | `layerling_insert_custom_shape` | inserts a custom shape into the open design, at a spot x/z if you like |
 | `layerling_delete_custom_shape` | removes a custom shape; inserted bodies stay |

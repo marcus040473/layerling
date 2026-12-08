@@ -983,13 +983,23 @@ button {
 /* Exactly the space under the bar. A stale 64px here against a 70px bar left
    the page six pixels too tall and put a scrollbar on content that fits. */
 .dashboard-layout {
+  display: flex;
+  flex-direction: column;
   min-height: calc(100vh - var(--dashboard-topbar-height));
   min-height: calc(100dvh - var(--dashboard-topbar-height));
 }
 
+/* The designs take the room the footer leaves, so with a few designs the footer stands at the bottom of the window
+   and with many after the last one (Discussion #2376). */
 .dashboard-main {
+  flex: 1 0 auto;
   min-width: 0;
   padding: 22px;
+}
+
+/* Out of the designs' section, so it keeps their side space; with their bottom space it stays 28px under them. */
+.dashboard-layout > .dashboard-legal {
+  margin: 6px 22px 22px;
 }
 
 /* The operator's legal pages, where a visitor expects them. */
@@ -2730,8 +2740,14 @@ html[data-theme="dark"] .announcement-body li::marker {
 }
 
 .dashboard-confirm-dialog header strong {
+  margin-inline-end: auto;
   color: #48331d;
   font-size: 16px;
+}
+
+.dashboard-confirm-dialog header a,
+.dashboard-confirm-dialog header button {
+  flex-shrink: 0;
 }
 
 .dashboard-confirm-dialog header button {
@@ -2792,14 +2808,16 @@ html[data-theme="dark"] .announcement-body li::marker {
 
 .dashboard-confirm-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   padding: 0 18px 18px;
 }
 
 .dashboard-confirm-actions button {
-  height: 38px;
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 7px 16px;
+  line-height: 1.25;
   font-weight: 600;
   border-radius: 6px;
 }
@@ -2808,6 +2826,14 @@ html[data-theme="dark"] .announcement-body li::marker {
   color: #6c5640;
   border: 1px solid #dccdbe;
   background: #ffffff;
+}
+
+/* "New folder" at the foot of a move dialog (Discussion #2502), apart from Cancel. */
+.dashboard-confirm-actions button.dashboard-move-new-folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-end: auto;
 }
 
 .dashboard-confirm-delete {
@@ -2866,6 +2892,7 @@ html[data-theme="dark"] .height-colours-swatch {
 }
 
 .empty-project-dialog header strong {
+  margin-inline-end: 0;
   font-size: 18px;
 }
 
@@ -3380,7 +3407,8 @@ html[data-theme="dark"] .dashboard-description-hint {
 }
 
 html[data-theme="dark"] .edge-modifier-quick-actions button:hover:not(:disabled),
-html[data-theme="dark"] .edge-modifier-footer button:hover:not(:disabled) {
+html[data-theme="dark"] .edge-modifier-footer button:hover:not(:disabled),
+html[data-theme="dark"] .edge-modifier-field.tool-roles button:hover:not(:disabled) {
   background: #43331f;
   border-color: #7a6450;
 }
@@ -3809,13 +3837,46 @@ html[data-theme="dark"] .shell-openings-summary {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 6px;
+  color: inherit;
+  font-weight: 400;
+}
+
+.edge-modifier-field.tool-roles .tool-role-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.35;
+}
+
+.edge-modifier-field.tool-roles .tool-role-row strong {
+  font-weight: 700;
 }
 
 .edge-modifier-field.tool-roles button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-top: 2px;
+  min-height: 30px;
+  padding: 0 11px;
+  color: #745e48;
+  background: white;
+  border: 1px solid #d8c8b7;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.edge-modifier-field.tool-roles button:hover:not(:disabled) {
+  background: #f3e7d8;
+  border-color: #c9ae92;
+}
+
+.edge-modifier-field.tool-roles button:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .edge-modifier-field select {
@@ -11175,14 +11236,15 @@ html[data-theme="dark"] .rotation-angle-badge {
 }
 
 .shape-inspector .edit-sketch-button:hover:not(:disabled),
-.shape-inspector .inspector-action-button:hover:not(:disabled) {
+.shape-inspector .inspector-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
   color: #98540d;
   background: #f8f4ed;
   border-color: #d1995e;
 }
 
 .shape-inspector .edit-sketch-button:disabled,
-.shape-inspector .inspector-action-button:disabled {
+.shape-inspector .inspector-action-button:disabled,
+.shape-inspector .inspector-action-button[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
@@ -11672,6 +11734,12 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
 .property-subheading-action:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.property-subheading-action.active {
+  background: var(--accent, #2e678f);
+  border-color: var(--accent, #2e678f);
+  color: #ffffff;
 }
 
 .gear-type-property {
@@ -12783,6 +12851,16 @@ html[data-theme="dark"] .text-layers-body .text-layers-names textarea {
 
 html[data-theme="dark"] .property-hint {
   color: #bfae9a;
+}
+
+/* Why a value does not work as asked (Discussion #2402): in the warning colour, so it is not read past as a hint. */
+.property-hint.property-warning {
+  color: #a3521a;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .property-hint.property-warning {
+  color: #f0a45a;
 }
 
 /* Text on a tag's back: a drawer under the layers, opened by its own small header. */
@@ -16112,6 +16190,7 @@ html[data-theme="dark"] .top-action-body .import-drop-zone,
 html[data-theme="dark"] .edge-modifier-target,
 html[data-theme="dark"] .edge-modifier-quick-actions button,
 html[data-theme="dark"] .edge-modifier-footer .secondary,
+html[data-theme="dark"] .edge-modifier-field.tool-roles button,
 html[data-theme="dark"] .edge-modifier-field select,
 html[data-theme="dark"] .magnet-pocket-panel .edge-modifier-field input[type="text"],
 html[data-theme="dark"] .split-axis-control button,
@@ -16498,7 +16577,7 @@ html[data-theme="dark"] .shape-inspector .inspector-action-button {
 }
 
 html[data-theme="dark"] .shape-inspector .edit-sketch-button:hover:not(:disabled),
-html[data-theme="dark"] .shape-inspector .inspector-action-button:hover:not(:disabled) {
+html[data-theme="dark"] .shape-inspector .inspector-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
   color: #f5efe5;
   background: #3b2c1d;
   border-color: #81684f;
@@ -18081,7 +18160,8 @@ html[data-theme="dark"] .outliner-set-save {
 
 /* A long press on a row starts Select multiple; without this iOS selects the text or shows its own menu. */
 @media (any-pointer: coarse) {
-  .outliner-list > li.outliner-item {
+  .outliner-list > li.outliner-item,
+  .outliner-folder-list > li.outliner-item {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
@@ -19191,6 +19271,10 @@ html[data-theme="dark"] .color-keep-button[aria-pressed="true"] {
   color: #b42318;
 }
 
+.shape-context-menu button.disabled {
+  opacity: 0.5;
+}
+
 .shape-context-menu button.danger:hover,
 .shape-context-menu button.danger:focus-visible {
   color: #8f1a12;
@@ -20227,6 +20311,12 @@ html[data-theme="dark"] .tool-insert-large-bar > button {
   color: #ffffff;
   background: #c82031;
   border-color: #a81a29;
+}
+
+/* A panel whose code did not load (lib/lazyPanel.tsx): at the left, so the offer to reload can stand beside it. */
+.new-version-notice.lazy-panel-failed {
+  right: auto;
+  left: 16px;
 }
 
 /* Interactive Help (#424): while it is on the pointer is a question mark and whatever has a name
@@ -21854,4 +21944,68 @@ html[data-theme="dark"] .dimension-pin:not(.pinned) {
 html[data-theme="dark"] .dimension-pin:not(.pinned):hover,
 html[data-theme="dark"] .dimension-pin:not(.pinned):focus-visible {
   color: #e17709;
+}
+
+/* Folders of the object list (Discussion #2311). */
+.outliner-folder-icon {
+  flex: none;
+  color: #b7791f;
+}
+
+.outliner-folder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-top: 1px dashed #ede6da;
+  border-left: 3px solid #ede6da;
+}
+
+/* A selected folder shows its own line as selected; its objects mark themselves. */
+.outliner-item.outliner-folder.selected {
+  background: transparent;
+  box-shadow: none;
+}
+
+.outliner-item.outliner-folder.selected > .outliner-row-main {
+  background: #f6d9ae;
+  box-shadow: inset 4px 0 0 #d97a1c;
+}
+
+.outliner-item.outliner-folder:hover {
+  background: transparent;
+}
+
+.outliner-item.outliner-folder > .outliner-row-main:hover {
+  background: rgba(240, 234, 224, 0.6);
+}
+
+/* Only the buttons of the row under the mouse, not of every object in the folder. */
+.outliner-item.outliner-folder:hover .outliner-folder-list .outliner-item:not(:hover) .outliner-action-btn.rename-btn {
+  opacity: 0;
+}
+
+.outliner-item.outliner-folder.drop-before {
+  box-shadow: inset 0 2px 0 #d9832b;
+}
+
+.outliner-item.outliner-folder.drop-into {
+  box-shadow: inset 0 0 0 2px #d9832b;
+}
+
+html[data-theme="dark"] .outliner-folder-list {
+  border-color: #443a30;
+}
+
+html[data-theme="dark"] .outliner-item.outliner-folder.selected {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .outliner-item.outliner-folder.selected > .outliner-row-main {
+  background: #5a4424;
+  box-shadow: inset 4px 0 0 #f6ad55;
+}
+
+html[data-theme="dark"] .outliner-item.outliner-folder > .outliner-row-main:hover {
+  background: rgba(48, 41, 34, 0.6);
 }

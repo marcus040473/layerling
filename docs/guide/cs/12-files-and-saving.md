@@ -28,7 +28,7 @@ layerling navíc sám vytváří dva druhy záloh:
 
 V nastavení (ozubené kolo na pásu karet) stránka {{ui:backups.settingsTitle}} určuje, kolik dřívějších verzí souboru zůstane (žádná až 20, zpočátku 5), jak často se ponechá stav (nikdy, každých 10 nebo 30 minut) a odkdy připomínat. Tato nastavení patří tomuto prohlížeči, ne návrhu. Všechny zálohy dohromady zaberou nejvýš 500 MB; nad tím odpadají nejdřív nejstarší stavy.
 
-**Složka záloh (Chrome a Edge).** V {{ui:backups.folder}} můžete zvolit složku ve svém počítači. Každá záloha pak jde také tam jako soubor `.lyl` s názvem návrhu a časem, například `Držák 2026-11-11 20-31-05.lyl`, stav s ` auto` před příponou. Staré tam odpadají jako v prohlížeči; ničeho jiného ve složce se to nedotkne. Po znovunačtení se prohlížeč při prvním uložení znovu zeptá na povolení; stav ponechaný předtím zůstane v prohlížeči a zpráva nabídne {{ui:backups.allowFolder}}. Zůstane-li otázka 20 sekund bez odpovědi, návrh se uloží bez kopie a zpráva to oznámí. Složka synchronizovaná s cloudem nebo na jiném disku je také druhé místo. {{ui:dashboard.restoreBackup}} otevře výběr souboru přímo v této složce, takže zálohy v ní jsou hned po ruce; bez složky a ve Firefoxu a Safari se otevře jako dosud.
+**Složka záloh (Chrome a Edge).** V {{ui:backups.folder}} můžete zvolit složku ve svém počítači. Každá záloha pak jde také tam jako soubor `.lyl` s názvem návrhu a časem, například `Držák 2026-11-11 20-31-05.lyl`, stav s ` auto` před příponou. Staré tam odpadají jako v prohlížeči; ničeho jiného ve složce se to nedotkne. Po znovunačtení se prohlížeč při prvním uložení znovu zeptá na povolení; stav ponechaný předtím zůstane v prohlížeči a zpráva nabídne {{ui:backups.allowFolder}}. Zůstane-li otázka 20 sekund bez odpovědi, návrh se uloží bez kopie a zpráva to oznámí. Složka synchronizovaná s cloudem nebo na jiném disku je také druhé místo. {{ui:dashboard.restoreBackup}} otevře výběr souboru přímo v této složce, takže zálohy v ní jsou hned po ruce; bez složky a ve Firefoxu a Safari se otevře jako dosud. Dokud složka přijímá zálohy, úvodní stránka ukazuje jen zelený štít vedle Nastavení ({{ui:storageNotice.statusActive}}); kliknutí na něj ukáže čas poslední zálohy. Když záloha vyžaduje pozornost, štít zčervená ({{ui:storageNotice.statusProblem}}) a nad návrhy se objeví upozornění, i když se do složky celý den nepodařilo nic zapsat, zatímco se návrhy měnily.
 
 Zálohy v prohlížeči zmizí s daty prohlížeče. Proto nenahrazují {{ui:dashboard.backupAll}}.
 
@@ -36,7 +36,7 @@ Zálohy v prohlížeči zmizí s daty prohlížeče. Proto nenahrazují {{ui:das
 
 Při desítkách projektů jeden seznam nestačí. Na úvodní stránce vytvoří {{ui:shared.newFolder}} složku pro projekty tohoto prohlížeče; kliknutím na složku ji otevřete. Složky mohou obsahovat další složky.
 
-- **Do složky:** přetáhněte projekt na složku nebo v nabídce projektu zvolte {{ui:shared.moveTo}}, kde jsou všechny složky. Nový projekt i soubor, který otevřete nebo importujete, se uloží do právě otevřené složky.
+- **Do složky:** přetáhněte projekt na složku nebo v nabídce projektu zvolte {{ui:shared.moveTo}}, kde jsou všechny složky. {{ui:shared.newFolder}} dole v tomto okně vytvoří složku a návrh do ní rovnou přesune. Nový projekt i soubor, který otevřete nebo importujete, se uloží do právě otevřené složky.
 - **Zase ven:** první dlaždice ve složce, `..`, a řádek pod záložkami vedou zpět; i na ně lze projekt přetáhnout. Složka přetažená na jinou složku se do ní vloží.
 - **Přejmenovat a smazat** najdete v nabídce složky. Smazáním složky se nesmaže žádný projekt: její obsah se posune o úroveň výš.
 - **Obrázek pro složku:** začněte její název emoji, například `💡 Nápady`. Složka pak místo ikony složky ukáže emoji ve velkém a zbytek jako název. Protože emoji je součástí názvu, jde se složkou všude; pro změnu nebo odstranění složku přejmenujte. Platí to i pro složky na serveru.
@@ -137,6 +137,8 @@ Promítání vychází z práce WC3D na výkresech projektu Cadverix-3D.
 
 ### Kolik filamentu bude potřeba?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 U STL, 3MF, OBJ a STEP ukazuje {{ui:export.estimateTitle}} objem, hmotnost a délku filamentu o průměru 1,75 mm toho, co se exportuje. Počítá se jako soubor: jen viditelná tělesa, výřezy odečtené, překryvy jen jednou. Vpravo vyberete filament - PLA, PETG, ABS, ASA, TPU nebo PA (nylon) - a hmotnost odpovídá jeho hustotě. Objem je skutečný objem tělesa. Hmotnost a filament jsou hrubým odhadem pro tisk se stěnami a výplní: pod nadpisem nastavíte {{ui:export.estimateInfillLabel}} (zpočátku 15 %) a {{ui:export.estimateWallsLabel}} (2) a okno uvede, co započítalo a kolik by stejný díl vážil plný. Skutečné číslo určí nastavení vašeho sliceru, berte ho tedy jako vodítko: dobré k porovnání návrhů a k posouzení, zda cívka vystačí. Při 100% výplni se díl počítá jako plný, tedy horní mez. Okno svá čísla spočítá, až stisknete {{ui:export.estimateCalculate}}, takže se exportní okno otevře hned i u jemně obtaženého modelu.
 
 ### Odeslání do sliceru
@@ -167,7 +169,7 @@ Obrázkové podklady se přidávají v režimu náčrtu, viz [Náčrty](chapter:
 
 ## Velké sítě
 
-layerling je určen především ke stavbě přesných CAD těles: válec se ukládá jako kružnice a výška, zaoblení jako jedna zakřivená plocha. Importovaná síť je naproti tomu přiblížení z trojúhelníků, čím jemnější, tím víc jich je, a každý z nich je v paměti, kreslí se a ukládá. Menší díly jako sítě nevadí. Velmi velké sítě, třeba skeny, sochy nebo modely z Blenderu se stovkami tisíc či miliony trojúhelníků, editor zpomalí, zaberou hodně paměti a zpomalí ukládání, a řezání s nimi nemusí fungovat vůbec. Když import takové sítě přinese, layerling na to jednou upozorní. Takovou síť nejdřív zjednodušte (viz níže), importujte jen díly, které potřebujete, nebo jednoduché díly postavte z vlastních tvarů layerlingu.
+layerling je určen především ke stavbě přesných CAD těles: válec se ukládá jako kružnice a výška, zaoblení jako jedna zakřivená plocha. Importovaná síť je naproti tomu přiblížení z trojúhelníků, čím jemnější, tím víc jich je, a každý z nich je v paměti, kreslí se a ukládá. Menší díly jako sítě nevadí. Velmi velké sítě, třeba skeny, sochy nebo modely z Blenderu se stovkami tisíc či miliony trojúhelníků, editor zpomalí, zaberou hodně paměti a zpomalí ukládání, a řezání s nimi nemusí fungovat vůbec. Když import takové sítě přinese, layerling na to jednou upozorní. Takovou síť nejdřív zjednodušte (viz níže), importujte jen díly, které potřebujete, nebo jednoduché díly postavte z vlastních tvarů layerlingu. Zpráva má tlačítko {{ui:status.largeMeshesSimplify}}: otevře {{ui:simplify.title}} pro nejtěžší síť.
 
 ## Zjednodušení importované sítě
 

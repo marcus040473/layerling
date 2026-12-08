@@ -105,7 +105,7 @@ Je-li horní strana jedinou otevřenou stranou, {{ui:shell.shelf}} vytvoří po 
 
 Římsy dostane i krabička, která je místo toho otevřená vpředu, jako knihovna nebo domeček pro panenky: s jednou boční stranou jako jedinou otevřenou stranou, nebo se dvěma protilehlými, a s uzavřeným vrškem. Římsy pak vedou podél zbylých stěn a končí v rovině s otevřenou stranou a desky se odtud zasouvají vodorovně. Každá římsa si proto ponechá plnou šířku a {{ui:shell.shelfCount}} jde až do 20. Každá římsa musí ležet aspoň 1 mm pod vnitřní stranou vršku.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Výsledný kryt se stěnou 3 mm a otevřenou horní stranou.](shot:hollow-result)
 
@@ -238,7 +238,7 @@ V části {{ui:mold.mix}} okno říká, co si pro lití připravit, ať vytvář
 
 {{ui:editor.tool.cableChannel}} vede tělesem kulatý průchod pro kabel nebo vodič LED, od místa, kde vstupuje, k místu, kde vychází, a cestu najde sám. Vyberte těleso a klikněte na {{ui:editor.tool.cableChannel}}, pak klikněte na těleso tam, kde kabel vstupuje ({{ui:cable.entry}}), a kde vychází ({{ui:cable.exit}}). Cesta začíná a končí rovně, kolmo k povrchu, vede rovně, kde to jde, a ohýbá se, kde musí, nikdy ostřeji než {{ui:cable.minBend}}, a drží se co nejdál od vnějšího povrchu, nikdy blíž než {{ui:cable.minWall}}. Kabel se dá protlačit obloukem o poloměru asi pětinásobku jeho průměru; {{ui:cable.diameter}} je průměr kanálu. Počítá se i samostatná díra, která zasahuje do tělesa, například otvor pro osu, který s ním ještě není seskupený: kanál ji obejde i se svou stěnou a neprochází jí.
 
-Dokud je panel otevřený, těleso je průhledné, s kanálem uvnitř a značkou na každém konci. Panel ukáže délku kanálu, nejostřejší oblouk a nejtenčí stěnu, červeně, když musel být oblouk nebo stěna menší, než bylo žádáno; pak pomůže menší hodnota u {{ui:cable.minBend}} nebo jiný vstup či výstup. {{ui:cable.pickAgain}} přesune konec. {{ui:cable.apply}} kanál vyřízne: stane se z něj {{ui:shape.bentTube}} jako výřez, seskupená s tělesem, takže těleso zůstane přesné, a po zrušení skupiny se trubka dá ještě změnit. Ohnutá trubka má nejvýš jedenáct oblouků; cesta, která jich potřebuje víc, chce jiný vstup nebo výstup.
+Dokud je panel otevřený, těleso je průhledné, s kanálem uvnitř a značkou na každém konci. Panel ukáže délku kanálu, nejostřejší oblouk a nejtenčí stěnu, červeně, když musel být oblouk nebo stěna menší, než bylo žádáno; pak pomůže menší hodnota u {{ui:cable.minBend}} nebo jiný vstup či výstup. {{ui:cable.pickAgain}} přesune konec. {{ui:cable.apply}} kanál vyřízne: stane se z něj {{ui:shape.bentTube}} jako výřez, seskupená s tělesem, takže těleso zůstane přesné, a po zrušení skupiny se trubka dá ještě změnit. Ohnutá trubka má nejvýš jedenáct oblouků; cesta, která jich potřebuje víc, chce jiný vstup nebo výstup. Dokud je panel otevřený, cesta se po posunutí otvoru hledá znovu; po {{ui:cable.apply}} zůstane trubka, jak je. Má-li obejít otvor posunutý později, kanál smažte a vytvořte znovu.
 
 ## Odsazení těles
 

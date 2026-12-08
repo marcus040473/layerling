@@ -62,6 +62,12 @@ A beállítások ablakában tett változtatások a nyitott tervre vonatkoznak. H
 
 Bővebben: [A beállítások ablaka](chapter:view-and-workplane#a-beallitasok-ablaka)
 
+### Hogyan használhatom újra az alkatrészeket más tervekben?
+
+Amit sok tervbe be szeretnél tenni, azt mentsd a {{ui:myShapes.title}} közé: jelöld ki, nyisd meg az alakzattárat, és kattints erre: {{ui:myShapes.saveSelection}}. Ezután bármelyik tervbe egy kattintással vagy húzással beteheted. Ha a kijelölt részekből inkább külön terv legyen, amelyből valami újat kezdesz, használd ezt: {{ui:newFromSelection.command}}; a megnyitott terv nem változik.
+
+Bővebben: [Saját alakzatok](chapter:shapes#sajat-alakzatok), [Új terv a kijelölésből](chapter:shapes#uj-terv-a-kijeloelesbol)
+
 ### Hogyan térhetek vissza egy korábbi állapothoz?
 
 A visszavonás lépésről lépésre halad visszafelé. Az előzménynézet egy csúszkával minden lépést megmutat anélkül, hogy a tervet módosítaná, és bármelyikből új tervet tud készíteni. Ha a ma reggeli vagy a múlt heti állapot kell, a korábbi változatok listája egy régi változatot új tervként nyit meg, a jelenlegit pedig úgy hagyja, ahogy van.
@@ -325,6 +331,12 @@ Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 ### Miért tűnt el egy alkatrész a csoportosításkor?
 
 Egy csoportban a furatok minden olyan tömör testet kivágnak a csoportból, amelyhez hozzáérnek. Az az alkatrész, amelynek egy furatban a helye, például egy persely egy lyukban, szintén kivágódik, ha mindent egy lépésben csoportosítasz. Bontsd fel a csoportot ezzel: [[Ctrl]]+[[Shift]]+[[G]], csoportosítsd először a testet a furataival, majd jelöld ki ezt a csoportot az alkatrésszel együtt, és csoportosíts újra. Az első csoport furatai ekkor csak azt vágják, ami benne van.
+
+Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
+
+### Miért nem tudok felbontani egy csoportot?
+
+A csoport vagy köteg zárolva van, vagy az alakja zárolva van (a beállítások tetején világít a lakat vagy a pajzs, és a fogantyúk mellett is látszik a lakat). Oldd fel a [[Ctrl]]+[[L]] billentyűvel (vagy az alak zárolását a [[Ctrl]]+[[Shift]]+[[L]] billentyűvel), illetve kattints a lakatra vagy pajzsra a beállításokban vagy az objektumlistában; ezután a {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) és a {{ui:inspector.separateParts}} újra működik.
 
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 

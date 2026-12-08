@@ -17,6 +17,7 @@ import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
+import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 import { paintedWorldMesh } from "@/lib/paintMesh";
@@ -36,7 +37,8 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
-import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds } from "@/lib/editorMeshCore";
+import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
+import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
   group: WorkplaneShape | null;
@@ -1109,11 +1111,14 @@ export function stretchLengthLabel(length: number) {
 }
 
 /** The status line after a stretch: how many objects got how much longer or shorter. */
-export function stretchNotice(length: number, count: number, lengthLabel: string) {
+export function stretchNotice(length: number, count: number, lengthLabel: string, fill: StretchFill = "cut", pattern?: StretchPattern) {
+  // A stretch replaced keeps the length (Discussion #2494); a pattern says how often it was laid in (Discussion #2493).
+  if (fill === "replace") return t(count === 1 ? "status.stretchReplacedOne" : "status.stretchReplacedMany", { count, length: lengthLabel });
   const key = length > 0
     ? count === 1 ? "status.stretchLongerOne" : "status.stretchLongerMany"
     : count === 1 ? "status.stretchShorterOne" : "status.stretchShorterMany";
-  return t(key, { count, length: lengthLabel });
+  const made = t(key, { count, length: lengthLabel });
+  return pattern ? `${made}: ${t("status.stretchPattern", { count: pattern.copies, period: stretchLengthLabel(pattern.period) })}` : made;
 }
 
 /**
@@ -1144,11 +1149,17 @@ export async function stretchShapeByPlane(
   shape: WorkplaneShape,
   plane: SplitPlaneArgs,
   length: number,
-): Promise<{ parts: WorkplaneShape[]; closedHoles: number; connectors?: SplitConnectorTally } | { parts: null; error: string }> {
+  options: StretchOptions = {},
+): Promise<{ parts: WorkplaneShape[]; closedHoles: number; connectors?: SplitConnectorTally; pattern?: { period: number; copies: number } } | { parts: null; error: string }> {
   const created: ManifoldSolid[] = [];
   takeHoleFillTally();
+  const fill = options.fill ?? "cut";
   try {
     if (!Number.isFinite(length) || Math.abs(length) < 0.001) return { parts: null, error: t("split.error.stretchZero") };
+    if (fill !== "cut" && length < 0) return { parts: null, error: t(fill === "pattern" ? "split.error.patternShorter" : "split.error.replaceShorter") };
+    if (options.period !== undefined && !(Number.isFinite(options.period) && options.period >= PATTERN_PERIOD_MIN)) {
+      return { parts: null, error: t("split.error.patternPeriod", { min: stretchLengthLabel(PATTERN_PERIOD_MIN) }) };
+    }
     const halves = await splitShapeHalves(shape, plane, created);
     if ("error" in halves) return { parts: null, error: halves.error ?? t("split.error.failedDefault") };
     const { runtime, solid, negative, positive, closedHoles } = halves;
@@ -1172,7 +1183,56 @@ export async function stretchShapeByPlane(
       }
     };
     let joined: ManifoldSolid;
-    if (length > 0) {
+    let pattern: { period: number; copies: number } | undefined;
+    // A hole has no texture to repeat: it is drawn out as always, as is a part with no pattern among patterned ones.
+    const bottom = turned.boundingBox().min[2];
+    const period = fill === "pattern" && !shape.hole ? options.period ?? findPatternPeriod(turned, plane.position, bottom) : null;
+    if (fill === "pattern" && period === null && !(options.orCut || shape.hole)) return { parts: null, error: t("split.error.patternNotFound") };
+    if (fill === "pattern" && period !== null) {
+      // The stretch of body behind the plane that the pattern repeats in, laid end to end as often as fills the length,
+      // each copy drawn out a little to fill it exactly (Discussion #2493): the cells keep their shape, and what lies
+      // beyond moves by the length asked for, as a plain stretch moves it, so the parts of a group stay together.
+      const at = plane.position;
+      if (at - period < bottom + 1e-3) return { parts: null, error: t("split.error.patternNoRoom", { period: stretchLengthLabel(period) }) };
+      const { copies, scale } = patternCopies(length, period);
+      const [fromStart] = turned.splitByPlane([0, 0, 1], at - period - STRETCH_OVERLAP).map(keep);
+      const [, slab] = fromStart.splitByPlane([0, 0, 1], at + STRETCH_OVERLAP).map(keep);
+      if (slab.isEmpty()) return { parts: null, error: t("split.error.emptyHalf") };
+      const pieces = Array.from({ length: copies }, (_, index) => keep(keep(keep(keep(slab
+        .translate([0, 0, -(at - period)]))
+        .scale([1, 1, scale]))
+        .translate([0, 0, at + index * period * scale]))
+        .transform(back)));
+      const moved = keep(positive.translate([unit[0] * length, unit[1] * length, unit[2] * length]));
+      joined = keep(runtime.Manifold.union([negative, ...pieces, moved]));
+      pattern = { period, copies };
+    } else if (fill === "replace") {
+      // The stretch after the plane comes out and the cut at the plane, drawn out, takes its place (Discussion #2494):
+      // laid on a plain ring, a texture in that stretch goes and the wall comes back as plain as the ring. Nothing moves.
+      const top = turned.boundingBox().max[2];
+      const over = Math.min(length, top - plane.position);
+      if (over < 0.001) return { parts: null, error: t("split.error.emptyHalf") };
+      // What lies beyond the length, when anything does and more than a sliver of it.
+      let beyondPart: ManifoldSolid | null = null;
+      if (over >= length) {
+        const [beyond, slice] = splitByPlaneClearOfFaces(solid, unit, plane.position + length);
+        keep(beyond);
+        keep(slice);
+        const trimmed = dropSplitSlivers(runtime, beyond);
+        created.push(...trimmed.created);
+        if (trimmed.solid && trimmed.solid.status() === "NoError" && trimmed.solid.numTri() > 0) beyondPart = trimmed.solid;
+      }
+      // The cut a hair before the plane, on the side that stays, so the texture just past it is not drawn out
+      // (Antigravity, round 1); it reaches into what lies beyond only when something does (round 2).
+      // With only a sliver beyond, the filler reaches the end itself, so the length stays exactly as it was.
+      // Never past the body's end, where a part beyond thinner than the overlap would leave it sticking out.
+      const reach = beyondPart ? Math.min(over + 2 * STRETCH_OVERLAP, top - plane.position + STRETCH_OVERLAP) : top - plane.position + STRETCH_OVERLAP;
+      const filler = drawnOut(plane.position - 2e-3, plane.position - STRETCH_OVERLAP, reach);
+      if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
+      const pieces: ManifoldSolid[] = beyondPart ? [negative, filler, beyondPart] : [negative, filler];
+      joined = keep(runtime.Manifold.union(pieces));
+    } else if (length > 0) {
+      // A plain stretch, also for a hole or a part with no pattern when a pattern was asked for.
       const filler = drawnOut(plane.position, plane.position - STRETCH_OVERLAP, length + 2 * STRETCH_OVERLAP);
       if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
       const moved = keep(positive.translate([unit[0] * length, unit[1] * length, unit[2] * length]));
@@ -1199,7 +1259,7 @@ export async function stretchShapeByPlane(
     try {
       const stretched = splitShapeFromWorldPositions(shape, manifoldMeshToPositions(mesh), createLocalId(`${shape.id}-stretched`), shape.name);
       if (!stretched) return { parts: null, error: t("split.error.store") };
-      return { parts: [canonicalizeShape(stretched)], closedHoles };
+      return { parts: [canonicalizeShape(stretched)], closedHoles, ...(pattern ? { pattern } : {}) };
     } finally {
       disposeManifold(mesh);
     }
@@ -1346,19 +1406,21 @@ export type SplitShapesOutcome =
     closedHoles: number;
     /** What the connectors came to, when the split was asked for them. */
     connectors?: SplitConnectorTally;
+    /** The first pattern a stretch repeated (Discussion #2493). */
+    pattern?: StretchPattern;
   };
 
 /**
  * The cut of one target - or with `stretch` the target made that much longer there -, or `missed` when the plane does
  * not go through it, with `beyond` when it lies wholly on the side the plane's normal points to (a stretch moves it).
  */
-export async function splitShapeIfCrossed(shape: WorkplaneShape, plane: SplitPlaneArgs, connectors?: SplitConnectorOptions, stretch?: number) {
+export async function splitShapeIfCrossed(shape: WorkplaneShape, plane: SplitPlaneArgs, connectors?: SplitConnectorOptions, stretch?: number, stretchOptions?: StretchOptions) {
   const vertices = meshForShape(shape).vertices;
   if (!splitPlaneIntersectsPoints(vertices, plane.normal, plane.position)) {
     const [nx, ny, nz] = plane.normal;
     return { missed: true as const, beyond: vertices.some(([x, y, z]) => x * nx + y * ny + z * nz > plane.position + 1e-5) };
   }
-  if (stretch !== undefined) return stretchShapeByPlane(shape, plane, stretch);
+  if (stretch !== undefined) return stretchShapeByPlane(shape, plane, stretch, stretchOptions);
   return splitShapeByPlane(shape, plane, connectors);
 }
 
@@ -1367,8 +1429,11 @@ export type RebuildStretchedGroup = (group: WorkplaneShape, parts: WorkplaneShap
 
 type StretchPartsResult =
   | { missed: true; beyond: boolean }
-  | { parts: WorkplaneShape[]; closedHoles: number }
+  | { parts: WorkplaneShape[]; closedHoles: number; pattern?: StretchPattern }
   | { parts: null; error?: string };
+
+/** The spacing a stretch repeated a pattern at, and how many times (Discussion #2493): for the status line. */
+export type StretchPattern = { period: number; copies: number };
 
 /** `shape` moved as a whole by `offset` in the world (x, height, z), as a part beyond a stretch's plane goes. */
 function shiftedShape(shape: WorkplaneShape, offset: Vec3): WorkplaneShape {
@@ -1390,6 +1455,7 @@ async function stretchGroupByParts(
   splitOne: typeof splitShapeIfCrossed,
   rebuildGroup: RebuildStretchedGroup,
   offset: Vec3,
+  stretchOptions?: StretchOptions,
 ): Promise<StretchPartsResult | null> {
   const children = openedParts(group);
   const holesCut = group.groupOperation !== "bundle";
@@ -1398,10 +1464,11 @@ async function stretchGroupByParts(
   let beyondCount = 0;
   let shownCount = 0;
   let closedHoles = 0;
+  let pattern: StretchPattern | undefined;
   for (const child of children) {
     const result: StretchPartsResult | null = groupCanKeepParts(child)
-      ? await stretchGroupByParts(child, plane, stretch, splitOne, rebuildGroup, offset)
-      : await splitOne(child, plane, undefined, stretch);
+      ? await stretchGroupByParts(child, plane, stretch, splitOne, rebuildGroup, offset, stretchOptions)
+      : await splitOne(child, plane, undefined, stretch, stretchOptions);
     if (!result) return null;
     // A hidden part goes along, but it is not what the group shows: whether the plane meets the group is up to the rest.
     if (!child.hidden) shownCount += 1;
@@ -1416,13 +1483,15 @@ async function stretchGroupByParts(
     if (holesCut && child.tubeBoreHole === true && !child.hole && !child.hidden) return null;
     if (!child.hidden) crossed = true;
     closedHoles += result.closedHoles ?? 0;
+    if ("pattern" in result && result.pattern) pattern ??= result.pattern;
     next.push(...result.parts);
   }
-  // The plane in a gap between the parts still makes the group longer; wholly on one side it is missed.
-  if (!crossed && (beyondCount === 0 || beyondCount === shownCount)) return { missed: true, beyond: beyondCount > 0 };
+  // The plane in a gap between the parts still makes the group longer; wholly on one side it is missed. Replacing a
+  // stretch of it (Discussion #2494) changes nothing there, so a gap is missed too.
+  if (!crossed && (beyondCount === 0 || beyondCount === shownCount || stretchOptions?.fill === "replace")) return { missed: true, beyond: beyondCount > 0 };
   const rebuilt = await rebuildGroup(group, next);
   if ("error" in rebuilt) return { parts: null, error: rebuilt.error };
-  return { parts: [rebuilt], closedHoles };
+  return { parts: [rebuilt], closedHoles, ...(pattern ? { pattern } : {}) };
 }
 
 /** One half of a group split part by part: the group built again from its side's parts, or its only part as it is. */
@@ -1514,41 +1583,51 @@ export async function splitShapesByPlane(
   connectors?: SplitConnectorOptions,
   stretch?: number,
   rebuildGroup?: RebuildStretchedGroup,
+  stretchOptions?: StretchOptions,
 ): Promise<SplitShapesOutcome> {
   const replacements = new Map<string, WorkplaneShape[]>();
   let splitCount = 0;
   let closedHoles = 0;
+  let pattern: StretchPattern | undefined;
+  let firstStretched: WorkplaneShape | undefined;
+  // With several bodies a pattern may be on some only: the rest are drawn out, and only none at all fails (below).
+  const partOptions: StretchOptions | undefined = stretchOptions?.fill === "pattern" ? { ...stretchOptions, orCut: true } : stretchOptions;
   // A stretch keeps each body whole, so it takes no connectors.
   const asked = stretch === undefined && connectors && connectors.kind !== "none" ? connectors : undefined;
   let tally: SplitConnectorTally | undefined = asked ? NO_CONNECTORS : undefined;
   // How far a stretch moves what lies beyond its plane: along the plane's normal, by the length (back for a minus one).
   const normalLength = Math.hypot(...plane.normal) || 1;
-  const offset: Vec3 = stretch === undefined
+  // Replacing a stretch of the body (Discussion #2494) keeps its length: nothing moves.
+  const offset: Vec3 = stretch === undefined || stretchOptions?.fill === "replace"
     ? [0, 0, 0]
     : [plane.normal[0] / normalLength * stretch, plane.normal[1] / normalLength * stretch, plane.normal[2] / normalLength * stretch];
   for (const shape of targets) {
     // Without connectors a group keeps its parts; connectors are laid out on the cut face of one body. A group that
     // cannot go part by part (null) is cut or stretched as one body.
     const result: StretchPartsResult | Awaited<ReturnType<typeof splitShapeIfCrossed>> = (stretch !== undefined && rebuildGroup && groupCanKeepParts(shape)
-      ? await stretchGroupByParts(shape, plane, stretch, splitOne, rebuildGroup, offset)
+      ? await stretchGroupByParts(shape, plane, stretch, splitOne, rebuildGroup, offset, partOptions)
       : stretch === undefined && !asked && rebuildGroup && groupCanKeepParts(shape)
         ? await splitGroupByParts(shape, plane, splitOne, rebuildGroup)
         : null)
-      ?? await splitOne(shape, plane, asked, stretch);
+      ?? await splitOne(shape, plane, asked, stretch, partOptions);
     if ("missed" in result) {
       // Selected with the stretched ones, a part wholly beyond the plane moves along (Discussion #1707): a hole at the
       // end of a case stays at the end. It is not counted as stretched.
-      if (stretch !== undefined && result.beyond) replacements.set(shape.id, [shiftedShape(shape, offset)]);
+      // Replacing a stretch moves nothing, so nothing beyond it changes.
+      if (stretch !== undefined && result.beyond && stretchOptions?.fill !== "replace") replacements.set(shape.id, [shiftedShape(shape, offset)]);
       continue;
     }
     if (!stillCurrent()) return { status: "stale" };
     if (!result.parts) return { status: "failed", shape, error: result.error ?? t("split.error.failedDefault") };
     replacements.set(shape.id, result.parts);
     splitCount += 1;
+    firstStretched ??= shape;
     closedHoles += result.closedHoles ?? 0;
+    if ("pattern" in result && result.pattern) pattern ??= result.pattern;
     if (tally && "connectors" in result && result.connectors) tally = addConnectorTallies(tally, result.connectors);
   }
-  return { status: "done", replacements, splitCount, closedHoles, ...(tally ? { connectors: tally } : {}) };
+  if (stretchOptions?.fill === "pattern" && firstStretched && !pattern) return { status: "failed", shape: firstStretched, error: t("split.error.patternNotFound") };
+  return { status: "done", replacements, splitCount, closedHoles, ...(tally ? { connectors: tally } : {}), ...(pattern ? { pattern } : {}) };
 }
 
 /**
@@ -2467,6 +2546,21 @@ function withoutSplinters<T extends { meshes: MeshData[]; gestutzt: boolean[]; g
   return { ...result, meshes, splinters };
 }
 
+/**
+ * "Keep overlapping bodies as they are" (#2489): every body as it is, nothing joined and nothing cut for another. A
+ * body a loose hole cut can still hold that cut's splinters, which go as in every other export (#352).
+ */
+export function keptExportMeshes(meshes: MeshData[], cut?: readonly boolean[]) {
+  return withoutSplinters({
+    meshes,
+    quellen: meshes.map((_, index) => index),
+    verschmolzen: 0,
+    gescheitert: 0,
+    gestutzt: meshes.map((_, index) => Boolean(cut?.[index])),
+    gezeichnet: meshes.map((): DrawnMesh[] => []),
+  });
+}
+
 export async function unionOverlappingExportMeshes(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
   return withoutSplinters(await unionOverlappingExportMeshesRaw(shapes, meshes, cut));
 }
@@ -2727,9 +2821,256 @@ function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
   return solids;
 }
 
-function groupIsResized(group: WorkplaneShape): boolean {
-  const scale = groupedContentScale(group, localGroupBounds(group.groupedShapes ?? []));
-  return scale.some((value) => Math.abs(value - 1) > 1e-6);
+const MERGED_PLAIN_GROUP_CACHE_LIMIT = 32;
+const mergedPlainGroupContentCache = new Map<string, MeshData | null>();
+
+const MERGED_GROUP_KEY_SKIP = new Set([
+  "id",
+  "name",
+  "color",
+  "multicolor",
+  "locked",
+  "shapeLocked",
+  "transparent",
+  "finish",
+  "paint",
+  "listFolder",
+  "pinnedSizes",
+  "pinnedSelections",
+  "formulas",
+  "edgeTreatmentHistory",
+  "gridfinityLabelColor",
+  "breakawayBase",
+  "stencilBridge",
+  "supportRibFor",
+  "moldOf",
+  "surfaceTexture",
+  "surfaceTextureLayers",
+  "surfaceTextureMask",
+  "surfaceFillOf",
+]);
+
+const importedPositionsHashCache = new WeakMap<readonly number[], string>();
+const hashFloat64 = new Float64Array(1);
+const hashUint32 = new Uint32Array(hashFloat64.buffer);
+
+/** Full-content 64-bit hash over every coordinate in `positions`, remembered per array instance. */
+function importedPositionsHash(positions: readonly number[]): string {
+  const cached = importedPositionsHashCache.get(positions);
+  if (cached !== undefined) return cached;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < positions.length; i += 1) {
+    const value = positions[i];
+    hashFloat64[0] = value === 0 ? 0 : value;
+    const lo = hashUint32[0];
+    const hi = hashUint32[1];
+    h1 = Math.imul(h1 ^ lo, 0x01000193);
+    h1 = Math.imul(h1 ^ hi, 0x01000193);
+    h2 = Math.imul(h2 ^ hi, 0x85ebca6b);
+    h2 = Math.imul(h2 ^ lo, 0xc2b2ae35);
+    h2 = (h2 << 13) | (h2 >>> 19);
+  }
+  const digest = `${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+  importedPositionsHashCache.set(positions, digest);
+  return digest;
+}
+
+function importedMeshFingerprint(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
+  return [
+    mesh.triangleCount,
+    mesh.baseWidth,
+    mesh.baseDepth,
+    mesh.baseHeight,
+    mesh.positions.length,
+    importedPositionsHash(mesh.positions),
+  ];
+}
+
+function mergedGroupPartKey(part: WorkplaneShape): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(part).sort()) {
+    if (MERGED_GROUP_KEY_SKIP.has(key)) continue;
+    const value = (part as unknown as Record<string, unknown>)[key];
+    if (value === undefined) continue;
+    if (key === "importedMesh" && part.importedMesh) {
+      out[key] = importedMeshFingerprint(part.importedMesh);
+    } else if (key === "groupedShapes" && part.groupedShapes) {
+      out[key] = part.groupedShapes.map(mergedGroupPartKey);
+    } else {
+      out[key] = value;
+    }
+  }
+  // Font-backed children (text and Gridfinity shelf labels) build stand-ins or omit glyphs until built-in,
+  // custom, or CJK fonts finish loading; fold the live font state into the key so the union rebuilds then.
+  if (part.kind === "text") {
+    out.__fontState = [
+      textFontsLoaded(),
+      fontChangeCount(),
+      customFontRevision(part.font),
+      part.textBack ? customFontRevision(part.textBack.font) : 0,
+    ];
+  } else if (part.kind === "gridfinity") {
+    out.__fontState = [
+      textFontsLoaded(),
+      fontChangeCount(),
+      customFontRevision(part.gridfinityLabelFont),
+    ];
+  }
+  return out;
+}
+
+function mergedPlainGroupKey(shape: WorkplaneShape): string {
+  return JSON.stringify({
+    width: shapeWidth(shape),
+    depth: shapeDepth(shape),
+    height: shape.height,
+    base: [shape.groupedBaseWidth, shape.groupedBaseDepth, shape.groupedBaseHeight],
+    children: (shape.groupedShapes ?? []).map(mergedGroupPartKey),
+  });
+}
+
+function cacheMergedPlainGroupContent(key: string, mesh: MeshData | null) {
+  mergedPlainGroupContentCache.delete(key);
+  mergedPlainGroupContentCache.set(key, mesh);
+  while (mergedPlainGroupContentCache.size > MERGED_PLAIN_GROUP_CACHE_LIMIT) {
+    const oldest = mergedPlainGroupContentCache.keys().next().value;
+    if (oldest === undefined) break;
+    mergedPlainGroupContentCache.delete(oldest);
+  }
+}
+
+/**
+ * Whether `shape` is a plain solid group (no pre-merged importedMesh, not a hole, not a bundle/hull/loft/intersection,
+ * and containing no visible holes or non-plain groups at any depth). Hidden parts are ignored here and omitted from
+ * the merged body.
+ */
+function isPlainSolidGroup(shape: WorkplaneShape): boolean {
+  if (!shape.groupedShapes?.length || shape.hole || shape.importedMesh) return false;
+  if (shape.groupOperation && shape.groupOperation !== "group") return false;
+  return shape.groupedShapes.every((child) => {
+    if (child.hidden) return true;
+    if (child.hole) return false;
+    if (child.groupedShapes?.length && !child.importedMesh) {
+      if (child.groupOperation && child.groupOperation !== "group") return false;
+      return isPlainSolidGroup(child);
+    }
+    return true;
+  });
+}
+
+/**
+ * Whether `shape` is a plain solid group whose visible parts need a Manifold union to form one closed solid
+ * (for surface texturing, face picking and region drawing): at least two visible parts, or one visible nested
+ * plain group that itself needs merging.
+ */
+export function needsPlainGroupMerge(shape: WorkplaneShape): boolean {
+  if (!isPlainSolidGroup(shape)) return false;
+  const visible = (shape.groupedShapes ?? []).filter((child) => !child.hidden);
+  if (visible.length >= 2) return true;
+  return visible.length === 1 && needsPlainGroupMerge(visible[0]);
+}
+
+function mergedPlainGroupContentMesh(shape: WorkplaneShape, runtime: ManifoldToplevel): MeshData | null {
+  const key = mergedPlainGroupKey(shape);
+  if (mergedPlainGroupContentCache.has(key)) {
+    const cached = mergedPlainGroupContentCache.get(key) ?? null;
+    mergedPlainGroupContentCache.delete(key);
+    mergedPlainGroupContentCache.set(key, cached);
+    return cached;
+  }
+
+  const children = shape.groupedShapes ?? [];
+  const visible = children.filter((child) => !child.hidden);
+  if (visible.length === 0) return null;
+
+  const stretch = groupedContentScale(shape, localGroupBounds(children));
+  const unstretched = Math.abs(stretch[0] - 1) <= 1e-6 && Math.abs(stretch[1] - 1) <= 1e-6 && Math.abs(stretch[2] - 1) <= 1e-6;
+
+  if (visible.length === 1) {
+    const inner = mergedPlainGroupMeshWithRuntime(visible[0], runtime);
+    if (!inner) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    const mesh: MeshData = unstretched
+      ? { name: shape.name, vertices: inner.vertices, faces: inner.faces }
+      : { name: shape.name, vertices: scaleGroupedVertices(inner.vertices, stretch), faces: inner.faces };
+    cacheMergedPlainGroupContent(key, mesh);
+    return mesh;
+  }
+
+  // Canonical order so selection order cannot change coplanar triangulation.
+  const canonical = [...visible].sort((left, right) => left.id.localeCompare(right.id));
+  const prepared: MeshData[] = [];
+  let totalTriangles = 0;
+  for (const child of canonical) {
+    let mesh: MeshData;
+    if (child.kind === "thread") {
+      mesh = meshForShape(groupedThreadAtStretch(child, stretch));
+    } else if (needsPlainGroupMerge(child)) {
+      const inner = mergedPlainGroupMeshWithRuntime(child, runtime) ?? meshForShape(child);
+      mesh = unstretched ? inner : { ...inner, vertices: scaleGroupedVertices(inner.vertices, stretch) };
+    } else {
+      const raw = meshForShape(child);
+      mesh = unstretched ? raw : { ...raw, vertices: scaleGroupedVertices(raw.vertices, stretch) };
+    }
+    totalTriangles += mesh.faces.length;
+    if (totalTriangles > IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    prepared.push(mesh);
+  }
+
+  const created: ManifoldSolid[] = [];
+  try {
+    const parts: ManifoldSolid[] = [];
+    for (const mesh of prepared) {
+      const solid = normalizedMeshManifold(runtime, mesh, created);
+      if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) {
+        if (solid && !created.includes(solid)) disposeManifold(solid);
+        cacheMergedPlainGroupContent(key, null);
+        return null;
+      }
+      parts.push(solid);
+      created.push(solid);
+    }
+
+    let result = runtime.Manifold.union(parts);
+    created.push(result);
+    if (result.status() !== "NoError" || result.numTri() < 1) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    result = foldedThinWalls(result, result, MERGE_SLIVER_TOLERANCE, created);
+    const mesh = manifoldMeshToMeshData(result.getMesh(), shape.name);
+    cacheMergedPlainGroupContent(key, mesh.faces.length > 0 ? mesh : null);
+    return mesh.faces.length > 0 ? mesh : null;
+  } catch {
+    cacheMergedPlainGroupContent(key, null);
+    return null;
+  } finally {
+    Array.from(new Set(created)).forEach(disposeManifold);
+  }
+}
+
+function mergedPlainGroupMeshWithRuntime(shape: WorkplaneShape, runtime: ManifoldToplevel): MeshData | null {
+  if (!needsPlainGroupMerge(shape)) return null;
+  const content = mergedPlainGroupContentMesh(shape, runtime);
+  if (!content || !content.faces.length) return null;
+  return transformMesh(content, shape);
+}
+
+/**
+ * Returns one merged, closed solid mesh (in the editor's inside frame) for a plain solid group, with hidden parts
+ * omitted, stretches applied, and the group's own taper/twist/rotation/position applied via `transformMesh`.
+ * Returns null if `shape` does not need merging, Manifold is not loaded yet, or the kernel cannot close a part.
+ */
+export function mergedPlainGroupMesh(shape: WorkplaneShape): MeshData | null {
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) return null;
+  return mergedPlainGroupMeshWithRuntime(shape, runtime);
 }
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */

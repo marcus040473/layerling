@@ -62,6 +62,12 @@ Changes in the settings window apply to the design that is open. To start every 
 
 More: [The settings window](chapter:view-and-workplane#the-settings-window)
 
+### How do I reuse parts in other designs?
+
+For a part you want to put into many designs, keep it in the {{ui:myShapes.title}}: select it, open the shape library and click {{ui:myShapes.saveSelection}}. In any design one click or a drag puts it in. If the selected parts should rather become a design of their own, to start something new from them, use {{ui:newFromSelection.command}}; the design you are in stays as it is.
+
+More: [Custom shapes](chapter:shapes#custom-shapes), [New design from selection](chapter:shapes#new-design-from-selection)
+
 ### How do I get back to an earlier state?
 
 Undo goes back step by step. The history view shows every step with a slider without changing the design, and can make a new design from any of them. For a state from earlier today or last week, the list of earlier versions opens an old version as a new design and leaves the current one as it is.
@@ -319,6 +325,12 @@ More: [Grouping](chapter:solids-and-holes#grouping)
 ### Why did a part disappear when I grouped it?
 
 In a group, the holes cut every solid in it that they touch. A part that belongs inside a hole, a bushing in a bore say, is cut away too if you group everything in one step. Take the group apart again with [[Ctrl]]+[[Shift]]+[[G]], group the body with its holes first, then select that group together with the part and group again. The holes of the first group then only cut what is in it.
+
+More: [Grouping](chapter:solids-and-holes#grouping)
+
+### Why can I not ungroup a group?
+
+The group or bundle is locked, or its shape is locked (the padlock or shield at the top of its settings is lit, and a padlock sits beside the handles). Unlock it with [[Ctrl]]+[[L]] (or [[Ctrl]]+[[Shift]]+[[L]] for the shape lock), or click the padlock or shield in its settings or in the object list; then {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) and {{ui:inspector.separateParts}} work again.
 
 More: [Grouping](chapter:solids-and-holes#grouping)
 

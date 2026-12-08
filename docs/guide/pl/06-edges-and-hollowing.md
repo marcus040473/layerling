@@ -106,7 +106,7 @@ Gdy jedyną otwartą stroną jest góra, {{ui:shell.shelf}} układa dookoła wn�
 
 Pudełko otwarte zamiast tego z przodu też dostaje występy, jak regał na książki albo domek dla lalek: z jednym bokiem jako jedyną otwartą stroną albo z dwoma przeciwległymi bokami, z zamkniętą górą. Występy biegną wtedy wzdłuż pozostałych ścian i kończą się równo z otwartą stroną, a płyty wsuwa się stamtąd poziomo. Każdy występ zachowuje więc pełną szerokość, a {{ui:shell.shelfCount}} sięga 20. Każdy występ musi leżeć co najmniej 1 mm poniżej wnętrza góry.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Wynik: skorupa ze ścianką 3 mm, otwarta u góry.](shot:hollow-result)
 
@@ -239,7 +239,7 @@ W części {{ui:mold.mix}} okno podaje, co przygotować do zalewania, cokolwiek 
 
 {{ui:editor.tool.cableChannel}} prowadzi przez bryłę okrągły tunel na kabel albo przewód LED, od miejsca, gdzie wchodzi, do miejsca, gdzie wychodzi, i sam znajduje drogę. Zaznacz bryłę i kliknij {{ui:editor.tool.cableChannel}}, potem kliknij na bryłę tam, gdzie kabel wchodzi ({{ui:cable.entry}}), i tam, gdzie wychodzi ({{ui:cable.exit}}). Droga zaczyna się i kończy prosto wzdłuż powierzchni, biegnie prosto, gdzie się da, i skręca, gdzie musi, nigdy ciaśniej niż {{ui:cable.minBend}}, i trzyma się jak najdalej od zewnętrznej strony, nigdy bliżej niż {{ui:cable.minWall}}. Kabel przechodzi przez łuk o promieniu około pięciu swoich średnic. {{ui:cable.diameter}} to średnica samego kanału. Liczy się też osobny otwór, który sięga w głąb bryły, na przykład otwór na oś jeszcze z nią niezgrupowany: kanał omija go razem ze swoją ścianką i nie przechodzi przez niego.
 
-Gdy okno jest otwarte, bryła jest przezroczysta, z kanałem w środku i znacznikiem na każdym końcu. Okno podaje długość kanału, jego najciaśniejszy łuk i najcieńszą ściankę, na czerwono, gdy łuk albo ścianka musiały być mniejsze niż żądane. Pomaga wtedy mniejsza wartość {{ui:cable.minBend}} albo inne wejście lub wyjście. {{ui:cable.pickAgain}} przenosi koniec. {{ui:cable.apply}} wycina kanał: staje się {{ui:shape.bentTube}} jako otwór, zgrupowaną z bryłą, więc bryła zostaje dokładna, a po rozgrupowaniu rurę można jeszcze zmienić. Wygięta rura ma najwyżej jedenaście łuków. Droga, która potrzebuje więcej, prosi o inne wejście albo wyjście.
+Gdy okno jest otwarte, bryła jest przezroczysta, z kanałem w środku i znacznikiem na każdym końcu. Okno podaje długość kanału, jego najciaśniejszy łuk i najcieńszą ściankę, na czerwono, gdy łuk albo ścianka musiały być mniejsze niż żądane. Pomaga wtedy mniejsza wartość {{ui:cable.minBend}} albo inne wejście lub wyjście. {{ui:cable.pickAgain}} przenosi koniec. {{ui:cable.apply}} wycina kanał: staje się {{ui:shape.bentTube}} jako otwór, zgrupowaną z bryłą, więc bryła zostaje dokładna, a po rozgrupowaniu rurę można jeszcze zmienić. Wygięta rura ma najwyżej jedenaście łuków. Droga, która potrzebuje więcej, prosi o inne wejście albo wyjście. Dopóki panel jest otwarty, droga jest wyszukiwana ponownie po przesunięciu otworu; po {{ui:cable.apply}} rura pozostaje bez zmian. Aby ominęła otwór przesunięty później, usuń kanał i utwórz go ponownie.
 
 ## Odsuwanie brył
 

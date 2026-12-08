@@ -102,7 +102,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_add_font` | adiciona um tipo de letra próprio para texto a partir de um ficheiro TrueType, OpenType ou WOFF; fica no navegador e um desenho guarda apenas de A a Z, de a a z e as restantes letras que utiliza |
 | `layerling_list_fonts` | lista os tipos de letra integrados e os tipos de letra próprios, com id e nome |
 | `layerling_import_mesh` | traz uma malha de triângulos para o desenho |
-| `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou furo e tudo o resto que compõe a forma, incluindo o rebordo das letras de um texto |
+| `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou furo e tudo o resto que compõe a forma, incluindo o rebordo das letras de um texto; a pasta na lista de objetos |
 | `layerling_align_objects` | alinha objetos entre si |
 | `layerling_scale_objects` | redimensiona objetos por uma percentagem, em conjunto ou cada um no seu lugar, ou para uma escala de modelo como 1:87 |
 | `layerling_lay_flat` | pousa um objeto com uma face assente na base |
@@ -171,11 +171,12 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_remove_notes` | elimina notas por id |
 | `layerling_inspect_errors` | mostra a última mensagem e o último erro, bem como as mensagens e os erros da sessão |
 | `layerling_wrap_around_cylinder` | envolve um corpo pousado na horizontal, um SVG ou texto por exemplo, à volta de um cilindro, para fora ou para dentro como uma gravação |
-| `layerling_take_rotation_as_zero` | assume a posição atual de uma malha rodada como zero: o corpo fica onde está, os seus ângulos passam a 0; um grupo simples volta a ser agrupado onde se encontra, mantendo as suas partes as respetivas medidas |
+| `layerling_take_rotation_as_zero` | assume a posição atual de uma malha rodada como zero: o corpo fica onde está, os seus ângulos passam a 0; um grupo simples volta a ser agrupado onde se encontra, mantendo as suas partes as respetivas medidas; com `point` e `normal` de uma face plana, alinha a moldura por essa face sem mover o corpo (também a 0°) |
 | `layerling_texture_surface` | aplica uma textura de superfície a um corpo: ranhuras, recartilhado, favo de mel ou saliências, para aderência ou aspeto, e altera-a ou remove-a mais tarde |
 | `layerling_simplify_mesh` | reduz a contagem de triângulos de uma malha importada, para uma percentagem ou para um número de triângulos |
 | `layerling_make_exact` | transforma uma malha importada num corpo CAD exato: planos, cilindros, cones, esferas e toros tornam-se faces reais, para que as arestas arredondem com perfeição e o formato STEP as transporte |
 | `layerling_save_custom_shape` | guarda corpos como uma forma personalizada, no servidor ou no navegador, para os inserir noutros desenhos |
+| `layerling_new_design_from_selection` | cria um novo desenho apenas com os corpos selecionados (ou `ids`), deixando o desenho aberto inalterado |
 | `layerling_list_custom_shapes` | lista as formas personalizadas no servidor e no navegador |
 | `layerling_insert_custom_shape` | insere uma forma personalizada no desenho aberto, num ponto x/z se quiseres |
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos mantêm-se |

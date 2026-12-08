@@ -6,7 +6,7 @@
  *   MESH_SCN=export MESH_TRIS=500000 MESH_OUT=out.jsonl NODE_OPTIONS=--expose-gc  *     npx vitest run --config tests/vitest.perf.config.ts tests/perf/mesh-memory.perf.ts --pool forks
  *
  * Scenarios: idle, modules, repr-push | repr-push3 | repr-prealloc | repr-pushslice | repr-f64 | repr-f32 | repr-unpack,
- * import, transfer, history, fp, simplify, export (MESH_FORMAT=stl|3mf), export-old (the long way), index, display.
+ * import, import-obj, transfer, history, save, fp, simplify, export (MESH_FORMAT=stl|3mf|obj), export-old (the long way, same formats), index, display.
  * Without MESH_SCN it does nothing. "kept" is what is still held after a collection, "peakRise" how far the step
  * pushed the process's peak. Loading the modules alone keeps some 45 MB in a test run (their source), see "modules".
  */
@@ -132,6 +132,25 @@ it(`mesh memory: ${scenario}`, async () => {
     return;
   }
 
+  if (scenario === "import-obj") {
+    const { importedShapeFromObj } = await import("@/lib/objImport");
+    const { nu, nv, point } = ballGrid();
+    const lines: string[] = [];
+    for (let v = 0; v <= nv; v += 1) for (let u = 0; u <= nu; u += 1) { const p = point(u, v); lines.push(`v ${p[0]} ${p[1]} ${p[2]}`); }
+    const at = (u: number, v: number) => v * (nu + 1) + u + 1;
+    for (let v = 0; v < nv; v += 1) for (let u = 0; u < nu; u += 1) {
+      lines.push(`f ${at(u, v)} ${at(u, v + 1)} ${at(u + 1, v)}`, `f ${at(u + 1, v)} ${at(u, v + 1)} ${at(u + 1, v + 1)}`);
+    }
+    const text = lines.join("\n");
+    lines.length = 0;
+    const before = mem();
+    const t0 = performance.now();
+    const made = importedShapeFromObj("ball.obj", text);
+    const ms = performance.now() - t0;
+    report("obj import", before, mem(), ms, { fileMb: round(text.length / MB), got: made.importedMesh!.triangleCount });
+    return;
+  }
+
   const positions = ballPositions();
   const shape = ballShape(positions);
   const loaded = mem();
@@ -181,6 +200,20 @@ it(`mesh memory: ${scenario}`, async () => {
       state = { entries: next.entries, index: next.index };
     }
     report("history: 10 steps, each a new mesh", afterMoves, mem(), performance.now() - t0, { entries: state.entries.length });
+    // What the old steps keep once their meshes have been packed (historyMeshRelief.ts), which the page does when idle.
+    const { packRelievedHistoryMeshesNow, isHistoryMeshStandIn } = await import("@/lib/historyMeshRelief");
+    t0 = performance.now();
+    packRelievedHistoryMeshesNow();
+    const packMs = performance.now() - t0;
+    // A weak reference keeps its target until the running task ends: measured in the next one.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const standIns = new Set(state.entries.map((entry) => entry.shapes[0].importedMesh!).filter((mesh) => isHistoryMeshStandIn(mesh)));
+    report("history: the same 20 steps, old meshes packed", afterMoves, mem(), packMs, { entries: state.entries.length, packedMeshes: standIns.size });
+    t0 = performance.now();
+    const back = state.entries[11].shapes[0].importedMesh!.positions.length;
+    const readMs = performance.now() - t0;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    report("history: after reading one packed mesh back", afterMoves, mem(), readMs, { numbers: back });
     return;
   }
 
@@ -199,7 +232,7 @@ it(`mesh memory: ${scenario}`, async () => {
 
   if (scenario === "export") {
     const { meshExportFile } = await import("@/lib/meshExportFile");
-    for (const format of [process.env.MESH_FORMAT ?? "stl"] as Array<"stl" | "3mf">) {
+    for (const format of [process.env.MESH_FORMAT ?? "stl"] as Array<"stl" | "3mf" | "obj">) {
       const before = mem();
       const t0 = performance.now();
       const file = await meshExportFile([shape], format, "ball");
@@ -214,9 +247,10 @@ it(`mesh memory: ${scenario}`, async () => {
     const { joinedMeshExportFile } = await import("@/lib/meshExportFile");
     const before = mem();
     const t0 = performance.now();
-    const file = await joinedMeshExportFile([shape], "stl", "ball");
+    const format = (process.env.MESH_FORMAT ?? "stl") as "stl" | "3mf" | "obj";
+    const file = await joinedMeshExportFile([shape], format, "ball");
     const ms = performance.now() - t0;
-    report("export stl, the long way", before, mem(), ms, { fileMb: round(file.bytes.byteLength / MB), triangles: file.triangles });
+    report(`export ${format}, the long way`, before, mem(), ms, { fileMb: round(file.bytes.byteLength / MB), triangles: file.triangles });
     return;
   }
 
@@ -269,6 +303,39 @@ it(`mesh memory: ${scenario}`, async () => {
     return;
   }
 
+
+  if (scenario === "save") {
+    // What autosaving a history of large meshes keeps between saves: 10 steps, each a new mesh, saved three times.
+    const { editorHistoryEntry, appendEditorHistorySnapshot } = await import("@/lib/editorHistory");
+    const { packRelievedHistoryMeshesNow } = await import("@/lib/historyMeshRelief");
+    const { exportLylProject } = await import("@/lib/lylProject");
+    const { DEFAULT_WORKPLANE_WORKSPACE } = await import("@/lib/workplaneSettings");
+    let state = { entries: [editorHistoryEntry([shape], [])], index: 0 };
+    for (let step = 1; step <= 10; step += 1) {
+      const changed = positions.slice();
+      changed[0] += step * 0.001;
+      const other = { ...shape, importedMesh: { ...shape.importedMesh!, positions: changed, sourceFormat: "json" as const } };
+      const next = appendEditorHistorySnapshot(state.entries, state.index, editorHistoryEntry([other], []));
+      state = { entries: next.entries, index: next.index };
+    }
+    packRelievedHistoryMeshesNow();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const built = mem();
+    report("save: history of 11 meshes built and packed", loaded, built, 0);
+    const save = () => exportLylProject({
+      projectName: "perf", createdAt: 1, modifiedAt: 2, shapes: state.entries[state.index].shapes, history: state.entries, historyIndex: state.index,
+      assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: 1, placementElevation: 0, compressionLevel: 1,
+    });
+    for (const name of ["first", "second", "third"]) {
+      const before = mem();
+      const t0 = performance.now();
+      const bytes = (await save()).byteLength;
+      const ms = performance.now() - t0;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      report(`save: ${name} save`, before, mem(), ms, { fileMb: round(bytes / MB), keptSinceBuiltMb: round(mem().heap + mem().buffers - built.heap - built.buffers) });
+    }
+    return;
+  }
 
   if (scenario === "fp") {
     const history = await import("@/lib/editorHistory");

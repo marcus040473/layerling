@@ -106,7 +106,7 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 改為前面開口的盒子同樣可以加階，就像書架或娃娃屋：只有一個側面開口，或相對的兩個側面開口，頂部封閉。這時階沿著剩下的牆延伸，並與開口的一側齊平，板從那裡水平推入。因此每一階都保持完整寬度，{{ui:shell.shelfCount}} 最多可到 20。每階都必須比頂部內側低至少 1 mm。
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![結果：壁厚 3 mm、頂部開口的殼體。](shot:hollow-result)
 
@@ -239,7 +239,7 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 {{ui:editor.tool.cableChannel}} 會為線材或 LED 引線在實體中開出一條圓形通道，從它進入的位置一直到它出來的位置，並自己找路。選取實體，點擊 {{ui:editor.tool.cableChannel}}，然後在實體上點擊線材進入的位置（{{ui:cable.entry}}）和出來的位置（{{ui:cable.exit}}）。路徑在兩端都垂直於表面筆直進出，能直則直，必須轉彎時才轉彎，彎曲從不比 {{ui:cable.minBend}} 更急，並盡量遠離外表面，從不比 {{ui:cable.minWall}} 更近。線材能穿過約為其直徑五倍的彎；{{ui:cable.diameter}} 是通道本身的直徑。伸入主體的單獨孔(例如尚未與其組合的軸孔)也會被考慮:通道會連同其壁繞開它,而不會從中穿過。
 
-面板開啟期間，實體呈透明顯示，可以看到裡面的通道，兩端各有一個標記。面板會顯示通道長度、最急的彎和最薄的壁；如果某個彎或壁不得不比要求的更小，就會用紅色顯示；這時把 {{ui:cable.minBend}} 調小，或換一個入口或出口會有幫助。{{ui:cable.pickAgain}} 可以移動一端。{{ui:cable.apply}} 會切出通道：它成為作為挖空的 {{ui:shape.bentTube}}，與實體群組，因此實體保持精確，取消群組後還可以修改這根管。彎管最多有十一個彎；需要更多彎的路徑會要求另選入口或出口。
+面板開啟期間，實體呈透明顯示，可以看到裡面的通道，兩端各有一個標記。面板會顯示通道長度、最急的彎和最薄的壁；如果某個彎或壁不得不比要求的更小，就會用紅色顯示；這時把 {{ui:cable.minBend}} 調小，或換一個入口或出口會有幫助。{{ui:cable.pickAgain}} 可以移動一端。{{ui:cable.apply}} 會切出通道：它成為作為挖空的 {{ui:shape.bentTube}}，與實體群組，因此實體保持精確，取消群組後還可以修改這根管。彎管最多有十一個彎；需要更多彎的路徑會要求另選入口或出口。面板開啟時，移動孔會重新尋找路徑；{{ui:cable.apply}}之後管子保持不變。要讓它繞開之後移動的孔，請刪除通道並重新建立。
 
 ## 偏移實體
 

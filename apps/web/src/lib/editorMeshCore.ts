@@ -22,6 +22,8 @@ import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
+import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
+import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -638,6 +640,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gridfinityLargePlate: shape.gridfinityLargePlate,
         gridfinitySwallowtail: shape.gridfinitySwallowtail,
         gridfinitySwallowtailCorners: shape.gridfinitySwallowtailCorners,
+        gridfinityTrayRim: shape.gridfinityTrayRim,
         gridfinityClipNotches: shape.gridfinityClipNotches,
         gridfinityHalfCells: shape.gridfinityHalfCells,
         gridfinityPuzzle: shape.gridfinityPuzzle,
@@ -747,6 +750,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisNotchRight: shape.skadisNotchRight,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
+        skadisSlotChamfer: shape.skadisSlotChamfer,
+        skadisSplitBed: shape.skadisSplitBed,
       });
       break;
     case "gear":
@@ -846,6 +851,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         threadChamferBottom: shape.threadChamferBottom,
         threadHeadChamfer: shape.threadHeadChamfer,
         threadHeadDiameter: shape.threadHeadDiameter,
+        threadNutSize: shape.threadNutSize,
+        threadWingWidth: shape.threadWingWidth,
+        threadKnobLobes: shape.threadKnobLobes,
+        threadKnobNotch: shape.threadKnobNotch,
         threadDrive: shape.threadDrive,
         threadDriveSize: shape.threadDriveSize,
         threadDriveDepth: shape.threadDriveDepth,
@@ -877,6 +886,12 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "archPart":
       // As a body for the other tools: the pieces joined, without the open bits the kernel could not take.
       geometry = createArchPartGeometry(shape, false);
+      break;
+    case "windowFrame":
+      geometry = createWindowFrameGeometry({ ...shape, width, depth, height });
+      break;
+    case "pipeClamp":
+      geometry = createPipeClampGeometry({ ...shape, width, depth, height });
       break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);
@@ -925,7 +940,7 @@ export function meshReachAlong(mesh: Pick<MeshData, "vertices">, direction: { x:
  * depth stretch by the length each of its own axes gets (a thread lying on its side has them on other axes), and its
  * place stretches with the group. The same sizes Ungroup gives it, so the group shows what opening it would.
  */
-function groupedThreadAtStretch(thread: WorkplaneShape, [sx, sy, sz]: readonly [number, number, number]): WorkplaneShape {
+export function groupedThreadAtStretch(thread: WorkplaneShape, [sx, sy, sz]: readonly [number, number, number]): WorkplaneShape {
   const quaternion = quaternionForShape(thread);
   const axes = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)]
     .map((axis) => axis.applyQuaternion(quaternion).toArray() as [number, number, number]) as [[number, number, number], [number, number, number], [number, number, number]];
@@ -1051,10 +1066,25 @@ export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): Me
 // With them, the marks and switches that leave the body's own mesh as it is: hiding, locking or marking a large mesh
 // does not build it again (none of them is read while the mesh is built).
 const PLACEMENT_FIELDS = new Set(["id", "name", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
-  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "multicolor"]);
+  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "multicolor", "listFolder"]);
 const MAX_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
 const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontRevision: number }> = [];
+
+/** Putting a group in a folder of the object list writes the name into its parts too, which leaves the body as it is. */
+function sameApartFromListFolder(a: readonly WorkplaneShape[] | undefined, b: readonly WorkplaneShape[] | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  return a.every((part, index) => {
+    const other = b[index];
+    if (part === other) return true;
+    const left = part as unknown as Record<string, unknown>;
+    const right = other as unknown as Record<string, unknown>;
+    return [...new Set([...Object.keys(left), ...Object.keys(right)])].every((key) => key === "listFolder"
+      || left[key] === right[key]
+      || (key === "groupedShapes" && sameApartFromListFolder(part.groupedShapes, other.groupedShapes)));
+  });
+}
 
 /** Whether two shapes differ only in where they stand and how they are turned, named and coloured. */
 export function sameShapeApartFromPlacement(a: WorkplaneShape, b: WorkplaneShape) {
@@ -1062,7 +1092,7 @@ export function sameShapeApartFromPlacement(a: WorkplaneShape, b: WorkplaneShape
   const left = a as unknown as Record<string, unknown>;
   const right = b as unknown as Record<string, unknown>;
   for (const key in left) {
-    if (!PLACEMENT_FIELDS.has(key) && left[key] !== right[key]) return false;
+    if (!PLACEMENT_FIELDS.has(key) && left[key] !== right[key] && !(key === "groupedShapes" && sameApartFromListFolder(a.groupedShapes, b.groupedShapes))) return false;
   }
   for (const key in right) {
     if (!PLACEMENT_FIELDS.has(key) && !(key in left) && right[key] !== undefined) return false;
@@ -1125,7 +1155,15 @@ export function importedMeshPlateReach(shape: WorkplaneShape): number | null {
   const mesh = shape.importedMesh;
   if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
   if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return null;
-  const positions = resizedImportedMeshPositions(shape);
+  // Stretched to the body's size corner by corner, as forEachImportedMeshWorldPoint does: the array of every stretched
+  // corner (36 MB for half a million triangles) is only made where the edges keep their size.
+  const preserve = preservesEdgeTreatmentSize(shape);
+  const positions = preserve ? resizedImportedMeshPositions(shape) : mesh.positions;
+  const scaleWidth = shapeWidth(shape);
+  const scaleDepth = shapeDepth(shape);
+  const baseWidth = Math.max(0.001, mesh.baseWidth);
+  const baseHeight = Math.max(0.001, mesh.baseHeight);
+  const baseDepth = Math.max(0.001, mesh.baseDepth);
   const e = new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -1140,9 +1178,9 @@ export function importedMeshPlateReach(shape: WorkplaneShape): number | null {
   const centerY = shape.height / 2;
   let reach = 0;
   for (let index = 0; index + 2 < positions.length; index += 3) {
-    const x = positions[index] * mirrorX;
-    const y = (positions[index + 1] - centerY) * mirrorY;
-    const z = positions[index + 2] * mirrorZ;
+    const x = (preserve ? positions[index] : positions[index] * scaleWidth / baseWidth) * mirrorX;
+    const y = ((preserve ? positions[index + 1] : positions[index + 1] * shape.height / baseHeight) - centerY) * mirrorY;
+    const z = (preserve ? positions[index + 2] : positions[index + 2] * scaleDepth / baseDepth) * mirrorZ;
     const worldX = e[0] * x + e[4] * y + e[8] * z + shape.x;
     const worldZ = e[2] * x + e[6] * y + e[10] * z + shape.z;
     const distance = worldX * worldX + worldZ * worldZ;
@@ -1161,7 +1199,15 @@ export function importedMeshWorldPositions(shape: WorkplaneShape): Float64Array 
   const mesh = shape.importedMesh;
   if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
   if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return null;
-  const positions = resizedImportedMeshPositions(shape);
+  // Stretched to the body's size corner by corner, as forEachImportedMeshWorldPoint does: the array of every stretched
+  // corner (36 MB for half a million triangles) is only made where the edges keep their size.
+  const preserve = preservesEdgeTreatmentSize(shape);
+  const positions = preserve ? resizedImportedMeshPositions(shape) : mesh.positions;
+  const scaleWidth = shapeWidth(shape);
+  const scaleDepth = shapeDepth(shape);
+  const baseWidth = Math.max(0.001, mesh.baseWidth);
+  const baseHeight = Math.max(0.001, mesh.baseHeight);
+  const baseDepth = Math.max(0.001, mesh.baseDepth);
   const matrix = new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -1179,7 +1225,10 @@ export function importedMeshWorldPositions(shape: WorkplaneShape): Float64Array 
   const vertex = new THREE.Vector3();
   for (let index = 0; index < count; index += 3) {
     // The very steps of transformMesh, so the numbers are the same to the last bit.
-    vertex.set(positions[index] * mirrorX, (positions[index + 1] - centerY) * mirrorY, positions[index + 2] * mirrorZ).applyMatrix4(matrix);
+    const x = preserve ? positions[index] : positions[index] * scaleWidth / baseWidth;
+    const y = preserve ? positions[index + 1] : positions[index + 1] * shape.height / baseHeight;
+    const z = preserve ? positions[index + 2] : positions[index + 2] * scaleDepth / baseDepth;
+    vertex.set(x * mirrorX, (y - centerY) * mirrorY, z * mirrorZ).applyMatrix4(matrix);
     world[index] = vertex.x + shape.x;
     world[index + 1] = vertex.y + (shape.elevation ?? 0) + centerY;
     world[index + 2] = vertex.z + shape.z;
@@ -1690,6 +1739,12 @@ export function meshDataPositions(mesh: MeshData) {
 
 export function midpoint(a: Vec3, b: Vec3): Vec3 {
   return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+}
+
+/** Whether a group was resized after it was made, so that it stretches its parts' meshes. */
+export function groupIsResized(group: WorkplaneShape): boolean {
+  const scale = groupedContentScale(group, localGroupBounds(group.groupedShapes ?? []));
+  return scale.some((value) => Math.abs(value - 1) > 1e-6);
 }
 
 export function localGroupBounds(children: WorkplaneShape[]): Cuboid {

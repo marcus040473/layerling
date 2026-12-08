@@ -1,4 +1,5 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
+import { hasThickness } from "@/lib/manifoldSkin";
 import { BREAKAWAY_BASE, breakawayNubSize, breakawayNubSpan, breakawayPlateSize, breakawaySocketDiameter } from "@/lib/breakawayBase";
 import {
   connectorEndPlay,
@@ -57,13 +58,19 @@ function invertedManifold(runtime: ManifoldToplevel, source: ManifoldSolid) {
  * apart into its outer skin and an inward-facing cavity; a union would fill
  * that cavity, so only the outward-facing bodies are united and the cavities
  * are cut back out afterwards.
+ *
+ * Skins without thickness left in an imported mesh (#2510: a painted roof of 111,000 triangles with nine flat pieces
+ * thinner than a micrometre beside it) are neither bodies nor cavities: united with the body they held the kernel
+ * for more than ten minutes, and the export of the roof with six pin holes gave up after three. They stay in the
+ * mesh as they were, and a cut through it takes a quarter of a second.
  */
 export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: ManifoldSolid) {
   const components = source.decompose();
   const created: ManifoldSolid[] = [...components];
   try {
-    const bodies = components.filter((component) => component.volume() > 0);
-    const cavities = components.filter((component) => component.volume() < 0);
+    const solidPieces = components.filter(hasThickness);
+    const bodies = solidPieces.filter((component) => component.volume() > 0);
+    const cavities = solidPieces.filter((component) => component.volume() < 0);
     if (bodies.length <= 1) {
       return { solid: source, created: components };
     }
@@ -161,6 +168,7 @@ export function splitByPlaneClearOfFaces(solid: ManifoldSolid, normal: [number, 
 
 /** Thinner than this (in mm, roughly volume over half the surface) a piece is a skin, not a body. */
 const SLIVER_THICKNESS = 1e-5;
+
 
 /**
  * Drops the zero-thickness skins a cut leaves behind. A plane lying exactly on
@@ -689,7 +697,7 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
   const oneBody = (solid: ManifoldSolid) => {
     const bodies = solid.decompose();
     created.push(...bodies);
-    return bodies.filter((body) => body.volume() > 0).length === 1;
+    return bodies.filter((body) => body.volume() > 0 && hasThickness(body)).length === 1;
   };
   const throughAll = holding.length === parts.length || (oneBody(positive) && oneBody(negative));
   // The holding parts joined once, for the cut and for the tongues' room alike.

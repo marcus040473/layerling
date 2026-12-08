@@ -62,6 +62,12 @@ Ayarlar penceresindeki değişiklikler açık olan tasarım için geçerlidir. H
 
 Ayrıntılar: [Ayarlar penceresi](chapter:view-and-workplane#ayarlar-penceresi)
 
+### Parçaları başka tasarımlarda yeniden nasıl kullanırım?
+
+Birçok tasarıma koymak istediğiniz parçayı {{ui:myShapes.title}} bölümünde saklayın: parçayı seçin, şekil kitaplığını açın ve {{ui:myShapes.saveSelection}} düğmesine tıklayın. Sonra onu herhangi bir tasarıma tek tıklamayla veya sürükleyerek eklersiniz. Seçilen parçalar yeni bir işe başlamak için ayrı bir tasarım olacaksa {{ui:newFromSelection.command}} komutunu kullanın; açık tasarım olduğu gibi kalır.
+
+Ayrıntılar: [Özel şekiller](chapter:shapes#oezel-sekiller), [Seçimden yeni tasarım](chapter:shapes#secimden-yeni-tasar-m)
+
 ### Daha eski bir duruma nasıl geri dönerim?
 
 Geri Al adım adım geriye gider. Geçmiş görünümü tasarımı değiştirmeden her adımı bir kaydırıcıyla gösterir ve bunların herhangi birinden yeni bir tasarım oluşturabilir. Bugünün erken saatlerinden veya geçen haftadan bir durum için, önceki sürümler listesi eski bir sürümü yeni bir tasarım olarak açar ve geçerli olanı olduğu gibi bırakır.
@@ -319,6 +325,12 @@ Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
 ### Grupladığımda bir parça neden kayboldu?
 
 Bir grupta delikler, dokundukları her katı parçayı keser. Örneğin bir delik yuvasının içinde durması gereken bir burç gibi bir parça, her şeyi tek adımda gruplarsanız o da kesilip yok olur. [[Ctrl]]+[[Shift]]+[[G]] ile grubu tekrar ayırın, önce gövdeyi delikleriyle birlikte gruplayın, ardından bu grubu o parçayla birlikte seçip tekrar gruplayın. İlk grubun delikleri o zaman yalnızca kendi içindeki parçayı keser.
+
+Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
+
+### Bir grubu neden çözemiyorum?
+
+Grup veya paket kilitlidir ya da şekli kilitlidir (ayarların üstündeki asma kilit veya kalkan yanıyordur ve tutamaçların yanında bir kilit görünür). Kilidi [[Ctrl]]+[[L]] (şekil kilidi için [[Ctrl]]+[[Shift]]+[[L]]) ile açın ya da ayarlardaki veya nesne listesindeki kilit ya da kalkana tıklayın; ardından {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ve {{ui:inspector.separateParts}} yeniden çalışır.
 
 Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
 

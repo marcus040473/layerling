@@ -62,6 +62,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 Mehr dazu: [Das Einstellungsfenster](chapter:ansicht-und-arbeitsebene#das-einstellungsfenster)
 
+### Wie verwende ich Teile in anderen Entwürfen wieder?
+
+Ein Teil, das in viele Entwürfe soll, gehört in die {{ui:myShapes.title}}: markieren, die Formenliste öffnen und auf {{ui:myShapes.saveSelection}} klicken. In jedem Entwurf setzt du es dann mit einem Klick oder durch Ziehen ein. Sollen die ausgewählten Teile lieber ein eigener Entwurf werden, um darauf Neues aufzubauen, nimm {{ui:newFromSelection.command}}; der offene Entwurf bleibt, wie er ist.
+
+Mehr dazu: [Eigene Formen](chapter:formen#eigene-formen), [Neuer Entwurf aus der Auswahl](chapter:formen#neuer-entwurf-aus-der-auswahl)
+
 ### Wie komme ich zu einem früheren Stand zurück?
 
 Rückgängig geht Schritt für Schritt zurück. Die Verlaufsansicht zeigt jeden Schritt mit einem Schieberegler, ohne den Entwurf zu ändern, und macht aus jedem Stand einen neuen Entwurf. Für einen Stand von heute früh oder letzter Woche öffnet die Liste der früheren Fassungen eine alte Fassung als neuen Entwurf; der aktuelle bleibt, wie er ist.
@@ -319,6 +325,12 @@ Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 ### Warum ist beim Gruppieren ein Teil verschwunden?
 
 In einer Gruppe schneiden die Löcher jeden Körper darin, den sie berühren. Ein Teil, das in ein Loch gehört, etwa eine Buchse in eine Bohrung, wird mit weggeschnitten, wenn du alles in einem Schritt gruppierst. Löse die Gruppe mit [[Ctrl]]+[[Shift]]+[[G]] wieder auf, gruppiere zuerst den Körper mit seinen Löchern, wähle dann diese Gruppe zusammen mit dem Teil aus und gruppiere noch einmal. Die Löcher der ersten Gruppe schneiden dann nur, was in ihr ist.
+
+Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
+
+### Warum kann ich eine Gruppe nicht auflösen?
+
+Die Gruppe oder das Bündel ist gesperrt oder die Form ist gesperrt (das Schloss oder der Schild oben in den Einstellungen leuchtet, und neben den Griffen sitzt ein Schloss). Entsperre sie mit [[Ctrl]]+[[L]] (oder [[Ctrl]]+[[Shift]]+[[L]] für die Formsperre) oder über das Schloss oder den Schild in den Einstellungen oder in der Objektliste; danach gehen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) und {{ui:inspector.separateParts}} wieder.
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
