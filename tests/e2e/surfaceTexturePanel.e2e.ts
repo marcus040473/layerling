@@ -197,6 +197,34 @@ describe("the surface texture card in a shape's settings", () => {
     expect(selectWith(panel, "x")).toBeDefined();
   });
 
+  it("starts a pattern laid evenly up to the very top, and gives the top its smooth cap back with another way or pattern", async () => {
+    const { panel, calls } = mount(cylinder);
+    choosePattern(panel, "Cells");
+    act(() => button(panel, "More")!.click());
+    const top = () => rangeNamed(panel, "Top smooth to (°)")!;
+    const way = () => selectWith(panel, "even")!;
+    expect(top().value).toBe("30");
+    choose(way(), "even");
+    expect(top().value).toBe("0");
+    expect(card(panel).textContent).toContain("so it reaches the very top");
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "cells", projection: "even", topFree: 0 });
+    // Another way to lay it on: the smooth cap comes back,
+    choose(way(), "cylinder");
+    expect(top().value).toBe("30");
+    // unless the top was set to something since.
+    choose(way(), "even");
+    type(top(), "12");
+    choose(way(), "allRound");
+    expect(top().value).toBe("12");
+    // A pattern that cannot lie evenly leaves that way, and has its cap back too.
+    choose(way(), "even");
+    expect(top().value).toBe("0");
+    choosePattern(panel, "Grooves");
+    expect(selectWith(panel, "allRound")!.value).toBe("auto");
+    expect(top().value).toBe("30");
+  });
+
   it("presses an image on once where it is put, as a text: width, place and turn, and the projection gone, faces to pick still there", async () => {
     const { panel, calls } = mount(cylinder);
     choosePattern(panel, "Image");
