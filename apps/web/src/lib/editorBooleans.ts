@@ -19,12 +19,14 @@ import { gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLe
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
-import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, unionSplitManifoldComponents } from "@/lib/manifoldSplit";
+import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
-import { addConnectorTallies, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
-import { splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
+import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
+import { shapeBedFootprint } from "@/lib/printBed";
+import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
+import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
-import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -982,7 +984,12 @@ function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape
   return union.status() === "NoError" && union.numTri() > 0 ? union : null;
 }
 
-type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
+/**
+ * A plane to cut with; `connectorRoom` when it is one of several (splitShapesIntoPieces, the Split panel's preview), how far
+ * its connectors may reach into each half (splitConnectorRoom); `connectorDividers` when Split to fit crosses its face
+ * with planes of the other directions, which its connectors keep clear of (splitFit.ts).
+ */
+type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position"> & { connectorRoom?: SplitConnectorRoom; connectorDividers?: SplitFitDivider[] };
 
 /**
  * The two halves of a shape's solid, cut by the plane with the skins of no thickness dropped, and the solid they were cut
@@ -1037,7 +1044,7 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     let pins: ManifoldSolid | null = null;
     let tally: SplitConnectorTally | null = null;
     if (connectors && connectors.kind !== "none" && !shape.hole) {
-      const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created);
+      const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created, plane.connectorRoom, plane.connectorDividers);
       ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created));
       tally = plan.tally;
       if (positive.status() !== "NoError" || negative.status() !== "NoError" || positive.numTri() < 1 || negative.numTri() < 1) {
@@ -1284,6 +1291,8 @@ export type SplitConnectorPreview = {
   dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
+  /** Where the planes face different ways (Fit printer's crossed cuts): the normal of the plane each point lies on. */
+  normals?: Array<[number, number, number]>;
 };
 
 /**
@@ -1310,7 +1319,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
     try {
       const halves = await splitShapeHalves(shape, plane, created);
       if ("error" in halves) continue;
-      const plan = planSplitConnectors(halves.runtime, halves.positive, halves.negative, plane.normal, plane.position, connectors, created);
+      const plan = planSplitConnectors(halves.runtime, halves.positive, halves.negative, plane.normal, plane.position, connectors, created, plane.connectorRoom, plane.connectorDividers);
       tally = addConnectorTallies(tally, plan.tally);
       points.push(...plan.points.map((point) => splitFramePoint(plan.frame, point, plan.position)));
       tongues.push(...plan.tongues.flatMap((tongue) => tongueOutlines(plan.frame, plan.position, tongue, { ...connectors, ...dovetailSizeOf(plan) })));
@@ -1328,12 +1337,15 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
 
 /**
  * The previews of several planes as one (Discussion #2244): their connectors added up and all their marks; a dovetail's
- * size from the first plane that has tongues.
+ * size from the first plane that has tongues. Given each preview's plane normal, and the planes do not all face the same
+ * way, each point keeps the normal of its plane, so its ring and its pin are drawn on that plane and not on the first.
  */
-export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPreview[]): SplitConnectorPreview {
+export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPreview[], planeNormals?: ReadonlyArray<readonly [number, number, number]>): SplitConnectorPreview {
   const [first, ...rest] = previews;
   if (!first) return { tally: NO_CONNECTORS, points: [], holes: 0 };
-  return rest.reduce<SplitConnectorPreview>((merged, next) => ({
+  const facings = planeNormals?.slice(0, previews.length) ?? [];
+  const crossed = facings.length === previews.length && facings.some((normal) => normal.some((value, k) => Math.abs(value - facings[0][k]) > 1e-9));
+  const merged = rest.reduce<SplitConnectorPreview>((merged, next) => ({
     tally: addConnectorTallies(merged.tally, next.tally),
     points: [...merged.points, ...next.points],
     holes: Math.max(merged.holes, next.holes),
@@ -1341,6 +1353,8 @@ export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPre
     ...(merged.dovetail ?? next.dovetail ? { dovetail: merged.dovetail ?? next.dovetail } : {}),
     ...(merged.lips || next.lips ? { lips: [...(merged.lips ?? []), ...(next.lips ?? [])] } : {}),
   }), first);
+  if (!crossed) return merged;
+  return { ...merged, normals: previews.flatMap((preview, index) => preview.points.map(() => [...facings[index]] as [number, number, number])) };
 }
 
 /** A status message with the note that small holes of the mesh were closed first (#791). */
@@ -1369,9 +1383,12 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
       ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : "status.splitNoConnectorsPieces")
       : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : "status.splitNoConnectors"))
     : kind === "lip"
-      ? (pieces
-        ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
-        : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count })))
+      ? (() => {
+        const base = pieces
+          ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
+          : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count }));
+        return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) })}` : base;
+      })()
     : kind === "dowels" && filament !== undefined
       ? (count === 1 ? t("status.splitFilamentOne", { length: formatFilamentLength(filament) }) : t("status.splitFilamentMany", { count, length: formatFilamentLength(filament) }))
     : kind === "dowels"
@@ -1388,6 +1405,56 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
           ? (count === 1 ? t("status.splitPlugsOnePieces") : t("status.splitPlugsManyPieces", { count }))
           : (count === 1 ? t("status.splitPlugsOne") : t("status.splitPlugsMany", { count }));
   return `${/[.!?。]$/.test(message) ? message : `${message}.`} ${note}`;
+}
+
+/**
+ * Why Split to fit cannot cut (splitFit.ts), in the panel's words, or null when it can: the part fits the plate as it
+ * is, the plate has no room left in a direction, it would take too many pieces, or a dovetail or lip was chosen for a
+ * part cut in more than one direction.
+ */
+export function splitFitRefusal(plan: SplitFitPlan | null, connectors: Pick<SplitConnectorOptions, "kind">): string | null {
+  if (!plan) return t("status.splitNoGeometry");
+  if (plan.status === "fits") return t(plan.turned ? "split.fitFitsTurned" : "split.fitFits");
+  if (plan.status === "noRoom") return t("split.fitNoRoom", { axis: splitAxisLabel(plan.axis) });
+  if (plan.status === "tooMany") {
+    return plan.axis
+      ? t("split.fitTooManyAxis", { count: plan.total, axis: splitAxisLabel(plan.axis), max: MAX_SPLIT_PIECES })
+      : t("split.fitTooMany", { count: plan.total, max: MAX_SPLIT_FIT_PIECES });
+  }
+  if (splitFitConnectorNeedsOneDirection(connectors.kind) && splitFitDirections(plan) > 1) return t("split.fitOneDirection");
+  return null;
+}
+
+/**
+ * The pieces Split to fit made that do not fit the plate after all, measured on their own meshes (splitFitPieceFits):
+ * the check the plan cannot make, as it knows the planes and not what the cut and its connectors gave each piece.
+ * Holes and hidden parts are not printed and do not count.
+ */
+export function splitFitPiecesOverBed(parts: readonly WorkplaneShape[], bed: SplitFitBed): WorkplaneShape[] {
+  return parts.filter((part) => {
+    if (part.hole || part.hidden) return false;
+    const size = splitFitPieceSize(meshForShape(part).vertices);
+    return size !== null && !splitFitPieceFits(size, bed);
+  });
+}
+
+/** The most pieces the status message names when some do not fit: the rest are counted. */
+const FIT_NOTICE_NAMES = 3;
+
+/**
+ * Split to fit's status message: what the cut made, what its connectors came to (withConnectorsNote), and whether every
+ * piece fits the plate - or which do not.
+ */
+export function splitFitNotice(parts: readonly WorkplaneShape[], bed: SplitFitBed, message: string, connectors: SplitConnectorOptions, tally?: SplitConnectorTally) {
+  const withConnectors = withConnectorsNote(message, connectors.kind, tally, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, true);
+  const over = splitFitPiecesOverBed(parts, bed);
+  const sentence = over.length === 0
+    ? t("status.splitFitAllFit")
+    : (() => {
+      const names = over.slice(0, FIT_NOTICE_NAMES).map((part) => part.name).join(", ") + (over.length > FIT_NOTICE_NAMES ? ", …" : "");
+      return over.length === 1 ? t("status.splitFitOverOne", { names }) : t("status.splitFitOver", { count: over.length, names });
+    })();
+  return `${/[.!?。]$/.test(withConnectors) ? withConnectors : `${withConnectors}.`} ${sentence}`;
 }
 
 /** Why a mesh with openings too large to cap could not be cut, or null when that was not the cause (#791). */
@@ -1631,12 +1698,24 @@ export async function splitShapesByPlane(
 }
 
 /**
+ * The planes of a cut into several pieces, each with the room its connectors have (splitConnectorRoom); a single plane
+ * as it is. The split (splitShapesIntoPieces) and the Split panel's connector preview both plane with these.
+ */
+export function withSplitConnectorRooms<T extends SplitPlaneArgs>(planes: readonly T[]): T[] {
+  if (planes.length < 2) return [...planes];
+  const positions = planes.map((plane) => plane.position);
+  return planes.map((plane) => ({ ...plane, connectorRoom: splitConnectorRoom(plane.position, positions) }));
+}
+
+/**
  * Cuts the targets into pieces with several parallel planes (Discussion #2244), the lowest plane first: each cut takes
  * the side its plane's normal points to on to the next plane and leaves the other side as a finished piece, so a loose
  * part a cut makes (the dowels) is never cut again, and a target one plane misses waits for the next. `runCut` makes one
  * cut of a list of targets, as `splitShapesByPlane` does. The pieces of each target are named after it and counted
  * along the normal, "Box (1/4)" to "Box (4/4)"; the dowels follow them. Nothing is committed in between, so the caller
- * makes it one undo step.
+ * makes it one undo step. Each plane goes to `runCut` with its `connectorRoom` (splitConnectorRoom): its connectors reach
+ * at most half way to the next plane, so a hole never runs through the next cut or into the next cut's holes, and the
+ * preview (withSplitConnectorRooms) shows what is made.
  */
 export async function splitShapesIntoPieces(
   targets: readonly WorkplaneShape[],
@@ -1649,7 +1728,7 @@ export async function splitShapesIntoPieces(
   const loose = new Map<string, WorkplaneShape[]>();
   let closedHoles = 0;
   let tally: SplitConnectorTally | undefined;
-  for (const plane of planes) {
+  for (const plane of withSplitConnectorRooms(planes)) {
     if (!pending.length) break;
     const outcome = await runCut(pending.map((entry) => entry.shape), plane);
     if (outcome.status !== "done") {
@@ -1691,6 +1770,102 @@ export async function splitShapesIntoPieces(
   });
   return { status: "done", replacements, splitCount: replacements.size, closedHoles, ...(tally ? { connectors: tally } : {}) };
 }
+
+/**
+ * Cuts the targets into a grid for Split to fit (splitFit.ts): `passes` holds the planes of each direction cut, X first,
+ * then Y, then Z, each the lowest first. Each pass cuts every piece the passes before it left, as `splitShapesIntoPieces`
+ * cuts one direction, so a piece the plane misses waits for the next one and a loose part a cut makes (the dowels) is
+ * never cut again. Each piece is named after its target and where it lies (splitFitPieceName, from `axes`): its place
+ * along each direction is counted from its middle, so a piece of an L-shaped part that one plane misses still gets the
+ * number of the slot it lies in. The dowels of all cuts stand in a row in front of the target's pieces, on their floor,
+ * 3 mm apart, so none lies inside a neighbouring piece. Nothing is committed in between: the caller makes it one undo
+ * step.
+ */
+export async function splitShapesIntoGrid(
+  targets: readonly WorkplaneShape[],
+  passes: readonly (readonly SplitPlaneArgs[])[],
+  axes: readonly SplitFitAxisPlan[],
+  runCut: (targets: WorkplaneShape[], plane: SplitPlaneArgs) => Promise<SplitShapesOutcome>,
+): Promise<SplitShapesOutcome> {
+  type Entry = { shape: WorkplaneShape; source: WorkplaneShape };
+  let entries: Entry[] = targets.map((shape) => ({ shape, source: shape }));
+  const loose = new Map<string, WorkplaneShape[]>();
+  const cutSources = new Set<string>();
+  let closedHoles = 0;
+  let tally: SplitConnectorTally | undefined;
+  for (const planes of passes) {
+    if (!planes.length) continue;
+    const outcome = await splitShapesIntoPieces(entries.map((entry) => entry.shape), planes, runCut);
+    if (outcome.status !== "done") {
+      if (outcome.status === "failed") {
+        const source = entries.find((entry) => entry.shape.id === outcome.shape.id)?.source ?? outcome.shape;
+        return { ...outcome, shape: source };
+      }
+      return outcome;
+    }
+    closedHoles += outcome.closedHoles;
+    if (outcome.connectors) tally = addConnectorTallies(tally ?? NO_CONNECTORS, outcome.connectors);
+    entries = entries.flatMap((entry) => {
+      const parts = outcome.replacements.get(entry.shape.id);
+      if (!parts) return [entry];
+      cutSources.add(entry.source.id);
+      // splitShapesIntoPieces gives the pieces first, then the dowels, which it names as dowels.
+      const dowelName = t("split.dowelsName", { name: entry.shape.name });
+      const firstDowel = parts.findIndex((part) => part.name === dowelName);
+      const piecesOf = firstDowel < 0 ? parts : parts.slice(0, firstDowel);
+      const dowels = firstDowel < 0 ? [] : parts.slice(firstDowel);
+      if (dowels.length) loose.set(entry.source.id, [...(loose.get(entry.source.id) ?? []), ...dowels]);
+      return piecesOf.map((shape) => ({ shape, source: entry.source }));
+    });
+  }
+  const replacements = new Map<string, WorkplaneShape[]>();
+  for (const target of targets) {
+    if (!cutSources.has(target.id)) continue;
+    const named = entries
+      .filter((entry) => entry.source.id === target.id)
+      .map(({ shape }) => {
+        const middle: [number, number, number] = [shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z];
+        return { shape, cell: splitFitCell(middle, axes) };
+      })
+      .sort((a, b) => {
+        // X first, then Y, then Z, as the names read.
+        for (let index = 0; index < a.cell.length; index += 1) if (a.cell[index] !== b.cell[index]) return a.cell[index] - b.cell[index];
+        return 0;
+      })
+      .map(({ shape, cell }) => ({ ...shape, name: splitFitPieceName(target.name, cell, axes) }));
+    const looseParts = loose.get(target.id) ?? [];
+    const front = Math.max(...named.map((piece) => shapeBedFootprint(piece).maxZ));
+    const floor = Math.min(...named.map((piece) => piece.elevation ?? 0));
+    let shift = DOWEL_ROW_GAP;
+    const dowels = looseParts.map((part) => {
+      const moved = { ...part, name: t("split.dowelsName", { name: target.name }), elevation: floor, z: front + shift + part.depth / 2 };
+      shift += part.depth + DOWEL_ROW_GAP;
+      return moved;
+    });
+    replacements.set(target.id, [...named, ...dowels]);
+  }
+  return { status: "done", replacements, splitCount: replacements.size, closedHoles, ...(tally ? { connectors: tally } : {}) };
+}
+
+/**
+ * The planes of Split to fit (splitFit.ts) as the cuts take them: one list for each direction cut, X first, then Y, then
+ * Z, each plane with the room its connectors have between its neighbours (withSplitConnectorRooms) and the planes of the
+ * other directions as dividers they keep `clear` mm from (splitFitDividers). The preview plans every plane of all of them
+ * on the whole selection and finds what the cuts find, one direction after the other.
+ */
+export function splitFitPlaneGroups(planes: readonly ModelSplitPlane[], clear: number): SplitPlaneArgs[][] {
+  const dividers = splitFitDividers(planes, clear);
+  const args: SplitPlaneArgs[] = planes.map((plane, index) => ({
+    axis: plane.axis,
+    normal: plane.normal,
+    position: plane.position,
+    ...(dividers[index].length ? { connectorDividers: dividers[index] } : {}),
+  }));
+  return SPLIT_FIT_AXES.map((axis) => withSplitConnectorRooms(args.filter((plane) => plane.axis === axis))).filter((group) => group.length > 0);
+}
+
+/** How far apart the rows of dowels of Split to fit stand, and from the pieces, in mm. */
+const DOWEL_ROW_GAP = 3;
 
 export function manifoldMeshToPositions(mesh: InstanceType<ManifoldToplevel["Mesh"]>) {
   const positions: number[] = [];
@@ -2262,7 +2437,8 @@ function partColorMeshes(
     if (local.faces.length === 0) return;
     meshes.push({ mesh: own(local), color, ...(faceColors ? { faceColors } : {}) });
   };
-  const affine = outerAffine && !shapeHasShapeDeform(shape);
+  // A cut group resized keeping its treated edges their size stretches its mesh round them: no one matrix places its parts.
+  const affine = outerAffine && !shapeHasShapeDeform(shape) && !(imported && preservesEdgeTreatmentSize(shape));
   parts.forEach((part) => {
     // A bin's letters in their own colour come before the bin, as for a bin on its own; here the bin stays its mesh, as
     // the group's other parts lie in its box.

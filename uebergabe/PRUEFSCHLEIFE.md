@@ -44,9 +44,9 @@ The loop finds those points before the work reaches him.
    Then stop and tell Marcus which points are open and why. Do not start a new count to get around this.
 8. **Status report to Marcus** (see below). Then wait.
 9. **Only after Marcus's OK** (by button on the status page, see below): the proposal to Stefan, through the gate workflow (see below). Never any other way.
-10. **Finished work also goes into `marcus`**, so it is on the demo: merge the topic branch into `marcus` (never the
-    other way round), follow "The marcus branch" in `.github/copilot-instructions.md`, all checks green there, push.
-    This does not wait for Stefan.
+10. **Finished work also goes into this fork's `main`** (Marcus's decision of 8 December 2026: `main` is Stefan's
+    Layerling plus finished work, nothing of his own any more; `marcus` is no longer added to): after Marcus's OK merge
+    the topic branch into `main` (never the other way round), all checks green, push. This does not wait for Stefan.
 
 `node uebergabe/werkzeuge/gegenlesen.mjs --stand` shows the rounds so far with all points and answers.
 

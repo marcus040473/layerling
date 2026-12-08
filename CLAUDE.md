@@ -7,7 +7,8 @@
   `origin/marcus` with `git show`). Check every point it finds yourself, fix what is true, send again with
   `--antworten`, until it says OK, at most 5 rounds. Then a status report to Marcus, also as a status page with answer
   buttons; he approves by button ("An Claude senden", a comment sent to Claude). Only after his OK the proposal to
-  Stefan, through the gate workflow. Finished work also goes into `marcus`. The steps, the checklist (AI interface,
+  Stefan, through the gate workflow. Finished work goes into this fork's `main` (Stefan's Layerling plus finished work, Marcus's decision of 8 December
+  2026), no longer into `marcus`. The steps, the checklist (AI interface,
   limits, reset, interplay with other features, real examples) and the report are in `uebergabe/PRUEFSCHLEIFE.md`:
   **read it before you report any work as finished.**
 - **Reading GitHub:** read henmedia/layerling's discussions, issues and pull requests through Marcus's read-only n8n

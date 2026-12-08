@@ -21,7 +21,10 @@ Claude chats read Stefan's discussions, issues and PRs through Marcus's n8n work
 - Feature branches (`hinge-snap`, `texture-regions`, `slide-lid-hints`, …) are based on **Stefan's main** and are meant
   to become pull requests to Stefan later.
 - `pr-media` – only pictures for PR texts.
-- `main` of this fork only carries this file and `uebergabe/`. Do not build features on it.
+- `main` of this fork is **Stefan's Layerling** (`upstream/main`, merged in, never rebased) plus finished work and these
+  notes and `uebergabe/` (Marcus's decision of 8 December 2026: nothing of his own any more, everything follows Stefan's
+  Layerling). Finished topic branches are merged into `main` after Marcus's OK, all checks green; no features are built
+  on `main` itself. `marcus` is no longer added to.
 - When you open a pull request inside this fork, its **base must be the branch the task names** (for example
   `hinge-snap`), not `main`.
 
