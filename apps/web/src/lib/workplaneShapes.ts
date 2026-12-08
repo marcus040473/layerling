@@ -1,6 +1,6 @@
 import { skadisFixedSize } from "@/lib/skadisGeometry";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
-import { createLocalId } from "@/lib/localIds";
+import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
@@ -112,11 +112,32 @@ function shapeWithParametricSourceNew(shape: WorkplaneShape): WorkplaneShape {
 }
 
 export function cloneWorkplaneShapeTreeWithFreshIds(shape: WorkplaneShape, suffix: string): WorkplaneShape {
-  return {
-    ...shape,
-    id: createLocalId(`${shape.id}-${suffix}`),
-    groupedShapes: shape.groupedShapes?.map((child) => cloneWorkplaneShapeTreeWithFreshIds(child, suffix)),
+  return cloneWorkplaneShapesWithFreshIds([shape], suffix)[0]!;
+}
+
+/**
+ * Copies with fresh ids, all the way down. A copy's id starts from the one its original had before any grouping
+ * (localIdBase), so the copy's own uuid is part of its base: kept behind an `-ungroup-` or `-group-child-` ending, it
+ * was not, copy and original had the same base, and a named selection of the original took in every copy of it
+ * (Antigravity round 28). Ids already stored keep their base. A support rib copied together with its part is the
+ * copy's rib (supportRibMark.ts), as it was while the copy still had the original's base.
+ */
+export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string): WorkplaneShape[] {
+  const bases = new Map<string, string>();
+  const fresh = (shape: WorkplaneShape): WorkplaneShape => {
+    const base = localIdBase(shape.id);
+    const id = createLocalId(`${base}-${suffix}`);
+    // A bore a tool put into a body shares the body's base; a rib is the body's.
+    if (!shape.id.includes("-bore-") && !bases.has(base)) bases.set(base, localIdBase(id));
+    return { ...shape, id, groupedShapes: shape.groupedShapes?.map(fresh) };
   };
+  const copies = shapes.map(fresh);
+  const withRibs = (shape: WorkplaneShape): WorkplaneShape => {
+    const part = shape.supportRibFor ? bases.get(shape.supportRibFor) : undefined;
+    const groupedShapes = shape.groupedShapes?.map(withRibs);
+    return { ...shape, ...(part ? { supportRibFor: part } : {}), groupedShapes };
+  };
+  return copies.map(withRibs);
 }
 
 export function shapeWidth(shape: WorkplaneShape) {
@@ -621,7 +642,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> | null | undefined) {
-  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap");
+  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
@@ -662,8 +683,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     Object.assign(next, footprint);
     next.size = resizedShapeSize(footprint.width, footprint.depth);
   }
-  // The Wall-System's Slot Peg and openGrid Snap have one size each, whatever asks for another, and an openGrid Board
-  // is as large as its whole cells and as thick as its kind (Discussion #2492).
+  // The Wall-System's Slot Peg and openGrid Snap have one size each, whatever asks for another, an openGrid Board is as
+  // large as its whole cells and as thick as its kind (Discussion #2492), and a T-Clip as its kind and its board, its
+  // seat in one size (Discussion #2482).
   const fixedSize = shape.kind === "skadis" ? skadisFixedSize(next) : null;
   if (fixedSize) Object.assign(next, { ...fixedSize, size: resizedShapeSize(fixedSize.width, fixedSize.depth) });
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
