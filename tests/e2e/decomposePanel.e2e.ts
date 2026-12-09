@@ -86,9 +86,9 @@ describe("Decompose's window", () => {
     expect(stepButtons(panel)[3].disabled).toBe(true);
   });
 
-  it("offers by build volume and into N pieces, and shows by colours locked", () => {
+  it("offers by build volume, into N pieces and by colours", () => {
     const { panel, calls } = mount();
-    expect(modeButtons(panel).map((button) => [button.textContent, button.disabled])).toEqual([["By build volume", false], ["Into N pieces", false], ["By colours", true]]);
+    expect(modeButtons(panel).map((button) => [button.textContent, button.disabled])).toEqual([["By build volume", false], ["Into N pieces", false], ["By colours", false]]);
     act(() => modeButtons(panel)[1].click());
     expect(calls.settings).toEqual([{ mode: "count" }]);
   });
@@ -174,5 +174,45 @@ describe("Decompose's window", () => {
     expect(back.title).toContain("takes the cut back");
     act(() => back.click());
     expect(calls.steps).toEqual(["compute"]);
+  });
+
+  it("by colours lists the colours with their share, takes the main colour and the depth, and needs no connectors", () => {
+    const colorSource = { kind: "paint" as const, input: { mesh: { name: "B", vertices: [], faces: [] }, faceColors: [] }, targets: [], colors: [{ color: "#ffffff", area: 300 }, { color: "#ff0000", area: 100 }] };
+    const settings: DecomposeSettings = { ...DECOMPOSE_DEFAULTS, mode: "colors" };
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const patches: unknown[] = [];
+    const steps: DecomposeStep[] = [];
+    const render = (step: DecomposeStep) => act(() => {
+      root!.render(createElement(DecomposePanel, {
+        step, targetCount: 1, workspace: DEFAULT_WORKPLANE_WORKSPACE, busy: false, error: null, settings, bed: plate, bedSource: "", margin: 5, plan: null, overhang: 0, refusal: null,
+        colorSource, connectors: { ...SPLIT_CONNECTOR_DEFAULTS, kind: "none" }, connectorPreview: { state: "idle" }, progress: null, report: null,
+        onStepChange: (next) => steps.push(next), onSettingsChange: (patch) => patches.push(patch), onBedChange: () => {}, onMarginChange: () => {}, onConnectorsChange: () => {},
+        onCompute: () => {}, onStop: () => {}, onSelectParts: () => {}, onDownload: () => {}, onFinish: () => {}, onCancel: () => {},
+      }));
+    });
+    render("cut");
+    const panel = container;
+    expect(text(panel)).toContain("A painted body");
+    expect([...panel.querySelectorAll(".decompose-color-row")].map((row) => row.textContent)).toEqual(["Colour 1 (#ffffff)75 %", "Colour 2 (#ff0000)25 %"]);
+    expect(panel.querySelectorAll<HTMLInputElement>(".decompose-color-row input")[0].checked).toBe(true);
+    act(() => panel.querySelectorAll<HTMLInputElement>(".decompose-color-row input")[1].click());
+    expect(patches).toContainEqual({ colorBase: "#ff0000" });
+    expect([...panel.querySelectorAll(".range-property-name")].map((label) => label.textContent)).toEqual(["Depth of the inlays"]);
+    expect(primary(panel).disabled).toBe(false);
+    act(() => primary(panel).click());
+    expect(steps).toEqual(["connect"]);
+    render("connect");
+    expect(text(panel)).toContain("needs no connectors");
+    expect(panel.querySelector(".split-connector-control")).toBeNull();
+    render("compute");
+    expect(text(panel)).toContain("2 colours, one piece each.");
+  });
+
+  it("by colours says why it cannot cut, and keeps Next closed", () => {
+    const { panel } = mount({ settings: { ...DECOMPOSE_DEFAULTS, mode: "colors" }, plan: null, refusal: "The selection has one colour only." });
+    expect(primary(panel).disabled).toBe(true);
+    expect(stepButtons(panel)[1].disabled).toBe(true);
   });
 });

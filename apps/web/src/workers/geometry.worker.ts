@@ -24,6 +24,7 @@ import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile } from "@/lib/stepFileImport";
 import { setLanguage } from "@/lib/i18n";
+import { splitMeshByColors, type ColoredMesh } from "@/lib/colorSplit";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
@@ -105,6 +106,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "heightBands") {
       const { shape, plan } = args as { shape: WorkplaneShape; plan: HeightColourPlan };
       result = { parts: await splitShapeIntoHeightBands(shape, plan) };
+    } else if (request.task === "colorSplit") {
+      const { input, options } = args as { input: ColoredMesh; options: { depth?: number; base?: string | null } };
+      result = splitMeshByColors(await getManifoldRuntime(), input, options);
     } else if (request.task === "boltSplit") {
       const { shape, options } = args as { shape: WorkplaneShape; options: Partial<BoltSplitOptions> };
       result = await splitBoltForShape(shape, options);

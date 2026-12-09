@@ -156,7 +156,7 @@ import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, typ
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
-import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchWithResizeAnchor, patchWithUniformHeightScale, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems } from "./workplane/viewportResize";
+import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 
@@ -465,9 +465,9 @@ type WorkplaneViewportProps = {
    */
   surfaceRegionDrawing?: boolean;
   onSurfaceRegionLasso?: (start: LayFlatPick, view: PaintLassoView, outline: Array<[number, number]>) => void;
-  /** "Delete face" waiting for clicks on faces of the prepared body; a click toggles the face, with Shift its whole wall (#1797). */
+  /** "Delete face" or edge-tool face pick waiting for clicks on faces of the prepared body (#451, #1797, #2554). */
   cadFacePick?: CadFacePick | null;
-  onCadFacePick?: (faceId: number, wall: boolean) => void;
+  onCadFacePick?: (faceId: number, wall: boolean, ctrl?: boolean) => void;
   onNoteAdd?: (note: { x: number; y: number; z: number; anchor?: WorkplaneNoteAnchor }) => string | null;
   /** Puts reference points in the scene; answers with the ids it made (none if they are there already). */
   onAddReferencePoints?: (positions: ReferencePosition[]) => string[];
@@ -2823,6 +2823,10 @@ export function WorkplaneViewport({
   // The magnetic lasso being laid: its clicks and the line along the edges between them (paintMagnet.ts), and the line
   // ahead to the pointer. The view stays where it is meanwhile, as the clicks are places in it.
   const paintMagnetRef = useRef<PaintMagnetDraft | null>(null);
+  // The view and the body the lasso's picture was taken of. Its clicks are pixels of that picture: once the camera
+  // moved (view cube, keys, scroll bars, resize) or the body changed (undo, clear paint), they would land on another
+  // place of the model, so the lasso is thrown away instead (Antigravity round 32).
+  const paintMagnetViewRef = useRef<{ camera: THREE.Camera; world: THREE.Matrix4; projection: THREE.Matrix4; width: number; height: number; shape: WorkplaneShape | undefined } | null>(null);
   const [paintMagnetDraw, setPaintMagnetDraw] = useState<{ laid: string; ahead: string; anchors: Array<{ x: number; y: number }> } | null>(null);
   const showPaintMagnet = useCallback((draft: PaintMagnetDraft | null, pointer?: { x: number; y: number } | null) => {
     if (!draft || !draft.anchors.length) {
@@ -2833,17 +2837,34 @@ export function WorkplaneViewport({
     const text = (points: Array<{ x: number; y: number }>) => points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
     setPaintMagnetDraw({ laid: text(line.laid), ahead: text(line.ahead), anchors: draft.anchors });
   }, []);
+  /** Whether the lasso's picture no longer matches the view or the body (see paintMagnetViewRef). */
+  const paintMagnetStale = useCallback((list: readonly WorkplaneShape[] = shapesRef.current) => {
+    const taken = paintMagnetViewRef.current;
+    const state = threeRef.current;
+    if (!taken || !state) return true;
+    const camera = state.camera;
+    camera.updateMatrixWorld();
+    const rect = state.renderer.domElement.getBoundingClientRect();
+    return camera !== taken.camera
+      || !camera.matrixWorld.equals(taken.world)
+      || !camera.projectionMatrix.equals(taken.projection)
+      || Math.abs(rect.width - taken.width) > 0.5
+      || Math.abs(rect.height - taken.height) > 0.5
+      || list.find((shape) => shape.id === paintPickRef.current?.shapeId) !== taken.shape;
+  }, []);
   const endPaintMagnet = useCallback((close: boolean) => {
     const draft = paintMagnetRef.current;
+    const stale = draft !== null && paintMagnetStale();
     paintMagnetRef.current = null;
+    paintMagnetViewRef.current = null;
     setPaintMagnetDraw(null);
     const state = threeRef.current;
     if (state) state.controls.enabled = true;
-    if (!close || !draft || !state) return;
+    if (!close || !draft || !state || stale) return;
     const outline = closeMagnet(draft, paintPickRef.current?.smooth ?? 0);
     const drawn = outline ? paintLassoInView(state, outline) : null;
     if (drawn) onPaintLassoRef.current?.(drawn.view, drawn.outline);
-  }, []);
+  }, [paintMagnetStale]);
   const surfaceRegionDrawingRef = useRef(surfaceRegionDrawing);
   surfaceRegionDrawingRef.current = surfaceRegionDrawing;
   const onSurfaceRegionLassoRef = useRef(onSurfaceRegionLasso);
@@ -2877,6 +2898,14 @@ export function WorkplaneViewport({
     if (paintPick?.mode !== "brush" && paintPick?.mode !== "circle") dropPaintStroke("brush");
     if (paintPick?.mode !== "magnet" && paintMagnetRef.current) endPaintMagnet(false);
   }, [dropPaintStroke, endPaintMagnet, paintPick?.mode]);
+  // Another body to paint, or this one changed under the lasso (undo, clear paint): its clicks belong to the old picture.
+  useEffect(() => {
+    // `shapes` itself: shapesRef is brought up to date by an effect further down, after this one.
+    if (paintMagnetRef.current && paintMagnetStale(shapes)) {
+      // endPaintMagnet asks again with shapesRef; nothing is closed here, so only the clean-up counts.
+      endPaintMagnet(false);
+    }
+  }, [endPaintMagnet, paintMagnetStale, paintPick?.shapeId, shapes]);
   // The magnetic lasso's keys, ahead of the editor's: Enter closes it, Backspace takes the last click back, Escape throws it away.
   const magnetDrafting = paintMagnetDraw !== null;
   useEffect(() => {
@@ -3941,6 +3970,7 @@ export function WorkplaneViewport({
 
   useEffect(() => {
     if (!cadFacePick) cadFaceHoverRef.current = null;
+    else setHoverModifierEdgeId(null);
     syncCadFaceLayer(threeRef.current, cadFacePick, resolvedTheme, cadFaceHoverRef.current);
   }, [cadFacePick, resolvedTheme]);
 
@@ -5117,8 +5147,14 @@ export function WorkplaneViewport({
 
   // A shape taken up for placing puts down the measuring tools that would
   // otherwise catch its click (the editor does the same for its own tools).
+  // So does an editor tool that waits for a click on the model (pivot, lay flat, align faces, paint, a face to pick,
+  // a note, carrying): the measuring tools come first in the press and took its clicks (Antigravity round 32).
+  const editorPickActive = Boolean(
+    pivotPickMode || layFlatPickMode || mateFacePick || matePointPick?.picking || paintPick || cadFacePick || noteMode
+    || carryIds?.length || imageCalibrationId || surfaceRegionDrawing,
+  );
   useEffect(() => {
-    if (!cruiseAsset) return;
+    if (!cruiseAsset && !editorPickActive) return;
     setTapeActive(false);
     leaveTapeSubModes();
     tapePointDragRef.current = null;
@@ -5126,7 +5162,7 @@ export function WorkplaneViewport({
     setCornerRulerMode(false);
     setSectionMeasureMode(false);
     setProtractorActive(false);
-  }, [cruiseAsset, setProtractorActive, setTapeActive]);
+  }, [cruiseAsset, editorPickActive, setProtractorActive, setTapeActive]);
 
   const resolveTapeCandidate = useCallback(
     (
@@ -6591,7 +6627,8 @@ export function WorkplaneViewport({
       }
     } else {
       if (isCornerRulerMidpoint) {
-        const deltaY = (shape.height - nextValue) / 2;
+        // The height it will be built at (a pipe clamp or joiner holds its least one), or it floated (Antigravity round 33).
+        const deltaY = (shape.height - builtDraft(shape, { height: nextValue }).height) / 2;
         return {
           height: nextValue,
           ...boxFrameHeightFollowerPatch(shape, nextValue),
@@ -8140,6 +8177,9 @@ export function WorkplaneViewport({
           // painted what it had drawn so far (Antigravity, round 31). The mold's direction stays where it was dragged.
           dropPaintStroke("brush");
           dropPaintStroke("lasso");
+          // A magnetic lasso's clicks are places in the view as it was; turning it would leave them on other parts of the
+          // model, and the lasso held the camera still (controls off) besides (Antigravity round 32).
+          if (paintMagnetRef.current) endPaintMagnet(false);
           moldDragRef.current = null;
           cancelGestureForCamera();
           cameraTouchRef.current = true;
@@ -8185,7 +8225,9 @@ export function WorkplaneViewport({
       // The mold tool's openings set by the user (Discussion #1806): a press on the master sets one there, a press on an
       // opening's post takes it away; beside both the press does what it always does.
       const moldOpenings = moldPreviewRef.current?.openingPick;
-      if (moldOpenings && onMoldOpeningPickRef.current) {
+      // Not while splitting or treating edges: their clicks on the same body went to the mold first (Antigravity round 32);
+      // nor while a face or a pivot is picked - Lay flat, Align frame to face (Antigravity round 33).
+      if (moldOpenings && onMoldOpeningPickRef.current && !splitActiveRef.current && !modifierActiveRef.current && !cadFacePickRef.current && !layFlatPickModeRef.current && !pivotPickModeRef.current) {
         const pick = pickMoldOpening(state, event.clientX, event.clientY, moldOpenings.ids, shapesRef.current.map((shape) => shape.id));
         if (pick) {
           event.preventDefault();
@@ -8233,6 +8275,12 @@ export function WorkplaneViewport({
 
       if (modifierActive) {
         event.preventDefault();
+        if (cadFacePickRef.current) {
+          const faceId = pickCadFace(state, cadFacePickRef.current, event.clientX, event.clientY);
+          if (faceId !== null) onCadFacePick?.(faceId, event.shiftKey, event.ctrlKey || event.metaKey);
+          else turnInTool();
+          return;
+        }
         const edgeId = pickModifierEdge(event.clientX, event.clientY);
         if (edgeId !== null) onModifierEdgeToggle?.(edgeId, event.shiftKey);
         else turnInTool();
@@ -8384,6 +8432,11 @@ export function WorkplaneViewport({
           // Each click lays the line on to it along the edges; a double click, or one on the first point, closes it.
           const spot = { x: event.clientX - rect.left, y: event.clientY - rect.top };
           let draft = paintMagnetRef.current;
+          if (draft && paintMagnetStale()) {
+            // The view moved since the first click: the clicks so far go, this one starts a new lasso.
+            endPaintMagnet(false);
+            draft = null;
+          }
           if (draft && draft.anchors.length >= 3) {
             const first = draft.anchors[0];
             if (event.detail >= 2 || Math.hypot(first.x - spot.x, first.y - spot.y) <= 8) {
@@ -8396,6 +8449,15 @@ export function WorkplaneViewport({
             const picture = paintMagnetPicture(state, paint.shapeId);
             if (!picture) return;
             draft = { picture, anchors: [], segments: [] };
+            state.camera.updateMatrixWorld();
+            paintMagnetViewRef.current = {
+              camera: state.camera,
+              world: state.camera.matrixWorld.clone(),
+              projection: state.camera.projectionMatrix.clone(),
+              width: rect.width,
+              height: rect.height,
+              shape: shapesRef.current.find((shape) => shape.id === paint.shapeId),
+            };
             state.controls.enabled = false;
           }
           draft = addMagnetAnchor(draft, spot);
@@ -8421,7 +8483,7 @@ export function WorkplaneViewport({
       if (cadFacePickRef.current) {
         event.preventDefault();
         const faceId = pickCadFace(state, cadFacePickRef.current, event.clientX, event.clientY);
-        if (faceId !== null) onCadFacePick?.(faceId, event.shiftKey);
+        if (faceId !== null) onCadFacePick?.(faceId, event.shiftKey, event.ctrlKey || event.metaKey);
         else turnInTool();
         return;
       }
@@ -9034,6 +9096,10 @@ export function WorkplaneViewport({
       }
       const magnet = paintMagnetRef.current;
       if (magnet && threeRef.current) {
+        if (paintMagnetStale()) {
+          endPaintMagnet(false);
+          return;
+        }
         const rect = threeRef.current.renderer.domElement.getBoundingClientRect();
         showPaintMagnet(magnet, { x: event.clientX - rect.left, y: event.clientY - rect.top });
         return;
@@ -9857,11 +9923,14 @@ export function WorkplaneViewport({
   }, [onToggleFaceSketchTool, setTapeActive]);
 
   const resetPlacementWorkplane = useCallback(() => {
+    // Not while splitting or in the History view (split active, pick only): the live workplane would change and,
+    // in the History view, a new step would cut off the redo steps (Antigravity round 32).
+    if (splitActiveRef.current) return;
     onSetPlacementWorkplane(horizontalPlacementWorkplane(), "base");
     if (workplaneModeRef.current) onWorkplaneModeChange(false);
   }, [onSetPlacementWorkplane, onWorkplaneModeChange]);
   const setPlacementWorkplaneAtSelection = useCallback(() => {
-    if (selectedIdsRef.current.length !== 1) return false;
+    if (splitActiveRef.current || selectedIdsRef.current.length !== 1) return false;
     const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0] && !entry.hidden);
     if (!shape) return false;
     const quaternion = quaternionForShape(shape);
@@ -10789,6 +10858,7 @@ export function WorkplaneViewport({
                 <button
                   type="button"
                   className="section-action-btn section-workplane-btn"
+                  disabled={splitActive}
                   onClick={() => {
                     // The workplane lies on the cut (#154); the next sketch starts exactly there.
                     onSetPlacementWorkplane(sectionPlacementWorkplane(sectionSettings), "shape");
@@ -11180,6 +11250,7 @@ export function WorkplaneViewport({
                   className="workplane-reset-button"
                   aria-label={t("camera.resetWorkplane")}
                   title={t("camera.resetWorkplane")}
+                  disabled={splitActive}
                   onClick={resetPlacementWorkplane}
                 >
                   <ArrowDownToLine size={22} strokeWidth={2.1} aria-hidden="true" />

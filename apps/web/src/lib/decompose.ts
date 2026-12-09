@@ -11,6 +11,7 @@ import {
   type SplitFitPlan,
 } from "@/lib/splitFit";
 import type { SplitConnectorKind, SplitConnectorTally } from "@/lib/splitConnectors";
+import { clampColorSplitDepth, COLOR_SPLIT_DEPTH_DEFAULT, COLOR_SPLIT_DEPTH_MAX, COLOR_SPLIT_DEPTH_MIN } from "@/lib/colorSplit";
 import type { MessageKey } from "@/lib/messages.en";
 import type { AlignAxis } from "@/types/layerling";
 
@@ -19,7 +20,7 @@ import type { AlignAxis } from "@/types/layerling";
  * into a set number of pieces, in four steps the window walks through one after the other and can always go back in:
  *
  *   1. Cut      - where the planes go: to fit the printer's plate ("By build volume"), into N pieces in each direction
- *                 ("Into N pieces"), or along the colours (shown, not ready yet);
+ *                 ("Into N pieces"), or along the colours ("By colours", colorSplit.ts: each colour an inlay);
  *   2. Connect  - the connectors of the Split tool on every cut face, shown in the view before anything is cut;
  *   3. Compute  - the cut in the worker, with its progress and a Stop button; loose bodies a cut leaves in a piece are
  *                 taken apart and named after it;
@@ -48,9 +49,9 @@ export const DECOMPOSE_NAME_KEY = "decompose.title";
 /** How the parts are cut: to fit the plate, into a count, or along the colours (Etappe 3, not ready yet). */
 export type DecomposeMode = "bed" | "count" | "colors";
 export const DECOMPOSE_MODES: readonly DecomposeMode[] = ["bed", "count", "colors"];
-/** The modes that work today: the colours are shown, but locked. */
+/** The modes that work today: all three (by colours since Etappe 3, colorSplit.ts). */
 export function decomposeModeReady(mode: DecomposeMode) {
-  return mode === "bed" || mode === "count";
+  return DECOMPOSE_MODES.includes(mode);
 }
 
 /** By build volume: as few pieces of the same length as fit, or a grid of cells as long as the room. */
@@ -72,6 +73,10 @@ export type DecomposeSettings = {
   center: boolean;
   /** Into N pieces: how many along each axis, 1 to MAX_SPLIT_PIECES. */
   counts: DecomposeAxes<number>;
+  /** By colours (colorSplit.ts): how deep each colour other than the main one goes into the body, in mm. */
+  colorDepth: number;
+  /** By colours: the colour that keeps the body, or null for the one with the most area. */
+  colorBase: string | null;
 };
 
 /** The grid's offset reaches this far either way, in mm: past a cell it only goes round again. */
@@ -83,6 +88,8 @@ export const DECOMPOSE_DEFAULTS: DecomposeSettings = {
   offset: { x: 0, y: 0, z: 0 },
   center: false,
   counts: { x: 2, y: 1, z: 1 },
+  colorDepth: COLOR_SPLIT_DEPTH_DEFAULT,
+  colorBase: null,
 };
 
 export function clampDecomposeCount(value: unknown) {
@@ -110,6 +117,8 @@ export function normalizeDecomposeSettings(patch: Partial<Omit<DecomposeSettings
     offset: axes(patch.offset, base.offset, clampDecomposeOffset),
     center: typeof patch.center === "boolean" ? patch.center : base.center,
     counts: axes(patch.counts, base.counts, clampDecomposeCount),
+    colorDepth: patch.colorDepth !== undefined ? clampColorSplitDepth(patch.colorDepth) : base.colorDepth,
+    colorBase: patch.colorBase === undefined ? base.colorBase : typeof patch.colorBase === "string" && /^#[0-9a-f]{6}$/i.test(patch.colorBase) ? patch.colorBase.toLowerCase() : null,
   };
 }
 
@@ -327,7 +336,15 @@ export function decomposeProgress(done: number, total: number) {
  */
 export function decomposeSettingsFromParams(params: Record<string, unknown>): DecomposeSettings {
   const mode = params.mode === undefined ? "bed" : params.mode;
-  if (mode !== "bed" && mode !== "count") throw new Error(mode === "colors" ? "mode colors is not ready yet - use bed or count" : "mode must be bed or count");
+  if (mode !== "bed" && mode !== "count" && mode !== "colors") throw new Error("mode must be bed, count or colors");
+  if (mode !== "colors" && (params.colorDepth !== undefined || params.baseColor !== undefined)) throw new Error("colorDepth and baseColor go with mode colors");
+  if (mode === "colors" && (params.distribution !== undefined || ["countX", "countY", "countZ", "gridOffsetX", "gridOffsetY", "gridOffsetZ", "gridCenter"].some((field) => params[field] !== undefined))) {
+    throw new Error("mode colors cuts along the colours - leave out distribution, the counts and the grid's settings");
+  }
+  if (params.colorDepth !== undefined && !(typeof params.colorDepth === "number" && params.colorDepth >= COLOR_SPLIT_DEPTH_MIN && params.colorDepth <= COLOR_SPLIT_DEPTH_MAX)) {
+    throw new Error(`colorDepth must be a number of millimetres from ${COLOR_SPLIT_DEPTH_MIN} to ${COLOR_SPLIT_DEPTH_MAX}`);
+  }
+  if (params.baseColor !== undefined && !(typeof params.baseColor === "string" && /^#[0-9a-f]{6}$/i.test(params.baseColor))) throw new Error("baseColor must be a colour like #ff0000");
   const distribution = params.distribution === undefined ? "even" : params.distribution;
   if (distribution !== "even" && distribution !== "grid") throw new Error("distribution must be even or grid");
   const countFields = ["countX", "countY", "countZ"] as const;
@@ -347,6 +364,7 @@ export function decomposeSettingsFromParams(params: Record<string, unknown>): De
   const number = (field: string, fallback: number) => (params[field] as number | undefined) ?? fallback;
   return normalizeDecomposeSettings({
     mode,
+    ...(mode === "colors" ? { colorDepth: params.colorDepth as number | undefined ?? COLOR_SPLIT_DEPTH_DEFAULT, colorBase: (params.baseColor as string | undefined) ?? null } : {}),
     distribution,
     center: params.gridCenter === true,
     counts: { x: number("countX", 1), y: number("countZ", 1), z: number("countY", 1) },
