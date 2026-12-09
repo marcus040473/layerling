@@ -428,6 +428,17 @@ export function ToolbarSplitIcon(props: IconProps) {
   );
 }
 
+/** Decompose (decompose.ts): a large block cut into a grid of pieces that fit the plate. */
+export function ToolbarDecomposeIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M8 10h14v12H8ZM26 10h14v12H26ZM8 26h14v12H8ZM26 26h14v12H26Z" {...SOLID} />
+      <path d="M8 10h14v12H8ZM26 10h14v12H26ZM8 26h14v12H8ZM26 26h14v12H26Z" />
+      <path d="M22 16h4M22 32h4M15 22v4M33 22v4" strokeWidth="4" />
+    </ToolbarVectorIcon>
+  );
+}
+
 export function ToolbarChamferIcon(props: IconProps) {
   return (
     <ToolbarVectorIcon {...props}>

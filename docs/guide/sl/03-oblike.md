@@ -155,7 +155,7 @@ Korak mreže je spodaj desno v urejevalniku in ga lahko kadarkoli spremeniš.
 
 ## Oblike po meri
 
-Držalo, ročaj ali osnovna plošča, ki jo potrebuješ znova in znova, pride med {{ui:myShapes.title}}. Stoje na seznamu oblik čisto na vrhu, nad {{ui:myShapes.basicShapes}}, in jih lahko zložiš s puščico.
+Držalo, ročaj ali osnovna plošča, ki jo potrebuješ znova in znova, pride med {{ui:myShapes.title}}. Stoje na seznamu oblik čisto na vrhu, nad {{ui:library.section.basic}}, in jih lahko zložiš s puščico.
 
 1. Označi eno ali več teles, tudi luknje, skupine ali uvožen model.
 2. Odpri seznam oblik in klikni {{ui:myShapes.saveSelection}}. Vpiši ime in potrdi z {{ui:common.save}}.
@@ -345,6 +345,8 @@ Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za model
 - {{ui:archPart.bevel}}: okenske police in venci so spodaj poševni, zato se del natisne brez podpor.
 - {{ui:archPart.barWidth}} (okna in vrata s prečkami): kako široke so prečke. Brez lastne vrednosti sledijo velikosti in so na majhnem oknu tanke. Za šobo 0,4 mm nastavi 0,8 do 1 mm, pa se natisnejo tudi na oknu 12 × 8 mm. Okno pomanjšaj z {{ui:archPart.width}} in {{ui:archPart.height}}: vlečenje za okvir raztegne tudi prečke.
 - {{ui:archPart.textBothSides}} (viseči napisi): besedilo je na obeh straneh table in berljivo iz obeh smeri ulice. Napis se še vedno natisne ležeče na boku brez podpor.
+
+Številka v kotu ploščice pove, koliko delov ima njen slog; če kazalec zadržite nad ploščico, jo vidite poleg skupnega števila 60.
 
 Nov del leži na hrbtu, na strani, ki se prilepi: tako se tudi najbolje natisne. Pelji ga nad steno in pristane na njej pokonci, tako kot vsaka nova oblika pristane na ploskvi pod kazalcem; del, ki ga že imaš, tja preneseš s [[C]]. Frčada enako pristane na poševni strehi. Izvesek in dimnik pod {{ui:archPart.pose}} ponujata tudi {{ui:archPart.posePrint}}.
 

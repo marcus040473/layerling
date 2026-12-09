@@ -133,6 +133,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
 | `layerling_separate_parts` | sépare une forme en ses parties détachées, un corps d'esquisse en un corps par contour |
 | `layerling_split_objects` | coupe des solides ou des trous en deux avec un rabot |
+| `layerling_decompose` | découpe une pièce trop grande pour l’imprimante, ou en N morceaux, avec connecteurs et contrôle par morceau et par jointure |
 | `layerling_list_edges` | répertorie les véritables bords CAO d'un objet |
 | `layerling_apply_edge_treatment` | chanfreins ou congés arêtes choisies |
 | `layerling_change_edge_treatment` | donne une autre taille à un chanfrein ou un congé existant ; les plus récents sont réappliqués |

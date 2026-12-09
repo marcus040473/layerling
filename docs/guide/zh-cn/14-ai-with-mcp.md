@@ -133,6 +133,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
 | `layerling_separate_parts` | 把形状分离成松散的部件，把草图实体按轮廓分离为每个轮廓一个实体 |
 | `layerling_split_objects` | 用一个平面把实体或孔切成两半 |
+| `layerling_decompose` | 把对打印机来说太大的零件分解，或分成 N 块，带连接件，并逐块、逐条接缝检查 |
 | `layerling_list_edges` | 列出一个对象真实的 CAD 边 |
 | `layerling_apply_edge_treatment` | 对选定的边做倒角或圆角 |
 | `layerling_change_edge_treatment` | 给已有的倒角或圆角换一个尺寸；较新的会重新应用 |

@@ -151,7 +151,7 @@ De snapstap staat rechtsonder in de editor en kun je op elk moment veranderen.
 
 ## Eigen vormen
 
-Een houder, een handgreep of een grondplaat die je steeds opnieuw nodig hebt, gaat in de {{ui:myShapes.title}}. Die staan bovenaan de vormenbibliotheek, boven de {{ui:myShapes.basicShapes}}, en klappen in met hun pijltje.
+Een houder, een handgreep of een grondplaat die je steeds opnieuw nodig hebt, gaat in de {{ui:myShapes.title}}. Die staan bovenaan de vormenbibliotheek, boven de {{ui:library.section.basic}}, en klappen in met hun pijltje.
 
 1. Selecteer een of meer lichamen, gaten, groepen, een geïmporteerd model inbegrepen.
 2. Open de vormenbibliotheek en klik op {{ui:myShapes.saveSelection}}. Voer een naam in en bevestig met {{ui:common.save}}.
@@ -341,6 +341,8 @@ Deuren, ramen, winkelpuien, dakkapellen, schoorstenen, waterspuwers en uithangbo
 - {{ui:archPart.bevel}}: vensterbanken en lijsten zijn onderaan schuin, zo print het deel zonder steun.
 - {{ui:archPart.barWidth}} (ramen en deuren met roeden): hoe breed de roeden zijn. Zonder eigen waarde volgen ze de grootte en worden ze dun bij een klein raam. Zet voor een spuitmond van 0,4 mm 0,8 tot 1 mm, dan printen ze zelfs bij een raam van 12 × 8 mm. Maak het raam kleiner met {{ui:archPart.width}} en {{ui:archPart.height}}: aan het kader trekken rekt de roeden ook mee.
 - {{ui:archPart.textBothSides}} (uithangborden): de tekst staat aan beide kanten van het bord en is vanuit beide richtingen van de straat leesbaar. Het bord print nog steeds plat op de zijkant zonder steun.
+
+Het getal in de hoek van een tegel zegt hoeveel onderdelen de stijl heeft; houd de aanwijzer boven de tegel om het naast de 60 in totaal te zien.
 
 Een nieuw bouwdeel ligt op zijn rug, de kant die wordt vastgelijmd: zo print het ook het best. Beweeg je het over een muur, dan landt het rechtop op de muur, zoals elke nieuwe vorm op het vlak onder de aanwijzer landt; een deel dat er al is breng je er met [[C]] heen. Een dakkapel landt zo ook op een schuin dak. Een uithangbord en een schoorsteen bieden onder {{ui:archPart.pose}} ook {{ui:archPart.posePrint}}.
 

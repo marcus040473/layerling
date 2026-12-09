@@ -133,6 +133,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_loft_sketches` | verbindet zwei Skizzenkörper zu einem Übergang von einem Umriss zum anderen (Übergang aus Skizzen) |
 | `layerling_separate_parts` | zerlegt eine Form mit losen Teilen, einen Skizzenkörper in einen Körper je Umriss |
 | `layerling_split_objects` | teilt Körper oder Aussparungen mit einer Ebene in zwei |
+| `layerling_decompose` | zerlegt ein Teil, das zu groß für den Drucker ist, oder in N Teile, mit Verbindern und einer Prüfung je Teil und Naht |
 | `layerling_list_edges` | listet die echten CAD-Kanten eines Objekts |
 | `layerling_apply_edge_treatment` | fast oder verrundet ausgewählte Kanten |
 | `layerling_change_edge_treatment` | gibt einer vorhandenen Fase oder Verrundung ein anderes Maß; die neueren werden neu angelegt |

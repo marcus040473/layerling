@@ -133,6 +133,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
 | `layerling_separate_parts` | separates a shape into its loose parts, a sketch body into one body per outline |
 | `layerling_split_objects` | cuts solids or holes in two with a plane |
+| `layerling_decompose` | cuts a part too big for the printer, or into N pieces, with connectors and a release check per piece and seam |
 | `layerling_list_edges` | lists the real CAD edges of an object |
 | `layerling_apply_edge_treatment` | chamfers or fillets chosen edges |
 | `layerling_change_edge_treatment` | gives a chamfer or fillet the body already has another size; the newer ones are laid again |

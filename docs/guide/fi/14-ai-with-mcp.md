@@ -133,6 +133,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_loft_sketches` | yhdistää kaksi luonnoskappaletta loftiksi ääriviivasta toiseen (Loft luonnoksista) |
 | `layerling_separate_parts` | jakaa muodon irrallisiin osiinsa, luonnoskappaleen yhdeksi kappaleeksi ääriviivaa kohden |
 | `layerling_split_objects` | jakaa kiinteät kappaleet tai reiät kahtia tasolla |
+| `layerling_decompose` | pilkkoo tulostimelle liian suuren osan, tai N palaan, liittimineen ja tarkistuksella jokaiselle palalle ja saumalle |
 | `layerling_list_edges` | luettelee kohteen oikeat CAD-särmät |
 | `layerling_apply_edge_treatment` | viistää tai pyöristää valitut särmät |
 | `layerling_change_edge_treatment` | antaa kappaleessa jo olevalle viisteelle tai pyöristykselle uuden koon; uudemmat asetetaan uudelleen |

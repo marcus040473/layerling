@@ -133,6 +133,7 @@ Grok Build, כלי שורת הפקודה של xAI (`grok`), קורא גם הוא
 | `layerling_loft_sketches` | מחבר שני גופי סקיצה למעבר מתאר אחד לשני (מעבר בין סקיצות) |
 | `layerling_separate_parts` | מפריד צורה לחלקיה הנפרדים, גוף סקיצה לגוף אחד לכל מתאר |
 | `layerling_split_objects` | חותך גופים מלאים או חורים לשניים בעזרת מישור |
+| `layerling_decompose` | מפרק חלק גדול מדי למדפסת, או ל־N חלקים, עם מחברים ובדיקה לכל חלק ולכל תפר |
 | `layerling_list_edges` | מציג את קצוות ה-CAD האמיתיים של גוף |
 | `layerling_apply_edge_treatment` | משפע או מעגל קצוות נבחרים |
 | `layerling_change_edge_treatment` | נותן לשיפוע או לעיגול פינה שכבר יש לגוף גודל אחר; החדשים יותר נוצרים מחדש |

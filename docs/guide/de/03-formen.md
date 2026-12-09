@@ -156,7 +156,7 @@ Der Rasterschritt steht unten rechts im Editor und lässt sich jederzeit ändern
 
 ## Eigene Formen
 
-Ein Halter, ein Griff oder eine Grundplatte, die du immer wieder brauchst, kommt zu den {{ui:myShapes.title}}. Sie stehen in der Formenliste ganz oben, über den {{ui:myShapes.basicShapes}}, und lassen sich mit dem Pfeil zuklappen.
+Ein Halter, ein Griff oder eine Grundplatte, die du immer wieder brauchst, kommt zu den {{ui:myShapes.title}}. Sie stehen in der Formenliste ganz oben, über den {{ui:library.section.basic}}, und lassen sich mit dem Pfeil zuklappen.
 
 1. Markiere einen oder mehrere Körper, auch Aussparungen, Gruppen oder ein importiertes Modell.
 2. Öffne die Formenliste und klicke auf {{ui:myShapes.saveSelection}}. Gib einen Namen ein und bestätige mit {{ui:common.save}}.
@@ -346,6 +346,8 @@ Türen, Fenster, Ladenfronten, Gauben, Kamine, Wasserspeier und Schilder für ei
 - {{ui:archPart.bevel}}: Fensterbänke und Simse sind unten schräg, so druckt das Teil ohne Stützen.
 - {{ui:archPart.barWidth}} (Fenster und Türen mit Sprossen): Wie breit die Sprossen sind. Ohne eigenen Wert richten sie sich nach der Größe und werden an einem kleinen Fenster schmal. Für eine 0,4-mm-Düse stell 0,8 bis 1 mm ein, dann drucken sie auch an einem Fenster von 12 × 8 mm. Verkleinere das Fenster dafür mit {{ui:archPart.width}} und {{ui:archPart.height}}: Ziehen am Rahmen streckt auch die Sprossen mit.
 - {{ui:archPart.textBothSides}} (Aushängeschilder): Der Text steht auf beiden Seiten der Tafel und ist aus beiden Richtungen der Straße lesbar. Das Schild druckt weiter flach auf der Seite ohne Stützen.
+
+Die Zahl an der Ecke einer Kachel sagt, wie viele Teile ihr Stil hat; mit dem Zeiger über der Kachel steht sie neben den 60 insgesamt.
 
 Ein neues Bauteil liegt auf dem Rücken, der Seite, die angeklebt wird: So druckt es auch am besten. Fährst du damit über eine Wand, landet es aufrecht auf ihr, wie jede neue Form auf der Fläche unter dem Zeiger landet; ein Teil, das schon da ist, bringst du mit [[C]] dorthin. Eine Gaube landet genauso auf einem schrägen Dach. Ein Aushängeschild und ein Kamin bieten unter {{ui:archPart.pose}} auch {{ui:archPart.posePrint}}.
 

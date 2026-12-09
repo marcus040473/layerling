@@ -133,6 +133,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_loft_sketches` | une dois corpos de esboço numa transição de um contorno para o outro (Loft sketches) |
 | `layerling_separate_parts` | separa uma forma nas suas partes soltas, um corpo de esboço num corpo por contorno |
 | `layerling_split_objects` | corta sólidos ou furos em dois com um plano |
+| `layerling_decompose` | divide uma peça demasiado grande para a impressora, ou em N peças, com conectores e uma verificação por peça e junta |
 | `layerling_list_edges` | lista as arestas CAD reais de um objeto |
 | `layerling_apply_edge_treatment` | chanfra ou arredonda as arestas escolhidas |
 | `layerling_change_edge_treatment` | dá outra medida a um chanfro ou arredondamento que o corpo já tem; os mais recentes voltam a ser aplicados |

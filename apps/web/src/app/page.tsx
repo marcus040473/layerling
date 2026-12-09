@@ -411,18 +411,35 @@ const LayerlingEditor = dynamic(() => loadEditorModule().then((editorModule) => 
 });
 const knownProjectResourceKeys = new Map<string, Set<string>>();
 
+/**
+ * One date formatter per language and style: making one is far dearer than using it, and the start page dates
+ * every card at each render (400 cards in Node: 39 ms with a new one each time, 0.8 ms kept, measured).
+ */
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+function dateFormatter(language: Language, style: "day" | "dayTime" | "dayTimeYear") {
+  const key = `${language}|${style}`;
+  let formatter = dateFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(language, style === "day"
+      ? { month: "short", day: "numeric" }
+      : { year: style === "dayTimeYear" ? "numeric" : undefined, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    dateFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 function formatUpdated(timestamp: number, language: Language) {
   const age = Date.now() - timestamp;
   if (age < 60_000) return t("dashboard.justNow");
   if (age < 3_600_000) return t("dashboard.minutesAgo", { count: Math.max(1, Math.round(age / 60_000)) });
   if (age < 86_400_000) return t("dashboard.today");
-  return new Intl.DateTimeFormat(language, { month: "short", day: "numeric" }).format(new Date(timestamp));
+  return dateFormatter(language, "day").format(new Date(timestamp));
 }
 
 /** The last backup's time for the notice over the designs: day and clock, the year only when it is another one. */
 function formatBackupTime(timestamp: number, language: Language) {
   const sameYear = new Date(timestamp).getFullYear() === new Date().getFullYear();
-  return new Intl.DateTimeFormat(language, { year: sameYear ? undefined : "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(timestamp));
+  return dateFormatter(language, sameYear ? "dayTime" : "dayTimeYear").format(new Date(timestamp));
 }
 
 /** A backup's ZIP code (projectBackup.ts with fflate): loaded when a backup is made or opened, not with the start page. */
@@ -1493,6 +1510,8 @@ export default function Home() {
   // Warm the editor chunk once the dashboard is idle, so opening a project
   // does not wait for the download the first page load skipped.
   useEffect(() => {
+    // Not when the visitor asked the browser to save data: then the editor loads when a design is opened.
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     const warm = () => void loadEditorModule().catch(() => undefined);
     if ("requestIdleCallback" in window) {
       const handle = window.requestIdleCallback(warm, { timeout: 4000 });
@@ -1590,7 +1609,12 @@ export default function Home() {
     migrateLegacyStorageKeys(window.localStorage);
     // Die erste Darstellung ist immer englisch, damit sie zum ausgelieferten
     // HTML passt; die gespeicherte oder erkannte Sprache greift direkt danach.
-    setLanguage(detectLanguage(), false);
+    // Every language but English is a file of its own (German too since Antigravity round 31): the start page waits
+    // for it, at most LANGUAGE_WAIT_MS, so a German visitor does not see it in English for a moment first.
+    const languageReady = Promise.race([
+      setLanguage(detectLanguage(), false),
+      new Promise<void>((resolve) => window.setTimeout(resolve, LANGUAGE_WAIT_MS)),
+    ]);
     // Left behind by the retired Challenges tutorials; nothing reads it now.
     window.localStorage.removeItem("layerling.activeChallengeTutorial");
     // The design name stays in the toolbar; the old switch is gone.
@@ -1703,7 +1727,7 @@ export default function Home() {
       setEditorStarted(true);
       setView("editor");
     }
-    setMounted(true);
+    void languageReady.then(() => setMounted(true));
   }, [startEditorTransition]);
 
   // And a default saved here goes to the store, for the other browsers.
@@ -6753,6 +6777,9 @@ function ProjectPreview({ accent, thumbnailUrl, loading = false }: { accent: Das
  * visitor sees open on the page, kept out of sight only for the moment until
  * the app replaces it.
  */
+/** The longest the start page waits for the visitor's language before it shows itself in English. */
+const LANGUAGE_WAIT_MS = 3000;
+
 function StaticIntro() {
   return (
     // Hidden text for search engines and link previews, in both languages. Chrome read the German
@@ -6766,12 +6793,8 @@ function StaticIntro() {
         <h2>{translate("en", "welcome.teaserTitle")}</h2>
         <WelcomeGuideBody tr={(key) => translate("en", key)} />
       </section>
-      <noscript>
-        <section lang="de">
-          <h2>{translate("de", "welcome.teaserTitle")}</h2>
-          <WelcomeGuideBody tr={(key) => translate("de", key)} />
-        </section>
-      </noscript>
+      {/* The German half is written by the layout (GermanStaticIntro): it reads the German sentences on the server,
+          which this page no longer carries (Antigravity round 31). */}
     </main>
   );
 }

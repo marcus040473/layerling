@@ -133,6 +133,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_loft_sketches` | 두 스케치 바디의 윤곽선을 연결해 하나의 로프트 바디를 만듭니다(스케치 로프트) |
 | `layerling_separate_parts` | 도형을 서로 떨어진 부품들로 분리합니다. 스케치 바디는 윤곽선별 바디로 나눕니다 |
 | `layerling_split_objects` | 솔리드 또는 구멍을 평면으로 잘라 둘로 분할합니다 |
+| `layerling_decompose` | 프린터보다 큰 부품을, 또는 N개로 분해하고, 커넥터와 조각·이음매별 검사를 함께 합니다 |
 | `layerling_list_edges` | 개체의 실제 CAD 모서리 목록을 조회합니다 |
 | `layerling_apply_edge_treatment` | 선택한 모서리에 모따기 또는 모깎기를 적용합니다 |
 | `layerling_change_edge_treatment` | 바디에 이미 적용된 모따기나 모깎기의 크기를 변경합니다. 이후에 적용된 모서리 처리도 자동으로 다시 적용됩니다 |

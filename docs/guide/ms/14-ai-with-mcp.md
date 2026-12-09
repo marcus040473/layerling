@@ -133,6 +133,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_loft_sketches` | menyambungkan dua jasad lakaran menjadi bentuk loteng dari satu garis luar ke garis luar yang lain (Loteng lakaran) |
 | `layerling_separate_parts` | mengasingkan bentuk kepada bahagian longgarnya, jasad lakaran kepada satu jasad bagi setiap garis luar |
 | `layerling_split_objects` | memotong pepejal atau lubang kepada dua bahagian dengan satu satah |
+| `layerling_decompose` | memecahkan bahagian yang terlalu besar untuk pencetak, atau kepada N kepingan, dengan penyambung dan semakan setiap kepingan dan sambungan |
 | `layerling_list_edges` | menyenaraikan tepi CAD sebenar bagi sesuatu objek |
 | `layerling_apply_edge_treatment` | menyerong (chamfer) atau membulatkan (fillet) tepi yang dipilih |
 | `layerling_change_edge_treatment` | menukar saiz serongan atau fillet yang sudah ada pada jasad; yang lebih baharu dipasang semula |

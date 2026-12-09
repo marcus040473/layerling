@@ -133,6 +133,7 @@ Grok Build، أداة سطر الأوامر من xAI (`grok`)، تقرأ أيض�
 | `layerling_loft_sketches` | تصل جسمي رسم تخطيطي بانتقال من حد خارجي إلى الآخر (انتقال بين رسمين) |
 | `layerling_separate_parts` | تفصل شكلًا إلى أجزائه المنفصلة، وجسم الرسم التخطيطي إلى جسم لكل حد خارجي |
 | `layerling_split_objects` | تقطع أجسامًا صلبة أو ثقوبًا إلى قسمين بمستوى |
+| `layerling_decompose` | يقسّم جزءًا أكبر من الطابعة، أو إلى N قطع، مع موصلات وفحص لكل قطعة ودرزة |
 | `layerling_list_edges` | تسرد حواف CAD الحقيقية لجسم |
 | `layerling_apply_edge_treatment` | تشطف الحواف المختارة أو تنعّمها |
 | `layerling_change_edge_treatment` | تعطي شطفًا أو تدويرًا موجودًا مقاسًا آخر؛ وتُعاد الأحدث منها |

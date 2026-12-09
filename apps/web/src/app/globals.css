@@ -386,7 +386,6 @@ input:where([type='button'], [type='reset'], [type='submit']),
 :root {
   --background: #fafafa;
   --foreground: #5d4731;
-  --topbar: #fafaf9;
   --subbar: #f3f2f1;
   --panel: #fafafa;
   --tile: #f7f6f4;
@@ -397,9 +396,6 @@ input:where([type='button'], [type='reset'], [type='submit']),
   --muted-strong: #9e8c78;
   --primary: #dd7906;
   --active-tab: #c57828;
-  --nav-text: #5d4731;
-  --workplane: #e8a865;
-  --workplane-soft: rgba(240, 198, 154, 0.28);
   --shadow: 0 2px 6px rgba(75, 56, 35, 0.12);
   --font-ui: "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
   --dashboard-topbar-height: 70px;
@@ -429,8 +425,6 @@ input:where([type='button'], [type='reset'], [type='submit']),
   /* Toolbar surface */
   --toolbar-bg: #faf7f3;
   --toolbar-edge: #e7dfd0;
-  --toolbar-divider: rgba(226, 215, 203, 0.82);
-  --toolbar-label: #77695a;
   --toolbar-icon: #241f20;
   --toolbar-icon-disabled: #ebe3d4;
   /* Toolbar size setting (lib/toolbarSize.ts): the existing icons are scaled
@@ -4513,6 +4507,147 @@ html[data-theme="dark"] .cable-channel-status.warning {
   display: none;
 }
 
+/* Decompose (decompose.ts): its four steps in a row, the cut's progress, and the release check's lights. */
+.decompose-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decompose-steps button {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 2px;
+  color: #6d5133;
+  background: transparent;
+  border: 1px solid #eadfce;
+  border-radius: 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.decompose-steps button.active {
+  color: #fff;
+  background: #d07313;
+  border-color: #d07313;
+}
+
+.decompose-steps button.done {
+  border-color: #d9b98f;
+}
+
+.decompose-steps button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.decompose-step-number {
+  font-weight: 700;
+}
+
+.decompose-progress {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 11px;
+}
+
+.decompose-progress progress {
+  width: 100%;
+  accent-color: #d07313;
+}
+
+.decompose-release h4 {
+  margin: 12px 0 4px;
+  font-size: 12px;
+}
+
+.decompose-light {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.decompose-light.decompose-light-green { background: #e9f7ee; }
+.decompose-light.decompose-light-yellow { background: #fff6dc; }
+.decompose-light.decompose-light-red { background: #fff0f1; }
+
+.decompose-dot {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #2fa35a;
+}
+
+.decompose-light-yellow .decompose-dot { background: #e5a50a; }
+.decompose-light-red .decompose-dot { background: #d03b44; }
+
+.decompose-list {
+  display: grid;
+  gap: 3px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.decompose-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 5px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  font-size: 12px;
+  text-align: left;
+}
+
+button.decompose-row { cursor: pointer; }
+button.decompose-row:hover { background: rgba(208, 115, 19, 0.08); }
+
+.decompose-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.decompose-problems {
+  margin: 0 0 2px 23px;
+  padding: 0;
+  color: #867360;
+  font-size: 11px;
+  list-style: disc inside;
+}
+
+.decompose-select-all {
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+html[data-theme="dark"] .decompose-steps button { color: #e7c896; border-color: #53412f; }
+html[data-theme="dark"] .decompose-steps button.active { color: #fff; background: #cc7011; border-color: #cc7011; }
+html[data-theme="dark"] .decompose-light.decompose-light-green { background: #173222; }
+html[data-theme="dark"] .decompose-light.decompose-light-yellow { background: #3a2f12; }
+html[data-theme="dark"] .decompose-light.decompose-light-red { background: #3a1a1d; }
+
 .split-panel-error {
   margin-top: 12px;
   padding: 8px 9px;
@@ -5148,10 +5283,6 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   height: calc(var(--editor-toolbar-tools-height) - 24px);
   align-items: center;
   justify-content: center;
-  padding: 0 3px 1px;
-}
-
-.toolbar-section-tools {
   margin: 0 5px 6px;
   padding: 0 4px;
   background: color-mix(in srgb, var(--group-color) 7%, var(--toolbar-tile));
@@ -5738,6 +5869,28 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   mask: var(--shape-icon) center / contain no-repeat;
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+/* A building part's tile stands for its whole style: the number of parts in it sits on the picture's corner
+   (Issue #2510), so the nine tiles do not read as nine parts. Inside the picture it stays with "icons only" too. */
+.shape-menu-item .shape-menu-thumb .shape-menu-count {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  z-index: 1;
+  min-width: 18px;
+  max-width: none;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #b45a0c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1.5px var(--panel, #fff);
 }
 
 /* The setting "Shapes in colour" (lib/shapeColors.ts): off leaves the grey pictures. */
@@ -15639,7 +15792,6 @@ html[data-theme="dark"] .workspace-reset-row button {
 html[data-theme="dark"] {
   --background: #1f1912;
   --foreground: #f5f0e8;
-  --topbar: #2b2116;
   --subbar: #32271b;
   --panel: #2d2217;
   --tile: #33271b;
@@ -15648,15 +15800,12 @@ html[data-theme="dark"] {
   --border-strong: #655340;
   --muted: #7a6652;
   --muted-strong: #826e5a;
-  --nav-text: #ece2d0;
   --shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
 
   /* Toolbar surface, dark. The filament colours stay as they are - they read on
      both grounds - only the surface and the neutral key colour move. */
   --toolbar-bg: #2b2116;
   --toolbar-edge: #44382c;
-  --toolbar-divider: rgba(64, 52, 40, 0.7);
-  --toolbar-label: #99846f;
   --toolbar-icon: #f0e7d9;
   --toolbar-icon-disabled: #58493a;
   --toolbar-tile: #33271b;

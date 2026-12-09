@@ -133,6 +133,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_loft_sketches` | iki taslak gövdesini bir dış hattan diğerine loft ile birleştirir (Taslakları loft et) |
 | `layerling_separate_parts` | bir şekli ayrı parçalarına, bir taslak gövdesini ise dış hat başına bir gövdeye ayırır |
 | `layerling_split_objects` | katıları veya delikleri bir düzlemle ikiye böler |
+| `layerling_decompose` | yazıcı için fazla büyük bir parçayı ya da N parçaya böler; bağlayıcılarla ve her parça ve ek yeri için bir kontrolle |
 | `layerling_list_edges` | bir nesnenin gerçek CAD kenarlarını listeler |
 | `layerling_apply_edge_treatment` | seçilen kenarlara pah kırar veya yuvarlatma uygular |
 | `layerling_change_edge_treatment` | gövdede zaten var olan bir pah veya yuvarlatmaya başka bir ölçü verir; daha yenileri yeniden uygulanır |

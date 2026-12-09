@@ -124,6 +124,8 @@ import { WorkplaneViewport, type LayFlatPick, type ViewportToolMemory } from "./
 import { layFlatRotation } from "@/lib/layFlat";
 import type { SketchMeasurement, SketchPrimitive, SketchSelection, SketchTool } from "./SketchWorkspace";
 import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleShape, punchPlan } from "@/lib/punchTool";
+import { DECOMPOSE_DEFAULTS, DECOMPOSE_NAME_KEY, DECOMPOSE_OFFSET_MAX, type DecomposeAxisPlan, decomposePlan, decomposeReport, normalizeDecomposeSettings, type DecomposeReport, type DecomposeSettings, type DecomposeStep } from "@/lib/decompose";
+import { decomposeCut, type DecomposeLooseParts } from "@/lib/decomposeCut";
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS } from "./workplane/panelDefaults";
 import type { FlexiToolSettings } from "./workplane/FlexiPanel";
@@ -150,7 +152,7 @@ import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib
 import { offersGroupResize } from "@/lib/groupScale";
 import { addCustomFontFile, customFontErrorMessage } from "@/lib/customFontFile";
 import { onFontManagerRequested } from "@/lib/fontManagerEvents";
-import { customFontList, onCustomFontsChanged, textFontLabel } from "@/lib/textFonts";
+import { customFontList, fontChangeCount, onCustomFontsChanged, textFontLabel, textFontsLoaded } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
 import { storedCustomFonts } from "@/lib/customFontStore";
 import type { ScalePercentSettings } from "./workplane/ScalePercentPanel";
@@ -188,7 +190,7 @@ import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
 import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceFits, splitFitPieceSize, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
@@ -205,7 +207,7 @@ import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneS
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteCenteringShift, pasteNudged } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset } from "@/lib/workplaneCentering";
-import { projectShapesExtent } from "@/components/workplane/ViewportOverlays";
+import { projectShapesExtent, pruneUnusedSharedViewportResources } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import { hasOneToOneCadComponentMapping } from "@/lib/cadModifierGroups";
 import { cadGridfinitySegmentCount, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
@@ -232,7 +234,7 @@ import { HISTORY_PAGE_STEPS } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
-import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyEntryShapes, historyPlateChange, historyStateAt, historyWithPlateChangesFolded, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, platesAcrossHistory, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
+import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyEntryShapes, historyPlateChange, historyStateAt, historyWithPlateChangesFolded, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, platesAcrossHistory, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
@@ -266,7 +268,7 @@ import { revolveAxisShift, revolveAxisWorld } from "@/lib/revolveAxis";
 import { buildSketchRevolveMesh, DEFAULT_SKETCH_REVOLVE_SETTINGS, normalizeSketchRevolveSettings, type SketchRevolveMesh } from "@/lib/sketchRevolve";
 import { AppFooter } from "@/components/AppFooter";
 import { useFileAccept } from "@/lib/fileAccept";
-import { exportLylProject, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnailFiles } from "@/lib/lylProject";
+import { clipboardFonts, customFontIdsUsed, exportLylProject, registerClipboardFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnailFiles } from "@/lib/lylProject";
 import { capturedDesignPicture, exportThumbnail, projectThumbnailPngBytes } from "@/lib/backupDownload";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
@@ -363,8 +365,9 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
-import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
+import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshOffset } from "@/lib/meshOffset";
@@ -373,7 +376,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -437,6 +440,7 @@ const ClearancePanel = lazyPanel(() => import("./workplane/ClearancePanel").then
 const LayerCheckPanel = lazyPanel(() => import("./workplane/LayerCheckPanel").then((module) => module.LayerCheckPanel));
 const PrintCheckPanel = lazyPanel(() => import("./workplane/PrintCheckPanel").then((module) => module.PrintCheckPanel));
 const SplitPanel = lazyPanel(() => import("./workplane/SplitPanel").then((module) => module.SplitPanel));
+const DecomposePanel = lazyPanel(() => import("./workplane/DecomposePanel").then((module) => module.DecomposePanel));
 const AttachmentViewer = lazyPanel(() => import("./workplane/AttachmentViewer").then((module) => module.AttachmentViewer));
 const GuideModal = lazyPanel(() => import("./workplane/GuideModal").then((module) => module.GuideModal));
 const FileBackupsDialog = lazyPanel(() => import("@/components/FileBackupsDialog").then((module) => module.FileBackupsDialog));
@@ -656,7 +660,68 @@ type SplitSession = {
    * far it stands from the face and takes a distance from it, so "25 below the top" needs no sums.
    */
   pickedFace?: { axis: AlignAxis; rotation: SplitRotation; position: number } | null;
+  /**
+   * Decompose (decompose.ts): the session is that tool's, not Split's. It cuts as Fit printer does (mode "fit"), with
+   * the planes its own settings put, in the window's steps; `progress` counts the planes cut while it computes.
+   */
+  decompose?: { step: DecomposeStep; settings: DecomposeSettings; progress: { done: number; total: number } | null };
 };
+
+/**
+ * Decompose after its cut (decompose.ts): the release check, and what is needed to go back - the settings the cut was
+ * made with, the bodies it cut, and the history step it made, which Back undoes while it is still the newest.
+ */
+type DecomposeResult = {
+  report: DecomposeReport;
+  partIds: string[];
+  targetIds: string[];
+  settings: DecomposeSettings;
+  connectors: SplitConnectorOptions;
+  fitBed: SplitFitBed;
+  fitMargin: number;
+  historyEntry: unknown;
+};
+
+/** Decompose takes loose bodies apart as Separate parts does: a closed cavity stays with the shell round it. */
+const DECOMPOSE_LOOSE_PARTS: DecomposeLooseParts = { count: separablePartCount, separate: separateShapeParts };
+
+/**
+ * Decompose's settings from the AI's parameters (layerling_decompose), checked against the ranges the window takes:
+ * axes as in a slicer, so countY and gridOffsetY are the scene's z and countZ and gridOffsetZ its height.
+ */
+function mcpDecomposeSettings(params: Record<string, unknown>): DecomposeSettings {
+  const mode = params.mode === undefined ? "bed" : params.mode;
+  if (mode !== "bed" && mode !== "count") throw new Error(mode === "colors" ? "mode colors is not ready yet - use bed or count" : "mode must be bed or count");
+  const distribution = params.distribution === undefined ? "even" : params.distribution;
+  if (distribution !== "even" && distribution !== "grid") throw new Error("distribution must be even or grid");
+  const countFields = ["countX", "countY", "countZ"] as const;
+  const gridFields = ["gridOffsetX", "gridOffsetY", "gridOffsetZ", "gridCenter"] as const;
+  if (mode === "bed" && countFields.some((field) => params[field] !== undefined)) throw new Error("countX, countY and countZ go with mode count");
+  if (mode === "count" && (params.distribution !== undefined || gridFields.some((field) => params[field] !== undefined))) throw new Error("distribution and the grid's settings go with mode bed");
+  if (distribution !== "grid" && gridFields.some((field) => params[field] !== undefined)) throw new Error("gridOffsetX, gridOffsetY, gridOffsetZ and gridCenter go with distribution grid");
+  for (const field of countFields) {
+    const value = params[field];
+    if (value !== undefined && !(typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_SPLIT_PIECES)) throw new Error(`${field} must be a whole number from 1 to ${MAX_SPLIT_PIECES}`);
+  }
+  for (const field of ["gridOffsetX", "gridOffsetY", "gridOffsetZ"] as const) {
+    const value = params[field];
+    if (value !== undefined && !(typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= DECOMPOSE_OFFSET_MAX)) throw new Error(`${field} must be a number of millimetres from -${DECOMPOSE_OFFSET_MAX} to ${DECOMPOSE_OFFSET_MAX}`);
+  }
+  if (params.gridCenter !== undefined && typeof params.gridCenter !== "boolean") throw new Error("gridCenter must be true or false");
+  return normalizeDecomposeSettings({
+    mode,
+    distribution,
+    center: params.gridCenter === true,
+    counts: { x: (params.countX as number | undefined) ?? 1, y: (params.countZ as number | undefined) ?? 1, z: (params.countY as number | undefined) ?? 1 },
+    offset: { x: (params.gridOffsetX as number | undefined) ?? 0, y: (params.gridOffsetZ as number | undefined) ?? 0, z: (params.gridOffsetY as number | undefined) ?? 0 },
+  });
+}
+
+/** Why Decompose cannot cut as set (decompose.ts), or null: Fit printer's reasons, and into N pieces with one in each direction. */
+function decomposeRefusal(plan: SplitFitPlan | null, connectors: Pick<SplitConnectorOptions, "kind">, settings: DecomposeSettings): string | null {
+  if (plan?.status === "fits" && settings.mode === "count") return t("decompose.countNothing");
+  return splitFitRefusal(plan, connectors);
+}
 
 /** What Stretch fills its length with (Discussions #2493, #2494): a spacing of 0 is found from the body. */
 function stretchOptionsOf(session: Pick<SplitSession, "stretchFill" | "stretchPeriod">): StretchOptions {
@@ -748,6 +813,7 @@ const SEPARATE_PARTS_VERTEX_TOLERANCE = 0.0005;
 function parseClipboardShapes(serialized: string): ClipboardPayload<WorkplaneShape> | null {
   const payload = decodeClipboardPayload(serialized);
   if (!payload) return null;
+  registerClipboardFonts(payload.fonts);
   const shapes = payload.shapes.flatMap((entry) => {
     const shape = clipboardShape(entry);
     return shape ? [shape] : [];
@@ -830,7 +896,8 @@ function writeSharedClipboard(shapes: WorkplaneShape[], copiedAt: number) {
     return;
   }
   pageClipboard = { copiedAt, shapes };
-  const serialized = encodeClipboardPayload(serializeShapesForSync(shapes), copiedAt);
+  const fonts = clipboardFonts(shapes);
+  const serialized = encodeClipboardPayload(serializeShapesForSync(shapes), copiedAt, fonts.length ? JSON.stringify(fonts) : undefined);
   try {
     if (serialized.length > LOCAL_CLIPBOARD_LIMIT) {
       // Too large for the small local storage: an older copy must not stay
@@ -1383,7 +1450,8 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
   }
 
   return {
-    shape: canonicalizeShape({
+    // What the list of fields forgets (finish, see-through, list folder, links) comes along too (Antigravity round 31).
+    shape: carryPreservedShapeMetadata(shape, canonicalizeShape({
       ...rebuilt.group,
       id: shape.id,
       name: shape.name,
@@ -1399,7 +1467,7 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
       multicolor: shape.multicolor,
       edgeTreatments: shape.edgeTreatments,
       edgeTreatmentHistory: shape.edgeTreatmentHistory?.length ? compactEdgeTreatmentHistory(shape.edgeTreatmentHistory) : undefined,
-    }),
+    })),
     label: restoredChild.label,
   };
 }
@@ -1836,6 +1904,35 @@ async function footprintLoops(shapes: readonly WorkplaneShape[]) {
  * the line where it comes out. Null for a design with more edges or triangles than the drawing's projection takes:
  * the export then writes the silhouette and says why.
  */
+/**
+ * What exporting a selection writes (Antigravity round 31, 37): the selected bodies with the loose holes that reach
+ * them, as the 2D drawing and MCP export_mesh take holes along, so a hole that cuts a selected part still cuts it in
+ * the file. Loose holes far from the selection stay out (they would cut nothing, and the 3MF picture would frame them).
+ * When all selected solids stand on one build plate past the first, the lot moves onto the first plate's spot, as
+ * the export of a whole plate does, so the slicer finds the parts on its bed instead of hundreds of mm beside it.
+ */
+function selectionExportShapes(workspace: WorkplaneWorkspaceSettings, selected: readonly WorkplaneShape[], all: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const chosen = new Set(selected.map((shape) => shape.id));
+  const solids = selected.filter((shape) => !shape.hole);
+  const reach = solids.map(shapeBedFootprint);
+  const margin = 1e-3;
+  const reaching = all.filter((shape) => {
+    if (!shape.hole || chosen.has(shape.id)) return false;
+    const hole = shapeBedFootprint(shape);
+    return reach.some((box) => hole.minX <= box.maxX + margin && hole.maxX >= box.minX - margin && hole.minZ <= box.maxZ + margin && hole.maxZ >= box.minZ - margin);
+  });
+  const scoped = [...selected, ...reaching];
+  if (buildPlateCount(workspace) <= 1) return scoped;
+  // The plate is decided by the bodies that are written: hidden ones stay out of the file.
+  const deciding = solids.filter((shape) => !shape.hidden);
+  if (deciding.length === 0) return scoped;
+  const plate = plateOfShape(workspace, deciding[0]);
+  if (plate === 0 || deciding.some((shape) => plateOfShape(workspace, shape) !== plate)) return scoped;
+  const dx = plateCenterX(workspace, 0) - plateCenterX(workspace, plate);
+  const dz = plateCenterZ(workspace, 0) - plateCenterZ(workspace, plate);
+  return scoped.map((shape) => shapeMovedBy(shape, dx, dz));
+}
+
 async function visibleEdgesSvg(shapes: readonly WorkplaneShape[], title: string) {
   const { solids, meshes: cut, cut: wasCut } = await exportBodiesWithLooseHoles(shapes);
   const { meshes, quellen } = await colorSeparatedExportMeshes(solids, cut, wasCut);
@@ -2704,7 +2801,7 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
   const rawHeight = Math.max(MIN_SHAPE_DIMENSION, result.height);
   const size = cleanModelDimension(rawSize);
   const middleRadius = diameter / 2 + (inward ? -result.thickness / 2 : result.thickness / 2);
-  return canonicalizeShape({
+  return carryPreservedShapeMetadata(shape, canonicalizeShape({
     id: shape.id,
     name: shape.name,
     kind: "mesh",
@@ -2733,7 +2830,7 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
     hidden: shape.hidden,
     pinnedSizes: shape.pinnedSizes,
     pinnedSelections: shape.pinnedSelections,
-  });
+  }));
 }
 
 function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
@@ -2821,7 +2918,8 @@ function offersMeshSimplify(shape: WorkplaneShape | null | undefined) {
 
 function separateMeshParts(shape: WorkplaneShape) {
   const mesh = meshForShape(shape);
-  const components = meshFaceComponents(mesh).filter((component) => component.length > 0);
+  // A closed cavity stays with the shell around it: torn out it became a body turned inside out (Antigravity round 31).
+  const components = withCavitiesJoined(mesh, meshFaceComponents(mesh).filter((component) => component.length > 0), SEPARATE_PARTS_VERTEX_TOLERANCE);
   if (components.length <= 1) return [];
   return components
     .map((component, index) => meshComponentShape(shape, mesh, component, index, components.length))
@@ -2898,11 +2996,24 @@ function cadModifierSourceParts(shape: WorkplaneShape) {
 const importedPartCounts = new WeakMap<object, number>();
 // The same for a shape built from its settings: moving, turning or picking a vase counted its 200,000
 // triangles again (0.2 s at every step of a drag), and a spring or a gear the same way.
-const builtPartCounts: Array<{ shape: WorkplaneShape; count: number }> = [];
+// A text is kept too once its fonts are there, with the state of its letters (Antigravity round 31): counted before the
+// fonts or the kernel arrived it stands in for itself.
+const builtPartCounts: Array<{ shape: WorkplaneShape; count: number; fontState: string }> = [];
+
+function builtPartFontState(shape: WorkplaneShape) {
+  return shape.kind === "text" ? `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}` : "";
+}
 
 /** Stand-ins for "no edges", the same arrays at every render, so the workplane does not draw the edge lines again for nothing. */
 const NO_MODIFIER_EDGES: CadModifierEdge[] = [];
 const NO_EDGE_IDS: number[] = [];
+
+/** The parts "Separate parts" makes of a mesh: its loose pieces, a closed cavity counted with the shell around it. */
+function partsApartFromCavities(mesh: MeshData) {
+  const count = meshPartCount(mesh, SEPARATE_PARTS_VERTEX_TOLERANCE);
+  if (count <= 1) return count;
+  return withCavitiesJoined(mesh, meshFaceComponents(mesh).filter((component) => component.length > 0), SEPARATE_PARTS_VERTEX_TOLERANCE).length;
+}
 
 function separablePartCount(shape: WorkplaneShape) {
   if (bodyLocked(shape) || shape.hole) return 0;
@@ -2914,11 +3025,13 @@ function separablePartCount(shape: WorkplaneShape) {
   // its joined mesh (it has one).
   if (shape.kind === "archPart" && !shape.importedMesh) return archPartPieceCount(shape);
   if (!shape.importedMesh) {
-    // Text stands in for itself until its font has loaded, so it is counted each time.
-    const known = shape.kind === "text" ? undefined : builtPartCounts.find((entry) => sameShapeApartFromPlacement(entry.shape, shape));
+    // Text stands in for itself until its font has loaded, so it is counted each time until then.
+    const keep = shape.kind !== "text" || textFontsLoaded();
+    const fontState = builtPartFontState(shape);
+    const known = keep ? builtPartCounts.find((entry) => entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape)) : undefined;
     if (known) return known.count;
-    const count = meshPartCount(meshForShape(shape), SEPARATE_PARTS_VERTEX_TOLERANCE);
-    if (shape.kind !== "text") builtPartCounts.push({ shape: { ...shape }, count });
+    const count = partsApartFromCavities(meshForShape(shape));
+    if (keep) builtPartCounts.push({ shape: { ...shape }, count, fontState });
     if (builtPartCounts.length > 24) builtPartCounts.shift();
     return count;
   }
@@ -2926,7 +3039,8 @@ function separablePartCount(shape: WorkplaneShape) {
   if (cached !== undefined) return cached;
   // An import is counted on its numbers as they lie: the first click on a mesh of a million triangles took a second.
   const flat = importedMeshWorldPositions(shape);
-  const count = flat ? meshPartCountOfPositions(flat, SEPARATE_PARTS_VERTEX_TOLERANCE) : meshPartCount(meshForShape(shape), SEPARATE_PARTS_VERTEX_TOLERANCE);
+  const loose = flat ? meshPartCountOfPositions(flat, SEPARATE_PARTS_VERTEX_TOLERANCE) : meshPartCount(meshForShape(shape), SEPARATE_PARTS_VERTEX_TOLERANCE);
+  const count = loose > 1 ? partsApartFromCavities(meshForShape(shape)) : loose;
   importedPartCounts.set(shape.importedMesh, count);
   return count;
 }
@@ -3595,14 +3709,17 @@ export function LayerlingEditor({
   onThemePreferenceChange?: (preference: AppThemePreference) => void;
 } = {}) {
   const initialSceneRef = useRef<WorkplaneShape[] | null>(null);
-  if (initialSceneRef.current === null) {
+  // Set once the states below have taken the opening scene and history: from then on the two refs let go of them, or a
+  // deleted import and cleared history steps stayed in memory until the design closed (Antigravity round 31).
+  const initialStateTakenRef = useRef(false);
+  if (initialSceneRef.current === null && !initialStateTakenRef.current) {
     initialSceneRef.current = initialShapes.map(canonicalizeShape);
   }
   const initialNormalizedWorkplane = normalizePlacementWorkplane(initialPlacementWorkplane, initialPlacementElevation);
   const initialHistoryStateRef = useRef<EditorHistoryState | null>(null);
-  if (initialHistoryStateRef.current === null) {
+  if (initialHistoryStateRef.current === null && !initialStateTakenRef.current) {
     initialHistoryStateRef.current = hydrateEditorHistoryState(
-      initialSceneRef.current,
+      initialSceneRef.current ?? [],
       initialHistory,
       initialHistoryIndex,
       normalizeWorkspaceSettings(initialWorkspace).historyLimit,
@@ -3647,6 +3764,11 @@ export function LayerlingEditor({
   const [systemClipboardSupported, setSystemClipboardSupported] = useState(false);
   const [history, setHistory] = useState<EditorHistoryEntry[]>(() => (initialHistoryStateRef.current as EditorHistoryState).entries);
   const [historyIndex, setHistoryIndex] = useState(() => (initialHistoryStateRef.current as EditorHistoryState).index);
+  useEffect(() => {
+    initialStateTakenRef.current = true;
+    initialSceneRef.current = null;
+    initialHistoryStateRef.current = null;
+  }, []);
   /**
    * Der Verlaufsblick: welcher Stand gerade gezeigt wird, null ausserhalb. Er
    * aendert das Projekt nicht - die Arbeitsflaeche zeigt derweil nur einen
@@ -3809,6 +3931,9 @@ export function LayerlingEditor({
   const [alignPreview, setAlignPreview] = useState<{ axis: AlignAxis; target: AlignTarget; size?: boolean; spread?: AlignSpread } | null>(null);
   const [mirrorMode, setMirrorMode] = useState(false);
   const [splitSession, setSplitSession] = useState<SplitSession | null>(null);
+  // Decompose's release check after its cut (decompose.ts), and its settings as last used in this editor.
+  const [decomposeResult, setDecomposeResult] = useState<DecomposeResult | null>(null);
+  const decomposeSettingsRef = useRef<DecomposeSettings>(DECOMPOSE_DEFAULTS);
   const [mirrorPreviewAxis, setMirrorPreviewAxis] = useState<AlignAxis | null>(null);
   // The pivot belongs to the selection it was set for; another selection
   // turns around its own centre again.
@@ -3865,6 +3990,8 @@ export function LayerlingEditor({
   useEffect(() => {
     // The faces read for the magnet's partner are whole meshes: kept while the tool is open (clicking face after face), let go after.
     if (!threadInsertOpen) magnetPartnerTrianglesRef.current.clear();
+    // The picked face's triangles likewise (Antigravity round 31).
+    if (!threadInsertOpen) threadInsertTrianglesRef.current = null;
   }, [threadInsertOpen]);
   const [threadInsertPreset, setThreadInsertPreset] = useState(THREAD_INSERT_DEFAULT);
   const [threadInsertDiameter, setThreadInsertDiameter] = useState("7");
@@ -4708,7 +4835,15 @@ export function LayerlingEditor({
   }, [projectCreatedAt, projectId, projectName]);
 
   // The editor closed: its merged group bodies go with it. (Another design opened lets go of them where it is loaded.)
-  useEffect(() => () => forgetGroupDisplayMeshes(), []);
+  useEffect(() => () => {
+    forgetGroupDisplayMeshes();
+    // The meshes kept for this design go with it (Antigravity round 31): they held hundreds of MB on the start page.
+    clearUnplacedMeshCache();
+    clearMergedPlainGroupContentCache();
+    builtPartCounts.length = 0;
+    // After the viewport below has let go of its shared geometries (React cleans this effect up first).
+    window.setTimeout(() => pruneUnusedSharedViewportResources(), 0);
+  }, []);
 
   // The MCP bridge renames the project the way the pencil beside its name does (Discussion #1483).
   const onProjectNameChangeRef = useRef(onProjectNameChange);
@@ -4851,12 +4986,16 @@ export function LayerlingEditor({
   const splitTargetPoints = useMemo(() => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices), [splitTargetShapes]);
   // Split to fit (splitFit.ts): where the plate puts the planes, with the room the connectors chosen take off it.
   const splitFitConnectorKey = splitSession?.mode === "fit" ? JSON.stringify(splitSession.connectors) : "";
+  // Decompose (decompose.ts) plans its planes with its own settings: by build volume or into N pieces.
+  const decomposeSettingsKey = splitSession?.decompose ? JSON.stringify(splitSession.decompose.settings) : "";
   const splitFit = useMemo<SplitFitPlan | null>(
     () => splitSession?.mode === "fit"
-      ? splitFitPlan(splitTargetPoints, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors))
+      ? splitSession.decompose
+        ? decomposePlan(splitTargetPoints, splitSession.decompose.settings, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors))
+        : splitFitPlan(splitTargetPoints, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors))
       : null,
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the connectors are read through their key
-    [splitSession?.mode, splitSession?.fitBed.width, splitSession?.fitBed.depth, splitSession?.fitBed.height, splitSession?.fitBed.round, splitSession?.fitMargin, splitFitConnectorKey, splitTargetPoints],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the connectors and Decompose's settings are read through their keys
+    [splitSession?.mode, splitSession?.fitBed.width, splitSession?.fitBed.depth, splitSession?.fitBed.height, splitSession?.fitBed.round, splitSession?.fitMargin, splitFitConnectorKey, decomposeSettingsKey, splitTargetPoints],
   );
   const splitPlane = useMemo(
     // More than two pieces spread their planes evenly over the selection (Discussion #2244); the position is not used then.
@@ -4886,6 +5025,7 @@ export function LayerlingEditor({
   const closeSplit = useCallback(() => {
     splitRunRef.current += 1;
     setSplitSession(null);
+    setDecomposeResult(null);
   }, []);
   // A shape on the pointer and a tool that waits for a click cannot share the
   // click: the one taken up last wins and puts the other one down.
@@ -6055,6 +6195,9 @@ export function LayerlingEditor({
   renderedSelectionRef.current = selectedIds;
   const renderedNotesRef = useRef(notes);
   renderedNotesRef.current = notes;
+  // Why the last commit was refused (History view open, a shape lock held), so a command run through MCP can answer
+  // with the refusal instead of reporting a change that never happened (Antigravity round 31).
+  const commitRefusalRef = useRef<string | null>(null);
 
   const commitShapes = useCallback(
     (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
@@ -6062,6 +6205,7 @@ export function LayerlingEditor({
       // Entwurf. Eine Aenderung, die jetzt noch durchkaeme - ueber einen
       // Umweg, den die Leiste nicht kennt -, traefe etwas, das keiner sieht.
       if (historyViewStateRef.current) {
+        commitRefusalRef.current = t("status.historyViewBlocksEdits");
         setNotice(t("status.historyViewBlocksEdits"));
         return;
       }
@@ -6073,12 +6217,15 @@ export function LayerlingEditor({
       if (!openGroupTransitionRef.current) {
         const held = shapeLockBroken(shapesRef.current, canonicalNext);
         if (held) {
+          commitRefusalRef.current = t("status.shapeLockHeld", { name: displayShapeName(held) });
           setNotice(t("status.shapeLockHeld", { name: displayShapeName(held) }));
           return;
         }
       }
       const requestedSelection = Array.isArray(nextSelection) ? nextSelection : nextSelection ? [nextSelection] : [];
-      const validSelection = requestedSelection.filter((id, index) => requestedSelection.indexOf(id) === index && canonicalNext.some((shape) => shape.id === id));
+      // Sets, not nested scans: a large selection made this quadratic (Antigravity round 31). Same ids in the same order.
+      const nextIds = new Set(canonicalNext.map((shape) => shape.id));
+      const validSelection = [...new Set(requestedSelection)].filter((id) => nextIds.has(id));
       // A note whose body goes away moves to the new body under it, or stays where it stands.
       const levels = openGroupsRef.current;
       const nextNotes = notesAfterShapeChange(notesRef.current, shapesRef.current, canonicalNext, new Set(levels.map((level) => level.original.id)), openGroupTransitionRef.current);
@@ -6164,14 +6311,18 @@ export function LayerlingEditor({
   // that plate's bodies, as exportSource exports them (round 23).
   const exportTargetShapes = useMemo(() => {
     if (historyViewState) return historyViewState.shapes;
-    if (hasSelection) return selectedShapes;
+    // With the window open, what exportSource writes: the loose holes that cut the selection count in the estimate.
+    if (hasSelection) return topPanel === "export" ? selectionExportShapes(workspaceSettings, selectedShapes, shapes) : selectedShapes;
     const plate = buildPlates.exportPlate;
     return typeof plate === "number" && buildPlates.count > 1 ? shapesOnPlate(workspaceSettings, shapes, plate) : shapes;
-  }, [buildPlates.count, buildPlates.exportPlate, hasSelection, historyViewState, selectedShapes, shapes, workspaceSettings]);
+  }, [buildPlates.count, buildPlates.exportPlate, hasSelection, historyViewState, selectedShapes, shapes, topPanel, workspaceSettings]);
   const exportableShapeCount = useMemo(() => exportTargetShapes.filter((shape) => !shape.hole && !shape.hidden).length, [exportTargetShapes]);
   const exportHiddenCount = useMemo(() => exportTargetShapes.filter((shape) => shape.hidden).length, [exportTargetShapes]);
   // The colours of a 3MF in the order of the slicer's filaments, shown in the export window.
-  const exportColors = useMemo(() => exportColorOrder(exportTargetShapes), [exportTargetShapes]);
+  // Worked out only while the export window is open: the order builds text bundles' meshes, and a closed window would
+  // pay for that after every change of the bodies or the selection (Antigravity round 31).
+  const exportWindowOpen = topPanel === "export";
+  const exportColors = useMemo(() => (exportWindowOpen ? exportColorOrder(exportTargetShapes) : []), [exportTargetShapes, exportWindowOpen]);
   // Only what changed is committed and told: a colour only locked or hidden bodies carry stays, and says why.
   const commitExportColorChange = (next: WorkplaneShape[], from: string, to: string) => {
     if (!next.some((shape, index) => shape !== shapesRef.current[index])) {
@@ -6647,6 +6798,19 @@ export function LayerlingEditor({
     setToolbarMode("geometry");
     setNotice(t("status.sketchCancelled"));
   }, []);
+
+  // A closed sketch lets go of its outline and its undo steps, with the reference pictures in them; until the next
+  // sketch began they stayed in memory (Antigravity round 31). The next sketch starts from its own profile anyway.
+  useEffect(() => {
+    if (sketchActive) return;
+    if (sketchHistoryRef.current.length === 1 && !sketchHasWork(sketchHistoryRef.current[0])) return;
+    const blank = emptySketchProfile();
+    sketchHistoryRef.current = [cloneSketchProfile(blank)];
+    sketchHistoryIndexRef.current = 0;
+    setSketchProfile(blank);
+    setSketchHistory(sketchHistoryRef.current);
+    setSketchHistoryIndex(0);
+  }, [sketchActive]);
 
   const sketchNotes = useSketchNotes({ profile: sketchProfile, commit: commitSketchProfile, notes, editedId: editingSketchShapeId, onPlaced: () => setNoteMode(false), setNotice });
 
@@ -7191,12 +7355,18 @@ export function LayerlingEditor({
       const pointIds = new Set(sketchSelection.pointIds);
       const segmentIds = new Set(sketchSelection.segmentIds);
       const imageIds = new Set(sketchSelection.imageIds ?? []);
+      // A locked reference image stays, as it does when deleted on its own (Antigravity round 31).
+      const lockedImages = (sketchProfile.images ?? []).filter((image) => image.locked && imageIds.has(image.id));
+      if (lockedImages.length && pointIds.size === 0 && segmentIds.size === 0 && lockedImages.length === imageIds.size) {
+        setNotice(t("status.unlockImageDelete"));
+        return;
+      }
       commitSketchProfile({
         ...sketchProfile,
         points: sketchProfile.points.filter((point) => !pointIds.has(point.id)),
         segments: sketchProfile.segments.filter((segment) => !segmentIds.has(segment.id) && !pointIds.has(segment.startId) && !pointIds.has(segment.endId)),
-        images: (sketchProfile.images ?? []).filter((image) => !imageIds.has(image.id)),
-      }, t("status.sketchSelectionRemoved"));
+        images: (sketchProfile.images ?? []).filter((image) => image.locked || !imageIds.has(image.id)),
+      }, lockedImages.length ? `${t("status.sketchSelectionRemoved")}. ${t("status.unlockImageDelete")}` : t("status.sketchSelectionRemoved"));
       setSketchActivePointId(null);
       setSketchSelection(null);
     }
@@ -7887,7 +8057,13 @@ export function LayerlingEditor({
     const stretch = sketchBodyStretch(current);
     const source = stretch ? stretchedSketchProfile(profile, stretch.x, stretch.z) : profile;
     const extrusion = await cadShapeFromSketchProfile(source, current.height, current);
-    return placeSketchShape(extrusion, placementWorkplaneRef.current, current);
+    const placed = placeSketchShape(extrusion, placementWorkplaneRef.current, current);
+    // A fill that grows the outline on one side (a key ring's eye, a line round it) moves its middle: the body is moved
+    // by as much, as finishing a sketch does, so the outline stays where it stood (Antigravity round 31). Only where the
+    // body knows the middle it was built with (its pose or its exact frame) and is not stretched: the outline's points
+    // alone leave out what the old fill added, and moving by that would shift a body that stood right.
+    const builtMiddleKnown = Boolean(current.sketchPose || (current.cadBrep && current.cadBrepFrame));
+    return stretch || !builtMiddleKnown ? placed : movedWithEditedOutline(placed, current, sketchBodyAnchor(current), { x: extrusion.x, z: extrusion.z }, sketchPartAxes(current));
   }, []);
   const scheduleSketchFillUpdate = useCallback((id: string, profile: SketchProfile) => {
     const previousTimer = sketchFillUpdateTimerRef.current.get(id);
@@ -7939,7 +8115,7 @@ export function LayerlingEditor({
       widthScale,
       depthScale,
     );
-    return canonicalizeShape({
+    return carryPreservedShapeMetadata(current, canonicalizeShape({
       ...generated,
       id: current.id,
       name: current.name,
@@ -7963,7 +8139,7 @@ export function LayerlingEditor({
       pinnedSizes: current.pinnedSizes,
       pinnedSelections: current.pinnedSelections,
       sketchRevolve: settings,
-    });
+    }));
   }, []);
 
   const scheduleRevolveShapeUpdate = useCallback((id: string, settings: SketchRevolveSettings) => {
@@ -8489,6 +8665,35 @@ export function LayerlingEditor({
     return () => document.removeEventListener("paste", handlePaste);
   }, []);
 
+  /**
+   * Moves the live design to `targetIndex` in the history without cutting the list:
+   * restores bodies, selection, open groups, notes, workplane, elevation, build plates
+   * and syncs the saved project. Used by Undo, Redo and "Go to this state".
+   */
+  const applyHistoryIndex = useCallback((currentHistory: EditorHistoryEntry[], currentIndex: number, targetIndex: number) => {
+    const resolved = historyStateAt(currentHistory, targetIndex);
+    if (!resolved) return null;
+    // A workplane that comes back or goes away is a step of its own - say so (#246).
+    const workplaneChanged = placementWorkplaneFingerprint(resolved.placementWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
+    historyIndexRef.current = resolved.index;
+    shapesRef.current = resolved.shapes;
+    selectedIdsRef.current = resolved.selectedIds;
+    notesRef.current = resolved.notes;
+    placementWorkplaneRef.current = resolved.placementWorkplane;
+    placementElevationRef.current = resolved.placementElevation;
+    setHistoryIndex(resolved.index);
+    setShapes(resolved.shapes);
+    setOpenGroupLevels(openGroupHistoryRef.current.get(resolved.entry.fingerprint) ?? []);
+    setNotes(resolved.notes);
+    setSelectedIds(resolved.selectedIds);
+    setPlacementWorkplane(resolved.placementWorkplane);
+    setPlacementElevation(resolved.placementElevation);
+    restoreHistoryPlates(currentHistory, currentIndex, resolved.index);
+    // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
+    syncProjectShapes(resolved.shapes, true);
+    return { resolved, workplaneChanged };
+  }, [restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
+
   const undo = useCallback(() => {
     if (projectInteractionActiveRef.current) {
       setNotice(t("status.finishBeforeUndo"));
@@ -8502,40 +8707,14 @@ export function LayerlingEditor({
       return;
     }
     const nextIndex = currentIndex - 1;
-    const entry = currentHistory[nextIndex];
-    const undoneStep = modifierCancelled ? null : describeHistoryStep(entry, currentHistory[currentIndex], openGroupCount);
-    const nextShapes = historyEntryShapes(entry).map(canonicalizeShape);
-    const nextSelection = (entry?.selectedIds ?? []).filter((id) => nextShapes.some((shape) => shape.id === id));
-    const nextNotes = normalizeNotes(entry?.notes);
-    const nextWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
-    // A workplane that comes back or goes away is a step of its own - say so (#246).
-    const workplaneChanged = placementWorkplaneFingerprint(nextWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
-    const nextElevation = Math.abs(nextWorkplane.normal.x) < 1e-6
-      && Math.abs(nextWorkplane.normal.y - 1) < 1e-6
-      && Math.abs(nextWorkplane.normal.z) < 1e-6
-      ? nextWorkplane.origin.y
-      : 0;
-    historyIndexRef.current = nextIndex;
-    shapesRef.current = nextShapes;
-    selectedIdsRef.current = nextSelection;
-    notesRef.current = nextNotes;
-    placementWorkplaneRef.current = nextWorkplane;
-    placementElevationRef.current = nextElevation;
-    setHistoryIndex(nextIndex);
-    setShapes(nextShapes);
-    setOpenGroupLevels((entry && openGroupHistoryRef.current.get(entry.fingerprint)) ?? []);
-    setNotes(nextNotes);
-    setSelectedIds(nextSelection);
-    setPlacementWorkplane(nextWorkplane);
-    setPlacementElevation(nextElevation);
-    restoreHistoryPlates(currentHistory, currentIndex, nextIndex);
-    // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
-    syncProjectShapes(nextShapes, true);
+    const undoneStep = modifierCancelled ? null : describeHistoryStep(currentHistory[nextIndex], currentHistory[currentIndex], openGroupCount);
+    const applied = applyHistoryIndex(currentHistory, currentIndex, nextIndex);
+    if (!applied) return;
     setNotice(modifierCancelled
       ? t("status.edgeCancelledUndo")
-      : workplaneChanged ? t(placementWorkplaneIsBase(nextWorkplane) ? "status.undoWorkplaneBase" : "status.undoWorkplaneFace")
+      : applied.workplaneChanged ? t(placementWorkplaneIsBase(applied.resolved.placementWorkplane) ? "status.undoWorkplaneBase" : "status.undoWorkplaneFace")
         : undoneStep ? t("status.undoneStep", { step: historyStepText(undoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.undo"));
-  }, [invalidateCadModifierSession, openGroupCount, restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
+  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
 
   const redo = useCallback(() => {
     if (projectInteractionActiveRef.current) {
@@ -8550,40 +8729,35 @@ export function LayerlingEditor({
     }
     const modifierCancelled = invalidateCadModifierSession();
     const nextIndex = currentIndex + 1;
-    const entry = currentHistory[nextIndex];
-    const redoneStep = modifierCancelled ? null : describeHistoryStep(currentHistory[currentIndex], entry, openGroupCount);
-    const nextShapes = historyEntryShapes(entry).map(canonicalizeShape);
-    const nextSelection = (entry?.selectedIds ?? []).filter((id) => nextShapes.some((shape) => shape.id === id));
-    const nextNotes = normalizeNotes(entry?.notes);
-    const nextWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
-    // A workplane that comes back or goes away is a step of its own - say so (#246).
-    const workplaneChanged = placementWorkplaneFingerprint(nextWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
-    const nextElevation = Math.abs(nextWorkplane.normal.x) < 1e-6
-      && Math.abs(nextWorkplane.normal.y - 1) < 1e-6
-      && Math.abs(nextWorkplane.normal.z) < 1e-6
-      ? nextWorkplane.origin.y
-      : 0;
-    historyIndexRef.current = nextIndex;
-    shapesRef.current = nextShapes;
-    selectedIdsRef.current = nextSelection;
-    notesRef.current = nextNotes;
-    placementWorkplaneRef.current = nextWorkplane;
-    placementElevationRef.current = nextElevation;
-    setHistoryIndex(nextIndex);
-    setShapes(nextShapes);
-    setOpenGroupLevels((entry && openGroupHistoryRef.current.get(entry.fingerprint)) ?? []);
-    setNotes(nextNotes);
-    setSelectedIds(nextSelection);
-    setPlacementWorkplane(nextWorkplane);
-    setPlacementElevation(nextElevation);
-    restoreHistoryPlates(currentHistory, currentIndex, nextIndex);
-    // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
-    syncProjectShapes(nextShapes, true);
+    const redoneStep = modifierCancelled ? null : describeHistoryStep(currentHistory[currentIndex], currentHistory[nextIndex], openGroupCount);
+    const applied = applyHistoryIndex(currentHistory, currentIndex, nextIndex);
+    if (!applied) return;
     setNotice(modifierCancelled
       ? t("status.edgeCancelledRedo")
-      : workplaneChanged ? t(placementWorkplaneIsBase(nextWorkplane) ? "status.redoWorkplaneBase" : "status.redoWorkplaneFace")
+      : applied.workplaneChanged ? t(placementWorkplaneIsBase(applied.resolved.placementWorkplane) ? "status.redoWorkplaneBase" : "status.redoWorkplaneFace")
         : redoneStep ? t("status.redoneStep", { step: historyStepText(redoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.redo"));
-  }, [invalidateCadModifierSession, openGroupCount, restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
+  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
+
+  const goToHistoryState = useCallback((requestedIndex: number) => {
+    if (projectInteractionActiveRef.current) {
+      setNotice(t("status.finishBeforeHistory"));
+      return false;
+    }
+    const currentHistory = historyRef.current;
+    const currentIndex = historyIndexRef.current;
+    const jump = jumpEditorHistoryState(currentHistory, currentIndex, requestedIndex);
+    if (!jump.changed) return false;
+    invalidateCadModifierSession();
+    setHistoryViewIndex(null);
+    setTopPanel(null);
+    historyViewStateRef.current = null;
+    const targetStep = describeHistoryStep(currentHistory[jump.index - 1], currentHistory[jump.index], openGroupCount);
+    const applied = applyHistoryIndex(currentHistory, currentIndex, jump.index);
+    if (!applied) return false;
+    const step = historyStepText(targetStep, workspaceSettingsRef.current.accuracy);
+    setNotice(t(jump.direction < 0 ? "status.wentBackToStep" : "status.wentForwardToStep", { step }));
+    return true;
+  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
 
   /**
    * Der Verlaufsblick oeffnet beim aktuellen Stand; von dort fuehrt der Schieber
@@ -8952,11 +9126,11 @@ export function LayerlingEditor({
     setNotice(t("status.splitCancelled"));
   }, []);
 
-  const toggleSplitMode = useCallback(() => {
-    if (splitSession) {
-      cancelSplit();
-      return;
-    }
+  /**
+   * Opens Split on the selection, or Decompose (decompose.ts) with `decompose` - its first step and settings. Either
+   * replaces the other: they share the session, the planes in the view and the connectors' preview.
+   */
+  const openSplitSession = useCallback((decompose: SplitSession["decompose"] | null) => {
     if (refuseBodyLockedSelection()) return;
     if (!canSplitSelection) {
       setNotice(t("status.splitSelectSolids"));
@@ -8986,6 +9160,7 @@ export function LayerlingEditor({
     setLayFlatPickMode(false);
     setAlignFramePickMode(false);
     setCruiseAsset(null);
+    setDecomposeResult(null);
     setSplitSession({
       targetIds: selectedShapes.map((shape) => shape.id),
       axis: plane.axis,
@@ -8997,7 +9172,7 @@ export function LayerlingEditor({
       error: null,
       picking: false,
       connectors: splitConnectorStart(splitConnectorDefaults(getPrinterPlay())),
-      mode: "split",
+      mode: decompose ? "fit" : "split",
       stretch: DEFAULT_STRETCH_LENGTH,
       stretchFlipped: false,
       stretchFill: "cut",
@@ -9005,9 +9180,36 @@ export function LayerlingEditor({
       pieces: 2,
       fitBed: splitFitBedOf(printerPresetById(workspaceSettingsRef.current.printer), workspaceSettingsRef.current),
       fitMargin: SPLIT_FIT_MARGIN_DEFAULT,
+      ...(decompose ? { decompose } : {}),
     });
-    setNotice(t("status.splitReady"));
-  }, [refuseLockedSelection, cancelSplit, canSplitSelection, invalidateCadModifierSession, selectedShapes, splitSession, refuseBodyLockedSelection]);
+    setNotice(decompose ? t("decompose.status.ready", { tool: t(DECOMPOSE_NAME_KEY) }) : t("status.splitReady"));
+  }, [canSplitSelection, invalidateCadModifierSession, selectedShapes, refuseBodyLockedSelection]);
+
+  const toggleSplitMode = useCallback(() => {
+    if (splitSession?.busy) return;
+    if (splitSession && !splitSession.decompose) {
+      cancelSplit();
+      return;
+    }
+    openSplitSession(null);
+  }, [cancelSplit, openSplitSession, splitSession]);
+
+  // Decompose (decompose.ts): its own button opens it on the selection with the settings last used, or closes it.
+  const cancelDecompose = useCallback(() => {
+    splitRunRef.current += 1;
+    splitAbortRef.current?.abort();
+    setSplitSession(null);
+    setDecomposeResult(null);
+    setNotice(t("decompose.status.closed", { tool: t(DECOMPOSE_NAME_KEY) }));
+  }, []);
+  const toggleDecomposeMode = useCallback(() => {
+    if (splitSession?.busy) return;
+    if (splitSession?.decompose || decomposeResult) {
+      cancelDecompose();
+      return;
+    }
+    openSplitSession({ step: "cut", settings: decomposeSettingsRef.current, progress: null });
+  }, [cancelDecompose, decomposeResult, openSplitSession, splitSession]);
 
   const changeSplitAxis = useCallback((axis: AlignAxis) => {
     const plane = modelSplitPlane(splitTargetPoints, axis);
@@ -9029,6 +9231,23 @@ export function LayerlingEditor({
       return plane ? { ...current, position: plane.position, pivot: plane.origin, error: null } : current;
     });
   }, [splitTargetPoints]);
+
+  // Arrow keys move the plane by the same snap-grid step as nudging a body, without touching history (Discussion #2547).
+  const nudgeSplitBy = useCallback((shownDelta: number) => {
+    if (!Number.isFinite(shownDelta) || shownDelta === 0) return;
+    setSplitSession((current) => {
+      if (!current || current.busy || current.picking) return current;
+      if (current.mode === "fit" || (current.mode === "split" && current.pieces > 2)) return current;
+      const currentPlane = modelSplitPlane(splitTargetPoints, current.axis, current.position, current.rotation);
+      if (!currentPlane) return current;
+      const nextPosition = nudgeSplitPosition(current.axis, currentPlane.position, currentPlane.min, currentPlane.max, shownDelta);
+      if (nextPosition === current.position) return current;
+      const nextPlane = modelSplitPlane(splitTargetPoints, current.axis, nextPosition, current.rotation);
+      return nextPlane ? { ...current, position: nextPlane.position, pivot: nextPlane.origin, error: null } : current;
+    });
+  }, [splitTargetPoints]);
+  const nudgeSplitByRef = useRef(nudgeSplitBy);
+  nudgeSplitByRef.current = nudgeSplitBy;
 
   const toggleSplitPick = useCallback(() => {
     if (!splitSession || splitSession.busy) return;
@@ -9282,6 +9501,162 @@ export function LayerlingEditor({
         : t("status.splitMany", { count: splitCount, bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
     );
   }, [commitShapes, splitFit, splitPlane, splitSession, splitTargetShapes]);
+
+  /*
+   * Decompose's third step (decompose.ts): the cut, with its progress and a Stop button, as one undo step. Once made,
+   * the window goes on to the release check of the pieces and seams it made; nothing is downloaded before.
+   */
+  const computeDecompose = useCallback(async () => {
+    const session = splitSession;
+    const plan = splitFit;
+    if (!session?.decompose || session.busy || !plan) return;
+    const { settings } = session.decompose;
+    const sourceProjectId = splitProjectIdRef.current;
+    const sourceContextIsCurrent = () => splitProjectIdRef.current === sourceProjectId
+      && projectShapesFingerprint(shapesRef.current) === session.sourceFingerprint;
+    if (!sourceContextIsCurrent()) {
+      splitRunRef.current += 1;
+      setSplitSession(null);
+      setNotice(t("status.splitCancelledChanged"));
+      return;
+    }
+    const refusal = decomposeRefusal(plan, session.connectors, settings);
+    if (refusal || plan.status !== "ready") {
+      setSplitSession((current) => current ? { ...current, error: refusal ?? t("status.splitNoGeometry") } : current);
+      return;
+    }
+    const runId = splitRunRef.current + 1;
+    splitRunRef.current = runId;
+    splitAbortRef.current?.abort();
+    splitConnectorAbortRef.current?.abort();
+    const abort = new AbortController();
+    splitAbortRef.current = abort;
+    setSplitSession({ ...session, busy: true, error: null, picking: false, decompose: { ...session.decompose, progress: { done: 0, total: plan.planes.length } } });
+    const connectors = session.connectors.kind === "none" ? undefined : session.connectors;
+    const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
+    const outcome = await decomposeCut(
+      splitTargetShapes,
+      plan,
+      connectors,
+      (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, abort.signal, connectors, undefined, rebuildStretchedGroupRef.current),
+      DECOMPOSE_LOOSE_PARTS,
+      (done, total) => {
+        if (splitRunRef.current !== runId) return;
+        setSplitSession((current) => current?.decompose && current.busy ? { ...current, decompose: { ...current.decompose, progress: { done, total } } } : current);
+      },
+    );
+    // Stopped (decomposeStop has said so already), or another tool took over.
+    if (splitRunRef.current !== runId) return;
+    if (outcome.status === "stale" || !sourceContextIsCurrent()) {
+      splitRunRef.current += 1;
+      setSplitSession(null);
+      setNotice(t("status.splitCancelledProcessing"));
+      return;
+    }
+    if (outcome.status === "failed") {
+      setSplitSession((current) => current?.decompose ? { ...current, busy: false, error: t("split.error.failed", { name: outcome.shape.name, detail: outcome.error }), decompose: { ...current.decompose, progress: null } } : current);
+      setNotice(t("status.splitFailed", { name: outcome.shape.name }));
+      return;
+    }
+    if (outcome.splitCount === 0) {
+      setSplitSession((current) => current?.decompose ? { ...current, busy: false, error: t("split.error.movePlane"), decompose: { ...current.decompose, progress: null } } : current);
+      setNotice(t("status.splitMissed"));
+      return;
+    }
+    const report = decomposeReport(outcome.facts, outcome.seams, settings.mode === "bed" ? session.fitBed : null, session.connectors.kind);
+    const partIds = outcome.parts.map((shape) => shape.id);
+    const pieceCount = outcome.facts.filter((fact) => !fact.dowels).length;
+    commitShapes(
+      replaceInFolders(shapesRef.current, outcome.replacements),
+      partIds,
+      withClosedHolesNote(t(`decompose.status.done.${report.light}`, { tool: t(DECOMPOSE_NAME_KEY), count: pieceCount }), outcome.closedHoles),
+    );
+    splitRunRef.current += 1;
+    setSplitSession(null);
+    setDecomposeResult({
+      report,
+      partIds,
+      targetIds: session.targetIds,
+      settings,
+      connectors: session.connectors,
+      fitBed: session.fitBed,
+      fitMargin: session.fitMargin,
+      historyEntry: historyRef.current[historyIndexRef.current],
+    });
+  }, [commitShapes, splitFit, splitSession, splitTargetShapes]);
+
+  // Stop: the cut in the worker is called off and nothing is changed; the window stays at the third step.
+  const stopDecompose = useCallback(() => {
+    if (!splitSession?.decompose?.progress) return;
+    splitRunRef.current += 1;
+    splitAbortRef.current?.abort();
+    setSplitSession((current) => current?.decompose ? { ...current, busy: false, error: null, decompose: { ...current.decompose, progress: null } } : current);
+    setNotice(t("decompose.status.stopped"));
+  }, [splitSession]);
+
+  /*
+   * A step of Decompose's window. Going back from the release check takes the cut back - by undo, while the cut is still
+   * the newest step of the history - and opens the window again on the bodies it cut, with the settings it was made with.
+   */
+  const changeDecomposeStep = useCallback((step: DecomposeStep) => {
+    if (decomposeResult) {
+      if (step === "release") return;
+      if (historyRef.current[historyIndexRef.current] !== decomposeResult.historyEntry) {
+        setNotice(t("decompose.status.backChanged"));
+        return;
+      }
+      undo();
+      const targets = decomposeResult.targetIds.map((id) => shapesRef.current.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
+      const plane = modelSplitPlane(targets.flatMap((shape) => meshForShape(shape).vertices), "y");
+      if (targets.length !== decomposeResult.targetIds.length || !plane) {
+        setDecomposeResult(null);
+        return;
+      }
+      selectSetIds(decomposeResult.targetIds);
+      splitRunRef.current += 1;
+      setDecomposeResult(null);
+      setSplitSession({
+        targetIds: decomposeResult.targetIds,
+        axis: plane.axis,
+        rotation: plane.rotation,
+        position: plane.position,
+        pivot: plane.origin,
+        sourceFingerprint: projectShapesFingerprint(shapesRef.current),
+        busy: false,
+        error: null,
+        picking: false,
+        connectors: decomposeResult.connectors,
+        mode: "fit",
+        stretch: DEFAULT_STRETCH_LENGTH,
+        stretchFlipped: false,
+        stretchFill: "cut",
+        stretchPeriod: 0,
+        pieces: 2,
+        fitBed: decomposeResult.fitBed,
+        fitMargin: decomposeResult.fitMargin,
+        decompose: { step, settings: decomposeResult.settings, progress: null },
+      });
+      setNotice(t("decompose.status.backUndone"));
+      return;
+    }
+    setSplitSession((current) => current?.decompose && !current.busy ? { ...current, error: null, decompose: { ...current.decompose, step } } : current);
+  }, [decomposeResult, selectSetIds, undo]);
+
+  // The release check speaks of the pieces it made: once none of them is there any more (Undo, deleted), it closes.
+  useEffect(() => {
+    if (!decomposeResult) return;
+    const live = new Set(shapes.map((shape) => shape.id));
+    if (!decomposeResult.partIds.some((id) => live.has(id))) setDecomposeResult(null);
+  }, [decomposeResult, shapes]);
+
+  const changeDecomposeSettings = useCallback((patch: Parameters<typeof normalizeDecomposeSettings>[0]) => {
+    setSplitSession((current) => {
+      if (!current?.decompose || current.busy) return current;
+      const settings = normalizeDecomposeSettings(patch, current.decompose.settings);
+      decomposeSettingsRef.current = settings;
+      return { ...current, error: null, decompose: { ...current.decompose, settings } };
+    });
+  }, []);
 
   useEffect(() => {
     if (!splitSession) return;
@@ -11605,6 +11980,17 @@ export function LayerlingEditor({
    */
   /** The body hollowed without its open wall, for the settings in `key`: changing only the cells cuts it again. */
   const openWallClosedRef = useRef<{ key: string; shape: Promise<WorkplaneShape> } | null>(null);
+  // What these tools keep for quick changes while open (a hollowed body, the cable search's grid) goes when they close;
+  // keepHollowing reads the preview's body before it closes the tool (Antigravity round 31).
+  const shellToolOpen = shellTool !== null;
+  useEffect(() => {
+    if (shellToolOpen) return;
+    openWallClosedRef.current = null;
+    shellPreviewBuiltRef.current = null;
+  }, [shellToolOpen]);
+  useEffect(() => {
+    if (!cableToolOpen) cableGridRef.current = null;
+  }, [cableToolOpen]);
   const hollowedWithTool = useCallback((target: WorkplaneShape, tool: NonNullable<typeof shellTool>): Promise<WorkplaneShape> => {
     const { thickness, openings, edges } = tool;
     const stack = tool.stack ?? 0;
@@ -17690,18 +18076,24 @@ export function LayerlingEditor({
 
   const mcpSceneSnapshot = useCallback((includeRawShapes = false): LayerlingMcpSceneSummary & { rawShapes?: WorkplaneShape[] } => {
     const projectInfo = projectInfoRef.current;
-    const currentShapes = shapesRef.current;
+    // In the History view the state shown, with its build plates and without the live selection hidden behind it, as
+    // the exports, the analyses and the view read it (Antigravity round 31).
+    const view = historyViewStateRef.current;
+    const currentShapes = view ? view.shapes : shapesRef.current;
+    const workspace = view
+      ? { ...workspaceSettingsRef.current, plates: platesAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current.plates).plates }
+      : workspaceSettingsRef.current;
     return {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       notice: noticeRef.current || t("status.ready"),
-      selectedIds: selectedIdsRef.current,
+      selectedIds: view ? [] : selectedIdsRef.current,
       shapeCount: currentShapes.length,
-      workspace: workspaceSettingsRef.current,
+      workspace,
       snap: initialSnap ?? null,
       // With several build plates (#456) each object says which one it stands on, counted from 1.
-      shapes: buildPlateCount(workspaceSettingsRef.current) > 1
-        ? currentShapes.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspaceSettingsRef.current, shape) + 1 }))
+      shapes: buildPlateCount(workspace) > 1
+        ? currentShapes.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspace, shape) + 1 }))
         : currentShapes.map(mcpShapeSummary),
       // The innermost level, as before nesting existed; openGroups has every level, outermost first.
       openGroup: openGroupsRef.current.length ? mcpOpenGroupSummary(openGroupsRef.current.at(-1)!) : null,
@@ -18094,6 +18486,7 @@ export function LayerlingEditor({
         openView: openHistoryView,
         closeView: closeHistoryView,
         showState: setHistoryViewIndex,
+        goToState: goToHistoryState,
         busy: () => projectInteractionActiveRef.current,
         clearHistory,
         deleteSteps: deleteHistorySteps,
@@ -18113,7 +18506,7 @@ export function LayerlingEditor({
       if (command.action === "list_objects") {
         // sort "name" gives the object list's A to Z order: named shapes first, the rest as added (#1046).
         const order = isObjectListOrder(params.sort) ? params.sort : "added";
-        const listed = sortObjectList(currentShapes(), order, hasOwnShapeName, displayShapeName, getLanguage());
+        const listed = sortObjectList(viewedShapes(), order, hasOwnShapeName, displayShapeName, getLanguage());
         return { objects: listed.map(mcpShapeSummary) };
       }
 
@@ -20161,6 +20554,11 @@ export function LayerlingEditor({
           if (target.locked && params.locked !== false && ["x", "z", "rotation", "calibrate", "opacity", "name"].some((key) => params[key] !== undefined)) {
             throw new Error("The reference image is locked; pass locked: false to change it");
           }
+          // Its shape lock holds size and name: the commit would refuse the change, and the answer would report a
+          // calibration or name that never happened (Antigravity round 31).
+          if (holdsShapeLock(target) && (params.calibrate !== undefined || (typeof params.name === "string" && params.name.trim()))) {
+            throw new Error(t("status.shapeLockHeld", { name: displayShapeName(target) }));
+          }
           image = target;
           status = t("status.mcpReferenceImageChanged");
         }
@@ -21207,7 +21605,13 @@ export function LayerlingEditor({
         return { objects: parts.map(mcpShapeSummary) };
       }
 
-      if (command.action === "split_objects") {
+      // Decompose (decompose.ts) takes Split's targets, connectors and plate and plans its planes with its own settings.
+      if (command.action === "split_objects" || command.action === "decompose") {
+        const decomposing = command.action === "decompose";
+        if (decomposing) {
+          const foreign = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "fitPrinter", "stretch", "stretchFill", "stretchSide", "patternSpacing"].find((field) => params[field] !== undefined);
+          if (foreign) throw new Error(`${foreign} belongs to layerling_split_objects - decompose puts its planes itself`);
+        }
         const requestedIds = mcpObjectIds(params.ids);
         const ids = requestedIds.length > 0 ? requestedIds : selectedIdsRef.current;
         const targets = ids.map((id) => findShape(id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
@@ -21333,8 +21737,11 @@ export function LayerlingEditor({
         // To fit the printer (splitFit.ts), as the panel's Fit printer: the plate puts the planes, in X, Y and Z at once.
         if (params.fitPrinter !== undefined && typeof params.fitPrinter !== "boolean") throw new Error("fitPrinter must be true or false");
         const bedFields = ["bedWidth", "bedDepth", "bedHeight", "bedMargin"] as const;
-        if (params.fitPrinter !== true && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
-        if (params.fitPrinter === true) {
+        if (params.fitPrinter !== true && !decomposing && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
+        // Decompose's own settings: by build volume (evenly or on a grid) or into N pieces, axes as the panel names them.
+        const decomposeSettings = decomposing ? mcpDecomposeSettings(params) : null;
+        if (decomposeSettings?.mode === "count" && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with mode bed - into N pieces needs no plate");
+        if (params.fitPrinter === true || decomposeSettings) {
           const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch"].find((field) => params[field] !== undefined);
           if (clash) throw new Error(`fitPrinter puts the planes where the plate needs them - leave out ${clash}`);
           const badBedField = bedFields.find((field) => params[field] !== undefined && !(typeof params[field] === "number" && Number.isFinite(params[field])));
@@ -21360,8 +21767,11 @@ export function LayerlingEditor({
           };
           const margin = params.bedMargin !== undefined ? params.bedMargin as number : SPLIT_FIT_MARGIN_DEFAULT;
           const points = targets.flatMap((shape) => meshForShape(shape).vertices);
-          const plan = splitFitPlan(points, bed, margin, splitFitConnectorOverhang(connectors));
+          const plan = decomposeSettings
+            ? decomposePlan(points, decomposeSettings, bed, margin, splitFitConnectorOverhang(connectors))
+            : splitFitPlan(points, bed, margin, splitFitConnectorOverhang(connectors));
           if (!plan) throw new Error("The objects have no printable geometry to split");
+          if (plan.status === "fits" && decomposeSettings?.mode === "count") throw new Error("countX, countY and countZ are all 1 - there is nothing to cut");
           if (plan.status === "fits") throw new Error("The objects fit the plate as they are - there is nothing to cut");
           if (plan.status === "noRoom") throw new Error(`No room is left on the plate along ${splitAxisLabel(plan.axis)}: the margin and the connectors take all of it - lower bedMargin or choose shorter connectors`);
           if (plan.status === "tooMany") {
@@ -21376,6 +21786,57 @@ export function LayerlingEditor({
           const sourceProjectId = projectInfoRef.current.projectId;
           const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
           const asked = connectors.kind === "none" ? undefined : connectors;
+          const count = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.count ?? 1;
+          const positionsOf = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.positions ?? [];
+          if (decomposeSettings) {
+            const cut = await decomposeCut(targets, plan, asked, (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current), DECOMPOSE_LOOSE_PARTS);
+            if (cut.status === "stale") throw new Error("The scene changed while cutting; run the command again");
+            if (cut.status === "failed") throw new Error(t("split.error.failed", { name: cut.shape.name, detail: cut.error }));
+            if (cut.splitCount === 0) throw new Error("The planes do not cut through any of the objects");
+            const report = decomposeReport(cut.facts, cut.seams, decomposeSettings.mode === "bed" ? bed : null, connectors.kind);
+            const pieceCount = cut.facts.filter((fact) => !fact.dowels).length;
+            commitShapes(
+              replaceInFolders(currentShapes(), cut.replacements),
+              cut.parts.map((shape) => shape.id),
+              withClosedHolesNote(t(`decompose.status.done.${report.light}`, { tool: t(DECOMPOSE_NAME_KEY), count: pieceCount }), cut.closedHoles),
+            );
+            // Axes as in a slicer, as the tool takes them: y is the scene's z, z the scene's y (up).
+            const slicerAxis = (axis: AlignAxis) => (axis === "x" ? "x" : axis === "y" ? "z" : "y");
+            return {
+              decompose: true,
+              mode: decomposeSettings.mode,
+              ...(decomposeSettings.mode === "bed" ? {
+                distribution: decomposeSettings.distribution,
+                bed: { width: bed.width, ...(bed.round ? { round: true } : { depth: bed.depth }), height: bed.height, margin, printer: printer ? `${printer.vendor} ${printer.model}` : null },
+                connectorOverhang: splitFitConnectorOverhang(connectors),
+                ...(plan.turned ? { turned: true } : {}),
+                ...(plan.axes.some((entry) => (entry as DecomposeAxisPlan).uneven) ? { uneven: plan.axes.filter((entry) => (entry as DecomposeAxisPlan).uneven).map((entry) => slicerAxis(entry.axis)) } : {}),
+              } : {}),
+              grid: { x: count("x"), y: count("z"), z: count("y") },
+              pieces: pieceCount,
+              positions: { x: positionsOf("x"), y: positionsOf("z"), z: positionsOf("y") },
+              light: report.light,
+              parts: report.parts.map((part) => ({
+                id: part.id,
+                name: part.name,
+                light: part.light,
+                ...(part.size ? { size: { x: part.size.width, y: part.size.depth, z: part.size.height } } : {}),
+                ...(part.dowels ? { dowels: true } : {}),
+                ...(part.problems.length ? { problems: part.problems.map((key) => key.replace("decompose.problem.", "")) } : {}),
+              })),
+              seams: report.seams.map((seam) => ({
+                axis: slicerAxis(seam.axis),
+                position: seam.position,
+                light: seam.light,
+                ...(seam.tally ? { placed: seam.tally.placed, faces: seam.tally.faces, tooSmall: seam.tally.tooSmall, tooThin: seam.tally.tooThin } : {}),
+                ...(seam.problems.length ? { problems: seam.problems.map((key) => key.replace("decompose.problem.", "")) } : {}),
+              })),
+              splitIds: [...cut.replacements.keys()],
+              ...(cut.closedHoles ? { closedHoles: cut.closedHoles } : {}),
+              ...connectorAnswer(cut.connectors),
+              objects: cut.parts.map(mcpShapeSummary),
+            };
+          }
           const outcome = await splitShapesIntoGrid(targets, splitFitPlaneGroups(plan.planes, asked ? splitFitConnectorReach(asked) : 0), plan.axes, (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current));
           if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
           if (outcome.status === "failed") throw new Error(t("split.error.failed", { name: outcome.shape.name, detail: outcome.error }));
@@ -21386,8 +21847,6 @@ export function LayerlingEditor({
             parts.map((shape) => shape.id),
             splitFitNotice(parts, bed, withClosedHolesNote(t("status.splitFitDone", { count: parts.filter((part) => !part.hole).length }), outcome.closedHoles), connectors, outcome.connectors),
           );
-          const count = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.count ?? 1;
-          const positionsOf = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.positions ?? [];
           const overBed = splitFitPiecesOverBed(parts, bed);
           return {
             fitPrinter: true,
@@ -22915,7 +23374,13 @@ export function LayerlingEditor({
           const command = payload?.command;
           if (command) {
             try {
+              commitRefusalRef.current = null;
               const data = await executeMcpCommandRef.current?.(command);
+              // The editor refused the change on its way in (the History view was opened meanwhile, a shape lock):
+              // the command did not happen, whatever its handler built (Antigravity round 31).
+              const refused = commitRefusalRef.current;
+              commitRefusalRef.current = null;
+              if (refused) throw new Error(refused);
               submitResult(command.id, true, data);
             } catch (error) {
               submitResult(command.id, false, undefined, error instanceof Error ? localizedError(error.message) : String(error));
@@ -23202,7 +23667,8 @@ export function LayerlingEditor({
     // One build plate chosen in the export window (#456): its bodies, moved onto the first plate's spot.
     const plate = buildPlates.exportPlate;
     if (!hasSelection && typeof plate === "number" && buildPlates.count > 1) return { shapes: shapesOnPlateFrame(workspaceSettingsRef.current, shapes, plate), selection: false };
-    return { shapes: hasSelection ? selectedShapes : shapes, selection: hasSelection };
+    // A selection takes the loose holes that cut it along, and moves off a later plate onto the first (round 31, 37).
+    return hasSelection ? { shapes: selectionExportShapes(workspaceSettingsRef.current, selectedShapes, shapes), selection: true } : { shapes, selection: false };
   }, [buildPlates.count, buildPlates.exportPlate, hasSelection, selectedShapes, shapes]);
 
   /**
@@ -23499,7 +23965,8 @@ export function LayerlingEditor({
     setNotice(t("status.buildingDrawing"), true);
     try {
       const title = exportName.trim() || projectName;
-      const { drawing, hiddenNote } = await buildDrawing(source, shapes, title, info, printPaper);
+      // exportSource already has the loose holes that reach a selection, moved with it: no unmoved ones from the scene.
+      const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, title, info, printPaper);
       if (!drawing) {
         setNotice(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
         return;
@@ -23518,7 +23985,7 @@ export function LayerlingEditor({
     } finally {
       setDrawingExporting(false);
     }
-  }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName, shapes]);
+  }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName]);
 
   /**
    * The views the 2D export would draw now, without dimensions of one's own: the window that picks them draws on
@@ -23526,10 +23993,10 @@ export function LayerlingEditor({
    */
   const loadDrawingViews = useCallback(async () => {
     const source = exportSource();
-    const { drawing, hiddenNote } = await buildDrawing(source, shapes, projectName, { dimensions: [] });
+    const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, projectName, { dimensions: [] });
     if (!drawing) throw new Error(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
     return { views: drawing.views, selection: source.selection };
-  }, [buildDrawing, exportSource, projectName, shapes]);
+  }, [buildDrawing, exportSource, projectName]);
 
   const exportStepDesign = useCallback(async (exportName: string, destination: ExportDestination = "download") => {
     if (stepExporting) {
@@ -23729,7 +24196,9 @@ export function LayerlingEditor({
       /** A message about the save with the note on the history after it, as a sentence of its own. */
       const withTrimmedNote = (text: string) => (trimmedNote ? `${/[.!?。]$/.test(text) ? text : `${text}.`} ${trimmedNote}` : text);
       if (target === "shared" && onSaveSharedProject) {
-        setNotice(withTrimmedNote(await onSaveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView })), Boolean(trimmedNote));
+        // Only the selected objects are a new design of their own as well: never over this design's server file, and
+        // this design stays tied to its own (Antigravity round 31).
+        setNotice(withTrimmedNote(await onSaveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes) })), Boolean(trimmedNote));
       } else if (fileHandle) {
         // The file as it is on the disk stays as a backup before it is written over; a backup that fails does not
         // stop the save.
@@ -24626,6 +25095,15 @@ export function LayerlingEditor({
       else raiseSelectedRef.current(rise, false, alongShape);
     });
   });
+  // Repeats of a held arrow key in Split/Stretch move once a frame, by their sum (Discussion #2547).
+  const splitNudgeBatchRef = useRef<ReturnType<typeof createKeyRepeatBatch> | null>(null);
+  splitNudgeBatchRef.current ??= createKeyRepeatBatch(({ x: shownDelta }) => {
+    nudgeSplitByRef.current(shownDelta);
+  });
+  const splitSessionOpen = splitSession !== null;
+  useEffect(() => {
+    if (!splitSessionOpen) splitNudgeBatchRef.current?.cancel();
+  }, [splitSessionOpen]);
   // Alt stays with the editor, so the browser's menu does not take the focus mid-drag (#2302).
   useEffect(() => {
     window.addEventListener("keydown", keepAltFromBrowser);
@@ -24638,6 +25116,7 @@ export function LayerlingEditor({
   useEffect(() => {
     const flush = () => {
       keyRepeatBatchRef.current?.flush();
+      splitNudgeBatchRef.current?.flush();
       finishLiveRunRef.current();
     };
     window.addEventListener("keyup", flush);
@@ -24646,6 +25125,7 @@ export function LayerlingEditor({
       window.removeEventListener("keyup", flush);
       window.removeEventListener("blur", flush);
       keyRepeatBatchRef.current?.cancel();
+      splitNudgeBatchRef.current?.cancel();
     };
   }, []);
 
@@ -24721,6 +25201,14 @@ export function LayerlingEditor({
       }
 
       if (splitSession) {
+        if (!shortcut && !splitSession.busy && !splitSession.picking && splitSession.mode !== "fit" && !(splitSession.mode === "split" && splitSession.pieces > 2)) {
+          const direction = splitArrowDirection(event.key);
+          if (direction !== 0) {
+            event.preventDefault();
+            const step = keyboardNudgeStep(snapGridRef.current, event.shiftKey, keyboardNudgeCoarseFactor(workspaceSettingsRef.current), event.altKey);
+            splitNudgeBatchRef.current?.add({ x: direction * step, z: 0, rise: 0 }, event.repeat);
+          }
+        }
         return;
       }
 
@@ -25575,7 +26063,8 @@ export function LayerlingEditor({
         edgeModifierKind={edgeModifier?.kind ?? null}
         mirrorMode={mirrorMode}
         canSplit={canSplitSelection}
-        splitMode={Boolean(splitSession)}
+        splitMode={Boolean(splitSession && !splitSession.decompose)}
+        decomposeActive={Boolean(splitSession?.decompose || decomposeResult)}
         sketchActive={sketchActive}
         sketchOperation={sketchOperation}
         sketchTool={sketchTool}
@@ -25710,6 +26199,7 @@ export function LayerlingEditor({
         scalePercentActive={Boolean(scalePercentTool)}
         rotationPivotActive={pivotPickMode || Boolean(activeRotationPivot)}
         onSplit={toggleSplitMode}
+        onDecompose={toggleDecomposeMode}
         onPaste={() => void pasteShape()}
         onRedo={redo}
         onSnap={snapSelected}
@@ -26245,6 +26735,7 @@ export function LayerlingEditor({
           onOpenGroup={historyView.openPickedGroup}
           onBackOut={historyView.backOut}
           onIndexChange={(index) => setHistoryViewIndex(Math.min(Math.max(0, index), Math.max(0, history.length - 1)))}
+          onGoToState={() => goToHistoryState(historyViewState.index)}
           onExport={() => setTopPanel((current) => (current === "export" ? null : "export"))}
           onCreateProject={() => void createProjectFromHistoryState()}
           onDeleteHistory={clearHistory}
@@ -26399,6 +26890,8 @@ export function LayerlingEditor({
       {fontManagerOpen ? (
         <FontManagerPanel
           canApply={selectedShapes.some(takesCustomFont) || Boolean(selectedNameTag)}
+          // A font removed from the browser leaves the list unless a text of the design or of its undo steps uses it.
+          fontsInUse={() => customFontIdsUsed([shapesRef.current, ...historyRef.current.map((entry) => entry.shapes)])}
           loadRuntime={getManifoldRuntime}
           onUse={applyCustomFontToSelection}
           onNotice={(message) => setNotice(message)}
@@ -26868,7 +27361,57 @@ export function LayerlingEditor({
           }}
         />
       ) : null}
-      {splitSession && splitPlane ? (
+      {splitSession?.decompose || decomposeResult ? (
+        <DecomposePanel
+          step={splitSession?.decompose?.step ?? "release"}
+          targetCount={splitSession ? splitTargetShapes.length : decomposeResult?.targetIds.length ?? 0}
+          workspace={workspaceSettings}
+          busy={Boolean(splitSession?.busy)}
+          error={splitSession?.error ?? null}
+          settings={splitSession?.decompose?.settings ?? decomposeResult?.settings ?? DECOMPOSE_DEFAULTS}
+          bed={splitSession?.fitBed ?? decomposeResult!.fitBed}
+          bedSource={bedPrinter ? t("split.fitBedFromPrinter", { printer: `${bedPrinter.vendor} ${bedPrinter.model}` }) : t("split.fitBedFromWorkplane")}
+          margin={splitSession?.fitMargin ?? decomposeResult?.fitMargin ?? SPLIT_FIT_MARGIN_DEFAULT}
+          plan={splitSession ? splitFit : null}
+          overhang={splitFitConnectorOverhang(splitSession?.connectors ?? decomposeResult!.connectors)}
+          refusal={splitSession?.decompose ? decomposeRefusal(splitFit, splitSession.connectors, splitSession.decompose.settings) : null}
+          connectors={splitSession?.connectors ?? decomposeResult!.connectors}
+          connectorPreview={splitConnectorPreview}
+          progress={splitSession?.decompose?.progress ?? null}
+          report={decomposeResult?.report ?? null}
+          onStepChange={changeDecomposeStep}
+          onSettingsChange={changeDecomposeSettings}
+          onBedChange={(patch) => setSplitSession((current) => current && !current.busy ? {
+            ...current,
+            fitBed: {
+              ...current.fitBed,
+              ...(patch.width !== undefined ? { width: clampSplitFitBedSide(patch.width) } : {}),
+              ...(patch.depth !== undefined ? { depth: clampSplitFitBedSide(patch.depth) } : {}),
+              ...(patch.height !== undefined ? { height: clampSplitFitBedHeight(patch.height, current.fitBed.height) } : {}),
+            },
+            error: null,
+          } : current)}
+          onMarginChange={(margin) => setSplitSession((current) => current && !current.busy ? { ...current, fitMargin: clampSplitFitMargin(margin), error: null } : current)}
+          onConnectorsChange={changeSplitConnectors}
+          onCompute={() => void computeDecompose()}
+          onStop={stopDecompose}
+          onSelectParts={(ids) => {
+            const live = new Set(shapesRef.current.map((shape) => shape.id));
+            selectSetIds((ids ?? decomposeResult?.partIds ?? []).filter((id) => live.has(id)));
+          }}
+          onDownload={() => {
+            const live = new Set(shapesRef.current.map((shape) => shape.id));
+            selectSetIds((decomposeResult?.partIds ?? []).filter((id) => live.has(id)));
+            setTopPanel("export");
+          }}
+          onFinish={() => {
+            setDecomposeResult(null);
+            setNotice(t("decompose.status.closed", { tool: t(DECOMPOSE_NAME_KEY) }));
+          }}
+          onCancel={cancelDecompose}
+        />
+      ) : null}
+      {splitSession && !splitSession.decompose && splitPlane ? (
         <SplitPanel
           axis={splitSession.axis}
           rotation={splitSession.rotation}

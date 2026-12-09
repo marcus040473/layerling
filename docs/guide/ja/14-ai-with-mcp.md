@@ -133,6 +133,7 @@ AI は、あなたがエディターで操作するときと同じ仕組み・�
 | `layerling_loft_sketches` | 2 つのスケッチボディを、片方の輪郭からもう片方の輪郭へつながる 1 つのロフトにします（「スケッチ間のロフト」） |
 | `layerling_separate_parts` | シェイプを離れたパーツごとに、スケッチボディを輪郭ごとに 1 つずつのボディに分離します |
 | `layerling_split_objects` | ソリッドや穴を平面で 2 つに分割します |
+| `layerling_decompose` | プリンターに大きすぎる部品を、または N 個に分解し、コネクタとピース・継ぎ目ごとのチェックを付けます |
 | `layerling_list_edges` | オブジェクトの本物の CAD エッジを一覧で出します |
 | `layerling_apply_edge_treatment` | 選んだエッジに面取りやフィレットを付けます |
 | `layerling_change_edge_treatment` | ボディにすでに付いている面取りやフィレットの大きさを変えます。そのあとから付けた処理はやり直されます |

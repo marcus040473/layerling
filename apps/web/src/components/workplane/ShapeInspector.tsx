@@ -9,7 +9,7 @@ import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
-import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
+import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
 import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
@@ -310,6 +310,11 @@ import {
   MIN_SKADIS_RAIL_WIDTH,
   normalizeSkadisRailDepth,
   skadisPartWithoutHooks,
+  skadisJoinerLayout,
+  skadisJoinerPlate,
+  MIN_SKADIS_JOINER,
+  MIN_SKADIS_JOINER_PLATE,
+  DEFAULT_SKADIS_JOINER_PLATE,
   skadisRailSlots,
   MAX_OPEN_GRID_CELLS,
   T_CLIP_FLUSH_WIDTH,
@@ -862,6 +867,11 @@ type RangePropertyConfig = {
   /** The directions of the scene this size runs in ("width length"): the handles of those frame the row (Discussion #2245). */
   runs?: string;
   onChange: (value: number) => void;
+  /**
+   * Its own reset, set only while the value is the part's own: back to a value worked out by itself (a building part's
+   * automatic muntin width), which no typed number can give (Antigravity, round 31).
+   */
+  onReset?: () => void;
 };
 
 type TogglePropertyConfig = {
@@ -1368,7 +1378,11 @@ function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
     range("archPartHeight", t("archPart.height"), params.h, ARCH_PART_LIMITS.height, 0.5, t("archPart.sizeHint")),
     range("archPartRelief", t("archPart.relief"), params.relief, ARCH_PART_LIMITS.relief, 0.1),
     range("archPartPanes", text.panes || t("archPart.panes"), params.panes, ARCH_PART_LIMITS.panes, 1),
-    ...(archPartShowsBarWidth(model, params.panes) ? [range("archPartBarWidth", t("archPart.barWidth"), params.barWidth ?? archPartAutoBarWidth(params), [ARCH_PART_LIMITS.barWidth[0], archPartBarWidthMax(params)], 0.05, t("archPart.barWidthHint"))] : []),
+    // A width of its own goes back to the automatic one by its reset arrow: no typed value can give "automatic" (Antigravity, round 31).
+    ...(archPartShowsBarWidth(model, params.panes) ? [{
+      ...range("archPartBarWidth", t("archPart.barWidth"), params.barWidth ?? archPartAutoBarWidth(params), [ARCH_PART_LIMITS.barWidth[0], archPartBarWidthMax(params)], 0.05, t("archPart.barWidthHint")),
+      onReset: params.barWidth === undefined ? undefined : () => set({ archPartBarWidth: undefined }),
+    } as ShapePropertyConfig] : []),
     ...(offers.arch ? [range("archPartArch", t("archPart.arch"), params.arch, ARCH_PART_LIMITS.arch, 1)] : []),
     ...(offers.roof ? [range("archPartRoofAngle", t("archPart.roofAngle"), params.roofAngle, ARCH_PART_LIMITS.roofAngle, 1)] : []),
     ...(offers.text ? [{
@@ -1557,12 +1571,12 @@ const MOTIF_CHOICE = "motif:";
  */
 function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
   const part = normalizeSkadisPart(shape.skadisPart);
-  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap", tClip: "skadis.partTClip", tClipSeat: "skadis.partTClipSeat" };
+  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap", tClip: "skadis.partTClip", tClipSeat: "skadis.partTClipSeat", joiner: "skadis.partJoiner" };
   return {
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
-    hint: part === "tClipSeat" ? t("skadis.tClipSeatHint", { hole: T_CLIP_SEAT_HOLE }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : "skadis.fitsHint"),
+    hint: part === "tClipSeat" ? t("skadis.tClipSeatHint", { hole: T_CLIP_SEAT_HOLE }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : part === "joiner" ? "skadis.joinerHint" : "skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {
@@ -1575,7 +1589,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
         return;
       }
       const start = SKADIS_PART_START[next];
-      const nextDepth = skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
+      const nextDepth = next === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(shape.skadisBoard) : skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
       const holds = next === "bin" || next === "cup";
       onUpdate({
         skadisPart: next,
@@ -1586,7 +1600,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
         skadisWall: holds ? normalizeSkadisWall(shape.skadisWall) : undefined,
         skadisFloor: holds ? normalizeSkadisFloor(shape.skadisFloor, next) : undefined,
         skadisCornerRadius: next === "bin" || next === "board" ? normalizeSkadisCornerRadius(shape.skadisCornerRadius) : undefined,
-        skadisBoard: next === "board" ? normalizeSkadisBoard(shape.skadisBoard) : undefined,
+        skadisBoard: next === "board" || next === "joiner" ? normalizeSkadisBoard(shape.skadisBoard) : undefined,
         // The chamfer and the split are the Nordic Board's; no other part keeps them.
         skadisSlotChamfer: next === "board" ? shape.skadisSlotChamfer : undefined,
         skadisSplitBed: next === "board" ? shape.skadisSplitBed : undefined,
@@ -1654,10 +1668,10 @@ function skadisPartProperties(
     min: 0,
     max: MAX_SKADIS_CLEARANCE,
     step: 0.05,
-    hint: t(part === "board" ? "skadis.boardClearanceHint" : "skadis.clearanceHint"),
+    hint: t(part === "board" ? "skadis.boardClearanceHint" : part === "joiner" ? "skadis.joinerClearanceHint" : "skadis.clearanceHint"),
     onChange: (value) => {
       const next = normalizeSkadisClearance(value);
-      onUpdate(part === "board" ? { skadisClearance: next } : { skadisClearance: next, depth: skadisDepthForHolder(skadisHolderDepth(depth, clearance), next) });
+      onUpdate(part === "board" || part === "joiner" ? { skadisClearance: next } : { skadisClearance: next, depth: skadisDepthForHolder(skadisHolderDepth(depth, clearance), next) });
     },
   };
   const cornerRow = (hint: MessageKey): ShapePropertyConfig => ({
@@ -1778,6 +1792,50 @@ function skadisPartProperties(
         hint: t("skadis.railDepthHint", { min: MIN_SKADIS_RAIL_DEPTH }),
         onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth" }),
       },
+    ];
+  }
+
+  if (part === "joiner") {
+    // The joiner behind the seam of two boards: its size sets its pegs, the board's thickness their length.
+    const board = normalizeSkadisBoard(shape.skadisBoard);
+    const plate = skadisJoinerPlate(depth, board);
+    const layout = skadisJoinerLayout(width, shape.height, clearance);
+    return [
+      skadisPartChoice(shape, onUpdate),
+      {
+        id: "width",
+        label: t("prop.width"),
+        value: width,
+        min: MIN_SKADIS_JOINER,
+        max: 1000,
+        hint: t(layout.seam === "vertical" ? "skadis.joinerLayoutSideHint" : "skadis.joinerLayoutStackHint", { first: layout.first, second: layout.second }),
+        onChange: setWidth,
+      },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_JOINER, max: 1000, onChange: setHeight },
+      {
+        id: "skadisBoard",
+        label: t("prop.skadisBoard"),
+        value: board,
+        min: MIN_SKADIS_BOARD,
+        max: MAX_SKADIS_BOARD,
+        step: 0.1,
+        hint: t("skadis.joinerBoardHint"),
+        onChange: (value) => {
+          const next = normalizeSkadisBoard(value);
+          onUpdate({ skadisBoard: next, depth: plate + next });
+        },
+      },
+      {
+        id: "skadisJoinerPlate",
+        label: t("prop.skadisPlate"),
+        value: plate,
+        min: MIN_SKADIS_JOINER_PLATE,
+        max: 20,
+        step: 0.5,
+        hint: t("skadis.joinerPlateHint"),
+        onChange: (value) => onUpdate({ depth: board + Math.min(20, Math.max(MIN_SKADIS_JOINER_PLATE, value)) }, { resizeAxis: "depth" }),
+      },
+      clearanceRow,
     ];
   }
 
@@ -10100,12 +10158,14 @@ const SURFACE_SPACING_LABEL: Partial<Record<SurfaceTexturePattern, MessageKey>> 
   carbon: "inspector.surfaceSpacingCarbon",
   bark: "inspector.surfaceSpacingBark",
   grain: "inspector.surfaceSpacingGrain",
+  wrinkle: "inspector.surfaceSpacingWrinkle",
   topographic: "inspector.surfaceSpacingTopographic",
   image: "inspector.surfaceSpacingImage",
 };
 const SURFACE_COVERAGE_LABEL: Partial<Record<SurfaceTexturePattern, MessageKey>> = {
   cells: "inspector.surfaceCoverageCells",
   hammered: "inspector.surfaceCoverageHammered",
+  wrinkle: "inspector.surfaceCoverageWrinkle",
   topographic: "inspector.surfaceCoverageTopographic",
   knit: "inspector.surfaceCoverageKnit",
   rope: "inspector.surfaceCoverageRope",
@@ -10546,6 +10606,9 @@ export function SurfaceTextureCard({
   const capEdgeShown = !ringPattern && (settings.capEdge === "over" || settings.capEdge === "fold") ? "auto" : settings.capEdge;
   // Grain lies in space: no projection, no axis. An image's grey values are its profile and width.
   const grain = settings.pattern === "grain";
+  // Wrinkle paint lies in space as grain does, but keeps its profile and width.
+  const wrinkle = settings.pattern === "wrinkle";
+  const inSpace = grain || wrinkle;
   const image = settings.pattern === "image";
   const imageInput = useRef<HTMLInputElement>(null);
   const [imageError, setImageError] = useState("");
@@ -10966,10 +11029,10 @@ export function SurfaceTextureCard({
                       <p className="cylinder-wrap-hint">{t("inspector.surfaceTileHint")}</p>
                     </>
                   ) : null}
-                  {settings.pattern === "cells" || settings.pattern === "hammered" || settings.pattern === "topographic" || grain ? (
+                  {settings.pattern === "cells" || settings.pattern === "hammered" || settings.pattern === "topographic" || inSpace ? (
                     <>
                       {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [1, 999], 1, (seed) => set({ seed }))}
-                      <p className="cylinder-wrap-hint">{t(settings.pattern === "hammered" ? "inspector.surfaceHammeredHint" : settings.pattern === "topographic" ? "inspector.surfaceTopographicHint" : "inspector.surfaceSeedHint")}</p>
+                      <p className="cylinder-wrap-hint">{t(settings.pattern === "hammered" ? "inspector.surfaceHammeredHint" : settings.pattern === "topographic" ? "inspector.surfaceTopographicHint" : wrinkle ? "inspector.surfaceWrinkleHint" : "inspector.surfaceSeedHint")}</p>
                     </>
                   ) : null}
                 </>
@@ -11019,8 +11082,8 @@ export function SurfaceTextureCard({
                   {settings.crackGold ? range("surfaceCrackRecess", t("inspector.surfaceCrackRecess"), settings.crackRecess, SURFACE_TEXTURE_LIMITS.crackRecess, 0.05, (crackRecess) => set({ crackRecess })) : null}
                   {settings.crackGold ? <p className="cylinder-wrap-hint">{t("inspector.surfaceCrackGoldHint")}</p> : null}
                 </>
-              ) : placedHere ? null : grain ? (
-                <p className="cylinder-wrap-hint">{t("inspector.surfaceGrainHint")}</p>
+              ) : placedHere ? null : inSpace ? (
+                <p className="cylinder-wrap-hint">{t(wrinkle ? "inspector.surfaceWrinkleSpaceHint" : "inspector.surfaceGrainHint")}</p>
               ) : wood ? (
                 <p className="cylinder-wrap-hint">{t("inspector.surfaceWoodHint")}</p>
               ) : (
@@ -11036,7 +11099,7 @@ export function SurfaceTextureCard({
                 />
               )}
               {/* A board's pith runs along its longest side: only a log asks for its axis. */}
-              {!grain && !(wood && settings.woodCut !== "log") && (cracks || placedHere || wood || (settings.projection !== "allRound" && settings.projection !== "even")) ? (
+              {!inSpace && !(wood && settings.woodCut !== "log") && (cracks || placedHere || wood || (settings.projection !== "allRound" && settings.projection !== "even")) ? (
                 <SelectProperty
                   type="select"
                   label={t("inspector.surfaceAxis")}
@@ -11131,7 +11194,7 @@ export function SurfaceTextureCard({
               {placedHere ? null : (
                 <>
                   {/* Where the side meets a patterned top or bottom: sharp, the side's rows running over (ring patterns), a border. */}
-                  {settings.projection !== "allRound" && settings.projection !== "flat" && settings.projection !== "even" && !grain && !cracks && !wood && settings.pattern !== "text" ? (
+                  {settings.projection !== "allRound" && settings.projection !== "flat" && settings.projection !== "even" && !inSpace && !cracks && !wood && settings.pattern !== "text" ? (
                     <>
                       <SelectProperty
                         type="select"
@@ -11267,7 +11330,7 @@ export function SurfaceTextureCard({
                           />
                         </>
                       ) : null}
-                      {grain || cracks || bricks || tiles || timber || stones || wood || bark ? null : (
+                      {inSpace || cracks || bricks || tiles || timber || stones || wood || bark ? null : (
                         <>
                           {range("surfaceFaceTurn", t("inspector.surfaceFaceTurn"), settings.faceTurn, SURFACE_TEXTURE_LIMITS.faceTurn, 1, (faceTurn) => set({ faceTurn }))}
                           <p className="cylinder-wrap-hint">{t("inspector.surfaceFaceTurnHint")}</p>
@@ -11820,9 +11883,10 @@ function ShapePropertyRows({
       return <ToggleProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={onReset} />;
     }
     const differs = typeof fallback === "number" && Math.abs(fallback - property.value) > Math.max(1e-6, (property.step ?? 0.01) / 10);
-    const onReset = differs ? () => property.onChange(fallback as number) : undefined;
+    const ownReset = disabled || property.disabled ? undefined : property.onReset;
+    const onReset = ownReset ?? (differs ? () => property.onChange(fallback as number) : undefined);
     // A double click on the slider goes back to the default, also when the first click of it has just moved the value.
-    const onDefault = typeof fallback === "number" ? () => property.onChange(fallback) : undefined;
+    const onDefault = ownReset ?? (typeof fallback === "number" ? () => property.onChange(fallback) : undefined);
     return <RangeProperty {...property} key={property.id} workspace={workspace} disabled={disabled || property.disabled} onReset={onReset} onDefault={onDefault} formula={formulas?.[property.id]} onFormula={onFormula ? (text) => onFormula(property.id, text) : undefined} onInteractionActiveChange={onInteractionActiveChange} />;
   });
   // Toggles with a layout are pushed together, back to back, and drawn in one box of it.
@@ -11948,19 +12012,28 @@ export function SnapGridControl({
  * wieder frei, wenn das Feld verschwindet, waehrend es noch den Fokus hat.
  * Chrome meldet dann kein `blur` - die Sperre blieb stehen, und jede weitere
  * Aenderung wurde nur vorgemerkt, nie gespeichert (Diskussion #87).
+ *
+ * Holds the editor's interaction while a control of this row is in use. One row has several (the number field, the
+ * slider, the name to drag), each holding under its own name: the field's blur when the slider below it is pressed
+ * released the slider's hold in the middle of its drag, and every step became a change of its own (Antigravity,
+ * round 31). The editor hears only when the first takes hold and when the last lets go.
  */
 function useInteractionHold(onInteractionActiveChange?: (active: boolean) => void) {
-  const heldRef = useRef(false);
+  const heldRef = useRef(new Set<string>());
   const callbackRef = useRef(onInteractionActiveChange);
   callbackRef.current = onInteractionActiveChange;
   useEffect(() => () => {
-    if (!heldRef.current) return;
-    heldRef.current = false;
+    if (!heldRef.current.size) return;
+    heldRef.current.clear();
     callbackRef.current?.(false);
   }, []);
-  return useCallback((active: boolean) => {
-    heldRef.current = active;
-    callbackRef.current?.(active);
+  return useCallback((active: boolean, source = "field") => {
+    const held = heldRef.current;
+    const wasHeld = held.size > 0;
+    if (active) held.add(source);
+    else held.delete(source);
+    // A repeated hold or release by one control said nothing new before either: the editor only starts or ends once.
+    if (wasHeld !== held.size > 0) callbackRef.current?.(held.size > 0);
   }, []);
 }
 
@@ -12238,7 +12311,7 @@ export function RangeProperty({
     sliderReleaseTimerRef.current = window.setTimeout(() => { draggingSliderRef.current = false; }, 120);
   };
   // A cylinder's diameter and a cone's radii too (drucktipps3d forum: a cylinder of 198 mm was cut to 160).
-  const allowsAboveSliderMax = ["length", "width", "height", "diameter", "baseRadius", "topRadius", "outerDiameter", "innerDiameter", "starOuterSize", "starInnerSize", "crescentThickness", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "bentTubeSize", "bentTubeBendRadius", "coveRadius"].includes(id) || id.endsWith("Length") || id.endsWith("Width");
+  const allowsAboveSliderMax = allowsTypedAboveSliderMax(id);
   const isLength = propertyUsesLengthUnit(id);
   const accuracy = workspace.accuracy;
   // A position can be typed beyond the slider, on both sides (#425).
@@ -12281,7 +12354,9 @@ export function RangeProperty({
       holdInteraction(false);
       return;
     }
-    if (onPercent && draft.trim().endsWith("%") && RELATIVE_SIZE_PROPERTY_IDS.has(id)) {
+    // Only the sizes card of several parts hands `onPercent`; there every size field takes a share (Antigravity, round 31:
+    // "150%" in the wall of several tubes did nothing).
+    if (onPercent && draft.trim().endsWith("%")) {
       const percent = parseMeasurementInput(draft.trim().slice(0, -1).trim());
       if (Number.isFinite(percent) && percent > 0) onPercent(percent);
       setEditing(false);
@@ -12335,7 +12410,7 @@ export function RangeProperty({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (!scrub.moved) return;
     scrubbedRef.current = true;
-    holdInteraction(false);
+    holdInteraction(false, "scrub");
   };
   // Up and Down in the focused field do the same as the wheel: one step, Shift a larger one, Alt a finer one (#749, MartinShake).
   // In a size or position field Shift steps by the snap grid; with the grid off it stays ten steps.
@@ -12439,7 +12514,7 @@ export function RangeProperty({
             if (!scrub.moved) {
               if (Math.abs(dx) < SCRUB_START_PX) return;
               scrub.moved = true;
-              holdInteraction(true);
+              holdInteraction(true, "scrub");
             }
             const base = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
             const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
@@ -12523,21 +12598,29 @@ export function RangeProperty({
           step={controlStep}
           value={sliderValue}
           disabled={disabled}
-          onFocus={() => holdInteraction(true)}
-          onBlur={() => holdInteraction(false)}
+          onFocus={() => holdInteraction(true, "slider")}
+          onBlur={() => holdInteraction(false, "slider")}
           onPointerDown={() => {
             window.clearTimeout(sliderReleaseTimerRef.current);
             draggingSliderRef.current = true;
             sliderFromRef.current = controlValue;
-            holdInteraction(true);
+            holdInteraction(true, "slider");
+            // A button let go outside the slider never reaches it: the window hears it, so the slider's hold cannot stay.
+            const letGo = () => {
+              window.removeEventListener("pointerup", letGo, true);
+              window.removeEventListener("pointercancel", letGo, true);
+              holdInteraction(false, "slider");
+            };
+            window.addEventListener("pointerup", letGo, true);
+            window.addEventListener("pointercancel", letGo, true);
           }}
           onPointerUp={() => {
             endSliderDrag();
-            holdInteraction(false);
+            holdInteraction(false, "slider");
           }}
           onPointerCancel={() => {
             endSliderDrag();
-            holdInteraction(false);
+            holdInteraction(false, "slider");
           }}
           onChange={(event) => handleSliderChange(Number(event.currentTarget.value))}
           onDoubleClick={() => onDefault?.()}
