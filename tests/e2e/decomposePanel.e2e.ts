@@ -117,12 +117,26 @@ describe("Decompose's window", () => {
     expect(text(panel)).toContain("3 × 2 × 1 = 6 pieces");
   });
 
-  it("keeps Next and the later steps closed while it cannot cut", () => {
-    const { panel, calls } = mount({ refusal: "Nothing to cut." });
+  it("keeps Next and the later steps closed while there is nothing to cut", () => {
+    const { panel, calls } = mount({ plan: decomposePlan(corners(100, 60, 30), DECOMPOSE_DEFAULTS, plate, 5, 0), refusal: "Nothing to cut." });
     expect(primary(panel).disabled).toBe(true);
     expect(stepButtons(panel)[1].disabled).toBe(true);
     act(() => primary(panel).click());
     expect(calls.steps).toEqual([]);
+  });
+
+  it("lets a connector that does not suit the planes be changed in Connect, but not computed", () => {
+    // Cut in two directions with a dovetail chosen: the plan cuts, the connector does not go with it.
+    const crossed = mount({ plan: decomposePlan(corners(361, 361, 30), DECOMPOSE_DEFAULTS, plate, 5, 0), refusal: "A dovetail only goes with one direction." });
+    expect(primary(crossed.panel).disabled).toBe(false);
+    expect(stepButtons(crossed.panel)[1].disabled).toBe(false);
+    expect(stepButtons(crossed.panel)[2].disabled).toBe(true);
+    act(() => root?.unmount());
+    // A connector so long that it leaves no room on the plate: Connect is the way out, Compute stays closed.
+    const noRoom = mount({ step: "connect", plan: decomposePlan(corners(361, 60, 30), DECOMPOSE_DEFAULTS, { width: 30, depth: 30, height: 0 }, 5, 25), refusal: "No room left." });
+    expect(stepButtons(noRoom.panel)[1].disabled).toBe(false);
+    expect(stepButtons(noRoom.panel)[2].disabled).toBe(true);
+    expect(primary(noRoom.panel).disabled).toBe(true);
   });
 
   it("computes, shows the progress, and stops", () => {

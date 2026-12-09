@@ -266,6 +266,8 @@ function worst(lights: readonly DecomposeLight[]): DecomposeLight {
  */
 export function decomposeReport(parts: readonly DecomposePartFacts[], seams: readonly DecomposeSeamFacts[], bed: SplitFitBed | null, connectors: SplitConnectorKind): DecomposeReport {
   const partReports = parts.map((part): DecomposePartReport => {
+    // The loose dowels lie in a row beside the pieces and are printed laid out anew: they are listed, not checked.
+    if (part.dowels) return { ...part, fits: true, light: "green", problems: [] };
     const fits = !bed || part.size === null || splitFitPieceFits(part.size, bed);
     const problems: MessageKey[] = [];
     if (!fits) problems.push("decompose.problem.tooBig");
@@ -316,4 +318,38 @@ export function decomposeLooseName(name: string, index: number) {
 export function decomposeProgress(done: number, total: number) {
   if (!(total > 0)) return 0;
   return Math.min(1, Math.max(0, done / total));
+}
+
+/**
+ * Decompose's settings from the AI's parameters (layerling_decompose), checked against the ranges the window takes;
+ * an error names the parameter. Axes as in a slicer: countY and gridOffsetY are the scene's z, countZ and gridOffsetZ
+ * its height (y).
+ */
+export function decomposeSettingsFromParams(params: Record<string, unknown>): DecomposeSettings {
+  const mode = params.mode === undefined ? "bed" : params.mode;
+  if (mode !== "bed" && mode !== "count") throw new Error(mode === "colors" ? "mode colors is not ready yet - use bed or count" : "mode must be bed or count");
+  const distribution = params.distribution === undefined ? "even" : params.distribution;
+  if (distribution !== "even" && distribution !== "grid") throw new Error("distribution must be even or grid");
+  const countFields = ["countX", "countY", "countZ"] as const;
+  const gridFields = ["gridOffsetX", "gridOffsetY", "gridOffsetZ", "gridCenter"] as const;
+  if (mode === "bed" && countFields.some((field) => params[field] !== undefined)) throw new Error("countX, countY and countZ go with mode count");
+  if (mode === "count" && (params.distribution !== undefined || gridFields.some((field) => params[field] !== undefined))) throw new Error("distribution and the grid's settings go with mode bed");
+  if (distribution !== "grid" && gridFields.some((field) => params[field] !== undefined)) throw new Error("gridOffsetX, gridOffsetY, gridOffsetZ and gridCenter go with distribution grid");
+  for (const field of countFields) {
+    const value = params[field];
+    if (value !== undefined && !(typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_SPLIT_PIECES)) throw new Error(`${field} must be a whole number from 1 to ${MAX_SPLIT_PIECES}`);
+  }
+  for (const field of ["gridOffsetX", "gridOffsetY", "gridOffsetZ"] as const) {
+    const value = params[field];
+    if (value !== undefined && !(typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= DECOMPOSE_OFFSET_MAX)) throw new Error(`${field} must be a number of millimetres from -${DECOMPOSE_OFFSET_MAX} to ${DECOMPOSE_OFFSET_MAX}`);
+  }
+  if (params.gridCenter !== undefined && typeof params.gridCenter !== "boolean") throw new Error("gridCenter must be true or false");
+  const number = (field: string, fallback: number) => (params[field] as number | undefined) ?? fallback;
+  return normalizeDecomposeSettings({
+    mode,
+    distribution,
+    center: params.gridCenter === true,
+    counts: { x: number("countX", 1), y: number("countZ", 1), z: number("countY", 1) },
+    offset: { x: number("gridOffsetX", 0), y: number("gridOffsetZ", 0), z: number("gridOffsetY", 0) },
+  });
 }

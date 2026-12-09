@@ -124,7 +124,7 @@ import { WorkplaneViewport, type LayFlatPick, type ViewportToolMemory } from "./
 import { layFlatRotation } from "@/lib/layFlat";
 import type { SketchMeasurement, SketchPrimitive, SketchSelection, SketchTool } from "./SketchWorkspace";
 import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleShape, punchPlan } from "@/lib/punchTool";
-import { DECOMPOSE_DEFAULTS, DECOMPOSE_NAME_KEY, DECOMPOSE_OFFSET_MAX, type DecomposeAxisPlan, decomposePlan, decomposeReport, normalizeDecomposeSettings, type DecomposeReport, type DecomposeSettings, type DecomposeStep } from "@/lib/decompose";
+import { DECOMPOSE_DEFAULTS, DECOMPOSE_NAME_KEY, decomposeSettingsFromParams, type DecomposeAxisPlan, decomposePlan, decomposeReport, normalizeDecomposeSettings, type DecomposeReport, type DecomposeSettings, type DecomposeStep } from "@/lib/decompose";
 import { decomposeCut, type DecomposeLooseParts } from "@/lib/decomposeCut";
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS } from "./workplane/panelDefaults";
@@ -684,38 +684,6 @@ type DecomposeResult = {
 
 /** Decompose takes loose bodies apart as Separate parts does: a closed cavity stays with the shell round it. */
 const DECOMPOSE_LOOSE_PARTS: DecomposeLooseParts = { count: separablePartCount, separate: separateShapeParts };
-
-/**
- * Decompose's settings from the AI's parameters (layerling_decompose), checked against the ranges the window takes:
- * axes as in a slicer, so countY and gridOffsetY are the scene's z and countZ and gridOffsetZ its height.
- */
-function mcpDecomposeSettings(params: Record<string, unknown>): DecomposeSettings {
-  const mode = params.mode === undefined ? "bed" : params.mode;
-  if (mode !== "bed" && mode !== "count") throw new Error(mode === "colors" ? "mode colors is not ready yet - use bed or count" : "mode must be bed or count");
-  const distribution = params.distribution === undefined ? "even" : params.distribution;
-  if (distribution !== "even" && distribution !== "grid") throw new Error("distribution must be even or grid");
-  const countFields = ["countX", "countY", "countZ"] as const;
-  const gridFields = ["gridOffsetX", "gridOffsetY", "gridOffsetZ", "gridCenter"] as const;
-  if (mode === "bed" && countFields.some((field) => params[field] !== undefined)) throw new Error("countX, countY and countZ go with mode count");
-  if (mode === "count" && (params.distribution !== undefined || gridFields.some((field) => params[field] !== undefined))) throw new Error("distribution and the grid's settings go with mode bed");
-  if (distribution !== "grid" && gridFields.some((field) => params[field] !== undefined)) throw new Error("gridOffsetX, gridOffsetY, gridOffsetZ and gridCenter go with distribution grid");
-  for (const field of countFields) {
-    const value = params[field];
-    if (value !== undefined && !(typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_SPLIT_PIECES)) throw new Error(`${field} must be a whole number from 1 to ${MAX_SPLIT_PIECES}`);
-  }
-  for (const field of ["gridOffsetX", "gridOffsetY", "gridOffsetZ"] as const) {
-    const value = params[field];
-    if (value !== undefined && !(typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= DECOMPOSE_OFFSET_MAX)) throw new Error(`${field} must be a number of millimetres from -${DECOMPOSE_OFFSET_MAX} to ${DECOMPOSE_OFFSET_MAX}`);
-  }
-  if (params.gridCenter !== undefined && typeof params.gridCenter !== "boolean") throw new Error("gridCenter must be true or false");
-  return normalizeDecomposeSettings({
-    mode,
-    distribution,
-    center: params.gridCenter === true,
-    counts: { x: (params.countX as number | undefined) ?? 1, y: (params.countZ as number | undefined) ?? 1, z: (params.countY as number | undefined) ?? 1 },
-    offset: { x: (params.gridOffsetX as number | undefined) ?? 0, y: (params.gridOffsetZ as number | undefined) ?? 0, z: (params.gridOffsetY as number | undefined) ?? 0 },
-  });
-}
 
 /** Why Decompose cannot cut as set (decompose.ts), or null: Fit printer's reasons, and into N pieces with one in each direction. */
 function decomposeRefusal(plan: SplitFitPlan | null, connectors: Pick<SplitConnectorOptions, "kind">, settings: DecomposeSettings): string | null {
@@ -21739,7 +21707,7 @@ export function LayerlingEditor({
         const bedFields = ["bedWidth", "bedDepth", "bedHeight", "bedMargin"] as const;
         if (params.fitPrinter !== true && !decomposing && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
         // Decompose's own settings: by build volume (evenly or on a grid) or into N pieces, axes as the panel names them.
-        const decomposeSettings = decomposing ? mcpDecomposeSettings(params) : null;
+        const decomposeSettings = decomposing ? decomposeSettingsFromParams(params) : null;
         if (decomposeSettings?.mode === "count" && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with mode bed - into N pieces needs no plate");
         if (params.fitPrinter === true || decomposeSettings) {
           const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch"].find((field) => params[field] !== undefined);
