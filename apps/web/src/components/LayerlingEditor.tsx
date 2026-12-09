@@ -9642,6 +9642,13 @@ export function LayerlingEditor({
     setSplitSession((current) => current?.decompose && !current.busy ? { ...current, error: null, decompose: { ...current.decompose, step } } : current);
   }, [decomposeResult, selectSetIds, undo]);
 
+  // The release check speaks of the pieces it made: once none of them is there any more (Undo, deleted), it closes.
+  useEffect(() => {
+    if (!decomposeResult) return;
+    const live = new Set(shapes.map((shape) => shape.id));
+    if (!decomposeResult.partIds.some((id) => live.has(id))) setDecomposeResult(null);
+  }, [decomposeResult, shapes]);
+
   const changeDecomposeSettings = useCallback((patch: Parameters<typeof normalizeDecomposeSettings>[0]) => {
     setSplitSession((current) => {
       if (!current?.decompose || current.busy) return current;
