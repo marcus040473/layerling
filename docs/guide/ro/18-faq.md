@@ -338,6 +338,8 @@ Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 
 Grupul sau pachetul este blocat, ori forma sa este blocată (lacătul sau scutul din partea de sus a setărilor este aprins, iar lângă mânere apare un lacăt). Deblochează-l cu [[Ctrl]]+[[L]] (sau [[Ctrl]]+[[Shift]]+[[L]] pentru blocarea formei), ori fă clic pe lacăt sau scut în setări sau în lista de obiecte; apoi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) și {{ui:inspector.separateParts}} funcționează din nou.
 
+Dacă împărțirea, scalarea sau editarea unui grup este refuzată cu un mesaj care indică numele unei piese din interior, acea piesă are forma blocată (scutul ei apare când extinzi grupul în lista de obiecte). Selectează grupul și apasă [[Ctrl]]+[[Shift]]+[[L]] ori fă clic pe scutul său pentru a debloca dintr-odată grupul și toate piesele cu forma blocată din interior.
+
 Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 
 ### Cum schimb o piesă din interiorul unui grup?
@@ -435,8 +437,20 @@ Dacă vrei să sprijini proiectul, o [mică donație](support:) ajută la costur
 
 Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
 
+### Pot folosi layerling cu o clasă de elevi?
+
+Da. Pe layerling.com sau instalat ca aplicație offline, o clasă pornește fără conturi și fără autentificare; {{ui:workspace.simpleMode}} (`?mode=simple`) restrânge bara de instrumente pentru elevii mai mici, {{ui:workspace.classicLook}} reproduce grila și iluminarea din Tinkercad, iar fișierele `.lyl` de pornire pot conține [note](chapter:measuring-and-notes#notes) pas cu pas și [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Dacă găzduiești layerling pe cont propriu într-o rețea școlară sau pe un server în cloud, `LAYERLING_SHARED_PROJECTS_DIR` împreună cu `LAYERLING_NEW_DESIGNS_ON_SERVER=always` păstrează toate proiectele pe server, elevii pot deschide șabloane prin {{ui:dashboard.openCopy}}, iar `LAYERLING_USER_HEADER` în spatele Basic Auth sau al unui SSO școlar izolează fiecare elev în `.users/<user>/` pe server.
+
+Mai mult: [Folosirea layerling în școli și la clasă](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Cum raportez o eroare sau cer o funcție?
 
 {{ui:editor.bugReport}} din subsol salvează un ZIP cu proiectul și un scurt text despre versiune și browser; nu conține nimic personal. Atașează-l pe forum sau în discuțiile de pe GitHub. Întrebările și dorințele sunt binevenite în ambele locuri.
 
 Mai mult: [Raportarea unei erori](chapter:files-and-saving#reporting-a-bug) și [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)
+
+### De unde pot descărca logoul layerling?
+
+Simbolul, logoul cu nume pentru fundaluri deschise și închise și pictograma aplicației sunt disponibile ca SVG, PNG transparent și într-o singură arhivă ZIP pe [pagina cu logouri](/logos.html?lang=ro). Le poți folosi în videoclipuri, tutoriale, articole sau postări pe forumuri despre layerling.
+
+Mai mult: [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)

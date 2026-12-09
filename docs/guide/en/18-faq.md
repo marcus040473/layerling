@@ -332,6 +332,8 @@ More: [Grouping](chapter:solids-and-holes#grouping)
 
 The group or bundle is locked, or its shape is locked (the padlock or shield at the top of its settings is lit, and a padlock sits beside the handles). Unlock it with [[Ctrl]]+[[L]] (or [[Ctrl]]+[[Shift]]+[[L]] for the shape lock), or click the padlock or shield in its settings or in the object list; then {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) and {{ui:inspector.separateParts}} work again.
 
+If splitting, scaling or editing a group is refused with a message naming a part inside it, that part has its shape locked (its shield shows when you expand the group in the object list). Select the group and press [[Ctrl]]+[[Shift]]+[[L]] or click its shield to unlock the group and every shape-locked part inside it at once.
+
 More: [Grouping](chapter:solids-and-holes#grouping)
 
 ### How do I change one part inside a group?
@@ -435,8 +437,20 @@ If you would like to support the project, a [small donation](support:) helps wit
 
 More: [Running it yourself](chapter:offline-and-install#running-it-yourself)
 
+### Can I use layerling with a school class?
+
+Yes. On layerling.com or installed as an offline app, a class starts without accounts or sign-in; {{ui:workspace.simpleMode}} (`?mode=simple`) narrows the toolbar for younger students, {{ui:workspace.classicLook}} matches Tinkercad's grid and lighting, and starter `.lyl` files can carry step-by-step [notes](chapter:measuring-and-notes#notes) and [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). If you self-host layerling on a school network or cloud server, `LAYERLING_SHARED_PROJECTS_DIR` with `LAYERLING_NEW_DESIGNS_ON_SERVER=always` keeps all designs on the server, students can open templates via {{ui:dashboard.openCopy}}, and `LAYERLING_USER_HEADER` behind Basic Auth or school SSO isolates each student into `.users/<user>/` on the server.
+
+More: [Using layerling in schools and classes](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### How do I report a bug or ask for something?
 
 {{ui:editor.bugReport}} in the footer saves a ZIP with the design and a short text about version and browser; nothing personal is in it. Attach it in the forum or in the discussions on GitHub. Questions and wishes are welcome in both.
 
 More: [Reporting a bug](chapter:files-and-saving#reporting-a-bug) and [Help and feedback](chapter:offline-and-install#help-and-feedback)
+
+### Where can I download the layerling logo?
+
+The icon mark, the wordmark for light and dark backgrounds and the app icon are available as SVG, transparent PNG and a single ZIP archive on the [Logos page](/logos.html?lang=en). You are welcome to use them in videos, tutorials, articles or forum posts referring to layerling.
+
+More: [Help and feedback](chapter:offline-and-install#help-and-feedback)

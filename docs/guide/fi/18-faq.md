@@ -338,6 +338,8 @@ Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
 
 Ryhmä tai nippu on lukittu, tai sen muoto on lukittu (asetusten yläreunan lukko tai kilpi palaa, ja kahvojen vieressä näkyy lukko). Avaa lukitus painamalla [[Ctrl]]+[[L]] (tai [[Ctrl]]+[[Shift]]+[[L]] muotolukolle) tai napsauttamalla lukkoa tai kilpeä asetuksissa tai kohdeluettelossa; sen jälkeen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ja {{ui:inspector.separateParts}} toimivat taas.
 
+Jos ryhmän jakaminen, skaalaaminen tai muokkaaminen estetään ja ilmoitus mainitsee sen sisällä olevan osan nimen, kyseisen osan muoto on lukittu (sen kilpi näkyy, kun avaat ryhmän kohdeluettelossa). Valitse ryhmä ja paina [[Ctrl]]+[[Shift]]+[[L]] tai napsauta sen kilpeä avataksesi ryhmän ja kaikki sen sisällä olevat muotolukitut osat kerralla.
+
 Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
 
 ### Miten muokkaan yhtä osaa ryhmän sisällä?
@@ -435,8 +437,20 @@ Jos haluat tukea projektia, [pieni lahjoitus](support:) auttaa kattamaan palveli
 
 Lisätietoja: [Ajaminen omalla koneella tai palvelimella](chapter:offline-and-install#running-it-yourself)
 
+### Voinko käyttää layerlingiä koululuokan kanssa?
+
+Kyllä. Osoitteessa layerling.com tai offline-sovellukseksi asennettuna luokka pääsee alkuun ilman käyttäjätilejä tai kirjautumista; tila {{ui:workspace.simpleMode}} (`?mode=simple`) karsii työkaluriviä nuoremmille oppilaille, asetus {{ui:workspace.classicLook}} vastaa Tinkercadin ruudukkoa ja valaistusta, ja aloitusmalleina jaettavat `.lyl`-tiedostot voivat sisältää vaiheittaiset [muistiinpanot](chapter:measuring-and-notes#notes) sekä [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Jos ylläpidät layerlingiä itse koulun verkossa tai pilvipalvelimella, `LAYERLING_SHARED_PROJECTS_DIR` yhdessä asetuksen `LAYERLING_NEW_DESIGNS_ON_SERVER=always` kanssa pitää kaikki suunnitelmat palvelimella, oppilaat voivat avata mallipohjia toiminnolla {{ui:dashboard.openCopy}}, ja `LAYERLING_USER_HEADER` Basic Auth -tunnistuksen tai koulun kertakirjautumisen takana eristää kunkin oppilaan omaan `.users/<user>/`-kansioonsa palvelimella.
+
+Lisätietoja: [layerlingin käyttö kouluissa ja oppitunneilla](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Miten ilmoitan virheestä tai esitän toiveen?
 
 Alatunnisteen toiminto {{ui:editor.bugReport}} tallentaa ZIP-tiedoston, joka sisältää suunnitelman sekä lyhyen tekstin versiosta ja selaimesta; mitään henkilökohtaista ei ole mukana. Liitä se viestiin foorumilla tai GitHub-keskusteluissa. Kysymykset ja toiveet ovat tervetulleita molemmissa.
 
 Lisätietoja: [Virheestä ilmoittaminen](chapter:files-and-saving#reporting-a-bug) ja [Ohje ja palaute](chapter:offline-and-install#help-and-feedback)
+
+### Mistä voin ladata layerling-logon?
+
+Kuvamerkki, sanamerkki vaalealle ja tummalle taustalle sekä sovelluskuvake ovat saatavilla [logosivulla](/logos.html?lang=fi) SVG-tiedostoina, läpinäkyvinä PNG-kuvina ja yhtenä ZIP-pakettina. Voit käyttää niitä vapaasti layerlingistä kertovissa videoissa, ohjeissa, artikkeleissa ja foorumiviesteissä.
+
+Lisätietoja: [Ohje ja palaute](chapter:offline-and-install#help-and-feedback)

@@ -332,6 +332,8 @@ Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
 Die Gruppe oder das Bündel ist gesperrt oder die Form ist gesperrt (das Schloss oder der Schild oben in den Einstellungen leuchtet, und neben den Griffen sitzt ein Schloss). Entsperre sie mit [[Ctrl]]+[[L]] (oder [[Ctrl]]+[[Shift]]+[[L]] für die Formsperre) oder über das Schloss oder den Schild in den Einstellungen oder in der Objektliste; danach gehen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) und {{ui:inspector.separateParts}} wieder.
 
+Wird Teilen, Skalieren oder Bearbeiten einer Gruppe mit einer Meldung abgelehnt, die ein Teil darin nennt, ist die Form dieses Teils gesperrt (sein Schild erscheint beim Aufklappen der Gruppe in der Objektliste). Wähle die Gruppe aus und drücke [[Ctrl]]+[[Shift]]+[[L]] oder klicke auf ihr Schild, um die Gruppe und alle formgesperrten Teile darin auf einmal zu entsperren.
+
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
 ### Wie ändere ich ein einzelnes Teil in einer Gruppe?
@@ -435,8 +437,20 @@ Wenn du das Projekt unterstützen möchtest: Eine [kleine Spende](support:) hilf
 
 Mehr dazu: [Selbst betreiben](chapter:offline-und-installieren#selbst-betreiben)
 
+### Kann ich layerling mit einer Schulklasse nutzen?
+
+Ja. Auf layerling.com oder als installierte Offline-App legt eine Klasse ohne Konten und Anmeldung sofort los; {{ui:workspace.simpleMode}} (`?mode=simple`) reduziert die Leiste für jüngere Klassen, {{ui:workspace.classicLook}} übernimmt Raster und Beleuchtung wie in Tinkercad, und halbfertige `.lyl`-Vorlagen können [Notizen](chapter:messen-und-notizen#notizen) und [{{ui:editor.attachments}}](chapter:dateien-und-speichern#anhaenge) mit Aufgabenstellungen enthalten. Auf einem eigenen Schul- oder Cloud-Server legt `LAYERLING_SHARED_PROJECTS_DIR` zusammen mit `LAYERLING_NEW_DESIGNS_ON_SERVER=always` alle Entwürfe zentral ab, Vorlagen öffnen Schülerinnen und Schüler über {{ui:dashboard.openCopy}}, und `LAYERLING_USER_HEADER` hinter Basic Auth oder Schul-SSO trennt die Entwürfe pro Anmeldung in `.users/<Benutzer>/`.
+
+Mehr dazu: [layerling in Schule und Unterricht](chapter:offline-und-installieren#layerling-in-schule-und-unterricht)
+
 ### Wie melde ich einen Fehler oder wünsche mir etwas?
 
 {{ui:editor.bugReport}} in der Fußzeile speichert eine ZIP-Datei mit dem Entwurf und einem kurzen Text zu Version und Browser; Persönliches steht nicht darin. Hänge sie im Forum oder in den Diskussionen auf GitHub an. Fragen und Wünsche sind an beiden Orten willkommen.
 
 Mehr dazu: [Einen Fehler melden](chapter:dateien-und-speichern#einen-fehler-melden) und [Hilfe und Rückmeldung](chapter:offline-und-installieren#hilfe-und-rueckmeldung)
+
+### Wo kann ich das layerling-Logo herunterladen?
+
+Die Bildmarke, die Wortmarke für helle und dunkle Hintergründe sowie das App-Symbol gibt es als SVG, transparentes PNG und als Komplettpaket (ZIP) auf der [Logo-Seite](/logos.html?lang=de). Du kannst sie gerne in Videos, Anleitungen, Artikeln oder Forenbeiträgen zu layerling verwenden.
+
+Mehr dazu: [Hilfe und Rückmeldung](chapter:offline-und-installieren#hilfe-und-rueckmeldung)

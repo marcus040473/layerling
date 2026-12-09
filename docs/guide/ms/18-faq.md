@@ -332,6 +332,8 @@ Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
 
 Kumpulan atau berkas itu dikunci, atau bentuknya dikunci (mangga atau perisai di bahagian atas tetapannya menyala, dan mangga kelihatan di sebelah pemegang). Buka kuncinya dengan [[Ctrl]]+[[L]] (atau [[Ctrl]]+[[Shift]]+[[L]] untuk kunci bentuk), atau klik mangga atau perisai dalam tetapan atau senarai objek; selepas itu {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) dan {{ui:inspector.separateParts}} berfungsi semula.
 
+Jika pembahagian, penskalaan atau penyuntingan kumpulan ditolak dengan mesej yang menamakan bahagian di dalamnya, bahagian itu dikunci bentuknya (perisainya kelihatan apabila anda mengembangkan kumpulan dalam senarai objek). Pilih kumpulan dan tekan [[Ctrl]]+[[Shift]]+[[L]] atau klik perisainya untuk membuka kunci kumpulan dan semua bahagian terkunci bentuk di dalamnya sekaligus.
+
 Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
 
 ### Bagaimanakah cara mengubah satu bahagian di dalam kumpulan?
@@ -435,8 +437,20 @@ Jika anda ingin menyokong projek ini, [sumbangan kecil](support:) membantu menam
 
 Lagi: [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
 
+### Bolehkah saya menggunakan layerling bersama kelas sekolah?
+
+Ya. Di layerling.com atau dipasang sebagai aplikasi luar talian, sesebuah kelas boleh bermula tanpa akaun atau daftar masuk; {{ui:workspace.simpleMode}} (`?mode=simple`) mengecilkan bar alat untuk pelajar yang lebih muda, {{ui:workspace.classicLook}} menyamai grid dan pencahayaan Tinkercad, manakala fail `.lyl` permulaan boleh membawa [nota](chapter:measuring-and-notes#notes) langkah demi langkah serta [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Jika anda mengehos sendiri layerling pada rangkaian sekolah atau pelayan awan, `LAYERLING_SHARED_PROJECTS_DIR` bersama `LAYERLING_NEW_DESIGNS_ON_SERVER=always` menyimpan semua reka bentuk pada pelayan, pelajar boleh membuka templat melalui {{ui:dashboard.openCopy}}, dan `LAYERLING_USER_HEADER` di belakang Basic Auth atau SSO sekolah mengasingkan setiap pelajar ke dalam `.users/<user>/` pada pelayan.
+
+Lagi: [Menggunakan layerling di sekolah dan bilik darjah](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Bagaimanakah cara melaporkan pepijat atau membuat permintaan?
 
 {{ui:editor.bugReport}} di bahagian footer menyimpan fail ZIP bersama reka bentuk serta teks ringkas mengenai versi dan pelayar; tiada maklumat peribadi di dalamnya. Lampirkannya di forum atau dalam perbincangan di GitHub. Soalan dan cadangan amat dialu-alukan di kedua-duanya.
 
 Lagi: [Melaporkan pepijat](chapter:files-and-saving#reporting-a-bug) dan [Bantuan dan maklum balas](chapter:offline-and-install#help-and-feedback)
+
+### Di manakah saya boleh memuat turun logo layerling?
+
+Tanda ikon, tanda nama untuk latar cerah dan gelap serta ikon aplikasi tersedia sebagai SVG, PNG lutsinar dan satu arkib ZIP di [halaman logo](/logos.html?lang=ms). Anda dialu-alukan menggunakannya dalam video, tutorial, artikel atau hantaran forum tentang layerling.
+
+Lagi: [Bantuan dan maklum balas](chapter:offline-and-install#help-and-feedback)

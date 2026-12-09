@@ -338,6 +338,8 @@ Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
 Il gruppo o il fascio è bloccato, oppure è bloccata la sua forma (il lucchetto o lo scudo in alto nelle impostazioni è acceso e vicino alle maniglie compare un lucchetto). Sbloccalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Shift]]+[[L]] per il blocco della forma), oppure fai clic sul lucchetto o sullo scudo nelle impostazioni o nell'elenco oggetti; poi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} funzionano di nuovo.
 
+Se dividere, scalare o modificare un gruppo viene rifiutato con un messaggio che indica il nome di una parte interna, quella parte ha la forma bloccata (il suo scudo compare aprendo il gruppo nella lista oggetti). Seleziona il gruppo e premi [[Ctrl]]+[[Shift]]+[[L]] oppure clicca sul suo scudo per sbloccare in una sola volta il gruppo e tutte le parti bloccate al suo interno.
+
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
 ### Come modifico una parte all’interno di un gruppo?
@@ -435,8 +437,20 @@ Se vuoi sostenere il progetto, una [piccola donazione](support:) aiuta con i cos
 
 Per saperne di più: [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
 
+### Posso usare layerling con una classe a scuola?
+
+Sì. Su layerling.com o installato come app offline, una classe inizia subito senza account né accesso; {{ui:workspace.simpleMode}} (`?mode=simple`) riduce la barra degli strumenti per gli studenti più giovani, {{ui:workspace.classicLook}} riprende la griglia e l’illuminazione di Tinkercad, e i file `.lyl` iniziali possono includere [note](chapter:measuring-and-notes#notes) passo dopo passo e [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Se ospiti layerling sulla rete della scuola o su un server cloud, `LAYERLING_SHARED_PROJECTS_DIR` insieme a `LAYERLING_NEW_DESIGNS_ON_SERVER=always` conserva tutti i progetti sul server, gli studenti possono aprire i modelli con {{ui:dashboard.openCopy}} e `LAYERLING_USER_HEADER` dietro Basic Auth o l’SSO scolastico isola ciascuno studente in `.users/<user>/` sul server.
+
+Per saperne di più: [Usare layerling a scuola e in classe](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Come segnalo un problema o chiedo qualcosa?
 
 {{ui:editor.bugReport}}, nella barra in basso, salva uno ZIP con il progetto e un breve testo su versione e browser; non contiene nulla di personale. Allegalo nel forum o nelle discussioni su GitHub. Domande e richieste sono benvenute in entrambi i posti.
 
 Per saperne di più: [Segnalare un problema](chapter:files-and-saving#segnalare-un-problema) e [Aiuto e commenti](chapter:offline-and-install#aiuto-e-commenti)
+
+### Dove posso scaricare il logo di layerling?
+
+Il simbolo, il logo con il nome per sfondi chiari e scuri e l’icona dell’app sono disponibili come SVG, PNG trasparente e in un unico archivio ZIP nella [pagina dei loghi](/logos.html?lang=it). Puoi usarli in video, tutorial, articoli o messaggi nei forum che parlano di layerling.
+
+Per saperne di più: [Aiuto e commenti](chapter:offline-and-install#aiuto-e-commenti)

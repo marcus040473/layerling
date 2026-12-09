@@ -338,6 +338,8 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 該群組或組合包已鎖定，或其形狀已鎖定（設定頂端的鎖頭或盾牌圖示亮起，控點旁也會顯示鎖頭）。按 [[Ctrl]]+[[L]]（形狀鎖定則按 [[Ctrl]]+[[Shift]]+[[L]]）解鎖，或在設定或物件清單中點擊鎖頭或盾牌圖示；之後 {{ui:editor.tool.ungroup}}（[[Ctrl]]+[[Shift]]+[[G]]）和 {{ui:inspector.separateParts}} 就會恢復可用。
 
+如果分割、縮放或編輯群組時被拒絕，且提示中提到群組內某個零件的名稱，表示該零件已鎖定形狀（在物件清單中展開群組即可看到它的盾牌圖示）。選取該群組並按 [[Ctrl]]+[[Shift]]+[[L]] 或點擊其盾牌圖示，即可一次解鎖該群組及其內部所有鎖定形狀的零件。
+
 更多：[群組](chapter:solids-and-holes#grouping)
 
 ### 怎樣修改群組裡的某一個零件？
@@ -435,8 +437,20 @@ layerling 是採用 AGPL-3.0 授權的自由軟體，不需要帳號。這項授
 
 更多：[自行執行](chapter:offline-and-install#running-it-yourself)
 
+### 我可以在學校班級中使用 layerling 嗎？
+
+可以。在 layerling.com 上或安裝為離線應用程式後，班級不需帳號或登入即可開始；{{ui:workspace.simpleMode}}（`?mode=simple`）會為低年級學生精簡工具列，{{ui:workspace.classicLook}} 與 Tinkercad 的網格及打光一致，而起始 `.lyl` 檔案可以攜帶逐步[備註](chapter:measuring-and-notes#notes)與[{{ui:editor.attachments}}](chapter:files-and-saving#attachments)。若你在校園網路或雲端伺服器上自行架設 layerling，`LAYERLING_SHARED_PROJECTS_DIR` 搭配 `LAYERLING_NEW_DESIGNS_ON_SERVER=always` 會把所有設計儲存在伺服器上，學生可透過 {{ui:dashboard.openCopy}} 開啟範本，而位於 Basic Auth 或學校 SSO 後方的 `LAYERLING_USER_HEADER` 則會把每位學生隔離到伺服器上的 `.users/<user>/` 資料夾中。
+
+更多：[在學校與課堂中使用 layerling](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### 怎樣回報錯誤或提出需求？
 
 頁尾的 {{ui:editor.bugReport}} 會儲存一個 ZIP，裡面有該設計和一段關於版本與瀏覽器的簡短文字；其中沒有任何個人資料。請把它附在論壇或 GitHub 的討論區裡。兩處都歡迎提問和許願。
 
 更多：[回報問題](chapter:files-and-saving#reporting-a-bug)和[說明與回饋](chapter:offline-and-install#help-and-feedback)
+
+### 在哪裡可以下載 layerling 的標誌？
+
+圖形標誌、適用於淺色與深色背景的文字標誌，以及應用程式圖示，都可以在[標誌頁面](/logos.html?lang=zh-tw)下載，提供 SVG、透明背景 PNG 和一個完整的 ZIP 壓縮檔。歡迎在介紹 layerling 的影片、教學、文章或論壇貼文中使用。
+
+更多：[說明與回饋](chapter:offline-and-install#help-and-feedback)

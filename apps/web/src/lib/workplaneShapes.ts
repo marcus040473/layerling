@@ -1,6 +1,6 @@
 import { skadisFixedSize } from "@/lib/skadisGeometry";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
-import { createLocalId } from "@/lib/localIds";
+import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
@@ -112,11 +112,104 @@ function shapeWithParametricSourceNew(shape: WorkplaneShape): WorkplaneShape {
 }
 
 export function cloneWorkplaneShapeTreeWithFreshIds(shape: WorkplaneShape, suffix: string): WorkplaneShape {
-  return {
-    ...shape,
-    id: createLocalId(`${shape.id}-${suffix}`),
-    groupedShapes: shape.groupedShapes?.map((child) => cloneWorkplaneShapeTreeWithFreshIds(child, suffix)),
+  return cloneWorkplaneShapesWithFreshIds([shape], suffix)[0]!;
+}
+
+/**
+ * Copies with fresh ids, all the way down. A copy's id starts from the one its original had before any grouping
+ * (localIdBase), so the copy's own uuid is part of its base: kept behind an `-ungroup-` or `-group-child-` ending, it
+ * was not, copy and original had the same base, and a named selection of the original took in every copy of it
+ * (Antigravity round 28). Ids already stored keep their base. A support rib copied together with its part is the
+ * copy's rib (supportRibMark.ts), as it was while the copy still had the original's base.
+ *
+ * What a body remembers of how it was before a fillet, chamfer or hollow (`edgeTreatmentHistory[].before`) gets the
+ * same fresh ids, so taking the treatment off or opening the group does not bring the original's ids back (round 29).
+ *
+ * Copy the bodies that belong together in one call (Antigravity round 29): a lid, a loose insert, a vase's accessory,
+ * a surface fill, a Gridfinity key or clip and the parts of a mold copied with the body they belong to belong to the
+ * copy of that body (a mold's parts to a mold of their own), and sizes pinned on several bodies are pinned on their
+ * copies. Copied without that body, the copy belongs to nothing: it stays as it is when the original body is changed
+ * or its lid, insert or mold is made again, and is not taken away with them.
+ */
+export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string): WorkplaneShape[] {
+  const bases = new Map<string, string>();
+  const ids = new Map<string, string>();
+  // Old base -> the copy's id, for pinned selections, which find their bodies by base (pinnedSizes.ts).
+  const idsByBase = new Map<string, string>();
+  const fresh = (shape: WorkplaneShape): WorkplaneShape => {
+    let id = ids.get(shape.id);
+    if (!id) {
+      const base = localIdBase(shape.id);
+      id = createLocalId(`${base}-${suffix}`);
+      ids.set(shape.id, id);
+      // A bore a tool put into a body shares the body's base; a rib is the body's.
+      if (!shape.id.includes("-bore-") && !bases.has(base)) {
+        bases.set(base, localIdBase(id));
+        idsByBase.set(base, id);
+      }
+    }
+    const history = shape.edgeTreatmentHistory?.map((entry) => ({ ...entry, before: fresh(entry.before) }));
+    return { ...shape, id, groupedShapes: shape.groupedShapes?.map(fresh), ...(history ? { edgeTreatmentHistory: history } : {}) };
   };
+  const copies = shapes.map(fresh);
+  const molds = new Map<string, string>();
+  const linked = (shape: WorkplaneShape): WorkplaneShape => {
+    const next: WorkplaneShape = {
+      ...shape,
+      groupedShapes: shape.groupedShapes?.map(linked),
+      ...(shape.edgeTreatmentHistory ? { edgeTreatmentHistory: shape.edgeTreatmentHistory.map((entry) => ({ ...entry, before: linked(entry.before) })) } : {}),
+    };
+    const part = shape.supportRibFor ? bases.get(shape.supportRibFor) : undefined;
+    if (part) next.supportRibFor = part;
+    if (shape.lidFor) {
+      const body = ids.get(shape.lidFor.body);
+      const parts = shape.lidFor.parts?.flatMap((each) => ids.get(each) ?? []);
+      if (!body) delete next.lidFor;
+      else {
+        next.lidFor = { ...shape.lidFor, body };
+        if (parts?.length) next.lidFor.parts = parts;
+        else delete next.lidFor.parts;
+      }
+    }
+    if (shape.insertFor) {
+      const body = ids.get(shape.insertFor.body);
+      if (body) next.insertFor = { ...shape.insertFor, body };
+      else delete next.insertFor;
+    }
+    for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
+      if (shape[key] === undefined) continue;
+      const owner = ids.get(shape[key]!);
+      if (owner) next[key] = owner;
+      else delete next[key];
+    }
+    if (shape.moldOf) {
+      const master = ids.get(shape.moldOf.master);
+      if (!master) delete next.moldOf;
+      else {
+        let group = molds.get(shape.moldOf.group);
+        if (!group) {
+          group = createLocalId(`${master}-mold`);
+          molds.set(shape.moldOf.group, group);
+        }
+        next.moldOf = { ...shape.moldOf, master, group };
+      }
+    }
+    if (shape.pinnedSelections) {
+      // The same key a pin of the copies gets when it is made (pinnedSizes.ts: selectionPinKey).
+      const pins = shape.pinnedSelections.flatMap((entry) => {
+        if (!entry || !Array.isArray(entry.ids)) return [];
+        // A pin made before its bodies were grouped and ungrouped holds their old ids; it still finds them by base,
+        // so it has to on the copies too (Antigravity round 30).
+        const copyOf = (each: string) => ids.get(each) ?? (each.includes("-bore-") ? undefined : idsByBase.get(localIdBase(each)));
+        const members = [...new Set(entry.ids.flatMap((each) => copyOf(each) ?? []))].sort();
+        return members.length > 1 ? [{ ...entry, key: members.join("|"), ids: members }] : [];
+      });
+      if (pins.length) next.pinnedSelections = pins;
+      else delete next.pinnedSelections;
+    }
+    return next;
+  };
+  return copies.map(linked);
 }
 
 export function shapeWidth(shape: WorkplaneShape) {
@@ -994,6 +1087,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelRightOffset === b.gridfinityLabelRightOffset &&
     a.gridfinityLabelCorner === b.gridfinityLabelCorner &&
     a.gridfinityLabelCornerSize === b.gridfinityLabelCornerSize &&
+    a.gridfinityLabelSwap === b.gridfinityLabelSwap &&
     a.gridfinityLabelBackText === b.gridfinityLabelBackText &&
     a.gridfinityLabelFrontText === b.gridfinityLabelFrontText &&
     a.gridfinityLabelLeftText === b.gridfinityLabelLeftText &&
@@ -1185,6 +1279,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.vaseAssembled === b.vaseAssembled &&
     a.gridfinityKeyOf === b.gridfinityKeyOf &&
     a.gridfinityClipOf === b.gridfinityClipOf &&
+    a.gridfinityLabelOf === b.gridfinityLabelOf &&
     a.textRadius === b.textRadius &&
     a.textSize === b.textSize &&
     a.textInward === b.textInward &&

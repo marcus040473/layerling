@@ -42,6 +42,7 @@ import dynamic from "next/dynamic";
 import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serverDefaults";
 import { setServerSimpleMode } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
+import { useBrandLogoSrc } from "@/lib/useBrandLogoSrc";
 import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppTheme, resolveAppTheme, setAppTheme, storeAppTheme, subscribeToAppTheme, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
@@ -82,9 +83,9 @@ import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
 import { ToolbarHistoryIcon, ToolbarImportIcon } from "@/components/toolbarIcons";
-import { writeDesignView, writeSavedViews } from "@/lib/designView";
-import { writeSelectionSets } from "@/lib/selectionSets";
-import { seedStartCornerRuler, writeCornerRulers } from "@/lib/cornerRulerStore";
+import { readDesignView, readSavedViews, writeDesignView, writeSavedViews } from "@/lib/designView";
+import { readSelectionSets, writeSelectionSets } from "@/lib/selectionSets";
+import { readCornerRulers, seedStartCornerRuler, writeCornerRulers } from "@/lib/cornerRulerStore";
 import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
 import { DESIGN_DESCRIPTION_MAX_LENGTH, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
@@ -95,6 +96,7 @@ import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
+import type { LylRestoredProject } from "@/lib/lylProject";
 import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
@@ -112,6 +114,7 @@ import { removeDesignStorage } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
 type AppView = "dashboard" | "editor";
@@ -478,11 +481,15 @@ function projectShapeCacheEntry(
   };
 }
 
-/** What a version of a design holds - bodies and notes; saving, opening and restoring change its times, not this. */
-function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: ProjectShapeCacheEntry["history"]; historyIndex?: number }) {
+/**
+ * What a version of a design holds - bodies, notes and attached files; saving, opening and restoring change its times,
+ * not this. The files count as the server save counts them: a backup with other files is not the same design
+ * (Antigravity round 30).
+ */
+function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: ProjectShapeCacheEntry["history"]; historyIndex?: number; attachments?: readonly ProjectAttachment[] }) {
   const hydrated = projectShapeCacheEntry(0, entry.shapes, entry.history, entry.historyIndex);
   if (!editorHistoryLoaded) throw new Error("The history rules are not loaded.");
-  return editorHistoryLoaded.projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
+  return editorHistoryLoaded.projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex)) + attachmentsFingerprint(entry.attachments ?? []);
 }
 
 // Windows that open on a click come when they are first opened, not with the start page: the settings alone
@@ -709,6 +716,20 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
     history: hydrated.history,
     assets,
   };
+}
+
+/**
+ * What the browser keeps beside a design (saved views, named selections, drawing fields, description, framing square,
+ * tape measure), taken from a file that replaces what is here: one it does not have goes, rather than an older value
+ * of this browser being packed with the design. The view is left to the caller: a working copy keeps its own.
+ */
+function writeReplacedSidecars(projectId: string, restored: LylRestoredProject) {
+  writeSavedViews(projectId, restored.savedViews ?? null);
+  writeSelectionSets(projectId, restored.selectionSets ?? null);
+  writeDesignDrawingInfo(projectId, restored.drawingInfo ?? null);
+  writeDesignDescription(projectId, restored.description ?? "");
+  writeCornerRulers(projectId, restored.cornerRulers ?? null);
+  writeTape(projectId, restored.tapeMeasurements ?? null);
 }
 
 /** A design's state packed as a .lyl, as the browser keeps it. */
@@ -2398,18 +2419,19 @@ export default function Home() {
       // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
       // they were missing from both until the design was next changed.
-      if (restored.view && !existing) writeDesignView(project.id, restored.view);
-      if (restored.savedViews && !existing) writeSavedViews(project.id, restored.savedViews);
-      if (restored.selectionSets && !existing) writeSelectionSets(project.id, restored.selectionSets);
-      if (restored.drawingInfo && !existing) writeDesignDrawingInfo(project.id, restored.drawingInfo);
-      if (restored.description && !existing) writeDesignDescription(project.id, restored.description);
-      // A file changed on the server since this copy was made says what its description is now: it can be
-      // written from the card there, and the copy's older one would go back into the file with the next save.
-      else if (existing && sharedProject && existing.sharedProject?.revision !== sharedProject.revision) {
-        writeDesignDescription(project.id, restored.description ?? "");
+      if (!existing) {
+        if (restored.view) writeDesignView(project.id, restored.view);
+        if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
+        if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
+        if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+        if (restored.description) writeDesignDescription(project.id, restored.description);
+        if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
+        if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+      } else if (sharedProject && existing.sharedProject?.revision !== sharedProject.revision) {
+        // A file changed on the server since this copy was made says what it holds now (the description can be
+        // written from the card there): the copy's older values would go back into the file with the next save.
+        writeReplacedSidecars(project.id, restored);
       }
-      if (restored.cornerRulers && !existing) writeCornerRulers(project.id, restored.cornerRulers);
-      if (restored.tapeMeasurements && !existing) writeTape(project.id, restored.tapeMeasurements);
       await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
       step = 4;
       // A file opened as a new design goes where new designs go; a server design is there already.
@@ -2527,7 +2549,11 @@ export default function Home() {
         const payload = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(payload.error ?? "Could not delete shared project");
       }
-      setSharedProjects((current) => current.filter((project) => project.fileName !== sharedProject.fileName));
+      const where = sharedProject.path ?? "";
+      const gone = (project: SharedProject) => project.fileName === sharedProject.fileName && (project.path ?? "") === where;
+      setSharedProjects((current) => current.filter((project) => !gone(project)));
+      // A search's hits are not a folder's listing: the deleted design leaves them too, or its card stayed there.
+      setSharedSearch((current) => current && { ...current, projects: current.projects.filter((project) => !gone(project)) });
       // The tab counts the whole server store from the listing; without this it kept the deleted design until the
       // next listing, a reload (Jürgen Keller, 07.11.2026: "Entwürfe (2)" over one design).
       setSharedTotal((total) => (total === null ? null : Math.max(0, total - 1)));
@@ -2721,6 +2747,10 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+      } else if (existing.sharedProject?.revision !== revision) {
+        // Changed on the server since the working copy was made: the file says what it holds now, and the copy's
+        // older values would go into the design kept here. The view stays the copy's own.
+        writeReplacedSidecars(project.id, restored);
       }
       await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
@@ -2740,6 +2770,7 @@ export default function Home() {
         return;
       }
       setSharedProjects((current) => current.filter((candidate) => !(candidate.fileName === sharedProject.fileName && (candidate.path ?? "") === where)));
+      setSharedSearch((current) => current && { ...current, projects: current.projects.filter((candidate) => !(candidate.fileName === sharedProject.fileName && (candidate.path ?? "") === where)) });
       setSharedTotal((total) => (total === null ? null : Math.max(0, total - 1)));
       setDashboardNotice(t("notice.takenIntoBrowser", { name: sharedProject.name }));
     } catch (error) {
@@ -2747,13 +2778,15 @@ export default function Home() {
     }
   }, [projects, refreshSharedProjects]);
 
-  const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string }) => {
+  const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => {
     const activeProject = projects.find((project) => project.id === activeProjectId);
     if (!activeProject) throw new Error(t("status.sharedNoProject"));
+    // An earlier state from the History view goes into a new file only: never over the design's own server file, and
+    // the design stays tied to that one (Antigravity round 30).
     const { fileName, saveBackToSource } = sharedProjectSaveTarget({
       projectName: activeProject.name,
       exportName,
-      binding: activeProject.sharedProject,
+      binding: detached ? undefined : activeProject.sharedProject,
       targetFileName,
     });
     // Back into its own folder, or into the one currently open in the store.
@@ -2789,7 +2822,7 @@ export default function Home() {
       throw failure;
     }
     const savedProject = payload.project;
-    setProjects((current) => current.map((project) => project.id === activeProject.id
+    if (!detached) setProjects((current) => current.map((project) => project.id === activeProject.id
       ? { ...project, sharedProject: { fileName: savedProject.fileName, revision: savedProject.revision, path: savedProject.path ?? targetPath } }
       : project));
     await refreshSharedProjects();
@@ -3552,14 +3585,10 @@ export default function Home() {
             };
             await loadEditorHistory();
             const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-            // Before the save, which packs these values with the design.
-            if (restored.view) writeDesignView(refilled.id, restored.view);
-            if (restored.savedViews) writeSavedViews(refilled.id, restored.savedViews);
-            if (restored.selectionSets) writeSelectionSets(refilled.id, restored.selectionSets);
-            if (restored.drawingInfo) writeDesignDrawingInfo(refilled.id, restored.drawingInfo);
-            if (restored.description) writeDesignDescription(refilled.id, restored.description);
-            if (restored.cornerRulers) writeCornerRulers(refilled.id, restored.cornerRulers);
-            if (restored.tapeMeasurements) writeTape(refilled.id, restored.tapeMeasurements);
+            // Before the save, which packs these values with the design. The card's own are replaced, none kept: what an
+            // emptied card still had beside it is not the backup's (Antigravity round 28), as for a version taken below.
+            writeDesignView(refilled.id, restored.view ?? null);
+            writeReplacedSidecars(refilled.id, restored);
             await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
@@ -3666,13 +3695,10 @@ export default function Home() {
           };
           await loadEditorHistory();
           const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-          if (restored.view) writeDesignView(taken.id, restored.view);
-          if (restored.savedViews) writeSavedViews(taken.id, restored.savedViews);
-          if (restored.selectionSets) writeSelectionSets(taken.id, restored.selectionSets);
-          if (restored.drawingInfo) writeDesignDrawingInfo(taken.id, restored.drawingInfo);
-          writeDesignDescription(taken.id, restored.description ?? "");
-          if (restored.cornerRulers) writeCornerRulers(taken.id, restored.cornerRulers);
-          if (restored.tapeMeasurements) writeTape(taken.id, restored.tapeMeasurements);
+          // The version from the backup with what it kept beside it, and nothing of the replaced one's: what was added
+          // after the backup (a saved view, a named selection, a measurement) goes with the version it belonged to.
+          writeDesignView(taken.id, restored.view ?? null);
+          writeReplacedSidecars(taken.id, restored);
           await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken));
           if (choice === "replace" && restored.shapes.length === 0) {
             knownDesignThumbnails.delete(taken.id);
@@ -4022,8 +4048,13 @@ export default function Home() {
       await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, stored.shapes ?? [], stored.history, stored.historyIndex, stored.assets ?? [], stored.attachments);
       // The bodies keep their ids in the copy, so the measurements of the tape measure fit it as they did the original (#881).
-      // All three before the save, which packs them with the copy.
+      // So do the named selections, the saved views and the framing square. All before the save, which packs them
+      // with the copy.
       writeTape(copy.id, readTape(source.id));
+      writeDesignView(copy.id, readDesignView(source.id));
+      writeSavedViews(copy.id, readSavedViews(source.id));
+      writeSelectionSets(copy.id, readSelectionSets(source.id));
+      writeCornerRulers(copy.id, readCornerRulers(source.id));
       // The drawing number and revision go with it, to be changed for the copy's own drawings.
       writeDesignDrawingInfo(copy.id, readDesignDrawingInfo(source.id));
       writeDesignDescription(copy.id, readDesignDescription(source.id));
@@ -4664,6 +4695,7 @@ function Dashboard({
   latestThumbnailUrl: string | null;
 }) {
   const language = useLanguage();
+  const brandLogoSrc = useBrandLogoSrc();
   // The settings window from the start page (Discussion #2450).
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Without a server there are only the browser's designs. When every new design must go to the server and this
@@ -5180,9 +5212,9 @@ function Dashboard({
     <main className="dashboard-shell">
       <header className="dashboard-topbar">
         <a className="dashboard-brand" href="./" aria-label={t("brand.home")}>
-          <img src="/assets/layerling/layerling-logo.svg" alt="" />
+          <img src={brandLogoSrc} alt="" />
           <span className="dashboard-brand-text">
-            <span className="dashboard-brand-name">layerling</span>
+            <span className="dashboard-brand-name">layerling<span className="brand-tld">.com</span></span>
             <span className="dashboard-tagline">{t("brand.tagline")}</span>
           </span>
         </a>

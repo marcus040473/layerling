@@ -6,14 +6,14 @@
       "ar": "Gridfinity"
     },
     "title": {
-      "en": "Gridfinity: one piece per build plate",
-      "de": "Gridfinity: ein Teil je Druckplatte",
-      "ar": "Gridfinity: قطعة واحدة لكل لوح طباعة"
+      "en": "Gridfinity: swappable labels",
+      "de": "Gridfinity: austauschbare Etiketten",
+      "ar": "Gridfinity: ملصقات قابلة للتبديل"
     },
     "body": {
-      "en": "Split to fit the printer has a new switch, \"One piece per build plate\". Each piece then lies in the middle of a build plate of its own, turned a quarter where it fits the bed only that way: the empty build plates first, then new ones, with the keys, clips and strips laid out round them or on further plates.\n\nTo print them from one file in OrcaSlicer, export all plates in one 3MF and use Arrange there: it puts pieces too large to share a plate one to a plate.",
-      "de": "„Passend zum Drucker teilen“ hat den neuen Schalter „Ein Teil je Druckplatte“. Dann liegt jedes Teil in der Mitte einer eigenen Druckplatte, um eine Vierteldrehung gedreht, wo es nur so auf das Druckbett passt: zuerst auf den leeren Druckplatten, dann auf neuen, mit den Verbindern, Clips und Streifen um sie herum oder auf weiteren Platten.\n\nUm sie aus einer Datei in OrcaSlicer zu drucken, alle Platten in eine 3MF-Datei exportieren und dort „Anordnen“ verwenden: Es legt Teile, die nicht zusammen auf eine Platte passen, auf je eine eigene Platte.",
-      "ar": "لأمر «تقسيم ليناسب الطابعة» مفتاح جديد: «قطعة واحدة لكل لوح طباعة». توضع عندها كل قطعة في وسط لوح طباعة خاص بها، مدارة ربع دورة حيث لا تناسب السرير إلا هكذا: ألواح الطباعة الفارغة أولًا، ثم ألواح جديدة، والوصلات والمشابك والشرائط حولها أو على ألواح أخرى.\n\nللطباعة من ملف واحد في OrcaSlicer: صدّر كل الألواح في ملف 3MF واحد واستخدم Arrange هناك، فهو يضع القطع الأكبر من أن تتشارك لوحًا واحدًا كلًّا على لوح خاص بها."
+      "en": "A bin's label shelves can take a label printed apart: switch on \"Swappable labels\" under the shelves' corner settings. Each shelf with room then has a slot in its top, open at its front edge, with a small lip over each end. Push the label in from the front, its ends under the lips, and it holds by itself.\n\n\"Add labels\" lays one out for each slot in front of the bin, 1 mm thick, with the shelf's text on it as a part of its own, ready for a second colour.",
+      "de": "Die Etikettenleisten eines Behälters können ein getrennt gedrucktes Etikett aufnehmen: unter den Einstellungen für die Ecken der Leisten „Austauschbare Etiketten“ einschalten. Jede Leiste mit genug Platz hat dann oben einen Schlitz, vorne an ihrer Kante offen, mit einer kleinen Lippe über jedem Ende. Von vorne hineingeschoben, mit den Enden unter den Lippen, hält das Etikett von selbst.\n\n„Etiketten anlegen“ legt für jeden Schlitz eines vor den Behälter, 1 mm dick, mit dem Text der Leiste darauf als eigenem Teil, bereit für eine zweite Farbe.",
+      "ar": "يمكن لرفوف الملصقات في العلبة أن تحمل ملصقًا يُطبع على حدة: فعّل «ملصقات قابلة للتبديل» تحت إعدادات زوايا الرفوف. يصبح لكل رف فيه متسع عندها شق في أعلاه، مفتوح من حافته الأمامية، مع شفة صغيرة فوق كل طرف. ادفع الملصق من الأمام، وطرفاه تحت الشفتين، فيثبت من تلقاء نفسه.\n\n«إضافة ملصقات» يضع ملصقًا لكل شق أمام العلبة، بسماكة 1 مم، وعليه نص الرف كجزء مستقل، جاهزًا للون ثانٍ."
     },
     "guide": {
       "section": "gridfinity"
@@ -21,304 +21,22 @@
   },
   {
     "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
+      "en": "Fixes",
+      "de": "Fehlerbehebungen",
+      "ar": "إصلاحات"
     },
     "title": {
-      "de": "Patties: Stegbreite auch zwischen den Reihen",
-      "en": "Patties: the bar width between the rows too",
-      "ar": "Patties: عرض الحاجز بين الصفوف أيضًا"
+      "en": "Surface texture: Automatic spreads patterns evenly over a ball",
+      "de": "Oberfläche: Automatisch verteilt Muster gleichmäßig auf einer Kugel",
+      "ar": "ملمس السطح: «تلقائي» يوزّع النقوش بالتساوي على الكرة"
     },
     "body": {
-      "de": "Bei einer eigenen Figur folgt der Abstand der Reihen jetzt der Figur. Bisher blieb zwischen den Reihen oft viel mehr Platz als eingestellt, etwa bei einem flachen Sechseck.",
-      "en": "With a figure of your own the rows now stand as close as the figure allows. Before, much more than the set bar often stayed between the rows, with a flat hexagon for one.",
-      "ar": "مع شكل من تصميمك أصبحت المسافة بين الصفوف تتبع الشكل. في السابق كانت تبقى بين الصفوف غالبًا مسافة أكبر بكثير من العرض المحدد، كما في السداسي المسطّح."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Neue Form: Rohrschelle",
-      "en": "New shape: pipe clamp",
-      "ar": "شكل جديد: مشبك أنبوب"
-    },
-    "body": {
-      "de": "Unter „Verbindungen“: legt sich um Rohre und Stangen von 4 bis 200 mm, als ein Stück mit Spalt oder als zwei Hälften mit zwei Schrauben. Schraubenloch, Kopfsenkung und Sechskant-Mutterntasche passen für M3 bis M8, und das Panel nennt gleich die passende Schraube und Mutter.",
-      "en": "Under Connections: wraps round pipes and rods from 4 to 200 mm, in one piece with a gap or as two halves with two screws. Clearance hole, head pocket and hex nut pocket follow M3 to M8, and the panel names the matching screw and nut to buy.",
-      "ar": "ضمن «الوصلات»: يلتف حول الأنابيب والقضبان من 4 إلى 200 مم، قطعة واحدة بفجوة أو نصفين ببرغيين. تتبع فتحة البرغي وغمر الرأس وجيب الصامولة المقاسات من M3 إلى M8، وتذكر اللوحة البرغي والصامولة المناسبين للشراء."
-    },
-    "guide": {
-      "chapter": "shapes",
-      "section": "pipeClamp"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Neue Form: Fensterrahmen",
-      "en": "New shape: window frame",
-      "ar": "شكل جديد: إطار نافذة"
-    },
-    "body": {
-      "de": "Für Modellhäuser, unter „Architektur“: Öffnungen neben- und übereinander wählen, Rand und Steg in mm. Alle Öffnungen sind gleich groß, auch nach dem Ändern der Größe.",
-      "en": "For model buildings, under Architecture: choose openings across and down, border and divider in mm. The openings stay equal, also after resizing.",
-      "ar": "للمباني المصغّرة، ضمن قسم العمارة: اختر الفتحات المتجاورة والمتراكبة والحافة والقاطع بالمليمتر. تبقى الفتحات متساوية حتى بعد تغيير الحجم."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Bauteile: Sprossen, die auch klein drucken",
-      "en": "Building parts: muntins that print when small",
-      "ar": "أجزاء المباني: قضبان نوافذ تُطبع حتى وهي صغيرة"
-    },
-    "body": {
-      "de": "Fenster und Türen mit Sprossen haben jetzt „Breite der Sprossen“. Für eine 0,4-mm-Düse 0,8 bis 1 mm einstellen, dann drucken sie auch an einem winzigen Fenster.",
-      "en": "Windows and doors with muntins now have a Muntin width. Set 0.8 to 1 mm for a 0.4 mm nozzle and they print even on a tiny window.",
-      "ar": "أصبح للنوافذ والأبواب ذات القضبان خيار لعرض القضبان. اضبطه على 0.8 إلى 1 مم لفوهة 0.4 مم، فتُطبع حتى على نافذة صغيرة جدًا."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Voronoi-Wand ohne Stützen drucken",
-      "en": "Print the Voronoi wall without supports",
-      "ar": "طباعة جدار Voronoi دون دعامات"
-    },
-    "body": {
-      "de": "Beim Aushöhlen mit durchbrochener Wand gibt es „Ohne Stützen druckbar“: Die Zellen laufen oben spitz zu.",
-      "en": "Hollowing with an open wall now offers Printable without supports: every cell ends in a point at the top.",
-      "ar": "عند التجويف بجدار مفتوح يتوفر الآن خيار «قابل للطباعة بدون دعامات»: تنتهي كل خلية بقمة مدببة."
-    },
-    "guide": {
-      "section": "hollowing"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Mehrere Magnettaschen nacheinander",
-      "en": "Several magnet pockets in a row",
-      "ar": "عدة جيوب مغناطيس تباعًا"
-    },
-    "body": {
-      "de": "Magnet-Tasche und Gewindeeinsatz bleiben für die nächste Stelle offen, bis du „Fertig“ klickst. Du kannst sie auch starten, ohne vorher etwas auszuwählen.",
-      "en": "Magnet pocket and thread insert stay open for the next spot until you click Done. They can also be started with nothing selected.",
-      "ar": "يبقى جيب المغناطيس والإدخال الملولب مفتوحين للموضع التالي حتى تنقر «تم». ويمكن بدؤهما دون تحديد أي شيء."
-    },
-    "guide": {
-      "section": "magnetPocket"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Klarere Rollen bei Passend ausschneiden und Stanzen",
-      "en": "Clearer roles in Cut out and Punch",
-      "ar": "أدوار أوضح في القطع والتثقيب"
-    },
-    "body": {
-      "de": "Beide Werkzeugfenster zeigen jeden Körper jetzt mit seinem Farbpunkt und fettem Namen in normaler Schrift. Bei „Passend ausschneiden“ heißen die Rollen „Bleibt, wie er ist“ und „Bekommt die Aussparung“, und „Tauschen“ ist ein deutlicher Knopf mit Hinweis.",
-      "en": "Both tool windows now show each body with its colour dot and bold name in normal text. Cut out names the roles Stays as it is and Gets the cavity, and Swap is a bordered button with a tooltip.",
-      "ar": "تعرض كلتا نافذتي الأداتين الآن كل جسم مع نقطته اللونية واسمه بخط عريض ونص عادي. في «قطع» أصبحت الأدوار «يبقى كما هو» و«يحصل على التجويف»، وصار «تبديل» زرًا واضحًا مع تلميح."
-    },
-    "guide": {
-      "section": "cutOut"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Rahmen an Fläche ausrichten",
-      "en": "Align frame to face",
-      "ar": "محاذاة الإطار مع الوجه"
-    },
-    "body": {
-      "de": "Neben „Lage als 0 übernehmen“ in der Karte „Drehung“ gibt es „Rahmen an Fläche ausrichten“: Ebene Fläche eines Netzes oder einer einfachen Gruppe anklicken, und Rahmen, Maß-Anfasser und Winkel richten sich danach aus, ohne dass sich der Körper bewegt – auch wenn die Winkel gerade auf 0 stehen, etwa nach dem Teilen eines schrägen Teils.",
-      "en": "Beside \"Take as zero\" in the Rotation card, \"Align frame to face\" lets you click a flat face of a mesh or plain group so its frame, size handles and angles align to that face without moving the body — even when its angles currently read 0, such as after splitting a tilted part.",
-      "ar": "إلى جانب «اعتماد الوضع كصفر» في بطاقة «الدوران»، يتيح «محاذاة الإطار مع الوجه» النقر على وجه مستوٍ لشبكة أو مجموعة بسيطة ليتحاذى إطارها ومقابض القياس وزواياها مع ذلك الوجه دون أن يتحرك الجسم — حتى عندما تكون زواياه الحالية 0، كما بعد تقسيم جزء مائل."
-    },
-    "guide": {
-      "section": "rotating"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Vase: warum ein Ablaufloch fehlt",
-      "en": "Vase: why a drain hole is missing",
-      "ar": "المزهرية: لماذا ينقص ثقب تصريف"
-    },
-    "body": {
-      "de": "Passen Ablauflöcher nicht in den Boden, steht der Grund jetzt gleich unter den Feldern der Löcher. Auch bei Beinen und Fußmulden sagt ein Hinweis, was los ist.",
-      "en": "When drain holes do not fit the bottom, the reason now stands right under the hole settings. Legs and foot recesses explain themselves too.",
-      "ar": "عندما لا تتسع القاعدة لثقوب التصريف يظهر السبب الآن مباشرة تحت إعدادات الثقوب، وتوضح تلميحات أمر الأرجل وتجاويف القدم أيضًا."
-    },
-    "guide": {
-      "section": "vase"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Oberfläche mit Alt+X entfernen",
-      "en": "Remove a texture with Alt+X",
-      "ar": "أزل النسيج بـ Alt+X"
-    },
-    "body": {
-      "de": "Neben Kopieren und Einfügen steht im Rechtsklickmenü jetzt „Oberfläche entfernen“, auch für mehrere Körper auf einmal.",
-      "en": "Beside copy and paste, the right-click menu now has Remove texture, for several bodies at once too.",
-      "ar": "إلى جانب النسخ واللصق أصبح في قائمة النقر الأيمن خيار إزالة النسيج، ولعدة أجسام دفعة واحدة أيضًا."
+      "en": "With \"Laid on\" left at \"Automatic\", honeycomb, bumps, cells, hammered and topographic are now spread evenly over a ball, half sphere, ellipsoid, paraboloid or domed capsule instead of being squeezed into a star at the top. Cylinders, tubes, cups, boxes and directional patterns keep their previous layout.",
+      "de": "Steht „Aufgebracht“ auf „Automatisch“, werden Waben, Noppen, Zellen, Hammerschlag und Topografie auf einer Kugel, Halbkugel, einem Ellipsoid, Paraboloid oder abgerundeten Kapselenden jetzt gleichmäßig verteilt statt oben zusammengedrückt. Zylinder, Rohre, Becher, Quader und gerichtete Muster bleiben wie bisher.",
+      "ar": "عند ترك «طريقة الوضع» على «تلقائي»، أصبحت نقوش خلايا النحل والنتوءات والخلايا والمطروق والطبوغرافي تتوزّع بالتساوي على الكرة ونصف الكرة والإهليلجي والقطع المكافئ والأجسام المقبّبة بدل انضغاطها أعلى الكرة. وتبقى الأسطوانات والأنابيب والأكواب والصناديق والنقوش ذات الاتجاه كما كانت."
     },
     "guide": {
       "section": "surfaceTexture"
-    }
-  },
-  {
-    "topic": {
-      "de": "Wall-System",
-      "en": "Wall-System",
-      "ar": "Wall-System"
-    },
-    "title": {
-      "de": "openGrid: Platten und Snaps",
-      "en": "openGrid: boards and snaps",
-      "ar": "openGrid: ألواح ومشابك"
-    },
-    "body": {
-      "de": "Zwei neue Teile nach den veröffentlichten Maßen von openGrid (David D, CC BY 4.0): die Platte in ganzen Zellen, voll oder flach, und der Snap, auf den du deinen Halter zeichnest.",
-      "en": "Two new parts built to openGrid's published measures (David D, CC BY 4.0): the board in whole cells, Full or Lite, and the snap you draw your holder on.",
-      "ar": "قطعتان جديدتان وفق قياسات openGrid المنشورة (David D، برخصة CC BY 4.0): اللوح بخلايا كاملة، كاملًا أو خفيفًا، والمشبك الذي ترسم عليه حاملك."
-    },
-    "guide": {
-      "section": "skadis"
-    }
-  },
-  {
-    "topic": {
-      "de": "Wall-System",
-      "en": "Wall-System",
-      "ar": "Wall-System"
-    },
-    "title": {
-      "de": "Nordic Board fürs Druckbett teilen",
-      "en": "Split the Nordic Board for your print bed",
-      "ar": "تقسيم Nordic Board على قياس سرير الطباعة"
-    },
-    "body": {
-      "de": "Große Lochwände zerfallen zwischen den Schlitzen in Stücke, die aufs Bett passen und mit Schwalbenschwänzen halten. Neu ist auch eine Fase an den Schlitzen.",
-      "en": "Large boards are cut between the slots into pieces that fit the bed and hold together with dovetails. The slots can now be chamfered too.",
-      "ar": "تُقطع الألواح الكبيرة بين الشقوق إلى قطع تناسب السرير وتتماسك بوصلات ذيل الحمامة. ويمكن الآن شطف الشقوق أيضًا."
-    },
-    "guide": {
-      "section": "skadis"
-    }
-  },
-  {
-    "topic": {
-      "de": "Wall-System",
-      "en": "Wall-System",
-      "ar": "Wall-System"
-    },
-    "title": {
-      "de": "T-Clips fürs Nordic Board",
-      "en": "T-Clips for the Nordic Board",
-      "ar": "مشابك T للوح Nordic"
-    },
-    "body": {
-      "de": "Neu sind der T-Clip und sein Sitz: Teile ohne Haken drucken, den Clip durchstecken, eine Vierteldrehung, fertig. Auch bündig.",
-      "en": "New are the T-Clip and its seat: print parts without hooks, push the clip through and give it a quarter turn. A flush kind too.",
-      "ar": "الجديد مشبك T ومقعده: اطبع القطع بلا خطافات، وأدخل المشبك ثم لفه ربع دورة. ويوجد نوع مستوٍ أيضًا."
-    },
-    "guide": {
-      "section": "skadis"
-    }
-  },
-  {
-    "topic": {
-      "de": "Skizzen",
-      "en": "Sketches",
-      "ar": "الرسومات التخطيطية"
-    },
-    "title": {
-      "de": "Skizze: Fase und Rundung merken sich das Maß",
-      "en": "Sketch: chamfer and fillet remember the size",
-      "ar": "الرسم التخطيطي: الشطف والتدوير يتذكران القياس"
-    },
-    "body": {
-      "de": "Das Feld beginnt mit dem Maß, das du zuletzt benutzt hast. Dieselbe Fase auf der nächsten Ecke: Ecke anklicken, „Fasen“ wählen, Eingabetaste.",
-      "en": "The field starts with the size you used last. The same chamfer on the next corner: click it, choose Chamfer, press Enter.",
-      "ar": "يبدأ الحقل بآخر قياس استخدمته. للشطف نفسه على الزاوية التالية: انقرها، واختر الشطف، ثم اضغط Enter."
-    },
-    "guide": {
-      "section": "sketchCorners"
-    }
-  },
-  {
-    "topic": {
-      "de": "Startseite",
-      "en": "Start page",
-      "ar": "صفحة البداية"
-    },
-    "title": {
-      "de": "Ruhigere Startseite: ein Schild für die Sicherung",
-      "en": "A calmer start page: a shield for the backup",
-      "ar": "صفحة بداية أهدأ: درع للنسخ الاحتياطي"
-    },
-    "body": {
-      "de": "Läuft die Sicherung in deinen Ordner, steht statt der Zeile nur noch ein grüner Schild neben den Einstellungen; ein Klick zeigt die Zeit der letzten Sicherung. Braucht sie Aufmerksamkeit, wird der Schild rot und die Warnung erscheint über den Entwürfen. Die Fußleiste steht jetzt am unteren Fensterrand.",
-      "en": "While the backup into your folder runs, a green shield beside Settings replaces the line; a click shows the time of the last backup. When something needs attention, the shield turns red and the warning shows above the designs. The footer now stands at the bottom of the window.",
-      "ar": "ما دام النسخ الاحتياطي في مجلدك يعمل، يحل درع أخضر بجوار الإعدادات محل السطر، وبنقرة يظهر وقت آخر نسخة. وعندما يحتاج الأمر إلى انتباهك يصبح الدرع أحمر ويظهر التحذير فوق التصاميم. ويقف تذييل الصفحة الآن أسفل النافذة."
-    },
-    "guide": {
-      "chapter": "files",
-      "section": "yourBackup"
     }
   }
 ]

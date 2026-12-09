@@ -99,6 +99,18 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "sketch-revolve": ["revolve", "lathe", "rotate", "drehkoerper", "drehkörper", "rotieren"],
   "sketch-sweep": ["sweep", "extrude along path", "path", "pipe", "conduit", "pfad", "entlang", "rohr", "leitung", "kabelkanal", "sweepen"],
   "sketch-edit": ["edit sketch", "skizze bearbeiten", "nachbearbeiten"],
+  // Commands the palette had without words of their own (Antigravity round 25).
+  cableChannel: ["cable channel", "cable duct", "cable groove", "wire channel", "cable routing", "kabelkanal", "kabelfuehrung", "kabelführung", "kabelrinne", "nut", "kanal"],
+  mateFaces: ["align faces", "mate", "mate faces", "face to face", "flush", "put on face", "flächen ausrichten", "flaechen ausrichten", "aneinanderlegen", "bündig", "buendig", "fläche auf fläche", "flaeche auf flaeche"],
+  buildPlates: ["build plates", "plates", "print plates", "several plates", "multi plate", "bed", "druckplatten", "platten", "mehrere platten", "druckbett", "bauplatte"],
+  "new-list-folder": ["new folder", "folder", "group in list", "organize", "neuer ordner", "ordner", "objektliste", "sortieren"],
+  "sketch-stroke": ["stroke", "line width", "thick line", "outline", "wire", "linie mit breite", "strich", "strichstärke", "strichstaerke", "kontur"],
+  "sketch-copy": ["copy", "kopie", "kopieren"],
+  "sketch-paste": ["paste", "einfuegen", "einfügen"],
+  "sketch-duplicate": ["duplicate", "clone", "doppeln", "verdoppeln", "vervielfaeltigen"],
+  "sketch-delete": ["delete", "remove", "loeschen", "löschen", "entfernen", "weg"],
+  "sketch-undo": ["undo", "back", "rueckgaengig", "zurueck", "zurück"],
+  "sketch-redo": ["redo", "wiederholen", "wiederherstellen", "vor"],
 };
 
 /** The words of a shape, beyond its name: what people call it elsewhere. */
@@ -186,6 +198,9 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   rib: ["rib", "gusset", "stiffener", "web", "brace", "rippe", "versteifung", "knotenblech", "stützrippe", "stuetzrippe", "steg", "verstärkung", "verstaerkung"],
   ellipse: ["oval", "elliptic", "ovale", "elliptisch"],
   vase: ["pot", "planter", "bowl", "cup", "vase mode", "topf", "blumentopf", "schale", "becher", "gefäß", "gefaess"],
+  // The vase's own library entries for a plant pot and a lampshade (shapeCatalog.ts).
+  planter: ["planter", "plant pot", "flower pot", "pot", "drain hole", "drainage", "saucer", "blumentopf", "pflanztopf", "übertopf", "uebertopf", "topf", "abflussloch", "untersetzer", "pot de fleurs", "maceta", "vaso", "bloempot", "doniczka", "горшок"],
+  lampshade: ["lamp shade", "lamp", "light", "shade", "pendant", "bulb", "socket", "e27", "e14", "lampenschirm", "lampe", "leuchte", "schirm", "fassung", "abat-jour", "pantalla", "paralume", "lampenkap", "abażur", "абажур"],
   iconTag: ["icon", "symbol", "emoji", "badge", "tag", "keychain", "symbolschild", "anhänger", "anhaenger", "plakette"],
   sector: ["pie", "pie slice", "arc", "ring segment", "curved slot", "kreissektor", "körcikk", "gyűrűcikk", "ívelt hosszlyuk"],
   crescent: ["moon", "half moon", "sickle", "mond", "halbmond", "sichel", "croissant"],

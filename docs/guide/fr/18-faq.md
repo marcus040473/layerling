@@ -338,6 +338,8 @@ Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
 Le groupe ou le lot est verrouillé, ou sa forme est verrouillée (le cadenas ou le bouclier en haut de ses réglages est allumé, et un cadenas apparaît près des poignées). Déverrouillez-le avec [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] pour le verrouillage de la forme), ou cliquez sur le cadenas ou le bouclier dans les réglages ou dans la liste d'objets ; {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) et {{ui:inspector.separateParts}} refonctionnent alors.
 
+Si la découpe, le redimensionnement ou la modification d'un groupe est refusé avec un message citant une pièce à l'intérieur, c'est que la forme de cette pièce est verrouillée (son bouclier apparaît en dépliant le groupe dans la liste d'objets). Sélectionnez le groupe et appuyez sur [[Ctrl]]+[[Shift]]+[[L]] ou cliquez sur son bouclier pour déverrouiller d'un coup le groupe et toutes les pièces verrouillées qu'il contient.
+
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
 ### Comment modifier une pièce à l'intérieur d'un groupe ?
@@ -435,8 +437,20 @@ Si vous souhaitez soutenir le projet, un [petit don](support:) aide à couvrir l
 
 Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
 
+### Puis-je utiliser layerling avec une classe ?
+
+Oui. Sur layerling.com ou installé en tant qu'application hors ligne, une classe démarre sans compte ni connexion ; {{ui:workspace.simpleMode}} (`?mode=simple`) allège la barre d'outils pour les plus jeunes élèves, {{ui:workspace.classicLook}} reprend la grille et l'éclairage de Tinkercad, et des fichiers `.lyl` de départ peuvent contenir des [notes](chapter:measuring-and-notes#notes) étape par étape ainsi que des [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Si vous hébergez vous-même layerling sur le réseau de l'établissement ou sur un serveur cloud, `LAYERLING_SHARED_PROJECTS_DIR` associé à `LAYERLING_NEW_DESIGNS_ON_SERVER=always` conserve toutes les conceptions sur le serveur, les élèves ouvrent les modèles via {{ui:dashboard.openCopy}}, et `LAYERLING_USER_HEADER` derrière Basic Auth ou le SSO de l'école isole chaque élève dans `.users/<user>/` sur le serveur.
+
+Pour en savoir plus : [Utiliser layerling à l'école et en classe](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Comment signaler un bug ou demander quelque chose ?
 
 {{ui:editor.bugReport}}, dans le pied de page, enregistre un ZIP contenant le design et un court texte sur la version et le navigateur ; il ne contient rien de personnel. Joignez-le sur le forum ou dans les discussions sur GitHub. Les questions et les souhaits sont les bienvenus aux deux endroits.
 
 Pour en savoir plus : [Signaler un bug](chapter:files-and-saving#signaler-un-bug) et [Aide et commentaires](chapter:offline-and-install#aide-et-commentaires)
+
+### Où puis-je télécharger le logo layerling ?
+
+Le symbole, le logo avec le nom pour fonds clairs et sombres et l’icône de l’application sont disponibles en SVG, en PNG transparent et dans une archive ZIP sur la [page des logos](/logos.html?lang=fr). Vous pouvez les utiliser dans des vidéos, des tutoriels, des articles ou des messages de forum à propos de layerling.
+
+Pour en savoir plus : [Aide et commentaires](chapter:offline-and-install#aide-et-commentaires)

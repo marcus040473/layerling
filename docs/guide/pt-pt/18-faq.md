@@ -338,6 +338,8 @@ Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
 O grupo ou conjunto está bloqueado, ou a sua forma está bloqueada (o cadeado ou o escudo no topo das definições está aceso e aparece um cadeado junto às pegas). Desbloqueie com [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] para o bloqueio de forma), ou clique no cadeado ou no escudo nas definições ou na lista de objetos; depois {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} voltam a funcionar.
 
+Se dividir, escalar ou editar um grupo for recusado com uma mensagem que indica o nome de uma peça interior, essa peça tem a forma bloqueada (o seu escudo aparece ao expandir o grupo na lista de objetos). Selecione o grupo e prima [[Ctrl]]+[[Shift]]+[[L]] ou clique no respetivo escudo para desbloquear o grupo e todas as peças com forma bloqueada no interior de uma só vez.
+
 Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
 ### Como altero uma peça dentro de um grupo?
@@ -435,8 +437,20 @@ Se quiseres apoiar o projeto, um [pequeno donativo](support:) ajuda nos custos d
 
 Mais informações: [Executar por conta própria](chapter:offline-and-install#running-it-yourself)
 
+### Posso usar o layerling com uma turma escolar?
+
+Sim. Em layerling.com ou instalado como aplicação offline, uma turma começa sem contas nem início de sessão; {{ui:workspace.simpleMode}} (`?mode=simple`) simplifica a barra de ferramentas para alunos mais jovens, {{ui:workspace.classicLook}} corresponde à grelha e à iluminação do Tinkercad, e os ficheiros `.lyl` iniciais podem conter [notas](chapter:measuring-and-notes#notes) passo a passo e [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Se alojares o layerling por conta própria numa rede escolar ou num servidor na nuvem, `LAYERLING_SHARED_PROJECTS_DIR` com `LAYERLING_NEW_DESIGNS_ON_SERVER=always` mantém todos os projetos no servidor, os alunos podem abrir modelos através de {{ui:dashboard.openCopy}} e `LAYERLING_USER_HEADER` atrás de Basic Auth ou SSO escolar isola cada aluno em `.users/<user>/` no servidor.
+
+Mais informações: [Usar o layerling em escolas e turmas](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Como comunico um erro ou faço um pedido?
 
 {{ui:editor.bugReport}}, no rodapé, guarda um ZIP com o projeto e um texto curto sobre a versão e o navegador; não contém nada de pessoal. Anexa-o no fórum ou nas discussões no GitHub. As perguntas e os pedidos são bem-vindos em ambos os locais.
 
 Mais informações: [Comunicar um erro](chapter:files-and-saving#reporting-a-bug) e [Ajuda e feedback](chapter:offline-and-install#help-and-feedback)
+
+### Onde posso transferir o logótipo do layerling?
+
+O símbolo, o logótipo com o nome para fundos claros e escuros e o ícone da aplicação estão disponíveis em SVG, PNG transparente e num único arquivo ZIP na [página de logótipos](/logos.html?lang=pt-pt). Pode usá-los à vontade em vídeos, tutoriais, artigos ou mensagens de fóruns sobre o layerling.
+
+Mais informações: [Ajuda e feedback](chapter:offline-and-install#help-and-feedback)

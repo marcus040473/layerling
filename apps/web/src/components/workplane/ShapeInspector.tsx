@@ -8,7 +8,7 @@ import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
-import { groupHeld, holdsShapeLock } from "@/lib/shapeLock";
+import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
@@ -463,6 +463,7 @@ import {
   gridfinityLabelMaxCornerSize,
   gridfinityLabelMaxWidth,
   gridfinityLabelTextPlaces,
+  gridfinitySwapLabels,
   gridfinityLabelWidth,
   gridfinityLipChamfer,
   gridfinityMaxUnits,
@@ -3546,6 +3547,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         // The letters raised on the shelf (#1308).
         properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text })));
       });
+      const swapLabels = gridfinitySwapLabels(fields);
       const shelves = compartments
         ? compartments.cells.some((cell) => gridfinityCompartmentLabel(fields, cell.column, cell.row))
         : walls.some(({ wall }) => shape[GRIDFINITY_LABEL_WALL_KEYS[wall].on] === true && !switched[wall]);
@@ -3560,10 +3562,13 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
             onChange: (value) => onUpdate({ gridfinityLabelCorner: value === "chamfer" ? "chamfer" : "round" }),
           },
           { id: "gridfinityLabelCornerSize", label: t("prop.gridfinityLabelCornerSize"), value: gridfinityLabelCornerSize(fields), min: 0, max: gridfinityLabelMaxCornerSize(plan), step: 0.5, onChange: (value) => onUpdate({ gridfinityLabelCornerSize: value }) },
+          // Swappable labels (Discussion #2509): a slot in every shelf with room, for a label printed apart.
+          { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.length === 0 ? t("gridfinity.labelSwapNoneHint") : undefined, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
         );
       }
       // One font for the letters on every shelf of the bin (#1308), once a shelf that is built has a text: the text's own list.
-      const lettered = gridfinityLabelTextPlaces(fields);
+      // Swappable labels carry their shelf's letters (Discussion #2509), set here all the same.
+      const lettered = [...gridfinityLabelTextPlaces(fields), ...swapLabels.filter((label) => label.text).map((label) => ({ text: label.text, height: label.room.height }))];
       if (lettered.length > 0) {
         properties.push({ ...textFontProperty({ ...shape, font: gridfinityLabelFont(fields), text: lettered[0].text }, (patch) => onUpdate({ gridfinityLabelFont: patch.font })), id: "gridfinityLabelFont" });
         // The letters in a colour of their own, for a 3MF (#1308); picking the bin's own colour clears it.
@@ -6823,6 +6828,7 @@ export function ShapeInspector({
   gridfinityFreePlates = null,
   onBoltSplit,
   onGridfinityClips,
+  onGridfinityLabels,
   onLayerText,
   onTextTags,
   onTextBlock,
@@ -6913,6 +6919,8 @@ export function ShapeInspector({
   onBoltSplit?: (pins: boolean, filament: boolean) => void;
   /** Lays so many clips out in front of this baseplate, ready to print, for its clip notches; 0 takes them away. */
   onGridfinityClips?: (count: number) => void;
+  /** Lays this bin's swappable labels out in front of it, ready to print (Discussion #2509). */
+  onGridfinityLabels?: () => void;
   /** Splits a text into layers, or builds a layered text again with new words, font or layers (#215). */
   onLayerText?: (patch: TextLayerPatch) => void;
   /** One tag like this text or stack per name, laid out in rows (#215). */
@@ -6969,7 +6977,12 @@ export function ShapeInspector({
   const locked = Boolean(shape.locked);
   // Lock shape (#1277): where the part stands and how it turns stay free; its size, settings and name do not.
   const shapeLocked = Boolean(shape.shapeLocked);
-  const frozen = locked || holdsShapeLock(shape);
+  const holdsLock = holdsShapeLock(shape);
+  const innerShapeLocked = !shapeLocked ? firstInnerShapeLocked(shape) : null;
+  const shapeLockMessage = innerShapeLocked
+    ? t("status.shapeLockRefusedInner", { name: displayShapeName(innerShapeLocked) })
+    : t("status.shapeLockRefused");
+  const frozen = locked || holdsLock;
   const heldGroup = groupHeld(shape);
   const separatePartsBlocked = shape.groupOperation === "bundle" ? heldGroup : frozen;
   // A baseplate larger than the chosen printer's bed is offered the split (#1388), unless a single cell does not fit it either.
@@ -7343,6 +7356,8 @@ export function ShapeInspector({
    * wie das Ziehen, eine Plattengroesse ueber jeden Rand.
    */
   const undersideBelow = useMemo(() => undersideOffset(shape), [shape]);
+  // Whether the bin has a slot for a swappable label (Discussion #2509), for the hint and Add labels: worked out once per change of the shape.
+  const swapLabelled = useMemo(() => shape.kind === "gridfinity" && gridfinitySwapLabels({ ...shape, depth: shapeDepth(shape) }).length > 0, [shape]);
   const plateOffsetX = useMemo(() => plateOffsetOfShape(workspace, shape), [shape, workspace]);
   const plateOffsetZ = useMemo(() => plateOffsetZOfShape(workspace, shape), [shape, workspace]);
   const reachX = workspace.width * 1.5;
@@ -7387,8 +7402,9 @@ export function ShapeInspector({
   };
   const pivotProperties: ShapePropertyConfig[] = pivot
     ? [
-      { id: "pivotX", label: t("prop.pivotX"), value: pivot.x, min: -reachX, max: reachX, step: 0.5, onChange: (x) => movePivot({ x }) },
-      { id: "pivotY", label: t("prop.pivotY"), value: displayY(pivot.z), min: -reachY, max: reachY, step: 0.5, onChange: (y) => movePivot({ z: insideZ(y) }) },
+      // Counted from the middle of the body's build plate, as its position is.
+      { id: "pivotX", label: t("prop.pivotX"), value: pivot.x - plateOffsetX, min: -reachX, max: reachX, step: 0.5, onChange: (x) => movePivot({ x: x + plateOffsetX }) },
+      { id: "pivotY", label: t("prop.pivotY"), value: displayY(pivot.z - plateOffsetZ), min: -reachY, max: reachY, step: 0.5, onChange: (y) => movePivot({ z: insideZ(y) + plateOffsetZ }) },
       { id: "pivotZ", label: t("prop.pivotZ"), value: pivot.y, min: -Math.max(180, reachZ), max: reachZ, step: 0.5, onChange: (y) => movePivot({ y }) },
     ]
     : [];
@@ -7510,7 +7526,7 @@ export function ShapeInspector({
             <>
               {/* One long word ("Schwalbenschwanz") cannot wrap; it gets a smaller size instead. */}
               <strong className={displayShapeName(shape).split(/\s+/).some((word) => word.length > 11) ? "long-word" : undefined}>{displayShapeName(shape)}</strong>
-              <button className="inspector-rename-button" title={frozen ? t("status.shapeLockRefused") : t("outliner.rename")} aria-label={t("outliner.rename")} disabled={frozen} onClick={() => setNameDraft(displayShapeName(shape))}>
+              <button className="inspector-rename-button" title={frozen ? (locked ? t("editor.needs.locked") : shapeLockMessage) : t("outliner.rename")} aria-label={t("outliner.rename")} disabled={frozen} onClick={() => setNameDraft(displayShapeName(shape))}>
                 <Pencil size={14} />
               </button>
             </>
@@ -7521,9 +7537,9 @@ export function ShapeInspector({
           <button className={locked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={locked ? t("outliner.unlock") : t("outliner.lock")} aria-keyshortcuts="Control+L" title={t("camera.shortcut", { label: locked ? t("outliner.unlock") : t("outliner.lock"), keys: "Ctrl+L" })} onClick={() => onUpdate({ locked: !locked })}>
             {locked ? <Lock size={16} /> : <Unlock size={16} />}
           </button>
-          {locked ? null : (
-            <button className={shapeLocked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={shapeLocked ? t("contextMenu.unlockShape") : t("contextMenu.lockShape")} aria-keyshortcuts="Control+Shift+L" title={t("camera.shortcut", { label: shapeLocked ? t("contextMenu.unlockShape") : t("contextMenu.lockShapeHint"), keys: "Ctrl+Shift+L" })} data-testid="inspector-shape-lock" onClick={() => onUpdate({ shapeLocked: !shapeLocked })}>
-              {shapeLocked ? <ShieldCheck size={16} /> : <Shield size={16} />}
+          {locked && !holdsLock ? null : (
+            <button className={holdsLock ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={holdsLock ? t("contextMenu.unlockShape") : t("contextMenu.lockShape")} aria-keyshortcuts="Control+Shift+L" title={t("camera.shortcut", { label: holdsLock ? t("contextMenu.unlockShape") : t("contextMenu.lockShapeHint"), keys: "Ctrl+Shift+L" })} data-testid="inspector-shape-lock" onClick={() => onUpdate({ shapeLocked: !holdsLock })}>
+              {holdsLock ? <ShieldCheck size={16} /> : <Shield size={16} />}
             </button>
           )}
           <button className={shape.hidden ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={shape.hidden ? t("outliner.show") : t("outliner.hide")} aria-keyshortcuts="Control+H" title={t("camera.shortcut", { label: shape.hidden ? t("outliner.show") : t("outliner.hide"), keys: "Ctrl+H" })} onClick={() => onUpdate({ hidden: !shape.hidden })}>
@@ -7801,7 +7817,7 @@ export function ShapeInspector({
           className={`inspector-action-button${separatePartsBlocked ? " disabled" : ""}`}
           type="button"
           aria-disabled={separatePartsBlocked || undefined}
-          title={separatePartsBlocked ? (locked ? t("editor.needs.locked") : t("status.shapeLockRefused")) : undefined}
+          title={separatePartsBlocked ? (locked ? t("editor.needs.locked") : shapeLockMessage) : undefined}
           onClick={onSeparateParts}
         >
           <Split size={17} strokeWidth={2.5} />
@@ -8021,6 +8037,17 @@ export function ShapeInspector({
             ) : null}
             {shape.kind === "gridfinity" && gridfinityPlan({ ...shape, depth: shapeDepth(shape) }).clipNotches ? (
               <p className="cylinder-wrap-hint">{t("gridfinity.clipNotchesHint")}</p>
+            ) : null}
+            {swapLabelled ? (
+              <>
+                <p className="cylinder-wrap-hint">{t("gridfinity.labelSwapHint")}</p>
+                {onGridfinityLabels ? (
+                  <button className="inspector-action-button" type="button" disabled={frozen} onClick={onGridfinityLabels}>
+                    <Plus size={17} strokeWidth={2.5} />
+                    <span>{t("inspector.gridfinityLabels")}</span>
+                  </button>
+                ) : null}
+              </>
             ) : null}
             {shape.kind === "gridfinity" && gridfinityPlan({ ...shape, depth: shapeDepth(shape) }).swallowtail ? (
               <>
@@ -12814,14 +12841,19 @@ function SelectionSizesCard({
   onResizeParts: (changes: readonly SelectionPartChange[]) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
-  useLanguage();
-  if (!selectionTakesSizes(shapes)) return null;
-  const changes: SelectionPartChange[] = [];
-  const fields = selectionSizeFields(shapes.map((shape) => getShapeProperties(
-    shapeWithParametricSource(shape),
-    (patch, options) => changes.push({ id: shape.id, patch, options }),
-    workspace,
-  )));
+  const language = useLanguage();
+  // Each part's field reports into `changes`. The fields are worked out again only when the parts, the settings or the
+  // language change, not on every render of the view around them (Antigravity, round 29).
+  const changesRef = useRef<SelectionPartChange[]>([]);
+  const changes = changesRef.current;
+  const fields = useMemo(() => (selectionTakesSizes(shapes)
+    ? selectionSizeFields(shapes.map((shape) => getShapeProperties(
+      shapeWithParametricSource(shape),
+      (patch, options) => changesRef.current.push({ id: shape.id, patch, options }),
+      workspace,
+    )))
+    : []
+  ), [shapes, workspace, language]);
   if (!fields.length) return null;
   // Each part's field reports into `changes`; what has come together goes to the editor as one change.
   const send = (apply: () => void) => {

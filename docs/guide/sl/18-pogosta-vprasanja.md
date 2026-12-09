@@ -338,6 +338,8 @@ Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
 Skupina ali sveženj je zaklenjen ali pa je zaklenjena njegova oblika (ključavnica ali ščit na vrhu nastavitev sveti, ob ročicah pa je ključavnica). Odkleni ga s [[Ctrl]]+[[L]] (ali [[Ctrl]]+[[Shift]]+[[L]] za zaklep oblike) oziroma klikni ključavnico ali ščit v nastavitvah ali na seznamu objektov; nato {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) in {{ui:inspector.separateParts}} spet delujeta.
 
+Če je deljenje, skaliranje ali urejanje skupine zavrnjeno s sporočilom, ki navaja ime dela v njej, ima ta del zaklenjeno obliko (njegov ščit se prikaže, ko skupino razširiš na seznamu objektov). Izberi skupino in pritisni [[Ctrl]]+[[Shift]]+[[L]] ali klikni njen ščit, da hkrati odkleneš skupino in vse dele z zaklenjeno obliko v njej.
+
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
 ### Kako spremenim en del znotraj skupine?
@@ -435,8 +437,20 @@ layerling je prosta programska oprema pod licenco AGPL-3.0, brez računa. Licenc
 
 Več: [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
 
+### Ali lahko layerling uporabljam pri pouku v šolskem razredu?
+
+Da. Na layerling.com ali v nameščeni aplikaciji za delo brez povezave razred začne brez računov in brez prijave; {{ui:workspace.simpleMode}} (`?mode=simple`) zoži orodno vrstico za mlajše učence, {{ui:workspace.classicLook}} se ujema z mrežo in osvetlitvijo iz Tinkercada, začetne datoteke `.lyl` pa lahko vsebujejo postopne [opombe](chapter:merjenje-in-opombe#opombe) in [{{ui:editor.attachments}}](chapter:datoteke-in-shranjevanje#priloge). Če layerling gostite sami v šolskem omrežju ali na strežniku v oblaku, `LAYERLING_SHARED_PROJECTS_DIR` skupaj z `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ohrani vse načrte na strežniku, učenci lahko predloge odpirajo prek {{ui:dashboard.openCopy}}, `LAYERLING_USER_HEADER` za Basic Auth ali šolskim SSO pa vsakega učenca loči v lastno mapo `.users/<user>/` na strežniku.
+
+Več: [Uporaba programa layerling v šolah in pri pouku](chapter:offline-in-namestitev#using-layerling-in-schools-and-classes)
+
 ### Kako prijavim napako ali kaj predlagam?
 
 {{ui:editor.bugReport}} v nogi strani shrani datoteko ZIP z načrtom in kratkim besedilom o različici in brskalniku; osebnih podatkov v njej ni. Priloži jo na forumu ali v razpravah na GitHubu. Vprašanja in želje so dobrodošli na obeh mestih.
 
 Več: [Prijava napake](chapter:datoteke-in-shranjevanje#prijava-napake) in [Pomoč in povratne informacije](chapter:offline-in-namestitev#pomoc-in-povratne-informacije)
+
+### Kje lahko prenesem logotip layerling?
+
+Slikovni znak, napis za svetla in temna ozadja ter ikona aplikacije so na [strani z logotipi](/logos.html?lang=sl) na voljo kot SVG, prosojni PNG in v enem arhivu ZIP. Z veseljem jih uporabi v videih, vodičih, člankih ali objavah na forumih o layerling.
+
+Več: [Pomoč in povratne informacije](chapter:offline-in-namestitev#pomoc-in-povratne-informacije)

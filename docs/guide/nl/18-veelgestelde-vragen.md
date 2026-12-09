@@ -338,6 +338,8 @@ Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
 De groep of bundel is vergrendeld, of de vorm is vergrendeld (het hangslot of schild bovenaan de instellingen licht op en naast de grepen staat een hangslot). Ontgrendel met [[Ctrl]]+[[L]] (of [[Ctrl]]+[[Shift]]+[[L]] voor de vormvergrendeling), of klik op het hangslot of schild in de instellingen of de objectenlijst; daarna werken {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) en {{ui:inspector.separateParts}} weer.
 
+Als splitsen, schalen of bewerken van een groep wordt geweigerd met een melding die een onderdeel erin noemt, heeft dat onderdeel een vergrendelde vorm (het schild is zichtbaar wanneer je de groep uitklapt in de objectlijst). Selecteer de groep en druk op [[Ctrl]]+[[Shift]]+[[L]] of klik op het schild om de groep en alle vormvergrendelde onderdelen erin in één keer te ontgrendelen.
+
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
 ### Hoe wijzig ik één onderdeel binnen een groep?
@@ -435,8 +437,20 @@ Wil je het project steunen, dan helpt een [kleine donatie](support:) bij de serv
 
 Meer: [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 
+### Kan ik layerling gebruiken met een schoolklas?
+
+Ja. Op layerling.com of geïnstalleerd als offline app start een klas zonder accounts of inloggen; {{ui:workspace.simpleMode}} (`?mode=simple`) maakt de werkbalk overzichtelijker voor jongere leerlingen, {{ui:workspace.classicLook}} sluit aan bij het raster en de belichting van Tinkercad, en startbestanden (`.lyl`) kunnen stap-voor-stap-[notities](chapter:meten-en-notities#notities) en [{{ui:editor.attachments}}](chapter:bestanden-en-opslaan#bijlagen) bevatten. Host je layerling zelf op een schoolnetwerk of cloudserver, dan houdt `LAYERLING_SHARED_PROJECTS_DIR` met `LAYERLING_NEW_DESIGNS_ON_SERVER=always` alle ontwerpen op de server, kunnen leerlingen sjablonen openen via {{ui:dashboard.openCopy}} en schermt `LAYERLING_USER_HEADER` achter Basic Auth of school-SSO elke leerling af in `.users/<user>/` op de server.
+
+Meer: [layerling gebruiken op school en in de klas](chapter:offline-en-installeren#using-layerling-in-schools-and-classes)
+
 ### Hoe meld ik een fout of vraag ik om iets?
 
 {{ui:editor.bugReport}} in de voettekst slaat een ZIP-bestand op met het ontwerp en een korte tekst over de versie en de browser; er staat niets persoonlijks in. Voeg het toe op het forum of in de discussies op GitHub. Vragen en wensen zijn op beide plekken welkom.
 
 Meer: [Een fout melden](chapter:bestanden-en-opslaan#een-fout-melden) en [Hulp en feedback](chapter:offline-en-installeren#hulp-en-feedback)
+
+### Waar kan ik het logo van layerling downloaden?
+
+Het beeldmerk, het woordmerk voor lichte en donkere achtergronden en het app-pictogram staan als SVG, transparante PNG en als één ZIP-archief op de [logopagina](/logos.html?lang=nl). Gebruik ze gerust in video's, uitleg, artikelen of forumberichten over layerling.
+
+Meer: [Hulp en feedback](chapter:offline-en-installeren#hulp-en-feedback)

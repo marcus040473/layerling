@@ -338,6 +338,8 @@ Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
 Sloučení nebo svazek je zamčený, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkni ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikni na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
 
+Pokud je rozdělení, změna měřítka nebo úprava skupiny odmítnuta zprávou se jménem dílu uvnitř, má tento díl zamčený tvar (jeho štít je vidět po rozbalení skupiny v seznamu objektů). Vyber skupinu a stiskni [[Ctrl]]+[[Shift]]+[[L]] nebo klikni na její štít — odemkne se skupina i všechny tvarově zamčené díly v ní najednou.
+
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
 ### Jak změním jeden díl uvnitř sloučení?
@@ -435,8 +437,20 @@ Chcete-li projekt podpořit, [malý příspěvek](support:) pomůže s náklady 
 
 Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
+### Mohu layerling používat se školní třídou?
+
+Ano. Na layerling.com nebo v nainstalované offline aplikaci začne třída bez účtů a přihlašování; {{ui:workspace.simpleMode}} (`?mode=simple`) zúží lištu nástrojů pro mladší žáky, {{ui:workspace.classicLook}} odpovídá mřížce a osvětlení Tinkercadu a výchozí soubory `.lyl` mohou obsahovat postupové [poznámky](chapter:measuring-and-notes#notes) i [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Pokud provozujete layerling na vlastním serveru ve školní síti nebo v cloudu, `LAYERLING_SHARED_PROJECTS_DIR` spolu s `LAYERLING_NEW_DESIGNS_ON_SERVER=always` uchovává všechny návrhy na serveru, žáci mohou šablony otevírat přes {{ui:dashboard.openCopy}} a `LAYERLING_USER_HEADER` za Basic Auth nebo školním SSO oddělí každého žáka do složky `.users/<user>/` na serveru.
+
+Více: [Použití layerlingu ve školách a ve výuce](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Jak nahlásím chybu nebo o něco požádám?
 
 {{ui:editor.bugReport}} v zápatí uloží ZIP s návrhem a krátkým textem o verzi a prohlížeči; nic osobního v něm není. Přiložte ho na fóru nebo v diskusích na GitHubu. Dotazy i přání jsou vítány na obou místech.
 
 Více: [Hlášení chyby](chapter:files-and-saving#hlaseni-chyby) a [Pomoc a zpětná vazba](chapter:offline-and-install#pomoc-a-zpetna-vazba)
+
+### Kde si můžu stáhnout logo layerling?
+
+Obrazovou značku, nápis pro světlé i tmavé pozadí a ikonu aplikace najdeš na [stránce s logy](/logos.html?lang=cs) jako SVG, průhledné PNG i v jednom archivu ZIP. Klidně je použij ve videích, návodech, článcích nebo příspěvcích na fórech o layerling.
+
+Více: [Pomoc a zpětná vazba](chapter:offline-and-install#pomoc-a-zpetna-vazba)

@@ -15,16 +15,16 @@ import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
-import { gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
+import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
-import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, unionSplitManifoldComponents } from "@/lib/manifoldSplit";
-import { paintedWorldMesh } from "@/lib/paintMesh";
+import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
+import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
-import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -982,7 +982,11 @@ function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape
   return union.status() === "NoError" && union.numTri() > 0 ? union : null;
 }
 
-type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
+/**
+ * A plane to cut with; `connectorRoom` when it is one of several (splitShapesIntoPieces, the Split panel's preview), how far
+ * its connectors may reach into each half (splitConnectorRoom).
+ */
+type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position"> & { connectorRoom?: SplitConnectorRoom };
 
 /**
  * The two halves of a shape's solid, cut by the plane with the skins of no thickness dropped, and the solid they were cut
@@ -1037,7 +1041,7 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     let pins: ManifoldSolid | null = null;
     let tally: SplitConnectorTally | null = null;
     if (connectors && connectors.kind !== "none" && !shape.hole) {
-      const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created);
+      const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created, plane.connectorRoom);
       ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created));
       tally = plan.tally;
       if (positive.status() !== "NoError" || negative.status() !== "NoError" || positive.numTri() < 1 || negative.numTri() < 1) {
@@ -1310,7 +1314,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
     try {
       const halves = await splitShapeHalves(shape, plane, created);
       if ("error" in halves) continue;
-      const plan = planSplitConnectors(halves.runtime, halves.positive, halves.negative, plane.normal, plane.position, connectors, created);
+      const plan = planSplitConnectors(halves.runtime, halves.positive, halves.negative, plane.normal, plane.position, connectors, created, plane.connectorRoom);
       tally = addConnectorTallies(tally, plan.tally);
       points.push(...plan.points.map((point) => splitFramePoint(plan.frame, point, plan.position)));
       tongues.push(...plan.tongues.flatMap((tongue) => tongueOutlines(plan.frame, plan.position, tongue, { ...connectors, ...dovetailSizeOf(plan) })));
@@ -1369,9 +1373,12 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
       ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : "status.splitNoConnectorsPieces")
       : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : "status.splitNoConnectors"))
     : kind === "lip"
-      ? (pieces
-        ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
-        : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count })))
+      ? (() => {
+        const base = pieces
+          ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
+          : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count }));
+        return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) })}` : base;
+      })()
     : kind === "dowels" && filament !== undefined
       ? (count === 1 ? t("status.splitFilamentOne", { length: formatFilamentLength(filament) }) : t("status.splitFilamentMany", { count, length: formatFilamentLength(filament) }))
     : kind === "dowels"
@@ -1631,12 +1638,24 @@ export async function splitShapesByPlane(
 }
 
 /**
+ * The planes of a cut into several pieces, each with the room its connectors have (splitConnectorRoom); a single plane
+ * as it is. The split (splitShapesIntoPieces) and the Split panel's connector preview both plane with these.
+ */
+export function withSplitConnectorRooms<T extends SplitPlaneArgs>(planes: readonly T[]): T[] {
+  if (planes.length < 2) return [...planes];
+  const positions = planes.map((plane) => plane.position);
+  return planes.map((plane) => ({ ...plane, connectorRoom: splitConnectorRoom(plane.position, positions) }));
+}
+
+/**
  * Cuts the targets into pieces with several parallel planes (Discussion #2244), the lowest plane first: each cut takes
  * the side its plane's normal points to on to the next plane and leaves the other side as a finished piece, so a loose
  * part a cut makes (the dowels) is never cut again, and a target one plane misses waits for the next. `runCut` makes one
  * cut of a list of targets, as `splitShapesByPlane` does. The pieces of each target are named after it and counted
  * along the normal, "Box (1/4)" to "Box (4/4)"; the dowels follow them. Nothing is committed in between, so the caller
- * makes it one undo step.
+ * makes it one undo step. Each plane goes to `runCut` with its `connectorRoom` (splitConnectorRoom): its connectors reach
+ * at most half way to the next plane, so a hole never runs through the next cut or into the next cut's holes, and the
+ * preview (withSplitConnectorRooms) shows what is made.
  */
 export async function splitShapesIntoPieces(
   targets: readonly WorkplaneShape[],
@@ -1649,7 +1668,7 @@ export async function splitShapesIntoPieces(
   const loose = new Map<string, WorkplaneShape[]>();
   let closedHoles = 0;
   let tally: SplitConnectorTally | undefined;
-  for (const plane of planes) {
+  for (const plane of withSplitConnectorRooms(planes)) {
     if (!pending.length) break;
     const outcome = await runCut(pending.map((entry) => entry.shape), plane);
     if (outcome.status !== "done") {
@@ -1904,8 +1923,10 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   const solids = visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
   // A file that keeps colours (3MF, OBJ) takes a painted body cut along its paint (paintMesh.ts), the kernel loaded
   // first so the strokes are cut in rather than coloured on whole faces. An STL stays one colour and as it was.
-  if (options.painted && solids.some((shape) => shape.paint?.length)) await getManifoldRuntime().catch(() => null);
-  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh : undefined) ?? meshForShape(shape));
+  // The parts of a group that shows its parts' colours keep their paint too (multicolorExportSolids).
+  const painted = (list: readonly WorkplaneShape[]): boolean => list.some((shape) => Boolean(shape.paint?.length) || painted(shape.groupedShapes ?? []));
+  if (options.painted && painted(solids)) await getManifoldRuntime().catch(() => null);
+  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined) ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
@@ -2115,7 +2136,8 @@ export function visibleExportShapes(source: readonly WorkplaneShape[]) {
   return { visible, hiddenNote };
 }
 
-export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string };
+/** `faceColors`: a painted part's colour for each face of its probe, its own where no paint lies. */
+export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string; faceColors?: string[] };
 
 /**
  * The parts of a group that shows each part in its own colour (Multicolor), as solids in the
@@ -2135,10 +2157,10 @@ export function multicolorExportSolids(shape: WorkplaneShape): PartColorSolid[] 
   }
   if (!showsOwnPartColors(shape)) return null;
   const colors = new Set<string>();
-  collectPartColors(shape, colors);
+  collectPartColors(shape, colors, true);
   if (colors.size < 2) return null;
   const meshes = partColorMeshes(shape);
-  return meshes.length ? meshes.map(({ mesh, color }) => partColorSolid(mesh, color)) : null;
+  return meshes.length ? meshes.map(({ mesh, color, faceColors }) => partColorSolid(mesh, color, faceColors)) : null;
 }
 
 /**
@@ -2167,7 +2189,7 @@ export function exportColorOrder(source: readonly WorkplaneShape[]): string[] {
       return;
     }
     add(shape.color);
-    add(gridfinityLabelColor(shape));
+    add(gridfinityBuiltLabelColor(shape));
     shape.paint?.forEach((stroke) => add(stroke.color));
   };
   visibleExportShapes(source).visible.forEach(visit);
@@ -2188,20 +2210,28 @@ export function resolvedExportColor(shape: WorkplaneShape | undefined): string |
 
 /** Whether a body goes into a file with a colour per face: paint, Gridfinity letters, or a group of several colours. */
 function hasOwnFaceColors(shape: WorkplaneShape): boolean {
-  if (shape.paint?.length || gridfinityLabelColor(shape)) return true;
+  if (shape.paint?.length || gridfinityBuiltLabelColor(shape)) return true;
   if (!showsOwnPartColors(shape)) return false;
   const colors = new Set<string>();
-  collectPartColors(shape, colors);
+  collectPartColors(shape, colors, true);
   return colors.size >= 2;
 }
 
-/** The colours a group shows, down through the groups and bundles inside it that show their parts' colours too. */
-function collectPartColors(shape: WorkplaneShape, into: Set<string>) {
+/**
+ * The colours a group shows, down through the groups and bundles inside it that show their parts' colours too; with
+ * `paint`, its parts' paint as well (whether its faces take colours of their own, not the one colour it goes in).
+ */
+function collectPartColors(shape: WorkplaneShape, into: Set<string>, paint = false) {
   (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden).forEach((part) => {
-    const letters = gridfinityLabelColor(part);
+    const letters = gridfinityBuiltLabelColor(part);
     if (letters) into.add(letters);
-    if (showsOwnPartColors(part)) collectPartColors(part, into);
-    else into.add(part.color);
+    if (showsOwnPartColors(part)) collectPartColors(part, into, paint);
+    else {
+      into.add(part.color);
+      if (paint) part.paint?.forEach((stroke) => {
+        if (stroke.color) into.add(stroke.color);
+      });
+    }
   });
 }
 
@@ -2210,7 +2240,15 @@ function collectPartColors(shape: WorkplaneShape, into: Set<string>) {
  * group on the plate, in its group's frame for a group inside another one. A part that shows its own parts' colours
  * gives those parts instead of one mesh in its own colour, so an Icon tag in a Multicolor group keeps its layers (#1398).
  */
-function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: string }> {
+/** A painted part of a group showing its parts' colours, and how a mesh in its place is put where the group's mesh lies. */
+type PaintedPartPlacement = { part: WorkplaneShape; place: (local: MeshData) => MeshData; affine: boolean };
+
+function partColorMeshes(
+  shape: WorkplaneShape,
+  painted?: PaintedPartPlacement[],
+  outer: (mesh: MeshData) => MeshData = (mesh) => mesh,
+  outerAffine = true,
+): Array<{ mesh: MeshData; color: string; faceColors?: string[] }> {
   const parts = (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden);
   const imported = shape.importedMesh;
   let lowest = Number.POSITIVE_INFINITY;
@@ -2232,30 +2270,91 @@ function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: 
     : imported
       ? deformFrameOf(importedVertices(imported.positions.map((value, index) => (index % 3 === 1 ? value - shift : value))))
       : deformFrameOf(groupedContentMesh(shape, true).vertices);
-  const meshes: Array<{ mesh: MeshData; color: string }> = [];
-  const add = (local: MeshData, color: string) => {
-    if (local.faces.length === 0) return;
-    let vertices: Vec3[];
-    if (imported) {
-      vertices = importedVertices(local.vertices.flatMap(([x, y, z]) => [x, y - shift, z]));
-    } else {
-      vertices = scaleGroupedVertices(local.vertices, scale!) as Vec3[];
-    }
-    meshes.push({ mesh: transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame), color });
+  const meshes: Array<{ mesh: MeshData; color: string; faceColors?: string[] }> = [];
+  const own = (local: MeshData) => {
+    const vertices = imported
+      ? importedVertices(local.vertices.flatMap(([x, y, z]) => [x, y - shift, z]))
+      : scaleGroupedVertices(local.vertices, scale!) as Vec3[];
+    return transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame);
   };
+  const add = (local: MeshData, color: string, faceColors?: string[]) => {
+    if (local.faces.length === 0) return;
+    meshes.push({ mesh: own(local), color, ...(faceColors ? { faceColors } : {}) });
+  };
+  // A cut group resized keeping its treated edges their size stretches its mesh round them: no one matrix places its parts.
+  const affine = outerAffine && !shapeHasShapeDeform(shape) && !(imported && preservesEdgeTreatmentSize(shape));
   parts.forEach((part) => {
     // A bin's letters in their own colour come before the bin, as for a bin on its own; here the bin stays its mesh, as
     // the group's other parts lie in its box.
     const color = gridfinityLabelColor(part);
     if (color) gridfinityLetterMeshes(part).forEach((letter) => add(transformMesh(letter, part), color));
-    if (showsOwnPartColors(part)) partColorMeshes(part).forEach((inner) => add(inner.mesh, inner.color));
-    else add(meshForShape(part), part.color);
+    if (showsOwnPartColors(part)) {
+      partColorMeshes(part, painted, (mesh) => outer(own(mesh)), affine).forEach((inner) => add(inner.mesh, inner.color, inner.faceColors));
+      return;
+    }
+    // A painted part goes as its mesh cut along its paint (paintMesh.ts), placed as meshForShape places it, a colour per face.
+    const paintedMesh = part.paint?.length ? paintedWorldMesh(part) : null;
+    if (!paintedMesh) {
+      add(meshForShape(part), part.color);
+      return;
+    }
+    painted?.push({ part, place: (mesh) => outer(own(mesh)), affine });
+    // Placed colour by colour: a twisted group slices the faces it turns into bands, and each band keeps its colour.
+    const byColor = new Map<string, number[]>();
+    paintedMesh.faceColors.forEach((color, face) => byColor.set(color, [...(byColor.get(color) ?? []), face]));
+    const vertices: Vec3[] = [];
+    const faces: Array<[number, number, number]> = [];
+    const faceColors: string[] = [];
+    byColor.forEach((list, color) => {
+      const used = new Map<number, number>();
+      const patchVertices: Vec3[] = [];
+      const patchFaces = list.map((face) => paintedMesh.mesh.faces[face].map((corner) => {
+        if (!used.has(corner)) {
+          used.set(corner, patchVertices.length);
+          patchVertices.push(paintedMesh.mesh.vertices[corner]);
+        }
+        return used.get(corner)!;
+      }) as [number, number, number]);
+      const placed = own({ name: paintedMesh.mesh.name, vertices: patchVertices, faces: patchFaces });
+      const base = vertices.length;
+      vertices.push(...placed.vertices);
+      placed.faces.forEach(([a, b, c]) => {
+        faces.push([a + base, b + base, c + base]);
+        faceColors.push(color);
+      });
+    });
+    if (faces.length) meshes.push({ mesh: { name: paintedMesh.mesh.name, vertices, faces }, color: part.color, faceColors });
   });
   return meshes;
 }
 
-/** A body in the world as a solid to ask "is this point in it". */
-function partColorSolid(world: MeshData, color: string): PartColorSolid {
+/**
+ * A group showing its parts' colours as it goes into a file, cut along the paint of its painted parts, so a patch of
+ * paint smaller than one of the group's faces has faces of its own to take its colour (exportFaceColors). Null when it
+ * has none, or before the kernel is there. A part in a tapered or twisted group stands where no one matrix puts it: its
+ * paint colours the group's faces as they are, each by the part's painted face nearest to it.
+ */
+function paintCutGroupMesh(shape: WorkplaneShape): MeshData | null {
+  if (!showsOwnPartColors(shape)) return null;
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) return null;
+  const painted: PaintedPartPlacement[] = [];
+  partColorMeshes(shape, painted);
+  let mesh: MeshData | null = null;
+  for (const { part, place, affine } of painted) {
+    if (!affine) continue;
+    // Where the group puts the corners of a unit box: the matrix from the part's place to the group's mesh.
+    const corners = place({ name: "frame", vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], faces: [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]] }).vertices;
+    if (corners.length !== 4) continue;
+    const [origin, x, y, z] = corners.map((corner) => new THREE.Vector3(...corner));
+    const placement = new THREE.Matrix4().makeBasis(x.sub(origin), y.sub(origin), z.sub(origin)).setPosition(origin);
+    mesh = cutMeshAlongPaint(runtime, mesh ?? meshForShape(shape), part, placement) ?? mesh;
+  }
+  return mesh;
+}
+
+/** A body in the world as a solid to ask "is this point in it"; a painted one with the colour of each of its faces. */
+function partColorSolid(world: MeshData, color: string, faceColors?: string[]): PartColorSolid {
   const positions = new Float32Array(world.faces.length * 9);
   world.faces.forEach((face, faceIndex) => face.forEach((point, corner) => {
     const vertex = world.vertices[point];
@@ -2267,7 +2366,18 @@ function partColorSolid(world: MeshData, color: string): PartColorSolid {
   computeBoundsTree.call(geometry, { targetLeafSize: 12 });
   const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   probe.raycast = acceleratedRaycast;
-  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color };
+  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === world.faces.length ? { faceColors } : {}) };
+}
+
+/** The colour a part gives a point a hair inside one of its faces: a painted part's that of its face nearest to it. */
+function partColorAt(solid: PartColorSolid, point: THREE.Vector3): string {
+  if (!solid.faceColors) return solid.color;
+  const geometry = solid.probe.geometry as THREE.BufferGeometry & { boundsTree?: { closestPointToPoint(point: THREE.Vector3): { faceIndex: number } | null } };
+  const hit = geometry.boundsTree?.closestPointToPoint(point);
+  if (!hit) return solid.color;
+  // The tree may lay its own index over the faces (one per face of the solid, three corners each): back to the face.
+  const face = geometry.index ? Math.floor(geometry.index.getX(hit.faceIndex * 3) / 3) : hit.faceIndex;
+  return solid.faceColors[face] ?? solid.color;
 }
 
 const PART_COLOR_PROBE = new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize();
@@ -2302,9 +2412,9 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
     // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
     // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
     if (containing.length > 1) {
-      return ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)).color;
+      return partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)), point);
     }
-    if (containing.length === 1) return containing[0].color;
+    if (containing.length === 1) return partColorAt(containing[0], point);
     let best: PartColorSolid | null = null;
     let bestDistance = near;
     for (const solid of solids) {
@@ -2314,7 +2424,7 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
         bestDistance = distance;
       }
     }
-    return best?.color ?? fallback;
+    return best ? partColorAt(best, point) : fallback;
   });
 }
 
@@ -4341,8 +4451,10 @@ export async function splitShapeIntoHeightBands(shape: WorkplaneShape, plan: Hei
       const [above, below] = splitByPlaneClearOfFaces(rest, [0, 1, 0], bottom + change.height);
       created.push(above, below);
       const lower = dropSplitSlivers(runtime, below);
+      // Kept for freeing before the upper half is worked on, which may fail (Antigravity round 25).
+      created.push(...lower.created);
       const upper = dropSplitSlivers(runtime, above);
-      created.push(...lower.created, ...upper.created);
+      created.push(...upper.created);
       if (lower.solid && lower.solid.status() === "NoError" && lower.solid.numTri() > 0) bands.push({ solid: lower.solid, color });
       rest = upper.solid && upper.solid.status() === "NoError" && upper.solid.numTri() > 0 ? upper.solid : null;
       color = change.color;

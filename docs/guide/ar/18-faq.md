@@ -338,6 +338,8 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 المجموعة أو الحزمة مقفلة، أو شكلها مقفل (أيقونة القفل أو الدرع أعلى إعداداتها مضاءة، ويظهر قفل بجانب المقابض). افتح القفل بـ[[Ctrl]]+[[L]] (أو [[Ctrl]]+[[Shift]]+[[L]] لقفل الشكل)، أو انقر القفل أو الدرع في الإعدادات أو في قائمة الأجسام؛ بعدها يعمل {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) و{{ui:inspector.separateParts}} من جديد.
 
+إذا رُفض تقسيم مجموعة أو تغيير حجمها أو تعديلها مع رسالة تذكر اسم جزء بداخلها، فإن شكل هذا الجزء مقفل (يظهر درعه عند توسيع المجموعة في قائمة الأجسام). حدد المجموعة واضغط [[Ctrl]]+[[Shift]]+[[L]] أو انقر درعها لفك قفل المجموعة وجميع الأجزاء المقفلة الشكل بداخلها دفعة واحدة.
+
 للمزيد: [التجميع](chapter:solids-and-holes#grouping)
 
 ### كيف أغيّر قطعة واحدة داخل مجموعة؟
@@ -435,8 +437,20 @@ layerling برنامج حر برخصة AGPL-3.0، دون حساب. والرخص�
 
 للمزيد: [التشغيل على جهازك](chapter:offline-and-install#running-it-yourself)
 
+### هل يمكنني استخدام layerling مع فصل مدرسي؟
+
+نعم. على layerling.com أو عند تثبيته كتطبيق يعمل دون اتصال، يبدأ الفصل دون حسابات أو تسجيل دخول؛ ويضبط {{ui:workspace.simpleMode}} (`?mode=simple`) شريط أدوات مختصرًا للطلاب الأصغر سنًا، ويطابق {{ui:workspace.classicLook}} شبكة Tinkercad وإضاءته، كما يمكن لملفات `.lyl` التمهيدية أن تحمل [ملاحظات](chapter:measuring-and-notes#notes) خطوة بخطوة و[{{ui:editor.attachments}}](chapter:files-and-saving#attachments). وإذا استضفت layerling بنفسك على شبكة المدرسة أو على خادم سحابي، فإن `LAYERLING_SHARED_PROJECTS_DIR` مع `LAYERLING_NEW_DESIGNS_ON_SERVER=always` يبقي كل التصاميم على الخادم، ويمكن للطلاب فتح القوالب عبر {{ui:dashboard.openCopy}}، ويعزل `LAYERLING_USER_HEADER` خلف Basic Auth أو نظام الدخول الموحّد للمدرسة كل طالب في مجلد `.users/<user>/` على الخادم.
+
+للمزيد: [استخدام layerling في المدارس والفصول الدراسية](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### كيف أبلّغ عن خطأ أو أطلب شيئًا؟
 
 يحفظ {{ui:editor.bugReport}} في تذييل الصفحة ملف ZIP يحتوي على التصميم ونص قصير عن الإصدار والمتصفح؛ ولا يتضمن أي شيء شخصي. أرفقه في المنتدى أو في النقاشات على GitHub. والأسئلة والاقتراحات مرحب بها في كليهما.
 
 للمزيد: [الإبلاغ عن خطأ](chapter:files-and-saving#reporting-a-bug) و[المساعدة والملاحظات](chapter:offline-and-install#help-and-feedback)
+
+### أين يمكنني تنزيل شعار layerling؟
+
+تتوفر العلامة المصوّرة، والعلامة النصية للخلفيات الفاتحة والداكنة، وأيقونة التطبيق بصيغة SVG وPNG بخلفية شفافة وفي أرشيف ZIP واحد على [صفحة الشعارات](/logos.html?lang=ar). ويسعدنا أن تستخدمها في مقاطع الفيديو والشروح والمقالات ومنشورات المنتديات التي تتحدث عن layerling.
+
+للمزيد: [المساعدة والملاحظات](chapter:offline-and-install#help-and-feedback)

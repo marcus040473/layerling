@@ -338,6 +338,8 @@ Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 Gruppen eller bunten är låst, eller så är formen låst (hänglåset eller skölden högst upp i inställningarna lyser och ett hänglås syns vid handtagen). Lås upp med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Shift]]+[[L]] för formlåset), eller klicka på hänglåset eller skölden i inställningarna eller objektlistan; sedan fungerar {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) och {{ui:inspector.separateParts}} igen.
 
+Om delning, skalning eller redigering av en grupp nekas med ett meddelande som anger en del inuti den har den delen låst form (dess sköld syns när du fäller ut gruppen i objektlistan). Markera gruppen och tryck [[Ctrl]]+[[Shift]]+[[L]] eller klicka på dess sköld för att låsa upp gruppen och alla formlåsta delar i den på en gång.
+
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 ### Hur ändrar jag en del inuti en grupp?
@@ -435,8 +437,20 @@ Om du vill stötta projektet hjälper en [liten donation](support:) till med kos
 
 Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
+### Kan jag använda layerling med en skolklass?
+
+Ja. På layerling.com eller installerad som offlineapp sätter en klass igång utan konton eller inloggning; {{ui:workspace.simpleMode}} (`?mode=simple`) smalnar av verktygsfältet för yngre elever, {{ui:workspace.classicLook}} matchar Tinkercads rutnät och ljussättning, och `.lyl`-startfiler kan innehålla [anteckningar](chapter:measuring-and-notes#notes) steg för steg samt [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Om du kör layerling på egen server i skolans nätverk eller i molnet ser `LAYERLING_SHARED_PROJECTS_DIR` tillsammans med `LAYERLING_NEW_DESIGNS_ON_SERVER=always` till att alla designer sparas på servern, eleverna kan öppna mallar via {{ui:dashboard.openCopy}}, och `LAYERLING_USER_HEADER` bakom Basic Auth eller skolans SSO isolerar varje elev i `.users/<user>/` på servern.
+
+Mer: [Använda layerling i skolor och klassrum](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Hur rapporterar jag ett fel eller önskar något?
 
 {{ui:editor.bugReport}} i sidfoten sparar en ZIP-fil med designen och en kort text om version och webbläsare; ingenting personligt finns i den. Bifoga den i forumet eller i diskussionerna på GitHub. Frågor och önskemål är välkomna på båda ställena.
 
 Mer: [Rapportera ett fel](chapter:files-and-saving#rapportera-ett-fel) och [Hjälp och återkoppling](chapter:offline-and-install#hjaelp-och-aterkoppling)
+
+### Var kan jag ladda ner layerlings logotyp?
+
+Bildmärket, ordmärket för ljusa och mörka bakgrunder och appikonen finns som SVG, transparent PNG och samlat i en ZIP-fil på [logotypsidan](/logos.html?lang=sv). Använd dem gärna i videor, guider, artiklar eller foruminlägg om layerling.
+
+Mer: [Hjälp och återkoppling](chapter:offline-and-install#hjaelp-och-aterkoppling)

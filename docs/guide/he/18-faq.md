@@ -338,6 +338,8 @@ STL, OBJ ו-3MF מביאים רק משולשים, וכלי הקצוות עובד
 
 הקבוצה או החבילה נעולה, או שהצורה שלה נעולה (המנעול או המגן בראש ההגדרות דולק, ומנעול מופיע ליד הידיות). בטל את הנעילה עם [[Ctrl]]+[[L]] (או [[Ctrl]]+[[Shift]]+[[L]] לנעילת צורה), או לחץ על המנעול או המגן בהגדרות או ברשימת הגופים; אז {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ו-{{ui:inspector.separateParts}} יחזרו לעבוד.
 
+אם פיצול, שינוי קנה מידה או עריכה של קבוצה נדחים עם הודעה שמציינת שם של חלק בתוכה, צורתו של אותו חלק נעולה (המגן שלו מופיע כשמרחיבים את הקבוצה ברשימת הגופים). בחר את הקבוצה ולחץ על [[Ctrl]]+[[Shift]]+[[L]] או על המגן שלה כדי לבטל בבת אחת את נעילת הקבוצה ואת כל החלקים הנעולים בתוכה.
+
 עוד: [קיבוץ](chapter:solids-and-holes#grouping)
 
 ### איך משנים חלק אחד בתוך קבוצה?
@@ -435,8 +437,20 @@ layerling היא תוכנה חופשית ברישיון AGPL-3.0, בלי חשב�
 
 עוד: [הפעלה בעצמכם](chapter:offline-and-install#running-it-yourself)
 
+### האם אפשר להשתמש ב-layerling עם כיתת בית ספר?
+
+כן. ב-layerling.com או כאפליקציה מותקנת לעבודה ללא רשת, כיתה מתחילה בלי חשבונות או התחברות; {{ui:workspace.simpleMode}} (`?mode=simple`) מצמצם את סרגל הכלים לתלמידים צעירים יותר, {{ui:workspace.classicLook}} תואם לרשת ולתאורה של Tinkercad, וקובצי `.lyl` התחלתיים יכולים לכלול [הערות](chapter:measuring-and-notes#notes) צעד אחר צעד ו-[{{ui:editor.attachments}}](chapter:files-and-saving#attachments). אם מארחים את layerling עצמאית ברשת בית הספר או בשרת ענן, `LAYERLING_SHARED_PROJECTS_DIR` יחד עם `LAYERLING_NEW_DESIGNS_ON_SERVER=always` שומר את כל העיצובים בשרת, תלמידים יכולים לפתוח תבניות דרך {{ui:dashboard.openCopy}}, ו-`LAYERLING_USER_HEADER` מאחורי Basic Auth או הזדהות אחודה בית-ספרית מבודד כל תלמיד לתיקיית `.users/<user>/` בשרת.
+
+עוד: [שימוש ב-layerling בבתי ספר ובכיתות](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### איך מדווחים על באג או מבקשים משהו?
 
 {{ui:editor.bugReport}} בשורה התחתונה שומר קובץ ZIP עם העיצוב וטקסט קצר על הגרסה והדפדפן; אין בו שום דבר אישי. צרפו אותו בפורום או בדיונים ב-GitHub. שאלות ובקשות מתקבלות בברכה בשניהם.
 
 עוד: [דיווח על באג](chapter:files-and-saving#reporting-a-bug) ו-[עזרה ומשוב](chapter:offline-and-install#help-and-feedback)
+
+### איפה אפשר להוריד את הלוגו של layerling?
+
+הסמל, הלוגו עם השם לרקע בהיר ולרקע כהה וסמל היישום זמינים כ-SVG, כ-PNG שקוף וכקובץ ZIP אחד ב[דף הלוגואים](/logos.html?lang=he). אפשר להשתמש בהם בסרטונים, במדריכים, בכתבות או בהודעות בפורומים על layerling.
+
+עוד: [עזרה ומשוב](chapter:offline-and-install#help-and-feedback)
