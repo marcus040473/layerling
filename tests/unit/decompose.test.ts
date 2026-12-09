@@ -10,6 +10,7 @@ import {
   decomposePlan,
   decomposeProgress,
   decomposeReport,
+  decomposeSettingsFromParams,
   decomposeUnevenCount,
   normalizeDecomposeSettings,
   type DecomposeAxisPlan,
@@ -262,5 +263,44 @@ describe("decompose: names and progress", () => {
     expect(decomposeProgress(0, 0)).toBe(0);
     expect(decomposeProgress(1, 4)).toBe(0.25);
     expect(decomposeProgress(5, 4)).toBe(1);
+  });
+});
+
+describe("decompose: the release check leaves the dowels out", () => {
+  it("lists a row of dowels wider than the plate as fine, and keeps the light of the pieces", () => {
+    const report = decomposeReport([
+      { id: "a", name: "A", size: { width: 100, depth: 100, height: 20 }, closed: true, fromLoose: false, bodies: 1 },
+      { id: "d", name: "Dowels", size: { width: 600, depth: 10, height: 10 }, closed: true, fromLoose: false, bodies: 24, dowels: true },
+    ], [], { width: 200, depth: 200, height: 0 }, "dowels");
+    expect(report.parts[1]).toMatchObject({ light: "green", fits: true, problems: [] });
+    expect(report.light).toBe("green");
+  });
+});
+
+describe("decompose: the AI's settings", () => {
+  it("takes the slicer's axes: Y is the scene's z, Z its height", () => {
+    const settings = decomposeSettingsFromParams({ mode: "count", countX: 3, countY: 2, countZ: 4 });
+    expect(settings.counts).toEqual({ x: 3, y: 4, z: 2 });
+    const grid = decomposeSettingsFromParams({ distribution: "grid", gridOffsetX: 10, gridOffsetY: -20, gridOffsetZ: 30, gridCenter: true });
+    expect(grid).toMatchObject({ mode: "bed", distribution: "grid", center: true, offset: { x: 10, y: 30, z: -20 } });
+    expect(decomposeSettingsFromParams({})).toMatchObject({ mode: "bed", distribution: "even", center: false });
+  });
+
+  it("takes the ranges' ends and refuses past them", () => {
+    expect(decomposeSettingsFromParams({ mode: "count", countX: 1, countY: MAX_SPLIT_PIECES }).counts).toMatchObject({ x: 1, z: MAX_SPLIT_PIECES });
+    expect(decomposeSettingsFromParams({ distribution: "grid", gridOffsetX: DECOMPOSE_OFFSET_MAX, gridOffsetY: -DECOMPOSE_OFFSET_MAX }).offset).toMatchObject({ x: DECOMPOSE_OFFSET_MAX, z: -DECOMPOSE_OFFSET_MAX });
+    expect(() => decomposeSettingsFromParams({ mode: "count", countX: 0 })).toThrow(/countX/);
+    expect(() => decomposeSettingsFromParams({ mode: "count", countX: MAX_SPLIT_PIECES + 1 })).toThrow(/countX/);
+    expect(() => decomposeSettingsFromParams({ mode: "count", countX: 2.5 })).toThrow(/countX/);
+    expect(() => decomposeSettingsFromParams({ distribution: "grid", gridOffsetZ: DECOMPOSE_OFFSET_MAX + 1 })).toThrow(/gridOffsetZ/);
+  });
+
+  it("refuses settings of the other mode, the locked colours and unknown values", () => {
+    expect(() => decomposeSettingsFromParams({ mode: "colors" })).toThrow(/not ready/);
+    expect(() => decomposeSettingsFromParams({ mode: "nope" })).toThrow(/mode/);
+    expect(() => decomposeSettingsFromParams({ countX: 2 })).toThrow(/mode count/);
+    expect(() => decomposeSettingsFromParams({ mode: "count", distribution: "grid" })).toThrow(/mode bed/);
+    expect(() => decomposeSettingsFromParams({ gridCenter: true })).toThrow(/distribution grid/);
+    expect(() => decomposeSettingsFromParams({ distribution: "grid", gridCenter: "yes" })).toThrow(/gridCenter/);
   });
 });

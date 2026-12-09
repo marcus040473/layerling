@@ -108,14 +108,16 @@ export function DecomposePanel({
   const shown = (value: number) => formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy, displayStepFromMillimeters(0.1, workspace));
   const ready = plan && plan.status === "ready" ? plan : null;
   const canCut = ready !== null && refusal === null;
+  // Connect opens with a plan that cuts, and also where the connector chosen leaves no room or does not suit the
+  // planes: the way out is another connector, which is chosen there.
+  const canConnect = ready !== null || plan?.status === "noRoom";
   const stepIndex = DECOMPOSE_STEPS.indexOf(step);
-  // A step further on opens only when the steps before it are done: a plan that cuts, then the cut.
+  // A step further on opens only when the steps before it are done: a plan to connect, a plan that cuts, then the cut.
   const stepOpen = (target: DecomposeStep) => {
     if (busy) return target === step;
-    const index = DECOMPOSE_STEPS.indexOf(target);
     if (target === "release") return report !== null;
-    if (report) return true;
-    return index <= stepIndex || canCut;
+    if (report || target === "cut") return true;
+    return target === "connect" ? canConnect : canCut;
   };
   const crossed = splitFitDirections(plan) > 1;
   const count = (axis: AlignAxis) => ready?.axes.find((entry) => entry.axis === axis)?.count ?? 1;
@@ -305,7 +307,7 @@ export function DecomposePanel({
             </button>
           )}
           {step === "cut" || step === "connect" ? (
-            <button type="button" className="primary" disabled={busy || !canCut} onClick={() => onStepChange(DECOMPOSE_STEPS[stepIndex + 1])}>
+            <button type="button" className="primary" disabled={busy || (step === "cut" ? !canConnect : !canCut)} onClick={() => onStepChange(DECOMPOSE_STEPS[stepIndex + 1])}>
               {t("decompose.next")}<ArrowRight size={16} />
             </button>
           ) : step === "compute" ? (
