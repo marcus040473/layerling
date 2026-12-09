@@ -863,6 +863,7 @@ export function WorkspaceSettingsModal({
       className="workspace-modal"
       role="dialog"
       aria-modal="true"
+      data-allow-spacemouse={forNewDesigns ? undefined : "true"}
       aria-label={forNewDesigns ? t("workspace.titleNewDesigns") : t("workspace.title")}
       // Editor and viewport both listen for keys on the window; while the settings are open no key works on the
       // design behind them, and Escape closes the settings (in the search field it empties the search first).
@@ -2004,12 +2005,22 @@ export function WorkspaceSettingsModal({
                       const next = workspaceWithSavedDefault(workspace, savedDefault.workspace);
                       setGridBlockSizeDraft(next.gridBlockSize.toFixed(next.accuracy));
                       onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
+                      if (savedDefault.workspace.units === workspace.units) onSnapChange(savedDefault.snap);
                     }}
                   >
                     {t("workspace.useMyDefault")}
                   </button>
                 ) : null}
-                <SettingsFileButtons workspace={workspace} snap={snap} onWorkspaceChange={onWorkspaceChange} onSnapChange={onSnapChange} forNewDesigns={forNewDesigns} />
+                <SettingsFileButtons
+                  workspace={workspace}
+                  snap={snap}
+                  onWorkspaceChange={(next) => {
+                    setGridBlockSizeDraft(next.gridBlockSize.toFixed(next.accuracy));
+                    onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
+                  }}
+                  onSnapChange={onSnapChange}
+                  forNewDesigns={forNewDesigns}
+                />
                 {forNewDesigns ? null : <button
                   className="make-default-button"
                   onClick={() => {
