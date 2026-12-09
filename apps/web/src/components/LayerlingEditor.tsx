@@ -126,6 +126,7 @@ import type { SketchMeasurement, SketchPrimitive, SketchSelection, SketchTool } 
 import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleShape, punchPlan } from "@/lib/punchTool";
 import { DECOMPOSE_DEFAULTS, DECOMPOSE_NAME_KEY, decomposeSettingsFromParams, type DecomposeAxisPlan, decomposePlan, decomposeReport, normalizeDecomposeSettings, type DecomposeReport, type DecomposeSettings, type DecomposeStep } from "@/lib/decompose";
 import { decomposeCut, type DecomposeLooseParts } from "@/lib/decomposeCut";
+import { decomposeByColors, decomposeColorRefusal, decomposeColorSource, type DecomposeColorSource } from "@/lib/decomposeColors";
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS } from "./workplane/panelDefaults";
 import type { FlexiToolSettings } from "./workplane/FlexiPanel";
@@ -137,7 +138,7 @@ import { makeThreadInsertHole, measureThreadInsert, threadInsertSurfaceCenter, t
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, paintBrushStroke, paintedBodyMesh, paintedWorldMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -373,7 +374,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshOffset } from "@/lib/meshOffset";
-import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
+import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, splitColorsOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
@@ -5024,6 +5025,21 @@ export function LayerlingEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the connectors and Decompose's settings are read through their keys
     [splitSession?.mode, splitSession?.fitBed.width, splitSession?.fitBed.depth, splitSession?.fitBed.height, splitSession?.fitBed.round, splitSession?.fitMargin, splitFitConnectorKey, decomposeSettingsKey, splitFitPoints],
   );
+  // Decompose by colours (decomposeColors.ts): where the selection's colours come from, worked out while that mode is on.
+  const decomposeColorMode = splitSession?.decompose?.settings.mode === "colors";
+  const decomposeColors = useMemo<DecomposeColorSource | null>(
+    () => (decomposeColorMode ? decomposeColorSource(splitTargetShapes, (shape) => paintedWorldMesh(shape)) : null),
+    [decomposeColorMode, splitTargetShapes],
+  );
+  /** Why Decompose cannot cut as set now: by colours from where its colours come from, otherwise as the plan says. */
+  const decomposeRefusalNow = splitSession?.decompose
+    ? decomposeColorMode
+      ? (() => {
+        const key = decomposeColorRefusal(decomposeColors);
+        return key ? t(key) : null;
+      })()
+      : decomposeRefusal(splitFit, splitSession.connectors, splitSession.decompose.settings)
+    : null;
   const splitPlane = useMemo(
     // More than two pieces spread their planes evenly over the selection (Discussion #2244); the position is not used then.
     // To fit the printer the planes stand where the plate puts them, in all three directions: the first with the rest as
@@ -9598,8 +9614,10 @@ export function LayerlingEditor({
   const computeDecompose = useCallback(async () => {
     const session = splitSession;
     const plan = splitFit;
-    if (!session?.decompose || session.busy || !plan) return;
+    if (!session?.decompose || session.busy) return;
     const { settings } = session.decompose;
+    const byColors = settings.mode === "colors";
+    if (!byColors && !plan) return;
     const sourceProjectId = splitProjectIdRef.current;
     const sourceContextIsCurrent = () => splitProjectIdRef.current === sourceProjectId
       && projectShapesFingerprint(shapesRef.current) === session.sourceFingerprint;
@@ -9609,8 +9627,9 @@ export function LayerlingEditor({
       setNotice(t("status.splitCancelledChanged"));
       return;
     }
-    const refusal = decomposeRefusal(plan, session.connectors, settings);
-    if (refusal || plan.status !== "ready") {
+    const refusal = decomposeRefusalNow;
+    const colorSource = byColors && decomposeColors && (decomposeColors.kind === "paint" || decomposeColors.kind === "patches" || decomposeColors.kind === "bodies") ? decomposeColors : null;
+    if (refusal || (byColors ? !colorSource : plan?.status !== "ready")) {
       setSplitSession((current) => current ? { ...current, error: refusal ?? t("status.splitNoGeometry") } : current);
       return;
     }
@@ -9620,12 +9639,14 @@ export function LayerlingEditor({
     splitConnectorAbortRef.current?.abort();
     const abort = new AbortController();
     splitAbortRef.current = abort;
-    setSplitSession({ ...session, busy: true, error: null, picking: false, decompose: { ...session.decompose, progress: { done: 0, total: plan.planes.length } } });
+    setSplitSession({ ...session, busy: true, error: null, picking: false, decompose: { ...session.decompose, progress: { done: 0, total: plan?.status === "ready" && !byColors ? plan.planes.length : 1 } } });
     const connectors = session.connectors.kind === "none" ? undefined : session.connectors;
     const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
-    const outcome = await decomposeCut(
+    const outcome = colorSource
+      ? await decomposeByColors(colorSource, settings, (input, options) => splitColorsOffThread(input, options, abort.signal), (shapes, meshes) => colorSeparatedExportMeshes(shapes, meshes), DECOMPOSE_LOOSE_PARTS)
+      : await decomposeCut(
       splitTargetShapes,
-      plan,
+      plan as Extract<SplitFitPlan, { status: "ready" }>,
       connectors,
       (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, abort.signal, connectors, undefined, rebuildStretchedGroupRef.current),
       DECOMPOSE_LOOSE_PARTS,
@@ -9672,7 +9693,7 @@ export function LayerlingEditor({
       fitMargin: session.fitMargin,
       historyEntry: historyRef.current[historyIndexRef.current],
     });
-  }, [commitShapes, splitFit, splitSession, splitTargetShapes]);
+  }, [commitShapes, decomposeColors, decomposeRefusalNow, splitFit, splitSession, splitTargetShapes]);
 
   // Stop: the cut in the worker is called off and nothing is changed; the window stays at the third step.
   const stopDecompose = useCallback(() => {
@@ -21932,6 +21953,49 @@ export function LayerlingEditor({
         // Decompose's own settings: by build volume (evenly or on a grid) or into N pieces, axes as the panel names them.
         const decomposeSettings = decomposing ? decomposeSettingsFromParams(params) : null;
         if (decomposeSettings?.mode === "count" && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with mode bed - into N pieces needs no plate");
+        // By colours (decomposeColors.ts): no planes and no plate, each colour of the objects a piece of its own.
+        if (decomposeSettings?.mode === "colors") {
+          if (bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with mode bed - by colours needs no plate");
+          if (connectors.kind !== "none") throw new Error("mode colors sets each colour into the body as an inlay to glue - leave out connectors");
+          const source = decomposeColorSource(targets, (shape) => paintedWorldMesh(shape));
+          const refusalKey = decomposeColorRefusal(source);
+          if (refusalKey || (source.kind !== "paint" && source.kind !== "patches" && source.kind !== "bodies")) {
+            throw new Error(source.kind === "open"
+              ? "The colours of the objects do not make a closed body - some faces are missing"
+              : source.kind === "tooMany"
+                ? "The objects have more colours than can be cut into pieces (more than 16)"
+                : "The objects have one colour only - paint a body (layerling_paint) or pass bodies of several colours");
+          }
+          const sourceFingerprint = projectShapesFingerprint(currentShapes());
+          const cut = await decomposeByColors(source, decomposeSettings, (input, options) => splitColorsOffThread(input, options, geometryAbortRef.current?.signal), (shapes, meshes) => colorSeparatedExportMeshes(shapes, meshes), DECOMPOSE_LOOSE_PARTS);
+          if (cut.status === "stale" || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) throw new Error("The scene changed while cutting; run the command again");
+          if (cut.status === "failed") throw new Error(t("split.error.failed", { name: cut.shape.name, detail: cut.error }));
+          const report = decomposeReport(cut.facts, [], null, "none");
+          commitShapes(
+            replaceInFolders(currentShapes(), cut.replacements),
+            cut.parts.map((shape) => shape.id),
+            t(`decompose.status.done.${report.light}`, { tool: t(DECOMPOSE_NAME_KEY), count: cut.facts.length }),
+          );
+          return {
+            decompose: true,
+            mode: "colors",
+            source: source.kind,
+            ...(source.kind === "bodies" ? {} : { colorDepth: decomposeSettings.colorDepth }),
+            colors: source.colors.map((entry) => ({ color: entry.color, area: Math.round(entry.area * 100) / 100 })),
+            baseColor: decomposeSettings.colorBase && source.colors.some((entry) => entry.color === decomposeSettings.colorBase) ? decomposeSettings.colorBase : source.colors[0]?.color,
+            pieces: cut.facts.length,
+            light: report.light,
+            parts: report.parts.map((part) => ({
+              id: part.id,
+              name: part.name,
+              light: part.light,
+              ...(part.size ? { size: { x: part.size.width, y: part.size.depth, z: part.size.height } } : {}),
+              ...(part.problems.length ? { problems: part.problems.map((key) => key.replace("decompose.problem.", "")) } : {}),
+            })),
+            splitIds: source.targets.map((shape) => shape.id),
+            objects: cut.parts.map(mcpShapeSummary),
+          };
+        }
         if (params.fitPrinter === true || decomposeSettings) {
           const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch"].find((field) => params[field] !== undefined);
           if (clash) throw new Error(`fitPrinter puts the planes where the plate needs them - leave out ${clash}`);
@@ -27589,7 +27653,8 @@ export function LayerlingEditor({
           margin={splitSession?.fitMargin ?? decomposeResult?.fitMargin ?? SPLIT_FIT_MARGIN_DEFAULT}
           plan={splitSession ? splitFit : null}
           overhang={splitFitConnectorOverhang(splitSession?.connectors ?? decomposeResult!.connectors)}
-          refusal={splitSession?.decompose ? decomposeRefusal(splitFit, splitSession.connectors, splitSession.decompose.settings) : null}
+          refusal={decomposeRefusalNow}
+          colorSource={decomposeColors}
           connectors={splitSession?.connectors ?? decomposeResult!.connectors}
           connectorPreview={splitConnectorPreview}
           progress={splitSession?.decompose?.progress ?? null}

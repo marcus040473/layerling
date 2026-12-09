@@ -1,4 +1,6 @@
 import type { StretchOptions } from "@/lib/stretchPattern";
+import { splitMeshByColors, type ColoredMesh, type ColorSplitResult } from "@/lib/colorSplit";
+import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } from "@/lib/boltSplit";
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
@@ -361,6 +363,12 @@ export function checkLayersOffThread(source: readonly WorkplaneShape[], options:
   return runGeometryTask<LayerCheckResult>("layerCheck", { source: [...source], options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, false, progress);
+}
+
+/** splitMeshByColors (lib/colorSplit.ts) off the page: Decompose by colours, a coloured mesh cut into one piece per colour. */
+export function splitColorsOffThread(input: ColoredMesh, options: { depth?: number; base?: string | null }, signal?: AbortSignal): Promise<ColorSplitResult> {
+  const onPage = async () => splitMeshByColors(await getManifoldRuntime(), input, options);
+  return runGeometryTask<ColorSplitResult>("colorSplit", { input, options }, onPage, () => ({ status: "failed", error: t("status.computeTimedOut") }), signal);
 }
 
 /** splitBoltForShape (lib/boltSplit.ts) off the page: a screw or rod cut lengthwise and laid flat for printing. */

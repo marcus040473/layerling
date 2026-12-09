@@ -4637,6 +4637,36 @@ button.decompose-row:hover { background: rgba(208, 115, 19, 0.08); }
   list-style: disc inside;
 }
 
+.decompose-color-list {
+  display: grid;
+  gap: 3px;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.decompose-color-list legend {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.decompose-color-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.decompose-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 3px;
+}
+
 .decompose-select-all {
   margin-top: 8px;
   font-size: 11px;

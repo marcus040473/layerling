@@ -18,6 +18,8 @@ import {
   type DecomposeSettings,
   type DecomposeStep,
 } from "@/lib/decompose";
+import { COLOR_SPLIT_DEPTH_MAX, COLOR_SPLIT_DEPTH_MIN } from "@/lib/colorSplit";
+import type { DecomposeColorSource } from "@/lib/decomposeColors";
 import { t } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages.en";
 import { displayStepFromMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay } from "@/lib/measurementUnits";
@@ -53,6 +55,7 @@ export function DecomposePanel({
   plan,
   overhang,
   refusal,
+  colorSource = null,
   connectors,
   connectorPreview,
   progress,
@@ -84,6 +87,8 @@ export function DecomposePanel({
   overhang: number;
   /** Why it cannot cut as set, or null. */
   refusal: string | null;
+  /** By colours: where the selection's colours come from, with each colour's area (decomposeColors.ts). */
+  colorSource?: DecomposeColorSource | null;
   connectors: SplitConnectorOptions;
   connectorPreview: SplitConnectorPreviewState;
   /** The cut's progress while it runs: planes cut of all of them. */
@@ -106,11 +111,13 @@ export function DecomposePanel({
   useLanguage();
   const unit = lengthDisplayUnit(workspace).label;
   const shown = (value: number) => formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy, displayStepFromMillimeters(0.1, workspace));
-  const ready = plan && plan.status === "ready" ? plan : null;
-  const canCut = ready !== null && refusal === null;
+  const byColors = settings.mode === "colors";
+  const ready = !byColors && plan && plan.status === "ready" ? plan : null;
+  const colorsReady = byColors && refusal === null && colorSource !== null && (colorSource.kind === "paint" || colorSource.kind === "patches" || colorSource.kind === "bodies");
+  const canCut = byColors ? colorsReady : ready !== null && refusal === null;
   // Connect opens with a plan that cuts, and also where the connector chosen leaves no room or does not suit the
-  // planes: the way out is another connector, which is chosen there.
-  const canConnect = ready !== null || plan?.status === "noRoom";
+  // planes: the way out is another connector, which is chosen there. By colours there is nothing to connect.
+  const canConnect = byColors ? colorsReady : ready !== null || plan?.status === "noRoom";
   const stepIndex = DECOMPOSE_STEPS.indexOf(step);
   // A step further on opens only when the steps before it are done: a plan to connect, a plan that cuts, then the cut.
   const stepOpen = (target: DecomposeStep) => {
@@ -180,7 +187,6 @@ export function DecomposePanel({
               ))}
             </div>
           </fieldset>
-          <p className="split-panel-help">{t("decompose.colorsLater")}</p>
 
           {settings.mode === "bed" ? (
             <div className="split-fit-control">
@@ -246,7 +252,9 @@ export function DecomposePanel({
                 />
               ))}
             </div>
-          ) : null}
+          ) : (
+            <DecomposeColorsSection source={colorSource} settings={settings} workspace={workspace} busy={busy} onSettingsChange={onSettingsChange} />
+          )}
 
           <div className="split-connector-summary split-fit-summary decompose-plan" role="status">
             {ready ? (
@@ -266,10 +274,12 @@ export function DecomposePanel({
             {ready && settings.mode === "bed" && overhang > 0 ? <span>{t("split.fitOverhang", { length: shown(overhang), unit })}</span> : null}
             {refusal ? <span>{refusal}</span> : null}
           </div>
-          <p className="split-panel-help">{t("decompose.previewHelp")}</p>
+          <p className="split-panel-help">{t(byColors ? "decompose.colors.help" : "decompose.previewHelp")}</p>
         </>) : null}
 
-        {step === "connect" ? (<>
+        {step === "connect" && byColors ? (
+          <p className="split-panel-help">{t("decompose.colors.noConnectors")}</p>
+        ) : step === "connect" ? (<>
           <SplitConnectorSection connectors={connectors} connectorPreview={connectorPreview} workspace={workspace} busy={busy} crossed={crossed} onConnectorsChange={onConnectorsChange} />
           {refusal ? <div className="split-connector-summary" role="status"><span>{refusal}</span></div> : null}
           <p className="split-panel-help">{t("decompose.connectHelp")}</p>
@@ -278,7 +288,8 @@ export function DecomposePanel({
         {step === "compute" ? (<>
           <div className="split-connector-summary decompose-compute" role="status">
             {ready ? <span>{t("decompose.computeSummary", { count: ready.total, cuts: ready.planes.length })}</span> : null}
-            <span>{connectors.kind === "none" ? t("decompose.computeNoConnectors") : t("decompose.computeConnectors", { kind: t(`split.connectors.${connectors.kind}`) })}</span>
+            {byColors && colorSource ? <span>{t("decompose.colors.computeSummary", { count: colorSource.colors.length })}</span> : null}
+            {byColors ? null : <span>{connectors.kind === "none" ? t("decompose.computeNoConnectors") : t("decompose.computeConnectors", { kind: t(`split.connectors.${connectors.kind}`) })}</span>}
             {refusal ? <span>{refusal}</span> : null}
           </div>
           {busy && progress ? (
@@ -385,6 +396,54 @@ function DecomposeReleaseList({ report, workspace, onSelectParts }: {
       </>) : null}
       <p className="split-panel-help">{t("decompose.releaseHelp")}</p>
       <button type="button" className="decompose-select-all" onClick={() => onSelectParts()}>{t("decompose.release.selectAll")}</button>
+    </div>
+  );
+}
+
+/**
+ * By colours (decomposeColors.ts): where the colours come from, each colour with its share of the surface and a choice
+ * of the one that keeps the body, and how deep the others go in.
+ */
+function DecomposeColorsSection({ source, settings, workspace, busy, onSettingsChange }: {
+  source: DecomposeColorSource | null;
+  settings: DecomposeSettings;
+  workspace: WorkplaneWorkspaceSettings;
+  busy: boolean;
+  onSettingsChange: (patch: Partial<DecomposeSettings>) => void;
+}) {
+  const colors = source?.colors ?? [];
+  const total = colors.reduce((sum, entry) => sum + entry.area, 0) || 1;
+  const base = settings.colorBase && colors.some((entry) => entry.color === settings.colorBase) ? settings.colorBase : colors[0]?.color ?? null;
+  const kind = source && (source.kind === "paint" || source.kind === "patches" || source.kind === "bodies") ? source.kind : null;
+  return (
+    <div className="split-fit-control decompose-colors">
+      {kind ? <p className="split-panel-help">{t(`decompose.colors.source.${kind}`)}</p> : null}
+      {colors.length ? (
+        <fieldset className="decompose-color-list" disabled={busy || kind === "bodies"}>
+          <legend>{t("decompose.colors.base")}</legend>
+          {colors.map((entry, index) => (
+            <label key={entry.color} className="decompose-color-row" title={t("decompose.colors.baseHint")}>
+              <input type="radio" name="decompose-color-base" checked={entry.color === base} onChange={() => onSettingsChange({ colorBase: entry.color })} />
+              <span className="decompose-swatch" style={{ background: entry.color }} aria-hidden="true" />
+              <span className="decompose-row-name">{t("decompose.colors.entry", { number: index + 1, color: entry.color })}</span>
+              <small>{Math.round((entry.area / total) * 100)} %</small>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      {kind === "bodies" ? null : (
+        <EdgeModifierSlider
+          label={t("decompose.colors.depth")}
+          value={settings.colorDepth}
+          min={COLOR_SPLIT_DEPTH_MIN}
+          max={COLOR_SPLIT_DEPTH_MAX}
+          step={0.1}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onSettingsChange({ colorDepth: value })}
+        />
+      )}
     </div>
   );
 }

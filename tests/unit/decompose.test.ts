@@ -72,11 +72,19 @@ describe("decompose: settings", () => {
     expect(normalizeDecomposeSettings({ mode: "nope" as never }).mode).toBe("bed");
   });
 
-  it("has only by build volume and into N pieces ready; the colours are locked", () => {
+  it("has all three modes ready, by colours too, which plans no planes", () => {
     expect(decomposeModeReady("bed")).toBe(true);
     expect(decomposeModeReady("count")).toBe(true);
-    expect(decomposeModeReady("colors")).toBe(false);
+    expect(decomposeModeReady("colors")).toBe(true);
     expect(decomposePlan(corners(300, 100, 50), settings({ mode: "colors" }), bed(200, 200), 5, 0)).toBeNull();
+  });
+
+  it("keeps the colours' depth in its range and takes a main colour only as #rrggbb", () => {
+    expect(normalizeDecomposeSettings({ colorDepth: 0 }).colorDepth).toBe(0.2);
+    expect(normalizeDecomposeSettings({ colorDepth: 99 }).colorDepth).toBe(20);
+    expect(normalizeDecomposeSettings({ colorBase: "#FF0000" }).colorBase).toBe("#ff0000");
+    expect(normalizeDecomposeSettings({ colorBase: "red" }).colorBase).toBeNull();
+    expect(normalizeDecomposeSettings({}, { ...DECOMPOSE_DEFAULTS, colorBase: "#00ff00" }).colorBase).toBe("#00ff00");
   });
 });
 
@@ -295,8 +303,16 @@ describe("decompose: the AI's settings", () => {
     expect(() => decomposeSettingsFromParams({ distribution: "grid", gridOffsetZ: DECOMPOSE_OFFSET_MAX + 1 })).toThrow(/gridOffsetZ/);
   });
 
-  it("refuses settings of the other mode, the locked colours and unknown values", () => {
-    expect(() => decomposeSettingsFromParams({ mode: "colors" })).toThrow(/not ready/);
+  it("takes the colours' settings only by colours, and refuses settings of the other modes and unknown values", () => {
+    expect(decomposeSettingsFromParams({ mode: "colors", colorDepth: 2, baseColor: "#FF0000" })).toMatchObject({ mode: "colors", colorDepth: 2, colorBase: "#ff0000" });
+    expect(decomposeSettingsFromParams({ mode: "colors" })).toMatchObject({ colorDepth: 1.2, colorBase: null });
+    expect(() => decomposeSettingsFromParams({ mode: "colors", colorDepth: 0.1 })).toThrow(/colorDepth/);
+    expect(() => decomposeSettingsFromParams({ mode: "colors", colorDepth: 20.5 })).toThrow(/colorDepth/);
+    expect(decomposeSettingsFromParams({ mode: "colors", colorDepth: 0.2 }).colorDepth).toBe(0.2);
+    expect(decomposeSettingsFromParams({ mode: "colors", colorDepth: 20 }).colorDepth).toBe(20);
+    expect(() => decomposeSettingsFromParams({ mode: "colors", baseColor: "red" })).toThrow(/baseColor/);
+    expect(() => decomposeSettingsFromParams({ mode: "colors", countX: 2 })).toThrow(/mode colors/);
+    expect(() => decomposeSettingsFromParams({ colorDepth: 2 })).toThrow(/go with mode colors/);
     expect(() => decomposeSettingsFromParams({ mode: "nope" })).toThrow(/mode/);
     expect(() => decomposeSettingsFromParams({ countX: 2 })).toThrow(/mode count/);
     expect(() => decomposeSettingsFromParams({ mode: "count", distribution: "grid" })).toThrow(/mode bed/);
