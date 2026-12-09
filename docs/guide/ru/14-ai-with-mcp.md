@@ -133,6 +133,7 @@ Grok Build, инструмент командной строки от xAI (`grok
 | `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
 | `layerling_separate_parts` | разделяет фигуру на её отдельные части, тело эскиза — на тело для каждого контура |
 | `layerling_split_objects` | разделяет тела или отверстия надвое плоскостью |
+| `layerling_decompose` | разбивает деталь, слишком большую для принтера, или на N частей, с соединителями и проверкой каждой части и шва |
 | `layerling_list_edges` | перечисляет настоящие CAD-кромки объекта |
 | `layerling_apply_edge_treatment` | обрабатывает выбранные кромки фаской или скруглением |
 | `layerling_change_edge_treatment` | задаёт существующей фаске или скруглению другой размер; более новые накладываются заново |

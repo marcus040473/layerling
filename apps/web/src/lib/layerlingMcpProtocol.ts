@@ -177,6 +177,7 @@ export type LayerlingMcpCommandName =
   | "boolean_cut"
   | "separate_parts"
   | "split_objects"
+  | "decompose"
   | "wrap_around_cylinder"
   | "take_rotation_as_zero"
   | "texture_surface"

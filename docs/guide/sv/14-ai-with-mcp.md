@@ -133,6 +133,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_loft_sketches` | förenar två skisskroppar till en övergång från ena konturen till den andra (Lofta skisser) |
 | `layerling_separate_parts` | delar upp en form i dess lösa delar, en skisskropp i en kropp per kontur |
 | `layerling_split_objects` | skär solider eller hål i två delar med ett plan |
+| `layerling_decompose` | delar upp en del som är för stor för skrivaren, eller i N delar, med kopplingar och en kontroll av varje del och fog |
 | `layerling_list_edges` | listar de riktiga CAD-kanterna på ett objekt |
 | `layerling_apply_edge_treatment` | fasar eller rundar av valda kanter |
 | `layerling_change_edge_treatment` | ger en befintlig fasning eller avrundning ett annat mått; de nyare läggs på igen |

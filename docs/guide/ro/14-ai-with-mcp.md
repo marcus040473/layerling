@@ -133,6 +133,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_loft_sketches` | unește două corpuri din schiță într-o tranziție de la un contur la celălalt (Loft sketches) |
 | `layerling_separate_parts` | desparte o formă în părțile ei libere, un corp din schiță într-un corp pentru fiecare contur |
 | `layerling_split_objects` | taie în două corpuri sau găuri cu un plan |
+| `layerling_decompose` | împarte o piesă prea mare pentru imprimantă, sau în N bucăți, cu conectori și o verificare pentru fiecare bucată și îmbinare |
 | `layerling_list_edges` | listează muchiile CAD reale ale unui obiect |
 | `layerling_apply_edge_treatment` | teșește sau rotunjește muchiile alese |
 | `layerling_change_edge_treatment` | dă o altă dimensiune unei teșituri sau rotunjiri pe care corpul o are deja; cele mai noi sunt refăcute |

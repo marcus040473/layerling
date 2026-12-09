@@ -167,6 +167,17 @@ En grupp är undantaget: delad utan skarvförband blir den två grupper. En del 
 
 Ett importerat nät behöver en sluten yta för att kunna delas, grupperas eller skäras. Har det öppningar – som ögonen på en figur som lämnats öppna eller en spricka i en skanning – sluter layerling dem först med ett plant lock och berättar hur många som slöts. Små öppningar och plana öppningar av valfri storlek sluts automatiskt; en stor öppning vars kant kröker sig lämnas till dig, och meddelandet säger så. Stäng den i programmet modellen kommer ifrån, eller med ett nätreparationsverktyg, och importera sedan igen.
 
+## Dela upp och sätta ihop
+
+{{ui:decompose.title}}, bredvid {{ui:editor.tool.split}}, är ett eget verktyg för en del som är för stor för din skrivare, eller som du vill ha i ett bestämt antal bitar. Markera en eller flera kroppar eller hål och klicka på det. Dess fönster leder dig genom fyra steg; med knapparna överst kommer du när som helst tillbaka till vilket tidigare steg som helst.
+
+1. **{{ui:decompose.step.cut}}** väljer var snitten går. {{ui:decompose.mode.bed}} skär i så få bitar som får plats på plattan till skrivaren som är vald i designens inställningar (utan skrivare arbetsplanet, utan byggnadshöjd). Utrymmet en bit har är plattan minus {{ui:split.fitMargin}} (5 mm från början) på båda sidor, minus det som kopplingen du väljer i steg 2 sticker ut ur en bit, till exempel en tapp. {{ui:decompose.distribution.even}} gör lika långa bitar; där den sista biten, som inte bär någon tapp, får vara längre och det sparar en hel bit, görs den längre, och fönstret säger det. {{ui:decompose.distribution.grid}} gör hela celler lika långa som utrymmet, som du flyttar med skjutreglagen, och {{ui:decompose.center}} fördelar resten på båda ändarna. {{ui:decompose.mode.count}} skär jämnt i det antal bitar du anger längs X, Y och Z, oavsett skrivare. {{ui:decompose.mode.colors}} visas redan men är inte klart än. Vyn visar planen direkt; inget skärs än.
+2. **{{ui:decompose.step.connect}}** väljer kopplingarna, samma som i {{ui:editor.tool.split}} ({{ui:split.connectors.dowels}}, {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}, {{ui:split.connectors.magnets}}), med deras mått och spel. Vyn markerar på varje snitt var varje koppling hamnar innan något skärs.
+3. **{{ui:decompose.step.compute}}** skär, ett plan i taget, med förloppet i procent; {{ui:decompose.stop}} avbryter och ändrar ingenting. En bit som blir flera lösa kroppar delas upp i dem, som döps efter den med en bokstav, till exempel ”Box (X2 Y1) a” och ”Box (X2 Y1) b”. [[Ctrl]]+[[Z]] tar tillbaka hela snittet i ett steg.
+4. **{{ui:decompose.step.release}}** är en kontroll innan du skriver ut, med ett trafikljus för helheten och för varje bit och skarv: grönt är bra, gult är värt en titt, rött måste åtgärdas. Varje bit mäts som den blev, med kopplingar, mot plattan och kontrolleras för hål i nätet och lösa kroppar; varje skarv säger hur många kopplingar den fick och var några utelämnades eller gjordes mindre. Klicka på en bit för att markera den. {{ui:decompose.download}} öppnar exporten med alla bitar markerade. {{ui:decompose.back}} tar härifrån tillbaka snittet, så att du kan ändra inställningarna och räkna om.
+
+En AI kan göra samma sak med `layerling_decompose`.
+
 ## Dela upp delar
 
 Om en form består av flera åtskilda bitar, som text gjord av enskilda bokstäver, delar {{ui:inspector.separateParts}} upp den i självständiga former. Posten finns även i menyn som öppnas när du högerklickar på formen.

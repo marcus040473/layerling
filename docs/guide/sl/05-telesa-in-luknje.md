@@ -167,6 +167,17 @@ Skupina je izjema: razdeljena brez spojnikov postane dve skupini. Del, ki ga rav
 
 Uvožena mreža potrebuje zaprto površino, da jo je mogoče razrezati, združiti v skupino ali izrezati. Če ima odprtine, na primer odprte oči figure ali razpoko v skenu, jih layerling najprej zapre z ravnim pokrovom in pove, koliko jih je zaprl. Zapre majhne odprtine in ravne odprtine katere koli velikosti; veliko odprtino, katere rob se krivi, prepusti tebi, in sporočilo to pove. Zapri jo v programu, iz katerega je model, ali z orodjem za popravilo mrež in ga znova uvozi.
 
+## Razstavljanje in sestavljanje
+
+{{ui:decompose.title}}, poleg {{ui:editor.tool.split}}, je samostojno orodje za del, ki je prevelik za tvoj tiskalnik, ali za del, ki ga želiš razrezati na določeno število kosov. Izberi eno ali več teles ali lukenj in klikni nanj. Njegovo okno te vodi skozi štiri korake; z gumbi na vrhu se lahko kadar koli vrneš na kateri koli prejšnji korak.
+
+1. **{{ui:decompose.step.cut}}** določi, kje gredo rezi. {{ui:decompose.mode.bed}} razreže na čim manj kosov, ki pridejo na podlogo tiskalnika, izbranega v nastavitvah načrta (brez tiskalnika na delovno ravnino, brez višine tiska). Prostor, ki ga ima kos, je podloga, zmanjšana za {{ui:split.fitMargin}} (na začetku 5 mm) na obeh straneh in za to, kar spojnik, izbran v 2. koraku, štrli iz kosa, na primer čep. {{ui:decompose.distribution.even}} naredi enako dolge kose; kjer je zadnji kos, ki nima čepa, lahko daljši in to prihrani cel kos, je narejen daljši, okno pa to pove. {{ui:decompose.distribution.grid}} naredi polne celice, dolge kot prostor, ki jih premikaš z drsniki, {{ui:decompose.center}} pa ostanek razdeli na oba konca. {{ui:decompose.mode.count}} razreže enakomerno na toliko kosov, kolikor jih nastaviš v X, Y in Z, ne glede na tiskalnik. {{ui:decompose.mode.colors}} je že prikazan, vendar še ni pripravljen. Pogled ravnine pokaže takoj; razrezano še ni nič.
+2. **{{ui:decompose.step.connect}}** izbere spojnike, iste kot pri {{ui:editor.tool.split}} ({{ui:split.connectors.dowels}}, {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}, {{ui:split.connectors.magnets}}), z njihovimi merami in zračnostjo. Pogled na vsakem rezu označi, kam pride vsak od njih, preden se karkoli razreže.
+3. **{{ui:decompose.step.compute}}** izvede rez, eno ravnino za drugo, z napredkom v odstotkih; {{ui:decompose.stop}} ga prekliče in ne spremeni ničesar. Kos, ki nastane iz več ločenih teles, se razstavi nanje, ta pa se imenujejo po njem s črko, na primer »Box (X2 Y1) a« in »Box (X2 Y1) b«. [[Ctrl]]+[[Z]] vrne celoten rez v enem koraku.
+4. **{{ui:decompose.step.release}}** je preverjanje pred tiskom, s semaforjem za celoto ter za vsak kos in vsak stik: zelena pomeni v redu, rumena je vredna pogleda, rdeča zahteva popravek. Vsak kos se izmeri tak, kot je nastal, s spojniki vred, glede na podlogo in se preveri, ali ima luknje v mreži in ločena telesa; vsak stik pove, koliko spojnikov je dobil in kje so bili kateri izpuščeni ali zmanjšani. Klik na kos ga izbere. {{ui:decompose.download}} odpre izvoz z vsemi kosi izbranimi. {{ui:decompose.back}} od tu vrne rez, da lahko spremeniš nastavitve in znova izračunaš.
+
+Umetna inteligenca lahko naredi isto z `layerling_decompose`.
+
 ## Ločevanje delov
 
 Če oblika sestoji iz več med seboj ločenih kosov, na primer besedilo iz posameznih črk, jo lahko z {{ui:inspector.separateParts}} razstaviš v samostojne oblike. Ukaz je tudi v meniju, ki se odpre z desnim klikom na obliko.

@@ -133,6 +133,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_loft_sketches` | forbinder to skisselegemer til et loft fra det ene omrisset til det andre (Loft skisser) |
 | `layerling_separate_parts` | deler en form opp i de løse delene sine, og et skisselegeme i ett legeme per omriss |
 | `layerling_split_objects` | deler massive former eller hull i to med et plan |
+| `layerling_decompose` | deler en del som er for stor for skriveren, eller i N deler, med koblinger og en sjekk av hver del og skjøt |
 | `layerling_list_edges` | lister opp de ekte CAD-kantene på et objekt |
 | `layerling_apply_edge_treatment` | faser eller avrunder valgte kanter |
 | `layerling_change_edge_treatment` | gir en fas eller avrunding som legemet allerede har, en annen størrelse; de nyere legges på nytt |

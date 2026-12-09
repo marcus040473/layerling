@@ -167,6 +167,17 @@ A group is the exception: split without connectors, it becomes two groups. A par
 
 An imported mesh needs a closed surface to be split, grouped or cut. If it has openings, such as the eyes of a figure left open or a crack in a scan, layerling closes them with a flat cap first and says how many it closed. It closes small openings and flat ones of any size; a large opening whose rim bends is left to you, and the message says so. Close it in the program the model comes from, or with a mesh repair tool, and import it again.
 
+## Decompose and assemble
+
+{{ui:decompose.title}}, next to {{ui:editor.tool.split}}, is a tool of its own for a part too large for your printer, or one you want in a set number of pieces. Select one or more solids or holes and click it. Its window walks you through four steps; the buttons at the top take you back to any earlier step at any time.
+
+1. **{{ui:decompose.step.cut}}** chooses where the cuts go. {{ui:decompose.mode.bed}} cuts into as few pieces as fit the plate of the printer chosen in the design's settings (without one, the workplane, with no build height). The room a piece has is the plate less {{ui:split.fitMargin}} (5 mm to begin with) on both sides, less what the connector you choose in step 2 stands out of a piece, such as a plug's peg. {{ui:decompose.distribution.even}} makes pieces of the same length; where the last piece, which carries no peg, may be longer and that saves a whole piece, it is made longer, and the window says so. {{ui:decompose.distribution.grid}} makes full cells as long as the room, which you shift with the sliders, and {{ui:decompose.center}} shares the rest out on both ends. {{ui:decompose.mode.count}} cuts evenly into the number of pieces you set along X, Y and Z, whatever the printer. {{ui:decompose.mode.colors}} is shown but not ready yet. The view shows the planes at once; nothing is cut yet.
+2. **{{ui:decompose.step.connect}}** chooses the connectors, the same as in {{ui:editor.tool.split}} ({{ui:split.connectors.dowels}}, {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}, {{ui:split.connectors.magnets}}), with their sizes and clearance. The view marks where each one goes on every cut before anything is cut.
+3. **{{ui:decompose.step.compute}}** makes the cut, one plane after the other, with the progress in percent; {{ui:decompose.stop}} calls it off and changes nothing. A piece that comes out as several loose bodies is taken apart into them, named after it with a letter, such as "Box (X2 Y1) a" and "Box (X2 Y1) b". [[Ctrl]]+[[Z]] takes the whole cut back in one step.
+4. **{{ui:decompose.step.release}}** is a check before you print, with a light for the whole and for every piece and seam: green is fine, yellow is worth a look, red needs a fix. Each piece is measured as it was made, connectors included, against the plate, and checked for gaps in its mesh and for loose bodies; each seam says how many connectors it got and where some were left out or made smaller. Click a piece to select it. {{ui:decompose.download}} opens the export with all pieces selected. {{ui:decompose.back}} from here takes the cut back, so you can change the settings and compute again.
+
+The AI can do the same with `layerling_decompose`.
+
 ## Separating parts
 
 If a shape consists of several separate pieces, such as text made of single letters, {{ui:inspector.separateParts}} splits it into independent shapes. The entry is also in the menu you get with a right click on the shape.

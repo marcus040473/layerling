@@ -1837,6 +1837,30 @@ export const tools = [
     },
   },
   {
+    name: "layerling_decompose",
+    description: "Cut objects too large for the printer, or into a set number of pieces, like the editor's Decompose & assemble tool: planes square to x, y and z (axes as in a slicer, z up), cut in one undo step with the Split tool's connectors, then a release check of every piece and seam. mode `bed` (default) fits the printer's plate (the printer chosen in the design's settings, else the workplane's width and depth with no build height): a piece's room is the plate less bedMargin on both sides less what the connector stands out of a piece. distribution `even` (default) makes pieces of the same length, or of two lengths where the last piece along an axis, which carries no peg, may be longer and that saves a piece (the answer's `uneven` names those axes); `grid` makes full cells as long as the room from the start, shifted by gridOffsetX/Y/Z, or with gridCenter the rest shared out on both ends. A rectangular plate is also tried turned by 90 degrees. mode `count` cuts each axis evenly into countX, countY and countZ pieces, whatever the plate. At most 10 pieces along an axis and 64 in all. A dovetail or lip only goes with objects cut in one direction. After the cut, a piece that came out as loose bodies is taken apart into them, named after it with a letter (\"Box (X2 Y1) a\"). The answer has `light` (green: all fine, yellow: worth a look, red: not ready) and, for each piece, its `light`, `size` as made with its connectors, and `problems` (tooBig: does not fit the plate as made, open: the mesh has gaps, loose: still several loose bodies, separated: taken apart from a piece), and for each seam its `light`, connectors placed and `problems` (seamEmpty: none fits, seamTooSmall, seamTooThin, seamShallower, noConnectors). mode colors is shown in the editor but not ready yet.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "Solids or holes to cut; the current selection when omitted." },
+        mode: { type: "string", enum: ["bed", "count"], description: "bed (default): as few pieces as fit the plate; count: countX by countY by countZ pieces." },
+        distribution: { type: "string", enum: ["even", "grid"], description: "With mode bed only: even (default) or grid." },
+        gridOffsetX: { type: "number", description: "With distribution grid only: shift the grid along x in mm, -500 to 500, default 0; a whole cell further is the same grid." },
+        gridOffsetY: { type: "number", description: "With distribution grid only: shift the grid along y (front-back) in mm, -500 to 500, default 0." },
+        gridOffsetZ: { type: "number", description: "With distribution grid only: shift the grid along z (up) in mm, -500 to 500, default 0." },
+        gridCenter: { type: "boolean", description: "With distribution grid only: true shares what is left over out on both ends, so the end pieces are the same size; default false (the rest is left at the far end)." },
+        countX: { type: "integer", description: "With mode count only: pieces along x, 1 to 10, default 1." },
+        countY: { type: "integer", description: "With mode count only: pieces along y (front-back), 1 to 10, default 1." },
+        countZ: { type: "integer", description: "With mode count only: pieces along z (up), 1 to 10, default 1." },
+        bedWidth: { type: "number", description: "With mode bed only: the plate's width in mm, 10 to 1000, for a round plate its diameter; default the printer's, else the workplane's." },
+        bedDepth: { type: "number", description: "With mode bed only: the plate's depth in mm, 10 to 1000; default the printer's, else the workplane's. Not for a round plate." },
+        bedHeight: { type: "number", description: "With mode bed only: the build height in mm, 10 to 1000, or 0 for none (nothing is cut across z); default the printer's, else 0." },
+        bedMargin: { type: "number", description: "With mode bed only: how far each piece stays from the plate's edges in mm, 0 to 50, default 5." },
+      },
+    },
+  },
+  {
     name: "layerling_list_edges",
     description: "List real CAD edge ids for one object so a later chamfer/fillet can target specific edges. Never guess edge ids: take them from the answer's selectableEdgeIds or from the edge geometry it returns. On an imported mesh (STL, OBJ, 3MF) a bore's rim comes back as dozens of short edges: layerling_make_exact first.",
     inputSchema: {
@@ -3083,3 +3107,12 @@ export const tools = [
     },
   },
 ];
+
+// Decompose takes the Split tool's connectors, with the same names, ranges and descriptions.
+{
+  const split = tools.find((tool) => tool.name === "layerling_split_objects").inputSchema.properties;
+  const decompose = tools.find((tool) => tool.name === "layerling_decompose").inputSchema.properties;
+  for (const key of ["connectors", "connectorCount", "connectorDiameter", "connectorDepth", "connectorClearance", "lipWidth", "dowelBase", "dowelFilament", "magnetDiameter", "magnetHeight", "magnetWell", "dovetailWidth", "dovetailDepth", "dovetailAngle", "dovetailDirection", "dovetailChamfers"]) {
+    decompose[key] = split[key];
+  }
+}

@@ -163,6 +163,17 @@ summary: 简单的形状如何变成内孔、槽和凹槽，以及之后如何�
 
 组是例外：不带连接件分割时，它会变成两个组。平面穿过的部件会被切开并变成网格，其他部件原样归到各自一侧；组内被平面穿过的孔会完整地放进两半，因此仍是原来的圆孔。{{ui:editor.tool.ungroup}} 可以取回每一半的部件。使用连接件时，组按单个实体切割；外壳、交集、过渡体，以及经过镜像、变形或带有自身圆角、倒角、纹理或缠绕的组也是如此。
 
+## 分解与组装
+
+{{ui:decompose.title}} 位于 {{ui:editor.tool.split}} 旁边，是一个独立的工具，用于对你的打印机来说太大的零件，或者你想切成指定块数的零件。选择一个或多个实体或孔，然后点击它。它的窗口会带你完成四个步骤；随时可以用顶部的按钮回到之前的任一步骤。
+
+1. **{{ui:decompose.step.cut}}** 决定在哪里切。{{ui:decompose.mode.bed}} 会切成尽可能少的块，使每块都能放上设计设置中所选打印机的打印板（没有打印机时取工作平面，没有打印高度）。一块可用的空间是打印板两侧各减去 {{ui:split.fitMargin}}（初始为 5 mm），再减去你在第 2 步选择的连接件从块中伸出的部分，例如凸柱。{{ui:decompose.distribution.even}} 生成等长的块；如果不带凸柱的最后一块可以更长并因此省下整整一块，就会把它做长，窗口也会说明。{{ui:decompose.distribution.grid}} 生成与可用空间一样长的完整单元格，你可以用滑块移动它们，{{ui:decompose.center}} 则把剩余部分分到两端。{{ui:decompose.mode.count}} 按你在 X、Y、Z 方向设置的块数均匀切割，与打印机无关。{{ui:decompose.mode.colors}} 已经显示，但尚未完成。视图会立即显示各个平面；此时还没有切割任何东西。
+2. **{{ui:decompose.step.connect}}** 选择连接件，与 {{ui:editor.tool.split}} 中的相同（{{ui:split.connectors.dowels}}、{{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}}、{{ui:split.connectors.magnets}}），包括它们的尺寸和间隙。在切割之前，视图会在每个切面上标出每个连接件的位置。
+3. **{{ui:decompose.step.compute}}** 执行切割，一个平面接一个平面，并以百分比显示进度；{{ui:decompose.stop}} 会中止且不做任何更改。如果一块由多个分离的实体组成，就会拆成这些实体，并以该块的名称加一个字母命名，例如“Box (X2 Y1) a”和“Box (X2 Y1) b”。[[Ctrl]]+[[Z]] 一步撤销整个切割。
+4. **{{ui:decompose.step.release}}** 是打印前的检查，整体以及每一块、每条接缝都有一个指示灯：绿色表示没问题，黄色值得看一眼，红色需要修正。每一块都按生成时的样子（包括连接件）对照打印板测量，并检查网格中的缺口和分离的实体；每条接缝会说明它得到了多少个连接件，以及哪些地方省略或缩小了连接件。点击一块即可选中它。{{ui:decompose.download}} 打开导出，并选中所有块。在这一步，{{ui:decompose.back}} 会撤销切割，让你可以修改设置并重新计算。
+
+AI 也可以用 `layerling_decompose` 完成同样的事。
+
 ## 分离部件
 
 如果一个形状由几个分开的片段组成，比如由单个字母组成的文字，{{ui:inspector.separateParts}} 会把它拆分为各自独立的形状。右键点击形状打开的菜单里也有这一项。

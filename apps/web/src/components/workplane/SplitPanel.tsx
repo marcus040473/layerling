@@ -302,8 +302,6 @@ export function SplitPanel({
   onCancel: () => void;
 }) {
   useLanguage();
-  // The clearance says when it is still what the printer's play gave it (printerPlay.ts).
-  const printerPlay = usePrinterPlay();
   // A cut across Y counts towards the back like the position fields (#182); inside it runs along z.
   const shown = (value: number) => splitShownPosition(axis, value);
   // A plane through a centred part stands at 0 give or take the sums' last digits: that reads 0.00, not -0.00002 (#2282).
@@ -596,6 +594,44 @@ export function SplitPanel({
         ) : null}
         <p className="split-panel-help">{t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}</p>
       </>) : (<>
+      <SplitConnectorSection connectors={connectors} connectorPreview={connectorPreview} workspace={workspace} busy={busy} crossed={fitCrossed} onConnectorsChange={onConnectorsChange} />
+      </>)}
+
+      {/* The plane's arrow, Pick face and the tilts: none of them is there when the plate puts the planes. */}
+      {fit ? null : <p className="split-panel-help">{t("split.help")}</p>}
+      {fit || evenly ? null : <p className="split-panel-help">{t("split.arrowKeysHint")}</p>}
+      {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
+
+      <div className="split-panel-footer">
+        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (fit && fitRefusal !== null) || (mode === "stretch" && (Math.abs(stretch) < 0.001 || (stretchFill !== "cut" && stretch < 0)))} onClick={onApply}>
+          {busy ? <LoaderCircle className="split-panel-spinner" size={17} /> : <Check size={17} />}
+          {mode === "stretch" ? (stretchFill === "replace" ? busy ? t("split.replaceApplying") : t("split.replaceApply") : busy ? t("split.stretchApplying") : t("split.stretchApply")) : busy ? t("split.applying") : t("split.apply")}
+        </button>
+      </div>
+      </>)}
+    </MovableToolPanel>
+  );
+}
+
+
+/**
+ * The connectors' settings and what fits of them (Discussion #832): the kind, its sizes and the clearance, with the
+ * summary of the preview below. Split shows it under the plane; Decompose (DecomposePanel) shows it as its second step.
+ * `crossed` locks the kinds that run across the whole cut face (a dovetail, a lip) for a part cut in more than one
+ * direction.
+ */
+export function SplitConnectorSection({ connectors, connectorPreview, workspace, busy, crossed = false, onConnectorsChange }: {
+  connectors: SplitConnectorOptions;
+  connectorPreview: SplitConnectorPreviewState;
+  workspace: WorkplaneWorkspaceSettings;
+  busy: boolean;
+  crossed?: boolean;
+  onConnectorsChange: (patch: Partial<SplitConnectorOptions>) => void;
+}) {
+  // The clearance says when it is still what the printer's play gave it (printerPlay.ts).
+  const printerPlay = usePrinterPlay();
+  return (<>
       <fieldset className="split-axis-control split-connector-control" disabled={busy}>
         <legend>{t("split.connectors")}</legend>
         <div>
@@ -605,8 +641,8 @@ export function SplitPanel({
               className={connectors.kind === kind ? "active" : ""}
               aria-pressed={connectors.kind === kind}
               key={kind}
-              title={t(fitCrossed && splitFitConnectorNeedsOneDirection(kind) ? "split.fitOneDirection" : `split.connectors.${kind}Hint`)}
-              disabled={fitCrossed && splitFitConnectorNeedsOneDirection(kind)}
+              title={t(crossed && splitFitConnectorNeedsOneDirection(kind) ? "split.fitOneDirection" : `split.connectors.${kind}Hint`)}
+              disabled={crossed && splitFitConnectorNeedsOneDirection(kind)}
               onClick={() => onConnectorsChange({ kind })}
             >
               {t(`split.connectors.${kind}`)}
@@ -812,23 +848,7 @@ export function SplitPanel({
           {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, connectors).map((line) => <span key={line}>{line}</span>)}
         </div>
       </>)}
-      </>)}
-
-      {/* The plane's arrow, Pick face and the tilts: none of them is there when the plate puts the planes. */}
-      {fit ? null : <p className="split-panel-help">{t("split.help")}</p>}
-      {fit || evenly ? null : <p className="split-panel-help">{t("split.arrowKeysHint")}</p>}
-      {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
-
-      <div className="split-panel-footer">
-        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
-        <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (fit && fitRefusal !== null) || (mode === "stretch" && (Math.abs(stretch) < 0.001 || (stretchFill !== "cut" && stretch < 0)))} onClick={onApply}>
-          {busy ? <LoaderCircle className="split-panel-spinner" size={17} /> : <Check size={17} />}
-          {mode === "stretch" ? (stretchFill === "replace" ? busy ? t("split.replaceApplying") : t("split.replaceApply") : busy ? t("split.stretchApplying") : t("split.stretchApply")) : busy ? t("split.applying") : t("split.apply")}
-        </button>
-      </div>
-      </>)}
-    </MovableToolPanel>
-  );
+  </>);
 }
 
 /**

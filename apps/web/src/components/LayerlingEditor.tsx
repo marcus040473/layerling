@@ -124,6 +124,8 @@ import { WorkplaneViewport, type LayFlatPick, type ViewportToolMemory } from "./
 import { layFlatRotation } from "@/lib/layFlat";
 import type { SketchMeasurement, SketchPrimitive, SketchSelection, SketchTool } from "./SketchWorkspace";
 import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleShape, punchPlan } from "@/lib/punchTool";
+import { DECOMPOSE_DEFAULTS, DECOMPOSE_NAME_KEY, DECOMPOSE_OFFSET_MAX, type DecomposeAxisPlan, decomposePlan, decomposeReport, normalizeDecomposeSettings, type DecomposeReport, type DecomposeSettings, type DecomposeStep } from "@/lib/decompose";
+import { decomposeCut, type DecomposeLooseParts } from "@/lib/decomposeCut";
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS } from "./workplane/panelDefaults";
 import type { FlexiToolSettings } from "./workplane/FlexiPanel";
@@ -374,7 +376,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { clearMergedPlainGroupContentCache, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -438,6 +440,7 @@ const ClearancePanel = lazyPanel(() => import("./workplane/ClearancePanel").then
 const LayerCheckPanel = lazyPanel(() => import("./workplane/LayerCheckPanel").then((module) => module.LayerCheckPanel));
 const PrintCheckPanel = lazyPanel(() => import("./workplane/PrintCheckPanel").then((module) => module.PrintCheckPanel));
 const SplitPanel = lazyPanel(() => import("./workplane/SplitPanel").then((module) => module.SplitPanel));
+const DecomposePanel = lazyPanel(() => import("./workplane/DecomposePanel").then((module) => module.DecomposePanel));
 const AttachmentViewer = lazyPanel(() => import("./workplane/AttachmentViewer").then((module) => module.AttachmentViewer));
 const GuideModal = lazyPanel(() => import("./workplane/GuideModal").then((module) => module.GuideModal));
 const FileBackupsDialog = lazyPanel(() => import("@/components/FileBackupsDialog").then((module) => module.FileBackupsDialog));
@@ -657,7 +660,68 @@ type SplitSession = {
    * far it stands from the face and takes a distance from it, so "25 below the top" needs no sums.
    */
   pickedFace?: { axis: AlignAxis; rotation: SplitRotation; position: number } | null;
+  /**
+   * Decompose (decompose.ts): the session is that tool's, not Split's. It cuts as Fit printer does (mode "fit"), with
+   * the planes its own settings put, in the window's steps; `progress` counts the planes cut while it computes.
+   */
+  decompose?: { step: DecomposeStep; settings: DecomposeSettings; progress: { done: number; total: number } | null };
 };
+
+/**
+ * Decompose after its cut (decompose.ts): the release check, and what is needed to go back - the settings the cut was
+ * made with, the bodies it cut, and the history step it made, which Back undoes while it is still the newest.
+ */
+type DecomposeResult = {
+  report: DecomposeReport;
+  partIds: string[];
+  targetIds: string[];
+  settings: DecomposeSettings;
+  connectors: SplitConnectorOptions;
+  fitBed: SplitFitBed;
+  fitMargin: number;
+  historyEntry: unknown;
+};
+
+/** Decompose takes loose bodies apart as Separate parts does: a closed cavity stays with the shell round it. */
+const DECOMPOSE_LOOSE_PARTS: DecomposeLooseParts = { count: separablePartCount, separate: separateShapeParts };
+
+/**
+ * Decompose's settings from the AI's parameters (layerling_decompose), checked against the ranges the window takes:
+ * axes as in a slicer, so countY and gridOffsetY are the scene's z and countZ and gridOffsetZ its height.
+ */
+function mcpDecomposeSettings(params: Record<string, unknown>): DecomposeSettings {
+  const mode = params.mode === undefined ? "bed" : params.mode;
+  if (mode !== "bed" && mode !== "count") throw new Error(mode === "colors" ? "mode colors is not ready yet - use bed or count" : "mode must be bed or count");
+  const distribution = params.distribution === undefined ? "even" : params.distribution;
+  if (distribution !== "even" && distribution !== "grid") throw new Error("distribution must be even or grid");
+  const countFields = ["countX", "countY", "countZ"] as const;
+  const gridFields = ["gridOffsetX", "gridOffsetY", "gridOffsetZ", "gridCenter"] as const;
+  if (mode === "bed" && countFields.some((field) => params[field] !== undefined)) throw new Error("countX, countY and countZ go with mode count");
+  if (mode === "count" && (params.distribution !== undefined || gridFields.some((field) => params[field] !== undefined))) throw new Error("distribution and the grid's settings go with mode bed");
+  if (distribution !== "grid" && gridFields.some((field) => params[field] !== undefined)) throw new Error("gridOffsetX, gridOffsetY, gridOffsetZ and gridCenter go with distribution grid");
+  for (const field of countFields) {
+    const value = params[field];
+    if (value !== undefined && !(typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_SPLIT_PIECES)) throw new Error(`${field} must be a whole number from 1 to ${MAX_SPLIT_PIECES}`);
+  }
+  for (const field of ["gridOffsetX", "gridOffsetY", "gridOffsetZ"] as const) {
+    const value = params[field];
+    if (value !== undefined && !(typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= DECOMPOSE_OFFSET_MAX)) throw new Error(`${field} must be a number of millimetres from -${DECOMPOSE_OFFSET_MAX} to ${DECOMPOSE_OFFSET_MAX}`);
+  }
+  if (params.gridCenter !== undefined && typeof params.gridCenter !== "boolean") throw new Error("gridCenter must be true or false");
+  return normalizeDecomposeSettings({
+    mode,
+    distribution,
+    center: params.gridCenter === true,
+    counts: { x: (params.countX as number | undefined) ?? 1, y: (params.countZ as number | undefined) ?? 1, z: (params.countY as number | undefined) ?? 1 },
+    offset: { x: (params.gridOffsetX as number | undefined) ?? 0, y: (params.gridOffsetZ as number | undefined) ?? 0, z: (params.gridOffsetY as number | undefined) ?? 0 },
+  });
+}
+
+/** Why Decompose cannot cut as set (decompose.ts), or null: Fit printer's reasons, and into N pieces with one in each direction. */
+function decomposeRefusal(plan: SplitFitPlan | null, connectors: Pick<SplitConnectorOptions, "kind">, settings: DecomposeSettings): string | null {
+  if (plan?.status === "fits" && settings.mode === "count") return t("decompose.countNothing");
+  return splitFitRefusal(plan, connectors);
+}
 
 /** What Stretch fills its length with (Discussions #2493, #2494): a spacing of 0 is found from the body. */
 function stretchOptionsOf(session: Pick<SplitSession, "stretchFill" | "stretchPeriod">): StretchOptions {
@@ -3867,6 +3931,9 @@ export function LayerlingEditor({
   const [alignPreview, setAlignPreview] = useState<{ axis: AlignAxis; target: AlignTarget; size?: boolean; spread?: AlignSpread } | null>(null);
   const [mirrorMode, setMirrorMode] = useState(false);
   const [splitSession, setSplitSession] = useState<SplitSession | null>(null);
+  // Decompose's release check after its cut (decompose.ts), and its settings as last used in this editor.
+  const [decomposeResult, setDecomposeResult] = useState<DecomposeResult | null>(null);
+  const decomposeSettingsRef = useRef<DecomposeSettings>(DECOMPOSE_DEFAULTS);
   const [mirrorPreviewAxis, setMirrorPreviewAxis] = useState<AlignAxis | null>(null);
   // The pivot belongs to the selection it was set for; another selection
   // turns around its own centre again.
@@ -4919,12 +4986,16 @@ export function LayerlingEditor({
   const splitTargetPoints = useMemo(() => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices), [splitTargetShapes]);
   // Split to fit (splitFit.ts): where the plate puts the planes, with the room the connectors chosen take off it.
   const splitFitConnectorKey = splitSession?.mode === "fit" ? JSON.stringify(splitSession.connectors) : "";
+  // Decompose (decompose.ts) plans its planes with its own settings: by build volume or into N pieces.
+  const decomposeSettingsKey = splitSession?.decompose ? JSON.stringify(splitSession.decompose.settings) : "";
   const splitFit = useMemo<SplitFitPlan | null>(
     () => splitSession?.mode === "fit"
-      ? splitFitPlan(splitTargetPoints, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors))
+      ? splitSession.decompose
+        ? decomposePlan(splitTargetPoints, splitSession.decompose.settings, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors))
+        : splitFitPlan(splitTargetPoints, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors))
       : null,
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the connectors are read through their key
-    [splitSession?.mode, splitSession?.fitBed.width, splitSession?.fitBed.depth, splitSession?.fitBed.height, splitSession?.fitBed.round, splitSession?.fitMargin, splitFitConnectorKey, splitTargetPoints],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the connectors and Decompose's settings are read through their keys
+    [splitSession?.mode, splitSession?.fitBed.width, splitSession?.fitBed.depth, splitSession?.fitBed.height, splitSession?.fitBed.round, splitSession?.fitMargin, splitFitConnectorKey, decomposeSettingsKey, splitTargetPoints],
   );
   const splitPlane = useMemo(
     // More than two pieces spread their planes evenly over the selection (Discussion #2244); the position is not used then.
@@ -4954,6 +5025,7 @@ export function LayerlingEditor({
   const closeSplit = useCallback(() => {
     splitRunRef.current += 1;
     setSplitSession(null);
+    setDecomposeResult(null);
   }, []);
   // A shape on the pointer and a tool that waits for a click cannot share the
   // click: the one taken up last wins and puts the other one down.
@@ -9054,11 +9126,11 @@ export function LayerlingEditor({
     setNotice(t("status.splitCancelled"));
   }, []);
 
-  const toggleSplitMode = useCallback(() => {
-    if (splitSession) {
-      cancelSplit();
-      return;
-    }
+  /**
+   * Opens Split on the selection, or Decompose (decompose.ts) with `decompose` - its first step and settings. Either
+   * replaces the other: they share the session, the planes in the view and the connectors' preview.
+   */
+  const openSplitSession = useCallback((decompose: SplitSession["decompose"] | null) => {
     if (refuseBodyLockedSelection()) return;
     if (!canSplitSelection) {
       setNotice(t("status.splitSelectSolids"));
@@ -9088,6 +9160,7 @@ export function LayerlingEditor({
     setLayFlatPickMode(false);
     setAlignFramePickMode(false);
     setCruiseAsset(null);
+    setDecomposeResult(null);
     setSplitSession({
       targetIds: selectedShapes.map((shape) => shape.id),
       axis: plane.axis,
@@ -9099,7 +9172,7 @@ export function LayerlingEditor({
       error: null,
       picking: false,
       connectors: splitConnectorStart(splitConnectorDefaults(getPrinterPlay())),
-      mode: "split",
+      mode: decompose ? "fit" : "split",
       stretch: DEFAULT_STRETCH_LENGTH,
       stretchFlipped: false,
       stretchFill: "cut",
@@ -9107,9 +9180,36 @@ export function LayerlingEditor({
       pieces: 2,
       fitBed: splitFitBedOf(printerPresetById(workspaceSettingsRef.current.printer), workspaceSettingsRef.current),
       fitMargin: SPLIT_FIT_MARGIN_DEFAULT,
+      ...(decompose ? { decompose } : {}),
     });
-    setNotice(t("status.splitReady"));
-  }, [refuseLockedSelection, cancelSplit, canSplitSelection, invalidateCadModifierSession, selectedShapes, splitSession, refuseBodyLockedSelection]);
+    setNotice(decompose ? t("decompose.status.ready", { tool: t(DECOMPOSE_NAME_KEY) }) : t("status.splitReady"));
+  }, [canSplitSelection, invalidateCadModifierSession, selectedShapes, refuseBodyLockedSelection]);
+
+  const toggleSplitMode = useCallback(() => {
+    if (splitSession?.busy) return;
+    if (splitSession && !splitSession.decompose) {
+      cancelSplit();
+      return;
+    }
+    openSplitSession(null);
+  }, [cancelSplit, openSplitSession, splitSession]);
+
+  // Decompose (decompose.ts): its own button opens it on the selection with the settings last used, or closes it.
+  const cancelDecompose = useCallback(() => {
+    splitRunRef.current += 1;
+    splitAbortRef.current?.abort();
+    setSplitSession(null);
+    setDecomposeResult(null);
+    setNotice(t("decompose.status.closed", { tool: t(DECOMPOSE_NAME_KEY) }));
+  }, []);
+  const toggleDecomposeMode = useCallback(() => {
+    if (splitSession?.busy) return;
+    if (splitSession?.decompose || decomposeResult) {
+      cancelDecompose();
+      return;
+    }
+    openSplitSession({ step: "cut", settings: decomposeSettingsRef.current, progress: null });
+  }, [cancelDecompose, decomposeResult, openSplitSession, splitSession]);
 
   const changeSplitAxis = useCallback((axis: AlignAxis) => {
     const plane = modelSplitPlane(splitTargetPoints, axis);
@@ -9401,6 +9501,155 @@ export function LayerlingEditor({
         : t("status.splitMany", { count: splitCount, bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
     );
   }, [commitShapes, splitFit, splitPlane, splitSession, splitTargetShapes]);
+
+  /*
+   * Decompose's third step (decompose.ts): the cut, with its progress and a Stop button, as one undo step. Once made,
+   * the window goes on to the release check of the pieces and seams it made; nothing is downloaded before.
+   */
+  const computeDecompose = useCallback(async () => {
+    const session = splitSession;
+    const plan = splitFit;
+    if (!session?.decompose || session.busy || !plan) return;
+    const { settings } = session.decompose;
+    const sourceProjectId = splitProjectIdRef.current;
+    const sourceContextIsCurrent = () => splitProjectIdRef.current === sourceProjectId
+      && projectShapesFingerprint(shapesRef.current) === session.sourceFingerprint;
+    if (!sourceContextIsCurrent()) {
+      splitRunRef.current += 1;
+      setSplitSession(null);
+      setNotice(t("status.splitCancelledChanged"));
+      return;
+    }
+    const refusal = decomposeRefusal(plan, session.connectors, settings);
+    if (refusal || plan.status !== "ready") {
+      setSplitSession((current) => current ? { ...current, error: refusal ?? t("status.splitNoGeometry") } : current);
+      return;
+    }
+    const runId = splitRunRef.current + 1;
+    splitRunRef.current = runId;
+    splitAbortRef.current?.abort();
+    splitConnectorAbortRef.current?.abort();
+    const abort = new AbortController();
+    splitAbortRef.current = abort;
+    setSplitSession({ ...session, busy: true, error: null, picking: false, decompose: { ...session.decompose, progress: { done: 0, total: plan.planes.length } } });
+    const connectors = session.connectors.kind === "none" ? undefined : session.connectors;
+    const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
+    const outcome = await decomposeCut(
+      splitTargetShapes,
+      plan,
+      connectors,
+      (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, abort.signal, connectors, undefined, rebuildStretchedGroupRef.current),
+      DECOMPOSE_LOOSE_PARTS,
+      (done, total) => {
+        if (splitRunRef.current !== runId) return;
+        setSplitSession((current) => current?.decompose && current.busy ? { ...current, decompose: { ...current.decompose, progress: { done, total } } } : current);
+      },
+    );
+    // Stopped (decomposeStop has said so already), or another tool took over.
+    if (splitRunRef.current !== runId) return;
+    if (outcome.status === "stale" || !sourceContextIsCurrent()) {
+      splitRunRef.current += 1;
+      setSplitSession(null);
+      setNotice(t("status.splitCancelledProcessing"));
+      return;
+    }
+    if (outcome.status === "failed") {
+      setSplitSession((current) => current?.decompose ? { ...current, busy: false, error: t("split.error.failed", { name: outcome.shape.name, detail: outcome.error }), decompose: { ...current.decompose, progress: null } } : current);
+      setNotice(t("status.splitFailed", { name: outcome.shape.name }));
+      return;
+    }
+    if (outcome.splitCount === 0) {
+      setSplitSession((current) => current?.decompose ? { ...current, busy: false, error: t("split.error.movePlane"), decompose: { ...current.decompose, progress: null } } : current);
+      setNotice(t("status.splitMissed"));
+      return;
+    }
+    const report = decomposeReport(outcome.facts, outcome.seams, settings.mode === "bed" ? session.fitBed : null, session.connectors.kind);
+    const partIds = outcome.parts.map((shape) => shape.id);
+    const pieceCount = outcome.facts.filter((fact) => !fact.dowels).length;
+    commitShapes(
+      replaceInFolders(shapesRef.current, outcome.replacements),
+      partIds,
+      withClosedHolesNote(t(`decompose.status.done.${report.light}`, { tool: t(DECOMPOSE_NAME_KEY), count: pieceCount }), outcome.closedHoles),
+    );
+    splitRunRef.current += 1;
+    setSplitSession(null);
+    setDecomposeResult({
+      report,
+      partIds,
+      targetIds: session.targetIds,
+      settings,
+      connectors: session.connectors,
+      fitBed: session.fitBed,
+      fitMargin: session.fitMargin,
+      historyEntry: historyRef.current[historyIndexRef.current],
+    });
+  }, [commitShapes, splitFit, splitSession, splitTargetShapes]);
+
+  // Stop: the cut in the worker is called off and nothing is changed; the window stays at the third step.
+  const stopDecompose = useCallback(() => {
+    if (!splitSession?.decompose?.progress) return;
+    splitRunRef.current += 1;
+    splitAbortRef.current?.abort();
+    setSplitSession((current) => current?.decompose ? { ...current, busy: false, error: null, decompose: { ...current.decompose, progress: null } } : current);
+    setNotice(t("decompose.status.stopped"));
+  }, [splitSession]);
+
+  /*
+   * A step of Decompose's window. Going back from the release check takes the cut back - by undo, while the cut is still
+   * the newest step of the history - and opens the window again on the bodies it cut, with the settings it was made with.
+   */
+  const changeDecomposeStep = useCallback((step: DecomposeStep) => {
+    if (decomposeResult) {
+      if (step === "release") return;
+      if (historyRef.current[historyIndexRef.current] !== decomposeResult.historyEntry) {
+        setNotice(t("decompose.status.backChanged"));
+        return;
+      }
+      undo();
+      const targets = decomposeResult.targetIds.map((id) => shapesRef.current.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
+      const plane = modelSplitPlane(targets.flatMap((shape) => meshForShape(shape).vertices), "y");
+      if (targets.length !== decomposeResult.targetIds.length || !plane) {
+        setDecomposeResult(null);
+        return;
+      }
+      selectSetIds(decomposeResult.targetIds);
+      splitRunRef.current += 1;
+      setDecomposeResult(null);
+      setSplitSession({
+        targetIds: decomposeResult.targetIds,
+        axis: plane.axis,
+        rotation: plane.rotation,
+        position: plane.position,
+        pivot: plane.origin,
+        sourceFingerprint: projectShapesFingerprint(shapesRef.current),
+        busy: false,
+        error: null,
+        picking: false,
+        connectors: decomposeResult.connectors,
+        mode: "fit",
+        stretch: DEFAULT_STRETCH_LENGTH,
+        stretchFlipped: false,
+        stretchFill: "cut",
+        stretchPeriod: 0,
+        pieces: 2,
+        fitBed: decomposeResult.fitBed,
+        fitMargin: decomposeResult.fitMargin,
+        decompose: { step, settings: decomposeResult.settings, progress: null },
+      });
+      setNotice(t("decompose.status.backUndone"));
+      return;
+    }
+    setSplitSession((current) => current?.decompose && !current.busy ? { ...current, error: null, decompose: { ...current.decompose, step } } : current);
+  }, [decomposeResult, selectSetIds, undo]);
+
+  const changeDecomposeSettings = useCallback((patch: Parameters<typeof normalizeDecomposeSettings>[0]) => {
+    setSplitSession((current) => {
+      if (!current?.decompose || current.busy) return current;
+      const settings = normalizeDecomposeSettings(patch, current.decompose.settings);
+      decomposeSettingsRef.current = settings;
+      return { ...current, error: null, decompose: { ...current.decompose, settings } };
+    });
+  }, []);
 
   useEffect(() => {
     if (!splitSession) return;
@@ -21349,7 +21598,13 @@ export function LayerlingEditor({
         return { objects: parts.map(mcpShapeSummary) };
       }
 
-      if (command.action === "split_objects") {
+      // Decompose (decompose.ts) takes Split's targets, connectors and plate and plans its planes with its own settings.
+      if (command.action === "split_objects" || command.action === "decompose") {
+        const decomposing = command.action === "decompose";
+        if (decomposing) {
+          const foreign = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "fitPrinter", "stretch", "stretchFill", "stretchSide", "patternSpacing"].find((field) => params[field] !== undefined);
+          if (foreign) throw new Error(`${foreign} belongs to layerling_split_objects - decompose puts its planes itself`);
+        }
         const requestedIds = mcpObjectIds(params.ids);
         const ids = requestedIds.length > 0 ? requestedIds : selectedIdsRef.current;
         const targets = ids.map((id) => findShape(id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
@@ -21475,8 +21730,11 @@ export function LayerlingEditor({
         // To fit the printer (splitFit.ts), as the panel's Fit printer: the plate puts the planes, in X, Y and Z at once.
         if (params.fitPrinter !== undefined && typeof params.fitPrinter !== "boolean") throw new Error("fitPrinter must be true or false");
         const bedFields = ["bedWidth", "bedDepth", "bedHeight", "bedMargin"] as const;
-        if (params.fitPrinter !== true && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
-        if (params.fitPrinter === true) {
+        if (params.fitPrinter !== true && !decomposing && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
+        // Decompose's own settings: by build volume (evenly or on a grid) or into N pieces, axes as the panel names them.
+        const decomposeSettings = decomposing ? mcpDecomposeSettings(params) : null;
+        if (decomposeSettings?.mode === "count" && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with mode bed - into N pieces needs no plate");
+        if (params.fitPrinter === true || decomposeSettings) {
           const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch"].find((field) => params[field] !== undefined);
           if (clash) throw new Error(`fitPrinter puts the planes where the plate needs them - leave out ${clash}`);
           const badBedField = bedFields.find((field) => params[field] !== undefined && !(typeof params[field] === "number" && Number.isFinite(params[field])));
@@ -21502,8 +21760,11 @@ export function LayerlingEditor({
           };
           const margin = params.bedMargin !== undefined ? params.bedMargin as number : SPLIT_FIT_MARGIN_DEFAULT;
           const points = targets.flatMap((shape) => meshForShape(shape).vertices);
-          const plan = splitFitPlan(points, bed, margin, splitFitConnectorOverhang(connectors));
+          const plan = decomposeSettings
+            ? decomposePlan(points, decomposeSettings, bed, margin, splitFitConnectorOverhang(connectors))
+            : splitFitPlan(points, bed, margin, splitFitConnectorOverhang(connectors));
           if (!plan) throw new Error("The objects have no printable geometry to split");
+          if (plan.status === "fits" && decomposeSettings?.mode === "count") throw new Error("countX, countY and countZ are all 1 - there is nothing to cut");
           if (plan.status === "fits") throw new Error("The objects fit the plate as they are - there is nothing to cut");
           if (plan.status === "noRoom") throw new Error(`No room is left on the plate along ${splitAxisLabel(plan.axis)}: the margin and the connectors take all of it - lower bedMargin or choose shorter connectors`);
           if (plan.status === "tooMany") {
@@ -21518,6 +21779,57 @@ export function LayerlingEditor({
           const sourceProjectId = projectInfoRef.current.projectId;
           const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
           const asked = connectors.kind === "none" ? undefined : connectors;
+          const count = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.count ?? 1;
+          const positionsOf = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.positions ?? [];
+          if (decomposeSettings) {
+            const cut = await decomposeCut(targets, plan, asked, (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current), DECOMPOSE_LOOSE_PARTS);
+            if (cut.status === "stale") throw new Error("The scene changed while cutting; run the command again");
+            if (cut.status === "failed") throw new Error(t("split.error.failed", { name: cut.shape.name, detail: cut.error }));
+            if (cut.splitCount === 0) throw new Error("The planes do not cut through any of the objects");
+            const report = decomposeReport(cut.facts, cut.seams, decomposeSettings.mode === "bed" ? bed : null, connectors.kind);
+            const pieceCount = cut.facts.filter((fact) => !fact.dowels).length;
+            commitShapes(
+              replaceInFolders(currentShapes(), cut.replacements),
+              cut.parts.map((shape) => shape.id),
+              withClosedHolesNote(t(`decompose.status.done.${report.light}`, { tool: t(DECOMPOSE_NAME_KEY), count: pieceCount }), cut.closedHoles),
+            );
+            // Axes as in a slicer, as the tool takes them: y is the scene's z, z the scene's y (up).
+            const slicerAxis = (axis: AlignAxis) => (axis === "x" ? "x" : axis === "y" ? "z" : "y");
+            return {
+              decompose: true,
+              mode: decomposeSettings.mode,
+              ...(decomposeSettings.mode === "bed" ? {
+                distribution: decomposeSettings.distribution,
+                bed: { width: bed.width, ...(bed.round ? { round: true } : { depth: bed.depth }), height: bed.height, margin, printer: printer ? `${printer.vendor} ${printer.model}` : null },
+                connectorOverhang: splitFitConnectorOverhang(connectors),
+                ...(plan.turned ? { turned: true } : {}),
+                ...(plan.axes.some((entry) => (entry as DecomposeAxisPlan).uneven) ? { uneven: plan.axes.filter((entry) => (entry as DecomposeAxisPlan).uneven).map((entry) => slicerAxis(entry.axis)) } : {}),
+              } : {}),
+              grid: { x: count("x"), y: count("z"), z: count("y") },
+              pieces: pieceCount,
+              positions: { x: positionsOf("x"), y: positionsOf("z"), z: positionsOf("y") },
+              light: report.light,
+              parts: report.parts.map((part) => ({
+                id: part.id,
+                name: part.name,
+                light: part.light,
+                ...(part.size ? { size: { x: part.size.width, y: part.size.depth, z: part.size.height } } : {}),
+                ...(part.dowels ? { dowels: true } : {}),
+                ...(part.problems.length ? { problems: part.problems.map((key) => key.replace("decompose.problem.", "")) } : {}),
+              })),
+              seams: report.seams.map((seam) => ({
+                axis: slicerAxis(seam.axis),
+                position: seam.position,
+                light: seam.light,
+                ...(seam.tally ? { placed: seam.tally.placed, faces: seam.tally.faces, tooSmall: seam.tally.tooSmall, tooThin: seam.tally.tooThin } : {}),
+                ...(seam.problems.length ? { problems: seam.problems.map((key) => key.replace("decompose.problem.", "")) } : {}),
+              })),
+              splitIds: [...cut.replacements.keys()],
+              ...(cut.closedHoles ? { closedHoles: cut.closedHoles } : {}),
+              ...connectorAnswer(cut.connectors),
+              objects: cut.parts.map(mcpShapeSummary),
+            };
+          }
           const outcome = await splitShapesIntoGrid(targets, splitFitPlaneGroups(plan.planes, asked ? splitFitConnectorReach(asked) : 0), plan.axes, (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current));
           if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
           if (outcome.status === "failed") throw new Error(t("split.error.failed", { name: outcome.shape.name, detail: outcome.error }));
@@ -21528,8 +21840,6 @@ export function LayerlingEditor({
             parts.map((shape) => shape.id),
             splitFitNotice(parts, bed, withClosedHolesNote(t("status.splitFitDone", { count: parts.filter((part) => !part.hole).length }), outcome.closedHoles), connectors, outcome.connectors),
           );
-          const count = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.count ?? 1;
-          const positionsOf = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.positions ?? [];
           const overBed = splitFitPiecesOverBed(parts, bed);
           return {
             fitPrinter: true,
@@ -25746,7 +26056,8 @@ export function LayerlingEditor({
         edgeModifierKind={edgeModifier?.kind ?? null}
         mirrorMode={mirrorMode}
         canSplit={canSplitSelection}
-        splitMode={Boolean(splitSession)}
+        splitMode={Boolean(splitSession && !splitSession.decompose)}
+        decomposeActive={Boolean(splitSession?.decompose || decomposeResult)}
         sketchActive={sketchActive}
         sketchOperation={sketchOperation}
         sketchTool={sketchTool}
@@ -25881,6 +26192,7 @@ export function LayerlingEditor({
         scalePercentActive={Boolean(scalePercentTool)}
         rotationPivotActive={pivotPickMode || Boolean(activeRotationPivot)}
         onSplit={toggleSplitMode}
+        onDecompose={toggleDecomposeMode}
         onPaste={() => void pasteShape()}
         onRedo={redo}
         onSnap={snapSelected}
@@ -27042,7 +27354,57 @@ export function LayerlingEditor({
           }}
         />
       ) : null}
-      {splitSession && splitPlane ? (
+      {splitSession?.decompose || decomposeResult ? (
+        <DecomposePanel
+          step={splitSession?.decompose?.step ?? "release"}
+          targetCount={splitSession ? splitTargetShapes.length : decomposeResult?.targetIds.length ?? 0}
+          workspace={workspaceSettings}
+          busy={Boolean(splitSession?.busy)}
+          error={splitSession?.error ?? null}
+          settings={splitSession?.decompose?.settings ?? decomposeResult?.settings ?? DECOMPOSE_DEFAULTS}
+          bed={splitSession?.fitBed ?? decomposeResult!.fitBed}
+          bedSource={bedPrinter ? t("split.fitBedFromPrinter", { printer: `${bedPrinter.vendor} ${bedPrinter.model}` }) : t("split.fitBedFromWorkplane")}
+          margin={splitSession?.fitMargin ?? decomposeResult?.fitMargin ?? SPLIT_FIT_MARGIN_DEFAULT}
+          plan={splitSession ? splitFit : null}
+          overhang={splitFitConnectorOverhang(splitSession?.connectors ?? decomposeResult!.connectors)}
+          refusal={splitSession?.decompose ? decomposeRefusal(splitFit, splitSession.connectors, splitSession.decompose.settings) : null}
+          connectors={splitSession?.connectors ?? decomposeResult!.connectors}
+          connectorPreview={splitConnectorPreview}
+          progress={splitSession?.decompose?.progress ?? null}
+          report={decomposeResult?.report ?? null}
+          onStepChange={changeDecomposeStep}
+          onSettingsChange={changeDecomposeSettings}
+          onBedChange={(patch) => setSplitSession((current) => current && !current.busy ? {
+            ...current,
+            fitBed: {
+              ...current.fitBed,
+              ...(patch.width !== undefined ? { width: clampSplitFitBedSide(patch.width) } : {}),
+              ...(patch.depth !== undefined ? { depth: clampSplitFitBedSide(patch.depth) } : {}),
+              ...(patch.height !== undefined ? { height: clampSplitFitBedHeight(patch.height, current.fitBed.height) } : {}),
+            },
+            error: null,
+          } : current)}
+          onMarginChange={(margin) => setSplitSession((current) => current && !current.busy ? { ...current, fitMargin: clampSplitFitMargin(margin), error: null } : current)}
+          onConnectorsChange={changeSplitConnectors}
+          onCompute={() => void computeDecompose()}
+          onStop={stopDecompose}
+          onSelectParts={(ids) => {
+            const live = new Set(shapesRef.current.map((shape) => shape.id));
+            selectSetIds((ids ?? decomposeResult?.partIds ?? []).filter((id) => live.has(id)));
+          }}
+          onDownload={() => {
+            const live = new Set(shapesRef.current.map((shape) => shape.id));
+            selectSetIds((decomposeResult?.partIds ?? []).filter((id) => live.has(id)));
+            setTopPanel("export");
+          }}
+          onFinish={() => {
+            setDecomposeResult(null);
+            setNotice(t("decompose.status.closed", { tool: t(DECOMPOSE_NAME_KEY) }));
+          }}
+          onCancel={cancelDecompose}
+        />
+      ) : null}
+      {splitSession && !splitSession.decompose && splitPlane ? (
         <SplitPanel
           axis={splitSession.axis}
           rotation={splitSession.rotation}

@@ -197,6 +197,8 @@ async function callTool(name, args) {
       return bridgeCommand("separate_parts", args);
     case "layerling_split_objects":
       return bridgeCommand("split_objects", args, args?.pieces > 2 ? 240000 : 90000);
+    case "layerling_decompose":
+      return bridgeCommand("decompose", args, 300000);
     case "layerling_wrap_around_cylinder":
       return bridgeCommand("wrap_around_cylinder", args);
     case "layerling_take_rotation_as_zero":
