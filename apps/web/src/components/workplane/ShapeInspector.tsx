@@ -194,7 +194,7 @@ import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInc
 import { getLanguage, numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions } from "@/lib/shapeCatalog";
+import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, washerAsset } from "@/lib/shapeCatalog";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureRemembered, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -521,6 +521,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { type GroupHoleChange, groupRoundHoles, holeCircles } from "@/lib/groupHoles";
 import { FOCUS_BAR_ROOM, focusBarOverPanels } from "@/lib/focusMode";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { undersideOffset } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
@@ -598,7 +599,18 @@ import { signedDegrees } from "@/lib/geometryRotation";
 import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
 import { rememberTubeTyped, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
-import { WASHER_SIZE_ORDER, isWasherSize, washerSizeFor, washerTubeFields } from "@/lib/washerSizes";
+import {
+  tubeProfileAspect,
+  tubeProfileFootprint,
+  tubeProfileHasRoundCurve,
+  tubeProfileInnerSize,
+  tubeProfileIsRegular,
+  tubeProfileSize,
+  tubeProfileWallForInnerSize,
+  tubeProfileWallLimits,
+  tubeProfilesOf,
+} from "@/lib/tubeProfile";
+import { WASHER_SIZE_ORDER, isTubeWasher, isWasherSize, washerSizeFor, washerTubeFields } from "@/lib/washerSizes";
 import { finishingWasherFields, finishingWasherSizeFor, finishingWasherSizes, isFinishingWasherSize, isScrewHoleSize, screwHoleFields, screwHoleSizeFor, screwHoleSizesFor } from "@/lib/screwHoleSizes";
 import { finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields, nutPocketSizeFor } from "@/lib/nutPocketSizes";
@@ -2058,6 +2070,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const diameter = patch.width ?? value;
     return { ...patch, width: diameter, depth: diameter, size: resizedShapeSize(diameter, diameter) };
   };
+  // Width and depth both set, the taper scaled on both ways: writing the depth raw beside widthPatch left the taper's
+  // depths where they were (Antigravity, round 34).
+  const footprintPatch = (nextWidth: number, nextDepth: number): Partial<WorkplaneShape> => {
+    const patch = { ...depthPatch(nextDepth), ...widthPatch(nextWidth) };
+    return { ...patch, size: resizedShapeSize(patch.width ?? nextWidth, patch.depth ?? nextDepth) };
+  };
   const setCylinderDiameter = (value: number) => {
     onUpdate(roundPatch(value), { resizeAxis: "width" });
   };
@@ -2640,8 +2658,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           onChange: (value) => onUpdate({ topBottomFillet: normalizeTopBottomFillet(value, shape.height / 2) }),
         }];
 
-    // Own radii for each corner: with flat ends only (rounded ends round every corner alike).
-    const flatEnds = topBottomFillet <= 1e-4;
+    // Own radii for each corner: with flat ends only (rounded ends round every corner alike). Both ends count, as in
+    // the display and the exact body: a bottom of its own rounded while the top is flat ignores the own radii.
+    const flatEnds = topFillet <= 1e-4 && bottomFillet <= 1e-4;
     const ownCorners = flatEnds ? normalizeCornerFillets(shape.cornerFillets, Math.min(width, depth) / 2) : undefined;
     const sharedRadius = normalizeCornerFillet(cornerFillet, Math.min(width, depth) / 2);
     const cornerRows: ShapePropertyConfig[] = ownCorners
@@ -4821,50 +4840,116 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
   }
 
   if (shape.kind === "tube" || shape.kind === "ring") {
+    const { profile, innerProfile } = tubeProfilesOf(shape);
+    const isRoundRound = profile === "round" && innerProfile === "round";
     // The bore as a size of its own (#384), for a bushing on a shaft of a known size. It is the wall
     // seen from the other side: width minus twice the wall, so typing it sets the wall from the width.
     const wall = shape.bevel ?? 4;
     const wallLimit = Math.max(0.5, Math.min(width, depth) / 2 - 0.1);
-    if (Math.abs(width - depth) < 0.01) {
+    const profileOptions = BENT_TUBE_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) }));
+    const setOuterProfile = (nextProfile: BentTubeProfile) => {
+      const currentSize = tubeProfileSize(profile, width, depth);
+      const regular = tubeProfileIsRegular(profile, width, depth);
+      let nextWidth: number;
+      let nextDepth: number;
+      if (regular) {
+        const box = tubeProfileFootprint(nextProfile, currentSize);
+        nextWidth = box.width;
+        nextDepth = box.depth;
+      } else {
+        const oldAspect = tubeProfileAspect(profile);
+        const nextAspect = tubeProfileAspect(nextProfile);
+        nextWidth = (width / oldAspect.width) * nextAspect.width;
+        nextDepth = (depth / oldAspect.depth) * nextAspect.depth;
+      }
+      const nextSize = tubeProfileSize(nextProfile, nextWidth, nextDepth);
+      const nextLimits = tubeProfileWallLimits(nextProfile, innerProfile, nextSize, roundSideCount(shape.sides, nextWidth, nextDepth));
+      const clampedWall = clamp(wall, nextLimits.min, nextLimits.max);
+      // Every measure here is worked out for the new profile: "Keep proportions" must not scale the others along by the
+      // width's step, or a round tube turned hexagonal grew in depth and height too (Antigravity, round 34).
+      // `angle` is the update option that keeps the proportions out while the width's side still anchors.
+      onUpdate({
+        bentTubeProfile: nextProfile === "round" ? undefined : nextProfile,
+        ...footprintPatch(nextWidth, nextDepth),
+        ...(innerProfile !== "none" ? { bevel: clampedWall } : {}),
+      }, { resizeAxis: "width", angle: true });
+    };
+    const setInnerProfile = (nextInner: BentTubeInnerProfile) => {
+      const currentSize = tubeProfileSize(profile, width, depth);
+      const patch: Partial<WorkplaneShape> = {
+        bentTubeInnerProfile: nextInner === "round" ? undefined : nextInner,
+      };
+      if (nextInner !== "none") {
+        const nextLimits = tubeProfileWallLimits(profile, nextInner, currentSize, roundSideCount(shape.sides, width, depth));
+        patch.bevel = clamp(wall, nextLimits.min, nextLimits.max);
+      }
+      onUpdate(patch);
+    };
+    const profileProperties: ShapePropertyConfig[] = [
+      {
+        type: "select",
+        id: "bentTubeProfile",
+        label: t("prop.bentTubeProfile"),
+        value: profile,
+        options: profileOptions,
+        onChange: (value) => setOuterProfile(value as BentTubeProfile),
+      },
+      {
+        type: "select",
+        id: "bentTubeInnerProfile",
+        label: t("prop.bentTubeInnerProfile"),
+        value: innerProfile,
+        options: [{ value: "none", label: t("bentTube.innerNone") }, ...profileOptions],
+        onChange: (value) => setInnerProfile(value as BentTubeInnerProfile),
+      },
+    ];
+    if (isRoundRound && Math.abs(width - depth) < 0.01) {
       // A round tube has one outer diameter, and outer, inner and wall follow one another whatever is typed
       // first (see tubeDiameters.ts); the two sides Length and Width only come back for an oval one.
       const inner = tubeInnerDiameter(width, wall);
+      const matchedWasher = washerSizeFor(width, inner, shape.height);
+      const showWasher = shape.washer === true || matchedWasher !== null;
+      const keepWasher = showWasher ? { washer: true as const } : {};
       // The measure typed last stays and the third follows (Discussion #2062).
       const typeMeasure = (measure: TubeMeasure, value: number) => {
         const next = tubeAfterTyped(measure, value, { outer: width, wall }, tubeTyped(shape.id));
         rememberTubeTyped(shape.id, measure, next);
-        if (next.outer === width) onUpdate({ bevel: next.wall });
-        else onUpdate({ ...widthPatch(next.outer), depth: next.outer, size: resizedShapeSize(next.outer, next.outer), bevel: next.wall }, { resizeAxis: "width" });
+        if (next.outer === width) onUpdate({ bevel: next.wall, ...keepWasher });
+        else onUpdate({ ...footprintPatch(next.outer, next.outer), bevel: next.wall, ...keepWasher }, { resizeAxis: "width" });
       };
+      const setTubeHeight = showWasher ? (nextHeight: number) => onUpdate({ height: nextHeight, washer: true }, { resizeAxis: "height" }) : setHeight;
       const innerKeepsWall = tubeKeptMeasure("inner", { outer: width, wall }, tubeTyped(shape.id)) === "wall";
-      // A washer is a tube of its screw size's measures (ISO 7089, #1052): one choice sets all three.
+      // A washer is a tube of its screw size's measures (ISO 7089, #1052, #2556): one choice sets all three.
       const applyWasher = (value: string) => {
         if (value === "custom") {
-          // Custom and the arrow back to the default (#1739) give the tube the measures of a new one; a size left
-          // as it is would be the one it shows already.
           const asset = shapeDefaultsAsset(shape.kind);
           if (!asset) return;
           const fresh = makeShapeFromAsset(asset);
-          onUpdate({ ...widthPatch(shapeWidth(fresh)), depth: shapeDepth(fresh), size: resizedShapeSize(shapeWidth(fresh), shapeDepth(fresh)), height: fresh.height, bevel: fresh.bevel }, { resizeAxis: "width" });
+          onUpdate({ ...footprintPatch(shapeWidth(fresh), shapeDepth(fresh)), height: fresh.height, bevel: fresh.bevel, washer: undefined }, { resizeAxis: "width", angle: true });
           return;
         }
         if (!isWasherSize(value)) return;
         const washer = washerTubeFields(value);
-        onUpdate({ ...widthPatch(washer.width), depth: washer.depth, size: resizedShapeSize(washer.width, washer.depth), height: washer.height, bevel: washer.bevel }, { resizeAxis: "width" });
+        // A standard size sets all three measures: none of them is scaled along by "Keep proportions" (Antigravity, round 34).
+        onUpdate({ ...footprintPatch(washer.width, washer.depth), height: washer.height, bevel: washer.bevel, washer: true }, { resizeAxis: "width", angle: true });
       };
+      const washerProperty: ShapePropertyConfig[] = showWasher
+        ? [{
+            type: "select" as const,
+            id: "washerSize",
+            label: t("prop.washerSize"),
+            value: matchedWasher ?? "custom",
+            options: [
+              ...(matchedWasher === null ? [{ value: "custom", label: t("port.custom") }] : []),
+              ...WASHER_SIZE_ORDER.map((size) => ({ value: size, label: size })),
+            ],
+            hint: t("prop.washerSizeHint"),
+            onChange: applyWasher,
+          }]
+        : [];
       return [
-        {
-          type: "select" as const,
-          id: "washerSize",
-          label: t("prop.washerSize"),
-          value: washerSizeFor(width, inner, shape.height) ?? "custom",
-          options: [
-            { value: "custom", label: t("port.custom") },
-            ...WASHER_SIZE_ORDER.map((size) => ({ value: size, label: size })),
-          ],
-          hint: t("prop.washerSizeHint"),
-          onChange: applyWasher,
-        },
+        ...washerProperty,
+        ...profileProperties,
         ...roundSideProperties(shape, width, depth, onUpdate),
         {
           id: "outerDiameter",
@@ -4884,26 +4969,91 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           onChange: (value) => typeMeasure("inner", value),
         },
         { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: 0.5, max: 20, onChange: (value) => typeMeasure("wall", value) },
+        { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setTubeHeight },
+        { type: "toggle" as const, id: "tubeBoreHole", label: t("prop.tubeBoreHole"), value: shape.tubeBoreHole === true, onChange: (value: boolean) => onUpdate({ tubeBoreHole: value || undefined }) },
+      ];
+    }
+    if (isRoundRound) {
+      return [
+        ...profileProperties,
+        ...roundSideProperties(shape, width, depth, onUpdate),
+        { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: 0.5, max: 20, onChange: (bevel) => onUpdate({ bevel }) },
+        {
+          id: "innerDiameter",
+          label: t("prop.innerDiameter"),
+          value: Math.max(0.2, width - 2 * Math.min(wall, wallLimit)),
+          min: 0.2,
+          max: Math.max(0.2, width - 1),
+          onChange: (inner) => onUpdate({ bevel: clamp((width - inner) / 2, 0.5, wallLimit) }),
+        },
+        { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
+        { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
         { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
         { type: "toggle" as const, id: "tubeBoreHole", label: t("prop.tubeBoreHole"), value: shape.tubeBoreHole === true, onChange: (value: boolean) => onUpdate({ tubeBoreHole: value || undefined }) },
       ];
     }
-    return [
-      ...roundSideProperties(shape, width, depth, onUpdate),
-      { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: 0.5, max: 20, onChange: (bevel) => onUpdate({ bevel }) },
-      {
-        id: "innerDiameter",
-        label: t("prop.innerDiameter"),
-        value: Math.max(0.2, width - 2 * Math.min(wall, wallLimit)),
-        min: 0.2,
-        max: Math.max(0.2, width - 1),
-        onChange: (inner) => onUpdate({ bevel: clamp((width - inner) / 2, 0.5, wallLimit) }),
-      },
-      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
-      { type: "toggle" as const, id: "tubeBoreHole", label: t("prop.tubeBoreHole"), value: shape.tubeBoreHole === true, onChange: (value: boolean) => onUpdate({ tubeBoreHole: value || undefined }) },
-    ];
+    // Straight tube with polygonal outer/inner profile or solid inner profile ("none").
+    const sidesCount = roundSideCount(shape.sides, width, depth);
+    const size = tubeProfileSize(profile, width, depth);
+    const wallLimits = tubeProfileWallLimits(profile, innerProfile, size, sidesCount);
+    const regular = tubeProfileIsRegular(profile, width, depth);
+    const properties: ShapePropertyConfig[] = [...profileProperties];
+    if (tubeProfileHasRoundCurve(profile, innerProfile)) {
+      properties.push(...roundSideProperties(shape, width, depth, onUpdate));
+    }
+    if (regular) {
+      properties.push({
+        id: "outerDiameter",
+        label: t(profile === "round" ? "prop.outerDiameter" : "prop.bentTubeAcrossFlats"),
+        value: size,
+        min: MIN_SHAPE_SIZE,
+        max: 160,
+        onChange: (nextSize) => {
+          const box = tubeProfileFootprint(profile, nextSize);
+          const patch: Partial<WorkplaneShape> = footprintPatch(box.width, box.depth);
+          if (innerProfile !== "none") {
+            const nextLimits = tubeProfileWallLimits(profile, innerProfile, nextSize, roundSideCount(shape.sides, box.width, box.depth));
+            patch.bevel = clamp(wall, nextLimits.min, nextLimits.max);
+          }
+          onUpdate(patch, { resizeAxis: "width" });
+        },
+      });
+    } else {
+      properties.push(
+        { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
+        { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
+      );
+    }
+    if (innerProfile !== "none") {
+      if (regular && (innerProfile === profile || innerProfile === "round")) {
+        const innerSize = tubeProfileInnerSize(profile, innerProfile, size, wall, sidesCount) ?? 0.2;
+        const minInner = tubeProfileInnerSize(profile, innerProfile, size, wallLimits.max, sidesCount) ?? 0.2;
+        const maxInner = tubeProfileInnerSize(profile, innerProfile, size, wallLimits.min, sidesCount) ?? Math.max(0.2, size - 0.4);
+        properties.push({
+          id: "innerDiameter",
+          label: t(innerProfile === "round" ? "prop.innerDiameter" : "prop.bentTubeInnerAcrossFlats"),
+          value: innerSize,
+          min: minInner,
+          max: maxInner,
+          step: 0.1,
+          onChange: (nextInner) => onUpdate({ bevel: tubeProfileWallForInnerSize(profile, innerProfile, size, nextInner, sidesCount) }),
+        });
+      }
+      properties.push({
+        id: "thickness",
+        label: t("prop.bentTubeWall"),
+        value: clamp(wall, wallLimits.min, wallLimits.max),
+        min: wallLimits.min,
+        max: wallLimits.max,
+        step: 0.1,
+        onChange: (nextWall) => onUpdate({ bevel: clamp(nextWall, wallLimits.min, wallLimits.max) }),
+      });
+    }
+    properties.push({ id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight });
+    if (innerProfile !== "none") {
+      properties.push({ type: "toggle" as const, id: "tubeBoreHole", label: t("prop.tubeBoreHole"), value: shape.tubeBoreHole === true, onChange: (value: boolean) => onUpdate({ tubeBoreHole: value || undefined }) });
+    }
+    return properties;
   }
 
   if (shape.kind === "spring") {
@@ -7133,7 +7283,8 @@ export function ShapeInspector({
   })();
   // What each value would be on a shape of this kind made new, with the saved defaults: the
   // small arrow next to a changed value takes it back there.
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay), [shape.kind, workspace, shape.gridfinityType, printerPlay]);
+  const tubeIsWasher = isTubeWasher(shape);
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -8184,8 +8335,9 @@ export function ShapeInspector({
                 </button>
               </>
             ) : null}
-            {/* The Roof (#1931) is a polygon underneath: its sizes saved as defaults would turn every new polygon into a triangle. */}
-            {onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof ? (
+            {/* The Roof (#1931) is a polygon underneath: its sizes saved as defaults would turn every new polygon into a triangle.
+                A Washer (#2556) is a tube underneath: its sizes would turn every new tube into a flat washer. */}
+            {onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof && !shape.washer ? (
               <div className="property-defaults-actions">
                 <button type="button" disabled={frozen || sameDefaults} title={t("inspector.saveDefaultsHint")} onClick={() => onShapeDefaultsChange(shape.kind, defaultsToSave)}>
                   {t("inspector.saveDefaults")}
@@ -9142,6 +9294,57 @@ function LayerRows({ layers, firstLabel, inlayDepth, workspace, disabled, onChan
  * them and does not ask. `guard` runs a change now or holds it for the question; Cancel drops it
  * and `resetKey` puts the card's fields back to the tag as it stands.
  */
+/**
+ * The question whether to go on although the tag's layers are counted in print layers. A window that can be moved
+ * aside (it sat right over the tag in the view) and holds Tab and Escape while it is open: after a click on the dimmed
+ * page round it, Escape no longer reached it and cleared the selection behind it (Antigravity round 35). Mounted only
+ * while the question is open.
+ */
+function LayerStepsQuestion({ onCancel, onContinue }: { onCancel: () => void; onContinue: () => void }) {
+  const movable = useMovablePanel<HTMLDivElement>("layerling.inspector.layerStepsQuestionPosition");
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalDialog(dialogRef, { onEscape: onCancel, focusOnOpen: movable.panelRef, ownEscapeInside: true });
+  return (
+    <section
+      ref={dialogRef}
+      className="dashboard-confirm-overlay"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="tag-steps-title"
+      onKeyDown={(event) => {
+        // No key reaches the editor behind the question.
+        event.stopPropagation();
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        onCancel();
+      }}
+    >
+      <div
+        ref={movable.panelRef}
+        className={`dashboard-confirm-dialog ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
+        style={movable.style}
+        tabIndex={-1}
+      >
+        <header className="movable" title={t("panel.moveHint")} {...movable.handleProps}>
+          <strong id="tag-steps-title">{t("nameTag.layerStepsTitle")}</strong>
+          <button type="button" aria-label={t("confirm.cancel")} onClick={onCancel}>
+            <X size={18} />
+          </button>
+        </header>
+        <p>{t("nameTag.layerStepsAsk")}</p>
+        <div className="dashboard-confirm-actions">
+          <button className="dashboard-confirm-cancel" type="button" autoFocus data-testid="tag-steps-cancel" onClick={onCancel}>
+            {t("confirm.cancel")}
+          </button>
+          <button className="dashboard-confirm-delete" type="button" data-testid="tag-steps-continue" onClick={onContinue}>
+            {t("nameTag.layerStepsContinue")}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function useLayerStepsGuard(layerSteps: boolean) {
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -9154,37 +9357,7 @@ function useLayerStepsGuard(layerSteps: boolean) {
     setResetKey((key) => key + 1);
   };
   const dialog = pending ? (
-    <section
-      className="dashboard-confirm-overlay"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="tag-steps-title"
-      onKeyDown={(event) => {
-        // No key reaches the editor behind the question.
-        event.stopPropagation();
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        cancel();
-      }}
-    >
-      <div className="dashboard-confirm-dialog">
-        <header>
-          <strong id="tag-steps-title">{t("nameTag.layerStepsTitle")}</strong>
-          <button type="button" aria-label={t("confirm.cancel")} onClick={cancel}>
-            <X size={18} />
-          </button>
-        </header>
-        <p>{t("nameTag.layerStepsAsk")}</p>
-        <div className="dashboard-confirm-actions">
-          <button className="dashboard-confirm-cancel" type="button" autoFocus data-testid="tag-steps-cancel" onClick={cancel}>
-            {t("confirm.cancel")}
-          </button>
-          <button className="dashboard-confirm-delete" type="button" data-testid="tag-steps-continue" onClick={() => { const run = pending; setPending(null); run(); }}>
-            {t("nameTag.layerStepsContinue")}
-          </button>
-        </div>
-      </div>
-    </section>
+    <LayerStepsQuestion onCancel={cancel} onContinue={() => { const run = pending; setPending(null); run(); }} />
   ) : null;
   return { guard, dialog, held: Boolean(pending), resetKey };
 }
@@ -11807,8 +11980,8 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null) {
-  const asset = shapeDefaultsAsset(kind);
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false) {
+  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : shapeDefaultsAsset(kind);
   if (!asset) return null;
   try {
     // A tray (#837) is held to a tray made new, its floor starting at 1.2 mm, and a bin or baseplate to its own type

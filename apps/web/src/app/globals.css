@@ -3695,6 +3695,21 @@ html[data-theme="dark"] .shell-openings-summary {
   margin-top: 2px;
 }
 
+.offset-copy-role {
+  margin-top: -4px;
+  padding-left: 22px;
+}
+
+.shell-opening-options.offset-copy-options {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell-opening-options.offset-copy-options button {
+  text-align: left;
+  padding: 6px 10px;
+  line-height: 1.3;
+}
+
 .edge-modifier-history-actions {
   display: grid;
   gap: 6px;
@@ -4477,8 +4492,9 @@ html[data-theme="dark"] .cable-channel-status.warning {
   opacity: 0.5;
 }
 
-/* Stretch's Flip direction (Discussion #2428) stands in the panel itself, not in the position's grid: it keeps the panel's gap. */
-.split-stretch-flip {
+/* Stretch's Flip direction (Discussion #2428) and Split's Swap sides (Discussion #2560) stand in the panel itself, not in the position's grid: they keep the panel's gap. */
+.split-stretch-flip,
+.split-swap-sides {
   margin-top: 12px;
 }
 
