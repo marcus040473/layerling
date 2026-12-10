@@ -197,6 +197,8 @@ Para uma gravação em baixo-relevo, ligue {{ui:inspector.wrapInward}}: a espess
 
 A forma deve dar exatamente uma volta, como um anel ou uma faixa? Ative {{ui:inspector.wrapFullCircle}}: o layerling tira então o diâmetro do comprimento da forma, e as duas pontas se unem em um anel fechado. Um diâmetro digitado à mão deixaria ali uma fresta fina como um fio de cabelo.
 
+Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma vai ficar, atrás dela. Ele acompanha o controle deslizante e as chaves. É só uma ajuda visual e nunca faz parte do modelo.
+
 Uma forma que já está envolvida é uma malha do objeto envolvido e não pode ser envolvida de novo: desfaça o envolvimento, ou envolva o original plano mais uma vez com outro diâmetro.
 
 O resultado é uma malha como um modelo importado. As configurações próprias da forma vão embora com isso, então ajuste tudo primeiro e envolva por último. Desfazer deita a forma plana de novo; para outro diâmetro, desfaça primeiro e envolva de novo. Ela não pode dar mais de uma volta inteira no cilindro; se passar, o layerling indica o menor diâmetro que cabe.
@@ -375,6 +377,14 @@ Posicione as peças primeiro e depois dê à parede sua textura de superfície: 
 Os vãos dividem o que sobra e têm todos o mesmo tamanho. A linha sob {{ui:windowFrame.divider}} mostra a medida livre de cada vão. Se os números não deixam espaço, ela diz quantos vãos cabem, e o caixilho fica fechado até caberem. Ela também avisa quando uma borda ou barra tem menos de 0,4 mm, uma linha de um bico comum. Borda e barras mantêm a largura quando você muda o tamanho depois, digitando ou com as alças.
 
 Exemplo: 18 × 8 mm com 3 vãos lado a lado, borda de 1 mm e divisórias de 0,8 mm dão vãos de 4,8 × 6 mm.
+
+### Uma escada marinheiro com gaiola
+
+{{ui:shape.cagedLadder}} é uma escada fixa com gaiola de proteção para maquetes de silos, tanques e prédios industriais, feita a partir das suas medidas em milímetros. Você a encontra em {{ui:library.section.architecture}}. Ela fica em pé, com a parede atrás, e sai como um corpo só. {{ui:cagedLadder.height}} é a altura da escada: uma escada mais alta ganha mais degraus e aros. {{ui:cagedLadder.cage}} liga ou desliga a gaiola; os aros ficam nas duas pontas e distribuídos entre elas.
+
+A linha abaixo de {{ui:cagedLadder.firstRung}} mostra a largura livre, o número de degraus e aros e a profundidade a partir da parede, e avisa quando algo não cabe ou é mais fino que 0,4 mm.
+
+Exemplo: 45 mm de altura, 4,8 mm de largura, montantes e degraus de 0,65 mm, um degrau a cada 3 mm a partir de 3 mm dá 14 degraus e 3,5 mm livres; uma gaiola de 15 a 42 mm com aros a no máximo 9 mm tem aros a 15, 24, 33 e 42 mm.
 
 ## Abraçadeira de tubo
 

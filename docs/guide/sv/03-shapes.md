@@ -197,6 +197,8 @@ För en gravyr slår du på {{ui:inspector.wrapInward}}: tjockleken går då in 
 
 Ska formen gå precis ett varv runt, som en ring eller ett band? Slå på {{ui:inspector.wrapFullCircle}}: då tar layerling diametern från formens längd, och båda ändarna blir en sluten ring. En diameter som skrivs in för hand skulle lämna en hårfin springa där.
 
+Så länge kortet är öppet visar en genomskinlig blå cylinder diametern och var formen kommer att stå, bakom formen. Den följer skjutreglaget och brytarna. Den är bara en hjälp för ögat och aldrig en del av modellen.
+
 En form som redan är svept är ett nät av det svepta och kan inte svepas igen: ångra svepningen eller svep det platta originalet en gång till med en annan diameter.
 
 Resultatet är ett nät som en importerad modell. Formens egna inställningar är därmed borta, så ställ in allt först och svep sist. Ångra lägger formen platt igen; för en annan diameter ångrar du först och sveper igen. Den kan inte gå längre än ett varv runt cylindern; då anger layerling den minsta diameter som får plats.
@@ -375,6 +377,14 @@ Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädo
 Öppningarna delar på det som blir över och är lika stora. Raden under {{ui:windowFrame.divider}} anger ljusmåttet för varje öppning. Finns det ingen plats säger den hur många öppningar som får plats, och ramen förblir stängd tills de får plats. Den varnar också när en kant eller spröjs är tunnare än 0,4 mm, en linje från ett vanligt munstycke. Kant och spröjs behåller sin bredd när du ändrar storleken senare, inskrivet eller med handtagen.
 
 Exempel: 18 × 8 mm med 3 öppningar bredvid varandra, 1 mm kant och 0,8 mm spröjs ger öppningar på 4,8 × 6 mm.
+
+### En stege med ryggskydd
+
+{{ui:shape.cagedLadder}} är en fast stege med ryggskydd för modellsilor, tankar och industribyggnader, byggd av sina mått i millimeter. Du hittar den under {{ui:library.section.architecture}}. Den står upprätt med väggen bakom sig och blir en enda sammanhängande kropp. {{ui:cagedLadder.height}} är stegens höjd: en högre stege får fler stegpinnar och bågar. {{ui:cagedLadder.cage}} slår på eller av ryggskyddet; bågarna sitter i båda ändarna och jämnt mellan dem.
+
+Raden under {{ui:cagedLadder.firstRung}} anger den fria bredden, antalet stegpinnar och bågar och djupet från väggen, och varnar när något inte får plats eller är tunnare än 0,4 mm.
+
+Exempel: 45 mm hög, 4,8 mm bred, vangar och stegpinnar 0,65 mm, en stegpinne var 3:e mm från 3 mm ger 14 stegpinnar och 3,5 mm fritt; ett ryggskydd från 15 till 42 mm med bågar högst 9 mm isär har bågar vid 15, 24, 33 och 42 mm.
 
 ## Rörklämma
 

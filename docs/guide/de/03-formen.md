@@ -198,6 +198,8 @@ Für eine Gravur schaltest du {{ui:inspector.wrapInward}} ein: Dann geht die Dic
 
 Soll die Form genau einmal herum gehen, als Ring oder Band? Schalte {{ui:inspector.wrapFullCircle}} ein: Dann nimmt layerling den Durchmesser aus der Länge der Form, und die beiden Enden werden zu einem geschlossenen Ring. Ein von Hand eingegebener Durchmesser ließe dort einen haarfeinen Spalt.
 
+Solange die Karte offen ist, zeigt ein durchsichtiger blauer Zylinder den Durchmesser und wo die Form stehen wird, hinter der Form. Er folgt dem Regler und den Schaltern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.
+
 Eine Form, die schon gewickelt ist, ist ein Netz des Gewickelten und lässt sich nicht noch einmal wickeln: Nimm das Wickeln zurück oder wickle das flache Original noch einmal mit einem anderen Durchmesser.
 
 Das Ergebnis ist ein Netz wie ein importiertes Modell. Die eigenen Einstellungen der Form sind damit weg: Stelle also zuerst alles ein und wickle zuletzt. Mit Rückgängig liegt die Form wieder flach da; für einen anderen Durchmesser erst zurück und dann neu wickeln. Länger als einmal um den Zylinder geht nicht, dann nennt layerling den kleinsten Durchmesser, der passt.
@@ -376,6 +378,14 @@ Setz zuerst die Bauteile, dann gib der Wand ihre Oberfläche: Ziegel, Steine, Br
 Die Öffnungen teilen sich, was übrig bleibt, und sind alle gleich groß. Die Zeile unter {{ui:windowFrame.divider}} nennt das lichte Maß jeder Öffnung. Lassen die Zahlen keinen Platz, sagt sie, wie viele Öffnungen passen, und der Rahmen bleibt zu, bis sie passen. Sie warnt auch, wenn ein Rand oder Steg dünner als 0,4 mm ist, eine Linie einer üblichen Düse. Rand und Stege behalten ihre Breite, wenn du die Größe später änderst, getippt oder mit den Anfassern.
 
 Beispiel: 18 × 8 mm mit 3 Öffnungen nebeneinander, 1 mm Rand und 0,8 mm Stegen gibt Öffnungen von 4,8 × 6 mm.
+
+### Eine Steigleiter mit Rückenschutz
+
+{{ui:shape.cagedLadder}} ist eine feste Leiter mit Käfig für Modell-Silos, Tanks und Industriebauten, gebaut aus ihren Maßen in Millimetern. Du findest sie unter {{ui:library.section.architecture}}. Sie steht aufrecht, die Wand hinter ihr, und ist ein einziger zusammenhängender Körper. {{ui:cagedLadder.height}} ist die Höhe der Leiter: Eine höhere Leiter bekommt mehr Sprossen und Bügel. {{ui:cagedLadder.cage}} schaltet den Käfig ein oder aus; seine Bügel sitzen an beiden Enden und gleichmäßig dazwischen.
+
+Die Zeile unter {{ui:cagedLadder.firstRung}} nennt die lichte Breite, die Zahl der Sprossen und Bügel und die Tiefe ab der Wand. Sie warnt, wenn etwas nicht passt oder dünner als 0,4 mm ist.
+
+Beispiel: 45 mm hoch, 4,8 mm breit, Holme und Sprossen 0,65 mm, Sprossen alle 3 mm ab 3 mm ergibt 14 Sprossen und 3,5 mm lichte Breite; ein Käfig von 15 bis 42 mm mit höchstens 9 mm Bügelabstand hat Bügel bei 15, 24, 33 und 42 mm.
 
 ## Rohrschelle
 

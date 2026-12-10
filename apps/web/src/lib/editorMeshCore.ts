@@ -24,6 +24,7 @@ import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
+import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -812,6 +813,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         bentTubeProfile: shape.bentTubeProfile,
         bentTubeInnerProfile: shape.bentTubeInnerProfile,
         bentTubeSize: shape.bentTubeSize,
+        bentTubeProfileWidth: shape.bentTubeProfileWidth,
         bentTubeWall: shape.bentTubeWall,
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,
@@ -899,6 +901,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "pipeClamp":
       geometry = createPipeClampGeometry({ ...shape, width, depth, height });
+      break;
+    case "cagedLadder":
+      geometry = createCagedLadderGeometry({ ...shape, width, depth, height });
       break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);

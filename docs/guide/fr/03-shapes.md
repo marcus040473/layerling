@@ -197,6 +197,8 @@ Pour une gravure, activez {{ui:inspector.wrapInward}} : l'épaisseur va alors da
 
 La forme doit faire exactement un tour, comme un anneau ou un bandeau ? Active {{ui:inspector.wrapFullCircle}} : layerling prend alors le diamètre dans la longueur de la forme, et les deux bouts se rejoignent en un anneau fermé. Un diamètre saisi à la main y laisserait une fente fine comme un cheveu.
 
+Tant que la carte est ouverte, un cylindre bleu transparent montre le diamètre et l'endroit où la forme se placera, derrière elle. Il suit le curseur et les interrupteurs. Ce n'est qu'une aide visuelle et il ne fait jamais partie du modèle.
+
 Une forme déjà enroulée est un maillage de la pièce enroulée et ne peut pas être enroulée une deuxième fois : annulez l'enroulement, ou enroulez à nouveau l'original plat avec un autre diamètre.
 
 Le résultat est un maillage semblable à un modèle importé. Les réglages propres à la forme disparaissent alors : réglez d'abord tout et enroulez en dernier. Annuler remet la forme à plat ; pour un autre diamètre, annulez d'abord et enroulez à nouveau. Cela ne peut pas aller au-delà d'un tour du cylindre ; layerling indique alors le plus petit diamètre qui convient.
@@ -375,6 +377,14 @@ Place d'abord les éléments, puis donne au mur sa texture de surface : briques,
 Les ouvertures se partagent ce qui reste et ont toutes la même taille. La ligne sous {{ui:windowFrame.divider}} donne la dimension de jour de chaque ouverture. Si les nombres ne laissent pas de place, elle dit combien d'ouvertures tiennent, et le cadre reste fermé jusqu'à ce qu'elles tiennent. Elle avertit aussi quand une bordure ou une barre fait moins de 0,4 mm, une ligne d'une buse courante. Bordure et barres gardent leur largeur quand vous changez la taille plus tard, au clavier ou avec les poignées.
 
 Exemple : 18 × 8 mm avec 3 ouvertures côte à côte, une bordure de 1 mm et des meneaux de 0,8 mm donnent des ouvertures de 4,8 × 6 mm.
+
+### Une échelle à crinoline
+
+{{ui:shape.cagedLadder}} est une échelle fixe avec crinoline pour silos, réservoirs et bâtiments industriels miniatures, construite à partir de ses mesures en millimètres. Vous la trouvez sous {{ui:library.section.architecture}}. Elle est debout, le mur derrière elle, et forme un seul corps. {{ui:cagedLadder.height}} est la hauteur de l'échelle : plus haute, elle reçoit plus de barreaux et d'arceaux. {{ui:cagedLadder.cage}} active ou retire la crinoline ; ses arceaux sont aux deux extrémités et répartis entre elles.
+
+La ligne sous {{ui:cagedLadder.firstRung}} donne la largeur libre, le nombre de barreaux et d'arceaux et la profondeur depuis le mur, et avertit quand quelque chose ne tient pas ou fait moins de 0,4 mm.
+
+Exemple : 45 mm de haut, 4,8 mm de large, montants et barreaux de 0,65 mm, un barreau tous les 3 mm à partir de 3 mm donne 14 barreaux et 3,5 mm libres ; une crinoline de 15 à 42 mm avec des arceaux espacés d'au plus 9 mm a des arceaux à 15, 24, 33 et 42 mm.
 
 ## Collier de serrage
 

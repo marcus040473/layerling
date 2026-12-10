@@ -121,7 +121,7 @@ import { boxSnapSpots, measurementMiddle, nearestReferenceOnScreen, pivotReferen
 import { type PivotPoint } from "@/lib/rotationPivot";
 import { pivotSnapCentre } from "@/lib/pivotSnap";
 import { overhangDownwardLimit } from "@/lib/overhangLimits";
-import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees } from "@/lib/geometryRotation";
+import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees, typedTurnBase, typedTurnChange } from "@/lib/geometryRotation";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { type CadFacePick } from "@/lib/cadFacePick";
 import { disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
@@ -152,6 +152,8 @@ import { endGridfinityDividerDrag, GridfinityDividersOverlay, syncGridfinityDivi
 import { ClearanceMarkOverlay, clearanceFocusBox, syncClearanceMarkOverlay, type ClearanceMark, type ClearanceMarkOverlayState } from "./workplane/ClearanceMarkOverlay";
 import { clipThinWallOverlay, syncThinWallOverlay, type PrintCheckView } from "./workplane/ThinWallOverlay";
 import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type LayerView } from "./workplane/LayerViewOverlay";
+import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
+import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
@@ -2151,6 +2153,8 @@ export function WorkplaneViewport({
   onSectionContours,
   onSectionBodies,
 }: WorkplaneViewportProps) {
+  // The cylinder the wrap card shows while it is open (Discussion #2580).
+  const [cylinderWrapPreview, setCylinderWrapPreview] = useState<CylinderWrapPreview | null>(null);
   const [snapOpen, setSnapOpen] = useState(false);
   // The snap menu a short middle click opens at the pointer (Discussion #1439).
   const [snapMenuAt, setSnapMenuAt] = useState<{ x: number; y: number } | null>(null);
@@ -4383,6 +4387,9 @@ export function WorkplaneViewport({
       ];
       const hidden = helpers.filter((object): object is THREE.Object3D => Boolean(object?.visible));
       hidden.forEach((object) => { object.visible = false; });
+      // Helpers drawn straight into the scene (the wrap card's cylinder, the previews) are on the helper layer.
+      const helpersWereOn = state.camera.layers.isEnabled(RENDER_LAYER_HELPERS);
+      state.camera.layers.disable(RENDER_LAYER_HELPERS);
       const background = state.scene.background;
       const clearColor = state.renderer.getClearColor(new THREE.Color());
       const clearAlpha = state.renderer.getClearAlpha();
@@ -4429,6 +4436,7 @@ export function WorkplaneViewport({
         state.scene.background = background;
         state.renderer.setClearColor(clearColor, clearAlpha);
         hidden.forEach((object) => { object.visible = true; });
+        if (helpersWereOn) state.camera.layers.enable(RENDER_LAYER_HELPERS);
         state.needsRender = true;
       }
     };
@@ -4575,6 +4583,8 @@ export function WorkplaneViewport({
       // which React runs after this one: by then threeRef was empty and they did nothing.
       syncThinWallOverlay(state, null);
       syncMoldPreviewOverlay(state, null);
+      syncCylinderWrapPreviewOverlay(state, null);
+      syncCurvedTextCircleOverlay(state, null);
       syncLidPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
       disposeCutPreviewResources(state.renderer);
@@ -4949,7 +4959,10 @@ export function WorkplaneViewport({
     carriedOntoFace(start, ids, target, ids[0], target.sunk).forEach((patch, id) => {
       const shape = start.find((entry) => entry.id === id);
       const object = findShapeObject(state, id);
-      if (shape && object) updateShapeObjectTransform(object, { ...shape, ...patch });
+      if (shape && object) {
+        updateShapeObjectTransform(object, { ...shape, ...patch });
+        followCurvedTextCircleObject(state, id, object);
+      }
     });
     state.needsRender = true;
   }, [cruiseTarget]);
@@ -4981,7 +4994,10 @@ export function WorkplaneViewport({
       carryIds.forEach((id) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
         const object = findShapeObject(state, id);
-        if (shape && object) updateShapeObjectTransform(object, shape);
+        if (shape && object) {
+          updateShapeObjectTransform(object, shape);
+          followCurvedTextCircleObject(state, id, object);
+        }
       });
       state.needsRender = true;
     };
@@ -7026,7 +7042,7 @@ export function WorkplaneViewport({
     const axis = rotationAxisForHandle(handleKey);
     const shape = selectedIdsRef.current.length === 1 ? shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]) : null;
     // About an axis of the plate a body has no angle of its own: the field starts at 0 and turns it by what is typed.
-    const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? rotationValueForAxis(shape, axis) : 0;
+    const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? typedTurnBase(shape, axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0;
     setPinnedMeasureKey(handleKey);
     setActiveRotationWheel(true);
     setRotationWheelAxis(axis);
@@ -7064,6 +7080,19 @@ export function WorkplaneViewport({
           const centre = pivot ?? (turned.length > 1 ? plate.center : null);
           if (value !== 0) onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, centre), bakeTransform: true });
           return;
+        }
+        if (shape && turned.length === 1) {
+          // A typed angle turns about the same axis as a drag of the arrow (the frame's own axis, #2579): the
+          // Euler field alone turns about the world axis, which differs for a body already turned about another one.
+          const frame = selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
+          if (frame) {
+            const change = typedTurnChange(value, typedTurnBase(shape, edit.axis, placementWorkplaneIsBase(placementWorkplaneRef.current)));
+            if (change !== 0) {
+              const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, frame), THREE.MathUtils.degToRad(change));
+              onUpdateShape(id, { ...(pivot ? rotatedGeometryShapePatch(shape, delta, pivot) : rotationPatchFromQuaternion(delta.multiply(quaternionForShape(shape)))), bakeTransform: true });
+            }
+            return;
+          }
         }
         if (!pivot || !shape) {
           onUpdateShape(id, { ...rotationPatch, bakeTransform: true });
@@ -7161,6 +7190,16 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncMoldPreviewOverlay(state, moldPreview);
   }, [moldPreview]);
+  // The circle of a selected curved text (Discussion #2585).
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncCurvedTextCircleOverlay(state, showsCurvedTextCircle(selectedShape) ? selectedShape : null);
+  }, [selectedShape]);
+  // The wrap card's cylinder while the card is open.
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncCylinderWrapPreviewOverlay(state, cylinderWrapPreview);
+  }, [cylinderWrapPreview]);
   // The lid tool's live preview while its panel is open.
   useEffect(() => {
     const state = threeRef.current;
@@ -9419,7 +9458,10 @@ export function WorkplaneViewport({
         item.nextZ = item.startZ;
         item.nextElevation = item.startElevation;
         if (item.visual && item.hadPreviewSimplified) setComplexEdgeVisibility(item.visual, true);
-        if (state) applyDragItemPreview(state, item);
+        if (state) {
+          applyDragItemPreview(state, item);
+          followCurvedTextCircleOverlay(state, item.id, { x: 0, y: 0, z: 0 });
+        }
       });
       dragRef.current = null;
       setSegmentPaused(false);
@@ -11668,6 +11710,8 @@ export function WorkplaneViewport({
           onAlignFrameToFace={onAlignFrameToFace}
           alignFrameActive={alignFrameActive}
           onWrapAroundCylinder={onWrapAroundCylinder}
+          onWrapPreview={setCylinderWrapPreview}
+          wrapBodyShape={selectedShape}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}
           surfaceTextureOpen={surfaceTextureOpen}
@@ -12078,6 +12122,8 @@ function updateSelectedGroundFootprintPreviews(state: ThreeState, drag: DragStat
     if (child.name === "SelectedGroundFootprint" && typeof id === "string" && !footprints.has(id)) footprints.set(id, child);
   });
   drag.items.forEach((item) => {
+    // The circle of a selected curved text goes along (Discussion #2585).
+    followCurvedTextCircleOverlay(state, item.id, { x: item.nextX - item.startX, y: item.nextElevation - item.startElevation, z: item.nextZ - item.startZ });
     const footprint = footprints.get(item.id);
     if (!footprint) {
       return;

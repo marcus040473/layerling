@@ -202,6 +202,8 @@ Til en gravering, slå {{ui:inspector.wrapInward}} til: tykkelsen går så ind i
 
 Skal formen gå præcis én gang rundt, som en ring eller et bånd? Slå {{ui:inspector.wrapFullCircle}} til: Så tager layerling diameteren fra formens længde, og begge ender samles til én lukket ring. En diameter tastet ind i hånden ville efterlade en hårfin sprække der.
 
+Så længe kortet er åbent, viser en gennemsigtig blå cylinder diameteren og hvor formen kommer til at stå, bag formen. Den følger skyderen og kontakterne. Den er kun en hjælp for øjet og aldrig en del af modellen.
+
 En form der allerede er viklet, er et mesh af det viklede og kan ikke vikles igen: fortryd viklingen, eller vikl den flade original igen med en anden diameter.
 
 Resultatet er et mesh som en importeret model. Formens egne indstillinger er dermed væk, så indstil alt først og vikl til sidst. Fortryd lægger formen fladt ud igen; for en anden diameter, fortryd først og vikl igen. Det kan ikke gå længere end én gang rundt om cylinderen; så navngiver layerling den mindste diameter der passer.
@@ -380,6 +382,14 @@ Placér delene først, og giv så væggen dens overflademønster: mursten, sten,
 Åbningerne deler det, der er tilbage, og er alle lige store. Linjen under {{ui:windowFrame.divider}} giver lysningen for hver åbning. Er der ikke plads, siger den, hvor mange åbninger der passer, og rammen forbliver lukket, indtil de passer. Den advarer også, når en kant eller sprosse er tyndere end 0,4 mm, én linje fra en almindelig dyse. Kant og sprosser beholder deres bredde, når du senere ændrer størrelsen, indtastet eller med håndtagene.
 
 Eksempel: 18 × 8 mm med 3 åbninger side om side, 1 mm kant og 0,8 mm sprosser giver åbninger på 4,8 × 6 mm.
+
+### En stige med rygbøjler
+
+{{ui:shape.cagedLadder}} er en fast stige med rygbeskyttelse til modelsiloer, tanke og industribygninger, bygget ud fra dens mål i millimeter. Du finder den under {{ui:library.section.architecture}}. Den står oprejst med væggen bag sig og bliver ét sammenhængende legeme. {{ui:cagedLadder.height}} er stigens højde: en højere stige får flere trin og bøjler. {{ui:cagedLadder.cage}} slår rygbeskyttelsen til eller fra; bøjlerne sidder i begge ender og jævnt imellem.
+
+Linjen under {{ui:cagedLadder.firstRung}} angiver den frie bredde, antallet af trin og bøjler og dybden fra væggen, og advarer, når noget ikke passer eller er tyndere end 0,4 mm.
+
+Eksempel: 45 mm høj, 4,8 mm bred, vanger og trin 0,65 mm, et trin hver 3. mm fra 3 mm giver 14 trin og 3,5 mm frit; en rygbeskyttelse fra 15 til 42 mm med bøjler højst 9 mm fra hinanden har bøjler ved 15, 24, 33 og 42 mm.
 
 ## Rørbøjle
 

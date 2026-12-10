@@ -193,6 +193,8 @@ Voor een gravure zet je {{ui:inspector.wrapInward}} aan: de dikte gaat dan de wa
 
 Moet de vorm precies één keer rondgaan, als ring of band? Zet {{ui:inspector.wrapFullCircle}} aan: layerling neemt dan de diameter uit de lengte van de vorm, en beide uiteinden worden één gesloten ring. Een met de hand ingevulde diameter zou daar een haarfijne spleet laten.
 
+Zolang de kaart openstaat, laat een doorzichtige blauwe cilinder de diameter zien en waar de vorm komt te staan, achter de vorm. Hij volgt de schuifregelaar en de schakelaars. Hij is alleen een hulp voor het oog en nooit deel van het model.
+
 Een vorm die al gewikkeld is, is een net van het gewikkelde en laat zich niet nog eens wikkelen: maak het wikkelen ongedaan of wikkel het platte origineel nog eens met een andere diameter.
 
 Het resultaat is een mesh, net als een geïmporteerd model. De eigen instellingen van de vorm zijn daarmee weg, dus stel eerst alles in en wikkel als laatste. Ongedaan maken legt de vorm weer plat; voor een andere diameter maak je eerst ongedaan en wikkel je opnieuw. Verder dan één keer rond de cilinder gaat het niet; dan noemt layerling de kleinste diameter die past.
@@ -371,6 +373,14 @@ Zet eerst de bouwdelen, geef dan de muur zijn oppervlak: bakstenen, stenen, plan
 De openingen delen wat overblijft en zijn allemaal even groot. De regel onder {{ui:windowFrame.divider}} geeft de vrije maat van elke opening. Laten de getallen geen ruimte, dan zegt hij hoeveel openingen passen, en het kozijn blijft dicht tot ze passen. Hij waarschuwt ook als een rand of stijl dunner is dan 0,4 mm, één lijn van een gewone nozzle. Rand en stijlen houden hun breedte als je de maat later verandert, getypt of met de grepen.
 
 Voorbeeld: 18 × 8 mm met 3 openingen naast elkaar, een rand van 1 mm en stijlen van 0,8 mm geeft openingen van 4,8 × 6 mm.
+
+### Een kooiladder
+
+{{ui:shape.cagedLadder}} is een vaste ladder met rugbescherming voor modelsilo's, tanks en industriegebouwen, opgebouwd uit zijn maten in millimeters. Je vindt hem onder {{ui:library.section.architecture}}. Hij staat rechtop met de muur erachter en is één samenhangend lichaam. {{ui:cagedLadder.height}} is de hoogte van de ladder: een hogere ladder krijgt meer sporten en hoepels. {{ui:cagedLadder.cage}} zet de kooi aan of uit; de hoepels zitten aan beide uiteinden en gelijkmatig daartussen.
+
+De regel onder {{ui:cagedLadder.firstRung}} geeft de vrije breedte, het aantal sporten en hoepels en de diepte vanaf de muur, en waarschuwt als iets niet past of dunner is dan 0,4 mm.
+
+Voorbeeld: 45 mm hoog, 4,8 mm breed, bomen en sporten 0,65 mm, elke 3 mm een sport vanaf 3 mm geeft 14 sporten en 3,5 mm vrij; een kooi van 15 tot 42 mm met hoepels hoogstens 9 mm uit elkaar heeft hoepels op 15, 24, 33 en 42 mm.
 
 ## Buisklem
 

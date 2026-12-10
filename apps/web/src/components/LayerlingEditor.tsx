@@ -58,7 +58,7 @@ import type { MoldOpeningPick, MoldPreview } from "./workplane/MoldPreviewOverla
 import { FIT_TEST_CLEARANCES, getPrinterPlay, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, PRINTER_PLAY_SETTINGS, printerPlayPrinter, printerPlaySource, printerPlayStart, setPrinterPlay, setPrinterPlayPrinter, withPrinterPlay } from "@/lib/printerPlay";
 import { FIT_TEST_PIN_DIAMETER, fitTestHoles, fitTestShape, fitTestSpot } from "@/lib/fitTest";
 import { fitTestPinBaseChosen } from "@/lib/breakawayBase";
-import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findCableChannel, normalizeCableOptions, type CableChannelError, type CableChannelOptions, type CableChannelResult, type CableEnd, type CableGrid, type Vec3 as CableVec3 } from "@/lib/cableChannel";
+import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findCableChannel, levelCableEnd, normalizeCableOptions, type CableChannelError, type CableChannelOptions, type CableChannelResult, type CableEnd, type CableGrid, type Vec3 as CableVec3 } from "@/lib/cableChannel";
 import type { CableChannelEndName, CableChannelPanelResult } from "./workplane/CableChannelPanel";
 import type { CadLidRequest } from "@/lib/cadLid";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
@@ -113,7 +113,7 @@ import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWith
 import { curveThroughPoints } from "@/lib/sketchCurveThroughPoints";
 import { addFreehandStroke, FREEHAND_CLOSE_PX, FREEHAND_TOLERANCE_PX, freehandStroke } from "@/lib/sketchFreehand";
 import { changesLockedOutline, setSketchPointsLocked, sketchLockState, withoutDanglingSegments } from "@/lib/sketchLock";
-import { curveSketchSegment, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
+import { curveSketchSegment, flipSketchSegmentCurve, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
 import { clickedHandles, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { toolSwitchKeepsChain } from "@/lib/sketchPointerControls";
@@ -279,7 +279,7 @@ import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/component
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf, minOf } from "@/lib/meshSurfaceFit";
-import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
+import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
 import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -346,6 +346,8 @@ import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
 import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { CAGED_LADDER_KEYS, type CagedLadderFields } from "@/lib/cagedLadder";
+import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -379,7 +381,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { clearMergedPlainGroupContentCache, expandBundles, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, expandBundles, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -3219,7 +3221,7 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
 const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot";
-const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
+const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
 
 /**
  * Ein gebogenes Rohr bekommt seinen Rahmen aus Profil und Segmenten. Nur wer
@@ -4425,7 +4427,7 @@ export function LayerlingEditor({
   const [cableTool, setCableTool] = useState<(CableChannelOptions & { targetId: string; entry: CableEnd | null; exit: CableEnd | null; picking: CableChannelEndName | null; busy: boolean; error: string | null }) | null>(null);
   const [cableSearch, setCableSearch] = useState<{ working: boolean; result: CableChannelResult | null } | null>(null);
   /** The body as a grid for the search, kept while the body stays as it is: moving an end or a slider searches again at once. */
-  const cableGridRef = useRef<{ key: string; grid: CableGrid | null } | null>(null);
+  const cableGridRef = useRef<{ key: string; grid: CableGrid | null; triangles: ArrayLike<number> } | null>(null);
   /** The cookie cutter's panel (#982): what it is made from and the settings it is built with, kept for the next cutter. */
   const [cookieCutterTool, setCookieCutterTool] = useState<(CookieCutterSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   const [simplifyToolId, setSimplifyToolId] = useState<string | null>(null);
@@ -5532,7 +5534,7 @@ export function LayerlingEditor({
     if (result?.ok && tubeAsset) {
       preview.push(canonicalizeShape({
         ...makeShapeFromAsset(tubeAsset, { x: 0, z: 0 }),
-        ...cableChannelShapeFields(result, cableTool.diameter),
+        ...cableChannelShapeFields(result),
         id: "cable-channel-preview",
         name: t("cable.title"),
         color: result.tight || result.thin ? "#e5484d" : "#dd7906",
@@ -5553,7 +5555,8 @@ export function LayerlingEditor({
       } as WorkplaneShape));
     };
     mark(cableTool.entry, "cable-channel-entry", "#2ea043");
-    mark(cableTool.exit, "cable-channel-exit", "#c83c32");
+    // The exit where the channel comes out: moved to the entry's height when it is to come out level.
+    mark(result?.ok ? result.exit : cableTool.exit, "cable-channel-exit", "#c83c32");
     return preview;
   }, [cableSearch?.result, cableTool]);
   const viewportShapes = useMemo(() => {
@@ -7726,6 +7729,12 @@ export function LayerlingEditor({
     if (count > 0) commitSketchProfile(next, count === 1 ? t("status.sketchLineStraightened") : t("status.sketchLinesStraightened", { count }));
   }, [commitSketchProfile, sketchProfile]);
 
+  /** Lays a curved line's bow on the other side (Discussion #2566). */
+  const flipSketchSegmentCurveAction = useCallback((id: string) => {
+    const next = flipSketchSegmentCurve(sketchProfile, id);
+    if (next) commitSketchProfile(next, t("status.sketchCurveFlipped"));
+  }, [commitSketchProfile, sketchProfile]);
+
   const straightenSketchSegmentAction = useCallback((id: string) => {
     const next = straightenSketchSegment(sketchProfile, id);
     if (next) commitSketchProfile(next, t("status.sketchLineStraightened"));
@@ -9645,6 +9654,8 @@ export function LayerlingEditor({
       setNotice(t(stretch === undefined ? "status.splitFailed" : "status.stretchFailed", { name: shape.name }));
       return;
     }
+    // Dowels that stand inside a neighbouring piece, hidden in it, move out to a free row (Discussion #2583).
+    outcome.replacements = withLooseDowelsClear(outcome.replacements, shapesRef.current);
     const { replacements, splitCount, closedHoles } = outcome;
     if (splitCount === 0) {
       setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.movePlane") } : current);
@@ -11883,16 +11894,19 @@ export function LayerlingEditor({
       return box.minX < body.maxX && box.maxX > body.minX && box.minY < body.maxY && box.maxY > body.minY && box.minZ < body.maxZ && box.maxZ > body.minZ;
     });
     const key = projectShapesFingerprint([target, ...looseHoles]);
-    let grid = cableGridRef.current?.key === key ? cableGridRef.current.grid : null;
-    if (!grid) {
+    let kept = cableGridRef.current?.key === key ? cableGridRef.current : null;
+    if (!kept) {
       const holeTriangles = looseHoles.map((hole) => {
         const mesh = meshForShape(hole);
         return mesh.faces.flatMap((face) => face.flatMap((index) => mesh.vertices[index]));
       });
-      grid = cableGrid(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), undefined, holeTriangles);
-      cableGridRef.current = { key, grid };
+      const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
+      kept = { key, grid: cableGrid(triangles, undefined, holeTriangles), triangles };
+      cableGridRef.current = kept;
     }
-    return grid ? findCableChannel(grid, entry, exit, options) : { ok: false, error: "noBody" };
+    // Coming out level (Discussion #2525): the exit moved to the entry's height on its face.
+    const end = options.level ? levelCableEnd(kept.triangles, entry, exit) : exit;
+    return kept.grid ? findCableChannel(kept.grid, entry, end, options) : { ok: false, error: "noBody" };
   }, []);
 
   /**
@@ -11910,7 +11924,7 @@ export function LayerlingEditor({
     const name = displayShapeName(target);
     const hole = canonicalizeShape({
       ...makeShapeFromAsset(tubeAsset, { x: 0, z: 0 }),
-      ...cableChannelShapeFields(path, options.diameter),
+      ...cableChannelShapeFields(path),
       name: t("cable.name", { name }),
     } as WorkplaneShape);
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
@@ -12019,7 +12033,7 @@ export function LayerlingEditor({
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel, cableSceneKey]);
+  }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.shape, cableTool?.width, cableTool?.upright, cableTool?.level, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel, cableSceneKey]);
 
   const applyCableTool = useCallback(() => {
     const path = cableSearch?.result;
@@ -18910,6 +18924,8 @@ export function LayerlingEditor({
         if (params.sidesFollowSize === true && params.sides !== undefined) throw new Error("sidesFollowSize: true lets the size choose the side count - leave sides out");
         const sizePreset = washer ?? screwHole ?? nutPocket;
         // A size on its own is a profiled tube's size across flats: a hexagon is wider than deep (#2556).
+        // The flat rectangle is the bent tube's (a ribbon slot); a straight tube gets one by its width and depth.
+        if ((kind === "tube" || kind === "ring") && params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
         const sizedTubeProfile = (kind === "tube" || kind === "ring") && params.width === undefined && params.depth === undefined && mcpOptionalNumber(params.size) !== undefined
           ? tubeProfilesOf({ bentTubeProfile: params.bentTubeProfile as WorkplaneShape["bentTubeProfile"] }).profile : undefined;
         const sizedTubeBox = sizedTubeProfile ? tubeProfileFootprint(sizedTubeProfile, mcpOptionalNumber(params.size)!) : undefined;
@@ -19377,6 +19393,13 @@ export function LayerlingEditor({
           const nextDepth = skadisJoinerPlate(shapeDepth(target), target.skadisBoard) + nextBoard;
           Object.assign(patch, { depth: nextDepth, size: resizedShapeSize(shapeWidth({ ...target, ...patch }), nextDepth) });
         }
+        // An edge joiner's board or room changed without a depth: its back keeps its thickness and the depth follows the
+        // gap, as in the inspector (Discussion #2533).
+        if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) === "edgeJoiner" && (typeof params.skadisBoard === "number" || typeof params.skadisClearance === "number") && typeof params.depth !== "number" && typeof params.size !== "number") {
+          const next = { ...target, ...patch };
+          const nextDepth = skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(shapeDepth(target), target.skadisBoard, target.skadisClearance), next.skadisBoard, next.skadisClearance);
+          Object.assign(patch, { depth: nextDepth, size: resizedShapeSize(shapeWidth(next), nextDepth) });
+        }
         if (target.kind === "rib") Object.assign(patch, mcpRibFootPatch(target, patch, params));
         if (target.kind === "loft") {
           // The stored ends were set above as they came; the frame and the place follow from them here - but an x, z
@@ -19403,6 +19426,17 @@ export function LayerlingEditor({
             if (!(key in patch)) Object.assign(patch, { [key]: value });
           });
         }
+        if (target.kind === "cagedLadder" && CAGED_LADDER_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2571: the ladder's box follows its settings, as in the panel, unless a size is asked for as well.
+          const change = Object.fromEntries(CAGED_LADDER_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as CagedLadderFields;
+          const fitted = cagedLadderSettingsPatch(target, change);
+          // A box size asked for is kept as asked: the wall anchor fitted for the settings' own box would not fit it.
+          const sizeAsked = "width" in patch || "depth" in patch || "size" in patch;
+          Object.entries(fitted).forEach(([key, value]) => {
+            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
+            if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
+        }
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);
           if (!requested) throw new Error("vase must be an object of vase settings, or its JSON text");
@@ -19418,6 +19452,7 @@ export function LayerlingEditor({
         // An outline (#1061) sets the plate's box and place after everything else that sizes it.
         Object.assign(patch, mcpGridfinityOutlinePatch({ ...target, ...patch }, params));
         if ((target.kind === "tube" || target.kind === "ring") && (params.bentTubeProfile !== undefined || params.bentTubeInnerProfile !== undefined)) {
+          if (params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
           const prev = tubeProfilesOf(target);
           const next = tubeProfilesOf({ ...target, ...patch });
           if (patch.bentTubeProfile === "round") patch.bentTubeProfile = undefined;
@@ -21527,7 +21562,16 @@ export function LayerlingEditor({
         const entry = cableEndNear(triangles, coordinates(params.entry, "entry"));
         const exit = cableEndNear(triangles, coordinates(params.exit, "exit"));
         if (!entry || !exit) throw new Error(t("cable.error.noBody"));
-        const options = normalizeCableOptions({ diameter: Number(params.diameter ?? NaN), minBend: Number(params.minBend ?? NaN), minWall: Number(params.minWall ?? NaN) });
+        const options = normalizeCableOptions({
+          diameter: Number(params.diameter ?? NaN),
+          shape: typeof params.shape === "string" ? params.shape as CableChannelOptions["shape"] : undefined,
+          width: Number(params.width ?? NaN),
+          upright: params.upright === true,
+          level: params.level === true,
+          minBend: Number(params.minBend ?? NaN),
+          minWall: Number(params.minWall ?? NaN),
+        });
+        if (params.shape !== undefined && params.shape !== options.shape) throw new Error("Pass shape as round, square or slot");
         const result = await searchCableChannel(target, entry, exit, options);
         if (!result.ok) throw new Error(cableErrorMessage(result.error));
         const round = (value: number) => Math.round(value * 100) / 100;
@@ -21541,8 +21585,10 @@ export function LayerlingEditor({
           thin: result.thin,
           holesAround: result.holes,
           entry: { x: round(entry.point[0]), y: round(entry.point[1]), z: round(entry.point[2]) },
-          exit: { x: round(exit.point[0]), y: round(exit.point[1]), z: round(exit.point[2]) },
+          exit: { x: round(result.exit.point[0]), y: round(result.exit.point[1]), z: round(result.exit.point[2]) },
           diameter: options.diameter,
+          shape: options.shape,
+          ...(options.shape === "slot" ? { width: options.width, upright: options.upright } : {}),
         };
         if (params.apply === false) return { channel };
         const { group } = await makeCableChannel(target, result, options);
@@ -22087,6 +22133,7 @@ export function LayerlingEditor({
           if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
           if (outcome.status === "failed") throw new Error(t("split.error.failed", { name: outcome.shape.name, detail: outcome.error }));
           if (outcome.splitCount === 0) throw new Error("The planes do not cut through any of the objects");
+          outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes());
           const parts = [...outcome.replacements.values()].flat();
           commitShapes(
             replaceInFolders(currentShapes(), outcome.replacements),
@@ -22148,6 +22195,7 @@ export function LayerlingEditor({
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
         if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: outcome.shape.name, detail: outcome.error }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
+        outcome.replacements = withLooseDowelsClear(outcome.replacements, currentShapes());
         const parts = [...outcome.replacements.values()].flat();
         if (stretch !== undefined) {
           commitShapes(
@@ -26742,6 +26790,7 @@ export function LayerlingEditor({
             onRelateLine={relateSketchLineAction}
             onStraightenSegments={straightenSketchSegmentsAction}
             onStraightenSegment={straightenSketchSegmentAction}
+            onFlipSegment={flipSketchSegmentCurveAction}
             onSetSegmentConstruction={setSketchSegmentConstruction}
             onApplyFillet={applySketchFilletHandler}
             onApplyChamfer={applySketchChamferHandler}

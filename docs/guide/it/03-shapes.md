@@ -193,6 +193,8 @@ Per un’incisione, attiva {{ui:inspector.wrapInward}}: lo spessore penetrerà n
 
 La forma deve fare esattamente un giro, come un anello o una fascia? Attiva {{ui:inspector.wrapFullCircle}}: layerling prende allora il diametro dalla lunghezza della forma, e le due estremità si uniscono in un anello chiuso. Un diametro scritto a mano lascerebbe lì una fessura sottile come un capello.
 
+Finché la scheda è aperta, un cilindro azzurro trasparente mostra il diametro e dove starà la forma, dietro di essa. Segue il cursore e gli interruttori. È solo un aiuto visivo e non fa mai parte del modello.
+
 Una forma già avvolta diventa una mesh e non può essere avvolta di nuovo. Annulla l’operazione oppure riparti dall’originale piatto e avvolgilo di nuovo con un diametro diverso.
 
 Il risultato è una mesh, come un modello importato. Le impostazioni proprie della forma così spariscono: imposta prima tutto e avvolgi per ultimo. Annullando, la forma torna piatta; per usare un altro diametro, annulla prima l’avvolgimento e applicalo di nuovo. La forma non può compiere più di un giro intorno al cilindro; se il diametro non lo consente, layerling indica il diametro minimo necessario.
@@ -371,6 +373,14 @@ Posiziona prima gli elementi, poi dai al muro la sua trama di superficie: matton
 Le aperture si dividono ciò che resta e sono tutte uguali. La riga sotto {{ui:windowFrame.divider}} indica la luce di ogni apertura. Se i numeri non lasciano spazio, dice quante aperture entrano, e il telaio resta chiuso finché non entrano. Avvisa anche quando un bordo o una barra è più sottile di 0,4 mm, una linea di un ugello comune. Bordo e barre mantengono la loro larghezza quando cambi la misura in seguito, digitandola o con le maniglie.
 
 Esempio: 18 × 8 mm con 3 aperture affiancate, un bordo di 1 mm e montanti di 0,8 mm danno aperture di 4,8 × 6 mm.
+
+### Una scala alla marinara con gabbia
+
+{{ui:shape.cagedLadder}} è una scala fissa con gabbia di protezione per silos, serbatoi ed edifici industriali in scala, costruita dalle sue misure in millimetri. La trovi in {{ui:library.section.architecture}}. Sta in piedi, con il muro dietro, ed è un unico corpo. {{ui:cagedLadder.height}} è l'altezza della scala: una scala più alta ha più pioli e anelli. {{ui:cagedLadder.cage}} attiva o toglie la gabbia; i suoi anelli stanno alle due estremità e in modo uniforme tra di esse.
+
+La riga sotto {{ui:cagedLadder.firstRung}} indica la luce libera, il numero di pioli e anelli e la profondità dal muro, e avvisa quando qualcosa non ci sta o è più sottile di 0,4 mm.
+
+Esempio: 45 mm di altezza, 4,8 mm di larghezza, montanti e pioli da 0,65 mm, un piolo ogni 3 mm da 3 mm dà 14 pioli e 3,5 mm liberi; una gabbia da 15 a 42 mm con anelli al massimo a 9 mm ha anelli a 15, 24, 33 e 42 mm.
 
 ## Fascetta per tubo
 

@@ -197,6 +197,8 @@ Para un grabado, activa {{ui:inspector.wrapInward}}: el grosor se mete entonces 
 
 ¿Debe la forma dar exactamente una vuelta, como un anillo o una banda? Activa {{ui:inspector.wrapFullCircle}}: layerling toma entonces el diámetro de la longitud de la forma, y los dos extremos se unen en un anillo cerrado. Un diámetro escrito a mano dejaría ahí una ranura fina como un pelo.
 
+Mientras la tarjeta está abierta, un cilindro azul transparente muestra el diámetro y dónde quedará la forma, detrás de ella. Sigue el deslizador y los interruptores. Es solo una ayuda visual y nunca forma parte del modelo.
+
 Una forma ya envuelta es una malla del resultado y no se puede volver a envolver: deshaz el envoltorio o vuelve a envolver el original plano con otro diámetro.
 
 El resultado es una malla, como un modelo importado. Con ello desaparecen los ajustes propios de la forma, así que ajústalo todo primero y envuélvela al final. Deshacer vuelve a dejar la forma plana; para otro diámetro, primero deshaz y luego vuelve a envolver. No puede dar más de una vuelta al cilindro; en ese caso, layerling te indica el diámetro más pequeño que cabe.
@@ -375,6 +377,14 @@ Coloca primero las piezas y luego da a la pared su textura de superficie: ladril
 Los huecos se reparten lo que queda y tienen todos el mismo tamaño. La línea bajo {{ui:windowFrame.divider}} da la medida de luz de cada hueco. Si los números no dejan sitio, dice cuántos huecos caben, y el marco queda cerrado hasta que quepan. También avisa cuando un borde o una barra mide menos de 0,4 mm, una línea de una boquilla normal. Borde y barras conservan su ancho cuando cambias el tamaño después, escribiendo o con los tiradores.
 
 Ejemplo: 18 × 8 mm con 3 huecos uno al lado del otro, un borde de 1 mm y parteluces de 0,8 mm dan huecos de 4,8 × 6 mm.
+
+### Una escalera de gato con jaula
+
+{{ui:shape.cagedLadder}} es una escalera fija con jaula de protección para silos, depósitos y naves industriales en miniatura, hecha a partir de sus medidas en milímetros. La encuentras en {{ui:library.section.architecture}}. Está de pie, con la pared detrás, y sale como un solo cuerpo. {{ui:cagedLadder.height}} es la altura de la escalera: una escalera más alta tiene más peldaños y aros. {{ui:cagedLadder.cage}} activa o quita la jaula; sus aros están en ambos extremos y repartidos entre ellos.
+
+La línea bajo {{ui:cagedLadder.firstRung}} indica la anchura libre, el número de peldaños y aros y la profundidad desde la pared, y avisa cuando algo no cabe o mide menos de 0,4 mm.
+
+Ejemplo: 45 mm de alto, 4,8 mm de ancho, largueros y peldaños de 0,65 mm, un peldaño cada 3 mm desde 3 mm da 14 peldaños y 3,5 mm libres; una jaula de 15 a 42 mm con aros como mucho a 9 mm tiene aros a 15, 24, 33 y 42 mm.
 
 ## Abrazadera de tubo
 

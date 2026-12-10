@@ -197,6 +197,8 @@ Za gravuro vklopi {{ui:inspector.wrapInward}}: potem gre debelina v steno. Oblik
 
 Naj gre oblika natanko enkrat okoli, kot obroč ali trak? Vklopi {{ui:inspector.wrapFullCircle}}: layerling tedaj vzame premer iz dolžine oblike, oba konca pa se združita v en zaprt obroč. Ročno vpisan premer bi tam pustil las tanko režo.
 
+Dokler je kartica odprta, prosojen modri valj kaže premer in mesto, kjer bo stala oblika, za obliko. Sledi drsniku in stikalom. Je le pomoč za oko in nikoli ni del modela.
+
 Oblika, ki je že ovita, je mreža ovitega predmeta in je ni mogoče ovijati znova: razveljavi ovijanje ali pa ponovno ovij ravno izvirnik z drugim premerom.
 
 Rezultat je mreža kot uvožen model. Lastne nastavitve oblike s tem izginejo, zato najprej vse nastavi in ovij na koncu. Z Razveljavi je oblika spet ravna; za drug premer najprej nazaj in nato znova ovij. Daljše od enega kroga okoli valja ne gre, tedaj layerling navede najmanjši premer, ki ustreza.
@@ -375,6 +377,14 @@ Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in 
 Odprtine si razdelijo, kar ostane, in so vse enako velike. Vrstica pod {{ui:windowFrame.divider}} pove svetlo mero vsake odprtine. Če številke ne pustijo prostora, pove, koliko odprtin gre, in okvir ostane zaprt, dokler ne gredo. Opozori tudi, ko je rob ali prečka tanjša od 0,4 mm, ene linije običajne šobe. Rob in prečke obdržijo širino, ko pozneje spremeniš velikost, vtipkano ali z ročaji.
 
 Primer: 18 × 8 mm s 3 odprtinami drugo ob drugi, robom 1 mm in prečkami 0,8 mm da odprtine 4,8 × 6 mm.
+
+### Lestev z varovalnim košem
+
+{{ui:shape.cagedLadder}} je pritrjena lestev z varovalnim košem za modele silosov, rezervoarjev in industrijskih stavb, zgrajena iz mer v milimetrih. Najdete jo pod {{ui:library.section.architecture}}. Stoji pokonci, s steno za seboj, in je eno samo telo. {{ui:cagedLadder.height}} je višina lestve: višja lestev dobi več klinov in obročev. {{ui:cagedLadder.cage}} vklopi ali izklopi koš; obroči so na obeh koncih in enakomerno vmes.
+
+Vrstica pod {{ui:cagedLadder.firstRung}} pove svetlo širino, število klinov in obročev ter globino od stene in opozori, ko kaj ne gre ali je tanjše od 0,4 mm.
+
+Primer: 45 mm visoko, 4,8 mm široko, stranici in klini 0,65 mm, klin vsake 3 mm od 3 mm da 14 klinov in 3,5 mm svetlo; koš od 15 do 42 mm z obroči največ 9 mm narazen ima obroče na 15, 24, 33 in 42 mm.
 
 ## Objemka za cev
 

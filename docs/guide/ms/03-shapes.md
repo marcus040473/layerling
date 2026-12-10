@@ -197,6 +197,8 @@ Untuk ukiran, hidupkan {{ui:inspector.wrapInward}}: ketebalan kemudian masuk ke 
 
 Perlu bentuk itu mengelilingi tepat sekali, seperti cincin atau jalur? Hidupkan {{ui:inspector.wrapFullCircle}}: layerling kemudian mengambil diameter daripada panjang bentuk, dan kedua-dua hujung bersambung menjadi satu cincin tertutup. Diameter yang ditaip secara manual akan meninggalkan celah halus di situ.
 
+Selagi kad dibuka, sebuah silinder biru lut sinar menunjukkan diameter dan tempat bentuk itu akan berdiri, di belakang bentuk. Ia mengikut gelangsar dan suis. Ia hanyalah bantuan mata dan tidak pernah menjadi sebahagian daripada model.
+
 Bentuk yang telah dibalut ialah jejaring bagi objek yang dibalut dan tidak boleh dibalut lagi: buat asal pembalutan, atau balut semula bentuk asal yang rata dengan diameter lain.
 
 Hasilnya ialah jejaring seperti model yang diimport. Tetapan bentuk itu sendiri hilang bersama proses tersebut, jadi tetapkan segala-galanya dahulu dan balut paling akhir. Buat asal membaringkan bentuk itu rata semula; untuk diameter lain, buat asal dahulu dan balut semula. Ia tidak boleh melebihi sekali mengelilingi silinder; jika melebihi, layerling akan menyatakan diameter terkecil yang muat.
@@ -375,6 +377,14 @@ Letakkan bahagian dahulu, kemudian berikan dinding tekstur permukaannya: bata, b
 Bukaan berkongsi baki ruang dan semuanya sama saiz. Baris di bawah {{ui:windowFrame.divider}} memberi ukuran bersih setiap bukaan. Jika nombor tidak meninggalkan ruang, ia memberitahu berapa bukaan yang muat, dan bingkai kekal tertutup sehingga ia muat. Ia juga memberi amaran apabila tepi atau palang lebih nipis daripada 0.4 mm, satu garisan muncung biasa. Tepi dan palang kekal lebarnya apabila anda menukar saiz kemudian, ditaip atau dengan pemegang.
 
 Contoh: 18 × 8 mm dengan 3 bukaan sebelah-menyebelah, tepi 1 mm dan pemisah 0.8 mm memberi bukaan 4.8 × 6 mm.
+
+### Tangga bersangkar
+
+{{ui:shape.cagedLadder}} ialah tangga tetap dengan sangkar keselamatan untuk model silo, tangki dan bangunan industri, dibina daripada ukurannya dalam milimeter. Anda menemuinya di bawah {{ui:library.section.architecture}}. Ia berdiri tegak dengan dinding di belakangnya dan terhasil sebagai satu jasad. {{ui:cagedLadder.height}} ialah tinggi tangga: tangga yang lebih tinggi mendapat lebih banyak anak tangga dan gelung. {{ui:cagedLadder.cage}} menghidupkan atau mematikan sangkar; gelungnya berada di kedua-dua hujung dan sama rata di antaranya.
+
+Baris di bawah {{ui:cagedLadder.firstRung}} memberi lebar bebas, bilangan anak tangga dan gelung serta kedalaman dari dinding, dan memberi amaran apabila sesuatu tidak muat atau lebih nipis daripada 0.4 mm.
+
+Contoh: tinggi 45 mm, lebar 4.8 mm, rel dan anak tangga 0.65 mm, anak tangga setiap 3 mm dari 3 mm memberi 14 anak tangga dan 3.5 mm bebas; sangkar dari 15 hingga 42 mm dengan gelung paling jauh 9 mm mempunyai gelung pada 15, 24, 33 dan 42 mm.
 
 ## Pengapit paip
 

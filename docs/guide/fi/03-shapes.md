@@ -197,6 +197,8 @@ Kaiverrusta varten kytke päälle asetus {{ui:inspector.wrapInward}}: paksuus ku
 
 Pitäisikö muodon kiertää täsmälleen kerran ympäri, renkaana tai nauhana? Kytke {{ui:inspector.wrapFullCircle}} päälle: layerling ottaa silloin halkaisijan muodon pituudesta, ja molemmat päät yhdistyvät yhdeksi suljetuksi renkaaksi. Käsin syötetty halkaisija jättäisi siihen hiuksenohuen raon.
 
+Kun kortti on auki, läpinäkyvä sininen sylinteri näyttää halkaisijan ja paikan, johon muoto tulee, muodon takana. Se seuraa liukusäädintä ja kytkimiä. Se on vain silmän apu eikä koskaan osa mallia.
+
 Jo kierretty muoto on kierretyn kappaleen kolmioverkko eikä sitä voi kiertää uudelleen: kumoa kiertäminen tai kierrä litteä alkuperäinen muoto vielä kerran toisella halkaisijalla.
 
 Lopputulos on kolmioverkko kuten tuotu malli. Muodon omat asetukset katoavat samalla, joten säädä kaikki ensin ja kierrä vasta viimeisenä. Kumoaminen laskee muodon jälleen litteäksi; toista halkaisijaa varten kumoa ensin ja kierrä uudelleen. Muoto ei voi kiertää sylinteriä enempää kuin kerran ympäri; silloin layerling ilmoittaa pienimmän sopivan halkaisijan.
@@ -375,6 +377,14 @@ Aseta osat ensin ja anna sitten seinälle sen pintakuviointi: tiilet, kivet, lau
 Aukot jakavat sen, mitä jää, ja ovat kaikki samankokoisia. Rivi kohdan {{ui:windowFrame.divider}} alla kertoo jokaisen aukon vapaan mitan. Jos luvut eivät jätä tilaa, se kertoo, montako aukkoa mahtuu, ja kehys pysyy umpinaisena, kunnes ne mahtuvat. Se varoittaa myös, kun reuna tai puite on alle 0,4 mm, yhden tavallisen suuttimen viivan paksuinen. Reuna ja puitteet pitävät leveytensä, kun muutat kokoa myöhemmin, kirjoittamalla tai kahvoilla.
 
 Esimerkki: 18 × 8 mm, 3 aukkoa vierekkäin, 1 mm reuna ja 0,8 mm välipuitteet antavat 4,8 × 6 mm:n aukot.
+
+### Selkäsuojallinen tikas
+
+{{ui:shape.cagedLadder}} on kiinteä tikas selkäsuojalla pienoismallien siiloihin, säiliöihin ja teollisuusrakennuksiin, rakennettuna mitoistaan millimetreinä. Löydät sen kohdasta {{ui:library.section.architecture}}. Se seisoo pystyssä seinä takanaan ja on yksi yhtenäinen kappale. {{ui:cagedLadder.height}} on tikkaiden korkeus: korkeampi tikas saa enemmän puolia ja kaaria. {{ui:cagedLadder.cage}} ottaa selkäsuojan käyttöön tai pois; kaaret ovat molemmissa päissä ja tasaisesti niiden välissä.
+
+Rivi kohdan {{ui:cagedLadder.firstRung}} alla kertoo vapaan leveyden, puolien ja kaarien määrän ja syvyyden seinästä, ja varoittaa, kun jokin ei mahdu tai on ohuempi kuin 0,4 mm.
+
+Esimerkki: 45 mm korkea, 4,8 mm leveä, sivupuut ja puolat 0,65 mm, puola 3 mm:n välein 3 mm:stä antaa 14 puolaa ja 3,5 mm vapaata; selkäsuoja 15–42 mm kaarilla enintään 9 mm:n välein antaa kaaret kohtiin 15, 24, 33 ja 42 mm.
 
 ## Putkikiinnike
 

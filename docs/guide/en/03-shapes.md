@@ -197,6 +197,8 @@ For an engraving, switch on {{ui:inspector.wrapInward}}: the thickness then goes
 
 Should the shape go exactly once around, as a ring or a band? Switch on {{ui:inspector.wrapFullCircle}}: layerling then takes the diameter from the shape's length, and both ends join into one closed ring. A diameter typed in by hand would leave a hairline slit there.
 
+While this card is open, a see-through blue cylinder shows the diameter and where the shape will stand, behind the shape. It follows the slider and the switches. It is only a help for the eye and never part of the model.
+
 A shape that is wrapped already is a mesh of the wrapped thing and cannot be wrapped again: undo the wrapping, or wrap the flat original once more with another diameter.
 
 The result is a mesh like an imported model. The shape's own settings are gone with that, so set everything first and wrap last. Undo lays the shape flat again; for another diameter, undo first and wrap again. It cannot go further than once around the cylinder; then layerling names the smallest diameter that fits.
@@ -375,6 +377,14 @@ Place the parts first, then give the wall its surface texture: bricks, stones, b
 The openings share what is left and are all the same size. The line under {{ui:windowFrame.divider}} gives the clear size of each opening. When the numbers leave no room, it says how many openings fit, and the frame stays closed until they do. It also warns when a border or bar is thinner than 0.4 mm, one line of a common nozzle. Border and bars keep their width when you change the size later, typed or with the handles.
 
 Example: 18 × 8 mm with 3 openings side by side, a 1 mm border and 0.8 mm dividers gives openings of 4.8 × 6 mm.
+
+### A caged ladder
+
+{{ui:shape.cagedLadder}} is a fixed ladder with a safety cage for model silos, tanks and industrial buildings, built from its measures in millimetres. You find it under {{ui:library.section.architecture}}. It stands upright with the wall behind it and comes out as one joined body. {{ui:cagedLadder.height}} is the ladder's height: a taller ladder gets more rungs and hoops. {{ui:cagedLadder.cage}} switches the cage on or off; its hoops stand at both ends and evenly between.
+
+The line under {{ui:cagedLadder.firstRung}} gives the clear width, the number of rungs and hoops and the depth from the wall, and warns when something does not fit or is thinner than 0.4 mm.
+
+Example: 45 mm high, 4.8 mm wide, rails and rungs 0.65 mm, rungs every 3 mm from 3 mm gives 14 rungs and 3.5 mm clear; a cage from 15 to 42 mm with hoops at most 9 mm apart has hoops at 15, 24, 33 and 42 mm.
 
 ## Pipe clamp
 

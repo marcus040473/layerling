@@ -197,6 +197,8 @@ Gravíráshoz kapcsold be a {{ui:inspector.wrapInward}} kapcsolót: ilyenkor a v
 
 Pontosan egyszer kell körbeérnie a formának, gyűrűként vagy szalagként? Kapcsold be: {{ui:inspector.wrapFullCircle}}. Ekkor a layerling a forma hosszából veszi az átmérőt, és a két vég egy zárt gyűrűvé áll össze. A kézzel beírt átmérő hajszálvékony rést hagyna ott.
 
+Amíg a kártya nyitva van, egy átlátszó kék henger mutatja az átmérőt és azt a helyet, ahol az alakzat állni fog, az alakzat mögött. Követi a csúszkát és a kapcsolókat. Csak szemmel látható segítség, és soha nem része a modellnek.
+
 Egy már rátekert alakzat a rátekert dolog hálója, és nem tekerhető rá újra: vond vissza a tekerést, vagy tekerd újra a lapos eredetit egy másik átmérővel.
 
 Az eredmény háló, mint egy importált modell. Az alakzat saját beállításai ezzel eltűnnek, ezért előbb állíts be mindent, és a végén tekerd fel. A Visszavonás újra laposra fekteti az alakzatot; másik átmérőhöz előbb vond vissza, majd tekerd újra. Egy körnél többször nem tekerhető a henger köré; ilyenkor a layerling megadja a legkisebb átmérőt, amelyre ráfér.
@@ -375,6 +377,14 @@ A {{ui:shape.windowFrame}} lapos keret egyforma nyílásokkal, milliméterre pon
 A nyílások elosztják, ami marad, és mind egyforma méretűek. A {{ui:windowFrame.divider}} alatti sor megadja minden nyílás szabad méretét. Ha a számok nem hagynak helyet, megmondja, hány nyílás fér el, és a keret zárt marad, amíg el nem férnek. Figyelmeztet akkor is, ha egy szegély vagy léc vékonyabb 0,4 mm-nél, egy szokásos fúvóka egy vonalánál. A szegély és a lécek megtartják szélességüket, ha később módosítod a méretet, beírva vagy a fogantyúkkal.
 
 Példa: 18 × 8 mm, 3 nyílás egymás mellett, 1 mm szegély és 0,8 mm osztók 4,8 × 6 mm-es nyílásokat adnak.
+
+### Hátvédős létra
+
+{{ui:shape.cagedLadder}} egy rögzített létra hátvéddel makett silókhoz, tartályokhoz és ipari épületekhez, milliméteres méreteiből felépítve. A {{ui:library.section.architecture}} alatt találod. Függőlegesen áll, mögötte a fal, és egyetlen összefüggő test. {{ui:cagedLadder.height}} a létra magassága: a magasabb létra több fokot és abroncsot kap. {{ui:cagedLadder.cage}} be- vagy kikapcsolja a hátvédet; az abroncsok a két végén és egyenletesen közöttük állnak.
+
+A {{ui:cagedLadder.firstRung}} alatti sor megadja a szabad szélességet, a fokok és abroncsok számát és a faltól mért mélységet, és figyelmeztet, ha valami nem fér el vagy vékonyabb 0,4 mm-nél.
+
+Példa: 45 mm magas, 4,8 mm széles, 0,65 mm-es szárak és fokok, 3 mm-enként egy fok 3 mm-től: 14 fok és 3,5 mm szabad hely; a 15 és 42 mm közötti, legfeljebb 9 mm-es abroncstávolságú hátvéd abroncsai 15, 24, 33 és 42 mm-nél vannak.
 
 ## Csőbilincs
 

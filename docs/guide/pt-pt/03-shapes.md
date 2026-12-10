@@ -197,6 +197,8 @@ Para uma gravação, ativa {{ui:inspector.wrapInward}}: a espessura entra então
 
 A forma deve dar exatamente uma volta completa, como um anel ou uma faixa? Ativa {{ui:inspector.wrapFullCircle}}: o layerling calcula então o diâmetro a partir do comprimento da forma e ambas as extremidades unem-se num anel fechado. Um diâmetro escrito à mão deixaria aí uma fenda milimétrica.
 
+Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma ficará, atrás dela. Acompanha o cursor e os interruptores. É apenas uma ajuda visual e nunca faz parte do modelo.
+
 Uma forma que já esteja envolvida é uma malha do objeto envolvido e não pode ser envolvida novamente: anula o envolvimento ou volta a envolver o original plano com outro diâmetro.
 
 O resultado é uma malha como a de um modelo importado. Com isso, as definições próprias da forma desaparecem, pelo que deves configurar tudo primeiro e envolver por último. Anular volta a deixar a forma plana; para outro diâmetro, anula primeiro e volta a envolver. Não pode dar mais do que uma volta ao cilindro; nesse caso, o layerling indica o menor diâmetro compatível.
@@ -375,6 +377,14 @@ Coloca primeiro as peças e depois dá à parede a sua textura de superfície: t
 Os vãos repartem o que sobra e têm todos o mesmo tamanho. A linha sob {{ui:windowFrame.divider}} indica a medida livre de cada vão. Se os números não deixam espaço, indica quantos vãos cabem, e o caixilho fica fechado até caberem. Também avisa quando um rebordo ou barra tem menos de 0,4 mm, uma linha de um bico comum. Rebordo e barras mantêm a largura quando muda o tamanho mais tarde, escrito ou com as pegas.
 
 Exemplo: 18 × 8 mm com 3 vãos lado a lado, rebordo de 1 mm e divisórias de 0,8 mm dão vãos de 4,8 × 6 mm.
+
+### Uma escada de marinheiro com guarda-costas
+
+{{ui:shape.cagedLadder}} é uma escada fixa com guarda-costas para maquetas de silos, depósitos e edifícios industriais, construída a partir das suas medidas em milímetros. Encontra-a em {{ui:library.section.architecture}}. Fica de pé, com a parede atrás, e sai como um só corpo. {{ui:cagedLadder.height}} é a altura da escada: uma escada mais alta recebe mais degraus e arcos. {{ui:cagedLadder.cage}} liga ou desliga o guarda-costas; os arcos ficam nas duas pontas e distribuídos entre elas.
+
+A linha por baixo de {{ui:cagedLadder.firstRung}} indica a largura livre, o número de degraus e arcos e a profundidade a partir da parede, e avisa quando algo não cabe ou é mais fino do que 0,4 mm.
+
+Exemplo: 45 mm de altura, 4,8 mm de largura, banzos e degraus de 0,65 mm, um degrau a cada 3 mm a partir de 3 mm dá 14 degraus e 3,5 mm livres; um guarda-costas de 15 a 42 mm com arcos no máximo a 9 mm tem arcos a 15, 24, 33 e 42 mm.
 
 ## Abraçadeira de tubo
 

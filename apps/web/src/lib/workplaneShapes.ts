@@ -697,7 +697,7 @@ export function cutsAsHoleInGroup(child: WorkplaneShape): boolean {
 }
 
 /** The Wall-System parts whose box canonicalizeShape keeps to the size they are built at (skadisBoxSize). */
-const SKADIS_PLANNED_BOX_PARTS: ReadonlySet<string> = new Set(["board", "rail", "label", "bin", "cup"]);
+const SKADIS_PLANNED_BOX_PARTS: ReadonlySet<string> = new Set(["board", "rail", "label", "bin", "cup", "edgeJoiner"]);
 
 export function withHoleMode(shape: WorkplaneShape, hole: boolean, parentColor?: string): WorkplaneShape {
   const color = parentColor ?? shape.color;
@@ -1260,6 +1260,25 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pipeClampSinkHead === b.pipeClampSinkHead &&
     a.pipeClampNutPocket === b.pipeClampNutPocket &&
     a.pipeClampParts === b.pipeClampParts &&
+    a.ladderWidth === b.ladderWidth &&
+    a.ladderRail === b.ladderRail &&
+    a.ladderRung === b.ladderRung &&
+    a.ladderRungSpacing === b.ladderRungSpacing &&
+    a.ladderFirstRung === b.ladderFirstRung &&
+    a.ladderBrackets === b.ladderBrackets &&
+    a.ladderBracketSetback === b.ladderBracketSetback &&
+    a.ladderBracketThickness === b.ladderBracketThickness &&
+    a.ladderBracketBottom === b.ladderBracketBottom &&
+    a.ladderBracketTop === b.ladderBracketTop &&
+    a.ladderCage === b.ladderCage &&
+    a.ladderCageStart === b.ladderCageStart &&
+    a.ladderCageEnd === b.ladderCageEnd &&
+    a.ladderCageWidth === b.ladderCageWidth &&
+    a.ladderCageDepth === b.ladderCageDepth &&
+    a.ladderHoopSpacing === b.ladderHoopSpacing &&
+    a.ladderHoopThickness === b.ladderHoopThickness &&
+    a.ladderCageBars === b.ladderCageBars &&
+    a.ladderBarThickness === b.ladderBarThickness &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&
@@ -1298,6 +1317,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.bentTubeProfile === b.bentTubeProfile &&
     a.bentTubeInnerProfile === b.bentTubeInnerProfile &&
     a.bentTubeSize === b.bentTubeSize &&
+    a.bentTubeProfileWidth === b.bentTubeProfileWidth &&
     a.bentTubeWall === b.bentTubeWall &&
     a.bentTubeQuality === b.bentTubeQuality &&
     bentTubeSegmentsEqual(a.bentTubeSegments, b.bentTubeSegments) &&

@@ -126,6 +126,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 圆形截面设置{{ui:prop.outerDiameter}}，方形、六边形或八边形截面设置{{ui:prop.bentTubeAcrossFlats}}。内部截面相同时，还会显示{{ui:prop.innerDiameter}}或{{ui:prop.bentTubeInnerAcrossFlats}}；输入它，{{ui:prop.bentTubeWall}}会随之调整。{{ui:prop.quality}}排在最前，位于普通管子显示边数的位置：它决定圆形截面有多少个角，以及弯曲部分分得多细。{{ui:prop.bentTubeBendAngle}}为 0° 的弯管就是直管，因此也可以用它做出方管、六角管或八角管。
 
+{{ui:bentTube.profileRectangle}} 截面是扁平的槽：{{ui:prop.height}} 和 {{ui:prop.width}} 分别设置。起点处宽度横放，位于第一个弯的一侧。内部可以是圆形、方形、六边形、八边形或实心。
+
 ## 放样
 
 {{ui:shape.loft}} 把底部的一个轮廓与顶部另一个轮廓连接起来，就像 Fusion 里的放样：从一种直径到另一种直径的软管接头、把方形风扇接到圆管上、向上逐渐变圆的支架。每一端你选择 {{ui:prop.loftBottomOutline}} 和 {{ui:prop.loftTopOutline}}：{{ui:loft.round}}、带 {{ui:prop.loftBottomCorner}} 的 {{ui:loft.rectangle}}，或带角数的 {{ui:loft.polygon}}，再加上每一端的宽度、长度和高度。{{ui:prop.loftOffsetX}} 和 {{ui:prop.loftOffsetZ}} 把顶端向侧面移动，形成倾斜过渡；底端保持在原处。
@@ -264,6 +266,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 {{ui:prop.skadisSlotChamfer}} 在槽口正面边缘做 45° 倒角，最大 1.5 mm，且不超过板厚的一半：正面朝下打印时，首层不会被挤进槽口，挂钩也更容易插入。比打印机热床更大的洞洞板也可以直接在这里分割：打开 {{ui:prop.skadisSplit}}，在 {{ui:prop.skadisSplitBed}} 中填入你的热床尺寸，起始为 256 mm。洞洞板会被切成每块连同榫舌都能放上热床的小块；每条切口都从两列或两行槽口的正中间穿过，因此不会切到槽口。各块在板面内用燕尾榫像拼图一样连接，留 0.2 mm 间隙，切口上大约每 60 mm 一个，相邻两块之间至少一个。下面一行显示块数和最大一块的尺寸。各块保持在原位，所以洞洞板看起来是完整的；{{ui:inspector.separateParts}} 会把它们分开摆放以便打印。平放后从正面把它们拼在一起。
 
 要把已经做好的板连起来，比如两块 IKEA 洞洞板或两块分开打印的 Nordic Board，可以用 {{ui:shape.skadisJoiner}}：一块放在接缝背后的平板，销子从后面插进两块板的孔里，让两块板保持齐平，孔位跨过接缝连成一个网格。接缝沿长边穿过它的中间：高大于宽用于左右并排的板，宽大于高用于上下排列的板。它在覆盖到的每个孔里放一个销子，只有离接缝太近的孔除外；宽度下面的一行显示每一侧有几个销子。{{ui:prop.skadisBoard}} 让销子和板一样长，前端与板面齐平；{{ui:prop.skadisPlate}} 必须放得进板和墙之间。{{ui:prop.skadisClearance}} 在这里是从销子上减去的：连接件掉出来就调小，难插进去就调大。网格跨过接缝继续延伸时才合适，例如两块边长为 20 mm 倍数的 Nordic Board。平躺在底板上打印，不需要支撑。
+
+如果连接件的插销会占用你想用的槽孔，{{ui:shape.skadisEdgeJoiner}} 可以不占用任何槽孔就把板连起来：一个夹子，在两板相接处套在它们的外边缘上，各占一半。它的前唇只有 6 毫米高，因此不会挡住任何槽孔。左右并排的板，上边缘和下边缘各装一个；旋转四分之一圈装在左右边缘上，用于上下叠放的板。在板的边缘处测量厚度填入 {{ui:prop.skadisBoard}}；{{ui:prop.skadisClearance}} 会加到这个间隙上。以桥面朝下平放打印，无需支撑。
 
 ### 槽背板和槽钉
 

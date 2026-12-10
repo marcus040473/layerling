@@ -197,6 +197,8 @@ For en gravering slår du på {{ui:inspector.wrapInward}}: da går tykkelsen inn
 
 Skal formen gå nøyaktig én gang rundt, som en ring eller et bånd? Slå på {{ui:inspector.wrapFullCircle}}: Da tar layerling diameteren fra formens lengde, og begge endene blir til én lukket ring. En diameter skrevet inn for hånd ville etterlate en hårfin sprekk der.
 
+Så lenge kortet er åpent, viser en gjennomsiktig blå sylinder diameteren og hvor formen kommer til å stå, bak formen. Den følger glideren og bryterne. Den er bare en hjelp for øyet og aldri en del av modellen.
+
 En form som allerede er viklet, er et nett av det viklede og kan ikke vikles en gang til: angre viklingen, eller vikle den flate originalen en gang til med en annen diameter.
 
 Resultatet er et nett slik som en importert modell. Formens egne innstillinger forsvinner med det, så still inn alt først og vikle til slutt. Angre legger formen flatt igjen; for en annen diameter angrer du først og vikler på nytt. Den kan ikke gå lenger enn én gang rundt sylinderen; i så fall oppgir layerling den minste diameteren som passer.
@@ -375,6 +377,14 @@ Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein
 Åpningene deler det som er igjen og er like store. Linjen under {{ui:windowFrame.divider}} viser lysåpningen for hver åpning. Er det ikke plass, sier den hvor mange åpninger som får plass, og rammen forblir lukket til de får plass. Den advarer også når en kant eller sprosse er tynnere enn 0,4 mm, én linje fra en vanlig dyse. Kant og sprosser beholder bredden når du endrer størrelsen senere, skrevet inn eller med håndtakene.
 
 Eksempel: 18 × 8 mm med 3 åpninger side om side, 1 mm kant og 0,8 mm sprosser gir åpninger på 4,8 × 6 mm.
+
+### En leider med ryggbøyler
+
+{{ui:shape.cagedLadder}} er en fast leider med ryggbeskyttelse for modellsiloer, tanker og industribygg, bygget av målene i millimeter. Du finner den under {{ui:library.section.architecture}}. Den står oppreist med veggen bak seg og blir ett sammenhengende legeme. {{ui:cagedLadder.height}} er leiderens høyde: en høyere leider får flere trinn og bøyler. {{ui:cagedLadder.cage}} slår ryggbeskyttelsen av eller på; bøylene sitter i begge ender og jevnt imellom.
+
+Linjen under {{ui:cagedLadder.firstRung}} gir den frie bredden, antall trinn og bøyler og dybden fra veggen, og varsler når noe ikke får plass eller er tynnere enn 0,4 mm.
+
+Eksempel: 45 mm høy, 4,8 mm bred, vanger og trinn 0,65 mm, et trinn hver 3. mm fra 3 mm gir 14 trinn og 3,5 mm fritt; en ryggbeskyttelse fra 15 til 42 mm med bøyler høyst 9 mm fra hverandre har bøyler ved 15, 24, 33 og 42 mm.
 
 ## Rørklemme
 

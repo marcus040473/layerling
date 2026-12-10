@@ -197,6 +197,8 @@ Oyma işlemi için {{ui:inspector.wrapInward}} seçeneğini açın: kalınlık b
 
 Şeklin bir halka veya bant gibi tam bir tur dönmesini mi istiyorsunuz? {{ui:inspector.wrapFullCircle}} seçeneğini açın: layerling bu durumda çapı şeklin uzunluğundan alır ve iki uç tek bir kapalı halka halinde birleşir. Elle yazılan bir çap orada ince bir yarık bırakabilir.
 
+Kart açıkken, saydam mavi bir silindir çapı ve şeklin duracağı yeri, şeklin arkasında gösterir. Kaydırıcıyı ve anahtarları izler. Yalnızca göz için bir yardımdır ve hiçbir zaman modelin parçası olmaz.
+
 Zaten sarılmış olan bir şekil, sarılmış halin bir örgüsüdür ve yeniden sarılamaz: sarmayı geri alın ya da düz haldeki orijinali başka bir çapla yeniden sarın.
 
 Sonuç, içe aktarılmış bir model gibi bir örgüdür. Bununla birlikte şeklin kendi ayarları kaybolur; bu nedenle önce her şeyi ayarlayın ve sarmayı en son yapın. Geri Al şekli yeniden düz yatırır; başka bir çap için önce geri alın, sonra yeniden sarın. Şekil silindirin etrafında bir turdan fazla dolanamaz; böyle bir durumda layerling sığabilecek en küçük çapı belirtir.
@@ -375,6 +377,14 @@ Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yaz
 Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divider}} altındaki satır her açıklığın net ölçüsünü verir. Sayılar yer bırakmazsa kaç açıklığın sığdığını söyler ve çerçeve, sığana kadar kapalı kalır. Bir kenar veya çıta 0,4 mm'den, yani yaygın bir nozülün tek çizgisinden inceyse de uyarır. Kenar ve çıtalar, boyutu sonradan yazarak ya da tutamaçlarla değiştirdiğinde genişliklerini korur.
 
 Örnek: yan yana 3 açıklıklı, 1 mm kenarlı ve 0,8 mm kayıtlı 18 × 8 mm'lik bir çerçeve 4,8 × 6 mm açıklıklar verir.
+
+### Kafesli bir merdiven
+
+{{ui:shape.cagedLadder}}, maket silolar, tanklar ve sanayi yapıları için milimetre ölçülerinden oluşturulan, sırt koruma kafesli sabit bir merdivendir. Onu {{ui:library.section.architecture}} altında bulursunuz. Arkasında duvarla dik durur ve tek parça bir gövde olarak çıkar. {{ui:cagedLadder.height}} merdivenin yüksekliğidir: daha yüksek bir merdiven daha fazla basamak ve çember alır. {{ui:cagedLadder.cage}} kafesi açar veya kapatır; çemberler iki uçta ve aralarında eşit aralıklarla durur.
+
+{{ui:cagedLadder.firstRung}} altındaki satır serbest genişliği, basamak ve çember sayısını ve duvardan derinliği verir; bir şey sığmadığında veya 0,4 mm'den inceyse uyarır.
+
+Örnek: 45 mm yükseklik, 4,8 mm genişlik, 0,65 mm dikme ve basamaklar, 3 mm'den başlayarak her 3 mm'de bir basamak 14 basamak ve 3,5 mm boşluk verir; en fazla 9 mm aralıklı çemberlerle 15–42 mm arası bir kafesin çemberleri 15, 24, 33 ve 42 mm'dedir.
 
 ## Boru kelepçesi
 

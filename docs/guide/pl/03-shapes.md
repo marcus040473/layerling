@@ -197,6 +197,8 @@ Do grawerowania włącz {{ui:inspector.wrapInward}}: grubość wchodzi wtedy w �
 
 Kształt ma obiec dokładnie raz dookoła, jako pierścień albo opaska? Włącz {{ui:inspector.wrapFullCircle}}: layerling weźmie wtedy średnicę z długości kształtu, a oba końce połączą się w jeden zamknięty pierścień. Średnica wpisana ręcznie zostawiłaby tam szczelinę cienką jak włos.
 
+Dopóki karta jest otwarta, przezroczysty niebieski walec pokazuje średnicę i miejsce, w którym stanie kształt, za kształtem. Podąża za suwakiem i przełącznikami. To tylko pomoc dla oka i nigdy nie jest częścią modelu.
+
 Kształtu, który jest już owinięty, nie da się owinąć ponownie, bo jest siatką owiniętego obiektu. Cofnij owinięcie albo owiń jeszcze raz płaski oryginał z inną średnicą.
 
 Wynikiem jest siatka, jak zaimportowany model. Własne ustawienia kształtu przy tym znikają, więc najpierw ustaw wszystko, a owijaj na końcu. Cofnij kładzie kształt z powrotem płasko, więc aby zmienić średnicę, najpierw cofnij, a potem owiń ponownie. Owinięcie nie może sięgać dalej niż jedno okrążenie walca, a wtedy layerling podaje najmniejszą średnicę, która się zmieści.
@@ -375,6 +377,14 @@ Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły,
 Otwory dzielą to, co zostaje, i są równe. Wiersz pod {{ui:windowFrame.divider}} podaje wymiar w świetle każdego otworu. Gdy liczby nie zostawiają miejsca, mówi, ile otworów się zmieści, a rama zostaje pełna, dopóki się nie zmieszczą. Ostrzega też, gdy obrzeże lub listewka są cieńsze niż 0,4 mm, jedna linia zwykłej dyszy. Obrzeże i listewki zachowują szerokość, gdy później zmienisz rozmiar, wpisując go lub uchwytami.
 
 Przykład: 18 × 8 mm z 3 otworami obok siebie, obrzeżem 1 mm i słupkami 0,8 mm daje otwory 4,8 × 6 mm.
+
+### Drabina z koszem
+
+{{ui:shape.cagedLadder}} to stała drabina z koszem ochronnym do modeli silosów, zbiorników i budynków przemysłowych, zbudowana z wymiarów w milimetrach. Znajdziesz ją w {{ui:library.section.architecture}}. Stoi pionowo, ściana jest za nią, i powstaje jako jedna bryła. {{ui:cagedLadder.height}} to wysokość drabiny: wyższa drabina dostaje więcej szczebli i obręczy. {{ui:cagedLadder.cage}} włącza lub wyłącza kosz; obręcze są na obu końcach i równo pomiędzy nimi.
+
+Wiersz pod {{ui:cagedLadder.firstRung}} podaje prześwit, liczbę szczebli i obręczy oraz głębokość od ściany i ostrzega, gdy coś się nie mieści lub jest cieńsze niż 0,4 mm.
+
+Przykład: 45 mm wysokości, 4,8 mm szerokości, podłużnice i szczeble 0,65 mm, szczebel co 3 mm od 3 mm daje 14 szczebli i 3,5 mm prześwitu; kosz od 15 do 42 mm z obręczami co najwyżej co 9 mm ma obręcze na 15, 24, 33 i 42 mm.
 
 ## Obejma rurowa
 

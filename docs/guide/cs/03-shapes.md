@@ -193,6 +193,8 @@ Pro rytinu zapněte {{ui:inspector.wrapInward}}. Tloušťka se zanoří do stěn
 
 Má tvar jít přesně jednou dokola, jako prstenec nebo pásek? Zapni {{ui:inspector.wrapFullCircle}}: layerling pak vezme průměr z délky tvaru a oba konce se spojí v jeden uzavřený prstenec. Ručně zadaný průměr by tam nechal vlasovou škvíru.
 
+Dokud je karta otevřená, ukazuje průhledný modrý válec průměr a místo, kde bude tvar stát, za tvarem. Řídí se posuvníkem a přepínači. Je to jen pomůcka pro oko a nikdy není součástí modelu.
+
 Již obtočený tvar je polygonová síť a nelze jej obtočit podruhé. Pro jiný průměr vraťte obtočení přes Zpět a znovu použijte rovinný originál.
 
 Výsledek je síť jako importovaný model. Vlastní nastavení tvaru jsou tím pryč, proto nejprve vše nastavte a obtočte až nakonec. Zpět obnoví rovinnou podobu. Tvar nesmí přesáhnout celý obvod válce; v takovém případě program uvede nejmenší vhodný průměr.
@@ -371,6 +373,14 @@ Nejdřív rozmísti díly, potom dej stěně texturu povrchu: cihly, kameny, prk
 Otvory si dělí, co zbývá, a jsou všechny stejně velké. Řádek pod {{ui:windowFrame.divider}} udává světlost každého otvoru. Když čísla nenechají místo, řekne, kolik otvorů se vejde, a rám zůstane plný, dokud se nevejdou. Varuje také, když je okraj nebo příčka tenčí než 0,4 mm, jedna linka běžné trysky. Okraj a příčky si šířku ponechají, když později změníš velikost, zadáním nebo úchyty.
 
 Příklad: 18 × 8 mm se 3 otvory vedle sebe, okrajem 1 mm a příčkami 0,8 mm dává otvory 4,8 × 6 mm.
+
+### Žebřík s ochranným košem
+
+{{ui:shape.cagedLadder}} je pevný žebřík s ochranným košem pro modely sil, nádrží a průmyslových budov, sestavený z rozměrů v milimetrech. Najdete ho v {{ui:library.section.architecture}}. Stojí svisle se stěnou za sebou a vzniká jako jedno souvislé těleso. {{ui:cagedLadder.height}} je výška žebříku: vyšší žebřík dostane víc příček a obručí. {{ui:cagedLadder.cage}} koš zapíná nebo vypíná; obruče jsou na obou koncích a rovnoměrně mezi nimi.
+
+Řádek pod {{ui:cagedLadder.firstRung}} uvádí světlou šířku, počet příček a obručí a hloubku od stěny a varuje, když se něco nevejde nebo je tenčí než 0,4 mm.
+
+Příklad: výška 45 mm, šířka 4,8 mm, štěříny a příčky 0,65 mm, příčka každé 3 mm od 3 mm dá 14 příček a světlost 3,5 mm; koš od 15 do 42 mm s obručemi nejvýš 9 mm od sebe má obruče na 15, 24, 33 a 42 mm.
 
 ## Trubková objímka
 
