@@ -40,6 +40,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitConnectorNeedsOneDirection, splitFitDirections, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { selectWholeValue } from "@/lib/numberField";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import type { AlignAxis, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { PATTERN_PERIOD_MAX, type StretchFill } from "@/lib/stretchPattern";
 
@@ -156,7 +157,14 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
   useEffect(() => {
     if (!editing) setDraft(formatted);
   }, [formatted, editing]);
+  // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      setEditing(false);
+      return;
+    }
     const parsed = parseMeasurementInput(draft);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
@@ -187,8 +195,13 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
             } else if (event.key === "Escape") {
               event.preventDefault();
               event.stopPropagation();
+              markEscapeHandled(event.nativeEvent);
               setDraft(formatted);
               setEditing(false);
+              // Out of the field, so the arrow keys move the plane again and the next Escape closes the panel.
+              cancelledRef.current = true;
+              event.currentTarget.blur();
+              cancelledRef.current = false;
             }
           }}
         />
@@ -238,6 +251,7 @@ export function SplitPanel({
   onAlignToWorkplane,
   onRotationChange,
   onPositionChange,
+  onSwapSides = () => undefined,
   onConnectorsChange,
   onApply,
   onCancel,
@@ -297,6 +311,8 @@ export function SplitPanel({
   onAlignToWorkplane: (direction: SplitWorkplaneDirection) => void;
   onRotationChange: (index: 0 | 1, rotation: number) => void;
   onPositionChange: (position: number) => void;
+  /** Turns the plane round by 180 degrees in place so the two halves swap roles (Discussion #2560). */
+  onSwapSides?: () => void;
   onConnectorsChange: (patch: Partial<SplitConnectorOptions>) => void;
   onApply: () => void;
   onCancel: () => void;
@@ -341,7 +357,14 @@ export function SplitPanel({
     setPositionDraft(shown);
     applyDisplayPosition(next);
   });
+  const positionCancelledRef = useRef(false);
   const commitPositionDraft = () => {
+    if (positionCancelledRef.current) {
+      positionCancelledRef.current = false;
+      positionWheelShownRef.current = null;
+      setPositionEditing(false);
+      return;
+    }
     if (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current) {
       positionWheelShownRef.current = null;
       setPositionEditing(false);
@@ -466,8 +489,12 @@ export function SplitPanel({
                 } else if (event.key === "Escape") {
                   event.preventDefault();
                   event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   setPositionDraft(formattedPosition);
                   setPositionEditing(false);
+                  positionCancelledRef.current = true;
+                  event.currentTarget.blur();
+                  positionCancelledRef.current = false;
                 }
               }}
             />
@@ -534,6 +561,17 @@ export function SplitPanel({
           onChange={(value) => onPiecesChange(clampSplitPieces(value))}
         />
         {evenly ? <p className="split-panel-help">{t("split.piecesHelp", { count: pieces })}</p> : null}
+        {/* Which half gets the pegs, lip or dovetail tongue (Discussion #2560): turns the plane round in place. */}
+        <button
+          type="button"
+          className="split-position-pick split-swap-sides"
+          title={t(connectors.kind === "none" ? "split.swapSidesPlainHint" : "split.swapSidesHint")}
+          disabled={busy}
+          onClick={onSwapSides}
+        >
+          <ArrowLeftRight size={17} aria-hidden="true" />
+          <span>{t("split.swapSides")}</span>
+        </button>
       </>) : null}
 
       {mode === "stretch" ? (<>
@@ -816,6 +854,7 @@ export function SplitPanel({
 
       {/* The plane's arrow, Pick face and the tilts: none of them is there when the plate puts the planes. */}
       {fit ? null : <p className="split-panel-help">{t("split.help")}</p>}
+      {fit || evenly ? null : <p className="split-panel-help">{t("split.arrowKeysHint")}</p>}
       {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
 
       <div className="split-panel-footer">
@@ -911,7 +950,14 @@ function SplitRotationControl({
     setDraft(shown);
     onChange(next);
   });
+  const cancelledRef = useRef(false);
   const commitDraft = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      wheelShownRef.current = null;
+      setEditing(false);
+      return;
+    }
     if (wheelShownRef.current !== null && draft === wheelShownRef.current) {
       wheelShownRef.current = null;
       setEditing(false);
@@ -955,8 +1001,12 @@ function SplitRotationControl({
               } else if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
+                markEscapeHandled(event.nativeEvent);
                 setDraft(formatted);
                 setEditing(false);
+                cancelledRef.current = true;
+                event.currentTarget.blur();
+                cancelledRef.current = false;
               }
             }}
           />

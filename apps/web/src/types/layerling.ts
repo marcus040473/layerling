@@ -538,9 +538,10 @@ export type ShapeCustomization = {
   skadisForkGap?: number;
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
-   * a round cup, both with the hooks on their back, the pegboard itself, or a flat label for the bin's label holder.
+   * a round cup, both with the hooks on their back, the pegboard itself, a flat label for the bin's label holder, or
+   * the joiner that holds two boards together behind their seam.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
@@ -673,6 +674,8 @@ export type ShapeCustomization = {
   portClearance?: number;
   bentTubeProfile?: BentTubeProfile;
   bentTubeInnerProfile?: BentTubeInnerProfile;
+  /** Straight tube: created as a flat washer (ISO 7089, Discussion #2556), so its size list stays available even when edited by hand. */
+  washer?: boolean;
   bentTubeSize?: number;
   bentTubeWall?: number;
   bentTubeQuality?: number;
@@ -1768,9 +1771,10 @@ export type WorkplaneShape = {
   skadisForkGap?: number;
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
-   * a round cup, both with the hooks on their back, the pegboard itself, or a flat label for the bin's label holder.
+   * a round cup, both with the hooks on their back, the pegboard itself, a flat label for the bin's label holder, or
+   * the joiner that holds two boards together behind their seam.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
@@ -1988,6 +1992,8 @@ export type WorkplaneShape = {
   roundedBoxQuality?: number;
   bentTubeProfile?: BentTubeProfile;
   bentTubeInnerProfile?: BentTubeInnerProfile;
+  /** Straight tube: created as a flat washer (ISO 7089, Discussion #2556), so its size list stays available even when edited by hand. */
+  washer?: boolean;
   bentTubeSize?: number;
   bentTubeWall?: number;
   bentTubeQuality?: number;
