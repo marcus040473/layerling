@@ -1,3 +1,5 @@
+import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
+import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
@@ -5,7 +7,7 @@ import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { Inflate, inflate, inflateSync, strFromU8, strToU8 } from "fflate";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
-import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
+import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -99,7 +101,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "pipeClamp", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 const FEATURE_TYPES = new Set([
@@ -696,6 +698,30 @@ function encodedAssetPayload(resource: object, encode: () => Uint8Array, lazy = 
   });
   return pending;
 }
+
+/**
+ * A large mesh that an old history step keeps smaller is a new object there (historyMeshRelief.ts), and so is the
+ * plain mesh made of it again on Undo. Their numbers are bit for bit those of the mesh, so its encoded payload holds
+ * for them: without this the first save after each change unpacked the whole mesh again, encoded and hashed it
+ * (a save with a 300,000-triangle mesh took 133–148 ms instead of 4–7 ms, measured in Node). Only the hash and size are taken over; the file itself is encoded from
+ * the new object when the save writes it, so the old mesh is not held here.
+ */
+function adoptEncodedMeshPayload(from: object, to: object) {
+  if (encodedAssetPayloads.has(to)) return;
+  const known = encodedAssetPayloads.get(from);
+  if (!known) return;
+  const mesh = to as NonNullable<WorkplaneShape["importedMesh"]>;
+  const pending = known.then(({ bytes, sha256 }): EncodedAssetPayload => ({
+    sha256,
+    bytes: { byteLength: bytes.byteLength, read: () => encodeMeshCache(mesh) },
+  }));
+  encodedAssetPayloads.set(to, pending);
+  pending.catch(() => {
+    if (encodedAssetPayloads.get(to) === pending) encodedAssetPayloads.delete(to);
+  });
+}
+
+onHistoryMeshAdoption(adoptEncodedMeshPayload);
 
 // The exact-CAD text of a body (its B-rep) is a string, which a WeakMap cannot
 // key, yet every undo state of an unchanged body carries the very same string.
@@ -1724,7 +1750,8 @@ function validateSketchProfile(value: unknown, label: string) {
   }
 }
 
-const BENT_TUBE_PROFILE_VALUES = new Set(["round", "square", "hexagon", "octagon"]);
+const BENT_TUBE_PROFILE_VALUES = new Set(["round", "square", "hexagon", "octagon", "rectangle"]);
+const BENT_TUBE_INNER_PROFILE_VALUES = new Set(["round", "square", "hexagon", "octagon"]);
 
 /**
  * Missing values are allowed - the geometry falls back to its defaults. A value
@@ -1734,12 +1761,16 @@ function validateBentTubeDefinition(definition: Record<string, unknown>, label: 
   if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
     throw new Error(`${label}.bentTubeProfile is invalid`);
   }
-  if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
+  if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_INNER_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
     throw new Error(`${label}.bentTubeInnerProfile is invalid`);
   }
   if (definition.bentTubeSize !== undefined) {
     const size = finiteNumber(definition.bentTubeSize, `${label}.bentTubeSize`);
     if (size <= 0 || size > 1e6) throw new Error(`${label}.bentTubeSize is outside the supported range`);
+  }
+  if (definition.bentTubeProfileWidth !== undefined) {
+    const width = finiteNumber(definition.bentTubeProfileWidth, `${label}.bentTubeProfileWidth`);
+    if (width <= 0 || width > 1e6) throw new Error(`${label}.bentTubeProfileWidth is outside the supported range`);
   }
   if (definition.bentTubeWall !== undefined) {
     const wall = finiteNumber(definition.bentTubeWall, `${label}.bentTubeWall`);
@@ -1806,6 +1837,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // The folder of the object list it lies in (lib/listFolders).
   if (definition.listFolder !== undefined && typeof definition.listFolder !== "string") throw new Error(`${label}.listFolder must be a name`);
   if (definition.supportRibFor !== undefined && typeof definition.supportRibFor !== "string") throw new Error(`${label}.supportRibFor must be an id`);
+  // The other links to one body the editor writes as an id (a vase part, a texture fill, a bin's key, clip and swap label).
+  for (const field of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
+    if (definition[field] !== undefined && typeof definition[field] !== "string") throw new Error(`${label}.${field} must be an id`);
+  }
+  // A Rounded box's own corner radii (Discussion #1470), also on a box frame made of one.
+  if (definition.cornerFillets !== undefined) {
+    const corners = definition.cornerFillets;
+    if (!Array.isArray(corners) || corners.length !== 4 || !corners.every((radius) => typeof radius === "number" && Number.isFinite(radius) && radius >= 0 && radius <= 1e6)) {
+      throw new Error(`${label}.cornerFillets must be four radii`);
+    }
+  }
   // A mold part's master, group and settings (lib/moldTool).
   if (definition.moldOf !== undefined) {
     const mold = objectRecord(definition.moldOf, `${label}.moldOf`);
@@ -2476,10 +2518,37 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "cove" && definition.coveLand !== undefined && finiteNumber(definition.coveLand, `${label}.coveLand`) < 0) {
     throw new Error(`${label}.coveLand must not be below 0`);
   }
+  if (kind === "vesaPlate") {
+    // A VESA plate (lib/vesaPlate): the pattern is 75 or 100 (anything else reads as 75), the hole and the corner are brought within their limits when it is built; only what is no number or is out of sense is refused.
+    if (definition.vesaSpacing !== undefined && finiteNumber(definition.vesaSpacing, `${label}.vesaSpacing`) <= 0) throw new Error(`${label}.vesaSpacing must be above 0`);
+    if (definition.vesaHole !== undefined && finiteNumber(definition.vesaHole, `${label}.vesaHole`) <= 0) throw new Error(`${label}.vesaHole must be above 0`);
+    if (definition.vesaCorner !== undefined && finiteNumber(definition.vesaCorner, `${label}.vesaCorner`) < 0) throw new Error(`${label}.vesaCorner must not be below 0`);
+  }
   if (kind === "windowFrame") {
     // A window frame (lib/windowFrameGeometry): counts and widths are brought within their limits when it is built; only what is no positive number is refused.
     for (const key of ["windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) throw new Error(`${label}.${key} must be above 0`);
+    }
+  }
+  if (kind === "cagedLadder") {
+    // A caged ladder (lib/cagedLadder): its numbers are brought within their limits when it is built; only what is no number at all, or below 0, is refused.
+    for (const key of CAGED_LADDER_KEYS) {
+      if (definition[key] === undefined) continue;
+      if (key === "ladderCage") {
+        if (typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be a boolean`);
+      } else if (finiteNumber(definition[key], `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
+    }
+  }
+  if (kind === "entryStairs") {
+    // Entry stairs (lib/entryStairs): the numbers are brought within their limits when they are built; only what is no number at all, or below 0, and a style or railing it does not know are refused.
+    for (const key of ENTRY_STAIRS_KEYS) {
+      const value = definition[key];
+      if (value === undefined) continue;
+      if (key === "stairsStyle") {
+        if (!ENTRY_STAIRS_STYLES.includes(value as never)) throw new Error(`${label}.${key} must be one of ${ENTRY_STAIRS_STYLES.join(", ")}`);
+      } else if (key === "stairsRailing") {
+        if (!ENTRY_STAIRS_RAILINGS.includes(value as never)) throw new Error(`${label}.${key} must be one of ${ENTRY_STAIRS_RAILINGS.join(", ")}`);
+      } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
   }
   if (kind === "pipeClamp") {
@@ -2588,8 +2657,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "skadis") {
     // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.
-    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner"].includes(definition.skadisPart as string)) {
-      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip, tClipSeat or joiner`);
+    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
+      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip, tClipSeat, joiner or edgeJoiner`);
     }
     for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed"] as const) {
       if (definition[key] === undefined) continue;
@@ -2623,6 +2692,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     : undefined;
   if (kind === "bentTube" || parametricKind === "bentTube") {
     validateBentTubeDefinition(definition, label);
+  }
+  if (kind === "tube" || kind === "ring" || parametricKind === "tube" || parametricKind === "ring") {
+    if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
+      throw new Error(`${label}.bentTubeProfile is invalid`);
+    }
+    if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
+      throw new Error(`${label}.bentTubeInnerProfile is invalid`);
+    }
+    if (definition.washer !== undefined && typeof definition.washer !== "boolean") {
+      throw new Error(`${label}.washer must be true or false`);
+    }
   }
   if (kind === "port" && definition.portProfile !== undefined && !PORT_PROFILES.includes(definition.portProfile as PortProfile)) {
     throw new Error(`${label}.portProfile is not supported`);

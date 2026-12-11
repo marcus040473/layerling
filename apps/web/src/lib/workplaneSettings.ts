@@ -55,6 +55,8 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
 import { TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO } from "@/lib/torusShape";
 import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesSettings";
+import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS } from "@/lib/cagedLadder";
+import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR } from "@/lib/windowFrameLayout";
 import { isPipeClampScrewSize, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL } from "@/lib/pipeClampPlan";
 import type { PortProfile } from "@/types/layerling";
@@ -403,7 +405,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "pipeClamp", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -454,6 +456,13 @@ function optionalShapeNumber(value: unknown, fallback: number | undefined, min: 
   if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
   const normalized = Math.min(max, Math.max(min, value));
   return integer ? Math.round(normalized) : normalized;
+}
+
+/** Four corner radii of a Rounded box, each a finite number clamped to 0 … half the largest size; anything else is none. */
+function shapeCornerFillets(value: unknown): [number, number, number, number] | undefined {
+  if (!Array.isArray(value) || value.length !== 4) return undefined;
+  if (!value.every((radius) => typeof radius === "number" && Number.isFinite(radius))) return undefined;
+  return value.map((radius: number) => Math.min(MAX_CUSTOM_SHAPE_DIMENSION / 2, Math.max(0, radius))) as [number, number, number, number];
 }
 
 function optionalShapeText(value: unknown, fallback: string | undefined, maxLength: number) {
@@ -512,7 +521,18 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.curvedConeBend = optionalShapeNumber(source.curvedConeBend, fallbackEntry?.curvedConeBend, -1, 1);
     }
     if (kind === "tube" || kind === "ring") {
-      entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.5, 20);
+      entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.2, 250);
+      const profiles = ["round", "square", "hexagon", "octagon"];
+      entry.bentTubeProfile = source.bentTubeProfile === undefined
+        ? fallbackEntry?.bentTubeProfile
+        : profiles.includes(source.bentTubeProfile)
+          ? source.bentTubeProfile
+          : fallbackEntry?.bentTubeProfile;
+      entry.bentTubeInnerProfile = source.bentTubeInnerProfile === undefined
+        ? fallbackEntry?.bentTubeInnerProfile
+        : source.bentTubeInnerProfile === "none" || profiles.includes(source.bentTubeInnerProfile)
+          ? source.bentTubeInnerProfile
+          : fallbackEntry?.bentTubeInnerProfile;
     }
     // The switch came only from the panel: the AI bridge's tubeBoreHole fell away here and the bore never cut (#1067).
     if (kind === "tube" || kind === "ring" || kind === "bentTube") {
@@ -553,11 +573,36 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.honeycombWallThickness = optionalShapeNumber(source.honeycombWallThickness, fallbackEntry?.honeycombWallThickness, 0.4, 50);
       entry.honeycombFrameWidth = optionalShapeNumber(source.honeycombFrameWidth, fallbackEntry?.honeycombFrameWidth, 0, 100);
     }
+    if (kind === "vesaPlate") {
+      // Limits as MIN_VESA_HOLE and MAX_VESA_HOLE (lib/vesaPlate, which pulls in three.js and so is not imported here).
+      // The pattern (75 or 100) comes with the library entry; only the hole and the corner are kept, and brought within the plate when it is built.
+      // The one place every saved default passes (loading, saving, inserting, resetting): a size saved by an earlier version belongs to one card's
+      // pattern (95 or 120 mm), and the plate follows its pattern, so none is kept.
+      entry.width = undefined;
+      entry.depth = undefined;
+      entry.vesaHole = optionalShapeNumber(source.vesaHole, fallbackEntry?.vesaHole, 2, 10);
+      entry.vesaCorner = optionalShapeNumber(source.vesaCorner, fallbackEntry?.vesaCorner, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+    }
     if (kind === "windowFrame") {
       entry.windowFrameColumns = optionalShapeNumber(source.windowFrameColumns, fallbackEntry?.windowFrameColumns, 1, WINDOW_FRAME_MAX_CELLS, true);
       entry.windowFrameRows = optionalShapeNumber(source.windowFrameRows, fallbackEntry?.windowFrameRows, 1, WINDOW_FRAME_MAX_CELLS, true);
       entry.windowFrameBorder = optionalShapeNumber(source.windowFrameBorder, fallbackEntry?.windowFrameBorder, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_MAX_BAR);
       entry.windowFrameDivider = optionalShapeNumber(source.windowFrameDivider, fallbackEntry?.windowFrameDivider, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_MAX_BAR);
+    }
+    if (kind === "cagedLadder") {
+      // Discussion #2571: each measure within its limits (lib/cagedLadder), the cage on or off.
+      for (const key of CAGED_LADDER_KEYS) {
+        if (key === "ladderCage") entry.ladderCage = typeof source.ladderCage === "boolean" ? source.ladderCage : fallbackEntry?.ladderCage;
+        else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], CAGED_LADDER_LIMITS[key].min, CAGED_LADDER_LIMITS[key].max, CAGED_LADDER_LIMITS[key].whole);
+      }
+    }
+    if (kind === "entryStairs") {
+      // Discussion #2602: each measure within its limits (lib/entryStairs), a style and a railing it knows.
+      for (const key of ENTRY_STAIRS_KEYS) {
+        if (key === "stairsStyle") entry.stairsStyle = ENTRY_STAIRS_STYLES.includes(source.stairsStyle as never) ? source.stairsStyle : fallbackEntry?.stairsStyle;
+        else if (key === "stairsRailing") entry.stairsRailing = ENTRY_STAIRS_RAILINGS.includes(source.stairsRailing as never) ? source.stairsRailing : fallbackEntry?.stairsRailing;
+        else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], ENTRY_STAIRS_LIMITS[key].min, ENTRY_STAIRS_LIMITS[key].max, ENTRY_STAIRS_LIMITS[key].whole);
+      }
     }
     if (kind === "pipeClamp") {
       entry.pipeClampDiameter = optionalShapeNumber(source.pipeClampDiameter, fallbackEntry?.pipeClampDiameter, MIN_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_DIAMETER);
@@ -820,13 +865,16 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
       entry.topBottomFillet = optionalShapeNumber(source.topBottomFillet, fallbackEntry?.topBottomFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
       entry.bottomFillet = optionalShapeNumber(source.bottomFillet, fallbackEntry?.bottomFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      // Own radii for the four corners (Discussion #1470); "Save as default" dropped them here.
+      entry.cornerFillets = source.cornerFillets === undefined ? fallbackEntry?.cornerFillets : shapeCornerFillets(source.cornerFillets) ?? fallbackEntry?.cornerFillets;
       entry.roundedBoxQuality = optionalShapeNumber(source.roundedBoxQuality, fallbackEntry?.roundedBoxQuality, 1, 32, true);
     }
     if (kind === "bentTube") {
+      // The rectangle (Discussion #2525) is an outer profile only: an opening keeps a regular one.
       const profiles = ["round", "square", "hexagon", "octagon"];
       entry.bentTubeProfile = source.bentTubeProfile === undefined
         ? fallbackEntry?.bentTubeProfile
-        : profiles.includes(source.bentTubeProfile)
+        : [...profiles, "rectangle"].includes(source.bentTubeProfile)
           ? source.bentTubeProfile
           : fallbackEntry?.bentTubeProfile;
       entry.bentTubeInnerProfile = source.bentTubeInnerProfile === undefined
@@ -835,6 +883,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
           ? source.bentTubeInnerProfile
           : fallbackEntry?.bentTubeInnerProfile;
       entry.bentTubeSize = optionalShapeNumber(source.bentTubeSize, fallbackEntry?.bentTubeSize, 1, 500);
+      entry.bentTubeProfileWidth = optionalShapeNumber(source.bentTubeProfileWidth, fallbackEntry?.bentTubeProfileWidth, 1, 500);
       entry.bentTubeWall = optionalShapeNumber(source.bentTubeWall, fallbackEntry?.bentTubeWall, 0.2, 250);
       entry.bentTubeQuality = optionalShapeNumber(source.bentTubeQuality, fallbackEntry?.bentTubeQuality, 12, 96, true);
     }

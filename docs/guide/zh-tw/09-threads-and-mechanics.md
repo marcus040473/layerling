@@ -13,7 +13,7 @@ summary: 能相互配合的螺絲、螺帽與螺紋孔，以及齒輪、彈簧�
 - **{{ui:thread.screw}}：** 帶頭部。頭部形狀在 {{ui:inspector.threadHead}} 選擇：{{ui:thread.headCylinder}}、{{ui:thread.headCountersunk}} 或 {{ui:thread.headHex}}。另有{{ui:thread.headSquare}}、{{ui:thread.headFlange}}（六角下帶一個圓盤）、{{ui:thread.headWing}}和{{ui:thread.headKnob}}：後兩種用手轉，初始寬度為螺紋直徑的五倍，可平放列印、不需支撐；其{{ui:prop.headDiameter}}（蝶形頭為{{ui:prop.headSpan}}）為螺紋直徑的兩倍（蝶形頭為 2.4 倍）到八倍。
   再往下可以設定{{ui:prop.headDiameter}}(六角頭為{{ui:prop.headAcrossFlats}};沉頭的直徑隨高度而定)以及頭部端面的{{ui:inspector.threadDrive}}:{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}},或用手或扳手轉的螺絲選{{ui:thread.driveNone}}。{{ui:prop.driveSize}}是內六角的對邊寬度、星型的外徑或十字的跨度;{{ui:prop.driveDepth}}是它的深度,最多為頭部的十分之九,0 表示不要。只要不改動,這些值就隨尺寸變化;六角頭預設沒有驅動。驅動屬於精確實體,因此也會出現在 STEP 匯出中。選擇{{ui:thread.driveSlot}}時，{{ui:prop.driveSize}}是槽的長度，寬度為長度的五分之一，一字起子或硬幣都能轉；初始長度為頭部允許的最大值。 {{ui:thread.driveRobertson}}是加拿大常見的方頭驅動：{{ui:prop.driveSize}}是方孔的對邊寬度，預設取與規格相配的起子頭，M4 和 M5 為 2 號（2.84 公釐）。
   {{ui:prop.collarHeight}} 在頭部與螺紋之間加一個圓形軸肩，例如作為星形旋鈕下的墊塊，或讓頭部離開零件的台階；0 表示不加。{{ui:prop.collarDiameter}} 起始為螺紋直徑的兩倍，並始終在頭部之內，因此軸肩無需支撐就能列印在頭部上；螺紋保持原長。沉頭沒有軸肩。螺帽有相同的兩個欄位：它的軸肩立在上表面上，比螺帽窄，螺紋從中穿過，高度只計算主體。
-- **{{ui:thread.nut}}：** 對應的螺帽。配套的墊圈是一個{{ui:shape.tube}}：在{{ui:prop.washerSize}}中選擇螺絲規格，外徑、內徑和厚度即依 ISO 7089 設定。在{{ui:inspector.threadNutShape}}中還可選{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下帶圓盤）、{{ui:thread.nutWing}}或用手轉的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺帽不需支撐即可列印。調整握持部分時螺紋保持不變：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋鈕螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形頭和星形頭螺絲同樣可以設定寬度、角數和缺口。
+- **{{ui:thread.nut}}：** 對應的螺帽。配套的墊圈是一個{{ui:shape.washer}} ({{ui:library.section.connections}})：在{{ui:prop.washerSize}}中選擇螺絲規格，外徑、內徑和厚度即依 ISO 7089 設定。在{{ui:inspector.threadNutShape}}中還可選{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下帶圓盤）、{{ui:thread.nutWing}}或用手轉的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺帽不需支撐即可列印。調整握持部分時螺紋保持不變：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋鈕螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形頭和星形頭螺絲同樣可以設定寬度、角數和缺口。
 - **{{ui:thread.bore}}：** 螺紋孔。它是一個孔。把它拖進零件、將兩者群組，零件就有內螺紋。 要做鎖螺栓的孔，請一律使用{{ui:thread.bore}}：{{ui:thread.rod}}或{{ui:thread.screw}}作為孔時是螺栓的完整尺寸，沒有間隙，會太緊。如果仍把它設為孔，layerling 會提示你，點選{{ui:inspector.threadMakeTappedHole}}即可改為{{ui:thread.bore}}。
 
 ![帶圓柱頭的螺絲。右側：類型與頭部形狀，往下是規格、螺距與牙型。](shot:thread-screw)
@@ -125,6 +125,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 一個 {{ui:shape.bentTube}} 最多由十二段組成：一段直管，接著一個彎。每一段你設定 {{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}} 與 {{ui:prop.bentTubeRoll}}。正在編輯的那一段會以橘色亮起，方便你掌握順序。滾轉角為 0° 時在工作平面內彎曲，90° 時管子向上彎。輪廓可以是圓形、方形、六邊形或八邊形，內部同樣如此，也可以完全實心。如果管子撞到自己，layerling 會警告你。
 
 圓形截面設定{{ui:prop.outerDiameter}}，方形、六邊形或八邊形截面設定{{ui:prop.bentTubeAcrossFlats}}。內部截面相同時，還會顯示{{ui:prop.innerDiameter}}或{{ui:prop.bentTubeInnerAcrossFlats}}；輸入它，{{ui:prop.bentTubeWall}}會隨之調整。{{ui:prop.quality}}排在最前，位於普通管子顯示邊數的位置：它決定圓形截面有幾個角，以及彎曲部分分得多細。{{ui:prop.bentTubeBendAngle}}為 0° 的彎管就是直管，因此也可以用它做出方管、六角管或八角管。
+
+{{ui:bentTube.profileRectangle}} 截面是扁平的槽：{{ui:prop.height}} 和 {{ui:prop.width}} 分別設定。起點處寬度橫放，位於第一個彎的一側。內部可以是圓形、方形、六邊形、八邊形或實心。
 
 ## 放樣
 
@@ -265,6 +267,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 要把已經做好的板連起來，例如兩塊 IKEA 洞洞板或兩塊分開列印的 Nordic Board，可以用 {{ui:shape.skadisJoiner}}：一塊放在接縫背後的平板，銷子從後面插進兩塊板的孔裡，讓兩塊板保持齊平，孔位跨過接縫連成一個網格。接縫沿長邊穿過它的中間：高大於寬用於左右並排的板，寬大於高用於上下排列的板。它在覆蓋到的每個孔裡放一個銷子，只有離接縫太近的孔除外；寬度下面的一行顯示每一側有幾個銷子。{{ui:prop.skadisBoard}} 讓銷子和板一樣長，前端與板面齊平；{{ui:prop.skadisPlate}} 必須放得進板和牆之間。{{ui:prop.skadisClearance}} 在這裡是從銷子上減去的：連接件掉出來就調小，難插進去就調大。網格跨過接縫繼續延伸時才合適，例如兩塊邊長為 20 mm 倍數的 Nordic Board。平躺在底板上列印，不需要支撐。
 
+如果連接件的插銷會佔用你想用的槽孔，{{ui:shape.skadisEdgeJoiner}} 可以不佔用任何槽孔就把板連起來：一個夾子，在兩板相接處套在它們的外邊緣上，各佔一半。它的前唇只有 6 公釐高，因此不會擋住任何槽孔。左右並排的板，上邊緣和下邊緣各裝一個；旋轉四分之一圈裝在左右邊緣上，用於上下疊放的板。在板的邊緣處測量厚度填入 {{ui:prop.skadisBoard}}；{{ui:prop.skadisClearance}} 會加到這個間隙上。以橋面朝下平放列印，無需支撐。
+
 ### 槽背板和槽釘
 
 {{ui:shape.skadisRail}} 和 {{ui:shape.skadisRailPeg}} 適用於另一種常見的 25 mm 網格牆面：零件不是掛進孔裡，而是從上方滑到圓形釘上。背板是一塊背面帶直槽的板，槽間距 25 mm、置中排列，寬度能容納多少就有多少；寬度下方的一行會顯示數量。每條槽頂部開口，在背面寬 15.3 mm，以 45° 擴展到 20.3 mm，深 5 mm，在距下邊緣 12.5 mm 處有圓形止位。{{ui:prop.skadisRailDepth}} 是板的厚度，至少 6.5 mm。把要承托的東西貼在正面，然後像掛鉤一樣把兩者組成群組。
@@ -280,6 +284,16 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 ### T-Clip
 
 {{ui:shape.skadisTClip}} 和 {{ui:shape.skadisTClipSeat}} 不用掛鉤就能把零件固定在洞洞板上：零件無需支撐即可列印，轉四分之一圈就能取下。它們參照 Line Arc Line 的 Skådis T-Clip System（CC BY 4.0）和 tchoupshop 的平齊卡扣（CC BY-SA 4.0），採用其公開檔案的尺寸，因此從那裡列印的卡扣和底座也能配合。在零件要掛的位置，用圓柱作為孔在零件上開一個 28.28 mm 的圓孔，把底座放在孔底：背面貼著洞洞板，槽直立對準板上的槽。先把零件和孔組成一組，再與底座組合，否則孔也會把底座切掉。卡扣平放列印，直立穿過底座插入板上的槽，再轉四分之一圈：卡腳橫在板後，卡頭把底座拉緊。在 {{ui:prop.skadisOpenGridType}} 中，{{ui:skadis.tClipStandard}} 附有用手轉動的把手；{{ui:skadis.tClipFlush}} 止於底座內，孔外不露出任何部分。{{ui:prop.skadisBoard}} 決定卡扣長度：未上漆的 IKEA 板為 5 mm，上漆的約 5.4 mm。
+
+## VESA plate
+
+The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
 
 ## 鉸鏈
 

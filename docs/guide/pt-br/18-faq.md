@@ -16,7 +16,7 @@ Saiba mais: [Onde ficam os seus projetos](chapter:files-and-saving#where-your-de
 
 ### Meus projetos sumiram. O que aconteceu?
 
-Os projetos ficam em um único navegador de um único computador. Eles somem quando os dados que o navegador guardava da página são apagados, e não aparecem em outro navegador nem em outro computador. O Safari no Mac, no iPhone e no iPad apaga os dados de uma página depois de sete dias sem visita, a menos que o layerling esteja instalado como app. Se você tiver um backup, {{ui:dashboard.restoreBackup}} na página inicial traz os projetos de volta, com as pastas e as imagens. Se o cartão de um design continua lá, mas o conteúdo sumiu, o layerling não o abre vazio, para que nada seja salvo por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se designs perderam o conteúdo, {{ui:dashboard.backupAll}} os lista antes do backup, e a pasta de backup fica como está, para que um backup mais antigo que ainda os tem não seja sobrescrito.
+Os projetos ficam em um único navegador de um único computador. Eles somem quando os dados que o navegador guardava da página são apagados, e não aparecem em outro navegador nem em outro computador. O Chrome faz isso sempre que todas as janelas fecham, inclusive no app instalado, se estiver configurado para apagar os dados dos sites ao fechar; desative isso em `chrome://settings/content/siteData`. Aí o tema e as demais configurações também voltam ao padrão. O Safari no Mac, no iPhone e no iPad apaga os dados de uma página depois de sete dias sem visita, a menos que o layerling esteja instalado como app. Se você tiver um backup, {{ui:dashboard.restoreBackup}} na página inicial traz os projetos de volta, com as pastas e as imagens. Se o cartão de um design continua lá, mas o conteúdo sumiu, o layerling não o abre vazio, para que nada seja salvo por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se designs perderam o conteúdo, {{ui:dashboard.backupAll}} os lista antes do backup, e a pasta de backup fica como está, para que um backup mais antigo que ainda os tem não seja sobrescrito.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -308,6 +308,12 @@ Um padrão circular gira as cópias em torno de um centro, e a distância da pe�
 
 Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-e-circulo)
 
+### Como chanfrar ou arredondar aberturas em um corpo com textura de superfície ou malha densa?
+
+{{ui:inspector.surfaceTexture}} transforma a forma em uma malha densa acima do limite de 4.000 triângulos de {{ui:editor.tool.chamfer}} e {{ui:editor.tool.fillet}}, e reduzir para 4.000 triângulos com {{ui:editor.tool.simplify}} estragaria os frisos ou padrões finos. Aplique a textura por último: desagrupe, clique em {{ui:inspector.surfaceRemove}} ([[Alt+X]]) para recuperar a forma exata lisa, agrupe-a com os furos, aplique {{ui:editor.tool.chamfer}} ou {{ui:editor.tool.fillet}} nas bordas e coloque {{ui:inspector.surfaceTexture}} novamente no final (deixe {{ui:inspector.surfaceInside}} desligado ou use {{ui:inspector.surfaceFacesPick}} para aplicar o padrão só nas paredes externas). Em uma malha STL importada, coloque um {{ui:shape.cylinder}} como furo alinhado ao topo da abertura com a altura do chanfro, ative {{ui:inspector.keepProportions}} em {{ui:inspector.taper}}, deixe {{ui:prop.topWidth}} maior que {{ui:prop.bottomWidth}} em duas vezes o chanfro e agrupe para cortar um chanfro de 45° direto na malha.
+
+Saiba mais: [Textura de superfície](chapter:shapes#textura-de-superficie) e [Chanfrando e arredondando arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Grupos, furos e medidas
 
 ### Por que os furos ficam ovais quando estico um grupo?
@@ -383,6 +389,24 @@ Saiba mais: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 {{ui:editor.tool.hollow}} dá às paredes e ao fundo a mesma espessura. Esvazie o corpo primeiro, depois selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho externo continua como está.
 
 Saiba mais: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Como escolho qual metade de uma divisão recebe os pinos?
+
+Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, os pinos, o rebordo ou a lingueta ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo ou o rasgo vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades invertem os papéis sem mover o corte.
+
+Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
+
+### Como faço um funil ou um cone oco?
+
+Pegue {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vessels}}). Defina os dois contornos como {{ui:loft.round}}, dê à base e ao topo largura e comprimento próprios (seus dois diâmetros), ajuste a altura e uma {{ui:prop.loftWall}}, por exemplo 3 mm: o corpo vira um tubo aberto nas duas pontas. {{ui:prop.loftTopWall}} dá ao topo uma parede própria, o deslocamento e a inclinação do topo o inclinam para o lado, como num bico de vazamento, e {{ui:prop.loftSegments}} define o quanto fica redondo.
+
+Saiba mais: [Transição](chapter:threads-and-mechanics#transicao)
+
+### Como altero um texto depois de envolvê-lo em um cilindro?
+
+Ao envolver, o texto vira uma malha: as configurações de texto somem e ele não pode mais ser editado. Desfaça o envolvimento com {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), altere o texto plano e envolva-o de novo com o mesmo diâmetro; a visualização do histórico permite olhar mais para trás. Por segurança, duplique o texto plano antes de envolver e oculte a cópia: assim você sempre pode voltar a ele.
+
+Saiba mais: [Envolvendo em um cilindro](chapter:shapes#envolvendo-em-um-cilindro)
 
 ## Impressão e exportação
 

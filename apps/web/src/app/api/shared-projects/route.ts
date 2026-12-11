@@ -808,6 +808,9 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
 
     const renamedStat = await fs.stat(newPath);
     const renamedRevision = revisionForStat(renamedStat);
+    // What a design of the new name left here, deleted outside the app, is not this one's: pictures are also found by
+    // size, so an old one could show for it (as moving does, Antigravity round 34).
+    if (!sameFile) await removeSharedThumbnails(folder, newFileName);
     const thumbnail = await findSharedThumbnail(folder, fileName, currentStat);
     let hasThumbnail = false;
     if (thumbnail) {
@@ -883,6 +886,8 @@ async function copyProject(root: string, folder: string, requestedName: string, 
 
     const copyStat = await fs.stat(copyPath);
     const copyRevision = revisionForStat(copyStat);
+    // What a design of this name left here, deleted outside the app, is not the copy's (as moving does).
+    await removeSharedThumbnails(folder, copyFileName);
     const thumbnail = await findSharedThumbnail(folder, fileName, currentStat);
     let hasThumbnail = false;
     if (thumbnail) {
@@ -1274,7 +1279,9 @@ export async function POST(request: Request) {
     }
     if (savedRevision !== project.revision) await fs.unlink(sharedDescriptionPath(folder, fileName, savedRevision)).catch(() => undefined);
     return NextResponse.json(
-      { project: { ...withDescription(project, description), name: summary.projectName } },
+      // Named by its file, as in the listing and as store.php answers (Antigravity round 35); the name inside the
+      // package can differ from the file's.
+      { project: withDescription(project, description) },
       { status: currentStat || legacyStat ? 200 : 201, headers: { "Cache-Control": "no-store", ETag: `"${project.revision}"` } },
     );
   } catch (error) {

@@ -55,15 +55,18 @@ export type ShapeKind =
   | "archPart"
   | "pictureFrame"
   | "windowFrame"
+  | "vesaPlate"
   | "pipeClamp"
+  | "cagedLadder"
+  | "entryStairs"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
 export type PortProfile = "rounded" | "hdmi" | "miniHdmi" | "microHdmi" | "displayPort" | "miniDisplayPort" | "xt60" | "xt30" | "mt60" | "dsub9";
 
 /** Cross-section of a bent tube; the inner one may also be "none" for a solid tube. */
-export type BentTubeProfile = "round" | "square" | "hexagon" | "octagon";
-export type BentTubeInnerProfile = BentTubeProfile | "none";
+export type BentTubeProfile = "round" | "square" | "hexagon" | "octagon" | "rectangle";
+export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle"> | "none";
 
 /**
  * One link of a bent tube: a straight run of `length`, then a circular bend of
@@ -310,6 +313,10 @@ export type ShapeCustomization = {
   /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
   windowFrameBorder?: number;
   windowFrameDivider?: number;
+  /** VESA plate (lib/vesaPlate.ts, Discussion #2590): the hole pattern in mm centre to centre (75 or 100), the holes' diameter and the corner radius, in mm. */
+  vesaSpacing?: number;
+  vesaHole?: number;
+  vesaCorner?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -319,6 +326,38 @@ export type ShapeCustomization = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: "onePiece" | "twoHalves";
+  /** Caged ladder (lib/cagedLadder.ts, Discussion #2571): rails, rungs, wall brackets and a cage of hoops and vertical bars, in mm; counts are whole numbers and ladderCage turns the cage on or off. */
+  ladderWidth?: number;
+  ladderRail?: number;
+  ladderRung?: number;
+  ladderRungSpacing?: number;
+  ladderFirstRung?: number;
+  ladderBrackets?: number;
+  ladderBracketSetback?: number;
+  ladderBracketThickness?: number;
+  ladderBracketBottom?: number;
+  ladderBracketTop?: number;
+  ladderCage?: boolean;
+  ladderCageStart?: number;
+  ladderCageEnd?: number;
+  ladderCageWidth?: number;
+  ladderCageDepth?: number;
+  ladderHoopSpacing?: number;
+  ladderHoopThickness?: number;
+  ladderCageBars?: number;
+  ladderBarThickness?: number;
+  /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
+  stairsRise?: number;
+  stairsRisers?: number;
+  stairsWidth?: number;
+  stairsTread?: number;
+  stairsLanding?: number;
+  stairsStyle?: "concrete" | "wood";
+  stairsPlank?: number;
+  stairsStringer?: number;
+  stairsRailing?: "none" | "left" | "right" | "both";
+  stairsRailHeight?: number;
+  stairsRailThickness?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -539,9 +578,9 @@ export type ShapeCustomization = {
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, the pegboard itself, a flat label for the bin's label holder, or
-   * the joiner that holds two boards together behind their seam.
+   * the joiners that hold two boards together, behind their seam or over their edge.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
@@ -674,7 +713,11 @@ export type ShapeCustomization = {
   portClearance?: number;
   bentTubeProfile?: BentTubeProfile;
   bentTubeInnerProfile?: BentTubeInnerProfile;
+  /** Straight tube: created as a flat washer (ISO 7089, Discussion #2556), so its size list stays available even when edited by hand. */
+  washer?: boolean;
   bentTubeSize?: number;
+  /** The rectangle profile's width in mm; its height is bentTubeSize. */
+  bentTubeProfileWidth?: number;
   bentTubeWall?: number;
   bentTubeQuality?: number;
   text?: string;
@@ -1521,6 +1564,10 @@ export type WorkplaneShape = {
   /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
   windowFrameBorder?: number;
   windowFrameDivider?: number;
+  /** VESA plate (lib/vesaPlate.ts, Discussion #2590): the hole pattern in mm centre to centre (75 or 100), the holes' diameter and the corner radius, in mm. */
+  vesaSpacing?: number;
+  vesaHole?: number;
+  vesaCorner?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -1530,6 +1577,38 @@ export type WorkplaneShape = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: "onePiece" | "twoHalves";
+  /** Caged ladder (lib/cagedLadder.ts, Discussion #2571): rails, rungs, wall brackets and a cage of hoops and vertical bars, in mm; counts are whole numbers and ladderCage turns the cage on or off. */
+  ladderWidth?: number;
+  ladderRail?: number;
+  ladderRung?: number;
+  ladderRungSpacing?: number;
+  ladderFirstRung?: number;
+  ladderBrackets?: number;
+  ladderBracketSetback?: number;
+  ladderBracketThickness?: number;
+  ladderBracketBottom?: number;
+  ladderBracketTop?: number;
+  ladderCage?: boolean;
+  ladderCageStart?: number;
+  ladderCageEnd?: number;
+  ladderCageWidth?: number;
+  ladderCageDepth?: number;
+  ladderHoopSpacing?: number;
+  ladderHoopThickness?: number;
+  ladderCageBars?: number;
+  ladderBarThickness?: number;
+  /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
+  stairsRise?: number;
+  stairsRisers?: number;
+  stairsWidth?: number;
+  stairsTread?: number;
+  stairsLanding?: number;
+  stairsStyle?: "concrete" | "wood";
+  stairsPlank?: number;
+  stairsStringer?: number;
+  stairsRailing?: "none" | "left" | "right" | "both";
+  stairsRailHeight?: number;
+  stairsRailThickness?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1770,9 +1849,9 @@ export type WorkplaneShape = {
   /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, the pegboard itself, a flat label for the bin's label holder, or
-   * the joiner that holds two boards together behind their seam.
+   * the joiners that hold two boards together, behind their seam or over their edge.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
@@ -1990,7 +2069,11 @@ export type WorkplaneShape = {
   roundedBoxQuality?: number;
   bentTubeProfile?: BentTubeProfile;
   bentTubeInnerProfile?: BentTubeInnerProfile;
+  /** Straight tube: created as a flat washer (ISO 7089, Discussion #2556), so its size list stays available even when edited by hand. */
+  washer?: boolean;
   bentTubeSize?: number;
+  /** The rectangle profile's width in mm; its height is bentTubeSize. */
+  bentTubeProfileWidth?: number;
   bentTubeWall?: number;
   bentTubeQuality?: number;
   bentTubeSegments?: BentTubeSegment[];
@@ -2129,6 +2212,12 @@ export type WorkplaneShape = {
    * texture, also while this one is hidden.
    */
   surfaceTextureMask?: import("@/lib/surfaceTexture").SurfaceTextureMaskMode;
+  /**
+   * A helper for scaling another body (keepShapeZone.ts): where this simple body reaches into it, that body keeps its
+   * size when it is scaled by percent, and only the rest grows or shrinks. It counts also while this one is hidden,
+   * as a texture mask does.
+   */
+  keepShapeZone?: boolean;
   /** The gold filling the cracks of this textured body (see surfaceTextureShape.ts): it goes when the texture is made anew or taken off. */
   surfaceFillOf?: string;
   /**

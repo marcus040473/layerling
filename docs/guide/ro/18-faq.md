@@ -16,7 +16,7 @@ Mai mult: [Unde se află proiectele tale](chapter:files-and-saving#where-your-de
 
 ### Proiectele mele au dispărut. Ce s-a întâmplat?
 
-Proiectele se află într-un singur browser, pe un singur calculator. Ele dispar când datele browserului pentru pagină au fost șterse și nu apar în alt browser sau pe alt calculator. Safari pe Mac, iPhone și iPad șterge datele unei pagini după șapte zile fără vreo vizită, dacă layerling nu este instalat ca aplicație. Dacă ai o copie de siguranță, {{ui:dashboard.restoreBackup}} din pagina de start readuce proiectele, cu dosarele și imaginile lor. Dacă fișa unui design este încă acolo, dar conținutul a dispărut, layerling nu îl deschide gol, ca să nu se salveze nimic peste el; adu-l înapoi cu {{ui:dashboard.restoreBackup}} sau {{ui:backups.title}}. Dacă unele proiecte și-au pierdut conținutul, {{ui:dashboard.backupAll}} le numește înainte de copiere, iar dosarul de copii rămâne cum este, ca o copie mai veche care încă le conține să nu fie suprascrisă.
+Proiectele se află într-un singur browser, pe un singur calculator. Ele dispar când datele browserului pentru pagină au fost șterse și nu apar în alt browser sau pe alt calculator. Chrome face asta de fiecare dată când se închid toate ferestrele, inclusiv în aplicația instalată, dacă este setat să șteargă datele site-urilor la închidere; dezactivează asta în `chrome://settings/content/siteData`. Atunci și tema și celelalte setări revin la valorile implicite. Safari pe Mac, iPhone și iPad șterge datele unei pagini după șapte zile fără vreo vizită, dacă layerling nu este instalat ca aplicație. Dacă ai o copie de siguranță, {{ui:dashboard.restoreBackup}} din pagina de start readuce proiectele, cu dosarele și imaginile lor. Dacă fișa unui design este încă acolo, dar conținutul a dispărut, layerling nu îl deschide gol, ca să nu se salveze nimic peste el; adu-l înapoi cu {{ui:dashboard.restoreBackup}} sau {{ui:backups.title}}. Dacă unele proiecte și-au pierdut conținutul, {{ui:dashboard.backupAll}} le numește înainte de copiere, iar dosarul de copii rămâne cum este, ca o copie mai veche care încă le conține să nu fie suprascrisă.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
@@ -308,6 +308,12 @@ Un model circular rotește copiile în jurul unui centru, iar distanța piesei f
 
 Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-repetate-rand-si-cerc)
 
+### Cum teșesc sau rotunjesc deschiderile unui corp cu textură de suprafață sau plasă densă?
+
+{{ui:inspector.surfaceTexture}} transformă forma într-o plasă densă de triunghiuri peste limita de 4.000 de triunghiuri a instrumentelor {{ui:editor.tool.chamfer}} și {{ui:editor.tool.fillet}}, iar reducerea cu {{ui:editor.tool.simplify}} sub 4.000 de triunghiuri ar strica striațiile sau modelele fine. Aplică textura la urmă: degrupează, apasă {{ui:inspector.surfaceRemove}} ([[Alt+X]]) pentru a recupera forma exactă netedă, grupeaz-o cu găurile, aplică {{ui:editor.tool.chamfer}} sau {{ui:editor.tool.fillet}} pe margini și pune {{ui:inspector.surfaceTexture}} înapoi la final (lasă {{ui:inspector.surfaceInside}} oprit sau folosește {{ui:inspector.surfaceFacesPick}} ca modelul să meargă doar pe pereții exteriori). Pe o plasă STL importată, așază un {{ui:shape.cylinder}} ca gaură la nivel cu deschiderea și cu înălțimea teșiturii, activează {{ui:inspector.keepProportions}} sub {{ui:inspector.taper}}, fă {{ui:prop.topWidth}} mai lat decât {{ui:prop.bottomWidth}} cu dublul teșiturii și grupează pentru a tăia o teșitură la 45° direct în plasă.
+
+Mai mult: [O textură de suprafață](chapter:shapes#o-textura-de-suprafata) și [Teșirea și rotunjirea muchiilor](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Grupuri, găuri și dimensiuni
 
 ### De ce devin găurile ovale când întind un grup?
@@ -383,6 +389,24 @@ Mai mult: [Goluri egale](chapter:select-and-arrange#equal-gaps)
 {{ui:editor.tool.hollow}} dă pereților și fundului aceeași grosime. Scobește mai întâi corpul, apoi selectează-l și deschide {{ui:faceTool.title}} din grupul {{ui:editor.section.mirrorPattern}}, fă clic pe interiorul fundului, alege {{ui:faceTool.direction.out}}, lasă {{ui:faceTool.inset}} la 0 și stabilește {{ui:faceTool.depth}} la grosimea suplimentară, de exemplu 2 mm pentru un fund de 4 mm sub pereți de 2 mm. Apoi fă clic pe {{ui:faceTool.apply}}. Dimensiunea exterioară rămâne neschimbată.
 
 Mai mult: [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Cum aleg ce jumătate a unei divizări primește știfturile?
+
+La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} și {{ui:split.connectors.dovetail}}, știfturile, bordura sau pana stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul sau canalul intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
+### Cum fac o pâlnie sau un con gol pe dinăuntru?
+
+Alege {{ui:shape.loft}} din biblioteca de forme (în {{ui:library.section.vessels}}). Setează ambele contururi pe {{ui:loft.round}}, dă bazei și părții de sus câte o lățime și o lungime proprii (cele două diametre ale tale), setează înălțimea și o {{ui:prop.loftWall}}, de exemplu 3 mm: corpul devine un tub deschis la ambele capete. {{ui:prop.loftTopWall}} dă părții de sus un perete propriu, decalajul și înclinarea părții de sus o înclină într-o parte, ca la un cioc de turnare, iar {{ui:prop.loftSegments}} stabilește cât de rotundă este.
+
+Mai mult: [Loft](chapter:threads-and-mechanics#loft)
+
+### Cum modific un text după ce l-am înfășurat în jurul unui cilindru?
+
+Înfășurarea transformă textul într-o plasă: setările lui de text dispar și nu mai poate fi editat. Anulează înfășurarea cu {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), modifică textul plat și înfășoară-l din nou cu același diametru; vizualizarea istoricului permite să te uiți mai în urmă. Pentru siguranță, dublează textul plat înainte de înfășurare și ascunde copia: te poți întoarce oricând la el.
+
+Mai mult: [Înfășurarea în jurul unui cilindru](chapter:shapes#infasurarea-in-jurul-unui-cilindru)
 
 ## Printare și export
 

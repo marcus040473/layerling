@@ -16,7 +16,7 @@ contents: questions
 
 ### デザインが消えてしまいました。何が起きたのですか？
 
-デザインは、1 台のコンピューターにある 1 つのブラウザーの中にだけ保存されます。ブラウザーでこのページのデータが消されるとデザインも消え、ほかのブラウザーや別のコンピューターには表示されません。Mac、iPhone、iPad の Safari では、layerling をアプリとしてインストールしていないかぎり、7 日間ページを開かないとそのページのデータが消えます。バックアップがあれば、スタートページの{{ui:dashboard.restoreBackup}}で、フォルダーやプレビュー画像といっしょにもどせます。 デザインのカードは残っているのに中身がなくなっている場合、layerling はそれを空のまま開かないので、上書き保存されることはありません。{{ui:dashboard.restoreBackup}} か {{ui:backups.title}} で取り戻してください。中身を失ったデザインがあると、{{ui:dashboard.backupAll}}はバックアップの前にそれらを挙げます。バックアップフォルダーはそのまま残り、それらがまだ入っている古いバックアップは上書きされません。
+デザインは、1 台のコンピューターにある 1 つのブラウザーの中にだけ保存されます。ブラウザーでこのページのデータが消されるとデザインも消え、ほかのブラウザーや別のコンピューターには表示されません。Chrome が閉じるときにサイトデータを削除する設定になっていると、インストールしたアプリも含め、すべてのウィンドウを閉じるたびにそうなります。`chrome://settings/content/siteData` でオフにできます。そのときはテーマなどの設定も既定に戻ります。Mac、iPhone、iPad の Safari では、layerling をアプリとしてインストールしていないかぎり、7 日間ページを開かないとそのページのデータが消えます。バックアップがあれば、スタートページの{{ui:dashboard.restoreBackup}}で、フォルダーやプレビュー画像といっしょにもどせます。 デザインのカードは残っているのに中身がなくなっている場合、layerling はそれを空のまま開かないので、上書き保存されることはありません。{{ui:dashboard.restoreBackup}} か {{ui:backups.title}} で取り戻してください。中身を失ったデザインがあると、{{ui:dashboard.backupAll}}はバックアップの前にそれらを挙げます。バックアップフォルダーはそのまま残り、それらがまだ入っている古いバックアップは上書きされません。
 
 くわしくは：[自分のデザインは自分でバックアップ](chapter:files-and-saving#your-designs-your-backup)
 
@@ -308,6 +308,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 詳しくは： [パターン：一列と円形](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 表面テクスチャや高密度メッシュのボディにある開口部を面取り・フィレットするには？
+
+{{ui:inspector.surfaceTexture}} を適用すると形状が {{ui:editor.tool.chamfer}} や {{ui:editor.tool.fillet}} の上限である 4,000 三角形を超える高密度メッシュになり、{{ui:editor.tool.simplify}} で 4,000 三角形まで減らすと細かい溝や模様が潰れてしまいます。テクスチャは最後に適用してください。グループを解除し、{{ui:inspector.surfaceRemove}}（[[Alt+X]]）で滑らかな正確形状に戻してから穴とグループ化し、縁に {{ui:editor.tool.chamfer}} や {{ui:editor.tool.fillet}} をかけた後、仕上げに {{ui:inspector.surfaceTexture}} を適用します（{{ui:inspector.surfaceInside}} をオフにするか、{{ui:inspector.surfaceFacesPick}} で外壁だけを選びます）。インポートした STL メッシュの場合は、穴にした {{ui:shape.cylinder}} を開口部の上面に合わせて面取り高さで配置し、{{ui:inspector.taper}} で {{ui:inspector.keepProportions}} をオンにして {{ui:prop.topWidth}} を {{ui:prop.bottomWidth}} より面取り幅の 2 倍大きくしてグループ化すると、45° の面取りを直接メッシュに切り込めます。
+
+くわしくは：[表面テクスチャ](chapter:shapes#a-surface-texture)、[エッジの面取りとフィレット](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## グループ、穴、大きさ
 
 ### グループを引きのばすと、穴がだ円になってしまうのはなぜですか？
@@ -383,6 +389,24 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 {{ui:editor.tool.hollow}}は壁と底を同じ厚さにします。まずボディを中空にし、そのボディを選んで{{ui:editor.section.mirrorPattern}}グループにある{{ui:faceTool.title}}を開きます。底の内側の面をクリックして{{ui:faceTool.direction.out}}を選び、{{ui:faceTool.inset}}を 0 のままにして、{{ui:faceTool.depth}}に増やしたいぶんの厚さを入れます（たとえば 2 mm の壁で底を 4 mm にしたいときは 2 mm）。そのあと{{ui:faceTool.apply}}をクリックします。外側の大きさはそのまま変わりません。
 
 くわしくは：[面を外に押し出す・内にへこませる](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 分割したどちらの半分にピンを付けるか選ぶには？
+
+{{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} では、ピン・リップ・ほぞは常に切断面の矢印の後ろ側（マイナス側）に立ち、穴・段差・溝は矢印が指す側（プラス側）に彫られます。{{ui:split.title}} ウィンドウで {{ui:split.swapSides}} をクリックすると平面がその場で 180° 反転し、切断位置を動かさずに両半分の役割を入れ替えられます。
+
+くわしくは：[分割](chapter:solids-and-holes#splitting)
+
+### じょうごや中空の円すいはどう作りますか？
+
+シェイプライブラリ（{{ui:library.section.vessels}}）から{{ui:shape.loft}}を選びます。両方の輪郭を{{ui:loft.round}}にし、下と上にそれぞれ幅と長さ（2つの直径）を設定し、高さと{{ui:prop.loftWall}}（たとえば3 mm）を設定すると、両端が開いた筒になります。{{ui:prop.loftTopWall}}で上側に別の壁厚を付けられ、上側のずらしと傾きで注ぎ口のように横へ傾けられ、{{ui:prop.loftSegments}}で丸さが決まります。
+
+くわしくは：[ロフト](chapter:threads-and-mechanics#loft)
+
+### 円柱に巻き付けたあと、テキストを変更するには？
+
+巻き付けるとテキストはメッシュになり、テキストの設定は失われて編集できなくなります。{{ui:editor.tool.undo}}（[[Ctrl]]+[[Z]]）で巻き付けを取り消し、平らなテキストを変更して、同じ直径でもう一度巻き付けます。さらに前までさかのぼるには履歴ビューを使います。念のため、巻き付ける前に平らなテキストを複製してコピーを非表示にしておくと、いつでも戻れます。
+
+くわしくは：[円柱に巻き付ける](chapter:shapes#wrapping-around-a-cylinder)
 
 ## プリントとエクスポート
 

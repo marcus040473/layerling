@@ -133,9 +133,15 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "archPart-western": ["western", "wild west", "old west", "saloon", "batwing", "false front", "veranda", "wilder westen", "schwingtür"],
   "archPart-gothic": ["gothic", "gargoyle", "cathedral", "church", "rose window", "lancet", "tracery", "castle", "arrow slit", "gotik", "wasserspeier", "kirche", "kathedrale", "rosette", "maßwerk", "burg", "schießscharte"],
   "archPart-signs": ["sign", "hanging sign", "tavern", "inn", "shop sign", "coat of arms", "schild", "aushängeschild", "nasenschild", "gasthaus", "wirtshaus", "wappen", "ladenschild"],
+  // Discussion #2590: a plate with the four holes of the VESA MIS-D (FDMI) mount for monitors and displays, 75 or 100 mm.
+  vesaPlate75: ["vesa", "vesa 75", "75x75", "75 x 75", "vesa 100", "100x100", "100 x 100", "monitor mount", "monitor", "display", "tv", "bracket", "adapter plate", "adapterplatte", "monitorhalterung", "monitorhalter", "halterung", "bildschirm", "lochbild", "fdmi", "mis-d"],
   // Discussion #2490: a flat frame with openings of one size, measured in mm.
   windowFrame: ["window frame", "window", "frame", "openings", "mullion", "muntin", "glazing bar", "sash", "model railway", "n scale", "h0", "ho scale", "fensterrahmen", "fenster", "rahmen", "sprosse", "fenstersprosse", "steg", "öffnungen", "oeffnungen", "modellbahn", "spur n", "kozijn", "raam", "cadre de fenêtre", "fenêtre", "marco de ventana", "ventana", "telaio", "finestra", "rama okienna", "okno", "оконная рама", "окно"],
   // Discussion #2523: a clamp round a pipe or rod, tightened with a screw and nut.
+  // Discussion #2571: a fixed ladder with a safety cage for model silos, tanks and industrial buildings.
+  cagedLadder: ["caged ladder", "ladder", "cage", "safety cage", "fixed ladder", "rungs", "silo", "tank", "model railway", "n scale", "h0", "ho scale", "steigleiter", "leiter", "rückenschutz", "rueckenschutz", "käfig", "kaefig", "sprossen", "modellbahn", "spur n", "kooiladder", "ladder met kooi", "échelle à crinoline", "échelle", "escalera de gato", "escalera", "scala alla marinara", "scala", "drabina", "лестница"],
+  // Discussion #2602: entry stairs with a landing in front of a raised door of a model building.
+  entryStairs: ["entry stairs", "stairs", "steps", "staircase", "landing", "handrail", "railing", "door", "loading dock", "model railway", "n scale", "h0", "ho scale", "treppe", "eingangstreppe", "stufen", "podest", "geländer", "gelaender", "modellbahn", "spur n", "trap", "bordes", "escalier", "marches", "escalera", "escalones", "scala", "gradini", "schody", "лестница", "ступени", "trappa", "trapp", "portaat", "schodiště", "lépcső", "merdiven", "scară", "escada", "degraus", "階段", "楼梯", "樓梯", "계단", "บันได", "tangga", "stopnice", "מדרגות", "درج"],
   pipeClamp: ["pipe clamp", "tube clamp", "rod clamp", "clamp", "collar", "split clamp", "saddle clamp", "bracket", "rohrschelle", "schelle", "klemmschelle", "rohrklemme", "rohrhalter", "stangenklemme", "buisklem", "collier", "collier de serrage", "abrazadera", "fascetta", "obejma", "хомут"],
   "archPart-roof": ["dormer", "chimney", "roof window", "smoke", "gaube", "dachgaube", "kamin", "schornstein", "dachfenster", "rauch", "lucarne", "cheminée"],
   // The French names have left the carpenter's and the machinist's words behind; the old ones still find the shape.
@@ -155,10 +161,13 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   skadisTClipSeat: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "t-clip", "tclip", "t clip", "seat", "socket", "mount", "sitz", "aufnahme", "sockel", "befestigung"],
   // The joiner (Discussion #2533), behind the seam of two Nordic boards.
   skadisJoiner: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "joiner", "connector", "join", "seam", "link", "verbinder", "verbinden", "stoßkante", "plattenverbinder", "lochwand"],
+  // The edge joiner (Discussion #2533), a clip over the edge of two boards that takes no slot.
+  skadisEdgeJoiner: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "joiner", "connector", "join", "seam", "edge", "clip", "no holes", "verbinder", "verbinden", "kante", "klammer", "kantenverbinder", "ohne löcher", "lochwand"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],
   countersink: ["fraisage", "kegelsenkung", "senkkopf", "double countersink", "both sides", "double fraisage", "doppelsenkung", "beidseitig", "drill point", "bohrerspitze", "slotted hole", "langloch", "recessed", "versenkt", "tiefer"],
+  washer: ["flat washer", "plain washer", "iso 7089", "din 125", "ring", "spacer", "shim", "rondelle", "unterlegscheibe", "beilagscheibe", "scheibe"],
   finishingWasher: ["rosette", "cup washer", "screw cup", "countersunk washer", "trim washer", "washer", "rondelle", "senkscheibe", "zierscheibe", "unterlegscheibe"],
   knurl: ["moletage", "moleté", "rändel", "rändelung"],
   teardrop: ["trou de larme", "tropfenbohrung", "larme"],
@@ -184,7 +193,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   hinge: ["scharnier", "gelenk"],
   spring: ["coil", "feder", "spirale"],
   gridfinity: ["bin", "baseplate", "tray", "board game", "storage", "organizer", "organiser", "drawer", "box", "behaelter", "behälter", "bodenplatte", "schale", "einsatz", "spieleinsatz", "aufbewahrung", "sortierkasten", "schublade", "kiste"],
-  tube: ["pipe", "hollow cylinder", "washer", "rohr", "huelse", "hülse", "unterlegscheibe", "scheibe"],
+  tube: ["pipe", "hollow cylinder", "bushing", "sleeve", "rohr", "huelse", "hülse"],
   loft: ["loft", "transition", "adapter", "reducer", "funnel", "duct", "uebergang", "übergang", "trichter", "reduzierstueck", "reduzierstück", "eckig auf rund", "square to round"],
   torus: ["ring", "donut", "o-ring", "oring"],
   cove: ["hohlkehle", "kehle", "kehlleiste", "cove moulding", "cove molding", "scotia", "concave", "konkav", "inside corner", "innenecke", "fillet strip", "quarter hollow", "cavet", "congé", "gorge"],

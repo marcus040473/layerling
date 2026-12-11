@@ -16,7 +16,7 @@ Lagi: [Tempat reka bentuk anda disimpan](chapter:files-and-saving#where-your-des
 
 ### Reka bentuk saya telah hilang. Apa yang berlaku?
 
-Reka bentuk disimpan dalam satu pelayar pada satu komputer. Ia akan hilang apabila data pelayar untuk halaman tersebut dibersihkan, dan ia tidak dipaparkan dalam pelayar lain atau pada komputer lain. Safari pada Mac, iPhone dan iPad memadamkan data halaman selepas tujuh hari tanpa lawatan, melainkan layerling dipasang sebagai aplikasi. Jika anda mempunyai sandaran, {{ui:dashboard.restoreBackup}} pada halaman mula mengembalikan reka bentuk bersama folder dan gambarnya. Jika kad reka bentuk masih ada tetapi kandungannya tiada, layerling tidak membukanya secara kosong, jadi tiada apa yang disimpan menindihnya; kembalikannya dengan {{ui:dashboard.restoreBackup}} atau {{ui:backups.title}}. Jika reka bentuk kehilangan kandungannya, {{ui:dashboard.backupAll}} menamakannya sebelum membuat backup, dan folder backup dibiarkan seperti sedia ada, supaya backup lebih lama yang masih memegangnya tidak ditulis ganti.
+Reka bentuk disimpan dalam satu pelayar pada satu komputer. Ia akan hilang apabila data pelayar untuk halaman tersebut dibersihkan, dan ia tidak dipaparkan dalam pelayar lain atau pada komputer lain. Chrome berbuat begitu setiap kali semua tetingkapnya ditutup, termasuk aplikasi yang dipasang, jika ia ditetapkan untuk memadam data tapak semasa ditutup; matikannya di `chrome://settings/content/siteData`. Tema dan tetapan lain juga kembali kepada lalai. Safari pada Mac, iPhone dan iPad memadamkan data halaman selepas tujuh hari tanpa lawatan, melainkan layerling dipasang sebagai aplikasi. Jika anda mempunyai sandaran, {{ui:dashboard.restoreBackup}} pada halaman mula mengembalikan reka bentuk bersama folder dan gambarnya. Jika kad reka bentuk masih ada tetapi kandungannya tiada, layerling tidak membukanya secara kosong, jadi tiada apa yang disimpan menindihnya; kembalikannya dengan {{ui:dashboard.restoreBackup}} atau {{ui:backups.title}}. Jika reka bentuk kehilangan kandungannya, {{ui:dashboard.backupAll}} menamakannya sebelum membuat backup, dan folder backup dibiarkan seperti sedia ada, supaya backup lebih lama yang masih memegangnya tidak ditulis ganti.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
@@ -302,6 +302,12 @@ STL, OBJ dan 3MF hanya membawa segi tiga, dan alat tepi berfungsi pada mesh sehi
 
 Lagi: [Menjadikan mesh yang diimport tepat](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Bagaimana saya membuat chamfer atau membulatkan bukaan pada jasad dengan tekstur permukaan atau mesh padat?
+
+{{ui:inspector.surfaceTexture}} menukar bentuk menjadi mesh segi tiga padat melebihi had 4,000 segi tiga bagi {{ui:editor.tool.chamfer}} dan {{ui:editor.tool.fillet}}, manakala {{ui:editor.tool.simplify}} sehingga 4,000 segi tiga akan merosakkan alur atau corak halus. Sebaliknya, letakkan tekstur pada langkah terakhir: nyahkumpul, klik {{ui:inspector.surfaceRemove}} ([[Alt+X]]) untuk mendapatkan semula bentuk tepat yang licin, kumpulkannya dengan lubang, jalankan {{ui:editor.tool.chamfer}} atau {{ui:editor.tool.fillet}} pada bibir bukaan, kemudian gunakan {{ui:inspector.surfaceTexture}} semula pada penghujung (biarkan {{ui:inspector.surfaceInside}} dimatikan atau gunakan {{ui:inspector.surfaceFacesPick}} supaya hanya dinding luar mendapat corak). Pada mesh STL yang diimport, letakkan {{ui:shape.cylinder}} sebagai lubang selari dengan permukaan atas bukaan pada ketinggian chamfer, hidupkan {{ui:inspector.keepProportions}} di bawah {{ui:inspector.taper}}, jadikan {{ui:prop.topWidth}} lebih lebar daripada {{ui:prop.bottomWidth}} sebanyak dua kali saiz chamfer, dan kumpulkan untuk memotong serongan 45° terus ke dalam mesh.
+
+Lagi: [Tekstur permukaan](chapter:shapes#tekstur-permukaan) dan [Membuat chamfer dan fillet pada tepi](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Kumpulan, lubang dan saiz
 
 ### Mengapa lubang menjadi bujur apabila saya meregangkan kumpulan?
@@ -383,6 +389,24 @@ Lagi: [Menolak muka keluar atau ke dalam](chapter:select-and-arrange#pushing-a-f
 Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagian ke pusat itu ialah jejarinya. Melainkan anda menetapkan pangsi putaran, pusat tersebut ialah bahagian tengah Platform. Oleh itu, bahagian yang berada jauh dari tengah akan menghasilkan bulatan yang besar. Untuk gelang yang rapat, tetapkan {{ui:array.centerX}} dan {{ui:array.centerY}} dalam corak kepada kedudukan bahagian itu sendiri, atau klik satu muka bahagian tersebut dengan {{ui:editor.tool.rotationPivot}} sebelum membuka corak.
 
 Lagi: [Corak: baris dan bulatan](chapter:select-and-arrange#patterns-row-and-circle)
+
+### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?
+
+Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} dan {{ui:split.connectors.dovetail}}, pasak, bibir atau lidah sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk atau alur berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
+### Bagaimana saya membuat corong atau kon berongga?
+
+Ambil {{ui:shape.loft}} daripada pustaka bentuk (di bawah {{ui:library.section.vessels}}). Tetapkan kedua-dua kontur kepada {{ui:loft.round}}, beri bahagian bawah dan atas lebar dan panjang masing-masing (dua diameter anda), tetapkan ketinggian dan {{ui:prop.loftWall}}, contohnya 3 mm: badan menjadi tiub yang terbuka di kedua-dua hujung. {{ui:prop.loftTopWall}} memberi bahagian atas dinding sendiri, anjakan dan kecondongan bahagian atas mencondongkannya ke tepi, seperti untuk muncung tuang, dan {{ui:prop.loftSegments}} menentukan betapa bulatnya.
+
+Lagi: [Loft](chapter:threads-and-mechanics#loft)
+
+### Bagaimana saya menukar teks selepas membalutnya mengelilingi silinder?
+
+Membalut menjadikan teks sebagai jejaring: tetapan teksnya hilang dan ia tidak boleh disunting lagi. Buat asal pembalutan dengan {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ubah teks yang rata, dan balut semula dengan diameter yang sama; paparan sejarah boleh melihat lebih jauh ke belakang. Untuk selamat, gandakan teks rata sebelum membalut dan sembunyikan salinan itu: anda sentiasa boleh kembali kepadanya.
+
+Lagi: [Membalut mengelilingi silinder](chapter:shapes#membalut-mengelilingi-silinder)
 
 ## Pencetakan dan eksport
 

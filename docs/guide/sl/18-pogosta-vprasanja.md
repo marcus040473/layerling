@@ -16,7 +16,7 @@ Več: [Kje ležijo tvoji načrti](chapter:datoteke-in-shranjevanje#kje-lezijo-tv
 
 ### Mojih načrtov ni več. Kaj se je zgodilo?
 
-Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrnite ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}. Če so načrti izgubili vsebino, jih {{ui:dashboard.backupAll}} našteje pred varnostnim kopiranjem, mapa varnostnih kopij pa ostane, kakršna je, da starejša kopija, ki jih še vsebuje, ni prepisana.
+Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Chrome to naredi ob vsakem zaprtju vseh oken, tudi v nameščeni aplikaciji, če je nastavljen, da ob zaprtju izbriše podatke spletnih mest; to izklopiš v `chrome://settings/content/siteData`. Takrat se tudi tema in ostale nastavitve vrnejo na privzete. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrnite ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}. Če so načrti izgubili vsebino, jih {{ui:dashboard.backupAll}} našteje pred varnostnim kopiranjem, mapa varnostnih kopij pa ostane, kakršna je, da starejša kopija, ki jih še vsebuje, ni prepisana.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -308,6 +308,12 @@ Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa 
 
 Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-krog)
 
+### Kako posnamem ali zaokrožim odprtine na telesu s površinsko teksturo ali gosto mrežo?
+
+{{ui:inspector.surfaceTexture}} spremeni obliko v gosto trikotniško mrežo nad mejo 4.000 trikotnikov orodij {{ui:editor.tool.chamfer}} in {{ui:editor.tool.fillet}}, {{ui:editor.tool.simplify}} pod 4.000 trikotnikov pa bi uničil drobne utore ali vzorce. Teksturo zato nanesi šele na koncu: razdruži skupino, klikni {{ui:inspector.surfaceRemove}} ([[Alt+X]]), da dobiš gladko natančno obliko nazaj, združi jo z luknjami, uporabi {{ui:editor.tool.chamfer}} ali {{ui:editor.tool.fillet}} na robovih in šele na koncu znova nanesi {{ui:inspector.surfaceTexture}} (pusti {{ui:inspector.surfaceInside}} izklopljeno ali z {{ui:inspector.surfaceFacesPick}} izberi le zunanje stene). Pri uvoženi mreži STL postavi {{ui:shape.cylinder}} kot luknjo poravnano z vrhom odprtine in z višino posnetja, pod {{ui:inspector.taper}} vklopi {{ui:inspector.keepProportions}}, nastavi {{ui:prop.topWidth}} za dvakratnik posnetja širše od {{ui:prop.bottomWidth}} ter združi, da neposredno v mrežo vrežeš 45°-posnetje.
+
+Več: [Površinska tekstura](chapter:oblike#povrsinska-tekstura) in [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
+
 ## Skupine, luknje in mere
 
 ### Zakaj luknje postanejo ovalne, ko raztegnem skupino?
@@ -383,6 +389,24 @@ Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
 {{ui:editor.tool.hollow}} da stenam in dnu enako debelino. Telo najprej izdolbi, nato ga izberi in odpri {{ui:faceTool.title}} v skupini {{ui:editor.section.mirrorPattern}}, klikni na notranjo stran dna, izberi {{ui:faceTool.direction.out}}, pusti {{ui:faceTool.inset}} pri 0 in nastavi {{ui:faceTool.depth}} na dodatno debelino, na primer 2 mm za 4 mm debelo dno pod 2 mm debelimi stenami. Nato klikni {{ui:faceTool.apply}}. Zunanje mere ostanejo take, kot so.
 
 Več: [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
+
+### Kako izberem, katera polovica pri rezanju dobi čepe?
+
+Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} in {{ui:split.connectors.dovetail}} stojijo čepi, rob ali pero vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev ali utor pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza.
+
+Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
+
+### Kako naredim lijak ali votel stožec?
+
+Vzemi {{ui:shape.loft}} iz knjižnice oblik (v {{ui:library.section.vessels}}). Oba obrisa nastavi na {{ui:loft.round}}, dnu in vrhu daj vsakemu svojo širino in dolžino (tvoja dva premera), nastavi višino in {{ui:prop.loftWall}}, na primer 3 mm: telo postane cev, odprta na obeh koncih. {{ui:prop.loftTopWall}} da vrhu svojo steno, zamik in nagib vrha ga nagneta vstran, kot pri izlivu, {{ui:prop.loftSegments}} pa določa, kako okrogel bo.
+
+Več: [Prehod](chapter:navoji-in-mehanika#prehod)
+
+### Kako spremenim besedilo, potem ko sem ga ovil okoli valja?
+
+Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo in ga ni več mogoče urejati. Ovijanje razveljavite z {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), spremenite ploščato besedilo in ga znova ovijte z istim premerom; pogled zgodovine omogoča pogled še dlje nazaj. Za vsak primer pred ovijanjem podvojite ploščato besedilo in skrijte kopijo: tako se vedno lahko vrnete k njemu.
+
+Več: [Ovijanje okoli valja](chapter:oblike#ovijanje-okoli-valja)
 
 ## Tiskanje in izvoz
 

@@ -16,7 +16,7 @@ Więcej: [Gdzie mieszkają Twoje projekty](chapter:files-and-saving#gdzie-mieszk
 
 ### Moje projekty zniknęły. Co się stało?
 
-Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami. Jeśli karta projektu nadal jest, ale jego zawartość zniknęła, layerling nie otwiera go pustego, żeby nic go nie nadpisało; przywróć go przez {{ui:dashboard.restoreBackup}} lub {{ui:backups.title}}. Jeśli projekty straciły zawartość, {{ui:dashboard.backupAll}} wymienia je przed utworzeniem kopii, a folder kopii zapasowych zostaje bez zmian, aby starsza kopia, która je jeszcze zawiera, nie została nadpisana.
+Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Chrome robi to przy każdym zamknięciu wszystkich okien, także w zainstalowanej aplikacji, jeśli ma ustawione usuwanie danych witryn przy zamykaniu; wyłączysz to w `chrome://settings/content/siteData`. Wtedy motyw i pozostałe ustawienia również wracają do domyślnych. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami. Jeśli karta projektu nadal jest, ale jego zawartość zniknęła, layerling nie otwiera go pustego, żeby nic go nie nadpisało; przywróć go przez {{ui:dashboard.restoreBackup}} lub {{ui:backups.title}}. Jeśli projekty straciły zawartość, {{ui:dashboard.backupAll}} wymienia je przed utworzeniem kopii, a folder kopii zapasowych zostaje bez zmian, aby starsza kopia, która je jeszcze zawiera, nie została nadpisana.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -308,6 +308,12 @@ Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środ
 
 Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
 
+### Jak sfazować lub zaokrąglić otwory w bryle z teksturą powierzchni lub gęstą siatką?
+
+{{ui:inspector.surfaceTexture}} zamienia kształt w gęstą siatkę trójkątów powyżej limitu 4000 trójkątów narzędzi {{ui:editor.tool.chamfer}} i {{ui:editor.tool.fillet}}, a uproszczenie przez {{ui:editor.tool.simplify}} do 4000 trójkątów zniszczyłoby drobne rowki lub wzory. Nałóż teksturę dopiero na końcu: rozgrupuj, kliknij {{ui:inspector.surfaceRemove}} ([[Alt+X]]), aby odzyskać gładką dokładną bryłę, zgrupuj ją z otworami, użyj {{ui:editor.tool.chamfer}} lub {{ui:editor.tool.fillet}} na krawędziach i dopiero na sam koniec ponownie zastosuj {{ui:inspector.surfaceTexture}} (zostaw {{ui:inspector.surfaceInside}} wyłączone lub przez {{ui:inspector.surfaceFacesPick}} wskaż tylko ścianki zewnętrzne). Na zaimportowanej siatce STL ustaw {{ui:shape.cylinder}} jako otwór równo z górą otworu o wysokości fazy, pod {{ui:inspector.taper}} włącz {{ui:inspector.keepProportions}}, ustaw {{ui:prop.topWidth}} większe od {{ui:prop.bottomWidth}} o podwójną fazę i zgrupuj, aby wyciąć fazę 45° bezpośrednio w siatce.
+
+Więcej: [Tekstura powierzchni](chapter:shapes#tekstura-powierzchni) i [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazowanie-i-zaokraglanie-krawedzi)
+
 ## Grupy, otwory i wymiary
 
 ### Dlaczego otwory robią się owalne, gdy rozciągam grupę?
@@ -383,6 +389,24 @@ Więcej: [Równe odstępy](chapter:select-and-arrange#rowne-odstepy)
 {{ui:editor.tool.hollow}} nadaje ścianom i dnu tę samą grubość. Najpierw wydrąż bryłę, potem zaznacz ją i otwórz {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}}, kliknij wnętrze dna, wybierz {{ui:faceTool.direction.out}}, zostaw {{ui:faceTool.inset}} na 0 i ustaw {{ui:faceTool.depth}} na dodatkową grubość, na przykład 2 mm dla dna o grubości 4 mm pod ściankami o grubości 2 mm. Potem kliknij {{ui:faceTool.apply}}. Wymiary zewnętrzne pozostają bez zmian.
 
 Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
+
+### Jak wybrać, która połowa po podziale dostanie kołki?
+
+Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} i {{ui:split.connectors.dovetail}} kołki, kołnierz lub pióro zawsze znajdują się na połowie za strzałką płaszczyzny cięcia (połowie minus), a otwory, wycięcie lub wpust w połowie, na którą wskazuje strzałka (połowie plus). Kliknij {{ui:split.swapSides}} w oknie {{ui:split.title}}, aby obrócić płaszczyznę o 180° w miejscu — połowy zamienią się rolami bez przesuwania cięcia.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
+### Jak zrobić lejek lub pusty stożek?
+
+Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}}). Ustaw oba kontury na {{ui:loft.round}}, nadaj dołowi i górze własną szerokość i długość (twoje dwie średnice), ustaw wysokość i {{ui:prop.loftWall}}, na przykład 3 mm: bryła stanie się rurą otwartą z obu stron. {{ui:prop.loftTopWall}} nadaje górze własną ściankę, przesunięcie i pochylenie góry odchylają ją na bok, jak przy dzióbku do nalewania, a {{ui:prop.loftSegments}} określa, jak okrągły będzie kształt.
+
+Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
+
+### Jak zmienić tekst po owinięciu go wokół walca?
+
+Owijanie zamienia tekst w siatkę: jego ustawienia tekstu znikają i nie można go już edytować. Cofnij owijanie przyciskiem {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), zmień płaski tekst i owiń go ponownie z tą samą średnicą; widok historii pozwala sięgnąć dalej wstecz. Dla pewności zduplikuj płaski tekst przed owinięciem i ukryj kopię: zawsze będzie można do niego wrócić.
+
+Więcej: [Owijanie wokół walca](chapter:shapes#owijanie-wokol-walca)
 
 ## Druk i eksport
 

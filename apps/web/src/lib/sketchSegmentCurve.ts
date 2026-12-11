@@ -13,6 +13,21 @@ export function isSegmentCurved(profile: SketchProfile, segment: SketchSegment) 
 }
 
 /**
+ * Sides drawn with the Smooth Curve tool have their handles laid anew whenever another smooth curve is added or a
+ * neighbour point is deleted, which would undo a split or flip at these points; they keep their shape but become
+ * plain curves, as when points are split (Antigravity rounds 1 and 2). Sides whose two ends are both locked stay,
+ * a locked outline does not change.
+ */
+function withoutSmoothSidesAt(profile: SketchProfile, pointIds: ReadonlySet<string>) {
+  if (!pointIds.size) return;
+  const locked = new Set(profile.points.filter((point) => point.locked).map((point) => point.id));
+  profile.segments = profile.segments.map((entry) =>
+    entry.kind === "smooth" && (pointIds.has(entry.startId) || pointIds.has(entry.endId)) && !(locked.has(entry.startId) && locked.has(entry.endId))
+      ? { ...entry, kind: "bezier" as const }
+      : entry);
+}
+
+/**
  * Bends a straight side into a curve, by a quarter of its length. It bows away from the sides it is joined
  * to, so a side that cuts a corner off rounds that corner instead of bending against it (Discussion #1782).
  * Where the neighbours do not say (none, or one on each side), it bows away from the middle of a closed
@@ -75,6 +90,51 @@ export function curveSketchSegment(profile: SketchProfile, segmentId: string, bu
     const inLine = Math.abs(inX * outZ - inZ * outX) <= 1e-6 * Math.max(1, Math.hypot(inX, inZ) * Math.hypot(outX, outZ)) && inX * outX + inZ * outZ <= 0;
     if (!inLine) point.mode = "split";
   }
+  // The two handles just laid belong to this curve whatever the points were before.
+  withoutSmoothSidesAt(next, new Set([from.id, to.id]));
+  return next;
+}
+
+/**
+ * Lays a curved side's bow on the other side of the line between its ends (Discussion #2566): both handles are
+ * mirrored across that line, so the shape stays the same, turned over. A smooth end point whose other handle
+ * stays where it is becomes a split corner, as when a curve is first laid. Null when the side is not curved.
+ */
+export function flipSketchSegmentCurve(profile: SketchProfile, segmentId: string): SketchProfile | null {
+  const next = cloneSketchProfile(profile);
+  const segment = next.segments.find((entry) => entry.id === segmentId);
+  if (!segment || !isSegmentCurved(next, segment)) return null;
+  const start = next.points.find((point) => point.id === segment.startId);
+  const end = next.points.find((point) => point.id === segment.endId);
+  if (!start?.handleOut || !end?.handleIn || start.id === end.id) return null;
+  const dx = end.x - start.x;
+  const dz = end.z - start.z;
+  const length = Math.hypot(dx, dz);
+  if (length < 1e-6) return null;
+  const ux = dx / length;
+  const uz = dz / length;
+  // A handle that lies on the line between the ends mirrors onto itself: with both there, nothing would change.
+  const offChord = (handle: { x: number; z: number }) => Math.abs((handle.x - start.x) * uz - (handle.z - start.z) * ux) > 1e-9;
+  if (!offChord(start.handleOut) && !offChord(end.handleIn)) return null;
+  const mirror = (handle: { x: number; z: number }) => {
+    const vx = handle.x - start.x;
+    const vz = handle.z - start.z;
+    const along = vx * ux + vz * uz;
+    return { x: start.x + 2 * along * ux - vx, z: start.z + 2 * along * uz - vz };
+  };
+  start.handleOut = mirror(start.handleOut);
+  end.handleIn = mirror(end.handleIn);
+  // A smooth point keeps its two handles in one line; the one that was turned over may no longer lie in it.
+  for (const point of [start, end]) {
+    if (point.mode !== "smooth" || !point.handleIn || !point.handleOut) continue;
+    const inX = point.handleIn.x - point.x;
+    const inZ = point.handleIn.z - point.z;
+    const outX = point.handleOut.x - point.x;
+    const outZ = point.handleOut.z - point.z;
+    const inLine = Math.abs(inX * outZ - inZ * outX) <= 1e-6 * Math.max(1, Math.hypot(inX, inZ) * Math.hypot(outX, outZ)) && inX * outX + inZ * outZ <= 0;
+    if (!inLine) point.mode = "split";
+  }
+  withoutSmoothSidesAt(next, new Set([start.id, end.id]));
   return next;
 }
 

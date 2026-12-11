@@ -16,7 +16,7 @@ Mehr dazu: [Wo deine Entwürfe liegen](chapter:dateien-und-speichern#wo-deine-en
 
 ### Meine Entwürfe sind weg. Was ist passiert?
 
-Entwürfe liegen in einem Browser auf einem Rechner. Sie sind weg, wenn die Daten des Browsers für die Seite gelöscht wurden, und in einem anderen Browser oder auf einem anderen Rechner erscheinen sie nicht. Safari auf Mac, iPhone und iPad löscht die Daten einer Seite nach sieben Tagen ohne Besuch, außer layerling ist als App installiert. Hast du eine Sicherung, holt {{ui:dashboard.restoreBackup}} auf der Startseite die Entwürfe zurück, mit Ordnern und Bildern. Steht die Karte eines Entwurfs noch da, sein Inhalt aber fehlt, öffnet layerling ihn nicht leer, damit nichts darübergespeichert wird; hol ihn mit {{ui:dashboard.restoreBackup}} oder {{ui:backups.title}} zurück. Haben Entwürfe ihren Inhalt verloren, nennt {{ui:dashboard.backupAll}} sie vor dem Sichern, und der Sicherungsordner bleibt, wie er ist, damit eine ältere Sicherung, die sie noch enthält, nicht überschrieben wird.
+Entwürfe liegen in einem Browser auf einem Rechner. Sie sind weg, wenn die Daten des Browsers für die Seite gelöscht wurden, und in einem anderen Browser oder auf einem anderen Rechner erscheinen sie nicht. Chrome tut das bei jedem Schließen aller Fenster, auch in der installierten App, wenn es Websitedaten beim Schließen löschen soll; das lässt sich unter `chrome://settings/content/siteData` abschalten. Dann springen auch das Farbschema und die übrigen Einstellungen auf ihre Vorgaben zurück. Safari auf Mac, iPhone und iPad löscht die Daten einer Seite nach sieben Tagen ohne Besuch, außer layerling ist als App installiert. Hast du eine Sicherung, holt {{ui:dashboard.restoreBackup}} auf der Startseite die Entwürfe zurück, mit Ordnern und Bildern. Steht die Karte eines Entwurfs noch da, sein Inhalt aber fehlt, öffnet layerling ihn nicht leer, damit nichts darübergespeichert wird; hol ihn mit {{ui:dashboard.restoreBackup}} oder {{ui:backups.title}} zurück. Haben Entwürfe ihren Inhalt verloren, nennt {{ui:dashboard.backupAll}} sie vor dem Sichern, und der Sicherungsordner bleibt, wie er ist, damit eine ältere Sicherung, die sie noch enthält, nicht überschrieben wird.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -302,6 +302,12 @@ STL, OBJ und 3MF bringen nur Dreiecke mit, und die Kantenwerkzeuge arbeiten an N
 
 Mehr dazu: [Ein importiertes Netz exakt machen](chapter:dateien-und-speichern#ein-importiertes-netz-exakt-machen)
 
+### Wie fase oder runde ich Öffnungen an einem Körper mit Oberfläche oder dichtem Netz?
+
+{{ui:inspector.surfaceTexture}} verwandelt eine Form in ein dichtes Dreiecksnetz oberhalb der 4.000-Dreiecke-Grenze von {{ui:editor.tool.chamfer}} und {{ui:editor.tool.fillet}}, und {{ui:editor.tool.simplify}} bis unter 4.000 Dreiecke würde feine Rillen oder Muster zerstören. Bringe die Oberfläche stattdessen ganz zum Schluss auf: Gruppierung aufheben, mit {{ui:inspector.surfaceRemove}} ([[Alt+X]]) die glatte exakte Form zurückholen, sie mit den Aussparungen gruppieren, die Ränder mit {{ui:editor.tool.chamfer}} oder {{ui:editor.tool.fillet}} bearbeiten und erst am Ende {{ui:inspector.surfaceTexture}} wieder aufbringen ({{ui:inspector.surfaceInside}} auslassen oder mit {{ui:inspector.surfaceFacesPick}} nur die Außenwände wählen). Bei einem importierten STL-Netz setzt du einen {{ui:shape.cylinder}} als Aussparung bündig in die Öffnung, gibst ihm die Fasenhöhe, schaltest unter {{ui:inspector.taper}} {{ui:inspector.keepProportions}} ein, machst {{ui:prop.topWidth}} um die doppelte Fase größer als {{ui:prop.bottomWidth}} und gruppierst – das schneidet eine saubere 45°-Fase direkt ins Netz.
+
+Mehr dazu: [Eine Oberfläche aufbringen](chapter:formen#eine-oberflaeche-aufbringen) und [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
+
 ## Gruppen, Löcher und Maße
 
 ### Warum werden Löcher oval, wenn ich eine Gruppe in die Länge ziehe?
@@ -383,6 +389,24 @@ Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anord
 Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils zu diesem Mittelpunkt ist der Radius. Ohne gesetzten Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits der Mitte bekommt also einen weiten Kreis. Für einen engen Ring setze {{ui:array.centerX}} und {{ui:array.centerY}} im Muster auf die eigene Position des Teils, oder klicke vor dem Öffnen des Musters mit {{ui:editor.tool.rotationPivot}} eine Fläche des Teils an.
 
 Mehr dazu: [Muster: Reihe und Kreis](chapter:auswaehlen-und-anordnen#muster-reihe-und-kreis)
+
+### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?
+
+Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} und {{ui:split.connectors.dovetail}} sitzen Zapfen, Kragen oder Feder immer auf der Hälfte hinter dem Pfeil der Schnittebene (der Minus-Hälfte), und Löcher, Aussparung oder Nut in der Hälfte, auf die der Pfeil zeigt (der Plus-Hälfte). Klicke im Fenster {{ui:split.title}} auf {{ui:split.swapSides}}, um die Ebene an Ort und Stelle um 180° zu drehen – die Hälften tauschen die Rollen, ohne dass der Schnitt sich verschiebt.
+
+Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
+
+### Wie baue ich einen Trichter oder einen hohlen Kegel?
+
+Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.vessels}}). Stelle beide Umrisse auf {{ui:loft.round}}, gib Unter- und Oberseite je eine eigene Breite und Länge (deine beiden Durchmesser), stelle die Höhe und eine {{ui:prop.loftWall}} ein, etwa 3 mm: Der Körper wird zu einem Rohr, das an beiden Enden offen ist. {{ui:prop.loftTopWall}} gibt der Oberseite eine eigene Wand, Versatz und Neigung der Oberseite lehnen sie zur Seite, etwa für einen Gießschnabel, und {{ui:prop.loftSegments}} bestimmt, wie rund er wird.
+
+Mehr dazu: [Übergang](chapter:gewinde-und-mechanik#uebergang)
+
+### Wie ändere ich einen Text, nachdem ich ihn um einen Zylinder gewickelt habe?
+
+Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach weg, und er lässt sich nicht mehr bearbeiten. Mach das Wickeln mit {{ui:editor.tool.undo}} ([[Strg]]+[[Z]]) rückgängig, ändere den flachen Text und wickle ihn mit demselben Durchmesser erneut; weiter zurück führt die Verlaufsansicht. Zur Sicherheit: Dupliziere den flachen Text vor dem Wickeln und blende die Kopie aus, dann kommst du jederzeit zu ihm zurück.
+
+Mehr dazu: [Um einen Zylinder wickeln](chapter:formen#um-einen-zylinder-wickeln)
 
 ## Drucken und Export
 

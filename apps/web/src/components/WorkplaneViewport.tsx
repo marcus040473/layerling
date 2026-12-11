@@ -13,6 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { boxEdgeTargets, objectSnapOffset, shiftSnapBox, wallLines, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { dragReach } from "@/lib/dragReach";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { useViewBars } from "@/lib/viewBars";
 import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, getSectionBounds, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetAtEnd, sectionOffsetInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { projectSectionPoint, type SectionBody, type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
@@ -69,7 +70,7 @@ import { highestTapeIdNumber, readTape, readTapeWholeEdges, savedTape, writeTape
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { fitCameraDepthRange, frameBounds, frameObjects, panCameraTo, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { cameraSideOfPlane, disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
@@ -120,7 +121,7 @@ import { boxSnapSpots, measurementMiddle, nearestReferenceOnScreen, pivotReferen
 import { type PivotPoint } from "@/lib/rotationPivot";
 import { pivotSnapCentre } from "@/lib/pivotSnap";
 import { overhangDownwardLimit } from "@/lib/overhangLimits";
-import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees } from "@/lib/geometryRotation";
+import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees, typedTurnBase, typedTurnChange } from "@/lib/geometryRotation";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { type CadFacePick } from "@/lib/cadFacePick";
 import { disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
@@ -151,6 +152,8 @@ import { endGridfinityDividerDrag, GridfinityDividersOverlay, syncGridfinityDivi
 import { ClearanceMarkOverlay, clearanceFocusBox, syncClearanceMarkOverlay, type ClearanceMark, type ClearanceMarkOverlayState } from "./workplane/ClearanceMarkOverlay";
 import { clipThinWallOverlay, syncThinWallOverlay, type PrintCheckView } from "./workplane/ThinWallOverlay";
 import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type LayerView } from "./workplane/LayerViewOverlay";
+import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
+import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
@@ -2150,6 +2153,8 @@ export function WorkplaneViewport({
   onSectionContours,
   onSectionBodies,
 }: WorkplaneViewportProps) {
+  // The cylinder the wrap card shows while it is open (Discussion #2580).
+  const [cylinderWrapPreview, setCylinderWrapPreview] = useState<CylinderWrapPreview | null>(null);
   const [snapOpen, setSnapOpen] = useState(false);
   // The snap menu a short middle click opens at the pointer (Discussion #1439).
   const [snapMenuAt, setSnapMenuAt] = useState<{ x: number; y: number } | null>(null);
@@ -4382,6 +4387,9 @@ export function WorkplaneViewport({
       ];
       const hidden = helpers.filter((object): object is THREE.Object3D => Boolean(object?.visible));
       hidden.forEach((object) => { object.visible = false; });
+      // Helpers drawn straight into the scene (the wrap card's cylinder, the previews) are on the helper layer.
+      const helpersWereOn = state.camera.layers.isEnabled(RENDER_LAYER_HELPERS);
+      state.camera.layers.disable(RENDER_LAYER_HELPERS);
       const background = state.scene.background;
       const clearColor = state.renderer.getClearColor(new THREE.Color());
       const clearAlpha = state.renderer.getClearAlpha();
@@ -4428,6 +4436,7 @@ export function WorkplaneViewport({
         state.scene.background = background;
         state.renderer.setClearColor(clearColor, clearAlpha);
         hidden.forEach((object) => { object.visible = true; });
+        if (helpersWereOn) state.camera.layers.enable(RENDER_LAYER_HELPERS);
         state.needsRender = true;
       }
     };
@@ -4574,6 +4583,8 @@ export function WorkplaneViewport({
       // which React runs after this one: by then threeRef was empty and they did nothing.
       syncThinWallOverlay(state, null);
       syncMoldPreviewOverlay(state, null);
+      syncCylinderWrapPreviewOverlay(state, null);
+      syncCurvedTextCircleOverlay(state, null);
       syncLidPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
       disposeCutPreviewResources(state.renderer);
@@ -4597,7 +4608,17 @@ export function WorkplaneViewport({
     };
   }, []);
 
-  const emptyPressRef = useViewportDoubleClick({ threeRef, hostRef, shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, drawnWorkplane, onEditSketch, onOpenGroup });
+  // While a tool takes clicks on bodies, its double click (closing the magnet lasso) is its own.
+  const toolBlocksDoubleClick = () => Boolean(
+    paintPickRef.current || surfaceRegionDrawingRef.current || modifierActiveRef.current || cadFacePickRef.current
+    || layFlatPickModeRef.current || mateFacePickRef.current || matePointPickRef.current || splitActiveRef.current
+    || tapeModeRef.current || protractorOpenRef.current || cornerRulerModeRef.current || noteModeRef.current || imageCalibrationIdRef.current
+    // Deleting or moving tape points, measuring in the section, picking mould openings, placing a workplane or the
+    // face for a sketch, and carrying a new shape: their clicks are theirs too (round 35).
+    || tapeDeleteModeRef.current || tapeMoveModeRef.current || sectionMeasureModeRef.current || moldPreviewRef.current?.openingPick
+    || workplaneModeRef.current || faceSketchPickRef.current || cruiseAssetRef.current || carryIdsRef.current?.length,
+  );
+  const emptyPressRef = useViewportDoubleClick({ threeRef, hostRef, shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, toolBlocksDoubleClick, drawnWorkplane, onEditSketch, onOpenGroup });
 
   useEffect(() => {
     // Each design opens in the projection the app preference asks for. The
@@ -4673,7 +4694,7 @@ export function WorkplaneViewport({
         new THREE.Vector3(reach.maxX, 0, reach.maxZ),
       );
       constrainCamera(state, workspace);
-      frameBounds(state, bounds);
+      frameBoundsToView(state, bounds);
       constrainCamera(state, workspace);
       syncViewCube(state, viewCubeRef.current);
       state.needsRender = true;
@@ -4938,7 +4959,10 @@ export function WorkplaneViewport({
     carriedOntoFace(start, ids, target, ids[0], target.sunk).forEach((patch, id) => {
       const shape = start.find((entry) => entry.id === id);
       const object = findShapeObject(state, id);
-      if (shape && object) updateShapeObjectTransform(object, { ...shape, ...patch });
+      if (shape && object) {
+        updateShapeObjectTransform(object, { ...shape, ...patch });
+        followCurvedTextCircleObject(state, id, object);
+      }
     });
     state.needsRender = true;
   }, [cruiseTarget]);
@@ -4970,7 +4994,10 @@ export function WorkplaneViewport({
       carryIds.forEach((id) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
         const object = findShapeObject(state, id);
-        if (shape && object) updateShapeObjectTransform(object, shape);
+        if (shape && object) {
+          updateShapeObjectTransform(object, shape);
+          followCurvedTextCircleObject(state, id, object);
+        }
       });
       state.needsRender = true;
     };
@@ -7015,7 +7042,7 @@ export function WorkplaneViewport({
     const axis = rotationAxisForHandle(handleKey);
     const shape = selectedIdsRef.current.length === 1 ? shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]) : null;
     // About an axis of the plate a body has no angle of its own: the field starts at 0 and turns it by what is typed.
-    const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? rotationValueForAxis(shape, axis) : 0;
+    const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? typedTurnBase(shape, axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0;
     setPinnedMeasureKey(handleKey);
     setActiveRotationWheel(true);
     setRotationWheelAxis(axis);
@@ -7053,6 +7080,19 @@ export function WorkplaneViewport({
           const centre = pivot ?? (turned.length > 1 ? plate.center : null);
           if (value !== 0) onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, centre), bakeTransform: true });
           return;
+        }
+        if (shape && turned.length === 1) {
+          // A typed angle turns about the same axis as a drag of the arrow (the frame's own axis, #2579): the
+          // Euler field alone turns about the world axis, which differs for a body already turned about another one.
+          const frame = selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
+          if (frame) {
+            const change = typedTurnChange(value, typedTurnBase(shape, edit.axis, placementWorkplaneIsBase(placementWorkplaneRef.current)));
+            if (change !== 0) {
+              const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, frame), THREE.MathUtils.degToRad(change));
+              onUpdateShape(id, { ...(pivot ? rotatedGeometryShapePatch(shape, delta, pivot) : rotationPatchFromQuaternion(delta.multiply(quaternionForShape(shape)))), bakeTransform: true });
+            }
+            return;
+          }
         }
         if (!pivot || !shape) {
           onUpdateShape(id, { ...rotationPatch, bakeTransform: true });
@@ -7150,6 +7190,16 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncMoldPreviewOverlay(state, moldPreview);
   }, [moldPreview]);
+  // The circle of a selected curved text (Discussion #2585).
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncCurvedTextCircleOverlay(state, showsCurvedTextCircle(selectedShape) ? selectedShape : null);
+  }, [selectedShape]);
+  // The wrap card's cylinder while the card is open.
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncCylinderWrapPreviewOverlay(state, cylinderWrapPreview);
+  }, [cylinderWrapPreview]);
   // The lid tool's live preview while its panel is open.
   useEffect(() => {
     const state = threeRef.current;
@@ -9408,7 +9458,10 @@ export function WorkplaneViewport({
         item.nextZ = item.startZ;
         item.nextElevation = item.startElevation;
         if (item.visual && item.hadPreviewSimplified) setComplexEdgeVisibility(item.visual, true);
-        if (state) applyDragItemPreview(state, item);
+        if (state) {
+          applyDragItemPreview(state, item);
+          followCurvedTextCircleOverlay(state, item.id, { x: 0, y: 0, z: 0 });
+        }
       });
       dragRef.current = null;
       setSegmentPaused(false);
@@ -9508,10 +9561,16 @@ export function WorkplaneViewport({
         if (state) {
           state.controls.enabled = true;
           // Three points that span a few pixels make a shape; a click without a drag paints nothing.
-          const xs = lasso.points.map(([x]) => x);
-          const ys = lasso.points.map(([, y]) => y);
+          // Spans by a loop, not by spreading every point into Math.max (that throws past some 125,000 points; round 35).
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (const [x, y] of lasso.points) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
           // A cancelled press paints nothing, as for the brush (Antigravity, round 28).
-          if (event.type !== "pointercancel" && lasso.points.length >= 3 && Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) > 6) {
+          if (event.type !== "pointercancel" && lasso.points.length >= 3 && maxX - minX + maxY - minY > 6) {
             // A lasso of the paint tool is smoothed as its panel says; a surface texture's region is laid as drawn.
             const smooth = !lasso.region ? paintPickRef.current?.smooth ?? 0 : 0;
             const drawn = paintLassoInView(state, smooth ? smoothOutline(lasso.points, smooth, true) : lasso.points);
@@ -11651,6 +11710,8 @@ export function WorkplaneViewport({
           onAlignFrameToFace={onAlignFrameToFace}
           alignFrameActive={alignFrameActive}
           onWrapAroundCylinder={onWrapAroundCylinder}
+          onWrapPreview={setCylinderWrapPreview}
+          wrapBodyShape={selectedShape}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}
           surfaceTextureOpen={surfaceTextureOpen}
@@ -11786,43 +11847,61 @@ export function WorkplaneViewport({
         />
       ) : null}
 
-      {tapeClearPending ? (
-        <section
-          className="dashboard-confirm-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="clear-tape-title"
-          onKeyDown={(event) => {
-            // No key reaches the editor behind the question; Escape only closes the question, not the tape measure.
-            event.stopPropagation();
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            setTapeClearPending(false);
-          }}
-        >
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="clear-tape-title">{t("confirm.clearTapeTitle")}</strong>
-              <button type="button" aria-label={t("confirm.clearTapeCancel")} onClick={() => setTapeClearPending(false)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{t("confirm.clearTapeBody")}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" autoFocus onClick={() => setTapeClearPending(false)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-delete" type="button" onClick={confirmClearTape}>
-                {t("confirm.delete")}
-              </button>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {tapeClearPending ? <ClearTapeQuestion onCancel={() => setTapeClearPending(false)} onConfirm={confirmClearTape} /> : null}
       {touchMultiSelectAvailable ? (
         <TouchMultiSelectButton active={touchMultiSelectActive} onToggle={toggleTouchMultiSelect} />
       ) : null}
     </main>
+  );
+}
+
+/**
+ * Asked before all tape measurements are cleared. Mounted only while asked: it moves by its title bar like the other
+ * windows, keeps Tab inside, and Escape cancels also after a click on the dimmed page round it, without reaching the
+ * tape measure or the selection behind it (round 35).
+ */
+function ClearTapeQuestion({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+  const movable = useMovablePanel<HTMLDivElement>("layerling.editor.clearTapePosition");
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalDialog(dialogRef, { onEscape: onCancel, ownEscapeInside: true });
+  return (
+    <section
+      ref={dialogRef}
+      className="dashboard-confirm-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="clear-tape-title"
+      onKeyDown={(event) => {
+        // No key reaches the editor behind the question; Escape only closes the question, not the tape measure.
+        event.stopPropagation();
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        onCancel();
+      }}
+    >
+      <div
+        ref={movable.panelRef}
+        className={`dashboard-confirm-dialog ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
+        style={movable.style}
+        tabIndex={-1}
+      >
+        <header className="movable" title={t("panel.moveHint")} {...movable.handleProps}>
+          <strong id="clear-tape-title">{t("confirm.clearTapeTitle")}</strong>
+          <button type="button" aria-label={t("confirm.clearTapeCancel")} onClick={onCancel}>
+            <X size={18} />
+          </button>
+        </header>
+        <p>{t("confirm.clearTapeBody")}</p>
+        <div className="dashboard-confirm-actions">
+          <button className="dashboard-confirm-cancel" type="button" autoFocus onClick={onCancel}>
+            {t("confirm.cancel")}
+          </button>
+          <button className="dashboard-confirm-delete" type="button" onClick={onConfirm}>
+            {t("confirm.delete")}
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -12043,6 +12122,8 @@ function updateSelectedGroundFootprintPreviews(state: ThreeState, drag: DragStat
     if (child.name === "SelectedGroundFootprint" && typeof id === "string" && !footprints.has(id)) footprints.set(id, child);
   });
   drag.items.forEach((item) => {
+    // The circle of a selected curved text goes along (Discussion #2585).
+    followCurvedTextCircleOverlay(state, item.id, { x: item.nextX - item.startX, y: item.nextElevation - item.startElevation, z: item.nextZ - item.startZ });
     const footprint = footprints.get(item.id);
     if (!footprint) {
       return;

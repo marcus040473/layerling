@@ -16,7 +16,7 @@ Per saperne di più: [Dove si trovano i progetti](chapter:files-and-saving#dove-
 
 ### I miei progetti sono spariti. Che cosa è successo?
 
-I progetti si trovano in un solo browser su un solo computer. Spariscono se sono stati cancellati i dati che il browser conservava per la pagina, e non compaiono in un altro browser o su un altro computer. Safari su Mac, iPhone e iPad elimina i dati di una pagina dopo sette giorni senza visite, a meno che layerling non sia installato come app. Se hai un backup, {{ui:dashboard.restoreBackup}} nella pagina iniziale riporta i progetti, con le loro cartelle e immagini. Se la scheda di un progetto c'è ancora ma il suo contenuto è sparito, layerling non lo apre vuoto, così sopra non viene salvato nulla; recuperalo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Se dei progetti hanno perso il contenuto, {{ui:dashboard.backupAll}} li elenca prima del backup, e la cartella dei backup resta com'è, così un backup più vecchio che li contiene ancora non viene sovrascritto.
+I progetti si trovano in un solo browser su un solo computer. Spariscono se sono stati cancellati i dati che il browser conservava per la pagina, e non compaiono in un altro browser o su un altro computer. Chrome lo fa ogni volta che si chiudono tutte le sue finestre, app installata compresa, se è impostato per eliminare i dati dei siti alla chiusura; disattivalo in `chrome://settings/content/siteData`. Allora anche il tema e le altre impostazioni tornano ai valori predefiniti. Safari su Mac, iPhone e iPad elimina i dati di una pagina dopo sette giorni senza visite, a meno che layerling non sia installato come app. Se hai un backup, {{ui:dashboard.restoreBackup}} nella pagina iniziale riporta i progetti, con le loro cartelle e immagini. Se la scheda di un progetto c'è ancora ma il suo contenuto è sparito, layerling non lo apre vuoto, così sopra non viene salvato nulla; recuperalo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Se dei progetti hanno perso il contenuto, {{ui:dashboard.backupAll}} li elenca prima del backup, e la cartella dei backup resta com'è, così un backup più vecchio che li contiene ancora non viene sovrascritto.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -308,6 +308,12 @@ Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo
 
 Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
 
+### Come posso smussare o arrotondare le aperture su un corpo con texture di superficie o una mesh fitta?
+
+{{ui:inspector.surfaceTexture}} trasforma una forma in una mesh fitta oltre il limite di 4.000 triangoli di {{ui:editor.tool.chamfer}} e {{ui:editor.tool.fillet}}, e ridurla a 4.000 triangoli con {{ui:editor.tool.simplify}} rovinerebbe scanalature o motivi sottili. Applica invece la texture per ultima: separa il gruppo, fai clic su {{ui:inspector.surfaceRemove}} ([[Alt+X]]) per riavere la forma esatta liscia, raggruppala con i fori, usa {{ui:editor.tool.chamfer}} o {{ui:editor.tool.fillet}} sui bordi e riapplica {{ui:inspector.surfaceTexture}} alla fine (lascia {{ui:inspector.surfaceInside}} disattivato o usa {{ui:inspector.surfaceFacesPick}} per applicare il motivo solo alle pareti esterne). Su una mesh STL importata, posiziona un {{ui:shape.cylinder}} come foro a filo dell'apertura con altezza pari allo smusso, attiva {{ui:inspector.keepProportions}} sotto {{ui:inspector.taper}}, imposta {{ui:prop.topWidth}} più largo di {{ui:prop.bottomWidth}} del doppio dello smusso e raggruppa per tagliare uno smusso a 45° direttamente nella mesh.
+
+Per saperne di più: [Una texture di superficie](chapter:shapes#una-texture-di-superficie) e [Smussare e raccordare gli spigoli](chapter:edges-and-hollowing#smussare-e-raccordare-gli-spigoli)
+
 ## Gruppi, fori e misure
 
 ### Perché i fori diventano ovali quando allungo un gruppo?
@@ -383,6 +389,24 @@ Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-u
 {{ui:editor.tool.hollow}} dà alle pareti e al fondo lo stesso spessore. Svuota prima il corpo, poi selezionalo e apri {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}}, fai clic sull’interno del fondo, scegli {{ui:faceTool.direction.out}}, lascia {{ui:faceTool.inset}} a 0 e imposta {{ui:faceTool.depth}} sullo spessore aggiuntivo, per esempio 2 mm per un fondo di 4 mm sotto pareti di 2 mm. Poi fai clic su {{ui:faceTool.apply}}. Le dimensioni esterne restano quelle che sono.
 
 Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
+
+### Come scelgo quale metà di una divisione riceve i perni?
+
+Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, perni, battuta o linguetta stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso o scanalatura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio.
+
+Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
+
+### Come faccio un imbuto o un cono cavo?
+
+Prendi {{ui:shape.loft}} dalla libreria delle forme (in {{ui:library.section.vessels}}). Imposta entrambi i contorni su {{ui:loft.round}}, dai alla base e alla parte superiore una larghezza e una lunghezza proprie (i tuoi due diametri), imposta l'altezza e uno {{ui:prop.loftWall}}, per esempio 3 mm: il corpo diventa un tubo aperto alle due estremità. {{ui:prop.loftTopWall}} dà alla parte superiore una parete propria, lo spostamento e l'inclinazione della parte superiore la piegano di lato, come per un beccuccio, e {{ui:prop.loftSegments}} regola quanto è tondo.
+
+Per saperne di più: [Raccordo tra profili](chapter:threads-and-mechanics#raccordo-tra-profili)
+
+### Come cambio un testo dopo averlo avvolto attorno a un cilindro?
+
+L’avvolgimento trasforma il testo in una mesh: le sue impostazioni di testo scompaiono e non si può più modificare. Annulla l’avvolgimento con {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), cambia il testo piatto e avvolgilo di nuovo con lo stesso diametro; la vista cronologia permette di guardare più indietro. Per sicurezza, duplica il testo piatto prima di avvolgere e nascondi la copia: potrai sempre tornarci.
+
+Per saperne di più: [Avvolgere una forma attorno a un cilindro](chapter:shapes#avvolgere-una-forma-attorno-a-un-cilindro)
 
 ## Stampa ed esportazione
 

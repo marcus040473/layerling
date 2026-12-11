@@ -58,6 +58,9 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     sketchRevolve: undefined,
     sketchPose: undefined,
     surfaceTexture: undefined,
+    // A mesh is no texture mask (offersSurfaceTextureMask): the flag would stay on it unseen (Antigravity round 35).
+    surfaceTextureMask: undefined,
+    keepShapeZone: undefined,
     surfaceTextureLayers: undefined,
   });
 }

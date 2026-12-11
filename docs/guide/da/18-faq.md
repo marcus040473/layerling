@@ -16,7 +16,7 @@ Mere: [Hvor dine designs bor](chapter:files-and-saving#hvor-dine-designs-bor)
 
 ### Mine designs er væk. Hvad er der sket?
 
-Designs ligger i én browser på én computer. De er væk, hvis browserens data for siden er blevet slettet, og de vises ikke i en anden browser eller på en anden computer. Safari på Mac, iPhone og iPad sletter en sides data efter syv dage uden besøg, medmindre layerling er installeret som app. Har du en sikkerhedskopi, henter {{ui:dashboard.restoreBackup}} på startsiden dine designs tilbage, med deres mapper og billeder. Står et designs kort der stadig, men indholdet mangler, åbner layerling det ikke tomt, så intet gemmes oven i det; hent det tilbage med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har designs mistet deres indhold, nævner {{ui:dashboard.backupAll}} dem før sikkerhedskopien, og sikkerhedskopimappen forbliver, som den er, så en ældre sikkerhedskopi, der stadig har dem, ikke overskrives.
+Designs ligger i én browser på én computer. De er væk, hvis browserens data for siden er blevet slettet, og de vises ikke i en anden browser eller på en anden computer. Chrome gør det, hver gang alle dets vinduer lukkes, også i den installerede app, hvis det er sat til at slette websitedata ved lukning; slå det fra under `chrome://settings/content/siteData`. Så vender temaet og de andre indstillinger også tilbage til standard. Safari på Mac, iPhone og iPad sletter en sides data efter syv dage uden besøg, medmindre layerling er installeret som app. Har du en sikkerhedskopi, henter {{ui:dashboard.restoreBackup}} på startsiden dine designs tilbage, med deres mapper og billeder. Står et designs kort der stadig, men indholdet mangler, åbner layerling det ikke tomt, så intet gemmes oven i det; hent det tilbage med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har designs mistet deres indhold, nævner {{ui:dashboard.backupAll}} dem før sikkerhedskopien, og sikkerhedskopimappen forbliver, som den er, så en ældre sikkerhedskopi, der stadig har dem, ikke overskrives.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -308,6 +308,12 @@ Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til cen
 
 Mere: [Mønstre: række og cirkel](chapter:select-and-arrange#m-nstre-r-kke-og-cirkel)
 
+### Hvordan faser eller afrunder jeg åbninger på et emne med overfladestruktur eller et tæt mesh?
+
+{{ui:inspector.surfaceTexture}} gør en form til et tæt trekantsnet over grænsen på 4.000 trekanter i {{ui:editor.tool.chamfer}} og {{ui:editor.tool.fillet}}, og {{ui:editor.tool.simplify}} ned til 4.000 trekanter ville ødelægge fine riller eller mønstre. Læg i stedet strukturen på til sidst: ophæv grupperingen, klik på {{ui:inspector.surfaceRemove}} ([[Alt+X]]) for at få den glatte eksakte form tilbage, gruppér den med hullerne, brug {{ui:editor.tool.chamfer}} eller {{ui:editor.tool.fillet}} på kanterne, og påfør {{ui:inspector.surfaceTexture}} til allersidst (lad {{ui:inspector.surfaceInside}} være slået fra, eller brug {{ui:inspector.surfaceFacesPick}}, så kun ydersiderne får mønstret). På et importeret STL-mesh kan du sætte en {{ui:shape.cylinder}} som hul flugtende med åbningen, sætte højden til fasens mål, slå {{ui:inspector.keepProportions}} til under {{ui:inspector.taper}}, gøre {{ui:prop.topWidth}} to gange fasen bredere end {{ui:prop.bottomWidth}} og gruppere for at skære en 45°-fas direkte i meshet.
+
+Mere: [Overfladestruktur](chapter:shapes#overfladestruktur) og [Fasning og runding af kanter](chapter:edges-and-hollowing#fasning-og-runding-af-kanter)
+
 ## Grupper, huller og størrelser
 
 ### Hvorfor bliver huller ovale, når jeg strækker en gruppe?
@@ -383,6 +389,24 @@ Mere: [Lige store mellemrum](chapter:select-and-arrange#lige-store-mellemrum)
 {{ui:editor.tool.hollow}} giver væggene og bunden samme tykkelse. Hul først legemet ud, vælg det derefter og åbn {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klik på indersiden af bunden, vælg {{ui:faceTool.direction.out}}, lad {{ui:faceTool.inset}} stå på 0 og sæt {{ui:faceTool.depth}} til den ekstra tykkelse, for eksempel 2 mm til en 4 mm tyk bund under 2 mm tykke vægge. Klik derefter på {{ui:faceTool.apply}}. Ydermålene forbliver, som de er.
 
 Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
+
+### Hvordan vælger jeg, hvilken halvdel af en deling der får tapperne?
+
+Ved {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.connectors.dovetail}} sidder tapperne, kanten eller fjer altid på halvdelen bag snitplanets pil (minushalvdelen), og hullerne, fordybningen eller noten i den halvdel, pilen peger mod (plushalvdelen). Klik på {{ui:split.swapSides}} i vinduet {{ui:split.title}} for at vende planet 180° på stedet — så bytter halvdelene roller uden at flytte snittet.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
+### Hvordan laver jeg en tragt eller en hul kegle?
+
+Tag {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}). Sæt begge konturer til {{ui:loft.round}}, giv bunden og toppen hver sin bredde og længde (dine to diametre), indstil højden og en {{ui:prop.loftWall}}, for eksempel 3 mm: kroppen bliver et rør, der er åbent i begge ender. {{ui:prop.loftTopWall}} giver toppen en egen væg, forskydningen og hældningen af toppen vipper den til siden, som til en hældetud, og {{ui:prop.loftSegments}} bestemmer, hvor rund den bliver.
+
+Mere: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hvordan ændrer jeg en tekst, efter at jeg har viklet den rundt om en cylinder?
+
+Når man vikler, bages teksten til et net, så dens tekstindstillinger er væk, og den kan ikke længere redigeres. Fortryd viklingen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ret den flade tekst og vikl den igen med samme diameter; historikvisningen kan se længere tilbage. For en sikkerheds skyld: Dupliker den flade tekst, før du vikler, og skjul kopien, så kan du altid vende tilbage til den.
+
+Mere: [Vikle rundt om en cylinder](chapter:shapes#vikle-rundt-om-en-cylinder)
 
 ## Print og eksport
 

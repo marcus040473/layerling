@@ -146,7 +146,7 @@ Z obkljukanim {{ui:lid.centreOnPlate}} (na začetku je obkljukano) se škatla, n
 
 Nato nastaviš {{ui:lid.thickness}}, {{ui:lid.fit}} ({{ui:lid.gap}} med pokrovom in telesom: 0,1 mm tesen, 0,2 mm običajen, 0,3 mm ohlapen ali katera koli vrednost do 1 mm) ter kako globoko seže ustnica ali rob in kako debela je njuna stena. Klikni {{ui:lid.apply}}: pokrov leži poleg telesa, obrnjen s ploščo navzdol, zato se natisne brez podpor. Telo ostane, kakršno je. Pokrov sledi vsakemu obrisu, okroglemu ali oglatemu, ker je vzet s telesa samega tik pod njegovim robom. Telo brez odprtine zgoraj dobi samo raven pokrov; za druge vrste ga najprej izdolbi z odprto zgornjo stranjo. Rob mora biti vodoraven: telo s poševno zgornjo stranjo izdolbi z {{ui:shell.side.closed}} in ga razreži z {{ui:split.title}} vzdolž nagnjene ravnine tam, kjer naj se pokrov sname; del zgoraj je pokrov, že s svojimi stenami.
 
-Dokler je okno odprto, siv predogled pokaže pokrov, ki ga dajo te nastavitve, ob telesu, kamor ga položi {{ui:lid.apply}}, z deli, ki se natisnejo ločeno ob njem (sponke, os in končni čepi tečaja, trak), in s tem, kar pride na telo (ušesa tečaja, lica zapahov, navoj, izbokline bajoneta, stebrički za magnete). Vsaki spremembi sledi trenutek pozneje; kjer pokrova ni mogoče narediti, pove zakaj. {{ui:lid.preview.show}} obrne pogled tako, da sta telo in predogled vidna skupaj. Če velika telesa upočasnijo računalnik, odkljukajte {{ui:lid.preview}}. Nič se ne naredi, dokler ne kliknete {{ui:lid.apply}}.
+Dokler je okno odprto, siv predogled pokaže pokrov, ki ga dajo te nastavitve, ob telesu, kamor ga položi {{ui:lid.apply}}, z deli, ki se natisnejo ločeno ob njem (sponke, os in končni čepi tečaja, trak), in s tem, kar pride na telo (ušesa tečaja, lica zapahov, navoj, izbokline bajoneta, stebrički za magnete). Kar se zaradi pokrova izreže iz telesa, jamice za zaskočne izbokline in vdolbina za prst, je prikazano v temnejši sivi, tudi skozi steno. Vsaki spremembi sledi trenutek pozneje; kjer pokrova ni mogoče narediti, pove zakaj. {{ui:lid.preview.show}} obrne pogled tako, da sta telo in predogled vidna skupaj. Če velika telesa upočasnijo računalnik, odkljukajte {{ui:lid.preview}}. Nič se ne naredi, dokler ne kliknete {{ui:lid.apply}}.
 
 > **Namig:** Kako tesno sede pokrov, je odvisno od tiskalnika. Najprej natisni majhno škatlo s pokrovom; če je pretesen, izberi naslednji ohlapnejši ujem.
 
@@ -244,6 +244,8 @@ Pod {{ui:mold.mix}} okno pove, kaj pripraviti za vlivanje, ne glede na to, kaj i
 
 Dokler je plošča odprta, vidiš skozi telo, s kanalom v njem in oznako na vsakem koncu. Plošča pove, kako dolg je kanal, kako ozek je najožji lok in kako tanka najtanjša stena, z rdečo, ko sta morala biti lok ali stena manjša od želenih; takrat pomaga manjša vrednost pri {{ui:cable.minBend}} ali drug vhod ali izhod. {{ui:cable.pickAgain}} premakne konec. {{ui:cable.apply}} izreže kanal: postane {{ui:shape.bentTube}} kot luknja, združena s telesom, ki tako ostane natančno, in po razdružitvi lahko cev še spremeniš. Ukrivljena cev ima največ enajst lokov; pot, ki jih potrebuje več, zahteva drug vhod ali izhod. Dokler je plošča odprta, se pot ob premiku luknje poišče znova; po {{ui:cable.apply}} cev ostane, kakršna je. Če naj obide luknjo, premaknjeno pozneje, kanal izbrišite in ga naredite znova.
 
+{{ui:cable.shape}} določi prerez: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} z njegovo {{ui:cable.side}} ali {{ui:cable.shapeSlot}}, ploščat pravokotnik za ploščati kabel, trak ali vrvico, z {{ui:cable.thickness}} in {{ui:cable.slotWidth}}. Reža na vhodu leži; {{ui:cable.upright}} jo postavi pokonci. {{ui:cable.level}} premakne izhod po njegovi ploskvi gor ali dol na višino vhoda, da kanal skozi steno pride ven vodoravno. Za več odprtin v vrsti naredite eno, razdružite skupino, ponovite cev z {{ui:editor.tool.array}} in jo spet {{ui:editor.tool.group}} s telesom.
+
 ## Odmik teles
 
 Vsako ploskev telesa lahko premakneš za isto razdaljo navzven ali navznoter. To potrebuje nasedanje, pokrov ali zaskočni spoj: reža 0,1 do 0,3 mm naokrog, medtem ko značilnosti ostanejo na mestu, česar spreminjanje merila ne zmore.
@@ -253,6 +255,8 @@ Vsako ploskev telesa lahko premakneš za isto razdaljo navzven ali navznoter. To
 3. {{ui:offset.edges}} določajo zunanje vogale: zaobljeno obdrži odmaknjeno površino okroglo, ostro pusti ploskvam, da tečejo naprej, dokler se ne srečajo.
 4. Obkljukaj {{ui:offset.copy}}, da del ostane, kakršen je, povečano telo pa dobiš kot kopijo, ki je že luknja. To luknjo združi v skupino s protikosom in izreže natanko zračnost, ki si jo izbral.
 5. Klikni {{ui:offset.apply}}.
+
+Ko je obkljukano {{ui:offset.copy}}, lahko preklopiš na {{ui:offset.copyAsSolid}}: izvirnik postane luknja, odmaknjena kopija pa se doda kot polno telo v barvi izvirnika. To pride prav, ko najprej narišeš luknjo — denimo obliko kalkulatorja ali orodja — in želiš ohišje okoli nje v enem koraku (pri povečanju in zmanjšanju); obe telesi ostaneta ločeni za poznejši izrez ali združitev v skupino.
 
 Izberi več teles in orodje vsako premakne posebej, za isto razdaljo in z istimi nastavitvami; vsak rezultat ostane samostojno telo. To je primerno za veliko majhnih lukenj, ki naj vse dobijo enak odmik. Če ene ni mogoče premakniti, se nobena ne spremeni, okno pa jo poimenuje.
 

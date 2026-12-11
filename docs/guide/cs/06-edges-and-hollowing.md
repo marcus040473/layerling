@@ -145,7 +145,7 @@ Se zaškrtnutým {{ui:lid.centreOnPlate}} (na začátku je zaškrtnuté) se krab
 
 Pak nastavíš {{ui:lid.thickness}}, {{ui:lid.fit}} ({{ui:lid.gap}} mezi víkem a tělesem: 0,1 mm těsné, 0,2 mm běžné, 0,3 mm volné, nebo jakákoli hodnota do 1 mm) a jak hluboko límec nebo okraj sahá a jak silná je jeho stěna. Klikni na {{ui:lid.apply}}: víko leží vedle tělesa, otočené deskou dolů, takže se tiskne bez podpěr. Těleso zůstane, jak je. Víko sleduje jakýkoli obrys, kulatý i hranatý, protože se odebírá ze samotného tělesa těsně pod jeho okrajem. Těleso bez otvoru nahoře dostane jen ploché víko; pro ostatní druhy ho nejdřív vydlab s otevřenou horní stranou. Okraj musí být vodorovný: těleso se šikmým vrškem vydlab {{ui:shell.side.closed}} a rozřízni ho nástrojem {{ui:split.title}} podél nakloněné roviny tam, kde má víko odcházet; díl nahoře je víko, i se svými stěnami.
 
-Dokud je okno otevřené, šedý náhled ukazuje víko, které tato nastavení vytvoří, vedle tělesa, kam ho {{ui:lid.apply}} položí, s díly tištěnými zvlášť vedle (klipy, čep a koncové zátky pantu, poutko) a s tím, co přibude na těleso (oka pantu, líce západek, závit, výstupky bajonetu, sloupky pro magnety). Sleduje každou změnu o okamžik později; kde víko nejde vytvořit, řekne proč. {{ui:lid.preview.show}} otočí pohled tak, aby bylo vidět těleso i náhled. Pokud velká tělesa zpomalují počítač, zrušte zaškrtnutí {{ui:lid.preview}}. Nic se nevytvoří, dokud nekliknete na {{ui:lid.apply}}.
+Dokud je okno otevřené, šedý náhled ukazuje víko, které tato nastavení vytvoří, vedle tělesa, kam ho {{ui:lid.apply}} položí, s díly tištěnými zvlášť vedle (klipy, čep a koncové zátky pantu, poutko) a s tím, co přibude na těleso (oka pantu, líce západek, závit, výstupky bajonetu, sloupky pro magnety). Co se kvůli víku vyřízne z tělesa, tedy důlky pro zacvakávací výstupky a prohlubeň pro prst, se ukáže tmavší šedou, i skrz stěnu. Sleduje každou změnu o okamžik později; kde víko nejde vytvořit, řekne proč. {{ui:lid.preview.show}} otočí pohled tak, aby bylo vidět těleso i náhled. Pokud velká tělesa zpomalují počítač, zrušte zaškrtnutí {{ui:lid.preview}}. Nic se nevytvoří, dokud nekliknete na {{ui:lid.apply}}.
 
 > **Tip:** Jak těsně víko sedí, záleží na tiskárně. Nejdřív vytiskni malou krabičku s víkem; je-li víko příliš těsné, zvol další volnější uložení.
 
@@ -243,6 +243,8 @@ V části {{ui:mold.mix}} okno říká, co si pro lití připravit, ať vytvář
 
 Dokud je panel otevřený, těleso je průhledné, s kanálem uvnitř a značkou na každém konci. Panel ukáže délku kanálu, nejostřejší oblouk a nejtenčí stěnu, červeně, když musel být oblouk nebo stěna menší, než bylo žádáno; pak pomůže menší hodnota u {{ui:cable.minBend}} nebo jiný vstup či výstup. {{ui:cable.pickAgain}} přesune konec. {{ui:cable.apply}} kanál vyřízne: stane se z něj {{ui:shape.bentTube}} jako výřez, seskupená s tělesem, takže těleso zůstane přesné, a po zrušení skupiny se trubka dá ještě změnit. Ohnutá trubka má nejvýš jedenáct oblouků; cesta, která jich potřebuje víc, chce jiný vstup nebo výstup. Dokud je panel otevřený, cesta se po posunutí otvoru hledá znovu; po {{ui:cable.apply}} zůstane trubka, jak je. Má-li obejít otvor posunutý později, kanál smažte a vytvořte znovu.
 
+{{ui:cable.shape}} určuje průřez: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} s jeho {{ui:cable.side}}, nebo {{ui:cable.shapeSlot}}, plochý obdélník pro plochý kabel, pásek nebo šňůrku, s {{ui:cable.thickness}} a {{ui:cable.slotWidth}}. Štěrbina leží u vstupu naplocho; {{ui:cable.upright}} ji postaví. {{ui:cable.level}} posune výstup po jeho ploše nahoru nebo dolů do výšky vstupu, takže kanál stěnou vyjde vodorovně. Pro více otvorů v řadě udělejte jeden, zrušte skupinu, zopakujte trubku nástrojem {{ui:editor.tool.array}} a znovu použijte {{ui:editor.tool.group}} s tělesem.
+
 ## Odsazení těles
 
 Každou plochu tělesa lze posunout o stejnou vzdálenost ven nebo dovnitř. To potřebuje lícovaný spoj, víko nebo zacvakávací spoj: mezera 0,1 až 0,3 mm dokola, zatímco prvky zůstanou na místě, což změna měřítka nedá.
@@ -252,6 +254,8 @@ Každou plochu tělesa lze posunout o stejnou vzdálenost ven nebo dovnitř. To 
 3. {{ui:offset.edges}} rozhodují o vnějších rozích: zaoblené drží odsazený povrch kulatý, ostré nechá plochy pokračovat, dokud se nepotkají.
 4. Zaškrtni {{ui:offset.copy}}, aby díl zůstal, jak je, a zvětšené těleso vzniklo jako kopie, která už je dírou. Seskup tuto díru s protikusem a vyřízne přesně vůli, kterou jsi zvolil.
 5. Klikni na {{ui:offset.apply}}.
+
+Se zaškrtnutou volbou {{ui:offset.copy}} lze přepnout na {{ui:offset.copyAsSolid}}: originál se změní na díru a odsazená kopie se přidá jako plné těleso v barvě originálu. To se hodí, když nejdřív navrhnete samotnou díru — třeba tvar kalkulačky nebo nástroje — a chcete kolem ní v jednom kroku obal (funguje při zvětšení i zmenšení); obě tělesa zůstanou samostatná a pak je vyříznete nebo seskupíte.
 
 Označ několik těles a nástroj posune každé zvlášť o stejnou vzdálenost a se stejným nastavením; každý výsledek zůstane samostatným tělesem. Hodí se to pro mnoho malých otvorů, které mají všechny dostat stejnou vůli. Nejde-li některé posunout, nezmění se žádné a okno ho pojmenuje.
 

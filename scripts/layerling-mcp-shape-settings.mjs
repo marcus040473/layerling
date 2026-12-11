@@ -13,6 +13,7 @@ export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWi
 export const settingKinds = {
   sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "roundRoof", "curvedCone", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop"],
   steps: ["sphere", "halfSphere", "paraboloid", "torus"],
+  washer: ["tube"],
   bevel: ["tube", "text"],
   segments: ["text"],
   topRadius: ["cone"],
@@ -329,9 +330,10 @@ export const settingKinds = {
   topBottomFillet: ["roundedBox"],
   bottomFillet: ["roundedBox"],
   roundedBoxQuality: ["roundedBox"],
-  bentTubeProfile: ["bentTube"],
-  bentTubeInnerProfile: ["bentTube"],
+  bentTubeProfile: ["tube", "bentTube"],
+  bentTubeInnerProfile: ["tube", "bentTube"],
   bentTubeSize: ["bentTube"],
+  bentTubeProfileWidth: ["bentTube"],
   bentTubeWall: ["bentTube"],
   bentTubeQuality: ["bentTube"],
   bentTubeSegments: ["bentTube"],
@@ -339,9 +341,42 @@ export const settingKinds = {
   vase: ["vase"],
   pictureFrame: ["pictureFrame"],
   windowFrameColumns: ["windowFrame"],
+  ladderWidth: ["cagedLadder"],
+  ladderRail: ["cagedLadder"],
+  ladderRung: ["cagedLadder"],
+  ladderRungSpacing: ["cagedLadder"],
+  ladderFirstRung: ["cagedLadder"],
+  ladderBrackets: ["cagedLadder"],
+  ladderBracketSetback: ["cagedLadder"],
+  ladderBracketThickness: ["cagedLadder"],
+  ladderBracketBottom: ["cagedLadder"],
+  ladderBracketTop: ["cagedLadder"],
+  ladderCage: ["cagedLadder"],
+  ladderCageStart: ["cagedLadder"],
+  ladderCageEnd: ["cagedLadder"],
+  ladderCageWidth: ["cagedLadder"],
+  ladderCageDepth: ["cagedLadder"],
+  ladderHoopSpacing: ["cagedLadder"],
+  ladderHoopThickness: ["cagedLadder"],
+  ladderCageBars: ["cagedLadder"],
+  ladderBarThickness: ["cagedLadder"],
+  stairsRise: ["entryStairs"],
+  stairsRisers: ["entryStairs"],
+  stairsWidth: ["entryStairs"],
+  stairsTread: ["entryStairs"],
+  stairsLanding: ["entryStairs"],
+  stairsStyle: ["entryStairs"],
+  stairsPlank: ["entryStairs"],
+  stairsStringer: ["entryStairs"],
+  stairsRailing: ["entryStairs"],
+  stairsRailHeight: ["entryStairs"],
+  stairsRailThickness: ["entryStairs"],
   windowFrameRows: ["windowFrame"],
   windowFrameBorder: ["windowFrame"],
   windowFrameDivider: ["windowFrame"],
+  vesaSpacing: ["vesaPlate"],
+  vesaHole: ["vesaPlate"],
+  vesaCorner: ["vesaPlate"],
   pipeClampDiameter: ["pipeClamp"],
   pipeClampPlay: ["pipeClamp"],
   pipeClampWall: ["pipeClamp"],
@@ -359,8 +394,11 @@ export const settingKinds = {
   textFlipped: ["text"],
 };
 
+// read_scene reports it beside `sides` (Antigravity, round 35): wherever sides is, it can come back.
+settingKinds.sidesFollowSize = settingKinds.sides;
+
 /** Diese stehen weiter direkt an den beiden Werkzeugen: oft gebraucht, und die KI sieht das Format. */
-export const directSettingKeys = ["sides", "steps", "text", "font", "threadSize"];
+export const directSettingKeys = ["sides", "sidesFollowSize", "steps", "text", "font", "threadSize"];
 
 /*
  * Gridfinity hat mehr Einstellungen als jede andere Form: alle zusammen waren rund 50 KB. Antigravity legt eine so
@@ -480,5 +518,10 @@ export function flattenShapeSettings(args, { schema, toolProperties, kind }) {
       `Do not guess: layerling_shape_settings describes them. Nothing was changed.`,
     );
   }
-  return { ...settings, ...flat };
+  // A side count read back beside sidesFollowSize: true is only the number drawn at this size, not a fixed one;
+  // sent back, it must not pin the count (Antigravity, round 35). A sides given directly fixes it and wins.
+  const given = { ...settings };
+  if (flat.sides !== undefined) delete given.sidesFollowSize;
+  else if (given.sidesFollowSize === true) delete given.sides;
+  return { ...given, ...flat };
 }

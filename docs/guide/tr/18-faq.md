@@ -16,7 +16,7 @@ Ayrıntılar: [Tasarımlarınızın bulunduğu yer](chapter:files-and-saving#whe
 
 ### Tasarımlarım kayboldu. Ne oldu?
 
-Tasarımlar tek bir bilgisayardaki tek bir tarayıcıda bulunur. Sayfa için tarayıcı verileri temizlendiğinde silinirler; ayrıca başka bir tarayıcıda veya başka bir bilgisayarda görünmezler. Mac, iPhone ve iPad'deki Safari, layerling uygulama olarak yüklenmediği sürece ziyaret edilmeyen bir sayfanın verilerini yedi gün sonra siler. Yedeğiniz varsa, başlangıç sayfasındaki {{ui:dashboard.restoreBackup}} tasarımları klasörleri ve resimleriyle birlikte geri getirir. Bir tasarımın kartı hâlâ oradaysa ancak içeriği kaybolmuşsa, layerling onu boş olarak açmaz, böylece üzerine hiçbir şey kaydedilmez; {{ui:dashboard.restoreBackup}} veya {{ui:backups.title}} ile geri getirin. İçeriğini kaybeden tasarımlar varsa {{ui:dashboard.backupAll}} yedeklemeden önce onları sayar ve yedek klasörü olduğu gibi bırakılır; böylece onları hâlâ içeren eski bir yedeğin üzerine yazılmaz.
+Tasarımlar tek bir bilgisayardaki tek bir tarayıcıda bulunur. Sayfa için tarayıcı verileri temizlendiğinde silinirler; ayrıca başka bir tarayıcıda veya başka bir bilgisayarda görünmezler. Chrome, kapanırken site verilerini silecek şekilde ayarlıysa bunu, yüklü uygulama dahil, tüm pencereleri her kapandığında yapar; bunu `chrome://settings/content/siteData` altında kapatabilirsin. O zaman tema ve diğer ayarlar da varsayılanlarına döner. Mac, iPhone ve iPad'deki Safari, layerling uygulama olarak yüklenmediği sürece ziyaret edilmeyen bir sayfanın verilerini yedi gün sonra siler. Yedeğiniz varsa, başlangıç sayfasındaki {{ui:dashboard.restoreBackup}} tasarımları klasörleri ve resimleriyle birlikte geri getirir. Bir tasarımın kartı hâlâ oradaysa ancak içeriği kaybolmuşsa, layerling onu boş olarak açmaz, böylece üzerine hiçbir şey kaydedilmez; {{ui:dashboard.restoreBackup}} veya {{ui:backups.title}} ile geri getirin. İçeriğini kaybeden tasarımlar varsa {{ui:dashboard.backupAll}} yedeklemeden önce onları sayar ve yedek klasörü olduğu gibi bırakılır; böylece onları hâlâ içeren eski bir yedeğin üzerine yazılmaz.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -302,6 +302,12 @@ STL, OBJ ve 3MF yalnızca üçgenler getirir ve kenar araçları en fazla 4.000 
 
 Daha fazla bilgi: [İçe aktarılan bir ağı tam modele dönüştürme](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Yüzey dokusu veya yoğun ağı olan bir gövdedeki açıklıklara nasıl pah kırar ya da yuvarlatma yaparım?
+
+{{ui:inspector.surfaceTexture}}, bir şekli {{ui:editor.tool.chamfer}} ve {{ui:editor.tool.fillet}} araçlarının 4.000 üçgen sınırını aşan yoğun bir üçgen ağa dönüştürür; {{ui:editor.tool.simplify}} ile 4.000 üçgene düşürmek ise ince olukları veya desenleri bozar. Dokuyu en son uygulayın: grubu çözün, düz tam şekli geri almak için {{ui:inspector.surfaceRemove}} ([[Alt+X]]) düğmesine tıklayın, deliklerle gruplayın, ağız kenarlarına {{ui:editor.tool.chamfer}} veya {{ui:editor.tool.fillet}} uygulayın ve en sonda {{ui:inspector.surfaceTexture}} özelliğini yeniden ekleyin ({{ui:inspector.surfaceInside}} seçeneğini kapalı bırakın ya da {{ui:inspector.surfaceFacesPick}} ile yalnızca dış duvarları seçin). İçe aktarılmış bir STL ağında ise açıklığın üst yüzeyiyle hizalı ve pah yüksekliğinde delik olarak bir {{ui:shape.cylinder}} yerleştirin, {{ui:inspector.taper}} altında {{ui:inspector.keepProportions}} seçeneğini açın, {{ui:prop.topWidth}} değerini {{ui:prop.bottomWidth}} değerinden pahın iki katı kadar geniş yapın ve gruplayarak doğrudan ağa 45° pah kesin.
+
+Daha fazla bilgi: [Yüzey dokusu](chapter:shapes#yuezey-dokusu) ve [Kenarlara pah kırma ve yuvarlatma](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Gruplar, delikler ve boyutlar
 
 ### Bir grubu esnettiğimde delikler neden ovalleşiyor?
@@ -383,6 +389,24 @@ Daha fazla bilgi: [Bir yüzeyi dışa veya içe itme](chapter:select-and-arrange
 Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o merkeze olan mesafe yarıçaptır. Bir dönme ekseni belirlemediğiniz sürece merkez, tablanın ortasıdır. Bu nedenle ortadan uzakta duran bir parça geniş bir daire oluşturur. Sıkı bir halka için çoğaltma ayarlarındaki {{ui:array.centerX}} ve {{ui:array.centerY}} değerlerini parçanın kendi konumuna ayarlayın veya çoğaltmayı açmadan önce {{ui:editor.tool.rotationPivot}} ile parçanın bir yüzeyine tıklayın.
 
 Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#patterns-row-and-circle)
+
+### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
+
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ve {{ui:split.connectors.dovetail}} ile pimler, dudak veya dil her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk veya oluk ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir.
+
+Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
+
+### Nasıl huni veya içi boş bir koni yaparım?
+
+Şekil kitaplığından {{ui:shape.loft}} şeklini al ({{ui:library.section.vessels}} bölümünde). İki dış hattı da {{ui:loft.round}} yap, alta ve üste kendi genişliklerini ve uzunluklarını ver (iki çapın), yüksekliği ve bir {{ui:prop.loftWall}} ayarla, örneğin 3 mm: gövde iki ucu açık bir boruya dönüşür. {{ui:prop.loftTopWall}} üst kısma kendi duvarını verir, üstün kaydırması ve eğimi onu yana yatırır, örneğin bir dökme ağzı için, {{ui:prop.loftSegments}} ise ne kadar yuvarlak olacağını belirler.
+
+Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
+
+### Bir metni silindire sardıktan sonra nasıl değiştiririm?
+
+Sarma, metni bir ağa dönüştürür: metin ayarları kaybolur ve metin artık düzenlenemez. Sarmayı {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]) ile geri alın, düz metni değiştirin ve aynı çapla yeniden sarın; geçmiş görünümü daha eskiye bakmanızı sağlar. Güvenlik için sarmadan önce düz metni çoğaltın ve kopyayı gizleyin: böylece ona her zaman dönebilirsiniz.
+
+Ayrıntılar: [Silindirin etrafına sarma](chapter:shapes#silindirin-etraf-na-sarma)
 
 ## Yazdırma ve dışa aktarma
 

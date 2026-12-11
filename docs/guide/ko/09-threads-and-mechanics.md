@@ -13,7 +13,7 @@ summary: 서로 맞물리는 나사, 너트, 탭 구멍뿐만 아니라 기어, 
 - **{{ui:thread.screw}}:** 머리가 있는 나사입니다. {{ui:inspector.threadHead}} 옵션에서 {{ui:thread.headCylinder}}, {{ui:thread.headCountersunk}} 또는 {{ui:thread.headHex}} 중에서 선택합니다. 이 외에도 {{ui:thread.headSquare}}, {{ui:thread.headFlange}}(육각형 아래에 원반이 달린 형태), {{ui:thread.headWing}} 및 {{ui:thread.headKnob}}도 있습니다. 마지막 두 가지는 손으로 돌리는 형태이며, 나사산 지름의 5배 너비로 시작하고 바닥에 눕혀서 서포트 없이 출력합니다. 이들의 {{ui:prop.headDiameter}}(날개 머리의 경우 {{ui:prop.headSpan}}) 값은 나사산 지름의 2배(날개 머리는 2.4배)에서 8배까지 설정할 수 있습니다.
   아래쪽에서는 머리의 {{ui:prop.headDiameter}}(육각 머리에서는 {{ui:prop.headAcrossFlats}}, 접시 머리의 지름은 높이에 따라 결정됨)와 머리 윗면의 {{ui:inspector.threadDrive}} 형태를 설정합니다. {{ui:thread.driveHex}}, {{ui:thread.driveTorx}}, {{ui:thread.drivePhillips}}, {{ui:thread.driveSlot}}, {{ui:thread.driveRobertson}} 중에서 선택하거나, 손이나 스패너로 돌리는 나사라면 {{ui:thread.driveNone}} 옵션을 선택하세요. {{ui:prop.driveSize}} 값은 육각 소켓의 대변 거리, Torx 별 모양의 바깥지름 또는 십자 홈의 폭을 뜻합니다. {{ui:prop.driveDepth}} 값은 홈의 깊이로 최대 머리 높이의 10분의 9까지 가능하며, 0으로 두면 홈을 파지 않습니다. 값을 바꾸기 전까지는 나사 규격에 맞춰 자동 설정되며, 육각 머리는 홈 없이 시작합니다. 드라이브 홈은 정밀 바디의 일부이므로 STEP 내보내기에서도 그대로 유지됩니다. {{ui:thread.driveSlot}}에서는 {{ui:prop.driveSize}} 값이 일자 홈의 길이가 되고 너비는 그 5분의 1이 되어 일자 드라이버나 동전으로 나사를 돌릴 수 있으며, 초기값은 머리가 허용하는 최대 길이입니다. {{ui:thread.driveRobertson}} 옵션은 캐나다에서 널리 쓰이는 사각 드라이브로, {{ui:prop.driveSize}} 값은 사각형의 대변 거리이며 규격에 맞는 비트 크기(M4 및 M5에서는 #2, 즉 2.84 mm)로 시작합니다.
   {{ui:prop.collarHeight}} 값은 머리와 나사산 사이에 둥근 칼라(턱)를 추가합니다. 예를 들어 별형 손잡이 아래의 스페이서나 부품을 누르지 않고 머리를 띄워 주는 단차로 활용할 수 있으며, 0으로 두면 생략됩니다. {{ui:prop.collarDiameter}} 값은 나사산 지름의 2배로 시작하고 머리 안쪽에 머무르므로 칼라가 머리 위에서 서포트 없이 출력되며, 나사산 길이는 그대로 유지됩니다. 접시 머리에는 칼라가 없습니다. 너트에도 같은 두 필드가 있으며, 칼라는 너트의 윗면에 너트보다 좁게 서 있고 나사산이 그 안을 관통하며, 너트 높이는 본체만 계산합니다.
-- **{{ui:thread.nut}}:** 짝이 되는 너트입니다. 함께 사용할 와셔는 {{ui:shape.tube}} 도형을 사용하세요. {{ui:prop.washerSize}} 항목에서 나사 규격을 고르면 바깥지름, 안지름 및 두께가 ISO 7089 규격에 따라 설정됩니다. {{ui:inspector.threadNutShape}} 설정에서는 {{ui:thread.nutSquare}}, {{ui:thread.nutFlange}}(육각형 아래 원반 포함), {{ui:thread.nutWing}} 또는 손으로 돌리는 {{ui:thread.nutKnob}} 모양도 선택할 수 있습니다. 날개가 바닥에 평평하게 놓이므로 날개 너트도 서포트 없이 출력됩니다. 나사산은 그대로 두고 손잡이 모양만 바꿀 수 있습니다. 날개 너트에는 {{ui:prop.headSpan}}과 {{ui:prop.wingWidth}}, 별 노브 너트에는 {{ui:prop.knobDiameter}}, {{ui:prop.knobLobes}}(3~12), {{ui:prop.knobNotch}}가 있으며, 날개 머리와 별 노브 머리 나사에서도 너비, 돌기, 홈을 정할 수 있습니다.
+- **{{ui:thread.nut}}:** 짝이 되는 너트입니다. 함께 사용할 와셔는 {{ui:shape.washer}} ({{ui:library.section.connections}}) 도형을 사용하세요. {{ui:prop.washerSize}} 항목에서 나사 규격을 고르면 바깥지름, 안지름 및 두께가 ISO 7089 규격에 따라 설정됩니다. {{ui:inspector.threadNutShape}} 설정에서는 {{ui:thread.nutSquare}}, {{ui:thread.nutFlange}}(육각형 아래 원반 포함), {{ui:thread.nutWing}} 또는 손으로 돌리는 {{ui:thread.nutKnob}} 모양도 선택할 수 있습니다. 날개가 바닥에 평평하게 놓이므로 날개 너트도 서포트 없이 출력됩니다. 나사산은 그대로 두고 손잡이 모양만 바꿀 수 있습니다. 날개 너트에는 {{ui:prop.headSpan}}과 {{ui:prop.wingWidth}}, 별 노브 너트에는 {{ui:prop.knobDiameter}}, {{ui:prop.knobLobes}}(3~12), {{ui:prop.knobNotch}}가 있으며, 날개 머리와 별 노브 머리 나사에서도 너비, 돌기, 홈을 정할 수 있습니다.
 - **{{ui:thread.bore}}:** 암나사산이 가공된 탭 구멍입니다. 기본적으로 구멍 속성이므로 부품 안으로 끌어다 놓고 두 개체를 그룹화하면 부품에 암나사산이 만들어집니다. 볼트를 체결할 구멍을 만들 때는 반드시 {{ui:thread.bore}} 유형을 사용하세요. {{ui:thread.rod}} 또는 {{ui:thread.screw}} 도형을 구멍으로 바꾸면 볼트의 실제 치수 그대로 여유 공간 없이 깎이므로 너무 빡빡하게 출력됩니다. 실수로 그렇게 설정하면 layerling이 이를 안내해 주며, {{ui:inspector.threadMakeTappedHole}} 버튼을 누르면 {{ui:thread.bore}} 유형으로 변환됩니다.
 
 ![원통형 머리가 있는 나사. 오른쪽에는 종류와 머리 모양, 그 아래에는 규격, 피치 및 나사산 프로파일이 표시됩니다.](shot:thread-screw)
@@ -125,6 +125,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 {{ui:shape.bentTube}} 도형은 직선 구간과 그 뒤를 잇는 굽힘 구간 한 쌍씩, 최대 12개 구간으로 구성됩니다. 각 구간마다 {{ui:prop.bentTubeSegmentLength}}, {{ui:prop.bentTubeBendAngle}}, {{ui:prop.bentTubeBendRadius}}, {{ui:prop.bentTubeRoll}} 값을 설정합니다. 현재 편집 중인 구간은 파이프 위에서 주황색으로 강조되어 순서를 쉽게 확인할 수 있습니다. 롤 각도가 0°이면 작업 평면 안에서 구부러지고, 90°이면 위쪽으로 굽습니다. 단면 프로파일은 원형, 정사각형, 육각형 또는 팔각형을 고를 수 있으며, 내부 구멍도 같은 모양으로 파거나 속을 꽉 채운 솔리드로 만들 수 있습니다. 파이프가 자기 자신과 겹쳐 파고들면 layerling이 경고를 표시합니다.
 
 원형 프로파일에서는 {{ui:prop.outerDiameter}} 값을, 정사각형·육각형·팔각형에서는 {{ui:prop.bentTubeAcrossFlats}} 값을 설정합니다. 내부가 같은 프로파일의 중공관이면 {{ui:prop.innerDiameter}} 또는 {{ui:prop.bentTubeInnerAcrossFlats}} 항목도 함께 표시되며, 이 값을 입력하면 {{ui:prop.bentTubeWall}} 두께가 자동으로 계산됩니다. 맨 위에 있는 {{ui:prop.quality}} 값은 일반 파이프의 면 수와 같은 역할로, 원형 프로파일의 각 수와 굽힘 구간의 분할 세밀도를 정합니다. {{ui:prop.bentTubeBendAngle}} 값이 0°인 굽은 파이프는 곧은 파이프가 되므로, 정사각형·육각형·팔각형 직선 파이프가 필요할 때도 이 도형을 사용하면 됩니다.
+
+{{ui:bentTube.profileRectangle}} 단면은 납작한 슬롯입니다: {{ui:prop.height}}와 {{ui:prop.width}}를 따로 정합니다. 시작에서 너비는 가로로, 첫 굽힘 쪽에 놓입니다. 안쪽은 원형, 사각형, 육각형, 팔각형 또는 속이 찬 형태가 될 수 있습니다.
 
 ## 로프트
 
@@ -267,6 +269,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 이미 완성된 판, 예를 들어 IKEA 판 두 장이나 따로 출력한 Nordic Board 두 장을 연결하려면 {{ui:shape.skadisJoiner}}를 씁니다. 이음매 뒤에 놓는 납작한 플레이트로, 핀이 뒤에서 두 판의 슬롯에 들어가 판이 한 줄로 맞고 슬롯이 이음매를 가로질러 하나의 격자를 이룹니다. 이음매는 긴 변을 따라 가운데를 지납니다. 너비보다 높으면 나란히 놓는 판용, 높이보다 넓으면 위아래로 놓는 판용입니다. 덮는 슬롯마다 핀을 넣지만, 이음매에 너무 가까운 슬롯은 뺍니다. 너비 아래 줄에 각 쪽 핀 수가 나옵니다. {{ui:prop.skadisBoard}}는 핀을 판 두께만큼 길게 해서 앞면과 같은 높이로 끝나게 하고, {{ui:prop.skadisPlate}}는 판과 벽 사이에 들어가야 합니다. {{ui:prop.skadisClearance}}는 여기서 핀에서 뺍니다. 연결구가 빠지면 작게, 끼우기 어려우면 크게 하세요. 격자가 이음매를 넘어 이어지는 곳에 맞습니다. 예를 들어 변이 20 mm의 배수인 Nordic Board 두 장입니다. 플레이트를 바닥에 눕혀 출력하세요. 서포트는 필요 없습니다.
 
+조이너의 페그가 쓰고 싶은 슬롯을 차지한다면, {{ui:shape.skadisEdgeJoiner}}는 슬롯을 하나도 차지하지 않고 판을 잇습니다. 두 판이 만나는 바깥 가장자리에 끼우는 클립으로, 절반씩 양쪽 판에 걸립니다. 앞 립은 높이가 6 mm뿐이라 슬롯을 가리지 않습니다. 나란히 놓인 판에는 위아래 가장자리에 하나씩, 4분의 1 바퀴 돌려 좌우 가장자리에 끼우면 위아래로 놓인 판용입니다. {{ui:prop.skadisBoard}}에는 가장자리에서 잰 판 두께를 넣고, {{ui:prop.skadisClearance}}는 그 틈에 더해집니다. 브리지를 바닥에 눕혀 서포트 없이 출력하세요.
+
 ### 슬롯 뒤판과 페그
 
 {{ui:shape.skadisRail}}과 {{ui:shape.skadisRailPeg}}은 또 하나의 흔한 25 mm 그리드 벽용입니다. 부품을 구멍에 거는 대신 둥근 페그 위로 밀어 내립니다. 뒤판은 뒷면에 세로 슬롯이 있는 판으로, 슬롯은 25 mm 간격으로 가운데 정렬되어 폭에 들어가는 만큼 있습니다. 개수는 폭 아래 줄에 표시됩니다. 각 슬롯은 위가 열려 있고 뒷면에서 폭 15.3 mm, 45°로 20.3 mm까지 넓어지며 깊이는 5 mm이고, 아래 모서리에서 12.5 mm 위에 둥근 멈춤이 있습니다. {{ui:prop.skadisRailDepth}}은 판의 두께로 최소 6.5 mm입니다. 걸고 싶은 것을 앞면에 대고 훅처럼 둘을 그룹으로 묶으세요.
@@ -282,6 +286,16 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 ### T-Clip
 
 {{ui:shape.skadisTClip}}과 {{ui:shape.skadisTClipSeat}}은 고리 없이 부품을 타공판에 고정합니다. 부품은 서포트 없이 출력되고 4분의 1 바퀴 돌려 뺄 수 있습니다. Line Arc Line의 Skådis T-Clip System(CC BY 4.0)과 tchoupshop의 플러시 클립(CC BY-SA 4.0)을 공개 파일의 치수대로 따르므로, 거기서 출력한 클립과 받침도 맞습니다. 부품을 걸 위치에 원기둥을 구멍으로 써서 28.28 mm 둥근 구멍을 뚫고, 받침을 바닥에 놓으세요. 뒷면은 보드 쪽, 홈은 보드 구멍 위에 세로로 둡니다. 먼저 부품과 구멍을 그룹으로 묶고, 그다음에 받침과 묶으세요. 그렇지 않으면 구멍이 받침까지 깎아냅니다. 클립은 눕혀서 출력하고, 세워서 받침을 지나 보드 구멍에 끼운 뒤 4분의 1 돌리세요. 발은 보드 뒤에 가로로 걸리고 머리가 받침을 조입니다. {{ui:prop.skadisOpenGridType}}에서 {{ui:skadis.tClipStandard}}에는 손으로 돌리는 손잡이가 있고, {{ui:skadis.tClipFlush}}는 받침 안에서 끝나 구멍 밖으로 나오지 않습니다. {{ui:prop.skadisBoard}}가 클립 길이를 정합니다. 도장하지 않은 IKEA 보드는 5 mm, 도장한 보드는 약 5.4 mm입니다.
+
+## VESA plate
+
+The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
 
 ## 경첩
 

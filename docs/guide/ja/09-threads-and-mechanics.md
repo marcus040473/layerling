@@ -13,7 +13,7 @@ summary: ぴったり合うねじ・ナット・ねじ穴、そして歯車、�
 - **{{ui:thread.screw}}：** 頭のあるねじです。{{ui:inspector.threadHead}}から{{ui:thread.headCylinder}}、{{ui:thread.headCountersunk}}、{{ui:thread.headHex}}を選べます。ほかにも{{ui:thread.headSquare}}、{{ui:thread.headFlange}}（六角の下に円板が付いたもの）、{{ui:thread.headWing}}、{{ui:thread.headKnob}}があります。後ろの 2 つは手で回すためのもので、ねじの太さの 5 倍の幅から始まり、サポートなしで平らに寝かせてプリントできます。その{{ui:prop.headDiameter}}（蝶頭では{{ui:prop.headSpan}}）は、ねじの太さの 2 倍（蝶頭では 2.4 倍）から 8 倍まで変えられます。
   さらに下では、頭の{{ui:prop.headDiameter}}（六角頭では{{ui:prop.headAcrossFlats}}。皿頭の直径は高さに合わせて決まります）と、頭の面の{{ui:inspector.threadDrive}}（ドライバーを差しこむみぞや穴の形）を決めます。{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}}、または手やスパナで回すねじ用の{{ui:thread.driveNone}}から選べます。{{ui:prop.driveSize}}は六角穴の二面幅、トルクス星の先端までの直径、またはプラスの十字の幅です。{{ui:prop.driveDepth}}は深さで、最大で頭の高さの 10 分の 9 まで、0 にするとなくなります。自分で変えるまではサイズに合わせて決まり、六角頭は最初はドライブなしで始まります。ドライブも正確なボディの一部なので、STEP エクスポートにも残ります。{{ui:thread.driveSlot}}では、{{ui:prop.driveSize}}がみぞの長さになり、幅はその 5 分の 1 なので、マイナスドライバーやコインで回せます。最初は頭におさまるいちばん長い長さになります。{{ui:thread.driveRobertson}}はカナダでよく使われる四角いドライブです。{{ui:prop.driveSize}}は四角の二面幅で、最初はサイズに合うビット（M4 と M5 では #2、2.84 mm）になります。
   {{ui:prop.collarHeight}}を設定すると、頭とねじ山のあいだに丸いカラーが入ります。たとえば星形ノブの下のスペーサーや、頭を部品から浮かせる段として使え、0 にするとなくなります。{{ui:prop.collarDiameter}}はねじの太さの 2 倍から始まり、頭の内側におさまるので、サポートなしで頭の上にそのままプリントできます。ねじ部分の長さは変わりません。皿頭にカラーはありません。ナットにも同じ 2 つの項目があります。ナットのカラーは上面に立ち、ナットよりせまく、中をねじ穴が通ります。高さには本体ぶんだけが数えられます。
-- **{{ui:thread.nut}}：** 対になるナットです。いっしょに使うワッシャーは{{ui:shape.tube}}で作ります。{{ui:prop.washerSize}}でねじのサイズを選ぶと、外径、内径、厚さが ISO 7089 に合わせて決まります。{{ui:inspector.threadNutShape}}では、{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角の下に円板付き）、{{ui:thread.nutWing}}、または手で回す{{ui:thread.nutKnob}}も選べます。蝶の羽根は平らなので、蝶ナットもサポートなしでプリントできます。ねじ山はそのままで持ち手の形を変えられます。蝶ナットには{{ui:prop.headSpan}}と{{ui:prop.wingWidth}}、星形ノブナットには{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3～12）、{{ui:prop.knobNotch}}があります。蝶頭や星形ノブ頭のねじでも、幅、山の数、くぼみを設定できます。
+- **{{ui:thread.nut}}：** 対になるナットです。いっしょに使うワッシャーは{{ui:shape.washer}} ({{ui:library.section.connections}})で作ります。{{ui:prop.washerSize}}でねじのサイズを選ぶと、外径、内径、厚さが ISO 7089 に合わせて決まります。{{ui:inspector.threadNutShape}}では、{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角の下に円板付き）、{{ui:thread.nutWing}}、または手で回す{{ui:thread.nutKnob}}も選べます。蝶の羽根は平らなので、蝶ナットもサポートなしでプリントできます。ねじ山はそのままで持ち手の形を変えられます。蝶ナットには{{ui:prop.headSpan}}と{{ui:prop.wingWidth}}、星形ノブナットには{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3～12）、{{ui:prop.knobNotch}}があります。蝶頭や星形ノブ頭のねじでも、幅、山の数、くぼみを設定できます。
 - **{{ui:thread.bore}}：** ねじが切られた穴です。これは「穴」のシェイプです。パーツの中にドラッグして 2 つをグループ化すると、パーツの内側にめねじができます。ボルトをねじこむ穴を作るときは、かならず{{ui:thread.bore}}を使ってください。{{ui:thread.rod}}や{{ui:thread.screw}}を穴に変えただけでは、ボルトと同じ太さですき間がないため、きつすぎて入りません。うっかり穴にしてしまったときは layerling が知らせてくれるので、{{ui:inspector.threadMakeTappedHole}}をクリックして{{ui:thread.bore}}に変えてください。
 
 ![キャップ頭のねじ。右側に種類と頭部の形、その下にサイズ、ピッチ、プロファイルが並んでいます。](shot:thread-screw)
@@ -125,6 +125,8 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 {{ui:shape.bentTube}}は最大 12 個の区間（まっすぐな部分と、それに続く曲がり）でできています。それぞれの区間で{{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}}、{{ui:prop.bentTubeRoll}}を設定します。いま編集している区間はパイプの上でオレンジ色に光るので、順番を追いやすくなっています。ロール角 0° では作業平面の向きに曲がり、90° では上に向かって曲がります。断面の形は丸、四角、六角、八角から選べ、内側も同じ形にするか、中身のつまった状態にできます。パイプが自分自身にぶつかると、layerling が知らせてくれます。
 
 丸い断面では{{ui:prop.outerDiameter}}を、四角・六角・八角では{{ui:prop.bentTubeAcrossFlats}}を設定します。内側も同じ形のときは{{ui:prop.innerDiameter}}や{{ui:prop.bentTubeInnerAcrossFlats}}も表示され、入力すると{{ui:prop.bentTubeWall}}もそれに合わせて変わります。いちばん上にはふつうのパイプの辺の数と同じ場所に{{ui:prop.quality}}があり、丸い断面の角の数と曲がりをどれだけ細かく分けるかを決めます。{{ui:prop.bentTubeBendAngle}}が 0° の曲がりパイプはまっすぐなパイプになるので、この方法で四角いパイプ、六角パイプ、八角パイプも作れます。
+
+{{ui:bentTube.profileRectangle}} の断面は平たいスリットです。{{ui:prop.height}} と {{ui:prop.width}} を別々に設定します。始まりでは幅が横向きで、最初の曲がりの側にあります。内側は丸・四角・六角・八角、または中実にできます。
 
 ## ロフト
 
@@ -267,6 +269,8 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 すでに出来上がったボード、たとえば IKEA のボード2枚や別々に印刷した Nordic Board 2枚をつなぐには {{ui:shape.skadisJoiner}} を使います。継ぎ目の裏に置く平らなプレートで、ピンが後ろから両方のボードのスロットに入るので、ボードはまっすぐそろい、スロットは継ぎ目をまたいで1つの格子になります。継ぎ目は長い辺に沿って中央を通ります。幅より高さがあれば横に並べるボード用、高さより幅が広ければ上下に並べるボード用です。覆うスロットすべてにピンを入れますが、継ぎ目に近すぎるスロットは除きます。幅の下の行に、各側のピンの数が出ます。{{ui:prop.skadisBoard}} でピンをボードの厚さと同じ長さにすると、前面と面一で終わります。{{ui:prop.skadisPlate}} はボードと壁の間に収まる必要があります。{{ui:prop.skadisClearance}} はここではピンから差し引かれます。連結具が抜け落ちるなら小さく、押し込みにくいなら大きくします。格子が継ぎ目をまたいで続く場合に合います。たとえば辺が 20 mm の倍数の Nordic Board 2枚です。プレートを下にして寝かせて印刷します。サポートは要りません。
 
+ジョイナーのペグが使いたいスロットをふさいでしまう場合は、{{ui:shape.skadisEdgeJoiner}} ならスロットを一つも使わずにボードをつなげます。ボードが接する所で外側の縁にかぶせるクリップで、半分ずつ両方のボードにかかります。前のリップは高さ 6 mm しかないので、スロットをふさぎません。横に並べるボードには上の縁と下の縁に1つずつ、4分の1回転させて左右の縁に付ければ上下に重ねたボード用です。{{ui:prop.skadisBoard}} にはボードの縁で測った厚みを入れ、{{ui:prop.skadisClearance}} はその隙間に足されます。ブリッジを下にして寝かせ、サポートなしで印刷してください。
+
 ### スロット背板とペグ
 
 {{ui:shape.skadisRail}} と {{ui:shape.skadisRailPeg}} は、もう一つの一般的な 25 mm グリッドの壁用です。部品を穴に掛けるのではなく、丸いペグに上から差し込みます。背板は背面に縦のスロットがある板で、スロットは 25 mm 間隔で中央に揃い、幅に入るだけ並びます。数は幅の下の行に表示されます。各スロットは上が開いていて、背面で幅 15.3 mm、45° で 20.3 mm まで広がり、深さは 5 mm です。下端から 12.5 mm の位置に丸いストッパーがあります。{{ui:prop.skadisRailDepth}} は板の厚さで、6.5 mm 以上です。保持したいものを前面に当て、フックと同じように二つをグループにします。
@@ -282,6 +286,16 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 ### T-Clip
 
 {{ui:shape.skadisTClip}} と {{ui:shape.skadisTClipSeat}} は、フックなしでパーツを有孔ボードに固定します。パーツはサポートなしで印刷でき、4 分の 1 回転で外せます。Line Arc Line の Skådis T-Clip System（CC BY 4.0）と tchoupshop のフラットクリップ（CC BY-SA 4.0）に基づき、公開ファイルの寸法どおりなので、そちらで印刷したクリップや座も合います。パーツを掛けたい位置に、円柱を穴として 28.28 mm の丸穴をあけ、その底に座を置きます。背面はボード側、溝はボードの穴の上で縦向きにします。まずパーツと穴をグループにし、それから座とグループにします。そうしないと穴が座も削ってしまいます。クリップは寝かせて印刷し、縦にして座からボードの穴に差し込み、4 分の 1 回転させます。足がボードの裏で横向きになり、頭が座を締め付けます。{{ui:prop.skadisOpenGridType}} では、{{ui:skadis.tClipStandard}} に手で回すつまみが付きます。{{ui:skadis.tClipFlush}} は座の中で終わるので、穴から何も出ません。{{ui:prop.skadisBoard}} でクリップの長さが決まります。塗装なしの IKEA ボードは 5 mm、塗装ありは約 5.4 mm です。
+
+## VESA plate
+
+The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
 
 ## ヒンジ
 

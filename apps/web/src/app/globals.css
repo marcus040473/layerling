@@ -3519,14 +3519,22 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   cursor: pointer;
 }
 
-/* Scale by percent: the model railway gauges, four to a row. */
+/* Scale by percent: the model railway gauges, three to a row (nine of them, with OO and 16mm). */
 .model-scale-presets {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .model-scale-presets button {
   padding: 0 4px;
   white-space: nowrap;
+}
+
+/* On the narrowest screens the longest label (16mm 1:19.05) is a few pixels wider than its button. */
+@media (max-width: 360px) {
+  .model-scale-presets button {
+    padding: 0 2px;
+    font-size: 11px;
+  }
 }
 
 .model-scale-result {
@@ -3693,6 +3701,21 @@ html[data-theme="dark"] .shell-openings-summary {
 .edge-modifier-field.offset-copy input {
   flex: none;
   margin-top: 2px;
+}
+
+.offset-copy-role {
+  margin-top: -4px;
+  padding-left: 22px;
+}
+
+.shell-opening-options.offset-copy-options {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell-opening-options.offset-copy-options button {
+  text-align: left;
+  padding: 6px 10px;
+  line-height: 1.3;
 }
 
 .edge-modifier-history-actions {
@@ -4477,8 +4500,9 @@ html[data-theme="dark"] .cable-channel-status.warning {
   opacity: 0.5;
 }
 
-/* Stretch's Flip direction (Discussion #2428) stands in the panel itself, not in the position's grid: it keeps the panel's gap. */
-.split-stretch-flip {
+/* Stretch's Flip direction (Discussion #2428) and Split's Swap sides (Discussion #2560) stand in the panel itself, not in the position's grid: they keep the panel's gap. */
+.split-stretch-flip,
+.split-swap-sides {
   margin-top: 12px;
 }
 
@@ -11873,6 +11897,65 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
   color: #c3731f;
 }
 
+/* A folded group of settings inside a card (Discussion #2509). */
+.property-section {
+  display: grid;
+  gap: 10px;
+  padding: 0 0 2px;
+  border-top: 1px solid #e6d8c6;
+}
+
+.property-section-body {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+
+.property-section.collapsed > .property-section-body {
+  display: none;
+}
+
+.property-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 0;
+  gap: 8px;
+  color: #5d4731;
+  background: transparent;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+}
+
+.property-section-header:hover {
+  color: #c3731f;
+}
+
+.property-section-header svg {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.property-section-header svg.collapsed {
+  transform: rotate(180deg);
+}
+
+html[data-theme="dark"] .property-section {
+  border-top-color: #4d3d2d;
+}
+
+html[data-theme="dark"] .property-section-header {
+  color: #e6d6c3;
+}
+
+html[data-theme="dark"] .property-section-header:hover {
+  color: #f0a45a;
+}
+
 .property-card-note {
   flex: 1 1 auto;
   min-width: 0;
@@ -12123,6 +12206,44 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
   border: 0;
   border-radius: 5px;
   cursor: pointer;
+}
+
+/* The "i" behind a setting's name: opens its explanation (Discussion #2509). */
+.property-info {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 4px;
+  padding: 0;
+  place-items: center;
+  vertical-align: -3px;
+  color: #9a8672;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.property-info:hover,
+.property-info:focus-visible,
+.property-info.open {
+  color: #c46b12;
+  background: #f3e3cf;
+}
+
+html[data-theme="dark"] .property-info {
+  color: #bfae9a;
+}
+
+html[data-theme="dark"] .property-info:hover,
+html[data-theme="dark"] .property-info:focus-visible,
+html[data-theme="dark"] .property-info.open {
+  color: #f0a45a;
+  background: #4a3a2a;
+}
+
+.select-property-hint[hidden] {
+  display: none;
 }
 
 .property-reset:hover,
@@ -19880,6 +20001,32 @@ html[data-theme="dark"] .color-recent {
   margin-bottom: -14px;
   padding-bottom: 14px;
   background: inherit;
+}
+
+/* The Split panel's message stays in view with its buttons in the same way (Discussion #2568): the
+   Stretch button's message stood at the very foot, out of sight until one scrolled down. 60px is the
+   buttons' row: gap 15 + line 1 + padding 12 + button 32. */
+.split-panel > .split-panel-error:has(+ .split-panel-footer) {
+  position: sticky;
+  bottom: 60px;
+  z-index: 1;
+  max-height: 30dvh;
+  overflow-y: auto;
+}
+
+/* What scrolls past must not show in the gap between the message and the buttons' line. */
+.split-panel > .split-panel-error + .split-panel-footer::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 1px);
+  left: 0;
+  height: 15px;
+  background: inherit;
+}
+
+html[data-theme="dark"] .split-panel > .split-panel-error:has(+ .split-panel-footer) {
+  background: #4e181d;
 }
 
 /* The message why a tool refused stays in view with the buttons (Discussion #1869): in a panel that

@@ -1,5 +1,5 @@
 import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
-import { shapeToManifoldSolid, disposeManifold, restoreGroupedChildren, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
+import { paddedCutterShape, shapeToManifoldSolid, disposeManifold, restoreGroupedChildren, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
 import { createLocalId, localIdBase } from "@/lib/localIds";
@@ -14,6 +14,7 @@ import { printerPlayStart } from "@/lib/printerPlay";
 import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER } from "@/lib/shellStackLimits";
 import { makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
 import { roundSideCount } from "@/lib/roundSideCount";
+import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { screwBossSize } from "@/lib/screwBoss";
 import { screwHoleFields } from "@/lib/screwHoleSizes";
 import { canonicalizeShape, isNonSolidShape, shapeHasShapeDeform, shellRebuildEntry } from "@/lib/workplaneShapes";
@@ -1341,7 +1342,17 @@ function standsUpright(shape: WorkplaneShape) {
 
 /** A round primitive the editor resizes exactly: not turned over on its side, not tapered, twisted or sloped. */
 function neckFitPrimitive(shape: WorkplaneShape) {
-  return NECK_FIT_KINDS.includes(shape.kind) && !shape.importedMesh && !shape.groupedShapes?.length && standsUpright(shape) && !shapeHasShapeDeform(shape);
+  return NECK_FIT_KINDS.includes(shape.kind) && !shape.importedMesh && !shape.groupedShapes?.length && standsUpright(shape) && !shapeHasShapeDeform(shape) && roundTube(shape);
+}
+
+/**
+ * A tube or ring is round across only with the round profile outside and a round bore or none (#2556 gave the straight
+ * tube square, hexagonal and octagonal profiles); a washer is no neck. Other kinds pass.
+ */
+function roundTube(shape: WorkplaneShape) {
+  if (shape.kind !== "tube" && shape.kind !== "ring") return true;
+  const { profile, innerProfile } = tubeProfilesOf(shape);
+  return !shape.washer && profile === "round" && (innerProfile === "round" || innerProfile === "none");
 }
 
 /**
@@ -5835,14 +5846,20 @@ export function lidHingedBefore(shape: WorkplaneShape): boolean {
   return (shape.groupedShapes ?? []).some((part) => (/-hinge-[^/]*$/.test(part.id) && !/-hinge-(pin|cuts|plugs)-/.test(part.id)) || lidHingedBefore(part));
 }
 
-/** A part of the lid panel's live preview: the lid, a part printed loose beside it, or one that goes onto the body. */
-export type LidPreviewPart = { shape: WorkplaneShape; role: "lid" | "loose" | "body" };
+/**
+ * A part of the lid panel's live preview: the lid, a part printed loose beside it, one that goes onto the body, or one
+ * that is cut out of the body.
+ */
+export type LidPreviewPart = { shape: WorkplaneShape; role: "lid" | "loose" | "body" | "cut" };
 
 /**
  * What the lid panel's live preview shows of a lid worked out (Discussion #2130): the lid where Make lid puts it, the
  * parts that print loose beside it (a hinge's pin and end plugs, the clips or sliders, a tether), and what goes onto the
  * body (a hinge's knuckles, the latches' cheeks and pins, a screw lid's thread, a bayonet's lugs, the magnets' posts and a
- * tether's bead). What is cut into the body (pockets, grooves, a notch, dimples) does not show: it is taken away, not added.
+ * tether's bead). Of what is cut into the body, the click bumps' dimples and the finger notches show too (Discussion
+ * #2567): they belong to what the lid's bumps and its lifting edge need on the box side, and the box side looked as if
+ * they were missing. They come as holes and are drawn as such, not as solids. The hinge's slots, the magnets' pockets and
+ * a slide-in lid's grooves stay out: they lie in the wall under the parts the preview shows already.
  */
 export function lidPreviewParts(result: Extract<LidShapeResult, { lid: WorkplaneShape }>): LidPreviewPart[] {
   const parts: LidPreviewPart[] = [{ shape: result.lid, role: "lid" }];
@@ -5859,6 +5876,7 @@ export function lidPreviewParts(result: Extract<LidShapeResult, { lid: Workplane
   add(result.bayonet?.lugs, "body");
   for (const post of result.magnets?.posts ?? []) add(post, "body");
   add(result.tether?.bead, "body");
+  for (const cut of [result.clickBumps?.dimples, result.handle?.notch]) if (cut) parts.push({ shape: cut, role: "cut" });
   return parts;
 }
 
@@ -5868,7 +5886,8 @@ export function lidPreviewParts(result: Extract<LidShapeResult, { lid: Workplane
  */
 function lidBody(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]): ManifoldSolid | null {
   const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  const holes = targets.filter((shape) => shape.hole);
+  // Padded as a grouped cut pads them (Antigravity round 34): a hole flush with the top left a skin over the opening.
+  const holes = targets.filter((shape) => shape.hole).map(paddedCutterShape);
   const closed = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
   const builtParts = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
   const builtCutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
