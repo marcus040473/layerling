@@ -6,7 +6,7 @@ import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
-import { ArrowDownToLine, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type DragEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction, type WheelEvent as ReactWheelEvent } from "react";
@@ -71,7 +71,7 @@ import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
-import { cameraSideOfPlane, disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
+import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
 import { computeCornerRulerRelativeCoordinates, cornerRulerArmLength, cornerRulerElevationArmLength, toggledCornerRulerArms, cornerRulerAxisModes, cornerRulerPlateArms, cornerRulerFrameForWorkplane, cornerRulerShiftVector, pointAlongRuler, rotateCornerRulerFrame, rulerDimensionMatch, toggledCornerRulerAxis, toggledCornerRulerMode, type CornerRulerAxis, type RulerDimensionField } from "@/lib/rulerDimensions";
@@ -84,7 +84,7 @@ import { printerPresetById } from "@/lib/printBed";
 import { clampToPlates, isPointOnAnyPlate, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ, type PlateWorkspace } from "@/lib/buildPlates";
 import { originDimensionOrigin, workplaneSnapCenters } from "@/lib/plateOrigins";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
+import { cameraLooksUp, heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { slideAxisForHandle, slideAxisVector } from "@/lib/slideArrows";
 import { projectThumbnailDimensions, viewCanBePictured } from "@/lib/projectThumbnail";
 import { displayShapeName, libraryAssetCustomization, libraryAssetTurnX, makeShapeFromAsset, parseDroppedShapeAsset } from "@/lib/shapeCatalog";
@@ -156,10 +156,10 @@ import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurve
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
-import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
+import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
-import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems } from "./workplane/viewportResize";
+import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 
@@ -318,6 +318,9 @@ type WorkplaneViewportProps = {
   alignFrameActive?: boolean;
   /** Wraps the selected body around a cylinder of this diameter (#106). */
   onWrapAroundCylinder?: (diameter: number, inward: boolean) => void;
+  /** How many keep-shape zones reach into the body, and applying its taper, twist and lean around them (keepShapeZone.ts). */
+  deformZones?: number;
+  onDeformKeepingZones?: () => void;
   /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). */
   onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
   /** Takes the selected body's texture off; only while the body keeps what was under it. */
@@ -597,20 +600,31 @@ function patchFromInspector(
   options: ShapeInspectorUpdateOptions | undefined,
   proportionLock: boolean,
   anchor: Parameters<typeof patchWithResizeAnchor>[3],
+  workplane?: PlacementWorkplane,
 ) {
   // Der Inspektor rechnet in der Urform; ein gedrehter Koerper wird
   // daraus neu gebaut, also muss auch der Anker daher kommen.
   const inspected = shapeWithParametricSource(shape);
   // Shift+Enter in a size field keeps the proportions for that one change, as on the body (#1872).
-  const resized = (proportionLock || proportionsKeptOnce()) && keepsProportionsForUpdate(inspected, options) ? patchWithKeptProportions(inspected, patch, options?.resizeAxis) : patch;
+  const resized = (proportionLock || proportionsKeptOnce()) && keepsProportionsForUpdate(inspected, options) ? patchWithKeptProportions(inspected, patch, options?.resizeAxis, anchor) : patch;
   // Alt+Enter in a size field: the body grows round its middle in all three directions (Discussion #2000).
-  return centerKeptOnce() && options?.resizeAxis ? patchKeepingWorldCenter(inspected, resized) : patchWithResizeAnchor(inspected, resized, options?.resizeAxis, anchor);
+  if (centerKeptOnce() && options?.resizeAxis) return patchKeepingWorldCenter(inspected, resized);
+  // A round body turned on its side grows round its axis when its diameter changes: keeping its bottom made the axis
+  // climb (Discussions #2616, #2000). Standing up, the diameter only goes sideways and the bottom stays as before.
+  if (diameterKeepsAxis(inspected, resized, options?.resizeAxis, restHeightsOf(workplane))) return patchKeepingWorldCenter(inspected, resized);
+  return patchWithResizeAnchor(inspected, resized, options?.resizeAxis, anchor);
+}
+
+/** The heights a body can rest at: the plate, and a level workplane placed higher up. */
+function restHeightsOf(workplane: PlacementWorkplane | undefined) {
+  return workplane && Math.abs(workplane.normal.y) > 1 - 1e-6 ? [0, workplane.origin.y] : [0];
 }
 
 function patchWithKeptProportions(
   shape: WorkplaneShape,
   patch: Partial<WorkplaneShape>,
   axis: ShapeInspectorUpdateOptions["resizeAxis"],
+  anchor?: Parameters<typeof patchWithResizeAnchor>[3],
 ): Partial<WorkplaneShape> {
   if (!keepsProportionsOnAxis(shape, axis) || "x" in patch || "z" in patch || "elevation" in patch) return patch;
   const draft = { ...shape, ...patch } as WorkplaneShape;
@@ -629,7 +643,11 @@ function patchWithKeptProportions(
     : Object.keys(followers).length ? { ...patch, ...followers } : patch;
   const frame = selectionFrameForShapes([shape], [shape.id]);
   if (!frame) return horizontal;
-  return patchWithUniformHeightScale(shape, horizontal, heightStep, selectionWorldYBounds(frame).min);
+  const bottom = selectionWorldYBounds(frame).min;
+  // The length of a turned body keeps scale 1 in the world's vertical, so no elevation came out of the scale below; its
+  // diameter did change, which moved the lowest point (Discussion #2624).
+  if (axis === "height" && Math.abs(heightStep - 1) < 1e-6) return turnedLengthKeepingBottom(shape, horizontal, anchor?.shapeId === shape.id && anchor.pressedY === "bottom" ? "top" : "base");
+  return patchWithUniformHeightScale(shape, horizontal, heightStep, bottom, bottom);
 }
 
 type ViewportPerfStats = {
@@ -662,6 +680,8 @@ declare global {
     layerlingProtractor?: (request: {
       points?: Array<{ x: number; y: number; z: number }>;
       faces?: Array<{ shapeId: string; point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } }>;
+      /** The two points are a line, measured against the axes (Discussion #2623). */
+      axes?: boolean;
       clear?: boolean;
     }) => { shown: boolean; angle?: number; other?: number; text?: string };
     /** The four saved views (keys 7, 8, 9, 0) for MCP: saves or shows one when asked, returns which keys hold a view. */
@@ -1190,13 +1210,16 @@ function syncOriginDimensionOverlay(
   const frame = shapes?.length ? originFrameForShapes(shapes, { ...workplane, origin: originDimensionOrigin(workspace, workplane, shapes) }, accuracy) : null;
   syncOriginDimensionWorldLines(state, frame, theme);
   const rect = state.renderer.domElement.getBoundingClientRect();
-  const next = frame && (frame.distanceX !== null || frame.distanceZ !== null)
+  const next = frame && (frame.distanceX !== null || frame.distanceZ !== null || (frame.distanceHeight ?? null) !== null)
     ? createOriginDimensionOverlay({
         originWorld: { x: frame.origin.x, y: frame.origin.y, z: frame.origin.z },
         xEndpointWorld: frame.xEndpoint ? { x: frame.xEndpoint.x, y: frame.xEndpoint.y, z: frame.xEndpoint.z } : null,
         zEndpointWorld: frame.zEndpoint ? { x: frame.zEndpoint.x, y: frame.zEndpoint.y, z: frame.zEndpoint.z } : null,
         distanceX: frame.distanceX,
         distanceZ: frame.distanceZ,
+        heightFootWorld: frame.heightFoot ? { x: frame.heightFoot.x, y: frame.heightFoot.y, z: frame.heightFoot.z } : null,
+        heightEndWorld: frame.heightEnd ? { x: frame.heightEnd.x, y: frame.heightEnd.y, z: frame.heightEnd.z } : null,
+        distanceHeight: frame.distanceHeight ?? null,
         accuracy,
         width: rect.width,
         height: rect.height,
@@ -1620,12 +1643,26 @@ function originFrameForShapes(shapes: WorkplaneShape[], workplane: PlacementWork
   const eps = 0.5 * 10 ** -accuracy;
   const distanceX = computeOriginAxisDistance((min.x + max.x) / 2, (max.x - min.x) / 2, eps);
   const distanceZ = computeOriginAxisDistance((min.z + max.z) / 2, (max.z - min.z) / 2, eps);
+  // The height over the plate or workplane, below it negative (Discussion #2623), to the near side as X and Y and the
+  // lift box measure: over it the bottom, wholly below it the top. A body reaching through it, or hanging from it with
+  // its top on it, shows how deep its bottom goes (the lift box says 0 there), and one standing on it, nearly every one,
+  // shows none. It is shown even where the lift box shows the same: whether that box is on screen depends on the
+  // detail level and every picking mode, and hidden by mistake there was no height at all (Antigravity round 2). It rises where the X and Y distances meet; across an axis, from its middle.
+  const through = min.y < -eps && max.y >= -eps;
+  const near = min.y >= -eps ? min.y : through ? min.y : max.y;
+  const distanceHeight = Math.abs(near) >= eps ? near : null;
+  const heightFoot = distanceHeight !== null
+    ? origin.clone().addScaledVector(xAxis, distanceX ?? (min.x + max.x) / 2).addScaledVector(zAxis, distanceZ ?? (min.z + max.z) / 2)
+    : null;
   return {
     origin,
     distanceX,
     distanceZ,
     xEndpoint: distanceX !== null ? origin.clone().addScaledVector(xAxis, distanceX) : null,
     zEndpoint: distanceZ !== null ? origin.clone().addScaledVector(zAxis, distanceZ) : null,
+    distanceHeight,
+    heightFoot,
+    heightEnd: heightFoot && distanceHeight !== null ? heightFoot.clone().addScaledVector(yAxis, distanceHeight) : null,
   };
 }
 
@@ -1910,7 +1947,7 @@ function MovableProtractorPanel({ children }: { children: ReactNode }) {
 
 /** What the protractor asks for next, said when it opens and when its kind changes. */
 function protractorHint(kind: ProtractorKind) {
-  return t(kind === "faces" ? "status.protractorFaces" : "status.protractorPoints");
+  return t(kind === "faces" ? "status.protractorFaces" : kind === "axes" ? "status.protractorAxes" : "status.protractorPoints");
 }
 
 /**
@@ -2051,6 +2088,8 @@ export function WorkplaneViewport({
   onAlignFrameToFace,
   alignFrameActive = false,
   onWrapAroundCylinder,
+  deformZones,
+  onDeformKeepingZones,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
   surfaceTextureOpen,
@@ -5679,7 +5718,7 @@ export function WorkplaneViewport({
         return;
       }
       // By the way the camera looks, for a flat camera too (renderFrame.ts, Antigravity round 31).
-      const slideFromBelow = Boolean(state && cameraSideOfPlane(state.camera, frame.center, lift.axis) < 0);
+      const slideFromBelow = Boolean(state && cameraLooksUp(state.camera, lift.axis));
       const liftAxis = slideVector
         ? new THREE.Vector3(slideVector.x, slideVector.y, slideVector.z).normalize()
         : kind === "lift" ? lift.axis : narrowAxis ?? (kind === "height" ? dotFrame.yAxis.clone().normalize() : undefined);
@@ -6565,7 +6604,7 @@ export function WorkplaneViewport({
   // text is not a usable size. Shared by the single mark and the corner pair.
   const dimensionSizePatchFor = useCallback((shape: WorkplaneShape, markAxis: "width" | "depth" | "height", text: string, keepProportions = false): Partial<WorkplaneShape> | null => {
     // The other two measures follow before the held edge is applied, in the order the properties panel uses (#899).
-    const kept = (patch: Partial<WorkplaneShape>, axis: "width" | "depth" | "height") => (keepProportions ? patchWithKeptProportions(shape, patch, axis) : patch);
+    const kept = (patch: Partial<WorkplaneShape>, axis: "width" | "depth" | "height") => (keepProportions ? patchWithKeptProportions(shape, patch, axis, anchor) : patch);
     const sizeFrame = selectionFrameForShapes([shape], [shape.id]);
     // The mark counts along the workplane the box on screen was drawn in; the shape's fields along its own sides (#419).
     const markFrame = selectionFrameForShapes([shape], [shape.id], placementWorkplaneRef.current);
@@ -7875,7 +7914,7 @@ export function WorkplaneViewport({
     onNotice?.(protractorHint(protractorModelRef.current.kind));
   }, [onNotice, openProtractor, setProtractorActive]);
 
-  // MCP: an angle shown with the protractor, from three points or two faces given in the world (#1228).
+  // MCP: an angle shown with the protractor, from three points, two faces or a line against the axes, given in the world (#1228).
   useEffect(() => {
     window.layerlingProtractor = (request) => {
       const state = threeRef.current;
@@ -7892,7 +7931,7 @@ export function WorkplaneViewport({
           }
         : {
             ...EMPTY_PROTRACTOR,
-            kind: "points",
+            kind: request.axes ? "axes" : "points",
             points: (request.points ?? []).map((point) => ({ id: `protractor-point-${++protractorIdRef.current}`, x: point.x, y: point.y, z: point.z })),
           };
       if (!protractorOpenRef.current) openProtractor();
@@ -7920,8 +7959,8 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return;
     const model = protractorModelRef.current;
-    if (model.kind === "points") {
-      const hoverPoint = model.points.length < 3 ? resolveProtractorPoint(clientX, clientY) : null;
+    if (model.kind !== "faces") {
+      const hoverPoint = model.points.length < protractorPointCount(model.kind) ? resolveProtractorPoint(clientX, clientY) : null;
       // Nothing under the pointer before and now: the model stays as it is, with no overlay to work out and no frame to draw.
       if (hoverPoint || model.hoverPoint) storeProtractorModel({ ...model, hoverPoint });
       return;
@@ -7936,16 +7975,16 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return;
     const model = protractorModelRef.current;
-    if (model.kind === "points") {
+    if (model.kind !== "faces") {
       const point = resolveProtractorPoint(clientX, clientY);
       if (!point) return;
-      // A new angle begun in a straight view is measured as seen there (#1650).
-      const starting = model.points.length === 0 || model.points.length >= 3;
+      // A new angle begun in a straight view is measured as seen there (#1650); one against the axes, in the room.
+      const starting = model.points.length === 0 || model.points.length >= protractorPointCount(model.kind);
       storeProtractorModel({
         ...model,
         points: starting ? [point] : [...model.points, point],
         hoverPoint: null,
-        view: starting ? protractorStraightView(state) : model.view,
+        view: model.kind === "axes" ? null : starting ? protractorStraightView(state) : model.view,
       });
       return;
     }
@@ -11082,6 +11121,9 @@ export function WorkplaneViewport({
           <button className={protractorKind === "faces" ? "active" : ""} aria-label={t("camera.protractorFaces")} title={t("camera.protractorFacesHint")} aria-pressed={protractorKind === "faces"} onClick={() => chooseProtractorKind("faces")}>
             <Cuboid size={20} strokeWidth={2.25} aria-hidden="true" />
           </button>
+          <button className={protractorKind === "axes" ? "active" : ""} aria-label={t("camera.protractorAxes")} title={t("camera.protractorAxesHint")} aria-pressed={protractorKind === "axes"} onClick={() => chooseProtractorKind("axes")}>
+            <Axis3d size={20} strokeWidth={2.25} aria-hidden="true" />
+          </button>
           <button className="tape-clear-button" aria-label={t("camera.protractorClear")} title={t("camera.protractorClear")} onClick={clearProtractor}>
             <Trash2 size={19} strokeWidth={2.25} aria-hidden="true" />
           </button>
@@ -11685,7 +11727,7 @@ export function WorkplaneViewport({
           workspace={workspace}
           onUpdate={(patch, options) => {
             clearMoveDimensions();
-            onUpdateShape(selectedShape.id, patchFromInspector(selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current));
+            onUpdateShape(selectedShape.id, patchFromInspector(selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current, placementWorkplaneRef.current));
           }}
           proportionLock={proportionLock}
           onProportionLockChange={changeProportionLock}
@@ -11710,6 +11752,8 @@ export function WorkplaneViewport({
           onAlignFrameToFace={onAlignFrameToFace}
           alignFrameActive={alignFrameActive}
           onWrapAroundCylinder={onWrapAroundCylinder}
+          deformZones={deformZones}
+          onDeformKeepingZones={onDeformKeepingZones}
           onWrapPreview={setCylinderWrapPreview}
           wrapBodyShape={selectedShape}
           onSurfaceTexture={onSurfaceTexture}
@@ -11765,7 +11809,7 @@ export function WorkplaneViewport({
             // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned.
             onSelectionUpdateShapes(parts.flatMap((part) => {
               const shape = shapes.find((entry) => entry.id === part.id);
-              return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, proportionLockRef.current, null) }] : [];
+              return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, proportionLockRef.current, null, placementWorkplaneRef.current) }] : [];
             }));
           } : undefined}
           onFitGridfinityOutline={onSelectionFitGridfinityOutline}

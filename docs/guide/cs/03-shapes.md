@@ -133,7 +133,7 @@ Vedle číselných polí jsou úchyty přímo na tvaru:
 - Modrá **šipka nad** tvarem ho zvedá nebo spouští; s [[Alt]] drženým od začátku vznikne tam, kde pustíte, kopie, takže můžete skládat nad sebe. Bílý úchyt **na horní stěně** mění výšku.
 - Červená a zelená **šipka nahoře** posouvají tvar jen ve směru X nebo jen ve směru Y. Tvar pak sleduje myš po této přímce, i když se na podložku díváte z nízkého úhlu, kde volné tažení uteče daleko. Přichytává se k jiným tvarům jako při tažení a ujetou vzdálenost pak můžete kliknout a zadat přesně. Pokud překážejí, vypněte v nastavení {{ui:workspace.showSlideArrows}}.
 - **Obloukové šipky** otáčejí.
-- **Čísla** vedle tělesa umožňují přímé zadání. [[Enter]] mění rozměr od protějšího okraje jako tažení; [[Alt]]+[[Enter]] souměrně vůči středu, aby se zachovalo zarovnání. Bez [[Alt]] zůstává spodní strana na místě a výška roste vzhůru; s [[Alt]]+[[Enter]] zůstává střed i nahoře a dole, takže ležící těleso, třeba příčný otvor v trubce, zůstane uprostřed. Pravý panel zachovává střed do stran i bez klávesy, s [[Alt]]+[[Enter]] i nahoru a dolů. [[Tab]] převezme číslo a otevře další pole (šířka, hloubka, výška); [[Shift]]+[[Tab]] jde zpět. V poli vlastností, na které jste klikli, mění hodnotu i kolečko myši: jednotku na zub, desetinásobek s [[Shift]], desetinu s [[Ctrl]] a setinu s [[Alt]]. Pole, na které jste neklikli, nechává kolečko panelu, který se posouvá.
+- **Čísla** vedle tělesa umožňují přímé zadání. [[Enter]] mění rozměr od protějšího okraje jako tažení; [[Alt]]+[[Enter]] souměrně vůči středu, aby se zachovalo zarovnání. Bez [[Alt]] zůstává spodní strana na místě a výška roste vzhůru; s [[Alt]]+[[Enter]] zůstává střed i nahoře a dole, takže ležící těleso, třeba příčný otvor v trubce, zůstane uprostřed. Pravý panel zachovává střed do stran i bez klávesy, s [[Alt]]+[[Enter]] i nahoru a dolů. Průměr kulatého tvaru ležícího na boku, například válce, trubky, kužele nebo elipsy, roste v těchto polích kolem své osy i bez klávesy. Pokud leží na podložce, zůstane na ní. [[Tab]] převezme číslo a otevře další pole (šířka, hloubka, výška); [[Shift]]+[[Tab]] jde zpět. V poli vlastností, na které jste klikli, mění hodnotu i kolečko myši: jednotku na zub, desetinásobek s [[Shift]], desetinu s [[Ctrl]] a setinu s [[Alt]]. Pole, na které jste neklikli, nechává kolečko panelu, který se posouvá.
 - **Kliknutí na roh bez tažení** otevře šířku a hloubku společně. Zadejte první, [[Tab]] přejděte na druhou a [[Enter]] potvrďte obě. [[Esc]] zruší změnu.
 - Dokud ukazuješ na úchyt nebo číslo, táhneš za něj nebo do něj píšeš, dostane odpovídající pole ve vlastnostech vpravo oranžový rámeček, takže vidíš, kterou hodnotu měníš. Je-li karta s polem sbalená, dostane rámeček její záhlaví. Když úchyt uchopíš nebo číslo otevřeš, panel se k poli posune; klávesy přitom zůstávají u tvaru. Kliknutí (bez tažení) na úchyt nahoře, na hranu nebo na šipku X či Y vloží kurzor do příslušného pole a číslo v něm označí: šipky [[↑]] a [[↓]] pak mění hodnotu, s [[Shift]], [[Ctrl]] nebo [[Alt]] v jiných krocích jako u kolečka myši. [[Esc]] nebo kliknutí do zobrazení vrátí klávesy tvaru.
 
@@ -192,6 +192,8 @@ Pro vzor, logo či nápis na hrnku, plechovce nebo trubce nejprve vytvořte rovi
 Ovinout lze každé těleso, i tvar z knihovny: třeba kulatou střechu, která má sedět na stěně kulaté věže. Polož ji na desku tak, jak má vypadat na stěně, zaoblením dozadu.
 
 Pro rytinu zapněte {{ui:inspector.wrapInward}}. Tloušťka se zanoří do stěny. Tvar změňte na výřez, vystřeďte a slučte s válcem.
+
+Je tvar vysoké svislé těleso, ne plochá deska? Zapni {{ui:inspector.wrapStanding}}: výška pak zůstane výškou na stěně, zleva doprava dál běží kolem válce a hloubka se stane tloušťkou, takže přední strana vystupuje ze stěny. Bez tohoto přepínače bere layerling těleso jako plochou desku a jeho výška se stane tloušťkou.
 
 Má tvar jít přesně jednou dokola, jako prstenec nebo pásek? Zapni {{ui:inspector.wrapFullCircle}}: layerling pak vezme průměr z délky tvaru a oba konce se spojí v jeden uzavřený prstenec. Ručně zadaný průměr by tam nechal vlasovou škvíru.
 
@@ -384,6 +386,14 @@ Příklad: 18 × 8 mm se 3 otvory vedle sebe, okrajem 1 mm a příčkami 0,8 mm 
 
 Příklad: výška 45 mm, šířka 4,8 mm, štěříny a příčky 0,65 mm, příčka každé 3 mm od 3 mm dá 14 příček a světlost 3,5 mm; koš od 15 do 42 mm s obručemi nejvýš 9 mm od sebe má obruče na 15, 24, 33 a 42 mm.
 
+### Vstupní schodiště
+
+{{ui:shape.entryStairs}} je krátké schodiště s podestou před zvýšenými dveřmi modelové budovy, postavené z rozměrů v milimetrech. Najdete ho v sekci {{ui:library.section.architecture}}. Stojí zády ke zdi a je to jedno spojené těleso, samostatný díl k tisku a přilepení přede dveře. {{ui:entryStairs.rise}} je výška podesty, prahu dveří: víc {{ui:entryStairs.risers}} znamená nižší stupně a delší schodiště, podesta zůstává na místě.
+
+{{ui:entryStairs.style}} je plný beton (uzavřené stupně) nebo otevřené dřevo (prkna mezi dvěma schodnicemi). {{ui:entryStairs.railing}} přidá sloupky a madlo vlevo, vpravo nebo na obou stranách, při pohledu při chůzi nahoru, se sloupkem u každého stupně. Řádek pod {{ui:entryStairs.landing}} uvádí výšku každého stupně, celkovou šířku a jak daleko schodiště sahá od zdi.
+
+Příklad (měřítko N): 3,6 mm k prahu ve 3 stupních, 6,5 mm světlá šířka, stupně 1,3 mm a podesta 4 mm dávají tři stupně po 1,2 mm a 6,6 mm od zdi; se 4 stupni zůstane podesta na 3,6 mm.
+
 ## Trubková objímka
 
 {{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdeš ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.
@@ -392,5 +402,6 @@ Příklad: výška 45 mm, šířka 4,8 mm, štěříny a příčky 0,65 mm, př�
 - {{ui:pipeClamp.gap}} je mezera, kterou šroub stahuje, a {{ui:pipeClamp.screwSize}} volí rozměry otvoru, zapuštění hlavy a kapsy na matici od M3 do M8.
 - {{ui:pipeClamp.sinkHead}} a {{ui:pipeClamp.nutPocket}} lze vypnout a nechat na dané straně hladký průchozí otvor.
 - {{ui:pipeClamp.parts}} přepíná mezi {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} nad 0 přidá vedle první druhý kruh s vlastním průměrem pro dvě trubky vedle sebe: v jednom kuse má každý kruh na svém konci vlastní štěrbinu a šroub, ve dvou polovinách vede jedna štěrbina oběma kruhy a šroub je na každém konci. {{ui:pipeClamp.screwRows}} dá u široké objímky vedle sebe několik šroubů; šířka se tomu přizpůsobí.
 
 Řádek pod {{ui:pipeClamp.parts}} uvádí vhodný šroub (ISO 4762) a matici.

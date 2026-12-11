@@ -16,7 +16,7 @@ Więcej: [Gdzie mieszkają Twoje projekty](chapter:files-and-saving#gdzie-mieszk
 
 ### Moje projekty zniknęły. Co się stało?
 
-Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami. Jeśli karta projektu nadal jest, ale jego zawartość zniknęła, layerling nie otwiera go pustego, żeby nic go nie nadpisało; przywróć go przez {{ui:dashboard.restoreBackup}} lub {{ui:backups.title}}. Jeśli projekty straciły zawartość, {{ui:dashboard.backupAll}} wymienia je przed utworzeniem kopii, a folder kopii zapasowych zostaje bez zmian, aby starsza kopia, która je jeszcze zawiera, nie została nadpisana.
+Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Chrome robi to przy każdym zamknięciu wszystkich okien, także w zainstalowanej aplikacji, jeśli ma ustawione usuwanie danych witryn przy zamykaniu; wyłączysz to w `chrome://settings/content/siteData`. Wtedy motyw i pozostałe ustawienia również wracają do domyślnych. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami. Jeśli karta projektu nadal jest, ale jego zawartość zniknęła, layerling nie otwiera go pustego, żeby nic go nie nadpisało; przywróć go przez {{ui:dashboard.restoreBackup}} lub {{ui:backups.title}}. Jeśli projekty straciły zawartość, {{ui:dashboard.backupAll}} wymienia je przed utworzeniem kopii, a folder kopii zapasowych zostaje bez zmian, aby starsza kopia, która je jeszcze zawiera, nie została nadpisana.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -348,6 +348,18 @@ Jeśli dzielenie, skalowanie lub edycja grupy zostaje odrzucona z komunikatem po
 
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
+### Czy mogę połączyć kopie tak, żeby zmiana jednej zmieniała wszystkie?
+
+Nie, i to celowo. layerling działa jak Tinkercad: masz to, co widzisz, a zmiana jednej części nigdy nie zmienia po cichu innej. layerling nie jest programem CAD parametrycznym i nie chce się nim stać. Powiązania między częściami rodziłyby pytania niemal w każdym narzędziu (otwory w grupach, odbicie lustrzane, zaokrąglenie tylko jednej kopii, eksport), utrudniłyby korzystanie z layerlinga, zwłaszcza początkującym, a ich zbudowanie i utrzymanie wymagałoby ogromnej pracy. Aby zmienić wiele kopii naraz, zaznacz je wszystkie: rozmiar wpisany w ich ustawieniach dotyczy każdej z nich, a każda zostaje na swoim miejscu.
+
+Więcej: [Zmiana kilku części naraz](chapter:select-and-arrange#zmiana-kilku-czesci-naraz)
+
+### Dlaczego strefa ochronna nie działa, gdy zmieniam rozmiar części uchwytami?
+
+Strefa ochronna działa tylko z poleceniami, które skalują lub odkształcają część wokół niej: {{ui:scalePercent.title}} (kliknij część prawym przyciskiem), rozciąganie oraz {{ui:inspector.deformKeepingZones}} dla zwężenia, skręcenia lub pochylenia. Jeśli przeciągasz uchwyt albo wpisujesz rozmiar, layerling jak zwykle skaluje całą część, a strefa nie ma wpływu. Sprawdź też, czy strefa zachodzi na część i czy w jej właściwościach zaznaczono {{ui:inspector.keepShapeZone}}.
+
+Więcej: [Skalowanie o procent](chapter:select-and-arrange#skalowanie-o-procent)
+
 ### Jak zmienić jedną część wewnątrz grupy?
 
 Zaznacz grupę i naciśnij [[E]] albo kliknij ją dwukrotnie. Części leżą wtedy osobno i można je zmieniać; po zakończeniu grupa jest budowana od nowa. Zaokrąglenia i fazki nałożone na całą grupę przepadają przy jej ponownym budowaniu.
@@ -401,6 +413,12 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}}). Ustaw oba kontury na {{ui:loft.round}}, nadaj dołowi i górze własną szerokość i długość (twoje dwie średnice), ustaw wysokość i {{ui:prop.loftWall}}, na przykład 3 mm: bryła stanie się rurą otwartą z obu stron. {{ui:prop.loftTopWall}} nadaje górze własną ściankę, przesunięcie i pochylenie góry odchylają ją na bok, jak przy dzióbku do nalewania, a {{ui:prop.loftSegments}} określa, jak okrągły będzie kształt.
 
 Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
+
+### Jak zmienić tekst po owinięciu go wokół walca?
+
+Owijanie zamienia tekst w siatkę: jego ustawienia tekstu znikają i nie można go już edytować. Cofnij owijanie przyciskiem {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), zmień płaski tekst i owiń go ponownie z tą samą średnicą; widok historii pozwala sięgnąć dalej wstecz. Dla pewności zduplikuj płaski tekst przed owinięciem i ukryj kopię: zawsze będzie można do niego wrócić.
+
+Więcej: [Owijanie wokół walca](chapter:shapes#owijanie-wokol-walca)
 
 ## Druk i eksport
 

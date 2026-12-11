@@ -137,7 +137,7 @@ A beállítások mellett magán az alakzaton is vannak fogantyúk:
 - Az alakzat **feletti kék nyíl** emeli vagy süllyeszti; ha az [[Alt]] gombot az elejétől tartod, ott keletkezik másolat, ahol elengeded, így lehet egymásra rakni. A **felső lapon** lévő fehér fogantyú a magasságot változtatja.
 - A **piros és a zöld nyíl felül** csak X vagy csak Y mentén mozgatja az alakzatot. Az alakzat ilyenkor ezen a vonalon követi az egeret, akkor is, ha alacsonyról nézed a tárgyasztalt, ahol a szabad húzás messzire elszalad. Ugyanúgy illeszkedik más alakzatokhoz, mint húzáskor, a megtett távolságra pedig utána rákattinthatsz, és beírhatod a pontos értéket. Ha útban vannak, a beállításokban kapcsold ki a(z) {{ui:workspace.showSlideArrows}} kapcsolót.
 - Az **íves nyilak** forgatják.
-- Az alakzat melletti **számok** a méreteket mutatják. Ha egyre rákattintasz, megnyílik egy mező, amelybe begépeled a kívánt számot. Az [[Enter]] billentyűvel az alakzat a számmal szemközti éltől nő, mint húzáskor; az [[Alt]]+[[Enter]] billentyűvel a közepe körül nő, így egy másik alakzathoz igazított alakzat igazítva marad. [[Alt]] nélkül az alja a helyén marad, és a magasság felfelé nő; [[Alt]]+[[Enter]] billentyűvel a közép fent és lent is a helyén marad, így egy fekvő alakzat, például egy cső keresztfurata, középen marad. A jobb oldali tulajdonságmezők billentyű nélkül oldalirányban tartják meg a közepet, [[Alt]]+[[Enter]] billentyűvel fent és lent is. A [[Tab]] megtartja a számot, és megnyitja a következő mezőt (szélesség, mélység, magasság); a [[Shift]]+[[Tab]] visszalép. Egy rákattintott tulajdonságmezőben az egérgörgő is változtatja az értéket: görgetésenként egy egységet, a [[Shift]] tízszeresét, a [[Ctrl]] tizedét, az [[Alt]] századát. Egy mező, amelyre nem kattintottál, a görgőt a panelnek hagyja, amely görget.
+- Az alakzat melletti **számok** a méreteket mutatják. Ha egyre rákattintasz, megnyílik egy mező, amelybe begépeled a kívánt számot. Az [[Enter]] billentyűvel az alakzat a számmal szemközti éltől nő, mint húzáskor; az [[Alt]]+[[Enter]] billentyűvel a közepe körül nő, így egy másik alakzathoz igazított alakzat igazítva marad. [[Alt]] nélkül az alja a helyén marad, és a magasság felfelé nő; [[Alt]]+[[Enter]] billentyűvel a közép fent és lent is a helyén marad, így egy fekvő alakzat, például egy cső keresztfurata, középen marad. A jobb oldali tulajdonságmezők billentyű nélkül oldalirányban tartják meg a közepet, [[Alt]]+[[Enter]] billentyűvel fent és lent is. A Az oldalára fektetett kerek forma, például henger, cső, kúp vagy ellipszis átmérője ezekben a mezőkben billentyű nélkül is a tengelye körül nő. Ha a tálcán fekszik, ott is marad. [[Tab]] megtartja a számot, és megnyitja a következő mezőt (szélesség, mélység, magasság); a [[Shift]]+[[Tab]] visszalép. Egy rákattintott tulajdonságmezőben az egérgörgő is változtatja az értéket: görgetésenként egy egységet, a [[Shift]] tízszeresét, a [[Ctrl]] tizedét, az [[Alt]] századát. Egy mező, amelyre nem kattintottál, a görgőt a panelnek hagyja, amely görget.
 - Egy **kattintás egy sarokra** (húzás nélkül) a szélességet és a mélységet együtt nyitja meg. Gépeld be az elsőt, nyomj [[Tab]] billentyűt a másodikhoz, és [[Enter]] billentyűt, hogy mindkettőt alkalmazd. Az [[Esc]] elveti.
 - Amíg egy fogantyúra vagy számra mutatsz, húzod vagy írsz bele, a jobb oldali tulajdonságok megfelelő mezője narancssárga keretet kap, így látod, melyik értéket módosítod. Ha a mezőt tartalmazó kártya össze van csukva, a fejléce kapja a keretet. Amikor megfogod a fogantyút vagy megnyitod a számot, a panel a mezőhöz görget, a billentyűk pedig az alakzatnál maradnak. Egy kattintás (húzás nélkül) a felső fogantyúra, egy élre vagy egy X vagy Y nyílra a kurzort abba a mezőbe teszi, kijelölt számmal: ekkor a [[↑]] és [[↓]] nyílbillentyűk változtatják az értéket, a [[Shift]], [[Ctrl]] vagy [[Alt]] billentyűvel más lépésekben, mint az egérgörgőnél. Az [[Esc]] vagy egy kattintás a nézetbe visszaadja a billentyűket az alakzatnak.
 
@@ -196,6 +196,8 @@ Egy mintának, logónak vagy feliratnak egy bögrére, dobozra vagy csőre kelle
 Bármely test feltekerhető, a könyvtár formái is: például egy íves tető, amelynek egy kerek torony falán kell ülnie. Fektesd a tálcára úgy, ahogy a falon kell kinéznie, az íves tetejével hátrafelé.
 
 Gravíráshoz kapcsold be a {{ui:inspector.wrapInward}} kapcsolót: ilyenkor a vastagság a falba megy. Tedd lyukká az alakzatot, igazítsd középre, és csoportosítsd a hengerrel.
+
+A forma magas, álló test, nem lapos lemez? Kapcsold be a {{ui:inspector.wrapStanding}} opciót: a magasság ilyenkor a falon is magasság marad, balról jobbra továbbra is a henger körül fut, a mélység pedig vastagság lesz, így az eleje kiáll a falból. Nélküle a layerling a testet lapos lemeznek veszi, és a magassága lesz a vastagság.
 
 Pontosan egyszer kell körbeérnie a formának, gyűrűként vagy szalagként? Kapcsold be: {{ui:inspector.wrapFullCircle}}. Ekkor a layerling a forma hosszából veszi az átmérőt, és a két vég egy zárt gyűrűvé áll össze. A kézzel beírt átmérő hajszálvékony rést hagyna ott.
 
@@ -388,6 +390,14 @@ A {{ui:cagedLadder.firstRung}} alatti sor megadja a szabad szélességet, a foko
 
 Példa: 45 mm magas, 4,8 mm széles, 0,65 mm-es szárak és fokok, 3 mm-enként egy fok 3 mm-től: 14 fok és 3,5 mm szabad hely; a 15 és 42 mm közötti, legfeljebb 9 mm-es abroncstávolságú hátvéd abroncsai 15, 24, 33 és 42 mm-nél vannak.
 
+### Bejárati lépcső
+
+{{ui:shape.entryStairs}} egy rövid lépcső pihenővel egy makettépület magasított ajtaja előtt, a milliméterben megadott méreteiből építve. A(z) {{ui:library.section.architecture}} alatt találod. A fallal a háta mögött áll, és egyetlen összefüggő test lesz belőle, külön nyomtatható és az ajtó elé ragasztható alkatrész. {{ui:entryStairs.rise}} a pihenő, vagyis az ajtóküszöb magassága: több {{ui:entryStairs.risers}} alacsonyabb fokokat és hosszabb lépcsőt ad, a pihenő a helyén marad.
+
+{{ui:entryStairs.style}} tömör beton (zárt fokok) vagy nyitott fa (deszkák két pofafa között). {{ui:entryStairs.railing}} oszlopokat és kapaszkodót tesz balra, jobbra vagy mindkét oldalra, felfelé haladva nézve, minden foknál egy oszloppal. A(z) {{ui:entryStairs.landing}} alatti sor megadja az egyes fokok magasságát, a teljes szélességet és hogy milyen messze nyúlik a lépcső a faltól.
+
+Példa (N méretarány): 3,6 mm a küszöbig 3 fokban, 6,5 mm szabad szélesség, 1,3 mm-es fellépők és 4 mm-es pihenő három 1,2 mm-es fokot és 6,6 mm kinyúlást ad; 4 fokkal a pihenő 3,6 mm-en marad.
+
 ## Csőbilincs
 
 A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.
@@ -396,5 +406,6 @@ A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A
 - A {{ui:pipeClamp.gap}} a rés, amelyet a csavar összehúz, a {{ui:pipeClamp.screwSize}} pedig M3-tól M8-ig választja ki a furatot, süllyesztést és anyafészket.
 - A {{ui:pipeClamp.sinkHead}} és a {{ui:pipeClamp.nutPocket}} külön kikapcsolható.
 - A {{ui:pipeClamp.parts}} a {{ui:pipeClamp.onePiece}} és a {{ui:pipeClamp.twoHalves}} között vált.
+- {{ui:pipeClamp.diameter2}} 0 felett egy második gyűrűt tesz az első mellé, saját átmérővel, két egymás melletti csőhöz: egy darabban minden gyűrűnek a saját végén van külön rése és csavarja, két félként egy rés megy át mindkét gyűrűn, és mindkét végén van egy csavar. {{ui:pipeClamp.screwRows}} széles bilincsen több csavart tesz egymás mellé; a szélesség együtt nő.
 
 A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és anyát vegyél.

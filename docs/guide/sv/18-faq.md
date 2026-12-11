@@ -16,7 +16,7 @@ Mer: [Var dina designer bor](chapter:files-and-saving#var-dina-designer-bor)
 
 ### Mina designer är borta. Vad har hänt?
 
-Designer finns i en webbläsare på en dator. De är borta om webbläsarens data för sidan har rensats, och de syns inte i en annan webbläsare eller på en annan dator. Safari på Mac, iPhone och iPad raderar en sidas data efter sju dagar utan besök, om inte layerling är installerat som app. Har du en säkerhetskopia hämtar {{ui:dashboard.restoreBackup}} på startsidan tillbaka designerna, med deras mappar och bilder. Om ett designs kort finns kvar men innehållet är borta öppnar layerling det inte tomt, så att inget sparas över det; hämta tillbaka det med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har designer förlorat sitt innehåll nämner {{ui:dashboard.backupAll}} dem före säkerhetskopieringen, och säkerhetskopiemappen lämnas som den är, så att en äldre säkerhetskopia som fortfarande har dem inte skrivs över.
+Designer finns i en webbläsare på en dator. De är borta om webbläsarens data för sidan har rensats, och de syns inte i en annan webbläsare eller på en annan dator. Chrome gör det varje gång alla fönster stängs, även i den installerade appen, om det är inställt på att radera webbplatsdata vid stängning; stäng av det under `chrome://settings/content/siteData`. Då återgår även temat och de andra inställningarna till standard. Safari på Mac, iPhone och iPad raderar en sidas data efter sju dagar utan besök, om inte layerling är installerat som app. Har du en säkerhetskopia hämtar {{ui:dashboard.restoreBackup}} på startsidan tillbaka designerna, med deras mappar och bilder. Om ett designs kort finns kvar men innehållet är borta öppnar layerling det inte tomt, så att inget sparas över det; hämta tillbaka det med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har designer förlorat sitt innehåll nämner {{ui:dashboard.backupAll}} dem före säkerhetskopieringen, och säkerhetskopiemappen lämnas som den är, så att en äldre säkerhetskopia som fortfarande har dem inte skrivs över.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -348,6 +348,18 @@ Om delning, skalning eller redigering av en grupp nekas med ett meddelande som a
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
+### Kan jag länka kopior så att en ändring av en ändrar alla?
+
+Nej, och det är med flit. layerling fungerar som Tinkercad: det du ser är det du har, och en ändring av en del ändrar aldrig en annan bakom din rygg. layerling är inte ett parametriskt CAD-program och vill inte heller bli det. Länkar mellan delar skulle väcka frågor i nästan varje verktyg (hål i grupper, spegling, avrundning av bara en kopia, export), göra layerling svårare att använda, särskilt för nybörjare, och vara ett mycket stort arbete att bygga och hålla igång. Vill du ändra många kopior på en gång, markera alla: ett mått du skriver i deras inställningar gäller för var och en, och var och en stannar där den är.
+
+Mer: [Ändra flera delar på en gång](chapter:select-and-arrange#aendra-flera-delar-pa-en-gang)
+
+### Varför fungerar inte en skyddad zon när jag ändrar storleken på en del med handtagen?
+
+En skyddad zon fungerar bara med de kommandon som skalar eller deformerar en del runt den: {{ui:scalePercent.title}} (högerklicka på delen), sträckning och {{ui:inspector.deformKeepingZones}} för avsmalning, vridning eller lutning. Om du drar i ett handtag eller skriver en storlek skalar layerling hela delen som vanligt, och zonen har ingen effekt. Kontrollera också att zonen överlappar delen och att {{ui:inspector.keepShapeZone}} är ikryssad i zonens egenskaper.
+
+Mer: [Skala i procent](chapter:select-and-arrange#skala-i-procent)
+
 ### Hur ändrar jag en del inuti en grupp?
 
 Markera gruppen och tryck [[E]], eller dubbelklicka på den. Delarna ligger då var för sig och kan ändras; när du avslutar byggs gruppen upp igen. Avrundningar och fasningar som lagts på hela gruppen går förlorade när den byggs om.
@@ -401,6 +413,12 @@ Mer: [Dela](chapter:solids-and-holes#dela)
 Ta {{ui:shape.loft}} från formbiblioteket (under {{ui:library.section.vessels}}). Ställ båda konturerna på {{ui:loft.round}}, ge botten och toppen var sin bredd och längd (dina två diametrar), ställ in höjden och en {{ui:prop.loftWall}}, till exempel 3 mm: kroppen blir ett rör som är öppet i båda ändar. {{ui:prop.loftTopWall}} ger toppen en egen vägg, förskjutningen och lutningen av toppen lutar den åt sidan, som för en hällpip, och {{ui:prop.loftSegments}} bestämmer hur rund den blir.
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hur ändrar jag en text efter att jag har svept den runt en cylinder?
+
+Svepningen bakar texten till ett nät: dess textinställningar försvinner och den går inte längre att redigera. Ångra svepningen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ändra den platta texten och svep den igen med samma diameter; historikvyn kan se längre tillbaka. För säkerhets skull: duplicera den platta texten innan du sveper och dölj kopian, så kan du alltid gå tillbaka till den.
+
+Mer: [Svepa runt en cylinder](chapter:shapes#svepa-runt-en-cylinder)
 
 ## Utskrift och export
 

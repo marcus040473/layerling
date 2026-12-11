@@ -16,7 +16,7 @@ Mais informações: [Onde ficam os teus projetos](chapter:files-and-saving#where
 
 ### Os meus projetos desapareceram. O que aconteceu?
 
-Os projetos ficam num único navegador de um único computador. Desaparecem quando os dados que o navegador guardava da página são apagados, e não aparecem noutro navegador nem noutro computador. O Safari no Mac, no iPhone e no iPad elimina os dados de uma página ao fim de sete dias sem visitas, a não ser que o layerling esteja instalado como aplicação. Se tiveres uma cópia de segurança, {{ui:dashboard.restoreBackup}} na página inicial recupera os projetos, com as respetivas pastas e imagens. Se o cartão de um projeto continua lá, mas o conteúdo desapareceu, o layerling não o abre vazio, para que nada seja guardado por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se houver projetos que perderam o conteúdo, {{ui:dashboard.backupAll}} indica-os antes da cópia, e a pasta de cópias fica como está, para que uma cópia mais antiga que ainda os contém não seja substituída.
+Os projetos ficam num único navegador de um único computador. Desaparecem quando os dados que o navegador guardava da página são apagados, e não aparecem noutro navegador nem noutro computador. O Chrome faz isso sempre que todas as janelas se fecham, incluindo a app instalada, se estiver configurado para apagar os dados dos sites ao fechar; desative isso em `chrome://settings/content/siteData`. Nesse caso, o tema e as restantes definições também voltam ao predefinido. O Safari no Mac, no iPhone e no iPad elimina os dados de uma página ao fim de sete dias sem visitas, a não ser que o layerling esteja instalado como aplicação. Se tiveres uma cópia de segurança, {{ui:dashboard.restoreBackup}} na página inicial recupera os projetos, com as respetivas pastas e imagens. Se o cartão de um projeto continua lá, mas o conteúdo desapareceu, o layerling não o abre vazio, para que nada seja guardado por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se houver projetos que perderam o conteúdo, {{ui:dashboard.backupAll}} indica-os antes da cópia, e a pasta de cópias fica como está, para que uma cópia mais antiga que ainda os contém não seja substituída.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -348,6 +348,18 @@ Se dividir, escalar ou editar um grupo for recusado com uma mensagem que indica 
 
 Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
+### Posso ligar cópias para que alterar uma altere todas?
+
+Não, e é propositado. O layerling funciona como o Tinkercad: o que vê é o que tem, e alterar uma peça nunca altera outra sem que dê por isso. O layerling não é um programa CAD paramétrico e não pretende tornar-se um. Ligações entre peças levantariam questões em quase todas as ferramentas (furos em grupos, espelhar, arredondar apenas uma cópia, exportar), tornariam o layerling mais difícil de usar, sobretudo para principiantes, e dariam imenso trabalho a construir e a manter. Para alterar muitas cópias de uma vez, selecione-as todas: uma medida escrita nas definições aplica-se a cada uma delas, e cada uma fica onde está.
+
+Mais informações: [Alterar várias peças de uma só vez](chapter:select-and-arrange#alterar-varias-pecas-de-uma-so-vez)
+
+### Porque é que uma zona protegida não funciona quando redimensiono uma peça pelas pegas?
+
+Uma zona protegida só funciona com os comandos que escalam ou deformam uma peça à volta dela: {{ui:scalePercent.title}} (clique com o botão direito na peça), o alongamento e {{ui:inspector.deformKeepingZones}} para um afunilamento, uma torção ou uma inclinação. Se arrastar uma pega ou escrever um tamanho, o layerling escala a peça inteira como sempre e a zona não tem efeito. Verifique também se a zona se sobrepõe à peça e se {{ui:inspector.keepShapeZone}} está marcada nas propriedades da zona.
+
+Mais informações: [Escalar por percentagem](chapter:select-and-arrange#escalar-por-percentagem)
+
 ### Como altero uma peça dentro de um grupo?
 
 Seleciona o grupo e prime [[E]], ou faz duplo clique nele. As peças ficam então separadas e podem ser alteradas; ao concluíres, o grupo é construído de novo. Os arredondamentos e os chanfros aplicados ao grupo inteiro perdem-se quando este é reconstruído.
@@ -401,6 +413,12 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 Escolhe {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vessels}}). Define os dois contornos como {{ui:loft.round}}, dá à base e ao topo largura e comprimento próprios (os teus dois diâmetros), ajusta a altura e uma {{ui:prop.loftWall}}, por exemplo 3 mm: o corpo passa a ser um tubo aberto nas duas pontas. {{ui:prop.loftTopWall}} dá ao topo uma parede própria, o deslocamento e a inclinação do topo inclinam-no para o lado, como num bico de vazamento, e {{ui:prop.loftSegments}} define o quão redondo fica.
 
 Mais informações: [Transição entre perfis](chapter:threads-and-mechanics#transicao-entre-perfis)
+
+### Como altero um texto depois de o envolver à volta de um cilindro?
+
+Ao envolver, o texto passa a ser uma malha: as definições de texto desaparecem e já não pode ser editado. Anule o envolvimento com {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), altere o texto plano e envolva-o de novo com o mesmo diâmetro; a vista do histórico permite olhar mais para trás. Por segurança, duplique o texto plano antes de envolver e oculte a cópia: assim pode sempre voltar a ele.
+
+Mais informações: [Envolver à volta de um cilindro](chapter:shapes#envolver-a-volta-de-um-cilindro)
 
 ## Impressão e exportação
 

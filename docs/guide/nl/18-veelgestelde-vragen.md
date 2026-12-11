@@ -16,7 +16,7 @@ Meer: [Waar je ontwerpen staan](chapter:bestanden-en-opslaan#waar-je-ontwerpen-s
 
 ### Mijn ontwerpen zijn weg. Wat is er gebeurd?
 
-Ontwerpen staan in één browser op één computer. Ze zijn weg als de browsergegevens van de pagina zijn gewist, en ze verschijnen niet in een andere browser of op een andere computer. Safari op Mac, iPhone en iPad wist de gegevens van een pagina na zeven dagen zonder bezoek, tenzij layerling als app is geïnstalleerd. Heb je een back-up, dan haalt {{ui:dashboard.restoreBackup}} op de startpagina de ontwerpen terug, met hun mappen en afbeeldingen. Staat de kaart van een ontwerp er nog, maar is de inhoud weg, dan opent layerling het niet leeg, zodat er niets overheen wordt opgeslagen; haal het terug met {{ui:dashboard.restoreBackup}} of {{ui:backups.title}}. Zijn ontwerpen hun inhoud kwijt, dan noemt {{ui:dashboard.backupAll}} ze vóór de back-up, en de back-upmap blijft zoals hij is, zodat een oudere back-up die ze nog bevat niet wordt overschreven.
+Ontwerpen staan in één browser op één computer. Ze zijn weg als de browsergegevens van de pagina zijn gewist, en ze verschijnen niet in een andere browser of op een andere computer. Chrome doet dat telkens als alle vensters sluiten, ook in de geïnstalleerde app, als het is ingesteld om sitegegevens bij het sluiten te wissen; zet dat uit onder `chrome://settings/content/siteData`. Dan gaan ook het thema en de andere instellingen terug naar hun standaard. Safari op Mac, iPhone en iPad wist de gegevens van een pagina na zeven dagen zonder bezoek, tenzij layerling als app is geïnstalleerd. Heb je een back-up, dan haalt {{ui:dashboard.restoreBackup}} op de startpagina de ontwerpen terug, met hun mappen en afbeeldingen. Staat de kaart van een ontwerp er nog, maar is de inhoud weg, dan opent layerling het niet leeg, zodat er niets overheen wordt opgeslagen; haal het terug met {{ui:dashboard.restoreBackup}} of {{ui:backups.title}}. Zijn ontwerpen hun inhoud kwijt, dan noemt {{ui:dashboard.backupAll}} ze vóór de back-up, en de back-upmap blijft zoals hij is, zodat een oudere back-up die ze nog bevat niet wordt overschreven.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
@@ -348,6 +348,18 @@ Als splitsen, schalen of bewerken van een groep wordt geweigerd met een melding 
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
+### Kan ik kopieën koppelen, zodat het wijzigen van één ze allemaal wijzigt?
+
+Nee, en dat is met opzet. layerling werkt zoals Tinkercad: wat je ziet is wat je hebt, en het wijzigen van één onderdeel wijzigt nooit stiekem een ander. layerling is geen parametrisch CAD-programma en wil dat ook niet worden. Koppelingen tussen onderdelen zouden in bijna elk gereedschap vragen oproepen (gaten in groepen, spiegelen, slechts één kopie afronden, exporteren), layerling lastiger maken, vooral voor beginners, en zeer veel werk zijn om te bouwen en te onderhouden. Wil je veel kopieën tegelijk wijzigen, selecteer ze dan allemaal: een maat die je in hun instellingen typt, geldt voor elk ervan, en elk blijft waar het is.
+
+Meer: [Meerdere onderdelen tegelijk veranderen](chapter:selecteren-en-schikken#meerdere-onderdelen-tegelijk-veranderen)
+
+### Waarom werkt een beschermde zone niet als ik een onderdeel met de grepen groter maak?
+
+Een beschermde zone werkt alleen met de opdrachten die een onderdeel eromheen schalen of vervormen: {{ui:scalePercent.title}} (rechtsklik op het onderdeel), uitrekken en {{ui:inspector.deformKeepingZones}} voor een taps toelopen, verdraaien of scheeftrekken. Sleep je een greep of typ je een maat, dan schaalt layerling het hele onderdeel zoals altijd en heeft de zone geen effect. Controleer ook dat de zone het onderdeel overlapt en dat {{ui:inspector.keepShapeZone}} in de eigenschappen van de zone is aangevinkt.
+
+Meer: [Ongedaan maken](chapter:selecteren-en-schikken#ongedaan-maken)
+
 ### Hoe wijzig ik één onderdeel binnen een groep?
 
 Selecteer de groep en druk op [[E]], of dubbelklik erop. De onderdelen liggen dan los en kun je wijzigen; als je klaar bent, wordt de groep opnieuw opgebouwd. Afrondingen en afschuiningen die op de hele groep waren aangebracht, gaan verloren bij het opnieuw opbouwen.
@@ -401,6 +413,12 @@ Meer: [Splitsen](chapter:lichamen-en-gaten#splitsen)
 Neem de {{ui:shape.loft}} uit de vormenbibliotheek (onder {{ui:library.section.vessels}}). Zet beide contouren op {{ui:loft.round}}, geef de onderkant en de bovenkant een eigen breedte en lengte (je twee diameters), stel de hoogte en een {{ui:prop.loftWall}} in, bijvoorbeeld 3 mm: het lichaam wordt een buis die aan beide kanten open is. {{ui:prop.loftTopWall}} geeft de bovenkant een eigen wand, de verschuiving en de kanteling van de bovenkant laten hem opzij hellen, zoals bij een schenktuit, en {{ui:prop.loftSegments}} bepaalt hoe rond hij wordt.
 
 Meer: [Loft](chapter:schroefdraad-en-mechanica#loft)
+
+### Hoe verander ik een tekst nadat ik hem om een cilinder heb gewikkeld?
+
+Het wikkelen bakt de tekst tot een mesh: de tekstinstellingen zijn dan weg en de tekst is niet meer te bewerken. Maak het wikkelen ongedaan met {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), pas de platte tekst aan en wikkel hem opnieuw met dezelfde diameter; de geschiedenisweergave kijkt verder terug. Voor de zekerheid: dupliceer de platte tekst vóór het wikkelen en verberg de kopie, dan kun je er altijd naar terug.
+
+Meer: [Om een cilinder wikkelen](chapter:vormen#om-een-cilinder-wikkelen)
 
 ## Printen en exporteren
 

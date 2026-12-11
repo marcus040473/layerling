@@ -16,7 +16,7 @@ Mehr dazu: [Wo deine Entwürfe liegen](chapter:dateien-und-speichern#wo-deine-en
 
 ### Meine Entwürfe sind weg. Was ist passiert?
 
-Entwürfe liegen in einem Browser auf einem Rechner. Sie sind weg, wenn die Daten des Browsers für die Seite gelöscht wurden, und in einem anderen Browser oder auf einem anderen Rechner erscheinen sie nicht. Safari auf Mac, iPhone und iPad löscht die Daten einer Seite nach sieben Tagen ohne Besuch, außer layerling ist als App installiert. Hast du eine Sicherung, holt {{ui:dashboard.restoreBackup}} auf der Startseite die Entwürfe zurück, mit Ordnern und Bildern. Steht die Karte eines Entwurfs noch da, sein Inhalt aber fehlt, öffnet layerling ihn nicht leer, damit nichts darübergespeichert wird; hol ihn mit {{ui:dashboard.restoreBackup}} oder {{ui:backups.title}} zurück. Haben Entwürfe ihren Inhalt verloren, nennt {{ui:dashboard.backupAll}} sie vor dem Sichern, und der Sicherungsordner bleibt, wie er ist, damit eine ältere Sicherung, die sie noch enthält, nicht überschrieben wird.
+Entwürfe liegen in einem Browser auf einem Rechner. Sie sind weg, wenn die Daten des Browsers für die Seite gelöscht wurden, und in einem anderen Browser oder auf einem anderen Rechner erscheinen sie nicht. Chrome tut das bei jedem Schließen aller Fenster, auch in der installierten App, wenn es Websitedaten beim Schließen löschen soll; das lässt sich unter `chrome://settings/content/siteData` abschalten. Dann springen auch das Farbschema und die übrigen Einstellungen auf ihre Vorgaben zurück. Safari auf Mac, iPhone und iPad löscht die Daten einer Seite nach sieben Tagen ohne Besuch, außer layerling ist als App installiert. Hast du eine Sicherung, holt {{ui:dashboard.restoreBackup}} auf der Startseite die Entwürfe zurück, mit Ordnern und Bildern. Steht die Karte eines Entwurfs noch da, sein Inhalt aber fehlt, öffnet layerling ihn nicht leer, damit nichts darübergespeichert wird; hol ihn mit {{ui:dashboard.restoreBackup}} oder {{ui:backups.title}} zurück. Haben Entwürfe ihren Inhalt verloren, nennt {{ui:dashboard.backupAll}} sie vor dem Sichern, und der Sicherungsordner bleibt, wie er ist, damit eine ältere Sicherung, die sie noch enthält, nicht überschrieben wird.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -348,6 +348,18 @@ Wähle die Gruppe und drücke [[E]], oder klicke sie doppelt an. Die Teile liege
 
 Mehr dazu: [Eine Gruppe bearbeiten](chapter:koerper-und-aussparungen#eine-gruppe-bearbeiten)
 
+### Kann ich Kopien verknüpfen, sodass eine Änderung alle ändert?
+
+Nein, und das ist Absicht. layerling arbeitet wie Tinkercad: Was du siehst, ist, was du hast, und eine Änderung an einem Teil ändert nie heimlich ein anderes. layerling ist kein parametrisches CAD-Programm und möchte auch keins werden. Verknüpfungen zwischen Teilen würden in fast jedem Werkzeug Fragen aufwerfen (Bohrungen in Gruppen, Spiegeln, nur eine Kopie abrunden, Export), layerling vor allem für Einsteiger schwerer machen und wären sehr aufwendig zu bauen und zu pflegen. Um viele Kopien auf einmal zu ändern, wähle sie alle aus: Eine Größe, die du in ihren Einstellungen eintippst, gilt dann für jede, und jede bleibt, wo sie ist.
+
+Mehr dazu: [Mehrere Teile auf einmal ändern](chapter:auswaehlen-und-anordnen#mehrere-teile-auf-einmal-aendern)
+
+### Warum wirkt ein Schutzkörper nicht, wenn ich ein Teil an den Griffen vergrößere?
+
+Ein Schutzkörper wirkt nur bei den Befehlen, die ein Teil um ihn herum skalieren oder verformen: {{ui:scalePercent.title}} (Rechtsklick auf das Teil), Dehnen und {{ui:inspector.deformKeepingZones}} für Verjüngen, Verdrehen oder Neigen. Wenn du einen Griff ziehst oder eine Größe eintippst, skaliert layerling wie immer das ganze Teil, und der Schutzkörper bleibt ohne Wirkung. Prüfe außerdem, dass der Schutzkörper das Teil überlappt und dass {{ui:inspector.keepShapeZone}} in seinen Eigenschaften angehakt ist.
+
+Mehr dazu: [Um Prozent skalieren](chapter:auswaehlen-und-anordnen#um-prozent-skalieren)
+
 ### Wie hole ich ein einzelnes Teil aus einem früheren Stand zurück?
 
 Öffne die Verlaufsansicht, schiebe den Regler auf den Stand, der das Teil noch hatte, klicke das Teil an und wähle {{ui:historyView.bringBack}}. Eine Kopie landet im aktuellen Entwurf, so wie sie war und wo sie war, mit der Uhrzeit im Namen.
@@ -401,6 +413,12 @@ Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
 Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.vessels}}). Stelle beide Umrisse auf {{ui:loft.round}}, gib Unter- und Oberseite je eine eigene Breite und Länge (deine beiden Durchmesser), stelle die Höhe und eine {{ui:prop.loftWall}} ein, etwa 3 mm: Der Körper wird zu einem Rohr, das an beiden Enden offen ist. {{ui:prop.loftTopWall}} gibt der Oberseite eine eigene Wand, Versatz und Neigung der Oberseite lehnen sie zur Seite, etwa für einen Gießschnabel, und {{ui:prop.loftSegments}} bestimmt, wie rund er wird.
 
 Mehr dazu: [Übergang](chapter:gewinde-und-mechanik#uebergang)
+
+### Wie ändere ich einen Text, nachdem ich ihn um einen Zylinder gewickelt habe?
+
+Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach weg, und er lässt sich nicht mehr bearbeiten. Mach das Wickeln mit {{ui:editor.tool.undo}} ([[Strg]]+[[Z]]) rückgängig, ändere den flachen Text und wickle ihn mit demselben Durchmesser erneut; weiter zurück führt die Verlaufsansicht. Zur Sicherheit: Dupliziere den flachen Text vor dem Wickeln und blende die Kopie aus, dann kommst du jederzeit zu ihm zurück.
+
+Mehr dazu: [Um einen Zylinder wickeln](chapter:formen#um-einen-zylinder-wickeln)
 
 ## Drucken und Export
 

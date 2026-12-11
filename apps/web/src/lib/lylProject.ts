@@ -1,4 +1,5 @@
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
+import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
@@ -16,6 +17,7 @@ import { SURFACE_TEXTURE_DEFAULTS } from "@/lib/surfaceTexture";
 import { KERNING_LETTERS } from "@/lib/textKerning";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { normalizeTagBack } from "@/lib/tagBack";
+import { normalizeTextLogo } from "@/lib/textLogo";
 import { isTextKeyring } from "@/lib/textGeometry";
 import { normalizeNotes } from "@/lib/workplaneNotes";
 import {
@@ -100,7 +102,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 const FEATURE_TYPES = new Set([
@@ -1580,7 +1582,12 @@ export async function exportLylProject(input: LylProjectExportInput) {
   return zipAsync(Object.fromEntries(Object.entries(builder.files).sort(([a], [b]) => a.localeCompare(b))), input.compressionLevel, stored, unchanging);
 }
 
-function inspectZipBeforeExpansion(bytes: Uint8Array) {
+/**
+ * The directory of a package checked before anything is unpacked. It returns the size each file has once unpacked. With
+ * `totalByCaller` the 1 GB limit on their sum is left to the caller, who adds up only the files it unpacks (a design opened
+ * with its current state only, #2626: the earlier states it drops no longer count).
+ */
+function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?: boolean } = {}) {
   if (bytes.byteLength > LYL_LIMITS.archiveBytes) throw new Error(".lyl file exceeds the 512 MB archive limit");
   if (bytes.byteLength < 22) throw new Error(".lyl file is not a valid package");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -1605,6 +1612,7 @@ function inspectZipBeforeExpansion(bytes: Uint8Array) {
   let expandedBytes = 0;
   let hasProject = false;
   const names = new Set<string>();
+  const sizes = new Map<string, number>();
   for (let index = 0; index < entryCount; index += 1) {
     if (offset + 46 > bytes.byteLength || view.getUint32(offset, true) !== 0x02014b50) throw new Error(".lyl package directory is malformed");
     const flags = view.getUint16(offset + 8, true);
@@ -1620,16 +1628,33 @@ function inspectZipBeforeExpansion(bytes: Uint8Array) {
     const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength));
     if (!safeArchivePath(name) || names.has(name)) throw new Error(".lyl package contains an unsafe or duplicate file path");
     names.add(name);
+    // The checks above read a name as UTF-8, as they always did. unzipArchive reads one without the UTF-8 flag as Latin-1,
+    // so the sizes are kept under that name, added up where two entries come to the same one (#2626, Antigravity).
+    const unpackedAs = flags & 2048 ? name : strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), true);
+    sizes.set(unpackedAs, (sizes.get(unpackedAs) ?? 0) + expanded);
     if (expanded > LYL_LIMITS.assetBytes && name !== "project.json") throw new Error(`Asset '${name}' exceeds the expansion limit`);
     if (name === "project.json") {
       hasProject = true;
       if (expanded > LYL_LIMITS.projectJsonBytes) throw new Error("project.json exceeds the supported size limit");
     }
     expandedBytes += expanded;
-    if (expandedBytes > LYL_LIMITS.expandedBytes) throw new Error(".lyl package expands beyond the 1 GB safety limit");
+    if (expandedBytes > LYL_LIMITS.expandedBytes && !options.totalByCaller) throw new Error(EXPANDED_LIMIT_MESSAGE);
     offset = end;
   }
   if (!hasProject) throw new Error(".lyl package is missing project.json");
+  return { sizes, expandedBytes };
+}
+
+const EXPANDED_LIMIT_MESSAGE = ".lyl package expands beyond the 1 GB safety limit";
+
+/** The 1 GB limit on what is unpacked, for the named files only (with no names, for the whole package). */
+function checkExpandedTotal(inspected: { sizes: Map<string, number>; expandedBytes: number }, names: Iterable<string> | null) {
+  let total = inspected.expandedBytes;
+  if (names) {
+    total = 0;
+    for (const name of names) total += inspected.sizes.get(name) ?? 0;
+  }
+  if (total > LYL_LIMITS.expandedBytes) throw new Error(EXPANDED_LIMIT_MESSAGE);
 }
 
 /**
@@ -1874,6 +1899,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (definition.textBackFill !== undefined && typeof definition.textBackFill !== "boolean") {
     throw new Error(`${label}.textBackFill must be true or false`);
+  }
+  // A name tag's logo (Discussion #2604).
+  if (definition.textLogo !== undefined && !normalizeTextLogo(definition.textLogo)) {
+    throw new Error(`${label}.textLogo must be { rings, size, place, draw } with an outline`);
   }
   if (definition.textStretch !== undefined && typeof definition.textStretch !== "boolean") {
     throw new Error(`${label}.textStretch must be true or false`);
@@ -2538,6 +2567,18 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       } else if (finiteNumber(definition[key], `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
   }
+  if (kind === "entryStairs") {
+    // Entry stairs (lib/entryStairs): the numbers are brought within their limits when they are built; only what is no number at all, or below 0, and a style or railing it does not know are refused.
+    for (const key of ENTRY_STAIRS_KEYS) {
+      const value = definition[key];
+      if (value === undefined) continue;
+      if (key === "stairsStyle") {
+        if (!ENTRY_STAIRS_STYLES.includes(value as never)) throw new Error(`${label}.${key} must be one of ${ENTRY_STAIRS_STYLES.join(", ")}`);
+      } else if (key === "stairsRailing") {
+        if (!ENTRY_STAIRS_RAILINGS.includes(value as never)) throw new Error(`${label}.${key} must be one of ${ENTRY_STAIRS_RAILINGS.join(", ")}`);
+      } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
+    }
+  }
   if (kind === "pipeClamp") {
     for (const key of ["pipeClampDiameter", "pipeClampWall", "pipeClampGap"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) throw new Error(`${label}.${key} must be above 0`);
@@ -2550,6 +2591,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves") {
       throw new Error(`${label}.pipeClampParts must be onePiece or twoHalves`);
+    }
+    if (definition.pipeClampDiameter2 !== undefined && finiteNumber(definition.pipeClampDiameter2, `${label}.pipeClampDiameter2`) < 0) {
+      throw new Error(`${label}.pipeClampDiameter2 must not be below 0`);
+    }
+    if (definition.pipeClampScrewRows !== undefined && finiteNumber(definition.pipeClampScrewRows, `${label}.pipeClampScrewRows`) < 1) {
+      throw new Error(`${label}.pipeClampScrewRows must be at least 1`);
     }
     if (definition.pipeClampSinkHead !== undefined && typeof definition.pipeClampSinkHead !== "boolean") {
       throw new Error(`${label}.pipeClampSinkHead must be a boolean`);
@@ -2651,6 +2698,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
+    }
+    // The board's open edges (Discussion #1427): a comma-separated list of left, right, top and bottom.
+    if (definition.skadisOpenEdges !== undefined && (typeof definition.skadisOpenEdges !== "string" || definition.skadisOpenEdges.split(",").some((edge) => !["left", "right", "top", "bottom"].includes(edge.trim())))) {
+      throw new Error(`${label}.skadisOpenEdges must list left, right, top or bottom, comma-separated`);
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder and the grip notches: a design saved before them has none, off as it was.
@@ -3054,6 +3105,8 @@ async function restoreShapeFromNode(
   if (!node) throw new Error(`Missing shape node '${nodeId}'`);
   restoring.add(nodeId);
   const definition = withSettingPicturesRestored({ ...node.definition } as Record<string, unknown>, assetById, files, node.objectId);
+  // A name tag's logo comes back as the normal form, so a file with a short ring or a wild size cannot reach the layout (Discussion #2604).
+  if (definition.textLogo !== undefined) definition.textLogo = normalizeTextLogo(definition.textLogo);
   const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: string }) | undefined;
   if (serializedPlate?.assetId) {
     const record = assetById.get(serializedPlate.assetId);
@@ -3391,7 +3444,8 @@ function unzipOnly(bytes: Uint8Array, paths: Set<string>) {
 }
 
 async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, bounded = false) {
-  inspectZipBeforeExpansion(bytes);
+  // With the current state only, the earlier states are not unpacked, so the 1 GB limit counts what is (#2626).
+  const inspected = inspectZipBeforeExpansion(bytes, { totalByCaller: currentStateOnly && !bounded });
   let files: ArchiveFiles;
   let raw: unknown;
   try {
@@ -3413,6 +3467,8 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
   }
   if (currentStateOnly) {
     const cut = sceneOnlyLylDocument(raw);
+    // The files that are unpacked: project.json and what the current state uses, or all of them when it cannot be cut.
+    checkExpandedTotal(inspected, cut ? ["project.json", ...cut.paths] : null);
     try {
       files = cut ? await unzipOnly(bytes, cut.paths) : await unzipAsync(bytes);
     } catch (error) {

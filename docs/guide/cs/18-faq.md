@@ -16,7 +16,7 @@ Více: [Kde jsou projekty uložené](chapter:files-and-saving#kde-jsou-projekty-
 
 ### Moje návrhy zmizely. Co se stalo?
 
-Návrhy jsou uložené v jednom prohlížeči na jednom počítači. Zmizí, když se smažou data prohlížeče pro tuto stránku, a v jiném prohlížeči ani na jiném počítači se neobjeví. Safari na Macu, iPhonu a iPadu maže data stránky po sedmi dnech bez návštěvy, pokud layerling není nainstalovaný jako aplikace. Máte-li zálohu, {{ui:dashboard.restoreBackup}} na úvodní stránce vrátí návrhy zpět i se složkami a obrázky. Pokud karta návrhu zůstala, ale jeho obsah zmizel, layerling ho neotevře prázdný, aby se přes něj nic neuložilo; vraťte ho pomocí {{ui:dashboard.restoreBackup}} nebo {{ui:backups.title}}. Pokud návrhy přišly o obsah, {{ui:dashboard.backupAll}} je před zálohováním vyjmenuje a složka záloh zůstane, jak je, aby se starší záloha, která je ještě obsahuje, nepřepsala.
+Návrhy jsou uložené v jednom prohlížeči na jednom počítači. Zmizí, když se smažou data prohlížeče pro tuto stránku, a v jiném prohlížeči ani na jiném počítači se neobjeví. Chrome to dělá při každém zavření všech oken, i v nainstalované aplikaci, pokud má nastaveno mazat data webů při zavření; vypnete to v `chrome://settings/content/siteData`. Pak se na výchozí hodnoty vrátí i motiv a ostatní nastavení. Safari na Macu, iPhonu a iPadu maže data stránky po sedmi dnech bez návštěvy, pokud layerling není nainstalovaný jako aplikace. Máte-li zálohu, {{ui:dashboard.restoreBackup}} na úvodní stránce vrátí návrhy zpět i se složkami a obrázky. Pokud karta návrhu zůstala, ale jeho obsah zmizel, layerling ho neotevře prázdný, aby se přes něj nic neuložilo; vraťte ho pomocí {{ui:dashboard.restoreBackup}} nebo {{ui:backups.title}}. Pokud návrhy přišly o obsah, {{ui:dashboard.backupAll}} je před zálohováním vyjmenuje a složka záloh zůstane, jak je, aby se starší záloha, která je ještě obsahuje, nepřepsala.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
@@ -348,6 +348,18 @@ Pokud je rozdělení, změna měřítka nebo úprava skupiny odmítnuta zprávou
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
+### Mohu propojit kopie, aby změna jedné změnila všechny?
+
+Ne, a je to záměr. layerling funguje jako Tinkercad: co vidíš, to máš, a změna jednoho dílu nikdy potají nezmění jiný. layerling není parametrický CAD program a nechce se jím stát. Propojení mezi díly by vyvolalo otázky téměř v každém nástroji (díry ve skupinách, zrcadlení, zaoblení jen jedné kopie, export), layerling by se hůř používal, hlavně pro začátečníky, a jeho vytvoření a udržování by bylo velmi pracné. Chceš-li změnit mnoho kopií najednou, vyber je všechny: rozměr zadaný v jejich nastavení platí pro každou z nich a každá zůstane na svém místě.
+
+Více: [Současná změna více dílů](chapter:select-and-arrange#soucasna-zmena-vice-dilu)
+
+### Proč ochranná zóna nefunguje, když měním velikost dílu úchyty?
+
+Ochranná zóna funguje jen s příkazy, které díl kolem ní zvětšují nebo deformují: {{ui:scalePercent.title}} (klikněte na díl pravým tlačítkem), natažení a {{ui:inspector.deformKeepingZones}} pro zúžení, zkroucení nebo naklonění. Když přetáhnete úchyt nebo zadáte velikost, layerling jako vždy změní velikost celého dílu a zóna nemá žádný účinek. Zkontrolujte také, že zóna zasahuje do dílu a že je ve vlastnostech zóny zaškrtnuto {{ui:inspector.keepShapeZone}}.
+
+Více: [Zpět a znovu](chapter:select-and-arrange#zpet-a-znovu)
+
 ### Jak změním jeden díl uvnitř sloučení?
 
 Vyberte sloučení a stiskněte [[E]], nebo na něj dvakrát klikněte. Díly pak leží samostatně a lze je upravovat; po dokončení se sloučení postaví znovu. Zaoblení a zkosení použitá na celé sloučení se při novém sestavení ztratí.
@@ -401,6 +413,12 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 Vezmi {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}). Nastav oba obrysy na {{ui:loft.round}}, dej spodku i horní straně vlastní šířku a délku (tvé dva průměry), nastav výšku a {{ui:prop.loftWall}}, například 3 mm: těleso se stane trubicí otevřenou na obou koncích. {{ui:prop.loftTopWall}} dá horní straně vlastní stěnu, posun a náklon horní strany ji vychýlí na stranu, například pro nalévací hubici, a {{ui:prop.loftSegments}} určuje, jak kulatý tvar bude.
 
 Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
+
+### Jak změním text, který jsem už obtočil kolem válce?
+
+Obtočení z textu udělá síť, takže jeho nastavení textu zmizí a už se nedá upravovat. Obtočení vraťte krokem {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), změňte plochý text a obtočte ho znovu se stejným průměrem; dál do minulosti vás dovede zobrazení historie. Pro jistotu si před obtočením plochý text zduplikujte a kopii skryjte: vždy se k němu můžete vrátit.
+
+Více: [Obtočení kolem válce](chapter:shapes#obtoceni-kolem-valce)
 
 ## Tisk a export
 

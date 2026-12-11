@@ -163,7 +163,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
-import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
+import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -235,8 +235,9 @@ import { getLanguage, t, type MessageKey } from "@/lib/i18n";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
+import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
-import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
+import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { ARCH_PART_LIBRARY_ENTRIES, ARCH_PART_MODELS, archPartEntryModel, archPartEntryPartCount, archPartModelOf, archPartModelText, archPartNaturalSize } from "@/lib/archPartShape";
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
@@ -276,6 +277,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   vesaPlate100: "shape.vesaPlate100",
   pipeClamp: "shape.pipeClamp",
   cagedLadder: "shape.cagedLadder",
+  entryStairs: "shape.entryStairs",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -389,6 +391,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "windowFrame", name: "Window frame", src: "assets/editor/shape-icons-gray/windowFrame.png", menuIcon: "assets/editor/shape-icons-gray/windowFrame.png", kind: "windowFrame", color: "#e8e4da" },
   { id: "pipeClamp", name: "Pipe clamp", src: "assets/editor/shape-icons-gray/pipeClamp.png", menuIcon: "assets/editor/shape-icons-gray/pipeClamp.png", kind: "pipeClamp", color: "#5f8a96" },
   { id: "cagedLadder", name: "Caged ladder", src: "assets/editor/shape-icons-gray/cagedLadder.png", menuIcon: "assets/editor/shape-icons-gray/cagedLadder.png", kind: "cagedLadder", color: "#9aa3ab" },
+  { id: "entryStairs", name: "Entry stairs", src: "assets/editor/shape-icons-gray/entryStairs.png", menuIcon: "assets/editor/shape-icons-gray/entryStairs.png", kind: "entryStairs", color: "#a9a49b" },
   { id: "vesaPlate75", name: "VESA plate", src: "assets/editor/shape-icons-gray/vesaPlate.png", menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png", kind: "vesaPlate", color: "#7d8a96" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
@@ -824,6 +827,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // The N-scale silo ladder of Discussion #2571: 45 mm high, its width and depth those its settings give.
     return { ...cagedLadderNaturalSize({}), height: DEFAULT_CAGED_LADDER_HEIGHT };
   }
+  if (kind === "entryStairs") {
+    // The N-scale stairs of Discussion #2602: the box is what the settings give, handrails included.
+    return entryStairsNaturalSize({});
+  }
   if (kind === "pipeClamp") {
     // Default 25 mm pipe clamp with M4 screw and 12 mm width along the pipe (Discussion #2523).
     return pipeClampNaturalSize();
@@ -1068,6 +1075,8 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       pipeClampSinkHead: DEFAULT_PIPE_CLAMP_SINK_HEAD,
       pipeClampNutPocket: DEFAULT_PIPE_CLAMP_NUT_POCKET,
       pipeClampParts: DEFAULT_PIPE_CLAMP_PARTS,
+      pipeClampDiameter2: NO_PIPE_CLAMP_SECOND_PIPE,
+      pipeClampScrewRows: DEFAULT_PIPE_CLAMP_SCREW_ROWS,
     };
   }
   // New text starts in Sans: Multilanguage lacks umlauts, ß and €. Texts saved
@@ -1318,6 +1327,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     pipeClampSinkHead: shape.pipeClampSinkHead,
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
+    pipeClampDiameter2: shape.pipeClampDiameter2,
+    pipeClampScrewRows: shape.pipeClampScrewRows,
     ladderWidth: shape.ladderWidth,
     ladderRail: shape.ladderRail,
     ladderRung: shape.ladderRung,
@@ -1337,6 +1348,17 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     ladderHoopThickness: shape.ladderHoopThickness,
     ladderCageBars: shape.ladderCageBars,
     ladderBarThickness: shape.ladderBarThickness,
+    stairsRise: shape.stairsRise,
+    stairsRisers: shape.stairsRisers,
+    stairsWidth: shape.stairsWidth,
+    stairsTread: shape.stairsTread,
+    stairsLanding: shape.stairsLanding,
+    stairsStyle: shape.stairsStyle,
+    stairsPlank: shape.stairsPlank,
+    stairsStringer: shape.stairsStringer,
+    stairsRailing: shape.stairsRailing,
+    stairsRailHeight: shape.stairsRailHeight,
+    stairsRailThickness: shape.stairsRailThickness,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -1470,6 +1492,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
     skadisSplitBed: shape.skadisSplitBed,
+    skadisOpenEdges: shape.skadisOpenEdges,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -1564,6 +1587,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     surfaceTexture: shape.surfaceTexture,
     surfaceTextureLayers: shape.surfaceTextureLayers,
     surfaceTextureMask: shape.surfaceTextureMask,
+    keepShapeZone: shape.keepShapeZone,
     surfaceFillOf: shape.surfaceFillOf,
     paint: shape.paint,
     vase: shape.vase,
@@ -1618,7 +1642,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -1674,6 +1698,10 @@ export function makeShapeFromAsset(
           : asset.kind === "vesaPlate" ? { ...vesaDefaultSize(vesaAssetSpacing(asset, customization)), height: DEFAULT_VESA_THICKNESS }
           // A caged ladder starts as wide and deep as its settings make it.
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
+          // Entry stairs start as large as their settings make them.
+          : asset.kind === "entryStairs" ? entryStairsNaturalSize(customization)
+          // A pipe clamp with a second pipe or several screws, as saved in the defaults, starts as large as they make it.
+          : asset.kind === "pipeClamp" ? pipeClampNaturalSize(customization)
           : shapeAssetDefaultDimensions(asset.kind);
   // Ein Gewinde bekommt seinen Platzbedarf aus Durchmesser und Art. Eine
   // eingetragene Breite waere hier nicht nur ueberfluessig, sondern falsch:
@@ -2019,8 +2047,12 @@ export function makeShapeFromAsset(
     pipeClampSinkHead: asset.kind === "pipeClamp" ? normalizePipeClampSinkHead(customization.pipeClampSinkHead) : undefined,
     pipeClampNutPocket: asset.kind === "pipeClamp" ? normalizePipeClampNutPocket(customization.pipeClampNutPocket) : undefined,
     pipeClampParts: asset.kind === "pipeClamp" ? normalizePipeClampParts(customization.pipeClampParts) : undefined,
+    pipeClampDiameter2: asset.kind === "pipeClamp" ? normalizePipeClampDiameter2(customization.pipeClampDiameter2) : undefined,
+    pipeClampScrewRows: asset.kind === "pipeClamp" ? normalizePipeClampScrewRows(customization.pipeClampScrewRows) : undefined,
     // A caged ladder starts with every setting written down, so the panel, the file and MCP all see them.
     ...(asset.kind === "cagedLadder" ? cagedLadderSettings(customization) : {}),
+    // So do entry stairs.
+    ...(asset.kind === "entryStairs" ? entryStairsSettings(customization) : {}),
     gridfinityType: asset.kind === "gridfinity" ? normalizeGridfinityType(customization.gridfinityType) : undefined,
     gridfinityLip: asset.kind === "gridfinity" ? customization.gridfinityLip ?? DEFAULT_GRIDFINITY_LIP : undefined,
     gridfinityMagnets: asset.kind === "gridfinity" ? customization.gridfinityMagnets ?? DEFAULT_GRIDFINITY_MAGNETS : undefined,
@@ -2157,6 +2189,8 @@ export function makeShapeFromAsset(
     // The board's slot chamfer and its split for a print bed, off unless asked for.
     skadisSlotChamfer: skadisPart === "board" && normalizeSkadisSlotChamfer(customization.skadisSlotChamfer, customization.skadisBoard) > 0 ? normalizeSkadisSlotChamfer(customization.skadisSlotChamfer, customization.skadisBoard) : undefined,
     skadisSplitBed: skadisPart === "board" && normalizeSkadisSplitBed(customization.skadisSplitBed) > 0 ? normalizeSkadisSplitBed(customization.skadisSplitBed) : undefined,
+    // The board's open edges (Discussion #1427), closed all round unless asked for.
+    skadisOpenEdges: skadisPart === "board" ? skadisOpenEdgesValue(normalizeSkadisOpenEdges(customization.skadisOpenEdges)) : undefined,
     screwHoleShaft: asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" ? normalizeScrewHoleShaft(customization.screwHoleShaft ?? DEFAULT_SCREW_HOLE_SHAFT, width)
       : asset.kind === "finishingWasher" ? customization.screwHoleShaft ?? DEFAULT_FINISHING_WASHER_SHAFT : undefined,
     screwHoleHeadDepth: asset.kind === "counterbore" ? normalizeScrewHoleHeadDepth(customization.screwHoleHeadDepth ?? DEFAULT_SCREW_HOLE_HEAD_DEPTH, height)

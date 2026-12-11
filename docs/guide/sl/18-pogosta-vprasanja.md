@@ -16,7 +16,7 @@ Več: [Kje ležijo tvoji načrti](chapter:datoteke-in-shranjevanje#kje-lezijo-tv
 
 ### Mojih načrtov ni več. Kaj se je zgodilo?
 
-Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrnite ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}. Če so načrti izgubili vsebino, jih {{ui:dashboard.backupAll}} našteje pred varnostnim kopiranjem, mapa varnostnih kopij pa ostane, kakršna je, da starejša kopija, ki jih še vsebuje, ni prepisana.
+Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Chrome to naredi ob vsakem zaprtju vseh oken, tudi v nameščeni aplikaciji, če je nastavljen, da ob zaprtju izbriše podatke spletnih mest; to izklopiš v `chrome://settings/content/siteData`. Takrat se tudi tema in ostale nastavitve vrnejo na privzete. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrnite ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}. Če so načrti izgubili vsebino, jih {{ui:dashboard.backupAll}} našteje pred varnostnim kopiranjem, mapa varnostnih kopij pa ostane, kakršna je, da starejša kopija, ki jih še vsebuje, ni prepisana.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -348,6 +348,18 @@ Skupina ali sveženj je zaklenjen ali pa je zaklenjena njegova oblika (ključavn
 
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
+### Ali lahko povežem kopije, da sprememba ene spremeni vse?
+
+Ne, in to je namerno. layerling deluje kot Tinkercad: kar vidiš, to imaš, in sprememba enega dela nikoli na skrivaj ne spremeni drugega. layerling ni parametrični program CAD in to tudi noče postati. Povezave med deli bi odprle vprašanja v skoraj vsakem orodju (luknje v skupinah, zrcaljenje, zaokrožitev le ene kopije, izvoz), otežile bi uporabo layerlinga, zlasti za začetnike, njihova izdelava in vzdrževanje pa bi zahtevala ogromno dela. Če želiš spremeniti veliko kopij hkrati, izberi vse: mera, ki jo vpišeš v njihove nastavitve, velja za vsako od njih, in vsaka ostane, kjer je.
+
+Več: [Sprememba več delov naenkrat](chapter:izbiranje-in-razporejanje#sprememba-vec-delov-naenkrat)
+
+### Zakaj zaščitno območje ne deluje, ko spreminjam velikost dela z ročaji?
+
+Zaščitno območje deluje samo z ukazi, ki del okoli njega povečajo ali deformirajo: {{ui:scalePercent.title}} (z desnim klikom na del), raztegovanje in {{ui:inspector.deformKeepingZones}} za zoženje, zasuk ali nagib. Če povlečeš ročaj ali vtipkaš velikost, layerling kot vedno poveča celoten del in območje nima učinka. Preveri tudi, ali območje prekriva del in ali je v lastnostih območja označeno {{ui:inspector.keepShapeZone}}.
+
+Več: [Povečava v odstotkih](chapter:izbiranje-in-razporejanje#povecava-v-odstotkih)
+
 ### Kako spremenim en del znotraj skupine?
 
 Izberi skupino in pritisni [[E]] ali jo dvoklikni. Deli takrat ležijo ločeno in jih lahko spreminjaš; ko končaš, se skupina zgradi znova. Zaokrožitve in posnetja, ki so bila na celi skupini, se pri ponovni gradnji izgubijo.
@@ -401,6 +413,12 @@ Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
 Vzemi {{ui:shape.loft}} iz knjižnice oblik (v {{ui:library.section.vessels}}). Oba obrisa nastavi na {{ui:loft.round}}, dnu in vrhu daj vsakemu svojo širino in dolžino (tvoja dva premera), nastavi višino in {{ui:prop.loftWall}}, na primer 3 mm: telo postane cev, odprta na obeh koncih. {{ui:prop.loftTopWall}} da vrhu svojo steno, zamik in nagib vrha ga nagneta vstran, kot pri izlivu, {{ui:prop.loftSegments}} pa določa, kako okrogel bo.
 
 Več: [Prehod](chapter:navoji-in-mehanika#prehod)
+
+### Kako spremenim besedilo, potem ko sem ga ovil okoli valja?
+
+Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo in ga ni več mogoče urejati. Ovijanje razveljavite z {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), spremenite ploščato besedilo in ga znova ovijte z istim premerom; pogled zgodovine omogoča pogled še dlje nazaj. Za vsak primer pred ovijanjem podvojite ploščato besedilo in skrijte kopijo: tako se vedno lahko vrnete k njemu.
+
+Več: [Ovijanje okoli valja](chapter:oblike#ovijanje-okoli-valja)
 
 ## Tiskanje in izvoz
 

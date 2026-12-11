@@ -16,7 +16,7 @@ Lagi: [Tempat reka bentuk anda disimpan](chapter:files-and-saving#where-your-des
 
 ### Reka bentuk saya telah hilang. Apa yang berlaku?
 
-Reka bentuk disimpan dalam satu pelayar pada satu komputer. Ia akan hilang apabila data pelayar untuk halaman tersebut dibersihkan, dan ia tidak dipaparkan dalam pelayar lain atau pada komputer lain. Safari pada Mac, iPhone dan iPad memadamkan data halaman selepas tujuh hari tanpa lawatan, melainkan layerling dipasang sebagai aplikasi. Jika anda mempunyai sandaran, {{ui:dashboard.restoreBackup}} pada halaman mula mengembalikan reka bentuk bersama folder dan gambarnya. Jika kad reka bentuk masih ada tetapi kandungannya tiada, layerling tidak membukanya secara kosong, jadi tiada apa yang disimpan menindihnya; kembalikannya dengan {{ui:dashboard.restoreBackup}} atau {{ui:backups.title}}. Jika reka bentuk kehilangan kandungannya, {{ui:dashboard.backupAll}} menamakannya sebelum membuat backup, dan folder backup dibiarkan seperti sedia ada, supaya backup lebih lama yang masih memegangnya tidak ditulis ganti.
+Reka bentuk disimpan dalam satu pelayar pada satu komputer. Ia akan hilang apabila data pelayar untuk halaman tersebut dibersihkan, dan ia tidak dipaparkan dalam pelayar lain atau pada komputer lain. Chrome berbuat begitu setiap kali semua tetingkapnya ditutup, termasuk aplikasi yang dipasang, jika ia ditetapkan untuk memadam data tapak semasa ditutup; matikannya di `chrome://settings/content/siteData`. Tema dan tetapan lain juga kembali kepada lalai. Safari pada Mac, iPhone dan iPad memadamkan data halaman selepas tujuh hari tanpa lawatan, melainkan layerling dipasang sebagai aplikasi. Jika anda mempunyai sandaran, {{ui:dashboard.restoreBackup}} pada halaman mula mengembalikan reka bentuk bersama folder dan gambarnya. Jika kad reka bentuk masih ada tetapi kandungannya tiada, layerling tidak membukanya secara kosong, jadi tiada apa yang disimpan menindihnya; kembalikannya dengan {{ui:dashboard.restoreBackup}} atau {{ui:backups.title}}. Jika reka bentuk kehilangan kandungannya, {{ui:dashboard.backupAll}} menamakannya sebelum membuat backup, dan folder backup dibiarkan seperti sedia ada, supaya backup lebih lama yang masih memegangnya tidak ditulis ganti.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
@@ -348,6 +348,18 @@ Pilih kumpulan itu dan tekan [[E]], atau klik dua kali padanya. Bahagian-bahagia
 
 Lagi: [Mengedit kumpulan](chapter:solids-and-holes#editing-a-group)
 
+### Bolehkah saya memautkan salinan supaya menukar satu menukar semuanya?
+
+Tidak, dan itu disengajakan. layerling berfungsi seperti Tinkercad: apa yang anda lihat ialah apa yang anda ada, dan menukar satu bahagian tidak pernah menukar bahagian lain secara senyap. layerling bukan program CAD parametrik dan tidak mahu menjadi satu. Pautan antara bahagian akan menimbulkan persoalan dalam hampir setiap alat (lubang dalam kumpulan, cermin, membulatkan satu salinan sahaja, eksport), menjadikan layerling lebih sukar digunakan, terutamanya bagi pemula, dan memerlukan kerja yang sangat banyak untuk dibina dan diselenggara. Untuk menukar banyak salinan sekali gus, pilih kesemuanya: saiz yang anda taip dalam tetapannya terpakai pada setiap satu, dan setiap satu kekal di tempatnya.
+
+Lagi: [Mengubah beberapa bahagian serentak](chapter:select-and-arrange#mengubah-beberapa-bahagian-serentak)
+
+### Mengapa zon terlindung tidak berfungsi apabila saya mengubah saiz bahagian dengan pemegangnya?
+
+Zon terlindung hanya berfungsi dengan arahan yang menskala atau mengubah bentuk bahagian di sekelilingnya: {{ui:scalePercent.title}} (klik kanan pada bahagian), regangan dan {{ui:inspector.deformKeepingZones}} untuk tirus, pusingan atau condong. Jika anda menyeret pemegang atau menaip saiz, layerling menskala seluruh bahagian seperti biasa dan zon tidak mempunyai kesan. Semak juga bahawa zon bertindih dengan bahagian dan bahawa {{ui:inspector.keepShapeZone}} ditandakan dalam sifat zon.
+
+Lagi: [Menskala mengikut peratus](chapter:select-and-arrange#menskala-mengikut-peratus)
+
 ### Bagaimanakah cara mendapatkan semula satu bahagian daripada keadaan terdahulu?
 
 Buka paparan sejarah, gerakkan peluncur ke keadaan yang masih mempunyai bahagian itu, klik bahagian tersebut dan pilih {{ui:historyView.bringBack}}. Satu salinan akan masuk ke dalam reka bentuk semasa sebagaimana keadaan dan kedudukannya dahulu, dengan masa tertera pada namanya.
@@ -401,6 +413,12 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 Ambil {{ui:shape.loft}} daripada pustaka bentuk (di bawah {{ui:library.section.vessels}}). Tetapkan kedua-dua kontur kepada {{ui:loft.round}}, beri bahagian bawah dan atas lebar dan panjang masing-masing (dua diameter anda), tetapkan ketinggian dan {{ui:prop.loftWall}}, contohnya 3 mm: badan menjadi tiub yang terbuka di kedua-dua hujung. {{ui:prop.loftTopWall}} memberi bahagian atas dinding sendiri, anjakan dan kecondongan bahagian atas mencondongkannya ke tepi, seperti untuk muncung tuang, dan {{ui:prop.loftSegments}} menentukan betapa bulatnya.
 
 Lagi: [Loft](chapter:threads-and-mechanics#loft)
+
+### Bagaimana saya menukar teks selepas membalutnya mengelilingi silinder?
+
+Membalut menjadikan teks sebagai jejaring: tetapan teksnya hilang dan ia tidak boleh disunting lagi. Buat asal pembalutan dengan {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ubah teks yang rata, dan balut semula dengan diameter yang sama; paparan sejarah boleh melihat lebih jauh ke belakang. Untuk selamat, gandakan teks rata sebelum membalut dan sembunyikan salinan itu: anda sentiasa boleh kembali kepadanya.
+
+Lagi: [Membalut mengelilingi silinder](chapter:shapes#membalut-mengelilingi-silinder)
 
 ## Pencetakan dan eksport
 

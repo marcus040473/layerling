@@ -16,7 +16,7 @@ Mer: [Hvor designene dine ligger](chapter:files-and-saving#where-your-designs-li
 
 ### Designene mine er borte. Hva skjedde?
 
-Designene ligger i én nettleser på én datamaskin. De blir borte hvis nettleserens data for siden er slettet, og de vises ikke i en annen nettleser eller på en annen datamaskin. Safari på Mac, iPhone og iPad sletter dataene til en side etter sju dager uten besøk, med mindre layerling er installert som en app. Hvis du har en sikkerhetskopi, henter knappen {{ui:dashboard.restoreBackup}} på startsiden designene tilbake, med mapper og bilder. Står kortet til et design der fortsatt, men innholdet mangler, åpner ikke layerling det tomt, så ingenting lagres over det; hent det tilbake med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har design mistet innholdet, nevner {{ui:dashboard.backupAll}} dem før sikkerhetskopien, og sikkerhetskopimappen blir som den er, slik at en eldre sikkerhetskopi som fortsatt har dem, ikke overskrives.
+Designene ligger i én nettleser på én datamaskin. De blir borte hvis nettleserens data for siden er slettet, og de vises ikke i en annen nettleser eller på en annen datamaskin. Chrome gjør det hver gang alle vinduene lukkes, også i den installerte appen, hvis den er satt til å slette nettstedsdata ved lukking; slå det av under `chrome://settings/content/siteData`. Da går også temaet og de andre innstillingene tilbake til standard. Safari på Mac, iPhone og iPad sletter dataene til en side etter sju dager uten besøk, med mindre layerling er installert som en app. Hvis du har en sikkerhetskopi, henter knappen {{ui:dashboard.restoreBackup}} på startsiden designene tilbake, med mapper og bilder. Står kortet til et design der fortsatt, men innholdet mangler, åpner ikke layerling det tomt, så ingenting lagres over det; hent det tilbake med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har design mistet innholdet, nevner {{ui:dashboard.backupAll}} dem før sikkerhetskopien, og sikkerhetskopimappen blir som den er, slik at en eldre sikkerhetskopi som fortsatt har dem, ikke overskrives.
 
 Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-your-backup)
 
@@ -348,6 +348,18 @@ Hvis deling, skalering eller redigering av en gruppe avvises med en melding som 
 
 Mer: [Gruppering](chapter:solids-and-holes#grouping)
 
+### Kan jeg koble kopier sammen, slik at en endring av én endrer alle?
+
+Nei, og det er med vilje. layerling fungerer som Tinkercad: det du ser, er det du har, og en endring av én del endrer aldri en annen bak ryggen din. layerling er ikke et parametrisk CAD-program og vil heller ikke bli det. Koblinger mellom deler ville reise spørsmål i nesten hvert verktøy (hull i grupper, speiling, avrunding av bare én kopi, eksport), gjøre layerling vanskeligere å bruke, særlig for nybegynnere, og være svært mye arbeid å bygge og holde i gang. Vil du endre mange kopier på én gang, velg alle: en størrelse du skriver inn i innstillingene, gjelder for hver av dem, og hver blir der den er.
+
+Mer: [Endre flere deler samtidig](chapter:select-and-arrange#endre-flere-deler-samtidig)
+
+### Hvorfor virker ikke en beskyttet sone når jeg endrer størrelsen på en del med håndtakene?
+
+En beskyttet sone virker bare med kommandoene som skalerer eller deformerer en del rundt den: {{ui:scalePercent.title}} (høyreklikk på delen), strekking og {{ui:inspector.deformKeepingZones}} for avsmalning, vridning eller helning. Hvis du drar i et håndtak eller skriver inn en størrelse, skalerer layerling hele delen som vanlig, og sonen har ingen virkning. Sjekk også at sonen overlapper delen og at {{ui:inspector.keepShapeZone}} er avkrysset i sonens egenskaper.
+
+Mer: [Skalere i prosent](chapter:select-and-arrange#skalere-i-prosent)
+
 ### Hvordan endrer jeg én del inni en gruppe?
 
 Velg gruppen og trykk på [[E]], eller dobbeltklikk på den. Delene ligger da hver for seg og kan endres; når du fullfører, bygges gruppen på nytt. Avrundinger og faser som var lagt på hele gruppen, går tapt når den bygges på nytt.
@@ -401,6 +413,12 @@ Mer: [Deling](chapter:solids-and-holes#deling)
 Ta {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}). Sett begge konturene til {{ui:loft.round}}, gi bunnen og toppen hver sin bredde og lengde (dine to diametre), still inn høyden og en {{ui:prop.loftWall}}, for eksempel 3 mm: kroppen blir et rør som er åpent i begge ender. {{ui:prop.loftTopWall}} gir toppen en egen vegg, forskyvningen og helningen av toppen heller den til siden, som for en helletut, og {{ui:prop.loftSegments}} bestemmer hvor rund den blir.
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hvordan endrer jeg en tekst etter at jeg har viklet den rundt en sylinder?
+
+Viklingen baker teksten til et nett: tekstinnstillingene forsvinner, og den kan ikke lenger redigeres. Angre viklingen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), endre den flate teksten og vikl den på nytt med samme diameter; historikkvisningen kan se lenger tilbake. For sikkerhets skyld: dupliser den flate teksten før du vikler, og skjul kopien, så kan du alltid gå tilbake til den.
+
+Mer: [Vikle rundt en sylinder](chapter:shapes#vikle-rundt-en-sylinder)
 
 ## Utskrift og eksport
 

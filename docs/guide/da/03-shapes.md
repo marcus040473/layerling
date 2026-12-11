@@ -141,7 +141,7 @@ Ved siden af indstillingerne er der håndtag på selve formen:
 - Den blå **pil over** formen løfter eller sænker den; med [[Alt]] holdt nede fra start opstår en kopi, hvor du slipper, så du kan stable. Det hvide håndtag **på overfladen** ændrer højden.
 - Den røde og den grønne **pil ovenpå** flytter formen kun langs X eller kun langs Y. Formen følger så musen langs den linje, også når du ser lavt hen over pladen, hvor frit træk løber langt væk. Den snapper til andre former som ved træk, og bagefter kan du klikke på den tilbagelagte afstand og skrive den nøjagtige værdi. Er de i vejen, slår du {{ui:workspace.showSlideArrows}} fra i indstillingerne.
 - **De buede pile** roterer den.
-- **Tallene** ved siden af formen viser dimensionerne. Et klik på én åbner et felt hvor du taster det tal du vil have. Med [[Enter]] vokser formen fra den kant der er modsat tallet, som når du trækker; med [[Alt]]+[[Enter]] vokser den omkring sin midte, så en form der var justeret med en anden forbliver justeret. Er {{ui:inspector.keepProportions}} slået til i egenskaberne, eller holder du [[Shift]]+[[Enter]], følger de to andre mål den samme faktor. Uden [[Alt]] bliver undersiden, hvor den er, og højden vokser opad; med [[Alt]]+[[Enter]] bliver midten også op og ned, så en liggende form, som et tværgående hul i et rør, forbliver centreret. Felterne i egenskaberne til højre bevarer midten til siderne uden en tast, og med [[Alt]]+[[Enter]] også op og ned. Også dér får [[Shift]]+[[Enter]] de to andre mål til at følge med. [[Tab]] beholder tallet og åbner det næste (bredde, dybde, højde); [[Shift]]+[[Tab]] går tilbage. I et felt i egenskaberne, du har klikket på, ændrer musehjulet også værdien: en enhed pr. tak, ti gange så meget med [[Shift]], en tiendedel med [[Ctrl]] og en hundrededel med [[Alt]]. Et felt, du ikke har klikket på, overlader hjulet til panelet, som ruller.
+- **Tallene** ved siden af formen viser dimensionerne. Et klik på én åbner et felt hvor du taster det tal du vil have. Med [[Enter]] vokser formen fra den kant der er modsat tallet, som når du trækker; med [[Alt]]+[[Enter]] vokser den omkring sin midte, så en form der var justeret med en anden forbliver justeret. Er {{ui:inspector.keepProportions}} slået til i egenskaberne, eller holder du [[Shift]]+[[Enter]], følger de to andre mål den samme faktor. Uden [[Alt]] bliver undersiden, hvor den er, og højden vokser opad; med [[Alt]]+[[Enter]] bliver midten også op og ned, så en liggende form, som et tværgående hul i et rør, forbliver centreret. Felterne i egenskaberne til højre bevarer midten til siderne uden en tast, og med [[Alt]]+[[Enter]] også op og ned. Også dér får [[Shift]]+[[Enter]] de to andre mål til at følge med. Diameteren på en rund form, der ligger på siden, som en cylinder, et rør, en kegle eller en ellipse, vokser i disse felter om sin akse uden en tast. Ligger den på pladen, bliver den der. [[Tab]] beholder tallet og åbner det næste (bredde, dybde, højde); [[Shift]]+[[Tab]] går tilbage. I et felt i egenskaberne, du har klikket på, ændrer musehjulet også værdien: en enhed pr. tak, ti gange så meget med [[Shift]], en tiendedel med [[Ctrl]] og en hundrededel med [[Alt]]. Et felt, du ikke har klikket på, overlader hjulet til panelet, som ruller.
 - Et **klik på et hjørne** (uden at trække) åbner bredde og dybde sammen. Tast den første, tryk [[Tab]] for den anden og [[Enter]] for at anvende begge. [[Esc]] annullerer.
 - Mens du peger på et håndtag eller et tal, trækker i det eller skriver i det, får det tilhørende felt i egenskaberne til højre en orange ramme, så du kan se, hvilken værdi du ændrer. Er kortet med feltet foldet sammen, får dets overskrift rammen. Panelet ruller hen til feltet, når du tager fat i håndtaget eller åbner tallet, og tasterne bliver ved formen. Et klik (uden at trække) på håndtaget øverst, på en kant eller på en X- eller Y-pil sætter markøren i det felt med tallet markeret: piletasterne [[↑]] og [[↓]] ændrer så værdien, med [[Shift]], [[Ctrl]] eller [[Alt]] i andre trin som med musehjulet. [[Esc]] eller et klik i visningen giver tasterne tilbage til formen.
 
@@ -201,6 +201,8 @@ Skal et mønster, en logo eller bogstaver på en kop, en dåse eller et rør? L�
 Ethvert legeme kan vikles, også en form fra biblioteket: for eksempel et rundt tag, der skal sidde på væggen af et rundt tårn. Læg det på pladen, som det skal se ud på væggen, med den runde top bagud.
 
 Til en gravering, slå {{ui:inspector.wrapInward}} til: tykkelsen går så ind i væggen. Gør formen til et hul, centrér den og gruppér den med cylinderen.
+
+Er formen en høj, opretstående krop og ikke en flad plade? Slå {{ui:inspector.wrapStanding}} til: Så forbliver højden højden på væggen, fra venstre mod højre løber stadig rundt om cylinderen, og dybden bliver til tykkelsen, så forsiden står ud af væggen. Uden den tager layerling kroppen som en flad plade, og dens højde bliver til tykkelsen.
 
 Skal formen gå præcis én gang rundt, som en ring eller et bånd? Slå {{ui:inspector.wrapFullCircle}} til: Så tager layerling diameteren fra formens længde, og begge ender samles til én lukket ring. En diameter tastet ind i hånden ville efterlade en hårfin sprække der.
 
@@ -393,6 +395,14 @@ Linjen under {{ui:cagedLadder.firstRung}} angiver den frie bredde, antallet af t
 
 Eksempel: 45 mm høj, 4,8 mm bred, vanger og trin 0,65 mm, et trin hver 3. mm fra 3 mm giver 14 trin og 3,5 mm frit; en rygbeskyttelse fra 15 til 42 mm med bøjler højst 9 mm fra hinanden har bøjler ved 15, 24, 33 og 42 mm.
 
+### En indgangstrappe
+
+{{ui:shape.entryStairs}} er en kort trappe med repos foran en hævet dør i en modelbygning, bygget ud fra sine mål i millimeter. Du finder den under {{ui:library.section.architecture}}. Den står med væggen bag sig og bliver ét samlet legeme, en del for sig til at printe og lime foran døren. {{ui:entryStairs.rise}} er reposens højde, dørtrinnet: flere {{ui:entryStairs.risers}} gør hvert trin lavere og trappen længere, reposen bliver, hvor den er.
+
+{{ui:entryStairs.style}} er massiv beton (lukkede trin) eller åbent træ (planker mellem to vanger). {{ui:entryStairs.railing}} sætter stolper og en håndliste i venstre, højre eller begge sider, set når man går op, med en stolpe ved hvert trin. Linjen under {{ui:entryStairs.landing}} giver hvert trins højde, bredden i alt og hvor langt trappen rager ud fra væggen.
+
+Eksempel (spor N): 3,6 mm til dørtrinnet i 3 trin, 6,5 mm fri bredde, trin på 1,3 mm og en repos på 4 mm giver tre trin på 1,2 mm og 6,6 mm fra væggen; med 4 trin bliver reposen på 3,6 mm.
+
 ## Rørbøjle
 
 {{ui:shape.pipeClamp}} slutter om et rør eller en stang og spændes med skrue og møtrik. Du finder den under {{ui:library.section.connections}}. Den ligger fladt, som den printes, med røret lodret og skruen vandret.
@@ -401,5 +411,6 @@ Eksempel: 45 mm høj, 4,8 mm bred, vanger og trin 0,65 mm, et trin hver 3. mm fr
 - {{ui:pipeClamp.gap}} er spalten, skruen lukker, og {{ui:pipeClamp.screwSize}} vælger hul, forsænkning og møtriklomme fra M3 til M8.
 - {{ui:pipeClamp.sinkHead}} og {{ui:pipeClamp.nutPocket}} kan slås fra hver for sig for et glat hul.
 - {{ui:pipeClamp.parts}} skifter mellem {{ui:pipeClamp.onePiece}} og {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} over 0 sætter en anden ring med egen diameter ved siden af den første, til to rør side om side: i ét stykke har hver ring sin egen spalte og skrue for enden, som to halvdele går én spalte gennem begge ringe, og der sidder en skrue i hver ende. {{ui:pipeClamp.screwRows}} sætter flere skruer side om side på et bredt spændebånd; bredden vokser med.
 
 Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og møtrik der passer.

@@ -131,7 +131,7 @@ import { ALL_MATE_AXES, concentricMotion, faceCentre, mateMotion, pointMotion, p
 import { roundFaceNear } from "@/lib/roundFaceAxis";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
-import { makeThreadInsertHole, measureThreadInsert, threadInsertSurfaceCenter, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
@@ -165,7 +165,8 @@ import { findingLine, findingRemedy } from "./workplane/findingText";
 import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
 import type { PrintCheckLine, PrintCheckSettings, PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
-import { scaleShapesByPercent, worldBoxOfShapes } from "@/lib/scaleByPercent";
+import { deformKeepingZones, hasZoneDeform, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones, stretchPlaneClearOfZones } from "@/lib/keepShapeZone";
+import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type ModelScaleAxis } from "@/lib/modelScale";
 import { isSameSize, resizedCopy, SAME_SIZE, shapeSize, sizeFactorsBetween, type ShapeSize, type SizeFactors } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors } from "@/lib/groupColors";
@@ -278,7 +279,7 @@ import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackups
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
-import { maxOf, minOf } from "@/lib/meshSurfaceFit";
+import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
 import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -337,7 +338,7 @@ import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugRepo
 import type { SaveFailureKind } from "@/lib/saveFailureDiagnosis";
 import { formatLengthMm, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { tightBendShown } from "@/lib/cadTightBends";
-import { angleAtVertex, angleBetweenFaces, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
+import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
@@ -349,6 +350,8 @@ import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictur
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { CAGED_LADDER_KEYS, type CagedLadderFields } from "@/lib/cagedLadder";
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
+import { ENTRY_STAIRS_KEYS, type EntryStairsFields } from "@/lib/entryStairs";
+import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -2779,10 +2782,10 @@ function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices:
  * cylinder puts it right on that cylinder's wall, like curved text.
  * The wall sits where the body lay, so nothing jumps across the plate.
  */
-function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false): WorkplaneShape | CylinderWrapError {
+function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false, standing = false): WorkplaneShape | CylinderWrapError {
   const mesh = meshForShape(shape);
   const runtime = loadedManifoldRuntime();
-  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle }, runtime ? solidWrapBender(runtime) : undefined);
+  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing }, runtime ? solidWrapBender(runtime) : undefined);
   if ("error" in result) return result.error;
   // Once around (Discussion #2383), the diameter comes from the body's length.
   const diameter = result.diameter;
@@ -3005,7 +3008,8 @@ function partsApartFromCavities(mesh: MeshData) {
 }
 
 function separablePartCount(shape: WorkplaneShape) {
-  if (bodyLocked(shape) || shape.hole) return 0;
+  // A hole with loose pieces (the dimples of a lid, one hole of six small ones) comes apart like a body (Discussion #2568).
+  if (bodyLocked(shape)) return 0;
   // A vase is one body (moulded legs belong to it): counting the parts of its hundreds of thousands of triangles after
   // every change of a setting held the editor up for a third of a second.
   if (shape.kind === "vase" && !shape.importedMesh) return 1;
@@ -3035,7 +3039,7 @@ function separablePartCount(shape: WorkplaneShape) {
 }
 
 function separateShapeParts(shape: WorkplaneShape) {
-  if (bodyLocked(shape) || shape.hole) return [];
+  if (bodyLocked(shape)) return [];
   if (shape.groupedShapes?.length && !shape.importedMesh) {
     const restored = restoreGroupedChildren(shape);
     return restored.length > 1 ? restored : [];
@@ -3999,6 +4003,9 @@ export function LayerlingEditor({
   const [threadInsertTool, setThreadInsertTool] = useState<{ kind: "insert" | "magnet"; sourceId: string; face: ThreadInsertFace | null; busy: boolean; geometryFingerprint?: string; made?: number } | null>(null);
   const [magnetPocketSpec, setMagnetPocketSpec] = useState<MagnetPocketSpec>(MAGNET_POCKET_DEFAULTS);
   const [magnetPocketBoth, setMagnetPocketBoth] = useState(true);
+  // The corner the spot is measured from, and whether all four corners get one at the same distance (Discussion #2520).
+  const [threadInsertCorner, setThreadInsertCorner] = useState<SpotCorner>("bottomLeft");
+  const [threadInsertAllCorners, setThreadInsertAllCorners] = useState(false);
   // The part that meets the picked spot, for the same pocket facing it: being looked for, found, or none.
   const [magnetPartner, setMagnetPartner] = useState<MagnetPartnerState>({ state: "none" });
   const magnetPartnerRunRef = useRef(0);
@@ -4982,6 +4989,8 @@ export function LayerlingEditor({
     const size = worldBoxOfShapes(selectedShapes).getSize(new THREE.Vector3());
     return { width: size.x, depth: size.z, height: size.y };
   }, [scalePercentOpen, selectedShapes]);
+  // The keep-shape zones that reach into the selection, for the window to say they take part (keepShapeZone.ts).
+  const scalePercentZones = useMemo(() => scalePercentOpen ? keepShapeZonesReaching(selectedShapes, shapes).length : 0, [scalePercentOpen, selectedShapes, shapes]);
   const selectedShape = selectedShapes.at(-1) ?? null;
   // Offset takes one body or several, each on its own (Discussion #2379); none may be locked, a bundle or not a solid.
   const canOffsetSelection = useMemo(() => selectedShapes.length >= 1 && selectedShapes.every((shape) => !bodyLocked(shape) && !isNonSolidShape(shape) && shape.groupOperation !== "bundle"), [selectedShapes]);
@@ -8574,23 +8583,27 @@ export function LayerlingEditor({
       const picked = shapesRef.current.filter((shape) => ids.includes(shape.id));
       return { ok: false as const, message: picked.some(bodyLocked) ? bodyLockRefusalMessage(picked) : t("status.selectShapeFirst") };
     }
-    const result = scaleShapesByPercent(targets, percent, mode, (shape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000));
+    const result = scaleShapesByPercentKeepingZones(targets, percent, mode, (shape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000), shapesRef.current);
     if (!result.ok) {
       const message = result.reason === "percent"
         ? t("scalePercent.errorPercent")
-        : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
+        : result.reason === "zoneTooLarge"
+          ? t("scalePercent.errorZoneTooLarge")
+          : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : result.reason === "zoneMesh" ? "scalePercent.errorZoneMesh" : result.reason === "zoneGroup" ? "scalePercent.errorZoneGroup" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
       return { ok: false as const, message };
     }
     // Only parts of one size, each on its own: nothing to change, and no undo step for it.
     if (result.patches.length === 0) return { ok: true as const, count: 0, skipped: ids.length };
-    const byId = new Map(result.patches.map((entry) => [entry.id, entry.patch]));
+    const byId = new Map(result.patches.map((entry) => [entry.id, entry]));
     const next = shapesRef.current.map((shape) => {
-      const patch = byId.get(shape.id);
-      return patch ? canonicalizeShape({ ...shape, ...patch }) : shape;
+      const entry = byId.get(shape.id);
+      // A body scaled around keep-shape zones became a mesh and takes the old one's place as a whole.
+      return entry ? entry.replace ?? canonicalizeShape({ ...shape, ...entry.patch }) : shape;
     });
     const skipped = ids.length - targets.length;
-    commitShapes(next, selectedIdsRef.current, t(skipped > 0 ? "status.scaledByPercentSkipped" : "status.scaledByPercent", { percent: Math.round(percent * 100) / 100, count: targets.length, skipped }));
-    return { ok: true as const, count: targets.length, skipped };
+    const scaledNotice = t(skipped > 0 ? "status.scaledByPercentSkipped" : "status.scaledByPercent", { percent: Math.round(percent * 100) / 100, count: targets.length, skipped });
+    commitShapes(next, selectedIdsRef.current, result.zones > 0 ? `${scaledNotice}; ${t("status.scaledKeepingZones", { count: result.zones })}` : scaledNotice);
+    return { ok: true as const, count: targets.length, skipped, zones: result.zones };
   }, [commitShapes]);
 
   const toggleScalePercentTool = useCallback(() => {
@@ -9574,7 +9587,10 @@ export function LayerlingEditor({
     const length = splitSession.stretch;
     const stretchOptions = stretchOptionsOf(splitSession);
     const straight = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
-    const plane = splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight;
+    // Beside the keep-shape zones, as the stretch itself is made (keepShapeZone.ts).
+    const clear = stretchPlaneClearOfZones(splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight, splitTargetShapes, shapesRef.current, { length, fill: stretchOptions.fill });
+    if (!clear) return;
+    const plane = clear.plane;
     const targets = splitTargetShapes;
     const timer = window.setTimeout(() => {
       previewStretchOffThread(targets, plane, length, controller.signal, stretchOptions).then((parts) => {
@@ -9649,6 +9665,12 @@ export function LayerlingEditor({
     splitAbortRef.current = splitAbort;
     const stretch = session.mode === "stretch" ? session.stretch : undefined;
     const stretchOptions = stretch !== undefined ? stretchOptionsOf(session) : undefined;
+    // A stretch is made beside the keep-shape zones it would go through, so the part in them keeps its size.
+    const stretchPlane = stretch !== undefined ? stretchPlaneClearOfZones(session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, splitTargetShapes, shapesRef.current, { length: stretch, fill: stretchOptions?.fill }) : null;
+    if (stretch !== undefined && !stretchPlane) {
+      setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.stretchInZone") } : current);
+      return;
+    }
     const connectors = stretch !== undefined || session.connectors.kind === "none" ? undefined : session.connectors;
     const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
     const fit = session.mode === "fit" ? splitFit : null;
@@ -9658,7 +9680,7 @@ export function LayerlingEditor({
       // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
       : stretch === undefined && plane.others?.length
       ? await splitShapesIntoPieces(splitTargetShapes, [plane, ...plane.others], (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
-      : await splitShapesByPlaneOffThread(splitTargetShapes, stretch !== undefined && session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
+      : await splitShapesByPlaneOffThread(splitTargetShapes, stretchPlane ? stretchPlane.plane : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
     if (splitRunRef.current !== runId) return;
     if (outcome.status === "stale" || !sourceContextIsCurrent()) {
       splitRunRef.current += 1;
@@ -9694,7 +9716,8 @@ export function LayerlingEditor({
       return;
     }
     if (stretch !== undefined) {
-      commitShapes(nextShapes, nextSelection, withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles));
+      const stretched = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
+      commitShapes(nextShapes, nextSelection, stretchPlane?.moved ? `${stretched}; ${t("status.stretchBesideZones")}` : stretched);
       return;
     }
     commitShapes(
@@ -13835,43 +13858,30 @@ export function LayerlingEditor({
     [threadInsertFaceCurrent, threadInsertTool?.face, threadInsertSizeSpec],
   );
 
-  // Millimetres from the lower left corner of the picked flat face's extent; the frame turns with the face.
-  const threadInsertCoordinates = useMemo(() => {
-    const face = threadInsertTool?.face;
-    if (!face || isRoundWallFace(face)) return null;
-    const points = face.outline.loops.flat();
-    if (!points.length) return null;
-    return { x: -minOf(points.map((p) => p.u)), y: -minOf(points.map((p) => p.v)) };
-  }, [threadInsertTool?.face]);
+  // Millimetres from the chosen corner of the picked flat face's extent (the lower left one at first); the frame turns with the face.
+  const threadInsertCoordinates = useMemo(() => (threadInsertTool?.face ? spotFromCorner(threadInsertTool.face, threadInsertCorner) : null), [threadInsertTool?.face, threadInsertCorner]);
 
   const moveThreadInsertByCoordinates = useCallback((x: number, y: number) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     setThreadInsertTool((current) => {
-      if (!current?.face || current.busy || isRoundWallFace(current.face)) return current;
-      const face = current.face;
-      const w = face.workplane;
-      const points = face.outline.loops.flat();
-      if (!points.length) return current;
-      const du = x + minOf(points.map((p) => p.u));
-      const dv = y + minOf(points.map((p) => p.v));
-      if (Math.hypot(du, dv) < 0.000001) return current;
-      return {
-        ...current,
-        face: {
-          ...face,
-          workplane: {
-            ...w,
-            origin: {
-              x: w.origin.x + w.xAxis.x * du + w.zAxis.x * dv,
-              y: w.origin.y + w.xAxis.y * du + w.zAxis.y * dv,
-              z: w.origin.z + w.xAxis.z * du + w.zAxis.z * dv,
-            },
-          },
-          outline: { ...face.outline, loops: face.outline.loops.map((loop) => loop.map((p) => ({ ...p, u: p.u - du, v: p.v - dv }))) },
-        },
-      };
+      if (!current?.face || current.busy) return current;
+      const face = faceWithSpotFromCorner(current.face, threadInsertCorner, x, y);
+      return face === current.face ? current : { ...current, face };
     });
-  }, []);
+  }, [threadInsertCorner]);
+
+  // All four corners at once: the spots, and whether each fits and they leave room for each other.
+  const threadInsertCornerSpots = useMemo(
+    () => (threadInsertAllCorners && threadInsertTool?.face ? faceSpotsInCorners(threadInsertTool.face, threadInsertCorner) : null),
+    [threadInsertAllCorners, threadInsertTool?.face, threadInsertCorner],
+  );
+  // Four corners are made only where there are spots to make them: on a round wall the tick has no fields and does nothing.
+  const threadInsertFourCorners = Boolean(threadInsertCornerSpots?.length);
+  const threadInsertCornersProblem = useMemo((): "blocked" | "close" | null => {
+    if (!threadInsertCornerSpots || threadInsertCornerSpots.length === 0 || !threadInsertSizeSpec || !threadInsertTool?.face) return null;
+    if (threadInsertCornerSpots.some((spot) => !measureThreadInsert(spot, threadInsertSizeSpec).allowed)) return "blocked";
+    return cornerSpotsApart(threadInsertTool.face) < threadInsertSizeSpec.d3 ? "close" : null;
+  }, [threadInsertCornerSpots, threadInsertSizeSpec, threadInsertTool?.face]);
 
   const closeThreadInsert = useCallback(() => {
     threadInsertRunRef.current += 1;
@@ -14015,7 +14025,7 @@ export function LayerlingEditor({
    * Looked for a moment after the spot stops moving, among the parts whose box comes near it; each part's triangles are
    * read once and kept while it stays as it is. Its face there is read as the tool reads a face, for the same check.
    */
-  const magnetPartnerKey = magnetTool && magnetPocketBoth && threadInsertFaceCurrent && threadInsertTool?.face
+  const magnetPartnerKey = magnetTool && magnetPocketBoth && !threadInsertFourCorners && threadInsertFaceCurrent && threadInsertTool?.face
     ? JSON.stringify([threadInsertTool.sourceId, threadInsertTool.face.workplane.origin, threadInsertTool.face.workplane.normal])
     : "";
   useEffect(() => {
@@ -14077,7 +14087,9 @@ export function LayerlingEditor({
   const applyMagnetPocket = useCallback(async (tool: NonNullable<typeof threadInsertTool> & { face: ThreadInsertFace }, live: WorkplaneShape) => {
     const spec = magnetPocketSpec;
     const insert = magnetInsertSpec(spec);
-    const partnerState = magnetPocketBoth && magnetPartner.state === "found" ? magnetPartner : null;
+    // In all four corners the part that meets the face gets no pocket: its spots are not looked for.
+    const spots = threadInsertCornerSpots?.length ? threadInsertCornerSpots : [tool.face];
+    const partnerState = magnetPocketBoth && !threadInsertFourCorners && magnetPartner.state === "found" ? magnetPartner : null;
     const partnerLive = partnerState ? shapesRef.current.find((shape) => shape.id === partnerState.shapeId) ?? null : null;
     const partner = partnerState && partnerLive && projectShapesFingerprint([partnerLive]) === partnerState.fingerprint && !partnerLive.locked && !holdsShapeLock(partnerLive)
       && measureThreadInsert(partnerState.face, insert).allowed ? { state: partnerState, live: partnerLive } : null;
@@ -14085,7 +14097,7 @@ export function LayerlingEditor({
     const fingerprint = projectShapesFingerprint(shapesRef.current);
     setThreadInsertTool({ ...tool, busy: true });
     try {
-      const built = await buildGroupedShapeOffThread([live, makeMagnetPocketHole(tool.face, spec)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const built = await buildGroupedShapeOffThread([live, ...spots.map((spot) => makeMagnetPocketHole(spot, spec))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       const builtPartner = partner && built.group
         ? await groupMagnetPartner(partner.live, makeMagnetPocketHole(partner.state.face, spec), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
         : null;
@@ -14104,7 +14116,7 @@ export function LayerlingEditor({
       const partnerGroup = builtPartner?.group ? canonicalizeShape({ ...builtPartner.group, name: nameForNewGroup([partner!.live], builtPartner.group.name), groupOperation: "group" }) : null;
       const replaced = new Map<string, WorkplaneShape>([[live.id, group], ...(partner && partnerGroup ? [[partner.live.id, partnerGroup] as [string, WorkplaneShape]] : [])]);
       const size = magnetSizeName(spec);
-      const asked = magnetPocketBoth && (magnetPartner.state === "found" || magnetPartner.state === "unreadable");
+      const asked = magnetPocketBoth && !threadInsertFourCorners && (magnetPartner.state === "found" || magnetPartner.state === "unreadable");
       nextThreadInsertSpot(tool, group.id);
       commitShapes(
         shapesRef.current.map((shape) => replaced.get(shape.id) ?? shape),
@@ -14119,7 +14131,7 @@ export function LayerlingEditor({
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(String(error), true);
     }
-  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, nextThreadInsertSpot, commitShapes]);
+  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, threadInsertFourCorners, threadInsertCornerSpots, nextThreadInsertSpot, commitShapes]);
 
   const applyThreadInsert = useCallback(async () => {
     const tool = threadInsertTool;
@@ -14135,6 +14147,10 @@ export function LayerlingEditor({
       setNotice(t(tool.kind === "magnet" ? "magnetPocket.status.blocked" : "threadInsert.status.blocked"), true);
       return;
     }
+    if (threadInsertCornerSpots?.length && threadInsertCornersProblem) {
+      setNotice(t(threadInsertCornersProblem === "close" ? "threadInsert.cornersClose" : "threadInsert.cornersBlocked"), true);
+      return;
+    }
     if (bodyLocked(live)) return;
     if (tool.kind === "magnet") {
       await applyMagnetPocket({ ...tool, face: tool.face }, live);
@@ -14144,8 +14160,8 @@ export function LayerlingEditor({
     const fingerprint = projectShapesFingerprint(shapesRef.current);
     setThreadInsertTool({ ...tool, busy: true });
     try {
-      const hole = makeThreadInsertHole(tool.face, spec);
-      const built = await buildGroupedShapeOffThread([live, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const holes = (threadInsertCornerSpots?.length ? threadInsertCornerSpots : [tool.face]).map((spot) => makeThreadInsertHole(spot, spec));
+      const built = await buildGroupedShapeOffThread([live, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       if (projectInfoRef.current.projectId !== projectId || fingerprint !== projectShapesFingerprint(shapesRef.current)) {
         setThreadInsertTool(null);
         setNotice(t("threadInsert.status.changedWhile"));
@@ -14167,7 +14183,7 @@ export function LayerlingEditor({
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(String(error), true);
     }
-  }, [threadInsertTool, threadInsertSizeSpec, nextThreadInsertSpot, commitShapes, applyMagnetPocket]);
+  }, [threadInsertTool, threadInsertSizeSpec, threadInsertCornerSpots, threadInsertCornersProblem, nextThreadInsertSpot, commitShapes, applyMagnetPocket]);
 
   // The body was changed while the tool stood open (resized, say): read its new mesh and put the spot back on it; if the
   // old spot cannot be found on the new body the tool waits for a new pick.
@@ -16593,6 +16609,7 @@ export function LayerlingEditor({
       ...(original.formulas ? { formulas: original.formulas } : {}),
       ...(original.shapeLocked ? { shapeLocked: original.shapeLocked } : {}),
       ...(original.surfaceTextureMask ? { surfaceTextureMask: original.surfaceTextureMask } : {}),
+      ...(original.keepShapeZone ? { keepShapeZone: original.keepShapeZone } : {}),
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
       ...(typeof original.multicolor === "boolean" ? { multicolor: original.multicolor } : {}),
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
@@ -16986,7 +17003,26 @@ export function LayerlingEditor({
     return t("status.wrapNothing");
   }, []);
 
-  const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false) => {
+  // The keep-shape zones a taper, twist or lean of the one selected body could be applied around (keepShapeZone.ts).
+  const deformZoneCount = useMemo(() => (selectedShapes.length === 1 && selectedShape ? keepShapeZonesForDeform(selectedShape, shapes).length : 0), [selectedShapes.length, selectedShape, shapes]);
+
+  /** Applies the selected body's taper, twist and lean around the keep-shape zones in it: the body becomes a mesh. */
+  const deformSelectionKeepingZones = useCallback(() => {
+    const shape = selectedShapes.length === 1 ? selectedShape : null;
+    if (!shape) return;
+    if (bodyLocked(shape)) {
+      setNotice(bodyLockRefusalMessage([shape]));
+      return;
+    }
+    const result = deformKeepingZones(shape, shapesRef.current);
+    if (!result.ok) {
+      setNotice(t(result.reason === "zoneGroup" ? "status.deformZonesGroup" : result.reason === "slope" ? "status.deformZonesSlope" : "status.deformZonesFailed", { name: shape.name }));
+      return;
+    }
+    commitShapes(shapesRef.current.map((item) => (item.id === shape.id ? result.shape : item)), [shape.id], t("status.deformedKeepingZones", { count: result.zones }));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
+  const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false, standing = false) => {
     if (selectedShapes.length !== 1 || !selectedShape) {
       setNotice(t("status.selectOneToWrap"));
       return;
@@ -16995,7 +17031,7 @@ export function LayerlingEditor({
       setNotice(bodyLocked(selectedShape) ? bodyLockRefusalMessage([selectedShape]) : t(selectedShape.cylinderWrap ? "status.alreadyWrapped" : "status.selectOneToWrap"));
       return;
     }
-    const wrapped = cylinderWrappedShape(selectedShape, diameter, inward, fullCircle);
+    const wrapped = cylinderWrappedShape(selectedShape, diameter, inward, fullCircle, standing);
     if (typeof wrapped === "string") {
       setNotice(cylinderWrapErrorText(wrapped, selectedShape, diameter));
       return;
@@ -17671,7 +17707,8 @@ export function LayerlingEditor({
     const flush = patch.flush !== undefined ? patch.flush : stack.flush;
     // Text on the back (tagBack.ts) as the card sets it, else as the stack has it; the 2D kernel says whether it fits.
     const back = patch.back !== undefined ? patch.back : stack.back;
-    if (back && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+    // Text on the back and a logo (Discussion #2604) are built by the 2D kernel.
+    if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
     const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, selectedShape.id, selectedShape, stack.source.text, keyring, flush, back);
     if (patch.keyringTab) {
       const bottom = layers[layers.length - 1];
@@ -19251,6 +19288,22 @@ export function LayerlingEditor({
       if (command.action === "update_object") {
         const gefunden = findShape(params.id);
         if (!gefunden) throw new Error("Object not found");
+        // A taper, twist and lean applied around keep-shape zones (keepShapeZone.ts): a step of its own, after they are set.
+        if (params.deformKeepingZones === true) {
+          const others = Object.keys(params).filter((key) => params[key] !== undefined && !["id", "editorNumber", "editorId", "timeoutMs", "deformKeepingZones"].includes(key));
+          if (others.length) throw new Error(`Pass deformKeepingZones on its own, after the taper or twist is set: not with ${others.join(", ")}`);
+          if (bodyLocked(gefunden)) throw new Error("Unlock the object before deforming it");
+          if (!hasZoneDeform(gefunden)) throw new Error("The object has no taper, twist or lean to apply");
+          const deformed = deformKeepingZones(gefunden, currentShapes());
+          if (!deformed.ok) {
+            throw new Error(deformed.reason === "noZones"
+              ? "No keep-shape zone reaches into the object (mark one with keepShapeZone)"
+              : t(deformed.reason === "zoneGroup" ? "status.deformZonesGroup" : deformed.reason === "slope" ? "status.deformZonesSlope" : "status.deformZonesFailed", { name: gefunden.name }));
+          }
+          const next = currentShapes().map((shape) => (shape.id === gefunden.id ? deformed.shape : shape));
+          commitShapes(next, [gefunden.id], t("status.deformedKeepingZones", { count: deformed.zones }));
+          return { zones: deformed.zones, object: mcpShapeSummary(deformed.shape) };
+        }
         // Ein gedrehter Koerper ist ein Netz mit Gedaechtnis. Gedeutet werden
         // die Werte an seiner Urform - sonst kennt das Netz weder Durchmesser
         // noch Seitenzahl, und der Befehl faellt still unter den Tisch.
@@ -19313,6 +19366,12 @@ export function LayerlingEditor({
         // The folder of the object list it lies in; an empty name takes it out (lib/listFolders).
         if (typeof params.folder === "string") patch.listFolder = normalizeListFolderName(params.folder) || undefined;
         if (typeof params.transparent === "boolean") patch.transparent = params.transparent || undefined;
+        // A keep-shape zone for scaling (keepShapeZone.ts), see-through as in the properties unless asked otherwise.
+        if (typeof params.keepShapeZone === "boolean") {
+          if (params.keepShapeZone && !offersKeepShapeZone({ ...target, ...patch } as WorkplaneShape)) throw new Error("Only a plain box, cylinder, ellipse, sphere, half sphere, cone or pyramid can be a keep-shape zone: not a group, a mesh or a textured body");
+          patch.keepShapeZone = params.keepShapeZone || undefined;
+          if (params.keepShapeZone && typeof params.transparent !== "boolean") patch.transparent = true;
+        }
         // A material look in the view (Discussion #1529); "standard" takes it away.
         if (params.finish !== undefined) {
           if (params.finish !== "standard" && !isShapeFinish(params.finish)) throw new Error(`finish must be standard, ${SHAPE_FINISHES.join(", ")}`);
@@ -19356,6 +19415,8 @@ export function LayerlingEditor({
           const value = settings[key];
           if (value !== undefined) Object.assign(patch, { [key]: value });
         });
+        // Open edges: "" (or only unknown names) leaves the settings without them, which is left out above, so closed all round is set here.
+        if (target.kind === "skadis" && typeof params.skadisOpenEdges === "string" && settings.skadisOpenEdges === undefined) patch.skadisOpenEdges = undefined;
         // A VESA plate's other pattern keeps the margin round the holes unless a size is asked for, as in the inspector.
         if (target.kind === "vesaPlate" && params.vesaSpacing !== undefined) {
           const spacing = requestedVesaSpacing(params.vesaSpacing)!;
@@ -19468,6 +19529,16 @@ export function LayerlingEditor({
           const fitted = cagedLadderSettingsPatch(target, change);
           // A box size asked for is kept as asked: the wall anchor fitted for the settings' own box would not fit it.
           const sizeAsked = "width" in patch || "depth" in patch || "size" in patch;
+          Object.entries(fitted).forEach(([key, value]) => {
+            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
+            if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
+        }
+        if (target.kind === "entryStairs" && ENTRY_STAIRS_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2602: the stairs' box follows their settings, as in the panel, unless a size is asked for as well.
+          const change = Object.fromEntries(ENTRY_STAIRS_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as EntryStairsFields;
+          const fitted = entryStairsSettingsPatch(target, change);
+          const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
           Object.entries(fitted).forEach(([key, value]) => {
             if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
             if (!(key in patch)) Object.assign(patch, { [key]: value });
@@ -19914,6 +19985,7 @@ export function LayerlingEditor({
           ...(ratio !== null ? { scale: ratio } : {}),
           mode,
           skippedLocked: result.skipped,
+          ...("zones" in result && result.zones ? { zones: result.zones } : {}),
           objects: currentShapes().filter((shape) => scaled.has(shape.id)).map(mcpShapeSummary),
         };
       }
@@ -21701,7 +21773,8 @@ export function LayerlingEditor({
         if (!fullCircle && (!Number.isFinite(diameter) || diameter <= 0)) throw new Error("diameter must be a positive number of millimetres, or pass fullCircle: true");
         if (params.inward !== undefined && typeof params.inward !== "boolean") throw new Error("inward must be true or false");
         const inward = params.inward === true;
-        const wrapped = cylinderWrappedShape(target, diameter, inward, fullCircle);
+        if (params.standing !== undefined && typeof params.standing !== "boolean") throw new Error("standing must be true or false");
+        const wrapped = cylinderWrappedShape(target, diameter, inward, fullCircle, params.standing === true);
         if (typeof wrapped === "string") throw new Error(cylinderWrapErrorText(wrapped, target, diameter));
         commitShapes(
           currentShapes().map((shape) => (shape.id === target.id ? wrapped : shape)),
@@ -22225,9 +22298,14 @@ export function LayerlingEditor({
         const sourceProjectId = projectInfoRef.current.projectId;
         const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
         const asked = connectors.kind === "none" ? undefined : connectors;
+        // A stretch is made beside the keep-shape zones it would go through (keepShapeZone.ts).
+        const sidePlane = (stretchMinus || swapSides) ? flipSplitPlaneSide(plane) : plane;
+        const zoneClear = stretch !== undefined ? stretchPlaneClearOfZones(sidePlane, targets, currentShapes(), { length: stretch, fill: mcpStretchOptions?.fill }) : null;
+        if (stretch !== undefined && !zoneClear) throw new Error("The plane lies in a keep-shape zone and there is no room beside it inside the objects");
+        const mcpStretchPlane = zoneClear ? zoneClear.plane : sidePlane;
         const outcome = plane.others?.length
           ? await splitShapesIntoPieces(targets, swapSides ? [plane, ...plane.others].map(flipSplitPlaneSide).reverse() : [plane, ...plane.others], (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current))
-          : await splitShapesByPlaneOffThread(targets, (stretchMinus || swapSides) ? flipSplitPlaneSide(plane) : plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current, mcpStretchOptions);
+          : await splitShapesByPlaneOffThread(targets, mcpStretchPlane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current, mcpStretchOptions);
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
         if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: outcome.shape.name, detail: outcome.error }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
@@ -22239,7 +22317,10 @@ export function LayerlingEditor({
             parts.map((shape) => shape.id),
             withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles),
           );
+          // Where the plane went through a keep-shape zone, the stretch was made beside it: the position it was made at.
+          const besideZones = zoneClear?.moved ? { stretchedBesideZonesAt: (stretchMinus || swapSides) ? -mcpStretchPlane.position : mcpStretchPlane.position } : {};
           return {
+            ...besideZones,
             axis: splitAxisLabel(axis).toLowerCase(),
             ...Object.fromEntries(rotationAxes.map((rotationAxis, index) => [`rotation${splitAxisLabel(rotationAxis)}`, rotation[index]])),
             position: plane.position,
@@ -23008,6 +23089,17 @@ export function LayerlingEditor({
           return window.layerlingProtractor(request).shown;
         };
         const round = (value: number) => Number(value.toFixed(4));
+        if (params.line !== undefined) {
+          // A line against the axes (Discussion #2623): the angles to plus X, Y and Z as the editor names them.
+          const line = Array.isArray(params.line) ? params.line.map((entry: unknown) => mcpFiniteNumberArray(entry)) : [];
+          if (line.length !== 2 || line.some((point: number[]) => point.length !== 3)) {
+            throw new Error("line must be two [x, y, z] points in world coordinates (y up), from the start to the end");
+          }
+          const [from, to] = line.map(([x, y, z]: number[]) => ({ x, y, z }));
+          const angles = anglesAgainstAxes(from, to);
+          if (angles === null) throw new Error("The two points of the line meet, so it has no direction");
+          return { x: round(angles.x), y: round(angles.y), z: round(angles.z), text: formatAxisAngles(angles), shown: shownWith({ points: [from, to], axes: true }) };
+        }
         if (params.points !== undefined) {
           const points = Array.isArray(params.points) ? params.points.map((entry: unknown) => mcpFiniteNumberArray(entry)) : [];
           if (points.length !== 3 || points.some((point: number[]) => point.length !== 3)) {
@@ -23035,7 +23127,7 @@ export function LayerlingEditor({
           if (!angles) throw new Error("A face has no normal to measure by");
           return { angle: round(angles.angle), other: round(angles.other), text: formatFaceAngles(angles), shown: shownWith({ faces }) };
         }
-        throw new Error("Give points (three [x, y, z], the corner first) or faces (two { id, faceId } from layerling_list_faces), or clear true");
+        throw new Error("Give points (three [x, y, z], the corner first), faces (two { id, faceId } from layerling_list_faces), line (two [x, y, z], against the axes), or clear true");
       }
 
       if (command.action === "set_section_view") {
@@ -26855,7 +26947,7 @@ export function LayerlingEditor({
             normal:threadInsertTool.face.workplane.normal,
             diameter:threadInsertSizeSpec.d3,
             allowed:Boolean(threadInsertResult?.allowed),
-            ...(magnetTool && magnetPocketBoth && magnetPartner.state === "found" ? { partner: { origin: magnetPartner.face.workplane.origin, normal: magnetPartner.face.workplane.normal, allowed: Boolean(magnetPartnerResult?.allowed) } } : {})
+            ...(magnetTool && magnetPocketBoth && !threadInsertFourCorners && magnetPartner.state === "found" ? { partner: { origin: magnetPartner.face.workplane.origin, normal: magnetPartner.face.workplane.normal, allowed: Boolean(magnetPartnerResult?.allowed) } } : {})
           }:null}
           threadInsertCenter={threadInsertCenter}
           onThreadInsertDragPick={threadInsertFaceCurrent && threadInsertTool?.face ? moveThreadInsertFace : undefined}
@@ -26951,6 +27043,8 @@ export function LayerlingEditor({
           onAlignFrameToFace={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? toggleAlignFrameToFace : undefined}
           alignFrameActive={alignFramePickMode}
           onWrapAroundCylinder={selectedShapes.length === 1 && offersCylinderWrap(selectedShape) ? wrapSelectionAroundCylinder : undefined}
+          deformZones={deformZoneCount}
+          onDeformKeepingZones={deformZoneCount > 0 ? deformSelectionKeepingZones : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}
           onRemoveSurfaceTexture={selectedShapes.length === 1 && surfaceTextureEntry(selectedShape) ? removeSelectedSurfaceTexture : undefined}
           surfaceTextureOpen={surfaceTextureOpen}
@@ -27279,6 +27373,7 @@ export function LayerlingEditor({
         <ScalePercentPanel
           targetName={selectedShapes.length === 1 ? selectedShapes[0].name : t("array.targetMany", { count: selectedShapes.length })}
           count={selectedShapes.length}
+          zones={scalePercentZones}
           selectionSize={scalePercentSelectionSize}
           settings={scalePercentTool}
           workspace={workspaceSettings}
@@ -27325,6 +27420,11 @@ export function LayerlingEditor({
           busy={threadInsertTool.busy}
           made={threadInsertTool.made ?? 0}
           coordinates={threadInsertCoordinates}
+          corner={threadInsertCorner}
+          onCorner={setThreadInsertCorner}
+          allCorners={threadInsertAllCorners}
+          onAllCorners={setThreadInsertAllCorners}
+          cornersProblem={threadInsertCornersProblem}
           centerAvailable={Boolean(threadInsertCenter)}
           onSpec={setMagnetPocketSpec}
           onBoth={setMagnetPocketBoth}
@@ -27349,6 +27449,11 @@ export function LayerlingEditor({
           busy={threadInsertTool.busy}
           made={threadInsertTool.made ?? 0}
           coordinates={threadInsertCoordinates}
+          corner={threadInsertCorner}
+          onCorner={setThreadInsertCorner}
+          allCorners={threadInsertAllCorners}
+          onAllCorners={setThreadInsertAllCorners}
+          cornersProblem={threadInsertCornersProblem}
           centerAvailable={Boolean(threadInsertCenter)}
           onPreset={setThreadInsertPreset}
           onCustomDiameter={setThreadInsertDiameter}

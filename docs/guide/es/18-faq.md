@@ -16,7 +16,7 @@ Más información: [Dónde se guardan tus diseños](chapter:files-and-saving#don
 
 ### Mis diseños han desaparecido. ¿Qué ha pasado?
 
-Los diseños están en un solo navegador de un solo ordenador. Desaparecen si se han borrado los datos que el navegador guardaba de la página, y no aparecen en otro navegador ni en otro ordenador. Safari en Mac, iPhone y iPad borra los datos de una página después de siete días sin visitarla, a menos que layerling esté instalado como aplicación. Si tienes una copia de seguridad, {{ui:dashboard.restoreBackup}} en la página de inicio recupera los diseños, con sus carpetas e imágenes. Si la tarjeta de un diseño sigue ahí pero su contenido ha desaparecido, layerling no lo abre vacío, para que no se guarde nada encima; recupéralo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Si hay diseños que perdieron su contenido, {{ui:dashboard.backupAll}} los nombra antes de hacer la copia, y la carpeta de copias se queda como está, para no sobrescribir una copia anterior que aún los contiene.
+Los diseños están en un solo navegador de un solo ordenador. Desaparecen si se han borrado los datos que el navegador guardaba de la página, y no aparecen en otro navegador ni en otro ordenador. Chrome lo hace cada vez que se cierran todas sus ventanas, también en la app instalada, si está configurado para borrar los datos de sitios al cerrar; desactívalo en `chrome://settings/content/siteData`. Entonces el tema y los demás ajustes también vuelven a sus valores predeterminados. Safari en Mac, iPhone y iPad borra los datos de una página después de siete días sin visitarla, a menos que layerling esté instalado como aplicación. Si tienes una copia de seguridad, {{ui:dashboard.restoreBackup}} en la página de inicio recupera los diseños, con sus carpetas e imágenes. Si la tarjeta de un diseño sigue ahí pero su contenido ha desaparecido, layerling no lo abre vacío, para que no se guarde nada encima; recupéralo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Si hay diseños que perdieron su contenido, {{ui:dashboard.backupAll}} los nombra antes de hacer la copia, y la carpeta de copias se queda como está, para no sobrescribir una copia anterior que aún los contiene.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -348,6 +348,18 @@ Si al dividir, escalar o editar un grupo aparece un aviso con el nombre de una p
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
+### ¿Puedo enlazar copias para que al cambiar una cambien todas?
+
+No, y es a propósito. layerling funciona como Tinkercad: lo que ves es lo que tienes, y cambiar una pieza nunca cambia otra a tus espaldas. layerling no es un programa CAD paramétrico ni quiere serlo. Los enlaces entre piezas plantearían preguntas en casi todas las herramientas (agujeros en grupos, reflejar, redondear solo una copia, exportar), harían layerling más difícil de usar, sobre todo para principiantes, y supondrían muchísimo trabajo de programar y mantener. Para cambiar muchas copias a la vez, selecciónalas todas: una medida que escribas en sus ajustes se aplica a cada una, y cada una se queda donde está.
+
+Más información: [Cambiar varias piezas a la vez](chapter:select-and-arrange#cambiar-varias-piezas-a-la-vez)
+
+### ¿Por qué una zona protegida no actúa cuando cambio el tamaño de una pieza con sus tiradores?
+
+Una zona protegida solo actúa con los comandos que escalan o deforman una pieza a su alrededor: {{ui:scalePercent.title}} (clic derecho sobre la pieza), el estirado y {{ui:inspector.deformKeepingZones}} para un estrechamiento, una torsión o una inclinación. Si arrastras un tirador o escribes un tamaño, layerling escala toda la pieza como siempre y la zona no tiene ningún efecto. Comprueba también que la zona se superpone con la pieza y que {{ui:inspector.keepShapeZone}} está marcada en las propiedades de la zona.
+
+Más información: [Escalar en porcentaje](chapter:select-and-arrange#escalar-en-porcentaje)
+
 ### ¿Cómo cambio una pieza dentro de un grupo?
 
 Selecciona el grupo y pulsa [[E]], o haz doble clic en él. Entonces las piezas quedan por separado y se pueden cambiar; al terminar, el grupo se construye de nuevo. Los redondeos y chaflanes que se habían puesto en el grupo entero se pierden al reconstruirlo.
@@ -401,6 +413,12 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 Toma {{ui:shape.loft}} de la biblioteca de formas (en {{ui:library.section.vessels}}). Pon los dos contornos en {{ui:loft.round}}, da a la base y a la parte superior su propio ancho y largo (tus dos diámetros), ajusta la altura y una {{ui:prop.loftWall}}, por ejemplo 3 mm: el cuerpo se convierte en un tubo abierto por los dos extremos. {{ui:prop.loftTopWall}} da a la parte superior una pared propia, el desplazamiento y la inclinación de la parte superior la ladean, como para un pico vertedor, y {{ui:prop.loftSegments}} ajusta lo redondo que queda.
 
 Más información: [Recubrimiento](chapter:threads-and-mechanics#recubrimiento)
+
+### ¿Cómo cambio un texto después de envolverlo alrededor de un cilindro?
+
+Al envolver, el texto se convierte en una malla: sus ajustes de texto desaparecen y ya no se puede editar. Deshaz el envoltorio con {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), cambia el texto plano y envuélvelo de nuevo con el mismo diámetro; la vista del historial permite mirar más atrás. Por seguridad, duplica el texto plano antes de envolver y oculta la copia: así siempre puedes volver a él.
+
+Más información: [Envolver alrededor de un cilindro](chapter:shapes#envolver-alrededor-de-un-cilindro)
 
 ## Impresión y exportación
 

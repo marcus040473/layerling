@@ -133,7 +133,7 @@ Oltre alle impostazioni, sulla forma trovi alcune maniglie:
 - La **freccia blu sopra** la forma la solleva o la abbassa; con [[Alt]] tenuto dall’inizio si crea una copia dove rilasci, per impilare. La maniglia bianca **sulla faccia superiore** modifica l’altezza.
 - Le **frecce rossa e verde in alto** spostano la forma solo lungo X o solo lungo Y. La forma segue allora il mouse su quella linea, anche quando guardi la piastra dal basso, dove un trascinamento libero scappa lontano. Si aggancia alle altre forme come quando trascini, e dopo puoi fare clic sulla distanza percorsa e digitare il valore esatto. Se danno fastidio, disattiva {{ui:workspace.showSlideArrows}} nelle impostazioni.
 - Le **frecce curve** la ruotano.
-- I **numeri** accanto alla forma ne indicano le dimensioni. Facendo clic su un numero si apre un campo in cui digitare il valore desiderato. Premendo [[Enter]], la forma cresce dal bordo opposto al numero, come quando la trascini; con [[Alt]]+[[Enter]] cresce dal centro, così resta allineata agli altri oggetti. Senza [[Alt]] il lato inferiore resta dov’è e l’altezza cresce verso l’alto; con [[Alt]]+[[Enter]] il centro resta fermo anche in alto e in basso, così una forma coricata, come un foro trasversale in un tubo, resta centrata. I campi delle proprietà a destra mantengono il centro di lato senza bisogno di premere tasti, e con [[Alt]]+[[Enter]] anche in alto e in basso. [[Tab]] conferma il valore e passa al campo successivo (larghezza, profondità, altezza); [[Shift]]+[[Tab]] torna al precedente. Quando hai fatto clic su un campo delle proprietà, anche la rotellina del mouse ne modifica il valore: una unità per scatto, dieci volte tanto con [[Shift]], un decimo con [[Ctrl]] e un centesimo con [[Alt]]. Se non hai fatto clic sul campo, la rotellina scorre il pannello.
+- I **numeri** accanto alla forma ne indicano le dimensioni. Facendo clic su un numero si apre un campo in cui digitare il valore desiderato. Premendo [[Enter]], la forma cresce dal bordo opposto al numero, come quando la trascini; con [[Alt]]+[[Enter]] cresce dal centro, così resta allineata agli altri oggetti. Senza [[Alt]] il lato inferiore resta dov’è e l’altezza cresce verso l’alto; con [[Alt]]+[[Enter]] il centro resta fermo anche in alto e in basso, così una forma coricata, come un foro trasversale in un tubo, resta centrata. I campi delle proprietà a destra mantengono il centro di lato senza bisogno di premere tasti, e con [[Alt]]+[[Enter]] anche in alto e in basso. Il diametro di una forma rotonda coricata su un fianco, come un cilindro, un tubo, un cono o un'ellisse, in quei campi cresce attorno al suo asse senza tasti. Se poggia sul piatto, vi rimane. [[Tab]] conferma il valore e passa al campo successivo (larghezza, profondità, altezza); [[Shift]]+[[Tab]] torna al precedente. Quando hai fatto clic su un campo delle proprietà, anche la rotellina del mouse ne modifica il valore: una unità per scatto, dieci volte tanto con [[Shift]], un decimo con [[Ctrl]] e un centesimo con [[Alt]]. Se non hai fatto clic sul campo, la rotellina scorre il pannello.
 - **Facendo clic su un angolo** senza trascinarlo, puoi modificare insieme larghezza e profondità. Digita il primo valore, premi [[Tab]] per passare al secondo e [[Enter]] per applicarli entrambi. [[Esc]] annulla.
 - Mentre indichi una maniglia o un numero, lo trascini o ci scrivi, il campo corrispondente nelle proprietà a destra riceve una cornice arancione, così vedi quale valore stai cambiando. Se la scheda con quel campo è chiusa, la cornice va alla sua intestazione. Il pannello scorre fino al campo quando prendi la maniglia o apri il numero, e i tasti restano alla forma. Un clic (senza trascinare) sulla maniglia in alto, su uno spigolo o su una freccia X o Y mette il cursore in quel campo con il numero selezionato: i tasti freccia [[↑]] e [[↓]] cambiano allora il valore, con [[Shift]], [[Ctrl]] o [[Alt]] in altri passi come con la rotellina del mouse. [[Esc]] o un clic nella vista restituisce i tasti alla forma.
 
@@ -192,6 +192,8 @@ Vuoi applicare un motivo, un logo o una scritta su una tazza, una lattina o un t
 Si può avvolgere qualsiasi corpo, anche una forma della libreria: per esempio un tetto tondo che deve poggiare sulla parete di una torre rotonda. Mettilo sul piano come deve apparire sulla parete, con la parte tonda verso il retro.
 
 Per un’incisione, attiva {{ui:inspector.wrapInward}}: lo spessore penetrerà nella parete. Imposta la forma come foro, centrala e raggruppala con il cilindro.
+
+La forma è un corpo alto e verticale e non una piastra piatta? Attiva {{ui:inspector.wrapStanding}}: l'altezza resta l'altezza sulla parete, da sinistra a destra continua a girare intorno al cilindro e la profondità diventa lo spessore, così il lato anteriore sporge dalla parete. Senza questa opzione layerling considera il corpo una piastra piatta e la sua altezza diventa lo spessore.
 
 La forma deve fare esattamente un giro, come un anello o una fascia? Attiva {{ui:inspector.wrapFullCircle}}: layerling prende allora il diametro dalla lunghezza della forma, e le due estremità si uniscono in un anello chiuso. Un diametro scritto a mano lascerebbe lì una fessura sottile come un capello.
 
@@ -384,6 +386,14 @@ La riga sotto {{ui:cagedLadder.firstRung}} indica la luce libera, il numero di p
 
 Esempio: 45 mm di altezza, 4,8 mm di larghezza, montanti e pioli da 0,65 mm, un piolo ogni 3 mm da 3 mm dà 14 pioli e 3,5 mm liberi; una gabbia da 15 a 42 mm con anelli al massimo a 9 mm ha anelli a 15, 24, 33 e 42 mm.
 
+### Una scala d'ingresso
+
+{{ui:shape.entryStairs}} è una breve scala con pianerottolo davanti a una porta rialzata di un edificio in scala, costruita dalle sue misure in millimetri. La trovi in {{ui:library.section.architecture}}. Sta con il muro alle spalle ed è un unico corpo, un pezzo a sé da stampare e incollare davanti alla porta. {{ui:entryStairs.rise}} è l'altezza del pianerottolo, la soglia della porta: più {{ui:entryStairs.risers}} rendono ogni gradino più basso e la scala più lunga, il pianerottolo resta dov'è.
+
+{{ui:entryStairs.style}} è cemento pieno (gradini chiusi) o legno aperto (tavole tra due cosciali). {{ui:entryStairs.railing}} mette montanti e un corrimano a sinistra, a destra o su entrambi i lati, visti salendo, con un montante a ogni gradino. La riga sotto {{ui:entryStairs.landing}} indica l'altezza di ogni alzata, la larghezza totale e la sporgenza dal muro.
+
+Esempio (scala N): 3,6 mm fino alla soglia in 3 alzate, 6,5 mm liberi, pedate di 1,3 mm e un pianerottolo di 4 mm danno tre alzate da 1,2 mm e 6,6 mm dal muro; con 4 alzate il pianerottolo resta a 3,6 mm.
+
 ## Fascetta per tubo
 
 {{ui:shape.pipeClamp}} avvolge un tubo o una barra e si stringe con vite e dado. Si trova in {{ui:library.section.connections}}. Poggia in piano come si stampa, con l'asse del tubo verticale e la vite orizzontale.
@@ -392,5 +402,6 @@ Esempio: 45 mm di altezza, 4,8 mm di larghezza, montanti e pioli da 0,65 mm, un 
 - {{ui:pipeClamp.gap}} è la fessura chiusa dalla vite e {{ui:pipeClamp.screwSize}} imposta foro, incasso e sede del dado da M3 a M8.
 - {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} si possono disattivare singolarmente.
 - {{ui:pipeClamp.parts}} sceglie tra {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} sopra 0 aggiunge un secondo anello accanto al primo, con il suo diametro, per due tubi affiancati: in un pezzo ogni anello ha la propria fessura e la propria vite alla sua estremità, in due metà una fessura attraversa entrambi gli anelli e c'è una vite a ogni estremità. {{ui:pipeClamp.screwRows}} mette più viti affiancate su una fascetta larga; la larghezza cresce per ospitarle.
 
 La riga sotto {{ui:pipeClamp.parts}} indica la vite (ISO 4762) e il dado da acquistare.

@@ -58,6 +58,7 @@ export type ShapeKind =
   | "vesaPlate"
   | "pipeClamp"
   | "cagedLadder"
+  | "entryStairs"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -325,6 +326,10 @@ export type ShapeCustomization = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: "onePiece" | "twoHalves";
+  /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
+  pipeClampDiameter2?: number;
+  /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
+  pipeClampScrewRows?: number;
   /** Caged ladder (lib/cagedLadder.ts, Discussion #2571): rails, rungs, wall brackets and a cage of hoops and vertical bars, in mm; counts are whole numbers and ladderCage turns the cage on or off. */
   ladderWidth?: number;
   ladderRail?: number;
@@ -345,6 +350,18 @@ export type ShapeCustomization = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
+  stairsRise?: number;
+  stairsRisers?: number;
+  stairsWidth?: number;
+  stairsTread?: number;
+  stairsLanding?: number;
+  stairsStyle?: "concrete" | "wood";
+  stairsPlank?: number;
+  stairsStringer?: number;
+  stairsRailing?: "none" | "left" | "right" | "both";
+  stairsRailHeight?: number;
+  stairsRailThickness?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -589,6 +606,11 @@ export type ShapeCustomization = {
   skadisSlotChamfer?: number;
   /** Skådis board: cut into pieces with dovetail joints that each fit a print bed of this many mm; 0 or unset not. */
   skadisSplitBed?: number;
+  /**
+   * Skådis board: the edges that run through the slots instead of round them (Discussion #1427), so the next board
+   * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
+   */
+  skadisOpenEdges?: string;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -1023,6 +1045,28 @@ export type SketchProfile = {
   /** The sketch body's notes, only while the sketch is open, so that undo takes them along; a body never keeps them here. */
   notes?: SketchNote[];
 };
+
+/**
+ * A logo on a name tag's front (Discussion #2604): one outline, traced from an SVG or a picture as the icon tag's,
+ * standing left or right of the letters or above them. Every layer of the tag carries it, so the layers under the
+ * letters grow round letters and logo together; `draw` says what a layer draws of it.
+ */
+export type TextLogo = {
+  /** The outline's rings (even-odd), x and z about its own middle, its longer side 1 long. */
+  rings: [number, number][][];
+  /** Its longer side, in mm. */
+  size: number;
+  /** Where it stands beside the letters. */
+  place: TextLogoPlace;
+  /** "with": letters and logo (the layers under the letters); "without": the letters alone (their own layer); "only": the logo alone (its part). */
+  draw: "with" | "without" | "only";
+  /** Its colour: the logo's part keeps it, the layers under the letters carry it along. */
+  color?: string;
+  /** The file it was traced from, shown on the card. */
+  name?: string;
+};
+
+export type TextLogoPlace = "left" | "right" | "top";
 
 /** Where the cross-section of a sweep sits on its path, across it. */
 export type SweepAnchor = "left" | "center" | "right";
@@ -1564,6 +1608,10 @@ export type WorkplaneShape = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: "onePiece" | "twoHalves";
+  /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
+  pipeClampDiameter2?: number;
+  /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
+  pipeClampScrewRows?: number;
   /** Caged ladder (lib/cagedLadder.ts, Discussion #2571): rails, rungs, wall brackets and a cage of hoops and vertical bars, in mm; counts are whole numbers and ladderCage turns the cage on or off. */
   ladderWidth?: number;
   ladderRail?: number;
@@ -1584,6 +1632,18 @@ export type WorkplaneShape = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
+  stairsRise?: number;
+  stairsRisers?: number;
+  stairsWidth?: number;
+  stairsTread?: number;
+  stairsLanding?: number;
+  stairsStyle?: "concrete" | "wood";
+  stairsPlank?: number;
+  stairsStringer?: number;
+  stairsRailing?: "none" | "left" | "right" | "both";
+  stairsRailHeight?: number;
+  stairsRailThickness?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1848,6 +1908,11 @@ export type WorkplaneShape = {
   skadisSlotChamfer?: number;
   /** Skådis board: cut into pieces with dovetail joints that each fit a print bed of this many mm; 0 or unset not. */
   skadisSplitBed?: number;
+  /**
+   * Skådis board: the edges that run through the slots instead of round them (Discussion #1427), so the next board
+   * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
+   */
+  skadisOpenEdges?: string;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -2087,6 +2152,8 @@ export type WorkplaneShape = {
   /** The bottom layer of a name tag with text on its back: see TagBack. With `textBackFill`, the part that fills that text. */
   textBack?: TagBack;
   textBackFill?: boolean;
+  /** A name tag's logo beside or above its letters (Discussion #2604): see TextLogo. */
+  textLogo?: TextLogo;
   /**
    * Straight text only (#382): the letters are stretched to fill the box in both directions, so a
    * capital can be made lower or narrower as in Tinkercad. Without it the letters keep their
@@ -2187,6 +2254,12 @@ export type WorkplaneShape = {
    * texture, also while this one is hidden.
    */
   surfaceTextureMask?: import("@/lib/surfaceTexture").SurfaceTextureMaskMode;
+  /**
+   * A helper for scaling another body (keepShapeZone.ts): where this simple body reaches into it, that body keeps its
+   * size when it is scaled by percent, and only the rest grows or shrinks. It counts also while this one is hidden,
+   * as a texture mask does.
+   */
+  keepShapeZone?: boolean;
   /** The gold filling the cracks of this textured body (see surfaceTextureShape.ts): it goes when the texture is made anew or taken off. */
   surfaceFillOf?: string;
   /**

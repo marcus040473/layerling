@@ -8,7 +8,7 @@ import { type AlignOverlayState, type MirrorOverlayState } from "@/components/wo
 import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
+import { cameraLooksUp, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { CORNER_DOT_MIN_SCREEN_DISTANCE, handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
 import { SLIDE_AXES, SLIDE_HANDLE_KEYS, slideArrowLayout, slideAxisVector } from "@/lib/slideArrows";
 import { dimensionMarkNeedsScreenLayout, dimensionMarkScreenPush, isPointInsideTransformBounds, screenSpaceDimensionMark, rotateHandleArrow, rotationPlaneDirectionSign, transformBoundsIntersectClipVolume, transformOverlayScreenPoint, type DimensionMark, type RotationAxis, type RotationPlaneView, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
@@ -400,7 +400,7 @@ export function syncTransformOverlay(
   const xFootAxis = frame.xAxis.clone().normalize();
   const yFootAxis = frame.yAxis.clone().normalize();
   const zFootAxis = frame.zAxis.clone().normalize();
-  const showLowerHandles = state.camera.position.clone().sub(frame.center).dot(yFootAxis) < 0;
+  const showLowerHandles = cameraLooksUp(state.camera, yFootAxis);
   const lineOfSight = flatView
     ? new THREE.Vector3(0, 0, -1).applyQuaternion(state.camera.quaternion)
     : frame.center.clone().sub(state.camera.position).normalize();
@@ -433,7 +433,7 @@ export function syncTransformOverlay(
   const lift = liftGeometryForFrame(frame, activeWorkplane);
   // The up/down arrow points along the shape's own up while moves go along its axes; its height label stays the workplane's.
   const handleLift = moveWorkplane ? liftGeometryForFrame(frame, moveWorkplane) : lift;
-  const showLowerLiftHandle = state.camera.position.clone().sub(frame.center).dot(handleLift.axis) < 0;
+  const showLowerLiftHandle = cameraLooksUp(state.camera, handleLift.axis);
   const liftOffset = liftHandleOffset(handleLift.height);
   const liftBaseWorld = handleLift.pointAt(showLowerLiftHandle ? handleLift.low : handleLift.high);
   const liftHandle = liftBaseWorld

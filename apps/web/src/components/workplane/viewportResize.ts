@@ -283,6 +283,38 @@ export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<Wo
   };
 }
 
+/** Round bodies whose width and depth are a diameter round their own axis. */
+const AXIS_ROUND_KINDS = new Set<string>(["cylinder", "tube", "cone", "ellipse"]);
+
+/**
+ * Whether a size typed for this body only changes its diameter while it lies tilted, so it should grow round its axis.
+ * Only a tilted axis counts: a body standing up and turned about the vertical, or upside down, keeps the side picked
+ * at the handles (Antigravity, round 1). One resting on the plate or on the level workplane stays on it rather than
+ * sinking through.
+ */
+export function diameterKeepsAxis(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, axis: string | undefined, restHeights: readonly number[] = [0]) {
+  if (axis !== "width" && axis !== "depth") return false;
+  if (!AXIS_ROUND_KINDS.has(shape.kind)) return false;
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
+  if (Math.abs(up.y) >= 1 - 1e-6) return false;
+  // With the proportions kept the length changes too: that goes on from the bottom, as for any other body.
+  if ("height" in patch && patch.height !== shape.height) return false;
+  const frame = selectionFrameForShapes([shape], [shape.id]);
+  if (!frame) return true;
+  // The plate, and a level workplane raised onto another body (Antigravity, round 2).
+  const bottom = selectionWorldYBounds(frame).min;
+  return restHeights.every((height) => Math.abs(bottom - height) > 1e-3);
+}
+
+/** A turned body whose length is typed with the proportions kept: the length grows from its base, the diameter changes too, and the lowest point stays where it was (Discussion #2624, Antigravity round 1). */
+export function turnedLengthKeepingBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, keep: "base" | "top" = "base") {
+  if (!shapeIsTurned(shape)) return patch;
+  // Standing upright and only turned about the vertical: the side picked at the handles is held by patchWithResizeAnchor.
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
+  if (Math.abs(up.y) >= 1 - 1e-6) return patch;
+  return patchWithPreservedWorldBottom(shape, heightPatchKeepingBase(shape, patch, keep));
+}
+
 export function patchWithPreservedWorldBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
   return patchWithPreservedWorldYEdge(shape, patch, "bottom");
 }
@@ -369,6 +401,10 @@ export function patchWithUniformHeightScale(
   patch: Partial<WorkplaneShape>,
   scale: number,
   anchorY: number,
+  // Where the lowest point was before `patch` touched anything. Without it the patched shape is the start, which is right
+  // for a drag whose patch already placed the body, but not for a size typed on a body lying on its side: its diameter is
+  // its height in the world, so the patch alone had moved the lowest point (Discussion #2624).
+  fromBottom?: number,
 ): Partial<WorkplaneShape> {
   if (!Number.isFinite(scale) || Math.abs(scale - 1) < 1e-6) {
     return patch;
@@ -378,7 +414,7 @@ export function patchWithUniformHeightScale(
   if (!frame) {
     return patch;
   }
-  const startBottom = selectionWorldYBounds(frame).min;
+  const startBottom = fromBottom ?? selectionWorldYBounds(frame).min;
   const merged: Partial<WorkplaneShape> = {
     ...patch,
     ...resizeShapeAlongFrameNormal(base, frame, Math.max(MIN_SHAPE_SIZE, frame.height * scale), false),

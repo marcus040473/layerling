@@ -137,7 +137,7 @@ Poleg nastavitev so na sami obliki ročice:
 - Modra **puščica nad** obliko jo dvigne ali spusti; če od začetka držiš [[Alt]], nastane kopija tam, kjer spustiš, tako lahko zlagaš. Bela ročica **na zgornji ploskvi** spremeni višino.
 - Rdeča in zelena **puščica zgoraj** premikata obliko samo vzdolž X ali samo vzdolž Y. Oblika tedaj sledi miški po tej črti, tudi ko na ploščo gledaš nizko, pod majhnim kotom, kjer prosto vlečenje uide daleč. Pripenja se na druge oblike kot pri vlečenju, prevoženo razdaljo pa lahko potem klikneš in vpišeš natančno. Če sta v napoto, v nastavitvah izklopi {{ui:workspace.showSlideArrows}}.
 - **Zakrivljene puščice** jo vrtijo.
-- Na **številkah** ob obliki vidiš mere. Klik nanje odpre polje, v katero vpišeš želeno številko. Z [[Enter]] oblika raste od roba, ki je nasproten številki, kot pri vlečenju; z [[Alt]]+[[Enter]] raste okoli svoje sredine, zato oblika, ki je bila poravnana z drugo, ostane poravnana. Brez [[Alt]] spodnja ploskev ostane na mestu in višina raste navzgor; z [[Alt]]+[[Enter]] ostane sredina na mestu tudi zgoraj in spodaj, zato ležeča oblika, na primer prečna luknja v cevi, ostane na sredini. Polja v lastnostih na desni ohranijo sredino ob straneh brez tipke, z [[Alt]]+[[Enter]] pa tudi zgoraj in spodaj. [[Tab]] obdrži številko in odpre naslednje polje (širina, globina, višina); [[Shift]]+[[Tab]] gre nazaj. V polju lastnosti, na katero si kliknil, vrednost spreminja tudi kolesce miške: eno enoto na stopnjo, desetkrat toliko s [[Shift]], desetino s [[Ctrl]] in stotino s [[Alt]]. Polje, na katero nisi kliknil, prepusti kolesce plošči, ki se pomika.
+- Na **številkah** ob obliki vidiš mere. Klik nanje odpre polje, v katero vpišeš želeno številko. Z [[Enter]] oblika raste od roba, ki je nasproten številki, kot pri vlečenju; z [[Alt]]+[[Enter]] raste okoli svoje sredine, zato oblika, ki je bila poravnana z drugo, ostane poravnana. Brez [[Alt]] spodnja ploskev ostane na mestu in višina raste navzgor; z [[Alt]]+[[Enter]] ostane sredina na mestu tudi zgoraj in spodaj, zato ležeča oblika, na primer prečna luknja v cevi, ostane na sredini. Polja v lastnostih na desni ohranijo sredino ob straneh brez tipke, z [[Alt]]+[[Enter]] pa tudi zgoraj in spodaj. Premer okrogle oblike, ki leži na boku, na primer valja, cevi, stožca ali elipse, v teh poljih tudi brez tipke raste okoli svoje osi. Če leži na plošči, na njej tudi ostane. [[Tab]] obdrži številko in odpre naslednje polje (širina, globina, višina); [[Shift]]+[[Tab]] gre nazaj. V polju lastnosti, na katero si kliknil, vrednost spreminja tudi kolesce miške: eno enoto na stopnjo, desetkrat toliko s [[Shift]], desetino s [[Ctrl]] in stotino s [[Alt]]. Polje, na katero nisi kliknil, prepusti kolesce plošči, ki se pomika.
 - **Klik na vogal** (brez vlečenja) odpre širino in globino skupaj. Vpiši prvo številko, s [[Tab]] preskoči na drugo in obe sprejmi z [[Enter]]. [[Esc]] prekine.
 - Dokler kažeš na ročico ali število, ga vlečeš ali vanj tipkaš, dobi ustrezno polje v lastnostih na desni oranžen okvir, tako vidiš, katero vrednost spreminjaš. Če je kartica s tem poljem zložena, dobi okvir njena glava. Ko primeš ročico ali odpreš število, se plošča pomakne do polja, tipke pa ostanejo pri obliki. Klik (brez vlečenja) na ročico zgoraj, na rob ali na puščico X ali Y postavi kazalec v to polje in označi njegovo število: tipki s puščicama [[↑]] in [[↓]] tedaj spreminjata vrednost, s [[Shift]], [[Ctrl]] ali [[Alt]] v drugih korakih kot pri miškinem kolescu. [[Esc]] ali klik v pogled vrne tipke obliki.
 
@@ -196,6 +196,8 @@ Vzorec, logotip ali napis naj pride na kozarec, škatlo ali cev? Najprej ga polo
 Oviti je mogoče vsako telo, tudi obliko iz knjižnice: na primer okroglo streho, ki naj sedi na steni okroglega stolpa. Položi jo na ploščo tako, kot naj bo videti na steni, z zaobljenim delom nazaj.
 
 Za gravuro vklopi {{ui:inspector.wrapInward}}: potem gre debelina v steno. Obliko nastavi kot luknjo, jo poravnaj na sredino in združi v skupino z valjem.
+
+Ali je oblika visoko pokončno telo in ne ploščata plošča? Vklopi {{ui:inspector.wrapStanding}}: višina ostane višina na steni, z leve proti desni še vedno teče okoli valja, globina pa postane debelina, zato sprednja stran moli iz stene. Brez tega stikala layerling telo obravnava kot ploščato ploščo in njegova višina postane debelina.
 
 Naj gre oblika natanko enkrat okoli, kot obroč ali trak? Vklopi {{ui:inspector.wrapFullCircle}}: layerling tedaj vzame premer iz dolžine oblike, oba konca pa se združita v en zaprt obroč. Ročno vpisan premer bi tam pustil las tanko režo.
 
@@ -388,6 +390,14 @@ Vrstica pod {{ui:cagedLadder.firstRung}} pove svetlo širino, število klinov in
 
 Primer: 45 mm visoko, 4,8 mm široko, stranici in klini 0,65 mm, klin vsake 3 mm od 3 mm da 14 klinov in 3,5 mm svetlo; koš od 15 do 42 mm z obroči največ 9 mm narazen ima obroče na 15, 24, 33 in 42 mm.
 
+### Vhodne stopnice
+
+{{ui:shape.entryStairs}} so kratke stopnice s podestom pred dvignjenimi vrati modelne stavbe, zgrajene iz mer v milimetrih. Najdeš jih pod {{ui:library.section.architecture}}. Stojijo s steno za hrbtom in so eno povezano telo, samostojen del za tisk in lepljenje pred vrata. {{ui:entryStairs.rise}} je višina podesta, praga vrat: več {{ui:entryStairs.risers}} naredi vsako stopnico nižjo in stopnice daljše, podest ostane, kjer je.
+
+{{ui:entryStairs.style}} je masiven beton (zaprte stopnice) ali odprt les (deske med dvema nosilcema). {{ui:entryStairs.railing}} doda stebričke in ročaj levo, desno ali na obeh straneh, gledano med hojo navzgor, s stebričkom pri vsaki stopnici. Vrstica pod {{ui:entryStairs.landing}} pove višino vsake stopnice, skupno širino in koliko stopnice segajo od stene.
+
+Primer (merilo N): 3,6 mm do praga v 3 stopnicah, 6,5 mm svetle širine, nastopne ploskve 1,3 mm in podest 4 mm dajo tri stopnice po 1,2 mm in 6,6 mm od stene; s 4 stopnicami ostane podest na 3,6 mm.
+
 ## Objemka za cev
 
 {{ui:shape.pipeClamp}} objame cev ali palico in se zategne z vijakom in matico. Najdeš jo v {{ui:library.section.connections}}. Leži plosko, kot se tiska: os cevi je navpična, vijak pa vodoraven.
@@ -396,5 +406,6 @@ Primer: 45 mm visoko, 4,8 mm široko, stranici in klini 0,65 mm, klin vsake 3 mm
 - {{ui:pipeClamp.gap}} je reža, ki jo zapira vijak, {{ui:pipeClamp.screwSize}} pa izbere luknjo, poglobitev in žep za matico od M3 do M8.
 - {{ui:pipeClamp.sinkHead}} in {{ui:pipeClamp.nutPocket}} je mogoče izklopiti ločeno.
 - {{ui:pipeClamp.parts}} preklaplja med {{ui:pipeClamp.onePiece}} in {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} nad 0 doda poleg prvega drugi obroč z lastnim premerom, za dve cevi ena ob drugi: v enem kosu ima vsak obroč na svojem koncu svojo režo in vijak, pri dveh polovicah gre ena reža skozi oba obroča, na vsakem koncu pa je vijak. {{ui:pipeClamp.screwRows}} postavi pri široki objemki več vijakov drug ob drugem; širina se poveča zanje.
 
 Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupiti.

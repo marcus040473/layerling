@@ -133,7 +133,7 @@ Naast de instellingen zitten er grepen op de vorm zelf:
 - De blauwe **pijl boven** de vorm tilt hem op of laat hem zakken; met [[Alt]] vanaf het begin ingedrukt ontstaat waar je loslaat een kopie, zodat je kunt stapelen. De witte greep **op het bovenvlak** verandert de hoogte.
 - De rode en de groene **pijl bovenop** verplaatsen de vorm alleen langs X of alleen langs Y. De vorm volgt de muis dan over die lijn, ook als je laag over de plaat kijkt, waar vrij slepen ver wegloopt. Hij lijnt uit op andere vormen zoals bij slepen, en daarna klik je op de afgelegde afstand en typ je de exacte waarde. Zitten ze in de weg, zet dan {{ui:workspace.showSlideArrows}} uit in de instellingen.
 - De **gebogen pijlen** draaien hem.
-- De **getallen** naast de vorm tonen de maten. Een klik op een ervan opent een veld waarin je het gewenste getal typt. Met [[Enter]] groeit de vorm vanaf de rand tegenover het getal, zoals bij slepen; met [[Alt]]+[[Enter]] groeit hij rond zijn midden, zodat een vorm die met een andere was uitgelijnd uitgelijnd blijft. Zonder [[Alt]] blijft de onderkant staan en groeit de hoogte omhoog; met [[Alt]]+[[Enter]] blijft het midden ook boven en onder op zijn plaats, zodat een liggende vorm, zoals een dwarsgat in een buis, in het midden blijft. De velden in de eigenschappen rechts houden het midden zijwaarts zonder toets, en met [[Alt]]+[[Enter]] ook boven en onder. [[Tab]] neemt het getal over en opent het volgende veld (breedte, diepte, hoogte); [[Shift]]+[[Tab]] gaat terug. In een aangeklikt veld van de eigenschappen verandert ook het muiswiel de waarde: een eenheid per tik, tien keer zoveel met [[Shift]], een tiende met [[Ctrl]] en een honderdste met [[Alt]]. Een veld dat je niet hebt aangeklikt laat het wiel aan het paneel over, dat scrolt.
+- De **getallen** naast de vorm tonen de maten. Een klik op een ervan opent een veld waarin je het gewenste getal typt. Met [[Enter]] groeit de vorm vanaf de rand tegenover het getal, zoals bij slepen; met [[Alt]]+[[Enter]] groeit hij rond zijn midden, zodat een vorm die met een andere was uitgelijnd uitgelijnd blijft. Zonder [[Alt]] blijft de onderkant staan en groeit de hoogte omhoog; met [[Alt]]+[[Enter]] blijft het midden ook boven en onder op zijn plaats, zodat een liggende vorm, zoals een dwarsgat in een buis, in het midden blijft. De velden in de eigenschappen rechts houden het midden zijwaarts zonder toets, en met [[Alt]]+[[Enter]] ook boven en onder. De diameter van een ronde vorm die op zijn zij ligt, zoals een cilinder, buis, kegel of ellips, groeit in die velden zonder toets rond zijn as. Ligt hij op de plaat, dan blijft hij daar. [[Tab]] neemt het getal over en opent het volgende veld (breedte, diepte, hoogte); [[Shift]]+[[Tab]] gaat terug. In een aangeklikt veld van de eigenschappen verandert ook het muiswiel de waarde: een eenheid per tik, tien keer zoveel met [[Shift]], een tiende met [[Ctrl]] en een honderdste met [[Alt]]. Een veld dat je niet hebt aangeklikt laat het wiel aan het paneel over, dat scrolt.
 - Een **klik op een hoek** (zonder te slepen) opent breedte en diepte samen. Typ de eerste, druk op [[Tab]] voor de tweede en op [[Enter]] om beide toe te passen. [[Esc]] breekt af.
 - Zolang je naar een handvat of getal wijst, eraan sleept of erin typt, krijgt het bijbehorende veld in de eigenschappen rechts een oranje rand, zodat je ziet welke waarde je verandert. Is de kaart met dat veld ingeklapt, dan krijgt de kop de rand. Het paneel schuift naar het veld als je het handvat pakt of het getal opent, en de toetsen blijven bij de vorm. Een klik (zonder te slepen) op de greep bovenop, op een rand of op een X- of Y-pijl zet de cursor in dat veld met het getal geselecteerd: de pijltoetsen [[↑]] en [[↓]] veranderen dan de waarde, met [[Shift]], [[Ctrl]] of [[Alt]] in andere stappen zoals bij het muiswiel. [[Esc]] of een klik in de weergave geeft de toetsen terug aan de vorm.
 
@@ -192,6 +192,8 @@ Moet een patroon, een logo of belettering op een beker, een blik of een buis? Le
 Elk lichaam kan worden gewikkeld, ook een vorm uit de bibliotheek: bijvoorbeeld een rond dak dat op de wand van een ronde toren moet zitten. Leg het op de plaat zoals het op de wand moet staan, met de ronding naar achteren.
 
 Voor een gravure zet je {{ui:inspector.wrapInward}} aan: de dikte gaat dan de wand in. Maak de vorm een gat, centreer hem en groepeer hem met de cilinder.
+
+Is de vorm een hoog, rechtopstaand lichaam in plaats van een platte plaat? Schakel {{ui:inspector.wrapStanding}} in: de hoogte blijft dan de hoogte op de wand, van links naar rechts loopt nog steeds rond de cilinder en de diepte wordt de dikte, zodat de voorkant uit de wand steekt. Zonder die schakelaar neemt layerling het lichaam als platte plaat en wordt de hoogte de dikte.
 
 Moet de vorm precies één keer rondgaan, als ring of band? Zet {{ui:inspector.wrapFullCircle}} aan: layerling neemt dan de diameter uit de lengte van de vorm, en beide uiteinden worden één gesloten ring. Een met de hand ingevulde diameter zou daar een haarfijne spleet laten.
 
@@ -384,6 +386,14 @@ De regel onder {{ui:cagedLadder.firstRung}} geeft de vrije breedte, het aantal s
 
 Voorbeeld: 45 mm hoog, 4,8 mm breed, bomen en sporten 0,65 mm, elke 3 mm een sport vanaf 3 mm geeft 14 sporten en 3,5 mm vrij; een kooi van 15 tot 42 mm met hoepels hoogstens 9 mm uit elkaar heeft hoepels op 15, 24, 33 en 42 mm.
 
+### Een toegangstrap
+
+{{ui:shape.entryStairs}} is een korte trap met bordes voor een verhoogde deur van een modelgebouw, gebouwd uit zijn maten in millimeters. Je vindt hem onder {{ui:library.section.architecture}}. Hij staat met de muur erachter en is één samenhangend lichaam, een eigen onderdeel om te printen en voor de deur te lijmen. {{ui:entryStairs.rise}} is de hoogte van het bordes, de drempel: meer {{ui:entryStairs.risers}} maken elke trede lager en de trap langer, het bordes blijft waar het is.
+
+{{ui:entryStairs.style}} is massief beton (gesloten treden) of open hout (planken tussen twee trapbomen). {{ui:entryStairs.railing}} zet palen en een leuning links, rechts of aan beide kanten, gezien als je naar boven loopt, met een paal bij elke trede. De regel onder {{ui:entryStairs.landing}} geeft de hoogte van elke optrede, de totale breedte en hoe ver de trap van de muur reikt.
+
+Voorbeeld (spoor N): 3,6 mm tot de drempel in 3 optredes, 6,5 mm vrij, treden van 1,3 mm en een bordes van 4 mm geven drie optredes van 1,2 mm en 6,6 mm vanaf de muur; met 4 optredes blijft het bordes op 3,6 mm.
+
 ## Buisklem
 
 {{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.
@@ -392,5 +402,6 @@ Voorbeeld: 45 mm hoog, 4,8 mm breed, bomen en sporten 0,65 mm, elke 3 mm een spo
 - {{ui:pipeClamp.gap}} is de spleet die de schroef sluit, en {{ui:pipeClamp.screwSize}} kiest het gat, de verzinking en de moeruitsparing van M3 tot M8.
 - {{ui:pipeClamp.sinkHead}} en {{ui:pipeClamp.nutPocket}} kun je apart uitzetten voor een gewoon gat.
 - {{ui:pipeClamp.parts}} schakelt tussen {{ui:pipeClamp.onePiece}} en {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} boven 0 zet een tweede ring met eigen diameter naast de eerste, voor twee buizen naast elkaar: in één stuk heeft elke ring aan zijn eigen uiteinde een eigen gleuf en schroef, als twee helften loopt één gleuf door beide ringen en zit er aan elk uiteinde een schroef. {{ui:pipeClamp.screwRows}} zet bij een brede beugel meerdere schroeven naast elkaar; de breedte groeit mee.
 
 De regel onder {{ui:pipeClamp.parts}} zegt welke bout (ISO 4762) en moer passen.

@@ -16,7 +16,7 @@ contents: questions
 
 ### 我的设计不见了。怎么回事？
 
-设计只存在于一台电脑上的一个浏览器里。如果浏览器中该页面的数据被清除，设计就没有了；在另一个浏览器或另一台电脑上也看不到它们。Mac、iPhone 和 iPad 上的 Safari 会在七天未访问页面后删除其数据，除非 layerling 已安装为应用。如果你有备份，起始页上的 {{ui:dashboard.restoreBackup}} 可以把设计连同文件夹和图片一起找回来。 如果设计的卡片还在，但内容已经不见了，layerling 不会把它作为空白设计打开，这样就不会有空白内容覆盖保存；请用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有设计丢失了内容，{{ui:dashboard.backupAll}} 会在备份前列出它们，备份文件夹保持不变，这样仍包含它们的较早备份不会被覆盖。
+设计只存在于一台电脑上的一个浏览器里。如果浏览器中该页面的数据被清除，设计就没有了；在另一个浏览器或另一台电脑上也看不到它们。如果 Chrome 设置为关闭时删除网站数据，那么每次关闭所有窗口时（包括已安装的应用）都会这样；可以在 `chrome://settings/content/siteData` 中关闭该设置。此时主题和其他设置也会恢复为默认值。Mac、iPhone 和 iPad 上的 Safari 会在七天未访问页面后删除其数据，除非 layerling 已安装为应用。如果你有备份，起始页上的 {{ui:dashboard.restoreBackup}} 可以把设计连同文件夹和图片一起找回来。 如果设计的卡片还在，但内容已经不见了，layerling 不会把它作为空白设计打开，这样就不会有空白内容覆盖保存；请用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有设计丢失了内容，{{ui:dashboard.backupAll}} 会在备份前列出它们，备份文件夹保持不变，这样仍包含它们的较早备份不会被覆盖。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -348,6 +348,18 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[分组](chapter:solids-and-holes#grouping)
 
+### 能否把副本链接起来，改一个就全部跟着改？
+
+不能，这是有意为之。layerling 像 Tinkercad 一样工作：所见即所得，修改一个零件绝不会在你不知情时改动另一个。layerling 不是参数化 CAD 软件，也不打算成为。零件之间的链接几乎会在每个工具中带来问题（分组中的孔、镜像、只给一个副本倒圆角、导出），会让 layerling 更难用，尤其是对初学者，而且开发和维护的工作量非常大。要一次修改多个副本，请全部选中：在设置中输入的尺寸会应用到每一个，并且每个都留在原位。
+
+更多：[同时修改多个零件](chapter:select-and-arrange#changing-several-parts-at-once)
+
+### 用手柄调整零件大小时，为什么保护区域不起作用？
+
+保护区域只对围绕它缩放或变形零件的命令起作用：{{ui:scalePercent.title}}（右键点击零件）、拉伸，以及用于锥化、扭转或倾斜的{{ui:inspector.deformKeepingZones}}。如果你拖动手柄或输入尺寸，layerling 会像往常一样缩放整个零件，区域不起任何作用。另外请检查区域是否与零件重叠，以及区域的属性中是否勾选了{{ui:inspector.keepShapeZone}}。
+
+更多：[按百分比缩放](chapter:select-and-arrange#scaling-by-percent)
+
 ### 怎样修改分组里的某一个部件？
 
 选中分组并按 [[E]]，或者双击它。这时各部件会分开放置，可以修改；完成编辑时分组会重新生成。加在整个分组上的圆角和倒角在重新生成时会丢失。
@@ -401,6 +413,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 从形状库（{{ui:library.section.vessels}}）中选取{{ui:shape.loft}}。将两个轮廓都设为{{ui:loft.round}}，给底部和顶部各自设定宽度和长度（即你的两个直径），再设定高度和{{ui:prop.loftWall}}（例如 3 mm）：物体就变成两端开口的管。{{ui:prop.loftTopWall}}可给顶部单独的壁厚，顶部的偏移和倾斜可使其向一侧倾斜（如倒料嘴），{{ui:prop.loftSegments}}决定它有多圆。
 
 更多：[放样](chapter:threads-and-mechanics#loft)
+
+### 把文字包裹到圆柱上之后，怎样再修改它？
+
+包裹会把文字烘焙成网格，文字设置随之消失，也就不能再编辑。用 {{ui:editor.tool.undo}}（[[Ctrl]]+[[Z]]）撤销包裹，修改平面文字，再用相同的直径重新包裹；历史视图可以回看更早的步骤。为保险起见，包裹前先复制一份平面文字并隐藏副本，这样随时都能回到它。
+
+更多：[包裹到圆柱](chapter:shapes#wrapping-around-a-cylinder)
 
 ## 打印与导出
 
