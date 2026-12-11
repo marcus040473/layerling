@@ -6,6 +6,7 @@
 import { SHAPE_KEYWORDS } from "@/lib/commandKeywords";
 import { searchCommands } from "@/lib/commandSearch";
 import type { MessageKey } from "@/lib/messages.en";
+import { mergedLibraryId } from "@/lib/favoriteTools";
 
 export type ShapeLibrarySectionId =
   | "basic"
@@ -34,7 +35,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib"] },
   { id: "mechanics", shapes: ["spring", "gear", "hirth", "pulley"] },
-  { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan"] },
+  { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75"] },
   // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots, the slot back with its peg for walls
   // on a 25 mm grid, openGrid's board and snap, and the T-Clip with its seat: one kind (`skadis`), one section.
   { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap", "skadisTClip", "skadisTClipSeat", "skadisJoiner", "skadisEdgeJoiner"] },
@@ -123,7 +124,7 @@ export function rememberRecentShape(recent: readonly string[], id: string, limit
 export function readRecentShapes(): string[] {
   try {
     const stored = JSON.parse(window.localStorage.getItem(RECENT_SHAPES_STORAGE_KEY) ?? "[]") as unknown;
-    return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string").slice(0, RECENT_SHAPE_LIMIT) : [];
+    return Array.isArray(stored) ? [...new Set(stored.filter((id): id is string => typeof id === "string").map(mergedLibraryId))].slice(0, RECENT_SHAPE_LIMIT) : [];
   } catch {
     return [];
   }

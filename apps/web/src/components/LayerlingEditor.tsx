@@ -279,8 +279,9 @@ import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/component
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf, minOf } from "@/lib/meshSurfaceFit";
+import { normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
-import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerSizes";
@@ -4337,6 +4338,9 @@ export function LayerlingEditor({
   const [sketchOperation, setSketchOperation] = useState<SketchOperation>("extrude");
   const [sketchRevolveSettings, setSketchRevolveSettings] = useState<SketchRevolveSettings>(() => ({ ...DEFAULT_SKETCH_REVOLVE_SETTINGS }));
   const [sketchRevolvePreview, setSketchRevolvePreview] = useState<SketchRevolveMesh | null>(null);
+  // A new revolve sketch is drawn from the front around the first plate's middle and moved onto the active plate when finished
+  // (#1660): the bodies of that plate are shown as if they stood on the first one, so they can be traced (Discussion #2593).
+  const [revolvePlateShift, setRevolvePlateShift] = useState<{ x: number; z: number } | null>(null);
   const sketchRevolvePreviewRequestRef = useRef(0);
   const sketchRevolveUpdateRequestRef = useRef(new Map<string, number>());
   const sketchRevolveUpdateTimerRef = useRef(new Map<string, number>());
@@ -5581,8 +5585,10 @@ export function LayerlingEditor({
     && (placementWorkplaneIsBase(activeSketchWorkplane) || (editedRevolveShape ? revolveBodyStandsUpright(editedRevolveShape) : false));
   // When editing an upright revolved body that was moved in x/z, project the surrounding bodies relative to its axis (#2344).
   const revolveReferenceWorkplane = useMemo(
-    () => (revolveSketchFront && editedRevolveShape ? revolveReferenceWorkplaneFor(revolveAxisWorld(editedRevolveShape)) : REVOLVE_REFERENCE_WORKPLANE),
-    [editedRevolveShape, revolveSketchFront],
+    () => (revolveSketchFront && editedRevolveShape
+      ? revolveReferenceWorkplaneFor(revolveAxisWorld(editedRevolveShape))
+      : revolveSketchFront && revolvePlateShift ? revolveReferenceWorkplaneFor(revolvePlateShift) : REVOLVE_REFERENCE_WORKPLANE),
+    [editedRevolveShape, revolvePlateShift, revolveSketchFront],
   );
   // The sketch of a mirrored body opens as it was drawn; the bodies around it are shown mirrored to match (#896).
   const sketchMirrorAbout = useMemo((): SketchMirrorAbout | null => {
@@ -6733,6 +6739,22 @@ export function LayerlingEditor({
    * body, or on a workplane placed by hand, stays where it is.
    */
   const { newShapeOrigin } = buildPlates;
+  /** How far the active plate's middle lies from the first one's: what a new revolve sketch is shown shifted by. */
+  const activePlateShift = useCallback((): { x: number; z: number } | null => {
+    const base = horizontalPlacementWorkplane();
+    const origin = newShapeOrigin(base);
+    const x = origin.x - base.origin.x;
+    const z = origin.z - base.origin.z;
+    return Math.abs(x) < 1e-9 && Math.abs(z) < 1e-9 ? null : { x, z };
+  }, [newShapeOrigin]);
+  // Follows the active plate and the plates' layout for as long as a new revolve sketch is open, as Finish moves the body
+  // onto whichever plate is active then (Antigravity round 1, Discussion #2593).
+  const activePlateIndex = buildPlates.active;
+  useLayoutEffect(() => {
+    const next = sketchActive && sketchOperation === "revolve" && !editingSketchShapeId && placementWorkplaneIsBase(activeSketchWorkplane) ? activePlateShift() : null;
+    // The same shift keeps its object, so the bodies are not projected again for nothing.
+    setRevolvePlateShift((current) => (current?.x === next?.x && current?.z === next?.z ? current : next));
+  }, [activePlateIndex, activePlateShift, activeSketchWorkplane, editingSketchShapeId, sketchActive, sketchOperation, workspaceSettings]);
   const sketchWorkplaneOnActivePlate = useCallback((workplane: PlacementWorkplane, operation: SketchOperation, fixed: boolean): PlacementWorkplane => {
     if (fixed || operation === "revolve" || !placementWorkplaneIsBase(workplane)) return workplane;
     const origin = newShapeOrigin(workplane);
@@ -11914,7 +11936,7 @@ export function LayerlingEditor({
    * bent tube to change later (ungroup) and the body stays exact.
    */
   // `stillWanted`: false once the panel was closed meanwhile (Antigravity round 28); nothing is laid in then.
-  const makeCableChannel = useCallback(async (target: WorkplaneShape, path: Extract<CableChannelResult, { ok: true }>, options: CableChannelOptions, stillWanted: () => boolean = () => true) => {
+  const makeCableChannel = useCallback(async (target: WorkplaneShape, path: Extract<CableChannelResult, { ok: true }>, _options: CableChannelOptions, stillWanted: () => boolean = () => true) => {
     const tubeAsset = toolbarShapeAssets.find((asset) => asset.kind === "bentTube");
     if (!tubeAsset) throw new Error(t("cable.error.kernel"));
     // Locked meanwhile (MCP, another tab's step): the body stays as it is (Antigravity round 34).
@@ -18895,7 +18917,9 @@ export function LayerlingEditor({
         const elevation = mcpNumber(params.elevation, placementElevation);
         // Die Farbe steht schon im Katalog; zwei fest eingetragene Farbwerte
         // waeren die dritte Stelle, an der eine neue Form vergessen wird.
-        const asset = roof ? roofAsset : toolbarShapeAssets.find((entry) => entry.kind === kind);
+        // A VESA plate for 100 mm starts from its own library card (its name and size), the other one from the first.
+        const vesaSpacing = kind === "vesaPlate" ? requestedVesaSpacing(params.vesaSpacing) : undefined;
+        const asset = roof ? roofAsset : vesaSpacing === 100 ? vesaPlate100Asset : toolbarShapeAssets.find((entry) => entry.kind === kind);
         const color = mcpString(params.color, asset?.color ?? "#d41721");
         const name = mcpString(params.name, kind === "sketch" ? "Sketch extrusion" : rawKind === "cube" ? "Cube" : asset?.name ?? "Box");
         // Nur was ausdruecklich verlangt wurde: sonst gilt das Mass, mit dem der
@@ -19332,6 +19356,18 @@ export function LayerlingEditor({
           const value = settings[key];
           if (value !== undefined) Object.assign(patch, { [key]: value });
         });
+        // A VESA plate's other pattern keeps the margin round the holes unless a size is asked for, as in the inspector.
+        if (target.kind === "vesaPlate" && params.vesaSpacing !== undefined) {
+          const spacing = requestedVesaSpacing(params.vesaSpacing)!;
+          const change = spacing - normalizeVesaSpacing(target.vesaSpacing);
+          patch.vesaSpacing = spacing;
+          if (change !== 0 && params.width === undefined && params.depth === undefined && params.size === undefined) {
+            const least = vesaMinSize(spacing, patch.vesaHole ?? target.vesaHole ?? DEFAULT_VESA_HOLE);
+            patch.width = Math.max(least, shapeWidth(target) + change);
+            patch.depth = Math.max(least, shapeDepth(target) + change);
+            patch.size = resizedShapeSize(patch.width, patch.depth);
+          }
+        }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.
         if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley") && (params.boreForm === "round" || params.boreForm === "d" || params.boreForm === "doubleD")) {
