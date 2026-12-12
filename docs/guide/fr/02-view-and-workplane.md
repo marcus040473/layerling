@@ -80,6 +80,8 @@ Plus en détail :
 
 La petite flèche tout en haut de la barre la cache si elle gêne.
 
+{{ui:workspace.viewBarButtons}} dans les réglages retire de la barre les boutons que vous n'utilisez jamais : une case à cocher pour chaque bouton, et {{ui:workspace.ribbonShowAll}} les remet tous. Les touches et la recherche de commandes exécutent toujours ce que vous avez retiré.
+
 Quand la vue n'est pas assez haute pour la barre sur une colonne, la barre passe sur deux, pour qu'aucun bouton ne disparaisse sous le bord inférieur. Des commandes plus grandes ({{ui:workspace.toolbarSize}}) demandent plus de hauteur ; avec {{ui:workspace.measureBar}} activé, la barre compte trois boutons de moins et reste sur une colonne dans une vue plus basse.
 
 Un design s'ouvre comme vous l'avez laissé : l'angle, le zoom et la position de la vue sont conservés avec lui dans ce navigateur, de sorte que vous continuez là où vous vous êtes arrêté, même après être retourné à Home ou avoir fermé la page. Un fichier enregistré (.lyl) emporte la vue, elle s'y ouvre donc également ailleurs. La vue ne fait pas partie de l'historique d'annulation.
@@ -252,7 +254,7 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 {{ui:workspace.viewBarOpensOnHover}} : une barre de vue repliée s'ouvre tant que la souris est sur sa flèche et se replie peu après que la souris l'a quittée, sauf si l'un de ses outils est en cours d'utilisation. Un clic sur la flèche pendant qu'elle est ainsi ouverte la garde ouverte. Cela ne vaut que pour la souris ; sur un écran tactile, un toucher ouvre la barre comme avant.
 
-{{ui:workspace.showStepNotices}} : après une étape comme une union, un court message à côté du cube de vue dit ce qui a été fait et propose {{ui:shortcuts.undo}}. Désactivé, ces messages n'apparaissent plus ; ceux qui attendent quelque chose de vous ou signalent un problème s'affichent toujours, et {{ui:editor.tool.undo}} dans le ruban nomme toujours l'étape quand vous le survolez.
+{{ui:workspace.showStepNotices}} : après une étape comme une union, un court message en haut à gauche de la vue dit ce qui a été fait et propose {{ui:shortcuts.undo}}. Désactivé, ces messages n'apparaissent plus ; ceux qui attendent quelque chose de vous ou signalent un problème s'affichent toujours, et {{ui:editor.tool.undo}} dans le ruban nomme toujours l'étape quand vous le survolez.
 
 {{ui:workspace.showHoverHints}} : les petites étiquettes qui apparaissent quand la souris s'arrête sur un bouton, une poignée ou une flèche. Désactivées, elles n'apparaissent nulle part ; les points d'interrogation et la recherche de commandes ([[Ctrl]]+[[K]]) expliquent toujours les outils. Désactivées, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} juste en dessous garde les info-bulles dans le ruban, la barre de vue et les fenêtres et ne les retire qu’au-dessus de la vue 3D et de l’esquisse.
 

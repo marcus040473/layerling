@@ -203,11 +203,20 @@ export type CadModifierProfilePart = {
    */
   capFilletBottom?: number;
   /**
-   * Extrusion only, a GT2 pulley (Discussion #1319): `loops` is the toothed band alone, pushed up
-   * from `teethBottom` to `teethTop`; the round discs (flanges, hub) on the y axis are joined to it
-   * and the bore is cut through the whole height.
+   * Extrusion only, a GT2 pulley (Discussion #1319, #2603): `loops` is the toothed band alone, pushed up
+   * from `teethBottom` to `teethTop`; the round discs (thrust rings, flanges, hub) on the y axis are joined
+   * to it and the bore or bearing seat is cut through the whole height.
    */
-  pulley?: { teethBottom: number; teethTop: number; discs: Array<{ bottom: number; top: number; radius: number }>; boreRadius: number; boreFlat?: CadModifierBoreFlat };
+  pulley?: {
+    teethBottom: number;
+    teethTop: number;
+    discs: Array<{ bottom: number; top: number; radius: number }>;
+    boreRadius: number;
+    boreFlat?: CadModifierBoreFlat;
+    bearing?: { seatRadius: number; throughRadius: number; depth: number; bothEnds: boolean; hasShoulder: boolean };
+  };
+  /** Revolution only: a flat-sided shaft bore cut after standing a revolved pulley up along +Y (Discussion #2603). */
+  pulleyBore?: { radius: number; flat: CadModifierBoreFlat };
   /**
    * Extrusion only: chamfer a round body at both ends at 45 degrees - keep
    * what lies within `radius` less `size` plus the distance from the nearer
@@ -267,6 +276,10 @@ export type CadModifierThreadPart = {
   starts?: number;
   /** 1: the thread climbs as the angle from +x towards +z grows, a left-hand thread about +y; -1 the other way, a right-hand one. */
   hand: 1 | -1;
+  /** Worm gear (Discussion #2603): straight bore through the worm along +y, 0 or absent for none. */
+  boreRadius?: number;
+  /** Worm gear (Discussion #2603): motor-shaft flats on the worm bore; absent for a round bore. */
+  boreFlat?: CadModifierBoreFlat;
   height: number;
   /** Where the thread starts: 0, or the top of a screw head. */
   shaftBottom: number;
@@ -361,6 +374,11 @@ export type CadModifierHelicalGearPart = {
    * `corners` and `twist` are not used.
    */
   rack?: { outline: Array<{ x: number; z: number }>; length: number; backZ: number; tipZ: number; travel: number };
+  /**
+   * A throated worm wheel (Discussion #2603): a torus centred on the y axis at half the height, with this major
+   * radius (centre distance a) and minor radius (r1 - ha), cut out of the helical gear so the wheel wraps around the worm.
+   */
+  throat?: { majorRadius: number; minorRadius: number };
   transform?: number[];
   expected?: { bounds: number[]; volume: number };
 };

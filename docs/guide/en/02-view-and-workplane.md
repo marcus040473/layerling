@@ -84,6 +84,8 @@ In more detail:
 
 The small arrow at the very top of the bar hides it if it gets in the way. That same button, dragged, moves the bar anywhere in the editor, in a sketch too; a double click puts it back. The 3D preview of a revolved sketch moves by its title in the same way.
 
+{{ui:workspace.viewBarButtons}} in the settings takes the buttons you never use out of the bar: a tick for each button, and {{ui:workspace.ribbonShowAll}} brings them all back. The keys and the command search still run what you took out.
+
 When the view is not tall enough for the bar in one column, the bar stands in two, so no button ends up under the bottom edge. Larger controls ({{ui:workspace.toolbarSize}}) need more height; with {{ui:workspace.measureBar}} on, the bar is three buttons shorter and stays in one column on a lower view.
 
 A design opens the way you left it: the angle, zoom and position of the view are kept with it in this browser, so you continue where you stopped, also after going Home or closing the page. A saved file (.lyl) carries the view along, so it opens in it elsewhere too. The view is not part of the undo history.
@@ -254,7 +256,7 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 {{ui:workspace.viewBarOpensOnHover}}: a view bar folded away opens while the mouse is over its arrow and folds again shortly after the mouse has left it, unless one of its tools is in use. A click on the arrow while it is open like this keeps it open. It works with the mouse only; on a touch screen a tap opens the bar as before.
 
-{{ui:workspace.showStepNotices}}: after a step such as a union, a short message beside the view cube says what was done and offers {{ui:shortcuts.undo}}. Switched off, these messages stay away; messages that want something from you or report a problem still appear, and {{ui:editor.tool.undo}} in the ribbon still names the step when you point at it.
+{{ui:workspace.showStepNotices}}: after a step such as a union, a short message at the top left of the view says what was done and offers {{ui:shortcuts.undo}}. Switched off, these messages stay away; messages that want something from you or report a problem still appear, and {{ui:editor.tool.undo}} in the ribbon still names the step when you point at it.
 
 {{ui:workspace.showHoverHints}}: the small labels that appear when the mouse rests on a button, a handle or an arrow. Switched off, they stay away everywhere; the question marks and the command search ([[Ctrl]]+[[K]]) still explain the tools. With them off, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} below keeps the labels in the ribbon, the view bar and the windows and takes them away only over the 3D view and the sketch.
 

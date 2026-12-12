@@ -428,6 +428,7 @@ html[data-theme="dark"] .markdown-image {
 .whats-new-window .shortcuts-modal-card {
   width: min(440px, calc(100vw - 32px));
   max-height: calc(100vh - 148px);
+  max-height: calc(100dvh - 148px);
   pointer-events: auto;
 }
 

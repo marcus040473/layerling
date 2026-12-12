@@ -84,6 +84,8 @@ Részletesebben:
 
 A sáv legtetején lévő kis nyíl elrejti a sávot, ha útban van.
 
+{{ui:workspace.viewBarButtons}} a beállításokban kiveszi a sávból azokat a gombokat, amelyeket sosem használsz: minden gombhoz egy pipa, a {{ui:workspace.ribbonShowAll}} pedig mindet visszahozza. A billentyűk és a parancskereső továbbra is futtatja, amit kivettél.
+
 Ha a nézet nem elég magas a sávnak egy oszlopban, a sáv két oszlopba áll, hogy egyik gomb se csússzon az alsó szél alá. A nagyobb kezelőelemek ({{ui:workspace.toolbarSize}}) több magasságot kérnek; bekapcsolt {{ui:workspace.measureBar}} mellett a sáv három gombbal rövidebb, és alacsonyabb nézetben is egy oszlopban marad.
 
 Egy terv úgy nyílik meg, ahogy hagytad: a nézet szöge, nagyítása és helyzete ebben a böngészőben vele együtt megmarad, így ott folytatod, ahol abbahagytad, akkor is, ha közben a kezdőlapra mentél vagy bezártad az oldalt. Egy mentett fájl (.lyl) is magával viszi a nézetet, így máshol is abban nyílik meg. A nézet nem része a visszavonási előzményeknek.
@@ -256,7 +258,7 @@ A(z) {{ui:workspace.zoomSpeed}} egy csúszka lassútól gyorsig: milyen gyorsan 
 
 {{ui:workspace.showHoverHints}}: a kis feliratok, amelyek akkor jelennek meg, ha az egér egy gombon, egy fogantyún vagy egy nyilon megpihen. Kikapcsolva sehol sem jelennek meg; a kérdőjelek és a parancskeresés ([[Ctrl]]+[[K]]) továbbra is elmagyarázzák az eszközöket. Kikapcsolt állapotban az alatta lévő {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} megtartja a tippeket a szalagon, a nézetsávon és az ablakokban, és csak a 3D nézet és a vázlat fölött veszi el őket.
 
-{{ui:workspace.showStepNotices}}: egy lépés, például egyesítés után a nézetkocka mellett rövid üzenet mondja el, mi történt, és felajánlja a(z) {{ui:shortcuts.undo}} lehetőséget. Kikapcsolva ezek az üzenetek elmaradnak; azok, amelyek valamit kérnek tőled vagy hibát jeleznek, továbbra is megjelennek, és a menüszalagon a(z) {{ui:editor.tool.undo}} gomb rámutatáskor továbbra is megnevezi a lépést.
+{{ui:workspace.showStepNotices}}: egy lépés, például egyesítés után a nézet bal felső részén rövid üzenet mondja el, mi történt, és felajánlja a(z) {{ui:shortcuts.undo}} lehetőséget. Kikapcsolva ezek az üzenetek elmaradnak; azok, amelyek valamit kérnek tőled vagy hibát jeleznek, továbbra is megjelennek, és a menüszalagon a(z) {{ui:editor.tool.undo}} gomb rámutatáskor továbbra is megnevezi a lépést.
 
 {{ui:workspace.viewCubeKeepsTurn}}: a nézetkocka Felül vagy Alul lapjára kattintás, vagy az 5 és 6 billentyű, egyenesen lefelé vagy felfelé néz, és a nézetet úgy elforgatva hagyja, ahogy áll, a legközelebbi negyedfordulatra kerekítve. Ha jobbról nézted a tálcát, a jobb oldal marad alul. Kikapcsolva, ahogy kezdetben, az eleje mindig alul van.
 

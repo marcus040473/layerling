@@ -1,5 +1,5 @@
 import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
-import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
+import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, ShellSide } from "@/types/layerling";
 import type { CadModifierMeshPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
@@ -32,8 +32,9 @@ function shapeIsValid(cad: OcctKernel, shape: ShapeHandle) {
  * the kernel must be started again. Those go up to the worker instead of being read as "too thick" or "too far".
  */
 function mustSurface(error: unknown) {
-  if (!(error instanceof Error)) return false;
-  return /is not a function/.test(error.message) || isCadModifierWasmMemoryFault(error.message, error.name);
+  // A fault thrown as a bare string ("Aborted(...)") counts too, as everywhere else (Antigravity round 38).
+  if (isKernelMemoryFault(error)) return true;
+  return error instanceof Error && /is not a function/.test(error.message);
 }
 
 function releaseAll(cad: OcctKernel, handles: ShapeHandle[]) {

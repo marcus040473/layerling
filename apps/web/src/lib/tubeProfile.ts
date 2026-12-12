@@ -117,7 +117,20 @@ export function tubeProfileRadii(
     quality,
     segments: [],
   });
-  return { outer: radii.outer, inner: radii.inner, wall: clampedWall };
+  return { outer: radii.outer, inner: innerInsideOuter(profile, innerProfile, size, quality, radii.outer, radii.inner), wall: clampedWall };
+}
+
+/**
+ * The Bent Tube keeps an opening of at least 0.1 mm radius; on a tube only about 0.2 mm across that
+ * opening reached the outer wall or through it (a square hole's corners out of a 12-sided round, report
+ * round 37, 19), a self-cutting body. There the opening is halved to what fits; wider tubes are unchanged.
+ */
+function innerInsideOuter(profile: BentTubeProfile, innerProfile: BentTubeInnerProfile, size: number, quality: number, outer: number, inner: number | null) {
+  if (inner === null) return null;
+  // The same profile inside is a smaller copy: it fits while its corners stay inside the outer ones.
+  // Another profile fits while its corners stay inside the outer profile's flats.
+  const room = innerProfile === profile ? outer : profile === "round" ? (size / 2) * Math.cos(Math.PI / quality) : size / 2;
+  return inner < room - 1e-6 ? inner : room / 2;
 }
 
 /** Inner diameter (when inner is round) or inner across-flats (when polygonal), or null when solid. */

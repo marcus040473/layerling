@@ -39,6 +39,17 @@ describe("a spot measured from any corner of the face, and one in each corner (D
     }
   });
 
+  it("counts the lower edge as the one nearer the viewer on a level face, as the face's own up is away from it", () => {
+    const face = topFace(box, 0, 0, 20);
+    const place = (corner: "bottomLeft" | "topLeft" | "bottomRight") => {
+      const moved = faceWithSpotFromCorner(face, corner, 6, 6);
+      return [moved.workplane.origin.x, moved.workplane.origin.z].map((v) => Math.round(v * 1000) / 1000);
+    };
+    expect(place("bottomLeft")).toEqual([-14, 9]);
+    expect(place("topLeft")).toEqual([-14, -9]);
+    expect(place("bottomRight")).toEqual([14, 9]);
+  });
+
   it("puts the same distances in all four corners, 2 mm in from each side", () => {
     const face = topFace(box, 0, 0, 20);
     const spots = faceSpotsInCorners(faceWithSpotFromCorner(face, "topRight", 6, 6), "topRight");

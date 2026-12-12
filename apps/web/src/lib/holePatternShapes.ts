@@ -554,6 +554,8 @@ export type HolePatternPlan = {
   ring?: { length: number; onCorners: boolean };
   /** Mounting holes on a round face: they go round a circle. */
   roundFace?: boolean;
+  /** Mounting holes on a round face: the diameter of the circle through their middles (the bolt circle). */
+  boltCircle?: number;
   /** 19" rack holes: how the slots came out on the face, or why there are none. */
   rack?: RackFit;
   /** A hole in the middle was asked for (Discussion #1904): its place among `holes`, or null where it does not fit. */
@@ -647,10 +649,10 @@ export function holePatternShapes(
   if (layer) settings = { ...settings, depth: layer.thickness + TOP_LAYER_OVERCUT };
   const tilt = holeTiltRadians(settings);
   const wall = face.wall ?? face.thickness;
-  const { centers, tooMany, ring, roundFace, rack, edgeCut, centerHole } = holePatternCenters(face.outline, settings, tilt === 0 ? 0 : wall);
+  const { centers, tooMany, ring, roundFace, boltCircle, rack, edgeCut, centerHole } = holePatternCenters(face.outline, settings, tilt === 0 ? 0 : wall);
   // The slots lie along the panel's width, however the face's frame runs.
   if (forRack && rack) settings = rackSlotSettings(settings, rack.angle);
-  if (tooMany || centers.length === 0) return { holes: [], tooMany, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}) };
+  if (tooMany || centers.length === 0) return { holes: [], tooMany, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}) };
 
   if (settings.form === "custom" && custom) {
     // A copy of the shape stands upright on every place, turned with the face: a body a little sunk in so it joins, a
@@ -676,7 +678,7 @@ export function holePatternShapes(
       };
       return canonicalizeShape(placed);
     });
-    return { holes: pieces, tooMany: false, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(centerHole ? { centerHole } : {}) };
+    return { holes: pieces, tooMany: false, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(centerHole ? { centerHole } : {}) };
   }
 
   // A round hole with a head is a counterbore or countersink shape (#1232), its head on the face.
@@ -766,7 +768,7 @@ export function holePatternShapes(
   const frame = edgeCut && edgeCut.border > 0 ? holePatternFrame(face, edgeCut.border, namePrefix, previewIdPrefix) : null;
   const slab = layer ? faceSlab(face, layer.thickness, null, namePrefix, previewIdPrefix ? `${previewIdPrefix}-top` : undefined) : null;
   const topLayer = layer && slab ? { slab: { ...slab, color: layer.color }, ...layer } : null;
-  return { holes, tooMany: false, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}), ...(frame ? { frame } : {}), ...(topLayer ? { topLayer } : {}) };
+  return { holes, tooMany: false, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}), ...(frame ? { frame } : {}), ...(topLayer ? { topLayer } : {}) };
 }
 
 /**

@@ -30,6 +30,12 @@ export function resizeSketchPoints(
   const leastZ = Math.min(minimum, spanZ);
   const width = spanX;
   const depth = spanZ;
+  // A direction under TINY is measured against the least size and can only grow (its stretch is at least 1), so with
+  // the proportions kept it would stop the frame from shrinking: such a frame is stretched by the direction it has a size in.
+  const thinX = bounds.width < TINY;
+  const thinZ = bounds.depth < TINY;
+  const cornerScale = (scaleX: number, scaleZ: number) =>
+    thinX !== thinZ ? (thinX ? scaleZ : scaleX) : bounds.width <= FLAT ? scaleZ : bounds.depth <= FLAT ? scaleX : Math.max(scaleX, scaleZ);
 
   if (fromCenter) {
     const halfX = handle.includes("w")
@@ -45,7 +51,7 @@ export function resizeSketchPoints(
     let scaleX = handle.includes("w") || handle.includes("e") ? (2 * halfX) / width : 1;
     let scaleZ = handle.includes("n") || handle.includes("s") ? (2 * halfZ) / depth : 1;
     if (proportional && handle.length === 2) {
-      const scale = bounds.width <= FLAT ? scaleZ : bounds.depth <= FLAT ? scaleX : Math.max(scaleX, scaleZ);
+      const scale = cornerScale(scaleX, scaleZ);
       scaleX = scale;
       scaleZ = scale;
     } else if (proportional) {
@@ -78,7 +84,7 @@ export function resizeSketchPoints(
   let scaleZ = handle.includes("n") || handle.includes("s") ? (maxZ - minZ) / depth : 1;
   if (proportional && handle.length === 2) {
     // Points in one line are stretched by the direction they have a size in.
-    const scale = bounds.width <= FLAT ? scaleZ : bounds.depth <= FLAT ? scaleX : Math.max(scaleX, scaleZ);
+    const scale = cornerScale(scaleX, scaleZ);
     scaleX = scale;
     scaleZ = scale;
     // From the opposite corner, by the size the frame has: the least size is only what the stretch is measured against.

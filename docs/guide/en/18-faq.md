@@ -428,10 +428,17 @@ For the printer, 3MF or STL. 3MF keeps every body as a part with its name and co
 
 More: [Exporting](chapter:files-and-saving#exporting)
 
+### My 3MF opens on one plate in the slicer. How do I get one plate for each piece?
+
+layerling's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read the plates from a 3MF only together with its project settings, and those would replace your own printer, filament and process profiles, so the export leaves them out. After opening the file press **Arrange** (A) in the slicer: pieces that take up most of the bed go one to a plate. Or choose {{ui:export.platesEach}} under {{ui:export.plates}} in the export: you get a ZIP with one 3MF per plate.
+
+More: [Exporting](chapter:files-and-saving#exporting)
+
 ### How do my colours get into the slicer?
 
 Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. Each body comes in on the filament of its colour, which you can change in the slicer; a body of several colours also has its faces painted with their filaments, so OrcaSlicer and the slicers built on it take those colours as well. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
 Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
+Importing the 3MF into a Bambu Studio project that is already open? Then Bambu Studio keeps the project's filaments and paints the painted faces with the file's numbers: a pink that is filament 2 in the file comes in on the project's filament 2. So in the export window, pick for each colour the number of the filament it is on in your printer. The design keeps these numbers; a number no colour takes becomes an unused filament in the file, and {{ui:export.colors.renumber}} puts the colours back in their order.
 
 If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again.
 

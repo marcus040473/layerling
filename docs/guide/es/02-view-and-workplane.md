@@ -84,6 +84,8 @@ Con más detalle:
 
 La flechita de arriba del todo de la barra la oculta si te estorba. Si arrastras ese mismo botón, mueves la barra a cualquier punto del editor, también en un boceto; un doble clic la devuelve a su sitio. La vista previa 3D de un boceto de revolución se mueve del mismo modo, arrastrándola por su título.
 
+{{ui:workspace.viewBarButtons}} en los ajustes quita de la barra los botones que nunca usas: una marca por cada botón, y {{ui:workspace.ribbonShowAll}} los devuelve todos. Las teclas y la búsqueda de comandos siguen ejecutando lo que quitaste.
+
 Cuando la vista no es lo bastante alta para la barra en una columna, la barra se pone en dos, para que ningún botón quede bajo el borde inferior. Los controles más grandes ({{ui:workspace.toolbarSize}}) necesitan más altura; con {{ui:workspace.measureBar}} activado, la barra tiene tres botones menos y queda en una columna en una vista más baja.
 
 Un diseño se abre tal como lo dejaste: el ángulo, el zoom y la posición de la vista se guardan con él en este navegador, así que retomas el trabajo donde te quedaste, también después de volver a Inicio o de cerrar la página. Un archivo guardado (.lyl) lleva la vista consigo, así que en otro sitio también se abre con ella. La vista no forma parte del historial de deshacer.
@@ -254,7 +256,7 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 {{ui:workspace.viewBarOpensOnHover}}: una barra de vista plegada se abre mientras el ratón está sobre su flecha y se vuelve a plegar poco después de que el ratón salga de ella, salvo que una de sus herramientas esté en uso. Un clic en la flecha mientras está abierta así la deja abierta. Solo funciona con el ratón; en una pantalla táctil, un toque abre la barra como antes.
 
-{{ui:workspace.showStepNotices}}: tras un paso como una unión, un mensaje breve junto al cubo de vista dice qué se hizo y ofrece {{ui:shortcuts.undo}}. Desactivado, estos mensajes no aparecen; los que te piden algo o informan de un problema siguen apareciendo, y {{ui:editor.tool.undo}} en la cinta sigue nombrando el paso al señalarlo.
+{{ui:workspace.showStepNotices}}: tras un paso como una unión, un mensaje breve en la esquina superior izquierda de la vista dice qué se hizo y ofrece {{ui:shortcuts.undo}}. Desactivado, estos mensajes no aparecen; los que te piden algo o informan de un problema siguen apareciendo, y {{ui:editor.tool.undo}} en la cinta sigue nombrando el paso al señalarlo.
 
 {{ui:workspace.showHoverHints}}: las etiquetas pequeñas que aparecen cuando el ratón se detiene sobre un botón, un tirador o una flecha. Desactivadas, no aparecen en ninguna parte; los signos de interrogación y la búsqueda de comandos ([[Ctrl]]+[[K]]) siguen explicando las herramientas. Si están desactivados, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} debajo mantiene los avisos en la cinta, la barra de vista y las ventanas y los quita solo sobre la vista 3D y el boceto.
 

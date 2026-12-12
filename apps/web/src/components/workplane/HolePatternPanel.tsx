@@ -79,6 +79,7 @@ export function HolePatternPanel({
   tooMany,
   ring,
   roundFace,
+  boltCircle,
   rack,
   edgeCut,
   centerHole,
@@ -103,6 +104,8 @@ export function HolePatternPanel({
   ring?: { length: number; onCorners: boolean };
   /** Mounting holes on a round face (a round box's lid): they go evenly round a circle, any number from three. */
   roundFace?: boolean;
+  /** Mounting holes on a round face: the diameter of the circle through their middles, as a machinist sets it. */
+  boltCircle?: number;
   /** 19" rack holes: how the slots came out on the picked face, or why there are none. */
   rack?: RackFit;
   /** The face's edge cuts the holes: how many holes inside leave a strip to it thinner than the walls between holes. */
@@ -624,7 +627,8 @@ export function HolePatternPanel({
       {screws ? (
         <label className="edge-modifier-check">
           <input type="checkbox" checked={Boolean(settings.cornerToCenter)} onChange={(event) => onChange({ cornerToCenter: event.target.checked })} />
-          <span>{t("holePattern.mounting.toCenter")}</span>
+          {/* On a round face the middles lie on a bolt circle: the word a turner or miller looks for (contact form). */}
+          <span>{t(roundFace ? "holePattern.mounting.toCenterRound" : "holePattern.mounting.toCenter")}</span>
         </label>
       ) : null}
       {/* More screws for a watertight lid: on a rectangle in pairs along the sides, round a circle any number. */}
@@ -639,7 +643,14 @@ export function HolePatternPanel({
           onChange={(value) => onChange({ cornerCount: normalizeCornerCount(value, Boolean(roundFace)) })}
         />
       ) : null}
-      {screws ? <p className="hole-pattern-mounting-note">{t(roundFace ? "holePattern.mounting.roundNote" : "holePattern.mounting.countNote")}</p> : null}
+      {screws ? (
+        <p className="hole-pattern-mounting-note">
+          {[
+            t(roundFace ? "holePattern.mounting.roundNote" : "holePattern.mounting.countNote"),
+            roundFace && ready && holeCount > 0 && boltCircle !== undefined ? t("holePattern.mounting.boltCircle", { diameter: millimetres(boltCircle) }) : "",
+          ].filter(Boolean).join(" ")}
+        </p>
+      ) : null}
 
       {/* One more hole in the middle of the face (Discussion #1904), like the others: the drain holes in a plant pot's
           floor. A hole with a single size and no head can have its own size there. */}

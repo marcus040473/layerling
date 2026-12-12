@@ -428,10 +428,17 @@ Till skrivaren 3MF eller STL. 3MF behåller varje kropp som en del med namn och 
 
 Mer: [Exportera](chapter:files-and-saving#exportera)
 
+### Min 3MF öppnas på en enda platta i slicern. Hur får jag en platta per del?
+
+layerlings 3MF har inga egna plattor: Bambu Studio och OrcaSlicer läser bara plattorna i en 3MF tillsammans med projektinställningarna, och de skulle ersätta dina egna skrivar-, filament- och processprofiler, så exporten utelämnar dem. Tryck på **Arrange** (A) i slicern när filen är öppnad: delar som tar det mesta av byggplattan hamnar en per platta. Eller välj {{ui:export.platesEach}} under {{ui:export.plates}} vid exporten: då får du en ZIP med en 3MF per platta.
+
+Mer: [Exportera](chapter:files-and-saving#exportera)
+
 ### Hur får jag in mina färger i slicern?
 
 Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. Varje kropp kommer in med sin färgs filament, som du kan ändra i slicern; en kropp i flera färger har också sina ytor målade med sina filament, så att även OrcaSlicer och slicers som bygger på den tar med de färgerna. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
+Importerar du 3MF-filen i ett Bambu Studio-projekt som redan är öppet? Då behåller Bambu Studio projektets filament och målar de målade ytorna med filens nummer: en rosa som är filament 2 i filen hamnar på projektets filament 2. Välj därför i exportfönstret för varje färg numret på det filament den ligger på i din skrivare. Designen minns numren; ett nummer som ingen färg har blir ett oanvänt filament i filen, och {{ui:export.colors.renumber}} sätter tillbaka färgerna i sin ordning.
 
 Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen.
 

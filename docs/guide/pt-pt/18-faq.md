@@ -428,10 +428,17 @@ Para a impressora, 3MF ou STL. O 3MF mantém cada sólido como uma peça com nom
 
 Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
+### O meu 3MF abre numa só placa no slicer. Como obtenho uma placa por peça?
+
+O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só leem as placas de um 3MF juntamente com as definições do projeto, e estas substituiriam os teus próprios perfis de impressora, filamento e processo, por isso a exportação deixa-as de fora. Depois de abrires o ficheiro, prime **Arrange** (A) no slicer: as peças que ocupam quase toda a mesa ficam uma por placa. Ou escolhe {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: recebes um ZIP com um 3MF por placa.
+
+Mais informações: [Exportar](chapter:files-and-saving#exporting)
+
 ### Como passam as minhas cores para o fatiador?
 
 Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos teus filamentos. Cada sólido chega com o filamento da sua cor, que podes alterar no laminador; um sólido de várias cores tem também as faces pintadas com os seus filamentos, pelo que o OrcaSlicer e os laminadores baseados nele também assumem essas cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas pela ordem em que o laminador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, vê que filamento recebeu cada número. Duas cores quase iguais continuam a dar dois filamentos; {{ui:export.colors.merge}} junta-as numa só.
 Outras duas cores quaisquer juntam-se em {{ui:export.colors.combine}}: escolhe a cor que sai e a cor em que se torna. Assim desaparece também uma cor que pintaste por cima quase em todo o lado e cujos últimos restos ainda davam um filamento próprio.
+Vais importar o 3MF para um projeto do Bambu Studio que já está aberto? Então o Bambu Studio mantém os filamentos do projeto e pinta as faces pintadas com os números do ficheiro: um rosa que é o filamento 2 no ficheiro chega ao filamento 2 do projeto. Por isso, na janela de exportação, escolhe para cada cor o número do filamento em que ela está na tua impressora. O desenho guarda estes números; um número que nenhuma cor usa passa a ser um filamento não usado no ficheiro, e {{ui:export.colors.renumber}} volta a pôr as cores pela ordem.
 
 Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte novamente em 3MF.
 

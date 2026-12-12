@@ -24,7 +24,7 @@ Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previ
 - **În dreapta** se află **panoul de proprietăți** al formei selectate: culoare, dimensiuni, poziție și tot ce mai definește forma. Introducerea numerelor este mai exactă decât tragerea.
 - **În stânga** se află **bara de vizualizare** cu **cubul de vizualizare** deasupra ei. Te mută prin scenă, mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
 - **Lângă bara de vizualizare** se deschide **lista de obiecte** ([[Ctrl]]+[[Shift]]+[[O]]), cu toate formele proiectului. Mai multe în [Selectare și aranjare](chapter:select-and-arrange).
-- **În dreapta cubului de vizualizare** apare **mesajul de stare** când layerling are ceva să-ți spună, de exemplu ce așteaptă o unealtă de la tine în continuare. Când nu e nimic de spus, el nu apare. După un pas precum o reunire, spune pe scurt ce s-a făcut și oferă {{ui:shortcuts.undo}}; {{ui:workspace.showStepNotices}} din setări dezactivează aceste mesaje.
+- **În colțul din stânga sus al vizualizării** apare **mesajul de stare** când layerling are ceva să-ți spună, de exemplu ce așteaptă o unealtă de la tine în continuare. Când nu e nimic de spus, el nu apare. După un pas precum o reunire, spune pe scurt ce s-a făcut și oferă {{ui:shortcuts.undo}}; {{ui:workspace.showStepNotices}} din setări dezactivează aceste mesaje.
 - **Ferestrele de unelte** se deschid peste planul de lucru când pornești o unealtă precum rotunjirea, modelul repetat sau scobirea. Trage una într-o parte de bara ei de titlu când acoperă ceva.
 - **În partea cea mai de sus** treci între {{ui:editor.modeGeometry}} și {{ui:editor.modeSketch}}, redenumești proiectul și alegi limba și schema de culori.
 

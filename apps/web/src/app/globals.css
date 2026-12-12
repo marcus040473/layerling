@@ -1779,6 +1779,7 @@ body:has(.install-app-hint-floating:not(.tablet-hint)) .install-app-hint.install
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   width: min(640px, 100%);
   max-height: min(560px, calc(100vh - max(12vh, 56px) - 24px));
+  max-height: min(560px, calc(100dvh - max(12dvh, 56px) - 24px));
   overflow: hidden;
   color: var(--foreground);
   background: var(--panel);
@@ -3258,6 +3259,7 @@ html[data-theme="dark"] .dashboard-description-hint {
 .layerling-editor {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   min-width: 320px;
   overflow: hidden;
   background: var(--background);
@@ -4354,6 +4356,7 @@ html[data-theme="dark"] .cable-channel-status.warning {
   z-index: 46;
   width: min(340px, calc(100vw - 28px));
   max-height: calc(100vh - var(--editor-toolbar-height) - 28px);
+  max-height: calc(100dvh - var(--editor-toolbar-height) - 28px);
   padding: 14px;
   overflow-y: auto;
   color: #584027;
@@ -5681,6 +5684,7 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   /* Mehrspaltig, damit alle Formen ohne Rollen zu sehen sind. */
   width: min(672px, calc(100vw - 32px));
   max-height: min(650px, calc(100vh - 92px));
+  max-height: min(650px, calc(100dvh - 92px));
   overflow: hidden;
   color: #573f25;
   background: rgba(253, 252, 250, 0.98);
@@ -5703,6 +5707,7 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
 .shape-menu-list {
   display: grid;
   max-height: min(608px, calc(100vh - 136px));
+  max-height: min(608px, calc(100dvh - 136px));
   grid-template-columns: repeat(auto-fill, minmax(206px, 1fr));
   align-content: start;
   gap: 4px;
@@ -5835,6 +5840,7 @@ html[data-shape-colors="off"] .shape-menu-item .shape-menu-thumb::after {
    menu body, so the library list itself no longer scrolls on its own there. */
 .shape-menu-body {
   max-height: min(608px, calc(100vh - 136px));
+  max-height: min(608px, calc(100dvh - 136px));
   overflow-y: auto;
 }
 
@@ -5858,6 +5864,7 @@ html[data-shape-colors="off"] .shape-menu-item .shape-menu-thumb::after {
   top: calc(var(--editor-toolbar-tools-height) / var(--toolbar-scale));
   width: min(var(--shape-menu-width), calc((100vw - 32px) / var(--toolbar-scale)));
   max-height: min(650px, calc((100vh - 92px) / var(--toolbar-scale)));
+  max-height: min(650px, calc((100dvh - 92px) / var(--toolbar-scale)));
 }
 
 html[data-toolbar-size="small"] .shape-menu-dropdown:not(.sketch-shape-menu-dropdown) {
@@ -5876,6 +5883,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 .shape-menu-dropdown:not(.sketch-shape-menu-dropdown) .shape-menu-list,
 .shape-menu-dropdown:not(.sketch-shape-menu-dropdown) .shape-menu-body {
   max-height: min(608px, calc((100vh - 136px) / var(--toolbar-scale)));
+  max-height: min(608px, calc((100dvh - 136px) / var(--toolbar-scale)));
 }
 
 .shape-menu-dropdown:not(.sketch-shape-menu-dropdown) .shape-menu-body .shape-menu-list {
@@ -6171,6 +6179,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   /* One column that never grows past the window: a long file name in the footer made it as wide as the name (#563). */
   grid-template-columns: minmax(0, 1fr);
   max-height: calc(100vh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
+  max-height: calc(100dvh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
   overflow-y: auto;
   background: #fcfaf6;
 }
@@ -6749,6 +6758,33 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   text-align: left;
 }
 
+.top-action-body a.open-lyl-project-button {
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ebe1cf;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.top-action-body a.open-lyl-project-button:hover {
+  background: #f9f6f1;
+}
+
+.top-action-body .open-lyl-project-button.import-external-link strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.top-action-body .open-lyl-project-button .import-external-link-icon {
+  width: 13px;
+  height: 13px;
+  color: #8e7a66;
+  flex-shrink: 0;
+}
+
 .open-lyl-project-button > span:last-child {
   display: grid;
   gap: 3px;
@@ -7204,6 +7240,7 @@ html[data-theme="dark"] .visibility-hidden-badge {
   flex: 1;
   min-width: 0;
   height: calc(100vh - var(--editor-toolbar-height) - var(--editor-footer-height));
+  height: calc(100dvh - var(--editor-toolbar-height) - var(--editor-footer-height));
   overflow: hidden;
   background: var(--background);
   /* Fuer die Kameraleiste: Sie richtet sich nach der Hoehe dieser Flaeche,
@@ -7236,6 +7273,7 @@ html[data-theme="dark"] .visibility-hidden-badge {
   flex: 1;
   min-width: 0;
   height: calc(100vh - var(--editor-toolbar-height) - var(--editor-footer-height));
+  height: calc(100dvh - var(--editor-toolbar-height) - var(--editor-footer-height));
   overflow: hidden;
   background: var(--sketch-bg, #fcfbf8);
 }
@@ -7805,7 +7843,7 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   fill: #f08036;
 }
 
-.sketch-points circle {
+.sketch-points [data-sketch-entity="point"] {
   fill: #ffffff;
   stroke: #5c3914;
   stroke-width: 1.4;
@@ -7813,13 +7851,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   cursor: pointer;
 }
 
-.sketch-points circle:hover,
-.sketch-points circle.active {
+.sketch-points [data-sketch-entity="point"]:hover,
+.sketch-points [data-sketch-entity="point"].active {
   fill: #ea943a;
   stroke: #985108;
 }
 
-.sketch-points circle.selected {
+.sketch-points [data-sketch-entity="point"].selected {
   fill: #ffb24b;
   stroke: #9d4d00;
   stroke-width: 2;
@@ -8376,6 +8414,7 @@ html[data-theme="dark"] .panel-grip:hover {
   bottom: 0;
   left: calc(100% + 10px);
   max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 150px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -14087,6 +14126,7 @@ html[data-theme="dark"] .pattern-picker-empty {
   /* On a low window the menu scrolls instead of running off the top (#616), and it never takes more than 70% of the
      window; only the steps scroll, the title and the switch below them stay (Discussion #2122). */
   max-height: min(70vh, calc(100vh - 190px));
+  max-height: min(70dvh, calc(100dvh - 190px));
   overflow: hidden;
   background: white;
   border: 1px solid var(--border);
@@ -14148,6 +14188,7 @@ html[data-theme="dark"] .pattern-picker-empty {
   bottom: auto;
   z-index: 90;
   max-height: min(70vh, calc(100vh - 16px));
+  max-height: min(70dvh, calc(100dvh - 16px));
 }
 
 /* The mm / in switch in the title of the snap menu at the pointer (Discussion #1933): the menu's own buttons are wide
@@ -15518,6 +15559,7 @@ html[data-theme="dark"] .workspace-reset-row button {
 
 .shape-scroll {
   height: calc(100vh - 230px);
+  height: calc(100dvh - 230px);
   padding: 0 4px 18px 9px;
   overflow-y: auto;
   scrollbar-color: #aaaaaa #d0d0d0;
@@ -16392,6 +16434,10 @@ html[data-theme="dark"] .split-panel-footer .secondary {
   border-color: #5e4c3a;
 }
 
+html[data-theme="dark"] .top-action-body .open-lyl-project-button .import-external-link-icon {
+  color: #b9a58f;
+}
+
 html[data-theme="dark"] .workspace-printer-info {
   color: #b9a58f;
 }
@@ -16609,6 +16655,7 @@ html[data-theme="dark"] .shape-inspector .bent-tube-warning {
 
 html[data-theme="dark"] .shape-menu-item:hover,
 html[data-theme="dark"] .top-action-body button:hover,
+html[data-theme="dark"] .top-action-body a.open-lyl-project-button:hover,
 html[data-theme="dark"] .top-action-body .import-drop-zone:hover,
 html[data-theme="dark"] .edge-modifier-header button:hover,
 html[data-theme="dark"] .snap-menu button:hover,
@@ -18314,6 +18361,7 @@ html[data-theme="dark"] .outliner-set-save {
 .outliner-list-wrap {
   flex: 1;
   max-height: calc(100vh - 220px);
+  max-height: calc(100dvh - 220px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -19495,6 +19543,7 @@ html[data-theme="dark"] .color-keep-button[aria-pressed="true"] {
 /* "Select other" can list many bodies (#804): the menu scrolls instead of running off the window. */
 .shape-context-menu {
   max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
   overflow-y: auto;
 }
 
@@ -20194,6 +20243,7 @@ html[data-theme="dark"] .top-action-body .icon-tag-ok {
 /* The window is taller than a small screen: its body scrolls, so OK stays within reach. */
 .qr-code-panel .top-action-body {
   max-height: calc(100vh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
+  max-height: calc(100dvh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
   overflow-y: auto;
 }
 
@@ -20229,6 +20279,7 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
    pockets, the insert's edge and the grip recesses. The picture is worked in, so it is larger than an icon's. */
 .tool-insert-panel .top-action-body {
   max-height: calc(100vh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
+  max-height: calc(100dvh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
   overflow-y: auto;
 }
 
@@ -20938,6 +20989,23 @@ html[data-theme="dark"] .plate-bar-per-row {
   min-width: 1.2em;
   font-weight: 700;
   text-align: right;
+}
+
+/* The filament number of a colour, chosen to match the printer (#2636). */
+.export-color-number-select {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.export-color-unused {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.export-color-renumber {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
 }
 
 .export-color-swatch {

@@ -428,10 +428,17 @@ Per la stampante, 3MF o STL. 3MF conserva ogni corpo come una parte con il suo n
 
 Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 
+### Il mio 3MF si apre su un solo piatto nello slicer. Come ottengo un piatto per ogni pezzo?
+
+Il 3MF di layerling non contiene piatti propri: Bambu Studio e OrcaSlicer leggono i piatti da un 3MF solo insieme alle sue impostazioni di progetto, che sostituirebbero i tuoi profili di stampante, filamento e processo, per questo l'esportazione le omette. Dopo aver aperto il file premi **Arrange** (A) nello slicer: i pezzi che occupano quasi tutto il piano vanno uno per piatto. Oppure scegli {{ui:export.platesEach}} sotto {{ui:export.plates}} nell'esportazione: ottieni uno ZIP con un 3MF per piatto.
+
+Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
+
 ### Come arrivano i miei colori nello slicer?
 
 Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più colori porta la pittura sulle sue facce. All’apertura, Bambu Studio e OrcaSlicer chiedono come abbinare i colori ai tuoi filamenti. Ogni corpo arriva con il filamento del suo colore, che puoi cambiare nello slicer; un corpo di più colori ha anche le facce dipinte con i loro filamenti, così anche OrcaSlicer e gli slicer basati su di esso riprendono quei colori. La finestra di esportazione elenca i colori in {{ui:export.colors.title}}, numerati nell'ordine in cui lo slicer li trasforma nei filamenti 1, 2, 3 …: se nella stampa i colori escono scambiati, controlla quale filamento ha avuto ogni numero. Due colori quasi uguali diventano comunque due filamenti; {{ui:export.colors.merge}} li unisce in uno.
 Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
+Importi il 3MF in un progetto di Bambu Studio già aperto? Allora Bambu Studio tiene i filamenti del progetto e dipinge le facce dipinte con i numeri del file: un rosa che nel file è il filamento 2 arriva sul filamento 2 del progetto. Nella finestra di esportazione scegli quindi per ogni colore il numero del filamento su cui si trova nella tua stampante. Il progetto conserva questi numeri; un numero che nessun colore prende diventa un filamento non usato nel file, e {{ui:export.colors.renumber}} rimette i colori nel loro ordine.
 
 Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Shift+M]]) ed esporta di nuovo in 3MF.
 

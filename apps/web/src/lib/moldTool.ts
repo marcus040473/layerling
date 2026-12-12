@@ -269,6 +269,8 @@ const PRY_TALL = 2.4;
 const EAR_WIDTH = 14;
 const EAR_REACH = 12;
 const EAR_THICK = 5;
+/** What a cone key's hole leaves of the mold's outside at least, in mm: thinner than a print line and it is a hole. */
+const KEY_SKIN = 0.5;
 /** Rubber band grooves: this wide and deep, in mm. */
 const BAND_WIDTH = 5;
 const BAND_DEPTH = 1.5;
@@ -1671,6 +1673,27 @@ function levelBands(runtime: ManifoldToplevel, created: { delete?: () => void }[
     .subtract(block(runtime, created, [lo[0] + BAND_DEPTH, lo[1] + BAND_DEPTH, z - BAND_WIDTH], [hi[0] - BAND_DEPTH, hi[1] - BAND_DEPTH, z + BAND_WIDTH])))));
 }
 
+/**
+ * How wide a level cone key across a seam of four parts can be at its foot `at`, pointing along `normal`, so that its hole
+ * (`fit` wider, `fit` times the square root of two longer) keeps `KEY_SKIN` to the block's sides, top and bottom: its
+ * foot reaches across the seam and up and down, its tip along the normal.
+ */
+function seamKeyRoom(at: number[], normal: number[], fit: number, lo: number[], hi: number[]) {
+  const across = [-normal[1], normal[0]];
+  // Up and down its foot reaches as far as across; in the middle of a low block that is half the block's height.
+  let most = (hi[2] - lo[2]) / 2 - KEY_SKIN - fit;
+  for (const k of [0, 1]) {
+    for (const s of [-1, 1]) {
+      const room = (s > 0 ? hi[k] - at[k] : at[k] - lo[k]) - KEY_SKIN;
+      const spread = Math.abs(across[k]);
+      if (spread > 1e-9) most = Math.min(most, room / spread - fit);
+      const reach = s * normal[k];
+      if (reach > 1e-9) most = Math.min(most, room / reach - fit * Math.SQRT2 - 0.01);
+    }
+  }
+  return most;
+}
+
 /** The heights of the keys on an upright seam between `low` and `high`: two where there is room, else one in the middle. */
 function seamKeyHeights(low: number, high: number, radius: number) {
   return high - low >= 4 * radius + 8 ? [low + (high - low) / 4, high - (high - low) / 4] : [(low + high) / 2];
@@ -1749,8 +1772,10 @@ function coreMold(
   let sleeve = k(block(runtime, created, lo, hi).subtract(filled));
   let base = k(block(runtime, created, [lo[0], lo[1], plate], [hi[0], hi[1], plate + options.floor]).add(core));
   let keys = 0;
-  const kr = options.keySize / 2;
-  if (options.keys) {
+  // No deeper than the sleeve leaves room for under each hole's tip (a low vessel's sleeve had the holes through it); a
+  // sleeve too low for a cone of 3 mm gets none, as the two-part mold.
+  const kr = Math.min(options.keySize / 2, plate - z0 - KEY_SKIN - options.keyFit * Math.SQRT2 - 0.01);
+  if (options.keys && kr >= 1.5) {
     // Cones on the plate, one in each corner, the fourth smaller, into holes in the sleeve's end.
     const corners: [number, number, number][] = [[lo[0] + m / 2, lo[1] + m / 2, kr], [hi[0] - m / 2, lo[1] + m / 2, kr], [hi[0] - m / 2, hi[1] - m / 2, kr], [lo[0] + m / 2, hi[1] - m / 2, kr * 0.6]];
     base = k(base.add(unionOf(runtime, created, corners.map(([x, y, radius]) => hanging(runtime, created, x, y, plate + 0.01, radius + 0.01, radius)))));
@@ -2222,8 +2247,6 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const turns: Record<string, Turn> = { right: [0, 90, 0], back: [-90, 0, 0], left: [0, -90, 0], front: [90, 0, 0] };
         if (options.keys) {
           // Cones across each of the four seams, half way between the cavity and the block's corner.
-          const kr = options.keySize / 2;
-          const heights = seamKeyHeights(lo[2], hi[2], kr);
           const fit = options.keyFit;
           const seams: Array<{ sx: number; sy: number; from: string; into: string; normal: number[] }> = [
             { sx: 1, sy: 1, from: "right", into: "back", normal: [-n1[0], -n1[1]] }, { sx: -1, sy: 1, from: "back", into: "left", normal: [-n2[0], -n2[1]] },
@@ -2232,6 +2255,12 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           for (const { sx, sy, from, into, normal } of seams) {
             const x = sx > 0 ? hi[0] - m / 2 : lo[0] + m / 2;
             const y = ccentre[1] + sy * depth * (0.5 - m / (2 * width));
+            // On a long block the seam meets the outside at a slant, and a cone this near the block's side points out
+            // through it (Antigravity, round 36: 80 x 30 mm, keys 8 mm). Cone and hole are made no larger than the wall
+            // leaves room for, or left out.
+            const kr = Math.min(options.keySize / 2, seamKeyRoom([x, y], normal, fit, lo, hi));
+            if (kr < 1.5) continue;
+            const heights = seamKeyHeights(lo[2], hi[2], kr);
             const back = (by: number) => [x - normal[0] * by, y - normal[1] * by];
             sides[from] = keep(created, sides[from].add(unionOf(runtime, created, heights.map((z) => levelCone(runtime, created, back(0.01)[0], back(0.01)[1], z, normal[0], normal[1], kr, kr + 0.01)))));
             sides[into] = keep(created, sides[into].subtract(unionOf(runtime, created, heights.map((z) => levelCone(runtime, created, back(0.01)[0], back(0.01)[1], z, normal[0], normal[1], kr + fit, kr + fit * Math.SQRT2 + 0.01)))));
@@ -2265,14 +2294,17 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         let upper = keep(created, upperOuter.subtract(cavity));
         if (options.keys) {
           // Cones at 45 degrees on the lower half, one in each corner of the band round the cavity, the fourth smaller, so
-          // the halves close only one way.
-          const kr = options.keySize / 2;
-          const corners: [number, number, number][] = [[lo[0] + m / 2, lo[1] + m / 2, kr], [hi[0] - m / 2, lo[1] + m / 2, kr], [hi[0] - m / 2, hi[1] - m / 2, kr], [lo[0] + m / 2, hi[1] - m / 2, kr * 0.6]];
-          const cones = corners.map(([x, y, radius]) => upright(runtime, created, x, y, zp - 0.01, radius + 0.01, radius, 0));
-          const holes = corners.map(([x, y, radius]) => upright(runtime, created, x, y, zp - 0.01, radius + options.keyFit * Math.SQRT2 + 0.01, radius + options.keyFit, 0));
-          lower = keep(created, lower.add(unionOf(runtime, created, cones)));
-          upper = keep(created, upper.subtract(unionOf(runtime, created, holes)));
-          keyCount = corners.length;
+          // the halves close only one way. No higher than the upper half leaves room for over each hole's tip (a low
+          // mold's top had the holes through it); a mold too low for a cone of 3 mm gets none.
+          const kr = Math.min(options.keySize / 2, hi[2] - zp - KEY_SKIN - options.keyFit * Math.SQRT2 - 0.01);
+          if (kr >= 1.5) {
+            const corners: [number, number, number][] = [[lo[0] + m / 2, lo[1] + m / 2, kr], [hi[0] - m / 2, lo[1] + m / 2, kr], [hi[0] - m / 2, hi[1] - m / 2, kr], [lo[0] + m / 2, hi[1] - m / 2, kr * 0.6]];
+            const cones = corners.map(([x, y, radius]) => upright(runtime, created, x, y, zp - 0.01, radius + 0.01, radius, 0));
+            const holes = corners.map(([x, y, radius]) => upright(runtime, created, x, y, zp - 0.01, radius + options.keyFit * Math.SQRT2 + 0.01, radius + options.keyFit, 0));
+            lower = keep(created, lower.add(unionOf(runtime, created, cones)));
+            upper = keep(created, upper.subtract(unionOf(runtime, created, holes)));
+            keyCount = corners.length;
+          }
         }
         if (options.seal) {
           // A low ridge round the cavity on the lower half and a groove for it in the upper: thin material that creeps
@@ -2340,11 +2372,13 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
             const hole = boltAxis === 0 ? upright(runtime, created, at, middle, lo[2] - 1, hi[2] - lo[2] + 2, bolt) : upright(runtime, created, middle, at, lo[2] - 1, hi[2] - lo[2] + 2, bolt);
             const strip = [Math.min(face, face - side * 0.5), Math.max(face, face - side * 0.5)];
             const lowEar = keep(created, runtime.Manifold.hull([
-              blockOn(runtime, created, boltAxis, [us[0], vs[0], zp - EAR_THICK], [us[1], vs[1], zp]),
+              // No lower than the block's bottom, nor higher than its top: on a low mold the ear would stand under it,
+              // and the bolt hole, which runs from just under the bottom to just over the top, end blind in it.
+              blockOn(runtime, created, boltAxis, [us[0], vs[0], Math.max(lo[2], zp - EAR_THICK)], [us[1], vs[1], zp]),
               blockOn(runtime, created, boltAxis, [strip[0], vs[0], Math.max(lo[2], zp - EAR_THICK - EAR_REACH)], [strip[1], vs[1], zp]),
             ]));
             const highEar = keep(created, runtime.Manifold.hull([
-              blockOn(runtime, created, boltAxis, [us[0], vs[0], zp], [us[1], vs[1], zp + EAR_THICK]),
+              blockOn(runtime, created, boltAxis, [us[0], vs[0], zp], [us[1], vs[1], Math.min(hi[2], zp + EAR_THICK)]),
               blockOn(runtime, created, boltAxis, [strip[0], vs[0], zp], [strip[1], vs[1], Math.min(hi[2], zp + EAR_THICK + EAR_REACH)]),
             ]));
             lower = keep(created, keep(created, lower.add(lowEar)).subtract(hole));
@@ -2535,13 +2569,6 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // Places narrower than twice the sheet tear in forming and do not cut cleanly.
       const narrow = keep(created, outline.subtract(keep(created, keep(created, outline.offset(-options.material, "Round", 2, 32)).offset(options.material + 0.02, "Round", 2, 32))));
       if (!relief && narrow.decompose().map((piece) => keep(created, piece)).some((piece) => piece.area() > Math.max(1, options.material * options.material * 2))) warnings.push("fineDetails");
-      const pinRoom = options.pins ? options.pinDiameter * 1.5 + 2 : 0;
-      const margin = 8 + pinRoom;
-      const plate = [bx0 - margin, by0 - margin, bx1 + margin, by1 + margin];
-      const plateArea = keep(created, keep(created, runtime.CrossSection.square([plate[2] - plate[0], plate[3] - plate[1]])).translate([plate[0], plate[1]]));
-      // The punch: the outline standing on its plate, its top edge rounded in steps along a quarter circle; for a relief
-      // the master's top surface itself, as a height field over the plate.
-      const punchParts: ManifoldSolid[] = [prismOf(created, plateArea, 0, b)];
       // Stefan's ways round the grid (11.12.2026): a master that nothing hangs over below (a coin, a text, a logo, a
       // relief plate) stands on the plate as it is, and a relief of level steps with upright walls gets its die cut
       // exactly, as a form die does. Only the rest is worked out over a grid, as fine as asked.
@@ -2551,6 +2578,15 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // No finer than a 40th of the sheet's thickness: the die's ball looks at every node within its reach, and a thick
       // sheet over a very fine grid would take minutes.
       const cell = Math.max(grid.smallest, Math.max(bx1 - bx0, by1 - by0) / grid.cells, c / 40);
+      const pinRoom = options.pins ? options.pinDiameter * 1.5 + 2 : 0;
+      // A relief worked out over the grid reaches the sheet's thickness and two cells past the master, and up to a cell
+      // more where the grid ends: on a large master and a thick sheet that is more than 8 mm, and the plate grows with it.
+      const margin = Math.max(8, relief && !asItIs ? c + 3 * cell : 0) + pinRoom;
+      const plate = [bx0 - margin, by0 - margin, bx1 + margin, by1 + margin];
+      const plateArea = keep(created, keep(created, runtime.CrossSection.square([plate[2] - plate[0], plate[3] - plate[1]])).translate([plate[0], plate[1]]));
+      // The punch: the outline standing on its plate, its top edge rounded in steps along a quarter circle; for a relief
+      // the master's top surface itself, as a height field over the plate.
+      const punchParts: ManifoldSolid[] = [prismOf(created, plateArea, 0, b)];
       let made: ReturnType<typeof reliefField> | null = null;
       const fieldOf = () => (made ??= reliefField(master, cell, bx0 - c - 2 * cell, by0 - c - 2 * cell, bx1 + c + 2 * cell, by1 + c + 2 * cell, bz0));
       if (asItIs) {
@@ -2619,9 +2655,10 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const pr = options.pinDiameter / 2;
         const inset = pinRoom / 2 + 1;
         const corners: [number, number, number][] = [[plate[0] + inset, plate[1] + inset, pr], [plate[2] - inset, plate[1] + inset, pr], [plate[2] - inset, plate[3] - inset, pr], [plate[0] + inset, plate[3] - inset, Math.max(1.2, pr * 0.65)]];
-        // Only where the pin stays clear of the outline and its cavity.
+        // Only where the pin stays clear of the outline and its cavity (the die's hole sits where the pin lands once the die
+        // is turned over, mirrored about the plate's middle like the cavity).
         const clear = corners.filter(([x, y, radius]) => keep(created, keep(created, keep(created, runtime.CrossSection.circle(radius + options.pinFit + 1, 32)).translate([x, y])).intersect(keep(created, outline.offset(c + 1, "Round", 2, 48)))).area() < 1e-3
-          && keep(created, keep(created, keep(created, runtime.CrossSection.circle(radius + options.pinFit + 1, 32)).translate([x, y])).intersect(hollow)).area() < 1e-3);
+          && keep(created, keep(created, keep(created, runtime.CrossSection.circle(radius + options.pinFit + 1, 32)).translate([x, 2 * middleY - y])).intersect(hollow)).area() < 1e-3);
         if (clear.length < corners.length) warnings.push("pinsLeftOut");
         if (clear.length) {
           punch = keep(created, punch.add(unionOf(runtime, created, clear.map(([x, y, radius]) => upright(runtime, created, x, y, b - 0.01, h + 4, radius)))));
@@ -2643,7 +2680,9 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       : undefined;
     const placed: MoldPart[] = parts.map(({ role, solid: made, number }) => {
       const named = number !== undefined ? { role, number } : { role };
-      if (!layout || options.output === "assembled") {
+      // A die is not closed round a master: its punch and die are made apart, the die to be turned over onto the punch, so
+      // "assembled" (set for a two-part mold and kept when the kind changes) would put both in the same space.
+      if (!layout || (options.output === "assembled" && options.kind !== "die")) {
         // Closed round the master, turned back from the opening's frame.
         const back = keep(created, made.transform(frameFrom));
         const scene = keep(created, back.transform(UP_TO_SCENE));

@@ -630,6 +630,8 @@ export type HolePatternResult = {
   ring?: { length: number; onCorners: boolean };
   /** Mounting holes only: the face is round, so the holes go evenly round a circle instead of into corners. */
   roundFace?: boolean;
+  /** Mounting holes on a round face: the diameter of the circle through the holes' middles (the bolt circle). */
+  boltCircle?: number;
   /** 19" rack holes: how the slots came out on the face, or why there are none. */
   rack?: RackFit;
   /**
@@ -1070,7 +1072,7 @@ export function cornerCenters(
   footprint: readonly Point2[],
   /** Whether a hole between the corners lies on the face; one that does not is left out. */
   onFace: (point: Point2) => boolean = () => true,
-): { centers: Point2[]; round: boolean } {
+): { centers: Point2[]; round: boolean; boltCircle?: number } {
   const hull = convexHull(loops.flat());
   if (hull.length < 3) return { centers: [], round: false };
   const radius = footprint.reduce((most, point) => Math.max(most, Math.hypot(point.u, point.v)), 0);
@@ -1086,7 +1088,7 @@ export function cornerCenters(
       const angle = Math.PI / 2 + (2 * Math.PI * index) / count;
       return { u: circle.u + ring * Math.cos(angle), v: circle.v + ring * Math.sin(angle) };
     });
-    return { centers, round: true };
+    return { centers, round: true, boltCircle: 2 * ring };
   }
   // The smallest rectangle round the outline lies along one of its hull's sides; the face's own x wins a tie.
   const best = outlineBox(hull);
@@ -1229,8 +1231,8 @@ export function holePatternCenters(
   if (settings.arrangement === "corners") {
     // Holes between the corners that would leave the face (a notch in a side) are left out; the corners always stay.
     const onFace = holeFitter((point) => insideRegion(loops, point), segments, footprint, 0);
-    const { centers, round } = cornerCenters(loops, settings, footprint, onFace);
-    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 2 : 0, ...(round ? { roundFace: true } : {}) };
+    const { centers, round, boltCircle } = cornerCenters(loops, settings, footprint, onFace);
+    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 2 : 0, ...(round ? { roundFace: true } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}) };
   }
 
   if (settings.arrangement === "random") {

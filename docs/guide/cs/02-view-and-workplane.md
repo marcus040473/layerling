@@ -82,6 +82,8 @@ Podrobněji:
 
 Malá šipka úplně nahoře lištu skryje, pokud překáží.
 
+{{ui:workspace.viewBarButtons}} v nastavení odebere z lišty tlačítka, která nikdy nepoužíváte: u každého tlačítka je zaškrtávací políčko a {{ui:workspace.ribbonShowAll}} vrátí všechna zpět. Klávesy a vyhledávání příkazů dál spouštějí to, co jste odebrali.
+
 Když pohled není na lištu v jednom sloupci dost vysoký, postaví se lišta do dvou sloupců, aby žádné tlačítko nezmizelo pod spodním okrajem. Větší ovládací prvky ({{ui:workspace.toolbarSize}}) potřebují víc výšky; se zapnutým {{ui:workspace.measureBar}} je lišta o tři tlačítka kratší a zůstane v jednom sloupci i na nižším pohledu.
 
 Projekt se otevírá s naposledy použitým úhlem, přiblížením a polohou pohledu. Pokračujete tak na stejném místě i po návratu na přehled projektů či zavření stránky. Pohled se přenáší také v souboru `.lyl`. Není součástí historie kroků zpět.
@@ -254,7 +256,7 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 {{ui:workspace.viewBarOpensOnHover}}: sbalená lišta pohledu se otevře, když je myš nad její šipkou, a krátce poté, co ji myš opustí, se znovu sbalí, pokud se nepoužívá některý z jejích nástrojů. Klik na šipku, dokud je takto otevřená, ji nechá otevřenou. Platí jen pro myš; na dotykové obrazovce lištu otevře klepnutí jako dosud.
 
-{{ui:workspace.showStepNotices}}: po kroku, jako je sjednocení, krátká zpráva vedle krychle pohledu řekne, co se stalo, a nabídne {{ui:shortcuts.undo}}. Po vypnutí se tyto zprávy nezobrazují; zprávy, které od vás něco chtějí nebo hlásí problém, se zobrazují dál a {{ui:editor.tool.undo}} na pásu karet po najetí myší stále uvádí krok.
+{{ui:workspace.showStepNotices}}: po kroku, jako je sjednocení, krátká zpráva vlevo nahoře v pohledu řekne, co se stalo, a nabídne {{ui:shortcuts.undo}}. Po vypnutí se tyto zprávy nezobrazují; zprávy, které od vás něco chtějí nebo hlásí problém, se zobrazují dál a {{ui:editor.tool.undo}} na pásu karet po najetí myší stále uvádí krok.
 
 {{ui:workspace.showHoverHints}}: malé štítky, které se objeví, když myš spočine na tlačítku, úchytu nebo šipce. Po vypnutí se nezobrazují nikde; nástroje dál vysvětlují otazníky a vyhledávání příkazů ([[Ctrl]]+[[K]]). Když jsou vypnuté, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} pod nimi ponechá nápovědy v pásu nástrojů, v liště pohledu a v oknech a odebere je jen nad 3D pohledem a náčrtem.
 

@@ -81,6 +81,9 @@ export type BentTubeSegment = {
   roll: number;
 };
 
+export type PulleyGroove = "gt2" | "v" | "round";
+export type PulleyBearing = "none" | "623" | "625" | "688" | "608" | "6001";
+
 export type ShapeAsset = {
   id: string;
   name: string;
@@ -215,6 +218,28 @@ export type ShapeCustomization = {
   hirthReverse?: boolean;
   /** Pattern plate ("Patties"): everything that makes its pattern; the plate is built from it every time. */
   patties?: Partial<PattiesSettings>;
+  /** Pulley groove kind (Discussion #2603): GT2 timing belt (default), V-groove for belts/ropes, or round rope groove. */
+  pulleyGroove?: PulleyGroove;
+  /** V-groove and round rope pulley: diameter at the groove bottom (root diameter), in mm. */
+  pulleyDiameter?: number;
+  /** V-groove pulley: included angle between the two groove flanks, in degrees. */
+  pulleyGrooveAngle?: number;
+  /** V-groove pulley: radial depth of the groove from outer rim to groove bottom, in mm. */
+  pulleyGrooveDepth?: number;
+  /** V-groove pulley: groove width at the top (outer rim), in mm. */
+  pulleyGrooveWidth?: number;
+  /** Round rope pulley: rope diameter d, in mm (groove radius = d/2 + play). */
+  pulleyRopeDiameter?: number;
+  /** Pulley thrust ring (Discussion #2603): raised ring around the bore on both end faces to reduce friction. */
+  pulleyThrustRing?: boolean;
+  /** Pulley thrust ring: height of each ring on the bottom and top face, in mm. */
+  pulleyThrustRingHeight?: number;
+  /** Pulley thrust ring: outer diameter of the ring, in mm. */
+  pulleyThrustRingDiameter?: number;
+  /** Pulley bearing seat (Discussion #2603): deep-groove ball bearing instead of a shaft bore ("none" for shaft bore). */
+  pulleyBearing?: PulleyBearing;
+  /** Pulley bearing seat: 1 bearing from the bottom, or 2 bearings (one from each side) with a shoulder between. */
+  pulleyBearingCount?: 1 | 2;
   /** GT2 pulley (Discussion #1319): the toothed band's width along the axis, the belt's width plus a little play. */
   pulleyBeltWidth?: number;
   /** GT2 pulley: each flange's thickness, 0 for none. */
@@ -242,6 +267,14 @@ export type ShapeCustomization = {
   gearBacklash?: number;
   /** Ring gear (#201): the rim outside its teeth, in mm (3 by default). */
   gearRim?: number;
+  /** Worm and worm wheel (Discussion #2603): number of starts (1-4, 1 by default). */
+  wormStarts?: number;
+  /** Worm and worm wheel (Discussion #2603): diameter factor q = d1 / m (11 by default, ~5.2 deg lead angle for 1 start). */
+  wormDiameterFactor?: number;
+  /** Worm and worm wheel (Discussion #2603): thread direction ("right" by default). */
+  wormHand?: ThreadHand;
+  /** Worm wheel (Discussion #2603): whether the outer rim is throated with a torus around the worm axis (true by default). */
+  wormThroated?: boolean;
   threadRole?: ThreadRole;
   threadHead?: ThreadHead;
   threadHand?: ThreadHand;
@@ -743,6 +776,13 @@ export type ShapeCustomization = {
   textFlipped?: boolean;
   /** Automatic kerning (#1297); a new text has it on unless this says false. */
   textKerning?: boolean;
+  /** The text's spacing, letter width, column, full circle, stretch and letter edge, as the shape's own fields of the same names. */
+  textSpacing?: number;
+  textLetterWidth?: number;
+  textVertical?: boolean;
+  textFullCircle?: boolean;
+  textStretch?: boolean;
+  textEdge?: TextEdge;
 };
 
 export type ShapeCustomizationMap = Partial<Record<ShapeKind, ShapeCustomization>>;
@@ -761,6 +801,11 @@ export type WorkplaneWorkspaceSettings = {
   plates?: string[];
   /** How many build plates stand in a row, the next row in front of it (Discussion #2073); left out, all in one row. A design's own, as the plates. */
   platesPerRow?: number;
+  /**
+   * The filament number a colour goes into a 3MF as, "#RRGGBB" to 1 to 32 (#2636, filamentNumbers.ts), set in the
+   * export window: the filament it is on in the printer. A design's own, as the plates.
+   */
+  filaments?: Record<string, number>;
   gridBlockSize: number;
   gridBlockPreset: string;
   /** The grid preset of the unit system left by the last switch between mm and in, so switching back finds it again (#442). */
@@ -778,6 +823,8 @@ export type WorkplaneWorkspaceSettings = {
   showAxes: boolean;
   /** The design's name and the printer with its build volume, written on the plate (#192). */
   showPlateLabels: boolean;
+  /** The warning in the editor that bodies do not fit the chosen printer's build volume; off for parts kept beside the plate (Discussion #2649). The export still warns. */
+  warnBedOverhang: boolean;
   /** The fine and darker grid lines also lie on the plate as bands that grow as you zoom in; off, they stay one pixel wide (#240). */
   gridLinesGrow: boolean;
   /** Draw an edge line on every body, not only on selected and complex ones. */
@@ -1073,8 +1120,8 @@ export type SweepAnchor = "left" | "center" | "right";
 
 export type SketchOperation = "extrude" | "revolve" | "sweep";
 
-/** Spur, helical, herringbone and bevel gears; a ring gear with its teeth pointing in and a rack (#201, #265). */
-export type GearType = "spur" | "helical" | "herringbone" | "bevel" | "internal" | "rack";
+/** Spur, helical, herringbone and bevel gears; a ring gear, rack, worm and worm wheel (#201, #265, #2603). */
+export type GearType = "spur" | "helical" | "herringbone" | "bevel" | "internal" | "rack" | "worm" | "wormWheel";
 export type GearProfile = "involute" | "round" | "simple";
 
 /** A Gridfinity bin, the baseplate bins stand in, or a tray of any size with a flat bottom (#837). */
@@ -1497,6 +1544,28 @@ export type WorkplaneShape = {
   hirthReverse?: boolean;
   /** Pattern plate ("Patties"): everything that makes its pattern; the plate is built from it every time. */
   patties?: Partial<PattiesSettings>;
+  /** Pulley groove kind (Discussion #2603): GT2 timing belt (default), V-groove for belts/ropes, or round rope groove. */
+  pulleyGroove?: PulleyGroove;
+  /** V-groove and round rope pulley: diameter at the groove bottom (root diameter), in mm. */
+  pulleyDiameter?: number;
+  /** V-groove pulley: included angle between the two groove flanks, in degrees. */
+  pulleyGrooveAngle?: number;
+  /** V-groove pulley: radial depth of the groove from outer rim to groove bottom, in mm. */
+  pulleyGrooveDepth?: number;
+  /** V-groove pulley: groove width at the top (outer rim), in mm. */
+  pulleyGrooveWidth?: number;
+  /** Round rope pulley: rope diameter d, in mm (groove radius = d/2 + play). */
+  pulleyRopeDiameter?: number;
+  /** Pulley thrust ring (Discussion #2603): raised ring around the bore on both end faces to reduce friction. */
+  pulleyThrustRing?: boolean;
+  /** Pulley thrust ring: height of each ring on the bottom and top face, in mm. */
+  pulleyThrustRingHeight?: number;
+  /** Pulley thrust ring: outer diameter of the ring, in mm. */
+  pulleyThrustRingDiameter?: number;
+  /** Pulley bearing seat (Discussion #2603): deep-groove ball bearing instead of a shaft bore ("none" for shaft bore). */
+  pulleyBearing?: PulleyBearing;
+  /** Pulley bearing seat: 1 bearing from the bottom, or 2 bearings (one from each side) with a shoulder between. */
+  pulleyBearingCount?: 1 | 2;
   /** GT2 pulley (Discussion #1319): the toothed band's width along the axis, the belt's width plus a little play. */
   pulleyBeltWidth?: number;
   /** GT2 pulley: each flange's thickness, 0 for none. */
@@ -1524,6 +1593,14 @@ export type WorkplaneShape = {
   gearBacklash?: number;
   /** Ring gear (#201): the rim outside its teeth, in mm (3 by default). */
   gearRim?: number;
+  /** Worm and worm wheel (Discussion #2603): number of starts (1-4, 1 by default). */
+  wormStarts?: number;
+  /** Worm and worm wheel (Discussion #2603): diameter factor q = d1 / m (11 by default, ~5.2 deg lead angle for 1 start). */
+  wormDiameterFactor?: number;
+  /** Worm and worm wheel (Discussion #2603): thread direction ("right" by default). */
+  wormHand?: ThreadHand;
+  /** Worm wheel (Discussion #2603): whether the outer rim is throated with a torus around the worm axis (true by default). */
+  wormThroated?: boolean;
   threadRole?: ThreadRole;
   threadHead?: ThreadHead;
   threadHand?: ThreadHand;
@@ -2282,6 +2359,8 @@ export type WorkplaneShape = {
   gridfinityClipOf?: string;
   /** A swappable label laid out for a Gridfinity bin: that bin's id, so laying them out again replaces it (Discussion #2509). */
   gridfinityLabelOf?: string;
+  /** Which of its bin's slots a swappable label was laid out for: a wall, or a compartment as "column,row" (Discussion #2509). */
+  gridfinityLabelShelf?: string;
   importedMesh?: {
     positions: number[];
     normals?: number[];

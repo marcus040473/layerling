@@ -82,6 +82,8 @@ Uitgebreider:
 
 Het pijltje helemaal bovenaan de balk verbergt hem als hij in de weg zit.
 
+{{ui:workspace.viewBarButtons}} in de instellingen haalt knoppen die je nooit gebruikt uit de balk: een vinkje voor elke knop, en {{ui:workspace.ribbonShowAll}} haalt ze allemaal terug. De toetsen en het zoeken naar opdrachten voeren nog steeds uit wat je eruit haalde.
+
 Is de weergave niet hoog genoeg voor de balk in één kolom, dan zet de balk zich in twee kolommen, zodat geen knop onder de onderrand verdwijnt. Grotere bedieningselementen ({{ui:workspace.toolbarSize}}) hebben meer hoogte nodig; met {{ui:workspace.measureBar}} aan is de balk drie knoppen korter en blijft hij ook in een lagere weergave in één kolom.
 
 Een ontwerp opent zoals je het hebt achtergelaten: de hoek, de zoom en de positie van de weergave worden er in deze browser bij bewaard, zodat je verdergaat waar je gebleven was, ook nadat je naar de startpagina bent gegaan of de pagina hebt gesloten. Een opgeslagen bestand (.lyl) neemt de weergave mee, zodat het ook elders zo opent. De weergave hoort niet bij de geschiedenis van ongedaan maken.
@@ -254,7 +256,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 {{ui:workspace.viewBarOpensOnHover}}: een ingeklapte weergavebalk klapt open zolang de muis boven zijn pijl is en klapt kort nadat de muis hem verlaten heeft weer in, tenzij een van zijn hulpmiddelen in gebruik is. Een klik op de pijl terwijl hij zo open is, houdt hem open. Dit geldt alleen voor de muis; op een aanraakscherm opent een tik de balk zoals voorheen.
 
-{{ui:workspace.showStepNotices}}: na een stap zoals samenvoegen zegt een korte melding naast de weergavekubus wat er gebeurd is en biedt {{ui:shortcuts.undo}} aan. Uitgeschakeld blijven deze meldingen weg; meldingen die iets van je vragen of een probleem melden verschijnen nog steeds, en {{ui:editor.tool.undo}} in het lint noemt de stap nog als je erop wijst.
+{{ui:workspace.showStepNotices}}: na een stap zoals samenvoegen zegt een korte melding linksboven in de weergave wat er gebeurd is en biedt {{ui:shortcuts.undo}} aan. Uitgeschakeld blijven deze meldingen weg; meldingen die iets van je vragen of een probleem melden verschijnen nog steeds, en {{ui:editor.tool.undo}} in het lint noemt de stap nog als je erop wijst.
 
 {{ui:workspace.showHoverHints}}: de kleine labels die verschijnen als de muis stilstaat op een knop, een greep of een pijl. Uitgezet blijven ze overal weg; de vraagtekens en het zoeken naar commando's ([[Ctrl]]+[[K]]) leggen de gereedschappen nog steeds uit. Staan ze uit, dan houdt {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} eronder de hints in het lint, de weergavebalk en de vensters en haalt ze alleen weg boven de 3D-weergave en de schets.
 

@@ -11,7 +11,7 @@ import { DEFAULT_LID_LATCH_GRIP, DEFAULT_LID_LATCH_WIDTH, MAX_LID_LATCHES, MAX_L
 import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE, HINGE_TEARDROP_WALL, filamentPinGrip } from "@/lib/hingeGeometry";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { printerPlayStart } from "@/lib/printerPlay";
-import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER } from "@/lib/shellStackLimits";
+import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER, SHELL_STACK_MIN_HEIGHT } from "@/lib/shellStackLimits";
 import { makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
@@ -461,6 +461,8 @@ const HINGE_KNUCKLE_WALL = 1.6;
 const MIN_KNUCKLE_WIDTH = 3;
 /** A stacking top's flare is built up in steps this high and as wide, in mm: 45 degrees, finer than a layer. */
 const STACK_TOP_STEP = 0.1;
+/** The rim a stacking top's tray keeps round it at least where the tray takes a box's whole bottom, in mm. */
+const STACK_TRAY_MIN_RIM = 0.8;
 /**
  * A lip or a rim along a wall that leans (issue #1868) is cut to the body every this many mm of its reach, at most
  * LEAN_MAX_STEPS times; a wall that leans less than LEAN_MIN mm over that reach counts as upright.
@@ -1185,6 +1187,14 @@ export function lidLatchSides(options: Pick<LidOptions, "latches" | "latchBack" 
 export function lidLatchMargin(sides: readonly { turn: number }[], span: number) {
   const turns = new Set(sides.map(({ turn }) => ((turn % 360) + 360) % 360));
   return sides.some(({ turn }) => turns.has((((turn + 90) % 360) + 360) % 360)) ? span / 2 : 0;
+}
+
+/**
+ * How far a slider latch's dovetail slot sits below the middle of its 9 mm rail: none up to a play of 0.3 mm, then as much as
+ * keeps 0.3 mm of the rail over the slot's deepest, widest point (the rail's slope below leaves far more there).
+ */
+export function sliderSlotDrop(play: number) {
+  return Math.max(0, 2 * play - 0.6);
 }
 
 /** Whether the top rim can be rounded or chamfered: a screw or bayonet cap, round as it is (Discussion #1426). */
@@ -4132,6 +4142,32 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const chamfer = Math.min(SHELL_STACK_FOOT_CHAMFER, (top - bottom) / 4);
       return keep(created, runtime.Manifold.union([slope(keep(created, area.offset(-chamfer, "Round", 2, 48)), bottom, area, bottom + chamfer), prism(area, bottom + chamfer, top + 0.01)]));
     };
+    // The tray on a stacking top, inside the lid's own top outline `own` (Issue #2620): the next box stands in it. A
+    // stackable box's foot (Hollow, Stackable) goes into the opening, so the tray is the opening, as the box below has
+    // it. A box without such a foot goes in with its whole bottom: the tray is then that bottom and the gap all round,
+    // where the lid is wide enough to keep a rim of STACK_TRAY_MIN_RIM round it (a cap's, a screw or bayonet lid's).
+    // The bottom is the body's own, seen from above as deep as the tray, so the same box stacks on this one.
+    const stackTray = (own: CrossSection, depth: number) => {
+      // A screw lid's flush base makes the body's bottom as wide as the cap, which never leaves a rim round the tray.
+      if (screw?.flush) return opening;
+      const lowest = box.min[2];
+      // A stackable foot, as low as the shortest one goes, lies inside the opening: its flare above must not widen the tray.
+      const foot = keep(created, up.slice(Math.min(lowest + SHELL_STACK_MIN_HEIGHT - 0.05, top - 0.05)));
+      if (keep(created, filled(runtime, foot, created).subtract(filled(runtime, opening, created))).area() < 0.01) return opening;
+      // The slices reach down the tray's whole depth, a box standing on the plate goes in that far.
+      const steps = Math.max(3, Math.ceil(depth));
+      const heights = [0.05, ...Array.from({ length: steps - 1 }, (_, index) => (depth * (index + 1)) / steps), depth - 0.05].map((rise) => Math.min(lowest + rise, top - 0.05));
+      const bottom = heights.reduce<CrossSection | null>((sum, z) => {
+        const here = filled(runtime, keep(created, up.slice(z)), created);
+        return sum ? keep(created, sum.add(here)) : here;
+      }, null);
+      // An opening right through the body is taken out of `opening`, not out of the foot: compared with it filled.
+      if (!bottom || keep(created, bottom.subtract(filled(runtime, opening, created))).area() < 0.01) return opening;
+      const tray = keep(created, keep(created, bottom.offset(options.gap, "Round", 2, 48)).add(opening));
+      // Checked a little short of the rim, so a rim of exactly STACK_TRAY_MIN_RIM passes whatever rounding the lid's own
+      // outline got on its way through the solid.
+      return keep(created, keep(created, tray.offset(STACK_TRAY_MIN_RIM - 0.05, "Round", 2, 48)).subtract(own)).area() < 0.01 ? tray : opening;
+    };
     const parts: ManifoldSolid[] = [];
     // The rim's inside and outside, for a cap and both.
     const inner = keep(created, outline.offset(options.gap, "Round", 2, 48));
@@ -4254,7 +4290,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       parts.push(stackFoot(lip));
       parts.push(slope(lip, top, outline, top + flareHeight));
       parts.push(prism(outline, top + flareHeight, top + flareHeight + options.thickness));
-      parts.push(prism(keep(created, outline.subtract(opening)), top + flareHeight + options.thickness - 0.01, lidTop));
+      parts.push(prism(keep(created, outline.subtract(stackTray(outline, lidTop - (top + flareHeight + options.thickness)))), top + flareHeight + options.thickness - 0.01, lidTop));
     } else {
       parts.push(prism(options.type === "plug" ? outline : outer, top, top + options.thickness));
       lean = leaningWalls();
@@ -4304,7 +4340,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       if (options.type !== "flat") {
         // Down to the lid's lowest point, a cap's rim's (a screw cap's reaches as far as its thread): the foot and the rim
         // both stand on the plate as the lid prints upright, nothing over thin air.
-        const footBottom = Math.min(top - options.depth, made.boundingBox().min[2]);
+        // A screw or bayonet cap's rim is as deep as its plan makes it, not `depth` (kept from another type, not shown for
+        // these): its own lowest point.
+        const turnedRim = options.type === "screw" || options.type === "bayonet";
+        const footBottom = turnedRim ? made.boundingBox().min[2] : Math.min(top - options.depth, made.boundingBox().min[2]);
         // As deep as the opening stays as wide: cut at the foot's bottom too.
         const cutLow = keep(created, up.slice(footBottom + 0.01));
         const lower = keep(created, filled(runtime, cutLow, created).subtract(cutLow));
@@ -4315,7 +4354,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         made = keep(created, made.add(stackFoot(foot, footBottom)));
       }
       const own = filled(runtime, keep(created, made.slice(plateTop - 0.05)), created);
-      made = keep(created, made.add(prism(keep(created, own.subtract(opening)), plateTop - 0.01, lidTop)));
+      made = keep(created, made.add(prism(keep(created, own.subtract(stackTray(own, lidTop - plateTop))), plateTop - 0.01, lidTop)));
     }
     // A flip-top: the opening and the flap's room cut out of the cap's plate, the flap and its hinge put in.
     let flipTop: FlipTopPlan | null = null;
@@ -4984,7 +5023,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const noseOut = 4;
       const noseDown = 7;
       const pocketDepth = 1.6;
-      // The dovetail key and its slot fit in the rail with 0.6 mm to spare above and below.
+      // The dovetail key and its slot fit in the rail. The slot reaches keyW / 2 + keyD + 2 * play above its middle where it
+      // is deepest, under the rail's flat top: 0.9 mm less twice the play to spare there (below, the rail's slope to the wall
+      // leaves 2.7 mm less the play). From a play of 0.3 mm on, the slot moves down so that 0.3 mm stays above it; at 0.45 mm
+      // and more it would cut through the rail's top otherwise.
       const keyW = 3.6;
       const keyD = 1.8;
       const railH = 9;
@@ -5001,7 +5043,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const cube = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => keep(created, keep(created, runtime.Manifold.cube([Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)])).translate([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)]));
       // A prism along x of a profile in (out, z), out from the face at `front`.
       const along = (front: number, points: [number, number][], x0: number, x1: number) => keep(created, keep(created, keep(created, keep(created, new runtime.CrossSection([points.map(([o, z]): [number, number] => [front - o, z])], "NonZero")).extrude(x1 - x0)).rotate([90, 0, 90])).translate([x0, 0, 0]));
-      const slotMid = (zR0 + zR1) / 2;
+      const slotMid = (zR0 + zR1) / 2 - sliderSlotDrop(g);
       // Straight from `back` in front of the rail's face to the face, then widening at exactly 45 degrees to the depth, so
       // the slot's upper flank prints without support.
       const dovetail = (front: number, grow: number, back: number, x0: number, x1: number) => {

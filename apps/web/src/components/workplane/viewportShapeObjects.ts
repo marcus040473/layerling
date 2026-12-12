@@ -61,7 +61,7 @@ import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
-import { buildGroupDisplayMesh } from "@/lib/editorBooleans";
+import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
@@ -439,6 +439,17 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
     patties: shape.patties,
+    pulleyGroove: shape.pulleyGroove,
+    pulleyDiameter: shape.pulleyDiameter,
+    pulleyGrooveAngle: shape.pulleyGrooveAngle,
+    pulleyGrooveDepth: shape.pulleyGrooveDepth,
+    pulleyGrooveWidth: shape.pulleyGrooveWidth,
+    pulleyRopeDiameter: shape.pulleyRopeDiameter,
+    pulleyThrustRing: shape.pulleyThrustRing,
+    pulleyThrustRingHeight: shape.pulleyThrustRingHeight,
+    pulleyThrustRingDiameter: shape.pulleyThrustRingDiameter,
+    pulleyBearing: shape.pulleyBearing,
+    pulleyBearingCount: shape.pulleyBearingCount,
     pulleyBeltWidth: shape.pulleyBeltWidth,
     pulleyFlange: shape.pulleyFlange,
     pulleyFlangeRise: shape.pulleyFlangeRise,
@@ -446,6 +457,10 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     pulleyHubDiameter: shape.pulleyHubDiameter,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
+    wormStarts: shape.wormStarts,
+    wormDiameterFactor: shape.wormDiameterFactor,
+    wormHand: shape.wormHand,
+    wormThroated: shape.wormThroated,
     helixAngle: shape.helixAngle,
     bevelHelixAngle: shape.bevelHelixAngle,
     ringRackHelixAngle: shape.ringRackHelixAngle,
@@ -1106,6 +1121,17 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
     patties: shape.patties,
+    pulleyGroove: shape.pulleyGroove,
+    pulleyDiameter: shape.pulleyDiameter,
+    pulleyGrooveAngle: shape.pulleyGrooveAngle,
+    pulleyGrooveDepth: shape.pulleyGrooveDepth,
+    pulleyGrooveWidth: shape.pulleyGrooveWidth,
+    pulleyRopeDiameter: shape.pulleyRopeDiameter,
+    pulleyThrustRing: shape.pulleyThrustRing,
+    pulleyThrustRingHeight: shape.pulleyThrustRingHeight,
+    pulleyThrustRingDiameter: shape.pulleyThrustRingDiameter,
+    pulleyBearing: shape.pulleyBearing,
+    pulleyBearingCount: shape.pulleyBearingCount,
     pulleyBeltWidth: shape.pulleyBeltWidth,
     pulleyFlange: shape.pulleyFlange,
     pulleyFlangeRise: shape.pulleyFlangeRise,
@@ -1113,6 +1139,10 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pulleyHubDiameter: shape.pulleyHubDiameter,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
+    wormStarts: shape.wormStarts,
+    wormDiameterFactor: shape.wormDiameterFactor,
+    wormHand: shape.wormHand,
+    wormThroated: shape.wormThroated,
     helixAngle: shape.helixAngle,
     bevelHelixAngle: shape.bevelHelixAngle,
     ringRackHelixAngle: shape.ringRackHelixAngle,
@@ -2235,11 +2265,26 @@ export function syncCadFaceLayer(state: ThreeState | null, pick: CadFacePick | n
   cadFacePickLayerMesh(state, pick);
   const layer = state.cadFaceLayer;
   if (!layer) return;
-  disposeChildren(layer);
   const { color, picked, hover } = cadFaceHighlightColor(pick.bodyColor, theme);
+  // The chosen faces stay drawn as they are while only the face under the pointer changes: before, every hover change
+  // took them down and went through all triangles again to put them back (Antigravity round 37).
+  const selectedKey = `${color}|${picked}|${pick.selectedFaceIds.join(",")}`;
+  const kept = layer.children.find((child) =>
+    child.userData.cadFaceRole === "selected"
+    && child.userData.cadFaceKey === selectedKey
+    && child.userData.cadFacePositions === pick.positions
+    && child.userData.cadFaceIndices === pick.indices
+    && child.userData.cadFaceTriangles === pick.triangleFaces
+    && child.userData.cadFaceSection === (state.sectionPlane ?? null));
+  for (const child of [...layer.children]) {
+    if (child === kept) continue;
+    layer.remove(child);
+    disposeObject(child);
+  }
   const highlight = (faceIds: number[], opacity: number, renderOrder: number) => {
+    if (faceIds.length === 0) return null;
     const corners = cadFaceHighlightPositions(pick.positions, pick.indices, pick.triangleFaces, faceIds);
-    if (corners.length === 0) return;
+    if (corners.length === 0) return null;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(corners, 3));
     const mesh = new THREE.Mesh(
@@ -2260,8 +2305,19 @@ export function syncCadFaceLayer(state: ThreeState | null, pick: CadFacePick | n
     mesh.renderOrder = renderOrder;
     mesh.raycast = () => undefined;
     layer.add(mesh);
+    return mesh;
   };
-  highlight(pick.selectedFaceIds, picked, 960);
+  if (!kept) {
+    const selected = highlight(pick.selectedFaceIds, picked, 960);
+    if (selected) {
+      selected.userData.cadFaceRole = "selected";
+      selected.userData.cadFaceKey = selectedKey;
+      selected.userData.cadFacePositions = pick.positions;
+      selected.userData.cadFaceIndices = pick.indices;
+      selected.userData.cadFaceTriangles = pick.triangleFaces;
+      selected.userData.cadFaceSection = state.sectionPlane ?? null;
+    }
+  }
   if (hoverFaceId !== null && !pick.selectedFaceIds.includes(hoverFaceId)) highlight([hoverFaceId], hover, 961);
   layer.visible = layer.children.length > 0;
   state.needsRender = true;
@@ -3132,6 +3188,10 @@ export function createShapeObject(
         gearProfile: shape.gearProfile,
         gearPressureAngle: shape.gearPressureAngle,
         gearBacklash: shape.gearBacklash,
+        wormStarts: shape.wormStarts,
+        wormDiameterFactor: shape.wormDiameterFactor,
+        wormHand: shape.wormHand,
+        wormThroated: shape.wormThroated,
       })), material, shape);
       break;
     case "hirth":
@@ -4012,6 +4072,11 @@ export function getPartColoredMeshGeometry(shape: WorkplaneShape): THREE.BufferG
   return geometry;
 }
 
+/** Whether a group or bundle holds, at any depth, a cut group that shows its parts' colours (a name tag cut by a pocket). */
+function holdsColoredCutGroup(group: WorkplaneShape): boolean {
+  return (group.groupedShapes ?? []).some((child) => Boolean(child.groupedShapes?.length) && ((Boolean(child.importedMesh) && groupShowsPartColors(child)) || holdsColoredCutGroup(child)));
+}
+
 export function buildPartColoredMeshGeometry(
   mesh: NonNullable<WorkplaneShape["importedMesh"]>,
   parts: WorkplaneShape[],
@@ -4019,8 +4084,18 @@ export function buildPartColoredMeshGeometry(
   // The parts in the frame of the mesh: both are stored around the group's
   // centre, standing on its lowest point.
   const solids: PartColorSolid[] = [];
-  parts.forEach((part, partIndex) => {
+  const addPart = (part: WorkplaneShape, partIndex: number) => {
       if (part.hole || part.hidden) return;
+      // A part that is itself a cut group in several colours (a name tag with a magnet pocket, cut again) goes in by its
+      // own closed parts, as the export has it: the faces of its mesh by colour are open shells, which cannot tell what
+      // lies inside them (Discussion #2604, Antigravity round 2).
+      if (part.groupedShapes?.length && (part.importedMesh || holdsColoredCutGroup(part)) && groupShowsPartColors(part) && groupOpensAsDrawn(part) && !shapeHasShapeDeform(part) && !part.edgeTreatments?.length && !part.paint?.length && !part.surfaceTexture && !part.cylinderWrap && !part.vase) {
+        const inner = restoreGroupedChildren(part);
+        if (inner.length) {
+          inner.forEach((child) => addPart(child, partIndex));
+          return;
+        }
+      }
       const object = createShapeObject(part, false, undefined, false);
       object.updateMatrixWorld(true);
       object.traverse((node) => {
@@ -4031,6 +4106,41 @@ export function buildPartColoredMeshGeometry(
         // are a surface of their own, so a face of the merged body matches the letters' or the bin's, never both. A
         // painted part's colours are the groups of its mesh as well (paintedBodyGeometry), its own colour first.
         const painted = shapeShowsPaint(part);
+        // A part that is itself a cut group in several colours (a name tag with its first magnet pocket, cut again) is
+        // drawn in vertex colours on a white material: its faces go in by colour, each colour a surface of its own, so
+        // the colours of the new cut are not all white (Discussion #2604, Antigravity).
+        const vertexColors = node.geometry.getAttribute("color");
+        if (vertexColors && !Array.isArray(node.material) && (node.material as THREE.MeshStandardMaterial).vertexColors) {
+          const flatColored = source.index ? source.toNonIndexed() : source;
+          const positionArray = flatColored.getAttribute("position");
+          const colorArray = flatColored.getAttribute("color");
+          const byColor = new Map<string, number[]>();
+          for (let triangle = 0; triangle * 3 + 2 < positionArray.count; triangle += 1) {
+            const key = new THREE.Color(colorArray.getX(triangle * 3), colorArray.getY(triangle * 3), colorArray.getZ(triangle * 3)).getHexString();
+            const list = byColor.get(key);
+            if (list) list.push(triangle);
+            else byColor.set(key, [triangle]);
+          }
+          byColor.forEach((list, key) => {
+            const array = new Float32Array(list.length * 9);
+            list.forEach((triangle, index) => {
+              for (let corner = 0; corner < 3; corner += 1) {
+                array[index * 9 + corner * 3] = positionArray.getX(triangle * 3 + corner);
+                array[index * 9 + corner * 3 + 1] = positionArray.getY(triangle * 3 + corner);
+                array[index * 9 + corner * 3 + 2] = positionArray.getZ(triangle * 3 + corner);
+              }
+            });
+            const geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(array, 3));
+            geometry.applyMatrix4(node.matrixWorld);
+            geometry.computeBoundingBox();
+            computeBoundsTree.call(geometry, { targetLeafSize: 12 });
+            const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+            probe.raycast = acceleratedRaycast;
+            solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color: new THREE.Color(`#${key}`), partKey: `${part.id}#${key}`, order: partIndex, mirrored: node.matrixWorld.determinant() < 0 });
+          });
+          if (flatColored !== source) flatColored.dispose();
+          return;
+        }
         const ranges = (part.kind === "gridfinity" || painted) && Array.isArray(node.material) && source.groups.length > 0 ? source.groups : [null];
         const flat = ranges[0] && source.index ? source.toNonIndexed() : source;
         ranges.forEach((range) => {
@@ -4045,13 +4155,14 @@ export function buildPartColoredMeshGeometry(
           probe.raycast = acceleratedRaycast;
           const color = material instanceof THREE.MeshStandardMaterial ? material.color.clone() : new THREE.Color(part.color);
           // A paint colour's faces meet the part's own colour along an edge that changes the colour: a key of their own.
-          const partKey = painted && range ? `${part.id}#${range.materialIndex}` : part.id;
+          const partKey = painted && range ? `${part.id}#${range.materialIndex}` : part.groupedShapes?.length ? `${part.id}:${node.id}` : part.id;
           solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color, partKey, order: partIndex, mirrored: node.matrixWorld.determinant() < 0 });
         });
         if (flat !== source) flat.dispose();
       });
       disposeObject(object);
-    });
+    };
+  parts.forEach(addPart);
   if (solids.length === 0) return null;
 
   const base = getImportedMeshGeometry(mesh);

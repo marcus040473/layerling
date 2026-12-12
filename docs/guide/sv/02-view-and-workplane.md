@@ -84,6 +84,8 @@ Mer utförligt:
 
 Den lilla pilen högst upp på fältet fäller in det om det är i vägen. Samma knapp går att dra för att flytta vyfältet var som helst i redigeraren, även i skissläget; ett dubbelklick sätter tillbaka det. 3D-förhandsgranskningen i en rotationsskiss flyttas på samma sätt i sin rubrik.
 
+{{ui:workspace.viewBarButtons}} i inställningarna tar bort de knappar du aldrig använder från fältet: en bock för varje knapp, och {{ui:workspace.ribbonShowAll}} hämtar tillbaka alla. Tangenterna och kommandosökningen kör fortfarande det som du tog bort.
+
 När vyn inte är hög nog för fältet i en kolumn ställer sig fältet i två, så att ingen knapp hamnar under nederkanten. Större reglage ({{ui:workspace.toolbarSize}}) behöver mer höjd; med {{ui:workspace.measureBar}} påslaget är fältet tre knappar kortare och stannar i en kolumn även i en lägre vy.
 
 En design öppnas precis som du lämnade den: vinkel, zoom och position sparas med den i webbläsaren så att du fortsätter där du slutade, även efter att ha gått hem eller stängt sidan. En sparad `.lyl`-fil tar med sig vyn så att den öppnas likadant på andra håll. Vyn ingår inte i ångra-historiken.
@@ -254,7 +256,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 {{ui:workspace.viewBarOpensOnHover}}: ett ihopfällt vyfält öppnas när musen hålls över pilen och fälls ihop strax efter att musen lämnar den, om inte ett av verktygen är aktivt. Ett klick på pilen medan det är öppet så här låter det stanna öppet. Det gäller bara med mus; på pekskärm öppnar ett tryck fältet som vanligt.
 
-{{ui:workspace.showStepNotices}}: efter ett steg som en förening säger ett kort meddelande bredvid vykuben vad som gjordes och erbjuder {{ui:shortcuts.undo}}. Avstängt visas inte dessa meddelanden; meddelanden som vill något av dig eller rapporterar ett problem visas fortfarande, och {{ui:editor.tool.undo}} i menyfliksområdet nämner fortfarande steget när du pekar på det.
+{{ui:workspace.showStepNotices}}: efter ett steg som en förening säger ett kort meddelande uppe till vänster i vyn vad som gjordes och erbjuder {{ui:shortcuts.undo}}. Avstängt visas inte dessa meddelanden; meddelanden som vill något av dig eller rapporterar ett problem visas fortfarande, och {{ui:editor.tool.undo}} i menyfliksområdet nämner fortfarande steget när du pekar på det.
 
 {{ui:workspace.showHoverHints}}: de små skyltar som visas när musen vilar på en knapp, ett handtag eller en pil. Avstängda uteblir de överallt; frågetecknen och kommandosökningen ([[Ctrl]]+[[K]]) förklarar fortfarande verktygen. När de är avstängda behåller {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedanför hjälptexterna i verktygsfältet, vyfältet och fönstren och tar bort dem bara över 3D-vyn och skissen.
 

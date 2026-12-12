@@ -428,10 +428,17 @@ Til printeren 3MF eller STL. 3MF beholder hvert legeme som en del med navn og fa
 
 Mere: [Eksport](chapter:files-and-saving#eksport)
 
+### Min 3MF åbner på én plade i slicer-programmet. Hvordan får jeg én plade til hver del?
+
+layerlings 3MF indeholder ingen egne plader: Bambu Studio og OrcaSlicer læser kun pladerne fra en 3MF sammen med dens projektindstillinger, og de ville erstatte dine egne printer-, filament- og procesprofiler, så eksporten udelader dem. Tryk **Arrange** (A) i slicer-programmet, når filen er åbnet: dele, der fylder det meste af byggepladen, kommer én på hver plade. Eller vælg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: så får du en ZIP med én 3MF pr. plade.
+
+Mere: [Eksport](chapter:files-and-saving#eksport)
+
 ### Hvordan får jeg mine farver ind i sliceren?
 
 Eksportér 3MF. Hvert legeme beholder sin farve, og et legeme, der er malet i flere farver, har malingen på sine flader. Bambu Studio og OrcaSlicer spørger ved åbning, hvordan farverne skal mappes til dine filamenter. Hvert legeme kommer ind med sin farves filament, som du kan ændre i sliceren; et legeme i flere farver har også sine flader malet med deres filamenter, så OrcaSlicer og de slicere, der bygger på den, også får de farver med. Eksportvinduet viser farverne under {{ui:export.colors.title}}, nummereret i den rækkefølge, sliceren gør dem til filament 1, 2, 3 …: kommer farverne byttet om i printet, så tjek hvilket filament hvert nummer fik. To næsten ens farver bliver stadig to filamenter; {{ui:export.colors.merge}} gør dem til én.
 To vilkårlige andre lægger du sammen under {{ui:export.colors.combine}}: vælg den farve, der forsvinder, og den, den bliver til. Så forsvinder også en farve, du har malet over næsten overalt, men hvis sidste små pletter stadig blev et filament for sig.
+Importerer du 3MF'en i et Bambu Studio-projekt, der allerede er åbent? Så beholder Bambu Studio projektets filamenter og maler de malede flader med filens numre: en pink, der er filament 2 i filen, kommer ind på projektets filament 2. Vælg derfor i eksportvinduet for hver farve nummeret på det filament, den ligger på i din printer. Designet husker numrene; et nummer, ingen farve har, bliver et ubrugt filament i filen, og {{ui:export.colors.renumber}} sætter farverne tilbage i deres rækkefølge.
 
 Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emner, så vælg alle dele, klik på {{ui:editor.tool.group}}, slå {{ui:inspector.multicolor}} til ([[Shift+M]]), og eksportér 3MF igen.
 

@@ -428,10 +428,17 @@ Dla drukarki 3MF albo STL. 3MF zachowuje każdą bryłę jako część z nazwą 
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
 
+### Moje 3MF otwiera się w slicerze na jednej płycie. Jak dostać osobną płytę dla każdej części?
+
+3MF z layerlinga nie niesie własnych płyt: Bambu Studio i OrcaSlicer czytają płyty z 3MF tylko razem z ustawieniami projektu, a te zastąpiłyby twoje profile drukarki, filamentu i procesu, dlatego eksport je pomija. Po otwarciu pliku naciśnij w slicerze **Arrange** (A): części zajmujące większość stołu trafią po jednej na płytę. Albo wybierz przy eksporcie w {{ui:export.plates}} opcję {{ui:export.platesEach}}: dostaniesz ZIP z jednym 3MF na płytę.
+
+Więcej: [Eksport](chapter:files-and-saving#eksport)
+
 ### Jak przenieść moje kolory do slicera?
 
 Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. Każda bryła trafia do slicera z filamentem swojego koloru, który możesz tam zmienić; bryła w kilku kolorach ma też ściany pomalowane ich filamentami, dzięki czemu te kolory przejmują także OrcaSlicer i slicery na nim oparte. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
 Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
+Importujesz 3MF do projektu Bambu Studio, który jest już otwarty? Wtedy Bambu Studio zachowuje filamenty projektu i maluje pomalowane ściany numerami z pliku: róż, który w pliku jest filamentem 2, trafia na filament 2 projektu. Dlatego w oknie eksportu wybierz dla każdego koloru numer filamentu, na którym jest w twojej drukarce. Projekt zapamiętuje te numery; numer, którego nie ma żaden kolor, staje się w pliku nieużywanym filamentem, a {{ui:export.colors.renumber}} przywraca kolory do ich kolejności.
 
 Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF.
 

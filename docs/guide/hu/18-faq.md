@@ -428,10 +428,17 @@ A nyomtatóhoz 3MF vagy STL. A 3MF minden testet névvel és színnel ellátott 
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
+### A 3MF-em a szeletelőben egy lapon nyílik meg. Hogyan kapok minden darabnak külön lapot?
+
+A layerling 3MF-je nem hordoz saját lapokat: a Bambu Studio és az OrcaSlicer a lapokat csak a projektbeállításokkal együtt olvassa be egy 3MF-ből, ezek viszont felülírnák a saját nyomtató-, filament- és folyamatprofilodat, ezért az export kihagyja őket. A fájl megnyitása után nyomd meg a szeletelőben az **Arrange** (A) gombot: a nyomtatótér nagy részét kitöltő darabok egyenként kerülnek egy lapra. Vagy válaszd exportáláskor a {{ui:export.plates}} alatt a {{ui:export.platesEach}} lehetőséget: kapsz egy ZIP-et lapónként egy 3MF-fel.
+
+Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
+
 ### Hogyan jutnak el a színeim a szeletelőbe?
 
 Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett testnél pedig a festés a lapokon marad. A Bambu Studio és az OrcaSlicer megnyitáskor megkérdezi, hogyan rendelje a színeket a filamentjeidhez. Minden test a színe filamentjével érkezik, amelyet a szeletelőben módosíthatsz; a több színű test lapjai a filamentjeikkel is ki vannak festve, így az OrcaSlicer és a rá épülő szeletelők is átveszik ezeket a színeket. Az exportablak a {{ui:export.colors.title}} alatt mutatja a színeket, abban a sorrendben számozva, ahogy a szeletelő 1., 2., 3. … filamentet csinál belőlük: ha a nyomatban felcserélődnek a színek, nézd meg, melyik szám melyik filamentet kapta. Két majdnem egyforma szín mégis két filament lesz; a {{ui:export.colors.merge}} eggyé teszi őket.
 Bármely két másik színt a {{ui:export.colors.combine}} alatt vonhatsz össze: válaszd ki a megszűnő színt és azt, amivé válik. Így eltűnik az a szín is, amelyet szinte mindenhol átfestettél, de az utolsó morzsái mégis külön filamentet kaptak.
+Egy már megnyitott Bambu Studio projektbe importálod a 3MF-et? Ekkor a Bambu Studio megtartja a projekt filamentjeit, és a festett felületeket a fájl számaival festi: a fájlban 2-es filamentként szereplő rózsaszín a projekt 2-es filamentjére kerül. Ezért az exportálás ablakában minden színhez válaszd ki annak a filamentnek a számát, amelyen a nyomtatódban van. A terv megjegyzi ezeket a számokat; az a szám, amelyet egyik szín sem kap, a fájlban nem használt filament lesz, és a(z) {{ui:export.colors.renumber}} visszaállítja a színek sorrendjét.
 
 Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként.
 

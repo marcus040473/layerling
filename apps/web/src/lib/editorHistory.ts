@@ -9,7 +9,7 @@ import {
   placementWorkplaneIsBase,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplane";
-import { normalizePlateNames } from "@/lib/buildPlateNames";
+import { normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
 import {
   COMPACT_RESOURCE_KEYS,
   COMPACT_STRING_KEYS,
@@ -61,8 +61,17 @@ export type EditorHistoryState = {
   index: number;
 };
 
-/** The plate names before and after a step; an empty list is the one plate without a name. */
-export type HistoryPlateChange = { before: string[]; after: string[] };
+/**
+ * How the plates lie: their size and how many stand in a row (undefined for all in one row). A step that changes it
+ * moves the bodies on the later plates with their plates, so Undo puts it back with them (Antigravity round 37).
+ */
+export type HistoryPlateLayout = { width: number; depth: number; perRow?: number };
+
+/**
+ * The plate names before and after a step; an empty list is the one plate without a name. `layoutBefore` and
+ * `layoutAfter` are there when the step also changed how the plates lie.
+ */
+export type HistoryPlateChange = { before: string[]; after: string[]; layoutBefore?: HistoryPlateLayout; layoutAfter?: HistoryPlateLayout };
 
 function plateNameList(value: unknown): string[] | null {
   if (value === undefined || value === null) return [];
@@ -71,18 +80,52 @@ function plateNameList(value: unknown): string[] | null {
   return names ? [...names] : [];
 }
 
+function plateLayout(value: unknown): HistoryPlateLayout | null {
+  if (!value || typeof value !== "object") return null;
+  const { width, depth, perRow } = value as { width?: unknown; depth?: unknown; perRow?: unknown };
+  if (typeof width !== "number" || typeof depth !== "number" || !(width > 0) || !(depth > 0) || !Number.isFinite(width) || !Number.isFinite(depth)) return null;
+  const row = normalizePlatesPerRow(perRow);
+  return row ? { width, depth, perRow: row } : { width, depth };
+}
+
+function sameLayout(a: HistoryPlateLayout, b: HistoryPlateLayout): boolean {
+  return a.width === b.width && a.depth === b.depth && a.perRow === b.perRow;
+}
+
 /** A step's plate change as stored, or undefined when it is none or cannot be read. */
 export function normalizeHistoryPlateChange(value: unknown): HistoryPlateChange | undefined {
   if (!value || typeof value !== "object") return undefined;
   const before = plateNameList((value as { before?: unknown }).before);
   const after = plateNameList((value as { after?: unknown }).after);
-  if (!before || !after || before.join("\0") === after.join("\0") && before.length === after.length) return undefined;
-  return { before, after };
+  if (!before || !after) return undefined;
+  const layoutBefore = plateLayout((value as { layoutBefore?: unknown }).layoutBefore);
+  const layoutAfter = plateLayout((value as { layoutAfter?: unknown }).layoutAfter);
+  const layoutChanged = Boolean(layoutBefore && layoutAfter && !sameLayout(layoutBefore, layoutAfter));
+  const namesChanged = before.join("\0") !== after.join("\0") || before.length !== after.length;
+  if (!namesChanged && !layoutChanged) return undefined;
+  return layoutChanged ? { before, after, layoutBefore: layoutBefore!, layoutAfter: layoutAfter! } : { before, after };
 }
 
 /** The plate change of a step from the names before and after it; undefined when the plates stayed as they were. */
 export function historyPlateChange(before: readonly string[] | undefined, after: readonly string[] | undefined): HistoryPlateChange | undefined {
   return normalizeHistoryPlateChange({ before: before ? [...before] : [], after: after ? [...after] : [] });
+}
+
+type PlateLayoutWorkspace = { width: number; depth: number; plates?: readonly string[]; platesPerRow?: number };
+
+/** How the plates of this workspace lie. */
+export function historyPlateLayout(workspace: PlateLayoutWorkspace): HistoryPlateLayout {
+  return workspace.platesPerRow ? { width: workspace.width, depth: workspace.depth, perRow: workspace.platesPerRow } : { width: workspace.width, depth: workspace.depth };
+}
+
+/** The plate change of a step that changed how the plates lie (another plate size, other rows), names included. */
+export function historyPlateLayoutChange(before: PlateLayoutWorkspace, after: PlateLayoutWorkspace): HistoryPlateChange | undefined {
+  return normalizeHistoryPlateChange({
+    before: before.plates ? [...before.plates] : [],
+    after: after.plates ? [...after.plates] : [],
+    layoutBefore: historyPlateLayout(before),
+    layoutAfter: historyPlateLayout(after),
+  });
 }
 
 /** The entry with this plate change, or the entry itself without one. */
@@ -101,21 +144,40 @@ export function platesAcrossHistory(
   from: number,
   to: number,
   current: readonly string[] | undefined,
-): { plates: string[] | undefined; changed: boolean } {
+): { plates: string[] | undefined; changed: boolean; layout?: HistoryPlateLayout } {
   let found: string[] | undefined;
+  let layout: HistoryPlateLayout | undefined;
   if (to < from) {
     for (let index = from; index > to; index -= 1) {
       const change = normalizeHistoryPlateChange(entries[index]?.plateChange);
       if (change) found = change.before;
+      if (change?.layoutBefore) layout = change.layoutBefore;
     }
   } else {
     for (let index = from + 1; index <= to; index += 1) {
       const change = normalizeHistoryPlateChange(entries[index]?.plateChange);
       if (change) found = change.after;
+      if (change?.layoutAfter) layout = change.layoutAfter;
     }
   }
   if (!found) return { plates: current ? [...current] : undefined, changed: false };
-  return { plates: normalizePlateNames(found), changed: true };
+  return { plates: normalizePlateNames(found), changed: true, ...(layout ? { layout } : {}) };
+}
+
+/**
+ * The workspace as state `to` of the history had it, going there from state `from` with `workspace` now: its plate
+ * names and, when a step on the way changed them, how its plates lay (size and rows). For the History view and Undo.
+ */
+export function workspaceAcrossHistory<W extends PlateLayoutWorkspace>(
+  entries: readonly Pick<EditorHistoryEntry, "plateChange">[],
+  from: number,
+  to: number,
+  workspace: W,
+): W {
+  const result = platesAcrossHistory(entries, from, to, workspace.plates);
+  const next = { ...workspace, plates: result.plates };
+  if (!result.layout) return next;
+  return { ...next, width: result.layout.width, depth: result.layout.depth, platesPerRow: result.layout.perRow };
 }
 
 /**
@@ -130,11 +192,23 @@ export function historyWithPlateChangesFolded(entries: EditorHistoryEntry[], rem
   entries.forEach((entry, index) => {
     const own = normalizeHistoryPlateChange(entry.plateChange);
     if (gone.has(index)) {
-      if (own) carried = { before: carried?.before ?? own.before, after: own.after };
+      if (own) {
+        carried = {
+          before: carried?.before ?? own.before,
+          after: own.after,
+          layoutBefore: carried?.layoutBefore ?? own.layoutBefore,
+          layoutAfter: own.layoutAfter ?? carried?.layoutAfter,
+        };
+      }
       return;
     }
     if (!carried) return;
-    const merged = normalizeHistoryPlateChange({ before: carried.before, after: own?.after ?? carried.after });
+    const merged = normalizeHistoryPlateChange({
+      before: carried.before,
+      after: own?.after ?? carried.after,
+      layoutBefore: carried.layoutBefore ?? own?.layoutBefore,
+      layoutAfter: own?.layoutAfter ?? carried.layoutAfter,
+    });
     carried = undefined;
     result ??= entries.slice();
     const next: EditorHistoryEntry = { ...entry };

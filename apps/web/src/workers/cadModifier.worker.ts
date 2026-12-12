@@ -7,7 +7,7 @@ import { cadTreatmentLostFaces, cadTreatmentReach, TREATMENT_LOST_FACES_MESSAGE 
 import { cadFaultyEdgeIds } from "@/lib/cadFaultyEdges";
 import { treatFromOtherChainEdge } from "@/lib/cadChainStart";
 import { cornerEdgeCandidates, edgesTouchingEnds } from "@/lib/cadCornerEdges";
-import { innerCornerEdges, treatAfterInnerCorners } from "@/lib/cadInnerCorners";
+import { innerCornerEdges, openMeshEdges, treatAfterInnerCorners } from "@/lib/cadInnerCorners";
 import { cadTreatmentCrossesFaces } from "@/lib/cadCrossedFaces";
 import { OcctKernel, type OcctModuleFactory, type ShapeHandle } from "occt-wasm";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
@@ -351,6 +351,9 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   if (part.primitive) {
     return reconstructPrimitiveSolid(cad, part.primitive);
   }
+  // An exact try that fails leaves its edges, wires and faces behind for the whole session (a thread about 500
+  // handles, a helical gear about 590): handles made since here belong to this part's tries only.
+  const mark = cad.checkpoint();
   if (part.profile) {
     try {
       const solid = reconstructProfileSolid(cad, part.profile);
@@ -360,6 +363,8 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
       // Without its mesh (too dense to send) there is nothing to fall back on;
       // with it, the part goes the way it always went.
       if (isFatalKernelFault(error)) throw error;
+      // What the failed try made is let go before the next way is taken: nothing of it is kept.
+      releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
         const reason = error instanceof Error ? error.message : String(error ?? "");
         throw new Error(`This shape could not be rebuilt as an exact CAD body, and its mesh is too dense for edge treatment. ${reason}`.trim());
@@ -377,6 +382,8 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     } catch (error) {
       // As for a profile: with its mesh along, the part goes the way it always went.
       if (isFatalKernelFault(error)) throw error;
+      // What the failed try made is let go before the next way is taken: nothing of it is kept.
+      releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
         const reason = error instanceof Error ? error.message : String(error ?? "");
         throw new Error(`This thread could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
@@ -394,6 +401,8 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     } catch (error) {
       // As for a profile: with its mesh along, the part goes the way it always went.
       if (isFatalKernelFault(error)) throw error;
+      // What the failed try made is let go before the next way is taken: nothing of it is kept.
+      releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
         const reason = error instanceof Error ? error.message : String(error ?? "");
         throw new Error(`This spring could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
@@ -411,6 +420,8 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     } catch (error) {
       // As for a profile: with its mesh along, the part goes the way it always went.
       if (isFatalKernelFault(error)) throw error;
+      // What the failed try made is let go before the next way is taken: nothing of it is kept.
+      releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
         const reason = error instanceof Error ? error.message : String(error ?? "");
         throw new Error(`This gear could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
@@ -428,6 +439,8 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     } catch (error) {
       // As for a profile: with its mesh along, the part goes the way it always went.
       if (isFatalKernelFault(error)) throw error;
+      // What the failed try made is let go before the next way is taken: nothing of it is kept.
+      releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
         const reason = error instanceof Error ? error.message : String(error ?? "");
         throw new Error(`This Hirth joint could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
@@ -445,6 +458,8 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     } catch (error) {
       // As for a profile: with its mesh along, the part goes the way it always went.
       if (isFatalKernelFault(error)) throw error;
+      // What the failed try made is let go before the next way is taken: nothing of it is kept.
+      releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
         const reason = error instanceof Error ? error.message : String(error ?? "");
         throw new Error(`This ${ENCLOSURE_PART_NAMES[part.enclosure.kind]} could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
@@ -462,6 +477,8 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     } catch (error) {
       // As for a profile: with its mesh along, the part goes the way it always went.
       if (isFatalKernelFault(error)) throw error;
+      // What the failed try made is let go before the next way is taken: nothing of it is kept.
+      releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
         const reason = error instanceof Error ? error.message : String(error ?? "");
         throw new Error(`This Gridfinity part could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
@@ -478,6 +495,8 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     } catch (error) {
       // As for a profile: with its mesh along, the part goes the way it always went.
       if (isFatalKernelFault(error)) throw error;
+      // What the failed try made is let go before the next way is taken: nothing of it is kept.
+      releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
         const reason = error instanceof Error ? error.message : String(error ?? "");
         throw new Error(`This imported STEP body could not be restored for edge treatment, and its mesh is too dense to use instead. ${reason}`.trim());
@@ -501,13 +520,15 @@ const PLANAR_FACE_TRIANGLE_LIMIT = 6000;
  */
 function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   // Make exact may find what the edge tool, with its smaller limits, left as a mesh: it does not take the kept one.
-  const key = meshSolidKey(part);
+  // Holes cut as facets (the second try of a body whose exact cut meshed with gaps) are neither taken from nor kept in it.
+  const key = facetedHolesTry && part.hole ? null : meshSolidKey(part);
   const kept = key === null ? undefined : meshSolids.get(key);
   if (key !== null && kept !== undefined && (!exactRequested || kept.report)) {
     try {
       const restored = cad.fromBREP(kept.brep);
       if (cad.isSolid(restored) && cadShapeIsValid(cad, restored)) {
         if (kept.report) exactReports.push(kept.report);
+        if (kept.report && part.hole && part.positions) exactHoleMeshBuilt = true;
         if (kept.report ? facetedReport(kept.report) : facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
         return restored;
       }
@@ -519,6 +540,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   const rebuilt = rebuiltMeshSolid(cad, part);
   const solid = rebuilt.solid;
   if (rebuilt.report) exactReports.push(rebuilt.report);
+  if (rebuilt.report && part.hole && part.positions) exactHoleMeshBuilt = true;
   if (rebuilt.report ? facetedReport(rebuilt.report) : facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
   if (key !== null) {
     try {
@@ -574,6 +596,15 @@ const EXACT_REQUEST_BUDGET_MS = 90000;
 /** While a prepare runs: whether it is Make exact, and what its mesh parts were rebuilt from. */
 let exactRequested = false;
 let exactReports: CadModifierExactReport[] = [];
+/**
+ * Second try of a body whose cut by exact holes meshes with gaps: the holes of mesh parts stay facets, as before exact
+ * rebuilds existed (#2646: the cones of ten countersinks came out of the cut with ellipse rims and a handful of triangles).
+ */
+let facetedHolesTry = false;
+/** Whether the last reconstruction cut with a hole it rebuilt exactly from a mesh: only then facets are another way. */
+let exactHoleMeshBuilt = false;
+/** Facets are a face each: a body cut that way is taken up to this many faces (ten countersinks came to 896). */
+const FACETED_HOLES_MAX_FACES = 3000;
 /**
  * Mesh parts of this prepare rebuilt from their triangles without an exact report that kept a face per triangle
  * (facetedMeshSolid): their faces are facets, not the body's faces. An exact part (profile, thread, STEP...) that fell
@@ -636,6 +667,7 @@ function exactReportOf(report: ExactMeshReport): CadModifierExactReport {
  * flat faces are built whole below) or it does not come out as a valid solid.
  */
 function exactMeshSolid(cad: OcctKernel, part: CadModifierMeshPart): { solid: ShapeHandle; report: CadModifierExactReport } | null {
+  if (facetedHolesTry && part.hole && !exactRequested) return null;
   const limit = exactRequested ? EXACT_REQUEST_TRIANGLE_LIMIT : EXACT_MESH_TRIANGLE_LIMIT;
   if (!part.positions || !part.indices || part.indices.length / 3 > limit) return null;
   try {
@@ -851,7 +883,7 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
       // Merging the faces of a valid union can break it, as it can after a cut (#938): an enclosure joined with a
       // screen holder made exact from a mesh came out of simplify with a broken shell, every step after it stayed
       // broken, and the group could not be chamfered at all (#1425).
-      joined = guardedFuse ? tidiedIfValid(cad, union, cadShapeIsValid) : cad.unifySameDomain(cad.simplify(union));
+      joined = guardedFuse ? tidiedIfValid(cad, union, cadShapeIsValid) : tidiedKeepingMeshClosed(cad, union);
     }
     return joined;
   };
@@ -864,10 +896,46 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
   return result;
 }
 
+/**
+ * Merging the faces of one surface (simplify, unifySameDomain) can leave a body the kernel meshes with gaps: the halves of
+ * each countersink's cone of a grouped plate joined into one cone came out with a handful of triangles, so the mesh stood
+ * open along the circles it meets the plane in, and no fillet of the body got past the editor's check for gaps (Issue
+ * #2646: 139 open edges, every size refused). The body before the merge is taken when the merge is what opened its mesh.
+ */
+function withoutOpenedMesh(cad: OcctKernel, merged: ShapeHandle, unmerged: ShapeHandle) {
+  const copies: ShapeHandle[] = [];
+  const openIn = (body: ShapeHandle) => {
+    const copy = cad.copy(body);
+    copies.push(copy);
+    return openMeshEdges(cad, copy);
+  };
+  try {
+    const faces = cad.subShapeCount(merged, "face");
+    // Nothing was merged: nothing to take back. Large bodies are not meshed twice for it.
+    const before = cad.subShapeCount(unmerged, "face");
+    if (faces > 400 || before > 400 || faces === before) return merged;
+    const open = openIn(merged);
+    if (open <= 4) return merged;
+    // Taken back only when it is a valid body with a closed mesh (a few stray open edges are the kernel's, #2195).
+    return cadShapeIsValid(cad, unmerged) && openIn(unmerged) <= 4 ? unmerged : merged;
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+    return merged;
+  } finally {
+    releaseHandles(cad, copies);
+  }
+}
+
+/** The faces of a body merged (simplify, unifySameDomain), the body as it was if the merge opened its mesh (#2646). */
+function tidiedKeepingMeshClosed(cad: OcctKernel, body: ShapeHandle) {
+  return withoutOpenedMesh(cad, cad.unifySameDomain(cad.simplify(body)), body);
+}
+
 function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guardedFuse = false): ShapeHandle {
   // Each try counts its own parts: a retry after releaseSession rebuilds them all again (Antigravity round 33).
   exactReports = [];
   facetedMeshSolids = 0;
+  exactHoleMeshBuilt = false;
   // A hole on its own, or a group of holes only, is the body to treat itself (#1055): it stays a
   // hole in the scene, and here it is built like a solid.
   const holesOnly = parts.length > 0 && parts.every((part) => part.hole);
@@ -877,16 +945,15 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guarded
   // The repair runs on a copy: ShapeFix also rewrites the sub-shapes it
   // shares with its input, so a body it breaks would be broken for the
   // fallback below as well.
-  result = cad.fixShape(cad.copy(combined));
-  result = cad.simplify(result);
-  result = cad.unifySameDomain(result);
+  const repaired = cad.fixShape(cad.copy(combined));
+  result = tidiedKeepingMeshClosed(cad, repaired);
   if (!cadShapeIsValid(cad, result) && cadShapeIsValid(cad, combined)) {
     // The repair can break a body that was valid to begin with: a filleted
     // text (several glyph solids with curved fillets) comes back from its
     // stored BREP valid, and fixShape turns it invalid, so a second edge
     // treatment on it failed. Keep the body as it was.
     try {
-      const untouched = cad.unifySameDomain(cad.simplify(combined));
+      const untouched = tidiedKeepingMeshClosed(cad, combined);
       result = cadShapeIsValid(cad, untouched) ? untouched : combined;
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
@@ -912,6 +979,51 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guarded
  * failed attempt's handles are all that is in the arena and can go.
  */
 function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPart[]) {
+  const first = reconstructPartsWithExactFallback(cad, parts);
+  // Only a hole rebuilt exactly from a mesh can be cut as facets instead.
+  if (!exactHoleMeshBuilt || exactRequested || cad.subShapeCount(first, "face") > 400) return first;
+  const openIn = (body: ShapeHandle) => {
+    const copy = cad.copy(body);
+    try {
+      return openMeshEdges(cad, copy);
+    } finally {
+      releaseHandles(cad, [copy]);
+    }
+  };
+  let firstBrep: string;
+  try {
+    // A few stray open edges are the kernel's (#2195); more say the cut left faces that do not mesh to meet (#2646).
+    if (openIn(first) <= 4) return first;
+    firstBrep = storedBrep(cad, first);
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+    return first;
+  }
+  const keptReports = exactReports;
+  const keptFaceted = facetedMeshSolids;
+  // The second try may clear the whole session (a group that needs its second way), so neither body is kept alive across
+  // it: the first as its BREP, the one taken as its BREP again, and the session is cleared before the result is put back.
+  // The first pass's handles go before the second try, so the kernel never holds both passes at once (Antigravity round 38).
+  releaseSession(cad);
+  facetedHolesTry = true;
+  let taken: string | null = null;
+  try {
+    const second = reconstructPartsWithExactFallback(cad, parts);
+    if (cadShapeIsValid(cad, second) && cad.subShapeCount(second, "face") <= FACETED_HOLES_MAX_FACES && openIn(second) <= 4) taken = storedBrep(cad, second);
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+  } finally {
+    facetedHolesTry = false;
+  }
+  if (taken === null) {
+    exactReports = keptReports;
+    facetedMeshSolids = keptFaceted;
+  }
+  releaseSession(cad);
+  return cad.fromBREP(taken ?? firstBrep);
+}
+
+function reconstructPartsWithExactFallback(cad: OcctKernel, parts: CadModifierMeshPart[]) {
   exactProfileBodiesUsed = 0;
   try {
     return reconstructParts(cad, parts);
@@ -1513,22 +1625,10 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
           component = floored;
         }
         const floorThickness = floor ?? request.amount;
-        // The shelf ledge (#1663) goes in first, so the foot, the floor and the dividers come after it. Its top, so the
-        // dividers end level with it and a shelf plate lies on both.
+        // The shelf ledge (#1663). Its top, so the dividers end level with it and a shelf plate lies on both. It goes in
+        // after a stacking foot or a Gridfinity floor, measured from the floor they raise (Antigravity round 38): before
+        // them it lay a wall above the bottom, inside the raised floor, and narrowed the cavity the foot is cut from.
         let shelfTop: number | null = null;
-        if (request.shellShelf && request.shellShelf > 0) {
-          shelfTop = activeCad.getBoundingBox(component).ymin + floorThickness + clampShellShelfHeight(request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT);
-          const open = shellOpenSides(request.shellOpenings);
-          // Open at the top the plates come in from above; open at the front or a side instead they slide in level (#2188).
-          const entry = shellShelfEntry(open);
-          if (!entry) throw new Error(SHELF_NEEDS_TOP_MESSAGE);
-          const levels = shellShelfLevels(request.shellShelf, request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, request.shellShelfCount, request.shellShelfSpacing, entry);
-          const shelved = entry === "top"
-            ? shellShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, floorThickness)
-            : shellSideShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, open, floorThickness);
-          if (shelved !== component) activeCad.release(component);
-          component = shelved;
-        }
         // Stacking first (the foot and the floor raised over it), then a Gridfinity floor on that floor, then dividers: only
         // for a body hollowed with its top open.
         const stack = request.shellStack && request.shellStack > 0 ? request.shellStack : 0;
@@ -1557,6 +1657,21 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
           floorTop = bottom + lift + shellGridFloor(grid);
           if (floored !== component) activeCad.release(component);
           component = floored;
+        }
+        if (request.shellShelf && request.shellShelf > 0) {
+          const raisedFloorTop = stack || grid ? floorTop : null;
+          const shelfFloor = raisedFloorTop === null ? floorThickness : raisedFloorTop - activeCad.getBoundingBox(component).ymin;
+          shelfTop = activeCad.getBoundingBox(component).ymin + shelfFloor + clampShellShelfHeight(request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT);
+          const open = shellOpenSides(request.shellOpenings);
+          // Open at the top the plates come in from above; open at the front or a side instead they slide in level (#2188).
+          const entry = shellShelfEntry(open);
+          if (!entry) throw new Error(SHELF_NEEDS_TOP_MESSAGE);
+          const levels = shellShelfLevels(request.shellShelf, request.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, request.shellShelfCount, request.shellShelfSpacing, entry);
+          const shelved = entry === "top"
+            ? shellShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, shelfFloor)
+            : shellSideShelvesSolid(activeCad, component, levels, request.amount, request.shellShelfSlope === true, open, shelfFloor);
+          if (shelved !== component) activeCad.release(component);
+          component = shelved;
         }
         // With a Gridfinity floor no dividers (its bins fill the cells): a design saved with both keeps its floor.
         if (dividers && !grid) {

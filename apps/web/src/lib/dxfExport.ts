@@ -78,7 +78,7 @@ export function cleanDxfLoop(points: readonly DxfPoint[]): Point[] {
     if (loop.length === 0 || distance(loop[loop.length - 1], point) > MIN_SIDE) loop.push(point);
   });
   while (loop.length > 1 && distance(loop[0], loop[loop.length - 1]) <= MIN_SIDE) loop.pop();
-  // Drop corners that lie on the line through their neighbours, until none is left. Each pass walks the loop once
+  // Drop corners that lie on the line between their neighbours, until none is left. Each pass walks the loop once
   // and moves the corners that stay to the front: a corner is held against the last corner kept before it (the
   // loop's last corner for the first one) and the corner after it (the first one kept for the last corner).
   let removed = true;
@@ -90,7 +90,11 @@ export function cleanDxfLoop(points: readonly DxfPoint[]): Point[] {
     for (; read < total && kept + total - read > 3; read += 1) {
       const previous = kept > 0 ? loop[kept - 1] : loop[total - 1];
       const next = read + 1 < total ? loop[read + 1] : loop[0];
-      if (distanceToLine(loop[read], previous, next) < STRAIGHT_TOLERANCE) {
+      const point = loop[read];
+      // Only a corner between its neighbours lies on a straight side; the tip of a spike that runs out and back
+      // along one line lies on that line too, and stays.
+      const ahead = (point.x - previous.x) * (next.x - point.x) + (point.y - previous.y) * (next.y - point.y);
+      if (ahead >= 0 && distanceToLine(point, previous, next) < STRAIGHT_TOLERANCE) {
         removed = true;
       } else {
         loop[kept] = loop[read];

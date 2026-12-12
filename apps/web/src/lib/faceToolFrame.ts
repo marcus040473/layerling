@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
-import { FACE_TOOL_OVERLAP, faceToolHeight, faceToolSettingsOn, faceToolWorkplane, insetFaceProfile, insetSketchProfile, type FaceToolSettings } from "@/lib/faceTool";
+import { FACE_TOOL_OVERLAP, FACE_TOOL_POCKET_BITE, faceToolHeight, faceToolSettingsOn, faceToolWorkplane, insetFaceProfile, insetSketchProfile, type FaceToolSettings } from "@/lib/faceTool";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import type { PerforableFace } from "@/lib/holePatternShapes";
 import { placementWorkplaneFromSurface, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { cadSketchRegions } from "@/lib/sketchCadProfile";
+import { cadSketchRegions, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { sketchBodyAnchor } from "@/lib/sketchPlacement";
 import { sketchBodyStretch } from "@/lib/sketchResize";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
@@ -15,17 +15,20 @@ import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
  * Where a plain extruded sketch body's sketch lies: the plane of its bottom face, sketch x and z
  * along the body's own axes, the sketch's origin where Edit sketch puts it (as beginSketchEdit in
  * LayerlingEditor works it out). Null for a body whose bottom face is not its sketch any more
- * (stretched, tapered, twisted, mirrored, edge-treated, stroked, with a key ring, revolved, swept, grouped),
- * and for a sketch of more than one area, whose top is more than the one face that was picked.
+ * (stretched, tapered, twisted, mirrored, edge-treated, stroked, with a key ring, revolved, swept, grouped,
+ * a tag's layer laid in flush or with text on its back), and for a sketch of more than one area, whose top is
+ * more than the one face that was picked. A silhouette counts the areas it is built from: its outer outlines.
  */
 export function sketchBodyFrame(shape: WorkplaneShape): PlacementWorkplane | null {
   const profile = shape.sketchProfile;
   if (!profile || (shape.sketchOperation && shape.sketchOperation !== "extrude") || shape.sketchRevolve || profile.stroke || profile.inset || profile.keyring) return null;
+  // A pocket laid in flush or text sunk in the back is cut out of the top or the bottom: they are not the sketch any more (Antigravity round 37).
+  if (profile.flush || profile.back || profile.backFill) return null;
   if (shape.hole || shape.mirrorX || shape.mirrorY || shape.mirrorZ || shape.edgeTreatments?.length || shape.groupedShapes?.length) return null;
   if (shapeHasShapeDeform(shape) || sketchBodyStretch(shape)) return null;
   let regions: ReturnType<typeof cadSketchRegions>;
   try {
-    regions = cadSketchRegions(profile);
+    regions = cadSketchRegions(builtOutline(profile));
   } catch {
     return null;
   }
@@ -44,6 +47,16 @@ export function sketchBodyFrame(shape: WorkplaneShape): PlacementWorkplane | nul
     { x: normal.x, y: normal.y, z: normal.z },
     { x: xAxis.x, y: xAxis.y, z: xAxis.z },
   );
+}
+
+/** The outlines a sketch body is built from: a silhouette's outer ones only, as editorSketchCad.ts builds it (#197). */
+function builtOutline(profile: SketchProfile): SketchProfile {
+  return profile.silhouette ? silhouetteSketchProfile(profile) : profile;
+}
+
+/** Whether every side of a sketch is a straight line, so that its outline as points is the outline itself. */
+function straightSidesOnly(profile: SketchProfile) {
+  return profile.segments.every((segment) => segment.construction || (segment.kind ?? "line") === "line");
 }
 
 /**
@@ -81,9 +94,18 @@ export function faceToolPlan(runtime: ManifoldToplevel, source: WorkplaneShape, 
   const capWorkplane = source.sketchProfile ? sketchCapWorkplane(source, face, settings) : null;
   if (capWorkplane && source.sketchProfile) {
     const outline = { ...cloneSketchProfile(source.sketchProfile), images: [] };
-    if (setIn && !insetSketchProfile(runtime, outline, inset)) return null;
+    // A pocket that is not set in would have its walls on the body's own: built from the same sketch but placed by
+    // another sum, they come out a rounding error apart and the cut leaves paper-thin skins. With straight sides the
+    // outline as points is exact, so it is grown by the bite like a face's outline (#2486, Antigravity round 37);
+    // a curved outline as points would leave slivers of the true curve in the exact body, so it stays as it was.
+    if (settings.direction === "in" && inset.distance === 0 && straightSidesOnly(outline)) {
+      const grown = insetSketchProfile(runtime, builtOutline(outline), { distance: -FACE_TOOL_POCKET_BITE, radius: inset.radius });
+      return grown ? { profile: grown, workplane: capWorkplane, height } : null;
+    }
+    // The inset is checked on what the body is built from: a silhouette's holes are not in it.
+    if (setIn && !insetSketchProfile(runtime, builtOutline(outline), inset)) return null;
     return { profile: setIn ? { ...outline, inset } : outline, workplane: capWorkplane, height };
   }
-  const profile = insetFaceProfile(runtime, face.outline, inset.distance, inset.radius);
+  const profile = insetFaceProfile(runtime, face.outline, settings.direction === "in" && inset.distance === 0 ? -FACE_TOOL_POCKET_BITE : inset.distance, inset.radius);
   return profile ? { profile, workplane: faceToolWorkplane(face, settings), height } : null;
 }

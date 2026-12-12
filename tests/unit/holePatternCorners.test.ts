@@ -68,4 +68,15 @@ describe("mounting holes in the corners", () => {
     // Three are allowed round a circle.
     expect(holePatternCenters({ loops: [circle] }, settings({ cornerCount: 3 })).centers).toHaveLength(3);
   });
+
+  it("gives the bolt circle the middles lie on, for a round face only", () => {
+    const circle = Array.from({ length: 64 }, (_, i) => ({ u: 50 * Math.cos((i / 64) * 2 * Math.PI), v: 50 * Math.sin((i / 64) * 2 * Math.PI) }));
+    // Measured to the middles: 100 - 2 x 5.
+    expect(holePatternCenters({ loops: [circle] }, settings({ size: 4, margin: 5, cornerToCenter: true, cornerCount: 6 })).boltCircle).toBeCloseTo(90, 6);
+    // Measured to the holes' edge: the hole's radius further in, 100 - 2 x (5 + 2).
+    expect(holePatternCenters({ loops: [circle] }, settings({ size: 4, margin: 5, cornerCount: 6 })).boltCircle).toBeCloseTo(86, 6);
+    // No holes fit, no circle; a rectangle has none.
+    expect(holePatternCenters({ loops: [circle] }, settings({ size: 4, margin: 60, cornerToCenter: true })).boltCircle).toBeUndefined();
+    expect(holePatternCenters({ loops: [rect(100, 60)] }, settings({ size: 4, cornerToCenter: true })).boltCircle).toBeUndefined();
+  });
 });

@@ -24,7 +24,7 @@ Alle designene dine dukker senere opp på startsiden med et forhåndsbilde. De l
 - **Til høyre** finner du **egenskapspanelet** for den valgte formen: farge, mål, posisjon og alt annet som hører til formen. Det er mer nøyaktig å skrive inn tall enn å dra.
 - **Til venstre** er **visningslinjen** med **visningskuben** over. Med dem flytter du deg rundt i scenen – mer om dette i [Visning og arbeidsplan](chapter:view-and-workplane).
 - **Ved siden av visningslinjen** åpner **objektlisten** seg ([[Ctrl]]+[[Shift]]+[[O]]), med alle formene i designet. Mer i [Velge og ordne](chapter:select-and-arrange).
-- **Til høyre for visningskuben** dukker **statusmeldingen** opp når layerling har noe å fortelle deg, for eksempel hva et verktøy venter på fra deg som neste steg. Når det ikke er noe å si, er den ikke der. Etter et trinn som en sammenslåing forteller den kort hva som ble gjort, og tilbyr {{ui:shortcuts.undo}}; {{ui:workspace.showStepNotices}} under innstillingene slår av disse meldingene.
+- **Øverst til venstre i visningen** dukker **statusmeldingen** opp når layerling har noe å fortelle deg, for eksempel hva et verktøy venter på fra deg som neste steg. Når det ikke er noe å si, er den ikke der. Etter et trinn som en sammenslåing forteller den kort hva som ble gjort, og tilbyr {{ui:shortcuts.undo}}; {{ui:workspace.showStepNotices}} under innstillingene slår av disse meldingene.
 - **Verktøyvinduer** åpner seg over arbeidsplanet når du starter et verktøy som avrunding, mønster eller uthuling. Dra et vindu til side i tittellinjen hvis det dekker over noe.
 - **Helt øverst** bytter du mellom {{ui:editor.modeGeometry}} og {{ui:editor.modeSketch}}, gir designet nytt navn og velger språk og fargetema.
 

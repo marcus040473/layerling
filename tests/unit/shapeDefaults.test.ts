@@ -122,6 +122,11 @@ describe("what is saved as default comes back in a new shape", () => {
     ["pulley", { boreForm: "d", boreFlat: 4.5, boreClearance: 0.2 }],
     ["gear", { boreForm: "doubleD", boreFlat: 3, boreClearance: 0.1 }],
     ["hirth", { boreForm: "d", boreFlat: 4.5 }],
+    // Six text settings that "Save as default" dropped until Antigravity round 37.
+    ["text", { textSpacing: 20, textLetterWidth: 80, textStretch: true }],
+    ["text", { textVertical: true }],
+    ["text", { textEdge: { kind: "chamfer", size: 0.4, side: "both" } }],
+    ["text", { textCurved: true, textRadius: 30, textFullCircle: true }],
   ])("%s keeps %o", (kind, patch) => {
     const made = roundTrip(kind, patch);
     for (const [key, value] of Object.entries(patch)) expect(made[key], `${kind}.${key}`).toEqual(value);

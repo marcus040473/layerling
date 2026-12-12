@@ -107,13 +107,16 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
       result = chamfered;
     }
     const deflection = request.revolve ? sketchRevolveCadDeflection(request.profile, request.revolve.smoothness) : sketchCadDeflection(request.profile);
+    // Written before the meshing: the kernel keeps the triangles on the shape and would write them into the stored
+    // text too (a circle extruded: 965 bytes bare, 22 880 with its mesh), and a body stored with them can restore as
+    // "not valid" for a later treatment (#215).
+    const brep = cad.toBREP(result);
     // The side of an extruded curve in straight strips, not the kernel's leaning triangles (#1696), and a flat face
     // the kernel left without triangles capped from its rim (#1711).
     const mesh = tessellateCappingFlatGaps(cad, result, { linearDeflection: deflection.linear, angularDeflection: deflection.angular });
     const positions = new Float32Array(mesh.positions);
     const normals = new Float32Array(mesh.normals);
     const indices = new Uint32Array(mesh.indices);
-    const brep = cad.toBREP(result);
     post({ type: "built", requestId: request.requestId, positions, normals, indices, triangleCount: mesh.triangleCount, brep, deflection }, [positions.buffer, normals.buffer, indices.buffer]);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error ?? "The CAD kernel could not build this sketch");

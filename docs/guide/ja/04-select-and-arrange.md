@@ -179,6 +179,7 @@ summary: シェイプの選び方、オブジェクトリストでのさがし�
 AI も MCP ブリッジ経由で `layerling_perforate_face` を使って同じことができます（[AI と MCP](chapter:ai-with-mcp) の章を参照してください）。
 
 側面に切り欠きがある板やふたでは、{{ui:holePattern.arrangement.perimeter}} を使うと穴の間隔が不ぞろいになります。そのために {{ui:holePattern.title}} には、{{ui:holePattern.mode.pattern}} のとなりに 2 つ目のタブ {{ui:holePattern.mode.mounting}} があります。これは選んだ面を囲む一番小さい長方形の四隅に穴を置き、傾いていたり切り欠きがあったりする板でも、それぞれの側面から同じ距離にそろえます。{{ui:holePattern.mounting.distance}} は穴のふち（ねじの頭をふくむ）までを測り、{{ui:holePattern.mounting.toCenter}} を選ぶと穴の中心までを測ります。{{ui:holePattern.mounting.count}} を指定すると、4 つが四隅に入り、残りは組になって辺に沿って均等に並びます（水を通さないふたなど）。丸い箱のふたのような丸い面では、3 つ以上の穴が円周上に均等に並びます。穴の種類とサイズはパターンのときと同じく、ふつうの穴・座ぐり・皿穴、貫通または深さ指定から選べます。これらはボディとグループ化されたふつうの穴として作られるので、グループの {{ui:inspector.groupHoleDiameter}} もそのまま使えます。
+丸い面では、穴の中心が並ぶピッチ円の直径もパネルに表示され、チェックボックスは {{ui:holePattern.mounting.toCenterRound}} になります。
 
 {{ui:holePattern.mode.mounting}} タブの {{ui:holePattern.mounting.for}} では、上の {{ui:holePattern.rack.screws}} か、19 インチラックに取り付ける前面パネル用の {{ui:holePattern.rack.option}} を選べます。後者を選ぶと、四隅に 10.3 × 6.8 mm の長穴が 4 つ、パネルの長い辺に沿って、横方向に 465.1 mm の間隔で開くので、ラックのレールにぴったり合います。このときは穴の種類、サイズ、距離の設定は使いません。{{ui:holePattern.rack.size}} は最初は {{ui:holePattern.rack.fit}} になっており、そのパネルが収まる最小の整数ラックユニットの真ん中に置かれるため、上下の穴がはしから同じ距離になり、どのユニットの位置でもレールの穴に合います。または、IEC 60297-3-100 に合わせた 1U から 6U の標準パネルを選べます。面の高さがその基準とちがうときは注意が出ます。選択欄の下の行には穴がどこに開いたかが表示され、面がせますぎたり低すぎたりするときは穴がない理由が表示されます。
 

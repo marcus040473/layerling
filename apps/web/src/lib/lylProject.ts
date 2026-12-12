@@ -105,6 +105,12 @@ const SHAPE_KINDS = new Set([
   "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
+/** A pulley's number settings (types/layerling.ts), checked on reading a design. */
+const PULLEY_NUMBER_KEYS = [
+  "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRingHeight",
+  "pulleyThrustRingDiameter", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter",
+] as const;
+
 const FEATURE_TYPES = new Set([
   "group", "boolean-subtraction", "boolean-intersection", "mirror", "sketch-extrusion", "sketch-revolve", "sketch-sweep", "fillet", "chamfer", "chamfillet", "shell", "delete-face", "offset",
 ]);
@@ -1865,6 +1871,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   for (const field of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
     if (definition[field] !== undefined && typeof definition[field] !== "string") throw new Error(`${label}.${field} must be an id`);
   }
+  // The slot a swap label was laid out for: a wall, or a compartment as "column,row".
+  if (definition.gridfinityLabelShelf !== undefined && typeof definition.gridfinityLabelShelf !== "string") throw new Error(`${label}.gridfinityLabelShelf must be a name`);
   // A Rounded box's own corner radii (Discussion #1470), also on a box frame made of one.
   if (definition.cornerFillets !== undefined) {
     const corners = definition.cornerFillets;
@@ -2189,10 +2197,24 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const centerHoleSize = finiteNumber(definition.centerHoleSize, `${label}.centerHoleSize`);
       if (centerHoleSize < 0) throw new Error(`${label}.centerHoleSize cannot be negative`);
     }
-    if (!["spur", "helical", "herringbone", "bevel", "internal", "rack"].includes(definition.gearType as string)) throw new Error(`${label}.gearType is invalid`);
+    if (!["spur", "helical", "herringbone", "bevel", "internal", "rack", "worm", "wormWheel"].includes(definition.gearType as string)) throw new Error(`${label}.gearType is invalid`);
     if (definition.gearRim !== undefined) {
       const rim = finiteNumber(definition.gearRim, `${label}.gearRim`);
       if (rim <= 0) throw new Error(`${label}.gearRim must be positive`);
+    }
+    if (definition.wormStarts !== undefined) {
+      const starts = finiteNumber(definition.wormStarts, `${label}.wormStarts`);
+      if (!Number.isInteger(starts) || starts < 1 || starts > 4) throw new Error(`${label}.wormStarts is outside the supported range`);
+    }
+    if (definition.wormDiameterFactor !== undefined) {
+      const factor = finiteNumber(definition.wormDiameterFactor, `${label}.wormDiameterFactor`);
+      if (factor < 6 || factor > 24) throw new Error(`${label}.wormDiameterFactor is outside the supported range`);
+    }
+    if (definition.wormHand !== undefined && definition.wormHand !== "right" && definition.wormHand !== "left") {
+      throw new Error(`${label}.wormHand is invalid`);
+    }
+    if (definition.wormThroated !== undefined && typeof definition.wormThroated !== "boolean") {
+      throw new Error(`${label}.wormThroated must be a boolean`);
     }
     if (definition.helixAngle !== undefined) {
       const helixAngle = finiteNumber(definition.helixAngle, `${label}.helixAngle`);
@@ -2364,7 +2386,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.gridfinityType !== undefined && definition.gridfinityType !== "bin" && definition.gridfinityType !== "baseplate" && definition.gridfinityType !== "tray") {
       throw new Error(`${label}.gridfinityType is invalid`);
     }
-    for (const key of ["gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityClipNotches", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelSwap", "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "hingePinless"] as const) {
+    for (const key of ["gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityClipNotches", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelSwap", "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
     for (const key of ["gridfinityLabelBackWidth", "gridfinityClipCount", "gridfinityPuzzleFit", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityOpeningCornerSize", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight"] as const) {
@@ -2499,8 +2521,25 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       // The opening angle may fold the leaf down below lying flat (#1259).
       if ((key !== "hingeAngle" && value < 0) || Math.abs(value) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
-    for (const key of ["hingeTeardrop", "hingePinTight"] as const) {
+    for (const key of ["hingeTeardrop", "hingePinTight", "hingePinless", "hingeScrewCountersink"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
+    // A style or screw head it does not know reads as the default (lib/hingeGeometry), so only what is no name is refused (Antigravity round 38).
+    for (const key of ["hingeStyle", "hingeLeafStyle", "hingeScrewHead"] as const) {
+      if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") throw new Error(`${label}.${key} must be a name`);
+    }
+  }
+  if (kind === "pulley" || kind === "hirth" || kind === "gear") {
+    // The centre hole's form (lib/shaftBore) and a Hirth joint's or pulley's teeth are brought within their limits, and a form it
+    // does not know reads as round, when the body is built; so only a value of the wrong type is refused (Antigravity round 38).
+    // Null reads as not set (a number that was NaN is written as null). A gear's teeth and hole are checked above.
+    const numbers = kind === "gear" ? (["boreFlat", "boreClearance"] as const) : (["teeth", "toothSize", "centerHoleSize", "boreFlat", "boreClearance", "hirthSteepFlank"] as const);
+    for (const key of numbers) {
+      if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
+    }
+    if (definition.boreForm !== undefined && definition.boreForm !== null && typeof definition.boreForm !== "string") throw new Error(`${label}.boreForm must be a name`);
+    if (definition.hirthReverse !== undefined && definition.hirthReverse !== null && typeof definition.hirthReverse !== "boolean") {
+      throw new Error(`${label}.hirthReverse must be true or false`);
     }
   }
   if (kind === "torus" && definition.torusTubeRatio !== undefined) {
@@ -2545,6 +2584,21 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "cove" && definition.coveLand !== undefined && finiteNumber(definition.coveLand, `${label}.coveLand`) < 0) {
     throw new Error(`${label}.coveLand must not be below 0`);
+  }
+  if (kind === "pulley") {
+    // A pulley (lib/pulleyGeometry): its numbers are brought within their limits, and a groove or bearing it does not
+    // know reads as the default, when it is built; so only a value of the wrong type is refused: a setting that is no
+    // number, a switch that is no boolean, a groove or bearing that is no name (Antigravity round 37). Null reads as
+    // not set, as the pulley reads it (a number that was NaN is written as null).
+    for (const key of PULLEY_NUMBER_KEYS) {
+      if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
+    }
+    if (definition.pulleyThrustRing !== undefined && definition.pulleyThrustRing !== null && typeof definition.pulleyThrustRing !== "boolean") {
+      throw new Error(`${label}.pulleyThrustRing must be a boolean`);
+    }
+    for (const key of ["pulleyGroove", "pulleyBearing"] as const) {
+      if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") throw new Error(`${label}.${key} must be a name`);
+    }
   }
   if (kind === "vesaPlate") {
     // A VESA plate (lib/vesaPlate): the pattern is 75 or 100 (anything else reads as 75), the hole and the corner are brought within their limits when it is built; only what is no number or is out of sense is refused.

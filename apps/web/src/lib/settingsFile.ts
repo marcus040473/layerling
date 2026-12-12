@@ -3,6 +3,7 @@ import { CUSTOM_SHORTCUTS_STORAGE_KEY, normalizeCustomShortcuts, type CustomShor
 import { FAVORITE_TOOLS_STORAGE_KEY, normalizeFavoriteTools, type FavoriteTools } from "@/lib/favoriteTools";
 import { normalizePrinterPlay, PRINTER_PLAY_STORAGE_KEY, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
 import { normalizeRibbonHidden, RIBBON_HIDDEN_STORAGE_KEY } from "@/lib/ribbonHidden";
+import { normalizeViewBarHidden, VIEW_BAR_HIDDEN_STORAGE_KEY } from "@/lib/viewBarHidden";
 import { normalizeRibbonOrder, RIBBON_ORDER_STORAGE_KEY } from "@/lib/ribbonOrder";
 import { normalizeViewBars, VIEW_BARS_STORAGE_KEY } from "@/lib/viewBars";
 import { normalizeRibbonFold, RIBBON_FOLD_STORAGE_KEY, type RibbonFoldMap } from "@/lib/ribbonFold";
@@ -46,6 +47,8 @@ export type BrowserSettings = {
   customShortcuts?: CustomShortcuts;
   /** Groups and buttons taken out of the ribbon (Discussion #1519); like the keys, read only from a file that has them. */
   ribbonHidden?: string[];
+  /** Buttons taken out of the view bar (Discussion #2645); read only from a file that has them. */
+  viewBarHidden?: string[];
   /** The order of the ribbon's groups (Discussion #1519, #1502); read only from a file that has it. */
   ribbonOrder?: string[];
   /** The order of the buttons inside each group (Discussion #1519); read only from a file that has it. */
@@ -114,6 +117,12 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
   } catch {
     ribbonHidden = [];
   }
+  let viewBarHidden: string[] = [];
+  try {
+    viewBarHidden = normalizeViewBarHidden(JSON.parse(readText(storage, VIEW_BAR_HIDDEN_STORAGE_KEY) ?? "[]"));
+  } catch {
+    viewBarHidden = [];
+  }
   let ribbonOrder: string[] = [];
   try {
     ribbonOrder = normalizeRibbonOrder(JSON.parse(readText(storage, RIBBON_ORDER_STORAGE_KEY) ?? "[]"));
@@ -155,6 +164,7 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     printerPlay: normalizePrinterPlay(readText(storage, PRINTER_PLAY_STORAGE_KEY)),
     customShortcuts,
     ribbonHidden,
+    viewBarHidden,
     ribbonOrder,
     ribbonToolOrder: { ...ribbonToolOrder } as Record<string, string[]>,
     ribbonFold: { ...ribbonFold },
@@ -175,8 +185,8 @@ export function buildSettingsFile(
     format: SETTINGS_FILE_FORMAT,
     version: SETTINGS_FILE_VERSION,
     savedAt: now.toISOString(),
-    // A design's plates are its own, as in "Make default".
-    workspace: { ...normalizeWorkspaceSettings(workspace), plates: undefined },
+    // A design's plates (and how many sit in a row) are its own, as in "Make default".
+    workspace: { ...normalizeWorkspaceSettings(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined },
     snap: normalizeSnapGrid(snap, DEFAULT_SNAP_GRID),
     browser,
   };
@@ -208,7 +218,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
     format: SETTINGS_FILE_FORMAT,
     version: SETTINGS_FILE_VERSION,
     savedAt: typeof file.savedAt === "string" ? file.savedAt : "",
-    workspace: { ...normalizeWorkspaceSettings(file.workspace), plates: undefined },
+    workspace: { ...normalizeWorkspaceSettings(file.workspace), plates: undefined, platesPerRow: undefined, filaments: undefined },
     snap: normalizeSnapGrid(file.snap, DEFAULT_SNAP_GRID),
     browser: {
       theme: normalizeAppThemePreference(browser.theme),
@@ -219,6 +229,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...("printerPlay" in browser ? { printerPlay: normalizePrinterPlay(browser.printerPlay) } : {}),
       ...("customShortcuts" in browser ? { customShortcuts: normalizeCustomShortcuts(browser.customShortcuts) } : {}),
       ...("ribbonHidden" in browser ? { ribbonHidden: normalizeRibbonHidden(browser.ribbonHidden) } : {}),
+      ...("viewBarHidden" in browser ? { viewBarHidden: normalizeViewBarHidden(browser.viewBarHidden) } : {}),
       ...("ribbonOrder" in browser ? { ribbonOrder: normalizeRibbonOrder(browser.ribbonOrder) } : {}),
       ...("ribbonToolOrder" in browser ? { ribbonToolOrder: { ...normalizeRibbonToolOrder(browser.ribbonToolOrder) } as Record<string, string[]> } : {}),
       ...("ribbonFold" in browser ? { ribbonFold: { ...normalizeRibbonFold(browser.ribbonFold) } } : {}),

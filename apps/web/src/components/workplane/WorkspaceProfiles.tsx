@@ -9,6 +9,8 @@ import {
   MAX_WORKSPACE_PROFILES,
   normalizeWorkspaceProfileName,
   readWorkspaceProfiles,
+  WORKSPACE_PROFILES_CHANGED_EVENT,
+  WORKSPACE_PROFILES_STORAGE_KEY,
   withWorkspaceProfile,
   writeWorkspaceProfiles,
   type WorkspaceProfile,
@@ -45,7 +47,21 @@ export function WorkspaceProfiles({
   const [chosen, setChosen] = useState("");
   const [naming, setNaming] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  useEffect(() => setProfiles(readWorkspaceProfiles(browserStorage())), []);
+  useEffect(() => {
+    // "Import settings" in the same window (or another tab) writes profiles too; read them again, so the list and
+    // "Remove" work on what is kept, not on what was there when the window opened.
+    const reread = () => setProfiles(readWorkspaceProfiles(browserStorage()));
+    const fromOtherTab = (event: StorageEvent) => {
+      if (event.key === null || event.key === WORKSPACE_PROFILES_STORAGE_KEY) reread();
+    };
+    reread();
+    window.addEventListener(WORKSPACE_PROFILES_CHANGED_EVENT, reread);
+    window.addEventListener("storage", fromOtherTab);
+    return () => {
+      window.removeEventListener(WORKSPACE_PROFILES_CHANGED_EVENT, reread);
+      window.removeEventListener("storage", fromOtherTab);
+    };
+  }, []);
 
   const keep = (next: WorkspaceProfile[]) => {
     if (!writeWorkspaceProfiles(next, browserStorage())) {
@@ -77,7 +93,7 @@ export function WorkspaceProfiles({
     setMessage(null);
   };
   const remove = () => {
-    if (!keep(profiles.filter((profile) => profile.name !== chosen))) return;
+    if (!keep(readWorkspaceProfiles(browserStorage()).filter((profile) => profile.name !== chosen))) return;
     setMessage(null);
     setChosen("");
   };

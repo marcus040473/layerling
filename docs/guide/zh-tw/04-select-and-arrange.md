@@ -179,6 +179,7 @@ summary: 選取形狀、在物件清單中找到它們、對齊、鏡像、旋�
 AI 可以透過 MCP 橋接使用 `layerling_perforate_face` 完成同樣的事（參見 [AI 與 MCP](chapter:ai-with-mcp) 一章）。
 
 在側邊有缺口的板或蓋子上，{{ui:holePattern.arrangement.perimeter}} 會讓孔分布不均。為此 {{ui:holePattern.title}} 在 {{ui:holePattern.mode.pattern}} 旁邊有第二個分頁 {{ui:holePattern.mode.mounting}}：它把孔放在所選面外接最小矩形的四個角上，到矩形各邊的距離相同，即使板被旋轉或帶有缺口也一樣。{{ui:holePattern.mounting.distance}} 量到孔的邊緣（含螺絲頭），若選 {{ui:holePattern.mounting.toCenter}} 則量到孔的中心。設定 {{ui:holePattern.mounting.count}} 後，四個孔放在角上，其餘成對沿各邊均勻分布，例如用於防水蓋。在圓形面上，例如圓盒的蓋子，孔沿一個圓均勻分布，三個或更多。孔的類型和尺寸與陣列相同：普通孔、沉頭柱孔或沉頭錐孔，通孔或指定深度。它們作為普通孔形狀與實體編成一組，因此該組的 {{ui:inspector.groupHoleDiameter}} 也對它們有效。
+在圓形面上，面板也會顯示孔中心所在孔分布圓的直徑，核取方塊名為 {{ui:holePattern.mounting.toCenterRound}}。
 
 在 {{ui:holePattern.mode.mounting}} 分頁上，{{ui:holePattern.mounting.for}} 提供 {{ui:holePattern.rack.screws}}（如上）或 {{ui:holePattern.rack.option}}，用於裝入 19 英寸機架的前面板。四個 10.3 × 6.8 mm 的長孔放在四角，沿面板長邊方向排列，橫向間距 465.1 mm，正好對準機架的導軌；此時孔的類型、尺寸與距離都不適用。{{ui:holePattern.rack.size}} 初始為 {{ui:holePattern.rack.fit}}：面板佔用能容納它的最少整數個機架單元，並位於其中間，因此上下孔到面板邊緣的距離相同，在任何單元上都能對準導軌的孔。也可以選擇 1U 到 6U 的標準面板，孔位依 IEC 60297-3-100 的規定；面的高度與之不符時會有提示。選項下方的一行說明孔的位置；面太窄或太矮時，說明為什麼沒有孔。
 

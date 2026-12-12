@@ -84,6 +84,8 @@ Daha ayrıntılı olarak:
 
 Çubuğun en üstündeki küçük ok, yolunuzun üstünde kalıyorsa çubuğu gizler. Aynı düğme sürüklendiğinde çubuğu düzenleyicide herhangi bir yere taşır, çizimde de öyle; çift tıklamak onu yerine geri koyar. Döndürülmüş bir çizimin 3B önizlemesi de başlığından tutularak aynı şekilde taşınır.
 
+Ayarlardaki {{ui:workspace.viewBarButtons}}, hiç kullanmadığınız düğmeleri çubuktan çıkarır: her düğme için bir onay işareti vardır, {{ui:workspace.ribbonShowAll}} ise hepsini geri getirir. Tuşlar ve komut araması çıkardığınız şeyi yine de çalıştırır.
+
 Görünüm, çubuğun tek sütuna sığması için yeterince yüksek değilse, hiçbir düğmenin alt kenarın altında kalmaması için çubuk iki sütun halinde durur. Daha büyük kontroller ({{ui:workspace.toolbarSize}}) daha fazla yükseklik gerektirir; {{ui:workspace.measureBar}} açıkken çubuk üç düğme daha kısa olur ve daha alçak bir görünümde tek sütunda kalır.
 
 Bir tasarım bıraktığınız şekilde açılır: görünümün açısı, yakınlaştırması ve konumu bu tarayıcıda onunla birlikte saklanır; böylece Ana Sayfa'ya gittikten veya sayfayı kapattıktan sonra da kaldığınız yerden devam edersiniz. Kaydedilen bir dosya (.lyl) görünümü de beraberinde taşır, bu yüzden başka bir yerde de aynı görünümde açılır. Görünüm geri alma geçmişinin bir parçası değildir.
@@ -254,7 +256,7 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 
 {{ui:workspace.viewBarOpensOnHover}}: daraltılmış bir görünüm çubuğu, fare okun üzerindeyken açılır ve araçlarından biri kullanımda değilse fare ayrıldıktan kısa bir süre sonra yeniden daralır. Çubuk bu şekilde açıkken oka tıklamak onu açık tutar. Yalnızca fare ile çalışır; dokunmatik ekranda çubuk eskisi gibi dokunarak açılır.
 
-{{ui:workspace.showStepNotices}}: birleştirme gibi bir adımdan sonra görünüm küpünün yanında ne yapıldığını belirten ve {{ui:shortcuts.undo}} seçeneği sunan kısa bir mesaj gösterilir. Kapatıldığında bu mesajlar görünmez; sizden bir işlem bekleyen veya sorun bildiren mesajlar görünmeye devam eder ve şeritteki {{ui:editor.tool.undo}} düğmesinin üzerine geldiğinizde adımın adı yine gösterilir.
+{{ui:workspace.showStepNotices}}: birleştirme gibi bir adımdan sonra görünümün sol üst köşesinde ne yapıldığını belirten ve {{ui:shortcuts.undo}} seçeneği sunan kısa bir mesaj gösterilir. Kapatıldığında bu mesajlar görünmez; sizden bir işlem bekleyen veya sorun bildiren mesajlar görünmeye devam eder ve şeritteki {{ui:editor.tool.undo}} düğmesinin üzerine geldiğinizde adımın adı yine gösterilir.
 
 {{ui:workspace.showHoverHints}}: fare bir düğmenin, tutamacın veya okun üzerinde beklediğinde beliren küçük ipucu etiketleridir. Kapatıldığında hiçbir yerde görünmezler; soru işaretleri ve komut araması ([[Ctrl]]+[[K]]) araçları açıklamaya devam eder. Kapalıyken alttaki {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} şeritteki, görünüm çubuğundaki ve pencerelerdeki ipuçlarını korur ve onları yalnızca 3B görünümün ve çizimin üzerinde kaldırır.
 

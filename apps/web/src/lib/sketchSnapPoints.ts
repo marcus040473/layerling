@@ -215,7 +215,12 @@ export function snappedSelectionMove(
     const movedX = origin.x + delta.x;
     const movedZ = origin.z + delta.z;
     for (const target of targets) {
-      const distance = Math.hypot(target.x - movedX, target.z - movedZ);
+      // A target further off than the reach along either axis cannot be within it (Antigravity round 37):
+      // skipped before the square root, the rest is measured as before, so the result is the same.
+      const dx = target.x - movedX;
+      const dz = target.z - movedZ;
+      if (dx > reach || dx < -reach || dz > reach || dz < -reach) continue;
+      const distance = Math.hypot(dx, dz);
       if (distance <= reach && (best === null || distance < bestDistance)) {
         best = { delta: { x: target.x - origin.x, z: target.z - origin.z }, target };
         bestDistance = distance;

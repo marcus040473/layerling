@@ -476,4 +476,10 @@ describe("snap grid shortcuts (#748)", () => {
     expect(snapGridForShortcut(press(",", "NumpadDecimal"), metric, "1.0 mm")).toBeNull();
     expect(snapGridForShortcut(press(";", "Comma", { shiftKey: true }), metric, "1.0 mm")).toBeNull();
   });
+
+  it("warns about bodies beyond the build volume unless switched off, and keeps the choice (Discussion #2649)", () => {
+    expect(DEFAULT_WORKPLANE_WORKSPACE.warnBedOverhang).toBe(true);
+    expect(normalizeWorkspaceSettings({}, DEFAULT_WORKPLANE_WORKSPACE).warnBedOverhang).toBe(true);
+    expect(normalizeWorkspaceSettings({ warnBedOverhang: false }, DEFAULT_WORKPLANE_WORKSPACE).warnBedOverhang).toBe(false);
+  });
 });

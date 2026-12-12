@@ -428,10 +428,17 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[匯出](chapter:files-and-saving#exporting)
 
+### 3MF 在切片軟體裡只開在一塊板上。怎樣讓每個零件各占一塊板？
+
+layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同專案設定一起讀取 3MF 裡的板，而這些設定會取代你自己的印表機、線材和製程設定檔，所以匯出時不寫入。開啟檔案後在切片軟體裡按 **Arrange**（A）：占滿大部分熱床的零件會一板放一個。或者在匯出的{{ui:export.plates}}下選擇{{ui:export.platesEach}}：得到一個 ZIP，每塊板一個 3MF。
+
+更多：[匯出](chapter:files-and-saving#exporting)
+
 ### 怎樣把我的顏色帶進切片軟體？
 
 匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。每個實體都會以其顏色對應的線材匯入，你可以在切片軟體中更改；有多種顏色的實體還會用對應的線材為其面塗色，這樣 OrcaSlicer 以及基於它的切片軟體也能帶上這些顏色。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。
 任意另外兩種顏色可在 {{ui:export.colors.combine}} 下合併：選擇要去掉的顏色和它變成的顏色。這樣也能去掉一種幾乎處處都被塗蓋、最後一點殘留卻仍成為單獨線材的顏色。
+要把 3MF 匯入已經開啟的 Bambu Studio 專案嗎？這時 Bambu Studio 會保留專案的線材，並依檔案中的編號替上色的面上色：檔案中為線材 2 的粉紅色，會落在專案的線材 2 上。所以請在匯出視窗中為每種顏色選擇它在印表機中所在線材的編號。設計會記住這些編號；沒有顏色使用的編號在檔案中成為未使用的線材，{{ui:export.colors.renumber}} 會把顏色恢復為原本的順序。
 
 如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。
 

@@ -2,6 +2,7 @@
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
+import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
 import type { GuideSection } from "@/lib/guideLinks";
 import { MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, ChevronUp, Download, GripVertical, Grid3X3, History, MousePointer2, Palette, PanelTop, Plus, RotateCcw, Ruler, Search, Trash2, X, type LucideIcon } from "lucide-react";
@@ -114,7 +115,39 @@ import { selectWholeValue } from "@/lib/numberField";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { capturePointer } from "@/lib/pointerCapture";
-import { DEFAULT_PULLEY_BELT_WIDTH, DEFAULT_PULLEY_BORE, DEFAULT_PULLEY_FLANGE, DEFAULT_PULLEY_FLANGE_RISE, DEFAULT_PULLEY_HUB_DIAMETER, DEFAULT_PULLEY_HUB_HEIGHT, DEFAULT_PULLEY_TEETH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MIN_PULLEY_FLANGE_RISE, MIN_PULLEY_TEETH } from "@/lib/pulleyGeometry";
+import {
+  DEFAULT_PULLEY_BELT_WIDTH,
+  DEFAULT_PULLEY_BORE,
+  DEFAULT_PULLEY_DIAMETER,
+  DEFAULT_PULLEY_FLANGE,
+  DEFAULT_PULLEY_FLANGE_RISE,
+  DEFAULT_PULLEY_GROOVE_ANGLE,
+  DEFAULT_PULLEY_GROOVE_DEPTH,
+  DEFAULT_PULLEY_GROOVE_WIDTH,
+  DEFAULT_PULLEY_HUB_DIAMETER,
+  DEFAULT_PULLEY_HUB_HEIGHT,
+  DEFAULT_PULLEY_ROPE_DIAMETER,
+  DEFAULT_PULLEY_TEETH,
+  MAX_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_DIAMETER,
+  MAX_PULLEY_FLANGE,
+  MAX_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_GROOVE_ANGLE,
+  MAX_PULLEY_GROOVE_DEPTH,
+  MAX_PULLEY_GROOVE_WIDTH,
+  MAX_PULLEY_HUB_HEIGHT,
+  MAX_PULLEY_ROPE_DIAMETER,
+  MAX_PULLEY_TEETH,
+  MIN_PULLEY_BELT_WIDTH,
+  MIN_PULLEY_DIAMETER,
+  MIN_PULLEY_FLANGE_RISE,
+  MIN_PULLEY_GROOVE_ANGLE,
+  MIN_PULLEY_GROOVE_DEPTH,
+  MIN_PULLEY_GROOVE_WIDTH,
+  MIN_PULLEY_ROPE_DIAMETER,
+  MIN_PULLEY_TEETH,
+  normalizePulleyGroove,
+} from "@/lib/pulleyGeometry";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
 
@@ -205,6 +238,8 @@ const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
   { value: "bevel", label: "gear.bevel" },
   { value: "internal", label: "gear.internal" },
   { value: "rack", label: "gear.rack" },
+  { value: "worm", label: "gear.worm" },
+  { value: "wormWheel", label: "gear.wormWheel" },
 ];
 const GEAR_PROFILE_OPTIONS: Array<{ value: GearProfile; label: MessageKey }> = [
   { value: "involute", label: "gear.profileInvolute" },
@@ -251,10 +286,11 @@ const BENT_TUBE_OUTER_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: Me
 
 type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
-  | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter";
+  | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
+  | "wormStarts" | "wormDiameterFactor";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -415,6 +451,13 @@ function specialFieldsForShape(
     if (gearType === "internal") {
       fields.push({ type: "number", key: "gearRim", label: t("prop.gearRim"), defaultValue: defaults.gearRim ?? 3, min: 0.5, max: 60, unit: "mm" });
     }
+    if (gearType === "worm" || gearType === "wormWheel") {
+      fields.push(
+        { type: "number", key: "wormStarts", label: t("prop.wormStarts"), defaultValue: defaults.wormStarts ?? 1, min: 1, max: 4, step: 1 },
+        { type: "number", key: "wormDiameterFactor", label: t("prop.wormDiameterFactor"), defaultValue: defaults.wormDiameterFactor ?? 11, min: 6, max: 24, step: 0.5 },
+        { type: "select", key: "wormHand", label: t("prop.wormHand"), defaultValue: defaults.wormHand ?? "right", options: [{ value: "right", label: t("thread.right") }, { value: "left", label: t("thread.left") }] },
+      );
+    }
     if (gearTypeHasHelix(gearType)) {
       fields.push(
         { type: "number", key: "helixAngle", label: t("prop.helixAngle"), defaultValue: defaults.helixAngle ?? 22.5, min: -45, max: 45, unit: "°" },
@@ -424,15 +467,50 @@ function specialFieldsForShape(
     return fields;
   }
   if (kind === "pulley") {
-    return [
-      { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: defaults.teeth ?? DEFAULT_PULLEY_TEETH, min: MIN_PULLEY_TEETH, max: MAX_PULLEY_TEETH, step: 1 },
-      { type: "number", key: "pulleyBeltWidth", label: t("prop.pulleyBeltWidth"), defaultValue: defaults.pulleyBeltWidth ?? DEFAULT_PULLEY_BELT_WIDTH, min: MIN_PULLEY_BELT_WIDTH, max: MAX_PULLEY_BELT_WIDTH, unit: "mm" },
+    const groove = normalizePulleyGroove(defaults.pulleyGroove);
+    const fields: ShapeSpecialField[] = [
+      {
+        type: "select",
+        key: "pulleyGroove",
+        label: t("prop.pulleyGroove"),
+        defaultValue: groove,
+        options: [
+          { value: "gt2", label: t("prop.pulleyGrooveGt2") },
+          { value: "v", label: t("prop.pulleyGrooveV") },
+          { value: "round", label: t("prop.pulleyGrooveRound") },
+        ],
+      },
+    ];
+    if (groove === "gt2") {
+      fields.push(
+        { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: defaults.teeth ?? DEFAULT_PULLEY_TEETH, min: MIN_PULLEY_TEETH, max: MAX_PULLEY_TEETH, step: 1 },
+        { type: "number", key: "pulleyBeltWidth", label: t("prop.pulleyBeltWidth"), defaultValue: defaults.pulleyBeltWidth ?? DEFAULT_PULLEY_BELT_WIDTH, min: MIN_PULLEY_BELT_WIDTH, max: MAX_PULLEY_BELT_WIDTH, unit: "mm" },
+      );
+    } else if (groove === "v") {
+      fields.push(
+        { type: "number", key: "pulleyDiameter", label: t("prop.pulleyDiameter"), defaultValue: defaults.pulleyDiameter ?? DEFAULT_PULLEY_DIAMETER, min: MIN_PULLEY_DIAMETER, max: MAX_PULLEY_DIAMETER, unit: "mm" },
+        { type: "number", key: "pulleyGrooveAngle", label: t("prop.pulleyGrooveAngle"), defaultValue: defaults.pulleyGrooveAngle ?? DEFAULT_PULLEY_GROOVE_ANGLE, min: MIN_PULLEY_GROOVE_ANGLE, max: MAX_PULLEY_GROOVE_ANGLE, unit: "°" },
+        { type: "number", key: "pulleyGrooveDepth", label: t("prop.pulleyGrooveDepth"), defaultValue: defaults.pulleyGrooveDepth ?? DEFAULT_PULLEY_GROOVE_DEPTH, min: MIN_PULLEY_GROOVE_DEPTH, max: MAX_PULLEY_GROOVE_DEPTH, unit: "mm" },
+        { type: "number", key: "pulleyGrooveWidth", label: t("prop.pulleyGrooveWidth"), defaultValue: defaults.pulleyGrooveWidth ?? DEFAULT_PULLEY_GROOVE_WIDTH, min: MIN_PULLEY_GROOVE_WIDTH, max: MAX_PULLEY_GROOVE_WIDTH, unit: "mm" },
+      );
+    } else {
+      fields.push(
+        { type: "number", key: "pulleyDiameter", label: t("prop.pulleyDiameter"), defaultValue: defaults.pulleyDiameter ?? DEFAULT_PULLEY_DIAMETER, min: MIN_PULLEY_DIAMETER, max: MAX_PULLEY_DIAMETER, unit: "mm" },
+        { type: "number", key: "pulleyRopeDiameter", label: t("prop.pulleyRopeDiameter"), defaultValue: defaults.pulleyRopeDiameter ?? DEFAULT_PULLEY_ROPE_DIAMETER, min: MIN_PULLEY_ROPE_DIAMETER, max: MAX_PULLEY_ROPE_DIAMETER, unit: "mm" },
+      );
+    }
+    fields.push(
       { type: "number", key: "centerHoleSize", label: t("prop.centerHole"), defaultValue: defaults.centerHoleSize ?? DEFAULT_PULLEY_BORE, min: 0, max: MAX_PULLEY_BELT_WIDTH, unit: "mm" },
       { type: "number", key: "pulleyFlange", label: t("prop.pulleyFlange"), defaultValue: defaults.pulleyFlange ?? DEFAULT_PULLEY_FLANGE, min: 0, max: MAX_PULLEY_FLANGE, unit: "mm" },
-      { type: "number", key: "pulleyFlangeRise", label: t("prop.pulleyFlangeRise"), defaultValue: defaults.pulleyFlangeRise ?? DEFAULT_PULLEY_FLANGE_RISE, min: MIN_PULLEY_FLANGE_RISE, max: MAX_PULLEY_FLANGE_RISE, unit: "mm" },
+    );
+    if (groove !== "v") {
+      fields.push({ type: "number", key: "pulleyFlangeRise", label: t("prop.pulleyFlangeRise"), defaultValue: defaults.pulleyFlangeRise ?? DEFAULT_PULLEY_FLANGE_RISE, min: MIN_PULLEY_FLANGE_RISE, max: MAX_PULLEY_FLANGE_RISE, unit: "mm" });
+    }
+    fields.push(
       { type: "number", key: "pulleyHubHeight", label: t("prop.pulleyHubHeight"), defaultValue: defaults.pulleyHubHeight ?? DEFAULT_PULLEY_HUB_HEIGHT, min: 0, max: MAX_PULLEY_HUB_HEIGHT, unit: "mm" },
       { type: "number", key: "pulleyHubDiameter", label: t("prop.pulleyHubDiameter"), defaultValue: defaults.pulleyHubDiameter ?? DEFAULT_PULLEY_HUB_DIAMETER, min: 1, max: MAX_PULLEY_BELT_WIDTH, unit: "mm" },
-    ];
+    );
+    return fields;
   }
   if (kind === "hirth") {
     return [
@@ -1546,6 +1624,7 @@ export function WorkspaceSettingsModal({
                     </select>
                   </label>
                   <RibbonButtonsSetting />
+                  <ViewBarButtonsSetting />
                 </section>
               ) : null}
               {showsSection("measurement") ? (
@@ -1676,6 +1755,12 @@ export function WorkspaceSettingsModal({
                     description={t("workspace.showPlateLabelsHint")}
                     checked={workspace.showPlateLabels}
                     onChange={(showPlateLabels) => patchWorkspace({ showPlateLabels })}
+                  />
+                  <WorkspaceToggle
+                    label={t("workspace.warnBedOverhang")}
+                    description={t("workspace.warnBedOverhangHint")}
+                    checked={workspace.warnBedOverhang}
+                    onChange={(warnBedOverhang) => patchWorkspace({ warnBedOverhang })}
                   />
                   <WorkspaceToggle
                     label={t("workspace.gridLinesGrow")}

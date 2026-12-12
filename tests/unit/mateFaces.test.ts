@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { ALL_MATE_AXES, faceCentre, mateMotion, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, shortestTurn, turnedAbout } from "@/lib/mateFaces";
+import { ALL_MATE_AXES, faceCentre, mateMotion, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, shortestTurn, turnedAbout } from "@/lib/mateFaces";
 
 const v = (x: number, y: number, z: number) => ({ x, y, z });
 
@@ -186,5 +186,51 @@ describe("Centre the faces (Discussion #2168)", () => {
     expect(landed.x).toBeCloseTo(-7, 6);
     expect(landed.y).toBeCloseTo(10, 6);
     expect(landed.z).toBeCloseTo(6, 6);
+  });
+});
+
+describe("a body turned right over turns about the middle of its face (Discussion #2616)", () => {
+  // A hole whose bottom face looks down, to go face to face with the bottom face of a hub, which looks down too.
+  const hole = { normal: v(0, -1, 0), point: v(9, 0, 0) };
+  const hub = { normal: v(0, -1, 0), point: v(0, 20, 0) };
+
+  it("knows when the faces call for a half turn", () => {
+    expect(mateTurnsOver(hole, hub, "against")).toBe(true);
+    expect(mateTurnsOver(hole, hub, "flush")).toBe(false);
+    expect(mateTurnsOver({ normal: v(0, 1, 0), point: v(0, 0, 0) }, hub, "against")).toBe(false);
+  });
+
+  it("turns about the clicked point without a middle, as before", () => {
+    const motion = mateMotion(hole, hub, "against");
+    expect(motion.pivot.x).toBeCloseTo(9);
+  });
+
+  it("turns about the middle of the face when it is given, so the body keeps its place sideways", () => {
+    const motion = mateMotion(hole, hub, "against", 0, null, v(0, 0, 0));
+    expect(motion.pivot.x).toBeCloseTo(0);
+    expect(motion.rotation).not.toBeNull();
+  });
+
+  it("does not use the middle for a turn that is not a half turn", () => {
+    const tilted = { normal: v(1, 0, 0), point: v(9, 0, 0) };
+    const motion = mateMotion(tilted, hub, "against", 0, null, v(0, 0, 0));
+    expect(motion.pivot.x).toBeCloseTo(9);
+  });
+
+  it("still sees a half turn when the stored angles are rounded a little", () => {
+    const tilt = 0.008 * Math.PI / 180;
+    const nearly = { normal: v(Math.sin(tilt), -Math.cos(tilt), 0), point: v(9, 0, 0) };
+    expect(mateTurnsOver(nearly, hub, "against")).toBe(true);
+    expect(mateMotion(nearly, hub, "against", 0, null, v(0, 0, 0)).pivot.x).toBeCloseTo(0);
+  });
+});
+
+describe("the middle of a face that is not in the mesh (Discussion #2616)", () => {
+  it("is not taken from another face in the same plane", () => {
+    // One square face at x = -10..-5 on the plane y = 0; the click is at x = 30, far from it.
+    const vertices: Array<[number, number, number]> = [[-10, 0, -5], [-5, 0, -5], [-5, 0, 5], [-10, 0, 5]];
+    const faces: Array<[number, number, number]> = [[0, 1, 2], [0, 2, 3]];
+    expect(faceCentre(vertices, faces, v(-7, 0, 0), v(0, -1, 0))?.x).toBeCloseTo(-7.5);
+    expect(faceCentre(vertices, faces, v(30, 0, 0), v(0, -1, 0))).toBeNull();
   });
 });

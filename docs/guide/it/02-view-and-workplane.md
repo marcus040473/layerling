@@ -83,6 +83,8 @@ Più nel dettaglio:
 
 La piccola freccia in cima alla barra la nasconde se è d’ingombro.
 
+{{ui:workspace.viewBarButtons}} nelle impostazioni toglie dalla barra i pulsanti che non usi mai: una spunta per ogni pulsante, e {{ui:workspace.ribbonShowAll}} li riporta tutti. I tasti e la ricerca comandi eseguono comunque ciò che hai tolto.
+
 Quando la vista non è abbastanza alta per la barra su una colonna, la barra si dispone su due, così nessun pulsante finisce sotto il bordo inferiore. Controlli più grandi ({{ui:workspace.toolbarSize}}) richiedono più altezza; con {{ui:workspace.measureBar}} attivo, la barra ha tre pulsanti in meno e resta su una colonna anche in una vista più bassa.
 
 Quando riapri un progetto, la vista è come l’avevi lasciata: in questo browser vengono conservati angolazione, zoom e posizione, così puoi riprendere da dove ti eri fermato anche dopo aver premuto Home o chiuso la pagina. Anche il file salvato (.lyl) memorizza la vista, che ritroverai aprendolo altrove. La vista non fa parte della cronologia delle operazioni annullabili.
@@ -253,7 +255,7 @@ Con {{ui:workspace.startWithScrollbars}} un progetto si apre con le barre di sco
 
 {{ui:workspace.viewBarOpensOnHover}}: una barra della vista chiusa si apre mentre il mouse è sulla sua freccia e si richiude poco dopo che il mouse l'ha lasciata, a meno che uno dei suoi strumenti sia in uso. Un clic sulla freccia mentre è aperta così la tiene aperta. Vale solo per il mouse; su uno schermo touch un tocco apre la barra come prima.
 
-{{ui:workspace.showStepNotices}}: dopo un passo come un'unione, un breve messaggio accanto al cubo di vista dice cosa è stato fatto e offre {{ui:shortcuts.undo}}. Disattivato, questi messaggi non compaiono; quelli che ti chiedono qualcosa o segnalano un problema compaiono comunque, e {{ui:editor.tool.undo}} nella barra multifunzione indica ancora il passo quando ci passi sopra.
+{{ui:workspace.showStepNotices}}: dopo un passo come un'unione, un breve messaggio in alto a sinistra nella vista dice cosa è stato fatto e offre {{ui:shortcuts.undo}}. Disattivato, questi messaggi non compaiono; quelli che ti chiedono qualcosa o segnalano un problema compaiono comunque, e {{ui:editor.tool.undo}} nella barra multifunzione indica ancora il passo quando ci passi sopra.
 
 {{ui:workspace.showHoverHints}}: le piccole etichette che compaiono quando il mouse si ferma su un pulsante, una maniglia o una freccia. Disattivate, non compaiono da nessuna parte; i punti interrogativi e la ricerca dei comandi ([[Ctrl]]+[[K]]) continuano a spiegare gli strumenti. Se sono spenti, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} qui sotto lascia i suggerimenti nella barra, nella barra della vista e nelle finestre e li toglie solo sopra la vista 3D e lo schizzo.
 

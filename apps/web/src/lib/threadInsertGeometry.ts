@@ -238,18 +238,19 @@ function flatFaceExtent(face: ThreadInsertFace) {
 export function spotFromCorner(face: ThreadInsertFace, corner: SpotCorner): { x: number; y: number } | null {
   const extent = flatFaceExtent(face);
   if (!extent) return null;
-  return { x: corner.endsWith("Left") ? -extent.minU : extent.maxU, y: corner.startsWith("bottom") ? -extent.minV : extent.maxV };
+  // The face's "up" is -zAxis (see placementWorkplaneFromSurface): v grows downwards, so the lower edge is at maxV.
+  return { x: corner.endsWith("Left") ? -extent.minU : extent.maxU, y: corner.startsWith("bottom") ? extent.maxV : -extent.minV };
 }
 
 /** The face with its spot moved to a distance x and y from a corner of the extent; the frame and the extent stay as they were. */
 export function faceWithSpotFromCorner(face: ThreadInsertFace, corner: SpotCorner, x: number, y: number): ThreadInsertFace {
   const extent = flatFaceExtent(face);
   if (isRoundWallFace(face) || !extent || !Number.isFinite(x) || !Number.isFinite(y)) return face;
-  // The spot's new place counted from the lower left corner, then the shift from where it is now.
+  // The spot's new place counted from the left edge and, as v grows downwards, from the top edge (minV); then the shift from where it is now.
   const left = corner.endsWith("Left") ? x : extent.maxU - extent.minU - x;
-  const bottom = corner.startsWith("bottom") ? y : extent.maxV - extent.minV - y;
+  const fromTop = corner.startsWith("top") ? y : extent.maxV - extent.minV - y;
   const du = left + extent.minU;
-  const dv = bottom + extent.minV;
+  const dv = fromTop + extent.minV;
   if (Math.hypot(du, dv) < 0.000001) return face;
   const w = face.workplane;
   return {

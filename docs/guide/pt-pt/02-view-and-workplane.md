@@ -84,6 +84,8 @@ Com mais pormenor:
 
 A pequena seta no topo da barra permite ocultá-la se estiver a atrapalhar. Arrastar esse mesmo botão move a barra para qualquer local do editor, incluindo no modo de esboço; um duplo clique repõe a posição original. A pré-visualização 3D de um esboço de revolução pode ser movida da mesma forma, arrastando o respetivo título.
 
+{{ui:workspace.viewBarButtons}} nas definições retira da barra os botões que nunca usas: uma marca para cada botão, e {{ui:workspace.ribbonShowAll}} devolve-os todos. As teclas e a pesquisa de comandos continuam a executar o que retiraste.
+
 Quando a vista não é suficientemente alta para a barra numa coluna, a barra passa a duas, para que nenhum botão fique abaixo do limite inferior. Controlos maiores ({{ui:workspace.toolbarSize}}) precisam de mais altura; com {{ui:workspace.measureBar}} ativado, a barra tem menos três botões e fica numa coluna também numa vista mais baixa.
 
 Um projeto abre tal como o deixaste: o ângulo, o zoom e a posição da vista são guardados com ele neste navegador, permitindo continuar de onde paraste, mesmo depois de regressares à página inicial ou fechares a página. Um ficheiro guardado (.lyl) também inclui a vista, pelo que o projeto abre da mesma forma noutro local. A vista não faz parte do histórico de ações que podem ser anuladas.
@@ -277,7 +279,7 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 {{ui:workspace.showHoverHints}} mostra as pequenas etiquetas que surgem quando o rato fica parado sobre um botão, uma pega ou uma seta. Desligadas, não aparecem em lado nenhum; os pontos de interrogação e a pesquisa de comandos ([[Ctrl]]+[[K]]) continuam a explicar as ferramentas. Com elas desligadas, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} logo abaixo mantém as dicas na faixa de ferramentas, na barra de vista e nas janelas e retira-as só sobre a vista 3D e o esboço.
 
-{{ui:workspace.showStepNotices}} apresenta, após um passo como uma união, uma mensagem breve junto ao cubo de vistas que indica a ação realizada e disponibiliza {{ui:shortcuts.undo}}. Se desativares esta opção, estas mensagens deixam de aparecer; as que pedem uma ação ou indicam um problema continuam a ser apresentadas. {{ui:editor.tool.undo}}, na faixa de ferramentas, continua a indicar o nome do passo ao passares o ponteiro sobre o botão.
+{{ui:workspace.showStepNotices}} apresenta, após um passo como uma união, uma mensagem breve no canto superior esquerdo da vista que indica a ação realizada e disponibiliza {{ui:shortcuts.undo}}. Se desativares esta opção, estas mensagens deixam de aparecer; as que pedem uma ação ou indicam um problema continuam a ser apresentadas. {{ui:editor.tool.undo}}, na faixa de ferramentas, continua a indicar o nome do passo ao passares o ponteiro sobre o botão.
 
 {{ui:workspace.viewCubeKeepsTurn}}: um clique em Cima ou Baixo do cubo de vista, ou as teclas 5 e 6, olha a direito para baixo ou para cima e mantém a vista rodada como está, arredondada ao quarto de volta mais próximo. Se olhavas para a base pela direita, o lado direito fica em baixo. Desligado, como ao início, a frente fica sempre em baixo.
 

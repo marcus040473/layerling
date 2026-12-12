@@ -324,6 +324,20 @@ export const CAD_MODIFIER_EXACT_SEGMENT_LIMIT = 700;
 export const CAD_MODIFIER_EXACT_PART_BUDGET_MS = 2_000;
 export const CAD_MODIFIER_EXACT_SEGMENT_BUDGET_MS = 45;
 
+export const CAD_MODIFIER_SHELL_MIN_TIMEOUT_MS = 60_000;
+export const CAD_MODIFIER_SHELL_TIMEOUT_FACTOR = 2.5;
+export const CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS = 300_000;
+/**
+ * How long hollowing (or offsetting) a body may take in the CAD worker. It was a fixed minute; a word of 7 script letters
+ * and 14 holes grouped into one body took 33 s to prepare and 112 s to hollow on a fast PC (Discussion #2591). It now
+ * grows with the body's preparation limit, 2.5 times it as that limit allows for slower PCs: never less than a minute,
+ * at most five.
+ */
+export function cadModifierShellTimeoutMs(prepareTimeoutMs: number): number {
+  const prepared = Number.isFinite(prepareTimeoutMs) ? prepareTimeoutMs : 0;
+  return Math.min(CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS, Math.max(CAD_MODIFIER_SHELL_MIN_TIMEOUT_MS, Math.ceil(prepared * CAD_MODIFIER_SHELL_TIMEOUT_FACTOR)));
+}
+
 export function cadModifierPrepareTimeoutMs(meshTriangleCount: number, exactPartCount = 0, exactSegmentCount = 0): number {
   if (Number.isFinite(exactPartCount) && exactPartCount > 0) {
     const segments = Number.isFinite(exactSegmentCount) && exactSegmentCount > 0 ? Math.ceil(exactSegmentCount) : 0;

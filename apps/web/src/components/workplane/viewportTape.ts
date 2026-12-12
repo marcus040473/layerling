@@ -12,7 +12,7 @@ import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePo
 import { planarFaces } from "@/lib/faceCentre";
 import { wallThicknessAt } from "@/lib/tapeThickness";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
-import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, projectToScreen, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden } from "@/components/workplane/ViewportOverlays";
+import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, projectToScreen, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces } from "@/components/workplane/ViewportOverlays";
 import { clamp } from "./viewportShapeObjects";
 
 export function tapeAttachmentFromWorld(state: ThreeState, shapeId: string, world: THREE.Vector3, kind: TapeAttachment["kind"] = "surface"): TapeAttachment | null {
@@ -338,6 +338,9 @@ function tapeLineArcs(child: THREE.Line, position: THREE.BufferAttribute | THREE
  */
 export function tapeArcCentres(state: ThreeState, shapeIds: readonly string[], clientX: number, clientY: number, reach: number) {
   const found: Array<{ shapeId: string; point: THREE.Vector3 }> = [];
+  // The surfaces that can hide a centre, gathered once for the whole pick.
+  let opaque: THREE.Mesh[] | undefined;
+  const surfaces = () => (opaque ??= opaqueShapeSurfaces(state));
   const rect = state.renderer.domElement.getBoundingClientRect();
   state.camera.updateMatrixWorld();
   const projected = new THREE.Vector3();
@@ -358,7 +361,7 @@ export function tapeArcCentres(state: ThreeState, shapeIds: readonly string[], c
       tapeLineArcs(child, position).forEach((arc) => {
         if (!nearPointer(arc.center)) return;
         if (state.sectionPlane && state.sectionPlane.distanceToPoint(arc.center) < -0.001) return;
-        if (!worldPointHidden(arc.center, state)) found.push({ shapeId, point: arc.center });
+        if (!worldPointHidden(arc.center, state, undefined, surfaces())) found.push({ shapeId, point: arc.center });
       });
     });
   });
@@ -458,6 +461,9 @@ export function onTapeRimWall(point: THREE.Vector3, rim: Pick<TapeCentreRim, "ce
  * the ones drawn.
  */
 export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: number, clientY: number): { offers: TapeCentre[]; snap: TapeCentreSnap | null } {
+  // The surfaces that can hide a rim or a face's middle, gathered once for the whole pick.
+  let opaque: THREE.Mesh[] | undefined;
+  const surfaces = () => (opaque ??= opaqueShapeSurfaces(state));
   const rect = state.renderer.domElement.getBoundingClientRect();
   const pointerX = clientX - rect.left;
   const pointerY = clientY - rect.top;
@@ -513,7 +519,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   };
   let rimFound: Found | null = null;
   // A polygon only as the rim of a hole: the top of a box or a prism has the middle of its face already.
-  const seen = rims.slice(0, 4).filter((entry) => !worldPointHidden(entry.rim.center, state)
+  const seen = rims.slice(0, 4).filter((entry) => !worldPointHidden(entry.rim.center, state, undefined, surfaces())
     && (entry.rim.inner === undefined || (entry.rim.open ??= tapeRimOpen(entry.target, entry.rim))));
   const first = seen[0];
   // Of the rims seen, the first; or a rim of the same hole in front of it, about as near the pointer.
@@ -544,7 +550,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
       const point = new THREE.Vector3(...face.centre).applyMatrix4(mesh.matrixWorld);
       const screen = notClipped(point) ? screenOf(point) : null;
       const normal = surfaceHitWorldNormal(state, hit);
-      if (screen && !worldPointHidden(point, state)) {
+      if (screen && !worldPointHidden(point, state, undefined, surfaces())) {
         faceFound = {
           point,
           kind: "face",
@@ -913,7 +919,9 @@ export function pickModelTapeCandidate(
 
   vertexCandidates.sort((a, b) => a.distance - b.distance);
   edgeCandidates.sort((a, b) => a.distance - b.distance);
-  const inView = (entry: { candidate: TapeCandidate }) => !skipHidden || !worldPointHidden(new THREE.Vector3(entry.candidate.x, entry.candidate.y, entry.candidate.z), state);
+  let opaque: THREE.Mesh[] | undefined;
+  const inView = (entry: { candidate: TapeCandidate }) => !skipHidden
+    || !worldPointHidden(new THREE.Vector3(entry.candidate.x, entry.candidate.y, entry.candidate.z), state, undefined, opaque ??= opaqueShapeSurfaces(state));
   if (shiftKey && edgeCandidates[0]?.perpendicular && inView(edgeCandidates[0])) return edgeCandidates[0].candidate;
   const vertex = vertexCandidates.find(inView);
   // A centre wins over a corner or an edge farther from the pointer: in a small hole the rim lies close round its middle.

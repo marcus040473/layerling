@@ -279,7 +279,9 @@ export function applySketchCorners(
   createId: IdFactory,
 ): CornersResult | null {
   const ids = [...new Set(pointIds)];
-  const corners = ids.filter((id) => getCornerGeometryInfo(profile, id) !== null);
+  // A locked corner keeps its place (#653): it is skipped, so the others are still done instead of the editor refusing all.
+  const lockedIds = new Set(profile.points.filter((point) => point.locked).map((point) => point.id));
+  const corners = ids.filter((id) => !lockedIds.has(id) && getCornerGeometryInfo(profile, id) !== null);
   if (corners.length === 0) return null;
   const selected = new Set(corners);
   // The room of each corner is worked out on the profile as it is now: it does not change while the others are done.

@@ -10,10 +10,17 @@ import {
   MAX_HIRTH_TEETH,
   MAX_LATCH_SPACING,
   MAX_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_DIAMETER,
   MAX_PULLEY_FLANGE,
   MAX_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_GROOVE_ANGLE,
+  MAX_PULLEY_GROOVE_DEPTH,
+  MAX_PULLEY_GROOVE_WIDTH,
   MAX_PULLEY_HUB_HEIGHT,
+  MAX_PULLEY_ROPE_DIAMETER,
   MAX_PULLEY_TEETH,
+  MAX_PULLEY_THRUST_RING_DIAMETER,
+  MAX_PULLEY_THRUST_RING_HEIGHT,
   MAX_SKADIS_ARM,
   MAX_SKADIS_ARM_THICKNESS,
   MAX_SKADIS_FILLET,
@@ -33,8 +40,17 @@ import {
   MIN_HIRTH_TEETH,
   MIN_HIRTH_TOOTH_HEIGHT,
   MIN_PULLEY_BELT_WIDTH,
+  MIN_PULLEY_DIAMETER,
   MIN_PULLEY_FLANGE_RISE,
+  MIN_PULLEY_GROOVE_ANGLE,
+  MIN_PULLEY_GROOVE_DEPTH,
+  MIN_PULLEY_GROOVE_WIDTH,
+  MIN_PULLEY_ROPE_DIAMETER,
   MIN_PULLEY_TEETH,
+  MIN_PULLEY_THRUST_RING_DIAMETER,
+  MIN_PULLEY_THRUST_RING_HEIGHT,
+  PULLEY_BEARINGS,
+  PULLEY_GROOVES,
   MIN_SKADIS_ARM,
   MIN_SKADIS_ARM_THICKNESS,
   MIN_SKADIS_FORK_GAP,
@@ -53,11 +69,13 @@ import { isThreadProfile } from "@/lib/threadProfiles";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
+import { normalizeFilamentNumbers } from "@/lib/filamentNumbers";
 import { TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO } from "@/lib/torusShape";
 import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesSettings";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR } from "@/lib/windowFrameLayout";
+import { normalizeTextEdge } from "@/lib/textEdge";
 import { isPipeClampScrewSize, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL } from "@/lib/pipeClampPlan";
 import type { PortProfile } from "@/types/layerling";
 
@@ -120,6 +138,7 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   surfaceColor: DEFAULT_WORKPLANE_SURFACE_COLOR,
   showAxes: true,
   showPlateLabels: true,
+  warnBedOverhang: true,
   gridLinesGrow: true,
   edgeLines: false,
   edgeColor: DEFAULT_EDGE_LINE_COLOR,
@@ -908,6 +927,14 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.textFlipped = typeof source.textFlipped === "boolean" ? source.textFlipped : fallbackEntry?.textFlipped;
       // Kerning (#1297): new texts have it on, so only an "off" saved as a default means anything; true and false are both kept.
       entry.textKerning = typeof source.textKerning === "boolean" ? source.textKerning : fallbackEntry?.textKerning;
+      // Spacing, letter width, column, full circle, stretch and letter edge: left out by "Save as default" until Antigravity round 37.
+      // The ranges are the ones a .lyl file is checked against (lylProject.ts).
+      entry.textSpacing = optionalShapeNumber(source.textSpacing, fallbackEntry?.textSpacing, -50, 300);
+      entry.textLetterWidth = optionalShapeNumber(source.textLetterWidth, fallbackEntry?.textLetterWidth, 25, 400);
+      entry.textVertical = typeof source.textVertical === "boolean" ? source.textVertical : fallbackEntry?.textVertical;
+      entry.textFullCircle = typeof source.textFullCircle === "boolean" ? source.textFullCircle : fallbackEntry?.textFullCircle;
+      entry.textStretch = typeof source.textStretch === "boolean" ? source.textStretch : fallbackEntry?.textStretch;
+      entry.textEdge = source.textEdge === undefined ? fallbackEntry?.textEdge : normalizeTextEdge(source.textEdge) ?? fallbackEntry?.textEdge;
       entry.textRadius = optionalShapeNumber(source.textRadius, fallbackEntry?.textRadius, 5, 500);
       entry.textSize = optionalShapeNumber(source.textSize, fallbackEntry?.textSize, 0.5, 200);
     }
@@ -985,7 +1012,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gearType = source.gearType === undefined
         ? fallbackEntry?.gearType
-        : source.gearType === "spur" || source.gearType === "helical" || source.gearType === "herringbone" || source.gearType === "bevel" || source.gearType === "internal" || source.gearType === "rack"
+        : source.gearType === "spur" || source.gearType === "helical" || source.gearType === "herringbone" || source.gearType === "bevel" || source.gearType === "internal" || source.gearType === "rack" || source.gearType === "worm" || source.gearType === "wormWheel"
           ? source.gearType
           : fallbackEntry?.gearType;
       entry.helixAngle = optionalShapeNumber(source.helixAngle, fallbackEntry?.helixAngle, -45, 45);
@@ -994,6 +1021,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gearPressureAngle = optionalShapeNumber(source.gearPressureAngle, fallbackEntry?.gearPressureAngle, 14.5, 30);
       entry.gearBacklash = optionalShapeNumber(source.gearBacklash, fallbackEntry?.gearBacklash, 0, 2);
       entry.gearRim = optionalShapeNumber(source.gearRim, fallbackEntry?.gearRim, 0.5, 60);
+      entry.wormStarts = optionalShapeNumber(source.wormStarts, fallbackEntry?.wormStarts, 1, 4, true);
+      entry.wormDiameterFactor = optionalShapeNumber(source.wormDiameterFactor, fallbackEntry?.wormDiameterFactor, 6, 24);
+      entry.wormHand = source.wormHand === "right" || source.wormHand === "left" ? source.wormHand : fallbackEntry?.wormHand;
+      entry.wormThroated = typeof source.wormThroated === "boolean" ? source.wormThroated : fallbackEntry?.wormThroated;
       // Slanted teeth on a ring gear or a rack (Discussion #1627).
       entry.ringRackHelixAngle = optionalShapeNumber(source.ringRackHelixAngle, fallbackEntry?.ringRackHelixAngle, -45, 45);
       // false is kept, so a change through the AI bridge can switch the herringbone teeth off again.
@@ -1027,8 +1058,31 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.patties = given ? normalizePatties({ ...fallbackEntry?.patties, ...given }) : fallbackEntry?.patties;
     }
     if (kind === "pulley") {
+      if (typeof source.pulleyGroove === "string" && (PULLEY_GROOVES as readonly string[]).includes(source.pulleyGroove)) {
+        entry.pulleyGroove = source.pulleyGroove === "gt2" ? undefined : (source.pulleyGroove as ShapeCustomization["pulleyGroove"]);
+      } else if (fallbackEntry?.pulleyGroove !== undefined) {
+        entry.pulleyGroove = fallbackEntry.pulleyGroove;
+      }
       entry.teeth = optionalShapeNumber(source.teeth, fallbackEntry?.teeth, MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, true);
       entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.pulleyDiameter = optionalShapeNumber(source.pulleyDiameter, fallbackEntry?.pulleyDiameter, MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
+      entry.pulleyGrooveAngle = optionalShapeNumber(source.pulleyGrooveAngle, fallbackEntry?.pulleyGrooveAngle, MIN_PULLEY_GROOVE_ANGLE, MAX_PULLEY_GROOVE_ANGLE);
+      entry.pulleyGrooveDepth = optionalShapeNumber(source.pulleyGrooveDepth, fallbackEntry?.pulleyGrooveDepth, MIN_PULLEY_GROOVE_DEPTH, MAX_PULLEY_GROOVE_DEPTH);
+      entry.pulleyGrooveWidth = optionalShapeNumber(source.pulleyGrooveWidth, fallbackEntry?.pulleyGrooveWidth, MIN_PULLEY_GROOVE_WIDTH, MAX_PULLEY_GROOVE_WIDTH);
+      entry.pulleyRopeDiameter = optionalShapeNumber(source.pulleyRopeDiameter, fallbackEntry?.pulleyRopeDiameter, MIN_PULLEY_ROPE_DIAMETER, MAX_PULLEY_ROPE_DIAMETER);
+      entry.pulleyThrustRing = typeof source.pulleyThrustRing === "boolean" ? source.pulleyThrustRing || undefined : fallbackEntry?.pulleyThrustRing;
+      entry.pulleyThrustRingHeight = optionalShapeNumber(source.pulleyThrustRingHeight, fallbackEntry?.pulleyThrustRingHeight, MIN_PULLEY_THRUST_RING_HEIGHT, MAX_PULLEY_THRUST_RING_HEIGHT);
+      entry.pulleyThrustRingDiameter = optionalShapeNumber(source.pulleyThrustRingDiameter, fallbackEntry?.pulleyThrustRingDiameter, MIN_PULLEY_THRUST_RING_DIAMETER, MAX_PULLEY_THRUST_RING_DIAMETER);
+      if (typeof source.pulleyBearing === "string" && (PULLEY_BEARINGS as readonly string[]).includes(source.pulleyBearing)) {
+        entry.pulleyBearing = source.pulleyBearing === "none" ? undefined : (source.pulleyBearing as ShapeCustomization["pulleyBearing"]);
+      } else if (fallbackEntry?.pulleyBearing !== undefined) {
+        entry.pulleyBearing = fallbackEntry.pulleyBearing;
+      }
+      if (source.pulleyBearingCount === 1 || source.pulleyBearingCount === 2) {
+        entry.pulleyBearingCount = source.pulleyBearingCount === 1 ? undefined : 2;
+      } else if (fallbackEntry?.pulleyBearingCount !== undefined) {
+        entry.pulleyBearingCount = fallbackEntry.pulleyBearingCount;
+      }
       entry.pulleyBeltWidth = optionalShapeNumber(source.pulleyBeltWidth, fallbackEntry?.pulleyBeltWidth, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH);
       entry.pulleyFlange = optionalShapeNumber(source.pulleyFlange, fallbackEntry?.pulleyFlange, 0, MAX_PULLEY_FLANGE);
       entry.pulleyFlangeRise = optionalShapeNumber(source.pulleyFlangeRise, fallbackEntry?.pulleyFlangeRise, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE);
@@ -1195,6 +1249,8 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     // The plates belong to the design: they come only from its own settings, never from a fallback (#456).
     ...(normalizePlateNames(candidate.plates) ? { plates: normalizePlateNames(candidate.plates) } : {}),
     ...(normalizePlatesPerRow(candidate.platesPerRow) ? { platesPerRow: normalizePlatesPerRow(candidate.platesPerRow) } : {}),
+    // The filament numbers of the 3MF are the design's own too (#2636).
+    ...(normalizeFilamentNumbers(candidate.filaments) ? { filaments: normalizeFilamentNumbers(candidate.filaments) } : {}),
     ...gridBlockForUnits(
       units,
       stringOrDefault(candidate.gridBlockPreset, fallback.gridBlockPreset),
@@ -1208,6 +1264,7 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     surfaceColor: colorOrDefault(candidate.surfaceColor, fallback.surfaceColor),
     showAxes: booleanOrDefault(candidate.showAxes, fallback.showAxes),
     showPlateLabels: booleanOrDefault(candidate.showPlateLabels, fallback.showPlateLabels),
+    warnBedOverhang: booleanOrDefault(candidate.warnBedOverhang, fallback.warnBedOverhang),
     gridLinesGrow: booleanOrDefault(candidate.gridLinesGrow, fallback.gridLinesGrow),
     edgeLines: booleanOrDefault(candidate.edgeLines, fallback.edgeLines),
     edgeColor: colorOrDefault(candidate.edgeColor, fallback.edgeColor),
@@ -1261,7 +1318,7 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     panSpeed: numberOrDefault(candidate.panSpeed, fallback.panSpeed),
     mouseScheme: candidate.mouseScheme === "slicer" ? "slicer" : candidate.mouseScheme === "layerling" ? "layerling" : fallback.mouseScheme,
     units,
-    inchFormat: candidate.inchFormat === "decimal" ? "decimal" : "fraction",
+    inchFormat: candidate.inchFormat === "decimal" || candidate.inchFormat === "fraction" ? candidate.inchFormat : fallback.inchFormat,
     scale: normalizeScaleForUnits(units, stringOrDefault(candidate.scale, fallback.scale)),
     accuracy: accuracyOrDefault(candidate.accuracy, fallback.accuracy),
     historyLimit: historyLimitOrDefault(candidate.historyLimit, fallback.historyLimit),
@@ -1355,6 +1412,7 @@ export function workspaceWithSavedDefault(current: WorkplaneWorkspaceSettings, s
     // The design keeps its plates (#456).
     plates: current.plates,
     platesPerRow: current.platesPerRow,
+    filaments: current.filaments,
     units: current.units,
     inchFormat: current.inchFormat,
     scale: current.scale,
@@ -1412,7 +1470,7 @@ export function saveWorkspaceDefault(
   try {
     storage.setItem(WORKSPACE_DEFAULT_STORAGE_KEY, JSON.stringify({
       // A design's plates are its own: the default workplane has one plate (#456).
-      workspace: { ...normalizeWorkspaceSettings(workspace), plates: undefined, platesPerRow: undefined },
+      workspace: { ...normalizeWorkspaceSettings(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined },
       snap: normalizeSnapGrid(snap, DEFAULT_SNAP_GRID),
     }));
     // The server store keeps a copy for every browser (serverWorkspaceDefault.ts).

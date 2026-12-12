@@ -85,6 +85,8 @@ Dokładniej:
 
 Mała strzałka na samej górze paska ukrywa go, jeśli przeszkadza. Ten sam przycisk, przeciągnięty, przenosi pasek w dowolne miejsce edytora, także w szkicu, a dwukrotne kliknięcie odkłada go z powrotem. Podgląd 3D obracanego szkicu przesuwa się tak samo za swój tytuł.
 
+{{ui:workspace.viewBarButtons}} w ustawieniach zdejmuje z paska przyciski, których nigdy nie używasz: jedno pole wyboru przy każdym przycisku, a {{ui:workspace.ribbonShowAll}} przywraca wszystkie. Klawisze i wyszukiwanie poleceń nadal uruchamiają to, co zostało zdjęte.
+
 Gdy widok nie jest dość wysoki na pasek w jednej kolumnie, pasek ustawia się w dwóch, żeby żaden przycisk nie zniknął pod dolną krawędzią. Większe elementy sterujące ({{ui:workspace.toolbarSize}}) potrzebują więcej wysokości; z włączonym {{ui:workspace.measureBar}} pasek jest krótszy o trzy przyciski i zostaje w jednej kolumnie także w niższym widoku.
 
 Projekt otwiera się tak, jak go zostawiłeś: kąt, przybliżenie i położenie widoku zapamiętuje ta przeglądarka, więc kontynuujesz tam, gdzie skończyłeś, także po powrocie do strony startowej albo zamknięciu strony. Zapisany plik (.lyl) zabiera widok ze sobą, więc także gdzie indziej otworzy się w tym widoku. Widok nie należy do historii cofania.
@@ -255,7 +257,7 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 
 {{ui:workspace.viewBarOpensOnHover}}: zwinięty pasek widoku otwiera się, gdy mysz jest nad jego strzałką, i zwija się ponownie chwilę po tym, jak mysz go opuści, chyba że używasz jednego z jego narzędzi. Kliknięcie strzałki, gdy jest tak otwarty, pozostawia go otwartym. Działa tylko z myszą; na ekranie dotykowym pasek otwiera stuknięcie, jak dotąd.
 
-{{ui:workspace.showStepNotices}}: po kroku takim jak połączenie krótki komunikat obok kostki widoku mówi, co zrobiono, i proponuje {{ui:shortcuts.undo}}. Po wyłączeniu te komunikaty się nie pojawiają; komunikaty, które czegoś od ciebie chcą lub zgłaszają problem, nadal się pojawiają, a {{ui:editor.tool.undo}} na wstążce nadal podaje krok po najechaniu.
+{{ui:workspace.showStepNotices}}: po kroku takim jak połączenie krótki komunikat w lewym górnym rogu widoku mówi, co zrobiono, i proponuje {{ui:shortcuts.undo}}. Po wyłączeniu te komunikaty się nie pojawiają; komunikaty, które czegoś od ciebie chcą lub zgłaszają problem, nadal się pojawiają, a {{ui:editor.tool.undo}} na wstążce nadal podaje krok po najechaniu.
 
 {{ui:workspace.showHoverHints}}: małe etykiety, które pojawiają się, gdy mysz zatrzyma się na przycisku, uchwycie lub strzałce. Po wyłączeniu nie pojawiają się nigdzie; narzędzia nadal objaśniają znaki zapytania i wyszukiwarka poleceń ([[Ctrl]]+[[K]]). Gdy są wyłączone, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} poniżej zostawia podpowiedzi na wstążce, pasku widoku i w oknach, a usuwa je tylko nad widokiem 3D i szkicem.
 

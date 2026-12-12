@@ -1,4 +1,5 @@
 "use client";
+import { useViewBarHidden } from "@/lib/viewBarHidden";
 import { pressedKey } from "@/lib/keyPressed";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
@@ -42,6 +43,7 @@ import { lazyPanel } from "@/lib/lazyPanel";
 import { SecondViewWindowFailed } from "@/components/workplane/SecondViewWindowFailed";
 import { appThemePalette, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
+import { comboLabel } from "@/lib/keyNames";
 import { splitShownDistance, type ModelSplitPlane } from "@/lib/modelSplit";
 import { useLanguage } from "@/lib/useLanguage";
 import { viewDirectionFromName, viewFaceForKey, type ViewCubeFace } from "@/lib/viewCubeDrag";
@@ -140,7 +142,7 @@ import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboar
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
-import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectToScreen, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectToScreen, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
@@ -1583,13 +1585,15 @@ function placementFeatureSnap(
   for (let index = 0; index + 5 < positions.length; index += 6) {
     a.set(positions[index], positions[index + 1], positions[index + 2]).applyMatrix4(surface.matrixWorld);
     b.set(positions[index + 3], positions[index + 4], positions[index + 5]).applyMatrix4(surface.matrixWorld);
-    if (Math.abs(a.clone().sub(facePoint).dot(normal)) > planeTolerance || Math.abs(b.clone().sub(facePoint).dot(normal)) > planeTolerance) continue;
+    // (a - facePoint) . normal, worked out in place: the same sums as clone().sub().dot(), without two new vectors per edge.
+    if (Math.abs((a.x - facePoint.x) * normal.x + (a.y - facePoint.y) * normal.y + (a.z - facePoint.z) * normal.z) > planeTolerance) continue;
+    if (Math.abs((b.x - facePoint.x) * normal.x + (b.y - facePoint.y) * normal.y + (b.z - facePoint.z) * normal.z) > planeTolerance) continue;
     const aScreen = projectToScreen(a, state);
     const bScreen = projectToScreen(b, state);
-    [[a, aScreen], [b, bScreen]].forEach(([world, screen]) => {
-      const distance = Math.hypot((screen as { x: number }).x - pointerX, (screen as { y: number }).y - pointerY);
-      if (distance <= PLACEMENT_VERTEX_SNAP_PX && (!vertex || distance < vertex.distance)) vertex = { point: (world as THREE.Vector3).clone(), distance };
-    });
+    const aDistance = Math.hypot(aScreen.x - pointerX, aScreen.y - pointerY);
+    if (aDistance <= PLACEMENT_VERTEX_SNAP_PX && (!vertex || aDistance < (vertex as { distance: number }).distance)) vertex = { point: a.clone(), distance: aDistance };
+    const bDistance = Math.hypot(bScreen.x - pointerX, bScreen.y - pointerY);
+    if (bDistance <= PLACEMENT_VERTEX_SNAP_PX && (!vertex || bDistance < (vertex as { distance: number }).distance)) vertex = { point: b.clone(), distance: bDistance };
     const dx = bScreen.x - aScreen.x;
     const dy = bScreen.y - aScreen.y;
     const lengthSq = dx * dx + dy * dy;
@@ -2311,6 +2315,15 @@ export function WorkplaneViewport({
   workplaneLayerHiddenRef.current = workplaneLayerHidden;
   // With a workplane on a face showing, the switch puts away only the build plate (Discussion #1714) and says so.
   const faceWorkplaneShown = !placementWorkplaneIsBase(placementWorkplane) && !workplaneHidden;
+  // Buttons of the view bar the person took out in the settings (Discussion #2645).
+  const viewBarHidden = useViewBarHidden();
+  const barShows = (...ids: string[]) => ids.some((id) => !viewBarHidden.has(id));
+  // The group of the workplane buttons has something to show only if one of its buttons is both ticked and there to be drawn.
+  const workplaneButtonsShown =
+    barShows("workplane", "lookOntoWorkplane") ||
+    (Boolean(onToggleFaceSketchTool) && barShows("faceSketch")) ||
+    (Boolean(onSketchFromOutline) && barShows("outlineSketch")) ||
+    (!placementWorkplaneIsBase(placementWorkplane) && ((Boolean(onToggleWorkplaneHidden) && barShows("workplaneVisible")) || barShows("workplaneReset")));
   const platesSwitchLabel = faceWorkplaneShown
     ? t(workplaneLayerHidden ? "camera.showBuildPlate" : "camera.hideBuildPlate")
     : t(workplaneLayerHidden ? "camera.showWorkplane" : "camera.hideWorkplane");
@@ -7079,7 +7092,11 @@ export function WorkplaneViewport({
       return;
     }
     const axis = rotationAxisForHandle(handleKey);
-    const shape = selectedIdsRef.current.length === 1 ? shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]) : null;
+    // Hidden bodies are not turned (see commitRotationEdit), so they do not count here either.
+    const visible = selectedIdsRef.current
+      .map((id) => shapesRef.current.find((entry) => entry.id === id))
+      .filter((entry): entry is WorkplaneShape => Boolean(entry && !entry.hidden));
+    const shape = visible.length === 1 ? visible[0] : null;
     // About an axis of the plate a body has no angle of its own: the field starts at 0 and turns it by what is typed.
     const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? typedTurnBase(shape, axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0;
     setPinnedMeasureKey(handleKey);
@@ -7109,6 +7126,8 @@ export function WorkplaneViewport({
         : null;
       // A hidden body picked in the object list is not turned, as at a drag of the arrow.
       const turned = selectedIdsRef.current.filter((id) => !shapesRef.current.find((entry) => entry.id === id)?.hidden);
+      // The frame the arrows stand in: computed once, before the first body turns, so every body turns the same way.
+      const frame = plate ? null : selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
       onInteractionActiveChange?.(true);
       turned.forEach((id) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
@@ -7120,10 +7139,20 @@ export function WorkplaneViewport({
           if (value !== 0) onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, centre), bakeTransform: true });
           return;
         }
+        if (shape && frame && turned.length > 1) {
+          // Several bodies: the field starts at 0 and turns them together by what is typed, about the frame's axis and
+          // round the pivot or the middle of their box, as a drag of the arrow does. An unedited 0 turns nothing; it used
+          // to set every body's angle to the typed value one by one.
+          const change = typedTurnChange(value, 0);
+          if (change !== 0) {
+            const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, frame), THREE.MathUtils.degToRad(change));
+            onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, pivot ?? frame.center), bakeTransform: true });
+          }
+          return;
+        }
         if (shape && turned.length === 1) {
           // A typed angle turns about the same axis as a drag of the arrow (the frame's own axis, #2579): the
           // Euler field alone turns about the world axis, which differs for a body already turned about another one.
-          const frame = selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
           if (frame) {
             const change = typedTurnChange(value, typedTurnBase(shape, edit.axis, placementWorkplaneIsBase(placementWorkplaneRef.current)));
             if (change !== 0) {
@@ -10139,15 +10168,34 @@ export function WorkplaneViewport({
   }, [closeMeasureTools]);
 
   // Neither bar there for the measuring tools: none of them stays in hand without a button to put it down.
-  const measureToolsShown = viewBars.measureBar || viewBars.viewBar;
+  // A measuring tool or the section view taken out of the view bar in the settings goes the same way (Discussion #2645),
+  // each one when its own button goes, without putting down the others.
+  const tapeShown = viewBars.measureBar || (viewBars.viewBar && !viewBarHidden.has("tape"));
+  const cornerRulerShown = viewBars.measureBar || (viewBars.viewBar && !viewBarHidden.has("cornerRuler"));
+  const protractorShown = viewBars.measureBar || (viewBars.viewBar && !viewBarHidden.has("protractor"));
+  const sectionShown = viewBars.viewBar ? !viewBarHidden.has("section") : viewBars.measureBar;
   useEffect(() => {
-    if (measureToolsShown) return;
-    closeMeasureTools();
+    if (tapeShown) return;
+    setTapeToolsOpen(false);
+    setTapeActive(false);
+    leaveTapeSubModes();
+    tapePointDragRef.current = null;
+  }, [setTapeActive, tapeShown]);
+  useEffect(() => {
+    if (cornerRulerShown) return;
     cornerRulerModeRef.current = false;
     setCornerRulerMode(false);
+  }, [cornerRulerShown]);
+  useEffect(() => {
+    if (protractorShown) return;
+    setProtractorActive(false);
+  }, [protractorShown, setProtractorActive]);
+  useEffect(() => {
+    if (sectionShown) return;
     setSectionMeasureMode(false);
+    setSectionViewOpen(false);
     setSectionSettings((prev) => (prev.enabled ? { ...prev, enabled: false } : prev));
-  }, [closeMeasureTools, measureToolsShown]);
+  }, [sectionShown]);
 
   // A folded view bar opened by the mouse over its arrow folds again when the mouse leaves it, unless a tool of it is in use (#1552).
   const cameraBarPeek = useCameraBarPeek({
@@ -11051,9 +11099,11 @@ export function WorkplaneViewport({
       ) : null}
     </div>
   );
+  // In the view bar each measuring tool has its own tick in the settings; in the bar of their own they are all there (Discussion #2645).
+  const measureShows = (id: string) => viewBars.measureBar || !viewBarHidden.has(id);
   const measureGroup = (
     <div className="camera-group">
-    <div className="tape-control-group">
+    {measureShows("tape") ? <div className="tape-control-group">
       <button
         className={`tape-trigger ${tapeToolsOpen ? "active" : ""}`}
         aria-label={t("camera.tapeTools")}
@@ -11088,8 +11138,8 @@ export function WorkplaneViewport({
           <GuideHelpLink section="tapeMeasure" className="tape-popover-help" iconSize={20} strokeWidth={2.25} />
         </MovableTapePanel>
       ) : null}
-    </div>
-    <div className="corner-ruler-control-group">
+    </div> : null}
+    {measureShows("cornerRuler") ? <div className="corner-ruler-control-group">
       <button
         className={cornerRulerMode ? "active" : ""}
         aria-label={t("camera.cornerRulerTool")}
@@ -11100,8 +11150,8 @@ export function WorkplaneViewport({
       >
         <FramingSquareIcon size={24} strokeWidth={2.15} aria-hidden="true" />
       </button>
-    </div>
-    <div className="protractor-control-group">
+    </div> : null}
+    {measureShows("protractor") ? <div className="protractor-control-group">
       <button
         className={protractorOpen ? "active" : ""}
         aria-label={t("camera.protractor")}
@@ -11130,7 +11180,7 @@ export function WorkplaneViewport({
           <GuideHelpLink section="protractor" className="tape-popover-help" iconSize={20} strokeWidth={2.25} />
         </MovableProtractorPanel>
       ) : null}
-    </div>
+    </div> : null}
     </div>
   );
 
@@ -11162,11 +11212,11 @@ export function WorkplaneViewport({
         <CameraBarHandle move={cameraBarMove} collapsed={cameraControlsCollapsed || cameraBarPeek.peeking} showName={cameraControlsCollapsed} name={t("camera.controls")} showLabel={t("camera.show")} hideLabel={t("camera.hide")} onToggle={() => cameraBarPeek.toggle(() => (cameraControlsCollapsed ? setCameraControlsCollapsed(false) : collapseCameraControls()))} />
         {cameraControlsCollapsed ? null : (
           <>
-            <div className="camera-group">
-            <button aria-label={t("camera.home")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("camera.home"), keys: "Home" })} onClick={resetView}>
+            {barShows("home", "focus") ? <div className="camera-group">
+            {barShows("home") ? <button aria-label={t("camera.home")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("camera.home"), keys: comboLabel("Home") })} onClick={resetView}>
               <Home size={24} strokeWidth={2.25} />
-            </button>
-            <button
+            </button> : null}
+            {barShows("focus") ? <button
               aria-label={t("camera.focusSelection")}
               aria-keyshortcuts="F Shift+F"
               title={t("camera.shortcut", { label: t("camera.focusSelection"), keys: "F" })}
@@ -11176,15 +11226,15 @@ export function WorkplaneViewport({
               }}
             >
               <Crosshair size={24} strokeWidth={2.25} />
-            </button>
-            </div>
-            <div className="camera-group">
-            <button className="camera-zoom-button" aria-label={t("camera.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("camera.zoomIn"), keys: "+" })} onClick={() => zoomCamera(ZOOM_STEP_IN)}>
+            </button> : null}
+            </div> : null}
+            {barShows("zoomIn", "zoomOut") || touchDevice ? <div className="camera-group">
+            {barShows("zoomIn") ? <button className="camera-zoom-button" aria-label={t("camera.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("camera.zoomIn"), keys: "+" })} onClick={() => zoomCamera(ZOOM_STEP_IN)}>
               <Plus size={28} strokeWidth={2.15} />
-            </button>
-            <button className="camera-zoom-button" aria-label={t("camera.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("camera.zoomOut"), keys: "−" })} onClick={() => zoomCamera(ZOOM_STEP_OUT)}>
+            </button> : null}
+            {barShows("zoomOut") ? <button className="camera-zoom-button" aria-label={t("camera.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("camera.zoomOut"), keys: "−" })} onClick={() => zoomCamera(ZOOM_STEP_OUT)}>
               <Minus size={28} strokeWidth={2.15} />
-            </button>
+            </button> : null}
             {/* Zwei Finger zoomen und schieben von selbst. Zum Drehen fehlt die
                 Geste, also gibt es sie hier als Umschalter - und er steht nur
                 da, wo mit dem Finger gearbeitet wird. */}
@@ -11220,9 +11270,9 @@ export function WorkplaneViewport({
                   : <Pointer size={24} strokeWidth={2.15} />}
               </button>
             ) : null}
-            </div>
-            <div className="camera-group">
-            <button
+            </div> : null}
+            {barShows("projection", "scrollbars") || (secondViewSupported && barShows("secondView")) ? <div className="camera-group">
+            {barShows("projection") ? <button
               className={orthographicView ? "active" : ""}
               aria-label={t("camera.orthographic")}
               aria-keyshortcuts="O"
@@ -11234,9 +11284,9 @@ export function WorkplaneViewport({
               onClick={toggleProjection}
             >
               <Cuboid size={24} strokeWidth={2.15} aria-hidden="true" />
-            </button>
+            </button> : null}
             {/* The second view in a window of its own. Not on a phone or a tablet. */}
-            {secondViewSupported ? (
+            {secondViewSupported && barShows("secondView") ? (
               <button
                 className={secondViewWindow ? "active" : ""}
                 aria-label={secondViewWindow ? t("camera.closeSecondView") : t("camera.secondView")}
@@ -11247,7 +11297,7 @@ export function WorkplaneViewport({
                 <PictureInPicture2 size={24} strokeWidth={2.15} aria-hidden="true" />
               </button>
             ) : null}
-            <button
+            {barShows("scrollbars") ? <button
               className={viewScrollbarsOn ? "active" : ""}
               aria-label={viewScrollbarsOn ? t("camera.hideScrollbars") : t("camera.showScrollbars")}
               title={viewScrollbarsOn ? t("camera.hideScrollbars") : t("camera.showScrollbars")}
@@ -11255,10 +11305,10 @@ export function WorkplaneViewport({
               onClick={toggleViewScrollbars}
             >
               <ViewScrollbarsIcon size={24} strokeWidth={2.15} aria-hidden="true" />
-            </button>
-            </div>
-            <div className="camera-group">
-            <div className="workplane-display-control-group">
+            </button> : null}
+            </div> : null}
+            {barShows("plates", "detail", "section") || workplaneButtonsShown ? <div className="camera-group">
+            {barShows("plates") ? <div className="workplane-display-control-group">
               <button
                 className={workplaneLayerHidden ? "active" : ""}
                 aria-label={platesSwitchLabel}
@@ -11268,8 +11318,8 @@ export function WorkplaneViewport({
               >
                 <GridEyeIcon size={25} strokeWidth={2.1} crossed={workplaneLayerHidden} aria-hidden="true" />
               </button>
-            </div>
-            <DetailLevelControl
+            </div> : null}
+            {barShows("detail") ? <DetailLevelControl
               view="editor"
               sources={{
                 notes: { on: notesVisible, turnOn: () => onToggleNotes?.() },
@@ -11292,9 +11342,9 @@ export function WorkplaneViewport({
                   changeOriginDimensionsEnabled(true);
                 } },
               }}
-            />
-            <div className="workplane-control-group">
-              <button
+            /> : null}
+            {workplaneButtonsShown ? <div className="workplane-control-group">
+              {barShows("workplane") ? <button
                 className={workplaneMode && !faceSketchPick ? "active" : ""}
                 aria-label={t("camera.placeWorkplane")}
                 title={t("camera.shortcut", { label: t("camera.placeWorkplane"), keys: "W" })}
@@ -11303,8 +11353,8 @@ export function WorkplaneViewport({
                 onClick={togglePlacementWorkplane}
               >
                 <PanelsTopLeft size={25} strokeWidth={2.1} aria-hidden="true" />
-              </button>
-              {onToggleFaceSketchTool ? (
+              </button> : null}
+              {onToggleFaceSketchTool && barShows("faceSketch") ? (
                 <button
                   className={faceSketchPick ? "active" : ""}
                   aria-label={t("camera.sketchFromFace")}
@@ -11316,7 +11366,7 @@ export function WorkplaneViewport({
                   <SquareDashedMousePointer size={24} strokeWidth={2.1} aria-hidden="true" />
                 </button>
               ) : null}
-              {onSketchFromOutline ? (
+              {onSketchFromOutline && barShows("outlineSketch") ? (
                 <button
                   aria-label={t("camera.sketchFromOutline")}
                   title={selectedIds.length > 0 ? t("camera.sketchFromOutlineHint") : t("status.outlineSketchSelect")}
@@ -11326,15 +11376,15 @@ export function WorkplaneViewport({
                   <Scan size={23} strokeWidth={2.1} aria-hidden="true" />
                 </button>
               ) : null}
-              <button
+              {barShows("lookOntoWorkplane") ? <button
                 aria-label={t("camera.lookOntoWorkplane")}
                 aria-keyshortcuts="P"
                 title={t("camera.shortcut", { label: t("camera.lookOntoWorkplane"), keys: "P" })}
                 onClick={lookOntoWorkplane}
               >
                 <ScanEye size={24} strokeWidth={2.1} aria-hidden="true" />
-              </button>
-              {!placementWorkplaneIsBase(placementWorkplane) && onToggleWorkplaneHidden ? (
+              </button> : null}
+              {!placementWorkplaneIsBase(placementWorkplane) && onToggleWorkplaneHidden && barShows("workplaneVisible") ? (
                 <button
                   className={`workplane-visibility-toggle ${workplaneHidden ? "active" : ""}`}
                   aria-label={workplaneHidden ? t("camera.showFaceWorkplane") : t("camera.hideFaceWorkplane")}
@@ -11346,7 +11396,7 @@ export function WorkplaneViewport({
                 </button>
               ) : null}
               {/* Wer die Ebene loswerden will, sucht neben dem Auge - das blendet nur aus (#108). */}
-              {!placementWorkplaneIsBase(placementWorkplane) ? (
+              {!placementWorkplaneIsBase(placementWorkplane) && barShows("workplaneReset") ? (
                 <button
                   className="workplane-reset-button"
                   aria-label={t("camera.resetWorkplane")}
@@ -11357,13 +11407,13 @@ export function WorkplaneViewport({
                   <ArrowDownToLine size={22} strokeWidth={2.1} aria-hidden="true" />
                 </button>
               ) : null}
-            </div>
-            {sectionGroup}
-            </div>
-            {viewBars.measureBar ? null : measureGroup}
-            {onNoteTool && onToggleNotes ? (
+            </div> : null}
+            {barShows("section") ? sectionGroup : null}
+            </div> : null}
+            {viewBars.measureBar || !barShows("tape", "cornerRuler", "protractor") ? null : measureGroup}
+            {onNoteTool && onToggleNotes && barShows("note", "noteVisible") ? (
               <div className="camera-group note-control-group" role="group" aria-label={t("visibility.notes")}>
-                <button
+                {barShows("note") ? <button
                   className={noteMode ? "active" : ""}
                   aria-label={t("editor.tool.note")}
                   aria-pressed={noteMode}
@@ -11371,8 +11421,8 @@ export function WorkplaneViewport({
                   onClick={onNoteTool}
                 >
                   <ToolbarNoteIcon />
-                </button>
-                <button
+                </button> : null}
+                {barShows("noteVisible") ? <button
                   className={`note-visibility-button ${notesShown ? "" : "active"}`}
                   aria-label={t("visibility.notes")}
                   aria-pressed={!notesShown}
@@ -11383,7 +11433,7 @@ export function WorkplaneViewport({
                   {notesShown ? <Eye size={22} strokeWidth={2.1} aria-hidden="true" /> : <EyeOff size={22} strokeWidth={2.1} aria-hidden="true" />}
                   {/* Hidden notes still say they are there, so a project's notes are not missed (#2134). */}
                   {!notesShown && noteCount > 0 ? <span className="visibility-hidden-badge note-hidden-badge" aria-hidden="true">{noteCount}</span> : null}
-                </button>
+                </button> : null}
               </div>
             ) : null}
           </>
@@ -12075,7 +12125,7 @@ function resolvePivotDragPoint(state: ThreeState, clientX: number, clientY: numb
   if (hit?.face) {
     const mesh = hit.object as THREE.Mesh<THREE.BufferGeometry>;
     if (centre && hit.faceIndex !== undefined && hit.faceIndex !== null) {
-      const middle = pivotSnapCentre(pivotDragTriangles(mesh), hit.faceIndex);
+      const middle = pivotSnapCentre(worldTrianglePositions(mesh), hit.faceIndex);
       if (middle) return new THREE.Vector3(middle.x, middle.y, middle.z);
     }
     mesh.updateWorldMatrix(true, false);
@@ -12095,16 +12145,6 @@ function resolvePivotDragPoint(state: ThreeState, clientX: number, clientY: numb
   state.camera.getWorldDirection(facing);
   const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(facing, depth);
   return state.raycaster.ray.intersectPlane(plane, new THREE.Vector3());
-}
-
-/** A mesh's world triangles for the Shift snap, kept while neither it nor its place changes, so the drag does not redo them per move. */
-function pivotDragTriangles(mesh: THREE.Mesh<THREE.BufferGeometry>): Float64Array {
-  mesh.updateWorldMatrix(true, false);
-  const cached = mesh.userData.pivotDragTriangles as { geometry: THREE.BufferGeometry; matrix: THREE.Matrix4; positions: Float64Array } | undefined;
-  if (cached && cached.geometry === mesh.geometry && cached.matrix.equals(mesh.matrixWorld)) return cached.positions;
-  const positions = worldTrianglePositions(mesh);
-  mesh.userData.pivotDragTriangles = { geometry: mesh.geometry, matrix: mesh.matrixWorld.clone(), positions };
-  return positions;
 }
 
 function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clientY: number) {
@@ -12221,4 +12261,7 @@ function prepareCruiseGhost(object: THREE.Object3D) {
     child.material = clones.length === 1 ? clones[0] : clones;
     child.userData.sharedShapeMaterialKeys = [];
   });
+  // The shared looks the ghost let go of may leave the cache now, as when a body is taken away (Antigravity round 37).
+  // Its own looks were never drawn, so they hold nothing on the graphics card.
+  trimSharedShapeMaterialCache();
 }

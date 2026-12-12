@@ -84,6 +84,8 @@ Genauer:
 
 Über den kleinen Pfeil ganz oben in der Leiste kannst du sie ausblenden, wenn sie stört. Derselbe Knopf, gezogen, verschiebt die Leiste an eine beliebige Stelle im Editor, auch in einer Skizze; ein Doppelklick stellt sie zurück. Die 3D-Vorschau einer gedrehten Skizze verschiebst du ebenso an ihrer Titelzeile.
 
+{{ui:workspace.viewBarButtons}} in den Einstellungen nimmt Knöpfe, die du nie brauchst, aus der Leiste: ein Haken für jeden Knopf, und {{ui:workspace.ribbonShowAll}} holt alle zurück. Die Tasten und die Befehlssuche führen weiter aus, was du herausgenommen hast.
+
 Ist die Ansicht für die Leiste in einer Spalte nicht hoch genug, stellt sie sich zweispaltig, damit kein Knopf unter den unteren Rand rutscht. Größere Bedienelemente ({{ui:workspace.toolbarSize}}) brauchen mehr Höhe; ist {{ui:workspace.measureBar}} eingeschaltet, ist die Leiste drei Knöpfe kürzer und bleibt auch auf einer niedrigeren Ansicht einspaltig.
 
 Ein Entwurf öffnet sich so, wie du ihn verlassen hast: Blickwinkel, Zoom und Ausschnitt der Ansicht bleiben mit ihm in diesem Browser erhalten, du machst also dort weiter, wo du aufgehört hast, auch nach „Home“ oder dem Schließen der Seite. Eine gespeicherte Datei (.lyl) nimmt die Ansicht mit, sie öffnet sich also auch anderswo darin. Die Ansicht gehört nicht zum Rückgängig-Verlauf.
@@ -254,7 +256,7 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 {{ui:workspace.viewBarOpensOnHover}}: Eine eingeklappte Ansichtsleiste klappt auf, solange die Maus über ihrem Pfeil ist, und kurz nachdem die Maus sie verlassen hat wieder zu, außer eines ihrer Werkzeuge ist in Gebrauch. Ein Klick auf den Pfeil, während sie so offen ist, lässt sie offen. Das gilt nur für die Maus; auf einem Touchscreen öffnet ein Tippen die Leiste wie bisher.
 
-{{ui:workspace.showStepNotices}}: Nach einem Schritt wie Vereinen sagt eine kurze Meldung neben dem Ansichtswürfel, was geschehen ist, und bietet {{ui:shortcuts.undo}} an. Ausgeschaltet bleiben diese Meldungen weg; Meldungen, die etwas von dir wollen oder ein Problem melden, erscheinen weiter, und {{ui:editor.tool.undo}} im Menüband nennt den Schritt weiterhin, wenn du darauf zeigst.
+{{ui:workspace.showStepNotices}}: Nach einem Schritt wie Vereinen sagt eine kurze Meldung oben links in der Ansicht, was geschehen ist, und bietet {{ui:shortcuts.undo}} an. Ausgeschaltet bleiben diese Meldungen weg; Meldungen, die etwas von dir wollen oder ein Problem melden, erscheinen weiter, und {{ui:editor.tool.undo}} im Menüband nennt den Schritt weiterhin, wenn du darauf zeigst.
 
 {{ui:workspace.showHoverHints}}: die kleinen Schilder, die erscheinen, wenn die Maus auf einem Knopf, einem Griff oder einem Pfeil ruht. Ausgeschaltet bleiben sie überall weg; die Fragezeichen und die Befehlssuche ([[Strg]]+[[K]]) erklären die Werkzeuge weiterhin. Sind sie aus, behält {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} darunter die Schilder im Menüband, in der Ansichtsleiste und in den Fenstern und nimmt sie nur über der 3D-Ansicht und der Skizze weg.
 

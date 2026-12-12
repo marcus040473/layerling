@@ -320,8 +320,30 @@ export function quaternionForShape(shape: WorkplaneShape) {
   );
 }
 
+const viewScreenSizes = new WeakMap<THREE.WebGLRenderer, { setWidth: number; setHeight: number; width: number; height: number }>();
+const rendererSizeScratch = new THREE.Vector2();
+
+/**
+ * The canvas's size on the page. It is read from the layout once per size the renderer was given, not for every
+ * point: `projectToScreen` runs for hundreds of points a frame (section outlines, ruler ticks, snapping), and each
+ * `getBoundingClientRect` right after the view cube's style write made the browser lay the page out (Antigravity
+ * round 37). The canvas takes its CSS size from `renderer.setSize`, so its size only changes with that.
+ */
+export function viewScreenSize(state: ThreeState): { width: number; height: number } {
+  const renderer = state.renderer;
+  if (typeof renderer.getSize !== "function") return renderer.domElement.getBoundingClientRect();
+  renderer.getSize(rendererSizeScratch);
+  const cached = viewScreenSizes.get(renderer);
+  if (cached && cached.setWidth === rendererSizeScratch.x && cached.setHeight === rendererSizeScratch.y) return cached;
+  const rect = renderer.domElement.getBoundingClientRect();
+  const size = { setWidth: rendererSizeScratch.x, setHeight: rendererSizeScratch.y, width: rect.width, height: rect.height };
+  // A hidden view measures 0 x 0: that is not kept, or the view would project to nothing once shown again.
+  if (rect.width > 0 && rect.height > 0) viewScreenSizes.set(renderer, size);
+  return size;
+}
+
 export function projectToScreen(point: THREE.Vector3, state: ThreeState) {
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const projected = point.clone().project(state.camera);
   return {
@@ -529,7 +551,7 @@ export function sharedOverlayLineMaterial(state: ThreeState, look: OverlayLineLo
     material.userData.cached = true;
     sharedOverlayMaterials.set(key, material);
   }
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   material.resolution.set(Math.max(1, rect.width), Math.max(1, rect.height));
   return material;
 }
@@ -689,8 +711,7 @@ function tapeAxesText(points: THREE.Vector3[], accuracy: MeasurementAccuracy) {
 }
 
 /** Whether most of a measurement lies behind a body: three of five places along it. `ownShapeId`: the body both ends sit on, which never hides it. */
-function tapeMostlyHidden(points: THREE.Vector3[], state: ThreeState, ownShapeId?: string) {
-  // shortcut: 5 raycasts per measurement on every sync, like the corner ruler's labels; cache by camera if many measurements get slow.
+function tapeMostlyHidden(points: THREE.Vector3[], state: ThreeState, ownShapeId?: string, surfaces?: () => readonly THREE.Object3D[]) {
   const total = tapePolylineLength(points);
   if (total < 1e-9) return false;
   const at = (fraction: number) => {
@@ -702,7 +723,16 @@ function tapeMostlyHidden(points: THREE.Vector3[], state: ThreeState, ownShapeId
     }
     return points[points.length - 1];
   };
-  return [0.1, 0.3, 0.5, 0.7, 0.9].filter((fraction) => worldPointHidden(at(fraction), state, ownShapeId)).length >= 3;
+  // Up to 5 rays, stopping once three are hidden or three are seen.
+  let hidden = 0;
+  let seen = 0;
+  for (const fraction of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+    if (worldPointHidden(at(fraction), state, ownShapeId, surfaces?.())) hidden += 1;
+    else seen += 1;
+    if (hidden >= 3) return true;
+    if (seen >= 3) return false;
+  }
+  return false;
 }
 
 function tapeCoordinates(world: THREE.Vector3, accuracy: MeasurementAccuracy) {
@@ -739,6 +769,9 @@ export function syncTapeOverlay(
   accuracy: MeasurementAccuracy,
   bodies: TapeLengthBodies,
 ) {
+  // The surfaces that can hide a measurement, gathered once for all of them in this frame.
+  let opaque: THREE.Mesh[] | undefined;
+  const surfaces = () => (opaque ??= opaqueShapeSurfaces(state));
   const projectedPoints = new Map<string, { screenX: number; screenY: number }>();
   // Hidden measurements stay in the model; nothing of them is drawn or can be hit.
   const points = (model.hidden ? [] : model.points).map((point) => {
@@ -808,7 +841,7 @@ export function syncTapeOverlay(
       deltas,
       midX: midScreen.x,
       midY: midScreen.y,
-      occluded: tapeMostlyHidden(worldPoints, state, ownShapeId),
+      occluded: tapeMostlyHidden(worldPoints, state, ownShapeId, surfaces),
     };
   });
   const hoverWorld = model.hover && !model.hidden ? tapePointWorld(state, model.hover) : null;
@@ -932,7 +965,7 @@ export function syncNoteOverlay(
     }
     return;
   }
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   // Only notes are numbered; the reference points among them are not.
   let noteNumber = 0;
@@ -1736,13 +1769,14 @@ function cornerRulerNeighborLabel(
   state: ThreeState,
   accuracy: MeasurementAccuracy,
   occlude: boolean,
+  surfaces?: () => readonly THREE.Object3D[],
 ): CornerRulerNeighborLabel {
   const acrossSign = match.acrossOffset >= 0 ? 1 : -1;
   const labelAcross = acrossSign * (CORNER_RULER_ARM_WIDTH / 2 + 16);
   const labelAlong = pointAlongRuler(armPose, match.alongOffset);
   const labelWorld = new THREE.Vector3(labelAlong.x + acrossAxis.x * labelAcross, topY + 6, labelAlong.z + acrossAxis.z * labelAcross);
   const labelScreen = projectToScreen(labelWorld, state);
-  return { key, x: labelScreen.x, y: labelScreen.y, text: formatMeasure(match.extentAlong, accuracy), hidden: occlude && worldPointHidden(labelWorld, state) };
+  return { key, x: labelScreen.x, y: labelScreen.y, text: formatMeasure(match.extentAlong, accuracy), hidden: occlude && worldPointHidden(labelWorld, state, undefined, surfaces?.()) };
 }
 
 /**
@@ -1767,6 +1801,9 @@ export function syncCornerRulerToolOverlay(
   const items: CornerRulerOverlayItem[] = [];
   const worldRulers: CornerRulerWorldLines[] = [];
   if (state) {
+    // The surfaces that can hide a number, gathered once for all the hiding tests of this frame, and only when one is asked.
+    let opaque: THREE.Mesh[] | undefined;
+    const surfaces = () => (opaque ??= opaqueShapeSurfaces(state));
     const topY = shapes.reduce((max, shape) => Math.max(max, (shape.elevation ?? 0) + shape.height), 0);
     // Mehrere markierte Koerper zaehlen zusammen wie einer: gemessen wird
     // ihre gemeinsame Umrissbox, wie beim Abstand zum Nullpunkt.
@@ -1808,7 +1845,7 @@ export function syncCornerRulerToolOverlay(
 
       const labels: CornerRulerLabelScreen[] = [];
       const buildTicks = (axisDir: THREE.Vector3, acrossDir: THREE.Vector3, length: number) => {
-        const armLabels: CornerRulerLabelScreen[] = [];
+        const armLabels: Array<Omit<CornerRulerLabelScreen, "hidden"> & { world: THREE.Vector3 }> = [];
         cornerRulerTicks(length, currentLengthUnitLabel()).forEach((tick) => {
           const base = corner.clone().addScaledVector(axisDir, tick.offset);
           pushSegment(lines.ticks, base, base.clone().addScaledVector(acrossDir, armWidth * tick.height));
@@ -1816,12 +1853,13 @@ export function syncCornerRulerToolOverlay(
             const labelWorld = base.clone().addScaledVector(acrossDir, armWidth * 0.95);
             if (depthInFrontOfCamera(labelWorld, state) > 0) {
               const labelScreen = projectToScreen(labelWorld, state);
-              armLabels.push({ x: labelScreen.x, y: labelScreen.y, text: tick.label, hidden: occlude && worldPointHidden(labelWorld, state) });
+              armLabels.push({ x: labelScreen.x, y: labelScreen.y, text: tick.label, world: labelWorld });
             }
           }
         });
-        // Zoomed out the numbers' plates would cover each other: every 2nd, 5th ... (Discussion #1704).
-        labels.push(...thinCornerRulerLabels(armLabels));
+        // Zoomed out the numbers' plates would cover each other: every 2nd, 5th ... (Discussion #1704). Whether a
+        // body hides a number is asked only for the numbers kept: the thinning looks at the places alone.
+        labels.push(...thinCornerRulerLabels(armLabels).map(({ world, ...label }) => ({ ...label, hidden: occlude && worldPointHidden(world, state, undefined, surfaces()) })));
       };
       // Die Teilstriche zeigen nach aussen (weg vom jeweils anderen Arm),
       // wie bei vergleichbaren Programmen - nicht in die Ecke hinein, wo sonst platzierte
@@ -1938,14 +1976,14 @@ export function syncCornerRulerToolOverlay(
           neighborLabels.push(cornerRulerNeighborLabel(
             `${ruler.id}:${candidate.id}:x`,
             { x: ruler.corner.x, z: ruler.corner.z, rotation: flatRotation, length: ruler.armLengthX, crossWidth: armWidth },
-            zAxis, armX, topY, state, accuracy, occlude,
+            zAxis, armX, topY, state, accuracy, occlude, surfaces,
           ));
         }
         if (armZ && shown.z) {
           neighborLabels.push(cornerRulerNeighborLabel(
             `${ruler.id}:${candidate.id}:z`,
             { x: ruler.corner.x, z: ruler.corner.z, rotation: flatRotation + 90, length: ruler.armLengthZ, crossWidth: armWidth },
-            xAxis, armZ, topY, state, accuracy, occlude,
+            xAxis, armZ, topY, state, accuracy, occlude, surfaces,
           ));
         }
       });
@@ -1985,6 +2023,23 @@ export function syncCornerRulerToolOverlay(
   setOverlay(next);
 }
 
+function sameNumbers(a: readonly number[], b: readonly number[]) {
+  if (a.length !== b.length) return false;
+  for (let index = 0; index < a.length; index += 1) {
+    if (a[index] !== b[index]) return false;
+  }
+  return true;
+}
+
+function sameCornerRulerWorldLines(a: CornerRulerWorldLines[], b: CornerRulerWorldLines[]) {
+  return a.length === b.length && a.every((ruler, index) => {
+    const other = b[index];
+    return ruler.id === other.id && ruler.occlude === other.occlude && sameNumbers(ruler.lift, other.lift)
+      && sameNumbers(ruler.arms, other.arms) && sameNumbers(ruler.ticks, other.ticks)
+      && sameNumbers(ruler.arrows, other.arrows) && sameNumbers(ruler.guides, other.guides);
+  });
+}
+
 /** The lines of one ruler in the room: every list holds segments as x1 y1 z1 x2 y2 z2. `lift` is the ruler plane's normal. */
 type CornerRulerWorldLines = {
   id: string;
@@ -2007,7 +2062,22 @@ const CORNER_RULER_LINE_LIFT = 0.05;
  * Whether a body stands between the camera and the point. What the section view cuts away, see-through bodies
  * and holes hide nothing; neither does `ignoredShapeId`, the body a measurement runs across.
  */
-export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignoredShapeId?: string) {
+/**
+ * The bodies' surfaces that can hide a point: visible meshes of the shape layer that are not see-through. A caller
+ * testing many points in one frame (the protractor, the corner snap) collects them once and hands them to
+ * `worldPointHidden`, instead of each call walking the whole shape layer again.
+ */
+export function opaqueShapeSurfaces(state: ThreeState): THREE.Mesh[] {
+  const surfaces: THREE.Mesh[] = [];
+  state.shapeLayer.traverseVisible((object) => {
+    if (object instanceof THREE.Mesh && !(object.material as THREE.Material).transparent) surfaces.push(object);
+  });
+  return surfaces;
+}
+
+const hiddenTestHits: THREE.Intersection[] = [];
+
+export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignoredShapeId?: string, surfaces?: readonly THREE.Object3D[]) {
   state.camera.updateMatrixWorld();
   const ndc = point.clone().project(state.camera);
   if (!Number.isFinite(ndc.x) || !Number.isFinite(ndc.y) || Math.abs(ndc.x) > 1.2 || Math.abs(ndc.y) > 1.2) return false;
@@ -2019,16 +2089,21 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
   const savedFar = raycaster.far;
   raycaster.far = Math.max(0, along - 0.5);
   // Only the bodies' surfaces can hide a point: their edge lines are left out of the ray, as testing a ray against
-  // every point of a dense mesh's lines took most of the time (Discussion #2464).
-  const surfaces: THREE.Object3D[] = [];
-  state.shapeLayer.traverseVisible((object) => {
-    if (object instanceof THREE.Mesh) surfaces.push(object);
-  });
-  const hit = raycaster.intersectObjects(surfaces, false).some((entry) => entry.object instanceof THREE.Mesh
-    && entry.object.visible
-    && !(entry.object.material as THREE.Material).transparent
-    && (!state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001)
-    && (!ignoredShapeId || entry.object.userData.shapeId !== ignoredShapeId));
+  // every point of a dense mesh's lines took most of the time (Discussion #2464). See-through ones, and the body a
+  // measurement runs across, are left out before the ray. One surface at a time, stopping at the first that hides
+  // the point (Antigravity round 37): each surface gives the same hits as when all were cast at once.
+  let hit = false;
+  for (const object of surfaces ?? opaqueShapeSurfaces(state)) {
+    if (!(object instanceof THREE.Mesh) || !object.visible || (object.material as THREE.Material).transparent) continue;
+    if (ignoredShapeId && object.userData.shapeId === ignoredShapeId) continue;
+    hiddenTestHits.length = 0;
+    raycaster.intersectObject(object, false, hiddenTestHits);
+    if (hiddenTestHits.some((entry) => !state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001)) {
+      hit = true;
+      break;
+    }
+  }
+  hiddenTestHits.length = 0;
   raycaster.far = savedFar;
   raycaster.layers.mask = previousLayers;
   return hit;
@@ -2041,11 +2116,13 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
  */
 export function syncCornerRulerWorldLines(state: ThreeState, rulers: CornerRulerWorldLines[], theme: ResolvedAppTheme = "light") {
   const layer = state.cornerRulerLayer;
-  const signature = `${theme}:${JSON.stringify(rulers)}`;
-  if (layer.userData.cornerRulerSignature === signature) return;
-  layer.userData.cornerRulerSignature = signature;
+  // Compared number by number: a JSON string of every tick's coordinates was built in each frame the view moved
+  // (Antigravity round 37).
+  const previous = layer.userData.cornerRulerLines as { theme: ResolvedAppTheme; rulers: CornerRulerWorldLines[] } | undefined;
+  if (previous && previous.theme === theme && sameCornerRulerWorldLines(previous.rulers, rulers)) return;
+  layer.userData.cornerRulerLines = { theme, rulers };
   disposeChildren(layer);
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   const addLines = (ruler: CornerRulerWorldLines, points: number[], style: { color: string; width: number; opacity: number; dashed?: boolean; order: number }) => {
     if (!points.length) return;
     const lifted = points.slice();

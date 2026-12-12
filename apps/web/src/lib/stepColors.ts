@@ -15,8 +15,24 @@ const NAMED_COLORS: Record<string, string> = {
   red: "#ff0000", green: "#00ff00", blue: "#0000ff", yellow: "#ffff00", magenta: "#ff00ff", cyan: "#00ffff", black: "#000000", white: "#ffffff",
 };
 
+/** A quoted text of the file: ISO 10303-21 writes an apostrophe inside it twice. */
+const STRING = "'((?:[^']|'')*)'";
+
+/** The text of a quoted string, its doubled apostrophes made single again. */
+function unquoted(text: string) {
+  return text.replace(/''/g, "'");
+}
+
+/** The body with every quoted text emptied, so a name such as 'Bracket #12' or 'A (left)' is not read as part of it. */
+function withoutStrings(body: string) {
+  return body.replace(/'(?:[^']|'')*'/g, "''");
+}
+
+const COLOUR_RGB = new RegExp(`^COLOUR_RGB\\(${STRING},\\s*([-\\d.E+]+),\\s*([-\\d.E+]+),\\s*([-\\d.E+]+)\\)`, "i");
+const PRODUCT = new RegExp(`^PRODUCT\\(${STRING},\\s*${STRING}`);
+
 function references(body: string) {
-  return Array.from(body.matchAll(/#(\d+)/g), (match) => Number(match[1]));
+  return Array.from(withoutStrings(body).matchAll(/#(\d+)/g), (match) => Number(match[1]));
 }
 
 function channel(value: number) {
@@ -32,8 +48,8 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
   const colorOf = (id: number, depth = 0): string | undefined => {
     const body = entities.get(id);
     if (!body || depth > 8) return undefined;
-    const rgb = /^COLOUR_RGB\('[^']*',\s*([-\d.E+]+),\s*([-\d.E+]+),\s*([-\d.E+]+)\)/i.exec(body);
-    if (rgb) return normalizeHexColor(`#${channel(Number(rgb[1]))}${channel(Number(rgb[2]))}${channel(Number(rgb[3]))}`);
+    const rgb = COLOUR_RGB.exec(body);
+    if (rgb) return normalizeHexColor(`#${channel(Number(rgb[2]))}${channel(Number(rgb[3]))}${channel(Number(rgb[4]))}`);
     const named = /^DRAUGHTING_PRE_DEFINED_COLOUR\('([^']*)'\)/i.exec(body);
     if (named) return NAMED_COLORS[named[1].toLowerCase()];
     for (const reference of references(body)) {
@@ -73,7 +89,9 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
 
   for (const [product, body] of byKind("PRODUCT")) {
     // A product has an id and a name; the kernel names the entry after either, so the colours go under both.
-    const [, id = "", name = ""] = /^PRODUCT\('([^']*)',\s*'([^']*)'/.exec(body) ?? [];
+    const [, rawId = "", rawName = ""] = PRODUCT.exec(body) ?? [];
+    const id = unquoted(rawId);
+    const name = unquoted(rawName);
     if (!id && !name) continue;
     const representations = new Set<number>();
     for (const formation of referring(product, /^PRODUCT_DEFINITION_FORMATION/)) {
@@ -94,7 +112,8 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     }
     const colors: Array<string | undefined> = [];
     for (const representation of representations) {
-      const items = /^[A-Z_]+\('[^']*',\s*\(([^)]*)\)/.exec(entities.get(representation) ?? "")?.[1] ?? "";
+      // Quoted texts emptied first: a name with a bracket or an apostrophe in it cut the list of items short.
+      const items = /^[A-Z_]+\('',\s*\(([^)]*)\)/.exec(withoutStrings(entities.get(representation) ?? ""))?.[1] ?? "";
       for (const item of references(items)) {
         if (BODY_ITEMS.test(entities.get(item) ?? "")) colors.push(itemColors.get(item));
       }

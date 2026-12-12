@@ -194,20 +194,21 @@ export function normalizeTagBack(value: unknown): TagBack | undefined {
   const text = typeof raw.text === "string" ? raw.text.slice(0, MAX_BACK_LENGTH) : "";
   if (!tagBackLines(text).length) return undefined;
   const size = Number(raw.size);
+  const keptSize = round(Number.isFinite(size) ? Math.min(MAX_BACK_SIZE, Math.max(MIN_BACK_SIZE, size)) : DEFAULT_BACK_SIZE);
   const depth = Number(raw.depth);
   const fill = typeof raw.fill === "string" && /^#[0-9a-f]{6}$/i.test(raw.fill) ? raw.fill.toLowerCase() : undefined;
   const ownFont = typeof raw.ownFont === "string" && raw.ownFont ? raw.ownFont : undefined;
   const font = ownFont ?? (typeof raw.font === "string" && raw.font ? raw.font : undefined);
   return {
     text,
-    size: round(Number.isFinite(size) ? Math.min(MAX_BACK_SIZE, Math.max(MIN_BACK_SIZE, size)) : DEFAULT_BACK_SIZE),
+    size: keptSize,
     depth: round(Number.isFinite(depth) ? Math.min(MAX_BACK_DEPTH, Math.max(MIN_BACK_DEPTH, depth)) : DEFAULT_BACK_DEPTH),
     // The font the back was picked in wins over the tag's (ownFont); without one the tag's, or the usual, is used.
     ...(font ? { font } : {}),
     ...(ownFont ? { ownFont } : {}),
     ...(fill ? { fill } : {}),
     ...(raw.clipped === true ? { clipped: true } : {}),
-    ...(typeof raw.fitted === "number" && Number.isFinite(raw.fitted) && raw.fitted >= MIN_BACK_SIZE && raw.fitted < size ? { fitted: round(raw.fitted) } : {}),
+    ...(typeof raw.fitted === "number" && Number.isFinite(raw.fitted) && raw.fitted >= MIN_BACK_SIZE && raw.fitted < keptSize ? { fitted: round(raw.fitted) } : {}),
   };
 }
 

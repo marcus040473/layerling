@@ -25,7 +25,8 @@ import {
   MAX_GEAR_BACKLASH,
   gearSizeForModule,
   gearToothProfile,
-  gearTypeIsModular,
+  gearTypeIsRingOrRack,
+  gearTypeIsWorm,
   gearUsesModule,
   involuteGearDiameter,
   normalizeGearCenterHoleSize,
@@ -39,6 +40,10 @@ import {
   normalizeGearType,
   normalizeRingRackHelixAngle,
   normalizeBevelHelixAngle,
+  normalizeWormDiameterFactor,
+  normalizeWormHand,
+  normalizeWormStarts,
+  normalizeWormThroated,
   rackToothHeight,
 } from "@/lib/gearGeometry";
 import {
@@ -243,7 +248,28 @@ import { ARCH_PART_LIBRARY_ENTRIES, ARCH_PART_MODELS, archPartEntryModel, archPa
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
 import type { ShapeAsset, ShapeCustomization, ShapeKind, WorkplaneShape } from "@/types/layerling";
 import { DEFAULT_PATTIES, DEFAULT_PATTIES_DEPTH, DEFAULT_PATTIES_HEIGHT, DEFAULT_PATTIES_WIDTH, normalizePatties } from "@/lib/pattiesPattern";
-import { DEFAULT_PULLEY_BELT_WIDTH, DEFAULT_PULLEY_BORE, DEFAULT_PULLEY_FLANGE, DEFAULT_PULLEY_FLANGE_RISE, DEFAULT_PULLEY_HUB_DIAMETER, DEFAULT_PULLEY_HUB_HEIGHT, DEFAULT_PULLEY_TEETH, normalizePulleyTeeth, pulleyFootprint, pulleyFromSize } from "@/lib/pulleyGeometry";
+import {
+  DEFAULT_PULLEY_BELT_WIDTH,
+  DEFAULT_PULLEY_BORE,
+  DEFAULT_PULLEY_DIAMETER,
+  DEFAULT_PULLEY_FLANGE,
+  DEFAULT_PULLEY_FLANGE_RISE,
+  DEFAULT_PULLEY_GROOVE_ANGLE,
+  DEFAULT_PULLEY_GROOVE_DEPTH,
+  DEFAULT_PULLEY_GROOVE_WIDTH,
+  DEFAULT_PULLEY_HUB_DIAMETER,
+  DEFAULT_PULLEY_HUB_HEIGHT,
+  DEFAULT_PULLEY_ROPE_DIAMETER,
+  DEFAULT_PULLEY_TEETH,
+  DEFAULT_PULLEY_THRUST_RING_HEIGHT,
+  defaultRoundFlangeRise,
+  normalizePulleyBearing,
+  normalizePulleyBearingCount,
+  normalizePulleyGroove,
+  normalizePulleyTeeth,
+  pulleyFootprint,
+  pulleyFromSize,
+} from "@/lib/pulleyGeometry";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_DIAMETER, DEFAULT_HIRTH_HEIGHT, DEFAULT_HIRTH_TEETH, hirthRightAngleToothHeight, normalizeHirthBore, normalizeHirthSteepFlank, normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 
 const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
@@ -309,8 +335,10 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   crescent: "shape.crescent",
   sector: "shape.sector",
   gear: "shape.gear",
+  wormGearSet: "shape.wormGearSet",
   hirth: "shape.hirth",
   pulley: "shape.pulley",
+  ropePulley: "shape.ropePulley",
   patties: "shape.patties",
   honeycomb: "shape.honeycomb",
   hinge: "shape.hinge",
@@ -576,6 +604,30 @@ export const washerAsset: ToolbarShapeAsset = {
   color: "#9aa4ae",
 };
 /**
+ * A rope pulley / sheave (Discussion #2603): the pulley shape started with a round rope groove,
+ * shown in Mechanics beside the GT2 pulley so users looking for a rope or V pulley find it there.
+ */
+export const ropePulleyAsset: ToolbarShapeAsset = {
+  id: "ropePulley",
+  name: "Rope Pulley",
+  src: "assets/editor/shape-icons-gray/ropePulley.png",
+  menuIcon: "assets/editor/shape-icons-gray/ropePulley.png",
+  kind: "pulley",
+  color: "#8a96a3",
+};
+/**
+ * Worm gear set (Discussion #2603): inserts a matching worm and throated worm wheel already in mesh
+ * at the calculated centre distance with crossed axes, both selected so the centre distance shows at once.
+ */
+export const wormGearSetAsset: ToolbarShapeAsset = {
+  id: "wormGearSet",
+  name: "Worm Gear Set",
+  src: "assets/editor/shape-icons-gray/wormGearSet.png",
+  menuIcon: "assets/editor/shape-icons-gray/wormGearSet.png",
+  kind: "gear",
+  color: "#6f7f8d",
+};
+/**
  * The VESA plate for 100 x 100 mm (Discussion #2590): the same shape as the library's one card, started with the larger
  * pattern. It has no card of its own any more (the pattern is a setting of the plate); the asset stays for a saved plate of
  * that pattern, whose size, hole and thickness defaults are held to it.
@@ -733,7 +785,7 @@ export const archPartLibraryAssets: ToolbarShapeAsset[] = ARCH_PART_LIBRARY_ENTR
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1245,6 +1297,17 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
     patties: shape.patties,
+    pulleyGroove: shape.pulleyGroove,
+    pulleyDiameter: shape.pulleyDiameter,
+    pulleyGrooveAngle: shape.pulleyGrooveAngle,
+    pulleyGrooveDepth: shape.pulleyGrooveDepth,
+    pulleyGrooveWidth: shape.pulleyGrooveWidth,
+    pulleyRopeDiameter: shape.pulleyRopeDiameter,
+    pulleyThrustRing: shape.pulleyThrustRing,
+    pulleyThrustRingHeight: shape.pulleyThrustRingHeight,
+    pulleyThrustRingDiameter: shape.pulleyThrustRingDiameter,
+    pulleyBearing: shape.pulleyBearing,
+    pulleyBearingCount: shape.pulleyBearingCount,
     pulleyBeltWidth: shape.pulleyBeltWidth,
     pulleyFlange: shape.pulleyFlange,
     pulleyFlangeRise: shape.pulleyFlangeRise,
@@ -1252,6 +1315,10 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     pulleyHubDiameter: shape.pulleyHubDiameter,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
+    wormStarts: shape.wormStarts,
+    wormDiameterFactor: shape.wormDiameterFactor,
+    wormHand: shape.wormHand,
+    wormThroated: shape.wormThroated,
     helixAngle: shape.helixAngle,
     bevelHelixAngle: shape.bevelHelixAngle,
     ringRackHelixAngle: shape.ringRackHelixAngle,
@@ -1597,6 +1664,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     gridfinityKeyOf: shape.gridfinityKeyOf,
     gridfinityClipOf: shape.gridfinityClipOf,
     gridfinityLabelOf: shape.gridfinityLabelOf,
+    gridfinityLabelShelf: shape.gridfinityLabelShelf,
     importedMesh: shape.importedMesh,
     imagePlate: shape.imagePlate,
     sketchProfile: shape.sketchProfile,
@@ -1821,23 +1889,48 @@ export function makeShapeFromAsset(
       gearType,
       gearProfile,
       gearRim,
+      wormStarts: customization.wormStarts,
+      wormDiameterFactor: customization.wormDiameterFactor,
+      wormThroated: customization.wormThroated,
       teeth: customization.teeth ?? DEFAULT_GEAR_TEETH,
       width: 0,
       depth: gearType === "rack" ? customization.depth ?? rackToothHeight(DEFAULT_GEAR_MODULE, gearProfile) + DEFAULT_GEAR_RIM : 0,
     })
     : null;
-  // A GT2 pulley (Discussion #1319): the measures set the box; a width or height asked for picks the teeth and the belt width.
+  // A pulley (Discussions #1319 and #2603): the measures set the box; a width or height asked for picks the groove size.
   const pulleyFields = asset.kind === "pulley" ? (() => {
+    const isRopeAsset = asset.id === "ropePulley";
+    const groove = customization.pulleyGroove !== undefined ? normalizePulleyGroove(customization.pulleyGroove) : isRopeAsset ? "round" : "gt2";
+    const bearing = normalizePulleyBearing(customization.pulleyBearing);
+    const bearingCount = normalizePulleyBearingCount(customization.pulleyBearingCount);
+    const ropeDiameter = customization.pulleyRopeDiameter ?? DEFAULT_PULLEY_ROPE_DIAMETER;
     const fields = {
+      pulleyGroove: groove === "gt2" ? undefined : groove,
       teeth: normalizePulleyTeeth(customization.teeth),
       centerHoleSize: customization.centerHoleSize ?? DEFAULT_PULLEY_BORE,
+      pulleyDiameter: groove !== "gt2" ? (customization.pulleyDiameter ?? DEFAULT_PULLEY_DIAMETER) : customization.pulleyDiameter,
+      pulleyGrooveAngle: groove === "v" ? (customization.pulleyGrooveAngle ?? DEFAULT_PULLEY_GROOVE_ANGLE) : customization.pulleyGrooveAngle,
+      pulleyGrooveDepth: groove === "v" ? (customization.pulleyGrooveDepth ?? DEFAULT_PULLEY_GROOVE_DEPTH) : customization.pulleyGrooveDepth,
+      pulleyGrooveWidth: groove === "v" ? (customization.pulleyGrooveWidth ?? DEFAULT_PULLEY_GROOVE_WIDTH) : customization.pulleyGrooveWidth,
+      pulleyRopeDiameter: groove === "round" ? ropeDiameter : customization.pulleyRopeDiameter,
+      pulleyThrustRing: customization.pulleyThrustRing ? true : undefined,
+      pulleyThrustRingHeight: customization.pulleyThrustRing ? (customization.pulleyThrustRingHeight ?? DEFAULT_PULLEY_THRUST_RING_HEIGHT) : customization.pulleyThrustRingHeight,
+      pulleyThrustRingDiameter: customization.pulleyThrustRingDiameter,
+      pulleyBearing: bearing === "none" ? undefined : bearing,
+      pulleyBearingCount: bearing !== "none" && bearingCount === 2 ? (2 as const) : undefined,
       pulleyBeltWidth: customization.pulleyBeltWidth ?? DEFAULT_PULLEY_BELT_WIDTH,
-      pulleyFlange: customization.pulleyFlange ?? DEFAULT_PULLEY_FLANGE,
-      pulleyFlangeRise: customization.pulleyFlangeRise ?? DEFAULT_PULLEY_FLANGE_RISE,
-      pulleyHubHeight: customization.pulleyHubHeight ?? DEFAULT_PULLEY_HUB_HEIGHT,
+      pulleyFlange: customization.pulleyFlange ?? (isRopeAsset ? 1.5 : DEFAULT_PULLEY_FLANGE),
+      pulleyFlangeRise: customization.pulleyFlangeRise ?? (groove === "round" ? defaultRoundFlangeRise(ropeDiameter) : DEFAULT_PULLEY_FLANGE_RISE),
+      pulleyHubHeight: customization.pulleyHubHeight ?? (isRopeAsset ? 0 : DEFAULT_PULLEY_HUB_HEIGHT),
       pulleyHubDiameter: customization.pulleyHubDiameter ?? DEFAULT_PULLEY_HUB_DIAMETER,
     };
-    const sized = { ...fields, ...pulleyFromSize(fields, { width: customization.teeth === undefined ? customization.width : undefined, height: customization.pulleyBeltWidth === undefined ? customization.height : undefined }) };
+    const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? customization.width : undefined) : (customization.pulleyDiameter === undefined ? customization.width : undefined);
+    const heightAsked = groove === "gt2"
+      ? (customization.pulleyBeltWidth === undefined ? customization.height : undefined)
+      : groove === "v"
+        ? (customization.pulleyGrooveWidth === undefined ? customization.height : undefined)
+        : (customization.pulleyRopeDiameter === undefined ? customization.height : undefined);
+    const sized = { ...fields, ...pulleyFromSize(fields, { width: widthAsked, height: heightAsked }) };
     return { ...sized, ...pulleyFootprint(sized) };
   })() : null;
   // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
@@ -1897,6 +1990,13 @@ export function makeShapeFromAsset(
     textFlipped: asset.kind === "text" ? customization.textFlipped : undefined,
     // New texts are kerned (#1297); a text saved without the field keeps its spacing.
     textKerning: asset.kind === "text" ? customization.textKerning ?? true : undefined,
+    // Spacing, letter width, column, full circle, stretch and letter edge saved as the defaults (Antigravity round 37).
+    textSpacing: asset.kind === "text" ? customization.textSpacing : undefined,
+    textLetterWidth: asset.kind === "text" ? customization.textLetterWidth : undefined,
+    textVertical: asset.kind === "text" && customization.textVertical ? true : undefined,
+    textFullCircle: asset.kind === "text" && customization.textFullCircle ? true : undefined,
+    textStretch: asset.kind === "text" && customization.textStretch ? true : undefined,
+    textEdge: asset.kind === "text" && customization.textEdge ? { ...customization.textEdge } : undefined,
     steps: asset.kind === "box" ? 10 : asset.kind === "sphere" ? customization.steps ?? 24 : asset.kind === "halfSphere" || asset.kind === "paraboloid" ? customization.steps ?? 32 : asset.kind === "torus" ? customization.steps : undefined,
     torusTubeRatio: asset.kind === "torus" ? customization.torusTubeRatio ?? torusTubeRatio({ width, depth, height }) : undefined,
     // A whole, solid tube unless part of a tube or a hollow one was saved as the default.
@@ -1965,10 +2065,21 @@ export function makeShapeFromAsset(
       ? normalizeGearToothWidth(customization.toothWidth, width, depth, gearTeeth)
       : undefined,
     centerHoleSize: asset.kind === "gear"
-      ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType })
+      ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType, wormStarts: customization.wormStarts, wormDiameterFactor: customization.wormDiameterFactor, wormThroated: customization.wormThroated })
       : asset.kind === "hirth" ? normalizeHirthBore(customization.centerHoleSize, width, depth) : pulleyFields?.centerHoleSize,
     // The bore for a motor shaft (Discussion #2436): only what is not the plain round hole is kept.
     ...shaftBoreCustomization(asset.kind, customization),
+    pulleyGroove: pulleyFields?.pulleyGroove,
+    pulleyDiameter: pulleyFields?.pulleyDiameter,
+    pulleyGrooveAngle: pulleyFields?.pulleyGrooveAngle,
+    pulleyGrooveDepth: pulleyFields?.pulleyGrooveDepth,
+    pulleyGrooveWidth: pulleyFields?.pulleyGrooveWidth,
+    pulleyRopeDiameter: pulleyFields?.pulleyRopeDiameter,
+    pulleyThrustRing: pulleyFields?.pulleyThrustRing,
+    pulleyThrustRingHeight: pulleyFields?.pulleyThrustRingHeight,
+    pulleyThrustRingDiameter: pulleyFields?.pulleyThrustRingDiameter,
+    pulleyBearing: pulleyFields?.pulleyBearing,
+    pulleyBearingCount: pulleyFields?.pulleyBearingCount,
     pulleyBeltWidth: pulleyFields?.pulleyBeltWidth,
     pulleyFlange: pulleyFields?.pulleyFlange,
     pulleyFlangeRise: pulleyFields?.pulleyFlangeRise,
@@ -1980,10 +2091,14 @@ export function makeShapeFromAsset(
     patties: asset.kind === "patties" ? normalizePatties(customization.patties) : undefined,
     gearType,
     gearRim,
+    wormStarts: asset.kind === "gear" && gearTypeIsWorm(gearType) ? normalizeWormStarts(customization.wormStarts) : undefined,
+    wormDiameterFactor: asset.kind === "gear" && gearTypeIsWorm(gearType) ? normalizeWormDiameterFactor(customization.wormDiameterFactor, normalizeWormStarts(customization.wormStarts)) : undefined,
+    wormHand: asset.kind === "gear" && gearTypeIsWorm(gearType) ? normalizeWormHand(customization.wormHand) : undefined,
+    wormThroated: asset.kind === "gear" && gearType === "wormWheel" ? normalizeWormThroated(customization.wormThroated) : undefined,
     helixAngle: asset.kind === "gear" ? normalizeGearHelixAngle(customization.helixAngle ?? DEFAULT_GEAR_HELIX_ANGLE) : undefined,
     // Slanted teeth on a ring gear or a rack (Discussion #1627); straight ones keep no angle.
-    ringRackHelixAngle: asset.kind === "gear" && gearTypeIsModular(gearType) && normalizeRingRackHelixAngle(customization.ringRackHelixAngle) !== 0 ? normalizeRingRackHelixAngle(customization.ringRackHelixAngle) : undefined,
-    ringRackHerringbone: asset.kind === "gear" && gearTypeIsModular(gearType) && normalizeRingRackHelixAngle(customization.ringRackHelixAngle) !== 0 && customization.ringRackHerringbone === true ? true : undefined,
+    ringRackHelixAngle: asset.kind === "gear" && gearTypeIsRingOrRack(gearType) && normalizeRingRackHelixAngle(customization.ringRackHelixAngle) !== 0 ? normalizeRingRackHelixAngle(customization.ringRackHelixAngle) : undefined,
+    ringRackHerringbone: asset.kind === "gear" && gearTypeIsRingOrRack(gearType) && normalizeRingRackHelixAngle(customization.ringRackHelixAngle) !== 0 && customization.ringRackHerringbone === true ? true : undefined,
     helixQuality: asset.kind === "gear" ? normalizeGearHelixQuality(customization.helixQuality ?? DEFAULT_GEAR_HELIX_QUALITY) : undefined,
     // A spiral bevel gear; a straight one keeps no angle, as the inspector leaves it.
     bevelHelixAngle: asset.kind === "gear" && gearType === "bevel" && normalizeBevelHelixAngle(customization.bevelHelixAngle) !== 0 ? normalizeBevelHelixAngle(customization.bevelHelixAngle) : undefined,
@@ -2285,6 +2400,46 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
 };
 
 /**
+ * The parts inside a fan, a folding handle, an SBC board and a name tag, seen once such a group is opened. Everyday
+ * words, so they are only shown in the language: a part someone called "Plate" or "Body" still counts as named by
+ * hand, and a group goes on being called after it.
+ */
+const PART_NAME_KEYS: Record<string, MessageKey> = {
+  Body: "fan.part.body",
+  Inlet: "fan.part.inlet",
+  Outlet: "fan.part.outlet",
+  Hub: "fan.part.hub",
+  Eye: "foldingHandle.part.eye",
+  Arm: "foldingHandle.part.arm",
+  Lug: "foldingHandle.part.lug",
+  Pin: "foldingHandle.part.pin",
+  Bar: "foldingHandle.part.bar",
+  Tray: "foldingHandle.part.tray",
+  Plate: "cookieCutter.part.plate",
+  Corner: "sketch.corner",
+  Hole: "outliner.hole",
+};
+
+/** Generated names that carry a number: the lugs and screw holes of a fan ("Lug 1", "Screw hole 2 below"). */
+const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
+  [/^Lug (\d+)$/, "fan.part.lug"],
+  [/^Screw hole (\d+)$/, "fan.part.screwHole"],
+  [/^Screw hole (\d+) below$/, "fan.part.screwHoleBelow"],
+];
+
+/** The interface wording of a name the editor handed out itself, or undefined for any other name. */
+function generatedNameLabel(name: string, partsToo = true): string | undefined {
+  const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
+  if (key) return t(key);
+  if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return t(PART_NAME_KEYS[name]);
+  for (const [pattern, numbered] of NUMBERED_NAME_KEYS) {
+    const match = pattern.exec(name);
+    if (match) return t(numbered, { number: match[1] });
+  }
+  return undefined;
+}
+
+/**
  * The name a person reads. A name somebody typed is theirs and stays as it
  * is; one of the English names the editor hands out itself ("Box", "Group",
  * "Sketch extrusion") is shown in the interface language. The stored name
@@ -2292,8 +2447,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
  */
 export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">): string {
   const name = shape.name?.trim() ?? "";
-  const generated = GENERATED_NAME_KEYS[name];
-  if (generated) return t(generated);
+  const generated = generatedNameLabel(name);
+  if (generated) return generated;
   // A building part is called after its part of the catalogue, in German or English (archPartModelText).
   if (shape.kind === "archPart" && (!name || name === "Building part" || [...toolbarShapeAssets, ...archPartLibraryAssets].some((entry) => entry.kind === "archPart" && shapeAssetLabel(entry) === name))) return archPartModelText(archPartModelOf(shape.archPartModel), getLanguage()).name;
   // The library has entries the toolbar does not: the plant pot and the lampshade are vases under their own name.
@@ -2308,7 +2463,7 @@ export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "
 /** Whether the shape carries a name somebody gave it, not one the editor handed out ("Box", "Group"). */
 export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">): boolean {
   const name = shape.name?.trim() ?? "";
-  if (!name || GENERATED_NAME_KEYS[name]) return false;
+  if (!name || generatedNameLabel(name, false) !== undefined) return false;
   return ![...toolbarShapeAssets, ...libraryShapeAssets].some((entry) => entry.kind === shape.kind && (entry.name === name || shapeAssetLabel(entry) === name));
 }
 

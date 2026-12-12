@@ -84,6 +84,8 @@ Nærmere forklart:
 
 Den lille pilen helt øverst på linjen skjuler den hvis den er i veien. Den samme knappen kan dras for å flytte linjen hvor som helst i redigeringsvisningen, også i en skisse; et dobbeltklikk setter den tilbake. 3D-forhåndsvisningen av en rotert skisse flyttes etter tittelen på samme måte.
 
+{{ui:workspace.viewBarButtons}} i innstillingene tar knapper du aldri bruker ut av linjen: en hake for hver knapp, og {{ui:workspace.ribbonShowAll}} henter dem alle tilbake. Tastene og kommandosøket kjører fortsatt det du tok ut.
+
 Når visningen ikke er høy nok for linjen i én kolonne, legger linjen seg i to kolonner, slik at ingen knapp havner under bunnkanten. Større kontroller ({{ui:workspace.toolbarSize}}) krever mer høyde; med {{ui:workspace.measureBar}} på er linjen tre knapper kortere og holder seg i én kolonne på en lavere visning.
 
 Et design åpnes slik du forlot det: vinkel, zoom og posisjon for visningen lagres sammen med det i denne nettleseren, slik at du fortsetter der du slapp, også etter å ha gått til startsiden eller lukket siden. En lagret fil (.lyl) tar med seg visningen, slik at den åpnes på samme måte andre steder også. Visningen er ikke en del av angrehistorikken.
@@ -254,7 +256,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.viewBarOpensOnHover}}: en visningslinje som er foldet bort, åpner seg mens musen er over pilen dens og folder seg sammen igjen kort etter at musen har forlatt den, med mindre ett av verktøyene er i bruk. Et klikk på pilen mens den er åpen slik, holder den åpen. Dette fungerer bare med mus; på en berøringsskjerm åpner et trykk linjen som før.
 
-{{ui:workspace.showStepNotices}}: etter et trinn som en sammenslåing forteller en kort melding ved siden av visningskuben hva som ble gjort, og tilbyr {{ui:shortcuts.undo}}. Slått av uteblir disse meldingene; meldinger som vil noe fra deg eller melder om et problem, vises fortsatt, og knappen {{ui:editor.tool.undo}} i verktøybåndet nevner fortsatt trinnet når du peker på den.
+{{ui:workspace.showStepNotices}}: etter et trinn som en sammenslåing forteller en kort melding øverst til venstre i visningen hva som ble gjort, og tilbyr {{ui:shortcuts.undo}}. Slått av uteblir disse meldingene; meldinger som vil noe fra deg eller melder om et problem, vises fortsatt, og knappen {{ui:editor.tool.undo}} i verktøybåndet nevner fortsatt trinnet når du peker på den.
 
 {{ui:workspace.showHoverHints}}: de små skiltene som vises når musen hviler på en knapp, et håndtak eller en pil. Slått av holder de seg borte overalt; spørsmålstegnene og kommandosøket ([[Ctrl]]+[[K]]) forklarer fortsatt verktøyene. Når de er slått av, beholder {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} under dem hintene i verktøybåndet, visningslinjen og vinduene og fjerner dem bare over 3D-visningen og skissen.
 

@@ -1,97 +1,58 @@
 [
   {
     "topic": {
-      "en": "Shapes and tools",
-      "de": "Formen und Werkzeuge"
+      "en": "Fixes",
+      "de": "Fehlerbehebungen"
     },
     "title": {
-      "en": "Pipe clamp for two pipes, and more screws",
-      "da": "Rørbøjle til to rør og flere skruer",
-      "de": "Rohrschelle für zwei Rohre und mehr Schrauben"
+      "en": "Locked bodies stay as they are, Undo puts plates back",
+      "de": "Gesperrte Körper bleiben, wie sie sind, Rückgängig stellt Platten zurück"
     },
     "body": {
-      "en": "The pipe clamp can now hold two pipes side by side. Give the new setting Second pipe diameter a value above 0 and a second ring joins the first, with its own diameter. In one piece each ring has its own gap and screw at its end; as two halves one gap runs through both rings and a screw sits at each end.\n\nOn a wide clamp you can also set Screws along the width: several screws side by side, with the width growing to hold them. The line under Parts tells you how many screws and nuts to buy.",
-      "da": "Rørbøjlen kan nu holde to rør side om side. Giv den nye indstilling \"Diameter på det andet rør\" en værdi over 0, så kommer der en ring til ved siden af den første, med sin egen diameter. I ét stykke har hver ring sin egen spalte og skrue i sin ende; som to halvdele løber én spalte gennem begge ringe, og der sidder en skrue i hver ende.\n\nPå en bred bøjle kan du også sætte \"Skruer langs bredden\": flere skruer side om side, mens bredden vokser for at rumme dem. Linjen under \"Dele\" forteller, hvor mange skruer og møtrikker du skal købe.",
-      "de": "Die Rohrschelle kann jetzt zwei Rohre nebeneinander halten. Gib der neuen Einstellung Zweites Rohr, Durchmesser einen Wert über 0, dann kommt neben den ersten Ring ein zweiter mit eigenem Durchmesser. Einteilig hat jeder Ring an seinem Ende einen eigenen Spalt und eine eigene Schraube; als zwei Hälften geht ein Spalt durch beide Ringe, und an jedem Ende sitzt eine Schraube.\n\nBei einer breiten Schelle kannst du außerdem Schrauben entlang der Breite einstellen: mehrere Schrauben nebeneinander, die Breite wächst mit. Die Zeile unter Teile sagt dir, wie viele Schrauben und Muttern du brauchst."
-    },
-    "guide": {
-      "section": "pipeClamp"
+      "en": "The hole pattern, the face tool, the support rib and Align faces no longer change a body you lock or hide while their window is open. A thread insert or magnet pocket you leave with Escape while it is still working is dropped and does not cut anyway.\n\nUndo after changing the plate size or the plates per row puts the plates back together with the bodies, instead of leaving bodies beside an empty plate.\n\nAlso fixed:\n– Hollowing a large body made of many parts, such as a whole word of script letters with their holes, no longer gives up after a minute.\n– A pulley with a ball bearing seat and a small hub no longer gives a broken body.\n– A pocket on the top of a sketch body no longer leaves paper-thin skins.\n– Save as default keeps the text settings (spacing, letter width, vertical, full circle, stretch, edge).\n– Duplicating a design as \"Box\" next to \"box\" says the name is taken.\n\nFaster: the corner ruler needs 0.20 instead of 0.50 ms a frame, ten tape measurements 0.54 instead of 0.92 ms, and moving a selection in a large sketch saves 8 to 36 ms per mouse move.",
+      "de": "Lochmuster, Flächenwerkzeug, Stützrippe und Flächen ausrichten ändern keinen Körper mehr, den du bei offenem Fenster sperrst oder ausblendest. Einen Gewindeeinsatz oder eine Magnettasche, die du mit Escape verlässt, während noch gerechnet wird, schneidet layerling nicht trotzdem ein.\n\nRückgängig nach einer anderen Plattengröße oder einer anderen Zahl Platten pro Reihe stellt die Platten zusammen mit den Körpern zurück, statt Körper neben einer leeren Platte liegen zu lassen.\n\nAußerdem behoben:\n– Das Aushöhlen eines großen Körpers aus vielen Teilen, etwa eines ganzen Worts in Schreibschrift mit seinen Löchern, gibt nicht mehr nach einer Minute auf.\n– Eine Riemenscheibe mit Kugellagersitz und kleiner Nabe ergibt keinen kaputten Körper mehr.\n– Eine Tasche oben auf einem Skizzenkörper lässt keine hauchdünnen Häute mehr stehen.\n– Als Standard speichern behält die Texteinstellungen (Abstand, Buchstabenbreite, senkrecht, Vollkreis, Strecken, Kante).\n– Wer einen Entwurf als „Box“ neben „box“ dupliziert, erfährt, dass der Name vergeben ist.\n\nSchneller: Das Winkellineal braucht 0,20 statt 0,50 ms pro Bild, zehn Maßbänder 0,54 statt 0,92 ms, und das Verschieben einer Auswahl in einer großen Skizze spart 8 bis 36 ms pro Mausbewegung."
     }
   },
   {
     "topic": {
-      "en": "Shapes and tools",
-      "de": "Formen und Werkzeuge"
+      "en": "Hole pattern",
+      "de": "Lochmuster"
     },
     "title": {
-      "en": "Magnets and inserts from any corner, or in all four",
-      "da": "Magneter og indsatser fra ethvert hjørne, eller i alle fire",
-      "de": "Magnete und Einsätze von jeder Ecke aus, oder in allen vieren"
+      "en": "The bolt circle on a round face",
+      "de": "Der Lochkreis auf einer runden Fläche"
     },
     "body": {
-      "en": "In the Magnet pocket and Thread insert windows you now choose which corner of the face the spot is measured from: type 2 mm and 2 mm from the upper right corner and the spot is just that far in from the top and the right.\n\nOne tick, One in each of the four corners, makes the same pocket or hole in all four corners at those distances, with a note if one does not fit or they stand too close together.",
-      "da": "I vinduerne \"Magnetlomme\" og \"Gevindindsats\" vælger du nu, hvilket hjørne af fladen stedet måles fra: tast 2 mm og 2 mm fra det øverste højre hjørne, så ligger stedet netop så langt ind fra toppen og fra højre side.\n\nSæt flueben i \"Ét i hvert af de fire hjørner\", og du får den samme lomme eller det samme hul i alle fire hjørner med de afstande, med en note, hvis et ikke passer eller de står for tæt sammen.",
-      "de": "In den Fenstern Magnettasche und Gewindeeinsatz wählst du jetzt, von welcher Ecke der Fläche die Stelle gemessen wird: Gib 2 mm und 2 mm von der Ecke rechts oben ein, und die Stelle liegt genau so weit von oben und von rechts entfernt.\n\nMit einem Haken, Je eines in den vier Ecken, entsteht dieselbe Tasche oder dasselbe Loch in allen vier Ecken mit diesen Abständen, mit einem Hinweis, wenn eines nicht passt oder sie zu dicht beieinander stehen."
-    },
-    "guide": {
-      "section": "magnetPocket"
+      "en": "Mounting holes on a round face, such as the lid of a round box, now show the diameter of the bolt circle their middles lie on, so you can set it as you would on a drawing. The box under the distance then reads \"Measured to the hole's middle (bolt circle)\".",
+      "de": "Montagelöcher auf einer runden Fläche, etwa dem Deckel einer runden Dose, zeigen jetzt den Durchmesser des Lochkreises, auf dem ihre Mitten liegen. So stellst du ihn ein wie auf einer Zeichnung. Das Kästchen unter dem Abstand heißt dann „Bis zur Lochmitte gemessen (Lochkreis)“."
     }
   },
   {
     "topic": {
-      "en": "Shapes and tools",
-      "de": "Formen und Werkzeuge"
+      "en": "View bar",
+      "de": "Ansichtsleiste"
     },
     "title": {
-      "en": "A logo on the name tag",
-      "da": "Et logo på navneskiltet",
-      "de": "Ein Logo auf dem Namensschild"
+      "en": "Take buttons out of the view bar",
+      "de": "Knöpfe aus der Ansichtsleiste nehmen"
     },
     "body": {
-      "en": "The Name tag card has a new, closed section Logo. Add an SVG, PNG or JPG file and the logo stands beside or above the letters, in one colour, as high as the letters, with its own row in the layers table. The layers below go round letters and logo together, and a bridge keeps them in one piece even with a round logo and a narrow rim.\n\nIt works with flat inlay, finished width, the key ring hole, back text and a name list: the same logo on every tag.",
-      "da": "Kortet \"Navneskilt\" har et nyt, lukket afsnit \"Logo\". Tilføj en SVG-, PNG- eller JPG-fil, så logoet står ved siden af eller over bogstaverne, i én farve, lige så højt som bogstaverne, med sin egen række i lagtabellen. Lagene nedenunder løber om bogstaver og logo sammen, og en bro holder dem i ét stykke, selv med et rundt logo og en smal kant.\n\nDet virker med flad intarsia, færdig bredde, nøgleringshul, tekst på bagsiden og en navneliste: det samme logo på hvert skilt.",
-      "de": "Die Karte Namensschild hat einen neuen, eingeklappten Abschnitt Logo. Füge eine SVG-, PNG- oder JPG-Datei hinzu, und das Logo steht neben oder über den Buchstaben, einfarbig und so hoch wie sie, mit einer eigenen Zeile in der Ebenentabelle. Die Ebenen darunter gehen um Buchstaben und Logo zusammen herum, und eine Brücke hält sie auch bei einem runden Logo und schmalem Rand in einem Stück.\n\nEs geht mit Flat inlay, fertiger Breite, Schlüsselringloch, Rückentext und Namensliste: dasselbe Logo auf jedem Schild."
-    },
-    "guide": {
-      "section": "shapeSettings"
+      "en": "Like the ribbon, the view bar can now be thinned out: under Settings > Ribbon, \"Buttons in the view bar\" lists every button with a tick. Take out what you never use; a group with no button left disappears, and Show all brings everything back. The keys and the command search still run what you took out.\n\nThe short messages after a step also stay at the top left of the view, wherever you put the view cube; the settings and the guide now say so.",
+      "de": "Wie das Menüband lässt sich jetzt auch die Ansichtsleiste ausdünnen: In den Einstellungen unter Menüband listet \"Knöpfe in der Ansichtsleiste\" jeden Knopf mit einem Haken. Nimm heraus, was du nie brauchst; eine Gruppe ohne Knopf verschwindet, und Alle zeigen holt alles zurück. Die Tasten und die Befehlssuche führen weiter aus, was du herausgenommen hast.\n\nDie kurzen Meldungen nach einem Schritt bleiben außerdem oben links in der Ansicht, wo auch immer der Ansichtswürfel liegt; Einstellungen und Anleitung sagen das jetzt."
     }
   },
   {
     "topic": {
-      "en": "Editing",
-      "de": "Bearbeiten"
+      "en": "Fixes",
+      "de": "Fehlerbehebungen"
     },
     "title": {
-      "en": "Round bodies on their side keep their axis",
-      "da": "Runde legemer på siden beholder deres akse",
-      "de": "Liegende runde Körper behalten ihre Achse"
+      "en": "Slider lids with more play, mirrored STEP parts",
+      "de": "Schiebedeckel mit mehr Spiel, gespiegelte STEP-Teile"
     },
     "body": {
-      "en": "Change the diameter of a cylinder, tube, cone or ellipse lying on its side in the properties, and it now grows round its axis instead of climbing up from its underside. No key is needed for this, and one resting on the plate stays on it.",
-      "da": "Ændrer du diameteren på en cylinder, et rør, en kegle eller en ellipse, der ligger på siden, i egenskaberne, vokser den nu omkring sin egen akse i stedet for at kravle op fra undersiden. Der skal ikke trykkes på nogen tast til dette, og et legeme, der hviler på pladen, bliver liggende.",
-      "de": "Änderst du in den Eigenschaften den Durchmesser eines Zylinders, Rohrs, Kegels oder einer Ellipse, die auf der Seite liegt, wächst der Körper jetzt um seine Achse, statt von seiner Unterseite aus nach oben. Dafür brauchst du keine Taste, und liegt er auf der Platte, bleibt er dort."
-    },
-    "guide": {
-      "section": "shapeSettings"
-    }
-  },
-  {
-    "topic": {
-      "en": "Editing",
-      "de": "Bearbeiten"
-    },
-    "title": {
-      "en": "Angles against the axes, and the height below the plate",
-      "da": "Vinkler mod akserne og højden under pladen",
-      "de": "Winkel gegen die Achsen und die Höhe unter der Platte"
-    },
-    "body": {
-      "en": "The protractor has a third way to measure: Line against the axes. Click the start and the end of a line, along an edge for example, and it shows the line's angles against X, Y and Z. Over 90° the line points towards minus.\n\nWith Show origin distances on, a selection that does not stand on the plate or the workplane now also shows its height above it. Below the plate the number is negative, and a body reaching through the plate shows how deep its bottom goes.",
-      "da": "Vinkelmåleren har en tredje måde at måle på: Linje mod akserne. Klik på starten og slutningen af en linje, for eksempel langs en kant, så viser den linjens vinkler mod X, Y og Z. Over 90° peger linjen mod minus.\n\nMed Vis afstande til nulpunktet slået til viser en markering, der ikke står på pladen eller arbejdsplanet, nu også sin højde over den. Under pladen er tallet negativt, og et legeme, der rækker gennem pladen, viser, hvor dybt dets underside går.",
-      "de": "Der Winkelmesser hat eine dritte Messart: Linie gegen die Achsen. Klicke Anfang und Ende einer Linie an, zum Beispiel entlang einer Kante, und er zeigt ihre Winkel gegen X, Y und Z. Über 90° zeigt die Linie Richtung Minus.\n\nMit Abstände zum Nullpunkt zeigen zeigt eine Auswahl, die nicht auf der Platte oder der Arbeitsebene steht, jetzt auch ihre Höhe darüber. Unter der Platte ist die Zahl negativ, und ein Körper, der durch die Platte reicht, zeigt, wie tief seine Unterseite geht."
-    },
-    "guide": {
-      "section": "protractor"
+      "en": "A slider latch set to more than 0.3 mm play no longer has its slot cut through the rail: the slot sits lower, so 0.3 mm of rail stays above it. A stacking foot on a screw or bayonet lid ends at the lid's rim.\n\nA mirrored part of a STEP assembly, such as the left one of a pair, no longer comes in inside out, and parts whose names hold a # or an apostrophe keep their colours.\n\nAlso fixed:\n– Shelf ledges in a box with a stacking foot or Gridfinity floor sit on the raised floor.\n– A stamping die no longer puts punch and die in the same place.\n– A group opened for editing stays whole when you look at the history meanwhile.\n– Pressing Delete while dragging a body no longer leaves a wrong step in Undo.\n– Workspace profiles you import show up at once and are not deleted with another one.",
+      "de": "Ein Schieberiegel mit mehr als 0,3 mm Spiel bekommt seine Nut nicht mehr durch die Schiene geschnitten: Die Nut sitzt tiefer, sodass 0,3 mm Schiene darüber bleiben. Ein Stapelfuß auf einem Schraub- oder Bajonettdeckel endet am Deckelrand.\n\nEin gespiegeltes Teil einer STEP-Baugruppe, etwa das linke eines Paars, kommt nicht mehr von innen nach außen gekehrt herein, und Teile mit # oder Apostroph im Namen behalten ihre Farben.\n\nAußerdem behoben:\n– Regalauflagen in einer Box mit Stapelfuß oder Gridfinity-Boden sitzen auf dem angehobenen Boden.\n– Ein Präge- und Stanzwerkzeug legt Stempel und Matrize nicht mehr an dieselbe Stelle.\n– Eine zum Bearbeiten geöffnete Gruppe bleibt ganz, wenn du zwischendurch in den Verlauf schaust.\n– Entf während des Ziehens eines Körpers hinterlässt keinen falschen Schritt mehr im Rückgängig.\n– Importierte Arbeitsbereich-Profile erscheinen sofort und werden nicht mit einem anderen gelöscht."
     }
   }
 ]

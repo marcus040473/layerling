@@ -50,7 +50,7 @@ describe("#40.1 get_scene and list_objects read the History view's state", () =>
     const snapshot = slice(editor, "const mcpSceneSnapshot = useCallback(", "}, [initialSnap]);");
     expect(snapshot).toContain("const currentShapes = view ? view.shapes : shapesRef.current;");
     expect(snapshot).toContain("selectedIds: view ? [] : selectedIdsRef.current");
-    expect(snapshot).toContain("platesAcrossHistory(");
+    expect(snapshot).toContain("workspaceAcrossHistory(");
   });
 
   it("list_objects lists what is shown", () => {
@@ -112,6 +112,6 @@ describe("#30.2 a fill rebuild keeps the outline where it stood", () => {
 describe("#31.4 deleting several sketch items keeps locked reference images", () => {
   it("filters locked images out of the delete", () => {
     const remove = slice(editor, "const deleteSelectedSketchEntity = useCallback(", "const eraseSketchMany = useCallback(");
-    expect(remove).toContain("images: (sketchProfile.images ?? []).filter((image) => image.locked || !imageIds.has(image.id))");
+    expect(remove).toContain("images: (trimmed.images ?? []).filter((image) => image.locked || !imageIds.has(image.id))");
   });
 });

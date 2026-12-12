@@ -260,7 +260,7 @@ export function ShapeMenuPanel({
   }
   if (sizedHeight) {
     const placedMax = typeof movable.style?.maxHeight === "number" ? `${movable.style.maxHeight}px, ` : "";
-    style.maxHeight = `min(${size.height}px, ${placedMax}calc((100vh - 20px) / var(--toolbar-scale)))`;
+    style.maxHeight = `min(${size.height}px, ${placedMax}calc((100dvh - 20px) / var(--toolbar-scale)))`;
     style["--shape-menu-height"] = `${size.height}px`;
   }
 

@@ -2697,7 +2697,8 @@ export default function Home() {
     removeDesignStorage(projectIds);
   }, []);
 
-  const deleteSharedProject = useCallback(async (sharedProject: SharedProject) => {
+  /** Null when the design was deleted, otherwise the notice that says why not. */
+  const deleteSharedProject = useCallback(async (sharedProject: SharedProject): Promise<string | null> => {
     setDashboardNotice(t("notice.deletingShared", { name: sharedProject.name }));
     try {
       // With the name and revision a save or rename of its working copy left (Antigravity round 35).
@@ -2727,9 +2728,12 @@ export default function Home() {
         .filter((project) => project.sharedProject?.fileName === live.fileName && (project.sharedProject?.path ?? "") === where)
         .map((project) => project.id));
       setDashboardNotice(t("notice.deletedShared", { name: sharedProject.name }));
+      return null;
     } catch (error) {
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.deleteSharedFailed"));
+      const notice = error instanceof Error ? localizedError(error.message) : t("notice.deleteSharedFailed");
+      setDashboardNotice(notice);
       await refreshSharedProjects();
+      return notice;
     }
   }, [projects, refreshSharedProjects, removeWorkingCopies]);
 
@@ -2778,10 +2782,15 @@ export default function Home() {
 
   /** Several designs of the server folder, chosen together on the start page (#886): one after the other, as each asks for its own revision. */
   const deleteSharedProjectsInTurn = useCallback(async (sharedList: SharedProject[]) => {
+    let firstFailure: string | null = null;
     for (const sharedProject of sharedList) {
-      await deleteSharedProject(sharedProject);
+      const failure = await deleteSharedProject(sharedProject);
+      firstFailure ??= failure;
     }
-    if (sharedList.length > 1) setDashboardNotice(t("notice.deletedDesigns", { count: sharedList.length }));
+    // "N designs deleted" only when all of them were; otherwise the first refusal stays in view instead of a
+    // later design's "deleted" (Antigravity round 38, M12).
+    if (firstFailure !== null) setDashboardNotice(firstFailure);
+    else if (sharedList.length > 1) setDashboardNotice(t("notice.deletedDesigns", { count: sharedList.length }));
   }, [deleteSharedProject]);
 
   /** Dropping a project on a folder: the file changes place, nothing else. */

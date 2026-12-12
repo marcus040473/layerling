@@ -1,7 +1,6 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { cadTriangleFaces } from "@/lib/cadFacePick";
 import type { CadFaceInfo } from "@/lib/cadModifierTypes";
-import { isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { orientedFaceNormal } from "@/lib/cadShell";
 import { WALL_EDGE_ANGLE } from "@/lib/cadFaceWall";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
@@ -68,7 +67,7 @@ export function deleteFacesSolid(cad: OcctKernel, solid: ShapeHandle, faces: Sha
     result = cad.defeature(solid, faces, DEFEATURE_TOLERANCE);
   } catch (error) {
     // A memory fault has to reach the worker, which restarts the kernel.
-    if (error instanceof Error && isCadModifierWasmMemoryFault(error.message, error.name)) throw error;
+    if (isKernelMemoryFault(error)) throw error;
     throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
   }
   const solids: ShapeHandle[] = [];

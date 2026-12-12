@@ -41,6 +41,12 @@ function boxDiagonal(box: { xmin: number; xmax: number; ymin: number; ymax: numb
   return Math.hypot(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
 }
 
+/** Whether a 3x4 placement mirrors (its turning part has a negative determinant). */
+export function stepMatrixMirrors(m: Matrix) {
+  const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
+  return det < 0;
+}
+
 function translation(x: number, y: number, z: number): Matrix {
   return [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z];
 }
@@ -160,7 +166,10 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
     // A leaf in its place, meshed as one triangle soup, and its exact body recentred as the mesh is (x and z centred, the
     // bottom at y = 0), so a STEP export hands it back exactly. Null when it has no triangles.
     const meshed = (leaf: Leaf, single: boolean) => {
-      const placed = kernel.located(leaf.shape, leaf.matrix);
+      // A mirrored instance (a left part placed as the mirror of the right one) put on as a location keeps its faces as
+      // they were and reads inside out: negative volume, triangles wound inward (Antigravity round 38). It is rebuilt
+      // the right way out; every other instance keeps the location and shares its geometry.
+      const placed = stepMatrixMirrors(leaf.matrix) ? kernel.transform(leaf.shape, leaf.matrix) : kernel.located(leaf.shape, leaf.matrix);
       handles.push(placed);
       // One body alone is meshed as finely as the plain read did it; the parts of an assembly as they always were.
       const mesh = single ? kernel.tessellate(placed, plainReadDeflection(boxDiagonal(kernel.getBoundingBox(placed, true)))) : kernel.tessellate(placed);

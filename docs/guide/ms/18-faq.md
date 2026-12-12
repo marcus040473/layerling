@@ -428,10 +428,17 @@ Untuk pencetak, pilih 3MF atau STL. 3MF mengekalkan setiap badan sebagai satu ba
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
+### 3MF saya dibuka pada satu plat sahaja dalam slicer. Bagaimana mendapatkan satu plat bagi setiap bahagian?
+
+3MF layerling tidak membawa plat sendiri: Bambu Studio dan OrcaSlicer hanya membaca plat daripada 3MF bersama tetapan projeknya, dan tetapan itu akan menggantikan profil pencetak, filamen dan proses anda sendiri, jadi eksport meninggalkannya. Selepas fail dibuka, tekan **Arrange** (A) dalam slicer: bahagian yang memenuhi hampir seluruh katil diletakkan satu pada setiap plat. Atau pilih {{ui:export.platesEach}} di bawah {{ui:export.plates}} semasa eksport: anda mendapat ZIP dengan satu 3MF bagi setiap plat.
+
+Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+
 ### Bagaimanakah warna saya masuk ke dalam slicer?
 
 Eksport 3MF. Setiap badan mengekalkan warnanya, dan badan yang dicat dengan beberapa warna membawa cat itu pada mukanya. Bambu Studio dan OrcaSlicer akan bertanya semasa dibuka tentang cara warna dipetakan kepada filamen anda. Setiap badan masuk pada filamen warnanya, yang boleh anda tukar dalam slicer; badan berbilang warna juga mempunyai muka yang dicat dengan filamen masing-masing, jadi OrcaSlicer dan slicer yang dibina berasaskannya turut mengambil warna tersebut. Tetingkap eksport menyenaraikan warna di bawah {{ui:export.colors.title}}, bernombor mengikut susunan slicer menjadikannya filamen 1, 2, 3 …: jika warna tertukar dalam cetakan, semak filamen mana yang diterima oleh setiap nombor. Dua warna yang kelihatan hampir serupa masih menjadi dua filamen; {{ui:export.colors.merge}} menjadikannya satu.
 Mana-mana dua warna lain boleh disatukan di bawah {{ui:export.colors.combine}}: pilih warna yang mahu diganti dan warna yang menjadi gantinya. Ini juga membersihkan warna yang hampir seluruhnya telah anda cat semula, yang beberapa titik terakhirnya masih menghasilkan filamen tersendiri.
+Mengimport 3MF ke dalam projek Bambu Studio yang sudah dibuka? Maka Bambu Studio mengekalkan filamen projek dan mewarna permukaan yang diwarnakan dengan nombor dalam fail: merah jambu yang menjadi filamen 2 dalam fail masuk pada filamen 2 projek. Jadi dalam tetingkap eksport, pilih bagi setiap warna nombor filamen tempat warna itu berada dalam pencetak anda. Reka bentuk menyimpan nombor ini; nombor yang tidak diambil oleh mana-mana warna menjadi filamen yang tidak digunakan dalam fail, dan {{ui:export.colors.renumber}} mengembalikan warna mengikut tertibnya.
 
 Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan berasingan, pilih semua bahagian, klik {{ui:editor.tool.group}}, hidupkan {{ui:inspector.multicolor}} ([[Shift+M]]) dan eksport 3MF semula.
 

@@ -86,6 +86,8 @@ Mere udførligt:
 
 Den lille pil helt øverst på bjælken skjuler den hvis den er i vejen. Den samme knap kan trækkes, så bjælken flyttes rundt i editoren, også i en skitse; et dobbeltklik sætter den tilbage. 3D-forhåndsvisningen af en revolvering flyttes på samme måde med sin titel.
 
+{{ui:workspace.viewBarButtons}} i indstillingerne tager knapper, du aldrig bruger, ud af bjælken: en markering for hver knap, og {{ui:workspace.ribbonShowAll}} henter dem alle tilbage. Tasterne og kommandosøgningen kører stadig det, du har taget ud.
+
 Når visningen ikke er høj nok til bjælken i én kolonne, stiller bjælken sig i to, så ingen knap havner under den nederste kant. Større betjeningselementer ({{ui:workspace.toolbarSize}}) kræver mere højde; med {{ui:workspace.measureBar}} slået til er bjælken tre knapper kortere og bliver i én kolonne på en lavere visning.
 
 Et design åbner som du forlod det: visningens vinkel, zoom og position gemmes med det i denne browser, så du fortsætter hvor du stoppede, også efter at have trykket Hjem eller lukket siden. En gemt fil (.lyl) tager visningen med sig, så den åbner i den andre steder også. Visningen er ikke del af fortryd-historikken.
@@ -256,7 +258,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.viewBarOpensOnHover}}: en foldet visningsbjælke åbner, mens musen er over dens pil, og folder sammen igen kort efter, at musen har forladt den, medmindre et af dens værktøjer er i brug. Et klik på pilen, mens den er åben på denne måde, holder den åben. Det gælder kun musen; på en berøringsskærm åbner et tryk bjælken som før.
 
-{{ui:workspace.showStepNotices}}: efter et trin som en forening siger en kort besked ved siden af visningsterningen, hvad der skete, og tilbyder {{ui:shortcuts.undo}}. Slået fra bliver disse beskeder væk; beskeder, der vil have noget af dig eller melder et problem, vises stadig, og {{ui:editor.tool.undo}} i båndet nævner stadig trinnet, når du peger på det.
+{{ui:workspace.showStepNotices}}: efter et trin som en forening siger en kort besked øverst til venstre i visningen, hvad der skete, og tilbyder {{ui:shortcuts.undo}}. Slået fra bliver disse beskeder væk; beskeder, der vil have noget af dig eller melder et problem, vises stadig, og {{ui:editor.tool.undo}} i båndet nævner stadig trinnet, når du peger på det.
 
 {{ui:workspace.showHoverHints}}: de små skilte, der kommer frem, når musen hviler på en knap, et håndtag eller en pil. Slået fra bliver de væk overalt; spørgsmålstegnene og kommandosøgningen ([[Ctrl]]+[[K]]) forklarer stadig værktøjerne. Når de er slået fra, beholder {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedenunder teksterne i båndet, visningslinjen og vinduerne og fjerner dem kun over 3D-visningen og skitsen.
 

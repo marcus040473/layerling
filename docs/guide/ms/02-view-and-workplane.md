@@ -84,6 +84,8 @@ Dengan lebih terperinci:
 
 Anak panah kecil di bahagian paling atas bar menyembunyikannya jika ia menghalang. Butang yang sama, apabila diseret, menggerakkan bar ke mana-mana dalam editor, termasuk dalam lakaran; dwiklik mengembalikannya ke tempat asal. Pratonton 3D bagi lakaran putaran bergerak melalui tajuknya dengan cara yang sama.
 
+{{ui:workspace.viewBarButtons}} dalam tetapan mengeluarkan butang yang tidak pernah anda gunakan daripada bar: satu tanda untuk setiap butang, dan {{ui:workspace.ribbonShowAll}} mengembalikan semuanya. Kekunci dan carian arahan masih menjalankan apa yang telah dikeluarkan.
+
 Apabila paparan tidak cukup tinggi untuk bar dalam satu lajur, bar tersebut disusun dalam dua lajur, supaya tiada butang terkeluar di bawah pinggir bawah. Kawalan yang lebih besar ({{ui:workspace.toolbarSize}}) memerlukan lebih ketinggian; dengan {{ui:workspace.measureBar}} dihidupkan, bar lebih pendek tiga butang dan kekal dalam satu lajur pada paparan yang lebih rendah.
 
 Reka bentuk dibuka sebagaimana anda meninggalkannya: sudut, zum dan kedudukan paparan disimpan bersamanya dalam pelayar ini, jadi anda menyambung dari tempat anda berhenti, juga selepas pergi ke Laman Utama atau menutup halaman. Fail yang disimpan (.lyl) membawa paparan itu bersama, jadi ia turut dibuka dalam keadaan itu di tempat lain. Paparan bukan sebahagian daripada sejarah buat asal.
@@ -254,7 +256,7 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 
 {{ui:workspace.viewBarOpensOnHover}}: bar paparan yang dilipat akan terbuka semasa tetikus berada di atas anak panahnya dan dilipat semula sejurus selepas tetikus meninggalkannya, melainkan salah satu alatnya sedang digunakan. Klik pada anak panah semasa ia terbuka sebegini akan mengekalkannya terbuka. Ia hanya berfungsi dengan tetikus; pada skrin sentuh, ketikan membuka bar seperti biasa.
 
-{{ui:workspace.showStepNotices}}: selepas sesuatu langkah seperti cantuman, mesej ringkas di sebelah kiub paparan menyatakan perkara yang telah dilakukan dan menawarkan {{ui:shortcuts.undo}}. Jika dimatikan, mesej ini tidak akan muncul; mesej yang memerlukan tindakan daripada anda atau melaporkan masalah masih dipaparkan, dan {{ui:editor.tool.undo}} dalam reben masih menamakan langkah tersebut apabila anda menghalakan kursor kepadanya.
+{{ui:workspace.showStepNotices}}: selepas sesuatu langkah seperti cantuman, mesej ringkas di bahagian kiri atas paparan menyatakan perkara yang telah dilakukan dan menawarkan {{ui:shortcuts.undo}}. Jika dimatikan, mesej ini tidak akan muncul; mesej yang memerlukan tindakan daripada anda atau melaporkan masalah masih dipaparkan, dan {{ui:editor.tool.undo}} dalam reben masih menamakan langkah tersebut apabila anda menghalakan kursor kepadanya.
 
 {{ui:workspace.showHoverHints}}: label kecil yang muncul apabila tetikus berhenti pada butang, pemegang atau anak panah. Jika dimatikan, ia tidak akan muncul di mana-mana; tanda soal dan carian arahan ([[Ctrl]]+[[K]]) masih menerangkan alat-alat tersebut. Apabila dimatikan, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} di bawahnya mengekalkan petua dalam reben, bar paparan dan tetingkap, dan membuangnya hanya di atas paparan 3D dan lakaran.
 

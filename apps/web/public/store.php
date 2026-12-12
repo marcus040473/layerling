@@ -29,6 +29,8 @@ const MAX_PROJECT_BYTES   = 512 * 1024 * 1024;  // mirrors LYL_LIMITS.archiveByt
 /** The files an export may be called on the server (#779), as in route.ts. */
 const EXPORT_FILE_EXTENSIONS = ['stl', '3mf', 'obj', 'step', 'stp', 'svg', 'dxf', 'png', 'pdf'];
 const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+/** A project.json up to this size is decoded to read the design's name from it, see packaged_project_name. */
+const MAX_NAMED_MANIFEST_BYTES = 4 * 1024 * 1024;
 const MAX_SVG_EXPORT_BYTES = 32 * 1024 * 1024; // an SVG is checked in memory, see handle_save_export
 const LYL_MEDIA_TYPE      = 'application/vnd.layerling.project+zip';
 /** A folder name may not look like a path, a hidden file, or carry control codes. */
@@ -174,6 +176,10 @@ function authenticated_user_folder(): ?string
         return null;
     }
 
+    // Byte by byte on purpose, and the same folder as the Node route picks: Node reads a header one character per
+    // byte, so an umlaut sent as two bytes is two underscores there as well, and no byte past ASCII lower-cases
+    // into a letter on either side. Matching whole characters here would give another folder than Node's, and
+    // another one than a store already holds.
     $safe = str_replace('@', '_at_', strtolower(trim($identity)));
     $safe = preg_replace('/[^a-z0-9_.-]/', '_', $safe);
     $safe = trim($safe, '._-');
@@ -245,16 +251,72 @@ function ensure_store_guard(string $root): void
 }
 
 /** The same sanitising the Node route applies, so both write identical names. */
-function project_stem(string $requested): string
+function project_stem(string $requested, bool $wideSpaces = true): string
 {
     $stem = preg_replace('/\.(lyl|skf)$/i', '', $requested);
     $stem = basename($stem);
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
-    $stem = preg_replace('/\s+/', ' ', $stem);
+    // Without the wide spaces it is the rule names were written by before: see existing_project_file_name.
+    $stem = $wideSpaces ? js_collapse_whitespace($stem) : preg_replace('/\s+/', ' ', $stem);
     // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
-    $stem = ltrim(trim($stem), '. ');
+    $stem = ltrim($wideSpaces ? js_trim($stem) : trim($stem), '. ');
     $stem = first_characters($stem, 115);
     return $stem === '' ? 'Untitled project' : $stem;
+}
+
+/**
+ * What JavaScript counts as white space in `\s` and in trim(): the blanks of ASCII and the Unicode ones, among them
+ * the no-break space and the wide blanks a name pasted from a page can carry. PHP's own `\s` and trim() know the
+ * ASCII ones only, so the same name came out differently here and in the Node route.
+ */
+const JS_WHITESPACE = '\x{09}-\x{0D}\x{20}\x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}';
+
+/** trim() as JavaScript does it. Text that is not UTF-8 cannot be matched by character and is trimmed as before. */
+function js_trim(string $text): string
+{
+    $trimmed = preg_replace('/^[' . JS_WHITESPACE . ']+|[' . JS_WHITESPACE . ']+$/u', '', $text);
+    return is_string($trimmed) ? $trimmed : trim($text);
+}
+
+/** Every run of white space becomes one blank, as `.replace(/\s+/g, " ")` in the Node route. */
+function js_collapse_whitespace(string $text): string
+{
+    $collapsed = preg_replace('/[' . JS_WHITESPACE . ']+/u', ' ', $text);
+    return is_string($collapsed) ? $collapsed : (string) preg_replace('/\s+/', ' ', $text);
+}
+
+/**
+ * The letters U+00C0 to U+00FF as a list sorts them: without their accent, in lower case ("*" is no letter and
+ * stays). The same line is in the Node route (SORT_FOLD in route.ts); keep the two in step.
+ */
+const SORT_FOLD = 'a a a a a a ae c e e e e i i i i d n o o o o o * o u u u u y th ss a a a a a a ae c e e e e i i i i d n o o o o o * o u u u u y th y';
+
+/**
+ * The order of names in a list, the same in the Node route (sharedNameOrder): A-Z in lower case and the letters
+ * of Latin-1 without their accent ("Äpfel" beside "apfel", not behind "Zebra"), then compared character by
+ * character by their Unicode number; names that are equal that way go by their spelling as it is. A rule both
+ * servers can follow to the letter: strcasecmp knows no umlauts, and the collation of a locale differs from one
+ * machine to the next.
+ */
+function name_sort_key(string $name): string
+{
+    static $latin1 = null;
+    if ($latin1 === null) {
+        $latin1 = [];
+        foreach (explode(' ', SORT_FOLD) as $index => $letters) {
+            if ($letters !== '*') {
+                // U+00C0 and the 63 after it are the bytes C3 80 to C3 BF in UTF-8.
+                $latin1["\xC3" . chr(0x80 + $index)] = $letters;
+            }
+        }
+    }
+    return strtr(strtr($name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), $latin1);
+}
+
+function compare_names(string $a, string $b): int
+{
+    // UTF-8 compared byte by byte is the order of the Unicode numbers.
+    return strcmp(name_sort_key($a), name_sort_key($b)) ?: strcmp($a, $b);
 }
 
 /**
@@ -284,6 +346,12 @@ function existing_project_file_name(string $requested): string
     $extension = preg_match('/\.(lyl|skf)$/i', $requested, $match) === 1
         ? strtolower($match[0])
         : '.lyl';
+    // A file written before wide spaces (a no-break space, say) counted as spaces keeps such a space in its name:
+    // it is listed, so it must still open, move, be renamed and deleted under the name it has.
+    $asWritten = project_stem($requested, false) . $extension;
+    if ($asWritten === $requested) {
+        return $asWritten;
+    }
     return project_stem($requested) . $extension;
 }
 
@@ -364,14 +432,19 @@ function folder_name_ok(string $segment): bool
  */
 function resolve_folder(string $root, string $requested, bool $mustExist = true): string
 {
+    // Only plain spaces go here: a wide space at either end may belong to a folder made before those counted as
+    // spaces, and each segment is trimmed below.
     $requested = str_replace(chr(92), '/', trim($requested));
     $requested = trim($requested, '/');
     if ($requested === '') {
         return $root;
     }
     $segments = [];
+    $asWritten = [];
     foreach (explode('/', $requested) as $segment) {
-        $segment = trim($segment);
+        // As a folder made before wide spaces counted as spaces is called: only the plain spaces at its ends go.
+        $asWritten[] = trim($segment);
+        $segment = js_trim($segment);
         if (!folder_name_ok($segment)) {
             fail('That folder name is not allowed', 400);
         }
@@ -381,7 +454,15 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true)
     if (!$mustExist) {
         return $candidate;
     }
-    $resolved = realpath($candidate);
+    $resolved = false;
+    if ($asWritten !== $segments && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)) {
+        // Such a folder is listed, so it must still open; it is held to the same checks below. It is looked for first:
+        // when "foo" sits beside an old "foo" with a wide space, the old one is the folder asked for, not "foo".
+        $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $asWritten));
+    }
+    if ($resolved === false) {
+        $resolved = realpath($candidate);
+    }
     if ($resolved === false || !is_dir($resolved)) {
         fail('That folder is not on the server', 404);
     }
@@ -601,7 +682,9 @@ function unquote_etag(?string $value): ?string
     }
     $value = trim($value);
     $value = preg_replace('/^W\//', '', $value);
-    return trim($value, '"');
+    $value = (string) preg_replace('/^"|"$/', '', $value);
+    // An empty header says no revision, as a missing one does - and as the Node route reads it.
+    return $value === '' ? null : $value;
 }
 
 /** Writes from other sites are refused; a missing Origin is a plain navigation. */
@@ -727,6 +810,28 @@ function looks_like_lyl(string $path): bool
     return $hasManifest;
 }
 
+/**
+ * The name a design carries inside its package (project.json, metadata.projectName), or '' when it cannot be
+ * read: without the zip extension, or from a project.json too large to be decoded within memory_limit just for
+ * its name.
+ */
+function packaged_project_name(string $path): string
+{
+    if (!class_exists('ZipArchive')) {
+        return '';
+    }
+    $zip = new ZipArchive();
+    if ($zip->open($path) !== true) {
+        return '';
+    }
+    $entry = $zip->statName('project.json');
+    $json = is_array($entry) && $entry['size'] <= MAX_NAMED_MANIFEST_BYTES ? $zip->getFromName('project.json') : false;
+    $zip->close();
+    $manifest = is_string($json) ? json_decode($json, true) : null;
+    $name = is_array($manifest) && is_array($manifest['metadata'] ?? null) ? ($manifest['metadata']['projectName'] ?? null) : null;
+    return is_string($name) ? $name : '';
+}
+
 function is_png(string $bytes): bool
 {
     return strncmp($bytes, "\x89PNG\r\n\x1a\n", 8) === 0;
@@ -739,8 +844,13 @@ function write_lock(string $lockPath, string $token): bool
     if ($handle === false) {
         return false;
     }
-    fwrite($handle, $token);
+    // A lock without its token is nobody's: no request could let it go again, so it is not left behind.
+    $written = fwrite($handle, $token);
     fclose($handle);
+    if ($written !== strlen($token)) {
+        @unlink($lockPath);
+        return false;
+    }
     return true;
 }
 
@@ -910,8 +1020,8 @@ function search_store(string $root, string $term): void
     };
 
     $walk($root, 0);
-    usort($projects, static fn(array $a, array $b): int => $b['updatedAt'] <=> $a['updatedAt']);
-    usort($folders, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+    usort($projects, static fn(array $a, array $b): int => ($b['updatedAt'] <=> $a['updatedAt']) ?: compare_names($a['fileName'], $b['fileName']));
+    usort($folders, static fn(array $a, array $b): int => compare_names($a['name'], $b['name']));
     send_json([
         'enabled'   => true,
         'search'    => $term,
@@ -1009,8 +1119,8 @@ function handle_list(string $root, string $folder): void
         $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
         $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, folder_key($root, $folder)), read_description($folder, $entry, $stat, $thumbnailListings));
     }
-    usort($projects, static fn(array $a, array $b): int => $b['updatedAt'] <=> $a['updatedAt']);
-    usort($folders, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+    usort($projects, static fn(array $a, array $b): int => ($b['updatedAt'] <=> $a['updatedAt']) ?: compare_names($a['fileName'], $b['fileName']));
+    usort($folders, static fn(array $a, array $b): int => compare_names($a['name'], $b['name']));
     send_json([
         'enabled'  => true,
         'path'     => folder_key($root, $folder),
@@ -1027,7 +1137,7 @@ function handle_create_folder(string $root, string $folder, string $name): void
     if (!same_origin()) {
         fail('Shared projects only accept same-origin changes', 403);
     }
-    $name = trim($name);
+    $name = js_trim($name);
     if (!folder_name_ok($name)) {
         fail('That folder name is not allowed', 400);
     }
@@ -1058,7 +1168,7 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     if (dirname($folder) === $root && basename($folder) === 'Custom shapes') {
         fail('The custom shapes folder cannot be renamed', 400);
     }
-    $name = trim($name);
+    $name = js_trim($name);
     if (!folder_name_ok($name)) {
         fail('That folder name is not allowed', 400);
     }
@@ -1245,7 +1355,8 @@ function handle_save(string $root, string $folder): void
         fail('That is not a .lyl project package', 400);
     }
 
-    $requestedFileName = (string) ($_GET['fileName'] ?? '');
+    // Without a name in the request the design is called what it says itself, as in the Node route.
+    $requestedFileName = (string) ($_GET['fileName'] ?? packaged_project_name($receivedPath));
     $fileName = safe_project_file_name($requestedFileName);
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock($filePath);
@@ -1257,9 +1368,12 @@ function handle_save(string $root, string $folder): void
 
     // A project saved before the rename is an .skf, and saving writes .lyl: saving it back replaces the .skf by an
     // .lyl of the same name, checked against the .skf's revision (as route.ts; Antigravity round 32).
-    $legacyFileName = $expectedRevision !== null && preg_match('/\.skf$/i', trim($requestedFileName)) === 1
-        ? existing_project_file_name($requestedFileName)
-        : '';
+    // The same for a design whose name holds a wide space from before those counted as spaces: it is opened under
+    // that name and saved back under the name written today, checked against the revision of the one opened.
+    $nameOnDisk = existing_project_file_name($requestedFileName);
+    $savedBefore = preg_match('/\.skf$/i', trim($requestedFileName)) === 1
+        || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
+    $legacyFileName = $expectedRevision !== null && $savedBefore ? $nameOnDisk : '';
     $legacyPath = $legacyFileName === '' ? '' : $folder . DIRECTORY_SEPARATOR . $legacyFileName;
     if ($legacyPath !== '') {
         acquire_lock($legacyPath);
@@ -1367,8 +1481,8 @@ function export_file_name(string $requested): ?string
     $stem = substr($requested, 0, -(strlen($extension) + 1));
     $stem = basename($stem);
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
-    $stem = preg_replace('/\s+/', ' ', $stem);
-    $stem = ltrim(trim($stem), '. ');
+    $stem = js_collapse_whitespace($stem);
+    $stem = ltrim(js_trim($stem), '. ');
     $stem = first_characters($stem, 115);
     return ($stem === '' ? 'Untitled export' : $stem) . '.' . $extension;
 }
@@ -1531,7 +1645,13 @@ function handle_save_settings(string $root, string $requested): void
     }
     $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $requested . '.' . bin2hex(random_bytes(8)) . '.tmp';
     cleanup_later($temporaryPath);
-    if (file_put_contents($temporaryPath, json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) === false) {
+    // A number past what JSON can write (1e999) is written as 0 and broken UTF-8 replaced, as nothing at all
+    // would otherwise be stored over the settings and reported as saved.
+    $encoded = json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    if ($encoded === false || $encoded === '' || $encoded === 'null') {
+        fail('The settings are not JSON', 400);
+    }
+    if (file_put_contents($temporaryPath, $encoded) === false) {
         fail('The store folder is not writable by the web server', 500);
     }
     if (!@rename($temporaryPath, $filePath)) {
@@ -1819,6 +1939,17 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     }
 
     $copyPath = $folder . DIRECTORY_SEPARATOR . $copyFileName;
+    // Only the spelling differs ("box" to "Box"): a file system that ignores case
+    // finds the original under the copy's name, and its lock under the copy's
+    // lock, and answered "being changed by someone else" (Antigravity round 37).
+    // There the name is taken by the original itself; one that minds case goes on
+    // as for any other name.
+    $sameNameInOtherCase = function_exists('mb_strtolower')
+        ? mb_strtolower($copyFileName, 'UTF-8') === mb_strtolower($fileName, 'UTF-8')
+        : strcasecmp($copyFileName, $fileName) === 0;
+    if ($sameNameInOtherCase && file_exists($copyPath)) {
+        fail('A project of that name is already in that folder', 409);
+    }
     // The lock is taken before the question, so a save under the same name cannot
     // slip in between the question below and the write after it.
     acquire_lock($copyPath);
@@ -1828,6 +1959,8 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     // Copied beside it under a hidden name and put in place in one step, as a save is: a list read while a large
     // design is being copied does not show half of it, and a copy that breaks off (a full disk) leaves nothing behind.
     $copyTemporary = $folder . DIRECTORY_SEPARATOR . '.' . $copyFileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    // A copy cut off by the time limit is taken away when the request ends, as a half-written upload is.
+    cleanup_later($copyTemporary);
     if (!@copy($filePath, $copyTemporary) || !@rename($copyTemporary, $copyPath)) {
         @unlink($copyTemporary);
         fail('The project could not be duplicated', 500);
@@ -1920,7 +2053,7 @@ switch ($method) {
     case 'GET':
         // Eine Suche geht ueber den ganzen Speicher, nicht ueber einen Ordner -
         // `path` spielt dabei keine Rolle.
-        $search = trim((string) ($_GET['search'] ?? ''));
+        $search = js_trim((string) ($_GET['search'] ?? ''));
         if ($search !== '') {
             search_store($root, $search);
         }

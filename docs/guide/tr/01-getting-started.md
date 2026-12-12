@@ -24,7 +24,7 @@ Tüm tasarımlarınız daha sonra bir önizleme resmiyle başlangıç sayfasınd
 - **Sağda** seçili şeklin **özellikler paneli** yer alır: renk, boyutlar, konum ve şekli oluşturan diğer her şey. Sayı yazmak sürüklemekten daha kesindir.
 - **Solda** **görünüm çubuğu** ve üzerinde **görünüm küpü** bulunur. Bunlar sahne içinde hareket etmenizi sağlar; ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
 - **Görünüm çubuğunun yanında** tasarımdaki her şekli içeren **nesne listesi** açılır ([[Ctrl]]+[[Shift]]+[[O]]). Ayrıntılar için bkz. [Seçme ve düzenleme](chapter:select-and-arrange).
-- **Görünüm küpünün sağında** layerling size bir şey söylemek istediğinde, örneğin bir aracın sizden sonraki adımda ne beklediğini bildirmek için **durum mesajı** görünür. Söylenecek bir şey olmadığında orada görünmez. Birleştirme gibi bir adımdan sonra kısaca ne yapıldığını söyler ve {{ui:shortcuts.undo}} seçeneğini sunar; ayarlardaki {{ui:workspace.showStepNotices}} bu mesajları kapatır.
+- **Görünümün sol üst köşesinde** layerling size bir şey söylemek istediğinde, örneğin bir aracın sizden sonraki adımda ne beklediğini bildirmek için **durum mesajı** görünür. Söylenecek bir şey olmadığında orada görünmez. Birleştirme gibi bir adımdan sonra kısaca ne yapıldığını söyler ve {{ui:shortcuts.undo}} seçeneğini sunar; ayarlardaki {{ui:workspace.showStepNotices}} bu mesajları kapatır.
 - **Araç pencereleri**, yuvarlatma, çoğaltma veya içini boşaltma gibi bir aracı başlattığınızda çalışma düzleminin üzerinde açılır. Bir şeyi kapattığında başlık çubuğundan sürükleyip kenara çekebilirsiniz.
 - **En üstte** {{ui:editor.modeGeometry}} ile {{ui:editor.modeSketch}} arasında geçiş yapar, tasarımı yeniden adlandırır ve dil ile renk şemasını seçersiniz.
 

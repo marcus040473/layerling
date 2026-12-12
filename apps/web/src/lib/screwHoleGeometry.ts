@@ -59,7 +59,10 @@ function clamp(value: number, min: number, max: number) {
 
 export function normalizeScrewHoleShaft(value: number | undefined, headWidth: number) {
   const requested = Number.isFinite(value) ? (value as number) : DEFAULT_SCREW_HOLE_SHAFT;
-  return clamp(requested, Math.min(MIN_SHAFT, headWidth * 0.5), Math.max(MIN_SHAFT, headWidth * MAX_SHAFT_SHARE));
+  // Under a head of about 0.105 mm the 0.1 mm floor no longer bounds the top: the shaft stays within 95 % of the head
+  // there too, or it came out as wide as the head or wider (report round 37, 27.4).
+  const least = Math.min(MIN_SHAFT, headWidth * 0.5);
+  return clamp(requested, least, Math.max(least, headWidth * MAX_SHAFT_SHARE));
 }
 
 export function normalizeScrewHoleHeadDepth(value: number | undefined, height: number) {

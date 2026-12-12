@@ -37,7 +37,7 @@ describe("the thread insert and magnet pocket tools for several spots", () => {
     expect(toggle).toContain("if (selectedShapes.length > 0 && (!source || source.hole || isNonSolidShape(source))) {");
     expect(toggle).toContain('setThreadInsertTool({ kind, sourceId: source?.id ?? "", face: null, busy: false });');
     expect(toggle).toContain('"magnetPocket.status.pickPart"');
-    const follow = body("// The tool belongs to the body it was started for.", "}, [selectedIds, selectedShapes, threadInsertTool, closeThreadInsert]);");
+    const follow = body("// The tool belongs to the body it was started for.", "}, [selectedIds, selectedShapes, shapes, threadInsertTool, closeThreadInsert]);");
     expect(follow).toContain('if (threadInsertTool.sourceId === "") {');
     expect(follow).toContain("bodyLocked(part) || holdsShapeLock(part)");
     expect(follow).toContain('setThreadInsertTool((tool) => (tool && tool.sourceId === "" ? { ...tool, sourceId: part.id } : tool));');

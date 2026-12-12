@@ -34,7 +34,10 @@ function plainClean(points: readonly DxfPoint[]): Point[] {
     for (let index = 0; index < loop.length && loop.length > 3; index += 1) {
       const previous = loop[(index - 1 + loop.length) % loop.length];
       const next = loop[(index + 1) % loop.length];
-      if (distanceToLine(loop[index], previous, next) < 1e-4) {
+      const point = loop[index];
+      // Round 37: the tip of a spike lies on the line through its neighbours too, but not between them, and stays.
+      const ahead = (point.x - previous.x) * (next.x - point.x) + (point.y - previous.y) * (next.y - point.y);
+      if (ahead >= 0 && distanceToLine(point, previous, next) < 1e-4) {
         loop.splice(index, 1);
         index -= 1;
         removed = true;

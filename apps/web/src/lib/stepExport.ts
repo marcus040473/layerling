@@ -895,15 +895,21 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
   }
 
   // The number of a bundle, and of a tube's bore, counts in this scope only.
-  const cutParts = parts.map((part) => {
+  const cutParts = parts.flatMap((part) => {
     const overlapping = holes.filter((hole) => (hole.bundle === undefined || hole.bundle !== part.bundle)
       && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
       && aabbsOverlap(part.box, hole.box));
-    if (overlapping.length === 0) return part;
+    if (overlapping.length === 0) return [part];
     const cut = brep.cutAll(part.solid, overlapping.map((hole) => hole.solid));
-    if (cut.ok) return { ...part, solid: cut.value };
+    if (cut.ok) {
+      // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
+      if (brep.getSolids(cut.value).length === 0) return [];
+      const solid = cut.value as BrepSolid;
+      // The box of what is left, so joining asks what is really there.
+      return [{ ...part, solid, box: solidAabb(solid) ?? part.box }];
+    }
     skipped.push(holeCutSkipped(part));
-    return part;
+    return [part];
   });
   const joined = joinAs === undefined ? cutParts : joinTouchingParts(brep, cutParts, joinAs);
   // A bundle's parts keep their mark, so a group further out leaves them apart as well.
@@ -997,12 +1003,17 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     } finally {
       doc.delete();
     }
+  } catch (error) {
+    // The cuts, the joins and the writing run in brepjs, with nothing round them: a kernel whose memory broke there
+    // is dropped here, so the next export or import loads a fresh one instead of working on with the broken one.
+    throwIfKernelBroken(error);
+    throw error;
   } finally {
     if (occt && mark !== undefined && occtKernel() === occt) {
       try {
         occt.releaseSince(mark);
       } catch {
-        // A kernel that broke during the export was dropped there; the error that stopped it is the one to report.
+        // The error that stopped the export is the one to report; a kernel that broke was dropped above.
       }
     }
   }

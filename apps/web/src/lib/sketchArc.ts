@@ -1,4 +1,5 @@
 import { createLocalId } from "@/lib/localIds";
+import { changesLockedOutline } from "@/lib/sketchLock";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /*
@@ -159,7 +160,8 @@ export function sketchProfileWithArc(
   const endPoint = end.pointId ? profile.points.find((point) => point.id === end.pointId) : undefined;
   if (startPoint && endPoint && startPoint.id === endPoint.id) return null;
 
-  const free = (within: SketchProfile, point: SketchPoint | undefined, slot: HandleSlot) => !point || curvesBy(within, point.id, slot).length === 0;
+  // A locked point keeps its handles (#653): the arc gets a point of its own there, as where three curves would meet.
+  const free = (within: SketchProfile, point: SketchPoint | undefined, slot: HandleSlot) => !point || (!point.locked && curvesBy(within, point.id, slot).length === 0);
   // Laid from `first` to `last`, the chain bends by the out handle of its first point and the in handle of its last.
   const layings = [
     { reverse: false, first: startPoint, last: endPoint },
@@ -173,7 +175,7 @@ export function sketchProfileWithArc(
       let turned: SketchProfile | null = profile;
       if (candidate.first && !free(turned, candidate.first, "handleOut")) turned = withSlotFreed(turned, candidate.first.id, "handleOut");
       if (turned && candidate.last && !free(turned, candidate.last, "handleIn")) turned = withSlotFreed(turned, candidate.last.id, "handleIn");
-      if (!turned || !free(turned, candidate.first, "handleOut") || !free(turned, candidate.last, "handleIn")) continue;
+      if (!turned || !free(turned, candidate.first, "handleOut") || !free(turned, candidate.last, "handleIn") || changesLockedOutline(profile, turned)) continue;
       base = turned;
       laying = candidate;
       break;

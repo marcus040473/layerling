@@ -84,6 +84,8 @@ Mai în detaliu:
 
 Săgeata mică din capătul de sus al barei o ascunde dacă te încurcă. Același buton, tras, mută bara oriunde în editor, și într-o schiță; un dublu clic o pune la loc. Previzualizarea 3D a unei schițe revoluționate se mută în același fel, de titlul ei.
 
+{{ui:workspace.viewBarButtons}} din setări scoate din bară butoanele pe care nu le folosești niciodată: o bifă pentru fiecare buton, iar {{ui:workspace.ribbonShowAll}} le aduce înapoi pe toate. Tastele și căutarea de comenzi execută în continuare ce ai scos.
+
 Când vizualizarea nu este destul de înaltă pentru bară într-o singură coloană, bara se așază pe două, astfel încât niciun buton să nu ajungă sub marginea de jos. Controalele mai mari ({{ui:workspace.toolbarSize}}) au nevoie de mai multă înălțime; cu {{ui:workspace.measureBar}} pornit, bara este mai scurtă cu trei butoane și rămâne pe o singură coloană la o vizualizare mai joasă.
 
 Un proiect se deschide așa cum l-ai lăsat: unghiul, mărirea și poziția vizualizării sunt păstrate odată cu el în acest browser, așa că continui de unde ai rămas, și după ce ai apăsat Home sau ai închis pagina. Un fișier salvat (.lyl) poartă vizualizarea cu el, deci se deschide în ea și în altă parte. Vizualizarea nu face parte din istoricul de anulare.
@@ -254,7 +256,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 {{ui:workspace.viewBarOpensOnHover}}: o bară de vizualizare strânsă se deschide cât timp mouse-ul se află deasupra săgeții ei și se strânge din nou la scurt timp după ce mouse-ul a părăsit-o, dacă nu este în uz una dintre uneltele ei. Un clic pe săgeată cât timp este deschisă astfel o ține deschisă. Funcționează doar cu mouse-ul; pe un ecran tactil, o atingere deschide bara ca înainte.
 
-{{ui:workspace.showStepNotices}}: după un pas precum o reuniune, un mesaj scurt de lângă cubul de vizualizare spune ce s-a făcut și oferă {{ui:shortcuts.undo}}. Oprit, aceste mesaje nu mai apar; mesajele care cer ceva de la tine sau raportează o problemă apar în continuare, iar {{ui:editor.tool.undo}} din panglică tot numește pasul când îl indici.
+{{ui:workspace.showStepNotices}}: după un pas precum o reuniune, un mesaj scurt din colțul din stânga sus al vizualizării spune ce s-a făcut și oferă {{ui:shortcuts.undo}}. Oprit, aceste mesaje nu mai apar; mesajele care cer ceva de la tine sau raportează o problemă apar în continuare, iar {{ui:editor.tool.undo}} din panglică tot numește pasul când îl indici.
 
 {{ui:workspace.showHoverHints}}: etichetele mici care apar când mouse-ul se oprește pe un buton, un mâner sau o săgeată. Dezactivate, nu apar nicăieri; semnele de întrebare și căutarea de comenzi ([[Ctrl]]+[[K]]) explică în continuare uneltele. Când sunt oprite, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} de dedesubt păstrează sugestiile în panglică, în bara de vedere și în ferestre și le scoate doar deasupra vederii 3D și a schiței.
 

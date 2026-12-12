@@ -1,7 +1,6 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { edgeFaceMap } from "@/lib/cadEdgeFaces";
-import { isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { orientedFaceNormal } from "@/lib/cadShell";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
@@ -181,8 +180,9 @@ function findChamferTransitionEdges(
         const bevelNormal = orientedFaceNormal(cad, bevelFace, midpoint);
         const otherNormal = orientedFaceNormal(cad, otherFace, midpoint);
         crossDir = crossUnit(bevelNormal, otherNormal);
-      } catch {
-        // Keep fallback direction when normal evaluation fails.
+      } catch (error) {
+        // Keep fallback direction when normal evaluation fails; a kernel out of memory is not gone on with.
+        if (isKernelMemoryFault(error)) throw error;
       }
       const list = byBevelFace.get(bevelHash) ?? [];
       list.push({ edge, edgeHash, otherFaceHash: otherHash, midpoint, crossDir });
@@ -311,7 +311,7 @@ export function chamfilletSolid(
         cad.release(result);
       } catch (error) {
         // A kernel that has run out of memory is no case for a smaller radius; the worker restarts it.
-        if (error instanceof Error && isCadModifierWasmMemoryFault(error.message, error.name)) throw error;
+        if (isKernelMemoryFault(error)) throw error;
         // Try a slightly smaller blend radius when adjacent geometry is tight.
       }
     }

@@ -185,6 +185,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       if (owner) next[key] = owner;
       else delete next[key];
     }
+    if (next.gridfinityLabelOf === undefined) delete next.gridfinityLabelShelf;
     if (shape.moldOf) {
       const master = ids.get(shape.moldOf.master);
       if (!master) delete next.moldOf;
@@ -730,7 +731,8 @@ export function normalizeGroupResize(value: unknown): GroupResizeMode | undefine
 
 /** Bodies that are round across: their width and depth are one diameter, so they never become an oval. */
 export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile">) {
-  if (shape.kind === "gear") return shape.gearType !== "rack" && (shape.gearProfile === "involute" || shape.gearProfile === "round");
+  // Ring gears, worms and worm wheels are drawn involute whatever profile is stored (gearToothProfile), so they stay round too.
+  if (shape.kind === "gear") return shape.gearType !== "rack" && (shape.gearProfile === "involute" || shape.gearProfile === "round" || shape.gearType === "internal" || shape.gearType === "worm" || shape.gearType === "wormWheel");
   return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher";
 }
 
@@ -1000,6 +1002,17 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hirthSteepFlank === b.hirthSteepFlank &&
     a.hirthReverse === b.hirthReverse &&
     pattiesSettingsEqual(a.patties, b.patties) &&
+    a.pulleyGroove === b.pulleyGroove &&
+    a.pulleyDiameter === b.pulleyDiameter &&
+    a.pulleyGrooveAngle === b.pulleyGrooveAngle &&
+    a.pulleyGrooveDepth === b.pulleyGrooveDepth &&
+    a.pulleyGrooveWidth === b.pulleyGrooveWidth &&
+    a.pulleyRopeDiameter === b.pulleyRopeDiameter &&
+    a.pulleyThrustRing === b.pulleyThrustRing &&
+    a.pulleyThrustRingHeight === b.pulleyThrustRingHeight &&
+    a.pulleyThrustRingDiameter === b.pulleyThrustRingDiameter &&
+    a.pulleyBearing === b.pulleyBearing &&
+    a.pulleyBearingCount === b.pulleyBearingCount &&
     a.pulleyBeltWidth === b.pulleyBeltWidth &&
     a.pulleyFlange === b.pulleyFlange &&
     a.pulleyFlangeRise === b.pulleyFlangeRise &&
@@ -1015,6 +1028,10 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gearPressureAngle === b.gearPressureAngle &&
     a.gearBacklash === b.gearBacklash &&
     a.gearRim === b.gearRim &&
+    a.wormStarts === b.wormStarts &&
+    a.wormDiameterFactor === b.wormDiameterFactor &&
+    a.wormHand === b.wormHand &&
+    a.wormThroated === b.wormThroated &&
     a.threadRole === b.threadRole &&
     a.threadHead === b.threadHead &&
     a.threadHand === b.threadHand &&
@@ -1362,6 +1379,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityKeyOf === b.gridfinityKeyOf &&
     a.gridfinityClipOf === b.gridfinityClipOf &&
     a.gridfinityLabelOf === b.gridfinityLabelOf &&
+    a.gridfinityLabelShelf === b.gridfinityLabelShelf &&
     a.textRadius === b.textRadius &&
     a.textSize === b.textSize &&
     a.textInward === b.textInward &&

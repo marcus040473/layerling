@@ -287,7 +287,8 @@ function writeObj(meshes: readonly ObjExportBody[], line: (text: string) => void
         for (let corner = 0; corner < 3; corner += 1) pointColors[welded.faces[index * 3 + corner]] ??= faceColor;
       }
     }
-    line(`o ${mesh.name}`);
+    // A name is one line in the file: a line break in it would start a line the reader takes for data (Antigravity round 37).
+    line(`o ${mesh.name.replace(/[\r\n]+/g, " ").trim() || "shape"}`);
     for (let index = 0; index < welded.vertexCount; index += 1) {
       const [x, y, z] = layerlingToZUp([welded.vertices[index * 3], welded.vertices[index * 3 + 1], welded.vertices[index * 3 + 2]]);
       line(`v ${objNumber(x)} ${objNumber(y)} ${objNumber(z)}${pointColors[index] ?? color}`);
