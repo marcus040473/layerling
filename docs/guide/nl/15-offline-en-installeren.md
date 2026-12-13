@@ -30,7 +30,7 @@ Is layerling in meerdere tabbladen open, dan letten ze op elkaar: draait een and
 
 ## Taal en weergave
 
-De taal kies je rechtsboven in de taallijst. Het kleurenschema ernaast biedt {{ui:theme.short.system}} (volgt het besturingssysteem), {{ui:theme.short.light}}, {{ui:theme.short.dark}} en {{ui:theme.short.graphite}}, een neutraal donkergrijs.
+De taal kies je rechtsboven in de taallijst. Het kleurenschema ernaast biedt {{ui:theme.short.system}} (volgt het besturingssysteem), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} en {{ui:theme.short.graphite}}, een neutraal donkergrijs.
 
 Heb je er maar een paar nodig, dan houdt {{ui:common.languageChoose}} onderaan de lijst alleen de aangevinkte over; {{ui:common.languageShowAll}} haalt ze allemaal terug.
 
@@ -52,6 +52,8 @@ layerling heeft geen account en geen registratie nodig, zodat een klas meteen aa
 - **Startontwerpen en lesopdrachten:** Een `.lyl`-bestand bevat niet alleen de 3D-lichamen en hun geschiedenis, maar ook vastgeprikte [notities](chapter:meten-en-notities) op het werkvlak of op onderdelen en [{{ui:editor.attachments}}](chapter:bestanden-en-opslaan) (werkbladen als `.md`, `.txt`, afbeeldingen of PDF). Deel een gedeeltelijk startbestand (`.lyl`) uit dat leerlingen openen, of zet het in een gedeelde servermap waar leerlingen {{ui:dashboard.openCopy}} kiezen, zodat iedereen in een eigen kopie werkt zonder het sjabloon te veranderen.
 - **Centrale opslag op een schoolnetwerk of server:** Op gedeelde computers in een computerlokaal waar de browseropslag wordt gewist of leerlingen van plek wisselen, draai je layerling met `LAYERLING_SHARED_PROJECTS_DIR` en `LAYERLING_NEW_DESIGNS_ON_SERVER=always` (zie [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)), zodat {{ui:dashboard.newOnServer}} vast aan blijft staan en elk ontwerp als `.lyl`-bestand op de server wordt opgeslagen.
 - **Eigen mappen per leerling en meekijken door de docent:** In een vertrouwd netwerk in het klaslokaal kan de docent met submappen per klas of leerling in de gedeelde servermap elk ontwerp meteen vanaf de startpagina openen wanneer iemand hulp nodig heeft. Moeten leerlingen inloggen en alleen hun eigen bestanden zien, zet dan een authenticerende reverse proxy (HTTP Basic Auth of school-SSO zoals Authelia, oauth2-proxy of Cloudflare Access) vóór layerling en stel `LAYERLING_USER_HEADER` in: elke leerling krijgt een afgeschermde map `.users/<user>/`, terwijl de docent elk bestand `.users/<user>/*.lyl` vanuit de servermap kan bekijken, aanvullen of openen.
+- **Toegang voor docenten:** Zet in `LAYERLING_TEACHERS` de inlognamen van de docenten, gescheiden door komma's (bijvoorbeeld `LAYERLING_TEACHERS=docent@school.nl`). Hun servertabblad toont dan een map {{ui:shared.studentsFolder}} met de mappen van alle leerlingen, alleen om te lezen: het openen van een ontwerp van een leerling maakt een kopie in de eigen map van de docent, en het bestand van de leerling blijft zoals het is.
+- **Een kant-en-klaar klassentool:** [classling](https://github.com/ProggroP/classling) is een onafhankelijk project (AGPL-3.0), geen onderdeel van layerling en door ons niet getest. Docenten maken klassen aan met een code, leerlingen loggen in met de klascode en een bijnaam, zonder e-mail, en docenten delen startontwerpen uit en zien het werk van iedereen. Het draait op gewone PHP-hosting vóór de ongewijzigde layerling-export en gebruikt `LAYERLING_USER_HEADER` en `LAYERLING_TEACHERS`.
 
 ## Hulp en feedback
 

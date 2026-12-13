@@ -69,7 +69,7 @@ Di pinggir kiri terdapat bar yang sempit. Setiap butang, dari atas, sepintas lal
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Meletakkan nota pada reka bentuk | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Menunjukkan atau menyembunyikan nota dan titik rujukan | [[Shift]]+[[N]] |
 
-Sesetengah butang hanya muncul di tempat ia boleh digunakan: dua butang untuk jari pada skrin sentuh, paparan kedua pada komputer, serta mata dan anak panah bagi satah kerja semasa ia terletak pada suatu muka. Dengan {{ui:workspace.measureBar}} dihidupkan, pita ukur, sesiku rangka, jangka sudut dan paparan keratan sebaliknya berada dalam bar tersendiri.
+Sesetengah butang hanya muncul di tempat ia boleh digunakan: dua butang untuk jari pada skrin sentuh, paparan kedua pada komputer, serta mata dan anak panah bagi satah kerja semasa ia terletak pada suatu muka. Dengan {{ui:workspace.measureBar}} dihidupkan, pita ukur, sesiku rangka dan jangka sudut sebaliknya berada dalam bar tersendiri (paparan keratan hanya berpindah ke situ apabila bar paparan disembunyikan).
 
 Dengan lebih terperinci:
 
@@ -94,7 +94,7 @@ Anda juga boleh menyimpan empat paparan anda sendiri dalam setiap reka bentuk. [
 
 ### Tahap perincian
 
-{{ui:detail.title}} dalam bar paparan membuka peluncur untuk sebanyak mana yang dilukis di sekeliling model anda, daripada {{ui:detail.level5}} hingga {{ui:detail.level1}}. {{ui:detail.level4}} tidak memaparkan nota dan label plat, {{ui:detail.level3}} juga titik rujukan serta jarak semasa menggerakkan dan ke titik asal, {{ui:detail.level2}} juga dimensi pada pilihan, garis panduan lekap dan anak panah paksi, dan {{ui:detail.level1}} juga grid.
+{{ui:detail.title}} dalam bar paparan membuka peluncur untuk sebanyak mana yang dilukis di sekeliling model anda, daripada {{ui:detail.level5}} hingga {{ui:detail.level1}}. {{ui:detail.level4}} tidak memaparkan nota dan label plat, {{ui:detail.level3}} juga titik rujukan, jarak semasa menggerakkan dan ke titik asal serta ketinggian di atas plat, {{ui:detail.level2}} juga dimensi pada pilihan, garis panduan lekap dan anak panah paksi, dan {{ui:detail.level1}} juga grid. {{ui:detail.distances}} merangkumi jarak semasa menggerakkan, ke titik asal dan ketinggian di atas plat, manakala {{ui:detail.dimensions}} merangkumi kotak saiz pilihan (lebar, dalam, tinggi) dan sudut.
 
 Di bawah peluncur, setiap satunya mempunyai suis tersendiri; ubah satu daripadanya, dan tahap itu dipanggil {{ui:detail.own}}. {{ui:detail.handles}}, iaitu petak dan anak panah pada pilihan, kekal pada setiap tahap sehingga anda mematikannya di sini. Apa yang anda matikan dalam tetapan kekal mati pada setiap tahap. Menahan [[V]] menunjukkan segala-galanya buat seketika, termasuk apa yang telah disembunyikan oleh [[Q]] dan [[Shift+Q]]. Medan yang anda klik sementara itu kekal terbuka selepas anda melepaskannya. Hanya paparan yang berubah: lekap dan pengukuran terus berfungsi, ukuran daripada pita ukur sentiasa kekal, dan reka bentuk mahupun eksport tidak berubah. Lakaran mempunyai peluncurnya sendiri, untuk nota, tepi bahagian lain, dimensi dan grid, dan pelayar ini mengingati kedua-duanya.
 
@@ -131,7 +131,7 @@ Bentuk baharu sejajar dengan satah kerja. Pada mulanya ia adalah plat asas denga
 2. Gerakkan tetikus ke atas muka sesuatu jasad. Ia akan menyala.
 3. Satu klik meletakkan satah kerja di situ. Segala yang anda tambah sekarang duduk di atas muka itu.
 
-Klik pada plat yang kosong sebaliknya, dan satah kerja terletak rata di tempat yang anda klik, pada grid lekap. Bentuk baharu dan lakaran yang telah selesai, termasuk yang berkisar, kemudian muncul di situ dan bukannya di tengah-tengah plat. Semasa satah kerja terletak rata di atas plat seperti ini, plat hanya memaparkan garis luarnya: dua grid pada satah yang sama akan menghasilkan corak berkelip.
+Klik pada plat yang kosong sebaliknya, dan satah kerja kembali menjadi satah biasa: seluruh plat dengan gridnya, asalan di tengah. Tahan [[Alt]] semasa mengklik, dan satah kerja terletak rata di tempat yang anda klik, pada grid lekap. Bentuk baharu dan lakaran yang telah selesai, termasuk yang berkisar, kemudian muncul di situ dan bukannya di tengah-tengah plat. Semasa satah kerja terletak rata di atas plat seperti ini, plat hanya memaparkan garis luarnya: dua grid pada satah yang sama akan menghasilkan corak berkelip.
 
 Pada sesuatu muka, asalan satah kerja sebaliknya melekap pada grid. Klik berhampiran bucu muka dan ia terletak tepat pada bucu itu. Berhampiran tepi ia terletak pada tepi itu, dan grid sejajar dengannya; begitulah cara anda memilih sudut grid dengan sengaja. Tanpa bucu atau tepi, grid pada muka yang mendatar berjalan selari dengan jasad, jadi pada kotak yang dipusingkan ia ikut berpusing bersamanya.
 
@@ -178,7 +178,7 @@ Ikon gear dalam baris tajuk ({{ui:editor.workspaceSettings}}) membuka tetapan. D
 
 ### Penampilan: tema dan kiub paparan
 
-{{ui:workspace.theme}} menetapkan skema warna keseluruhan program: {{ui:workspace.themeSystem}} mengikut komputer anda, yang lain ialah {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} dan {{ui:workspace.themeGraphite}}. Anda juga boleh menukarnya di bahagian atas kanan editor.
+{{ui:workspace.theme}} menetapkan skema warna keseluruhan program: {{ui:workspace.themeSystem}} mengikut komputer anda, yang lain ialah {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} dan {{ui:workspace.themeGraphite}}. Anda juga boleh menukarnya di bahagian atas kanan editor.
 
 {{ui:workspace.shapeColors}} meletakkan warna permulaan sesuatu bentuk pada gambar pustaka bentuk (warna jenisnya, atau warna yang anda simpan dengan {{ui:inspector.saveDefaults}}). Matikannya jika anda lebih suka gambar kelabu; pelayar anda mengingati pilihan ini.
 
@@ -210,7 +210,7 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 
 ![Tetapan di bawah Penampilan: warna latar belakang dan satah kerja untuk tema cerah, serta suis untuk garisan tepi pada semua jasad.](shot:settings-appearance)
 
-![Editor dalam skema warna gelap. Anda menetapkan skema warna di bahagian kanan atas: Sistem, Cerah, Gelap atau Grafit.](shot:editor-dark)
+![Editor dalam skema warna gelap. Anda menetapkan skema warna di bahagian kanan atas: Sistem, Cerah, Perak, Gelap atau Grafit.](shot:editor-dark)
 
 ### Penampilan: anak panah paksi dan garisan tepi
 
@@ -230,7 +230,7 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 
 ### Penampilan: ukuran pada satah kerja
 
-{{ui:workspace.showMoveDimensions}} menunjukkan berapa banyak anda menggerakkan objek semasa menyeret atau menggunakan kekunci anak panah, manakala {{ui:workspace.showOriginDimensions}} menunjukkan jarak pilihan ke asalan plat, termasuk apabila beberapa jasad dipilih. Dengan {{ui:workspace.dimensionsAlwaysVisible}}, ukuran ini kekal kelihatan secara kekal, dan bukan hanya semasa anda menyeret. Semasa jasad yang telah diputar dipilih, sudutnya ditunjukkan di bawahnya pada satah kerja; {{ui:workspace.showRotationAngles}} mematikannya. Maklumat lanjut dalam [Mengukur dan nota](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} menunjukkan berapa banyak anda menggerakkan objek semasa menyeret atau menggunakan kekunci anak panah, manakala {{ui:workspace.showOriginDimensions}} menunjukkan jarak pilihan ke asalan plat, termasuk apabila beberapa jasad dipilih. Dengan {{ui:workspace.dimensionsAlwaysVisible}}, ukuran ini — dan ketinggian di atas plat bagi jasad yang tidak berada di atasnya — kekal kelihatan secara kekal, dan bukan hanya semasa anda menyeret. Semasa jasad yang telah diputar dipilih, sudutnya ditunjukkan di bawahnya pada satah kerja; {{ui:workspace.showRotationAngles}} mematikannya. Maklumat lanjut dalam [Mengukur dan nota](chapter:measuring-and-notes).
 
 ### Kawalan: memilih dan menggerakkan
 

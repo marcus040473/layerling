@@ -70,7 +70,7 @@ Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jed
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umieszcza notatkę w projekcie | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Pokazuje lub ukrywa notatki i punkty odniesienia | [[Shift]]+[[N]] |
 
-Niektóre przyciski są tylko tam, gdzie działają: dwa dla palców na ekranie dotykowym, drugi widok na komputerze, a oko i strzałka płaszczyzny roboczej, gdy leży ona na ścianie. Gdy {{ui:workspace.measureBar}} jest włączone, miarka, kątownik, kątomierz i przekrój stoją we własnym pasku.
+Niektóre przyciski są tylko tam, gdzie działają: dwa dla palców na ekranie dotykowym, drugi widok na komputerze, a oko i strzałka płaszczyzny roboczej, gdy leży ona na ścianie. Gdy {{ui:workspace.measureBar}} jest włączone, miarka, kątownik i kątomierz stoją we własnym pasku (przekrój przenosi się tam również tylko wtedy, gdy pasek widoku jest ukryty).
 
 Dokładniej:
 
@@ -95,7 +95,7 @@ W każdym projekcie możesz też zachować cztery własne widoki. [[Shift]]+[[7]
 
 ### Poziom szczegółów
 
-{{ui:detail.title}} na pasku widoku otwiera suwak określający, ile jest rysowane wokół modelu, od {{ui:detail.level5}} do {{ui:detail.level1}}. {{ui:detail.level4}} pomija notatki i etykiety płyty, {{ui:detail.level3}} także punkty odniesienia oraz odległości przy przesuwaniu i od początku układu, {{ui:detail.level2}} także wymiary zaznaczenia, linie przyciągania i strzałki osi, a {{ui:detail.level1}} także siatkę.
+{{ui:detail.title}} na pasku widoku otwiera suwak określający, ile jest rysowane wokół modelu, od {{ui:detail.level5}} do {{ui:detail.level1}}. {{ui:detail.level4}} pomija notatki i etykiety płyty, {{ui:detail.level3}} także punkty odniesienia, odległości przy przesuwaniu i od początku układu oraz wysokość nad płytą, {{ui:detail.level2}} także wymiary zaznaczenia, linie przyciągania i strzałki osi, a {{ui:detail.level1}} także siatkę. {{ui:detail.distances}} obejmuje odległości przy przesuwaniu, od początku układu i wysokość nad płytą, natomiast {{ui:detail.dimensions}} obejmuje pola wymiarów zaznaczenia (szerokość, głębokość, wysokość) oraz kąty.
 
 Pod suwakiem każdy z tych elementów ma własny przełącznik; po zmianie któregoś poziom nazywa się {{ui:detail.own}}. {{ui:detail.handles}}, czyli kwadraty i strzałki przy zaznaczeniu, zostają na każdym poziomie, dopóki ich tu nie wyłączysz. To, co wyłączysz w ustawieniach, pozostaje wyłączone na każdym poziomie. Przytrzymanie [[V]] na chwilę pokazuje wszystko, także to, co ukryły [[Q]] i [[Shift+Q]]. Pole kliknięte w tym czasie pozostaje otwarte po puszczeniu klawisza. Zmienia się tylko widok: przyciąganie i pomiary działają dalej, pomiary miarki są zawsze widoczne, a projekt i eksport się nie zmieniają. Szkic ma własny suwak dla notatek, krawędzi innych części, wymiarów i siatki, a ta przeglądarka pamięta oba.
 
@@ -132,7 +132,7 @@ Nowe kształty ustawiają się na płaszczyźnie roboczej. Na początku to płyt
 2. Najedź myszą na ścianę bryły. Podświetli się.
 3. Kliknięcie kładzie tam płaszczyznę roboczą. Wszystko, co teraz dodasz, stanie na tej ścianie.
 
-Jeśli zamiast tego klikniesz pustą płytę, płaszczyzna robocza położy się płasko w klikniętym miejscu, na siatce przyciągania. Nowe kształty i zakończony szkic, także obrotowy, pojawią się wtedy tam, a nie na środku płyty. Dopóki płaszczyzna robocza leży tak płasko na płycie, płyta pokazuje tylko swój obrys: dwie siatki w tej samej płaszczyźnie dawałyby migoczący wzór.
+Jeśli zamiast tego klikniesz pustą płytę, płaszczyzna robocza znów będzie zwykła: cała płyta z siatką, początek układu pośrodku. Jeśli podczas klikania przytrzymasz [[Alt]], płaszczyzna robocza położy się płasko w klikniętym miejscu, na siatce przyciągania. Nowe kształty i zakończony szkic, także obrotowy, pojawią się wtedy tam, a nie na środku płyty. Dopóki płaszczyzna robocza leży tak płasko na płycie, płyta pokazuje tylko swój obrys: dwie siatki w tej samej płaszczyźnie dawałyby migoczący wzór.
 
 Na ścianie początek płaszczyzny roboczej przyciąga się zwykle do siatki. Kliknij blisko narożnika ściany, a usiądzie dokładnie na tym narożniku. Blisko krawędzi położy się na krawędzi, a siatka ustawi się wzdłuż niej. Tak celowo wybierasz kąt siatki. Bez narożnika i krawędzi siatka na leżącej ścianie biegnie równolegle do bryły, więc na obróconym prostopadłościanie jest obrócona razem z nim.
 
@@ -179,7 +179,7 @@ Koło zębate w wierszu tytułu ({{ui:editor.workspaceSettings}}) otwiera ustawi
 
 ### Wygląd: motyw i kostka widoku
 
-{{ui:workspace.theme}} ustawia kolory całego programu: {{ui:workspace.themeSystem}} podąża za komputerem, pozostałe to {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} i {{ui:workspace.themeGraphite}}. Możesz go też zmienić w prawym górnym rogu edytora.
+{{ui:workspace.theme}} ustawia kolory całego programu: {{ui:workspace.themeSystem}} podąża za komputerem, pozostałe to {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} i {{ui:workspace.themeGraphite}}. Możesz go też zmienić w prawym górnym rogu edytora.
 
 {{ui:workspace.shapeColors}} pokazuje na obrazkach biblioteki kształtów kolor, z jakim startuje nowy kształt (kolor jego rodzaju albo ten, który zapisałeś przyciskiem {{ui:inspector.saveDefaults}}). Wyłącz to, jeśli wolisz szare obrazki. Przeglądarka zapamiętuje ten wybór.
 
@@ -211,7 +211,7 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 
 ![Ustawienia w sekcji Wygląd: kolory tła i płaszczyzny roboczej dla motywu jasnego oraz przełącznik linii krawędzi na wszystkich bryłach.](shot:settings-appearance)
 
-![Edytor w ciemnym motywie kolorów. Motyw ustawiasz w prawym górnym rogu: systemowy, jasny, ciemny albo grafitowy.](shot:editor-dark)
+![Edytor w ciemnym motywie kolorów. Motyw ustawiasz w prawym górnym rogu: systemowy, jasny, srebrny, ciemny albo grafitowy.](shot:editor-dark)
 
 ### Wygląd: strzałki osi i linie krawędzi
 
@@ -231,7 +231,7 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 
 ### Wygląd: wymiary na płaszczyźnie roboczej
 
-{{ui:workspace.showMoveDimensions}} pokazuje podczas przeciągania, o ile przesuwasz, a {{ui:workspace.showOriginDimensions}} odległości zaznaczenia od początku układu płyty, także przy kilku zaznaczonych bryłach. Z {{ui:workspace.dimensionsAlwaysVisible}} te wymiary są widoczne cały czas, a nie tylko podczas przeciągania. Dopóki obrócona bryła jest zaznaczona, jej kąty widać pod nią na płaszczyźnie roboczej. {{ui:workspace.showRotationAngles}} to wyłącza. Więcej w rozdziale [Pomiary i notatki](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} pokazuje podczas przeciągania, o ile przesuwasz, a {{ui:workspace.showOriginDimensions}} odległości zaznaczenia od początku układu płyty, także przy kilku zaznaczonych bryłach. Z {{ui:workspace.dimensionsAlwaysVisible}} te wymiary — a dla bryły, która nie stoi na płycie, także wysokość nad płytą — są widoczne cały czas, a nie tylko podczas przeciągania. Dopóki obrócona bryła jest zaznaczona, jej kąty widać pod nią na płaszczyźnie roboczej. {{ui:workspace.showRotationAngles}} to wyłącza. Więcej w rozdziale [Pomiary i notatki](chapter:measuring-and-notes).
 
 ### Sterowanie: zaznaczanie i przesuwanie
 

@@ -69,7 +69,7 @@ Ob levem robu je ozka vrstica. Vsi njeni gumbi od zgoraj navzdol na en pogled; g
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Postavi opombo na načrt | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Pokaže ali skrije opombe in referenčne točke | [[Shift]]+[[N]] |
 
-Nekateri gumbi so le tam, kjer delujejo: dva za prste na zaslonu na dotik, drugi pogled na računalniku ter oko in puščica delovne ravnine, dokler leži na ploskvi. Z vklopljeno možnostjo {{ui:workspace.measureBar}} so meter, kotnik, kotomer in prerez v svoji vrstici.
+Nekateri gumbi so le tam, kjer delujejo: dva za prste na zaslonu na dotik, drugi pogled na računalniku ter oko in puščica delovne ravnine, dokler leži na ploskvi. Z vklopljeno možnostjo {{ui:workspace.measureBar}} so meter, kotnik in kotomer v svoji vrstici (tudi prerez se tja premakne le, kadar je vrstica pogleda skrita).
 
 Podrobneje:
 
@@ -94,7 +94,7 @@ V vsakem načrtu lahko shraniš tudi štiri lastne poglede. [[Shift]]+[[7]], [[S
 
 ### Raven podrobnosti
 
-{{ui:detail.title}} v vrstici pogleda odpre drsnik za to, koliko se riše okoli modela, od {{ui:detail.level5}} do {{ui:detail.level1}}. {{ui:detail.level4}} izpusti opombe in napise na plošči, {{ui:detail.level3}} tudi referenčne točke ter razdalje pri premikanju in do izhodišča, {{ui:detail.level2}} tudi mere ob izboru, črte pripenjanja in puščice osi, {{ui:detail.level1}} pa tudi mrežo.
+{{ui:detail.title}} v vrstici pogleda odpre drsnik za to, koliko se riše okoli modela, od {{ui:detail.level5}} do {{ui:detail.level1}}. {{ui:detail.level4}} izpusti opombe in napise na plošči, {{ui:detail.level3}} tudi referenčne točke, razdalje pri premikanju in do izhodišča ter višino nad ploščo, {{ui:detail.level2}} tudi mere ob izboru, črte pripenjanja in puščice osi, {{ui:detail.level1}} pa tudi mrežo. {{ui:detail.distances}} zajema razdalje pri premikanju, do izhodišča in višino nad ploščo, {{ui:detail.dimensions}} pa polja mer izbire (širina, globina, višina) in kote.
 
 Pod drsnikom ima vsak od teh elementov svoje stikalo; če katero spremeniš, se raven imenuje {{ui:detail.own}}. {{ui:detail.handles}}, kvadratki in puščice ob izboru, ostanejo na vsaki ravni, dokler jih tu ne izklopiš. Kar izklopiš v nastavitvah, ostane izklopljeno na vsaki ravni. Držanje [[V]] za trenutek pokaže vse, tudi tisto, kar sta skrila [[Q]] in [[Shift+Q]]. Polje, ki ga medtem klikneš, po spustitvi ostane odprto. Spremeni se samo pogled: pripenjanje in merjenje delujeta naprej, meritve merilnega traku vedno ostanejo, zasnova in izvoz pa se ne spremenita. Skica ima svoj drsnik za opombe, robove drugih delov, mere in mrežo, ta brskalnik pa si zapomni oba.
 
@@ -131,7 +131,7 @@ Nove oblike se ravnajo po delovni ravnini. Na začetku je to osnovna plošča z 
 2. Z miško zapelji čez ploskev telesa. Poudari se.
 3. S klikom položiš delovno ravnino tja. Vse, kar zdaj dodaš, sedi na tej ploskvi.
 
-Če pri tem klikneš na prosto ploščo, delovna ravnina leži ravno na mestu, kamor si kliknil, zaskočena na mrežo. Nove oblike in dokončana skica, tudi vrtenina, tedaj nastanejo tam namesto na sredini plošče. Dokler delovna ravnina tako leži ploščato na plošči, osnovna plošča kaže samo še svoj rob: dve mreži v isti ravnini bi dali utripajoč vzorec.
+Če pri tem klikneš na prosto ploščo, je delovna ravnina spet običajna: cela plošča z mrežo, izhodišče na sredini. Če med klikom držiš [[Alt]], delovna ravnina leži ravno na mestu, kamor si kliknil, zaskočena na mrežo. Nove oblike in dokončana skica, tudi vrtenina, tedaj nastanejo tam namesto na sredini plošče. Dokler delovna ravnina tako leži ploščato na plošči, osnovna plošča kaže samo še svoj rob: dve mreži v isti ravnini bi dali utripajoč vzorec.
 
 Na ploskvi se izhodišče delovne ravnine sicer zaskoči na mrežo. Če klikneš blizu oglišča ploskve, sedi natanko na tem ogliščku. Blizu roba leži na robu, mreža pa se uskladi z njim; tako zavestno izbereš kot mreže. Brez oglišča ali roba mreža na ležeči ploskvi teče vzporedno s telesom, pri zavrtenem kvadru torej zavrtena z njim.
 
@@ -178,7 +178,7 @@ Zobnik v naslovni vrstici ({{ui:editor.workspaceSettings}}) odpre nastavitve. Le
 
 ### Videz: tema in kocka
 
-{{ui:workspace.theme}} izbere barvno shemo celotnega programa: {{ui:workspace.themeSystem}} sledi računalniku, poleg tega so {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} in {{ui:workspace.themeGraphite}}. Zamenjaš jo lahko tudi zgoraj desno v urejevalniku.
+{{ui:workspace.theme}} izbere barvno shemo celotnega programa: {{ui:workspace.themeSystem}} sledi računalniku, poleg tega so {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} in {{ui:workspace.themeGraphite}}. Zamenjaš jo lahko tudi zgoraj desno v urejevalniku.
 
 {{ui:workspace.shapeColors}} na slikah knjižnice oblik pokaže barvo, s katero začne nova oblika (barvo njene vrste ali tisto, ki si jo shranil z {{ui:inspector.saveDefaults}}). Če imaš raje sive slike, to izklopi; brskalnik si izbiro zapomni.
 
@@ -210,7 +210,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 
 ![Nastavitve pod Videz: barva ozadja in delovne ravnine za svetlo temo ter stikalo za robne črte na vseh telesih.](shot:settings-appearance)
 
-![Urejevalnik v temni barvni shemi. Barvno shemo nastaviš zgoraj desno: Sistem, Svetla, Temna ali Grafit.](shot:editor-dark)
+![Urejevalnik v temni barvni shemi. Barvno shemo nastaviš zgoraj desno: Sistem, Svetla, Srebrna, Temna ali Grafit.](shot:editor-dark)
 
 ### Videz: puščice osi in robne črte
 
@@ -230,7 +230,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 
 ### Videz: mere na delovni ravnini
 
-{{ui:workspace.showMoveDimensions}} kaže, za koliko premikaš med vlečenjem, {{ui:workspace.showOriginDimensions}} pa razdalje izbire od izhodišča plošče, tudi pri več izbranih telesih. Z {{ui:workspace.dimensionsAlwaysVisible}} te mere ostanejo vidne ves čas, ne le med vlečenjem. Dokler je izbrano zavrteno telo, so njegovi koti prikazani pod njim na delovni ravnini; {{ui:workspace.showRotationAngles}} to izklopi. Več v poglavju [Merjenje in opombe](chapter:merjenje-in-opombe).
+{{ui:workspace.showMoveDimensions}} kaže, za koliko premikaš med vlečenjem, {{ui:workspace.showOriginDimensions}} pa razdalje izbire od izhodišča plošče, tudi pri več izbranih telesih. Z {{ui:workspace.dimensionsAlwaysVisible}} te mere — in pri telesu, ki ne stoji na plošči, tudi višina nad ploščo — ostanejo vidne ves čas, ne le med vlečenjem. Dokler je izbrano zavrteno telo, so njegovi koti prikazani pod njim na delovni ravnini; {{ui:workspace.showRotationAngles}} to izklopi. Več v poglavju [Merjenje in opombe](chapter:merjenje-in-opombe).
 
 ### Upravljanje: izbiranje in premikanje
 

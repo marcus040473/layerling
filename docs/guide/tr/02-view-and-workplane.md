@@ -69,7 +69,7 @@ Sol kenarda dar bir çubuk vardır. En üstten itibaren her düğmeye bir bakı�
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Tasarım üzerine bir not yerleştirir | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Notları ve referans noktalarını gösterir veya gizler | [[Shift]]+[[N]] |
 
-Bazı düğmeler yalnızca kullanılabildikleri yerde görünür: dokunmatik ekranda parmaklar için olan ikisi, bilgisayarda ikinci görünüm ve çalışma düzlemi bir yüzeyin üzerinde dururken onun gözü ile oku. {{ui:workspace.measureBar}} açıkken şerit metre, gönye, açıölçer ve kesit görünümü bunun yerine kendi çubuklarında yer alır.
+Bazı düğmeler yalnızca kullanılabildikleri yerde görünür: dokunmatik ekranda parmaklar için olan ikisi, bilgisayarda ikinci görünüm ve çalışma düzlemi bir yüzeyin üzerinde dururken onun gözü ile oku. {{ui:workspace.measureBar}} açıkken şerit metre, gönye ve açıölçer bunun yerine kendi çubuklarında yer alır (kesit görünümü yalnızca görünüm çubuğu gizlendiğinde oraya taşınır).
 
 Daha ayrıntılı olarak:
 
@@ -94,7 +94,7 @@ Her tasarımda kendi dört görünümünüzü de saklayabilirsiniz. [[Shift]]+[[
 
 ### Ayrıntı düzeyi
 
-Görünüm çubuğundaki {{ui:detail.title}}, modelinizin etrafında ne kadar detay çizileceğini {{ui:detail.level5}} ile {{ui:detail.level1}} arasında ayarlayan bir kaydırıcı açar. {{ui:detail.level4}} notları ve plaka etiketlerini, {{ui:detail.level3}} ayrıca referans noktalarını ve taşırken görünen mesafeler ile orijine olan mesafeleri, {{ui:detail.level2}} ayrıca seçimdeki ölçüleri, yakalama kılavuz çizgilerini ve eksen oklarını, {{ui:detail.level1}} ise bunlara ek olarak ızgarayı da gizler.
+Görünüm çubuğundaki {{ui:detail.title}}, modelinizin etrafında ne kadar detay çizileceğini {{ui:detail.level5}} ile {{ui:detail.level1}} arasında ayarlayan bir kaydırıcı açar. {{ui:detail.level4}} notları ve plaka etiketlerini, {{ui:detail.level3}} ayrıca referans noktalarını, taşırken görünen mesafeleri, orijine olan mesafeleri ve plakanın üzerindeki yüksekliği, {{ui:detail.level2}} ayrıca seçimdeki ölçüleri, yakalama kılavuz çizgilerini ve eksen oklarını, {{ui:detail.level1}} ise bunlara ek olarak ızgarayı da gizler. {{ui:detail.distances}} taşırken görünen mesafeleri, orijine olan mesafeleri ve plakanın üzerindeki yüksekliği; {{ui:detail.dimensions}} ise seçimin ölçü kutularını (genişlik, derinlik, yükseklik) ve açıları kapsar.
 
 Kaydırıcının altında bunların her birinin kendi anahtarı vardır; birini değiştirdiğinizde düzey {{ui:detail.own}} adını alır. Seçimdeki kareler ve oklar olan {{ui:detail.handles}}, burada kapatmadığınız sürece her düzeyde kalır. Ayarlarda kapattığınız şeyler her düzeyde kapalı kalır. [[V]] tuşunu basılı tutmak, [[Q]] ve [[Shift+Q]] ile gizlenenler de dahil her şeyi bir anlığına gösterir. Bu sırada tıkladığınız bir alan, tuşu bıraktıktan sonra da açık kalır. Yalnızca görünüm değişir: yakalama ve ölçüm çalışmaya devam eder, şerit metrenin bir ölçümü her zaman kalır ve ne tasarım ne de bir dışa aktarma değişir. Çizimin notlar, diğer parçaların kenarları, ölçüler ve ızgara için kendi kaydırıcısı vardır ve bu tarayıcı her ikisini de hatırlar.
 
@@ -131,7 +131,7 @@ Yeni şekiller çalışma düzlemiyle hizalanır. Başlangıçta bu, ızgaralı 
 2. Fareyi bir gövdenin yüzeyi üzerinde gezdirin. Yüzey aydınlanır.
 3. Bir tıklama çalışma düzlemini oraya yerleştirir. Artık eklediğiniz her şey o yüzeyin üzerinde durur.
 
-Bunun yerine boş taban tablasına tıklarsanız çalışma düzlemi tıkladığınız noktada, yakalama ızgarası üzerinde düz bir şekilde durur. Yeni şekiller ve bitirilmiş bir eskiz (döndürülmüş olanlar dahil) artık tablanın ortası yerine orada görünür. Çalışma düzlemi bu şekilde taban tablasının üzerinde düz dururken tabla yalnızca dış hattını gösterir: aynı düzlemdeki iki ızgara titreyen bir desen oluştururdu.
+Bunun yerine boş taban tablasına tıklarsanız çalışma düzlemi yeniden normal düzlem olur: ızgarasıyla tüm tabla, orijin ortada. Tıklarken [[Alt]] tuşunu basılı tutarsanız çalışma düzlemi tıkladığınız noktada, yakalama ızgarası üzerinde düz bir şekilde durur. Yeni şekiller ve bitirilmiş bir eskiz (döndürülmüş olanlar dahil) artık tablanın ortası yerine orada görünür. Çalışma düzlemi bu şekilde taban tablasının üzerinde düz dururken tabla yalnızca dış hattını gösterir: aynı düzlemdeki iki ızgara titreyen bir desen oluştururdu.
 
 Bir yüzeyin üzerinde çalışma düzleminin orijini normalde ızgaraya yakalanır. Yüzeyin bir köşesine yakın tıklarsanız tam olarak o köşeye oturur. Bir kenara yakın tıklarsanız kenarın üzerinde durur ve ızgara onunla hizalanır; ızgaranın açısını bilerek bu şekilde seçersiniz. Yakınında bir köşe veya kenar yoksa, yatay bir yüzeydeki ızgara gövdeye paralel uzanır; dolayısıyla döndürülmüş bir kutuda ızgara da onunla birlikte dönmüş olur.
 
@@ -178,7 +178,7 @@ Alanların üstündeki {{ui:workspace.search}}, alanını bilmeden bir ayarı bu
 
 ### Görünüm: tema ve görünüm küpü
 
-{{ui:workspace.theme}} tüm programın renk şemasını belirler: {{ui:workspace.themeSystem}} bilgisayarınızı izler, diğerleri {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} ve {{ui:workspace.themeGraphite}} seçenekleridir. Bunu düzenleyicinin sağ üstünden de değiştirebilirsiniz.
+{{ui:workspace.theme}} tüm programın renk şemasını belirler: {{ui:workspace.themeSystem}} bilgisayarınızı izler, diğerleri {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} ve {{ui:workspace.themeGraphite}} seçenekleridir. Bunu düzenleyicinin sağ üstünden de değiştirebilirsiniz.
 
 {{ui:workspace.shapeColors}}, yeni bir şeklin başlangıç rengini şekil kitaplığındaki resimlere koyar (türünün rengini veya {{ui:inspector.saveDefaults}} ile kaydettiğiniz rengi). Gri resimleri tercih ediyorsanız kapatın; tarayıcınız bu seçimi hatırlar.
 
@@ -210,7 +210,7 @@ Bir grubun listesinde {{ui:workspace.ribbonGroupShown}} seçeneğinin altında b
 
 ![Görünüm altındaki ayarlar: açık tema için arka plan ve çalışma düzlemi renkleri ile tüm gövdelerde kenar çizgileri anahtarı.](shot:settings-appearance)
 
-![Koyu renk şemasındaki düzenleyici. Renk şemasını sağ üstten seçebilirsiniz: Sistem, Açık, Koyu veya Grafit.](shot:editor-dark)
+![Koyu renk şemasındaki düzenleyici. Renk şemasını sağ üstten seçebilirsiniz: Sistem, Açık, Gümüş, Koyu veya Grafit.](shot:editor-dark)
 
 ### Görünüm: eksen okları ve kenar çizgileri
 
@@ -230,7 +230,7 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 
 ### Görünüm: çalışma düzlemindeki ölçüler
 
-{{ui:workspace.showMoveDimensions}} sürüklerken veya ok tuşlarıyla hareket ettirirken ne kadar kaydırdığınızı, {{ui:workspace.showOriginDimensions}} ise seçimin tablanın orijinine olan uzaklığını (birden fazla gövde seçiliyken de) gösterir. {{ui:workspace.dimensionsAlwaysVisible}} ile bu ölçüler yalnızca sürüklerken değil, kalıcı olarak görünür kalır. Döndürülmüş bir gövde seçiliyken açıları altında, çalışma düzlemi üzerinde gösterilir; {{ui:workspace.showRotationAngles}} bunu kapatır. Ayrıntılar için [Ölçüm ve notlar](chapter:measuring-and-notes) bölümüne bakın.
+{{ui:workspace.showMoveDimensions}} sürüklerken veya ok tuşlarıyla hareket ettirirken ne kadar kaydırdığınızı, {{ui:workspace.showOriginDimensions}} ise seçimin tablanın orijinine olan uzaklığını (birden fazla gövde seçiliyken de) gösterir. {{ui:workspace.dimensionsAlwaysVisible}} ile bu ölçüler — ve tabla üzerinde durmayan bir gövdenin tabladan yüksekliği — yalnızca sürüklerken değil, kalıcı olarak görünür kalır. Döndürülmüş bir gövde seçiliyken açıları altında, çalışma düzlemi üzerinde gösterilir; {{ui:workspace.showRotationAngles}} bunu kapatır. Ayrıntılar için [Ölçüm ve notlar](chapter:measuring-and-notes) bölümüne bakın.
 
 ### Kontroller: seçme ve taşıma
 

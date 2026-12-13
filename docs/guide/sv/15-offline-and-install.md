@@ -30,13 +30,13 @@ När layerling är öppet i flera flikar håller de utkik efter varandra: om en 
 
 ## Språk och utseende
 
-Du väljer språk längst upp till höger i språklistan. Färgtemat bredvid erbjuder {{ui:theme.short.system}} (följer operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.dark}} och {{ui:theme.short.graphite}}, en neutral mörkgrå nyans.
+Du väljer språk längst upp till höger i språklistan. Färgtemat bredvid erbjuder {{ui:theme.short.system}} (följer operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} och {{ui:theme.short.graphite}}, en neutral mörkgrå nyans.
 
 Behöver du bara några få, behåller {{ui:common.languageChoose}} längst ner i listan bara dem du bockar för; {{ui:common.languageShowAll}} tar tillbaka alla.
 
 ## Köra själv
 
-layerling är fri programvara (AGPL-3.0) och kan köras på din egen dator eller server, exempelvis i en verkstad, en förening eller en skola. Det finns flera sätt, beskrivna i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.sv.md#komma-igang):
+layerling är fri programvara (AGPL-3.0) och kan köras på din egen dator eller server, exempelvis i en verkstad, en förening eller en skola. Det finns flera sätt, beskrivna i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.sv.md#komma-igång):
 
 - **Snabbstart i Windows:** En enda rad i PowerShell installerar allting och lägger en genväg på skrivbordet. Om layerling redan körs startar ett nytt dubbelklick ingen extra server utan öppnar bara sidan.
 - **Docker:** För NAS-enheter och hemmaservrar, utan att Node.js behöver installeras. Varje version släpps som en färdig avbildning `henmedia/layerling` på Docker Hub (och `ghcr.io/henmedia/layerling`) för amd64 och arm64; `docker run -d -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails henmedia/layerling:latest` startar den, och på en NAS söker du efter den i containerhanterarens register. Volymen `layerling-thumbnails` bevarar startsidans förhandsgranskningsbilder över uppdateringar; utan den försvinner de varje gång containern skapas om, tills du öppnar designen igen.
@@ -52,6 +52,8 @@ layerling kräver varken konto eller registrering, så en klass kan sätta igån
 - **Startdesigner och lektionsinstruktioner:** En `.lyl`-fil bär med sig inte bara 3D-kropparna och deras historik, utan också fästa [anteckningar](chapter:measuring-and-notes) på arbetsplanet eller på delar samt [{{ui:editor.attachments}}](chapter:files-and-saving) (arbetsblad som `.md`, `.txt`, bilder eller PDF). Dela ut en halvfärdig `.lyl`-startfil som eleverna öppnar, eller lägg den i en delad servermapp där eleverna väljer {{ui:dashboard.openCopy}} så att alla arbetar i sin egen kopia utan att ändra mallen.
 - **Central lagring i skolnätverket eller på en server:** På delade saldatorer där webbläsarens lagring nollställs eller eleverna byter plats kör du layerling med `LAYERLING_SHARED_PROJECTS_DIR` och `LAYERLING_NEW_DESIGNS_ON_SERVER=always` (se [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)), så att {{ui:dashboard.newOnServer}} förblir låst i påslaget läge och varje design sparas som en `.lyl`-fil på servern.
 - **Egna mappar per elev och överblick för läraren:** I ett betrott klassrumsnätverk låter undermappar per klass eller elev i den delade servermappen läraren öppna vilken design som helst direkt från startsidan när någon behöver hjälp. Där eleverna ska logga in och bara se sina egna filer sätter du en autentiserande omvänd proxy (HTTP Basic Auth eller skolans SSO, exempelvis Authelia, oauth2-proxy eller Cloudflare Access) framför layerling och anger `LAYERLING_USER_HEADER`: varje elev får en isolerad mapp `.users/<user>/`, medan läraren kan granska, kopiera in filer i eller öppna valfri `.users/<user>/*.lyl`-fil direkt från serverkatalogen.
+- **Åtkomst för lärare:** Ange lärarnas inloggningsnamn i `LAYERLING_TEACHERS`, åtskilda med kommatecken (till exempel `LAYERLING_TEACHERS=larare@skola.se`). Deras serverflik visar då en mapp {{ui:shared.studentsFolder}} med alla elevers mappar, endast för läsning: när en elevs design öppnas skapas en kopia i lärarens egen mapp, och elevens fil förblir som den är.
+- **Ett färdigt klassverktyg:** [classling](https://github.com/ProggroP/classling) är ett oberoende projekt (AGPL-3.0), inte en del av layerling och inte testat av oss. Lärare skapar klasser med en kod, elever loggar in med klasskod och smeknamn utan e-post, och lärare delar ut startdesigner och ser allas arbete. Det körs på vanligt PHP-webbhotell framför den oförändrade layerling-exporten och använder `LAYERLING_USER_HEADER` och `LAYERLING_TEACHERS`.
 
 ## Hjälp och återkoppling
 

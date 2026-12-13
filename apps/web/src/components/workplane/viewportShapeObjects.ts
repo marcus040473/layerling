@@ -15,6 +15,7 @@ import { createPulleyGeometry, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { stringResourceSignature } from "@/lib/resourceSignature";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
@@ -60,6 +61,7 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
@@ -572,6 +574,32 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     stairsRailHeight: shape.stairsRailHeight,
     stairsRailThickness: shape.stairsRailThickness,
     stairsKernel: shape.kind === "entryStairs" ? manifoldRevision() : undefined,
+    platformLength: shape.platformLength,
+    platformWidth: shape.platformWidth,
+    platformThickness: shape.platformThickness,
+    platformFrame: shape.platformFrame,
+    platformGrating: shape.platformGrating,
+    platformBarsAlong: shape.platformBarsAlong,
+    platformBar: shape.platformBar,
+    platformGap: shape.platformGap,
+    platformCrossBar: shape.platformCrossBar,
+    platformCrossSpacing: shape.platformCrossSpacing,
+    platformReliefDepth: shape.platformReliefDepth,
+    platformMinimum: shape.platformMinimum,
+    platformRailFront: shape.platformRailFront,
+    platformRailBack: shape.platformRailBack,
+    platformRailLeft: shape.platformRailLeft,
+    platformRailRight: shape.platformRailRight,
+    platformRailHeight: shape.platformRailHeight,
+    platformRailThickness: shape.platformRailThickness,
+    platformPostSpacing: shape.platformPostSpacing,
+    platformMidrail: shape.platformMidrail,
+    platformToePlate: shape.platformToePlate,
+    platformToeHeight: shape.platformToeHeight,
+    platformOpening: shape.platformOpening,
+    platformOpeningWidth: shape.platformOpeningWidth,
+    platformOpeningOffset: shape.platformOpeningOffset,
+    platformKernel: shape.kind === "gratingPlatform" ? manifoldRevision() : undefined,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -709,6 +737,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
     skadisSplitBed: shape.skadisSplitBed,
+    skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisOpenEdges: shape.skadisOpenEdges,
     // The bin, cup, board and a rounded hook are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
     skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance, shape.skadisHookStyle) ? manifoldRevision() : undefined,
@@ -726,6 +755,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     loftOffsetZ: shape.loftOffsetZ,
     loftWall: shape.loftWall,
     loftTopWall: shape.loftTopWall,
+    loftBottomLip: shape.loftBottomLip,
+    loftTopLip: shape.loftTopLip,
     loftTwist: shape.loftTwist,
     loftSmooth: shape.loftSmooth,
     loftSegments: shape.loftSegments,
@@ -792,6 +823,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textSilhouette: shape.textSilhouette,
     textStretch: shape.textStretch,
     textVertical: shape.textVertical,
+    textTwoLines: shape.textTwoLines,
+    textPlate: shape.textPlate,
     textSpacing: shape.textSpacing,
     textKerning: shape.textKerning,
     textLetterWidth: shape.textLetterWidth,
@@ -803,7 +836,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textBackFill: shape.textBackFill,
     textLogo: shape.textLogo,
     // A fill is built by the 2D kernel; until it has loaded the text is drawn plain (#215).
-    fillKernel: shape.textStroke || shape.textSilhouette || shape.textKeyring || shape.textEdge || shape.textFlush || shape.textBack || shape.textLogo ? manifoldRevision() : undefined,
+    fillKernel: shape.textStroke || shape.textSilhouette || shape.textKeyring || shape.textEdge || shape.textFlush || shape.textBack || shape.textLogo || shape.textPlate ? manifoldRevision() : undefined,
     textCurved: shape.textCurved,
     textRadius: shape.textRadius,
     textSize: shape.textSize,
@@ -828,6 +861,8 @@ export function nestedSignatures(children: WorkplaneShape[] | undefined, own: (c
 
 /** Pins are display only (Discussions #2458, #2464): parts that differ in nothing else are the same parts here. */
 const PART_KEY_SKIPPED_FIELDS = new Set(["pinnedSizes", "pinnedSelections"]);
+/** Texts longer than this go into a parts key by their fingerprint, not in full. */
+const PART_KEY_LONG_TEXT = 4096;
 const partsResourceKeys = new WeakMap<object, number>();
 const partsResourceKeysByContent = new Map<number, number>();
 
@@ -857,6 +892,10 @@ export function partsResourceKey(parts: readonly WorkplaneShape[] | null | undef
   const content = JSON.stringify(parts, (key, value) => {
     if (PART_KEY_SKIPPED_FIELDS.has(key)) return undefined;
     if (key === "importedMesh" && value && typeof value === "object") return `#${shapeResourceId(value)}`;
+    // A long text (an exact body's cadBrep, a picture's data URL, megabytes each) stands in by its fingerprint, which is
+    // kept per text: a part left as it was is not written out and hashed again with every new list of parts. A changed
+    // text has another fingerprint, so the key still changes with it.
+    if (typeof value === "string" && value.length > PART_KEY_LONG_TEXT) return `$${stringResourceSignature(value).fingerprint}`;
     return value;
   });
   // Kept by a hash, so a long list of parts is not held on to after it has gone.
@@ -1254,6 +1293,32 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     stairsRailHeight: shape.stairsRailHeight,
     stairsRailThickness: shape.stairsRailThickness,
     stairsKernel: shape.kind === "entryStairs" ? manifoldRevision() : undefined,
+    platformLength: shape.platformLength,
+    platformWidth: shape.platformWidth,
+    platformThickness: shape.platformThickness,
+    platformFrame: shape.platformFrame,
+    platformGrating: shape.platformGrating,
+    platformBarsAlong: shape.platformBarsAlong,
+    platformBar: shape.platformBar,
+    platformGap: shape.platformGap,
+    platformCrossBar: shape.platformCrossBar,
+    platformCrossSpacing: shape.platformCrossSpacing,
+    platformReliefDepth: shape.platformReliefDepth,
+    platformMinimum: shape.platformMinimum,
+    platformRailFront: shape.platformRailFront,
+    platformRailBack: shape.platformRailBack,
+    platformRailLeft: shape.platformRailLeft,
+    platformRailRight: shape.platformRailRight,
+    platformRailHeight: shape.platformRailHeight,
+    platformRailThickness: shape.platformRailThickness,
+    platformPostSpacing: shape.platformPostSpacing,
+    platformMidrail: shape.platformMidrail,
+    platformToePlate: shape.platformToePlate,
+    platformToeHeight: shape.platformToeHeight,
+    platformOpening: shape.platformOpening,
+    platformOpeningWidth: shape.platformOpeningWidth,
+    platformOpeningOffset: shape.platformOpeningOffset,
+    platformKernel: shape.kind === "gratingPlatform" ? manifoldRevision() : undefined,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -1393,6 +1458,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
     skadisSplitBed: shape.skadisSplitBed,
+    skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisOpenEdges: shape.skadisOpenEdges,
     // The bin, cup, board and a rounded hook are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
     skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance, shape.skadisHookStyle) ? manifoldRevision() : undefined,
@@ -1410,6 +1476,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     loftOffsetZ: shape.loftOffsetZ,
     loftWall: shape.loftWall,
     loftTopWall: shape.loftTopWall,
+    loftBottomLip: shape.loftBottomLip,
+    loftTopLip: shape.loftTopLip,
     loftTwist: shape.loftTwist,
     loftSmooth: shape.loftSmooth,
     loftSegments: shape.loftSegments,
@@ -1476,6 +1544,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textSilhouette: shape.textSilhouette,
     textStretch: shape.textStretch,
     textVertical: shape.textVertical,
+    textTwoLines: shape.textTwoLines,
+    textPlate: shape.textPlate,
     textSpacing: shape.textSpacing,
     textKerning: shape.textKerning,
     textLetterWidth: shape.textLetterWidth,
@@ -1487,7 +1557,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textBackFill: shape.textBackFill,
     textLogo: shape.textLogo,
     // A fill is built by the 2D kernel; until it has loaded the text is drawn plain (#215).
-    fillKernel: shape.textStroke || shape.textSilhouette || shape.textKeyring || shape.textEdge || shape.textFlush || shape.textBack || shape.textLogo ? manifoldRevision() : undefined,
+    fillKernel: shape.textStroke || shape.textSilhouette || shape.textKeyring || shape.textEdge || shape.textFlush || shape.textBack || shape.textLogo || shape.textPlate ? manifoldRevision() : undefined,
     textCurved: shape.textCurved,
     textRadius: shape.textRadius,
     textSize: shape.textSize,
@@ -3055,7 +3125,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisOpenEdges: shape.skadisOpenEdges })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisOpenEdges: shape.skadisOpenEdges })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({
@@ -3321,6 +3391,9 @@ export function createShapeObject(
       break;
     case "entryStairs":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createEntryStairsGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
+    case "gratingPlatform":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createGratingPlatformGeometry({ ...shape, width, depth, height })), material, shape);
       break;
     case "icosahedron":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => new THREE.IcosahedronGeometry(size / 2, 1)), material, shape);
@@ -3908,7 +3981,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
@@ -3949,6 +4022,9 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       edges.userData.complexEdge = complexEdges;
       edges.userData.shapeDecoration = true;
       edges.userData.shapeEdge = true;
+      // Only surfaces pick and measure (every raycast of the shapes layer keeps THREE.Mesh hits only, #193);
+      // without this each ray still walked every segment of the line, past its bounding sphere.
+      edges.raycast = () => undefined;
       edges.position.copy(mesh.position);
       edges.rotation.copy(mesh.rotation);
       edges.scale.copy(mesh.scale);
@@ -3971,6 +4047,8 @@ export function addCadDisplayEdges(group: THREE.Group, shape: WorkplaneShape, co
     line.userData.complexEdge = true;
     line.userData.shapeDecoration = true;
     line.userData.cadDisplayEdge = true;
+    // Drawn only: no raycast of the shapes layer reads a line hit (see addShapeEdgeDecorations).
+    line.raycast = () => undefined;
     group.add(line);
   });
 }

@@ -1,7 +1,7 @@
 
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
-import { loftMeasures } from "@/lib/loftGeometry";
+import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
@@ -222,7 +222,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
       ? { sketchStroke: shape.sketchProfile.stroke ?? null, silhouette: Boolean(shape.sketchProfile.silhouette), sketchInset: shape.sketchProfile.inset ?? null }
       : {}),
     // A text's fill (#215) reads like a sketch body's: its stroke, and whether the counters are left out.
-    ...(shape.kind === "text" ? { textStroke: shape.textStroke ?? null, textSilhouette: Boolean(shape.textSilhouette), textStretch: Boolean(shape.textStretch), textVertical: Boolean(shape.textVertical), textSpacing: shape.textSpacing ?? 0, textKerning: Boolean(shape.textKerning), textLetterWidth: shape.textLetterWidth ?? 100, textFullCircle: Boolean(shape.textFullCircle), textEdge: shape.textEdge ?? null } : {}),
+    ...(shape.kind === "text" ? { textStroke: shape.textStroke ?? null, textSilhouette: Boolean(shape.textSilhouette), textStretch: Boolean(shape.textStretch), textVertical: Boolean(shape.textVertical), textTwoLines: Boolean(shape.textTwoLines), textPlate: Boolean(shape.textPlate), textSpacing: shape.textSpacing ?? 0, textKerning: Boolean(shape.textKerning), textLetterWidth: shape.textLetterWidth ?? 100, textFullCircle: Boolean(shape.textFullCircle), textEdge: shape.textEdge ?? null } : {}),
     // A name tag's key ring hole (#215), on the layers it goes through; the bottom one carries the ear.
     ...(shape.kind === "text" && shape.textKeyring ? { textKeyring: shape.textKeyring } : {}),
     // The text on a tag's back, and the part that fills it with a colour.
@@ -303,11 +303,13 @@ export function mcpGridfinityLabelFont(value: unknown) {
 /** The transition's values as the body shows them, under the names a command sets them by. */
 function mcpLoftSettings(shape: WorkplaneShape): Record<string, string | number> {
   const m = loftMeasures(shape);
+  const { bottomLip, topLip } = loftEffectiveLips(m, shape.height);
   return {
     loftBottomOutline: m.bottomOutline, loftTopOutline: m.topOutline,
     loftBottomWidth: m.bottomWidth, loftBottomDepth: m.bottomDepth, loftTopWidth: m.topWidth, loftTopDepth: m.topDepth,
     loftBottomCorner: m.bottomCorner, loftTopCorner: m.topCorner, loftBottomSides: m.bottomSides, loftTopSides: m.topSides,
     loftOffsetX: m.offsetX, loftOffsetZ: m.offsetZ, loftWall: m.wall, loftTopWall: m.topWall,
+    loftBottomLip: bottomLip, loftTopLip: topLip,
     loftTwist: m.twist, loftTiltX: m.tiltX, loftTiltZ: m.tiltZ, loftSmooth: m.smooth, loftSegments: m.segments,
     // Sections between the ends (#1034) go out as JSON text, as the flat answer has no lists; it is taken back as such.
     ...(m.middles.length ? { loftSections: JSON.stringify(m.middles), loftThrough: m.through } : {}),

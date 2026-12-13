@@ -27,6 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const GRAPHITE = '[data-theme="dark"][data-palette="graphite"]';
+const SILVER = '[data-theme="light"][data-palette="silver"]';
 const DARK_PREFIX = 'html[data-theme="dark"]';
 const LIGHT_PREFIX = 'html[data-theme="light"]';
 const COLOR_PATTERN = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|rgba?\([^)]*\)/g;
@@ -67,22 +68,36 @@ export function graphiteGrey(r, g, b) {
   return [value, value, value];
 }
 
+/**
+ * Silver's version: the same, except that a dark, only moderately saturated brown (the ink of the light theme's
+ * icons and text, rgb(90, 57, 23) and its kin) turns grey too; on a light ground it read as brown, not as an
+ * accent. Dark oranges with strong saturation (the accent text, rgb(138, 74, 0)) stay.
+ */
+export function silverGrey(r, g, b) {
+  const { h, s, l } = toHsl(r, g, b);
+  if (s >= 0.02 && h >= 10 && h <= 60 && l < 0.3 && s < 0.75) {
+    const value = Math.round(l * 255);
+    return [value, value, value];
+  }
+  return graphiteGrey(r, g, b);
+}
+
 function hex(value) {
   return value.toString(16).padStart(2, "0");
 }
 
-export function graphiteColors(value) {
+export function graphiteColors(value, toGrey = graphiteGrey) {
   return value.replace(COLOR_PATTERN, (match) => {
     if (match.startsWith("#")) {
       let digits = match.slice(1);
       if (digits.length <= 4) digits = [...digits].map((digit) => digit + digit).join("");
       const [r, g, b] = [0, 2, 4].map((index) => parseInt(digits.slice(index, index + 2), 16));
-      const grey = graphiteGrey(r, g, b);
+      const grey = toGrey(r, g, b);
       return grey ? `#${grey.map(hex).join("")}${digits.slice(6, 8)}` : match;
     }
     const parts = match.slice(match.indexOf("(") + 1, -1).split(",").map((part) => part.trim());
     if (parts.length < 3 || parts.slice(0, 3).some((part) => !/^[0-9.]+$/.test(part))) return match;
-    const grey = graphiteGrey(Number(parts[0]), Number(parts[1]), Number(parts[2]));
+    const grey = toGrey(Number(parts[0]), Number(parts[1]), Number(parts[2]));
     if (!grey) return match;
     return parts.length === 4 ? `rgba(${grey.join(", ")}, ${parts[3]})` : `rgb(${grey.join(", ")})`;
   });
@@ -96,6 +111,16 @@ export function graphiteSelector(selector) {
   const root = /^(:root|html)(?=$|[\s.#[:>+~])/.exec(selector);
   if (root) return `${root[1]}:where(${GRAPHITE})${selector.slice(root[1].length)}`;
   return `:where(html${GRAPHITE}) ${selector}`;
+}
+
+/** The same selector, matching only in Silver (neutral light), with unchanged specificity. */
+export function silverSelector(selector) {
+  if (selector.startsWith(LIGHT_PREFIX)) {
+    return `${LIGHT_PREFIX}:where([data-palette="silver"])${selector.slice(LIGHT_PREFIX.length)}`;
+  }
+  const root = /^(:root|html)(?=$|[\s.#[:>+~])/.exec(selector);
+  if (root) return `${root[1]}:where(${SILVER})${selector.slice(root[1].length)}`;
+  return `:where(html${SILVER}) ${selector}`;
 }
 
 function stripComments(text) {
@@ -177,16 +202,16 @@ function oneLine(text) {
  * The repeated rules, written without the indents and line breaks of a hand-kept sheet: only the browser reads the
  * file, and every rule repeats a long selector (Antigravity).
  */
-function transform(css) {
+function transform(css, excludedPrefix = LIGHT_PREFIX, rewriteSelector = graphiteSelector, toGrey = graphiteGrey) {
   const out = [];
   for (const [prelude, body] of blocks(css)) {
     if (prelude.startsWith("@media") || prelude.startsWith("@supports")) {
-      const inner = transform(body);
+      const inner = transform(body, excludedPrefix, rewriteSelector, toGrey);
       if (inner.length) out.push(`${oneLine(prelude)}{${inner.join("")}}`);
       continue;
     }
     if (prelude.startsWith("@")) continue;
-    const selectors = splitSelectors(prelude).filter((selector) => !selector.startsWith(LIGHT_PREFIX));
+    const selectors = splitSelectors(prelude).filter((selector) => !selector.startsWith(excludedPrefix));
     if (!selectors.length) continue;
     const kept = declarations(body).filter(([property, value]) => {
       COLOR_PATTERN.lastIndex = 0;
@@ -194,8 +219,8 @@ function transform(css) {
     });
     if (!kept.length) continue;
     out.push(
-      `${selectors.map((selector) => graphiteSelector(oneLine(selector))).join(",")}{`
-      + kept.map(([property, value]) => `${property}:${oneLine(graphiteColors(value))}`).join(";")
+      `${selectors.map((selector) => rewriteSelector(oneLine(selector))).join(",")}{`
+      + kept.map(([property, value]) => `${property}:${oneLine(graphiteColors(value, toGrey))}`).join(";")
       + "}",
     );
   }
@@ -203,11 +228,12 @@ function transform(css) {
 }
 
 /*
- * Deliberate differences from the dark theme, after the repeated rules: the
+ * Deliberate differences from the dark/light themes, after the repeated rules: the
  * tool group tiles lose their faint group tint (on grey it read as brown under
  * the orange groups); the coloured group borders stay.
  */
 const EXTRAS = `:where(html${GRAPHITE}) .toolbar-section-tools,:where(html${GRAPHITE}) .toolbar-section .action-buttons{background:var(--toolbar-tile)}`;
+const SILVER_EXTRAS = `:where(html${SILVER}) .toolbar-section-tools,:where(html${SILVER}) .toolbar-section .action-buttons{background:var(--toolbar-tile)}`;
 
 export function graphiteThemeCss(sourceCss) {
   return [
@@ -216,15 +242,29 @@ export function graphiteThemeCss(sourceCss) {
     " * sheets split off from it on every dev start, build and export - do not",
     " * edit by hand; it is not kept in Git.",
     " */",
-    transform(sourceCss).join("\n"),
+    transform(sourceCss, LIGHT_PREFIX, graphiteSelector).join("\n"),
     EXTRAS,
     "",
   ].join("\n");
 }
 
+export function silverThemeCss(sourceCss) {
+  return [
+    "/*",
+    " * Generated by scripts/generate-graphite-theme.mjs from globals.css and the",
+    " * sheets split off from it on every dev start, build and export - do not",
+    " * edit by hand; it is not kept in Git.",
+    " */",
+    transform(sourceCss, DARK_PREFIX, silverSelector, silverGrey).join("\n"),
+    SILVER_EXTRAS,
+    "",
+  ].join("\n");
+}
+
 /** The style sheets the app loads, in the order layout.tsx imports them. */
-export const GRAPHITE_SOURCES = ["apps/web/src/app/globals.css", "apps/web/src/app/dashboard.css", "apps/web/src/app/historyView.css", "apps/web/src/app/notes.css", "apps/web/src/app/tape.css", "apps/web/src/app/myShapes.css", "apps/web/src/app/shapeLibrary.css", "apps/web/src/app/attachments.css", "apps/web/src/app/viewCube.css", "apps/web/src/app/secondView.css", "apps/web/src/app/viewScrollbars.css", "apps/web/src/app/shortcuts.css", "apps/web/src/app/ribbonButtons.css", "apps/web/src/app/sketchImage.css", "apps/web/src/app/sketchLock.css", "apps/web/src/app/dashboardSelect.css", "apps/web/src/app/focusMode.css", "apps/web/src/app/fileBackups.css"];
+export const GRAPHITE_SOURCES = ["apps/web/src/app/globals.css", "apps/web/src/app/dashboard.css", "apps/web/src/app/historyView.css", "apps/web/src/app/notes.css", "apps/web/src/app/tape.css", "apps/web/src/app/myShapes.css", "apps/web/src/app/shapeLibrary.css", "apps/web/src/app/attachments.css", "apps/web/src/app/viewCube.css", "apps/web/src/app/secondView.css", "apps/web/src/app/viewScrollbars.css", "apps/web/src/app/shortcuts.css", "apps/web/src/app/ribbonButtons.css", "apps/web/src/app/sketchImage.css", "apps/web/src/app/sketchLock.css", "apps/web/src/app/dashboardSelect.css", "apps/web/src/app/focusMode.css", "apps/web/src/app/fileBackups.css", "apps/web/src/app/drawingDimensions.css"];
 export const GRAPHITE_TARGET = "apps/web/public/assets/theme/graphite-theme.css";
+export const SILVER_TARGET = "apps/web/public/assets/theme/silver-theme.css";
 
 /** The app's style sheets as one text, in the order they apply. */
 export function readGraphiteSources(root) {
@@ -233,8 +273,10 @@ export function readGraphiteSources(root) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const css = graphiteThemeCss(readGraphiteSources(root));
+  const sources = readGraphiteSources(root);
   mkdirSync(path.dirname(path.join(root, GRAPHITE_TARGET)), { recursive: true });
-  writeFileSync(path.join(root, GRAPHITE_TARGET), css);
+  writeFileSync(path.join(root, GRAPHITE_TARGET), graphiteThemeCss(sources));
   console.log(`Wrote ${GRAPHITE_TARGET}`);
+  writeFileSync(path.join(root, SILVER_TARGET), silverThemeCss(sources));
+  console.log(`Wrote ${SILVER_TARGET}`);
 }

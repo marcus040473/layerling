@@ -283,6 +283,21 @@ export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<Wo
   };
 }
 
+/**
+ * `patchKeepingWorldCenter` for a change of an unknown kind: only when it changes the body's extent, and not when it moves
+ * the body itself. Null when the patch is to go on as it is.
+ */
+export function patchKeepingWorldCenterWhenResized(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> | null {
+  if ("x" in patch || "z" in patch || "elevation" in patch) return null;
+  // Twist and lean swing the sketch body round its own axis and base: they are not a size (Antigravity, round 2).
+  if ("extrudeTwist" in patch || "extrudeTopOffsetX" in patch || "extrudeTopOffsetZ" in patch || "rotationPivot" in patch) return null;
+  const startFrame = selectionFrameForShapes([shape], [shape.id]);
+  const draftFrame = selectionFrameForShapes([builtDraft(shape, patch)], [shape.id]);
+  if (!startFrame || !draftFrame) return null;
+  const grew = Math.abs(startFrame.width - draftFrame.width) > 1e-6 || Math.abs(startFrame.depth - draftFrame.depth) > 1e-6 || Math.abs(startFrame.height - draftFrame.height) > 1e-6;
+  return grew ? patchKeepingWorldCenter(shape, patch) : null;
+}
+
 /** Round bodies whose width and depth are a diameter round their own axis. */
 const AXIS_ROUND_KINDS = new Set<string>(["cylinder", "tube", "cone", "ellipse"]);
 
@@ -502,7 +517,9 @@ function resizeShapeFromFrameHandleBox(
   let uniformScale = 1;
   if (shiftKey && signs.x && signs.z) {
     const scale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
-    const limitedScale = clamp(scale, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(width, depth)), maxSize / Math.max(width, depth));
+    const minScale = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(width, depth));
+    const maxScale = maxSize / Math.max(MIN_SHAPE_SIZE, width, depth);
+    const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
     nextWidth = snapDimension(width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
     nextDepth = snapDimension(depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
     uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
@@ -921,7 +938,9 @@ export function resizeSelectionFromHandle(
   let uniformScale = 1;
   if (shiftKey && signs.x && signs.z) {
     const scale = proportionalResizeScale(frame.width, frame.depth, nextX.size, nextZ.size);
-    const limitedScale = clamp(scale, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(frame.width, frame.depth)), maxSize / Math.max(frame.width, frame.depth));
+    const minScale = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(frame.width, frame.depth));
+    const maxScale = maxSize / Math.max(MIN_SHAPE_SIZE, frame.width, frame.depth);
+    const limitedScale = clamp(scale, Math.min(minScale, maxScale), maxScale);
     const width = snapDimension(frame.width * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
     const depth = snapDimension(frame.depth * limitedScale, step, MIN_SHAPE_SIZE, maxSize);
     // Past the opposite corner both sides cross together.
@@ -1038,7 +1057,7 @@ export function snapResizeSides(
     const current = side.frameAxis === "x" ? frame.width : frame.depth;
     const delta = pull ? pull.dot(axisVector) : 0;
     const rawSize = current + sign * delta * factor;
-    const hit = rawSize > 0
+    const hit = sign !== 0 && rawSize > 0
       ? snapResizeEdge({ anchor: anchorPoint[side.worldAxis], direction: side.worldDirection, size: rawSize, symmetric: altKey }, side.targets, threshold, MIN_SHAPE_SIZE)
       : null;
     // On a corner the other side's guide reaches over this side where the resize lands it: on the grid unless it snapped,

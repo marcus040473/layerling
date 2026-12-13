@@ -69,7 +69,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 在设计上放置注释 | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | 显示或隐藏注释和参考点 | [[Shift]]+[[N]] |
 
-有些按钮只在能用的地方出现：触摸屏上那两个手指按钮、电脑上的第二视图，以及工作平面位于面上时它的眼睛和箭头。打开 {{ui:workspace.measureBar}} 后，卷尺、直角尺、量角器和剖面视图会放在单独的一栏中。
+有些按钮只在能用的地方出现：触摸屏上那两个手指按钮、电脑上的第二视图，以及工作平面位于面上时它的眼睛和箭头。打开 {{ui:workspace.measureBar}} 后，卷尺、直角尺和量角器会放在单独的一栏中（剖面视图只有在视图栏隐藏时才会移到那里）。
 
 详细说明：
 
@@ -94,7 +94,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 ### 细节级别
 
-视图栏中的{{ui:detail.title}}会打开一个滑块，用于设置模型周围显示多少内容，从{{ui:detail.level5}}到{{ui:detail.level1}}。{{ui:detail.level4}}不显示备注和平台标签；{{ui:detail.level3}}还不显示参考点以及移动时和到原点的距离；{{ui:detail.level2}}还不显示所选对象的尺寸、吸附参考线和坐标轴箭头；{{ui:detail.level1}}还不显示网格。
+视图栏中的{{ui:detail.title}}会打开一个滑块，用于设置模型周围显示多少内容，从{{ui:detail.level5}}到{{ui:detail.level1}}。{{ui:detail.level4}}不显示备注和平台标签；{{ui:detail.level3}}还不显示参考点、移动时和到原点的距离以及离平台的高度；{{ui:detail.level2}}还不显示所选对象的尺寸、吸附参考线和坐标轴箭头；{{ui:detail.level1}}还不显示网格。{{ui:detail.distances}}包括移动时的距离、到原点的距离和离平台的高度，而{{ui:detail.dimensions}}包括所选对象的尺寸框（宽、深、高）和角度。
 
 滑块下方每一项都有自己的开关；更改其中一个后，级别名称变为{{ui:detail.own}}。{{ui:detail.handles}}，即所选对象处的方块和箭头，在每个级别都保留，直到在此关闭。在设置中关闭的内容在每个级别都保持关闭。按住 [[V]] 可暂时显示全部，包括用 [[Q]] 和 [[Shift+Q]] 隐藏的内容。此时点击的输入框在松开后仍保持打开。仅视图会改变：吸附和测量继续有效，卷尺的测量始终显示，设计和导出都不会改变。草图有自己的滑块，用于备注、其他部件的边、尺寸和网格，此浏览器会记住两者。
 
@@ -131,7 +131,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 2. 把鼠标移到实体的某个面上。该面会亮起。
 3. 点击一下就把工作平面放在那里。此后添加的所有东西都位于该面上。
 
-如果改为点击空白的平台，工作平面会平放在你点击的位置，并吸附到网格上。新形状和完成的草图（包括旋转生成的）会出现在那里，而不是平台中央。工作平面这样平放在平台上时，平台只显示轮廓：同一平面里的两个网格会造成闪烁的花纹。
+如果改为点击空白的平台，工作平面会恢复为常规状态：整个平台连同网格，原点在中央。点击时按住 [[Alt]]，工作平面会平放在你点击的位置，并吸附到网格上。新形状和完成的草图（包括旋转生成的）会出现在那里，而不是平台中央。工作平面这样平放在平台上时，平台只显示轮廓：同一平面里的两个网格会造成闪烁的花纹。
 
 在面上时，工作平面的原点否则会吸附到网格。点击靠近面角的位置，它就正好落在那个角上。靠近边时它落在边上，网格也与边对齐；这就是有意选择网格角度的方法。没有角或边时，平放的面上的网格与实体平行，所以在一个转过的长方体上，网格也会跟着转。
 
@@ -178,7 +178,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 外观：主题与视图立方体
 
-{{ui:workspace.theme}} 设定整个程序的配色：{{ui:workspace.themeSystem}} 跟随电脑，其余为 {{ui:workspace.themeLight}}、{{ui:workspace.themeDark}} 和 {{ui:workspace.themeGraphite}}。也可以在编辑器右上角更改。
+{{ui:workspace.theme}} 设定整个程序的配色：{{ui:workspace.themeSystem}} 跟随电脑，其余为 {{ui:workspace.themeLight}}、{{ui:workspace.themeSilver}}、{{ui:workspace.themeDark}} 和 {{ui:workspace.themeGraphite}}。也可以在编辑器右上角更改。
 
 {{ui:workspace.shapeColors}} 会把新形状的初始颜色（其类型的颜色，或你用 {{ui:inspector.saveDefaults}} 保存的颜色）显示在形状库的图片上。如果你更喜欢灰色图片，就把它关掉；浏览器会记住你的选择。
 
@@ -210,7 +210,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ![外观下的设置：浅色主题的背景色和工作平面颜色，以及所有实体边线的开关。](shot:settings-appearance)
 
-![深色配色方案下的编辑器。在右上角设置配色方案：跟随系统、浅色、深色或石墨。](shot:editor-dark)
+![深色配色方案下的编辑器。在右上角设置配色方案：跟随系统、浅色、银灰、深色或石墨。](shot:editor-dark)
 
 ### 外观：坐标轴箭头与边线
 
@@ -230,7 +230,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 外观：工作平面上的测量
 
-{{ui:workspace.showMoveDimensions}} 显示拖动时移动了多少，{{ui:workspace.showOriginDimensions}} 显示选中项到平台原点的距离，选中多个实体时也会显示。开启 {{ui:workspace.dimensionsAlwaysVisible}} 后，这些测量会一直可见，而不只在拖动时显示。选中转过的实体时，其角度会显示在工作平面上它的下方；{{ui:workspace.showRotationAngles}} 可关闭这一显示。更多内容见[测量与注释](chapter:measuring-and-notes)。
+{{ui:workspace.showMoveDimensions}} 显示拖动时移动了多少，{{ui:workspace.showOriginDimensions}} 显示选中项到平台原点的距离，选中多个实体时也会显示。开启 {{ui:workspace.dimensionsAlwaysVisible}} 后，这些测量以及不在平台上的实体离平台的高度会一直可见，而不只在拖动时显示。选中转过的实体时，其角度会显示在工作平面上它的下方；{{ui:workspace.showRotationAngles}} 可关闭这一显示。更多内容见[测量与注释](chapter:measuring-and-notes)。
 
 ### 操作：选择与移动
 

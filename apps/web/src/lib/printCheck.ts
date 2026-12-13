@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle, OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
+import { EdgeTable } from "@/lib/edgeTable";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
@@ -79,7 +80,7 @@ export function printCheckMinimumWall(nozzle: number) {
 
 export function normalizePrintCheckOptions(given: Partial<PrintCheckOptions> = {}): PrintCheckOptions {
   const [min, max] = PRINT_CHECK_NOZZLE_LIMITS;
-  const nozzle = typeof given.nozzle === "number" ? given.nozzle : Number(given.nozzle);
+  const nozzle = typeof given.nozzle === "number" ? given.nozzle : given.nozzle === null || (given.nozzle as unknown) === "" ? Number.NaN : Number(given.nozzle);
   return {
     nozzle: Number.isFinite(nozzle) ? Math.min(max, Math.max(min, nozzle)) : PRINT_CHECK_DEFAULT_NOZZLE_MM,
     overhangAngle: normalizeOverhangAngle(given.overhangAngle, DEFAULT_OVERHANG_ANGLE),
@@ -145,7 +146,6 @@ export function measureThinWalls(
   const minArea = options.minArea ?? PRINT_CHECK_MIN_THIN_AREA_MM2;
   const budget = options.rayBudget ?? PRINT_CHECK_RAY_BUDGET;
   const triangles = Math.floor(indices.length / 3);
-  const vertexCount = Math.floor(positions.length / 3);
   const empty: ThinWallMeasurement = { places: [], positions: [], rays: 0 };
   if (!triangles || !(minimumWall > 0)) return empty;
 
@@ -252,16 +252,19 @@ export function measureThinWalls(
     }
     return root;
   };
-  const byEdge = new Map<number, number>();
+  // The first thin triangle at each edge, in flat lists (EdgeTable): a Map keyed by both corners took a hundred
+  // megabytes and more where most of a large mesh is thin.
+  let thinTriangles = 0;
+  for (let tri = 0; tri < triangles; tri += 1) if (thinCount[tri]) thinTriangles += 1;
+  const edges = new EdgeTable(thinTriangles * 3);
+  const firstAt = new Int32Array(edges.capacity);
   for (let tri = 0; tri < triangles; tri += 1) {
     if (!thinCount[tri]) continue;
     parent[tri] = tri;
     for (let k = 0; k < 3; k += 1) {
-      const a = indices[tri * 3 + k], b = indices[tri * 3 + ((k + 1) % 3)];
-      const key = a < b ? a * vertexCount + b : b * vertexCount + a;
-      const other = byEdge.get(key);
-      if (other === undefined) byEdge.set(key, tri);
-      else parent[find(other)] = find(tri);
+      const slot = edges.slot(indices[tri * 3 + k], indices[tri * 3 + ((k + 1) % 3)]);
+      if (edges.added) firstAt[slot] = tri;
+      else parent[find(firstAt[slot])] = find(tri);
     }
   }
 
@@ -620,7 +623,8 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         const hitA = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
         const hitB = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
         const bvh = geometryOfPiece(i).boundsTree as MeshBVH;
-        if (bvh.closestPointToGeometry(geometryOfPiece(j), identity, hitA, hitB, 0, PRINT_CHECK_TOUCH_MM)) root[find(i)] = find(j);
+        const hit = bvh.closestPointToGeometry(geometryOfPiece(j), identity, hitA, hitB, PRINT_CHECK_TOUCH_MM, PRINT_CHECK_TOUCH_MM);
+        if (hit && hitA.distance <= PRINT_CHECK_TOUCH_MM) root[find(i)] = find(j);
       }
     }
     const standing = new Set(pieces.flatMap((piece, index) => (piece.onPlate ? [find(index)] : [])));

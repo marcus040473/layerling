@@ -138,6 +138,12 @@ export function validateCadProfile(profile: CadModifierProfilePart) {
       if (!alike) throw new Error("A section of the loft does not match its bottom");
       validateLoops({ ...profile, kind: "extrusion", loops: section.loops });
     });
+    if (profile.bottomLip !== undefined && (!Number.isFinite(profile.bottomLip) || profile.bottomLip < 0)) {
+      throw new Error("The loft's bottom lip is not valid");
+    }
+    if (profile.topLip !== undefined && (!Number.isFinite(profile.topLip) || profile.topLip < 0)) {
+      throw new Error("The loft's top lip is not valid");
+    }
   }
   validateLoops(profile);
 }
@@ -793,9 +799,137 @@ function throughLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tole
   return solids[0];
 }
 
+/**
+ * A loft with straight collars ("lips") at one or both ends (Discussion #2666): each lip is an exact prism
+ * of its end outline (the top lip carried with the top end's twist and tilt), fused with the transition solid;
+ * for a hollow loft, the opening is built the same way and cut away so both ends stay open.
+ */
+function loftSolidWithLips(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
+  const bottomLip = Math.max(0, profile.bottomLip ?? 0);
+  const topLip = Math.max(0, profile.topLip ?? 0);
+  const transProfile: CadModifierProfilePart = { ...profile, bottomLip: undefined, topLip: undefined };
+  const topLipMatrix = () => {
+    const twist = profile.twist ?? 0;
+    const tilt = profile.tilt ?? { x: 0, z: 0 };
+    if (Math.abs(twist) <= 1e-9 && Math.abs(tilt.x) <= 1e-9 && Math.abs(tilt.z) <= 1e-9) {
+      return [1, 0, 0, 0, 0, 1, 0, bottomLip + profile.height, 0, 0, 1, 0];
+    }
+    const center = profile.twistCenter ?? { x: 0, z: 0 };
+    const lean = profile.twistLean ?? { x: 0, z: 0 };
+    const angle = (twist * Math.PI) / 180;
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    const cx = center.x + lean.x;
+    const cz = center.z + lean.z;
+    const a = (tilt.x * Math.PI) / 180;
+    const b = (tilt.z * Math.PI) / 180;
+    const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
+    const r = [
+      [cb * cos - sb * sa * sin, -sb * ca, -cb * sin - sb * sa * cos],
+      [sb * cos + cb * sa * sin, cb * ca, -sb * sin + cb * sa * cos],
+      [ca * sin, -sa, ca * cos],
+    ];
+    return [
+      r[0][0], r[0][1], r[0][2], cx - r[0][0] * cx - r[0][2] * cz,
+      r[1][0], r[1][1], r[1][2], bottomLip + profile.height - r[1][0] * cx - r[1][2] * cz,
+      r[2][0], r[2][1], r[2][2], cz - r[2][0] * cx - r[2][2] * cz,
+    ];
+  };
+  const topMatrix = topLip > 1e-6 ? topLipMatrix() : null;
+  const solidForLoop = (index: number, isHole: boolean) => {
+    const made: ShapeHandle[] = [];
+    try {
+      const singleTrans: CadModifierProfilePart = {
+        ...transProfile,
+        loops: [transProfile.loops[index]],
+        topLoops: transProfile.topLoops ? [transProfile.topLoops[index]] : undefined,
+        through: transProfile.through ? transProfile.through.map((s) => ({ y: s.y, loops: [s.loops[index]] })) : undefined,
+      };
+      let trans = loftSolid(cad, singleTrans, tolerance);
+      if (bottomLip > 1e-6) {
+        made.push(trans);
+        trans = cad.transform(trans, [1, 0, 0, 0, 0, 1, 0, bottomLip, 0, 0, 1, 0]);
+      }
+      const parts: ShapeHandle[] = [];
+      if (bottomLip > 1e-6) {
+        const wire = loopWire(cad, profile.loops[index], tolerance);
+        made.push(wire);
+        const face = cad.makeFace(wire);
+        made.push(face);
+        const overshoot = isHole ? 0.1 : 0;
+        let lip = cad.extrude(face, 0, bottomLip + overshoot, 0);
+        if (overshoot > 0) {
+          made.push(lip);
+          lip = cad.transform(lip, [1, 0, 0, 0, 0, 1, 0, -overshoot, 0, 0, 1, 0]);
+        }
+        parts.push(lip);
+      }
+      parts.push(trans);
+      if (topLip > 1e-6 && topMatrix) {
+        const topLoop = (profile.topLoops ?? profile.loops)[index];
+        const wire = loopWire(cad, topLoop, tolerance);
+        made.push(wire);
+        const face = cad.makeFace(wire);
+        made.push(face);
+        const overshoot = isHole ? 0.1 : 0;
+        const rawLip = cad.extrude(face, 0, topLip + overshoot, 0);
+        made.push(rawLip);
+        parts.push(cad.transform(rawLip, topMatrix));
+      }
+      // Every piece is let go once fused, and all of them when the kernel refuses half-way (round 40).
+      made.push(...parts);
+      let fused = parts[0];
+      for (let k = 1; k < parts.length; k += 1) {
+        fused = cad.fuse(fused, parts[k]);
+        made.push(fused);
+      }
+      made.splice(made.lastIndexOf(fused), 1);
+      const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid");
+      if (solids[0] !== fused) made.push(fused, ...solids.slice(1));
+      if (solids.length !== 1) {
+        if (solids[0]) made.push(solids[0]);
+        throw new Error("A loft with straight lips did not become one solid");
+      }
+      if (cad.getVolume(solids[0]) < 0) {
+        made.push(solids[0]);
+        return cad.reverseShape(solids[0]);
+      }
+      return solids[0];
+    } finally {
+      made.forEach((handle) => cad.release(handle));
+    }
+  };
+  // The body so far is let go when the kernel refuses half-way; only the finished solid goes to the caller.
+  let solid: ShapeHandle | null = solidForLoop(0, false);
+  try {
+    for (let index = 1; index < profile.loops.length; index += 1) {
+      const hole = solidForLoop(index, true);
+      try {
+        const cut: ShapeHandle = cad.cut(solid, hole);
+        cad.release(solid);
+        solid = cut;
+      } finally {
+        cad.release(hole);
+      }
+    }
+    const whole: ShapeHandle = solid;
+    const solids = cad.isSolid(whole) ? [whole] : cad.getSubShapes(whole, "solid");
+    if (solids.length !== 1) {
+      solids.forEach((handle) => cad.release(handle));
+      throw new Error("The loft with straight lips and opening did not become one solid");
+    }
+    // The compound round the one solid is let go, as the single loops above do.
+    if (solids[0] !== whole) cad.release(whole);
+    solid = null;
+    return solids[0];
+  } finally {
+    if (solid !== null) cad.release(solid);
+  }
+}
+
 function loftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
   // A triangle is always flat.
   if (profile.apex) return flatLoftSolid(cad, profile, tolerance);
+  if ((profile.bottomLip ?? 0) > 1e-6 || (profile.topLip ?? 0) > 1e-6) return loftSolidWithLips(cad, profile, tolerance);
   const top = profile.topLoops ?? [];
   if ((profile.through?.length ?? 0) > 2) return throughLoftSolid(cad, profile, tolerance);
   if ((profile.sections?.length ?? 0) > 2) return sectionedLoftSolid(cad, profile, tolerance);

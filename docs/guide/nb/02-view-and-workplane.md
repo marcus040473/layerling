@@ -69,7 +69,7 @@ Langs venstre kant sitter en smal linje. Her er alle knappene ovenfra og ned på
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Plasserer et notat på designet | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Viser eller skjuler notater og referansepunkter | [[Shift]]+[[N]] |
 
-Enkelte knapper vises bare der de kan brukes: de to for fingre på berøringsskjerm, den ekstra visningen på datamaskin, og øyet og pilen for arbeidsplanet mens det ligger på en flate. Med {{ui:workspace.measureBar}} på står målebåndet, vinkelhaken, vinkelmåleren og snittvisningen i en egen linje i stedet.
+Enkelte knapper vises bare der de kan brukes: de to for fingre på berøringsskjerm, den ekstra visningen på datamaskin, og øyet og pilen for arbeidsplanet mens det ligger på en flate. Med {{ui:workspace.measureBar}} på står målebåndet, vinkelhaken og vinkelmåleren i en egen linje i stedet (snittvisningen flytter dit også bare når visningslinjen er skjult).
 
 Nærmere forklart:
 
@@ -94,7 +94,7 @@ Du kan også ta vare på fire egne visninger i hvert design. [[Shift]]+[[7]], [[
 
 ### Detaljnivå
 
-{{ui:detail.title}} i visningslinjen åpner en glidebryter for hvor mye som tegnes rundt modellen, fra {{ui:detail.level5}} til {{ui:detail.level1}}. {{ui:detail.level4}} utelater notatene og teksten på utskriftsplaten, {{ui:detail.level3}} utelater i tillegg referansepunkter samt avstander under flytting og til origo, {{ui:detail.level2}} utelater også målene ved utvalget, festehjelpelinjene og aksepilene, og {{ui:detail.level1}} utelater også rutenettet.
+{{ui:detail.title}} i visningslinjen åpner en glidebryter for hvor mye som tegnes rundt modellen, fra {{ui:detail.level5}} til {{ui:detail.level1}}. {{ui:detail.level4}} utelater notatene og teksten på utskriftsplaten, {{ui:detail.level3}} utelater i tillegg referansepunkter, avstander under flytting og til origo samt høyden over platen, {{ui:detail.level2}} utelater også målene ved utvalget, festehjelpelinjene og aksepilene, og {{ui:detail.level1}} utelater også rutenettet. {{ui:detail.distances}} dekker avstandene under flytting, til origo og høyden over platen, mens {{ui:detail.dimensions}} dekker størrelsesfeltene på utvalget (bredde, dybde, høyde) og vinklene.
 
 Under glidebryteren har hver av disse sin egen bryter; endrer du én, kalles nivået {{ui:detail.own}}. {{ui:detail.handles}}, firkantene og pilene på utvalget, blir værende på hvert nivå til du slår dem av her. Det du slår av i innstillingene, forblir av på alle nivåer. Holder du inne [[V]], vises alt et øyeblikk, også det [[Q]] og [[Shift+Q]] har skjult. Et felt du klikker i mens du holder tasten, blir værende åpent etter at du slipper. Bare visningen endres: festing og måling fungerer videre, et mål fra målebåndet blir alltid liggende, og verken designet eller en eksport endres. Skissen har sin egen glidebryter for notater, kantene på andre deler, mål og rutenett, og denne nettleseren husker begge.
 
@@ -131,7 +131,7 @@ Nye former retter seg etter arbeidsplanet. Til å begynne med er det grunnplaten
 2. Før musen over en flate på et legeme. Den lyser opp.
 3. Ett klikk legger arbeidsplanet der. Alt du legger til nå, legger seg på den flaten.
 
-Klikker du i stedet på den tomme platen, legger arbeidsplanet seg flatt på stedet du klikket på, i festerutenettet. Nye former og en ferdig skisse, også en rotert skisse, dukker da opp der i stedet for midt på platen. Mens arbeidsplanet ligger flatt på platen slik, viser platen bare omrisset sitt: to rutenett i samme plan ville gitt et flimrende mønster.
+Klikker du i stedet på den tomme platen, er arbeidsplanet det vanlige igjen: hele platen med rutenettet sitt, origo i midten. Holder du [[Alt]] nede mens du klikker, legger arbeidsplanet seg flatt på stedet du klikket på, i festerutenettet. Nye former og en ferdig skisse, også en rotert skisse, dukker da opp der i stedet for midt på platen. Mens arbeidsplanet ligger flatt på platen slik, viser platen bare omrisset sitt: to rutenett i samme plan ville gitt et flimrende mønster.
 
 På en flate fester origo til arbeidsplanet seg ellers til rutenettet. Klikk nær et hjørne på flaten, så legger det seg nøyaktig på det hjørnet. Nær en kant legger det seg på kanten, og rutenettet retter seg etter den; slik velger du vinkelen på rutenettet med hensikt. Uten et hjørne eller en kant løper rutenettet på en liggende flate parallelt med legemet, slik at det på en rotert boks dreies sammen med den.
 
@@ -178,7 +178,7 @@ Tannhjulet i tittellinjen ({{ui:editor.workspaceSettings}}) åpner innstillingen
 
 ### Utseende: tema og visningskube
 
-{{ui:workspace.theme}} setter fargetemaet for hele programmet: {{ui:workspace.themeSystem}} følger datamaskinen din, de andre er {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} og {{ui:workspace.themeGraphite}}. Du kan også endre det øverst til høyre i redigeringsvisningen.
+{{ui:workspace.theme}} setter fargetemaet for hele programmet: {{ui:workspace.themeSystem}} følger datamaskinen din, de andre er {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} og {{ui:workspace.themeGraphite}}. Du kan også endre det øverst til høyre i redigeringsvisningen.
 
 {{ui:workspace.shapeColors}} legger fargen en ny form starter med på bildene i formbiblioteket (fargen til typen, eller den du lagret med {{ui:inspector.saveDefaults}}). Slå den av hvis du foretrekker grå bilder; nettleseren husker valget.
 
@@ -210,7 +210,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 ![Innstillingene under Utseende: farger på bakgrunn og arbeidsplan for det lyse temaet, og bryteren for kantlinjer på alle legemer.](shot:settings-appearance)
 
-![Redigeringsvisningen i det mørke fargetemaet. Du velger fargetema øverst til høyre: System, Lyst, Mørkt eller Grafitt.](shot:editor-dark)
+![Redigeringsvisningen i det mørke fargetemaet. Du velger fargetema øverst til høyre: System, Lyst, Sølv, Mørkt eller Grafitt.](shot:editor-dark)
 
 ### Utseende: aksepiler og kantlinjer
 
@@ -230,7 +230,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 ### Utseende: mål på arbeidsplanet
 
-{{ui:workspace.showMoveDimensions}} viser hvor mye du flytter mens du drar eller bruker piltastene, og {{ui:workspace.showOriginDimensions}} viser avstandene fra utvalget til origo på platen, også når flere legemer er valgt. Med {{ui:workspace.dimensionsAlwaysVisible}} forblir disse målene synlige hele tiden, og ikke bare mens du drar. Mens et rotert legeme er valgt, vises vinklene under det på arbeidsplanet; {{ui:workspace.showRotationAngles}} slår dette av. Mer i [Måling og notater](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} viser hvor mye du flytter mens du drar eller bruker piltastene, og {{ui:workspace.showOriginDimensions}} viser avstandene fra utvalget til origo på platen, også når flere legemer er valgt. Med {{ui:workspace.dimensionsAlwaysVisible}} forblir disse målene – og høyden over platen når et legeme ikke står på den – synlige hele tiden, og ikke bare mens du drar. Mens et rotert legeme er valgt, vises vinklene under det på arbeidsplanet; {{ui:workspace.showRotationAngles}} slår dette av. Mer i [Måling og notater](chapter:measuring-and-notes).
 
 ### Kontroller: valg og flytting
 

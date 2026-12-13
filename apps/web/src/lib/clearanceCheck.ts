@@ -90,7 +90,7 @@ export type ClearanceResult = {
 
 export function normalizeClearanceOptions(given: Partial<ClearanceOptions> = {}): ClearanceOptions {
   const number = (value: unknown, fallback: number, [min, max]: [number, number]) => {
-    const parsed = typeof value === "number" ? value : Number(value);
+    const parsed = typeof value === "number" ? value : value === null || value === "" ? Number.NaN : Number(value);
     return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
   };
   return {
@@ -323,7 +323,8 @@ function pointInsideSolid(solid: ManifoldSolid, point: readonly [number, number,
  */
 export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid[] {
   const components = solid.decompose();
-  created.push(...components);
+  // One by one: a scan in hundreds of thousands of pieces is past what a spread call takes as arguments.
+  for (const component of components) created.push(component);
   // Skins thinner than a micrometre in an imported mesh are no parts (#2510): checked against the body they hung the page.
   const pieces = components.filter(hasThickness);
   const bodies = pieces.filter((component) => component.volume() > 0);
@@ -444,8 +445,8 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           const hitA = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
           const hitB = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
           const bvh = partGeometry(a).boundsTree as MeshBVH;
-          const found = bvh.closestPointToGeometry(partGeometry(b), identity, hitA, hitB, 0, options.searchLength);
-          if (!found && volume <= 0) {
+          const found = bvh.closestPointToGeometry(partGeometry(b), identity, hitA, hitB, 1e-9, options.searchLength);
+          if ((!found || hitA.distance > options.searchLength) && volume <= 0) {
             result.clearCount += 1;
             continue;
           }

@@ -937,6 +937,14 @@ export function roundWave(teeth: number, tipRadius: number, rootRadius: number, 
  * backlash, so round gears with the same module mesh. Forgiving to print small, and a smooth grip
  * on a knob.
  */
+/** The root radius of a round-tooth gear, without solving the arc wave. */
+function roundGearRootRadius(width: number, depth: number, options: Pick<WorkplaneShape, "teeth">) {
+  const teeth = normalizeGearTeeth(options.teeth);
+  const module = involuteGearModule(width, depth, teeth, "round");
+  const pitchRadius = (module * teeth) / 2;
+  return Math.max(pitchRadius * 0.2, pitchRadius - ROUND_GEAR_DEDENDUM * module);
+}
+
 export function roundGearMeasures(width: number, depth: number, options: Pick<WorkplaneShape, "teeth" | "gearBacklash">): RoundGearMeasures {
   const teeth = normalizeGearTeeth(options.teeth);
   const module = involuteGearModule(width, depth, teeth, "round");
@@ -1811,7 +1819,7 @@ function gearRootRadius(width: number, depth: number, toothSize?: number, profil
   }
   const outerRadius = Math.max(0.005, Math.min(width, depth) / 2);
   if (normalizeGearProfile(profile?.gearProfile) === "round") {
-    return roundGearMeasures(Math.max(0.01, width), Math.max(0.01, depth), profile ?? {}).rootRadius;
+    return roundGearRootRadius(Math.max(0.01, width), Math.max(0.01, depth), profile ?? {});
   }
   if (normalizeGearProfile(profile?.gearProfile) === "involute") {
     return involuteGearMeasures(Math.max(0.01, width), Math.max(0.01, depth), profile ?? {}).rootRadius;
@@ -1829,7 +1837,7 @@ export function gearCenterHoleLimits(width: number, depth: number, toothSize?: n
   // largest hole the field took came out through it, and the gear was no closed body. The limit lies just inside
   // that foot and not at three quarters of it, as on a straight gear, so that no hole that worked gets smaller.
   const share = normalizeGearType(profile?.gearType) === "bevel" ? Math.min(1.5, 2 * BEVEL_GEAR_TOP_SCALE * BEVEL_GEAR_HOLE_SHARE) : 1.5;
-  const max = Math.max(0.01, rootRadius * share);
+  const max = Math.max(0, rootRadius * share);
   return { min: 0, max };
 }
 

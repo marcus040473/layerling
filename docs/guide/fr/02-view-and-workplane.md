@@ -65,7 +65,7 @@ Sur le bord gauche se trouve une barre étroite. Tous ses boutons, de haut en ba
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Place une note sur le modèle | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Affiche ou masque les notes et les points de référence | [[Shift]]+[[N]] |
 
-Certains boutons n'apparaissent que là où ils servent : les deux pour les doigts sur un écran tactile, la deuxième vue sur un ordinateur, et l'œil et la flèche du plan de travail tant qu'il est posé sur une face. Avec {{ui:workspace.measureBar}} activé, le mètre ruban, l'équerre, le rapporteur et la vue en coupe sont dans une barre à part.
+Certains boutons n'apparaissent que là où ils servent : les deux pour les doigts sur un écran tactile, la deuxième vue sur un ordinateur, et l'œil et la flèche du plan de travail tant qu'il est posé sur une face. Avec {{ui:workspace.measureBar}} activé, le mètre ruban, l'équerre et le rapporteur sont dans une barre à part (la vue en coupe n'y passe aussi que lorsque la barre de vue est masquée).
 
 Plus en détail :
 
@@ -90,7 +90,7 @@ Vous pouvez aussi garder quatre vues à vous dans chaque design. [[Shift]]+[[7]]
 
 ### Niveau de détail
 
-{{ui:detail.title}}, dans la barre de vue, ouvre un curseur qui règle ce qui est dessiné autour de votre modèle, de {{ui:detail.level5}} à {{ui:detail.level1}}. {{ui:detail.level4}} retire les remarques et les étiquettes de la plaque, {{ui:detail.level3}} aussi les points de référence et les distances lors d'un déplacement et jusqu'à l'origine, {{ui:detail.level2}} aussi les cotes de la sélection, les lignes d'accrochage et les flèches d'axe, et {{ui:detail.level1}} aussi la grille.
+{{ui:detail.title}}, dans la barre de vue, ouvre un curseur qui règle ce qui est dessiné autour de votre modèle, de {{ui:detail.level5}} à {{ui:detail.level1}}. {{ui:detail.level4}} retire les remarques et les étiquettes de la plaque, {{ui:detail.level3}} aussi les points de référence, les distances lors d'un déplacement et jusqu'à l'origine ainsi que la hauteur au-dessus du plateau, {{ui:detail.level2}} aussi les cotes de la sélection, les lignes d'accrochage et les flèches d'axe, et {{ui:detail.level1}} aussi la grille. {{ui:detail.distances}} regroupe les distances lors d'un déplacement, jusqu'à l'origine et la hauteur au-dessus du plateau, tandis que {{ui:detail.dimensions}} regroupe les cotes de la sélection (largeur, profondeur, hauteur) et les angles.
 
 Sous le curseur, chacun de ces éléments a son propre interrupteur ; si vous en changez un, le niveau s'appelle {{ui:detail.own}}. {{ui:detail.handles}}, les carrés et flèches de la sélection, restent à tous les niveaux jusqu'à ce que vous les désactiviez ici. Ce que vous désactivez dans les réglages le reste à tous les niveaux. Maintenir [[V]] montre tout un instant, même ce que [[Q]] et [[Shift+Q]] ont masqué. Un champ sur lequel vous cliquez entre-temps reste ouvert quand vous relâchez. Seul l'affichage change : l'accrochage et la mesure continuent, les mesures du mètre ruban restent toujours visibles, et ni le projet ni un export ne changent. L'esquisse a son propre curseur, pour les remarques, les arêtes des autres pièces, les cotes et la grille, et ce navigateur retient les deux.
 
@@ -129,7 +129,7 @@ Les nouvelles formes s'alignent sur le plan de travail. Au début, c'est la plaq
 2. Déplacez la souris sur une face d'un corps. Il s'allume.
 3. Un clic y place le plan de travail. Tout ce que vous ajoutez repose désormais sur ce visage.
 
-Cliquez plutôt sur la plaque vide et le plan de travail repose à plat à l'endroit sur lequel vous avez cliqué, sur la grille d'accrochage. De nouvelles formes et une esquisse terminée, également tournée, apparaissent alors là plutôt qu'au milieu de la planche. Alors que le plan de travail repose ainsi à plat sur la plaque, la plaque ne montre que son contour : deux grilles dans le même plan formeraient un motif scintillant.
+Cliquez plutôt sur la plaque vide et le plan de travail redevient le plan normal : toute la plaque avec sa grille, l'origine au milieu. Maintenez [[Alt]] enfoncé en cliquant et le plan de travail repose à plat à l'endroit sur lequel vous avez cliqué, sur la grille d'accrochage. De nouvelles formes et une esquisse terminée, également tournée, apparaissent alors là plutôt qu'au milieu de la planche. Alors que le plan de travail repose ainsi à plat sur la plaque, la plaque ne montre que son contour : deux grilles dans le même plan formeraient un motif scintillant.
 
 Sur une face, l'origine du plan de travail s'accroche autrement à la grille. Cliquez près d’un coin du visage et il se place exactement sur ce coin. Près d'un bord, il repose sur le bord et la grille s'aligne avec lui ; c’est ainsi que l’on choisit volontairement l’angle de la grille. Sans coin ni bord, la grille sur une face couchée est parallèle au corps, donc sur une boîte tournée, elle est tournée avec lui.
 
@@ -176,7 +176,7 @@ La roue dentée dans la ligne du titre ({{ui:editor.workspaceSettings}}) ouvre l
 
 ### Apparence : thème et cube de vue
 
-{{ui:workspace.theme}} définit la palette de couleurs de tout le programme : {{ui:workspace.themeSystem}} suit votre ordinateur, les autres sont {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} et {{ui:workspace.themeGraphite}}. Vous pouvez aussi la changer en haut à droite de l'éditeur.
+{{ui:workspace.theme}} définit la palette de couleurs de tout le programme : {{ui:workspace.themeSystem}} suit votre ordinateur, les autres sont {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} et {{ui:workspace.themeGraphite}}. Vous pouvez aussi la changer en haut à droite de l'éditeur.
 
 {{ui:workspace.shapeColors}} met la couleur avec laquelle commence une nouvelle forme sur les images de la bibliothèque de formes (la couleur de son type, ou celle que vous avez enregistrée avec {{ui:inspector.saveDefaults}}). Désactivez-le si vous préférez des images grises ; votre navigateur se souvient du choix.
 
@@ -208,7 +208,7 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 ![Les paramètres sous Apparence : couleurs d'arrière-plan et du plan de travail pour le thème de lumière et le commutateur pour les lignes de bord sur tous les corps.](shot:settings-appearance)
 
-![L'éditeur dans la palette de couleurs sombres. Vous définissez la palette de couleurs en haut à droite : Système, Clair, Foncé ou Graphite.](shot:editor-dark)
+![L'éditeur dans la palette de couleurs sombres. Vous définissez la palette de couleurs en haut à droite : Système, Clair, Argent, Foncé ou Graphite.](shot:editor-dark)
 
 ### Apparence : flèches d'axes et lignes de bord
 
@@ -228,7 +228,7 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 ### Apparence : mesures sur le plan de travail
 
-{{ui:workspace.showMoveDimensions}} montre de combien vous déplacez pendant le glissement, {{ui:workspace.showOriginDimensions}} les distances de la sélection à l'origine du plateau, aussi avec plusieurs corps sélectionnés. Avec {{ui:workspace.dimensionsAlwaysVisible}}, ces mesures restent visibles en permanence, et pas seulement pendant le glissement. Tant qu'un corps tourné est sélectionné, ses angles s'affichent sous lui sur le plan de travail ; {{ui:workspace.showRotationAngles}} désactive cela. Plus dans [Mesurer et annoter](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} montre de combien vous déplacez pendant le glissement, {{ui:workspace.showOriginDimensions}} les distances de la sélection à l'origine du plateau, aussi avec plusieurs corps sélectionnés. Avec {{ui:workspace.dimensionsAlwaysVisible}}, ces mesures — ainsi que la hauteur au-dessus du plateau lorsqu'un corps ne repose pas dessus — restent visibles en permanence, et pas seulement pendant le glissement. Tant qu'un corps tourné est sélectionné, ses angles s'affichent sous lui sur le plan de travail ; {{ui:workspace.showRotationAngles}} désactive cela. Plus dans [Mesurer et annoter](chapter:measuring-and-notes).
 
 ### Commandes : sélectionner et déplacer
 

@@ -23,7 +23,7 @@ Met veel onderdelen raak je in de weergave makkelijk het overzicht kwijt. De obj
 
 ![De objectlijst: de groep "Groep" met twee onderdelen en een bol ernaast. Een mappictogram opent de groep.](shot:object-list)
 
-- Een klik op een regel selecteert de vorm, ook onderdelen binnen een groep. Net als in een bestandsbeheerder voegt [[Ctrl]] ([[Cmd]] op een Mac) een regel toe of haalt hem weer weg, en selecteert [[Shift]] alle regels van de laatst aangeklikte tot deze, in de volgorde van de lijst; [[Ctrl]]+[[Shift]] voegt ze aan de selectie toe. In de weergave voegt juist [[Shift]] toe en haalt weg. De pijltjes klappen groepen open en dicht.
+- Een klik op een regel selecteert de vorm, ook onderdelen binnen een groep. Net als in een bestandsbeheerder voegt [[Ctrl]] ([[Cmd]] op een Mac) een regel toe of haalt hem weer weg, en selecteert [[Shift]] alle regels van de laatst aangeklikte tot deze, in de volgorde van de lijst; [[Ctrl]]+[[Shift]] voegt ze aan de selectie toe. In de weergave voegt juist [[Shift]] toe en haalt weg. De pijltjes klappen groepen open en dicht. Wanneer je een vorm in de weergave selecteert, scrolt de lijst ernaartoe als deze buiten beeld ligt.
 - De letter achter de naam laat zien of een onderdeel {{ui:outliner.solid}} of {{ui:outliner.hole}} is: het is de eerste letter van het woord, en met de muis erboven verschijnt het hele woord.
 - Onder de naam staat wat voor vorm het is. Een lichaam dat geen eenvoudige vorm meer is (afgerond, uitgehold of geïmporteerd), toont {{ui:shape.exactBody}} als de STEP-export het exact schrijft, en {{ui:shape.mesh}} als het alleen uit driehoeken bestaat en als STL meegaat. Een versmalling, helling of draaiing die pas na het afronden of uithollen komt, buigt alleen de mesh; dan staat er {{ui:shape.mesh}}.
 - Hangslot en oog vergrendelen en verbergen afzonderlijke onderdelen.
@@ -70,6 +70,14 @@ Een vorm die schuin staat, zeg 45° gedraaid, wordt uitgelijnd op het kader erom
 
 De toets is [[L]]. [[Esc]] annuleert.
 
+Houd [[Ctrl]] ingedrukt en klik op een zijpunt (links, rechts, voor, achter, boven of onder) om het midden van elke verplaatste vorm op die zijde van de referentie te zetten in plaats van dezelfde zijden gelijk te leggen — bijvoorbeeld een cilinder midden op de rechterrand van een blok zodat hij half uitsteekt. Zolang [[Ctrl]] is ingedrukt worden de zijpunten ringen met een punt erin en toont aanwijzen het voorbeeld; het middelpunt blijft zoals gewoonlijk. Op een tablet zet {{ui:align.middleSwitch}} naast de punten dezelfde modus aan tot je hem weer uitzet.
+
+### Maten gelijk maken
+
+Houd [[Alt]] ingedrukt tijdens het uitlijnen en de stippen worden vierkantjes: een klik verplaatst de vormen niet langer, maar verandert hun grootte. Een stip aan een zijkant rekt elke vorm op tot die zijde, terwijl de andere zijde blijft staan, alsof je het handvat daarheen had gesleept. De middelste stip laat elke vorm staan en geeft hem de breedte, lengte of hoogte in die richting. Zo vervang je bijvoorbeeld een blok door een cilinder van dezelfde maat, of een kapot stuk van een mesh door een schone vorm. Beweeg met [[Alt]] ingedrukt over een stip en je ziet vooraf hoe groot de vormen worden.
+
+De referentie is de vorm die je het eerst aanklikte; alleen de andere veranderen. Zonder referentie rekken de zijstippen alle vormen op tot de verste zijde, en de middelste stip geeft ze allemaal de maat van de grootste. Een cilinder blijft rond, dus die groeit ook in de andere richting mee. Een vorm die schuin gedraaid staat blijft zoals hij is; vormen die 90° zijn gedraaid werken wel.
+
 ### Gelijke tussenruimte
 
 Naast de middelste punt van elke lijn staat een bredere punt met een streepje aan elke kant. Die verdeelt drie of meer vormen in die richting zo dat de ruimte tussen naburige randen overal gelijk is, hoe groot elke vorm ook is. De eerste en de laatste vorm blijven staan, die ertussen schuiven. Een rij gaten van verschillende maten krijgt zo overal dezelfde wand ertussen. Beweeg over de punt en je ziet vooraf waar de vormen heen gaan; de statusbalk noemt daarna de tussenruimte. Is er tussen de buitenste vormen niet genoeg ruimte, dan wordt de tussenruimte negatief en overlappen de vormen gelijkmatig, zoals in elkaar gestoken bekers.
@@ -83,6 +91,8 @@ Houd [[Alt]] ingedrukt en klik op de punt om de tussenruimte zelf in te typen, b
 ## Spiegelen
 
 {{ui:editor.tool.mirror}} ([[M]], of klik met rechts op de selectie en kies het) klapt de selectie om over een vlak: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} of {{ui:mirror.topBottom}}. Klik op de bijbehorende aspijl. Dat is handig voor symmetrische onderdelen: bouw één helft, kopieer die en spiegel de kopie.
+
+Zijn er twee of meer vormen geselecteerd, klik er dan eerst één aan als referentie: die blijft op haar plaats en wordt niet gespiegeld, terwijl de andere geselecteerde vormen worden gespiegeld over het vlak door haar midden (aanwijzen van een pijl toont het voorbeeld). Een tweede klik op dezelfde vorm laat haar weer los; een klik op een andere geselecteerde vorm kiest die. Een vergrendelde vorm in de selectie is vanzelf de referentie.
 
 ## Draaien en het draaipunt instellen
 

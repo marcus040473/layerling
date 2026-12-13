@@ -69,7 +69,7 @@ A bal szélen egy keskeny sáv van. Minden gombja fentről lefelé egy pillantá
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Jegyzetet tesz a tervre | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Megjeleníti vagy elrejti a jegyzeteket és a referenciapontokat | [[Shift]]+[[N]] |
 
-Néhány gomb csak ott látszik, ahol használható: a két ujjas gomb érintőképernyőn, a második nézet számítógépen, a munkasík szeme és nyila pedig, amíg lapon fekszik. Bekapcsolt {{ui:workspace.measureBar}} mellett a mérőszalag, a derékszög, a szögmérő és a metszeti nézet külön sávban áll.
+Néhány gomb csak ott látszik, ahol használható: a két ujjas gomb érintőképernyőn, a második nézet számítógépen, a munkasík szeme és nyila pedig, amíg lapon fekszik. Bekapcsolt {{ui:workspace.measureBar}} mellett a mérőszalag, a derékszög és a szögmérő külön sávban áll (a metszeti nézet is csak akkor kerül át oda, ha a nézetsáv rejtve van).
 
 Részletesebben:
 
@@ -94,7 +94,7 @@ Minden tervben négy saját nézetet is megőrizhetsz. A [[Shift]]+[[7]], [[Shif
 
 ### Részletesség
 
-A nézetsáv {{ui:detail.title}} gombja csúszkát nyit, amely megadja, mennyi minden látszik a modell körül, a(z) {{ui:detail.level5}} és a(z) {{ui:detail.level1}} között. A(z) {{ui:detail.level4}} elhagyja a jegyzeteket és a tárgyasztal feliratait, a(z) {{ui:detail.level3}} a referenciapontokat és a mozgatáskori, illetve az origótól mért távolságokat is, a(z) {{ui:detail.level2}} a kijelölés méreteit, az illesztési vonalakat és a tengelynyilakat is, a(z) {{ui:detail.level1}} pedig a rácsot is.
+A nézetsáv {{ui:detail.title}} gombja csúszkát nyit, amely megadja, mennyi minden látszik a modell körül, a(z) {{ui:detail.level5}} és a(z) {{ui:detail.level1}} között. A(z) {{ui:detail.level4}} elhagyja a jegyzeteket és a tárgyasztal feliratait, a(z) {{ui:detail.level3}} a referenciapontokat, a mozgatáskori és az origótól mért távolságokat, valamint a tárgyasztal feletti magasságot is, a(z) {{ui:detail.level2}} a kijelölés méreteit, az illesztési vonalakat és a tengelynyilakat is, a(z) {{ui:detail.level1}} pedig a rácsot is. A(z) {{ui:detail.distances}} a mozgatáskori, az origótól mért távolságokat és a tárgyasztal feletti magasságot foglalja magában, míg a(z) {{ui:detail.dimensions}} a kijelölés méretmezőit (szélesség, mélység, magasság) és a szögeket.
 
 A csúszka alatt mindegyiknek saját kapcsolója van; ha egyet átállítasz, a szint neve {{ui:detail.own}}. A kijelölés négyzetei és nyilai ({{ui:detail.handles}}) minden szinten megmaradnak, amíg itt ki nem kapcsolod őket. Amit a beállításokban kikapcsolsz, minden szinten kikapcsolva marad. A [[V]] nyomva tartása rövid időre mindent megmutat, azt is, amit a [[Q]] és a [[Shift+Q]] elrejtett. Ha közben egy mezőre kattintasz, az az elengedés után is nyitva marad. Csak a nézet változik: az illesztés és a mérés tovább működik, a mérőszalag mérései mindig látszanak, és sem a terv, sem az export nem változik. A vázlatnak saját csúszkája van a jegyzetekhez, más részek éleihez, a méretekhez és a rácshoz, és ez a böngésző mindkettőt megjegyzi.
 
@@ -131,7 +131,7 @@ Az új alakzatok a munkasíkhoz igazodnak. Kezdetben ez az alaplap a rácsával.
 2. Vidd az egeret egy test egyik lapja fölé. Kivilágosodik.
 3. Egy kattintás oda teszi a munkasíkot. Minden, amit most hozzáadsz, ezen a lapon ül.
 
-Ha ehelyett az üres tárgyasztalra kattintasz, a munkasík laposan oda kerül, ahová kattintottál, az illesztőrácsra. Az új alakzatok és egy befejezett vázlat, a forgatott is, ezután ott jelennek meg, nem a tárgyasztal közepén. Amíg a munkasík így laposan a tárgyasztalon fekszik, a tárgyasztal csak a körvonalát mutatja: két rács ugyanabban a síkban vibráló mintát adna.
+Ha ehelyett az üres tárgyasztalra kattintasz, a munkasík újra a megszokott lesz: a teljes tárgyasztal a rácsával, az origó középen. Ha kattintás közben lenyomva tartod a [[Alt]] billentyűt, a munkasík laposan oda kerül, ahová kattintottál, az illesztőrácsra. Az új alakzatok és egy befejezett vázlat, a forgatott is, ezután ott jelennek meg, nem a tárgyasztal közepén. Amíg a munkasík így laposan a tárgyasztalon fekszik, a tárgyasztal csak a körvonalát mutatja: két rács ugyanabban a síkban vibráló mintát adna.
 
 Egy lapon a munkasík origója egyébként a rácshoz illeszkedik. Ha a lap egyik sarka közelébe kattintasz, pontosan arra a sarokra kerül. Egy él közelében az élre fekszik, és a rács hozzá igazodik; így szándékosan választhatod meg a rács szögét. Sarok vagy él nélkül egy fekvő lapon a rács a testtel párhuzamosan fut, így egy elforgatott dobozon vele együtt el van forgatva.
 
@@ -178,7 +178,7 @@ A felette lévő {{ui:profiles.title}} több beállításkészletet őriznek, p�
 
 ### Megjelenés: téma és nézetkocka
 
-A(z) {{ui:workspace.theme}} az egész program színsémáját választja ki: a(z) {{ui:workspace.themeSystem}} a számítógépet követi, ezenkívül van {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} és {{ui:workspace.themeGraphite}}. A szerkesztő jobb felső sarkában is átállíthatod.
+A(z) {{ui:workspace.theme}} az egész program színsémáját választja ki: a(z) {{ui:workspace.themeSystem}} a számítógépet követi, ezenkívül van {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} és {{ui:workspace.themeGraphite}}. A szerkesztő jobb felső sarkában is átállíthatod.
 
 A(z) {{ui:workspace.shapeColors}} az alakzattár képein azt a színt mutatja, amellyel egy új alakzat indul (a fajtája színét, vagy azt, amelyet a(z) {{ui:inspector.saveDefaults}} gombbal mentettél). Ha inkább szürke képeket szeretnél, kapcsold ki; a böngésző megjegyzi a választásodat.
 
@@ -210,7 +210,7 @@ A(z) {{ui:workspace.classicLook}} úgy állítja be a munkaterületet, ahogy a T
 
 ![A Megjelenés alatti beállítások: háttér- és munkasíkszínek a világos témához, és az élvonalak kapcsolója minden testhez.](shot:settings-appearance)
 
-![A szerkesztő sötét színsémában. A színsémát a jobb felső sarokban állítod: Rendszer, Világos, Sötét vagy Grafit.](shot:editor-dark)
+![A szerkesztő sötét színsémában. A színsémát a jobb felső sarokban állítod: Rendszer, Világos, Ezüst, Sötét vagy Grafit.](shot:editor-dark)
 
 ### Megjelenés: tengelynyilak és élvonalak
 
@@ -230,7 +230,7 @@ A(z) {{ui:workspace.showShadows}} be- és kikapcsolja a vetett árnyékokat. Ké
 
 ### Megjelenés: méretek a munkasíkon
 
-A(z) {{ui:workspace.showMoveDimensions}} húzás közben mutatja, mennyit mozgatsz, a(z) {{ui:workspace.showOriginDimensions}} pedig a kijelölés távolságait a tárgyasztal origójától, több kijelölt testnél is. A(z) {{ui:workspace.dimensionsAlwaysVisible}} beállítással ezek a méretek folyamatosan látszanak, nem csak húzás közben. Amíg egy elforgatott test ki van jelölve, a szögei alatta, a munkasíkon látszanak; a(z) {{ui:workspace.showRotationAngles}} ezt kikapcsolja. Bővebben a [Mérés és jegyzetek](chapter:measuring-and-notes) fejezetben.
+A(z) {{ui:workspace.showMoveDimensions}} húzás közben mutatja, mennyit mozgatsz, a(z) {{ui:workspace.showOriginDimensions}} pedig a kijelölés távolságait a tárgyasztal origójától, több kijelölt testnél is. A(z) {{ui:workspace.dimensionsAlwaysVisible}} beállítással ezek a méretek – és ha egy test nem a tárgyasztalon áll, a tárgyasztal feletti magassága is – folyamatosan látszanak, nem csak húzás közben. Amíg egy elforgatott test ki van jelölve, a szögei alatta, a munkasíkon látszanak; a(z) {{ui:workspace.showRotationAngles}} ezt kikapcsolja. Bővebben a [Mérés és jegyzetek](chapter:measuring-and-notes) fejezetben.
 
 ### Kezelés: kijelölés és mozgatás
 

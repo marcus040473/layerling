@@ -23,7 +23,7 @@ Przy wielu częściach łatwo zgubić się w widoku. Lista obiektów ({{ui:edito
 
 ![Lista obiektów: grupa „Group” z dwiema częściami i kula obok niej. Ikona folderu otwiera grupę.](shot:object-list)
 
-- Kliknięcie wpisu zaznacza kształt, także części wewnątrz grupy. Jak w menedżerze plików [[Ctrl]] ([[Cmd]] na Macu) dodaje wpis albo go odznacza, a [[Shift]] zaznacza wszystkie wpisy od ostatnio klikniętego do tego, w kolejności listy; [[Ctrl]]+[[Shift]] dodaje je do zaznaczenia. W widoku natomiast dodaje i odznacza [[Shift]]. Strzałki rozwijają i zwijają grupy.
+- Kliknięcie wpisu zaznacza kształt, także części wewnątrz grupy. Jak w menedżerze plików [[Ctrl]] ([[Cmd]] na Macu) dodaje wpis albo go odznacza, a [[Shift]] zaznacza wszystkie wpisy od ostatnio klikniętego do tego, w kolejności listy; [[Ctrl]]+[[Shift]] dodaje je do zaznaczenia. W widoku natomiast dodaje i odznacza [[Shift]]. Strzałki rozwijają i zwijają grupy. Gdy zaznaczysz kształt w widoku, lista przewinie się do niego, jeśli znajduje się poza widocznym obszarem.
 - Litera za nazwą pokazuje, czy część jest {{ui:outliner.solid}}, czy {{ui:outliner.hole}}: to pierwsza litera słowa, a całe słowo pojawia się po najechaniu myszą.
 - Pod nazwą widać, jaki to kształt. Bryła, która nie jest już prostym kształtem (zaokrąglona, wydrążona lub zaimportowana), pokazuje {{ui:shape.exactBody}}, gdy eksport STEP zapisuje ją dokładnie, i {{ui:shape.mesh}}, gdy składa się tylko z trójkątów i trafia do STL. Zwężenie, pochylenie lub skręt dodane dopiero po zaokrągleniu lub wydrążeniu bryły wyginają tylko jej siatkę, więc wtedy pokazuje {{ui:shape.mesh}}.
 - Kłódka i oko blokują i ukrywają pojedyncze części.
@@ -70,6 +70,8 @@ Kształt obrócony pod kątem, na przykład o 45°, wyrównuje się według otac
 
 Klawisz to [[L]]. [[Esc]] anuluje.
 
+Przytrzymaj [[Ctrl]] i kliknij boczną kropkę (lewo, prawo, przód, tył, góra lub dół), aby ustawić środek każdej przesuwanej figury na tej krawędzi obiektu odniesienia zamiast wyrównywać te same boki — na przykład walec wyśrodkowany na prawej krawędzi prostopadłościanu tak, że wystaje w połowie. Gdy [[Ctrl]] jest wciśnięty, boczne kropki zmieniają się w pierścienie z kropką w środku, a najechanie pokazuje podgląd; środkowa kropka działa jak zwykle. Na tablecie włącz przełącznik {{ui:align.middleSwitch}} obok kropek, aby korzystać z tego samego trybu aż do jego wyłączenia.
+
 ### Dopasowywanie rozmiarów
 
 Przytrzymaj [[Alt]] podczas wyrównywania, a kropki zmienią się w kwadraty: kliknięcie nie przesuwa już kształtów, tylko zmienia ich rozmiar. Kropka przy boku rozciąga każdy kształt do tego boku, a jego drugi bok zostaje na miejscu, tak jakbyś przeciągnął tam jego uchwyt. Kropka na środku zostawia każdy kształt na miejscu i nadaje mu szerokość, długość albo wysokość w tym kierunku. Tak na przykład zamienisz prostopadłościan na walec tej samej wielkości albo zastąpisz uszkodzony fragment siatki czystym kształtem. Najedź na kropkę z wciśniętym [[Alt]], a zobaczysz wcześniej, jak duże staną się kształty.
@@ -89,6 +91,8 @@ Przytrzymaj [[Alt]] i kliknij punkt, żeby samemu wpisać odstęp, np. 5 mm: ksz
 ## Odbicie lustrzane
 
 {{ui:editor.tool.mirror}} ([[M]] albo prawy klik na zaznaczeniu i wybór tej opcji) odbija zaznaczenie względem płaszczyzny: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} albo {{ui:mirror.topBottom}}. Kliknij odpowiednią strzałkę osi. Przydaje się przy częściach symetrycznych: zbuduj jedną połowę, skopiuj ją i odbij kopię.
+
+Gdy zaznaczone są co najmniej dwie figury, kliknij najpierw jedną z nich, aby uczynić ją odniesieniem: pozostanie na miejscu i nie zostanie odbita, a pozostałe zaznaczone figury odbiją się względem płaszczyzny przechodzącej przez jej środek (najechanie na strzałkę pokazuje podgląd). Drugie kliknięcie tej samej figury zwalnia ją, a kliknięcie innej zaznaczonej wybiera tę nową. Zablokowana figura w zaznaczeniu jest odniesieniem automatycznie.
 
 ## Obracanie i ustawianie punktu obrotu
 

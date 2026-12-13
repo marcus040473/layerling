@@ -102,7 +102,7 @@ export function buildParts(input, { outward = 0 } = {}) {
     const socket = peg.r + c
     // Tapered peg: at the shoulder as wide as the socket (+0.05 mm, so it clamps), slimmer towards the tip.
     const profile = [[0, topZ - height], [rB - ch, topZ - height], [rB, topZ - height + ch], [rT, topZ]]
-    if (withPeg) profile.push([socket + 0.05, topZ], [peg.r - 0.2, topZ + peg.length - 0.8], [peg.r - 1, topZ + peg.length], [0, topZ + peg.length])
+    if (withPeg) profile.push([Math.min(rT, socket + 0.05), topZ], [Math.min(rT, peg.r - 0.2), topZ + peg.length - 0.8], [Math.max(0.2, Math.min(rT, peg.r - 1)), topZ + peg.length], [0, topZ + peg.length])
     else profile.push([0, topZ])
     const t = Math.tan((splayDeg * Math.PI) / 180)
     const ca = Math.cos(angle), sa = Math.sin(angle)
@@ -144,7 +144,7 @@ export function buildParts(input, { outward = 0 } = {}) {
     const rIn = (a) => rim(a) + c + 0.5
     const zBot = -12, zTop = 8
     const lipW = (a) => clamp(rim(a) * 0.12, 4, 10)
-    const rLip = (a) => rIn(a) - lipW(a)
+    const rLip = (a) => Math.max(0.5, rIn(a) - lipW(a))
     // Where the pot rests on the slope (45 degrees, hoop z = r - rIn): with its edge - or, if it
     // widens at the bottom flatter than 45 degrees, with its flank; it then sits that much higher.
     let seat = -Infinity
@@ -279,8 +279,10 @@ export function buildParts(input, { outward = 0 } = {}) {
         const a = (2 * Math.PI * k) / n + Math.PI / n
         const r1 = rim(a) * 0.3, r2 = rim(a) - 1
         const L = r2 - r1, mid = (r1 + r2) / 2
-        b.box(mid * Math.cos(a), mid * Math.sin(a), floor - 0.4, floor + ribH, L, 2.4, a)
-        ribVolume += L * 2.4 * ribH
+        if (L >= 0.4) {
+          b.box(mid * Math.cos(a), mid * Math.sin(a), floor - 0.4, floor + ribH, L, 2.4, a)
+          ribVolume += L * 2.4 * ribH
+        }
         // Tab just outside the pot's widest point within the tab's height (5 mm); only if it still
         // fits in front of the inner wall.
         const rt = tabEnv(a) + c + 0.3 + 1
@@ -327,9 +329,13 @@ export function buildParts(input, { outward = 0 } = {}) {
     b.band(outer[rows], inner[rows], true)
     b.cap(outer[0], 0, [], true)
     b.cap(inner[0], floor, [], false)
+    const pocketZ = Math.min(dock.height - 0.4, Math.max(floor, dock.height - pin.depth))
+    if (dock.magnet && dock.height - pocketZ < pin.depth - 0.05) {
+      notes.push('Die Magnettasche ist auf die Höhe des Untersetzers begrenzt – für die volle Tiefe den Untersetzer höher machen.')
+    }
     for (const point of dock.points) {
       const profile = dock.magnet
-        ? [[0, floor - 0.4], [bossR, floor - 0.4], [bossR, dock.height], [pin.r, dock.height], [pin.r, dock.height - pin.depth], [0, dock.height - pin.depth]]
+        ? [[0, floor - 0.4], [bossR, floor - 0.4], [bossR, dock.height], [pin.r, dock.height], [pin.r, pocketZ], [0, pocketZ]]
         : [[0, floor - 0.4], [bossR, floor - 0.4], [bossR, dock.height], [2.5, dock.height], [2, dock.height + 2.6], [0, dock.height + 2.6]]
       b.lathe(profile, 32, { transform: (x, y, z) => [x + point.cx, y + point.cy, z] })
     }
@@ -604,7 +610,7 @@ export function buildParts(input, { outward = 0 } = {}) {
     const rf = Math.max(rt + 3, rimMin - 0.3)
     let openMin = Infinity
     for (let k = 0; k < 720; k++) openMin = Math.min(openMin, cavity((2 * Math.PI * k) / 720, H))
-    if (rt < 4) notes.push('Die Vase ist zu eng für ein Wasserröhrchen.')
+    if (rt < 4 || H <= floorTop + 5) notes.push('Die Vase ist zu eng oder zu flach für ein Wasserröhrchen.')
     else {
       const b = new MeshBuilder()
       const w = 1.6, zb = floorTop + 3
@@ -639,13 +645,14 @@ export function buildParts(input, { outward = 0 } = {}) {
       return
     }
     const t = p.lidThickness
-    const L = p.lidDepth
+    const L = Math.min(p.lidDepth, Math.max(2, H - floorTop - 1))
     const grip = p.lidGrip === 'ja' && p.lidMode === 'schraube'
     // Grip edge: 36 shallow ridges (0.8 mm), so the hand gets a hold when screwing.
     const plateR = (a) => shape.outerAt(a, H) + outward + (grip ? 0.8 * (0.5 + 0.5 * Math.cos(36 * a)) : 0)
     // Lip or plug: outside with clearance to the opening, inside a wall of 1.2 mm (snap-on lid) or 1.6 mm (with the thread, a core 2.4 mm inside).
     let plugO, plugI, zs, info
     if (p.lidMode === 'schraube') {
+      if (shape.threadFits === false) throw new Error('die Öffnung ist zu eng für ein Gewinde')
       const zb = lid.z0 + 0.5
       plugO = (a, z) => shape.neck - p.lidClearance + lid.depth * threadDepthAt(a, z, lid, p)
       const core = shape.neck - p.lidClearance - 2.4
@@ -855,10 +862,12 @@ export function buildParts(input, { outward = 0 } = {}) {
     const stripAlong = (inner, sign) => {
       const lowZ = thick - 0.3, highZ = thick + stripHeight
       const first = Math.max(1, Math.round((4 / H) * steps)), last = steps - first
+      if (last <= first) return
+      for (let k = first; k <= last; k++) if (inner[k] < 0.6) return
       const rows = []
       for (let k = first; k <= last; k++) {
         const v = (H * k) / steps - H / 2
-        const outerX = sign * inner[k], innerX = sign * (inner[k] - strip)
+        const outerX = sign * inner[k], innerX = sign * Math.max(0.2, inner[k] - strip)
         rows.push([b.addVertex(outerX, v, lowZ), b.addVertex(outerX, v, highZ), b.addVertex(innerX, v, highZ), b.addVertex(innerX, v, lowZ)])
       }
       // Four long faces between neighbouring sections, and the two ends; turned so the normals look outwards.

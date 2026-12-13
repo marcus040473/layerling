@@ -144,7 +144,11 @@ export type Cubic = { from: TracePoint; c1: TracePoint; c2: TracePoint; to: Trac
 /** A piece of an outline: straight when it has no handles. */
 type Piece = { from: TracePoint; to: TracePoint; c1?: TracePoint; c2?: TracePoint; cornerAtStart: boolean };
 /** One outline of the picture, walked in even steps, with what does not change with the number of points. */
-type Contour = { samples: TracePoint[]; area: number; depth: number; key: string; source: TraceSource; centre: TracePoint };
+/**
+ * `centre` is the middle of the contour's box, which names it in `key`; `inner` a point inside it, for asking what
+ * lies in what (the box's middle of a C or an L lies outside it, Antigravity round 39).
+ */
+type Contour = { samples: TracePoint[]; area: number; depth: number; key: string; source: TraceSource; centre: TracePoint; inner: TracePoint };
 
 const sub = (a: TracePoint, b: TracePoint): TracePoint => ({ x: a.x - b.x, y: a.y - b.y });
 const add = (a: TracePoint, b: TracePoint): TracePoint => ({ x: a.x + b.x, y: a.y + b.y });
@@ -270,8 +274,8 @@ export function preparePicture(source: RasterPixels): PreparedPicture {
     width: source.width,
     height: source.height,
     pixels,
-    scaleX: source.width / pixels.width,
-    scaleY: source.height / pixels.height,
+    scaleX: pixels.width > 0 ? source.width / pixels.width : 1,
+    scaleY: pixels.height > 0 ? source.height / pixels.height : 1,
     fields: {},
     contours: new Map(),
     areas: new Map(),
@@ -498,8 +502,33 @@ function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => T
     keys.add(key);
     // Steps of a pixel, but at least 16 round a small outline.
     const step = Math.min(1, perimeter(ring) / 16);
-    return { samples: resampled(ring, step), area: areas[index], depth: depth + offset, key, source, centre };
+    return { samples: resampled(ring, step), area: areas[index], depth: depth + offset, key, source, centre, inner: innerPoint(ring, centre) };
   });
+}
+
+/**
+ * A point inside a closed line: on the level of its box's middle (a hair off it, so no corner lies on the level), the
+ * middle of the widest stretch the line encloses there. The box's middle when the line encloses nothing there.
+ */
+function innerPoint(ring: readonly TracePoint[], centre: TracePoint): TracePoint {
+  const y = centre.y + 1e-4;
+  const crossings: number[] = [];
+  for (let i = 0; i < ring.length; i += 1) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    if ((a.y > y) === (b.y > y)) continue;
+    crossings.push(a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x));
+  }
+  crossings.sort((p, q) => p - q);
+  let best: TracePoint | null = null;
+  let widest = 0;
+  for (let i = 0; i + 1 < crossings.length; i += 2) {
+    const width = crossings[i + 1] - crossings[i];
+    if (width > widest) {
+      widest = width;
+      best = { x: (crossings[i] + crossings[i + 1]) / 2, y };
+    }
+  }
+  return best ?? centre;
 }
 
 /**
@@ -573,8 +602,8 @@ function regionCover(picture: PreparedPicture, regions: readonly TraceRegion[]) 
 /** Whether a contour is a cut's: a hole in the shape whose middle a region cut away takes. */
 function madeByCut(contour: Contour, cover: Float32Array | null, picture: PreparedPicture) {
   if (!cover || contour.depth % 2 === 0) return false;
-  const x = Math.floor(contour.centre.x);
-  const y = Math.floor(contour.centre.y);
+  const x = Math.floor(contour.inner.x);
+  const y = Math.floor(contour.inner.y);
   return x >= 0 && y >= 0 && x < picture.pixels.width && y < picture.pixels.height && cover[y * picture.pixels.width + x] > 0.5;
 }
 
@@ -584,7 +613,8 @@ function madeByCut(contour: Contour, cover: Float32Array | null, picture: Prepar
  * of the picture's holes. With the part "lasso", the regions taken in are the shape.
  */
 function contoursFor(picture: PreparedPicture, part: TracePart, threshold: number, regions: readonly TraceRegion[] = []): { outlines: Contour[]; holes: Contour[] } {
-  const level = part === "lasso" ? 0.5 : Math.min(0.98, Math.max(0.02, threshold));
+  const rawThreshold = Number.isFinite(threshold) ? threshold : 0.5;
+  const level = part === "lasso" ? 0.5 : Math.min(0.98, Math.max(0.02, rawThreshold));
   const covers = regionCover(picture, regions);
   const cover = covers.cut;
   const key = `${part}:${level.toFixed(3)}:${covers.key}`;
@@ -729,13 +759,13 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
  * lines, and which areas were not taken.
  */
 function keptContours(picture: PreparedPicture, settings: Omit<PictureTraceSettings, "points">) {
-  const speck = settings.speck / (picture.scaleX * picture.scaleY);
+  const speck = (Number.isFinite(settings.speck) ? settings.speck : 0) / (picture.scaleX * picture.scaleY);
   const removed = new Set(settings.removed ?? []);
   const { outlines, holes } = contoursFor(picture, settings.part, settings.threshold, settings.regions ?? []);
   const rejected: string[] = [];
   const areas: Contour[] = [];
   // Two outlines are the same patch when they are about as large and one's middle lies in the other.
-  const samePatch = (contour: Contour, other: Contour) => Math.abs(other.area - contour.area) <= 0.3 * Math.max(other.area, contour.area) && inside(contour.centre, other.samples);
+  const samePatch = (contour: Contour, other: Contour) => Math.abs(other.area - contour.area) <= 0.3 * Math.max(other.area, contour.area) && inside(contour.inner, other.samples);
   for (const area of settings.areas ?? []) {
     const contour = areaContour(picture, area, settings.areaTolerance ?? DEFAULT_TRACE_AREA_TOLERANCE);
     if (!contour) rejected.push(area.id);
@@ -754,7 +784,7 @@ function keptContours(picture: PreparedPicture, settings: Omit<PictureTraceSetti
   const lines = new Set(settings.lines ?? []);
   // An island's hole: the smallest one a level up that it lies in.
   const holeOf = (island: Contour) => candidates
-    .filter((hole) => hole.source !== "outline" && hole.depth === island.depth - 1 && hole.area > island.area && inside(island.centre, hole.samples))
+    .filter((hole) => hole.source !== "outline" && hole.depth === island.depth - 1 && hole.area > island.area && inside(island.inner, hole.samples))
     .sort((a, b) => a.area - b.area)[0];
   const kept: Contour[] = [];
   for (const contour of candidates) {
@@ -776,7 +806,7 @@ function keptContours(picture: PreparedPicture, settings: Omit<PictureTraceSetti
  */
 function cornerIndexes(samples: readonly TracePoint[], angle: number): number[] {
   const count = samples.length;
-  if (angle >= MAX_TRACE_CORNER_ANGLE) return [];
+  if (!Number.isFinite(angle) || angle >= MAX_TRACE_CORNER_ANGLE) return [];
   const spacing = perimeter(samples) / count;
   const reach = Math.max(2, Math.round(CORNER_REACH / Math.max(1e-6, spacing)));
   if (reach * 4 >= count) return [];
@@ -1407,6 +1437,7 @@ const svgNumber = (value: number) => String(Math.round(value * 1000) / 1000);
 /** A traced picture as an SVG path's data, in the picture's pixels: M, L and C, each outline closed. */
 export function tracePathData(trace: Pick<PictureTrace, "rings">) {
   return trace.rings.map(({ nodes }) => {
+    if (!nodes.length) return "";
     const parts = [`M${svgNumber(nodes[0].x)} ${svgNumber(nodes[0].y)}`];
     nodes.forEach((node, index) => {
       const next = nodes[(index + 1) % nodes.length];

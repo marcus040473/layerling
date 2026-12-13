@@ -69,7 +69,7 @@ At the left edge is a narrow bar. Every button, from the top, at a glance; the b
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Places a note on the design | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Shows or hides the notes and reference points | [[Shift]]+[[N]] |
 
-Some buttons show only where they can be used: the two for fingers on a touch screen, the second view on a computer, and the eye and the arrow of the workplane while it lies on a face. With {{ui:workspace.measureBar}} on, the tape measure, the framing square, the protractor and the section view stand in a bar of their own instead.
+Some buttons show only where they can be used: the two for fingers on a touch screen, the second view on a computer, and the eye and the arrow of the workplane while it lies on a face. With {{ui:workspace.measureBar}} on, the tape measure, the framing square and the protractor stand in a bar of their own instead (the section view moves there too only when the view bar is hidden).
 
 In more detail:
 
@@ -94,7 +94,7 @@ You can also keep four views of your own in each design. [[Shift]]+[[7]], [[Shif
 
 ### Detail level
 
-{{ui:detail.title}} in the view bar opens a slider for how much is drawn around your model, from {{ui:detail.level5}} to {{ui:detail.level1}}. {{ui:detail.level4}} leaves out the notes and the plate labels, {{ui:detail.level3}} also the reference points and the distances while moving and to the origin, {{ui:detail.level2}} also the dimensions at the selection, the snap guide lines and the axis arrows, and {{ui:detail.level1}} also the grid.
+{{ui:detail.title}} in the view bar opens a slider for how much is drawn around your model, from {{ui:detail.level5}} to {{ui:detail.level1}}. {{ui:detail.level4}} leaves out the notes and the plate labels, {{ui:detail.level3}} also the reference points, the distances while moving and to the origin, and the height above the plate, {{ui:detail.level2}} also the dimensions at the selection, the snap guide lines and the axis arrows, and {{ui:detail.level1}} also the grid. {{ui:detail.distances}} covers the distances while moving, to the origin and the height above the plate, while {{ui:detail.dimensions}} covers the size boxes of the selection (width, depth, height) and the angles.
 
 Below the slider every one of these has its own switch; change one, and the level is called {{ui:detail.own}}. {{ui:detail.handles}}, the squares and arrows at the selection, stay at every level until you switch them off here. What you switch off in the settings stays off at every level. Holding [[V]] shows everything for a moment, also what [[Q]] and [[Shift+Q]] have hidden. A field you click meanwhile stays open after you let go. Only the view changes: snapping and measuring work on, a measurement of the tape measure always stays, and neither the design nor an export changes. The sketch has its own slider, for notes, the edges of other parts, dimensions and grid, and this browser remembers both.
 
@@ -131,7 +131,7 @@ New shapes align with the workplane. At first that is the base plate with the gr
 2. Move the mouse over a face of a body. It lights up.
 3. A click puts the workplane there. Everything you add now sits on that face.
 
-Click on the empty plate instead, and the workplane lies flat at the spot you clicked, on the snap grid. New shapes and a finished sketch, a revolved one too, then appear there rather than in the middle of the plate. While the workplane lies flat on the plate like this, the plate shows only its outline: two grids in the same plane would make a flickering pattern.
+Click on the empty plate instead, and the workplane is the normal one again: the whole plate with its grid, the origin in the middle. Hold [[Alt]] while you click, and the workplane lies flat at the spot you clicked, on the snap grid. New shapes and a finished sketch, a revolved one too, then appear there rather than in the middle of the plate. While the workplane lies flat on the plate like this, the plate shows only its outline: two grids in the same plane would make a flickering pattern.
 
 On a face the origin of the workplane otherwise snaps to the grid. Click close to a corner of the face and it sits exactly on that corner. Close to an edge it lies on the edge, and the grid lines up with it; that is how you choose the angle of the grid on purpose. Without a corner or an edge, the grid on a lying face runs parallel to the body, so on a turned box it is turned with it.
 
@@ -178,7 +178,7 @@ The cogwheel in the title row ({{ui:editor.workspaceSettings}}) opens the settin
 
 ### Appearance: theme and view cube
 
-{{ui:workspace.theme}} sets the colour scheme of the whole program: {{ui:workspace.themeSystem}} follows your computer, the others are {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} and {{ui:workspace.themeGraphite}}. You can also change it at the top right of the editor.
+{{ui:workspace.theme}} sets the colour scheme of the whole program: {{ui:workspace.themeSystem}} follows your computer, the others are {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} and {{ui:workspace.themeGraphite}}. You can also change it at the top right of the editor.
 
 {{ui:workspace.shapeColors}} puts the colour a new shape starts with on the pictures of the shape library (the colour of its kind, or the one you saved with {{ui:inspector.saveDefaults}}). Switch it off if you prefer grey pictures; your browser remembers the choice.
 
@@ -210,7 +210,7 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 ![The settings under Appearance: background and workplane colours for the light theme, and the switch for edge lines on all bodies.](shot:settings-appearance)
 
-![The editor in the dark colour scheme. You set the colour scheme at the top right: System, Light, Dark or Graphite.](shot:editor-dark)
+![The editor in the dark colour scheme. You set the colour scheme at the top right: System, Light, Silver, Dark or Graphite.](shot:editor-dark)
 
 ### Appearance: axis arrows and edge lines
 
@@ -230,7 +230,7 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 ### Appearance: measures on the workplane
 
-{{ui:workspace.showMoveDimensions}} shows by how much you move while dragging or with the arrow keys, {{ui:workspace.showOriginDimensions}} the distances of the selection to the origin of the plate, also with several bodies selected. With {{ui:workspace.dimensionsAlwaysVisible}} these measures stay visible permanently, and not only while you drag. While a turned body is selected, its angles show below it on the workplane; {{ui:workspace.showRotationAngles}} switches that off. More in [Measuring and notes](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} shows by how much you move while dragging or with the arrow keys, {{ui:workspace.showOriginDimensions}} the distances of the selection to the origin of the plate, also with several bodies selected. With {{ui:workspace.dimensionsAlwaysVisible}} these measures — and the height above the plate when a body does not sit on it — stay visible permanently, and not only while you drag. While a turned body is selected, its angles show below it on the workplane; {{ui:workspace.showRotationAngles}} switches that off. More in [Measuring and notes](chapter:measuring-and-notes).
 
 ### Controls: selecting and moving
 

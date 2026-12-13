@@ -368,6 +368,27 @@ export function lidDefaults(play: number | null): LidOptions {
   const hingePinPlay = printerPlayStart("lid.hingePinPlay", play);
   return normalizeLidOptions({ ...LID_DEFAULTS, ...(gap === null ? {} : { gap }), ...(hingePinPlay === null ? {} : { hingePinPlay }) });
 }
+/**
+ * The last choice of "Move box and lid to the middle of the plate" (Discussion #2308), remembered in this browser so
+ * that a box whose user switched it off is not moved with the next lid either. It is on until it is switched off.
+ */
+export const LID_CENTRE_STORAGE_KEY = "layerling.lidCentreOnPlate";
+
+export function readLidCentreOnPlate(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(LID_CENTRE_STORAGE_KEY) !== "off";
+  } catch {
+    return LID_DEFAULTS.centreOnPlate;
+  }
+}
+
+export function storeLidCentreOnPlate(on: boolean) {
+  try {
+    globalThis.localStorage?.setItem(LID_CENTRE_STORAGE_KEY, on ? "on" : "off");
+  } catch {
+    // Not remembered: the next lid starts from the built-in choice again.
+  }
+}
 export const LID_FITS = [0.1, 0.2, 0.3] as const;
 export const MIN_LID_THICKNESS = 0.4;
 export const MAX_LID_THICKNESS = 10;
@@ -1197,9 +1218,12 @@ export function sliderSlotDrop(play: number) {
   return Math.max(0, 2 * play - 0.6);
 }
 
-/** Whether the top rim can be rounded or chamfered: a screw or bayonet cap, round as it is (Discussion #1426). */
-export function lidTopEdgeFits(options: Pick<LidOptions, "type">) {
-  return options.type === "screw" || options.type === "bayonet";
+/**
+ * Whether the top rim can be rounded or chamfered: a screw or bayonet cap, round as it is (Discussion #1426), but not with a
+ * tether, whose collar stands on that rim and builds it square again, nor on a stacking top, whose tray rim stands there.
+ */
+export function lidTopEdgeFits(options: Pick<LidOptions, "type"> & { tether?: boolean; stackTop?: boolean }) {
+  return (options.type === "screw" || options.type === "bayonet") && !options.tether && !options.stackTop;
 }
 
 /** How far a cap's top rim is rounded or chamfered: the size asked for, at most the plate's thickness so the rim stays whole. */
@@ -3978,6 +4002,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // A flush base widens the body below a screw cap; a tether's ring needs the body there narrower than the cap.
     if (options.flushBase && !lidFlushBaseFits(options)) return { error: { code: "flushBaseType" } };
     if (options.flushBase && options.tether) return { error: { code: "flushBaseTether" } };
+    // A tether's collar stands on the cap's top rim, so that stays square.
+    if (options.tether) options.topEdge = "square";
     // Only a screw-in lid's plug is a ring whose hole can go on through the plate.
     if (options.openThrough && !lidOpenThroughFits(options)) return { error: { code: "openThroughType" } };
     // A flip-top's flap opens in a cap that stays on.

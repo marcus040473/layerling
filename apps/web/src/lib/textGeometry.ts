@@ -99,7 +99,8 @@ export function spacedFont(font: Font, percent: number): Font {
   const extra = ((data.resolution || 1000) * percent) / 100;
   const glyphs: Record<string, unknown> = {};
   Object.entries(data.glyphs ?? {}).forEach(([char, glyph]) => {
-    glyphs[char] = { ...glyph, ha: (glyph.ha ?? 0) + extra };
+    const next = (glyph.ha ?? 0) + extra;
+    glyphs[char] = { ...glyph, ha: next < 0 ? 1 : next };
   });
   const made = new Font({ ...(font.data as object), glyphs } as ConstructorParameters<typeof Font>[0]);
   byPercent.set(percent, made);
@@ -141,8 +142,48 @@ function translateGlyph(glyph: THREE.Shape, dx: number, dy: number) {
  * them plus the spacing in per cent of the letter size. A space leaves the room of a capital. Everything that
  * draws or measures straight text takes its outlines from here.
  */
-export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" | "textSpacing" | "textKerning" | "textVertical">, size: number): THREE.Shape[] {
+/**
+ * A name tag's name on two lines (Discussion #2604): the words before the first space and the rest, or null for a text
+ * that is not set on two lines, is vertical or curved, or has no space to break at.
+ */
+export function textTwoLinesOf(shape: Pick<WorkplaneShape, "text" | "textTwoLines" | "textVertical" | "textCurved">): [string, string] | null {
+  if (!shape.textTwoLines || shape.textVertical || shape.textCurved) return null;
+  const words = (shape.text ?? "TEXT").trim();
+  const space = words.search(/\s/);
+  if (space <= 0) return null;
+  const rest = words.slice(space).trim();
+  return rest ? [words.slice(0, space), rest] : null;
+}
+
+/** The distance between the baselines of a name on two lines, in capital heights. */
+/** A name tag layer that can be a rectangular plate (Discussion #2604): a straight line of letters, neither curved nor upright. */
+export function textTakesPlate(shape: Pick<WorkplaneShape, "textPlate" | "textCurved" | "textVertical">) {
+  return Boolean(shape.textPlate) && !shape.textCurved && !shape.textVertical;
+}
+
+export const TEXT_LINE_LEADING = 1.4;
+
+export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" | "textSpacing" | "textKerning" | "textVertical" | "textTwoLines" | "textCurved">, size: number): THREE.Shape[] {
   const font = textLayoutFont(shape);
+  const lines = textTwoLinesOf(shape);
+  if (lines) {
+    const cap = capHeightOf(textFont(shape.font ?? "Multilanguage"), size);
+    const shapes: THREE.Shape[] = [];
+    lines.forEach((line, index) => {
+      const glyphs = font.generateShapes(displayTextOf({ text: line, font: shape.font }), size);
+      let minX = Infinity;
+      let maxX = -Infinity;
+      glyphs.forEach((glyph) => glyph.getPoints().forEach((point) => {
+        minX = Math.min(minX, point.x);
+        maxX = Math.max(maxX, point.x);
+      }));
+      // Each line is centred on the middle of its own letters; the second stands one leading below the first.
+      const shift = Number.isFinite(minX) ? -(minX + maxX) / 2 : 0;
+      glyphs.forEach((glyph) => translateGlyph(glyph, shift, -index * cap * TEXT_LINE_LEADING));
+      shapes.push(...glyphs);
+    });
+    return shapes;
+  }
   const text = displayTextOf(shape);
   if (!shape.textVertical) return font.generateShapes(text, size);
   const plain = textFont(shape.font ?? "Multilanguage");
@@ -181,7 +222,9 @@ function textOptions(shape: WorkplaneShape, size: number) {
     bevelEnabled: bevel > 0,
     bevelThickness: bevel * 0.22,
     bevelSize: bevel * 0.16,
-    bevelSegments: Math.max(1, shape.segments ?? 0),
+    // At most what the properties field offers (24): a saved design or an MCP call with more would make every letter's
+    // rounding millions of triangles (round 40).
+    bevelSegments: Math.min(24, Math.max(1, shape.segments ?? 0)),
   };
 }
 
@@ -944,6 +987,17 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
       };
       options.font.generateShapes(char, options.size).forEach((glyph) => glyphs.push({ glyph, map }));
     });
+  } else if (textTakesPlate(shape) && shape.textLogo?.draw !== "only") {
+    // A plate under the letters (Discussion #2604): one rectangle round letters and logo, which the layer's widening rounds.
+    const box = textLetterBox(shape);
+    const middle = textLetterOffset(shape);
+    const half = { x: box.width / 2, z: box.depth / 2 };
+    const corners = [[-half.x, -half.z], [half.x, -half.z], [half.x, half.z], [-half.x, half.z]].map(([x, z]) => new THREE.Vector2(x + middle.x, z + middle.z));
+    // Counter-clockwise in x/z, as an outline is (the logo's bridge does the same).
+    let area = 0;
+    for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) area += (corners[j].x - corners[i].x) * (corners[j].y + corners[i].y);
+    if (area < 0) corners.reverse();
+    glyphs.push({ glyph: new THREE.Shape(corners), map: (point) => ({ x: point.x, z: point.y }) });
   } else {
     const shapes = straightTextShapes(shape, LAYOUT_SIZE);
     let minX = Infinity;

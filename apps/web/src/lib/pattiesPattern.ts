@@ -1808,10 +1808,14 @@ function edgeMargin(settings: PattiesSettings, lean = 0) {
   return (settings.mode === "pieces" ? 0 : Math.max(settings.frame, PATTIES_MIN_GAP)) + lean;
 }
 
-/** Left and right: where the two ends meet round a body, each keeps half a bar, so the bar across the seam is whole. */
+/**
+ * Left and right: where the two ends meet round a body, each keeps half a bar, so the bar across the seam is whole. On a fan
+ * the sides slant, so openings that slope through the plate lean towards them: they keep that much further from them too
+ * (Antigravity round 39); straight rows pass no lean, their sides being upright.
+ */
 function sideMargin(settings: PattiesSettings, lean = 0) {
   if (!settings.seamless) return edgeMargin(settings, lean);
-  return settings.mode === "pieces" ? settings.gap / 2 : Math.max(settings.gap / 2, PATTIES_MIN_GAP);
+  return (settings.mode === "pieces" ? settings.gap / 2 : Math.max(settings.gap / 2, PATTIES_MIN_GAP)) + lean;
 }
 
 function cornered(outline: PattiesOutline) {
@@ -2093,10 +2097,11 @@ function ringLayout(settings: PattiesSettings, width: number, depth: number, rou
   };
 }
 
-function fanLayout(settings: PattiesSettings, lean: number): Layout {
+function fanLayout(settings: PattiesSettings, width: number, depth: number, lean: number): Layout {
   const fan = pattiesFan(settings);
-  if (fan.straight) return straightLayout(settings, fan.width, fan.depth, false, lean);
-  const margin = edgeMargin(settings, lean);
+  const fanLean = lean > 0 ? lean * Math.max(1, fan.depth / Math.max(1, depth), fan.width / Math.max(1, width)) : 0;
+  if (fan.straight) return straightLayout(settings, fan.width, fan.depth, false, fanLean);
+  const margin = edgeMargin(settings, fanLean);
   const half = fan.angle / 2;
   // The ring's middle sits below a standing fan and above a hanging one; the box round it is centred afterwards.
   const up = fan.wideTop ? 1 : -1;
@@ -2117,7 +2122,7 @@ function fanLayout(settings: PattiesSettings, lean: number): Layout {
   const start = Math.max(fan.inner, leastRing(settings, fan.angle));
   const from = Math.max(fan.inner + margin + CHORD, start);
   const to = fan.outer - margin - CHORD;
-  const marginU = sideMargin(settings, lean);
+  const marginU = sideMargin(settings, fanLean);
   const top = start * Math.log(fan.outer / start);
   const region: Region | null = to > from * 1.02 && fan.angle * start - 2 * marginU > MIN_FIGURE
     ? {
@@ -2140,7 +2145,7 @@ function fanLayout(settings: PattiesSettings, lean: number): Layout {
 }
 
 function layoutOf(settings: PattiesSettings, width: number, depth: number, lean: number): Layout {
-  if (settings.outline === "fan") return fanLayout(settings, lean);
+  if (settings.outline === "fan") return fanLayout(settings, width, depth, lean);
   const round = settings.outline === "round";
   return settings.layout === "polar" ? ringLayout(settings, width, depth, round, lean) : straightLayout(settings, width, depth, round, lean);
 }

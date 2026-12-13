@@ -67,7 +67,7 @@ U levého okraje je úzká lišta. Všechna její tlačítka shora dolů na jede
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umístí poznámku k návrhu | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Zobrazí nebo skryje poznámky a referenční body | [[Shift]]+[[N]] |
 
-Některá tlačítka jsou jen tam, kde fungují: dvě pro prsty na dotykové obrazovce, druhý pohled na počítači a oko a šipka pracovní roviny, když leží na ploše. Se zapnutým {{ui:workspace.measureBar}} stojí metr, úhelník, úhloměr a řez ve vlastní liště.
+Některá tlačítka jsou jen tam, kde fungují: dvě pro prsty na dotykové obrazovce, druhý pohled na počítači a oko a šipka pracovní roviny, když leží na ploše. Se zapnutým {{ui:workspace.measureBar}} stojí metr, úhelník a úhloměr místo toho ve vlastní liště (řez se tam přesune jen tehdy, když je lišta pohledu skrytá).
 
 Podrobněji:
 
@@ -92,7 +92,7 @@ V každém projektu si také můžete uložit čtyři vlastní pohledy. [[Shift]
 
 ### Úroveň detailů
 
-{{ui:detail.title}} v liště pohledu otevře posuvník, který určuje, kolik se kolem modelu kreslí, od {{ui:detail.level5}} po {{ui:detail.level1}}. {{ui:detail.level4}} vynechá poznámky a popisky podložky, {{ui:detail.level3}} také referenční body a vzdálenosti při posunu a k počátku, {{ui:detail.level2}} také rozměry u výběru, přichytávací čáry a šipky os a {{ui:detail.level1}} také mřížku.
+{{ui:detail.title}} v liště pohledu otevře posuvník, který určuje, kolik se kolem modelu kreslí, od {{ui:detail.level5}} po {{ui:detail.level1}}. {{ui:detail.level4}} vynechá poznámky a popisky podložky, {{ui:detail.level3}} také referenční body, vzdálenosti při posunu a k počátku a výšku nad podložkou, {{ui:detail.level2}} také rozměry u výběru, přichytávací čáry a šipky os a {{ui:detail.level1}} také mřížku. {{ui:detail.distances}} zahrnuje vzdálenosti při posunu, k počátku a výšku nad podložkou, zatímco {{ui:detail.dimensions}} zahrnuje pole rozměrů výběru (šířku, hloubku, výšku) a úhly.
 
 Pod posuvníkem má každá z těchto věcí vlastní přepínač; po změně se úroveň jmenuje {{ui:detail.own}}. {{ui:detail.handles}}, tedy čtverečky a šipky u výběru, zůstávají na každé úrovni, dokud je zde nevypnete. Co vypnete v nastavení, zůstává vypnuté na každé úrovni. Podržení [[V]] na chvíli ukáže vše, i to, co skryly [[Q]] a [[Shift+Q]]. Pole, do kterého přitom kliknete, zůstane po uvolnění otevřené. Mění se jen zobrazení: přichytávání a měření fungují dál, měření pásmem zůstávají vždy vidět a návrh ani export se nemění. Náčrt má vlastní posuvník pro poznámky, hrany jiných těles, rozměry a mřížku a tento prohlížeč si pamatuje oba.
 
@@ -131,7 +131,7 @@ Nové tvary se orientují podle pracovní roviny. Zpočátku jde o základní po
 2. Najeďte na plochu tělesa; zvýrazní se.
 3. Kliknutím na ni položíte pracovní rovinu. Nové tvary budou umístěny na této ploše.
 
-Kliknete-li místo toho na prázdnou podložku, rovina se vodorovně položí do zvoleného místa přichyceného k mřížce. Nové tvary i dokončený náčrt, včetně rotačního, se pak objeví tam místo středu podložky. Při takto vodorovně položené rovině se u původní podložky zobrazí jen obrys, protože dvě překryté mřížky by blikaly.
+Kliknete-li místo toho na prázdnou podložku, rovina je zase normální: celá podložka s mřížkou, počátek uprostřed. Podržíte-li při kliknutí [[Alt]], rovina se vodorovně položí do zvoleného místa přichyceného k mřížce. Nové tvary i dokončený náčrt, včetně rotačního, se pak objeví tam místo středu podložky. Při takto vodorovně položené rovině se u původní podložky zobrazí jen obrys, protože dvě překryté mřížky by blikaly.
 
 Na ploše se počátek roviny běžně přichytává k mřížce. Kliknutím poblíž rohu jej umístíte přesně do rohu. U hrany se přichytí na hranu a mřížka se s ní zarovná. Tak můžete záměrně zvolit její natočení. Mimo rohy a hrany je mřížka vodorovné plochy rovnoběžná s tělesem; natočení kvádru tedy přebírá.
 
@@ -178,7 +178,7 @@ Ozubené kolo v titulním řádku ({{ui:editor.workspaceSettings}}) otevře nast
 
 ### Vzhled: motiv a krychle
 
-{{ui:workspace.theme}} určuje barevné schéma celého programu: {{ui:workspace.themeSystem}} se řídí počítačem, další jsou {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} a {{ui:workspace.themeGraphite}}. Změnit ho lze i vpravo nahoře v editoru.
+{{ui:workspace.theme}} určuje barevné schéma celého programu: {{ui:workspace.themeSystem}} se řídí počítačem, další jsou {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} a {{ui:workspace.themeGraphite}}. Změnit ho lze i vpravo nahoře v editoru.
 
 {{ui:workspace.shapeColors}} zobrazí na obrázcích knihovny tvarů barvu, se kterou nový tvar začíná (barvu jeho druhu, nebo tu, kterou jste uložili přes {{ui:inspector.saveDefaults}}). Pokud dáváte přednost šedým obrázkům, vypněte to; prohlížeč si volbu zapamatuje.
 
@@ -210,7 +210,7 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 ![Nastavení vzhledu: barvy pozadí a pracovní roviny pro světlý motiv a zapnutí obrysů těles.](shot:settings-appearance)
 
-![Editor v tmavém motivu. Vpravo nahoře lze vybrat systémový, světlý, tmavý nebo grafitový motiv.](shot:editor-dark)
+![Editor v tmavém motivu. Vpravo nahoře lze vybrat systémový, světlý, stříbrný, tmavý nebo grafitový motiv.](shot:editor-dark)
 
 ### Vzhled: šipky os a obrysy
 
@@ -230,7 +230,7 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 ### Vzhled: rozměry na pracovní rovině
 
-{{ui:workspace.showMoveDimensions}} ukazuje, o kolik posouváte při tažení, {{ui:workspace.showOriginDimensions}} vzdálenosti výběru od počátku podložky, i při více vybraných tělesech. S {{ui:workspace.dimensionsAlwaysVisible}} zůstávají tyto rozměry vidět trvale, ne jen při tažení. Dokud je vybráno natočené těleso, jeho úhly se zobrazují pod ním na pracovní rovině; {{ui:workspace.showRotationAngles}} to vypne. Více v kapitole [Měření a poznámky](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} ukazuje, o kolik posouváte při tažení, {{ui:workspace.showOriginDimensions}} vzdálenosti výběru od počátku podložky, i při více vybraných tělesech. S {{ui:workspace.dimensionsAlwaysVisible}} zůstávají tyto rozměry — a u tělesa, které nestojí na podložce, také výška nad podložkou — vidět trvale, ne jen při tažení. Dokud je vybráno natočené těleso, jeho úhly se zobrazují pod ním na pracovní rovině; {{ui:workspace.showRotationAngles}} to vypne. Více v kapitole [Měření a poznámky](chapter:measuring-and-notes).
 
 ### Ovládání: výběr a přesouvání
 

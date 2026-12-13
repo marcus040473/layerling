@@ -71,7 +71,7 @@ Ved venstre kant sidder en smal bjælke. Alle dens knapper oppefra og ned på é
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sætter en note på designet | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Viser eller skjuler noterne og referencepunkterne | [[Shift]]+[[N]] |
 
-Nogle knapper står kun der, hvor de kan bruges: de to til fingre på en berøringsskærm, den anden visning på en computer, og øjet og pilen for arbejdsplanet, mens det ligger på en flade. Med {{ui:workspace.measureBar}} slået til står målebånd, vinkel, vinkelmåler og snitvisning i en bjælke for sig.
+Nogle knapper står kun der, hvor de kan bruges: de to til fingre på en berøringsskærm, den anden visning på en computer, og øjet og pilen for arbejdsplanet, mens det ligger på en flade. Med {{ui:workspace.measureBar}} slået til står målebånd, vinkel og vinkelmåler i en bjælke for sig i stedet (snitvisningen flytter kun derover, når visningsbjælken er skjult).
 
 Mere udførligt:
 
@@ -96,7 +96,7 @@ Du kan også gemme fire af dine egne visninger i hvert design. [[Shift]]+[[7]], 
 
 ### Detaljeniveau
 
-{{ui:detail.title}} i visningsbjælken åbner en skyder for, hvor meget der tegnes omkring din model, fra {{ui:detail.level5}} til {{ui:detail.level1}}. {{ui:detail.level4}} udelader noterne og pladens etiketter, {{ui:detail.level3}} også referencepunkterne og afstandene under flytning og til nulpunktet, {{ui:detail.level2}} også målene ved markeringen, snaplinjerne og aksepilene, og {{ui:detail.level1}} også gitteret.
+{{ui:detail.title}} i visningsbjælken åbner en skyder for, hvor meget der tegnes omkring din model, fra {{ui:detail.level5}} til {{ui:detail.level1}}. {{ui:detail.level4}} udelader noterne og pladens etiketter, {{ui:detail.level3}} også referencepunkterne, afstandene under flytning og til nulpunktet samt højden over pladen, {{ui:detail.level2}} også målene ved markeringen, snaplinjerne og aksepilene, og {{ui:detail.level1}} også gitteret. {{ui:detail.distances}} omfatter afstandene under flytning, til nulpunktet og højden over pladen, mens {{ui:detail.dimensions}} omfatter markeringens målefelter (bredde, dybde, højde) og vinklerne.
 
 Under skyderen har hver af dem sin egen kontakt; ændrer du en, hedder niveauet {{ui:detail.own}}. {{ui:detail.handles}}, firkanterne og pilene ved markeringen, bliver på alle niveauer, indtil du slår dem fra her. Det, du slår fra i indstillingerne, er fra på alle niveauer. Holdes [[V]] nede, vises alt et øjeblik, også det, som [[Q]] og [[Shift+Q]] har skjult. Et felt, du klikker på imens, bliver åbent, når du slipper. Kun visningen ændres: snap og måling virker videre, målebåndets målinger bliver altid stående, og hverken designet eller en eksport ændres. Skitsen har sin egen skyder til noter, andre deles kanter, mål og gitter, og denne browser husker begge.
 
@@ -134,7 +134,7 @@ Nye former justeres med arbejdsplanet. Til at starte med er det grundpladen med 
 2. Flyt musen over en flade på en form. Den lyser op.
 3. Et klik lægger arbejdsplanet der. Alt hvad du tilføjer nu sidder på den flade.
 
-Klik på den tomme plade i stedet, og arbejdsplanet ligger fladt på det sted du klikkede, på snapgitteret. Nye former og en færdig skitse, også en revolveret, vises så dér i stedet for i midten af pladen. Mens arbejdsplanet ligger fladt på pladen sådan, viser pladen kun sit omrids: to gitre i samme plan ville lave et flimrende mønster.
+Klik på den tomme plade i stedet, og arbejdsplanet er det normale igen: hele pladen med sit gitter, nulpunktet i midten. Hold [[Alt]] nede, mens du klikker, og arbejdsplanet ligger fladt på det sted du klikkede, på snapgitteret. Nye former og en færdig skitse, også en revolveret, vises så dér i stedet for i midten af pladen. Mens arbejdsplanet ligger fladt på pladen sådan, viser pladen kun sit omrids: to gitre i samme plan ville lave et flimrende mønster.
 
 På en flade snapper arbejdsplanets nulpunkt ellers til gitteret. Klik tæt på et hjørne af fladen og det sidder præcis på det hjørne. Tæt på en kant ligger det på kanten, og gitteret flugter med det; det er sådan du med vilje vælger gitterets vinkel. Uden et hjørne eller en kant løber gitteret på en liggende flade parallelt med formen, så på en vendt kasse er det vendt med den.
 
@@ -180,7 +180,7 @@ Tandhjulet i titellinjen ({{ui:editor.workspaceSettings}}) åbner indstillingern
 
 ### Udseende: tema og visningskube
 
-{{ui:workspace.theme}} sætter farveskemaet for hele programmet: {{ui:workspace.themeSystem}} følger din computer, de andre er {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} og {{ui:workspace.themeGraphite}}. Du kan også ændre det øverst til højre i editoren.
+{{ui:workspace.theme}} sætter farveskemaet for hele programmet: {{ui:workspace.themeSystem}} følger din computer, de andre er {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} og {{ui:workspace.themeGraphite}}. Du kan også ændre det øverst til højre i editoren.
 
 {{ui:workspace.shapeColors}} sætter den farve, en ny form starter med, på billederne i formbiblioteket (farven for sin art, eller den du gemte med {{ui:inspector.saveDefaults}}). Slå det fra, hvis du foretrækker grå billeder; din browser husker valget.
 
@@ -212,7 +212,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 ![Indstillingerne under Udseende: baggrunds- og arbejdsplanfarver for det lyse tema, og kontakten for kantlinjer på alle former.](shot:settings-appearance)
 
-![Editoren i det mørke farveskema. Du sætter farveskemaet øverst til højre: System, Lys, Mørk eller Grafit.](shot:editor-dark)
+![Editoren i det mørke farveskema. Du sætter farveskemaet øverst til højre: System, Lys, Sølv, Mørk eller Grafit.](shot:editor-dark)
 
 ### Udseende: aksepile og kantlinjer
 
@@ -232,7 +232,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 ### Udseende: mål på arbejdsplanet
 
-{{ui:workspace.showMoveDimensions}} viser hvor meget du flytter, mens du drager eller med piletasterne, {{ui:workspace.showOriginDimensions}} afstandene fra markeringen til pladens nulpunkt, også når flere legemer er valgt. Med {{ui:workspace.dimensionsAlwaysVisible}} forbliver målene synlige hele tiden, og ikke kun mens du drager. Mens en vendt legeme er valgt, vises dens vinkler under den på arbejdsplanet; {{ui:workspace.showRotationAngles}} slår det fra. Mere i [Måling og noter](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} viser hvor meget du flytter, mens du drager eller med piletasterne, {{ui:workspace.showOriginDimensions}} afstandene fra markeringen til pladens nulpunkt, også når flere legemer er valgt. Med {{ui:workspace.dimensionsAlwaysVisible}} forbliver disse mål – samt højden over pladen for et legeme, der ikke står på den – synlige hele tiden, og ikke kun mens du drager. Mens en vendt legeme er valgt, vises dens vinkler under den på arbejdsplanet; {{ui:workspace.showRotationAngles}} slår det fra. Mere i [Måling og noter](chapter:measuring-and-notes).
 
 ### Betjening: markering og flytning
 

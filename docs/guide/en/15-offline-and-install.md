@@ -30,7 +30,7 @@ When layerling is open in several tabs, they look out for each other: if another
 
 ## Language and appearance
 
-You choose the language at the top right, from the language list. The colour scheme beside it offers {{ui:theme.short.system}} (follows the operating system), {{ui:theme.short.light}}, {{ui:theme.short.dark}} and {{ui:theme.short.graphite}}, a neutral dark grey.
+You choose the language at the top right, from the language list. The colour scheme beside it offers {{ui:theme.short.system}} (follows the operating system), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} and {{ui:theme.short.graphite}}, a neutral dark grey.
 
 If you need only a few, {{ui:common.languageChoose}} at the end of the list keeps just those you tick; {{ui:common.languageShowAll}} brings them all back.
 
@@ -52,6 +52,8 @@ layerling needs no account and no registration, so a class can start right away 
 - **Starter designs and lesson instructions:** A `.lyl` file carries not only the 3D bodies and their history, but also pinned [notes](chapter:measuring-and-notes) on the workplane or on parts and [{{ui:editor.attachments}}](chapter:files-and-saving) (worksheets as `.md`, `.txt`, images or PDF). Hand out a partial starter `.lyl` file for students to open, or place it in a shared server folder where students pick {{ui:dashboard.openCopy}} so everyone works in their own copy without changing the template.
 - **Central storage on a school network or server:** On shared lab computers where browser storage resets or students switch seats, run layerling with `LAYERLING_SHARED_PROJECTS_DIR` and `LAYERLING_NEW_DESIGNS_ON_SERVER=always` (see [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)) so {{ui:dashboard.newOnServer}} stays locked on and every design is saved as a `.lyl` file on the server.
 - **Separate folders per student and teacher review:** On a trusted classroom LAN, subfolders per class or student in the shared server folder let the teacher open any design right from the start page when someone needs help. Where students should sign in and only see their own files, put an authenticating reverse proxy (HTTP Basic Auth or school SSO such as Authelia, oauth2-proxy or Cloudflare Access) in front of layerling and set `LAYERLING_USER_HEADER`: each student gets an isolated `.users/<user>/` folder, while the teacher can inspect, copy into or open any `.users/<user>/*.lyl` file from the server directory.
+- **Teacher access:** Set `LAYERLING_TEACHERS` to the signed-in names of the teachers, separated by commas (for example `LAYERLING_TEACHERS=teacher@school.org`). Their server tab then shows a {{ui:shared.studentsFolder}} folder with every student's folder, read only: opening a student's design makes a copy in the teacher's own folder, and the student's file stays as it is.
+- **A ready-made class tool:** [classling](https://github.com/ProggroP/classling) is an independent project (AGPL-3.0), not part of layerling and untested by us. Teachers create classes with a code, students sign in with the class code and a nickname, no e-mail, and teachers hand out starter designs and see everyone's work. It runs on plain PHP hosting in front of the unmodified layerling export and uses `LAYERLING_USER_HEADER` and `LAYERLING_TEACHERS`.
 
 ## Help and feedback
 

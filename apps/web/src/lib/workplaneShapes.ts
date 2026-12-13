@@ -260,7 +260,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -813,6 +813,7 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.depth = clamp.depth;
     next.height = clamp.height;
     next.size = resizedShapeSize(clamp.width, clamp.depth);
+    if (clamp.parts === "strap" && next.pipeClampDiameter2) next.pipeClampDiameter2 = 0;
   }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
@@ -1221,6 +1222,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisNotchDepth === b.skadisNotchDepth &&
     a.skadisSlotChamfer === b.skadisSlotChamfer &&
     a.skadisSplitBed === b.skadisSplitBed &&
+    a.skadisScrewSpacing === b.skadisScrewSpacing &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
@@ -1238,6 +1240,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.loftOffsetZ === b.loftOffsetZ &&
     a.loftWall === b.loftWall &&
     a.loftTopWall === b.loftTopWall &&
+    a.loftBottomLip === b.loftBottomLip &&
+    a.loftTopLip === b.loftTopLip &&
     a.loftTwist === b.loftTwist &&
     a.loftSmooth === b.loftSmooth &&
     a.loftSegments === b.loftSegments &&
@@ -1314,6 +1318,31 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.stairsRailing === b.stairsRailing &&
     a.stairsRailHeight === b.stairsRailHeight &&
     a.stairsRailThickness === b.stairsRailThickness &&
+    a.platformLength === b.platformLength &&
+    a.platformWidth === b.platformWidth &&
+    a.platformThickness === b.platformThickness &&
+    a.platformFrame === b.platformFrame &&
+    a.platformGrating === b.platformGrating &&
+    a.platformBarsAlong === b.platformBarsAlong &&
+    a.platformBar === b.platformBar &&
+    a.platformGap === b.platformGap &&
+    a.platformCrossBar === b.platformCrossBar &&
+    a.platformCrossSpacing === b.platformCrossSpacing &&
+    a.platformReliefDepth === b.platformReliefDepth &&
+    a.platformMinimum === b.platformMinimum &&
+    a.platformRailFront === b.platformRailFront &&
+    a.platformRailBack === b.platformRailBack &&
+    a.platformRailLeft === b.platformRailLeft &&
+    a.platformRailRight === b.platformRailRight &&
+    a.platformRailHeight === b.platformRailHeight &&
+    a.platformRailThickness === b.platformRailThickness &&
+    a.platformPostSpacing === b.platformPostSpacing &&
+    a.platformMidrail === b.platformMidrail &&
+    a.platformToePlate === b.platformToePlate &&
+    a.platformToeHeight === b.platformToeHeight &&
+    a.platformOpening === b.platformOpening &&
+    a.platformOpeningWidth === b.platformOpeningWidth &&
+    a.platformOpeningOffset === b.platformOpeningOffset &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&
@@ -1389,6 +1418,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     Boolean(a.textSilhouette) === Boolean(b.textSilhouette) &&
     Boolean(a.textStretch) === Boolean(b.textStretch) &&
     Boolean(a.textVertical) === Boolean(b.textVertical) &&
+    Boolean(a.textTwoLines) === Boolean(b.textTwoLines) &&
+    Boolean(a.textPlate) === Boolean(b.textPlate) &&
     (a.textSpacing ?? 0) === (b.textSpacing ?? 0) &&
     Boolean(a.textKerning) === Boolean(b.textKerning) &&
     (a.textLetterWidth ?? 100) === (b.textLetterWidth ?? 100) &&

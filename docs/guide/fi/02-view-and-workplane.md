@@ -69,7 +69,7 @@ Vasemmassa reunassa on kapea palkki. Kaikki painikkeet ylhäältä alkaen yhdell
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Lisää muistiinpanon suunnitelmaan | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Näyttää tai piilottaa muistiinpanot ja vertailupisteet | [[Shift]]+[[N]] |
 
-Osa painikkeista näkyy vain siellä, missä niitä voi käyttää: kaksi sormiohjausta kosketusnäytöllä, toinen näkymä tietokoneella sekä työtason silmä ja nuoli silloin, kun työtaso on pinnalla. Kun asetus {{ui:workspace.measureBar}} on päällä, mittanauha, suorakulma, kulmamitta ja leikkauskuva ovat sen sijaan omassa palkissaan.
+Osa painikkeista näkyy vain siellä, missä niitä voi käyttää: kaksi sormiohjausta kosketusnäytöllä, toinen näkymä tietokoneella sekä työtason silmä ja nuoli silloin, kun työtaso on pinnalla. Kun asetus {{ui:workspace.measureBar}} on päällä, mittanauha, suorakulma ja kulmamitta ovat sen sijaan omassa palkissaan (leikkauskuva siirtyy sinne vain silloin, kun näkymäpalkki on piilotettuna).
 
 Tarkemmin:
 
@@ -94,7 +94,7 @@ Voit myös tallentaa kuhunkin suunnitelmaan neljä omaa näkymää. [[Shift]]+[[
 
 ### Yksityiskohtaisuus
 
-Näkymäpalkin painike {{ui:detail.title}} avaa liukusäätimen sille, kuinka paljon mallisi ympärille piirretään tasolta {{ui:detail.level5}} tasolle {{ui:detail.level1}}. Taso {{ui:detail.level4}} jättää pois muistiinpanot ja alustan tekstit, taso {{ui:detail.level3}} lisäksi vertailupisteet sekä siirron aikaiset ja origon etäisyydet, taso {{ui:detail.level2}} lisäksi valinnan mitat, kohdistuksen apuviivat ja akselinuolet, ja taso {{ui:detail.level1}} vielä ruudukonkin.
+Näkymäpalkin painike {{ui:detail.title}} avaa liukusäätimen sille, kuinka paljon mallisi ympärille piirretään tasolta {{ui:detail.level5}} tasolle {{ui:detail.level1}}. Taso {{ui:detail.level4}} jättää pois muistiinpanot ja alustan tekstit, taso {{ui:detail.level3}} lisäksi vertailupisteet, siirron aikaiset ja origon etäisyydet sekä korkeuden alustasta, taso {{ui:detail.level2}} lisäksi valinnan mitat, kohdistuksen apuviivat ja akselinuolet, ja taso {{ui:detail.level1}} vielä ruudukonkin. {{ui:detail.distances}} kattaa siirron aikaiset etäisyydet, etäisyydet origoon ja korkeuden alustasta, kun taas {{ui:detail.dimensions}} kattaa valinnan mittakentät (leveys, syvyys, korkeus) ja kulmat.
 
 Liukusäätimen alla jokaisella näistä on oma kytkimensä; jos muutat yhtä niistä, tason nimeksi tulee {{ui:detail.own}}. Valinnan neliöt ja nuolet eli {{ui:detail.handles}} pysyvät kaikilla tasoilla, kunnes kytket ne tästä pois. Asetuksista pois kytketyt asiat pysyvät poissa kaikilla tasoilla. [[V]]-näppäimen pitäminen pohjassa näyttää kaiken hetkeksi, myös sen minkä [[Q]] ja [[Shift+Q]] ovat piilottaneet. Sillä välin napsauttamasi kenttä jää auki, kun päästät näppäimestä irti. Vain näkymä muuttuu: kohdistus ja mittaus toimivat edelleen, mittanauhan mittaus säilyy aina, eikä suunnitelma tai vienti muutu. Luonnoksella on oma liukusäätimensä muistiinpanoille, muiden osien särmille, mitoille ja ruudukolle, ja tämä selain muistaa molemmat.
 
@@ -131,7 +131,7 @@ Uudet muodot kohdistuvat työtasoon. Aluksi se on ruudukkoinen perusalusta. Voit
 2. Vie hiiri jonkin kappaleen pinnan päälle. Se syttyy valoon.
 3. Napsautus asettaa työtason siihen. Kaikki, mitä nyt lisäät, asettuu kyseiselle pinnalle.
 
-Jos napsautat sen sijaan tyhjää alustaa, työtaso asettuu litteästi napsauttamaasi kohtaan kohdistusruudukossa. Uudet muodot ja viimeistelty luonnos – myös pyöräytetty – ilmestyvät silloin siihen eivätkä alustan keskelle. Kun työtaso makaa näin litteänä alustan päällä, alustasta näkyy vain sen ääriviiva: kaksi samassa tasossa olevaa ruudukkoa muodostaisi välkkyvän kuvion.
+Jos napsautat sen sijaan tyhjää alustaa, työtaso on taas normaali: koko alusta ruudukkoineen, origo keskellä. Pidä [[Alt]] painettuna napsauttaessasi, niin työtaso asettuu litteästi napsauttamaasi kohtaan kohdistusruudukossa. Uudet muodot ja viimeistelty luonnos – myös pyöräytetty – ilmestyvät silloin siihen eivätkä alustan keskelle. Kun työtaso makaa näin litteänä alustan päällä, alustasta näkyy vain sen ääriviiva: kaksi samassa tasossa olevaa ruudukkoa muodostaisi välkkyvän kuvion.
 
 Pinnalla työtason origo kohdistuu muuten ruudukkoon. Napsauta läheltä pinnan kulmaa, niin se asettuu täsmälleen kyseiseen kulmaan. Lähellä reunaa se asettuu reunalle, ja ruudukko suuntautuu reunan mukaan; näin voit valita ruudukon kulman tarkoituksella. Ilman kulmaa tai reunaa vaakasuoran pinnan ruudukko kulkee kappaleen suuntaisesti, joten käännetyssä laatikossa se on kääntynyt sen mukana.
 
@@ -178,7 +178,7 @@ Alueiden yläpuolella oleva {{ui:workspace.search}} löytää asetuksen ilman, e
 
 ### Ulkoasu: teema ja näkymäkuutio
 
-{{ui:workspace.theme}} asettaa koko ohjelman värityksen: {{ui:workspace.themeSystem}} noudattaa tietokoneesi asetusta, ja muut vaihtoehdot ovat {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} ja {{ui:workspace.themeGraphite}}. Voit vaihtaa sen myös muokkaimen oikeassa yläkulmassa.
+{{ui:workspace.theme}} asettaa koko ohjelman värityksen: {{ui:workspace.themeSystem}} noudattaa tietokoneesi asetusta, ja muut vaihtoehdot ovat {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} ja {{ui:workspace.themeGraphite}}. Voit vaihtaa sen myös muokkaimen oikeassa yläkulmassa.
 
 {{ui:workspace.shapeColors}} näyttää muotokirjaston kuvissa värin, jolla uusi muoto alkaa (sen oman tyypin värin tai sen, jonka tallensit painikkeella {{ui:inspector.saveDefaults}}). Kytke se pois päältä, jos haluat mieluummin harmaat kuvat; selaimesi muistaa valinnan.
 
@@ -210,7 +210,7 @@ Asetus {{ui:workspace.classicLook}} määrittää työalueen samankaltaiseksi ku
 
 ![Asetukset kohdassa Ulkoasu: taustan ja työtason värit vaalealle teemalle sekä kytkin kaikkien kappaleiden särmäviivoille.](shot:settings-appearance)
 
-![Muokkain tummassa väriteemassa. Väriteema valitaan oikeasta yläkulmasta: Järjestelmä, Vaalea, Tumma tai Grafiitti.](shot:editor-dark)
+![Muokkain tummassa väriteemassa. Väriteema valitaan oikeasta yläkulmasta: Järjestelmä, Vaalea, Hopea, Tumma tai Grafiitti.](shot:editor-dark)
 
 ### Ulkoasu: akselinuolet ja särmäviivat
 
@@ -230,7 +230,7 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 
 ### Ulkoasu: mitat työtasolla
 
-{{ui:workspace.showMoveDimensions}} näyttää vetäessäsi tai nuolinäppäimillä liikuttaessasi, kuinka paljon siirryt, ja {{ui:workspace.showOriginDimensions}} näyttää valinnan etäisyydet alustan origoon, myös silloin kun useampi kappale on valittuna. Asetuksella {{ui:workspace.dimensionsAlwaysVisible}} nämä mitat pysyvät näkyvissä pysyvästi eivätkä vain vetämisen aikana. Kun käännetty kappale on valittuna, sen kulmat näkyvät alla työtasolla; {{ui:workspace.showRotationAngles}} kytkee sen pois. Lisää luvussa [Mittaus ja muistiinpanot](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} näyttää vetäessäsi tai nuolinäppäimillä liikuttaessasi, kuinka paljon siirryt, ja {{ui:workspace.showOriginDimensions}} näyttää valinnan etäisyydet alustan origoon, myös silloin kun useampi kappale on valittuna. Asetuksella {{ui:workspace.dimensionsAlwaysVisible}} nämä mitat – ja alustan yläpuolella olevan kappaleen korkeus alustasta – pysyvät näkyvissä pysyvästi eivätkä vain vetämisen aikana. Kun käännetty kappale on valittuna, sen kulmat näkyvät alla työtasolla; {{ui:workspace.showRotationAngles}} kytkee sen pois. Lisää luvussa [Mittaus ja muistiinpanot](chapter:measuring-and-notes).
 
 ### Ohjaus: valinta ja siirtäminen
 

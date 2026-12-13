@@ -69,7 +69,7 @@ La marginea din stânga se află o bară îngustă. Fiecare buton, de sus în jo
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Plasează o notiță pe proiect | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Arată sau ascunde notițele și punctele de reper | [[Shift]]+[[N]] |
 
-Unele butoane apar doar acolo unde pot fi folosite: cele două pentru degete pe un ecran tactil, a doua vizualizare pe un calculator, iar ochiul și săgeata planului de lucru cât timp acesta se află pe o față. Cu {{ui:workspace.measureBar}} pornit, ruleta, echera, raportorul și vederea în secțiune stau în schimb într-o bară proprie.
+Unele butoane apar doar acolo unde pot fi folosite: cele două pentru degete pe un ecran tactil, a doua vizualizare pe un calculator, iar ochiul și săgeata planului de lucru cât timp acesta se află pe o față. Cu {{ui:workspace.measureBar}} pornit, ruleta, echera și raportorul stau în schimb într-o bară proprie (vederea în secțiune se mută și ea acolo doar când bara de vizualizare este ascunsă).
 
 Mai în detaliu:
 
@@ -94,7 +94,7 @@ Un proiect se deschide așa cum l-ai lăsat: unghiul, mărirea și poziția vizu
 
 ### Nivelul de detaliu
 
-{{ui:detail.title}} din bara de vizualizare deschide un cursor pentru cât se desenează în jurul modelului tău, de la {{ui:detail.level5}} la {{ui:detail.level1}}. {{ui:detail.level4}} omite notițele și etichetele platformei, {{ui:detail.level3}} și punctele de reper și distanțele de la mutare și până la origine, {{ui:detail.level2}} și cotele de la selecție, liniile ajutătoare de fixare și săgețile axelor, iar {{ui:detail.level1}} și grila.
+{{ui:detail.title}} din bara de vizualizare deschide un cursor pentru cât se desenează în jurul modelului tău, de la {{ui:detail.level5}} la {{ui:detail.level1}}. {{ui:detail.level4}} omite notițele și etichetele platformei, {{ui:detail.level3}} și punctele de reper, distanțele de la mutare și până la origine, precum și înălțimea deasupra platformei, {{ui:detail.level2}} și cotele de la selecție, liniile ajutătoare de fixare și săgețile axelor, iar {{ui:detail.level1}} și grila. {{ui:detail.distances}} cuprinde distanțele la mutare, până la origine și înălțimea deasupra platformei, iar {{ui:detail.dimensions}} cuprinde casetele cu dimensiunile selecției (lățime, adâncime, înălțime) și unghiurile.
 
 Sub cursor, fiecare dintre acestea are propriul comutator; schimbă unul și nivelul se numește {{ui:detail.own}}. {{ui:detail.handles}}, pătratele și săgețile de la selecție, rămân la fiecare nivel până le oprești aici. Ce oprești în setări rămâne oprit la fiecare nivel. Ținând apăsat [[V]], se arată totul pentru un moment, inclusiv ce au ascuns [[Q]] și [[Shift+Q]]. Un câmp pe care faci clic între timp rămâne deschis după ce îl dai drumul. Se schimbă doar vizualizarea: fixarea și măsurarea merg mai departe, o măsurătoare a ruletei rămâne mereu, iar nici proiectul, nici o exportare nu se schimbă. Schița are propriul cursor, pentru notițe, muchiile altor piese, cote și grilă, iar acest browser le reține pe amândouă.
 
@@ -131,7 +131,7 @@ Formele noi se aliniază cu planul de lucru. Inițial acesta este placa de bază
 2. Mută mouse-ul peste o față a unui corp. Aceasta se luminează.
 3. Un clic pune planul de lucru acolo. Tot ce adaugi acum stă pe acea față.
 
-Fă în schimb clic pe platforma goală, iar planul de lucru se așază plat în locul pe care ai făcut clic, pe grila de fixare. Formele noi și o schiță terminată, și una revoluționată, apar atunci acolo, nu la mijlocul platformei. Cât timp planul de lucru stă plat pe platformă în acest fel, platforma își arată doar conturul: două grile în același plan ar face un model care pâlpâie.
+Fă în schimb clic pe platforma goală, iar planul de lucru este din nou cel normal: toată platforma cu grila ei, originea la mijloc. Ține apăsat [[Alt]] când faci clic, iar planul de lucru se așază plat în locul pe care ai făcut clic, pe grila de fixare. Formele noi și o schiță terminată, și una revoluționată, apar atunci acolo, nu la mijlocul platformei. Cât timp planul de lucru stă plat pe platformă în acest fel, platforma își arată doar conturul: două grile în același plan ar face un model care pâlpâie.
 
 Pe o față, originea planului de lucru se fixează altfel pe grilă. Fă clic aproape de un colț al feței și ea se așază exact pe acel colț. Aproape de o muchie, se așază pe muchie, iar grila se aliniază cu ea; așa alegi intenționat unghiul grilei. Fără un colț sau o muchie, grila de pe o față așezată merge paralel cu corpul, deci pe o cutie întoarsă este întoarsă odată cu ea.
 
@@ -178,7 +178,7 @@ Roata dințată din rândul de titlu ({{ui:editor.workspaceSettings}}) deschide 
 
 ### Aspect: temă și cub de vizualizare
 
-{{ui:workspace.theme}} stabilește schema de culori a întregului program: {{ui:workspace.themeSystem}} urmează calculatorul tău, celelalte sunt {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} și {{ui:workspace.themeGraphite}}. O poți schimba și în dreapta sus în editor.
+{{ui:workspace.theme}} stabilește schema de culori a întregului program: {{ui:workspace.themeSystem}} urmează calculatorul tău, celelalte sunt {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} și {{ui:workspace.themeGraphite}}. O poți schimba și în dreapta sus în editor.
 
 {{ui:workspace.shapeColors}} pune culoarea cu care pornește o formă nouă pe imaginile din biblioteca de forme (culoarea tipului ei sau cea salvată cu {{ui:inspector.saveDefaults}}). Oprește-l dacă preferi imagini gri; browserul își amintește alegerea.
 
@@ -210,7 +210,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 ![Setările de la Aspect: culorile fundalului și ale planului de lucru pentru tema deschisă și comutatorul pentru liniile de muchii de pe toate corpurile.](shot:settings-appearance)
 
-![Editorul în schema de culori întunecată. Schema de culori o stabilești în dreapta sus: Sistem, Luminos, Întunecat sau Grafit.](shot:editor-dark)
+![Editorul în schema de culori întunecată. Schema de culori o stabilești în dreapta sus: Sistem, Luminos, Argintiu, Întunecat sau Grafit.](shot:editor-dark)
 
 ### Aspect: săgețile axelor și liniile de muchii
 
@@ -230,7 +230,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 ### Aspect: cotele pe planul de lucru
 
-{{ui:workspace.showMoveDimensions}} arată cu cât te muți la tragere sau cu tastele săgeți, {{ui:workspace.showOriginDimensions}} distanțele selecției față de originea platformei, și cu mai multe corpuri selectate. Cu {{ui:workspace.dimensionsAlwaysVisible}}, aceste cote rămân vizibile permanent, nu doar în timp ce tragi. Cât timp un corp rotit este selectat, unghiurile lui apar sub el pe planul de lucru; {{ui:workspace.showRotationAngles}} oprește asta. Mai multe în [Măsurare și notițe](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} arată cu cât te muți la tragere sau cu tastele săgeți, {{ui:workspace.showOriginDimensions}} distanțele selecției față de originea platformei, și cu mai multe corpuri selectate. Cu {{ui:workspace.dimensionsAlwaysVisible}}, aceste cote — precum și înălțimea deasupra platformei când un corp nu stă pe ea — rămân vizibile permanent, nu doar în timp ce tragi. Cât timp un corp rotit este selectat, unghiurile lui apar sub el pe planul de lucru; {{ui:workspace.showRotationAngles}} oprește asta. Mai multe în [Măsurare și notițe](chapter:measuring-and-notes).
 
 ### Comenzi: selectare și mutare
 

@@ -23,7 +23,7 @@ Bir tasarımın derinliklerindeki birkaç parça üzerinde çalışmak için onl
 
 ![Nesne listesi: iki parçalı "Grup" grubu ve yanında bir küre. Bir klasör simgesi grubu açar.](shot:object-list)
 
-- Bir öğeye tıklamak, grubun içindeki parçalar dahil olmak üzere şekli seçer. Bir dosya yöneticisinde olduğu gibi [[Ctrl]] (Mac'te [[Cmd]]) bir öğeyi ekler veya tekrar çıkarır; [[Shift]] ise listenin gösterdiği sırayla en son tıklanandan buna kadar tüm öğeleri seçer; [[Ctrl]]+[[Shift]] bunları seçili olanlara ekler. Görünümde ise [[Shift]] ekleme ve çıkarma yapar. Oklar grupları açıp kapatır.
+- Bir öğeye tıklamak, grubun içindeki parçalar dahil olmak üzere şekli seçer. Bir dosya yöneticisinde olduğu gibi [[Ctrl]] (Mac'te [[Cmd]]) bir öğeyi ekler veya tekrar çıkarır; [[Shift]] ise listenin gösterdiği sırayla en son tıklanandan buna kadar tüm öğeleri seçer; [[Ctrl]]+[[Shift]] bunları seçili olanlara ekler. Görünümde ise [[Shift]] ekleme ve çıkarma yapar. Oklar grupları açıp kapatır. Görünümde bir şekil seçtiğinizde, satır görünür alanın dışındaysa liste oraya kaydırılır.
 - Adın yanındaki harf bir parçanın {{ui:outliner.solid}} veya {{ui:outliner.hole}} olduğunu belirtir: bu, sözcüğün ilk harfidir ve fareyi üzerine getirdiğinizde sözcüğün tamamı görünür.
 - Adın altında şeklin türü yazar. Artık basit bir şekil olmayan (yuvarlatılmış, içi boşaltılmış veya içe aktarılmış) bir gövde, STEP dışa aktarması onu tam olarak yazıyorsa {{ui:shape.exactBody}}, yalnızca üçgenlerden oluşuyorsa ve STL olarak dışa aktarılıyorsa {{ui:shape.mesh}} olarak görünür. Bir gövdeyi yuvarlattıktan veya içini boşalttıktan sonra uygulanan koniklik, eğim veya burkulma yalnızca ağ yapısını büker, bu nedenle artık {{ui:shape.mesh}} yazar.
 - Asma kilit ve göz simgeleri tek tek parçaları kilitler ve gizler.
@@ -70,6 +70,8 @@ Sürükleme başladığında [[Alt]] zaten basılıysa, Tinkercad'de olduğu gib
 
 Kısayol tuşu [[L]]'dir. [[Esc]] iptal eder.
 
+[[Ctrl]] tuşunu basılı tutup bir yan noktaya (sol, sağ, ön, arka, üst veya alt) tıkladığınızda, aynı kenarları hizalamak yerine hareket eden her şeklin ortası referansın o kenarına konur — örneğin bir kutunun sağ kenarına ortalanmış, yarısı dışarı taşan bir silindir. [[Ctrl]] basılıyken yan noktalar içinde nokta bulunan halkalara dönüşür ve üzerine gelindiğinde önizleme görünür; orta nokta her zamanki gibi çalışır. Tablette aynı mod için noktaların yanındaki {{ui:align.middleSwitch}} anahtarını kapatana kadar açabilirsiniz.
+
 ### Boyutları eşitleme
 
 Hizalama sırasında [[Alt]] tuşunu basılı tuttuğunuzda noktalar kareye dönüşür: tıklama artık şekilleri taşımaz, boyutlarını değiştirir. Bir taraftaki nokta her şekli o tarafa doğru uzatır ve diğer tarafı sanki tutamacını oraya sürüklemişsiniz gibi yerinde kalır. Ortadaki nokta her şekli yerinde bırakır ve ona o yöndeki genişliği, uzunluğu veya yüksekliği verir. Bu şekilde örneğin bir kutuyu aynı boyuttaki bir silindirle değiştirebilir veya bozuk bir ağ parçasının yerine temiz bir şekil koyabilirsiniz. [[Alt]] basılıyken bir noktanın üzerine geldiğinizde şekillerin ne kadar büyüyeceğini önceden görürsünüz.
@@ -89,6 +91,8 @@ Aralığı örneğin 5 mm olarak kendiniz yazmak için [[Alt]] tuşunu basılı 
 ## Aynalama
 
 {{ui:editor.tool.mirror}} ([[M]] veya seçime sağ tıklayıp seçerek) seçimi bir düzlem boyunca ters çevirir: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} veya {{ui:mirror.topBottom}}. İlgili eksen okuna tıklayın. Bu, simetrik parçalar için çok kullanışlıdır: bir yarısını oluşturun, kopyalayın ve kopyayı aynalayın.
+
+İki veya daha fazla şekil seçiliyken önce birine tıklayıp onu referans yapabilirsiniz: yerinde kalır ve aynalanmaz, diğer seçili şekiller ise onun ortasından geçen düzleme göre aynalanır (bir okun üzerine gelince önizleme görünür). Aynı şekle ikinci kez tıklamak referansı bırakır; başka bir seçili şekle tıklamak onu seçer. Seçimdeki kilitli bir şekil kendiliğinden referans olur.
 
 ## Döndürme ve pivotu ayarlama
 

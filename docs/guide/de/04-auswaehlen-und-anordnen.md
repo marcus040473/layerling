@@ -23,7 +23,7 @@ Bei vielen Teilen verliert man in der Ansicht leicht den Überblick. Die Objektl
 
 ![Die Objektliste: die Gruppe „Gruppe“ mit zwei Teilen und daneben eine Kugel. Ein Ordnersymbol öffnet die Gruppe.](shot:object-list)
 
-- Ein Klick auf einen Eintrag wählt die Form aus, auch die Teile innerhalb einer Gruppe. Wie im Explorer nimmt [[Strg]] (auf dem Mac [[Cmd]]) einen Eintrag dazu oder wieder weg, und [[Umschalt]] wählt alle Einträge vom zuletzt angeklickten bis zu diesem, in der Reihenfolge der Liste; [[Strg]]+[[Umschalt]] nimmt sie zur Auswahl dazu. In der Ansicht nimmt dagegen [[Umschalt]] dazu und wieder weg. Die Pfeile klappen Gruppen auf und zu.
+- Ein Klick auf einen Eintrag wählt die Form aus, auch die Teile innerhalb einer Gruppe. Wie im Explorer nimmt [[Strg]] (auf dem Mac [[Cmd]]) einen Eintrag dazu oder wieder weg, und [[Umschalt]] wählt alle Einträge vom zuletzt angeklickten bis zu diesem, in der Reihenfolge der Liste; [[Strg]]+[[Umschalt]] nimmt sie zur Auswahl dazu. In der Ansicht nimmt dagegen [[Umschalt]] dazu und wieder weg. Die Pfeile klappen Gruppen auf und zu. Wählst du eine Form in der Ansicht aus, rollt die Liste dorthin, wenn der Eintrag außerhalb des sichtbaren Bereichs liegt.
 - Der Buchstabe hinter dem Namen zeigt, ob ein Teil {{ui:outliner.solid}} oder {{ui:outliner.hole}} ist: Es ist der Anfangsbuchstabe des Worts, und mit der Maus darüber erscheint das ganze Wort.
 - Unter dem Namen steht, was für eine Form es ist. Ein Körper, der keine einfache Form mehr ist (verrundet, ausgehöhlt oder eingelesen), zeigt {{ui:shape.exactBody}}, wenn die STEP-Ausfuhr ihn exakt schreibt, und {{ui:shape.mesh}}, wenn er nur aus Dreiecken besteht und als STL hinausgeht. Eine Verjüngung, Neigung oder Verdrehung, die erst nach dem Verrunden oder Aushöhlen dazukommt, verformt nur sein Netz; dann steht dort {{ui:shape.mesh}}.
 - Schloss und Auge sperren und verstecken einzelne Teile.
@@ -70,6 +70,8 @@ Eine schräg gedrehte Form, etwa um 45°, hat als Bezug den Kasten um sich herum
 
 Die Taste dafür ist [[L]]. [[Esc]] bricht ab.
 
+Hältst du [[Strg]] gedrückt und klickst auf einen Seitenpunkt (links, rechts, vorn, hinten, oben oder unten), landet die Mitte jeder bewegten Form auf dieser Seite des Bezugs, statt Seite an Seite auszurichten – etwa ein Zylinder mittig auf der rechten Kante eines Quaders, sodass er halb übersteht. Solange [[Strg]] gedrückt ist, werden die Seitenpunkte zu Ringen mit einem Punkt in der Mitte und beim Überfahren erscheint die Vorschau; der Mittelpunkt bleibt wie gewohnt. Auf einem Tablet schaltet {{ui:align.middleSwitch}} neben den Punkten denselben Modus ein, bis du ihn wieder ausschaltest.
+
 ### Größe angleichen
 
 Hältst du beim Ausrichten [[Alt]] gedrückt, werden die Punkte zu Quadraten, und ein Klick verschiebt die Formen nicht, sondern ändert ihre Größe. Ein Punkt an der Seite streckt jede Form bis an diese Seite, ihre andere Seite bleibt stehen, als hättest du ihren Griff dorthin gezogen. Der Punkt in der Mitte lässt jede Form an ihrem Platz und gibt ihr die Breite, Länge oder Höhe in dieser Richtung. So tauschst du etwa einen Quader gegen einen gleich großen Zylinder oder ersetzt ein verunglücktes Stück eines Netzes durch eine saubere Form. Fährst du mit gedrückter [[Alt]]-Taste über einen Punkt, siehst du vorher, wie groß die Formen werden.
@@ -89,6 +91,8 @@ Halte [[Alt]] und klicke den Punkt, um den Abstand selbst einzutippen, etwa 5 mm
 ## Spiegeln
 
 {{ui:editor.tool.mirror}} ([[M]], oder per Rechtsklick auf die Auswahl) kippt die Auswahl an einer Ebene: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} oder {{ui:mirror.topBottom}}. Klicke dazu auf den passenden Achsenpfeil. Das ist praktisch für symmetrische Teile: Baue eine Hälfte, kopiere sie und spiegele die Kopie.
+
+Sind zwei oder mehr Formen ausgewählt, klicke zuerst eine davon an, um sie als Bezug zu wählen: Sie bleibt an ihrem Platz und wird nicht gespiegelt, während die anderen ausgewählten Formen an der Ebene durch ihre Mitte gespiegelt werden (beim Überfahren eines Pfeils erscheint die Vorschau). Ein zweiter Klick auf dieselbe Form lässt sie wieder los; ein Klick auf eine andere gewählte Form wählt diese. Eine gesperrte Form in der Auswahl ist von selbst der Bezug.
 
 ## Drehen und den Drehpunkt setzen
 

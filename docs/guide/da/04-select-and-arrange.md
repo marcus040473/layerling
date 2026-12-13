@@ -25,7 +25,7 @@ Den bliver åben eller lukket, som du lod den være, for hvert design, indtil du
 
 ![Objektlisten: gruppen "Gruppe" med to dele og en kugle ved siden af. Et mappeikon åbner gruppen.](shot:object-list)
 
-- Et klik på en post vælger formen, inklusive dele inde i en gruppe. Som i en filhåndtering tilføjer [[Ctrl]] ([[Cmd]] på en Mac) en post eller tager den væk igen, og [[Shift]] vælger alle poster fra den sidst klikkede til denne, i listens rækkefølge; [[Ctrl]]+[[Shift]] føjer dem til det valgte. I visningen er det i stedet [[Shift]], der tilføjer og tager væk. Pilene folder grupper åbne og i.
+- Et klik på en post vælger formen, inklusive dele inde i en gruppe. Som i en filhåndtering tilføjer [[Ctrl]] ([[Cmd]] på en Mac) en post eller tager den væk igen, og [[Shift]] vælger alle poster fra den sidst klikkede til denne, i listens rækkefølge; [[Ctrl]]+[[Shift]] føjer dem til det valgte. I visningen er det i stedet [[Shift]], der tilføjer og tager væk. Pilene folder grupper åbne og i. Når du vælger en form i visningen, ruller listen hen til den, hvis den er uden for det synlige område.
 - Bogstavet efter navnet viser, om en del er {{ui:outliner.solid}} eller {{ui:outliner.hole}}: det er ordets første bogstav, og hele ordet vises, når du holder musen over det.
 - Under navnet står, hvilken slags form det er. En form, der ikke længere er en simpel form (afrundet, udhulet eller importeret), viser {{ui:shape.exactBody}}, når STEP-eksporten skriver den eksakt, og {{ui:shape.mesh}}, når den kun består af trekanter og går ud som STL. En tilspidsning, hældning eller vridning, der først kommer til efter afrunding eller udhuling, bøjer kun dens mesh, så viser den {{ui:shape.mesh}}.
 - Hængelås og øje låser og skjuler enkelte dele.
@@ -72,6 +72,8 @@ En form vendt i en vinkel, for eksempel med 45°, har sin kasse omkring sig at j
 
 Tasten er [[L]]. [[Esc]] annullerer.
 
+Hold [[Ctrl]] nede og klik på et sidepunkt (venstre, højre, foran, bagved, top eller bund) for at sætte midten af hver flyttet form på den side af referencen i stedet for at flugte samme sider — for eksempel en cylinder centreret på højre kant af en kasse, så halvdelen stikker ud. Mens [[Ctrl]] holdes nede, bliver sidepunkterne til ringe med en prik i midten, og pegning viser forhåndsvisningen; midterpunktet virker som sædvanligt. På en tablet slår {{ui:align.middleSwitch}} ved siden af punkterne den samme tilstand til, indtil du slår den fra igen.
+
 ### Tilpas størrelser
 
 Hold [[Alt]] nede under justering, og punkterne bliver firkantede: et klik flytter ikke længere formerne, men ændrer deres størrelse. Et punkt på siden strækker hver form hen til den side, mens dens anden side bliver hvor den er, som om du havde trukket dens håndtag dertil. Punktet i midten lader hver form blive hvor den er og giver den bredden, længden eller höjden i den retning. Sådan kan du for eksempel bytte en kasse med en cylinder af samme størrelse, eller erstatte en brudt del af et mesh med en ren form. Flytter du over et punkt med [[Alt]] holdt, ser du på forhånd, hvor store formerne bliver.
@@ -91,6 +93,8 @@ Hold [[Alt]] nede og klik på punktet for selv at indtaste mellemrummet, fx 5 mm
 ## Spejling
 
 {{ui:editor.tool.mirror}} ([[M]], eller højreklik på markeringen og vælg den) vender markeringen over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klik den tilsvarende akse-pil. Det er handy for symmetriske dele: byg én halvdel, kopier den og spejl kopien.
+
+Når to eller flere former er valgt, kan du først klikke på en af dem som reference: den bliver stående og spejles ikke, mens de øvrige valgte former spejles over planet gennem dens midte (at pege på en pil viser forhåndsvisningen). Et nyt klik på den samme form slipper den igen; et klik på en anden valgt form vælger den i stedet. En låst form i markeringen er automatisk reference.
 
 ## Rotation og indstilling af rotationspunkt
 

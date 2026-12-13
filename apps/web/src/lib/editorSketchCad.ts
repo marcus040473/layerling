@@ -61,7 +61,8 @@ function ensureSketchCadWorker() {
     sketchCadPending.delete(event.data.requestId);
     pending.resolve(event.data);
   };
-  worker.onerror = () => {
+  const failWorker = () => {
+    if (sketchCadWorker !== worker) return;
     sketchCadPending.forEach((pending) => {
       pending.cancelTimer();
       // Most often the page outlived an update and its worker file is gone.
@@ -73,6 +74,8 @@ function ensureSketchCadWorker() {
     sketchCadWorker = null;
     sketchCadGate = null;
   };
+  worker.onerror = failWorker;
+  worker.onmessageerror = failWorker;
   sketchCadWorker = worker;
   sketchCadGate = gate;
   return worker;
@@ -112,7 +115,13 @@ function requestSketchCad(message: Record<string, unknown>, timeoutMs = SKETCH_C
       return () => window.clearTimeout(timer);
     })();
     sketchCadPending.set(requestId, { resolve, reject, cancelTimer });
-    worker.postMessage({ ...message, requestId });
+    try {
+      worker.postMessage({ ...message, requestId });
+    } catch (error) {
+      cancelTimer();
+      sketchCadPending.delete(requestId);
+      reject(error instanceof Error ? error : new Error(String(error)));
+    }
   });
 }
 
@@ -331,7 +340,11 @@ const SWEEP_PROBLEM_MESSAGES: Record<SweepProblem, MessageKey> = {
 export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?: WorkplaneShape | null) {
   const planned = sweepPlan(profile);
   if ("problem" in planned) {
-    throw new Error(t(SWEEP_PROBLEM_MESSAGES[planned.problem]));
+    throw new Error(
+      planned.problem === "many-paths"
+        ? t("sketch.sweepManyPaths", { count: planned.pathCount ?? 2 })
+        : t(SWEEP_PROBLEM_MESSAGES[planned.problem]),
+    );
   }
   const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true }, SKETCH_SWEEP_TIMEOUT_MS);
   if (response.type === "error") throw new Error(t("sketch.sweepFailed"));
@@ -460,7 +473,7 @@ async function cadShapeFromSketchRevolve(
     if (!shape) return null;
     // Like the mesh revolve: the body stands at the origin (or where the edited one stood); the
     // exact body keeps its own frame, so it follows the move.
-    return canonicalizeShape({
+    const revolved = canonicalizeShape({
       ...shape,
       x: existing?.x ?? 0,
       z: existing?.z ?? 0,
@@ -469,6 +482,7 @@ async function cadShapeFromSketchRevolve(
       sketchOperation: "revolve",
       sketchRevolve: settings,
     });
+    return existing ? canonicalizeShape(carryPreservedShapeMetadata(existing, revolved)) : revolved;
   } catch {
     return null;
   }
@@ -485,7 +499,7 @@ export async function shapeFromRevolvedSketchProfile(
   if (exact) return exact;
   const normalizedSettings = normalizeSketchRevolveSettings(settings);
   const mesh = buildSketchRevolveMesh(runtime, buildProfile, normalizedSettings);
-  return canonicalizeShape({
+  const revolved = canonicalizeShape({
     id: existing?.id ?? createLocalId("sketch-revolve"),
     name: existing?.name ?? "Sketch revolve",
     kind: "mesh",
@@ -518,6 +532,7 @@ export async function shapeFromRevolvedSketchProfile(
     locked: existing?.locked ?? false,
     hidden: existing?.hidden ?? false,
   } satisfies WorkplaneShape);
+  return existing ? canonicalizeShape(carryPreservedShapeMetadata(existing, revolved)) : revolved;
 }
 
 /**

@@ -170,6 +170,17 @@ export function validateSvgSourcePreflight(source: string) {
   }
 }
 
+/**
+ * The SVG namespace on an `<svg>` that has none: parsed without it, its elements are plain XML, which has no `style`,
+ * and SVGLoader (and the visibility check here) read inline styles only from there, so `style="display:none"`, fill
+ * none and inline colours were lost (Antigravity round 39). Browsers draw such a file as SVG all the same.
+ */
+export function withSvgNamespace(source: string) {
+  const tag = /<svg(?=[\s/>])[^>]*>/i.exec(source);
+  if (!tag || /\sxmlns\s*=/i.test(tag[0])) return source;
+  return source.slice(0, tag.index) + '<svg xmlns="http://www.w3.org/2000/svg"' + source.slice(tag.index + 4);
+}
+
 export function normalizeSvgUseReferences(source: string) {
   if (!/<use\b/i.test(source)) return source;
 
@@ -406,7 +417,9 @@ function svgCssRules(root: Element): SvgCssRule[] {
 export function resolveSvgStylesAndRects(source: string) {
   const hasStyle = /<style\b/i.test(source);
   const hasRect = /<rect\b/i.test(source);
-  if ((!hasStyle && !hasRect) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+  const hasPoly = /<poly(?:gon|line)\b/i.test(source);
+  const hasSkewableArc = /\btransform\s*=/i.test(source) && /<path\b[^>]*\bd\s*=\s*(["'])[^"']*[Aa]/i.test(source);
+  if ((!hasStyle && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
   if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
@@ -466,7 +479,207 @@ export function resolveSvgStylesAndRects(source: string) {
       changed = true;
     }
   }
+
+  // A polygon or polyline without a single pair of numbers: SVGLoader reads `points` and the path it made without
+  // checking either, and threw a TypeError over the whole file, even for one in a hidden group or a clip path
+  // (Antigravity round 39). It draws nothing, so it goes.
+  if (hasPoly) {
+    for (const poly of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "polygon" || element.localName === "polyline")) {
+      if (SVG_POINT_PAIR.test(poly.getAttribute("points") ?? "")) continue;
+      poly.parentNode?.removeChild(poly);
+      changed = true;
+    }
+  }
+
+  // An arc under a transform that skews it: SVGLoader turns the ellipse with it, but takes an arc that runs backwards
+  // (its end angle below its start, as a sweep-flag 0 arc can) for a whole ellipse and leaves its angles as they
+  // were, so the arc came out in the wrong place and the outline crossed itself (Antigravity round 39). Such an arc
+  // is given to it as Bézier curves, which it transforms point by point. Arcs under any other transform stay arcs.
+  if (hasSkewableArc) {
+    for (const path of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "path")) {
+      const d = path.getAttribute("d");
+      if (!d || !/[Aa]/.test(d) || !svgTransformSkews(cumulativeSvgTransform(path))) continue;
+      const curved = svgPathArcsAsCurves(d);
+      if (curved === null || curved === d) continue;
+      path.setAttribute("d", curved);
+      changed = true;
+    }
+  }
   return changed ? new XMLSerializer().serializeToString(document) : source;
+}
+
+/** A pair of numbers as SVGLoader reads them from `points`. */
+const SVG_POINT_PAIR = /([+-]?\d*\.?\d+(?:e[+-]?\d+)?)(?:,|\s)([+-]?\d*\.?\d+(?:e[+-]?\d+)?)/;
+
+/** The linear part [a, b, c, d] of an SVG transform list (x' = a·x + c·y, y' = b·x + d·y); translations do not matter here. */
+type SvgLinear = [number, number, number, number];
+const SVG_IDENTITY: SvgLinear = [1, 0, 0, 1];
+
+function multiplySvgLinear(m: SvgLinear, n: SvgLinear): SvgLinear {
+  return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3]];
+}
+
+function svgTransformLinear(value: string | null): SvgLinear {
+  let out = SVG_IDENTITY;
+  if (!value) return out;
+  for (const match of value.matchAll(/(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g)) {
+    const args = (match[2].match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? []).map(Number);
+    const radians = (args[0] ?? 0) * Math.PI / 180;
+    let m: SvgLinear = SVG_IDENTITY;
+    switch (match[1]) {
+      case "matrix": if (args.length >= 4) m = [args[0], args[1], args[2], args[3]]; break;
+      case "scale": m = [args[0] ?? 1, 0, 0, args[1] ?? args[0] ?? 1]; break;
+      case "rotate": m = [Math.cos(radians), Math.sin(radians), -Math.sin(radians), Math.cos(radians)]; break;
+      case "skewX": m = [1, 0, Math.tan(radians), 1]; break;
+      case "skewY": m = [1, Math.tan(radians), 0, 1]; break;
+      default: break;
+    }
+    out = multiplySvgLinear(out, m);
+  }
+  return out;
+}
+
+/** The linear part of the transforms from the drawing down to `element`, its own last. */
+function cumulativeSvgTransform(element: Element): SvgLinear {
+  const chain: Element[] = [];
+  for (let current: Element | null = element; current; current = current.parentElement) chain.unshift(current);
+  return chain.reduce((m, node) => multiplySvgLinear(m, svgTransformLinear(node.getAttribute("transform"))), SVG_IDENTITY);
+}
+
+/** Whether SVGLoader takes this transform for a skewing one (its isTransformSkewed), only then reading arcs wrongly. */
+function svgTransformSkews([a, b, c, d]: SvgLinear) {
+  const basisDot = a * c + b * d;
+  if (basisDot === 0) return false;
+  return Math.abs(basisDot / (Math.hypot(a, b) * Math.hypot(c, d))) > Number.EPSILON;
+}
+
+const SVG_PATH_PARAMETERS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
+
+/**
+ * The path data with every elliptical arc written as cubic Bézier curves (SVG implementation notes F.6, at most a
+ * quarter turn each), the rest as it was, one command each. A smooth curve right after an arc keeps the current point
+ * as its first control point, as it had after the arc. Null when the data cannot be read (SVGLoader then has it as it is).
+ */
+export function svgPathArcsAsCurves(d: string): string | null {
+  let at = 0;
+  const skip = () => { while (at < d.length && /[\s,]/.test(d[at])) at += 1; };
+  const numberPattern = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
+  const numberAt = () => {
+    skip();
+    numberPattern.lastIndex = at;
+    const match = numberPattern.exec(d);
+    if (!match) return null;
+    at = numberPattern.lastIndex;
+    return Number(match[0]);
+  };
+  const flagAt = () => {
+    skip();
+    if (d[at] !== "0" && d[at] !== "1") return null;
+    at += 1;
+    return d[at - 1] === "1";
+  };
+  const out: string[] = [];
+  let x = 0, y = 0, startX = 0, startY = 0;
+  let command = "";
+  let afterArc = false;
+  for (;;) {
+    skip();
+    if (at >= d.length) break;
+    if (/[A-Za-z]/.test(d[at])) {
+      command = d[at];
+      at += 1;
+    } else if (!command || command === "z" || command === "Z") return null;
+    const lower = command.toLowerCase();
+    const count = SVG_PATH_PARAMETERS[lower];
+    if (count === undefined) return null;
+    const relative = command !== command.toUpperCase();
+    if (lower === "z") {
+      out.push(command);
+      x = startX;
+      y = startY;
+      afterArc = false;
+      continue;
+    }
+    if (lower === "a") {
+      const rx = numberAt(), ry = numberAt(), turn = numberAt(), large = flagAt(), sweep = flagAt(), ex = numberAt(), ey = numberAt();
+      if (rx === null || ry === null || turn === null || large === null || sweep === null || ex === null || ey === null) return null;
+      const toX = relative ? x + ex : ex, toY = relative ? y + ey : ey;
+      const curves = svgArcCubics(x, y, rx, ry, turn, large, sweep, toX, toY);
+      out.push(curves.length ? curves.map((c) => `C ${c.join(" ")}`).join(" ") : `L ${toX} ${toY}`);
+      x = toX;
+      y = toY;
+      afterArc = true;
+      continue;
+    }
+    const values: number[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const value = numberAt();
+      if (value === null) return null;
+      values.push(value);
+    }
+    let written = command;
+    if (afterArc && lower === "s") {
+      // After an arc a smooth curve's first control point is the current point: written out, as after a C it would not be.
+      written = relative ? "c" : "C";
+      values.unshift(relative ? 0 : x, relative ? 0 : y);
+    }
+    out.push(`${written} ${values.join(" ")}`);
+    const endX = lower === "v" ? x : values[values.length - (lower === "h" ? 1 : 2)];
+    const endY = lower === "h" ? y : values[values.length - 1];
+    x = relative ? x + (lower === "v" ? 0 : endX) : endX;
+    y = relative ? y + (lower === "h" ? 0 : endY) : endY;
+    if (lower === "m") {
+      startX = x;
+      startY = y;
+      // Further pairs after a move are lines.
+      command = relative ? "l" : "L";
+    }
+    afterArc = false;
+  }
+  return out.join(" ");
+}
+
+/** An elliptical arc from (x1, y1) to (x2, y2) as cubic Bézier curves [c1x, c1y, c2x, c2y, x, y]; none for a straight piece. */
+function svgArcCubics(x1: number, y1: number, rxIn: number, ryIn: number, turnDegrees: number, large: boolean, sweep: boolean, x2: number, y2: number): number[][] {
+  if (x1 === x2 && y1 === y2) return [];
+  let rx = Math.abs(rxIn), ry = Math.abs(ryIn);
+  if (rx === 0 || ry === 0) return [];
+  const phi = (turnDegrees % 360) * Math.PI / 180;
+  const cos = Math.cos(phi), sin = Math.sin(phi);
+  const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+  const x1p = cos * dx + sin * dy, y1p = -sin * dx + cos * dy;
+  const lambda = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+  if (lambda > 1) {
+    rx *= Math.sqrt(lambda);
+    ry *= Math.sqrt(lambda);
+  }
+  const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+  const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+  let coefficient = Math.sqrt(Math.max(0, num / den));
+  if (large === sweep) coefficient = -coefficient;
+  const cxp = coefficient * rx * y1p / ry, cyp = -coefficient * ry * x1p / rx;
+  const cx = cos * cxp - sin * cyp + (x1 + x2) / 2, cy = sin * cxp + cos * cyp + (y1 + y2) / 2;
+  const angle = (ux: number, uy: number, vx: number, vy: number) => {
+    const a = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy)))));
+    return ux * vy - uy * vx < 0 ? -a : a;
+  };
+  const theta = angle(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+  let delta = angle((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+  if (!sweep && delta > 0) delta -= 2 * Math.PI;
+  else if (sweep && delta < 0) delta += 2 * Math.PI;
+  const pieces = Math.max(1, Math.ceil(Math.abs(delta) / (Math.PI / 2) - 1e-9));
+  const step = delta / pieces;
+  const k = (4 / 3) * Math.tan(step / 4);
+  const point = (t: number) => [cx + rx * Math.cos(t) * cos - ry * Math.sin(t) * sin, cy + rx * Math.cos(t) * sin + ry * Math.sin(t) * cos];
+  const tangent = (t: number) => [-rx * Math.sin(t) * cos - ry * Math.cos(t) * sin, -rx * Math.sin(t) * sin + ry * Math.cos(t) * cos];
+  const out: number[][] = [];
+  for (let i = 0; i < pieces; i += 1) {
+    const t0 = theta + i * step, t1 = t0 + step;
+    const [p0x, p0y] = point(t0), [p1x, p1y] = i === pieces - 1 ? [x2, y2] : point(t1);
+    const [d0x, d0y] = tangent(t0), [d1x, d1y] = tangent(t1);
+    out.push([p0x + k * d0x, p0y + k * d0y, p1x - k * d1x, p1y - k * d1y, p1x, p1y]);
+  }
+  return out;
 }
 
 function numericStyleValue(value: unknown, fallback = 1) {
@@ -1116,11 +1329,143 @@ export function svgProfilePaths(paths: readonly THREE.ShapePath[]) {
   return paths.map(extrusionProfileFromPath).filter((path): path is THREE.ShapePath => Boolean(path));
 }
 
+export type SvgSketchSubPath = { subPath: THREE.Path; closed: boolean };
+
+/**
+ * Joins open strokes whose ends meet uniquely within tolerance into connected chains (open or closed).
+ * Used by sketch SVG import so a path split into several open pieces (e.g. from Affinity or multiple
+ * touching `<line>`/`<path>` elements) comes in as one connected chain.
+ */
+function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
+  const strokes = open.filter((path) => path.curves.length > 0).map((path) => ({
+    path,
+    ends: [path.curves[0].getPoint(0), path.curves[path.curves.length - 1].getPoint(1)] as const,
+  }));
+  if (strokes.length === 0) return [];
+  if (strokes.length === 1) return [{ subPath: strokes[0].path, closed: false }];
+
+  let extent = 1;
+  strokes.forEach(({ ends }) => ends.forEach((end) => { extent = Math.max(extent, Math.abs(end.x), Math.abs(end.y)); }));
+  const tolerance = Math.max(0.01, extent * 1e-6);
+  const near = tolerance * tolerance;
+  const square = tolerance * 4;
+  const squareKey = (column: number, row: number) => (column + 1048576) * 2097152 + (row + 1048576);
+  const squares = Number.isFinite(extent) ? new Map<number, number[]>() : null;
+  if (squares) {
+    strokes.forEach(({ ends }, index) => ends.forEach((end, which) => {
+      const key = squareKey(Math.floor(end.x / square), Math.floor(end.y / square));
+      const list = squares.get(key);
+      if (list) list.push(index * 2 + which);
+      else squares.set(key, [index * 2 + which]);
+    }));
+  }
+  const partner = (stroke: number, end: 0 | 1) => {
+    const own = strokes[stroke].ends[end];
+    let found: { stroke: number; end: 0 | 1 } | null = null;
+    let count = 0;
+    const meet = (index: number, otherEnd: 0 | 1) => {
+      if (index === stroke && otherEnd === end) return;
+      if (!(strokes[index].ends[otherEnd].distanceToSquared(own) <= near)) return;
+      count += 1;
+      found = { stroke: index, end: otherEnd };
+    };
+    if (squares) {
+      const column = Math.floor(own.x / square);
+      const row = Math.floor(own.y / square);
+      for (let dx = -1; dx <= 1; dx += 1) {
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (const entry of squares.get(squareKey(column + dx, row + dy)) ?? []) meet(entry >> 1, (entry & 1) as 0 | 1);
+        }
+      }
+    } else {
+      for (let index = 0; index < strokes.length; index += 1) {
+        meet(index, 0);
+        meet(index, 1);
+      }
+    }
+    return count === 1 ? (found as { stroke: number; end: 0 | 1 } | null) : null;
+  };
+
+  const used = new Set<number>();
+  const result: SvgSketchSubPath[] = [];
+  const buildChain = (run: Array<{ stroke: number; reversed: boolean }>, closed: boolean): SvgSketchSubPath[] => {
+    const curves = run.flatMap(({ stroke, reversed }) => {
+      const own = strokes[stroke].path.curves as THREE.Curve<THREE.Vector2>[];
+      return reversed ? [...own].reverse().map(reversedCurve) : own;
+    });
+    if (curves.some((curve) => !curve)) {
+      return run.map(({ stroke }) => ({ subPath: strokes[stroke].path, closed: false }));
+    }
+    const joined = new THREE.Path();
+    joined.curves.push(...(curves as THREE.Curve<THREE.Vector2>[]));
+    joined.autoClose = closed;
+    return [{ subPath: joined, closed }];
+  };
+
+  // First follow open chains starting from any free end (no unique partner on that end).
+  for (let first = 0; first < strokes.length; first += 1) {
+    if (used.has(first)) continue;
+    const p0 = partner(first, 0);
+    const p1 = partner(first, 1);
+    if (p0 && p1) continue;
+    const startReversed = Boolean(p0 && !p1);
+    const run: Array<{ stroke: number; reversed: boolean }> = [];
+    let current: { stroke: number; reversed: boolean } | null = { stroke: first, reversed: startReversed };
+    while (current) {
+      run.push(current);
+      used.add(current.stroke);
+      const next = partner(current.stroke, current.reversed ? 0 : 1);
+      current = next && !used.has(next.stroke) ? { stroke: next.stroke, reversed: next.end === 1 } : null;
+    }
+    result.push(...buildChain(run, false));
+  }
+
+  // Remaining unused strokes form closed loops (or cycles).
+  for (let first = 0; first < strokes.length; first += 1) {
+    if (used.has(first)) continue;
+    const run: Array<{ stroke: number; reversed: boolean }> = [];
+    let current: { stroke: number; reversed: boolean } | null = { stroke: first, reversed: false };
+    let closed = false;
+    while (current) {
+      run.push(current);
+      used.add(current.stroke);
+      const next = partner(current.stroke, current.reversed ? 0 : 1);
+      if (next && next.stroke === first && next.end === 0) {
+        closed = run.length > 1;
+        break;
+      }
+      current = next && !used.has(next.stroke) ? { stroke: next.stroke, reversed: next.end === 1 } : null;
+    }
+    result.push(...buildChain(run, closed));
+  }
+
+  return result;
+}
+
+/**
+ * The visible sub-paths of a drawing for importing into the sketch editor (Discussion #2650):
+ * includes both closed outlines and open strokes (with or without fill), unlike {@link svgProfilePaths}
+ * which keeps only closed profiles for 3D extrusion.
+ */
+export function svgSketchPaths(paths: readonly THREE.ShapePath[]): SvgSketchSubPath[] {
+  const closed: SvgSketchSubPath[] = [];
+  const open: THREE.Path[] = [];
+  for (const path of paths) {
+    if (!pathHasVisibleFill(path) && !pathHasVisibleStroke(path)) continue;
+    for (const subPath of path.subPaths) {
+      if (!subPath.curves.length) continue;
+      if (subPathIsClosed(subPath)) closed.push({ subPath, closed: true });
+      else open.push(subPath);
+    }
+  }
+  return [...closed, ...joinedOpenSubPaths(open)];
+}
+
 /** The checked and parsed drawing, as both the mesh and the sketch import read it. */
 export function parseSvgForImport(raw: string) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const parsed = svgLoader.parse(resolveSvgStylesAndRects(expandSvgUseElements(normalizeSvgUseReferences(normalizeSvgDocumentType(source)))));
+  const parsed = svgLoader.parse(resolveSvgStylesAndRects(expandSvgUseElements(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source))))));
   const parsedXml = parsed.xml as unknown as XMLDocument | Element;
   const root = "documentElement" in parsedXml ? parsedXml.documentElement : parsedXml;
   if (root.localName !== "svg" || root.querySelector("parsererror")) {

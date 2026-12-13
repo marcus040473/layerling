@@ -67,7 +67,7 @@ Aan de linkerrand staat een smalle balk. Alle knoppen, van boven naar beneden, i
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Zet een notitie bij het ontwerp | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Toont of verbergt de notities en referentiepunten | [[Shift]]+[[N]] |
 
-Sommige knoppen staan er alleen waar ze werken: de twee voor vingers op een touchscreen, de tweede weergave op een computer, en het oog en de pijl van het werkvlak zolang het op een vlak ligt. Met {{ui:workspace.measureBar}} aan staan het meetlint, de winkelhaak, de gradenboog en de doorsnede in een eigen balk.
+Sommige knoppen staan er alleen waar ze werken: de twee voor vingers op een touchscreen, de tweede weergave op een computer, en het oog en de pijl van het werkvlak zolang het op een vlak ligt. Met {{ui:workspace.measureBar}} aan staan het meetlint, de winkelhaak en de gradenboog in een eigen balk (de doorsnede verhuist daar alleen mee naartoe als de weergavebalk verborgen is).
 
 Uitgebreider:
 
@@ -92,7 +92,7 @@ Je kunt in elk ontwerp ook vier eigen weergaven bewaren. [[Shift]]+[[7]], [[Shif
 
 ### Detailniveau
 
-{{ui:detail.title}} in de weergavebalk opent een schuif voor hoeveel er rond je model wordt getekend, van {{ui:detail.level5}} tot {{ui:detail.level1}}. {{ui:detail.level4}} laat de notities en de plaatlabels weg, {{ui:detail.level3}} ook de referentiepunten en de afstanden bij het verplaatsen en tot de oorsprong, {{ui:detail.level2}} ook de maten bij de selectie, de vastkliklijnen en de aspijlen, en {{ui:detail.level1}} ook het raster.
+{{ui:detail.title}} in de weergavebalk opent een schuif voor hoeveel er rond je model wordt getekend, van {{ui:detail.level5}} tot {{ui:detail.level1}}. {{ui:detail.level4}} laat de notities en de plaatlabels weg, {{ui:detail.level3}} ook de referentiepunten, de afstanden bij het verplaatsen en tot de oorsprong en de hoogte boven de plaat, {{ui:detail.level2}} ook de maten bij de selectie, de vastkliklijnen en de aspijlen, en {{ui:detail.level1}} ook het raster. {{ui:detail.distances}} omvat de afstanden bij het verplaatsen, tot de oorsprong en de hoogte boven de plaat, terwijl {{ui:detail.dimensions}} de maatvelden van de selectie (breedte, diepte, hoogte) en de hoeken omvat.
 
 Onder de schuif heeft elk daarvan een eigen schakelaar; wijzig je er een, dan heet het niveau {{ui:detail.own}}. {{ui:detail.handles}}, de vierkantjes en pijlen bij de selectie, blijven op elk niveau tot je ze hier uitzet. Wat je in de instellingen uitzet, blijft op elk niveau uit. [[V]] ingedrukt houden toont even alles, ook wat [[Q]] en [[Shift+Q]] hebben verborgen. Een veld dat je intussen aanklikt, blijft na het loslaten open. Alleen de weergave verandert: vastklikken en meten werken door, metingen van het meetlint blijven altijd staan, en het ontwerp en een export veranderen niet. De schets heeft een eigen schuif, voor notities, randen van andere onderdelen, maten en raster, en deze browser onthoudt beide.
 
@@ -131,7 +131,7 @@ Nieuwe vormen richten zich naar het werkvlak. In het begin is dat de grondplaat 
 2. Beweeg de muis over een vlak van een lichaam. Het licht op.
 3. Een klik legt het werkvlak daar neer. Alles wat je nu toevoegt, staat op dat vlak.
 
-Klik je in plaats daarvan op de lege plaat, dan ligt het werkvlak plat op de plek waar je klikte, op het uitlijnraster. Nieuwe vormen en een afgeronde schets, ook een omwentelingsschets, verschijnen dan daar in plaats van in het midden van de plaat. Zolang het werkvlak zo plat op de plaat ligt, toont de plaat alleen zijn omtrek: twee rasters in hetzelfde vlak zouden een flikkerend patroon geven.
+Klik je in plaats daarvan op de lege plaat, dan is het werkvlak weer het gewone: de hele plaat met zijn raster, de oorsprong in het midden. Houd je [[Alt]] ingedrukt terwijl je klikt, dan ligt het werkvlak plat op de plek waar je klikte, op het uitlijnraster. Nieuwe vormen en een afgeronde schets, ook een omwentelingsschets, verschijnen dan daar in plaats van in het midden van de plaat. Zolang het werkvlak zo plat op de plaat ligt, toont de plaat alleen zijn omtrek: twee rasters in hetzelfde vlak zouden een flikkerend patroon geven.
 
 Op een vlak klikt de oorsprong van het werkvlak verder vast aan het raster. Klik dicht bij een hoek van het vlak en hij zit precies op die hoek. Dicht bij een rand ligt hij op de rand en lijnt het raster ermee uit; zo kies je bewust de hoek van het raster. Zonder hoek of rand loopt het raster op een liggend vlak evenwijdig aan het lichaam, dus op een gedraaide kubus is het mee gedraaid.
 
@@ -178,7 +178,7 @@ Het tandwiel in de titelregel ({{ui:editor.workspaceSettings}}) opent de instell
 
 ### Weergave: thema en kubus
 
-{{ui:workspace.theme}} bepaalt het kleurenschema van het hele programma: {{ui:workspace.themeSystem}} volgt je computer, de andere zijn {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} en {{ui:workspace.themeGraphite}}. Je kunt het ook rechtsboven in de editor wisselen.
+{{ui:workspace.theme}} bepaalt het kleurenschema van het hele programma: {{ui:workspace.themeSystem}} volgt je computer, de andere zijn {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} en {{ui:workspace.themeGraphite}}. Je kunt het ook rechtsboven in de editor wisselen.
 
 {{ui:workspace.shapeColors}} zet de kleur waarmee een nieuwe vorm begint op de plaatjes van de vormenbibliotheek (de kleur van zijn soort, of die je met {{ui:inspector.saveDefaults}} bewaarde). Zet het uit als je liever grijze plaatjes hebt; je browser onthoudt de keuze.
 
@@ -210,7 +210,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 ![De instellingen onder Weergave: achtergrond- en werkvlakkleuren voor het lichte thema, en de schakelaar voor randlijnen op alle lichamen.](shot:settings-appearance)
 
-![De editor in het donkere kleurenschema. Het kleurenschema stel je rechtsboven in: Systeem, Licht, Donker of Grafiet.](shot:editor-dark)
+![De editor in het donkere kleurenschema. Het kleurenschema stel je rechtsboven in: Systeem, Licht, Zilver, Donker of Grafiet.](shot:editor-dark)
 
 ### Weergave: aspijlen en randlijnen
 
@@ -230,7 +230,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 ### Weergave: maten op het werkvlak
 
-{{ui:workspace.showMoveDimensions}} toont hoeveel je verschuift tijdens het slepen, {{ui:workspace.showOriginDimensions}} de afstanden van de selectie tot de oorsprong van de plaat, ook met meerdere lichamen geselecteerd. Met {{ui:workspace.dimensionsAlwaysVisible}} blijven deze maten altijd zichtbaar, niet alleen tijdens het slepen. Zolang een gedraaid lichaam geselecteerd is, staan zijn hoeken eronder op het werkvlak; {{ui:workspace.showRotationAngles}} zet dat uit. Meer in [Meten en notities](chapter:meten-en-notities).
+{{ui:workspace.showMoveDimensions}} toont hoeveel je verschuift tijdens het slepen, {{ui:workspace.showOriginDimensions}} de afstanden van de selectie tot de oorsprong van de plaat, ook met meerdere lichamen geselecteerd. Met {{ui:workspace.dimensionsAlwaysVisible}} blijven deze maten — en de hoogte boven de plaat als een lichaam daar niet op staat — altijd zichtbaar, niet alleen tijdens het slepen. Zolang een gedraaid lichaam geselecteerd is, staan zijn hoeken eronder op het werkvlak; {{ui:workspace.showRotationAngles}} zet dat uit. Meer in [Meten en notities](chapter:meten-en-notities).
 
 ### Bediening: selecteren en verplaatsen
 

@@ -23,7 +23,7 @@ Med mange deler er det lett å miste oversikten i visningen. Objektlisten ({{ui:
 
 ![Objektlisten: gruppen «Gruppe» med to deler og en kule ved siden av. Et mappeikon åpner gruppen.](shot:object-list)
 
-- Et klikk på en oppføring velger formen, også deler inni en gruppe. Som i en filbehandler legger [[Ctrl]] ([[Cmd]] på Mac) til en oppføring eller tar den bort igjen, og [[Shift]] velger alle oppføringer fra den du klikket på sist og til denne, i den rekkefølgen listen viser; [[Ctrl]]+[[Shift]] legger dem til i det som allerede er valgt. I visningen er det i stedet [[Shift]] som legger til og tar bort. Pilene utvider og slår sammen grupper.
+- Et klikk på en oppføring velger formen, også deler inni en gruppe. Som i en filbehandler legger [[Ctrl]] ([[Cmd]] på Mac) til en oppføring eller tar den bort igjen, og [[Shift]] velger alle oppføringer fra den du klikket på sist og til denne, i den rekkefølgen listen viser; [[Ctrl]]+[[Shift]] legger dem til i det som allerede er valgt. I visningen er det i stedet [[Shift]] som legger til og tar bort. Pilene utvider og slår sammen grupper. Når du velger en form i visningen, ruller listen til den hvis den er utenfor det synlige området.
 - Bokstaven etter navnet viser om en del er {{ui:outliner.solid}} eller {{ui:outliner.hole}}: det er den første bokstaven i ordet, og hele ordet vises når du holder musepekeren over den.
 - Under navnet står det hva slags form det er. Et legeme som ikke lenger er en enkel grunnform (avrundet, hulet ut eller importert), viser {{ui:shape.exactBody}} når STEP-eksporten skriver det eksakt, og {{ui:shape.mesh}} når det bare består av trekanter og eksporteres som STL. En koning, helning eller vridning lagt til etter at et legeme er avrundet eller hulet ut, bøyer bare nettet, så da står det {{ui:shape.mesh}}.
 - Hengelås og øye låser og skjuler enkeltdeler.
@@ -70,6 +70,8 @@ En form som er dreid på skrå, for eksempel 45°, har boksen rundt seg å juste
 
 Hurtigtasten er [[L]]. [[Esc]] avbryter.
 
+Hold [[Ctrl]] inne og klikk på en sideprikk (venstre, høyre, foran, bak, topp eller bunn) for å sette midten av hver flyttet form på den siden av referansen i stedet for å stille opp samme sider — for eksempel en sylinder sentrert på høyre kant av en boks slik at halvparten stikker ut. Mens [[Ctrl]] holdes inne, blir sideprikkene til ringer med en prikk i midten og peking viser forhåndsvisningen; midtprikken virker som vanlig. På et nettbrett slår {{ui:align.middleSwitch}} ved siden av prikkene på samme modus til du slår den av igjen.
+
 ### Tilpasse størrelser
 
 Holder du inne [[Alt]] mens du justerer, blir prikkene til firkanter: et klikk flytter ikke lenger formene, men endrer størrelsen deres. Et punkt på en side strekker hver form ut til den siden mens motsatt side blir stående der den er, som om du hadde dratt håndtaket dit. Punktet i midten lar hver form bli på plassen sin og gir den bredden, lengden eller høyden i den retningen. Slik kan du for eksempel bytte ut en boks med en sylinder i samme størrelse, eller erstatte en ødelagt del av et nett med en ren form. Beveger du pekeren over et punkt mens [[Alt]] holdes nede, ser du på forhånd hvor store formene blir.
@@ -89,6 +91,8 @@ Hold inne [[Alt]] og klikk på punktet for å skrive inn avstanden selv, for eks
 ## Speile
 
 Verktøyet {{ui:editor.tool.mirror}} ([[M]], eller høyreklikk på utvalget og velg det) vender utvalget speilvendt over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klikk på den tilhørende aksepilen. Dette er praktisk for symmetriske deler: bygg den ene halvdelen, kopier den og speil kopien.
+
+Når to eller flere former er valgt, kan du først klikke på én av dem som referanse: den blir stående og speiles ikke, mens de andre valgte formene speiles over planet gjennom midten dens (peking på en pil viser forhåndsvisningen). Et nytt klikk på den samme formen slipper den igjen; et klikk på en annen valgt form velger den i stedet. En låst form i utvalget er referanse av seg selv.
 
 ## Rotere og sette rotasjonspunkt
 

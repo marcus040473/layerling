@@ -23,7 +23,7 @@ Quando ci sono molte parti, è facile perderne qualcuna nella vista. L’elenco 
 
 ![L’elenco degli oggetti: il gruppo “Gruppo” contiene due parti e accanto c’è una sfera. L’icona della cartella apre il gruppo.](shot:object-list)
 
-- Fai clic su una voce per selezionare la forma, anche se si trova dentro un gruppo. Come in un gestore di file, [[Ctrl]] ([[Cmd]] su Mac) aggiunge o rimuove una voce, e [[Shift]] seleziona tutte le voci dall'ultima cliccata fino a questa, nell'ordine della lista; [[Ctrl]]+[[Shift]] le aggiunge alla selezione. Nella vista, invece, è [[Shift]] ad aggiungere e rimuovere. Le frecce aprono e chiudono i gruppi.
+- Fai clic su una voce per selezionare la forma, anche se si trova dentro un gruppo. Come in un gestore di file, [[Ctrl]] ([[Cmd]] su Mac) aggiunge o rimuove una voce, e [[Shift]] seleziona tutte le voci dall'ultima cliccata fino a questa, nell'ordine della lista; [[Ctrl]]+[[Shift]] le aggiunge alla selezione. Nella vista, invece, è [[Shift]] ad aggiungere e rimuovere. Le frecce aprono e chiudono i gruppi. Quando selezioni una forma nella vista, l'elenco scorre fino a mostrarla se è fuori dall'area visibile.
 - La lettera dopo il nome indica se una parte è {{ui:outliner.solid}} o {{ui:outliner.hole}}: è l'iniziale della parola, e la parola intera compare tenendoci sopra il mouse.
 - Sotto il nome compare il tipo di forma. Un corpo che non è più una forma semplice (arrotondato, svuotato o importato) mostra {{ui:shape.exactBody}} quando l'esportazione STEP lo scrive in modo esatto, e {{ui:shape.mesh}} quando è fatto solo di triangoli e va esportato come STL. Una rastremazione, un'inclinazione o una torsione aggiunte dopo aver arrotondato o svuotato un corpo piegano solo la sua mesh, quindi allora mostra {{ui:shape.mesh}}.
 - Il lucchetto e l’occhio bloccano o nascondono le singole parti.
@@ -70,6 +70,8 @@ Una forma ruotata, per esempio di 45°, viene allineata usando il proprio riquad
 
 Il tasto è [[L]]. [[Esc]] annulla.
 
+Tieni premuto [[Ctrl]] e fai clic su un punto laterale (sinistra, destra, davanti, dietro, sopra o sotto) per portare il centro di ogni forma mossa su quel lato del riferimento invece di allineare gli stessi lati — ad esempio un cilindro centrato sul bordo destro di un parallelepipedo, così che sporga per metà. Mentre [[Ctrl]] è premuto, i punti laterali diventano anelli con un punto al centro e il passaggio del puntatore mostra l'anteprima; il punto centrale resta invariato. Su un tablet, attiva {{ui:align.middleSwitch}} accanto ai punti per la stessa modalità finché non la disattivi.
+
 ### Uguagliare le dimensioni
 
 Tieni premuto [[Alt]] durante l’allineamento e i punti diventano quadratini: un clic non sposta più le forme, ma ne cambia le dimensioni. Un punto su un lato allunga ogni forma fino a quel lato, mentre il lato opposto resta dov’è, come se avessi trascinato lì la sua maniglia. Il punto centrale lascia ogni forma al suo posto e le dà la larghezza, la lunghezza o l’altezza in quella direzione. Così puoi, per esempio, sostituire una scatola con un cilindro delle stesse dimensioni, o una parte rovinata di una mesh con una forma pulita. Passando sopra un punto con [[Alt]] premuto vedi prima quanto diventano grandi le forme.
@@ -89,6 +91,8 @@ Tieni premuto [[Alt]] e fai clic sul punto per digitare tu la distanza, per esem
 ## Specchiare
 
 {{ui:editor.tool.mirror}} ([[M]], oppure clic destro sulla selezione e scelta del comando) riflette la selezione rispetto a un piano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Fai clic sulla freccia dell’asse corrispondente. È utile per le parti simmetriche: costruisci una metà, copiala e specchia la copia.
+
+Con due o più forme selezionate, fai prima clic su una di esse per usarla come riferimento: resta al suo posto e non viene specchiata, mentre le altre forme selezionate si specchiano rispetto al piano passante per il suo centro (passando su una freccia si vede l'anteprima). Un secondo clic sulla stessa forma la rilascia; un clic su un'altra forma selezionata sceglie quella. Una forma bloccata nella selezione fa automaticamente da riferimento.
 
 ## Ruotare e impostare il punto di rotazione
 

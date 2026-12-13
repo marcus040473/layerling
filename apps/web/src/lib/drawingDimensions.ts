@@ -78,9 +78,10 @@ export function drawingSnapTargets(view: DimensionView): DrawingSnapTargets {
     return { key, entry };
   };
   for (const line of p.lines) {
+    if (!Number.isFinite(line.a[0]) || !Number.isFinite(line.a[1]) || !Number.isFinite(line.b[0]) || !Number.isFinite(line.b[1])) continue;
     const dx = line.b[0] - line.a[0], dy = line.b[1] - line.a[1];
     const length = Math.hypot(dx, dy);
-    if (length < 1e-6) continue;
+    if (!(length >= 1e-6) || !Number.isFinite(length)) continue;
     const a = node(line.a), b = node(line.b);
     if (a.key === b.key) continue;
     a.entry.ends.push({ other: b.key, direction: [dx / length, dy / length], hidden: line.hidden });
@@ -156,7 +157,7 @@ export function dimensionValue(dimension: Pick<DrawingDimension, "kind" | "a" | 
     : kind === "horizontal" ? Math.abs(b[0] - a[0])
       : kind === "vertical" ? Math.abs(b[1] - a[1])
         : Math.hypot(b[0] - a[0], b[1] - a[1]);
-  return value >= 0.005 ? value : null;
+  return Number.isFinite(value) && value >= 0.005 ? value : null;
 }
 
 /**
@@ -215,14 +216,16 @@ export function drawingDimensionPrimitives(projection: Pick<DrawingProjection, "
   const { kind, a, b, at } = dimension;
   // A bore's dimension not resolved yet (the preview while it is placed) measures the diameter `at` keeps.
   const value = dimension.value ?? dimensionValue(dimension, kind === "diameter" ? at : 0);
-  if (value === null || value === undefined) return out;
+  if (value === null || value === undefined || !Number.isFinite(value) || !Number.isFinite(at)) return out;
   const label = (kind === "diameter" ? "Ø " : "") + formatDimension(value);
   const labelWidth = sheetTextWidth(label) * TEXT_SIZE;
 
   if (kind === "diameter") {
     const dx = b[0] - a[0], dy = b[1] - a[1];
-    const length = Math.hypot(dx, dy) || 1;
-    const u: DrawingPoint = [dx / length, dy / length];
+    const length = Math.hypot(dx, dy);
+    // The leader goes from the middle towards b; with b on the middle it leans up to the right, so the arrow still
+    // sits on the rim and not on the centre.
+    const u: DrawingPoint = length >= 1e-6 ? [dx / length, dy / length] : [Math.SQRT1_2, Math.SQRT1_2];
     const rim: DrawingPoint = [a[0] + u[0] * value / 2, a[1] + u[1] * value / 2];
     const end: DrawingPoint = length > value / 2 ? b : [a[0] + u[0] * (value / 2 + 6), a[1] + u[1] * (value / 2 + 6)];
     line(rim, end, THIN);
@@ -255,6 +258,7 @@ export function drawingDimensionPrimitives(projection: Pick<DrawingProjection, "
   // Aligned: parallel to a-b, `at` to its left looking from a to b.
   const dx = b[0] - a[0], dy = b[1] - a[1];
   const length = Math.hypot(dx, dy);
+  if (!(length >= 1e-6) || !Number.isFinite(length)) return out;
   const u: DrawingPoint = [dx / length, dy / length];
   const n: DrawingPoint = [-u[1], u[0]];
   const side = at >= 0 ? 1 : -1;

@@ -69,7 +69,7 @@ En el borde izquierdo hay una barra estrecha. Todos sus botones, de arriba abajo
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca una nota en el diseño | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Muestra u oculta las notas y los puntos de referencia | [[Mayús]]+[[N]] |
 
-Algunos botones solo aparecen donde se pueden usar: los dos para dedos en una pantalla táctil, la segunda vista en un ordenador, y el ojo y la flecha del plano de trabajo mientras está sobre una cara. Con {{ui:workspace.measureBar}} activado, la cinta métrica, la escuadra, el transportador y la vista en corte están en una barra propia.
+Algunos botones solo aparecen donde se pueden usar: los dos para dedos en una pantalla táctil, la segunda vista en un ordenador, y el ojo y la flecha del plano de trabajo mientras está sobre una cara. Con {{ui:workspace.measureBar}} activado, la cinta métrica, la escuadra y el transportador están en una barra propia en su lugar (la vista en corte se mueve allí también solo cuando la barra de vista está oculta).
 
 Con más detalle:
 
@@ -94,7 +94,7 @@ Además, en cada diseño puedes guardar cuatro vistas propias. [[Mayús]]+[[7]],
 
 ### Nivel de detalle
 
-{{ui:detail.title}}, en la barra de vista, abre un control deslizante para cuánto se dibuja alrededor del modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} quita las notas y los rótulos de la placa; {{ui:detail.level3}}, también los puntos de referencia y las distancias al mover y hasta el origen; {{ui:detail.level2}}, también las medidas de la selección, las líneas de ajuste y las flechas de los ejes; y {{ui:detail.level1}}, también la cuadrícula.
+{{ui:detail.title}}, en la barra de vista, abre un control deslizante para cuánto se dibuja alrededor del modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} quita las notas y los rótulos de la placa; {{ui:detail.level3}}, también los puntos de referencia, las distancias al mover y hasta el origen, y la altura sobre la placa; {{ui:detail.level2}}, también las medidas de la selección, las líneas de ajuste y las flechas de los ejes; y {{ui:detail.level1}}, también la cuadrícula. {{ui:detail.distances}} abarca las distancias al mover, hasta el origen y la altura sobre la placa, mientras que {{ui:detail.dimensions}} abarca los cuadros de medidas de la selección (ancho, fondo, alto) y los ángulos.
 
 Debajo, cada uno de estos elementos tiene su propio interruptor; si cambias uno, el nivel se llama {{ui:detail.own}}. {{ui:detail.handles}}, los cuadrados y flechas de la selección, se quedan en todos los niveles hasta que los desactives aquí. Lo que desactivas en los ajustes queda desactivado en todos los niveles. Mantener pulsada [[V]] lo muestra todo un momento, también lo que [[Q]] y [[Shift+Q]] han ocultado. Un campo en el que hagas clic mientras tanto sigue abierto al soltar. Solo cambia la vista: el ajuste y la medición siguen funcionando, las medidas de la cinta métrica siempre se ven, y no cambian ni el diseño ni la exportación. El boceto tiene su propio control, para notas, aristas de otras piezas, medidas y cuadrícula, y este navegador recuerda ambos.
 
@@ -131,7 +131,7 @@ Las formas nuevas se alinean con el plano de trabajo. Al principio es la placa b
 2. Pasa el ratón por encima de una cara de un cuerpo. La cara se ilumina.
 3. Un clic pone ahí el plano de trabajo. Todo lo que añadas a partir de ahora se apoya en esa cara.
 
-Si en cambio haces clic en la placa vacía, el plano de trabajo queda horizontal en el punto donde has hecho clic, ajustado a la cuadrícula. Las formas nuevas y los bocetos terminados, también los de revolución, aparecen entonces ahí y no en el centro de la placa. Mientras el plano de trabajo esté así, tendido sobre la placa, la placa solo muestra su contorno: dos cuadrículas en el mismo plano formarían un dibujo que parpadea.
+Si en cambio haces clic en la placa vacía, el plano de trabajo vuelve a ser el normal: toda la placa con su cuadrícula, el origen en el centro. Si mantienes pulsado [[Alt]] al hacer clic, el plano de trabajo queda horizontal en el punto donde has hecho clic, ajustado a la cuadrícula. Las formas nuevas y los bocetos terminados, también los de revolución, aparecen entonces ahí y no en el centro de la placa. Mientras el plano de trabajo esté así, tendido sobre la placa, la placa solo muestra su contorno: dos cuadrículas en el mismo plano formarían un dibujo que parpadea.
 
 En una cara, el origen del plano de trabajo se ajusta normalmente a la cuadrícula. Si haces clic cerca de una esquina de la cara, queda justo en esa esquina. Cerca de una arista, queda sobre la arista y la cuadrícula se alinea con ella; así eliges a propósito el ángulo de la cuadrícula. Sin una esquina ni una arista cerca, la cuadrícula de una cara horizontal va paralela al cuerpo, así que en una caja girada queda girada con ella.
 
@@ -178,7 +178,7 @@ La rueda dentada de la fila del título ({{ui:editor.workspaceSettings}}) abre l
 
 ### Aspecto: tema y cubo de vista
 
-{{ui:workspace.theme}} elige la combinación de colores de todo el programa: {{ui:workspace.themeSystem}} sigue la de tu ordenador, y las demás son {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} y {{ui:workspace.themeGraphite}}. También puedes cambiarla arriba a la derecha del editor.
+{{ui:workspace.theme}} elige la combinación de colores de todo el programa: {{ui:workspace.themeSystem}} sigue la de tu ordenador, y las demás son {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} y {{ui:workspace.themeGraphite}}. También puedes cambiarla arriba a la derecha del editor.
 
 {{ui:workspace.shapeColors}} pone en las imágenes de la biblioteca de formas el color con el que empieza una forma nueva (el de su tipo, o el que guardaste con {{ui:inspector.saveDefaults}}). Desactívalo si prefieres las imágenes en gris; el navegador recuerda lo que elijas.
 
@@ -210,7 +210,7 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 ![Los ajustes de Aspecto: colores del fondo y del plano de trabajo para el tema claro, y el interruptor de las líneas de arista en todos los cuerpos.](shot:settings-appearance)
 
-![El editor con la combinación de colores oscura. La combinación de colores se elige arriba a la derecha: Sistema, Claro, Oscuro o Grafito.](shot:editor-dark)
+![El editor con la combinación de colores oscura. La combinación de colores se elige arriba a la derecha: Sistema, Claro, Plata, Oscuro o Grafito.](shot:editor-dark)
 
 ### Aspecto: flechas de los ejes y líneas de arista
 
@@ -230,7 +230,7 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 ### Aspecto: medidas en el plano de trabajo
 
-{{ui:workspace.showMoveDimensions}} muestra cuánto desplazas lo que arrastras, y {{ui:workspace.showOriginDimensions}}, las distancias de la selección al origen de la placa, también con varios cuerpos seleccionados. Con {{ui:workspace.dimensionsAlwaysVisible}}, estas medidas se quedan siempre a la vista, y no solo mientras arrastras. Mientras hay un cuerpo girado seleccionado, sus ángulos aparecen debajo de él en el plano de trabajo; {{ui:workspace.showRotationAngles}} lo desactiva. Más en [Medidas y notas](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} muestra cuánto desplazas lo que arrastras, y {{ui:workspace.showOriginDimensions}}, las distancias de la selección al origen de la placa, también con varios cuerpos seleccionados. Con {{ui:workspace.dimensionsAlwaysVisible}}, estas medidas — y la altura sobre la placa cuando un cuerpo no se apoya en ella — se quedan siempre a la vista, y no solo mientras arrastras. Mientras hay un cuerpo girado seleccionado, sus ángulos aparecen debajo de él en el plano de trabajo; {{ui:workspace.showRotationAngles}} lo desactiva. Más en [Medidas y notas](chapter:measuring-and-notes).
 
 ### Controles: seleccionar y mover
 

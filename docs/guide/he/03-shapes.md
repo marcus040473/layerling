@@ -11,7 +11,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![ספריית הצורות. כל תמונה קטנה מרונדרת מהגיאומטריה האמיתית של הצורה.](shot:shape-menu)
 
-הספרייה היא רשימה אחת בקטעים, מ-{{ui:library.section.basic}} עד {{ui:library.section.helpers}}, וליד כל קטע מספר הצורות שבו. לחיצה על שם של קטע מקפלת אותו, והדפדפן זוכר מה קיפלתם; בפעם הראשונה כולם פתוחים. למעלה, {{ui:library.recent}} מכיל את ארבע הצורות האחרונות שהוספתם. שדה החיפוש מוצא צורה לפי שמה ולפי מילים אחרות עבורה, גם באנגלית וגם בגרמנית: «USB» מוצא את {{ui:shape.port}}. בזמן ההקלדה מוצגים רק הקטעים שיש בהם התאמה; שדה ריק מחזיר את הקטעים המקופלים כפי שהיו. {{ui:myShapes.title}} למעלה הוא שורה אחת עד שתשמרו שם צורה.
+הספרייה היא רשימה אחת בקטעים, מ-{{ui:library.section.basic}} עד {{ui:library.section.architecture}}, וליד כל קטע מספר הצורות שבו. לחיצה על שם של קטע מקפלת אותו, והדפדפן זוכר מה קיפלתם; בפעם הראשונה כולם פתוחים. למעלה, {{ui:library.recent}} מכיל את ארבע הצורות האחרונות שהוספתם. שדה החיפוש מוצא צורה לפי שמה ולפי מילים אחרות עבורה, גם באנגלית וגם בגרמנית: «USB» מוצא את {{ui:shape.port}}. בזמן ההקלדה מוצגים רק הקטעים שיש בהם התאמה; שדה ריק מחזיר את הקטעים המקופלים כפי שהיו. {{ui:myShapes.title}} למעלה הוא שורה אחת עד שתשמרו שם צורה.
 
 הספרייה נסגרת אחרי כל צורה שבוחרים. סרגל הכותרת שלה מזיז אותה, כך שאפשר להציב אותה במקום שלא מסתיר את הנקודה שאליה מכוונים, למשל מעל לוח המאפיינים; לחיצה כפולה על סרגל הכותרת מחזירה אותה מתחת ללחצן שלה, והמקום שבו השארתם אותה נשמר בדפדפן. הסיכה בסרגל הכותרת משאירה את הספרייה פתוחה בזמן שמוסיפים כמה צורות ברצף. הקצוות והפינות שלה מושכים את הגודל, רחב וגבוה ככל שהמסך מרשה; גם הגודל נשמר בדפדפן, ולחיצה כפולה על קצה מחזירה אותו. כשהיא מכווצת לרוחב, הספרייה משמיטה את השמות ומציגה רק את התמונות; השם מופיע כשמצביעים על צורה.
 
@@ -21,17 +21,18 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 מה שהספרייה מציעה:
 
-- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}} (משלוש עד עשרים וארבע צלעות), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}} (צידו מתעקל פנימה לחצוצרה כמו פסאודוספירה או החוצה לכיפה; {{ui:prop.curvedConeTop}} ו-{{ui:prop.curvedConeBend}} קובעים אותו, ואפשר לחלל אותו ולעגל את פינותיו כמו כל גוף מדויק), {{ui:shape.pyramid}} (משלוש עד עשרים וארבע צלעות, כלומר גם בעלת שלוש צלעות), {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}} (כיפה שמצטמצמת לקצה מעוגל, וגובהה יורד עם ריבוע המרחק מהציר) ו-{{ui:shape.torus}}.
-- **{{ui:library.section.vessels}}:** ה-{{ui:shape.loft}} מקווי מתאר אחד לאחר, למשל מריבוע לעיגול, ה-{{ui:shape.tube}}, ה-{{ui:shape.bentTube}}, שבנוי עד שנים עשר חלקים ישרים עם כיפופים ביניהם, וה-{{ui:shape.vase}}.
-- **{{ui:library.section.holes}}:** ה-{{ui:shape.counterbore}} וה-{{ui:shape.countersink}} לראשי ברגים, ה-{{ui:shape.teardrop}} לחורים אופקיים וה-{{ui:shape.port}} לשקעי USB,‏ HDMI,‏ DisplayPort ו-RJ45. ה-{{ui:threadInsert.title}} יוצר את החור לתוספת חמה בגוף שבחרתם; אין גוררים אותו לתוך העיצוב.
-- **{{ui:library.section.connections}}:** {{ui:shape.thread}} (מוט מוברג, בורג, אום וחור מוברג), ה-{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} מתחת לבורג שקוע, ה-{{ui:shape.hinge}} שמודפס במקומו, ה-{{ui:shape.foldingHandle}} (ידית נשיאה שמתקפלת שטוחה, מודפסת במקומה) וה-{{ui:shape.dovetail}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
-- **{{ui:library.section.enclosure}}:** ה-{{ui:shape.screwBoss}} לתוספות חמות ולברגים עצמיים, ה-{{ui:shape.snapFit}} עם התפס שלו וה-{{ui:shape.rib}} או המחזק. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
+- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}} (משלוש עד עשרים וארבע צלעות), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}} (צידו מתעקל פנימה לחצוצרה כמו פסאודוספירה או החוצה לכיפה; {{ui:prop.curvedConeTop}} ו-{{ui:prop.curvedConeBend}} קובעים אותו, ואפשר לחלל אותו ולעגל את פינותיו כמו כל גוף מדויק), {{ui:shape.pyramid}} (משלוש עד עשרים וארבע צלעות, כלומר גם בעלת שלוש צלעות), {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}} (כיפה שמצטמצמת לקצה מעוגל, וגובהה יורד עם ריבוע המרחק מהציר), {{ui:shape.torus}} ו-{{ui:shape.sector}}.
+- **{{ui:library.section.vessels}}:** ה-{{ui:shape.loft}} מקווי מתאר אחד לאחר, למשל מריבוע לעיגול, ה-{{ui:shape.tube}}, ה-{{ui:shape.bentTube}}, שבנוי עד שנים עשר חלקים ישרים עם כיפופים ביניהם, ה-{{ui:shape.vase}}, ה-{{ui:vase.purposePot}} וה-{{ui:prop.vaseLamp}}.
+- **{{ui:library.section.holes}}:** ה-{{ui:shape.counterbore}} וה-{{ui:shape.countersink}} לראשי ברגים, ה-{{ui:shape.teardrop}} לחורים אופקיים וה-{{ui:shape.port}} לשקעי USB,‏ HDMI,‏ DisplayPort ו-RJ45. ה-{{ui:threadInsert.title}} וה-{{ui:magnetPocket.title}} חותכים את החורים שלהם ישירות בגוף שבחרתם; אין גוררים אותם לתוך העיצוב.
+- **{{ui:library.section.connections}}:** {{ui:shape.thread}} (מוט מוברג, בורג, אום וחור מוברג), ה-{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} מתחת לבורג שקוע, ה-{{ui:shape.hinge}} שמודפס במקומו, ה-{{ui:shape.foldingHandle}} (ידית נשיאה שמתקפלת שטוחה, מודפסת במקומה), ה-{{ui:shape.dovetail}} וה-{{ui:shape.pipeClamp}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
+- **{{ui:library.section.enclosure}}:** ה-{{ui:shape.screwBoss}} לתוספות חמות ולברגים עצמיים, ה-{{ui:shape.snapFit}} עם התפס שלו, ה-{{ui:shape.latch}} וה-{{ui:shape.rib}} או המחזק. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, ה-{{ui:shape.hirth}} וה-{{ui:shape.pulley}} ו{{ui:shape.ropePulley}}.
-- **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, וה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן.
-- **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
+- **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, וה-{{ui:shape.vesaPlate75}}.
+- **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}} ו-{{ui:shape.skadisEdgeJoiner}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
 
 אפשר לקבל משולש בשתי דרכים: ה-{{ui:shape.polygon}} עם שלוש צלעות הוא משולש שווה שוקיים, ה-«Roof» של Tinkercad, וה-{{ui:shape.wedge}} הוא משולש ישר זווית. שניהם מנסרות משולשות אמיתיות. לחור משולש, שכפלו את הצורה, הקטינו את העותק, סמנו אותו כחור ויישרו אותו עם {{ui:editor.tool.centerOnWorkplane}} או {{ui:editor.tool.align}}. שני הכלים עובדים עם תיבת התוחמת של הצורה, התיבה הקטנה ביותר שמקיפה אותה, ולכן ריבוע שחצוי עדיין נחשב לריבוע שלם. חיפוש הפקודות ([[Ctrl]]+[[K]]) מוצא את שתי הצורות גם תחת «triangle» או «roof». מאפייני הטריז מציגים גם את {{ui:prop.wedgeAngle}}, זווית השיפוע שלו ביחס למשטח. הקלידו זווית והגובה משתנה בהתאם באותו רוחב, וזה שימושי להגדרת מישור עבודה של פאה בזווית.
 
@@ -72,7 +73,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![קבוצה של גוש כתום, יתד כחולה וחור, חתוכה לגוף אחד. כש-Multicolor דלוק, היתד נשארת כחולה, הגוש כתום, ודפנות החור לוקחות את צבע הגוש.](shot:group-multicolor)
 
-צמצום ופיתול עובדים כמעט על כל צורה. רק גלגל השיניים, ההברגה, הקפיץ, Gridfinity, הציר, הפירמידה, הצינור המכופף, ה-teardrop, פתח השקע, חותכי ראשי הברגים והסרגל משמיטים אותם: יש להם מידות קבועות משלהם או, כמו לפירמידה, חלק עליון משלהם כבר.
+צמצום ופיתול עובדים על רוב הצורות הבסיסיות. צורות ייעודיות כגון גלגל השיניים, ההברגה, הקפיץ, Gridfinity, הציר, הפירמידה, הצינור המכופף, ה-teardrop, פתח השקע, חותכי ראשי הברגים, האגרטל, ה-loft, תג השם והסרגל משמיטות אותם: יש להם מידות קבועות משלהם או, כמו לפירמידה, חלק עליון משלהם כבר.
 
 ![חרוט ששינו את רדיוס החלק העליון והגובה שלו: חץ קטן ליד כל אחד מחזיר את הערך, ושני הלחצנים בתחתית שומרים או מאפסים את ערכי ברירת המחדל של הצורה.](shot:property-reset)
 
@@ -134,6 +135,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 מלבד ההגדרות יש ידיות על הצורה עצמה:
 
 - **הפינות והקצוות** מגדילים או מקטינים את הצורה. גררו אחת מהן מעבר לצד הנגדי והצורה ממשיכה לגדול שם, בצדו השני של אותו קצה. החץ שלמעלה עושה אותו דבר מתחת לבסיס. החזיקו [[Shift]] בזמן גרירת פינה כדי לשנות יחד את הרוחב, העומק והגובה ולשמור על היחסים; החזיקו [[Alt]] כדי לשנות גודל מהמרכז ולא מהפינה הנגדית. בלי מקלדת, או אם אתם לא רוצים להחזיק מקש, הפעילו את {{ui:inspector.keepProportions}} בראש התכונות: אז הפינות תמיד שומרות על היחסים, והקלדת אחד מהרוחב, העומק או הגובה משנה את שני האחרים באותו גורם. ההגדרה נשמרת.
+- כשהאפשרות {{ui:inspector.growFromCenter}} מופעלת בתכונות, מרכז הצורה נשאר במקומו בכל שינוי גודל, בסרגלי ההזזה, בגלגלת העכבר, במספרים שהוקלדו ובידיות, בלי להחזיק [[Alt]]. ההגדרה נשמרת.
 - **החץ הכחול שמעל** הצורה מרים או מוריד אותה; כשמחזיקים [[Alt]] מההתחלה, נוצר עותק במקום שבו עוזבים, כך שאפשר לערום. הידית **בפאה העליונה** משנה את הגובה. הידיות ששולטות במידה אחת נושאות את צבע הציר שלה, כמו החצים המעוגלים: אמצע צד (רוחב אדום, עומק ירוק) והחלק העליון (גובה כחול); הפינות משנות שתי מידות ונשארות לבנות.
 - **החצים האדום והירוק שמעל** מזיזים את הצורה לאורך X או לאורך Y בלבד. הצורה עוקבת אחרי העכבר לאורך הקו הזה, גם כשמסתכלים על המשטח מנמוך, שם גרירה חופשית בורחת רחוק. היא נצמדת לצורות אחרות כמו בגרירה, ואחר כך אפשר ללחוץ על המרחק שהוזז ולהקליד את הערך המדויק. כשמחזיקים [[Alt]] מההתחלה, הם מזיזים עותק והצורה נשארת במקומה, כמו החץ הכחול; החזקת [[Alt]] גם מאפשרת לעותק לזוז בלי הצמדה. אם הם מפריעים, כבו את {{ui:workspace.showSlideArrows}} בהגדרות.
 - **החצים המעוגלים** מסובבים אותה.
@@ -249,9 +251,9 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:surfaceTexture.bark}} מניח קליפת עץ סביב גזע: {{ui:surfaceTexture.barkOak}}, {{ui:surfaceTexture.barkPine}}, {{ui:surfaceTexture.barkSpruce}}, {{ui:surfaceTexture.barkBirch}} או {{ui:surfaceTexture.barkBeech}}, כל אחת בגודל ובעומק משלה. {{ui:surfaceTexture.wood}} הופך את הגוף לחתיכת עץ: תחת {{ui:inspector.surfaceWoodType}} בחרו אלון, מילה, אשור, אורן או אגוז, תחת {{ui:inspector.surfaceWoodCut}} גזע בלי הקליפה שלו או קרש, בחיתוך משיק עם הקשתות שלו או בחיתוך רדיאלי עם קווים ישרים. {{ui:inspector.surfaceRingWidth}} הופך את הגרעין לעדין או גס. עם {{ui:inspector.surfaceEndRings}} קצוות הגזע מראים את טבעות השנים, והן תואמות את הגרעין בצדדים: הטבעות עוברות דרך כל הגוף כמו בחתיכת עץ אמיתית. תחת {{ui:inspector.more}} מוסיפים {{ui:inspector.surfaceWoodKnots}}, והטבעות מתכופפות סביבם.
 
-עם הדגם {{ui:surfaceTexture.text}} מדביקים טקסט על הגוף כמו תווית שנלחצה: המשטח נפרש סביב המקום, כך שהאותיות שומרות על גודלן על בטן של אגרטל, על קיר משופע או מעל קצה של קופסה. «Around» (0° הוא החזית, 90° הימין) ו-«Height» באחוזים לאורך הציר קובעים היכן הוא ממוקם; כשהציר על X או Y, 0° הוא למעלה - כך הטקסט מונח על לוח שטוח. {{ui:inspector.surfaceDirection}} חורט אותו או מרים אותו. מעל פינה אמיתית הוא נקרע כמו מדבקה; הודעת המצב אומרת זאת אז. {{ui:prop.textVertical}} מערם גם כאן את האותיות מלמעלה למטה. כשנבחרו פאות, הטקסט תמיד נוחת עליהן, גם במקום ש-{{ui:inspector.surfaceTextAround}} ו-{{ui:inspector.surfaceTextHeight}} מכוונים מעבר להן.
+עם הדגם {{ui:surfaceTexture.text}} מדביקים טקסט על הגוף כמו תווית שנלחצה: המשטח נפרש סביב המקום, כך שהאותיות שומרות על גודלן על בטן של אגרטל, על קיר משופע או מעל קצה של קופסה. {{ui:inspector.surfaceTextAround}} (0° הוא החזית, 90° הימין) ו-{{ui:inspector.surfaceTextHeight}} לאורך הציר קובעים היכן הוא ממוקם; כשהציר על X או Y, 0° הוא למעלה - כך הטקסט מונח על לוח שטוח. {{ui:inspector.surfaceDirection}} חורט אותו או מרים אותו. מעל פינה אמיתית הוא נקרע כמו מדבקה; הודעת המצב אומרת זאת אז. {{ui:prop.textVertical}} מערם גם כאן את האותיות מלמעלה למטה. כשנבחרו פאות, הטקסט תמיד נוחת עליהן, גם במקום ש-{{ui:inspector.surfaceTextAround}} ו-{{ui:inspector.surfaceTextHeight}} מכוונים מעבר להן.
 
-כדי לשמור חלק מהגוף חלק, או לתת מרקם רק לחלק, השתמשו בגוף עזר: הניחו קופסה, גליל או כדור במקום שבו הוא צריך להיות, בחרו בו ובחרו תחת {{ui:inspector.surfaceMask}} את {{ui:surfaceTexture.maskExclude}} או את {{ui:surfaceTexture.maskOnly}}. הוא הופך שקוף, והוא נחשב כשהגוף האחר מקבל את המרקם שלו, גם כשהוא מוסתר. הסתירו או מחקו אותו לפני ההדפסה.
+כדי לשמור חלק מהגוף חלק, או לתת מרקם רק לחלק, השתמשו בגוף עזר: הניחו קופסה, גליל או כדור במקום שבו הוא צריך להיות, בחרו בו ובחרו תחת {{ui:inspector.surfaceMask}} את {{ui:surfaceTexture.maskExclude}} או את {{ui:surfaceTexture.maskOnly}}. הוא הופך שקוף, והוא נחשב כשהגוף האחר מקבל את המרקם שלו, גם כשהוא מוסתר. הסתירו או מחקו אותו לפני ההדפסה. כל גוף מוצק אחר יכול גם הוא להיות מסכה, גם צינור או טבעת: החלל שלו נשאר מחוץ למסכה, כך שצינור המונח מעל גליל חלול נותן מרקם רק לדופן החיצונית ומשאיר את הפנים ואת עובי הדופן כפי שהם.
 
 התוצאה היא רשת משולשים כמו דגם מיובא, והיא שומרת על הגוף שעליו נוצרה. בחרו בה מאוחר יותר, גם לאחר שמירה, והכרטיס מציג את ההגדרות שבהן נוצרה: שנו אותן ולחצו על {{ui:inspector.surfaceChange}}, והמרקם נוצר מחדש על אותו גוף, במקום ובגודל שבהם הגוף בעל המרקם עומד כעת. {{ui:inspector.surfaceRemove}} מחזיר את הגוף הפשוט. גופי מסכה נחשבים שוב כשמשנים את המרקם: הסתירו אותם במקום למחוק אותם אם ייתכן ששוב תרצו לשנות אותו. ביטול פעולה מחזיר גם כל אחד מהשלבים האלה. לאחר {{ui:inspector.surfaceChange}} הכרטיס נשאר על קבוצת המרקם שעבדתם עליה, והכפתור נשאר בטווח הראייה בתחתית הלוח בזמן שגוללים בין ההגדרות. קשה להבחין בדגם על גוף לבן: {{ui:inspector.surfaceLook}} מציג את הגוף באפור פשוט. זה מראה בלבד – הגוף, צבעו ומה שמייצאים נשארים כפי שהם.
 
@@ -268,7 +270,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:paint.mode.lasso}}: החזיקו את כפתור העכבר לחוץ וציירו סביב אזור. מה שרואים בתוך הצורה נצבע; גב הגוף שמאחוריה לא.
 - {{ui:paint.mode.magnet}}: לחצו בערך לאורך קצה, והקו מוצא אותו: במקום שבו המשטח מתכופף, מתאר הגוף מול מה שנמצא מאחוריו, או גבול של צבע שכבר עליו. לחצו על הנקודה הראשונה, לחצו לחיצה כפולה או הקישו [[Enter]] כדי לסגור אותו; [[Backspace]] מחזיר נקודה אחרונה, [[Esc]] זורק את הקו. מה שרואים בתוכו נצבע, כמו בלאסו: כדי למלא עין שציירתם סביבה עם המברשת, לחצו פעם אחת סביב הגבול שלה. הוא מרגיש גם את העיקולים העדינים של משטח מעוצב, כמו שפת ארובת עין. {{ui:paint.smooth}} מחליק את הקו לפני שהוא מונח, גם בלאסו; פינות נשארות במקומן.
 
-![A box painted with the three tools: its top filled in yellow, a white circle on the front and a green star drawn round on the side, the Paint panel beside it.](shot:paint)
+![A box painted with three of the tools: its top filled in yellow, a white circle on the front and a green star drawn round on the side, the Paint panel beside it.](shot:paint)
 
 {{ui:paint.eraser}} מסיר שוב את הצבע באותם כלים, {{ui:paint.clear}} מסיר את כולו בבת אחת. כל משיכה היא שלב נפרד, כך ש-[[Ctrl]]+[[Z]] מחזיר את האחרונה. בין משיכות כפתור העכבר הימני מסובב את התצוגה כרגיל; {{ui:paint.done}} או [[Esc]] סוגרים את הלוח. {{ui:paint.gaps}} מסדר: כתמים של צבע אחד הקטנים מ-{{ui:paint.gapArea}} מקבלים את הצבע שסביבם, כך שכתמים תועים נעלמים והמדפסת מחליפה צבע פחות פעמים.
 
@@ -398,6 +400,16 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 דוגמה (קנה מידה N): 3.6 מ"מ עד הסף ב-3 רומים, רוחב נקי 6.5 מ"מ, שלחים של 1.3 מ"מ ומשטח של 4 מ"מ נותנים שלושה רומים של 1.2 מ"מ ובליטה של 6.6 מ"מ; עם 4 רומים המשטח נשאר ב-3.6 מ"מ.
 
+### במה עם רצפת סבכה
+
+{{ui:shape.gratingPlatform}} היא משטח או מעבר לדגמי מבני תעשייה, עם סבכת פלדה כרצפה ומעקות מסביב. היא מתאימה לסולם עם כלוב הגנה ולמדרגות הכניסה. תמצאו אותה תחת {{ui:library.section.architecture}}. היא שוכבת שטוחה כמו שהיא מודפסת ויוצאת כגוף אחד מחובר. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} ו-{{ui:gratingPlatform.frame}} קובעים את הרצפה; הסבכה ממלאת בעצמה את השטח שבתוך המסגרת.
+
+{{ui:gratingPlatform.grating}} היא תבליט על לוח (המוטות עומדים על גב מלא בעומק {{ui:gratingPlatform.reliefDepth}}, לקני מידה קטנים מאוד) או פתוחה (פתחים אמיתיים בין המוטות, כולם מחוברים למסגרת). מעבר מאחת לשנייה שומר על שטח הבסיס, על הפאה העליונה ועל המעקות. המוטות הראשיים מפוזרים באופן שווה, כך שכל רווח הוא לפחות {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} מסובב את הדוגמה ב-90°. השורה מתחת ל-{{ui:gratingPlatform.minimum}} מציגה את מספר המוטות, את הרווח האמיתי ביניהם ואת המרחק בין מוטות הרוחב, ומזהירה כשהמוטות או הרווחים של סבכה פתוחה, או המעקה, דקים מהמינימום להדפסה.
+
+לכל צלע יש מתג מעקה משלה. {{ui:gratingPlatform.postSpacing}} הוא המרחק הגדול ביותר בין העמודים; {{ui:gratingPlatform.midrail}} ו-{{ui:gratingPlatform.toePlate}} מוסיפים מוט באמצע ולוח בתחתית. {{ui:gratingPlatform.opening}} משאיר פתח במעקה של צלע אחת לסולם או למדרגות, עם עמוד בכל צד; {{ui:gratingPlatform.openingOffset}} נמדד מהקצה השמאלי של הצלע הקדמית והאחורית ומהקצה האחורי של הצלע השמאלית והימנית.
+
+דוגמה (קנה מידה N): ‏12 × 8 מ"מ עם מסגרת של 0.8 מ"מ, מעקות בכל ארבע הצלעות ופתח של 4 מ"מ במרחק 2 מ"מ מהפינה של הצלע השמאלית, באמצע הצלע הקצרה. מוטות ראשיים של 0.3 מ"מ עם רווחים של 0.5 מ"מ לפחות נותנים 7 מוטות עם רווחים של 0.54 מ"מ, ומוטות רוחב במרחק של 1.5 מ"מ לכל היותר נותנים 6 מוטות, 1.49 מ"מ זה מזה.
+
 ## מהדק צינור
 
 {{ui:shape.pipeClamp}} עוטף צינור או מוט ומתהדק באמצעות בורג ואום. תמצאו אותו תחת {{ui:library.section.connections}}. הוא שוכב שטוח כפי שהוא מודפס, עם ציר הצינור אנכי והבורג אופקי.
@@ -405,7 +417,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ו-{{ui:pipeClamp.wall}} קובעים את הטבעת; {{ui:pipeClamp.widthAlongPipe}} הוא גובה התיבה.
 - {{ui:pipeClamp.gap}} הוא החריץ שהבורג סוגר, ו-{{ui:pipeClamp.screwSize}} בוחר את הקדח, השקע והכיס מ-M3 עד M8.
 - ניתן לכבות את {{ui:pipeClamp.sinkHead}} ו-{{ui:pipeClamp.nutPocket}} בנפרד.
-- {{ui:pipeClamp.parts}} מחליף בין {{ui:pipeClamp.onePiece}} ל-{{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.parts}} מחליף בין {{ui:pipeClamp.onePiece}} ל-{{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} יוצר חצי טבעת עם שתי אוזניים שטוחות לקיר, חורים עוברים ושקע אופציונלי לראש הבורג (ללא כיס אום, לצינור אחד בלבד).
 - {{ui:pipeClamp.diameter2}} מעל 0 מוסיף טבעת שנייה ליד הראשונה, בקוטר משלה, לשני צינורות זה לצד זה: בחתיכה אחת לכל טבעת יש חריץ ובורג משלה בקצה שלה, ובשתי חצאים חריץ אחד עובר דרך שתי הטבעות ובכל קצה יש בורג. {{ui:pipeClamp.screwRows}} מציב כמה ברגים זה לצד זה בדבק רחב; הרוחב גדל בהתאם.
 
 השורה מתחת ל-{{ui:pipeClamp.parts}} מציינת את הבורג (ISO 4762) והאום המתאימים.

@@ -23,7 +23,7 @@ U složitého modelu pomůže seznam všech tvarů: {{ui:editor.tool.showOutline
 
 ![Seznam objektů: sloučený celek se dvěma částmi a vedle něj koule. Ikona složky otevře úpravu celku.](shot:object-list)
 
-- Kliknutí vybere tvar, i uvnitř sloučení. Jako ve správci souborů [[Ctrl]] ([[Cmd]] na Macu) přidá nebo odebere jednu položku a [[Shift]] vybere všechny položky od naposledy kliknuté až po tuto, v pořadí seznamu; [[Ctrl]]+[[Shift]] je přidá k výběru. V pohledu naopak přidává a odebírá [[Shift]]. Šipky rozbalují a sbalují vnořené části.
+- Kliknutí vybere tvar, i uvnitř sloučení. Jako ve správci souborů [[Ctrl]] ([[Cmd]] na Macu) přidá nebo odebere jednu položku a [[Shift]] vybere všechny položky od naposledy kliknuté až po tuto, v pořadí seznamu; [[Ctrl]]+[[Shift]] je přidá k výběru. V pohledu naopak přidává a odebírá [[Shift]]. Šipky rozbalují a sbalují vnořené části. Když vyberete tvar v pohledu, seznam na něj posune, pokud je mimo viditelnou oblast.
 - Písmeno za názvem ukazuje, zda je díl {{ui:outliner.solid}}, nebo {{ui:outliner.hole}}: je to první písmeno slova a po najetí myší se zobrazí celé slovo.
 - Pod názvem stojí, o jaký tvar jde. Těleso, které už není jednoduchým tvarem (zaoblené, vydutěné nebo importované), ukazuje {{ui:shape.exactBody}}, když ho export STEP zapíše přesně, a {{ui:shape.mesh}}, když je jen z trojúhelníků a jde ven jako STL. Zúžení, náklon nebo zkroucení přidané až po zaoblení nebo vydutění ohne jen jeho síť, takže pak ukazuje {{ui:shape.mesh}}.
 - Zámek a oko ovládají zamknutí a skrytí jednotlivých částí.
@@ -70,6 +70,14 @@ U šikmo natočeného tvaru, například o 45°, se jinak zarovnává podle obá
 
 Zkratka je [[L]], [[Esc]] nástroj ukončí.
 
+Podržte [[Ctrl]] a klikněte na boční bod (vlevo, vpravo, vpředu, vzadu, nahoře nebo dole): střed každého posouvaného tvaru se položí na tuto stranu referenčního objektu místo zarovnání stejných stran — například válec vycentrovaný na pravé hraně kvádru tak, že z poloviny přesahuje. Dokud držíte [[Ctrl]], boční body se změní na kroužky s tečkou uvnitř a najetí zobrazí náhled; středový bod funguje jako obvykle. Na tabletu zapněte přepínač {{ui:align.middleSwitch}} vedle bodů pro stejný režim, dokud ho nevypnete.
+
+### Přizpůsobení velikostí
+
+Podržte při zarovnávání [[Alt]] a body se změní na čtverečky: kliknutí už tvary neposouvá, ale mění jejich velikost. Bod na straně natáhne každý tvar až k této straně, zatímco jeho druhá strana zůstane na místě, jako byste tam přetáhli jeho úchyt. Bod uprostřed nechá každý tvar na místě a dá mu šířku, délku nebo výšku v daném směru. Tak snadno nahradíte kvádr stejně velkým válcem nebo rozbitý kus sítě čistým tvarem. Najeďte na bod se stisknutým [[Alt]] a předem uvidíte, jak velké tvary budou.
+
+Referencí je tvar, na který jste klikli jako první; mění se jen ostatní. Bez ní boční body natáhnou všechny tvary k nejvzdálenější straně a středový bod jim dá velikost největšího. Válec zůstane kulatý, takže roste i v druhém směru. Tvar otočený pod úhlem zůstane beze změny; tvary otočené o 90° fungují.
+
 ### Stejné mezery
 
 Vedle prostředního bodu každé čáry stojí širší bod s čárkou na každé straně. Rozmístí tři nebo více tvarů v tomto směru tak, aby mezera mezi sousedními hranami byla všude stejná, ať je každý tvar jakkoli velký. První a poslední tvar zůstanou na místě, ty mezi nimi se posunou. Řada různě velkých otvorů tak dostane mezi sebou všude stejnou stěnu. Najeďte na bod a předem uvidíte, kam se tvary posunou; stavový řádek pak uvede mezeru. Není-li mezi krajními tvary dost místa, je mezera záporná a tvary se rovnoměrně překrývají, jako kelímky zasunuté do sebe.
@@ -83,6 +91,8 @@ Podržte [[Alt]] a klikněte na bod, chcete-li mezeru zadat sami, třeba 5 mm: t
 ## Zrcadlení
 
 {{ui:editor.tool.mirror}}, [[M]] nebo příkaz v místní nabídce, převrátí výběr podle roviny: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} nebo {{ui:mirror.topBottom}}. Klikněte na odpovídající šipku osy. Pro souměrný díl stačí vytvořit polovinu, zkopírovat ji a kopii zrcadlit.
+
+Když jsou vybrané dva nebo více tvarů, klikněte nejprve na jeden z nich jako na referenci: zůstane na místě a nezrcadlí se, zatímco ostatní vybrané tvary se ozrcadlí přes rovinu procházející jeho středem (najetí na šipku zobrazí náhled). Druhé kliknutí na stejný tvar referenci zruší, kliknutí na jiný vybraný tvar vybere ten. Zamčený tvar ve výběru je referencí sám o sobě.
 
 ## Otáčení a střed otáčení
 

@@ -23,7 +23,7 @@ Kun osia on paljon, näkymässä katoaa helposti yleiskuva. Kohdeluettelo (paini
 
 ![Kohdeluettelo: ryhmä ”Ryhmä”, jossa on kaksi osaa, ja sen vieressä pallo. Kansiokuvake avaa ryhmän.](shot:object-list)
 
-- Rivin napsautus valitsee muodon, myös ryhmän sisällä olevat osat. Tiedostonhallinnan tapaan [[Ctrl]] (Macissa [[Cmd]]) lisää kohteen tai poistaa sen valinnasta, ja [[Shift]] valitsee kaikki kohteet viimeksi napsautetusta tähän kohteeseen luettelon näyttämässä järjestyksessä; [[Ctrl]]+[[Shift]] lisää ne jo valittuina oleviin. Näkymässä puolestaan [[Shift]] lisää ja poistaa yksittäin. Nuolista ryhmät avataan ja suljetaan.
+- Rivin napsautus valitsee muodon, myös ryhmän sisällä olevat osat. Tiedostonhallinnan tapaan [[Ctrl]] (Macissa [[Cmd]]) lisää kohteen tai poistaa sen valinnasta, ja [[Shift]] valitsee kaikki kohteet viimeksi napsautetusta tähän kohteeseen luettelon näyttämässä järjestyksessä; [[Ctrl]]+[[Shift]] lisää ne jo valittuina oleviin. Näkymässä puolestaan [[Shift]] lisää ja poistaa yksittäin. Nuolista ryhmät avataan ja suljetaan. Kun valitset muodon näkymässä, luettelo vierittää sen näkyviin, jos se on näkyvän alueen ulkopuolella.
 - Nimen perässä oleva kirjain kertoo, onko osa {{ui:outliner.solid}} vai {{ui:outliner.hole}}: se on sanan alkukirjain, ja koko sana näkyy, kun pidät hiirtä sen päällä.
 - Nimen alla lukee, millainen muoto on kyseessä. Kappale, joka ei ole enää pelkkä perusmuoto (pyöristetty, ontoksi tehty tai tuotu), näyttää tekstin {{ui:shape.exactBody}}, kun STEP-vienti tallentaa sen tarkkana, ja tekstin {{ui:shape.mesh}}, kun se koostuu vain kolmioista ja lähtee STL-muodossa. Pyöristyksen tai ontoksi tekemisen jälkeen lisätty kavennus, kallistus tai kiertymä taivuttaa vain kappaleen kolmioverkkoa, joten silloin siinä lukee {{ui:shape.mesh}}.
 - Lukko ja silmä lukitsevat ja piilottavat yksittäisiä osia.
@@ -70,6 +70,8 @@ Kulmaan, vaikkapa 45°, käännetyn muodon tasaaminen tapahtuu sen ympärillä o
 
 Pikanäppäin on [[L]]. [[Esc]] peruuttaa.
 
+Pidä [[Ctrl]] pohjassa ja napsauta sivupistettä (vasen, oikea, etu, taka, ylä tai ala), niin kunkin siirrettävän muodon keskikohta asettuu viitteen sille sivulle samojen sivujen tasaamisen sijaan — esimerkiksi sylinteri laatikon oikealle reunalle niin, että puolet siitä ulottuu yli. Kun [[Ctrl]] on pohjassa, sivupisteet muuttuvat renkaiksi, joiden sisällä on piste, ja osoittaminen näyttää esikatselun; keskipiste toimii tavalliseen tapaan. Tabletilla kytke pisteiden vierestä {{ui:align.middleSwitch}} päälle samaa tilaa varten, kunnes kytket sen pois.
+
 ### Kokojen sovittaminen
 
 Pidä [[Alt]] pohjassa tasaamisen aikana, niin pisteet muuttuvat neliöiksi: napsautus ei enää siirrä muotoja, vaan muuttaa niiden kokoa. Sivulla oleva piste venyttää jokaisen muodon tuohon sivuun asti toisen sivun jäädessä paikalleen, aivan kuin olisit vetänyt muodon kahvasta sinne. Keskellä oleva piste jättää jokaisen muodon paikalleen ja antaa niille saman leveyden, pituuden tai korkeuden kyseisessä suunnassa. Näin voit vaikkapa vaihtaa laatikon samankokoiseen sylinteriin tai korvata rikkoutuneen verkon osan puhtaalla muodolla. Vie osoitin pisteen päälle [[Alt]] pohjassa, niin näet etukäteen, kuinka suuriksi muodot tulevat.
@@ -89,6 +91,8 @@ Pidä [[Alt]] pohjassa ja napsauta pistettä kirjoittaaksesi välin itse, esimer
 ## Peilaaminen
 
 Työkalu {{ui:editor.tool.mirror}} ([[M]], tai napsauta valintaa hiiren oikealla painikkeella ja valitse se) kääntää valinnan tason yli peilikuvaksi: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} tai {{ui:mirror.topBottom}}. Napsauta vastaavaa akselinuolta. Tämä on kätevää symmetrisille osille: rakenna yksi puolikas, kopioi se ja peilaa kopio.
+
+Kun vähintään kaksi muotoa on valittuna, napsauta ensin yhtä niistä viitteeksi: se pysyy paikallaan eikä peilaudu, kun taas muut valitut muodot peilautuvat sen keskikohdan kautta kulkevan tason yli (nuolen osoittaminen näyttää esikatselun). Toinen napsautus samaan muotoon vapauttaa sen, ja toisen valitun muodon napsautus valitsee sen. Valinnassa oleva lukittu muoto toimii viitteenä automaattisesti.
 
 ## Kiertäminen ja kiertopisteen asettaminen
 

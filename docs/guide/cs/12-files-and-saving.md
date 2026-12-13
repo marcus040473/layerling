@@ -38,7 +38,7 @@ Při desítkách projektů jeden seznam nestačí. Na úvodní stránce vytvoř�
 
 - **Do složky:** přetáhněte projekt na složku nebo v nabídce projektu zvolte {{ui:shared.moveTo}}, kde jsou všechny složky. {{ui:shared.newFolder}} dole v tomto okně vytvoří složku a návrh do ní rovnou přesune. Nový projekt i soubor, který otevřete nebo importujete, se uloží do právě otevřené složky.
 - **Více najednou:** po {{ui:dashboard.select}} zaškrtněte návrhy a v liště nad seznamem zvolte {{ui:shared.moveTo}}; otevře se stejné okno a přesune je všechny do jedné složky.
-- **Zase ven:** první dlaždice ve složce, `..`, a řádek pod záložkami vedou zpět; i na ně lze projekt přetáhnout. Složka přetažená na jinou složku se do ní vloží.
+- **Zase ven:** první dlaždice ve složce, `..`, a řádek pod záložkami vedou zpět; i na ně lze projekt přetáhnout. Složka přetažená na jinou složku se do ní vloží. Také na kartě Server můžete složku přetáhnout na jinou složku, na `..` nebo na řádek pod záložkami, případně v její nabídce zvolit {{ui:shared.moveTo}}.
 - **Přejmenovat a smazat** najdete v nabídce složky. Smazáním složky se nesmaže žádný projekt: její obsah se posune o úroveň výš.
 - **Obrázek pro složku:** začněte její název emoji, například `💡 Nápady`. Složka pak místo ikony složky ukáže emoji ve velkém a zbytek jako název. Protože emoji je součástí názvu, jde se složkou všude; pro změnu nebo odstranění složku přejmenujte. Platí to i pro složky na serveru.
 - **Vyhledávání** prochází všechny složky, názvy i popisy: slova jako `podtácek, nápoje` v popisu fungují jako štítky, takže „podtácek“ projekt najde. Nalezený projekt ukazuje svou složku a kliknutím na ni ji otevřete. Křížek na konci vyhledávacího pole, nebo [[Esc]] v poli, ho znovu vyprázdní.
@@ -90,7 +90,7 @@ Přílohy se ukládají s projektem jako všechno ostatní: v prohlížeči, do 
 
 Použijte {{ui:editor.export}} nebo [[Ctrl]]+[[E]].
 
-![Exportní okno s formáty STL, 3MF, OBJ, STEP, SVG, PNG, LYL a 2D.](shot:export-panel)
+![Exportní okno s formáty STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL a 2D.](shot:export-panel)
 
 Nahoře je název souboru, pod ním formát. Navržený název je název projektu; exportuje-li se z více těles jedno s vlastním názvem, je to název tohoto tělesa. Je-li něco vybráno, exportuje se jen výběr, jinak celý projekt. Pokud výběr vynechává viditelné části, okno na to upozorní. {{ui:export.selectAll}} vybere vše viditelné. Úspěšný export okno zavře; při chybě zůstane otevřené s hlášením.
 
@@ -120,6 +120,14 @@ Nesloučený výřez se při exportu odečte od všech těles, která protíná,
 
 STEP přenáší pouze přesná CAD tělesa. Importovaná síť se pro soubor převede na přesné těleso, jako to dělá {{ui:editor.tool.makeExact}} (viz „Převod importované sítě na přesné těleso“ níže), takže export může trvat až minutu; síť převážně volného tvaru, třeba figurku, vynechá, stejně jako vše ostatní bez přesné geometrie. Závěrečné hlášení uvede jejich názvy a důvody. Pro tisk použijte STL nebo 3MF, které zahrnou všechny díly. Skupina jde do souboru jako jedno těleso tam, kde se její části dotýkají, tak jak ji vidíš; se zapnutým {{ui:inspector.multicolor}} zůstane každá část samostatným tělesem ve své barvě.
 
+### SVG pro laser nebo plotr
+
+S volbou {{ui:export.svg.viewEdges}} pod {{ui:export.svg.view}} ukáže SVG návrh tak, jak ho vidíte shora, jako půdorys na výkresu: každá viditelná hrana je čára a hrany zakryté jinými díly jsou vynechané. Každá čára má barvu svého tělesa, takže program pro laser nebo plotr, který třídí podle barvy, dá každou barvu do vlastní vrstvy. Jestli se vrstva řeže, rýhuje nebo gravíruje, zvolíte tam.
+
+Každá plocha, kterou barva ukazuje, má uzavřený obrys, a kde se dvě tělesa dotýkají, dostanou čáru obě. Plochy jsou vyplněné pravidlem even-odd, takže vyplnění barvy pro gravírování nechá její otvory i místa jiných těles volná. Díl procházející jiným dostane čáru tam, kde vystupuje. SVG je v měřítku 1:1 v milimetrech, přední stranou návrhu dole na stránce, na stejném místě jako silueta. Návrh s příliš mnoha hranami pro tento pohled, třeba deska se stovkami otvorů, dostane místo toho vyplněnou siluetu a hlášení po exportu to oznámí.
+
+Pod {{ui:export.svg.view}} jsou také čtyři pohledy na návrh přesně tak, jak se na něj právě díváte, pro ilustraci, návod nebo perový plotr: {{ui:export.svg.viewCurrent}} kreslí viditelné hrany, {{ui:export.svg.viewCurrentHidden}} přidá ty vzadu tenkou přerušovanou čarou a {{ui:export.svg.viewCurrentOutline}} jen obrys. {{ui:export.svg.viewCurrentMesh}} kreslí tenkými čarami všechny viditelné hrany trojúhelníků, tedy síť, ze které se tělesa tisknou; na oblých dílech bývá hustý. Před exportem pohled natočte, jak chcete. Obrázek hledí přímo z toho směru bez perspektivy, takže zůstává 1:1 v milimetrech a rovnoběžné hrany zůstávají rovnoběžné. Každá čára má barvu svého tělesa; plochy nejsou stínované. Návrh s příliš mnoha hranami se odmítne s hlášením; vyberte pak méně objektů.
+
 ### Výkres pro dílnu
 
 Vyberte **2D**, jehož popis po najetí označuje výkres, a pod názvem souboru zvolte PDF nebo SVG. Kreslí se výběr, případně celý viditelný projekt. Nesloučené výřezy se také odečítají.
@@ -132,7 +140,7 @@ Pod PDF nebo SVG můžete vyplnit {{ui:export.drawing.number}}, {{ui:export.draw
 
 {{ui:export.drawing.dimensions}} otevře okno pro vlastní kóty, jeden pohled po druhém. Klikněte na dva rohy nebo středy otvorů, nebo na jednu rovnou hranu, a pak tam, kam má jít kótovací čára: vedle bodů měří svisle, nad nimi nebo pod nimi vodorovně, mezi nimi přímo od jednoho k druhému; {{ui:drawingDimensions.direction}} pevně určí směr. Klik na okraj otvoru dá jeho průměr. Kóty zůstávají u návrhu, i v jeho souboru `.lyl`, a jsou v PDF i SVG. Změníte-li díl tak, že rohy kóty zmizí, kóta na výkresu chybí a okno ji označí.
 
-Tiskněte na 100 % nebo ve skutečné velikosti, jinak rozměry nebudou odpovídat. Automaticky se nekótují závity, hloubky, tolerance ani šikmé otvory. Rozměry pocházejí z polygonové sítě modelu a jsou jmenovité. Nad 100 000 trojúhelníků nebo 200 otvorů program výkres odmítne s vysvětlením; vyberte méně objektů.
+Tiskněte na 100 % nebo ve skutečné velikosti, jinak rozměry nebudou odpovídat. Automaticky se nekótují závity, hloubky, tolerance ani šikmé otvory. Rozměry pocházejí z polygonové sítě modelu a jsou jmenovité. Nad 400 000 trojúhelníků nebo 200 otvorů program výkres odmítne s vysvětlením; vyberte méně objektů.
 
 Promítání vychází z práce WC3D na výkresech projektu Cadverix-3D.
 
@@ -174,7 +182,7 @@ layerling je určen především ke stavbě přesných CAD těles: válec se ukl
 
 ## Zjednodušení importované sítě
 
-Skenovaná či sochařsky vytvořená síť mívá zbytečně mnoho trojúhelníků, které se zpracovávají při přesunu, řezání i ukládání. {{ui:simplify.title}} v části Úpravy nebo nabídce pravého tlačítka zobrazí vedle sebe originál a zjednodušený náhled. Oba se současně otáčejí a přibližují stejnými tlačítky jako pracovní plocha. Zadejte zachované procento nebo počet trojúhelníků a potvrďte {{ui:simplify.apply}}. Výsledkem je obyčejná síť. U výsledku řezu či sloučení tím přijdete o původní části a {{ui:group.edit}}. Se zapnutým {{ui:simplify.keepEdges}}, jak je nastaveno na začátku, zůstanou ostré hrany a okraje otvorů přesně na místě, zatímco rovné plochy i tak přijdou o většinu trojúhelníků; vypnuté je zjednodušení smí zaoblit kvůli menšímu počtu.
+Skenovaná či sochařsky vytvořená síť mívá zbytečně mnoho trojúhelníků, které se zpracovávají při přesunu, řezání i ukládání. {{ui:simplify.title}} v části {{ui:editor.section.surface}} nebo nabídce pravého tlačítka zobrazí vedle sebe originál a zjednodušený náhled. Oba se současně otáčejí a přibližují stejnými tlačítky jako pracovní plocha. Zadejte zachované procento nebo počet trojúhelníků a potvrďte {{ui:simplify.apply}}. Výsledkem je obyčejná síť. U výsledku řezu či sloučení tím přijdete o původní části a {{ui:group.edit}}. Se zapnutým {{ui:simplify.keepEdges}}, jak je nastaveno na začátku, zůstanou ostré hrany a okraje otvorů přesně na místě, zatímco rovné plochy i tak přijdou o většinu trojúhelníků; vypnuté je zjednodušení smí zaoblit kvůli menšímu počtu.
 Když se zjednodušení zastaví nad požadovaným počtem, okno to řekne i proč: se zapnutým {{ui:simplify.keepEdges}} těleso z rovných ploch a ostrých hran, třeba z kvádrů a klínů, často nemůže ztratit víc.
 
 Řezání, slučování a průnik importovaných sítí se počítají v prohlížeči. Nastavení {{ui:workspace.booleanTriangleLimit}} omezuje povolený počet trojúhelníků. Nad limitem se operace neprovede a hlášení uvede velikost sítě. Nejprve ji zjednodušte nebo limit přiměřeně výkonu počítače zvyšte.
@@ -201,7 +209,7 @@ Vlastní instalace může nabídnout společnou složku pro všechny uživatele.
 
 {{ui:dashboard.sendAllToServer}} přesune všechny místní projekty najednou. Zapnutí {{ui:dashboard.newOnServer}} vytváří nové projekty rovnou na serveru a ukládá je tam od první změny. Volbu si pamatuje tento prohlížeč. Projekt, který nelze přesunout, například kvůli shodnému názvu, zůstane v prohlížeči a hlášení uvede počet neúspěchů.
 
-Ostatní exportní formáty (STL, 3MF, OBJ, STEP, SVG, PNG a výkres) mohou jít do stejné složky: v exportním okně {{ui:export.saveToShared}} zapíše soubor vedle vašeho projektu, nebo do složky, kterou máte otevřenou na úvodní stránce, u projektu, který na serveru není. Program, který složku sdílí, třeba slicer v Dockeru, ho tam může otevřít. Soubor se v seznamu projektů neobjeví. Je-li tam už soubor stejného názvu, zpráva to řekne a nové stisknutí tlačítka ho nahradí.
+Ostatní exportní formáty (STL, 3MF, OBJ, STEP, SVG, DXF, PNG a výkres) mohou jít do stejné složky: v exportním okně {{ui:export.saveToShared}} zapíše soubor vedle vašeho projektu, nebo do složky, kterou máte otevřenou na úvodní stránce, u projektu, který na serveru není. Program, který složku sdílí, třeba slicer v Dockeru, ho tam může otevřít. Soubor se v seznamu projektů neobjeví. Je-li tam už soubor stejného názvu, zpráva to řekne a nové stisknutí tlačítka ho nahradí.
 
 Nejde o současnou editaci: každý pracuje s vlastní kopií souboru. Změnil-li jej mezitím někdo jiný, Layerling odmítne přepsání.
 

@@ -23,7 +23,7 @@ Avec de nombreuses pièces, il est facile de perdre le fil de la vue. La liste d
 
 ![La liste d'objets : le groupe "Groupe" avec deux parties et une sphère à côté. Une icône de dossier ouvre le groupe.](shot:object-list)
 
-- Un clic sur une entrée sélectionne la forme, y compris les pièces à l'intérieur d'un groupe. Comme dans un gestionnaire de fichiers, [[Ctrl]] ([[Cmd]] sur Mac) ajoute une entrée ou la retire, et [[Shift]] sélectionne toutes les entrées de la dernière cliquée jusqu'à celle-ci, dans l'ordre de la liste ; [[Ctrl]]+[[Shift]] les ajoute à la sélection. Dans la vue, c'est au contraire [[Shift]] qui ajoute et retire. Les flèches plient les groupes pour s'ouvrir et se fermer.
+- Un clic sur une entrée sélectionne la forme, y compris les pièces à l'intérieur d'un groupe. Comme dans un gestionnaire de fichiers, [[Ctrl]] ([[Cmd]] sur Mac) ajoute une entrée ou la retire, et [[Shift]] sélectionne toutes les entrées de la dernière cliquée jusqu'à celle-ci, dans l'ordre de la liste ; [[Ctrl]]+[[Shift]] les ajoute à la sélection. Dans la vue, c'est au contraire [[Shift]] qui ajoute et retire. Les flèches plient les groupes pour s'ouvrir et se fermer. Lorsque vous sélectionnez une forme dans la vue, la liste défile jusqu'à elle si elle se trouve hors de la zone visible.
 - La lettre après le nom indique si une pièce est {{ui:outliner.solid}} ou {{ui:outliner.hole}} : c'est la première lettre du mot, et le mot entier s'affiche au survol de la souris.
 - Sous le nom figure le type de forme. Un corps qui n'est plus une forme simple (arrondi, évidé ou importé) affiche {{ui:shape.exactBody}} quand l'export STEP l'écrit exactement, et {{ui:shape.mesh}} quand il n'est fait que de triangles et part en STL. Un rétrécissement, une inclinaison ou une torsion ajoutés après avoir arrondi ou évidé un corps ne déforment que son maillage : il affiche alors {{ui:shape.mesh}}.
 - Cadenas et œillet de verrouillage et cache pièces détachées.
@@ -70,6 +70,8 @@ Une forme tournée selon un angle, disons de 45°, a sa boîte autour d'elle pou
 
 La touche est [[L]]. [[Esc]] annule.
 
+Maintenez [[Ctrl]] et cliquez sur un point latéral (gauche, droite, avant, arrière, haut ou bas) pour placer le milieu de chaque forme déplacée sur ce côté de la référence au lieu d'aligner les mêmes côtés — par exemple un cylindre centré sur le bord droit d'un bloc de sorte qu'il dépasse de moitié. Tant que [[Ctrl]] est maintenu, les points latéraux deviennent des anneaux avec un point au centre et le survol affiche l'aperçu ; le point central reste inchangé. Sur tablette, activez {{ui:align.middleSwitch}} à côté des points pour le même mode jusqu'à ce que vous le désactiviez.
+
 ### Ajuster les tailles
 
 Maintenez [[Alt]] pendant l'alignement et les points deviennent des carrés : un clic ne déplace plus les formes, il change leur taille. Un point sur un côté étire chaque forme jusqu'à ce côté, son autre côté restant en place, comme si vous aviez tiré sa poignée jusque-là. Le point du milieu laisse chaque forme à sa place et lui donne la largeur, la longueur ou la hauteur dans cette direction. Vous remplacez ainsi par exemple une boîte par un cylindre de même taille, ou un morceau cassé d'un maillage par une forme propre. Survolez un point en maintenant [[Alt]] et vous voyez d'avance quelle taille prennent les formes.
@@ -89,6 +91,8 @@ Maintenez [[Alt]] et cliquez sur le point pour saisir l'écart vous-même, par e
 ## Mise en miroir
 
 {{ui:editor.tool.mirror}} ([[M]], ou cliquez avec le bouton droit sur la sélection et choisissez-la) retourne la sélection sur un plan : {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Cliquez sur la flèche de l'axe correspondant. C'est pratique pour les pièces symétriques : construisez une moitié, copiez-la et mettez la copie en miroir.
+
+Lorsque deux formes ou plus sont sélectionnées, cliquez d'abord sur l'une d'elles pour en faire la référence : elle reste en place et n'est pas retournée, tandis que les autres formes sélectionnées sont retournées par rapport au plan passant par son milieu (le survol d'une flèche en montre l'aperçu). Un second clic sur la même forme la relâche ; un clic sur une autre forme sélectionnée la choisit à sa place. Une forme verrouillée dans la sélection sert automatiquement de référence.
 
 ## Rotation et réglage du pivot
 

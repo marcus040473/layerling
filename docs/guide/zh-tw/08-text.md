@@ -8,7 +8,7 @@ summary: 以八種字型或自訂字型製作凸起或凹刻的文字，還可�
 在形狀庫中選擇 {{ui:shape.text}} 並放置。在右側的 {{ui:prop.text}} 欄位輸入要顯示的文字。以下是各項設定：
 
 - **{{ui:prop.font}}：** 提供八種字型：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（以直線構成的字母）與 Japanese（Zen Maru Gothic）。新文字預設為 Sans。ä、ö、ü、é 等帶重音的字母與 € 符號在每種字型中都有，假名、常用漢字，以及 澤、槇、檜 等姓名中許多罕用漢字也一樣：日文姓名在每種字型與名牌上都能正常顯示。日文字元會在文字第一次用到時才下載（罕用漢字放在第二個檔案，只有文字用到時才下載），因此這類文字會暫時顯示為問號。之後它們會留在電腦上，從此日文也能離線使用。中文也能使用：簡體和繁體漢字（例如 说明书 和 說明書）來自 Resource Han Rounded 字型，存放在另外幾個檔案中，下載方式相同，只下載文字用到的那些。自訂字型會排在最上方，見後面的[自訂字型](#your-own-fonts)。
-- **{{ui:nameTag.letterSize}}：** 從上方看字母的大小；{{ui:prop.height}} 決定字母的厚度。
+- **{{ui:nameTag.letterSize}}：** 從上方看字母的大小；{{ui:prop.height}} 決定字母的厚度。滑桿最高到 60 mm；更大的字母可以直接輸入數值，最高可達 400 mm。
 - **{{ui:prop.height}}：** 文字高出表面的距離。
 - **{{ui:prop.bevel}}：** 把字母邊緣做成圓角，看起來更柔和。以 {{ui:prop.segments}} 決定分成幾段。
 - **{{ui:nameTag.letterEdge}}：** 對字母頂邊做圓角或倒角，就像名牌那樣：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，並設定 {{ui:nameTag.letterEdgeSize}}（初始 0.4 mm，最大不超過文字高度）。它的作用範圍比 {{ui:prop.bevel}} 更廣，但只到筆畫寬度允許的地方：筆畫若比該尺寸的兩倍還窄，邊緣會收成較窄的頂面。底面保持平整，因此單一字母之後還能黏上去。選擇邊緣處理後，它會取代 {{ui:prop.bevel}}。
@@ -113,10 +113,12 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 名牌的所有設定都在設定最上方的 {{ui:nameTag.title}} 卡片中：
 
 - **{{ui:prop.text}}** 與 **{{ui:prop.font}}**，也包含自訂字型。名牌會隨文字增長。
-- **{{ui:nameTag.letterSize}}：** 大寫字母的高度，單位為 mm。所有分層都會跟著調整並保持對齊。
+- **{{ui:nameTag.letterSize}}：** 大寫字母的高度，單位為 mm。所有分層都會跟著調整並保持對齊。滑桿最高到 60 mm；更大的字母可以直接輸入數值，最高可達 400 mm。
 - **{{ui:iconTag.iconWidth}}：** 成品牌子最寬處的寬度（不含鑰匙圈掛耳），單位為 mm。字母會隨之變大或變小；某一層的額外寬度不會改變字母。弧形、拉伸和直排文字沒有此欄位。卡片下方的一行會顯示{{ui:iconTag.finishedSize}}（含掛耳）。
 - **{{ui:nameTag.logo}}:** 放在字母旁的公司或社團標誌，例如用於胸牌。點擊 {{ui:nameTag.logoAdd}} 並選擇 SVG、PNG 或 JPG 檔案；圖片會像圖示牌那樣被描摹。{{ui:nameTag.logoPlace}} 把它放在字母的 {{ui:nameTag.logoPlace.left}}、{{ui:nameTag.logoPlace.right}} 或 {{ui:nameTag.logoPlace.top}}，{{ui:nameTag.logoSize}} 以毫米設定它較長的一邊。標誌以單一顏色列印，在 {{ui:nameTag.layers}} 中字母下方有自己的一行，高度與字母相同；下面的各層把字母和標誌一起包住，成品寬度也算上標誌。僅限直排文字，不適用於直書或彎曲文字。
 - **{{ui:prop.textVertical}}：** 把名牌立起來，字母上下排列，所有層一起跟隨。
+- **{{ui:nameTag.twoLines}}:** 在第一個空格處斷開姓名，把單字上下排列，每行置中。字母大小不變；只有一個單字的姓名仍為一行。不適用於直立或彎曲的文字。
+- **{{ui:nameTag.plate}}:** 把字母下方的每個圖層變成圍繞整段文字和標誌的矩形，而不是沿字母輪廓。圖層多出的寬度決定邊距並使角變圓。僅適用於直線文字。
 - **{{ui:nameTag.layers}}：** 每個分層一列，由上往下排列。每列包含顏色（點擊色塊）、該層比字母寬出多少、高度，以及 {{ui:nameTag.noHoles}}，用來填平 O、A 等字母中的孔。{{ui:nameTag.corners}} 設定加寬的分層如何繞過字母轉角：{{ui:nameTag.corner.round}}、{{ui:nameTag.corner.bevel}} 或 {{ui:nameTag.corner.miter}}。最上面一列就是字母本身。**+** 會在底部新增一層，**–** 會移除最底層。名牌可有二到六層。點擊色塊會在該列下方開啟基本顏色；其中的 {{ui:inspector.custom}} 是瀏覽器內建的選色器。
 - **{{ui:nameTag.keyring}}：** 在底層加上一個末端為圓形的直舌片，並開一個鑰匙圈孔；舌片會隨孔一起變大。預設的 3 mm 孔會做出寬 6.5 mm、外伸 6.75 mm 的舌片，孔緣距底層邊緣 2 mm。選擇 {{ui:nameTag.keyringDiameter}} 與 {{ui:nameTag.keyringSide}}：{{ui:nameTag.side.left}}、{{ui:nameTag.side.right}} 或 {{ui:nameTag.side.top}}。{{ui:nameTag.side.free}} 會把孔從名牌上拿開，並在旁邊放一個獨立的 {{ui:nameTag.keyringTab}}，顏色和高度都與底層相同：這是一般形狀，你可以用控制點把它移到名牌需要的任何位置並旋轉。放好後，其屬性中的 {{ui:nameTag.keyringTabFix}} 會把它併入最近的名牌，就固定在目前位置：孔會穿過它到達的每一層，耳片併入底層，而文字或尺寸改變時，兩者都會留在字母的該轉角處。{{ui:nameTag.side.free}} 會把舌片放回原位，讓你再次移動它。孔會穿過它接觸的每一層；改變文字、字母大小或字型時，舌片也會跟著移動。{{ui:nameTag.keyringAlong}} 會讓舌片沿所在邊上下移動（在頂邊上則是左右移動），直到即將離開該邊為止；0 表示中央。當邊的中央正好遇到空隙時（例如 J 旁邊），可以用它把舌片移到字母伸出的部位。
 - **{{ui:nameTag.letterEdge}}：** 對頂層字母的頂邊做圓角或倒角，就像列印出的名牌那樣收邊：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，並設定 {{ui:nameTag.letterEdgeSize}}（初始 0.4 mm，最大不超過層高）。它適用於所有字型與文字。這個邊是字母網格的一部分，因此邊工具會把這類文字當作網格處理，對如此精細的文字負擔很重；請改在這裡選擇邊緣處理。
@@ -181,7 +183,7 @@ QR Code 與其他實體一樣：可以移動、旋轉、縮放（保持寬度與
 
 ![文字沿圓周排列。所有字母都立在同一條基線上。](shot:curved-text)
 
-開啟後，文字會沿圓周排列。所有字母都立在同一條基線上，與一般文字一樣均勻。共有五項設定：
+開啟後，文字會沿圓周排列。所有字母都立在同一條基線上，與一般文字一樣均勻。共有六項設定：
 
 - **{{ui:prop.textRadius}}**（5 至 500 mm）：字母基線所在圓的半徑。字母保持原位，只改變彎曲程度。
 - **{{ui:prop.textLetterWidth}}**（25 至 400 %）：每個字母繪製的寬度，以其本身寬度的百分比表示。小於 100 字母變窄，大於 100 變寬；高度不變，所佔的弧長隨之變長或變短。例如在硬幣上做高而窄的文字。直排文字則用 {{ui:prop.textStretch}} 配合外框達成。

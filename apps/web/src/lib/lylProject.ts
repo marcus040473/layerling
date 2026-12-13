@@ -1,5 +1,6 @@
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
+import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
@@ -102,7 +103,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 /** A pulley's number settings (types/layerling.ts), checked on reading a design. */
@@ -578,11 +579,15 @@ function decodeMeshCache(bytes: Uint8Array) {
   const normals = normalLength ? new Array<number>(normalLength) : undefined;
   let offset = 16;
   for (let index = 0; index < positionLength; index += 1) {
-    positions[index] = view.getFloat64(offset, true);
+    const value = view.getFloat64(offset, true);
+    if (!Number.isFinite(value)) throw new Error("A derived mesh asset contains an invalid coordinate");
+    positions[index] = value;
     offset += 8;
   }
   for (let index = 0; index < normalLength; index += 1) {
-    (normals as number[])[index] = view.getFloat64(offset, true);
+    const value = view.getFloat64(offset, true);
+    if (!Number.isFinite(value)) throw new Error("A derived mesh asset contains an invalid normal");
+    (normals as number[])[index] = value;
     offset += 8;
   }
   return { positions, normals };
@@ -630,7 +635,9 @@ function decodeDisplayEdges(bytes: Uint8Array): CadDisplayEdge[] {
     if (counted > numbers) throw new Error("A display edge asset is truncated or malformed");
     const points = new Array<number>(length);
     for (let point = 0; point < length; point += 1) {
-      points[point] = view.getFloat64(offset, true);
+      const value = view.getFloat64(offset, true);
+      if (!Number.isFinite(value)) throw new Error("A display edge asset contains an invalid coordinate");
+      points[point] = value;
       offset += 8;
     }
     edges[index] = { points };
@@ -640,16 +647,23 @@ function decodeDisplayEdges(bytes: Uint8Array): CadDisplayEdge[] {
 }
 
 function decodeDataUrl(dataUrl: string) {
-  const match = dataUrl.match(/^data:([^;,]+)?(;base64)?,([\s\S]*)$/);
+  const match = dataUrl.match(/^data:([^;,]+)?((?:;[^;,]+)*),([\s\S]*)$/);
   if (!match) throw new Error("Embedded image has an invalid data URL");
   const mediaType = match[1] || "application/octet-stream";
-  if (match[2]) {
+  const params = match[2] ?? "";
+  if (/(?:^|;)base64$/i.test(params)) {
     const binary = globalThis.atob(match[3].replace(/\s/g, ""));
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
     return { mediaType, bytes };
   }
-  return { mediaType, bytes: strToU8(decodeURIComponent(match[3])) };
+  let text = match[3];
+  try {
+    text = decodeURIComponent(text);
+  } catch {
+    // Keep raw text when an inline non-base64 data URL (such as an SVG with width="100%") contains an unescaped '%'.
+  }
+  return { mediaType, bytes: strToU8(text) };
 }
 
 function bytesToDataUrl(bytes: Uint8Array, mediaType: string) {
@@ -754,7 +768,12 @@ function forgetTextPayload(text: string) {
 
 async function encodeTextPayload(text: string): Promise<EncodedAssetPayload> {
   const bytes = strToU8(text);
-  return { bytes, sha256: await sha256Hex(bytes) };
+  const sha256 = await sha256Hex(bytes);
+  // A large text (the B-rep of an exact body) is not held as bytes beside the text itself: each history step that
+  // has its own keeps its payload through the remembered state, and 20 steps of a 15 MB body held 300 MB of copies.
+  // As for meshes, only the hash and length stay and the bytes are made again from the text when a save needs them
+  // (Antigravity round 40).
+  return { bytes: bytes.byteLength >= LAZY_ASSET_BYTES ? lazyAssetFile(bytes, () => strToU8(text)) : bytes, sha256 };
 }
 
 function encodedTextPayload(text: string) {
@@ -859,7 +878,7 @@ class LylArchiveBuilder {
   /** Registers assets that a remembered state used; the first registration of an asset wins, as when it is made fresh. */
   adopt(used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }>) {
     for (const { record, bytes } of used) {
-      const key = `${record.kind}:${record.sha256}`;
+      const key = record.kind === "attachment" ? `${record.kind}:${record.mediaType}:${record.sha256}` : `${record.kind}:${record.sha256}`;
       if (this.recordByKindAndHash.has(key)) continue;
       this.files[record.path] = bytes;
       this.assets.push(record);
@@ -875,14 +894,15 @@ class LylArchiveBuilder {
   ) {
     const { bytes, sha256 } = payload;
     if (bytes.byteLength > LYL_LIMITS.assetBytes) throw new Error(`${options.fileName ?? kind} exceeds the per-asset size limit`);
-    const key = `${kind}:${sha256}`;
+    const key = kind === "attachment" ? `${kind}:${mediaType}:${sha256}` : `${kind}:${sha256}`;
     const existing = this.recordByKindAndHash.get(key);
     if (existing) {
       this.recorded?.push({ record: existing, bytes: this.files[existing.path] ?? bytes });
       return existing;
     }
     const extension = extensionForAsset(kind, mediaType, options.sourceFormat);
-    const id = `${kind}-${sha256.slice(0, 32)}`;
+    const baseId = `${kind}-${sha256.slice(0, 32)}`;
+    const id = this.assets.some((asset) => asset.id === baseId) ? `${kind}-${extension}-${sha256.slice(0, 32)}` : baseId;
     const path = `assets/${kind}/${sha256}.${extension}`;
     const record: LylAssetRecordV1 = {
       id,
@@ -1311,7 +1331,7 @@ const UNZIP_WORKERS = 4;
  */
 function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
   return new Promise<ArchiveFiles>((resolve, reject) => {
-    const files: ArchiveFiles = {};
+    const files: ArchiveFiles = Object.create(null);
     const large: Array<{ name: string; packed: Uint8Array; expanded: number }> = [];
     const running = new Set<() => void>();
     let failed = false;
@@ -1619,6 +1639,9 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
   let hasProject = false;
   const names = new Set<string>();
   const sizes = new Map<string, number>();
+  // The files the package holds without deflate (attached photos and PDF files, see exportLylProject), by the name
+  // they are unpacked under: a package written again keeps them so instead of deflating them for nothing.
+  const stored = new Set<string>();
   for (let index = 0; index < entryCount; index += 1) {
     if (offset + 46 > bytes.byteLength || view.getUint32(offset, true) !== 0x02014b50) throw new Error(".lyl package directory is malformed");
     const flags = view.getUint16(offset + 8, true);
@@ -1638,6 +1661,7 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
     // so the sizes are kept under that name, added up where two entries come to the same one (#2626, Antigravity).
     const unpackedAs = flags & 2048 ? name : strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), true);
     sizes.set(unpackedAs, (sizes.get(unpackedAs) ?? 0) + expanded);
+    if (method === 0) stored.add(unpackedAs);
     if (expanded > LYL_LIMITS.assetBytes && name !== "project.json") throw new Error(`Asset '${name}' exceeds the expansion limit`);
     if (name === "project.json") {
       hasProject = true;
@@ -1648,7 +1672,7 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
     offset = end;
   }
   if (!hasProject) throw new Error(".lyl package is missing project.json");
-  return { sizes, expandedBytes };
+  return { sizes, expandedBytes, stored };
 }
 
 const EXPANDED_LIMIT_MESSAGE = ".lyl package expands beyond the 1 GB safety limit";
@@ -1678,7 +1702,7 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
   if (eocd < 0) throw new Error(".lyl package is missing its ZIP directory");
   const entryCount = view.getUint16(eocd + 10, true);
   let offset = view.getUint32(eocd + 16, true);
-  const files: ArchiveFiles = {};
+  const files: ArchiveFiles = Object.create(null);
   for (let index = 0; index < entryCount; index += 1) {
     const method = view.getUint16(offset + 10, true);
     const packed = view.getUint32(offset + 20, true);
@@ -1698,18 +1722,30 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
       files[name] = data.slice();
       continue;
     }
-    const out = new Uint8Array(expanded);
+    const chunks: Uint8Array[] = [];
     let filled = 0;
     const inflater = new Inflate((chunk) => {
       if (filled + chunk.byteLength > expanded) throw new Error(`'${name}' holds more than its directory says`);
-      out.set(chunk, filled);
-      filled += chunk.byteLength;
+      if (chunk.byteLength > 0) {
+        chunks.push(chunk);
+        filled += chunk.byteLength;
+      }
     });
     // 16 KB of a stream inflate to at most about 17 MB: no piece runs long before it is checked.
     const piece = 16 * 1024;
     for (let at = 0; at < data.byteLength; at += piece) inflater.push(data.subarray(at, Math.min(data.byteLength, at + piece)), at + piece >= data.byteLength);
     if (data.byteLength === 0) inflater.push(new Uint8Array(0), true);
-    files[name] = filled === expanded ? out : out.subarray(0, filled);
+    if (chunks.length === 1) {
+      files[name] = chunks[0];
+    } else {
+      const out = new Uint8Array(filled);
+      let cursor = 0;
+      for (const chunk of chunks) {
+        out.set(chunk, cursor);
+        cursor += chunk.byteLength;
+      }
+      files[name] = out;
+    }
   }
   return files;
 }
@@ -1838,6 +1874,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (!SHAPE_KINDS.has(kind)) throw new Error(`${label} has unknown shape type '${kind}'`);
   stringValue(definition.color, `${label}.color`);
   ["x", "z", "size", "width", "depth", "height", "rotation"].forEach((field) => finiteNumber(definition[field], `${label}.${field}`));
+  // (null as well as left out: a number that was not finite came out of JSON as null, and such a file opened before.)
+  for (const field of ["y", "rotationX", "rotationZ"] as const) {
+    if (definition[field] !== undefined && definition[field] !== null) finiteNumber(definition[field], `${label}.${field}`);
+  }
   if ((definition.width as number) <= 0 || (definition.depth as number) <= 0 || (definition.height as number) <= 0) {
     throw new Error(`${label} has non-positive dimensions`);
   }
@@ -1918,6 +1958,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (definition.textVertical !== undefined && typeof definition.textVertical !== "boolean") {
     throw new Error(`${label}.textVertical must be true or false`);
   }
+  if (definition.textTwoLines !== undefined && typeof definition.textTwoLines !== "boolean") {
+    throw new Error(`${label}.textTwoLines must be true or false`);
+  }
+  if (definition.textPlate !== undefined && typeof definition.textPlate !== "boolean") {
+    throw new Error(`${label}.textPlate must be true or false`);
+  }
   if (definition.textKerning !== undefined && typeof definition.textKerning !== "boolean") {
     throw new Error(`${label}.textKerning must be true or false`);
   }
@@ -1950,8 +1996,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     throw new Error(`${label}.keyringTab must be true or false`);
   }
   // A reference image's see-through (#680): 0.1 to 1, or none on an old picture plate.
-  if (definition.imagePlate !== undefined && !isReferenceImageOpacity((definition.imagePlate as { opacity?: unknown } | null)?.opacity)) {
-    throw new Error(`${label}.imagePlate.opacity must be a number from 0.1 to 1`);
+  if (definition.imagePlate !== undefined) {
+    const plate = objectRecord(definition.imagePlate, `${label}.imagePlate`);
+    if (!isReferenceImageOpacity(plate.opacity)) {
+      throw new Error(`${label}.imagePlate.opacity must be a number from 0.1 to 1`);
+    }
   }
   // A pattern plate's settings: an object of known choices and numbers. Each is clamped where it is read, so only
   // what could not be read at all is refused.
@@ -2633,6 +2682,19 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
   }
+  if (kind === "gratingPlatform") {
+    // A grating platform (lib/gratingPlatform): the numbers are brought within their limits when it is built; only what is no number at all, or below 0, a switch that is no boolean and a choice it does not know are refused.
+    const choices: Record<string, readonly string[]> = { platformGrating: GRATING_PLATFORM_GRATINGS, platformBarsAlong: GRATING_PLATFORM_BARS_ALONG, platformOpening: GRATING_PLATFORM_OPENINGS };
+    for (const key of GRATING_PLATFORM_KEYS) {
+      const value = definition[key];
+      if (value === undefined) continue;
+      if (choices[key]) {
+        if (!choices[key].includes(value as never)) throw new Error(`${label}.${key} must be one of ${choices[key].join(", ")}`);
+      } else if ((GRATING_PLATFORM_SWITCHES as readonly string[]).includes(key)) {
+        if (typeof value !== "boolean") throw new Error(`${label}.${key} must be a boolean`);
+      } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
+    }
+  }
   if (kind === "pipeClamp") {
     for (const key of ["pipeClampDiameter", "pipeClampWall", "pipeClampGap"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) throw new Error(`${label}.${key} must be above 0`);
@@ -2640,11 +2702,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampPlay !== undefined && finiteNumber(definition.pipeClampPlay, `${label}.pipeClampPlay`) < 0) {
       throw new Error(`${label}.pipeClampPlay must not be below 0`);
     }
-    if (definition.pipeClampScrewSize !== undefined && !["M3", "M4", "M5", "M6", "M8"].includes(String(definition.pipeClampScrewSize))) {
+    if (definition.pipeClampScrewSize !== undefined && (typeof definition.pipeClampScrewSize !== "string" || !["M3", "M4", "M5", "M6", "M8"].includes(definition.pipeClampScrewSize))) {
       throw new Error(`${label}.pipeClampScrewSize must be M3, M4, M5, M6 or M8`);
     }
-    if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves") {
-      throw new Error(`${label}.pipeClampParts must be onePiece or twoHalves`);
+    if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves" && definition.pipeClampParts !== "strap") {
+      throw new Error(`${label}.pipeClampParts must be onePiece, twoHalves or strap`);
     }
     if (definition.pipeClampDiameter2 !== undefined && finiteNumber(definition.pipeClampDiameter2, `${label}.pipeClampDiameter2`) < 0) {
       throw new Error(`${label}.pipeClampDiameter2 must not be below 0`);
@@ -2679,7 +2741,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "loft") {
     // Lenient on purpose: the geometry clamps the values itself; only nonsense is refused.
-    for (const key of ["loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments"] as const) {
+    for (const key of ["loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (Math.abs(value) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
@@ -2748,13 +2810,14 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
       throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip, tClipSeat, joiner or edgeJoiner`);
     }
-    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed"] as const) {
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
     // The board's open edges (Discussion #1427): a comma-separated list of left, right, top and bottom.
-    if (definition.skadisOpenEdges !== undefined && (typeof definition.skadisOpenEdges !== "string" || definition.skadisOpenEdges.split(",").some((edge) => !["left", "right", "top", "bottom"].includes(edge.trim())))) {
+    // Read as normalizeSkadisOpenEdges reads it: words split at commas or spaces, any case; empty is a closed board.
+    if (definition.skadisOpenEdges !== undefined && (typeof definition.skadisOpenEdges !== "string" || definition.skadisOpenEdges.split(/[\s,]+/).filter(Boolean).some((edge) => !["left", "right", "top", "bottom"].includes(edge.toLowerCase())))) {
       throw new Error(`${label}.skadisOpenEdges must list left, right, top or bottom, comma-separated`);
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
@@ -2789,7 +2852,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
       throw new Error(`${label}.bentTubeProfile is invalid`);
     }
-    if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
+    // The opening keeps a regular profile, as on the bent tube: the inspector and the AI connection never offer a rectangle.
+    if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_INNER_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
       throw new Error(`${label}.bentTubeInnerProfile is invalid`);
     }
     if (definition.washer !== undefined && typeof definition.washer !== "boolean") {
@@ -2902,8 +2966,8 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     if (!safeArchivePath(asset.path) || assetPaths.has(asset.path)) throw new Error(`Asset '${id}' has an unsafe or duplicate path`);
     assetPaths.add(asset.path);
     const bytes = files[asset.path];
-    if (!bytes) throw new Error(`Missing asset '${asset.path}'`);
-    if (bytes.byteLength !== asset.byteLength) throw new Error(`Asset '${asset.path}' has an invalid size`);
+    if (!(bytes instanceof Uint8Array)) throw new Error(`Missing asset '${asset.path}'`);
+    if (typeof asset.byteLength !== "number" || bytes.byteLength !== asset.byteLength) throw new Error(`Asset '${asset.path}' has an invalid size`);
     const hash = await sha256Hex(bytes);
     if (hash !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
@@ -3580,7 +3644,10 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
     else delete raw.metadata.description;
   }
   files["project.json"] = strToU8(JSON.stringify(raw));
-  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1);
+  // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
+  const { stored } = inspectZipBeforeExpansion(bytes);
+  stored.delete("project.json");
+  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
 }
 
 /**
@@ -3602,10 +3669,12 @@ export async function withLylThumbnail(input: ArrayBuffer | Uint8Array, png: Uin
   const bytes = projectInputBytes(input);
   const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
   if (!png || png.byteLength === 0 || prefix.startsWith("{")) return bytes;
-  inspectZipBeforeExpansion(bytes);
+  const { stored } = inspectZipBeforeExpansion(bytes);
   const files = await unzipAsync(bytes);
   files[LYL_THUMBNAIL_FILE] = png;
-  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1);
+  stored.delete(LYL_THUMBNAIL_FILE);
+  // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
+  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
 }
 
 export async function importLylProject(input: ArrayBuffer | Uint8Array, options: ImportLylOptions = {}): Promise<LylRestoredProject> {

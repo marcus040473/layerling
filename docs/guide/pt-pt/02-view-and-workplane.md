@@ -69,7 +69,7 @@ Na margem esquerda há uma barra estreita. Todos os seus botões, de cima para b
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca uma nota no desenho | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Mostra ou esconde as notas e os pontos de referência | [[Shift]]+[[N]] |
 
-Alguns botões só aparecem onde podem ser usados: os dois para dedos num ecrã tátil, a segunda vista num computador, e o olho e a seta do plano de trabalho enquanto está numa face. Com {{ui:workspace.measureBar}} ligado, a fita métrica, o esquadro, o transferidor e a vista em corte ficam numa barra própria.
+Alguns botões só aparecem onde podem ser usados: os dois para dedos num ecrã tátil, a segunda vista num computador, e o olho e a seta do plano de trabalho enquanto está numa face. Com {{ui:workspace.measureBar}} ligado, a fita métrica, o esquadro e o transferidor ficam numa barra própria (a vista em corte só passa para lá também quando a barra de vistas está oculta).
 
 Com mais pormenor:
 
@@ -94,7 +94,7 @@ Também podes guardar quatro vistas próprias em cada projeto. [[Shift]]+[[7]], 
 
 ### Nível de detalhe
 
-{{ui:detail.title}}, na barra de vistas, abre um controlo deslizante para o que é desenhado à volta do modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} retira as notas e as etiquetas da base, {{ui:detail.level3}} também os pontos de referência e as distâncias ao mover e até à origem, {{ui:detail.level2}} também as medidas da seleção, as linhas de ajuste e as setas dos eixos, e {{ui:detail.level1}} também a grelha.
+{{ui:detail.title}}, na barra de vistas, abre um controlo deslizante para o que é desenhado à volta do modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} retira as notas e as etiquetas da base, {{ui:detail.level3}} também os pontos de referência, as distâncias ao mover e até à origem e a altura acima da base, {{ui:detail.level2}} também as medidas da seleção, as linhas de ajuste e as setas dos eixos, e {{ui:detail.level1}} também a grelha. {{ui:detail.distances}} abrange as distâncias ao mover, até à origem e a altura acima da base, enquanto {{ui:detail.dimensions}} abrange as caixas de dimensões da seleção (largura, profundidade, altura) e os ângulos.
 
 Por baixo, cada um destes elementos tem o seu próprio interruptor; se mudar um, o nível chama-se {{ui:detail.own}}. {{ui:detail.handles}}, os quadrados e as setas da seleção, ficam em todos os níveis até os desativar aqui. O que desativar nas definições fica desativado em todos os níveis. Manter [[V]] premida mostra tudo por um momento, também o que [[Q]] e [[Shift+Q]] ocultaram. Um campo em que clique entretanto fica aberto depois de soltar. Só a vista muda: o ajuste e a medição continuam, as medições da fita métrica ficam sempre visíveis, e nem o projeto nem uma exportação mudam. O esboço tem o seu próprio controlo, para notas, arestas de outras peças, medidas e grelha, e este navegador memoriza ambos.
 
@@ -141,7 +141,7 @@ As novas formas ficam alinhadas com o plano de trabalho. Inicialmente, este coin
 2. Move o ponteiro do rato sobre uma face de um sólido. A face fica realçada.
 3. Clica para colocar o plano de trabalho nessa face. Tudo o que acrescentares a partir desse momento fica assente nela.
 
-Se clicares numa zona vazia da base, o plano de trabalho fica horizontal no ponto em que clicaste, ajustado à grelha. As novas formas e os esboços concluídos, incluindo os de revolução, passam a aparecer nesse local em vez de no centro da base. Quando o plano de trabalho está assim sobre a base, esta mostra apenas o contorno: duas grelhas no mesmo plano produziriam um efeito de cintilação.
+Se clicares numa zona vazia da base, o plano de trabalho volta a ser o normal: toda a base com a grelha, a origem ao centro. Se mantiveres [[Alt]] premido ao clicar, o plano de trabalho fica horizontal no ponto em que clicaste, ajustado à grelha. As novas formas e os esboços concluídos, incluindo os de revolução, passam a aparecer nesse local em vez de no centro da base. Quando o plano de trabalho está assim sobre a base, esta mostra apenas o contorno: duas grelhas no mesmo plano produziriam um efeito de cintilação.
 
 Numa face, a origem do plano de trabalho ajusta-se normalmente à grelha. Se clicares perto de um vértice da face, a origem fica exatamente nesse vértice. Perto de uma aresta, fica sobre ela e a grelha alinha-se com essa aresta, permitindo escolher deliberadamente a orientação da grelha. Sem um vértice ou uma aresta como referência, a grelha numa face horizontal fica alinhada com o sólido; numa caixa rodada, por exemplo, acompanha a sua rotação.
 
@@ -195,7 +195,7 @@ A roda dentada na barra de título ({{ui:editor.workspaceSettings}}) abre as def
 
 ### Aspeto: tema e cubo de vistas
 
-{{ui:workspace.theme}} define o esquema de cores de todo o programa: {{ui:workspace.themeSystem}} acompanha a definição do computador; as restantes opções são {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Também podes alterá-lo no canto superior direito do editor.
+{{ui:workspace.theme}} define o esquema de cores de todo o programa: {{ui:workspace.themeSystem}} acompanha a definição do computador; as restantes opções são {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Também podes alterá-lo no canto superior direito do editor.
 
 {{ui:workspace.shapeColors}} apresenta as imagens da biblioteca de formas com a cor inicial de cada forma: a cor do respetivo tipo ou a que guardaste com {{ui:inspector.saveDefaults}}. Desativa esta opção se preferires imagens cinzentas; o navegador memoriza a escolha.
 
@@ -227,7 +227,7 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 ![As definições de aspeto: cores do fundo e do plano de trabalho para o tema claro e opção de linhas de aresta em todos os sólidos.](shot:settings-appearance)
 
-![O editor com o esquema de cores escuro. O esquema de cores é escolhido no canto superior direito: sistema, claro, escuro ou grafite.](shot:editor-dark)
+![O editor com o esquema de cores escuro. O esquema de cores é escolhido no canto superior direito: sistema, claro, prata, escuro ou grafite.](shot:editor-dark)
 
 ### Aspeto: setas dos eixos e linhas de aresta
 
@@ -251,7 +251,7 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 ### Aspeto: medidas no plano de trabalho
 
-{{ui:workspace.showMoveDimensions}} mostra a distância percorrida ao arrastar ou ao usar as teclas de seta; {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção à origem da base, incluindo quando estão selecionados vários sólidos. Com {{ui:workspace.dimensionsAlwaysVisible}}, estas medidas permanecem visíveis, em vez de aparecerem apenas durante o movimento. Quando um sólido rodado está selecionado, os respetivos ângulos aparecem por baixo dele no plano de trabalho; {{ui:workspace.showRotationAngles}} permite ocultá-los. Consulta [Medição e notas](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} mostra a distância percorrida ao arrastar ou ao usar as teclas de seta; {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção à origem da base, incluindo quando estão selecionados vários sólidos. Com {{ui:workspace.dimensionsAlwaysVisible}}, estas medidas — e a altura acima da base quando um sólido não assenta nela — permanecem visíveis, em vez de aparecerem apenas durante o movimento. Quando um sólido rodado está selecionado, os respetivos ângulos aparecem por baixo dele no plano de trabalho; {{ui:workspace.showRotationAngles}} permite ocultá-los. Consulta [Medição e notas](chapter:measuring-and-notes).
 
 ### Controlos: selecionar e mover
 

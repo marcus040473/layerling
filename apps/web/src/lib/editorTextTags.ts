@@ -118,7 +118,7 @@ export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLa
  * The name tag panel (#215): the letters of a stack with other words, another font or another
  * letter size. New words or another font keep the letter size, so a tag grows with its name.
  */
-export function nameTagSource(source: WorkplaneShape, change: { text?: string; font?: string; letterSize?: number; vertical?: boolean; logo?: TextLogo | null }): WorkplaneShape {
+export function nameTagSource(source: WorkplaneShape, change: { text?: string; font?: string; letterSize?: number; vertical?: boolean; /** The name on two lines, broken at the first space (Discussion #2604). */ twoLines?: boolean; /** The layers under the letters as a rectangle (Discussion #2604). */ plate?: boolean; logo?: TextLogo | null }): WorkplaneShape {
   const next = {
     ...source,
     // A logo beside the letters (Discussion #2604), or none: the box makes room for it at the same letter size.
@@ -127,8 +127,11 @@ export function nameTagSource(source: WorkplaneShape, change: { text?: string; f
     ...(change.font !== undefined ? { font: change.font } : {}),
     // Vertical letters (#981): the tag turns upright and keeps its letter size.
     ...(change.vertical !== undefined ? { textVertical: change.vertical || undefined } : {}),
+    // Two lines (Discussion #2604) keep the letter size too: the box grows deeper and narrower.
+    ...(change.twoLines !== undefined ? { textTwoLines: change.twoLines || undefined } : {}),
+    ...(change.plate !== undefined ? { textPlate: change.plate || undefined } : {}),
   };
-  if (change.text === undefined && change.font === undefined && change.letterSize === undefined && change.vertical === undefined && change.logo === undefined) return next;
+  if (change.text === undefined && change.font === undefined && change.letterSize === undefined && change.vertical === undefined && change.twoLines === undefined && change.plate === undefined && change.logo === undefined) return next;
   // An emptied tag keeps its letter size (textLetterSizePatch), and gets it back with the next words (Discussion #2397).
   return { ...next, ...textLetterSizePatch(next, change.letterSize ?? textLetterSize(source)), ...refilledTextPatch(source, next) };
 }
@@ -137,13 +140,19 @@ export function nameTagSource(source: WorkplaneShape, change: { text?: string; f
  * The panel's name list (#215): one tag per name like the given stack, at its letter size, in
  * rows and columns from the place of the first, which takes `first`'s id and its layers' ids.
  */
-export function nameTagsFor(stack: { source: WorkplaneShape; layers: readonly TextLayer[]; keyring: NameTagKeyring | null; flush?: TagFlush | null; back?: TagBack | null }, names: readonly string[], gap: number, first: { id: string; ids: string[] }): WorkplaneShape[] {
+export function nameTagsFor(
+  stack: { source: WorkplaneShape; layers: readonly TextLayer[]; keyring: NameTagKeyring | null; flush?: TagFlush | null; back?: TagBack | null },
+  names: readonly string[],
+  gap: number,
+  first: { id: string; ids: string[] },
+  looks: Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">> = stack.source,
+): WorkplaneShape[] {
   const tags = names.map((name, index) => layeredTextShape(
     nameTagSource(stack.source, { text: name }),
     stack.layers,
     index === 0 ? first.ids : [],
     index === 0 ? first.id : createLocalId("text-tag"),
-    { locked: false, hidden: false, name },
+    { locked: false, hidden: false, name, ...keptLooks(looks) },
     stack.source.text,
     stack.keyring,
     stack.flush ?? null,

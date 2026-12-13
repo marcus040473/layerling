@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -18,16 +18,19 @@ const publicDirectory = join(root, "apps", "web", "public");
 const SITE = "https://layerling.com";
 
 // The languages and what the guide needs to know about each one live in
-// apps/web/src/lib/languages.ts, which the interface reads too.
+// apps/web/src/lib/languages.ts (shared with the interface) and
+// apps/web/src/lib/guideLanguageTexts.ts (build-only guide chrome strings).
 const registry = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "languages.ts")).href);
+const guideTexts = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "guideLanguageTexts.ts")).href);
 export const LANGUAGE_CODES = registry.LANGUAGES;
 export const LANGUAGE_INFO = registry.LANGUAGE_INFO;
+export const GUIDE_LANGUAGE_TEXTS = guideTexts.GUIDE_LANGUAGE_TEXTS;
 
 /** What a guide page needs of a language: its folder, tag, quotes and community, and the words of the page, English where the language has not written them. */
 export const GUIDE_LANGUAGES = Object.fromEntries(
   LANGUAGE_CODES.map((code) => {
     const info = LANGUAGE_INFO[code];
-    return [code, { dir: info.guideDir, htmlLang: info.htmlLang, quotes: info.quotes, forumUrl: info.communityUrl, ...LANGUAGE_INFO.en.guide, ...info.guide }];
+    return [code, { dir: info.guideDir, htmlLang: info.htmlLang, quotes: info.quotes, forumUrl: info.communityUrl, ...GUIDE_LANGUAGE_TEXTS.en, ...GUIDE_LANGUAGE_TEXTS[code] }];
   }),
 );
 
@@ -678,6 +681,11 @@ export const STYLE = `
   --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
   --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
+/* Silver is the light theme with the warm beige/sepia turned neutral grey; the orange accent stays. */
+:root[data-theme="light"][data-palette="silver"] {
+  --ground: #f5f5f5; --card: #ffffff; --ink: #242424; --muted: #5a5a5a; --edge: #dcdcdc;
+  --accent-ink: #ffffff; --tint: #ededed; --code: #efefef;
+}
 * { box-sizing: border-box; }
 html { scroll-padding-top: 76px; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.7 "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
@@ -825,7 +833,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (max-width: 560px) { .print-contents { columns: 1; } }
 @media print {
   @page { margin: 16mm 14mm; }
-  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"] {
+  :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"], :root[data-theme="light"][data-palette="silver"] {
     color-scheme: light;
     --ground: #ffffff; --card: #ffffff; --ink: #1a1a1a; --muted: #5c5c5c; --edge: #cfcfcf;
     --accent: #8a4d04; --tint: #f1f1f1; --code: #f1f1f1;
@@ -1027,7 +1035,7 @@ function searchForm(strings, language) {
   return `<form class="guide-search" id="guide-search" role="search" data-index="/${strings.dir}/search-index.json" data-nothing="${escapeHtml(strings.searchNothing)}" data-umlauts="${LANGUAGE_INFO[language].asciiUmlauts ? "true" : "false"}"><input type="search" id="guide-search-input" name="q" placeholder="${escapeHtml(strings.search)}" aria-label="${escapeHtml(strings.search)}" aria-controls="guide-results" aria-expanded="false" autocomplete="off" spellcheck="false"><div class="guide-results" id="guide-results" hidden></div></form>`;
 }
 
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}`;
+export const THEME_SCRIPT = `try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}else if(t==="silver"){document.documentElement.dataset.theme="light";document.documentElement.dataset.palette="silver"}}catch(e){}`;
 
 /** The alternates with the English page as x-default too, the one for every language not among them (Antigravity). */
 export function withDefaultLanguage(alternates) {
@@ -1193,17 +1201,23 @@ export async function buildGuide({ log = console.log } = {}) {
   const toolIcons = await readToolIcons();
   const environment = await readEnvironment();
   const version = JSON.parse(await readFile(join(root, "package.json"), "utf8")).version;
-  const chaptersByLanguage = {};
-  for (const language of LANGUAGE_CODES) chaptersByLanguage[language] = await readChapters(language);
+  const chaptersByLanguage = Object.fromEntries(
+    await Promise.all(LANGUAGE_CODES.map(async (language) => [language, await readChapters(language)])),
+  );
   // Every language has every chapter: its own, or the English one where it has not translated it yet.
   const effective = Object.fromEntries(LANGUAGE_CODES.map((code) => [code, effectiveChapters(code, chaptersByLanguage)]));
   const english = GUIDE_LANGUAGES.en;
   const guideIcons = await readGuideIcons(Object.values(chaptersByLanguage).flat().map((chapter) => chapter.body));
+  const values = await loadValues();
+  const englishImageDir = join(guideSource, "images", "en");
+  const englishWebps = (await readdir(englishImageDir)).filter((file) => file.endsWith(".webp"));
+  const englishImageSizes = new Map(
+    await Promise.all(englishWebps.map(async (file) => [file.slice(0, -5), webpSize(await readFile(join(englishImageDir, file)))])),
+  );
 
   for (const [language, strings] of Object.entries(GUIDE_LANGUAGES)) {
     const chapters = effective[language];
     const messages = await loadMessages(language);
-    const values = await loadValues();
     const shortcutsHtml = renderShortcuts(shortcutGroups, messages, language);
     const footer = renderFooter({ language, messages, environment, version });
     const outputRoot = join(publicDirectory, strings.dir);
@@ -1215,21 +1229,17 @@ export async function buildGuide({ log = console.log } = {}) {
     // them into each language folder cost 3 MB per language in the export, which
     // the desktop package pays for in its budget.
     const ownPictures = new Set();
-    const imageSizes = new Map();
+    const imageSizes = new Map(englishImageSizes);
     const ownImageDirectory = join(guideSource, "images", language);
     if (existsSync(ownImageDirectory)) {
-      for (const file of await readdir(ownImageDirectory)) {
-        if (!file.endsWith(".webp")) continue;
-        ownPictures.add(file.slice(0, -5));
-        await copyFile(join(ownImageDirectory, file), join(outputRoot, "img", file));
-        imageSizes.set(file.slice(0, -5), webpSize(await readFile(join(ownImageDirectory, file))));
-      }
-    }
-    for (const file of await readdir(join(guideSource, "images", "en"))) {
-      if (!file.endsWith(".webp")) continue;
-      const name = file.slice(0, -5);
-      if (imageSizes.has(name)) continue;
-      imageSizes.set(name, webpSize(await readFile(join(guideSource, "images", "en", file))));
+      const ownFiles = (await readdir(ownImageDirectory)).filter((file) => file.endsWith(".webp"));
+      await Promise.all(ownFiles.map(async (file) => {
+        const name = file.slice(0, -5);
+        ownPictures.add(name);
+        const bytes = await readFile(join(ownImageDirectory, file));
+        await writeFile(join(outputRoot, "img", file), bytes);
+        imageSizes.set(name, webpSize(bytes));
+      }));
     }
 
     /** Where a chapter lives in each language (the same page in the others), or their overview when it does not exist there. */
@@ -1248,6 +1258,7 @@ export async function buildGuide({ log = console.log } = {}) {
 
     const searchIndex = [];
     const printable = [];
+    const writes = [];
     // Each page's rendered text by its slug, for checking the links into sections once all pages of the language are there.
     const renderedPages = new Map();
     for (const [position, chapter] of chapters.entries()) {
@@ -1303,7 +1314,7 @@ export async function buildGuide({ log = console.log } = {}) {
     <script>${PRINT_SHEET_SCRIPT}</script>` : footer,
         languageLinks: languageLinksFor(chapter.number), englishPath,
       });
-      await writeFile(join(outputRoot, `${chapter.slug}.html`), page);
+      writes.push(writeFile(join(outputRoot, `${chapter.slug}.html`), page));
       printable.push({ chapter, html: rendered.html });
       renderedPages.set(chapter.slug, { file: chapter.file, html: rendered.html });
       searchIndex.push(...searchEntries({ title: chapter.title, summary: chapter.summary, html: rendered.html, path }));
@@ -1312,7 +1323,7 @@ export async function buildGuide({ log = console.log } = {}) {
     }
 
     result.warnings.push(...brokenSectionLinks(language, renderedPages));
-    await writeFile(join(outputRoot, PRINT_ALL_PAGE), renderPrintAll({ language, chapters, printable, footer, languageLinks: LANGUAGE_CODES.map((code) => ({ code, name: LANGUAGE_INFO[code].name, htmlLang: GUIDE_LANGUAGES[code].htmlLang, href: `/${GUIDE_LANGUAGES[code].dir}/${PRINT_ALL_PAGE}` })) }));
+    writes.push(writeFile(join(outputRoot, PRINT_ALL_PAGE), renderPrintAll({ language, chapters, printable, footer, languageLinks: LANGUAGE_CODES.map((code) => ({ code, name: LANGUAGE_INFO[code].name, htmlLang: GUIDE_LANGUAGES[code].htmlLang, href: `/${GUIDE_LANGUAGES[code].dir}/${PRINT_ALL_PAGE}` })) })));
 
     const cards = chapters
       .map((chapter) => `<li><a href="/${strings.dir}/${chapter.slug}.html"><b>${escapeHtml(chapter.title)}</b><span>${escapeHtml(chapter.summary)}</span></a></li>`)
@@ -1328,8 +1339,9 @@ export async function buildGuide({ log = console.log } = {}) {
       body: `<h1>${escapeHtml(strings.site)}</h1>\n<p class="lead">${escapeHtml(strings.overviewLead)}</p>\n${faqLink}${printLink(strings, "in-page")}\n<ul class="cards">${cards}</ul>`,
       languageLinks: languageLinksFor(null),
     });
-    await writeFile(join(outputRoot, "index.html"), indexPage);
-    await writeFile(join(outputRoot, "search-index.json"), JSON.stringify(searchIndex));
+    writes.push(writeFile(join(outputRoot, "index.html"), indexPage));
+    writes.push(writeFile(join(outputRoot, "search-index.json"), JSON.stringify(searchIndex)));
+    await Promise.all(writes);
     result.pages.unshift({ path: indexPath, alternates: indexAlternates });
   }
 

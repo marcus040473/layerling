@@ -23,7 +23,7 @@ Con muchas piezas, es fácil perderse en la vista. La lista de objetos ({{ui:edi
 
 ![La lista de objetos: el grupo «Grupo» con dos piezas y una esfera al lado. Un icono de carpeta abre el grupo.](shot:object-list)
 
-- Un clic en una entrada selecciona la forma, también las piezas que están dentro de un grupo. Como en un explorador de archivos, [[Ctrl]] ([[Cmd]] en un Mac) añade una entrada o la vuelve a quitar, y [[Mayús]] selecciona todas las entradas desde la última pulsada hasta esta, en el orden de la lista; [[Ctrl]]+[[Mayús]] las añade a lo seleccionado. En la vista, en cambio, es [[Mayús]] la que añade y quita. Las flechas despliegan y pliegan los grupos.
+- Un clic en una entrada selecciona la forma, también las piezas que están dentro de un grupo. Como en un explorador de archivos, [[Ctrl]] ([[Cmd]] en un Mac) añade una entrada o la vuelve a quitar, y [[Mayús]] selecciona todas las entradas desde la última pulsada hasta esta, en el orden de la lista; [[Ctrl]]+[[Mayús]] las añade a lo seleccionado. En la vista, en cambio, es [[Mayús]] la que añade y quita. Las flechas despliegan y pliegan los grupos. Al seleccionar una forma en la vista, la lista se desplaza hasta ella si está fuera de la zona visible.
 - La letra tras el nombre indica si una pieza es {{ui:outliner.solid}} o {{ui:outliner.hole}}: es la primera letra de la palabra, y la palabra completa aparece al pasar el ratón por encima.
 - Debajo del nombre aparece qué tipo de forma es. Un cuerpo que ya no es una forma simple (redondeado, vaciado o importado) muestra {{ui:shape.exactBody}} cuando la exportación STEP lo escribe con exactitud, y {{ui:shape.mesh}} cuando solo son triángulos y sale como STL. Un estrechamiento, una inclinación o una torsión añadidos después de redondear o vaciar un cuerpo solo doblan su malla, así que entonces muestra {{ui:shape.mesh}}.
 - El candado y el ojo bloquean y ocultan piezas sueltas.
@@ -70,6 +70,8 @@ Una forma girada en ángulo, por ejemplo 45°, se alinea por el cuadro que la ro
 
 La tecla es [[L]]. [[Esc]] cancela.
 
+Mantén pulsada [[Ctrl]] y haz clic en un punto lateral (izquierda, derecha, delante, detrás, arriba o abajo) para colocar el centro de cada forma que se mueve sobre ese lado de la referencia en lugar de alinear los mismos lados; por ejemplo, un cilindro centrado en el borde derecho de una caja para que sobresalga la mitad. Mientras mantienes [[Ctrl]], los puntos laterales se convierten en anillos con un punto en el centro y al pasar por encima se muestra la vista previa; el punto central no cambia. En una tableta, activa {{ui:align.middleSwitch}} junto a los puntos para el mismo modo hasta que lo apagues.
+
 ### Igualar tamaños
 
 Si mantienes pulsado [[Alt]] al alinear, los puntos se convierten en cuadrados: un clic ya no mueve las formas, sino que cambia su tamaño. Un punto de un lado estira cada forma hasta ese lado, mientras su otro lado se queda donde está, como si hubieras arrastrado su tirador hasta ahí. El punto del centro deja cada forma en su sitio y le da la anchura, la longitud o la altura en esa dirección. Así cambias, por ejemplo, una caja por un cilindro del mismo tamaño, o sustituyes un trozo roto de una malla por una forma limpia. Si pasas por encima de un punto con [[Alt]] pulsado, ves de antemano qué tamaño van a tener las formas.
@@ -89,6 +91,8 @@ Mantén [[Alt]] y haz clic en el punto para escribir tú la separación, por eje
 ## Reflejar
 
 {{ui:editor.tool.mirror}} ([[M]], o haz clic derecho en la selección y elígelo) refleja la selección respecto a un plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Haz clic en la flecha del eje correspondiente. Es muy práctico para piezas simétricas: construye una mitad, cópiala y refleja la copia.
+
+Con dos o más formas seleccionadas, haz clic primero en una de ellas para usarla como referencia: permanece en su sitio y no se refleja, mientras que las demás formas seleccionadas se reflejan respecto al plano que pasa por su centro (al pasar sobre una flecha se ve la vista previa). Un segundo clic en la misma forma la suelta; un clic en otra forma seleccionada la elige en su lugar. Una forma bloqueada en la selección actúa como referencia por sí sola.
 
 ## Girar y fijar el punto de giro
 

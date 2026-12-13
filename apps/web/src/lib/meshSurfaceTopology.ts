@@ -356,7 +356,20 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       (trianglesAt.get(v) ?? trianglesAt.set(v, []).get(v)!).push(t);
     }
   });
-  const isCorner = (v: number) => (piecesAt.get(v)?.size ?? 0) >= 3;
+  /**
+   * The apex of a cone that comes to a point (a drill tip), where only the two halves of its side meet: a corner all
+   * the same, or the two cuts from the rim up to it ran into one chain from rim to rim, made a line straight across
+   * the base (Antigravity round 39). Its place is the apex itself.
+   */
+  const apexAt = new Map<number, V3>();
+  for (const [v, around] of piecesAt) {
+    if (around.size !== 2) continue;
+    const [a, b] = [...around].map((p) => pieces[p]);
+    const s = a.surface;
+    if (a.facet || b.facet || a.region !== b.region || s.kind !== "cone") continue;
+    if (norm(sub(P[v], s.apex)) <= seg.tolerance * 20 + 1e-6) apexAt.set(v, s.apex);
+  }
+  const isCorner = (v: number) => (piecesAt.get(v)?.size ?? 0) >= 3 || apexAt.has(v);
 
   // 4. Chains, each found once from either side.
   const chains: Chain[] = [];
@@ -426,6 +439,11 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     if (chain.closed) continue;
     for (const v of [chain.vertices[0], chain.vertices[chain.vertices.length - 1]]) {
       if (corners.has(v)) continue;
+      const apex = apexAt.get(v);
+      if (apex) {
+        corners.set(v, apex);
+        continue;
+      }
       const constraints = constraintsAt(v);
       // A corner on a cut plane lies where the mesh's jagged edge crossed it: it may move as far as a triangle is wide.
       const onCut = constraints.some((c) => c.kind === "plane" && !pieceSurfaces.has(c));
@@ -461,11 +479,19 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
 
 /** The chain's points in the order that is the same from either side: starting at the lower end, or for a closed one at its lowest point going towards the lower neighbour. */
 function canonicalChain(vertices: number[], closed: boolean): number[] {
-  if (!closed) return vertices[0] <= vertices[vertices.length - 1] ? vertices : vertices.slice().reverse();
+  if (!closed) {
+    for (let i = 0, j = vertices.length - 1; i < j; i += 1, j -= 1) {
+      if (vertices[i] !== vertices[j]) return vertices[i] < vertices[j] ? vertices : vertices.slice().reverse();
+    }
+    return vertices;
+  }
   let low = 0;
   for (let i = 1; i < vertices.length; i += 1) if (vertices[i] < vertices[low]) low = i;
   const rotated = vertices.slice(low).concat(vertices.slice(0, low));
-  return rotated[1] <= rotated[rotated.length - 1] ? rotated : [rotated[0], ...rotated.slice(1).reverse()];
+  for (let i = 1, j = rotated.length - 1; i < j; i += 1, j -= 1) {
+    if (rotated[i] !== rotated[j]) return rotated[i] < rotated[j] ? rotated : [rotated[0], ...rotated.slice(1).reverse()];
+  }
+  return rotated;
 }
 
 /**

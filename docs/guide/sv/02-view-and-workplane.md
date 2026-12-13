@@ -69,7 +69,7 @@ Vid vänsterkanten finns ett smalt fält. Alla dess knappar uppifrån och ned i 
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sätter en anteckning på designen | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Visar eller döljer anteckningar och referenspunkter | [[Shift]]+[[N]] |
 
-Vissa knappar finns bara där de kan användas: de två för fingrar på en pekskärm, den andra vyn på en dator, och ögat och pilen för arbetsplanet medan det ligger på en yta. Med {{ui:workspace.measureBar}} påslaget står måttband, vinkelhake, gradskiva och snittvy i ett eget fält.
+Vissa knappar finns bara där de kan användas: de två för fingrar på en pekskärm, den andra vyn på en dator, och ögat och pilen för arbetsplanet medan det ligger på en yta. Med {{ui:workspace.measureBar}} påslaget står måttband, vinkelhake och gradskiva i ett eget fält (snittvyn flyttar dit bara när vyfältet är dolt).
 
 Mer utförligt:
 
@@ -94,7 +94,7 @@ Du kan dessutom spara fyra egna vyer i varje design. [[Shift]]+[[7]], [[Shift]]+
 
 ### Detaljnivå
 
-{{ui:detail.title}} i vyfältet öppnar ett reglage för hur mycket som ritas runt din modell, från {{ui:detail.level5}} till {{ui:detail.level1}}. {{ui:detail.level4}} utelämnar anteckningarna och plattans etiketter, {{ui:detail.level3}} även referenspunkterna och avstånden vid flytt och till origo, {{ui:detail.level2}} även måtten vid markeringen, fästlinjerna och axelpilarna, och {{ui:detail.level1}} även rutnätet.
+{{ui:detail.title}} i vyfältet öppnar ett reglage för hur mycket som ritas runt din modell, från {{ui:detail.level5}} till {{ui:detail.level1}}. {{ui:detail.level4}} utelämnar anteckningarna och plattans etiketter, {{ui:detail.level3}} även referenspunkterna, avstånden vid flytt och till origo samt höjden över plattan, {{ui:detail.level2}} även måtten vid markeringen, fästlinjerna och axelpilarna, och {{ui:detail.level1}} även rutnätet. {{ui:detail.distances}} omfattar avstånden vid flytt, till origo och höjden över plattan, medan {{ui:detail.dimensions}} omfattar markeringens måttrutor (bredd, djup, höjd) och vinklarna.
 
 Under reglaget har var och en av dem en egen brytare; ändrar du en heter nivån {{ui:detail.own}}. {{ui:detail.handles}}, rutorna och pilarna vid markeringen, är kvar på alla nivåer tills du stänger av dem här. Det du stänger av i inställningarna är av på alla nivåer. Håller du ned [[V]] visas allt en stund, även det som [[Q]] och [[Shift+Q]] har dolt. Ett fält du klickar på under tiden förblir öppet när du släpper. Bara vyn ändras: fästning och mätning fungerar vidare, måttbandets mätningar syns alltid, och varken designen eller en export ändras. Skissen har ett eget reglage, för anteckningar, andra delars kanter, mått och rutnät, och den här webbläsaren minns båda.
 
@@ -131,7 +131,7 @@ Nya former rättar sig efter arbetsytan. Från start är det grundplattan med ru
 2. För musen över en yta på en kropp. Den tänds.
 3. Ett klick lägger arbetsytan där. Allt du lägger till nu hamnar på den ytan.
 
-Klickar du i stället på den tomma plattan lägger sig arbetsytan plant på stället du klickade på, fäst mot rutnätet. Nya former och en avslutad skiss – även en roterad – hamnar då där i stället för mitt på plattan. När arbetsytan ligger plant på plattan på det här viset visar plattan bara sin ytterkant: två rutnät i samma plan skulle flimra.
+Klickar du i stället på den tomma plattan är arbetsytan den vanliga igen: hela plattan med sitt rutnät, origo i mitten. Håller du [[Alt]] nedtryckt medan du klickar lägger sig arbetsytan plant på stället du klickade på, fäst mot rutnätet. Nya former och en avslutad skiss – även en roterad – hamnar då där i stället för mitt på plattan. När arbetsytan ligger plant på plattan på det här viset visar plattan bara sin ytterkant: två rutnät i samma plan skulle flimra.
 
 På en kroppsyta fäster annars arbetsytans origo mot rutnätet. Klicka nära ett hörn på ytan så hamnar det exakt i hörnet. Nära en kant lägger det sig på kanten med rutnätet riktat längs kanten; så styr du rutnätets vinkel medvetet. Utan hörn eller kant nära löper rutnätet på en liggande yta parallellt med kroppen, så på en vriden låda följer rutnätet med i vridningen.
 
@@ -178,7 +178,7 @@ Kugghjulet i rubrikraden ({{ui:editor.workspaceSettings}}) öppnar inställninga
 
 ### Utseende: tema och vykub
 
-{{ui:workspace.theme}} bestämmer färgtemat för hela programmet: {{ui:workspace.themeSystem}} följer datorn, och de övriga är {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} och {{ui:workspace.themeGraphite}}. Du kan även byta tema uppe till höger i redigeraren.
+{{ui:workspace.theme}} bestämmer färgtemat för hela programmet: {{ui:workspace.themeSystem}} följer datorn, och de övriga är {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} och {{ui:workspace.themeGraphite}}. Du kan även byta tema uppe till höger i redigeraren.
 
 {{ui:workspace.shapeColors}} ger varje ikon i formbiblioteket den färg som en ny form startar med (sin egen typfärg eller den färg du sparat med {{ui:inspector.saveDefaults}}). Slå av om du föredrar grå bilder; webbläsaren kommer ihåg valet.
 
@@ -210,7 +210,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 ![Inställningarna under Utseende: färger för bakgrund och arbetsyta i det ljusa temat samt reglaget för kantlinjer på alla kroppar.](shot:settings-appearance)
 
-![Redigeraren i det mörka färgtemat. Du väljer tema uppe till höger: System, Ljust, Mörkt eller Grafit.](shot:editor-dark)
+![Redigeraren i det mörka färgtemat. Du väljer tema uppe till höger: System, Ljust, Silver, Mörkt eller Grafit.](shot:editor-dark)
 
 ### Utseende: axelpilar och kantlinjer
 
@@ -230,7 +230,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 ### Utseende: mått på arbetsytan
 
-{{ui:workspace.showMoveDimensions}} visar hur långt du flyttar medan du drar eller använder piltangenterna, och {{ui:workspace.showOriginDimensions}} visar avstånden från markeringen till plattans origo, även med flera kroppar markerade. Med {{ui:workspace.dimensionsAlwaysVisible}} syns de här måtten hela tiden, inte bara medan du drar. När en vriden kropp är markerad visas dess vinklar under den på arbetsytan; {{ui:workspace.showRotationAngles}} slår av det. Mer i [Mäta och anteckningar](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} visar hur långt du flyttar medan du drar eller använder piltangenterna, och {{ui:workspace.showOriginDimensions}} visar avstånden från markeringen till plattans origo, även med flera kroppar markerade. Med {{ui:workspace.dimensionsAlwaysVisible}} syns de här måtten – och höjden över plattan när en kropp inte står på den – hela tiden, inte bara medan du drar. När en vriden kropp är markerad visas dess vinklar under den på arbetsytan; {{ui:workspace.showRotationAngles}} slår av det. Mer i [Mäta och anteckningar](chapter:measuring-and-notes).
 
 ### Styrning: markera och flytta
 

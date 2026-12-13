@@ -9,7 +9,7 @@ import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxis
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
 import {
@@ -252,6 +252,8 @@ export function SplitPanel({
   onRotationChange,
   onPositionChange,
   onSwapSides = () => undefined,
+  seeThrough = false,
+  onSeeThroughChange = () => undefined,
   onConnectorsChange,
   onApply,
   onCancel,
@@ -313,6 +315,9 @@ export function SplitPanel({
   onPositionChange: (position: number) => void;
   /** Turns the plane round by 180 degrees in place so the two halves swap roles (Discussion #2560). */
   onSwapSides?: () => void;
+  /** The parts to cut shown see-through, for the view only (Discussion #2653). */
+  seeThrough?: boolean;
+  onSeeThroughChange?: (value: boolean) => void;
   onConnectorsChange: (patch: Partial<SplitConnectorOptions>) => void;
   onApply: () => void;
   onCancel: () => void;
@@ -391,7 +396,7 @@ export function SplitPanel({
       </div>
 
       <div className="split-panel-target">
-        <strong>{targetCount === 1 ? t("split.targetOne") : t("split.targetMany", { count: targetCount })}</strong>
+        <strong>{tPlural(targetCount, "split.targetOne", "split.targetMany")}</strong>
         <span>{fit ? t("split.fitTargetHint") : evenly ? t("split.piecesTargetHint", { count: pieces }) : t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")}</span>
       </div>
 
@@ -855,6 +860,13 @@ export function SplitPanel({
       {/* The plane's arrow, Pick face and the tilts: none of them is there when the plate puts the planes. */}
       {fit ? null : <p className="split-panel-help">{t("split.help")}</p>}
       {fit || evenly ? null : <p className="split-panel-help">{t("split.arrowKeysHint")}</p>}
+      {/* A div round the label: the connector ticks above are found as label.edge-modifier-check. */}
+      <div className="edge-modifier-check" title={t("split.seeThroughHint")}>
+        <label className="split-see-through">
+          <input type="checkbox" checked={seeThrough} onChange={(event) => onSeeThroughChange(event.currentTarget.checked)} />
+          <span>{t("split.seeThrough")}</span>
+        </label>
+      </div>
       {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
 
       <div className="split-panel-footer">

@@ -11,6 +11,7 @@ import {
   favoriteColumns,
   moveFavoriteTool,
   moveFavoriteToolTo,
+  readFavoriteTools,
   setFavoriteTool,
   setFavoritesCollapsed,
   setFavoritesColumns,
@@ -44,6 +45,11 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
    */
   const touchRef = useRef<{ pointerId: number; id: string; x: number; y: number; timer: number; lifted: boolean; moved: boolean } | null>(null);
   const swallowClickRef = useRef(false);
+  const swallowTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (touchRef.current) window.clearTimeout(touchRef.current.timer);
+    if (swallowTimerRef.current !== null) window.clearTimeout(swallowTimerRef.current);
+  }, []);
   // On an iPad a long press on a draggable element starts the system's own drag and cancels the pointer, which ended
   // both the move and the long-press menu: a touch screen moves favourites by holding them instead.
   const [touchScreen] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
@@ -54,8 +60,11 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     const rect = (slot.firstElementChild ?? slot).getBoundingClientRect();
     // Dropped on the far half of a button, the favourite goes after it.
     const after = vertical ? y > rect.top + rect.height / 2 : x > rect.left + rect.width / 2;
-    const without = items.map((item) => item.id).filter((entry) => entry !== id);
-    moveFavoriteToolTo(id, without.indexOf(target) + (after ? 1 : 0));
+    // Counted in the whole list: a favourite whose tool is not offered here has no slot but keeps its place in it.
+    const without = readFavoriteTools().ids.filter((entry) => entry !== id);
+    const at = without.indexOf(target);
+    if (at < 0) return;
+    moveFavoriteToolTo(id, at + (after ? 1 : 0));
   };
   const dropOn = (event: DragEvent<HTMLDivElement>, target: string) => {
     const id = event.dataTransfer.getData(DRAG_TYPE);
@@ -110,7 +119,11 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     if (!moved) return;
     swallowClickRef.current = true;
     // The click of this tap comes at once or not at all; a mouse click later must not be swallowed.
-    window.setTimeout(() => { swallowClickRef.current = false; }, 400);
+    if (swallowTimerRef.current !== null) window.clearTimeout(swallowTimerRef.current);
+    swallowTimerRef.current = window.setTimeout(() => {
+      swallowTimerRef.current = null;
+      swallowClickRef.current = false;
+    }, 400);
     const slot = slotAt(event.clientX, event.clientY);
     const target = slot?.dataset.favoriteSlot;
     if (slot && target) moveTo(touch.id, target, event.clientX, event.clientY, slot);

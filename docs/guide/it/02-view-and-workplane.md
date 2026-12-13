@@ -69,7 +69,7 @@ Sul bordo sinistro c’è una barra stretta. Tutti i suoi pulsanti, dall’alto 
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Mette una nota sul progetto | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Mostra o nasconde le note e i punti di riferimento | [[Shift]]+[[N]] |
 
-Alcuni pulsanti compaiono solo dove servono: i due per le dita su uno schermo touch, la seconda vista su un computer, e l’occhio e la freccia del piano di lavoro mentre è su una faccia. Con {{ui:workspace.measureBar}} attivo, metro, squadra, goniometro e vista in sezione stanno in una barra propria.
+Alcuni pulsanti compaiono solo dove servono: i due per le dita su uno schermo touch, la seconda vista su un computer, e l’occhio e la freccia del piano di lavoro mentre è su una faccia. Con {{ui:workspace.measureBar}} attivo, metro, squadra e goniometro stanno in una barra propria (la vista in sezione ci si sposta anche lei solo quando la barra della vista è nascosta).
 
 Più nel dettaglio:
 
@@ -93,7 +93,7 @@ Puoi salvare anche quattro viste personalizzate in ogni progetto. [[Shift]]+[[7]
 
 ### Livello di dettaglio
 
-{{ui:detail.title}}, nella barra della vista, apre un cursore che regola quanto viene disegnato attorno al modello, da {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} toglie le note e le etichette del piano, {{ui:detail.level3}} anche i punti di riferimento e le distanze durante lo spostamento e dall'origine, {{ui:detail.level2}} anche le misure della selezione, le linee di aggancio e le frecce degli assi, e {{ui:detail.level1}} anche la griglia.
+{{ui:detail.title}}, nella barra della vista, apre un cursore che regola quanto viene disegnato attorno al modello, da {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} toglie le note e le etichette del piano, {{ui:detail.level3}} anche i punti di riferimento, le distanze durante lo spostamento e dall'origine e l'altezza sopra la piastra, {{ui:detail.level2}} anche le misure della selezione, le linee di aggancio e le frecce degli assi, e {{ui:detail.level1}} anche la griglia. {{ui:detail.distances}} comprende le distanze durante lo spostamento, dall'origine e l'altezza sopra la piastra, mentre {{ui:detail.dimensions}} comprende i riquadri delle dimensioni della selezione (larghezza, profondità, altezza) e gli angoli.
 
 Sotto il cursore ognuno di questi elementi ha il suo interruttore; se ne cambi uno, il livello si chiama {{ui:detail.own}}. {{ui:detail.handles}}, i quadratini e le frecce della selezione, restano a ogni livello finché non le disattivi qui. Ciò che disattivi nelle impostazioni resta disattivato a ogni livello. Tenendo premuto [[V]] si vede tutto per un momento, anche ciò che [[Q]] e [[Shift+Q]] hanno nascosto. Un campo su cui fai clic nel frattempo resta aperto quando lasci il tasto. Cambia solo la vista: l'aggancio e la misura continuano a funzionare, le misure del metro restano sempre visibili, e né il progetto né un'esportazione cambiano. Lo schizzo ha il suo cursore, per note, bordi delle altre parti, misure e griglia, e questo browser ricorda entrambi.
 
@@ -130,7 +130,7 @@ Le nuove forme si allineano al piano di lavoro. Inizialmente è la piastra di ba
 2. Sposta il mouse sopra una faccia di un corpo. La faccia si illumina.
 3. Fai clic per posizionare lì il piano di lavoro. Da quel momento, tutto ciò che aggiungi si appoggia a quella faccia.
 
-Fai invece clic sulla piastra vuota e il piano di lavoro si dispone in orizzontale nel punto che hai selezionato, agganciandosi alla griglia. Le nuove forme e gli schizzi completati, compresi quelli ottenuti con una rotazione, compariranno in quel punto invece che al centro della piastra. Quando il piano di lavoro è orizzontale sulla piastra, questa mostra soltanto il proprio contorno: due griglie sullo stesso piano produrrebbero uno sfarfallio.
+Fai invece clic sulla piastra vuota e il piano di lavoro torna quello normale: tutta la piastra con la sua griglia, l'origine al centro. Tieni premuto [[Alt]] mentre fai clic e il piano di lavoro si dispone in orizzontale nel punto che hai selezionato, agganciandosi alla griglia. Le nuove forme e gli schizzi completati, compresi quelli ottenuti con una rotazione, compariranno in quel punto invece che al centro della piastra. Quando il piano di lavoro è orizzontale sulla piastra, questa mostra soltanto il proprio contorno: due griglie sullo stesso piano produrrebbero uno sfarfallio.
 
 Su una faccia, di norma l’origine del piano di lavoro si aggancia alla griglia. Fai clic vicino a un angolo della faccia per posizionarla esattamente lì; vicino a uno spigolo, il piano si dispone sullo spigolo e la griglia si allinea a esso. In questo modo puoi scegliere intenzionalmente l’angolazione della griglia. Se non c’è un angolo o uno spigolo vicino, la griglia sul piano appoggiato alla faccia resta parallela al corpo: se la scatola è ruotata, anche la griglia ruota con essa.
 
@@ -177,7 +177,7 @@ L’ingranaggio nella riga del titolo ({{ui:editor.workspaceSettings}}) apre le 
 
 ### Aspetto: tema e cubo di visualizzazione
 
-{{ui:workspace.theme}} imposta la combinazione di colori dell’intero programma: {{ui:workspace.themeSystem}} segue le impostazioni del computer; le altre opzioni sono {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Puoi cambiare tema anche in alto a destra nell’editor.
+{{ui:workspace.theme}} imposta la combinazione di colori dell’intero programma: {{ui:workspace.themeSystem}} segue le impostazioni del computer; le altre opzioni sono {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Puoi cambiare tema anche in alto a destra nell’editor.
 
 {{ui:workspace.shapeColors}} mostra nelle anteprime della libreria delle forme il colore iniziale di ogni nuova forma (quello predefinito per il suo tipo oppure quello salvato con {{ui:inspector.saveDefaults}}). Disattivalo se preferisci anteprime grigie; il browser ricorda la scelta.
 
@@ -209,7 +209,7 @@ La vista dello schizzo ha colori propri: {{ui:workspace.sketchBackground}} per l
 
 ![Le impostazioni di Aspetto: colori dello sfondo e del piano di lavoro nel tema chiaro, e interruttore per i contorni su tutti i corpi.](shot:settings-appearance)
 
-![L’editor con una combinazione di colori scura. Puoi scegliere il tema in alto a destra: Sistema, Chiaro, Scuro o Grafite.](shot:editor-dark)
+![L’editor con una combinazione di colori scura. Puoi scegliere il tema in alto a destra: Sistema, Chiaro, Argento, Scuro o Grafite.](shot:editor-dark)
 
 ### Aspetto: frecce degli assi e contorni
 
@@ -229,7 +229,7 @@ La vista dello schizzo ha colori propri: {{ui:workspace.sketchBackground}} per l
 
 ### Aspetto: misure sul piano di lavoro
 
-{{ui:workspace.showMoveDimensions}} mostra di quanto ti sposti mentre trascini; {{ui:workspace.showOriginDimensions}} mostra la distanza della selezione dall’origine della piastra, anche quando selezioni più corpi. Con {{ui:workspace.dimensionsAlwaysVisible}} queste misure restano sempre visibili, non soltanto durante il trascinamento. Quando selezioni un corpo ruotato, gli angoli vengono mostrati sotto di esso sul piano di lavoro; {{ui:workspace.showRotationAngles}} disattiva questa visualizzazione. Altre informazioni in [Misurazioni e annotazioni](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} mostra di quanto ti sposti mentre trascini; {{ui:workspace.showOriginDimensions}} mostra la distanza della selezione dall’origine della piastra, anche quando selezioni più corpi. Con {{ui:workspace.dimensionsAlwaysVisible}} queste misure — e l'altezza sopra la piastra quando un corpo non poggia su di essa — restano sempre visibili, non soltanto durante il trascinamento. Quando selezioni un corpo ruotato, gli angoli vengono mostrati sotto di esso sul piano di lavoro; {{ui:workspace.showRotationAngles}} disattiva questa visualizzazione. Altre informazioni in [Misurazioni e annotazioni](chapter:measuring-and-notes).
 
 ### Comandi: selezione e spostamento
 

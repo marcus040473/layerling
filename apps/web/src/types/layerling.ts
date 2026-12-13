@@ -59,6 +59,7 @@ export type ShapeKind =
   | "pipeClamp"
   | "cagedLadder"
   | "entryStairs"
+  | "gratingPlatform"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -350,7 +351,7 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves or wall strap. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
@@ -358,7 +359,7 @@ export type ShapeCustomization = {
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
-  pipeClampParts?: "onePiece" | "twoHalves";
+  pipeClampParts?: "onePiece" | "twoHalves" | "strap";
   /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
   pipeClampDiameter2?: number;
   /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
@@ -395,6 +396,32 @@ export type ShapeCustomization = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
+  platformLength?: number;
+  platformWidth?: number;
+  platformThickness?: number;
+  platformFrame?: number;
+  platformGrating?: "relief" | "open";
+  platformBarsAlong?: "length" | "width";
+  platformBar?: number;
+  platformGap?: number;
+  platformCrossBar?: number;
+  platformCrossSpacing?: number;
+  platformReliefDepth?: number;
+  platformMinimum?: number;
+  platformRailFront?: boolean;
+  platformRailBack?: boolean;
+  platformRailLeft?: boolean;
+  platformRailRight?: boolean;
+  platformRailHeight?: number;
+  platformRailThickness?: number;
+  platformPostSpacing?: number;
+  platformMidrail?: boolean;
+  platformToePlate?: boolean;
+  platformToeHeight?: number;
+  platformOpening?: "none" | "front" | "back" | "left" | "right";
+  platformOpeningWidth?: number;
+  platformOpeningOffset?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -653,6 +680,11 @@ export type ShapeCustomization = {
   /** Skådis board: screw holes with bosses behind them in its four corners; on unless false. */
   skadisScrewHoles?: boolean;
   /**
+   * Skådis board: more screw holes than the four corners, about this many mm apart across and up the board, each where
+   * its column has no slot (Discussion #2533); 0 or unset the corners only.
+   */
+  skadisScrewSpacing?: number;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -687,6 +719,9 @@ export type ShapeCustomization = {
   loftWall?: number;
   /** Transition: the wall at the top end in mm, when it differs from loftWall (Forum 624069); left out, it is loftWall. */
   loftTopWall?: number;
+  /** Transition: straight collar length at the bottom / top end in mm (Discussion #2666); part of the total height. */
+  loftBottomLip?: number;
+  loftTopLip?: number;
   /** Transition: degrees the section turns from bottom to top (#205). */
   loftTwist?: number;
   /** Transition: 0 to 1, how much of an S-curve the sides take between the ends (#271). */
@@ -949,6 +984,8 @@ export type AlignHandleStatus = {
   title: string;
   /** The same dot with Alt held: it stretches the parts to the reference instead of moving them (#998). */
   size?: { disabled: boolean; aligned: boolean; title: string };
+  /** A side dot with Ctrl held: puts each moving part's middle onto that side of the reference (#2659). */
+  middle?: { disabled: boolean; aligned: boolean; title: string };
   /**
    * On the middle dot of an axis: the dot beside the line that spreads the parts with equal gaps between them
    * (alignDistribute.ts). `gapDisabled` and `gapTitle` are for Alt on it, which asks for a gap to type in.
@@ -1021,7 +1058,7 @@ export type TagBack = { text: string; size: number; depth: number; font?: string
 export type FlushLayer = {
   depth: number;
   height: number;
-  pocket?: { grow: number; join?: SketchStrokeJoin; silhouette?: boolean };
+  pocket?: { grow: number; join?: SketchStrokeJoin; silhouette?: boolean; /** The layer above is a plate: a rectangle round the whole text (Discussion #2604). */ plate?: boolean };
 };
 
 /**
@@ -1676,7 +1713,7 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves or wall strap. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
@@ -1684,7 +1721,7 @@ export type WorkplaneShape = {
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
-  pipeClampParts?: "onePiece" | "twoHalves";
+  pipeClampParts?: "onePiece" | "twoHalves" | "strap";
   /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
   pipeClampDiameter2?: number;
   /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
@@ -1721,6 +1758,32 @@ export type WorkplaneShape = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
+  platformLength?: number;
+  platformWidth?: number;
+  platformThickness?: number;
+  platformFrame?: number;
+  platformGrating?: "relief" | "open";
+  platformBarsAlong?: "length" | "width";
+  platformBar?: number;
+  platformGap?: number;
+  platformCrossBar?: number;
+  platformCrossSpacing?: number;
+  platformReliefDepth?: number;
+  platformMinimum?: number;
+  platformRailFront?: boolean;
+  platformRailBack?: boolean;
+  platformRailLeft?: boolean;
+  platformRailRight?: boolean;
+  platformRailHeight?: number;
+  platformRailThickness?: number;
+  platformPostSpacing?: number;
+  platformMidrail?: boolean;
+  platformToePlate?: boolean;
+  platformToeHeight?: number;
+  platformOpening?: "none" | "front" | "back" | "left" | "right";
+  platformOpeningWidth?: number;
+  platformOpeningOffset?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1999,6 +2062,11 @@ export type WorkplaneShape = {
   /** Skådis board: screw holes with bosses behind them in its four corners; on unless false. */
   skadisScrewHoles?: boolean;
   /**
+   * Skådis board: more screw holes than the four corners, about this many mm apart across and up the board, each where
+   * its column has no slot (Discussion #2533); 0 or unset the corners only.
+   */
+  skadisScrewSpacing?: number;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -2033,6 +2101,9 @@ export type WorkplaneShape = {
   loftWall?: number;
   /** Transition: the wall at the top end in mm, when it differs from loftWall (Forum 624069); left out, it is loftWall. */
   loftTopWall?: number;
+  /** Transition: straight collar length at the bottom / top end in mm (Discussion #2666); part of the total height. */
+  loftBottomLip?: number;
+  loftTopLip?: number;
   /** Transition: degrees the section turns from bottom to top (#205). */
   loftTwist?: number;
   /** Transition: 0 to 1, how much of an S-curve the sides take between the ends (#271). */
@@ -2242,6 +2313,16 @@ export type WorkplaneShape = {
    * runs them as a column along the circle at its left side (its right side with textInward), the letters upright.
    */
   textVertical?: boolean;
+  /**
+   * A name tag's name on two lines (Discussion #2604): the words break at the first space, each line centred over the
+   * other, the letters keeping their size. A name of one word stays on one line. Straight text only.
+   */
+  textTwoLines?: boolean;
+  /**
+   * A name tag layer under the letters as a rectangle round the whole text (and its logo) instead of following the
+   * letters' outline (Discussion #2604): the layer's widening rounds its corners. Only on layers under the letters.
+   */
+  textPlate?: boolean;
   /**
    * Text only (#594): the space between the letters, in per cent of the letter size on top of the typeface's own
    * advance - 0 or left out as the font has it, above it wider, below it (down to -50) tighter. Straight and curved text.

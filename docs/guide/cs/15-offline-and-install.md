@@ -30,7 +30,7 @@ Více otevřených karet se navzájem kontroluje. Pokud jiná karta běží na n
 
 ## Jazyk a vzhled
 
-Jazyk se volí vpravo nahoře. Vedle něj je barevný motiv: {{ui:theme.short.system}} podle operačního systému, {{ui:theme.short.light}}, {{ui:theme.short.dark}} a neutrálně tmavošedý {{ui:theme.short.graphite}}.
+Jazyk se volí vpravo nahoře. Vedle něj je barevný motiv: {{ui:theme.short.system}} podle operačního systému, {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} a neutrálně tmavošedý {{ui:theme.short.graphite}}.
 
 Pokud potřebujete jen několik, ponechá {{ui:common.languageChoose}} na konci seznamu jen zaškrtnuté jazyky; {{ui:common.languageShowAll}} vrátí všechny.
 
@@ -52,6 +52,8 @@ layerling nevyžaduje účet ani registraci, takže třída může začít hned 
 - **Výchozí návrhy a zadání úloh:** Soubor `.lyl` nenese jen 3D tělesa a jejich historii, ale také připnuté [poznámky](chapter:measuring-and-notes) na pracovní rovině nebo na dílech a [{{ui:editor.attachments}}](chapter:files-and-saving) (pracovní listy jako `.md`, `.txt`, obrázky nebo PDF). Rozdejte žákům rozpracovaný soubor `.lyl`, který si otevřou, nebo jej uložte do sdílené složky na serveru, kde žáci zvolí {{ui:dashboard.openCopy}}, takže každý pracuje ve vlastní kopii a šablonu nezmění.
 - **Centrální úložiště ve školní síti nebo na serveru:** Na sdílených počítačích v učebně, kde se úložiště prohlížeče maže nebo kde si žáci střídají místa, spusťte layerling s `LAYERLING_SHARED_PROJECTS_DIR` a `LAYERLING_NEW_DESIGNS_ON_SERVER=always` (viz [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)), aby volba {{ui:dashboard.newOnServer}} zůstala trvale zapnutá a každý návrh se ukládal jako soubor `.lyl` na server.
 - **Samostatné složky pro žáky a přehled pro učitele:** V důvěryhodné místní síti učebny umožní podsložky pro jednotlivé třídy nebo žáky ve sdílené složce serveru učiteli otevřít libovolný návrh přímo z úvodní stránky, když někdo potřebuje pomoci. Tam, kde se mají žáci přihlašovat a vidět jen své vlastní soubory, předřaďte před layerling ověřovací reverzní proxy (HTTP Basic Auth nebo školní SSO, například Authelia, oauth2-proxy či Cloudflare Access) a nastavte `LAYERLING_USER_HEADER`: každý žák dostane oddělenou složku `.users/<user>/`, zatímco učitel může v adresáři serveru prohlížet, doplňovat nebo otevírat libovolné soubory `.users/<user>/*.lyl`.
+- **Přístup pro učitele:** Do `LAYERLING_TEACHERS` zapiš přihlašovací jména učitelů oddělená čárkami (například `LAYERLING_TEACHERS=ucitel@skola.cz`). Jejich karta serveru pak ukáže složku {{ui:shared.studentsFolder}} se složkami všech studentů, jen pro čtení: otevření návrhu studenta vytvoří kopii ve vlastní složce učitele a soubor studenta zůstane, jak je.
+- **Hotový nástroj pro třídy:** [classling](https://github.com/ProggroP/classling) je nezávislý projekt (AGPL-3.0), není součástí layerlingu a sami jsme ho netestovali. Učitelé vytvářejí třídy s kódem, žáci se přihlašují kódem třídy a přezdívkou bez e-mailu a učitelé rozdávají výchozí návrhy a vidí práci všech. Běží na běžném PHP hostingu před nezměněným exportem layerlingu a používá `LAYERLING_USER_HEADER` a `LAYERLING_TEACHERS`.
 
 ## Pomoc a zpětná vazba
 

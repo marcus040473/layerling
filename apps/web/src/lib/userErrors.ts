@@ -61,7 +61,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The (thread|gear|rack|spring|Hirth joint|pulley)'s measures are out of range|The worm wheel's throat measures are out of range|The ring gear's rim does not reach round its teeth/i, key: "error.measuresOutOfRange" },
   { pattern: /(gear|rack|Hirth joint)( with its bore)? came out as|The throated worm wheel came out as|The pulley body with its shaft bore is not a valid solid|The bored thread body is not a valid solid|The pulley [\w ]{1,40} came out as/i, key: "error.solidNotValid" },
   // Measures a profile cannot be built from (cadProfileSolid.ts): an outline, a loft or a sweep path that does not hold together.
-  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length/i, key: "error.primitiveDimensions" },
+  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length/i, key: "error.primitiveDimensions" },
   { pattern: /(loft|sweep|swept|tapered)[\w' ]{0,40} did not (become|close|make)|moved outlines are not a valid face|(elliptical arc|half ellipse) differently than expected|The profile did not become one solid|^sweep:invalid|letter could not be widened|widened text (has no letters|is not a valid solid|does not keep)/i, key: "error.solidNotValid" },
   { pattern: /Gridfinity [\w' ]+ came out as|Gridfinity bin's [\w ]+ could not be (cut|joined)/i, key: "error.solidNotValid" },
   { pattern: /thread's \w+ has no tiers|tapered thread narrows to its axis/i, key: "error.measuresOutOfRange" },
@@ -138,6 +138,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /^OBJ (has no readable mesh geometry|geometry is empty)/i, key: "error.objEmpty" },
   { pattern: /^OBJ /i, key: "error.objBroken" },
   { pattern: /^STL (has no readable geometry|geometry is empty)/i, key: "error.stlEmpty" },
+  { pattern: /STL file is empty \(0 bytes\)/i, key: "error.stlZeroBytes" },
+  { pattern: /STL file is truncated or corrupt/i, key: "error.stlTruncated" },
   { pattern: /3MF file could not be unzipped/i, key: "error.threemfUnzip" },
   { pattern: /3MF file is empty \(0 bytes\)/i, key: "error.threemfZeroBytes" },
   { pattern: /3MF file (does not contain|contains no readable)/i, key: "error.threemfEmpty" },
@@ -160,6 +162,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // the server: the shared project store and thumbnails
   { pattern: /^The shared folder ([\s\S]+?) from (\S+) cannot be created \(([\s\S]*)\)\. Mount/, key: "error.storeFolderCreate", values: (m) => ({ folder: m[1], setting: m[2], reason: m[3] }) },
   { pattern: /That folder name is not allowed/i, key: "error.folderNameNotAllowed" },
+  { pattern: /Designs of students can only be read/i, key: "error.studentsReadOnly" },
   { pattern: /That folder is not allowed/i, key: "error.folderNotAllowed" },
   { pattern: /That folder is not on the server/i, key: "error.folderNotOnServer" },
   { pattern: /A folder of that name is already there/i, key: "error.folderExists" },
@@ -189,6 +192,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Could not delete shared project/i, key: "error.sharedFailDelete" },
   { pattern: /Could not save shared project/i, key: "error.sharedFailSave" },
   { pattern: /Could not download shared project/i, key: "error.sharedFailDownload" },
+  { pattern: /Could not open layerling project/i, key: "error.openProject" },
   { pattern: /Invalid (thumbnail|project id)/i, key: "error.thumbnailInvalid" },
   { pattern: /Thumbnail image is too large/i, key: "error.thumbnailTooLarge" },
   { pattern: /Project thumbnails require a same-origin/i, key: "error.thumbnailSameOrigin" },

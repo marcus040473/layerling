@@ -3,18 +3,28 @@ import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { pointerReach } from "@/lib/pointerReach";
 import { findShapeObject, opaqueShapeSurfaces, worldPointHidden, type ThreeState } from "./ViewportOverlays";
 
-/** The crease edges of a mesh, in its own space, worked out once per geometry. */
-function creaseEdges(mesh: THREE.Mesh<THREE.BufferGeometry>): Float32Array | null {
-  const geometry = mesh.geometry;
-  // A big imported mesh would stall the pointer while its edges are worked out.
+const creaseEdgesByGeometry = new WeakMap<THREE.BufferGeometry, Float32Array>();
+
+/**
+ * The 25° crease edges of a geometry, in its own space, as pairs of points: worked out once per geometry and shared
+ * by the point pick here and the face snap of placing on a face (placementFeatureSnap), which ask for the same lines.
+ * Null for a big imported mesh, which would stall the pointer while its edges are worked out.
+ */
+export function creaseEdgePositions(geometry: THREE.BufferGeometry): Float32Array | null {
   if ((geometry.index?.count ?? geometry.getAttribute("position")?.count ?? 0) > 600_000) return null;
-  const cached = mesh.userData.pointPickEdges as { geometry: THREE.BufferGeometry; positions: Float32Array } | undefined;
-  if (cached && cached.geometry === geometry) return cached.positions;
+  const cached = creaseEdgesByGeometry.get(geometry);
+  if (cached) return cached;
   const edgeGeometry = fastEdgesGeometry(geometry, 25);
-  const positions = Float32Array.from(edgeGeometry.getAttribute("position").array as ArrayLike<number>);
+  // Its own Float32Array, never handed to the graphics card: kept as it is, no copy needed.
+  const positions = edgeGeometry.getAttribute("position").array as Float32Array;
   edgeGeometry.dispose();
-  mesh.userData.pointPickEdges = { geometry, positions };
+  creaseEdgesByGeometry.set(geometry, positions);
   return positions;
+}
+
+/** The crease edges of a mesh, in its own space. */
+function creaseEdges(mesh: THREE.Mesh<THREE.BufferGeometry>): Float32Array | null {
+  return creaseEdgePositions(mesh.geometry);
 }
 
 export type MeshFeature = { kind: "vertex" | "edge"; shapeId: string; point: THREE.Vector3; distance: number };
@@ -74,7 +84,8 @@ export function meshFeatureNear(state: ThreeState, shapeIds: readonly string[], 
     const object = findShapeObject(state, shapeId);
     if (!object || !object.visible) return;
     object.updateWorldMatrix(true, true);
-    object.traverse((child) => {
+    const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
+    object.traverseVisible((child) => {
       if (!(child instanceof THREE.Mesh) || !child.visible || !child.layers.isEnabled(1)) return;
       const mesh = child as THREE.Mesh<THREE.BufferGeometry>;
       if (outOfReach(mesh)) return;
@@ -85,16 +96,19 @@ export function meshFeatureNear(state: ThreeState, shapeIds: readonly string[], 
         b.set(positions[index + 3], positions[index + 4], positions[index + 5]).applyMatrix4(child.matrixWorld);
         if (!screen(a, aScreen) || !screen(b, bScreen)) continue;
         const aDistance = Math.hypot(aScreen.x - pointerX, aScreen.y - pointerY);
-        if (aDistance <= vertexReach) vertices.push({ kind: "vertex", shapeId, point: a.clone(), distance: aDistance });
+        if (aDistance <= vertexReach && notClipped(a)) vertices.push({ kind: "vertex", shapeId, point: a.clone(), distance: aDistance });
         const bDistance = Math.hypot(bScreen.x - pointerX, bScreen.y - pointerY);
-        if (bDistance <= vertexReach) vertices.push({ kind: "vertex", shapeId, point: b.clone(), distance: bDistance });
+        if (bDistance <= vertexReach && notClipped(b)) vertices.push({ kind: "vertex", shapeId, point: b.clone(), distance: bDistance });
         const dx = bScreen.x - aScreen.x;
         const dy = bScreen.y - aScreen.y;
         const lengthSq = dx * dx + dy * dy;
         if (lengthSq < 1) continue;
         const amount = Math.min(1, Math.max(0, ((pointerX - aScreen.x) * dx + (pointerY - aScreen.y) * dy) / lengthSq));
         const distance = Math.hypot(pointerX - (aScreen.x + dx * amount), pointerY - (aScreen.y + dy * amount));
-        if (distance <= edgeReach) edges.push({ kind: "edge", shapeId, point: a.clone().lerp(b, amount), distance });
+        if (distance <= edgeReach) {
+          const edgePoint = a.clone().lerp(b, amount);
+          if (notClipped(edgePoint)) edges.push({ kind: "edge", shapeId, point: edgePoint, distance });
+        }
       }
     });
   });

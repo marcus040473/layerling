@@ -30,7 +30,7 @@ Når layerling er åben i flere faner, holder de øje med hinanden: hvis en ande
 
 ## Sprog og udseende
 
-Du sætter sproget øverst til højre, tysk eller engelsk. Farveskemaet ved siden af tilbyder {{ui:theme.short.system}} (følger operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.dark}} og {{ui:theme.short.graphite}}, en neutral mørkegrå.
+Du sætter sproget øverst til højre, tysk eller engelsk. Farveskemaet ved siden af tilbyder {{ui:theme.short.system}} (følger operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} og {{ui:theme.short.graphite}}, en neutral mørkegrå.
 
 Har du kun brug for få, beholder {{ui:common.languageChoose}} nederst på listen kun dem, du sætter flueben ved; {{ui:common.languageShowAll}} henter dem alle tilbage.
 
@@ -52,6 +52,8 @@ layerling kræver hverken konto eller registrering, så en klasse kan gå i gang
 - **Startdesigns og opgavebeskrivelser:** En `.lyl`-fil rummer ikke kun 3D-legemerne og deres historik, men også fastgjorte [noter](chapter:measuring-and-notes) på arbejdsplanet eller på dele samt [{{ui:editor.attachments}}](chapter:files-and-saving) (arbejdsark som `.md`, `.txt`, billeder eller PDF). Udlevér en delvist færdig `.lyl`-startfil, som eleverne åbner, eller læg den i en delt servermappe, hvor eleverne vælger {{ui:dashboard.openCopy}}, så alle arbejder videre i deres egen kopi uden at ændre skabelonen.
 - **Central lagring på et skolenetværk eller en server:** På delte computere i et faglokale, hvor browserlageret nulstilles, eller hvor eleverne skifter plads, kan I køre layerling med `LAYERLING_SHARED_PROJECTS_DIR` og `LAYERLING_NEW_DESIGNS_ON_SERVER=always` (se [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)), så {{ui:dashboard.newOnServer}} forbliver låst slået til, og hvert design gemmes som en `.lyl`-fil på serveren.
 - **Separate mapper pr. elev og overblik for læreren:** På et betroet lokalnetværk i klassen gør undermapper pr. klasse eller elev i den delte servermappe det muligt for læreren at åbne ethvert design direkte fra startsiden, når nogen har brug for hjælp. Hvor eleverne skal logge ind og kun må se deres egne filer, sættes en godkendende reverse proxy (HTTP Basic Auth eller skolens SSO som Authelia, oauth2-proxy eller Cloudflare Access) foran layerling med `LAYERLING_USER_HEADER`: hver elev får en isoleret `.users/<user>/`-mappe, mens læreren kan gennemse, kopiere filer ind i eller åbne enhver `.users/<user>/*.lyl`-fil fra servermappen.
+- **Adgang for lærere:** Sæt `LAYERLING_TEACHERS` til lærernes loginnavne, adskilt af kommaer (for eksempel `LAYERLING_TEACHERS=laerer@skole.dk`). Deres serverfane viser så en mappe {{ui:shared.studentsFolder}} med alle elevers mapper, kun til læsning: Når en elevs design åbnes, laves en kopi i lærerens egen mappe, og elevens fil forbliver som den er.
+- **Et færdigt klasseværktøj:** [classling](https://github.com/ProggroP/classling) er et uafhængigt projekt (AGPL-3.0), ikke en del af layerling og ikke testet af os. Lærere opretter klasser med en kode, elever logger ind med klassekode og kaldenavn uden e-mail, og lærere deler startdesigns ud og ser alles arbejde. Det kører på almindeligt PHP-webhotel foran den uændrede layerling-eksport og bruger `LAYERLING_USER_HEADER` og `LAYERLING_TEACHERS`.
 
 ## Hjælp og feedback
 

@@ -71,11 +71,26 @@ function pickableShapeHit(state: ThreeState, shapes: readonly WorkplaneShape[]) 
   };
 }
 
+/**
+ * Intersects `state.shapeLayer.children` with `state.raycaster`. When a section plane is active,
+ * BVH `firstHitOnly` must be disabled so a cut-away front hit does not hide visible faces behind it.
+ */
+function intersectShapeLayer(state: ThreeState): THREE.Intersection[] {
+  const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
+  const previousFirstHitOnly = raycaster.firstHitOnly;
+  if (state.sectionPlane && previousFirstHitOnly) raycaster.firstHitOnly = false;
+  try {
+    return raycaster.intersectObjects(state.shapeLayer.children, true);
+  } finally {
+    raycaster.firstHitOnly = previousFirstHitOnly;
+  }
+}
+
 /** Every body the ray under the pointer passes through, front to back, each once: what "Select other" lists (#804). */
 export function shapesUnderPointer(state: ThreeState, shapes: readonly WorkplaneShape[], clientX: number, clientY: number) {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const ids: string[] = [];
-  for (const entry of state.raycaster.intersectObjects(state.shapeLayer.children, true).filter(pickableShapeHit(state, shapes))) {
+  for (const entry of intersectShapeLayer(state).filter(pickableShapeHit(state, shapes))) {
     const id = entry.object.userData.shapeId as string;
     if (!ids.includes(id)) ids.push(id);
   }
@@ -95,7 +110,7 @@ export function pickShapeAt(
   const rect = aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
 
   const pickable = pickableShapeHit(state, shapes);
-  const pickableHits = state.raycaster.intersectObjects(state.shapeLayer.children, true).filter(pickable);
+  const pickableHits = intersectShapeLayer(state).filter(pickable);
   const hit = pickableHits[0];
   if (hit) {
     // A copy lies exactly on its original, so the ray meets both at the same distance and the one
@@ -124,7 +139,7 @@ export function pickShapeAt(
     state.pointer.x = ((clientX + Math.cos(angle) * tolerance - rect.left) / rect.width) * 2 - 1;
     state.pointer.y = -((clientY + Math.sin(angle) * tolerance - rect.top) / rect.height) * 2 + 1;
     setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
-    const near = state.raycaster.intersectObjects(state.shapeLayer.children, true).find(pickable);
+    const near = intersectShapeLayer(state).find(pickable);
     if (near && near.distance < nearestDistance) {
       nearestId = near.object.userData.shapeId as string;
       nearestDistance = near.distance;
@@ -142,11 +157,13 @@ export function pickShapeAt(
  * takes the first see-through one only when nothing solid is there.
  */
 export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean; skip?: ReadonlySet<string>; throughSeeThrough?: boolean } = {}) {
-  const hits = state.raycaster.intersectObjects(state.shapeLayer.children, true).filter((entry) => {
+  const hits = intersectShapeLayer(state).filter((entry) => {
     if (cutAway(state, entry.point)) return false;
     if (!(entry.object instanceof THREE.Mesh)) return false;
     const shapeId = entry.object.userData.shapeId;
     if (typeof shapeId !== "string" || options.skip?.has(shapeId)) return false;
+    const shape = state.shapeRecords?.get(shapeId)?.shape;
+    if (shape && ((shape.imagePlate && shape.locked) || shape.previewOnly)) return false;
     return !options.needsFace || Boolean(entry.face);
   });
   if (!options.throughSeeThrough) return hits[0];
@@ -184,9 +201,10 @@ export function castWallHits(state: ThreeState, box: SnapBox, height: { min: num
   const meshes: THREE.Mesh[] = [];
   const reach = new THREE.Box3();
   const bounds = new THREE.Box3();
-  state.shapeLayer.traverse((object) => {
+  state.shapeLayer.traverseVisible((object) => {
     if (!(object instanceof THREE.Mesh) || typeof object.userData.shapeId !== "string" || skip.has(object.userData.shapeId)) return;
     if (!object.layers.isEnabled(RENDER_LAYER_SHAPES)) return;
+    object.updateWorldMatrix(true, false);
     if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
     if (!bounds.copy(object.geometry.boundingBox!).applyMatrix4(object.matrixWorld).intersectsBox(strip)) return;
     if (!object.geometry.boundsTree && object.raycast !== acceleratedRaycast) {
@@ -400,8 +418,10 @@ export function pickFaceCentre(state: ThreeState, clientX: number, clientY: numb
 
 /** A face for "Align faces": as for Lay flat, and for a round face (a hole, a pin) its axis as well. */
 export function pickMateFace(state: ThreeState, clientX: number, clientY: number): LayFlatPick | null {
-  const pick = pickLayFlatFace(state, clientX, clientY);
+  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  // One ray for both: the lay-flat face and, for a round face, its axis (round 40).
   const hit = firstShapeHit(state, { needsFace: true });
+  const pick = layFlatPickFromHit(state, hit);
   if (!pick || !hit || hit.faceIndex === undefined || hit.faceIndex === null) return pick;
   const round = roundFaceTriangles(worldTrianglePositions(hit.object as THREE.Mesh<THREE.BufferGeometry>), hit.faceIndex);
   return { ...pick, axis: round?.axis ?? null };
@@ -440,12 +460,17 @@ export function pickPaintFace(state: ThreeState, shapeId: string, clientX: numbe
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const hit = firstShapeHit(state, { needsFace: true });
   if (!hit || !hit.face || hit.object.userData.shapeId !== shapeId) return null;
-  return pickLayFlatFace(state, clientX, clientY);
+  // The hit already found, not a second ray through the same pixel (round 40).
+  return layFlatPickFromHit(state, hit);
 }
 
 export function pickLayFlatFace(state: ThreeState, clientX: number, clientY: number): LayFlatPick | null {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = firstShapeHit(state, { needsFace: true });
+  return layFlatPickFromHit(state, firstShapeHit(state, { needsFace: true }));
+}
+
+/** The lay-flat face of a hit of the pick ray as `firstShapeHit` gave it: its outward normal (facing the ray) and the point. */
+function layFlatPickFromHit(state: ThreeState, hit: ReturnType<typeof firstShapeHit>): LayFlatPick | null {
   if (!hit || !hit.face) return null;
   const mesh = hit.object as THREE.Mesh<THREE.BufferGeometry>;
   mesh.updateWorldMatrix(true, false);

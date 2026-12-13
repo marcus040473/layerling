@@ -11,7 +11,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 ![도형 라이브러리. 모든 미리보기 그림은 도형의 실제 형상을 기반으로 렌더링됩니다.](shot:shape-menu)
 
-라이브러리는 {{ui:library.section.basic}} 섹션부터 {{ui:library.section.helpers}} 섹션까지 나뉘어 있으며, 각 섹션에 포함된 도형 수가 표시됩니다. 섹션 이름을 클릭하면 해당 섹션이 접히며 브라우저는 접은 상태를 기억합니다. 처음 열 때는 모든 섹션이 펼쳐져 있습니다. 맨 위 {{ui:library.recent}} 섹션에는 최근에 추가한 도형 4개가 표시됩니다. 검색창에서는 도형 이름뿐만 아니라 관련 단어로도 검색할 수 있으며 영어와 독일어도 지원합니다(예: "USB"를 입력하면 {{ui:shape.port}} 도형이 검색됩니다). 검색어를 입력하는 동안에는 일치하는 항목이 있는 섹션만 표시되며, 검색창을 비우면 이전에 접어 둔 섹션 상태가 그대로 복원됩니다. 맨 위의 {{ui:myShapes.title}} 섹션은 저장한 도형이 생기기 전까지는 한 줄로만 표시됩니다.
+라이브러리는 {{ui:library.section.basic}} 섹션부터 {{ui:library.section.architecture}} 섹션까지 나뉘어 있으며, 각 섹션에 포함된 도형 수가 표시됩니다. 섹션 이름을 클릭하면 해당 섹션이 접히며 브라우저는 접은 상태를 기억합니다. 처음 열 때는 모든 섹션이 펼쳐져 있습니다. 맨 위 {{ui:library.recent}} 섹션에는 최근에 추가한 도형 4개가 표시됩니다. 검색창에서는 도형 이름뿐만 아니라 관련 단어로도 검색할 수 있으며 영어와 독일어도 지원합니다(예: "USB"를 입력하면 {{ui:shape.port}} 도형이 검색됩니다). 검색어를 입력하는 동안에는 일치하는 항목이 있는 섹션만 표시되며, 검색창을 비우면 이전에 접어 둔 섹션 상태가 그대로 복원됩니다. 맨 위의 {{ui:myShapes.title}} 섹션은 저장한 도형이 생기기 전까지는 한 줄로만 표시됩니다.
 
 도형을 하나 선택하면 라이브러리는 자동으로 닫힙니다. 제목 표시줄을 드래그하여 속성 패널 위 등 작업하려는 위치를 가리지 않는 곳으로 이동할 수 있으며, 제목 표시줄을 두 번 클릭하면 원래 버튼 아래 위치로 돌아갑니다. 이동한 위치는 브라우저에 저장됩니다. 제목 표시줄의 핀 아이콘을 누르면 여러 도형을 연속으로 배치하는 동안 라이브러리가 닫히지 않고 유지됩니다. 라이브러리의 모서리나 꼭짓점을 끌어 화면이 허용하는 범위 내에서 가로세로 크기를 조절할 수 있으며, 이 크기 역시 브라우저에 저장됩니다. 가장자리를 두 번 클릭하면 기본 크기로 돌아갑니다. 너비를 좁게 줄이면 도형 이름이 숨겨지고 아이콘 그림만 표시되며, 마우스 포인터를 올리면 이름이 나타납니다.
 
@@ -21,17 +21,18 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 라이브러리에서 제공하는 도형은 다음과 같습니다.
 
-- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}}(3~24각형), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}}(측면이 의구(pseudosphere)처럼 나팔 모양으로 안으로 휘거나 돔처럼 바깥으로 휘며, {{ui:prop.curvedConeTop}} 및 {{ui:prop.curvedConeBend}} 속성으로 형태를 조절하고 정밀 바디처럼 속 비우기와 모깎기가 가능합니다), {{ui:shape.pyramid}}(3~24각형 지원, 삼각뿔 포함), {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}}(축에서의 거리의 제곱에 비례하여 높이가 낮아지며 둥근 끝으로 좁아지는 포물면 돔), {{ui:shape.torus}}.
-- **{{ui:library.section.vessels}}:** 사각형에서 원형 등으로 윤곽선을 잇는 {{ui:shape.loft}}, {{ui:shape.tube}}, 최대 12개의 직선 구간과 굽은 연결부로 이루어진 {{ui:shape.bentTube}}, 그리고 {{ui:shape.vase}}.
-- **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 열삽입 인서트용 구멍을 직접 생성합니다.
-- **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, 그리고 {{ui:shape.dovetail}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
-- **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
+- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}}(3~24각형), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}}(측면이 의구(pseudosphere)처럼 나팔 모양으로 안으로 휘거나 돔처럼 바깥으로 휘며, {{ui:prop.curvedConeTop}} 및 {{ui:prop.curvedConeBend}} 속성으로 형태를 조절하고 정밀 바디처럼 속 비우기와 모깎기가 가능합니다), {{ui:shape.pyramid}}(3~24각형 지원, 삼각뿔 포함), {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}}(축에서의 거리의 제곱에 비례하여 높이가 낮아지며 둥근 끝으로 좁아지는 포물면 돔), {{ui:shape.torus}}, {{ui:shape.sector}}.
+- **{{ui:library.section.vessels}}:** 사각형에서 원형 등으로 윤곽선을 잇는 {{ui:shape.loft}}, {{ui:shape.tube}}, 최대 12개의 직선 구간과 굽은 연결부로 이루어진 {{ui:shape.bentTube}}, {{ui:shape.vase}}, {{ui:vase.purposePot}} 및 {{ui:prop.vaseLamp}}.
+- **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 및 {{ui:magnetPocket.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 구멍을 직접 뚫습니다.
+- **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, {{ui:shape.dovetail}} 및 {{ui:shape.pipeClamp}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
+- **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}} 및 {{ui:shape.pulley}} 및 {{ui:shape.ropePulley}}.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 보관함 및 베이스플레이트, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬).
-- **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 보관함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), 그리고 {{ui:shape.vesaPlate75}}.
+- **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}} 및 {{ui:shape.skadisEdgeJoiner}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호를 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. 두 정렬 도구는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로, 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle" 또는 "roof"를 검색해도 두 도형을 모두 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
 
@@ -72,7 +73,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 ![주황색 블록, 파란색 핀, 그리고 구멍을 그룹화해 하나의 바디로 자른 모습. 멀티컬러를 켜면 핀은 파란색을, 블록은 주황색을 유지하며 구멍으로 파인 벽면은 블록의 색상을 따릅니다.](shot:group-multicolor)
 
-테이퍼와 비틀기는 거의 모든 도형에서 작동합니다. 기어, 나사산, 스프링, Gridfinity, 경첩, 각뿔, 굽은 파이프, 물방울 구멍, 포트 구멍, 나사 머리 구멍 도구 및 눈금자만 제외됩니다. 이들은 고유한 규격 치수를 갖거나 각뿔처럼 이미 고유의 꼭대기 형태를 가지고 있기 때문입니다.
+테이퍼와 비틀기는 대부분의 기본 도형에서 작동합니다. 기어, 나사산, 스프링, Gridfinity, 경첩, 각뿔, 굽은 파이프, 물방울 구멍, 포트 구멍, 나사 머리 구멍 도구, 화병, 로프트, 이름표 및 눈금자 같은 특수 도형은 제외됩니다. 이들은 고유한 규격 치수를 갖거나 각뿔처럼 이미 고유의 꼭대기 형태를 가지고 있기 때문입니다.
 
 ![윗반지름과 높이를 변경한 원뿔: 각 항목 옆의 작은 화살표로 값을 되돌릴 수 있고, 하단의 두 버튼으로 도형의 기본값을 저장하거나 초기화할 수 있습니다.](shot:property-reset)
 
@@ -134,6 +135,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 설정 패널 외에도 도형 자체에 붙어 있는 핸들로 직접 크기를 조절하고 움직일 수 있습니다.
 
 - **모서리와 가장자리 핸들**은 도형을 키우거나 줄입니다. 반대쪽 모서리를 넘어설 때까지 계속 드래그하면 그 반대편 방향으로 도형이 자라납니다. 상단의 화살표 역시 바닥면 아래쪽으로 내리면 아래 방향으로 자랍니다. 모서리를 드래그할 때 [[Shift]]를 누르면 가로, 세로, 높이가 비율을 유지하며 함께 변하며, [[Alt]]를 누르면 반대쪽 모서리가 아닌 중심을 기준으로 크기가 변합니다. 키보드가 없거나 키를 누르고 있기 번거롭다면 속성 맨 위의 {{ui:inspector.keepProportions}} 옵션을 켜세요. 그러면 모서리를 끌 때 항상 비율이 유지되며, 가로·세로·높이 중 하나에 숫자를 입력해도 나머지 두 치수가 같은 배율로 바뀝니다. 이 설정은 계속 기억됩니다.
+- 속성에서 {{ui:inspector.growFromCenter}}를 켜 두면 슬라이더, 마우스 휠, 입력한 숫자, 핸들 어느 쪽으로 크기를 바꿔도 [[Alt]]를 누르지 않아도 모양의 중심이 제자리에 남습니다. 이 설정은 기억됩니다.
 - 도형 **위의 파란색 화살표**는 도형을 위로 올리거나 아래로 내립니다. 처음부터 [[Alt]]를 누른 채 드래그하면 손을 뗀 위치에 복제본이 만들어지므로 부품을 쌓아 올릴 때 편리합니다. **윗면의 사각형 핸들**은 높이를 조절합니다. 하나의 축만 조절하는 핸들은 곡선 회전 화살표와 마찬가지로 해당 축의 색상을 띱니다. 즉 측면 중간 핸들은 너비(빨강)와 깊이(초록), 상단 핸들은 높이(파랑)이며, 두 치수를 함께 바꾸는 모서리 핸들은 흰색입니다.
 - **윗면의 빨간색 및 초록색 화살표**는 도형을 X축 또는 Y축 방향으로만 이동시킵니다. 자유 드래그 시 도형이 멀리 튀어나가기 쉬운 낮은 시점에서도 마우스를 따라 지정된 축으로만 정확히 움직입니다. 일반 드래그처럼 다른 도형에 스냅되며, 이동한 후에는 이동 거리 수치를 클릭해 정확한 값을 입력할 수 있습니다. 처음부터 [[Alt]]를 누른 채 끌면 파란색 화살표와 마찬가지로 원래 도형은 제자리에 남고 복제본만 이동하며, [[Alt]]를 누르고 있는 동안에는 스냅도 해제됩니다. 이 화살표들이 거슬린다면 설정에서 {{ui:workspace.showSlideArrows}} 옵션을 끌 수 있습니다.
 - **곡선 화살표**는 도형을 회전시킵니다.
@@ -249,9 +251,9 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:surfaceTexture.bark}} 패턴은 통나무 둘레에 나무껍질 질감을 입힙니다. {{ui:surfaceTexture.barkOak}}, {{ui:surfaceTexture.barkPine}}, {{ui:surfaceTexture.barkSpruce}}, {{ui:surfaceTexture.barkBirch}}, {{ui:surfaceTexture.barkBeech}} 중에서 고를 수 있으며 각 수종에 맞는 크기와 깊이가 적용됩니다. {{ui:surfaceTexture.wood}} 패턴은 바디를 실제 나무 조각처럼 만듭니다. {{ui:inspector.surfaceWoodType}}에서 참나무(오크), 물푸레나무(애쉬), 너도밤나무(비치), 소나무(파인) 또는 호두나무(월넛) 중 고르고, {{ui:inspector.surfaceWoodCut}}에서 껍질 없는 통나무, 아치형 무늬의 판목(flat-sawn) 또는 곧은 결의 정목(quarter-sawn) 판자를 선택하세요. {{ui:inspector.surfaceRingWidth}}로 나뭇결의 굵기를 조절하고, {{ui:inspector.surfaceEndRings}}를 켜면 통나무 양 끝의 절단면에 나이테가 나타나 측면의 나뭇결과 자연스럽게 이어집니다. 즉 실제 목재처럼 나이테가 바디 전체를 관통해 형성됩니다. {{ui:inspector.more}} 아래에서 {{ui:inspector.surfaceWoodKnots}}를 추가하면 나뭇결이 옹이를 피해 휘어져 나갑니다.
 
-{{ui:surfaceTexture.text}} 패턴을 사용하면 스티커를 붙이듯 바디 표면에 글자를 밀착시킬 수 있습니다. 지정 위치 주변의 표면을 평면으로 펼쳐 계산하므로 화병의 볼록한 배 부분, 경사진 벽면, 상자의 모서리 위에서도 글자 크기가 일그러지지 않고 일정하게 유지됩니다. "둘레(Around)"(0°가 정면, 90°가 오른쪽)와 축 방향 "높이(Height)"(%)로 위치를 지정합니다. 축을 X 또는 Y로 설정하면 0°가 위쪽을 향하므로 평평한 판 위에 텍스트를 올릴 때 적합합니다. {{ui:inspector.surfaceDirection}} 옵션으로 음각 또는 양각을 정합니다. 날카로운 실제 모서리를 넘어가면 스티커가 찢어지듯 끊길 수 있으며, 이때 상태 메시지로 안내해 줍니다. 여기서도 {{ui:prop.textVertical}} 옵션을 써서 글자를 위에서 아래로 세로쓰기 할 수 있습니다. 면을 직접 선택한 경우에는 위치 좌표가 선택한 면을 벗어나더라도 항상 선택한 면 위에 글자가 놓입니다.
+{{ui:surfaceTexture.text}} 패턴을 사용하면 스티커를 붙이듯 바디 표면에 글자를 밀착시킬 수 있습니다. 지정 위치 주변의 표면을 평면으로 펼쳐 계산하므로 화병의 볼록한 배 부분, 경사진 벽면, 상자의 모서리 위에서도 글자 크기가 일그러지지 않고 일정하게 유지됩니다. {{ui:inspector.surfaceTextAround}}(0°가 정면, 90°가 오른쪽)와 축 방향 {{ui:inspector.surfaceTextHeight}}(%)로 위치를 지정합니다. 축을 X 또는 Y로 설정하면 0°가 위쪽을 향하므로 평평한 판 위에 텍스트를 올릴 때 적합합니다. {{ui:inspector.surfaceDirection}} 옵션으로 음각 또는 양각을 정합니다. 날카로운 실제 모서리를 넘어가면 스티커가 찢어지듯 끊길 수 있으며, 이때 상태 메시지로 안내해 줍니다. 여기서도 {{ui:prop.textVertical}} 옵션을 써서 글자를 위에서 아래로 세로쓰기 할 수 있습니다. 면을 직접 선택한 경우에는 위치 좌표가 선택한 면을 벗어나더라도 항상 선택한 면 위에 글자가 놓입니다.
 
-바디의 일부분만 매끈하게 남기거나 특정 부분에만 텍스처를 입히려면 보조 바디(마스크)를 활용하세요. 상자, 원기둥 또는 구를 원하는 위치에 배치해 선택한 뒤, {{ui:inspector.surfaceMask}} 아래에서 {{ui:surfaceTexture.maskExclude}} 또는 {{ui:surfaceTexture.maskOnly}} 옵션을 선택합니다. 보조 바디는 반투명으로 바뀌며, 다른 바디에 텍스처를 입힐 때 숨겨진 상태에서도 마스크로 인식되어 작동합니다. 3D 출력하기 전에는 보조 바디를 숨기거나 삭제하세요.
+바디의 일부분만 매끈하게 남기거나 특정 부분에만 텍스처를 입히려면 보조 바디(마스크)를 활용하세요. 상자, 원기둥 또는 구를 원하는 위치에 배치해 선택한 뒤, {{ui:inspector.surfaceMask}} 아래에서 {{ui:surfaceTexture.maskExclude}} 또는 {{ui:surfaceTexture.maskOnly}} 옵션을 선택합니다. 보조 바디는 반투명으로 바뀌며, 다른 바디에 텍스처를 입힐 때 숨겨진 상태에서도 마스크로 인식되어 작동합니다. 3D 출력하기 전에는 보조 바디를 숨기거나 삭제하세요. 다른 어떤 솔리드 물체도 마스크가 될 수 있으며, 튜브나 링도 됩니다. 그 구멍은 마스크에 속하지 않으므로, 속이 빈 원통 위에 씌운 튜브는 바깥 벽에만 텍스처를 주고 안쪽과 벽 두께는 그대로 둡니다.
 
 표면 텍스처 결과물은 가져온 모델과 같은 메시 형태이지만 원래 바디의 정보를 기억하고 있습니다. 나중에, 혹은 저장했다가 다시 연 뒤에도 텍스처가 적용된 바디를 선택하면 생성 당시의 설정이 카드에 그대로 나타납니다. 값을 수정하고 {{ui:inspector.surfaceChange}} 버튼을 클릭하면 현재 바디의 위치와 크기에 맞춰 새 텍스처가 다시 생성됩니다. {{ui:inspector.surfaceRemove}} 버튼을 누르면 원래의 매끈한 바디로 돌아갑니다. 마스크용 보조 바디도 텍스처를 수정할 때 다시 계산에 사용되므로, 나중에 수정할 가능성이 있다면 삭제하지 말고 숨겨 두세요. 이 모든 작업은 실행 취소로도 되돌릴 수 있습니다. {{ui:inspector.surfaceChange}} 버튼을 누른 뒤에도 카드는 작업 중이던 텍스처 그룹 탭을 유지하며, 설정을 스크롤하는 동안에도 적용 버튼은 패널 하단에 항상 보이도록 고정됩니다. 흰색 바디에서는 패턴 음영이 잘 보이지 않으므로 {{ui:inspector.surfaceLook}} 옵션을 켜면 바디를 무채색 회색으로 미리 볼 수 있습니다. 이는 보기 전용 기능으로 바디의 실제 색상과 내보내기 파일은 변하지 않습니다.
 
@@ -268,7 +270,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - {{ui:paint.mode.lasso}}: 마우스 버튼을 누른 채 영역을 둘러 그립니다. 그려진 윤곽선 안쪽에서 현재 시야에 보이는 표면만 칠해지며, 바디의 뒷면은 칠해지지 않습니다.
 - {{ui:paint.mode.magnet}}: 경계선을 따라 대략적으로 점을 찍어 클릭하면 선이 스스로 경계를 찾아 붙습니다. 표면이 꺾이는 곳, 배경과 맞닿는 바디의 외곽선, 또는 이미 칠해진 색상의 경계를 자동으로 따라갑니다. 첫 번째 점을 클릭하거나 더블 클릭, 또는 [[Enter]]를 누르면 영역이 닫힙니다. [[Backspace]]는 마지막 점을 취소하고 [[Esc]]는 그리던 선을 버립니다. 올가미 도구와 마찬가지로 선 안쪽의 보이는 면이 칠해지므로, 브러시로 눈 테두리를 그린 뒤 그 테두리를 한 번 씩 돌아 클릭해 눈 안쪽을 채울 때 유용합니다. 눈구멍 가장자리처럼 조형된 표면의 완만한 굴곡도 감지합니다. {{ui:paint.smooth}} 옵션은 선을 적용하기 전에 매끄럽게 다듬어 주며(올가미에도 적용), 꼭짓점은 제자리에 유지됩니다.
 
-![세 가지 도구로 색칠한 상자: 윗면은 노란색 채우기, 앞면은 흰색 원, 옆면은 초록색 별로 그려 칠한 모습과 오른쪽의 페인트 패널.](shot:paint)
+![도구 중 세 가지로 색칠한 상자: 윗면은 노란색 채우기, 앞면은 흰색 원, 옆면은 초록색 별로 그려 칠한 모습과 오른쪽의 페인트 패널.](shot:paint)
 
 {{ui:paint.eraser}} 도구는 동일한 6가지 방식으로 칠한 색을 지우며, {{ui:paint.clear}} 버튼은 바디의 모든 칠을 한 번에 지웁니다. 매 획마다 개별 작업으로 기록되므로 [[Ctrl]]+[[Z]]로 직전 획을 되돌릴 수 있습니다. 칠하는 사이사이 언제든 마우스 오른쪽 버튼으로 화면 시점을 돌릴 수 있으며, {{ui:paint.done}} 버튼이나 [[Esc]] 키로 패널을 닫습니다. {{ui:paint.gaps}} 기능은 색칠 후 정리 도구입니다. {{ui:paint.gapArea}}보다 작은 자투리 색 조각을 주변 색상으로 흡수시켜 지저분한 점들을 없애고 출력 시 필라멘트 교체 횟수를 줄여 줍니다.
 
@@ -398,6 +400,16 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 예 (N 스케일): 문턱까지 3.6 mm를 3단, 유효 폭 6.5 mm, 디딤판 1.3 mm, 층계참 4 mm로 하면 1.2 mm 챌판 세 개와 벽에서 6.6 mm가 됩니다. 4단으로 바꿔도 층계참은 3.6 mm에 남습니다.
 
+### 그레이팅 플랫폼
+
+{{ui:shape.gratingPlatform}}은 모형 산업 건물을 위한 층계참이나 통로로, 바닥은 강철 그레이팅이고 둘레에 난간이 있습니다. 등받이울 사다리, 출입 계단과 잘 어울립니다. {{ui:library.section.architecture}}에 있습니다. 출력할 때처럼 평평하게 놓이며 하나로 이어진 몸체가 됩니다. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}}, {{ui:gratingPlatform.frame}}로 바닥을 정합니다. 테두리 안쪽은 그레이팅이 저절로 채웁니다.
+
+{{ui:gratingPlatform.grating}}은 판 위의 부조(바가 깊이 {{ui:gratingPlatform.reliefDepth}}의 꽉 찬 받침 위에 섭니다. 아주 작은 축척용)이거나 뚫림(바 사이에 실제 틈이 있고 모든 바가 테두리에 이어집니다)입니다. 서로 바꿔도 바닥 크기, 윗면, 난간은 그대로입니다. 메인 바는 고르게 놓이므로 틈은 모두 {{ui:gratingPlatform.gap}} 이상입니다. {{ui:gratingPlatform.barsAlong}}은 무늬를 90° 돌립니다. {{ui:gratingPlatform.minimum}} 아래 줄에 바의 개수, 실제 틈, 크로스 바 간격이 나오며, 뚫린 그레이팅의 바나 틈, 또는 난간이 출력 최소값보다 얇으면 경고합니다.
+
+가장자리마다 난간 스위치가 따로 있습니다. {{ui:gratingPlatform.postSpacing}}은 기둥 사이의 최대 거리입니다. {{ui:gratingPlatform.midrail}}와 {{ui:gratingPlatform.toePlate}}은 중간 가로대와 바닥 쪽 판을 더합니다. {{ui:gratingPlatform.opening}}는 사다리나 계단을 위해 한 가장자리의 난간에 틈을 내고 양옆에 기둥을 세웁니다. {{ui:gratingPlatform.openingOffset}}는 앞쪽과 뒤쪽 가장자리에서는 왼쪽 끝부터, 왼쪽과 오른쪽 가장자리에서는 뒤쪽 끝부터 잽니다.
+
+예 (N 스케일): 12 × 8 mm, 테두리 0.8 mm, 네 가장자리 모두 난간, 왼쪽 가장자리 모서리에서 2 mm 떨어진 4 mm 개구부(짧은 변의 가운데). 메인 바 0.3 mm에 틈을 0.5 mm 이상으로 하면 바 7개와 0.54 mm 틈이 되고, 크로스 바 간격을 1.5 mm 이하로 하면 6개가 1.49 mm 간격으로 놓입니다.
+
 ## 파이프 클램프
 
 {{ui:shape.pipeClamp}}는 파이프나 봉을 감싸고 나사와 너트로 조이는 클램프입니다. {{ui:library.section.connections}}에 있습니다. 출력 방향 그대로 평평하게 놓이며 파이프 축은 수직, 나사 축은 수평입니다.
@@ -405,7 +417,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}}, {{ui:pipeClamp.wall}}이 링을 정하며 {{ui:pipeClamp.widthAlongPipe}}가 상자 높이입니다.
 - {{ui:pipeClamp.gap}}은 나사가 조이는 틈이고 {{ui:pipeClamp.screwSize}}는 M3~M8 구멍, 머리 매립, 너트 홈을 정합니다.
 - {{ui:pipeClamp.sinkHead}}와 {{ui:pipeClamp.nutPocket}}은 각각 끌 수 있습니다.
-- {{ui:pipeClamp.parts}}에서 {{ui:pipeClamp.onePiece}}과 {{ui:pipeClamp.twoHalves}}를 전환합니다.
+- {{ui:pipeClamp.parts}}에서 {{ui:pipeClamp.onePiece}}과 {{ui:pipeClamp.twoHalves}}를 전환합니다. {{ui:pipeClamp.strap}}은 벽 고정용 평면 귀 2개, 관통 구멍, 선택적 머리 카운터보어가 있는 반고리를 만듭니다(너트 포켓 없음, 단일 파이프 전용).
 - {{ui:pipeClamp.diameter2}}를 0보다 크게 하면 첫 번째 링 옆에 자체 지름의 두 번째 링이 붙어 두 파이프를 나란히 잡습니다. 한 조각이면 각 링이 자기 쪽 끝에 틈과 나사를 따로 갖고, 두 조각이면 틈 하나가 두 링을 관통하고 양끝에 나사가 하나씩 들어갑니다. {{ui:pipeClamp.screwRows}}는 넓은 클램프에 나사를 나란히 여러 개 넣으며, 폭이 그에 맞춰 커집니다.
 
 {{ui:pipeClamp.parts}} 아래 줄에서 맞는 나사(ISO 4762)와 너트를 확인할 수 있습니다.

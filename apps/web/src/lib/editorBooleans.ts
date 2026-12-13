@@ -10,7 +10,7 @@ import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
-import { numberLocale, t } from "@/lib/i18n";
+import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -1052,7 +1052,9 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     let tally: SplitConnectorTally | null = null;
     if (connectors && connectors.kind !== "none" && !shape.hole) {
       const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created, plane.connectorRoom, plane.connectorDividers);
-      ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created));
+      // A lip on a tilted cut is cut by the whole body (applySplitLips); a cut along an axis meets the plane exactly and stays as it was.
+      const tilted = plane.normal.filter((value) => Math.abs(value) > 1e-9).length > 1;
+      ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created, tilted ? halves.solid : undefined));
       tally = plan.tally;
       if (positive.status() !== "NoError" || negative.status() !== "NoError" || positive.numTri() < 1 || negative.numTri() < 1) {
         return { parts: null, error: t("split.error.emptyHalf") };
@@ -1127,11 +1129,10 @@ export function stretchLengthLabel(length: number) {
 /** The status line after a stretch: how many objects got how much longer or shorter. */
 export function stretchNotice(length: number, count: number, lengthLabel: string, fill: StretchFill = "cut", pattern?: StretchPattern) {
   // A stretch replaced keeps the length (Discussion #2494); a pattern says how often it was laid in (Discussion #2493).
-  if (fill === "replace") return t(count === 1 ? "status.stretchReplacedOne" : "status.stretchReplacedMany", { count, length: lengthLabel });
-  const key = length > 0
-    ? count === 1 ? "status.stretchLongerOne" : "status.stretchLongerMany"
-    : count === 1 ? "status.stretchShorterOne" : "status.stretchShorterMany";
-  const made = t(key, { count, length: lengthLabel });
+  if (fill === "replace") return tPlural(count, "status.stretchReplacedOne", "status.stretchReplacedMany", { length: lengthLabel });
+  const made = length > 0
+    ? tPlural(count, "status.stretchLongerOne", "status.stretchLongerMany", { length: lengthLabel })
+    : tPlural(count, "status.stretchShorterOne", "status.stretchShorterMany", { length: lengthLabel });
   return pattern ? `${made}: ${t("status.stretchPattern", { count: pattern.copies, period: stretchLengthLabel(pattern.period) })}` : made;
 }
 
@@ -1371,7 +1372,7 @@ export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPre
 /** A status message with the note that small holes of the mesh were closed first (#791). */
 export function withClosedHolesNote(message: string, closedHoles = 0) {
   if (closedHoles < 1) return message;
-  const note = closedHoles === 1 ? t("status.holeClosedOne") : t("status.holesClosedMany", { count: closedHoles });
+  const note = tPlural(closedHoles, "status.holeClosedOne", "status.holesClosedMany");
   return `${/[.!?。]$/.test(message) ? message : `${message}.`} ${note}`;
 }
 
@@ -1396,25 +1397,25 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
     : kind === "lip"
       ? (() => {
         const base = pieces
-          ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
-          : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count }));
+          ? tPlural(count, "status.splitLipOnePieces", "status.splitLipManyPieces")
+          : tPlural(count, "status.splitLipOne", "status.splitLipMany");
         return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) })}` : base;
       })()
     : kind === "dowels" && filament !== undefined
-      ? (count === 1 ? t("status.splitFilamentOne", { length: formatFilamentLength(filament) }) : t("status.splitFilamentMany", { count, length: formatFilamentLength(filament) }))
+      ? tPlural(count, "status.splitFilamentOne", "status.splitFilamentMany", { length: formatFilamentLength(filament) })
     : kind === "dowels"
       ? (pieces
-        ? (count === 1 ? t("status.splitDowelsOnePieces") : t("status.splitDowelsManyPieces", { count }))
-        : (count === 1 ? t("status.splitDowelsOne") : t("status.splitDowelsMany", { count })))
+        ? tPlural(count, "status.splitDowelsOnePieces", "status.splitDowelsManyPieces")
+        : tPlural(count, "status.splitDowelsOne", "status.splitDowelsMany"))
       : kind === "magnets"
-        ? (count === 1 ? t("status.splitMagnetsOne") : t("status.splitMagnetsMany", { count, magnets: 2 * count }))
+        ? tPlural(count, "status.splitMagnetsOne", "status.splitMagnetsMany", { magnets: 2 * count })
       : kind === "dovetail"
         ? (pieces
-          ? (count === 1 ? t("status.splitDovetailOnePieces") : t("status.splitDovetailManyPieces", { count }))
-          : (count === 1 ? t("status.splitDovetailOne") : t("status.splitDovetailMany", { count })))
+          ? tPlural(count, "status.splitDovetailOnePieces", "status.splitDovetailManyPieces")
+          : tPlural(count, "status.splitDovetailOne", "status.splitDovetailMany"))
         : pieces
-          ? (count === 1 ? t("status.splitPlugsOnePieces") : t("status.splitPlugsManyPieces", { count }))
-          : (count === 1 ? t("status.splitPlugsOne") : t("status.splitPlugsMany", { count }));
+          ? tPlural(count, "status.splitPlugsOnePieces", "status.splitPlugsManyPieces")
+          : tPlural(count, "status.splitPlugsOne", "status.splitPlugsMany");
   return `${/[.!?。]$/.test(message) ? message : `${message}.`} ${note}`;
 }
 
@@ -1465,7 +1466,7 @@ export function splitFitNotice(parts: readonly WorkplaneShape[], bed: SplitFitBe
     ? t("status.splitFitAllFit")
     : (() => {
       const names = over.slice(0, FIT_NOTICE_NAMES).map((part) => part.name).join(", ") + (over.length > FIT_NOTICE_NAMES ? ", …" : "");
-      return over.length === 1 ? t("status.splitFitOverOne", { names }) : t("status.splitFitOver", { count: over.length, names });
+      return tPlural(over.length, "status.splitFitOverOne", "status.splitFitOver", { names });
     })();
   return `${/[.!?。]$/.test(withConnectors) ? withConnectors : `${withConnectors}.`} ${sentence}`;
 }
@@ -1527,6 +1528,33 @@ function shiftedShape(shape: WorkplaneShape, offset: Vec3): WorkplaneShape {
 }
 
 /**
+ * Where a part of a group lies against the band a shorter stretch takes out, from the plane to `cut` past it: wholly in
+ * it ("inside"), reaching past only one end of it (cut there and keep the side past it: `before` the plane or `beyond`
+ * the band's far end), or null for a part the stretch deals with as always (wholly before the band, wholly beyond it, or
+ * across the whole band).
+ */
+export function shorterStretchPart(shape: WorkplaneShape, plane: SplitPlaneArgs, cut: number): "inside" | { at: number; keep: "before" | "beyond" } | null {
+  const length = Math.hypot(...plane.normal) || 1;
+  const [nx, ny, nz] = plane.normal.map((value) => value / length);
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  for (const [x, y, z] of meshForShape(shape).vertices) {
+    const along = x * nx + y * ny + z * nz;
+    if (along < min) min = along;
+    if (along > max) max = along;
+  }
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+  const start = plane.position;
+  const end = plane.position + cut;
+  const eps = 1e-5;
+  if (max <= start + eps || min >= end - eps) return null;
+  if (min >= start - eps && max <= end + eps) return "inside";
+  if (min < start - eps && max <= end + eps) return { at: start, keep: "before" };
+  if (min >= start - eps && max > end + eps) return { at: end, keep: "beyond" };
+  return null;
+}
+
+/**
  * A group stretched part by part (Discussion #1707): the parts the plane crosses get longer, the parts wholly beyond it
  * move along by the length, the parts before it stay as they are, and the group is built again from them, so it stays a
  * group that can be ungrouped, its holes stay holes and its untouched parts keep their settings. A group inside it is
@@ -1551,6 +1579,30 @@ async function stretchGroupByParts(
   let closedHoles = 0;
   let pattern: StretchPattern | undefined;
   for (const child of children) {
+    // Shorter, the band from the plane to `cut` past it comes out, as the preview shows it on the group as one body
+    // (Antigravity round 39): a part wholly in it goes, a part reaching past only one end of it keeps what lies past
+    // that end. Asked only at the plane, a part in the band was moved back into the half that stays, and a part ending
+    // in it could not be made shorter.
+    const shorter = stretch < 0 && (stretchOptions?.fill ?? "cut") === "cut" ? shorterStretchPart(child, plane, -stretch) : null;
+    if (shorter === "inside") {
+      if (!child.hidden) crossed = true;
+      continue;
+    }
+    if (shorter && !(groupCanKeepParts(child) && child.groupedShapes?.length)) {
+      const trimmed = await splitOne(child, { ...plane, position: shorter.at });
+      if ("missed" in trimmed) {
+        next.push(shorter.keep === "before" ? child : shiftedShape(child, offset));
+        continue;
+      }
+      if (!trimmed.parts || trimmed.parts.length < 2) return { parts: null, error: trimmed.parts ? undefined : trimmed.error };
+      const piece = trimmed.parts[shorter.keep === "before" ? 1 : 0];
+      // Still the part it was, only shorter: under its own id and name, with its folder, look and links.
+      const kept = canonicalizeShape(carryPreservedShapeMetadata(child, { ...piece, id: child.id, name: child.name }));
+      if (!child.hidden) crossed = true;
+      closedHoles += trimmed.closedHoles ?? 0;
+      next.push(shorter.keep === "before" ? kept : shiftedShape(kept, offset));
+      continue;
+    }
     const result: StretchPartsResult | null = groupCanKeepParts(child)
       ? await stretchGroupByParts(child, plane, stretch, splitOne, rebuildGroup, offset, stretchOptions)
       : await splitOne(child, plane, undefined, stretch, stretchOptions);
@@ -2449,7 +2501,7 @@ export function visibleExportShapes(source: readonly WorkplaneShape[]) {
   const shown = bodies.filter((shape) => !shape.hidden);
   const hidden = bodies.length - shown.length;
   const visible = expandBundles(shown);
-  const hiddenNote = hidden === 0 ? "" : hidden === 1 ? t("status.exportHiddenSkippedOne") : t("status.exportHiddenSkippedMany", { count: hidden });
+  const hiddenNote = hidden === 0 ? "" : tPlural(hidden, "status.exportHiddenSkippedOne", "status.exportHiddenSkippedMany");
   return { visible, hiddenNote, hiddenCount: hidden };
 }
 
@@ -3876,10 +3928,11 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
       }
     }
     if (holes.length) {
-      const cutter = shapesToManifoldUnion(runtime, holes, created);
+      const cutter = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
       if (!cutter) return { group: null, failureNotice: t("status.hullFailed") };
       result = result.subtract(cutter);
       created.push(result);
+      result = foldCutterPaddingSteps(result, created);
     }
     if (result.status() !== "NoError" || result.numTri() < 1) return { group: null, failureNotice: t("status.hullFailed") };
     const group = meshPositionsToGroupShape(shapes, solids, manifoldMeshToPositions(result.getMesh()), "grouped-hull");

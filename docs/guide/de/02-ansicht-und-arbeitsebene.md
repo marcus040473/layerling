@@ -69,7 +69,7 @@ Am linken Rand liegt eine schmale Leiste. Alle ihre Knöpfe von oben nach unten 
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Setzt eine Notiz an den Entwurf | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Zeigt oder verbirgt die Notizen und Bezugspunkte | [[Umschalt]]+[[N]] |
 
-Manche Knöpfe stehen nur da, wo sie gehen: die beiden für Finger auf einem Touchscreen, die zweite Ansicht am Computer, und das Auge und der Pfeil der Arbeitsebene, solange sie auf einer Fläche liegt. Ist {{ui:workspace.measureBar}} an, stehen Maßband, Anschlagwinkel, Winkelmesser und Schnittansicht stattdessen in einer eigenen Leiste.
+Manche Knöpfe stehen nur da, wo sie gehen: die beiden für Finger auf einem Touchscreen, die zweite Ansicht am Computer, und das Auge und der Pfeil der Arbeitsebene, solange sie auf einer Fläche liegt. Ist {{ui:workspace.measureBar}} an, stehen Maßband, Anschlagwinkel und Winkelmesser stattdessen in einer eigenen Leiste (die Schnittansicht wechselt erst dorthin, wenn die Ansichtsleiste ausgeblendet ist).
 
 Genauer:
 
@@ -94,7 +94,7 @@ Du kannst in jedem Entwurf außerdem vier eigene Ansichten festhalten. [[Umschal
 
 ### Detailgrad
 
-{{ui:detail.title}} in der Ansichtsleiste öffnet einen Regler dafür, wie viel rund um dein Modell gezeichnet wird, von {{ui:detail.level5}} bis {{ui:detail.level1}}. {{ui:detail.level4}} lässt die Notizen und die Beschriftung der Platte weg, {{ui:detail.level3}} auch die Bezugspunkte und die Abstände beim Verschieben und zum Ursprung, {{ui:detail.level2}} auch die Maße an der Auswahl, die Fanglinien und die Achsenpfeile und {{ui:detail.level1}} auch das Gitter.
+{{ui:detail.title}} in der Ansichtsleiste öffnet einen Regler dafür, wie viel rund um dein Modell gezeichnet wird, von {{ui:detail.level5}} bis {{ui:detail.level1}}. {{ui:detail.level4}} lässt die Notizen und die Beschriftung der Platte weg, {{ui:detail.level3}} auch die Bezugspunkte, die Abstände beim Verschieben und zum Ursprung sowie die Höhe über der Platte, {{ui:detail.level2}} auch die Maße an der Auswahl, die Fanglinien und die Achsenpfeile und {{ui:detail.level1}} auch das Gitter. {{ui:detail.distances}} umfasst die Abstände beim Verschieben, zum Ursprung und die Höhe über der Platte, während {{ui:detail.dimensions}} die Maßfelder der Auswahl (Breite, Tiefe, Höhe) und die Winkel umfasst.
 
 Unter dem Regler hat jedes davon einen eigenen Schalter; änderst du einen, heißt die Stufe {{ui:detail.own}}. {{ui:detail.handles}}, die Quadrate und Pfeile an der Auswahl, bleiben auf jeder Stufe, bis du sie hier ausschaltest. Was du in den Einstellungen ausschaltest, bleibt auf jeder Stufe aus. Gehaltenes [[V]] zeigt kurz alles, auch was [[Q]] und [[Umschalt+Q]] ausgeblendet haben. Ein Feld, das du dabei anklickst, bleibt nach dem Loslassen offen. Es ändert sich nur die Ansicht: Fangen und Messen gehen weiter, Messungen des Maßbands bleiben immer stehen, und weder der Entwurf noch ein Export ändert sich. Die Skizze hat ihren eigenen Regler, für Notizen, Kanten anderer Teile, Maße und Gitter, und dieser Browser merkt sich beide.
 
@@ -131,7 +131,7 @@ Neue Formen richten sich nach der Arbeitsebene. Anfangs ist das die Grundplatte 
 2. Fahre mit der Maus über eine Fläche eines Körpers. Sie wird hervorgehoben.
 3. Ein Klick legt die Arbeitsebene dorthin. Alles, was du jetzt hinzufügst, sitzt auf dieser Fläche.
 
-Klickst du dabei auf die freie Platte, liegt die Arbeitsebene flach an der Stelle, auf die du geklickt hast, am Raster eingerastet. Neue Formen und eine fertige Skizze, auch ein Drehkörper, entstehen dann dort statt in der Mitte der Platte. Solange die Arbeitsebene so flach auf der Platte liegt, zeigt die Grundplatte nur noch ihren Rand: Zwei Gitter in derselben Ebene würden ein flimmerndes Muster ergeben.
+Klickst du dabei auf die freie Platte, ist die Arbeitsebene wieder die normale: die ganze Platte mit ihrem Raster, der Ursprung in der Mitte. Hältst du beim Klicken [[Alt]] gedrückt, liegt die Arbeitsebene flach an der Stelle, auf die du geklickt hast, am Raster eingerastet. Neue Formen und eine fertige Skizze, auch ein Drehkörper, entstehen dann dort statt in der Mitte der Platte. Solange die Arbeitsebene so flach auf der Platte liegt, zeigt die Grundplatte nur noch ihren Rand: Zwei Gitter in derselben Ebene würden ein flimmerndes Muster ergeben.
 
 Auf einer Fläche rastet der Ursprung der Arbeitsebene sonst am Raster ein. Klickst du nahe an eine Ecke der Fläche, sitzt er genau auf dieser Ecke. Nahe an einer Kante liegt er auf der Kante, und das Raster richtet sich nach ihr aus; so wählst du den Winkel des Rasters bewusst. Ohne Ecke oder Kante läuft das Raster auf einer liegenden Fläche parallel zum Körper, bei einem gedrehten Quader also mit ihm gedreht.
 
@@ -178,7 +178,7 @@ Das Zahnrad in der Titelzeile ({{ui:editor.workspaceSettings}}) öffnet die Eins
 
 ### Darstellung: Thema und Ansichtswürfel
 
-{{ui:workspace.theme}} legt das Farbschema des ganzen Programms fest: {{ui:workspace.themeSystem}} folgt deinem Rechner, dazu kommen {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} und {{ui:workspace.themeGraphite}}. Du kannst es auch oben rechts im Editor ändern.
+{{ui:workspace.theme}} legt das Farbschema des ganzen Programms fest: {{ui:workspace.themeSystem}} folgt deinem Rechner, dazu kommen {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} und {{ui:workspace.themeGraphite}}. Du kannst es auch oben rechts im Editor ändern.
 
 {{ui:workspace.shapeColors}} zeigt auf den Bildern der Formenbibliothek die Farbe, in der eine neue Form beginnt (die Farbe ihrer Art oder die, die du mit {{ui:inspector.saveDefaults}} gespeichert hast). Schalte es aus, wenn dir graue Bilder lieber sind; dein Browser merkt sich die Wahl.
 
@@ -210,7 +210,7 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 ![Die Einstellungen unter Darstellung: Hintergrund- und Arbeitsebenenfarbe für das helle Thema und der Schalter für Kantenlinien an allen Körpern.](shot:settings-appearance)
 
-![Der Editor im dunklen Farbschema. Das Farbschema stellst du oben rechts ein: System, Hell, Dunkel oder Graphit.](shot:editor-dark)
+![Der Editor im dunklen Farbschema. Das Farbschema stellst du oben rechts ein: System, Hell, Silber, Dunkel oder Graphit.](shot:editor-dark)
 
 ### Darstellung: Achsenpfeile und Kantenlinien
 
@@ -230,7 +230,7 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 ### Darstellung: Maße auf der Arbeitsebene
 
-{{ui:workspace.showMoveDimensions}} zeigt beim Verschieben mit der Maus oder den Pfeiltasten, um wie viel du dich bewegst, {{ui:workspace.showOriginDimensions}} die Abstände der Auswahl zum Nullpunkt der Platte, auch bei mehreren markierten Körpern. Mit {{ui:workspace.dimensionsAlwaysVisible}} bleiben diese Maße dauerhaft sichtbar und nicht nur, solange du ziehst. Ist ein gedrehter Körper ausgewählt, stehen seine Winkel unter ihm auf der Arbeitsebene; {{ui:workspace.showRotationAngles}} schaltet das aus. Mehr unter [Messen und Notizen](chapter:messen-und-notizen).
+{{ui:workspace.showMoveDimensions}} zeigt beim Verschieben mit der Maus oder den Pfeiltasten, um wie viel du dich bewegst, {{ui:workspace.showOriginDimensions}} die Abstände der Auswahl zum Nullpunkt der Platte, auch bei mehreren markierten Körpern. Mit {{ui:workspace.dimensionsAlwaysVisible}} bleiben diese Maße – ebenso die Höhe über der Platte, wenn ein Körper nicht darauf steht – dauerhaft sichtbar und nicht nur, solange du ziehst. Ist ein gedrehter Körper ausgewählt, stehen seine Winkel unter ihm auf der Arbeitsebene; {{ui:workspace.showRotationAngles}} schaltet das aus. Mehr unter [Messen und Notizen](chapter:messen-und-notizen).
 
 ### Bedienung: Auswählen und Verschieben
 
