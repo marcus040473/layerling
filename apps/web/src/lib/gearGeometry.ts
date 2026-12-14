@@ -28,6 +28,8 @@ export const MAX_GEAR_PRESSURE_ANGLE = 30;
 export const DEFAULT_GEAR_BACKLASH = 0.2;
 /** New involute gears start at this module. */
 export const DEFAULT_GEAR_MODULE = 2;
+/** Smallest module the generator builds without clamping up. */
+export const MIN_GEAR_MODULE = 0.001;
 export const MAX_GEAR_BACKLASH = 2;
 /** Ring gear (#201): the rim outside its teeth, in mm. */
 export const DEFAULT_GEAR_RIM = 3;
@@ -304,6 +306,11 @@ export function gearModuleOf(shape: GearModuleShape) {
     case "wormWheel": return wormWheelModule(shape.width, depth, shape.teeth, shape.wormThroated);
     default: return involuteGearModule(shape.width, depth, shape.teeth, profile);
   }
+}
+
+/** Smallest module this gear builds without clamping back up (both the 0.001 module floor and the 0.01 mm size floor). */
+export function minGearModule(shape: GearModuleShape) {
+  return Math.max(MIN_GEAR_MODULE, gearModuleOf({ ...shape, width: 0.01, depth: 0.01 }));
 }
 
 /**
@@ -1850,16 +1857,20 @@ export function gearShaftBore(shape: { centerHoleSize?: number; toothSize?: numb
   if (type === "internal" || type === "rack") return null;
   // The tooth size as the gear has it, as the centre hole's limits have always been taken from.
   const toothSize = normalizeGearToothSize(shape.toothSize, width, depth);
-  const diameter = normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, profile);
-  return shaftBore(diameter, shape, gearCenterHoleLimits(width, depth, toothSize, profile).max);
+  const limits = gearCenterHoleLimits(width, depth, toothSize, profile);
+  const diameter = Number.isFinite(shape.centerHoleSize)
+    ? clamp(shape.centerHoleSize as number, limits.min, limits.max)
+    : normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, profile);
+  return shaftBore(diameter, shape, limits.max);
 }
 
 export function normalizeGearCenterHoleSize(value: number | undefined, width: number, depth: number, toothSize?: number, profile?: GearHoleLimitsOptions) {
   const limits = gearCenterHoleLimits(width, depth, toothSize, profile);
+  if (Number.isFinite(value)) return clamp(value as number, limits.min, limits.max);
   const outerRadius = Math.max(0.005, Math.min(width, depth) / 2);
   const rootRadius = gearRootRadius(width, depth, toothSize, profile);
   const defaultSize = Math.min(outerRadius * 0.4, rootRadius * 1.1);
-  return clamp(Number.isFinite(value) ? value as number : defaultSize, limits.min, limits.max);
+  return clamp(defaultSize, limits.min, limits.max);
 }
 
 export function normalizeGearHelixAngle(value?: number) {
@@ -2070,18 +2081,31 @@ export function createGearGeometry({
     }
     const ringHeights = [...ringHeightsSet].sort((a, b) => a - b).filter((y, idx, all) => idx === 0 || y - all[idx - 1] > safeHeight * 1e-6);
     const ringCount = ringHeights.length;
-    const sampleCorners = wormWheelOutlineCorners(measures, 0, safeHeight);
+    const unclippedCorners = !measures.throat ? involuteOutlineCorners(measures) : null;
+    const sampleCorners = unclippedCorners ?? wormWheelOutlineCorners(measures, 0, safeHeight);
     const outlineCount = sampleCorners.length;
     const boreR = bore?.radius ?? 0;
     const positions: number[] = [];
     const indices: number[] = [];
     const outerIndex = (ring: number, point: number) => ring * outlineCount * 2 + point;
     const innerIndex = (ring: number, point: number) => ring * outlineCount * 2 + outlineCount + point;
+    let cachedFullCorners = unclippedCorners;
     for (let ring = 0; ring < ringCount; ring += 1) {
       const y = ringHeights[ring];
       const progress = y / safeHeight;
       const ringTwist = progress * twist;
-      const ringCorners = wormWheelOutlineCorners(measures, y, safeHeight);
+      let ringCorners: ReturnType<typeof involuteOutlineCorners>;
+      if (!measures.throat) {
+        ringCorners = unclippedCorners!;
+      } else {
+        const limit = wormWheelThroatRadiusAt(measures.throat, y, safeHeight);
+        if (!Number.isFinite(limit)) {
+          if (!cachedFullCorners) cachedFullCorners = involuteOutlineCorners(measures);
+          ringCorners = cachedFullCorners;
+        } else {
+          ringCorners = involuteOutlineCorners(measures, limit);
+        }
+      }
       for (const corner of ringCorners) {
         const angle = corner.angle + ringTwist;
         positions.push(Math.cos(angle) * corner.radiusX * stretchX, y, Math.sin(angle) * corner.radiusZ * stretchZ);

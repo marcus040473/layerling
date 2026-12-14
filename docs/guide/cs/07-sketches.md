@@ -31,7 +31,7 @@ Chcete-li délku zadat číselně, viz [Číselné zadání úseček](#ciselne-z
 > Každý kliknutý bod padne na rastr nastavený v {{ui:inspector.snapGrid}}. S podrženou [[Shift]] má přednost krok po 15°: délka dál roste po krocích rastru, konec ale může ležet mezi čarami rastru.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klikněte na oba konce oblouku.
 Klikněte na třetí bod, kterým oblouk prochází.
 => Do třetího kliknutí sleduje ukazatel náhled a zpráva uvádí poloměr.
@@ -40,7 +40,7 @@ Klikněte na třetí bod, kterým oblouk prochází.
 > Potom je oblouk běžná geometrie z bodů a křivek: posouvejte, řežte nebo mažte ho jako každou jinou čáru.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klikněte na bod a táhněte ve směru, kterým má čára pokračovat, jako perem v Illustratoru či Inkscapu.
 => Čím dále táhnete, tím více se ohýbá.
 => Úsek k novému bodu se ohýbá už během tažení, takže hned vidíte výsledek.
@@ -48,10 +48,10 @@ Klikněte na bod a táhněte ve směru, kterým má čára pokračovat, jako per
 > Přicházíte z Tinkercadu a chcete jen klikat na body? Použijte {{ui:sketch.smooth}}.
 > První úsek se ohne na svém začátku jen tehdy, když táhnete i u prvního bodu. Pouhým kliknutím z něj čára vychází rovně; chcete-li ji ohnout později, vyberte bod nástrojem {{ui:sketch.select}} a táhněte za jeho úchyt.
 > Bod, na který jen kliknete, čáru neohýbá: mezi dvěma jen kliknutými body zůstává čára rovná, jako v Tinkercadu. Jeho úchyty se přesto zobrazují, takže ji můžete ohnout později.
-> Se zapnutým přepínačem {{ui:sketch.bezierSplit}} ve skupině kreslení dostávají nové tažené Bézierovy body rovnou rozdělená táhla: při tažení vyjíždějí obě souměrně jako obvykle, potom se každá strana upravuje zvlášť; layerling si přepínač pamatuje.
+> Se zapnutým přepínačem {{ui:sketch.bezierSplit}} ([[8]]) ve skupině kreslení dostávají nové tažené Bézierovy body rovnou rozdělená táhla: při tažení vyjíždějí obě souměrně jako obvykle, potom se každá strana upravuje zvlášť; layerling si přepínač pamatuje.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klikejte na body jeden po druhém.
 => Vede plynulou křivku kliknutými body.
 > Na obou koncích otevřené čáry míří křivka přímo k dalšímu bodu, takže první a poslední úsek se ohýbají méně než ostatní. Chcete-li některý ohnout víc, vyberte jeho koncový bod nástrojem {{ui:sketch.select}} a táhněte za jeho úchyt. V uzavřeném obrysu se ohýbají všechny body stejně.
@@ -74,7 +74,7 @@ Začněte nebo ukončete tah na otevřeném konci, čímž tuto čáru prodlouž
 > Tah se nedrží rastru, aby sledoval vaši ruku. Bod, který potom táhnete, se na něj ale přichytí, pokud není {{ui:inspector.snapGrid}} vypnutý.
 :::
 
-> Číslice vybírají nástroj, dokud se nekreslí čára; během jejího kreslení zadávají její délku (viz níže). S nástrojem {{ui:sketch.select}} a vybranými čarami nebo body stejné klávesy mění výběr: [[1]] narovná čáry a udělá z bodů rohy, [[2]] změní čáry na křivky a [[3]] udělá body hladké. Bez výběru opět vybírají nástroj jako dřív.
+> Dokud se nekreslí čára, vybírají [[1]] až [[5]] nástroj kreslení a [[6]] až [[8]] zapínají a vypínají {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; během kreslení čáry zadávají číslice její délku (viz níže). S nástrojem {{ui:sketch.select}} a vybranými čarami nebo body mění [[1]] až [[3]] výběr: [[1]] narovná čáry a udělá z bodů rohy, [[2]] změní čáry na křivky a [[3]] udělá body hladké. Bez výběru opět vybírají nástroj jako dřív.
 
 > Při kreslení čáry, křivky nebo oblouku posouvají šipky další bod o krok mřížky (se [[Shift]] o větší krok, s [[Alt]] o jemný krok) a zobrazují obvyklý náhled s délkou a úhlem; [[Enter]] bod umístí a pohnutím myši převezme řízení znovu ukazatel.
 
@@ -142,7 +142,7 @@ Kliknutím na {{ui:sketch.lockOutline}} v liště zamknete vybraný obrys, stejn
 Odemknete ho kliknutím na zámek v jeho rohu, dokud je vybraný, nebo kliknutím na {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Kliknutím na úsek přidáte bod.
 S nástrojem {{ui:sketch.select}} přidá bod i dvojité kliknutí na čáru.
 Kliknutím na bod ho odstraníte.
@@ -201,8 +201,8 @@ Bez výběru posune dvojklik na prázdné místo toto místo doprostřed pohledu
 ::: Kóty
 Klikněte na čáru nebo bod.
 => Náčrt zobrazí délku čáry, nebo u bodu délky čar, které se v něm stýkají.
-{{ui:sketch.showMeasurements}} v liště náčrtu tyto kóty skryje a znovu zobrazí, když překážejí, například při tvarování křivek. Když ukazatel spočívá na bodu, malý štítek vedle něj ukazuje X a Y bodu v mm od počátku náčrtu a při tažení bodu ho sleduje; tlačítko skryje i tento štítek.
-Nástroj {{ui:camera.tapeTools}} v liště náčrtu měří vzdálenost mezi dvěma body; funguje i při skrytých kótách.
+{{ui:sketch.showMeasurements}} v liště pohledu vlevo tyto kóty skryje a znovu zobrazí, když překážejí, například při tvarování křivek. Když ukazatel spočívá na bodu, malý štítek vedle něj ukazuje X a Y bodu v mm od počátku náčrtu a při tažení bodu ho sleduje; tlačítko skryje i tento štítek.
+Nástroj {{ui:camera.tapeTools}} v liště pohledu vlevo měří vzdálenost mezi dvěma body; funguje i při skrytých kótách.
 :::
 
 ![Obrys tvaru L. U vybraného levého horního rohu jsou délky obou úseček v mm a jejich úhel ve stupních.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Zamčený bod zůstává na místě a zadaná hodnota se tomu přizpůsobí: dé
 
 Posun bodu mění úhel v něm i ve dvou sousedních rozích. Zobrazují se proto všechny tři a každý lze zadat. Můžete například nastavit levý spodní roh na 75,5°, i když vybíráte levý horní bod, který se tím posune. Fungují i výpočty, například „90-14.5“.
 
-Úhel se nezobrazuje, když do rohu vstupuje křivka nebo více než dvě čáry. {{ui:sketch.showMeasurements}} jej skryje spolu s délkami.
+Úhel se nezobrazuje, když do rohu vstupuje křivka nebo více než dvě čáry. Tlačítko {{ui:sketch.showMeasurements}} v liště pohledu vlevo jej skryje spolu s délkami.
 
 ## Zaoblení a zkosení rohů
 
@@ -259,9 +259,9 @@ Vyberte body a čáry (kliknutím, [[Shift]] a kliknutím nebo rámečkem kolem 
 
 Konstrukční čára pomáhá umísťovat body, ale netvoří těleso. Kreslí se čárkovaně a není částí obrysu, takže může přesahovat libovolně daleko.
 
-- {{ui:sketch.construction}} v {{ui:sketch.group.draw}} přepne nové čáry, včetně číselně zadávaných, na konstrukční. Dalším stiskem se vrátíte k běžným.
+- {{ui:sketch.construction}} ([[6]]) v {{ui:sketch.group.draw}} přepne nové čáry, včetně číselně zadávaných, na konstrukční. Dalším stiskem se vrátíte k běžným.
 - Existující čáru převedete přes {{ui:sketch.makeConstruction}}, zpět přes {{ui:sketch.makeSolid}}. Funguje to i pro více vybraných čar nebo celý vybraný tvar (přetažením rámečku nebo [[Ctrl]]+[[A]]): jedno kliknutí převede všechny vybrané čáry v jediném kroku zpět.
-- {{ui:sketch.fromMiddle}} ve skupině {{ui:sketch.group.draw}} kreslí čáru od jejího středu: nejdřív klikněte na střed, pak na konec, a čára vede stejně daleko na druhou stranu. Střed se stane samostatným bodem. Dalším kliknutím na tlačítko budete kreslit obvyklé čáry.
+- {{ui:sketch.fromMiddle}} ([[7]]) ve skupině {{ui:sketch.group.draw}} kreslí čáru od jejího středu: nejdřív klikněte na střed, pak na konec, a čára vede stejně daleko na druhou stranu. Střed se stane samostatným bodem. Dalším kliknutím na tlačítko budete kreslit obvyklé čáry.
 - Nové body se přichytávají ke koncům a průsečíkům konstrukčních čar, označeným modrým kroužkem. Snadno tak umístíte roh do středu, známé vzdálenosti nebo průsečíku bez výpočtu.
 - Nové body se přichytávají také ke středu každé přímé čáry náčrtu, ke středu každého kruhu a zaobleného rohu a ke středům stran tělesa zobrazeného pod náčrtem. Bod, který právě táhnete, střed svých vlastních čar ignoruje.
 - Tažený výběr se přichytává svým středem i vlastními body: dosedají na konce, rohy a středy ostatních čar, na středy kruhů a dalších uzavřených obrysů, na průsečíky konstrukčních čar a na rohy tělesa pod náčrtem; místo ukazuje modrý kroužek. Tvar přenesený nebo přetažený z {{ui:sketch.addShape}} dosedá na tyto body svým středem také. Podržením [[Alt]] se přichytávání omezí jen na mřížku.
@@ -318,7 +318,9 @@ Tlačítko obrys zapne hned při otevření okna, zatržítko je tedy už nastav
 - **Otevřená čára** vytvoří pás souměrný kolem ní. {{ui:sketch.strokeCap}} určí zakončení {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}}, delší o polovinu šířky, nebo {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} určuje rohy obou typů: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} nebo {{ui:sketch.strokeJoin.bevel}}.
 
-Původní čára zůstává upravitelná. Po otevření měníte čáru i rozšíření; vypnutím volby se opět vyplní plocha. Křivky se pro tuto operaci převádějí na krátké úsečky. Při rotaci vytvoří rozšířená čára tenkou stěnu: nakreslete stěnu vázy či nádoby jako **jednu otevřenou čáru nalevo od osy**, zapněte {{ui:sketch.stroke}} a nastavte šířku. Rotací vzniklého pásu se vytvoří stěna. Část pásu přesahující přes osu se ořízne.
+Původní čára zůstává upravitelná. Po otevření měníte čáru i rozšíření; vypnutím volby se opět vyplní plocha. Křivky se pro tuto operaci převádějí na krátké úsečky.
+
+Při rotaci vytvoří rozšířená čára tenkou stěnu: nakreslete stěnu vázy či nádoby jako **jednu otevřenou čáru nalevo od osy**, zapněte {{ui:sketch.stroke}} a nastavte šířku. Rotací vzniklého pásu se vytvoří stěna. Část pásu přesahující přes osu se ořízne.
 
 ## Výplň a silueta
 
@@ -378,8 +380,10 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
 | [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
+| [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |
+| [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}} |
 | [[R]] | otočení uzavřeného náčrtu o 45° |
-| [[Ctrl]]+[[L]] | zamknutí nebo odemknutí podkladu |
+| [[Ctrl]]+[[L]] | zamknutí nebo odemknutí vybraného obrysu nebo obrázku předlohy |
 | [[N]] | vložení poznámky: další kliknutí ji umístí do náčrtu |
 | [[Shift]]+[[N]] | zobrazení nebo skrytí poznámek |
 

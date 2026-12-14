@@ -266,8 +266,10 @@ export function barkValue(kind: BarkKind, u: number, v: number, cell: number, ar
         const dv = Math.abs(v - lineV);
         const half = 0.03 * cell;
         // Only part of the way round: the line begins and ends.
-        const along = fbm2(u, k * 7.3, 1.8 * cell, 1, period, seed + 33);
-        if (dv < half && along > 0.42) best = Math.max(best, 0.6 * (1 - dv / half));
+        if (dv < half) {
+          const along = fbm2(u, k * 7.3, 1.8 * cell, 1, period, seed + 33);
+          if (along > 0.42) best = Math.max(best, 0.6 * (1 - dv / half));
+        }
       }
       return Math.min(1, best);
     }
@@ -406,7 +408,7 @@ export function woodFrame(cut: WoodCut, axis: number, center: [number, number], 
     const first = lo + 0.08 * (hi - lo);
     let last = hi - reach * Math.tan(rise) - ring;
     if (last < first) {
-      rise = Math.atan(Math.max(0.15, (hi - ring - first) / reach));
+      rise = Math.atan(Math.max(0.15, (hi - ring - first) / Math.max(reach, 1e-6)));
       last = Math.max(first, hi - reach * Math.tan(rise) - ring);
     }
     const a = first + hash(seed, k, 61, 0) * (last - first);

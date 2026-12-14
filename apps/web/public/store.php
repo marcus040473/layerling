@@ -119,6 +119,61 @@ function fail(string $message, int $status, array $extra = []): void
 }
 
 /**
+ * LAYERLING_EMBED_HOST_ORIGINS: the full origins ("https://class.example.org"), separated by commas, of pages that
+ * may frame this copy and use the embedding messages `open` and `saved`. Anything that is not an http(s) origin is
+ * left out, as in lib/embedHost.ts.
+ */
+function embed_host_origins(): array
+{
+    $listed = getenv('LAYERLING_EMBED_HOST_ORIGINS');
+    if (!is_string($listed) || trim($listed) === '') {
+        $listed = $_ENV['LAYERLING_EMBED_HOST_ORIGINS'] ?? $_SERVER['LAYERLING_EMBED_HOST_ORIGINS'] ?? '';
+    }
+    if (!is_string($listed)) {
+        return [];
+    }
+    $origins = [];
+    foreach (explode(',', $listed) as $entry) {
+        $written = (string) preg_replace('~/$~', '', trim($entry));
+        if (!preg_match('~^(https?)://(\[[0-9a-f:]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~i', $written, $parts)) {
+            continue;
+        }
+        $scheme = strtolower($parts[1]);
+        $host = strtolower($parts[2]);
+        if ($host[0] === '[') {
+            $ipv6 = substr($host, 1, -1);
+            if (filter_var($ipv6, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+                continue;
+            }
+            $packed = @inet_pton($ipv6);
+            $canonical = $packed === false ? false : @inet_ntop($packed);
+            if (!is_string($canonical)) {
+                continue;
+            }
+            $host = '[' . strtolower($canonical) . ']';
+        }
+        $port = '';
+        if (isset($parts[3]) && $parts[3] !== '') {
+            $trimmedPort = ltrim($parts[3], '0');
+            if (strlen($trimmedPort) > 5) {
+                continue;
+            }
+            $portNumber = $trimmedPort === '' ? 0 : (int) $trimmedPort;
+            if ($portNumber > 65535) {
+                continue;
+            }
+            // As a browser writes the origin: lower case, without the default port.
+            if (!(($scheme === 'https' && $portNumber === 443) || ($scheme === 'http' && $portNumber === 80))) {
+                $port = ':' . $portNumber;
+            }
+        }
+        $origin = $scheme . '://' . $host . $port;
+        $origins[$origin] = true;
+    }
+    return array_keys($origins);
+}
+
+/**
  * Detects the authenticated user when configured with LAYERLING_USER_HEADER.
  * If the setting is unset or empty, header-based user isolation is disabled.
  *
@@ -429,6 +484,12 @@ function regular_file_stat(string $path): ?array
     return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
 }
 
+/** Whether anything already occupies `$path` on disk, including a directory or a broken symbolic link. */
+function path_exists(string $path): bool
+{
+    return is_link($path) || file_exists($path);
+}
+
 /**
  * Written as a plain check rather than a pattern: a regular expression for this
  * needs escaped backslashes and a control-code range, and both are easy to get
@@ -555,12 +616,15 @@ function normalize_description(string $value): string
     }
     $text = str_replace(["\r\n", "\r"], "\n", $value);
     $text = (string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]+/', ' ', $text);
-    $text = implode("\n", array_map(static fn(string $line): string => rtrim($line), explode("\n", $text)));
+    $text = implode("\n", array_map(
+        static fn(string $line): string => (string) preg_replace('/[' . JS_WHITESPACE . ']+$/u', '', $line),
+        explode("\n", $text)
+    ));
     $text = trim($text, "\n");
     if (preg_match('/^.{0,2000}/su', $text, $match) === 1) {
         $text = $match[0];
     }
-    return trim($text);
+    return js_trim($text);
 }
 
 /** The description of a file as it is now, or ''. Found like its picture, also after a sync changed the time (#1874). */
@@ -742,9 +806,12 @@ function same_origin(): bool
     if ($origin === null || $origin === '') {
         return true;
     }
+    if (preg_match('#^https?://#i', $origin) !== 1) {
+        return false;
+    }
     $forwardedHost  = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : '';
-    $forwardedProto = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0]) : '';
-    $host = $forwardedHost !== '' ? $forwardedHost : ($_SERVER['HTTP_HOST'] ?? '');
+    $forwardedProto = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0])) : '';
+    $host = trim($forwardedHost !== '' ? $forwardedHost : ($_SERVER['HTTP_HOST'] ?? ''));
     if ($forwardedProto !== '') {
         $scheme = $forwardedProto;
     } elseif ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')) {
@@ -752,12 +819,21 @@ function same_origin(): bool
     } else {
         $scheme = 'http';
     }
-    if (strcasecmp($origin, $scheme . '://' . $host) === 0) {
-        return true;
+    if ($scheme !== 'http' && $scheme !== 'https') {
+        return false;
     }
-    // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
-    if ($forwardedProto === '' && strcasecmp($origin, 'https://' . $host) === 0) {
-        return true;
+    if ($host !== '') {
+        $hostForScheme = $scheme === 'https'
+            ? (string) preg_replace('/:443$/', '', $host)
+            : (string) preg_replace('/:80$/', '', $host);
+        if (strcasecmp($origin, $scheme . '://' . $hostForScheme) === 0) {
+            return true;
+        }
+        // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
+        $hostForHttps = (string) preg_replace('/:443$/', '', $host);
+        if ($forwardedProto === '' && strcasecmp($origin, 'https://' . $hostForHttps) === 0) {
+            return true;
+        }
     }
     // LAYERLING_ALLOWED_ORIGINS: full origins or bare hosts, for a proxy that rewrites the host.
     $listed = getenv('LAYERLING_ALLOWED_ORIGINS');
@@ -1231,8 +1307,8 @@ function handle_create_folder(string $root, string $folder, string $name): void
         fail('That folder name is not allowed', 400);
     }
     $target = $folder . DIRECTORY_SEPARATOR . $name;
-    // A file of that name is in the way as much as a folder (and is a 409 in the Node route too).
-    if (file_exists($target)) {
+    // A file or symbolic link of that name is in the way as much as a folder (and is a 409 in the Node route too).
+    if (path_exists($target)) {
         fail('A folder of that name is already there', 409);
     }
     if (!@mkdir($target, 0775)) {
@@ -1279,7 +1355,7 @@ function handle_rename_folder(string $root, string $folder, string $name): void
         if (in_array($name, scandir($parent) ?: [], true)) {
             fail('A folder of that name is already there', 409);
         }
-    } elseif (is_dir($target) || regular_file_stat($target) !== null) {
+    } elseif (path_exists($target)) {
         fail('A folder of that name is already there', 409);
     }
     if (!@rename($folder, $target)) {
@@ -1331,7 +1407,7 @@ function handle_move_folder(string $root, string $folder, string $requestedTarge
             fail('A folder of that name is already there', 409);
         }
     }
-    if (is_dir($destination) || regular_file_stat($destination) !== null) {
+    if (path_exists($destination)) {
         fail('A folder of that name is already there', 409);
     }
     if (!@rename($folder, $destination)) {
@@ -1503,6 +1579,7 @@ function handle_save(string $root, string $folder): void
     acquire_lock($filePath);
 
     $currentStat = regular_file_stat($filePath);
+    $currentOccupied = $currentStat === null && path_exists($filePath);
     $currentRevision = $currentStat === null ? null : revision_for($currentStat);
     $expectedRevision = unquote_etag($_SERVER['HTTP_IF_MATCH'] ?? null);
     $createOnly = ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === '*';
@@ -1525,11 +1602,14 @@ function handle_save(string $root, string $folder): void
         if ($expectedRevision !== $legacyRevision) {
             fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $legacyRevision]);
         }
-        // An .lyl of that name beside it is another project, which the .skf must not be written over.
-        if ($currentStat !== null) {
+        // An .lyl of that name beside it (or a directory or symbolic link occupying that path) must not be written over.
+        if ($currentStat !== null || $currentOccupied) {
             fail('A project of that name is already in this folder. Save it under a different name.', 409);
         }
     } else {
+        if ($currentOccupied) {
+            fail('A project of that name is already in this folder. Save it under a different name.', 409);
+        }
         if ($currentStat !== null && ($createOnly || $expectedRevision === null || $expectedRevision !== $currentRevision)) {
             fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $currentRevision]);
         }
@@ -1715,6 +1795,9 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock($filePath);
     $exists = regular_file_stat($filePath) !== null;
+    if (!$exists && path_exists($filePath)) {
+        fail($fileName . ' is already in that folder', 409);
+    }
     if ($exists && ($_GET['overwrite'] ?? '') !== '1') {
         fail($fileName . ' is already in that folder', 409, ['exists' => true, 'fileName' => $fileName]);
     }
@@ -1910,7 +1993,7 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
     // The target name is locked before it is asked for, as the Node route does: a save under that name could
     // otherwise land between the question and the rename, and be overwritten by it.
     acquire_lock($targetPath);
-    if (regular_file_stat($targetPath) !== null || is_dir($targetPath)) {
+    if (path_exists($targetPath)) {
         fail('A project of that name is already in that folder', 409);
     }
     if (!@rename($filePath, $targetPath)) {
@@ -2002,7 +2085,7 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
     if (!$sameFile) {
         // Locked before it is asked for, so a save under the new name cannot slip in between.
         acquire_lock($newPath);
-        if (regular_file_stat($newPath) !== null || is_dir($newPath)) {
+        if (path_exists($newPath)) {
             fail('A project of that name is already in this folder', 409);
         }
     }
@@ -2088,13 +2171,13 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     $sameNameInOtherCase = function_exists('mb_strtolower')
         ? mb_strtolower($copyFileName, 'UTF-8') === mb_strtolower($fileName, 'UTF-8')
         : strcasecmp($copyFileName, $fileName) === 0;
-    if ($sameNameInOtherCase && file_exists($copyPath)) {
+    if ($sameNameInOtherCase && path_exists($copyPath)) {
         fail('A project of that name is already in that folder', 409);
     }
     // The lock is taken before the question, so a save under the same name cannot
     // slip in between the question below and the write after it.
     acquire_lock($copyPath);
-    if (regular_file_stat($copyPath) !== null || is_dir($copyPath)) {
+    if (path_exists($copyPath)) {
         fail('A project of that name is already in that folder', 409);
     }
     // Copied beside it under a hidden name and put in place in one step, as a save is: a list read while a large
@@ -2140,6 +2223,13 @@ foreach ($_GET as $value) {
     if (!is_string($value)) {
         fail('Invalid request parameter', 400);
     }
+}
+
+// The origins allowed to use the embedding messages `open` and `saved` (docs/EMBEDDING.md, Discussion #2536). Asked
+// by a framed editor only; answered before the folder is looked at, as the Node route does. An empty list keeps both
+// messages off.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
+    send_json(['embedHostOrigins' => embed_host_origins()]);
 }
 
 $root = store_root();

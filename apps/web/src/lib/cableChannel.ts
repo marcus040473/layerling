@@ -28,8 +28,7 @@
 import * as THREE from "three";
 import {
   MAX_BENT_TUBE_SEGMENTS,
-  bentTubeLocalPlacement,
-  bentTubeNaturalDimensions,
+  bentTubeOuterBounds,
   bentTubeStations,
   bentTubeSettings,
   minBentTubeBendRadius,
@@ -353,7 +352,7 @@ function leadHitsHole(grid: CableGrid, a: Vec3, b: Vec3, radius: number) {
     const index = (i * ny + j) * nz + k;
     if (!taken[index]) continue;
     const centre = cubeCentre(grid, index);
-    const share = Math.max(0, Math.min(1, dot(sub(centre, a), along) / square));
+    const share = square > 1e-12 ? Math.max(0, Math.min(1, dot(sub(centre, a), along) / square)) : 0;
     if (len(sub(centre, add(a, mul(along, share)))) <= radius) return true;
   }
   return false;
@@ -842,9 +841,14 @@ export function cableChannelShapeFields(path: CableChannelPath): Partial<Workpla
     bentTubeQuality: 48,
     bentTubeSegments: path.segments,
   };
-  const natural = bentTubeNaturalDimensions(fields);
-  const placement = bentTubeLocalPlacement({ ...fields, width: natural.width, depth: natural.depth, height: natural.height });
-  const middle: Vec3 = [placement.centre[0], placement.centre[1] + natural.height / 2, placement.centre[2]];
+  const { min, max } = bentTubeOuterBounds(bentTubeSettings(fields));
+  const natural = {
+    width: max[0] - min[0],
+    depth: max[2] - min[2],
+    height: max[1] - min[1],
+    size: Math.max(max[0] - min[0], max[2] - min[2]),
+  };
+  const middle: Vec3 = [(min[0] + max[0]) / 2, min[1] + natural.height / 2, (min[2] + max[2]) / 2];
   const { x, y, z } = path.axes;
   const turned = add(add(mul(x, middle[0]), mul(y, middle[1])), mul(z, middle[2]));
   const centre = add(path.start, turned);

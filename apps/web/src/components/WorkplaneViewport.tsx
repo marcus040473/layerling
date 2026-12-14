@@ -1,5 +1,6 @@
 "use client";
 import { useViewBarHidden, VIEW_BAR_COMMAND_EVENT } from "@/lib/viewBarHidden";
+import { useViewBarTwoColumns } from "@/lib/viewBarLayout";
 import { pressedKey } from "@/lib/keyPressed";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
@@ -75,7 +76,7 @@ import { timedCameraDamping } from "@/lib/cameraInertia";
 import { fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
-import { displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
+import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
 import { computeCornerRulerRelativeCoordinates, cornerRulerArmLength, cornerRulerElevationArmLength, toggledCornerRulerArms, cornerRulerAxisModes, cornerRulerPlateArms, cornerRulerFrameForWorkplane, cornerRulerShiftVector, pointAlongRuler, rotateCornerRulerFrame, rulerDimensionMatch, toggledCornerRulerAxis, toggledCornerRulerMode, type CornerRulerAxis, type RulerDimensionField } from "@/lib/rulerDimensions";
 import { createMoveDimensionOverlay, type MoveDimensionAxis, type MoveDimensionOverlayData, typedMoveDelta } from "@/lib/moveDimensionLines";
 import { computeOriginAxisDistance, createOriginDimensionOverlay, type OriginDimensionOverlayData } from "@/lib/originDimensionLines";
@@ -140,10 +141,10 @@ import { syncHistoryPickHighlight, syncPickHighlight } from "@/components/workpl
 import { orbitViewBy, panViewBy } from "@/lib/viewArrowKeys";
 import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboard";
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
-import { aimPickRay, firstShapeHit, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
-import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectToScreen, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { aimPickRay, firstShapeHit, intersectShapeLayer, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
+import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
-import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
+import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover, computePinnedSizeOverlay, transformOverlayForDetail, type PinnedSizeOverlayState } from "./workplane/viewportTransformOverlays";
@@ -966,8 +967,9 @@ function diameterSnapCandidate(state: ThreeState, start: TapePoint, edge: TapeEd
   if (!circle) return null;
   const across = pointAcrossCircle(circle, tapePointWorld(state, start));
   if (!across) return null;
-  const screen = projectToScreen(across, state);
-  if (Math.hypot(screen.x - localX, screen.y - localY) > TAPE_DIAMETER_SNAP_PIXELS) return null;
+  if (state.sectionPlane && state.sectionPlane.distanceToPoint(across) < -0.001) return null;
+  const screen = projectToScreenInFront(across, state);
+  if (!screen || Math.hypot(screen.x - localX, screen.y - localY) > TAPE_DIAMETER_SNAP_PIXELS) return null;
   const attachment = tapeAttachmentFromWorld(state, edge.shapeId, across, "edge");
   return attachment ? { x: across.x, y: across.y, z: across.z, attachment } : null;
 }
@@ -1099,12 +1101,19 @@ function projectCadPointToCanvas(point: THREE.Vector3, state: ThreeState, rect: 
   };
 }
 
+function meshWritesDepth(material: THREE.Material | THREE.Material[] | null | undefined) {
+  if (!material) return false;
+  return Array.isArray(material)
+    ? material.some((entry) => Boolean(entry && entry.depthWrite !== false))
+    : material.depthWrite !== false;
+}
+
 /**
  * Whether the body covers this point from the camera. The slack matches the
  * pull toward the camera the drawn edges get, so what can be picked is what
  * is drawn.
  */
-function modifierEdgePointHidden(state: ThreeState, point: THREE.Vector3) {
+export function modifierEdgePointHidden(state: ThreeState, point: THREE.Vector3) {
   const ndc = point.clone().project(state.camera);
   state.pointer.set(ndc.x, ndc.y);
   setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
@@ -1112,9 +1121,16 @@ function modifierEdgePointHidden(state: ThreeState, point: THREE.Vector3) {
   const ray = state.raycaster.ray;
   const pointDistance = point.clone().sub(ray.origin).dot(ray.direction);
   const slack = Math.max(0.01, state.camera.position.distanceTo(point) * (1 - MODIFIER_EDGE_DEPTH_PULL));
-  const hit = state.raycaster.intersectObjects(state.shapeLayer.children, true).find((entry) => {
+  const shapes = shownShapes(state);
+  const hit = intersectShapeLayer(state).find((entry) => {
     if (!(entry.object instanceof THREE.Mesh)) return false;
+    if (!meshWritesDepth(entry.object.material)) return false;
     if (state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001) return false;
+    const shapeId = entry.object.userData.shapeId;
+    if (typeof shapeId === "string") {
+      const shape = shapes.find((candidate) => candidate.id === shapeId);
+      if (shape && (shape.previewOnly || (shape.imagePlate && shape.locked))) return false;
+    }
     let object: THREE.Object3D | null = entry.object;
     while (object) {
       if (!object.visible) return false;
@@ -1168,12 +1184,27 @@ const SECTION_MEASURE_DOUBLE_PRESS_PX = 6;
 const EMPTY_SECTION_MEASURE: SectionMeasureModel = { axis: "x", offset: 0, frame: null, loops: [], a: null, b: null, hover: null };
 
 /** The parts of a measurement that lie in the cutting plane, named like the position fields. */
-function sectionMeasureDeltas(result: ReturnType<typeof sectionMeasurement>, axis: SectionPlaneAxis, accuracy: MeasurementAccuracy) {
-  const parts: Array<[string, number]> = axis === "x"
-    ? [["Y", result.deltaDepth], ["Z", result.deltaHeight]]
-    : axis === "y"
-      ? [["X", result.deltaX], ["Y", result.deltaDepth]]
-      : [["X", result.deltaX], ["Z", result.deltaHeight]];
+function sectionMeasureDeltas(
+  result: ReturnType<typeof sectionMeasurement>,
+  axis: SectionPlaneAxis,
+  accuracy: MeasurementAccuracy,
+  hasFrame = false,
+) {
+  let parts: Array<[string, number]>;
+  if (hasFrame) {
+    const all: Array<[string, number]> = [["X", result.deltaX], ["Y", result.deltaDepth], ["Z", result.deltaHeight]];
+    const zero = currentZeroThresholdMm(accuracy);
+    const active = all.filter(([, value]) => Math.abs(value) >= zero);
+    parts = active.length >= 2
+      ? active
+      : [...all].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2);
+  } else {
+    parts = axis === "x"
+      ? [["Y", result.deltaDepth], ["Z", result.deltaHeight]]
+      : axis === "y"
+        ? [["X", result.deltaX], ["Y", result.deltaDepth]]
+        : [["X", result.deltaX], ["Z", result.deltaHeight]];
+  }
   return parts.map(([name, value]) => `Δ${name} ${formatMeasure(Math.abs(value), accuracy)}`).join(" · ");
 }
 
@@ -1190,13 +1221,13 @@ function SectionMeasureOverlay({ overlay }: { overlay: SectionMeasureOverlayStat
             <path className="section-measure-center" d={`M${center.x - 5},${center.y} h10 M${center.x},${center.y - 5} v10`} />
           </g>
         ))}
-        {overlay.a ? overlay.across.map((point, index) => (
+        {overlay.across.map((point, index) => (
           <g key={`across-${index}`}>
-            <line className="section-measure-across-line" x1={overlay.a!.x} y1={overlay.a!.y} x2={point.x} y2={point.y} />
-            <circle className="section-measure-across" cx={point.x} cy={point.y} r="6" />
+            {point.line ? <line className="section-measure-across-line" x1={point.line.x1} y1={point.line.y1} x2={point.line.x2} y2={point.line.y2} /> : null}
+            {point.pointShown ? <circle className="section-measure-across" cx={point.x} cy={point.y} r="6" /> : null}
           </g>
-        )) : null}
-        {overlay.a && overlay.b ? <line className="section-measure-line"x1={overlay.a.x} y1={overlay.a.y} x2={overlay.b.x} y2={overlay.b.y} /> : null}
+        ))}
+        {overlay.line ? <line className="section-measure-line" x1={overlay.line.x1} y1={overlay.line.y1} x2={overlay.line.x2} y2={overlay.line.y2} /> : null}
         {overlay.a ? <circle className="section-measure-point" cx={overlay.a.x} cy={overlay.a.y} r="4.5" /> : null}
         {overlay.b ? <circle className="section-measure-point" cx={overlay.b.x} cy={overlay.b.y} r="4.5" /> : null}
         {overlay.hover ? (
@@ -1405,7 +1436,7 @@ function isWorldHorizontalWorkplane(workplane: PlacementWorkplane) {
  */
 function moveSnapTargets(shapes: WorkplaneShape[], moved: Set<string>, points: Array<{ x: number; z: number }>, workplane: PlacementWorkplane, workspace: PlateWorkspace): SnapBox[] {
   return [
-    ...shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden).map(worldSnapBox),
+    ...shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(worldSnapBox),
     // A reference point is a box with no size: its edges and centre are one line.
     ...[...points, ...workplaneSnapCenters(workspace, workplane)].map((point) => ({ minX: point.x, maxX: point.x, minZ: point.z, maxZ: point.z })),
   ];
@@ -1808,30 +1839,52 @@ function boundsIntersectRect(bounds: NonNullable<ReturnType<typeof shapeScreenBo
  * pixels). Null when the body has no surface to test - a measuring tool made
  * of lines - so the caller can fall back on its frame.
  */
-function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: string, rect: ScreenRect): boolean | null {
+export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: string, rect: ScreenRect): boolean | null {
   const object = state.shapeRecords.get(shapeId)?.object ?? findShapeObject(state, shapeId);
-  if (!object) return null;
-  const canvas = state.renderer.domElement.getBoundingClientRect();
+  if (!object || !object.visible) return null;
+  const canvas = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const viewProjection = new THREE.Matrix4().multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
   const matrix = new THREE.Matrix4();
+  const sectionPlane = state.sectionPlane;
+  const perspective = state.camera instanceof THREE.PerspectiveCamera;
+  const camInv = perspective ? state.camera.matrixWorldInverse.elements : null;
   let tested = false;
   let touches = false;
   object.updateWorldMatrix(true, true);
-  object.traverse((child) => {
-    if (touches || !(child instanceof THREE.Mesh) || !child.visible || child.userData.cutPreview || typeof child.userData.shapeId !== "string") return;
+  object.traverseVisible((child) => {
+    if (touches || !(child instanceof THREE.Mesh) || child.userData.cutPreview || typeof child.userData.shapeId !== "string") return;
     const geometry = child.geometry as THREE.BufferGeometry;
     const position = geometry.getAttribute("position");
     if (!position || position.count < 3) return;
     tested = true;
+    const mw = child.matrixWorld.elements;
     const e = matrix.multiplyMatrices(viewProjection, child.matrixWorld).elements;
-    // Every vertex once: screen x and y, and whether it is in front of the camera.
+    // Every vertex once: screen x and y, whether it is behind the camera, and signed section distance when sectioned.
     const screen = new Float32Array(position.count * 2);
     const behind = new Uint8Array(position.count);
+    const sectionDist = sectionPlane ? new Float32Array(position.count) : null;
+    const worldPos = sectionPlane ? new Float32Array(position.count * 3) : null;
     for (let index = 0; index < position.count; index += 1) {
       const x = position.getX(index);
       const y = position.getY(index);
       const z = position.getZ(index);
+      const wx = mw[0] * x + mw[4] * y + mw[8] * z + mw[12];
+      const wy = mw[1] * x + mw[5] * y + mw[9] * z + mw[13];
+      const wz = mw[2] * x + mw[6] * y + mw[10] * z + mw[14];
+      if (sectionPlane && sectionDist && worldPos) {
+        worldPos[index * 3] = wx;
+        worldPos[index * 3 + 1] = wy;
+        worldPos[index * 3 + 2] = wz;
+        sectionDist[index] = sectionPlane.normal.x * wx + sectionPlane.normal.y * wy + sectionPlane.normal.z * wz + sectionPlane.constant + 0.001;
+      }
+      if (camInv) {
+        const viewZ = -(camInv[2] * wx + camInv[6] * wy + camInv[10] * wz + camInv[14]);
+        if (!(viewZ > 1e-6)) {
+          behind[index] = 1;
+          continue;
+        }
+      }
       const w = e[3] * x + e[7] * y + e[11] * z + e[15];
       if (w <= 1e-9) {
         behind[index] = 1;
@@ -1840,6 +1893,16 @@ function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: string, rect
       screen[index * 2] = ((e[0] * x + e[4] * y + e[8] * z + e[12]) / w + 1) / 2 * canvas.width;
       screen[index * 2 + 1] = (1 - (e[1] * x + e[5] * y + e[9] * z + e[13]) / w) / 2 * canvas.height;
     }
+    const projectWorld = (wx: number, wy: number, wz: number): [number, number] | null => {
+      if (camInv && -(camInv[2] * wx + camInv[6] * wy + camInv[10] * wz + camInv[14]) <= 1e-6) return null;
+      const vp = viewProjection.elements;
+      const w = vp[3] * wx + vp[7] * wy + vp[11] * wz + vp[15];
+      if (w <= 1e-9) return null;
+      return [
+        ((vp[0] * wx + vp[4] * wy + vp[8] * wz + vp[12]) / w + 1) / 2 * canvas.width,
+        (1 - (vp[1] * wx + vp[5] * wy + vp[9] * wz + vp[13]) / w) / 2 * canvas.height,
+      ];
+    };
     const index = geometry.index;
     const total = index ? index.count : position.count;
     const start = Math.max(0, Math.floor(geometry.drawRange.start || 0));
@@ -1848,6 +1911,46 @@ function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: string, rect
       const a = index ? index.getX(corner) : corner;
       const b = index ? index.getX(corner + 1) : corner + 1;
       const c = index ? index.getX(corner + 2) : corner + 2;
+      if (sectionDist && worldPos) {
+        const da = sectionDist[a];
+        const db = sectionDist[b];
+        const dc = sectionDist[c];
+        if (da < 0 && db < 0 && dc < 0) continue;
+        if (da < 0 || db < 0 || dc < 0) {
+          // Clip straddling triangle against the section plane so cut-away air does not select the body.
+          const verts = [a, b, c];
+          const dists = [da, db, dc];
+          const clippedPts: Array<[number, number]> = [];
+          let valid = true;
+          for (let i = 0; i < 3; i += 1) {
+            const curr = verts[i];
+            const next = verts[(i + 1) % 3];
+            const dCurr = dists[i];
+            const dNext = dists[(i + 1) % 3];
+            if (dCurr >= 0) {
+              if (behind[curr]) { valid = false; break; }
+              clippedPts.push([screen[curr * 2], screen[curr * 2 + 1]]);
+            }
+            if ((dCurr >= 0) !== (dNext >= 0)) {
+              const t = dCurr / (dCurr - dNext);
+              const px = worldPos[curr * 3] + (worldPos[next * 3] - worldPos[curr * 3]) * t;
+              const py = worldPos[curr * 3 + 1] + (worldPos[next * 3 + 1] - worldPos[curr * 3 + 1]) * t;
+              const pz = worldPos[curr * 3 + 2] + (worldPos[next * 3 + 2] - worldPos[curr * 3 + 2]) * t;
+              const proj = projectWorld(px, py, pz);
+              if (!proj) { valid = false; break; }
+              clippedPts.push(proj);
+            }
+          }
+          if (!valid || clippedPts.length < 3) continue;
+          for (let i = 1; i + 1 < clippedPts.length; i += 1) {
+            if (triangleTouchesRect(clippedPts[0][0], clippedPts[0][1], clippedPts[i][0], clippedPts[i][1], clippedPts[i + 1][0], clippedPts[i + 1][1], rect)) {
+              touches = true;
+              return;
+            }
+          }
+          continue;
+        }
+      }
       if (behind[a] || behind[b] || behind[c]) continue;
       if (triangleTouchesRect(screen[a * 2], screen[a * 2 + 1], screen[b * 2], screen[b * 2 + 1], screen[c * 2], screen[c * 2 + 1], rect)) {
         touches = true;
@@ -2372,7 +2475,7 @@ export function WorkplaneViewport({
   const [protractorOpen, setProtractorOpen] = useState(false);
   const [protractorKind, setProtractorKind] = useState<ProtractorKind>("points");
   const [protractorOverlay, setProtractorOverlay] = useState<ProtractorOverlayState | null>(null);
-  const [rulerDimensionEditing, setRulerDimensionEditing] = useState<{ shapeId: string; field: RulerDimensionField; x: number; y: number; value: string; base: number } | null>(null);
+  const [rulerDimensionEditing, setRulerDimensionEditing] = useState<{ rulerId: string; shapeId: string; field: RulerDimensionField; x: number; y: number; value: string; base: number } | null>(null);
   const [rulerDuplicatePreview, setRulerDuplicatePreview] = useState<{ x: number; y: number; label: string } | null>(null);
   const [rulerDuplicateEditing, setRulerDuplicateEditing] = useState<{ rulerId: string; shapeId: string; baseAlong: number; x: number; y: number; value: string } | null>(null);
   const [rulerCoordinateEditing, setRulerCoordinateEditing] = useState<{ rulerId: string; shapeIds: string[]; axis: "x" | "z" | "elevation"; x: number; y: number; value: string } | null>(null);
@@ -4702,6 +4805,7 @@ export function WorkplaneViewport({
         disposeObject(state.sectionPlaneHelper);
         state.sectionPlaneHelper = null;
       }
+      applySectionClipping(state, null);
       clearSectionCaps(state);
       // The previews of the print check, the mold, the lid and Stretch. They had clean-ups of their own further down,
       // which React runs after this one: by then threeRef was empty and they did nothing.
@@ -4977,7 +5081,7 @@ export function WorkplaneViewport({
     // Third click starts the next measurement.
     const next = !model.a || model.b ? { ...model, a: point, b: null } : { ...model, b: point };
     sectionMeasureRef.current = { ...next, hover: null };
-    setSectionMeasureResult(next.a && next.b ? sectionMeasurement(next.a, next.b, next.axis, next.offset, next.loops) : null);
+    setSectionMeasureResult(next.a && next.b ? sectionMeasurement(next.a, next.b, next.axis, next.offset, next.loops, next.frame) : null);
     if (threeRef.current) threeRef.current.needsRender = true;
   }, []);
 
@@ -5375,7 +5479,8 @@ export function WorkplaneViewport({
       }
       const closestPoint = model.points.reduce<{ point: TapePoint; distance: number } | null>((closest, point) => {
         if (point.id === ignoredPointId) return closest;
-        const screen = projectToScreen(tapePointWorld(state, point), state);
+        const screen = projectToScreenInFront(tapePointWorld(state, point), state);
+        if (!screen) return closest;
         const distance = Math.hypot(screen.x - localX, screen.y - localY);
         if (distance <= pointReach && (!closest || distance < closest.distance)) {
           return { point, distance };
@@ -5393,7 +5498,7 @@ export function WorkplaneViewport({
       if (notesVisibleRef.current) {
         const closestReference = nearestReferenceOnScreen(
           referencePoints(notesRef.current),
-          (point) => projectToScreen(new THREE.Vector3(point.x, point.y, point.z), state),
+          (point) => projectToScreenInFront(new THREE.Vector3(point.x, point.y, point.z), state),
           { x: localX, y: localY },
           referenceReach,
         );
@@ -5412,19 +5517,33 @@ export function WorkplaneViewport({
         const edgePoints = segment.edge ? tapeEdgeWorldPoints(state, segment.edge) : [];
         const worldPoints = edgePoints.length >= 2 ? edgePoints : [tapePointWorld(state, start), tapePointWorld(state, end)];
         for (let index = 0; index + 1 < worldPoints.length; index += 1) {
-          const a = projectToScreen(worldPoints[index], state);
-          const b = projectToScreen(worldPoints[index + 1], state);
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const amount = dx * dx + dy * dy > 0.001 ? clamp(((localX - a.x) * dx + (localY - a.y) * dy) / (dx * dx + dy * dy), 0, 1) : 0;
-          const distance = Math.hypot(localX - (a.x + dx * amount), localY - (a.y + dy * amount));
+          const clipped = projectSegmentToScreen(worldPoints[index], worldPoints[index + 1], state);
+          if (!clipped) continue;
+          const dx = clipped.x2 - clipped.x1;
+          const dy = clipped.y2 - clipped.y1;
+          const amount = dx * dx + dy * dy > 0.001 ? clamp(((localX - clipped.x1) * dx + (localY - clipped.y1) * dy) / (dx * dx + dy * dy), 0, 1) : 0;
+          const distance = Math.hypot(localX - (clipped.x1 + dx * amount), localY - (clipped.y1 + dy * amount));
           if (distance <= lineReach && (!closest || distance < closest.distance)) {
-            let world = worldPoints[index].clone().lerp(worldPoints[index + 1], amount);
+            const fullA = projectToScreenInFront(worldPoints[index], state);
+            const fullB = projectToScreenInFront(worldPoints[index + 1], state);
+            const worldAmount = fullA && fullB
+              ? amount
+              : (() => {
+                  // Perspective near-plane clip shifted one endpoint: interpolate along the visible world sub-segment.
+                  const near = state.camera instanceof THREE.PerspectiveCamera ? Math.max(state.camera.near, 1) : 0;
+                  state.camera.updateMatrixWorld();
+                  const dA = -worldPoints[index].clone().applyMatrix4(state.camera.matrixWorldInverse).z;
+                  const dB = -worldPoints[index + 1].clone().applyMatrix4(state.camera.matrixWorldInverse).z;
+                  const t0 = dA < near ? (near - dA) / (dB - dA) : 0;
+                  const t1 = dB < near ? 1 - (near - dB) / (dA - dB) : 1;
+                  return t0 + (t1 - t0) * amount;
+                })();
+            let world = worldPoints[index].clone().lerp(worldPoints[index + 1], clamp(worldAmount, 0, 1));
             if (startWorld) {
               const foot = perpendicularFootOnSegment(startWorld, worldPoints[index], worldPoints[index + 1]);
               if (foot) {
-                const footScreen = projectToScreen(foot.point, state);
-                if (Math.hypot(localX - footScreen.x, localY - footScreen.y) <= perpReach || shiftKey) {
+                const footScreen = projectToScreenInFront(foot.point, state);
+                if (footScreen && (Math.hypot(localX - footScreen.x, localY - footScreen.y) <= perpReach || shiftKey)) {
                   world = foot.point;
                 }
               }
@@ -5984,7 +6103,7 @@ export function WorkplaneViewport({
     const point = pivotReference(
       referencePoints(notesRef.current),
       { visible: notesVisibleRef.current, faceCentre },
-      (candidate) => projectToScreen(new THREE.Vector3(candidate.x, candidate.y, candidate.z), state),
+      (candidate) => projectToScreenInFront(new THREE.Vector3(candidate.x, candidate.y, candidate.z), state),
       { x: clientX - rect.left, y: clientY - rect.top },
       pointerReach(10),
     );
@@ -7112,7 +7231,7 @@ export function WorkplaneViewport({
     // stay away (Antigravity, round 31).
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
     if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape)) return;
-    setRulerDimensionEditing({ shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: formatMeasure(item.value, workspaceRef.current.accuracy), base: item.value });
+    setRulerDimensionEditing({ rulerId: item.rulerId, shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: formatMeasure(item.value, workspaceRef.current.accuracy), base: item.value });
   }, []);
 
   const commitRulerDimensionEdit = useCallback(() => {
@@ -7374,8 +7493,11 @@ export function WorkplaneViewport({
     const frame = selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
     if (!frame) return false;
     const rect = state.renderer.domElement.getBoundingClientRect();
-    const corners = selectionFrameCorners(frame).map((corner) => projectToScreen(corner, state));
-    return pointInsideOutline({ x: clientX - rect.left, y: clientY - rect.top }, corners, SELECTION_FRAME_MENU_MARGIN_PX);
+    const worldCorners = selectionFrameCorners(frame);
+    if (worldCorners.length < 3) return false;
+    const runs = projectPolylineToScreenRuns([...worldCorners, worldCorners[0]], state);
+    const corners = runs.flat();
+    return corners.length >= 3 && pointInsideOutline({ x: clientX - rect.left, y: clientY - rect.top }, corners, SELECTION_FRAME_MENU_MARGIN_PX);
   }, []);
   // The right-click menu offers a reference point in the middle of the flat face it lands on (#881), and
   // "Centre the view here" on the spot under the pointer, a body's surface or the workplane (Discussion #2198).
@@ -7591,14 +7713,14 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return null;
     aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-    const hit = state.raycaster.intersectObjects(state.shapeLayer.children, true).find((entry) => {
+    const hit = intersectShapeLayer(state).find((entry) => {
       // A note sits on a surface; an edge line near the pointer is not one (#193).
       if (!(entry.object instanceof THREE.Mesh)) return false;
       if (state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001) return false;
       const shapeId = entry.object.userData.shapeId;
       if (typeof shapeId !== "string") return false;
       const shape = shapesRef.current.find((candidate) => candidate.id === shapeId);
-      return shape ? !shape.hidden : false;
+      return shape ? !shape.hidden && !shape.previewOnly && !(shape.imagePlate && shape.locked) : false;
     });
     if (hit) {
       const shapeId = hit.object.userData.shapeId as string;
@@ -7673,7 +7795,7 @@ export function WorkplaneViewport({
     });
     const nearest = nearestReferenceOnScreen(
       spots,
-      (point) => projectToScreen(new THREE.Vector3(point.x, point.y, point.z), state),
+      (point) => projectToScreenInFront(new THREE.Vector3(point.x, point.y, point.z), state),
       { x: clientX - rect.left, y: clientY - rect.top },
       pointerReach(10),
     );
@@ -7704,7 +7826,7 @@ export function WorkplaneViewport({
     if (notesVisibleRef.current) referencePoints(notesRef.current).forEach((point) => spots.push({ x: point.x, y: point.y, z: point.z, shapeId: null }));
     const nearest = nearestReferenceOnScreen(
       spots,
-      (point) => projectToScreen(new THREE.Vector3(point.x, point.y, point.z), state),
+      (point) => projectToScreenInFront(new THREE.Vector3(point.x, point.y, point.z), state),
       { x: clientX - rect.left, y: clientY - rect.top },
       pointerReach(10),
     );
@@ -7784,7 +7906,8 @@ export function WorkplaneViewport({
       if (notesVisibleRef.current) referencePoints(notesRef.current).forEach((point) => corners.push(new THREE.Vector3(point.x, point.y, point.z)));
       let nearest: { point: THREE.Vector3; distance: number } | null = null;
       corners.forEach((corner) => {
-        const screen = projectToScreen(corner, state);
+        const screen = projectToScreenInFront(corner, state);
+        if (!screen) return;
         const distance = Math.hypot(screen.x - pointerX, screen.y - pointerY);
         if (distance <= CORNER_RULER_SNAP_PX && (!nearest || distance < nearest.distance)) nearest = { point: corner, distance };
       });
@@ -8054,11 +8177,17 @@ export function WorkplaneViewport({
   useEffect(() => {
     if (!rulerCoordinateEditing) return;
     const selected = new Set(selectedIds);
-    if (!rulerCoordinateEditing.shapeIds.every((id) => selected.has(id))) setRulerCoordinateEditing(null);
-  }, [rulerCoordinateEditing, selectedIds]);
+    if (!rulerCoordinateEditing.shapeIds.every((id) => selected.has(id)) || !cornerRulerModelRef.current.some((ruler) => ruler.id === rulerCoordinateEditing.rulerId)) {
+      setRulerCoordinateEditing(null);
+    }
+  }, [cornerRulerOverlay, rulerCoordinateEditing, selectedIds]);
 
   useEffect(() => {
-    if (rulerDimensionEditing && !shapes.some((shape) => shape.id === rulerDimensionEditing.shapeId && !shape.hidden)) {
+    if (
+      rulerDimensionEditing
+      && (!shapes.some((shape) => shape.id === rulerDimensionEditing.shapeId && !shape.hidden)
+        || !shapes.some((shape) => shape.id === rulerDimensionEditing.rulerId && !shape.hidden))
+    ) {
       setRulerDimensionEditing(null);
     }
     if (
@@ -8077,6 +8206,7 @@ export function WorkplaneViewport({
   }, [tapeLengthEditing, tapeModel.segments]);
 
   const removeCornerRuler = useCallback((id: string) => {
+    setRulerCoordinateEditing((edit) => (edit?.rulerId === id ? null : edit));
     storeCornerRulerModel(cornerRulerModelRef.current.filter((ruler) => ruler.id !== id));
   }, [storeCornerRulerModel]);
 
@@ -8214,6 +8344,7 @@ export function WorkplaneViewport({
 
   /** Der Griff ist immer direkt ziehbar, ohne eigenen Verschieben-Modus - wie bei einer Notiz-Nadel, nicht wie beim Massband (das mehrere Punkte je Strecke verwaltet und deshalb einen Modus braucht). Ein Klick ohne Zug dreht die Instanz um 90 Grad - wie in similar tools. */
   const handleCornerRulerHandlePointerDown = useCallback((event: ReactPointerEvent<SVGCircleElement>, id: string) => {
+    if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
     cornerRulerDragRef.current = { id, pointerId: event.pointerId, moved: false };
@@ -8407,13 +8538,14 @@ export function WorkplaneViewport({
   // them all (#524). When the app leaves the foreground nothing is down any more.
   useEffect(() => {
     const clearTouches = () => {
+      cancelLongPress();
       touchPointersRef.current.clear();
       cameraTouchRef.current = false;
       touchEmptyTapRef.current = null;
       slicerEmptyPressRef.current = null;
-      if (transformRef.current) {
-        cancelActiveDragRef.current();
-      }
+      rightPressRef.current = null;
+      tapePointDragRef.current = null;
+      cancelActiveDragRef.current();
       if (rulerDuplicateDragRef.current) {
         rulerDuplicateDragRef.current = null;
         setRulerDuplicatePreview(null);
@@ -8421,17 +8553,6 @@ export function WorkplaneViewport({
       noteDragRef.current = null;
       cornerRulerDragRef.current = null;
       cornerRulerArmDragRef.current = null;
-      if (moldDragRef.current || splitDragRef.current) {
-        moldDragRef.current = null;
-        if (splitDragRef.current) {
-          splitDragRef.current = null;
-          setSplitDragReadout(null);
-          setSplitHandleState(null);
-        }
-        const state = threeRef.current;
-        if (state) state.controls.enabled = true;
-        onInteractionActiveChange?.(false);
-      }
     };
     const onVisibility = () => {
       if (document.visibilityState !== "visible") clearTouches();
@@ -10458,6 +10579,18 @@ export function WorkplaneViewport({
     keepOpen: () => cameraBarMove.dragging || (!viewBars.measureBar && (tapeModeRef.current || protractorOpenRef.current || tapeToolsOpen || sectionViewOpen)),
   });
 
+  // Switch the view bar to two columns only when its real one-column height does not fit in the work area (Discussion #2645).
+  const viewBarLayoutKey = [
+    viewBars.measureBar ? "m" : "",
+    touchDevice ? "t" : "",
+    secondViewSupported ? "2" : "",
+    onNoteTool && onToggleNotes ? "n" : "",
+    workplaneButtonsShown ? "w" : "",
+    placementWorkplaneIsBase(placementWorkplane) ? "b" : "f",
+    ...[...viewBarHidden].sort(),
+  ].join(",");
+  useViewBarTwoColumns(cameraBarMove.panelRef, viewBars.viewBar && !cameraControlsCollapsed, viewBarLayoutKey);
+
   const syncSectionClippingState = useCallback((settings: SectionPlaneSettings) => {
     const state = threeRef.current;
     if (!state) return;
@@ -11152,7 +11285,9 @@ export function WorkplaneViewport({
                           onKeyDown={(e) => {
                             if (e.key === "Enter") e.currentTarget.blur();
                             if (e.key === "Escape") {
+                              e.preventDefault();
                               e.stopPropagation();
+                              markEscapeHandled(e.nativeEvent);
                               sectionOffsetCancelRef.current = true;
                               e.currentTarget.blur();
                             }
@@ -11247,7 +11382,7 @@ export function WorkplaneViewport({
                   sectionMeasureResult ? (
                     <div className="section-measure-readout" aria-live="polite">
                       <strong>{sectionMeasureResult.circle === "diameter" ? "Ø " : sectionMeasureResult.circle === "radius" ? "R " : ""}{formatMeasure(sectionMeasureResult.distance, workspace.accuracy)} {lengthDisplayUnit(workspace).label}</strong>
-                      <span>{sectionMeasureDeltas(sectionMeasureResult, sectionSettings.axis, workspace.accuracy)}</span>
+                      <span>{sectionMeasureDeltas(sectionMeasureResult, sectionSettings.axis, workspace.accuracy, Boolean(sectionSettings.frame))}</span>
                     </div>
                   ) : (
                     <span className="section-measure-help">{t("camera.sectionMeasureHelp")}</span>
@@ -11970,14 +12105,18 @@ export function WorkplaneViewport({
               style={{ "--overlay-x": `${rulerDimensionEditing.x}px`, "--overlay-y": `${rulerDimensionEditing.y}px` } as CSSProperties}
               value={rulerDimensionEditing.value}
               autoFocus
-              inputMode="decimal"
+              inputMode="text"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => setRulerDimensionEditing((edit) => edit && { ...edit, value: event.target.value })}
               onBlur={commitRulerDimensionEdit}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commitRulerDimensionEdit();
-                if (event.key === "Escape") cancelRulerDimensionEdit();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  cancelRulerDimensionEdit();
+                }
               }}
             />
           ) : null}
@@ -11987,14 +12126,18 @@ export function WorkplaneViewport({
               style={{ "--overlay-x": `${rulerDuplicateEditing.x}px`, "--overlay-y": `${rulerDuplicateEditing.y}px` } as CSSProperties}
               value={rulerDuplicateEditing.value}
               autoFocus
-              inputMode="decimal"
+              inputMode="text"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => setRulerDuplicateEditing((edit) => edit && { ...edit, value: event.target.value })}
               onBlur={commitRulerDuplicateEdit}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commitRulerDuplicateEdit();
-                if (event.key === "Escape") cancelRulerDuplicateEdit();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  cancelRulerDuplicateEdit();
+                }
               }}
             />
           ) : null}
@@ -12004,14 +12147,18 @@ export function WorkplaneViewport({
               style={{ "--overlay-x": `${rulerCoordinateEditing.x}px`, "--overlay-y": `${rulerCoordinateEditing.y}px` } as CSSProperties}
               value={rulerCoordinateEditing.value}
               autoFocus
-              inputMode="decimal"
+              inputMode="text"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => setRulerCoordinateEditing((edit) => edit && { ...edit, value: event.target.value })}
               onBlur={commitRulerCoordinateEdit}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commitRulerCoordinateEdit();
-                if (event.key === "Escape") cancelRulerCoordinateEdit();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  cancelRulerCoordinateEdit();
+                }
               }}
             />
           ) : null}
@@ -12405,8 +12552,8 @@ function resolvePivotDragPoint(state: ThreeState, clientX: number, clientY: numb
     if (feature?.kind === "vertex") return feature.point;
     if (feature?.kind === "edge") {
       const middle = feature.start.clone().lerp(feature.end, 0.5);
-      const screen = projectToScreen(middle, state);
-      return Math.hypot(screen.x - pointerX, screen.y - pointerY) <= PLACEMENT_VERTEX_SNAP_PX ? middle : feature.point;
+      const screen = projectToScreenInFront(middle, state);
+      return screen && Math.hypot(screen.x - pointerX, screen.y - pointerY) <= PLACEMENT_VERTEX_SNAP_PX ? middle : feature.point;
     }
     return hit.point.clone();
   }
@@ -12416,7 +12563,7 @@ function resolvePivotDragPoint(state: ThreeState, clientX: number, clientY: numb
   return state.raycaster.ray.intersectPlane(plane, new THREE.Vector3());
 }
 
-function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clientY: number) {
+export function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clientY: number) {
   const mesh = cadFacePickLayerMesh(state, pick);
   const rect = state.renderer.domElement.getBoundingClientRect();
   state.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -12429,13 +12576,27 @@ function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clie
   const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
   const firstHitOnly = raycaster.firstHitOnly;
   if (state.sectionPlane) raycaster.firstHitOnly = false;
+  const shapes = shownShapes(state);
   try {
     const hit = raycaster.intersectObject(mesh, false).find((entry) => !cut(entry.point));
     if (!hit || hit.faceIndex === undefined || hit.faceIndex === null) return null;
     // The body's own display mesh lies on the same surface and is left out of the test, which also spares a heavy body the brute-force pass.
     const blocker = raycaster
       .intersectObjects(state.shapeLayer.children.filter((child) => child.userData.shapeId !== pick.shapeId), true)
-      .find((entry) => !cut(entry.point) && entry.object instanceof THREE.Mesh && typeof entry.object.userData.shapeId === "string" && entry.object.userData.shapeId !== pick.shapeId);
+      .find((entry) => {
+        if (cut(entry.point) || !(entry.object instanceof THREE.Mesh)) return false;
+        if (!meshWritesDepth(entry.object.material)) return false;
+        const shapeId = entry.object.userData.shapeId;
+        if (typeof shapeId !== "string" || shapeId === pick.shapeId) return false;
+        const shape = shapes.find((candidate) => candidate.id === shapeId);
+        if (shape && (shape.previewOnly || (shape.imagePlate && shape.locked))) return false;
+        let cur: THREE.Object3D | null = entry.object;
+        while (cur) {
+          if (!cur.visible) return false;
+          cur = cur.parent;
+        }
+        return true;
+      });
     if (blocker && blocker.distance < hit.distance - 1e-3) return null;
     const faceId = pick.triangleFaces[hit.faceIndex];
     return faceId === undefined || faceId < 0 ? null : faceId;
@@ -12503,8 +12664,12 @@ function signedLengthText(distanceMm: number, workspace: WorkspaceSettings) {
   return `${sign}${amount} ${lengthDisplayUnit(workspace).label}`;
 }
 
+const splitPickViewport = new THREE.Vector2();
+
 function pickSplitPlaneHandle(state: ThreeState, clientX: number, clientY: number) {
   if (!state.splitLayer.visible) return false;
+  state.renderer.getSize(splitPickViewport);
+  updateSplitPlaneArrowScale(state.splitLayer, state.camera, splitPickViewport.y);
   pointerRayFor(state, clientX, clientY);
   state.raycaster.layers.set(RENDER_LAYER_PREVIEWS);
   return state.raycaster.intersectObjects(state.splitLayer.children, true).some((hit) => hit.object.userData.splitPlaneHandle === true);

@@ -43,7 +43,7 @@ Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y constru
 - **Construir como ya sabes** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
 - **Acabar las aristas** – achaflana o redondea cualquier arista, hazla cóncava y cámbiala o quítala más tarde. La geometría sigue siendo exacta.
 - **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente o intersécalo.
-- **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan o se cierran, bisagras que se imprimen ya montadas, engranajes y poleas GT2, y una comprobación de holguras antes de imprimir.
+- **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan o se cierran, bisagras que se imprimen ya montadas, engranajes (incluidos tornillos sin fin y coronas sin fin acanaladas), poleas GT2, de garganta en V y para cuerda (con anillos de empuje o alojamientos para rodamiento de bolas opcionales), y una comprobación de holguras antes de imprimir.
 - **Ayudas ya preparadas** – más de cien formas y herramientas: cajas y bases Gridfinity, placas Raspberry Pi y recortes para conectores, ventiladores, muelles, jarrones, patrones de orificios y texturas de superficie, moldes, cortadores de galletas, figuras flexi, rótulos con nombre.
 - **Imprimir bien** – más de 230 placas de impresión, varias placas por diseño, voladizos marcados, una comprobación de impresión que encuentra paredes finas y piezas flotantes, nervios de soporte y pintura en color para impresiones multicolor.
 - **Archivos de entrada y de salida** – importa STL, OBJ, 3MF, STEP, SVG y DXF, y convierte una malla descargada en un cuerpo exacto. Exporta STL, 3MF y OBJ con colores, STEP, SVG, DXF y un dibujo a escala 1:1 en PDF.
@@ -195,7 +195,7 @@ La imagen ejecuta `node apps/web/server.js` en modo de producción, así que el 
 
 Para guardar todos los diseños en esa carpeta y ninguno en el navegador, hay una guía completa en inglés y alemán, con su propio archivo compose y un script de actualización que comprueba la configuración, hace una copia de seguridad de la carpeta y deshace una actualización fallida: [docs/docker](docs/docker/README.md), escrita por Jürgen Keller. Con `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"`, todo lo que crea un diseño va a la carpeta del servidor: la tarjeta «Crear nuevo diseño 3D», abrir o importar un archivo, restaurar una copia de seguridad (con sus carpetas), duplicar y un estado sacado del historial; y «Nueva carpeta», en la página de inicio, crea una carpeta en el servidor.
 
-Para elegir el tema de colores que se ve en la primera visita, pon `LAYERLING_DEFAULT_THEME` a `system`, `light`, `dark` o `graphite` (de la misma forma, en `compose.yml` o en el entorno de `npm run start`). Quien ya haya abierto layerling antes conserva el tema que tiene su navegador, y cualquiera puede seguir cambiándolo con el selector de tema. Sin el ajuste, el tema sigue al del sistema. Una copia servida como archivos sin más no tiene servidor que lo lea, así que ahí no se aplica.
+Para elegir el tema de colores que se ve en la primera visita, pon `LAYERLING_DEFAULT_THEME` a `system`, `light`, `dark`, `graphite` o `silver` (de la misma forma, en `compose.yml` o en el entorno de `npm run start`). Quien ya haya abierto layerling antes conserva el tema que tiene su navegador, y cualquiera puede seguir cambiándolo con el selector de tema. Sin el ajuste, el tema sigue al del sistema. Una copia servida como archivos sin más no tiene servidor que lo lea, así que ahí no se aplica.
 
 Para una clase o un taller con niños, `LAYERLING_SIMPLE_MODE` arranca layerling en su modo sencillo: la cinta se queda con las herramientas que usa un taller, la biblioteca de formas con una lista corta, los botones se hacen más grandes y la página de inicio muestra los diseños y nada de novedades, ni texto de bienvenida, ni enlaces que salgan de layerling. `true` es el punto de partida para quien no haya elegido (los ajustes tienen un interruptor, y para salir del modo hay que mantener pulsado un botón dos segundos); `always` vale para todos y quita el interruptor. Un enlace que termina en `?mode=simple` lo activa en el dispositivo que lo abre, y `?mode=full` lo vuelve a desactivar. Se configura igual que los demás, y una copia servida como archivos sin más no tiene servidor que lo lea (el enlace y el ajuste siguen funcionando ahí).
 
@@ -250,13 +250,9 @@ carpeta compartida para diseños `.lyl`. `npm run start` sirve lo que hizo `npm 
 LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 ```
 
-La página de inicio muestra entonces, junto a los diseños de tu navegador, una carpeta llamada **En el servidor**. Ábrela y
-estarás en esa carpeta: **Nuevo diseño** crea uno ahí mismo, **Nueva carpeta** crea una subcarpeta y una ruta bajo el
-título dice dónde estás. Una tarjeta `..` lleva hacia fuera, y **Volver a los diseños de este navegador**, a la izquierda de los botones, vuelve a los diseños de este navegador. Los diseños se mueven arrastrándolos a una carpeta, a esa tarjeta o a un tramo de la
-ruta, o con **Mover a…** en su menú. Un diseño de tu navegador pasa al servidor del mismo modo: arrastra su
-tarjeta a la carpeta del servidor.
+La página de inicio muestra entonces los diseños en dos pestañas: **Servidor** para la carpeta compartida y **Navegador** para los diseños de este navegador. Con la pestaña Servidor abierta, **Crear nuevo diseño 3D** empieza un diseño en la carpeta del servidor en la que estás, **Nueva carpeta** crea una subcarpeta y una ruta bajo las pestañas dice dónde estás y lleva de vuelta hacia fuera. Los diseños se mueven arrastrándolos sobre una carpeta o sobre un tramo de la ruta, o con **Mover a…** en su menú. Un diseño de tu navegador pasa al servidor arrastrando su tarjeta sobre la pestaña Servidor, o con **Pasar al servidor** en su menú; una carpeta pasa del mismo modo, con todo lo que contiene, y sigue siendo una carpeta en el servidor. El camino de vuelta es **Poner en este navegador** en el menú de un diseño del servidor, o arrastrar su tarjeta sobre la pestaña Navegador: el diseño pasa entonces a vivir solo en este navegador y sale de la carpeta del servidor, también para los demás.
 
-Dos botones de la página de inicio ahorran el trabajo de mover los diseños de uno en uno: **Pasar todos al servidor** mueve de una vez todos los diseños de este navegador a la carpeta del servidor, y la casilla **Diseños nuevos en el servidor** hace que cada diseño nuevo empiece en la carpeta del servidor, para que se guarde allí desde el primer cambio. Un diseño cuyo nombre ya está ocupado en el servidor se queda en el navegador.
+Dos botones de la página de inicio ahorran el trabajo de mover los diseños de uno en uno: **Pasar todos al servidor** mueve de una vez todos los diseños de este navegador a la carpeta del servidor, en las mismas carpetas, y la casilla **Diseños nuevos en el servidor** hace que cada diseño nuevo empiece en la carpeta del servidor, para que se guarde allí desde el primer cambio. Un diseño cuyo nombre ya está ocupado en el servidor se queda en el navegador.
 
 El cuadro de búsqueda de arriba busca en toda la carpeta del servidor, no solo en la que estás. Cada resultado dice
 qué carpeta lo contiene, y esa carpeta es un botón: un clic y estás allí, con la búsqueda borrada. Las carpetas
@@ -267,6 +263,8 @@ coincidencias te esperan allí.
 con un nombre libre, imagen incluida: no se vuelve a empaquetar nada, así que la copia lleva exactamente la geometría del original. En
 tu navegador, la copia se convierte en un diseño propio, con las mismas formas, el mismo historial y su propia miniatura,
 y no pertenece a nadie en el servidor.
+
+**Abrir una copia**, en el mismo menú, hace lo mismo y abre la copia enseguida, para probar algo: el original queda como estaba, hagas lo que hagas en la copia.
 
 Un diseño que vive en el servidor se guarda allí solo, cinco segundos después del último cambio y cuando sales del
 editor. Las miniaturas van junto a los archivos, en `.thumbnails`, igual que las descripciones de los diseños. Los diseños que solo están en tu navegador se quedan ahí, sin tocar.
@@ -325,6 +323,7 @@ Para clases, talleres y espacios *maker*, las opciones anteriores se combinan en
 - **Prácticas guiadas y diseños de partida:** Deja un archivo `.lyl` a medio hacer —con **Notas** fijadas en el plano de trabajo o en los cuerpos y **Adjuntos** con la ficha de trabajo (`.md`, `.txt`, imágenes o PDF)— en una carpeta compartida para que el alumnado elija **Abrir una copia**, o reparte directamente el archivo `.lyl`.
 - **Carpetas por estudiante y acceso docente:** En una red local de aula de confianza, las subcarpetas por grupo o estudiante permiten al docente abrir cualquier diseño desde la página de inicio. Para inicio de sesión individual, coloca delante de layerling un proxy inverso con autenticación (autenticación básica HTTP o el SSO del centro, como Authelia, oauth2-proxy o Cloudflare Access) y define `LAYERLING_USER_HEADER`: cada estudiante ve solo su propia carpeta `.users/<usuario>/`, mientras que el profesorado puede revisarla, dejar en ella archivos iniciales o abrir cualquier `.users/<usuario>/*.lyl` en el servidor. No incluye códigos de clase integrados, cuentas de estudiante dentro del propio layerling ni listas de seguimiento de tutoriales tipo LMS.
 - **Acceso para docentes:** Pon en `LAYERLING_TEACHERS` los nombres de inicio de sesión de los docentes, separados por comas (por ejemplo `LAYERLING_TEACHERS=profe@escuela.es`). Su pestaña del servidor muestra entonces una carpeta **Alumnos** con las carpetas de todos los alumnos, solo lectura: al abrir el diseño de un alumno se crea una copia en la carpeta propia del docente, y el archivo del alumno queda como está.
+- **Una herramienta de clase alrededor de layerling:** Una página que enmarque tu copia en un `<iframe>` puede abrir un diseño del usuario con sesión iniciada y enterarse cuando se guarda uno, si indicas su origen en `LAYERLING_EMBED_HOST_ORIGINS` (por ejemplo `LAYERLING_EMBED_HOST_ORIGINS=https://clase.example.org`, varios separados por comas). Si está vacío queda desactivado; consulta [`docs/EMBEDDING.md`](docs/EMBEDDING.md).
 
 ## Desarrollar layerling
 
@@ -404,7 +403,7 @@ servidor la active con un token de acceso ([mira más abajo](#conectar-un-client
    `node scripts/layerling-mcp-server.mjs`.
 
 Las herramientas principales son `layerling_list_editors`, `layerling_read_scene`, `layerling_list_objects`,
-`layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
+`layerling_shape_settings`, `layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
 `layerling_hollow_object`, `layerling_make_lid`, `layerling_make_mold`, `layerling_offset_object`, `layerling_cut_out`, `layerling_punch`, `layerling_array_objects`, `layerling_set_section_view` y `layerling_capture_image`.
 
 ### Claude Code

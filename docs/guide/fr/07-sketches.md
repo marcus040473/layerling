@@ -31,7 +31,7 @@ Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 > Chaque point que vous cliquez tombe sur la grille réglée sous {{ui:inspector.snapGrid}}. Avec [[Shift]] maintenue, le pas de 15° passe en premier : la longueur avance toujours par pas de grille, mais l'extrémité peut tomber entre les lignes de la grille.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Cliquez les deux extrémités de l'arc.
 Cliquez un troisième point par lequel passe l'arc.
 => Jusqu'à ce troisième clic, un aperçu suit le pointeur, et le message indique le rayon.
@@ -40,7 +40,7 @@ Cliquez un troisième point par lequel passe l'arc.
 > Une fois tracé, l'arc est une géométrie ordinaire faite de points et de courbes : déplacez-le, coupez-le ou effacez-le comme toute autre ligne.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Cliquez un point et faites glisser dans la direction où la ligne doit continuer, comme avec l'outil plume d'Illustrator ou d'Inkscape.
 => Plus vous tirez loin, plus elle se courbe.
 => Le tronçon vers le nouveau point se courbe pendant que vous tirez, vous voyez donc ce que vous obtenez.
@@ -48,10 +48,10 @@ Cliquez un point et faites glisser dans la direction où la ligne doit continuer
 > Vous venez de Tinkercad et souhaitez simplement cliquer des points ? Prenez le {{ui:sketch.smooth}}.
 > Le premier tronçon ne se courbe à son départ que si vous tirez aussi au premier point. Simplement cliquée, la ligne en part droite ; pour la courber plus tard, sélectionnez le point avec {{ui:sketch.select}} et tirez sur sa poignée.
 > Un point que vous cliquez seulement ne tire rien : entre deux points cliqués, la ligne reste droite, comme dans Tinkercad. Ses poignées restent affichées, vous pouvez donc la courber plus tard.
-> Avec {{ui:sketch.bezierSplit}} activé dans le groupe de dessin, les nouveaux points Bézier tirés reçoivent d'emblée des poignées séparées : pendant le glisser, les deux poignées sortent encore symétriquement, puis chaque côté se règle indépendamment, et layerling retient le commutateur.
+> Avec {{ui:sketch.bezierSplit}} ([[8]]) activé dans le groupe de dessin, les nouveaux points Bézier tirés reçoivent d'emblée des poignées séparées : pendant le glisser, les deux poignées sortent encore symétriquement, puis chaque côté se règle indépendamment, et layerling retient le commutateur.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Cliquez des points l'un après l'autre.
 => Il trace un chemin fluide à travers les points sur lesquels vous cliquez.
 > Aux deux extrémités d'une ligne ouverte, la courbe file droit vers le point suivant, si bien que le premier et le dernier tronçon se courbent moins que les autres. Pour en courber un davantage, sélectionnez son point d'extrémité avec {{ui:sketch.select}} et tirez sur sa poignée. Dans un contour fermé, tous les points se courbent de la même façon.
@@ -74,7 +74,7 @@ Commencez ou finissez un trait sur une extrémité ouverte pour prolonger cette 
 > Le trait ne suit pas la grille, afin de suivre votre main. Un point que vous faites glisser ensuite s'y accroche en revanche, sauf si {{ui:inspector.snapGrid}} est désactivé.
 :::
 
-> Les chiffres choisissent un outil tant qu'aucune ligne n'est en cours ; pendant une ligne, ils sont sa longueur (voir ci-dessous). Avec {{ui:sketch.select}} et des lignes ou des points sélectionnés, les mêmes touches les modifient à la place : [[1]] rend les lignes droites et les points anguleux, [[2]] transforme les lignes en courbes et [[3]] rend les points lisses. Sans sélection, elles choisissent l'outil comme avant.
+> Tant qu'aucune ligne n'est en cours, [[1]] à [[5]] choisissent un outil de dessin et [[6]] à [[8]] activent ou désactivent {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} ; pendant qu'une ligne est en cours, les chiffres saisissent sa longueur (voir ci-dessous). Avec {{ui:sketch.select}} et des lignes ou des points sélectionnés, [[1]] à [[3]] les modifient à la place : [[1]] rend les lignes droites et les points anguleux, [[2]] transforme les lignes en courbes et [[3]] rend les points lisses. Sans sélection, elles choisissent l'outil comme avant.
 
 > Pendant qu'une ligne, une courbe ou un arc est en cours, les touches fléchées déplacent le point suivant d'un pas de grille ([[Shift]] pour un pas plus grand, [[Alt]] pour un pas fin), en affichant la ligne d'aperçu avec sa longueur et son angle habituels ; [[Enter]] place le point à cet endroit, et bouger de nouveau la souris redonne la main au pointeur.
 
@@ -142,7 +142,7 @@ Cliquez sur {{ui:sketch.lockOutline}} dans la barre pour verrouiller le contour 
 Pour le libérer, cliquez sur le cadenas dans son coin tant qu'il est sélectionné, ou cliquez sur {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Cliquez sur une section pour ajouter un point.
 Avec {{ui:sketch.select}}, un double-clic sur une ligne y ajoute aussi un point.
 Cliquez sur un point pour le supprimer.
@@ -201,8 +201,8 @@ Sans sélection, double-cliquez sur un endroit vide pour le faire glisser au mil
 ::: Dimensions
 Cliquez sur une ligne ou un point.
 => L'esquisse affiche la longueur de la ligne, ou pour un point, les longueurs des lignes qui s'y rejoignent.
-{{ui:sketch.showMeasurements}} sur la barre d'outils d'esquisse masque et affiche ces dimensions lorsqu'elles gênent, par exemple lors du façonnage de courbes. Lorsque le pointeur est posé sur un point, une petite étiquette à côté indique le X et le Y du point, en mm depuis l'origine de l'esquisse, et le suit pendant que vous le faites glisser ; le bouton masque aussi cette étiquette.
-Le {{ui:camera.tapeTools}} sur la barre d'outils d'esquisse mesure la distance entre deux points ; il continue de fonctionner avec les dimensions masquées.
+{{ui:sketch.showMeasurements}} dans la barre de vue à gauche masque et affiche ces dimensions lorsqu'elles gênent, par exemple lors du façonnage de courbes. Lorsque le pointeur est posé sur un point, une petite étiquette à côté indique le X et le Y du point, en mm depuis l'origine de l'esquisse, et le suit pendant que vous le faites glisser ; le bouton masque aussi cette étiquette.
+Le {{ui:camera.tapeTools}} dans la barre de vue à gauche mesure la distance entre deux points ; il continue de fonctionner avec les dimensions masquées.
 :::
 
 ![Un contour en forme de L. Au point d'angle sélectionné, en haut à gauche, les longueurs des deux lignes sont affichées en millimètres et l'angle entre elles en degrés.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Un point verrouillé reste où il est, et une valeur saisie en tient compte : un
 
 Déplacer un point change trois angles : au point lui-même et aux deux coins voisins aux extrémités de ses lignes. Ainsi, layerling montre également ces deux éléments, et chacun peut être cliqué et saisi. De cette façon, vous réglez, par exemple, le coin inférieur gauche à 75,5° tandis que le point supérieur gauche, qui se déplace pour lui, est sélectionné. Ici aussi, vous pouvez calculer, par ex. "90-14,5".
 
-Un coin ne montre aucun angle à l'endroit où une courbe le rencontre, ni à l'endroit où plus de deux lignes se rencontrent. Le bouton {{ui:sketch.showMeasurements}} sur la barre d'outils d'esquisse masque l'angle ainsi que les longueurs.
+Un coin ne montre aucun angle à l'endroit où une courbe le rencontre, ni à l'endroit où plus de deux lignes se rencontrent. Le bouton {{ui:sketch.showMeasurements}} dans la barre de vue à gauche masque l'angle ainsi que les longueurs.
 
 ## Arrondir ou chanfreiner les coins
 
@@ -259,12 +259,12 @@ Sélectionnez des points et des lignes (clic, [[Maj]] et clic, ou un cadre tiré
 
 Une ligne de construction vous aide à placer des points sans faire partie du corps. Il est dessiné en pointillés et ne compte jamais comme contour : vous pouvez le tirer aussi loin que vous le souhaitez au-delà de la forme et le corps ne grandit pas.
 
-- Allumez {{ui:sketch.construction}} dans le groupe {{ui:sketch.group.draw}}. Les nouvelles lignes, celles tapées par mesure également, sont alors des lignes de construction. Le bouton revient aux lignes normales.
+- Allumez {{ui:sketch.construction}} ([[6]]) dans le groupe {{ui:sketch.group.draw}}. Les nouvelles lignes, celles tapées par mesure également, sont alors des lignes de construction. Le bouton revient aux lignes normales.
 - Une ligne que vous avez tracée devient déjà une ligne de construction lorsque vous cliquez dessus et choisissez {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} en fait à nouveau une ligne normale. Cela fonctionne aussi pour plusieurs lignes sélectionnées ou toute une forme sélectionnée (tracez un cadre ou appuyez sur [[Ctrl]]+[[A]]) : un clic convertit toutes les lignes sélectionnées en une seule étape.
 - Les nouveaux points s'accrochent à l'endroit où une ligne de construction croise une autre ligne, un anneau bleu l'indique, ainsi qu'aux extrémités de la ligne de construction. C'est ainsi qu'on pose un coin sur un milieu, à distance fixe d'un bord ou sur un croisement, sans calculer.
 - Les nouveaux points s'accrochent aussi au milieu de chaque ligne droite de l'esquisse, au centre de chaque cercle et coin arrondi, ainsi qu'aux milieux des côtés d'un corps affiché en dessous. Un point en cours de déplacement ignore le milieu de ses propres lignes.
 - Une sélection que vous faites glisser s'accroche par son milieu et par ses propres points : ils se posent sur les extrémités, coins et milieux des autres lignes, sur les centres de cercles et d'autres contours fermés, aux croisements de lignes de construction et sur les coins d'un corps en dessous ; un anneau bleu indique l'endroit. Une forme portée ou glissée depuis {{ui:sketch.addShape}} se pose aussi par son milieu sur ces points. Maintenez [[Alt]] pour vous en tenir uniquement à la grille.
-- {{ui:sketch.fromMiddle}} dans le groupe {{ui:sketch.group.draw}} trace une ligne depuis son milieu : cliquez d'abord le milieu, puis l'extrémité, et la ligne s'étend de la même longueur de l'autre côté. Le milieu devient un point à part. Cliquez de nouveau sur le bouton pour tracer des lignes normales.
+- {{ui:sketch.fromMiddle}} ([[7]]) dans le groupe {{ui:sketch.group.draw}} trace une ligne depuis son milieu : cliquez d'abord le milieu, puis l'extrémité, et la ligne s'étend de la même longueur de l'autre côté. Le milieu devient un point à part. Cliquez de nouveau sur le bouton pour tracer des lignes normales.
 - Une ligne de construction ne coupe pas le contour là où elle le traverse. Lorsqu'il tourne, il peut également se trouver à droite de l'axe.
 
 ## En faire un corps
@@ -379,9 +379,11 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |
 | [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux |
-| chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
+| chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
+| [[1]] à [[5]] | hors dessin : choisir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}} ; avec {{ui:sketch.select}} et une sélection, [[1]]–[[3]] passent en droit/angle, courbe ou lisse |
+| [[6]], [[7]], [[8]] | hors dessin : activer ou désactiver {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} |
 | [[R]] | faire pivoter l'esquisse fermée de 45° |
-| [[Ctrl]]+[[L]] | verrouiller ou déverrouiller l'image du modèle |
+| [[Ctrl]]+[[L]] | verrouiller ou déverrouiller le contour sélectionné, ou l'image du modèle |
 | [[N]] | poser une note : le clic suivant la place sur l'esquisse |
 | [[Shift]]+[[N]] | afficher ou masquer les notes |
 

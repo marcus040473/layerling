@@ -734,7 +734,7 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
             for (let k = 0; k + 1 < run.length; k += 1) emit(run[k], run[k + 1], pt.id, nx, ny, nz, parent);
             run = null;
           }
-        } else if (collinear(l1, l2, pt.id)) run = [start, l1 === start ? l2 : l1, pt.id];
+        } else if ((l1 === start || l2 === start) && collinear(l1, l2, pt.id)) run = [start, l1 === start ? l2 : l1, pt.id];
         else emit(l1, l2, pt.id, nx, ny, nz, parent);
       }
       if (first) l1 = pt.id;
@@ -1558,6 +1558,8 @@ export function mergeFlatPoints(vertices: ArrayLike<number>, indices: Uint32Arra
           ringList.push(x);
         }
       }
+      // An open-mesh boundary vertex has more ring neighbours than incident triangles: never collapse it inward.
+      if (ringList.length !== kept) continue;
       // On a crease the point may only go along it, to one of its two neighbours on the line.
       candidates.length = 0;
       if (planeCount === 2) {
@@ -1840,9 +1842,21 @@ export function creaseSides(base: { vertices: Float64Array; indices: Uint32Array
   }
   const limit = Math.cos((creaseAngle * Math.PI) / 180);
   const I = mesh.indices;
-  const sums = new Map<number, number[]>();
+  const n = mesh.vertices.length / 3;
+  // Pre-filter sharp vertices (matching creaseMoves) so smooth interior vertices never allocate Map entries.
+  const first = new Int32Array(n).fill(-1);
+  const sharp = new Uint8Array(n);
   for (let t = 0; t < I.length; t += 1) {
     const i = I[t], P = mesh.parents[(t - (t % 3)) / 3];
+    const F = first[i];
+    if (F < 0) first[i] = P;
+    else if (!sharp[i] && fn[P * 3] * fn[F * 3] + fn[P * 3 + 1] * fn[F * 3 + 1] + fn[P * 3 + 2] * fn[F * 3 + 2] < limit) sharp[i] = 1;
+  }
+  const sums = new Map<number, number[]>();
+  for (let t = 0; t < I.length; t += 1) {
+    const i = I[t];
+    if (!sharp[i]) continue;
+    const P = mesh.parents[(t - (t % 3)) / 3];
     let list = sums.get(i);
     if (!list) sums.set(i, (list = []));
     let k = 0;

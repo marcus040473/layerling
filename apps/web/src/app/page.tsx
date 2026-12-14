@@ -8,7 +8,8 @@ import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey,
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { AppFooter } from "@/components/AppFooter";
@@ -111,6 +112,7 @@ import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACK
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
+import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
 import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { removeDesignStorage } from "@/lib/designStorageCleanup";
@@ -1436,12 +1438,16 @@ export default function Home() {
   // The backup folder (Chrome and Edge): with one the page may write to, all designs are backed up by themselves.
   const [backupFolder, setBackupFolder] = useState<BackupFolderState>(null);
   useEffect(() => {
+    let alive = true;
+    let seq = 0;
     let folderName: string | null | undefined;
     const read = (event?: Event) => {
+      const current = ++seq;
       // Told by the folder choice itself: a folder of the same name elsewhere is another folder all the same.
       const folderChanged = (event as CustomEvent<{ folderChanged?: boolean } | null> | undefined)?.detail?.folderChanged === true;
       void backupFolderState()
         .then((state) => {
+          if (!alive || current !== seq) return;
           setBackupFolder(state);
           // A folder chosen or forgotten in the editor's settings starts without a last backup: the next one is due
           // at once, not an hour after the last try into the old folder.
@@ -1455,7 +1461,10 @@ export default function Home() {
           folderName = name;
           setLastFolderBackup(readLastFolderBackup());
         })
-        .catch(() => setBackupFolder(null));
+        .catch(() => {
+          if (!alive || current !== seq) return;
+          setBackupFolder(null);
+        });
     };
     // Another tab wrote a backup, or chose another folder: this one follows.
     const otherTab = (event: StorageEvent) => {
@@ -1470,6 +1479,8 @@ export default function Home() {
     window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
     window.addEventListener("storage", otherTab);
     return () => {
+      alive = false;
+      seq += 1;
       window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
       window.removeEventListener("storage", otherTab);
     };
@@ -1493,6 +1504,29 @@ export default function Home() {
   const [sharedSearch, setSharedSearch] = useState<SharedSearchResult | null>(null);
   const [sharedSearchLoading, setSharedSearchLoading] = useState(false);
   const [openingSharedKey, setOpeningSharedKey] = useState<string | null>(null);
+  const openingSharedRef = useRef(false);
+  // An app that frames layerling (Discussion #2144). The link lives here, not in the editor, so that it is there from
+  // the start page on: an app may ask to open a design before any editor was shown (Discussion #2536).
+  const embedHostLinkRef = useRef<EmbedHostLink | null>(null);
+  const [embedHost, setEmbedHost] = useState<EmbedHost | null>(null);
+  const openForEmbedHostRef = useRef<(request: EmbedHostOpenRequest) => void>(() => undefined);
+  useEffect(() => {
+    const link = createEmbedHostLink(window, setEmbedHost, {
+      // Asked only when framed: a page in its own tab never makes this request.
+      allowedOrigins: () => fetchEmbedHostOrigins(SHARED_PROJECTS_ENDPOINT),
+      onOpen: (request) => openForEmbedHostRef.current(request),
+    });
+    embedHostLinkRef.current = link;
+    return () => {
+      link?.dispose();
+      embedHostLinkRef.current = null;
+    };
+  }, []);
+  const sendToEmbedHost = useCallback(async (fileName: string, blob: Blob) => {
+    const link = embedHostLinkRef.current;
+    if (!link) throw new Error("No app to send to");
+    await link.send(fileName, blob);
+  }, []);
   // Hochgezaehlt, wenn sich am Server etwas geaendert hat: Eine Trefferliste
   // muss dann neu gefragt werden, sie haengt an keinem Ordner.
   const [sharedSearchNonce, setSharedSearchNonce] = useState(0);
@@ -1552,6 +1586,8 @@ export default function Home() {
   /** The newest list, for work that resumes after waiting on a save. */
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
+  const viewRef = useRef(view);
+  viewRef.current = view;
   /**
    * A step against a design's server file, run after the one still on its way (save, rename): each reads the file name
    * and revision the step before it left, so an autosave during a rename does not post to the old name, and a rename
@@ -2169,10 +2205,14 @@ export default function Home() {
 
     const elapsed = Date.now() - editorLoadingStartedAtRef.current;
     const remaining = Math.max(0, EDITOR_SKELETON_MIN_DURATION_MS - elapsed);
+    let rafId: number | null = null;
     const timer = window.setTimeout(() => {
-      window.requestAnimationFrame(() => setEditorLoading(false));
+      rafId = window.requestAnimationFrame(() => setEditorLoading(false));
     }, remaining);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, [activeProjectId, editorLoading, projectShapesById, projects, view]);
 
   const visibleProjects = useMemo(() => {
@@ -2710,7 +2750,11 @@ export default function Home() {
     });
   }, [mounted]);
 
-  const openSharedProject = useCallback(async (sharedProject: SharedProject) => {
+  const openSharedProject = useCallback(async (sharedProject: SharedProject, heldByCaller = false) => {
+    if (!heldByCaller) {
+      if (openingSharedRef.current) return;
+      openingSharedRef.current = true;
+    }
     const key = sharedProjectKey(sharedProject);
     setOpeningSharedKey(key);
     setDashboardNotice(t("notice.openingShared", { name: sharedProject.name }));
@@ -2737,8 +2781,39 @@ export default function Home() {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.openSharedFailed"));
     } finally {
       setOpeningSharedKey(null);
+      if (!heldByCaller) openingSharedRef.current = false;
     }
   }, [openLylProjectFromFile]);
+
+  /**
+   * A design an app that frames layerling asks for (`layerling:open`, Discussion #2536). It goes the way of a click on
+   * its card in the server tab: the folder is listed, so the server decides what this user may read, the editor is
+   * left for the start page first, and a student's design opens as the teacher's read-only copy.
+   */
+  openForEmbedHostRef.current = (request) => {
+    if (openingSharedRef.current) return;
+    openingSharedRef.current = true;
+    void (async () => {
+      try {
+        const query = request.folder ? `?path=${encodeURIComponent(request.folder)}` : "";
+        const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store" });
+        const payload = await response.json().catch(() => ({})) as { projects?: SharedProject[]; error?: string };
+        const found = response.ok && Array.isArray(payload.projects)
+          ? payload.projects.find((candidate) => candidate.fileName === request.fileName)
+          : undefined;
+        if (!found) {
+          setDashboardNotice(payload.error ? localizedError(payload.error) : t("notice.openSharedFailed"));
+          return;
+        }
+        if (viewRef.current === "editor") openDashboard();
+        await openSharedProject({ ...found, path: found.path ?? request.folder }, true);
+      } catch {
+        setDashboardNotice(t("notice.openSharedFailed"));
+      } finally {
+        openingSharedRef.current = false;
+      }
+    })();
+  };
 
   /**
    * A design that is gone has nothing left unsaved: a save of it that failed would otherwise keep the browser asking
@@ -3102,6 +3177,8 @@ export default function Home() {
       }
       const saved = payload.project;
       if (!detached) setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath });
+      // An app that frames layerling and may hear it (Discussion #2536) learns which file changed, not what is in it.
+      embedHostLinkRef.current?.saved([saved.path ?? targetPath, saved.fileName].filter(Boolean).join("/"));
       return saved;
     });
     if (failure || !savedProject) throw failure ?? new Error(t("notice.saveSharedFailed"));
@@ -3166,6 +3243,7 @@ export default function Home() {
     if (!response.ok || !answer.project) {
       throw new Error(response.status === 409 ? t("notice.serverNameTaken", { name: project.name }) : answer.error ?? t("notice.saveSharedFailed"));
     }
+    embedHostLinkRef.current?.saved([answer.project.path ?? targetPath, answer.project.fileName].filter(Boolean).join("/"));
     return answer.project;
   }, []);
 
@@ -3812,8 +3890,14 @@ export default function Home() {
     }
     // The settings the backup brings (Discussion #1678): asked before anything is restored. The box is ticked when this
     // browser has no default of its own yet, as after a new computer or lost browser data.
-    const { listBackupDesigns, readBackupDesign, unpackBackupFolders, unpackBackupSettingsText } = backupZip;
-    const backupSettingsText = unpackBackupSettingsText(bytes);
+    const { BackupTooLargeError, listBackupDesigns, readBackupDesign, unpackBackupFolders, unpackBackupSettingsText } = backupZip;
+    let backupSettingsText: string | null = null;
+    try {
+      backupSettingsText = unpackBackupSettingsText(bytes);
+    } catch (error) {
+      setDashboardNotice(error instanceof BackupTooLargeError ? error.message : t("notice.backupNotReadable", { name: file.name }));
+      return;
+    }
     const backupSettings = backupSettingsText ? parseSettingsFile(backupSettingsText) : null;
     let settingsNote = "";
     if (backupSettings) {
@@ -3831,10 +3915,13 @@ export default function Home() {
       // Only their names: each design is unpacked when its turn comes, so the backup is not in memory twice.
       entries = listBackupDesigns(bytes);
       emptyFolderPaths = unpackBackupFolders(bytes);
-      const restoredShapes = await restoreCustomShapesFromBackup(bytes).catch(() => null);
+      const restoredShapes = await restoreCustomShapesFromBackup(bytes).catch((error) => {
+        if (error instanceof BackupTooLargeError) throw error;
+        return null;
+      });
       if (restoredShapes) shapes = { added: restoredShapes.added, skipped: restoredShapes.skipped };
-    } catch {
-      setDashboardNotice(t("notice.backupNotReadable", { name: file.name }));
+    } catch (error) {
+      setDashboardNotice(error instanceof BackupTooLargeError ? error.message : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
     const shapesNote = (shapes.added + shapes.skipped > 0 ? ` ${t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped })}` : "") + settingsNote;
@@ -3955,6 +4042,12 @@ export default function Home() {
             writeDesignView(refilled.id, restored.view ?? null);
             writeReplacedSidecars(refilled.id, restored);
             await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
+            if (activeProjectId === refilled.id) setActiveProjectId(null);
+            setProjectShapesById((current) => {
+              const next = { ...current };
+              delete next[refilled.id];
+              return next;
+            });
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
@@ -4024,7 +4117,11 @@ export default function Home() {
           if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
         }
         await showRestored(project, false, thumbnail, restored.shapes.length);
-      } catch {
+      } catch (error) {
+        if (error instanceof BackupTooLargeError) {
+          setDashboardNotice(error.message);
+          return;
+        }
         failed += 1;
       }
     }
@@ -4082,7 +4179,11 @@ export default function Home() {
             copied += 1;
           }
           await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
-        } catch {
+        } catch (error) {
+          if (error instanceof BackupTooLargeError) {
+            setDashboardNotice(error.message);
+            return;
+          }
           failed += 1;
         }
       }
@@ -4527,7 +4628,7 @@ export default function Home() {
           headers: { "If-Match": `"${binding.revision}"` },
         });
         const payload = await response.json().catch(() => ({})) as { project?: SharedProject; error?: string };
-        if (!response.ok || !payload.project) throw new Error(payload.error ?? "Could not rename the shared project");
+        if (!response.ok || !payload.project) throw new Error(payload.error ?? t("notice.renameSharedFailed"));
         const renamed = payload.project;
         if (renamed.fileName !== binding.fileName) (renamedAwayRef.current[projectId] ??= new Set()).add(binding.fileName);
         renamedAwayRef.current[projectId]?.delete(renamed.fileName);
@@ -4700,27 +4801,33 @@ export default function Home() {
         />
       ) : null}
       {emptyProjectPrompt ? (
-        <SimpleModalDialog labelledBy="empty-project-title" onEscape={() => setEmptyProjectPromptId(null)}>
-          {/* Its own look (Discussion #1669): the question larger and centred, Keep in green beside the red Delete,
-              so the two answers tell themselves apart at a glance. */}
-          <div className="dashboard-confirm-dialog empty-project-dialog">
-            <header>
-              <strong id="empty-project-title">{t("confirm.emptyProjectTitle")}</strong>
-            </header>
-            <p>{t("confirm.emptyProjectBody", { name: emptyProjectPrompt.name })}</p>
-            <div className="dashboard-confirm-actions">
-              {/* The buttons say what they do: "No" to "Keep empty design?" was read in a hurry as "No, don't delete it"
-                  and took the design away (Discussion #1669). Delete in red, as the other deletes on the start page. */}
-              <button className="dashboard-confirm-delete" type="button" onClick={removeEmptyProject}>
-                {t("confirm.delete")}
-              </button>
-              {/* Focused, so Enter keeps the design. */}
-              <button className="dashboard-confirm-save" type="button" autoFocus onClick={() => setEmptyProjectPromptId(null)}>
-                {t("confirm.keep")}
-              </button>
-            </div>
-          </div>
-        </SimpleModalDialog>
+        <DashboardConfirmDialog
+          labelledBy="empty-project-title"
+          className="dashboard-confirm-dialog empty-project-dialog"
+          onEscape={() => setEmptyProjectPromptId(null)}
+        >
+          {(handleProps) => (
+            <>
+              {/* Its own look (Discussion #1669): the question larger and centred, Keep in green beside the red Delete,
+                  so the two answers tell themselves apart at a glance. */}
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="empty-project-title">{t("confirm.emptyProjectTitle")}</strong>
+              </header>
+              <p>{t("confirm.emptyProjectBody", { name: emptyProjectPrompt.name })}</p>
+              <div className="dashboard-confirm-actions">
+                {/* The buttons say what they do: "No" to "Keep empty design?" was read in a hurry as "No, don't delete it"
+                    and took the design away (Discussion #1669). Delete in red, as the other deletes on the start page. */}
+                <button className="dashboard-confirm-delete" type="button" onClick={removeEmptyProject}>
+                  {t("confirm.delete")}
+                </button>
+                {/* Focused, so Enter keeps the design. */}
+                <button className="dashboard-confirm-save" type="button" autoFocus onClick={() => setEmptyProjectPromptId(null)}>
+                  {t("confirm.keep")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
       {editorStarted && canRenderEditor ? (
         <SafeModeErrorBoundary
@@ -4756,6 +4863,8 @@ export default function Home() {
               }}
               onSaveSharedProject={saveActiveProjectToShared}
               onSaveExportFile={saveExportFileToShared}
+              embedHost={embedHost}
+              onSendToEmbedHost={sendToEmbedHost}
               serverFileName={activeProject?.sharedProject?.fileName ?? null}
               onProjectShapesChange={updateProjectShapes}
               onProjectSnapshot={updateProjectSnapshot}
@@ -4786,49 +4895,45 @@ export default function Home() {
       {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
       {backupLostAsk ? <BackupLostDialog names={backupLostAsk.names} onAnswer={answerBackupLost} /> : null}
       {backupSettingsAsk ? (
-        <SimpleModalDialog labelledBy="backup-settings-title" onEscape={() => answerBackupSettings(null)}>
-          <div className="dashboard-confirm-dialog backup-settings-dialog">
-            <header>
-              <strong id="backup-settings-title">{t("dashboard.restoreBackup")}</strong>
-              <button type="button" aria-label={t("confirm.cancel")} onClick={() => answerBackupSettings(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{t("backupSettings.body", { name: backupSettingsAsk.fileName })}</p>
-            <label className="backup-settings-take">
-              <input
-                type="checkbox"
-                checked={backupSettingsAsk.take}
-                onChange={(event) => {
-                  const take = event.currentTarget.checked;
-                  setBackupSettingsAsk((current) => (current ? { ...current, take } : current));
-                }}
-              />
-              <span>{t("backupSettings.take")}</span>
-            </label>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => answerBackupSettings(null)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-save" type="button" autoFocus onClick={() => answerBackupSettings(backupSettingsAsk.take)}>
-                {t("backupSettings.restore")}
-              </button>
-            </div>
-          </div>
-        </SimpleModalDialog>
+        <DashboardConfirmDialog
+          labelledBy="backup-settings-title"
+          className="dashboard-confirm-dialog backup-settings-dialog"
+          onEscape={() => answerBackupSettings(null)}
+        >
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="backup-settings-title">{t("dashboard.restoreBackup")}</strong>
+                <button type="button" aria-label={t("confirm.cancel")} onClick={() => answerBackupSettings(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>{t("backupSettings.body", { name: backupSettingsAsk.fileName })}</p>
+              <label className="backup-settings-take">
+                <input
+                  type="checkbox"
+                  checked={backupSettingsAsk.take}
+                  onChange={(event) => {
+                    const take = event.currentTarget.checked;
+                    setBackupSettingsAsk((current) => (current ? { ...current, take } : current));
+                  }}
+                />
+                <span>{t("backupSettings.take")}</span>
+              </label>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => answerBackupSettings(null)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-save" type="button" autoFocus onClick={() => answerBackupSettings(backupSettingsAsk.take)}>
+                  {t("backupSettings.restore")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
       <TabPresenceNotice version={LYL_CREATED_WITH_VERSION} projectId={view === "editor" ? activeProjectId : null} />
     </>
-  );
-}
-
-function SimpleModalDialog({ labelledBy, onEscape, children }: { labelledBy: string; onEscape: () => void; children: ReactNode }) {
-  const dialogRef = useRef<HTMLElement>(null);
-  useModalDialog(dialogRef, { onEscape });
-  return (
-    <section ref={dialogRef} className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
-      {children}
-    </section>
   );
 }
 
@@ -5217,6 +5322,32 @@ function Dashboard({
     else window.scrollBy(0, shift);
   }, [cardMenuOpensUp, openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId]);
   const cardMenuClass = cardMenuOpensUp ? "project-card-menu opens-up" : "project-card-menu";
+  const anyCardMenuOpen = Boolean(openProjectMenuId || openSharedProjectMenuKey || openFolderMenuName || openLocalFolderMenuId);
+  useEffect(() => {
+    if (!anyCardMenuOpen) return;
+    const closeAllMenus = () => {
+      setOpenProjectMenuId(null);
+      setOpenSharedProjectMenuKey(null);
+      setOpenFolderMenuName(null);
+      setOpenLocalFolderMenuId(null);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest(".project-card-menu, .project-menu-trigger")) return;
+      closeAllMenus();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      closeAllMenus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [anyCardMenuOpen]);
   const [localFolderPendingDeleteId, setLocalFolderPendingDeleteId] = useState<string | null>(null);
   const [designPendingMoveId, setDesignPendingMoveId] = useState<string | null>(null);
   /** The move dialog is open for the designs chosen in the list (Discussion #2562). */
@@ -5298,7 +5429,7 @@ function Dashboard({
   useEffect(() => {
     if (!selecting || selectionDeletePending || selectionMoveOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
       // An Escape that closed a dialog or a menu opened while selecting (a new folder, a card's menu) leaves the selection
       // as it is: the dialog's own handler closed it on the way here (Antigravity, round 21). The target stays inside the
       // dialog even when the dialog is already gone from the page.
@@ -5398,6 +5529,7 @@ function Dashboard({
 
   const closeProjectDescription = () => {
     descriptionSeqRef.current += 1;
+    setSharedDescriptionSaving(false);
     setSharedDescriptionEdit(null);
     setProjectDescriptionId(null);
     setProjectDescriptionDraft("");
@@ -5410,7 +5542,7 @@ function Dashboard({
       setSharedDescriptionSaving(true);
       void onSaveSharedDescription(sharedDescriptionEdit.project, sharedDescriptionEdit.loaded, projectDescriptionDraft)
         .then((saved) => { if (saved && descriptionSeqRef.current === seq) closeProjectDescription(); })
-        .finally(() => setSharedDescriptionSaving(false));
+        .finally(() => { if (descriptionSeqRef.current === seq) setSharedDescriptionSaving(false); });
       return;
     }
     if (!projectForDescription) return;
@@ -5686,6 +5818,7 @@ function Dashboard({
               // Escape empties the field (Discussion #2300); while an input method composes, it belongs to that.
               if (event.key !== "Escape" || !query || event.nativeEvent.isComposing) return;
               event.preventDefault();
+              markEscapeHandled(event.nativeEvent);
               onQueryChange("");
             }}
             placeholder={t("dashboard.searchPlaceholder")}

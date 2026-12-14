@@ -1,4 +1,4 @@
-import { useCallback, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
+import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { t } from "@/lib/i18n";
 import { newReferencePositions, type ReferencePosition } from "@/lib/referencePoints";
 import { createNoteId, NOTE_COUNT_LIMIT, patchNote, referencePoints } from "@/lib/workplaneNotes";
@@ -21,14 +21,66 @@ export function useEditorNotes({
   commitNotes,
   setNotice,
   setNotesVisible,
+  getLatestHistoryEntry,
 }: {
   notesRef: MutableRefObject<WorkplaneNote[]>;
   setNotes: Dispatch<SetStateAction<WorkplaneNote[]>>;
-  commitNotes: (next: WorkplaneNote[], message?: string) => void;
+  commitNotes: (next: WorkplaneNote[], message?: string, replaceLatest?: boolean) => void;
   setNotice: (message: string) => void;
   setNotesVisible: Dispatch<SetStateAction<boolean>>;
+  /** Returns the current history entry when it is the newest one (not undone), or null otherwise. */
+  getLatestHistoryEntry?: () => unknown;
 }) {
   const noteCommitTimerRef = useRef<number | null>(null);
+  const pendingNotesRef = useRef<WorkplaneNote[] | null>(null);
+  const pendingReplaceLatestRef = useRef(false);
+  /** Tracks a freshly placed empty note so its first text edit replaces the creation undo step. */
+  const freshEmptyNoteRef = useRef<{ id: string; entry: unknown } | null>(null);
+
+  const canReplaceFreshNote = useCallback(
+    (id: string, patch: Partial<WorkplaneNote>) => {
+      const fresh = freshEmptyNoteRef.current;
+      if (!fresh || fresh.id !== id || typeof patch.text !== "string") return false;
+      if (!getLatestHistoryEntry) return true;
+      return fresh.entry !== null && getLatestHistoryEntry() === fresh.entry;
+    },
+    [getLatestHistoryEntry],
+  );
+
+  const cancelPendingNoteCommit = useCallback(() => {
+    if (noteCommitTimerRef.current !== null) {
+      window.clearTimeout(noteCommitTimerRef.current);
+      noteCommitTimerRef.current = null;
+    }
+    pendingNotesRef.current = null;
+    pendingReplaceLatestRef.current = false;
+  }, []);
+
+  const flushPendingNoteCommit = useCallback(() => {
+    const pending = pendingNotesRef.current;
+    if (noteCommitTimerRef.current === null || !pending) return;
+    window.clearTimeout(noteCommitTimerRef.current);
+    noteCommitTimerRef.current = null;
+    pendingNotesRef.current = null;
+    const fresh = freshEmptyNoteRef.current;
+    const replaceLatest = pendingReplaceLatestRef.current
+      && (!getLatestHistoryEntry || (fresh !== null && fresh.entry !== null && getLatestHistoryEntry() === fresh.entry));
+    pendingReplaceLatestRef.current = false;
+    freshEmptyNoteRef.current = null;
+    // Preserve any subsequent synchronous notesRef transformation made by a caller right before commitShapes.
+    const current = notesRef.current;
+    commitNotes(pending, undefined, replaceLatest);
+    if (current !== pending) notesRef.current = current;
+  }, [commitNotes, getLatestHistoryEntry, notesRef]);
+
+  useEffect(() => () => {
+    if (noteCommitTimerRef.current !== null) {
+      window.clearTimeout(noteCommitTimerRef.current);
+      noteCommitTimerRef.current = null;
+    }
+    pendingNotesRef.current = null;
+    pendingReplaceLatestRef.current = false;
+  }, []);
 
   const addNote = useCallback(
     (note: { x: number; y: number; z: number; anchor?: WorkplaneNote["anchor"] }) => {
@@ -36,12 +88,14 @@ export function useEditorNotes({
         setNotice(t("status.noteLimitReached", { count: NOTE_COUNT_LIMIT }));
         return null;
       }
+      flushPendingNoteCommit();
       const created: WorkplaneNote = { id: createNoteId(), text: "", x: note.x, y: note.y, z: note.z };
       if (note.anchor) created.anchor = note.anchor;
       commitNotes([...notesRef.current, created], note.anchor ? t("status.notePinned") : t("status.noteAdded"));
+      freshEmptyNoteRef.current = { id: created.id, entry: getLatestHistoryEntry ? getLatestHistoryEntry() : null };
       return created.id;
     },
-    [commitNotes, setNotice],
+    [commitNotes, flushPendingNoteCommit, getLatestHistoryEntry, notesRef, setNotice],
   );
 
   /**
@@ -60,6 +114,8 @@ export function useEditorNotes({
         setNotice(t("status.noteLimitReached", { count: NOTE_COUNT_LIMIT }));
         return [] as string[];
       }
+      flushPendingNoteCommit();
+      freshEmptyNoteRef.current = null;
       const created: WorkplaneNote[] = fresh.slice(0, room).map((position) => ({
         id: createNoteId(),
         text: "",
@@ -71,14 +127,16 @@ export function useEditorNotes({
       commitNotes([...notesRef.current, ...created], t("status.pointsAdded", { count: created.length }));
       return created.map((point) => point.id);
     },
-    [commitNotes, setNotice],
+    [commitNotes, flushPendingNoteCommit, notesRef, setNotesVisible, setNotice],
   );
 
   const removeAllReferencePoints = useCallback(() => {
     const points = referencePoints(notesRef.current);
     if (points.length === 0) return;
+    flushPendingNoteCommit();
+    freshEmptyNoteRef.current = null;
     commitNotes(notesRef.current.filter((note) => note.kind !== "point"), t("status.pointsRemoved", { count: points.length }));
-  }, [commitNotes]);
+  }, [commitNotes, flushPendingNoteCommit, notesRef]);
 
   /**
    * Beim Tippen und beim Ziehen faellt pro Anschlag eine Aenderung an. Jede
@@ -94,33 +152,43 @@ export function useEditorNotes({
         window.clearTimeout(noteCommitTimerRef.current);
         noteCommitTimerRef.current = null;
       }
+      const replaceLatest = canReplaceFreshNote(id, patch);
       if (!transient) {
-        commitNotes(next);
+        pendingNotesRef.current = null;
+        pendingReplaceLatestRef.current = false;
+        freshEmptyNoteRef.current = null;
+        commitNotes(next, undefined, replaceLatest);
         return;
       }
+      pendingNotesRef.current = next;
+      pendingReplaceLatestRef.current = replaceLatest;
       notesRef.current = next;
       setNotes(next);
       noteCommitTimerRef.current = window.setTimeout(() => {
         noteCommitTimerRef.current = null;
-        commitNotes(notesRef.current);
+        pendingNotesRef.current = null;
+        const fresh = freshEmptyNoteRef.current;
+        const shouldReplace = pendingReplaceLatestRef.current
+          && (!getLatestHistoryEntry || (fresh !== null && fresh.entry !== null && getLatestHistoryEntry() === fresh.entry));
+        pendingReplaceLatestRef.current = false;
+        freshEmptyNoteRef.current = null;
+        commitNotes(notesRef.current, undefined, shouldReplace);
       }, NOTE_COMMIT_IDLE_MS);
     },
-    [commitNotes],
+    [canReplaceFreshNote, commitNotes, getLatestHistoryEntry, notesRef, setNotes],
   );
 
   const removeNote = useCallback(
     (id: string) => {
-      if (noteCommitTimerRef.current !== null) {
-        window.clearTimeout(noteCommitTimerRef.current);
-        noteCommitTimerRef.current = null;
-      }
+      flushPendingNoteCommit();
+      freshEmptyNoteRef.current = null;
       const current = notesRef.current;
       const removed = current.find((note) => note.id === id);
       if (!removed) return;
       commitNotes(current.filter((note) => note.id !== id), t(removed.kind === "point" ? "status.pointRemoved" : "status.noteRemoved"));
     },
-    [commitNotes],
+    [commitNotes, flushPendingNoteCommit, notesRef],
   );
 
-  return { addNote, addReferencePoints, removeAllReferencePoints, updateNote, removeNote };
+  return { addNote, addReferencePoints, removeAllReferencePoints, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef };
 }

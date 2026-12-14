@@ -208,7 +208,7 @@ Más información: [Hacer copias de seguridad y compartir](chapter:files-and-sav
 
 ### Mi diseño es demasiado grande para guardarlo. ¿Y ahora qué?
 
-Su historial y sus mallas ocupan juntos demasiado espacio. layerling ya lo ha intentado con menos pasos del historial antes de avisarte. Borra el historial en la vista del historial, simplifica las mallas importadas más pesadas o guarda un .lyl solo con el estado actual. El aviso rojo del editor tiene el botón {{ui:historyView.delete}}, así que no hace falta abrir la vista del historial para ello. Si el mensaje dice que un objeto es demasiado grande, una sola malla o un archivo importado supera lo que cabe en un archivo de proyecto: entonces el historial no es el obstáculo, y solo ayuda simplificar esa malla o quitar el objeto.
+Su historial y sus mallas ocupan juntos demasiado espacio. El límite es de 64 MB para los datos del proyecto como texto plano, antes de empaquetarlo; no es el tamaño del archivo en el disco, que puede llegar hasta 512 MB empaquetado. El texto tiene que leerse en la pestaña del navegador de una sola vez y convertirse en objetos, lo que ocupa en memoria varias veces su tamaño, y una pestaña solo recibe unos pocos GB por mucha RAM que tenga el ordenador. layerling ya lo ha intentado con menos pasos del historial antes de avisarte. Borra el historial en la vista del historial, simplifica las mallas importadas más pesadas o guarda un .lyl solo con el estado actual. El aviso rojo del editor tiene el botón {{ui:historyView.delete}}, así que no hace falta abrir la vista del historial para ello. Si el mensaje dice que un objeto es demasiado grande, una sola malla o un archivo importado supera lo que cabe en un archivo de proyecto: entonces el historial no es el obstáculo, y solo ayuda simplificar esa malla o quitar el objeto.
 
 Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir) y [Simplificar una malla importada](chapter:files-and-saving#simplificar-una-malla-importada)
 
@@ -330,15 +330,15 @@ Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
 ### ¿Por qué ha desaparecido una pieza al agrupar?
 
-En un grupo, los agujeros cortan todos los sólidos del grupo que tocan. Una pieza que va dentro de un agujero, por ejemplo un casquillo en un taladro, también se recorta si lo agrupas todo de una vez. Deshaz el grupo con [[Ctrl]]+[[Shift]]+[[G]], agrupa primero el cuerpo con sus agujeros, selecciona después ese grupo junto con la pieza y agrupa de nuevo. Así los agujeros del primer grupo solo cortan lo que hay en él.
+En un grupo, los agujeros cortan todos los sólidos del grupo que tocan. Una pieza que va dentro de un agujero, por ejemplo un casquillo en un taladro, también se recorta si lo agrupas todo de una vez. Deshaz el grupo con [[Ctrl]]+[[Mayús]]+[[G]], agrupa primero el cuerpo con sus agujeros, selecciona después ese grupo junto con la pieza y agrupa de nuevo. Así los agujeros del primer grupo solo cortan lo que hay en él.
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
 ### ¿Por qué no puedo desagrupar un grupo?
 
-El grupo o el paquete está bloqueado, o su forma está bloqueada (el candado o el escudo en la parte superior de sus ajustes está iluminado y aparece un candado junto a los tiradores). Desbloquéalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Shift]]+[[L]] para el bloqueo de forma), o haz clic en el candado o el escudo en sus ajustes o en la lista de objetos; entonces {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) y {{ui:inspector.separateParts}} vuelven a funcionar.
+El grupo o el paquete está bloqueado, o su forma está bloqueada (el candado o el escudo en la parte superior de sus ajustes está iluminado y aparece un candado junto a los tiradores). Desbloquéalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Mayús]]+[[L]] para el bloqueo de forma), o haz clic en el candado o el escudo en sus ajustes o en la lista de objetos; entonces {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Mayús]]+[[G]]) y {{ui:inspector.separateParts}} vuelven a funcionar.
 
-Si al dividir, escalar o editar un grupo aparece un aviso con el nombre de una pieza interior, esa pieza tiene la forma bloqueada (su escudo se ve al desplegar el grupo en la lista de objetos). Selecciona el grupo y pulsa [[Ctrl]]+[[Shift]]+[[L]] o haz clic en su escudo para desbloquear de una vez el grupo y todas las piezas con forma bloqueada en su interior.
+Si al dividir, escalar o editar un grupo aparece un aviso con el nombre de una pieza interior, esa pieza tiene la forma bloqueada (su escudo se ve al desplegar el grupo en la lista de objetos). Selecciona el grupo y pulsa [[Ctrl]]+[[Mayús]]+[[L]] o haz clic en su escudo para desbloquear de una vez el grupo y todas las piezas con forma bloqueada en su interior.
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
@@ -440,7 +440,7 @@ Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios col
 Otros dos cualesquiera se unen en {{ui:export.colors.combine}}: elige el color que desaparece y el color en que se convierte. Así también desaparece un color que pintaste encima casi en todas partes y cuyos últimos restos seguían siendo un filamento propio.
 ¿Importas el 3MF en un proyecto de Bambu Studio que ya está abierto? Entonces Bambu Studio conserva los filamentos del proyecto y pinta las caras pintadas con los números del archivo: un rosa que es el filamento 2 en el archivo llega al filamento 2 del proyecto. Por eso, en la ventana de exportación elige para cada color el número del filamento en el que está en tu impresora. El diseño guarda estos números; un número que ningún color tiene se convierte en un filamento sin usar en el archivo, y {{ui:export.colors.renumber}} devuelve los colores a su orden.
 
-Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Shift+M]]) y vuelve a exportar en 3MF.
+Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Mayús+M]]) y vuelve a exportar en 3MF.
 
 Más información: [Pintar en varios colores](chapter:shapes#pintar-en-varios-colores)
 

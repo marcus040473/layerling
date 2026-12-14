@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget } from "@/types/layerling";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { currentLengthUnitLabel, parseLengthMm } from "@/lib/measurementUnits";
 
@@ -285,7 +286,7 @@ export function AlignOverlay({
             <input
               ref={gapInputRef}
               type="text"
-              inputMode="decimal"
+              inputMode="text"
               value={gapText}
               aria-label={t("align.gapLabel")}
               onChange={(event) => {
@@ -299,6 +300,7 @@ export function AlignOverlay({
                 event.stopPropagation();
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
                   closeGapField();
                 }
               }}
@@ -329,7 +331,7 @@ export function MirrorOverlay({
     <div className="mirror-overlay" aria-label={t("aria.mirrorHandles")}>
       <svg className="mirror-guides" width="100%" height="100%" aria-hidden="true">
         {overlay.guides.map((guide) => (
-          <line key={guide.key} x1={guide.x1} y1={guide.y1} x2={guide.x2} y2={guide.y2} />
+          <line key={guide.key} className={`axis-${guide.key}`} x1={guide.x1} y1={guide.y1} x2={guide.x2} y2={guide.y2} />
         ))}
       </svg>
       {overlay.handles.map((handle) => (

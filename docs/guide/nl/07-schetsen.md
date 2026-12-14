@@ -31,7 +31,7 @@ Om in te typen hoe lang hij moet worden, zie [Lijnen met getallen](#lijnen-met-g
 > Elk punt dat je klikt komt op het raster dat onder {{ui:inspector.snapGrid}} is ingesteld. Met [[Shift]] ingedrukt gaat de stap van 15° voor: de lengte gaat nog steeds in rasterstappen, maar het eind kan tussen de rasterlijnen liggen.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klik de twee uiteinden van de boog aan.
 Klik een derde punt aan waar de boog doorheen loopt.
 => Tot die derde klik volgt een voorbeeld de aanwijzer, en de melding noemt de straal.
@@ -40,7 +40,7 @@ Klik een derde punt aan waar de boog doorheen loopt.
 > Eenmaal getekend is de boog gewone geometrie van punten en krommen: verplaats, knip of wis hem zoals elke andere lijn.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klik een punt en sleep in de richting waarin de lijn verder moet, zoals met het pengereedschap in Illustrator of Inkscape.
 => Hoe verder je sleept, hoe sterker hij buigt.
 => Het stuk naar het nieuwe punt buigt mee terwijl je sleept, zodat je ziet wat je krijgt.
@@ -48,10 +48,10 @@ Klik een punt en sleep in de richting waarin de lijn verder moet, zoals met het 
 > Kom je van Tinkercad en wil je alleen punten klikken? Neem dan de {{ui:sketch.smooth}}.
 > Het eerste stuk buigt aan zijn begin alleen als je ook bij het eerste punt sleept. Alleen geklikt vertrekt de lijn daar recht; om hem later te buigen selecteer je het punt met {{ui:sketch.select}} en sleep je aan zijn handgreep.
 > Een punt dat je alleen klikt trekt niets: tussen twee geklikte punten blijft de lijn recht, zoals in Tinkercad. Zijn handgrepen worden toch getoond, zodat je hem later kunt buigen.
-> Met {{ui:sketch.bezierSplit}} ingeschakeld in de tekengroep krijgen nieuw gesleepte Bézier-punten meteen gesplitste handvatten: tijdens het slepen trekken beide nog symmetrisch uit, daarna verstel je elke kant apart, en layerling onthoudt deze schakelaar.
+> Met {{ui:sketch.bezierSplit}} ([[8]]) ingeschakeld in de tekengroep krijgen nieuw gesleepte Bézier-punten meteen gesplitste handvatten: tijdens het slepen trekken beide nog symmetrisch uit, daarna verstel je elke kant apart, en layerling onthoudt deze schakelaar.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klik punten na elkaar aan.
 => Hij legt een vloeiende baan door de punten die je klikt.
 > Aan de twee uiteinden van een open lijn loopt de kromme recht op het volgende punt af, dus het eerste en het laatste stuk buigen minder dan de andere. Om er een meer te buigen selecteer je zijn eindpunt met {{ui:sketch.select}} en sleep je aan zijn handgreep. In een gesloten omtrek buigen alle punten even sterk.
@@ -74,7 +74,7 @@ Begin of eindig een streek bij een open uiteinde om die lijn voort te zetten, zo
 > De streek houdt zich niet aan het raster, zodat hij je hand volgt. Een punt dat je daarna sleept klikt er wel op vast, tenzij {{ui:inspector.snapGrid}} uit staat.
 :::
 
-> De cijfers kiezen een gereedschap zolang er geen lijn wordt getekend; terwijl dat wel gebeurt, zijn ze de lengte ervan (zie hieronder). Met {{ui:sketch.select}} en lijnen of punten geselecteerd veranderen dezelfde toetsen die in plaats daarvan: [[1]] maakt lijnen recht en punten hoeken, [[2]] verandert lijnen in krommen en [[3]] maakt punten vloeiend. Zonder selectie kiezen ze het gereedschap zoals eerder.
+> Zolang er geen lijn wordt getekend, kiezen [[1]] tot en met [[5]] een tekengereedschap en schakelen [[6]] tot en met [[8]] {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan en uit; terwijl er een lijn wordt getekend, typen cijfers de lengte ervan (zie hieronder). Met {{ui:sketch.select}} en lijnen of punten geselecteerd veranderen [[1]] tot en met [[3]] die in plaats daarvan: [[1]] maakt lijnen recht en punten hoeken, [[2]] verandert lijnen in krommen en [[3]] maakt punten vloeiend. Zonder selectie kiezen ze het gereedschap zoals eerder.
 
 > Terwijl een lijn, kromme of boog in aanbouw is, verplaatsen de pijltjestoetsen het volgende punt één rasterstap ([[Shift]] voor een grotere stap, [[Alt]] voor een fijne stap), met de gebruikelijke voorvertoning met lengte en hoek; [[Enter]] plaatst het punt daar, en zodra je de muis weer beweegt neemt de aanwijzer het over.
 
@@ -142,7 +142,7 @@ Klik op {{ui:sketch.lockOutline}} in de balk om de geselecteerde omtrek te vergr
 Om hem vrij te geven klik je op het hangslotje in zijn hoek terwijl hij geselecteerd is, of klik je op {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Klik op een stuk om een punt toe te voegen.
 Met {{ui:sketch.select}} voegt een dubbelklik op een lijn daar ook een punt toe.
 Klik op een punt om het weg te halen.
@@ -201,8 +201,8 @@ Is er niets geselecteerd, dubbelklik dan op een lege plek om die naar het midden
 ::: Maten
 Klik op een lijn of een punt.
 => De schets toont de lengte van de lijn, of bij een punt de lengtes van de lijnen die daar samenkomen.
-{{ui:sketch.showMeasurements}} in de schetswerkbalk verbergt en toont deze maten als ze in de weg zitten, bijvoorbeeld bij het vormen van curves. Rust de aanwijzer op een punt, dan toont een klein label ernaast de X en Y van dat punt, in mm vanaf de oorsprong van de schets, en het loopt mee terwijl het punt wordt gesleept; de knop verbergt ook dit label.
-De {{ui:camera.tapeTools}} in de schetswerkbalk meet de afstand tussen twee punten; hij blijft werken wanneer de maten verborgen zijn.
+{{ui:sketch.showMeasurements}} in de weergavebalk links verbergt en toont deze maten als ze in de weg zitten, bijvoorbeeld bij het vormen van curves. Rust de aanwijzer op een punt, dan toont een klein label ernaast de X en Y van dat punt, in mm vanaf de oorsprong van de schets, en het loopt mee terwijl het punt wordt gesleept; de knop verbergt ook dit label.
+De {{ui:camera.tapeTools}} in de weergavebalk links meet de afstand tussen twee punten; hij blijft werken wanneer de maten verborgen zijn.
 :::
 
 ![Een L-vormige omtrek. Bij het geselecteerde hoekpunt linksboven staan de lengtes van de twee lijnen in millimeters, en de hoek ertussen in graden.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Een vergrendeld punt blijft waar het is, en een getypte waarde houdt daar rekeni
 
 Het verplaatsen van een punt verandert drie hoeken: bij het punt zelf en bij de twee buurhoeken aan de verre uiteinden van zijn lijnen. Daarom toont layerling die twee ook, en elk ervan kun je aanklikken en intypen. Zo zet je bijvoorbeeld de hoek linksonder op 75.5° terwijl het punt linksboven, dat daarvoor beweegt, geselecteerd is. Ook hier kun je rekenen, bijv. "90-14.5".
 
-Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee lijnen samenkomen. De knop {{ui:sketch.showMeasurements}} in de schetswerkbalk verbergt de hoek samen met de lengtes.
+Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee lijnen samenkomen. De knop {{ui:sketch.showMeasurements}} in de weergavebalk links verbergt de hoek samen met de lengtes.
 
 ## Hoeken afronden of afschuinen
 
@@ -259,9 +259,9 @@ Selecteer punten en lijnen (klikken, [[Shift]] en klikken, of er een kader omhee
 
 Een hulplijn helpt je punten te plaatsen zonder deel van het lichaam te worden. Hij wordt gestreept getekend en telt nooit als omtrek: je kunt hem zo ver voorbij de vorm trekken als je wilt, en het lichaam groeit niet mee.
 
-- Zet {{ui:sketch.construction}} aan in de groep {{ui:sketch.group.draw}}. Nieuwe lijnen, ook die op maat ingetypt, zijn dan hulplijnen. De knop schakelt terug naar gewone lijnen.
+- Zet {{ui:sketch.construction}} ([[6]]) aan in de groep {{ui:sketch.group.draw}}. Nieuwe lijnen, ook die op maat ingetypt, zijn dan hulplijnen. De knop schakelt terug naar gewone lijnen.
 - Een lijn die je al getekend hebt, wordt een hulplijn als je erop klikt en {{ui:sketch.makeConstruction}} kiest. {{ui:sketch.makeSolid}} maakt er weer een gewone lijn van. Dit werkt ook voor meerdere geselecteerde lijnen of een hele geselecteerde vorm (sleep een kader of druk op [[Ctrl]]+[[A]]): één klik zet alle geselecteerde lijnen in één stap om.
-- {{ui:sketch.fromMiddle}} in de groep {{ui:sketch.group.draw}} tekent een lijn vanuit zijn midden: klik eerst het midden, dan het uiteinde, en de lijn loopt even lang naar de andere kant. Het midden wordt een eigen punt. Klik nog eens op de knop om gewone lijnen te tekenen.
+- {{ui:sketch.fromMiddle}} ([[7]]) in de groep {{ui:sketch.group.draw}} tekent een lijn vanuit zijn midden: klik eerst het midden, dan het uiteinde, en de lijn loopt even lang naar de andere kant. Het midden wordt een eigen punt. Klik nog eens op de knop om gewone lijnen te tekenen.
 - Nieuwe punten klikken vast op de plek waar een hulplijn een andere lijn kruist, wat een blauwe ring aangeeft, en op de uiteinden van de hulplijn. Zo zet je een hoek op een midden, op een vaste afstand van een rand of op een kruising, zonder te rekenen.
 - Nieuwe punten klikken ook vast op het midden van elke rechte lijn in de schets, op het middelpunt van elke cirkel en afgeronde hoek, en op het midden van de zijden van een lichaam dat eronder wordt getoond. Een punt dat wordt gesleept negeert het midden van zijn eigen lijnen.
 - Een selectie die je sleept klikt vast met haar midden en haar eigen punten: ze komen terecht op de uiteinden, hoeken en middens van de andere lijnen, op de middelpunten van cirkels en andere gesloten omtrekken, waar hulplijnen elkaar kruisen en op de hoeken van een lichaam eronder; een blauwe ring laat zien waar. Een vorm die je uit {{ui:sketch.addShape}} meeneemt of erin sleept, komt met zijn midden ook op deze punten terecht. Houd [[Alt]] ingedrukt om je alleen aan het raster te houden.
@@ -380,8 +380,10 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |
 | [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
+| [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |
+| [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit |
 | [[R]] | gesloten schets 45° draaien |
-| [[Ctrl]]+[[L]] | sjabloonafbeelding vergrendelen of ontgrendelen |
+| [[Ctrl]]+[[L]] | geselecteerde omtrek of de sjabloonafbeelding vergrendelen of ontgrendelen |
 | [[N]] | notitie zetten: de volgende klik plaatst haar op de schets |
 | [[Shift]]+[[N]] | notities tonen of verbergen |
 

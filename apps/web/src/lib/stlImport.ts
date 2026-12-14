@@ -8,7 +8,8 @@ const stlLoader = new STLLoader();
 const SUPPORTED_IMPORT_EXTENSIONS = new Set(["stl", "svg"]);
 
 function fileExtension(fileName: string) {
-  return fileName.split(".").pop()?.toLowerCase() ?? "";
+  const dot = fileName.lastIndexOf(".");
+  return dot > 0 ? fileName.slice(dot + 1).toLowerCase() : "";
 }
 
 function stlHeader(buffer: ArrayBuffer) {
@@ -141,19 +142,28 @@ const STL_BINARY_HEADER_BYTES = 84;
 const STL_BINARY_TRIANGLE_BYTES = 50;
 const SOLID_BYTES = [115, 111, 108, 105, 100] as const;
 
-function startsWithAsciiSolid(bytes: Uint8Array) {
-  for (let offset = 0; offset < 5; offset += 1) {
-    if (offset + SOLID_BYTES.length > bytes.byteLength) break;
-    let matched = true;
-    for (let i = 0; i < SOLID_BYTES.length; i += 1) {
-      if (bytes[offset + i] !== SOLID_BYTES[i]) {
-        matched = false;
-        break;
-      }
-    }
-    if (matched) return true;
+function asciiSolidOffset(bytes: Uint8Array): { offset: number; uppercase: boolean } | null {
+  let offset = 0;
+  if (bytes.byteLength >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    offset = 3;
   }
-  return false;
+  while (offset < bytes.byteLength) {
+    const byte = bytes[offset];
+    if (byte === 0x20 || byte === 0x09 || byte === 0x0a || byte === 0x0d) {
+      offset += 1;
+      continue;
+    }
+    break;
+  }
+  if (offset + SOLID_BYTES.length > bytes.byteLength) return null;
+  let uppercase = false;
+  for (let i = 0; i < SOLID_BYTES.length; i += 1) {
+    const byte = bytes[offset + i];
+    const lower = byte >= 65 && byte <= 90 ? byte + 32 : byte;
+    if (lower !== SOLID_BYTES[i]) return null;
+    if (lower !== byte) uppercase = true;
+  }
+  return { offset, uppercase };
 }
 
 /**
@@ -166,7 +176,7 @@ function readBinaryStlPositions(buffer: ArrayBuffer, usesLayerlingYUp: boolean):
   const view = new DataView(buffer);
   const faces = view.getUint32(80, true);
   const expected = STL_BINARY_HEADER_BYTES + faces * STL_BINARY_TRIANGLE_BYTES;
-  const isBinary = expected === buffer.byteLength || !startsWithAsciiSolid(new Uint8Array(buffer, 0, Math.min(10, buffer.byteLength)));
+  const isBinary = expected === buffer.byteLength || asciiSolidOffset(new Uint8Array(buffer)) === null;
   if (!isBinary) return null;
   if (expected > buffer.byteLength) {
     throw new Error("STL file is truncated or corrupt");
@@ -194,13 +204,21 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
   if (buffer.byteLength === 0) {
     throw new Error("STL file is empty (0 bytes)");
   }
-  const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
-  let rawPositions = readBinaryStlPositions(buffer, usesLayerlingYUp);
+  // Layerling's binary STL exports have always been Z-up; only its ASCII exports used Y-up.
+  let rawPositions = readBinaryStlPositions(buffer, options.yUp === true);
   if (rawPositions === null) {
+    const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
     if (buffer.byteLength < STL_BINARY_HEADER_BYTES) {
       throw new Error("STL geometry is empty");
     }
-    const rawGeometry = stlLoader.parse(buffer);
+    const solid = asciiSolidOffset(new Uint8Array(buffer));
+    let asciiInput: ArrayBuffer | string = buffer;
+    if (solid?.uppercase) {
+      asciiInput = new TextDecoder("utf-8").decode(new Uint8Array(buffer, solid.offset)).toLowerCase();
+    } else if (solid && solid.offset > 0) {
+      asciiInput = buffer.slice(solid.offset);
+    }
+    const rawGeometry = stlLoader.parse(asciiInput);
     // Only read: the loader's own geometry, not a copy of it.
     const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;
     const position = geometry.getAttribute("position");

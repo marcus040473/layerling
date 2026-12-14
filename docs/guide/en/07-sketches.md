@@ -31,7 +31,7 @@ To type how long it should be, see [Lines by numbers](#lines-by-numbers).
 > Every point you click lands on the snap grid set under {{ui:inspector.snapGrid}}. With [[Shift]] held the 15° step comes first: the length still goes in grid steps, but the end can lie between the grid lines.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Click the two ends of the arc.
 Click a third point the arc runs through.
 => Until that third click a preview follows the pointer, and the message names the radius.
@@ -40,7 +40,7 @@ Click a third point the arc runs through.
 > Once drawn, the arc is ordinary geometry made of points and curves: move, cut or erase it like any other line.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Click a point and drag in the direction the line should carry on, as with the pen tool in Illustrator or Inkscape.
 => The further you drag, the more it bends.
 => The stretch to the new point bends along while you drag, so you see what you get.
@@ -48,10 +48,10 @@ Click a point and drag in the direction the line should carry on, as with the pe
 > Coming from Tinkercad and just want to click points? Take the {{ui:sketch.smooth}}.
 > The first stretch only bends at its start if you drag at the first point too. Just clicked, the line leaves that point straight; to bend it later, select the point with {{ui:sketch.select}} and drag its handle.
 > A point you only click pulls nothing: between two clicked points the line stays straight, as in Tinkercad. Its handles are still shown, so you can bend it later.
-> With {{ui:sketch.bezierSplit}} switched on in the Draw group, new dragged Bezier points start with split handles right away: both handles still pull out symmetrically while you drag, then each side adjusts on its own, and layerling remembers the switch.
+> With {{ui:sketch.bezierSplit}} ([[8]]) switched on in the Draw group, new dragged Bezier points start with split handles right away: both handles still pull out symmetrically while you drag, then each side adjusts on its own, and layerling remembers the switch.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Click points one after another.
 => It lays a flowing path through the points you click.
 > At the two ends of an open line the curve heads straight for the next point, so the first and the last stretch bend less than the others. To bend one more, select its end point with {{ui:sketch.select}} and drag its handle. In a closed outline every point bends alike.
@@ -74,7 +74,7 @@ Begin or end a stroke at an open end to carry that line on, so a shape can be dr
 > The stroke does not keep to the snap grid, so that it follows your hand. A point you drag afterwards does snap to it, unless {{ui:inspector.snapGrid}} is switched off.
 :::
 
-> The digits pick a tool as long as no line is being drawn; while one is, they are its length (see below). With {{ui:sketch.select}} and lines or points selected, the same keys change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. With nothing selected they pick the tool as before.
+> While no line is being drawn, [[1]] to [[5]] pick a drawing tool and [[6]] to [[8]] switch {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} on and off; while a line is being drawn, digits type its length (see below). With {{ui:sketch.select}} and lines or points selected, [[1]] to [[3]] change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. With nothing selected they pick the tool as before.
 
 > While a line, curve or arc is in progress, the arrow keys move the next point by one grid step ([[Shift]] for a larger step, [[Alt]] for a fine step), showing the preview line with its length and angle as usual; [[Enter]] places the point there, and moving the mouse again hands control back to the pointer.
 
@@ -142,7 +142,7 @@ Click {{ui:sketch.lockOutline}} in the bar to lock the selected outline, like a 
 To free it, click the padlock in its corner while it is selected, or click {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Click a section to add a point.
 With {{ui:sketch.select}}, a double click on a line adds a point there as well.
 Click a point to remove it.
@@ -201,8 +201,8 @@ With nothing selected, double-click an empty spot to slide it to the middle of t
 ::: Dimensions
 Click a line or a point.
 => The sketch shows the length of the line, or for a point the lengths of the lines that meet there.
-{{ui:sketch.showMeasurements}} on the sketch toolbar hides and shows these dimensions when they get in the way, for example while shaping curves. With the pointer resting on a point, a small label beside it shows the point's X and Y, in mm from the sketch's origin, and follows the point while it is dragged; the button hides this label too.
-The {{ui:camera.tapeTools}} on the sketch toolbar measures the distance between two points; it keeps working with the dimensions hidden.
+{{ui:sketch.showMeasurements}} in the view bar on the left hides and shows these dimensions when they get in the way, for example while shaping curves. With the pointer resting on a point, a small label beside it shows the point's X and Y, in mm from the sketch's origin, and follows the point while it is dragged; the button hides this label too.
+The {{ui:camera.tapeTools}} in the view bar on the left measures the distance between two points; it keeps working with the dimensions hidden.
 :::
 
 ![An L-shaped outline. At the selected corner point, top left, the lengths of the two lines are shown in millimetres, and the angle between them in degrees.](shot:sketch-outline)
@@ -241,7 +241,7 @@ A locked point stays where it is, and a typed value works round it: a length mov
 
 Moving a point changes three angles: at the point itself and at the two neighbouring corners at the far ends of its lines. So layerling shows those two as well, and each can be clicked and typed. That way you set, say, the bottom left corner to 75.5° while the top left point, which moves for it, is selected. You can calculate here too, e.g. "90-14.5".
 
-A corner shows no angle where a curve meets it, or where more than two lines meet. The {{ui:sketch.showMeasurements}} button on the sketch toolbar hides the angle together with the lengths.
+A corner shows no angle where a curve meets it, or where more than two lines meet. The {{ui:sketch.showMeasurements}} button in the view bar on the left hides the angle together with the lengths.
 
 ## Rounding or chamfering corners
 
@@ -259,12 +259,12 @@ Select points and lines (click, [[Shift]] and click, or pull a frame round them)
 
 A construction line helps you place points without becoming part of the body. It is drawn dashed and never counts as outline: you can pull it as far beyond the shape as you like and the body does not grow.
 
-- Switch on {{ui:sketch.construction}} in the {{ui:sketch.group.draw}} group. New lines, those typed by measure too, are then construction lines. The button switches back to normal lines.
+- Switch on {{ui:sketch.construction}} ([[6]]) in the {{ui:sketch.group.draw}} group. New lines, those typed by measure too, are then construction lines. The button switches back to normal lines.
 - A line you have drawn already becomes a construction line when you click it and choose {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} makes it a normal line again. This works for several selected lines or a whole selected shape too (drag a frame or press [[Ctrl]]+[[A]]): one click converts all selected lines in a single undo step.
 - New points snap to where a construction line crosses another line, a blue ring shows it, and to the ends of the construction line. That is how you put a corner on a middle, at a fixed distance from an edge or on a crossing, without calculating.
 - New points also snap to the middle of every straight line of the sketch, to the centre of every circle and rounded corner, and to the middles of the sides of a body shown underneath. A point that is being dragged ignores the middle of its own lines.
 - A selection you drag snaps with its middle and its own points: they land on the ends, corners and middles of the other lines, on the centres of circles and other closed outlines, where construction lines cross and on the corners of a body underneath; a blue ring shows where. A shape carried or dragged in from {{ui:sketch.addShape}} lands with its middle on these points too. Hold [[Alt]] to keep to the grid only.
-- {{ui:sketch.fromMiddle}} in the {{ui:sketch.group.draw}} group draws a line from its middle: click the middle first, then the end, and the line runs the same length to the other side. The middle becomes a point of its own. Click the button again to draw normal lines.
+- {{ui:sketch.fromMiddle}} ([[7]]) in the {{ui:sketch.group.draw}} group draws a line from its middle: click the middle first, then the end, and the line runs the same length to the other side. The middle becomes a point of its own. Click the button again to draw normal lines.
 - A construction line does not cut the outline apart where it crosses it. When revolving it may lie to the right of the axis too.
 
 ## Making a body from it
@@ -380,6 +380,8 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |
 | [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
+| [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |
+| [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} |
 | [[R]] | rotate the closed sketch by 45° |
 | [[Ctrl]]+[[L]] | lock or unlock the selected outline, or the template image |
 | [[N]] | place a note: the next click puts it on the sketch |

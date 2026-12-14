@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
+import { updateSplitPlaneArrowScale } from "@/components/workplane/viewportScene";
 
 /** What drawing one frame needs: the main view's state, or the second view's camera on the same scene. */
 export type FrameState = Pick<ThreeState, "renderer" | "scene" | "camera" | "shapeLayer" | "shapeRecords" | "sectionPlane">;
@@ -246,8 +247,19 @@ function drawCutPreviews(state: FrameState) {
   const resources = cutPreviewResourcesFor(renderer, size.x, size.y);
 
   // Every body is hidden in the passes, also those left out of the depth: only the chosen ones draw there.
+  // Edge lines inside shape groups must also be hidden: WebGL CULL_FACE does not cull GL_LINES, so backDepth
+  // would otherwise write front edge lines into bodiesFar and issue three extra passes of line draw calls.
   const shapes = [...allBodies, ...holes];
   const wasVisible = new Map(shapes.map((object) => [object, object.visible] as const));
+  const hiddenLines: THREE.Object3D[] = [];
+  shapes.forEach((shape) => {
+    shape.traverse((child) => {
+      if ((child as THREE.Line).isLine && child.visible) {
+        child.visible = false;
+        hiddenLines.push(child);
+      }
+    });
+  });
   const previousAutoClear = renderer.autoClear;
   const previousOverride = scene.overrideMaterial;
   const previousBackground = scene.background;
@@ -309,6 +321,9 @@ function drawCutPreviews(state: FrameState) {
     scene.overrideMaterial = resources.ink;
     renderer.render(scene, camera);
   } finally {
+    hiddenLines.forEach((line) => {
+      line.visible = true;
+    });
     shapes.forEach((object) => {
       object.visible = wasVisible.get(object) ?? true;
     });
@@ -470,7 +485,7 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
 // The light-blue marks on the face a tool waits for: lay flat, align faces and the hole pattern
 // (viewportTransformOverlays.ts), delete faces and the faces of a texture (viewportShapeObjects.ts).
 // With "Only visible edges" the edge tool's lines test the depth too, and from below they were gone behind the plate (#1982).
-const MARK_LAYERS = ["LayFlatHover", "CadFacePick", "EdgeModifier"];
+const MARK_LAYERS = ["LayFlatHover", "CadFacePick", "EdgeModifier", "FaceMarks"];
 const PLATE_NAMES = new Set(["WorkplaneBase", "WorkplaneBaseReference"]);
 const markBox = new THREE.Box3();
 const markPart = new THREE.Box3();
@@ -537,9 +552,16 @@ export function showFaceMarksThroughPlates(scene: THREE.Object3D, camera: THREE.
   };
 }
 
+const renderViewportSize = new THREE.Vector2();
+
 export function renderFrame(state: FrameState) {
   const plate = orderPlatesForView(state.scene, state.camera);
   const undoSplit = plate ? splitSeeThroughAtPlate(state, plate) : null;
+  const splitLayer = state.scene.getObjectByName("SplitPlane");
+  if (splitLayer?.visible) {
+    state.renderer.getSize(renderViewportSize);
+    updateSplitPlaneArrowScale(splitLayer, state.camera, renderViewportSize.y);
+  }
   let undoMarks: (() => void) | null = null;
   try {
     undoMarks = showFaceMarksThroughPlates(state.scene, state.camera);

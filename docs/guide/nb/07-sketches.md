@@ -31,7 +31,7 @@ Hvis du vil skrive inn hvor lang den skal være, kan du se [Linjer med tall](#li
 > Hvert punkt du klikker, havner på rutenettet som er angitt under {{ui:inspector.snapGrid}}. Med [[Shift]] holdt inne kommer 15°-trinnet først: lengden går fortsatt i trinn på rutenettet, men endepunktet kan ligge mellom rutenettlinjene.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klikk på de to endepunktene for buen.
 Klikk på et tredje punkt som buen skal gå gjennom.
 => Frem til det tredje klikket følger en forhåndsvisning pekeren, og meldingen oppgir radiusen.
@@ -40,7 +40,7 @@ Klikk på et tredje punkt som buen skal gå gjennom.
 > Når buen er tegnet, er den vanlig geometri laget av punkter og kurver: flytt, klipp eller visk den ut som enhver annen linje.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klikk på et punkt og dra i den retningen linjen skal fortsette, som med penneverktøyet i Illustrator eller Inkscape.
 => Jo lenger du drar, desto mer bøyer den seg.
 => Stykket bort til det nye punktet bøyer seg med mens du drar, slik at du ser hva du får.
@@ -48,10 +48,10 @@ Klikk på et punkt og dra i den retningen linjen skal fortsette, som med penneve
 > Kommer du fra Tinkercad og bare vil klikke punkter? Bruk verktøyet {{ui:sketch.smooth}}.
 > Det første stykket bøyer seg bare ved starten hvis du drar ved det første punktet også. Hvis du bare klikker, går linjen rett ut fra det punktet; for å bøye den senere velger du punktet med {{ui:sketch.select}} og drar i håndtaket.
 > Et punkt du bare klikker på, drar ikke i linjen: mellom to klikkede punkter forblir linjen rett, som i Tinkercad. Håndtakene vises likevel, slik at du kan bøye den senere.
-> Når {{ui:sketch.bezierSplit}} er slått på i tegnegruppen, får nye trukne Bézier-punkter delte håndtak med en gang: mens du drar trekkes begge symmetrisk ut som vanlig, deretter justeres hver side for seg, og layerling husker bryteren.
+> Når {{ui:sketch.bezierSplit}} ([[8]]) er slått på i tegnegruppen, får nye trukne Bézier-punkter delte håndtak med en gang: mens du drar trekkes begge symmetrisk ut som vanlig, deretter justeres hver side for seg, og layerling husker bryteren.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klikk punkter etter hverandre.
 => Verktøyet legger en jevn, flytende bane gjennom punktene du klikker på.
 > I de to endene av en åpen linje går kurven rett mot neste punkt, slik at det første og det siste stykket bøyer seg mindre enn de andre. Hvis du vil bøye et av dem mer, velger du endepunktet med {{ui:sketch.select}} og drar i håndtaket. I et lukket omriss bøyer alle punktene seg likt.
@@ -74,7 +74,7 @@ Begynn eller avslutt et strøk ved en åpen ende for å fortsette den linjen, sl
 > Strøket følger ikke festerutenettet, slik at det følger hånden din. Et punkt du drar i etterpå, fester seg derimot til rutenettet, med mindre {{ui:inspector.snapGrid}} er slått av.
 :::
 
-> Talltastene velger et verktøy så lenge ingen linje blir tegnet; mens du tegner en linje, angir de lengden på den (se nedenfor). Med verktøyet {{ui:sketch.select}} og linjer eller punkter valgt endrer de samme tastene dem i stedet: [[1]] gjør linjer rette og punkter til hjørner, [[2]] gjør linjer til kurver, og [[3]] gjør punkter jevne. Når ingenting er valgt, velger de verktøy som før.
+> Så lenge ingen linje blir tegnet, velger [[1]] til [[5]] et tegneverktøy og [[6]] til [[8]] slår {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} av og på; mens en linje blir tegnet, skriver talltastene inn lengden på den (se nedenfor). Med verktøyet {{ui:sketch.select}} og linjer eller punkter valgt endrer [[1]] til [[3]] dem i stedet: [[1]] gjør linjer rette og punkter til hjørner, [[2]] gjør linjer til kurver, og [[3]] gjør punkter jevne. Når ingenting er valgt, velger de verktøy som før.
 
 > Mens en linje, kurve eller bue er under tegning, flytter piltastene neste punkt ett rutenettsteg ([[Shift]] for større steg, [[Alt]] for fint steg), med forhåndsvisning, lengde og vinkel som vanlig; [[Enter]] plasserer punktet der, og når du beveger musen igjen, tar pekeren over.
 
@@ -142,7 +142,7 @@ Klikk på {{ui:sketch.lockOutline}} på linjen for å låse det valgte omrisset,
 For å låse det opp klikker du på hengelåsen i hjørnet mens det er valgt, eller klikker på {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Klikk på et linjestykke for å legge til et punkt.
 Med verktøyet {{ui:sketch.select}} legger et dobbeltklikk på en linje også til et punkt der.
 Klikk på et punkt for å fjerne det.
@@ -201,8 +201,8 @@ Når ingenting er valgt, kan du dobbeltklikke på et tomt sted for å flytte det
 ::: Mål
 Klikk på en linje eller et punkt.
 => Skissen viser lengden på linjen, eller for et punkt lengden på linjene som møtes der.
-Knappen {{ui:sketch.showMeasurements}} på skisseverktøylinjen skjuler og viser disse målene når de er i veien, for eksempel mens du former kurver. Når pekeren hviler på et punkt, viser en liten etikett ved siden av punktets X og Y i mm fra skissens origo, og følger med mens punktet dras; knappen skjuler denne etiketten også.
-Verktøyet {{ui:camera.tapeTools}} på skisseverktøylinjen måler avstanden mellom to punkter; det fortsetter å fungere selv om målene er skjult.
+Knappen {{ui:sketch.showMeasurements}} i visningslinjen til venstre skjuler og viser disse målene når de er i veien, for eksempel mens du former kurver. Når pekeren hviler på et punkt, viser en liten etikett ved siden av punktets X og Y i mm fra skissens origo, og følger med mens punktet dras; knappen skjuler denne etiketten også.
+Verktøyet {{ui:camera.tapeTools}} i visningslinjen til venstre måler avstanden mellom to punkter; det fortsetter å fungere selv om målene er skjult.
 :::
 
 ![Et L-formet omriss. Ved det valgte hjørnepunktet øverst til venstre vises lengdene på de to linjene i millimeter og vinkelen mellom dem i grader.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Et låst punkt blir stående der det er, og en inntastet verdi jobber rundt det:
 
 Å flytte et punkt endrer tre vinkler: ved selve punktet og ved de to nabohjørnene i de fjerne endene av linjene. Derfor viser layerling de to også, og hver av dem kan klikkes på og skrives inn. Slik kan du for eksempel sette hjørnet nederst til venstre til 75,5° mens punktet øverst til venstre, som flytter seg for å få det til, er valgt. Du kan regne her også, f.eks. «90-14,5».
 
-Et hjørne viser ingen vinkel der en kurve møter det, eller der mer enn to linjer møtes. Knappen {{ui:sketch.showMeasurements}} på skisseverktøylinjen skjuler vinkelen sammen med lengdene.
+Et hjørne viser ingen vinkel der en kurve møter det, eller der mer enn to linjer møtes. Knappen {{ui:sketch.showMeasurements}} i visningslinjen til venstre skjuler vinkelen sammen med lengdene.
 
 ## Avrunde eller fase hjørner
 
@@ -259,12 +259,12 @@ Velg punkter og linjer (klikk, [[Shift]] og klikk, eller dra en ramme rundt dem)
 
 En konstruksjonslinje hjelper deg med å plassere punkter uten å bli en del av legemet. Den tegnes stiplet og teller aldri som omriss: du kan dra den så langt utenfor formen du vil, uten at legemet vokser.
 
-- Slå på {{ui:sketch.construction}} i gruppen {{ui:sketch.group.draw}}. Nye linjer, også de du taster inn med mål, blir da konstruksjonslinjer. Knappen bytter tilbake til vanlige linjer.
+- Slå på {{ui:sketch.construction}} ([[6]]) i gruppen {{ui:sketch.group.draw}}. Nye linjer, også de du taster inn med mål, blir da konstruksjonslinjer. Knappen bytter tilbake til vanlige linjer.
 - En linje du allerede har tegnet, blir en konstruksjonslinje når du klikker på den og velger {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gjør den til en vanlig linje igjen. Dette fungerer også for flere valgte linjer eller en hel valgt form (dra en ramme eller trykk [[Ctrl]]+[[A]]): ett klikk gjør om alle valgte linjer i ett angresteg.
 - Nye punkter fester seg der en konstruksjonslinje krysser en annen linje – en blå ring viser det – og til endene på konstruksjonslinjen. Slik plasserer du et hjørne på en midte, i en fast avstand fra en kant eller i et kryss, uten å regne.
 - Nye punkter fester seg også til midten av hver rette linje i skissen, til sentrum av hver sirkel og hvert avrundede hjørne, og til midten av sidene på et legeme som vises under. Et punkt som dras, ignorerer midten av sine egne linjer.
 - Et utvalg du drar, fester seg med både midten og sine egne punkter: de lander på endene, hjørnene og midtpunktene til de andre linjene, på sentrum av sirkler og andre lukkede omriss, der konstruksjonslinjer krysser, og på hjørnene til et legeme under; en blå ring viser hvor. En form som plasseres eller dras inn fra {{ui:sketch.addShape}}, lander også med midten sin på disse punktene. Hold inne [[Alt]] for bare å følge rutenettet.
-- {{ui:sketch.fromMiddle}} i gruppen {{ui:sketch.group.draw}} tegner en linje fra midten: klikk på midten først, deretter enden, så går linjen like langt ut til den andre siden. Midten blir et eget punkt. Klikk på knappen igjen for å tegne vanlige linjer.
+- {{ui:sketch.fromMiddle}} ([[7]]) i gruppen {{ui:sketch.group.draw}} tegner en linje fra midten: klikk på midten først, deretter enden, så går linjen like langt ut til den andre siden. Midten blir et eget punkt. Klikk på knappen igjen for å tegne vanlige linjer.
 - En konstruksjonslinje deler ikke omrisset der den krysser det. Ved rotasjon kan den også ligge til høyre for aksen.
 
 ## Lage et legeme av skissen
@@ -380,6 +380,8 @@ Treet ved siden av et hus, en figur foran en urolig bakgrunn – der ingen farge
 | [[Shift]] | mens du tegner: fest linjen i trinn på 15°; mens du drar: hold bevegelsen langs én akse |
 | [[Alt]] | når du setter eller drar et punkt: bare på rutenettet, ingen festing til hjørner og midtpunkter |
 | tall, [[<]], [[Tab]], [[Enter]] | mens du tegner: skriv inn og angi lengden og vinkelen på neste linje |
+| [[1]] til [[5]] | når du ikke tegner: velg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og et utvalg gjør [[1]]–[[3]] rett/hjørne, kurve eller jevn |
+| [[6]], [[7]], [[8]] | når du ikke tegner: slå {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} av og på |
 | [[R]] | roter den lukkede skissen 45° |
 | [[Ctrl]]+[[L]] | lås eller lås opp det valgte omrisset, eller malbildet |
 | [[N]] | plasser et notat: neste klikk setter det på skissen |

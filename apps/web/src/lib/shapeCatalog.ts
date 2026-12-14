@@ -243,7 +243,7 @@ import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGH
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
-import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
+import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINGLE_EAR, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { ARCH_PART_LIBRARY_ENTRIES, ARCH_PART_MODELS, archPartEntryModel, archPartEntryPartCount, archPartModelOf, archPartModelText, archPartNaturalSize } from "@/lib/archPartShape";
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
@@ -326,11 +326,14 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   foldingHandle: "shape.foldingHandle",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
+  roundRoof: "shape.roundRoof",
   "half-sphere": "shape.halfSphere",
+  halfSphere: "shape.halfSphere",
   paraboloid: "shape.paraboloid",
   curvedCone: "shape.curvedCone",
   torus: "shape.torus",
   tube: "shape.tube",
+  ring: "shape.tube",
   bentTube: "shape.bentTube",
   star: "shape.star",
   heart: "shape.heart",
@@ -1134,6 +1137,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       pipeClampSinkHead: DEFAULT_PIPE_CLAMP_SINK_HEAD,
       pipeClampNutPocket: DEFAULT_PIPE_CLAMP_NUT_POCKET,
       pipeClampParts: DEFAULT_PIPE_CLAMP_PARTS,
+      pipeClampSingleEar: DEFAULT_PIPE_CLAMP_SINGLE_EAR,
       pipeClampDiameter2: NO_PIPE_CLAMP_SECOND_PIPE,
       pipeClampScrewRows: DEFAULT_PIPE_CLAMP_SCREW_ROWS,
     };
@@ -1401,6 +1405,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     pipeClampSinkHead: shape.pipeClampSinkHead,
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
+    pipeClampSingleEar: shape.pipeClampSingleEar,
     pipeClampDiameter2: shape.pipeClampDiameter2,
     pipeClampScrewRows: shape.pipeClampScrewRows,
     ladderWidth: shape.ladderWidth,
@@ -2201,6 +2206,7 @@ export function makeShapeFromAsset(
     pipeClampSinkHead: asset.kind === "pipeClamp" ? normalizePipeClampSinkHead(customization.pipeClampSinkHead) : undefined,
     pipeClampNutPocket: asset.kind === "pipeClamp" ? normalizePipeClampNutPocket(customization.pipeClampNutPocket) : undefined,
     pipeClampParts: asset.kind === "pipeClamp" ? normalizePipeClampParts(customization.pipeClampParts) : undefined,
+    pipeClampSingleEar: asset.kind === "pipeClamp" ? normalizePipeClampSingleEar(customization.pipeClampSingleEar) : undefined,
     pipeClampDiameter2: asset.kind === "pipeClamp" ? normalizePipeClampDiameter2(customization.pipeClampDiameter2) : undefined,
     pipeClampScrewRows: asset.kind === "pipeClamp" ? normalizePipeClampScrewRows(customization.pipeClampScrewRows) : undefined,
     // A caged ladder starts with every setting written down, so the panel, the file and MCP all see them.
@@ -2404,8 +2410,21 @@ export function makeShapeFromAsset(
  * this is what a person reads, and what a new object is named after.
  */
 export function shapeAssetLabel(asset: Pick<ShapeAsset, "id" | "name">): string {
-  const key = SHAPE_LABEL_KEYS[asset.id];
+  const key = Object.prototype.hasOwnProperty.call(SHAPE_LABEL_KEYS, asset.id) ? SHAPE_LABEL_KEYS[asset.id] : undefined;
   return key ? t(key) : asset.name;
+}
+
+/** The translated kind name of a parametric shape, including washer, roof and legacy ring kinds. */
+export function shapeKindLabel(shape: Pick<WorkplaneShape, "kind" | "washer" | "polygonRoof">): string {
+  if ((shape.kind === "tube" || shape.kind === "ring") && shape.washer) return t("shape.washer");
+  if (shape.kind === "polygon" && shape.polygonRoof) return t("shape.roof");
+  if (shape.kind === "archPart") return t("shape.archPart");
+  const key = Object.prototype.hasOwnProperty.call(SHAPE_LABEL_KEYS, shape.kind) ? SHAPE_LABEL_KEYS[shape.kind] : undefined;
+  if (key) return t(key);
+  // A kind with a sentence of its own but no catalogue card (an imported mesh): its name, as before.
+  const own = `shape.${shape.kind}`;
+  const text = t(own as MessageKey);
+  return text !== own ? text : shape.kind;
 }
 
 /** Names the editor itself hands out in English - a sketch, a group, anything made through MCP. */
@@ -2498,7 +2517,7 @@ export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "
   if (asset) return shapeAssetLabel(asset);
   if (!name && shape.kind === "polygon" && shape.polygonRoof) return shapeAssetLabel(roofAsset);
   // A washer is a tube underneath (#2556): without a name it is still called a washer.
-  if (!name && shape.kind === "tube" && shape.washer) return shapeAssetLabel(washerAsset);
+  if (!name && (shape.kind === "tube" || shape.kind === "ring") && shape.washer) return shapeAssetLabel(washerAsset);
   return name || shapeAssetLabel({ id: shape.kind, name: shape.kind });
 }
 

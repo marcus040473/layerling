@@ -82,7 +82,8 @@ export function colorUses(shapes: readonly WorkplaneShape[]) {
  */
 export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from: string, to: string, only?: (shape: WorkplaneShape) => boolean): WorkplaneShape[] {
   const source = exportColorKey(from);
-  if (!source) return [...shapes];
+  const target = exportColorKey(to);
+  if (!source || !target) return [...shapes];
   const same = (color: string | undefined | null) => exportColorKey(color) === source;
   // Only what the file takes changes, as exportColorOrder goes: a colour a hidden part, a hole or a group's unshown own
   // colour carries is no filament, and changing it only changed the design behind the user's back (Antigravity round 3).

@@ -31,7 +31,7 @@ Jos haluat syöttää pituuden numeroina, katso [Viivat numeroilla](#lines-by-nu
 > Jokainen napsauttamasi piste osuu ruudukkoon, joka on valittu asetuksessa {{ui:inspector.snapGrid}}. Kun [[Shift]] on painettuna, 15° askel menee edelle: pituus kulkee yhä ruudukon askelin, mutta päätepiste voi osua ruudukon viivojen väliin.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Napsauta kaaren kaksi päätepistettä.
 Napsauta kolmas piste, jonka kautta kaari kulkee.
 => Kolmanteen napsautukseen asti esikatselu seuraa osoitinta, ja ilmoitus kertoo säteen.
@@ -40,7 +40,7 @@ Napsauta kolmas piste, jonka kautta kaari kulkee.
 > Piirtämisen jälkeen kaari on tavallista pisteistä ja käyristä koostuvaa geometriaa: siirrä, leikkaa tai pyyhi sitä kuten mitä tahansa muutakin viivaa.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Napsauta pistettä ja vedä suuntaan, johon viivan tulee jatkua, kuten Illustratorin tai Inkscapen kynätyökalulla.
 => Mitä pidemmälle vedät, sitä enemmän viiva kaartuu.
 => Osuus uuteen pisteeseen taipuu mukana vetäessäsi, joten näet heti tuloksen.
@@ -48,10 +48,10 @@ Napsauta pistettä ja vedä suuntaan, johon viivan tulee jatkua, kuten Illustrat
 > Tuletko Tinkercadista ja haluat vain napsautella pisteitä? Valitse silloin työkalu {{ui:sketch.smooth}}.
 > Ensimmäinen osuus taipuu alustaan vain, jos vedät myös ensimmäisessä pisteessä. Pelkällä napsautuksella viiva lähtee pisteestä suorana; voit taivuttaa sitä myöhemmin valitsemalla pisteen työkalulla {{ui:sketch.select}} ja vetämällä sen kahvasta.
 > Piste, jota vain napsautat, ei vedä lainkaan: kahden napsautetun pisteen välissä viiva pysyy suorana, kuten Tinkercadissa. Sen kahvat näkyvät silti, joten voit taivuttaa sitä myöhemmin.
-> Kun {{ui:sketch.bezierSplit}} on päällä piirtoryhmässä, uudet vedetyt Bézier-pisteet saavat heti erotetut kahvat: vedettäessä molemmat kahvat vetäytyvät symmetrisesti kuten tavallisesti, sen jälkeen kumpaakin puolta voi säätää erikseen, ja layerling muistaa kytkimen.
+> Kun {{ui:sketch.bezierSplit}} ([[8]]) on päällä piirtoryhmässä, uudet vedetyt Bézier-pisteet saavat heti erotetut kahvat: vedettäessä molemmat kahvat vetäytyvät symmetrisesti kuten tavallisesti, sen jälkeen kumpaakin puolta voi säätää erikseen, ja layerling muistaa kytkimen.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Napsauta pisteitä peräkkäin.
 => Työkalu piirtää sujuvan kaaren napsauttamiesi pisteiden kautta.
 > Avoimen viivan molemmissa päissä käyrä suuntautuu suoraan kohti seuraavaa pistettä, joten ensimmäinen ja viimeinen osuus kaartuvat muita vähemmän. Jos haluat taivuttaa jompaakumpaa enemmän, valitse sen päätepiste työkalulla {{ui:sketch.select}} ja vedä sen kahvasta. Suljetussa ääriviivassa jokainen piste taipuu samalla tavoin.
@@ -74,7 +74,7 @@ Aloita tai päätä veto avoimesta päästä jatkaaksesi kyseistä viivaa, jollo
 > Veto ei noudata kohdistusruudukkoa, jotta se seuraa kättäsi. Jälkikäteen vetämäsi piste sen sijaan tarttuu ruudukkoon, ellei asetus {{ui:inspector.snapGrid}} ole kytketty pois päältä.
 :::
 
-> Numeronäppäimet valitsevat työkalun niin kauan kuin viivaa ei piirretä; piirtämisen aikana ne syöttävät viivan pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, samat näppäimet muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
+> Kun viivaa ei piirretä, [[1]]–[[5]] valitsevat piirtotyökalun ja [[6]]–[[8]] kytkevät asetukset {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle ja pois; viivaa piirrettäessä numerot syöttävät sen pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, [[1]]–[[3]] muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
 
 > Kun viiva, käyrä tai kaari on kesken, nuolinäppäimet siirtävät seuraavaa pistettä yhden ruudukkoaskeleen ([[Shift]] suurempi askel, [[Alt]] hieno askel) ja näyttävät esikatselun, pituuden ja kulman tavalliseen tapaan; [[Enter]] asettaa pisteen, ja hiiren liikuttaminen palauttaa ohjauksen osoittimelle.
 
@@ -142,7 +142,7 @@ Napsauta palkissa {{ui:sketch.lockOutline}} lukitaksesi valitun ääriviivan, sa
 Vapauta se napsauttamalla sen kulmassa olevaa riippulukkoa sen ollessa valittuna tai napsauttamalla {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Napsauta viivaosuutta lisätäksesi siihen pisteen.
 Kun työkalu {{ui:sketch.select}} on käytössä, myös viivan kaksoisnapsautus lisää siihen pisteen.
 Napsauta pistettä poistaaksesi sen.
@@ -201,8 +201,8 @@ Kun mitään ei ole valittuna, kaksoisnapsauta tyhjää kohtaa liu'uttaaksesi se
 ::: Mitat
 Napsauta viivaa tai pistettä.
 => Luonnos näyttää viivan pituuden – tai pisteen kohdalla siinä kohtaavien viivojen pituudet.
-Luonnostyökalupalkin painike {{ui:sketch.showMeasurements}} piilottaa ja näyttää nämä mitat silloin, kun ne ovat tiellä, esimerkiksi kaaria muotoiltaessa. Kun osoitin lepää pisteen päällä, pieni lappu sen vieressä näyttää pisteen X- ja Y-koordinaatit millimetreinä luonnoksen origosta ja seuraa pistettä sitä vedettäessä; sama painike piilottaa myös tämän lapun.
-Luonnostyökalupalkin työkalu {{ui:camera.tapeTools}} mittaa kahden pisteen välisen etäisyyden; se toimii edelleen myös mittojen ollessa piilotettuina.
+Vasemman reunan näkymäpalkin painike {{ui:sketch.showMeasurements}} piilottaa ja näyttää nämä mitat silloin, kun ne ovat tiellä, esimerkiksi kaaria muotoiltaessa. Kun osoitin lepää pisteen päällä, pieni lappu sen vieressä näyttää pisteen X- ja Y-koordinaatit millimetreinä luonnoksen origosta ja seuraa pistettä sitä vedettäessä; sama painike piilottaa myös tämän lapun.
+Vasemman reunan näkymäpalkin työkalu {{ui:camera.tapeTools}} mittaa kahden pisteen välisen etäisyyden; se toimii edelleen myös mittojen ollessa piilotettuina.
 :::
 
 ![L-muotoinen ääriviiva. Valitussa kulmapisteessä ylhäällä vasemmalla näkyvät kahden viivan pituudet millimetreinä ja niiden välinen kulma asteina.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Lukittu piste pysyy paikallaan, ja syötetty arvo toimii sen ehdoilla: pituus si
 
 Pisteen siirtäminen muuttaa kolmea kulmaa: itse pisteessä sekä sen viivojen toisissa päissä olevissa kahdessa naapurikulmassa. Siksi layerling näyttää myös ne kaksi, ja jokaista voi napsauttaa ja muokata kirjoittamalla. Näin voit asettaa esimerkiksi vasemman alakulman arvoon 75,5° samalla, kun ylhäällä vasemmalla oleva ja sen vuoksi siirtyvä piste on valittuna. Täälläkin voi laskea, esim. ”90-14,5”.
 
-Kulmassa ei näy astelukua, jos siihen liittyy kaari tai jos siinä kohtaa useampi kuin kaksi viivaa. Luonnostyökalupalkin painike {{ui:sketch.showMeasurements}} piilottaa kulman yhdessä pituuksien kanssa.
+Kulmassa ei näy astelukua, jos siihen liittyy kaari tai jos siinä kohtaa useampi kuin kaksi viivaa. Vasemman reunan näkymäpalkin painike {{ui:sketch.showMeasurements}} piilottaa kulman yhdessä pituuksien kanssa.
 
 ## Kulmien pyöristäminen ja viistäminen
 
@@ -259,12 +259,12 @@ Valitse pisteet ja viivat (napsauta, pidä [[Shift]] painettuna ja napsauta, tai
 
 Apuviiva auttaa asettamaan pisteitä muuttumatta osaksi kappaletta. Se piirretään katkoviivana eikä se koskaan kuulu ääriviivaan: voit vetää sen niin kauas muodon ulkopuolelle kuin haluat ilman, että kappale kasvaa.
 
-- Ota ryhmässä {{ui:sketch.group.draw}} käyttöön {{ui:sketch.construction}}. Uudet viivat – myös mitoilla syötetyt – ovat silloin apuviivoja. Sama painike vaihtaa takaisin tavallisiin viivoihin.
+- Ota ryhmässä {{ui:sketch.group.draw}} käyttöön {{ui:sketch.construction}} ([[6]]). Uudet viivat – myös mitoilla syötetyt – ovat silloin apuviivoja. Sama painike vaihtaa takaisin tavallisiin viivoihin.
 - Jo piirtämäsi viiva muuttuu apuviivaksi, kun napsautat sitä ja valitset {{ui:sketch.makeConstruction}}. Painike {{ui:sketch.makeSolid}} muuttaa sen taas tavalliseksi viivaksi. Tämä toimii myös usealle valitulle viivalle tai koko valitulle muodolle (vedä kehys tai paina [[Ctrl]]+[[A]]): yksi napsautus muuntaa kaikki valitut viivat yhdellä kumoamisaskeleella.
 - Uudet pisteet tarttuvat apuviivan ja toisen viivan leikkauskohtaan – sininen rengas näyttää sen – sekä apuviivan päihin. Näin asetat kulman keskikohtaan, tietylle etäisyydelle reunasta tai leikkauspisteeseen laskematta.
 - Uudet pisteet tarttuvat myös luonnoksen jokaisen suoran viivan keskikohtaan, jokaisen ympyrän ja pyöristetyn kulman keskipisteeseen sekä alla näkyvän kappaleen sivujen keskikohtiin. Vedettävä piste jättää huomiotta omien viivojensa keskikohdan.
 - Vetämäsi valinta tarttuu keskikohdastaan ja omista pisteistään: ne osuvat muiden viivojen päihin, kulmiin ja keskikohtiin, ympyröiden ja muiden suljettujen ääriviivojen keskipisteisiin, apuviivojen leikkauskohtiin sekä alla olevan kappaleen kulmiin; sininen rengas näyttää kohdan. Myös valikosta {{ui:sketch.addShape}} asetettu tai vedetty muoto asettuu keskikohdaltaan näihin pisteisiin. Pidä [[Alt]] painettuna noudattaaksesi vain ruudukkoa.
-- Ryhmässä {{ui:sketch.group.draw}} oleva {{ui:sketch.fromMiddle}} piirtää viivan sen keskeltä: napsauta ensin keskikohtaa ja sitten päätä, niin viiva jatkuu saman verran toiselle puolelle. Keskikohdasta tulee oma pisteensä. Napsauta painiketta uudelleen piirtääksesi taas tavallisia viivoja.
+- Ryhmässä {{ui:sketch.group.draw}} oleva {{ui:sketch.fromMiddle}} ([[7]]) piirtää viivan sen keskeltä: napsauta ensin keskikohtaa ja sitten päätä, niin viiva jatkuu saman verran toiselle puolelle. Keskikohdasta tulee oma pisteensä. Napsauta painiketta uudelleen piirtääksesi taas tavallisia viivoja.
 - Apuviiva ei katkaise ääriviivaa kohdassa, jossa se leikkaa sen. Pyöräytyksessä se saa sijaita myös akselin oikealla puolella.
 
 ## Kappaleen tekeminen luonnoksesta
@@ -380,6 +380,8 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 | [[Shift]] | piirrettäessä: kohdista viiva 15° askelin; vedettäessä: pidä liike yhdellä akselilla |
 | [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin |
 | numero, [[<]], [[Tab]], [[Enter]] | piirrettäessä: syötä ja vahvista seuraavan viivan pituus ja kulma |
+| [[1]]–[[5]] | kun ei piirretä: valitse {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} tai {{ui:sketch.freehand}}; työkalulla {{ui:sketch.select}} valinnan kanssa [[1]]–[[3]] muuttavat suoraksi/kulmaksi, kaareksi tai pehmeäksi |
+| [[6]], [[7]], [[8]] | kun ei piirretä: kytke {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle tai pois |
 | [[R]] | käännä suljettua luonnosta 45° |
 | [[Ctrl]]+[[L]] | lukitse tai avaa valitun ääriviivan tai mallikuvan lukitus |
 | [[N]] | lisää muistiinpano: seuraava napsautus asettaa sen luonnokseen |
