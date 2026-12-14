@@ -242,6 +242,8 @@ function customFontCharacters(states: WorkplaneShape[][]) {
     texts.forEach((text) => textCharacters(text.trim() || " ", glyphs).forEach((character) => used.add(character)));
     characters.set(font, used);
   };
+  // The text a swappable label of a bin carries as its own (Discussion #2509): it is drawn in the bin's font.
+  let ownTexts = new Map<string, string[]>();
   const visit = (shape: WorkplaneShape) => {
     // A text or bin stood up or turned is a mesh that keeps its fields and its parametricSource: turning it back builds
     // its letters again, so they travel too.
@@ -259,13 +261,23 @@ function customFontCharacters(states: WorkplaneShape[][]) {
     }
     // A bin's letters (#1308).
     if (isCustomFontId(shape.gridfinityLabelFont) && kindOrSource("gridfinity")) {
-      use(shape.gridfinityLabelFont, [...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);
+      use(shape.gridfinityLabelFont, [...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? ""), ...(ownTexts.get(shape.id) ?? [])]);
     }
     shape.groupedShapes?.forEach(visit);
     // The body as it was before a fillet or chamfer: taking the edges back, or changing them, builds its text again.
     shape.edgeTreatmentHistory?.forEach((entry) => visit(entry.before));
   };
-  states.forEach((shapes) => shapes.forEach(visit));
+  states.forEach((shapes) => {
+    ownTexts = new Map();
+    // Also a label inside a group or bundle, or as it was before a fillet: taking it out builds its letters again.
+    const collect = (shape: WorkplaneShape) => {
+      if (shape.gridfinityLabelOf && shape.gridfinityLabelOwnText) ownTexts.set(shape.gridfinityLabelOf, [...(ownTexts.get(shape.gridfinityLabelOf) ?? []), shape.gridfinityLabelOwnText]);
+      shape.groupedShapes?.forEach(collect);
+      shape.edgeTreatmentHistory?.forEach((entry) => collect(entry.before));
+    };
+    shapes.forEach(collect);
+    shapes.forEach(visit);
+  });
   return characters;
 }
 
@@ -1913,6 +1925,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   // The slot a swap label was laid out for: a wall, or a compartment as "column,row".
   if (definition.gridfinityLabelShelf !== undefined && typeof definition.gridfinityLabelShelf !== "string") throw new Error(`${label}.gridfinityLabelShelf must be a name`);
+  // A swap label's own text, in place of its shelf's.
+  if (definition.gridfinityLabelOwnText !== undefined && (typeof definition.gridfinityLabelOwnText !== "string" || definition.gridfinityLabelOwnText.length > MAX_GRIDFINITY_LABEL_TEXT_LENGTH)) {
+    throw new Error(`${label}.gridfinityLabelOwnText must be a string of at most ${MAX_GRIDFINITY_LABEL_TEXT_LENGTH} characters`);
+  }
   // A Rounded box's own corner radii (Discussion #1470), also on a box frame made of one.
   if (definition.cornerFillets !== undefined) {
     const corners = definition.cornerFillets;
@@ -2816,7 +2832,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
       throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip, tClipSeat, joiner or edgeJoiner`);
     }
-    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "skadisScrewSize"] as const) {
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall", "skadisScrewSize"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);

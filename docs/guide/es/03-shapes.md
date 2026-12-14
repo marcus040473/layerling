@@ -339,6 +339,7 @@ Una placa con patrón es una malla, como un modelo importado: se puede agrupar, 
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (con {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} u {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} o {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} y {{ui:pictureFrame.profileHeight}} son el tamaño de la moldura, {{ui:pictureFrame.relief}} la profundidad de su forma, y {{ui:pictureFrame.edgeBreak}} suaviza las dos aristas visibles.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} o {{ui:pictureFrame.edge.zigzag}}, con {{ui:pictureFrame.edgeAmplitude}} y {{ui:pictureFrame.edgePitch}}. El patrón se reparte para que cierre de forma regular alrededor del marco.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} o {{ui:pictureFrame.hangers.two}} corta ranuras de ojo de cerradura en la parte trasera del listón superior. Pon en la pared un clavo o tornillo con cabeza de hasta 8 mm, mete la cabeza por el agujero redondo y deja que el marco se deslice hacia abajo. Las ranuras se abren hacia la cama, así que el marco se sigue imprimiendo sin soportes.
 
 La línea bajo los ajustes indica el tamaño máximo del vidrio, el paspartú y la trasera, cuánto se ve de la imagen y la profundidad del galce. Si el galce necesita más espacio del que tiene la moldura, la moldura se construye más alta o más ancha, y la línea también lo indica.
 
@@ -346,7 +347,7 @@ Por ahora, un marco más grande que la cama de impresión se puede cortar con {{
 
 ## Piezas para casas en miniatura
 
-Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros para una casa en miniatura o una maqueta de tren: la biblioteca los tiene en {{ui:library.section.architecture}}, una ficha por estilo. Una ficha añade una pieza de su estilo; en la tarjeta de la pieza eliges cualquiera de las 60 piezas en {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una palabra en {{ui:archPart.search}}. La pieza se construye a partir de sus ajustes, así que todo se puede cambiar en cualquier momento:
+Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros para una casa en miniatura o una maqueta de tren: la biblioteca los tiene en {{ui:library.section.architecture}}, una ficha por estilo. Una ficha añade una pieza de su estilo; en la tarjeta de la pieza eliges cualquiera de las 62 piezas en {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una palabra en {{ui:archPart.search}}. La pieza se construye a partir de sus ajustes, así que todo se puede cambiar en cualquier momento:
 
 - {{ui:archPart.width}} y {{ui:archPart.height}} construyen la pieza de nuevo con ese tamaño, así los arcos y los ladrillos mantienen su forma. Tirar de los tiradores solo la estira.
 - Las filas de debajo muestran lo que tiene esta pieza: {{ui:archPart.relief}}, sus divisiones (parteluces, cuarterones, tablas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} en una buhardilla, {{ui:archPart.text}} en un letrero, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} para un generador de humo, y {{ui:archPart.openPanes}} para poner lámina transparente por detrás.
@@ -354,7 +355,12 @@ Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros par
 - {{ui:archPart.barWidth}} (ventanas y puertas con parteluces): el ancho de los parteluces. Sin un valor propio siguen el tamaño y quedan finos en una ventana pequeña. Para una boquilla de 0,4 mm pon de 0,8 a 1 mm y se imprimen incluso en una ventana de 12 × 8 mm. Reduce la ventana con {{ui:archPart.width}} y {{ui:archPart.height}}: tirar del marco también estira los parteluces.
 - {{ui:archPart.textBothSides}} (letreros colgantes): el texto aparece en ambas caras del letrero y se lee desde los dos sentidos de la calle. El letrero sigue imprimiéndose plano de costado sin soportes.
 
-El número en la esquina de una casilla indica cuántas piezas tiene su estilo; deja el puntero sobre la casilla para verlo junto a las 60 en total.
+El número en la esquina de una casilla indica cuántas piezas tiene su estilo; deja el puntero sobre la casilla para verlo junto a las 62 en total.
+
+Para un muro de ladrillo con hornacinas, como un muro de contención en una maqueta de tren, {{ui:archPart.cat.klinker_stadthaus}} tiene dos piezas sin ventana:
+
+- **Brick Arch (Rowlock)**: un arco de ladrillos de canto, con uno a tres anillos en **Brick Rings**. {{ui:archPart.width}} es el ancho de la hornacina y {{ui:archPart.height}} cuánto sube el hueco por encima de sus esquinas superiores, donde se apoya el arco; los anillos lo rodean. La mitad del ancho da un arco de medio punto, menos un arco rebajado, más un arco apuntado. {{ui:archPart.addCutout}} coloca al lado la parte superior en arco de la hornacina como agujero, tan profunda como {{ui:archPart.wall}}: agrúpala con el muro y la hornacina tendrá su remate redondo.
+- **Brick Capping Course**: la albardilla sobre un muro; se coloca allí con [[C]]. **Length** va a lo largo del muro, {{ui:archPart.height}} es el grosor del muro y {{ui:archPart.relief}} la altura de una hilada. **Brick Courses** fija cuántas hiladas hay: cada una va desplazada medio ladrillo y la de arriba es de ladrillos de canto.
 
 Una pieza nueva está tumbada de espaldas, sobre el lado que se pega: así es también como mejor se imprime. Pásala sobre una pared y se coloca en ella de pie, igual que toda forma nueva se coloca en la cara bajo el puntero; una pieza que ya tienes llega allí con [[C]]. Una buhardilla se coloca igual sobre un tejado inclinado. Un letrero colgante y una chimenea ofrecen también {{ui:archPart.posePrint}} en {{ui:archPart.pose}}.
 

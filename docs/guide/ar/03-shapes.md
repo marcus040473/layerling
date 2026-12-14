@@ -339,6 +339,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}} أو {{ui:pictureFrame.outline.rounded}} (مع {{ui:pictureFrame.cornerRadius}}) أو {{ui:pictureFrame.outline.arch}} أو {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}} أو {{ui:pictureFrame.profile.bevel}} أو {{ui:pictureFrame.profile.rising}} أو {{ui:pictureFrame.profile.cove}} أو {{ui:pictureFrame.profile.bead}} أو {{ui:pictureFrame.profile.ogee}} أو {{ui:pictureFrame.profile.steps}} أو {{ui:pictureFrame.profile.astragal}} أو {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} و{{ui:pictureFrame.profileHeight}} هما مقاسا العارضة، و{{ui:pictureFrame.relief}} يحدد مدى عمق شكلها، و{{ui:pictureFrame.edgeBreak}} يزيل الحدة عن الحافتين الظاهرتين.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}} أو {{ui:pictureFrame.edge.waves}} أو {{ui:pictureFrame.edge.scallops}} أو {{ui:pictureFrame.edge.pearls}} أو {{ui:pictureFrame.edge.zigzag}}، مع {{ui:pictureFrame.edgeAmplitude}} و{{ui:pictureFrame.edgePitch}}. تُوزَّع الزخرفة بحيث تنغلق بانتظام حول الإطار.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} أو {{ui:pictureFrame.hangers.two}} يقطع فتحات على شكل ثقب مفتاح في ظهر الضلع العلوي. ثبّت في الجدار مسمارًا أو برغيًا برأس حتى 8 مم، وأدخل الرأس في الثقب الدائري ودع الإطار ينزلق إلى الأسفل. تنفتح الفتحات نحو سطح الطباعة، فيبقى الإطار قابلًا للطباعة بلا دعامات.
 
 يذكر السطر الذي تحت الإعدادات أقصى مقاس للزجاج والإطار الداخلي واللوح الخلفي، وكم يظهر من الصورة، وما عمق التجويف. وحين يحتاج التجويف إلى مساحة أكبر مما في العارضة، تُبنى العارضة أعلى أو أعرض، ويذكر السطر ذلك أيضًا.
 
@@ -346,7 +347,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ## أجزاء مبانٍ لمجسمات المنازل
 
-أبواب ونوافذ وواجهات محلات ونوافذ سقفية ومداخن وميازيب على شكل تماثيل ولافتات لمجسم منزل أو لنموذج سكة حديد: تجدها في المكتبة تحت {{ui:library.section.architecture}}، بلاطة واحدة لكل طراز. تضيف البلاطة جزءًا من طرازها؛ ثم تختار في بطاقة الجزء أيًّا من الأجزاء الستين تحت {{ui:archPart.model}}، وتضيّق القائمة عبر {{ui:archPart.style}} أو بكلمة في {{ui:archPart.search}}. يُبنى الجزء من إعداداته، لذا يمكن تغيير كل شيء في أي وقت:
+أبواب ونوافذ وواجهات محلات ونوافذ سقفية ومداخن وميازيب على شكل تماثيل ولافتات لمجسم منزل أو لنموذج سكة حديد: تجدها في المكتبة تحت {{ui:library.section.architecture}}، بلاطة واحدة لكل طراز. تضيف البلاطة جزءًا من طرازها؛ ثم تختار في بطاقة الجزء أيًّا من الأجزاء الاثنين والستين تحت {{ui:archPart.model}}، وتضيّق القائمة عبر {{ui:archPart.style}} أو بكلمة في {{ui:archPart.search}}. يُبنى الجزء من إعداداته، لذا يمكن تغيير كل شيء في أي وقت:
 
 - {{ui:archPart.width}} و{{ui:archPart.height}} يعيدان بناء الجزء بهذا المقاس، فتحتفظ الأقواس والطوب بشكلها. أما سحب المقابض فيمطّه فقط.
 - تُظهر الصفوف التالية ما يملكه هذا الجزء: {{ui:archPart.relief}}، وتقسيمه (القضبان، الحشوات، الألواح)، و{{ui:archPart.arch}}، و{{ui:archPart.roofAngle}} للنافذة السقفية، و{{ui:archPart.text}} للافتة، و{{ui:archPart.hollow}} مع {{ui:archPart.smokeDia}} لمولّد الدخان، و{{ui:archPart.openPanes}} لإدخال رقاقة شفافة من الخلف.
@@ -354,7 +355,12 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - {{ui:archPart.barWidth}} (النوافذ والأبواب ذات القضبان): عرض القضبان. من دون قيمة خاصة تتبع الحجم وتصبح رفيعة في نافذة صغيرة. لفوهة 0.4 مم اضبطها على 0.8 إلى 1 مم، فتُطبع حتى في نافذة 12 × 8 مم. صغّر النافذة عبر {{ui:archPart.width}} و{{ui:archPart.height}}: سحب الإطار يمدّ القضبان أيضًا.
 - {{ui:archPart.textBothSides}} (اللافتات المعلقة): يظهر النص على جانبي اللوحة ويُقرأ من جهتي الشارع. وتُطبع اللافتة مع ذلك مسطحة على جانبها بلا دعامات.
 
-الرقم في زاوية البلاطة يبيّن عدد الأجزاء في نمطها؛ مرّر المؤشر فوق البلاطة لترى العدد بجانب المجموع البالغ 60.
+الرقم في زاوية البلاطة يبيّن عدد الأجزاء في نمطها؛ مرّر المؤشر فوق البلاطة لترى العدد بجانب المجموع البالغ 62.
+
+لجدار من الطوب فيه تجاويف، مثل جدار استنادي في نموذج سكة حديد، يضم {{ui:archPart.cat.klinker_stadthaus}} جزأين بلا نافذة:
+
+- **Brick Arch (Rowlock)**: قوس من طوب موضوع على حافته، بحلقة إلى ثلاث حلقات تحت **Brick Rings**. {{ui:archPart.width}} هو عرض التجويف، و{{ui:archPart.height}} مقدار ارتفاع الفتحة فوق زاويتيه العلويتين اللتين يستقر عليهما القوس؛ وتدور الحلقات حولها. نصف العرض يعطي قوسًا نصف دائري، والأقل قوسًا مسطحًا، والأكثر قوسًا مدببًا. يضع {{ui:archPart.addCutout}} الجزء العلوي المقوس من التجويف بجانبه كثقب، بعمق {{ui:archPart.wall}}: اجمعه مع الجدار فيحصل التجويف على أعلاه المستدير.
+- **Brick Capping Course**: الغطاء على طول أعلى الجدار؛ يصل إليه بالمفتاح [[C]]. يمتد **Length** على طول الجدار، و{{ui:archPart.height}} هو سُمك الجدار، و{{ui:archPart.relief}} ارتفاع صف واحد. يحدد **Brick Courses** عدد الصفوف: كل صف مزاح بنصف طوبة، والصف العلوي من طوب على حافته.
 
 يستلقي الجزء الجديد على ظهره، على الجانب الذي يُلصق: وهكذا يُطبع أفضل أيضًا. مرّره فوق جدار فيستقر عليه قائمًا، كما يستقر كل شكل جديد على الوجه الذي تحت المؤشر؛ وتنقل جزءًا موجودًا إلى هناك بالمفتاح [[C]]. وتستقر النافذة السقفية بالطريقة نفسها على سقف مائل. وتعرض اللافتة المعلّقة والمدخنة أيضًا {{ui:archPart.posePrint}} تحت {{ui:archPart.pose}}.
 

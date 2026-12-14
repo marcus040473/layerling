@@ -339,6 +339,7 @@ En mönsterplatta är ett nät, som en importerad modell: den går att gruppera,
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (med {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} eller {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} eller {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} och {{ui:pictureFrame.profileHeight}} är listens mått, {{ui:pictureFrame.relief}} hur djupt dess form går, och {{ui:pictureFrame.edgeBreak}} tar bort skärpan från båda synliga kanterna.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} eller {{ui:pictureFrame.edge.zigzag}}, med {{ui:pictureFrame.edgeAmplitude}} och {{ui:pictureFrame.edgePitch}}. Mönstret fördelas så att det går jämnt ut runt hela ramen.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} eller {{ui:pictureFrame.hangers.two}} skär nyckelhålsspår i baksidan av den övre listen. Sätt en spik eller skruv med huvud upp till 8 mm i väggen, stick in huvudet genom det runda hålet och låt ramen glida ner. Spåren öppnar sig mot byggplattan, så ramen skrivs fortfarande ut utan stöd.
 
 Raden under inställningarna säger hur stora glas, passepartout och bakskiva får vara som mest, hur mycket av bilden som syns och hur djup falsen är. Där falsen behöver mer plats än listen har byggs listen högre eller bredare, och det står också på raden.
 
@@ -346,7 +347,7 @@ En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.to
 
 ## Husdelar för modellhus
 
-Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skyltar för ett modellhus eller en modelljärnväg: biblioteket har dem under {{ui:library.section.architecture}}, en ruta för varje stil. En ruta lägger in en del i sin stil; i delens kort väljer du vilken som helst av de 60 delarna under {{ui:archPart.model}}, avgränsat med {{ui:archPart.style}} eller med ett ord i {{ui:archPart.search}}. Delen byggs av sina inställningar, så allt kan ändras när som helst:
+Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skyltar för ett modellhus eller en modelljärnväg: biblioteket har dem under {{ui:library.section.architecture}}, en ruta för varje stil. En ruta lägger in en del i sin stil; i delens kort väljer du vilken som helst av de 62 delarna under {{ui:archPart.model}}, avgränsat med {{ui:archPart.style}} eller med ett ord i {{ui:archPart.search}}. Delen byggs av sina inställningar, så allt kan ändras när som helst:
 
 - {{ui:archPart.width}} och {{ui:archPart.height}} bygger delen på nytt i den storleken, så valv och tegel behåller sin form. Att dra i handtagen sträcker den bara.
 - Raderna under visar vad den här delen har: {{ui:archPart.relief}}, dess indelning (spröjsar, speglar, brädor), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} för en takkupa, {{ui:archPart.text}} för en skylt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} för en rökgenerator, och {{ui:archPart.openPanes}} för att sätta in klar plastfilm bakifrån.
@@ -354,7 +355,12 @@ Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skylta
 - {{ui:archPart.barWidth}} (fönster och dörrar med spröjs): hur breda spröjsen är. Utan eget värde följer de storleken och blir tunna på ett litet fönster. För ett 0,4 mm munstycke ställer du in 0,8 till 1 mm, så går de att skriva ut även på ett fönster på 12 × 8 mm. Gör fönstret mindre med {{ui:archPart.width}} och {{ui:archPart.height}}: att dra i ramen sträcker även spröjsen.
 - {{ui:archPart.textBothSides}} (hängskyltar): texten står på båda sidor av skylten och kan läsas från båda hållen längs gatan. Skylten skrivs fortfarande ut platt på sidan utan stöd.
 
-Siffran i rutans hörn visar hur många delar stilen har; håll pekaren över rutan för att se den bredvid de 60 totalt.
+Siffran i rutans hörn visar hur många delar stilen har; håll pekaren över rutan för att se den bredvid de 62 totalt.
+
+För en tegelmur med nischer, till exempel en stödmur på en modelljärnväg, har {{ui:archPart.cat.klinker_stadthaus}} två delar utan fönster:
+
+- **Brick Arch (Rowlock)**: en båge av tegel på högkant, med en till tre ringar under **Brick Rings**. {{ui:archPart.width}} är nischens bredd och {{ui:archPart.height}} hur högt öppningen stiger över dess övre hörn, som bågen vilar på; ringarna går runt om. Halva bredden ger en rundbåge, mindre en flat segmentbåge, mer en spetsbåge. {{ui:archPart.addCutout}} lägger nischens välvda topp bredvid som ett hål, lika djupt som {{ui:archPart.wall}}: gruppera det med muren så får nischen sin rundade topp.
+- **Brick Capping Course**: täckningen ovanpå en mur; den hamnar där med [[C]]. **Length** löper längs muren, {{ui:archPart.height}} är murens tjocklek och {{ui:archPart.relief}} höjden på ett skift. **Brick Courses** anger hur många skift det är: vart och ett är förskjutet en halv sten, och det översta står på högkant.
 
 En ny del ligger på rygg, på sidan som limmas fast: så skrivs den också ut bäst. För den över en vägg så landar den upprätt på väggen, precis som varje ny form landar på ytan under pekaren; en del du redan har flyttar du dit med [[C]]. En takkupa landar på samma sätt på ett lutande tak. En hängande skylt och en skorsten erbjuder också {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 

@@ -339,6 +339,7 @@ O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată,
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (cu {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} sau {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} sau {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} și {{ui:pictureFrame.profileHeight}} sunt dimensiunile baghetei, {{ui:pictureFrame.relief}} cât de adânc merge forma ei, iar {{ui:pictureFrame.edgeBreak}} ia ascuțimea de pe ambele muchii vizibile.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} sau {{ui:pictureFrame.edge.zigzag}}, cu {{ui:pictureFrame.edgeAmplitude}} și {{ui:pictureFrame.edgePitch}}. Modelul este distribuit astfel încât să se închidă uniform în jurul ramei.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} sau {{ui:pictureFrame.hangers.two}} taie fante în formă de gaură de cheie în spatele baghetei de sus. Puneți în perete un cui sau un șurub cu capul de până la 8 mm, treceți capul prin gaura rotundă și lăsați rama să alunece în jos. Fantele se deschid spre patul de imprimare, deci rama se tipărește în continuare fără suporturi.
 
 Rândul de sub setări spune cât de mari pot fi cel mult geamul, paspartuul și spatele, cât se vede din imagine și cât de adânc este falțul. Acolo unde falțul are nevoie de mai mult loc decât are bagheta, bagheta este construită mai înaltă sau mai lată, iar rândul spune și asta.
 
@@ -346,7 +347,7 @@ Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{u
 
 ## Elemente de construcție pentru case în miniatură
 
-Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o casă în miniatură sau o machetă de cale ferată: biblioteca le are sub {{ui:library.section.architecture}}, câte o plăcuță pentru fiecare stil. O plăcuță inserează un element în stilul ei; în cardul elementului alegi apoi oricare dintre cele 60 de elemente sub {{ui:archPart.model}}, restrângând lista cu {{ui:archPart.style}} sau cu un cuvânt în {{ui:archPart.search}}. Elementul se construiește din setările lui, așa că totul se poate schimba oricând:
+Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o casă în miniatură sau o machetă de cale ferată: biblioteca le are sub {{ui:library.section.architecture}}, câte o plăcuță pentru fiecare stil. O plăcuță inserează un element în stilul ei; în cardul elementului alegi apoi oricare dintre cele 62 de elemente sub {{ui:archPart.model}}, restrângând lista cu {{ui:archPart.style}} sau cu un cuvânt în {{ui:archPart.search}}. Elementul se construiește din setările lui, așa că totul se poate schimba oricând:
 
 - {{ui:archPart.width}} și {{ui:archPart.height}} reconstruiesc elementul la acea mărime, așa că arcele și cărămizile își păstrează forma. Tragerea de mânere doar îl întinde.
 - Rândurile de dedesubt arată ce are acest element: {{ui:archPart.relief}}, împărțirea lui (șprosuri, panouri, scânduri), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pentru o lucarnă, {{ui:archPart.text}} pentru o firmă, {{ui:archPart.hollow}} cu {{ui:archPart.smokeDia}} pentru un generator de fum și {{ui:archPart.openPanes}} pentru a pune folie transparentă din spate.
@@ -354,7 +355,12 @@ Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o cas
 - {{ui:archPart.barWidth}} (ferestre și uși cu șprosuri): cât de late sunt șprosurile. Fără o valoare proprie urmează mărimea și devin subțiri la o fereastră mică. Pentru o duză de 0,4 mm pune 0,8 până la 1 mm, și se imprimă chiar și la o fereastră de 12 × 8 mm. Micșorează fereastra cu {{ui:archPart.width}} și {{ui:archPart.height}}: tragerea de cadru întinde și șprosurile.
 - {{ui:archPart.textBothSides}} (firme suspendate): textul apare pe ambele fețe ale plăcii și se citește din ambele direcții ale străzii. Firma se imprimă în continuare culcată pe o parte, fără suporturi.
 
-Numărul din colțul unei plăcuțe arată câte piese are stilul ei; ține cursorul deasupra plăcuței ca să-l vezi lângă totalul de 60.
+Numărul din colțul unei plăcuțe arată câte piese are stilul ei; ține cursorul deasupra plăcuței ca să-l vezi lângă totalul de 62.
+
+Pentru un zid de cărămidă cu nișe, de pildă un zid de sprijin pe o machetă feroviară, {{ui:archPart.cat.klinker_stadthaus}} are două elemente fără fereastră:
+
+- **Brick Arch (Rowlock)**: un arc din cărămizi așezate pe muchie, cu unul până la trei inele la **Brick Rings**. {{ui:archPart.width}} este lățimea nișei, iar {{ui:archPart.height}} cât de sus urcă deschiderea peste colțurile ei de sus, pe care stă arcul; inelele merg în jurul ei. Jumătate din lățime dă un arc semicircular, mai puțin un arc turtit, mai mult un arc frânt. {{ui:archPart.addCutout}} pune alături partea de sus arcuită a nișei ca gaură, adâncă cât {{ui:archPart.wall}}: grupeaz-o cu zidul și nișa își primește capătul rotund.
+- **Brick Capping Course**: coronamentul de pe vârful unui zid; ajunge acolo cu [[C]]. **Length** merge de-a lungul zidului, {{ui:archPart.height}} este grosimea zidului și {{ui:archPart.relief}} înălțimea unui rând. **Brick Courses** stabilește câte rânduri sunt: fiecare e decalat cu o jumătate de cărămidă, iar cel de sus e din cărămizi pe muchie.
 
 Un element nou stă culcat pe spate, pe partea care se lipește: așa se și printează cel mai bine. Mută-l peste un perete și se așază vertical pe perete, așa cum orice formă nouă se așază pe fața de sub cursor; un element pe care îl ai deja ajunge acolo cu [[C]]. O lucarnă se așază la fel pe un acoperiș înclinat. O firmă suspendată și un coș de fum oferă și {{ui:archPart.posePrint}} sub {{ui:archPart.pose}}.
 

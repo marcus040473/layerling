@@ -339,6 +339,7 @@ Desen plakası, içe aktarılmış bir model gibi bir ağdır: gruplandırılabi
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} ({{ui:pictureFrame.cornerRadius}} ile), {{ui:pictureFrame.outline.arch}} veya {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} veya {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} ve {{ui:pictureFrame.profileHeight}} çıtanın ölçüleridir, {{ui:pictureFrame.relief}} şeklinin ne kadar derine indiğini belirler, {{ui:pictureFrame.edgeBreak}} ise görünen iki kenarın keskinliğini alır.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} veya {{ui:pictureFrame.edge.zigzag}}; {{ui:pictureFrame.edgeAmplitude}} ve {{ui:pictureFrame.edgePitch}} ile birlikte. Desen, çerçevenin çevresinde eşit biçimde kapanacak şekilde aralıklandırılır.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} ya da {{ui:pictureFrame.hangers.two}}, üst çıtanın arkasına anahtar deliği biçiminde yuvalar açar. Duvara başı en çok 8 mm olan bir çivi ya da vida takın, başı yuvarlak delikten geçirin ve çerçevenin aşağı kaymasını sağlayın. Yuvalar baskı tablasına doğru açılır, böylece çerçeve yine desteksiz basılır.
 
 Ayarların altındaki satır camın, paspartunun ve arka panelin en fazla ne büyüklükte olabileceğini, resmin ne kadarının göründüğünü ve lambanın ne kadar derin olduğunu söyler. Lambanın çıtadakinden daha fazla yere ihtiyacı olduğunda çıta daha yüksek veya daha geniş yapılır ve satır bunu da belirtir.
 
@@ -346,7 +347,7 @@ Baskı tablasından büyük bir çerçeve şimdilik {{ui:editor.tool.split}} ile
 
 ## Maket evler için yapı parçaları
 
-Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân cepheleri, çatı pencereleri, bacalar, gargoyller ve tabelalar: kütüphanede {{ui:library.section.architecture}} altında bulunurlar, her stil için bir kutucuk. Bir kutucuk kendi stilinde bir parça ekler; parçanın kartında {{ui:archPart.model}} altında 60 parçadan herhangi birini seçebilir, listeyi {{ui:archPart.style}} ile veya {{ui:archPart.search}} alanına bir kelime yazarak daraltabilirsiniz. Parça kendi ayarlarından oluşturulur, bu yüzden her şeyi her an değiştirebilirsiniz:
+Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân cepheleri, çatı pencereleri, bacalar, gargoyller ve tabelalar: kütüphanede {{ui:library.section.architecture}} altında bulunurlar, her stil için bir kutucuk. Bir kutucuk kendi stilinde bir parça ekler; parçanın kartında {{ui:archPart.model}} altında 62 parçadan herhangi birini seçebilir, listeyi {{ui:archPart.style}} ile veya {{ui:archPart.search}} alanına bir kelime yazarak daraltabilirsiniz. Parça kendi ayarlarından oluşturulur, bu yüzden her şeyi her an değiştirebilirsiniz:
 
 - {{ui:archPart.width}} ve {{ui:archPart.height}} parçayı o boyutta yeniden oluşturur, böylece kemerler ve tuğlalar biçimlerini korur. Tutamaçlardan çekmek onu yalnızca uzatır.
 - Alttaki satırlar bu parçada nelerin olduğunu gösterir: {{ui:archPart.relief}}, bölmeleri (kayıtlar, tablalar, tahtalar), {{ui:archPart.arch}}, çatı penceresi için {{ui:archPart.roofAngle}}, tabela için {{ui:archPart.text}}, duman jeneratörü için {{ui:archPart.hollow}} ile {{ui:archPart.smokeDia}} ve arkadan şeffaf film yerleştirmek için {{ui:archPart.openPanes}}.
@@ -354,7 +355,12 @@ Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân c
 - {{ui:archPart.barWidth}} (kayıtlı pencere ve kapılar): kayıtların ne kadar geniş olduğu. Kendi değeri yoksa boyuta uyarlar ve küçük bir pencerede incelirler. 0,4 mm nozul için 0,8 ile 1 mm ayarla; 12 × 8 mm'lik bir pencerede bile basılırlar. Pencereyi {{ui:archPart.width}} ve {{ui:archPart.height}} ile küçült: çerçeveden çekmek kayıtları da uzatır.
 - {{ui:archPart.textBothSides}} (asma tabelalar): yazı tabelanın iki yüzünde de yer alır, sokağın iki yönünden okunur. Tabela yine yan yatırılarak desteksiz basılır.
 
-Bir kutucuğun köşesindeki sayı, o tarzda kaç parça olduğunu gösterir; işaretçiyi kutucuğun üzerinde tutunca toplam 60 ile birlikte görünür.
+Bir kutucuğun köşesindeki sayı, o tarzda kaç parça olduğunu gösterir; işaretçiyi kutucuğun üzerinde tutunca toplam 62 ile birlikte görünür.
+
+Nişli bir tuğla duvar için, örneğin model demiryolundaki bir istinat duvarı için, {{ui:archPart.cat.klinker_stadthaus}} pencere içermeyen iki parça sunar:
+
+- **Brick Arch (Rowlock)**: dik konmuş tuğlalardan bir kemer; **Brick Rings** altında bir ila üç halka. {{ui:archPart.width}} nişin genişliği, {{ui:archPart.height}} ise açıklığın, kemerin oturduğu üst köşelerinin ne kadar üstüne çıktığıdır; halkalar onun çevresinden geçer. Genişliğin yarısı yarım daire kemer, daha azı basık kemer, daha fazlası sivri kemer verir. {{ui:archPart.addCutout}} nişin kemerli üst kısmını {{ui:archPart.wall}} kadar derin bir delik olarak yanına koyar: duvarla gruplayınca niş yuvarlak üstünü alır.
+- **Brick Capping Course**: duvarın üstündeki harpuşta; [[C]] ile oraya gider. **Length** duvar boyunca uzanır, {{ui:archPart.height}} duvarın kalınlığı, {{ui:archPart.relief}} bir sıranın yüksekliğidir. **Brick Courses** kaç sıra olduğunu belirler: her biri yarım tuğla kaydırılmıştır, en üstteki dik konmuş tuğlalardandır.
 
 Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yazdırıldığı konum da budur. Onu bir duvarın üzerine getirdiğinizde duvara dik olarak oturur; tıpkı her yeni şeklin işaretçinin altındaki yüzeye oturması gibi. Zaten var olan bir parçayı oraya [[C]] ile taşırsınız. Bir çatı penceresi de eğimli bir çatıya aynı şekilde oturur. Asılı bir tabela ve bir baca, {{ui:archPart.pose}} altında {{ui:archPart.posePrint}} seçeneğini de sunar.
 

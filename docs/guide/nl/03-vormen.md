@@ -339,6 +339,7 @@ Een patroonplaat is een mesh, net als een geïmporteerd model: hij is te groeper
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (met {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} of {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} of {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} en {{ui:pictureFrame.profileHeight}} zijn de maten van de lijst, {{ui:pictureFrame.relief}} is hoe diep de vorm gaat, en {{ui:pictureFrame.edgeBreak}} haalt de scherpte van beide zichtbare randen.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} of {{ui:pictureFrame.edge.zigzag}}, met {{ui:pictureFrame.edgeAmplitude}} en {{ui:pictureFrame.edgePitch}}. Het patroon wordt zo verdeeld dat het rond de lijst gelijkmatig sluit.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} of {{ui:pictureFrame.hangers.two}} snijdt sleutelgatsleuven in de achterkant van de bovenste lijst. Zet een spijker of schroef met een kop tot 8 mm in de muur, steek de kop door het ronde gat en laat de lijst naar beneden glijden. De sleuven gaan open naar het printbed, dus de lijst print nog steeds zonder support.
 
 De regel onder de instellingen zegt hoe groot glas, passe-partout en achterwand hoogstens mogen zijn, hoeveel van de afbeelding te zien is en hoe diep de sponning is. Als de sponning meer ruimte nodig heeft dan de lijst heeft, wordt de lijst hoger of breder gebouwd, en ook dat staat in de regel.
 
@@ -346,7 +347,7 @@ Een lijst die groter is dan het printbed kun je voorlopig met {{ui:editor.tool.s
 
 ## Bouwdelen voor modelhuizen
 
-Deuren, ramen, winkelpuien, dakkapellen, schoorstenen, waterspuwers en uithangborden voor een modelhuis of een modelspoorbaan: de bibliotheek heeft ze onder {{ui:library.section.architecture}}, één tegel per stijl. Een tegel zet een bouwdeel van die stijl neer; in de kaart van het bouwdeel kies je onder {{ui:archPart.model}} elk van de 60 bouwdelen, beperkt met {{ui:archPart.style}} of met een woord onder {{ui:archPart.search}}. Het bouwdeel wordt uit zijn instellingen gebouwd, dus alles is altijd te veranderen:
+Deuren, ramen, winkelpuien, dakkapellen, schoorstenen, waterspuwers en uithangborden voor een modelhuis of een modelspoorbaan: de bibliotheek heeft ze onder {{ui:library.section.architecture}}, één tegel per stijl. Een tegel zet een bouwdeel van die stijl neer; in de kaart van het bouwdeel kies je onder {{ui:archPart.model}} elk van de 62 bouwdelen, beperkt met {{ui:archPart.style}} of met een woord onder {{ui:archPart.search}}. Het bouwdeel wordt uit zijn instellingen gebouwd, dus alles is altijd te veranderen:
 
 - {{ui:archPart.width}} en {{ui:archPart.height}} bouwen het deel opnieuw in die maat, zo houden bogen en stenen hun vorm. Aan de grepen trekken rekt het alleen uit.
 - De regels daaronder tonen wat dit deel heeft: {{ui:archPart.relief}}, de indeling (roeden, panelen, planken), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} bij een dakkapel, {{ui:archPart.text}} bij een bord, {{ui:archPart.hollow}} met {{ui:archPart.smokeDia}} voor een rookgenerator, en {{ui:archPart.openPanes}} om van achteren doorzichtige folie te plaatsen.
@@ -354,7 +355,12 @@ Deuren, ramen, winkelpuien, dakkapellen, schoorstenen, waterspuwers en uithangbo
 - {{ui:archPart.barWidth}} (ramen en deuren met roeden): hoe breed de roeden zijn. Zonder eigen waarde volgen ze de grootte en worden ze dun bij een klein raam. Zet voor een spuitmond van 0,4 mm 0,8 tot 1 mm, dan printen ze zelfs bij een raam van 12 × 8 mm. Maak het raam kleiner met {{ui:archPart.width}} en {{ui:archPart.height}}: aan het kader trekken rekt de roeden ook mee.
 - {{ui:archPart.textBothSides}} (uithangborden): de tekst staat aan beide kanten van het bord en is vanuit beide richtingen van de straat leesbaar. Het bord print nog steeds plat op de zijkant zonder steun.
 
-Het getal in de hoek van een tegel zegt hoeveel onderdelen de stijl heeft; houd de aanwijzer boven de tegel om het naast de 60 in totaal te zien.
+Het getal in de hoek van een tegel zegt hoeveel onderdelen de stijl heeft; houd de aanwijzer boven de tegel om het naast de 62 in totaal te zien.
+
+Voor een bakstenen muur met nissen, zoals een keermuur op een modelbaan, heeft {{ui:archPart.cat.klinker_stadthaus}} twee onderdelen zonder raam:
+
+- **Brick Arch (Rowlock)**: een boog van op hun kant gezette stenen, met één tot drie ringen onder **Brick Rings**. {{ui:archPart.width}} is de breedte van de nis en {{ui:archPart.height}} hoe hoog de opening boven de bovenhoeken uitkomt, waarop de boog rust; de ringen lopen eromheen. De halve breedte geeft een rondboog, minder een vlakke segmentboog, meer een spitsboog. {{ui:archPart.addCutout}} legt de gewelfde bovenkant van de nis als gat ernaast, zo diep als {{ui:archPart.wall}}: groepeer het met de muur en de nis krijgt zijn ronde bovenkant.
+- **Brick Capping Course**: de afdekking boven op een muur; met [[C]] komt hij daar. **Length** loopt langs de muur, {{ui:archPart.height}} is de dikte van de muur en {{ui:archPart.relief}} de hoogte van één laag. **Brick Courses** bepaalt hoeveel lagen er zijn: elke laag ligt een halve steen verspringend, de bovenste staat op zijn kant.
 
 Een nieuw bouwdeel ligt op zijn rug, de kant die wordt vastgelijmd: zo print het ook het best. Beweeg je het over een muur, dan landt het rechtop op de muur, zoals elke nieuwe vorm op het vlak onder de aanwijzer landt; een deel dat er al is breng je er met [[C]] heen. Een dakkapel landt zo ook op een schuin dak. Een uithangbord en een schoorsteen bieden onder {{ui:archPart.pose}} ook {{ui:archPart.posePrint}}.
 

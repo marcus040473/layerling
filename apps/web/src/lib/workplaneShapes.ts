@@ -130,7 +130,9 @@ export function cloneWorkplaneShapeTreeWithFreshIds(shape: WorkplaneShape, suffi
  * a surface fill, a Gridfinity key or clip and the parts of a mold copied with the body they belong to belong to the
  * copy of that body (a mold's parts to a mold of their own), and sizes pinned on several bodies are pinned on their
  * copies. Copied without that body, the copy belongs to nothing: it stays as it is when the original body is changed
- * or its lid, insert or mold is made again, and is not taken away with them.
+ * or its lid, insert or mold is made again, and is not taken away with them. A Gridfinity bin's swappable label copied
+ * without its bin by Duplicate, paste or an array (`copy`, `paste`) stays the bin's, in the same slot, so each copy can
+ * take a text of its own (Discussion #2509); one a tool copies, as an offset or a cut, does not.
  */
 export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string): WorkplaneShape[] {
   const bases = new Map<string, string>();
@@ -186,7 +188,11 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       if (owner) next[key] = owner;
       else delete next[key];
     }
-    if (next.gridfinityLabelOf === undefined) delete next.gridfinityLabelShelf;
+    if (next.gridfinityLabelOf === undefined && shape.gridfinityLabelShelf && (suffix === "copy" || suffix === "paste")) next.gridfinityLabelOf = shape.gridfinityLabelOf;
+    if (next.gridfinityLabelOf === undefined) {
+      delete next.gridfinityLabelShelf;
+      delete next.gridfinityLabelOwnText;
+    }
     if (shape.moldOf) {
       const master = ids.get(shape.moldOf.master);
       if (!master) delete next.moldOf;
@@ -698,6 +704,8 @@ export function fallbackSolidColor(shape: WorkplaneShape) {
 export function cutsAsHoleInGroup(child: WorkplaneShape): boolean {
   if (child.hole) return true;
   if (child.tubeBoreHole !== true) return false;
+  // A T-Clip seat that cuts its own hole (Discussion #2482), as long as it is still the seat and not a mesh made of it.
+  if (child.kind === "skadis") return child.skadisPart === "tClipSeat" && !child.importedMesh;
   // A filleted or chamfered tube is a mesh whose bore still cuts (splitBoreTube reads the tube it was); a solid tube
   // ("none" inside) with the flag left over has no bore to cut with (Antigravity round 35).
   const base = child.importedMesh && !child.groupedShapes?.length ? child.edgeTreatmentHistory?.[0]?.before : child;
@@ -1104,6 +1112,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hingeKnuckles === b.hingeKnuckles &&
     a.hingeKnuckleWidth === b.hingeKnuckleWidth &&
     a.tubeBoreHole === b.tubeBoreHole &&
+    a.tClipSeatWall === b.tClipSeatWall &&
     a.washer === b.washer &&
     a.hingeStyle === b.hingeStyle &&
     a.hingeConeSize === b.hingeConeSize &&
@@ -1420,6 +1429,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityClipOf === b.gridfinityClipOf &&
     a.gridfinityLabelOf === b.gridfinityLabelOf &&
     a.gridfinityLabelShelf === b.gridfinityLabelShelf &&
+    a.gridfinityLabelOwnText === b.gridfinityLabelOwnText &&
     a.textRadius === b.textRadius &&
     a.textSize === b.textSize &&
     a.textInward === b.textInward &&

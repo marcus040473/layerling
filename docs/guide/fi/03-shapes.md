@@ -339,6 +339,7 @@ Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja vie
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (asetuksella {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} tai {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} tai {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} ja {{ui:pictureFrame.profileHeight}} ovat listan mitat, {{ui:pictureFrame.relief}} kertoo, kuinka syvälle sen muoto menee, ja {{ui:pictureFrame.edgeBreak}} poistaa terävyyden molemmista näkyvistä särmistä.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} tai {{ui:pictureFrame.edge.zigzag}}, ja lisäksi {{ui:pictureFrame.edgeAmplitude}} ja {{ui:pictureFrame.edgePitch}}. Kuvio jaetaan niin, että se sulkeutuu tasaisesti kehyksen ympäri.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} tai {{ui:pictureFrame.hangers.two}} leikkaa avaimenreikäurat yläreunan listan takapintaan. Kiinnitä seinään naula tai ruuvi, jonka kanta on enintään 8 mm, työnnä kanta pyöreästä reiästä ja anna kehyksen liukua alas. Urat aukeavat tulostusalustaa kohti, joten kehys tulostuu yhä ilman tukia.
 
 Asetusten alla oleva rivi kertoo, kuinka suuria lasi, paspatuuri ja taustalevy saavat enintään olla, kuinka paljon kuvasta näkyy ja kuinka syvä falsi on. Jos falsi tarvitsee enemmän tilaa kuin listassa on, lista rakennetaan korkeammaksi tai leveämmäksi, ja rivi kertoo senkin.
 
@@ -346,7 +347,7 @@ Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:edito
 
 ## Rakennusosia pienoistaloihin
 
-Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja kyltit pienoistaloon tai pienoisrautatielle: kirjastossa ne ovat kohdassa {{ui:library.section.architecture}}, yksi ruutu kutakin tyyliä kohti. Ruutu lisää tyylinsä osan; osan kortissa voit sitten valita kohdasta {{ui:archPart.model}} minkä tahansa 60 osasta ja rajata valintaa asetuksella {{ui:archPart.style}} tai sanalla kohdassa {{ui:archPart.search}}. Osa rakennetaan asetuksistaan, joten kaikkea voi muuttaa milloin tahansa:
+Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja kyltit pienoistaloon tai pienoisrautatielle: kirjastossa ne ovat kohdassa {{ui:library.section.architecture}}, yksi ruutu kutakin tyyliä kohti. Ruutu lisää tyylinsä osan; osan kortissa voit sitten valita kohdasta {{ui:archPart.model}} minkä tahansa 62 osasta ja rajata valintaa asetuksella {{ui:archPart.style}} tai sanalla kohdassa {{ui:archPart.search}}. Osa rakennetaan asetuksistaan, joten kaikkea voi muuttaa milloin tahansa:
 
 - {{ui:archPart.width}} ja {{ui:archPart.height}} rakentavat osan uudelleen siinä koossa, joten kaaret ja tiilet säilyttävät muotonsa. Kahvoista vetäminen vain venyttää sitä.
 - Alla olevat rivit näyttävät, mitä tässä osassa on: {{ui:archPart.relief}}, sen jako (ikkunapuitteet, peilit, laudat), {{ui:archPart.arch}}, kattolyhdyn {{ui:archPart.roofAngle}}, kyltin {{ui:archPart.text}}, savugeneraattoria varten {{ui:archPart.hollow}} ja {{ui:archPart.smokeDia}} sekä {{ui:archPart.openPanes}}, jotta voit asettaa kirkkaan kalvon paikalleen takaa.
@@ -354,7 +355,12 @@ Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja 
 - {{ui:archPart.barWidth}} (puitteelliset ikkunat ja ovet): kuinka leveitä puitteet ovat. Ilman omaa arvoa ne seuraavat kokoa ja ohenevat pienessä ikkunassa. 0,4 mm:n suuttimelle aseta 0,8–1 mm, niin ne tulostuvat 12 × 8 mm:n ikkunassakin. Pienennä ikkunaa kentillä {{ui:archPart.width}} ja {{ui:archPart.height}}: kehyksestä vetäminen venyttää myös puitteita.
 - {{ui:archPart.textBothSides}} (riippukyltit): teksti on kyltin molemmilla puolilla ja luettavissa kadun kummastakin suunnasta. Kyltti tulostuu silti kyljellään ilman tukia.
 
-Ruudun kulmassa oleva luku kertoo, montako osaa sen tyylissä on; pidä osoitinta ruudun päällä, niin näet sen ja kaikkien 60 osan määrän.
+Ruudun kulmassa oleva luku kertoo, montako osaa sen tyylissä on; pidä osoitinta ruudun päällä, niin näet sen ja kaikkien 62 osan määrän.
+
+Tiilimuuria varten, jossa on syvennyksiä, kuten pienoisrautatien tukimuuria varten, {{ui:archPart.cat.klinker_stadthaus}} sisältää kaksi osaa ilman ikkunaa:
+
+- **Brick Arch (Rowlock)**: syrjälleen asetetuista tiilistä tehty kaari, jossa on yhdestä kolmeen rengasta kohdassa **Brick Rings**. {{ui:archPart.width}} on syvennyksen leveys ja {{ui:archPart.height}} se, kuinka korkealle aukko nousee sen yläkulmien yläpuolelle, joiden päällä kaari on; renkaat kiertävät sen. Puolet leveydestä antaa puoliympyräkaaren, vähemmän matalan segmenttikaaren, enemmän suippokaaren. {{ui:archPart.addCutout}} asettaa syvennyksen kaarevan yläosan viereen reikänä, niin syvänä kuin {{ui:archPart.wall}}: ryhmitä se muurin kanssa, niin syvennys saa pyöreän yläosan.
+- **Brick Capping Course**: muurin yläpään peite; sen saa sinne näppäimellä [[C]]. **Length** kulkee muurin suuntaan, {{ui:archPart.height}} on muurin paksuus ja {{ui:archPart.relief}} yhden kerroksen korkeus. **Brick Courses** määrää kerrosten määrän: jokainen on siirretty puoli tiiltä, ja ylin on syrjälleen asetettuja tiiliä.
 
 Uusi osa makaa selällään, sillä puolella, joka liimataan kiinni: niin se myös tulostuu parhaiten. Vie se seinän päälle, niin se asettuu seinälle pystyyn, kuten jokainen uusi muoto asettuu osoittimen alla olevalle pinnalle; jo olemassa olevan osan viet sinne näppäimellä [[C]]. Kattolyhty asettuu samalla tavalla viistolle katolle. Riippuva kyltti ja savupiippu tarjoavat kohdassa {{ui:archPart.pose}} myös vaihtoehdon {{ui:archPart.posePrint}}.
 

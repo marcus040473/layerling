@@ -339,6 +339,7 @@ Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich grup
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (mit {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} oder {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} oder {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} und {{ui:pictureFrame.profileHeight}} sind die Maße der Leiste, {{ui:pictureFrame.relief}} sagt, wie tief ihre Form geht, und {{ui:pictureFrame.edgeBreak}} nimmt den beiden sichtbaren Kanten die Schärfe.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} oder {{ui:pictureFrame.edge.zigzag}}, mit {{ui:pictureFrame.edgeAmplitude}} und {{ui:pictureFrame.edgePitch}}. Das Muster wird so verteilt, dass es rund um den Rahmen gleichmäßig aufgeht.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} oder {{ui:pictureFrame.hangers.two}} schneidet Schlüsselloch-Schlitze in die Rückseite der oberen Leiste. Einen Nagel oder eine Schraube mit Kopf bis 8 mm in die Wand setzen, den Kopf durch das runde Loch stecken und den Rahmen nach unten gleiten lassen. Die Schlitze öffnen sich zum Druckbett hin, der Rahmen druckt also weiter ohne Stützen.
 
 Die Zeile unter den Einstellungen sagt, wie groß Glas, Passepartout und Rückwand höchstens sein dürfen, wie viel vom Bild zu sehen ist und wie tief der Falz ist. Braucht der Falz mehr Platz, als die Leiste hat, wird die Leiste höher oder breiter gebaut, und auch das steht in der Zeile.
 
@@ -346,7 +347,7 @@ Einen Rahmen, der größer als das Druckbett ist, kannst du vorerst mit {{ui:edi
 
 ## Bauteile für Modellhäuser
 
-Türen, Fenster, Ladenfronten, Gauben, Kamine, Wasserspeier und Schilder für ein Modellhaus oder eine Modellbahn: Die Bibliothek hat sie unter {{ui:library.section.architecture}}, eine Kachel für jeden Stil. Eine Kachel setzt ein Bauteil dieses Stils ein; in seiner Karte wählst du unter {{ui:archPart.model}} jedes der 60 Bauteile, eingegrenzt mit {{ui:archPart.style}} oder mit einem Wort unter {{ui:archPart.search}}. Das Bauteil wird aus seinen Einstellungen gebaut, deshalb lässt sich alles jederzeit ändern:
+Türen, Fenster, Ladenfronten, Gauben, Kamine, Wasserspeier und Schilder für ein Modellhaus oder eine Modellbahn: Die Bibliothek hat sie unter {{ui:library.section.architecture}}, eine Kachel für jeden Stil. Eine Kachel setzt ein Bauteil dieses Stils ein; in seiner Karte wählst du unter {{ui:archPart.model}} jedes der 62 Bauteile, eingegrenzt mit {{ui:archPart.style}} oder mit einem Wort unter {{ui:archPart.search}}. Das Bauteil wird aus seinen Einstellungen gebaut, deshalb lässt sich alles jederzeit ändern:
 
 - {{ui:archPart.width}} und {{ui:archPart.height}} bauen das Teil in dieser Größe neu, so behalten Bögen und Steine ihre Form. Ziehen an den Anfassern streckt es nur.
 - Die Zeilen darunter zeigen, was dieses Teil hat: {{ui:archPart.relief}}, seine Teilung (Sprossen, Kassetten, Bretter), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} bei einer Gaube, {{ui:archPart.text}} bei einem Schild, {{ui:archPart.hollow}} mit {{ui:archPart.smokeDia}} für einen Rauchgenerator und {{ui:archPart.openPanes}}, um von hinten Klarsichtfolie einzusetzen.
@@ -354,7 +355,12 @@ Türen, Fenster, Ladenfronten, Gauben, Kamine, Wasserspeier und Schilder für ei
 - {{ui:archPart.barWidth}} (Fenster und Türen mit Sprossen): Wie breit die Sprossen sind. Ohne eigenen Wert richten sie sich nach der Größe und werden an einem kleinen Fenster schmal. Für eine 0,4-mm-Düse stell 0,8 bis 1 mm ein, dann drucken sie auch an einem Fenster von 12 × 8 mm. Verkleinere das Fenster dafür mit {{ui:archPart.width}} und {{ui:archPart.height}}: Ziehen am Rahmen streckt auch die Sprossen mit.
 - {{ui:archPart.textBothSides}} (Aushängeschilder): Der Text steht auf beiden Seiten der Tafel und ist aus beiden Richtungen der Straße lesbar. Das Schild druckt weiter flach auf der Seite ohne Stützen.
 
-Die Zahl an der Ecke einer Kachel sagt, wie viele Teile ihr Stil hat; mit dem Zeiger über der Kachel steht sie neben den 60 insgesamt.
+Die Zahl an der Ecke einer Kachel sagt, wie viele Teile ihr Stil hat; mit dem Zeiger über der Kachel steht sie neben den 62 insgesamt.
+
+Für eine Ziegelmauer mit Nischen, etwa eine Stützmauer auf der Modellbahn, hat {{ui:archPart.cat.klinker_stadthaus}} zwei Teile ohne Fenster:
+
+- **Ziegelbogen (Rollschicht)**: ein Bogen aus hochkant gestellten Ziegeln, ein bis drei Ringe unter **Ziegel-Ringe**. {{ui:archPart.width}} ist die Breite der Nische und {{ui:archPart.height}}, wie hoch die Öffnung über ihre oberen Ecken steigt, auf denen der Bogen sitzt; die Ringe gehen außen herum. Die halbe Breite gibt einen Rundbogen, weniger einen flachen Stichbogen, mehr einen Spitzbogen. {{ui:archPart.addCutout}} legt das gewölbte Oberteil der Nische als Loch daneben, so tief wie {{ui:archPart.wall}}: mit der Mauer gruppiert, bekommt die Nische ihren runden Abschluss.
+- **Mauerkrone aus Ziegeln**: die Abdeckung oben auf einer Mauer; mit [[C]] kommt sie dorthin. **Länge** läuft entlang der Mauer, {{ui:archPart.height}} ist die Mauerdicke und {{ui:archPart.relief}} die Höhe einer Reihe. **Ziegelreihen** legt fest, wie viele es sind: jede ist um einen halben Ziegel versetzt, die oberste steht hochkant.
 
 Ein neues Bauteil liegt auf dem Rücken, der Seite, die angeklebt wird: So druckt es auch am besten. Fährst du damit über eine Wand, landet es aufrecht auf ihr, wie jede neue Form auf der Fläche unter dem Zeiger landet; ein Teil, das schon da ist, bringst du mit [[C]] dorthin. Eine Gaube landet genauso auf einem schrägen Dach. Ein Aushängeschild und ein Kamin bieten unter {{ui:archPart.pose}} auch {{ui:archPart.posePrint}}.
 

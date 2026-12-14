@@ -339,6 +339,7 @@ Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati 
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (z nastavitvijo {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} ali {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} ali {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} in {{ui:pictureFrame.profileHeight}} sta meri letve, {{ui:pictureFrame.relief}} pove, kako globoko gre njena oblika, {{ui:pictureFrame.edgeBreak}} pa vzame ostrino obema vidnima robovoma.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} ali {{ui:pictureFrame.edge.zigzag}}, z nastavitvama {{ui:pictureFrame.edgeAmplitude}} in {{ui:pictureFrame.edgePitch}}. Vzorec je razporejen tako, da se okoli okvirja enakomerno sklene.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} ali {{ui:pictureFrame.hangers.two}} izreže reže v obliki ključavnične luknje v hrbtno stran zgornje letvice. V steno zabijte žebelj ali vijak z glavo do 8 mm, glavo vtaknite skozi okroglo luknjo in pustite, da okvir zdrsne navzdol. Reže so odprte proti tiskalni plošči, zato se okvir še vedno natisne brez podpor.
 
 Vrstica pod nastavitvami pove, kako veliki smejo biti največ steklo, paspartu in hrbtna plošča, koliko slike se vidi in kako globok je utor. Kjer utor potrebuje več prostora, kot ga ima letev, se letev zgradi višja ali širša, in tudi to piše v vrstici.
 
@@ -346,7 +347,7 @@ Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{u
 
 ## Gradbeni deli za modelne hiše
 
-Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za modelno hišo ali železniško maketo: knjižnica jih ima pod {{ui:library.section.architecture}}, eno ploščico za vsak slog. Ploščica vstavi del svojega sloga; v kartici dela pod {{ui:archPart.model}} izbereš katerega koli od 60 delov, zožiš pa z {{ui:archPart.style}} ali z besedo pod {{ui:archPart.search}}. Del se gradi iz svojih nastavitev, zato je vse mogoče spremeniti kadar koli:
+Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za modelno hišo ali železniško maketo: knjižnica jih ima pod {{ui:library.section.architecture}}, eno ploščico za vsak slog. Ploščica vstavi del svojega sloga; v kartici dela pod {{ui:archPart.model}} izbereš katerega koli od 62 delov, zožiš pa z {{ui:archPart.style}} ali z besedo pod {{ui:archPart.search}}. Del se gradi iz svojih nastavitev, zato je vse mogoče spremeniti kadar koli:
 
 - {{ui:archPart.width}} in {{ui:archPart.height}} zgradita del na novo v tej velikosti, zato loki in opeke ohranijo obliko. Vlečenje ročic ga le raztegne.
 - Vrstice spodaj kažejo, kaj ima ta del: {{ui:archPart.relief}}, njegovo razdelitev (prečke, polnila, deske), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pri frčadi, {{ui:archPart.text}} pri izvesku, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} za generator dima in {{ui:archPart.openPanes}}, da od zadaj vstaviš prozorno folijo.
@@ -354,7 +355,12 @@ Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za model
 - {{ui:archPart.barWidth}} (okna in vrata s prečkami): kako široke so prečke. Brez lastne vrednosti sledijo velikosti in so na majhnem oknu tanke. Za šobo 0,4 mm nastavi 0,8 do 1 mm, pa se natisnejo tudi na oknu 12 × 8 mm. Okno pomanjšaj z {{ui:archPart.width}} in {{ui:archPart.height}}: vlečenje za okvir raztegne tudi prečke.
 - {{ui:archPart.textBothSides}} (viseči napisi): besedilo je na obeh straneh table in berljivo iz obeh smeri ulice. Napis se še vedno natisne ležeče na boku brez podpor.
 
-Številka v kotu ploščice pove, koliko delov ima njen slog; če kazalec zadržite nad ploščico, jo vidite poleg skupnega števila 60.
+Številka v kotu ploščice pove, koliko delov ima njen slog; če kazalec zadržite nad ploščico, jo vidite poleg skupnega števila 62.
+
+Za opečni zid z nišami, na primer oporni zid na modelni železnici, ima {{ui:archPart.cat.klinker_stadthaus}} dva dela brez okna:
+
+- **Brick Arch (Rowlock)**: lok iz opek, postavljenih na rob, z enim do tremi obroči pod **Brick Rings**. {{ui:archPart.width}} je širina niše, {{ui:archPart.height}} pa, kako visoko se odprtina dvigne nad njene zgornje vogale, na katerih lok sedi; obroči gredo okoli nje. Polovica širine da polkrožni lok, manj plosk segmentni lok, več šilast lok. {{ui:archPart.addCutout}} položi obokani vrh niše kot luknjo poleg, globoko kot {{ui:archPart.wall}}: združite jo z zidom in niša dobi zaobljen vrh.
+- **Brick Capping Course**: krona na vrhu zidu; tja jo postavite s [[C]]. **Length** teče vzdolž zidu, {{ui:archPart.height}} je debelina zidu in {{ui:archPart.relief}} višina ene vrste. **Brick Courses** določa, koliko vrst je: vsaka je zamaknjena za pol opeke, zgornja je iz opek na robu.
 
 Nov del leži na hrbtu, na strani, ki se prilepi: tako se tudi najbolje natisne. Pelji ga nad steno in pristane na njej pokonci, tako kot vsaka nova oblika pristane na ploskvi pod kazalcem; del, ki ga že imaš, tja preneseš s [[C]]. Frčada enako pristane na poševni strehi. Izvesek in dimnik pod {{ui:archPart.pose}} ponujata tudi {{ui:archPart.posePrint}}.
 

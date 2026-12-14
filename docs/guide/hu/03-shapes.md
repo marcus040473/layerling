@@ -339,6 +339,7 @@ A {{ui:shape.pictureFrame}} keret egy fényképhez vagy nyomathoz, hátul falcca
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (a {{ui:pictureFrame.cornerRadius}} mezővel), {{ui:pictureFrame.outline.arch}} vagy {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} vagy {{ui:pictureFrame.profile.channel}}. A {{ui:pictureFrame.profileWidth}} és a {{ui:pictureFrame.profileHeight}} a léc mérete, a {{ui:pictureFrame.relief}} azt mutatja, milyen mélyre megy a formája, a {{ui:pictureFrame.edgeBreak}} pedig mindkét látható élről leveszi az élességet.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} vagy {{ui:pictureFrame.edge.zigzag}}, a {{ui:pictureFrame.edgeAmplitude}} és a {{ui:pictureFrame.edgePitch}} mezővel. A minta úgy oszlik el, hogy a keret körül egyenletesen záródjon.
+- {{ui:pictureFrame.hangers}}: a {{ui:pictureFrame.hangers.center}} vagy a {{ui:pictureFrame.hangers.two}} kulcslyuk alakú hornyokat vág a felső léc hátoldalába. Tegyen a falba legfeljebb 8 mm-es fejű szöget vagy csavart, dugja át a fejet a kerek lyukon, és hagyja lecsúszni a keretet. A hornyok a tárgyasztal felé nyílnak, így a keret továbbra is támasz nélkül nyomtatható.
 
 A beállítások alatti sor megmondja, legfeljebb mekkora lehet az üveg, a paszpartu és a hátlap, mennyi látszik a képből, és milyen mély a falc. Ahol a falcnak több hely kell, mint amennyi a lécben van, a léc magasabb vagy szélesebb lesz, és ezt is jelzi a sor.
 
@@ -346,7 +347,7 @@ A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszk�
 
 ## Épületelemek makettházakhoz
 
-Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek makettházhoz vagy vasútmodellhez: a könyvtárban a {{ui:library.section.architecture}} részben vannak, minden stílushoz egy csempe. Egy csempe a saját stílusának egy elemét teszi be; az elem kártyáján a {{ui:archPart.model}} mezőben aztán a 60 elem bármelyikét választhatod, a {{ui:archPart.style}} mezővel vagy egy szóval a {{ui:archPart.search}} mezőben szűkítve. Az elem a saját beállításaiból épül fel, így bármikor minden módosítható:
+Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek makettházhoz vagy vasútmodellhez: a könyvtárban a {{ui:library.section.architecture}} részben vannak, minden stílushoz egy csempe. Egy csempe a saját stílusának egy elemét teszi be; az elem kártyáján a {{ui:archPart.model}} mezőben aztán a 62 elem bármelyikét választhatod, a {{ui:archPart.style}} mezővel vagy egy szóval a {{ui:archPart.search}} mezőben szűkítve. Az elem a saját beállításaiból épül fel, így bármikor minden módosítható:
 
 - Az {{ui:archPart.width}} és a {{ui:archPart.height}} újraépíti az elemet abban a méretben, így az ívek és a téglák megtartják alakjukat. A fogantyúk húzása csak megnyújtja.
 - Az alatta lévő sorok azt mutatják, mi van ennél az elemnél: {{ui:archPart.relief}}, a felosztása (osztók, betétek, deszkák), {{ui:archPart.arch}}, tetőablaknál {{ui:archPart.roofAngle}}, cégérnél {{ui:archPart.text}}, füstgenerátorhoz {{ui:archPart.hollow}} és {{ui:archPart.smokeDia}}, valamint {{ui:archPart.openPanes}}, hogy hátulról átlátszó fóliát tehess bele.
@@ -354,7 +355,12 @@ Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek 
 - {{ui:archPart.barWidth}} (osztólécekkel rendelkező ablakok és ajtók): milyen szélesek a lécek. Saját érték nélkül a mérethez igazodnak, és kis ablakon vékonyak lesznek. 0,4 mm-es fúvókához állíts 0,8–1 mm-t, így egy 12 × 8 mm-es ablakon is kinyomtathatók. Az ablakot a {{ui:archPart.width}} és a {{ui:archPart.height}} mezővel kicsinyítsd: a keret húzása a léceket is megnyújtja.
 - {{ui:archPart.textBothSides}} (cégérek): a szöveg a tábla mindkét oldalán ott van, az utca mindkét irányából olvasható. A cégér továbbra is az oldalán fekve, támasz nélkül nyomtatható.
 
-A csempe sarkában lévő szám megmutatja, hány elem tartozik a stílusához; ha a mutatót a csempe fölött tartja, mellette az összes 60 is látszik.
+A csempe sarkában lévő szám megmutatja, hány elem tartozik a stílusához; ha a mutatót a csempe fölött tartja, mellette az összes 62 is látszik.
+
+Fülkés téglafalhoz, például egy terepasztal támfalához, a(z) {{ui:archPart.cat.klinker_stadthaus}} két ablak nélküli elemet kínál:
+
+- **Brick Arch (Rowlock)**: élére állított téglákból álló ív, egy–három gyűrűvel a **Brick Rings** alatt. A(z) {{ui:archPart.width}} a fülke szélessége, a(z) {{ui:archPart.height}} pedig az, hogy a nyílás mennyivel emelkedik a felső sarkai fölé, amelyeken az ív ül; a gyűrűk körülötte futnak. A szélesség fele félköríves, kevesebb lapos szegmensív, több csúcsív. A(z) {{ui:archPart.addCutout}} a fülke íves tetejét lyukként mellé teszi, olyan mélyen, mint a(z) {{ui:archPart.wall}}: a fallal csoportosítva a fülke megkapja kerek tetejét.
+- **Brick Capping Course**: a fal tetejének lezárása; a [[C]] billentyűvel kerül oda. A **Length** a fal mentén fut, a(z) {{ui:archPart.height}} a fal vastagsága, a(z) {{ui:archPart.relief}} egy sor magassága. A **Brick Courses** adja meg, hány sor van: mindegyik fél téglával el van tolva, a legfelső élére állított téglákból áll.
 
 Egy új elem a hátán fekszik, azon az oldalon, amelyet felragasztasz: így nyomtatható a legjobban is. Vidd egy fal fölé, és függőlegesen áll rá a falra, ahogy minden új alakzat a mutató alatti felületre kerül; egy meglévő elemet a [[C]] billentyűvel viszel oda. A tetőablak ugyanígy kerül a ferde tetőre. A függő cégér és a kémény a {{ui:archPart.pose}} mezőben {{ui:archPart.posePrint}} lehetőséget is kínál.
 
