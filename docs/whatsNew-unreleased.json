@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Gears",
+      "de": "Zahnräder"
+    },
+    "title": {
+      "en": "Ratchet wheel with saw teeth",
+      "de": "Sperrrad mit Sägezähnen"
+    },
+    "body": {
+      "en": "Gear now has a Ratchet type: saw teeth with a radial steep flank on one side and a sloped ramp on the other, for use with a pawl. Set the outer diameter, number of teeth, tooth depth as a share of the pitch, direction (clockwise or anticlockwise), and any centre hole or motor-shaft bore.",
+      "de": "Das Zahnrad kennt jetzt die Art Sperrrad: Sägezähne mit einer radialen steilen Flanke und einer flachen Rampe für eine Sperrklinke. Außendurchmesser, Zähnezahl, Zahntiefe als Anteil der Zahnteilung, Richtung (im oder gegen den Uhrzeigersinn) sowie Mittel- oder Motorwellenbohrung lassen sich direkt einstellen."
+    },
+    "guide": {
+      "section": "gears"
+    }
+  },
+  {
+    "topic": {
       "en": "Gridfinity",
       "de": "Gridfinity"
     },
@@ -14,6 +31,96 @@
     },
     "guide": {
       "section": "gridfinity"
+    }
+  },
+  {
+    "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: a label in a bin's outside wall",
+      "de": "Gridfinity: ein Etikett außen in der Wand eines Behälters"
+    },
+    "body": {
+      "en": "Switch on Wall label at the front, or at the back, on the left or on the right: the bin gets a pocket in the outside of that wall for a label printed apart, readable from the front also when bins stand stacked on a storage shelf. Slide the label in from above; on stacked bins, lift the bin above to change the label.\n\nThe wall's Text goes on the label, and Add labels lays it out ready to print. The bin keeps its size on the grid and prints without supports.",
+      "de": "Schalte „Wandetikett vorne“ ein (oder hinten, links, rechts): Der Behälter bekommt außen in dieser Wand eine Tasche für ein getrennt gedrucktes Etikett, das sich von vorne lesen lässt, auch wenn Behälter gestapelt im Regal stehen. Schieb das Etikett von oben hinein; bei gestapelten Behältern hebst du den oberen ab, um das Etikett zu wechseln.\n\nDer „Text“ der Wand kommt auf das Etikett, und „Etiketten anlegen“ legt es druckfertig an. Der Behälter behält seine Größe im Raster und lässt sich ohne Stützen drucken."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
+    "topic": {
+      "en": "Arranging",
+      "de": "Anordnen"
+    },
+    "title": {
+      "en": "Type the pivot in straight away",
+      "de": "Den Drehpunkt gleich eintippen"
+    },
+    "body": {
+      "en": "Under Position, a selected body now always shows its pivot's X, Y and Z: its centre, until it has a pivot of its own. Type a number and the pivot goes there, so 0, 0 and 0 turn the body about the middle of the plate, wherever it stands.",
+      "de": "Unter Position zeigt ein ausgewählter Körper jetzt immer X, Y und Z seines Drehpunkts: seine Mitte, solange er keinen eigenen hat. Tippe eine Zahl ein, und der Drehpunkt liegt dort, mit 0, 0 und 0 dreht sich der Körper also um die Mitte der Platte, wo er auch steht."
+    }
+  },
+  {
+    "topic": {
+      "en": "Arranging",
+      "de": "Anordnen"
+    },
+    "title": {
+      "en": "Place a part by its pivot or its file's origin",
+      "de": "Ein Teil an seinem Drehpunkt oder am Ursprung seiner Datei platzieren"
+    },
+    "body": {
+      "en": "Under Position, Measured from now also offers Pivot: X, Y and Z show where the body's pivot stands, and a number typed in moves the body so its pivot comes there. A part imported with \"STL, OBJ, 3MF: keep the position from the file\" gets its pivot on the file's origin, so it turns and is placed about the point it was drawn round.",
+      "de": "Unter Position gibt es bei Bezug jetzt auch Drehpunkt: X, Y und Z zeigen, wo der Drehpunkt des Körpers steht, und eine eingetippte Zahl verschiebt den Körper so, dass sein Drehpunkt dorthin kommt. Ein Teil, das mit „Lage aus der Datei beibehalten“ importiert wird, bekommt seinen Drehpunkt auf dem Ursprung seiner Datei und dreht sich und steht so um den Punkt, um den es gezeichnet wurde."
+    }
+  },
+  {
+    "topic": {
+      "en": "Text",
+      "de": "Text"
+    },
+    "title": {
+      "en": "Both key ring tabs on one side",
+      "de": "Beide Schlüsselringlaschen an einer Seite"
+    },
+    "body": {
+      "en": "A name tag's second key ring can now sit on the same side as the first, for example both on the top: pick the same side for the second hole and the two tabs go to the two ends of that side, so the tag hangs level. The Position along side sliders stop where the tabs would touch.",
+      "de": "Der zweite Schlüsselring eines Namensschilds darf jetzt an derselben Seite liegen wie der erste, etwa beide oben: Wähle für das zweite Loch dieselbe Seite, dann rücken die beiden Laschen an die beiden Enden der Seite, und das Schild hängt gerade. Die Regler „Lage an der Seite“ halten an, wo sich die Laschen berühren würden."
+    },
+    "guide": {
+      "section": "textLayers"
+    }
+  },
+  {
+    "topic": {
+      "en": "Hollowing",
+      "de": "Aushöhlen"
+    },
+    "title": {
+      "en": "Hollow a whole word set to a height",
+      "de": "Ein ganzes Wort mit eingestellter Höhe aushöhlen"
+    },
+    "body": {
+      "en": "A group of letters you made flat and then set to a greater height, such as a word imported from a DXF and raised to 2 in, can be hollowed again: its letters keep a flat top to leave open, and no longer stop with \"no flat top face\".",
+      "de": "Eine Gruppe aus Buchstaben, die du flach gebaut und dann auf eine größere Höhe gestellt hast, etwa ein aus einer DXF importiertes Wort, das auf 2 Zoll hochgezogen wurde, lässt sich wieder aushöhlen: Ihre Buchstaben behalten eine ebene Oberseite zum Öffnen und brechen nicht mehr mit „keine ebene Fläche“ ab."
+    }
+  },
+  {
+    "topic": {
+      "en": "History view",
+      "de": "Verlaufsansicht"
+    },
+    "title": {
+      "en": "See the steps of one object",
+      "de": "Die Schritte eines Objekts sehen"
+    },
+    "body": {
+      "en": "Pick an object in the History view and the list of steps can show only its steps: all of them, only its moves and turns, or only its other changes. Each step says what it did to the object: moved, changed, made or deleted.",
+      "de": "Wähle in der Verlaufsansicht ein Objekt, dann kann die Liste nur seine Schritte zeigen: alle, nur das Verschieben und Drehen oder nur die übrigen Änderungen. Bei jedem Schritt steht, was er mit dem Objekt gemacht hat: verschoben, geändert, angelegt oder gelöscht."
     }
   }
 ]

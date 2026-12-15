@@ -34,7 +34,7 @@ import { normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
 import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
-import { GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinityLabelOutsideSlot, gridfinityLabelOutsideSet, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
@@ -232,6 +232,7 @@ import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatment
 import { rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
 import { hasGroupsInside, ungroupAllLevels, ungroupedParts } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
+import { objectStepTouch } from "@/lib/historyObjectSteps";
 import { historyStepText } from "@/lib/historyStepText";
 import { historyKeyTarget } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
@@ -3106,7 +3107,7 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
-const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot";
+const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin with a wall label whose pocket is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
 const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
 
 /**
@@ -3817,6 +3818,17 @@ export function LayerlingEditor({
   const openGroup = openGroups.at(-1) ?? null;
   /** The levels open at each history step, by the step's fingerprint. */
   const openGroupHistoryRef = useRef(new Map<string, OpenGroupLevel[]>());
+  const setOpenGroupHistoryFor = useCallback((fingerprint: string, levels: OpenGroupLevel[]) => {
+    if (levels.length > 0) openGroupHistoryRef.current.set(fingerprint, levels);
+    else openGroupHistoryRef.current.delete(fingerprint);
+  }, []);
+  const pruneOpenGroupHistory = useCallback((entries: readonly EditorHistoryEntry[]) => {
+    if (openGroupHistoryRef.current.size === 0) return;
+    const kept = new Set(entries.map((entry) => entry.fingerprint));
+    openGroupHistoryRef.current.forEach((_levels, fingerprint) => {
+      if (!kept.has(fingerprint)) openGroupHistoryRef.current.delete(fingerprint);
+    });
+  }, []);
   const openGroupCount = useCallback((entry: EditorHistoryEntry) => openGroupHistoryRef.current.get(entry.fingerprint)?.length ?? 0, []);
   // What the arrows of the history view would undo and redo from the state it shows.
   const historyViewSteps = useMemo(
@@ -5988,6 +6000,11 @@ export function LayerlingEditor({
         heldProjectSyncTimerRef.current = window.setTimeout(flushHeldProjectShapes, PROJECT_SYNC_HELD_MAX_MS);
         return;
       }
+      pendingProjectShapesRef.current = null;
+      if (heldProjectSyncTimerRef.current !== null) {
+        window.clearTimeout(heldProjectSyncTimerRef.current);
+        heldProjectSyncTimerRef.current = null;
+      }
       const canonicalNext = canonicalShapeList(nextShapes);
       const serialized = projectShapesFingerprint(canonicalNext);
       if (!force && lastProjectShapesSyncRef.current === serialized) {
@@ -6068,19 +6085,22 @@ export function LayerlingEditor({
     if (bounded.entries !== historyRef.current || bounded.index !== historyIndexRef.current) {
       historyRef.current = bounded.entries;
       historyIndexRef.current = bounded.index;
+      pruneOpenGroupHistory(bounded.entries);
       setHistory(bounded.entries);
       setHistoryIndex(bounded.index);
     }
     if (limitChanged) syncProjectShapes(shapesRef.current, true);
-  }, [syncProjectShapes, workspaceSettings.historyLimit]);
+  }, [pruneOpenGroupHistory, syncProjectShapes, workspaceSettings.historyLimit]);
 
   // The step the design last took, and when: a message that comes with it offers to take it back (see the status message).
   const lastHistoryChangeRef = useRef<{ at: number; index: number } | null>(null);
   const appendHistoryEntry = useCallback((entry: EditorHistoryEntry, replaceCurrent = false) => {
-    openGroupHistoryRef.current.set(entry.fingerprint, openGroupsRef.current);
+    const previousIndex = historyIndexRef.current;
+    const previousLength = historyRef.current.length;
+    setOpenGroupHistoryFor(entry.fingerprint, openGroupsRef.current);
     const result = appendEditorHistorySnapshot(
       historyRef.current,
-      historyIndexRef.current,
+      previousIndex,
       entry,
       workspaceSettingsRef.current.historyLimit,
       Date.now(),
@@ -6088,13 +6108,16 @@ export function LayerlingEditor({
     );
     if (result.entries !== historyRef.current) {
       historyRef.current = result.entries;
+      if (previousIndex < previousLength - 1 || result.entries.length <= previousLength) {
+        pruneOpenGroupHistory(result.entries);
+      }
       setHistory(result.entries);
     }
     historyIndexRef.current = result.index;
     setHistoryIndex(result.index);
     if (result.changed) lastHistoryChangeRef.current = { at: performance.now(), index: result.index };
     return result.changed;
-  }, []);
+  }, [pruneOpenGroupHistory, setOpenGroupHistoryFor]);
 
   const finalizeInteractionHistory = useCallback(() => {
     const startFingerprint = interactionHistoryStartRef.current;
@@ -6121,7 +6144,8 @@ export function LayerlingEditor({
       window.clearTimeout(heldProjectSyncTimerRef.current);
       heldProjectSyncTimerRef.current = null;
     }
-    pendingProjectShapesRef.current = null;
+    // Keep pendingProjectShapesRef populated until syncProjectShapes runs so pagehide/visibilitychange
+    // within the 180ms grace window still flushes the finished drag via flushHeldProjectShapes.
     const timer = window.setTimeout(() => syncProjectShapes(shapesRef.current), 180);
     return () => window.clearTimeout(timer);
   }, [projectInteractionActive, syncProjectShapes]);
@@ -6599,13 +6623,17 @@ export function LayerlingEditor({
       setNotice(t("status.edgeRemoveChanged"));
       return;
     }
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
     // The Fillet or Chamfer tool stays open, so that several features can be taken back one after the other (#514).
     const openTool = edgeModifier ? { kind: edgeModifier.kind, amount: edgeModifier.amount, chamferAngle: edgeModifier.chamferAngle, endAmount: edgeModifier.endAmount ?? null, concave: edgeModifier.concave === true } : null;
     invalidateCadModifierSession();
-    commitShapes(
+    if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
       restored.shape.id,
-    );
+    )) return;
     if (openTool) {
       edgeEditRequestRef.current = {
         shapeId: restored.shape.id,
@@ -6645,11 +6673,15 @@ export function LayerlingEditor({
       setNotice(t("status.edgeRemoveChanged"));
       return;
     }
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
     invalidateCadModifierSession();
-    commitShapes(
+    if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
       restored.shape.id,
-    );
+    )) return;
     const feature = entry.feature;
     // The newer fillets and chamfers come back once the changed one is applied (Discussion #175).
     const relay = feature.kind === "fillet" || feature.kind === "chamfer" || feature.kind === "chamfillet" ? newerEdgeTreatmentsToRelay(selectedShape, entry.id) : null;
@@ -8649,8 +8681,8 @@ export function LayerlingEditor({
         return;
       }
       // A part of locked shape (#1277) takes where it is and the locks; a group holding one keeps its size.
-      if (patchTarget?.shapeLocked && !patchFitsShapeLock(patch)) {
-        setNotice(t("status.shapeLockRefused"));
+      if (patchTarget && holdsShapeLock(patchTarget) && !patchFitsShapeLock(patch)) {
+        setNotice(bodyLockRefusalMessage([patchTarget]));
         return;
       }
       const bakeTransform = Boolean(patch.bakeTransform);
@@ -8731,8 +8763,8 @@ export function LayerlingEditor({
           setNotice(t("status.objectLocked"));
           return;
         }
-        if (patchTarget?.shapeLocked && !patchFitsShapeLock(patch)) {
-          setNotice(t("status.shapeLockRefused"));
+        if (patchTarget && holdsShapeLock(patchTarget) && !patchFitsShapeLock(patch)) {
+          setNotice(bodyLockRefusalMessage([patchTarget]));
           return;
         }
         const list = patchesById.get(id);
@@ -9435,6 +9467,12 @@ export function LayerlingEditor({
     }, [commitShapes]),
     language: editorLanguage,
   });
+  // What the step that led to a state did to the objects picked in the History view, for its list (Discussion #2349).
+  const historyPickedIds = historyView.watched;
+  const objectTouchOfStep = useCallback(
+    (index: number) => objectStepTouch(history[index - 1], history[index], historyPickedIds),
+    [history, historyPickedIds],
+  );
 
   const historyProjectCreatingRef = useRef(false);
   const createProjectFromHistoryState = useCallback(async () => {
@@ -13042,8 +13080,9 @@ export function LayerlingEditor({
         typeof existing.at === "number" && Number.isFinite(existing.at) ? { ...entryNow, at: existing.at } : entryNow,
         existing.plateChange,
       );
-      openGroupHistoryRef.current.set(replaced.fingerprint, openGroupsRef.current);
+      setOpenGroupHistoryFor(replaced.fingerprint, openGroupsRef.current);
       const entries = historyRef.current.map((candidate, candidateIndex) => candidateIndex === index ? replaced : candidate);
+      pruneOpenGroupHistory(entries);
       if (keyRunRef.current?.entry === existing) keyRunRef.current = { ...keyRunRef.current, entry: replaced };
       historyRef.current = entries;
       setHistory(entries);
@@ -13052,7 +13091,7 @@ export function LayerlingEditor({
     }
     syncProjectShapes(next);
     return true;
-  }, [appendHistoryEntry, syncProjectShapes]);
+  }, [appendHistoryEntry, pruneOpenGroupHistory, setOpenGroupHistoryFor, syncProjectShapes]);
 
   /**
    * A hollowed body that has been resized, hollowed again from its state before the hollowing, brought to its new size,
@@ -15280,7 +15319,7 @@ export function LayerlingEditor({
       setNotice(t("status.faceToolMissed"));
       return;
     }
-    const showCount = (count: number) => setNotice(count > 1 ? t("deleteFace.countMany", { count }) : t(count ? "status.faceToolReady" : "status.faceToolStart"));
+    const showCount = (count: number) => setNotice(count > 1 ? tPlural(count, "deleteFace.countOne", "deleteFace.countMany") : t(count ? "status.faceToolReady" : "status.faceToolStart"));
     // A part going out covers its face: a click on it takes the face off. One on a pocket is read on the body round it.
     if (onPart && faceTool.settings.direction === "out") {
       const faces = faceTool.faces.filter((picked) => picked.id !== pick.shapeId);
@@ -16209,7 +16248,7 @@ export function LayerlingEditor({
         ? { ...shape, x: cleanNearZero(shape.x + offsetX), z: cleanNearZero(shape.z + offsetZ) }
         : shape)),
       selectedIds,
-      movable.length === 1 ? t("status.centeredOne") : t("status.centeredMany", { count: movable.length }),
+      tPlural(movable.length, "status.centeredOne", "status.centeredMany"),
     );
   }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes]);
 
@@ -17172,9 +17211,9 @@ export function LayerlingEditor({
   /** Levels that end without a history step of their own count for the step the editor is on. */
   const endOpenGroupLevelsWithoutStep = useCallback((levels: OpenGroupLevel[]) => {
     const current = historyRef.current[historyIndexRef.current];
-    if (current) openGroupHistoryRef.current.set(current.fingerprint, levels);
+    if (current) setOpenGroupHistoryFor(current.fingerprint, levels);
     setOpenGroupLevels(levels);
-  }, [setOpenGroupLevels]);
+  }, [setOpenGroupHistoryFor, setOpenGroupLevels]);
 
   /** Opening and closing a level are not edits of the level around it: nothing to track. */
   const commitOpenGroupTransition = useCallback((levels: OpenGroupLevel[], next: WorkplaneShape[], selection: string | string[], message: string) => {
@@ -17575,7 +17614,9 @@ export function LayerlingEditor({
       return { ok: false, message: result.failure };
     }
     const rebuilt = result.group;
-    commitShapes(shapesRef.current.map((shape) => (shape.id === hullId ? rebuilt : shape)), hullId, t(keepHoles ? "status.hullKeepsHoles" : "status.hullFillsHoles"));
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === hullId ? rebuilt : shape)), hullId, t(keepHoles ? "status.hullKeepsHoles" : "status.hullFillsHoles"))) {
+      return { ok: false, message: commitRefusalRef.current ?? t("status.hullChanged") };
+    }
     return { ok: true, hull: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
 
@@ -18410,7 +18451,8 @@ export function LayerlingEditor({
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.gridfinityLabelsChanged"));
       if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
       const labels = gridfinitySwapLabelShapes(bin, gridfinityLabelLayout(shapesRef.current, bin), plates, t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
-      const made = t("status.gridfinityLabelsMade", { count: labels.length });
+      const walls = slots.filter(({ shelf }) => gridfinityLabelOutsideSlot(shelf)).length;
+      const made = t(walls === 0 ? "status.gridfinityLabelsMade" : walls === slots.length ? "status.gridfinityLabelsMadeWalls" : "status.gridfinityLabelsMadeMixed", { count: labels.length });
       commitShapes(gridfinitySceneWithLabels(shapesRef.current, bin.id, labels), labels.map((label) => label.id), made, undefined, amend);
       // Labels made without their text say how many, also with the step notices switched off, so none goes missing unnoticed.
       const blank = slots.filter((slot, k) => slot.text && !labels[k].groupedShapes?.length).length;
@@ -19402,10 +19444,10 @@ export function LayerlingEditor({
   const buildSectionSvg = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
     const { bodies, hiddenNote, hiddenCount, unionFailed } = await sectionBodiesAt(axis, offset, frame);
     if (bodies.length === 0) throw new Error(t("status.sectionSvgNothing"));
-    const result = sectionSvgDocument(bodies, axis, offset, `${projectName} - ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`);
+    const result = sectionSvgDocument(bodies, axis, offset, `${projectInfoRef.current.projectName} - ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`);
     if (!result) throw new Error(t("status.sectionSvgMissed"));
     return { result, hiddenNote, hiddenCount, unionFailed };
-  }, [projectName, sectionBodiesAt]);
+  }, [sectionBodiesAt]);
 
   /** Die Umrisse des Schnitts fuer das Messen - dieselben Koerper wie beim SVG. */
   const sectionContours = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
@@ -19420,7 +19462,7 @@ export function LayerlingEditor({
     setNotice(t("status.buildingSectionSvg"), true);
     try {
       const { result, hiddenNote, unionFailed } = await buildSectionSvg(axis, offset, frame);
-      const name = `${projectName} ${t("camera.sectionFileSuffix")} ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`;
+      const name = `${projectInfoRef.current.projectName} ${t("camera.sectionFileSuffix")} ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`;
       await downloadTextFile(projectExportFileName(name, "svg"), result.svg, "image/svg+xml;charset=utf-8");
       const parts = [t("status.sectionSvgExported", { count: result.loopCount, face: t(SECTION_SEEN_FROM_KEYS[SECTION_VIEW_FACE[axis]]) })];
       if (result.openCount > 0) parts.push(t("status.sectionSvgOpen", { count: result.openCount }));
@@ -19429,7 +19471,7 @@ export function LayerlingEditor({
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSvgFailed"), true);
     }
-  }, [buildSectionSvg, projectName]);
+  }, [buildSectionSvg]);
 
   /** The cut's outlines as a sketch on the workplane on the cut (#1022), for the panel's button and the MCP action. */
   const sectionSketchAt = useCallback(async (settings: Pick<SectionPlaneSettings, "axis" | "offset" | "flipped" | "frame">) => {
@@ -19629,7 +19671,7 @@ export function LayerlingEditor({
     flushPendingNoteCommitRef.current();
     const removed = historyRef.current.length - 1;
     const entry = editorHistoryEntry(shapesRef.current, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
-    openGroupHistoryRef.current = new Map([[entry.fingerprint, openGroupsRef.current]]);
+    openGroupHistoryRef.current = openGroupsRef.current.length ? new Map([[entry.fingerprint, openGroupsRef.current]]) : new Map();
     historyRef.current = [entry];
     historyIndexRef.current = 0;
     lastHistoryChangeRef.current = null;
@@ -19664,10 +19706,7 @@ export function LayerlingEditor({
     const freed = historyFreedBytes(before, going.removed);
     const result = deleteHistoryEntries(historyWithPlateChangesFolded(before, going.removed), historyIndexRef.current, going.removed);
     if (!result) return 0;
-    const kept = new Set(result.entries.map((entry) => entry.fingerprint));
-    openGroupHistoryRef.current.forEach((_levels, fingerprint) => {
-      if (!kept.has(fingerprint)) openGroupHistoryRef.current.delete(fingerprint);
-    });
+    pruneOpenGroupHistory(result.entries);
     historyRef.current = result.entries;
     historyIndexRef.current = result.index;
     // The status line's offer to take back the last step would point at another state now.
@@ -19680,7 +19719,7 @@ export function LayerlingEditor({
       ? t("status.historyStepDeleted", { size: formatHistoryBytes(freed, numberLocale()) })
       : t("status.historyStepsDeleted", { count: result.removed.length, size: formatHistoryBytes(freed, numberLocale()) }));
     return result.removed.length;
-  }, [syncProjectShapes]);
+  }, [pruneOpenGroupHistory, syncProjectShapes]);
 
   // A project file given through MCP (#494's counterpart) opens as one chosen by hand does: as a new design.
   const openMcpProjectFile = useCallback(async (fileName: string, bytes: Uint8Array) => {
@@ -20440,6 +20479,12 @@ export function LayerlingEditor({
           if (params.pulleyThrustRing === false) patch.pulleyThrustRing = undefined;
           if (params.pulleyBearing === "none") patch.pulleyBearing = undefined;
           if (params.pulleyBearingCount === 1) patch.pulleyBearingCount = undefined;
+        }
+        // A wall without its label (Discussion #2509) is kept as "not set" too, so "none" takes the label off here.
+        if (target.kind === "gridfinity") {
+          Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS).forEach((key) => {
+            if (params[key] === "none") patch[key] = undefined;
+          });
         }
         // read_scene's settings say sidesFollowSize on a round body whose side count follows its size: sent back as
         // they are, the count keeps following (Antigravity round 35); false changes nothing.
@@ -21940,7 +21985,7 @@ export function LayerlingEditor({
         const layers = requested ?? (wasText ? [...DEFAULT_TEXT_LAYERS] : stack.layers);
         // The key ring hole(s) (#215, Discussion #2690): left out they stay as the stack has them; turning keyring off clears keyring2 too.
         const sourceBox = { width: shapeWidth(source), depth: shapeDepth(source) };
-        const resolvedKeyrings = resolveLayerTextKeyrings(params, stack, sourceBox);
+        const resolvedKeyrings = resolveLayerTextKeyrings(params, stack, sourceBox, layers);
         if ("error" in resolvedKeyrings) throw new Error(resolvedKeyrings.error);
         const { keyring, keyring2 } = resolvedKeyrings;
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -21973,7 +22018,9 @@ export function LayerlingEditor({
         }
         const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back, keyring2);
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, t("status.mcpTextLayered", { count: layers.length }));
-        return { object: mcpShapeSummary(next), layers, keyring, keyring2, flush, back: textLayerStack(next)?.back ?? null };
+        const built = textLayerStack(next);
+        // The rings as the tag built them (a second ring that could not share a side stands on the other).
+        return { object: mcpShapeSummary(next), layers, keyring: built ? built.keyring : keyring, keyring2: built ? built.keyring2 : keyring2, flush, back: built?.back ?? null };
       }
 
       if (command.action === "sweep_sketch") {
@@ -28315,7 +28362,7 @@ export function LayerlingEditor({
           onGridfinitySplit={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && !historyViewState ? (staggered, strips, ownPlates) => void splitGridfinityPlate(selectedShape.id, staggered, strips, ownPlates) : undefined}
           gridfinityFreePlates={gridfinityFreePlates}
           onGridfinityClips={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityClipNotches === true && !historyViewState ? (count: number) => void makeGridfinityClips(selectedShape.id, count) : undefined}
-          onGridfinityLabels={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityLabelSwap === true && !historyViewState ? () => void makeGridfinityLabels(selectedShape.id) : undefined}
+          onGridfinityLabels={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && (selectedShape.gridfinityLabelSwap === true || gridfinityLabelOutsideSet(selectedShape)) && !historyViewState ? () => void makeGridfinityLabels(selectedShape.id) : undefined}
           onLayerText={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? layerSelectedText : undefined}
           onTextTags={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? makeTextTags : undefined}
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
@@ -28479,6 +28526,8 @@ export function LayerlingEditor({
           creating={historyProjectCreating}
           canCreateProject={Boolean(onCreateProjectFromState)}
           pickedCount={historyView.picked.length}
+          pickedIds={historyView.watched}
+          objectTouch={objectTouchOfStep}
           onBringBack={() => historyView.bringBack(historyViewState.index, historyView.picked)}
           openGroups={historyView.open.map(displayShapeName)}
           canOpenGroup={Boolean(historyView.pickedGroup)}

@@ -707,6 +707,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gridfinityLabelCorner: shape.gridfinityLabelCorner,
         gridfinityLabelCornerSize: shape.gridfinityLabelCornerSize,
         gridfinityLabelSwap: shape.gridfinityLabelSwap,
+        gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack,
+        gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
+        gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
+        gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight,
         gridfinityLabelBackText: shape.gridfinityLabelBackText,
         gridfinityLabelFrontText: shape.gridfinityLabelFrontText,
         gridfinityLabelLeftText: shape.gridfinityLabelLeftText,
@@ -826,6 +830,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         wormDiameterFactor: shape.wormDiameterFactor,
         wormHand: shape.wormHand,
         wormThroated: shape.wormThroated,
+        ratchetToothDepth: shape.ratchetToothDepth,
+        ratchetDirection: shape.ratchetDirection,
       });
       break;
     case "hirth":

@@ -856,14 +856,18 @@ const CELL_PATTERNS: readonly SurfaceTexturePattern[] = ["honeycomb", "bumps", "
 /** A face looks straight along an axis when its normal lies within 2 degrees of it (as a box's sides do). */
 const STRAIGHT_FLAT = 0.9994;
 /**
- * Bricks, half-timbering, stone walls, squares and triangles all round (Discussion #1204): a face leaning up to 30 degrees
+ * Bricks, half-timbering, stone walls, squares and triangles all round (Discussion #1204): a face leaning up to 45 degrees
  * off an axis counts as that axis' flat face too. On a slightly bent wall (a model railway's, its outside a row of
  * narrow faces each turned a little further) only the faces within 2 degrees of the axis were cut along the joints; the
  * others were refined and took the pattern's value at their points, and the joints there came out ragged, doubled and
  * broken off. Now they are cut as the straight ones, seen along the axis - the bricks there a little longer, by 1/cos
- * of the lean (15 % at 30 degrees) - and the pattern there is that axis' projection alone (see wallWeights).
+ * of the lean (15 % at 30 degrees, 23 % on a roof of 35) - and the pattern there is that axis' projection alone (see
+ * wallWeights). Up to 30 degrees at first: a gable roof's sides, most of them steeper (Discussion #2683, a roof of 35
+ * degrees), blended the view from above with the one from the side, were not cut, and their joints came out in teeth with
+ * the side's bricks showing faintly through. Just under 45 degrees, so no face counts for two axes; from 40 degrees on
+ * the next view begins to show faintly (see wallWeights).
  */
-const LEANING_FLAT = Math.cos(Math.PI / 6);
+const LEANING_FLAT = Math.cos((44.9 * Math.PI) / 180);
 /** The patterns whose joints and edges are cut along straight lines in the plane, which a leaning face takes too (see LEANING_FLAT). */
 const WALL_PATTERNS: readonly SurfaceTexturePattern[] = ["bricks", "timber", "stones", "squares", "triangles"];
 
@@ -3155,7 +3159,7 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
     const face = allRoundFace(pos[k], normal[k] / nl);
     if (k !== ax) return patternValue(u, v, s, layout, uAxis, face);
     const flat = patternValue(...turnOnFace(u, v, s, layout), s, layout, uAxis, face);
-    const lean = LEANING_PATTERNS.includes(s.pattern) ? leanBlend(Math.hypot(...acrossAxes(s.axis).map((i) => normal[i]))) : 0;
+    const lean = LEANING_PATTERNS.includes(s.pattern) ? leanBlend(Math.hypot(...acrossAxes(s.axis).map((i) => normal[i])) / nl) : 0;
     return lean > 0 ? (1 - lean) * flat + lean * leaningValue(pos, normal, ax, uAxis, s, layout) : flat;
   };
   // Seen along z, a top or bottom: its bricks fitted of its own (see SurfaceTextureLayout.capBricks).
@@ -3164,14 +3168,25 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
 }
 
 /**
- * A wall pattern's weights of the three projections all round: none for an axis the normal leans more than 60 degrees
- * from (|n| below a half), so on a face leaning up to 30 degrees off an axis that axis' projection is alone, as the face is
- * cut (see LEANING_FLAT); between those cones the projections blend, evenly where the normal leans as far from all three.
+ * A wall pattern's weights of the three projections all round: on a face leaning up to WALL_ALONE off an axis that axis'
+ * projection alone, as the face is cut (see LEANING_FLAT). Further off, towards 45 degrees, it hands over smoothly to a
+ * blend of the projections - none for an axis the normal leans more than 60 degrees from (|n| below a half), evenly where
+ * it leans as far from all three - so a bent body (a ball, a dome) shows no step where its normal passes the limit.
  */
 function wallWeights(nx: number, ny: number, nz: number): [number, number, number] {
-  const w = (n: number) => Math.max(0, Math.abs(n) - 0.5) ** 2;
-  return [w(nx), w(ny), w(nz)];
+  const n = [Math.abs(nx), Math.abs(ny), Math.abs(nz)];
+  const most = Math.max(n[0], n[1], n[2]);
+  const w = (a: number) => Math.max(0, a - 0.5) ** 2;
+  const blend = n.map(w);
+  const sum = blend[0] + blend[1] + blend[2] || 1;
+  const t = clamp((most - LEANING_FLAT) / (WALL_ALONE - LEANING_FLAT), 0, 1);
+  const alone = t * t * (3 - 2 * t);
+  const k = n[0] === most ? 0 : n[1] === most ? 1 : 2;
+  return [0, 1, 2].map((i) => (1 - alone) * (blend[i] / sum) + (i === k ? alone : 0)) as [number, number, number];
 }
+
+/** A wall pattern's face leaning less than 40 degrees off an axis takes that axis' projection alone (see wallWeights). */
+const WALL_ALONE = Math.cos((40 * Math.PI) / 180);
 
 /** Faces whose normal leans less than this from straight up or down (about 11 degrees) are level: their courses run along x. */
 const ROOF_LEVEL = 0.2;
@@ -3182,9 +3197,11 @@ const ROOF_LEVEL = 0.2;
  * slope's sine (the normal's share across z); along it, the distance level across the normal - or round the axis when
  * the pattern goes round a body standing upright (a tower's cone roof, a round hut), with a whole number of pieces round.
  */
-function roofAt(x: number, y: number, z: number, nx: number, ny: number, _nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+function roofAt(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
   const eave = layout.roofEave ?? { z: 0, y: 0 };
-  const across = Math.hypot(nx, ny);
+  const xy = Math.hypot(nx, ny);
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  const across = xy / nl;
   const projection = s.projection === "auto" ? layout.projection : s.projection;
   const round = projection === "cylinder" && s.axis === "z";
   let u: number, v: number;
@@ -3192,7 +3209,7 @@ function roofAt(x: number, y: number, z: number, nx: number, ny: number, _nz: nu
     u = x;
     v = y - eave.y;
   } else {
-    u = round ? aroundAngle(layout, x, y) * layout.radius : (-ny * x + nx * y) / across;
+    u = round ? aroundAngle(layout, x, y) * layout.radius : (-ny * x + nx * y) / xy;
     v = (z - eave.z) / across;
   }
   const { W, count } = roofFit(s.roofType, s.spacing, s.roofWidth, round && across >= ROOF_LEVEL ? 2 * Math.PI * layout.radius : null);
@@ -6192,8 +6209,8 @@ function refineFlanks(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surf
     const { normals } = normalsAndCreases(v, I, 90);
     const values = new Float32Array(n);
     for (let i = 0; i < n; i += 1) {
-      // Wood and bark show their rings on the ends: those are refined too.
-      if (s.projection === "cylinder" && !layout.flatCaps && s.pattern !== "wood" && s.pattern !== "bark" && Math.abs(normals[i * 3 + ax]) > 0.8) values[i] = NaN;
+      // Wood and bark show their rings on the ends, and a gentle roof its tiles: those are refined too.
+      if (s.projection === "cylinder" && !layout.flatCaps && s.pattern !== "wood" && s.pattern !== "bark" && s.pattern !== "roof" && Math.abs(normals[i * 3 + ax]) > 0.8) values[i] = NaN;
       else values[i] = surfaceTextureValueAt(v[i * 3], v[i * 3 + 1], v[i * 3 + 2], normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2], s, layout);
     }
     const flags = new Uint8Array(n);
@@ -6572,17 +6589,25 @@ function triangleDistance2(p: number[], a: number[], b: number[], c: number[]) {
     if (d3 >= 0 && d4 <= d3) q = b;
     else if (d6 >= 0 && d5 <= d6) q = c;
     else if (vc <= 0 && d1 >= 0 && d3 <= 0) {
-      const t = d1 / (d1 - d3);
+      const denom = d1 - d3;
+      const t = denom > 0 ? d1 / denom : 0;
       q = [a[0] + t * ab[0], a[1] + t * ab[1], a[2] + t * ab[2]];
     } else if (vb <= 0 && d2 >= 0 && d6 <= 0) {
-      const t = d2 / (d2 - d6);
+      const denom = d2 - d6;
+      const t = denom > 0 ? d2 / denom : 0;
       q = [a[0] + t * ac[0], a[1] + t * ac[1], a[2] + t * ac[2]];
     } else if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
-      const t = (d4 - d3) / (d4 - d3 + (d5 - d6));
+      const denom = d4 - d3 + (d5 - d6);
+      const t = denom > 0 ? (d4 - d3) / denom : 0;
       q = [b[0] + t * (c[0] - b[0]), b[1] + t * (c[1] - b[1]), b[2] + t * (c[2] - b[2])];
     } else {
-      const denom = 1 / (va + vb + vc), v = vb * denom, w = vc * denom;
-      q = [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
+      const sum = va + vb + vc;
+      if (sum > 0) {
+        const denom = 1 / sum, v = vb * denom, w = vc * denom;
+        q = [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
+      } else {
+        q = a;
+      }
     }
   }
   const d = sub(p, q);
@@ -6888,7 +6913,8 @@ export function surfaceTextureRegionFromLasso(
   outline: readonly (readonly [number, number])[],
 ): SurfaceTextureRegion | null {
   const p = [start.point.x, start.point.y, start.point.z];
-  const hl = Math.hypot(start.normal.x, start.normal.y, start.normal.z) || 1;
+  const hl = Math.hypot(start.normal.x, start.normal.y, start.normal.z);
+  if (!Number.isFinite(hl) || hl < 1e-12) return null;
   const pressed = [start.normal.x / hl, start.normal.y / hl, start.normal.z / hl];
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   let best = Infinity;
@@ -6905,7 +6931,7 @@ export function surfaceTextureRegionFromLasso(
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
     const l = Math.hypot(n[0], n[1], n[2]);
-    if (l < 1e-12 || (n[0] * pressed[0] + n[1] * pressed[1] + n[2] * pressed[2]) / l < REGION_FACING) continue;
+    if (l < 1e-12 || !((n[0] * pressed[0] + n[1] * pressed[1] + n[2] * pressed[2]) / l >= REGION_FACING)) continue;
     const d = triangleDistance2(p, a, b, c);
     if (d < best) {
       best = d;
@@ -6951,10 +6977,11 @@ function edgeRounding(layout: SurfaceTextureLayout, s: SurfaceTextureSettings, k
   const rims = layout.capEdge ? (layout.rims ?? []) : [];
   // Cut in, every patterned top's or bottom's rim (see cutIn), how far its mitre's slide runs out.
   const inRims = (layout.inRims ?? []).map((rim) => ({ ...rim, inReach: Math.min(Math.max(1, 2 * s.depth), 2 * rim.reach) }));
-  const corners = (layout.outline?.corners ?? []).map((c) => {
+  const corners = (layout.outline?.corners ?? []).flatMap((c) => {
     const cos = clamp(c.before[0] * c.after[0] + c.before[1] * c.after[1], -1, 1);
     const angle = Math.acos(cos), sin = Math.sin(angle);
-    return {
+    if (!(sin > 1e-6)) return [];
+    return [{
       ...c,
       angle,
       // Where a side runs away from the corner, across the axis: the incoming side backwards, the outgoing one forwards.
@@ -6968,7 +6995,7 @@ function edgeRounding(layout: SurfaceTextureLayout, s: SurfaceTextureSettings, k
       cos,
       sin,
       inReach: Math.min(c.reach, Math.max(1, 2 * s.depth * Math.max(1, Math.tan(angle / 2)))),
-    };
+    }];
   });
   /**
    * A point `t` from an edge whose faces' normals stand `angle` apart: half the arc on this side, stretched over `reach`.
@@ -9206,6 +9233,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // The bed's rim under squares and triangles from the bottom edge (see bedRimPoints): the side moves, the bottom stays
     // on the bed - moved along both faces' normals the point went below it, and the bed held it back where it was.
     const bed = fromBed ? bedRimPoints(mesh, s, layout) : null;
+    // Bricks laid unevenly with the pattern as a part of its own: per point the share of its move that is the joint's,
+    // not the brick's own sinking (see brickValue). The part is the joints alone; a brick lying deeper stays in the
+    // body's colour (Discussion #2683: with every brick a little deeper, the part was a skin over the whole roof).
+    const jointShare = s.patternPart && !gold && s.pattern === "bricks" && s.brickVary > 0 && !textValue && !smoothedValue ? new Float64Array(n).fill(1) : null;
+    const evenBricks = jointShare ? { ...s, brickVary: 0 } : s;
     for (let i = 0; i < n; i += 1) {
       const x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
       const nx = directions[i * 3], ny = directions[i * 3 + 1], nz = directions[i * 3 + 2];
@@ -9225,6 +9257,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         if (textValue && (onceInside ? onceInside[i] : value > 0.5)) lettered += used[i];
         d = wi * moveFor(value);
         if (notch) notch[i] = wi * s.depth * value;
+        if (jointShare && value > 1e-9) jointShare[i] = clamp(surfaceTextureValueAt(x, y, z, nx, ny, nz, evenBricks, layout) / value, 0, 1);
       }
       if (roundCorner && d !== 0) {
         footW = wi;
@@ -9280,7 +9313,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const fillBody = notch ? crackFillBody(out, indices, notch, moves, s.crackRecess) : null;
     const fill = fillBody && fillBody.indices.length ? { vertices: screenToInsidePositions(fillBody.vertices), indices: fillBody.indices } : null;
     // The pattern as a part of its own: between the surface as it was and as it is now (the cracks' gold is theirs).
-    const partBody = s.patternPart && !gold && (s.direction === "outward" || s.direction === "inward") ? patternPartBody(v, out, indices, s.direction === "outward") : null;
+    const partBody = s.patternPart && !gold && (s.direction === "outward" || s.direction === "inward") ? patternPartBody(v, out, indices, s.direction === "outward", jointShare) : null;
     const part = partBody && partBody.indices.length ? { vertices: screenToInsidePositions(partBody.vertices), indices: partBody.indices } : null;
     // Flat pieces (faces kept smooth, the flats between bumps) need no fine grid: their inner points are merged away.
     indices = mergeFlatPoints(out, indices).indices;
@@ -9346,11 +9379,18 @@ const PART_STILL = 0.01;
  * a thin web inside the body. Its flat pieces (the bottom of a raised pattern on a flat face, the floor of a joint) are
  * merged as the body's are.
  */
-export function patternPartBody(before: ArrayLike<number>, after: ArrayLike<number>, indices: Uint32Array, raised: boolean) {
+export function patternPartBody(before: ArrayLike<number>, after: ArrayLike<number>, indices: Uint32Array, raised: boolean, share: ArrayLike<number> | null = null) {
   const count = Math.min(before.length, after.length) / 3;
   // The side towards the body is `from`: the body's surface when raised, the notch's floor when cut in.
   const from = Array.from((raised ? before : after) as ArrayLike<number>).slice(0, count * 3);
   const to = Array.from((raised ? after : before) as ArrayLike<number>).slice(0, count * 3);
+  // `share`, per point: how much of its move is the part's (bricks laid unevenly: the joint's, not the brick's own
+  // sinking). The rest stays with the body: the part's far side comes that much short of the surface as it was.
+  if (share) {
+    for (let i = 0; i < count && i < share.length; i += 1) {
+      for (let k = 0; k < 3; k += 1) to[i * 3 + k] = from[i * 3 + k] + (to[i * 3 + k] - from[i * 3 + k]) * share[i];
+    }
+  }
   // A point that moved by less than PART_STILL counts as one that did not: its two sides would be two points in one place.
   // So does one the texture moved the other way, into the body when raised (a corner it rounds): there the part would
   // be turned inside out; the body keeps its corner. Which way is out: the surface as it was, round the point.

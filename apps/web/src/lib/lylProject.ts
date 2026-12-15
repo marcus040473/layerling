@@ -49,7 +49,7 @@ import { isThreadProfile } from "@/lib/threadProfiles";
 import { PORT_PROFILES } from "@/lib/portGeometry";
 import { normalizePaintStroke, PAINT_MAX_STROKES } from "@/lib/paint";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
-import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
 import { normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { CadDisplayEdge, GridSize, ProjectAsset, ProjectAssetSourceFormat, ProjectAttachment, SketchOperation, SketchRevolveSettings, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -1438,10 +1438,14 @@ function unzipProjectJson(bytes: Uint8Array) {
   });
 }
 
+function parseJsonBytes(bytes: Uint8Array): unknown {
+  return JSON.parse(strFromU8(bytes).replace(/^\uFEFF/, ""));
+}
+
 function packagedLylMetadata(projectJson: Uint8Array | null): { projectName?: unknown; description?: unknown } | null {
   if (!projectJson) return null;
   try {
-    const metadata = (JSON.parse(strFromU8(projectJson)) as { metadata?: unknown } | null)?.metadata;
+    const metadata = (parseJsonBytes(projectJson) as { metadata?: unknown } | null)?.metadata;
     return metadata && typeof metadata === "object" ? metadata as { projectName?: unknown; description?: unknown } : null;
   } catch {
     return null;
@@ -2265,7 +2269,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const centerHoleSize = finiteNumber(definition.centerHoleSize, `${label}.centerHoleSize`);
       if (centerHoleSize < 0) throw new Error(`${label}.centerHoleSize cannot be negative`);
     }
-    if (!["spur", "helical", "herringbone", "bevel", "internal", "rack", "worm", "wormWheel"].includes(definition.gearType as string)) throw new Error(`${label}.gearType is invalid`);
+    if (!["spur", "helical", "herringbone", "bevel", "internal", "rack", "worm", "wormWheel", "ratchet"].includes(definition.gearType as string)) throw new Error(`${label}.gearType is invalid`);
     if (definition.gearRim !== undefined) {
       const rim = finiteNumber(definition.gearRim, `${label}.gearRim`);
       if (rim <= 0) throw new Error(`${label}.gearRim must be positive`);
@@ -2283,6 +2287,13 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.wormThroated !== undefined && typeof definition.wormThroated !== "boolean") {
       throw new Error(`${label}.wormThroated must be a boolean`);
+    }
+    if (definition.ratchetToothDepth !== undefined) {
+      const depth = finiteNumber(definition.ratchetToothDepth, `${label}.ratchetToothDepth`);
+      if (depth < 0.15 || depth > 1) throw new Error(`${label}.ratchetToothDepth is outside the supported range`);
+    }
+    if (definition.ratchetDirection !== undefined && definition.ratchetDirection !== "clockwise" && definition.ratchetDirection !== "anticlockwise") {
+      throw new Error(`${label}.ratchetDirection is invalid`);
     }
     if (definition.helixAngle !== undefined) {
       const helixAngle = finiteNumber(definition.helixAngle, `${label}.helixAngle`);
@@ -2465,6 +2476,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.gridfinityLabelCorner !== undefined && definition.gridfinityLabelCorner !== "round" && definition.gridfinityLabelCorner !== "chamfer") {
       throw new Error(`${label}.gridfinityLabelCorner is invalid`);
+    }
+    for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS)) {
+      if (definition[key] !== undefined && definition[key] !== "wall") throw new Error(`${label}.${key} is invalid`);
     }
     // The letters on the shelves (#1308): a text as long as a text shape's, in a built-in font or a font of one's own, whose letters the design brings along.
     for (const key of Object.values(GRIDFINITY_LABEL_TEXT_KEYS)) {
@@ -3601,7 +3615,7 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
     throw new Error(`Could not expand .lyl package: ${error instanceof Error ? error.message : "corrupt ZIP data"}`);
   }
   try {
-    raw = JSON.parse(strFromU8(files["project.json"]));
+    raw = parseJsonBytes(files["project.json"]);
   } catch {
     throw new Error("project.json is malformed");
   }
@@ -3659,7 +3673,7 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
   if (matches(packagedLylMetadata(await unzipProjectJson(bytes)))) return bytes;
   const { files, validated } = await readPackagedLyl(bytes);
   if (matches(validated.document.metadata)) return bytes;
-  const raw = JSON.parse(strFromU8(files["project.json"])) as { metadata: { projectName: string; description?: string } };
+  const raw = parseJsonBytes(files["project.json"]) as { metadata: { projectName: string; description?: string } };
   raw.metadata.projectName = name;
   if (text !== undefined) {
     if (text) raw.metadata.description = text;
@@ -3718,7 +3732,7 @@ export async function importLylProject(input: ArrayBuffer | Uint8Array, options:
     if (bytes.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error("Legacy JSON project exceeds the supported size limit");
     let raw: unknown;
     try {
-      raw = JSON.parse(strFromU8(bytes));
+      raw = parseJsonBytes(bytes);
     } catch {
       throw new Error("Legacy JSON project is malformed");
     }

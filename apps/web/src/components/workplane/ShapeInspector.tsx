@@ -77,6 +77,13 @@ import {
   normalizeWormHand,
   normalizeWormStarts,
   normalizeWormThroated,
+  DEFAULT_RATCHET_DIRECTION,
+  DEFAULT_RATCHET_TOOTH_DEPTH,
+  MAX_RATCHET_TOOTH_DEPTH,
+  MIN_RATCHET_TOOTH_DEPTH,
+  normalizeRatchetDirection,
+  normalizeRatchetToothDepth,
+  ratchetGearMeasures,
   wormCentreDistance,
   wormLeadAngleDegrees,
   wormPitchDiameter,
@@ -224,7 +231,7 @@ import {
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
-import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError } from "@/lib/userErrors";
@@ -397,7 +404,7 @@ import { wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
 import { textEdgeFootFloats, textHasFill } from "@/lib/textFill";
 import { TEXT_FILL_CHOICES, textFillChoice, textLineSettingsInView, textStrokeForChoice, textStrokeWider, type TextFillChoice } from "@/lib/textFillChoice";
-import { MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
+import { apartAlong, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, spreadSameSideKeyrings, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH, MIN_FLUSH_FLOOR } from "@/lib/flushLayers";
 import { iconKeyringAlongLimit } from "@/lib/sketchKeyring";
 import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
@@ -463,6 +470,7 @@ import {
   DEFAULT_GRIDFINITY_LABEL_CORNER_SIZE,
   GRIDFINITY_BASEPLATE_RADIUS,
   GRIDFINITY_BIN_RADIUS,
+  GRIDFINITY_LABEL_OUTSIDE_KEYS,
   GRIDFINITY_LABEL_TEXT_KEYS,
   GRIDFINITY_LABEL_WALL_KEYS,
   GRIDFINITY_OPEN_WALL_KEYS,
@@ -527,7 +535,10 @@ import {
   gridfinityLabelFits,
   gridfinityLabelShelvesSet,
   gridfinityLabelLength,
+  gridfinityLabelOutsideSlot,
   gridfinityLabelLimits,
+  gridfinityLabelOutsidePieces,
+  gridfinityLabelOutsideStates,
   gridfinityLabelMaxCornerSize,
   gridfinityLabelMaxWidth,
   gridfinityLabelTextPlaces,
@@ -658,7 +669,7 @@ import { FinishRows } from "@/components/workplane/FinishRows";
 import { canToggleGroupColors, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
-import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
+import { shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld } from "@/lib/rotationPivot";
 import { signedDegrees } from "@/lib/geometryRotation";
 import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
@@ -739,6 +750,7 @@ const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
   { value: "rack", label: "gear.rack" },
   { value: "worm", label: "gear.worm" },
   { value: "wormWheel", label: "gear.wormWheel" },
+  { value: "ratchet", label: "gear.ratchet" },
 ];
 /** The vase's choices, by the core's names for them. */
 const PORT_PRESET_LABELS: Record<PortPreset, MessageKey> = {
@@ -4129,8 +4141,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       // where they come back at 3 units.
       const atThree = plan.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS ? { ...shape, ...gridfinityShapePatch({ ...shape, depth }, { y: MIN_GRIDFINITY_LABEL_HEIGHT_UNITS }) } : null;
       const shelvesTooLow = atThree !== null && gridfinityLabelFits(atThree) && gridfinityLabelShelvesSet(atThree);
+      // Wall labels (Discussion #2509) go with the shelves under 3 units, as their rows do.
+      const wallsTooLow = atThree !== null && gridfinityLabelOutsidePieces(atThree) !== null;
       properties.push(
-        { id: "gridfinityUnitsY", label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, hint: shelvesTooLow ? t("gridfinity.labelHeightHint") : undefined, showHint: true, onChange: (value) => apply({ y: Math.round(value) }) },
+        { id: "gridfinityUnitsY", label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, hint: wallsTooLow ? t("gridfinity.labelOutsideHeightHint") : shelvesTooLow ? t("gridfinity.labelHeightHint") : undefined, showHint: true, onChange: (value) => apply({ y: Math.round(value) }) },
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
         ...(plan.lip && !plan.filled ? [lipChamfer()] : []),
         { type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => onUpdate({ gridfinityMagnets: value }) },
@@ -4236,17 +4250,20 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       }
     }
     const compartments = gridfinityCompartments(fields);
-    if (gridfinityLabelFits(fields)) {
+    // Wall labels (Discussion #2509) do not need the room inside that label shelves do.
+    const shelvesFit = gridfinityLabelFits(fields);
+    if (shelvesFit || plan.type === "bin") {
       // Label shelves (#455): each wall's switch with its own width, length and position under it, then the corners they share.
       // A bin with dividers has a label in each compartment instead (#554), set in the compartments card; the corners stay here.
       const walls = [
-        { wall: "back", label: "prop.gridfinityLabelBack" },
-        { wall: "front", label: "prop.gridfinityLabelFront" },
-        { wall: "left", label: "prop.gridfinityLabelLeft" },
-        { wall: "right", label: "prop.gridfinityLabelRight" },
+        { wall: "back", label: "prop.gridfinityLabelBack", outside: "prop.gridfinityLabelOutsideBack" },
+        { wall: "front", label: "prop.gridfinityLabelFront", outside: "prop.gridfinityLabelOutsideFront" },
+        { wall: "left", label: "prop.gridfinityLabelLeft", outside: "prop.gridfinityLabelOutsideLeft" },
+        { wall: "right", label: "prop.gridfinityLabelRight", outside: "prop.gridfinityLabelOutsideRight" },
       ] as const;
+      const swapLabels = gridfinitySwapLabels(fields);
       walls.forEach(({ wall, label }) => {
-        if (compartments || switched[wall]) return;
+        if (!shelvesFit || compartments || switched[wall]) return;
         const keys = GRIDFINITY_LABEL_WALL_KEYS[wall];
         const { on } = keys;
         properties.push({ type: "toggle", id: on, label: t(label), value: shape[on] === true, onChange: (value) => onUpdate({ [on]: value }) });
@@ -4264,10 +4281,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           properties.push({ id: keys.offset, label: t("prop.gridfinityLabelOffset"), value: clamp(shape[keys.offset] ?? 0, -limits.offset, limits.offset), min: -limits.offset, max: limits.offset, step: 1, onChange: (value) => onUpdate({ [keys.offset]: value }) });
         }
         // The letters raised on the shelf (#1308).
-        properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text })));
+        properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels));
       });
-      const swapLabels = gridfinitySwapLabels(fields);
-      if (gridfinityLabelShelvesSet(fields)) {
+      if (shelvesFit && gridfinityLabelShelvesSet(fields)) {
         // Square stands for a corner size of 0 (Discussion #2509): the size is offered for round and chamfered corners only, from
         // 0.5 mm or a smaller one already set, and there are no corner rows where the bin leaves them no room.
         const maxCorner = gridfinityLabelMaxCornerSize(plan);
@@ -4287,9 +4303,20 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         }
         properties.push(
           // Swappable labels (Discussion #2509): a slot in every shelf with room, for a label printed apart.
-          { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.length === 0 ? t("gridfinity.labelSwapNoneHint") : undefined, showHint: true, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
+          { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.every(({ shelf }) => gridfinityLabelOutsideSlot(shelf)) ? t("gridfinity.labelSwapNoneHint") : undefined, showHint: true, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
         );
       }
+      // Wall labels (Discussion #2509), in the shelves' order: each wall's switch with a note where it is set but not built,
+      // and the wall's text under it, which goes on the label.
+      const outsideStates = gridfinityLabelOutsideStates(fields, plan);
+      walls.forEach(({ wall, outside }) => {
+        const state = outsideStates[wall];
+        if (state === "unfit") return;
+        const key = GRIDFINITY_LABEL_OUTSIDE_KEYS[wall];
+        const hint = state === "shelf" ? t("gridfinity.labelOutsideShelfHint") : state === "noRoom" ? t("gridfinity.labelOutsideRoomHint") : undefined;
+        properties.push({ type: "toggle", id: key, label: t(outside), value: shape[key] === "wall", hint, showHint: true, onChange: (value) => onUpdate({ [key]: value ? "wall" : undefined }) });
+        if (state === "built") properties.push(gridfinityLabelTextProperty(fields, { outside: wall }, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels));
+      });
       // One font for the letters on every shelf of the bin (#1308), once a shelf that is built has a text: the text's own list.
       // Swappable labels carry their shelf's letters (Discussion #2509), set here all the same.
       const shelfLetters = gridfinityLabelTextPlaces(fields);
@@ -7156,10 +7183,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const modular = gearTypeIsModular(gearType);
     const isRingOrRack = gearTypeIsRingOrRack(gearType);
     const isWorm = gearTypeIsWorm(gearType);
+    const isRatchet = gearType === "ratchet";
     const gearProfile = gearToothProfile(shape);
     // Involute and round teeth are set by module (#201); the pressure angle is the involute's own.
     const involute = gearProfile !== "simple";
     const teeth = shape.teeth ?? DEFAULT_GEAR_TEETH;
+    const ratchetMeasures = isRatchet ? ratchetGearMeasures(width, depth, shape) : null;
     const module = gearModuleOf({ ...shape, width, depth });
     const gearModuleMin = minGearModule({ ...shape, width, depth });
     const wormStarts = normalizeWormStarts(shape.wormStarts);
@@ -7187,6 +7216,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const setGearWidth = (value: number) => {
       if (gearType === "rack") return setInvoluteSize(rackModule(value, teeth));
       if (involute) return setInvoluteSize(gearModuleOf({ ...shape, width: value, depth: value }));
+      if (isRatchet) {
+        const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, value, depth, shape.toothSize, shape);
+        return onUpdate({ width: value, size: resizedShapeSize(value, depth), centerHoleSize }, { resizeAxis: "width" });
+      }
       const toothSize = normalizeGearToothSize(shape.toothSize, value, depth);
       const toothWidth = normalizeGearToothWidth(shape.toothWidth, value, depth, shape.teeth);
       const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, value, depth, toothSize, shape);
@@ -7199,6 +7232,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         return onUpdate({ depth: nextDepth, size: Math.max(width, nextDepth) }, { resizeAxis: "depth" });
       }
       if (involute) return setInvoluteSize(gearModuleOf({ ...shape, width: value, depth: value }));
+      if (isRatchet) {
+        const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, value, shape.toothSize, shape);
+        return onUpdate({ depth: value, size: resizedShapeSize(width, value), centerHoleSize }, { resizeAxis: "depth" });
+      }
       const toothSize = normalizeGearToothSize(shape.toothSize, width, value);
       const toothWidth = normalizeGearToothWidth(shape.toothWidth, width, value, shape.teeth);
       const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, value, toothSize, shape);
@@ -7209,7 +7246,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const centerHoleLimits = gearCenterHoleLimits(width, depth, toothSize, shape);
     const pitchDiameter = module * teeth;
     const properties: ShapePropertyConfig[] = [
-      ...(!isWorm ? [{
+      ...(!isWorm && !isRatchet ? [{
         type: "select" as const,
         id: "gearProfile",
         label: t("prop.gearProfile"),
@@ -7258,6 +7295,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         onChange: (value: number) => {
           const nextTeeth = normalizeGearTeeth(value);
           if (involute) return setInvoluteSize(module, nextTeeth);
+          if (isRatchet) {
+            return onUpdate({
+              teeth: nextTeeth,
+              centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, shape.toothSize, { ...shape, teeth: nextTeeth }),
+            });
+          }
           onUpdate({
             teeth: nextTeeth,
             toothWidth: normalizeGearToothWidth(shape.toothWidth, width, depth, nextTeeth),
@@ -7366,7 +7409,39 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         }
       }
     }
-    if (!involute) properties.push(
+    if (isRatchet && ratchetMeasures) {
+      properties.push(
+        {
+          id: "ratchetToothDepth",
+          label: t("prop.ratchetToothDepth"),
+          value: ratchetMeasures.toothDepthFraction,
+          min: MIN_RATCHET_TOOTH_DEPTH,
+          max: MAX_RATCHET_TOOTH_DEPTH,
+          step: 0.05,
+          hint: t("inspector.ratchetToothDepthHint", { depth: plainNumber(Math.round(ratchetMeasures.toothDepth * 100) / 100) }),
+          onChange: (value) => {
+            const nextDepth = normalizeRatchetToothDepth(value);
+            onUpdate({
+              ratchetToothDepth: nextDepth,
+              centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, shape.toothSize, { ...shape, ratchetToothDepth: nextDepth }),
+            });
+          },
+        },
+        {
+          type: "select",
+          id: "ratchetDirection",
+          label: t("prop.ratchetDirection"),
+          value: ratchetMeasures.direction,
+          options: [
+            { value: "clockwise", label: t("gear.ratchetClockwise") },
+            { value: "anticlockwise", label: t("gear.ratchetAnticlockwise") },
+          ],
+          hint: t("inspector.ratchetDirectionHint"),
+          onChange: (value) => onUpdate({ ratchetDirection: normalizeRatchetDirection(value) }),
+        },
+      );
+    }
+    if (!involute && !isRatchet) properties.push(
       {
         id: "toothSize",
       label: t("prop.toothSize"),
@@ -7854,15 +7929,16 @@ function textFontProperty(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
 
 /**
  * The text raised on a Gridfinity shelf (#1308), the wall's or a compartment's, at most 24 characters; empty is none.
- * A note under it says when its letters would come out under 3 mm and are left out.
+ * A label in a wall's outside (Discussion #2509) takes its wall's text. A note under it says when its letters would come
+ * out under 3 mm and are left out.
  */
-function gridfinityLabelTextProperty(fields: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"], value: string | undefined, onChange: (text: string | undefined) => void): ShapePropertyConfig {
+function gridfinityLabelTextProperty(fields: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"], value: string | undefined, onChange: (text: string | undefined) => void, labels?: ReturnType<typeof gridfinitySwapLabels>): ShapePropertyConfig {
   return {
     type: "text",
-    id: typeof shelf === "string" ? GRIDFINITY_LABEL_TEXT_KEYS[shelf] : "gridfinityCompartmentLabelText",
+    id: typeof shelf === "string" ? GRIDFINITY_LABEL_TEXT_KEYS[shelf] : gridfinityLabelOutsideSlot(shelf) ? GRIDFINITY_LABEL_TEXT_KEYS[shelf.outside] : "gridfinityCompartmentLabelText",
     label: t("prop.text"),
     value: value ?? "",
-    hint: gridfinityLabelTextLeftOut(fields, shelf) ? t(gridfinityShelfSwapLabel(fields, shelf) ? "gridfinity.labelSwapTextTooSmallHint" : "gridfinity.labelTextTooSmallHint") : undefined,
+    hint: gridfinityLabelTextLeftOut(fields, shelf, labels) ? t(gridfinityLabelOutsideSlot(shelf) ? "gridfinity.labelOutsideTextTooSmallHint" : gridfinityShelfSwapLabel(fields, shelf, labels) ? "gridfinity.labelSwapTextTooSmallHint" : "gridfinity.labelTextTooSmallHint") : undefined,
     showHint: true,
     onChange: (text) => onChange(text.slice(0, MAX_GRIDFINITY_LABEL_TEXT_LENGTH) || undefined),
   };
@@ -8290,7 +8366,7 @@ export function ShapeInspector({
     ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];
   const gearTeethProperties = shape.kind === "gear"
-    ? properties.filter((property) => ["gearProfile", "teeth", "gearModule", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "toothSize", "toothWidth"].includes(property.id))
+    ? properties.filter((property) => ["gearProfile", "teeth", "gearModule", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection", "toothSize", "toothWidth"].includes(property.id))
     : [];
   const gearHelixProperties = shape.kind === "gear"
     ? properties.filter((property) => ["helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "quality"].includes(property.id))
@@ -8531,16 +8607,29 @@ export function ShapeInspector({
   // Where X and Y measure from (#973): the middle of the body, or its left and front edges, as the angle ruler's
   // corner does. Z is its bottom either way. Kept in this browser with the cards.
   const [positionAtEdge, setPositionAtEdge] = useInspectorCard("positionAtEdge", false);
+  // Or from the point the body turns about, so a part imported in place is placed by its file's origin (Discussion #2698).
+  const [positionAtPivot, setPositionAtPivot] = useInspectorCard("positionAtPivot", false);
+  const positionFrom: "centre" | "edge" | "pivot" = positionAtPivot ? "pivot" : positionAtEdge ? "edge" : "centre";
+  const choosePositionFrom = (from: "centre" | "edge" | "pivot") => {
+    setPositionAtPivot(from === "pivot");
+    setPositionAtEdge(from === "edge");
+  };
   // The box of a tilted body or of the edges is measured only while the Position card shows it, and once for
   // both (Antigravity round 40): a body of a million triangles is read corner by corner.
   const tiltedForUnderside = Boolean(shape.rotationX ?? 0) || Boolean(shape.rotationZ ?? 0);
   const positionBox = useMemo(
-    () => (positionOpen && (positionAtEdge || tiltedForUnderside) ? meshAabb(shape) : null),
-    [positionAtEdge, positionOpen, shape, tiltedForUnderside],
+    // From the pivot, neither the edges nor the underside are read (Antigravity round 1 of #2698).
+    () => (positionOpen && positionFrom !== "pivot" && (positionFrom === "edge" || tiltedForUnderside) ? meshAabb(shape) : null),
+    [positionFrom, positionOpen, shape, tiltedForUnderside],
   );
   const undersideBelow = positionBox && tiltedForUnderside ? undersideOffsetFromBox(shape, positionBox) : 0;
-  // Whether the bin has a slot for a swappable label (Discussion #2509), for the hint and Add labels: worked out once per change of the shape.
-  const swapLabelled = useMemo(() => shape.kind === "gridfinity" && gridfinitySwapLabels({ ...shape, depth: shapeDepth(shape) }).length > 0, [shape]);
+  // Which slots the bin's labels go into (Discussion #2509), slots in its shelves or pockets in its walls' outsides, for the
+  // hints and Add labels: worked out once per change of the shape.
+  const slotKinds = useMemo(() => {
+    const labels = shape.kind === "gridfinity" ? gridfinitySwapLabels({ ...shape, depth: shapeDepth(shape) }) : [];
+    const outside = labels.filter(({ shelf }) => gridfinityLabelOutsideSlot(shelf)).length;
+    return { shelves: labels.length > outside, walls: outside > 0 };
+  }, [shape]);
   const plateOffsetX = useMemo(() => plateOffsetOfShape(workspace, shape), [shape, workspace]);
   const plateOffsetZ = useMemo(() => plateOffsetZOfShape(workspace, shape), [shape, workspace]);
   const reachX = workspace.width * 1.5;
@@ -8578,27 +8667,43 @@ export function ShapeInspector({
     { id: "rotateY", label: t("prop.rotateY"), value: signedDegrees(displayYTurn(shape.rotationZ ?? 0)), min: -180, max: 180, step: 1, onChange: (yTurn) => turnTo({ rotationZ: insideZTurn(yTurn) }) },
     { id: "rotateZ", label: t("prop.rotateZ"), value: signedDegrees(shape.rotation ?? 0), min: -180, max: 180, step: 1, onChange: (rotation) => turnTo({ rotation }) },
   ];
-  // The pivot this body carries, in the same coordinates as its position.
-  const pivot = shapePivotWorld(shape);
+  // The point this body turns about, in the same coordinates as its position: its own pivot, or else its centre.
+  // The fields show it before a pivot is set, and a number typed in sets one there (Discussion #2699).
+  const ownPivot = Boolean(shape.rotationPivot);
+  const pivot = shapePivotOrCentre(shape);
   const movePivot = (change: Partial<{ x: number; y: number; z: number }>) => {
-    if (pivot) onUpdate({ rotationPivot: shapePivotFromWorld(shape, { ...pivot, ...change }) });
+    onUpdate({ rotationPivot: shapePivotFromWorld(shape, { ...pivot, ...change }) });
   };
-  const pivotProperties: ShapePropertyConfig[] = pivot
-    ? [
-      // Counted from the middle of the body's build plate, as its position is.
-      { id: "pivotX", label: t("prop.pivotX"), value: pivot.x - plateOffsetX, min: -reachX, max: reachX, step: 0.5, onChange: (x) => movePivot({ x: x + plateOffsetX }) },
-      { id: "pivotY", label: t("prop.pivotY"), value: displayY(pivot.z - plateOffsetZ), min: -reachY, max: reachY, step: 0.5, onChange: (y) => movePivot({ z: insideZ(y) + plateOffsetZ }) },
-      { id: "pivotZ", label: t("prop.pivotZ"), value: pivot.y, min: -Math.max(180, reachZ), max: reachZ, step: 0.5, onChange: (y) => movePivot({ y }) },
-    ]
-    : [];
+  const pivotProperties: ShapePropertyConfig[] = [
+    // Counted from the middle of the body's build plate, as its position is.
+    { id: "pivotX", label: t("prop.pivotX"), value: pivot.x - plateOffsetX, min: -reachX, max: reachX, step: 0.5, onChange: (x) => movePivot({ x: x + plateOffsetX }) },
+    { id: "pivotY", label: t("prop.pivotY"), value: displayY(pivot.z - plateOffsetZ), min: -reachY, max: reachY, step: 0.5, onChange: (y) => movePivot({ z: insideZ(y) + plateOffsetZ }) },
+    { id: "pivotZ", label: t("prop.pivotZ"), value: pivot.y, min: -Math.max(180, reachZ), max: reachZ, step: 0.5, onChange: (y) => movePivot({ y }) },
+  ];
   const isSketchRevolve = shape.sketchOperation === "revolve" || Boolean(shape.sketchRevolve);
   // Docked at the right edge until its title bar is dragged; then it floats where it was dropped.
   const movable = useMovablePanel<HTMLElement>("layerling.editor.inspectorPosition", INSPECTOR_PANEL);
   const inspectorRef = movable.panelRef;
   const [propertiesOpen, setPropertiesOpen] = useInspectorCard("properties", true);
   const [textFillMoreOpen, setTextFillMoreOpen] = useState(false);
-  const edges = positionAtEdge && positionOpen ? positionBox : null;
-  const shownPositionProperties = edges
+  const edges = positionFrom === "edge" && positionOpen ? positionBox : null;
+  const atPivot = positionFrom === "pivot";
+  // From the pivot: X, Y and Z are where the body's pivot (or its centre) stands, and a number typed in moves the body
+  // so that its pivot comes there; the pivot stays where it is on the body (Discussion #2698).
+  const moveByPivot = (change: Partial<{ x: number; y: number; z: number }>) => {
+    onUpdate({
+      ...(change.x !== undefined ? { x: shape.x + change.x - pivot.x } : {}),
+      ...(change.z !== undefined ? { z: shape.z + change.z - pivot.z } : {}),
+      ...(change.y !== undefined ? { elevation: (shape.elevation ?? 0) + change.y - pivot.y } : {}),
+    });
+  };
+  const shownPositionProperties = atPivot
+    ? positionProperties.map((property): RangePropertyConfig => {
+        if (property.id === "positionX") return { ...property, label: t("prop.positionXPivot"), value: pivot.x - plateOffsetX, onChange: (x) => moveByPivot({ x: x + plateOffsetX }) };
+        if (property.id === "positionY") return { ...property, label: t("prop.positionYPivot"), value: displayY(pivot.z - plateOffsetZ), onChange: (y) => moveByPivot({ z: insideZ(y) + plateOffsetZ }) };
+        return { ...property, label: t("prop.positionZPivot"), value: pivot.y, onChange: (y) => moveByPivot({ y }) };
+      })
+    : edges
     ? positionProperties.map((property): RangePropertyConfig => {
         if (property.id === "positionX") {
           const offset = shape.x - edges.minX;
@@ -8914,7 +9019,7 @@ export function ShapeInspector({
         </button>
       ) : null}
       {shape.kind === "vase" && vaseDrawOpen ? (
-        <VaseDrawingWindow shape={shape} disabled={frozen} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} onClose={() => setVaseDrawOpen(false)} />
+        <VaseDrawingWindow key={shape.id} shape={shape} disabled={frozen} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} onClose={() => setVaseDrawOpen(false)} />
       ) : null}
 
       {shape.sketchProfile && onEditSketch ? (
@@ -9072,11 +9177,19 @@ export function ShapeInspector({
                   // The module stays across the types (#201): a ring gear adds its rim round the same
                   // teeth, a rack lays them out straight with a 3 mm bar, a gear is module x (teeth + 2) again.
                   const profile = gearToothProfile({ gearType: nextType, gearProfile: shape.gearProfile });
-                  // A bevel gear is smaller at its top and takes a smaller centre hole: one set larger comes down to that.
-                  const bevelHole = (nextWidth: number, nextDepth: number): Partial<WorkplaneShape> => nextType === "bevel" && shape.centerHoleSize !== undefined
+                  // A bevel or ratchet gear can have a smaller root radius than the previous type: clamp any larger centre hole.
+                  const clampedHole = (nextWidth: number, nextDepth: number): Partial<WorkplaneShape> => (nextType === "bevel" || nextType === "ratchet") && shape.centerHoleSize !== undefined
                     ? { centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, nextWidth, nextDepth, shape.toothSize, { ...shape, gearType: nextType, gearProfile: profile }) }
                     : {};
-                  if (!gearUsesModule(profile)) return onUpdate({ gearType: nextType, ...bevelHole(shape.width ?? shape.size, shape.depth ?? shape.width ?? shape.size) });
+                  if (!gearUsesModule(profile)) {
+                    const ratchetPatch: Partial<WorkplaneShape> = nextType === "ratchet"
+                      ? {
+                        ratchetToothDepth: normalizeRatchetToothDepth(shape.ratchetToothDepth ?? DEFAULT_RATCHET_TOOTH_DEPTH),
+                        ratchetDirection: normalizeRatchetDirection(shape.ratchetDirection ?? DEFAULT_RATCHET_DIRECTION),
+                      }
+                      : {};
+                    return onUpdate({ gearType: nextType, ...ratchetPatch, ...clampedHole(shape.width ?? shape.size, shape.depth ?? shape.width ?? shape.size) });
+                  }
                   const module = gearModuleOf(shape);
                   const rim = normalizeGearRim(shape.gearRim ?? DEFAULT_GEAR_RIM);
                   const nextWormStarts = normalizeWormStarts(shape.wormStarts ?? DEFAULT_WORM_STARTS);
@@ -9218,7 +9331,7 @@ export function ShapeInspector({
                   const size = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
                   return (
                     <p className="cylinder-wrap-hint">
-                      {t("prop.tiltedOverall", { length: size(box.maxZ - box.minZ), width: size(box.maxX - box.minX), height: size(box.maxY - box.minY), unit: currentLengthUnitLabel() })}
+                      {t("prop.tiltedOverall", { length: size(box.maxZ - box.minZ), width: size(box.maxX - box.minX), height: size(box.maxY - box.minY), unit: lengthDisplayUnit(workspace).label })}
                     </p>
                   );
                 })()}
@@ -9250,9 +9363,10 @@ export function ShapeInspector({
             {shape.kind === "gridfinity" && gridfinityPlan({ ...shape, depth: shapeDepth(shape) }).clipNotches ? (
               <p className="cylinder-wrap-hint">{t("gridfinity.clipNotchesHint")}</p>
             ) : null}
-            {swapLabelled ? (
+            {slotKinds.shelves || slotKinds.walls ? (
               <>
-                <p className="cylinder-wrap-hint">{t("gridfinity.labelSwapHint")}</p>
+                {slotKinds.shelves ? <p className="cylinder-wrap-hint">{t("gridfinity.labelSwapHint")}</p> : null}
+                {slotKinds.walls ? <p className="cylinder-wrap-hint">{t("gridfinity.labelOutsideHint")}</p> : null}
                 {onGridfinityLabels ? (
                   <button className="inspector-action-button" type="button" disabled={frozen} onClick={onGridfinityLabels}>
                     <Plus size={17} strokeWidth={2.5} />
@@ -9369,25 +9483,23 @@ export function ShapeInspector({
           <div className="property-list" id={`position-${shape.id}`}>
             <div className="name-tag-sides position-from" role="radiogroup" aria-label={t("inspector.positionFrom")}>
               <span>{t("inspector.positionFrom")}</span>
-              {([false, true] as const).map((atEdge) => (
-                <button key={String(atEdge)} type="button" role="radio" aria-checked={positionAtEdge === atEdge} className={positionAtEdge === atEdge ? "active" : ""} onClick={() => setPositionAtEdge(atEdge)}>
-                  {t(atEdge ? "inspector.positionEdge" : "inspector.positionCentre")}
+              {(["centre", "edge", "pivot"] as const).map((from) => (
+                <button key={from} type="button" role="radio" aria-checked={positionFrom === from} className={positionFrom === from ? "active" : ""} onClick={() => choosePositionFrom(from)}>
+                  {t(from === "edge" ? "inspector.positionEdge" : from === "pivot" ? "inspector.positionPivot" : "inspector.positionCentre")}
                 </button>
               ))}
             </div>
-            {/* A formula is written for the middle; at the edges the fields take plain numbers. */}
-            <ShapePropertyRows formulas={edges ? undefined : shape.formulas} onFormula={edges ? undefined : noteFormula} properties={shownPositionProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
-            {pivot ? (
-              <>
-                <div className="property-subheading">
-                  <span>{t("inspector.pivot")}</span>
-                  <button type="button" className="property-subheading-action" disabled={locked} onClick={() => onUpdate({ rotationPivot: undefined })}>
-                    {t("inspector.pivotRemove")}
-                  </button>
-                </div>
-                <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={pivotProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
-              </>
-            ) : null}
+            {/* A formula is written for the middle; at the edges and the pivot the fields take plain numbers. */}
+            <ShapePropertyRows formulas={edges || atPivot ? undefined : shape.formulas} onFormula={edges || atPivot ? undefined : noteFormula} properties={shownPositionProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
+            <div className="property-subheading">
+              <span>{t("inspector.pivot")}</span>
+              {ownPivot ? (
+                <button type="button" className="property-subheading-action" disabled={locked} onClick={() => onUpdate({ rotationPivot: undefined })}>
+                  {t("inspector.pivotRemove")}
+                </button>
+              ) : null}
+            </div>
+            <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={pivotProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
           </div>
         ) : null}
       </div>
@@ -9847,13 +9959,21 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const step = displayStepFromMillimeters(0.1, workspace);
   const shown = formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, step);
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraftState] = useState<string | null>(null);
+  // Kept in step with `draft` synchronously so rapid arrow steps and batched blur commits never read a stale render value.
+  const draftRef = useRef<string | null>(null);
+  const setDraft = (next: string | null) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
+  const openedWithRef = useRef<string | null>(null);
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
   const cancelledRef = useRef(false);
   useEffect(() => {
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
     cancelledRef.current = true;
+    openedWithRef.current = null;
     setDraft(null);
     holdInteraction(false);
     inputRef.current?.blur();
@@ -9864,13 +9984,17 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
     holdInteraction(false);
     if (cancelledRef.current) {
       cancelledRef.current = false;
+      openedWithRef.current = null;
       setDraft(null);
       return;
     }
-    if (draft === null) return;
+    const currentDraft = draftRef.current;
+    const baseline = openedWithRef.current ?? shown;
+    openedWithRef.current = null;
+    if (currentDraft === null) return;
     setDraft(null);
-    const parsed = parseMeasurementInput(draft);
-    if (draft !== shown && Number.isFinite(parsed)) set(parsed);
+    const parsed = parseMeasurementInput(currentDraft);
+    if (currentDraft !== baseline && Number.isFinite(parsed)) set(parsed);
   };
   return (
     <input
@@ -9886,6 +10010,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
         cancelledRef.current = false;
         editingTargetRef.current = targetId;
         holdInteraction(true);
+        openedWithRef.current = shown;
         setDraft(shown);
         selectWholeValue(event.currentTarget);
       }}
@@ -9898,13 +10023,18 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
           event.preventDefault();
           editingTargetRef.current = null;
           cancelledRef.current = true;
+          openedWithRef.current = null;
           setDraft(null);
           event.currentTarget.blur();
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
           event.preventDefault();
-          const next = millimetersToDisplay(value, workspace) + (event.key === "ArrowUp" ? step : -step);
+          const parsed = draftRef.current !== null ? parseMeasurementInput(draftRef.current) : Number.NaN;
+          const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(value, workspace);
+          const next = Math.round((current + (event.key === "ArrowUp" ? step : -step)) * 1e6) / 1e6;
           set(next);
-          setDraft(formatPropertyNumber(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), min, max), workspace), workspace.accuracy, step));
+          const nextShown = formatPropertyNumber(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), min, max), workspace), workspace.accuracy, step);
+          openedWithRef.current = nextShown;
+          setDraft(nextShown);
         }
       }}
     />
@@ -10687,7 +10817,7 @@ function NameTagCard({
           />
           {keyring ? (
             <>
-              <RangeProperty id="keyringDiameter" label={t("nameTag.keyringDiameter")} value={keyring.diameter} min={MIN_KEYRING_DIAMETER} max={10} step={0.05} workspace={workspace} disabled={disabled} onChange={(diameter) => onLayerText({ keyring: { ...keyring, diameter } })} onInteractionActiveChange={onInteractionActiveChange} />
+              <RangeProperty id="keyringDiameter" label={t("nameTag.keyringDiameter")} value={keyring.diameter} min={MIN_KEYRING_DIAMETER} max={10} step={0.05} workspace={workspace} disabled={disabled} onChange={(diameter) => { const next = { ...keyring, diameter }; const apart = keyring2 && spreadSameSideKeyrings(next, keyring2, nameTagKeyringAlongLimit(source, layers, next), nameTagKeyringAlongLimit(source, layers, keyring2)); onLayerText({ keyring: next, ...(apart && apart.keyring2 !== keyring2 ? { keyring: apart.keyring, keyring2: apart.keyring2 } : {}) }); }} onInteractionActiveChange={onInteractionActiveChange} />
               <div className="name-tag-sides" role="radiogroup" aria-label={t("nameTag.keyringSide")}>
                 <span>{t("nameTag.keyringSide")}</span>
                 {TEXT_KEYRING_SIDES.map((side) => (
@@ -10699,6 +10829,8 @@ function NameTagCard({
                     className={!keyring.free && keyring.side === side ? "active" : ""}
                     disabled={disabled}
                     onClick={() => {
+                      // The side it has already: nothing to change, and a second ring beside it keeps its place (Discussion #2705).
+                      if (!keyring.free && keyring.side === side) return;
                       const moved2 = keyring2 && !keyring2.free && keyring2.side === side
                         ? { ...keyring2, side: !keyring.free ? keyring.side : oppositeKeyringSide(side) }
                         : undefined;
@@ -10713,7 +10845,7 @@ function NameTagCard({
                 </button>
               </div>
               {/* A hole fixed freely (#598) stands where it was put, not on a side. */}
-              {!keyring.free ? <KeyringAlongProperty keyring={keyring} limit={nameTagKeyringAlongLimit(source, layers, keyring)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring: next })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+              {!keyring.free ? <KeyringAlongProperty keyring={keyring} limit={nameTagKeyringAlongLimit(source, layers, keyring)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring: keyring2 ? apartAlong(next, keyring2, nameTagKeyringAlongLimit(source, layers, keyring), keyring.along ?? 0) : next })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
               <ToggleProperty
                 label={t("nameTag.keyring2")}
                 value={Boolean(keyring2)}
@@ -10722,11 +10854,16 @@ function NameTagCard({
               />
               {keyring2 ? (
                 <>
-                  <RangeProperty id="keyring2Diameter" label={t("nameTag.keyringDiameter")} value={keyring2.diameter} min={MIN_KEYRING_DIAMETER} max={10} step={0.05} workspace={workspace} disabled={disabled} onChange={(diameter) => onLayerText({ keyring2: { ...keyring2, diameter } })} onInteractionActiveChange={onInteractionActiveChange} />
+                  <RangeProperty id="keyring2Diameter" label={t("nameTag.keyringDiameter")} value={keyring2.diameter} min={MIN_KEYRING_DIAMETER} max={10} step={0.05} workspace={workspace} disabled={disabled} onChange={(diameter) => { const next = { ...keyring2, diameter }; const apart = spreadSameSideKeyrings(keyring, next, nameTagKeyringAlongLimit(source, layers, keyring), nameTagKeyringAlongLimit(source, layers, next)); onLayerText(apart && apart.keyring2 !== next ? { keyring: apart.keyring, keyring2: apart.keyring2 } : { keyring2: next }); }} onInteractionActiveChange={onInteractionActiveChange} />
                   <div className="name-tag-sides" role="radiogroup" aria-label={t("nameTag.keyringSide")}>
                     <span>{t("nameTag.keyringSide")}</span>
                     {TEXT_KEYRING_SIDES.map((side) => {
-                      const taken = !keyring.free && keyring.side === side;
+                      const next: NameTagKeyring = { side, diameter: keyring2.diameter };
+                      // Both rings on one side: the first goes to the start of it, the second to the end, when the tabs fit side by side (Discussion #2705).
+                      const apart = !keyring.free && keyring.side === side
+                        ? spreadSameSideKeyrings(keyring, next, nameTagKeyringAlongLimit(source, layers, keyring), nameTagKeyringAlongLimit(source, layers, next))
+                        : undefined;
+                      const taken = !keyring.free && keyring.side === side && !apart && (Boolean(keyring2.free) || keyring2.side !== side);
                       return (
                         <button
                           key={side}
@@ -10735,14 +10872,14 @@ function NameTagCard({
                           aria-checked={!keyring2.free && keyring2.side === side}
                           className={!keyring2.free && keyring2.side === side ? "active" : ""}
                           disabled={disabled || taken}
-                          onClick={() => onLayerText({ keyring2: { side, diameter: keyring2.diameter } })}
+                          onClick={() => { if (!keyring2.free && keyring2.side === side) return; onLayerText(apart ? { keyring: apart.keyring, keyring2: apart.keyring2 } : { keyring2: next }); }}
                         >
                           {t(`nameTag.side.${side}`)}
                         </button>
                       );
                     })}
                   </div>
-                  {!keyring2.free ? <KeyringAlongProperty id="keyring2Along" keyring={keyring2} limit={nameTagKeyringAlongLimit(source, layers, keyring2)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring2: next })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+                  {!keyring2.free ? <KeyringAlongProperty id="keyring2Along" keyring={keyring2} limit={nameTagKeyringAlongLimit(source, layers, keyring2)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring2: apartAlong(next, keyring, nameTagKeyringAlongLimit(source, layers, keyring2), keyring2.along ?? 0) })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
                 </>
               ) : null}
             </>
@@ -10750,7 +10887,7 @@ function NameTagCard({
           {/* The finished tag as built, layers and key ring tab included (as on the icon tag card). */}
           <p className="name-tag-finished-size" role="status">
             <span>{t("iconTag.finishedSize")}</span>
-            <output>{t("iconTag.finishedSizeValue", { width: shown(size.width), length: shown(size.depth), height: shown(size.height), unit: currentLengthUnitLabel() })}</output>
+            <output>{t("iconTag.finishedSizeValue", { width: shown(size.width), length: shown(size.depth), height: shown(size.height), unit: lengthDisplayUnit(workspace).label })}</output>
           </p>
           <NameListFields disabled={disabled} onTextTags={onTextTags} onInteractionActiveChange={onInteractionActiveChange} />
         </div>
@@ -11478,7 +11615,7 @@ function IconTagCard({ shapeId, controls, layerSteps, workspace, disabled, onInt
           {/* The finished tag as built, layers and key ring tab included (Discussion #2059). */}
           <p className="name-tag-finished-size" role="status">
             <span>{t("iconTag.finishedSize")}</span>
-            <output>{t("iconTag.finishedSizeValue", { width: shown(controls.size.width), length: shown(controls.size.depth), height: shown(controls.size.height), unit: currentLengthUnitLabel() })}</output>
+            <output>{t("iconTag.finishedSizeValue", { width: shown(controls.size.width), length: shown(controls.size.depth), height: shown(controls.size.height), unit: lengthDisplayUnit(workspace).label })}</output>
           </p>
           {/* The copies are not part of the tag's design: a line keeps them apart. */}
           <div className="name-tag-count-separator" role="separator" />
@@ -13822,7 +13959,7 @@ export function GroupHolesCard({
               min={circle.minDiameter}
               max={Math.max(100, circle.diameter * 3)}
               step={0.1}
-              hint={t("inspector.groupHoleCircleHint", { count: circle.paths.length, diameter: holeSize, unit: currentLengthUnitLabel() })}
+              hint={t("inspector.groupHoleCircleHint", { count: circle.paths.length, diameter: holeSize, unit: lengthDisplayUnit(workspace).label })}
               workspace={workspace}
               disabled={disabled}
               onInteractionActiveChange={hold}
