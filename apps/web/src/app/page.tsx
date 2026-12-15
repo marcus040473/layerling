@@ -18,7 +18,7 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useAppUpdate } from "@/lib/useAppUpdate";
 import { runsOnThisComputer } from "@/lib/appUpdate";
 import { guideHref } from "@/lib/guideLinks";
-import { sharedProjectSaveTarget } from "@/lib/sharedProjectTarget";
+import { sharedProjectSaveTarget, sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
 import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
 import { folderNameParts } from "@/lib/folderEmoji";
 import {
@@ -347,7 +347,8 @@ const BACKUP_PROGRESS_KEY = "layerling.backupInProgress";
 type BackupProgress = { index: number; total: number; name: string };
 
 function backupDoneNotice(count: number, shapes: number, name: string) {
-  return t(backupDoneKey(count, shapes), { count, shapes, name });
+  const key = backupDoneKey(count, shapes);
+  return tPlural(count, key, key, { shapes, name });
 }
 
 function writeBackupProgress(progress: BackupProgress | null) {
@@ -1274,6 +1275,8 @@ export default function Home() {
   const designFoldersJsonRef = useRef<string | null>(null);
   const [dashboardSection, setDashboardSection] = useState<DashboardSection>("home");
   const [query, setQuery] = useState("");
+  // Bumped whenever a local design description is saved so search hits and card popovers re-read storage.
+  const [descriptionsChanged, setDescriptionsChanged] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortMode, setSortMode] = useState("recent");
   // The order chosen last time; read after the first render so the page matches what the server sent.
@@ -2216,6 +2219,7 @@ export default function Home() {
   }, [activeProjectId, editorLoading, projectShapesById, projects, view]);
 
   const visibleProjects = useMemo(() => {
+    void descriptionsChanged;
     const normalizedQuery = query.trim().toLowerCase();
     // A project that lives on the server belongs in the folder, not twice in
     // one view. If the server is out of reach the local copy is all there is,
@@ -2226,7 +2230,7 @@ export default function Home() {
       ? byLocation.filter((project) => designMatchesQuery({ name: project.name, description: readDesignDescription(project.id) }, normalizedQuery))
       : byLocation.filter((project) => folderOfDesign(designFolders, project.folderId) === openFolderId);
     return sortDesigns(filtered, sortMode);
-  }, [designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
+  }, [descriptionsChanged, designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
 
   const visibleFolders = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -2285,7 +2289,9 @@ export default function Home() {
     }
     setProjects((current) => moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId));
     const target = folderId ? designFolders.find((folder) => folder.id === folderId) : null;
-    setDashboardNotice(target ? t("notice.movedManyToFolder", { count: moving.length, folder: target.name }) : t("notice.movedManyToRoot", { count: moving.length }));
+    setDashboardNotice(target
+      ? tPlural(moving.length, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: target.name })
+      : tPlural(moving.length, "notice.movedManyToRoot", "notice.movedManyToRoot"));
   };
   const moveDesignsToNewFolder = (projectIds: string[], name: string, parentId: string | null) => {
     const moving = projects.filter((entry) => projectIds.includes(entry.id));
@@ -2297,7 +2303,7 @@ export default function Home() {
     const folderId = createLocalId("folder");
     setDesignFolders((current) => createDesignFolder(current, name, parentId, folderId, Date.now()));
     setProjects((current) => moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId));
-    setDashboardNotice(t("notice.movedManyToFolder", { count: moving.length, folder: name.trim() }));
+    setDashboardNotice(tPlural(moving.length, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: name.trim() }));
   };
   const moveFolder = (folderId: string, targetId: string | null) => {
     setDesignFolders((current) => moveDesignFolder(current, folderId, targetId));
@@ -2913,18 +2919,26 @@ export default function Home() {
   /** Writes it into the file on the server. False when the server did not take it; the dialog then stays open. */
   const saveSharedDescription = useCallback(async (sharedProject: SharedProject, loaded: ServerDescription, text: string) => {
     try {
-      const picture = await projectThumbnailBlob(sharedProject.thumbnailUrl).catch(() => null);
       // In turn with the saves and renames of its working copy, under the name they left, and the copy's new
       // revision written at once for the save queued next (Antigravity round 35).
       const { live, workingId } = await settledSharedCard(sharedProject);
       const where = live.path ?? "";
+      // The picture of the file at the revision that was read and is saved over: the card's address (or the working
+      // copy's) can name another one, which the server answers with 404, and the save without it took the picture away.
+      const picture = await projectThumbnailBlob(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: live.fileName, path: where, revision: loaded.revision })).catch(() => null);
       const step = async () => {
         const saved = await saveServerDescription(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, live.fileName)}`, live.fileName, loaded, text, picture);
         // A working copy of exactly the file that was read follows it, text and revision, so that its next
         // save neither runs into a conflict nor writes the old description back. An older copy stays as it is.
         const follows = (project: DashboardProject) => project.sharedProject?.fileName === live.fileName
           && (project.sharedProject?.path ?? "") === where && project.sharedProject.revision === loaded.revision;
-        projectsRef.current.filter(follows).forEach((project) => writeDesignDescription(project.id, text));
+        projectsRef.current.filter(follows).forEach((project) => {
+          writeDesignDescription(project.id, text);
+          if (saved.fileName && saved.fileName !== live.fileName) {
+            (renamedAwayRef.current[project.id] ??= new Set()).add(live.fileName);
+            renamedAwayRef.current[project.id]?.delete(saved.fileName);
+          }
+        });
         updateProjectsNow((current) => current.map((project) => project.sharedProject && follows(project)
           ? { ...project, sharedProject: { ...project.sharedProject, fileName: saved.fileName || project.sharedProject.fileName, revision: saved.revision } }
           : project));
@@ -2950,7 +2964,7 @@ export default function Home() {
     // "N designs deleted" only when all of them were; otherwise the first refusal stays in view instead of a
     // later design's "deleted" (Antigravity round 38, M12).
     if (firstFailure !== null) setDashboardNotice(firstFailure);
-    else if (sharedList.length > 1) setDashboardNotice(t("notice.deletedDesigns", { count: sharedList.length }));
+    else if (sharedList.length > 1) setDashboardNotice(tPlural(sharedList.length, "notice.deletedDesigns", "notice.deletedDesigns"));
   }, [deleteSharedProject]);
 
   /** Dropping a project on a folder: the file changes place, nothing else. */
@@ -3070,7 +3084,8 @@ export default function Home() {
       const restored = (await relieveOverFineCadMeshes(await importLylProject(await response.arrayBuffer()), remeshCadBrepLater)).project;
       // The picture lives beside the file on the server and goes with it, so this browser keeps a copy of its own.
       const kept = existing?.thumbnailUrl;
-      const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(live.thumbnailUrl).catch(() => null);
+      // Asked for at the revision just fetched: the card's address or the working copy's can name another one (a 404).
+      const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision })).catch(() => null);
       const now = Date.now();
       const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
       const project: DashboardProject = {
@@ -3176,6 +3191,10 @@ export default function Home() {
         return undefined;
       }
       const saved = payload.project;
+      if (!detached && saveBackToSource && own && saved.fileName !== own.fileName) {
+        (renamedAwayRef.current[projectId] ??= new Set()).add(own.fileName);
+        renamedAwayRef.current[projectId]?.delete(saved.fileName);
+      }
       if (!detached) setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath });
       // An app that frames layerling and may hear it (Discussion #2536) learns which file changed, not what is in it.
       embedHostLinkRef.current?.saved([saved.path ?? targetPath, saved.fileName].filter(Boolean).join("/"));
@@ -4220,8 +4239,8 @@ export default function Home() {
     }
     const skippedNote = (alreadyThere > 0 && restoredCount > 0 ? ` ${t("notice.backupAlreadyThere", { count: alreadyThere })}` : "") + onServerNote;
     const restoredText = (failed
-      ? t("notice.backupRestoredPartly", { count: restoredCount, failed, name: file.name })
-      : t("notice.backupRestored", { count: restoredCount, name: file.name })) + skippedNote;
+      ? tPlural(restoredCount, "notice.backupRestoredPartly", "notice.backupRestoredPartly", { failed, name: file.name })
+      : tPlural(restoredCount, "notice.backupRestored", "notice.backupRestored", { name: file.name })) + skippedNote;
     // The names end the sentence: a note after them needs a full stop between.
     const emptyNote = emptyInBackup.length
       ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
@@ -4416,7 +4435,7 @@ export default function Home() {
     void Promise.all(removals).then(() => deleteHiddenCopies(deleted, remainingIds)).catch(() => undefined);
     // What the browser kept beside the designs (views, named selections, measurements) goes with them.
     removeDesignStorage(deleted.map((project) => project.id));
-    if (deleted.length > 1) setDashboardNotice(t("notice.deletedDesigns", { count: deleted.length }));
+    if (deleted.length > 1) setDashboardNotice(tPlural(deleted.length, "notice.deletedDesigns", "notice.deletedDesigns"));
   };
 
   const deleteProject = (projectId: string) => deleteProjects([projectId]);
@@ -4769,6 +4788,8 @@ export default function Home() {
           onDuplicateSharedProject={(project, open) => void duplicateSharedProject(project, open)}
           onLoadSharedDescription={loadSharedDescription}
           onSaveSharedDescription={saveSharedDescription}
+          descriptionsChanged={descriptionsChanged}
+          onDescriptionsChanged={() => setDescriptionsChanged((count) => count + 1)}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
           onBackupProjects={(designIds) => void oneBackupAtATime(() => backupProjects({ designIds }))}
@@ -5113,6 +5134,8 @@ function Dashboard({
   onDuplicateSharedProject,
   onLoadSharedDescription,
   onSaveSharedDescription,
+  descriptionsChanged,
+  onDescriptionsChanged,
   onImportFile,
   onBackupAll,
   onBackupProjects,
@@ -5207,6 +5230,8 @@ function Dashboard({
   onDuplicateSharedProject: (project: SharedProject, open?: boolean) => void;
   onLoadSharedDescription: (project: SharedProject) => Promise<ServerDescription | null>;
   onSaveSharedDescription: (project: SharedProject, loaded: ServerDescription, text: string) => Promise<boolean>;
+  descriptionsChanged: number;
+  onDescriptionsChanged: () => void;
   onImportFile: () => void;
   onBackupAll: () => void;
   onBackupProjects: (designIds: string[]) => void;
@@ -5288,7 +5313,6 @@ function Dashboard({
   const [sharedDescriptionEdit, setSharedDescriptionEdit] = useState<{ project: SharedProject; loaded: ServerDescription } | null>(null);
   const [sharedDescriptionSaving, setSharedDescriptionSaving] = useState(false);
   const descriptionName = sharedDescriptionEdit?.project.name ?? null;
-  const [descriptionsChanged, setDescriptionsChanged] = useState(0);
   const [projectNameDraft, setProjectNameDraft] = useState("");
   // One dialog for both jobs: a new folder and a folder being renamed differ
   // in their heading and their button, not in what has to be typed.
@@ -5549,7 +5573,7 @@ function Dashboard({
     }
     if (!projectForDescription) return;
     writeDesignDescription(projectForDescription.id, projectDescriptionDraft);
-    setDescriptionsChanged((count) => count + 1);
+    onDescriptionsChanged();
     closeProjectDescription();
   };
 
@@ -6640,7 +6664,7 @@ function Dashboard({
                           {projectDescriptions.get(project.id) ? (
                             <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
                           ) : null}
-                          {formatUpdated(project.updatedAt, language)} - {t("dashboard.shapeCount", { count: project.shapes })}
+                          {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCount", "dashboard.shapeCount")}
                         </span>
                       </button>
                       {projectDescriptions.get(project.id) ? (
@@ -6813,7 +6837,7 @@ function Dashboard({
               </header>
               <p>{selectedCount === 1
                 ? t("confirm.deleteProjectBody", { name: (activeSection === "shared" ? selectedShared[0] : selectedLocal[0]).name })
-                : t("confirm.deleteDesignsBody", { count: selectedCount })}</p>
+                : tPlural(selectedCount, "confirm.deleteDesignsBody", "confirm.deleteDesignsBody")}</p>
               <div className="dashboard-confirm-actions">
                 <button className="dashboard-confirm-cancel" type="button" onClick={() => setSelectionDeletePending(false)}>
                   {t("confirm.cancel")}
@@ -7255,7 +7279,7 @@ function Dashboard({
                 <strong id="move-design-title">
                   {designPendingMove.length === 1
                     ? t("shared.moveToTitle", { name: designPendingMove[0].name })
-                    : t("dashboard.moveSelectedTitle", { count: designPendingMove.length })}
+                    : tPlural(designPendingMove.length, "dashboard.moveSelectedTitle", "dashboard.moveSelectedTitle")}
                 </strong>
                 <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
                 <button type="button" aria-label={t("shared.moveToCancel")} onClick={closeDesignMove}>

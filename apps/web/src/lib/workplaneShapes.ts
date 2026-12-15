@@ -747,13 +747,14 @@ export function normalizeGroupResize(value: unknown): GroupResizeMode | undefine
 /** Bodies that are round across: their width and depth are one diameter, so they never become an oval. */
 export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile">) {
   // Ring gears, worms and worm wheels are drawn involute whatever profile is stored (gearToothProfile), so they stay round too.
-  if (shape.kind === "gear") return shape.gearType !== "rack" && (shape.gearProfile === "involute" || shape.gearProfile === "round" || shape.gearType === "internal" || shape.gearType === "worm" || shape.gearType === "wormWheel");
+  // A ratchet wheel has its own saw teeth whatever is stored, and its outline follows width and depth apart.
+  if (shape.kind === "gear") return shape.gearType !== "rack" && shape.gearType !== "ratchet" && (shape.gearProfile === "involute" || shape.gearProfile === "round" || shape.gearType === "internal" || shape.gearType === "worm" || shape.gearType === "wormWheel");
   return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "finishingWasher";
 }
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> | null | undefined) {
-  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
+  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
@@ -981,6 +982,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.latchWidth === b.latchWidth &&
     a.latchGrip === b.latchGrip &&
     a.latchSpacing === b.latchSpacing &&
+    a.latchPinsFitBox === b.latchPinsFitBox &&
     a.ribStyle === b.ribStyle &&
     a.ribTop === b.ribTop &&
     a.ribFoot === b.ribFoot &&
@@ -1312,6 +1314,12 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pipeClampNutPocket === b.pipeClampNutPocket &&
     a.pipeClampParts === b.pipeClampParts &&
     a.pipeClampSingleEar === b.pipeClampSingleEar &&
+    a.pipeClampSpacer === b.pipeClampSpacer &&
+    a.pipeClampSpacerThickness === b.pipeClampSpacerThickness &&
+    a.pipeClampSlots === b.pipeClampSlots &&
+    a.pipeClampSlotWidth === b.pipeClampSlotWidth &&
+    a.pipeClampSlotPitch === b.pipeClampSlotPitch &&
+    a.pipeClampSlotDepth === b.pipeClampSlotDepth &&
     a.pipeClampDiameter2 === b.pipeClampDiameter2 &&
     a.pipeClampScrewRows === b.pipeClampScrewRows &&
     a.ladderWidth === b.ladderWidth &&

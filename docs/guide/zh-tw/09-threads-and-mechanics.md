@@ -30,7 +30,7 @@ summary: 能相互配合的螺絲、螺帽與螺紋孔，以及齒輪、彈簧�
 
 G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、液壓與氣動接頭。規格指的是管子，不是螺紋：G1 在螺紋處量得 33.249 mm。選擇 G 規格會把牙型設為 {{ui:thread.profileWhitworth}}，選擇公制或英吋規格則設回 {{ui:thread.profileV}}。自己選的 {{ui:thread.profileTrapezoidal}} 或 {{ui:thread.profileRound}} 牙型會保留。標準只定義螺紋，因此 G 規格的螺絲頭與螺帽，比例和自行設定直徑時相同。錐形管螺紋 R、Rc 與 Rp 未包含在內。
 
-清單中的最後一個系列 {{ui:thread.group.bottle}} 包含 PCO 1881：大多數水瓶和汽水瓶的 28 mm 瓶口，螺紋外徑 27.4 mm，螺距 2.7 mm。它的螺紋牙頂寬而平，所以選擇它時牙型會切換為 {{ui:thread.profileCustom}}，{{ui:prop.threadDepth}} 為 1.6 mm，{{ui:prop.threadFlankAngle}} 為 30°；之後選擇的其他規格會恢復各自的牙型。瓶口用 {{ui:thread.rod}} 製作，瓶蓋用 {{ui:thread.nut}}，或者從圓柱體中減去一個 {{ui:thread.bore}}。尺寸依照 OpenSCAD 函式庫 BOSL2 所載的標準圖面；列印整個瓶蓋之前先列印一個試件。油桶和洗碗精瓶沒有統一標準：請測量你手上的瓶口，並在 {{ui:thread.customSize}} 中輸入數值。
+清單中的最後一個系列 {{ui:thread.group.bottle}} 包含 PCO 1881：大多數水瓶和汽水瓶的 28 mm 瓶口，螺紋外徑 27.4 mm，螺距 2.7 mm。它的螺紋牙頂寬而平，所以選擇它時牙型會切換為 {{ui:thread.profileCustom}}，{{ui:prop.threadDepth}} 為 1.6 mm，{{ui:prop.threadFlankAngle}} 為 30°；之後選擇的其他規格會恢復各自的牙型。瓶口用 {{ui:thread.rod}} 製作，瓶蓋用 {{ui:thread.nut}}，或者從圓柱體中減去一個 {{ui:thread.bore}}。尺寸依照 OpenSCAD 函式庫 BOSL2 所載的標準圖面；列印整個瓶蓋之前先列印一個試件。該系列還包含 S60x6 (IBC)，即 IBC 噸桶出口的螺紋（DIN 6063-1，KS 60 行）：外徑 60 mm，螺距 6 mm，深 3 mm，同樣設定，{{ui:prop.threadFlankAngle}} 為 30°。標準中的兩個牙側不對稱，一側與垂直方向約成 10°，另一側 20°；這裡的牙型兩側相等，因此列印出的一對配合時會有一些間隙。油桶和洗碗精瓶沒有統一標準：請測量你手上的瓶口，並在 {{ui:thread.customSize}} 中輸入數值。
 
 更多設定：
 
@@ -88,7 +88,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 斜齒輪多了 {{ui:prop.helixAngle}}。使用漸開線齒時，它是節圓上的真實螺旋角：兩個斜齒輪要嚙合，必須模數相同、角度相同，一個為正、一個為負。{{ui:gear.herringbone}} 是兩半旋向相反的斜齒輪：齒以同一方向上升到一半高度，再折返回來，像箭頭一樣。這對 3D 列印有兩個好處：齒輪會在軸上自行對正，而且沒有軸向推力，因為兩半的力相互抵消。相對地，斜齒輪會沿軸線向側面推。你像設定斜齒輪那樣設定 {{ui:prop.helixAngle}} 與 {{ui:prop.helixQuality}}；角度對每一半都適用。兩個人字齒輪要嚙合，必須模數相同、角度相同但符號相反，一個為正、一個為負。中間沒有銑削人字齒輪那樣的退刀槽：兩半無階差地相接。
 
-傘齒輪採用漸開線齒，並讓齒往頂端逐漸變小。這是近似做法，不是精確計算出的傘齒輪對。
+傘齒輪採用漸開線齒，並讓齒往頂端逐漸變小。這是近似做法，不是精確計算出的傘齒輪對。它自己的 {{ui:prop.helixAngle}}（初始為 0）會讓齒在逐漸變小的同時扭轉，就像螺旋傘齒輪那樣，例如用來重做舊機器上的斜齒傘齒輪。這樣的齒輪仍是三角形網格：邊工具和 STEP 匯出會略過它。
 
 {{ui:gear.profileRound}} 是由圓弧構成的圓齒，類似 Tinkercad 的 Useful gear：齒頂與齒槽無稜角地相接。小齒輪這樣列印更寬容、轉動也更輕鬆，裝在旋鈕上時齒還帶來舒適的握感。圓齒同樣由 {{ui:prop.teeth}}、{{ui:prop.gearModule}} 與 {{ui:prop.gearBacklash}} 設定；它們沒有壓力角。圓齒比漸開線齒矮，所以外徑為模數 ×（齒數 + 1.2）。相同模數的圓齒輪可以嚙合，中心距與漸開線齒輪相同；但與漸開線齒輪配不起來。
 
@@ -98,7 +98,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.hirth}} 是一個圓盤，頂面是一圈從中心向外放射的 V 形齒。把它的副本翻過來，就能在一個齒的任意整數倍角度上與它嚙合：可用於可調角度的鉸鏈、三腳架雲台或會喀噠定位的旋鈕。每條齒頂線與齒根線都是穿過軸上同一點的直線，因此齒從中心的零高度增長到邊緣的全高，兩半會彼此自動對中。你設定 {{ui:prop.teeth}} 的數量（6 到 90）、邊緣處的 {{ui:prop.hirthToothHeight}}、{{ui:prop.centerHole}}（0 表示無）與 {{ui:prop.diameter}}；齒頂達到全高。齒高最多可達接頭的整個高度：此時齒根在邊緣處一直到達底面，適合放在另一個實體上面的齒。新接頭的齒為直角，改變齒數或尺寸時會保持齒面之間的夾角，屬性面板會顯示該角度；只有齒高會改變它。{{ui:prop.hirthProfile}} 可以從 {{ui:hirth.profileSymmetric}} 切換為 {{ui:hirth.profileSaw}}：此時每個齒的一個齒面在邊緣處以 {{ui:prop.hirthSteepFlank}} 中設定的角度立於端面（45° 到 90°，90° 即直角台階），另一個齒面佔據齒的其餘部分，因此接頭朝一個方向可沿平緩齒面轉過，朝另一個方向則卡住。{{ui:prop.hirthReverse}} 會交換兩者。此時屬性面板顯示平緩齒面的角度。翻轉的副本同樣能與鋸齒嚙合。接頭像圓柱一樣保持圓形，因為拉伸後齒就無法在整圈上嚙合：工作平面上的每個控制點都只改變它唯一的直徑。要做配對件，複製接頭，繞 X（前後方向）轉 180°，放到第一個上面，中心對中心，抬高其高度減去齒高：這樣每個齒頂都落在齒根裡。繞其他軸旋轉可能對不上，因為那樣會齒頂對齒頂。Hirth 接頭對邊緣工具與 STEP 匯出來說是精確實體。
 
-{{ui:shape.pulley}} 是用於節距 2 mm 的 GT2 同步帶的帶輪，多數 3D 印表機都用這種皮帶；齒槽為由圓弧構成的 GT2 形狀。節距固定，因此由 {{ui:prop.teeth}}（10 到 200）決定大小：外徑 = 齒數 × 2 mm / π 減 0.51 mm，20 齒為 12.22 mm。由下而上依序為：擋邊、寬度為 {{ui:prop.pulleyBeltWidth}} 的齒部（6 mm 皮帶約 7 mm）、第二個擋邊和輪轂；{{ui:prop.pulleyFlange}}（0 表示沒有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示沒有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在屬性中設定。側邊控點改變齒數，頂部控點改變皮帶寬度；如需止付螺絲，用一個孔圓柱穿過輪轂。帶輪是精確實體，可用於邊工具和 STEP 匯出。
+{{ui:shape.pulley}} 是用於節距 2 mm 的 GT2 同步帶的帶輪，多數 3D 印表機都用這種皮帶；齒槽為由圓弧構成的 GT2 形狀。節距固定，因此由 {{ui:prop.teeth}}（10 到 200）決定大小：外徑 = 齒數 × 2 mm / π 減 0.51 mm，20 齒為 12.22 mm。由下而上依序為：擋邊、寬度為 {{ui:prop.pulleyBeltWidth}} 的齒部（6 mm 皮帶約 7 mm）、第二個擋邊和輪轂；{{ui:prop.pulleyFlange}}（0 表示沒有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示沒有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在屬性中設定。側邊控點改變齒數，頂部控點改變皮帶寬度；如需止付螺絲，用一個孔圓柱穿過輪轂。帶輪是精確實體，可用於邊工具和 STEP 匯出；從約 117 齒起，邊工具會將其當作三角形網格處理，而 STEP 匯出仍保持精確。
 
 在 {{ui:prop.pulleyGroove}} 中，皮帶輪可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用於三角帶與繩索，依槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 與 {{ui:prop.pulleyGrooveWidth}} 設定）與 {{ui:prop.pulleyGrooveRound}}（用於 {{ui:prop.pulleyRopeDiameter}} d 的半圓繩槽，半徑 d/2 加少量間隙並帶兩側擋邊；亦可直接在形狀庫以 {{ui:shape.ropePulley}} 插入）之間切換。為減少摩擦，三種槽型皆可選配兩端面的 {{ui:prop.pulleyThrustRing}}，或取代軸孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支援單側底部或雙側帶擋肩安裝）。V 形槽與圓弧繩輪皆為精確旋轉 CAD 實體，支援邊工具與 STEP 匯出。
 
@@ -112,7 +112,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:gear.worm}}與{{ui:gear.wormWheel}}共用{{ui:prop.gearModule}}、{{ui:prop.gearPressureAngle}}、{{ui:prop.gearBacklash}}、{{ui:prop.wormStarts}}（1–4）、{{ui:prop.wormDiameterFactor}} q（預設 11，單頭導程角約 5°）與{{ui:prop.wormHand}}。蝸桿採用帶兩端倒角與可選軸孔的梯形軸向齒廓；蝸輪自動依蝸桿導程角傾斜輪齒，並可用環面啟用{{ui:prop.wormThroated}}包絡。同時選取兩者會顯示中心距 a = m · (q + z₂) / 2，{{ui:library.section.mechanics}}中的{{ui:shape.wormGearSet}}可直接插入已囓合的一對零件。兩者均為精確 CAD 實體，支援邊緣工具與 STEP 匯出。 為避免齒面干涉，導程角限制在 22° 以內（1–2 頭 q 至少為 6，3 頭為 8，4 頭為 10）。
 
-{{ui:gear.ratchet}} 是配合棘爪使用的鋸齒齒輪：每個齒一側為徑向陡峭齒面，另一側為斜坡，因此可單向自由旋轉並在反方向鎖止。可直接設定外徑以及 {{ui:prop.teeth}}、{{ui:prop.ratchetToothDepth}}（占齒距的比例）、{{ui:prop.ratchetDirection}} 和 {{ui:prop.centerHole}}。它是可用於邊緣工具與 STEP 匯出的精確 CAD 實體。
+{{ui:gear.ratchet}} 是配合棘爪使用的鋸齒齒輪：每個齒一側為徑向陡峭齒面，另一側為斜坡，因此可單向自由旋轉並在反方向鎖止。可直接設定外徑以及 {{ui:prop.teeth}}、{{ui:prop.ratchetToothDepth}}（占齒距的比例）、{{ui:prop.ratchetDirection}}（{{ui:gear.ratchetClockwise}} 或 {{ui:gear.ratchetAnticlockwise}}） 和 {{ui:prop.centerHole}}（包括馬達軸的削平面）。它是可用於邊緣工具與 STEP 匯出的精確 CAD 實體。
 
 邊緣工具與 STEP 匯出會把每個齒輪當作精確實體，漸開線齒面為平滑曲線。橢圓形輪廓上的斜齒輪仍是三角形網格，從約 31 齒起的漸開線斜齒輪也一樣。人字齒輪在這兩種情況下同樣仍是三角形網格。從約 31 齒起，這只適用於邊緣工具：STEP 匯出在任何齒數下都以精確實體寫出這種齒輪，非常大的齒輪最多需要約一分鐘。小齒限制了邊能倒圓的程度：簡單齒的齒輪直徑 30 mm、12 齒時，兩齒之間齒根處的平面只有約 0.65 mm 寬，所以全邊倒圓最多約 0.5 mm；傘齒輪頂端更小，最多約 0.4 mm。斜齒輪和人字齒輪的齒是傾斜的，會讓那個平面在斜邊上變窄：螺旋角相對齒輪高度越大，能容納的圓角越小。兩個平端面的邊可以倒圓，但只對這些邊倒角會在 CAD 核心中失敗；請改為倒圓，或以較小尺寸（例如 0.2 mm）對所有邊一起倒角。漸開線齒、螺旋角約 15 度以上（預設即如此）的人字齒輪不能一次對所有邊倒圓或倒角；請分別對兩端或兩半相接處的邊倒圓。
 
@@ -300,6 +300,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 {{ui:shape.skadisOpenGrid}} 和 {{ui:shape.skadisOpenGridSnap}} 就是 openGrid，David D 的開放式牆面系統（CC BY 4.0，opengrid.world），依其公開檔案的尺寸製作，所以別處的板、卡扣和 openGrid 零件都能搭配。板是間距 28 mm 的格子網格；寬度和高度以整格計，寬度下方的一行會數出格數。{{ui:prop.skadisOpenGridType}}：完整版厚 6.8 mm，兩面都能插卡扣；Lite 厚 4 mm，平貼牆面，在每個角旁邊肋交叉處有一個沉頭螺絲孔。邊緣的凹槽用來放連接兩塊板的 openGrid 連接件。板平放列印。
 
 {{ui:shape.skadisOpenGridSnap}} 從正面壓入格子，在肋的窄處後面卡住；它的正面與板齊平。把要固定的東西放在它的正面，並像掛鉤那樣把兩者組成群組。完整版（6.8 mm）填滿完整板的格子，Lite（3.4 mm）兩種板都適用。卡扣正面朝下列印；如果插得太緊，稍微打磨一下或以 99.5 % 列印。
+
+{{ui:shape.skadisOpenGridConnector}} 把兩塊板邊對邊連起來。把它壓進一塊板邊緣的凹槽直到喀一聲卡住，再把下一塊板推到它的另一半上；沿接縫每個凹槽放一個。它兩邊都是凹槽的輪廓，四周小 0.1 mm，厚 2.2 mm，所以一種尺寸適合完整版和 Lite 板。平放列印；如果太緊，以 99.5 % 列印。
 
 ### T-Clip
 

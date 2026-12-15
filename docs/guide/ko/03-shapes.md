@@ -28,7 +28,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}} 및 {{ui:shape.pulley}} 및 {{ui:shape.ropePulley}}.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 보관함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), 그리고 {{ui:shape.vesaPlate75}}.
-- **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}} 및 {{ui:shape.skadisEdgeJoiner}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
+- **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}} 및 {{ui:shape.skadisEdgeJoiner}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호를 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
@@ -420,7 +420,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:shape.pipeClamp}}는 파이프나 봉을 감싸고 나사와 너트로 조이는 클램프입니다. {{ui:library.section.connections}}에 있습니다. 출력 방향 그대로 평평하게 놓이며 파이프 축은 수직, 나사 축은 수평입니다.
 
-- {{ui:pipeClamp.parts}}에서 {{ui:pipeClamp.onePiece}}과 {{ui:pipeClamp.twoHalves}}를 전환합니다. {{ui:pipeClamp.strap}}은 벽 고정용 평면 귀 2개, 관통 구멍, 선택적 머리 카운터보어가 있는 반고리를 만듭니다(너트 포켓 없음, 단일 파이프 전용). {{ui:pipeClamp.singleEar}}를 켜면 한쪽에만 귀가 있는 1홀 새들이 됩니다.
+- {{ui:pipeClamp.parts}}에서 {{ui:pipeClamp.onePiece}}과 {{ui:pipeClamp.twoHalves}}를 전환합니다. {{ui:pipeClamp.strap}}은 벽 고정용 평면 귀 2개, 관통 구멍, 선택적 머리 카운터보어가 있는 반고리를 만듭니다(너트 포켓 없음, 단일 파이프 전용). {{ui:pipeClamp.singleEar}}를 켜면 한쪽에만 귀가 있는 1홀 새들이 됩니다. {{ui:pipeClamp.slots}}(파이프 하나일 때만)을 켜면 구멍 안쪽에 전체 너비에 걸쳐 좁은 슬롯이 파여, 굵은 파이프에 끼울 때 링이 무리한 힘을 받지 않고 휘어집니다. {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}}, {{ui:pipeClamp.slotDepth}}로 조절하며, 바깥쪽 벽은 항상 1.2 mm 이상 남습니다.
+- {{ui:pipeClamp.spacer}}({{ui:pipeClamp.strap}}일 때만)을 켜면 새들과 벽 사이에 들어가는 별도의 판이 추가되어 파이프가 {{ui:pipeClamp.spacerThickness}}만큼 벽에서 떨어집니다. 윤곽과 나사 구멍이 새들과 같고, 바로 출력할 수 있게 새들 옆에 놓입니다. 그만큼 더 긴 나사를 고르세요.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}}, {{ui:pipeClamp.wall}}이 링을 정하며 {{ui:pipeClamp.widthAlongPipe}}가 상자 높이입니다.
 - {{ui:pipeClamp.gap}}은 나사가 조이는 틈이고 {{ui:pipeClamp.screwSize}}는 M3~M8 구멍, 머리 매립, 너트 홈을 정합니다.
 - {{ui:pipeClamp.sinkHead}}와 {{ui:pipeClamp.nutPocket}}은 각각 끌 수 있습니다.

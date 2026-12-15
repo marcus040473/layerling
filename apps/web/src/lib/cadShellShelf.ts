@@ -1,6 +1,7 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { ShellSide } from "@/types/layerling";
 import { block, moved, rimFaces, tracking } from "@/lib/cadLid";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { SIDE_AXES } from "@/lib/cadShell";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, SHELL_SHELF_RIB, SHELL_SHELF_RIM_GAP, SHELL_SHELF_SLOPE_FRONT, clampShellShelfHeight, clampShellShelfWidth, shellShelfDrop } from "@/lib/shellShelfLimits";
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
@@ -76,8 +77,8 @@ function releaseMade(kernel: OcctKernel, made: ShapeHandle[], keep: ShapeHandle 
     if (handle === keep) return;
     try {
       kernel.release(handle);
-    } catch {
-      // already gone
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
     }
   });
 }
@@ -151,15 +152,15 @@ export function shellSideShelvesSolid(kernel: OcctKernel, solid: ShapeHandle, le
     const out = Math.max(...levels.map((level) => clampShellShelfWidth(level.width))) + 1;
     const keep = { min: { x: box.xmin - 1, y: box.ymin - 1, z: box.zmin - 1 }, max: { x: box.xmax + 1, y: box.ymax + 1, z: box.zmax + 1 } };
     const added: ShapeHandle[] = [];
+    const solidFaces = cad.getSubShapes(solid, "face").map((face) => ({ face, box: cad.getBoundingBox(face) }));
     for (const side of sides) {
       const { axis, sign } = SIDE_AXES[side];
       if (axis === "y") throw new Error(SHELF_NEEDS_TOP_MESSAGE);
       const edge = sign > 0 ? box[`${axis}max`] : box[`${axis}min`];
       // The ends of the walls round the opening: the flat faces in the plane of the open side.
-      const ends = cad.getSubShapes(solid, "face").filter((face) => {
-        const faceBox = cad.getBoundingBox(face);
-        return Math.abs(faceBox[`${axis}min`] - edge) <= SIDE_FLAT && Math.abs(faceBox[`${axis}max`] - edge) <= SIDE_FLAT;
-      });
+      const ends = solidFaces
+        .filter(({ box: faceBox }) => Math.abs(faceBox[`${axis}min`] - edge) <= SIDE_FLAT && Math.abs(faceBox[`${axis}max`] - edge) <= SIDE_FLAT)
+        .map(({ face }) => face);
       if (ends.length === 0) throw new Error(SHELF_FAILED_MESSAGE);
       ends.forEach((face) => added.push(cad.extrude(face, axis === "x" ? sign * out : 0, 0, axis === "z" ? sign * out : 0)));
       const near = { x: box.xmin, y: box.ymin, z: box.zmin, [axis]: edge + sign * out };

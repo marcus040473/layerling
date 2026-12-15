@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 const Y_AXIS = { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } };
 /** z up to y up: (x, y, z) -> (x, z, -y). */
@@ -54,15 +55,30 @@ function wholeTorusSolid(cad: OcctKernel, majorRadius: number, minorRadius: numb
 
 /** The kernel's boolean comes back as a compound around the one shape it leaves: that shape. */
 function onlyOne(cad: OcctKernel, shape: ShapeHandle, kind: "solid" | "face"): ShapeHandle {
-  if (kind === "solid" ? cad.isSolid(shape) : cad.getShapeType(shape) === "face") return shape;
-  const parts = cad.getSubShapes(shape, kind);
-  if (parts.length !== 1) {
-    for (const part of parts) cad.release(part);
+  try {
+    if (kind === "solid" ? cad.isSolid(shape) : cad.getShapeType(shape) === "face") return shape;
+    const parts = cad.getSubShapes(shape, kind);
+    if (parts.length !== 1) {
+      for (const part of parts) {
+        try {
+          cad.release(part);
+        } catch (error) {
+          // A broken kernel is no body that would not come out as one: it goes to the worker, which starts a fresh one.
+          if (isKernelMemoryFault(error)) throw error;
+        }
+      }
+      throw new Error("The torus could not be built as one body");
+    }
     cad.release(shape);
-    throw new Error("The torus could not be built as one body");
+    return parts[0];
+  } catch (error) {
+    try {
+      cad.release(shape);
+    } catch {
+      // already gone
+    }
+    throw error;
   }
-  cad.release(shape);
-  return parts[0];
 }
 
 /**
@@ -110,8 +126,10 @@ function partTorusSolid(cad: OcctKernel, majorRadius: number, minorRadius: numbe
       }
       face = keep(cad.makeFace(keep(cad.makeWire(edges))));
     }
+    let faces: ShapeHandle[] = [face];
     if (majorRadius < minorRadius) {
       // A spindle's cut reaches over the axis: only the part outside it is turned, or it would turn through itself.
+      // A hollow partial spindle can split into two separate faces on r >= 0; revolve all of them.
       const reach = 4 * (majorRadius + minorRadius) + 1;
       const corners = [
         { x: 0, y: -reach, z: 0 },
@@ -121,10 +139,16 @@ function partTorusSolid(cad: OcctKernel, majorRadius: number, minorRadius: numbe
       ];
       const sides = corners.map((corner, index) => keep(cad.makeLineEdge(corner, corners[(index + 1) % corners.length])));
       const half = keep(cad.makeFace(keep(cad.makeWire(sides))));
-      face = keep(onlyOne(cad, cad.common(face, half), "face"));
+      const clipped = keep(cad.common(face, half));
+      faces = cad.getShapeType(clipped) === "face"
+        ? [clipped]
+        : cad.getSubShapes(clipped, "face").map(keep);
+      if (faces.length === 0) throw new Error("The torus could not be built as one body");
     }
     const ringSweep = (ringAngle * Math.PI) / 180;
-    const solid = keep(cad.revolve(face, Y_AXIS, ringAngle >= 360 ? 2 * Math.PI : ringSweep));
+    const sweepAngle = ringAngle >= 360 ? 2 * Math.PI : ringSweep;
+    const solids = faces.map((part) => keep(cad.revolve(part, Y_AXIS, sweepAngle)));
+    const solid = solids.length === 1 ? solids[0] : keep(cad.makeCompound(solids));
     if (ringAngle >= 360) return cad.transform(solid, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
     // Turned about +y the piece runs from +x anticlockwise seen from above; turned on by 90 degrees less the
     // ring angle, it ends at twelve o'clock, so it runs from twelve o'clock clockwise.

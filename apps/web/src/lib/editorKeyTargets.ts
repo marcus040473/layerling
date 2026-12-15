@@ -23,6 +23,27 @@ export function modalHoldsKeys() {
   return typeof document !== "undefined" && document.querySelector('[aria-modal="true"]') !== null;
 }
 
+/** All open dialogs that hold the keys (every element marked aria-modal). */
+export function openModalDialogs(): Set<Element> {
+  if (typeof document === "undefined") return new Set();
+  return new Set(document.querySelectorAll('[aria-modal="true"]'));
+}
+
+/**
+ * For a list or menu outside every dialog: whether a dialog opened after it holds Escape. `below` is the set of
+ * dialogs that were already open when the list opened (checking against all of them avoids DOM-order surprises when a
+ * non-portaled dialog mounts before a portaled one, or when the topmost of two earlier dialogs closes). In the editor
+ * the settings cover the work area only, and the theme and language lists in the title row open over them: Escape then
+ * closes the list, not the settings behind it.
+ */
+export function newerModalHoldsKeys(below: ReadonlySet<Element>) {
+  if (typeof document === "undefined") return false;
+  for (const dialog of document.querySelectorAll('[aria-modal="true"]')) {
+    if (!below.has(dialog)) return true;
+  }
+  return false;
+}
+
 /**
  * Whether the editor is the page in front. It stays mounted behind the start page (`.editor-stage` without `active`),
  * and its listeners sit on the window: without this, Delete, Ctrl+Z or a tool's letter pressed on the start page went

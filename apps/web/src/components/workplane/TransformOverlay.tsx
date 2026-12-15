@@ -468,6 +468,8 @@ export function TransformOverlay({
       {box.handles.filter((handle) => (!sizeLocked || (handle.kind !== "scale" && handle.kind !== "height")) && touchModeShowsHandle(handleMode, handle.kind)).map((handle) => (
         <button
           key={handle.key}
+          // A move drag places the handles straight in the page by this key (updateTransformOverlayDom).
+          data-handle-key={handle.key}
           className={`transform-handle ${handle.className}`}
           style={{
             "--overlay-x": `${handle.x}px`,
@@ -519,6 +521,8 @@ export function TransformOverlay({
       {touchModeShowsHandle(handleMode, "rotate") ? box.rotateHandles.map((handle) => (
         <button
           key={handle.key}
+          // A move drag places the rotate arrows straight in the page by this key (updateTransformOverlayDom).
+          data-handle-key={handle.key}
           className={`rotate-handle ${handle.className}`}
           style={{
             "--overlay-x": `${handle.x}px`,
@@ -556,6 +560,8 @@ export function TransformOverlay({
       {locked || !showSlideArrows || !touchModeShowsHandle(handleMode, "slide") ? null : box.slideHandles.map((handle) => (
         <button
           key={handle.key}
+          // A move drag places the slide arrows straight in the page by this key (updateTransformOverlayDom).
+          data-handle-key={handle.key}
           className={`slide-handle ${handle.className}`}
           style={{
             "--overlay-x": `${handle.x}px`,

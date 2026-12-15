@@ -423,7 +423,8 @@ export function bakedBoxSelectionFrame(shape: WorkplaneShape) {
   const yAxis = yVector.normalize();
   const zAxis = zVector.normalize();
   const center = new THREE.Vector3(0, primitive.height / 2, 0).applyMatrix4(matrix);
-  const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+  const basisZ = xAxis.clone().cross(yAxis).dot(zAxis) < 0 ? zAxis.clone().negate() : zAxis;
+  const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, basisZ);
   return {
     center,
     quaternion: new THREE.Quaternion().setFromRotationMatrix(basis),
