@@ -154,7 +154,7 @@ Conflicts in docked panels (they happened last time in `SplitPanel.tsx`, `HolePa
 - New UI parts from Stefan go into the docked window by hand. Last time that was Stretch mode in Split and the hole tilt
   slider in Hole pattern.
 - Commit message on `marcus` in German, like `merge: Stefans 1.156.4 – …` (see `git log marcus`).
-- After pushing `marcus`, the demo is rebuilt by the workflow `layerling.yml` in **marcus040473/marcus040473.github.io**.
+- Since 15 December 2026 (Marcus in the chat) the demo is built from this fork's `main`. After pushing `main`, it is rebuilt by the workflow `layerling.yml` in **marcus040473/marcus040473.github.io**.
   Start it there with Actions → Layerling-Webseite → Run workflow (branch `main`). It also runs once a day by itself.
 
 ## E. Requests waiting for Marcus
