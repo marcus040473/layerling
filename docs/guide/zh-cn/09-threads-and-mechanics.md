@@ -30,7 +30,7 @@ summary: 相互配合的螺钉、螺母与螺纹孔，以及齿轮、弹簧、�
 
 G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、液压和气动接头。规格指的是管子，而不是螺纹：G1 在螺纹处测得 33.249 mm。选择 G 规格会把牙型设为 {{ui:thread.profileWhitworth}}，选择公制或英制规格则设回 {{ui:thread.profileV}}。自己选定的 {{ui:thread.profileTrapezoidal}} 或 {{ui:thread.profileRound}} 牙型会保留。标准只定义螺纹，所以 G 规格的螺钉头和螺母会得到与你自行设置直径时相同的比例。锥形管螺纹 R、Rc 和 Rp 不包括在内。
 
-列表中的最后一个系列 {{ui:thread.group.bottle}} 包含 PCO 1881：大多数水瓶和汽水瓶的 28 mm 瓶口，螺纹外径 27.4 mm，螺距 2.7 mm。它的螺纹牙顶宽而平，所以选择它时牙型会切换为 {{ui:thread.profileCustom}}，{{ui:prop.threadDepth}} 为 1.6 mm，{{ui:prop.threadFlankAngle}} 为 30°；之后选择的其他规格会恢复各自的牙型。瓶口用 {{ui:thread.rod}} 制作，瓶盖用 {{ui:thread.nut}}，或者从圆柱体中减去一个 {{ui:thread.bore}}。尺寸依照 OpenSCAD 库 BOSL2 所载的标准图纸；打印整个瓶盖之前先打印一个试件。油桶和洗洁精瓶没有统一标准：请测量你手上的瓶口，并在 {{ui:thread.customSize}} 中输入数值。
+列表中的最后一个系列 {{ui:thread.group.bottle}} 包含 PCO 1881：大多数水瓶和汽水瓶的 28 mm 瓶口，螺纹外径 27.4 mm，螺距 2.7 mm。它的螺纹牙顶宽而平，所以选择它时牙型会切换为 {{ui:thread.profileCustom}}，{{ui:prop.threadDepth}} 为 1.6 mm，{{ui:prop.threadFlankAngle}} 为 30°；之后选择的其他规格会恢复各自的牙型。瓶口用 {{ui:thread.rod}} 制作，瓶盖用 {{ui:thread.nut}}，或者从圆柱体中减去一个 {{ui:thread.bore}}。尺寸依照 OpenSCAD 库 BOSL2 所载的标准图纸；打印整个瓶盖之前先打印一个试件。该系列还包含 S60x6 (IBC)，即 IBC 吨桶出口的螺纹（DIN 6063-1，KS 60 行）：外径 60 mm，螺距 6 mm，深 3 mm，同样设置，{{ui:prop.threadFlankAngle}} 为 30°。标准中的两个牙侧不对称，一侧与竖直方向约成 10°，另一侧 20°；这里的牙型两侧相等，因此打印出的一对配合时会有一些间隙。油桶和洗洁精瓶没有统一标准：请测量你手上的瓶口，并在 {{ui:thread.customSize}} 中输入数值。
 
 更多设置：
 
@@ -88,7 +88,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 斜齿轮增加了 {{ui:prop.helixAngle}}。使用渐开线齿时，它是分度圆上的真实螺旋角：两个斜齿轮啮合的条件是模数相同、角度相同，一个为正、一个为负。{{ui:gear.herringbone}} 是两半旋向相反的斜齿轮：齿沿一个方向延伸到一半高度，然后反向回来，像箭头一样。这对 3D 打印有两个好处：齿轮会在轴上自行对中，而且没有轴向推力，因为两半的力相互抵消。相比之下，斜齿轮会沿其轴线向侧面推。你像设置斜齿轮那样设置 {{ui:prop.helixAngle}} 和 {{ui:prop.helixQuality}}；角度对每一半都适用。两个人字齿轮啮合的条件是模数相同、角度相同且符号相反，一个为正、一个为负。中间没有铣削人字齿轮那样的退刀槽：两半无台阶地相接。
 
-锥齿轮采用渐开线齿，并让齿向顶部逐渐变小。这是一种近似，不是精确计算出的锥齿轮副。
+锥齿轮采用渐开线齿，并让齿向顶部逐渐变小。这是一种近似，不是精确计算出的锥齿轮副。它自己的 {{ui:prop.helixAngle}}（初始为 0）会让齿在逐渐变小的同时扭转，就像螺旋锥齿轮那样，例如用来重做旧机器上的斜齿锥齿轮。这样的齿轮仍是三角形网格：边工具和 STEP 导出会略过它。
 
 {{ui:gear.profileRound}} 是由圆弧构成的圆形齿，类似 Tinkercad 的 Useful gear：齿顶与齿槽无棱角地相接。小齿轮这样打印更宽容，转动也更轻松，在旋钮上齿还能带来舒适的握感。圆齿同样由 {{ui:prop.teeth}}、{{ui:prop.gearModule}} 和 {{ui:prop.gearBacklash}} 设定；它们没有压力角。它们比渐开线齿矮，所以外径为模数 ×（齿数 + 1.2）。相同模数的圆齿齿轮可以啮合，中心距与渐开线齿轮相同；与渐开线齿轮则配不上。
 
@@ -98,7 +98,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.hirth}} 是一个圆盘，顶面是一圈从中心向外放射的 V 形齿。把它的副本翻过来，就能在一个齿的任意整数倍角度上与它啮合：可用于可调角度的铰链、三脚架云台或会咔哒定位的旋钮。每条齿顶线和齿根线都是穿过轴上同一点的直线，因此齿从中心的零高度增长到边缘的全高，两半会彼此自动对中。你设定 {{ui:prop.teeth}} 的数量（6 到 90）、边缘处的 {{ui:prop.hirthToothHeight}}、{{ui:prop.centerHole}}（0 表示无）和 {{ui:prop.diameter}}；齿顶达到全高。齿高最多可达接头的整个高度：此时齿根在边缘处一直到达底面，适合放在另一个实体上面的齿。新接头的齿为直角，改变齿数或尺寸时会保持齿面之间的夹角，属性面板会显示该角度；只有齿高会改变它。{{ui:prop.hirthProfile}} 可以从 {{ui:hirth.profileSymmetric}} 切换为 {{ui:hirth.profileSaw}}：此时每个齿的一个齿面在边缘处以 {{ui:prop.hirthSteepFlank}} 中设定的角度立于端面（45° 到 90°，90° 即直角台阶），另一个齿面占据齿的其余部分，因此接头朝一个方向可沿平缓齿面转过，朝另一个方向则卡住。{{ui:prop.hirthReverse}} 会交换两者。此时属性面板显示平缓齿面的角度。翻转的副本同样能与锯齿啮合。接头像圆柱一样保持圆形，因为拉伸后齿就无法在整圈上啮合：工作平面上的每个手柄都只改变它唯一的直径。要做配对件，复制接头，绕 X（前后方向）转 180°，放到第一个上面，中心对中心，抬高其高度减去齿高：这样每个齿顶都落在齿根里。绕其他轴旋转可能对不上，因为那样会齿顶对齿顶。Hirth 接头对边工具和 STEP 导出来说是精确实体。
 
-{{ui:shape.pulley}} 是用于节距 2 mm 的 GT2 同步带的带轮，大多数 3D 打印机都用这种皮带；齿槽为由圆弧构成的 GT2 形状。节距固定，因此由 {{ui:prop.teeth}}（10 到 200）决定大小：外径 = 齿数 × 2 mm / π 减 0.51 mm，20 齿为 12.22 mm。自下而上依次为：挡边、宽度为 {{ui:prop.pulleyBeltWidth}} 的齿部（6 mm 皮带约 7 mm）、第二个挡边和轮毂；{{ui:prop.pulleyFlange}}（0 表示没有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示没有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在属性中设置。侧边手柄改变齿数，顶部手柄改变皮带宽度；如需顶丝，用一个孔圆柱穿过轮毂。带轮是精确实体，可用于边工具和 STEP 导出。
+{{ui:shape.pulley}} 是用于节距 2 mm 的 GT2 同步带的带轮，大多数 3D 打印机都用这种皮带；齿槽为由圆弧构成的 GT2 形状。节距固定，因此由 {{ui:prop.teeth}}（10 到 200）决定大小：外径 = 齿数 × 2 mm / π 减 0.51 mm，20 齿为 12.22 mm。自下而上依次为：挡边、宽度为 {{ui:prop.pulleyBeltWidth}} 的齿部（6 mm 皮带约 7 mm）、第二个挡边和轮毂；{{ui:prop.pulleyFlange}}（0 表示没有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示没有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在属性中设置。侧边手柄改变齿数，顶部手柄改变皮带宽度；如需顶丝，用一个孔圆柱穿过轮毂。带轮是精确实体，可用于边工具和 STEP 导出；从约 117 齿起，边工具将其作为三角形网格处理，而 STEP 导出仍保持精确。
 
 在 {{ui:prop.pulleyGroove}} 中，皮带轮可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用于三角带和绳索，按槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 和 {{ui:prop.pulleyGrooveWidth}} 设置）与 {{ui:prop.pulleyGrooveRound}}（用于 {{ui:prop.pulleyRopeDiameter}} d 的半圆绳槽，半径 d/2 加少量间隙并带两侧挡边；也可在形状库中直接以 {{ui:shape.ropePulley}} 插入）之间切换。为减少摩擦，三种槽型均可选配两端面的 {{ui:prop.pulleyThrustRing}}，或替代轴孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支持单侧底部或双侧带挡肩安装）。V 形槽和圆弧绳轮均为精确旋转 CAD 实体，支持边工具和 STEP 导出。
 
@@ -112,7 +112,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:gear.worm}}与{{ui:gear.wormWheel}}共用{{ui:prop.gearModule}}、{{ui:prop.gearPressureAngle}}、{{ui:prop.gearBacklash}}、{{ui:prop.wormStarts}}（1–4）、{{ui:prop.wormDiameterFactor}} q（默认 11，单头导程角约 5°）与{{ui:prop.wormHand}}。蜗杆采用带两端倒角与可选轴孔的梯形轴向齿廓；蜗轮自动按蜗杆导程角倾斜轮齿，并可用圆环面启用{{ui:prop.wormThroated}}包络。同时选中两者会显示中心距 a = m · (q + z₂) / 2，{{ui:library.section.mechanics}}中的{{ui:shape.wormGearSet}}可直接插入已啮合的一对零件。两者均为精确 CAD 实体，支持倒角圆角与 STEP 导出。 为避免齿面干涉，导程角限制在 22° 以内（1–2 头 q 至少为 6，3 头为 8，4 头为 10）。
 
-{{ui:gear.ratchet}} 是配合棘爪使用的锯齿齿轮：每个齿一侧为径向陡峭齿面，另一侧为斜坡，因此可单向自由旋转并在反方向锁止。可直接设置外径以及 {{ui:prop.teeth}}、{{ui:prop.ratchetToothDepth}}（占齿距的比例）、{{ui:prop.ratchetDirection}} 和 {{ui:prop.centerHole}}。它是可用于倒角圆角工具和 STEP 导出的精确 CAD 实体。
+{{ui:gear.ratchet}} 是配合棘爪使用的锯齿齿轮：每个齿一侧为径向陡峭齿面，另一侧为斜坡，因此可单向自由旋转并在反方向锁止。可直接设置外径以及 {{ui:prop.teeth}}、{{ui:prop.ratchetToothDepth}}（占齿距的比例）、{{ui:prop.ratchetDirection}}（{{ui:gear.ratchetClockwise}} 或 {{ui:gear.ratchetAnticlockwise}}） 和 {{ui:prop.centerHole}}（包括电机轴的削平面）。它是可用于倒角圆角工具和 STEP 导出的精确 CAD 实体。
 
 边缘工具和 STEP 导出把每个齿轮当作其精确实体，渐开线牙侧是平滑曲线。椭圆形轮廓上的斜齿轮仍是三角形网格，从约 31 齿起的渐开线斜齿轮也是如此。人字齿轮在这两种情况下同样仍是三角形网格。从约 31 齿起，这只适用于边缘工具：STEP 导出在任何齿数下都按精确实体写出这种齿轮，非常大的齿轮最多需要约一分钟。小齿限制了边能圆角到什么程度：对于简单齿的齿轮，直径 30 mm、12 齿时，两齿之间齿根处的平面只有约 0.65 mm 宽，所以给每条边倒圆最多到约 0.5 mm；锥齿轮顶部更小，最多约 0.4 mm。斜齿轮和人字齿轮的齿是倾斜的，这会在其斜边上收窄那个平面：螺旋角相对于齿轮高度越大，能容纳的圆角越小。两个平端面的边可以倒圆，但只给这些边倒角会在 CAD 内核中失败；请改为倒圆，或以更小的尺寸（例如 0.2 mm）给所有边一起倒角。渐开线齿、螺旋角约 15 度及以上（默认即如此）的人字齿轮不能一次给所有边倒圆或倒角；请分别给两端或两半相接处的边倒圆。
 
@@ -300,6 +300,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 {{ui:shape.skadisOpenGrid}} 和 {{ui:shape.skadisOpenGridSnap}} 就是 openGrid，David D 的开放式墙面系统（CC BY 4.0，opengrid.world），按其公开文件的尺寸制作，所以别处的板、卡扣和 openGrid 零件都能配合。板是间距 28 mm 的格子网格；宽度和高度按整格计，宽度下方的一行会数出格数。{{ui:prop.skadisOpenGridType}}：完整版厚 6.8 mm，两面都能插卡扣；Lite 厚 4 mm，平贴墙面，在每个角旁边筋交叉处有一个沉头螺丝孔。边缘的凹槽用来放连接两块板的 openGrid 连接件。板平放打印。
 
 {{ui:shape.skadisOpenGridSnap}} 从正面压入格子，在筋的窄处后面卡住；它的正面与板齐平。把要固定的东西放在它的正面，并像挂钩那样把两者编组。完整版（6.8 mm）填满完整板的格子，Lite（3.4 mm）两种板都适用。卡扣正面朝下打印；如果插得太紧，稍微打磨一下或按 99.5 % 打印。
+
+{{ui:shape.skadisOpenGridConnector}} 把两块板边对边连起来。把它压进一块板边缘的凹槽直到咔哒卡住，再把下一块板推到它的另一半上；沿接缝每个凹槽放一个。它两边都是凹槽的轮廓，四周小 0.1 mm，厚 2.2 mm，所以一种尺寸适合完整版和 Lite 板。平放打印；如果太紧，以 99.5 % 打印。
 
 ### T-Clip
 

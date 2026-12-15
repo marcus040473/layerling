@@ -191,6 +191,8 @@ export type ShapeCustomization = {
   latchWidth?: number;
   latchGrip?: number;
   latchSpacing?: number;
+  /** Latch: the pins alone fill their box; a design saved before this keeps the box with the clip's room in it. */
+  latchPinsFitBox?: boolean;
   /** Rib: a straight rib or a gusset, and a straight rib's top. */
   ribStyle?: "straight" | "gusset";
   ribTop?: "flat" | "round" | "chamfer";
@@ -366,6 +368,14 @@ export type ShapeCustomization = {
   pipeClampParts?: "onePiece" | "twoHalves" | "strap";
   /** Wall strap only: single wall-mounting ear on one side (Discussion #2648). */
   pipeClampSingleEar?: boolean;
+  /** Wall strap only: a separate stand-off plate between strap and wall (Discussion #2730), and its thickness in mm. */
+  pipeClampSpacer?: boolean;
+  pipeClampSpacerThickness?: number;
+  /** Flexible slots in the bore (Discussion #2725): on or off, their width, the distance between two of them and their depth, in mm. */
+  pipeClampSlots?: boolean;
+  pipeClampSlotWidth?: number;
+  pipeClampSlotPitch?: number;
+  pipeClampSlotDepth?: number;
   /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
   pipeClampDiameter2?: number;
   /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
@@ -663,7 +673,7 @@ export type ShapeCustomization = {
    * a round cup, both with the hooks on their back, the pegboard itself, a flat label for the bin's label holder, or
    * the joiners that hold two boards together, behind their seam or over their edge.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "openGridConnector" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
@@ -1535,6 +1545,8 @@ export type WorkplaneShape = {
   latchWidth?: number;
   latchGrip?: number;
   latchSpacing?: number;
+  /** Latch: the pins alone fill their box; a design saved before this keeps the box with the clip's room in it. */
+  latchPinsFitBox?: boolean;
   /** Rib: a straight rib or a gusset, and a straight rib's top. */
   ribStyle?: "straight" | "gusset";
   ribTop?: "flat" | "round" | "chamfer";
@@ -1756,6 +1768,14 @@ export type WorkplaneShape = {
   pipeClampParts?: "onePiece" | "twoHalves" | "strap";
   /** Wall strap only: single wall-mounting ear on one side (Discussion #2648). */
   pipeClampSingleEar?: boolean;
+  /** Wall strap only: a separate stand-off plate between strap and wall (Discussion #2730), and its thickness in mm. */
+  pipeClampSpacer?: boolean;
+  pipeClampSpacerThickness?: number;
+  /** Flexible slots in the bore (Discussion #2725): on or off, their width, the distance between two of them and their depth, in mm. */
+  pipeClampSlots?: boolean;
+  pipeClampSlotWidth?: number;
+  pipeClampSlotPitch?: number;
+  pipeClampSlotDepth?: number;
   /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
   pipeClampDiameter2?: number;
   /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
@@ -2078,7 +2098,7 @@ export type WorkplaneShape = {
    * a round cup, both with the hooks on their back, the pegboard itself, a flat label for the bin's label holder, or
    * the joiners that hold two boards together, behind their seam or over their edge.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "openGridConnector" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */

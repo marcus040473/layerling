@@ -200,7 +200,8 @@ export function holeCenterOwnSize(
 export function holeHeadSize(settings: Pick<HolePatternSettings, "size"> & Partial<Pick<HolePatternSettings, "headSize">>) {
   const shaft = Math.max(HOLE_PATTERN_MIN_SIZE, settings.size);
   const head = typeof settings.headSize === "number" && Number.isFinite(settings.headSize) ? settings.headSize : shaft * 2;
-  return Math.min(HOLE_PATTERN_MAX_SIZE, Math.max(shaft + HEAD_OVER_SHAFT, head));
+  // The limit is for the head asked for: round the widest shaft it still has to be the wider one.
+  return Math.max(shaft + HEAD_OVER_SHAFT, Math.min(HOLE_PATTERN_MAX_SIZE, head));
 }
 
 /** How deep a counterbore is: the shaft's diameter unless set (a cap screw's head is about as high as it is thick). */
@@ -1408,7 +1409,8 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
     // As wide as the holes meet the wall, so they keep clear of each other on a tight bend too.
     const step = Math.max(spacing, outlineDiameter(footprint) + HOLE_PATTERN_MIN_WALL);
     const round = wall.closed ? { circumference, start: wall.start ?? 0 } : undefined;
-    const centers = randomCenters({ minU, maxU, minV, maxV }, settings, step, footprint, margin, fits, segments.length, round);
+    const fitsWrapped = round ? (c: Point2) => fits({ u: wrap(c.u), v: c.v }) : fits;
+    const centers = randomCenters({ minU, maxU, minV, maxV }, settings, step, footprint, margin, fitsWrapped, segments.length, round);
     return { centers: round ? centers.map((c) => ({ u: wrap(c.u), v: c.v })) : centers, tooMany: false, rows: 0 };
   }
 
@@ -1488,6 +1490,19 @@ function shareOut(lengths: readonly number[], total: number) {
   let left = total - counts.reduce((a, b) => a + b, 0);
   const order = exact.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest);
   for (let k = 0; left > 0; k = (k + 1) % order.length, left -= 1) counts[order[k].index] += 1;
+  // Short sides floored up to 1 can push the sum past `total`: take the excess back from sides above 1, lowest remainder first.
+  while (left < 0) {
+    let reduced = false;
+    for (let k = order.length - 1; k >= 0 && left < 0; k -= 1) {
+      const index = order[k].index;
+      if (counts[index] > 1) {
+        counts[index] -= 1;
+        left += 1;
+        reduced = true;
+      }
+    }
+    if (!reduced) break;
+  }
   return counts;
 }
 

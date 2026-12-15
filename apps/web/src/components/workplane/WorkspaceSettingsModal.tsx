@@ -9,6 +9,7 @@ import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, Chevr
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { isSaveShortcut } from "@/lib/keyPressed";
+import { escapeWasHandled } from "@/lib/escapeHandled";
 import { useSettingsSearch } from "@/lib/useSettingsSearch";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { SpaceMouseSetting } from "@/components/workplane/SpaceMouseSetting";
@@ -310,7 +311,7 @@ function isHistoryLimitPreset(value: unknown): value is 30 | 50 | 100 {
   return value === 30 || value === 50 || value === 100;
 }
 
-function specialFieldsForShape(
+export function specialFieldsForShape(
   kind: ShapeKind,
   dimensions: { width: number; depth: number; height: number },
   customization: ShapeCustomization,
@@ -434,12 +435,16 @@ function specialFieldsForShape(
     const toothPitch = gearToothPitch(dimensions.width, dimensions.depth, teeth);
     const gearProfile = customization.gearProfile ?? defaults.gearProfile ?? "involute";
     const gearType = customization.gearType ?? defaults.gearType ?? "spur";
-    const centerHoleLimits = gearCenterHoleLimits(dimensions.width, dimensions.depth, toothSize, { teeth, gearProfile, gearType });
+    const isRatchet = gearType === "ratchet";
+    const ratchetToothDepth = customization.ratchetToothDepth ?? defaults.ratchetToothDepth;
+    const centerHoleLimits = gearCenterHoleLimits(dimensions.width, dimensions.depth, toothSize, { teeth, gearProfile, gearType, ratchetToothDepth });
     const fields: ShapeSpecialField[] = [
       { type: "select", key: "gearType", label: t("inspector.gearType"), defaultValue: defaults.gearType ?? "spur", options: GEAR_TYPE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
-      { type: "select", key: "gearProfile", label: t("prop.gearProfile"), defaultValue: defaults.gearProfile ?? "involute", options: GEAR_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
+      ...(!isRatchet ? [
+        { type: "select", key: "gearProfile", label: t("prop.gearProfile"), defaultValue: defaults.gearProfile ?? "involute", options: GEAR_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
+      ] satisfies ShapeSpecialField[] : []),
       { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: defaults.teeth ?? 12, min: MIN_GEAR_TEETH, max: MAX_GEAR_TEETH, step: 1 },
-      ...(gearProfile === "involute" || gearProfile === "round" ? [
+      ...(!isRatchet ? (gearProfile === "involute" || gearProfile === "round" ? [
         ...(gearProfile === "involute" ? [
           { type: "number", key: "gearPressureAngle", label: t("prop.gearPressureAngle"), defaultValue: defaults.gearPressureAngle ?? 20, min: 14.5, max: 30, step: 0.5, unit: "°" },
         ] satisfies ShapeSpecialField[] : []),
@@ -447,7 +452,7 @@ function specialFieldsForShape(
       ] satisfies ShapeSpecialField[] : [
         { type: "number", key: "toothSize", label: t("prop.toothSize"), defaultValue: defaults.toothSize ?? 2.5, min: 0.2, max: Math.max(0.2, Math.min(dimensions.width, dimensions.depth) * 0.22), unit: "mm" },
         { type: "number", key: "toothWidth", label: t("prop.toothWidth"), defaultValue: defaults.toothWidth ?? toothPitch * 0.54, min: toothPitch * 0.12, max: toothPitch * 0.82, unit: "mm" },
-      ] satisfies ShapeSpecialField[]),
+      ] satisfies ShapeSpecialField[]) : []),
       { type: "number", key: "centerHoleSize", label: t("prop.centerHole"), defaultValue: defaults.centerHoleSize ?? 6, min: centerHoleLimits.min, max: centerHoleLimits.max, unit: "mm" },
     ];
     if (gearType === "internal") {
@@ -970,7 +975,8 @@ export function WorkspaceSettingsModal({
         // Saving stays with the editor.
         if (isSaveShortcut(event)) return;
         event.stopPropagation();
-        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+        // A theme or language list open over the settings takes this Escape first (window capture) and marks it.
+        if (event.key === "Escape" && !event.nativeEvent.isComposing && !event.defaultPrevented && !escapeWasHandled(event.nativeEvent)) {
           event.preventDefault();
           onClose();
         }

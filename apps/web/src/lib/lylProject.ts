@@ -2433,6 +2433,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "latch") {
     // Lenient on purpose: the geometry clamps the values itself; only nonsense is refused.
     if (definition.latchPart !== undefined && definition.latchPart !== "both" && definition.latchPart !== "pins" && definition.latchPart !== "clip") throw new Error(`${label}.latchPart must be "both", "pins" or "clip"`);
+    if (definition.latchPinsFitBox !== undefined && typeof definition.latchPinsFitBox !== "boolean") throw new Error(`${label}.latchPinsFitBox must be boolean`);
     for (const key of ["latchWidth", "latchGrip", "latchSpacing"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
@@ -2756,6 +2757,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampSingleEar !== undefined && typeof definition.pipeClampSingleEar !== "boolean") {
       throw new Error(`${label}.pipeClampSingleEar must be a boolean`);
     }
+    if (definition.pipeClampSpacer !== undefined && typeof definition.pipeClampSpacer !== "boolean") {
+      throw new Error(`${label}.pipeClampSpacer must be a boolean`);
+    }
+    if (definition.pipeClampSlots !== undefined && typeof definition.pipeClampSlots !== "boolean") {
+      throw new Error(`${label}.pipeClampSlots must be a boolean`);
+    }
+    for (const key of ["pipeClampSpacerThickness", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth"] as const) {
+      if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) {
+        throw new Error(`${label}.${key} must be above 0`);
+      }
+    }
   }
   if (kind === "archPart") {
     // Lenient on purpose: the generator brings every value within its limits itself (lib/archPartShape); only nonsense is refused.
@@ -2843,8 +2855,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "skadis") {
     // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.
-    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
-      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip, tClipSeat, joiner or edgeJoiner`);
+    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "openGridConnector", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
+      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, openGridConnector, tClip, tClipSeat, joiner or edgeJoiner`);
     }
     for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall", "skadisScrewSize"] as const) {
       if (definition[key] === undefined) continue;
