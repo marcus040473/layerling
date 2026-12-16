@@ -72,15 +72,18 @@ export function historyFreedBytes(entries: readonly EditorHistoryEntry[], indice
   const table = entries.map(resourcesOf);
   const counts = referenceCounts(table);
   const inChosen = new Map<string, number>();
+  const sizes = new Map<string, number>();
   let bytes = 0;
   chosen.forEach((index) => {
     bytes += table[index].sceneBytes;
-    table[index].resources.forEach((_size, key) => inChosen.set(key, (inChosen.get(key) ?? 0) + 1));
+    table[index].resources.forEach((size, key) => {
+      inChosen.set(key, (inChosen.get(key) ?? 0) + 1);
+      if (!sizes.has(key)) sizes.set(key, size);
+    });
   });
   inChosen.forEach((count, key) => {
     if (count === counts.get(key)) {
-      const size = table.find(({ resources }) => resources.has(key))?.resources.get(key) ?? 0;
-      bytes += size;
+      bytes += sizes.get(key) ?? 0;
     }
   });
   return bytes;
@@ -100,6 +103,19 @@ export const LARGE_HISTORY_BYTES = 200 * 1024 * 1024;
  */
 export function largeHistoryNotice(totalBytes: number, shown: boolean): "show" | "rearm" | "none" {
   if (totalBytes >= LARGE_HISTORY_BYTES) return shown ? "none" : "show";
+  return shown ? "rearm" : "none";
+}
+
+/**
+ * The second, more urgent note: from this size of the whole history on a tab is close to what the browser lets it hold,
+ * and saving stops working (Facebook, RD Evans, 15.12.2026: deleting objects at that point only added steps, and the
+ * design could no longer be saved). It comes once per design like the first one, and the same rules apply.
+ */
+export const VERY_LARGE_HISTORY_BYTES = 400 * 1024 * 1024;
+
+/** The same decision as largeHistoryNotice, for the second note at VERY_LARGE_HISTORY_BYTES. */
+export function veryLargeHistoryNotice(totalBytes: number, shown: boolean): "show" | "rearm" | "none" {
+  if (totalBytes >= VERY_LARGE_HISTORY_BYTES) return shown ? "none" : "show";
   return shown ? "rearm" : "none";
 }
 

@@ -65,7 +65,8 @@ export function FontManagerPanel({
   onNoticeRef.current = onNotice;
   const fontsInUseRef = useRef(fontsInUse);
   fontsInUseRef.current = fontsInUse;
-  useEffect(() => () => { mountedRef.current = false; }, []);
+  // Set here, not only at the start: in the dev server React mounts every panel twice (strict mode), and the flag stayed false.
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
   const [dropping, setDropping] = useState(false);
   // A font file dragged in - from the Fonts folder in Explorer, which file dialogs hide.
   const dropProps = {
@@ -278,10 +279,9 @@ export function FontManagerPanel({
                   title={t("font.remove")}
                   onClick={() => {
                     void deleteStoredCustomFont(font.id).then(() => {
-                      if (!mountedRef.current) return;
-                      setStoredIds((current) => new Set([...current].filter((id) => id !== font.id)));
                       if (fontsInUseRef.current && !fontsInUseRef.current().has(font.id)) unregisterCustomFont(font.id);
                       onNoticeRef.current(t("font.removed", { name: font.name }));
+                      if (mountedRef.current) setStoredIds((current) => new Set([...current].filter((id) => id !== font.id)));
                     }).catch((caught) => {
                       if (mountedRef.current) setError(customFontErrorMessage(caught));
                     });

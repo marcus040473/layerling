@@ -1,160 +1,41 @@
 [
   {
-    "topic": {
-      "en": "Gears",
-      "de": "Zahnräder"
-    },
     "title": {
-      "en": "Ratchet wheel with saw teeth",
-      "de": "Sperrrad mit Sägezähnen"
+      "en": "Keep proportions now works on every handle",
+      "de": "Proportionen beibehalten gilt jetzt an jedem Griff"
     },
     "body": {
-      "en": "Gear now has a Ratchet type: saw teeth with a radial steep flank on one side and a sloped ramp on the other, for use with a pawl. Set the outer diameter, number of teeth, tooth depth as a share of the pitch, direction (clockwise or anticlockwise), and any centre hole or motor-shaft bore.",
-      "de": "Das Zahnrad kennt jetzt die Art Sperrrad: Sägezähne mit einer radialen steilen Flanke und einer flachen Rampe für eine Sperrklinke. Außendurchmesser, Zähnezahl, Zahntiefe als Anteil der Zahnteilung, Richtung (im oder gegen den Uhrzeigersinn) sowie Mittel- oder Motorwellenbohrung lassen sich direkt einstellen."
+      "en": "With Keep proportions on, the handles in the middle of the sides and the arrow on top now scale width, depth and height together, as the corner handles and typed sizes already did.",
+      "de": "Mit „Proportionen beibehalten“ skalieren jetzt auch die Griffe in der Mitte der Seiten und der Pfeil oben Breite, Tiefe und Höhe gemeinsam, wie bisher schon die Eckgriffe und getippten Maße."
     },
     "guide": {
-      "section": "gears"
+      "chapter": "shapes"
     }
   },
   {
-    "topic": {
-      "en": "Gridfinity",
-      "de": "Gridfinity"
-    },
     "title": {
-      "en": "Gridfinity: a text of its own on each swappable label",
-      "de": "Gridfinity: ein eigener Text auf jedem austauschbaren Etikett"
+      "en": "Sizes first, flare behind a switch",
+      "de": "Maße zuerst, Rundung hinter einem Schalter"
     },
     "body": {
-      "en": "Select a laid-out label and type in its Text field: the label gets a text of its own, in place of its shelf's, and keeps it when the shelf changes. Duplicate a label a dozen times and give each copy its own text, ready to print; an empty field brings the shelf's text back.\n\nAdd labels leaves the labels with a text of their own where they are and lays the new ones out in front of them.",
-      "de": "Wähle ein angelegtes Etikett aus und tippe bei „Text“ einen Text ein: Das Etikett bekommt einen eigenen Text statt des Textes seiner Leiste und behält ihn, wenn sich die Leiste ändert. Dupliziere ein Etikett zwölfmal und gib jeder Kopie ihren eigenen Text, fertig zum Drucken; ein leeres Feld holt den Text der Leiste zurück.\n\n„Etiketten anlegen“ lässt die Etiketten mit eigenem Text liegen, wo sie sind, und legt die neuen vor ihnen an."
+      "en": "The settings of the plain shapes now all start with length, width and height, or with diameter and height. The flare at foot and top only shows its sliders once you switch it on.",
+      "de": "Die Einstellungen der Grundformen beginnen jetzt alle mit Länge, Breite und Höhe oder mit Durchmesser und Höhe. Die Rundung am Fuß und oben zeigt ihre Regler erst, wenn du sie einschaltest."
     },
     "guide": {
-      "section": "gridfinity"
+      "chapter": "shapes"
     }
   },
   {
-    "topic": {
-      "en": "Gridfinity",
-      "de": "Gridfinity"
-    },
     "title": {
-      "en": "Gridfinity: a label in a bin's outside wall",
-      "de": "Gridfinity: ein Etikett außen in der Wand eines Behälters"
+      "en": "Steep threads with a matching nut",
+      "de": "Steile Gewinde mit passender Mutter"
     },
     "body": {
-      "en": "Switch on Wall label at the front, or at the back, on the left or on the right: the bin gets a pocket in the outside of that wall for a label printed apart, readable from the front also when bins stand stacked on a storage shelf. Slide the label in from above; on stacked bins, lift the bin above to change the label.\n\nThe wall's Text goes on the label, and Add labels lays it out ready to print. The bin keeps its size on the grid and prints without supports.",
-      "de": "Schalte „Wandetikett vorne“ ein (oder hinten, links, rechts): Der Behälter bekommt außen in dieser Wand eine Tasche für ein getrennt gedrucktes Etikett, das sich von vorne lesen lässt, auch wenn Behälter gestapelt im Regal stehen. Schieb das Etikett von oben hinein; bei gestapelten Behältern hebst du den oberen ab, um das Etikett zu wechseln.\n\nDer „Text“ der Wand kommt auf das Etikett, und „Etiketten anlegen“ legt es druckfertig an. Der Behälter behält seine Größe im Raster und lässt sich ohne Stützen drucken."
+      "en": "Threads with several starts can now rise up to 45 degrees instead of 27. So a steep worm works as a threaded rod, and the nut for it takes the same values.",
+      "de": "Gewinde mit mehreren Gängen steigen jetzt bis zu 45 statt 27 Grad an. So geht eine steile Schnecke als Gewindestange, und die Mutter dazu bekommt dieselben Werte."
     },
     "guide": {
-      "section": "gridfinity"
-    }
-  },
-  {
-    "topic": {
-      "en": "Arranging",
-      "de": "Anordnen"
-    },
-    "title": {
-      "en": "Type the pivot in straight away",
-      "de": "Den Drehpunkt gleich eintippen"
-    },
-    "body": {
-      "en": "Under Position, a selected body now always shows its pivot's X, Y and Z: its centre, until it has a pivot of its own. Type a number and the pivot goes there, so 0, 0 and 0 turn the body about the middle of the plate, wherever it stands.",
-      "de": "Unter Position zeigt ein ausgewählter Körper jetzt immer X, Y und Z seines Drehpunkts: seine Mitte, solange er keinen eigenen hat. Tippe eine Zahl ein, und der Drehpunkt liegt dort, mit 0, 0 und 0 dreht sich der Körper also um die Mitte der Platte, wo er auch steht."
-    }
-  },
-  {
-    "topic": {
-      "en": "Arranging",
-      "de": "Anordnen"
-    },
-    "title": {
-      "en": "Place a part by its pivot or its file's origin",
-      "de": "Ein Teil an seinem Drehpunkt oder am Ursprung seiner Datei platzieren"
-    },
-    "body": {
-      "en": "Under Position, Measured from now also offers Pivot: X, Y and Z show where the body's pivot stands, and a number typed in moves the body so its pivot comes there. A part imported with \"STL, OBJ, 3MF: keep the position from the file\" gets its pivot on the file's origin, so it turns and is placed about the point it was drawn round.",
-      "de": "Unter Position gibt es bei Bezug jetzt auch Drehpunkt: X, Y und Z zeigen, wo der Drehpunkt des Körpers steht, und eine eingetippte Zahl verschiebt den Körper so, dass sein Drehpunkt dorthin kommt. Ein Teil, das mit „Lage aus der Datei beibehalten“ importiert wird, bekommt seinen Drehpunkt auf dem Ursprung seiner Datei und dreht sich und steht so um den Punkt, um den es gezeichnet wurde."
-    }
-  },
-  {
-    "topic": {
-      "en": "Text",
-      "de": "Text"
-    },
-    "title": {
-      "en": "Both key ring tabs on one side",
-      "de": "Beide Schlüsselringlaschen an einer Seite"
-    },
-    "body": {
-      "en": "A name tag's second key ring can now sit on the same side as the first, for example both on the top: pick the same side for the second hole and the two tabs go to the two ends of that side, so the tag hangs level. The Position along side sliders stop where the tabs would touch.",
-      "de": "Der zweite Schlüsselring eines Namensschilds darf jetzt an derselben Seite liegen wie der erste, etwa beide oben: Wähle für das zweite Loch dieselbe Seite, dann rücken die beiden Laschen an die beiden Enden der Seite, und das Schild hängt gerade. Die Regler „Lage an der Seite“ halten an, wo sich die Laschen berühren würden."
-    },
-    "guide": {
-      "section": "textLayers"
-    }
-  },
-  {
-    "topic": {
-      "en": "Hollowing",
-      "de": "Aushöhlen"
-    },
-    "title": {
-      "en": "Hollow a whole word set to a height",
-      "de": "Ein ganzes Wort mit eingestellter Höhe aushöhlen"
-    },
-    "body": {
-      "en": "A group of letters you made flat and then set to a greater height, such as a word imported from a DXF and raised to 2 in, can be hollowed again: its letters keep a flat top to leave open, and no longer stop with \"no flat top face\".",
-      "de": "Eine Gruppe aus Buchstaben, die du flach gebaut und dann auf eine größere Höhe gestellt hast, etwa ein aus einer DXF importiertes Wort, das auf 2 Zoll hochgezogen wurde, lässt sich wieder aushöhlen: Ihre Buchstaben behalten eine ebene Oberseite zum Öffnen und brechen nicht mehr mit „keine ebene Fläche“ ab."
-    }
-  },
-  {
-    "topic": {
-      "en": "History view",
-      "de": "Verlaufsansicht"
-    },
-    "title": {
-      "en": "See the steps of one object",
-      "de": "Die Schritte eines Objekts sehen"
-    },
-    "body": {
-      "en": "Pick an object in the History view and the list of steps can show only its steps: all of them, only its moves and turns, or only its other changes. Each step says what it did to the object: moved, changed, made or deleted.",
-      "de": "Wähle in der Verlaufsansicht ein Objekt, dann kann die Liste nur seine Schritte zeigen: alle, nur das Verschieben und Drehen oder nur die übrigen Änderungen. Bei jedem Schritt steht, was er mit dem Objekt gemacht hat: verschoben, geändert, angelegt oder gelöscht."
-    }
-  },
-  {
-    "topic": {
-      "en": "Pipe clamp",
-      "de": "Rohrschelle"
-    },
-    "title": {
-      "en": "A stand-off plate for the wall strap",
-      "de": "Eine Abstandsplatte für die Wandschelle"
-    },
-    "body": {
-      "en": "The Pipe clamp's wall strap has a new Stand-off plate switch: a separate plate goes between strap and wall, so the pipe no longer touches the wall. Set the plate thickness; outline and screw holes always follow the strap, also with a single ear or several screws side by side. The plate lies beside the strap, ready to print. Choose screws that much longer.",
-      "de": "Die Wandschelle hat einen neuen Schalter Abstandsplatte: Eine eigene Platte kommt zwischen Schelle und Wand, damit das Rohr die Wand nicht mehr berührt. Die Plattendicke lässt sich einstellen; Umriss und Schraubenlöcher folgen immer der Schelle, auch mit nur einem Ohr oder mehreren Schrauben nebeneinander. Die Platte liegt druckfertig neben der Schelle. Nimm entsprechend längere Schrauben."
-    },
-    "guide": {
-      "section": "pipeClamp"
-    }
-  },
-  {
-    "topic": {
-      "en": "Pipe clamp",
-      "de": "Rohrschelle"
-    },
-    "title": {
-      "en": "Flexible slots for a clamp on a large pipe",
-      "de": "Flexible Schlitze für eine Schelle auf einem dicken Rohr"
-    },
-    "body": {
-      "en": "The Pipe clamp has a new Flexible slots switch: narrow grooves are cut into the bore along the whole width, so the ring bends instead of being stressed when you push it over a large pipe. Set the slot width, the spacing between the slots and their depth; the outer wall always keeps at least 1.2 mm. It works for the one-piece clamp, the two halves and the wall strap.",
-      "de": "Die Rohrschelle hat einen neuen Schalter Flexible Schlitze: Über die ganze Breite werden schmale Schlitze in die Bohrung geschnitten, damit sich der Ring beim Überstreifen über ein dickes Rohr biegt, statt belastet zu werden. Schlitzbreite, Abstand und Tiefe lassen sich einstellen; die Außenwand behält immer mindestens 1,2 mm. Es geht bei der einteiligen Schelle, den zwei Hälften und der Wandlasche."
-    },
-    "guide": {
-      "section": "shapeSettings"
+      "chapter": "threads"
     }
   }
 ]

@@ -532,7 +532,7 @@ export function holeDepth(face: Pick<PerforableFace, "thickness">, settings: Pic
 }
 
 /** Kinds that are round seen from above, so an own shape of one takes a round room on the face (#1235). */
-const ROUND_KINDS = new Set<ShapeKind>(["cylinder", "sphere", "halfSphere", "cone", "curvedCone", "paraboloid", "tube", "ring", "torus", "counterbore", "countersink", "doubleCountersink", "finishingWasher"]);
+const ROUND_KINDS = new Set<ShapeKind>(["cylinder", "sphere", "halfSphere", "cone", "curvedCone", "head", "paraboloid", "tube", "ring", "torus", "counterbore", "countersink", "doubleCountersink", "finishingWasher"]);
 
 /** The footprint settings of a shape repeated over the face: its own width and depth, round for the round kinds. */
 export function holePatternCustomFootprint(shape: WorkplaneShape): Pick<HolePatternSettings, "customId" | "customWidth" | "customDepth" | "customRound"> {
@@ -673,6 +673,7 @@ export function holePatternShapes(
         ...copy,
         ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}),
         name: `${name} ${index + 1}`,
+        hidden: false,
         locked: false,
         ...placementPatchForNewShape(copy, workplane, base),
       };
@@ -910,6 +911,7 @@ function roundWallHoleShapes(
         ...copy,
         ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}),
         name: `${name} ${index + 1}`,
+        hidden: false,
         locked: false,
         ...placementPatchForNewShape(copy, place.workplane, place.at(foot)),
       };

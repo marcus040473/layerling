@@ -11,6 +11,7 @@ import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
+import { shellStackRoom } from "@/lib/shellStackLimits";
 import { SHELL_STACK_GRIP_AT_MAX, SHELL_STACK_GRIP_HEIGHT_MAX, SHELL_STACK_GRIP_HEIGHT_MIN, SHELL_STACK_GRIP_SIDES, DEFAULT_SHELL_STACK_GRIP, DEFAULT_SHELL_STACK_GRIP_DEPTH, DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_GRIP_DEPTH_MAX, SHELL_STACK_GRIP_DEPTH_MIN, SHELL_STACK_GRIP_MAX, SHELL_STACK_GRIP_MIN, SHELL_STACK_MAX_HEIGHT, SHELL_STACK_MIN_HEIGHT, SHELL_STACK_MIN_WALL, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { ShellScoopsEditor, ShellWallsEditor, shellGridWalls } from "@/components/workplane/ShellWallsEditor";
 import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellDrawerOffered, type ShellDividers } from "@/lib/shellGridLimits";
@@ -31,8 +32,9 @@ function shellErrorMessage(error: string, roundedEdgesHint?: boolean) {
 }
 
 /**
- * Hollowing a body: one wall thickness and which side stays open. The walls
- * grow inward, so the outside of the body does not move.
+ * Hollowing a body: one wall thickness, which side stays open, and which way the walls grow: inward, so the outside of
+ * the body does not move, or outward round it, so the body becomes the cavity (Discussion #2753). What makes a box of it
+ * (a tray, a Gridfinity floor, dividers, stacking, ledges) waits folded away under "Box extras".
  */
 export function ShellPanel({
   targetName,
@@ -43,6 +45,8 @@ export function ShellPanel({
   onFloorChange,
   openings,
   edges,
+  outward = false,
+  onOutwardChange,
   stack,
   stackOffered,
   stackFoot = null,
@@ -109,6 +113,9 @@ export function ShellPanel({
   onFloorChange?: (value: number | null) => void;
   openings: ShellOpenings;
   edges: ShellEdges;
+  /** The walls grow outward round the body instead of inward (Discussion #2753). */
+  outward?: boolean;
+  onOutwardChange?: (value: boolean) => void;
   /** The height in mm of the collar and the groove that let one box stand on the next; 0 for none. */
   stack: number;
   /** Stacking is offered only with the top as the one open side. */
@@ -201,7 +208,14 @@ export function ShellPanel({
   const shelfEntry = shellShelfEntry(openSides) ?? "top";
   // A box open at one upright side, with the top open as well or closed: its loose tray closes that side and is a drawer
   // (Discussions #2221, #2256). Closed at the top, it slides in at that side under the top.
-  const drawerOffered = !stackOffered && shellDrawerOffered(openSides);
+  const drawerOffered = !outward && !stackOffered && shellDrawerOffered(openSides);
+  // Under a shelf ledge dividers end at its top; in a stackable box they end where the foot of the box above ends (#2738).
+  // Both apply independently to the cavity height, matching cadShellGrid.ts (min of shelfTop and top - stackRoom).
+  const shelfCap = shelf > 0 ? Math.min(dividerFullHeight, shelfHeight) : dividerFullHeight;
+  const stackCap = stack > 0 ? Math.max(MIN_SHELL_DIVIDER_HEIGHT, dividerFullHeight - shellStackRoom(stack)) : dividerFullHeight;
+  const dividerCap = Math.min(shelfCap, stackCap);
+  const cappedByStack = stack > 0 && stackCap < shelfCap;
+  const cappedByShelf = shelf > 0 && !cappedByStack;
   const roofed = drawerOffered && !openSides.includes("top");
   // Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. It is
   // offered with the dividers, and by itself for a box open at one side as well as the top, where it is a drawer.
@@ -286,6 +300,16 @@ export function ShellPanel({
         })() : <span className="shell-openings-summary">{t("shell.trayDrawerHint")}</span>}
       </>) : null}
     </>) : null;
+  // The box extras are folded away until one of them is in use. Switching one on (or opening a box that has some) unfolds
+  // them; switching the last one off leaves them open, so nothing closes under the pointer.
+  const extrasOffered = drawerOffered || stackOffered || shelfOffered;
+  const extrasUsed = gridCells > 0 || stack > 0 || shelf > 0 || dividers !== null;
+  const [extrasOpen, setExtrasOpen] = useState(extrasUsed);
+  const [extrasWereUsed, setExtrasWereUsed] = useState(extrasUsed);
+  if (extrasUsed !== extrasWereUsed) {
+    setExtrasWereUsed(extrasUsed);
+    if (extrasUsed) setExtrasOpen(true);
+  }
   const title = t("shell.title");
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel" ariaLabel={title}>
@@ -303,7 +327,7 @@ export function ShellPanel({
 
       <div className="edge-modifier-target">
         <strong>{targetName}</strong>
-        <span>{t("shell.help")}</span>
+        <span>{t(outward ? "shell.helpOutward" : "shell.help")}</span>
       </div>
 
       <EdgeFeatureHistory
@@ -315,6 +339,20 @@ export function ShellPanel({
       />
 
       <>
+        {onOutwardChange ? (
+          <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("offset.direction")} data-testid="shell-direction">
+            <span>{t("offset.direction")}</span>
+            <div className="shell-opening-options">
+              {[false, true].map((option) => (
+                <button key={String(option)} type="button" role="radio" aria-checked={outward === option} className={outward === option ? "active" : ""} disabled={busy} onClick={() => (outward === option ? undefined : onOutwardChange(option))}>
+                  {t(option ? "shell.direction.outward" : "shell.direction.inward")}
+                </button>
+              ))}
+            </div>
+            {outward ? <span className="shell-openings-summary">{t("shell.outwardHint")}</span> : null}
+          </div>
+        ) : null}
+
         <EdgeModifierSlider
           label={t("shell.wall")}
           value={thickness}
@@ -395,6 +433,10 @@ export function ShellPanel({
         ) : null}
       </>
 
+      {extrasOffered ? (
+      <details className="edge-modifier-field shell-extras" data-testid="shell-extras" open={extrasOpen} onToggle={(event) => setExtrasOpen(event.currentTarget.open)}>
+        <summary>{t("shell.extras")}</summary>
+        <span className="shell-openings-summary">{t("shell.extrasHint")}</span>
       {drawerOffered ? (
         <div className="edge-modifier-field shell-openings shell-dividers" role="group" aria-label={t("shell.tray")} data-testid="shell-drawer">
           {trayFields}
@@ -545,12 +587,12 @@ export function ShellPanel({
               disabled={busy}
               onChange={(value) => onDividersChange({ ...dividers, thickness: value })}
             />
-            {dividerFullHeight > MIN_SHELL_DIVIDER_HEIGHT ? (<>
+            {dividerCap > MIN_SHELL_DIVIDER_HEIGHT ? (<>
               <EdgeModifierSlider
                 label={t("prop.gridfinityDividerHeight")}
-                value={Math.min(dividers.height ?? dividerFullHeight, dividerFullHeight)}
+                value={Math.min(dividers.height ?? dividerCap, dividerCap)}
                 min={MIN_SHELL_DIVIDER_HEIGHT}
-                max={dividerFullHeight}
+                max={dividerCap}
                 step={0.5}
                 workspace={workspace}
                 length
@@ -558,16 +600,16 @@ export function ShellPanel({
                 // Up at the full height it is the full height again, so it follows the box when the box changes.
                 onChange={(value) => {
                   const { height: _height, ...rest } = dividers;
-                  onDividersChange(value >= dividerFullHeight - 0.1 ? rest : { ...rest, height: value });
+                  onDividersChange(value >= dividerCap - 0.1 ? rest : { ...rest, height: value });
                 }}
               />
               {(() => {
                 // Quick heights as a share of the full height (floor to rim), and the height set as a share of it.
                 // Stored in mm like the Gridfinity compartments' divider height; "flush" is the full height, up to the rim.
-                const height = Math.min(dividers.height ?? dividerFullHeight, dividerFullHeight);
-                const flush = dividers.height === undefined || height >= dividerFullHeight - 0.1;
-                const percent = Math.round((height / dividerFullHeight) * 100);
-                const at = (share: number) => Math.max(MIN_SHELL_DIVIDER_HEIGHT, Math.round(dividerFullHeight * share * 10) / 10);
+                const height = Math.min(dividers.height ?? dividerCap, dividerCap);
+                const flush = dividers.height === undefined || height >= dividerCap - 0.1;
+                const percent = Math.round((height / dividerCap) * 100);
+                const at = (share: number) => Math.max(MIN_SHELL_DIVIDER_HEIGHT, Math.round(dividerCap * share * 10) / 10);
                 const { height: _height, ...rest } = dividers;
                 return (<>
                   <div className="shell-opening-options shell-divider-quick" role="group" aria-label={t("shell.dividerHeightQuick")}>
@@ -584,7 +626,7 @@ export function ShellPanel({
                       {t("shell.dividerHeightFlush")}
                     </button>
                   </div>
-                  <span className="shell-openings-summary">{flush ? t(shelf > 0 ? "shell.dividersUnderShelf" : "shell.dividerHeightFlushHint") : t("shell.dividerHeightPercent", { height: formatLengthWithUnit(height, workspace), percent })}</span>
+                  <span className="shell-openings-summary">{flush ? t(cappedByShelf ? "shell.dividersUnderShelf" : cappedByStack ? "shell.dividerHeightStackHint" : "shell.dividerHeightFlushHint", { room: formatLengthWithUnit(dividerFullHeight - dividerCap, workspace) }) : t("shell.dividerHeightPercent", { height: formatLengthWithUnit(height, workspace), percent })}</span>
                 </>);
               })()}
               <span className="shell-openings-summary">{t("shell.dividerHeightHint")}</span>
@@ -673,25 +715,25 @@ export function ShellPanel({
               <span className="shell-openings-summary">{t("shell.pocketsCount", { count: dividers.pockets.length, max: MAX_SHELL_POCKETS })}</span>
               <EdgeModifierSlider
                 label={t("shell.pocketFill")}
-                value={Math.min(dividers.pocketFill ?? dividerFullHeight, dividerFullHeight)}
+                value={Math.min(dividers.pocketFill ?? shelfCap, shelfCap)}
                 min={1}
-                max={Math.max(1, dividerFullHeight)}
+                max={Math.max(1, shelfCap)}
                 step={0.5}
                 workspace={workspace}
                 length
                 disabled={busy}
                 onChange={(value) => {
                   const { pocketFill: _fill, ...rest } = dividers;
-                  onDividersChange(value >= dividerFullHeight - 1e-6 ? rest : { ...rest, pocketFill: value });
+                  onDividersChange(value >= shelfCap - 1e-6 ? rest : { ...rest, pocketFill: value });
                 }}
               />
               {/* Translated in every language and never shown (Antigravity, round 31). */}
               <span className="shell-openings-summary">{t("shell.pocketFillHint")}</span>
               <EdgeModifierSlider
                 label={t("shell.pocketDepth")}
-                value={Math.min(dividers.pockets[dividers.pockets.length - 1].depth, Math.max(1, dividerFullHeight))}
+                value={Math.min(dividers.pockets[dividers.pockets.length - 1].depth, Math.max(1, shelfCap))}
                 min={0.5}
-                max={Math.max(1, dividerFullHeight)}
+                max={Math.max(1, shelfCap)}
                 step={0.5}
                 workspace={workspace}
                 length
@@ -934,6 +976,9 @@ export function ShellPanel({
         </div>
       ) : null}
 
+      </details>
+      ) : null}
+
       {onOpenWallChange ? (
         <div className="edge-modifier-field shell-openings shell-open-wall" role="group" aria-label={t("shell.openWall")}>
           <span>{t("shell.openWall")}</span>
@@ -1001,9 +1046,9 @@ export function ShellPanel({
       ) : null}
 
       <details className="edge-modifier-field">
-          <summary>{t("shell.edges")}</summary>
-        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("shell.edges")}>
-          <span>{t("shell.edges")}</span>
+          <summary>{t(outward ? "offset.edges" : "shell.edges")}</summary>
+        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t(outward ? "offset.edges" : "shell.edges")}>
+          <span>{t(outward ? "offset.edges" : "shell.edges")}</span>
           <div className="shell-opening-options">
             {SHELL_EDGES.map((option) => (
               <button
@@ -1019,7 +1064,7 @@ export function ShellPanel({
               </button>
             ))}
           </div>
-          <span className="shell-openings-summary">{t("shell.edgesHint")}</span>
+          <span className="shell-openings-summary">{t(outward ? "shell.outwardEdgesHint" : "shell.edgesHint")}</span>
         </div>
       </details>
 

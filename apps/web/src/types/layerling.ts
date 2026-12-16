@@ -9,12 +9,14 @@ export type ShapeKind =
   | "scribble"
   | "cone"
   | "pyramid"
+  | "trapezohedron"
   | "roof"
   | "text"
   | "roundRoof"
   | "halfSphere"
   | "paraboloid"
   | "curvedCone"
+  | "head"
   | "screwBoss"
   | "snapFit"
   | "latch"
@@ -161,6 +163,14 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
+  headCrown?: number;
+  /** Head: the width at the cheeks as a share of the width at the brow. */
+  headJaw?: number;
+  /** Head: the neck opening as a share of the width. */
+  headNeck?: number;
+  /** Head: a flat top's diameter as a share of the width; 0 is a round dome. */
+  headTop?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -357,7 +367,7 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves or wall strap. */
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
@@ -365,7 +375,7 @@ export type ShapeCustomization = {
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
-  pipeClampParts?: "onePiece" | "twoHalves" | "strap";
+  pipeClampParts?: "onePiece" | "twoHalves" | "strap" | "pClip";
   /** Wall strap only: single wall-mounting ear on one side (Discussion #2648). */
   pipeClampSingleEar?: boolean;
   /** Wall strap only: a separate stand-off plate between strap and wall (Discussion #2730), and its thickness in mm. */
@@ -557,14 +567,24 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
-  /** Gridfinity bin: a wall label, a pocket in the outside of the back wall for a label printed apart (Discussion #2509). */
+  /** Gridfinity bin: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label in the front wall. */
+  /** Gridfinity bin: a wall label on the front wall. */
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label in the left wall. */
+  /** Gridfinity bin: a wall label on the left wall. */
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label in the right wall. */
+  /** Gridfinity bin: a wall label on the right wall. */
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
+  /** Gridfinity bin: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
+  gridfinityLabelWedgeAngle?: number;
+  /** Gridfinity bin: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
+  gridfinityLabelWedgePullBack?: number;
+  /** Gridfinity bin: a ridge at the foot of the front wall's wedge, its height. */
+  gridfinityLabelWedgePullFront?: number;
+  /** Gridfinity bin: a ridge at the foot of the left wall's wedge, its height. */
+  gridfinityLabelWedgePullLeft?: number;
+  /** Gridfinity bin: a ridge at the foot of the right wall's wedge, its height. */
+  gridfinityLabelWedgePullRight?: number;
   /** Gridfinity bin: the font of the letters on its label shelves (#1308), one of the built-in ones; missing is Multilanguage. */
   gridfinityLabelFont?: string;
   /** Gridfinity bin: the colour of the letters on its label shelves (#1308), "#rrggbb"; missing, or the bin's own colour, is the bin's. */
@@ -812,6 +832,11 @@ export type ShapeCustomization = {
   drillPointAngle?: number;
   /** Box set as a hole: corner relief (Discussion #2296), the diameter of the round hole on each corner, as on the shape. */
   cornerRelief?: number;
+  /** Box, cylinder, ellipse, polygon, rounded box and slot: the flare at the foot and the top in mm, as on the shape. */
+  flareBottom?: number;
+  flareTop?: number;
+  /** Both flares a 45-degree chamfer, as on the shape. */
+  flareChamfer?: boolean;
   /** Counterbore, countersink and double countersink: a slotted hole (Discussion #1531), as on the shape. */
   screwHoleSlot?: boolean;
   /** Countersink and double countersink: how far in mm the head sits below the face (Discussion #1531), as on the shape. */
@@ -1201,8 +1226,8 @@ export type RatchetDirection = "clockwise" | "anticlockwise";
 export type GridfinityType = "bin" | "baseplate" | "tray";
 /** How a label shelf's corners are finished where it meets a wall or another shelf. */
 export type GridfinityLabelCorner = "round" | "chamfer";
-/** Where a Gridfinity bin's label on the outside of a wall goes (Discussion #2509): in a pocket in the wall. */
-export type GridfinityLabelOutside = "wall";
+/** Where a Gridfinity bin's label on the outside of a wall goes (Discussion #2509): in a pocket in the wall, or on a wedge outside it. */
+export type GridfinityLabelOutside = "wall" | "wedge";
 /**
  * A label in one compartment of a Gridfinity bin with dividers (#554): column 0 is the left, row 0 the back. It stands
  * against one side of the compartment, the bin's wall or a divider; `length` is a share of that side in per cent (10 to
@@ -1344,6 +1369,8 @@ export type EdgeTreatmentFeature = {
   shellShelfSpacing?: number;
   /** Only for "shell" with the bottom closed (#2466): the floor's thickness in mm, measured from the underside of the body to the inside of the floor; missing means as thick as the wall. Not with `shellStack` or `shellGrid`, which set the floor themselves. */
   shellFloor?: number;
+  /** Only for "shell" (Discussion #2753): the wall grown outward round the body, which becomes the cavity; missing means inward. Not with a floor of its own, stacking, a Gridfinity floor, dividers or ledges. */
+  shellOutward?: boolean;
   /** Only for "offset": the faces moved inward, the body shrunk; missing means grown. */
   offsetShrink?: boolean;
   /** Only for "offset" (#1057): only the sides moved, flat tops and bottoms kept at their heights; missing means every face. */
@@ -1515,6 +1542,14 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
+  headCrown?: number;
+  /** Head: the width at the cheeks as a share of the width at the brow. */
+  headJaw?: number;
+  /** Head: the neck opening as a share of the width. */
+  headNeck?: number;
+  /** Head: a flat top's diameter as a share of the width; 0 is a round dome. */
+  headTop?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -1757,7 +1792,7 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves or wall strap. */
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
@@ -1765,7 +1800,7 @@ export type WorkplaneShape = {
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
-  pipeClampParts?: "onePiece" | "twoHalves" | "strap";
+  pipeClampParts?: "onePiece" | "twoHalves" | "strap" | "pClip";
   /** Wall strap only: single wall-mounting ear on one side (Discussion #2648). */
   pipeClampSingleEar?: boolean;
   /** Wall strap only: a separate stand-off plate between strap and wall (Discussion #2730), and its thickness in mm. */
@@ -1962,14 +1997,24 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
-  /** Gridfinity bin: a wall label, a pocket in the outside of the back wall for a label printed apart (Discussion #2509). */
+  /** Gridfinity bin: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label in the front wall. */
+  /** Gridfinity bin: a wall label on the front wall. */
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label in the left wall. */
+  /** Gridfinity bin: a wall label on the left wall. */
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label in the right wall. */
+  /** Gridfinity bin: a wall label on the right wall. */
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
+  /** Gridfinity bin: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
+  gridfinityLabelWedgeAngle?: number;
+  /** Gridfinity bin: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
+  gridfinityLabelWedgePullBack?: number;
+  /** Gridfinity bin: a ridge at the foot of the front wall's wedge, its height. */
+  gridfinityLabelWedgePullFront?: number;
+  /** Gridfinity bin: a ridge at the foot of the left wall's wedge, its height. */
+  gridfinityLabelWedgePullLeft?: number;
+  /** Gridfinity bin: a ridge at the foot of the right wall's wedge, its height. */
+  gridfinityLabelWedgePullRight?: number;
   /** Gridfinity bin: the text raised on the back wall's label shelf (#1308), up to 24 characters; missing or blank has none. */
   gridfinityLabelBackText?: string;
   /** Gridfinity bin: the text raised on the front wall's label shelf. */
@@ -2301,6 +2346,17 @@ export type WorkplaneShape = {
    * a solid box keeps it and builds sharp (cornerRelief.ts).
    */
   cornerRelief?: number;
+  /**
+   * A flare at the shape's foot (a comment on PR #2486): a fillet in mm that runs outward from the walls into the face
+   * the shape stands on, as the edge tool rounds the edge where two grouped parts meet, but kept by the shape through
+   * grouping and ungrouping. The box, cylinder, ellipse, polygon, rounded box with flat ends and slot take it; the
+   * shape's size stays its body's, the flare reaches outside it (shapeFlare.ts). Missing or 0 means none.
+   */
+  flareBottom?: number;
+  /** The same flare at the shape's top in mm: on a hole whose top is flush with a face, it rounds the hole's rim. */
+  flareTop?: number;
+  /** Both flares a 45-degree chamfer instead of a fillet. */
+  flareChamfer?: boolean;
   /**
    * Counterbore, countersink and double countersink: a slotted hole (Discussion #1531). The head and the shaft run
    * along a slot instead of standing round, so the part can still be moved a little before the screw is tightened.

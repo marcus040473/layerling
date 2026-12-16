@@ -36,6 +36,10 @@ U velkých sítí, například u importovaného STL se stovkami tisíc trojúhel
 
 Se sloučeným celkem pracujete jako s běžným tvarem: přesouváte ho, otáčíte, měníte barvu nebo znovu slučujete. Příkaz {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) sloučení rozloží na původní části. Jsou-li uvnitř další sloučení, {{ui:contextMenu.ungroupAll}} v nabídce pravého tlačítka nebo ve vyhledávání příkazů ([[Ctrl]]+[[K]]) rozloží všechna v jednom kroku; svazky a zamčená sloučení zůstanou celé.
 
+### Zaoblená pata, která zůstane u tvaru
+
+Když na desce stojí čep, nástroj hran může po seskupení zaoblit hranu mezi nimi, ale to zaoblení patří skupině a po zrušení skupiny zmizí. Dejte místo toho samotnému čepu {{ui:prop.flareBottom}}: jeho pata pak vybíhá vydutým obloukem do plochy, na které stojí, a zůstane u čepu, když seskupíte, zrušíte skupinu, zkopírujete nebo změníte velikost. {{ui:prop.flareTop}} dělá totéž nahoře; u díry, jejíž horní okraj lícuje s plochou, zaoblí okraj díry. S {{ui:prop.flareStyle}} se z obou stane zkosení 45°. Má ho kvádr, válec, elipsa, mnohoúhelník, kapsle a zaoblený kvádr s plochým vrchem i spodkem. Velikost tvaru zůstává velikostí jeho tělesa; zaoblení přesahuje ven. Obě nastavení se objeví po zapnutí přepínače {{ui:prop.flare}}.
+
 ### Změna sloučeného celku na výřez
 
 I celý sloučený tvar může být plným tělesem nebo výřezem. Platí jednoduché pravidlo:
@@ -62,7 +66,7 @@ Někdy mají díly jen držet pohromadě, aniž by se spojila jejich geometrie. 
 - Výřezy nic neodebírají. Když seskupení sloučíte s jinými díly, jeho výřezy je proříznou, ale vlastní plná tělesa seskupení stále ne, jako v Tinkercadu. Kolík s otvorem vedle sebe tak můžete jako seskupení používat stále znovu.
 - V exportu STL, 3MF a OBJ zůstává každá část samostatným tělesem; 3MF a OBJ zachovávají také barvy.
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skupinu znovu rozloží. Klávesa [[E]] ji otevře pro úpravy stejně jako sloučení. Na skupinu nelze použít zkosení, zaoblení ani vytvoření dutiny, protože netvoří jediné těleso. Nejprve ji slučte nebo upravujte její části samostatně. Má-li výřez uvnitř skupiny skutečně odebrat materiál, skupinu slučte pomocí Ctrl+G.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skupinu znovu rozloží. Klávesa [[E]] ji otevře pro úpravy stejně jako sloučení. Na skupinu nelze použít zkosení, zaoblení ani vytvoření dutiny, protože netvoří jediné těleso. Nejprve ji slučte nebo upravujte její části samostatně. Má-li výřez uvnitř skupiny skutečně odebrat materiál, skupinu slučte pomocí [[Ctrl]]+[[G]].
 
 ## Průnik
 
@@ -92,7 +96,7 @@ Chcete-li vyříznout obrys jednoho tělesa rovně skrz druhé, vyberte nejprve 
 
 ## Úprava sloučení
 
-Příliš malý otvor nemusíte opravovat rozložením a novým sestavením celého dílu. Vyberte sloučený celek a použijte {{ui:group.edit}} v jeho nastavení, ikonu složky v seznamu objektů nebo klávesu [[E]]. Totéž provede dvojklik na celek, stejně jako v Tinkercadu; funguje i pro skupinu. Pokud dvojklik nechcete používat, vypněte {{ui:workspace.doubleClickOpensGroup}}. Těleso se začne přesouvat až po tažení o několik pixelů, takže nepřesný klik ani dvojklik neposune jeho polohu. Jednotlivé části nyní můžete upravovat všemi nástroji: zvětšit otvor, přesunout těleso nebo přidat výřez.
+Příliš malý otvor nemusíte opravovat rozložením a novým sestavením celého dílu. Vyberte sloučený celek a použijte {{ui:group.edit}} v jeho nastavení, ikonu složky v seznamu objektů nebo klávesu [[E]]. V seznamu objektů můžete sloučený celek také rozbalit šipkou a kliknout na některou jeho část: celek se otevře s touto částí vybranou. Totéž provede dvojklik na celek, stejně jako v Tinkercadu; funguje i pro skupinu. Pokud dvojklik nechcete používat, vypněte {{ui:workspace.doubleClickOpensGroup}}. Těleso se začne přesouvat až po tažení o několik pixelů, takže nepřesný klik ani dvojklik neposune jeho polohu. Jednotlivé části nyní můžete upravovat všemi nástroji: zvětšit otvor, přesunout těleso nebo přidat výřez.
 
 ![Úprava sloučení: spodní lišta obsahuje Zrušit a Hotovo, seznam objektů ukazuje jednotlivé části.](shot:open-group)
 
@@ -106,9 +110,9 @@ Upozornění: zkosení a zaoblení provedená na **celém** sloučeném tělese 
 
 ## Rozdělení
 
-{{ui:editor.tool.split}} v části {{ui:editor.section.splitShape}} rozdělí výběr rovinou na dvě části. Hodí se pro díl přesahující tiskovou podložku nebo pro prohlédnutí jeho vnitřku. Vyberte jedno či více plných těles nebo výřezů a spusťte nástroj. Průsvitná rovina ukazuje místo řezu; do potvrzení se nic nemění.
+{{ui:editor.tool.split}} v části {{ui:editor.section.splitShape}} rozdělí výběr rovinou na dvě části. Hodí se pro díl přesahující tiskovou podložku nebo pro prohlédnutí jeho vnitřku. Vyberte jedno či více plných těles nebo výřezů a spusťte nástroj. Průsvitná rovina ukazuje přesně místo řezu a bílá čára ho vyznačuje přímo na tělesech, kde je rovina protíná; do potvrzení se nic nemění.
 
-- {{ui:split.orientation}}: **X** znamená svislý řez mezi levou a pravou stranou, **Y** mezi přední a zadní stranou a **Z** vodorovný řez mezi horní a spodní částí. Osy odpovídají panelu polohy, Z míří vzhůru. Výchozí řez je v ose Z.
+- {{ui:split.orientation}}: **X** znamená svislý řez mezi levou a pravou stranou, **Y** mezi přední a zadní stranou a **Z** vodorovný řez mezi horní a spodní částí. Osy odpovídají panelu polohy, Z míří vzhůru. Rovina začíná rovnoběžně s pracovní rovinou, na základní podložce tedy v ose Z.
 - {{ui:split.workplane}}: {{ui:split.workplaneParallel}} položí rovinu rovnoběžně s pracovní rovinou, {{ui:split.workplaneAcrossX}} a {{ui:split.workplaneAcrossY}} ji postaví kolmo k ní, napříč jejím směrem X nebo Y. Protíná-li počátek pracovní roviny výběr, vede rovina přes něj, jinak středem. Řada se zobrazí jen tehdy, když pracovní rovinu posuneš nebo otočíš: na základní podložce by dělala jen totéž co X, Y a Z. Tak položíš pracovní rovinu pomocí [[W]] na šikmou plochu a řízneš přesně tam, bez otáčení posuvníků.
 - {{ui:split.position}} určuje polohu roviny pomocí posuvníku nebo číselného zadání. Začíná uprostřed výběru. Rovinou lze také posouvat za hrot šipky, v krocích 0,1 mm.
 - {{ui:split.seeThrough}}: Zobrazit dělené díly průhledně, jen v pohledu: projekt se nemění. Klávesa [[T]].
@@ -123,6 +127,8 @@ Upozornění: zkosení a zaoblení provedená na **celém** sloučeném tělese 
 {{ui:split.pieces}} rozdělí naráz na více než dva kusy, až na 10: roviny stojí ve stejných rozestupech ve směru roviny přes celý výběr, takže 4 u kvádru vysokého 100 mm, řezaného vodorovně, dají čtyři kusy vysoké 25 mm. Stejná délka znamená stejnou vzdálenost rovin, ne stejný objem. Poloha se pak nepoužije, vybraná plocha určí jen směr a zobrazí se všechny roviny. Každý řez dostane spojky nastavené níže, kusy se jmenují podle tělesa a jsou číslované ve směru roviny, „Kvádr (1/4)“ až „Kvádr (4/4)“, a jedno Zpět vrátí celé dělení.
 
 {{ui:split.modeFit}}, třetí režim, rozřeže díl, který je pro vaši tiskárnu příliš velký, na co nejméně kusů, aby se každý vešel na podložku, v X, Y i Z najednou. Podložka se bere z tiskárny zvolené v nastavení návrhu (bez tiskárny z pracovní roviny, bez výšky tisku); {{ui:split.fitWidth}}, {{ui:split.fitDepth}} a {{ui:split.fitHeight}} ji pro tento řez změní. Každý kus drží {{ui:split.fitMargin}} od okrajů podložky a čep, rybina nebo osazení, které z kusu vyčnívá, se počítá do jeho délky, takže se vejde i kus, který ho nese. Panel ukáže mřížku a největší kus ještě před řezem. Spojky se drží stranou od řezů, které křižují jejich plochu, takže žádný čep není rozříznut; rybina a osazení jdou jen u dílu řezaného v jednom směru. Při řezu v jednom směru se kusy číslují jako výše, ve více směrech se pojmenují podle své polohy, například „Box (X2 Y1)“. Potom se každý kus znovu změří a stavový řádek řekne, zda se všechny vejdou na podložku, nebo vyjmenuje ty, které ne. Na obdélníkové podložce se díl zkusí i otočený o 90° a vezme se způsob s menším počtem kusů; panel pak řekne, ať kusy položíte na podložku otočené.
+
+{{ui:split.modeColors}}, čtvrtý režim, rozřeže natřené nebo vícebarevné těleso na jeden plný díl pro každou barvu, pro tiskárnu bez měniče filamentu: každý díl vytiskněte v jeho filamentu a pak je slepte. Barvy pocházejí z nástroje {{ui:paint.title}} na jednom tělese, nebo z částí jednoho modelu ve vlastních barvách, vybraných dohromady, tak jak přijde barevný 3MF. Panel vypíše nalezené barvy; ta s největší plochou je zbytek tělesa, ostatní se z něj vyříznou. Každá barva sahá do tělesa tak hluboko, jak napovídá její velikost: nápis milimetr či dva, skvrna pár, natřená hlava až do středu. Uvnitř každý bod dostane barvu nejbližšího povrchu, takže ze skvrny se stane čep, který sedí v lůžku zbytku. {{ui:split.colorDepth}} určuje, jak hluboko smí barva nejvýše sahat. Se zapnutým {{ui:split.colorFit}} jde každý díl, který je stále příliš velký pro podložku, dál přes {{ui:split.modeFit}}, s jeho podložkou, okrajem a spojkami; samotné barevné díly spojky nedostanou, na místo je usadí jejich tvar. Barva příliš malá nebo tenká na řez zůstává u dílu kolem ní a stavový řádek to oznámí. Malování ze sliceru, které 3MF nese, se zatím nečte: těleso nejdřív natřete v layerlingu.
 
 ![Panel Rozdělit se 4 kusy: tři roviny rozříznou vysoký kvádr na čtyři stejně vysoké kusy.](shot:split-pieces)
 
