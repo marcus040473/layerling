@@ -27,6 +27,8 @@ En kropp som sticker utanför kanten på byggplattan markeras. Ett meddelande an
 
 Varningen hindrar dig inte från att arbeta vidare. Den är en påminnelse så att du inte först i slicern upptäcker att delen är för stor. En del som är för stor går ofta att dela: kapa den i två delar med {{ui:editor.tool.split}} och skriv ut halvorna var för sig.
 
+Knappen {{ui:status.bedOverhangMove}} i meddelandet lägger tillbaka de kroppar som sticker ut över sidan på plattan, runt allt annat; [[Ctrl+Z]] ångrar.
+
 Om du medvetet parkerar delar vid sidan av plattan klickar du på det lilla krysset i meddelandet. Varningen tystnar då för just de kropparna. Så snart någon av dem får plats igen och du senare flyttar ut den, eller om en annan kropp sticker ut, kommer meddelandet tillbaka. Dolda kroppar räknas aldrig, så att dölja de parkerade delarna fungerar lika bra.
 
 ## Lägga delen rätt
@@ -94,7 +96,7 @@ Pappret visar inte hur din 3D-skrivare avviker: plasten krymper lite och hål bl
 
 ## Kontrollera utskriften
 
-{{ui:editor.tool.printCheck}}, bredvid {{ui:editor.tool.clearance}} under {{ui:editor.group.combine}}, granskar de markerade objekten, eller alla synliga objekt när inget är markerat, och samlar i ett enda fönster vad som skulle kunna krångla vid utskrift. Var och en av de fem raderna lyser grönt om inget hittades, och orange med vad och var om något upptäcktes:
+{{ui:editor.tool.printCheck}}, bredvid {{ui:editor.tool.clearance}} under {{ui:editor.group.print}}, granskar de markerade objekten, eller alla synliga objekt när inget är markerat, och samlar i ett enda fönster vad som skulle kunna krångla vid utskrift. Var och en av de fem raderna lyser grönt om inget hittades, och orange med vad och var om något upptäcktes:
 
 - **{{ui:printCheck.thin.title}}**: partier som är tunnare än två munstycksbredder – 0,8 mm med ett 0,4 mm munstycke. Slicern hoppar över en så tunn vägg eller skriver bara en enda svag sträng. Välj ditt munstycke under {{ui:printCheck.nozzle}} överst i fönstret (0,2 till 0,8 med ett klick, eller skriv annat värde i fältet). Tunna partier målas röda med ett ljust rutnät på kropparna, och raden anger det tunnaste stället samt hur stor yta som är för tunn. Partier mindre än 1 mm² och skarpa kanter, exempelvis spetsen på en kil, räknas bort.
 - **{{ui:printCheck.floating.title}}**: en kropp, eller en lös del av en kropp, som varken nuddar plattan eller en annan del (inom 0,05 mm). Den skulle skrivas ut rakt i luften. En del som vilar på en annan stående del är helt i sin ordning.

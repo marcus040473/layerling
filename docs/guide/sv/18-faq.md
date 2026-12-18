@@ -130,6 +130,12 @@ Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du inna
 
 Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
+### Mått eller handtag täcker min lilla del. Hur döljer jag dem?
+
+[[Q]] döljer måtten och [[Shift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
+
+Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
+
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?
@@ -190,7 +196,7 @@ Mer: [Sparad historik](chapter:view-and-workplane#sparad-historik)
 
 ### Vad gör jag när webbläsarens lagring är full?
 
-Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara där. Spara först en kopia genom att exportera som .lyl. Skaffa sedan plats: ta bort steg i historikvyn, ta bort designer som du inte längre behöver, eller säkerhetskopiera dem och ta bort dem.
+Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara där. Spara först en kopia genom att exportera som .lyl. Det röda meddelandet i redigeraren har knappen {{ui:notice.designNotSavedSaveCopy}} för detta: den laddar ner designen som den är nu, utan historik, och det fungerar även när lagringen är full. Skaffa sedan plats: ta bort steg i historikvyn, ta bort designer som du inte längre behöver, eller säkerhetskopiera dem och ta bort dem.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -368,9 +374,15 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
 ### Hur sätter jag ett hål i mitten av en triangel?
 
-{{ui:editor.tool.align}} centrerar efter ramen runt en form. På en triangel är mitten av den ramen inte den punkt som ligger lika långt från alla tre hörnen, och det är där en axel eller skruv ska sitta. För en {{ui:shape.polygon}} med tre lika långa sidor: centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, och flytta det sedan {{ui:prop.length}} delat med 6 mot den plana sida som går längs {{ui:prop.width}}. Gör det innan du vrider triangeln. De tre sidorna är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm, och hålet flyttas 4,33 mm.
+{{ui:editor.tool.align}} centrerar redan en tresidig {{ui:shape.polygon}} på sin naturliga geometriska mittpunkt — den punkt som ligger lika långt från alla tre hörnen, där en axel eller skruv ska sitta. Centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, så sitter det precis i mitten utan någon extra förskjutning. De tre sidorna på en {{ui:shape.polygon}} är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm.
 
 Mer: [Placera och anpassa former](chapter:shapes#laegga-till-en-form)
+
+### Varför är mina skisslinjer tunna och streckade, och varför blir det ingen kropp av dem?
+
+{{ui:sketch.construction}} är påslaget i gruppen {{ui:sketch.group.draw}}: nya linjer är då konstruktionslinjer. De ritas tunna och streckade och ingår aldrig i kroppen. Stäng av det med knappen eller med [[6]] (när ingen linje ritas). En linje du redan har ritat blir vanlig igen när du klickar på den och väljer {{ui:sketch.makeSolid}}; för flera linjer drar du först en ram runt dem med {{ui:sketch.select}}. Slut sedan konturen och klicka på {{ui:sketch.finishSketch}}.
+
+Mer: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
 
 ### Hur hög blir en kropp från en skiss, och hur ändrar jag det?
 
@@ -420,6 +432,18 @@ Svepningen bakar texten till ett nät: dess textinställningar försvinner och d
 
 Mer: [Svepa runt en cylinder](chapter:shapes#svepa-runt-en-cylinder)
 
+### Jag hittar inte en del längre. Var är den?
+
+Den ligger troligen långt vid sidan av plattan. Öppna objektlistan ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klicka på delen och tryck på [[F]]: vyn går till den, hur långt bort den än är. För att få tillbaka den till plattan skriver du 0 vid {{ui:prop.positionX}} och {{ui:prop.positionY}} under {{ui:inspector.position}} i dess inställningar. Är ögat bredvid namnet överstruket är delen bara dold; ett klick på ögat visar den igen.
+
+Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
+
+### Hur skriver jag in en enhet eller procent i ett måttfält?
+
+Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). En procentsats räknas av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
+
+Mer: [Former](chapter:shapes#formens-instaellningar)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
@@ -446,7 +470,7 @@ Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i fl
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 Importerar du 3MF-filen i ett Bambu Studio-projekt som redan är öppet? Då behåller Bambu Studio projektets filament och målar de målade ytorna med filens nummer: en rosa som är filament 2 i filen hamnar på projektets filament 2. Välj därför i exportfönstret för varje färg numret på det filament den ligger på i din skrivare. Designen minns numren; ett nummer som ingen färg har blir ett oanvänt filament i filen, och {{ui:export.colors.renumber}} sätter tillbaka färgerna i sin ordning.
 
-Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen.
+Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under.
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
 

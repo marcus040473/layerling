@@ -74,7 +74,7 @@ Začni ali končaj potezo na odprtem koncu, da nadaljuješ to črto, tako da lah
 > Poteza se ne drži mreže, da sledi tvoji roki. Točka, ki jo povlečeš pozneje, pa se nanjo pripne, razen če je {{ui:inspector.snapGrid}} izklopljena.
 :::
 
-> Dokler se ne riše črta, [[1]] do [[5]] izberejo risalno orodje, [[6]] do [[8]] pa vklapljajo in izklapljajo {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} in {{ui:sketch.bezierSplit}}; med risanjem črte številke vpisujejo njeno dolžino (glej spodaj). Z orodjem {{ui:sketch.select}} in izbranimi črtami ali točkami [[1]] do [[3]] te namesto tega spremenijo: [[1]] naredi črte ravne in točke ogliščne, [[2]] spremeni črte v krivulje, [[3]] pa naredi točke gladke. Če ni nič izbrano, izberejo orodje kot prej.
+> Dokler se ne riše črta, [[1]] do [[5]] izberejo risalno orodje, [[6]] do [[8]] pa vklapljajo in izklapljajo {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} in {{ui:sketch.bezierSplit}}; med risanjem črte številke vpisujejo njeno dolžino (glej spodaj). Z orodjem {{ui:sketch.select}} in izbranimi črtami ali točkami [[1]] do [[3]] te namesto tega spremenijo: [[1]] naredi črte ravne in točke ogliščne, [[2]] spremeni črte v krivulje, [[3]] pa naredi točke gladke. [[8]] razdeli ročici izbranih gladkih točk. Če ni nič izbrano, izberejo orodje kot prej.
 
 > Med risanjem črte, krivulje ali loka puščice premikajo naslednjo točko za en korak mreže ([[Shift]] za večji korak, [[Alt]] za fin korak) in pokažejo predogledno črto z dolžino in kotom kot običajno; [[Enter]] postavi točko na to mesto, premik miške pa spet preda nadzor kazalcu.
 
@@ -190,7 +190,7 @@ Povleci buciko, da jo premakneš; klik na buciko zloži kartico.
 ### Pogled in mere
 
 ::: Premikanje pogleda
-Premikaj ga s srednjim gumbom miške ali s [[Shift]] oziroma [[Ctrl]] in desnim gumbom miške, kot v 3D-urejevalniku.
+Premikaj ga s srednjim gumbom miške ali s [[Shift]] oziroma [[Ctrl]] in desnim gumbom miške, kot v 3D-urejevalniku. Pogled premakneš tudi z vlečenjem z levim gumbom, medtem ko držiš [[Ctrl]].
 Brez srednjega gumba, na primer na sledilni ploščici prenosnika, {{ui:camera.showScrollbars}} v {{ui:camera.controls}} da skici enaka dva drsnika kot v 3D-urejevalniku: enega spodaj in enega ob desnem robu.
 Ko ni nič izbrano, ga premikajo tudi [[Ctrl]] in puščice: za desetino pogleda na pritisk, s [[Shift]] povrhu za polovico; skica se premakne v smer puščice.
 [[Home]] postavi celotno skico v pogled, [[F]] se približa izboru (brez izbora celotni skici), [[+]] in [[−]] pa približata in oddaljita, kot v 3D-urejevalniku.
@@ -226,6 +226,8 @@ Kot šteje od desne proti nasprotni smeri urnega kazalca: 0° v desno, 90° navz
 Izberi ravno črto in v vrstici, ki se pokaže, klikni {{ui:sketch.curveLine}}: stranica se zaobli v krivuljo kot v Tinkercadu in pokaže svoji dve ročici. Povleci ju, da oblikuješ krivuljo; dlje kot ročica štrli, močnejši je ovinek. Pod kazalcem se ročica obarva oranžno in ujame tudi klik tik ob njej, tako da se slika predloge pod njo ne premakne po nesreči. {{ui:sketch.straightenLine}} stranico spet naredi ravno. Izbrano točko lahko z {{ui:sketch.smooth}} zaobliš: dobi lastni ročici, črti ob njej pa postaneta krivulji. Ko izbereš tri ali več točk, {{ui:sketch.curveThroughPoints}} v vrstici položi eno gladko krivuljo od prve do zadnje, skozi vsako točko vmes, tako kot jo nariše orodje {{ui:sketch.smooth}}; črte onkraj obeh koncev ostanejo, kot so. V drugih programih se to imenuje »Fit curve« ali »Fit point spline«. Razlika: {{ui:sketch.curveLine}} ukrivi vsako izbrano stranico posebej in ohrani vogale med njimi, za lok na eni stranici; {{ui:sketch.curveThroughPoints}} skozi točke položi eno krivuljo brez vogalov, za glajenje nazobčanega, prerisanega roba. Klikni ročaj in zasveti: puščične tipke ga nato premaknejo za en korak mreže, s [[Shift]] za večji korak, tako da krivuljo nastaviš natančno. {{ui:sketch.flipCurve}} premakne izbočenost ukrivljene stranice na drugo stran premice med njenima koncema, če je izbočena v napačno smer. {{ui:sketch.splitHandles}} v vrstici v enem koraku razveljavitve loči ročice izbrane krivuljne točke ali več izbranih točk in črt hkrati brez spremembe oblike; ostri vogali brez ročic in zaklenjene točke ostanejo nespremenjeni.
 
 Točka kaže svojo vrsto z obliko: **krog** je gladka točka, **kvadrat** je točka, katere ročaji se premikajo ločeno (razdeljeni ročaji), **romb** je vogal brez ročajev.
+
+Z orodjem {{ui:sketch.select}} [[Alt]] in klik na točko spremenita vogal v gladko točko, gladko ali razdeljeno točko pa nazaj v vogal. Če ob prijemu ročice držite [[Alt]], se ročici razdelita in se premika samo ta stran. [[8]] razdeli ročici izbranih gladkih točk.
 
 Vrednosti lahko tudi vpišeš. Izbrana točka v vrstici pokaže {{ui:sketch.selectionX}} in {{ui:sketch.selectionY}}: kje leži, v mm od izhodišča skice, Y se šteje navzgor. Klikni ročaj in vrstica namesto tega pokaže {{ui:sketch.handleX}} in {{ui:sketch.handleY}}: kje leži ročaj glede na svojo točko. Pri gladki točki se nasprotni ročaj zasuka z njim. Daj ustreznemu ročaju na drugi strani enak Y in X z nasprotnim predznakom, pa bo krivulja natančno zrcaljena; {{ui:sketch.mirror}} zrcali celo polovico naenkrat.
 
@@ -378,10 +380,10 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 | [[Ctrl]]+[[A]] | izberi vse točke in črte |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pri risanju: črta se zaskoči v korakih po 15°; pri vlečenju: gibanje omejeno na eno os |
-| [[Alt]] | pri postavljanju ali vlečenju točke: samo na mrežo, brez pripenjanja na vogale in sredine |
+| [[Alt]] | pri postavljanju ali vlečenju točke: samo na mrežo, brez pripenjanja na vogale in sredine; z orodjem {{ui:sketch.select}}: klik na točko preklopi med vogalom in gladko točko, vlečenje ročice razdeli ročici |
 | številka, [[<]], [[Tab]], [[Enter]] | pri risanju: vpiši dolžino in kot naslednje črte in jo postavi |
 | [[1]] do [[5]] | kadar ne rišeš: izberi {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ali {{ui:sketch.freehand}}; z {{ui:sketch.select}} in izborom [[1]]–[[3]] spremenijo v ravno/vogal, krivuljo ali gladko |
-| [[6]], [[7]], [[8]] | kadar ne rišeš: preklopi {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} in {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | kadar ne rišeš: preklopi {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} in {{ui:sketch.bezierSplit}}; [[8]] razdeli ročici izbranih gladkih točk |
 | [[R]] | zavrti sklenjeno skico za 45° |
 | [[Ctrl]]+[[L]] | zakleni ali odkleni izbrani obris ali sliko predloge |
 | [[N]] | postavi opombo: naslednji klik jo postavi na skico |

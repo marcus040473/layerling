@@ -105,11 +105,11 @@ import {
 import { numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { readStartCornerRulerPlace, readStartWithCornerRuler, writeStartCornerRulerPlace, writeStartWithCornerRuler, type StartCornerRulerPlace } from "@/lib/cornerRulerStore";
-import { measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, WORKSPACE_UNIT_OPTIONS } from "@/lib/measurementUnits";
+import { measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
 import { shapeAssetDefaultDimensions, shapeAssetLabel, shapeAssetSpecialDefaults, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
+import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, normalizeMouseScheme, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
 import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, IMPERIAL_GRID_BLOCK_PRESETS, inchGridPresetMm, workplaneGridPalette } from "@/lib/workplaneGrid";
-import type { BentTubeProfile, CustomSnapGrid, GearProfile, GearType, GridSize, ShapeCustomization, ShapeKind, ThreadHand, ThreadHead, ThreadProfile, ThreadRole, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { BentTubeProfile, CustomSnapGrid, GearProfile, GearType, GridSize, MouseScheme, ShapeCustomization, ShapeKind, ThreadHand, ThreadHead, ThreadProfile, ThreadRole, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { DEFAULT_LOFT } from "@/lib/loftGeometry";
 import { DEFAULT_GRIDFINITY_TRAY_SIZE, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { selectWholeValue } from "@/lib/numberField";
@@ -150,6 +150,7 @@ import {
   normalizePulleyGroove,
 } from "@/lib/pulleyGeometry";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
+import { DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN } from "@/lib/keyholeShape";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
 
 type WorkspaceSettings = WorkplaneWorkspaceSettings;
@@ -180,6 +181,12 @@ const SETTINGS_SECTIONS: ReadonlyArray<{ id: WorkspaceSettingsSection; label: Me
   { id: "backups", label: "backups.settingsTitle", icon: ArchiveRestore },
 ];
 
+const MOUSE_SCHEME_HINTS: Record<MouseScheme, MessageKey> = {
+  layerling: "workspace.mouseSchemeLayerlingHint",
+  fusion: "workspace.mouseSchemeFusionHint",
+  solidworks: "workspace.mouseSchemeSolidWorksHint",
+  slicer: "workspace.mouseSchemeSlicerHint",
+};
 const MIN_WORKSPACE_SIZE = 60;
 const MAX_WORKSPACE_SIZE = 5000;
 const MIN_GRID_BLOCK_SIZE = 1;
@@ -263,6 +270,7 @@ const THREAD_HEAD_OPTIONS: Array<{ value: ThreadHead; label: MessageKey }> = [
   { value: "flange", label: "thread.headFlange" },
   { value: "wing", label: "thread.headWing" },
   { value: "knob", label: "thread.headKnob" },
+  { value: "hammer", label: "thread.headHammer" },
 ];
 const THREAD_HAND_OPTIONS: Array<{ value: ThreadHand; label: MessageKey }> = [
   { value: "right", label: "thread.right" },
@@ -287,7 +295,7 @@ const BENT_TUBE_OUTER_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: Me
   { value: "rectangle", label: "bentTube.profileRectangle" },
 ];
 
-type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
+type ShapeSpecialNumberKey = "steps" | "sides" | "keyholeShank" | "keyholeLip" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth";
@@ -563,6 +571,13 @@ export function specialFieldsForShape(
       { type: "number", key: "sides", label: t("prop.sides"), defaultValue: defaults.sides ?? automaticSideCount(dimensions.width, dimensions.depth), min: 3, max: MAX_HIGH_RESOLUTION_SIDES, step: 1 },
     ];
   }
+  if (kind === "keyhole") {
+    return [
+      { type: "number", key: "keyholeShank", label: t("prop.keyholeShank"), defaultValue: defaults.keyholeShank ?? DEFAULT_KEYHOLE_SHANK, min: 0.1, max: Math.max(0.1, Math.min(dimensions.width, dimensions.depth) - MIN_KEYHOLE_MARGIN), step: 0.1, unit: "mm" },
+      { type: "number", key: "keyholeLip", label: t("prop.keyholeLip"), defaultValue: defaults.keyholeLip ?? DEFAULT_KEYHOLE_LIP, min: MIN_KEYHOLE_LIP, max: Math.max(MIN_KEYHOLE_LIP, dimensions.height - MIN_KEYHOLE_MARGIN), step: 0.1, unit: "mm" },
+      { type: "number", key: "sides", label: t("prop.sides"), defaultValue: defaults.sides ?? automaticSideCount(dimensions.width, dimensions.width), min: 3, max: MAX_HIGH_RESOLUTION_SIDES, step: 1 },
+    ];
+  }
   if (kind === "teardrop") {
     return [{ type: "number", key: "sides", label: t("prop.sides"), defaultValue: defaults.sides ?? automaticSideCount(dimensions.width, dimensions.width), min: 3, max: MAX_HIGH_RESOLUTION_SIDES, step: 1 }];
   }
@@ -830,7 +845,7 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ shapeCustomizations: nextCustomizations });
   };
   const setShapeDefaultDimension = (key: "width" | "depth" | "height", rawValue: string) => {
-    const parsed = parseMeasurementInput(rawValue);
+    const parsed = parseLengthInput(rawValue);
     if (!Number.isFinite(parsed)) return;
     const nextValue = clamp(parsed, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION);
     patchShapeCustomization(selectedShapeKind, key === "width" && selectedShapeKind === "cone"
@@ -844,7 +859,7 @@ export function WorkspaceSettingsModal({
       patchShapeCustomization(selectedShapeKind, { [field.key]: undefined });
       return;
     }
-    const parsed = parseMeasurementInput(rawValue);
+    const parsed = field.unit === "mm" ? parseLengthInput(rawValue) : parseMeasurementInput(rawValue);
     if (!Number.isFinite(parsed)) return;
     const clamped = clamp(parsed, field.min, field.max);
     const nextValue = field.step === 1 ? Math.round(clamped) : clamped;
@@ -869,7 +884,7 @@ export function WorkspaceSettingsModal({
       patchShapeCustomization(selectedShapeKind, { maxDimension: undefined });
       return;
     }
-    const parsed = parseMeasurementInput(rawValue);
+    const parsed = parseLengthInput(rawValue);
     if (!Number.isFinite(parsed)) return;
     patchShapeCustomization(selectedShapeKind, {
       maxDimension: clamp(parsed, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION),
@@ -881,7 +896,7 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ shapeCustomizations: nextCustomizations });
   };
   const setDimension = (key: "width" | "depth", value: string) => {
-    const parsed = parseMeasurementInput(value);
+    const parsed = parseLengthInput(value);
     const next = clamp(Number.isFinite(parsed) ? parsed : workspace[key], MIN_WORKSPACE_SIZE, MAX_WORKSPACE_SIZE);
     setDimensionDrafts((current) => ({ ...current, [key]: next.toFixed(workspace.accuracy) }));
     // A size typed by hand is no longer the chosen printer's plate.
@@ -915,7 +930,7 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ gridBlockPreset, gridBlockSize: gridBlockSizeForPreset(gridBlockPreset, workspace.gridBlockSize) });
   };
   const setGridBlockSize = (value: string) => {
-    const parsed = parseMeasurementInput(value);
+    const parsed = parseLengthInput(value);
     const next = clamp(Number.isFinite(parsed) ? parsed : workspace.gridBlockSize, MIN_GRID_BLOCK_SIZE, MAX_GRID_BLOCK_SIZE);
     setGridBlockSizeDraft(next.toFixed(workspace.accuracy));
     patchWorkspace({ gridBlockPreset: "Custom", gridBlockSize: next });
@@ -1475,6 +1490,7 @@ export function WorkspaceSettingsModal({
                         onChange={(event) => setCustomBooleanLimitDraft(event.currentTarget.value)}
                         onBlur={(event) => setCustomBooleanLimit(event.currentTarget.value)}
                         onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -1578,12 +1594,14 @@ export function WorkspaceSettingsModal({
                     <span>{t("workspace.mouseScheme")}</span>
                     <select
                       value={workspace.mouseScheme}
-                      onChange={(event) => patchWorkspace({ mouseScheme: event.currentTarget.value === "slicer" ? "slicer" : "layerling" })}
+                      onChange={(event) => patchWorkspace({ mouseScheme: normalizeMouseScheme(event.currentTarget.value, "layerling") })}
                     >
                       <option value="layerling">{t("workspace.mouseSchemeLayerling")}</option>
+                      <option value="fusion">{t("workspace.mouseSchemeFusion")}</option>
+                      <option value="solidworks">{t("workspace.mouseSchemeSolidWorks")}</option>
                       <option value="slicer">{t("workspace.mouseSchemeSlicer")}</option>
                     </select>
-                    <small>{workspace.mouseScheme === "slicer" ? t("workspace.mouseSchemeSlicerHint") : t("workspace.mouseSchemeLayerlingHint")}</small>
+                    <small>{t(MOUSE_SCHEME_HINTS[workspace.mouseScheme] ?? MOUSE_SCHEME_HINTS.layerling)}</small>
                   </label>
                   <SpaceMouseSetting />
                   <WorkspaceToggle
@@ -1808,6 +1826,7 @@ export function WorkspaceSettingsModal({
                         }}
                         onBlur={(event) => setDimension("width", event.currentTarget.value)}
                         onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -1825,6 +1844,7 @@ export function WorkspaceSettingsModal({
                         }}
                         onBlur={(event) => setDimension("depth", event.currentTarget.value)}
                         onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -1872,6 +1892,7 @@ export function WorkspaceSettingsModal({
                           onChange={(event) => setGridBlockSizeDraft(event.currentTarget.value)}
                           onBlur={(event) => setGridBlockSize(event.currentTarget.value)}
                           onKeyDown={(event) => {
+                            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                             if (event.key === "Enter") event.currentTarget.blur();
                           }}
                         />
@@ -2028,6 +2049,7 @@ export function WorkspaceSettingsModal({
                         placeholder={t("workspace.appLimits")}
                         onBlur={(event) => setShapeLimit(event.currentTarget.value)}
                         onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -2087,6 +2109,7 @@ export function WorkspaceSettingsModal({
                           onChange={(event) => setCustomHistoryDraft(event.currentTarget.value)}
                           onBlur={(event) => setCustomHistoryLimit(event.currentTarget.value)}
                           onKeyDown={(event) => {
+                            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                             if (event.key === "Enter") event.currentTarget.blur();
                           }}
                         />
@@ -2633,7 +2656,7 @@ function CustomSnapGridList({
     const draft = sizeDrafts[index];
     setSizeDrafts(({ [index]: _committed, ...rest }) => rest);
     if (draft === undefined) return;
-    const parsed = Number(draft.replace(",", "."));
+    const parsed = parseLengthInput(draft);
     if (!Number.isFinite(parsed) || parsed <= 0) return;
     const size = Number(clamp(parsed, MIN_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID).toFixed(4));
     const from = grids[index].size;
@@ -2672,6 +2695,7 @@ function CustomSnapGridList({
                   move(index, dropIndexAt(event.clientY, index));
                 }}
                 onPointerCancel={() => setDrag(null)}
+                onLostPointerCapture={() => setDrag(null)}
                 onKeyDown={(event) => {
                   if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
                   event.preventDefault();

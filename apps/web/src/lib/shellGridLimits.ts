@@ -38,7 +38,8 @@ export const MIN_SHELL_DIVIDER_THICKNESS = MIN_GRIDFINITY_DIVIDER_THICKNESS;
 export const MAX_SHELL_DIVIDER_THICKNESS = MAX_GRIDFINITY_DIVIDER_THICKNESS;
 /** A divider set lower stands at least this high over the floor, in mm; 0 (or unset) is the full height, up to the rim. */
 export const MIN_SHELL_DIVIDER_HEIGHT = MIN_GRIDFINITY_DIVIDER_HEIGHT;
-export const MAX_SHELL_DIVIDERS = 8;
+/** Evenly spaced walls each way; 30 by 30 still builds well inside the shell's 60 s, 40 by 40 does not. */
+export const MAX_SHELL_DIVIDERS = 30;
 
 export type ShellGrid = { cells: number; fit: boolean; magnets?: boolean; screws?: boolean };
 /**
@@ -80,7 +81,7 @@ export const SHELL_SCOOP_RADIUS = 12;
 export const MIN_SHELL_SCOOP_RADIUS = 2;
 export const MAX_SHELL_SCOOP_RADIUS = 60;
 export const MAX_SHELL_SCOOPS = 240;
-export const SCOOPS_FAILED_MESSAGE = "The finger scoops could not be built on this body. Switch them off or choose another side.";
+export const SCOOPS_FAILED_MESSAGE = "The finger scoops could not be built on this body: none lies in a compartment or has room there. Remove them or set them again.";
 
 export const GRID_NEEDS_TOP_MESSAGE = "A Gridfinity floor needs a body hollowed with only its top open.";
 export const GRID_TOO_LOW_MESSAGE = "The body is too low for a Gridfinity floor: the floor takes 6.2 mm and the cavity needs 3 mm above it.";

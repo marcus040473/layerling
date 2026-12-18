@@ -130,6 +130,12 @@ Alto gira sempre la vista in modo che il fronte del piatto stia in basso. Se pri
 
 Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
 
+### Le quote o le maniglie coprono il mio pezzo piccolo. Come le nascondo?
+
+[[Q]] nasconde le misure e [[Shift+Q]] le maniglie intorno alla selezione; lo stesso tasto le riporta. Le frecce e il trascinamento continuano a funzionare, e tenendo premuto [[V]] si vede tutto per un momento. Per togliere altro, come la griglia o le linee guida, usa {{ui:detail.title}} nella barra di visualizzazione.
+
+Per saperne di più: [Livello di dettaglio](chapter:view-and-workplane#livello-di-dettaglio)
+
 ## IA
 
 ### Qual è il modo più semplice per configurare un’IA?
@@ -190,7 +196,7 @@ Per saperne di più: [Cronologia salvata](chapter:view-and-workplane#cronologia-
 
 ### Che cosa faccio quando lo spazio di archiviazione del browser è pieno?
 
-Non chiudere e non ricaricare la scheda: le tue ultime modifiche sono solo lì. Metti prima al sicuro una copia con l’esportazione in .lyl. Poi libera spazio: elimina passaggi nella vista cronologia, rimuovi i progetti che non ti servono più, oppure fanne il backup ed eliminali.
+Non chiudere e non ricaricare la scheda: le tue ultime modifiche sono solo lì. Metti prima al sicuro una copia con l’esportazione in .lyl. L'avviso rosso nell'editor ha per questo il pulsante {{ui:notice.designNotSavedSaveCopy}}: scarica il progetto così com'è ora, senza la cronologia, e funziona anche quando lo spazio è pieno. Poi libera spazio: elimina passaggi nella vista cronologia, rimuovi i progetti che non ti servono più, oppure fanne il backup ed eliminali.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -368,9 +374,15 @@ Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#riveder
 
 ### Come metto un foro al centro di un triangolo?
 
-{{ui:editor.tool.align}} centra in base al riquadro che racchiude una forma. In un triangolo, il centro di quel riquadro non è il punto alla stessa distanza dai tre vertici, dove va un albero o una vite. Per un {{ui:shape.polygon}} con tre lati uguali: centra il foro con {{ui:editor.tool.align}} da sinistra a destra e da davanti a dietro, poi spostalo di {{ui:prop.length}} diviso 6 verso il lato piatto che corre lungo {{ui:prop.width}}. Fallo prima di ruotare il triangolo. I tre lati sono uguali quando {{ui:prop.length}} è {{ui:prop.width}} per 0,866: con una larghezza di 30 mm la lunghezza è 25,98 mm e il foro si sposta di 4,33 mm.
+{{ui:editor.tool.align}} centra già un {{ui:shape.polygon}} a tre lati sul suo centro geometrico naturale, cioè il punto alla stessa distanza dai tre vertici dove va un albero o una vite. Centra il foro con {{ui:editor.tool.align}} da sinistra a destra e da davanti a dietro, e si troverà esattamente al centro senza bisogno di alcuno spostamento aggiuntivo. I tre lati di un {{ui:shape.polygon}} sono uguali quando {{ui:prop.length}} è {{ui:prop.width}} per 0,866: con una larghezza di 30 mm la lunghezza è 25,98 mm.
 
 Per saperne di più: [Inserire e modificare le forme](chapter:shapes#aggiungere-una-forma)
+
+### Perché le linee del mio schizzo sono sottili e tratteggiate, e perché non ne nasce un corpo?
+
+{{ui:sketch.construction}} è attivo nel gruppo {{ui:sketch.group.draw}}: le nuove linee sono allora linee di costruzione, disegnate sottili e tratteggiate, che non fanno mai parte del corpo. Disattivalo con il suo pulsante o con [[6]] (mentre non stai disegnando una linea). Una linea già disegnata torna normale se ci fai clic e scegli {{ui:sketch.makeSolid}}; per più linee, prima racchiudile in un riquadro con {{ui:sketch.select}}. Poi chiudi il contorno e fai clic su {{ui:sketch.finishSketch}}.
+
+Per saperne di più: [Linee di costruzione](chapter:sketches#linee-di-costruzione)
 
 ### Quanto è alto un corpo ricavato da uno schizzo, e come lo cambio?
 
@@ -420,6 +432,18 @@ L’avvolgimento trasforma il testo in una mesh: le sue impostazioni di testo sc
 
 Per saperne di più: [Avvolgere una forma attorno a un cilindro](chapter:shapes#avvolgere-una-forma-attorno-a-un-cilindro)
 
+### Non trovo più una parte. Dov’è?
+
+Probabilmente si trova molto lontano dal piano. Apri l’elenco degli oggetti ({{ui:editor.tool.showOutliner}} o [[Ctrl]]+[[Shift]]+[[O]]), fai clic sulla parte e premi [[F]]: la vista la raggiunge, per quanto sia lontana. Per riportarla sul piano, scrivi 0 in {{ui:prop.positionX}} e {{ui:prop.positionY}} sotto {{ui:inspector.position}} nelle sue impostazioni. Se l’occhio accanto al nome è barrato, la parte è solo nascosta; un clic sull’occhio la mostra di nuovo.
+
+Per saperne di più: [L’elenco degli oggetti](chapter:select-and-arrange#the-object-list)
+
+### Come si inserisce un'unità o una percentuale in un campo di misura?
+
+Ogni campo di lunghezza accetta un'unità dopo il numero (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) e la converte nell'unità del campo, comprese le frazioni di pollice (`1 5/8 in`), più unità (`1 ft 2 in`) e le somme (`1 in + 3 mm`). Una percentuale si applica al valore attuale: `50%` lo dimezza, `110%` aggiunge un decimo e anche `(40+10)%` funziona. Una somma con il segno percentuale come `10+10%` viene ignorata perché potrebbe significare 10,1 oppure 11: scrivi `110%` o `10*1.1`.
+
+Per saperne di più: [Forme](chapter:shapes#le-impostazioni-della-forma)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?
@@ -446,7 +470,7 @@ Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più co
 Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
 Importi il 3MF in un progetto di Bambu Studio già aperto? Allora Bambu Studio tiene i filamenti del progetto e dipinge le facce dipinte con i numeri del file: un rosa che nel file è il filamento 2 arriva sul filamento 2 del progetto. Nella finestra di esportazione scegli quindi per ogni colore il numero del filamento su cui si trova nella tua stampante. Il progetto conserva questi numeri; un numero che nessun colore prende diventa un filamento non usato nel file, e {{ui:export.colors.renumber}} rimette i colori nel loro ordine.
 
-Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Shift+M]]) ed esporta di nuovo in 3MF.
+Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Shift+M]]) ed esporta di nuovo in 3MF. Se ci sono strati piatti di colore uno sopra l'altro, meglio lasciarli come corpi separati o come insieme: in un gruppo il colore può penetrare, nello slicer, negli strati sottostanti.
 
 Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-colori)
 

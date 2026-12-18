@@ -44,6 +44,8 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
 
 属性面板中的 {{ui:inspector.position}} 卡片显示选中实体的位置，也可以直接输入：{{ui:prop.positionX}} 和 {{ui:prop.positionY}} 是实体包围盒中心在平台上的位置，正负号与工作平面上显示的距离一致，{{ui:prop.positionZ}} 是其底面的高度。X 向右计数，Y 向后，Z 向上，遵循与 Tinkercad 和 CAD 程序相同的右手定则；平台上的坐标轴箭头显示方向。数值使用你设定的单位，滑块的可调范围与拖动时一样。 在卡片顶部的 {{ui:inspector.positionFrom}} 中可切换到 {{ui:inspector.positionEdge}}：这时 X 和 Y 显示实体的左边缘和前边缘，方便把边缘精确放在某个尺寸上。该设置会一直保持，直到你切换回 {{ui:inspector.positionCentre}}。选择 {{ui:inspector.positionPivot}} 时，X、Y 和 Z 显示物体绕其转动的点，即它的轴心（没有轴心时为中心），输入数字会移动物体，使轴心到达该位置。
 
+{{ui:inspector.position}}和{{ui:inspector.rotation}}中每个名称前的小圆点显示其轴的颜色，与箭头一致：X 为红色，Y 为绿色，Z 为蓝色。
+
 ## 把零件停在平台旁
 
 你可以把形状拖过平台边缘并留在那里，大约超出每边一个平台宽度，以便留待后用。方向键可把它移到任意远。停放的零件仍属于设计，会和其他内容一起导出。若要排除它，请隐藏它，或仅导出选中项。如果已选择打印机，当有内容位于其平台之外时，layerling 会在导出时发出警告。
@@ -139,7 +141,7 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
 - **{{ui:array.fit}}：** 用于沿一块板排一排孔，例如钥匙挂板或衣帽架。把第一件放在实体上或里面，选择{{ui:array.fit.x}}或{{ui:array.fit.y}}，再设置{{ui:array.fitGap}}：原件会从较近的一端向内移动这么多（从边缘到这一件的侧面），最后一件副本到另一端也保持相同的间隙。间距随后跟随{{ui:array.count}}：五个孔也好九个也好，总能均匀地铺满整块板。
 - **{{ui:array.mode.grid}}：** 用于冲孔板上的孔或一片相同的零件。{{ui:array.columns}} 和 {{ui:array.spacingX}} 让各列并排，{{ui:array.rows}} 和 {{ui:array.spacingY}} 让各行从前往后排。只有一列或一行时就是一条直线。网格最多 100 件；超过时行数会被削减，窗口会提示。
 - **{{ui:array.layers}}：** 网格和圆可以按层上下重复，用来做格架或一叠圆环。{{ui:array.layers}} 设定层数（含第一层），{{ui:array.layerSpacing}} 是层与层之间的高度；负的间距向下堆叠。所有层加起来最多 100 件，超出时层数会被削减。
-- **{{ui:array.mode.circle}}：** 选择会围绕一个中心分布。副本数量在 {{ui:array.count}} 中设置，{{ui:array.angle}} 为 360° 时是整圈。可选择副本是否随之旋转。{{ui:array.rise}} 让每个副本比前一个略微升高（螺钉或上升螺旋），{{ui:array.radiusChange}} 让它离中心更远或更近（平面螺旋）；两者结合则形成锥形螺旋。螺旋最多绕一圈：角度超过 360° 按整圈计算，副本最多 100 个。
+- **{{ui:array.mode.circle}}：** 选择会围绕一个中心分布。副本数量在 {{ui:array.count}} 中设置，{{ui:array.angle}} 为 360° 时是整圈。可选择副本是否随之旋转。{{ui:array.rise}} 让每个副本比前一个略微升高（螺钉或上升螺旋），{{ui:array.radiusChange}} 让它离中心更远或更近（平面螺旋）；两者结合则形成锥形螺旋。螺旋最多绕一圈：角度超过 360° 按整圈计算，副本最多 100 个。要做同心圆，请增大{{ui:array.rings}}：每向外一环相距{{ui:array.ringSpacing}}，环越长副本越多，使它们的间距大致相同；启用{{ui:array.ringsSameCount}}后每环数量一样。位于中心的零件单独留在那里，圆环围绕它生成。同一层的所有圆环合计最多 100 件。
 
 之后这些副本仍以圆的中心作为旋转中心，分组后也一样。另一个零件就该放在那里，比如三条腿中间的一个球：副本包围盒的中点并不是圆心，因为三条腿占据的包围盒一个方向比另一个方向宽。右键单击这些副本并选择 {{ui:contextMenu.markPivot}}，你拖动的零件的中心就会吸附到那里。
 
@@ -169,6 +171,7 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
    - **{{ui:holePattern.rowSpacing}}：** 仅限矩形和槽孔：从一行到下一行的距离。这样窄而高的孔可以紧挨着并排，而各行之间保持距离。一个宽 2 mm、高 14 mm 的孔，在壁厚 2 mm 时，沿行需要 4 mm，行与行之间需要 16 mm。
    - **{{ui:holePattern.wall}}：** 同一距离的另一种说法：相邻两个孔之间留下的壁，也就是打印件中的壁厚。设定它，中心距会随之变化（矩形和槽孔的行距也一样），反之亦然。对于六边形、矩形和槽孔，layerling 测量它们边缘之间的最短距离。
    - **{{ui:holePattern.arrangement}}：** {{ui:holePattern.arrangement.grid}} 将孔排成行与列。{{ui:holePattern.arrangement.staggered}} 将每隔一行错开半个间距，并让行更靠近，使每个孔到相邻孔的距离相同——用于六边形时便形成蜂窝。
+   - **{{ui:holePattern.perRow}}**和**{{ui:holePattern.rowCount}}**用于在平面上以{{ui:holePattern.arrangement.grid}}或{{ui:holePattern.arrangement.staggered}}排列时指定数量：0 表示能放多少放多少。交错排列时每隔一行少一个孔，因此 10 和 5 得到 10、9、10、9、10，共 48 个孔。孔以中部为中心排列，不会被边缘切掉；放不下全部时面板会提示。行沿面的较长边排列。
    - **{{ui:holePattern.arrangement.perimeter}}：** 改为沿面的外边缘放一圈孔，向内缩进 {{ui:holePattern.margin}}——比如盖子或板子四周的螺钉孔。{{ui:holePattern.perimeterBy}} {{ui:holePattern.perimeterBy.spacing}} 大致保持间距，{{ui:holePattern.perimeterBy.count}} 则设定 {{ui:holePattern.perimeterCount}}；两种方式都会把间距调匀，让这一圈无缝闭合。{{ui:holePattern.perimeterCorners}}（默认开启）在每个角放一个孔，并把角之间的每条边均匀分配。在圆形面上，或取消勾选时，孔从顶部开始均匀绕一圈，{{ui:holePattern.perimeterStart}} 可沿边缘移动整圈孔。
    - **{{ui:holePattern.arrangement.random}}：** 在面或圆形侧壁上随机散布孔，数量由 {{ui:holePattern.perimeterCount}} 决定。此时 {{ui:holePattern.spacing}} 是任意两个孔之间的最小距离，在侧壁上按绕行较短的一侧测量。需要时会把它调大，因此无论孔如何旋转，在面上都不会彼此重叠。{{ui:holePattern.randomSeed}} 决定孔的位置：相同的数字加上相同的设置会再次得到相同的孔，旁边的骰子（{{ui:holePattern.randomSeedNew}}）则另选一个。如果放不下这么多孔，就会少生成一些，窗口会显示实际数量。
    - **{{ui:holePattern.centerHole}}：** 用于 {{ui:holePattern.arrangement.perimeter}} 和 {{ui:holePattern.mode.mounting}} 选项卡（不适用于 19 英寸机架）。勾选后，在面的中间再加一个与其他孔相同的孔——比如花盆底部的排水孔。它不计入孔数。对于普通的圆孔、方孔、六边形孔和水滴形孔，可以用 {{ui:holePattern.centerHoleOwnSize}} 单独设定 {{ui:holePattern.centerHoleSize}}。如果面的中间是空的，或者这个孔会离其他孔太近，就不会生成，并有一行提示说明。

@@ -130,6 +130,12 @@ Ylä-näkymä kääntää katselusuunnan aina niin, että tulostusalustan etureu
 
 Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view)
 
+### Mitat tai kahvat peittävät pienen osani. Miten piilotan ne?
+
+[[Q]] piilottaa mitat ja [[Shift+Q]] valinnan ympärillä olevat kahvat; sama näppäin tuo ne takaisin. Nuolinäppäimet ja vetäminen toimivat edelleen, ja [[V]]-näppäintä pitämällä näet hetken kaiken. Jos haluat piilottaa enemmän, kuten ruudukon tai apuviivat, käytä näkymäpalkin valintaa {{ui:detail.title}}.
+
+Lisätietoja: [Yksityiskohtaisuus](chapter:view-and-workplane#yksityiskohtaisuus)
+
 ## Tekoäly
 
 ### Mikä on helpoin tapa ottaa tekoäly käyttöön?
@@ -190,7 +196,7 @@ Lisätietoja: [Tallennettu historia](chapter:view-and-workplane#saved-history)
 
 ### Mitä teen, kun selaimen tallennustila on täynnä?
 
-Älä sulje äläkä lataa välilehteä uudelleen: uusimmat muutoksesi ovat vain siellä. Ota ensin kopio viemällä suunnitelma .lyl-tiedostona. Vapauta sitten tilaa: poista vaiheita historianäkymässä, poista tarpeettomat suunnitelmat tai varmuuskopioi ja poista ne.
+Älä sulje äläkä lataa välilehteä uudelleen: uusimmat muutoksesi ovat vain siellä. Ota ensin kopio viemällä suunnitelma .lyl-tiedostona. Editorin punaisessa ilmoituksessa on tätä varten painike {{ui:notice.designNotSavedSaveCopy}}: se lataa suunnitelman sellaisena kuin se on nyt, ilman historiaa, ja se toimii myös, kun tallennustila on täynnä. Vapauta sitten tilaa: poista vaiheita historianäkymässä, poista tarpeettomat suunnitelmat tai varmuuskopioi ja poista ne.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -368,9 +374,15 @@ Lisätietoja: [Palaaminen taaksepäin: historianäkymä](chapter:select-and-arra
 
 ### Miten sijoitan reiän kolmion keskelle?
 
-Työkalu {{ui:editor.tool.align}} keskittää muodon sitä ympäröivän suorakulmaisen laatikon mukaan. Kolmiossa tuon laatikon keskipiste ei ole sama piste, joka on yhtä kaukana kaikista kolmesta kärjestä ja johon akseli tai ruuvi kuuluu. Kun muoto {{ui:shape.polygon}} on kolmesivuinen ja kaikki sen sivut ovat yhtä pitkät, keskitä reikä työkalulla {{ui:editor.tool.align}} ensin vasemmalta oikealle ja edestä taakse, ja siirrä sitä sitten mitta {{ui:prop.length}} jaettuna kuudella kohti suoraa sivua, joka kulkee mitan {{ui:prop.width}} suunnassa. Tee tämä ennen kuin käännät kolmiota. Kaikki kolme sivua ovat yhtä pitkiä, kun {{ui:prop.length}} on {{ui:prop.width}} kerrottuna luvulla 0,866: kun leveys on 30 mm, pituus on 25,98 mm ja reikä siirtyy 4,33 mm.
+Työkalu {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon jo valmiiksi sen luonnolliseen geometriseen keskipisteeseen – pisteeseen, joka on yhtä kaukana kaikista kolmesta kärjestä ja johon akseli tai ruuvi kuuluu. Keskitä reikä työkalulla {{ui:editor.tool.align}} vasemmalta oikealle ja edestä taakse, niin se osuu suoraan keskelle ilman lisäsiirtoa. Muodon {{ui:shape.polygon}} kaikki kolme sivua ovat yhtä pitkiä, kun {{ui:prop.length}} on {{ui:prop.width}} kerrottuna luvulla 0,866: kun leveys on 30 mm, pituus on 25,98 mm.
 
 Lisätietoja: [Muotojen asettaminen ja säätäminen](chapter:shapes#adding-a-shape)
+
+### Miksi luonnoksen viivat ovat ohuita katkoviivoja, eikä niistä synny kappaletta?
+
+{{ui:sketch.construction}} on päällä ryhmässä {{ui:sketch.group.draw}}: uudet viivat ovat silloin apuviivoja, jotka piirretään ohuina katkoviivoina eivätkä koskaan kuulu kappaleeseen. Kytke se pois sen painikkeella tai näppäimellä [[6]] (kun viivaa ei olla piirtämässä). Jo piirretty viiva muuttuu tavalliseksi, kun napsautat sitä ja valitset {{ui:sketch.makeSolid}}; useaa viivaa varten vedä ensin kehys niiden ympärille työkalulla {{ui:sketch.select}}. Sulje sitten ääriviiva ja napsauta {{ui:sketch.finishSketch}}.
+
+Lisätietoja: [Apuviivat](chapter:sketches#construction-lines)
 
 ### Kuinka korkea luonnoksesta tehty kappale on, ja miten muutan sitä?
 
@@ -420,6 +432,18 @@ Kiertäminen leipoo tekstin verkoksi, joten sen tekstiasetukset häviävät eik�
 
 Lisätietoja: [Kiertäminen sylinterin ympärille](chapter:shapes#kiertaeminen-sylinterin-ympaerille)
 
+### En löydä enää yhtä osaa. Missä se on?
+
+Se on luultavasti kaukana alustan vieressä. Avaa kohdeluettelo ({{ui:editor.tool.showOutliner}} tai [[Ctrl]]+[[Shift]]+[[O]]), napsauta osaa ja paina [[F]]: näkymä siirtyy sen luo, olipa se kuinka kaukana tahansa. Palauta osa alustalle kirjoittamalla sen asetuksissa kohdassa {{ui:inspector.position}} kenttiin {{ui:prop.positionX}} ja {{ui:prop.positionY}} arvo 0. Jos nimen vieressä oleva silmä on yliviivattu, osa on vain piilotettu; silmän napsautus tuo sen taas näkyviin.
+
+Lisätietoja: [Kohdeluettelo](chapter:select-and-arrange#the-object-list)
+
+### Miten kirjoitan yksikön tai prosentin mittakenttään?
+
+Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in` tai `"`, `ft` tai `'`, `stud`) ja muuntaa sen kentän yksikköön – myös tuumamurtoluvut (`1 5/8 in`), useat yksiköt (`1 ft 2 in`) ja laskutoimitukset (`1 in + 3 mm`). Prosenttiluku lasketaan nykyisestä arvosta: `50%` puolittaa sen, `110%` lisää kymmenyksen ja `(40+10)%` toimii myös. Summa, jossa on prosenttimerkki (kuten `10+10%`), jätetään lukematta, koska se voi tarkoittaa 10,1 tai 11 – kirjoita sen sijaan `110%` tai `10*1.1`.
+
+Lisätietoja: [Muodot](chapter:shapes#muodon-asetukset)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?
@@ -446,7 +470,7 @@ Vie 3MF-muodossa. Jokainen kappale säilyttää värinsä, ja usealla värillä 
 Mitkä tahansa kaksi muuta väriä voit yhdistää kohdassa {{ui:export.colors.combine}}, jossa valitset poistuvan värin ja värin, joksi se muuttuu. Samalla pääset eroon myös melkein kokonaan päällemaalatusta väristä, jonka viimeiset pilkut muodostivat yhä oman filamentin.
 Tuotko 3MF:n Bambu Studion projektiin, joka on jo auki? Silloin Bambu Studio pitää projektin filamentit ja maalaa maalatut pinnat tiedoston numeroilla: pinkki, joka on tiedostossa filamentti 2, tulee projektin filamentille 2. Valitse siksi vientiikkunassa jokaiselle värille sen filamentin numero, jolla väri on tulostimessasi. Malli muistaa numerot; numero, jota millään värillä ei ole, on tiedostossa käyttämätön filamentti, ja {{ui:export.colors.renumber}} palauttaa värit järjestykseensä.
 
-Jos viipalointiohjelmasi, kuten Creality Print, ei ota erillisten kappaleiden värejä suoraan mukaan, valitse kaikki osat, napsauta työkalua {{ui:editor.tool.group}}, kytke asetus {{ui:inspector.multicolor}} päälle ([[Shift+M]]) ja vie 3MF uudelleen.
+Jos viipalointiohjelmasi, kuten Creality Print, ei ota erillisten kappaleiden värejä suoraan mukaan, valitse kaikki osat, napsauta työkalua {{ui:editor.tool.group}}, kytke asetus {{ui:inspector.multicolor}} päälle ([[Shift+M]]) ja vie 3MF uudelleen. Jos litteät värikerrokset ovat päällekkäin, pidä ne mieluummin erillisinä kappaleina tai nippuna: ryhmässä väri voi viipalointiohjelmassa valua alla oleviin kerroksiin.
 
 Lisätietoja: [Maalaaminen usealla värillä](chapter:shapes#painting-in-several-colours)
 

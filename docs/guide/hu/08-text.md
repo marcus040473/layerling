@@ -1,6 +1,6 @@
 ---
 title: Szöveg és íves feliratok
-summary: Kiemelt vagy bemélyített felirat hét betűtípusban vagy egy saját betűtípussal, ha kell, körív mentén, például egy érmén, fedélen vagy gyűrűn.
+summary: Kiemelt vagy bemélyített felirat hét betűtípusban vagy egy saját betűtípussal, ha kell, saját görbe vagy körív mentén, például egy érmén, fedélen vagy gyűrűn.
 ---
 
 ## Szöveg hozzáadása
@@ -195,12 +195,11 @@ A felirat ne egyenesen fusson, hanem kövesse egy érme, egy fedél vagy egy gy�
 
 ![A szöveg egy kört követ. Minden betű egy közös vonalon áll.](shot:curved-text)
 
-Amint bekapcsolod, a szöveg a kör mentén fut. Minden betű ugyanazon az alapvonalon áll, olyan egyenletesen, mint normál szövegnél. Hat beállítás van:
+Amint bekapcsolod, a szöveg a kör mentén fut. Minden betű ugyanazon az alapvonalon áll, olyan egyenletesen, mint normál szövegnél. Öt beállítás van:
 
 - **{{ui:prop.textRadius}}** (5–500 mm): Annak a körnek a sugara, amelyen a betűk alapvonala fut. A betűk a helyükön maradnak, csak a hajlításuk változik.
 - **{{ui:prop.textLetterWidth}}** (25–400 %): Milyen szélesre rajzolódik minden betű, a saját szélessége százalékában. 100 alatt keskenyebbek a betűk, fölötte szélesebbek; a magasságuk marad, és az általuk elfoglalt ív velük együtt nő vagy csökken. Például magas, keskeny felirathoz egy érmén. Egyenes szövegnél ezt a {{ui:prop.textStretch}} végzi a kerettel.
 - **{{ui:prop.textFullCircle}}:** Bezárja a kört: a betűk egyenletesen oszlanak el a teljes körön, így az utolsó és az első betű közötti hézag ugyanakkora, mint a többi között. Például dátumgyűrűhöz („1 2 3 … 31”), számlaphoz vagy skálához. Ha a szövegben vannak szóközök, a találkozásnál is szóköz áll. A találkozás a szöveg közepével szemben van; a szöveg elforgatásával áthelyezheted. A betűk megtartják a méretüket, csak a körhöz túl hosszú szöveg lesz kisebb. E beállítás nélkül a szöveg a kör legfeljebb 84 %-át foglalja el. {{ui:prop.textVertical}} esetén nem érhető el.
-- **{{ui:nameTag.letterSize}}:** Milyen magasak a betűk. Már nem függ az alakzat szélességétől.
 - **{{ui:prop.textInward}}:** A szöveget a kör tetejéről az aljára viszi. A betűk ilyenkor a fejükkel a középpont felé mutatnak.
 - **{{ui:prop.textFlipped}}:** Csak a betűket fordítja meg, hogy a másik oldalról olvashasd őket. A szöveg a helyén marad a körön.
 
@@ -209,3 +208,15 @@ Amíg a szöveg ki van jelölve, egy vékony kék kör mutatja azt a kört, amel
 **A keret a betűk köré illeszkedik.** Mérete és közepe a felirat mérete és közepe, így a méretek, a fogantyúk, az igazítás és a nyomtató építési terének ellenőrzése arra vonatkozik, ami kinyomtatódik. A körét bezáró szöveg ({{ui:prop.textFullCircle}}) a kör középpontját tartja meg közepeként: hengerrel vagy gyűrűvel középre igazítva koncentrikusan ül rajta. Ha egy fogantyút húz, a sugár és a betűméret együtt nő, így a felirat nem torzul. A korábban mentett tervek ívelt szövege ezzel a kerettel nyílik meg; a betűk ott maradnak, ahol voltak. Bármely más ívelt szöveg a beállításaiban lévő {{ui:inspector.textCentreOnCircle}} gombbal fut körbe egy korongot vagy gyűrűt: tegye a szöveget a testre, kattintson, és a szöveg úgy mozdul el, hogy a köre arra a testre legyen középre igazítva.
 
 > **Tipp:** A kör tetején a betűk az alapvonalon kívül állnak; az {{ui:prop.textInward}} beállítással belül, a fejükkel a középpont felé. Hogy a felirat ráférjen egy korongra, a sugár és a betűméret összege legyen kisebb a korong sugaránál.
+
+## Szöveg saját görbén
+
+A felirat kör helyett egy hullámot vagy egy alkatrész körvonalát kövesse? Kapcsold be a szöveg beállításaiban: {{ui:prop.textPath}}. A szöveg először egy enyhe hullámot követ. Kattints erre: {{ui:inspector.editTextPath}}, vagy kattints duplán a szövegre, és a vonal megnyílik a vázlatnézetben, körülötte a többi testtel. Rajzold meg tetszés szerint egyenesekből, ívekből vagy görbékből, majd fejezd be a vázlatot.
+
+- Egyetlen vonalnak kell lennie, nyitottnak vagy zártnak.
+- A szöveg a vonal közepén áll, és balról jobbra olvasható. Zárt vonalon kívül fut az óramutató járásával megegyezően, a közepe felül van.
+- **{{ui:prop.textPathUpright}}:** A betűk állva maradnak, nem dőlnek a vonallal.
+- **{{ui:prop.textPathOtherSide}}:** A szöveget a vonal másik oldalára teszi; ekkor az ellenkező irányba fut.
+- A vonalhoz túl hosszú szöveg kisebb betűket kap. Szűk kanyarokban a betűk összeérhetnek vagy átfedhetik egymást; tágabb kanyar vagy nagyobb {{ui:prop.textSpacing}} segít.
+
+A vonal a helyén marad, ha a szavakat vagy a betűméretet módosítod. Csak addig látszik, amíg a szöveg ki van jelölve, és soha nem része a modellnek.

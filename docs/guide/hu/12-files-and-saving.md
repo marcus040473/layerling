@@ -44,6 +44,7 @@ Több tucat tervnél egyetlen lista már nem elég. A kezdőlapon a {{ui:shared.
 - **Kép egy mappához:** kezdd a nevét egy emojival, például `💡 Ötletek`. A mappa ekkor a mappaikon helyett nagyban mutatja az emojit, a többit pedig névként. Mivel az emoji a név része, mindenhová megy a mappával; a módosításhoz vagy eltávolításhoz nevezd át a mappát. A szerveren lévő mappáknál is működik.
 - **Keresés** minden mappában keres, a nevekben és a leírásokban is: az olyan szavak, mint a `poháralátét, italok` egy leírásban címkeként működnek, így a „poháralátét” megtalálja a tervet. Egy megtalált terv megmutatja a mappáját, és rákattintva megnyílik a mappa. A keresőmező végén lévő X, vagy az [[Esc]] a mezőben, újra kiüríti.
 - **A kártyák sorrendjét** a keresés mellett választod ki: a {{ui:dashboard.sortRecent}} előre teszi a legutóbb használt terveket, így egy megnyitott terv feljebb kerül; a {{ui:dashboard.sortCreated}} abban a sorrendben tartja őket, ahogyan létrehoztad őket, legújabbal kezdve, akárhányszor nyitod meg őket; a {{ui:dashboard.sortName}} betűrendbe rakja őket. A böngésző megjegyzi a választást. A kiszolgálón lévő terveknek nincs létrehozási dátumuk, ott a {{ui:dashboard.sortCreated}} az utolsó módosítás szerint megy.
+- **{{ui:favorites.title}}:** Egy terv menüjében (⋮) válassza a {{ui:favorites.add}} lehetőséget, hogy a folyamatban lévő tervek a kezdőlap mappái fölött is megjelenjenek anélkül, hogy kimozdítaná őket a mappájukból. A kedvencek böngészőnként tárolódnak, nem a szerveren.
 
 A {{ui:dashboard.backupAll}} megőrzi a mappákat: a tervek a biztonsági mentés fájljában a mappáikban ülnek, és a mentés visszaállítása oda teszi vissza őket. Ennek a böngészőnek a mappái külön vannak a szerveren lévő mappáktól. A kártyaképek is bekerülnek a fájlba, így a visszaállítás után azonnal visszatérnek.
 
@@ -119,6 +120,8 @@ A **3MF** ugyanígy működik: az első export megkérdezi, hova mentsen, a terv
 
 A 3MF egy kis, négyzet alakú képet is tartalmaz a tervről előnézetként, amelyet az abba a fájlba kerülő alakzatokból készít (lemezenként egy fájlnál az adott lemezből). Ha a képet nem lehet elkészíteni, a fájl kép nélkül jön létre.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Egy csoportosítatlan lyuk exportáláskor minden olyan testből kivágódik, amelyet elér, ahogy a nézet is mutatja. Így nem kell minden exportálás előtt csoportosítani. Kijelölésnél csak a kijelölt lyukak számítanak. Egy lyuk önmagában nem exportálható; a layerling ezt jelzi.
 
 A STEP csak pontos CAD-testeket visz. Egy importált háló a fájlhoz pontossá válik, ahogy a {{ui:editor.tool.makeExact}} teszi (lásd lent: „Importált háló pontossá tétele”), ezért az exportálás akár egy percig is tarthat; a főként szabad formájú háló, például egy figura, kimarad, ahogy minden más is, ami nem írható ki pontosan. Az exportálás utáni üzenet megnevezi ezeket a testeket, és megmondja, miért. A nyomtatóhoz STL-t vagy 3MF-et használj, ezek mindent visznek. Egy csoport egyetlen testként kerül a fájlba ott, ahol a részei összeérnek, ahogy látod; bekapcsolt {{ui:inspector.multicolor}} mellett minden rész külön test marad a saját színében.
@@ -149,8 +152,6 @@ A vetítés a WC3D Cadverix-3D programjának rajzkészítő munkáján alapul.
 
 ### Mennyi filament kell hozzá?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 STL-nél, 3MF-nél, OBJ-nél és STEP-nél az {{ui:export.estimateTitle}} doboz az exportált dolog térfogatát, tömegét és 1,75 mm-es filamentben mért hosszát mutatja. Úgy számol, mint a fájl: csak a látható testeket, a lyukak levonásával, az átfedéseket csak egyszer. Jobbra kiválasztod a filamentet – PLA, PETG, ABS, ASA, TPU vagy PA (nejlon) –, és a tömeg a sűrűségét követi. A térfogat a test sajátja. A tömeg és a filament falakkal és kitöltéssel nyomtatott alkatrészre vonatkozó durva becslés: a címsor alatt állítod be a {{ui:export.estimateInfillLabel}} (kezdetben 15%) és a {{ui:export.estimateWallsLabel}} (2) értékét, a doboz pedig megmondja, mivel számolt, és mennyi lenne ugyanennek az alkatrésznek a tömege tömören. A valódi számot a szeletelőd beállításai döntik el, ezért vedd tájékoztatónak: tervek összehasonlítására és arra jó, hogy kitart-e a tekercs. 100%-os kitöltésnél a doboz tömörnek veszi az alkatrészt, ez a felső határ. A doboz akkor számolja ki a számait, amikor megnyomod a(z) {{ui:export.estimateCalculate}} gombot, így az exportablak egy finoman átrajzolt modellnél is azonnal megnyílik.
 
 ### Küldés szeletelőbe
@@ -173,11 +174,11 @@ Az {{ui:editor.import}} gombbal vagy a [[Ctrl]]+[[I]] billentyűvel hozol be ide
 
   Ha üresen hagyod a mezőt, az a rajz, amely milliméterben, centiméterben, hüvelykben vagy pontban adja meg az oldalméretét (`width="14.9906mm"`, ahogy a CorelDRAW, az Illustrator és az Inkscape exportjai teszik), pontosan ekkora méretben érkezik; az ilyen méret nélküli rajzban egy egység egy milliméternek számít.
 
-  Két pipa a mező alatt (#2121-es beszélgetés): a {{ui:import.svgSizeAsHeight}} bekapcsolásával a szám a rajz magassága a saját lapján a szélessége helyett, a {{ui:import.svgSizeKeep}} pedig a mezőben hagyja a számot, így minden további rajz ugyanakkora méretben érkezik, a layerling következő megnyitásakor is.
+  Két pipa a mező alatt: a {{ui:import.svgSizeAsHeight}} bekapcsolásával a szám a rajz magassága a saját lapján a szélessége helyett, a {{ui:import.svgSizeKeep}} pedig a mezőben hagyja a számot, így minden további rajz ugyanakkora méretben érkezik, a layerling következő megnyitásakor is.
   Az olyan PNG vagy JPG, amely szkennelési felbontást hordoz (a lapolvasó például 300 dpi-t ír), üres mező esetén olyan széles lesz, mint papíron; a felbontás nélküli vagy 72 vagy 96 dpi-s kép a korábbi módon 50 mm széles lesz.
 - **Tinkercadből:** A Tinkercad STL- vagy OBJ-exportja geometriaként jön be, mint bármely háló; az OBJ megtartja a színeket. A valódi formák a közösség ingyenes eszközével jönnek át: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) taylormadearmytól, egy könyvjelző, amely a böngésződben egy Tinkercad-tervet `.lyl` fájllá alakít, amelyet itt a {{ui:import.openProject}} paranccsal nyitsz meg. A hivatkozást az importálás ablakából is megnyithatod a {{ui:import.fromTinkercad}} gombbal. Nem része a layerlingnek, nem teszteltük és semmilyen felelősséget nem vállalunk érte; a készítője Windowson, Chrome-mal tesztelte.
 
-Egy **újabb layerlinggel** mentett terv olyasmit tartalmazhat, amit a te verziód még nem ismer, például egy új alakzatot, egy új beállítást vagy saját betűtípusokat. Ha a layerling emiatt nem tudja megnyitni, az üzenet mindkét verziót megnevezi. Ha megnyílik, az értesítés jelzi, hogy az újabb dolgok itt másképp nézhetnek ki. Mindkét esetben az oldal újratöltése segít: a layerling.com mindig a legújabb verziót adja. A telepített alkalmazás a következő indításkor veszi át; a saját szervereden te telepíted a frissítést.
+Egy **újabb layerlinggel** mentett terv olyasmit tartalmazhat, amit a te verziód még nem ismer, például egy új alakzatot, egy új beállítást vagy saját betűtípusokat. Ha a layerling emiatt nem tudja megnyitni, az üzenet mindkét verziót megnevezi. Ha megnyílik, egy ablak figyelmeztet, és addig marad, amíg be nem zárod: az újabb dolgok hiányozhatnak vagy másképp nézhetnek ki, és ha a régebbi verzióval mentesz, végleg elveszhetnek, az eredeti fájlból is, ha felülírod. Mindkét esetben az oldal újratöltése segít: a layerling.com mindig a legújabb verziót adja. A telepített alkalmazás a következő indításkor veszi át; a saját szervereden te telepíted a frissítést.
 
 A mintaképeket vázlatmódban adod hozzá, lásd a [Vázlatok](chapter:sketches) fejezetet.
 

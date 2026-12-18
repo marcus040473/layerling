@@ -1,5 +1,12 @@
+import { colorWithoutName } from "@/lib/cssColorNames";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+export type {
+  LayerlingMcpSketchCircleInput,
+  LayerlingMcpSketchPointInput,
+  LayerlingMcpSketchProfileInput,
+  LayerlingMcpSketchSegmentInput,
+} from "@/lib/mcpSketchProfile";
 
 export const LAYERLING_MCP_ROUTE = "/api/layerling-mcp";
 export const LAYERLING_MCP_STALE_MS = 15_000;
@@ -79,6 +86,8 @@ export type LayerlingMcpShapeSummary = {
   textKerning?: boolean;
   textLetterWidth?: number;
   textFullCircle?: boolean;
+  /** The curve of its own a text runs along (Discussion #1853); null on a circle or straight. */
+  textPath?: WorkplaneShape["textPath"] | null;
   textEdge?: WorkplaneShape["textEdge"] | null;
   textKeyring?: WorkplaneShape["textKeyring"];
   textKeyring2?: WorkplaneShape["textKeyring2"];
@@ -343,6 +352,37 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
   const unknownId = ids.find((entry) => !known.has(entry));
   if (unknownId !== undefined) throw new Error(`No object with the id ${unknownId}`);
   return ids;
+}
+
+/** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge or the curve off. */
+const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath"]);
+
+/**
+ * The parameters of create_shape and update_object without those sent as null: some assistants send null for every field
+ * they do not use, and a width of null counted as given, so the body kept its old size beside its new teeth.
+ * A colour given by its name ("red") becomes its "#rrggbb" in every action.
+ */
+export function mcpShapeParams(action: string, given: Record<string, unknown>): Record<string, unknown> {
+  const color = typeof given.color === "string" ? colorWithoutName(given.color) : given.color;
+  const params = color === given.color ? given : { ...given, color };
+  if (action !== "create_shape" && action !== "update_object") return params;
+  const entries = Object.entries(params);
+  const kept = entries.filter(([key, value]) => value !== null || MCP_NULL_FIELDS.has(key));
+  return kept.length === entries.length ? params : Object.fromEntries(kept);
+}
+
+/**
+ * Refuses non-finite or non-numeric values (such as numbers passed as text, NaN, Infinity) for numeric MCP fields
+ * instead of silently falling back to defaults or leaving an object unchanged. Null counts as left out, as some
+ * assistants send it for every field they do not use.
+ */
+export function mcpCheckFiniteNumbers(params: Record<string, unknown>, keys: readonly string[]) {
+  for (const key of keys) {
+    const value = params[key];
+    if (value !== undefined && value !== null && (typeof value !== "number" || !Number.isFinite(value))) {
+      throw new Error(`${key} must be a finite number`);
+    }
+  }
 }
 
 /**

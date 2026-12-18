@@ -7,7 +7,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ## 新增形狀
 
-形狀庫是一份分成若干部分的清單，從 {{ui:library.section.basic}} 到 {{ui:library.section.architecture}}，每部分旁邊標有其中形狀的數量。點擊某部分的名稱會把它摺疊起來，瀏覽器會記住你摺疊了哪些；第一次時全部展開。最上方的 {{ui:library.recent}} 保存你最近放入的四個形狀。搜尋框可以依名稱與其他相關詞尋找形狀，英文與德文也可以：輸入 "USB" 會找到 {{ui:shape.port}}。輸入時只顯示有符合結果的部分；清空搜尋框後，你摺疊的部分會恢復原樣。頂部的 {{ui:myShapes.title}} 在你保存形狀之前只占一行。搜尋框下方的 {{ui:library.foldAll}} 會一次摺疊所有部分，並變成 {{ui:library.openAll}}；{{ui:library.chooseSections}} 讓你勾選形狀庫要顯示哪些部分，給那些你從不使用的部分。被隱藏的部分仍然參與搜尋，所以其中的形狀依然很容易找到；底部的一行會說明有多少部分被隱藏，並可以叫出這個選擇。
+形狀庫是一份分成若干部分的清單，從 {{ui:library.section.basic}} 到 {{ui:library.section.architecture}}，每部分旁邊標有其中形狀的數量。點擊某部分的名稱會把它摺疊起來，瀏覽器會記住你摺疊了哪些；第一次時全部展開。最上方的 {{ui:library.recent}} 保存你最近放入的四個形狀。搜尋框可以依名稱與其他相關詞尋找形狀，英文與德文也可以：輸入 "USB" 會找到 {{ui:shape.port}}。輸入時只顯示有符合結果的部分；清空搜尋框後，你摺疊的部分會恢復原樣。頂部的 {{ui:myShapes.title}} 在你保存形狀之前只占一行。搜尋框下方的 {{ui:library.foldAll}} 會一次摺疊所有部分，並變成 {{ui:library.openAll}}；{{ui:library.chooseSections}} 讓你勾選形狀庫要顯示哪些部分，給那些你從不使用的部分。被隱藏的部分仍然參與搜尋，所以其中的形狀依然很容易找到；底部的一行會說明有多少部分被隱藏，並可以叫出這個選擇。 標記為收藏的形狀也會緊接在 {{ui:library.recent}} 之後顯示在 {{ui:library.favorites}} 中；{{ui:myShapes.title}}、{{ui:library.recent}} 與 {{ui:library.favorites}} 同樣可以摺疊並在 {{ui:library.chooseSections}} 中隱藏，手動摺疊 {{ui:myShapes.title}} 時其按鈕列也會一併隱藏。
 
 點擊功能區的 {{ui:editor.addShape}}。形狀庫隨即開啟。
 
@@ -23,22 +23,24 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 - **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四邊）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面向內彎成像偽球面那樣的喇叭形，或向外鼓成圓頂；由 {{ui:prop.curvedConeTop}} 與 {{ui:prop.curvedConeBend}} 設定，並且像所有精確實體一樣可以薄殼與導圓角）、{{ui:shape.pyramid}}（三到二十四邊，因此也有三角錐）、{{ui:shape.trapezohedron}}（3 至 24 邊，擁有兩倍數量的平面鳶形面；預設 5 邊為十面骰子，設為 3 邊且高度約為寬度的 1.0607 倍時即為頂點直立的立方體）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圓頭的穹頂，高度隨離軸距離的平方下降）、{{ui:shape.head}}（沒有臉、面罩與眼洞的光滑頭部或頭盔毛坯，可用來做角色扮演頭盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 與 {{ui:prop.headTop}} 能把它從蛋形經鐘形調成筆直的管，長度隨你定，也能像任何精確實體一樣被挖空、偏移與用來切割）、{{ui:shape.torus}} 和 {{ui:shape.sector}}。
 - **{{ui:library.section.vessels}}：** 從一個輪廓過渡到另一個輪廓的 {{ui:shape.loft}}，例如從方形到圓形，{{ui:shape.tube}}，由最多十二段直管與其間的彎角組成的 {{ui:shape.bentTube}}，以及 {{ui:shape.vase}}、{{ui:vase.purposePot}} 和 {{ui:prop.vaseLamp}}。
-- **{{ui:library.section.holes}}：** 用於螺絲頭的 {{ui:shape.counterbore}} 與 {{ui:shape.countersink}}、用於水平孔的 {{ui:shape.teardrop}}，以及用於 USB、HDMI、DisplayPort 與 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你選取的實體上開出孔；它們不能拖入設計。
+- **{{ui:library.section.holes}}：** 用於螺絲頭的 {{ui:shape.counterbore}} 與 {{ui:shape.countersink}}、用於水平孔的 {{ui:shape.teardrop}}，以及用於 USB、HDMI、DisplayPort 與 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你選取的實體上開出孔；它們不能拖入設計。用{{ui:shape.keyhole}}可以把零件掛在牆上的釘子或螺絲上。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺桿、螺絲、螺帽與螺紋孔）、沉頭螺絲下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、可一體列印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可摺平的提把，一體列印）、{{ui:shape.dovetail}} 與 {{ui:shape.pipeClamp}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.enclosure}}：** 用於熱熔螺母與自攻螺絲的 {{ui:shape.screwBoss}}、附卡座的 {{ui:shape.snapFit}}、{{ui:shape.latch}}，以及 {{ui:shape.rib}} 或角撐板。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}, {{ui:shape.wormGearSet}}、{{ui:shape.hirth}} 與 {{ui:shape.pulley}}與{{ui:shape.ropePulley}}。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼）、{{ui:shape.fan}}（離心與軸流風扇，其螺絲孔和風口可以穿過牆壁），以及 {{ui:shape.vesaPlate75}}。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用於槽為 5 × 15 mm、間距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}} 和 {{ui:shape.skadisEdgeJoiner}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
-- **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧排列，以及 {{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
+- **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧或自繪曲線排列，以及 {{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是量測工具，永遠不會出現在匯出檔案中。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九種風格，用於窗戶、門、屋頂和招牌）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
 
-要得到三角形有兩種方式：三邊的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的「Roof」；{{ui:shape.wedge}} 則是直角三角形。兩者都是真正的三角柱。想挖出三角形孔，可複製該形狀、把副本縮小、標記為孔，再用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 對齊。兩者都按形狀的邊界框運作，也就是包住它的最小方框，所以切掉一半的正方形仍算作完整正方形。命令搜尋（[[Ctrl]]+[[K]]）在「triangle」下也找得到這兩種形狀，在「roof」下則找得到多邊形。楔形的屬性裡還有{{ui:prop.wedgeAngle}}，即其斜面與平台的夾角。輸入一個角度，高度會在寬度不變的情況下隨之改變，便於把面上的工作平面設成一定的傾角。
+要得到三角形有兩種方式：三邊的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的「Roof」；{{ui:shape.wedge}} 則是直角三角形。兩者都是真正的三角柱。想挖出三角形孔，可複製該形狀、把副本縮小、標記為孔，再用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 對齊。{{ui:editor.tool.align}} 會按三邊 {{ui:shape.polygon}} 自身的幾何中心而非邊界框來置中，而 {{ui:editor.tool.centerOnWorkplane}} 和 {{ui:shape.wedge}} 則使用邊界框，也就是包住形狀的最小方框，所以切掉一半的正方形仍算作完整正方形。命令搜尋（[[Ctrl]]+[[K]]）在「triangle」下也找得到這兩種形狀，在「roof」下則找得到多邊形。楔形的屬性裡還有{{ui:prop.wedgeAngle}}，即其斜面與平台的夾角。輸入一個角度，高度會在寬度不變的情況下隨之改變，便於把面上的工作平面設成一定的傾角。
 
 {{ui:shape.cove}}是用於內角的條：兩個平面貼在兩面壁上，它們之間的一面是凹的。當{{ui:prop.width}}和{{ui:prop.height}}相等時，凹面是四分之一圓，平滑地過渡到兩面壁，就像倒圓的內稜；{{ui:prop.coveRadius}}讓它更平。凹面本身在兩端收尖到零；{{ui:prop.coveLand}}把兩個薄端切成平口，這樣才能列印，圓角也有邊可用。它像{{ui:shape.wedge}}一樣沿長度方向平放，並且是精確實體，因此倒角、圓角和 STEP 匯出都可以用在它上面。
 
 形狀庫中的{{ui:shape.roof}}正是這個三邊的多邊形，插入時已平躺在一個平面上，像屋頂一樣尖角朝上。頂部的控制點改變三角形的高度，底邊保持在平台上；底部的控制點改變寬度和長度。它的三條邊固定不變；需要其他邊數時請用{{ui:shape.polygon}}。
+
+變更{{ui:shape.pyramid}}的{{ui:prop.sides}}時，{{ui:prop.length}}和{{ui:prop.width}}會隨之調整，因此各邊相等的底面仍保持各邊相等：三個邊、寬 20 mm 時，三角形的每個邊都是 20 mm。尖頂或頂面位於底面中心的正上方。舊設計中邊數為奇數的角錐會保持原樣，直到你變更一次{{ui:prop.sides}}。
 
 {{ui:shape.slot}} 可以一端比另一端窄，例如用在兩顆皮帶輪之間的皮帶護罩。在 {{ui:inspector.properties}} 下設定 {{ui:prop.slotSmallEnd}}；大端與膠囊同寬，兩側從一段圓弧直通到另一段圓弧。{{ui:prop.slotCentreDistance}} 是兩段圓弧圓心之間的距離，也就是兩顆皮帶輪的間距。改變小端時圓心距保持不變，膠囊會變長或變短。錐形膠囊同樣是精確實體，可套用圓角並匯出 STEP。
 
@@ -87,7 +89,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:inspector.narrow}} 適用於上述相同的形狀，除了管與圓環以外（它們的壁厚橫向會比縱向變薄）。收窄的長方體，以及收窄、傾斜或兩者兼具的楔形與圓屋頂，都會以同樣方式保持精確形狀。目前顯示網格僅涵蓋其餘情況：收窄的圓柱、橢圓、多邊形或圓角長方體，以及同時傾斜與收窄的長方體。此時倒角、圓角與 STEP 匯出會作用在該網格上，而非精確實體上。
 
-輸入比拖曳更精確。所有數字欄位都接受公釐，也接受百分比：在 40 mm 的寬度欄位輸入「50 %」，就會得到 20 mm。它們也會計算：「15*3」、「120-2*4」或「(40+2)/2」分別得到 45、112 和 21；也可以用 x 代替 *。欄位會記住算式，屬性面板與選取實體周圍尺寸框中的欄位都是如此：之後再次點入，只要數值仍與算式吻合，那裡顯示的就是算式而不是數字，你可以就地修改，把「(140+2)/2」改成「(40+6)/2」。用手把拖曳實體或縮放之後，算式不再吻合，欄位就只顯示數字。 在點擊過的數字欄中，滑鼠滾輪和 [[↑]]、[[↓]] 鍵會依一步改變數值，按住 [[Shift]] 步長較大，按住 [[Alt]] 步長較細。在尺寸或位置欄位中，[[Shift]] 改為依格線步長變化；格線關閉時依十個步長。 不點進輸入框也可以：在數值的名稱（例如「寬度」）上按住滑鼠，向左或向右拖曳，數值隨拖曳而變化，按鍵與滾輪相同。
+輸入比拖曳更精確。所有數字欄位都接受公釐，也接受百分比：在 40 mm 的寬度欄位輸入「50 %」，就會得到 20 mm。它們也會計算：「15*3」、「120-2*4」或「(40+2)/2」分別得到 45、112 和 21；也可以用 x 代替 *。長度也可以連同單位一起輸入或貼上：「25 mm」、「2.5 cm」、「5/8 in」或「1 ft 2 in」會換算成該欄位的單位，在算式中也可以（「1 in + 3 mm」）；不帶單位的數字以該欄位的單位計算。欄位會記住算式，屬性面板與選取實體周圍尺寸框中的欄位都是如此：之後再次點入，只要數值仍與算式吻合，那裡顯示的就是算式而不是數字，你可以就地修改，把「(140+2)/2」改成「(40+6)/2」。用手把拖曳實體或縮放之後，算式不再吻合，欄位就只顯示數字。 在點擊過的數字欄中，滑鼠滾輪和 [[↑]]、[[↓]] 鍵會依一步改變數值，按住 [[Shift]] 步長較大，按住 [[Alt]] 步長較細。在尺寸或位置欄位中，[[Shift]] 改為依格線步長變化；格線關閉時依十個步長。 不點進輸入框也可以：在數值的名稱（例如「寬度」）上按住滑鼠，向左或向右拖曳，數值隨拖曳而變化，按鍵與滾輪相同。
 
 ### 選擇顏色
 
@@ -136,7 +138,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 - **角與邊**可把形狀放大或縮小。把其中一個拖過對面，形狀會在那條邊的另一側繼續增大。頂端的箭頭在底面下方做同樣的事。拖曳角時按住 [[Shift]] 可同時縮放寬度、深度與高度並保持比例；按住 [[Alt]] 則從中心縮放，而不是從對角縮放。沒有鍵盤，或不想一直按著鍵時，可開啟屬性面板頂端的 {{ui:inspector.keepProportions}}：此後拖曳角一律保持比例，輸入寬度、深度或高度其中之一，另外兩項會按相同比例縮放。這項設定會被記住。勾選後，各邊中間的控制點和頂部的箭頭也會一併改變另外兩個尺寸。
 - 在屬性中開啟{{ui:inspector.growFromCenter}}後，無論用滑桿、滑鼠滾輪、輸入的數字還是控點改變尺寸，形狀的中心都保持不動，不必按住 [[Alt]]。此設定會被記住。
-- 形狀**上方的藍色箭頭**抬高或降低形狀；從一開始按住 [[Alt]]，會在放開處產生一個副本，方便疊放。**頂面上的白色控制點**改變高度。
+- 形狀**上方的藍色箭頭**抬高或降低形狀；從一開始按住 [[Alt]]，會在放開處產生一個副本，方便疊放。**頂面上的白色控制點**改變高度。底面中央也有一個控制點：它移動底面，頂面保持不動。沒有位置時（形狀很薄，或從正上方看）不會顯示。
 - 頂部的**紅色和綠色箭頭**只沿 X 或只沿 Y 移動形狀。形狀會沿這條線跟隨滑鼠，即使從很低的角度看平台也是如此，而自由拖曳在那裡會跑得很遠。它像拖曳時一樣吸附到其他形狀，之後可以點擊移動的距離並輸入精確值。從頭按住 [[Alt]] 拖曳時，移動的是副本，原形狀留在原處，與藍色箭頭相同；按住 [[Alt]] 也會讓副本不受吸附限制。如果礙事，可在設定中關閉 {{ui:workspace.showSlideArrows}}。
 - **弧形箭頭**旋轉它。從頭按住 [[Alt]] 拖曳時，原形狀保持不動，旋轉的是副本，因此一根長條與旋轉 90° 的副本就能組成十字。
 - **形狀旁的數字**顯示尺寸。點擊其中一個會開啟欄位，讓你輸入想要的數字。按 [[Enter]] 時，形狀從該數字對面的邊開始增大，跟拖曳時一樣；按 [[Alt]]+[[Enter]] 則繞著自己的中心增大，因此先前與其他形狀對齊過的形狀仍保持對齊。如果在屬性中勾選了 {{ui:inspector.keepProportions}}，或按 [[Shift]]+[[Enter]]，另外兩個尺寸也會依相同比例跟著改變。不按 [[Alt]] 時，底面維持不動，高度往上增大；按 [[Alt]]+[[Enter]] 時，中心在上下方向也維持不動，因此側躺的形狀（例如管子上的橫向孔）仍保持置中。右側屬性面板中的欄位不需按鍵就會在水平方向保持中心，按 [[Alt]]+[[Enter]] 時上下方向也會保持；在那裡按 [[Shift]]+[[Enter]] 同樣會讓另外兩個尺寸跟著改變。側放的圓形形狀（如圓柱、管、圓錐或橢圓）的直徑，在這些欄位中無需按鍵就會圍繞其軸線變化。如果它放在平台上，則會留在平台上。[[Tab]] 保留數字並開啟下一個欄位（寬度、深度、高度）；[[Shift]]+[[Tab]] 返回上一個。在屬性面板中已點入的欄位，滑鼠滾輪也能改變數值：每一格一個單位，按住 [[Shift]] 為十倍（在尺寸或位置欄位中為吸附網格步距），[[Ctrl]] 為十分之一，[[Alt]] 為百分之一。沒點入的欄位則把滾輪留給面板捲動。
@@ -153,7 +155,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ## 複製與重複
 
-{{ui:editor.tool.copy}}、{{ui:editor.tool.paste}} 與 {{ui:editor.tool.duplicate}} 位於功能區（{{ui:editor.group.clipboard}}）。[[Ctrl]]+[[D]] 會重複選取項。layerling 會記住你上次如何移動或旋轉副本，並在下次重複時再套用相同的方式。這樣幾個按鍵就能做出一排孔或一排階梯。同時選取多個零件也可以：重複整層，把副本抬高，之後每按一次 [[Ctrl]]+[[D]] 都會以相同間距疊上下一層。規則排列還可以使用陣列，說明見[選取與排列](chapter:select-and-arrange)。 如果你也調整了副本的大小，之後的每個副本都會再按相同比例縮放，和 Tinkercad 一樣。你自己命名的形狀複製後會沿用原名，例如「支架（副本）」，接著是「支架（副本 2）」等，讓物件清單保持清楚；只使用 layerling 預設名稱（如「長方體」）的形狀則保持原名。
+{{ui:editor.tool.copy}}、{{ui:editor.tool.paste}} 與 {{ui:editor.tool.duplicate}} 位於功能區（{{ui:editor.group.clipboard}}）。[[Ctrl]]+[[D]] 會重複選取項。layerling 會記住你上次如何移動或旋轉副本，並在下次重複時再套用相同的方式。這樣幾個按鍵就能做出一排孔或一排階梯。同時選取多個零件也可以：重複整層，把副本抬高，之後每按一次 [[Ctrl]]+[[D]] 都會以相同間距疊上下一層。規則排列還可以使用陣列，說明見[選取與排列](chapter:select-and-arrange)。 如果你也調整了副本的大小，之後的每個副本都會再按相同比例縮放，和 Tinkercad 一樣。你自己命名的形狀複製後會沿用原名，例如「支架（副本）」，接著是「支架（副本 2）」等，讓物件清單保持清楚；只使用 layerling 預設名稱（如「長方體」）的形狀則保持原名。 如果同時移動並旋轉副本，之後的每個副本都會相對於自身的旋轉走同樣的路徑，因此副本排成一個圓，而不是一條直線。
 
 > **提示：** 如果某個形狀不肯接受你想要的尺寸，通常是新形狀的限制所致。在設定中的 {{ui:workspace.shapeDefaults}} 下，你可以決定每種形狀如何開始，以及最大能有多大。
 
@@ -235,13 +237,15 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:inspector.surfaceEdgesGroup}}把邊緣處的設定集中顯示，無需展開{{ui:inspector.more}}：{{ui:inspector.surfaceCapEdge}}、{{ui:inspector.surfaceKeepEdges}}、{{ui:inspector.surfaceMargin}}和{{ui:inspector.surfaceFade}}，下面是{{ui:inspector.surfaceRegionDraw}}。{{ui:inspector.surfaceMargin}}在所有保持光滑的地方旁邊，在花紋四周留出這麼寬的光滑邊框，就像畫框裡的畫；然後花紋逐漸出現。在使用{{ui:surfaceTexture.allRound}}且銳邊保持光滑的盒子上，每個側面都有自己的邊框。先做了帶鉸鏈的蓋子再加紋理的盒子，之後修改蓋子時兩者都會保留：蓋子工具在紋理下面的盒子上修改蓋子，再用相同設定重新加上紋理。
 
-除了 {{ui:surfaceTexture.grooves}}、{{ui:surfaceTexture.knurl}}、{{ui:surfaceTexture.honeycomb}} 和 {{ui:surfaceTexture.bumps}}，還有更多圖案。{{ui:surfaceTexture.cells}} 是像鋪路石或乾裂泥土那樣的不規則單元；接縫像蜂巢一樣切得乾淨，換一個 {{ui:inspector.surfaceSeed}} 就重新排布。{{ui:surfaceTexture.hammered}} 是相互重疊的圓形凹坑，像手工鎚打銅杯上的鎚痕，每個大小和深淺略有不同；換一個 {{ui:inspector.surfaceSeed}} 也會重新排布。{{ui:surfaceTexture.topographic}} 在起伏的地形上畫出地圖的等高線，線條凸起，地勢越陡越密；在 {{ui:inspector.surfaceCrackStyle}} 中選擇 {{ui:surfaceTexture.topoStyleTerraces}}，則把地形本身做成一級級台階，換一個 {{ui:inspector.surfaceSeed}} 會得到另一片地形。{{ui:surfaceTexture.knit}}、{{ui:surfaceTexture.rope}} 和 {{ui:surfaceTexture.weave}} 模仿針織線圈、纏繞的繩子以及由立條和編條編成的籃子；它們預設凸起、圓潤，大小與原物相當。{{ui:surfaceTexture.grain}} 讓表面變得細微粗糙，像噴砂過一樣；顆粒分布在空間中，沒有接縫，也不會拉伸。{{ui:surfaceTexture.wrinkle}} 模仿皺紋漆在氣門室蓋或老式儀器上留下的細密蜿蜒的紋脊；它像顆粒一樣位於空間中，{{ui:inspector.surfaceCoverageWrinkle}} 決定紋脊的飽滿程度，換一個 {{ui:inspector.surfaceSeed}} 會重新起皺。{{ui:surfaceTexture.image}} 把一張灰階圖當作高度圖：可用現成的木紋、地形或磨石子，也可用 {{ui:inspector.surfaceImageLoad}} 載入自己的圖。其中四張是圓形的（Discussion #2309）：{{ui:surfaceTexture.imageSpiral}}、{{ui:surfaceTexture.imageDartboard}} 和 {{ui:surfaceTexture.imageCircles}}（互相疊放的抽象圓形）；螺旋和飛鏢靶填滿圖塊中間的圓盤，所以選 {{ui:surfaceTexture.tilingOnce}} 時，它們只圍繞你放置的位置出現一次。{{ui:surfaceTexture.imageTreeRings}} 是鋸開的樹幹斷面：年輪圍繞髓心，帶幾道乾裂，外圈是樹皮；它也位於圖塊中間。亮處成為完整深度；{{ui:inspector.surfaceSpacingImage}} 設定一塊拼貼的寬度，在 {{ui:inspector.surfaceImageTiling}} 下，拼貼可以重複、鏡像或錯位。選擇 {{ui:surfaceTexture.tilingKaleidoscope}} 時，拼貼除了鏡像，還會沿對角線對折：圖片的一小塊就變成沒有接縫的紋飾，像萬花筒裡看到的那樣。透明背景上的深色圖畫（例如 SVG 裡的黑色線條）按其線條計算：線條變成最大深度。選擇 {{ui:surfaceTexture.tilingOnce}} 時，圖片像標籤一樣只壓印一次：{{ui:inspector.surfaceTextAround}} 和 {{ui:inspector.surfaceTextHeight}} 像文字一樣決定它的中心，{{ui:inspector.surfaceImageWidth}} 設定它的寬度，旁邊的表面保持平滑。選了面時，它總是落在這些面上，即使 {{ui:inspector.surfaceTextAround}} 和 {{ui:inspector.surfaceTextHeight}} 指向別處。 雙色的圖案（SVG、PNG 或 JPEG）在一次性壓上時，會像文字一樣沿著輪廓切出，因此斜線和曲線乾淨俐落，不會出現階梯。
+除了 {{ui:surfaceTexture.grooves}}、{{ui:surfaceTexture.knurl}}、{{ui:surfaceTexture.honeycomb}} 和 {{ui:surfaceTexture.bumps}}，還有更多圖案。{{ui:surfaceTexture.cells}} 是像鋪路石或乾裂泥土那樣的不規則單元；接縫像蜂巢一樣切得乾淨，換一個 {{ui:inspector.surfaceSeed}} 就重新排布。{{ui:surfaceTexture.hammered}} 是相互重疊的圓形凹坑，像手工鎚打銅杯上的鎚痕，每個大小和深淺略有不同；換一個 {{ui:inspector.surfaceSeed}} 也會重新排布。{{ui:surfaceTexture.topographic}} 在起伏的地形上畫出地圖的等高線，線條凸起，地勢越陡越密；在 {{ui:inspector.surfaceCrackStyle}} 中選擇 {{ui:surfaceTexture.topoStyleTerraces}}，則把地形本身做成一級級台階，換一個 {{ui:inspector.surfaceSeed}} 會得到另一片地形。{{ui:surfaceTexture.knit}}、{{ui:surfaceTexture.rope}} 和 {{ui:surfaceTexture.weave}} 模仿針織線圈、纏繞的繩子以及由立條和編條編成的籃子；它們預設凸起、圓潤，大小與原物相當。{{ui:surfaceTexture.grain}} 讓表面變得細微粗糙，像噴砂過一樣；顆粒分布在空間中，沒有接縫，也不會拉伸。{{ui:surfaceTexture.wrinkle}} 模仿皺紋漆在氣門室蓋或老式儀器上留下的細密蜿蜒的紋脊；它像顆粒一樣位於空間中，{{ui:inspector.surfaceCoverageWrinkle}} 決定紋脊的飽滿程度，換一個 {{ui:inspector.surfaceSeed}} 會重新起皺。{{ui:surfaceTexture.image}} 把一張灰階圖當作高度圖：可用現成的木紋、地形或磨石子，也可用 {{ui:inspector.surfaceImageLoad}} 載入自己的圖。其中四張是圓形的：{{ui:surfaceTexture.imageSpiral}}、{{ui:surfaceTexture.imageDartboard}} 和 {{ui:surfaceTexture.imageCircles}}（互相疊放的抽象圓形）；螺旋和飛鏢靶填滿圖塊中間的圓盤，所以選 {{ui:surfaceTexture.tilingOnce}} 時，它們只圍繞你放置的位置出現一次。{{ui:surfaceTexture.imageTreeRings}} 是鋸開的樹幹斷面：年輪圍繞髓心，帶幾道乾裂，外圈是樹皮；它也位於圖塊中間。亮處成為完整深度；{{ui:inspector.surfaceSpacingImage}} 設定一塊拼貼的寬度，在 {{ui:inspector.surfaceImageTiling}} 下，拼貼可以重複、鏡像或錯位。選擇 {{ui:surfaceTexture.tilingKaleidoscope}} 時，拼貼除了鏡像，還會沿對角線對折：圖片的一小塊就變成沒有接縫的紋飾，像萬花筒裡看到的那樣。透明背景上的深色圖畫（例如 SVG 裡的黑色線條）按其線條計算：線條變成最大深度。選擇 {{ui:surfaceTexture.tilingOnce}} 時，圖片像標籤一樣只壓印一次：{{ui:inspector.surfaceTextAround}} 和 {{ui:inspector.surfaceTextHeight}} 像文字一樣決定它的中心，{{ui:inspector.surfaceImageWidth}} 設定它的寬度，旁邊的表面保持平滑。選了面時，它總是落在這些面上，即使 {{ui:inspector.surfaceTextAround}} 和 {{ui:inspector.surfaceTextHeight}} 指向別處。 雙色的圖案（SVG、PNG 或 JPEG）在一次性壓上時，會像文字一樣沿著輪廓切出，因此斜線和曲線乾淨俐落，不會出現階梯。
 
 {{ui:surfaceTexture.carbon}} 在實體上鋪斜紋編織的碳纖維：直向帶和橫向帶互相上下穿插，每條帶錯開一條帶的位置，於是出現熟悉的斜紋。{{ui:inspector.surfaceCarbonWeave}} 可選 {{ui:surfaceTexture.carbonTwill22}}（大多數碳纖維件的均勻編織），或 {{ui:surfaceTexture.carbonTwill21}} 和 {{ui:surfaceTexture.carbonTwill31}}，後兩者直向帶顯得長、橫向帶顯得短。{{ui:inspector.surfaceSpacingCarbon}} 設定直向帶的寬度；{{ui:inspector.surfaceCarbonCross}} 讓橫向帶更寬或更窄，得到不均勻的編織（0：一樣寬）。繞實體一圈時，帶寬會略作取整，使編織無接縫地閉合。單根纖維對列印來說太細了：看得見的是帶和它們的交叉。
 
 {{ui:surfaceTexture.bricks}} 在實體上鋪一面磚牆，接縫像砂漿一樣凹下。{{ui:inspector.surfaceBrickBond}} 選擇磚的砌法：大多數牆用的 {{ui:surfaceTexture.bondRunning}}、{{ui:surfaceTexture.bondStack}}，或在長磚之間夾短磚（{{ui:surfaceTexture.bondEnglish}}、{{ui:surfaceTexture.bondEnglishCross}}、{{ui:surfaceTexture.bondFlemish}}）。{{ui:inspector.surfaceSpacingBricks}} 和 {{ui:inspector.surfaceBrickHeight}} 從接縫量到接縫，並略作取整，使整塊磚正好排下：繞杯子一圈、盒子側面從稜到稜、從底到頂；{{ui:inspector.surfaceBrickJoint}} 設定接縫寬度。在 {{ui:inspector.more}} 下，{{ui:inspector.surfaceBrickVary}} 讓每塊磚凹得深淺略有不同，像舊牆一樣。
 
 {{ui:surfaceTexture.squares}} 和 {{ui:surfaceTexture.triangles}} 在實體上鋪出大小相同的網格磁磚，凸起或壓入，側壁陡直、切得乾淨；三角形排成列，尖角輪流朝上和朝下。{{ui:inspector.surfaceSpacingSquares}} 或 {{ui:inspector.surfaceSpacingTriangles}} 以及 {{ui:inspector.surfaceTileGap}} 嚴格保持你設定的值 – 3.2 mm 的正方形、間距 3.2 mm，各是 0.4 mm 噴嘴的八條線，列印得很乾淨。網格在每個面上置中；繞圓形實體時間距會略微取整，好讓整數個剛好繞一圈。開啟 {{ui:inspector.surfaceTileFromBottom}} 後，第一排緊貼底邊開始，一直延伸到第一層，由裙邊（Brim）固定。若只想在兩個側面的下半部分鋪磁磚，請選取這兩個面，並在上半部分放一個輔助實體，在 {{ui:inspector.surfaceMask}} 下選 {{ui:surfaceTexture.maskExclude}}（見下文）。在 {{ui:inspector.more}} 下，{{ui:inspector.surfaceProfile}} 選 {{ui:surfaceTexture.pointed}} 會做成金字塔，選 {{ui:surfaceTexture.round}} 或 {{ui:surfaceTexture.dome}} 則做成軟墊。
+
+要做棋盤（裝飾或遊戲棋盤），在 {{ui:surfaceTexture.squares}} 上設定 {{ui:inspector.surfaceTileChecker}}：像棋盤的深色格一樣，每隔一格就淺（或低）這麼多。100 % 時只有隔一格凸出；搭配 {{ui:inspector.surfacePatternPart}}，這些格子會成為獨立零件，棋盤就能雙色列印。繞圓形實體一圈為偶數個，棋盤在背面也能接上。
 
 {{ui:surfaceTexture.timber}}和{{ui:surfaceTexture.stones}}是為模型製作準備的，例如鐵道模型或場景模型裡的房子。{{ui:surfaceTexture.timber}}讓木樑凸出牆面，樑間的灰泥較低：立柱間距為{{ui:inspector.surfaceSpacingTimber}}，每層（{{ui:inspector.surfaceTimberHeight}}）都有底樑和頂樑，中間橫穿{{ui:inspector.surfaceTimberRails}}。{{ui:inspector.surfaceTimberBracing}}決定格裡放多少木料：{{ui:surfaceTexture.timberBraces}}從兩端向中間傾斜，{{ui:surfaceTexture.timberCross}}位於最低橫檔下面，{{ui:surfaceTexture.timberKnee}}在上方兩角，{{ui:surfaceTexture.timberMixed}}則在兩端放斜撐、中間放交叉撐和角撐，就像許多老房子那樣。{{ui:inspector.surfaceTimberBeam}}和{{ui:inspector.surfaceDepthTimber}}決定樑的寬度和凸出高度，{{ui:inspector.surfaceTimberGrain}}給樑加上木紋：0 % 沒有，低於 50 % 紋線更多更細，高於 50 % 是兩道又寬又深的紋槽——從刨光的木料到粗糙的厚板。和磚紋一樣，格寬和層高會略微取整，好讓整格放得下，從底邊開始向上。{{ui:surfaceTexture.stones}}砌出一面老牆：大小不一的石塊排成粗略的層，灰縫較低，每塊石頭都略微隆起，各不相同。{{ui:inspector.surfaceStoneRound}}從稜角鋒利的碎石（0 %）到圓潤的卵石（100 %）；{{ui:inspector.surfaceStoneVary}}、{{ui:inspector.surfaceBrickJoint}}和{{ui:inspector.surfaceSeed}}決定石塊差異多大、縫有多寬以及怎樣排列。兩者都只是形狀、只有一種顏色，所以{{ui:inspector.surfacePatternPart}}可以把木樑或石塊做成單獨的部件，用第二種顏色列印。在略微彎曲的牆上使用 {{ui:surfaceTexture.allRound}} 時，磚塊、木構架、石牆、方塊和三角形在傾斜不超過 45° 的面上也會沿接縫乾淨地切出；這些面上的圖案是從正前方投影的，所以磚塊會略長一些。
 
@@ -316,7 +320,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 - {{ui:prop.pattiesPattern}}：{{ui:patties.pattern.warp}}、{{ui:patties.pattern.dots}}、{{ui:patties.pattern.petals}}、{{ui:patties.pattern.scales}}、{{ui:patties.pattern.waves}}、{{ui:patties.pattern.cells}}、{{ui:patties.pattern.bricks}}、{{ui:patties.pattern.triangles}}、{{ui:patties.pattern.diamonds}}、{{ui:patties.pattern.weave}}、{{ui:patties.pattern.herringbone}}、{{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}}在{{ui:patties.group.patterns}}下，其形狀彼此嵌合；{{ui:patties.group.figures}}下有心形、水滴、月亮、十字、葉子、爪印、六邊形或星形，每個都是獨立的圖形。選擇圖案會給它一個合適的起點；下面的各列隨後只顯示這種圖案用到的設定。欄位下方的一行說明板上有多少個圖形，以及它們佔板面的多少。
 - {{ui:prop.pattiesMode}}：圖形貫穿底板、立在底板上、壓入底板，或者只有圖形、沒有底板。只有圖形時，把它設為孔並與某個實體成組，就能在該實體上切出圖案。
-- {{ui:prop.pattiesGap}}：兩個圖形之間板面的最小寬度，單位為公釐。任何位置的連筋都不會更細，所以鏤空模板保持一整塊，連筋也能列印出來；0.4 mm 是常見噴嘴的一條線寬。{{ui:prop.pattiesFrame}} 是圖案四周的實心邊緣。
+- {{ui:prop.pattiesGap}}：兩個圖形之間板面的最小寬度，單位為公釐。任何位置的連筋都不會更細，所以鏤空模板保持一整塊，連筋也能列印出來；0.4 mm 是常見噴嘴的一條線寬。選擇 {{ui:patties.mode.raised}} 時，連筋只是圖形之間的凹槽，不會被列印，因此最小可到 0.2 mm，步長 0.05 mm：適合鐵路模型磚塊之間的細灰縫。{{ui:prop.pattiesFrame}} 是圖案四周的實心邊緣。
 - {{ui:prop.pattiesBulge}}：大於 0 時，圖形在某一點最大，離它越遠越小；小於 0 時相反。兩列焦點設定用來移動這個點。
 - {{ui:prop.pattiesLayout}}：{{ui:patties.layout.straight}} 或 {{ui:patties.layout.polar}}。成環排列時，每個圖形保持自己的形狀並隨所在的環變大，連筋在邊緣和在中心一樣寬。
 - {{ui:patties.pattern.pegboard}}：{{ui:patties.pegboardHint}}
@@ -436,3 +440,14 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:pipeClamp.diameter2}} 大於 0 時，會在第一個環旁邊加一個直徑自訂的第二個環，用來並排夾住兩根管：一體式時每個環在自己的一端有各自的縫隙和螺絲，兩半式時一條縫隙穿過兩個環，兩端各有一顆螺絲。{{ui:pipeClamp.screwRows}} 在較寬的管夾上並排放置多顆螺絲，寬度隨之增大。
 
 {{ui:pipeClamp.parts}}下方的提示會列出應購買的螺絲（ISO 4762）與螺帽規格。{{ui:pipeClamp.widthAlongPipe}}會停在能容納螺絲頭或螺帽槽的最小寬度（標示於欄位下方），以確保實體保持封閉。
+
+## 鑰匙孔掛孔
+
+{{ui:shape.keyhole}} 就是相框上的鑰匙孔掛槽，做成了一個獨立的孔，這樣任何零件都能掛在牆上的釘子或螺絲上。它在 {{ui:library.section.holes}} 下。它的開口朝下：把它放在平躺於列印平台上的零件背面，底面貼著平台。螺絲頭穿過圓孔，然後零件向下滑，直到螺絲頭掛在掛邊後面。
+
+- {{ui:prop.keyholeHead}} 是放螺絲頭的圓孔；掛邊後面的空腔一樣寬。{{ui:prop.keyholeLength}} 是整個鑰匙孔，從圓孔一端到槽的另一端。
+- {{ui:prop.keyholeShank}} 是放螺絲桿的窄槽，{{ui:prop.keyholeLip}} 是螺絲頭掛住的邊，{{ui:prop.keyholeDepth}} 是凹槽的深度。上方至少留 1.5 mm 的材料。
+
+從上往下看，槽指向遠離你的方向：把形狀轉到讓槽指向零件掛起來時的上方。空腔的平頂是一段很短的橋接，不需要支撐就能列印。
+
+![作為孔洞的鑰匙孔掛槽，屬性中顯示螺頭孔、槽長、螺桿槽與凸緣。](shot:keyhole)

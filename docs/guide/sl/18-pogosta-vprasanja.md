@@ -130,6 +130,12 @@ Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si pr
 
 Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 
+### Mere ali ročaji prekrivajo moj majhen del. Kako jih skrijem?
+
+[[Q]] skrije mere, [[Shift+Q]] pa ročaje okoli izbora; ista tipka jih vrne. Puščične tipke in vlečenje še naprej delujejo, z držanjem [[V]] pa se za trenutek pokaže vse. Če naj izgine še kaj, na primer mreža ali vodila, uporabi {{ui:detail.title}} v vrstici pogleda.
+
+Več: [Raven podrobnosti](chapter:pogled-in-delovna-ravnina#raven-podrobnosti)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?
@@ -190,7 +196,7 @@ Več: [Shranjena zgodovina](chapter:pogled-in-delovna-ravnina#shranjena-zgodovin
 
 ### Kaj naredim, ko je shramba brskalnika polna?
 
-Zavihka ne zapiraj in ga ne nalagaj znova: tvoje najnovejše spremembe so samo v njem. Najprej si shrani kopijo z izvozom v .lyl. Nato naredi prostor: izbriši korake v pogledu zgodovine, odstrani načrte, ki jih ne potrebuješ več, ali jih varnostno kopiraj in izbriši.
+Zavihka ne zapiraj in ga ne nalagaj znova: tvoje najnovejše spremembe so samo v njem. Najprej si shrani kopijo z izvozom v .lyl. Rdeče obvestilo v urejevalniku ima za to gumb {{ui:notice.designNotSavedSaveCopy}}: prenese načrt, kot je zdaj, brez zgodovine, in to deluje tudi, ko je shramba polna. Nato naredi prostor: izbriši korake v pogledu zgodovine, odstrani načrte, ki jih ne potrebuješ več, ali jih varnostno kopiraj in izbriši.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -368,9 +374,15 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:izbiranje-in-razporejanje#pogled-
 
 ### Kako postavim luknjo na sredino trikotnika?
 
-{{ui:editor.tool.align}} centrira po okviru okoli oblike. Pri trikotniku sredina tega okvira ni točka, ki je enako oddaljena od vseh treh oglišč, tja pa sodi gred ali vijak. Za {{ui:shape.polygon}} s tremi enako dolgimi stranicami: luknjo centrirajte z {{ui:editor.tool.align}} od leve proti desni in od spredaj nazaj, nato jo premaknite za {{ui:prop.length}}, deljeno s 6, proti ravni stranici, ki poteka vzdolž mere {{ui:prop.width}}. To naredite, preden trikotnik zavrtite. Vse tri stranice so enake, ko je {{ui:prop.length}} enaka {{ui:prop.width}}, pomnoženi z 0,866: pri širini 30 mm je dolžina 25,98 mm in luknja se premakne za 4,33 mm.
+{{ui:editor.tool.align}} že centrira tristrani {{ui:shape.polygon}} na njegovo naravno geometrijsko središče — točko, ki je enako oddaljena od vseh treh oglišč in kamor sodi gred ali vijak. Luknjo centrirajte z {{ui:editor.tool.align}} od leve proti desni in od spredaj nazaj, pa bo sedela natanko na sredini brez dodatnega premika. Vse tri stranice oblike {{ui:shape.polygon}} so enake, ko je {{ui:prop.length}} enaka {{ui:prop.width}}, pomnoženi z 0,866: pri širini 30 mm je dolžina 25,98 mm.
 
 Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
+
+### Zakaj so črte moje skice tanke in črtkane in zakaj iz njih ne nastane telo?
+
+V skupini {{ui:sketch.group.draw}} je vklopljeno {{ui:sketch.construction}}: nove črte so takrat pomožne, narisane tanko in črtkano, in nikoli niso del telesa. Izklopite to z gumbom ali s tipko [[6]] (dokler ne rišete črte). Že narisana črta spet postane navadna, ko jo kliknete in izberete {{ui:sketch.makeSolid}}; za več črt jih najprej obkrožite z okvirjem z orodjem {{ui:sketch.select}}. Nato zaprite obris in kliknite {{ui:sketch.finishSketch}}.
+
+Več: [Pomožne črte](chapter:skice#pomozne-crte)
 
 ### Kako visoko je telo iz skice in kako to spremenim?
 
@@ -420,6 +432,18 @@ Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo
 
 Več: [Ovijanje okoli valja](chapter:oblike#ovijanje-okoli-valja)
 
+### Ne najdem več enega dela. Kje je?
+
+Verjetno leži daleč ob plošči. Odpri seznam objektov ({{ui:editor.tool.showOutliner}} ali [[Ctrl]]+[[Shift]]+[[O]]), klikni del in pritisni [[F]]: pogled se premakne do njega, ne glede na to, kako daleč je. Na ploščo ga vrneš tako, da v njegovih nastavitvah v razdelku {{ui:inspector.position}} pri {{ui:prop.positionX}} in {{ui:prop.positionY}} vpišeš 0. Če je oko ob imenu prečrtano, je del samo skrit; s klikom na oko se spet pokaže.
+
+Več: [Seznam objektov](chapter:izbiranje-in-razporejanje#the-object-list)
+
+### Kako v polje za mero vnesem enoto ali odstotek?
+
+Vsako polje za dolžino sprejme enoto za številom (`mm`, `cm`, `m`, `in` ali `"`, `ft` ali `'`, `stud`) in jo pretvori v enoto polja – vključno s palčnimi ulomki (`1 5/8 in`), več enotami (`1 ft 2 in`) in vsotami (`1 in + 3 mm`). Odstotek velja od trenutne vrednosti: `50%` jo prepolovi, `110%` doda desetino, deluje tudi `(40+10)%`. Vsota z znakom za odstotek, kot je `10+10%`, ostane neupoštevana, ker lahko pomeni 10,1 ali 11 – namesto tega vnesite `110%` ali `10*1.1`.
+
+Več: [Oblike](chapter:oblike#nastavitve-oblike)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?
@@ -446,7 +470,7 @@ Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa im
 Kateri koli drugi dve barvi združiš pod {{ui:export.colors.combine}}: izberi barvo, ki izgine, in tisto, v katero se spremeni. Tako izgine tudi barva, ki si jo skoraj povsod prebarval, a so njeni zadnji ostanki še vedno postali svoj filament.
 Uvažaš 3MF v projekt Bambu Studia, ki je že odprt? Potem Bambu Studio obdrži filamente projekta in pobarvane ploskve barva s številkami iz datoteke: roza, ki je v datoteki filament 2, pride na filament 2 projekta. Zato v oknu za izvoz za vsako barvo izberi številko filamenta, na katerem je v tvojem tiskalniku. Model si te številke zapomni; številka, ki je nima nobena barva, postane v datoteki neuporabljen filament, {{ui:export.colors.renumber}} pa barve vrne v njihov vrstni red.
 
-Če vaš rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberite vse dele, kliknite {{ui:editor.tool.group}}, vklopite {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozite v 3MF.
+Če vaš rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberite vse dele, kliknite {{ui:editor.tool.group}}, vklopite {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozite v 3MF. Če so ploske barvne plasti ena na drugi, jih raje pustite kot ločena telesa ali sveženj: pri skupini lahko barva v rezalniku prodre v plasti pod njimi.
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 

@@ -5,9 +5,9 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
-import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -62,6 +62,27 @@ import { SAVE_NOW_EVENT } from "@/lib/useNewVersionNotice";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { WelcomeGuideBody } from "@/components/WelcomeGuide";
 import { DashboardWelcome, useWelcomeHidden } from "@/components/DashboardWelcome";
+import {
+  emptyDesignFavorites,
+  isBrowserFavorite,
+  isServerFavorite,
+  migrateBrowserFavoriteToServer,
+  migrateServerFavoriteToBrowser,
+  readDesignFavorites,
+  removeBrowserFavorites,
+  removeServerFavorite,
+  removeServerFavoritesUnderFolder,
+  rewriteServerFavoritesFolder,
+  shouldShowFavoritesSection,
+  syncServerFavoritesFromListing,
+  toggleBrowserFavorite,
+  toggleServerFavorite,
+  updateServerFavorite,
+  writeDesignFavorites,
+  type DesignFavorites,
+  type ServerFavoriteDesign,
+} from "@/lib/designFavorites";
+import { FavoriteDesignsSection, FavoriteStarMark, type FavoriteDesignCardItem } from "@/components/FavoriteDesignsSection";
 import { BackupStatusShield, BrowserBackupNote, DesignTabs, YourBackupCard, backupStatus, type DesignTab } from "@/components/DesignTabs";
 import { InstallAppHint } from "@/components/InstallAppHint";
 import { TabletHint } from "@/components/TabletHint";
@@ -73,7 +94,8 @@ import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
-import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY, migrateLegacyProjectShapes, migrateLegacyStorageKeys, PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
+import { openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_STORE_NAME, PROJECT_SHAPES_STORE_NAME } from "@/lib/projectShapesDb";
+import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY, migrateLegacyProjectShapes, migrateLegacyStorageKeys } from "@/lib/storageMigration";
 import { useLanguage } from "@/lib/useLanguage";
 import { waitForInputPause, watchUserInput } from "@/lib/inputPause";
 import { createLocalId } from "@/lib/localIds";
@@ -102,6 +124,7 @@ import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFi
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
 import type { LylRestoredProject } from "@/lib/lylProject";
+import { closeNewerDesignWarning, newerDesignWarnings, subscribeToNewerDesigns, warnOfNewerDesign } from "@/lib/newerDesignWarning";
 import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
@@ -116,7 +139,7 @@ import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
-import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
+import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, validStoredProjectEntries, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { removeDesignStorage } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
@@ -353,6 +376,14 @@ function backupDoneNotice(count: number, shapes: number, name: string) {
   return tPlural(count, key, key, { shapes, name });
 }
 
+function safeLocalStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 function writeBackupProgress(progress: BackupProgress | null) {
   try {
     if (progress) window.localStorage.setItem(BACKUP_PROGRESS_KEY, JSON.stringify(progress));
@@ -398,8 +429,6 @@ function serverAnswerGate() {
 const PROJECT_NAME_LIMIT = 80;
 /** Und so lang der Dateiname auf dem Server, ohne Endung: beide Speicher kuerzen dort. */
 const SHARED_PROJECT_NAME_LIMIT = 115;
-const PROJECT_SHAPES_STORE_NAME = "projectShapes";
-const PROJECT_SHAPE_RESOURCES_STORE_NAME = "projectShapeResources";
 const PROJECT_ACCENTS: DashboardProject["accent"][] = ["cyan", "green", "gold", "red"];
 const STATIC_EXPORT_BUILD = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 const EDITOR_SKELETON_MIN_DURATION_MS = 320;
@@ -545,6 +574,7 @@ const StartPageSettings = dynamic(() => import("@/components/StartPageSettings")
 const FileBackupsDialog = dynamic(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog), { ssr: false });
 const BackupDiffersDialog = dynamic(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), { ssr: false });
 const BackupLostDialog = dynamic(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), { ssr: false });
+const NewerDesignDialog = dynamic(() => import("@/components/NewerDesignDialog").then((mod) => mod.NewerDesignDialog), { ssr: false });
 
 /** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
 async function relieveOverFineCadMeshes<T extends { shapes: WorkplaneShape[]; history?: EditorHistoryEntry[] }>(project: T, remesh: RemeshCadBrep) {
@@ -622,25 +652,10 @@ function projectShapeSaveContext(project: Pick<DashboardProject, "name" | "creat
 }
 
 function openProjectShapesConnection() {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    if (typeof window === "undefined" || !window.indexedDB) {
-      reject(new Error("Project shape storage is unavailable"));
-      return;
-    }
-
-    const request = window.indexedDB.open(PROJECT_SHAPES_DB_NAME, 3);
-    request.onupgradeneeded = () => {
-      const database = request.result;
-      if (!database.objectStoreNames.contains(PROJECT_SHAPES_STORE_NAME)) {
-        database.createObjectStore(PROJECT_SHAPES_STORE_NAME, { keyPath: "id" });
-      }
-      if (!database.objectStoreNames.contains(PROJECT_SHAPE_RESOURCES_STORE_NAME)) {
-        database.createObjectStore(PROJECT_SHAPE_RESOURCES_STORE_NAME, { keyPath: "id" });
-      }
-    };
-    request.onerror = () => reject(request.error ?? new Error("Could not open project shape storage"));
-    request.onsuccess = () => resolve(request.result);
-  });
+  if (typeof window === "undefined" || !window.indexedDB) {
+    return Promise.reject<IDBDatabase>(new Error("Project shape storage is unavailable"));
+  }
+  return openProjectShapesDatabase(window.indexedDB);
 }
 
 /**
@@ -722,6 +737,7 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
       attachments: restored.attachments,
       // Bodies meshed lighter than they were stored (Discussion #1042): the design is saved so again.
       relievedMeshes: relieved,
+      savedWithNewerVersion: restored.savedWithNewerVersion,
     };
   }
 
@@ -1131,9 +1147,8 @@ function readStoredProjects() {
   const legacyShapes: Record<string, { revision: number; shapes: WorkplaneShape[] }> = {};
   if (typeof window === "undefined") return { projects: [] as DashboardProject[], legacyShapes };
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]") as StoredDashboardProject[];
-    const projects = parsed
-      .filter((project) => typeof project.id === "string" && typeof project.name === "string")
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]");
+    const projects = validStoredProjectEntries<StoredDashboardProject>(parsed)
       .map((project, index) => {
         const id = project.id as string;
         const updatedAt = typeof project.updatedAt === "number" ? project.updatedAt : Date.now();
@@ -1275,6 +1290,38 @@ export default function Home() {
   const [designFolders, setDesignFolders] = useState<DesignFolder[]>([]);
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
   const designFoldersJsonRef = useRef<string | null>(null);
+  // Favorite designs on the start page (Discussion #2810), kept in this browser only.
+  const [designFavorites, setDesignFavorites] = useState<DesignFavorites>(emptyDesignFavorites);
+  const designFavoritesRef = useRef<DesignFavorites>(designFavorites);
+  designFavoritesRef.current = designFavorites;
+  useEffect(() => {
+    const stored = readDesignFavorites();
+    designFavoritesRef.current = stored;
+    setDesignFavorites(stored);
+  }, []);
+  const updateDesignFavorites = useCallback((transform: (current: DesignFavorites) => DesignFavorites) => {
+    const next = transform(designFavoritesRef.current);
+    if (next === designFavoritesRef.current) return;
+    designFavoritesRef.current = next;
+    setDesignFavorites(next);
+    writeDesignFavorites(next);
+  }, []);
+  const toServerFavorite = useCallback((project: SharedProject): ServerFavoriteDesign => {
+    const path = project.path ?? "";
+    const thumbnailUrl = project.thumbnailUrl
+      ?? (project.revision ? sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: project.fileName, path, revision: project.revision }) : undefined);
+    const entry: ServerFavoriteDesign = {
+      path,
+      fileName: project.fileName,
+      name: project.name,
+      updatedAt: project.updatedAt,
+      size: project.size,
+      revision: project.revision,
+    };
+    if (thumbnailUrl) entry.thumbnailUrl = thumbnailUrl;
+    if (project.description) entry.description = project.description;
+    return entry;
+  }, []);
   const [dashboardSection, setDashboardSection] = useState<DashboardSection>("home");
   const [query, setQuery] = useState("");
   // Bumped whenever a local design description is saved so search hits and card popovers re-read storage.
@@ -1417,6 +1464,8 @@ export default function Home() {
   };
   // Designs whose content this browser lost, asked about before a backup by hand (#2411).
   const [backupLostAsk, setBackupLostAsk] = useState<{ names: string[]; resolve: (backUp: boolean) => void } | null>(null);
+  // Designs of a newer layerling opened here: the window stays until it is closed, also over the editor.
+  const newerDesigns = useSyncExternalStore(subscribeToNewerDesigns, newerDesignWarnings, newerDesignWarnings);
   const answerBackupLost = (backUp: boolean) => {
     backupLostAsk?.resolve(backUp);
     setBackupLostAsk(null);
@@ -1729,7 +1778,11 @@ export default function Home() {
       sharedEnabledRef.current = Boolean(payload.enabled);
       setSharedProjectsEnabled(Boolean(payload.enabled));
       if (typeof payload.total === "number") setSharedTotal(payload.total);
-      setSharedProjects(Array.isArray(payload.projects) ? payload.projects : []);
+      const listedProjects = Array.isArray(payload.projects) ? payload.projects : [];
+      setSharedProjects(listedProjects);
+      if (response.ok && listedProjects.length > 0) {
+        updateDesignFavorites((current) => syncServerFavoritesFromListing(current, listedProjects.map(toServerFavorite)));
+      }
       setSharedFolders(Array.isArray(payload.folders) ? payload.folders : []);
       setSharedAllFolders(Array.isArray(payload.allFolders) ? payload.allFolders : []);
       // A folder that is gone takes us back to where it was, not to an error.
@@ -1780,12 +1833,16 @@ export default function Home() {
           });
           const payload = await response.json() as { projects?: SharedProject[]; folders?: SharedFolder[]; truncated?: boolean };
           if (controller.signal.aborted) return;
+          const searchProjects = Array.isArray(payload.projects) ? payload.projects : [];
           setSharedSearch({
             query: term,
-            projects: Array.isArray(payload.projects) ? payload.projects : [],
+            projects: searchProjects,
             folders: Array.isArray(payload.folders) ? payload.folders : [],
             truncated: Boolean(payload.truncated),
           });
+          if (searchProjects.length > 0) {
+            updateDesignFavorites((current) => syncServerFavoritesFromListing(current, searchProjects.map(toServerFavorite)));
+          }
         } catch {
           // Eine Suche, die nicht durchkommt, ist keine Meldung wert - die
           // Liste bleibt leer und die Kurzmeldung dem Speichern vorbehalten.
@@ -1802,8 +1859,9 @@ export default function Home() {
   }, [query, sharedProjectsEnabled, sharedSearchNonce]);
 
   useEffect(() => {
+    const storage = safeLocalStorage();
     // Vor allem anderen: Einstellungen aus der Zeit vor der Umbenennung holen.
-    migrateLegacyStorageKeys(window.localStorage);
+    migrateLegacyStorageKeys(storage);
     // Die erste Darstellung ist immer englisch, damit sie zum ausgelieferten
     // HTML passt; die gespeicherte oder erkannte Sprache greift direkt danach.
     // Every language but English is a file of its own (German too since Antigravity round 31): the start page waits
@@ -1812,14 +1870,18 @@ export default function Home() {
       setLanguage(detectLanguage(), false),
       new Promise<void>((resolve) => window.setTimeout(resolve, LANGUAGE_WAIT_MS)),
     ]);
-    // Left behind by the retired Challenges tutorials; nothing reads it now.
-    window.localStorage.removeItem("layerling.activeChallengeTutorial");
-    // The design name stays in the toolbar; the old switch is gone.
-    window.localStorage.removeItem("layerling.showProjectNameInToolbar");
-    const storedTheme = readStoredAppTheme(window.localStorage);
+    try {
+      // Left behind by the retired Challenges tutorials; nothing reads it now.
+      storage?.removeItem("layerling.activeChallengeTutorial");
+      // The design name stays in the toolbar; the old switch is gone.
+      storage?.removeItem("layerling.showProjectNameInToolbar");
+    } catch {
+      // Ignore storage write refusal in private/restricted browsers.
+    }
+    const storedTheme = readStoredAppTheme(storage);
     // A first visit takes the theme the server suggests (LAYERLING_DEFAULT_THEME), if it has one;
     // a browser that already has a theme on record keeps it. A static copy has no server to ask.
-    const themeOnRecord = hasStoredAppTheme(window.localStorage);
+    const themeOnRecord = hasStoredAppTheme(storage);
     if (!STATIC_EXPORT_BUILD) {
       void fetchServerDefaults().then((defaults) => {
         serverNewDesignsRef.current = defaults.newDesignsOnServer;
@@ -1831,7 +1893,7 @@ export default function Home() {
       serverAnswer.defaults();
     }
     // "Make default" kept in the server store comes back to a browser that forgot it.
-    void syncWorkspaceDefaultWithServer(window.localStorage).finally(serverAnswer.settings);
+    void syncWorkspaceDefaultWithServer(storage).finally(serverAnswer.settings);
     setAppTheme(storedTheme, false);
     setThemePreference(storedTheme);
     const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -1935,11 +1997,14 @@ export default function Home() {
   }, [startEditorTransition]);
 
   // And a default saved here goes to the store, for the other browsers.
-  useEffect(() => sendSavedWorkspaceDefaultsToServer(window.localStorage), []);
+  useEffect(() => sendSavedWorkspaceDefaultsToServer(safeLocalStorage()), []);
 
   // Closed or reloaded in the usual way: nothing crashed while a design opened (#1157).
   useEffect(() => {
-    const forget = () => forgetDesignOpening(window.localStorage);
+    const forget = () => {
+      const storage = safeLocalStorage();
+      if (storage) forgetDesignOpening(storage);
+    };
     window.addEventListener("pagehide", forget);
     return () => window.removeEventListener("pagehide", forget);
   }, []);
@@ -1962,7 +2027,7 @@ export default function Home() {
       setResolvedTheme(resolveAppTheme(themePreference, media.matches));
       applyAppTheme(themePreference, media.matches);
     };
-    storeAppTheme(window.localStorage, themePreference);
+    storeAppTheme(safeLocalStorage(), themePreference);
     applyCurrentTheme();
     if (themePreference !== "system") return;
     media.addEventListener("change", applyCurrentTheme);
@@ -2153,6 +2218,8 @@ export default function Home() {
           return;
         }
         window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
+        // Stored by a newer layerling in this browser and opened by an older one, say after the server went back a version.
+        if (record && "savedWithNewerVersion" in record) warnOfNewerDesign(activeProject.name, record.savedWithNewerVersion);
         const loadedRevision = record?.revision ?? 0;
         const revision = Math.max(activeProject.revision ?? 0, loadedRevision, 1);
         const loadedEntry = projectShapeCacheEntry(Math.max(loadedRevision, 1), record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
@@ -2742,6 +2809,7 @@ export default function Home() {
         : openedMessage;
       const message = problem ? `${versionMessage}. ${problem}` : versionMessage;
       setDashboardNotice(message);
+      warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
       openEditor(project.id, { allowMissingFromStorage: true });
       return { ok: true, message };
     } catch (error) {
@@ -2780,6 +2848,16 @@ export default function Home() {
       const { live } = await settledSharedCard(sharedProject);
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(live.path ?? "", live.fileName)}`, { cache: "no-store" });
       if (!response.ok) {
+        if (response.status === 404 && isServerFavorite(designFavoritesRef.current, live)) {
+          const notice = t("favorites.missingNotice", { name: sharedProject.name });
+          setDashboardNotice(notice);
+          setDashboardNoticeAction({
+            notice,
+            label: t("favorites.remove"),
+            run: () => updateDesignFavorites((current) => removeServerFavorite(current, live)),
+          });
+          return;
+        }
         const payload = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(payload.error ?? t("error.sharedFailDownload"));
       }
@@ -2872,7 +2950,8 @@ export default function Home() {
     });
     // What the browser kept beside the designs (views, named selections, measurements) goes with them.
     removeDesignStorage(projectIds);
-  }, []);
+    updateDesignFavorites((current) => removeBrowserFavorites(current, projectIds));
+  }, [updateDesignFavorites]);
 
   /** Null when the design was deleted, otherwise the notice that says why not. */
   const deleteSharedProject = useCallback(async (sharedProject: SharedProject): Promise<string | null> => {
@@ -2893,6 +2972,7 @@ export default function Home() {
       const gone = (project: SharedProject) => (project.fileName === live.fileName && (project.path ?? "") === where)
         || (project.fileName === sharedProject.fileName && (project.path ?? "") === cardWhere);
       setSharedProjects((current) => current.filter((project) => !gone(project)));
+      updateDesignFavorites((current) => removeServerFavorite(removeServerFavorite(current, live), sharedProject));
       // A search's hits are not a folder's listing: the deleted design leaves them too, or its card stayed there.
       setSharedSearch((current) => current && { ...current, projects: current.projects.filter((project) => !gone(project)) });
       // The tab counts the whole server store from the listing; without this it kept the deleted design until the
@@ -2953,6 +3033,16 @@ export default function Home() {
         updateProjectsNow((current) => current.map((project) => project.sharedProject && follows(project)
           ? { ...project, sharedProject: { ...project.sharedProject, fileName: saved.fileName || project.sharedProject.fileName, revision: saved.revision } }
           : project));
+        const nextFileName = saved.fileName || live.fileName;
+        updateDesignFavorites((current) => updateServerFavorite(current, { path: where, fileName: live.fileName }, {
+          ...toServerFavorite(live),
+          path: where,
+          fileName: nextFileName,
+          revision: saved.revision,
+          updatedAt: Date.now(),
+          thumbnailUrl: sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: nextFileName, path: where, revision: saved.revision }),
+          description: text || undefined,
+        }));
         return undefined;
       };
       await (workingId ? queueSharedStep(workingId, step) : step());
@@ -3018,6 +3108,12 @@ export default function Home() {
           if (!binding || (binding.fileName !== done.fileName && binding.fileName !== activeFileName) || (binding.path ?? "") !== activeFrom) return project;
           return { ...project, sharedProject: { ...binding, fileName: done.fileName, path: done.path ?? targetPath, revision: done.revision } };
         }));
+        const movedFavorite = toServerFavorite({ ...done, path: done.path ?? targetPath });
+        updateDesignFavorites((current) => updateServerFavorite(
+          updateServerFavorite(current, { path: activeFrom, fileName: activeFileName }, movedFavorite),
+          { path: live.path ?? "", fileName: live.fileName },
+          movedFavorite,
+        ));
         return done;
       };
       if (from === targetPath) return;
@@ -3145,6 +3241,7 @@ export default function Home() {
       updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
         : [project, ...current]);
+      warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
       // Stored here: now the file on the server can go, but only the one that was fetched.
       const removal = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, {
         method: "DELETE",
@@ -3153,10 +3250,12 @@ export default function Home() {
       if (!removal?.ok) {
         const payload = removal ? await removal.json().catch(() => ({})) as { error?: string } : {};
         const reason = payload.error ? localizedError(payload.error) : t("notice.deleteSharedFailed");
+        updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, true));
         setDashboardNotice(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}`);
         await refreshSharedProjects();
         return;
       }
+      updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, false));
       setSharedProjects((current) => current.filter((candidate) => !(candidate.fileName === fileName && (candidate.path ?? "") === where)));
       setSharedSearch((current) => current && { ...current, projects: current.projects.filter((candidate) => !(candidate.fileName === fileName && (candidate.path ?? "") === where)) });
       setSharedTotal((total) => (total === null ? null : Math.max(0, total - 1)));
@@ -3224,6 +3323,13 @@ export default function Home() {
         renamedAwayRef.current[projectId]?.delete(saved.fileName);
       }
       if (!detached) setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath });
+      if (!detached && saveBackToSource && own) {
+        updateDesignFavorites((current) => updateServerFavorite(
+          current,
+          { path: own.path ?? "", fileName: own.fileName },
+          toServerFavorite({ ...saved, path: saved.path ?? targetPath }),
+        ));
+      }
       // An app that frames layerling and may hear it (Discussion #2536) learns which file changed, not what is in it.
       embedHostLinkRef.current?.saved([saved.path ?? targetPath, saved.fileName].filter(Boolean).join("/"));
       return saved;
@@ -3357,6 +3463,7 @@ export default function Home() {
       setProjects((current) => current.map((candidate) => candidate.id === projectId
         ? { ...candidate, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? target } }
         : candidate));
+      updateDesignFavorites((current) => migrateBrowserFavoriteToServer(current, projectId, toServerFavorite({ ...saved, path: saved.path ?? target })));
       await refreshSharedProjects();
       setDashboardNotice(t("notice.savedToServer", { name: saved.name }));
     } catch (error) {
@@ -3410,6 +3517,7 @@ export default function Home() {
         setProjects((current) => current.map((candidate) => candidate.id === project.id
           ? { ...candidate, folderId: null, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? path } }
           : candidate));
+        updateDesignFavorites((current) => migrateBrowserFavoriteToServer(current, project.id, toServerFavorite({ ...saved, path: saved.path ?? path })));
         moved.add(project.id);
         done += 1;
       } catch (error) {
@@ -3540,6 +3648,12 @@ export default function Home() {
         if (!binding || (where !== folderPath && !where.startsWith(`${folderPath}/`))) return project;
         return { ...project, sharedProject: { ...binding, path: renamedTo + where.slice(folderPath.length) } };
       }));
+      updateDesignFavorites((current) => rewriteServerFavoritesFolder(
+        current,
+        folderPath,
+        renamedTo,
+        (design) => sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, design),
+      ));
       // Standing inside the folder that was renamed means following it.
       if (sharedPathRef.current === folderPath || sharedPathRef.current.startsWith(`${folderPath}/`)) {
         await refreshSharedProjects(renamedTo + sharedPathRef.current.slice(folderPath.length));
@@ -3577,6 +3691,12 @@ export default function Home() {
         if (!binding || (where !== folderPath && !where.startsWith(`${folderPath}/`))) return project;
         return { ...project, sharedProject: { ...binding, path: movedTo + where.slice(folderPath.length) } };
       }));
+      updateDesignFavorites((current) => rewriteServerFavoritesFolder(
+        current,
+        folderPath,
+        movedTo,
+        (design) => sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, design),
+      ));
       // Standing inside the folder that was moved means following it.
       if (sharedPathRef.current === folderPath || sharedPathRef.current.startsWith(`${folderPath}/`)) {
         await refreshSharedProjects(movedTo + sharedPathRef.current.slice(folderPath.length));
@@ -3614,6 +3734,7 @@ export default function Home() {
       const payload = await response.json().catch(() => ({})) as { error?: string; deleted?: boolean };
       if (!response.ok || !payload.deleted) throw new Error(payload.error ?? t("notice.folderDeleteFailed"));
       // What was inside is gone from the server, and so are the working copies of it here (#265).
+      updateDesignFavorites((current) => removeServerFavoritesUnderFolder(current, folderPath));
       await removeWorkingCopies(projectsRef.current
         .filter((project) => {
           const where = project.sharedProject?.path ?? "";
@@ -4132,6 +4253,7 @@ export default function Home() {
               delete next[refilled.id];
               return next;
             });
+            warnOfNewerDesign(refilled.name, restored.savedWithNewerVersion);
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
@@ -4200,6 +4322,7 @@ export default function Home() {
           project = outcome.project;
           if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
         }
+        warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
         await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch (error) {
         if (error instanceof BackupTooLargeError) {
@@ -4263,6 +4386,7 @@ export default function Home() {
           } else {
             copied += 1;
           }
+          warnOfNewerDesign(taken.name, restored.savedWithNewerVersion);
           await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
         } catch (error) {
           if (error instanceof BackupTooLargeError) {
@@ -4500,6 +4624,7 @@ export default function Home() {
     void Promise.all(removals).then(() => deleteHiddenCopies(deleted, remainingIds)).catch(() => undefined);
     // What the browser kept beside the designs (views, named selections, measurements) goes with them.
     removeDesignStorage(deleted.map((project) => project.id));
+    updateDesignFavorites((current) => removeBrowserFavorites(current, deleted.map((project) => project.id)));
     if (deleted.length > 1) setDashboardNotice(tPlural(deleted.length, "notice.deletedDesigns", "notice.deletedDesigns"));
   };
 
@@ -4722,6 +4847,11 @@ export default function Home() {
         const wasRenamed = (project: SharedProject) => project.fileName === binding.fileName && (project.path ?? "") === (binding.path ?? "");
         setSharedProjects((current) => current.map((project) => (wasRenamed(project) ? { ...project, ...renamed } : project)));
         setSharedSearch((current) => current && { ...current, projects: current.projects.map((project) => (wasRenamed(project) ? { ...project, ...renamed } : project)) });
+        updateDesignFavorites((current) => updateServerFavorite(
+          current,
+          { path: binding.path ?? "", fileName: binding.fileName },
+          toServerFavorite({ ...renamed, path: renamed.path ?? binding.path ?? "" }),
+        ));
         return renamed;
       });
     } catch (error) {
@@ -4793,6 +4923,9 @@ export default function Home() {
           hasProjects={projects.length > 0}
           projects={visibleProjects}
           designFolders={designFolders}
+          designFavorites={designFavorites}
+          onToggleBrowserFavorite={(projectId) => updateDesignFavorites((current) => toggleBrowserFavorite(current, projectId))}
+          onToggleServerFavorite={(project) => updateDesignFavorites((current) => toggleServerFavorite(current, toServerFavorite(project)))}
           visibleFolders={visibleFolders}
           openFolderId={openFolderId}
           localDesigns={localDesigns}
@@ -4982,6 +5115,7 @@ export default function Home() {
       {view === "editor" && (editorLoading || !canRenderEditor) ? <EditorLoadingSkeleton /> : null}
       {heightColoursDialog}
       {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
+      {newerDesigns.length ? <NewerDesignDialog designs={newerDesigns} current={LYL_CREATED_WITH_VERSION} onClose={closeNewerDesignWarning} /> : null}
       {backupLostAsk ? <BackupLostDialog names={backupLostAsk.names} onAnswer={answerBackupLost} /> : null}
       {backupSettingsAsk ? (
         <DashboardConfirmDialog
@@ -5149,6 +5283,9 @@ function Dashboard({
   hasProjects,
   projects,
   designFolders,
+  designFavorites,
+  onToggleBrowserFavorite,
+  onToggleServerFavorite,
   visibleFolders,
   openFolderId,
   localDesigns,
@@ -5238,6 +5375,9 @@ function Dashboard({
   projects: DashboardProject[];
   /** Every folder of this browser, the ones to show here, and the folder that is open (null: the top level). */
   designFolders: DesignFolder[];
+  designFavorites: DesignFavorites;
+  onToggleBrowserFavorite: (projectId: string) => void;
+  onToggleServerFavorite: (project: SharedProject) => void;
   visibleFolders: DesignFolder[];
   openFolderId: string | null;
   /** The designs a folder counts. */
@@ -5394,6 +5534,7 @@ function Dashboard({
   const [localFolderDialog, setLocalFolderDialog] = useState<{ mode: "create" } | { mode: "rename"; id: string; current: string } | null>(null);
   const [localFolderNameDraft, setLocalFolderNameDraft] = useState("");
   const [openLocalFolderMenuId, setOpenLocalFolderMenuId] = useState<string | null>(null);
+  const [openFavoriteMenuKey, setOpenFavoriteMenuKey] = useState<string | null>(null);
   // A card menu at the foot of the window opens upwards, so Delete is not hidden under the taskbar (Discussion #2318).
   const [cardMenuOpensUp, setCardMenuOpensUp] = useState(false);
   useLayoutEffect(() => {
@@ -5403,7 +5544,7 @@ function Dashboard({
     if (!menu || !card || !view) return;
     const cardTop = card.getBoundingClientRect().top - view.top;
     setCardMenuOpensUp(cardMenuShouldOpenUp(cardTop, menu.offsetHeight, view.bottom - view.top, view.scroller ? view.scroller.scrollTop : window.scrollY));
-  }, [openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId]);
+  }, [openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId, openFavoriteMenuKey]);
   // What still stands out of the view, under the title bar or below, is scrolled into it.
   useLayoutEffect(() => {
     const menu = document.querySelector<HTMLElement>(".project-card-menu");
@@ -5414,9 +5555,9 @@ function Dashboard({
     if (shift === 0) return;
     if (view.scroller) view.scroller.scrollTop += shift;
     else window.scrollBy(0, shift);
-  }, [cardMenuOpensUp, openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId]);
+  }, [cardMenuOpensUp, openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId, openFavoriteMenuKey]);
   const cardMenuClass = cardMenuOpensUp ? "project-card-menu opens-up" : "project-card-menu";
-  const anyCardMenuOpen = Boolean(openProjectMenuId || openSharedProjectMenuKey || openFolderMenuName || openLocalFolderMenuId);
+  const anyCardMenuOpen = Boolean(openProjectMenuId || openSharedProjectMenuKey || openFolderMenuName || openLocalFolderMenuId || openFavoriteMenuKey);
   useEffect(() => {
     if (!anyCardMenuOpen) return;
     const closeAllMenus = () => {
@@ -5424,6 +5565,7 @@ function Dashboard({
       setOpenSharedProjectMenuKey(null);
       setOpenFolderMenuName(null);
       setOpenLocalFolderMenuId(null);
+      setOpenFavoriteMenuKey(null);
     };
     const onPointerDown = (event: PointerEvent) => {
       if (event.target instanceof Element && event.target.closest(".project-card-menu, .project-menu-trigger")) return;
@@ -5471,15 +5613,25 @@ function Dashboard({
     onQueryChange("");
     onOpenStoreFolder(folderPath);
   };
-  const projectPendingDelete = projects.find((project) => project.id === projectPendingDeleteId) ?? null;
-  const projectPendingHistoryCut = projects.find((project) => project.id === projectPendingHistoryCutId) ?? null;
-  const sharedProjectPendingDelete = shownSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey) ?? null;
-  const projectPendingRename = projects.find((project) => project.id === projectPendingRenameId) ?? null;
-  const projectForDescription = projects.find((project) => project.id === projectDescriptionId) ?? null;
+  const favoriteBrowserProjects = useMemo(
+    () => sortDesigns(localDesigns.filter((project) => isBrowserFavorite(designFavorites, project.id)), sortMode),
+    [localDesigns, designFavorites, sortMode],
+  );
+  const favoriteSharedProjects = useMemo(
+    () => sortDesigns(designFavorites.server.map((entry): SharedProject => ({ ...entry })), sortMode),
+    [designFavorites.server, sortMode],
+  );
+  const projectPendingDelete = localDesigns.find((project) => project.id === projectPendingDeleteId) ?? null;
+  const projectPendingHistoryCut = localDesigns.find((project) => project.id === projectPendingHistoryCutId) ?? null;
+  const sharedProjectPendingDelete = shownSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
+    ?? favoriteSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
+    ?? null;
+  const projectPendingRename = localDesigns.find((project) => project.id === projectPendingRenameId) ?? null;
+  const projectForDescription = localDesigns.find((project) => project.id === projectDescriptionId) ?? null;
   const projectDescriptions = useMemo(() => {
     void descriptionsChanged;
-    return new Map(projects.map((project) => [project.id, readDesignDescription(project.id)]));
-  }, [projects, descriptionsChanged]);
+    return new Map(localDesigns.map((project) => [project.id, readDesignDescription(project.id)]));
+  }, [localDesigns, descriptionsChanged]);
 
   // What can be chosen is what the open list shows: the designs of this browser, or those of the server folder.
   // In the students' folder a teacher only reads (Discussion #2536): nothing there is moved, renamed or chosen.
@@ -5501,6 +5653,7 @@ function Dashboard({
   const startSelecting = () => {
     setOpenProjectMenuId(null);
     setOpenSharedProjectMenuKey(null);
+    setOpenFavoriteMenuKey(null);
     setSelecting(true);
   };
   const confirmSelectionDelete = () => {
@@ -5564,15 +5717,16 @@ function Dashboard({
 
   useEffect(() => {
     if (!projectPendingDeleteId) return;
-    if (projects.some((project) => project.id === projectPendingDeleteId)) return;
+    if (localDesigns.some((project) => project.id === projectPendingDeleteId)) return;
     setProjectPendingDeleteId(null);
-  }, [projectPendingDeleteId, projects]);
+  }, [projectPendingDeleteId, localDesigns]);
 
   useEffect(() => {
     if (!sharedProjectPendingDeleteKey) return;
-    if (shownSharedProjects.some((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)) return;
+    if (shownSharedProjects.some((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
+      || favoriteSharedProjects.some((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)) return;
     setSharedProjectPendingDeleteKey(null);
-  }, [sharedProjectPendingDeleteKey, shownSharedProjects]);
+  }, [sharedProjectPendingDeleteKey, shownSharedProjects, favoriteSharedProjects]);
 
   const confirmOpenWithoutHistory = () => {
     if (!projectPendingHistoryCut) return;
@@ -5606,6 +5760,7 @@ function Dashboard({
   const startProjectDescription = (project: DashboardProject) => {
     descriptionSeqRef.current += 1;
     setOpenProjectMenuId(null);
+    setOpenFavoriteMenuKey(null);
     setSharedDescriptionEdit(null);
     setProjectDescriptionId(project.id);
     setProjectDescriptionDraft(readDesignDescription(project.id));
@@ -5614,6 +5769,7 @@ function Dashboard({
   const startSharedDescription = async (project: SharedProject) => {
     const seq = ++descriptionSeqRef.current;
     setOpenSharedProjectMenuKey(null);
+    setOpenFavoriteMenuKey(null);
     const loaded = await onLoadSharedDescription(project);
     if (!loaded || descriptionSeqRef.current !== seq) return;
     setProjectDescriptionId(null);
@@ -5647,6 +5803,7 @@ function Dashboard({
 
   const startProjectRename = (project: DashboardProject) => {
     setOpenProjectMenuId(null);
+    setOpenFavoriteMenuKey(null);
     setProjectPendingRenameId(project.id);
     setProjectNameDraft(project.name);
   };
@@ -5702,7 +5859,9 @@ function Dashboard({
         ? t("shared.folderNameTaken")
         : "";
 
-  const projectPendingMove = sharedProjects.find((project) => sharedProjectKey(project) === projectPendingMoveKey) ?? null;
+  const projectPendingMove = sharedProjects.find((project) => sharedProjectKey(project) === projectPendingMoveKey)
+    ?? favoriteSharedProjects.find((project) => sharedProjectKey(project) === projectPendingMoveKey)
+    ?? null;
   // The students' folder takes nothing (Discussion #2536), so it is no place to move a design to.
   const moveTargetFolders = sharedFolders.filter((folder) => !inStudentsFolder(joinStorePath(sharedPath, folder.name)));
   const folderPendingDelete = sharedFolders.find((folder) => folder.name === folderPendingDeleteName) ?? null;
@@ -5747,7 +5906,7 @@ function Dashboard({
     : null;
   const localFolderProblemMessage = folderProblemText(localFolderProblem);
   const localFolderPendingDelete = designFolders.find((folder) => folder.id === localFolderPendingDeleteId) ?? null;
-  const designSingleMove = projects.find((project) => project.id === designPendingMoveId) ?? null;
+  const designSingleMove = localDesigns.find((project) => project.id === designPendingMoveId) ?? null;
   // The move dialog serves one design (its card's menu) or the designs chosen in the list (Discussion #2562).
   const designsToMove = designSingleMove ? [designSingleMove] : selectionMoveOpen && selecting && activeSection !== "shared" ? selectedLocal : [];
   const designPendingMove = designsToMove.length > 0 ? designsToMove : null;
@@ -5825,6 +5984,340 @@ function Dashboard({
     closeProjectRename();
   };
 
+  const closeAllCardMenus = () => {
+    setOpenProjectMenuId(null);
+    setOpenSharedProjectMenuKey(null);
+    setOpenFolderMenuName(null);
+    setOpenLocalFolderMenuId(null);
+    setOpenFavoriteMenuKey(null);
+  };
+
+  // A design of the server can come back into this browser (#1572), unless the server wants every design kept there.
+  const canTakeIntoBrowser = sharedProjectsEnabled && !newDesignsOnServerLocked;
+
+  const renderSharedCardMenu = (project: SharedProject, closeMenu: () => void, allowMove: boolean) => {
+    const key = sharedProjectKey(project);
+    const studentDesign = inStudentsFolder(project.path);
+    const favorited = isServerFavorite(designFavorites, project);
+    return (
+      <>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            closeMenu();
+            onToggleServerFavorite(project);
+          }}
+        >
+          <Star size={16} fill={favorited ? "currentColor" : "none"} />
+          <span>{t(favorited ? "favorites.remove" : "favorites.add")}</span>
+        </button>
+        {studentDesign ? null : (
+          <>
+            {allowMove ? (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  closeMenu();
+                  setProjectPendingMoveKey(key);
+                }}
+              >
+                <FolderInput size={16} />
+                <span>{t("shared.moveTo")}</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                closeMenu();
+                onDuplicateSharedProject(project);
+              }}
+            >
+              <Copy size={16} />
+              <span>{t("common.duplicate")}</span>
+            </button>
+            {/\.lyl$/i.test(project.fileName) ? (
+              <button type="button" role="menuitem" title={t("dashboard.descriptionTitle")} onClick={() => void startSharedDescription(project)}>
+                <FileText size={16} />
+                <span>{t("dashboard.description")}</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              role="menuitem"
+              title={t("dashboard.openCopyTitle")}
+              onClick={() => {
+                closeMenu();
+                onDuplicateSharedProject(project, true);
+              }}
+            >
+              <CopyPlus size={16} />
+              <span>{t("dashboard.openCopy")}</span>
+            </button>
+            {canTakeIntoBrowser ? (
+              <button
+                type="button"
+                role="menuitem"
+                title={t("dashboard.takeIntoBrowserTitle")}
+                onClick={() => {
+                  closeMenu();
+                  setSharedProjectPendingTake(project);
+                }}
+              >
+                <MonitorDown size={16} />
+                <span>{t("dashboard.takeIntoBrowser")}</span>
+              </button>
+            ) : null}
+            <button
+              className="delete"
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                closeMenu();
+                setSharedProjectPendingDeleteKey(key);
+              }}
+            >
+              <Trash2 size={16} />
+              <span>{t("common.delete")}</span>
+            </button>
+          </>
+        )}
+      </>
+    );
+  };
+
+  const renderLocalCardMenu = (project: DashboardProject, closeMenu: () => void) => {
+    const favorited = isBrowserFavorite(designFavorites, project.id);
+    return (
+      <>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            closeMenu();
+            onToggleBrowserFavorite(project.id);
+          }}
+        >
+          <Star size={16} fill={favorited ? "currentColor" : "none"} />
+          <span>{t(favorited ? "favorites.remove" : "favorites.add")}</span>
+        </button>
+        <button type="button" role="menuitem" onClick={() => startProjectRename(project)}>
+          <Pencil size={16} />
+          <span>{t("common.rename")}</span>
+        </button>
+        <button type="button" role="menuitem" title={t("dashboard.descriptionTitle")} onClick={() => startProjectDescription(project)}>
+          <FileText size={16} />
+          <span>{t("dashboard.description")}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            closeMenu();
+            onDuplicateProject(project.id);
+          }}
+        >
+          <Copy size={16} />
+          <span>{t("common.duplicate")}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          title={t("dashboard.openCopyTitle")}
+          onClick={() => {
+            closeMenu();
+            onDuplicateProject(project.id, true);
+          }}
+        >
+          <CopyPlus size={16} />
+          <span>{t("dashboard.openCopy")}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          title={t("dashboard.openWithoutHistoryTitle")}
+          onClick={() => {
+            closeMenu();
+            setProjectPendingHistoryCutId(project.id);
+          }}
+        >
+          <ToolbarHistoryIcon width={16} height={16} />
+          <span>{t("dashboard.openWithoutHistory")}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          title={t("backups.openTitle")}
+          onClick={() => {
+            closeMenu();
+            onShowBackups({ projectId: project.id, fileHandle: linkedLylFile(project.id), name: project.name });
+          }}
+        >
+          <History size={16} />
+          <span>{t("backups.title")}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            closeMenu();
+            setDesignPendingMoveId(project.id);
+          }}
+        >
+          <FolderInput size={16} />
+          <span>{t("shared.moveTo")}</span>
+        </button>
+        {sharedProjectsEnabled ? (
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              closeMenu();
+              onSendProjectToServer(project.id);
+            }}
+          >
+            <Server size={16} />
+            <span>{t("dashboard.sendToServer")}</span>
+          </button>
+        ) : null}
+        <button
+          className="delete"
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            closeMenu();
+            setProjectPendingDeleteId(project.id);
+          }}
+        >
+          <Trash2 size={16} />
+          <span>{t("common.delete")}</span>
+        </button>
+      </>
+    );
+  };
+
+  const showServerFavorites = shouldShowFavoritesSection({
+    count: favoriteSharedProjects.length,
+    inFolder: Boolean(sharedPath),
+    searching: Boolean(searchResults || searchTerm),
+    selecting,
+  });
+  const showBrowserFavorites = shouldShowFavoritesSection({
+    count: favoriteBrowserProjects.length,
+    inFolder: Boolean(openFolderId),
+    searching: localSearch,
+    selecting,
+  });
+
+  const favoriteServerItems: FavoriteDesignCardItem[] = showServerFavorites
+    ? favoriteSharedProjects.map((project, index) => {
+      const key = sharedProjectKey(project);
+      const menuKey = `fav-shared:${key}`;
+      const isOpening = openingSharedKey === key;
+      const studentDesign = inStudentsFolder(project.path);
+      return {
+        key: menuKey,
+        name: project.name,
+        shared: true,
+        opening: isOpening,
+        disabled: Boolean(openingSharedKey),
+        description: project.description,
+        title: project.description ? (studentDesign ? t("shared.studentDesignHint") : undefined) : cardTooltip(project.name, studentDesign ? t("shared.studentDesignHint") : undefined),
+        preview: <ProjectPreview accent={PROJECT_ACCENTS[index % PROJECT_ACCENTS.length]} thumbnailUrl={project.thumbnailUrl} loading={isOpening} />,
+        meta: isOpening ? (
+          <span className="project-card-meta-loading">
+            <LoaderCircle size={13} className="project-preview-spinner" />
+            <span>{t("notice.openingShared", { name: project.name })}</span>
+          </span>
+        ) : (
+          <>
+            {project.description ? (
+              <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
+            ) : null}
+            {`${formatUpdated(project.updatedAt, language)} - ${formatFileSize(project.size)}`}
+          </>
+        ),
+        popover: project.description ? (
+          <DesignDescriptionPopover
+            name={project.name}
+            text={project.description}
+            disabled={openFavoriteMenuKey === menuKey || sharedDescriptionEdit !== null || isOpening}
+          />
+        ) : undefined,
+        optionsLabel: t("shared.optionsFor", { name: project.name }),
+        optionsTitle: t("shared.options"),
+        menuLabel: t("shared.menuFor", { name: project.name }),
+        menuOpen: openFavoriteMenuKey === menuKey,
+        onOpen: () => {
+          if (openingSharedKey) return;
+          onOpenSharedProject(project);
+        },
+        onToggleMenu: () => {
+          setOpenProjectMenuId(null);
+          setOpenSharedProjectMenuKey(null);
+          setOpenFolderMenuName(null);
+          setOpenLocalFolderMenuId(null);
+          setOpenFavoriteMenuKey((current) => (current === menuKey ? null : menuKey));
+        },
+        onContextMenu: (event) => {
+          event.preventDefault();
+          closeAllCardMenus();
+          setOpenFavoriteMenuKey(menuKey);
+        },
+        menu: renderSharedCardMenu(project, () => setOpenFavoriteMenuKey(null), true),
+      };
+    })
+    : [];
+
+  const favoriteBrowserItems: FavoriteDesignCardItem[] = showBrowserFavorites
+    ? favoriteBrowserProjects.map((project) => {
+      const menuKey = `fav-local:${project.id}`;
+      const description = projectDescriptions.get(project.id);
+      return {
+        key: menuKey,
+        name: project.name,
+        description: description || undefined,
+        title: description ? undefined : cardTooltip(project.name),
+        preview: <ProjectPreview accent={project.accent} thumbnailUrl={project.thumbnailUrl} />,
+        meta: (
+          <>
+            {description ? (
+              <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
+            ) : null}
+            {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCount", "dashboard.shapeCount")}
+          </>
+        ),
+        popover: description ? (
+          <DesignDescriptionPopover
+            name={project.name}
+            text={description}
+            disabled={openFavoriteMenuKey === menuKey || projectDescriptionId !== null}
+          />
+        ) : undefined,
+        optionsLabel: t("dashboard.projectOptionsFor", { name: project.name }),
+        optionsTitle: t("dashboard.projectOptions"),
+        menuLabel: t("dashboard.optionsFor", { name: project.name }),
+        menuOpen: openFavoriteMenuKey === menuKey,
+        onOpen: () => onOpenProject(project.id),
+        onToggleMenu: () => {
+          setOpenProjectMenuId(null);
+          setOpenSharedProjectMenuKey(null);
+          setOpenFolderMenuName(null);
+          setOpenLocalFolderMenuId(null);
+          setOpenFavoriteMenuKey((current) => (current === menuKey ? null : menuKey));
+        },
+        onContextMenu: (event) => {
+          event.preventDefault();
+          closeAllCardMenus();
+          setOpenFavoriteMenuKey(menuKey);
+        },
+        menu: renderLocalCardMenu(project, () => setOpenFavoriteMenuKey(null)),
+      };
+    })
+    : [];
+
   const welcome = useWelcomeHidden();
   // Brought back from the footer: open, and scrolled into view.
   const [welcomeReopened, setWelcomeReopened] = useState(false);
@@ -5837,8 +6330,6 @@ function Dashboard({
   // The counts are of the whole place, or of what the search found there.
   const browserCount = localSearch ? projects.length : localDesigns.length;
   const serverCount = searchResults ? searchResults.projects.length : sharedTotal ?? sharedProjects.length;
-  // A design of the server can come back into this browser (#1572), unless the server wants every design kept there.
-  const canTakeIntoBrowser = sharedProjectsEnabled && !newDesignsOnServerLocked;
   const browserTab: DesignTab<DashboardSection> = {
     id: "home",
     label: t("dashboard.tabBrowser", { count: browserCount }),
@@ -6133,11 +6624,11 @@ function Dashboard({
                 <option value="name">{t("dashboard.sortName")}</option>
               </select>
             </label>
-            <div className="dashboard-segmented" aria-label={t("dashboard.viewLabel")}>
-              <button className={viewMode === "grid" ? "active" : ""} type="button" aria-label={t("dashboard.viewGrid")} onClick={() => onViewModeChange("grid")}>
+            <div className="dashboard-segmented" role="group" aria-label={t("dashboard.viewLabel")}>
+              <button className={viewMode === "grid" ? "active" : ""} type="button" aria-label={t("dashboard.viewGrid")} aria-pressed={viewMode === "grid"} onClick={() => onViewModeChange("grid")}>
                 <Grid3X3 size={17} />
               </button>
-              <button className={viewMode === "list" ? "active" : ""} type="button" aria-label={t("dashboard.viewList")} onClick={() => onViewModeChange("list")}>
+              <button className={viewMode === "list" ? "active" : ""} type="button" aria-label={t("dashboard.viewList")} aria-pressed={viewMode === "list"} onClick={() => onViewModeChange("list")}>
                 <List size={18} />
               </button>
             </div>
@@ -6187,6 +6678,9 @@ function Dashboard({
               </div>
               {studentsHere ? <p className="dashboard-section-subtitle" role="note">{t("shared.studentsReadOnly")}</p> : null}
               {selectionBar}
+              {showServerFavorites ? (
+                <FavoriteDesignsSection items={favoriteServerItems} viewMode={viewMode} cardMenuClass={cardMenuClass} />
+              ) : null}
               {/* Inside a folder the grid is drawn even when there is nothing in
                   it, because the way back is one of its tiles. */}
               {shownSharedProjects.length > 0 || shownSharedFolders.length > 0 || (sharedPath && !searchResults) ? (
@@ -6272,6 +6766,7 @@ function Dashboard({
                         onClick={() => {
                           setOpenProjectMenuId(null);
                           setOpenSharedProjectMenuKey(null);
+                          setOpenFavoriteMenuKey(null);
                           setOpenFolderMenuName((current) => (current === folder.name ? null : folder.name));
                         }}
                       >
@@ -6335,11 +6830,9 @@ function Dashboard({
                       title={project.description ? (studentDesign ? t("shared.studentDesignHint") : undefined) : cardTooltip(project.name, studentDesign ? t("shared.studentDesignHint") : !searchResults && !selecting && t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint"))}
                       onContextMenu={(event) => {
                         // A right click opens the card's menu, as on a design of this browser (Discussion #2278).
-                        if (selecting || studentDesign) return;
+                        if (selecting) return;
                         event.preventDefault();
-                        setOpenProjectMenuId(null);
-                        setOpenFolderMenuName(null);
-                        setOpenLocalFolderMenuId(null);
+                        closeAllCardMenus();
                         setOpenSharedProjectMenuKey(key);
                       }}
                       onDragStart={(event) => {
@@ -6388,6 +6881,7 @@ function Dashboard({
                           )}
                         </span>
                       </button>
+                      {isServerFavorite(designFavorites, project) ? <FavoriteStarMark /> : null}
                       {project.description ? (
                         <DesignDescriptionPopover
                           name={project.name}
@@ -6411,7 +6905,7 @@ function Dashboard({
                       ) : null}
                       {selecting ? (
                         <span className="project-card-check" aria-hidden="true"><Check size={16} strokeWidth={3} /></span>
-                      ) : studentDesign ? null : (
+                      ) : (
                       <button
                         className="project-menu-trigger"
                         type="button"
@@ -6421,85 +6915,16 @@ function Dashboard({
                         onClick={() => {
                           setOpenProjectMenuId(null);
                           setOpenFolderMenuName(null);
+                          setOpenFavoriteMenuKey(null);
                           setOpenSharedProjectMenuKey((current) => (current === key ? null : key));
                         }}
                       >
                         <EllipsisVertical size={19} strokeWidth={2.5} />
                       </button>
                       )}
-                      {!selecting && !studentDesign && openSharedProjectMenuKey === key ? (
+                      {!selecting && openSharedProjectMenuKey === key ? (
                         <div className={cardMenuClass} role="menu" aria-label={t("shared.menuFor", { name: project.name })}>
-                          {/* Verschieben bietet die Ordner an, die hier offen
-                              stehen - in einer Trefferliste waeren das die
-                              falschen. Dorthin fuehrt der Ordnerknopf. */}
-                          {searchResults ? null : (
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenSharedProjectMenuKey(null);
-                              setProjectPendingMoveKey(key);
-                            }}
-                          >
-                            <FolderInput size={16} />
-                            <span>{t("shared.moveTo")}</span>
-                          </button>
-                          )}
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenSharedProjectMenuKey(null);
-                              onDuplicateSharedProject(project);
-                            }}
-                          >
-                            <Copy size={16} />
-                            <span>{t("common.duplicate")}</span>
-                          </button>
-                          {/\.lyl$/i.test(project.fileName) ? (
-                            <button type="button" role="menuitem" title={t("dashboard.descriptionTitle")} onClick={() => void startSharedDescription(project)}>
-                              <FileText size={16} />
-                              <span>{t("dashboard.description")}</span>
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            role="menuitem"
-                            title={t("dashboard.openCopyTitle")}
-                            onClick={() => {
-                              setOpenSharedProjectMenuKey(null);
-                              onDuplicateSharedProject(project, true);
-                            }}
-                          >
-                            <CopyPlus size={16} />
-                            <span>{t("dashboard.openCopy")}</span>
-                          </button>
-                          {canTakeIntoBrowser ? (
-                            <button
-                              type="button"
-                              role="menuitem"
-                              title={t("dashboard.takeIntoBrowserTitle")}
-                              onClick={() => {
-                                setOpenSharedProjectMenuKey(null);
-                                setSharedProjectPendingTake(project);
-                              }}
-                            >
-                              <MonitorDown size={16} />
-                              <span>{t("dashboard.takeIntoBrowser")}</span>
-                            </button>
-                          ) : null}
-                          <button
-                            className="delete"
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenSharedProjectMenuKey(null);
-                              setSharedProjectPendingDeleteKey(key);
-                            }}
-                          >
-                            <Trash2 size={16} />
-                            <span>{t("common.delete")}</span>
-                          </button>
+                          {renderSharedCardMenu(project, () => setOpenSharedProjectMenuKey(null), !searchResults)}
                         </div>
                       ) : null}
                     </article>
@@ -6570,6 +6995,9 @@ function Dashboard({
                 ) : null}
               </div>
               {selectionBar}
+              {showBrowserFavorites ? (
+                <FavoriteDesignsSection items={favoriteBrowserItems} viewMode={viewMode} cardMenuClass={cardMenuClass} />
+              ) : null}
               {projects.length > 0 || visibleFolders.length > 0 || (openFolderId && !localSearch) ? (
                 <div className={viewMode === "grid" ? "project-grid" : "project-list"}>
                   {/* The way back out of a folder, first in the row like in the server folder. */}
@@ -6639,6 +7067,7 @@ function Dashboard({
                                 setOpenProjectMenuId(null);
                                 setOpenSharedProjectMenuKey(null);
                                 setOpenFolderMenuName(null);
+                                setOpenFavoriteMenuKey(null);
                                 setOpenLocalFolderMenuId((current) => (current === folder.id ? null : folder.id));
                               }}
                             >
@@ -6720,9 +7149,7 @@ function Dashboard({
                         // A right click opens the card's menu, where its description is too (Discussion #2278).
                         if (selecting) return;
                         event.preventDefault();
-                        setOpenSharedProjectMenuKey(null);
-                        setOpenFolderMenuName(null);
-                        setOpenLocalFolderMenuId(null);
+                        closeAllCardMenus();
                         setOpenProjectMenuId(project.id);
                       }}
                     >
@@ -6743,6 +7170,7 @@ function Dashboard({
                           {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCount", "dashboard.shapeCount")}
                         </span>
                       </button>
+                      {isBrowserFavorite(designFavorites, project.id) ? <FavoriteStarMark /> : null}
                       {projectDescriptions.get(project.id) ? (
                         <DesignDescriptionPopover
                           name={project.name}
@@ -6778,6 +7206,7 @@ function Dashboard({
                           setOpenSharedProjectMenuKey(null);
                           setOpenFolderMenuName(null);
                           setOpenLocalFolderMenuId(null);
+                          setOpenFavoriteMenuKey(null);
                           setOpenProjectMenuId((current) => (current === project.id ? null : project.id));
                         }}
                       >
@@ -6786,97 +7215,7 @@ function Dashboard({
                       )}
                       {!selecting && openProjectMenuId === project.id ? (
                         <div className={cardMenuClass} role="menu" aria-label={t("dashboard.optionsFor", { name: project.name })}>
-                          <button type="button" role="menuitem" onClick={() => startProjectRename(project)}>
-                            <Pencil size={16} />
-                            <span>{t("common.rename")}</span>
-                          </button>
-                          <button type="button" role="menuitem" title={t("dashboard.descriptionTitle")} onClick={() => startProjectDescription(project)}>
-                            <FileText size={16} />
-                            <span>{t("dashboard.description")}</span>
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenProjectMenuId(null);
-                              onDuplicateProject(project.id);
-                            }}
-                          >
-                            <Copy size={16} />
-                            <span>{t("common.duplicate")}</span>
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            title={t("dashboard.openCopyTitle")}
-                            onClick={() => {
-                              setOpenProjectMenuId(null);
-                              onDuplicateProject(project.id, true);
-                            }}
-                          >
-                            <CopyPlus size={16} />
-                            <span>{t("dashboard.openCopy")}</span>
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            title={t("dashboard.openWithoutHistoryTitle")}
-                            onClick={() => {
-                              setOpenProjectMenuId(null);
-                              setProjectPendingHistoryCutId(project.id);
-                            }}
-                          >
-                            <ToolbarHistoryIcon width={16} height={16} />
-                            <span>{t("dashboard.openWithoutHistory")}</span>
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            title={t("backups.openTitle")}
-                            onClick={() => {
-                              setOpenProjectMenuId(null);
-                              onShowBackups({ projectId: project.id, fileHandle: linkedLylFile(project.id), name: project.name });
-                            }}
-                          >
-                            <History size={16} />
-                            <span>{t("backups.title")}</span>
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenProjectMenuId(null);
-                              setDesignPendingMoveId(project.id);
-                            }}
-                          >
-                            <FolderInput size={16} />
-                            <span>{t("shared.moveTo")}</span>
-                          </button>
-                          {sharedProjectsEnabled ? (
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setOpenProjectMenuId(null);
-                                onSendProjectToServer(project.id);
-                              }}
-                            >
-                              <Server size={16} />
-                              <span>{t("dashboard.sendToServer")}</span>
-                            </button>
-                          ) : null}
-                          <button
-                            className="delete"
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenProjectMenuId(null);
-                              setProjectPendingDeleteId(project.id);
-                            }}
-                          >
-                            <Trash2 size={16} />
-                            <span>{t("common.delete")}</span>
-                          </button>
+                          {renderLocalCardMenu(project, () => setOpenProjectMenuId(null))}
                         </div>
                       ) : null}
                     </article>
@@ -7129,7 +7468,7 @@ function Dashboard({
                   <X size={18} />
                 </button>
               </header>
-              {sharedPath || moveTargetFolders.length > 0 ? (
+              {sharedPath || projectPendingMove.path || moveTargetFolders.length > 0 ? (
                 <div className="store-move-targets">
                   {sharedPath ? (
                     <button
@@ -7144,8 +7483,21 @@ function Dashboard({
                         ? t("shared.parentFolderIn", { name: parentStorePath(sharedPath).split("/").slice(-1)[0] })
                         : t("shared.parentFolderRoot")}</span>
                     </button>
+                  ) : projectPendingMove.path ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onMoveSharedProject(projectPendingMove, "");
+                        setProjectPendingMoveKey(null);
+                      }}
+                    >
+                      <FolderUp size={18} />
+                      <span>{t("shared.parentFolderRoot")}</span>
+                    </button>
                   ) : null}
-                  {moveTargetFolders.map((folder) => (
+                  {moveTargetFolders
+                    .filter((folder) => joinStorePath(sharedPath, folder.name) !== (projectPendingMove.path ?? ""))
+                    .map((folder) => (
                     <button
                       key={`move-${folder.name}`}
                       type="button"

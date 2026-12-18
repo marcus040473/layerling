@@ -130,6 +130,12 @@ Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses p
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
+### Rozměry nebo úchyty zakrývají můj malý díl. Jak je skryju?
+
+[[Q]] skryje rozměry a [[Shift+Q]] úchyty kolem výběru; stejná klávesa je vrátí. Šipky a tažení fungují dál a podržením [[V]] se na chvíli ukáže všechno. Když má zmizet víc, třeba mřížka nebo vodicí čáry, použij {{ui:detail.title}} v liště zobrazení.
+
+Více: [Úroveň detailů](chapter:view-and-workplane#uroven-detailu)
+
 ## AI
 
 ### Jak AI nastavím nejsnáze?
@@ -190,7 +196,7 @@ Více: [Uložená historie](chapter:view-and-workplane#ulozena-historie)
 
 ### Co dělat, když je úložiště prohlížeče plné?
 
-Nezavírejte kartu ani ji nenačítejte znovu: vaše nejnovější změny jsou jen v ní. Nejprve si uschovejte kopii exportem do .lyl. Potom uvolněte místo: smažte kroky v prohlížení historie, odstraňte návrhy, které už nepotřebujete, nebo je zálohujte a smažte.
+Nezavírejte kartu ani ji nenačítejte znovu: vaše nejnovější změny jsou jen v ní. Nejprve si uschovejte kopii exportem do .lyl. Červené hlášení v editoru má k tomu tlačítko {{ui:notice.designNotSavedSaveCopy}}: stáhne návrh tak, jak je teď, bez historie, a funguje to i při plném úložišti. Potom uvolněte místo: smažte kroky v prohlížení historie, odstraňte návrhy, které už nepotřebujete, nebo je zálohujte a smažte.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
@@ -368,9 +374,15 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
 
 ### Jak umístím díru do středu trojúhelníku?
 
-{{ui:editor.tool.align}} centruje podle rámečku kolem tvaru. U trojúhelníku není střed tohoto rámečku bodem stejně vzdáleným od všech tří rohů, a právě tam patří hřídel nebo šroub. Pro {{ui:shape.polygon}} se třemi stejnými stranami: vycentrujte díru pomocí {{ui:editor.tool.align}} zleva doprava a zepředu dozadu a potom ji posuňte o {{ui:prop.length}} děleno 6 směrem k rovné straně, která vede podél rozměru {{ui:prop.width}}. Udělejte to dřív, než trojúhelník otočíte. Všechny tři strany jsou stejné, když {{ui:prop.length}} je {{ui:prop.width}} krát 0,866: při šířce 30 mm je délka 25,98 mm a díra se posune o 4,33 mm.
+{{ui:editor.tool.align}} už centruje trojstranný {{ui:shape.polygon}} na jeho přirozený geometrický střed — bod stejně vzdálený od všech tří rohů, kam patří hřídel nebo šroub. Stačí díru vycentrovat pomocí {{ui:editor.tool.align}} zleva doprava a zepředu dozadu a sedí přesně uprostřed bez dalšího posunu. Všechny tři strany tvaru {{ui:shape.polygon}} jsou stejné, když {{ui:prop.length}} je {{ui:prop.width}} krát 0,866: při šířce 30 mm je délka 25,98 mm.
 
 Více: [Vkládání a úpravy tvarů](chapter:shapes#pridani-tvaru)
+
+### Proč jsou čáry mého náčrtu tenké a přerušované a proč z nich nevznikne těleso?
+
+Ve skupině {{ui:sketch.group.draw}} je zapnuté {{ui:sketch.construction}}: nové čáry jsou pak pomocné, kreslí se tence a přerušovaně a nikdy nejsou součástí tělesa. Vypněte to tlačítkem nebo klávesou [[6]] (dokud nekreslíte čáru). Už nakreslená čára bude zase obyčejná, když na ni kliknete a zvolíte {{ui:sketch.makeSolid}}; u více čar je nejprve obtáhněte rámečkem nástrojem {{ui:sketch.select}}. Pak obrys uzavřete a klikněte na {{ui:sketch.finishSketch}}.
+
+Více: [Pomocné konstrukční čáry](chapter:sketches#pomocne-konstrukcni-cary)
 
 ### Jak vysoké je těleso z náčrtu a jak to změním?
 
@@ -420,6 +432,18 @@ Obtočení z textu udělá síť, takže jeho nastavení textu zmizí a už se n
 
 Více: [Obtočení kolem válce](chapter:shapes#obtoceni-kolem-valce)
 
+### Nemohu najít jeden díl. Kde je?
+
+Nejspíš leží daleko vedle desky. Otevři seznam objektů ({{ui:editor.tool.showOutliner}} nebo [[Ctrl]]+[[Shift]]+[[O]]), klikni na díl a stiskni [[F]]: pohled se k němu přesune, ať je jakkoli daleko. Na desku ho vrátíš tak, že v jeho nastavení v části {{ui:inspector.position}} zadáš u {{ui:prop.positionX}} a {{ui:prop.positionY}} hodnotu 0. Je-li oko vedle názvu přeškrtnuté, je díl jen skrytý; kliknutím na oko se zase ukáže.
+
+Více: [Seznam objektů](chapter:select-and-arrange#the-object-list)
+
+### Jak zadat jednotku nebo procenta do pole rozměru?
+
+Každé délkové pole přijímá jednotku za číslem (`mm`, `cm`, `m`, `in` nebo `"`, `ft` nebo `'`, `stud`) a převede ji na jednotku pole – včetně palcových zlomků (`1 5/8 in`), více jednotek (`1 ft 2 in`) i součtů (`1 in + 3 mm`). Procenta se vztahují k aktuální hodnotě: `50%` ji zmenší na polovinu, `110%` přidá desetinu, funguje i `(40+10)%`. Součet se znakem procent jako `10+10%` pole nepřijme, protože by mohl znamenat 10,1 nebo 11 – zadejte raději `110%` nebo `10*1.1`.
+
+Více: [Tvary](chapter:shapes#nastaveni-tvaru)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?
@@ -446,7 +470,7 @@ Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více ba
 Jakékoli jiné dvě barvy spojíš pod {{ui:export.colors.combine}}: vyber barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jsi skoro všude přemaloval a jejíž poslední drobky přesto tvořily vlastní filament.
 Importuješ 3MF do projektu v Bambu Studiu, který už je otevřený? Pak Bambu Studio ponechá filamenty projektu a namalované plochy maluje čísly ze souboru: růžová, která je v souboru filament 2, přijde na filament 2 projektu. V okně exportu proto u každé barvy vyber číslo filamentu, na kterém je ve tvé tiskárně. Návrh si tato čísla pamatuje; číslo, které nemá žádná barva, je v souboru nepoužitý filament, a {{ui:export.colors.renumber}} vrátí barvy do jejich pořadí.
 
-Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF.
+Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF. Pokud jsou ploché barevné vrstvy na sobě, ponechte je raději jako samostatná tělesa nebo svazek: u skupiny může barva ve sliceru prosáknout do vrstev pod nimi.
 
 Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 

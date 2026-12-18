@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { t, tPlural } from "@/lib/i18n";
 import {
-  packOntoPlates,
+  packBackOntoPlates, packOntoPlates,
   packedOnItsOwn,
   plateCenterX,
   plateCenterZ,
@@ -201,7 +201,7 @@ export function useBuildPlates({
    * Arranging a selection starts on the plate the selected bodies share, or the active plate when they span
    * several plates, so work on plate 2 stays on plate 2 instead of jumping back to plate 1.
    */
-  const arrange = useCallback((only?: readonly string[]) => {
+  const arrange = useCallback((only?: readonly string[], options: { back?: boolean } = {}) => {
     const workspaceNow = workspaceRef.current;
     const selection = only ? [...only] : selectedIdsRef.current;
     const ids = new Set(selection.length ? selection : shapesRef.current.map((shape) => shape.id));
@@ -218,7 +218,10 @@ export function useBuildPlates({
     const onto = startPlate > 0
       ? Array.from({ length: MAX_BUILD_PLATES - startPlate }, (_, index) => startPlate + index)
       : undefined;
-    const packed = packOntoPlates(workspaceNow, shapesRef.current, ids, { round: roundPlate, onto });
+    // `back`: the overhang warning's button, each body to its own plate.
+    const packed = options.back
+      ? packBackOntoPlates(workspaceNow, shapesRef.current, ids, { round: roundPlate })
+      : packOntoPlates(workspaceNow, shapesRef.current, ids, { round: roundPlate, onto });
     const moved = packable - packed.leftOver.length;
     // Left over for want of room on the plates from `startPlate` on, not for being larger than a plate.
     const noRoom = packed.noRoom.length;
@@ -239,15 +242,18 @@ export function useBuildPlates({
       + (noRoom > 0 ? ` ${t("status.platesArrangedNoRoom", { count: noRoom })}` : "");
     // A selection names the plates it went onto: "on Plate 2", not the design's plate count.
     const arranged = selection.length > 0 && movedPlates.length === 1
-      ? tPlural(moved, "status.platesArrangedOnPlate", "status.platesArrangedOnPlate", { plate: plateDisplayLabel(afterWorkspace, movedPlates[0]) })
+      ? tPlural(moved, "status.platesArrangedOnPlateOne", "status.platesArrangedOnPlate", { plate: plateDisplayLabel(afterWorkspace, movedPlates[0]) })
       : t("status.platesArranged", { count: moved, plates: selection.length > 0 ? movedPlates.length : packed.plateCount });
     // Plates written after the bodies, and only when the step was taken (Antigravity round 32).
     if (commitShapes(packed.shapes, selection, arranged + leftOver, historyPlateChange(workspaceNow.plates, platesChange ? normalizePlateNames(names) : workspaceNow.plates)) === false) {
       return { arranged: 0, plates: plateCount(workspaceNow), leftOver: packed.leftOver };
     }
     if (platesChange) writePlates(names);
-    setWanted(true);
-    setHidden(false);
+    // The overhang warning's button leaves the plate bar as it is, unless plates had to be added.
+    if (!options.back || platesChange) {
+      setWanted(true);
+      setHidden(false);
+    }
     if (selection.length > 0 && movedPlates.length > 0) {
       frame(movedPlates[0], movedPlates[movedPlates.length - 1]);
     } else {

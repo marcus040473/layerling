@@ -1,6 +1,6 @@
 ---
 title: Text und gebogene Schrift
-summary: Beschriftungen erhaben oder vertieft, mit acht Schriftarten oder einer eigenen – und auf Wunsch entlang eines Kreisbogens, etwa auf einer Münze, einem Deckel oder einem Ring.
+summary: Beschriftungen erhaben oder vertieft, mit acht Schriftarten oder einer eigenen – und auf Wunsch entlang einer eigenen Kurve oder eines Kreisbogens, etwa auf einer Münze, einem Deckel oder einem Ring.
 ---
 
 ## Text hinzufügen
@@ -30,7 +30,7 @@ Auch die Kanten einer Schrift lassen sich fasen oder verrunden, gerade oder gebo
 
 ## Eigene Schriften
 
-Die Liste unter {{ui:prop.font}} zeigt jede Schrift in ihren eigenen Buchstaben, mit den Wörtern deines Textes, sodass du vor dem Wählen siehst, wie sie aussehen wird. Im Fenster darunter zeigen alle Schriften ihren Namen in ihren eigenen Buchstaben. In der Liste gehen die Pfeiltasten und [[Enter]], und ein Buchstabe springt zur nächsten Schrift, die damit beginnt.
+Die Liste unter {{ui:prop.font}} zeigt jede Schrift in ihren eigenen Buchstaben, mit den Wörtern deines Textes, sodass du vor dem Wählen siehst, wie sie aussehen wird. Fährst du mit der Maus oder den Pfeiltasten über einen Eintrag, trägt der Text in der 3D-Ansicht so lange diese Schrift; geändert wird erst, wenn du eine wählst, und beim Schließen der Liste kommt die alte Schrift zurück. Im Fenster darunter zeigen alle Schriften ihren Namen in ihren eigenen Buchstaben. In der Liste gehen die Pfeiltasten und [[Enter]], und ein Buchstabe springt zur nächsten Schrift, die damit beginnt.
 
 Neben den acht mitgelieferten Schriften kannst du jede eigene Schrift nehmen: eine Schriftdatei von deinem Rechner oder, in Chrome und Edge, eine Schrift, die auf deinem Computer installiert ist. Wähle dazu unter {{ui:prop.font}} ganz unten {{ui:font.manage}}. Es öffnet sich das Fenster {{ui:font.title}}.
 
@@ -195,12 +195,11 @@ Soll die Beschriftung nicht gerade laufen, sondern dem Rand einer Münze, eines 
 
 ![Ein Text folgt einem Kreis. Die Buchstaben stehen alle auf einer gemeinsamen Linie.](shot:curved-text)
 
-Sobald du sie einschaltest, läuft der Text am Kreis entlang. Alle Buchstaben stehen auf derselben Grundlinie, so gleichmäßig wie bei normalem Text. Dazu gibt es sechs Einstellungen:
+Sobald du sie einschaltest, läuft der Text am Kreis entlang. Alle Buchstaben stehen auf derselben Grundlinie, so gleichmäßig wie bei normalem Text. Dazu gibt es fünf Einstellungen:
 
 - **{{ui:prop.textRadius}}** (5 bis 500 mm): Der Radius des Kreises, auf dem die Grundlinie der Buchstaben läuft. Die Buchstaben bleiben dabei an ihrer Stelle, nur ihre Biegung ändert sich.
 - **{{ui:prop.textLetterWidth}}** (25 bis 400 %): Wie breit jeder Buchstabe gezeichnet wird, in Prozent seiner eigenen Breite. Unter 100 werden die Buchstaben schmaler, darüber breiter; ihre Höhe bleibt, und der Bogen, den sie einnehmen, wächst oder schrumpft mit. Etwa für eine hohe, schmale Schrift auf einer Münze. Bei gerader Schrift macht das {{ui:prop.textStretch}} mit dem Rahmen.
 - **{{ui:prop.textFullCircle}}:** Schließt den Kreis: Die Buchstaben werden gleichmäßig rundherum verteilt, sodass der Abstand zwischen dem letzten und dem ersten Buchstaben derselbe ist wie zwischen den anderen. Etwa für einen Datumsring („1 2 3 … 31“), ein Zifferblatt oder eine Skala. Hat der Text Leerzeichen, liegt auch an der Nahtstelle eines. Die Nahtstelle liegt der Textmitte gegenüber; dreh den Text, um sie zu verschieben. Die Buchstaben behalten ihre Größe, nur ein Text, der für den Kreis zu lang ist, wird kleiner. Ohne die Einstellung nimmt ein Text höchstens 84 % des Kreises ein. Nicht bei {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** Wie hoch die Buchstaben sind. Sie hängt nicht mehr an der Breite der Form.
 - **{{ui:prop.textInward}}:** Schaltet den Text von der Oberseite des Kreises auf die Unterseite. Die Buchstaben zeigen dann mit dem Kopf zur Mitte.
 - **{{ui:prop.textFlipped}}:** Dreht nur die Buchstaben um, damit du sie von der anderen Seite lesen kannst. Der Text bleibt dabei an seiner Stelle auf dem Kreis.
 
@@ -209,3 +208,15 @@ Solange der Text ausgewählt ist, zeigt ein dünner blauer Kreis den Kreis, auf 
 **Der Rahmen passt um die Buchstaben.** Seine Größe und seine Mitte sind die der Schrift, also beziehen sich Maße, Griffe, Ausrichten und die Prüfung gegen den Bauraum des Druckers auf das, was gedruckt wird. Ein Text, der seinen Kreis schließt ({{ui:prop.textFullCircle}}), behält die Mitte des Kreises als seine Mitte: Mit einem Zylinder oder Ring mittig ausgerichtet, sitzt er konzentrisch darauf. Ziehst du an einem Griff, wachsen Radius und Buchstabengröße gemeinsam, damit die Schrift nicht verzerrt. Gebogener Text aus früher gespeicherten Entwürfen öffnet mit diesem Rahmen; seine Buchstaben bleiben, wo sie waren. Jeder andere gebogene Text läuft mit {{ui:inspector.textCentreOnCircle}} in seinen Einstellungen um eine Scheibe oder einen Ring: Lege den Text auf den Körper, klicke den Knopf, und der Text rückt so, dass sein Kreis auf diesem Körper zentriert ist.
 
 > **Tipp:** Oben am Kreis stehen die Buchstaben außerhalb der Grundlinie, mit {{ui:prop.textInward}} innerhalb, mit den Köpfen zur Mitte. Damit die Schrift auf eine Scheibe passt, sollte der Radius plus die Schriftgröße kleiner sein als der Radius der Scheibe.
+
+## Text auf eigener Kurve
+
+Soll die Schrift einer Welle oder dem Umriss eines Teils folgen statt einem Kreis? Schalte in den Einstellungen des Textes {{ui:prop.textPath}} ein. Der Text folgt zuerst einer sanften Welle. Klicke auf {{ui:inspector.editTextPath}} oder doppelklicke auf den Text: Die Linie öffnet sich in der Skizzenansicht, mit den anderen Körpern drumherum. Zeichne sie, wie du magst, mit Geraden, Bögen oder Kurven, und schließe die Skizze ab.
+
+- Es muss eine einzige Linie sein, offen oder geschlossen.
+- Der Text steht mittig auf der Linie und liest sich von links nach rechts. Auf einer geschlossenen Linie läuft er außen im Uhrzeigersinn, mit seiner Mitte oben.
+- **{{ui:prop.textPathUpright}}:** Die Buchstaben bleiben aufrecht, statt sich mit der Linie zu neigen.
+- **{{ui:prop.textPathOtherSide}}:** Setzt den Text auf die andere Seite der Linie; er läuft dann in die Gegenrichtung.
+- Ein Text, der für die Linie zu lang ist, bekommt kleinere Buchstaben. In engen Biegungen können sich Buchstaben berühren oder überlappen; eine weitere Biegung oder mehr {{ui:prop.textSpacing}} hilft.
+
+Die Linie bleibt an ihrer Stelle, wenn du den Text oder die Buchstabengröße änderst. Sie ist nur zu sehen, solange der Text ausgewählt ist, und nie Teil des Modells.

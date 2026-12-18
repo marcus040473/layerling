@@ -1,6 +1,6 @@
 ---
 title: Metin ve kavisli yazı
-summary: Sekiz yazı tipinde veya kendi yazı tipinizle kabartma ya da oyma yazılar; isterseniz madeni para, kapak veya yüzük üzerinde olduğu gibi dairesel bir yay boyunca.
+summary: Sekiz yazı tipinde veya kendi yazı tipinizle kabartma ya da oyma yazılar; isterseniz madeni para, kapak veya yüzük üzerinde olduğu gibi dairesel bir yay ya da kendi çizdiğiniz bir eğri boyunca.
 ---
 
 ## Metin ekleme
@@ -195,12 +195,11 @@ Yazının düz ilerlemesi yerine bir madeni paranın, kapağın veya yüzüğün
 
 ![Metin bir daireyi takip eder. Tüm harfler ortak tek bir çizgi üzerinde durur.](shot:curved-text)
 
-Bu ayarı açtığınızda metin daire boyunca ilerler. Tüm harfler, normal metindeki gibi eşit aralıklarla aynı taban çizgisi üzerinde durur. Altı ayar vardır:
+Bu ayarı açtığınızda metin daire boyunca ilerler. Tüm harfler, normal metindeki gibi eşit aralıklarla aynı taban çizgisi üzerinde durur. Beş ayar vardır:
 
 - **{{ui:prop.textRadius}}** (5 ila 500 mm): Harflerin taban çizgisinin üzerinde ilerlediği dairenin yarıçapı. Harfler oldukları yerde kalır; yalnızca eğrilikleri değişir.
 - **{{ui:prop.textLetterWidth}}** (%25 ila %400): Her harfin kendi genişliğinin yüzdesi olarak ne kadar geniş çizileceği. 100'ün altında harfler daralır, üzerinde genişler; yükseklikleri aynı kalır ve kapladıkları yay onlarla birlikte büyür veya küçülür. Örneğin bir madeni para üzerinde uzun ve dar bir yazı için idealdir. Düz metinlerde bunu çerçeveyle {{ui:prop.textStretch}} ayarı yapar.
 - **{{ui:prop.textFullCircle}}:** Daireyi kapatır: harfler tüm çevre boyunca eşit olarak dağıtılır, böylece son harf ile ilk harf arasındaki boşluk diğerleri arasındakiyle aynı olur. Tarih halkası ("1 2 3 … 31"), kadran veya ölçek için kullanılır. Metinde boşluklar varsa birleşim yerinde de bir boşluk bulunur. Birleşim yeri metnin ortasının tam karşısındadır; yerini değiştirmek için metni döndürün. Harfler boyutlarını korur, yalnızca daire için çok uzun olan bir metin küçültülür. Bu seçenek olmadan metin dairenin en fazla %84'ünü kaplar. {{ui:prop.textVertical}} için geçerli değildir.
-- **{{ui:nameTag.letterSize}}:** Harflerin ne kadar uzun olduğu. Artık şeklin genişliğine bağlı değildir.
 - **{{ui:prop.textInward}}:** Metni dairenin üstünden altına taşır. Böylece harflerin üst kısımları merkeze bakar.
 - **{{ui:prop.textFlipped}}:** Yalnızca harfleri ters çevirir, böylece metni diğer taraftan okuyabilirsiniz. Metin daire üzerindeki yerinde kalır.
 
@@ -209,3 +208,15 @@ Metin seçiliyken, ince mavi bir daire taban çizgisinin üzerinde yürüdüğü
 **Kutu harflere tam oturur.** Boyutu ve merkezi yazınınkilerdir; bu nedenle ölçüler, tutamaçlar, hizalama ve yazıcının baskı hacmine göre kontrol işlemlerinin tümü basılacak olan kısma göre yapılır. Dairesini kapatan bir metin ({{ui:prop.textFullCircle}}) dairenin merkezini kendi merkezi olarak korur: bir silindir veya halkayla ortalandığında onun üzerinde eş merkezli olarak durur. Bir tutamacı çektiğinizde yarıçap ve harf boyutu birlikte büyür, böylece yazı bozulmaz. Daha önce kaydedilmiş tasarımlardan gelen kavisli metinler bu kutuyla açılır; harfleri oldukları yerde kalır. Diğer herhangi bir kavisli metin, ayarlarındaki {{ui:inspector.textCentreOnCircle}} seçeneğiyle bir disk veya halkanın etrafına yerleşir: metni gövdenin üzerine koyup bu seçeneğe tıkladığınızda metin, dairesi o gövdeye ortalanacak şekilde taşınır.
 
 > **İpucu:** Dairenin üst kısmında harfler taban çizgisinin dışında durur; {{ui:prop.textInward}} ile içte, başları merkeze dönük olarak dururlar. Yazının bir diske sığması için yarıçap ile harf boyutunun toplamı diskin yarıçapından küçük olmalıdır.
+
+## Kendi eğrinizde metin
+
+Yazı bir çember yerine bir dalgayı ya da bir parçanın dış hattını mı izlesin? Metnin ayarlarında {{ui:prop.textPath}} seçeneğini açın. Metin önce yumuşak bir dalgayı izler. {{ui:inspector.editTextPath}} düğmesine tıklayın ya da metne çift tıklayın; çizgi, çevresindeki diğer gövdelerle birlikte eskiz görünümünde açılır. Düz çizgiler, yaylar ya da eğrilerle dilediğiniz gibi çizin ve eskizi bitirin.
+
+- Açık ya da kapalı, tek bir çizgi olmalıdır.
+- Metin çizginin ortasında durur ve soldan sağa okunur. Kapalı bir çizgide dışarıdan saat yönünde ilerler, ortası üsttedir.
+- **{{ui:prop.textPathUpright}}:** Harfler çizgiyle birlikte eğilmek yerine dik durur.
+- **{{ui:prop.textPathOtherSide}}:** Metni çizginin diğer tarafına koyar; metin o zaman ters yönde ilerler.
+- Çizgiye göre çok uzun olan metnin harfleri küçülür. Dar dönüşlerde harfler birbirine değebilir ya da üst üste binebilir; daha geniş bir dönüş ya da daha fazla {{ui:prop.textSpacing}} yardımcı olur.
+
+Sözcükleri ya da harf boyutunu değiştirdiğinizde çizgi yerinde kalır. Yalnızca metin seçiliyken görünür ve hiçbir zaman modelin parçası değildir.

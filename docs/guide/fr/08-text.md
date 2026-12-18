@@ -1,6 +1,6 @@
 ---
 title: Texte et lettres courbes
-summary: Lettrage en relief ou gravé en sept caractères ou un de votre choix, et si vous le souhaitez en arc de cercle, comme sur une pièce de monnaie, un couvercle ou une bague.
+summary: Lettrage en relief ou gravé en sept caractères ou un de votre choix, et si vous le souhaitez le long de votre propre courbe ou en arc de cercle, comme sur une pièce de monnaie, un couvercle ou une bague.
 ---
 
 ## Ajout de texte
@@ -195,12 +195,11 @@ Le lettrage ne doit-il pas être droit mais suivre le bord d'une pièce de monna
 
 ![Le texte suit un cercle. Toutes les lettres se trouvent sur une ligne commune.](shot:curved-text)
 
-Une fois allumé, le texte parcourt le cercle. Toutes les lettres reposent sur la même ligne de base, aussi uniformément qu'avec un texte normal. Il existe six paramètres :
+Une fois allumé, le texte parcourt le cercle. Toutes les lettres reposent sur la même ligne de base, aussi uniformément qu'avec un texte normal. Il existe cinq paramètres :
 
 - **{{ui:prop.textRadius}}** (5 à 500 mm) : Le rayon du cercle sur lequel s'étend la ligne de base des lettres. Les lettres restent à leur place ; seule leur courbure change.
 - **{{ui:prop.textLetterWidth}}** (25 à 400 %) : La largeur de chaque lettre, en pour cent de sa propre largeur. Au-dessous de 100 les lettres s'affinent, au-dessus elles s'élargissent ; leur hauteur reste, et l'arc qu'elles occupent s'allonge ou se raccourcit avec elles. Par exemple pour une inscription haute et étroite sur une pièce. Sur un texte droit, {{ui:prop.textStretch}} le fait avec le cadre.
 - **{{ui:prop.textFullCircle}} :** Ferme le cercle : les lettres sont réparties régulièrement sur tout le tour, de sorte que l'écart entre la dernière lettre et la première est le même qu'entre les autres. Par exemple pour un anneau de dates (« 1 2 3 … 31 »), un cadran ou une graduation. Si le texte contient des espaces, il y en a aussi une à la jonction. La jonction se trouve à l'opposé du milieu du texte ; faites pivoter le texte pour la déplacer. Les lettres gardent leur taille, seul un texte trop long pour le cercle rétrécit. Sans cette option, un texte occupe au plus 84 % du cercle. Pas avec {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}} :** Quelle est la hauteur des lettres. Cela ne dépend plus de la largeur de la forme.
 - **{{ui:prop.textInward}} :** Déplace le texte du haut du cercle vers le bas. Les lettres pointent alors la tête vers le centre.
 - **{{ui:prop.textFlipped}} :** Retourne uniquement les lettres pour que vous puissiez les lire de l'autre côté. Le texte reste à sa place sur le cercle.
 
@@ -209,3 +208,15 @@ Tant que le texte est sélectionné, un fin cercle bleu montre le cercle sur leq
 **Le cadre entoure les lettres.** Sa taille et son milieu sont ceux du texte : les cotes, les poignées, l'alignement et la vérification du volume d'impression se rapportent à ce qui sera imprimé. Un texte qui ferme son cercle ({{ui:prop.textFullCircle}}) garde le centre du cercle comme milieu : centré avec un cylindre ou un anneau, il est concentrique. Quand vous tirez une poignée, le rayon et la taille des lettres grandissent ensemble, le texte n'est donc pas déformé. Le texte courbe des conceptions enregistrées auparavant s'ouvre avec ce cadre ; ses lettres restent où elles étaient. Tout autre texte courbe fait le tour d'un disque ou d'un anneau avec {{ui:inspector.textCentreOnCircle}} dans ses réglages : posez le texte sur le corps, cliquez, et le texte se déplace pour que son cercle soit centré sur ce corps.
 
 > **Conseil :** En haut du cercle, les lettres se trouvent en dehors de la ligne de base ; avec {{ui:prop.textInward}}, ils se tiennent à l'intérieur et se dirigent vers le centre. Pour que le lettrage tienne sur un disque, le rayon plus la taille des lettres doivent être inférieurs au rayon du disque.
+
+## Texte sur votre propre courbe
+
+Le texte doit suivre une vague ou le contour d'une pièce plutôt qu'un cercle ? Activez {{ui:prop.textPath}} dans les réglages du texte. Le texte suit d'abord une vague douce. Cliquez sur {{ui:inspector.editTextPath}} ou double-cliquez sur le texte : la ligne s'ouvre dans la vue d'esquisse, avec les autres corps autour. Dessinez-la comme vous voulez, avec des droites, des arcs ou des courbes, puis terminez l'esquisse.
+
+- Il faut une seule ligne, ouverte ou fermée.
+- Le texte est centré sur la ligne et se lit de gauche à droite. Sur une ligne fermée, il court à l'extérieur dans le sens des aiguilles d'une montre, son milieu en haut.
+- **{{ui:prop.textPathUpright}} :** Les lettres restent droites au lieu de s'incliner avec la ligne.
+- **{{ui:prop.textPathOtherSide}} :** Place le texte de l'autre côté de la ligne ; il court alors dans le sens inverse.
+- Un texte trop long pour la ligne reçoit des lettres plus petites. Dans les virages serrés, des lettres peuvent se toucher ou se chevaucher ; une courbe plus large ou davantage de {{ui:prop.textSpacing}} aide.
+
+La ligne reste en place quand vous changez les mots ou la taille des lettres. Elle n'est visible que tant que le texte est sélectionné et ne fait jamais partie du modèle.

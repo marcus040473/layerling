@@ -27,6 +27,8 @@ Um sólido que passa da borda da mesa de impressão fica marcado. Uma mensagem d
 
 O aviso não impede você de continuar trabalhando. É uma dica, para você não descobrir só no fatiador que a peça é grande demais. Uma peça grande demais muitas vezes pode ser dividida: corte-a em duas com {{ui:editor.tool.split}} e imprima as duas metades separadamente.
 
+O botão {{ui:status.bedOverhangMove}} na mensagem recoloca na mesa os corpos que passam da lateral, em volta de todo o resto; [[Ctrl+Z]] desfaz.
+
 Se você deixa peças ao lado da mesa de propósito, clique no pequeno X da mensagem. O aviso então some só para esses sólidos. Se um deles voltar a caber e depois você o tirar da mesa de novo, ou se outro sólido passar da borda, a mensagem volta. Sólidos ocultos nunca contam, então ocultar as peças deixadas ao lado também funciona.
 
 ## Deitando a peça do jeito certo
@@ -94,7 +96,7 @@ O que o papel não mostra é quanto a sua impressora desvia: o plástico encolhe
 
 ## Verificar a impressão
 
-{{ui:editor.tool.printCheck}}, ao lado de {{ui:editor.tool.clearance}} em {{ui:editor.group.combine}}, examina os objetos selecionados, ou todos os visíveis quando nada está selecionado, e diz numa janela o que daria errado na impressão. Cada uma das cinco linhas fica verde quando não encontrou nada, e laranja com o quê e onde quando encontrou:
+{{ui:editor.tool.printCheck}}, ao lado de {{ui:editor.tool.clearance}} em {{ui:editor.group.print}}, examina os objetos selecionados, ou todos os visíveis quando nada está selecionado, e diz numa janela o que daria errado na impressão. Cada uma das cinco linhas fica verde quando não encontrou nada, e laranja com o quê e onde quando encontrou:
 
 - **{{ui:printCheck.thin.title}}**: lugares mais finos que duas linhas do bico - 0,8 mm com um bico de 0,4 mm. O fatiador omite uma parede assim ou a imprime como uma única linha fraca. No alto da janela você escolhe o seu bico em {{ui:printCheck.nozzle}} (de 0,2 a 0,8 com um clique, qualquer outro no campo). Os lugares finos são pintados de vermelho com uma grade clara sobre os corpos, e a linha diz o lugar mais fino e quanta superfície está fina demais. Lugares com menos de 1 mm² e arestas vivas, como a de uma cunha, ficam de fora.
 - **{{ui:printCheck.floating.title}}**: um corpo, ou uma parte separada de um corpo, que não toca nem a mesa nem outra peça (com margem de 0,05 mm). Ele seria impresso no ar. Uma peça apoiada numa peça que está de pé não é problema.

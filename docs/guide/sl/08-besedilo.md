@@ -1,6 +1,6 @@
 ---
 title: Besedilo in ukrivljen napis
-summary: Napisi dvignjeni ali vdolbeni, s sedmimi pisavami ali z lastno – in po želji vzdolž krožnega loka, na primer na kovancu, pokrovu ali obroču.
+summary: Napisi dvignjeni ali vdolbeni, s sedmimi pisavami ali z lastno – in po želji vzdolž lastne krivulje ali krožnega loka, na primer na kovancu, pokrovu ali obroču.
 ---
 
 ## Dodajanje besedila
@@ -195,12 +195,11 @@ Naj napis ne teče naravnost, ampak sledi robu kovanca, pokrova ali obroča? Za 
 
 ![Besedilo sledi krogu. Vse črke stojijo na skupni črti.](shot:curved-text)
 
-Takoj ko jo vklopiš, besedilo teče vzdolž kroga. Vse črke stojijo na isti osnovni črti, tako enakomerno kot pri običajnem besedilu. Poleg je šest nastavitev:
+Takoj ko jo vklopiš, besedilo teče vzdolž kroga. Vse črke stojijo na isti osnovni črti, tako enakomerno kot pri običajnem besedilu. Poleg je pet nastavitev:
 
 - **{{ui:prop.textRadius}}** (5 do 500 mm): Polmer kroga, na katerem teče osnovna črta črk. Črke ostanejo na svojem mestu, spremeni se le njihova ukrivljenost.
 - **{{ui:prop.textLetterWidth}}** (25 do 400 %): Kako široko je narisana vsaka črka, v odstotkih njene lastne širine. Pod 100 so črke ožje, nad 100 širše; njihova višina ostane, lok, ki ga zasedajo, pa se z njimi podaljša ali skrajša. Na primer za visok, ozek napis na kovancu. Pri ravnem besedilu to naredi {{ui:prop.textStretch}} z okvirjem.
 - **{{ui:prop.textFullCircle}}:** Sklene krog: črke se enakomerno razporedijo okrog celega kroga, tako da je razmik med zadnjo in prvo črko enak kot med drugimi. Na primer za datumski obroč (»1 2 3 … 31«), številčnico ali merilo. Če ima besedilo presledke, je presledek tudi na stiku. Stik leži nasproti sredine besedila; zavrtite besedilo, da ga premaknete. Črke ohranijo velikost, zmanjša se le besedilo, ki je za krog predolgo. Brez te nastavitve besedilo zavzame največ 84 % kroga. Ni na voljo pri {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** Kako visoke so črke. Ne visi več na širini oblike.
 - **{{ui:prop.textInward}}:** Preklopi besedilo z zgornje strani kroga na spodnjo. Črke potem kažejo z glavo proti središču.
 - **{{ui:prop.textFlipped}}:** Obrne samo črke, da jih lahko bereš z druge strani. Besedilo pri tem ostane na svojem mestu na krogu.
 
@@ -209,3 +208,15 @@ Dokler je besedilo izbrano, tanek moder krog kaže krožnico, po kateri teče os
 **Okvir se prilega črkam.** Njegova velikost in sredina sta velikost in sredina napisa, zato se mere, ročaji, poravnava in preverjanje delovnega prostora tiskalnika nanašajo na to, kar bo natisnjeno. Besedilo, ki sklene svoj krog ({{ui:prop.textFullCircle}}), obdrži središče kroga kot svojo sredino: poravnano na sredino z valjem ali obročem sede nanj koncentrično. Ko povlečete ročaj, polmer in velikost črk rasteta skupaj, zato se napis ne popači. Ukrivljeno besedilo iz prej shranjenih načrtov se odpre s tem okvirom; njegove črke ostanejo, kjer so bile. Vsako drugo ukrivljeno besedilo obkroži disk ali obroč z gumbom {{ui:inspector.textCentreOnCircle}} v svojih nastavitvah: položite besedilo na telo, kliknite in besedilo se premakne tako, da je njegov krog centriran na to telo.
 
 > **Namig:** Zgoraj na krogu stojijo črke zunaj osnovne črte, z {{ui:prop.textInward}} znotraj, z glavami proti središču. Da pisava ustreza plošči, naj bo polmer plus velikost pisave manjši od polmera plošče.
+
+## Besedilo po lastni krivulji
+
+Naj napis namesto krogu sledi valu ali obrisu dela? V nastavitvah besedila vklopi {{ui:prop.textPath}}. Besedilo najprej sledi blagemu valu. Klikni {{ui:inspector.editTextPath}} ali dvoklikni besedilo in črta se odpre v pogledu skice, z drugimi telesi okoli nje. Nariši jo po želji, z ravnimi črtami, loki ali krivuljami, in zaključi skico.
+
+- Biti mora ena sama črta, odprta ali zaprta.
+- Besedilo stoji na sredini črte in se bere od leve proti desni. Na zaprti črti teče po zunanji strani v smeri urinega kazalca, s sredino zgoraj.
+- **{{ui:prop.textPathUpright}}:** Črke ostanejo pokončne, namesto da bi se nagibale s črto.
+- **{{ui:prop.textPathOtherSide}}:** Postavi besedilo na drugo stran črte; takrat teče v nasprotno smer.
+- Besedilo, ki je za črto predolgo, dobi manjše črke. V ostrih zavojih se črke lahko dotikajo ali prekrivajo; pomaga širši zavoj ali večji {{ui:prop.textSpacing}}.
+
+Črta ostane na mestu, ko spremeniš besede ali velikost črk. Vidna je le, dokler je besedilo izbrano, in nikoli ni del modela.

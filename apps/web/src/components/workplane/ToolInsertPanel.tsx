@@ -8,7 +8,7 @@ import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertProblemText, toolPhotoSheet, type ToolDrawing } from "@/lib/editorToolInsert";
 import { numberLocale, t } from "@/lib/i18n";
-import { parseMeasurementInput } from "@/lib/measurementUnits";
+import { parseLengthInput } from "@/lib/measurementUnits";
 import {
   DEFAULT_PAPER_FORMAT,
   MAX_PAPER_SIDE,
@@ -156,10 +156,10 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     setSettings((current) => ({ ...current, ...patch }));
   };
 
-  const customWidth = parseMeasurementInput(paperWidth);
-  const customHeight = parseMeasurementInput(paperHeight);
+  const customWidth = parseLengthInput(paperWidth);
+  const customHeight = parseLengthInput(paperHeight);
   const customOk = format !== "custom" || [customWidth, customHeight].every((value) => Number.isFinite(value) && value >= MIN_PAPER_SIDE && value <= MAX_PAPER_SIDE);
-  const widthValue = parseMeasurementInput(drawingWidth);
+  const widthValue = parseLengthInput(drawingWidth);
   const drawingWidthOk = Number.isFinite(widthValue) && widthValue >= MIN_DRAWING_WIDTH && widthValue <= MAX_DRAWING_WIDTH;
 
   // The picture the pockets are found in: the sheet read out of the photo, or the drawing at its width.
@@ -379,6 +379,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
       onPointerMove={moveCorner}
       onPointerUp={dropCorner}
       onPointerCancel={dropCorner}
+      onLostPointerCapture={dropCorner}
     >
       <rect x={room.left - handle} y={room.top - handle} width={room.right - room.left + 2 * handle} height={room.bottom - room.top + 2 * handle} fill="#9aa1a8" opacity={0.35} />
       {source?.kind === "photo" && source.url ? <image href={source.url} x={0} y={0} width={photo.width} height={photo.height} preserveAspectRatio="none" /> : null}
@@ -408,6 +409,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
       onPointerLeave={() => setHover(null)}
       onPointerUp={dropGrip}
       onPointerCancel={dropGrip}
+      onLostPointerCapture={() => setGripDrag(null)}
     >
       <rect className="tool-insert-ground" x={0} y={0} width={pictureSize.width} height={pictureSize.height} onPointerDown={addGrip} />
       {pictureUrl ? <image href={pictureUrl} x={0} y={0} width={pictureSize.width} height={pictureSize.height} preserveAspectRatio="none" pointerEvents="none" /> : null}

@@ -130,6 +130,12 @@ Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
 Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearance-the-view)
 
+### Ölçüler veya tutamaçlar küçük parçamı kapatıyor. Nasıl gizlerim?
+
+[[Q]] ölçüleri, [[Shift+Q]] seçimin çevresindeki tutamaçları gizler; aynı tuş geri getirir. Bu sırada ok tuşları ve sürükleme çalışmaya devam eder, [[V]] tuşunu basılı tutunca her şey bir anlığına görünür. Izgara veya kılavuz çizgileri gibi daha fazlasını kaldırmak için görünüm çubuğundaki {{ui:detail.title}} menüsünü kullan.
+
+Ayrıntılar: [Ayrıntı düzeyi](chapter:view-and-workplane#ayr-nt-duezeyi)
+
 ## Yapay zeka
 
 ### Bir yapay zekayı kurmanın en kolay yolu nedir?
@@ -190,7 +196,7 @@ Ayrıntılar: [Kaydedilen geçmiş](chapter:view-and-workplane#saved-history)
 
 ### Tarayıcının depolama alanı dolduğunda ne yapmalıyım?
 
-Sekmeyi kapatmayın veya yeniden yüklemeyin: en yeni değişiklikleriniz yalnızca oradadır. Önce .lyl olarak dışa aktarmayla bir kopya alın. Ardından yer açın: geçmiş görünümünde adımları silin, artık ihtiyacınız olmayan tasarımları kaldırın veya yedekleyip silin.
+Sekmeyi kapatmayın veya yeniden yüklemeyin: en yeni değişiklikleriniz yalnızca oradadır. Önce .lyl olarak dışa aktarmayla bir kopya alın. Düzenleyicideki kırmızı uyarıda bunun için {{ui:notice.designNotSavedSaveCopy}} düğmesi vardır: tasarımı geçmişi olmadan şu anki hâliyle indirir ve depolama alanı dolu olsa bile çalışır. Ardından yer açın: geçmiş görünümünde adımları silin, artık ihtiyacınız olmayan tasarımları kaldırın veya yedekleyip silin.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -368,9 +374,15 @@ Daha fazla bilgi: [Geriye bakış: geçmiş görünümü](chapter:select-and-arr
 
 ### Bir üçgenin tam ortasına nasıl delik açarım?
 
-{{ui:editor.tool.align}}, bir şeklin etrafındaki kutuya göre ortalar. Bir üçgende bu kutunun ortası, bir milin veya vidanın ait olduğu yer olan her üç köşeye de eşit uzaklıktaki nokta değildir. Üç eşit kenarlı bir {{ui:shape.polygon}} için deliği {{ui:editor.tool.align}} ile sağdan sola ve önden arkaya ortalayın, ardından {{ui:prop.width}} boyunca uzanan düz kenara doğru {{ui:prop.length}} değerinin 6'da biri kadar kaydırın. Bunu üçgeni döndürmeden önce yapın. {{ui:prop.length}} değeri {{ui:prop.width}} çarpı 0,866 olduğunda üç kenar da eşit olur: 30 mm genişlikte uzunluk 25,98 mm'dir ve delik 4,33 mm kaydırılır.
+{{ui:editor.tool.align}}, üç kenarlı bir {{ui:shape.polygon}} şeklini zaten doğal geometrik merkezine — bir milin veya vidanın ait olduğu, her üç köşeye de eşit uzaklıktaki noktaya — ortalar. Deliği {{ui:editor.tool.align}} ile sağdan sola ve önden arkaya ortaladığınızda ekstra bir kaydırma gerekmeden tam ortaya yerleşir. Bir {{ui:shape.polygon}} şeklinin üç kenarı da {{ui:prop.length}} değeri {{ui:prop.width}} çarpı 0,866 olduğunda eşit olur: 30 mm genişlikte uzunluk 25,98 mm'dir.
 
 Daha fazla bilgi: [Şekilleri yerleştirme ve ayarlama](chapter:shapes#adding-a-shape)
+
+### Eskiz çizgilerim neden ince ve kesikli, bunlardan neden gövde oluşmuyor?
+
+{{ui:sketch.group.draw}} grubunda {{ui:sketch.construction}} açık: yeni çizgiler yardımcı çizgi olur, ince ve kesikli çizilir ve asla gövdenin parçası olmaz. Düğmesiyle ya da [[6]] tuşuyla (çizgi çizilmiyorken) kapatın. Çizilmiş bir çizgi, üzerine tıklayıp {{ui:sketch.makeSolid}} seçildiğinde normal çizgiye döner; birden çok çizgi için önce {{ui:sketch.select}} ile çevrelerine bir çerçeve çekin. Ardından dış hattı kapatın ve {{ui:sketch.finishSketch}} düğmesine tıklayın.
+
+Daha fazla bilgi: [Yardımcı çizgiler](chapter:sketches#construction-lines)
 
 ### Bir eskizden oluşturulan gövde ne kadar yüksek olur ve bunu nasıl değiştiririm?
 
@@ -420,6 +432,18 @@ Sarma, metni bir ağa dönüştürür: metin ayarları kaybolur ve metin artık 
 
 Ayrıntılar: [Silindirin etrafına sarma](chapter:shapes#silindirin-etraf-na-sarma)
 
+### Bir parçayı artık bulamıyorum. Nerede?
+
+Büyük olasılıkla plakanın çok uzağında duruyor. Nesne listesini açın ({{ui:editor.tool.showOutliner}} veya [[Ctrl]]+[[Shift]]+[[O]]), parçaya tıklayın ve [[F]] tuşuna basın: görünüm, ne kadar uzakta olursa olsun ona gider. Plakaya geri getirmek için ayarlarındaki {{ui:inspector.position}} bölümünde {{ui:prop.positionX}} ve {{ui:prop.positionY}} alanlarına 0 yazın. Adının yanındaki gözün üstü çiziliyse parça yalnızca gizlidir; göze tıklayınca yeniden görünür.
+
+Ayrıntılar: [Nesne listesi](chapter:select-and-arrange#the-object-list)
+
+### Ölçü alanına birim veya yüzde nasıl yazılır?
+
+Her uzunluk alanı sayıdan sonra bir birim kabul eder (`mm`, `cm`, `m`, `in` veya `"`, `ft` veya `'`, `stud`) ve bunu alanın birimine çevirir; inç kesirleri (`1 5/8 in`), birden fazla birim (`1 ft 2 in`) ve toplamlar (`1 in + 3 mm`) da çalışır. Yüzde mevcut değere uygulanır: `50%` yarıya indirir, `110%` onda bir ekler ve `(40+10)%` de çalışır. `10+10%` gibi yüzde işaretli bir toplam, 10,1 veya 11 anlamına gelebileceği için okunmaz — bunun yerine `110%` veya `10*1.1` yazın.
+
+Ayrıntılar: [Şekiller](chapter:shapes#seklin-ayarlar)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?
@@ -446,7 +470,7 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 Diğer herhangi iki renk ise {{ui:export.colors.combine}} altında birleştirilir: kaldırılacak rengi ve dönüşeceği rengi seçin. Bu işlem, hemen her yerinin üzerini boyadığınız ancak son birkaç küçük lekesi hâlâ kendi başına bir filament oluşturan bir rengi de temizler.
 3MF'yi zaten açık olan bir Bambu Studio projesine mi içe aktarıyorsun? O zaman Bambu Studio projenin filamentlerini korur ve boyalı yüzleri dosyadaki numaralarla boyar: dosyada filament 2 olan pembe, projenin filament 2'sine gelir. Bu yüzden dışa aktarma penceresinde her renk için yazıcında bulunduğu filamentin numarasını seç. Tasarım bu numaraları saklar; hiçbir rengin almadığı bir numara dosyada kullanılmayan bir filament olur ve {{ui:export.colors.renumber}} renkleri yeniden sırasına koyar.
 
-Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa tüm parçaları seçin, {{ui:editor.tool.group}} düğmesine tıklayın, {{ui:inspector.multicolor}} seçeneğini açın ([[Shift+M]]) ve 3MF'yi yeniden dışa aktarın.
+Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa tüm parçaları seçin, {{ui:editor.tool.group}} düğmesine tıklayın, {{ui:inspector.multicolor}} seçeneğini açın ([[Shift+M]]) ve 3MF'yi yeniden dışa aktarın. Düz renk katmanları üst üste duruyorsa, onları ayrı gövdeler veya paket olarak bırakın: bir grupta renk, dilimleyicide alttaki katmanlara sızabilir.
 
 Daha fazla bilgi: [Birden fazla renkte boyama](chapter:shapes#painting-in-several-colours)
 

@@ -44,6 +44,7 @@ Pri desetinah projektov en seznam ni dovolj. Na začetni strani {{ui:shared.newF
 - **Slika za mapo:** začni njeno ime z emojijem, na primer `💡 Ideje`. Mapa nato namesto ikone mape pokaže emoji v velikem, preostanek pa kot ime. Ker je emoji del imena, gre z mapo povsod; da ga spremeniš ali odstraniš, mapo preimenuj. To velja tudi za mape na strežniku.
 - **Iskanje** pregleda vse mape, imena in opise: besede, kot sta `podstavek, pijače` v opisu, delujejo kot oznake, zato »podstavek« najde načrt. Najden načrt pokaže svojo mapo, klik nanjo pa jo odpre. X na koncu iskalnega polja ali [[Esc]] v polju ga spet izprazni.
 - **Vrstni red** kartic izbereš ob iskanju: {{ui:dashboard.sortRecent}} postavi naprej načrte, ki si jih nazadnje uporabil, zato se odprt načrt premakne više; {{ui:dashboard.sortCreated}} jih drži v vrstnem redu, v katerem si jih naredil, najnovejše prvo, ne glede na to, kako pogosto jih odpreš; {{ui:dashboard.sortName}} jih razvrsti po abecedi. Brskalnik si izbiro zapomni. Načrti na strežniku nimajo datuma nastanka, zato se tam {{ui:dashboard.sortCreated}} ravna po zadnji spremembi.
+- **{{ui:favorites.title}}:** V meniju načrta (⋮) izberi {{ui:favorites.add}}, da so načrti, na katerih delaš, na začetni strani nad mapami, ne da bi jih prestavil iz njihove mape. Priljubljeni se shranjujejo za vsak brskalnik posebej, ne na strežniku.
 
 {{ui:dashboard.backupAll}} ohrani mape: projekti so v datoteki varnostne kopije v svojih mapah, obnovitev pa jih vrne tja. Mape tega brskalnika so ločene od map na strežniku. Predogledne slike kartic gredo tudi v datoteko, zato so po obnovitvi takoj nazaj.
 
@@ -119,6 +120,8 @@ Zgoraj je ime datoteke, pod njim izbereš obliko. Predlagano ime je ime načrta;
 
 Datoteka 3MF vsebuje tudi majhno kvadratno sliko načrta kot predogled, narejeno iz oblik, ki gredo v to datoteko (pri eni datoteki na ploščo: iz te plošče). Če slike ni mogoče narediti, datoteka nastane brez nje.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Luknjo, ki je nisi združil v skupino, izvoz odšteje od vsakega telesa, ki se je dotika, tako kot kaže pogled. Pred vsakim izvozom torej ni treba združevati. Pri izboru štejejo samo izbrane luknje. Samo za sebe luknje ni mogoče izvoziti; na to te opozori layerling.
 
 STEP vsebuje samo natančna telesa CAD. Uvožena mreža se za datoteko naredi natančna, kot to stori {{ui:editor.tool.makeExact}} (glej »Uvoženo mrežo naredi natančno« spodaj), zato lahko izvoz traja do minute; večinoma prostooblikovana mreža, kot je figura, ostane zunaj, prav tako vse drugo, česar ni mogoče natančno prikazati. Sporočilo po izvozu ta telesa imenuje po imenu in pove, zakaj. Za tiskalnik potem vzameš STL ali 3MF, ki prenesta vse. Skupina gre v datoteko kot eno telo tam, kjer se njeni deli stikajo, tako kot jo vidiš; z vklopljenim {{ui:inspector.multicolor}} ostane vsak del samostojno telo v svoji barvi.
@@ -149,8 +152,6 @@ Projekcija temelji na risarskem delu programa Cadverix-3D avtorja WC3D.
 
 ### Koliko filamenta to potrebuje?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 Pri STL, 3MF, OBJ in STEP polje {{ui:export.estimateTitle}} pokaže prostornino, težo in dolžino filamenta (1,75 mm) tistega, kar se izvaža. Šteje se kot v datoteki: samo vidna telesa, luknje odštete, prekrivanja samo enkrat. Desno izbereš filament – PLA, PETG, ABS, ASA, TPU ali PA (najlon) –, teža sledi njegovi gostoti. Prostornina je prostornina samega telesa. Teža in filament sta groba ocena za tisk s stenami in polnilom: pod naslovom nastaviš {{ui:export.estimateInfillLabel}} (na začetku 15 %) in {{ui:export.estimateWallsLabel}} (2), polje pa pove, kaj je štelo in koliko bi tehtal isti del kot poln. Pravo številko določajo nastavitve tvojega rezalnika, zato jo vzemi kot vodilo: dobro je za primerjavo načrtov in za to, ali kolut še zadošča. Pri 100 % polnila polje šteje del kot polnega, kar je zgornja meja. Polje izračuna svoje številke, ko pritisneš {{ui:export.estimateCalculate}}, tako da se okno za izvoz odpre takoj, tudi pri fino obrisanem modelu.
 
 ### Pošiljanje v rezalnik
@@ -173,11 +174,11 @@ Prek {{ui:editor.import}} ali [[Ctrl]]+[[I]] v načrt prineseš tuje datoteke.
 
   Pusti polje prazno in risba, ki navaja velikost strani v milimetrih, centimetrih, palcih ali točkah (`width="14.9906mm"`, kot to počnejo izvozi iz CorelDRAW, Illustratorja in Inkscapa), pride točno v tej velikosti; risba brez take velikosti se prebere tako, da je ena enota en milimeter.
 
-  Dve kljukici pod tem poljem (razprava #2121): z {{ui:import.svgSizeAsHeight}} je število višina risbe na njeni strani namesto širine, {{ui:import.svgSizeKeep}} pa pusti število v polju, tako da vsaka naslednja risba pride v isti velikosti, tudi ko naslednjič odpreš layerling.
+  Dve kljukici pod tem poljem: z {{ui:import.svgSizeAsHeight}} je število višina risbe na njeni strani namesto širine, {{ui:import.svgSizeKeep}} pa pusti število v polju, tako da vsaka naslednja risba pride v isti velikosti, tudi ko naslednjič odpreš layerling.
   PNG ali JPG z ločljivostjo skeniranja (optični bralnik zapiše na primer 300 dpi) pride pri praznem polju tako širok, kot je na papirju; slika brez ločljivosti ali z 72 ali 96 dpi pride kot doslej, široka 50 mm.
 - **Iz Tinkercada:** Izvoz STL ali OBJ iz Tinkercada pride kot geometrija, kot vsaka druga mreža; OBJ ohrani barve. Prave oblike prenese brezplačno orodje skupnosti: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) avtorja taylormadearmy, zaznamek, ki v brskalniku pretvori načrt iz Tinkercada v datoteko `.lyl`, ki jo tu odprete z {{ui:import.openProject}}. Povezavo lahko odprete tudi neposredno v oknu za uvoz prek {{ui:import.fromTinkercad}}. Ni del layerlinga, nismo ga preizkusili in zanj ne prevzemamo nobene odgovornosti; avtor ga je preizkusil v Windows s Chromom.
 
-Načrt, shranjen z **novejšo različico programa layerling**, lahko vsebuje stvari, ki jih tvoja različica še ne pozna, na primer novo obliko, novo nastavitev ali lastne pisave. Če ga layerling zato ne more odpreti, sporočilo navede obe različici. Če se odpre, v opombi piše, da novejše tu lahko izgleda drugače. V obeh primerih pomaga, da stran naložiš znova: layerling.com vedno dostavi najnovejšo različico. Nameščena aplikacija si jo prinese ob naslednjem zagonu, na lastnem strežniku posodobitev namestiš sam.
+Načrt, shranjen z **novejšo različico programa layerling**, lahko vsebuje stvari, ki jih tvoja različica še ne pozna, na primer novo obliko, novo nastavitev ali lastne pisave. Če ga layerling zato ne more odpreti, sporočilo navede obe različici. Če se odpre, te opozori okno, ki ostane, dokler ga ne zapreš: novejše lahko manjka ali je videti drugače, in če shraniš s starejšo različico, se lahko za vedno izgubi, tudi v izvirni datoteki, če jo prepišeš. V obeh primerih pomaga, da stran naložiš znova: layerling.com vedno dostavi najnovejšo različico. Nameščena aplikacija si jo prinese ob naslednjem zagonu, na lastnem strežniku posodobitev namestiš sam.
 
 Slike kot predlogo vstaviš v skicirnem načinu, glej [Skice](chapter:skice).
 

@@ -100,6 +100,8 @@ type SketchWorkspaceProps = {
   operation?: SketchOperation;
   /** What the sketch becomes changed from the badge at the top (#655). */
   onOperationChange?: (operation: SketchOperation) => void;
+  /** What the sketch is for, instead of the kind of body it makes: the curve of a text (Discussion #1853). */
+  modeBadge?: string;
   /** Which edge of a swept section runs along the path, from the badge at the top (#732). */
   onSweepAnchorChange?: (anchor: SweepAnchor) => void;
   onSweepEndSizeChange?: (size: number) => void;
@@ -156,7 +158,8 @@ type SketchWorkspaceProps = {
   /** Locks the selected outline, or unlocks it when all of it is locked (#653). */
   onToggleOutlineLock?: () => void;
   onTransformPoints: (points: SketchPoint[], message?: string, keyRunKey?: string) => void;
-  onMoveHandle: (id: string, handle: "in" | "out", point: { x: number; z: number }, keyRunKey?: string) => void;
+  /** `split` (Alt held when the handle was grabbed) lets the two handles of a smooth point go their own ways (#2820). */
+  onMoveHandle: (id: string, handle: "in" | "out", point: { x: number; z: number }, keyRunKey?: string, split?: boolean) => void;
   /** The keys 1 to 5 pick the drawing tools in the order of the Draw group (SKETCH_TOOL_KEYS, #347, #2679). */
   onSelectTool?: (tool: SketchTool) => void;
   /** The keys 6 to 8 turn the Draw group's switches on and off (SKETCH_SWITCH_KEYS, #2679). */
@@ -220,10 +223,10 @@ type SketchReferenceFootprint = {
 type PointerAction =
   | { kind: "bezier"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number } }
   // `press` is where the pointer went down on the screen; the point only follows once the pointer has left the reach of a click (`dragging`, #1801).
-  | { kind: "move-point"; pointerId: number; pointId: string; origin: { x: number; z: number }; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean }
+  | { kind: "move-point"; pointerId: number; pointId: string; origin: { x: number; z: number }; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean; toggle?: boolean }
   | { kind: "move-selection"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; fromBox?: boolean; snappedTarget?: { x: number; z: number } | null }
   | { kind: "resize-selection"; pointerId: number; handle: ResizeHandle; current: { x: number; z: number }; startPoints: SketchPoint[]; bounds: SelectionBounds; proportional?: boolean; fromCenter?: boolean; grab?: { x: number; z: number } }
-  | { kind: "move-handle"; pointerId: number; pointId: string; handle: "in" | "out"; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean }
+  | { kind: "move-handle"; pointerId: number; pointId: string; handle: "in" | "out"; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean; split?: boolean }
   | { kind: "pan"; pointerId: number; clientX: number; clientY: number }
   | { kind: "marquee"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; clientX: number; clientY: number }
   | { kind: "move-image"; pointerId: number; imageId: string; origin: { x: number; z: number }; current: { x: number; z: number }; start: SketchImage }
@@ -864,6 +867,7 @@ export function SketchWorkspace({
   profile,
   operation = "extrude",
   onOperationChange,
+  modeBadge,
   onSweepAnchorChange,
   onSweepEndSizeChange,
   revolvePreviewPositions = null,
@@ -999,6 +1003,7 @@ export function SketchWorkspace({
     // Only the ends clicked so far go, ahead of the editor, which would otherwise put the tool down too (#664,
     // Antigravity, round 20).
     const cancel = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
@@ -1230,7 +1235,7 @@ export function SketchWorkspace({
           const next = { ...point, handleIn: point.handleIn ? { ...point.handleIn } : undefined, handleOut: point.handleOut ? { ...point.handleOut } : undefined };
           if (pointerAction.handle === "in") next.handleIn = { ...pointerAction.current };
           else next.handleOut = { ...pointerAction.current };
-          if (point.mode === "smooth") {
+          if (point.mode === "smooth" && !pointerAction.split) {
             const opposite = { x: point.x * 2 - pointerAction.current.x, z: point.z * 2 - pointerAction.current.z };
             if (pointerAction.handle === "in") next.handleOut = opposite;
             else next.handleIn = opposite;
@@ -1307,6 +1312,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!cropMode && !calibration && !tracing) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (editorKeysHeld()) return;
@@ -1390,6 +1396,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!mirrorOpen) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
@@ -1413,6 +1420,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!relatePicking) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
@@ -2177,9 +2185,14 @@ export function SketchWorkspace({
     } else if (action.kind === "resize-selection") {
       onTransformPoints(resizeSketchPoints(action.startPoints, action.bounds, action.handle, resizeTarget(action), action.proportional || keepProportionsRef.current, Boolean(action.fromCenter)), t("sketch.shapeResized"));
     } else if (action.kind === "move-point") {
-      onMovePoint(action.pointId, action.current);
+      // Alt and a click, without a drag, turns a corner into a smooth point and back (#2820). Held during a drag, Alt
+      // still keeps the point on the grid alone (#1659).
+      const clicked = action.toggle && !action.dragging ? pointById.get(action.pointId) : undefined;
+      if (clicked) {
+        if (!clicked.locked) onSetPointMode(clicked.id, clicked.mode === "smooth" || clicked.mode === "split" ? "corner" : "smooth");
+      } else onMovePoint(action.pointId, action.current);
     } else if (action.kind === "move-handle") {
-      if (action.dragging) onMoveHandle(action.pointId, action.handle, action.current);
+      if (action.dragging) onMoveHandle(action.pointId, action.handle, action.current, undefined, action.split);
     } else if (action.kind === "move-image") {
       onUpdateImage(action.imageId, {
         x: action.start.x + action.current.x - action.origin.x,
@@ -2303,6 +2316,19 @@ export function SketchWorkspace({
     if (onSetPointsMode) onSetPointsMode(selectedCornerIds, action === "smooth" ? "smooth" : "corner");
     else if (selectedCornerIds.length === 1) onSetPointMode(selectedCornerIds[0], action === "smooth" ? "smooth" : "corner");
     else return false;
+    return true;
+  };
+
+  // The key 8 with smooth points selected splits their handles, as the Split button does, without changing the
+  // shape (#2820). False with nothing to split, so the key goes on to switch Split Bezier handles.
+  const splitSelectionByKey = (): boolean => {
+    if (tool !== "select" || !onSetPointsMode) return false;
+    const ids = (selected?.kind === "multiple" ? multiSplitPointIds : selectedCornerIds).filter((id) => {
+      const point = pointById.get(id);
+      return Boolean(point && canSplitSketchPoint(point));
+    });
+    if (!ids.length) return false;
+    onSetPointsMode(ids, "split");
     return true;
   };
 
@@ -2502,6 +2528,7 @@ export function SketchWorkspace({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === "Shift") {
         syncShiftConstrain(true);
       } else if (event.key === "Alt") {
@@ -2587,6 +2614,8 @@ export function SketchWorkspace({
         // the digits are its length (above), so they only come here when no line is in progress.
         event.preventDefault();
         onSelectTool(SKETCH_TOOL_KEYS[toolDigit]);
+      } else if (!activePoint && !pointerAction && toolDigit === "8" && splitSelectionByKey()) {
+        event.preventDefault();
       } else if (onToggleDrawSwitch && !activePoint && !pointerAction && SKETCH_SWITCH_KEYS[toolDigit]) {
         // 6 to 8 go on along the Draw group to its switches: Construction, From the middle, Split handles (#2679).
         event.preventDefault();
@@ -2654,7 +2683,7 @@ export function SketchWorkspace({
       return;
     }
     if (event.button === 0) setSelectedHandle({ pointId, handle });
-    beginEntityDrag(event, { kind: "move-handle", pointerId: event.pointerId, pointId, handle, current, press: { x: event.clientX, y: event.clientY }, dragging: false });
+    beginEntityDrag(event, { kind: "move-handle", pointerId: event.pointerId, pointId, handle, current, press: { x: event.clientX, y: event.clientY }, dragging: false, split: event.altKey });
   };
 
   const measurementLength = measurement ? Math.hypot(measurement.end.x - measurement.start.x, measurement.end.z - measurement.start.z) : 0;
@@ -3080,7 +3109,7 @@ export function SketchWorkspace({
         onToggleSelect({ kind: "point", id: point.id });
       } else if (event.button === 0 && tool === "select") {
         onPointPress(point.id);
-        beginEntityDrag(event, { kind: "move-point", pointerId: event.pointerId, pointId: point.id, origin: { x: point.x, z: point.z }, current: { x: point.x, z: point.z }, press: { x: event.clientX, y: event.clientY }, dragging: false });
+        beginEntityDrag(event, { kind: "move-point", pointerId: event.pointerId, pointId: point.id, origin: { x: point.x, z: point.z }, current: { x: point.x, z: point.z }, press: { x: event.clientX, y: event.clientY }, dragging: false, toggle: event.altKey });
       } else if (event.button === 0 && tool === "bezier" && activePointId !== point.id) {
         // A Bezier side may start or end on a point that is already there, and pulling handles out of it works as on empty plane (#635).
         beginEntityDrag(event, { kind: "bezier", pointerId: event.pointerId, origin: { x: point.x, z: point.z }, current: { x: point.x, z: point.z } });
@@ -3119,9 +3148,9 @@ export function SketchWorkspace({
           ) : null}
         </div>
       ) : (
-        <div className="sketch-mode-badge">{operation === "revolve" ? t("sketch.modeBadgeRevolve") : operation === "sweep" ? t("sketch.modeBadgeSweep") : t("sketch.modeBadge")}</div>
+        <div className="sketch-mode-badge">{modeBadge ? modeBadge : operation === "revolve" ? t("sketch.modeBadgeRevolve") : operation === "sweep" ? t("sketch.modeBadgeSweep") : t("sketch.modeBadge")}</div>
       )}
-      {operation === "revolve" ? <SketchRevolvePreview positions={revolvePreviewPositions} /> : null}
+      {operation === "revolve" ? <SketchRevolvePreview positions={revolvePreviewPositions} mouseScheme={workspace.mouseScheme} /> : null}
       <div
         ref={cameraBarMove.panelRef}
         className={`camera-controls sketch-camera-controls ${cameraBarCollapsed ? "collapsed" : ""} ${cameraBarMove.dragging ? "moving" : ""}`}
@@ -3239,6 +3268,11 @@ export function SketchWorkspace({
             // A cancelled drag is dropped, nothing written; another pointer's cancel leaves it alone (Antigravity, round 28).
             if (pointerAction?.pointerId !== event.pointerId) return;
             if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+            setPointerAction(null);
+          }}
+          onLostPointerCapture={(event) => {
+            endFreehand(event, false);
+            if (pointerAction?.pointerId !== event.pointerId) return;
             setPointerAction(null);
           }}
           onPointerLeave={() => {
@@ -4311,7 +4345,7 @@ export function SketchWorkspace({
             <>
               <button type="button" title={`${t("sketch.makeCorner")} (1)`} aria-keyshortcuts="1" onClick={() => onSetPointMode(selectedPoint.id, "corner")}><CornerDownRight /><span>{t("sketch.corner")}</span></button>
               <button type="button" title={`${t("sketch.makeSmooth")} (3)`} aria-keyshortcuts="3" onClick={() => onSetPointMode(selectedPoint.id, "smooth")}><Waves /><span>{t("sketch.smooth")}</span></button>
-              <button type="button" title={t("sketch.splitHandles")} onClick={() => onSetPointMode(selectedPoint.id, "split")}><Split /><span>{t("sketch.split")}</span></button>
+              <button type="button" title={`${t("sketch.splitHandles")} (8)`} aria-keyshortcuts="8" onClick={() => onSetPointMode(selectedPoint.id, "split")}><Split /><span>{t("sketch.split")}</span></button>
               {canApplySketchCornerTreatment(displayProfile, selectedPoint.id) ? (
                 <>
                   <span className="sketch-point-divider" />
@@ -4394,7 +4428,7 @@ export function SketchWorkspace({
               {canSplitPoints ? (
                 <>
                   {manyCorners || manyLines || canCurveThroughPoints ? <span className="sketch-point-divider" /> : null}
-                  <button type="button" title={t("sketch.splitHandles")} onClick={() => onSetPointsMode?.(multiSplitPointIds, "split")}><Split /><span>{t("sketch.split")}</span></button>
+                  <button type="button" title={`${t("sketch.splitHandles")} (8)`} aria-keyshortcuts="8" onClick={() => onSetPointsMode?.(multiSplitPointIds, "split")}><Split /><span>{t("sketch.split")}</span></button>
                 </>
               ) : null}
               {mirrorButton}
@@ -4546,10 +4580,16 @@ export function SketchWorkspace({
 type ImageCalibrationStep = { type: "start" } | { type: "cancel" } | { type: "apply"; length: number };
 
 /** The size of a swept section at the end of its path (#2263): taken with Enter or on leaving the field, put back when it does not fit. */
-function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: number) => void }) {
+export function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: number) => void }) {
   const [draft, setDraft] = useState(String(size));
   const value = parseMeasurementInput(draft);
+  // Escape leaves the field at once, when this render still holds what was typed: it must not be taken.
+  const cancelledRef = useRef(false);
   const apply = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     if (!isSweepEndSize(value)) setDraft(String(size));
     else if (value !== size) onChange(value);
   };
@@ -4566,8 +4606,15 @@ function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: 
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={apply}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter") event.currentTarget.blur();
-          if (event.key === "Escape") setDraft(String(size));
+          if (event.key === "Escape") {
+            event.preventDefault();
+            markEscapeHandled(event.nativeEvent);
+            setDraft(String(size));
+            cancelledRef.current = true;
+            event.currentTarget.blur();
+          }
           event.stopPropagation();
         }}
       />
@@ -5115,6 +5162,7 @@ export function SketchImageRange({
           onChange={(event) => setDraft(event.currentTarget.value)}
           onBlur={commit}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
             if (event.key === "Enter") event.currentTarget.blur();
             else if (event.key === "Escape") {
               event.preventDefault();
@@ -5178,6 +5226,7 @@ function SketchImagePositionField({
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={commit}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter") event.currentTarget.blur();
           else if (event.key === "Escape") {
             event.preventDefault();

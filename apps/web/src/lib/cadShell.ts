@@ -254,7 +254,20 @@ const MIN_PROBE_WALL = 0.01;
  * instead. The precise tolerance is tried first; the coarser one survives more
  * curved inputs.
  */
-function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges, priorOutline?: { value: ShapeHandle | null | undefined }) {
+/**
+ * Complex mesh-rebuilt bodies with more faces than this that are neither upright prisms nor bodies of revolution
+ * hang (>10 s) or trigger WASM memory faults inside OCCT's BRepOffset_MakeOffset.
+ */
+const MESH_SHELL_MAX_FACES = 48;
+/** Cap the 16x + 16x retry loop in shellBody after the first attempt so unhollowable complex solids refuse quickly. */
+const SHELL_RETRY_BUDGET_MS = 2000;
+
+export type ShellSolidOptions = {
+  /** True when the solid was rebuilt from a display mesh (not an exact parametric/STEP/BREP body). */
+  meshRebuilt?: boolean;
+};
+
+function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges, priorOutline?: { value: ShapeHandle | null | undefined }, options?: ShellSolidOptions) {
   // Rounded inner corners are tried first. An outline made of many short straight pieces, such as
   // a traced drawing, can defeat the arc joins at every wall thickness while sharp joins build it
   // without trouble (forum 618422), so a rounded request falls back to sharp ones.
@@ -277,17 +290,17 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // (#2172). It has no opening then, and whatever needs one - dividers, a stacking foot - said the top was not open.
     const solidShells = cad.subShapeCount(solid, "shell");
     let lastError: unknown = null;
-    const attempt = (wall: number): ShapeHandle | null => {
+    const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, worked out once for every try below.
       let sharp: ShapeHandle | null | undefined;
       const sharpened = () => (sharp === undefined ? (sharp = withoutSmallOutsideRounds(cad, solid, wall)) : sharp);
       try {
-        return attemptWith(wall, sharpened);
+        return attemptWith(wall, sharpened, deadline, triedRef);
       } finally {
         if (sharp) cad.release(sharp);
       }
     };
-    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null): ShapeHandle | null => {
+    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       for (const joinType of joinTypes) {
         for (const tolerance of [1e-6, 1e-3]) {
           // With faces to open, the thick solid first; where it fails, the body's own cavity opened through those
@@ -321,6 +334,8 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               }
             }];
           for (const build of builds) {
+            if (triedRef.count > 0 && performance.now() > deadline) return null;
+            triedRef.count += 1;
             let result: ShapeHandle | null = null;
             let handedOn = false;
             try {
@@ -354,9 +369,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       const below = shellBelowSlopedTop(cad, solid, thickness, open, edges);
       if (below) return below;
     }
-    // A closed body of revolution through its section, before the kernel's offset is asked (#2598).
-    if (open.length === 0) {
-      const turned = shellByRevolution(cad, solid, thickness, joinTypes);
+    // A body of revolution (closed, or open at top and/or bottom) through its section, before the kernel's
+    // thick solid / offset is asked (#2598).
+    const openSides = shellOpenSides(openings);
+    if (openSides.every((side) => side === "top" || side === "bottom")) {
+      const turned = shellByRevolution(cad, solid, thickness, joinTypes, openSides);
       if (turned) return turned;
     }
     const probe = Math.max(MIN_PROBE_WALL, Math.min(thickness / 4, PROBE_WALL));
@@ -367,15 +384,20 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         throw new Error(TOO_THICK_MESSAGE);
       }
     }
-    const hollowed = attempt(thickness);
+    if (options?.meshRebuilt && faces.length > MESH_SHELL_MAX_FACES) {
+      throw new Error(CANNOT_HOLLOW_MESSAGE);
+    }
+    const retryDeadline = faces.length > MESH_SHELL_MAX_FACES ? performance.now() + SHELL_RETRY_BUDGET_MS : Infinity;
+    const triedRef = { count: 0 };
+    const hollowed = attempt(thickness, retryDeadline, triedRef);
     if (hollowed) return hollowed;
     if (lastError instanceof Error && lastError.message.startsWith("This body")) throw lastError;
     // Every failure used to be reported as "too thick", also at 0.2 mm. Only a body that can be
     // hollowed with a very thin wall is a body whose wall was too thick. A body that fails even
     // then is not clean for the kernel (forum 618422: an imported house whose door was cut down
     // to its bottom edge, so that the cutout touches the outline).
-    if (thickness > probe * 1.01) {
-      const thin = attempt(probe);
+    if (thickness > probe * 1.01 && performance.now() <= retryDeadline) {
+      const thin = attempt(probe, retryDeadline, triedRef);
       if (thin) {
         cad.release(thin);
         throw new Error(TOO_THICK_MESSAGE);
@@ -395,7 +417,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
  * revolution (its section turned again must give back its volume), or the cavity cannot be made; throws "too thick"
  * when the section has no room left for a cavity.
  */
-function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: number, joinTypes: Array<JoinType.Arc | JoinType.Intersection>): ShapeHandle | null {
+function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: number, joinTypes: Array<JoinType.Arc | JoinType.Intersection>, openSides: ShellSide[] = []): ShapeHandle | null {
   const box = cad.getBoundingBox(solid, false);
   const width = box.xmax - box.xmin;
   const depth = box.zmax - box.zmin;
@@ -426,17 +448,37 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     // The same volume is no proof: a body that merely trades a boss for a pocket, or lies on its side, matches it. Its
     // overlap with the turned section must be all of it.
     if (!near(cad.getVolume(keep(cad.common(solid, again))))) return null;
+    // For open top/bottom, mirror the section across each open plane so the 2D inward offset continues cleanly
+    // through the open end with the exact perpendicular wall thickness right up to the opening.
+    let offsetWire = outline;
+    if (openSides.length > 0) {
+      const exactBox = cad.getBoundingBox(whole, true);
+      let extended3D = again;
+      if (openSides.includes("top")) {
+        extended3D = keep(cad.fuse(extended3D, keep(cad.mirror(again, { x: cx, y: exactBox.ymax, z: cz }, { x: 0, y: 1, z: 0 }))));
+      }
+      if (openSides.includes("bottom")) {
+        extended3D = keep(cad.fuse(extended3D, keep(cad.mirror(again, { x: cx, y: exactBox.ymin, z: cz }, { x: 0, y: 1, z: 0 }))));
+      }
+      const extSection = keep(cad.sectionPlane(extended3D, { x: cx, y: 0, z: cz }, { x: 0, y: 0, z: 1 }));
+      const extEdges = cad.getSubShapes(extSection, "edge").map(keep);
+      if (extEdges.length === 0) return null;
+      offsetWire = keep(cad.makeWire(extEdges));
+    }
     // The section's own curves first; where the kernel's 2D offset gives up on them (an ellipse bending tighter than
     // the wall is thick), the section as a fine run of straight pieces.
-    let inner = movedOutlineFaces(cad, outline, -thickness, joinTypes, keep);
+    let inner = movedOutlineFaces(cad, offsetWire, -thickness, joinTypes, keep);
     if (!inner) {
       // Fine enough for the wall, and no finer than the body needs: every straight piece is a cone to cut.
       const deflection = Math.max(1e-3, Math.min(thickness * 0.1, Math.max(thickness * 0.02, Math.max(width, height) * 2e-4)));
-      const sampled = polygonWire(cad, outline, deflection, keep);
+      const sampled = polygonWire(cad, offsetWire, deflection, keep);
       // A section the sampling cannot follow (several loops) is no verdict on the wall.
       if (!sampled) return null;
       inner = movedOutlineFaces(cad, sampled, -thickness, [JoinType.Intersection], keep);
-      if (!inner) throw new Error(TOO_THICK_MESSAGE);
+      if (!inner) {
+        if (openSides.length > 0) return null;
+        throw new Error(TOO_THICK_MESSAGE);
+      }
     }
     // One cavity for each room the offset section leaves (a waist thinner than two walls parts it).
     let cavities: ShapeHandle | null = null;
@@ -447,10 +489,12 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
       cavities = cavities === null ? cavity : keep(cad.fuse(cavities, cavity));
     }
     if (cavities === null) return null;
+    const solidShells = cad.subShapeCount(solid, "shell");
     const result = cad.cut(solid, cavities);
     let handedOn = false;
     try {
-      const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) ? cad.getVolume(result) : 0;
+      const openOk = openSides.length === 0 || cad.subShapeCount(result, "shell") <= solidShells;
+      const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) && openOk ? cad.getVolume(result) : 0;
       if (volumeAfter > 0 && volumeAfter < volume * (1 - 1e-6)) {
         handedOn = true;
         return result;
@@ -591,6 +635,7 @@ const OUTLINE_DEFLECTION = 0.01;
 function shellByOutline(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges): ShapeHandle | null | undefined {
   const sides = shellOpenSides(openings);
   if (sides.some((side) => side !== "top" && side !== "bottom")) return undefined;
+  if (cad.subShapeCount(solid, "face") > 800) return undefined;
   const made: ShapeHandle[] = [];
   const keep = (handle: ShapeHandle) => {
     made.push(handle);
@@ -848,6 +893,45 @@ export function threadShellCoreOf(parts: readonly CadModifierMeshPart[]): Thread
   return { radius, ...(bottom > 0 ? { bottom } : {}), height: thread.height, ...(thread.transform ? { transform: thread.transform } : {}) };
 }
 
+export type PulleyShellPlan = { kind: "core"; core: ThreadShellCore } | { kind: "refuse" };
+
+/**
+ * Hollowing plan for a lone GT2 timing pulley: OCCT's thick solid hangs (>10 s) over the stacked
+ * flanges, hub, and 20-tooth band. A pulley that already has a through-bore or bearing seat is
+ * refused immediately; a solid pulley without a bore is hollowed through its cylindrical inner core,
+ * as threaded rods are (#1687).
+ */
+export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): PulleyShellPlan | null {
+  if (parts.length !== 1) return null;
+  const [part] = parts;
+  const profile = part.profile;
+  const pulley = profile?.pulley;
+  if (!profile || !pulley || part.hole) return null;
+  if (pulley.boreRadius > 0 || pulley.bearing) return { kind: "refuse" };
+  const loop = profile.loops[0];
+  if (!loop) return { kind: "refuse" };
+  let minRadius = Math.hypot(loop.x, loop.z);
+  for (const seg of loop.segments) {
+    minRadius = Math.min(minRadius, Math.hypot(seg.x, seg.z));
+    if (seg.kind === "arc") {
+      const mid = (seg.start + seg.end) / 2;
+      minRadius = Math.min(minRadius, Math.hypot(seg.cx + seg.rx * Math.cos(mid), seg.cz + seg.rz * Math.sin(mid)));
+    }
+  }
+  for (const disc of pulley.discs) {
+    minRadius = Math.min(minRadius, disc.radius);
+  }
+  if (!(minRadius > 0) || !(profile.height > 0)) return { kind: "refuse" };
+  return {
+    kind: "core",
+    core: {
+      radius: minRadius,
+      height: profile.height,
+      ...(profile.transform ? { transform: profile.transform } : {}),
+    },
+  };
+}
+
 const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
 /** How far the core reaches past the thread's ends, so an open end of the cavity goes cleanly through them. */
 const CORE_OVERHANG = 0.001;
@@ -934,7 +1018,7 @@ export function shellLoftByCavity(cad: OcctKernel, solid: ShapeHandle, inside: C
   }
 }
 
-export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round") {
+export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", options?: ShellSolidOptions) {
   // No body is thicker anywhere than its box. Across an axis closed at both ends two walls must leave room for the
   // cavity, across one open at one end one wall must: past that the wall is too thick whatever the kernel hands back.
   // At a wall as thick as a cylinder's radius the outline was hollowed as a faceted prism with a pinhole, and past
@@ -947,9 +1031,12 @@ export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
   // of the top, so the body no longer counted as one layer and went to the thick solid, which gave up after a minute.
   const outlined = shellByOutline(cad, solid, thickness, openings, edges);
   if (outlined) return outlined;
+  if (options?.meshRebuilt && cad.subShapeCount(solid, "face") > MESH_SHELL_MAX_FACES) {
+    throw new Error(CANNOT_HOLLOW_MESSAGE);
+  }
   const cleaned = withoutSliverFaces(cad, solid);
   try {
-    return shellBody(cad, cleaned ?? solid, thickness, openings, edges, cleaned === null ? { value: outlined } : undefined);
+    return shellBody(cad, cleaned ?? solid, thickness, openings, edges, cleaned === null ? { value: outlined } : undefined, options);
   } finally {
     if (cleaned !== null) cad.release(cleaned);
   }
@@ -1152,6 +1239,8 @@ function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, sh
   };
   const direct = attempt(solid);
   if (direct) return direct;
+  const sphereOffset = offsetExactSphere(cad, solid, baseBounds, baseVolume, distance, shrink);
+  if (sphereOffset !== null) return sphereOffset;
   if (shrink) {
     // Rounded outside edges no wider than the distance shrink to nothing, and the kernel cannot
     // take them away on its own (#1521: a box rounded by 1 mm shrunk by 2). Shrunk that far, a
@@ -1185,9 +1274,44 @@ function hollowCavity(cad: OcctKernel, body: ShapeHandle, wall: number, toleranc
  * out (#1521).
  */
 function reachesOffsetBounds(bounds: BoundingBox, base: BoundingBox, distance: number, shrink: boolean) {
+  if (shrink && (bounds.xmax - bounds.xmin <= 1e-4 || bounds.ymax - bounds.ymin <= 1e-4 || bounds.zmax - bounds.zmin <= 1e-4)) {
+    return false;
+  }
   const slack = Math.max(1e-3, distance * 1e-3);
   const outward = [base.xmin - bounds.xmin, base.ymin - bounds.ymin, base.zmin - bounds.zmin, bounds.xmax - base.xmax, bounds.ymax - base.ymax, bounds.zmax - base.zmax];
   return outward.every((move) => (shrink ? -move : move) >= distance - slack);
+}
+
+/**
+ * Exact offset of a single-face sphere solid when OCCT's BRepOffset fails (e.g. spheres imported from STEP
+ * with rotated pole seams). A sphere has no edges, so round and sharp joins are identical: a sphere of
+ * radius `r +/- distance` at the same centre.
+ */
+function offsetExactSphere(cad: OcctKernel, solid: ShapeHandle, baseBounds: BoundingBox, baseVolume: number, distance: number, shrink: boolean): ShapeHandle | null {
+  const faces = cad.getSubShapes(solid, "face");
+  try {
+    if (faces.length !== 1 || cad.surfaceType(faces[0]) !== "sphere") return null;
+  } finally {
+    releaseAll(cad, faces);
+  }
+  const dx = baseBounds.xmax - baseBounds.xmin;
+  const dy = baseBounds.ymax - baseBounds.ymin;
+  const dz = baseBounds.zmax - baseBounds.zmin;
+  const radius = dx / 2;
+  if (!(radius > 0) || Math.abs(dy - dx) > 1e-4 * dx || Math.abs(dz - dx) > 1e-4 * dx) return null;
+  if (Math.abs(baseVolume - (4 / 3) * Math.PI * radius ** 3) > baseVolume * 1e-3) return null;
+  const nextRadius = shrink ? radius - distance : radius + distance;
+  if (!(nextRadius > 1e-4)) return null;
+  const cx = (baseBounds.xmin + baseBounds.xmax) / 2;
+  const cy = (baseBounds.ymin + baseBounds.ymax) / 2;
+  const cz = (baseBounds.zmin + baseBounds.zmax) / 2;
+  const sphere = cad.makeSphere(nextRadius);
+  if (cx === 0 && cy === 0 && cz === 0) return sphere;
+  try {
+    return cad.translate(sphere, cx, cy, cz);
+  } finally {
+    cad.release(sphere);
+  }
 }
 
 /**

@@ -44,6 +44,7 @@ Při desítkách projektů jeden seznam nestačí. Na úvodní stránce vytvoř�
 - **Obrázek pro složku:** začněte její název emoji, například `💡 Nápady`. Složka pak místo ikony složky ukáže emoji ve velkém a zbytek jako název. Protože emoji je součástí názvu, jde se složkou všude; pro změnu nebo odstranění složku přejmenujte. Platí to i pro složky na serveru.
 - **Vyhledávání** prochází všechny složky, názvy i popisy: slova jako `podtácek, nápoje` v popisu fungují jako štítky, takže „podtácek“ projekt najde. Nalezený projekt ukazuje svou složku a kliknutím na ni ji otevřete. Křížek na konci vyhledávacího pole, nebo [[Esc]] v poli, ho znovu vyprázdní.
 - **Pořadí** karet zvolíte vedle vyhledávání: {{ui:dashboard.sortRecent}} dává dopředu projekty, které jste použili naposledy, takže otevřený projekt se posune nahoru; {{ui:dashboard.sortCreated}} je drží v pořadí, v jakém jste je vytvořili, nejnovější první, ať je otevíráte jakkoli často; {{ui:dashboard.sortName}} je řadí abecedně. Prohlížeč si volbu pamatuje. Projekty na serveru nemají datum vytvoření, takže tam se {{ui:dashboard.sortCreated}} řídí poslední změnou.
+- **{{ui:favorites.title}}:** V nabídce návrhu (⋮) zvolte {{ui:favorites.add}}, abyste návrh, na kterém pracujete, připnuli nad složky na úvodní stránce, aniž byste jej přesouvali z jeho složky. Oblíbené se ukládají zvlášť pro každý prohlížeč, ne na serveru.
 
 {{ui:dashboard.backupAll}} zachová složky: projekty jsou v záložním souboru ve svých složkách a obnovení je vrátí na místo. Složky tohoto prohlížeče jsou oddělené od složek na serveru. Náhledové obrázky karet jsou v souboru také, takže po obnovení jsou hned zpět.
 
@@ -119,6 +120,8 @@ Nahoře je název souboru, pod ním formát. Navržený název je název projekt
 
 Soubor 3MF obsahuje také malý čtvercový obrázek návrhu jako náhled, vytvořený z tvarů, které do souboru patří (při jednom souboru na desku z této desky). Nelze-li obrázek vytvořit, soubor vznikne bez něj.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Nesloučený výřez se při exportu odečte od všech těles, která protíná, tak jako v zobrazení. Před každým exportem tedy nemusíte slučovat. U exportu výběru se zohlední jen vybrané výřezy. Samotný výřez exportovat nelze a program na to upozorní.
 
 STEP přenáší pouze přesná CAD tělesa. Importovaná síť se pro soubor převede na přesné těleso, jako to dělá {{ui:editor.tool.makeExact}} (viz „Převod importované sítě na přesné těleso“ níže), takže export může trvat až minutu; síť převážně volného tvaru, třeba figurku, vynechá, stejně jako vše ostatní bez přesné geometrie. Závěrečné hlášení uvede jejich názvy a důvody. Pro tisk použijte STL nebo 3MF, které zahrnou všechny díly. Skupina jde do souboru jako jedno těleso tam, kde se její části dotýkají, tak jak ji vidíš; se zapnutým {{ui:inspector.multicolor}} zůstane každá část samostatným tělesem ve své barvě.
@@ -149,8 +152,6 @@ Promítání vychází z práce WC3D na výkresech projektu Cadverix-3D.
 
 ### Kolik filamentu bude potřeba?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 U STL, 3MF, OBJ a STEP ukazuje {{ui:export.estimateTitle}} objem, hmotnost a délku filamentu o průměru 1,75 mm toho, co se exportuje. Počítá se jako soubor: jen viditelná tělesa, výřezy odečtené, překryvy jen jednou. Vpravo vyberete filament - PLA, PETG, ABS, ASA, TPU nebo PA (nylon) - a hmotnost odpovídá jeho hustotě. Objem je skutečný objem tělesa. Hmotnost a filament jsou hrubým odhadem pro tisk se stěnami a výplní: pod nadpisem nastavíte {{ui:export.estimateInfillLabel}} (zpočátku 15 %) a {{ui:export.estimateWallsLabel}} (2) a okno uvede, co započítalo a kolik by stejný díl vážil plný. Skutečné číslo určí nastavení vašeho sliceru, berte ho tedy jako vodítko: dobré k porovnání návrhů a k posouzení, zda cívka vystačí. Při 100% výplni se díl počítá jako plný, tedy horní mez. Okno svá čísla spočítá, až stisknete {{ui:export.estimateCalculate}}, takže se exportní okno otevře hned i u jemně obtaženého modelu.
 
 ### Odeslání do sliceru
@@ -173,11 +174,11 @@ Cizí soubory vložíte přes {{ui:editor.import}} nebo [[Ctrl]]+[[I]].
 
   Necháte-li pole prázdné, výkres, který uvádí velikost stránky v milimetrech, centimetrech, palcích nebo bodech (`width="14.9906mm"`, jak to dělají exporty z CorelDRAW, Illustratoru a Inkscapu), přijde přesně v této velikosti; výkres bez takové velikosti se čte tak, že jedna jednotka je jeden milimetr.
 
-  Dvě zaškrtnutí pod tímto polem (diskuse #2121): s {{ui:import.svgSizeAsHeight}} je číslo výškou kresby na její stránce místo její šířky a {{ui:import.svgSizeKeep}} ponechá číslo v poli, takže každá další kresba se načte ve stejné velikosti, i při příštím otevření layerlingu.
+  Dvě zaškrtnutí pod tímto polem: s {{ui:import.svgSizeAsHeight}} je číslo výškou kresby na její stránce místo její šířky a {{ui:import.svgSizeKeep}} ponechá číslo v poli, takže každá další kresba se načte ve stejné velikosti, i při příštím otevření layerlingu.
   PNG nebo JPG s rozlišením skenu (skener zapíše třeba 300 dpi) se při prázdném poli načte tak široký, jak je na papíře; obrázek bez rozlišení nebo s 72 či 96 dpi se načte jako dosud široký 50 mm.
 - **Z Tinkercadu:** Export STL nebo OBJ z Tinkercadu se načte jako geometrie jako každá jiná síť; OBJ zachová barvy. Skutečné tvary přenese bezplatný nástroj od komunity: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) od taylormadearmy, záložka, která v prohlížeči převede návrh z Tinkercadu na soubor `.lyl`, který tady otevřete přes {{ui:import.openProject}}. Odkaz najdete také přímo v okně Import pod {{ui:import.fromTinkercad}}. Nástroj není součástí layerlingu, netestovali jsme ho a neneseme za něj žádnou odpovědnost; autor ho vyzkoušel na Windows s Chromem.
 
-Projekt z **novějšího Layerlingu** může obsahovat neznámé tvary, parametry nebo vlastní písma. Pokud jej kvůli tomu nelze otevřít, hlášení uvede obě verze. Otevře-li se, upozorní na možný odlišný vzhled novějších prvků. Pomáhá aktualizace: layerling.com po obnovení poskytuje aktuální verzi, nainstalovaná aplikace ji načte při dalším spuštění a vlastní server musíte aktualizovat sami.
+Projekt z **novějšího Layerlingu** může obsahovat neznámé tvary, parametry nebo vlastní písma. Pokud jej kvůli tomu nelze otevřít, hlášení uvede obě verze. Otevře-li se, varuje vás okno, které zůstane, dokud ho nezavřete: novější prvky mohou chybět nebo vypadat jinak a po uložení starší verzí se mohou nenávratně ztratit, i v původním souboru, pokud ho přepíšete. Pomáhá aktualizace: layerling.com po obnovení poskytuje aktuální verzi, nainstalovaná aplikace ji načte při dalším spuštění a vlastní server musíte aktualizovat sami.
 
 Obrázkové podklady se přidávají v režimu náčrtu, viz [Náčrty](chapter:sketches).
 

@@ -1,6 +1,6 @@
 ---
 title: Tekst en gebogen belettering
-summary: Verhoogde of gegraveerde belettering in acht lettertypen of een eigen lettertype, en desgewenst langs een cirkelboog, zoals op een munt, een deksel of een ring.
+summary: Verhoogde of gegraveerde belettering in acht lettertypen of een eigen lettertype, en desgewenst langs een eigen curve of een cirkelboog, zoals op een munt, een deksel of een ring.
 ---
 
 ## Tekst toevoegen
@@ -195,12 +195,11 @@ Moet de belettering niet recht lopen, maar de rand van een munt, een deksel of e
 
 ![Tekst volgt een cirkel. Alle letters staan op één gemeenschappelijke lijn.](shot:curved-text)
 
-Zodra je die aanzet, loopt de tekst langs de cirkel. Alle letters staan op dezelfde basislijn, net zo gelijkmatig als bij gewone tekst. Er zijn zes instellingen:
+Zodra je die aanzet, loopt de tekst langs de cirkel. Alle letters staan op dezelfde basislijn, net zo gelijkmatig als bij gewone tekst. Er zijn vijf instellingen:
 
 - **{{ui:prop.textRadius}}** (5 tot 500 mm): De straal van de cirkel waarover de basislijn van de letters loopt. De letters blijven op hun plek staan; alleen hun buiging verandert.
 - **{{ui:prop.textLetterWidth}}** (25 tot 400 %): Hoe breed elke letter wordt getekend, in procent van de eigen breedte. Onder 100 worden de letters smaller, erboven breder; hun hoogte blijft, en de boog die ze innemen groeit of krimpt mee. Bijvoorbeeld voor een hoge, smalle tekst op een munt. Bij rechte tekst doet {{ui:prop.textStretch}} dit met het kader.
 - **{{ui:prop.textFullCircle}}:** Sluit de cirkel: de letters worden gelijkmatig over de hele cirkel verdeeld, zodat de ruimte tussen de laatste en de eerste letter even groot is als tussen de andere. Bijvoorbeeld voor een datumring ("1 2 3 … 31"), een wijzerplaat of een schaalverdeling. Heeft de tekst spaties, dan staat er ook bij de naad een spatie. De naad ligt tegenover het midden van de tekst; draai de tekst om hem te verplaatsen. De letters houden hun grootte, alleen een tekst die te lang is voor de cirkel wordt kleiner. Zonder deze instelling neemt een tekst hoogstens 84 % van de cirkel in. Niet bij {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** Hoe hoog de letters zijn. Dit hangt niet meer af van de breedte van de vorm.
 - **{{ui:prop.textInward}}:** Verplaatst de tekst van de bovenkant van de cirkel naar de onderkant. De letters wijzen dan met hun kop naar het middelpunt.
 - **{{ui:prop.textFlipped}}:** Draait alleen de letters om, zodat je ze van de andere kant kunt lezen. De tekst blijft op zijn plaats op de cirkel.
 
@@ -209,3 +208,15 @@ Zolang de tekst is geselecteerd, toont een dunne blauwe cirkel de cirkel waarop 
 **Het kader past om de letters.** Grootte en midden zijn die van de tekst, dus maten, grepen, uitlijnen en de controle op het bouwvolume van de printer gaan over wat er geprint wordt. Een tekst die zijn cirkel sluit ({{ui:prop.textFullCircle}}) houdt het middelpunt van de cirkel als zijn midden: gecentreerd met een cilinder of ring zit hij er concentrisch op. Trek je aan een greep, dan groeien straal en lettergrootte samen, zodat de tekst niet vervormt. Gebogen tekst uit eerder opgeslagen ontwerpen opent met dit kader; de letters blijven waar ze waren. Elke andere gebogen tekst loopt rond een schijf of ring met {{ui:inspector.textCentreOnCircle}} in zijn instellingen: leg de tekst op het lichaam, klik, en de tekst schuift zo dat zijn cirkel op dat lichaam gecentreerd is.
 
 > **Tip:** Bovenaan de cirkel staan de letters buiten de basislijn; met {{ui:prop.textInward}} staan ze binnen, met hun kop naar het middelpunt. Wil je dat de belettering op een schijf past, dan moeten de straal plus de lettergrootte kleiner zijn dan de straal van de schijf.
+
+## Tekst op eigen curve
+
+Moet de tekst een golf of de omtrek van een onderdeel volgen in plaats van een cirkel? Zet {{ui:prop.textPath}} aan in de instellingen van de tekst. De tekst volgt eerst een zachte golf. Klik op {{ui:inspector.editTextPath}} of dubbelklik op de tekst en de lijn opent in de schetsweergave, met de andere lichamen eromheen. Teken hem zoals je wilt, met rechte lijnen, bogen of curven, en rond de schets af.
+
+- Het moet één enkele lijn zijn, open of gesloten.
+- De tekst staat midden op de lijn en leest van links naar rechts. Op een gesloten lijn loopt hij met de klok mee langs de buitenkant, met zijn midden bovenaan.
+- **{{ui:prop.textPathUpright}}:** De letters blijven rechtop staan in plaats van met de lijn mee te hellen.
+- **{{ui:prop.textPathOtherSide}}:** Zet de tekst aan de andere kant van de lijn; hij loopt dan in de tegengestelde richting.
+- Een tekst die te lang is voor de lijn krijgt kleinere letters. In scherpe bochten kunnen letters elkaar raken of overlappen; een ruimere bocht of meer {{ui:prop.textSpacing}} helpt.
+
+De lijn blijft op zijn plaats als je de woorden of de lettergrootte verandert. Hij is alleen te zien zolang de tekst geselecteerd is en hoort nooit bij het model.

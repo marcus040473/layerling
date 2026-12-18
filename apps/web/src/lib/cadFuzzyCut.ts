@@ -1,4 +1,5 @@
 import { BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { openMeshEdges } from "@/lib/cadInnerCorners";
 import { HOLE_CUT_FAILED_MESSAGE, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 
 /**
@@ -134,12 +135,61 @@ export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHan
 }
 
 /**
+ * Merging the faces of one surface (simplify, unifySameDomain) can leave a body the kernel meshes with gaps: the halves of
+ * each countersink's cone of a grouped plate joined into one cone came out with a handful of triangles, so the mesh stood
+ * open along the circles it meets the plane in, and no fillet of the body got past the editor's check for gaps (Issue
+ * #2646: 139 open edges, every size refused). In a draft preview the flat rims of such a gap were capped instead, and a
+ * countersunk screw hole closed with a lid while the exact body was right (Discussion #2794). The body before the merge
+ * is taken when the merge is what opened its mesh.
+ */
+export function withoutOpenedMesh(cad: OcctKernel, merged: ShapeHandle, unmerged: ShapeHandle, isValid: (cad: OcctKernel, shape: ShapeHandle) => boolean) {
+  const copies: ShapeHandle[] = [];
+  const openIn = (body: ShapeHandle) => {
+    const copy = cad.copy(body);
+    copies.push(copy);
+    return openMeshEdges(cad, copy);
+  };
+  try {
+    const faces = cad.subShapeCount(merged, "face");
+    // Nothing was merged: nothing to take back. Large bodies are not meshed twice for it.
+    const before = cad.subShapeCount(unmerged, "face");
+    if (faces > 400 || before > 400 || faces === before) return merged;
+    if (openIn(merged) <= 4) return merged;
+    // Taken back only when it is a valid body with a closed mesh (a few stray open edges are the kernel's, #2195).
+    return isValid(cad, unmerged) && openIn(unmerged) <= 4 ? unmerged : merged;
+  } catch (error) {
+    if (isMemoryFault(error)) throw error;
+    return merged;
+  } finally {
+    letGo(cad, ...copies);
+  }
+}
+
+/** What the hole cuts of one group have learnt so far: whether merging the body's faces opens its mesh. */
+export type CutMerges = { opens?: boolean };
+
+/**
+ * tidiedIfValid, taken back when the merge opens the mesh. For the places that merge on their own: the body's merge later
+ * finds nothing left to compare with (#2794).
+ */
+export function tidiedKeepingCutMeshClosed(cad: OcctKernel, body: ShapeHandle, isValid: Validity, merges: CutMerges = {}): ShapeHandle {
+  const merged = tidiedIfValid(cad, body, isValid);
+  if (merged === body) return body;
+  const kept = withoutOpenedMesh(cad, merged, body, isValid);
+  if (kept !== merged) {
+    merges.opens = true;
+    letGo(cad, merged);
+  }
+  return kept;
+}
+
+/**
  * The body less the hole, checked (Discussion #1523): the fuzzy cut first, as always; when that gives a body that is invalid,
  * larger than before or lighter by more than the hole, the plain cut, a looser fuzzy cut and the repaired cut are tried in turn.
  * When none of them comes out right, the error says so, and the edge tool refuses instead of handing on a body that is not
  * the one on screen.
  */
-export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, isValid: Validity): ShapeHandle {
+export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, isValid: Validity, merges: CutMerges = {}): ShapeHandle {
   let cachedRef: CutReference | undefined;
   const looksRight = (candidate: ShapeHandle) => {
     if (!cachedRef) {
@@ -173,7 +223,9 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
       if (isMemoryFault(error)) throw error;
       continue;
     }
-    const tidied = tidiedIfValid(cad, cut, isValid);
+    // Once a merge had to be taken back, the holes after it are not merged at all: the same faces would open the mesh
+    // again, at two meshings a hole. The body's own merge at the end still tries once.
+    const tidied = merges.opens ? cut : tidiedKeepingCutMeshClosed(cad, cut, isValid, merges);
     if (looksRight(tidied)) {
       if (tidied !== cut) letGo(cad, cut);
       return tidied;

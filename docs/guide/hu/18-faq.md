@@ -130,6 +130,12 @@ A Felül mindig úgy fordítja a nézetet, hogy a tálca eleje legyen alul. Ha e
 
 Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
 
+### A méretek vagy a fogantyúk eltakarják a kis alkatrészemet. Hogyan rejthetem el őket?
+
+A [[Q]] elrejti a méreteket, a [[Shift+Q]] a kijelölés körüli fogantyúkat; ugyanaz a billentyű visszahozza őket. A nyílbillentyűk és a húzás közben is működnek, a [[V]] nyomva tartása pedig egy pillanatra mindent megmutat. Ha többet rejtenél el, például a rácsot vagy a segédvonalakat, használd a nézetsávon a(z) {{ui:detail.title}} menüt.
+
+Bővebben: [Részletesség](chapter:view-and-workplane#reszletesseg)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?
@@ -190,7 +196,7 @@ Bővebben: [Mentett előzmények](chapter:view-and-workplane#mentett-elozmenyek)
 
 ### Mit tegyek, ha betelt a böngésző tárhelye?
 
-Ne zárd be és ne töltsd újra a lapot: a legújabb változtatásaid csak ott vannak meg. Először őrizz meg egy másolatot .lyl-exporttal. Aztán szabadíts fel helyet: törölj lépéseket az előzménynézetben, távolítsd el a már nem szükséges terveket, vagy mentsd el őket, és töröld.
+Ne zárd be és ne töltsd újra a lapot: a legújabb változtatásaid csak ott vannak meg. Először őrizz meg egy másolatot .lyl-exporttal. A szerkesztő piros üzenetében erre szolgál a(z) {{ui:notice.designNotSavedSaveCopy}} gomb: letölti a tervet úgy, ahogy most van, az előzmények nélkül, és akkor is működik, ha a tárhely betelt. Aztán szabadíts fel helyet: törölj lépéseket az előzménynézetben, távolítsd el a már nem szükséges terveket, vagy mentsd el őket, és töröld.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -368,9 +374,15 @@ Bővebben: [Visszatekintés: az előzménynézet](chapter:select-and-arrange#vis
 
 ### Hogyan teszek lyukat egy háromszög közepére?
 
-Az {{ui:editor.tool.align}} az alakzatot körülvevő keret szerint igazít középre. Háromszögnél ennek a keretnek a közepe nem az a pont, amely mindhárom csúcstól egyforma messze van, pedig oda való a tengely vagy a csavar. Három egyenlő oldalú {{ui:shape.polygon}} esetén: igazítsd a lyukat az {{ui:editor.tool.align}} eszközzel balról jobbra és elölről hátra középre, majd told el a(z) {{ui:prop.length}} hatodával az egyenes oldal felé, amely a(z) {{ui:prop.width}} mentén fut. Ezt még a háromszög elforgatása előtt tedd meg. A három oldal akkor egyenlő, ha a(z) {{ui:prop.length}} a(z) {{ui:prop.width}} 0,866-szorosa: 30 mm szélességnél a hossz 25,98 mm, és a lyuk 4,33 mm-t mozdul.
+Az {{ui:editor.tool.align}} a háromoldalú {{ui:shape.polygon}} alakzatot már eleve a természetes geometriai középpontjára igazítja — arra a pontra, amely mindhárom csúcstól egyforma messze van, és ahová a tengely vagy a csavar való. Igazítsd a lyukat az {{ui:editor.tool.align}} eszközzel balról jobbra és elölről hátra középre, és extra eltolás nélkül pontosan középre kerül. A(z) {{ui:shape.polygon}} három oldala akkor egyenlő, ha a(z) {{ui:prop.length}} a(z) {{ui:prop.width}} 0,866-szorosa: 30 mm szélességnél a hossz 25,98 mm.
 
 Bővebben: [Alakzatok elhelyezése és beállítása](chapter:shapes#alakzat-hozzaadasa)
+
+### Miért vékonyak és szaggatottak a vázlatom vonalai, és miért nem lesz belőlük test?
+
+A {{ui:sketch.group.draw}} csoportban be van kapcsolva a {{ui:sketch.construction}}: az új vonalak ilyenkor segédvonalak, vékonyan és szaggatottan rajzolódnak, és soha nem részei a testnek. Kapcsold ki a gombjával vagy a [[6]] billentyűvel (amíg nem rajzolsz vonalat). Egy már megrajzolt vonal újra normál lesz, ha rákattintasz, és a {{ui:sketch.makeSolid}} lehetőséget választod; több vonalnál előbb húzz köréjük keretet a {{ui:sketch.select}} eszközzel. Ezután zárd be a körvonalat, és kattints a {{ui:sketch.finishSketch}} gombra.
+
+Bővebben: [Segédvonalak](chapter:sketches#segedvonalak)
 
 ### Milyen magas a vázlatból készült test, és hogyan változtathatom meg?
 
@@ -420,6 +432,18 @@ A tekerés a szöveget hálóvá égeti, így a szövegbeállításai megszűnne
 
 Bővebben: [Hengerre tekerés](chapter:shapes#hengerre-tekeres)
 
+### Nem találok egy alkatrészt. Hol van?
+
+Valószínűleg messze a lemez mellett fekszik. Nyisd meg az objektumlistát ({{ui:editor.tool.showOutliner}} vagy [[Ctrl]]+[[Shift]]+[[O]]), kattints az alkatrészre, és nyomd meg az [[F]] billentyűt: a nézet odaugrik, bármilyen messze van. Ha vissza akarod hozni a lemezre, a beállításaiban a(z) {{ui:inspector.position}} résznél írj 0-t a(z) {{ui:prop.positionX}} és {{ui:prop.positionY}} mezőbe. Ha a neve melletti szem át van húzva, az alkatrész csak rejtett; a szemre kattintva újra megjelenik.
+
+Bővebben: [Az objektumlista](chapter:select-and-arrange#the-object-list)
+
+### Hogyan írjak be mértékegységet vagy százalékot egy méretmezőbe?
+
+Minden hosszúságmező elfogad mértékegységet a szám után (`mm`, `cm`, `m`, `in` vagy `"`, `ft` vagy `'`, `stud`), és átváltja a mező egységére – hüvelyktörtekkel (`1 5/8 in`), több egységgel (`1 ft 2 in`) és összegekkel (`1 in + 3 mm`) együtt. A százalék az aktuális értékre vonatkozik: a `50%` megfelezi, a `110%` egytizeddel növeli, és a `(40+10)%` is működik. A százalékjelet tartalmazó összeg (például `10+10%`) változatlan marad, mert jelenthet 10,1-et vagy 11-et – írj helyette `110%`-ot vagy `10*1.1`-et.
+
+Bővebben: [Formák](chapter:shapes#az-alakzat-beallitasai)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?
@@ -446,7 +470,7 @@ Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett te
 Bármely két másik színt a {{ui:export.colors.combine}} alatt vonhatsz össze: válaszd ki a megszűnő színt és azt, amivé válik. Így eltűnik az a szín is, amelyet szinte mindenhol átfestettél, de az utolsó morzsái mégis külön filamentet kaptak.
 Egy már megnyitott Bambu Studio projektbe importálod a 3MF-et? Ekkor a Bambu Studio megtartja a projekt filamentjeit, és a festett felületeket a fájl számaival festi: a fájlban 2-es filamentként szereplő rózsaszín a projekt 2-es filamentjére kerül. Ezért az exportálás ablakában minden színhez válaszd ki annak a filamentnek a számát, amelyen a nyomtatódban van. A terv megjegyzi ezeket a számokat; az a szám, amelyet egyik szín sem kap, a fájlban nem használt filament lesz, és a(z) {{ui:export.colors.renumber}} visszaállítja a színek sorrendjét.
 
-Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként.
+Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként. Ha lapos színrétegek vannak egymáson, inkább hagyja őket külön testekként vagy kötegként: csoportnál a szín a szeletelőben átütheti az alatta lévő rétegeket.
 
 Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 

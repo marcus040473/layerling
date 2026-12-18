@@ -1,6 +1,6 @@
 ---
 title: Text și scris curbat
-summary: Litere în relief sau gravate în opt fonturi sau într-unul al tău și, dacă vrei, de-a lungul unui arc de cerc, de exemplu pe o monedă, pe un capac sau pe un inel.
+summary: Litere în relief sau gravate în opt fonturi sau într-unul al tău și, dacă vrei, de-a lungul unei curbe proprii sau al unui arc de cerc, de exemplu pe o monedă, pe un capac sau pe un inel.
 ---
 
 ## Adăugarea textului
@@ -195,12 +195,11 @@ Vrei ca scrisul să nu meargă drept, ci să urmeze marginea unei monede, a unui
 
 ![Textul urmează un cerc. Toate literele stau pe o linie comună.](shot:curved-text)
 
-Odată ce o activezi, textul merge de-a lungul cercului. Toate literele stau pe aceeași linie de bază, la fel de uniform ca la textul normal. Există șase setări:
+Odată ce o activezi, textul merge de-a lungul cercului. Toate literele stau pe aceeași linie de bază, la fel de uniform ca la textul normal. Există cinci setări:
 
 - **{{ui:prop.textRadius}}** (5 până la 500 mm): Raza cercului pe care merge linia de bază a literelor. Literele rămân unde sunt; se schimbă doar curbura lor.
 - **{{ui:prop.textLetterWidth}}** (25 până la 400 %): Cât de lată este desenată fiecare literă, în procente din propria lățime. Sub 100 literele devin mai înguste, peste 100 mai late; înălțimea lor rămâne, iar arcul pe care îl ocupă crește sau scade odată cu ele. De exemplu pentru un scris înalt și îngust pe o monedă. La textul drept {{ui:prop.textStretch}} face asta prin cadru.
 - **{{ui:prop.textFullCircle}}:** Închide cercul: literele sunt răspândite uniform pe tot cercul, deci spațiul dintre ultima literă și prima este același ca între celelalte. Pentru un inel cu date („1 2 3 … 31”), un cadran sau o scală. Dacă textul are spații, și la îmbinare se află un spațiu. Îmbinarea se află în fața mijlocului textului; rotește textul ca s-o muți. Literele își păstrează mărimea, doar un text prea lung pentru cerc devine mai mic. Fără el, un text ocupă cel mult 84 % din cerc. Nu pentru {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** Cât de înalte sunt literele. Nu mai depinde de lățimea formei.
 - **{{ui:prop.textInward}}:** Mută textul din partea de sus a cercului în partea de jos. Literele sunt atunci cu capul spre centru.
 - **{{ui:prop.textFlipped}}:** Întoarce doar literele ca să le poți citi din cealaltă parte. Textul rămâne la locul lui pe cerc.
 
@@ -209,3 +208,15 @@ Cât timp textul este selectat, un cerc albastru subțire arată cercul pe care 
 **Caseta se potrivește literelor.** Mărimea și mijlocul ei sunt cele ale scrisului, deci măsurile, mânerele, alinierea și verificarea față de volumul de construcție al imprimantei se referă la ce se printează. Un text care își închide cercul ({{ui:prop.textFullCircle}}) păstrează centrul cercului ca mijloc: centrat cu un cilindru sau cu un inel, stă concentric pe el. Când tragi de un mâner, raza și mărimea literelor cresc împreună, deci scrisul nu se deformează. Textul curbat din proiecte salvate mai demult se deschide cu această casetă; literele lui rămân unde erau. Orice alt text curbat merge în jurul unui disc sau inel cu {{ui:inspector.textCentreOnCircle}} din setările lui: așază textul pe corp, fă clic pe el, iar textul se mută astfel încât cercul lui să fie centrat pe acel corp.
 
 > **Sfat:** În partea de sus a cercului literele stau în afara liniei de bază; cu {{ui:prop.textInward}} stau înăuntru, cu capul spre centru. Pentru ca scrisul să încapă pe un disc, raza plus mărimea literelor trebuie să fie mai mică decât raza discului.
+
+## Text pe o curbă proprie
+
+Textul trebuie să urmeze un val sau conturul unei piese în locul unui cerc? Activează {{ui:prop.textPath}} în setările textului. La început textul urmează un val lin. Apasă pe {{ui:inspector.editTextPath}} sau dă dublu clic pe text, iar linia se deschide în vederea schiței, cu celelalte corpuri în jur. Desenează linia cum vrei, cu drepte, arce sau curbe, și încheie schița.
+
+- Trebuie să fie o singură linie, deschisă sau închisă.
+- Textul stă centrat pe linie și se citește de la stânga la dreapta. Pe o linie închisă merge pe exterior, în sensul acelor de ceasornic, cu mijlocul sus.
+- **{{ui:prop.textPathUpright}}:** Literele rămân drepte în loc să se încline după linie.
+- **{{ui:prop.textPathOtherSide}}:** Pune textul pe partea cealaltă a liniei; atunci merge în sens opus.
+- Un text prea lung pentru linie primește litere mai mici. În curbe strânse literele se pot atinge sau suprapune; ajută o curbă mai largă sau mai mult {{ui:prop.textSpacing}}.
+
+Linia rămâne pe loc când schimbi cuvintele sau mărimea literelor. Se vede doar cât timp textul este selectat și nu face niciodată parte din model.

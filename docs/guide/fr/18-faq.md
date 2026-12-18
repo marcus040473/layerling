@@ -130,6 +130,12 @@ Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous reg
 
 Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
 
+### Les cotes ou les poignées cachent ma petite pièce. Comment les masquer ?
+
+[[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilise {{ui:detail.title}} dans la barre de vue.
+
+Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
+
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?
@@ -190,7 +196,7 @@ Pour en savoir plus : [Historique enregistré](chapter:view-and-workplane#histor
 
 ### Que faire quand le stockage du navigateur est plein ?
 
-Ne fermez pas et ne rechargez pas l'onglet : vos dernières modifications ne se trouvent que là. Mettez d'abord une copie à l'abri avec l'export au format .lyl. Faites ensuite de la place : supprimez des étapes dans la vue historique, retirez les designs dont vous n'avez plus besoin, ou sauvegardez-les puis supprimez-les.
+Ne fermez pas et ne rechargez pas l'onglet : vos dernières modifications ne se trouvent que là. Mettez d'abord une copie à l'abri avec l'export au format .lyl. La note rouge de l'éditeur a pour cela le bouton {{ui:notice.designNotSavedSaveCopy}} : il télécharge le design tel qu'il est maintenant, sans son historique, et cela fonctionne même quand le stockage est plein. Faites ensuite de la place : supprimez des étapes dans la vue historique, retirez les designs dont vous n'avez plus besoin, ou sauvegardez-les puis supprimez-les.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
@@ -368,9 +374,15 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 ### Comment placer un trou au centre d'un triangle ?
 
-{{ui:editor.tool.align}} centre d'après le cadre qui entoure une forme. Sur un triangle, le milieu de ce cadre n'est pas le point situé à égale distance des trois sommets, là où doit passer un axe ou une vis. Pour un {{ui:shape.polygon}} à trois côtés égaux : centrez le trou avec {{ui:editor.tool.align}} de gauche à droite et d'avant en arrière, puis déplacez-le de {{ui:prop.length}} divisé par 6 vers le côté plat qui suit {{ui:prop.width}}. Faites-le avant de tourner le triangle. Les trois côtés sont égaux quand {{ui:prop.length}} vaut {{ui:prop.width}} multiplié par 0,866 : pour une largeur de 30 mm, cela donne une longueur de 25,98 mm, et le trou se déplace de 4,33 mm.
+{{ui:editor.tool.align}} centre déjà un {{ui:shape.polygon}} à trois côtés sur son centre géométrique naturel — le point situé à égale distance des trois sommets, là où doit passer un axe ou une vis. Centrez le trou avec {{ui:editor.tool.align}} de gauche à droite et d'avant en arrière, et il se place exactement au milieu sans décalage supplémentaire. Les trois côtés d'un {{ui:shape.polygon}} sont égaux quand {{ui:prop.length}} vaut {{ui:prop.width}} multiplié par 0,866 : pour une largeur de 30 mm, cela donne une longueur de 25,98 mm.
 
 Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes#ajouter-une-forme)
+
+### Pourquoi les lignes de mon esquisse sont-elles fines et en pointillés, et pourquoi n’en sort-il aucun corps ?
+
+{{ui:sketch.construction}} est activé dans le groupe {{ui:sketch.group.draw}} : les nouvelles lignes sont alors des lignes de construction, tracées fines et en pointillés, qui ne font jamais partie du corps. Désactivez-le avec son bouton ou avec [[6]] (tant qu’aucune ligne n’est en cours de tracé). Une ligne déjà tracée redevient normale si vous cliquez dessus et choisissez {{ui:sketch.makeSolid}} ; pour plusieurs lignes, entourez-les d’abord d’un cadre avec {{ui:sketch.select}}. Fermez ensuite le contour et cliquez sur {{ui:sketch.finishSketch}}.
+
+Pour en savoir plus : [Lignes de construction](chapter:sketches#lignes-de-construction)
 
 ### Quelle est la hauteur d'un corps issu d'un croquis, et comment la changer ?
 
@@ -420,6 +432,18 @@ L’enroulement fige le texte en un maillage : ses réglages de texte disparaiss
 
 Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-autour-d-un-cylindre)
 
+### Je ne trouve plus une pièce. Où est-elle ?
+
+Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), cliquez sur la pièce et appuyez sur [[F]] : la vue va jusqu’à elle, aussi loin soit-elle. Pour la ramener sur le plateau, saisissez 0 pour {{ui:prop.positionX}} et {{ui:prop.positionY}} sous {{ui:inspector.position}} dans ses réglages. Si l’œil à côté de son nom est barré, la pièce est seulement masquée ; un clic sur l’œil l’affiche de nouveau.
+
+Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-object-list)
+
+### Comment saisir une unité ou un pourcentage dans un champ de mesure ?
+
+Tout champ de longueur accepte une unité après le nombre (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) et la convertit dans l'unité du champ, y compris les fractions de pouce (`1 5/8 in`), plusieurs unités (`1 ft 2 in`) et les sommes (`1 in + 3 mm`). Un pourcentage s'applique à la valeur actuelle : `50%` la divise par deux, `110%` ajoute un dixième et `(40+10)%` fonctionne aussi. Une somme avec un signe pour cent comme `10+10%` n'est pas interprétée car elle pourrait vouloir dire 10,1 ou 11 : saisissez `110%` ou `10*1.1` à la place.
+
+Pour en savoir plus : [Formes](chapter:shapes#les-parametres-de-la-forme)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
@@ -446,7 +470,7 @@ Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs c
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisis la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
 Tu importes le 3MF dans un projet Bambu Studio déjà ouvert ? Bambu Studio garde alors les filaments du projet et peint les faces peintes avec les numéros du fichier : un rose qui est le filament 2 dans le fichier arrive sur le filament 2 du projet. Dans la fenêtre d'export, choisis donc pour chaque couleur le numéro du filament sur lequel elle se trouve dans ton imprimante. Le design garde ces numéros ; un numéro qu'aucune couleur ne prend devient un filament inutilisé dans le fichier, et {{ui:export.colors.renumber}} remet les couleurs dans leur ordre.
 
-Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF.
+Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 

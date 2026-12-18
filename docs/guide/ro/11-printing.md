@@ -27,6 +27,8 @@ Un corp care iese peste marginea platformei de printare este marcat. Un mesaj î
 
 Avertismentul nu te oprește din lucru. Este un indiciu, ca să nu afli abia în slicer că piesa este prea mare. O piesă prea mare poate fi adesea împărțită: taie-o în două cu {{ui:editor.tool.split}} și printează cele două jumătăți separat.
 
+Butonul {{ui:status.bedOverhangMove}} din mesaj pune corpurile care depășesc lateral înapoi pe placă, în jurul a tot restului; [[Ctrl+Z]] anulează.
+
 Dacă îți pui piesele intenționat lângă platformă, fă clic pe cruciulița din mesaj. Avertismentul dispare atunci exact pentru aceste corpuri. Dacă unul dintre ele încape din nou și îl muți afară mai târziu, sau dacă iese un alt corp, mesajul revine. Corpurile ascunse nu se iau niciodată în calcul, așa că și ascunderea pieselor parcate funcționează.
 
 ## Așezarea corectă a piesei
@@ -94,7 +96,7 @@ Ce nu poate arăta hârtia este cum deviază imprimanta ta: plasticul se contrac
 
 ## Verificarea printării
 
-{{ui:editor.tool.printCheck}}, lângă {{ui:editor.tool.clearance}} în {{ui:editor.group.combine}}, se uită la obiectele selectate, sau la toate obiectele vizibile când nu este selectat nimic, și spune într-o singură fereastră ce ar merge prost la printare. Fiecare dintre cele cinci linii ale sale este verde când nu a găsit nimic și portocalie, cu ce și unde, când a găsit:
+{{ui:editor.tool.printCheck}}, lângă {{ui:editor.tool.clearance}} în {{ui:editor.group.print}}, se uită la obiectele selectate, sau la toate obiectele vizibile când nu este selectat nimic, și spune într-o singură fereastră ce ar merge prost la printare. Fiecare dintre cele cinci linii ale sale este verde când nu a găsit nimic și portocalie, cu ce și unde, când a găsit:
 
 - **{{ui:printCheck.thin.title}}**: locuri mai subțiri decât două linii ale duzei - 0,8 mm cu o duză de 0,4 mm. Slicerul omite un asemenea perete sau îl printează ca o singură linie slabă. Alege duza sub {{ui:printCheck.nozzle}} în partea de sus a ferestrei (de la 0,2 la 0,8 cu un clic, oricare alta în câmp). Locurile subțiri sunt colorate în roșu cu o grilă deschisă pe corpuri, iar linia numește cel mai subțire loc și cât de multă suprafață este prea subțire. Locurile mai mici de 1 mm² și muchiile ascuțite, cum este muchia unei pene, sunt omise.
 - **{{ui:printCheck.floating.title}}**: un corp, sau o parte separată a unuia, care nu atinge nici platforma, nici o altă piesă (în limita a 0,05 mm). Ar fi printat în aer. O piesă care se sprijină pe o piesă care stă este în regulă.

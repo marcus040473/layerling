@@ -130,6 +130,12 @@ Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześni
 
 Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
+### Wymiary albo uchwyty zasłaniają mój mały element. Jak je ukryć?
+
+[[Q]] ukrywa wymiary, a [[Shift+Q]] uchwyty wokół zaznaczenia; ten sam klawisz je przywraca. Strzałki i przeciąganie nadal działają, a przytrzymanie [[V]] na chwilę pokazuje wszystko. Aby schować więcej, np. siatkę czy linie pomocnicze, użyj {{ui:detail.title}} na pasku widoku.
+
+Więcej: [Poziom szczegółów](chapter:view-and-workplane#poziom-szczegolow)
+
 ## AI
 
 ### Jak najprościej skonfigurować AI?
@@ -190,7 +196,7 @@ Więcej: [Zapisana historia](chapter:view-and-workplane#zapisana-historia)
 
 ### Co zrobić, gdy pamięć przeglądarki jest pełna?
 
-Nie zamykaj ani nie odświeżaj karty: Twoje najnowsze zmiany są tylko w niej. Najpierw zachowaj kopię, eksportując jako .lyl. Potem zrób miejsce: usuń kroki w widoku historii, usuń projekty, których już nie potrzebujesz, albo zrób ich kopię i usuń je.
+Nie zamykaj ani nie odświeżaj karty: Twoje najnowsze zmiany są tylko w niej. Najpierw zachowaj kopię, eksportując jako .lyl. Czerwony komunikat w edytorze ma do tego przycisk {{ui:notice.designNotSavedSaveCopy}}: pobiera projekt w obecnym stanie, bez historii, i działa nawet wtedy, gdy pamięć jest pełna. Potem zrób miejsce: usuń kroki w widoku historii, usuń projekty, których już nie potrzebujesz, albo zrób ich kopię i usuń je.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -368,9 +374,15 @@ Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzen
 
 ### Jak umieścić otwór na środku trójkąta?
 
-{{ui:editor.tool.align}} centruje według ramki otaczającej kształt. W trójkącie środek tej ramki nie jest punktem równo oddalonym od wszystkich trzech rogów, a właśnie tam powinien trafić wałek lub śruba. Dla kształtu {{ui:shape.polygon}} o trzech równych bokach: wyśrodkuj otwór za pomocą {{ui:editor.tool.align}} od lewej do prawej i od przodu do tyłu, a potem przesuń go o {{ui:prop.length}} podzielone przez 6 w stronę płaskiego boku biegnącego wzdłuż wymiaru {{ui:prop.width}}. Zrób to, zanim obrócisz trójkąt. Boki są równe, gdy {{ui:prop.length}} to {{ui:prop.width}} razy 0,866: przy szerokości 30 mm długość wynosi 25,98 mm, a otwór przesuwa się o 4,33 mm.
+{{ui:editor.tool.align}} już wyśrodkowuje trzyboczny kształt {{ui:shape.polygon}} względem jego naturalnego środka geometrycznego — punktu równo oddalonego od wszystkich trzech rogów, gdzie powinien trafić wałek lub śruba. Wyśrodkuj otwór za pomocą {{ui:editor.tool.align}} od lewej do prawej i od przodu do tyłu, a znajdzie się dokładnie na środku bez dodatkowego przesuwania. Boki kształtu {{ui:shape.polygon}} są równe, gdy {{ui:prop.length}} to {{ui:prop.width}} razy 0,866: przy szerokości 30 mm długość wynosi 25,98 mm.
 
 Więcej: [Umieszczanie i dopasowywanie kształtów](chapter:shapes#dodawanie-ksztaltu)
+
+### Dlaczego linie w moim szkicu są cienkie i przerywane i dlaczego nie powstaje z nich bryła?
+
+W grupie {{ui:sketch.group.draw}} włączone jest {{ui:sketch.construction}}: nowe linie są wtedy liniami konstrukcyjnymi, rysowanymi cienko i przerywaną kreską, i nigdy nie należą do bryły. Wyłącz to przyciskiem lub klawiszem [[6]] (gdy nie rysujesz akurat linii). Narysowana już linia znów będzie zwykła, gdy ją klikniesz i wybierzesz {{ui:sketch.makeSolid}}; dla kilku linii najpierw obrysuj je ramką narzędziem {{ui:sketch.select}}. Potem zamknij kontur i kliknij {{ui:sketch.finishSketch}}.
+
+Więcej: [Linie konstrukcyjne](chapter:sketches#linie-konstrukcyjne)
 
 ### Jak wysoka jest bryła ze szkicu i jak to zmienić?
 
@@ -420,6 +432,18 @@ Owijanie zamienia tekst w siatkę: jego ustawienia tekstu znikają i nie można 
 
 Więcej: [Owijanie wokół walca](chapter:shapes#owijanie-wokol-walca)
 
+### Nie mogę znaleźć jednej części. Gdzie ona jest?
+
+Prawdopodobnie leży daleko obok płyty. Otwórz listę obiektów ({{ui:editor.tool.showOutliner}} lub [[Ctrl]]+[[Shift]]+[[O]]), kliknij część i naciśnij [[F]]: widok przejdzie do niej, bez względu na odległość. Aby przenieść ją z powrotem na płytę, w jej ustawieniach w sekcji {{ui:inspector.position}} wpisz 0 w polach {{ui:prop.positionX}} i {{ui:prop.positionY}}. Jeśli oko obok nazwy jest przekreślone, część jest tylko ukryta; kliknięcie oka pokaże ją ponownie.
+
+Więcej: [Lista obiektów](chapter:select-and-arrange#the-object-list)
+
+### Jak wpisać jednostkę lub procent w polu wymiaru?
+
+Każde pole długości rozpoznaje jednostkę po liczbie (`mm`, `cm`, `m`, `in` lub `"`, `ft` lub `'`, `stud`) i przelicza ją na jednostkę pola — także ułamki calowe (`1 5/8 in`), kilka jednostek (`1 ft 2 in`) i sumy (`1 in + 3 mm`). Procent odnosi się do bieżącej wartości: `50%` dzieli ją na pół, `110%` dodaje jedną dziesiątą, działa też `(40+10)%`. Suma ze znakiem procenta, jak `10+10%`, jest pomijana, bo mogłaby oznaczać 10,1 albo 11 — wpisz zamiast tego `110%` lub `10*1.1`.
+
+Więcej: [Kształty](chapter:shapes#ustawienia-ksztaltu)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?
@@ -446,7 +470,7 @@ Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilk
 Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
 Importujesz 3MF do projektu Bambu Studio, który jest już otwarty? Wtedy Bambu Studio zachowuje filamenty projektu i maluje pomalowane ściany numerami z pliku: róż, który w pliku jest filamentem 2, trafia na filament 2 projektu. Dlatego w oknie eksportu wybierz dla każdego koloru numer filamentu, na którym jest w twojej drukarce. Projekt zapamiętuje te numery; numer, którego nie ma żaden kolor, staje się w pliku nieużywanym filamentem, a {{ui:export.colors.renumber}} przywraca kolory do ich kolejności.
 
-Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF.
+Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF. Jeśli płaskie warstwy kolorów leżą jedna na drugiej, lepiej zostaw je jako osobne bryły lub pakiet: w grupie kolor może w slicerze przenikać do warstw poniżej.
 
 Więcej: [Malowanie w wielu kolorach](chapter:shapes#malowanie-w-wielu-kolorach)
 

@@ -5,10 +5,11 @@ import * as THREE from "three";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { disposeOrbitControls } from "@/components/workplane/viewportScene";
-import { leftButtonCameraAction } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, installDragZoom, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t } from "@/lib/i18n";
+import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
@@ -19,7 +20,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { meshSimplifySourcePositions } from "@/lib/simplifiedMeshShape";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { MouseScheme, WorkplaneShape } from "@/types/layerling";
 
 type CompareState = {
   renderer: THREE.WebGLRenderer;
@@ -82,10 +83,12 @@ function setSideGeometry(side: THREE.Group, positions: ArrayLike<number> | null)
  */
 export function MeshSimplifyPanel({
   shape,
+  mouseScheme,
   onApply,
   onCancel,
 }: {
   shape: WorkplaneShape;
+  mouseScheme?: MouseScheme;
   /** Takes the simplified triangle soup, in the frame of meshSimplifySourcePositions, and whether its edges were kept. */
   onApply: (positions: number[], keepEdges: boolean) => void;
   onCancel: () => void;
@@ -107,6 +110,8 @@ export function MeshSimplifyPanel({
   const maxTarget = Math.max(minTarget, Math.floor(sourceTriangles * MAX_KEEP_PERCENT / 100));
   const clampTarget = (value: number) => Math.min(maxTarget, Math.max(minTarget, Math.round(value)));
 
+  const mouseSchemeRef = useRef(mouseScheme);
+  mouseSchemeRef.current = mouseScheme;
   const stageRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef<CompareState | null>(null);
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.meshComparePosition", COMPARE_PANEL);
@@ -209,7 +214,13 @@ export function MeshSimplifyPanel({
     const canvas = document.createElement("canvas");
     stage.prepend(canvas);
     installSafariBufferUploads();
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch {
+      canvas.remove();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setScissorTest(true);
     const scene = new THREE.Scene();
@@ -237,11 +248,14 @@ export function MeshSimplifyPanel({
       return group;
     };
     const controls = new OrbitControls(camera, canvas);
+    installDragZoom(controls);
     controls.enableDamping = false;
     // The same buttons as on the workplane, so a hand used to the editor needs no second habit here.
-    controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+    controls.mouseButtons = { LEFT: null, ...cameraButtonsFor(mouseSchemeRef.current) };
     const onPointerDown = (event: PointerEvent) => {
-      controls.mouseButtons.LEFT = leftButtonCameraAction(event);
+      const scheme = mouseSchemeRef.current;
+      controls.mouseButtons.LEFT = leftButtonCameraAction(event) ?? (slicerLeftTurn(scheme, event) ? THREE.MOUSE.ROTATE : null);
+      Object.assign(controls.mouseButtons, cameraButtonsFor(scheme, event));
     };
     canvas.addEventListener("pointerdown", onPointerDown, { capture: true });
     const state: CompareState = { renderer, scene, camera, controls, sides: [side(), side()], solid, wire, needsRender: true };
@@ -363,7 +377,7 @@ export function MeshSimplifyPanel({
       setTargetDraft(null);
       return;
     }
-    const parsed = Number(targetDraft);
+    const parsed = parseMeasurementInput(targetDraft ?? "");
     if (targetDraft?.trim() && Number.isFinite(parsed)) setTarget(clampTarget(parsed));
     setTargetDraft(null);
   };
@@ -373,11 +387,12 @@ export function MeshSimplifyPanel({
       setPercentDraft(null);
       return;
     }
-    const parsed = Number(percentDraft?.replace(",", "."));
+    const parsed = parseMeasurementInput(percentDraft ?? "");
     if (percentDraft?.trim() && Number.isFinite(parsed)) setTarget(clampTarget(sourceTriangles * parsed / 100));
     setPercentDraft(null);
   };
   const blurOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Enter") event.currentTarget.blur();
     // Escape belongs to the field while one is being typed into; marked, so the panel's listener on the document leaves it.
     // It puts the value back and leaves the field, so the next Escape closes the panel and keys reach the view again.

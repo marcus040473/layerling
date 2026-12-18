@@ -44,6 +44,7 @@ Met tientallen ontwerpen is één lijst niet genoeg. Op de startpagina maakt {{u
 - **Een plaatje voor een map:** begin de naam met een emoji, zoals `💡 Ideeën`. De map toont de emoji dan groot in plaats van het mappictogram, en de rest als naam. Omdat de emoji bij de naam hoort, gaat hij overal mee waar de map heen gaat; hernoem de map om hem te wijzigen of weg te halen. Dat werkt ook voor de mappen op een server.
 - **Zoeken** kijkt in elke map, naar de namen en naar de beschrijvingen: woorden als `onderzetter, drankjes` in een beschrijving werken als labels, dus „onderzetter” vindt het ontwerp. Een gevonden ontwerp toont zijn map, en een klik erop opent die. De X aan het eind van het zoekveld, of [[Esc]] in het veld, maakt het weer leeg.
 - **De volgorde** van de kaarten kies je naast het zoekveld: {{ui:dashboard.sortRecent}} zet de ontwerpen die je het laatst gebruikte vooraan, zodat een geopend ontwerp omhoog gaat; {{ui:dashboard.sortCreated}} houdt ze in de volgorde waarin je ze maakte, het nieuwste eerst, hoe vaak je ze ook opent; {{ui:dashboard.sortName}} sorteert ze alfabetisch. De browser onthoudt de keuze. Ontwerpen op een server hebben geen aanmaakdatum, dus daar gaat {{ui:dashboard.sortCreated}} op hun laatste wijziging.
+- **{{ui:favorites.title}}:** Kies {{ui:favorites.add}} in het menu van een ontwerp (⋮) om ontwerpen waar je aan werkt boven de mappen op de startpagina te houden zonder ze uit hun map te verplaatsen. Favorieten worden per browser bewaard, niet op de server.
 
 {{ui:dashboard.backupAll}} neemt de mappen mee: de ontwerpen staan in het back-upbestand in hun mappen, en bij het terugzetten komen ze daar weer. De mappen van deze browser staan los van de mappen op een server. De voorbeeldafbeeldingen van de kaarten gaan ook mee in het bestand, zodat ze er na het terugzetten meteen weer zijn.
 
@@ -119,6 +120,8 @@ Bovenaan staat de bestandsnaam, daaronder kies je het formaat. De voorgestelde n
 
 Een 3MF bevat ook een klein vierkant plaatje van het ontwerp als voorbeeld, gemaakt van de vormen die in dat bestand komen (bij één bestand per plaat: die plaat). Lukt het plaatje niet, dan komt het bestand zonder.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Een gat dat je niet hebt gegroepeerd, wordt bij het exporteren uit elk lichaam gehaald dat het raakt, zoals de weergave het toont. Je hoeft dus niet voor elke export te groeperen. Met een selectie tellen alleen de geselecteerde gaten. Een gat kan niet op zichzelf worden geëxporteerd; layerling wijst je daarop.
 
 STEP bevat alleen exacte CAD-lichamen. Een geïmporteerde mesh wordt voor het bestand exact gemaakt, zoals {{ui:editor.tool.makeExact}} dat doet (zie "Een geïmporteerde mesh exact maken" hieronder), waardoor de export tot een minuut kan duren; een mesh die grotendeels vrije vorm is, zoals een figuur, wordt weggelaten, net als al het andere dat niet exact kan worden geschreven. De melding na de export noemt die lichamen en zegt waarom. Gebruik voor de printer STL of 3MF, die alles bevatten. Een groep gaat als één lichaam in het bestand waar de delen elkaar raken, zoals je hem ziet; met {{ui:inspector.multicolor}} aan blijft elk deel een eigen lichaam in zijn kleur.
@@ -149,8 +152,6 @@ De projectie is gebaseerd op het tekenwerk van Cadverix-3D door WC3D.
 
 ### Hoeveel filament kost het?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 Bij STL, 3MF, OBJ en STEP toont het vak {{ui:export.estimateTitle}} het volume, het gewicht en de lengte aan filament van 1,75 mm van wat wordt geëxporteerd. Het telt zoals het bestand: alleen zichtbare lichamen, gaten eraf, overlappingen maar één keer. Rechts kies je het filament - PLA, PETG, ABS, ASA, TPU of PA (nylon) - en het gewicht volgt de dichtheid ervan. Het volume is dat van het lichaam. Gewicht en filament zijn een grove schatting voor een print met wanden en vulling: onder de kop stel je de {{ui:export.estimateInfillLabel}} (eerst 15 %) en de {{ui:export.estimateWallsLabel}} (2) in, en het vak zegt wat het heeft geteld en hoeveel hetzelfde onderdeel massief zou wegen. De instellingen van je slicer bepalen het echte getal, neem het dus als richtwaarde, goed om ontwerpen te vergelijken en om te zien of de spoel genoeg is. Bij 100 % vulling telt het vak het onderdeel als massief, de bovengrens. Het vak rekent zijn getallen uit als je op {{ui:export.estimateCalculate}} drukt, zodat het exportvenster meteen opent, ook bij een fijn overgetrokken model.
 
 ### Naar een slicer sturen
@@ -173,11 +174,11 @@ Met {{ui:editor.import}} of [[Ctrl]]+[[I]] haal je bestanden van buiten in het o
 
   Laat je het veld leeg, dan komt een tekening die zijn paginagrootte in millimeters, centimeters, inches of punten geeft (`width="14.9906mm"`, zoals exports uit CorelDRAW, Illustrator en Inkscape doen) binnen op precies die grootte; een tekening zonder zo'n grootte wordt gelezen met één eenheid als één millimeter.
 
-  Twee vinkjes onder dat veld (discussie #2121): met {{ui:import.svgSizeAsHeight}} is het getal de hoogte van de tekening op haar pagina in plaats van de breedte, en {{ui:import.svgSizeKeep}} laat het getal in het veld staan, zodat elke volgende tekening in dezelfde maat binnenkomt, ook de volgende keer dat je layerling opent.
+  Twee vinkjes onder dat veld: met {{ui:import.svgSizeAsHeight}} is het getal de hoogte van de tekening op haar pagina in plaats van de breedte, en {{ui:import.svgSizeKeep}} laat het getal in het veld staan, zodat elke volgende tekening in dezelfde maat binnenkomt, ook de volgende keer dat je layerling opent.
   Een PNG of JPG met een scanresolutie (een scanner schrijft bijvoorbeeld 300 dpi) komt bij een leeg veld net zo breed binnen als op papier; een afbeelding zonder resolutie of met 72 of 96 dpi komt zoals eerder 50 mm breed binnen.
 - **Vanuit Tinkercad:** Een STL- of OBJ-export uit Tinkercad komt binnen als geometrie, net als elk ander net; een OBJ behoudt de kleuren. De echte vormen komen mee met een gratis hulpmiddel uit de community: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) van taylormadearmy, een bladwijzer die een Tinkercad-ontwerp in je browser omzet naar een `.lyl`-bestand, dat je hier opent met {{ui:import.openProject}}. Je opent de link ook rechtstreeks vanuit het importvenster via {{ui:import.fromTinkercad}}. Het hoort niet bij layerling, we hebben het niet getest en nemen er geen verantwoordelijkheid voor; de maker testte het op Windows met Chrome.
 
-Een ontwerp dat met een **nieuwere layerling** is opgeslagen, kan dingen bevatten die jouw versie nog niet kent, zoals een nieuwe vorm, een nieuwe instelling of eigen lettertypen. Kan layerling het daardoor niet openen, dan noemt de melding beide versies. Opent het wel, dan zegt de melding dat nieuwere dingen er hier anders uit kunnen zien. Hoe dan ook helpt het om de pagina opnieuw te laden: layerling.com levert altijd de nieuwste versie. De geïnstalleerde app haalt hem op bij de volgende keer starten; op je eigen server installeer je de update.
+Een ontwerp dat met een **nieuwere layerling** is opgeslagen, kan dingen bevatten die jouw versie nog niet kent, zoals een nieuwe vorm, een nieuwe instelling of eigen lettertypen. Kan layerling het daardoor niet openen, dan noemt de melding beide versies. Opent het wel, dan waarschuwt een venster je dat blijft staan tot je het sluit: nieuwere dingen kunnen ontbreken of er anders uitzien, en sla je op met de oudere versie, dan kunnen ze voorgoed verloren gaan, ook in het oorspronkelijke bestand als je het overschrijft. Hoe dan ook helpt het om de pagina opnieuw te laden: layerling.com levert altijd de nieuwste versie. De geïnstalleerde app haalt hem op bij de volgende keer starten; op je eigen server installeer je de update.
 
 Sjabloonafbeeldingen voeg je toe in de schetsmodus, zie [Schetsen](chapter:schetsen).
 

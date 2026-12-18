@@ -130,6 +130,12 @@ Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. K
 
 Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 
+### Maten of hendels bedekken mijn kleine onderdeel. Hoe verberg ik ze?
+
+[[Q]] verbergt de maten en [[Shift+Q]] de hendels rond de selectie; dezelfde toets haalt ze terug. De pijltjestoetsen en slepen blijven werken, en zolang je [[V]] ingedrukt houdt, zie je alles even. Moet er meer weg, zoals het raster of de hulplijnen, gebruik dan {{ui:detail.title}} in de weergavebalk.
+
+Meer: [Detailniveau](chapter:weergave-en-werkvlak#detailniveau)
+
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?
@@ -190,7 +196,7 @@ Meer: [Bewaarde geschiedenis](chapter:weergave-en-werkvlak#bewaarde-geschiedenis
 
 ### Wat doe ik als de opslag van de browser vol is?
 
-Sluit het tabblad niet en herlaad het niet: je nieuwste wijzigingen staan alleen daar. Bewaar eerst een kopie door het als .lyl te exporteren. Maak daarna ruimte: verwijder stappen in de geschiedenisweergave, haal ontwerpen weg die je niet meer nodig hebt, of maak er een back-up van en verwijder ze.
+Sluit het tabblad niet en herlaad het niet: je nieuwste wijzigingen staan alleen daar. Bewaar eerst een kopie door het als .lyl te exporteren. De rode melding in de editor heeft daarvoor de knop {{ui:notice.designNotSavedSaveCopy}}: die downloadt het ontwerp zoals het nu is, zonder geschiedenis, en dat werkt ook als de opslag vol is. Maak daarna ruimte: verwijder stappen in de geschiedenisweergave, haal ontwerpen weg die je niet meer nodig hebt, of maak er een back-up van en verwijder ze.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
@@ -368,9 +374,15 @@ Meer: [Terugkijken: de geschiedenisweergave](chapter:selecteren-en-schikken#teru
 
 ### Hoe zet ik een gat in het midden van een driehoek?
 
-{{ui:editor.tool.align}} lijnt uit op het kader om een vorm. Bij een driehoek is het midden van dat kader niet het punt dat even ver van alle drie de hoeken ligt, en daar hoort een as of schroef. Voor een {{ui:shape.polygon}} met drie even lange zijden: centreer het gat met {{ui:editor.tool.align}} van links naar rechts en van voor naar achter, en schuif het dan over {{ui:prop.length}} gedeeld door 6 naar de vlakke zijde die langs {{ui:prop.width}} loopt. Doe dit voordat je de driehoek draait. De drie zijden zijn even lang als {{ui:prop.length}} gelijk is aan {{ui:prop.width}} maal 0,866: bij een breedte van 30 mm is dat een lengte van 25,98 mm, en het gat schuift 4,33 mm op.
+{{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} al op zijn natuurlijke geometrische middelpunt — het punt dat even ver van alle drie de hoeken ligt, waar een as of schroef hoort. Centreer het gat met {{ui:editor.tool.align}} van links naar rechts en van voor naar achter, dan zit het zonder extra verschuiving precies in het midden. De drie zijden van een {{ui:shape.polygon}} zijn even lang als {{ui:prop.length}} gelijk is aan {{ui:prop.width}} maal 0,866: bij een breedte van 30 mm is dat een lengte van 25,98 mm.
 
 Meer: [Vormen plaatsen en aanpassen](chapter:vormen#een-vorm-toevoegen)
+
+### Waarom zijn mijn schetslijnen dun en gestreept, en waarom ontstaat er geen lichaam uit?
+
+In de groep {{ui:sketch.group.draw}} staat {{ui:sketch.construction}} aan: nieuwe lijnen zijn dan hulplijnen. Ze worden dun en gestreept getekend en horen nooit bij het lichaam. Zet het uit met de knop of met [[6]] (zolang er geen lijn wordt getekend). Een al getekende lijn wordt weer gewoon als je erop klikt en {{ui:sketch.makeSolid}} kiest; bij meerdere lijnen trek je er eerst met {{ui:sketch.select}} een kader omheen. Sluit daarna de omtrek en klik op {{ui:sketch.finishSketch}}.
+
+Meer: [Hulplijnen](chapter:schetsen#hulplijnen)
 
 ### Hoe hoog wordt een lichaam uit een schets, en hoe verander ik dat?
 
@@ -420,6 +432,18 @@ Het wikkelen bakt de tekst tot een mesh: de tekstinstellingen zijn dan weg en de
 
 Meer: [Om een cilinder wikkelen](chapter:vormen#om-een-cilinder-wikkelen)
 
+### Ik kan een onderdeel niet meer vinden. Waar is het?
+
+Waarschijnlijk ligt het ver naast de plaat. Open de objectlijst ({{ui:editor.tool.showOutliner}} of [[Ctrl]]+[[Shift]]+[[O]]), klik op het onderdeel en druk op [[F]]: de weergave gaat ernaartoe, hoe ver weg het ook is. Om het terug op de plaat te zetten, typ je in de eigenschappen onder {{ui:inspector.position}} een 0 bij {{ui:prop.positionX}} en {{ui:prop.positionY}}. Is het oog naast de naam doorgestreept, dan is het onderdeel alleen verborgen; een klik op het oog toont het weer.
+
+Meer: [De objectlijst](chapter:selecteren-en-schikken#the-object-list)
+
+### Hoe typ ik een eenheid of een percentage in een maatveld?
+
+Elk lengteveld herkent een eenheid achter het getal (`mm`, `cm`, `m`, `in` of `"`, `ft` of `'`, `stud`) en rekent die om naar de eenheid van het veld – ook inchbreuken (`1 5/8 in`), meerdere eenheden (`1 ft 2 in`) en sommen (`1 in + 3 mm`). Een percentage geldt van de huidige waarde: `50%` halveert die, `110%` telt er een tiende bij op en `(40+10)%` werkt ook. Een som met een procentteken zoals `10+10%` blijft ongelezen omdat het 10,1 of 11 kan betekenen – typ in plaats daarvan `110%` of `10*1.1`.
+
+Meer: [Vormen](chapter:vormen#de-instellingen-van-de-vorm)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?
@@ -446,7 +470,7 @@ Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleu
 Twee willekeurige andere voeg je samen onder {{ui:export.colors.combine}}: kies de kleur die verdwijnt en de kleur die het wordt. Zo verdwijnt ook een kleur die je bijna overal hebt overgeschilderd, maar waarvan de laatste spikkels toch een eigen filament werden.
 Importeer je de 3MF in een Bambu Studio-project dat al open is? Dan houdt Bambu Studio de filamenten van het project en schildert het de beschilderde vlakken met de nummers uit het bestand: een roze dat in het bestand filament 2 is, komt op filament 2 van het project. Kies daarom in het exportvenster voor elke kleur het nummer van het filament waarop die in je printer zit. Het ontwerp onthoudt deze nummers; een nummer dat geen kleur heeft, wordt in het bestand een ongebruikt filament, en {{ui:export.colors.renumber}} zet de kleuren terug in hun volgorde.
 
-Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF.
+Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF. Liggen er vlakke kleurlagen op elkaar, houd ze dan liever als losse lichamen of als bundel: bij een groep kan de kleur in de slicer doorlopen in de lagen eronder.
 
 Meer: [In meerdere kleuren beschilderen](chapter:vormen#in-meerdere-kleuren-beschilderen)
 

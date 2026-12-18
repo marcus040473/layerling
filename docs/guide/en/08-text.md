@@ -1,6 +1,6 @@
 ---
 title: Text and curved lettering
-summary: Raised or engraved lettering in eight typefaces or one of your own, and if you like along a circular arc, such as on a coin, a lid or a ring.
+summary: Raised or engraved lettering in eight typefaces or one of your own, and if you like along a curve of your own or a circular arc, such as on a coin, a lid or a ring.
 ---
 
 ## Adding text
@@ -30,7 +30,7 @@ The edges of text can be chamfered or filleted too, straight or curved, see [Bre
 
 ## Your own fonts
 
-The list under {{ui:prop.font}} draws every font in its own letters, with the words of your text, so you see how they will look before you choose. In the window below, the fonts show their names in their own letters. Arrow keys and [[Enter]] work in the list, and a letter jumps to the next font that starts with it.
+The list under {{ui:prop.font}} draws every font in its own letters, with the words of your text, so you see how they will look before you choose. Move the pointer or the arrow keys over an entry and the text in the 3D view wears that font meanwhile; nothing is changed until you pick one, and closing the list puts the old font back. In the window below, the fonts show their names in their own letters. Arrow keys and [[Enter]] work in the list, and a letter jumps to the next font that starts with it.
 
 Besides the eight built-in fonts you can use any font of your own: a font file from your computer or, in Chrome and Edge, a font installed on your computer. Choose {{ui:font.manage}} at the bottom of {{ui:prop.font}}. The {{ui:font.title}} window opens.
 
@@ -195,12 +195,11 @@ Should the lettering not run straight but follow the edge of a coin, a lid or a 
 
 ![Text follows a circle. All letters stand on one common line.](shot:curved-text)
 
-Once you switch it on, the text runs along the circle. All letters stand on the same baseline, as evenly as with normal text. There are six settings:
+Once you switch it on, the text runs along the circle. All letters stand on the same baseline, as evenly as with normal text. There are five settings:
 
 - **{{ui:prop.textRadius}}** (5 to 500 mm): The radius of the circle the letters' baseline runs on. The letters stay where they are; only their bend changes.
 - **{{ui:prop.textLetterWidth}}** (25 to 400 %): How wide each letter is drawn, in per cent of its own width. Below 100 the letters get narrower, above it wider; their height stays, and the arc they take grows or shrinks with them. For a tall, narrow lettering on a coin, for example. On straight text {{ui:prop.textStretch}} does this with the frame.
 - **{{ui:prop.textFullCircle}}:** Closes the circle: the letters are spread evenly all the way round, so the gap between the last letter and the first is the same as between the others. For a date ring ("1 2 3 … 31"), a dial or a scale. If the text has spaces, a space lies at the join as well. The join lies opposite the middle of the text; turn the text to move it. The letters keep their size, only a text too long for the circle gets smaller. Without it, a text takes at most 84 % of the circle. Not for {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** How tall the letters are. It no longer depends on the width of the shape.
 - **{{ui:prop.textInward}}:** Moves the text from the top of the circle to its bottom. The letters then point with their heads to the centre.
 - **{{ui:prop.textFlipped}}:** Turns only the letters over so you can read them from the other side. The text stays in its place on the circle.
 
@@ -209,3 +208,15 @@ While the text is selected, a thin blue circle shows the circle the baseline run
 **The box fits the letters.** Its size and its middle are those of the lettering, so the measures, the handles, aligning and the check against the printer's build volume all refer to what is printed. A text that closes its circle ({{ui:prop.textFullCircle}}) keeps the centre of the circle as its middle: centred with a cylinder or ring, it sits concentric on it. When you pull a handle, radius and letter size grow together, so the lettering is not distorted. Curved text from designs saved earlier opens with this box; its letters stay where they were. Any other curved text goes round a disc or ring with {{ui:inspector.textCentreOnCircle}} in its settings: lay the text on the body, click it, and the text moves so its circle is centred on that body.
 
 > **Tip:** At the top of the circle the letters stand outside the baseline; with {{ui:prop.textInward}} they stand inside, heads towards the centre. For the lettering to fit on a disc, the radius plus the letter size should be smaller than the disc's radius.
+
+## Text on your own curve
+
+Should the lettering follow a wave or the outline of a part instead of a circle? Switch on {{ui:prop.textPath}} in the text's settings. The text first follows a gentle wave. Click {{ui:inspector.editTextPath}}, or double-click the text, and the line opens in the sketch view with the other bodies around it. Draw it as you like, with straight lines, arcs or curves, and finish the sketch.
+
+- It must be a single line, open or closed.
+- The text is centred on the line and reads from left to right. On a closed line it runs clockwise round the outside, its middle at the top.
+- **{{ui:prop.textPathUpright}}:** The letters stay upright instead of leaning along the line.
+- **{{ui:prop.textPathOtherSide}}:** Puts the text on the other side of the line; it then runs in the opposite direction.
+- A text too long for the line gets smaller letters. In tight bends letters can touch or overlap; a wider bend or more {{ui:prop.textSpacing}} helps.
+
+The line stays where it is when you change the words or the letter size. It shows only while the text is selected and is never part of the model.

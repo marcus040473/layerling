@@ -27,6 +27,8 @@ Een lichaam dat over de rand van de printplaat steekt, wordt gemarkeerd. Een mel
 
 De waarschuwing houdt je niet tegen om verder te werken. Het is een hint, zodat je niet pas in de slicer ontdekt dat het onderdeel te groot is. Een onderdeel dat te groot is, kun je vaak splitsen: snijd het in tweeën met {{ui:editor.tool.split}} en print beide helften apart.
 
+De knop {{ui:status.bedOverhangMove}} in de melding zet de objecten die over de zijkant uitsteken terug op de plaat, om al het andere heen; [[Ctrl+Z]] maakt het ongedaan.
+
 Parkeer je opzettelijk onderdelen naast de plaat, klik dan op het kruisje in de melding. De waarschuwing blijft dan weg voor precies deze lichamen. Past een ervan weer en verplaats je het later opnieuw naar buiten, of steekt een ander lichaam uit, dan komt de melding terug. Verborgen lichamen tellen nooit mee, dus de geparkeerde onderdelen verbergen werkt ook.
 
 ## Het onderdeel goed neerleggen
@@ -94,7 +96,7 @@ Wat het papier niet laat zien, zijn de afwijkingen van je 3D-printer: het plasti
 
 ## De print controleren
 
-{{ui:editor.tool.printCheck}}, naast {{ui:editor.tool.clearance}} onder {{ui:editor.group.combine}}, bekijkt de geselecteerde objecten, of alle zichtbare als niets geselecteerd is, en zegt in één venster wat er bij het printen mis zou gaan. Elk van de vijf regels is groen als hij niets vond, en oranje met wat en waar als hij wel iets vond:
+{{ui:editor.tool.printCheck}}, naast {{ui:editor.tool.clearance}} onder {{ui:editor.group.print}}, bekijkt de geselecteerde objecten, of alle zichtbare als niets geselecteerd is, en zegt in één venster wat er bij het printen mis zou gaan. Elk van de vijf regels is groen als hij niets vond, en oranje met wat en waar als hij wel iets vond:
 
 - **{{ui:printCheck.thin.title}}**: plekken dunner dan twee lijnen van de nozzle - 0,8 mm bij een nozzle van 0,4 mm. De slicer laat zo'n wand weg of print hem als één zwakke lijn. Kies bovenaan het venster onder {{ui:printCheck.nozzle}} je nozzle (0,2 tot 0,8 met één klik, elke andere in het veld). De dunne plekken worden rood met een licht raster op de lichamen geschilderd, en de regel noemt de dunste plek en hoeveel oppervlak te dun is. Plekken kleiner dan 1 mm² en scherpe randen, zoals die van een wig, tellen niet mee.
 - **{{ui:printCheck.floating.title}}**: een lichaam, of een los deel ervan, dat de plaat noch een ander deel raakt (op 0,05 mm na). Het zou in de lucht geprint worden. Een deel dat op een staand deel ligt, is in orde.

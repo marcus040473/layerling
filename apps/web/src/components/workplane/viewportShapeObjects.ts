@@ -39,6 +39,7 @@ import { createKnurlGeometry } from "@/lib/knurlGeometry";
 import { createVaseGeometry, fittedVaseMesh } from "@/lib/vaseShape";
 import { vaseDraftBuild, vaseDraftBuildChangeCount, vaseSettingsKey } from "@/lib/vaseSettings";
 import { createTeardropGeometry } from "@/lib/teardropGeometry";
+import { createKeyholeGeometry } from "@/lib/keyholeShape";
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
@@ -387,6 +388,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    keyholeShank: shape.keyholeShank,
+    keyholeLip: shape.keyholeLip,
     headCrown: shape.headCrown,
     headJaw: shape.headJaw,
     headNeck: shape.headNeck,
@@ -421,6 +424,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     ribFootShape: shape.ribFootShape,
     topWidth: shape.topWidth,
     topDepth: shape.topDepth,
+    pyramidCentred: shape.pyramidCentred ? true : undefined,
     taperTopWidth: shape.taperTopWidth,
     taperTopDepth: shape.taperTopDepth,
     taperBottomWidth: shape.taperBottomWidth,
@@ -441,12 +445,14 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     narrowSide: shape.narrowSide,
     narrowCurve: shape.narrowCurve,
     narrowStart: shape.narrowStart,
+    narrowBoth: shape.narrowBoth,
     teeth: shape.teeth,
     toothSize: shape.toothSize,
     toothWidth: shape.toothWidth,
     centerHoleSize: shape.centerHoleSize,
     boreForm: shape.boreForm,
     boreFlat: shape.boreFlat,
+    boreTeeth: shape.boreTeeth,
     boreClearance: shape.boreClearance,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
@@ -701,6 +707,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     gridfinityOpenLeft: shape.gridfinityOpenLeft,
     gridfinityOpenRight: shape.gridfinityOpenRight,
     gridfinityLipChamfer: shape.gridfinityLipChamfer,
+    gridfinityLipStoppers: shape.gridfinityLipStoppers,
     gridfinityWallThickness: shape.gridfinityWallThickness,
     gridfinityPaddingBack: shape.gridfinityPaddingBack,
     gridfinityPaddingFront: shape.gridfinityPaddingFront,
@@ -767,6 +774,11 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     skadisSplitBed: shape.skadisSplitBed,
     skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisScrewSize: shape.skadisScrewSize,
+    skadisDividersX: shape.skadisDividersX,
+    skadisDividersZ: shape.skadisDividersZ,
+    skadisDividerThickness: shape.skadisDividerThickness,
+    skadisDividerHeight: shape.skadisDividerHeight,
+    skadisDividerInsert: shape.skadisDividerInsert,
     skadisOpenEdges: shape.skadisOpenEdges,
     // The bin, cup, board and a rounded hook are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
     skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance, shape.skadisHookStyle) ? manifoldRevision() : undefined,
@@ -875,6 +887,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textInward: shape.textInward,
     textFlipped: shape.textFlipped,
     textArcTight: shape.textArcTight,
+    textPath: shape.textPath,
     // A flare moves the foot/top outline outward and changes the edge topology (shapeFlare.ts).
     flare: shapeFlare(shape) ?? undefined,
     // Corner relief replaces a box hole's sharp corners with 3/4-circle cutouts (cornerRelief.ts).
@@ -1040,7 +1053,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
   // before the twist stays on screen.
   // A slope along (slopeAlong.ts) rebuilds the mesh per vertex too, worked out in millimetres.
   const slope = shapeHasAlongDeform(shape)
-    ? { end: shape.slopeEnd, side: shape.slopeSide, curve: shape.slopeCurve, from: shape.slopeFrom, sides: [shape.sideDrop, shape.sideCurve], narrow: [shape.narrowEnd, shape.narrowSide, shape.narrowCurve, shape.narrowStart], span: shape.slopeSpan }
+    ? { end: shape.slopeEnd, side: shape.slopeSide, curve: shape.slopeCurve, from: shape.slopeFrom, sides: [shape.sideDrop, shape.sideCurve], narrow: [shape.narrowEnd, shape.narrowSide, shape.narrowCurve, shape.narrowStart, shape.narrowBoth], span: shape.slopeSpan }
     : null;
   const deform = shapeHasExtrudeDeform(shape) || slope
     ? { twist: shape.extrudeTwist, offsetX: shape.extrudeTopOffsetX, offsetZ: shape.extrudeTopOffsetZ, slope, pivot: extrudeTwistPivot(shape) }
@@ -1148,6 +1161,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    keyholeShank: shape.keyholeShank,
+    keyholeLip: shape.keyholeLip,
     headCrown: shape.headCrown,
     headJaw: shape.headJaw,
     headNeck: shape.headNeck,
@@ -1182,6 +1197,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     ribFootShape: shape.ribFootShape,
     topWidth: shape.topWidth,
     topDepth: shape.topDepth,
+    pyramidCentred: shape.pyramidCentred ? true : undefined,
     taperTopWidth: shape.taperTopWidth,
     taperTopDepth: shape.taperTopDepth,
     taperBottomWidth: shape.taperBottomWidth,
@@ -1202,12 +1218,14 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     narrowSide: shape.narrowSide,
     narrowCurve: shape.narrowCurve,
     narrowStart: shape.narrowStart,
+    narrowBoth: shape.narrowBoth,
     teeth: shape.teeth,
     toothSize: shape.toothSize,
     toothWidth: shape.toothWidth,
     centerHoleSize: shape.centerHoleSize,
     boreForm: shape.boreForm,
     boreFlat: shape.boreFlat,
+    boreTeeth: shape.boreTeeth,
     boreClearance: shape.boreClearance,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
@@ -1464,6 +1482,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     gridfinityOpenLeft: shape.gridfinityOpenLeft,
     gridfinityOpenRight: shape.gridfinityOpenRight,
     gridfinityLipChamfer: shape.gridfinityLipChamfer,
+    gridfinityLipStoppers: shape.gridfinityLipStoppers,
     gridfinityWallThickness: shape.gridfinityWallThickness,
     gridfinityPaddingBack: shape.gridfinityPaddingBack,
     gridfinityPaddingFront: shape.gridfinityPaddingFront,
@@ -1530,6 +1549,11 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     skadisSplitBed: shape.skadisSplitBed,
     skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisScrewSize: shape.skadisScrewSize,
+    skadisDividersX: shape.skadisDividersX,
+    skadisDividersZ: shape.skadisDividersZ,
+    skadisDividerThickness: shape.skadisDividerThickness,
+    skadisDividerHeight: shape.skadisDividerHeight,
+    skadisDividerInsert: shape.skadisDividerInsert,
     skadisOpenEdges: shape.skadisOpenEdges,
     // The bin, cup, board and a rounded hook are cut by Manifold: until it has loaded they are drawn plain (skadisGeometry.ts).
     skadisKernel: shape.kind === "skadis" && skadisNeedsKernel(shape.skadisPart, shape.skadisRound, shape.skadisClearance, shape.skadisHookStyle) ? manifoldRevision() : undefined,
@@ -1638,6 +1662,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textInward: shape.textInward,
     textFlipped: shape.textFlipped,
     textArcTight: shape.textArcTight,
+    textPath: shape.textPath,
   });
 }
 
@@ -1873,11 +1898,34 @@ function turnOverIfShown(object: THREE.Object3D, shapeId: string) {
   if (!tagTurnSuspended && tagsShownTurned.has(shapeId)) object.rotateZ(Math.PI);
 }
 
+const tapeTopologyKeys = new WeakMap<WorkplaneShape, string>();
+
+/**
+ * What the tape compares to see whether a measurement still fits the body, worked out when it is asked for: at every
+ * move of every body it took 60 ms of a key press with 512 of them, with no measurement in the design. The key says
+ * nothing but what the shape holds, so it is the same later; the shape itself is not kept in userData, which three.js
+ * writes out as text to copy an object.
+ */
+function attachTapeTopologyKey(object: THREE.Object3D, shape: WorkplaneShape) {
+  Object.defineProperty(object.userData, "tapeTopologyKey", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      let key = tapeTopologyKeys.get(shape);
+      if (key === undefined) {
+        key = tapeShapeTopologyKey(shape);
+        tapeTopologyKeys.set(shape, key);
+      }
+      return key;
+    },
+  });
+}
+
 export function updateShapeObjectTransform(object: THREE.Group, shape: WorkplaneShape) {
   object.name = shape.name;
   object.userData.shapeId = shape.id;
   object.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
-  object.userData.tapeTopologyKey = tapeShapeTopologyKey(shape);
+  attachTapeTopologyKey(object, shape);
   object.position.set(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
   object.rotation.set(
     THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -1891,7 +1939,7 @@ export function updateShapeObjectTransform(object: THREE.Group, shape: Workplane
 
 export function syncShapeObjectDimensions(object: THREE.Group, shape: WorkplaneShape) {
   object.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
-  object.userData.tapeTopologyKey = tapeShapeTopologyKey(shape);
+  attachTapeTopologyKey(object, shape);
   const surface = object.children.find((child): child is THREE.Mesh => child instanceof THREE.Mesh && Boolean(child.userData.shapeSurface));
   // A painted body's mesh is built at its size (paintedBodyGeometry): it is no unit body to stretch.
   if (!surface || surface.geometry.userData.paintColors) return;
@@ -2895,7 +2943,7 @@ export function createShapeObject(
   group.userData.selectionOutlineColor = selectionOutlineColor;
   group.userData.acceleratedPicking = acceleratedPicking;
   group.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
-  group.userData.tapeTopologyKey = tapeShapeTopologyKey(shape);
+  attachTapeTopologyKey(group, shape);
   group.position.set(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
   group.rotation.set(
     THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -3076,6 +3124,9 @@ export function createShapeObject(
     case "teardrop":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTeardropGeometry({ width, depth, height, sides: roundSideCount(shape.sides, width, depth) })), material, shape);
       break;
+    case "keyhole":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createKeyholeGeometry({ width, depth, height, keyholeShank: shape.keyholeShank, keyholeLip: shape.keyholeLip, sides: roundSideCount(shape.sides, width, width) })), material, shape);
+      break;
     case "port":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPortGeometry({ width, depth, height, cornerFillet: shape.cornerFillet, portProfile: shape.portProfile })), material, shape);
       break;
@@ -3176,6 +3227,7 @@ export function createShapeObject(
         gridfinityOpenLeft: shape.gridfinityOpenLeft,
         gridfinityOpenRight: shape.gridfinityOpenRight,
         gridfinityLipChamfer: shape.gridfinityLipChamfer,
+        gridfinityLipStoppers: shape.gridfinityLipStoppers,
         gridfinityWallThickness: shape.gridfinityWallThickness,
         gridfinityPaddingBack: shape.gridfinityPaddingBack,
         gridfinityPaddingFront: shape.gridfinityPaddingFront,
@@ -3225,7 +3277,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({
@@ -3253,7 +3305,7 @@ export function createShapeObject(
       );
       break;
     case "pyramid":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth)), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth, shape.pyramidCentred)), material, shape);
       break;
     case "trapezohedron":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTrapezohedronGeometry(width, height, depth, shape.sides)), material, shape);
@@ -3354,6 +3406,7 @@ export function createShapeObject(
         centerHoleSize: shape.centerHoleSize,
         boreForm: shape.boreForm,
         boreFlat: shape.boreFlat,
+        boreTeeth: shape.boreTeeth,
         boreClearance: shape.boreClearance,
         gearType: shape.gearType,
         gearRim: shape.gearRim,
@@ -4083,7 +4136,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

@@ -6,6 +6,7 @@ import type { ScrewBossFields } from "@/lib/screwBoss";
 import type { SnapFitFields } from "@/lib/snapFit";
 import type { RibFields } from "@/lib/rib";
 import type { PipeClampFields } from "@/lib/pipeClamp";
+import type { LatchFields } from "@/lib/latchShape";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
 export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "deleteFace" | "offset";
@@ -97,7 +98,15 @@ export type CadModifierProfileSegment =
  * The flats of a bore for a motor shaft (shaftBore.ts, Discussion #2436): a flat square to x at this distance
  * from the axis on +x, and with `double` a second on -x.
  */
-export type CadModifierBoreFlat = { offset: number; double: boolean };
+export type CadModifierBoreFlat = {
+  offset: number;
+  double: boolean;
+  /**
+   * A splined bore instead of flats (Discussion #1681); `offset` is then the radius between the splines. Each groove of the
+   * bore is as wide as +/- `tip` round its middle (radians), its straight flanks end at +/- `foot`; the first lies on +x.
+   */
+  spline?: { teeth: number; tip: number; foot: number };
+};
 
 export type CadModifierProfileLoop = {
   x: number;
@@ -240,6 +249,11 @@ export type CadModifierProfilePart = {
   capChamfer?: { radius: number; size: number; bottomScale?: number; topScale?: number; lean?: { x: number; z: number } };
   /** The first loop is the outer boundary, any further loops are holes. */
   loops: CadModifierProfileLoop[];
+  /**
+   * Extrusion only: stacked horizontal layers fused into one solid (each `loops` extruded from `bottom` to `top`
+   * along local +Y), used for stepped profiles such as the keyhole hanger's opening [0..lip] and chamber [lip..height].
+   */
+  layers?: Array<{ bottom: number; top: number; loops: CadModifierProfileLoop[] }>;
   /**
    * Extrusion only: a text widened all round (#215) - its letters' own outlines, with the font's
    * curves, which the kernel moves out by `width` itself, so the walls stay planes and single
@@ -483,6 +497,7 @@ export type CadModifierGridfinityPart = {
   gridfinityOpenLeft?: boolean;
   gridfinityOpenRight?: boolean;
   gridfinityLipChamfer?: number;
+  gridfinityLipStoppers?: boolean;
   gridfinityWallThickness?: number;
   gridfinityPaddingBack?: number;
   gridfinityPaddingFront?: number;
@@ -527,6 +542,7 @@ export type CadModifierGridfinityPart = {
 export type CadModifierEnclosurePart = (
   | { kind: "screwBoss"; fields: ScrewBossFields }
   | { kind: "snapFit"; fields: SnapFitFields }
+  | { kind: "latch"; fields: LatchFields }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {
@@ -641,6 +657,9 @@ export type CadModifierWorkerRequest =
       endAmount?: number;
       // Only for "fillet" (#1160): a scoop cut out of the edge instead of a rounding, `amount` the radius.
       concave?: boolean;
+      // Only for "fillet" and a 45 degree "chamfer" (Discussion #2775): the edge runs out into a foot along its flat face
+      // instead of being cut back, `amount` the size; the "negative" value of the edge panel.
+      outward?: boolean;
       // Only for "shell": which faces stay open; `amount` is the wall thickness.
       shellOpenings?: ShellOpenings;
       // Only for "shell" of a transition whose ends differ: its inside from end to end (loftShellCavity).
@@ -693,6 +712,7 @@ export type CadModifierWorkerRequest =
       chamferAngle: number;
       endAmount?: number;
       concave?: boolean;
+      outward?: boolean;
       // As for "preview".
       sessionId?: number;
     }

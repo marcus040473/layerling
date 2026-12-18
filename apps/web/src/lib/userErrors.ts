@@ -48,14 +48,14 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /no earlier state to look at/i, key: "error.noEarlierState" },
   { pattern: /Finish the current action before opening the history view/i, key: "error.finishBeforeHistory" },
   // CAD kernel: stored and rebuilt bodies
-  { pattern: /could not be restored as a valid solid/i, key: "error.storedBodyRestore" },
+  { pattern: /could not be restored as a valid solid|Stored B-Rep data is truncated or incomplete/i, key: "error.storedBodyRestore" },
   { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|rib) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
   // No exact body, and the mesh too dense to stand in for it (cadModifier.worker.ts).
   // Not "change the measures and try again" alone: the mesh that would stand in is too fine (champierre, review of PR #37).
   { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.meshTooDenseForEdges" },
   { pattern: /The (thread|gear|ring gear|rack|spring) body is not a valid solid|The (Hirth joint|Gridfinity body) is not a valid solid/i, key: "error.solidNotValid" },
   // Enclosure parts (enclosureSolid.ts): screw boss, snap-fit and rib.
-  { pattern: /The rounded ends of the box frame are not valid|The bore's flat lies outside it|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
+  { pattern: /The rounded ends of the box frame are not valid|The bore's (flat lies|splines lie) outside it|The splined bore did not close into a valid solid|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
   { pattern: /The (screw boss|snap-fit|rib) is not a valid solid|The (screw boss|rib|gusset)[\w' ]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|ring gear|spring|Hirth joint)'s .* (came out as|sewed into|did not close|did not sweep)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|rack|spring|Hirth joint|pulley)'s measures are out of range|The worm wheel's throat measures are out of range|The ring gear's rim does not reach round its teeth/i, key: "error.measuresOutOfRange" },
@@ -68,7 +68,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The lid cannot be built as an exact body/i, key: "lid.error.kernelUnknown" },
   { pattern: /Drawing source contains/i, key: "error.drawingNoGeometry" },
   // Profiles turned, swept, lofted, trimmed or with rounded or chamfered ends (cadProfileSolid.ts), and lofts.
-  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid/i, key: "error.solidNotValid" },
+  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid|A profile layer (did not become one solid|has invalid bounds or no outline)|Profile layers require an extrusion|The layered profile did not become one solid/i, key: "error.solidNotValid" },
   // A slotted hole's straight section and a sloped profile's rounded rims (cadProfileSolid.ts).
   { pattern: /A slotted hole's section has no width/i, key: "error.measuresOutOfRange" },
   { pattern: /A slotted hole needs one section of straight lines|The slotted hole (did not become one solid|is not a valid solid)|The sloped profile solid has no edges to round/i, key: "error.solidNotValid" },
@@ -93,6 +93,9 @@ export const ERROR_RULES: ErrorRule[] = [
   // The browser has no room left for a step on a very large design: the allocation of a big buffer fails (#383).
   { pattern: /Array buffer allocation failed|Invalid array length|Invalid typed array length|Out of memory|Cannot allocate memory|allocation failed|Failed to allocate/i, key: "error.outOfMemory" },
   { pattern: /does not leave a closed solid/i, key: "edge.errorNoSolidResult" },
+  // An outward fillet or chamfer (Discussion #2775, cadOutwardEdge.ts); the edge panel says the same (cadModifierRuntime).
+  { pattern: /outward fillet or chamfer needs a flat face/i, key: "edge.outwardFlatFaceOnly" },
+  { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },
   // The kernel's concave fillet on curved edges (andymai/occt-wasm#540); the edge panel says the same (cadModifierRuntime).
   { pattern: /filletConcave: (the scoop would cross itself|the radius is too large)/i, key: "edge.concaveTooLarge" },
   { pattern: /filletConcave: (edge \d|an edge|the edges do not make one chain)/i, key: "edge.concaveEdgeNotSupported" },

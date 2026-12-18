@@ -59,6 +59,8 @@ export type MeshSegmentation = {
   normals: V3[];
   areas: number[];
   tolerance: number;
+  /** True when the search hit its time budget and stopped early, leaving remaining triangles as facets. */
+  timedOut?: boolean;
 };
 
 export type SegmentationOptions = {
@@ -151,7 +153,14 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   const T = mesh.triangles.length;
   if (T < 4) return null;
   const startedAt = Date.now();
-  const overdue = () => options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs;
+  let timedOut = false;
+  const overdue = () => {
+    if (options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs) {
+      timedOut = true;
+      return true;
+    }
+    return false;
+  };
   const neighbors = adjacency(mesh);
   if (!neighbors) return null;
   const P = mesh.points;
@@ -513,7 +522,9 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         c.full = trial.tris.length >= limit;
       }
       const top = Math.max(...contenders.map((c) => c.area));
-      contenders = contenders.filter((c) => c.area >= top * 0.95);
+      // A contender still at the trial triangle cap has not finished growing (e.g. a cylinder expanding into adjacent
+      // smaller triangles has less partial area at 300 tris than a sphere trapped in the tall band): keep it for the next round.
+      contenders = contenders.filter((c) => c.full || c.area >= top * 0.95);
       if (limit > T) break;
     }
     contenders.sort((a, b) => a.candidate.chord - b.candidate.chord);
@@ -716,6 +727,36 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         break;
       }
       if (absorbed || small.surface.kind !== "plane" || allTouching.size === 0 || allTouching.size > 4) continue;
+      // A collinear sliver triangle along a boolean seam has near-zero area and an undefined normal, so growPlane
+      // leaves it as its own degenerate 2-edge plane that can break OCCT sewing (especially after mirroring).
+      // Absorb it into a touching plane that already contains all of its corners within tolerance.
+      if (smallArea <= tolerance * tolerance) {
+        let bestPlane: MeshRegion | null = null;
+        let bestDist = Infinity;
+        for (const id of allTouching) {
+          const r = merged[id];
+          if (r.surface.kind !== "plane" || regionArea(r) <= tolerance * tolerance) continue;
+          let worst = 0;
+          let fits = true;
+          for (const t of small.triangles) {
+            for (const v of mesh.triangles[t]) {
+              const d = Math.abs(distanceTo(r.surface, P[v]));
+              if (d > tolerance) { fits = false; break; }
+              if (d > worst) worst = d;
+            }
+            if (!fits) break;
+          }
+          if (!fits) continue;
+          if (!bestPlane || worst < bestDist - 1e-9 || (Math.abs(worst - bestDist) <= 1e-9 && regionArea(r) > regionArea(bestPlane))) {
+            bestPlane = r;
+            bestDist = worst;
+          }
+        }
+        if (bestPlane) {
+          absorb(small, bestPlane, smallArea);
+          continue;
+        }
+      }
       // A boolean on a curved surface (two coaxial cylinders whose rings meet at a height with different chords) leaves
       // tiny flat chord-sliver islands whose corners all lie on the surface, with normals perpendicular to it. Left as
       // planes they punch dozens of tiny holes into the curved face (or split it in two along a full ring of slivers)
@@ -912,7 +953,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
 
   // 6. A flat side that runs into a cylinder at almost no angle (a hull's, a slot's) set onto it exactly (#1442).
   touchPlanesToCylinders(kept, regionOfTriangle, neighbors, crease, (t) => mesh.triangles[t].map((v) => P[v]), tolerance);
-  return { mesh, regions: kept, regionOfTriangle, neighbors, normals, areas, tolerance };
+  return { mesh, regions: kept, regionOfTriangle, neighbors, normals, areas, tolerance, ...(timedOut ? { timedOut: true } : {}) };
 }
 
 function distanceTo(s: AnalyticSurface, p: V3) {

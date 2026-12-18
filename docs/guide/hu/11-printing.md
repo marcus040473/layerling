@@ -27,6 +27,8 @@ Egy test, amely túlnyúlik a tárgyasztal szélén, jelölést kap. Egy üzenet
 
 A figyelmeztetés nem akadályoz meg abban, hogy tovább dolgozz. Csak jelzés, hogy ne a szeletelőben derüljön ki, hogy az alkatrész túl nagy. Egy túl nagy alkatrész gyakran kettévágható: vágd ketté a {{ui:editor.tool.split}} paranccsal, és nyomtasd ki a két felét külön.
 
+Az üzenet {{ui:status.bedOverhangMove}} gombja az oldalt túlnyúló testeket visszateszi a tárgyasztalra, minden más köré; a [[Ctrl+Z]] visszavonja.
+
 Ha szándékosan teszel részeket a tárgyasztal mellé, kattints az üzenetben a kis keresztre. A figyelmeztetés ekkor pontosan ezeknél a testeknél eltűnik. Ha valamelyikük újra elfér, és később ismét kitolod, vagy egy másik test lóg ki, az üzenet visszatér. A rejtett testek sosem számítanak, így a félretett részek elrejtése is működik.
 
 ## Az alkatrész helyes fektetése
@@ -94,7 +96,7 @@ A papír nem mutatja a 3D nyomtatód eltéréseit: a műanyag kissé zsugorodik,
 
 ## A nyomtatás ellenőrzése
 
-A {{ui:editor.tool.printCheck}} a {{ui:editor.group.combine}} csoportban, a {{ui:editor.tool.clearance}} mellett megnézi a kijelölt objektumokat, vagy ha nincs kijelölés, az összes láthatót, és egy ablakban megmondja, mi romlana el nyomtatáskor. Öt sora közül az zöld, amelyik nem talált semmit, és narancssárga, azzal együtt, hogy mit és hol, amelyik talált:
+A {{ui:editor.tool.printCheck}} a {{ui:editor.group.print}} csoportban, a {{ui:editor.tool.clearance}} mellett megnézi a kijelölt objektumokat, vagy ha nincs kijelölés, az összes láthatót, és egy ablakban megmondja, mi romlana el nyomtatáskor. Öt sora közül az zöld, amelyik nem talált semmit, és narancssárga, azzal együtt, hogy mit és hol, amelyik talált:
 
 - **{{ui:printCheck.thin.title}}**: a fúvóka két vonalánál vékonyabb helyek - 0,4 mm-es fúvókánál 0,8 mm. A szeletelő az ilyen falat kihagyja, vagy egyetlen gyenge vonalként nyomtatja ki. Az ablak tetején, a {{ui:printCheck.nozzle}} résznél válaszd ki a fúvókádat (0,2-től 0,8-ig egy kattintással, bármely mást a mezőben). A vékony helyeket a testeken piros színnel, világos ráccsal jelöli, a sor pedig megadja a legvékonyabb helyet és azt, mekkora felület túl vékony. Az 1 mm²-nél kisebb helyek és az éles élek, például egy ék éle, kimaradnak.
 - **{{ui:printCheck.floating.title}}**: egy test vagy egy test különálló része, amely sem a tálcához, sem más alkatrészhez nem ér hozzá (0,05 mm-en belül). A levegőben nyomtatódna. Az az alkatrész, amely egy álló alkatrészen fekszik, rendben van.

@@ -74,7 +74,7 @@ Comece ou termine um traço numa ponta aberta para continuar aquela linha; assim
 > O traço não segue a grade de encaixe, para acompanhar a sua mão. Um ponto arrastado depois se encaixa nela, a menos que {{ui:inspector.snapGrid}} esteja desativada.
 :::
 
-> Enquanto nenhuma linha está sendo desenhada, [[1]] a [[5]] escolhem uma ferramenta de desenho e [[6]] a [[8]] ligam e desligam {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; enquanto uma linha está sendo desenhada, os dígitos definem o comprimento dela (veja abaixo). Com {{ui:sketch.select}} e linhas ou pontos selecionados, [[1]] a [[3]] alteram a seleção: [[1]] deixa as linhas retas e os pontos como cantos, [[2]] transforma as linhas em curvas e [[3]] deixa os pontos suaves. Sem nada selecionado, elas escolhem a ferramenta como antes.
+> Enquanto nenhuma linha está sendo desenhada, [[1]] a [[5]] escolhem uma ferramenta de desenho e [[6]] a [[8]] ligam e desligam {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; enquanto uma linha está sendo desenhada, os dígitos definem o comprimento dela (veja abaixo). Com {{ui:sketch.select}} e linhas ou pontos selecionados, [[1]] a [[3]] alteram a seleção: [[1]] deixa as linhas retas e os pontos como cantos, [[2]] transforma as linhas em curvas e [[3]] deixa os pontos suaves. [[8]] separa as alças dos pontos suaves selecionados. Sem nada selecionado, elas escolhem a ferramenta como antes.
 
 > Enquanto uma linha, curva ou arco está em andamento, as setas movem o próximo ponto um passo da grade ([[Shift]] para um passo maior, [[Alt]] para um passo fino), mostrando a prévia, o comprimento e o ângulo como de costume; [[Enter]] coloca o ponto ali, e mover o mouse novamente devolve o controle ao ponteiro.
 
@@ -190,7 +190,7 @@ Arraste o alfinete para movê-lo; um clique no alfinete recolhe o cartão.
 ### Vista e dimensões
 
 ::: Movendo a vista
-Mova a vista com o botão do meio do mouse, ou com [[Shift]] ou [[Ctrl]] mais o botão direito do mouse, como no Editor 3D.
+Mova a vista com o botão do meio do mouse, ou com [[Shift]] ou [[Ctrl]] mais o botão direito do mouse, como no Editor 3D. Arrastar com o botão esquerdo segurando [[Ctrl]] também move a vista.
 Sem botão do meio — no touchpad de um notebook, por exemplo —, {{ui:camera.showScrollbars}} na {{ui:camera.controls}} dá ao esboço as mesmas duas barras de rolagem do Editor 3D: uma na borda inferior e outra na borda direita.
 Com nada selecionado, [[Ctrl]] mais as setas do teclado também deslizam a vista: um décimo da vista por toque, metade com [[Shift]] junto; o esboço se move para onde as setas apontam.
 [[Home]] enquadra o esboço inteiro na vista, [[F]] aproxima para a seleção (com nada selecionado, para o esboço inteiro), e [[+]] e [[−]] aproximam e afastam, como no Editor 3D.
@@ -226,6 +226,8 @@ O ângulo conta no sentido anti-horário a partir da direita: 0° para a direita
 Selecione uma linha reta e clique em {{ui:sketch.curveLine}} na barra que aparece: o lado se curva para fora como no Tinkercad e mostra as duas alças. Arraste-as para moldar a curva; quanto mais afastada uma alça estiver, mais forte é a curvatura. Sob o ponteiro, uma alça fica laranja, e também captura um clique logo ao lado dela, para que uma imagem de modelo por baixo não se mova por engano. {{ui:sketch.straightenLine}} deixa o lado reto de novo. Um ponto selecionado pode ser arredondado com {{ui:sketch.smooth}}: ele ganha alças próprias e as linhas ao lado dele viram curvas. Com três ou mais pontos selecionados, {{ui:sketch.curveThroughPoints}} na barra traça uma curva fluida do primeiro ao último deles, passando por todos os pontos intermediários, do mesmo jeito que a ferramenta {{ui:sketch.smooth}} desenha; as linhas além das duas pontas ficam como estão. Outros programas chamam isso de "Fit curve" ou "Fit point spline". Os dois são diferentes: {{ui:sketch.curveLine}} curva cada lado selecionado por si só e mantém os cantos entre eles, para fazer um arco em um lado; {{ui:sketch.curveThroughPoints}} passa uma única curva pelos pontos sem deixar cantos, para suavizar uma borda contornada com serrilhado. Clique em uma alça e ela se acende: as setas do teclado a movem então em um passo da grade — com [[Shift]], em um passo maior — para você ajustar a curva com precisão. {{ui:sketch.flipCurve}} passa a curvatura de um lado curvo para o outro lado da linha entre suas extremidades, para quando ele abaula para o lado errado. {{ui:sketch.splitHandles}} na barra separa as alças de um ponto curvo selecionado ou de vários pontos e linhas selecionados de uma vez em um único passo de desfazer sem mudar a forma; cantos vivos sem alças e pontos bloqueados permanecem intactos.
 
 Um ponto mostra seu tipo pela forma: um **círculo** é um ponto suave, um **quadrado** é um ponto cujas alças se movem separadamente (alças divididas) e um **losango** é um canto sem alças.
+
+Com {{ui:sketch.select}}, [[Alt]] e um clique em um ponto transformam um canto em ponto suave, e um ponto suave ou separado de volta em canto. Segure [[Alt]] ao pegar uma alça: as duas alças se separam e só esse lado se move. [[8]] separa as alças dos pontos suaves selecionados.
 
 Os valores também podem ser digitados. Um ponto selecionado mostra {{ui:sketch.selectionX}} e {{ui:sketch.selectionY}} na barra: onde ele está, em mm a partir da origem do esboço, com Y contando para cima. Clique em uma alça e a barra mostra {{ui:sketch.handleX}} e {{ui:sketch.handleY}}: onde a alça está em relação ao próprio ponto. Em um ponto suave, a alça oposta gira junto. Dê à alça correspondente do outro lado o mesmo Y e o X com o sinal oposto, e a curva sai exatamente espelhada; {{ui:sketch.mirror}} espelha uma metade inteira de uma vez.
 
@@ -378,10 +380,10 @@ A árvore ao lado de uma casa, uma figura diante de um fundo cheio de detalhes �
 | [[Ctrl]]+[[A]] | selecionar todos os pontos e linhas |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | ao desenhar: travar a linha em passos de 15°; ao arrastar: manter o movimento em um eixo |
-| [[Alt]] | ao colocar ou arrastar um ponto: apenas na grade, sem encaixar em cantos e meios |
+| [[Alt]] | ao colocar ou arrastar um ponto: apenas na grade, sem encaixar em cantos e meios; com {{ui:sketch.select}}: clicar em um ponto alterna entre canto e ponto suave, arrastar uma alça separa as alças |
 | dígito, [[<]], [[Tab]], [[Enter]] | ao desenhar: digitar e definir o comprimento e o ângulo da próxima linha |
 | [[1]] a [[5]] | quando não estiver desenhando: escolher {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}}; com {{ui:sketch.select}} e uma seleção, [[1]]–[[3]] deixam reto/canto, curva ou suave |
-| [[6]], [[7]], [[8]] | quando não estiver desenhando: alternar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | quando não estiver desenhando: alternar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; [[8]] separa as alças dos pontos suaves selecionados |
 | [[R]] | girar o esboço fechado em 45° |
 | [[Ctrl]]+[[L]] | bloquear ou desbloquear o contorno selecionado, ou a imagem de modelo |
 | [[N]] | colocar uma anotação: o próximo clique a coloca no esboço |

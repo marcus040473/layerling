@@ -130,6 +130,12 @@ Sus rotește întotdeauna vederea astfel încât partea din față a platformei 
 
 Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
 
+### Cotele sau mânerele acoperă piesa mea mică. Cum le ascund?
+
+[[Q]] ascunde dimensiunile, iar [[Shift+Q]] mânerele din jurul selecției; aceeași tastă le aduce înapoi. Săgețile și tragerea funcționează în continuare, iar ținând [[V]] apăsat se vede totul o clipă. Pentru a ascunde mai mult, de exemplu grila sau liniile de ghidare, folosește {{ui:detail.title}} din bara de vizualizare.
+
+Mai mult: [Nivelul de detaliu](chapter:view-and-workplane#nivelul-de-detaliu)
+
 ## IA
 
 ### Care este cea mai simplă cale de a configura o IA?
@@ -190,7 +196,7 @@ Mai mult: [Istoric salvat](chapter:view-and-workplane#saved-history)
 
 ### Ce fac când spațiul de stocare al browserului este plin?
 
-Nu închide și nu reîncărca fila: cele mai noi modificări ale tale se află doar acolo. Păstrează mai întâi o copie cu exportul ca .lyl. Apoi fă loc: șterge pași în vederea istoricului, elimină proiectele de care nu mai ai nevoie sau fă-le copii de siguranță și șterge-le.
+Nu închide și nu reîncărca fila: cele mai noi modificări ale tale se află doar acolo. Păstrează mai întâi o copie cu exportul ca .lyl. Mesajul roșu din editor are pentru asta butonul {{ui:notice.designNotSavedSaveCopy}}: descarcă proiectul așa cum este acum, fără istoric, și funcționează chiar și când spațiul de stocare este plin. Apoi fă loc: șterge pași în vederea istoricului, elimină proiectele de care nu mai ai nevoie sau fă-le copii de siguranță și șterge-le.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
@@ -368,9 +374,15 @@ Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#look
 
 ### Cum fac o gaură exact în mijlocul unui triunghi?
 
-{{ui:editor.tool.align}} centrează pe caseta din jurul unei forme. La un triunghi, mijlocul acelei casete nu este punctul aflat la aceeași distanță de toate trei colțurile, adică locul unde îi este locul unui ax sau unui șurub. Pentru un {{ui:shape.polygon}} cu trei laturi egale, centrează gaura cu {{ui:editor.tool.align}} de la stânga la dreapta și din față în spate, apoi mut-o cu {{ui:prop.length}} împărțit la 6 spre latura plată care merge de-a lungul {{ui:prop.width}}. Fă asta înainte să rotești triunghiul. Toate cele trei laturi sunt egale când {{ui:prop.length}} este {{ui:prop.width}} înmulțit cu 0,866: la o lățime de 30 mm, lungimea este de 25,98 mm, iar gaura se mută cu 4,33 mm.
+{{ui:editor.tool.align}} centrează deja un {{ui:shape.polygon}} cu trei laturi pe centrul său geometric natural — punctul aflat la aceeași distanță de toate trei colțurile, unde îi este locul unui ax sau unui șurub. Centrează gaura cu {{ui:editor.tool.align}} de la stânga la dreapta și din față în spate și va sta exact în mijloc, fără nicio mutare suplimentară. Toate cele trei laturi ale unui {{ui:shape.polygon}} sunt egale când {{ui:prop.length}} este {{ui:prop.width}} înmulțit cu 0,866: la o lățime de 30 mm, lungimea este de 25,98 mm.
 
 Mai mult: [Plasarea și ajustarea formelor](chapter:shapes#adding-a-shape)
+
+### De ce liniile schiței mele sunt subțiri și întrerupte și de ce nu rezultă din ele niciun corp?
+
+{{ui:sketch.construction}} este activat în grupul {{ui:sketch.group.draw}}: liniile noi sunt atunci linii de construcție, desenate subțiri și întrerupte, și nu fac niciodată parte din corp. Dezactivați-l din butonul său sau cu [[6]] (cât timp nu desenați o linie). O linie deja desenată redevine normală dacă faceți clic pe ea și alegeți {{ui:sketch.makeSolid}}; pentru mai multe linii, trageți mai întâi un cadru în jurul lor cu {{ui:sketch.select}}. Apoi închideți conturul și faceți clic pe {{ui:sketch.finishSketch}}.
+
+Mai mult: [Linii de construcție](chapter:sketches#construction-lines)
 
 ### Cât de înalt este un corp dintr-o schiță și cum schimb asta?
 
@@ -420,6 +432,18 @@ Mai mult: [Loft](chapter:threads-and-mechanics#loft)
 
 Mai mult: [Înfășurarea în jurul unui cilindru](chapter:shapes#infasurarea-in-jurul-unui-cilindru)
 
+### Nu mai găsesc o piesă. Unde este?
+
+Probabil se află departe, în afara plăcii. Deschide lista de obiecte ({{ui:editor.tool.showOutliner}} sau [[Ctrl]]+[[Shift]]+[[O]]), fă clic pe piesă și apasă [[F]]: vederea ajunge la ea, oricât de departe ar fi. Pentru a o aduce înapoi pe placă, scrie 0 la {{ui:prop.positionX}} și {{ui:prop.positionY}}, sub {{ui:inspector.position}} în setările ei. Dacă ochiul de lângă nume este tăiat, piesa este doar ascunsă; un clic pe ochi o arată din nou.
+
+Mai mult: [Lista de obiecte](chapter:select-and-arrange#the-object-list)
+
+### Cum introduc o unitate sau un procent într-un câmp de dimensiune?
+
+Orice câmp de lungime acceptă o unitate după număr (`mm`, `cm`, `m`, `in` sau `"`, `ft` sau `'`, `stud`) și o convertește în unitatea câmpului — inclusiv fracții de inch (`1 5/8 in`), mai multe unități (`1 ft 2 in`) și sume (`1 in + 3 mm`). Un procent se aplică valorii curente: `50%` o înjumătățește, `110%` adaugă o zecime și `(40+10)%` funcționează la fel. O sumă cu semnul procent precum `10+10%` rămâne necitită deoarece poate însemna 10,1 sau 11 — tastează `110%` sau `10*1.1`.
+
+Mai mult: [Forme](chapter:shapes#setarile-formei)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?
@@ -446,7 +470,7 @@ Exportă 3MF. Fiecare corp își păstrează culoarea, iar un corp pictat în ma
 Orice alte două se pot uni sub {{ui:export.colors.combine}}: alege culoarea care dispare și pe cea în care se transformă. Asta elimină și o culoare pe care ai acoperit-o aproape peste tot, dar ale cărei ultime puncte rămase tot formau un filament separat.
 Imporți fișierul 3MF într-un proiect Bambu Studio deja deschis? Atunci Bambu Studio păstrează filamentele proiectului și pictează fețele pictate cu numerele din fișier: un roz care e filamentul 2 în fișier ajunge pe filamentul 2 al proiectului. De aceea, în fereastra de export alege pentru fiecare culoare numărul filamentului pe care se află în imprimanta ta. Designul păstrează aceste numere; un număr pe care nu îl ia nicio culoare devine în fișier un filament nefolosit, iar {{ui:export.colors.renumber}} readuce culorile în ordinea lor.
 
-Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF.
+Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF. Dacă straturi plate de culoare stau unul peste altul, mai bine le păstrați ca obiecte separate sau ca pachet: într-un grup, culoarea poate pătrunde în slicer în straturile de dedesubt.
 
 Mai mult: [Pictarea în mai multe culori](chapter:shapes#painting-in-several-colours)
 

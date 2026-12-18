@@ -8,10 +8,10 @@
 // zu viel in der Liste: Das kostet ein paar Tokens, ein fehlendes dagegen eine Funktion.
 
 /** Einstellungen, die jeder Koerper traegt: Verjuengung, Neigung, Verschmaelerung, Drehung beim Ausziehen. */
-export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart"];
+export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth"];
 
 export const settingKinds = {
-  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "sector"],
+  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "sector", "hinge"],
   steps: ["sphere", "halfSphere", "paraboloid", "torus"],
   washer: ["tube"],
   bevel: ["tube", "text"],
@@ -20,6 +20,8 @@ export const settingKinds = {
   baseRadius: ["cone"],
   curvedConeTop: ["curvedCone"],
   curvedConeBend: ["curvedCone"],
+  keyholeShank: ["keyhole"],
+  keyholeLip: ["keyhole"],
   headCrown: ["head"],
   headJaw: ["head"],
   headNeck: ["head"],
@@ -60,6 +62,7 @@ export const settingKinds = {
   centerHoleSize: ["gear", "hirth", "pulley"],
   boreForm: ["gear", "hirth", "pulley"],
   boreFlat: ["gear", "hirth", "pulley"],
+  boreTeeth: ["gear", "hirth", "pulley"],
   boreClearance: ["gear", "hirth", "pulley"],
   pulleyBeltWidth: ["pulley"],
   pulleyFlange: ["pulley"],
@@ -235,6 +238,7 @@ export const settingKinds = {
   gridfinityOpeningCorner: ["gridfinity"],
   gridfinityOpeningCornerSize: ["gridfinity"],
   gridfinityLipChamfer: ["gridfinity"],
+  gridfinityLipStoppers: ["gridfinity"],
   gridfinityWallThickness: ["gridfinity"],
   gridfinityPaddingBack: ["gridfinity"],
   gridfinityPaddingFront: ["gridfinity"],
@@ -361,6 +365,11 @@ export const settingKinds = {
   skadisSplitBed: ["skadis"],
   skadisScrewSpacing: ["skadis"],
   skadisScrewSize: ["skadis"],
+  skadisDividersX: ["skadis"],
+  skadisDividersZ: ["skadis"],
+  skadisDividerThickness: ["skadis"],
+  skadisDividerHeight: ["skadis"],
+  skadisDividerInsert: ["skadis"],
   skadisOpenEdges: ["skadis"],
   portProfile: ["port"],
   portClearance: ["port"],

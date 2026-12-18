@@ -27,6 +27,8 @@ Et legeme som stikker ut over kanten på utskriftsplaten, blir markert. En meldi
 
 Varslet hindrer deg ikke i å jobbe videre. Det er et tips slik at du ikke oppdager først i sliceren at delen er for stor. En del som er for stor kan ofte deles opp: kutt den i to med {{ui:editor.tool.split}} og skriv ut begge halvdelene hver for seg.
 
+Knappen {{ui:status.bedOverhangMove}} i meldingen legger objektene som stikker ut over siden, tilbake på platen, utenom alt annet; [[Ctrl+Z]] angrer.
+
 Hvis du parkerer deler ved siden av platen med vilje, klikker du på det lille krysset i meldingen. Da forsvinner varslet for akkurat disse legemene. Hvis ett av dem får plass igjen og du flytter det ut senere, eller et annet legeme stikker utenfor, kommer meldingen tilbake. Skjulte legemer teller aldri med, så det fungerer også å skjule delene du har parkert.
 
 ## Legge delen riktig
@@ -94,7 +96,7 @@ Det papiret ikke kan vise, er hvordan 3D-skriveren din avviker: plasten krymper 
 
 ## Kontrollere utskriften
 
-Verktøyet {{ui:editor.tool.printCheck}}, ved siden av {{ui:editor.tool.clearance}} i {{ui:editor.group.combine}}, ser på de valgte objektene, eller på alle synlige objekter når ingenting er valgt, og forteller i ett vindu hva som ville gått galt ved utskrift. Hver av de fem linjene er grønn når den ikke fant noe, og oransje med hva og hvor når den gjorde det:
+Verktøyet {{ui:editor.tool.printCheck}}, ved siden av {{ui:editor.tool.clearance}} i {{ui:editor.group.print}}, ser på de valgte objektene, eller på alle synlige objekter når ingenting er valgt, og forteller i ett vindu hva som ville gått galt ved utskrift. Hver av de fem linjene er grønn når den ikke fant noe, og oransje med hva og hvor når den gjorde det:
 
 - **{{ui:printCheck.thin.title}}**: steder som er tynnere enn to linjer fra dysen – 0,8 mm med en 0,4 mm dyse. Sliceren utelater en slik vegg eller skriver den ut som én svak linje. Velg dysen din under {{ui:printCheck.nozzle}} øverst i vinduet (0,2 til 0,8 med ett klikk, enhver annen verdi i feltet). De tynne stedene farges røde med et lyst rutenett på legemene, og linjen oppgir det tynneste stedet og hvor stor overflate som er for tynn. Steder mindre enn 1 mm² og skarpe kanter, for eksempel kanten på en kile, utelates.
 - **{{ui:printCheck.floating.title}}**: et legeme, eller en atskilt del av et legeme, som verken berører platen eller en annen del (innenfor 0,05 mm). Den ville blitt skrevet ut i løse luften. En del som hviler på en del som står på platen, er i orden.

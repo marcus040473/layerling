@@ -44,6 +44,7 @@ With dozens of designs a single list is not enough. On the start page, {{ui:shar
 - **A picture for a folder:** start its name with an emoji, such as `💡 Ideas`. The folder then shows the emoji big in place of the folder icon, and the rest as its name. As the emoji is part of the name, it goes wherever the folder goes; rename the folder to change it or take it off. This works for the folders on a server too.
 - **Search** looks through every folder, at the names and at the descriptions: words such as `coaster, drinks` in a description work as tags, so "coaster" finds the design. A design that is found shows its folder, and a click on it opens the folder. The X at the end of the search field, or [[Esc]] in the field, empties it again.
 - **The order** of the cards is chosen beside the search: {{ui:dashboard.sortRecent}} puts the designs you used last first, so opening a design moves it up; {{ui:dashboard.sortCreated}} keeps them in the order you made them, the newest first, however often you open them; {{ui:dashboard.sortName}} sorts them alphabetically. The browser remembers the choice. Designs on a server keep no creation date, so there {{ui:dashboard.sortCreated}} goes by their last change.
+- **{{ui:favorites.title}}:** Choose {{ui:favorites.add}} in a design's menu (⋮) to keep the designs you are working on above the folders at the top level of the start page without moving them out of their folders. Favourites are kept per browser, not on the server.
 
 {{ui:dashboard.backupAll}} keeps the folders: the designs sit in the backup file in their folders, and restoring the backup puts them back there. The folders of this browser are separate from the folders on a server. The card pictures go into the file too, so they are back as soon as you restore.
 
@@ -121,6 +122,8 @@ At the top is the file name, below it you choose the format. The suggested name 
 
 A 3MF also carries a small square picture of the design as its preview, made from the shapes that go into that file (with one file per plate, that plate). If the picture cannot be made, the file comes out without it.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 A hole you have not grouped is taken out of every body it reaches when you export, as the view shows it. So there is no need to group before each export. With a selection, only the selected holes count. A hole cannot be exported on its own; layerling points that out.
 
 STEP only carries exact CAD bodies. An imported mesh is made exact for the file, as {{ui:editor.tool.makeExact}} does (see "Making an imported mesh exact" below), which can make the export take up to a minute; a mesh that is mostly free-form, such as a figure, is left out, as is anything else that cannot be written exactly. The message after the export names those bodies and says why. For the printer, use STL or 3MF, which carry everything. A group goes into the file as one body where its parts meet, as you see it; with {{ui:inspector.multicolor}} on, each part stays a body of its own in its colour.
@@ -151,8 +154,6 @@ The projection is based on the drawing work of Cadverix-3D by WC3D.
 
 ### How much filament does it take?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 For STL, 3MF, OBJ and STEP the {{ui:export.estimateTitle}} box shows the volume, weight and length of 1.75 mm filament of what is exported. It counts like the file: visible bodies only, holes taken off, overlaps only once. On the right you pick the filament - PLA, PETG, ABS, ASA, TPU or PA (nylon) - and the weight follows its density. The volume is the body's own. Weight and filament are a rough estimate for a print with walls and infill: you set the {{ui:export.estimateInfillLabel}} (15 % to begin with) and the {{ui:export.estimateWallsLabel}} (2) under the heading, and the box says what it counted and what the same part would weigh solid. Your slicer's own settings decide the real number, so take it as a guide: good for comparing designs and for whether the spool will last. At 100 % infill the box counts the part as solid, the upper bound. The box works out its numbers when you press {{ui:export.estimateCalculate}}, so the export window opens at once even for a finely traced model.
 
 ### Sending to a slicer
@@ -175,11 +176,11 @@ With {{ui:editor.import}} or [[Ctrl]]+[[I]] you bring foreign files into the des
 
   Leave the field empty and a drawing that states its page size in millimetres, centimetres, inches or points (`width="14.9906mm"`, as exports from CorelDRAW, Illustrator and Inkscape do) comes in at exactly that size; one without such a size is read with one unit as one millimetre.
 
-  Two ticks under that field (Discussion #2121): with {{ui:import.svgSizeAsHeight}} the number is the height of the drawing on its page instead of its width, and {{ui:import.svgSizeKeep}} leaves the number in the field, so every drawing that follows comes in at the same size, also the next time you open layerling.
+  Two ticks under that field: with {{ui:import.svgSizeAsHeight}} the number is the height of the drawing on its page instead of its width, and {{ui:import.svgSizeKeep}} leaves the number in the field, so every drawing that follows comes in at the same size, also the next time you open layerling.
   A PNG or JPG that carries a scan resolution (a scanner writes 300 dpi, say) comes in as wide as it is on paper when the field is empty; a picture without one, or with 72 or 96 dpi, comes in 50 mm wide as before.
 - **From Tinkercad:** An STL or OBJ export from Tinkercad comes in as geometry like any other mesh, and an OBJ keeps the colours. The real shapes come across with a free tool from the community: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) by taylormadearmy, a bookmark that converts a Tinkercad design in your browser into a `.lyl` file, which you open here with {{ui:import.openProject}}. You can also open the link straight from the import window via {{ui:import.fromTinkercad}}. It is not part of layerling, we have not tested it and we take no responsibility for it; its author tested it on Windows with Chrome.
 
-A design saved with a **newer layerling** may hold things your version does not know yet, such as a new shape, a new setting or fonts of one's own. If layerling cannot open it for that reason, the message names both versions. If it opens, the notice says that newer things may look different here. Either way, reloading the page helps: layerling.com always serves the newest version. The installed app picks it up the next time it starts; on your own server you install the update.
+A design saved with a **newer layerling** may hold things your version does not know yet, such as a new shape, a new setting or fonts of one's own. If layerling cannot open it for that reason, the message names both versions. If it opens, a window warns you and stays until you close it: newer things may be missing or look different, and once you save with the older version they can be lost for good, in the original file too if you save over it. Either way, reloading the page helps: layerling.com always serves the newest version. The installed app picks it up the next time it starts; on your own server you install the update.
 
 Template pictures are added in sketch mode, see [Sketches](chapter:sketches).
 

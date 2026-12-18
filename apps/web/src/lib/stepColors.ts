@@ -78,9 +78,56 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
   const styledBodies: string[] = [];
   const overridingStyledBodies: string[] = [];
   const products: Array<[number, string]> = [];
-  for (const match of cleaned.matchAll(/#(\d+)\s*=\s*((?:[^;']|'[^']*')*);/g)) {
-    const id = Number(match[1]);
-    const body = match[2].trim();
+  // Linear O(N) scan of `#id = body;` statements (skipping single-quoted strings) to avoid quadratic regex backtracking
+  // on malformed STEP files with many `#id=` headers and missing semicolons.
+  // The header goes first: programs write a name like 'Bob's part' into it with its apostrophe not doubled, which would
+  // turn strings and statements round for the whole file.
+  const data = /ENDSEC\s*;\s*DATA\b[^;]*;/i.exec(cleaned);
+  let pos = data ? data.index + data[0].length : 0;
+  const len = cleaned.length;
+  let outerInQuote = false;
+  while (pos < len) {
+    let hash = -1;
+    while (pos < len) {
+      const ch = cleaned.charCodeAt(pos);
+      if (ch === 39) { // '\''
+        outerInQuote = !outerInQuote;
+      } else if (ch === 35 && !outerInQuote) { // '#'
+        hash = pos;
+        break;
+      }
+      pos += 1;
+    }
+    if (hash === -1) break;
+    let cur = hash + 1;
+    const idStart = cur;
+    while (cur < len && cleaned.charCodeAt(cur) >= 48 && cleaned.charCodeAt(cur) <= 57) cur += 1;
+    if (cur === idStart) {
+      pos = hash + 1;
+      continue;
+    }
+    const id = Number(cleaned.slice(idStart, cur));
+    while (cur < len && (cleaned.charCodeAt(cur) === 32 || cleaned.charCodeAt(cur) === 9 || cleaned.charCodeAt(cur) === 10 || cleaned.charCodeAt(cur) === 13)) cur += 1;
+    if (cur >= len || cleaned.charCodeAt(cur) !== 61) { // '='
+      pos = cur;
+      continue;
+    }
+    cur += 1;
+    while (cur < len && (cleaned.charCodeAt(cur) === 32 || cleaned.charCodeAt(cur) === 9 || cleaned.charCodeAt(cur) === 10 || cleaned.charCodeAt(cur) === 13)) cur += 1;
+    const bodyStart = cur;
+    let inQuote = false;
+    while (cur < len) {
+      const ch = cleaned.charCodeAt(cur);
+      if (ch === 39) { // '\''
+        inQuote = !inQuote;
+      } else if (ch === 59 && !inQuote) { // ';'
+        break;
+      }
+      cur += 1;
+    }
+    if (cur >= len) break;
+    const body = cleaned.slice(bodyStart, cur).trim();
+    pos = cur + 1;
     entities.set(id, body);
     if (/^STYLED_ITEM\s*\(/.test(body)) styledBodies.push(body);
     else if (/^OVER_RIDING_STYLED_ITEM\s*\(/.test(body)) overridingStyledBodies.push(body);

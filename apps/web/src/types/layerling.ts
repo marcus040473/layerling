@@ -42,6 +42,7 @@ export type ShapeKind =
   | "doubleCountersink"
   | "finishingWasher"
   | "teardrop"
+  | "keyhole"
   | "port"
   | "loft"
   | "vase"
@@ -163,6 +164,10 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
+  keyholeShank?: number;
+  /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
+  keyholeLip?: number;
   /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
   headCrown?: number;
   /** Head: the width at the cheeks as a share of the width at the brow. */
@@ -219,10 +224,12 @@ export type ShapeCustomization = {
   toothSize?: number;
   toothWidth?: number;
   centerHoleSize?: number;
-  /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft. */
-  boreForm?: "round" | "d" | "doubleD";
-  /** A D's width from the flat to the round side, a double D's between its flats, in mm; missing gives a usual share of the diameter. */
+  /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
+  boreForm?: "round" | "d" | "doubleD" | "spline";
+  /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
+  /** How many splines a splined centre hole has; missing is 25. */
+  boreTeeth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
@@ -613,6 +620,8 @@ export type ShapeCustomization = {
   gridfinityOpenRight?: boolean;
   /** Gridfinity bin with the lip: a chamfer on the lip's top in mm, down the outer wall and down the slope, as the edge tool's; missing is none, sharp as the specification draws it, at most 1 (#780). */
   gridfinityLipChamfer?: number;
+  /** Gridfinity bin with the lip: lip stoppers (Discussion #2724), a stop on the lip at every unit line so a smaller bin stacked on it cannot slide along it; missing is off. */
+  gridfinityLipStoppers?: boolean;
   /** Gridfinity bin: the wall's thickness in mm, set in from an outline that never changes; missing is 0.95, at least 0.8, at most where the walls meet, which builds the bin solid (#455). */
   gridfinityWallThickness?: number;
   /** Gridfinity bin: the corners of its partly open sides' notches, seen from outside the wall, rounded or chamfered; missing is rounded (#455). */
@@ -738,6 +747,21 @@ export type ShapeCustomization = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  /**
+   * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
+   * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
+   */
+  skadisDividersX?: number;
+  skadisDividersZ?: number;
+  /** Nordic Box: how thick its dividers are, in mm (0.8 to 5); unset 1.2 mm. */
+  skadisDividerThickness?: number;
+  /** Nordic Box: how high its dividers stand over the floor, in mm, at least 3; unset up to the rim. */
+  skadisDividerHeight?: number;
+  /**
+   * Nordic Box: the dividers as a loose insert, a tray of their own with a thin plate and wall that lies in the box and
+   * comes out with Separate parts.
+   */
+  skadisDividerInsert?: boolean;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -1013,7 +1037,7 @@ export type WorkplaneWorkspaceSettings = {
   /**
    * Which mouse buttons steer the view (#1013): layerling's own (right turns, middle shifts, a left drag on empty space draws
    * a selection box) or as in Bambu Studio and OrcaSlicer (a left drag on empty space turns, the right button shifts,
-   * Shift and a left drag draws the box).
+   * Shift and a left drag draws the box), or with the middle button's keys of Fusion or SolidWorks (#469).
    */
   mouseScheme: MouseScheme;
   units: string;
@@ -1031,7 +1055,7 @@ export type WorkplaneWorkspaceSettings = {
 
 export type InchFormat = "fraction" | "decimal";
 
-export type MouseScheme = "layerling" | "slicer";
+export type MouseScheme = "layerling" | "fusion" | "solidworks" | "slicer";
 
 export type AlignAxis = "x" | "y" | "z";
 export type AlignTarget = "min" | "center" | "max";
@@ -1054,6 +1078,17 @@ export type AlignHandleStatus = {
 
 /** Equal gaps on the align dots: null spreads them evenly, a number is the gap typed in, in millimetres. */
 export type AlignSpread = { gap: number | null };
+
+/** A point of a text's curve, with the Bezier handles before and after it; a side without both its handles is straight. */
+export type TextPathPoint = { x: number; z: number; in?: { x: number; z: number }; out?: { x: number; z: number } };
+
+/** The curve a text's baseline follows (Discussion #1853), in mm, x and z as the text lies. */
+export type TextPath = {
+  points: TextPathPoint[];
+  closed?: boolean;
+  /** The letters stand upright instead of leaning along the curve. */
+  upright?: boolean;
+};
 
 export type SketchPoint = {
   id: string;
@@ -1280,7 +1315,7 @@ export type GridfinityOutlinePoint = { x: number; z: number };
 
 /** Was aus dem Gewinde wird: Stange, Schraube, Mutter oder das Loch dafuer. */
 export type ThreadRole = "rod" | "screw" | "nut" | "bore";
-export type ThreadHead = "cylinder" | "countersunk" | "hex" | "square" | "flange" | "wing" | "knob";
+export type ThreadHead = "cylinder" | "countersunk" | "hex" | "square" | "flange" | "wing" | "knob" | "round" | "hammer";
 /** What drives a screw: a recess in its free head face (#1052). */
 export type ThreadDrive = "hex" | "torx" | "phillips" | "slot" | "robertson" | "none";
 export type ThreadHand = "right" | "left";
@@ -1346,6 +1381,8 @@ export type EdgeTreatmentFeature = {
   endAmount?: number;
   /** Only for a fillet (#1160): the edges were scooped out (a concave fillet) instead of rounded. */
   concave?: boolean;
+  /** Only for a fillet or chamfer (Discussion #2775): the edges were run out into a foot (a negative size) instead of cut back. */
+  outward?: boolean;
   openings?: ShellOpenings;
   /** Only for "shell" and "offset"; missing means "round". */
   shellEdges?: ShellEdges;
@@ -1465,6 +1502,7 @@ export type ParametricSource = {
   narrowSide?: "back" | "front" | "left" | "right";
   narrowCurve?: number;
   narrowStart?: number;
+  narrowBoth?: boolean;
 };
 
 export type CadPrimitiveFrame = {
@@ -1542,6 +1580,10 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
+  keyholeShank?: number;
+  /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
+  keyholeLip?: number;
   /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
   headCrown?: number;
   /** Head: the width at the cheeks as a share of the width at the brow. */
@@ -1594,6 +1636,8 @@ export type WorkplaneShape = {
   ribFootShape?: "square" | "oval";
   topWidth?: number;
   topDepth?: number;
+  /** Pyramid: the tip, or the top, stands over the middle of its base (#2790); a design saved before this keeps it over the middle of its box. */
+  pyramidCentred?: boolean;
   taperTopWidth?: number;
   taperTopDepth?: number;
   taperBottomWidth?: number;
@@ -1640,14 +1684,21 @@ export type WorkplaneShape = {
   narrowCurve?: number;
   /** Narrow along: 0 to 0.95, the share of the length from the wide end where the narrowing starts. */
   narrowStart?: number;
+  /**
+   * Narrow along: both ends narrow, the middle keeping the full width (Discussion #2764); `narrowSide`
+   * then only picks the axis and `narrowStart` is a share of the half from the middle to an end.
+   */
+  narrowBoth?: boolean;
   teeth?: number;
   toothSize?: number;
   toothWidth?: number;
   centerHoleSize?: number;
-  /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft. */
-  boreForm?: "round" | "d" | "doubleD";
-  /** A D's width from the flat to the round side, a double D's between its flats, in mm; missing gives a usual share of the diameter. */
+  /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
+  boreForm?: "round" | "d" | "doubleD" | "spline";
+  /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
+  /** How many splines a splined centre hole has; missing is 25. */
+  boreTeeth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** Hirth joint with saw teeth (Discussion #1320): the steep flank's angle to the face, 45 to 90 degrees; missing or 0 means symmetric teeth. */
@@ -2051,6 +2102,8 @@ export type WorkplaneShape = {
   gridfinityOpenRight?: boolean;
   /** Gridfinity bin with the lip: a chamfer on the lip's top in mm, down the outer wall and down the slope, as the edge tool's; missing is none, sharp as the specification draws it, at most 1 (#780). */
   gridfinityLipChamfer?: number;
+  /** Gridfinity bin with the lip: lip stoppers (Discussion #2724), a stop on the lip at every unit line so a smaller bin stacked on it cannot slide along it; missing is off. */
+  gridfinityLipStoppers?: boolean;
   /** Gridfinity bin: the wall's thickness in mm, set in from an outline that never changes; missing is 0.95, at least 0.8, at most where the walls meet, which builds the bin solid (#455). */
   gridfinityWallThickness?: number;
   /** Gridfinity baseplate: a solid border at the plate's height along the back, in mm, outside the grid and inside the box; missing is none, at most 41 (#455). */
@@ -2188,6 +2241,21 @@ export type WorkplaneShape = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  /**
+   * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
+   * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
+   */
+  skadisDividersX?: number;
+  skadisDividersZ?: number;
+  /** Nordic Box: how thick its dividers are, in mm (0.8 to 5); unset 1.2 mm. */
+  skadisDividerThickness?: number;
+  /** Nordic Box: how high its dividers stand over the floor, in mm, at least 3; unset up to the rim. */
+  skadisDividerHeight?: number;
+  /**
+   * Nordic Box: the dividers as a loose insert, a tray of their own with a thin plate and wall that lies in the box and
+   * comes out with Separate parts.
+   */
+  skadisDividerInsert?: boolean;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -2404,6 +2472,11 @@ export type WorkplaneShape = {
   textCurved?: boolean;
   /** Curved text: radius of the circle the baseline follows, in mm. */
   textRadius?: number;
+  /**
+   * Curved text on a curve of its own instead of the circle (Discussion #1853), drawn in the sketch view. textRadius,
+   * textVertical and textFullCircle do not count then; textInward puts the letters on the curve's other side.
+   */
+  textPath?: TextPath;
   /** Curved text: letter size (em) in mm. Straight text just fills its box. */
   textSize?: number;
   /** Curved text: run along the bottom of the circle, letters pointing at the centre. */

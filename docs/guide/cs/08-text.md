@@ -1,6 +1,6 @@
 ---
 title: Text a nápisy po oblouku
-summary: Vystouplé a zahloubené nápisy ve vestavěném či vlastním písmu, případně po kružnici na minci, víčku nebo prstenci.
+summary: Vystouplé a zahloubené nápisy ve vestavěném či vlastním písmu, případně po vlastní křivce nebo po kružnici, třeba na minci, víčku nebo prstenci.
 ---
 
 ## Vložení textu
@@ -195,12 +195,11 @@ Pro nápis podél okraje mince, víčka nebo prstence zapněte {{ui:prop.textCur
 
 ![Text po kružnici. Všechna písmena mají společné účaří.](shot:curved-text)
 
-Písmena se rozmístí po kružnici se společným účařím stejně rovnoměrně jako v přímém textu. K dispozici je šest voleb:
+Písmena se rozmístí po kružnici se společným účařím stejně rovnoměrně jako v přímém textu. K dispozici je pět voleb:
 
 - **{{ui:prop.textRadius}}**, 5 až 500 mm: poloměr kružnice, po níž vede účaří. Písmena přitom zůstávají na svém místě, mění se jen jejich zakřivení.
 - **{{ui:prop.textLetterWidth}}**, 25 až 400 %: jak široce se každé písmeno kreslí, v procentech jeho vlastní šířky. Pod 100 jsou písmena užší, nad 100 širší; jejich výška zůstává a oblouk, který zabírají, se s nimi prodlouží nebo zkrátí. Hodí se třeba pro vysoký úzký nápis na minci. U přímého textu to dělá {{ui:prop.textStretch}} s rámečkem.
 - **{{ui:prop.textFullCircle}}:** Uzavře kruh: písmena se rovnoměrně rozloží kolem celého kruhu, takže mezera mezi posledním a prvním písmenem je stejná jako mezi ostatními. Například pro datumový kroužek („1 2 3 … 31“), ciferník nebo stupnici. Má-li text mezery, je mezera i ve spoji. Spoj leží naproti středu textu; otočením textu ho posunete. Písmena si zachovají velikost, zmenší se jen text, který je pro kruh příliš dlouhý. Bez této volby zabere text nejvýše 84 % kruhu. Neplatí pro {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** velikost písmen nezávislá na šířce tvaru.
 - **{{ui:prop.textInward}}:** přesune text z horního na spodní oblouk; vršky písmen míří do středu.
 - **{{ui:prop.textFlipped}}:** převrátí pouze písmena pro čtení z druhé strany. Poloha textu na kružnici zůstane zachovaná.
 
@@ -209,3 +208,15 @@ Dokud je text vybraný, ukazuje tenký modrý kruh kružnici, po které běží 
 **Rámeček obepíná písmena.** Jeho velikost a střed jsou velikostí a středem nápisu, takže míry, úchyty, zarovnání i kontrola tiskového prostoru tiskárny se vztahují k tomu, co se vytiskne. Text, který uzavírá svou kružnici ({{ui:prop.textFullCircle}}), si ponechává střed kružnice jako svůj střed: zarovnaný na střed s válcem nebo prstencem na něm sedí soustředně. Když táhnete za úchyt, roste poloměr i velikost písmen společně, takže se nápis nezkreslí. Zakřivený text z dříve uložených návrhů se otevře s tímto rámečkem; jeho písmena zůstanou, kde byla. Jakýkoli jiný zakřivený text obejde kotouč nebo prstenec tlačítkem {{ui:inspector.textCentreOnCircle}} v nastavení: položte text na těleso, klikněte a text se posune tak, aby jeho kružnice byla na tělese vystředěná.
 
 > **Tip:** Nahoře stojí písmena vně účaří. S {{ui:prop.textInward}} jsou uvnitř a míří hlavami ke středu. Aby se nápis vešel na kotouč, součet poloměru textu a velikosti písmen má být menší než poloměr kotouče.
+
+## Text po vlastní křivce
+
+Má nápis vést po vlně nebo po obrysu dílu místo po kružnici? Zapněte {{ui:prop.textPath}} v nastavení textu. Text nejprve vede po mírné vlně. Klikněte na {{ui:inspector.editTextPath}} nebo na text poklepejte a čára se otevře v pohledu náčrtu s ostatními tělesy okolo. Nakreslete ji, jak chcete, z úseček, oblouků nebo křivek, a náčrt dokončete.
+
+- Musí to být jediná čára, otevřená nebo uzavřená.
+- Text stojí uprostřed čáry a čte se zleva doprava. Na uzavřené čáře vede po vnější straně ve směru hodinových ručiček, středem nahoře.
+- **{{ui:prop.textPathUpright}}:** Písmena zůstávají svisle, místo aby se nakláněla podle čáry.
+- **{{ui:prop.textPathOtherSide}}:** Přesune text na druhou stranu čáry; vede pak opačným směrem.
+- Text příliš dlouhý pro čáru dostane menší písmena. V těsných ohybech se písmena mohou dotýkat nebo překrývat; pomůže mírnější ohyb nebo větší {{ui:prop.textSpacing}}.
+
+Čára zůstává na místě, když změníte slova nebo velikost písmen. Je vidět, jen když je text vybraný, a nikdy není součástí modelu.

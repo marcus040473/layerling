@@ -130,6 +130,12 @@ Top always turns the view so the front of the plate is at the bottom. If you wer
 
 More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### Measurements or handles cover my small part. How do I hide them?
+
+[[Q]] hides the measurements and [[Shift+Q]] the handles around the selection; the same key brings them back. The arrow keys and dragging still work meanwhile, and holding [[V]] shows everything for a moment. To put away more, such as the grid or the guide lines, use {{ui:detail.title}} in the view bar.
+
+More: [Detail level](chapter:view-and-workplane#detail-level)
+
 ## AI
 
 ### What is the easiest way to set up an AI?
@@ -190,7 +196,7 @@ More: [Saved history](chapter:view-and-workplane#saved-history)
 
 ### What do I do when the browser's storage is full?
 
-Do not close or reload the tab: your newest changes are only there. Keep a copy first with the export as .lyl. Then make room: delete steps in the history view, remove designs you no longer need, or back them up and delete them.
+Do not close or reload the tab: your newest changes are only there. Keep a copy first with the export as .lyl. The red note in the editor has the button {{ui:notice.designNotSavedSaveCopy}} for this: it downloads the design as it is now, without its history, so it works even when the storage is full. Then make room: delete steps in the history view, remove designs you no longer need, or back them up and delete them.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -368,9 +374,15 @@ More: [Looking back: the history view](chapter:select-and-arrange#looking-back-t
 
 ### How do I put a hole in the middle of a triangle?
 
-{{ui:editor.tool.align}} centres on the box around a shape. On a triangle, the middle of that box is not the point that is the same distance from all three corners, which is where a shaft or a screw belongs. For a {{ui:shape.polygon}} with three equal sides, centre the hole with {{ui:editor.tool.align}} left to right and front to back, then move it by {{ui:prop.length}} divided by 6 towards the flat side that runs along {{ui:prop.width}}. Do this before you turn the triangle. All three sides are equal when {{ui:prop.length}} is {{ui:prop.width}} times 0.866: with a width of 30 mm that is a length of 25.98 mm, and the hole moves 4.33 mm.
+{{ui:editor.tool.align}} already centres a three-sided {{ui:shape.polygon}} on its natural geometric centre - the point at equal distance from all three corners, where a shaft or a screw belongs. Centre the hole with {{ui:editor.tool.align}} left to right and front to back, and it sits right in the middle with no extra shift needed. All three sides of a {{ui:shape.polygon}} are equal when {{ui:prop.length}} is {{ui:prop.width}} times 0.866: with a width of 30 mm that is a length of 25.98 mm.
 
 More: [Placing and adjusting shapes](chapter:shapes#adding-a-shape)
+
+### Why are my sketch lines thin and dashed, and why does no body come out of them?
+
+{{ui:sketch.construction}} is switched on in the {{ui:sketch.group.draw}} group: new lines are then construction lines, which are drawn thin and dashed and are never part of the body. Switch it off with its button or with [[6]] (while no line is being drawn). A line you have drawn already becomes a normal one when you click it and choose {{ui:sketch.makeSolid}}; for several lines, first pull a frame round them with {{ui:sketch.select}}. Then close the outline and click {{ui:sketch.finishSketch}}.
+
+More: [Construction lines](chapter:sketches#construction-lines)
 
 ### How tall is a body from a sketch, and how do I change that?
 
@@ -420,6 +432,18 @@ Wrapping bakes the text into a mesh, so its text settings are gone and it can no
 
 More: [Wrapping around a cylinder](chapter:shapes#wrapping-around-a-cylinder)
 
+### I cannot find a part any more. Where is it?
+
+It is probably lying far beside the plate. Open the object list ({{ui:editor.tool.showOutliner}} or [[Ctrl]]+[[Shift]]+[[O]]), click the part and press [[F]]: the view goes to it, however far away it is. To bring it back to the plate, type 0 for {{ui:prop.positionX}} and {{ui:prop.positionY}} under {{ui:inspector.position}} in its settings. If the eye beside its name is crossed out, the part is only hidden; a click on the eye shows it again.
+
+More: [The object list](chapter:select-and-arrange#the-object-list)
+
+### How do I type a unit or a percentage in a size field?
+
+Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, `ft` or `'`, `stud`) and converts it to the field's unit — including inch fractions (`1 5/8 in`), several units (`1 ft 2 in`) and sums (`1 in + 3 mm`). A percentage applies to the current value: `50%` halves it, `110%` adds a tenth, `(40+10)%` works too. A sum with a percent sign like `10+10%` is left unread because it could mean 10.1 or 11 — type `110%` or `10*1.1` instead.
+
+More: [Shapes](chapter:shapes#the-shape-s-settings)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
@@ -446,7 +470,7 @@ Export 3MF. Every body keeps its colour, and a body painted in several colours c
 Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
 Importing the 3MF into a Bambu Studio project that is already open? Then Bambu Studio keeps the project's filaments and paints the painted faces with the file's numbers: a pink that is filament 2 in the file comes in on the project's filament 2. So in the export window, pick for each colour the number of the filament it is on in your printer. The design keeps these numbers; a number no colour takes becomes an unused filament in the file, and {{ui:export.colors.renumber}} puts the colours back in their order.
 
-If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again.
+If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again. For flat colour layers on top of each other, keep them as separate bodies or a bundle instead: on a group, the paint can bleed into the layers below in the slicer.
 
 More: [Painting in several colours](chapter:shapes#painting-in-several-colours)
 

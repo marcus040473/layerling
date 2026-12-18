@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { unwatchCachedGeometries, watchCachedGeometries } from "@/lib/cachedGeometryRelease";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { cameraButtonsFor, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, installDragZoom, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
@@ -109,6 +109,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   camera.layers.enable(RENDER_LAYER_MODIFIERS);
   camera.layers.enable(RENDER_LAYER_PREVIEWS);
   const controls = new OrbitControls(camera, renderer.domElement);
+  installDragZoom(controls);
   controls.enableDamping = true;
   controls.dampingFactor = CAMERA_DAMPING_PER_60HZ_FRAME;
   controls.rotateSpeed = 0.58;
@@ -296,7 +297,9 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     }
     // Ctrl or Cmd with the left button moves the view (#654), see leftButtonCameraAction.
     controls.mouseButtons.LEFT = leftButtonCameraAction(event);
-    Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme));
+    Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme, event));
+    // A zoom by dragging comes closer to what lies under the pointer, as the wheel does.
+    if (event.button === 1 && controls.mouseButtons.MIDDLE === THREE.MOUSE.DOLLY) pullPivotTo(event);
   };
   const resetLayerlingMouseButtons = (event?: PointerEvent) => {
     if (event) cameraPointers.delete(event.pointerId);
@@ -358,7 +361,9 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   };
   const SAFARI_GESTURES = ["gesturestart", "gesturechange", "gestureend"] as const;
   const pullPivotToSurface = (event: WheelEvent) => {
-    if (event.deltaY >= 0) return;
+    if (event.deltaY < 0) pullPivotTo(event);
+  };
+  const pullPivotTo = (event: MouseEvent) => {
     const rect = renderer.domElement.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     movePivotToDepthUnder(state, ((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
@@ -1304,6 +1309,10 @@ export type SplitConnectorMarks = {
   /** A lip's two edges on the plane, each a closed outline. */
   lips?: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
+  /** Interlocking teeth as 3D wave ribbons along the cut seam. */
+  teeth?: ReadonlyArray<{ front: ReadonlyArray<readonly [number, number, number]>; back: ReadonlyArray<readonly [number, number, number]> }>;
+  /** The spots set by hand (Discussion #2695), on the plane: each a small cross, also where it got no connector. */
+  spots?: ReadonlyArray<readonly [number, number, number]>;
 };
 
 /**
@@ -1373,6 +1382,9 @@ function splitMarkNormal(plane: ModelSplitPlane, marks: SplitConnectorMarks, ind
   const own = marks.normals?.[index];
   return new THREE.Vector3(...(own ?? plane.normal)).normalize();
 }
+
+/** Half the length of each arm of the cross that marks a connector spot set by hand, in mm. */
+const SPLIT_SPOT_ARM = 2;
 
 export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false) {
   if (!state) return;
@@ -1585,6 +1597,26 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     });
     state.splitLayer.add(marks);
   }
+  // The spots set by hand as small crosses on the plane, in the plane's orange, so one that got no connector shows as well.
+  if (connectorMarks?.spots?.length) {
+    const arm = SPLIT_SPOT_ARM;
+    const { u, v } = plane.preview;
+    const cross = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(...u).multiplyScalar(-arm), new THREE.Vector3(...u).multiplyScalar(arm),
+      new THREE.Vector3(...v).multiplyScalar(-arm), new THREE.Vector3(...v).multiplyScalar(arm),
+    ]);
+    const crossMaterial = new THREE.LineBasicMaterial({ color: "#ff8a00", transparent: true, opacity: 1, depthTest: false });
+    const marks = new THREE.Group();
+    marks.name = "SplitSpotMarks";
+    connectorMarks.spots.forEach((point) => {
+      const mark = new THREE.LineSegments(cross, crossMaterial);
+      mark.position.set(point[0], point[1], point[2]);
+      mark.renderOrder = 907;
+      mark.layers.set(RENDER_LAYER_PREVIEWS);
+      marks.add(mark);
+    });
+    state.splitLayer.add(marks);
+  }
   /*
    * Each dowel, piece of filament or peg also lies through the plane as the see-through body it will be, as a dovetail's
    * tongue does (Discussion #2251): on a thin plate the cut face is seen from its edge and the rings on it are all but
@@ -1686,6 +1718,46 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
           part.layers.set(RENDER_LAYER_PREVIEWS);
         });
         marks.add(mark);
+      });
+    });
+    state.splitLayer.add(marks);
+  }
+  if (connectorMarks?.teeth?.length) {
+    const edgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.95, depthTest: false });
+    const ribMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.5, depthTest: false });
+    const surfaceMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+    const marks = new THREE.Group();
+    marks.name = "SplitTeethMarks";
+    connectorMarks.teeth.forEach(({ front, back }) => {
+      if (front.length < 2 || front.length !== back.length) return;
+      const frontVecs = front.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+      const backVecs = back.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+      const frontLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(frontVecs), edgeMaterial);
+      const backLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(backVecs), edgeMaterial);
+      const ribPoints: THREE.Vector3[] = [];
+      const quadPositions: number[] = [];
+      const quadIndices: number[] = [];
+      for (let index = 0; index < frontVecs.length; index += 1) {
+        ribPoints.push(frontVecs[index], backVecs[index]);
+        quadPositions.push(frontVecs[index].x, frontVecs[index].y, frontVecs[index].z);
+        quadPositions.push(backVecs[index].x, backVecs[index].y, backVecs[index].z);
+        if (index + 1 < frontVecs.length) {
+          const a = index * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          quadIndices.push(a, c, b, b, c, d);
+        }
+      }
+      const ribs = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ribPoints), ribMaterial);
+      const surfaceGeo = new THREE.BufferGeometry();
+      surfaceGeo.setAttribute("position", new THREE.Float32BufferAttribute(quadPositions, 3));
+      surfaceGeo.setIndex(quadIndices);
+      const surface = new THREE.Mesh(surfaceGeo, surfaceMaterial);
+      [surface, frontLine, backLine, ribs].forEach((part) => {
+        part.renderOrder = 906;
+        part.layers.set(RENDER_LAYER_PREVIEWS);
+        marks.add(part);
       });
     });
     state.splitLayer.add(marks);

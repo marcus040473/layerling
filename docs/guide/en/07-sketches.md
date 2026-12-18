@@ -74,7 +74,7 @@ Begin or end a stroke at an open end to carry that line on, so a shape can be dr
 > The stroke does not keep to the snap grid, so that it follows your hand. A point you drag afterwards does snap to it, unless {{ui:inspector.snapGrid}} is switched off.
 :::
 
-> While no line is being drawn, [[1]] to [[5]] pick a drawing tool and [[6]] to [[8]] switch {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} on and off; while a line is being drawn, digits type its length (see below). With {{ui:sketch.select}} and lines or points selected, [[1]] to [[3]] change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. With nothing selected they pick the tool as before.
+> While no line is being drawn, [[1]] to [[5]] pick a drawing tool and [[6]] to [[8]] switch {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} on and off; while a line is being drawn, digits type its length (see below). With {{ui:sketch.select}} and lines or points selected, [[1]] to [[3]] change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. [[8]] splits the handles of the selected smooth points. With nothing selected they pick the tool as before.
 
 > While a line, curve or arc is in progress, the arrow keys move the next point by one grid step ([[Shift]] for a larger step, [[Alt]] for a fine step), showing the preview line with its length and angle as usual; [[Enter]] places the point there, and moving the mouse again hands control back to the pointer.
 
@@ -190,7 +190,7 @@ Drag the pin to move it; a click on the pin folds the card away.
 ### View and dimensions
 
 ::: Moving the view
-Pan with the middle mouse button, or with [[Shift]] or [[Ctrl]] plus the right mouse button, as in the 3D editor.
+Pan with the middle mouse button, or with [[Shift]] or [[Ctrl]] plus the right mouse button, as in the 3D editor. Dragging with the left button while holding [[Ctrl]] pans too.
 Without a middle mouse button, on a laptop's touchpad say, {{ui:camera.showScrollbars}} in the {{ui:camera.controls}} gives the sketch the same two scrollbars as the 3D editor: one along the bottom, one down the right edge.
 With nothing selected, [[Ctrl]] and the arrow keys slide it too: a tenth of the view a press, half with [[Shift]] as well; the sketch moves the way they point.
 [[Home]] fits the whole sketch in the view, [[F]] zooms to the selection (with nothing selected, to the whole sketch), and [[+]] and [[−]] zoom in and out, as in the 3D editor.
@@ -226,6 +226,8 @@ The angle counts counterclockwise from the right: 0° to the right, 90° up, 180
 Select a straight line and click {{ui:sketch.curveLine}} in the bar that appears: the side bows out into a curve, as in Tinkercad, and shows its two handles. Drag them to shape the curve; the further out a handle stands, the stronger the bend. Under the pointer a handle turns orange, and it also catches a click just beside it, so a template image underneath does not move by mistake. {{ui:sketch.straightenLine}} makes the side straight again. A point you select can be made round with {{ui:sketch.smooth}}: it gets handles of its own and the lines next to it become curves. With three or more points selected, {{ui:sketch.curveThroughPoints}} in the bar lays one flowing curve from the first of them to the last, through every point in between, the way the {{ui:sketch.smooth}} tool draws one; the lines beyond the two ends stay as they are. Other programs call this "Fit curve" or "Fit point spline". The two differ: {{ui:sketch.curveLine}} bends each selected side on its own and keeps the corners between them, for an arch on one side; {{ui:sketch.curveThroughPoints}} runs one curve through the points with no corners left, for smoothing a jagged traced edge. Click a handle and it lights up: the arrow keys then move it by one grid step, with [[Shift]] by a larger step, so you can set a curve precisely. {{ui:sketch.flipCurve}} puts the bow of a curved side on its other side, mirrored across the line between its ends, for when it bulges the wrong way. {{ui:sketch.splitHandles}} in the bar splits the handles of a selected curved point or of several selected points and lines at once in one undo step without changing the shape; sharp corners without handles and locked points are left untouched.
 
 A point shows its kind in its shape: a **circle** is a smooth point, a **square** is a point whose handles move on their own (split handles), a **diamond** is a corner without handles.
+
+With {{ui:sketch.select}}, [[Alt]] and a click on a point turns a corner into a smooth point and a smooth or split one back into a corner. Hold [[Alt]] as you grab a handle and the two handles split, so only that side moves. [[8]] splits the handles of the selected smooth points.
 
 Values can be typed too. A selected point shows {{ui:sketch.selectionX}} and {{ui:sketch.selectionY}} in the bar: where it lies, in mm from the sketch's origin, with Y counting up. Click a handle and the bar shows {{ui:sketch.handleX}} and {{ui:sketch.handleY}} instead: where the handle lies from its own point. On a smooth point the opposite handle turns along. Give the matching handle on the other side the same Y and the X with the opposite sign, and the curve comes out exactly mirrored; {{ui:sketch.mirror}} mirrors a whole half at once.
 
@@ -378,10 +380,10 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Ctrl]]+[[A]] | select every point and line |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |
-| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles |
+| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
 | [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |
-| [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}}; [[8]] splits the handles of the selected smooth points |
 | [[R]] | rotate the closed sketch by 45° |
 | [[Ctrl]]+[[L]] | lock or unlock the selected outline, or the template image |
 | [[N]] | place a note: the next click puts it on the sketch |

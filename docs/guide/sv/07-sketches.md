@@ -74,7 +74,7 @@ Börja eller sluta ett drag vid en öppen ände för att fortsätta den linjen, 
 > Draget håller sig inte till fästrutnätet, så att det följer din hand fritt. En punkt som du drar i efteråt fäster däremot mot rutnätet, om inte {{ui:inspector.snapGrid}} är avstängt.
 :::
 
-> Så länge ingen linje ritas väljer [[1]] till [[5]] ett ritverktyg och [[6]] till [[8]] slår på och av {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} och {{ui:sketch.bezierSplit}}; medan en linje ritas anger siffror dess längd (se nedan). När {{ui:sketch.select}} är aktivt och linjer eller punkter är markerade ändrar [[1]] till [[3]] dem i stället: [[1]] gör linjer raka och punkter till hörn, [[2]] gör linjer till kurvor och [[3]] gör punkter mjuka. När inget är markerat väljer de verktyg precis som förut.
+> Så länge ingen linje ritas väljer [[1]] till [[5]] ett ritverktyg och [[6]] till [[8]] slår på och av {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} och {{ui:sketch.bezierSplit}}; medan en linje ritas anger siffror dess längd (se nedan). När {{ui:sketch.select}} är aktivt och linjer eller punkter är markerade ändrar [[1]] till [[3]] dem i stället: [[1]] gör linjer raka och punkter till hörn, [[2]] gör linjer till kurvor och [[3]] gör punkter mjuka. [[8]] delar handtagen på de markerade mjuka punkterna. När inget är markerat väljer de verktyg precis som förut.
 
 > Medan en linje, kurva eller båge ritas flyttar piltangenterna nästa punkt ett rutnätssteg ([[Shift]] för ett större steg, [[Alt]] för ett fint steg), med förhandsvisning, längd och vinkel som vanligt; [[Enter]] placerar punkten där, och när du rör musen igen tar pekaren över.
 
@@ -190,7 +190,7 @@ Dra i nålen för att flytta den; ett klick på nålen fäller ihop kortet.
 ### Vy och mått
 
 ::: Flytta vyn
-Panorera med mittenknappen på musen, eller med [[Shift]] eller [[Ctrl]] plus höger musknapp, precis som i 3D-redigeraren.
+Panorera med mittenknappen på musen, eller med [[Shift]] eller [[Ctrl]] plus höger musknapp, precis som i 3D-redigeraren. Du kan också dra med vänster musknapp medan du håller ned [[Ctrl]].
 Utan mittenknapp, till exempel på en bärbar dators styrplatta, ger {{ui:camera.showScrollbars}} i {{ui:camera.controls}} skissen samma två rullningslister som i 3D-redigeraren: en längst ned och en längs högra kanten.
 När inget är markerat flyttar även [[Ctrl]] tillsammans med piltangenterna vyn: en tiondel av vyn per tryck, hälften med [[Shift]] också; skissen flyttar sig åt det håll pilarna pekar.
 [[Home]] anpassar hela skissen till vyn, [[F]] zoomar till markeringen (när inget är markerat, till hela skissen), och [[+]] och [[−]] zoomar in och ut, som i 3D-redigeraren.
@@ -226,6 +226,8 @@ Vinkeln räknas moturs från höger: 0° åt höger, 90° uppåt, 180° åt vän
 Markera en rak linje och klicka på {{ui:sketch.curveLine}} i listen som dyker upp: sidan böjer sig ut till en kurva, som i Tinkercad, och visar sina två handtag. Dra i dem för att forma kurvan; ju längre ut ett handtag står, desto starkare blir böjningen. Under pekaren blir ett handtag orange, och det fångar också ett klick strax bredvid så att en mallbild under inte flyttas av misstag. {{ui:sketch.straightenLine}} gör sidan rak igen. En punkt som du markerar kan göras rund med {{ui:sketch.smooth}}: den får egna handtag och linjerna intill blir kurvor. Med tre eller fler punkter markerade lägger {{ui:sketch.curveThroughPoints}} i listen en jämn kurva från den första punkten till den sista, genom varje punkt däremellan, på samma sätt som verktyget {{ui:sketch.smooth}} ritar en; linjerna utanför de två ändarna förblir som de är. I andra program kallas detta ”Fit curve” eller ”Fit point spline”. De två skiljer sig åt: {{ui:sketch.curveLine}} böjer varje markerad sida för sig och behåller hörnen mellan dem, för en båge på en sida; {{ui:sketch.curveThroughPoints}} drar en enda kurva genom punkterna utan några hörn kvar, för att jämna ut en taggig avritad kant. Klicka på ett handtag så tänds det: piltangenterna flyttar det sedan ett rutnätssteg i taget, med [[Shift]] ett större steg, så att du kan ställa in en kurva exakt. {{ui:sketch.flipCurve}} lägger bågen på en krökt sida på andra sidan om linjen mellan dess ändar, om den buktar åt fel håll. {{ui:sketch.splitHandles}} i raden delar handtagen på en vald kurvpunkt eller på flera valda punkter och linjer på en gång i ett ångrasteg utan att ändra formen; skarpa hörn utan handtag och låsta punkter lämnas orörda.
 
 En punkt visar sin sort med sin form: en **cirkel** är en mjuk punkt, en **kvadrat** är en punkt vars handtag rör sig var för sig (delade handtag), en **romb** är ett hörn utan handtag.
+
+Med {{ui:sketch.select}} gör [[Alt]] och ett klick på en punkt ett hörn till en mjuk punkt och en mjuk eller delad punkt till ett hörn igen. Håll [[Alt]] nedtryckt när du tar tag i ett handtag, så delas de två handtagen och bara den sidan rör sig. [[8]] delar handtagen på de markerade mjuka punkterna.
 
 Värden kan skrivas in också. En markerad punkt visar {{ui:sketch.selectionX}} och {{ui:sketch.selectionY}} i listen: var den ligger, i mm från skissens origo, med Y räknat uppåt. Klicka på ett handtag så visar listen i stället {{ui:sketch.handleX}} och {{ui:sketch.handleY}}: var handtaget ligger i förhållande till sin egen punkt. På en mjuk punkt vrider det motsatta handtaget med. Ge motsvarande handtag på andra sidan samma Y och X med omvänt tecken så blir kurvan exakt speglad; {{ui:sketch.mirror}} speglar en hel halva på en gång.
 
@@ -378,10 +380,10 @@ Trädet bredvid ett hus, en figur framför en rörig bakgrund – där ingen fä
 | [[Ctrl]]+[[A]] | markera alla punkter och linjer |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | medan du ritar: fäst linjen i steg om 15°; medan du drar: håll flytten längs en axel |
-| [[Alt]] | när du sätter eller drar en punkt: bara på rutnätet, utan att fästa mot hörn och mittpunkter |
+| [[Alt]] | när du sätter eller drar en punkt: bara på rutnätet, utan att fästa mot hörn och mittpunkter; med {{ui:sketch.select}}: klick på en punkt växlar mellan hörn och mjuk punkt, dra i ett handtag delar handtagen |
 | siffra, [[<]], [[Tab]], [[Enter]] | medan du ritar: skriv in och ange längd och vinkel för nästa linje |
 | [[1]] till [[5]] | medan du inte ritar: välj {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} och en markering gör [[1]]–[[3]] rak/hörn, kurva eller mjuk |
-| [[6]], [[7]], [[8]] | medan du inte ritar: slå på och av {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} och {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | medan du inte ritar: slå på och av {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} och {{ui:sketch.bezierSplit}}; [[8]] delar handtagen på de markerade mjuka punkterna |
 | [[R]] | vrid den slutna skissen 45° |
 | [[Ctrl]]+[[L]] | lås eller lås upp den markerade konturen eller mallbilden |
 | [[N]] | placera en anteckning: nästa klick sätter den i skissen |

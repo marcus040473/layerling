@@ -12,6 +12,7 @@ import { exportFilamentRows, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@
 import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, readDrawingPrintPaper, readDrawnBy, writeDesignDrawingInfo, writeDrawingPrintPaper, writeDrawnBy, type DesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, tPlural, type MessageKey } from "@/lib/i18n";
+import { parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ToolbarImportIcon } from "../icons";
 import { AttachmentsPanel } from "./AttachmentsPanel";
@@ -196,7 +197,7 @@ export function TopActionPanel({
     setSvgSizeKeep(size.keep);
   }, []);
   const storeSvgSize = (text: string, height: boolean, keep: boolean) => {
-    const value = Number(text.replace(",", "."));
+    const value = parseLengthInput(text);
     setImportSvgSize({ value: text.trim() && Number.isFinite(value) && value > 0 ? value : null, height, keep });
   };
   const [exportFormat, setExportFormat] = useState<ExportFormat>(() => readExportFormat());
@@ -799,7 +800,7 @@ export function TopActionPanel({
                     ) : (
                       <span className="export-color-number">{index + 1}</span>
                     )}
-                    <span className="export-color-swatch" style={{ background: color }} aria-hidden="true" />
+                    <span className="export-color-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
                     <span className="export-color-code">{color}</span>
                   </li>
                 ) : (

@@ -27,6 +27,8 @@ Jasad yang terkeluar melepasi tepi plat cetakan akan ditandakan. Satu mesej akan
 
 Amaran ini tidak menghalang anda daripada meneruskan kerja. Ia sekadar petunjuk supaya anda tidak hanya menyedari bahagian itu terlalu besar setelah membukanya dalam slicer. Bahagian yang terlalu besar selalunya boleh dibahagikan: potongkannya kepada dua dengan {{ui:editor.tool.split}} dan cetak kedua-dua belah secara berasingan.
 
+Butang {{ui:status.bedOverhangMove}} dalam mesej meletakkan semula badan yang terkeluar di tepi ke atas plat, di sekeliling semua yang lain; [[Ctrl+Z]] membatalkannya.
+
 Jika anda sengaja meletakkan bahagian di tepi plat, klik pangkah kecil pada mesej tersebut. Amaran itu akan hilang khusus untuk jasad-jasad berkenaan sahaja. Sebaik sahaja salah satu daripadanya muat semula dan anda mengalihkannya keluar kemudian, atau jasad lain terkeluar, mesej itu akan muncul kembali. Jasad tersembunyi tidak pernah dikira, jadi menyembunyikan bahagian yang diletakkan di tepi juga berkesan.
 
 ## Meletakkan bahagian pada arah yang betul
@@ -94,7 +96,7 @@ Perkara yang tidak dapat ditunjukkan oleh kertas ialah sisihan pencetak anda: pl
 
 ## Menyemak cetakan
 
-{{ui:editor.tool.printCheck}}, di sebelah {{ui:editor.tool.clearance}} dalam {{ui:editor.group.combine}}, memeriksa objek yang dipilih, atau semua objek yang kelihatan jika tiada apa-apa yang dipilih, dan memaparkan dalam satu tetingkap perkara yang boleh menyebabkan masalah semasa mencetak. Setiap satu daripada lima barisnya berwarna hijau jika tiada masalah ditemui, dan berwarna jingga beserta butiran masalah serta lokasinya jika ada:
+{{ui:editor.tool.printCheck}}, di sebelah {{ui:editor.tool.clearance}} dalam {{ui:editor.group.print}}, memeriksa objek yang dipilih, atau semua objek yang kelihatan jika tiada apa-apa yang dipilih, dan memaparkan dalam satu tetingkap perkara yang boleh menyebabkan masalah semasa mencetak. Setiap satu daripada lima barisnya berwarna hijau jika tiada masalah ditemui, dan berwarna jingga beserta butiran masalah serta lokasinya jika ada:
 
 - **{{ui:printCheck.thin.title}}**: bahagian yang lebih nipis daripada dua garisan muncung — 0.8 mm bagi muncung 0.4 mm. Slicer akan mengabaikan dinding sedemikian atau mencetaknya sebagai satu garisan yang lemah. Pilih muncung anda di bawah {{ui:printCheck.nozzle}} di bahagian atas tetingkap (0.2 hingga 0.8 dengan satu klik, atau nilai lain dalam medan input). Bahagian nipis akan diwarnakan merah dengan grid halus pada jasad, dan baris tersebut menyatakan bahagian yang paling nipis serta keluasan permukaan yang terlalu nipis. Kawasan lebih kecil daripada 1 mm² dan tepi tajam, seperti hujung baji, dikecualikan.
 - **{{ui:printCheck.floating.title}}**: jasad, atau bahagian berasingan daripadanya, yang tidak menyentuh plat mahupun bahagian lain (dalam julat 0.05 mm). Ia akan dicetak di udara. Bahagian yang terletak di atas bahagian lain yang berdiri di plat tidak menjadi masalah.

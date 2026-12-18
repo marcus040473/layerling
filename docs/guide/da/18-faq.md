@@ -130,6 +130,12 @@ Top drejer altid visningen, så pladens forside er nederst. Kiggede du før bagf
 
 Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
+### Mål eller håndtag dækker min lille del. Hvordan skjuler jeg dem?
+
+[[Q]] skjuler målene og [[Shift+Q]] håndtagene omkring markeringen; samme tast henter dem tilbage. Piletasterne og træk virker stadig, og holder du [[V]] nede, ses alt et øjeblik. Skal mere væk, for eksempel gitteret eller hjælpelinjerne, så brug {{ui:detail.title}} i visningslinjen.
+
+Mere: [Detaljeniveau](chapter:view-and-workplane#detaljeniveau)
+
 ## AI
 
 ### Hvad er den nemmeste måde at sætte en AI op på?
@@ -190,7 +196,7 @@ Mere: [Gemt historik](chapter:view-and-workplane#gemt-historik)
 
 ### Hvad gør jeg, når browserens lager er fuldt?
 
-Luk eller genindlæs ikke fanen: dine nyeste ændringer findes kun dér. Gem først en kopi ved at eksportere som .lyl. Skaf så plads: slet trin i historikvisningen, fjern designs, du ikke længere har brug for, eller sikkerhedskopiér dem og slet dem.
+Luk eller genindlæs ikke fanen: dine nyeste ændringer findes kun dér. Gem først en kopi ved at eksportere som .lyl. Den røde besked i editoren har knappen {{ui:notice.designNotSavedSaveCopy}} til det: den downloader designet, som det er nu, uden historik, og det virker også, når lageret er fuldt. Skaf så plads: slet trin i historikvisningen, fjern designs, du ikke længere har brug for, eller sikkerhedskopiér dem og slet dem.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -368,9 +374,15 @@ Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-hist
 
 ### Hvordan sætter jeg et hul midt i en trekant?
 
-{{ui:editor.tool.align}} centrerer efter rammen om en form. På en trekant er midten af den ramme ikke det punkt, der ligger lige langt fra alle tre hjørner, og det er dér, en aksel eller skrue skal sidde. For en {{ui:shape.polygon}} med tre lige lange sider: centrér hullet med {{ui:editor.tool.align}} fra venstre mod højre og forfra og bagud, og flyt det så {{ui:prop.length}} divideret med 6 mod den flade side, der løber langs {{ui:prop.width}}. Gør det, før du drejer trekanten. De tre sider er lige lange, når {{ui:prop.length}} er {{ui:prop.width}} gange 0,866: med en bredde på 30 mm giver det en længde på 25,98 mm, og hullet flyttes 4,33 mm.
+{{ui:editor.tool.align}} centrerer allerede en tresidet {{ui:shape.polygon}} på dens naturlige geometriske centrum — det punkt, der ligger lige langt fra alle tre hjørner, hvor en aksel eller skrue skal sidde. Centrér hullet med {{ui:editor.tool.align}} fra venstre mod højre og forfra og bagud, så sidder det lige i midten uden ekstra forskydning. De tre sider på en {{ui:shape.polygon}} er lige lange, når {{ui:prop.length}} er {{ui:prop.width}} gange 0,866: med en bredde på 30 mm giver det en længde på 25,98 mm.
 
 Mere: [Placering og justering af former](chapter:shapes#tilf-j-en-form)
+
+### Hvorfor er mine skitselinjer tynde og stiplede, og hvorfor kommer der ingen form ud af dem?
+
+{{ui:sketch.construction}} er slået til i gruppen {{ui:sketch.group.draw}}: nye linjer er så konstruktionslinjer. De tegnes tynde og stiplede og er aldrig en del af formen. Slå det fra med knappen eller med [[6]] (når der ikke tegnes en linje). En linje, du allerede har tegnet, bliver almindelig igen, når du klikker på den og vælger {{ui:sketch.makeSolid}}; ved flere linjer trækker du først en ramme om dem med {{ui:sketch.select}}. Luk derefter omridset, og klik på {{ui:sketch.finishSketch}}.
+
+Mere: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
 
 ### Hvor højt bliver et legeme fra en skitse, og hvordan ændrer jeg det?
 
@@ -420,6 +432,18 @@ Når man vikler, bages teksten til et net, så dens tekstindstillinger er væk, 
 
 Mere: [Vikle rundt om en cylinder](chapter:shapes#vikle-rundt-om-en-cylinder)
 
+### Jeg kan ikke finde en del længere. Hvor er den?
+
+Den ligger sandsynligvis langt ved siden af pladen. Åbn objektlisten ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klik på delen, og tryk på [[F]]: Visningen går hen til den, uanset hvor langt væk den er. For at få den tilbage på pladen skal du skrive 0 ved {{ui:prop.positionX}} og {{ui:prop.positionY}} under {{ui:inspector.position}} i dens indstillinger. Er øjet ved siden af navnet streget over, er delen kun skjult; et klik på øjet viser den igen.
+
+Mere: [Objektlisten](chapter:select-and-arrange#the-object-list)
+
+### Hvordan indtaster jeg en enhed eller procent i et målfelt?
+
+Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og omregner den til feltets enhed – også med tommebrøker (`1 5/8 in`), flere enheder (`1 ft 2 in`) og summer (`1 in + 3 mm`). En procentsats regnes af den nuværende værdi: `50%` halverer den, `110%` lægger en tiendedel til, og `(40+10)%` virker også. En sum med procenttegn som `10+10%` ignoreres, fordi den kan betyde 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
+
+Mere: [Former](chapter:shapes#formens-indstillinger)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?
@@ -446,7 +470,7 @@ Eksportér 3MF. Hvert legeme beholder sin farve, og et legeme, der er malet i fl
 To vilkårlige andre lægger du sammen under {{ui:export.colors.combine}}: vælg den farve, der forsvinder, og den, den bliver til. Så forsvinder også en farve, du har malet over næsten overalt, men hvis sidste små pletter stadig blev et filament for sig.
 Importerer du 3MF'en i et Bambu Studio-projekt, der allerede er åbent? Så beholder Bambu Studio projektets filamenter og maler de malede flader med filens numre: en pink, der er filament 2 i filen, kommer ind på projektets filament 2. Vælg derfor i eksportvinduet for hver farve nummeret på det filament, den ligger på i din printer. Designet husker numrene; et nummer, ingen farve har, bliver et ubrugt filament i filen, og {{ui:export.colors.renumber}} sætter farverne tilbage i deres rækkefølge.
 
-Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emner, så vælg alle dele, klik på {{ui:editor.tool.group}}, slå {{ui:inspector.multicolor}} til ([[Shift+M]]), og eksportér 3MF igen.
+Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emner, så vælg alle dele, klik på {{ui:editor.tool.group}}, slå {{ui:inspector.multicolor}} til ([[Shift+M]]), og eksportér 3MF igen. Ligger der flade farvelag oven på hinanden, så hold dem hellere som separate emner eller et bundt: i en gruppe kan farven i sliceren trænge ned i lagene nedenunder.
 
 Mere: [Mal i flere farver](chapter:shapes#mal-i-flere-farver)
 

@@ -130,6 +130,12 @@ Superior siempre gira la vista para que el frente de la placa quede abajo. Si an
 
 Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
 
+### Las cotas o los tiradores tapan mi pieza pequeña. ¿Cómo los oculto?
+
+[[Q]] oculta las medidas y [[Mayús+Q]] los tiradores alrededor de la selección; la misma tecla los devuelve. Las flechas y el arrastre siguen funcionando, y si mantienes [[V]] se ve todo un momento. Para quitar más cosas, como la cuadrícula o las líneas guía, usa {{ui:detail.title}} en la barra de vista.
+
+Más información: [Nivel de detalle](chapter:view-and-workplane#nivel-de-detalle)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?
@@ -190,7 +196,7 @@ Más información: [Historial guardado](chapter:view-and-workplane#historial-gua
 
 ### ¿Qué hago cuando el almacenamiento del navegador está lleno?
 
-No cierres ni recargues la pestaña: tus últimos cambios solo están ahí. Primero guarda una copia exportando como .lyl. Después haz sitio: elimina pasos en la vista del historial, quita los diseños que ya no necesites, o haz una copia de seguridad de ellos y elimínalos.
+No cierres ni recargues la pestaña: tus últimos cambios solo están ahí. Primero guarda una copia exportando como .lyl. El aviso rojo del editor tiene para ello el botón {{ui:notice.designNotSavedSaveCopy}}: descarga el diseño tal como está ahora, sin su historial, y funciona aunque el almacenamiento esté lleno. Después haz sitio: elimina pasos en la vista del historial, quita los diseños que ya no necesites, o haz una copia de seguridad de ellos y elimínalos.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -368,9 +374,15 @@ Más información: [Mirar atrás: la vista del historial](chapter:select-and-arr
 
 ### ¿Cómo pongo un agujero en el centro de un triángulo?
 
-{{ui:editor.tool.align}} centra según el marco que rodea una forma. En un triángulo, el centro de ese marco no es el punto que está a la misma distancia de las tres esquinas, que es donde va un eje o un tornillo. Para un {{ui:shape.polygon}} de tres lados iguales: centra el agujero con {{ui:editor.tool.align}} de izquierda a derecha y de delante atrás, y después muévelo {{ui:prop.length}} dividido entre 6 hacia el lado plano que va a lo largo de {{ui:prop.width}}. Hazlo antes de girar el triángulo. Los tres lados son iguales cuando {{ui:prop.length}} es {{ui:prop.width}} por 0,866: con 30 mm de ancho, la longitud es 25,98 mm y el agujero se mueve 4,33 mm.
+{{ui:editor.tool.align}} ya centra un {{ui:shape.polygon}} de tres lados en su centro geométrico natural, el punto que está a la misma distancia de las tres esquinas, donde va un eje o un tornillo. Centra el agujero con {{ui:editor.tool.align}} de izquierda a derecha y de delante atrás, y quedará justo en el centro sin necesidad de ningún desplazamiento adicional. Los tres lados de un {{ui:shape.polygon}} son iguales cuando {{ui:prop.length}} es {{ui:prop.width}} por 0,866: con 30 mm de ancho, la longitud es 25,98 mm.
 
 Más información: [Colocar y ajustar formas](chapter:shapes#anadir-una-forma)
+
+### ¿Por qué las líneas de mi boceto salen finas y discontinuas, y por qué no se crea ningún cuerpo?
+
+{{ui:sketch.construction}} está activado en el grupo {{ui:sketch.group.draw}}: las líneas nuevas son entonces líneas de construcción, que se dibujan finas y discontinuas y nunca forman parte del cuerpo. Desactívalo con su botón o con [[6]] (mientras no estés dibujando una línea). Una línea ya dibujada vuelve a ser normal si haces clic en ella y eliges {{ui:sketch.makeSolid}}; para varias líneas, rodéalas antes con un marco usando {{ui:sketch.select}}. Después cierra el contorno y haz clic en {{ui:sketch.finishSketch}}.
+
+Más información: [Líneas de construcción](chapter:sketches#lineas-de-construccion)
 
 ### ¿Qué altura tiene un cuerpo hecho a partir de un boceto y cómo la cambio?
 
@@ -420,6 +432,18 @@ Al envolver, el texto se convierte en una malla: sus ajustes de texto desaparece
 
 Más información: [Envolver alrededor de un cilindro](chapter:shapes#envolver-alrededor-de-un-cilindro)
 
+### Ya no encuentro una pieza. ¿Dónde está?
+
+Probablemente está muy lejos de la placa. Abre la lista de objetos ({{ui:editor.tool.showOutliner}} o [[Ctrl]]+[[Mayús]]+[[O]]), haz clic en la pieza y pulsa [[F]]: la vista va hasta ella, por lejos que esté. Para devolverla a la placa, escribe 0 en {{ui:prop.positionX}} y {{ui:prop.positionY}}, en {{ui:inspector.position}} dentro de sus ajustes. Si el ojo junto a su nombre está tachado, la pieza solo está oculta; un clic en el ojo la muestra de nuevo.
+
+Más información: [La lista de objetos](chapter:select-and-arrange#the-object-list)
+
+### ¿Cómo escribo una unidad o un porcentaje en un campo de medida?
+
+Cualquier campo de longitud acepta una unidad detrás del número (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) y la convierte a la unidad del campo, incluidas fracciones de pulgada (`1 5/8 in`), varias unidades (`1 ft 2 in`) y sumas (`1 in + 3 mm`). Un porcentaje se aplica al valor actual: `50%` lo reduce a la mitad, `110%` añade una décima parte y `(40+10)%` también funciona. Una suma con signo de porcentaje como `10+10%` se deja sin leer porque podría significar 10,1 u 11: escribe `110%` o `10*1.1`.
+
+Más información: [Formas](chapter:shapes#los-ajustes-de-la-forma)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?
@@ -446,7 +470,7 @@ Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios col
 Otros dos cualesquiera se unen en {{ui:export.colors.combine}}: elige el color que desaparece y el color en que se convierte. Así también desaparece un color que pintaste encima casi en todas partes y cuyos últimos restos seguían siendo un filamento propio.
 ¿Importas el 3MF en un proyecto de Bambu Studio que ya está abierto? Entonces Bambu Studio conserva los filamentos del proyecto y pinta las caras pintadas con los números del archivo: un rosa que es el filamento 2 en el archivo llega al filamento 2 del proyecto. Por eso, en la ventana de exportación elige para cada color el número del filamento en el que está en tu impresora. El diseño guarda estos números; un número que ningún color tiene se convierte en un filamento sin usar en el archivo, y {{ui:export.colors.renumber}} devuelve los colores a su orden.
 
-Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Mayús+M]]) y vuelve a exportar en 3MF.
+Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Mayús+M]]) y vuelve a exportar en 3MF. Si hay capas planas de color una encima de otra, es mejor dejarlas como cuerpos separados o un conjunto: en un grupo, el color puede traspasar en el laminador a las capas de abajo.
 
 Más información: [Pintar en varios colores](chapter:shapes#pintar-en-varios-colores)
 

@@ -130,6 +130,12 @@ Top sentiasa memutarkan paparan supaya bahagian hadapan plat berada di bahagian 
 
 Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
 
+### Ukuran atau pemegang menutup bahagian kecil saya. Bagaimana menyembunyikannya?
+
+[[Q]] menyembunyikan ukuran dan [[Shift+Q]] pemegang di sekeliling pilihan; kekunci yang sama memaparkannya semula. Kekunci anak panah dan seretan masih berfungsi, dan menahan [[V]] menunjukkan semuanya seketika. Untuk menyembunyikan lebih banyak, seperti grid atau garis panduan, gunakan {{ui:detail.title}} pada bar paparan.
+
+Lagi: [Tahap perincian](chapter:view-and-workplane#tahap-perincian)
+
 ## AI
 
 ### Apakah cara paling mudah untuk menyediakan AI?
@@ -190,7 +196,7 @@ Lagi: [Sejarah tersimpan](chapter:view-and-workplane#saved-history)
 
 ### Apa yang perlu saya lakukan apabila storan pelayar penuh?
 
-Jangan tutup atau muat semula tab: perubahan terbaharu anda hanya berada di situ. Simpan salinan dahulu dengan eksport sebagai .lyl. Kemudian buat ruang: padamkan langkah dalam paparan sejarah, buang reka bentuk yang tidak lagi diperlukan, atau buat sandaran dan padamkannya.
+Jangan tutup atau muat semula tab: perubahan terbaharu anda hanya berada di situ. Simpan salinan dahulu dengan eksport sebagai .lyl. Notis merah dalam editor mempunyai butang {{ui:notice.designNotSavedSaveCopy}} untuk ini: ia memuat turun reka bentuk seperti sekarang, tanpa sejarahnya, dan ia berfungsi walaupun storan penuh. Kemudian buat ruang: padamkan langkah dalam paparan sejarah, buang reka bentuk yang tidak lagi diperlukan, atau buat sandaran dan padamkannya.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
@@ -368,9 +374,15 @@ Lagi: [Melihat semula: paparan sejarah](chapter:select-and-arrange#looking-back-
 
 ### Bagaimanakah cara meletakkan lubang di tengah-tengah segi tiga?
 
-{{ui:editor.tool.align}} memusatkan mengikut kotak di sekeliling bentuk. Pada segi tiga, titik tengah kotak tersebut bukanlah titik yang sama jaraknya dari ketiga-tiga bucu, iaitu tempat aci atau skru sepatutnya berada. Bagi {{ui:shape.polygon}} dengan tiga sisi yang sama panjang, pusatkan lubang dengan {{ui:editor.tool.align}} dari kiri ke kanan dan hadapan ke belakang, kemudian gerakkannya sebanyak {{ui:prop.length}} dibahagi dengan 6 ke arah sisi rata yang selari dengan {{ui:prop.width}}. Lakukan ini sebelum anda memutar segi tiga itu. Ketiga-tiga sisi adalah sama panjang apabila {{ui:prop.length}} bersamaan {{ui:prop.width}} darab 0.866: dengan lebar 30 mm, panjangnya ialah 25.98 mm, dan lubang digerakkan sejauh 4.33 mm.
+{{ui:editor.tool.align}} sudah memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometri semula jadinya, iaitu titik yang sama jaraknya dari ketiga-tiga bucu tempat aci atau skru sepatutnya berada. Pusatkan lubang dengan {{ui:editor.tool.align}} dari kiri ke kanan dan hadapan ke belakang, dan ia akan duduk tepat di tengah tanpa perlu anjakan tambahan. Ketiga-tiga sisi {{ui:shape.polygon}} adalah sama panjang apabila {{ui:prop.length}} bersamaan {{ui:prop.width}} darab 0.866: dengan lebar 30 mm, panjangnya ialah 25.98 mm.
 
 Lagi: [Meletakkan dan melaraskan bentuk](chapter:shapes#adding-a-shape)
+
+### Mengapa garisan lakaran saya nipis dan putus-putus, dan mengapa tiada badan terhasil?
+
+{{ui:sketch.construction}} dihidupkan dalam kumpulan {{ui:sketch.group.draw}}: garisan baharu ialah garisan binaan, dilukis nipis dan putus-putus serta tidak pernah menjadi sebahagian daripada badan. Matikannya dengan butangnya atau dengan [[6]] (semasa tiada garisan sedang dilukis). Garisan yang sudah dilukis menjadi biasa apabila anda mengklik padanya dan memilih {{ui:sketch.makeSolid}}; untuk beberapa garisan, tarik bingkai mengelilinginya dahulu dengan {{ui:sketch.select}}. Kemudian tutup garis luar dan klik {{ui:sketch.finishSketch}}.
+
+Lagi: [Garisan binaan](chapter:sketches#construction-lines)
 
 ### Berapakah ketinggian badan daripada lakaran, dan bagaimanakah cara mengubahnya?
 
@@ -420,6 +432,18 @@ Membalut menjadikan teks sebagai jejaring: tetapan teksnya hilang dan ia tidak b
 
 Lagi: [Membalut mengelilingi silinder](chapter:shapes#membalut-mengelilingi-silinder)
 
+### Saya tidak jumpa satu bahagian lagi. Di mana ia?
+
+Mungkin ia berada jauh di luar plat. Buka senarai objek ({{ui:editor.tool.showOutliner}} atau [[Ctrl]]+[[Shift]]+[[O]]), klik bahagian itu dan tekan [[F]]: paparan pergi kepadanya, sejauh mana pun ia berada. Untuk membawanya kembali ke plat, taip 0 pada {{ui:prop.positionX}} dan {{ui:prop.positionY}} di bawah {{ui:inspector.position}} dalam tetapannya. Jika mata di sebelah namanya dipotong garis, bahagian itu hanya tersembunyi; klik pada mata untuk memaparkannya semula.
+
+Lagi: [Senarai objek](chapter:select-and-arrange#the-object-list)
+
+### Bagaimanakah cara menaip unit atau peratusan dalam medan saiz?
+
+Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau `"`, `ft` atau `'`, `stud`) dan menukarnya kepada unit medan — termasuk pecahan inci (`1 5/8 in`), beberapa unit (`1 ft 2 in`) dan hasil tambah (`1 in + 3 mm`). Peratusan dikenakan pada nilai semasa: `50%` membahagi dua, `110%` menambah sepersepuluh, dan `(40+10)%` juga berfungsi. Hasil tambah dengan tanda peratus seperti `10+10%` diabaikan kerana ia boleh bermaksud 10.1 atau 11 — taip `110%` atau `10*1.1` sebaliknya.
+
+Lagi: [Bentuk](chapter:shapes#tetapan-bentuk)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?
@@ -446,7 +470,7 @@ Eksport 3MF. Setiap badan mengekalkan warnanya, dan badan yang dicat dengan bebe
 Mana-mana dua warna lain boleh disatukan di bawah {{ui:export.colors.combine}}: pilih warna yang mahu diganti dan warna yang menjadi gantinya. Ini juga membersihkan warna yang hampir seluruhnya telah anda cat semula, yang beberapa titik terakhirnya masih menghasilkan filamen tersendiri.
 Mengimport 3MF ke dalam projek Bambu Studio yang sudah dibuka? Maka Bambu Studio mengekalkan filamen projek dan mewarna permukaan yang diwarnakan dengan nombor dalam fail: merah jambu yang menjadi filamen 2 dalam fail masuk pada filamen 2 projek. Jadi dalam tetingkap eksport, pilih bagi setiap warna nombor filamen tempat warna itu berada dalam pencetak anda. Reka bentuk menyimpan nombor ini; nombor yang tidak diambil oleh mana-mana warna menjadi filamen yang tidak digunakan dalam fail, dan {{ui:export.colors.renumber}} mengembalikan warna mengikut tertibnya.
 
-Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan berasingan, pilih semua bahagian, klik {{ui:editor.tool.group}}, hidupkan {{ui:inspector.multicolor}} ([[Shift+M]]) dan eksport 3MF semula.
+Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan berasingan, pilih semua bahagian, klik {{ui:editor.tool.group}}, hidupkan {{ui:inspector.multicolor}} ([[Shift+M]]) dan eksport 3MF semula. Jika lapisan warna rata bertindan, lebih baik kekalkannya sebagai badan berasingan atau berkas: pada kumpulan, warna boleh meresap ke lapisan di bawah dalam slicer.
 
 Lagi: [Mengecat dalam beberapa warna](chapter:shapes#painting-in-several-colours)
 

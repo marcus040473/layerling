@@ -44,6 +44,7 @@ Med snesevis af designs er én liste ikke nok. På startsiden laver {{ui:shared.
 - **Et billede til en mappe:** begynd navnet med en emoji, f.eks. `💡 Idéer`. Mappen viser så emojien stort i stedet for mappeikonet, og resten som navn. Da emojien er en del af navnet, følger den med overalt, hvor mappen kommer hen; omdøb mappen for at ændre eller fjerne den. Det gælder også mapperne på en server.
 - **Søg** ser i alle mapper, i navnene og i beskrivelserne: ord som `bordskåner, drikkevarer` i en beskrivelse virker som mærker, så „bordskåner“ finder designet. Et design der findes, viser hvilken mappe det ligger i, og et klik på det åbner mappen. X'et for enden af søgefeltet, eller [[Esc]] i feltet, tømmer det igen.
 - **Rækkefølgen** af kortene vælger du ved siden af søgningen: {{ui:dashboard.sortRecent}} sætter de design, du brugte senest, forrest, så et design du åbner rykker op; {{ui:dashboard.sortCreated}} beholder dem i den rækkefølge, du lavede dem i, de nyeste først, uanset hvor ofte du åbner dem; {{ui:dashboard.sortName}} sorterer dem alfabetisk. Browseren husker dit valg. Design på en server har ingen oprettelsesdato, så der går {{ui:dashboard.sortCreated}} efter den seneste ændring.
+- **{{ui:favorites.title}}:** Vælg {{ui:favorites.add}} i et designs menu (⋮) for at vise de design, du arbejder på, over mapperne på startsiden uden at flytte dem ud af deres mapper. Favoritter gemmes per browser og ikke på serveren.
 
 {{ui:dashboard.backupAll}} bevarer mapperne: designsene sidder i sikkerhedskopien i deres mapper, og at gendanne sikkerhedskopien lægger dem tilbage der. Denne browsers mapper er adskilt fra mapperne på en server. Kortenes forhåndsbilleder kommer også med i filen, så de er tilbage, så snart du gendanner.
 
@@ -119,6 +120,8 @@ Dækker vinduet noget, trækker du det i titellinjen hen til et andet sted; impo
 
 En 3MF indeholder også et lille kvadratisk billede af designet som forhåndsvisning, lavet af de former, der kommer med i filen (med én fil pr. plade: den plade). Kan billedet ikke laves, kommer filen uden.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Et hul du ikke har grupperet tages ud af hver form det når når du eksporterer, som visningen viser det. Så der er ingen grund til at gruppere før hver eksport. Med en markering tæller kun de valgte huller. Et hul kan ikke eksporteres alene; layerling gør opmærksom på det.
 
 STEP bærer kun eksakte CAD-former. Et importeret mesh gøres eksakt til filen, som {{ui:editor.tool.makeExact}} gør det (se "Gør et importeret mesh eksakt" nedenfor), så eksporten kan tage op til et minut; et mesh, der mest er fri form, som en figur, udelades, ligesom alt andet, der ikke kan skrives eksakt. Beskeden efter eksporten navngiver de former og siger hvorfor. Til printeren, brug STL eller 3MF, som bærer alt. En gruppe kommer i filen som ét legeme, hvor dens dele mødes, sådan som du ser den; med {{ui:inspector.multicolor}} slået til forbliver hver del et legeme for sig i sin farve.
@@ -149,8 +152,6 @@ Projektionen er baseret på Cadverix-3D-tegningsarbejdet af WC3D.
 
 ### Hvor meget filament kræver det?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 For STL, 3MF, OBJ og STEP viser feltet {{ui:export.estimateTitle}} volumen, vægt og længde af 1,75 mm filament for det der eksporteres. Det tæller som filen: kun synlige former, huller trukket fra, overlap kun én gang. Til højre vælger du filamentet - PLA, PETG, ABS, ASA, TPU eller PA (nylon) - og vægten følger dets densitet. Volumenet er formens eget. Vægt og filament er et groft estimat for et print med vægge og fyldning: du sætter {{ui:export.estimateInfillLabel}} (15% for at starte) og {{ui:export.estimateWallsLabel}} (2) under overskriften, og feltet siger hvad det talte og hvad den samme del ville veje som solid. Din slicers egne indstillinger bestemmer det rigtige tal, så tag det som vejledning: godt til at sammenligne designs og til om spolen rækker. Ved 100% fyldning tæller feltet delen som solid, det øvre bånd. Feltet regner sine tal ud når du trykker på {{ui:export.estimateCalculate}}, så eksportvinduet åbner med det samme, også for en fint sporet model.
 
 ### Send til en slicer
@@ -173,11 +174,11 @@ Med {{ui:editor.import}} eller [[Ctrl]]+[[I]] bringer du fremmede filer ind i de
 
   Lader du feltet stå tomt, kommer en tegning, der angiver sin sidestørrelse i millimeter, centimeter, tommer eller punkter (`width="14.9906mm"`, som eksporter fra CorelDRAW, Illustrator og Inkscape gør), ind i præcis den størrelse; en uden en sådan størrelse læses med én enhed som én millimeter.
 
-  To flueben under feltet (diskussion #2121): med {{ui:import.svgSizeAsHeight}} er tallet tegningens højde på dens side i stedet for dens bredde, og {{ui:import.svgSizeKeep}} lader tallet blive stående i feltet, så hver tegning derefter kommer ind i samme størrelse, også næste gang du åbner layerling.
+  To flueben under feltet: med {{ui:import.svgSizeAsHeight}} er tallet tegningens højde på dens side i stedet for dens bredde, og {{ui:import.svgSizeKeep}} lader tallet blive stående i feltet, så hver tegning derefter kommer ind i samme størrelse, også næste gang du åbner layerling.
   En PNG eller JPG med scanningsopløsning (en scanner skriver fx 300 dpi) kommer ind lige så bred, som den er på papir, når feltet er tomt; et billede uden opløsning eller med 72 eller 96 dpi kommer som hidtil ind 50 mm bredt.
 - **Fra Tinkercad:** En STL- eller OBJ-eksport fra Tinkercad kommer ind som geometri ligesom ethvert andet mesh; en OBJ beholder farverne. De rigtige former kommer med et gratis værktøj fra fællesskabet: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) af taylormadearmy, et bogmærke, der laver et Tinkercad-design i din browser om til en `.lyl`-fil, som du åbner her med {{ui:import.openProject}}. Du finder også linket direkte i importvinduet under {{ui:import.fromTinkercad}}. Det er ikke en del af layerling, vi har ikke testet det og påtager os intet ansvar for det; udvikleren har testet det på Windows med Chrome.
 
-Et design gemt med en **nyere layerling** kan indeholde ting din version ikke kender endnu, såsom en ny form, en ny indstilling eller egne fonte. Hvis layerling ikke kan åbne det af den grund, navngiver beskeden begge versioner. Hvis det åbner, siger meddelelsen at nyere ting kan se anderledes ud her. I begge tilfælde hjælper det at genindlæse siden: layerling.com serverer altid den nyeste version. Den installerede app henter den næste gang den starter; på din egen server installerer du opdateringen.
+Et design gemt med en **nyere layerling** kan indeholde ting din version ikke kender endnu, såsom en ny form, en ny indstilling eller egne fonte. Hvis layerling ikke kan åbne det af den grund, navngiver beskeden begge versioner. Hvis det åbner, advarer et vindue dig og bliver stående, til du lukker det: nyere ting kan mangle eller se anderledes ud, og når du gemmer med den ældre version, kan de gå tabt for altid, også i den oprindelige fil, hvis du overskriver den. I begge tilfælde hjælper det at genindlæse siden: layerling.com serverer altid den nyeste version. Den installerede app henter den næste gang den starter; på din egen server installerer du opdateringen.
 
 Skabelonbilleder tilføjes i skitsetilstand, se [Skitser](chapter:sketches).
 

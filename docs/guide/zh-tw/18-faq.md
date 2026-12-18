@@ -130,6 +130,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
 
+### 尺寸或控制點擋住了我的小零件，要怎麼隱藏？
+
+按 [[Q]] 隱藏尺寸，按 [[Shift+Q]] 隱藏選取項目周圍的控制點；再按一次即可恢復。此時方向鍵與拖曳仍可使用，按住 [[V]] 可暫時顯示全部內容。若要隱藏更多內容（例如格線或參考線），請使用檢視列中的{{ui:detail.title}}。
+
+更多：[細節等級](chapter:view-and-workplane#detail-level)
+
 ## AI
 
 ### 設定 AI 最簡單的方法是什麼？
@@ -190,7 +196,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 瀏覽器的儲存空間滿了怎麼辦？
 
-不要關閉或重新載入分頁：你最新的變更只存在那裡。先用匯出為 .lyl 的方式留一份副本。接著騰出空間：在歷史記錄檢視中刪除步驟、移除不再需要的設計，或先備份再刪除它們。
+不要關閉或重新載入分頁：你最新的變更只存在那裡。先用匯出為 .lyl 的方式留一份副本。編輯器中的紅色提示為此提供了按鈕 {{ui:notice.designNotSavedSaveCopy}}：它會下載設計目前的樣子，不含歷史記錄，即使儲存空間已滿也能使用。接著騰出空間：在歷史記錄檢視中刪除步驟、移除不再需要的設計，或先備份再刪除它們。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -368,9 +374,15 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 怎樣在三角形正中間開孔？
 
-{{ui:editor.tool.align}}是依照包住形狀的外框來置中的。對三角形來說，這個外框的中心並不是到三個角距離相等的點，而軸或螺絲正應該放在那一點。對於三邊相等的{{ui:shape.polygon}}：先用{{ui:editor.tool.align}}讓孔在左右和前後方向置中，再把孔朝沿{{ui:prop.width}}方向的那條平邊移動{{ui:prop.length}}除以 6 的距離。請在旋轉三角形之前完成。當{{ui:prop.length}}等於{{ui:prop.width}}乘以 0.866 時三邊相等：寬 30 mm 時長為 25.98 mm，孔移動 4.33 mm。
+{{ui:editor.tool.align}}已經會按三邊{{ui:shape.polygon}}自身的自然幾何中心（即到三個角距離相等、軸或螺絲正應該放置的那一點）來置中。只需用{{ui:editor.tool.align}}讓孔在左右和前後方向置中，孔就會正好落在正中間，無需額外移動。當{{ui:prop.length}}等於{{ui:prop.width}}乘以 0.866 時，{{ui:shape.polygon}}的三條邊相等：寬 30 mm 時長為 25.98 mm。
 
 更多：[放置與調整形狀](chapter:shapes#adding-a-shape)
+
+### 為什麼我的草圖線條又細又是虛線，而且產生不出實體？
+
+{{ui:sketch.group.draw}}群組中的{{ui:sketch.construction}}處於開啟狀態：此時新畫的線是構造線，以細虛線顯示，永遠不會成為實體的一部分。用它的按鈕或按 [[6]]（沒有正在畫線時）將其關閉。已經畫好的線，點一下並選擇{{ui:sketch.makeSolid}}即可變回一般線；多條線請先用{{ui:sketch.select}}框選。然後封閉輪廓，點選{{ui:sketch.finishSketch}}。
+
+更多：[構造線](chapter:sketches#construction-lines)
 
 ### 由草圖產生的實體有多高，要怎麼修改？
 
@@ -420,6 +432,18 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[包覆到圓柱](chapter:shapes#wrapping-around-a-cylinder)
 
+### 我找不到某個零件了，它在哪裡？
+
+它很可能在離平台很遠的地方。開啟物件清單（{{ui:editor.tool.showOutliner}} 或 [[Ctrl]]+[[Shift]]+[[O]]），點擊該零件並按 [[F]]：無論多遠，視圖都會移到它那裡。要把它移回平台，請在其設定的 {{ui:inspector.position}} 中將 {{ui:prop.positionX}} 和 {{ui:prop.positionY}} 填為 0。如果名稱旁的眼睛有斜線，表示該零件只是被隱藏了；點擊眼睛即可重新顯示。
+
+更多：[物件清單](chapter:select-and-arrange#the-object-list)
+
+### 如何在尺寸輸入欄中輸入單位或百分比？
+
+任何長度欄位都支援在數字後加上單位（`mm`、`cm`、`m`、`in` 或 `"`、`ft` 或 `'`、`stud`）並自動換算為該欄位的單位，也支援英吋分數（`1 5/8 in`）、多單位組合（`1 ft 2 in`）與加減算式（`1 in + 3 mm`）。百分比會套用在目前數值上：`50%` 減半、`110%` 增加十分之一，`(40+10)%` 也可以。像 `10+10%` 這樣含百分比符號的加法不會被套用，因為它可能代表 10.1 或 11——請改輸入 `110%` 或 `10*1.1`。
+
+更多：[形狀](chapter:shapes#the-shape-s-settings)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？
@@ -446,7 +470,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 任意另外兩種顏色可在 {{ui:export.colors.combine}} 下合併：選擇要去掉的顏色和它變成的顏色。這樣也能去掉一種幾乎處處都被塗蓋、最後一點殘留卻仍成為單獨線材的顏色。
 要把 3MF 匯入已經開啟的 Bambu Studio 專案嗎？這時 Bambu Studio 會保留專案的線材，並依檔案中的編號替上色的面上色：檔案中為線材 2 的粉紅色，會落在專案的線材 2 上。所以請在匯出視窗中為每種顏色選擇它在印表機中所在線材的編號。設計會記住這些編號；沒有顏色使用的編號在檔案中成為未使用的線材，{{ui:export.colors.renumber}} 會把顏色恢復為原本的順序。
 
-如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。
+如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。如果扁平的彩色層上下疊放，最好保持為獨立實體或綁定：群組後，切片軟體中的顏色可能滲到下面的層。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 

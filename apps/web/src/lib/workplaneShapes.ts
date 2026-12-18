@@ -17,6 +17,7 @@ import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
 import { shellOutwardGrowth } from "@/lib/shellLimits";
+import { sameTextPath } from "@/lib/textPath";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
@@ -110,6 +111,7 @@ function shapeWithParametricSourceNew(shape: WorkplaneShape): WorkplaneShape {
     narrowSide: source.narrowSide,
     narrowCurve: source.narrowCurve,
     narrowStart: source.narrowStart,
+    narrowBoth: source.narrowBoth,
   };
 }
 
@@ -268,7 +270,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -810,7 +812,14 @@ export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> 
   return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
+/**
+ * Bodies that came out of canonicalizeShape: going through again gives them back as they are, so that the bodies a step
+ * leaves alone stay the same objects and the view skips them. Nothing may be set on such a body afterwards, only on a copy.
+ */
+const canonicalShapes = new WeakSet<WorkplaneShape>();
+
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
+  if (canonicalShapes.has(unrepaired)) return unrepaired;
   const shape = repairClampedMeshBase(unrepaired);
   const next: WorkplaneShape = {
     ...shape,
@@ -926,6 +935,7 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (shape.edgeTreatmentHistory) {
     next.edgeTreatmentHistory = canonicalEdgeTreatmentHistory(shape.edgeTreatmentHistory);
   }
+  canonicalShapes.add(next);
   return next;
 }
 
@@ -1020,6 +1030,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.topRadius === b.topRadius &&
     a.curvedConeTop === b.curvedConeTop &&
     a.curvedConeBend === b.curvedConeBend &&
+    a.keyholeShank === b.keyholeShank &&
+    a.keyholeLip === b.keyholeLip &&
     a.headCrown === b.headCrown &&
     a.headJaw === b.headJaw &&
     a.headNeck === b.headNeck &&
@@ -1053,6 +1065,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.baseRadius === b.baseRadius &&
     a.topWidth === b.topWidth &&
     a.topDepth === b.topDepth &&
+    Boolean(a.pyramidCentred) === Boolean(b.pyramidCentred) &&
     a.taperTopWidth === b.taperTopWidth &&
     a.taperTopDepth === b.taperTopDepth &&
     a.taperBottomWidth === b.taperBottomWidth &&
@@ -1073,12 +1086,14 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.narrowSide === b.narrowSide &&
     a.narrowCurve === b.narrowCurve &&
     a.narrowStart === b.narrowStart &&
+    a.narrowBoth === b.narrowBoth &&
     a.teeth === b.teeth &&
     a.toothSize === b.toothSize &&
     a.toothWidth === b.toothWidth &&
     a.centerHoleSize === b.centerHoleSize &&
     a.boreForm === b.boreForm &&
     a.boreFlat === b.boreFlat &&
+    a.boreTeeth === b.boreTeeth &&
     a.boreClearance === b.boreClearance &&
     a.hirthSteepFlank === b.hirthSteepFlank &&
     a.hirthReverse === b.hirthReverse &&
@@ -1260,6 +1275,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityOpenLeft === b.gridfinityOpenLeft &&
     a.gridfinityOpenRight === b.gridfinityOpenRight &&
     a.gridfinityLipChamfer === b.gridfinityLipChamfer &&
+    a.gridfinityLipStoppers === b.gridfinityLipStoppers &&
     a.gridfinityWallThickness === b.gridfinityWallThickness &&
     a.gridfinityPaddingBack === b.gridfinityPaddingBack &&
     a.gridfinityPaddingFront === b.gridfinityPaddingFront &&
@@ -1316,6 +1332,11 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisSplitBed === b.skadisSplitBed &&
     a.skadisScrewSpacing === b.skadisScrewSpacing &&
     a.skadisScrewSize === b.skadisScrewSize &&
+    a.skadisDividersX === b.skadisDividersX &&
+    a.skadisDividersZ === b.skadisDividersZ &&
+    a.skadisDividerThickness === b.skadisDividerThickness &&
+    a.skadisDividerHeight === b.skadisDividerHeight &&
+    a.skadisDividerInsert === b.skadisDividerInsert &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
@@ -1514,6 +1535,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelShelf === b.gridfinityLabelShelf &&
     a.gridfinityLabelOwnText === b.gridfinityLabelOwnText &&
     a.textRadius === b.textRadius &&
+    sameTextPath(a.textPath, b.textPath) &&
     a.textSize === b.textSize &&
     a.textInward === b.textInward &&
     a.textFlipped === b.textFlipped &&

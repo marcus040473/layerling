@@ -52,6 +52,7 @@ export function SketchSettings({ workspace, snap, themePreference, onThemePrefer
     if (!open) return;
     const holdKeys = (event: KeyboardEvent) => {
       event.stopPropagation();
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key !== "Escape" || event.defaultPrevented) return;
       const target = event.target;
       if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;

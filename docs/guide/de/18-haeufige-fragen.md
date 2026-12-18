@@ -130,6 +130,12 @@ Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Ha
 
 Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
 
+### Maße oder Griffe verdecken mein kleines Teil. Wie blende ich sie aus?
+
+[[Q]] blendet die Maße aus und [[Umschalt+Q]] die Griffe um die Auswahl; dieselbe Taste holt sie zurück. Pfeiltasten und Ziehen gehen weiter, und wer [[V]] gedrückt hält, sieht kurz wieder alles. Soll mehr verschwinden, etwa das Raster oder die Hilfslinien, nimm {{ui:detail.title}} in der Ansichtsleiste.
+
+Mehr dazu: [Detailgrad](chapter:ansicht-und-arbeitsebene#detailgrad)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?
@@ -190,7 +196,7 @@ Mehr dazu: [Gespeicherter Verlauf](chapter:ansicht-und-arbeitsebene#gespeicherte
 
 ### Was tue ich, wenn der Speicher des Browsers voll ist?
 
-Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen nur dort. Sichere zuerst eine Kopie über den Export als .lyl. Dann schaffe Platz: Schritte in der Verlaufsansicht löschen, Entwürfe entfernen, die du nicht mehr brauchst, oder sie sichern und dann löschen.
+Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen nur dort. Sichere zuerst eine Kopie über den Export als .lyl. Die rote Meldung im Editor hat dafür den Knopf {{ui:notice.designNotSavedSaveCopy}}: Er lädt den Entwurf, wie er jetzt ist, ohne seinen Verlauf herunter, und das klappt auch, wenn der Speicher voll ist. Dann schaffe Platz: Schritte in der Verlaufsansicht löschen, Entwürfe entfernen, die du nicht mehr brauchst, oder sie sichern und dann löschen.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -368,9 +374,15 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen
 
 ### Wie setze ich ein Loch in die Mitte eines Dreiecks?
 
-{{ui:editor.tool.align}} richtet nach dem Rahmen um eine Form aus. Beim Dreieck ist die Mitte dieses Rahmens nicht der Punkt, der von allen drei Ecken gleich weit entfernt ist, und dort gehört eine Welle oder Schraube hin. Bei einem {{ui:shape.polygon}} mit drei gleich langen Seiten: Zentriere das Loch mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, und verschiebe es dann um {{ui:prop.length}} geteilt durch 6 zu der flachen Seite, die entlang der {{ui:prop.width}} läuft. Tu das, bevor du das Dreieck drehst. Alle drei Seiten sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ist das eine Länge von 25,98 mm, und das Loch wandert 4,33 mm.
+{{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} bereits auf seinen natürlichen geometrischen Mittelpunkt - also den Punkt, der von allen drei Ecken gleich weit entfernt ist und an den eine Welle oder Schraube gehört. Zentriere das Loch einfach mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, dann sitzt es ohne weitere Verschiebung genau in der Mitte. Alle drei Seiten eines {{ui:shape.polygon}} sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ergibt das eine Länge von 25,98 mm.
 
 Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
+
+### Warum sind meine Skizzenlinien dünn und gestrichelt, und warum entsteht daraus kein Körper?
+
+In der Gruppe {{ui:sketch.group.draw}} ist {{ui:sketch.construction}} eingeschaltet: Neue Linien sind dann Hilfslinien. Sie werden dünn und gestrichelt gezeichnet und gehören nie zum Körper. Schalte das mit dem Knopf oder mit [[6]] wieder aus (solange keine Linie gezeichnet wird). Eine schon gezeichnete Linie wird wieder normal, wenn du sie anklickst und {{ui:sketch.makeSolid}} wählst; für mehrere Linien ziehst du vorher mit {{ui:sketch.select}} einen Rahmen darum. Schließe dann den Umriss und klicke auf {{ui:sketch.finishSketch}}.
+
+Mehr dazu: [Hilfslinien](chapter:skizzen#hilfslinien)
 
 ### Wie hoch wird ein Körper aus einer Skizze, und wie ändere ich das?
 
@@ -420,6 +432,18 @@ Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach we
 
 Mehr dazu: [Um einen Zylinder wickeln](chapter:formen#um-einen-zylinder-wickeln)
 
+### Ich finde ein Teil nicht mehr. Wo ist es?
+
+Wahrscheinlich liegt es weit neben der Platte. Öffne die Objektliste ({{ui:editor.tool.showOutliner}} oder [[Strg]]+[[Umschalt]]+[[O]]), klicke das Teil an und drücke [[F]]: Die Ansicht springt zu ihm, egal wie weit es weg ist. Um es auf die Platte zurückzuholen, trage in seinen Eigenschaften unter {{ui:inspector.position}} bei {{ui:prop.positionX}} und {{ui:prop.positionY}} eine 0 ein. Ist das Auge neben dem Namen durchgestrichen, ist das Teil nur ausgeblendet; ein Klick auf das Auge zeigt es wieder.
+
+Mehr dazu: [Die Objektliste](chapter:auswaehlen-und-anordnen#die-objektliste)
+
+### Wie tippe ich eine Einheit oder Prozent in ein Maßfeld ein?
+
+Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` oder `"`, `ft` oder `'`, `stud`) und rechnet sie in die Einheit des Feldes um – auch mit Zollbrüchen (`1 5/8 in`), mehreren Einheiten (`1 ft 2 in`) und in Summen (`1 in + 3 mm`). Eine Prozentzahl gilt vom aktuellen Wert: `50%` halbiert ihn, `110%` schlägt ein Zehntel drauf, auch `(40+10)%` geht. Eine Summe mit Prozentzeichen wie `10+10%` bleibt ungelesen, weil sie 10,1 oder 11 meinen könnte – tippe stattdessen `110%` oder `10*1.1`.
+
+Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -446,7 +470,7 @@ Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehre
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 Importierst du die 3MF in ein Bambu-Studio-Projekt, das schon offen ist? Dann behält Bambu Studio die Filamente des Projekts und bemalt die bemalten Flächen mit den Nummern der Datei: Ein Pink, das in der Datei Filament 2 ist, kommt auf Filament 2 des Projekts an. Wähle deshalb im Exportfenster für jede Farbe die Nummer des Filaments, auf dem sie in deinem Drucker liegt. Der Entwurf behält diese Nummern; eine Nummer, die keine Farbe hat, wird in der Datei ein ungenutztes Filament, und {{ui:export.colors.renumber}} bringt die Farben wieder in ihre Reihenfolge.
 
-Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF.
+Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF. Liegen flache Farbschichten übereinander, lass sie besser getrennt oder als Bündel: Bei einer Gruppe kann die Farbe im Slicer in die Schichten darunter durchschlagen.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 

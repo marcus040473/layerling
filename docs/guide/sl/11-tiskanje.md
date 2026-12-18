@@ -27,6 +27,8 @@ Telo, ki sega čez rob tiskalne plošče, se označi. Zraven se pojavi sporočil
 
 Opozorilo ti ne preprečuje nadaljnjega dela. Je namig, da šele v rezalniku ne ugotoviš, da je del prevelik. Prevelik del je pogosto mogoče razdeliti: z {{ui:editor.tool.split}} ga razreži na dve polovici in ju natisni ločeno.
 
+Gumb {{ui:status.bedOverhangMove}} v sporočilu telesa, ki segajo čez rob, položi nazaj na ploščo, okoli vsega drugega; [[Ctrl+Z]] to razveljavi.
+
 Če dele namenoma odložiš ob plošči, klikni majhen križec v sporočilu. Opozorilo potem izgine prav za ta telesa. Ko eno od njih spet ustreza in ga pozneje premakneš ven ali ko kakšno drugo telo sega čez, se sporočilo vrne. Skrita telesa se nikoli ne štejejo, zato deluje tudi, če odložene dele skriješ.
 
 ## Pravilno položiti del
@@ -94,7 +96,7 @@ Papir ne pokaže odstopanj vašega 3D-tiskalnika: plastika se malo skrči, luknj
 
 ## Preverjanje tiska
 
-{{ui:editor.tool.printCheck}} ob {{ui:editor.tool.clearance}} v skupini {{ui:editor.group.combine}} pregleda izbrane predmete ali vse vidne, če ni nič izbrano, in v enem oknu pove, kaj bi šlo pri tiskanju narobe. Vsaka od petih vrstic je zelena, če ni našla ničesar, in oranžna s tem, kaj in kje, če je:
+{{ui:editor.tool.printCheck}} ob {{ui:editor.tool.clearance}} v skupini {{ui:editor.group.print}} pregleda izbrane predmete ali vse vidne, če ni nič izbrano, in v enem oknu pove, kaj bi šlo pri tiskanju narobe. Vsaka od petih vrstic je zelena, če ni našla ničesar, in oranžna s tem, kaj in kje, če je:
 
 - **{{ui:printCheck.thin.title}}**: mesta, tanjša od dveh linij šobe - 0,8 mm pri šobi 0,4 mm. Slicer tako steno izpusti ali jo natisne kot eno šibko linijo. Na vrhu okna pri {{ui:printCheck.nozzle}} izberite svojo šobo (0,2 do 0,8 z enim klikom, katero koli drugo v polju). Tanka mesta se na telesih pobarvajo rdeče s svetlo mrežo, vrstica pa navede najtanjše mesto in koliko površine je pretanke. Mesta pod 1 mm² in ostri robovi, na primer rob klina, se ne štejejo.
 - **{{ui:printCheck.floating.title}}**: telo ali ločen del telesa, ki se ne dotika ne plošče ne drugega dela (do 0,05 mm natančno). Tiskal bi se v zraku. Del, ki leži na stoječem delu, je v redu.

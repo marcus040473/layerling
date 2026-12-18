@@ -27,6 +27,8 @@ Un corps qui dépasse du bord de la plaque d'impression est marqué. Un message 
 
 L'avertissement ne vous empêche pas de travailler. C'est un indice pour que vous ne découvriez pas seulement dans la trancheuse que la pièce est trop grosse. Une pièce trop grande peut souvent être divisée : coupez-la en deux avec {{ui:editor.tool.split}} et imprimez les deux moitiés séparément.
 
+Le bouton {{ui:status.bedOverhangMove}} du message replace sur le plateau les corps qui dépassent sur le côté, autour de tout le reste ; [[Ctrl+Z]] annule.
+
 Si vous rangez exprès des pièces à côté du plateau, cliquez sur la petite croix du message. L'avertissement disparaît alors pour exactement ces corps. Dès que l'un d'eux tient de nouveau et que vous le sortez plus tard, ou qu'un autre corps dépasse, le message revient. Les corps masqués ne comptent jamais, donc masquer les pièces rangées fonctionne aussi.
 
 ## Poser correctement la pièce
@@ -94,7 +96,7 @@ Le papier ne montre pas les écarts de votre imprimante 3D : le plastique rétr�
 
 ## Vérifier l'impression
 
-{{ui:editor.tool.printCheck}}, à côté de {{ui:editor.tool.clearance}} dans {{ui:editor.group.combine}}, examine les objets sélectionnés, ou tous les objets visibles si rien n'est sélectionné, et dit dans une fenêtre ce qui raterait à l'impression. Chacune de ses cinq lignes est verte quand elle n'a rien trouvé, et orange avec quoi et où dans le cas contraire :
+{{ui:editor.tool.printCheck}}, à côté de {{ui:editor.tool.clearance}} dans {{ui:editor.group.print}}, examine les objets sélectionnés, ou tous les objets visibles si rien n'est sélectionné, et dit dans une fenêtre ce qui raterait à l'impression. Chacune de ses cinq lignes est verte quand elle n'a rien trouvé, et orange avec quoi et où dans le cas contraire :
 
 - **{{ui:printCheck.thin.title}}** : les endroits plus fins que deux lignes de la buse - 0,8 mm avec une buse de 0,4 mm. Le trancheur omet une telle paroi ou l'imprime en une seule ligne fragile. Choisissez votre buse sous {{ui:printCheck.nozzle}} en haut de la fenêtre (de 0,2 à 0,8 en un clic, toute autre dans le champ). Les endroits fins sont peints en rouge avec une grille claire sur les corps, et la ligne indique l'endroit le plus fin et la surface trop fine. Les endroits de moins de 1 mm² et les arêtes vives, comme celle d'un coin, sont ignorés.
 - **{{ui:printCheck.floating.title}}** : un corps, ou une pièce séparée d'un corps, qui ne touche ni le plateau ni une autre pièce (à 0,05 mm près). Il serait imprimé dans le vide. Une pièce posée sur une pièce qui tient debout ne pose pas de problème.

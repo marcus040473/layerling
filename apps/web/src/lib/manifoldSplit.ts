@@ -23,17 +23,24 @@ import {
   MIN_LIP_WIDTH,
   fromTongues,
   orderedPieces,
+  placeConnectorsAtSpots,
   placeConnectorsOnPiece,
   placeSplitDovetails,
+  placeTeethOnPiece,
+  closeSplitTongues,
+  teethClearanceShift,
   uprightTongueAngle,
   plugHeight,
   splitMagnetPocket,
   splitPlaneFrame,
   toSplitFrame,
   type SectionRing,
+  splitSpotsOnPlane,
+  spotsOnPiece,
   type SplitConnectorOptions,
   type SplitConnectorTally,
   type SplitPlaneFrame,
+  type SplitTeethPiece,
   type SplitTongue,
 } from "@/lib/splitConnectors";
 
@@ -242,6 +249,12 @@ export type SplitConnectorPlan = {
   swapped?: boolean;
   /** The lips instead (planSplitLips): each cut face's bore and how wide its ring is. */
   lips?: SplitLip[];
+  /** Interlocking teeth instead (planSplitTeeth): one row per piece of the cut face that has room. */
+  teeth?: SplitTeethPiece[];
+  /** All cut-face pieces when there are more than one, so each toothed piece's mask stays clear of the others. */
+  teethFaces?: ReadonlyArray<readonly SectionRing[]>;
+  /** Index of each `teeth` entry into `teethFaces` (parallel to `teeth`), so `applySplitTeeth` never subtracts a piece from its own territory. */
+  teethFaceIndices?: number[];
   tally: SplitConnectorTally;
 };
 
@@ -417,7 +430,8 @@ function halfWithinRoom(half: ManifoldSolid, normal: readonly [number, number, n
  * too thin for its hole: a hole, a little wall beside it and a skin below its floor must lie in the half. A plug's peg
  * stands out of its half and needs only the face. With `room` (a cut into several pieces) a half counts only as far as
  * its room reaches. With `dividers` (Split to fit, splitFit.ts) the face is parted where the crossing cuts will go, and
- * the connectors keep clear of them.
+ * the connectors keep clear of them. Spots set by hand (`options.spots`, Discussion #2695) put the connectors of the piece
+ * they lie on there, each still checked for room in its half; Split to fit leaves them aside, its planes are the plate's.
  */
 export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: ManifoldSolid, wholeNegative: ManifoldSolid, normal: readonly [number, number, number], position: number, options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom, dividers?: readonly SplitFitDivider[]): SplitConnectorPlan {
   const frame = splitPlaneFrame(normal);
@@ -427,8 +441,10 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   const oneSided = options.kind === "plugs" || options.kind === "dovetail" || options.kind === "lip";
   const positive = room ? halfWithinRoom(wholePositive, normal, position, oneSided ? room.above * 2 : room.above, 1, created) : wholePositive;
   const negative = room ? halfWithinRoom(wholeNegative, normal, position, room.below, -1, created) : wholeNegative;
-  if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, negative, frame, position, pieces, options, created, room);
+  const handSpots = dividers?.length ? [] : splitSpotsOnPlane(options.spots ?? [], frame, position, room);
+  if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, negative, frame, position, pieces, options, created, room, handSpots);
   if (options.kind === "lip") return planSplitLips(runtime, positive, frame, position, pieces, options, created);
+  if (options.kind === "teeth") return planSplitTeeth(runtime, positive, negative, frame, position, pieces, options, created);
   const magnets = options.kind === "magnets";
   const basePlacement = connectorPlacement(options);
   const toFrame = toSplitFrame(frame);
@@ -474,7 +490,27 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   // Piece by piece: where a connector does not fit its half, the next try spreads them over the spots that do, and the best
   // try is kept (Discussion #2609: two dowels side by side where both halves are thick, not one above the other with the
   // upper one in a thin place). A piece whose connectors all fit is not touched by what happens on another.
+  let spotsOnFace = 0;
+  let spotsWithoutRoom = 0;
   for (const rings of ordered) {
+    const own = spotsOnPiece(rings, handSpots);
+    if (own.length) {
+      // Set by hand: only where they were set, each kept where its half has room for it (Discussion #2695).
+      const asked = placeConnectorsAtSpots(rings, own, basePlacement);
+      spotsOnFace += own.length;
+      spotsWithoutRoom += own.length - asked.length;
+      if (!asked.length) continue;
+      if (!canReach) {
+        tooThin += asked.length;
+        continue;
+      }
+      const above = fits(framedPositive, true, asked);
+      const below = bothHalves ? fits(framedNegative, false, asked) : above.map(() => true);
+      const kept = asked.filter((_, index) => above[index] && below[index]);
+      points.push(...kept);
+      tooThin += asked.length - kept.length;
+      continue;
+    }
     let spots = placeConnectorsOnPiece(rings, basePlacement);
     if (!spots.length) {
       tooSmall += 1;
@@ -506,7 +542,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
     position,
     points,
     tongues: [],
-    tally: { placed: points.length, faces: ordered.length, tooSmall, tooThin },
+    tally: { placed: points.length, faces: ordered.length, tooSmall, tooThin, ...(options.spots?.length ? { spotsOnFace, spotsWithoutRoom } : {}) },
   };
 }
 
@@ -1145,8 +1181,12 @@ function tongueBox(runtime: ManifoldToplevel, tongue: SplitTongue, position: num
  * slice, for a groove as deep as set: the cut before may groove the same slice from its other end, up to that deep. With
  * `room.keepSides` (Split to fit) they never change.
  */
-function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom): SplitConnectorPlan {
-  const found = placeSplitDovetails(pieces, options, uprightTongueAngle(frame));
+function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom, spots: readonly FramePoint[] = []): SplitConnectorPlan {
+  const placed = placeSplitDovetails(pieces, options, uprightTongueAngle(frame), spots);
+  // A closed end cuts the tongues back here, in the plane's own frame, so the same end is closed whichever half gets the
+  // grooves (Discussion #2695); a tongue it leaves no stretch counts as one the face had no room for.
+  const closed = closeSplitTongues(placed.tongues, frame, options);
+  const found = { ...placed, tongues: closed, tooSmall: placed.tooSmall + placed.tongues.length - closed.length };
   const measures = { ...options, dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth };
   const half = dovetailTopWidth(measures) / 2 + options.clearance / Math.cos((options.dovetailAngle * Math.PI) / 180) + HOLE_SIDE_WALL;
   const height = dovetailGrooveDepth(measures) + CONNECTOR_FLOOR_SKIN;
@@ -1178,7 +1218,7 @@ function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, 
     tongues: plan.tongues,
     dovetail: { dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth, turned: found.turned, upright: found.upright },
     ...(plan.swapped ? { swapped: true } : {}),
-    tally: { placed: plan.tongues.length, faces: found.faces, tooSmall: found.tooSmall, tooThin: found.tongues.length - plan.tongues.length },
+    tally: { placed: plan.tongues.length, faces: found.faces, tooSmall: found.tooSmall, tooThin: found.tongues.length - plan.tongues.length, ...(options.spots?.length ? { spotsOnFace: placed.spotsOnFace ?? 0, spotsWithoutRoom: placed.spotsWithoutRoom ?? 0 } : {}) },
   };
 }
 
@@ -1230,9 +1270,13 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
   const box = framedPositive.boundingBox();
   const reach = Math.hypot(box.max[0] - box.min[0], box.max[1] - box.min[1]) / 2 + 1;
   const middle: FramePoint = [(box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2];
+  // A closed end's groove stops the end play past the tongue's end, so the edge of the face there stays whole (Discussion #2695).
+  const endPlay = connectorEndPlay(options.clearance);
   const grooves = unionOf(runtime, plan.tongues.map((tongue) => {
     const [along] = alongTongues(tongue.angle, middle);
-    return grooveSolid(runtime, tongue, along - reach, along + reach, plan.position, options, created);
+    const start = tongue.closed?.side === "start" ? tongue.closed.at - endPlay : along - reach;
+    const end = tongue.closed?.side === "end" ? tongue.closed.at + endPlay : along + reach;
+    return grooveSolid(runtime, tongue, start, end, plan.position, options, created);
   }), created);
   // Only the stretches of the half the tongues lie in: the groove's other pieces, in parts of the half they never reach, stay.
   const cut = framedPositive.intersect(grooves);
@@ -1274,7 +1318,12 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
  * would leave a loose piece there. Where no end goes on, the tongues stay as they were.
  */
 function tonguesGoingOn(runtime: ManifoldToplevel, plan: SplitConnectorPlan, framedPositive: ManifoldSolid, framedNegative: ManifoldSolid, tongues: ManifoldSolid, taken: ManifoldSolid, reach: number, options: SplitConnectorOptions, created: Disposable[]) {
-  const ends = plan.tongues.map((tongue) => tongue.segments.map((segment) => tongueEndsGoingOn(runtime, framedPositive, tongue, segment, plan.position, options, created)));
+  // A closed end is never carried on: it stops short of the face's edge on purpose (Discussion #2695).
+  const ends = plan.tongues.map((tongue) => tongue.segments.map((segment) => {
+    const goesOn = tongueEndsGoingOn(runtime, framedPositive, tongue, segment, plan.position, options, created);
+    const closedHere = (side: "start" | "end") => tongue.closed?.side === side && Math.abs(segment[side === "start" ? 0 : 1] - tongue.closed.at) < 1e-6;
+    return { start: goesOn.start && !closedHere("start"), end: goesOn.end && !closedHere("end") };
+  }));
   if (!ends.some((segments) => segments.some((end) => end.start || end.end))) return tongues;
   const far = 2 * reach;
   const carried = unionOf(runtime, plan.tongues.flatMap((tongue, index) => tongue.segments.map((segment, part) => {
@@ -1326,6 +1375,7 @@ export function applySplitConnectors(
     return { positive: made.negative, negative: made.positive, pins: null };
   }
   if (options.kind === "lip") return plan.lips?.length ? applySplitLips(runtime, positive, negative, plan, options, created, whole) : { positive, negative, pins: null };
+  if (options.kind === "teeth") return plan.teeth?.length ? applySplitTeeth(runtime, positive, negative, plan, created, whole) : { positive, negative, pins: null };
   if (!plan.points.length || options.kind === "none") return { positive, negative, pins: null };
   const toWorld = fromSplitFrame(plan.frame);
   const world = (solids: ManifoldSolid[]) => {
@@ -1421,4 +1471,309 @@ function dowelBreakawayBase(runtime: ManifoldToplevel, options: SplitConnectorOp
     return placed;
   });
   return unionOf(runtime, [cut, ...nubs], created);
+}
+
+/*
+ * Interlocking teeth (Discussion #2800): each qualifying piece of the cut face becomes an alternating row of triangle
+ * or square teeth along its long way, symmetric across the cut plane (+/- teethDepth / 2) and straight through the
+ * piece's thickness. Both halves are intersected with complementary wave half-spaces shifted inward by half the
+ * clearance per side, so mating flanks and tips keep an exact gap of `clearance` and both halves stay closed meshes.
+ */
+
+function planSplitTeeth(
+  runtime: ManifoldToplevel,
+  positive: ManifoldSolid,
+  negative: ManifoldSolid,
+  frame: SplitPlaneFrame,
+  position: number,
+  pieces: SectionRing[][],
+  options: SplitConnectorOptions,
+  created: Disposable[],
+): SplitConnectorPlan {
+  const ordered = orderedPieces(pieces);
+  const toFrame = toSplitFrame(frame);
+  const framedPositive = positive.transform(toFrame);
+  created.push(framedPositive);
+  const framedNegative = negative.transform(toFrame);
+  created.push(framedNegative);
+  const posReach = framedPositive.boundingBox().max[2] - position;
+  const negReach = position - framedNegative.boundingBox().min[2];
+  const sliceCache = new Map<string, CrossSectionSolid>();
+  const sliceAt = (side: "pos" | "neg", z: number) => {
+    const key = `${side}:${Math.round(z * 1000)}`;
+    const cached = sliceCache.get(key);
+    if (cached) return cached;
+    const slice = (side === "pos" ? framedPositive : framedNegative).slice(z);
+    created.push(slice);
+    sliceCache.set(key, slice);
+    return slice;
+  };
+  const teeth: SplitTeethPiece[] = [];
+  const teethFaceIndices: number[] = [];
+  let placed = 0;
+  let tooSmall = 0;
+  let tooThin = 0;
+  for (let faceIndex = 0; faceIndex < ordered.length; faceIndex += 1) {
+    const rings = ordered[faceIndex];
+    const piece = placeTeethOnPiece(rings, options);
+    if (!piece) {
+      tooSmall += 1;
+      continue;
+    }
+    const pitch = (piece.sMax - piece.sMin) / piece.count;
+    const dz = teethClearanceShift(pitch, piece.depth, piece.clearance, piece.shape);
+    const need = piece.depth / 2 + dz + CONNECTOR_FLOOR_SKIN;
+    if (posReach < need - 1e-3 || negReach < need - 1e-3) {
+      tooThin += 1;
+      continue;
+    }
+    const pieceSection = new runtime.CrossSection(piece.rings as [number, number][][], "EvenOdd");
+    created.push(pieceSection);
+    const above = pieceSection.intersect(sliceAt("pos", position + need));
+    created.push(above);
+    const below = pieceSection.intersect(sliceAt("neg", position - need));
+    created.push(below);
+    if (above.area() <= 1e-3 || below.area() <= 1e-3) {
+      tooThin += 1;
+      continue;
+    }
+    teeth.push(piece);
+    teethFaceIndices.push(faceIndex);
+    placed += piece.count;
+  }
+  return {
+    frame,
+    position,
+    points: [],
+    tongues: [],
+    teeth,
+    ...(ordered.length > 1 ? { teethFaces: ordered, teethFaceIndices } : {}),
+    tally: { placed, faces: ordered.length, tooSmall, tooThin },
+  };
+}
+
+/**
+ * A wave half-space solid in the plane's frame for one toothed piece: using the wave shifted for `side`, keeps
+ * everything above the wave when `keepAbove` is true, or everything below it when false.
+ */
+function teethHalfSpace(
+  runtime: ManifoldToplevel,
+  piece: SplitTeethPiece,
+  position: number,
+  side: "positive" | "negative",
+  keepAbove: boolean,
+  zBottom: number,
+  zTop: number,
+  marginS: number,
+  tStart: number,
+  tEnd: number,
+  created: Disposable[],
+) {
+  const { sMin, sMax, count, shape, depth, clearance } = piece;
+  const pitch = (sMax - sMin) / count;
+  const half = depth / 2;
+  const sLeft = sMin - marginS;
+  const sRight = sMax + marginS;
+  const wave: FramePoint[] = [];
+  if (shape === "triangle") {
+    const dz = teethClearanceShift(pitch, depth, clearance, "triangle");
+    const shift = side === "positive" ? dz : -dz;
+    wave.push([sLeft, position + shift], [sMin, position + shift]);
+    for (let index = 0; index < count; index += 1) {
+      wave.push([sMin + (index + 0.25) * pitch, position + half + shift]);
+      wave.push([sMin + (index + 0.75) * pitch, position - half + shift]);
+    }
+    wave.push([sMax, position + shift], [sRight, position + shift]);
+  } else {
+    const finger = pitch / 2;
+    const hc = clearance / 2;
+    const high = position + half + (side === "positive" ? hc : -hc);
+    const low = position - half + (side === "positive" ? hc : -hc);
+    wave.push([sLeft, high]);
+    for (let step = 1; step < count * 2; step += 1) {
+      const sEdge = sMin + step * finger;
+      const goingDown = step % 2 === 1;
+      // Positive's odd fingers shrink inward (+hc on left, -hc on right); negative's even fingers shrink inward (-hc on right, +hc on left).
+      const sAt = side === "positive"
+        ? (goingDown ? sEdge + hc : sEdge - hc)
+        : (goingDown ? sEdge - hc : sEdge + hc);
+      wave.push([sAt, goingDown ? high : low], [sAt, goingDown ? low : high]);
+    }
+    wave.push([sRight, low]);
+  }
+  // Counter-clockwise polygon in (s, z) so the extrusion has positive volume.
+  const polygon: FramePoint[] = keepAbove
+    ? [...wave, [sRight, zTop], [sLeft, zTop]]
+    : [[sLeft, zBottom], [sRight, zBottom], ...[...wave].reverse()];
+  const section = new runtime.CrossSection([polygon], "Positive");
+  created.push(section);
+  const extruded = runtime.Manifold.extrude(section, tEnd - tStart);
+  created.push(extruded);
+  // Map (x=s, y=z, z_extrude=tEnd-t) -> (u, v, z) with det = +1.
+  const [cos, sin] = fromTongues(piece.angle, 1, 0);
+  const placed = extruded.transform([
+    cos, sin, 0, 0,
+    0, 0, 1, 0,
+    sin, -cos, 0, 0,
+    -tEnd * sin, tEnd * cos, 0, 1,
+  ]);
+  created.push(placed);
+  return placed;
+}
+
+/** Drops any new disconnected positive-volume splinters left wholly inside the tooth band on a curved or thin edge. */
+function dropToothSplinters(
+  runtime: ManifoldToplevel,
+  half: ManifoldSolid,
+  original: ManifoldSolid,
+  side: "positive" | "negative",
+  position: number,
+  maxBand: number,
+  created: Disposable[],
+) {
+  const origComponents = original.decompose();
+  created.push(...origComponents);
+  const inBand = (component: ManifoldSolid) => {
+    const box = component.boundingBox();
+    return side === "positive" ? box.max[2] <= position + maxBand + 1e-3 : box.min[2] >= position - maxBand - 1e-3;
+  };
+  const origHasBandPiece = origComponents.some((component) => component.volume() > 0 && hasThickness(component) && inBand(component));
+  const components = half.decompose();
+  created.push(...components);
+  const kept = components.filter((component) => {
+    if (Math.abs(component.volume()) * 2 <= component.surfaceArea() * SLIVER_THICKNESS) return false;
+    if (!origHasBandPiece && component.volume() > 0 && inBand(component)) return false;
+    return true;
+  });
+  if (kept.length === components.length || kept.length === 0) return half;
+  const composed = runtime.Manifold.compose(kept);
+  created.push(composed);
+  return composed;
+}
+
+function applySplitTeeth(
+  runtime: ManifoldToplevel,
+  positive: ManifoldSolid,
+  negative: ManifoldSolid,
+  plan: SplitConnectorPlan,
+  created: Disposable[],
+  whole?: ManifoldSolid,
+) {
+  const teeth = plan.teeth ?? [];
+  if (!teeth.length) return { positive, negative, pins: null };
+  const toFrame = toSplitFrame(plan.frame);
+  const toWorld = fromSplitFrame(plan.frame);
+  const framedPositive = positive.transform(toFrame);
+  created.push(framedPositive);
+  const framedNegative = negative.transform(toFrame);
+  created.push(framedNegative);
+  const combined = whole ?? positive.add(negative);
+  if (combined !== whole) created.push(combined);
+  const framedWhole = combined.transform(toFrame);
+  created.push(framedWhole);
+  const box = framedWhole.boundingBox();
+  const reach = Math.hypot(box.max[0] - box.min[0], box.max[1] - box.min[1]) + 10;
+  const zBottom = box.min[2] - 10;
+  const zTop = box.max[2] + 10;
+  const maxBand = teeth.reduce((best, piece) => {
+    const pitch = (piece.sMax - piece.sMin) / piece.count;
+    return Math.max(best, piece.depth / 2 + teethClearanceShift(pitch, piece.depth, piece.clearance, piece.shape));
+  }, 0);
+
+  // Apply each piece's tooth wave only within its own territory inside the tooth band (grown by maxBand so up to 45°
+  // leaning walls stay inside), leaving overhanging flanges, side arms, and other cut-face pieces cleanly split on the
+  // flat plane.
+  const bandHalf = maxBand + 1;
+  const bandLow = plan.position - bandHalf;
+  const bandHigh = plan.position + bandHalf;
+  const allFaces = plan.teethFaces ?? teeth.map((piece) => piece.rings);
+  const faceSections = allFaces.map((rings) => {
+    const section = new runtime.CrossSection(rings as [number, number][][], "EvenOdd");
+    created.push(section);
+    return section;
+  });
+  const territories: CrossSectionSolid[] = [];
+  let claimed: CrossSectionSolid | null = null;
+  for (let pieceIndex = 0; pieceIndex < teeth.length; pieceIndex += 1) {
+    const piece = teeth[pieceIndex];
+    const ownSection = new runtime.CrossSection(piece.rings as [number, number][][], "EvenOdd");
+    created.push(ownSection);
+    const grown = ownSection.offset(maxBand, "Miter", LIP_MITER);
+    created.push(grown);
+    let territory = grown;
+    const ownFaceIndex = plan.teethFaceIndices ? plan.teethFaceIndices[pieceIndex] : pieceIndex;
+    const others = faceSections.filter((_, index) => index !== ownFaceIndex);
+    if (others.length) {
+      const otherUnion = others.length === 1 ? others[0] : runtime.CrossSection.union(others);
+      if (otherUnion !== others[0]) created.push(otherUnion);
+      const keepClear = otherUnion.offset(0.1, "Miter", LIP_MITER);
+      created.push(keepClear);
+      territory = territory.subtract(keepClear);
+      created.push(territory);
+    }
+    if (claimed) {
+      territory = territory.subtract(claimed);
+      created.push(territory);
+    }
+    territories.push(territory);
+    claimed = claimed ? claimed.add(territory) : territory;
+    if (claimed !== territory) created.push(claimed);
+  }
+
+  const boxSolid = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
+    const cube = runtime.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]);
+    created.push(cube);
+    const moved = cube.translate([x0, y0, z0]);
+    created.push(moved);
+    return moved;
+  };
+  const [bx0, by0] = [box.min[0] - 10, box.min[1] - 10];
+  const [bx1, by1] = [box.max[0] + 10, box.max[1] + 10];
+  const territoryBands = territories.map((section) => {
+    const extruded = runtime.Manifold.extrude(section, bandHigh - bandLow + 4);
+    created.push(extruded);
+    const moved = extruded.translate([0, 0, bandLow - 2]);
+    created.push(moved);
+    return moved;
+  });
+
+  // Start from the full flat half-space, carve each piece's tooth valleys inside its territory, and union its tooth
+  // peaks with a generous Z overlap into the flat half so no coplanar horizontal or vertical mask seams occur.
+  const buildSideMask = (side: "positive" | "negative") => {
+    const flatHalf = side === "positive"
+      ? boxSolid(bx0, by0, plan.position, bx1, by1, zTop)
+      : boxSolid(bx0, by0, zBottom, bx1, by1, plan.position);
+    const keepAbove = side === "positive";
+    const notches: ManifoldSolid[] = [];
+    const protrusions: ManifoldSolid[] = [];
+    teeth.forEach((piece, index) => {
+      const territoryBand = territoryBands[index];
+      const cutWave = teethHalfSpace(runtime, piece, plan.position, side, !keepAbove, bandLow - 1, bandHigh + 1, reach, piece.tMin - reach, piece.tMax + reach, created);
+      const notch = cutWave.intersect(territoryBand);
+      created.push(notch);
+      notches.push(notch);
+      const keepWave = teethHalfSpace(runtime, piece, plan.position, side, keepAbove, bandLow - 1, bandHigh + 1, reach, piece.tMin - reach, piece.tMax + reach, created);
+      const protrusion = keepWave.intersect(territoryBand);
+      created.push(protrusion);
+      protrusions.push(protrusion);
+    });
+    const carved = flatHalf.subtract(unionOf(runtime, notches, created));
+    created.push(carved);
+    const mask = carved.add(unionOf(runtime, protrusions, created));
+    created.push(mask);
+    return mask;
+  };
+
+  let posFramed = framedWhole.intersect(buildSideMask("positive"));
+  created.push(posFramed);
+  let negFramed = framedWhole.intersect(buildSideMask("negative"));
+  created.push(negFramed);
+
+  posFramed = dropToothSplinters(runtime, posFramed, framedPositive, "positive", plan.position, maxBand, created);
+  negFramed = dropToothSplinters(runtime, negFramed, framedNegative, "negative", plan.position, maxBand, created);
+  const cutPositive = posFramed.transform(toWorld);
+  created.push(cutPositive);
+  const cutNegative = negFramed.transform(toWorld);
+  created.push(cutNegative);
+  return { positive: cutPositive, negative: cutNegative, pins: null };
 }

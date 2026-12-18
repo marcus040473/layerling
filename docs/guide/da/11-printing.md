@@ -27,6 +27,8 @@ En form der stikker ud over kanten af printpladen markeres. En besked fortæller
 
 Advarslen stopper dig ikke fra at arbejde videre. Det er et tip så du ikke først opdager i sliceren at delen er for stor. En del der er for stor kan ofte deles: skær den over med {{ui:editor.tool.split}} og print begge halvdele hver for sig.
 
+Knappen {{ui:status.bedOverhangMove}} i beskeden lægger de emner, der rager ud over siden, tilbage på pladen, uden om alt det andet; [[Ctrl+Z]] fortryder.
+
 Har du med vilje parkeret dele ved siden af pladen, så klik på det lille kryds i beskeden. Advarslen forsvinder så for netop de former. Når en af dem igen passerer, og du flytter den ud senere, eller en anden form stikker ud, kommer beskeden tilbage. Skjulte former tæller aldrig med, så det virker også at skjule de parkerede dele.
 
 ## Læg delen rigtigt
@@ -94,7 +96,7 @@ Papiret viser ikke, hvordan din 3D-printer afviger: plasten krymper lidt, og hul
 
 ## Tjek printet
 
-{{ui:editor.tool.printCheck}} ved siden af {{ui:editor.tool.clearance}} under {{ui:editor.group.combine}} ser på de valgte objekter, eller på alle synlige, når intet er valgt, og fortæller i ét vindue, hvad der ville gå galt ved print. Hver af dets fem linjer er grøn, når den intet fandt, og orange med hvad og hvor, når den fandt noget:
+{{ui:editor.tool.printCheck}} ved siden af {{ui:editor.tool.clearance}} under {{ui:editor.group.print}} ser på de valgte objekter, eller på alle synlige, når intet er valgt, og fortæller i ét vindue, hvad der ville gå galt ved print. Hver af dets fem linjer er grøn, når den intet fandt, og orange med hvad og hvor, når den fandt noget:
 
 - **{{ui:printCheck.thin.title}}**: steder tyndere end to linjer fra dysen - 0,8 mm med en 0,4 mm dyse. Sliceren udelader sådan en væg eller printer den som én svag linje. Vælg din dyse under {{ui:printCheck.nozzle}} øverst i vinduet (0,2 til 0,8 med ét klik, enhver anden i feltet). De tynde steder males røde med et lyst gitter på legemerne, og linjen nævner det tyndeste sted og hvor meget overflade der er for tyndt. Steder under 1 mm² og skarpe kanter, som kanten på en kile, tælles ikke med.
 - **{{ui:printCheck.floating.title}}**: et legeme, eller en adskilt del af et, der hverken rører pladen eller en anden del (inden for 0,05 mm). Det ville blive printet i luften. En del, der hviler på en stående del, er i orden.

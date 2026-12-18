@@ -1,6 +1,7 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { blurActiveTextField } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { capturePointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
@@ -556,7 +557,7 @@ export function ObjectListPanel({
   const [dropTarget, setDropTarget] = useState<DropTarget | undefined>(undefined);
   const dropIntoId = dropTarget && "into" in dropTarget ? dropTarget.into : undefined;
   // The same as a ref, so a quick press and release still finds it before the next render; `fromGroup` for a group's part.
-  const draggedRef = useRef<{ id: string; fromGroup?: string; folder?: string } | null>(null);
+  const draggedRef = useRef<{ id: string; pointerId: number; fromGroup?: string; folder?: string } | null>(null);
   const listWrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const shownIdsRef = useRef(shownIds);
@@ -655,14 +656,14 @@ export function ObjectListPanel({
     if (e.button !== 0) return;
     e.stopPropagation();
     capturePointer(e.currentTarget, e.pointerId);
-    draggedRef.current = { id, fromGroup, folder };
+    draggedRef.current = { id, pointerId: e.pointerId, fromGroup, folder };
     setDraggedId(id);
     setDraggedFrom(fromGroup);
     setDropTarget(undefined);
   };
 
   const moveDrag = (e: PointerEvent<HTMLElement>) => {
-    if (!draggedRef.current) return;
+    if (!draggedRef.current || draggedRef.current.pointerId !== e.pointerId) return;
     const next = dropTargetAt(e.clientY, draggedRef.current);
     // The same place as before keeps the list as it is: no render on every move of the pointer.
     setDropTarget((previous) => (previous && sameDropTarget(previous, next) ? previous : next));
@@ -670,11 +671,12 @@ export function ObjectListPanel({
 
   const endDrag = (e: PointerEvent<HTMLElement>, drop: boolean) => {
     const dragged = draggedRef.current;
+    if (!dragged || dragged.pointerId !== e.pointerId) return;
     draggedRef.current = null;
     setDraggedId(null);
     setDraggedFrom(undefined);
     setDropTarget(undefined);
-    if (!dragged || !drop) return;
+    if (!drop) return;
     const target = dropTargetAt(e.clientY, dragged);
     const { id, fromGroup, folder } = dragged;
     if (folder !== undefined) {
@@ -821,6 +823,7 @@ export function ObjectListPanel({
               onPointerMove={moveDrag}
               onPointerUp={(e) => endDrag(e, true)}
               onPointerCancel={(e) => endDrag(e, false)}
+              onLostPointerCapture={(e) => endDrag(e, false)}
             >
               <GripVertical size={12} />
             </button>
@@ -881,7 +884,10 @@ export function ObjectListPanel({
         role="option"
         aria-selected={allSelected}
         onMouseDown={(e) => {
-          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) e.preventDefault();
+          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) {
+            blurActiveTextField(e.currentTarget);
+            e.preventDefault();
+          }
         }}
         onClick={(e) => {
           // The folder's row selects what it lists; Ctrl, Cmd, Shift or Select multiple adds them, or takes them out again.
@@ -903,6 +909,7 @@ export function ObjectListPanel({
               onPointerMove={moveDrag}
               onPointerUp={(e) => endDrag(e, true)}
               onPointerCancel={(e) => endDrag(e, false)}
+              onLostPointerCapture={(e) => endDrag(e, false)}
               onKeyDown={(e) => {
                 if (e.key.startsWith("Arrow")) {
                   e.stopPropagation();
@@ -1046,7 +1053,10 @@ export function ObjectListPanel({
         aria-selected={isSelected}
         onMouseDown={(e) => {
           // Shift- and Ctrl-click would otherwise highlight text across the rows.
-          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) e.preventDefault();
+          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) {
+            blurActiveTextField(e.currentTarget);
+            e.preventDefault();
+          }
         }}
         onClick={(e) => {
           // Not on to the folder's row around it, which would select the whole folder.
@@ -1067,6 +1077,7 @@ export function ObjectListPanel({
               onPointerMove={moveDrag}
               onPointerUp={(e) => endDrag(e, true)}
               onPointerCancel={(e) => endDrag(e, false)}
+              onLostPointerCapture={(e) => endDrag(e, false)}
               onKeyDown={(e) => handleKeyDown(shape.id, e)}
             >
               <GripVertical size={14} />

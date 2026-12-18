@@ -74,7 +74,7 @@ Mulakan atau tamatkan coretan pada hujung terbuka untuk menyambung garis itu, su
 > Coretan tidak mengikut grid jajar supaya ia mengikut tangan anda. Titik yang anda seret selepas itu akan menjajar kepadanya, melainkan {{ui:inspector.snapGrid}} dimatikan.
 :::
 
-> Selagi tiada garis sedang dilukis, [[1]] hingga [[5]] memilih alat lukisan dan [[6]] hingga [[8]] menghidupkan dan mematikan {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} serta {{ui:sketch.bezierSplit}}; semasa garis sedang dilukis, digit menaip panjangnya (lihat di bawah). Dengan {{ui:sketch.select}} dan garis atau titik dipilih, [[1]] hingga [[3]] menukarnya pula: [[1]] menjadikan garis lurus dan titik sebagai bucu, [[2]] menukar garis menjadi lengkung dan [[3]] menjadikan titik licin. Apabila tiada apa-apa dipilih, ia memilih alat seperti sebelumnya.
+> Selagi tiada garis sedang dilukis, [[1]] hingga [[5]] memilih alat lukisan dan [[6]] hingga [[8]] menghidupkan dan mematikan {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} serta {{ui:sketch.bezierSplit}}; semasa garis sedang dilukis, digit menaip panjangnya (lihat di bawah). Dengan {{ui:sketch.select}} dan garis atau titik dipilih, [[1]] hingga [[3]] menukarnya pula: [[1]] menjadikan garis lurus dan titik sebagai bucu, [[2]] menukar garis menjadi lengkung dan [[3]] menjadikan titik licin. [[8]] memisahkan pemegang titik licin yang dipilih. Apabila tiada apa-apa dipilih, ia memilih alat seperti sebelumnya.
 
 > Semasa garisan, lengkung atau lengkok sedang dilukis, kekunci anak panah menggerakkan titik seterusnya satu langkah grid ([[Shift]] untuk langkah lebih besar, [[Alt]] untuk langkah halus), dengan garis pratonton, panjang dan sudut seperti biasa; [[Enter]] meletakkan titik di situ, dan menggerakkan tetikus semula menyerahkan kawalan kembali kepada penuding.
 
@@ -190,7 +190,7 @@ Seret pin untuk mengalihkannya; klik pada pin melipat kad itu.
 ### Paparan dan dimensi
 
 ::: Menggerakkan paparan
-Sorot dengan butang tengah tetikus, atau dengan [[Shift]] atau [[Ctrl]] bersama butang kanan tetikus, seperti dalam editor 3D.
+Sorot dengan butang tengah tetikus, atau dengan [[Shift]] atau [[Ctrl]] bersama butang kanan tetikus, seperti dalam editor 3D. Menyeret dengan butang kiri sambil menahan [[Ctrl]] juga menyorot paparan.
 Tanpa butang tengah tetikus, misalnya pada pad sentuh komputer riba, {{ui:camera.showScrollbars}} dalam {{ui:camera.controls}} memberikan lakaran dua bar skrol yang sama seperti editor 3D: satu di sepanjang bahagian bawah, satu di tepi kanan.
 Apabila tiada apa-apa dipilih, [[Ctrl]] bersama kekunci anak panah turut menggesernya: sepersepuluh paparan setiap tekanan, separuh dengan [[Shift]] juga; lakaran bergerak ke arah yang ditunjukkan.
 [[Home]] memuatkan keseluruhan lakaran dalam paparan, [[F]] mengezum ke pilihan (jika tiada apa-apa dipilih, ke keseluruhan lakaran), dan [[+]] serta [[−]] mengezum masuk dan keluar, seperti dalam editor 3D.
@@ -226,6 +226,8 @@ Sudut mengira melawan arah jam dari kanan: 0° ke kanan, 90° ke atas, 180° ke 
 Pilih garis lurus dan klik {{ui:sketch.curveLine}} pada bar yang muncul: sisi itu melendut menjadi lengkung, seperti dalam Tinkercad, dan menunjukkan kedua-dua pemegangnya. Seret pemegang tersebut untuk membentuk lengkung; lebih jauh pemegang berada di luar, lebih kuat lengkungannya. Di bawah penunjuk, pemegang bertukar menjadi jingga, dan ia juga menangkap klik di sebelahnya sedikit, supaya gambar templat di bawahnya tidak bergerak secara tidak sengaja. {{ui:sketch.straightenLine}} meluruskan sisi itu semula. Titik yang anda pilih boleh dibulatkan dengan {{ui:sketch.smooth}}: ia mendapat pemegangnya sendiri dan garis di sebelahnya menjadi lengkung. Apabila tiga atau lebih titik dipilih, {{ui:sketch.curveThroughPoints}} pada bar membentangkan satu lengkung mengalir dari titik pertama hingga terakhir, melalui setiap titik di antaranya, seperti cara alat {{ui:sketch.smooth}} melukisnya; garis di luar kedua-dua hujung kekal sebagaimana adanya. Program lain memanggil ini "Fit curve" atau "Fit point spline". Kedua-duanya berbeza: {{ui:sketch.curveLine}} melengkungkan setiap sisi yang dipilih secara berasingan dan mengekalkan bucu di antaranya, untuk gerbang pada satu sisi; {{ui:sketch.curveThroughPoints}} menjalankan satu lengkung melalui titik-titik tanpa bucu yang tinggal, untuk melicinkan tepi tekapan yang bergerigi. Klik satu pemegang dan ia menyala: kekunci anak panah kemudian menggerakkannya sebanyak satu langkah grid, dengan [[Shift]] sebanyak langkah yang lebih besar, supaya anda boleh menetapkan lengkung dengan tepat. {{ui:sketch.flipCurve}} meletakkan lengkungan sisi melengkung di sebelah satu lagi garis antara kedua hujungnya, apabila ia melengkung ke arah yang salah. {{ui:sketch.splitHandles}} pada bar memisahkan pemegang bagi satu titik lengkung terpilih atau beberapa titik dan garisan terpilih serentak dalam satu langkah buat asal tanpa mengubah bentuk; bucu tajam tanpa pemegang dan titik terkunci dibiarkan seperti asal.
 
 Sebuah titik menunjukkan jenisnya melalui bentuknya: **bulatan** ialah titik licin, **segi empat sama** ialah titik yang pemegangnya bergerak sendiri-sendiri (pemegang terpisah), **berlian** ialah sudut tanpa pemegang.
+
+Dengan {{ui:sketch.select}}, [[Alt]] dan klik pada titik menukar sudut menjadi titik licin, dan titik licin atau dipisahkan kembali menjadi sudut. Tahan [[Alt]] semasa memegang pemegang: kedua-dua pemegang berpisah dan hanya sebelah itu bergerak. [[8]] memisahkan pemegang titik licin yang dipilih.
 
 Nilai boleh ditaip juga. Titik yang dipilih menunjukkan {{ui:sketch.selectionX}} dan {{ui:sketch.selectionY}} pada bar: kedudukannya dalam mm dari titik asal lakaran, dengan Y mengira ke atas. Klik satu pemegang dan bar menunjukkan {{ui:sketch.handleX}} dan {{ui:sketch.handleY}} pula: kedudukan pemegang dari titiknya sendiri. Pada titik licin, pemegang bertentangan ikut berpusing. Berikan pemegang padanan di sebelah satu lagi nilai Y yang sama dan nilai X dengan tanda bertentangan, dan lengkung terhasil terpantul dengan tepat; {{ui:sketch.mirror}} memantulkan seluruh separuh sekaligus.
 
@@ -378,10 +380,10 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | [[Ctrl]]+[[A]] | pilih semua titik dan garisan |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |
-| [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah |
+| [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang |
 | digit, [[<]], [[Tab]], [[Enter]] | semasa melukis: taip dan tetapkan panjang serta sudut garisan seterusnya |
 | [[1]] hingga [[5]] | semasa tidak melukis: pilih {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} atau {{ui:sketch.freehand}}; dengan {{ui:sketch.select}} dan pilihan aktif, [[1]]–[[3]] menjadikan lurus/bucu, lengkung atau licin |
-| [[6]], [[7]], [[8]] | semasa tidak melukis: togol {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} dan {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | semasa tidak melukis: togol {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} dan {{ui:sketch.bezierSplit}}; [[8]] memisahkan pemegang titik licin yang dipilih |
 | [[R]] | putar lakaran tertutup sebanyak 45° |
 | [[Ctrl]]+[[L]] | kunci atau buka kunci garis luar yang dipilih, atau imej templat |
 | [[N]] | letakkan nota: klik seterusnya meletakkannya pada lakaran |

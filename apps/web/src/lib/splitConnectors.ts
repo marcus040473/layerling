@@ -31,9 +31,12 @@ import { printerPlayStart } from "@/lib/printerPlay";
  * The tongues of a dovetail are laid out across the piece instead, see placeDovetailsOnPiece.
  */
 
-export type SplitConnectorKind = "none" | "dowels" | "plugs" | "lip" | "dovetail" | "magnets";
+export type SplitConnectorKind = "none" | "dowels" | "plugs" | "lip" | "dovetail" | "teeth" | "magnets";
 
-export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "dowels", "plugs", "lip", "dovetail", "magnets"];
+export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "dowels", "plugs", "lip", "dovetail", "teeth", "magnets"];
+
+/** Shape of interlocking teeth along the cut seam (Discussion #2800): sawtooth triangles or square finger joints. */
+export type SplitTeethShape = "triangle" | "square";
 
 /**
  * `count` connectors on each piece of the cut face (0: as many as its size suits), `diameter` of the pin or peg, each
@@ -43,13 +46,22 @@ export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "do
  * leans out from square to the face, and `dovetailTurn` how far the tongues are turned from the cut face's long way,
  * both in degrees; with `dovetailAutoTurn` the face chooses their way instead (placeSplitDovetails). `dovetailChamfers`
  * chamfers the tongue's ends and the groove's mouth so they find each other; without it they meet square and the joint
- * ends flush, as a dovetail in wood or one cut on a CNC router or plasma cutter would (Discussion #2258). `dowelBase` stands the loose dowels on a breakaway base (breakawayBase.ts), for a printer whose bed
+ * ends flush, as a dovetail in wood or one cut on a CNC router or plasma cutter would (Discussion #2258). `dovetailStop`
+ * closes one end of the tongues: the groove stops that far, in mm, short of the face's edge, so the joint cannot be seen
+ * from that side (a stopped dovetail, Discussion #2695); 0 leaves both ends open. `dovetailStopEnd` says which end
+ * (closeSplitTongues). `dowelBase` stands the loose dowels on a breakaway base (breakawayBase.ts), for a printer whose bed
  * moves. `dowelFilament` takes pieces of 1.75 mm filament as the dowels instead (Discussion #1986): the holes are made
  * for filament whatever `diameter` says, they keep less material round them so that a 3 mm plate has room for one, and
  * nothing is printed beside the halves. Magnets take `count`, `clearance` (round the magnet, per side) and their own size: `magnetDiameter` and
  * `magnetHeight` in mm, and `magnetWell` for the glue well below each pocket. A lip takes `depth`, how far its recess
  * goes into its half, `clearance`, and `lipWidth`, how thick the ring is, in mm (0: half of the thinnest wall).
+ * `spots` are places set by hand (Discussion #2695), world points on or near the plane: a piece of the cut face with a
+ * spot on it gets its dowels, plugs, magnets or dovetail tongues there instead of spread by `count` (placeConnectorsAtSpots,
+ * placeSplitDovetails); a piece without one keeps them spread. A lip has none.
  */
+/** Which end of a dovetail's tongues is closed: the one towards the plus or the minus side of the world axis they run most along. */
+export type DovetailStopEnd = "plus" | "minus";
+
 export type SplitConnectorOptions = {
   kind: SplitConnectorKind;
   count: number;
@@ -62,12 +74,18 @@ export type SplitConnectorOptions = {
   dovetailTurn: number;
   dovetailAutoTurn: boolean;
   dovetailChamfers: boolean;
+  dovetailStop: number;
+  dovetailStopEnd: DovetailStopEnd;
   dowelBase: boolean;
   dowelFilament: boolean;
   magnetDiameter: number;
   magnetHeight: number;
   magnetWell: boolean;
   lipWidth: number;
+  teethShape: SplitTeethShape;
+  teethDepth: number;
+  teethTurn: number;
+  spots: Vec3[];
 };
 
 export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
@@ -82,18 +100,33 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   dovetailTurn: 0,
   dovetailAutoTurn: true,
   dovetailChamfers: true,
+  dovetailStop: 0,
+  dovetailStopEnd: "plus",
   dowelBase: false,
   dowelFilament: false,
   magnetDiameter: MAGNET_POCKET_DEFAULTS.diameter,
   magnetHeight: MAGNET_POCKET_DEFAULTS.height,
   magnetWell: MAGNET_POCKET_DEFAULTS.well,
   lipWidth: 0,
+  teethShape: "triangle",
+  teethDepth: 4,
+  teethTurn: 0,
+  spots: [],
 };
 /** A lip thinner than this snaps off, and a wall left thinner than this beside its recess splits, in mm: two lines of a 0.4 mm nozzle. */
 export const MIN_LIP_WIDTH = 0.8;
 export const MAX_LIP_WIDTH = 10;
 /** The widest a lip gets when its width is left to the wall, in mm: a thick wall needs no thicker one. */
 export const MAX_AUTO_LIP_WIDTH = 3;
+/** Peak-to-valley tooth height for interlocking teeth, in mm (Discussion #2800). */
+export const MIN_TEETH_DEPTH = 1.5;
+export const MAX_TEETH_DEPTH = 20;
+/** Minimum printable width of a single tooth/finger after clearance, in mm (about three lines of a 0.4 mm nozzle). */
+export const MIN_TOOTH_WIDTH = 1.2;
+/** Minimum thickness across the cut face for interlocking teeth to be placed on a piece, in mm. */
+export const MIN_TEETH_THICKNESS = 1.2;
+/** Maximum tooth cycles chosen automatically when count is 0. */
+const MAX_AUTO_TEETH = 16;
 
 /**
  * How wide the lip of a cut face gets whose thinnest wall round the bore is `wall` mm, or null where none fits. Left to
@@ -111,6 +144,8 @@ export const MIN_CONNECTOR_DEPTH = 2;
 export const MAX_CONNECTOR_DEPTH = 30;
 /** On each piece of the cut face; 0 leaves it to the piece's size. */
 export const MAX_CONNECTOR_COUNT = 16;
+/** At most this many connector spots set by hand, all cuts together (Discussion #2695). */
+export const MAX_CONNECTOR_SPOTS = 32;
 export const MAX_CONNECTOR_CLEARANCE = 0.5;
 /**
  * How much material a connector keeps round it beyond its own diameter, in mm: about three lines of a 0.4 mm nozzle, as
@@ -155,14 +190,21 @@ export const MAX_DOVETAIL_WIDTH = 30;
 export const MIN_DOVETAIL_DEPTH = 1.5;
 export const MAX_DOVETAIL_DEPTH = 15;
 /**
- * Each flank's lean from square to the cut face, in degrees. Below 5 a tongue hardly holds; at 30 - the flaps angle
+ * Each flank's lean from square to the cut face, in degrees. At 0 the tongue is square, a tongue and groove that goes
+ * together straight across the cut (Discussion #2823) but does not lock; at 30 - the flaps angle
  * OrcaSlicer and PrusaSlicer start their dovetail cut with - its top is already well over half as wide again, and a
  * tongue printed upright leans out no further than a print manages without supports.
  */
-export const MIN_DOVETAIL_ANGLE = 5;
+export const MIN_DOVETAIL_ANGLE = 0;
 export const MAX_DOVETAIL_ANGLE = 30;
 /** The tongues' turn from the cut face's long way, either way, in degrees: 90 lies across it. */
 export const MAX_DOVETAIL_TURN = 90;
+/**
+ * The least and most a closed dovetail end stops short of the face's edge, in mm (Discussion #2695). Less than the
+ * least leaves too thin a wall over the groove's end to print or to hide it; 0 means open.
+ */
+export const MIN_DOVETAIL_STOP = 1.5;
+export const MAX_DOVETAIL_STOP = 50;
 /** The tongue's ends are chamfered so they find the groove, at most this much, in mm. */
 const MAX_DOVETAIL_CHAMFER = 0.8;
 /** Without a number given, a piece gets one tongue for every this many tongue widths across it, at least one and at most MAX_AUTO_DOVETAILS. */
@@ -224,6 +266,9 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   if (turn !== null) result.dovetailTurn = clamp(turn, -MAX_DOVETAIL_TURN, MAX_DOVETAIL_TURN);
   if (typeof value?.dovetailAutoTurn === "boolean") result.dovetailAutoTurn = value.dovetailAutoTurn;
   if (typeof value?.dovetailChamfers === "boolean") result.dovetailChamfers = value.dovetailChamfers;
+  const stop = finiteNumber(value?.dovetailStop);
+  if (stop !== null) result.dovetailStop = stop > 0 ? clamp(stop, MIN_DOVETAIL_STOP, MAX_DOVETAIL_STOP) : 0;
+  if (value?.dovetailStopEnd === "plus" || value?.dovetailStopEnd === "minus") result.dovetailStopEnd = value.dovetailStopEnd;
   if (typeof value?.dowelBase === "boolean") result.dowelBase = value.dowelBase;
   if (typeof value?.dowelFilament === "boolean") result.dowelFilament = value.dowelFilament;
   const magnetDiameter = finiteNumber(value?.magnetDiameter);
@@ -233,7 +278,36 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   if (typeof value?.magnetWell === "boolean") result.magnetWell = value.magnetWell;
   const lipWidth = finiteNumber(value?.lipWidth);
   if (lipWidth !== null) result.lipWidth = lipWidth <= 0 ? 0 : clamp(lipWidth, MIN_LIP_WIDTH, MAX_LIP_WIDTH);
+  const teethShape = typeof value?.teethShape === "string" ? value.teethShape.trim().toLowerCase() : "";
+  if (teethShape === "triangle" || teethShape === "square") result.teethShape = teethShape;
+  const teethDepth = finiteNumber(value?.teethDepth);
+  if (teethDepth !== null) result.teethDepth = clamp(teethDepth, MIN_TEETH_DEPTH, MAX_TEETH_DEPTH);
+  const teethTurn = finiteNumber(value?.teethTurn);
+  if (teethTurn !== null) result.teethTurn = clamp(teethTurn, -MAX_DOVETAIL_TURN, MAX_DOVETAIL_TURN);
+  if (Array.isArray(value?.spots)) result.spots = normalizeConnectorSpots(value.spots);
   return result;
+}
+
+/** The connectors that can be set by hand (Discussion #2695): a lip and interlocking teeth run along the whole cut. */
+export function connectorKindTakesSpots(kind: SplitConnectorKind) {
+  return kind === "dowels" || kind === "plugs" || kind === "dovetail" || kind === "magnets";
+}
+
+/**
+ * Connector spots set by hand (Discussion #2695): each a point of three finite numbers, given as [x, y, z] or as
+ * { x, y, z }, rounded to a thousandth of a millimetre; anything else is dropped, and only the first MAX_CONNECTOR_SPOTS
+ * are kept.
+ */
+export function normalizeConnectorSpots(value: readonly unknown[]): Vec3[] {
+  const spots: Vec3[] = [];
+  for (const entry of value) {
+    if (spots.length >= MAX_CONNECTOR_SPOTS) break;
+    const raw = Array.isArray(entry) ? entry : entry && typeof entry === "object" ? [(entry as Record<string, unknown>).x, (entry as Record<string, unknown>).y, (entry as Record<string, unknown>).z] : null;
+    if (!raw || raw.length !== 3) continue;
+    const point = raw.map((part) => (typeof part === "number" && Number.isFinite(part) ? round3(part) : null));
+    if (point.every((part): part is number => part !== null)) spots.push(point as Vec3);
+  }
+  return spots;
 }
 
 /**
@@ -759,6 +833,105 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
   return [];
 }
 
+/**
+ * The spots set by hand (Discussion #2695) that belong to the cut at `position`, in the plane's frame: each world point
+ * dropped square onto the plane. With `room` (a cut into several pieces, splitConnectorRoom) a spot belongs to the plane
+ * nearest it: only those from `room.below` under the plane to `room.above` over it, so each spot is used by one cut.
+ */
+export function splitSpotsOnPlane(spots: readonly (readonly [number, number, number])[], frame: SplitPlaneFrame, position: number, room?: { above: number; below: number }): Vec2[] {
+  const dot = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return spots
+    .filter((spot) => {
+      if (!room) return true;
+      const off = dot(spot, frame.n) - position;
+      return off >= -room.below - 1e-9 && off < room.above - 1e-9;
+    })
+    .map((spot): Vec2 => [round3(dot(spot, frame.u)), round3(dot(spot, frame.v))]);
+}
+
+/**
+ * The spots after a click at `point` on the plane (Discussion #2695): the spot the click lands on is taken away - within
+ * the connector's radius and a millimetre, at least 2 mm - and otherwise a spot is set there. Null when nothing changes:
+ * MAX_CONNECTOR_SPOTS are set already, or the point is no point. With `planes` the spots are measured where the view
+ * draws them, each on the plane nearest it (connectorSpotsOnPlanes): a spot set before the plane was moved is still taken
+ * away by a click on its cross (Antigravity round 1).
+ */
+export function toggleConnectorSpot(options: Pick<SplitConnectorOptions, "kind" | "spots" | "diameter" | "dovetailWidth" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance" | "dowelFilament">, point: readonly [number, number, number], planes: ReadonlyArray<{ normal: readonly [number, number, number]; position: number }> = []): Vec3[] | null {
+  if (!point.every(Number.isFinite)) return null;
+  const radius = options.kind === "dovetail" ? options.dovetailWidth / 2 : connectorFootprint(options) / 2;
+  const reach = Math.max(2, radius + 1);
+  let nearest = -1;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  const shown = planes.length ? connectorSpotsOnPlanes(options.spots, planes) : options.spots;
+  shown.forEach((spot, index) => {
+    const distance = Math.hypot(spot[0] - point[0], spot[1] - point[1], spot[2] - point[2]);
+    if (distance <= reach && distance < nearestDistance) {
+      nearest = index;
+      nearestDistance = distance;
+    }
+  });
+  if (nearest >= 0) return options.spots.filter((_, index) => index !== nearest);
+  if (options.spots.length >= MAX_CONNECTOR_SPOTS) return null;
+  return [...options.spots, point.map(round3) as Vec3];
+}
+
+/**
+ * Each spot dropped square onto the plane nearest it among `planes` (Discussion #2695), where the view marks it: a spot
+ * stays on its plane when the plane is moved along its normal, and a cut into several pieces shows each on its own plane.
+ */
+export function connectorSpotsOnPlanes(spots: readonly (readonly [number, number, number])[], planes: ReadonlyArray<{ normal: readonly [number, number, number]; position: number }>): Vec3[] {
+  if (!planes.length) return [];
+  return spots.map((spot): Vec3 => {
+    let off = Number.POSITIVE_INFINITY;
+    let normal: readonly number[] = planes[0].normal;
+    for (const plane of planes) {
+      const length = Math.hypot(...plane.normal) || 1;
+      const unit = plane.normal.map((value) => value / length);
+      const distance = spot[0] * unit[0] + spot[1] * unit[1] + spot[2] * unit[2] - plane.position;
+      if (Math.abs(distance) < Math.abs(off)) {
+        off = distance;
+        normal = unit;
+      }
+    }
+    return [spot[0] - off * normal[0], spot[1] - off * normal[1], spot[2] - off * normal[2]];
+  });
+}
+
+/** The spots that lie on this piece of the cut face, given by its outside and its holes: in its material, not in a hole. */
+export function spotsOnPiece(rings: readonly SectionRing[], spots: readonly Vec2[]): Vec2[] {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  return spots.filter(([x, y]) => insideRings(usable, x, y));
+}
+
+/**
+ * Where the connectors go on a piece of the cut face when their spots are set by hand (Discussion #2695): at each spot
+ * with room round it - its middle at least the connector's radius and a wall (or `edgeMargin`) from every edge, and the
+ * connector's diameter and a wall from the spot kept before - in the order the spots were set. A spot without that room
+ * is left out; it is not moved, so a connector never turns up anywhere but where it was asked for.
+ */
+export function placeConnectorsAtSpots(rings: readonly SectionRing[], spots: readonly Vec2[], options: Pick<ConnectorPlacement, "diameter" | "edgeMargin">): Vec2[] {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  if (!usable.length || !(options.diameter > 0)) return [];
+  const margin = options.edgeMargin !== undefined && options.edgeMargin > 0 ? options.edgeMargin : options.diameter / 2 + CONNECTOR_WALL;
+  const spacing = options.diameter + CONNECTOR_WALL;
+  const edges = new Float64Array(usable.reduce((sum, ring) => sum + ring.length, 0) * 4);
+  let offset = 0;
+  for (const ring of usable) {
+    ring.forEach(([x, y], index) => {
+      const [nextX, nextY] = ring[(index + 1) % ring.length];
+      edges.set([x, y, nextX, nextY], offset);
+      offset += 4;
+    });
+  }
+  const kept: Vec2[] = [];
+  for (const [x, y] of spots) {
+    if (!insideRings(usable, x, y) || edgeDistance(edges, x, y) < margin - 1e-9) continue;
+    if (kept.some((other) => squaredDistance({ x, y }, { x: other[0], y: other[1] }) < spacing * spacing - 1e-9)) continue;
+    kept.push([round3(x), round3(y)]);
+  }
+  return kept;
+}
+
 /** What a split's connectors came to: how many were made, on how many pieces of cut face, and why some got none. */
 export type SplitConnectorTally = {
   /** Connectors made, all pieces together. */
@@ -771,7 +944,23 @@ export type SplitConnectorTally = {
   tooThin: number;
   /** The shallowest lip depth actually used (mm), when at least one lip was made shallower than set. */
   lipDepth?: number;
+  /**
+   * Spots set by hand (Discussion #2695) that lay on a piece of this cut face, and of those the ones without room for a
+   * connector: too near the face's edge or the spot before. A spot on no piece is counted by none of the cuts and bodies,
+   * so the spots without a connector are worked out from all of them together (connectorSpotsWithout).
+   */
+  spotsOnFace?: number;
+  spotsWithoutRoom?: number;
 };
+
+/**
+ * How many of `spotCount` spots set by hand got no connector, other than for a half too thin there (that is `tooThin`):
+ * those on no piece of any cut face and those without room on theirs. 0 without spots.
+ */
+export function connectorSpotsWithout(tally: Pick<SplitConnectorTally, "spotsOnFace" | "spotsWithoutRoom">, spotCount: number) {
+  if (!(spotCount > 0)) return 0;
+  return Math.max(0, spotCount - (tally.spotsOnFace ?? 0)) + (tally.spotsWithoutRoom ?? 0);
+}
 
 export const NO_CONNECTORS: SplitConnectorTally = { placed: 0, faces: 0, tooSmall: 0, tooThin: 0 };
 
@@ -785,6 +974,7 @@ export function addConnectorTallies(a: SplitConnectorTally, b: SplitConnectorTal
     tooSmall: a.tooSmall + b.tooSmall,
     tooThin: a.tooThin + b.tooThin,
     ...(lipDepth !== undefined ? { lipDepth } : {}),
+    ...(a.spotsOnFace !== undefined || b.spotsOnFace !== undefined ? { spotsOnFace: (a.spotsOnFace ?? 0) + (b.spotsOnFace ?? 0), spotsWithoutRoom: (a.spotsWithoutRoom ?? 0) + (b.spotsWithoutRoom ?? 0) } : {}),
   };
 }
 
@@ -1035,25 +1225,32 @@ const longestStretch = (stretches: readonly Vec2[]) => stretches.reduce<Vec2>((b
  * to edge of the face, one for each time the line crosses the piece; and `hold`, the longest stretch where its whole margin
  * lies in the face, where the other half is probed for room for the groove.
  */
-export type SplitTongue = { angle: number; offset: number; segments: Vec2[]; hold: Vec2 };
+export type SplitTongue = { angle: number; offset: number; segments: Vec2[]; hold: Vec2; closed?: SplitTongueStop };
+
+/**
+ * A tongue's closed end (closeSplitTongues): at the `end` of its stretches (largest s) or at their `start`, where the
+ * tongue now ends, `at` along it. The groove stops the end play past it, so the rest of the face's edge stays whole.
+ */
+export type SplitTongueStop = { side: "start" | "end"; at: number };
 
 /**
  * Where the tongues of a dovetail go on one piece of the cut face, given by its outside and its holes in the plane's frame,
  * running `angle` degrees from u towards v: up to `count` (0: as many as its size suits), each with its margin from every
  * edge along a stretch at least its own width long - or, where no such stretch has room, MIN_DOVETAIL_HOLD long, as
  * through a thin plate - and twice the margin from the next. An empty list when the piece has no room for one; when fewer
- * than asked fit, they share the piece for that many.
+ * than asked fit, they share the piece for that many. With `spots` set by hand (Discussion #2695) a tongue runs through
+ * each spot instead, where it has its room there and keeps twice the margin from the one before; `count` is not read.
  */
-export function placeDovetailsOnPiece(rings: readonly SectionRing[], options: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number): SplitTongue[] {
+export function placeDovetailsOnPiece(rings: readonly SectionRing[], options: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number, spots?: readonly Vec2[]): SplitTongue[] {
   const usable = rings.filter((ring) => ring.length >= 3);
   if (!usable.length || !(options.dovetailWidth > 0)) return [];
-  const placed = dovetailsOnPiece(usable, options, angle, options.dovetailWidth);
+  const placed = dovetailsOnPiece(usable, options, angle, options.dovetailWidth, spots);
   if (placed.length || !(options.dovetailWidth > MIN_DOVETAIL_HOLD)) return placed;
-  return dovetailsOnPiece(usable, options, angle, MIN_DOVETAIL_HOLD);
+  return dovetailsOnPiece(usable, options, angle, MIN_DOVETAIL_HOLD, spots);
 }
 
 /** placeDovetailsOnPiece with the stretch each tongue needs at least, `holdLength` long, on rings with three corners or more. */
-function dovetailsOnPiece(usable: readonly SectionRing[], options: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number, holdLength: number): SplitTongue[] {
+function dovetailsOnPiece(usable: readonly SectionRing[], options: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number, holdLength: number, spots?: readonly Vec2[]): SplitTongue[] {
   const margin = dovetailEdgeMargin(options);
   const topHalf = dovetailTopWidth(options) / 2;
   const edgeCount = usable.reduce((sum, ring) => sum + ring.length, 0);
@@ -1113,6 +1310,18 @@ function dovetailsOnPiece(usable: readonly SectionRing[], options: Pick<SplitCon
   };
 
   const spacing = 2 * margin;
+  if (spots) {
+    // Set by hand: the line through each spot, in the order the spots were set, where it has room and keeps clear of the
+    // ones taken before (Discussion #2695).
+    const chosen: number[] = [];
+    for (const spot of spots) {
+      const t = alongTongues(angle, spot)[1];
+      if (!(t > minT + margin && t < maxT - margin) || !fits(t)) continue;
+      if (chosen.some((other) => Math.abs(other - t) < spacing - 1e-9)) continue;
+      chosen.push(t);
+    }
+    return chosen.map(tongueOn);
+  }
   const wanted = options.count > 0 ? Math.round(options.count) : autoDovetailCount(total / length, options.dovetailWidth);
   for (let count = Math.max(1, wanted); count >= 1; count -= 1) {
     // The highest line each tongue may take and still leave room for the ones after it, from the last back to the first
@@ -1209,46 +1418,88 @@ export function uprightTongueAngle(frame: SplitPlaneFrame): number | null {
  * the face, the tongues then run that way first, made smaller as far as needed (Discussion #2129): a tongue running up a
  * standing face prints as it is, one running across it stands out sideways and needs supports under it. Only when even
  * the smallest has no room upright are the ways above tried. `upright` in the answer says the tongues run up the face.
+ *
+ * `spots` are set by hand, in the plane's frame (Discussion #2695): a piece with a spot on it gets a tongue through each
+ * spot that has room (placeDovetailsOnPiece), a piece without one keeps its tongues spread. `spotsOnFace` in the answer
+ * counts the spots on a piece and `spotsWithoutRoom` those of them that got no tongue; between two tries that give the
+ * same pieces tongues, the one that leaves out fewer spots is taken.
  */
-export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]>, options: Pick<SplitConnectorOptions, "count" | "dovetailTurn" | "dovetailAutoTurn"> & DovetailMeasures, upright: number | null = null) {
+export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]>, options: Pick<SplitConnectorOptions, "count" | "dovetailTurn" | "dovetailAutoTurn"> & DovetailMeasures, upright: number | null = null, spots: readonly Vec2[] = []) {
   const ordered = orderedPieces(pieces);
   const longWay = cutFaceLongWay(ordered);
   const turns = options.dovetailAutoTurn ? [0, 90] : [options.dovetailTurn];
-  type Placed = { angle: number; tongues: SplitTongue[]; faces: number; tooSmall: number; dovetailWidth: number; dovetailDepth: number; turned: boolean; upright: boolean };
+  type Placed = { angle: number; tongues: SplitTongue[]; faces: number; tooSmall: number; dovetailWidth: number; dovetailDepth: number; turned: boolean; upright: boolean; spotsOnFace?: number; spotsWithoutRoom?: number };
   let best: Placed | null = null;
+  const own = ordered.map((rings) => spotsOnPiece(rings, spots));
+  const spotsOnFace = own.reduce((sum, list) => sum + list.length, 0);
+  /** Every piece's tongues running `angle` degrees, with `measures`: the tongues, the pieces that got none and the spots left out. */
+  const placeAll = (measures: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number) => {
+    const tongues: SplitTongue[] = [];
+    let tooSmall = 0;
+    let spotsWithoutRoom = 0;
+    ordered.forEach((rings, index) => {
+      const placed = placeDovetailsOnPiece(rings, measures, angle, own[index].length ? own[index] : undefined);
+      // A piece with spots on it says so through them ("Spots without a connector"), as with dowels.
+      if (!placed.length && !own[index].length) tooSmall += 1;
+      spotsWithoutRoom += own[index].length ? own[index].length - placed.length : 0;
+      tongues.push(...placed);
+    });
+    return { tongues, tooSmall, spots: spots.length ? { spotsOnFace, spotsWithoutRoom } : {} };
+  };
+  const better = (tried: Placed) => !best || tried.tooSmall < best.tooSmall || (tried.tooSmall === best.tooSmall && (tried.spotsWithoutRoom ?? 0) < (best.spotsWithoutRoom ?? 0));
   if (options.dovetailAutoTurn && upright !== null) {
     const angle = foldLineAngle(upright);
     for (const size of dovetailSizesToTry(options)) {
       const measures = { ...options, ...size };
-      const tongues: SplitTongue[] = [];
-      let tooSmall = 0;
-      for (const rings of ordered) {
-        const placed = placeDovetailsOnPiece(rings, measures, angle);
-        if (!placed.length) tooSmall += 1;
-        tongues.push(...placed);
-      }
-      const tried: Placed = { angle, tongues, faces: ordered.length, tooSmall, ...size, turned: false, upright: true };
-      if (tooSmall === 0) return tried;
-      if (!best || tooSmall < best.tooSmall) best = tried;
+      const all = placeAll(measures, angle);
+      const tried: Placed = { angle, tongues: all.tongues, faces: ordered.length, tooSmall: all.tooSmall, ...size, turned: false, upright: true, ...all.spots };
+      if (tried.tooSmall === 0 && !tried.spotsWithoutRoom) return tried;
+      if (better(tried)) best = tried;
     }
   }
   for (const size of dovetailSizesToTry(options)) {
     for (const turn of turns) {
       const measures = { ...options, ...size };
       const angle = foldLineAngle(longWay + turn);
-      const tongues: SplitTongue[] = [];
-      let tooSmall = 0;
-      for (const rings of ordered) {
-        const placed = placeDovetailsOnPiece(rings, measures, angle);
-        if (!placed.length) tooSmall += 1;
-        tongues.push(...placed);
-      }
-      const tried: Placed = { angle, tongues, faces: ordered.length, tooSmall, ...size, turned: options.dovetailAutoTurn && turn !== 0, upright: false };
-      if (tooSmall === 0) return tried;
-      if (!best || tooSmall < best.tooSmall) best = tried;
+      const all = placeAll(measures, angle);
+      const tried: Placed = { angle, tongues: all.tongues, faces: ordered.length, tooSmall: all.tooSmall, ...size, turned: options.dovetailAutoTurn && turn !== 0, upright: false, ...all.spots };
+      if (tried.tooSmall === 0 && !tried.spotsWithoutRoom) return tried;
+      if (better(tried)) best = tried;
     }
   }
   return best!;
+}
+
+/**
+ * The tongues with one end closed, a stopped dovetail (Discussion #2695): each tongue ends `dovetailStop` short of the
+ * face's edge on the end asked for, its stretches cut back to there, so its groove stops short of the edge as well and
+ * the joint cannot be seen from that side; the halves slide together from the open end. Which end is `dovetailStopEnd`
+ * of the world axis the tongues run most along - plus is the end towards larger x, y or z - so it stays the same for
+ * every cut and whichever half gets the grooves. A stretch left shorter than MIN_DOVETAIL_HOLD is dropped, and a tongue
+ * with none left is dropped with it. With `dovetailStop` 0 the tongues are returned as they are.
+ */
+export function closeSplitTongues(tongues: readonly SplitTongue[], frame: SplitPlaneFrame, options: Pick<SplitConnectorOptions, "dovetailStop" | "dovetailStopEnd">): SplitTongue[] {
+  if (!(options.dovetailStop > 0)) return [...tongues];
+  return tongues.flatMap((tongue) => {
+    if (!tongue.segments.length) return [];
+    const side = tongueStopSide(frame, tongue.angle, options.dovetailStopEnd);
+    const edge = side === "end" ? Math.max(...tongue.segments.map(([, end]) => end)) : Math.min(...tongue.segments.map(([start]) => start));
+    const at = round3(side === "end" ? edge - options.dovetailStop : edge + options.dovetailStop);
+    const cut = (stretch: Vec2): Vec2 => (side === "end" ? [stretch[0], Math.min(stretch[1], at)] : [Math.max(stretch[0], at), stretch[1]]);
+    const segments = tongue.segments.map(cut).filter(([start, end]) => end - start >= MIN_DOVETAIL_HOLD - 1e-9);
+    if (!segments.length) return [];
+    const [holdStart, holdEnd] = cut(tongue.hold);
+    const hold: Vec2 = holdEnd - holdStart >= MIN_DOVETAIL_HOLD - 1e-9 ? [holdStart, holdEnd] : longestStretch(segments);
+    return [{ ...tongue, segments, hold, closed: { side, at } }];
+  });
+}
+
+/** Which end of tongues running `angle` degrees in the frame lies towards the plus or minus side of the world axis they run most along. */
+export function tongueStopSide(frame: SplitPlaneFrame, angle: number, end: DovetailStopEnd): "start" | "end" {
+  const [a, b] = fromTongues(angle, 1, 0);
+  const way = [0, 1, 2].map((axis) => frame.u[axis] * a + frame.v[axis] * b);
+  const most = way.reduce((best, value, axis) => (Math.abs(value) > Math.abs(way[best]) + 1e-9 ? axis : best), 0);
+  return (way[most] >= 0) === (end === "plus") ? "end" : "start";
 }
 
 /**
@@ -1268,4 +1519,146 @@ export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue:
     top: corners(start, end, dovetailTopWidth(options) / 2),
     rise,
   }));
+}
+
+/*
+ * Interlocking teeth (Discussion #2800): the cut seam becomes an alternating row of teeth along the long way of each
+ * piece of the cut face (like a crocodile jaw for triangle teeth, or finger joints for square teeth), standing out
+ * perpendicular to the cut plane by half the tooth depth on each side (total engagement = `teethDepth`) and running
+ * straight through the piece's thickness across it, so halves printed flat need no supports. Each mating flank and tip
+ * is offset inward by half `clearance` on each half, leaving a perpendicular gap of `clearance` everywhere along the seam.
+ */
+
+export type SplitTeethPiece = {
+  /** Angle of the tooth row in the plane's frame, degrees from u towards v. */
+  angle: number;
+  /** Bounds along the tooth row (s) and across the thickness (t), in the rotated frame. */
+  sMin: number;
+  sMax: number;
+  tMin: number;
+  tMax: number;
+  /** Number of full tooth cycles (each cycle has one tooth per half). */
+  count: number;
+  shape: SplitTeethShape;
+  depth: number;
+  clearance: number;
+  rings: SectionRing[];
+};
+
+/** The 3D ribbon of a piece's interlocking teeth for the viewport preview: wave polylines along the front and back edges. */
+export type SplitTeethRibbon = { front: Vec3[]; back: Vec3[] };
+
+/**
+ * Normal-to-cut-plane z-shift per half for a given perpendicular flank clearance: half `clearance` for square teeth
+ * (at their flat tips/floors), or `(clearance / 2) * sqrt(1 + slope^2)` for triangle teeth so the perpendicular gap
+ * between every pair of sloped flanks equals `clearance`.
+ */
+export function teethClearanceShift(pitch: number, depth: number, clearance: number, shape: SplitTeethShape) {
+  if (!(clearance > 0)) return 0;
+  if (shape === "square") return clearance / 2;
+  const slope = pitch > 1e-9 ? (2 * depth) / pitch : 0;
+  return (clearance / 2) * Math.hypot(1, slope);
+}
+
+/**
+ * Smallest tooth pitch (one full cycle = two alternating teeth) that leaves printable teeth and enough engagement after
+ * clearance, in mm.
+ */
+export function minTeethPitch(depth: number, clearance: number, shape: SplitTeethShape) {
+  const base = 2 * (MIN_TOOTH_WIDTH + clearance);
+  if (shape === "square") return base;
+  // Keep triangle flank angle reasonable (~43°+ tip) and ensure clearance shift does not eat more than 60% of half-depth.
+  let pitch = Math.max(base, depth * 0.8);
+  if (clearance > 0) {
+    const maxDz = (depth / 2) * 0.6;
+    if (clearance / 2 >= maxDz) return Number.POSITIVE_INFINITY;
+    const maxSlope = Math.sqrt((maxDz / (clearance / 2)) ** 2 - 1);
+    if (maxSlope > 1e-9) pitch = Math.max(pitch, (2 * depth) / maxSlope);
+  }
+  return pitch;
+}
+
+/**
+ * Lays out interlocking teeth along one piece of the cut face, running along its long way turned by `teethTurn`.
+ * Returns null when the piece is too narrow or too short for even one tooth cycle.
+ */
+export function placeTeethOnPiece(
+  rings: readonly SectionRing[],
+  options: Pick<SplitConnectorOptions, "count" | "clearance" | "teethShape" | "teethDepth" | "teethTurn">,
+): SplitTeethPiece | null {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  if (!usable.length || !(options.teethDepth > 0)) return null;
+  const angle = foldLineAngle(cutFaceLongWay([usable]) + options.teethTurn);
+  let sMin = Number.POSITIVE_INFINITY;
+  let sMax = Number.NEGATIVE_INFINITY;
+  let tMin = Number.POSITIVE_INFINITY;
+  let tMax = Number.NEGATIVE_INFINITY;
+  for (const ring of usable) {
+    for (const point of ring) {
+      const [s, t] = alongTongues(angle, point);
+      if (s < sMin) sMin = s;
+      if (s > sMax) sMax = s;
+      if (t < tMin) tMin = t;
+      if (t > tMax) tMax = t;
+    }
+  }
+  const length = sMax - sMin;
+  const width = tMax - tMin;
+  if (!(width >= MIN_TEETH_THICKNESS - 1e-6)) return null;
+  const minPitch = minTeethPitch(options.teethDepth, options.clearance, options.teethShape);
+  if (!Number.isFinite(minPitch) || !(length >= minPitch - 1e-6)) return null;
+  const maxCount = Math.max(1, Math.floor((length + 1e-6) / minPitch));
+  let count: number;
+  if (options.count > 0) {
+    count = Math.min(Math.round(options.count), maxCount);
+  } else {
+    const targetPitch = Math.max(minPitch, (options.teethShape === "triangle" ? 2 : 2.5) * options.teethDepth);
+    count = Math.round(clamp(length / targetPitch, 1, Math.min(maxCount, MAX_AUTO_TEETH)));
+  }
+  if (count < 1) return null;
+  return {
+    angle,
+    sMin: round3(sMin),
+    sMax: round3(sMax),
+    tMin: round3(tMin),
+    tMax: round3(tMax),
+    count,
+    shape: options.teethShape,
+    depth: options.teethDepth,
+    clearance: options.clearance,
+    rings: usable,
+  };
+}
+
+/** Nominal 2D (s, z) dividing wave points for a toothed piece, centered at z = 0 with peak-to-valley = depth. */
+export function teethWavePoints(piece: Pick<SplitTeethPiece, "sMin" | "sMax" | "count" | "shape" | "depth">): Vec2[] {
+  const { sMin, sMax, count, shape, depth } = piece;
+  const pitch = (sMax - sMin) / count;
+  const half = depth / 2;
+  const points: Vec2[] = [];
+  if (shape === "triangle") {
+    points.push([sMin, 0]);
+    for (let index = 0; index < count; index += 1) {
+      points.push([sMin + (index + 0.25) * pitch, half]);
+      points.push([sMin + (index + 0.75) * pitch, -half]);
+    }
+    points.push([sMax, 0]);
+    return points;
+  }
+  const finger = pitch / 2;
+  points.push([sMin, half]);
+  for (let index = 0; index < count * 2; index += 1) {
+    const z = index % 2 === 0 ? half : -half;
+    const nextS = sMin + (index + 1) * finger;
+    points.push([nextS, z]);
+    if (index + 1 < count * 2) points.push([nextS, -z]);
+  }
+  return points;
+}
+
+/** World-space 3D wave ribbon for previewing a piece's interlocking teeth on the split plane. */
+export function teethRibbon(frame: SplitPlaneFrame, position: number, piece: Pick<SplitTeethPiece, "angle" | "sMin" | "sMax" | "tMin" | "tMax" | "count" | "shape" | "depth">): SplitTeethRibbon {
+  const wave = teethWavePoints(piece);
+  const atT = (t: number) => wave.map(([s, z]) => splitFramePoint(frame, fromTongues(piece.angle, s, t), position + z));
+  return { front: atT(piece.tMin), back: atT(piece.tMax) };
 }

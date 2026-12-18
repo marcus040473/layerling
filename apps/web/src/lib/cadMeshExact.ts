@@ -62,6 +62,13 @@ export type ExactMeshOptions = {
    * Throw EXACT_MESH_TIME_MESSAGE instead of giving no result when budgetMs runs out, so that the two are told apart.
    */
   refuseFreeform?: boolean;
+  /**
+   * Return null right after segmentation when no curved analytic face (cylinder, cone, sphere, torus) was found,
+   * without sewing facets into a solid that the caller would discard anyway.
+   */
+  requireCurved?: boolean;
+  /** Called when the time ran out on the way, whether there is a result or not. */
+  onTimeUp?: () => void;
 };
 
 
@@ -137,10 +144,14 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   const freeform = doubtful > 0.5;
   // The search had all its time (three quarters of the whole): what it had not reached yet is facets, and so is in
   // doubt. That says nothing about the mesh, only that the time was short.
-  const searchCut = options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75;
+  const searchCut = found.seg.timedOut === true || found.cut === true || (options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75);
+  if (found.seg.timedOut || found.cut) options.onTimeUp?.();
   if (freeform && options.refuseFreeform) {
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
+  }
+  if (options.requireCurved && (freeform || seg.regions.every((region) => region.facet || region.surface.kind === "plane"))) {
+    return null;
   }
   let gap = chordGap(seg);
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, gap, options.debug);
@@ -277,6 +288,7 @@ function meshesWhole(cad: OcctKernel, solid: ShapeHandle, overdue: () => boolean
 
 /** No result because the time ran out: said so when asked to tell it from a free-form mesh, else just none. */
 function outOfTime(options: ExactMeshOptions): null {
+  options.onTimeUp?.();
   if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
   return null;
 }
@@ -302,7 +314,7 @@ const LOOSER_TOLERANCES = [4, 16];
  * solid: the first half of that (it is the one that finds a CAD part's faces, and a large face takes its time to
  * grow), the looser ones what is left.
  */
-function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number) {
+function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number): { seg: MeshSegmentation; doubtful: number; cut?: boolean } | null {
   const base = options.tolerance ?? defaultTolerance(meshDiagonal(welded));
   const search = options.budgetMs === undefined ? undefined : options.budgetMs * 0.75;
   // What a try takes beyond its share (its faces are still joined and its seams drawn) comes off the next one's.
@@ -316,15 +328,20 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   };
   // Not closed, or not manifold: no tolerance mends that.
   const first = tryAt(base, options.tolerance === undefined ? 0.5 : 1);
-  if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined || left() <= 0) return first;
-  const looser = LOOSER_TOLERANCES.map((step, index) => tryAt(base * step, 0.5 / (LOOSER_TOLERANCES.length - index)));
-  const [near, far] = looser;
-  if (!near || !far) return first;
+  if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined) return first;
+  // `cut`: the looser tolerances might have found more, had there been the time for them.
+  if (first.seg.timedOut || left() <= 0) return { ...first, cut: true };
+  const near = tryAt(base * LOOSER_TOLERANCES[0], 0.5 / LOOSER_TOLERANCES.length);
+  if (!near) return first;
+  if (near.seg.timedOut || left() <= 0) return { ...first, cut: true };
+  const far = tryAt(base * LOOSER_TOLERANCES[1], 0.5);
+  if (!far) return first;
   // Stable: as many faces, give or take a tenth (a cylinder may come out as a cone of a fraction of a degree), and as
   // much left in doubt.
   const faces = (seg: MeshSegmentation) => seg.regions.filter((r) => !r.facet).length;
   const stable = Math.abs(faces(near.seg) - faces(far.seg)) <= Math.max(1, faces(near.seg) * 0.1) && Math.abs(near.doubtful - far.doubtful) <= 0.01;
-  return stable && near.doubtful < first.doubtful - 0.005 ? near : first;
+  if (stable && near.doubtful < first.doubtful - 0.005) return near;
+  return near.seg.timedOut || far.seg.timedOut ? { ...first, cut: true } : first;
 }
 
 /**

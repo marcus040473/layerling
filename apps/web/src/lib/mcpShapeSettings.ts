@@ -8,7 +8,22 @@ import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, t
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch } from "@/lib/scaleByPercent";
 import { keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
+import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
+import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
+import { snapFitCatchBox, snapFitPlan } from "@/lib/snapFit";
+import { normalizeRibStyle, ribBoxWidth } from "@/lib/rib";
+import { normalizePortClearance, normalizePortCorner } from "@/lib/portGeometry";
+import { MAX_SCREW_BOSS_GUSSETS, normalizeScrewBossFastener, screwBossFootprint, screwBossPlan, screwBossSize } from "@/lib/screwBoss";
+import { DEFAULT_SPRING_TURNS, DEFAULT_SPRING_WIRE } from "@/lib/springGeometry";
+import { DEFAULT_FLAT_SPRING_TURNS, DEFAULT_FLAT_SPRING_WIRE, FLAT_SPRING_DIMENSIONS, normalizeFlatSpringEnds, normalizeSpringForm } from "@/lib/flatSpringGeometry";
+import { DEFAULT_SPIRAL_SPRING_INNER, DEFAULT_SPIRAL_SPRING_TURNS, DEFAULT_SPIRAL_SPRING_WIRE, spiralSpringDimensions } from "@/lib/spiralSpringGeometry";
+import { finishingWasherLimits, finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
+import { normalizeScrewHoleAngle } from "@/lib/screwHoleGeometry";
+import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, DEFAULT_WORM_DIAMETER_FACTOR, gearModuleOf, gearSizeForModule, gearToothProfile, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearTeeth, normalizeGearType, rackToothHeight } from "@/lib/gearGeometry";
+import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
+import { normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 
 /**
  * Die formeigenen Werte, die eine Zusammenfassung sonst verschweigt: Ohne sie
@@ -31,11 +46,11 @@ import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, t
  */
 export const MCP_SHAPE_SETTING_KEYS = [
   "steps", "sides", "bevel", "segments",
-  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "headCrown", "headJaw", "headNeck", "headTop", "topWidth", "topDepth",
+  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "headCrown", "headJaw", "headNeck", "headTop", "topWidth", "topDepth",
   "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
-  "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart",
-  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreClearance", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection",
+  "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
+  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreClearance", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection",
   "threadRole", "threadHead", "threadHand", "threadProfile", "threadTaper", "threadDiameter", "threadPitch",
   "threadClearance", "threadBoltClearance", "threadAxialClearance", "threadStarts", "threadDepth", "threadFlankAngle", "threadQuality", "threadHeadHeight", "threadChamfer", "threadChamferBottom",
   "threadHeadChamfer", "threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobLobes", "threadKnobNotch", "threadDrive", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter",
@@ -47,11 +62,11 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "gridfinityType", "gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailClearance", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityClipNotches", "gridfinityClipCount", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityPuzzleSides", "gridfinityPuzzleFit", "gridfinityStrip",
   "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelBackWidth", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCorner", "gridfinityLabelCornerSize", "gridfinityLabelSwap", "gridfinityLabelOutsideBack", "gridfinityLabelOutsideFront", "gridfinityLabelOutsideLeft", "gridfinityLabelOutsideRight", "gridfinityLabelWedgeAngle", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight",
   "gridfinityLabelBackText", "gridfinityLabelFrontText", "gridfinityLabelLeftText", "gridfinityLabelRightText", "gridfinityLabelFont", "gridfinityLabelColor", "gridfinityLabelTextSize",
-  "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "gridfinityCornerRadius", "gridfinityBinCornerRadius",
+  "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityLipChamfer", "gridfinityLipStoppers", "gridfinityWallThickness", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "gridfinityCornerRadius", "gridfinityBinCornerRadius",
   "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionsX", "gridfinityDividerPositionsZ", "gridfinityCompartmentLabels", "gridfinityCompartmentSplits", "gridfinityOpenings", "gridfinityOpeningCorner", "gridfinityOpeningCornerSize", "gridfinityOutline",
   "knurlPattern", "knurlCount", "knurlDepth", "knurlAngle", "knurlChamfer",
   "dovetailNeckWidth", "dovetailClearance",
-  "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap",
+  "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap",
   "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments", "loftSections", "loftThrough", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio", "torusAngle", "torusRingAngle", "cylinderAngle", "boxFrame", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerOwn", "boxFrameInnerRadius", "boxFrameInnerEach", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "torusHollow", "torusWall",
   "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "cornerRelief", "flareBottom", "flareTop", "flareChamfer", "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "portProfile", "portClearance",
   "cornerFillet", "polygonFlat", "polygonRoof", "topBottomFillet", "bottomFillet", "roundedBoxQuality",
@@ -81,7 +96,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
  * unveraendert zurueck. Passen sie nicht, ist das ein Widerspruch, den
  * niemand still aufloesen sollte.
  */
-export function mcpThreadSizeParams(params: Record<string, unknown>, currentProfile: ThreadProfile, currentTaper = false): Record<string, unknown> {
+export function mcpThreadSizeParams(params: Record<string, unknown>, currentProfile: ThreadProfile, currentTaper = false, currentSize: ReturnType<typeof threadStandardSize> = null): Record<string, unknown> {
   const requested = params.threadSize;
   if (requested === undefined) return params;
   if (typeof requested !== "string") throw new Error("threadSize must be the name of a standard size, for example \"M6\" or \"G1/2\"");
@@ -95,7 +110,7 @@ export function mcpThreadSizeParams(params: Record<string, unknown>, currentProf
       throw new Error(`threadSize "${size.id}" is ${size.diameter} mm with a pitch of ${size.pitch} mm, but threadDiameter or threadPitch in the same call say otherwise. Send threadSize alone, or threadDiameter and threadPitch without it.`);
     }
   }
-  const chosen = threadSizeSettings(size, normalizeThreadProfile(currentProfile), null);
+  const chosen = threadSizeSettings(size, normalizeThreadProfile(currentProfile), currentSize);
   return {
     ...params,
     threadDiameter: size.diameter,
@@ -454,4 +469,356 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
     if (given(key) || value === (target as Record<string, unknown>)[key]) delete (out as Record<string, unknown>)[key];
   }
   return out;
+}
+
+/**
+ * update_object's sides or polygonFlat on a polygon or trapezohedron: keeps equal sides as the
+ * inspector panel does (ShapeInspector.tsx), unless width, depth or size is given in the same call.
+ */
+export function mcpPolygonTrapezohedronPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+  // A roof profile's width and depth are its own measures: no equal sides to keep, and none to make.
+  if (target.polygonRoof || typeof params.polygonRoof === "boolean") return {};
+  if (target.kind === "polygon") {
+    const oldSides = Math.max(3, Math.round(target.sides ?? 6));
+    const oldFlat = Boolean(target.polygonFlat);
+    const nextSides = Math.max(3, Math.round(patch.sides ?? oldSides));
+    const nextFlat = typeof patch.polygonFlat === "boolean" ? patch.polygonFlat : oldFlat;
+    const out: Partial<WorkplaneShape> = {};
+    if (typeof params.polygonFlat === "boolean") out.polygonFlat = nextFlat || undefined;
+    if (sizeGiven || (nextSides === oldSides && nextFlat === oldFlat)) return out;
+    const current = regularPolygonAspect(oldSides, polygonFlatAngle(oldSides, oldFlat));
+    const next = regularPolygonAspect(nextSides, polygonFlatAngle(nextSides, nextFlat));
+    const nextWidth = Math.max(0.01, (shapeWidth(target) / current.width) * next.width);
+    const nextDepth = Math.max(0.01, (shapeDepth(target) / current.depth) * next.depth);
+    out.width = nextWidth;
+    out.depth = nextDepth;
+    out.size = resizedShapeSize(nextWidth, nextDepth);
+    if (params.cornerFillet === undefined && (target.cornerFillet ?? 0) > 0) {
+      out.cornerFillet = Math.round(normalizePolygonCornerRadius(target.cornerFillet, nextWidth, nextDepth, nextSides, nextFlat) * 1e3) / 1e3;
+    }
+    return out;
+  }
+  if (target.kind === "trapezohedron" && !sizeGiven && typeof patch.sides === "number") {
+    const oldSides = normalizeTrapezohedronSides(target.sides);
+    const nextSides = normalizeTrapezohedronSides(patch.sides);
+    if (nextSides === oldSides) return {};
+    const nextSize = trapezohedronSizeForSides(oldSides, nextSides, shapeWidth(target), shapeDepth(target), 0.01);
+    return { width: nextSize.width, depth: nextSize.depth, size: resizedShapeSize(nextSize.width, nextSize.depth) };
+  }
+  return {};
+}
+
+/**
+ * snapFit catch box sizing for create_shape and update_object, matching ShapeInspector.tsx:
+ * a catch alone takes snapFitCatchBox(undercut, retain), and leaving catch restores hook defaults (16 x 9).
+ */
+export function mcpSnapFitPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>, isCreate = false): Partial<WorkplaneShape> {
+  if (target.kind !== "snapFit") return {};
+  if (params.depth !== undefined || params.height !== undefined || params.size !== undefined) return {};
+  const before = snapFitPlan(target);
+  const beforePart = before.part;
+  const after = { ...target, ...patch };
+  const afterPlan = snapFitPlan(after);
+  if (afterPlan.part === "catch" && (isCreate || beforePart !== "catch" || Math.abs(afterPlan.undercut - before.undercut) > 1e-9 || Math.abs(afterPlan.retain - before.retain) > 1e-9)) {
+    const box = snapFitCatchBox(afterPlan.undercut, afterPlan.retain);
+    return { ...box, size: resizedShapeSize(shapeWidth(after), box.depth) };
+  }
+  if (!isCreate && beforePart === "catch" && afterPlan.part !== "catch") {
+    return { height: 16, depth: 9, size: resizedShapeSize(shapeWidth(after), 9) };
+  }
+  return {};
+}
+
+/**
+ * update_object's ribStyle switch: a gusset starts at 10 x 10 and a straight rib at 40 x 8 (on an oval foot,
+ * its box is the foot's length), matching ShapeInspector.tsx, unless width/height/size is given.
+ */
+export function mcpRibStylePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "rib" || patch.ribStyle === undefined) return {};
+  const oldStyle = normalizeRibStyle(target.ribStyle);
+  const nextStyle = normalizeRibStyle(patch.ribStyle);
+  if (nextStyle === oldStyle) return {};
+  const rib = { ...target, ...patch, width: shapeWidth(target), depth: patch.depth ?? shapeDepth(target) };
+  const out: Partial<WorkplaneShape> = {};
+  if (params.width === undefined && params.size === undefined) {
+    out.width = ribBoxWidth(rib, nextStyle === "gusset" ? 10 : 40);
+    out.size = resizedShapeSize(out.width, patch.depth ?? shapeDepth(target));
+  }
+  if (params.height === undefined && params.size === undefined) {
+    out.height = nextStyle === "gusset" ? 10 : 8;
+  }
+  return out;
+}
+
+/**
+ * update_object's screwHoleSlot toggle on counterbore/countersink/doubleCountersink: widens the hole to 2x head
+ * when turned on and restores round head when turned off, matching ShapeInspector.tsx, unless size is given.
+ */
+export function mcpScrewHoleSlotPatch(target: WorkplaneShape, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "counterbore" && target.kind !== "countersink" && target.kind !== "doubleCountersink") return {};
+  if (typeof params.screwHoleSlot !== "boolean") return {};
+  const wasSlot = Boolean(target.screwHoleSlot);
+  const nextSlot = params.screwHoleSlot;
+  const out: Partial<WorkplaneShape> = { screwHoleSlot: nextSlot || undefined };
+  if (nextSlot !== wasSlot && params.width === undefined && params.depth === undefined && params.size === undefined) {
+    const roundHead = Math.min(shapeWidth(target), shapeDepth(target));
+    const nextWidth = nextSlot ? roundHead * 2 : roundHead;
+    out.width = nextWidth;
+    out.depth = roundHead;
+    out.size = resizedShapeSize(nextWidth, roundHead);
+  }
+  return out;
+}
+
+/**
+ * update_object's portClearance on a port opening: grows width, height, cornerFillet and adjusts elevation
+ * when upright so the opening stays centred on the socket, matching ShapeInspector.tsx.
+ */
+export function mcpPortClearancePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "port" || typeof params.portClearance !== "number" || !Number.isFinite(params.portClearance)) return {};
+  const oldClearance = normalizePortClearance(target.portClearance);
+  const next = normalizePortClearance(params.portClearance);
+  const change = next - oldClearance;
+  const out: Partial<WorkplaneShape> = { portClearance: next > 0 ? next : undefined };
+  if (Math.abs(change) <= 1e-9) return out;
+  const width = shapeWidth(target);
+  const depth = shapeDepth(target);
+  const profile = patch.portProfile ?? target.portProfile;
+  const corner = normalizePortCorner(target.cornerFillet, width, target.height, profile);
+  const widthGiven = params.width !== undefined || params.size !== undefined;
+  const heightGiven = params.height !== undefined || params.size !== undefined;
+  const nextWidth = widthGiven ? (patch.width ?? width) : Math.max(0.01, width + 2 * change);
+  const nextHeight = heightGiven ? (patch.height ?? target.height) : Math.max(0.01, target.height + 2 * change);
+  if (!widthGiven) {
+    out.width = nextWidth;
+    out.size = resizedShapeSize(nextWidth, patch.depth ?? depth);
+  }
+  if (!heightGiven) out.height = nextHeight;
+  if (params.cornerFillet === undefined) out.cornerFillet = normalizePortCorner(corner + change, nextWidth, nextHeight, profile);
+  const upright = Math.abs(target.rotationX ?? 0) < 1e-6 && Math.abs(target.rotationZ ?? 0) < 1e-6;
+  if (upright && params.elevation === undefined && !heightGiven) {
+    out.elevation = (target.elevation ?? 0) - (nextHeight - target.height) / 2;
+  }
+  return out;
+}
+
+/**
+ * update_object's screwBossFastener, screwBossSize, screwBossDiameter or screwBossGussets on a screw boss:
+ * keeps the boss footprint and height in sync with its post diameter and gussets, matching ShapeInspector.tsx.
+ */
+export function mcpScrewBossPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "screwBoss") return {};
+  const width = shapeWidth(target);
+  const depth = shapeDepth(target);
+  const plan = screwBossPlan({ ...target, width, depth });
+  const outer = plan.radius * 2;
+  const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+  const out: Partial<WorkplaneShape> = {};
+  let nextOuter = outer;
+  let nextGussets = plan.gussets;
+  let nextFootprint = width;
+
+  const fastenerChanged = patch.screwBossFastener !== undefined && normalizeScrewBossFastener(patch.screwBossFastener) !== plan.fastener;
+  const sizeChanged = patch.screwBossSize !== undefined && patch.screwBossSize !== plan.size.id;
+  const fastener = normalizeScrewBossFastener(patch.screwBossFastener ?? plan.fastener);
+  if ((fastenerChanged || sizeChanged) && fastener !== "custom") {
+    const id = sizeChanged ? String(patch.screwBossSize) : (fastener === "selfTapping" ? "K30" : "M3");
+    const chosen = screwBossSize(fastener, id);
+    const reach = plan.gussets > 0 ? Math.max(0.5, width / 2 - outer / 2) : 0;
+    nextOuter = params.screwBossDiameter !== undefined && typeof patch.screwBossDiameter === "number" ? patch.screwBossDiameter : chosen.outer;
+    nextFootprint = screwBossFootprint(nextOuter, plan.gussets, nextOuter / 2 + reach);
+    out.screwBossFastener = fastener;
+    out.screwBossSize = chosen.id;
+    if (params.screwBossHole === undefined) out.screwBossHole = undefined;
+    if (params.screwBossHoleDepth === undefined) out.screwBossHoleDepth = undefined;
+    if (params.screwBossDiameter === undefined) out.screwBossDiameter = chosen.outer;
+    if (!sizeGiven) {
+      out.width = nextFootprint;
+      out.depth = nextFootprint;
+      out.size = nextFootprint;
+    }
+    if (params.height === undefined && params.size === undefined) {
+      out.height = Math.max(target.height, Math.round((chosen.length + 2.5) * 10) / 10);
+    }
+  } else if (typeof patch.screwBossDiameter === "number" && Math.abs(patch.screwBossDiameter - outer) > 1e-9) {
+    nextOuter = patch.screwBossDiameter;
+    const reach = plan.gussets > 0 ? Math.max(0.5, width / 2 - outer / 2) : 0;
+    nextFootprint = screwBossFootprint(nextOuter, plan.gussets, nextOuter / 2 + reach);
+    if (!sizeGiven) {
+      out.width = nextFootprint;
+      out.depth = nextFootprint;
+      out.size = nextFootprint;
+    }
+  }
+
+  if (typeof patch.screwBossGussets === "number") {
+    const count = Math.max(0, Math.min(MAX_SCREW_BOSS_GUSSETS, Math.round(patch.screwBossGussets)));
+    if (count !== plan.gussets) {
+      nextGussets = count;
+      const footprint = count > 0 ? Math.max(nextFootprint, nextOuter + 6) : nextOuter;
+      out.screwBossGussets = count;
+      if (!sizeGiven) {
+        out.width = footprint;
+        out.depth = footprint;
+        out.size = footprint;
+      }
+    }
+  }
+  void nextGussets;
+  return out;
+}
+
+/**
+ * update_object's springForm switch between coil, flat and spiral springs: applies the natural box and
+ * default wire/turns of the chosen form, matching ShapeInspector.tsx, unless explicitly given.
+ */
+export function mcpSpringFormPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "spring") return {};
+  if (params.springForm === undefined && params.springPattern === undefined) return {};
+  const oldForm = target.springForm === "flat" && target.springPattern === "spiral" ? "spiral" : normalizeSpringForm(target.springForm);
+  const rawNextForm = params.springForm === "spiral"
+    ? "spiral"
+    : ((patch.springForm ?? target.springForm) === "flat" && (patch.springPattern ?? target.springPattern) === "spiral")
+      ? "spiral"
+      : normalizeSpringForm(patch.springForm ?? target.springForm);
+  if (rawNextForm === oldForm) return {};
+  const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+  const heightGiven = params.height !== undefined || params.size !== undefined;
+  if (rawNextForm === "spiral") {
+    const next = {
+      springEnds: normalizeFlatSpringEnds(patch.springEnds ?? target.springEnds),
+      springWire: typeof patch.springWire === "number" ? patch.springWire : DEFAULT_SPIRAL_SPRING_WIRE,
+      springTurns: typeof patch.springTurns === "number" ? patch.springTurns : DEFAULT_SPIRAL_SPRING_TURNS,
+      springInner: typeof patch.springInner === "number" ? patch.springInner : DEFAULT_SPIRAL_SPRING_INNER,
+    };
+    const box = spiralSpringDimensions(next);
+    return {
+      springForm: "flat",
+      springPattern: "spiral",
+      ...next,
+      ...(!sizeGiven ? { width: box.width, depth: box.depth, size: resizedShapeSize(box.width, box.depth) } : {}),
+      ...(!heightGiven ? { height: box.height } : {}),
+    };
+  }
+  if (rawNextForm === "flat") {
+    const { width, depth, height } = FLAT_SPRING_DIMENSIONS;
+    return {
+      springForm: "flat",
+      springPattern: undefined,
+      ...(params.springWire === undefined ? { springWire: DEFAULT_FLAT_SPRING_WIRE } : {}),
+      ...(params.springTurns === undefined ? { springTurns: DEFAULT_FLAT_SPRING_TURNS } : {}),
+      ...(!sizeGiven ? { width, depth, size: resizedShapeSize(width, depth) } : {}),
+      ...(!heightGiven ? { height } : {}),
+    };
+  }
+  // Back to coil spring defaults (20 x 20 x 30, matching shapeCatalog spring asset).
+  return {
+    springForm: undefined,
+    springPattern: undefined,
+    ...(params.springWire === undefined ? { springWire: DEFAULT_SPRING_WIRE } : {}),
+    ...(params.springTurns === undefined ? { springTurns: DEFAULT_SPRING_TURNS } : {}),
+    ...(!sizeGiven ? { width: 20, depth: 20, size: 20 } : {}),
+    ...(!heightGiven ? { height: 30 } : {}),
+  };
+}
+
+/**
+ * update_object's screwHoleShaft or screwHoleAngle on a finishing washer: keeps the seat's head diameter
+ * by updating screwHoleHeadDepth when screwHoleHeadDepth is not explicitly given, matching ShapeInspector.tsx.
+ */
+export function mcpFinishingWasherPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "finishingWasher" || params.screwHoleHeadDepth !== undefined) return {};
+  if (params.screwHoleShaft === undefined && params.screwHoleAngle === undefined) return {};
+  const width = patch.width ?? shapeWidth(target);
+  const height = patch.height ?? target.height;
+  const oldMeasures = finishingWasherMeasures({ width: shapeWidth(target), height: target.height, screwHoleShaft: target.screwHoleShaft, screwHoleHeadDepth: target.screwHoleHeadDepth, screwHoleAngle: target.screwHoleAngle });
+  const oldLimits = finishingWasherLimits({ width, height, screwHoleShaft: target.screwHoleShaft, screwHoleAngle: target.screwHoleAngle });
+  const nextShaft = patch.screwHoleShaft !== undefined
+    ? Math.min(oldLimits.shaft.max, Math.max(oldLimits.shaft.min, patch.screwHoleShaft))
+    : oldMeasures.shaft * 2;
+  const oldAngle = normalizeScrewHoleAngle(target.screwHoleAngle);
+  const nextAngle = normalizeScrewHoleAngle(patch.screwHoleAngle ?? target.screwHoleAngle);
+  if (Math.abs(nextShaft - oldMeasures.shaft * 2) <= 1e-9 && nextAngle === oldAngle) return {};
+  const nextLimits = finishingWasherLimits({ width, height, screwHoleShaft: nextShaft, screwHoleAngle: nextAngle });
+  const nextHead = Math.min(nextLimits.head.max, Math.max(nextLimits.head.min, oldMeasures.seat * 2));
+  return {
+    ...(patch.screwHoleShaft !== undefined ? { screwHoleShaft: nextShaft } : {}),
+    ...(patch.screwHoleAngle !== undefined ? { screwHoleAngle: nextAngle } : {}),
+    screwHoleHeadDepth: finishingWasherSeatDepthFor(nextHead, nextShaft, nextAngle),
+  };
+}
+
+/**
+ * update_object's gearType, gearProfile, teeth or wormDiameterFactor on a gear, or teeth on a Hirth joint:
+ * keeps pitch diameter / box size (and Hirth flank angle) in sync as ShapeInspector.tsx does, unless explicitly sized.
+ */
+export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind === "gear") {
+    const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+    if (sizeGiven) return {};
+    const changed = params.gearType !== undefined || params.gearProfile !== undefined || params.teeth !== undefined || params.wormDiameterFactor !== undefined;
+    if (!changed) return {};
+    const oldWidth = shapeWidth(target);
+    const oldDepth = shapeDepth(target);
+    const oldTeeth = target.teeth ?? DEFAULT_GEAR_TEETH;
+    const oldProfile = gearToothProfile(target);
+    const nextShape = { ...target, ...patch };
+    const oldType = normalizeGearType(target.gearType);
+    const nextType = normalizeGearType(nextShape.gearType);
+    const nextProfile = gearToothProfile(nextShape);
+    if (nextType === "ratchet" || nextProfile === "simple") return {};
+    const nextTeeth = normalizeGearTeeth(patch.teeth ?? oldTeeth);
+    // The same values sent again leave a gear resized by hand as it is.
+    if (nextType === oldType && nextProfile === oldProfile && nextTeeth === normalizeGearTeeth(oldTeeth)
+      && (nextShape.wormDiameterFactor ?? DEFAULT_WORM_DIAMETER_FACTOR) === (target.wormDiameterFactor ?? DEFAULT_WORM_DIAMETER_FACTOR)) return {};
+    const mod = oldProfile !== "simple"
+      ? gearModuleOf({ ...target, width: oldWidth, depth: oldDepth })
+      : Math.max(0.1, Math.round(involuteGearModule(oldWidth, oldDepth, oldTeeth, nextProfile) * 10) / 10);
+    const rackDepth = nextType === "rack" && oldType !== "rack" ? rackToothHeight(mod, nextProfile) + DEFAULT_GEAR_RIM : oldDepth;
+    const next = gearSizeForModule(mod, { ...nextShape, width: oldWidth, depth: rackDepth }, nextTeeth);
+    return {
+      width: next.width,
+      depth: next.depth,
+      size: Math.max(next.width, next.depth),
+      ...(params.centerHoleSize === undefined && target.centerHoleSize !== undefined
+        ? { centerHoleSize: normalizeGearCenterHoleSize(target.centerHoleSize, next.width, next.depth, target.toothSize, { ...nextShape, teeth: nextTeeth }) }
+        : {}),
+    };
+  }
+  if (target.kind === "hirth" && params.toothSize === undefined && typeof patch.teeth === "number") {
+    const oldTeeth = normalizeHirthTeeth(target.teeth);
+    const nextTeeth = normalizeHirthTeeth(patch.teeth);
+    if (nextTeeth === oldTeeth) return {};
+    const oldW = shapeWidth(target);
+    const oldD = shapeDepth(target);
+    const nextW = patch.width ?? oldW;
+    const nextD = patch.depth ?? oldD;
+    const nextH = patch.height ?? target.height;
+    const oldTooth = normalizeHirthToothHeight(target.toothSize, oldW, oldD, target.height, oldTeeth);
+    const scale = (Math.min(nextW, nextD) / Math.max(0.01, Math.min(oldW, oldD))) * (oldTeeth / nextTeeth);
+    return { toothSize: normalizeHirthToothHeight(oldTooth * scale, nextW, nextD, nextH, nextTeeth) };
+  }
+  return {};
+}
+
+/**
+ * Keyhole shank slot and lip against the keyhole's resulting box (Discussion #2788), as the properties panel
+ * (ShapeInspector) and create_shape (makeShapeFromAsset) clamp them: without this, update_object could store a
+ * shank wider than the head hole or a lip thicker than the pocket and read it back via read_scene.
+ */
+export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (target.kind !== "keyhole") return {};
+  const next = { ...target, ...patch };
+  const head = Math.min(shapeWidth(next), shapeDepth(next));
+  const shank = normalizeKeyholeShank(next.keyholeShank, head);
+  const lip = normalizeKeyholeLip(next.keyholeLip, next.height);
+  const fitted: Partial<WorkplaneShape> = {};
+  if (patch.keyholeShank !== undefined ? shank !== patch.keyholeShank : target.keyholeShank !== undefined && shank !== target.keyholeShank) {
+    fitted.keyholeShank = shank;
+  }
+  if (patch.keyholeLip !== undefined ? lip !== patch.keyholeLip : target.keyholeLip !== undefined && lip !== target.keyholeLip) {
+    fitted.keyholeLip = lip;
+  }
+  return fitted;
 }

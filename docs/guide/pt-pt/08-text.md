@@ -1,6 +1,6 @@
 ---
 title: Texto e letras curvas
-summary: Letras em relevo ou gravadas em oito tipos de letra ou num tipo de letra próprio, e se quiseres ao longo de um arco circular, como numa moeda, numa tampa ou num anel.
+summary: Letras em relevo ou gravadas em oito tipos de letra ou num tipo de letra próprio, e se quiseres ao longo de uma curva tua ou de um arco circular, como numa moeda, numa tampa ou num anel.
 ---
 
 ## Adicionar texto
@@ -195,12 +195,11 @@ Queres que o texto não siga a direito, mas acompanhe o rebordo de uma moeda, de
 
 ![O texto segue um círculo. Todas as letras assentam numa linha comum.](shot:curved-text)
 
-Assim que a ativas, o texto acompanha o círculo. Todas as letras assentam na mesma linha de base, de forma tão uniforme como num texto normal. Existem seis definições:
+Assim que a ativas, o texto acompanha o círculo. Todas as letras assentam na mesma linha de base, de forma tão uniforme como num texto normal. Existem cinco definições:
 
 - **{{ui:prop.textRadius}}** (5 a 500 mm): o raio do círculo sobre o qual assenta a linha de base das letras. As letras mantêm-se onde estão; apenas a curvatura muda.
 - **{{ui:prop.textLetterWidth}}** (25 a 400 %): a largura com que cada letra é desenhada, em percentagem da sua largura original. Abaixo de 100, as letras ficam mais estreitas; acima, mais largas; a altura mantém-se e o arco que ocupam aumenta ou diminui com elas. Útil, por exemplo, para um texto alto e estreito numa moeda. Em texto reto, {{ui:prop.textStretch}} faz isto com a moldura.
 - **{{ui:prop.textFullCircle}}:** fecha o círculo: as letras ficam distribuídas uniformemente a toda a volta, de modo que o espaço entre a última letra e a primeira seja igual ao espaço entre as restantes. Para um anel de datas ("1 2 3 … 31"), um mostrador ou uma escala. Se o texto tiver espaços, também fica um espaço na junção. A junção fica do lado oposto ao centro do texto; roda o texto para a mover. As letras mantêm o seu tamanho; apenas um texto demasiado comprido para o círculo é reduzido. Sem esta opção, o texto ocupa no máximo 84 % do círculo. Não funciona com {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** a altura das letras. Deixa de depender da largura da forma.
 - **{{ui:prop.textInward}}:** passa o texto da parte superior do círculo para a parte inferior. As letras passam então a apontar com o topo para o centro.
 - **{{ui:prop.textFlipped}}:** vira apenas as letras ao contrário para que possas lê-las do outro lado. O texto mantém-se no seu lugar sobre o círculo.
 
@@ -209,3 +208,15 @@ Enquanto o texto está selecionado, um círculo azul fino mostra a circunferênc
 **A caixa ajusta-se às letras.** O tamanho e o centro passam a ser os do próprio texto, pelo que as medidas, as pegas, o alinhamento e a verificação face ao volume de impressão da impressora referem-se todos ao que vai ser impresso. Um texto que fecha o círculo ({{ui:prop.textFullCircle}}) mantém o centro do círculo como o seu centro: alinhado ao centro com um cilindro ou um anel, fica concêntrico com ele. Quando puxas uma pega, o raio e o tamanho das letras aumentam em conjunto, para que o texto não fique distorcido. Textos em arco de projetos guardados anteriormente abrem já com esta caixa; as letras mantêm-se onde estavam. Qualquer outro texto em arco contorna um disco ou anel com {{ui:inspector.textCentreOnCircle}} nas suas definições: pousa o texto sobre o corpo, clica na opção e o texto move-se para que o respetivo círculo fique centrado nesse corpo.
 
 > **Dica:** Na parte superior do círculo, as letras ficam do lado de fora da linha de base; com {{ui:prop.textInward}}, ficam do lado de dentro, com o topo virado para o centro. Para que o texto caiba num disco, o raio somado ao tamanho das letras deve ser inferior ao raio do disco.
+
+## Texto na tua própria curva
+
+O texto deve seguir uma onda ou o contorno de uma peça em vez de um círculo? Ativa {{ui:prop.textPath}} nas definições do texto. No início, o texto segue uma onda suave. Clica em {{ui:inspector.editTextPath}} ou faz duplo clique no texto, e a linha abre na vista de esboço, com os outros corpos à volta. Desenha-a como quiseres, com retas, arcos ou curvas, e conclui o esboço.
+
+- Tem de ser uma única linha, aberta ou fechada.
+- O texto fica centrado na linha e lê-se da esquerda para a direita. Numa linha fechada, corre por fora no sentido dos ponteiros do relógio, com o meio em cima.
+- **{{ui:prop.textPathUpright}}:** As letras ficam na vertical em vez de se inclinarem com a linha.
+- **{{ui:prop.textPathOtherSide}}:** Coloca o texto do outro lado da linha; corre então no sentido contrário.
+- Um texto demasiado longo para a linha recebe letras mais pequenas. Em curvas apertadas, as letras podem tocar-se ou sobrepor-se; uma curva mais larga ou mais {{ui:prop.textSpacing}} ajuda.
+
+A linha fica no lugar quando mudas as palavras ou o tamanho das letras. Só se vê enquanto o texto está selecionado e nunca faz parte do modelo.

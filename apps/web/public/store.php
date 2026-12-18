@@ -984,30 +984,39 @@ function write_lock(string $lockPath, string $token): bool
 }
 
 /**
- * Takes a lock that looked stale. Two requests can both have seen the old lock: deleting it by its path
- * let the second one delete the lock the first had just taken, and both went on. Moving it aside under a
- * name of our own has one winner only, and what was moved is looked at again: if it is a fresh lock after
- * all (another request replaced the old one in between), it is put back and this request gives way.
+ * Takes a lock that looked stale. Two requests can both have seen the old lock: coordinating through a short-lived
+ * hidden takeover file ensures only one inspects and replaces the stale lock, and a fresh lock placed in between is
+ * never moved aside (which would briefly leave the path unlocked for a third request or re-create a released lock).
  * The route of the Node server (lib/storeLock.ts) does the same.
  */
 function take_over_stale_lock(string $lockPath, string $token): bool
 {
-    $asidePath = dirname($lockPath) . DIRECTORY_SEPARATOR . '.' . basename($lockPath) . '.' . $token . '.stale';
-    if (!@rename($lockPath, $asidePath)) {
-        return false;
-    }
-    clearstatcache(true, $asidePath);
-    $age = @filemtime($asidePath);
-    if ($age !== false && time() - $age <= 60) {
-        $theirs = @file_get_contents($asidePath);
-        if (write_lock($lockPath, $theirs === false ? '' : $theirs)) {
-            @touch($lockPath, $age);
+    $takeoverPath = dirname($lockPath) . DIRECTORY_SEPARATOR . '.' . basename($lockPath) . '.takeover';
+    $tookGuard = write_lock($takeoverPath, $token);
+    if (!$tookGuard) {
+        clearstatcache(true, $takeoverPath);
+        $guardAge = @filemtime($takeoverPath);
+        if ($guardAge !== false && time() - $guardAge > 60) {
+            @unlink($takeoverPath);
+            $tookGuard = write_lock($takeoverPath, $token);
         }
-        @unlink($asidePath);
+    }
+    if (!$tookGuard) {
         return false;
     }
-    @unlink($asidePath);
-    return write_lock($lockPath, $token);
+    try {
+        clearstatcache(true, $lockPath);
+        $age = @filemtime($lockPath);
+        if ($age === false || time() - $age <= 60) {
+            return false;
+        }
+        @unlink($lockPath);
+        return write_lock($lockPath, $token);
+    } finally {
+        if (@file_get_contents($takeoverPath) === $token) {
+            @unlink($takeoverPath);
+        }
+    }
 }
 
 /** An exclusive lock file, so two browsers cannot write the same project at once. */
@@ -1317,6 +1326,9 @@ function handle_create_folder(string $root, string $folder, string $name): void
         fail('A folder of that name is already there', 409);
     }
     if (!@mkdir($target, 0775)) {
+        if (path_exists($target)) {
+            fail('A folder of that name is already there', 409);
+        }
         fail('The folder could not be created', 500);
     }
     send_json(['created' => true, 'path' => folder_key($root, $target)], 201);
@@ -1348,6 +1360,9 @@ function handle_rename_folder(string $root, string $folder, string $name): void
         fail('That folder is already called that', 409);
     }
     $target = $parent . DIRECTORY_SEPARATOR . $name;
+    // Lock the hidden target slot so two concurrent renames into the same name never race on rename()
+    // (which returns 500 on Windows or silently replaces an empty directory on POSIX).
+    acquire_lock($parent . DIRECTORY_SEPARATOR . '.' . $name . '.dir');
     // A file system that ignores case reports the folder itself as being in
     // the way when only the spelling of the name changes. That one is allowed.
     // One that minds case may hold a second folder of exactly that name, which
@@ -1402,6 +1417,7 @@ function handle_move_folder(string $root, string $folder, string $requestedTarge
     }
     $name = basename($folder);
     $destination = $target . DIRECTORY_SEPARATOR . $name;
+    acquire_lock($target . DIRECTORY_SEPARATOR . '.' . $name . '.dir');
     $lowerName = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
     foreach (scandir($target) ?: [] as $entry) {
         if ($entry === '.' || $entry === '..') {
@@ -1681,6 +1697,16 @@ function handle_save(string $root, string $folder): void
     $savedStat = regular_file_stat($filePath);
     if ($savedStat === null) {
         fail('The project vanished right after it was written', 500);
+    }
+    // Two saves of the same byte size within the same whole second keep the identical revision; advance mtime so
+    // another client's stale If-Match cannot silently overwrite the save that just landed.
+    if ($currentStat !== null && $savedStat['size'] === $currentStat['size'] && $savedStat['mtime'] <= $currentStat['mtime']) {
+        @touch($filePath, $currentStat['mtime'] + 1);
+        clearstatcache(true, $filePath);
+        $bumpedStat = regular_file_stat($filePath);
+        if ($bumpedStat !== null) {
+            $savedStat = $bumpedStat;
+        }
     }
     // Moving the file can change its modification time, so the thumbnail is
     // named after the revision the project ended up with.

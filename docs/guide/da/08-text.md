@@ -1,6 +1,6 @@
 ---
 title: Tekst og buede bogstaver
-summary: Ophøjede eller graverede bogstaver i otte skrifter eller en af dine egne, og hvis du vil langs en cirkelbue, som på en mønt, et låg eller en ring.
+summary: Ophøjede eller graverede bogstaver i otte skrifter eller en af dine egne, og hvis du vil langs din egen kurve eller en cirkelbue, som på en mønt, et låg eller en ring.
 ---
 
 ## Tilføj tekst
@@ -195,12 +195,11 @@ Skal bogstaverne ikke løbe lige, men følge kanten af en mønt, et låg eller e
 
 ![Tekst følger en cirkel. Alle bogstaver står på en fælles linje.](shot:curved-text)
 
-Når du slår den til, løber teksten langs cirklen. Alle bogstaver står på den samme grundlinje, lige jævnt som med normal tekst. Der er seks indstillinger:
+Når du slår den til, løber teksten langs cirklen. Alle bogstaver står på den samme grundlinje, lige jævnt som med normal tekst. Der er fem indstillinger:
 
 - **{{ui:prop.textRadius}}** (5 til 500 mm): Radius af den cirkel bogstavernes grundlinje løber på. Bogstaverne bliver hvor de er, kun deres bue ændrer sig.
 - **{{ui:prop.textLetterWidth}}** (25 til 400 %): Hvor bredt hvert bogstav tegnes, i procent af dets egen bredde. Under 100 bliver bogstaverne smallere, over bredere; deres højde bliver, og buen de fylder vokser eller skrumper med. For eksempel til en høj, smal skrift på en mønt. På lige tekst gør {{ui:prop.textStretch}} det med rammen.
 - **{{ui:prop.textFullCircle}}:** Lukker cirklen: bogstaverne fordeles jævnt hele vejen rundt, så afstanden mellem det sidste og det første bogstav er den samme som mellem de andre. For eksempel til en datoring ("1 2 3 … 31"), en urskive eller en skala. Har teksten mellemrum, ligger der også et mellemrum i samlingen. Samlingen ligger over for tekstens midte; drej teksten for at flytte den. Bogstaverne beholder deres størrelse, kun en tekst, der er for lang til cirklen, bliver mindre. Uden indstillingen fylder en tekst højst 84 % af cirklen. Ikke til {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** Hvor høje bogstaverne er. Den afhænger ikke længere af formens bredde.
 - **{{ui:prop.textInward}}:** Flytter teksten fra toppen af cirklen til dens bund. Bogstaverne peger så med toppene mod midten.
 - **{{ui:prop.textFlipped}}:** Vender kun bogstaverne om, så du kan læse dem fra den anden side. Teksten bliver på sin plads på cirklen.
 
@@ -209,3 +208,15 @@ Så længe teksten er valgt, viser en tynd blå cirkel den cirkel, som grundlinj
 **Rammen passer om bogstaverne.** Dens størrelse og midte er skriftens, så mål, håndtag, justering og kontrollen mod printerens byggevolumen gælder det, der bliver printet. En tekst, der lukker sin cirkel ({{ui:prop.textFullCircle}}), beholder cirklens centrum som sin midte: centreret med en cylinder eller ring sidder den koncentrisk på den. Når du trækker i et håndtag, vokser radius og bogstavstørrelse sammen, så skriften ikke forvrænges. Buet tekst fra tidligere gemte designs åbner med denne ramme; bogstaverne bliver, hvor de var. Enhver anden buet tekst løber rundt om en skive eller ring med {{ui:inspector.textCentreOnCircle}} i dens indstillinger: læg teksten på legemet, klik, og teksten flytter sig, så dens cirkel er centreret på legemet.
 
 > **Tip:** Øverst på cirklen står bogstaverne uden for grundlinjen; med {{ui:prop.textInward}} står de indenfor, toppe mod midten. For at bogstaverne kan være på en skive, bør radius plus bogstavstørrelse være mindre end skivens radius.
+
+## Tekst på din egen kurve
+
+Skal teksten følge en bølge eller omridset af en del i stedet for en cirkel? Slå {{ui:prop.textPath}} til i tekstens indstillinger. Teksten følger først en blød bølge. Klik på {{ui:inspector.editTextPath}}, eller dobbeltklik på teksten, så åbner linjen i skitsevisningen med de andre legemer omkring. Tegn den, som du vil, med lige linjer, buer eller kurver, og afslut skitsen.
+
+- Det skal være én enkelt linje, åben eller lukket.
+- Teksten står midt på linjen og læses fra venstre mod højre. På en lukket linje løber den med uret langs ydersiden med midten øverst.
+- **{{ui:prop.textPathUpright}}:** Bogstaverne står oprejst i stedet for at hælde med linjen.
+- **{{ui:prop.textPathOtherSide}}:** Sætter teksten på den anden side af linjen; den løber så i modsat retning.
+- En tekst, der er for lang til linjen, får mindre bogstaver. I snævre sving kan bogstaver røre eller overlappe hinanden; et blødere sving eller mere {{ui:prop.textSpacing}} hjælper.
+
+Linjen bliver, hvor den er, når du ændrer teksten eller bogstavstørrelsen. Den vises kun, mens teksten er valgt, og er aldrig en del af modellen.

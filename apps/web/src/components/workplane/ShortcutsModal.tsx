@@ -76,7 +76,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     shortcuts: [
       { combos: ["Ctrl+Z"], label: "shortcuts.undo" },
       { combos: ["Ctrl+Shift+Z", "Ctrl+Y"], label: "shortcuts.redo" },
-      { combos: ["← / →", "Wheel"], label: "shortcuts.historyView" },
+      { combos: ["← / → / ↑ / ↓", "Wheel"], label: "shortcuts.historyView" },
       { combos: ["PgUp / PgDn"], label: "shortcuts.historyViewPage" },
       { combos: ["Home / End"], label: "shortcuts.historyViewEnds" },
       { combos: ["E"], label: "shortcuts.historyViewOpenGroup" },
@@ -230,7 +230,8 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Shift", "Alt"], label: "shortcuts.sketchResizeHandle" },
       { combos: ["1", "2", "3", "4", "5"], label: "shortcuts.sketchTools" },
       { combos: ["6", "7", "8"], label: "shortcuts.sketchSwitches" },
-      { combos: ["1", "2", "3"], label: "shortcuts.sketchEditKeys" },
+      { combos: ["1", "2", "3", "8"], label: "shortcuts.sketchEditKeys" },
+      { combos: ["Alt+Click", "Alt+Drag"], label: "shortcuts.sketchAltPointHandle" },
       { combos: ["Enter", "Esc"], label: "shortcuts.sketchTraceKeys" },
       { combos: ["Shift"], label: "shortcuts.sketchAngleSnap" },
       { combos: ["Shift"], label: "shortcuts.sketchAxisLock" },
@@ -253,6 +254,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     mode: "geometry",
     shortcuts: [
       { combos: ["← / → / ↑ / ↓", "Shift+← / → / ↑ / ↓", "Alt+← / → / ↑ / ↓"], label: "shortcuts.splitMovePlane" },
+      { combos: ["T"], label: "split.seeThrough" },
       { combos: ["Enter"], label: "shortcuts.splitApply" },
       { combos: ["Esc"], label: "shortcuts.splitCancel" },
     ],

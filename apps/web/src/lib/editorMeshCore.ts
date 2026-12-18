@@ -39,6 +39,7 @@ import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/text
 import { createKnurlGeometry } from "@/lib/knurlGeometry";
 import { fittedVaseMesh } from "@/lib/vaseShape";
 import { createTeardropGeometry } from "@/lib/teardropGeometry";
+import { createKeyholeGeometry } from "@/lib/keyholeShape";
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
@@ -521,7 +522,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     }
     case "pyramid":
-      geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth);
+      geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth, shape.pyramidCentred);
       break;
     case "trapezohedron":
       geometry = createTrapezohedronGeometry(width, height, depth, shape.sides);
@@ -629,6 +630,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "teardrop":
       geometry = createTeardropGeometry({ width, depth, height, sides: roundSideCount(shape.sides, width, depth) });
+      break;
+    case "keyhole":
+      geometry = createKeyholeGeometry({ width, depth, height, keyholeShank: shape.keyholeShank, keyholeLip: shape.keyholeLip, sides: roundSideCount(shape.sides, width, width) });
       break;
     case "port":
       geometry = createPortGeometry({ width, depth, height, cornerFillet: shape.cornerFillet, portProfile: shape.portProfile });
@@ -744,6 +748,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gridfinityOpenLeft: shape.gridfinityOpenLeft,
         gridfinityOpenRight: shape.gridfinityOpenRight,
         gridfinityLipChamfer: shape.gridfinityLipChamfer,
+        gridfinityLipStoppers: shape.gridfinityLipStoppers,
         gridfinityWallThickness: shape.gridfinityWallThickness,
         gridfinityPaddingBack: shape.gridfinityPaddingBack,
         gridfinityPaddingFront: shape.gridfinityPaddingFront,
@@ -818,6 +823,11 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisSplitBed: shape.skadisSplitBed,
         skadisScrewSpacing: shape.skadisScrewSpacing,
         skadisScrewSize: shape.skadisScrewSize,
+        skadisDividersX: shape.skadisDividersX,
+        skadisDividersZ: shape.skadisDividersZ,
+        skadisDividerThickness: shape.skadisDividerThickness,
+        skadisDividerHeight: shape.skadisDividerHeight,
+        skadisDividerInsert: shape.skadisDividerInsert,
         skadisOpenEdges: shape.skadisOpenEdges,
         tClipSeatCut: shape.tClipSeatCut,
       });
@@ -833,6 +843,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         centerHoleSize: shape.centerHoleSize,
         boreForm: shape.boreForm,
         boreFlat: shape.boreFlat,
+        boreTeeth: shape.boreTeeth,
         boreClearance: shape.boreClearance,
         gearType: shape.gearType,
         gearRim: shape.gearRim,

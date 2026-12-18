@@ -1,6 +1,6 @@
 ---
 title: Tekst og buet skrift
-summary: Opphøyd eller gravert skrift i åtte skrifttyper eller din egen, og om du vil langs en sirkelbue, som på en mynt, et lokk eller en ring.
+summary: Opphøyd eller gravert skrift i åtte skrifttyper eller din egen, og om du vil langs din egen kurve eller en sirkelbue, som på en mynt, et lokk eller en ring.
 ---
 
 ## Legge til tekst
@@ -195,12 +195,11 @@ Skal skriften ikke løpe rett, men følge kanten på en mynt, et lokk eller en r
 
 ![Tekst følger en sirkel. Alle bokstaver står på én felles linje.](shot:curved-text)
 
-Når du slår den på, går teksten langs sirkelen. Alle bokstavene står på den samme grunnlinjen, like jevnt som med vanlig tekst. Det finnes seks innstillinger:
+Når du slår den på, går teksten langs sirkelen. Alle bokstavene står på den samme grunnlinjen, like jevnt som med vanlig tekst. Det finnes fem innstillinger:
 
 - **{{ui:prop.textRadius}}** (5 til 500 mm): Radiusen til sirkelen som grunnlinjen til bokstavene går på. Bokstavene blir der de er; bare bøyingen deres endres.
 - **{{ui:prop.textLetterWidth}}** (25 til 400 %): Hvor bred hver bokstav tegnes, i prosent av sin egen bredde. Under 100 blir bokstavene smalere, over 100 bredere; høyden forblir den samme, og buen de tar opp vokser eller krymper med dem. For eksempel til en høy, smal skrift på en mynt. På rett tekst gjør innstillingen {{ui:prop.textStretch}} dette med rammen.
 - **{{ui:prop.textFullCircle}}:** Lukker sirkelen: bokstavene fordeles jevnt hele veien rundt, slik at mellomrommet mellom den siste bokstaven og den første er det samme som mellom de andre. For eksempel til en datoring («1 2 3 … 31»), en tallskive eller en skala. Hvis teksten har mellomrom, ligger det også et mellomrom i skjøten. Skjøten ligger rett overfor midten av teksten; roter teksten for å flytte den. Bokstavene beholder størrelsen sin, bare en tekst som er for lang for sirkelen blir mindre. Uten denne innstillingen tar en tekst høyst 84 % av sirkelen. Ikke for {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** Hvor høye bokstavene er. Den avhenger ikke lenger av bredden på formen.
 - **{{ui:prop.textInward}}:** Flytter teksten fra oversiden av sirkelen til undersiden. Bokstavene peker da med toppen inn mot sentrum.
 - **{{ui:prop.textFlipped}}:** Snur bare bokstavene slik at du kan lese dem fra den andre siden. Teksten blir stående på plassen sin på sirkelen.
 
@@ -209,3 +208,15 @@ Så lenge teksten er valgt, viser en tynn blå sirkel sirkelen som grunnlinjen g
 **Boksen passer rundt bokstavene.** Størrelsen og midtpunktet dens er skriftens størrelse og midtpunkt, så målene, håndtakene, justering og kontrollen mot skriverens byggevolum gjelder det som skrives ut. En tekst som lukker sirkelen sin ({{ui:prop.textFullCircle}}), beholder sentrum av sirkelen som midtpunkt: sentrert mot en sylinder eller ring sitter den konsentrisk på den. Når du drar i et håndtak, vokser radius og bokstavstørrelse sammen, slik at skriften ikke blir forvridd. Buet tekst fra tidligere lagrede design åpnes med denne boksen; bokstavene forblir der de var. All annen buet tekst går rundt en skive eller ring med knappen {{ui:inspector.textCentreOnCircle}} i innstillingene: legg teksten på legemet, klikk på knappen, så flytter teksten seg slik at sirkelen dens er sentrert på det legemet.
 
 > **Tips:** Øverst på sirkelen står bokstavene utenfor grunnlinjen; med {{ui:prop.textInward}} står de innenfor, med toppen mot sentrum. For at skriften skal få plass på en skive, bør radiusen pluss bokstavstørrelsen være mindre enn skivens radius.
+
+## Tekst på din egen kurve
+
+Skal teksten følge en bølge eller omrisset av en del i stedet for en sirkel? Slå på {{ui:prop.textPath}} i tekstens innstillinger. Teksten følger først en myk bølge. Klikk på {{ui:inspector.editTextPath}}, eller dobbeltklikk på teksten, så åpnes linjen i skissevisningen med de andre legemene rundt. Tegn den som du vil, med rette linjer, buer eller kurver, og fullfør skissen.
+
+- Det må være én enkelt linje, åpen eller lukket.
+- Teksten står midt på linjen og leses fra venstre mot høyre. På en lukket linje går den med klokka langs utsiden, med midten øverst.
+- **{{ui:prop.textPathUpright}}:** Bokstavene står oppreist i stedet for å helle med linjen.
+- **{{ui:prop.textPathOtherSide}}:** Setter teksten på den andre siden av linjen; den går da i motsatt retning.
+- En tekst som er for lang for linjen, får mindre bokstaver. I krappe svinger kan bokstaver berøre eller overlappe hverandre; en slakere sving eller mer {{ui:prop.textSpacing}} hjelper.
+
+Linjen blir der den er når du endrer teksten eller bokstavstørrelsen. Den vises bare mens teksten er valgt, og er aldri en del av modellen.
