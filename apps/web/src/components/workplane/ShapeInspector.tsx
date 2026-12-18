@@ -200,6 +200,8 @@ import { CAGED_LADDER_LIMITS, CAGED_LADDER_MAX_HEIGHT, CAGED_LADDER_MIN_HEIGHT, 
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
 import { ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_THIN, entryStairsLayout, normalizeEntryStairsNumber, normalizeEntryStairsRailing, normalizeEntryStairsStyle, type EntryStairsFields, type EntryStairsNumberKey } from "@/lib/entryStairs";
 import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
+import { STEEL_PROFILE_LIMITS, STEEL_PROFILE_THIN, STEEL_PROFILE_TYPES, isSteelProfileSheet, normalizeSteelProfileNumber, normalizeSteelProfileType, steelProfileArea, steelProfileLayout, steelProfileUsesKey, type SteelProfileFields, type SteelProfileNumberKey } from "@/lib/steelProfile";
+import { steelProfileSettingsPatch } from "@/lib/steelProfileEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
@@ -3183,6 +3185,54 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       },
       ...(railing ? [range("stairsRailHeight", "entryStairs.railHeight", 0.1, 50), range("stairsRailThickness", "entryStairs.railThickness", 0.05, 5)] : []),
     ];
+  }
+
+  if (shape.kind === "steelProfile") {
+    // Discussion #2824: every measure builds the sheet or section anew and its box follows, its foot staying in place.
+    const layout = steelProfileLayout(shape);
+    const settings = layout.settings;
+    const type = settings.steelType;
+    const sheet = isSteelProfileSheet(type);
+    const set = (change: SteelProfileFields) => onUpdate(steelProfileSettingsPatch(shape, change));
+    const round = (value: number) => plainNumber(Math.round(value * 1000) / 1000);
+    const range = (key: SteelProfileNumberKey, label: MessageKey, step: number, max: number, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
+      id: key,
+      label: t(label),
+      value: settings[key],
+      min: STEEL_PROFILE_LIMITS[key].min,
+      max,
+      typedMax: STEEL_PROFILE_LIMITS[key].max,
+      step,
+      hint,
+      showHint,
+      onChange: (value) => set({ [key]: normalizeSteelProfileNumber(key, value) }),
+    });
+    // What the numbers give, under the last row: the cross-section's area and outer measures and the length.
+    const summary = t("steelProfile.summary", { area: round(steelProfileArea(layout)), width: round(layout.width), height: round(layout.height), length: round(layout.length) });
+    const warnings = layout.warnings.map((warning) => (warning === "thin" ? t("steelProfile.thin", { width: plainNumber(STEEL_PROFILE_THIN) }) : t("steelProfile.thick")));
+    // The thickness is the sheet's, the web's, a hollow section's wall or an angle's legs, named for what it is.
+    const thicknessLabel: MessageKey = sheet ? "steelProfile.sheetThickness" : type === "rhs" || type === "chs" ? "steelProfile.wall" : type === "angle" ? "steelProfile.thickness" : "steelProfile.web";
+    const rows: ShapePropertyConfig[] = [
+      {
+        type: "select",
+        id: "steelType",
+        label: t("steelProfile.type"),
+        value: type,
+        // Only the family the part belongs to: a sheet's types or a section's, as its tile put it in; the AI may change family.
+        options: STEEL_PROFILE_TYPES.filter((value) => isSteelProfileSheet(value) === sheet).map((value) => ({ value, label: t(`steelProfile.type.${value}` as MessageKey) })),
+        hint: t("steelProfile.typeHint"),
+        onChange: (value) => set({ steelType: normalizeSteelProfileType(value) }),
+      },
+      range("steelLength", "steelProfile.length", 1, 300),
+      range("steelWidth", type === "chs" ? "steelProfile.diameter" : "steelProfile.width", 0.1, sheet ? 300 : 50),
+      ...(steelProfileUsesKey(type, "steelHeight") ? [range("steelHeight", "steelProfile.height", 0.1, sheet ? 20 : 50)] : []),
+      range("steelThickness", thicknessLabel, 0.05, 5),
+      ...(steelProfileUsesKey(type, "steelFlange") ? [range("steelFlange", "steelProfile.flange", 0.05, 5)] : []),
+      ...(sheet ? [range("steelPitch", "steelProfile.pitch", 0.1, 50)] : []),
+    ];
+    const last = rows[rows.length - 1] as ShapePropertyConfig & { hint?: string; showHint?: boolean };
+    rows[rows.length - 1] = { ...last, hint: [summary, ...warnings].join(" "), showHint: warnings.length > 0 } as ShapePropertyConfig;
+    return rows;
   }
 
   if (shape.kind === "gratingPlatform") {

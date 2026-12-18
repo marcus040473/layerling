@@ -32,7 +32,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧或自繪曲線排列，以及 {{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是量測工具，永遠不會出現在匯出檔案中。
-- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九種風格，用於窗戶、門、屋頂和招牌）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九種風格，用於窗戶、門、屋頂和招牌）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}、{{ui:shape.steelProfile}} 和 {{ui:shape.steelProfileSheet}}。
 
 要得到三角形有兩種方式：三邊的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的「Roof」；{{ui:shape.wedge}} 則是直角三角形。兩者都是真正的三角柱。想挖出三角形孔，可複製該形狀、把副本縮小、標記為孔，再用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 對齊。{{ui:editor.tool.align}} 會按三邊 {{ui:shape.polygon}} 自身的幾何中心而非邊界框來置中，而 {{ui:editor.tool.centerOnWorkplane}} 和 {{ui:shape.wedge}} 則使用邊界框，也就是包住形狀的最小方框，所以切掉一半的正方形仍算作完整正方形。命令搜尋（[[Ctrl]]+[[K]]）在「triangle」下也找得到這兩種形狀，在「roof」下則找得到多邊形。楔形的屬性裡還有{{ui:prop.wedgeAngle}}，即其斜面與平台的夾角。輸入一個角度，高度會在寬度不變的情況下隨之改變，便於把面上的工作平面設成一定的傾角。
 
@@ -425,6 +425,12 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 每條邊都有自己的扶手開關。{{ui:gratingPlatform.postSpacing}} 是立柱之間的最大距離；{{ui:gratingPlatform.midrail}} 和 {{ui:gratingPlatform.toePlate}} 加上一根半高處的橫桿和一塊底部的擋板。{{ui:gratingPlatform.opening}} 在一條邊的扶手上留出缺口，供爬梯或階梯使用，缺口兩側各有一根立柱；{{ui:gratingPlatform.openingOffset}} 在前側和後側邊上從左端算起，在左側和右側邊上從後端算起。
 
 範例（N 比例）：12 × 8 mm，邊框 0.8 mm，四條邊都有扶手，左側邊上離角 2 mm 處有一個 4 mm 的開口，正好在短邊中間。0.3 mm 的主條、間隙至少 0.5 mm，得到 7 根主條、間隙 0.54 mm；橫條間距最多 1.5 mm，得到 6 根、間距 1.49 mm。
+
+### 浪板與型鋼
+
+{{ui:shape.steelProfileSheet}}和{{ui:shape.steelProfile}}是用於模型建築、橋梁、廠房和起重機的等截面長零件。兩者都在{{ui:library.section.architecture}}中。板材平放，波紋沿長度方向：{{ui:steelProfile.type.sine}}, {{ui:steelProfile.type.trapezoid}}, {{ui:steelProfile.type.rib}} 或 {{ui:steelProfile.type.standingSeam}}；{{ui:steelProfile.height}}和{{ui:steelProfile.pitch}}決定波紋。型鋼為{{ui:steelProfile.type.h}}, {{ui:steelProfile.type.i}}, {{ui:steelProfile.type.channel}}, {{ui:steelProfile.type.angle}}, {{ui:steelProfile.type.tee}}, {{ui:steelProfile.type.zed}}, {{ui:steelProfile.type.rhs}} 或 {{ui:steelProfile.type.chs}}。它依無需支撐即可列印的方向擺放（工字鋼翼板朝下、槽鋼開口朝上、T 型鋼倒置）；做立柱或吊車梁時請旋轉它。
+
+{{ui:steelProfile.length}}、{{ui:steelProfile.width}}和{{ui:steelProfile.height}}是外形尺寸；厚度決定板材、腹板、翼板或管壁。換成另一類型時從該類型自己的尺寸開始，長度保持不變。最後一欄下方的說明列出截面積，並在零件比列印最小值還薄時提出警告。範例（H0，1:87）：長 60 mm、高 4 mm、寬 2.4 mm 的工字鋼；60 × 40 mm、波距 3 mm 的正弦波屋面板。由整數個波組成的板兩側都以波谷結束，下一片板可以搭接。
 
 ## 管夾
 

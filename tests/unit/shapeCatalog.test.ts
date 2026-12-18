@@ -56,8 +56,11 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("cagedLadder")).toBe(pattiesIndex + 4);
     expect(kinds.indexOf("entryStairs")).toBe(pattiesIndex + 5);
     expect(kinds.indexOf("gratingPlatform")).toBe(pattiesIndex + 6);
-    expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 7);
-    expect(rulerIndex).toBe(pattiesIndex + 8);
+    // The steel section and the corrugated sheet (Discussion #2824): two tiles of one kind.
+    expect(kinds.indexOf("steelProfile")).toBe(pattiesIndex + 7);
+    expect(kinds.lastIndexOf("steelProfile")).toBe(pattiesIndex + 8);
+    expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 9);
+    expect(rulerIndex).toBe(pattiesIndex + 10);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

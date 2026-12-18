@@ -32,7 +32,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}، وهي أداة قياس فقط ولا تظهر أبدًا في التصدير.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}} و{{ui:shape.steelProfile}} و{{ui:shape.steelProfileSheet}}.
 
 تحصل على مثلث بطريقتين: {{ui:shape.polygon}} بثلاثة أضلاع هو مثلث متساوي الساقين، وهو "Roof" في Tinkercad، و{{ui:shape.wedge}} هو مثلث قائم الزاوية. كلاهما منشورات ثلاثية حقيقية. لثقب مثلث، انسخ الشكل، واجعل النسخة أصغر، وعلمها كثقب وقم بمحاذاتها مع {{ui:editor.tool.centerOnWorkplane}} أو {{ui:editor.tool.align}}. يوسّط {{ui:editor.tool.align}} شكل {{ui:shape.polygon}} ثلاثي الأضلاع حول مركزه الهندسي بدلًا من مربع الإحاطة، بينما يعمل {{ui:editor.tool.centerOnWorkplane}} و{{ui:shape.wedge}} مع مربع الإحاطة، وهو أصغر صندوق يحيط بالشكل، لذا فإن المربع المنصف يظل محسوبًا كمربع كامل. البحث عن الأوامر ([[Ctrl]]+[[K]]) يجد كلا الشكلين أيضًا تحت "مثلث"، والمضلع تحت "سقف". تعرض خصائص الإسفين أيضًا {{ui:prop.wedgeAngle}}، أي زاوية ميله بالنسبة إلى اللوحة. اكتب زاوية فيتغير الارتفاع ليناسبها بالعرض نفسه، وهذا مفيد لإمالة سطح عمل على وجه.
 
@@ -425,6 +425,12 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 لكل حافة مفتاح درابزين خاص بها. {{ui:gratingPlatform.postSpacing}} هي أكبر مسافة بين القوائم؛ و{{ui:gratingPlatform.midrail}} و{{ui:gratingPlatform.toePlate}} يضيفان قضيبًا في المنتصف ولوحًا عند القاعدة. {{ui:gratingPlatform.opening}} تترك فجوة في درابزين حافة واحدة لسلم أو درج، مع قائم على كل جانب؛ و{{ui:gratingPlatform.openingOffset}} تُحسب من الطرف الأيسر للحافتين الأمامية والخلفية ومن الطرف الخلفي للحافتين اليسرى واليمنى.
 
 مثال (مقياس N): ‏12 × 8 مم بإطار 0.8 مم، ودرابزين على الحواف الأربع، وفتحة 4 مم على بعد 2 مم من زاوية الحافة اليسرى، أي في منتصف الحافة القصيرة. قضبان رئيسية من 0.3 مم بفجوات لا تقل عن 0.5 مم تعطي 7 قضبان بفجوات 0.54 مم، وقضبان عرضية لا تتباعد أكثر من 1.5 مم تعطي 6 منها، بين كل اثنين 1.49 مم.
+
+### صفائح مموجة ومقاطع فولاذية
+
+{{ui:shape.steelProfileSheet}} و{{ui:shape.steelProfile}} قطع طويلة بمقطع واحد لمجسمات المباني والجسور والهناجر والرافعات. تجد كليهما تحت {{ui:library.section.architecture}}. يستلقي الصفيح مسطحًا وتموجاته على طوله: {{ui:steelProfile.type.sine}}, {{ui:steelProfile.type.trapezoid}}, {{ui:steelProfile.type.rib}} أو {{ui:steelProfile.type.standingSeam}}؛ ويحدد {{ui:steelProfile.height}} و{{ui:steelProfile.pitch}} التموجات. المقطع هو {{ui:steelProfile.type.h}}, {{ui:steelProfile.type.i}}, {{ui:steelProfile.type.channel}}, {{ui:steelProfile.type.angle}}, {{ui:steelProfile.type.tee}}, {{ui:steelProfile.type.zed}}, {{ui:steelProfile.type.rhs}} أو {{ui:steelProfile.type.chs}}. يستلقي كما يُطبع دون دعامات (I على شفة، وU مفتوح للأعلى، وT مقلوب)؛ أدِره لعمود أو لعارضة رافعة.
+
+{{ui:steelProfile.length}} و{{ui:steelProfile.width}} و{{ui:steelProfile.height}} هي المقاسات الخارجية؛ وتحدد السماكات الصفيح أو الجذع أو الشفتين أو الجدار. يبدأ النوع الآخر بمقاساته الخاصة ويحتفظ بالطول. يعطي السطر تحت الحقل الأخير مساحة المقطع ويحذّر عندما يكون جزء أرق من الحد الأدنى للطباعة. مثال (H0، 1:87): كمرة I بطول 60 مم وارتفاع 4 مم وعرض 2.4 مم؛ وصفيح سقف جيبي 60 × 40 مم بتموجات كل 3 مم. الصفيح المكون من تموجات كاملة ينتهي بقاع من الجانبين، فيتراكب الصفيح التالي فوقه.
 
 ## مشبك أنبوب
 

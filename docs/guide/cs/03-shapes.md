@@ -32,7 +32,7 @@ Knihovna nabízí:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, i po oblouku nebo po vlastní křivce, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} a {{ui:shape.qrCode}}, viz [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy, {{ui:shape.patties}}, deska se vzorem pro šablony a razítka, a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, které pouze měří a neexportuje se.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}}, {{ui:shape.gratingPlatform}}, {{ui:shape.steelProfile}} a {{ui:shape.steelProfileSheet}}.
 
 Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami tvoří rovnoramenný trojúhelník, obdobu střechy v Tinkercadu. {{ui:shape.wedge}} má pravoúhlý trojúhelník. Oba jsou skutečné trojboké hranoly. Pro trojúhelníkový otvor tvar zkopírujte, zmenšete, přepněte na výřez a zarovnejte přes {{ui:editor.tool.centerOnWorkplane}} nebo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centruje trojstranný {{ui:shape.polygon}} na jeho vlastní geometrický střed, nikoli podle ohraničujícího kvádru, zatímco {{ui:editor.tool.centerOnWorkplane}} a {{ui:shape.wedge}} používají ohraničující kvádr — nejmenší kvádr obklopující tvar, takže i polovina čtverce má stejné krajní rozměry jako celý čtverec. Vyhledávání [[Ctrl]]+[[K]] najde oba tvary i pod názvem „triangle“ a mnohoúhelník pod názvem „roof“. Vlastnosti klínu ukazují také {{ui:prop.wedgeAngle}}, úhel jeho šikmé plochy vůči podložce. Zadejte úhel a výška se při stejné šířce přizpůsobí, což se hodí k naklonění pracovní roviny na ploše.
 
@@ -425,6 +425,12 @@ Příklad (měřítko N): 3,6 mm k prahu ve 3 stupních, 6,5 mm světlá šířk
 Každá hrana má vlastní vypínač zábradlí. {{ui:gratingPlatform.postSpacing}} je největší vzdálenost mezi sloupky; {{ui:gratingPlatform.midrail}} a {{ui:gratingPlatform.toePlate}} přidají střední tyč a lištu u paty. {{ui:gratingPlatform.opening}} nechá v zábradlí jedné hrany mezeru pro žebřík nebo schodiště, se sloupkem na každé straně; {{ui:gratingPlatform.openingOffset}} se počítá od levého konce přední a zadní hrany a od zadního konce levé a pravé hrany.
 
 Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čtyřech hranách a průchod 4 mm, 2 mm od rohu levé hrany, tedy uprostřed krátké hrany. Hlavní pruty 0,3 mm s mezerami aspoň 0,5 mm dají 7 prutů s mezerami 0,54 mm a příčné pruty nejvýš 1,5 mm od sebe dají 6 prutů po 1,49 mm.
+
+### Vlnité plechy a ocelové profily
+
+{{ui:shape.steelProfileSheet}} a {{ui:shape.steelProfile}} jsou dlouhé díly jednoho průřezu pro modely budov, mostů, hal a jeřábů. Najdete je v {{ui:library.section.architecture}}. Plech leží naplocho, vlny vedou podélně: {{ui:steelProfile.type.sine}}, {{ui:steelProfile.type.trapezoid}}, {{ui:steelProfile.type.rib}} nebo {{ui:steelProfile.type.standingSeam}}; {{ui:steelProfile.height}} a {{ui:steelProfile.pitch}} určují vlny. Profil je {{ui:steelProfile.type.h}}, {{ui:steelProfile.type.i}}, {{ui:steelProfile.type.channel}}, {{ui:steelProfile.type.angle}}, {{ui:steelProfile.type.tee}}, {{ui:steelProfile.type.zed}}, {{ui:steelProfile.type.rhs}} nebo {{ui:steelProfile.type.chs}}. Leží tak, jak se tiskne bez podpěr (I na pásnici, U otevřené nahoru, T vzhůru nohama); pro sloup nebo jeřábovou dráhu ho otočte.
+
+{{ui:steelProfile.length}}, {{ui:steelProfile.width}} a {{ui:steelProfile.height}} jsou vnější rozměry; tloušťky určují plech, stojinu, pásnice nebo stěnu. Jiný druh začíná svými rozměry a délku zachová. Řádek pod posledním polem udává plochu průřezu a varuje, když je část tenčí než tiskové minimum. Příklad (H0, 1:87): nosník I dlouhý 60 mm, vysoký 4 mm a široký 2,4 mm; sinusový střešní plech 60 × 40 mm s vlnami po 3 mm. Plech z celých vln končí na obou stranách údolím, takže další plech ho překryje.
 
 ## Trubková objímka
 

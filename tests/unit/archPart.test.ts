@@ -323,8 +323,9 @@ describe("building parts (archPart)", () => {
 
   it("has one library tile per style, each starting as its own part at its own size", () => {
     const section = SHAPE_LIBRARY_SECTIONS.find((entry) => entry.id === "architecture")!;
-    // The window frame (Discussion #2490), the caged ladder (Discussion #2571), the entry stairs (Discussion #2602) and the grating platform (Discussion #2637) share the section as shapes of their own.
-    expect(section.shapes.filter((id) => id !== "windowFrame" && id !== "cagedLadder" && id !== "entryStairs" && id !== "gratingPlatform").sort()).toEqual(ARCH_PART_LIBRARY_ENTRIES.map((entry) => entry.id).sort());
+    // The window frame (Discussion #2490), the caged ladder (Discussion #2571), the entry stairs (Discussion #2602), the grating platform (Discussion #2637) and the steel sections and corrugated sheets (Discussion #2824) share the section as shapes of their own.
+    const ownShapes = ["windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "steelProfile", "steelProfile-sheet"];
+    expect(section.shapes.filter((id) => !ownShapes.includes(id)).sort()).toEqual(ARCH_PART_LIBRARY_ENTRIES.map((entry) => entry.id).sort());
     for (const entry of ARCH_PART_LIBRARY_ENTRIES) {
       const asset = libraryShapeAssets.find((candidate) => candidate.id === entry.id);
       expect(asset, entry.id).toBeDefined();

@@ -32,7 +32,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลมหรือเส้นโค้งของคุณเอง, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}} ซึ่งเป็นเครื่องมือวัดเพียงอย่างเดียวและจะไม่ปรากฏในการส่งออกไฟล์
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}}, {{ui:shape.gratingPlatform}}, {{ui:shape.steelProfile}} และ {{ui:shape.steelProfileSheet}}
 
 คุณสามารถสร้างรูปสามเหลี่ยมได้ 2 วิธี: {{ui:shape.polygon}} ที่มี 3 ด้านจะเป็นสามเหลี่ยมหน้าจั่วเหมือน "Roof" ใน Tinkercad และ {{ui:shape.wedge}} จะเป็นสามเหลี่ยมมุมฉาก ทั้งสองแบบเป็นปริซึมสามเหลี่ยมจริง หากต้องการทำรูสามเหลี่ยม ให้คัดลอกรูปทรง ปรับขนาดตัวสำเนาให้เล็กลง กำหนดให้เป็นรูเจาะ แล้วจัดแนวด้วย {{ui:editor.tool.centerOnWorkplane}} หรือ {{ui:editor.tool.align}} {{ui:editor.tool.align}} จะจัดกึ่งกลาง {{ui:shape.polygon}} แบบ 3 ด้านตามจุดศูนย์กลางทางเรขาคณิตของตัวมันเอง ไม่ใช่ตามกล่องขอบเขต ขณะที่ {{ui:editor.tool.centerOnWorkplane}} และ {{ui:shape.wedge}} จะใช้กล่องขอบเขต ซึ่งเป็นกล่องที่เล็กที่สุดที่ครอบรูปทรงนั้นไว้ ดังนั้นสี่เหลี่ยมจัตุรัสที่ถูกผ่าครึ่งก็ยังคงนับเป็นสี่เหลี่ยมจัตุรัสเต็มรูป การค้นหาคำสั่ง ([[Ctrl]]+[[K]]) ก็สามารถค้นหารูปทรงทั้งสองนี้ได้ด้วยคำว่า "triangle" และค้นหารูปหลายเหลี่ยมได้ด้วยคำว่า "roof" เช่นกัน ในคุณสมบัติของรูปลิ่มยังแสดงค่า {{ui:prop.wedgeAngle}} ซึ่งเป็นมุมเอียงเทียบกับฐานพิมพ์ เมื่อพิมพ์ค่ามุมลงไป ความสูงจะปรับตามให้สอดคล้องกันโดยใช้ความกว้างเดิม ซึ่งสะดวกมากสำหรับการตั้งค่าระนาบทำงานบนพื้นผิวตามมุมที่ต้องการ
 
@@ -425,6 +425,12 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 แต่ละขอบมีสวิตช์ราวจับของตัวเอง {{ui:gratingPlatform.postSpacing}} คือระยะห่างมากที่สุดระหว่างเสา {{ui:gratingPlatform.midrail}} และ {{ui:gratingPlatform.toePlate}} เพิ่มราวที่ครึ่งความสูงและแผ่นที่โคน {{ui:gratingPlatform.opening}} เว้นช่องในราวจับของขอบหนึ่งไว้สำหรับบันได โดยมีเสาทั้งสองข้าง {{ui:gratingPlatform.openingOffset}} นับจากปลายซ้ายของขอบหน้าและขอบหลัง และนับจากปลายด้านหลังของขอบซ้ายและขอบขวา
 
 ตัวอย่าง (สเกล N): 12 × 8 mm กรอบ 0.8 mm มีราวจับทั้งสี่ขอบ และช่องเปิด 4 mm ห่างจากมุม 2 mm บนขอบซ้าย คือกลางขอบด้านสั้น แท่งหลัก 0.3 mm ที่มีช่องว่างอย่างน้อย 0.5 mm ได้ 7 แท่ง ช่องว่าง 0.54 mm และแท่งขวางที่ห่างกันไม่เกิน 1.5 mm ได้ 6 แท่ง ห่างกัน 1.49 mm
+
+### แผ่นลอนและเหล็กรูปพรรณ
+
+{{ui:shape.steelProfileSheet}} และ {{ui:shape.steelProfile}} เป็นชิ้นส่วนยาวที่มีหน้าตัดเดียวสำหรับโมเดลอาคาร สะพาน โรงงาน และเครน พบได้ทั้งสองอย่างใน {{ui:library.section.architecture}} แผ่นวางราบโดยลอนวิ่งตามความยาว: {{ui:steelProfile.type.sine}}, {{ui:steelProfile.type.trapezoid}}, {{ui:steelProfile.type.rib}} หรือ {{ui:steelProfile.type.standingSeam}} โดย {{ui:steelProfile.height}} และ {{ui:steelProfile.pitch}} กำหนดลอน เหล็กรูปพรรณคือ {{ui:steelProfile.type.h}}, {{ui:steelProfile.type.i}}, {{ui:steelProfile.type.channel}}, {{ui:steelProfile.type.angle}}, {{ui:steelProfile.type.tee}}, {{ui:steelProfile.type.zed}}, {{ui:steelProfile.type.rhs}} หรือ {{ui:steelProfile.type.chs}} วางในท่าที่พิมพ์ได้โดยไม่ต้องมีซัพพอร์ต (I วางบนปีก, U เปิดขึ้น, T คว่ำ) หมุนเมื่อต้องการใช้เป็นเสาหรือคานเครน
+
+{{ui:steelProfile.length}}, {{ui:steelProfile.width}} และ {{ui:steelProfile.height}} คือขนาดภายนอก ความหนากำหนดแผ่น เอว ปีก หรือผนัง ชนิดอื่นจะเริ่มจากขนาดของตัวเองและคงความยาวไว้ บรรทัดใต้ช่องสุดท้ายบอกพื้นที่หน้าตัดและเตือนเมื่อส่วนใดบางกว่าค่าต่ำสุดของการพิมพ์ ตัวอย่าง (H0, 1:87): เหล็ก I ยาว 60 มม. สูง 4 มม. กว้าง 2.4 มม.; แผ่นหลังคาลอนไซน์ 60 × 40 มม. ระยะลอน 3 มม. แผ่นที่มีลอนครบจำนวนจะจบด้วยท้องลอนทั้งสองข้าง แผ่นถัดไปจึงวางซ้อนทับได้
 
 ## แคลมป์รัดท่อ
 

@@ -63,6 +63,7 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createSteelProfileGeometry } from "@/lib/steelProfileGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
@@ -599,6 +600,13 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     stairsRailHeight: shape.stairsRailHeight,
     stairsRailThickness: shape.stairsRailThickness,
     stairsKernel: shape.kind === "entryStairs" ? manifoldRevision() : undefined,
+    steelType: shape.steelType,
+    steelLength: shape.steelLength,
+    steelWidth: shape.steelWidth,
+    steelHeight: shape.steelHeight,
+    steelThickness: shape.steelThickness,
+    steelFlange: shape.steelFlange,
+    steelPitch: shape.steelPitch,
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -1372,6 +1380,13 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     stairsRailHeight: shape.stairsRailHeight,
     stairsRailThickness: shape.stairsRailThickness,
     stairsKernel: shape.kind === "entryStairs" ? manifoldRevision() : undefined,
+    steelType: shape.steelType,
+    steelLength: shape.steelLength,
+    steelWidth: shape.steelWidth,
+    steelHeight: shape.steelHeight,
+    steelThickness: shape.steelThickness,
+    steelFlange: shape.steelFlange,
+    steelPitch: shape.steelPitch,
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -3557,6 +3572,9 @@ export function createShapeObject(
     case "gratingPlatform":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createGratingPlatformGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "steelProfile":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSteelProfileGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "icosahedron":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => new THREE.IcosahedronGeometry(size / 2, 1)), material, shape);
       break;
@@ -4136,7 +4154,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "steelProfile", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

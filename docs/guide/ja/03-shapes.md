@@ -32,7 +32,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
-- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}、{{ui:shape.steelProfile}}、{{ui:shape.steelProfileSheet}}。
 
 三角形を作るには 2 つの方法があります。辺が 3 つの{{ui:shape.polygon}}は二等辺三角形（Tinkercad の「屋根」にあたります）で、{{ui:shape.wedge}}は直角三角形です。どちらも本物の三角柱です。三角形の穴をあけたいときは、シェイプをコピーして少し小さくし、「穴」にしてから{{ui:editor.tool.centerOnWorkplane}}か{{ui:editor.tool.align}}で位置を合わせます。{{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}をバウンディングボックスではなく幾何学的な中心にそろえますが、{{ui:editor.tool.centerOnWorkplane}}と{{ui:shape.wedge}}はバウンディングボックス（シェイプをぴったり囲むいちばん小さい四角い箱）を基準にするので、正方形を半分に切った形でも 1 つの正方形として計算されます。コマンド検索（[[Ctrl]]+[[K]]）では、「triangle」と打つと両方見つかり、「roof」と打つと多角形が見つかります。くさびのプロパティには、プレートに対する坂の角度を示す{{ui:prop.wedgeAngle}}もあります。角度を入力すると幅はそのままで高さが変わるので、面の作業平面を決まった角度にかたむけて置きたいときに便利です。
 
@@ -425,6 +425,12 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 辺ごとに手すりのスイッチがあります。{{ui:gratingPlatform.postSpacing}}は支柱の間隔の上限です。{{ui:gratingPlatform.midrail}}と{{ui:gratingPlatform.toePlate}}で、中ほどの横桟と足もとの板を加えます。{{ui:gratingPlatform.opening}}は、はしごや階段のために一つの辺の手すりにすき間を空け、その両側に支柱を立てます。{{ui:gratingPlatform.openingOffset}}は、前と後ろの辺では左端から、左と右の辺では後ろ端から測ります。
 
 例(Nゲージ):12 × 8 mm、枠0.8 mm、4つの辺すべてに手すり、左の辺の角から2 mmの位置に4 mmの開口(短い辺の中央)。主バー0.3 mm、すき間0.5 mm以上で、バーは7本、すき間は0.54 mmになります。クロスバーの間隔を1.5 mm以下にすると6本になり、間隔は1.49 mmです。
+
+### 波板と形鋼
+
+{{ui:shape.steelProfileSheet}}と{{ui:shape.steelProfile}}は、模型の建物、橋、工場、クレーン用の一定断面の長い部品です。どちらも{{ui:library.section.architecture}}にあります。板は平らに置かれ、波が長さ方向に走ります：{{ui:steelProfile.type.sine}}, {{ui:steelProfile.type.trapezoid}}, {{ui:steelProfile.type.rib}} または {{ui:steelProfile.type.standingSeam}}。{{ui:steelProfile.height}}と{{ui:steelProfile.pitch}}で波を決めます。形鋼は{{ui:steelProfile.type.h}}, {{ui:steelProfile.type.i}}, {{ui:steelProfile.type.channel}}, {{ui:steelProfile.type.angle}}, {{ui:steelProfile.type.tee}}, {{ui:steelProfile.type.zed}}, {{ui:steelProfile.type.rhs}} または {{ui:steelProfile.type.chs}}です。サポートなしで印刷できる向きに置かれます（Iはフランジを下、Uは上向きに開き、Tは逆さ）。柱やクレーンの桁にするときは回してください。
+
+{{ui:steelProfile.length}}、{{ui:steelProfile.width}}、{{ui:steelProfile.height}}は外形寸法で、厚さは板、ウェブ、フランジ、または管壁を決めます。別の種類はその種類の寸法から始まり、長さはそのままです。最後の欄の下の行に断面積が表示され、印刷の最小値より薄い部分があると警告します。例（H0、1:87）：長さ60 mm、高さ4 mm、幅2.4 mmのI形鋼。波の間隔3 mmで60 × 40 mmのサイン波の屋根板。波の数がちょうど整数の板は両端が谷で終わるので、次の板を重ねられます。
 
 ## パイプクランプ
 

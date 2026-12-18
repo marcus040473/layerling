@@ -44,6 +44,7 @@ import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
+import { createSteelProfileGeometry } from "@/lib/steelProfileGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -1404,6 +1405,42 @@ describe("palette icon of the grating platform", () => {
       lay: false,
       azimuth: 35,
       elevation: 45,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the steel section", () => {
+  it("renders a short, stout I-beam on its flange, its end towards the viewer", () => {
+    // Short and thick-walled so the I reads at icon size; the end face turned towards the viewer.
+    const geometry = createSteelProfileGeometry({ steelType: "i", steelLength: 14, steelWidth: 6, steelHeight: 9, steelThickness: 1.4, steelFlange: 1.6 });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/steelProfile.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 60,
+      elevation: 25,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the corrugated sheet", () => {
+  it("renders a square sinusoidal sheet with a few deep corrugations, seen from above at a slant", () => {
+    // Few, deep waves so they read at icon size.
+    const geometry = createSteelProfileGeometry({ steelType: "sine", steelLength: 16, steelWidth: 16, steelHeight: 2.6, steelThickness: 0.8, steelPitch: 4 });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/steelProfile-sheet.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 30,
+      elevation: 40,
       build: () => flat,
     });
   });

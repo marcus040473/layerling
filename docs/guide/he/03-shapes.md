@@ -32,7 +32,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}}, {{ui:shape.gratingPlatform}}, {{ui:shape.steelProfile}} ו-{{ui:shape.steelProfileSheet}}.
 
 אפשר לקבל משולש בשתי דרכים: ה-{{ui:shape.polygon}} עם שלוש צלעות הוא משולש שווה שוקיים, ה-«Roof» של Tinkercad, וה-{{ui:shape.wedge}} הוא משולש ישר זווית. שניהם מנסרות משולשות אמיתיות. לחור משולש, שכפלו את הצורה, הקטינו את העותק, סמנו אותו כחור ויישרו אותו עם {{ui:editor.tool.centerOnWorkplane}} או {{ui:editor.tool.align}}. {{ui:editor.tool.align}} ממרכז {{ui:shape.polygon}} תלת-צלעי על המרכז הגאומטרי שלו ולא על תיבת התוחמת, בעוד {{ui:editor.tool.centerOnWorkplane}} ו-{{ui:shape.wedge}} משתמשים בתיבת התוחמת, התיבה הקטנה ביותר שמקיפה את הצורה, ולכן ריבוע שחצוי עדיין נחשב לריבוע שלם. חיפוש הפקודות ([[Ctrl]]+[[K]]) מוצא את שתי הצורות גם תחת «triangle», ואת המצולע תחת «roof». מאפייני הטריז מציגים גם את {{ui:prop.wedgeAngle}}, זווית השיפוע שלו ביחס למשטח. הקלידו זווית והגובה משתנה בהתאם באותו רוחב, וזה שימושי להגדרת מישור עבודה של פאה בזווית.
 
@@ -425,6 +425,12 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 לכל צלע יש מתג מעקה משלה. {{ui:gratingPlatform.postSpacing}} הוא המרחק הגדול ביותר בין העמודים; {{ui:gratingPlatform.midrail}} ו-{{ui:gratingPlatform.toePlate}} מוסיפים מוט באמצע ולוח בתחתית. {{ui:gratingPlatform.opening}} משאיר פתח במעקה של צלע אחת לסולם או למדרגות, עם עמוד בכל צד; {{ui:gratingPlatform.openingOffset}} נמדד מהקצה השמאלי של הצלע הקדמית והאחורית ומהקצה האחורי של הצלע השמאלית והימנית.
 
 דוגמה (קנה מידה N): ‏12 × 8 מ"מ עם מסגרת של 0.8 מ"מ, מעקות בכל ארבע הצלעות ופתח של 4 מ"מ במרחק 2 מ"מ מהפינה של הצלע השמאלית, באמצע הצלע הקצרה. מוטות ראשיים של 0.3 מ"מ עם רווחים של 0.5 מ"מ לפחות נותנים 7 מוטות עם רווחים של 0.54 מ"מ, ומוטות רוחב במרחק של 1.5 מ"מ לכל היותר נותנים 6 מוטות, 1.49 מ"מ זה מזה.
+
+### פחים גליים ופרופילי פלדה
+
+{{ui:shape.steelProfileSheet}} ו{{ui:shape.steelProfile}} הם חלקים ארוכים בעלי חתך אחד לדגמים של בניינים, גשרים, אולמות ועגורנים. שניהם נמצאים תחת {{ui:library.section.architecture}}. פח שוכב שטוח והגלים לאורכו: {{ui:steelProfile.type.sine}}, {{ui:steelProfile.type.trapezoid}}, {{ui:steelProfile.type.rib}} או {{ui:steelProfile.type.standingSeam}}; {{ui:steelProfile.height}} ו{{ui:steelProfile.pitch}} קובעים את הגלים. פרופיל הוא {{ui:steelProfile.type.h}}, {{ui:steelProfile.type.i}}, {{ui:steelProfile.type.channel}}, {{ui:steelProfile.type.angle}}, {{ui:steelProfile.type.tee}}, {{ui:steelProfile.type.zed}}, {{ui:steelProfile.type.rhs}} או {{ui:steelProfile.type.chs}}. הוא שוכב כפי שהוא מודפס בלי תמיכות (I על אוגן, U פתוח למעלה, T הפוך); סובבו אותו לעמוד או לקורת עגורן.
+
+{{ui:steelProfile.length}}, {{ui:steelProfile.width}} ו{{ui:steelProfile.height}} הם המידות החיצוניות; העוביים קובעים את הפח, הגוף, האוגנים או הדופן. סוג אחר מתחיל במידות שלו ושומר על האורך. השורה מתחת לשדה האחרון נותנת את שטח החתך ומזהירה כשחלק דק ממינימום ההדפסה. דוגמה (H0, ‏1:87): קורת I באורך 60 מ"מ, גובה 4 מ"מ ורוחב 2.4 מ"מ; פח גג סינוסי 60 × 40 מ"מ עם גלים כל 3 מ"מ. פח שבנוי מגלים שלמים מסתיים בשקע בשני הצדדים, כך שהפח הבא חופף אותו.
 
 ## מהדק צינור
 

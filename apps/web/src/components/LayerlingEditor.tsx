@@ -365,6 +365,8 @@ import { CAGED_LADDER_KEYS, type CagedLadderFields } from "@/lib/cagedLadder";
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
 import { ENTRY_STAIRS_KEYS, type EntryStairsFields } from "@/lib/entryStairs";
 import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
+import { STEEL_PROFILE_KEYS, type SteelProfileFields } from "@/lib/steelProfile";
+import { steelProfileSettingsPatch } from "@/lib/steelProfileEdit";
 import { GRATING_PLATFORM_KEYS, type GratingPlatformFields } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
@@ -21272,6 +21274,17 @@ export function LayerlingEditor({
           // Discussion #2602: the stairs' box follows their settings, as in the panel, unless a size is asked for as well.
           const change = Object.fromEntries(ENTRY_STAIRS_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as EntryStairsFields;
           const fitted = entryStairsSettingsPatch(target, change);
+          const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
+          Object.entries(fitted).forEach(([key, value]) => {
+            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
+            if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
+        }
+        if (target.kind === "steelProfile" && STEEL_PROFILE_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2824: the part's box follows its settings, as in the panel, unless a size is asked for as well; a
+          // new type without measures takes that type's own start.
+          const change = Object.fromEntries(STEEL_PROFILE_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as SteelProfileFields;
+          const fitted = steelProfileSettingsPatch(target, change);
           const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
           Object.entries(fitted).forEach(([key, value]) => {
             if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;

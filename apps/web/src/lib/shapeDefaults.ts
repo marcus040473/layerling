@@ -61,6 +61,8 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
   if (kind === "entryStairs") return null;
   // And a grating platform (Discussion #2637).
   if (kind === "gratingPlatform") return null;
+  // And a steel section or corrugated sheet (Discussion #2824), whose two tiles start differently.
+  if (kind === "steelProfile") return null;
   return toolbarShapeAssets.find((asset) => asset.kind === kind) ?? null;
 }
 

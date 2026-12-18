@@ -63,6 +63,7 @@ export type ShapeKind =
   | "cagedLadder"
   | "entryStairs"
   | "gratingPlatform"
+  | "steelProfile"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -429,6 +430,14 @@ export type ShapeCustomization = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Corrugated sheet or steel section (lib/steelProfile.ts, Discussion #2824): the type, the length, the cross-section's width and height, the sheet's, web's or wall's thickness, the flanges' thickness and the corrugations' pitch, in mm. */
+  steelType?: "sine" | "trapezoid" | "rib" | "standingSeam" | "h" | "i" | "channel" | "angle" | "tee" | "zed" | "rhs" | "chs";
+  steelLength?: number;
+  steelWidth?: number;
+  steelHeight?: number;
+  steelThickness?: number;
+  steelFlange?: number;
+  steelPitch?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -1898,6 +1907,14 @@ export type WorkplaneShape = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Corrugated sheet or steel section (lib/steelProfile.ts, Discussion #2824): the type, the length, the cross-section's width and height, the sheet's, web's or wall's thickness, the flanges' thickness and the corrugations' pitch, in mm. */
+  steelType?: "sine" | "trapezoid" | "rib" | "standingSeam" | "h" | "i" | "channel" | "angle" | "tee" | "zed" | "rhs" | "chs";
+  steelLength?: number;
+  steelWidth?: number;
+  steelHeight?: number;
+  steelThickness?: number;
+  steelFlange?: number;
+  steelPitch?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;

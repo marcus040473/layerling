@@ -27,6 +27,7 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createSteelProfileGeometry } from "@/lib/steelProfileGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
@@ -990,6 +991,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "gratingPlatform":
       geometry = createGratingPlatformGeometry({ ...shape, width, depth, height });
+      break;
+    case "steelProfile":
+      geometry = createSteelProfileGeometry({ ...shape, width, depth, height });
       break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);

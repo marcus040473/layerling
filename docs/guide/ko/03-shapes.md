@@ -32,7 +32,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}}, {{ui:shape.gratingPlatform}}, {{ui:shape.steelProfile}} 및 {{ui:shape.steelProfileSheet}}.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 바운딩 박스가 아니라 자체 기하학적 중심에 맞추며, {{ui:editor.tool.centerOnWorkplane}} 도구와 {{ui:shape.wedge}}는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle"을 검색하면 두 도형을 모두 찾을 수 있고, "roof"를 검색하면 다각형을 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
 
@@ -425,6 +425,12 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 가장자리마다 난간 스위치가 따로 있습니다. {{ui:gratingPlatform.postSpacing}}은 기둥 사이의 최대 거리입니다. {{ui:gratingPlatform.midrail}}와 {{ui:gratingPlatform.toePlate}}은 중간 가로대와 바닥 쪽 판을 더합니다. {{ui:gratingPlatform.opening}}는 사다리나 계단을 위해 한 가장자리의 난간에 틈을 내고 양옆에 기둥을 세웁니다. {{ui:gratingPlatform.openingOffset}}는 앞쪽과 뒤쪽 가장자리에서는 왼쪽 끝부터, 왼쪽과 오른쪽 가장자리에서는 뒤쪽 끝부터 잽니다.
 
 예 (N 스케일): 12 × 8 mm, 테두리 0.8 mm, 네 가장자리 모두 난간, 왼쪽 가장자리 모서리에서 2 mm 떨어진 4 mm 개구부(짧은 변의 가운데). 메인 바 0.3 mm에 틈을 0.5 mm 이상으로 하면 바 7개와 0.54 mm 틈이 되고, 크로스 바 간격을 1.5 mm 이하로 하면 6개가 1.49 mm 간격으로 놓입니다.
+
+### 골판과 강재 형강
+
+{{ui:shape.steelProfileSheet}}과 {{ui:shape.steelProfile}}은 모형 건물, 다리, 공장, 크레인을 위한 단면이 일정한 긴 부품입니다. 둘 다 {{ui:library.section.architecture}}에 있습니다. 판은 골이 길이 방향으로 가도록 평평하게 놓입니다: {{ui:steelProfile.type.sine}}, {{ui:steelProfile.type.trapezoid}}, {{ui:steelProfile.type.rib}} 또는 {{ui:steelProfile.type.standingSeam}}. {{ui:steelProfile.height}}과 {{ui:steelProfile.pitch}}로 골을 정합니다. 형강은 {{ui:steelProfile.type.h}}, {{ui:steelProfile.type.i}}, {{ui:steelProfile.type.channel}}, {{ui:steelProfile.type.angle}}, {{ui:steelProfile.type.tee}}, {{ui:steelProfile.type.zed}}, {{ui:steelProfile.type.rhs}} 또는 {{ui:steelProfile.type.chs}}입니다. 서포트 없이 출력되는 방향으로 놓이므로(I는 플랜지 위, U는 위로 열림, T는 뒤집힘) 기둥이나 크레인 거더로 쓸 때는 돌리세요.
+
+{{ui:steelProfile.length}}, {{ui:steelProfile.width}}, {{ui:steelProfile.height}}은 바깥 치수이고, 두께는 판, 웨브, 플랜지 또는 벽을 정합니다. 다른 종류는 자기 치수로 시작하고 길이는 그대로 둡니다. 마지막 칸 아래 줄에 단면적이 나오고, 출력 최소값보다 얇은 부분이 있으면 경고합니다. 예(H0, 1:87): 길이 60 mm, 높이 4 mm, 폭 2.4 mm의 I형강; 골 간격 3 mm의 60 × 40 mm 사인파 지붕판. 골이 딱 맞게 떨어지는 판은 양쪽 끝이 골짜기로 끝나서 다음 판을 겹칠 수 있습니다.
 
 ## 파이프 클램프
 
