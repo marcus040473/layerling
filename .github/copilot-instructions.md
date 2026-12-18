@@ -49,6 +49,36 @@ Claude chats read Stefan's discussions, issues and PRs through Marcus's n8n work
 npm ci
 npm run copy:occt
 ```
+Run `npm ci` again **every time you have fetched Stefan's `main`**. Without it the second TypeScript (see below) is
+missing and `npm run typecheck` fails.
+
+## Libraries: Stefan's rules since his update of 18 December 2026
+Stefan updated the libraries on `main` (commits `10deb1408` to `bab7a5eb8`, changelog entry "Libraries updated") and
+told Marcus what to keep to. These rules are in none of Stefan's own files, so they are written down here.
+
+Now in use: three.js 0.187 (with `@types/three`), opentype.js 2.0, React and React DOM 19.3, lucide-react 1.94,
+fflate 0.8.4, react-colorful 5.9; for development jsdom 31, Vitest 5.1.2 and TypeScript 7.
+
+- **Two TypeScripts.** TypeScript 7 is installed as a second package, `typescript-7`, beside TypeScript 5.9.
+  `npm run typecheck` runs 7 (about 6 seconds instead of 65). `npm run typecheck:js` runs the old 5.9, which Next.js
+  still uses when it builds. Hard rule 3 means `npm run typecheck`.
+- **The Text shape's fonts.** three.js no longer ships its example fonts (since 0.185). The six faces are kept unchanged,
+  with their licences, in `apps/web/src/fonts/three`. Import them from `@/fonts/three/…`, never from
+  `three/examples/fonts`.
+- **SVG outlines.** `SVGLoader.createShapes` is deprecated. Use `path.toShapes()` (see `apps/web/src/lib/svgImport.ts`).
+- **Icons.** lucide-react 1.x hides its icons from screen readers by itself. A button that shows only an icon therefore
+  needs an `aria-label` or a `title`.
+- **Pointer capture.** jsdom 31 throws when `setPointerCapture` is asked to hold a pointer that is no longer active.
+  Always call `capturePointer` from `apps/web/src/lib/pointerCapture.ts`, never `setPointerCapture` directly.
+- **Do not raise these yourself**, and do not touch `package.json` or `package-lock.json` for them:
+  - **Manifold stays at 3.5.5** until there is a 4.0.x or 4.1. In 4.0 the 2D maths is much slower (measured by Stefan:
+    `slice()` 3.5 times, which hits the layer check, `CrossSection.offset` 3.9 times, `CrossSection.subtract` 7.7 times),
+    `manifold.wasm` grows by 58 KB, and there are silent traps at about 150 to 180 call sites: `merge()` no longer
+    changes the body itself, the second argument of `new CrossSection` (`fillRule`) is passed over without a word,
+    `revolve()` counts `sides` per 360°, and `project()` no longer simplifies.
+  - **Next.js stays at 15.** Version 16 is a large rebuild without a gain for users; Stefan does it later in a pass of
+    its own.
+  - **`@types/node` stays at 22.** Version 26 does not fit the project's Node 22.
 
 ## How Stefan's code is written (match it)
 - Read the neighbouring code first and follow its patterns. Long doc comments in plain English prose that say what and why.
