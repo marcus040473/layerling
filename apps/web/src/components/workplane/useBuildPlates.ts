@@ -50,6 +50,7 @@ export function useBuildPlates({
   commitShapes,
   updateWorkspace,
   setNotice,
+  historyPlatesRef,
 }: {
   workspace: WorkplaneWorkspaceSettings;
   workspaceRef: MutableRefObject<WorkplaneWorkspaceSettings>;
@@ -67,6 +68,8 @@ export function useBuildPlates({
   commitShapes: (next: WorkplaneShape[], selection?: string | string[] | null, message?: string, plateChange?: HistoryPlateChange) => boolean | void;
   updateWorkspace: (settings: { workspace: WorkplaneWorkspaceSettings; snap: GridSize }) => void;
   setNotice: (message: string, warn?: boolean) => void;
+  /** Set by Undo and Redo when they put other plates back: a plate the view looked at that went away takes the view along (#2849). */
+  historyPlatesRef?: MutableRefObject<boolean>;
 }) {
   const count = plateCount(workspace);
   const [active, setActive] = useState(0);
@@ -78,13 +81,6 @@ export function useBuildPlates({
   useEffect(() => {
     if (typeof exportPlate === "number" && exportPlate >= count) setExportPlate("all");
   }, [count, exportPlate]);
-  // A plate removed under the active one: the last remaining one is active.
-  useEffect(() => {
-    if (active >= count) {
-      activeRef.current = count - 1;
-      setActive(count - 1);
-    }
-  }, [active, count]);
   const barOpen = !hidden && (count > 1 || wanted);
 
   const plates: PlateBarPlate[] = useMemo(() => {
@@ -108,6 +104,19 @@ export function useBuildPlates({
     // The view is rebuilt with the new plates first, then looks at them.
     window.setTimeout(() => window.layerlingFramePlates?.(from, to), 0);
   }, []);
+
+  // A plate removed under the active one: the last remaining one is active.
+  useEffect(() => {
+    const fromHistory = historyPlatesRef?.current ?? false;
+    if (historyPlatesRef) historyPlatesRef.current = false;
+    if (active >= count) {
+      activeRef.current = count - 1;
+      setActive(count - 1);
+      // Undo or Redo took the plate away: the view goes to the one active now (Antigravity, #2849). Not when another
+      // design opens with fewer plates: it keeps the view it was saved with.
+      if (fromHistory) frame(count - 1);
+    }
+  }, [active, count, frame, historyPlatesRef]);
 
   const select = useCallback((index: number) => {
     activeRef.current = index;
@@ -152,7 +161,7 @@ export function useBuildPlates({
 
   const remove = useCallback((index: number) => {
     const before = workspaceRef.current;
-    if (plateCount(before) <= 1) return;
+    if (plateCount(before) <= 1 || index < 0 || index >= plateCount(before)) return;
     const label = plateDisplayLabel(before, index);
     const onIt = shapesRef.current.filter((shape) => plateOfShape(before, shape) === index).length;
     const result = platesRemoved(before, shapesRef.current, index, "move");
@@ -160,10 +169,21 @@ export function useBuildPlates({
       ? t("status.plateRemovedMoved", { plate: label, count: onIt, target: plateDisplayLabel({ ...before, plates: result.plates }, 0) })
       : t("status.plateRemoved", { plate: label }), historyPlateChange(before.plates, normalizePlateNames(result.plates))) === false) return;
     writePlates(result.plates);
-    const next = Math.max(0, Math.min(index, plateCount({ ...before, plates: result.plates }) - 1));
+    // The active plate stays the one it was; removing a plate before it moves it one place on (Antigravity, #2849).
+    const current = activeRef.current;
+    const next = current > index ? current - 1 : Math.max(0, Math.min(current, plateCount({ ...before, plates: result.plates }) - 1));
     activeRef.current = next;
     setActive(next);
-  }, [commitShapes, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
+    // The view goes along when the plate it looked at was removed or moved: it still looked at where that stood (#2849).
+    if (current >= index) frame(next);
+  }, [commitShapes, frame, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
+
+  /** The view was centred on plate `index` (a double click on it): it becomes the active one, the view stays (#2849). */
+  const follow = useCallback((index: number) => {
+    if (index === activeRef.current || index < 0 || index >= plateCount(workspaceRef.current)) return;
+    activeRef.current = index;
+    setActive(index);
+  }, [workspaceRef]);
 
   /** The selection onto plate `target`, at the same spot on it; -1 puts it on a new plate. */
   const moveSelectionToPlate = useCallback((target: number, only?: readonly string[]): number | null => {
@@ -319,6 +339,7 @@ export function useBuildPlates({
     barOpen,
     selectedCount,
     select,
+    follow,
     add,
     rename,
     move,
