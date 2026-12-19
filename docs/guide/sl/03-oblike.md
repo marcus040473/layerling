@@ -217,7 +217,7 @@ Utori, narebričenje, satovje ali izbokline na telesu, za boljši oprijem ali za
 
 ![Dva valja s površinsko teksturo: satovje in narebričenje.](shot:surface-texture)
 
-1. Izberite {{ui:inspector.surfacePattern}}, njegov {{ui:inspector.surfaceSpacing}} in {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} pove, ali gre vzorec v telo ali iz njega izstopa. Pri vzorcu {{ui:surfaceTexture.bumps}} pri {{ui:inspector.surfaceBumpShape}} izberete med {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} in {{ui:surfaceTexture.bumpFlat}}. Pod {{ui:inspector.surfaceBumpGrid}} so {{ui:surfaceTexture.bumpGridStaggered}}, vsaka druga vrsta za pol razmika zamaknjena, ali v {{ui:surfaceTexture.bumpGridStraight}}.
+1. Izberite {{ui:inspector.surfacePattern}}, njegov {{ui:inspector.surfaceSpacing}} in {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} pove, ali gre vzorec v telo ali iz njega izstopa. Pri vzorcu {{ui:surfaceTexture.bumps}} pri {{ui:inspector.surfaceBumpShape}} izberete med {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} in {{ui:surfaceTexture.bumpFlat}}. Pod {{ui:inspector.surfaceBumpGrid}} so {{ui:surfaceTexture.bumpGridStaggered}}, vsaka druga vrsta za pol razmika zamaknjena, ali v {{ui:surfaceTexture.bumpGridStraight}}. Seznam prikazuje vzorce v skupinah: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} in {{ui:inspector.surfacePatternGroupOwn}}.
 2. Pri {{ui:inspector.surfaceProjection}} vzemite {{ui:surfaceTexture.cylinder}} za okrogla telesa, kot so lonček, gumb ali ročaj. Vzorec teče okoli izbrane {{ui:inspector.surfaceAxis}}, razmik pa se nekoliko zaokroži, da gre naokoli celo število utorov ali celic: vzorec se sklene brez šiva. {{ui:surfaceTexture.allRound}} je primeren za telesa, ki niso okrogla, {{ui:surfaceTexture.flatProjection}} za pokrov ali ploščo, gledano od zgoraj. Če pustite {{ui:surfaceTexture.auto}}, Layerling izbere sam: {{ui:surfaceTexture.cylinder}} pri okroglih telesih in pri pokončnih oglatih, kot je škatla – vzorec tedaj sledi obrisu in brez šiva teče okoli robov, dvignjen vzorec se okoli njih zaobli –, {{ui:surfaceTexture.allRound}} pri drugih oglatih. Na krogli ali drugem telesu, okroglem z vseh strani, se vzorec okoli osi proti vrhu stisne in se tam stakne v zvezdo. Za {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} in {{ui:surfaceTexture.topographic}} je zato na voljo {{ui:surfaceTexture.even}}, ki ga {{ui:surfaceTexture.auto}} na krogli in podobnih kupolastih telesih že izbere samo: vzorec se enakomerno razporedi po sami površini, zgoraj enako velik kot na sredini. Z {{ui:inspector.surfaceTopFree}} na 0 seže čisto do vrha.
 3. Kliknite {{ui:inspector.surfaceApply}}. Veliko telo potrebuje nekaj sekund; medtem lahko delate naprej.
 
@@ -336,7 +336,7 @@ Pri vzorcu {{ui:patties.group.figures}} se ponavlja en lik: srce, kaplja, luna, 
 
 {{ui:inspector.pattiesSvg}} pod nastavitvami shrani rob plošče in vsak lik kot risbo v milimetrih, za laserski rezalnik ali rezalni ploter.
 
-Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP jo izpusti.
+Plošča z vzorcem je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Zelo veliki vzorci ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Okvir za sliko
 
@@ -353,7 +353,7 @@ Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati 
 
 Vrstica pod nastavitvami pove, kako veliki smejo biti največ steklo, paspartu in hrbtna plošča, koliko slike se vidi in kako globok je utor. Kjer utor potrebuje več prostora, kot ga ima letev, se letev zgradi višja ali širša, in tudi to piše v vrstici.
 
-Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko je mreža kot uvožen model: mogoče ga je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP ga izpusti.
+Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko z gladkim zunanjim robom je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Okvirji z okrašenim zunanjim robom ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Gradbeni deli za modelne hiše
 
@@ -451,3 +451,12 @@ Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupit
 Gledano od zgoraj reža kaže stran od vas: obrnite obliko tako, da kaže proti vrhu dela, kot bo visel. Raven strop komore je kratek most, ki se natisne brez podpor.
 
 ![Obešalo ključavnica kot luknja, z luknjo za glavo, dolžino reže, režo za steblo in robom v lastnostih.](shot:keyhole)
+
+## Gradniki
+
+V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegajo na čepke gradnikov, ki jih že imaš: ploščice, gradnike, gladke ploščice, osnovne plošče, strešnike, okrogle gradnike, stožce, kotne ploščice, loke in gradnike z luknjami. V lastnostih {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} in {{ui:brick.plates}} dajo katerokoli velikost, {{ui:brick.play}} pa prilagodi ujem tvojemu tiskalniku. Nastanejo le preprosti deli, brez napisov na čepkih in brez imena proizvajalca. Gradnike tiskaj s čepki navzgor, brez podpor.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Os, zatič, zobnik in kolo se prilegajo luknjam za zatiče in križnim luknjam drugih delov; zobnik ima 8 zob na čepek svoje velikosti, zato se zobniki na luknjah, ki so cele čepke narazen, ujemajo. Zobnike in kolesa tiskajte leže, zatič pokonci, os na boku.
+
+{{ui:brick.type.beam}} in {{ui:brick.type.crank}} prav tako sprejmeta zatiče in osi: nosilec ima pri vsakem čepku luknjo za zatič in je enako visok kot širok, zato zatič dolžine 2 čepkov drži dva nosilca; ročica ima na enem koncu križno luknjo, na drugem ročaj. {{ui:brick.type.axleHole}}: os gre navpično skozi ploščico tam, kjer se srečajo štirje čepki. {{ui:brick.type.gutter}} ima namesto čepkov vzdolžni žleb, {{ui:brick.type.steps}} se proti zadnji strani dvigajo vrsto za vrsto.

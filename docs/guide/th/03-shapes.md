@@ -217,7 +217,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 
 ![ทรงกระบอกสองชิ้นที่มีลวดลายพื้นผิว: รังผึ้งและลายหยัก](shot:surface-texture)
 
-1. เลือก {{ui:inspector.surfacePattern}} รวมถึง {{ui:inspector.surfaceSpacing}} และ {{ui:inspector.surfaceDepth}} โดย {{ui:inspector.surfaceDirection}} จะกำหนดว่าลวดลายจะเว้าเข้าไปในชิ้นงานหรือนูนออกมา สำหรับ {{ui:surfaceTexture.bumps}} ตัวเลือก {{ui:inspector.surfaceBumpShape}} จะใช้เลือกระหว่าง {{ui:surfaceTexture.bumpDome}} {{ui:surfaceTexture.bumpCone}} {{ui:surfaceTexture.bumpSoft}} และ {{ui:surfaceTexture.bumpFlat}} ส่วนภายใต้ {{ui:inspector.surfaceBumpGrid}} ปุ่มนูนจะเรียงแบบ {{ui:surfaceTexture.bumpGridStaggered}} คือแถวเว้นแถวเยื้องกันครึ่งหนึ่งของระยะห่าง หรือเรียงในแนวตรงแบบ {{ui:surfaceTexture.bumpGridStraight}}
+1. เลือก {{ui:inspector.surfacePattern}} รวมถึง {{ui:inspector.surfaceSpacing}} และ {{ui:inspector.surfaceDepth}} โดย {{ui:inspector.surfaceDirection}} จะกำหนดว่าลวดลายจะเว้าเข้าไปในชิ้นงานหรือนูนออกมา สำหรับ {{ui:surfaceTexture.bumps}} ตัวเลือก {{ui:inspector.surfaceBumpShape}} จะใช้เลือกระหว่าง {{ui:surfaceTexture.bumpDome}} {{ui:surfaceTexture.bumpCone}} {{ui:surfaceTexture.bumpSoft}} และ {{ui:surfaceTexture.bumpFlat}} ส่วนภายใต้ {{ui:inspector.surfaceBumpGrid}} ปุ่มนูนจะเรียงแบบ {{ui:surfaceTexture.bumpGridStaggered}} คือแถวเว้นแถวเยื้องกันครึ่งหนึ่งของระยะห่าง หรือเรียงในแนวตรงแบบ {{ui:surfaceTexture.bumpGridStraight}} รายการแสดงลายเป็นกลุ่ม ได้แก่ {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} และ {{ui:inspector.surfacePatternGroupOwn}}
 2. ภายใต้ {{ui:inspector.surfaceProjection}} ให้เลือก {{ui:surfaceTexture.cylinder}} สำหรับชิ้นงานทรงกลม เช่น แก้ว ลูกบิด หรือด้ามจับ ลวดลายจะวนรอบ {{ui:inspector.surfaceAxis}} และระบบจะปัดค่าระยะห่างเล็กน้อยเพื่อให้จำนวนร่องหรือช่องลงตัวเป็นจำนวนเต็มรอบชิ้นงาน: ลวดลายจึงบรรจบกันพอดีโดยไร้รอยต่อ ส่วน {{ui:surfaceTexture.allRound}} เหมาะสำหรับชิ้นงานที่ไม่ใช่ทรงกลม และ {{ui:surfaceTexture.flatProjection}} เหมาะสำหรับฝาหรือจานที่มองจากด้านบน หากปล่อยไว้ที่ {{ui:surfaceTexture.auto}} ทาง layerling จะเลือกให้คุณโดยอัตโนมัติ: ใช้ {{ui:surfaceTexture.cylinder}} กับชิ้นงานทรงกลมและชิ้นงานทรงเหลี่ยมที่ตั้งตรง เช่น กล่อง - โดยลวดลายจะไล่ตามเส้นขอบและวนรอบมุมขอบได้โดยไร้รอยต่อ หากเป็นลวดลายนูนก็จะโค้งอ้อมรอบมุมเหล่านั้น - และใช้ {{ui:surfaceTexture.allRound}} กับชิ้นงานทรงเหลี่ยมแบบอื่น บนทรงกลมหรือวัตถุอื่นที่โค้งมนทุกด้าน ลวดลายที่พันรอบแกนจะถูกบีบเข้าหากันเมื่อขึ้นไปด้านบนและมาบรรจบกันเป็นรูปดาวที่ยอด สำหรับ {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} และ {{ui:surfaceTexture.topographic}} จึงมี {{ui:surfaceTexture.even}} ซึ่ง {{ui:surfaceTexture.auto}} จะเลือกให้โดยอัตโนมัติบนทรงกลมและชิ้นงานทรงโดมที่คล้ายกัน: ลวดลายจะกระจายสม่ำเสมอบนพื้นผิวโดยตรง ด้านบนมีขนาดเท่ากับตรงกลาง ตั้ง {{ui:inspector.surfaceTopFree}} เป็น 0 เพื่อให้ลวดลายไปถึงยอดบนสุด
 3. คลิก {{ui:inspector.surfaceApply}} ชิ้นงานขนาดใหญ่อาจใช้เวลาสักสองสามวินาที ซึ่งในระหว่างนั้นคุณยังทำงานต่อได้
 
@@ -336,7 +336,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 
 {{ui:inspector.pattiesSvg}} ที่อยู่ด้านล่างของการตั้งค่า จะบันทึกขอบแผ่นและรูปทรงทุกรูปออกมาเป็นไฟล์ภาพวาดในหน่วยมิลลิเมตร สำหรับนำไปใช้กับเครื่องตัดเลเซอร์หรือเครื่องตัดพล็อตเตอร์
 
-แผ่นลวดลายมีสถานะเป็นเมชเช่นเดียวกับโมเดลที่นำเข้า จึงสามารถจัดกลุ่ม ตัด และส่งออกเป็น STL หรือ 3MF ได้ แต่ในการส่งออกเป็น STEP จะไม่รวมแผ่นนี้เข้าไปด้วย
+แผ่นลวดลายเป็นชิ้นงานแบบแม่นยำ สามารถลบมุม ปาดเฉียง เจาะรู และส่งออกเป็น STEP ได้ ส่วนลวดลายขนาดใหญ่มากจะยังคงเป็นเมช ซึ่งยังสามารถจัดกลุ่ม ตัด และส่งออกเป็น STL หรือ 3MF ได้ตามปกติ
 
 ## กรอบรูป
 
@@ -353,7 +353,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 
 บรรทัดใต้การตั้งค่าจะบอกว่ากระจก แมท และแผ่นหลังมีขนาดได้ไม่เกินเท่าไร มองเห็นภาพได้แค่ไหน และบ่าลึกเท่าไร ถ้าบ่าต้องการพื้นที่มากกว่าที่ไม้กรอบมี ไม้กรอบจะถูกสร้างให้สูงขึ้นหรือกว้างขึ้น และบรรทัดนี้ก็จะแจ้งไว้ด้วย
 
-ตอนนี้กรอบที่ใหญ่กว่าฐานพิมพ์สามารถตัดแบ่งได้ด้วย {{ui:editor.tool.split}} กรอบรูปมีสถานะเป็นเมชเช่นเดียวกับโมเดลที่นำเข้า จึงสามารถจัดกลุ่ม ตัด และส่งออกเป็น STL หรือ 3MF ได้ แต่ในการส่งออกเป็น STEP จะไม่รวมกรอบนี้เข้าไปด้วย
+ตอนนี้กรอบที่ใหญ่กว่าฐานพิมพ์สามารถตัดแบ่งได้ด้วย {{ui:editor.tool.split}} กรอบรูปที่ขอบนอกเรียบเป็นชิ้นงานแบบแม่นยำ สามารถลบมุม ปาดเฉียง เจาะรู และส่งออกเป็น STEP ได้ ส่วนกรอบที่มีลวดลายที่ขอบนอกจะยังคงเป็นเมช ซึ่งยังสามารถจัดกลุ่ม ตัด และส่งออกเป็น STL หรือ 3MF ได้ตามปกติ
 
 ## ชิ้นส่วนอาคารสำหรับบ้านจำลอง
 
@@ -451,3 +451,12 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 เมื่อมองจากด้านบน ร่องจะชี้ออกห่างจากคุณ: หมุนรูปทรงให้ร่องชี้ไปทางด้านบนของชิ้นงานตอนแขวน เพดานแบนของช่องเป็นสะพานสั้น ๆ ที่พิมพ์ได้โดยไม่ต้องใช้ซัพพอร์ต
 
 ![ช่องแขวนรูกุญแจแบบรูเจาะ พร้อมช่องหัวสกรู ความยาวร่อง ร่องแกน และขอบในคุณสมบัติ](shot:keyhole)
+
+## ตัวต่อ
+
+ใน {{ui:library.section.bricks}} คลังมีตัวต่อที่สวมเข้ากับปุ่มของตัวต่อที่คุณมีอยู่แล้ว ได้แก่ แผ่น ตัวต่อ แผ่นเรียบ แผ่นฐาน ตัวต่อลาด ตัวต่อกลม กรวย แผ่นมุม โค้ง และตัวต่อมีรู ในคุณสมบัติ {{ui:brick.type}} {{ui:brick.length}} {{ui:brick.width}} และ {{ui:brick.plates}} ทำได้ทุกขนาด ส่วน {{ui:brick.play}} ปรับความพอดีให้เข้ากับเครื่องพิมพ์ของคุณ สร้างเฉพาะชิ้นส่วนเรียบง่าย ไม่มีตัวอักษรบนปุ่มและไม่มีชื่อผู้ผลิต พิมพ์ตัวต่อโดยหงายปุ่มขึ้น ไม่ต้องใช้ซัพพอร์ต
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} เพลา หมุด เฟือง และล้อใส่ได้ในรูหมุดและรูกากบาทของชิ้นอื่น เฟืองมี 8 ฟันต่อปุ่มของขนาด เฟืองบนรูที่ห่างกันเป็นจำนวนปุ่มเต็มจึงขบกันได้ พิมพ์เฟืองและล้อแบบนอน หมุดแบบตั้ง และเพลาแบบตะแคง
+
+{{ui:brick.type.beam}} และ{{ui:brick.type.crank}} ก็รับหมุดและเพลาได้ คานมีรูหมุดทุกปุ่มและสูงเท่ากับความกว้าง หมุดยาว 2 ปุ่มจึงยึดคานได้สองอัน ข้อเหวี่ยงมีรูกากบาทที่ปลายหนึ่งและมือจับที่อีกปลาย {{ui:brick.type.axleHole}}: เพลาลอดผ่านแผ่นในแนวตั้งตรงที่ปุ่มสี่ปุ่มมาบรรจบกัน {{ui:brick.type.gutter}}มีร่องตามยาวแทนปุ่ม ส่วน{{ui:brick.type.steps}}สูงขึ้นไปด้านหลังทีละแถว

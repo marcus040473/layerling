@@ -217,7 +217,7 @@ Caneluri, moletare, fagure sau proeminențe pe un corp, pentru o priză mai bun�
 
 ![Doi cilindri cu textură de suprafață: fagure și moletare.](shot:surface-texture)
 
-1. Alege {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} și {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} stabilește dacă modelul intră în corp sau iese din el. Pentru {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} alege între {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} și {{ui:surfaceTexture.bumpFlat}}. Sub {{ui:inspector.surfaceBumpGrid}} ele stau {{ui:surfaceTexture.bumpGridStaggered}}, la fiecare al doilea rând deplasate cu o jumătate de distanță, sau în {{ui:surfaceTexture.bumpGridStraight}}.
+1. Alege {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} și {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} stabilește dacă modelul intră în corp sau iese din el. Pentru {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} alege între {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} și {{ui:surfaceTexture.bumpFlat}}. Sub {{ui:inspector.surfaceBumpGrid}} ele stau {{ui:surfaceTexture.bumpGridStaggered}}, la fiecare al doilea rând deplasate cu o jumătate de distanță, sau în {{ui:surfaceTexture.bumpGridStraight}}. Lista arată modelele pe grupe: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} și {{ui:inspector.surfacePatternGroupOwn}}.
 2. Sub {{ui:inspector.surfaceProjection}}, alege {{ui:surfaceTexture.cylinder}} pentru corpuri rotunde, cum ar fi o cană, un buton sau un mâner. Modelul se desfășoară în jurul {{ui:inspector.surfaceAxis}}, iar distanța este rotunjită puțin, astfel încât în jur să încapă un număr întreg de caneluri sau de celule: modelul se închide fără cusătură. {{ui:surfaceTexture.allRound}} se potrivește corpurilor care nu sunt rotunde, {{ui:surfaceTexture.flatProjection}} unui capac sau unei plăci văzute de sus. Dacă lași {{ui:surfaceTexture.auto}}, layerling alege pentru tine: {{ui:surfaceTexture.cylinder}} la corpurile rotunde și la cele cu colțuri aflate în picioare, cum ar fi o cutie - modelul urmează atunci conturul și ocolește muchiile fără cusătură, un model în relief se îndoaie în jurul lor -, {{ui:surfaceTexture.allRound}} la celelalte corpuri cu colțuri. Pe o sferă sau pe alt corp rotund din toate părțile, un model așezat în jurul axei se strânge spre vârf și se întâlnește acolo într-o stea. Pentru {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} și {{ui:surfaceTexture.topographic}} există de aceea {{ui:surfaceTexture.even}}, pe care {{ui:surfaceTexture.auto}} îl alege deja pe o sferă și pe corpuri bombate asemănătoare: modelul este distribuit uniform chiar pe suprafață, la fel de mare sus ca la mijloc. Cu {{ui:inspector.surfaceTopFree}} pe 0 ajunge până în vârf.
 3. Fă clic pe {{ui:inspector.surfaceApply}}. Un corp mare durează câteva secunde; între timp poți continua să lucrezi.
 
@@ -336,7 +336,7 @@ Cu {{ui:patties.group.figures}} se repetă o singură figură: o inimă, o pică
 
 {{ui:inspector.pattiesSvg}}, sub setări, salvează marginea plăcii și fiecare figură ca desen în milimetri, pentru un laser de tăiat sau un plotter de tăiere.
 
-O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+O placă cu model este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Modelele foarte mari rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## O ramă foto
 
@@ -353,7 +353,7 @@ O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată,
 
 Rândul de sub setări spune cât de mari pot fi cel mult geamul, paspartuul și spatele, cât se vede din imagine și cât de adânc este falțul. Acolo unde falțul are nevoie de mai mult loc decât are bagheta, bagheta este construită mai înaltă sau mai lată, iar rândul spune și asta.
 
-Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto cu margine exterioară netedă este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Ramele cu margine exterioară decorată rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## Elemente de construcție pentru case în miniatură
 
@@ -451,3 +451,12 @@ Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuli
 Văzută de sus, fanta arată în direcția opusă dvs.: rotiți forma astfel încât să arate spre partea de sus a piesei, așa cum atârnă. Tavanul plat al camerei este o punte scurtă, care se imprimă fără suporturi.
 
 ![O agățătoare gaură de cheie ca gol, cu gaura pentru cap, lungimea fantei, fanta tijei și buza în proprietăți.](shot:keyhole)
+
+## Cărămizi de construcție
+
+În {{ui:library.section.bricks}} biblioteca are cărămizi de îmbinat care se potrivesc pe nopii cărămizilor pe care le ai deja: plăci, cărămizi, plăci netede, plăci de bază, pante, cărămizi rotunde, conuri, plăci de colț, arce și cărămizi cu găuri. În proprietăți, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} și {{ui:brick.plates}} dau orice mărime, iar {{ui:brick.play}} potrivește ajustajul la imprimanta ta. Se fac doar piese simple, fără litere pe nopi și fără nume de producător. Tipărește cărămizile cu nopii în sus, fără suporturi.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axul, știftul, roata dințată și roata se potrivesc în găurile pentru știfturi și în găurile în cruce ale celorlalte piese; o roată dințată are 8 dinți pe buton din mărimea ei, astfel încât roțile pe găuri aflate la un număr întreg de butoni se angrenează. Tipărește roțile dințate și roțile culcate, știftul în picioare și axul pe o parte.
+
+{{ui:brick.type.beam}} și {{ui:brick.type.crank}} primesc și ele știfturi și axe: o grindă are o gaură la fiecare nop și e la fel de înaltă cât de lată, deci un știft de 2 nopi ține două grinzi; o manivelă are o gaură în cruce la un capăt și un mâner la celălalt. {{ui:brick.type.axleHole}}: un ax trece vertical prin placă acolo unde se întâlnesc patru nopi. {{ui:brick.type.gutter}} are un canal pe lungime în loc de nopi, {{ui:brick.type.steps}} urcă spre spate rând cu rând.

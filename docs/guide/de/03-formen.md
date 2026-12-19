@@ -33,6 +33,7 @@ Was die Bibliothek bietet:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, die {{ui:shape.knurl}} für Griffe, {{ui:shape.patties}}, eine Platte mit Muster für Schablonen und Stempel, und der {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** das {{ui:shape.ruler}}, das nur ein Messwerkzeug ist und in keinem Export auftaucht.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in neun Stilen für Fenster, Türen, Dächer und Schilder), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} und {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** Klemmbausteine im üblichen Noppenmaß in jeder Größe: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, Dachsteine, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} sowie große und Mini-Steine.
 
 Ein Dreieck bekommst du auf zwei Wegen: Der {{ui:shape.polygon}} mit drei Seiten ist ein gleichschenkliges Dreieck, das „Dach“ aus Tinkercad, der {{ui:shape.wedge}} ein rechtwinkliges. Beide sind echte Dreiecksprismen. Für ein dreieckiges Loch kopierst du die Form, machst die Kopie kleiner, markierst sie als Aussparung und richtest sie mit {{ui:editor.tool.centerOnWorkplane}} oder {{ui:editor.tool.align}} aus. {{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} auf seinen eigenen geometrischen Mittelpunkt statt auf den Umgrenzungskasten, während {{ui:editor.tool.centerOnWorkplane}} und der {{ui:shape.wedge}} den Umgrenzungskasten nutzen, also den kleinsten Quader, der die Form umschließt; ein halbiertes Quadrat gilt deshalb weiter als ganzes Quadrat. Mit der Befehlssuche ([[Strg]]+[[K]]) findest du beide Formen auch unter „Dreieck“ und das Vieleck unter „Dach“. In den Eigenschaften des Keils steht außerdem {{ui:prop.wedgeAngle}}, der Winkel seiner Schräge zur Platte. Tippst du einen Winkel ein, ändert sich die Höhe passend bei gleicher Breite. Das hilft, wenn du eine Arbeitsebene auf einer Fläche schräg stellen willst.
 
@@ -217,7 +218,7 @@ Rillen, Rändel, Waben oder Noppen auf einem Körper, für besseren Halt oder f�
 
 ![Zwei Zylinder mit aufgebrachter Oberfläche: Waben und Rändel.](shot:surface-texture)
 
-1. Wähle das {{ui:inspector.surfacePattern}}, seinen {{ui:inspector.surfaceSpacing}} und seine {{ui:inspector.surfaceDepth}}. Die {{ui:inspector.surfaceDirection}} sagt, ob es in den Körper hineingeht oder aus ihm heraussteht. Bei {{ui:surfaceTexture.bumps}} wählst du unter {{ui:inspector.surfaceBumpShape}} zwischen {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} und {{ui:surfaceTexture.bumpFlat}}. Unter {{ui:inspector.surfaceBumpGrid}} sitzen sie {{ui:surfaceTexture.bumpGridStaggered}}, jede zweite Reihe um einen halben Abstand verschoben, oder in {{ui:surfaceTexture.bumpGridStraight}}.
+1. Wähle das {{ui:inspector.surfacePattern}}, seinen {{ui:inspector.surfaceSpacing}} und seine {{ui:inspector.surfaceDepth}}. Die {{ui:inspector.surfaceDirection}} sagt, ob es in den Körper hineingeht oder aus ihm heraussteht. Bei {{ui:surfaceTexture.bumps}} wählst du unter {{ui:inspector.surfaceBumpShape}} zwischen {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} und {{ui:surfaceTexture.bumpFlat}}. Unter {{ui:inspector.surfaceBumpGrid}} sitzen sie {{ui:surfaceTexture.bumpGridStaggered}}, jede zweite Reihe um einen halben Abstand verschoben, oder in {{ui:surfaceTexture.bumpGridStraight}}. Die Liste zeigt die Muster in Gruppen: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} und {{ui:inspector.surfacePatternGroupOwn}}.
 2. Unter {{ui:inspector.surfaceProjection}} nimmst du {{ui:surfaceTexture.cylinder}} für runde Körper wie einen Becher, einen Drehknopf oder einen Griff. Das Muster läuft um die {{ui:inspector.surfaceAxis}}, und der Abstand wird ein wenig gerundet, damit eine ganze Zahl Rillen oder Zellen herumgeht: Das Muster schließt ohne Naht. {{ui:surfaceTexture.allRound}} passt für Körper, die nicht rund sind, {{ui:surfaceTexture.flatProjection}} für einen Deckel oder eine Platte, von oben gesehen. Lässt du {{ui:surfaceTexture.auto}} stehen, wählt Layerling selbst: {{ui:surfaceTexture.cylinder}} bei runden Körpern und bei eckigen, die aufrecht stehen, wie einem Quader – dann folgt das Muster dem Umriss und läuft ohne Naht um die Kanten herum, ein erhabenes Muster legt sich gerundet um sie –, {{ui:surfaceTexture.allRound}} bei anderen eckigen Körpern. Auf einer Kugel oder einem anderen rundum runden Körper wird ein Muster, das um die Achse läuft, nach oben hin zusammengedrückt und trifft sich dort in einem Stern. Für {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} und {{ui:surfaceTexture.topographic}} gibt es dafür {{ui:surfaceTexture.even}}, das {{ui:surfaceTexture.auto}} auf einer Kugel und ähnlichen gewölbten Körpern bereits selbst wählt: Das Muster wird gleichmäßig über die Oberfläche selbst verteilt, oben so groß wie in der Mitte. Mit {{ui:inspector.surfaceTopFree}} auf 0 reicht es bis ganz nach oben.
 3. Klicke auf {{ui:inspector.surfaceApply}}. Ein großer Körper braucht ein paar Sekunden; du kannst währenddessen weiterarbeiten.
 
@@ -336,7 +337,7 @@ Unter {{ui:patties.group.figures}} wird eine Figur wiederholt – eine der ferti
 
 {{ui:inspector.pattiesSvg}}, unter den Einstellungen, speichert den Rand der Platte und jede Figur als Zeichnung in Millimetern, für Laser oder Schneidplotter.
 
-Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt sie aus.
+Eine Musterplatte ist ein exakter Körper: Sie nimmt Rundungen, Fasen und Aussparungen an und geht in den STEP-Export. Sehr große Muster bleiben ein Netz, das sich wie gewohnt gruppieren, schneiden und als STL oder 3MF exportieren lässt.
 
 ## Ein Bilderrahmen
 
@@ -353,7 +354,7 @@ Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich grup
 
 Die Zeile unter den Einstellungen sagt, wie groß Glas, Passepartout und Rückwand höchstens sein dürfen, wie viel vom Bild zu sehen ist und wie tief der Falz ist. Braucht der Falz mehr Platz, als die Leiste hat, wird die Leiste höher oder breiter gebaut, und auch das steht in der Zeile.
 
-Einen Rahmen, der größer als das Druckbett ist, kannst du vorerst mit {{ui:editor.tool.split}} teilen. Ein Bilderrahmen ist ein Netz wie ein importiertes Modell: Er lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt ihn aus.
+Einen Rahmen, der größer als das Druckbett ist, kannst du vorerst mit {{ui:editor.tool.split}} teilen. Ein Bilderrahmen mit glattem Außenrand ist ein exakter Körper: Er nimmt Rundungen, Fasen und Aussparungen an und geht in den STEP-Export. Rahmen mit verziertem Außenrand bleiben ein Netz, das sich wie gewohnt gruppieren, schneiden und als STL oder 3MF exportieren lässt.
 
 ## Bauteile für Modellhäuser
 
@@ -451,3 +452,19 @@ Die Zeile unter {{ui:pipeClamp.parts}} nennt dir die passende Schraube (ISO 4762
 Von oben gesehen zeigt der Schlitz von dir weg: Dreh die Form so, dass er zur Oberseite des Teils zeigt, wie es hängt. Die flache Decke der Kammer ist eine kurze Brücke, die ohne Stützen druckt.
 
 ![Ein Schlüsselloch-Aufhänger als Aussparung, mit Kopfloch, Schlitzlänge, Schaftschlitz und Lippe in den Eigenschaften.](shot:keyhole)
+
+## Bausteine
+
+Unter {{ui:library.section.bricks}} hat die Bibliothek Klemmbausteine, die auf die Noppen der Steine passen, die du schon hast: Platten, Steine, Fliesen, Grundplatten, Dachsteine, Rundsteine, Kegel, Eckplatten, Bögen und Steine mit Steckloch. Jeder Eintrag ist ein Anfang; in den Eigenschaften machst du jede Größe daraus. Gebaut wird nach den Maßen, die das System seit Jahrzehnten hat: 8 mm von Noppe zu Noppe, eine Platte 3,2 mm hoch, ein Stein drei Platten hoch. Es entstehen nur schlichte Teile, ohne Schrift auf den Noppen, ohne Figuren und ohne Herstellernamen.
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Achse, Steckverbinder, Zahnrad und Rad passen in die Stecklöcher und in die Kreuzlöcher der anderen Teile; ein Zahnrad hat 8 Zähne je Noppe seiner Größe, so greifen Zahnräder auf Stecklöchern, die ganze Noppen auseinander liegen, ineinander. Zahnräder und Räder liegend drucken, den Steckverbinder stehend, die Achse auf der Seite.
+
+{{ui:brick.type.beam}} und {{ui:brick.type.crank}} nehmen ebenfalls Steckverbinder und Achsen auf: Ein Lochbalken hat an jeder Noppe ein Steckloch und ist so hoch wie breit, so hält ein Steckverbinder von 2 Noppen zwei Balken; eine Kurbel hat an einem Ende ein Kreuzloch und am anderen einen Griff. {{ui:brick.type.axleHole}}: Eine Achse geht dort, wo sich vier Noppen treffen, senkrecht durch die Platte. {{ui:brick.type.gutter}} hat statt Noppen eine Rinne der Länge nach, {{ui:brick.type.steps}} steigen Reihe für Reihe nach hinten an.
+
+- {{ui:brick.type}} wechselt die Art des Teils. Platte, Stein, Fliese und Grundplatte sind alle {{ui:brick.type.block}}: sie unterscheiden sich nur in Höhe, Noppen und Unterseite.
+- {{ui:brick.commonSize}} wählt sofort eine gängige Größe. {{ui:brick.length}} und {{ui:brick.width}} zählen Noppen, {{ui:brick.plates}} zählt Platten: 1 ist eine Platte, 3 ein Stein. Die Zeile darunter nennt die Größe in mm und bei einem Dachstein die Neigung.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} ergibt eine Fliese, {{ui:brick.studs.center}} eine Versatzplatte. {{ui:brick.hollow}} gibt die Röhren, die die Noppen darunter halten; ausgeschaltet ist die Unterseite voll wie bei einer Grundplatte.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} verdoppelt alles, {{ui:brick.scale.mini}} halbiert es.
+- {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken.
+
+Der Rahmen folgt den Einstellungen. Ziehen am Rahmen streckt das Teil nur, dann passt es nicht mehr auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.

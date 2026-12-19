@@ -217,7 +217,7 @@ Rowki, radełko, plaster miodu albo wypukłości na bryle, dla lepszego chwytu a
 
 ![Dwa walce z teksturą powierzchni: plaster miodu i radełko.](shot:surface-texture)
 
-1. Wybierz {{ui:inspector.surfacePattern}}, jego {{ui:inspector.surfaceSpacing}} i {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} mówi, czy wzór wchodzi w bryłę, czy z niej wystaje. Dla wzoru {{ui:surfaceTexture.bumps}} {{ui:inspector.surfaceBumpShape}} wybiera między {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} i {{ui:surfaceTexture.bumpFlat}}. W polu {{ui:inspector.surfaceBumpGrid}} są {{ui:surfaceTexture.bumpGridStaggered}}, co drugi rząd przesunięty o pół odstępu, albo w układzie {{ui:surfaceTexture.bumpGridStraight}}.
+1. Wybierz {{ui:inspector.surfacePattern}}, jego {{ui:inspector.surfaceSpacing}} i {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} mówi, czy wzór wchodzi w bryłę, czy z niej wystaje. Dla wzoru {{ui:surfaceTexture.bumps}} {{ui:inspector.surfaceBumpShape}} wybiera między {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} i {{ui:surfaceTexture.bumpFlat}}. W polu {{ui:inspector.surfaceBumpGrid}} są {{ui:surfaceTexture.bumpGridStaggered}}, co drugi rząd przesunięty o pół odstępu, albo w układzie {{ui:surfaceTexture.bumpGridStraight}}. Lista pokazuje wzory w grupach: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} i {{ui:inspector.surfacePatternGroupOwn}}.
 2. W {{ui:inspector.surfaceProjection}} weź {{ui:surfaceTexture.cylinder}} dla brył okrągłych, takich jak kubek, pokrętło albo rękojeść. Wzór biegnie wokół osi ({{ui:inspector.surfaceAxis}}), a rozstaw jest trochę zaokrąglany, żeby dookoła mieściła się całkowita liczba rowków albo komórek: wzór zamyka się bez szwu. {{ui:surfaceTexture.allRound}} pasuje do brył, które nie są okrągłe, a {{ui:surfaceTexture.flatProjection}} do pokrywki albo płytki widzianej z góry. Zostaw {{ui:surfaceTexture.auto}}, a layerling wybierze za Ciebie: {{ui:surfaceTexture.cylinder}} na bryłach okrągłych i na stojących kanciastych, takich jak prostopadłościan (wzór podąża wtedy za konturem i biegnie wokół krawędzi bez szwu, a wystający wzór się wokół nich zagina), oraz {{ui:surfaceTexture.allRound}} na pozostałych kanciastych. Na kuli lub innej bryle okrągłej ze wszystkich stron wzór prowadzony wokół osi ściska się ku górze i schodzi się tam w gwiazdę. Dla {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} i {{ui:surfaceTexture.topographic}} jest dlatego {{ui:surfaceTexture.even}}, które {{ui:surfaceTexture.auto}} samo wybiera na kuli i podobnych kopulastych bryłach: wzór jest równomiernie rozkładany na samej powierzchni, u góry tak samo duży jak pośrodku. Przy {{ui:inspector.surfaceTopFree}} ustawionym na 0 sięga aż na samą górę.
 3. Kliknij {{ui:inspector.surfaceApply}}. Duża bryła zajmuje kilka sekund. W tym czasie możesz pracować dalej.
 
@@ -336,7 +336,7 @@ We wzorze {{ui:patties.group.figures}} powtarzana jest jedna figura: serce, krop
 
 {{ui:inspector.pattiesSvg}}, pod ustawieniami, zapisuje brzeg płytki i każdą figurę jako rysunek w milimetrach, dla wycinarki laserowej lub plotera tnącego.
 
-Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+Płytka ze wzorem jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Bardzo duże wzory pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Ramka na zdjęcie
 
@@ -353,7 +353,7 @@ Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, 
 
 Wiersz pod ustawieniami mówi, jak duże mogą być najwyżej szyba, passe-partout i plecki, ile obrazka widać i jak głęboki jest wrąb. Gdy wrąb potrzebuje więcej miejsca, niż ma listwa, listwa jest budowana wyższa lub szersza, i to też podaje ten wiersz.
 
-Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie z gładką krawędzią zewnętrzną jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Ramki ze zdobioną krawędzią zewnętrzną pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Elementy budynków do makiet domów
 
@@ -451,3 +451,12 @@ Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakręt
 Patrząc z góry, szczelina wskazuje od ciebie: obróć kształt tak, by wskazywała górę części, tak jak będzie wisieć. Płaski sufit komory to krótki most, który drukuje się bez podpór.
 
 ![Zawieszka dziurka od klucza jako otwór, z otworem na łeb, długością szczeliny, szczeliną na trzpień i progiem we właściwościach.](shot:keyhole)
+
+## Klocki
+
+W dziale {{ui:library.section.bricks}} biblioteka ma klocki, które pasują na wypustki klocków, które już masz: płytki, klocki, gładkie płytki, płyty konstrukcyjne, skosy, klocki okrągłe, stożki, płytki narożne, łuki i klocki z otworami. We właściwościach {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} i {{ui:brick.plates}} dają dowolny rozmiar, a {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki. Powstają tylko proste części, bez napisów na wypustkach i bez nazwy producenta. Drukuj klocki wypustkami do góry, bez podpór.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Oś, kołek, koło zębate i koło pasują do otworów na kołki i do krzyżowych otworów innych części; koło zębate ma 8 zębów na wypustkę swojego rozmiaru, więc koła na otworach oddalonych o całe wypustki zazębiają się. Koła zębate i koła drukuj na leżąco, kołek na stojąco, oś na boku.
+
+{{ui:brick.type.beam}} i {{ui:brick.type.crank}} też przyjmują kołki i osie: belka ma otwór przy każdej wypustce i jest tak wysoka, jak szeroka, więc kołek o długości 2 wypustek trzyma dwie belki; korba ma na jednym końcu otwór krzyżowy, a na drugim uchwyt. {{ui:brick.type.axleHole}}: oś przechodzi pionowo przez płytkę tam, gdzie spotykają się cztery wypustki. {{ui:brick.type.gutter}} zamiast wypustek ma wzdłużny kanał, {{ui:brick.type.steps}} wznoszą się do tyłu rząd po rzędzie.

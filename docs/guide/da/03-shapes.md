@@ -219,7 +219,7 @@ Riller, riflinger, bikager eller knopper på et legeme, for bedre greb eller for
 
 ![To cylindre med overfladestruktur: bikube og rifling.](shot:surface-texture)
 
-1. Vælg {{ui:inspector.surfacePattern}}, dets {{ui:inspector.surfaceSpacing}} og dets {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} siger, om mønsteret går ind i legemet eller ud af det. For {{ui:surfaceTexture.bumps}} vælger {{ui:inspector.surfaceBumpShape}} mellem {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} og {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} sidder de {{ui:surfaceTexture.bumpGridStaggered}}, hver anden række en halv afstand forskudt, eller på {{ui:surfaceTexture.bumpGridStraight}}.
+1. Vælg {{ui:inspector.surfacePattern}}, dets {{ui:inspector.surfaceSpacing}} og dets {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} siger, om mønsteret går ind i legemet eller ud af det. For {{ui:surfaceTexture.bumps}} vælger {{ui:inspector.surfaceBumpShape}} mellem {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} og {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} sidder de {{ui:surfaceTexture.bumpGridStaggered}}, hver anden række en halv afstand forskudt, eller på {{ui:surfaceTexture.bumpGridStraight}}. Listen viser mønstrene i grupper: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} og {{ui:inspector.surfacePatternGroupOwn}}.
 2. Under {{ui:inspector.surfaceProjection}} vælger du {{ui:surfaceTexture.cylinder}} til runde legemer som en kop, en knob eller et håndtag. Mønsteret løber omkring {{ui:inspector.surfaceAxis}}, og afstanden rundes en smule, så et helt antal riller eller celler går rundt: mønsteret lukkes uden en søm. {{ui:surfaceTexture.allRound}} passer til legemer, der ikke er runde, {{ui:surfaceTexture.flatProjection}} til et låg eller en plade set fra oven. Lad den stå på {{ui:surfaceTexture.auto}}, så vælger layerling for dig: {{ui:surfaceTexture.cylinder}} på runde legemer og på oprejste kantede som en kasse – så følger mønsteret omridset og løber uden søm rundt om kanterne, og et hævet mønster lægger sig rundet om dem –, {{ui:surfaceTexture.allRound}} på andre kantede. På en kugle eller et andet legeme, der er rundt hele vejen rundt, presses et mønster rundt om aksen sammen mod toppen og mødes dér i en stjerne. Til {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} og {{ui:surfaceTexture.topographic}} findes derfor {{ui:surfaceTexture.even}}, som {{ui:surfaceTexture.auto}} allerede vælger på en kugle og lignende kuplede legemer: mønsteret fordeles jævnt over selve overfladen, lige så stort øverst som på midten. Med {{ui:inspector.surfaceTopFree}} på 0 når det helt til tops.
 3. Klik på {{ui:inspector.surfaceApply}}. Et stort legeme tager nogle få sekunder; du kan fortsætte med at arbejde imens.
 
@@ -338,7 +338,7 @@ Med {{ui:patties.group.figures}} gentages én figur: et hjerte, en dråbe, en m�
 
 {{ui:inspector.pattiesSvg}}, under indstillingerne, gemmer pladens kant og hver figur som en tegning i millimeter, til en laserskærer eller en skæreplotter.
 
-En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+En mønsterplade er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Meget store mønstre forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
 
 ## En billedramme
 
@@ -355,7 +355,7 @@ En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæ
 
 Linjen under indstillingerne fortæller, hvor store glas, passepartout og bagplade højst må være, hvor meget af billedet der ses, og hvor dyb falsen er. Hvis falsen skal bruge mere plads, end listen har, bygges listen højere eller bredere, og det står også i linjen.
 
-En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:editor.tool.split}}. En billedramme er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:editor.tool.split}}. En billedramme med glat yderkant er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Rammer med mønstret yderkant forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
 
 ## Bygningsdele til modelhuse
 
@@ -453,3 +453,12 @@ Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og møtrik de
 Set oppefra peger slidsen væk fra dig: drej formen, så den peger mod toppen af delen, som den hænger. Kammerets flade loft er en kort bro, der printes uden støtte.
 
 ![Et nøglehulsbeslag som hul, med hovedhul, slidslængde, skaftslids og læbe i egenskaberne.](shot:keyhole)
+
+## Byggeklodser
+
+Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på knopperne på de klodser, du allerede har: plader, klodser, fliser, grundplader, taghældninger, runde klodser, kegler, hjørneplader, buer og klodser med huller. I egenskaberne giver {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} enhver størrelse, og {{ui:brick.play}} tilpasser pasningen til din printer. Der laves kun enkle dele uden skrift på knopperne og uden et mærkenavn. Print klodser med knopperne opad, uden støtte.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aksel, stift, tandhjul og hjul passer i stifthullerne og i de andre deles krydshuller; et tandhjul har 8 tænder pr. knop af sin størrelse, så tandhjul på huller med et helt antal knopper imellem griber i hinanden. Print tandhjul og hjul liggende, stiften stående og akslen på siden.
+
+{{ui:brick.type.beam}} og {{ui:brick.type.crank}} tager også stifter og aksler: en bjælke har et pindehul ved hver knop og er lige så høj som bred, så en stift på 2 knopper holder to bjælker; en krumtap har et krydshul i den ene ende og et håndtag i den anden. {{ui:brick.type.axleHole}}: en aksel går lodret ned gennem pladen, hvor fire knopper mødes. {{ui:brick.type.gutter}} har en rende på langs i stedet for knopper, {{ui:brick.type.steps}} stiger bagud en række ad gangen.

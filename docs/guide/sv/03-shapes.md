@@ -217,7 +217,7 @@ Spår, lättring, bikaka eller knoppar på en kropp, för bättre grepp eller f�
 
 ![Två cylindrar med ytstruktur: bikaka och lättring.](shot:surface-texture)
 
-1. Välj {{ui:inspector.surfacePattern}}, dess {{ui:inspector.surfaceSpacing}} och dess {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} anger om det går in i kroppen eller sticker ut ur den. För {{ui:surfaceTexture.bumps}} väljer {{ui:inspector.surfaceBumpShape}} mellan {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} och {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} sitter de {{ui:surfaceTexture.bumpGridStaggered}}, varannan rad ett halvt avstånd förskjuten, eller i {{ui:surfaceTexture.bumpGridStraight}}.
+1. Välj {{ui:inspector.surfacePattern}}, dess {{ui:inspector.surfaceSpacing}} och dess {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} anger om det går in i kroppen eller sticker ut ur den. För {{ui:surfaceTexture.bumps}} väljer {{ui:inspector.surfaceBumpShape}} mellan {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} och {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} sitter de {{ui:surfaceTexture.bumpGridStaggered}}, varannan rad ett halvt avstånd förskjuten, eller i {{ui:surfaceTexture.bumpGridStraight}}. Listan visar mönstren i grupper: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} och {{ui:inspector.surfacePatternGroupOwn}}.
 2. Under {{ui:inspector.surfaceProjection}} tar du {{ui:surfaceTexture.cylinder}} för runda kroppar som en kopp, ett vred eller ett handtag. Mönstret löper runt {{ui:inspector.surfaceAxis}}, och avståndet avrundas något så att ett helt antal spår eller celler går runt: mönstret sluts utan skarv. {{ui:surfaceTexture.allRound}} passar kroppar som inte är runda, {{ui:surfaceTexture.flatProjection}} ett lock eller en platta sedd uppifrån. Lämna det på {{ui:surfaceTexture.auto}} så väljer layerling åt dig: {{ui:surfaceTexture.cylinder}} på runda kroppar och på kantiga som står upprätt som en box – mönstret följer då konturen och löper runt kanterna utan skarv, och ett utstående mönster böjer sig runt dem – och {{ui:surfaceTexture.allRound}} på andra kantiga. På en kula eller en annan kropp som är rund åt alla håll trycks ett mönster runt axeln ihop mot toppen och möts där i en stjärna. För {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} och {{ui:surfaceTexture.topographic}} finns därför {{ui:surfaceTexture.even}}, som {{ui:surfaceTexture.auto}} redan väljer på en kula och liknande kupolformade kroppar: mönstret fördelas jämnt över själva ytan, lika stort upptill som på mitten. Med {{ui:inspector.surfaceTopFree}} på 0 når det ända upp.
 3. Klicka på {{ui:inspector.surfaceApply}}. En stor kropp tar några sekunder; du kan fortsätta arbeta under tiden.
 
@@ -336,7 +336,7 @@ Med {{ui:patties.group.figures}} upprepas en figur: ett hjärta, en droppe, en m
 
 {{ui:inspector.pattiesSvg}}, under inställningarna, sparar plattans kant och varje figur som en ritning i millimeter, för en laserskärare eller en skärplotter.
 
-En mönsterplatta är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
+En mönsterplatta är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Mycket stora mönster förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
 ## En tavelram
 
@@ -353,7 +353,7 @@ En mönsterplatta är ett nät, som en importerad modell: den går att gruppera,
 
 Raden under inställningarna säger hur stora glas, passepartout och bakskiva får vara som mest, hur mycket av bilden som syns och hur djup falsen är. Där falsen behöver mer plats än listen har byggs listen högre eller bredare, och det står också på raden.
 
-En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
+En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram med slät ytterkant är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Ramar med mönstrad ytterkant förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
 ## Husdelar för modellhus
 
@@ -451,3 +451,12 @@ Raden under {{ui:pipeClamp.parts}} visar vilken skruv (ISO 4762) och mutter som 
 Sett uppifrån pekar spåret bort från dig: vrid formen så att det pekar mot delens ovansida som den hänger. Kammarens platta tak är en kort brygga, som skrivs ut utan stöd.
 
 ![En nyckelhålsupphängning som hål, med huvudhål, spårlängd, skaftspår och läpp i egenskaperna.](shot:keyhole)
+
+## Byggklossar
+
+Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på knopparna på de klossar du redan har: plattor, klossar, släta plattor, basplattor, takpannor, runda klossar, koner, hörnplattor, valv och klossar med hål. I egenskaperna ger {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} och {{ui:brick.plates}} vilken storlek som helst, och {{ui:brick.play}} anpassar passningen till din skrivare. Bara enkla delar görs, utan text på knopparna och utan märkesnamn. Skriv ut klossarna med knopparna uppåt, utan stöd.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axel, stift, kugghjul och hjul passar i stifthålen och i de andra delarnas krysshål; ett kugghjul har 8 kuggar per knopp av sin storlek, så kugghjul på hål ett helt antal knoppar isär griper i varandra. Skriv ut kugghjul och hjul liggande, stiftet stående och axeln på sidan.
+
+{{ui:brick.type.beam}} och {{ui:brick.type.crank}} tar också stift och axlar: en balk har ett pinnhål vid varje knopp och är lika hög som bred, så ett stift på 2 knoppar håller två balkar; en vev har ett krysshål i ena änden och ett handtag i den andra. {{ui:brick.type.axleHole}}: en axel går lodrätt genom plattan där fyra knoppar möts. {{ui:brick.type.gutter}} har en ränna på längden i stället för knoppar, {{ui:brick.type.steps}} stiger bakåt en rad i taget.

@@ -63,6 +63,7 @@ export type ShapeKind =
   | "cagedLadder"
   | "entryStairs"
   | "gratingPlatform"
+  | "brick"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -455,6 +456,19 @@ export type ShapeCustomization = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /**
+   * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   */
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickLength?: number;
+  brickWidth?: number;
+  brickPlates?: number;
+  brickStuds?: "all" | "none" | "center";
+  brickHollow?: boolean;
+  brickScale?: "normal" | "large" | "mini";
+  brickPlay?: number;
+  brickArm?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -729,6 +743,11 @@ export type ShapeCustomization = {
    * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
    */
   skadisOpenEdges?: string;
+  /**
+   * Slot Back (skadisPart rail) only: the slots' kind (Discussion #2844). "round" (left out) is the slot for round pegs
+   * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
+   */
+  skadisRailSlot?: "round" | "octagon";
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -1376,6 +1395,12 @@ export type EdgeTreatmentFeature = {
   edgeCount: number;
   /** The edges picked, as the tool numbered them on the body before this treatment: "Edit" picks them again (#227). */
   edgeIds?: number[];
+  /**
+   * The edges were numbered on the exact body of a picture frame, patties, SKÅDIS hook or model house part (19.12.2026 on).
+   * Before, these shapes went to the edge tool as their mesh, which numbers its edges otherwise: an entry without this
+   * has its edges found again by where they lie on the mesh body (lib/cadProfileExtrusion.ts, EXACT_SINCE_MESH_NUMBERED).
+   */
+  exactNumbered?: true;
   chamferAngle?: number;
   /** Only for a fillet of one edge (#687): the radius at the edge's end, `amount` the one at its start. */
   endAmount?: number;
@@ -1924,6 +1949,19 @@ export type WorkplaneShape = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /**
+   * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   */
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickLength?: number;
+  brickWidth?: number;
+  brickPlates?: number;
+  brickStuds?: "all" | "none" | "center";
+  brickHollow?: boolean;
+  brickScale?: "normal" | "large" | "mini";
+  brickPlay?: number;
+  brickArm?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -2223,6 +2261,11 @@ export type WorkplaneShape = {
    * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
    */
   skadisOpenEdges?: string;
+  /**
+   * Slot Back (skadisPart rail) only: the slots' kind (Discussion #2844). "round" (left out) is the slot for round pegs
+   * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
+   */
+  skadisRailSlot?: "round" | "octagon";
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -2327,6 +2370,8 @@ export type WorkplaneShape = {
   archPartLightHole?: boolean;
   /** A chimney hollow all the way down for a smoke generator, with the flue cut through the roof (missing: yes). */
   archPartHollow?: boolean;
+  /** New cottage chimneys build their clay pot outward; saved designs without it keep their mesh. */
+  archPartPotUpright?: true;
   /** The flue's inside diameter, mm (3.5 to 10). */
   archPartSmokeDia?: number;
   /** The width of a window's muntins and glazing bars, mm (0.4 to 3; missing: sized to the part). */

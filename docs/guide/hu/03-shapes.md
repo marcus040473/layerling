@@ -217,7 +217,7 @@ Hornyok, recézés, méhsejt vagy dudorok egy testen, a jobb fogásért vagy a l
 
 ![Két henger felületi textúrával: méhsejt és recézés.](shot:surface-texture)
 
-1. Válaszd ki a {{ui:inspector.surfacePattern}}, a {{ui:inspector.surfaceSpacing}} és a {{ui:inspector.surfaceDepth}} értékét. A {{ui:inspector.surfaceDirection}} megmondja, hogy a minta a testbe mélyed vagy kiemelkedik belőle. A {{ui:surfaceTexture.bumps}} esetén a {{ui:inspector.surfaceBumpShape}} választ a {{ui:surfaceTexture.bumpDome}}, a {{ui:surfaceTexture.bumpCone}}, a {{ui:surfaceTexture.bumpSoft}} és a {{ui:surfaceTexture.bumpFlat}} között. A {{ui:inspector.surfaceBumpGrid}} alatt {{ui:surfaceTexture.bumpGridStaggered}} állnak, minden második sor fél osztással eltolva, vagy {{ui:surfaceTexture.bumpGridStraight}}.
+1. Válaszd ki a {{ui:inspector.surfacePattern}}, a {{ui:inspector.surfaceSpacing}} és a {{ui:inspector.surfaceDepth}} értékét. A {{ui:inspector.surfaceDirection}} megmondja, hogy a minta a testbe mélyed vagy kiemelkedik belőle. A {{ui:surfaceTexture.bumps}} esetén a {{ui:inspector.surfaceBumpShape}} választ a {{ui:surfaceTexture.bumpDome}}, a {{ui:surfaceTexture.bumpCone}}, a {{ui:surfaceTexture.bumpSoft}} és a {{ui:surfaceTexture.bumpFlat}} között. A {{ui:inspector.surfaceBumpGrid}} alatt {{ui:surfaceTexture.bumpGridStaggered}} állnak, minden második sor fél osztással eltolva, vagy {{ui:surfaceTexture.bumpGridStraight}}. A lista csoportokban mutatja a mintákat: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} és {{ui:inspector.surfacePatternGroupOwn}}.
 2. A {{ui:inspector.surfaceProjection}} alatt kerek testekhez, például bögréhez, gombhoz vagy fogantyúhoz, válaszd a {{ui:surfaceTexture.cylinder}} lehetőséget. A minta a {{ui:inspector.surfaceAxis}} körül fut, az osztás pedig kissé kerekül, hogy egész számú horony vagy cella férjen körbe: a minta varrat nélkül záródik. A {{ui:surfaceTexture.allRound}} a nem kerek testekhez illik, a {{ui:surfaceTexture.flatProjection}} egy felülről nézett fedélhez vagy lemezhez. Hagyd {{ui:surfaceTexture.auto}} állásban, és a Layerling választ helyetted: kerek testeken és az álló szögletes testeken, például egy dobozon, {{ui:surfaceTexture.cylinder}} (a minta ilyenkor a körvonalat követi, és varrat nélkül fut körbe az éleken; a kiemelkedő minta meghajlik körülöttük), más szögletes testeken {{ui:surfaceTexture.allRound}}. Gömbön vagy más, minden irányban kerek testen a tengely körül futó minta felfelé összenyomódik, és ott csillag alakban találkozik. Az {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} és {{ui:surfaceTexture.topographic}} mintához ezért van {{ui:surfaceTexture.even}}, amelyet a {{ui:surfaceTexture.auto}} gömbön és hasonló kupolás testeken magától is választ: a minta egyenletesen oszlik el magán a felületen, felül ugyanakkora, mint középen. Ha a {{ui:inspector.surfaceTopFree}} értéke 0, egészen a tetejéig ér.
 3. Kattints a {{ui:inspector.surfaceApply}} gombra. Egy nagy test néhány másodpercig tart; közben tovább dolgozhatsz.
 
@@ -336,7 +336,7 @@ A {{ui:patties.outline.fan}} a {{ui:prop.pattiesOutline}} alatt sablont készít
 
 A beállítások alatti {{ui:inspector.pattiesSvg}} a lap szélét és minden alakzatot milliméteres rajzként menti, lézervágóhoz vagy vágóplotterhez.
 
-A mintás lap háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+A mintás lap pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A nagyon nagy minták hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Egy képkeret
 
@@ -353,7 +353,7 @@ A {{ui:shape.pictureFrame}} keret egy fényképhez vagy nyomathoz, hátul falcca
 
 A beállítások alatti sor megmondja, legfeljebb mekkora lehet az üveg, a paszpartu és a hátlap, mennyi látszik a képből, és milyen mély a falc. Ahol a falcnak több hely kell, mint amennyi a lécben van, a léc magasabb vagy szélesebb lesz, és ezt is jelzi a sor.
 
-A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A képkeret háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A sima külső szélű képkeret pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A mintás külső szélű keretek hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Épületelemek makettházakhoz
 
@@ -451,3 +451,12 @@ A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és any
 Felülről nézve a horony tőled elfelé mutat: forgasd úgy a formát, hogy az alkatrész teteje felé mutasson, ahogy lógni fog. A kamra lapos mennyezete rövid híd, amely támasz nélkül nyomtatható.
 
 ![Kulcslyuk-akasztó kivágásként, a fejfurattal, rés-hosszal, szár-réssel és peremmel a tulajdonságokban.](shot:keyhole)
+
+## Építőkockák
+
+A {{ui:library.section.bricks}} részben a könyvtár olyan építőkockákat kínál, amelyek ráillenek a meglévő kockáid bütykeire: lapok, kockák, sima lapok, alaplapok, tetőelemek, kerek kockák, kúpok, saroklapok, ívek és lyukas kockák. A tulajdonságokban a {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} és {{ui:brick.plates}} bármilyen méretet ad, a {{ui:brick.play}} pedig a nyomtatódhoz igazítja az illesztést. Csak egyszerű alkatrészek készülnek, felirat és gyártónév nélkül. A kockákat bütykökkel felfelé, támasz nélkül nyomtasd.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} A tengely, a csap, a fogaskerék és a kerék illik a csaplyukakba és egymás kereszt alakú lyukaiba; a fogaskeréknek méretének minden bütykére 8 foga van, így az egész bütyöknyi távolságra lévő lyukakon a fogaskerekek kapcsolódnak. A fogaskerekeket és kerekeket fekve, a csapot állva, a tengelyt az oldalán nyomtasd.
+
+{{ui:brick.type.beam}} és {{ui:brick.type.crank}} is fogad csapot és tengelyt: a lyukas gerendának minden bütyöknél van csaplyuka, és ugyanolyan magas, mint széles, így egy 2 bütyök hosszú csap két gerendát tart; a hajtókar egyik végén kereszt alakú lyuk, a másikon fogantyú van. {{ui:brick.type.axleHole}}: a tengely függőlegesen halad át a lapon ott, ahol négy bütyök találkozik. {{ui:brick.type.gutter}} bütykök helyett hosszanti vájatot kap, {{ui:brick.type.steps}} soronként emelkedik hátrafelé.

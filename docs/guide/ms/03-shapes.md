@@ -217,7 +217,7 @@ Alur, lorek, sarang lebah atau bonjol pada sesuatu badan, untuk cengkaman yang l
 
 ![Dua silinder dengan tekstur permukaan: sarang lebah dan lorek.](shot:surface-texture)
 
-1. Pilih {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} dan {{ui:inspector.surfaceDepth}} corak tersebut. {{ui:inspector.surfaceDirection}} menentukan sama ada corak masuk ke dalam badan atau timbul keluar daripadanya. Bagi {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} memilih antara {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} dan {{ui:surfaceTexture.bumpFlat}}. Di bawah {{ui:inspector.surfaceBumpGrid}}, ia disusun secara {{ui:surfaceTexture.bumpGridStaggered}}, setiap baris berselang-seli dianjak separuh jarak, atau secara {{ui:surfaceTexture.bumpGridStraight}}.
+1. Pilih {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} dan {{ui:inspector.surfaceDepth}} corak tersebut. {{ui:inspector.surfaceDirection}} menentukan sama ada corak masuk ke dalam badan atau timbul keluar daripadanya. Bagi {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} memilih antara {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} dan {{ui:surfaceTexture.bumpFlat}}. Di bawah {{ui:inspector.surfaceBumpGrid}}, ia disusun secara {{ui:surfaceTexture.bumpGridStaggered}}, setiap baris berselang-seli dianjak separuh jarak, atau secara {{ui:surfaceTexture.bumpGridStraight}}. Senarai menunjukkan corak dalam kumpulan: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} dan {{ui:inspector.surfacePatternGroupOwn}}.
 2. Di bawah {{ui:inspector.surfaceProjection}}, gunakan {{ui:surfaceTexture.cylinder}} untuk badan bulat seperti cawan, tombol atau pemegang. Corak mengelilingi {{ui:inspector.surfaceAxis}}, dan jaraknya dibundarkan sedikit supaya bilangan alur atau sel yang genap dapat melilitinya: corak bertemu tanpa kesan sambungan. {{ui:surfaceTexture.allRound}} sesuai untuk badan yang tidak bulat, manakala {{ui:surfaceTexture.flatProjection}} pula untuk penutup atau pinggan yang dilihat dari atas. Biarkan pada {{ui:surfaceTexture.auto}} dan Layerling akan memilih untuk anda: {{ui:surfaceTexture.cylinder}} pada badan bulat dan pada badan bersudut yang berdiri tegak seperti kotak - corak kemudian mengikut garis luar dan mengelilingi tepi tanpa kesan sambungan, dengan corak yang timbul membengkok mengelilinginya -, dan {{ui:surfaceTexture.allRound}} pada badan bersudut yang lain. Pada sfera atau jasad lain yang bulat dari semua arah, corak yang mengelilingi paksi menjadi sempit ke arah atas dan bertemu di situ dalam bentuk bintang. Untuk {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} dan {{ui:surfaceTexture.topographic}} ada {{ui:surfaceTexture.even}}, yang sudah dipilih oleh {{ui:surfaceTexture.auto}} pada sfera dan jasad berkubah yang serupa: corak diagihkan sama rata pada permukaan itu sendiri, sama besar di bahagian atas seperti di tengah. Dengan {{ui:inspector.surfaceTopFree}} pada 0, corak sampai ke puncak.
 3. Klik {{ui:inspector.surfaceApply}}. Badan yang besar mengambil masa beberapa saat; anda boleh terus bekerja sementara itu.
 
@@ -336,7 +336,7 @@ Di bawah {{ui:patties.group.figures}}, satu bentuk diulangi - salah satu daripad
 
 {{ui:inspector.pattiesSvg}}, di bawah tetapan, menyimpan pinggir plat dan setiap bentuk sebagai lukisan dalam milimeter, untuk pemotong laser atau pemplot pemotong.
 
-Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+Plat corak ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Corak yang sangat besar kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bingkai gambar
 
@@ -353,7 +353,7 @@ Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipoto
 
 Baris di bawah tetapan menyatakan saiz maksimum kaca, mat dan papan belakang, berapa banyak gambar yang kelihatan, dan kedalaman rabet. Jika rabet memerlukan lebih banyak ruang daripada yang ada pada bilah, bilah dibina lebih tinggi atau lebih lebar, dan baris itu juga menyatakannya.
 
-Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bahagian bangunan untuk rumah model
 
@@ -451,3 +451,12 @@ Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang se
 Dilihat dari atas, alur menghala menjauhi anda: putar bentuk itu supaya ia menghala ke bahagian atas komponen semasa digantung. Siling rata ruang itu ialah jambatan pendek, yang dicetak tanpa sokongan.
 
 ![Penyangkut lubang kunci sebagai lubang, dengan lubang kepala, panjang slot, slot batang dan bibir dalam sifat.](shot:keyhole)
+
+## Blok binaan
+
+Di bawah {{ui:library.section.bricks}} pustaka mempunyai blok sambung yang muat pada tonjolan blok yang sudah anda miliki: plat, blok, jubin, plat asas, cerun, blok bulat, kon, plat sudut, gerbang dan blok berlubang. Dalam sifat, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} dan {{ui:brick.plates}} memberi apa-apa saiz, dan {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda. Hanya bahagian ringkas dibuat, tanpa tulisan pada tonjolan dan tanpa nama pengeluar. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Gandar, pin, gear dan roda muat dalam lubang pin dan lubang silang bahagian lain; gear mempunyai 8 gigi bagi setiap stud saiznya, jadi gear pada lubang yang berjarak bilangan stud yang genap saling bertaut. Cetak gear dan roda secara mendatar, pin secara tegak, gandar pada sisinya.
+
+{{ui:brick.type.beam}} dan {{ui:brick.type.crank}} juga menerima pin dan gandar: rasuk mempunyai lubang pin pada setiap tonjolan dan setinggi lebarnya, jadi pin sepanjang 2 tonjolan memegang dua rasuk; engkol mempunyai lubang silang di satu hujung dan pemegang di hujung lain. {{ui:brick.type.axleHole}}: gandar menembusi plat secara menegak di tempat empat tonjolan bertemu. {{ui:brick.type.gutter}} mempunyai alur memanjang dan bukan tonjolan, {{ui:brick.type.steps}} naik ke belakang sebaris demi sebaris.
