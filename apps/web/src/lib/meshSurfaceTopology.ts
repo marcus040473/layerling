@@ -96,7 +96,8 @@ function cutPlane(origin: V3, axis: V3, theta: number): PlaneSurface {
 /** Extra cuts round a region's axis, by angle (in the frame `perpendicularFrame(axis)` gives), to break up holes. */
 export type ForcedCuts = Map<number, number[]>;
 
-export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Map()): MeshTopology | null {
+export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Map(), check = () => {}): MeshTopology | null {
+  check();
   const { mesh, neighbors } = seg;
   const P = mesh.points;
   const centroid = (t: number) => scale(add(add(P[mesh.triangles[t][0]], P[mesh.triangles[t][1]]), P[mesh.triangles[t][2]]), 1 / 3);
@@ -112,10 +113,12 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     const seen = new Set<number>();
     const out: number[][] = [];
     for (const t0 of tris) {
+      check();
       if (seen.has(t0)) continue;
       const part = [t0];
       seen.add(t0);
       for (let i = 0; i < part.length; i += 1) {
+        check();
         const t = part[i];
         for (let k = 0; k < 3; k += 1) {
           const o = neighbors[t * 3 + k];
@@ -134,6 +137,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     return id;
   };
   for (const region of seg.regions) {
+    check();
     const s = region.surface;
     const rot = axisOf(s);
     if (rot) {
@@ -151,6 +155,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       // Boundaries round the axis, measured from `start`: the sectors' and any forced through a hole.
       const bounds = [...Array(sectors).keys()].map((i) => i * width);
       for (const angle of forced.get(region.id) ?? []) {
+        check();
         const r = rel(angle);
         if (bounds.every((b) => Math.abs(b - r) > 1e-3)) bounds.push(r);
       }
@@ -167,7 +172,9 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
         const add1 = (part: number[]) => {
           // The middle of the triangles actually there (a partial face does not fill its last interval).
           const relAngles = part.map((t) => rel(angleRound(rot.origin, rot.axis, centroid(t))));
-          const mid = start + (Math.min(...relAngles) + Math.max(...relAngles)) / 2;
+          const lo = relAngles.reduce((min, angle) => Math.min(min, angle), Infinity);
+          const hi = relAngles.reduce((max, angle) => Math.max(max, angle), -Infinity);
+          const mid = start + (lo + hi) / 2;
           const id = addPiece(region.id, s, region.facet, part, add(scale(u, Math.cos(mid)), scale(v, Math.sin(mid))));
           if (bounds.length > 1) sectorOf.set(id, { region: region.id, k });
           return id;
@@ -200,14 +207,16 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       const splitPlanes: { plane: PlaneSurface; sideA: Set<number>; sideB: Set<number> }[] = [];
       // Halve across the widest spread of directions until each part stays within the limit of its middle.
       const split = (tris: number[]): { tris: number[]; middle: V3 }[] => {
+        check();
         const dirs = tris.map((t) => unit(sub(centroid(t), s.center)));
         const sum = dirs.reduce((m, d) => add(m, d), [0, 0, 0] as V3);
         const mean = norm(sum) > 1e-9 ? unit(sum) : dirs[0];
-        const worst = Math.max(...dirs.map((d) => Math.acos(Math.max(-1, Math.min(1, dot(d, mean))))));
+        const worst = dirs.reduce((max, d) => Math.max(max, Math.acos(Math.max(-1, Math.min(1, dot(d, mean))))), 0);
         if ((worst <= SPHERE_LIMIT && norm(sum) > tris.length * 0.3) || tris.length < 4) return [{ tris, middle: mean }];
         let axis: V3 = mean;
         let best = -1;
         for (const candidate of [...perpendicularFrame(mean), mean]) {
+          check();
           let spread = 0;
           for (const d of dirs) spread += dot(d, candidate) ** 2;
           spread -= dirs.length * dot(mean, candidate) ** 2;
@@ -226,6 +235,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       const ids = parts.map((part) => addPiece(region.id, s, region.facet, part.tris, part.middle));
       // A cut between two parts: the split plane that has one on each side.
       for (let i = 0; i < ids.length; i += 1) for (let j = i + 1; j < ids.length; j += 1) {
+        check();
         const ta = parts[i].tris[0], tb = parts[j].tris[0];
         const plane = splitPlanes.find((sp) => (sp.sideA.has(ta) && sp.sideB.has(tb)) || (sp.sideB.has(ta) && sp.sideA.has(tb)));
         if (plane) cuts.push({ a: ids[i], b: ids[j], plane: plane.plane });
@@ -252,6 +262,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     let best: PlaneSurface | undefined;
     let bestDistance = Infinity;
     for (const plane of candidates) {
+      check();
       // A cutting plane through an axis is only the half on its own side: measure from the half-line too.
       const d = Math.abs(surfaceDistance(plane, near));
       if (d < bestDistance) { bestDistance = d; best = plane; }
@@ -264,6 +275,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const halvesOf = new Map<number, Half[]>(); // by piece
   const outgoing = new Map<string, Half[]>(); // piece:from
   for (let t = 0; t < mesh.triangles.length; t += 1) {
+    check();
     const p = pieceOfTriangle[t];
     for (let k = 0; k < 3; k += 1) {
       const o = neighbors[t * 3 + k];
@@ -284,6 +296,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     let t = h.tri;
     let entering = h.to;
     for (let guard = 0; guard < 64; guard += 1) {
+      check();
       const tri = mesh.triangles[t];
       const k = tri.indexOf(entering);
       const out = free.find((o) => o.tri === t && o.k === k);
@@ -297,11 +310,14 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   type RawLoop = { piece: number; halves: Half[] };
   const rawLoops: RawLoop[] = [];
   for (const [p, halves] of halvesOf) {
+    check();
     for (const start of halves) {
+      check();
       if (start.used) continue;
       const loop: Half[] = [];
       let h: Half | null = start;
       while (h && !h.used) {
+        check();
         h.used = true;
         loop.push(h);
         if (h.to === start.from) break;
@@ -316,7 +332,9 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const piecesAt = new Map<number, Set<number>>();
   const trianglesAt = new Map<number, number[]>();
   mesh.triangles.forEach((tri, t) => {
+    if (t % 256 === 0) check();
     for (const v of tri) {
+      check();
       (piecesAt.get(v) ?? piecesAt.set(v, new Set()).get(v)!).add(pieceOfTriangle[t]);
       (trianglesAt.get(v) ?? trianglesAt.set(v, []).get(v)!).push(t);
     }
@@ -328,6 +346,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const chainByKey = new Map<string, number>();
   const loops: Loop[] = [];
   for (const raw of rawLoops) {
+    check();
     const { piece, halves } = raw;
     // Rotate so the loop starts at a corner or a change of neighbour.
     let startAt = halves.findIndex((h, i) => isCorner(h.from) || halves[(i - 1 + halves.length) % halves.length].other !== h.other);
@@ -336,12 +355,14 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     const order = halves.slice(startAt).concat(halves.slice(0, startAt));
     const runs: Half[][] = [];
     for (const h of order) {
+      check();
       const last = runs[runs.length - 1];
       if (!last || isCorner(h.from) || last[last.length - 1].other !== h.other) runs.push([h]);
       else last.push(h);
     }
     const parts: LoopPart[] = [];
     for (const run of runs) {
+      check();
       const forward = [run[0].from, ...run.map((h) => h.to)];
       const other = run[0].other;
       const closed = closedLoop && runs.length === 1;
@@ -374,11 +395,13 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     const out: AnalyticSurface[] = [];
     const regions = new Set<number>();
     for (const p of around) {
+      check();
       if (regions.has(pieces[p].region)) continue;
       regions.add(pieces[p].region);
       out.push(pieces[p].surface);
     }
     for (let i = 0; i < around.length; i += 1) for (let j = i + 1; j < around.length; j += 1) {
+      check();
       if (pieces[around[i]].region !== pieces[around[j]].region) continue;
       const plane = cutOf(around[i], around[j], P[v]);
       if (plane) out.push(plane);
@@ -386,8 +409,10 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     return out;
   };
   for (const chain of chains) {
+    check();
     if (chain.closed) continue;
     for (const v of [chain.vertices[0], chain.vertices[chain.vertices.length - 1]]) {
+      check();
       if (corners.has(v)) continue;
       const constraints = constraintsAt(v);
       // A corner on a cut plane lies where the mesh's jagged edge crossed it: it may move as far as a triangle is wide.
@@ -404,11 +429,13 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     return worst;
   }
   for (const chain of chains) {
+    check();
     const a = pieces[chain.left], b = pieces[chain.right];
     const onto: AnalyticSurface[] = a.facet || b.facet ? [] : a.region === b.region ? (chain.cut ? [a.surface, chain.cut] : [a.surface]) : [a.surface, b.surface];
     const middle = P[chain.vertices[Math.floor(chain.vertices.length / 2)]];
     const tangent = onto.length === 2 && !chain.cut && Math.abs(dot(surfaceNormal(onto[0], middle), surfaceNormal(onto[1], middle))) > Math.cos((8 * Math.PI) / 180);
     const pts = chain.vertices.map((v, i) => {
+      check();
       const end = !chain.closed && (i === 0 || i === chain.vertices.length - 1);
       if (end) return corners.get(v)!;
       // Where two surfaces touch, the mesh's own points are on the line they share; moving them only blurs it.
@@ -419,6 +446,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     if (tangent) tangentChains.add(chain.id);
     chainPoints.set(chain.id, pts);
   }
+  check();
   return { pieces, pieceOfTriangle, chains, loops, corners, chainPoints, tangentChains };
 }
 

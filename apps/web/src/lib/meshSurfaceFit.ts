@@ -212,11 +212,12 @@ export function fitCircle3D(points: V3[]): { center: V3; normal: V3; radius: num
  * How close a closed-form fit must come before it is refined: refinement makes a good start exact, it does not
  * rescue a bad one. Infinity refines always.
  */
-export type FitOptions = { gate?: number; iterations?: number };
+export type FitOptions = { gate?: number; iterations?: number; checkBudget?: () => void };
 
 function gated<S extends AnalyticSurface>(start: S, points: V3[], options: FitOptions): S | null {
+  options.checkBudget?.();
   if (options.gate !== undefined && maxDistance(start, points) > options.gate) return null;
-  return refine(start, points, options.iterations ?? 25);
+  return refine(start, points, options.iterations ?? 25, options.checkBudget);
 }
 
 export function fitSphere(points: V3[], options: FitOptions = {}): SphereSurface | null {
@@ -298,7 +299,10 @@ export function fitTorus(points: V3[], normals: V3[], options: FitOptions = {}):
   const c0 = centroid(points);
   for (const p of points) extent = Math.max(extent, norm(sub(p, c0)));
   if (!(extent > 0)) return null;
-  const spineFor = (r: number) => fitCircle3D(points.map((p, k) => sub(p, scale(normals[k], r))));
+  const spineFor = (r: number) => {
+    options.checkBudget?.();
+    return fitCircle3D(points.map((p, k) => sub(p, scale(normals[k], r))));
+  };
   const errorFor = (r: number) => spineFor(r)?.error ?? Infinity;
   let best: { r: number; e: number } | null = null;
   for (const sign of [1, -1]) {
@@ -350,7 +354,8 @@ function fromParams(kind: SurfaceKind, x: number[]): AnalyticSurface {
 const REFINE_POINTS = 240;
 
 /** Levenberg-Marquardt on the points' distances to the surface; the start when it does not get better. */
-export function refine<S extends AnalyticSurface>(start: S, allPoints: V3[], iterations = 25): S {
+export function refine<S extends AnalyticSurface>(start: S, allPoints: V3[], iterations = 25, check = () => {}): S {
+  check();
   if (start.kind === "plane") return start;
   const step = Math.max(1, Math.floor(allPoints.length / REFINE_POINTS));
   const points = step > 1 ? allPoints.filter((_, i) => i % step === 0) : allPoints;
@@ -365,6 +370,7 @@ export function refine<S extends AnalyticSurface>(start: S, allPoints: V3[], ite
   let lambda = 1e-3;
   const n = x.length;
   for (let it = 0; it < iterations && current > 1e-24; it += 1) {
+    check();
     const J: number[][] = points.map(() => new Array(n).fill(0));
     for (let k = 0; k < n; k += 1) {
       const h = Math.max(1e-7, Math.abs(x[k]) * 1e-7);
@@ -397,6 +403,7 @@ export function refine<S extends AnalyticSurface>(start: S, allPoints: V3[], ite
     }
     if (!improved) break;
   }
+  check();
   const result = fromParams(start.kind, x) as S;
   return normalizeSurface(result);
 }

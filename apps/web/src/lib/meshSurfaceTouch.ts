@@ -26,12 +26,15 @@ export function touchPlanesToCylinders(
   crease: (t: number, k: number) => number,
   cornersOf: (t: number) => V3[],
   tolerance: number,
+  check = () => {},
 ) {
   for (const region of regions) {
+    check();
     if (region.facet || region.surface.kind !== "plane") continue;
     const plane = region.surface as PlaneSurface;
     const touching = new Map<number, CylinderSurface>();
     for (const t of region.triangles) {
+      check();
       for (let k = 0; k < 3; k += 1) {
         const other = regions[regionOfTriangle[neighbors[t * 3 + k]]];
         if (!other || other.id === region.id || other.facet || other.surface.kind !== "cylinder") continue;
@@ -50,6 +53,7 @@ export function touchPlanesToCylinders(
     if (corners.some((p) => Math.abs(dot(set.normal, p) - set.offset) > slack)) continue;
     region.surface = set;
   }
+  check();
 }
 
 /** The axis runs along the plane, and the plane is as far from it as the radius, give or take the touch angle. */

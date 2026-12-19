@@ -16,6 +16,7 @@ import { defaultTolerance, freeformShare, meshDiagonal, type MeshSegmentation, s
 import { angleRound, buildTopology, type ForcedCuts, type MeshTopology, type Piece, solveOnto } from "@/lib/meshSurfaceTopology";
 import { EXACT_MESH_FREEFORM_MESSAGE } from "@/lib/cadMeshExactMessages";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { MeshBudgetExceeded, meshTimeBudget } from "@/lib/meshTimeBudget";
 
 export { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_FREEFORM_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
 
@@ -42,6 +43,12 @@ export type ExactMeshResult = { solid: ShapeHandle; report: ExactMeshReport };
 type Vec = { x: number; y: number; z: number };
 const vec = (p: V3): Vec => ({ x: p[0], y: p[1], z: p[2] });
 
+export type ExactMeshFallbackReason = "timeout" | "too_fragmented" | "too_many_triangles" | "invalid_mesh" | "reconstruction_failed";
+
+class ExactMeshFallback extends Error {
+  constructor(readonly reason: ExactMeshFallbackReason) { super(reason); }
+}
+
 export type ExactMeshOptions = {
   tolerance?: number;
   /** Give up when the mesh has more triangles than this (default 200 000). */
@@ -49,10 +56,15 @@ export type ExactMeshOptions = {
   /** Told why a step failed, for tests. */
   debug?: (message: string) => void;
   /**
-   * The time for all of it. Looking for curved faces has three quarters of it at most (what is left becomes facets),
-   * and no solid is begun or sewn once it is up: then there is no result.
+   * Cooperative time budget including welding, search, reconstruction and BREP copying. Search gets at most three
+   * quarters. A native kernel call may run past the deadline, but its result is discarded and cleanup still runs.
+   * An unfinished search never counts as freeform.
    */
   budgetMs?: number;
+  /** Called once when reconstruction returns null (not when confirmed freeform is thrown). */
+  onFallback?: (reason: ExactMeshFallbackReason) => void;
+  /** Monotonic clock, injectable for deterministic deadline tests. */
+  now?: () => number;
   /**
    * Throw EXACT_MESH_FREEFORM_MESSAGE instead of building a mesh that is mostly free-form (more than half its surface
    * fits no plane, cylinder, cone, sphere or torus): its solid would be the mesh's triangles over again, one face each.
@@ -61,49 +73,101 @@ export type ExactMeshOptions = {
 };
 
 
-export function exactSolidFromMesh(cad: OcctKernel, positions: ArrayLike<number>, indices?: ArrayLike<number>, options: ExactMeshOptions = {}): ExactMeshResult | null {
-  // Every primitive, edge and face made on the way is let go at the end; only the solid is kept, as a fresh copy.
-  const mark = cad.checkpoint();
-  let brep: string | null = null;
-  let report: ExactMeshReport | null = null;
-  try {
-    const result = rebuild(cad, positions, indices, options);
-    if (result) {
-      brep = cad.toBREP(result.solid);
-      report = result.report;
-    }
-  } finally {
-    cad.releaseSince(mark);
-  }
-  return brep && report ? { solid: cad.fromBREP(brep), report } : null;
+/** Bind methods to the real kernel (including its private state), and check both sides of each native call. */
+function checkedKernel(cad: OcctKernel, check: () => void): OcctKernel {
+  return new Proxy(cad, {
+    get(target, key) {
+      const value = Reflect.get(target, key, target);
+      if (typeof value !== "function") return value;
+      return (...args: unknown[]) => {
+        check();
+        const result = Reflect.apply(value, target, args);
+        check();
+        return result;
+      };
+    },
+  });
 }
 
-function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLike<number> | undefined, options: ExactMeshOptions): ExactMeshResult | null {
-  const startedAt = Date.now();
-  const overdue = () => options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs;
-  const welded = weldMesh(positions, indices);
-  if (welded.triangles.length > (options.maxTriangles ?? 200_000)) return null;
-  const found = bestSegmentation(welded, options, startedAt);
-  if (!found) return null;
+export function exactSolidFromMesh(cad: OcctKernel, positions: ArrayLike<number>, indices?: ArrayLike<number>, options: ExactMeshOptions = {}): ExactMeshResult | null {
+  const budget = meshTimeBudget(options.budgetMs, options.now);
+  try {
+    budget.check();
+    const mark = cad.checkpoint();
+    let brep: string;
+    let report: ExactMeshReport;
+    try {
+      budget.check();
+      const result = rebuild(options.budgetMs === undefined ? cad : checkedKernel(cad, budget.check), positions, indices, options, budget);
+      budget.check();
+      brep = cad.toBREP(result.solid);
+      report = result.report;
+      budget.check();
+    } catch (error) {
+      if (!isKernelMemoryFault(error)) budget.check();
+      throw error;
+    } finally {
+      cad.releaseSince(mark);
+    }
+    budget.check();
+    if (!brep) throw new ExactMeshFallback("reconstruction_failed");
+    const copyMark = cad.checkpoint();
+    try {
+      budget.check();
+      const solid = cad.fromBREP(brep);
+      budget.check();
+      return { solid, report };
+    } catch (error) {
+      cad.releaseSince(copyMark);
+      if (!isKernelMemoryFault(error)) budget.check();
+      throw error;
+    }
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    const reason = error instanceof MeshBudgetExceeded ? "timeout" : error instanceof ExactMeshFallback ? error.reason : null;
+    if (!reason) throw error;
+    options.onFallback?.(reason);
+    return null;
+  }
+}
+
+function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLike<number> | undefined, options: ExactMeshOptions, budget: ReturnType<typeof meshTimeBudget>): ExactMeshResult {
+  const check = budget.check;
+  const welded = weldMesh(positions, indices, budget.checkSearch);
+  budget.checkSearch();
+  if (welded.triangles.length > (options.maxTriangles ?? 200_000)) throw new ExactMeshFallback("too_many_triangles");
+  const found = bestSegmentation(welded, options, budget.checkSearch);
+  if (!found) throw new ExactMeshFallback("invalid_mesh");
   let seg = found.seg;
-  const meshVolume = signedVolume(seg);
+  const checkFragmentation = (faces: number) => {
+    if (faces > welded.triangles.length / 2) {
+      options.debug?.(`${faces} faces for ${welded.triangles.length} triangles: not built`);
+      throw new ExactMeshFallback("too_fragmented");
+    }
+  };
+  const meshVolume = signedVolume(seg, check);
   const meshArea = seg.areas.reduce((s, a) => s + a, 0);
   // Mostly freeform (a figure, a sculpted shape): no surfaces to find, and thousands of facets are what the mesh is
   // already. One try for what there is; no second.
   const doubtful = found.doubtful;
+  check();
   const freeform = doubtful > 0.5;
   if (freeform && options.refuseFreeform) {
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
   }
   for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
+    check();
+    checkFragmentation(seg.regions.length);
     // A curved face with a hole in it (a bore crossing another) cannot be built in one: cut it through each hole.
     const forced: ForcedCuts = new Map();
-    let topology = buildTopology(seg, forced);
+    let topology = buildTopology(seg, forced, check);
     for (let round = 0; topology && round < 3; round += 1) {
+      check();
       let added = false;
       const loopsOf = new Map<number, number>();
       for (const loop of topology.loops) loopsOf.set(loop.piece, (loopsOf.get(loop.piece) ?? 0) + 1);
       for (const piece of topology.pieces) {
+        check();
         if ((loopsOf.get(piece.id) ?? 0) < 2 || piece.facet) continue;
         const s = piece.surface;
         if (s.kind !== "cylinder" && s.kind !== "cone" && s.kind !== "torus") continue;
@@ -121,32 +185,33 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
       }
       if (!added) break;
       options.debug?.(`forced cuts ${[...forced].map(([r, a]) => `${r}: ${a.map((x) => x.toFixed(2)).join(",")}`).join("; ")}`);
-      topology = buildTopology(seg, forced);
+      topology = buildTopology(seg, forced, check);
     }
-    if (!topology) return null;
-    if (overdue()) {
-      options.debug?.("out of time before the solid");
-      return null;
-    }
-    const built = buildSolid(cad, seg, topology, meshVolume, meshArea, overdue, options.debug);
+    check();
+    if (!topology) throw new ExactMeshFallback("reconstruction_failed");
+    checkFragmentation(topology.pieces.length);
+    const built = buildSolid(cad, seg, topology, meshVolume, meshArea, check, options.debug);
+    check();
     if (built.solid) {
+      const faces = cad.subShapeCount(built.solid, "face");
+      check();
+      checkFragmentation(faces);
       const summary = summarizeSegmentation(seg);
-      return { solid: built.solid, report: { ...summary, faces: cad.subShapeCount(built.solid, "face"), triangles: welded.triangles.length } };
+      check();
+      return { solid: built.solid, report: { ...summary, faces, triangles: welded.triangles.length } };
     }
-    if (freeform || overdue()) return null;
+    if (freeform) throw new ExactMeshFallback("reconstruction_failed");
     // Nothing in particular failed, but the whole did not close: last, every curved face given up for facets.
     const failed = built.failedRegions.size > 0 ? built.failedRegions : new Set(seg.regions.filter((r) => !r.facet && r.surface.kind !== "plane").map((r) => r.id));
-    if (failed.size === 0) return null;
+    if (failed.size === 0) throw new ExactMeshFallback("reconstruction_failed");
     options.debug?.(`demoting regions ${[...failed].join(",")}`);
-    seg = demote(seg, failed);
-    // With its surfaces given up the solid would be the mesh over again, a face for every triangle or two: many
-    // times the mesh's size and minutes to sew, and nothing in it for a fillet to follow. The mesh is the better one.
-    if (seg.regions.length > welded.triangles.length / 2) {
-      options.debug?.(`${seg.regions.length} faces for ${welded.triangles.length} triangles: not built`);
-      return null;
-    }
+    // Count before allocating a region for every demoted triangle.
+    let projectedFaces = seg.regions.length;
+    for (const id of failed) projectedFaces += seg.regions[id].triangles.length - 1;
+    checkFragmentation(projectedFaces);
+    seg = demote(seg, failed, check);
   }
-  return null;
+  throw new ExactMeshFallback("reconstruction_failed");
 }
 
 /** The looser tolerances tried when the first leaves faces in doubt, as multiples of it. */
@@ -159,27 +224,27 @@ const LOOSER_TOLERANCES = [4, 16];
  * ones, a few µm off a cylinder: the tight tolerance breaks its cylinders into hundreds of strips, a looser one finds
  * them whole. Looser is only taken when it is stable: the real faces of a part come out alike at four and at sixteen
  * times the tolerance, while on a free-form surface every tolerance fits other patches. A given tolerance is
- * taken as it is. The tries have three quarters of the time between them, so that a quarter at least is left for the
- * solid: the first half of that (it is the one that finds a CAD part's faces, and a large face takes its time to
- * grow), the looser ones what is left.
+ * taken as it is. The tries share a single deadline (three quarters of the total); an incomplete search must
+ * never be classified as freeform.
  */
-function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number) {
+function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, check: () => void) {
+  check();
   const base = options.tolerance ?? defaultTolerance(meshDiagonal(welded));
-  const search = options.budgetMs === undefined ? undefined : options.budgetMs * 0.75;
-  // What a try takes beyond its share (its faces are still joined and its seams drawn) comes off the next one's.
-  const left = () => options.budgetMs === undefined ? Infinity : options.budgetMs * 0.75 - (Date.now() - startedAt);
-  const tryAt = (tolerance: number, share = 1) => {
-    const seg = segmentMesh(welded, { tolerance, debug: options.debug, budgetMs: search === undefined ? undefined : Math.max(0, Math.min(search * share, left())) });
+  const tryAt = (tolerance: number) => {
+    check();
+    const seg = segmentMesh(welded, { tolerance, debug: options.debug, checkBudget: check });
+    check();
     if (!seg) return null;
-    const doubtful = freeformShare(seg);
+    const doubtful = freeformShare(seg, check);
+    check();
     options.debug?.(`tolerance ${tolerance.toFixed(4)}: ${(doubtful * 100).toFixed(1)} % in doubt, ${seg.regions.length} regions`);
+    check();
     return { seg, doubtful };
   };
-  // Not closed, or not manifold: no tolerance mends that.
-  const first = tryAt(base, options.tolerance === undefined ? 0.5 : 1);
-  if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined || left() <= 0) return first;
-  const looser = LOOSER_TOLERANCES.map((step, index) => tryAt(base * step, 0.5 / (LOOSER_TOLERANCES.length - index)));
-  const [near, far] = looser;
+  const first = tryAt(base);
+  if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined) return first;
+  const near = tryAt(base * LOOSER_TOLERANCES[0]);
+  const far = tryAt(base * LOOSER_TOLERANCES[1]);
   if (!near || !far) return first;
   // Stable: as many faces, give or take a tenth (a cylinder may come out as a cone of a fraction of a degree), and as
   // much left in doubt.
@@ -189,19 +254,20 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
 }
 
 /** The mesh's volume by the divergence theorem (positive for an outward-facing mesh). */
-function signedVolume(seg: MeshSegmentation) {
+function signedVolume(seg: MeshSegmentation, check: () => void) {
   const P = seg.mesh.points;
   let v = 0;
-  for (const [a, b, c] of seg.mesh.triangles) v += dot(P[a], cross(P[b], P[c])) / 6;
+  for (const [a, b, c] of seg.mesh.triangles) { check(); v += dot(P[a], cross(P[b], P[c])) / 6; }
   return v;
 }
 
 /** These regions' triangles become facets, one flat piece each. */
-function demote(seg: MeshSegmentation, regions: Set<number>): MeshSegmentation {
+function demote(seg: MeshSegmentation, regions: Set<number>, check: () => void): MeshSegmentation {
   const P = seg.mesh.points;
   const out = seg.regions.filter((r) => !regions.has(r.id)).map((r) => ({ ...r, triangles: r.triangles.slice() }));
   for (const id of regions) {
     for (const t of seg.regions[id].triangles) {
+      check();
       const n = seg.normals[t];
       out.push({ id: -1, surface: { kind: "plane", normal: n, offset: dot(n, P[seg.mesh.triangles[t][0]]) }, triangles: [t], facet: true });
     }
@@ -214,20 +280,22 @@ function demote(seg: MeshSegmentation, regions: Set<number>): MeshSegmentation {
 
 type Built = { solid: ShapeHandle | null; failedRegions: Set<number> };
 
-function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, meshVolume: number, meshArea: number, overdue: () => boolean, debug?: (message: string) => void): Built {
+function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, meshVolume: number, meshArea: number, check: () => void, debug?: (message: string) => void): Built {
   const failedRegions = new Set<number>();
   const tolerance = seg.tolerance;
   debugChains = debug;
   const edgesOf = new Map<number, ShapeHandle[]>();
   const edgeFailed = new Set<number>();
   for (const chain of topo.chains) {
-    if (overdue()) return { solid: null, failedRegions: new Set() };
+    check();
     try {
-      const made = chainEdges(cad, topo, chain.id, tolerance);
+      const made = chainEdges(cad, topo, chain.id, tolerance, check);
+      check();
       edgesOf.set(chain.id, made);
       debug?.(`chain ${chain.id} ${topo.pieces[chain.left].surface.kind}${chain.left}/${topo.pieces[chain.right].surface.kind}${chain.right}${chain.closed ? " closed" : ""}${chain.cut ? " cut" : ""}: ${made.map((e) => cad.curveType(e)).join(",")} pts ${topo.chainPoints.get(chain.id)!.length}`);
     } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
+      if (error instanceof MeshBudgetExceeded || isKernelMemoryFault(error)) throw error;
+      check();
       debug?.(`chain ${chain.id} (${topo.pieces[chain.left].surface.kind}/${topo.pieces[chain.right].surface.kind}): ${String(error)}`);
       edgeFailed.add(chain.id);
       const a = topo.pieces[chain.left], b = topo.pieces[chain.right];
@@ -242,9 +310,10 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
   for (const piece of topo.pieces) {
     const loops = loopsOf.get(piece.id) ?? [];
     if (loops.length === 0) continue;
-    if (overdue()) return { solid: null, failedRegions: new Set() };
+    check();
     try {
       const wires = loops.map((loop) => {
+        check();
         const edges: ShapeHandle[] = [];
         for (const part of loop.parts) {
           const list = edgesOf.get(part.chain)!;
@@ -252,6 +321,7 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
         }
         return { wire: cad.makeWire(edges), area: loopArea(topo, piece, loop.parts) };
       });
+      check();
       wires.sort((a, b) => b.area - a.area);
       const [outer, ...holes] = wires;
       let face: ShapeHandle;
@@ -259,74 +329,98 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
         try {
           face = cad.makeFace(outer.wire);
         } catch (error) {
-          if (isKernelMemoryFault(error)) throw error;
+          if (error instanceof MeshBudgetExceeded || isKernelMemoryFault(error)) throw error;
+          check();
           // Spline or ellipse edges a hair off the plane: build on the plane itself.
           face = cad.makeFaceOnSurface(planeFace(cad, piece.surface, piece, seg), outer.wire);
         }
       } else {
         // On a bounded surface a wire can bound the piece or everything round it: the one near the mesh's area wins.
         const base = surfaceFace(cad, piece, topo, seg);
+        check();
         const meshAreaOfPiece = piece.triangles.reduce((sum, t) => sum + seg.areas[t], 0);
         const sized = (f: ShapeHandle) => {
           try {
-            return cad.getSurfaceArea(cad.fixShape(f));
+            check();
+            const fixed = cad.fixShape(f);
+            check();
+            const area = cad.getSurfaceArea(fixed);
+            check();
+            return area;
           } catch (error) {
-            if (isKernelMemoryFault(error)) throw error;
+            if (error instanceof MeshBudgetExceeded || isKernelMemoryFault(error)) throw error;
+            check();
             return NaN;
           }
         };
         face = cad.makeFaceOnSurface(base, outer.wire);
+        check();
         const area = sized(face);
         if (!(area > meshAreaOfPiece * 0.7 && area < meshAreaOfPiece * 1.4)) {
-          const flipped = cad.makeFaceOnSurface(base, cad.reverseShape(outer.wire));
+          check();
+          const reversed = cad.reverseShape(outer.wire);
+          check();
+          const flipped = cad.makeFaceOnSurface(base, reversed);
           const other = sized(flipped);
           debug?.(`piece ${piece.id} ${piece.surface.kind}: area ${area.toFixed(2)}, flipped ${other.toFixed(2)}, mesh ${meshAreaOfPiece.toFixed(2)}`);
           if (Math.abs(other - meshAreaOfPiece) < Math.abs(area - meshAreaOfPiece)) face = flipped;
         }
       }
+      check();
       if (holes.length > 0) {
         // A face built on a curved surface has no extent until it is fixed; holes go in after.
         if (piece.surface.kind !== "plane") face = cad.fixShape(face);
+        check();
         face = cad.addHolesInFace(face, holes.map((h) => h.wire));
       }
+      check();
       face = facingOut(cad, face, piece, seg);
       if (debug) {
         const meshAreaOfPiece = piece.triangles.reduce((sum, t) => sum + seg.areas[t], 0);
         debug(`face ${piece.id} ${piece.surface.kind}${piece.facet ? " facet" : ""}: area ${cad.getSurfaceArea(face).toFixed(3)} mesh ${meshAreaOfPiece.toFixed(3)} loops ${loops.length} valid ${cad.isValid(face)} edges ${cad.subShapeCount(face, "edge")} chains ${loops.map((l) => l.parts.map((q) => `${q.chain}${q.reversed ? "r" : ""}`).join(" ")).join(" / ")}`);
       }
+      check();
       faces.push(face);
     } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
+      if (error instanceof MeshBudgetExceeded || isKernelMemoryFault(error)) throw error;
+      check();
       debug?.(`piece ${piece.id} ${piece.surface.kind} (${loops.length} loops): ${String(error)}`);
       if (piece.surface.kind !== "plane" && !piece.facet) failedRegions.add(piece.region);
       else return { solid: null, failedRegions };
     }
   }
   if (failedRegions.size > 0) return { solid: null, failedRegions };
+  check();
   if (debug) {
     try {
       const shell = cad.sew(faces, 1e-4);
+      check();
       const map = cad.edgeToFaceMap(shell, 2147483647);
       const counts = new Map<number, number>();
       for (let i = 0; i + 1 < map.length; i += 2) counts.set(map[i], (counts.get(map[i]) ?? 0) + 1);
+      check();
       const edges = cad.getSubShapes(shell, "edge");
+      check();
       const hashes = cad.subShapeHashes(shell, "edge", 2147483647);
       const free = edges.filter((_, i) => (counts.get(hashes[i]) ?? 0) < 2);
       debug(`sewn shell: ${cad.subShapeCount(shell, "face")} faces, ${edges.length} edges, map ${map.length}, free ${free.length}: ${free.slice(0, 6).map((e) => { const q = cad.curveParameters(e); const a = cad.curvePointAtParam(e, q.first), b = cad.curvePointAtParam(e, q.last); return `${cad.curveType(e)} ${a.x.toFixed(2)},${a.y.toFixed(2)},${a.z.toFixed(2)}->${b.x.toFixed(2)},${b.y.toFixed(2)},${b.z.toFixed(2)}`; }).join(" ; ")}`);
     } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
+      if (error instanceof MeshBudgetExceeded || isKernelMemoryFault(error)) throw error;
+      check();
       debug(`sew check failed: ${String(error)}`);
     }
   }
   const scaleOf = Math.max(1, Math.sqrt(meshArea));
   for (const sewTolerance of [1e-6, 1e-5, 1e-4, tolerance, tolerance * 5]) {
-    if (overdue()) return { solid: null, failedRegions: new Set() };
+    check();
     try {
       let solid = cad.sewAndSolidify(faces, sewTolerance);
+      check();
       solid = cad.fixShape(solid);
+      check();
       if (!cad.isSolid(solid)) { debug?.(`sew ${sewTolerance}: not a solid`); continue; }
       const steps: string[] = [];
-      const note = (label: string) => { if (debug) steps.push(`${label}:${cad.isValid(solid) ? "ok" : "bad"}`); };
+      const note = (label: string) => { check(); if (debug) steps.push(`${label}:${cad.isValid(solid) ? "ok" : "bad"}`); check(); };
       note("sewn");
       solid = cad.healSolid(solid, sewTolerance);
       note("healed");
@@ -336,15 +430,21 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
       note("degenerate");
       solid = cad.unifySameDomain(solid);
       note("unified");
+      check();
       if (!cad.isValid(solid)) {
         // Joining the pieces of one surface can be what breaks it: then without.
+        check();
         solid = cad.fixShape(solid);
         note("fixed");
       }
+      check();
       if (!cad.isSolid(solid) || !cad.isValid(solid)) { debug?.(`sew ${sewTolerance}: invalid (${steps.join(" ")})`); continue; }
+      check();
       let volume = cad.getVolume(solid);
       if (volume < 0) {
+        check();
         solid = cad.reverseShape(solid);
+        check();
         volume = cad.getVolume(solid);
       }
       // A curved face's mesh is its chords: the volumes differ by about the area times the chord height.
@@ -353,9 +453,11 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
         debug?.(`sew ${sewTolerance}: volume ${volume} vs mesh ${meshVolume}; faces ${cad.getSubShapes(solid, "face").map((f) => `${cad.surfaceType(f)} ${cad.getSurfaceArea(f).toFixed(1)}`).join(", ")}`);
         continue;
       }
+      check();
       return { solid, failedRegions };
     } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
+      if (error instanceof MeshBudgetExceeded || isKernelMemoryFault(error)) throw error;
+      check();
       debug?.(`sew ${sewTolerance}: ${String(error)}`);
     }
   }
@@ -365,7 +467,7 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
 /** The edges of a chain, first to last: a line, one or two arcs, a spline, or for a facet's side the mesh's own segments. */
 let debugChains: ((message: string) => void) | undefined;
 
-function chainEdges(cad: OcctKernel, topo: MeshTopology, id: number, tolerance: number): ShapeHandle[] {
+function chainEdges(cad: OcctKernel, topo: MeshTopology, id: number, tolerance: number, check: () => void): ShapeHandle[] {
   const chain = topo.chains[id];
   const pts = topo.chainPoints.get(id)!;
   const a = topo.pieces[chain.left], b = topo.pieces[chain.right];
@@ -373,7 +475,7 @@ function chainEdges(cad: OcctKernel, topo: MeshTopology, id: number, tolerance: 
   const ring = closed ? [...pts, pts[0]] : pts;
   if (a.facet || b.facet) {
     const out: ShapeHandle[] = [];
-    for (let i = 0; i + 1 < ring.length; i += 1) out.push(cad.makeLineEdge(vec(ring[i]), vec(ring[i + 1])));
+    for (let i = 0; i + 1 < ring.length; i += 1) { check(); out.push(cad.makeLineEdge(vec(ring[i]), vec(ring[i + 1]))); }
     return out;
   }
   const surfaces: AnalyticSurface[] = a.region === b.region ? (chain.cut ? [a.surface, chain.cut] : [a.surface]) : [a.surface, b.surface];
@@ -454,7 +556,8 @@ function ellipseEdges(cad: OcctKernel, e: Ellipse, pts: V3[], closed: boolean): 
     if (!closed) return [arc(pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1])];
     const half = Math.floor((pts.length - 1) / 2);
     return [arc(pts[0], pts[Math.floor(half / 2)], pts[half]), arc(pts[half], pts[Math.floor((half + pts.length - 1) / 2)], pts[0])];
-  } catch {
+  } catch (error) {
+    if (error instanceof MeshBudgetExceeded || isKernelMemoryFault(error)) throw error;
     return null;
   }
 }
@@ -659,7 +762,7 @@ function facingOut(cad: OcctKernel, face: ShapeHandle, piece: Piece, seg: MeshSe
     const n = cad.surfaceNormal(face, uv.u, uv.v);
     if (n.x * seg.normals[best][0] + n.y * seg.normals[best][1] + n.z * seg.normals[best][2] < 0) return cad.reverseShape(face);
   } catch (error) {
-    if (isKernelMemoryFault(error)) throw error;
+    if (error instanceof MeshBudgetExceeded || isKernelMemoryFault(error)) throw error;
     // keep it as built
   }
   return face;

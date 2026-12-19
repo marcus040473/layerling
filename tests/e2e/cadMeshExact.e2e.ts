@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
-import { EXACT_MESH_FREEFORM_MESSAGE, exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
+import { EXACT_MESH_FREEFORM_MESSAGE, exactMeshFreeformShare, exactSolidFromMesh, type ExactMeshFallbackReason } from "@/lib/cadMeshExact";
+
+import { weldMesh } from "@/lib/meshSurfaceSegments";
 
 /*
  * Make exact on the meshes the kernel itself tessellates from known solids: what comes back must be a valid solid of
@@ -219,21 +221,24 @@ describe("making a mesh exact", () => {
     expect(Math.abs(cad.getVolume(exact!.solid) / (2 * Math.PI ** 2 * 20 * 36) - 1)).toBeLessThan(0.001);
   });
 
-  // The same measurements: with 8 seconds given, a finely meshed ring took 135 and a sphere 36. Both are found well
-  // within 8 seconds now, so the time here is too short for the ring on purpose.
-  it("keeps to the time it is given", () => {
+  // The deterministic boundary cases are covered by cadMeshExactBudget.test.ts. This also covers real dense
+  // meshes, below the triangle cap, and must actually exit through the deadline rather than freeform or success.
+  it("keeps dense analytical meshes when the search runs out of time", () => {
     const fine = { linearDeflection: 0.002, angularDeflection: 0.05 };
     for (const shape of [cad.makeTorus(20, 6), cad.makeSphere(10)]) {
       const mesh = cad.tessellate(shape, fine);
+      const triangles = weldMesh(mesh.positions, mesh.indices).triangles.length;
+      expect(triangles).toBeGreaterThan(1000);
+      expect(triangles).toBeLessThanOrEqual(200_000);
+      const reasons: ExactMeshFallbackReason[] = [];
       const started = performance.now();
-      try {
-        exactSolidFromMesh(cad, mesh.positions, mesh.indices, { budgetMs: 2000, refuseFreeform: true });
-      } catch (error) {
-        expect(String(error)).toContain(EXACT_MESH_FREEFORM_MESSAGE);
-      }
-      // What is left once the time is up runs to its end (the triangles no face took are still gathered), and the
-      // machine may be busy: about half a second over on the ring's 180,000 triangles, three times that allowed.
-      expect(performance.now() - started).toBeLessThan(6000);
+      const exact = exactSolidFromMesh(cad, mesh.positions, mesh.indices, {
+        budgetMs: 1, refuseFreeform: true, onFallback: (r) => reasons.push(r),
+      });
+      expect(exact).toBeNull();
+      expect(reasons).toEqual(["timeout"]);
+      // Very generous scheduling allowance; the exact deadline boundary is tested with a fake clock.
+      expect(performance.now() - started).toBeLessThan(2000);
     }
   });
 
