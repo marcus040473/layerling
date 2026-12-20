@@ -16,31 +16,30 @@ export function meshIsClosed(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike
   if (flat.length < 3) return false;
   // Each edge counted the way it runs, in a flat table: twice the same way is not closed, and so is one without its partner.
   const edges = new DirectedEdgeTable(flat.length);
-  const twice = new Uint8Array(edges.capacity);
   for (let index = 0; index + 2 < flat.length; index += 3) {
     const a = flat[index], b = flat[index + 1], c = flat[index + 2];
     if (a === b || b === c || c === a) return false;
-    for (let corner = 0; corner < 3; corner += 1) {
-      const slot = edges.slot(flat[index + corner], flat[index + ((corner + 1) % 3)]);
-      if (!edges.added) twice[slot] = 1;
-    }
+    edges.slot(a, b);
+    if (!edges.added) return false;
+    edges.slot(b, c);
+    if (!edges.added) return false;
+    edges.slot(c, a);
+    if (!edges.added) return false;
   }
   for (let index = 0; index + 2 < flat.length; index += 3) {
     for (let corner = 0; corner < 3; corner += 1) {
       const from = flat[index + corner];
       const to = flat[index + ((corner + 1) % 3)];
-      if (twice[edges.find(from, to)]) return false;
-      const back = edges.find(to, from);
-      if (back < 0 || twice[back]) return false;
+      if (edges.find(to, from) < 0) return false;
     }
   }
   return true;
 }
 
-function flatFaces(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>): number[] {
+function flatFaces(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike<number>): ArrayLike<number> {
   const list = faces as ArrayLike<unknown>;
   if (list.length && typeof list[0] !== "number") return (faces as ReadonlyArray<ArrayLike<number>>).flatMap((face) => [face[0], face[1], face[2]]);
-  return Array.from(faces as ArrayLike<number>);
+  return faces as ArrayLike<number>;
 }
 
 /**
@@ -75,12 +74,17 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
     source.push(face);
   }
   /** The edges without a partner running the other way, four numbers each: face, from, to, the face's third corner. */
+  let openDuplicate = false;
   const openEdges = () => {
+    openDuplicate = false;
     const edges = new DirectedEdgeTable(triangles.length);
     for (let at = 0; at < triangles.length; at += 3) {
       edges.slot(triangles[at], triangles[at + 1]);
+      if (!edges.added) openDuplicate = true;
       edges.slot(triangles[at + 1], triangles[at + 2]);
+      if (!edges.added) openDuplicate = true;
       edges.slot(triangles[at + 2], triangles[at]);
+      if (!edges.added) openDuplicate = true;
     }
     const open: number[] = [];
     for (let at = 0; at < triangles.length; at += 3) {
@@ -248,5 +252,5 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
     }
     outFaces.push(index);
   }
-  return { positions: kept, faces: outFaces, source, closed: open.length === 0 && meshIsClosed(outFaces, usedCount) };
+  return { positions: kept, faces: outFaces, source, closed: triangles.length >= 3 && open.length === 0 && !openDuplicate };
 }

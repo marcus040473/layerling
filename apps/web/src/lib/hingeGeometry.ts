@@ -515,6 +515,28 @@ export function hingeLeaves(plan: HingePlan) {
 
 export type HingePlan = ReturnType<typeof hingePlan>;
 
+/**
+ * How far a negative-angle hinge's folded leaf dips below y = 0 in local coordinates, and therefore how much
+ * `putGeometryOnBase` and `bufferGeometryToMeshData` lift the mesh before mirror/rotation/elevation. Zero for flat and
+ * positive-angle hinges (leaf A and the knuckles rest on y = 0).
+ */
+export function hingeBaseOffset(plan: HingePlan): number {
+  if (plan.angle >= 0) return 0;
+  const turn = (plan.angle * Math.PI) / 180;
+  const sin = Math.sin(turn);
+  const cos = Math.cos(turn);
+  const half = plan.depth / 2;
+  let minY = 0;
+  for (const y of [plan.lift, plan.lift + plan.leaf]) {
+    const dy = y - plan.radius;
+    for (const z of [0, half]) {
+      const rotated = plan.radius + dy * cos + z * sin;
+      if (rotated < minY) minY = rotated;
+    }
+  }
+  return minY < -1e-6 ? -minY : 0;
+}
+
 type P = { u: number; v: number };
 
 function circle(plan: HingePlan, r: number): P[] {
@@ -919,7 +941,7 @@ export type HingeLocalPart = Pick<WorkplaneShape, "kind" | "x" | "z" | "elevatio
  * hinge's clips are opened the same way, each on its own round the pin: a box
  * for the slot and two boxes turned 45 degrees for the lead-in.
  */
-export function hingeLocalParts(shape: HingeShapeFields): HingeLocalPart[] {
+export function hingeLocalParts(shape: HingeShapeFields, options?: { raisedBoreInset?: number }): HingeLocalPart[] {
   const plan = hingePlan(shape);
   const { width, depth, radius, leaf, leafStart: e, leafStartB: eB, lift, knuckleLength, pinRadius, boreRadius, cornerRadius: r } = plan;
   const half = depth / 2;
@@ -995,9 +1017,12 @@ export function hingeLocalParts(shape: HingeShapeFields): HingeLocalPart[] {
       parts.push({ kind: "tube", ...lying(center, radius * 2, knuckleLength), bevel: radius - boreRadius, ...own });
       if (pointed) parts.push(point(center, boreRadius, plan.tipB, index));
       // Raised, the strip under the knuckle starts in the tube's wall where the bore ends at the leaf's height nearest the
-      // axis, so the pin stays free and the leaf still reaches the knuckle.
+      // axis, so the pin stays free and the leaf still reaches the knuckle. When folded, exact tangency to the bore can
+      // make OCCT fuse invalid; callers may pass a small `raisedBoreInset` fallback to step slightly into the tube wall.
       const near = Math.max(0, lift - radius, radius - lift - leaf);
-      const from = lift > 0 ? Math.sqrt(Math.max(0, boreRadius * boreRadius - near * near)) : 0;
+      const tangentFrom = lift > 0 ? Math.sqrt(Math.max(0, boreRadius * boreRadius - near * near)) : 0;
+      const inset = lift > 0 && options?.raisedBoreInset ? Math.min(options.raisedBoreInset, (radius - boreRadius) * 0.25, Math.max(0, eB - tangentFrom - 0.05)) : 0;
+      const from = tangentFrom + inset;
       const under: HingeLocalPart = { kind: "box", x: center, z: (from + eB) / 2, elevation: lift, width: knuckleLength, depth: eB - from, height: leaf, ...own };
       parts.push(under);
       folding.add(under);

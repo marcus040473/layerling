@@ -272,7 +272,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -842,6 +842,12 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (next.archPartPotUpright !== undefined) {
     next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
   }
+  if (next.brickV2 !== undefined) {
+    next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
+  }
+  if (next.platformV2 !== undefined) {
+    next.platformV2 = shape.kind === "gratingPlatform" && next.platformV2 === true ? true : undefined;
+  }
   if (shape.kind === "thread") {
     const footprint = threadFootprintPatch(next);
     Object.assign(next, footprint);
@@ -1331,6 +1337,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisNotchLeft === b.skadisNotchLeft &&
     a.skadisNotchFront === b.skadisNotchFront &&
     a.skadisNotchRight === b.skadisNotchRight &&
+    a.skadisHookEveryRow === b.skadisHookEveryRow &&
     a.skadisNotchWidth === b.skadisNotchWidth &&
     a.skadisNotchDepth === b.skadisNotchDepth &&
     a.skadisSlotChamfer === b.skadisSlotChamfer &&
@@ -1374,6 +1381,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartWidth === b.archPartWidth &&
     a.archPartHeight === b.archPartHeight &&
     a.archPartRelief === b.archPartRelief &&
+    a.archPartScale === b.archPartScale &&
     a.archPartPanes === b.archPartPanes &&
     a.archPartArch === b.archPartArch &&
     a.archPartOpenPanes === b.archPartOpenPanes &&
@@ -1471,6 +1479,17 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.platformOpening === b.platformOpening &&
     a.platformOpeningWidth === b.platformOpeningWidth &&
     a.platformOpeningOffset === b.platformOpeningOffset &&
+    a.platformV2 === b.platformV2 &&
+    a.brickType === b.brickType &&
+    a.brickLength === b.brickLength &&
+    a.brickWidth === b.brickWidth &&
+    a.brickPlates === b.brickPlates &&
+    a.brickStuds === b.brickStuds &&
+    a.brickHollow === b.brickHollow &&
+    a.brickScale === b.brickScale &&
+    a.brickPlay === b.brickPlay &&
+    a.brickArm === b.brickArm &&
+    a.brickV2 === b.brickV2 &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&
@@ -1602,7 +1621,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.supportRibFor === b.supportRibFor &&
     Boolean(a.stencilBridge) === Boolean(b.stencilBridge) &&
     Boolean(a.breakawayBase) === Boolean(b.breakawayBase) &&
-    a.rotationPivot === b.rotationPivot &&
+    (a.rotationPivot === b.rotationPivot || (Boolean(a.rotationPivot && b.rotationPivot) && a.rotationPivot![0] === b.rotationPivot![0] && a.rotationPivot![1] === b.rotationPivot![1] && a.rotationPivot![2] === b.rotationPivot![2])) &&
     fieldFormulasEqual(a.formulas, b.formulas) &&
     a.locked === b.locked &&
     Boolean(a.shapeLocked) === Boolean(b.shapeLocked) &&

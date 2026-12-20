@@ -28,6 +28,7 @@ import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
+import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -817,6 +818,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisNotchLeft: shape.skadisNotchLeft,
         skadisNotchFront: shape.skadisNotchFront,
         skadisNotchRight: shape.skadisNotchRight,
+        skadisHookEveryRow: shape.skadisHookEveryRow,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
         skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -992,6 +994,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "gratingPlatform":
       geometry = createGratingPlatformGeometry({ ...shape, width, depth, height });
       break;
+    case "brick":
+      geometry = createBrickGeometry({ ...shape, width, depth, height });
+      break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);
       break;
@@ -1107,7 +1112,7 @@ function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
  * A body as its frame takes it: a bundle with its holes, a bundle inside it too, as its box and the selection frame
  * show it. Aligning, dropping and snapping measure this, so a hole that reaches past a bundle's solids still counts.
  */
-function framingMeshForShape(shape: WorkplaneShape): MeshData {
+export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
   return meshForShape(shape);
 }
@@ -1165,7 +1170,7 @@ export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): Me
 // With them, the marks and switches that leave the body's own mesh as it is: hiding, locking or marking a large mesh
 // does not build it again (none of them is read while the mesh is built).
 const PLACEMENT_FIELDS = new Set(["id", "name", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
-  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "multicolor", "listFolder"]);
+  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "finish", "multicolor", "listFolder"]);
 const MAX_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
 const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string }> = [];
@@ -1233,6 +1238,8 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   if (shape.kind === "entryStairs" && !loadedManifoldRuntime()) return;
   // And a grating platform (Discussion #2637): its frame, bars, posts and rails overlap until the kernel joins them.
   if (shape.kind === "gratingPlatform" && !loadedManifoldRuntime()) return;
+  // And a building brick: before the kernel it is a plain block without studs, tubes or hollow.
+  if (shape.kind === "brick" && !loadedManifoldRuntime()) return;
   // So are a Skadis part, a Gridfinity bin and a box with a frame: before the kernel they are a plain stand-in (no slots,
   // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
   if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;
