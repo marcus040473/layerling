@@ -13667,6 +13667,11 @@ html[data-theme="dark"] .property-hint.property-warning {
   margin: -4px 0 0;
 }
 
+/* The hint's own negative margin is meant for a property row; under the grid it would eat the gap. */
+.skadis-hook-marks .property-hint {
+  margin: 0;
+}
+
 .skadis-hook-mark-grid {
   display: grid;
   gap: 4px;
