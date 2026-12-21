@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickBarPlan, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber, brickPinHoles } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
-import { brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
+import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
+import { brickCreatePatch, brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { transformMesh } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -360,17 +361,39 @@ describe("building bricks", () => {
     expect(materialAt(stair, 0, -8, 1), "hollow under the front step").toBe(false);
   });
 
-  it("takes a size asked for through MCP together with a setting as it is asked, and fits the box without one", () => {
+  it("takes a size asked for through MCP as the nearest whole studs and plates, never stretching the part", () => {
     const stretched = { ...shape({ x: 4 } as never), depth: 40, height: 30 } as WorkplaneShape;
-    // A size and a setting: the setting is taken (within its limits), the box and the place stay as asked.
-    expect(brickUpdatePatch(stretched, { size: 50, brickLength: 6 })).toEqual({ size: 50, ...brickSettings({ ...stretched, brickLength: 6 }) });
-    const wide = brickUpdatePatch(stretched, { width: 120, brickLength: 99 });
-    expect(wide).toMatchObject({ width: 120, brickLength: BRICK_LIMITS.brickLength.max });
-    expect(wide).not.toHaveProperty("depth");
-    expect(wide).not.toHaveProperty("height");
-    expect(wide).not.toHaveProperty("x");
+    const unstretched = (patch: Partial<WorkplaneShape>) => {
+      const own = brickNaturalSize(patch as BrickFields);
+      expect(patch.width).toBeCloseTo(own.width, 6);
+      expect(patch.depth).toBeCloseTo(own.depth, 6);
+      expect(patch.height).toBeCloseTo(own.height, 6);
+    };
+    // A width with a setting: the width wins for the length, the setting is kept for the rest.
+    const wide = brickUpdatePatch(stretched, { width: 50, brickPlates: 1 });
+    expect(wide).toMatchObject({ brickLength: 6, brickWidth: 2, brickPlates: 1 });
+    unstretched(wide);
+    // Past the limits: the most studs there are.
+    expect(brickUpdatePatch(stretched, { width: 1200, brickLength: 99 })).toMatchObject({ brickLength: BRICK_LIMITS.brickLength.max });
+    // A height alone: whole plates; the size of the footprint: both sides in proportion.
+    expect(brickUpdatePatch(shape(), { height: 20 })).toMatchObject({ brickPlates: 6 });
+    const footprint = brickUpdatePatch(shape(), { size: 48 });
+    expect(footprint).toMatchObject({ brickLength: 6, brickWidth: 3 });
+    unstretched(footprint);
+    // A place asked for stays as asked; without one the middle of the underside stays where it was.
+    expect(brickUpdatePatch(shape(), { width: 40, x: 12 })).toMatchObject({ x: 12 });
+    expect(brickUpdatePatch(shape(), { width: 40 })).toMatchObject({ x: 0, z: 0, elevation: 0 });
     // A setting alone: the box follows it.
     expect(brickUpdatePatch(shape(), { brickPlates: 1 })).toMatchObject({ brickPlates: 1, height: brickNaturalSize({ brickPlates: 1 }).height, x: 0, z: 0, elevation: 0 });
+  });
+
+  it("makes a brick asked for at a size through MCP in whole studs and plates", () => {
+    const made = brickCreatePatch(shape(), { width: 24, depth: 24, height: 24 });
+    expect(made).toMatchObject({ brickLength: 3, brickWidth: 3 });
+    expect(made.height).toBeCloseTo(brickNaturalSize(made as BrickFields).height, 6);
+    expect(brickCreatePatch(shape({ brickType: "round" }), { width: 40 })).toMatchObject({ brickLength: 5, brickWidth: 5 });
+    // Without a size, the settings' own box.
+    expect(brickCreatePatch(shape({ brickLength: 6 }), {})).toMatchObject({ brickLength: 6, width: brickNaturalSize({ brickLength: 6 }).width });
   });
 });
 
@@ -386,5 +409,14 @@ describe("pin holes of a pin-hole brick (review of #2863)", () => {
   it("leaves a two-plate brick without holes, as the wider collar seat would break through the walls", () => {
     expect(holes(2).xs).toEqual([]);
     expect(holes(2, 0.5).xs).toEqual([]);
+  });
+});
+
+describe("exact body of a motion part (review of #2865)", () => {
+  it("counts no tubes or pins for a wheel, an axle or a gear, so a long one still builds exactly", () => {
+    for (const brickType of ["wheel", "axle", "gear"] as const) {
+      expect(brickPieceCount({ brickType, brickLength: 48, brickHollow: true }), brickType).toBeLessThanOrEqual(BRICK_EXACT_MAX_PIECES);
+      expect(brickPieceCount({ brickType, brickLength: 48, brickHollow: true }), brickType).toBe(brickPieceCount({ brickType, brickLength: 48, brickHollow: false }));
+    }
   });
 });
