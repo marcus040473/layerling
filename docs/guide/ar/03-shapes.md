@@ -27,8 +27,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (قضيب ملولب، برغي، صامولة وثقب ملولب)، و{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} تحت برغي غاطس الرأس، و{{ui:shape.hinge}} التي تُطبع جاهزة للحركة، و{{ui:shape.foldingHandle}} (مقبض حمل ينطوي مسطحًا ويُطبع جاهزًا)، و{{ui:shape.dovetail}} و{{ui:shape.pipeClamp}}. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} للحشوات الملولبة التي تُثبَّت بالحرارة وللبراغي ذاتية التسنين، و{{ui:shape.snapFit}} مع نتوء الإمساك المقابل له، و{{ui:shape.latch}} و{{ui:shape.rib}} أو الدعامة الزاوية. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}} و{{ui:shape.gear}} و{{ui:shape.wormGearSet}} و{{ui:shape.hirth}} و{{ui:shape.pulley}} و{{ui:shape.ropePulley}} و{{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** علب وألواح {{ui:shape.gridfinity}}، و{{ui:shape.toolInsert}}، و{{ui:shape.sbcBoard}}، حاسوب أحادي اللوحة بمقاسه الحقيقي لتبني حوله علبة، و{{ui:shape.fan}}، مراوح شعاعية ومحورية يمكن لثقوب براغيها وفتحات هوائها أن تمتد عبر الجدار، و{{ui:shape.vesaPlate75}}.
-- **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}} و{{ui:shape.skadisBin}} و{{ui:shape.skadisCup}} و{{ui:shape.skadisBoard}}، للألواح المثقّبة ذات الشقوق 5 × 15 مم على شبكة 40 مم، إضافة إلى {{ui:shape.skadisRail}} و{{ui:shape.skadisRailPeg}} و{{ui:shape.skadisOpenGrid}} و{{ui:shape.skadisOpenGridSnap}} و{{ui:shape.skadisOpenGridConnector}} و{{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} و{{ui:shape.skadisJoiner}} و{{ui:shape.skadisEdgeJoiner}}. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
+- **{{ui:library.section.systems}}:** علب وألواح {{ui:shape.gridfinity}}، و{{ui:shape.toolInsert}}، و{{ui:shape.sbcBoard}}، حاسوب أحادي اللوحة بمقاسه الحقيقي لتبني حوله علبة، و{{ui:shape.fan}}، مراوح شعاعية ومحورية يمكن لثقوب براغيها وفتحات هوائها أن تمتد عبر الجدار، و{{ui:shape.vesaPlate75}}، و{{ui:shape.energyChain}}.
+- **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}} و{{ui:shape.skadisBin}} و{{ui:shape.skadisCup}} و{{ui:shape.skadisBoard}}، للألواح المثقّبة ذات الشقوق 5 × 15 مم على شبكة 40 مم، إضافة إلى {{ui:shape.skadisRail}} و{{ui:shape.skadisRailPeg}} و{{ui:shape.skadisOpenGrid}} و{{ui:shape.skadisOpenGridSnap}} و{{ui:shape.skadisOpenGridConnector}} و{{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} و{{ui:shape.skadisJoiner}} و{{ui:shape.skadisEdgeJoiner}} و{{ui:shape.skadisSnapPeg}}. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.braille}} و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}، وهي أداة قياس فقط ولا تظهر أبدًا في التصدير.
@@ -291,7 +291,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 تزيل {{ui:paint.eraser}} اللون بالأدوات نفسها، و{{ui:paint.clear}} تزيله كله دفعة واحدة. كل ضربة خطوة مستقلة، لذا يتراجع [[Ctrl]]+[[Z]] عن آخرها. بين الضربات يدير زر الفأرة الأيمن العرض كالمعتاد؛ و{{ui:paint.done}} أو [[Esc]] يغلق اللوحة. يرتّب {{ui:paint.gaps}} الطلاء: المساحات ذات اللون الواحد الأصغر من {{ui:paint.gapArea}} تأخذ اللون المحيط بها، فتختفي البقع الشاردة وتقل تغييرات لون الطابعة.
 
-تُقطع حواف الدائرة أو اللاسو في شبكة الجسم: فالدائرة على وجه متوازي المستطيلات مستديرة وليست بضعة مثلثات، ويبقى الجسم مغلقًا. اللون جزء من الجسم: يتحرك ويدور معه، ويتمدد معه عند تغيير حجمه، وتُترك الضربة التي لا تجد شيئًا بعد تغيير ما. يكتب تصدير 3MF اللون وجوهًا ملوّنة، تطبعها OrcaSlicer وBambu Studio وPrusaSlicer بخيوطها (انظر [الملفات والحفظ](chapter:files-and-saving))؛ ويحتفظ ملف OBJ بالألوان أيضًا، ويبقى ملف STL بلون واحد.
+تُقطع حواف الدائرة أو اللاسو في شبكة الجسم: فالدائرة على وجه متوازي المستطيلات مستديرة وليست بضعة مثلثات، ويبقى الجسم مغلقًا. اللون جزء من الجسم: يتحرك ويدور معه، ويتمدد معه عند تغيير حجمه، وتُترك الضربة التي لا تجد شيئًا بعد تغيير ما. يكتب تصدير 3MF اللون وجوهًا ملوّنة، تطبعها OrcaSlicer وBambu Studio وPrusaSlicer بخيوطها (انظر [الملفات والحفظ](chapter:files-and-saving))؛ ويحتفظ ملف OBJ بالألوان أيضًا، ويبقى ملف STL بلون واحد. وبالعكس، يجلب ملف 3MF طُلي في أحد برامج التقطيع هذه أوجهه المطلية طلاءً على الجسم، ويمكنك تغييره كطلائك.
 
 المجموعة المقطوعة إلى جسم واحد، كمتوازي مستطيلات بثقوبه مثلًا، تُلوَّن جسمًا واحدًا: لوّنها بعد قطع الثقوب، فيبقى لونها عندما تغيّر المجموعة وهي مفتوحة. أجزاء الحزمة تُلوَّن واحدًا واحدًا. الجسم الملوَّن الذي تجمعه مع غيره يحتفظ بلونه جزءًا ويُظهره من جديد عند فك التجميع. الشبكة المستوردة غير المغلقة تُلوَّن على مثلثاتها نفسها.
 
@@ -355,6 +355,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ![إطار صورة مستلقٍ على ظهره ووجهه إلى الأعلى، كما يُطبع.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}} أو {{ui:pictureFrame.pictures.joined}} أو {{ui:pictureFrame.pictures.hinge}}، لصورتين بالمقاس نفسه. عند وضعهما متجاورتين تتشاركان ضلعًا واحدًا في الوسط ويُعلَّق الإطار على الجدار قطعة واحدة. ومع المفصلة يكونان إطارين يقفان على الرف مثل كتاب مفتوح: يفصلهما {{ui:inspector.separateParts}} فيُطبع كل إطار وحده على ظهره. ثم أدخل قطعة من خيط الطباعة بقطر 1.75 مم في كل مفصلة لتكون محورها؛ والسطر أسفل الإعداد يذكر طولها. تحتاج المفصلة إلى جانب مستقيم، لذلك يحصل الشكل البيضوي على الضلع المشترك.
 - {{ui:pictureFrame.format}}: مقاس شائع مثل 13 × 18 سم أو A4، أو {{ui:pictureFrame.formatOwn}} مع {{ui:pictureFrame.artWidth}} و{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} هو المسافة التي يغطي بها الإطار حافة الصورة من الأمام.
 - {{ui:pictureFrame.glass}} و{{ui:pictureFrame.artThickness}} و{{ui:pictureFrame.backerThickness}} تحدد عمق التجويف. مع {{ui:pictureFrame.mat}} يوضع إطار داخلي أمام الصورة؛ و{{ui:pictureFrame.matBorder}} هو العرض الذي يظهر منه حول الصورة، ويكبر الإطار بالقدر نفسه.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}} أو {{ui:pictureFrame.outline.rounded}} (مع {{ui:pictureFrame.cornerRadius}}) أو {{ui:pictureFrame.outline.arch}} أو {{ui:pictureFrame.outline.oval}}.
@@ -476,9 +477,9 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 ![قطعة بناء 2 × 4 فوق لوح بنتوءات، وإعدادات القطعة: النوع والحجم الشائع والطول والعرض بعدد النتوءات والارتفاع بعدد الألواح.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} تدخل المحاور والدبابيس والتروس والعجلات في ثقوب الدبابيس وفي الثقوب المتقاطعة للقطع الأخرى؛ للترس 8 أسنان لكل نتوء من حجمه، فتتعشق التروس المركّبة على ثقوب تفصلها نتوءات كاملة. اطبع التروس والعجلات مستلقية، والدبوس واقفًا، والمحور على جانبه.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} يدور الترس والعجلة على محور متقاطع من عندك يمر عبر ثقبهما المتقاطع؛ للترس 8 أسنان لكل نتوء من حجمه، فتتعشق التروس المركّبة على محاور تفصلها نتوءات كاملة. اطبع التروس والعجلات مستلقية.
 
-تأخذ {{ui:brick.type.beam}} و{{ui:brick.type.crank}} الدبابيس والمحاور أيضًا: للعارضة ثقب دبوس عند كل نتوء، وارتفاعها يساوي عرضها، فيمسك دبوس بطول نتوءين عارضتين؛ ولذراع التدوير ثقب متقاطع في طرف ومقبض في الطرف الآخر. {{ui:brick.type.axleHole}}: يمرّ المحور عموديًا عبر اللوح حيث تلتقي أربعة نتوءات. لـ{{ui:brick.type.gutter}} قناة بطوله بدل النتوءات، و{{ui:brick.type.steps}} ترتفع نحو الخلف صفًا بعد صف.
+{{ui:brick.type.axleHole}}: يمرّ المحور عموديًا عبر اللوح حيث تلتقي أربعة نتوءات. لـ{{ui:brick.type.gutter}} قناة بطوله بدل النتوءات، و{{ui:brick.type.steps}} ترتفع نحو الخلف صفًا بعد صف.
 يناسب نتوءات مكعبات البناء التي تملكها بالفعل.
 
 - {{ui:brick.type}} يغيّر نوع القطعة. اللوح والقطعة والبلاطة وألواح القاعدة كلها {{ui:brick.type.block}}: تختلف فقط في الارتفاع والنتوءات والسطح السفلي.
@@ -488,3 +489,10 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - {{ui:brick.play}} يضبط الملاءمة على طابعتك: اطبع أولًا قطعة 2 × 2 وجرّبها على قطع لديك. إن كانت ضيقة جدًا فارفعه بمقدار 0.05، وإن كانت واسعة جدًا فاخفضه.
 
 مربع الإحاطة يتبع الإعدادات. السحب على مربع الإحاطة أو كتابة مقاس يأخذ أقرب عدد صحيح من النتوءات والألواح، فلا تتمدّد القطعة أبدًا وتظلّ تناسب القطع الأخرى. اطبع القطع ونتوءاتها إلى الأعلى، بلا دعامات.
+
+## سهم
+
+{{ui:shape.arrow}} سهم مسطّح يدلّ على اتجاه، مثل الجهة التي يدور فيها مقبض. ضعه على وجه واجعله بارزًا أو غائرًا كأي شكل.
+
+- السهم المستقيم يشير على طول امتداده، و{{ui:prop.arrowHeadWidth}} هو عرضه. أما المنحني فيدور مع عقارب الساعة حول دائرة: {{ui:prop.diameter}} هو الحافة الخارجية للرأس، و{{ui:prop.arrowAngle}} يحدد مدى دورانه.
+- يحدد {{ui:prop.arrowShaft}} و{{ui:prop.arrowHead}} شكل السهم، ويضيف {{ui:prop.arrowDouble}} رأسًا ثانيًا، ويعكس {{ui:prop.arrowReverse}} اتجاه السهم المنحني.

@@ -54,6 +54,7 @@ import {
   toolField,
   toolInsertPlan,
   type PocketOutline,
+  type PocketRing,
   type ToolField,
   type ToolInsertBase,
   type ToolInsertRecord,
@@ -128,9 +129,21 @@ type Chosen = {
  */
 const chosenFor = new Map<string, Chosen>();
 const KEPT_CHOICES = 3;
-function rememberChosen(id: string, chosen: Chosen) {
-  chosenFor.delete(id);
-  chosenFor.set(id, chosen);
+function pocketRingsSignature(rings: readonly PocketRing[]): string {
+  return rings.map((ring) => ring.nodes.map((node) => [
+    node.x,
+    node.y,
+    node.corner ? 1 : 0,
+    node.handleIn ? `${node.handleIn.x},${node.handleIn.y}` : "",
+    node.handleOut ? `${node.handleOut.x},${node.handleOut.y}` : "",
+  ].join(":")).join(";")).join("|");
+}
+function chosenKey(projectId: string | null | undefined, id: string, rings: readonly PocketRing[]): string {
+  return `${projectId ?? ""}\0${id}\0${pocketRingsSignature(rings)}`;
+}
+function rememberChosen(key: string, chosen: Chosen) {
+  chosenFor.delete(key);
+  chosenFor.set(key, chosen);
   while (chosenFor.size > KEPT_CHOICES) chosenFor.delete(chosenFor.keys().next().value as string);
 }
 
@@ -148,15 +161,16 @@ function rememberChosen(id: string, chosen: Chosen) {
  * is open it still has the photo it was made from, so everything can be changed; from a saved project only the pockets
  * are kept, and choosing the photo again finds them anew.
  */
-export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }: {
+export function ToolInsertPanel({ workspace, projectId = null, editing = null, onClose, onCreate }: {
   workspace: WorkplaneWorkspaceSettings;
+  projectId?: string | null;
   editing?: { id: string; record: ToolInsertRecord } | null;
   onClose: () => void;
   onCreate: (outline: PocketOutline, settings: ToolInsertSettings) => Promise<string | void>;
 }) {
   useLanguage();
   // Taken once, when the window opens: the editor gives it a new key for another insert.
-  const [start] = useState(() => (editing ? { record: editing.record, chosen: chosenFor.get(editing.id) ?? null } : null));
+  const [start] = useState(() => (editing ? { record: editing.record, chosen: chosenFor.get(chosenKey(projectId, editing.id, editing.record.pockets.rings)) ?? null } : null));
   const inputRef = useRef<HTMLInputElement>(null);
   const sheetRef = useRef<SVGSVGElement>(null);
   const pocketsRef = useRef<SVGSVGElement>(null);
@@ -308,7 +322,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
     try {
       const made = await onCreate(activeKept, settings);
       // The photo or drawing stays at hand for the insert made from it, to open the window again with it.
-      if (made && source) rememberChosen(made, { fileName, source, format, paperWidth, paperHeight, corners, sheetFound, drawingWidth, dropped });
+      if (made && source) rememberChosen(chosenKey(projectId, made, activeKept.rings), { fileName, source, format, paperWidth, paperHeight, corners, sheetFound, drawingWidth, dropped: [...dropped] });
     } catch (reason) {
       if (mountedRef.current) setError(errorText(reason));
     } finally {
@@ -384,8 +398,9 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
     if (!before || inputs.every((value, index) => Object.is(value, before[index]))) return;
     setDropped((current) => (current.length ? [] : current));
   }, [format, customWidth, customHeight, drawingWidth, corners]);
+  const primaryPointer = (event: React.PointerEvent) => event.isPrimary !== false && (event.pointerType !== "mouse" || event.button === 0);
   const addGrip = (event: React.PointerEvent) => {
-    if (busy) return;
+    if (busy || !primaryPointer(event)) return;
     const spot = pointerIn(pocketsRef.current, event);
     if (!spot) return;
     if (clickMode === "pocket") {
@@ -398,9 +413,10 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
   };
   const moveGrip = (event: React.PointerEvent) => {
     if (!gripDrag) {
-      setHover(clickMode === "grip" ? pointerIn(pocketsRef.current, event) : null);
+      setHover(clickMode === "grip" && event.pointerType !== "touch" ? pointerIn(pocketsRef.current, event) : null);
       return;
     }
+    if (event.isPrimary === false) return;
     const moved = gripDrag.moved || Math.hypot(event.clientX - gripDrag.startX, event.clientY - gripDrag.startY) > CLICK_SLACK;
     if (!moved) return;
     const spot = pointerIn(pocketsRef.current, event);
@@ -408,8 +424,8 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
     if (!gripDrag.moved) setGripDrag({ ...gripDrag, moved: true });
     change({ grips: settings.grips.map((grip) => (grip.id === gripDrag.id ? { ...grip, x: Math.round(spot.x * 10) / 10, y: Math.round(spot.y * 10) / 10 } : grip)) });
   };
-  const dropGrip = () => {
-    if (!gripDrag) return;
+  const dropGrip = (event?: React.PointerEvent) => {
+    if (!gripDrag || event?.isPrimary === false) return;
     if (!gripDrag.moved) change({ grips: settings.grips.filter((grip) => grip.id !== gripDrag.id) });
     setGripDrag(null);
   };
@@ -431,7 +447,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
       data-testid="tool-insert-sheet"
       onPointerMove={moveCorner}
       onPointerUp={dropCorner}
-      onPointerCancel={dropCorner}
+      onPointerCancel={() => setDragged(null)}
       onLostPointerCapture={dropCorner}
     >
       <rect x={room.left - handle} y={room.top - handle} width={room.right - room.left + 2 * handle} height={room.bottom - room.top + 2 * handle} fill="#9aa1a8" opacity={0.35} />
@@ -445,7 +461,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
           cy={corner.y}
           r={handle}
           onPointerDown={(event) => {
-            if (busy) return;
+            if (busy || !primaryPointer(event)) return;
             capturePointer(event.currentTarget, event.pointerId);
             setDragged({ index, corners: shownCorners });
           }}
@@ -461,7 +477,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
       onPointerMove={moveGrip}
       onPointerLeave={() => setHover(null)}
       onPointerUp={dropGrip}
-      onPointerCancel={dropGrip}
+      onPointerCancel={() => setGripDrag(null)}
       onLostPointerCapture={() => setGripDrag(null)}
     >
       <rect className="tool-insert-ground" x={frame.left} y={frame.top} width={frame.width} height={frame.height} onPointerDown={addGrip} />
@@ -490,7 +506,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
             // While pockets are taken out, a click goes through a recess to the pocket under it.
             pointerEvents={clickMode === "pocket" ? "none" : undefined}
             onPointerDown={(event) => {
-              if (busy) return;
+              if (busy || !primaryPointer(event)) return;
               event.stopPropagation();
               capturePointer(event.currentTarget, event.pointerId);
               setHover(null);
@@ -669,7 +685,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
         {sizeNote ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-size">{sizeNote}</small> : null}
         {error || problem ? <p className="icon-tag-error" role="alert">{error || problem}</p> : null}
         <button className="icon-tag-ok" type="button" disabled={!ready} data-testid="tool-insert-ok" onClick={() => void create()}>
-          {busy && (source || keptPockets) ? t("toolInsert.building") : editing ? t("toolInsert.update") : t("toolInsert.ok")}
+          {busy && (source || keptPockets) ? t("toolInsert.building") : start ? t("toolInsert.update") : t("toolInsert.ok")}
         </button>
       </div>
       </>)}

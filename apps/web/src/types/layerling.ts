@@ -44,6 +44,7 @@ export type ShapeKind =
   | "finishingWasher"
   | "teardrop"
   | "keyhole"
+  | "arrow"
   | "port"
   | "loft"
   | "vase"
@@ -169,6 +170,20 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Arrow (Discussion #2961): straight, or curved round a circle. */
+  arrowStyle?: "straight" | "curved";
+  /** Arrow: the width of the shaft, mm. */
+  arrowShaft?: number;
+  /** Arrow: the length of the head, mm (along the arc when curved). */
+  arrowHead?: number;
+  /** Curved arrow: the width of the head, mm; a straight one's head is as wide as its box. */
+  arrowHeadWidth?: number;
+  /** Curved arrow: how many degrees of the circle it covers, tip to tip. */
+  arrowAngle?: number;
+  /** Arrow: a head at both ends. */
+  arrowDouble?: boolean;
+  /** Curved arrow: runs anticlockwise, seen from above, instead of clockwise. */
+  arrowReverse?: boolean;
   /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
   keyholeShank?: number;
   /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
@@ -491,8 +506,9 @@ export type ShapeCustomization = {
   brickScale?: "normal" | "large" | "mini";
   brickPlay?: number;
   brickArm?: number;
-  /** Grade 1 English Braille (ISO 17049, lib/braille.ts): text, dot/cell/line geometry, optional backing plate. */
+  /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
+  brailleGrade?: "grade1" | "grade2";
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
   brailleDotSpacing?: number;
@@ -746,11 +762,16 @@ export type ShapeCustomization = {
   /** Skådis fork: the room between its two prongs, in mm. */
   skadisForkGap?: number;
   /**
+   * Skådis hook: a snap lock (Discussion #2921), a springy tongue in the plate over every top hook whose catch clicks
+   * into the slot when the hook drops, so that it is not lifted off by accident; off unless true.
+   */
+  skadisSnapLock?: boolean;
+  /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, the pegboard itself, a flat label for the bin's label holder, or
    * the joiners that hold two boards together, behind their seam or over their edge.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "openGridConnector" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "openGridConnector" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner" | "snapPeg";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */
@@ -1005,6 +1026,8 @@ export type WorkplaneWorkspaceSettings = {
   background: string;
   /** The workplane's surface colour in the light theme. */
   surfaceColor: string;
+  /** How solid the plate is when looked at from below, in percent of its usual opacity; 100 as from above, 0 only the grid (#2962). */
+  surfaceOpacityBelow: number;
   /** Arrows for the X, Y and Z directions at the corner of the plate. */
   showAxes: boolean;
   /** The design's name and the printer with its build volume, written on the plate (#192). */
@@ -1672,6 +1695,20 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Arrow (Discussion #2961): straight, or curved round a circle. */
+  arrowStyle?: "straight" | "curved";
+  /** Arrow: the width of the shaft, mm. */
+  arrowShaft?: number;
+  /** Arrow: the length of the head, mm (along the arc when curved). */
+  arrowHead?: number;
+  /** Curved arrow: the width of the head, mm; a straight one's head is as wide as its box. */
+  arrowHeadWidth?: number;
+  /** Curved arrow: how many degrees of the circle it covers, tip to tip. */
+  arrowAngle?: number;
+  /** Arrow: a head at both ends. */
+  arrowDouble?: boolean;
+  /** Curved arrow: runs anticlockwise, seen from above, instead of clockwise. */
+  arrowReverse?: boolean;
   /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
   keyholeShank?: number;
   /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
@@ -2051,8 +2088,10 @@ export type WorkplaneShape = {
   brickArm?: number;
   /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
   brickV2?: true;
-  /** Grade 1 English Braille (ISO 17049, lib/braille.ts): text, dot/cell/line geometry, optional backing plate. */
+  /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, stored Grade 2 cells, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
+  brailleGrade?: "grade1" | "grade2";
+  brailleCells?: string;
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
   brailleDotSpacing?: number;
@@ -2331,11 +2370,16 @@ export type WorkplaneShape = {
   /** Skådis fork: the room between its two prongs, in mm. */
   skadisForkGap?: number;
   /**
+   * Skådis hook: a snap lock (Discussion #2921), a springy tongue in the plate over every top hook whose catch clicks
+   * into the slot when the hook drops, so that it is not lifted off by accident; off unless true.
+   */
+  skadisSnapLock?: boolean;
+  /**
    * Skådis: which part the shape is (skadisGeometry.ts): the hook plate ("hook", also when unset), a bin open at the top,
    * a round cup, both with the hooks on their back, the pegboard itself, a flat label for the bin's label holder, or
    * the joiners that hold two boards together, behind their seam or over their edge.
    */
-  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "openGridConnector" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
+  skadisPart?: "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "openGridConnector" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner" | "snapPeg";
   /** Skådis bin and cup: the wall's thickness in mm. */
   skadisWall?: number;
   /** Skådis bin: a pocket on the front for a slide-in label, open at the top; off unless true. */

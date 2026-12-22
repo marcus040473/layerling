@@ -193,6 +193,7 @@ export type LayerlingMcpCommandName =
   | "intersect_objects"
   | "hull_objects"
   | "cookie_cutter"
+  | "make_adapter"
   | "flexi_joints"
   | "make_lid"
   | "make_mold"
@@ -441,9 +442,12 @@ export function mcpValidateCheckLayersParams(params: Record<string, unknown>) {
 /**
  * Validates `make_lid` parameters while preserving `normalizeLidOptions` numeric-string coercion.
  */
+const MCP_LID_SPLITS = ["none", "each", "custom", "doors"] as const;
+
 export function mcpValidateMakeLidParams(params: Record<string, unknown>, lidTypes: readonly string[]) {
   mcpCheckEnum(params.type, lidTypes, "type", { caseInsensitive: true });
-  mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall"], { allowNumericString: true });
+  mcpCheckEnum(params.split, MCP_LID_SPLITS, "split", { caseInsensitive: true });
+  mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall", "gasketWidth", "gasketDepth", "gasketRise"], { allowNumericString: true });
   mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true, allowNumericString: true });
   mcpCheckFiniteNumbers(
     params,

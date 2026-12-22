@@ -1,5 +1,5 @@
 "use client";
-import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY } from "@/lib/viewHabits";
+import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY, viewHabitPatch } from "@/lib/viewHabits";
 import { onTextFontPreview } from "@/lib/fontPreviewEvents";
 import { onShapeColorPreview, previewShapeColor } from "@/lib/colorPreviewEvents";
 import { shapeFlare } from "@/lib/shapeFlare";
@@ -102,6 +102,8 @@ import { cameraLooksUp, heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFr
 import { slideAxisForHandle, slideAxisVector } from "@/lib/slideArrows";
 import { pictureIsBlack, projectThumbnailDimensions, viewCanBePictured } from "@/lib/projectThumbnail";
 import { displayShapeName, libraryAssetCustomization, libraryAssetTurnX, makeShapeFromAsset, parseDroppedShapeAsset } from "@/lib/shapeCatalog";
+import { normalizeBrailleGrade } from "@/lib/braille";
+import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
 import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { getPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { planarFaceCentre } from "@/lib/faceCentre";
@@ -3676,6 +3678,7 @@ export function WorkplaneViewport({
   const [drawRound, setDrawRound] = useState(0);
   useEffect(() => onCustomFontsChanged(() => setDrawRound((round) => round + 1)), []);
   useEffect(() => onManifoldReady(() => setDrawRound((round) => round + 1)), []);
+  useEffect(() => onLiblouisReady(() => setDrawRound((round) => round + 1)), []);
   // A plain group is merged into one body a moment after it last changed, and drawn again then (#1029).
   useEffect(() => onGroupDisplayReady(() => setDrawRound((round) => round + 1)), []);
   cruiseAssetRef.current = cruiseAsset;
@@ -4252,10 +4255,13 @@ export function WorkplaneViewport({
   }, []);
   // This tab (StartPageSettings, backup restore, server default) or another tab changed how flush faces are drawn or whether the view cube locks (#2902).
   useEffect(() => {
+    let previousHabits = readViewHabits();
     const syncViewHabits = () => {
       const habits = readViewHabits();
+      const patch = viewHabitPatch(previousHabits, habits);
+      previousHabits = habits;
       changeWorkspace((current) => (
-        Object.entries(habits).every(([name, value]) => current[name as keyof typeof habits] === value) ? current : { ...current, ...habits }
+        Object.entries(patch).every(([name, value]) => current[name as keyof typeof patch] === value) ? current : { ...current, ...patch }
       ));
     };
     const handleStorage = (event: StorageEvent) => {
@@ -6057,6 +6063,13 @@ export function WorkplaneViewport({
     if (!state) return;
     // As the shape will be made when it is put down: the saved defaults, and the printer's play where they say nothing.
     const customization = withArchPartScale(cruiseAsset.kind, libraryAssetCustomization(cruiseAsset, withPrinterPlay(cruiseAsset.kind, workspaceRef.current.shapeCustomizations[cruiseAsset.kind], getPrinterPlay())));
+    // For Grade 2 Braille, wait for liblouis instead of flashing a Grade 1 ghost preview; onLiblouisReady triggers a redraw via drawRound.
+    if (cruiseAsset.kind === "braille" && normalizeBrailleGrade(customization?.brailleGrade) === "grade2" && !isLiblouisLoaded()) {
+      void loadLiblouis().catch(() => {
+        // Error is surfaced by LayerlingEditor when placing the shape.
+      });
+      return;
+    }
     const base = makeShapeFromAsset(cruiseAsset, undefined, customization);
     const workplane = placementWorkplaneRef.current;
     const placed = {

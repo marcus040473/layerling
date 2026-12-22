@@ -27,8 +27,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (מוט מוברג, בורג, אום וחור מוברג), ה-{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} מתחת לבורג שקוע, ה-{{ui:shape.hinge}} שמודפס במקומו, ה-{{ui:shape.foldingHandle}} (ידית נשיאה שמתקפלת שטוחה, מודפסת במקומה), ה-{{ui:shape.dovetail}} וה-{{ui:shape.pipeClamp}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** ה-{{ui:shape.screwBoss}} לתוספות חמות ולברגים עצמיים, ה-{{ui:shape.snapFit}} עם התפס שלו, ה-{{ui:shape.latch}} וה-{{ui:shape.rib}} או המחזק. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, ה-{{ui:shape.hirth}}, ה-{{ui:shape.pulley}}, {{ui:shape.ropePulley}} וה-{{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, וה-{{ui:shape.vesaPlate75}}.
-- **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}} ו-{{ui:shape.skadisEdgeJoiner}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
+- **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, ה-{{ui:shape.vesaPlate75}} וה-{{ui:shape.energyChain}}.
+- **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} ו-{{ui:shape.skadisSnapPeg}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, {{ui:shape.braille}}, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
@@ -291,7 +291,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:paint.eraser}} מסיר שוב את הצבע באותם כלים, {{ui:paint.clear}} מסיר את כולו בבת אחת. כל משיכה היא שלב נפרד, כך ש-[[Ctrl]]+[[Z]] מחזיר את האחרונה. בין משיכות כפתור העכבר הימני מסובב את התצוגה כרגיל; {{ui:paint.done}} או [[Esc]] סוגרים את הלוח. {{ui:paint.gaps}} מסדר: כתמים של צבע אחד הקטנים מ-{{ui:paint.gapArea}} מקבלים את הצבע שסביבם, כך שכתמים תועים נעלמים והמדפסת מחליפה צבע פחות פעמים.
 
-הקצוות של עיגול או לאסו נחתכים לתוך רשת המשולשים של הגוף, כך שעיגול על פאה של קופסה הוא עגול, לא כמה משולשים, והגוף נשאר סגור. הצבע שייך לגוף: הוא זז ומסתובב איתו, נמתח איתו כשמשנים את גודלו, ומשיכה שאינה מוצאת דבר אחרי שינוי מושמטת. ייצוא 3MF כותב את הצבע כפאות צבועות, ש-OrcaSlicer, Bambu Studio ו-PrusaSlicer מדפיסים עם הפילמנטים שלהם (ראו [קבצים ושמירה](chapter:files-and-saving)); גם OBJ שומר על הצבעים, STL נשאר בצבע אחד.
+הקצוות של עיגול או לאסו נחתכים לתוך רשת המשולשים של הגוף, כך שעיגול על פאה של קופסה הוא עגול, לא כמה משולשים, והגוף נשאר סגור. הצבע שייך לגוף: הוא זז ומסתובב איתו, נמתח איתו כשמשנים את גודלו, ומשיכה שאינה מוצאת דבר אחרי שינוי מושמטת. ייצוא 3MF כותב את הצבע כפאות צבועות, ש-OrcaSlicer, Bambu Studio ו-PrusaSlicer מדפיסים עם הפילמנטים שלהם (ראו [קבצים ושמירה](chapter:files-and-saving)); גם OBJ שומר על הצבעים, STL נשאר בצבע אחד. ולהפך, 3MF שנצבע באחד מהסלייסרים האלה מביא את הפאות הצבועות שלו כצביעה על הגוף, ואפשר לשנות אותה כמו צביעה שלך.
 
 קבוצה שנחתכה לגוף אחד, למשל קופסה עם החורים שלה, נצבעת כגוף אחד: צבעו אותה לאחר חיתוך החורים, והצבע שלה נשאר כשמשנים את הקבוצה בקבוצה פתוחה. החלקים של חבילה נצבעים אחד אחד. גוף צבוע שמקבצים עם אחרים שומר על הצבע שלו כחלק ומציג אותו שוב כשמפרקים את הקבוצה. רשת מיובאת שאינה סגורה נצבעת על המשולשים שלה.
 
@@ -355,6 +355,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![מסגרת לתמונה השוכבת על הגב, עם החזית כלפי מעלה, כפי שהיא מודפסת.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}} או {{ui:pictureFrame.pictures.hinge}}, לשתי תמונות באותו גודל. זו לצד זו הן חולקות סרגל אחד באמצע, והמסגרת נתלית על הקיר כיחידה אחת. עם ציר אלה שתי מסגרות שעומדות על מדף כמו ספר פתוח: {{ui:inspector.separateParts}} מפריד ביניהן, וכך אפשר להדפיס כל אחת לבדה, על הגב. אחר כך השחילו בכל ציר חתיכת פילמנט בעובי 1.75 מ״מ בתור פין; השורה שמתחת להגדרה אומרת באיזה אורך. הציר צריך צד ישר, ולכן אליפסה מקבלת את הסרגל המשותף.
 - {{ui:pictureFrame.format}}: גודל נפוץ כמו 13 × 18 ס״מ או A4, או {{ui:pictureFrame.formatOwn}} עם {{ui:pictureFrame.artWidth}} ו-{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} הוא כמה המסגרת עולה מלפנים על שולי התמונה.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} ו-{{ui:pictureFrame.backerThickness}} קובעים כמה עמוק השקע. עם {{ui:pictureFrame.mat}} מונח פספרטו לפני התצלום; {{ui:pictureFrame.matBorder}} הוא הרוחב שבו הוא נראה סביב התצלום, והמסגרת גדלה באותה מידה.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (עם {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} או {{ui:pictureFrame.outline.oval}}.
@@ -476,9 +477,9 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 ![אבן בניין 2 × 4 על לוחית עם בליטות, והגדרות האבן: סוג, גודל נפוץ, אורך ורוחב בבליטות, גובה בלוחיות.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} הציר, הפין, גלגל השיניים והגלגל נכנסים לחורי הפינים ולחורי הצלב של החלקים האחרים; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך שגלגלי שיניים על חורים במרחק של מספר שלם של בליטות משתלבים. הדפיסו גלגלי שיניים וגלגלים בשכיבה, את הפין בעמידה ואת הציר על צדו.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} גלגל השיניים והגלגל מסתובבים על ציר צלב משלכם שעובר בחור הצלב שלהם; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך שגלגלי שיניים על צירים במרחק של מספר שלם של בליטות משתלבים. הדפיסו גלגלי שיניים וגלגלים בשכיבה.
 
-גם {{ui:brick.type.beam}} ו{{ui:brick.type.crank}} מקבלים פינים וצירים: לקורה יש חור לפין ליד כל בליטה, וגובהה כרוחבה, כך שפין באורך 2 בליטות מחזיק שתי קורות; לארכובה יש חור צלב בקצה אחד וידית בקצה השני. {{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה.
+{{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה.
 מתאים לפינים של קוביות בנייה שכבר יש לך.
 
 - {{ui:brick.type}} משנה את סוג החלק. לוח, לבנה, אריח ולוח בסיס הם כולם {{ui:brick.type.block}}: הם נבדלים רק בגובה, בבליטות ובצד התחתון.
@@ -488,3 +489,10 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם: הדפיסו קודם לבנה של 2 × 2 ונסו אותה על לבנים שיש לכם. הדוק מדי: העלו ב-0.05; רופף מדי: הורידו.
 
 המסגרת עוקבת אחר ההגדרות. גרירת המסגרת או הקלדת מידה בוחרות את מספר הבליטות והלוחות השלם הקרוב ביותר, כך שהחלק לעולם אינו נמתח וממשיך להתאים ללבנים אחרות. הדפיסו את הלבנים כשהבליטות למעלה, בלי תמיכות.
+
+## חץ
+
+{{ui:shape.arrow}} הוא חץ שטוח שמראה כיוון, למשל לאיזה צד מסובבים כפתור. הניחו אותו על פאה והפכו אותו בולט או שקוע כמו כל צורה.
+
+- חץ ישר מצביע לאורכו, ו־{{ui:prop.arrowHeadWidth}} הוא רוחבו. חץ מעוקל נע עם כיוון השעון סביב מעגל: {{ui:prop.diameter}} הוא השפה החיצונית של הראש, ו־{{ui:prop.arrowAngle}} קובע כמה רחוק הוא מגיע.
+- {{ui:prop.arrowShaft}} ו־{{ui:prop.arrowHead}} קובעים את הצורה, {{ui:prop.arrowDouble}} מוסיף ראש שני ו־{{ui:prop.arrowReverse}} הופך את כיוון החץ המעוקל.

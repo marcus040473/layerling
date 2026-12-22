@@ -280,6 +280,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.skadisHookStyle}} 在同样的挂钩上给板前面加一个自带的支架：{{ui:skadis.styleStandard}} 和以前一样只有板，{{ui:skadis.styleJ}} 是向上弯起的臂（带 {{ui:prop.skadisOpening}}，挂耳机或线缆），{{ui:skadis.styleDouble}} 是两根末端翘起的直臂，{{ui:skadis.styleFork}} 是两根齿，中间留出 {{ui:prop.skadisForkGap}}，放钳子或螺丝刀，{{ui:skadis.styleShelf}} 是前缘翘起的小托板，{{ui:skadis.stylePins}} 是一排带圆头的挂钉，挂钥匙；{{ui:prop.skadisArm}}（计入深度，板厚不变）、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 可在板的宽度和高度范围内把它们调大，挂更占地方的东西。
 
+{{ui:prop.skadisSnapLock}} 让挂钩在你取下东西时仍留在洞洞板上，默认关闭。挂板背面在顶排每个挂钩上方切出一片弹性舌片，挂钩落到位时，舌片的凸起会咔哒一声卡入槽孔的上端。取下挂钩时，先朝自己方向拉，再用力向上抬。此时挂板会盖住整个槽孔，因此挂钩在板上低 9 mm，挂板至少宽 11 mm、高 26 mm、厚 4 mm。这种挂钩请按悬挂时的样子立着打印，只在挂钩下方加支撑：如果正面朝下平放，舌片就会悬空打印。如需单独的卡入式挂钉，请用 {{ui:shape.skadisSnapPeg}}。
+
 把要承载的东西——杯子、小搁板、盒子——贴在板的正面，并把两者组合成一个零件。挂上时，把挂钩直直插入槽中，让零件向下落；向上抬起即可取下。打印时正面朝下平放，挂钩朝上，并为伸到洞洞板后面的钩唇加支撑。
 
 ### 收纳盒、杯子和洞洞板
@@ -331,6 +333,10 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 {{ui:shape.skadisTClip}} 和 {{ui:shape.skadisTClipSeat}} 不用挂钩就能把零件固定在洞洞板上：零件无需支撑即可打印，转四分之一圈就能取下。它们参照 Line Arc Line 的 Skådis T-Clip System（CC BY 4.0）和 tchoupshop 的平齐卡扣（CC BY-SA 4.0），采用其公开文件的尺寸，因此从那里打印的卡扣和底座也能配合。在零件要挂的位置，用圆柱作为孔在零件上开一个 28.28 mm 的圆孔，把底座放在孔底：背面贴着洞洞板，槽竖直对准板上的槽。先把零件和孔编成一组，再与底座编组，否则孔也会把底座切掉。卡扣平放打印，竖着穿过底座插入板上的槽，再转四分之一圈：卡脚横在板后，卡头把底座拉紧。在 {{ui:prop.skadisOpenGridType}} 中，{{ui:skadis.tClipStandard}} 带有用手转动的把手；{{ui:skadis.tClipFlush}} 止于底座内，孔外不露出任何部分。{{ui:prop.skadisBoard}} 决定卡扣长度：未上漆的 IKEA 板为 5 mm，上漆的约 5.4 mm。
 
 更简单的做法是使用底座属性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 设为零件在该处的厚度，将底座背面与零件背面齐平放好，再把两者编组一次。底座会自行在零件上切出圆孔，无需事先开孔。
+
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} 是一个单独的挂钉，可卡入槽孔，因此从上面取下东西时它仍留在板上。按插入时的样子平放打印，无需支撑。让凸钩朝下推入槽孔，直到咔哒一声：上方的细弹片把挂钉向下压，凸钩便落到板后。取下时，顶着弹片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 决定挂臂。请按你的洞洞板测量 {{ui:prop.skadisBoard}}；挂钉晃动就把 {{ui:prop.skadisClearance}} 调小，难推进去就调大。
 
 ## VESA 板
 
@@ -427,6 +433,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 对于航模电池和电机，列表里有{{ui:port.xt30}}、{{ui:port.xt60}}、{{ui:port.mt60}}和{{ui:port.mpx}}，横放，四周比插头大约宽 0.25 mm，让插头能穿过——尺寸取自 Amass 和 Multiplex 的图纸。{{ui:port.dsub9}}是串口（RS-232 或 RS-485）插头的面板开孔，两侧像插头一样倾斜。它的两个螺丝孔（3.18 mm）一并带上，相距 24.99 mm，位于开口的中间高度：开口和孔是一个组，会一起移动和旋转，与墙壁成组后三者一起被切开。
 
 对于 Anderson Powerpole（PP15、PP30 和 PP45），列表里有{{ui:port.powerpole1}}到{{ui:port.powerpole4}}：外壳并排拼插，每极 7.9 mm，留出燕尾榫凸舌的位置，四周约有 0.25 mm 余量——尺寸来自 Anderson 的图纸。
+
+对于音频和机箱前面板，列表中有{{ui:port.audioJack35}}和{{ui:port.rca}}：用螺母固定的面板插座所需的直径6.0 mm和9.93 mm圆孔（M6和3/8-32螺纹，依据Same Sky和Switchcraft的图纸）。{{ui:port.toslink}}为10 × 8.7 mm，用于墙后电路板上Toslink模块的前端（Toshiba TORX147），中心上方10 mm处带一个3.2 mm孔，用于其M3自攻螺钉，并像D-Sub的孔一样与它组成一组。{{ui:port.button12}}到{{ui:port.button22}}是厂家为面板按钮给出的圆孔：12.2、16.2、19.2和22.3 mm。
 
 它默认是挖空体，朝向前方。把 {{ui:prop.portDepth}} 设得比壁厚稍大，移到电路板上接口所在的位置，再与外壳组合。用于侧壁时，绕竖直轴旋转 90°。
 

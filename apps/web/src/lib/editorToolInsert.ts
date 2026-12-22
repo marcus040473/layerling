@@ -1,5 +1,5 @@
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { gridfinityShapePatch } from "@/lib/gridfinityGeometry";
@@ -132,7 +132,12 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
   // The sketch is measured from the insert's middle, so the body stands where the kernel built it.
   const pocket = canonicalizeShape({ ...pocketBody, id: createLocalId("tool-insert-pocket"), name: "Insert pockets", color: TOOL_INSERT_COLOR, hole: true, elevation: plan.height - depth });
   const chamfer = toolInsertChamfer(settings, plan, depth);
-  const bevelPositions = chamfer > 0 ? pocketBevelPositions(await getManifoldRuntime(), outline, plan.centre, chamfer, POCKET_OVERSHOOT) : null;
+  let bevelPositions: Float32Array | null = null;
+  if (chamfer > 0) {
+    const runtime = await getManifoldRuntime();
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    bevelPositions = pocketBevelPositions(runtime, outline, plan.centre, chamfer, POCKET_OVERSHOOT);
+  }
   const bevelBody = bevelPositions ? clearanceMeshShape(createLocalId("tool-insert-bevel"), "Insert pocket bevel", TOOL_INSERT_COLOR, bevelPositions) : null;
   const bevel = bevelBody ? [canonicalizeShape({ ...bevelBody, hole: true, elevation: plan.height - chamfer })] : [];
   // A round hollow is the lower half of an ellipsoid as wide as the recess, its middle at the top and its bottom on the pockets' floor.
@@ -163,7 +168,7 @@ export function toolInsertOf(shape: WorkplaneShape | null | undefined): ToolInse
  */
 export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: PocketOutline, settings: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   const built = await toolInsertShape(outline, settings, triangleLimit, signal);
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  let placed = canonicalizeShape(carryPreservedShapeMetadata(old, {
     ...built,
     id: old.id,
     name: old.name,
@@ -181,5 +186,13 @@ export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: P
     locked: old.locked,
     hidden: old.hidden,
     ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
-  })));
+    ...(old.formulas ? { formulas: old.formulas } : {}),
+  }));
+  if (old.rotationX || old.rotationZ) {
+    const deltaY = meshAabb(old).minY - meshAabb(placed).minY;
+    if (Number.isFinite(deltaY) && Math.abs(deltaY) > 1e-9) {
+      placed = canonicalizeShape({ ...placed, elevation: (placed.elevation ?? 0) + deltaY });
+    }
+  }
+  return canonicalizeShape(carryShapePivot(old, placed));
 }

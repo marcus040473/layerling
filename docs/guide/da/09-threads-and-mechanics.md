@@ -280,6 +280,8 @@ Passer til IKEA Skådis-hulplader: slidser på 5 × 15 mm i et 40 mm gitter, pla
 
 {{ui:prop.skadisHookStyle}} giver pladen en egen holder foran på de samme kroge: {{ui:skadis.styleStandard}} er den rene plade som før, {{ui:skadis.styleJ}} en arm der bøjer opad (med {{ui:prop.skadisOpening}} til hovedtelefoner eller kabler), {{ui:skadis.styleDouble}} to lige arme med opbøjet ende, {{ui:skadis.styleFork}} to grene med {{ui:prop.skadisForkGap}} til tænger eller skruetrækkere, {{ui:skadis.styleShelf}} en lille hylde med hævet forkant og {{ui:skadis.stylePins}} en række pinde med knopper til nøgler; {{ui:prop.skadisArm}} (en del af dybden, pladen beholder sin tykkelse), {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} tilpasser dem til større ting, inden for pladens bredde og højde.
 
+{{ui:prop.skadisSnapLock}} holder krogen i hulpladen, når du tager noget af den, slået fra indtil du slår det til. Over hver krog i den øverste række er en fjedrende tunge skåret fri på bagsiden af krogpladen, og når krogen falder på plads, klikker tungens hage ind i slidsens øverste ende. Tag krogen af ved at trække den mod dig og løfte den fast. Krogpladen dækker da hele slidsen, derfor sidder krogene 9 mm lavere på den, og den er mindst 11 mm bred, 26 mm høj og 4 mm tyk. Print sådan en krog stående, som den hænger, med support kun under krogene: liggende på forsiden ville tungen blive printet i luften. Til en enkelt pind, der klikker fast, er der {{ui:shape.skadisSnapPeg}}.
+
 Sæt det, den skal holde – et krus, en hylde, en kasse – mod pladens forside, og gruppér de to til én del. Hæng den op ved at skubbe krogene lige ind i slidserne og lade delen glide ned; løft den for at tage den af. Print den liggende på forsiden med krogene opad og med support under læberne, der rækker ned bag tavlen.
 
 ### Kasse, krus og opslagstavle
@@ -331,6 +333,10 @@ Hvis samlerens tappe ville optage slidser, du vil bruge, samler {{ui:shape.skadi
 {{ui:shape.skadisTClip}} og {{ui:shape.skadisTClipSeat}} holder en del på hulpladen uden kroge: delen printes uden support og tages af med en kvart omgang. De følger Skådis T-Clip System af Line Arc Line (CC BY 4.0) og de flade clips af tchoupshop (CC BY-SA 4.0) med målene fra deres udgivne filer, så clips og sæder printet derfra også passer. Skær et rundt hul på 28,28 mm gennem delen, hvor den skal hænge, med en cylinder som hul, og sæt sædet i bunden: bagsiden mod pladen, slidsen lodret over en slids i pladen. Gruppér først delen med hullet og først derefter med sædet, ellers skærer hullet også sædet væk. Print clipsen liggende, stik den lodret gennem sædet ind i pladens slids og drej den en kvart: foden ligger så på tværs bag pladen, og hovedet trækker sædet fast. Under {{ui:prop.skadisOpenGridType}} har {{ui:skadis.tClipStandard}} et greb til at dreje med hånden; {{ui:skadis.tClipFlush}} ender inde i sædet, så intet stikker ud af hullet. {{ui:prop.skadisBoard}} bestemmer, hvor lang clipsen er: 5 mm til en umalet IKEA-plade, cirka 5,4 mm til en malet.
 
 Det er nemmere med {{ui:prop.tClipSeatHole}} i sædets egenskaber: sæt {{ui:prop.tClipSeatWall}} til delens tykkelse dér, sæt sædet på plads med bagsiden flugtende med delens bagside, og gruppér de to én gang. Sædet skærer så selv sit runde hul gennem delen, og der skal ikke laves et hul først.
+
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} er en enkelt pind til at hænge ting på, som klikker fast i en slids. Så bliver den siddende i pladen, når du tager noget af den. Print den liggende, som den sættes ind; den behøver ingen support. Tryk den ind i slidsen med næsen nedad, til den klikker: den tynde fjeder øverst presser pinden nedad, og næsen falder ned bag pladen. Tag den af ved at løfte den fast mod fjederen og trække den ud. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål din plade til {{ui:prop.skadisBoard}}, og gør {{ui:prop.skadisClearance}} mindre hvis pinden vakler, større hvis den er svær at trykke ind.
 
 ## VESA-plade
 
@@ -427,6 +433,8 @@ En kasse til elektronik skal have en åbning til kablet. {{ui:shape.port}} er ne
 Til modelbatterier og motorer har listen {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} og {{ui:port.mpx}}, liggende og cirka 0,25 mm større end stikket hele vejen rundt, så stikket kan komme igennem - målene fra tegningerne fra Amass og Multiplex. {{ui:port.dsub9}} er paneludskæringen til stikket på den serielle port (RS-232 eller RS-485), med skrå sider som stikket. Dets to skruehuller (3,18 mm) følger med, 24,99 mm fra hinanden i åbningens midte: åbningen og hullerne er én gruppe, så de flyttes og drejes sammen, og grupperet med en væg skæres alle tre ud.
 
 Til Anderson Powerpole (PP15, PP30 og PP45) har listen {{ui:port.powerpole1}} til {{ui:port.powerpole4}}: husene sat side om side, 7,9 mm pr. pol, med plads til deres svalehaler og cirka 0,25 mm luft hele vejen rundt - målene fra Andersons tegning.
+
+Til lyd og fronten på et kabinet har listen {{ui:port.audioJack35}} og {{ui:port.rca}}: runde huller på 6,0 og 9,93 mm til panelbøsninger, der skrues fast (M6- og 3/8-32-gevind, efter Same Skys og Switchcrafts tegninger). {{ui:port.toslink}} er 10 × 8,7 mm til næsen på et Toslink-modul på printet bag væggen (Toshiba TORX147), med hullet på 3,2 mm til dets M3-selvskærende skrue 10 mm over midten, grupperet med det ligesom D-Sub'ens huller. {{ui:port.button12}} til {{ui:port.button22}} er de runde huller, producenterne angiver til paneltrykknapper: 12,2, 16,2, 19,2 og 22,3 mm.
 
 Den kommer som udskæring og vender fremad. Sæt {{ui:prop.portDepth}} lidt større end vægtykkelsen, flyt den hen, hvor stikket sidder på printet, og gruppér den med kassen. Til en sidevæg drejer du den 90° om den lodrette akse.
 

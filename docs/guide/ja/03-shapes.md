@@ -27,8 +27,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。
-- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}。
-- **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
+- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}。
+- **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
@@ -291,7 +291,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:paint.eraser}}を使うと同じツールで色を消せ、{{ui:paint.clear}}ですべての色を一度に消せます。1 筆ごとに元に戻すの 1 回分になるので、[[Ctrl]]+[[Z]] で最後の 1 筆を取り消せます。ぬっているあいだも、ふだんどおりマウスの右ボタンでビューを回せます。{{ui:paint.done}}か [[Esc]] でパネルを閉じます。{{ui:paint.gaps}}は仕上げに便利です。{{ui:paint.gapArea}}より小さな 1 色の点々をまわりの色に合わせるので、小さなぬり残しが消え、プリンターが色を替える回数もへります。
 
-円やなげなわの境目はボディのメッシュにきちんと切りこまれるので、直方体の面にぬった円もいくつかの三角形でガタガタにならずきれいな丸になり、ボディも閉じたまま保たれます。ぬった色はそのボディに付いているので、ボディといっしょに移動・回転し、大きさを変えるといっしょに伸び縮みします（変更したあと行き場がなくなった筆あとだけは省かれます）。3MF でエクスポートするとぬった面として書き出されるので、OrcaSlicer、Bambu Studio、PrusaSlicer でそれぞれのフィラメントを使って印刷できます（[ファイルと保存](chapter:files-and-saving)を見てください）。OBJ も色を保ちますが、STL は 1 色になります。
+円やなげなわの境目はボディのメッシュにきちんと切りこまれるので、直方体の面にぬった円もいくつかの三角形でガタガタにならずきれいな丸になり、ボディも閉じたまま保たれます。ぬった色はそのボディに付いているので、ボディといっしょに移動・回転し、大きさを変えるといっしょに伸び縮みします（変更したあと行き場がなくなった筆あとだけは省かれます）。3MF でエクスポートするとぬった面として書き出されるので、OrcaSlicer、Bambu Studio、PrusaSlicer でそれぞれのフィラメントを使って印刷できます（[ファイルと保存](chapter:files-and-saving)を見てください）。OBJ も色を保ちますが、STL は 1 色になります。逆に、これらのスライサーで塗った 3MF は、塗った面をボディのぬり色として持ちこみ、自分でぬった色と同じように変えられます。
 
 穴をあけた直方体のように 1 つのボディにまとめられたグループは、1 つのボディとしてぬれます。穴を切り抜いたあとで色をぬっておけば、「グループを編集」で中身を直しても色は残ります。バンドルの中のパーツは 1 つずつぬります。色をぬったボディをほかのパーツとグループ化しても、そのパーツは色を持ったまま残り、グループを解除するとまた見えます。閉じていない読みこみメッシュは、そのメッシュの三角形ごとに色がぬられます。
 
@@ -355,6 +355,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ![前面を上にしてあおむけに置かれたフォトフレーム。印刷するときの向きそのままです。](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}、{{ui:pictureFrame.pictures.hinge}} から選びます。2 枚は同じサイズです。横に並べると中央の枠を共有し、全体を 1 つのフレームとして壁に掛けられます。蝶番でつなぐと、開いた本のように棚に立つ 2 つのフレームになります。{{ui:inspector.separateParts}} で分離すれば、それぞれを背面を下にして別々に印刷できます。その後、各蝶番に 1.75 mm のフィラメントを差し込んで軸にします。必要な長さは設定の下の行に表示されます。蝶番にはまっすぐな辺が必要なので、楕円では中央の枠を共有する形になります。
 - {{ui:pictureFrame.format}}：13 × 18 cm や A4 などのよく使うサイズ、または{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を入れる{{ui:pictureFrame.formatOwn}}。{{ui:pictureFrame.overlap}}は、フレームが前面で写真のふちにかぶさる幅です。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}}、{{ui:pictureFrame.backerThickness}}で欠き込みの深さが決まります。{{ui:pictureFrame.mat}}をオンにすると写真の前にマットが入ります。{{ui:pictureFrame.matBorder}}は写真のまわりに見えるマットの幅で、フレームもその分大きくなります。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（{{ui:pictureFrame.cornerRadius}}つき）、{{ui:pictureFrame.outline.arch}}、{{ui:pictureFrame.outline.oval}}。
@@ -476,9 +477,9 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ![スタッド付きプレートの上の 2 × 4 ブロックと、その設定：タイプ、よく使うサイズ、スタッド数で数える長さと幅、プレート数で数える高さ。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 軸、ピン、歯車、車輪はピン穴やほかの部品の十字穴にはまります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れたピン穴に付けた歯車はかみ合います。歯車と車輪は寝かせて、ピンは立てて、軸は横にして印刷します。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 歯車と車輪は、十字穴に通した手持ちの十字軸で回ります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れた軸に付けた歯車はかみ合います。歯車と車輪は寝かせて印刷します。
 
-{{ui:brick.type.beam}}と{{ui:brick.type.crank}}もピンと軸を受けます。穴あきビームは各ポッチにピン穴があり、幅と同じ高さなので、長さ2ポッチのピンでビーム2本を留められます。クランクは一端に十字穴、もう一端に取っ手があります。{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
+{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
 お持ちのブロックのスタッドに合います。
 
 - {{ui:brick.type}} はパーツの種類を切り替えます。プレート、ブロック、タイル、基礎板はどれも {{ui:brick.type.block}} で、高さ、ポッチ、裏面だけが違います。
@@ -488,3 +489,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。
 
 枠は設定に従います。枠をドラッグしたりサイズを入力したりすると、最も近い整数個のポッチとプレートに合うため、パーツは決して引き伸ばされず他のブロックにもそのままはまります。ブロックはポッチを上にして、サポートなしで印刷してください。
+
+## 矢印
+
+{{ui:shape.arrow}}は、つまみを回す向きなどの方向を示す平らな矢印です。面に置いて、ほかの形と同じように浮き出しや彫り込みにできます。
+
+- 直線の矢印は長さの方向を指し、{{ui:prop.arrowHeadWidth}}が幅になります。曲線の矢印は円に沿って時計回りに進みます。{{ui:prop.diameter}}は矢先の外縁、{{ui:prop.arrowAngle}}はどこまで回るかです。
+- {{ui:prop.arrowShaft}}と{{ui:prop.arrowHead}}で形を決め、{{ui:prop.arrowDouble}}で矢先を両端に付け、{{ui:prop.arrowReverse}}で曲線の矢印の向きを逆にします。
