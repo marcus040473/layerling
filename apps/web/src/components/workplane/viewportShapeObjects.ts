@@ -96,6 +96,7 @@ import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
 import { isNonSolidShape, keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { flushDepthRanks, partDepthRanks } from "@/lib/flushOrder";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
@@ -835,6 +836,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     skadisNotchFront: shape.skadisNotchFront,
     skadisNotchRight: shape.skadisNotchRight,
     skadisHookEveryRow: shape.skadisHookEveryRow,
+    skadisHookMarks: shape.skadisHookMarks,
     skadisNotchWidth: shape.skadisNotchWidth,
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -928,6 +930,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     bentTubeWall: shape.bentTubeWall,
     bentTubeQuality: shape.bentTubeQuality,
     bentTubeSegments: shape.bentTubeSegments,
+    bentTubeLid: shape.bentTubeLid,
     text: shape.text,
     font: shape.font,
     // A font of one's own can gain letters (a design's few, then the whole file): draw again then; a bin's letters (#1308) by their own font.
@@ -950,6 +953,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textFlush: shape.textFlush,
     textBack: shape.textBack,
     textBackFill: shape.textBackFill,
+    textCable: shape.textCable,
     textLogo: shape.textLogo,
     // A fill or joined text is built by the 2D kernel; until it has loaded the text is drawn plain (#215, #916).
     fillKernel: shape.kind === "text" ? manifoldRevision() : undefined,
@@ -1658,6 +1662,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     skadisNotchFront: shape.skadisNotchFront,
     skadisNotchRight: shape.skadisNotchRight,
     skadisHookEveryRow: shape.skadisHookEveryRow,
+    skadisHookMarks: shape.skadisHookMarks,
     skadisNotchWidth: shape.skadisNotchWidth,
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -1751,6 +1756,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     bentTubeWall: shape.bentTubeWall,
     bentTubeQuality: shape.bentTubeQuality,
     bentTubeSegments: shape.bentTubeSegments,
+    bentTubeLid: shape.bentTubeLid,
     text: shape.text,
     font: shape.font,
     // A font of one's own can gain letters (a design's few, then the whole file): draw again then; a bin's letters (#1308) by their own font.
@@ -1773,6 +1779,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textFlush: shape.textFlush,
     textBack: shape.textBack,
     textBackFill: shape.textBackFill,
+    textCable: shape.textCable,
     textLogo: shape.textLogo,
     // A fill or joined text is built by the 2D kernel; until it has loaded the text is drawn plain (#215, #916).
     fillKernel: shape.kind === "text" ? manifoldRevision() : undefined,
@@ -2143,11 +2150,11 @@ export function syncShapeObjectAppearance(
   if (groupedContent && shape.groupedShapes?.length && !shape.importedMesh) {
     shape.groupedShapes
       .filter((child) => !child.hidden)
-      .forEach((child, childIndex) => {
+      .forEach((child) => {
         const childObject = groupedContent.children.find((entry): entry is THREE.Group => entry instanceof THREE.Group && entry.userData.groupChildId === child.id);
         if (!childObject) return;
         const childShape = groupChildAppearance(shape, child);
-        const childRank = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
+        const childRank = childDepthRank(depthRank, shape, child.id);
         syncShapeObjectAppearance(childObject, childShape, selected, updateSurfaceMaterial, onTextureReady, selectionOutlineColor, childRank, surfaceMaterialsOnly);
       });
     if (!surfaceMaterialsOnly) {
@@ -2702,8 +2709,7 @@ export function rebuildShapes(
 
   const selected = new Set(selectedIds);
   const visibleShapes = shapes.filter((shape) => !shape.hidden);
-  const shapeRank = new Map<string, number>();
-  shapes.forEach((shape, index) => shapeRank.set(shape.id, index % UNSELECTED_DEPTH_BIAS_LEVELS));
+  const shapeRank = flushDepthRanks(shapes, selected, UNSELECTED_DEPTH_BIAS_LEVELS);
 
   if (useOfficialModifierRendering) {
     activeColorPreview.delete(state);
@@ -3203,6 +3209,7 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
     bentTubeWall: shape.bentTubeWall,
     bentTubeQuality: shape.bentTubeQuality,
     bentTubeSegments: shape.bentTubeSegments,
+    bentTubeLid: shape.bentTubeLid,
   }, segment.index);
   if (!geometry) return;
 
@@ -3454,9 +3461,20 @@ function mergedGroupLook(shape: WorkplaneShape): WorkplaneShape {
 export const UNSELECTED_DEPTH_BIAS_LEVELS = 4;
 
 /**
+ * The depth step of a part of a group or bundle. Of a selected body's flush parts only the front one keeps the
+ * selected step, or they would flicker into each other.
+ */
+function childDepthRank(depthRank: number, parent: WorkplaneShape, childId: string) {
+  const partRank = partDepthRanks(parent, UNSELECTED_DEPTH_BIAS_LEVELS).get(childId) ?? 0;
+  const step = (depthRank + partRank) % UNSELECTED_DEPTH_BIAS_LEVELS;
+  return depthRank >= UNSELECTED_DEPTH_BIAS_LEVELS || partRank > 0 ? step + UNSELECTED_DEPTH_BIAS_LEVELS : step;
+}
+
+/**
  * Hardware polygonOffset depth bias for coplanar faces: holes gently lead selected solids, selected solids gently lead
- * unselected solids, and unselected solids take distinct small positive steps (0..3) from their list order so two flush
- * unselected bodies stop Z-fighting without extra render passes or losing Early-Z.
+ * unselected solids, and unselected solids take distinct small positive steps (0..3, flushDepthRanks: the smaller of two
+ * touching bodies in front) so two flush bodies stop Z-fighting without extra render passes or losing Early-Z. A rank of
+ * 4 or more marks a selected body that stands behind another selected one: it takes its own step, not the selected one.
  * The units are whole steps: Chrome and Edge on Windows (ANGLE on Direct3D 11) cut them to whole numbers, so -0.5 was 0
  * and faces looked at square on still tied (Antigravity). Everything drawn on a face comes after them: the tints at -3
  * (the history pick, the plate's grid bands and label, the layer view), lines, section caps and marks at -4, the
@@ -3466,7 +3484,7 @@ export const UNSELECTED_DEPTH_BIAS_LEVELS = 4;
 export function shapeSurfacePolygonOffset(hole: boolean, selected: boolean, depthRank = 0, mode: FlushFacesMode = flushFaces) {
   if (mode === "flicker") return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
   if (hole) return { bias: "hole" as const, polygonOffset: true, polygonOffsetFactor: -0.75, polygonOffsetUnits: -2 };
-  if (selected) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -1 };
+  if (selected && depthRank < UNSELECTED_DEPTH_BIAS_LEVELS) return { bias: "selected" as const, polygonOffset: true, polygonOffsetFactor: -0.4, polygonOffsetUnits: -1 };
   const normalizedRank = ((Math.trunc(depthRank) % UNSELECTED_DEPTH_BIAS_LEVELS) + UNSELECTED_DEPTH_BIAS_LEVELS) % UNSELECTED_DEPTH_BIAS_LEVELS;
   if (normalizedRank === 0) {
     return { bias: "none" as const, polygonOffset: false, polygonOffsetFactor: 0, polygonOffsetUnits: 0 };
@@ -3683,9 +3701,9 @@ export function createShapeObject(
     content.userData.groupedShapeContent = true;
     shape.groupedShapes
       .filter((child) => !child.hidden)
-      .forEach((child, childIndex) => {
+      .forEach((child) => {
         const childShape = groupChildAppearance(shape, child);
-        const childRank = (depthRank + childIndex) % UNSELECTED_DEPTH_BIAS_LEVELS;
+        const childRank = childDepthRank(depthRank, shape, child.id);
         const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childRank);
         childObject.userData.groupChildId = child.id;
         content.add(childObject);
@@ -3993,7 +4011,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisSnapLock: shape.skadisSnapLock, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisHookEveryRow: shape.skadisHookEveryRow, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges, skadisRailSlot: shape.skadisRailSlot, skadisBoardPattern: shape.skadisBoardPattern, skadisPatternRib: shape.skadisPatternRib, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisSnapLock: shape.skadisSnapLock, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisHookEveryRow: shape.skadisHookEveryRow, skadisHookMarks: shape.skadisHookMarks, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges, skadisRailSlot: shape.skadisRailSlot, skadisBoardPattern: shape.skadisBoardPattern, skadisPatternRib: shape.skadisPatternRib, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({
@@ -4177,6 +4195,7 @@ export function createShapeObject(
         bentTubeWall: shape.bentTubeWall,
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,
+        bentTubeLid: shape.bentTubeLid,
       })), material, shape);
       break;
     case "roundedBox":
@@ -4893,7 +4912,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "sector" || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.

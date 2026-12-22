@@ -27,7 +27,7 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 **3D 滑鼠。** SpaceMouse 或其他 3D 滑鼠可以轉動、平移和縮放 3D 檢視：把帽往前推即可放大，滑動它平移檢視，傾斜它傾斜檢視，扭轉它轉動檢視。在設定的 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}}，並在瀏覽器開啟的視窗中選擇裝置；瀏覽器會記住這個選擇，所以只需做一次。這在能存取此類裝置的 Chrome 與 Edge 中可用；Firefox 與 Safari 不行。如果某個方向的操作反了，請在按鈕下方勾選它：左右平移、上下平移、縮放、傾斜或扭轉。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到；這時只要你一動球帽，layerling 就會自動使用它，重新啟動後不必再按{{ui:workspace.spaceMouseConnect}}。當作遊戲控制器使用的滑鼠，其勾選的方向與按下{{ui:workspace.spaceMouseConnect}}後使用的方向分開儲存，因為有些裝置在這種方式下方向相反；核取方塊下方會有一行文字說明滑鼠正以這種方式讀取。它移動視圖的速度用核取方塊下方的滑桿 {{ui:workspace.spaceMouseSpeed}} 設定；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用於一般滑鼠。
 
-**透過 3DxWare 使用 3D 滑鼠。** 有了 3Dconnexion 的驅動程式 3DxWare，3D 滑鼠可在所有瀏覽器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾選 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一開始就已勾選。下面一行會顯示是否找到了 3DxWare；如果它正在執行卻找不到，請開啟該行提供的頁面一次並接受其憑證。3DxWare 連線期間由它移動視圖，不會再透過其他方式重複讀取滑鼠。反轉的方向和 {{ui:workspace.spaceMouseSpeed}} 疊加在 3DxWare 自己的設定之上；其中反轉的方向會為這種方式另外儲存。滑鼠按鍵可以執行 layerling 的命令：在 3DxWare 設定中的 Layerling 下設定，那裡提供工具列的命令和視圖，例如頂視圖。3DxWare 內建的視圖按鍵會像視圖方塊一樣轉動視圖。
+**透過 3DxWare 使用 3D 滑鼠。** 有了 3Dconnexion 的驅動程式 3DxWare，3D 滑鼠可在所有瀏覽器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾選 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一開始就已勾選。下面一行會顯示是否找到了 3DxWare；如果它正在執行卻找不到，請開啟該行提供的頁面一次並接受其憑證。3DxWare 連線期間由它移動視圖，不會再透過其他方式重複讀取滑鼠。反轉的方向和 {{ui:workspace.spaceMouseSpeed}} 疊加在 3DxWare 自己的設定之上；其中反轉的方向會為這種方式另外儲存。滑鼠按鍵可以執行 layerling 的命令：在 3DxWare 設定中的 Layerling 下設定，那裡提供工具列的命令和視圖，例如頂視圖。3DxWare 內建的視圖按鍵會像視圖方塊一樣轉動視圖。如果移動有問題，同一位置的{{ui:workspace.spaceMouseReport}}會有幫助：按{{ui:workspace.spaceMouseReportRecord}}，移動滑鼠10秒，然後按{{ui:workspace.spaceMouseReportSave}}，把檔案附到錯誤回報中；勾選{{ui:workspace.spaceMouse3dx}}時錄製一次，不勾選時再錄製一次。
 
 在平板或手機上，兩根手指可縮放（張開與捏合）並平移檢視（併攏滑動）。一根手指在空白處會轉動檢視，在那裡輕點則清除選取；落在形狀或控制點上時，則如同滑鼠左鍵般操作設計。若要讓從形狀上開始的手指也能轉動檢視，請開啟檢視列中的 {{ui:camera.touchRotate}}。這個開關只會在具有觸控螢幕的裝置上顯示。
 
@@ -118,6 +118,7 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 - 選擇平面橫跨的軸：X（寬度）、Y（深度）或 Z（高度），與位置欄位中的相同。平面會從設計中央開始。
 - {{ui:camera.sectionOrientation}} 設定這些軸要跟隨什麼。{{ui:camera.sectionOrientationWorld}} 採用設計的座標軸。{{ui:camera.sectionOrientationWorkplane}} 採用工作平面的座標軸：此時 Z 平行於它切割，X 與 Y 則與它垂直，位置從其原點起算。工作平面位於斜面時，你就平行於該面切割，移動工作平面時切口也會跟著移動。{{ui:camera.sectionOrientationView}} 會將平面轉向螢幕：它會移除前方遮擋的部分，滑桿則沿你的視線將平面往設計深處推，例如為了搆到埋在裡面的零件並點擊它。轉動檢視時，切口會跟著轉動；縮放和平移檢視不會移動它。關閉 {{ui:camera.sectionFollowView}} 可讓切口保持不動，從側面查看剖切面。
+- 位於{{ui:camera.sectionFollowView}}下方的{{ui:camera.sectionMoveWithCamera}}（起初關閉）像 Blender 那樣移動剖切：剖切與相機保持距離，所以拉近時切得更深，位置就是這個距離。剖切開啟時，按 `[` / `]` 鍵可將它後退或深入 1 公釐（[[Shift]] / `{` `}`：10 公釐），按住 [[Alt]] 滾動滑鼠滾輪效果相同，面板開啟或關閉都可以；使用油漆刷時，這些按鍵歸刷子使用。
 - {{ui:camera.sectionCoarse}} 讓平面橫跨整個設計移動，{{ui:camera.sectionFine}} 則讓它在目前位置兩側小幅移動，以十分之一公釐為單位。也可以直接輸入位置。
 - 位置旁的 {{ui:camera.sectionTop}} 和 {{ui:camera.sectionBottom}} 會把剖切面放在所選物件頂部或底部的稍內側（未選取時為整個設計），例如用來正好在邊緣處測量。在 X 和 Y 上以及使用視圖的軸時，它們顯示為 {{ui:camera.sectionMax}} 和 {{ui:camera.sectionMin}}。
 - 座標軸旁的按鈕會切換到切口的另一側，{{ui:camera.sectionReset}} 將平面放回中央，{{ui:camera.sectionShowPlane}} 則隱藏藍色平面。
@@ -244,7 +245,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 {{ui:workspace.surfaceOpacityBelow}}只在從下方檢視時讓工作平面變淡：從100%（與從上方看相同）到只剩格線的0%。在滑桿上按兩下可回到100。
 
-{{ui:workspace.flushFaces}} 控制同一平面上表面的繪製方式。{{ui:workspace.flushFacesHatch}}（預設）在保持畫面穩定的同時，以斜向剖面線標記所選物體與所有其他可見物體重疊的平面；曲面以及超過 20,000 個三角形的非常精細的網格會被略過。{{ui:workspace.flushFacesCalm}} 使用同樣細微的深度偏移，讓孔洞、所選物體與未選物體的共面表面在沒有任何標記的情況下保持穩定不閃爍。{{ui:workspace.flushFacesFlicker}} 關閉深度偏移，使共面表面閃爍（效果因顯示卡與瀏覽器而異）。適用於此瀏覽器中的所有設計。
+{{ui:workspace.flushFaces}} 控制同一平面上表面的繪製方式。{{ui:workspace.flushFacesHatch}}（預設）在保持畫面穩定的同時，以斜向剖面線標記所選物體與所有其他可見物體重疊的平面；曲面以及超過 20,000 個三角形的非常精細的網格會被略過。{{ui:workspace.flushFacesCalm}} 使用同樣細微的深度偏移，讓孔洞、所選物體與未選物體的共面表面在沒有任何標記的情況下保持穩定不閃爍。{{ui:workspace.flushFacesFlicker}} 關閉深度偏移，使共面表面閃爍（效果因顯示卡與瀏覽器而異）。適用於此瀏覽器中的所有設計。當兩個實體的面齊平時，點按該位置會選取較小的實體，那裡顯示的也是它（{{ui:workspace.flushFacesFlicker}}除外）。
 
 ### 外觀：光線與陰影
 
@@ -297,7 +298,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 在 {{ui:workspace.measurement}} 下，你可以設定 {{ui:workspace.units}}，也就是量測顯示所用的單位（{{ui:workspace.scale}}：公制為公釐、公分或公尺，英制為英吋或英尺）、數字顯示的小數位數（{{ui:workspace.accuracy}}）、移動與調整尺寸時吸附的 {{ui:workspace.snapGrid}}，以及 {{ui:workspace.customSnapGrids}} 下你自己的吸附步距。
 
-在設定的 {{ui:workspace.measurement}} 下設定 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 時，layerling 會將所有量測顯示為英吋——形狀上、屬性面板中、捲尺與標尺上都是如此。吸附網格接著會提供從 1/64 到 1 英吋的步距，平台的網格也會以英吋繪製（1/8 到 1 英吋，預設為 1/4 英吋），每滿一英吋就有一條較粗的線。在 {{ui:workspace.inchFormat}} 下，你可以選擇英吋要以像 Tinkercad 那樣的分數顯示（1 5/8，四捨五入到 1/64 英吋），或以小數顯示（1.625），小數位數則依 {{ui:workspace.accuracy}} 的設定。兩種寫法都能輸入，包括「1 5/8」。在公釐與英吋之間快速切換的方法，是屬性視窗底部 {{ui:inspector.snapGrid}} 旁的小開關 **mm | in**（當設計中包含積木或使用 **stud** 單位時，還會出現第三個按鈕 **stud**）：它會像設定一樣改變單位、平台網格與吸附步距，且只作用於目前這個設計。
+在設定的 {{ui:workspace.measurement}} 下設定 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 時，layerling 會將所有量測顯示為英吋——形狀上、屬性面板中、捲尺與標尺上都是如此。吸附網格接著會提供從 1/64 到 1 英吋的步距，平台的網格也會以英吋繪製（1/8 到 1 英吋，預設為 1/4 英吋），每滿一英吋就有一條較粗的線。在 {{ui:workspace.inchFormat}} 下，你可以選擇英吋要以像 Tinkercad 那樣的分數顯示（1 5/8，四捨五入到 1/64 英吋），或以小數顯示（1.625），小數位數則依 {{ui:workspace.accuracy}} 的設定。兩種寫法都能輸入，包括「1 5/8」。在公釐與英吋之間快速切換的方法，是屬性視窗底部 {{ui:inspector.snapGrid}} 旁的小開關 **mm | in**（當設計中包含積木或使用 **stud** 單位時，還會出現第三個按鈕 {{icon:BrickUnitIcon}}）：它會像設定一樣改變單位、平台網格與吸附步距，且只作用於目前這個設計。
 
 在 {{ui:workspace.customSnapGrids}} 下可以新增自己的吸附步距：一個名稱與一個以公釐為單位的大小，例如「Pin pitch 2.54 mm」代表 DIP 晶片、排針與洞洞板孔的間距，或用 19.05 mm 的「MX Key Unit」代表鍵盤按鍵的間距。吸附步距選單接著會提供該尺寸的整份、一半與四分之一（1 ×、½ × 與 ¼ ×），因此形狀可以按一個間距、半個間距或四分之一個間距移動。如果你只想要該尺寸本身，取消勾選旁邊的 {{ui:workspace.customSnapGridParts}}；選單就只會有這一個步距。自訂步距會隨設計儲存，也會跟著 {{ui:workspace.makeDefault}} 一起儲存。選單會在標準步距之後依清單順序列出它們：拖曳前方的把手來移動某個步距，用把手旁的箭頭上下移動，或用 {{ui:workspace.customSnapGridSort}} 一次依從小到大排列。
 

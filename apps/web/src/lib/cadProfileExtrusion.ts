@@ -1026,7 +1026,16 @@ function widenedTextRegions(shape: WorkplaneShape, components: Array<{ outer: Po
  * curves themselves are exact. Null for bevelled or deformed text (those stay on
  * the mesh path) or when the font cannot be read.
  */
-export function textGlyphProfiles(shape: WorkplaneShape) {
+export function textGlyphProfiles(shape: WorkplaneShape, options?: { /** The letters before a name tag's pocket, back text and cable channel, for a caller that cuts them itself (stepExport). */ uncut?: boolean }): ReturnType<typeof glyphProfilesOf> {
+  if (options?.uncut && (shape.textFlush?.pocket || shape.textBack)) {
+    // Where a pocket or back text is, the display leaves the letter edge off (textFill), so the letters are plain here too.
+    const { textFlush: _flush, textBack: _back, textBackFill: _fill, textEdge: _edge, ...plain } = shape;
+    return glyphProfilesOf(plain, options);
+  }
+  return glyphProfilesOf(shape, options);
+}
+
+function glyphProfilesOf(shape: WorkplaneShape, options?: { uncut?: boolean }) {
   // Taper, twist and lean reshape the display mesh the outlines are matched
   // to; such a text, like a baked or already treated one, keeps its mesh.
   if (shape.kind !== "text" || shape.importedMesh || shape.cadBrep || shapeHasShapeDeform(shape)) return null;
@@ -1038,6 +1047,8 @@ export function textGlyphProfiles(shape: WorkplaneShape) {
   if (shape.textFlush?.pocket) return null;
   // Text on a tag's back, sunk into its underside or filling it, is the display mesh's alone too.
   if (shape.textBack) return null;
+  // A cable channel along a tag's underside (Discussion #2887) is cut into the display mesh only, too.
+  if (shape.textCable && !shape.textCurved && !shape.textVertical && !options?.uncut) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
@@ -1127,7 +1138,8 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
     ? ellipseLoop(radius, radius)
     : polygonLoop(bentTubeProfilePoints(kind, radius, settings.quality).map(([a, b]) => ({ x: b, z: a }))));
   // The rectangle is not regular: its corners as the display draws them.
-  const loops = [settings.profile === "rectangle"
+  // The rectangle is not regular, and the U channel and its lid are outlines of their own: their corners as the display draws them.
+  const loops = [settings.profile === "rectangle" || settings.profile === "uChannel"
     ? polygonLoop(bentTubeOuterProfilePoints(settings).map(([a, b]) => ({ x: b, z: a })))
     : section(settings.profile, radii.outer)];
   if (settings.innerProfile !== "none" && radii.inner !== null) loops.push(section(settings.innerProfile, radii.inner));

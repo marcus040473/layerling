@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { arrowMeasures, arrowOutlinePoints, arrowStylePatch, createArrowGeometry, maxArrowHeadWidth } from "@/lib/arrowShape";
+import { arrowMeasures, arrowOutlinePoints, arrowStylePatch, createArrowGeometry, maxArrowHead, maxArrowHeadWidth } from "@/lib/arrowShape";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { guideSectionForShape } from "@/lib/guideLinks";
+import { mcpArrowStyleChange } from "@/lib/mcpShapeSettings";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** The arrow (Discussion #2961): its outline fills its box, stays one closed simple piece at any setting. */
@@ -91,5 +93,46 @@ describe("the arrow (Discussion #2961)", () => {
     const back = { ...curved, ...arrowStylePatch(curved, "straight") };
     expect(back.width).toBe(40);
     expect(back.depth).toBe(arrowMeasures(curved).headWidth);
+  });
+
+  it("starts a curved arrow as a circle from whatever single size is asked for", () => {
+    const start = (fields: Record<string, unknown>) => {
+      const shape = makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }, { arrowStyle: "curved", ...fields });
+      return [shape.width, shape.depth];
+    };
+    expect(start({})).toEqual([40, 40]);
+    expect(start({ width: 50 })).toEqual([50, 50]);
+    expect(start({ depth: 30 })).toEqual([30, 30]);
+    expect(start({ width: 50, depth: 30 })).toEqual([50, 30]);
+  });
+
+  it("moves the box along when update_object changes the style, and keeps what the request names", () => {
+    const straight = arrow();
+    expect(mcpArrowStyleChange(straight, { arrowStyle: "curved" })).toMatchObject({ width: 40, depth: 40 });
+    expect(mcpArrowStyleChange(straight, { arrowStyle: "curved", width: 6 })).toMatchObject({ width: 6, depth: 6 });
+    expect(mcpArrowStyleChange(straight, { arrowStyle: "curved", arrowShaft: 2 }).arrowShaft).toBe(2);
+    const curved = arrow(arrowStylePatch(straight, "curved"));
+    expect(mcpArrowStyleChange(curved, { arrowStyle: "straight" }).depth).toBe(arrowMeasures(curved).headWidth);
+    expect(mcpArrowStyleChange(curved, { arrowStyle: "curved" })).toEqual({});
+    expect(mcpArrowStyleChange(curved, {})).toEqual({});
+  });
+
+  it("ends the head's slider where the head stops growing", () => {
+    for (const fields of [{ arrowDouble: true }, { arrowStyle: "curved" as const, width: 40, depth: 40, arrowDouble: true, arrowAngle: 40 }]) {
+      const shape = arrow(fields);
+      expect(arrowMeasures({ ...shape, arrowHead: 1000 }).head).toBeCloseTo(maxArrowHead(shape), 9);
+    }
+  });
+
+  it("comes back from its shape defaults in the size it was saved with, a circle and an oval", () => {
+    for (const arrowStyle of ["straight", "curved"] as const) {
+      for (const [width, depth] of [[40, 20], [40, 40], [40, 30], [40, 60], [60, 20], [60, 60], [60, 40]]) {
+        const saved = shapeDefaultsFromShape(arrow({ arrowStyle, width, depth })) ?? {};
+        const next = makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }, saved);
+        expect([next.arrowStyle, next.width, next.depth]).toEqual([arrowStyle, width, depth]);
+      }
+    }
+    // The circle every curved arrow starts as needs no size of its own.
+    expect(shapeDefaultsFromShape(arrow({ arrowStyle: "curved", width: 40, depth: 40 }))).toEqual({ arrowStyle: "curved" });
   });
 });

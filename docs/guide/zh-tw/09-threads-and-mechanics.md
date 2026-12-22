@@ -139,6 +139,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:bentTube.profileRectangle}} 截面是扁平的槽：{{ui:prop.height}} 和 {{ui:prop.width}} 分別設定。起點處寬度橫放，位於第一個彎的一側。內部可以是圓形、方形、六邊形、八邊形或實心。
 
+{{ui:bentTube.profileUChannel}}剖面是用於LED燈條、LED軟管或電線的開口槽（Discussion #2929）：{{ui:prop.height}}和{{ui:prop.width}}是外部尺寸，{{ui:prop.bentTubeWall}}是槽底與側壁的厚度，每個側壁外側有一條45°的凸稜。{{ui:prop.uChannelLid}}會在槽前放一個依列印方向倒放的蓋子：一塊板，兩側各有向下的裙邊，裙邊的45°卡鉤以印表機的間隙卡在凸稜下方。蓋子在每個彎曲與每次修改時都會跟著槽，兩者都可平放無支撐列印。所有剖面中，尺寸下方的一行都會顯示內部剩餘的尺寸。
+
 ## 放樣
 
 {{ui:shape.loft}} 把底部的一個輪廓接到頂部的另一個輪廓，就像 Fusion 的放樣：從一種直徑接到另一種直徑的軟管接頭、把方形風扇接到圓管上、向上逐漸變圓的支架。每一端你選擇 {{ui:prop.loftBottomOutline}} 與 {{ui:prop.loftTopOutline}}：{{ui:loft.round}}、帶 {{ui:prop.loftBottomCorner}} 的 {{ui:loft.rectangle}}，或帶角數的 {{ui:loft.polygon}}，再加上每一端的寬度、長度與高度。{{ui:prop.loftOffsetX}} 與 {{ui:prop.loftOffsetZ}} 把頂端向側面移動，做出傾斜過渡；底端留在原處。
@@ -296,6 +298,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:prop.skadisHookEveryRow}}: 背面每一排都用帶唇邊的掛鉤取代普通插銷，這樣又大又輕的盒子或杯子在每一排都能掛牢，底部不會翹起。掛上時所有唇邊會一起落到洞洞板後面。
 
+{{ui:prop.skadisHookMarks}} 讓你自己選擇背面的哪個槽放掛鉤、銷或什麼都不放，掛鉤板和盒子、杯子都可以。開啟後，網格從正面顯示每個位置，最上面一排在上方，依零件原來的樣子填好；點一下，掛鉤變成銷，銷變成空，空又變回掛鉤。掛鉤在板後有唇，承擔零件的重量；銷只是放在槽裡，讓零件不傾斜。寬度下面的一行隨後統計掛鉤、銷和空位的數量，如果一個掛鉤都沒有，面板會提醒你。把零件拉大後，新位置得到零件自己會放的東西；關閉後，零件又自己放置全部位置。
+
 {{ui:prop.skadisDividersAcross}} 和 {{ui:prop.skadisDividersAlong}} 把盒子分成格子，就像 {{ui:editor.tool.hollow}} 對挖空的盒子所做的那樣：盒底上每個方向最多 30 塊隔板，平均分布，橫向的從後到前，縱向的從一側到另一側。它們沿著圓角的前角和標籤夾的口袋走，下面一行顯示有多少格以及每格多大。{{ui:prop.skadisDividerThickness}} 不改時為 1.2 mm，{{ui:prop.skadisDividerHeight}} 不調低時到達盒緣。開啟 {{ui:prop.skadisDividerInsert}} 後，隔板變成一個可單獨取出的托盤，帶有薄底和薄壁，四周比內部小 0.25 mm：它放在盒子裡，{{ui:inspector.separateParts}} 會把它擺好以便列印。指扣缺口也會穿過托盤的壁。
 
 洞洞板上的槽為 5 × 15 mm，排成間距 20 mm 的欄，每隔一欄高出 20 mm，同一欄中的槽間距 40 mm，與常見的洞洞板相同，所以商店買的配套掛鉤和形狀庫裡的掛鉤都能掛上。寬度和高度就是洞洞板的尺寸；槽置中填滿整塊板，離邊緣至少 7.5 mm。{{ui:prop.skadisBoard}} 為 5 mm，與常見洞洞板相同。{{ui:prop.skadisScrewHoles}} 會在每個角上、欄中沒有槽的位置開一個用於 4 mm 螺絲的錐形沉頭孔，背後帶一個圓形墊柱，讓洞洞板離開牆面；{{ui:prop.skadisSpacer}} 預設為 8 mm：掛鉤會伸到洞洞板後面約 4 mm，那裡需要留出空間。{{ui:prop.skadisClearance}} 讓每側的槽加大這麼多，因為列印出來的孔會稍小一些。比印表機平台更大的洞洞板，可以用 {{ui:editor.tool.split}} 工具分割。列印洞洞板時正面朝下平放，墊柱朝上。
@@ -434,7 +438,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 對於 Anderson Powerpole（PP15、PP30 和 PP45），清單裡有{{ui:port.powerpole1}}到{{ui:port.powerpole4}}：外殼並排拼插，每極 7.9 mm，留出燕尾榫凸舌的位置，四周約有 0.25 mm 餘量——尺寸來自 Anderson 的圖紙。
 
-對於音訊與機殼前面板，清單中有{{ui:port.audioJack35}}和{{ui:port.rca}}：以螺帽固定的面板插座所需的直徑6.0 mm與9.93 mm圓孔（M6與3/8-32螺紋，依據Same Sky與Switchcraft的圖面）。{{ui:port.toslink}}為10 × 8.7 mm，用於牆後電路板上Toslink模組的前端（Toshiba TORX147），中心上方10 mm處有一個3.2 mm孔，供其M3自攻螺絲使用，並像D-Sub的孔一樣與它組成一組。{{ui:port.button12}}到{{ui:port.button22}}是廠商為面板按鈕給出的圓孔：12.2、16.2、19.2與22.3 mm。
+對於音訊與機殼前面板，清單中有{{ui:port.audioJack35}}和{{ui:port.rca}}：以螺帽固定的面板插座所需的直徑6.0 mm與9.93 mm圓孔（M6與3/8-32螺紋，依據Same Sky與Switchcraft的圖面）。{{ui:port.toslink}}為10 × 8.7 mm，用於牆後電路板上Toslink模組的前端（Toshiba TORX147），中心上方10 mm處有一個3.2 mm孔，供其M3自攻螺絲使用，並像D-Sub的孔一樣與它組成一組。{{ui:port.button12}}到{{ui:port.button22}}是廠商為面板按鈕給出的圓孔：12.2、16.2、19.2與22.3 mm。帶螺絲孔的群組（{{ui:port.toslink}} 或 {{ui:port.dsub9}}）被選取時會顯示開口的設定，因此可以在 {{ui:prop.portPreset}} 中更換插座：換成其他插座會移除螺絲孔，或帶來它自己的螺絲孔。
 
 它預設為挖空體，朝向前方。把 {{ui:prop.portDepth}} 設得比壁厚稍大，移到電路板上接頭所在的位置，再與外殼組合。用於側壁時，繞垂直軸旋轉 90°。
 

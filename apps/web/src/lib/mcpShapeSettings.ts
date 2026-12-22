@@ -1,3 +1,4 @@
+import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { isThreadProfile } from "@/lib/threadProfiles";
@@ -70,7 +71,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionsX", "gridfinityDividerPositionsZ", "gridfinityCompartmentLabels", "gridfinityCompartmentSplits", "gridfinityOpenings", "gridfinityOpeningCorner", "gridfinityOpeningCornerSize", "gridfinityOutline",
   "knurlPattern", "knurlCount", "knurlDepth", "knurlAngle", "knurlChamfer",
   "dovetailNeckWidth", "dovetailClearance",
-  "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisBoardPattern", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisRailSlot", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisSnapLock",
+  "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisBoardPattern", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow", "skadisHookMarks", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisRailSlot", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisSnapLock",
   "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments", "loftSections", "loftThrough", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio", "torusAngle", "torusRingAngle", "cylinderAngle", "boxFrame", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerOwn", "boxFrameInnerRadius", "boxFrameInnerEach", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "torusHollow", "torusWall",
   "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "cornerRelief", "flareBottom", "flareTop", "flareChamfer", "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "portProfile", "portClearance",
   "cornerFillet", "polygonFlat", "polygonRoof", "topBottomFillet", "bottomFillet", "roundedBoxQuality",
@@ -1007,6 +1008,9 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
     if (key in patch || target[key] !== undefined) Object.assign(out, { [key]: undefined });
   };
   if (part !== prevPart) {
+    // Hand-placed hooks belong to the part's size and rows, which a new part starts afresh, as the inspector does;
+    // marks asked for in the same call are kept.
+    if (params.skadisHookMarks === undefined) clearIfPresent("skadisHookMarks");
     if (part !== "board") SKADIS_BOARD_SWITCH_KEYS.forEach(clearIfPresent);
     if (part !== "rail") clearIfPresent("skadisRailSlot");
     if (part !== "tClipSeat") {
@@ -1073,4 +1077,18 @@ export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<W
     fitted.keyholeLip = lip;
   }
   return fitted;
+}
+
+/**
+ * A change between straight and curved arrow through update_object: the box follows as in the properties (a curved
+ * arrow starts as a circle), and what the request itself names wins.
+ */
+export function mcpArrowStyleChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (patch.arrowStyle === undefined) return {};
+  const given = patch.width ?? patch.depth;
+  const change = arrowStylePatch(given === undefined ? target : { ...target, width: given }, patch.arrowStyle);
+  if (change.arrowStyle === undefined) return {};
+  // One size given for a curved arrow is its diameter.
+  if (patch.arrowStyle === "curved" && given !== undefined) return { ...change, width: given, depth: given, ...patch };
+  return { ...change, ...patch };
 }

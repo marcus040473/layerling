@@ -1,5 +1,45 @@
 [
   {
+    "topic": {
+      "en": "Text",
+      "de": "Text",
+      "da": "Tekst"
+    },
+    "title": {
+      "en": "Cable channel on the name tag",
+      "de": "Kabelkanal am Namensschild",
+      "da": "Kabelkanal på navneskiltet"
+    },
+    "body": {
+      "en": "The name tag card has a new switch, Cable channel: a channel along the underside, so the tag can be pressed onto a USB or network cable and stays on it as a label. You set the cable's diameter and how firmly it grips; it prints without supports.",
+      "de": "Die Karte des Namensschilds hat einen neuen Schalter Kabelkanal: ein Kanal an der Unterseite, damit das Schild auf ein USB- oder Netzwerkkabel gedrückt werden kann und als Markierung daran hält. Du stellst den Kabeldurchmesser und den Halt ein; es druckt ohne Stützen.",
+      "da": "Navneskiltets kort har en ny kontakt, Kabelkanal: en kanal på undersiden, så skiltet kan trykkes på et USB- eller netværkskabel og bliver siddende som mærkat. Du indstiller kablets diameter, og hvor fast det holder; det printes uden støtte."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "topic": {
+      "en": "Files",
+      "de": "Dateien",
+      "da": "Filer"
+    },
+    "title": {
+      "en": "Drop files onto the start page",
+      "de": "Dateien auf die Startseite ziehen",
+      "da": "Træk filer over på startsiden"
+    },
+    "body": {
+      "en": "Drag a file from your file manager onto the start page and it opens, as with the button to open or import: a design is opened, STL, STEP, 3MF, SVG and the other formats are imported into a new design.",
+      "de": "Zieh eine Datei aus dem Dateimanager auf die Startseite, und sie öffnet sich wie über den Knopf zum Öffnen oder Importieren: Ein Entwurf wird geöffnet, STL, STEP, 3MF, SVG und die anderen Formate werden in einen neuen Entwurf importiert.",
+      "da": "Træk en fil fra filhåndteringen over på startsiden, så åbnes den som med knappen til at åbne eller importere: Et design åbnes, og STL, STEP, 3MF, SVG og de andre formater importeres i et nyt design."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
     "title": {
       "en": "Port openings for audio and push buttons",
       "de": "Aussparungen für Audio und Drucktaster",
@@ -46,6 +86,26 @@
       "da": "Visning"
     },
     "title": {
+      "en": "Section view: a steady View cut, and keys to move it",
+      "de": "Schnittansicht: ruhiger Blick-Schnitt und Tasten zum Verschieben",
+      "da": "Snitvisning: et roligt udsnit fra blikket og taster til at flytte det"
+    },
+    "body": {
+      "en": "With the cut facing the screen, turning the view no longer makes the cut drift away or the slider knob move by itself.\n\nNew: Move with the camera keeps the cut in front of the camera, so zooming in cuts deeper. The keys [ and ] move any cut by 1 mm (Shift: 10 mm), and so does Alt with the mouse wheel.",
+      "de": "Steht der Schnitt zum Bildschirm, wandert er beim Drehen der Ansicht nicht mehr weg, und der Reglerknopf bewegt sich nicht mehr von selbst.\n\nNeu: Mit der Kamera bewegen hält den Schnitt vor der Kamera, Heranzoomen schneidet also tiefer. Die Tasten [ und ] verschieben jeden Schnitt um 1 mm (mit Umschalt oder { und } 10 mm), ebenso Alt mit dem Mausrad.",
+      "da": "Når snittet vender mod skærmen, glider det ikke længere væk, mens du drejer visningen, og skyderens knop flytter sig ikke af sig selv.\n\nNyt: Flyt med kameraet bliver snittet foran kameraet, så når du zoomer ind, skærer det dybere. Tasterne [ og ] flytter ethvert snit 1 mm (med Shift 10 mm), og det samme gør Alt med musehjulet."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
       "en": "A thinner workplane seen from below",
       "de": "Arbeitsebene von unten durchsichtiger",
       "da": "Et tyndere arbejdsplan set nedefra"
@@ -57,6 +117,88 @@
     },
     "guide": {
       "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Turntable: the current plate, and your view comes back",
+      "de": "Drehteller: die aktuelle Platte, und deine Ansicht kommt zurück",
+      "da": "Drejeskive: den aktuelle plade, og din visning kommer tilbage"
+    },
+    "body": {
+      "en": "With several build plates, the turntable in the presentation now turns round the parts of the current plate instead of the middle of all of them. Leaving the presentation brings back the view and zoom you had before.",
+      "de": "Bei mehreren Druckplatten dreht der Drehteller in der Präsentation jetzt um die Teile der aktuellen Platte statt um die Mitte von allem. Verlässt du die Präsentation, hast du wieder die Ansicht und den Zoom von vorher.",
+      "da": "Med flere byggeplader drejer drejeskiven i præsentationen nu om delene på den aktuelle plade i stedet for midten af det hele. Når du forlader præsentationen, får du visningen og zoomen fra før tilbage."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "New tool: Adapter between two bodies",
+      "de": "Neues Werkzeug: Adapter zwischen zwei Körpern",
+      "da": "Nyt værktøj: Adapter mellem to legemer"
+    },
+    "body": {
+      "en": "Select two bodies with room between them and choose Adapter, next to Hull. A new body runs from the outline of the one end to the outline of the other: a round port onto a square duct, a gear onto a shaft, or an elbow round a corner. You see it before you make it, filled or with a passage, straight or smooth.\n\nHollow now also works on many bodies it had to refuse before, such as an adapter or a hull round a gear.",
+      "de": "Wähle zwei Körper mit Abstand dazwischen aus und klicke auf Adapter, neben der Hülle. Ein neuer Körper läuft vom Umriss des einen Endes zum Umriss des anderen: ein runder Anschluss auf einen eckigen Kanal, ein Zahnrad auf eine Welle oder ein Bogen um die Ecke. Du siehst ihn, bevor du ihn erstellst, gefüllt oder mit Durchgang, gerade oder geschwungen.\n\nAushöhlen klappt jetzt auch bei vielen Körpern, die es bisher ablehnen musste, etwa bei einem Adapter oder einer Hülle um ein Zahnrad.",
+      "da": "Vælg to legemer med plads imellem, og vælg Adapter ved siden af Hylster. Et nyt legeme går fra omridset af den ene ende til omridset af den anden: en rund studs til en firkantet kanal, et tandhjul til en aksel eller en bøjning om et hjørne. Du ser det, før du laver det, massivt eller med gennemgang, lige eller blødt.\n\nVærktøjet Hul virker nu også på mange legemer, som den før måtte afvise, for eksempel en adapter eller et hylster om et tandhjul."
+    },
+    "guide": [
+      {
+        "section": "intersection"
+      },
+      {
+        "section": "hollowing"
+      }
+    ]
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Nordic Hook, Box and Cup: place the hooks yourself",
+      "de": "Nordic Hook, Box und Cup: Haken selbst setzen",
+      "da": "Nordic Hook, Box og Cup: placér krogene selv"
+    },
+    "body": {
+      "en": "Switch on Place hooks yourself and a small grid shows every slot on the back. A click changes it from hook to peg to nothing, so a large plate can have a hook in every row, or leave out the places you do not need.",
+      "de": "Schalte „Haken selbst setzen“ ein, und ein kleines Raster zeigt jeden Schlitz auf der Rückseite. Ein Klick wechselt zwischen Haken, Stift und nichts. So bekommt eine große Platte in jeder Reihe einen Haken, oder du lässt Plätze frei, die du nicht brauchst.",
+      "da": "Slå „Placér kroge selv“ til, og et lille gitter viser hver slids på bagsiden. Et klik skifter mellem krog, tap og ingenting, så en stor plade kan få en krog i hver række, eller du kan udelade de pladser, du ikke har brug for."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Head: a wide neck stands straight",
+      "de": "Kopf: Ein breiter Hals steht gerade",
+      "da": "Hoved: en bred hals står lige"
+    },
+    "body": {
+      "en": "With the straight neck, a neck as wide as the jaw or wider no longer pinches inwards below the cheek.",
+      "de": "Mit dem geraden Hals zieht sich ein Hals, der so breit wie der Kiefer oder breiter ist, unter der Wange nicht mehr nach innen.",
+      "da": "Med den lige hals snævrer en hals, der er lige så bred som kæben eller bredere, ikke længere ind under kinden."
     }
   },
   {
@@ -77,6 +219,126 @@
     },
     "guide": {
       "section": "arrow"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Bent tube as a U channel with a lid",
+      "de": "Gebogenes Rohr als U-Kanal mit Deckel",
+      "da": "Bøjet rør som U-kanal med låg"
+    },
+    "body": {
+      "en": "The bent tube has a new profile, an open U channel for LED strips or cables, through every bend. A switch lays a snap-on lid beside it that follows the channel; both print lying flat without supports. The panel now also shows the size left inside, for every profile.",
+      "de": "Das gebogene Rohr hat ein neues Profil: einen offenen U-Kanal für LED-Streifen oder Kabel, durch jede Biegung. Ein Schalter legt einen Aufschnappdeckel daneben, der dem Kanal folgt; beide drucken liegend ohne Stützen. Das Eigenschaftenfenster zeigt jetzt außerdem bei jedem Profil das Innenmaß.",
+      "da": "Det bøjede rør har fået en ny profil: en åben U-kanal til LED-strips eller kabler, gennem alle bøjninger. En kontakt lægger et kliklåg ved siden af, som følger kanalen; begge printes liggende uden støtte. Panelet viser nu også det indvendige mål for alle profiler."
+    },
+    "guide": {
+      "section": "bentTubes"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Wrap several shapes around a cylinder together",
+      "de": "Mehrere Formen gemeinsam um einen Zylinder wickeln",
+      "da": "Vikl flere former rundt om en cylinder på én gang"
+    },
+    "body": {
+      "en": "Select several shapes and wrap them around one cylinder in one step. Each keeps its colour and its place, such as the colour layers of a lithophane. Very fine meshes wrap much faster too: one test layer took over four minutes and now takes about three seconds.",
+      "de": "Wähle mehrere Formen aus und wickle sie in einem Schritt um einen Zylinder. Jede behält ihre Farbe und ihren Platz, etwa die Farbschichten einer Lithophanie. Auch sehr feine Netze sind viel schneller gewickelt: Eine Testschicht brauchte über vier Minuten, jetzt sind es etwa drei Sekunden.",
+      "da": "Markér flere former, og vikl dem rundt om en cylinder i ét trin. Hver form beholder sin farve og sin plads, for eksempel farvelagene i en litofani. Meget fine net vikles også meget hurtigere: et testlag tog over fire minutter og tager nu cirka tre sekunder."
+    },
+    "guide": {
+      "section": "wrapCylinder"
+    }
+  },
+  {
+    "topic": {
+      "en": "Workspace",
+      "de": "Arbeitsbereich",
+      "da": "Arbejdsområde"
+    },
+    "title": {
+      "en": "A small brick for the building brick unit",
+      "de": "Ein kleiner Baustein für das Bausteinmaß",
+      "da": "En lille klods til byggeklodsernes enhed"
+    },
+    "body": {
+      "en": "With building bricks in the design, the unit switch beside the snap grid shows a small brick instead of the word stud. It measures everything in studs, 1 stud being 8 mm. The step Brick in the snap grid list carries the same picture.",
+      "de": "Sind Bausteine im Entwurf, zeigt der Einheitenschalter neben dem Raster jetzt einen kleinen Baustein statt des Wortes stud. Damit misst du alles in Noppen, 1 Noppe sind 8 mm. Die Stufe Baustein in der Rasterliste trägt dasselbe Bild.",
+      "da": "Er der byggeklodser i designet, viser enhedskontakten ved siden af fanggitteret nu en lille klods i stedet for ordet stud. Så måles alt i knopper, og 1 knop er 8 mm. Trinnet Klods i listen har det samme billede."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "topic": {
+      "en": "Arrange",
+      "de": "Anordnen",
+      "da": "Arranger"
+    },
+    "title": {
+      "en": "Pattern: set the gap between the pieces",
+      "de": "Muster: die Lücke zwischen den Teilen einstellen",
+      "da": "Mønster: indstil mellemrummet mellem delene"
+    },
+    "body": {
+      "en": "A new box in the Pattern window, Spacing is the gap between the pieces: with it, the numbers of a row or grid are the free room between neighbours, so 40 means 40 mm of air whatever the size of the part. It works for the layers of a grid or circle too.",
+      "de": "Ein neuer Haken im Muster-Fenster, Abstand ist die Lücke zwischen den Teilen: Damit sind die Zahlen von Reihe und Raster der freie Raum zwischen Nachbarn, 40 heißt also 40 mm Luft, egal wie groß das Teil ist. Das gilt auch für die Lagen von Raster und Kreis.",
+      "da": "Et nyt felt i mønstervinduet, Afstand er mellemrummet mellem delene: så er tallene for række og gitter den frie plads mellem naboerne, så 40 betyder 40 mm luft uanset delens størrelse. Det gælder også lagene i gitter og cirkel."
+    },
+    "guide": {
+      "chapter": "select"
+    }
+  },
+  {
+    "topic": {
+      "en": "Sketch",
+      "de": "Skizze",
+      "da": "Skitse"
+    },
+    "title": {
+      "en": "The mouse wheel zooms again while you draw",
+      "de": "Das Mausrad zoomt beim Zeichnen wieder",
+      "da": "Musehjulet zoomer igen, mens du tegner"
+    },
+    "body": {
+      "en": "Between two points of a line, or while measuring in a sketch, the wheel zooms again. Hold Z while you turn it to make the line a little longer or shorter. While you drag something it stays as it was: the wheel gives the fine step, and Z zooms.",
+      "de": "Zwischen zwei Punkten einer Linie und beim Messen in der Skizze zoomt das Rad wieder. Halte beim Drehen Z gedrückt, um die Linie ein wenig länger oder kürzer zu machen. Beim Ziehen bleibt es, wie es war: Das Rad macht den feinen Schritt, und mit Z zoomst du.",
+      "da": "Mellem to punkter på en linje, og når du måler i en skitse, zoomer hjulet igen. Hold Z nede, mens du drejer, for at gøre linjen lidt længere eller kortere. Når du trækker i noget, er det som før: Hjulet giver det fine trin, og Z zoomer."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
+      "en": "Languages",
+      "de": "Sprachen",
+      "da": "Sprog"
+    },
+    "title": {
+      "en": "layerling speaks Ukrainian",
+      "de": "layerling spricht Ukrainisch",
+      "da": "layerling taler ukrainsk"
+    },
+    "body": {
+      "en": "Українська is in the language menu: the whole interface, the user guide and the support page. No native speaker has read it yet, so tell us if a word sounds wrong.",
+      "de": "Українська steht im Sprachmenü: die ganze Oberfläche, die Anleitung und die Spendenseite. Noch hat niemand mit Ukrainisch als Muttersprache sie gelesen; sag uns, wenn ein Wort schief klingt.",
+      "da": "Українська står i sprogmenuen: hele brugerfladen, vejledningen og støttesiden. Ingen med ukrainsk som modersmål har læst den endnu, så sig til, hvis et ord lyder forkert."
+    },
+    "guide": {
+      "chapter": "start"
     }
   }
 ]

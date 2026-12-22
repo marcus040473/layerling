@@ -1,4 +1,6 @@
 "use client";
+import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable } from "@/lib/tagCable";
+import type { TagCable } from "@/types/layerling";
 import { normalizeBoreRotation } from "@/lib/shaftBore";
 import { previewShapeColor } from "@/lib/colorPreviewEvents";
 import { isLetterPressed, pressedKey } from "@/lib/keyPressed";
@@ -117,6 +119,7 @@ import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
+import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withoutShapesAndTheirLids, withUChannelLidFollowing, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
@@ -197,7 +200,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShel
 import { loftShellCavity } from "@/lib/loftShellCavity";
 import { CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_OUTWARD_WALL, SHELL_SIDES, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
-import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayRings, arrayWithFit, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
+import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
@@ -303,7 +306,7 @@ import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
-import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
+import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
 import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
@@ -328,7 +331,7 @@ import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudge
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpArrowStyleChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -369,7 +372,7 @@ import { setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
-import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
+import { joinWrapBounds, meshWrapBounds, wrapMeshAroundCylinder, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -2386,6 +2389,12 @@ function arrayFitBodyFor(pieces: WorkplaneShape[], shapes: WorkplaneShape[]) {
   return best?.shape ?? null;
 }
 
+/** How large the selection is, as a gap between its copies counts it (#2974). */
+function arrayPieceSize(sources: WorkplaneShape[]) {
+  const box = boundsForShapes(sources);
+  return { x: box.maxX - box.minX, y: box.maxZ - box.minZ, z: box.maxY - box.minY };
+}
+
 /** The pattern's settings with a fit to a body worked out into spacings; the body gone, they stay as they are. */
 function arraySettingsResolved(settings: ArraySettings, sources: WorkplaneShape[], shapes: WorkplaneShape[]): ArraySettings {
   const body = settings.fit ? shapes.find((shape) => shape.id === settings.fit?.bodyId) : undefined;
@@ -2397,7 +2406,8 @@ function arraySettingsResolved(settings: ArraySettings, sources: WorkplaneShape[
  * The copies of a pattern: every selected shape, once per extra piece, moved
  * along the row, over the grid or turned around the circle centre. The originals stay put.
  */
-function arrayCopies(sources: WorkplaneShape[], settings: ArraySettings): WorkplaneShape[] {
+function arrayCopies(sources: WorkplaneShape[], asked: ArraySettings): WorkplaneShape[] {
+  const settings = arrayWithGap(asked, arrayPieceSize(sources));
   if (settings.mode === "grid") {
     // Each repeat copied as one set, so a lid, insert or rib repeated with its body is that copy's (Antigravity round 29).
     // Layers one above the other (#2740): the whole grid again, lifted; the first layer is the plain grid.
@@ -2703,7 +2713,7 @@ function spreadStatus(selection: WorkplaneShape[], anchorId: string | null, axis
   };
 }
 
-function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null): AlignHandleStatus[] {
+function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection): AlignHandleStatus[] {
   if (selection.length < 2) {
     return [];
   }
@@ -2729,7 +2739,7 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
         return bounds ? Math.abs(alignCoordinate(bounds, axis, target, naturalById.get(shape.id) ?? null, axes) - targetValue) > ALIGN_EPSILON : false;
       });
       const label = alignmentLabel(axis, target);
-      const size = sizeAlignmentState(selection, anchorId, axis, target, axes);
+      const size = sizeAlignmentState(selection, anchorId, axis, target, axes, scene);
       const middle = target !== "center" ? middleOnSideAlignmentState(selection, anchorId, axis, target, axes) : null;
       return {
         axis,
@@ -2839,10 +2849,9 @@ function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices:
  * cylinder puts it right on that cylinder's wall, like curved text.
  * The wall sits where the body lay, so nothing jumps across the plate.
  */
-function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false, standing = false): WorkplaneShape | CylinderWrapError {
-  const mesh = meshForShape(shape);
+function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false, standing = false, mesh = meshForShape(shape), frame?: CylinderWrapBounds): WorkplaneShape | CylinderWrapError {
   const runtime = loadedManifoldRuntime();
-  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing }, runtime ? solidWrapBender(runtime) : undefined);
+  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing, frame }, runtime ? solidWrapBender(runtime) : undefined);
   if ("error" in result) return result.error;
   // Once around (Discussion #2383), the diameter comes from the body's length.
   const diameter = result.diameter;
@@ -2882,6 +2891,33 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
   }));
 }
 
+/**
+ * Several bodies wrapped together (Discussion #2976): around one axis and on one wall, given by the box around all of
+ * them, so the colour layers of a lithophane stay stacked and the letters of a sign stay in line. Each stays a body of
+ * its own, with its colour. One that cannot be wrapped and nothing is.
+ */
+function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiameter: number, inward: boolean, fullCircle = false, standing = false): WorkplaneShape[] | CylinderWrapError {
+  if (shapes.length === 1) {
+    const wrapped = cylinderWrappedShape(shapes[0], requestedDiameter, inward, fullCircle, standing);
+    return typeof wrapped === "string" ? wrapped : [wrapped];
+  }
+  const meshes = shapes.map((shape) => meshForShape(shape));
+  const boxes = meshes.map((mesh) => meshWrapBounds(mesh));
+  if (boxes.some((box) => !box)) return "empty";
+  const frame = joinWrapBounds(boxes as CylinderWrapBounds[]);
+  if (!frame) return "empty";
+  const wrapped: WorkplaneShape[] = [];
+  for (const [index, shape] of shapes.entries()) {
+    const result = cylinderWrappedShape(shape, requestedDiameter, inward, fullCircle, standing, meshes[index], frame);
+    if (typeof result === "string") return result;
+    wrapped.push(result);
+  }
+  return wrapped;
+}
+
+/** From this many triangles on, wrapping takes long enough to say so first. */
+const WRAP_NOTICE_TRIANGLES = 20_000;
+
 function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
   // A shape that is wrapped already is a mesh of the wrapped thing: wrapping that again gave nonsense (#329).
   return Boolean(shape && !bodyLocked(shape) && !shape.cylinderWrap && shape.groupOperation !== "bundle" && !isNonSolidShape(shape));
@@ -2901,8 +2937,9 @@ function prepareNewShape(asset: ShapeAsset, shape: WorkplaneShape): WorkplaneSha
  * meshes, text and sketches, so a round roof from the library could not be bent onto a tower's wall from the panel,
  * though the MCP bridge wrapped any body.
  */
-function offersCylinderWrap(shape: WorkplaneShape | null | undefined) {
-  return canWrapAroundCylinder(shape);
+function offersCylinderWrap(selected: readonly WorkplaneShape[]) {
+  // With several selected (Discussion #2976) one that can be wrapped is enough: the button then names the one in the way.
+  return selected.some((shape) => canWrapAroundCylinder(shape));
 }
 
 /** Rows of the menu at the pointer that are ribbon tools of the same id: they follow the ribbon in the simple mode and the profile. */
@@ -3725,6 +3762,20 @@ async function withOpenWall(outer: WorkplaneShape, hollowed: WorkplaneShape, ope
   if (!meshed) throw new Error(t("shell.openWallFailed"));
   // Its look, folder, links and pivot go with it, as with the offset made as a mesh (Antigravity round 33).
   return carryPreservedShapeMetadata(hollowed, canonicalizeShape(carryShapePivot(hollowed, meshed)));
+}
+
+/** A name tag's cable channel as layer_text takes it (Discussion #2887): diameter and grip in mm, with the printer's play. */
+function mcpTagCable(value: unknown, current: TagCable | undefined): TagCable {
+  if (!value || typeof value !== "object") throw new Error("cable must be { diameter, grip } in mm, or null to remove it");
+  const raw = value as { diameter?: unknown; grip?: unknown };
+  const diameter = raw.diameter ?? current?.diameter ?? DEFAULT_TAG_CABLE_DIAMETER;
+  const grip = raw.grip ?? current?.grip ?? DEFAULT_TAG_CABLE_GRIP;
+  if (typeof diameter !== "number" || !Number.isFinite(diameter) || diameter < MIN_TAG_CABLE_DIAMETER || diameter > MAX_TAG_CABLE_DIAMETER) throw new Error(`cable.diameter must be ${MIN_TAG_CABLE_DIAMETER} to ${MAX_TAG_CABLE_DIAMETER} mm`);
+  const play = current?.play ?? getPrinterPlay() ?? 0.2;
+  const least = minTagCableGrip(diameter, play);
+  // A grip left out comes up to the least this cable takes; a given one too small is refused.
+  if (typeof grip !== "number" || !Number.isFinite(grip) || (raw.grip !== undefined && grip < least) || grip > maxTagCableGrip(diameter)) throw new Error(`cable.grip must be ${least} to ${maxTagCableGrip(diameter)} mm for this diameter`);
+  return normalizeTagCable({ diameter, grip, play })!;
 }
 
 export function LayerlingEditor({
@@ -4573,7 +4624,8 @@ export function LayerlingEditor({
   }, [viewMode.mode]);
   useEffect(() => {
     if (!turntable) return;
-    window.layerlingTurntable?.(true);
+    // With several build plates the turn goes round the current one's parts, not all of them (#2974).
+    window.layerlingTurntable?.(true, buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
     return () => {
       window.layerlingTurntable?.(false);
     };
@@ -5774,7 +5826,7 @@ export function LayerlingEditor({
     },
     [effectiveAlignAnchorId, selectedShapes, workspaceSettings],
   );
-  const alignHandleStatuses = useMemo(() => (alignMode ? alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId]);
+  const alignHandleStatuses = useMemo(() => (alignMode ? alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes, shapes) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, shapes]);
   // Align by size (#998) stretches no part past the largest size the settings allow, as scaling by percent.
   const alignSizeLimit = useCallback((shape: WorkplaneShape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000), []);
   // The box the handles stand on along those axes, of the anchor or of the whole selection, from the shapes as they are (no preview).
@@ -6670,7 +6722,18 @@ export function LayerlingEditor({
     return result.changed;
   }, [pruneOpenGroupHistory, setOpenGroupHistoryFor]);
 
+  /** The shapes as a drag found them, from its end until its step is written: the U channels' lids follow then (#2929). */
+  const lidFollowStartRef = useRef<WorkplaneShape[] | null>(null);
   const finalizeInteractionHistory = useCallback(() => {
+    const lidStart = lidFollowStartRef.current;
+    lidFollowStartRef.current = null;
+    if (lidStart && interactionHistoryChangedRef.current) {
+      const followed = withUChannelLidsFollowing(lidStart, shapesRef.current);
+      if (followed !== shapesRef.current) {
+        shapesRef.current = followed;
+        setShapes(followed);
+      }
+    }
     const startFingerprint = interactionHistoryStartRef.current;
     const hadChanges = interactionHistoryChangedRef.current;
     interactionHistoryStartRef.current = "";
@@ -6752,6 +6815,7 @@ export function LayerlingEditor({
       projectInteractionActiveRef.current = false;
       // Only Esc during the interaction reads where it began: kept past its end, the scene of then held every mesh
       // since replaced (a simplified mesh, the texture before) and the history relief or a deleted step freed nothing.
+      lidFollowStartRef.current = interactionStartShapesRef.current?.some((shape) => shape.bentTubeLid) ? interactionStartShapesRef.current : null;
       interactionStartShapesRef.current = null;
       setProjectInteractionActive((current) => (current ? false : current));
       if (interactionHistoryTimerRef.current !== null) {
@@ -6868,9 +6932,12 @@ export function LayerlingEditor({
   }, []);
 
   const commitShapes = useCallback(
-    (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
+    (asked: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
+      // Whatever changed a U channel, its lid follows in the same step (Discussion #2929).
+      const next = withUChannelLidsFollowing(lidFollowStartRef.current ?? shapesRef.current, asked);
       const canonicalNext = checkShapeCommitAllowed(next);
       if (!canonicalNext) return false;
+      lidFollowStartRef.current = null;
       dropPendingInteractionHistory();
       flushPendingNoteCommitRef.current();
       const requestedSelection = Array.isArray(nextSelection) ? nextSelection : nextSelection ? [nextSelection] : [];
@@ -9524,7 +9591,7 @@ export function LayerlingEditor({
       }
       const applyPatch = (current: WorkplaneShape[]) => {
         let changed = false;
-        const next = current.map((shape) => {
+        let next = current.map((shape) => {
           if (shape.id !== id) {
             return shape;
           }
@@ -9536,6 +9603,8 @@ export function LayerlingEditor({
           changed = true;
           return canonical;
         });
+        // A U channel's lid follows the channel's settings (Discussion #2929), in the same step.
+        if (changed) next = withUChannelLidFollowing(next, id);
         return { changed, next };
       };
 
@@ -9686,10 +9755,11 @@ export function LayerlingEditor({
     }
     if (refuseBodyLockedSelection()) return;
     const selected = new Set(selectedIds);
+    const remaining = withoutShapesAndTheirLids(shapes, selected);
     commitShapes(
-      shapes.filter((shape) => !selected.has(shape.id)),
+      remaining,
       [],
-      tPlural(selected.size, "status.deletedOne", "status.deletedMany"),
+      tPlural(shapes.length - remaining.length, "status.deletedOne", "status.deletedMany"),
     );
   }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes, refuseBodyLockedSelection]);
 
@@ -18000,6 +18070,26 @@ export function LayerlingEditor({
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /**
+   * The U channel's lid switch (Discussion #2929): on a channel it lays a lid in front of it, upside down for printing,
+   * with the printer's play, or takes the lid away; on a lid it takes the lid away and selects its channel.
+   */
+  const setUChannelLid = useCallback((on: boolean) => {
+    const target = selectedShapes.length === 1 ? selectedShape : null;
+    if (!target || !(isUChannel(target) || target.bentTubeLid) || bodyLocked(target)) return;
+    const shapes = shapesRef.current;
+    const channel = target.bentTubeLid ? shapes.find((shape) => shape.id === target.bentTubeLid?.of) ?? null : target;
+    const lid = target.bentTubeLid ? target : channel ? uChannelLidOf(channel, shapes) : null;
+    if (on) {
+      if (!channel || !isUChannel(channel) || lid) return;
+      const made = newUChannelLid(channel, uChannelLidPlay(getPrinterPlay()));
+      commitShapes([...shapes, made], [channel.id], t("status.uChannelLidAdded"));
+      return;
+    }
+    if (!lid || bodyLocked(lid)) return;
+    commitShapes(shapes.filter((shape) => shape.id !== lid.id), channel ? [channel.id] : [], t("status.uChannelLidRemoved"));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
+  /**
    * A key ring tab of its own (#598) fixed to the nearest tag in one click, where it was put: the
    * tag is built again with its hole there - the ear on the bottom layer, the hole through every
    * layer - and the tab is gone. "Free" brings it out again.
@@ -19583,12 +19673,12 @@ export function LayerlingEditor({
   const ungroupSelectedAllLevels = useCallback(() => ungroupSelection(true), [ungroupSelection]);
 
   /** Why a wrap failed, in the units the editor shows. */
-  const cylinderWrapErrorText = useCallback((error: CylinderWrapError, shape: WorkplaneShape, diameter: number) => {
+  const cylinderWrapErrorText = useCallback((error: CylinderWrapError, bodies: readonly WorkplaneShape[], diameter: number) => {
     const workspace = workspaceSettingsRef.current;
     const length = (value: number) => `${formatLengthMm(value, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}`;
     if (error === "tooWide") {
-      const flat = boundsForShapes([shape]);
-      const width = flat ? flat.maxX - flat.minX : shapeWidth(shape);
+      const flat = boundsForShapes([...bodies]);
+      const width = flat.maxX - flat.minX;
       return t("status.wrapTooWide", { length: length(width), circumference: length(Math.PI * diameter), diameter: length(width / Math.PI) });
     }
     if (error === "tooThick") return t("status.wrapTooThick");
@@ -19616,28 +19706,50 @@ export function LayerlingEditor({
     commitShapes(shapesRef.current.map((item) => (item.id === shape.id ? result.shape : item)), [shape.id], t("status.deformedKeepingZones", { count: result.zones }));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
-  const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false, standing = false) => {
-    if (selectedShapes.length !== 1 || !selectedShape) {
+  const wrapPendingRef = useRef(false);
+  const wrapSelectionAroundCylinder = useCallback(async (diameter: number, inward: boolean, fullCircle = false, standing = false) => {
+    if (!selectedShapes.length) {
       setNotice(t("status.selectOneToWrap"));
       return;
     }
-    if (!canWrapAroundCylinder(selectedShape)) {
-      setNotice(bodyLocked(selectedShape) ? bodyLockRefusalMessage([selectedShape]) : t(selectedShape.cylinderWrap ? "status.alreadyWrapped" : "status.selectOneToWrap"));
+    const refused = selectedShapes.find((shape) => !canWrapAroundCylinder(shape));
+    if (refused) {
+      const several = selectedShapes.length > 1;
+      const reason = bodyLocked(refused) ? bodyLockRefusalMessage([refused]) : refused.cylinderWrap ? t("status.alreadyWrapped") : null;
+      // Among several, say which one is in the way.
+      setNotice(reason ? (several ? `${displayShapeName(refused)}: ${reason}` : reason)
+        : several ? t("status.wrapNotThisOne", { name: displayShapeName(refused) }) : t("status.selectOneToWrap"));
       return;
     }
-    const wrapped = cylinderWrappedShape(selectedShape, diameter, inward, fullCircle, standing);
+    // A second click while the notice below is drawn: the first one is on its way.
+    if (wrapPendingRef.current) return;
+    // Fine meshes take seconds, with the page standing still: say so first, and let that be drawn (Discussion #2976).
+    if (selectedShapes.reduce((sum, shape) => sum + (shape.importedMesh?.triangleCount ?? meshForShape(shape).faces.length), 0) > WRAP_NOTICE_TRIANGLES) {
+      setNotice(t("status.wrapping"), true);
+      wrapPendingRef.current = true;
+      await new Promise((resolve) => window.setTimeout(resolve, 60));
+      wrapPendingRef.current = false;
+      const now = new Set(shapesRef.current);
+      if (selectedShapes.some((shape) => !now.has(shape))) {
+        // Only this notice: what took the shapes away may have said something of its own.
+        if (noticeRef.current === t("status.wrapping")) dismissNotice();
+        return;
+      }
+    }
+    const wrapped = cylinderWrappedShapes(selectedShapes, diameter, inward, fullCircle, standing);
     if (typeof wrapped === "string") {
-      setNotice(cylinderWrapErrorText(wrapped, selectedShape, diameter));
+      setNotice(cylinderWrapErrorText(wrapped, selectedShapes, diameter));
       return;
     }
+    const wrappedById = new Map(wrapped.map((shape) => [shape.id, shape]));
     const workspace = workspaceSettingsRef.current;
-    const usedDiameter = wrapped.cylinderWrap?.diameter ?? diameter;
+    const usedDiameter = wrapped[0].cylinderWrap?.diameter ?? diameter;
     commitShapes(
-      shapes.map((shape) => (shape.id === selectedShape.id ? wrapped : shape)),
-      [wrapped.id],
+      shapesRef.current.map((shape) => wrappedById.get(shape.id) ?? shape),
+      wrapped.map((shape) => shape.id),
       t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${formatLengthMm(usedDiameter, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}` }),
     );
-  }, [commitShapes, cylinderWrapErrorText, selectedShape, selectedShapes.length, shapes]);
+  }, [commitShapes, cylinderWrapErrorText, dismissNotice, selectedShapes]);
 
   /** Puts a mesh's turn into its points (Discussion #2067): its angles read 0, nothing moves, notes pinned to it stay. */
   const commitRotationAsZero = useCallback((target: WorkplaneShape, message: string) => {
@@ -20354,7 +20466,8 @@ export function LayerlingEditor({
       return;
     }
     // The panel keeps the letter size through new words and fonts, and sets it for all layers at once.
-    const source = nameTagSource(stack.source, patch);
+    // A new cable channel (Discussion #2887) takes the printer's play round the cable, as every fit does.
+    const source = nameTagSource(stack.source, patch.cable && patch.cable.play < 0 ? { ...patch, cable: { ...patch.cable, play: getPrinterPlay() ?? 0.2 } } : patch);
     const layers = patch.layers ?? (wasText ? [...NAME_TAG_LAYERS] : stack.layers);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
@@ -20368,7 +20481,7 @@ export function LayerlingEditor({
     // Text on the back (tagBack.ts) as the card sets it, else as the stack has it; the 2D kernel says whether it fits.
     const back = patch.back !== undefined ? patch.back : stack.back;
     // Text on the back and a logo (Discussion #2604) are built by the 2D kernel.
-    if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+    if ((back || source.textLogo || source.textCable) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
     const liveTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
     const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, selectedShape.id, selectedShape, stack.source.text, keyring, flush, back, keyring2);
@@ -21912,9 +22025,13 @@ export function LayerlingEditor({
         if (deleted.length === 0) throw new Error("No matching objects to delete");
         // A locked object stays, as the editor's Delete leaves it.
         if (deleted.some((shape) => bodyLocked(shape))) throw new Error("Unlock the objects before deleting them");
-        commitShapes(currentShapes().filter((shape) => !ids.has(shape.id)), [], tPlural(deleted.length, "status.mcpDeletedOne", "status.mcpDeletedMany"));
+        // A U channel's lid goes with it, and is named in the answer.
+        const remaining = withoutShapesAndTheirLids(currentShapes(), ids);
+        const kept = new Set(remaining.map((shape) => shape.id));
+        const gone = currentShapes().filter((shape) => !kept.has(shape.id));
+        commitShapes(remaining, [], tPlural(gone.length, "status.mcpDeletedOne", "status.mcpDeletedMany"));
         selectedIdsRef.current = [];
-        return { deletedIds: deleted.map((shape) => shape.id), deletedCount: deleted.length };
+        return { deletedIds: gone.map((shape) => shape.id), deletedCount: gone.length };
       }
 
       if (command.action === "move_object") {
@@ -21977,6 +22094,7 @@ export function LayerlingEditor({
         // A size on its own is a profiled tube's size across flats: a hexagon is wider than deep (#2556).
         // The flat rectangle is the bent tube's (a ribbon slot); a straight tube gets one by its width and depth.
         if ((kind === "tube" || kind === "ring") && params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
+        if ((kind === "tube" || kind === "ring") && params.bentTubeProfile === "uChannel") throw new Error("bentTubeProfile uChannel is for a bent tube: a straight tube has no open side");
         const sizedTubeProfile = (kind === "tube" || kind === "ring") && params.width === undefined && params.depth === undefined && mcpOptionalNumber(params.size) !== undefined
           ? tubeProfilesOf({ bentTubeProfile: params.bentTubeProfile as WorkplaneShape["bentTubeProfile"] }).profile : undefined;
         const sizedTubeBox = sizedTubeProfile ? tubeProfileFootprint(sizedTubeProfile, mcpOptionalNumber(params.size)!) : undefined;
@@ -22078,6 +22196,8 @@ export function LayerlingEditor({
             const pattern = skadisBoardPatternSetting(params.skadisBoardPattern, shape.skadisPart);
             shape = { ...shape, skadisBoardPattern: pattern, skadisPatternRib: pattern ? shape.skadisPatternRib : undefined };
           }
+          // Hooks and pegs placed by hand: a text that is no marks is refused, not quietly left to the part.
+          if (shape.kind === "skadis" && params.skadisHookMarks !== undefined) shape = { ...shape, skadisHookMarks: skadisHookMarksSetting(params.skadisHookMarks, shape.skadisPart) };
           if (shape.kind === "cove" && params.coveLand !== undefined) shape = { ...shape, coveLand: mcpCoveLand(params.coveLand, shapeWidth(shape), shape.height) };
           if (shape.kind === "cove" && params.coveRadius !== undefined) shape = { ...shape, coveRadius: mcpCoveRadius(params.coveRadius, shapeWidth(shape), shape.height, shape.coveLand ?? 0) };
           if (typeof params.tubeBoreHole === "boolean" && (shape.kind === "tube" || shape.kind === "ring" || shape.kind === "bentTube" || (shape.kind === "skadis" && shape.skadisPart === "tClipSeat"))) shape = { ...shape, tubeBoreHole: params.tubeBoreHole || undefined };
@@ -22507,6 +22627,8 @@ export function LayerlingEditor({
           // A rib width without a pattern (a solid board or another part) is not kept.
           delete patch.skadisPatternRib;
         }
+        // Hooks and pegs placed by hand: checked the same way; "" gives the placing back to the part.
+        if (target.kind === "skadis" && params.skadisHookMarks !== undefined) patch.skadisHookMarks = skadisHookMarksSetting(params.skadisHookMarks, patch.skadisPart ?? target.skadisPart);
         if (target.kind === "skadis") Object.assign(patch, mcpSkadisUpdatePatch(target, patch, params));
         // A rounded box with a radius of its own at each corner is built from those: one radius set here takes their
         // place, or the body would not change.
@@ -22532,6 +22654,9 @@ export function LayerlingEditor({
         }
         if (target.kind === "keyhole") {
           Object.assign(patch, mcpKeyholeSettingsPatch(target, patch));
+        }
+        if (target.kind === "arrow") {
+          Object.assign(patch, mcpArrowStyleChange(target, patch));
         }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.
@@ -22734,6 +22859,7 @@ export function LayerlingEditor({
         Object.assign(patch, mcpGridfinityOutlinePatch({ ...target, ...patch }, params));
         if ((target.kind === "tube" || target.kind === "ring") && (params.bentTubeProfile !== undefined || params.bentTubeInnerProfile !== undefined)) {
           if (params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
+          if (params.bentTubeProfile === "uChannel") throw new Error("bentTubeProfile uChannel is for a bent tube: a straight tube has no open side");
           const prev = tubeProfilesOf(target);
           const next = tubeProfilesOf({ ...target, ...patch });
           if (patch.bentTubeProfile === "round") patch.bentTubeProfile = undefined;
@@ -23009,7 +23135,9 @@ export function LayerlingEditor({
         }
         const committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
-          : nextShapes;
+          : withUChannelLidsFollowing(currentShapes(), nextShapes);
+        // A U channel's lid follows it, and one changed itself goes back to its channel's measure (Discussion #2929).
+        updated = committedNextShapes.find((shape) => shape.id === target.id) ?? updated;
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);
         const historyFingerprintBefore = historyRef.current[historyIndexRef.current]?.fingerprint;
         const syncStepAdded = () => historyRef.current[historyIndexRef.current]?.fingerprint !== historyFingerprintBefore;
@@ -24125,7 +24253,7 @@ export function LayerlingEditor({
             skipped: sized.skipped,
             selectedIds: validIds,
             anchorId,
-            objects: (sized.resized ? sized.nextShapes : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
+            objects: (sized.resized ? currentShapes() : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
           };
         }
         if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size or spread");
@@ -24242,6 +24370,8 @@ export function LayerlingEditor({
           // Two lines and a rectangular plate (Discussion #2604); curved text has neither.
           ...(typeof params.twoLines === "boolean" && !stack.source.textCurved ? { twoLines: params.twoLines } : {}),
           ...(typeof params.plate === "boolean" && !stack.source.textCurved ? { plate: params.plate } : {}),
+          // A cable channel on the underside (Discussion #2887): { diameter, grip } in mm, the printer's play added; null removes it.
+          ...(params.cable === null || params.cable === false ? { cable: null } : params.cable !== undefined ? { cable: mcpTagCable(params.cable, stack.source.textCable) } : {}),
         });
         const requested = params.layers !== undefined ? normalizeTextLayers(params.layers) : null;
         if (params.layers !== undefined && !requested) throw new Error("layers must be 1 to 6 entries with grow, height, color and silhouette");
@@ -24265,9 +24395,11 @@ export function LayerlingEditor({
         if (backArgument && "error" in backArgument) throw new Error(backArgument.error);
         const back = backArgument ? backArgument.back : stack.back;
         if (backArgument?.back && source.textCurved) throw new Error("Curved text has no back text");
+        if (params.cable && (source.textCurved || source.textVertical)) throw new Error("A cable channel is for a straight line of letters, not curved or upright text");
+        if (source.textCable && back) throw new Error("A cable channel and text on the back do not go together: the channel runs where the back text is; remove one");
         // The 2D kernel says whether the back text fits.
         // Text on the back and a logo (Discussion #2604) are built by the 2D kernel, as in the card.
-        if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+        if ((back || source.textLogo || source.textCable) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
         const liveTarget = currentShapes().find((shape) => shape.id === target.id);
         if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
           throw new Error("The object changed while layering text; run the command again");
@@ -25254,11 +25386,20 @@ export function LayerlingEditor({
       }
 
       if (command.action === "wrap_around_cylinder") {
-        const target = mcpTargetShape(params.id);
-        if (!target) throw new Error("Select one object to wrap");
-        if (bodyLocked(target)) throw new Error("Unlock the object before wrapping it");
-        if (target.cylinderWrap) throw new Error("This object is already wrapped around a cylinder: undo the wrapping, or wrap the flat original again");
-        if (!canWrapAroundCylinder(target)) throw new Error("This object cannot be wrapped; a bundle or a measuring tool has no body of its own");
+        // Several bodies together, around one axis (Discussion #2976): named by ids, or the selected ones.
+        const givenId = params.id ?? undefined;
+        const givenIds = params.ids ?? undefined;
+        if (givenId !== undefined && givenIds !== undefined) throw new Error("Give id or ids, not both");
+        const wrapIds = givenIds !== undefined ? mcpObjectIds(givenIds) : givenId === undefined && selectedIdsRef.current.length > 1 ? selectedIdsRef.current : null;
+        if (wrapIds && !wrapIds.length) throw new Error("ids must name at least one object");
+        const targets = (wrapIds ? [...new Set(wrapIds)] : [givenId]).map((id) => {
+          const target = mcpTargetShape(id);
+          if (!target) throw new Error("Select the object to wrap, or name it by id");
+          if (bodyLocked(target)) throw new Error(`Unlock the object before wrapping it: ${target.id}`);
+          if (target.cylinderWrap) throw new Error(`This object is already wrapped around a cylinder: ${target.id}. Undo the wrapping, or wrap the flat original again`);
+          if (!canWrapAroundCylinder(target)) throw new Error(`This object cannot be wrapped: ${target.id}. A bundle or a measuring tool has no body of its own; ungroup a bundle first`);
+          return target;
+        });
         if (params.fullCircle !== undefined && typeof params.fullCircle !== "boolean") throw new Error("fullCircle must be true or false");
         const fullCircle = params.fullCircle === true;
         const diameter = fullCircle && params.diameter === undefined ? 0 : mcpNumber(params.diameter, Number.NaN);
@@ -25266,15 +25407,19 @@ export function LayerlingEditor({
         if (params.inward !== undefined && typeof params.inward !== "boolean") throw new Error("inward must be true or false");
         const inward = params.inward === true;
         if (params.standing !== undefined && typeof params.standing !== "boolean") throw new Error("standing must be true or false");
-        const wrapped = cylinderWrappedShape(target, diameter, inward, fullCircle, params.standing === true);
-        if (typeof wrapped === "string") throw new Error(cylinderWrapErrorText(wrapped, target, diameter));
+        const wrapped = cylinderWrappedShapes(targets, diameter, inward, fullCircle, params.standing === true);
+        if (typeof wrapped === "string") throw new Error(cylinderWrapErrorText(wrapped, targets, diameter));
+        const wrappedById = new Map(wrapped.map((shape) => [shape.id, shape]));
         commitShapes(
-          currentShapes().map((shape) => (shape.id === target.id ? wrapped : shape)),
-          [wrapped.id],
+          currentShapes().map((shape) => wrappedById.get(shape.id) ?? shape),
+          wrapped.map((shape) => shape.id),
           t("status.mcpWrapped"),
         );
         // The diameter the body was laid on: with fullCircle the one taken from its length, for the cylinder to go with it.
-        return { object: committedSummary(wrapped), diameter: wrapped.cylinderWrap?.diameter ?? diameter };
+        const usedDiameter = wrapped[0].cylinderWrap?.diameter ?? diameter;
+        return wrapIds
+          ? { objects: wrapped.map((shape) => committedSummary(shape)), diameter: usedDiameter }
+          : { object: committedSummary(wrapped[0]), diameter: usedDiameter };
       }
 
       if (command.action === "take_rotation_as_zero") {
@@ -26201,6 +26346,7 @@ export function LayerlingEditor({
         mcpCheckEnum(params.mode, ["row", "circle", "grid"], "mode");
         mcpCheckEnum(params.direction, ["x", "y", "z"], "direction");
         mcpCheckEnum(params.fitAxis, ["x", "y"], "fitAxis");
+        if (params.gap !== undefined && typeof params.gap !== "boolean") throw new Error("gap must be true or false");
         mcpCheckFiniteNumbers(params, ["count", "rows", "layers", "spacing", "spacingX", "spacingY", "spacingZ", "layerSpacing", "angle", "centerX", "centerY", "rise", "radiusChange", "rings", "ringSpacing", "edgeGap"]);
         for (const countKey of ["count", "rows", "layers", "rings"] as const) {
           if (typeof params[countKey] === "number" && (params[countKey] as number) < 1) {
@@ -26236,17 +26382,22 @@ export function LayerlingEditor({
         // A grid (#1227): `count` columns along X at spacingX, `rows` along Y at spacingY, each at least 1;
         // spacings left out leave 5 mm of air between the pieces, as the Pattern window starts.
         const grid = mode === "grid";
+        // `gap` (#2974): the spacings are the free room between the pieces; left out, 5 mm either way.
+        const gap = params.gap === true && !fit;
+        const size = arrayPieceSize(sources);
+        const oneWay = gap && mode === "row" && !perAxis;
         const spacings = grid
-          ? { spacingX: mcpNumber(params.spacingX, bounds.maxX - bounds.minX + 5), spacingY: 0, spacingZ: 0 }
+          ? { spacingX: mcpNumber(params.spacingX, gap ? 5 : bounds.maxX - bounds.minX + 5), spacingY: 0, spacingZ: 0 }
           : perAxis
             ? { spacingX: mcpNumber(params.spacingX, 0), spacingY: mcpNumber(params.spacingY, 0), spacingZ: mcpNumber(params.spacingZ, 0) }
-            : singleAxisSpacing(direction, mcpNumber(params.spacing, bounds.maxX - bounds.minX + 5));
+            : singleAxisSpacing(direction, oneWay ? gapStep(mcpNumber(params.spacing, 5), size[direction]) : mcpNumber(params.spacing, bounds.maxX - bounds.minX + 5));
         const settings: ArraySettings = arraySettingsResolved({
           mode,
           count: grid ? mcpNumber(params.count, 1) : clampArrayCount(mcpNumber(params.count, 2)),
-          ...(grid ? { rows: mcpNumber(params.rows, 1), rowSpacing: mcpNumber(params.spacingY, bounds.maxZ - bounds.minZ + 5) } : {}),
+          ...(gap && !oneWay ? { gap } : {}),
+          ...(grid ? { rows: mcpNumber(params.rows, 1), rowSpacing: mcpNumber(params.spacingY, gap ? 5 : bounds.maxZ - bounds.minZ + 5) } : {}),
           // Layers one above the other (#2740), for a grid and a circle.
-          ...(mode !== "row" ? { layers: Math.max(1, Math.round(mcpNumber(params.layers, 1))), layerSpacing: mcpNumber(params.layerSpacing, bounds.maxY - bounds.minY + 5) } : {}),
+          ...(mode !== "row" ? { layers: Math.max(1, Math.round(mcpNumber(params.layers, 1))), layerSpacing: mcpNumber(params.layerSpacing, gap ? 5 : bounds.maxY - bounds.minY + 5) } : {}),
           ...spacings,
           angle: mcpNumber(params.angle, 360),
           // Left out, the middle of the objects' own build plate, as the Pattern window starts: a circle of objects on
@@ -26936,6 +27087,7 @@ export function LayerlingEditor({
           ...(typeof params.flipped === "boolean" ? { flipped: params.flipped } : {}),
           ...(typeof params.showPlane === "boolean" ? { showPlane: params.showPlane } : {}),
           ...(typeof params.followView === "boolean" ? { followView: params.followView } : {}),
+          ...(typeof params.moveWithCamera === "boolean" ? { moveWithCamera: params.moveWithCamera } : {}),
           ...(params.center === true ? { center: true } : {}),
           ...(cutFace ? { cutFace: cutFace as SectionCutFace } : {}),
         });
@@ -31251,7 +31403,7 @@ export function LayerlingEditor({
           onTakeRotationAsZero={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? takeSelectedRotationAsZero : undefined}
           onAlignFrameToFace={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? toggleAlignFrameToFace : undefined}
           alignFrameActive={alignFramePickMode}
-          onWrapAroundCylinder={selectedShapes.length === 1 && offersCylinderWrap(selectedShape) ? wrapSelectionAroundCylinder : undefined}
+          onWrapAroundCylinder={offersCylinderWrap(selectedShapes) ? (...args) => void wrapSelectionAroundCylinder(...args) : undefined}
           deformZones={deformZoneCount}
           onDeformKeepingZones={deformZoneCount > 0 ? deformSelectionKeepingZones : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}
@@ -31285,6 +31437,8 @@ export function LayerlingEditor({
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
+          uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}
+          onUChannelLid={selectedShapes.length === 1 && (isUChannel(selectedShape) || selectedShape?.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}

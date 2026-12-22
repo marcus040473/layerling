@@ -73,8 +73,14 @@ export type ShapeKind =
 export type PortProfile = "rounded" | "hdmi" | "miniHdmi" | "microHdmi" | "displayPort" | "miniDisplayPort" | "xt60" | "xt30" | "mt60" | "dsub9";
 
 /** Cross-section of a bent tube; the inner one may also be "none" for a solid tube. */
-export type BentTubeProfile = "round" | "square" | "hexagon" | "octagon" | "rectangle";
-export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle"> | "none";
+export type BentTubeProfile = "round" | "square" | "hexagon" | "octagon" | "rectangle" | "uChannel";
+export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle" | "uChannel"> | "none";
+/**
+ * Bent tube with the U channel profile (Discussion #2929): this tube is the snap-on lid of the channel `of`, laid
+ * upside down for printing; it follows that channel's settings. `play` is the gap in mm between the lid's hooks and
+ * the channel's ridges. A lid copied without its channel has no `of`: it stays as it is.
+ */
+export type BentTubeLid = { of?: string; play: number };
 
 /**
  * One link of a bent tube: a straight run of `length`, then a circular bend of
@@ -791,6 +797,13 @@ export type ShapeCustomization = {
    * that a big, light part holds at every row; off unless true.
    */
   skadisHookEveryRow?: boolean;
+  /**
+   * Nordic Hook, Box and Cup: the hooks and pegs on the back placed by hand (skadisGeometry.ts skadisHookCells): the rows
+   * from the top down, split by "/", each a letter per column from the left as seen from the front, "H" a hook with its
+   * lip, "P" a plain peg and "-" nothing, so a part can hang by the slots it is meant to. A place the text does not
+   * reach gets what the part would place itself. Unset, the part places them itself.
+   */
+  skadisHookMarks?: string;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -1257,6 +1270,14 @@ export type SketchStrokeCap = "flat" | "square" | "round";
  * in that colour fills the letters flush with the underside. Kept on the bottom layer, the fill part flagged as such.
  */
 export type TagBack = { text: string; size: number; depth: number; font?: string; /** The font picked for the back itself; without it a name tag's back takes the tag's own font. */ ownFont?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
+
+/**
+ * A cable channel along the underside of a name tag (Discussion #2887): the tag is pressed onto a cable (USB, UTP) and
+ * holds it. `diameter` is the cable's, `play` the printer's play added round it when it was set, `grip` how much
+ * narrower than the cable the opening in the underside is, so the cable snaps in. The channel runs along the letters,
+ * under their middle, with a 45 degree point on top so it prints without supports. Kept on the bottom layer.
+ */
+export type TagCable = { diameter: number; grip: number; play: number };
 
 export type FlushLayer = {
   depth: number;
@@ -2399,6 +2420,13 @@ export type WorkplaneShape = {
    * that a big, light part holds at every row; off unless true.
    */
   skadisHookEveryRow?: boolean;
+  /**
+   * Nordic Hook, Box and Cup: the hooks and pegs on the back placed by hand (skadisGeometry.ts skadisHookCells): the rows
+   * from the top down, split by "/", each a letter per column from the left as seen from the front, "H" a hook with its
+   * lip, "P" a plain peg and "-" nothing, so a part can hang by the slots it is meant to. A place the text does not
+   * reach gets what the part would place itself. Unset, the part places them itself.
+   */
+  skadisHookMarks?: string;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -2674,6 +2702,8 @@ export type WorkplaneShape = {
   bentTubeWall?: number;
   bentTubeQuality?: number;
   bentTubeSegments?: BentTubeSegment[];
+  /** Bent tube, U channel profile: the snap-on lid of a channel, which it follows (Discussion #2929). */
+  bentTubeLid?: BentTubeLid;
   text?: string;
   font?: string;
   /** Text only: bend the line along a circle instead of laying it straight. */
@@ -2714,6 +2744,8 @@ export type WorkplaneShape = {
   /** The bottom layer of a name tag with text on its back: see TagBack. With `textBackFill`, the part that fills that text. */
   textBack?: TagBack;
   textBackFill?: boolean;
+  /** The bottom layer of a name tag with a cable channel on its underside (Discussion #2887): see TagCable. */
+  textCable?: TagCable;
   /** A name tag's logo beside or above its letters (Discussion #2604): see TextLogo. */
   textLogo?: TextLogo;
   /**

@@ -23,7 +23,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  * outline where not. The walls run from point to point: straight, or on curves that leave both ends square to them.
  */
 
-export type AdapterErrorCode = "needsTwo" | "notClosed" | "noRoom" | "notFlat" | "wallTooThick" | "folds" | "passage" | "kernel";
+export type AdapterErrorCode = "needsTwo" | "notClosed" | "noRoom" | "notFlat" | "reachTooDeep" | "wallTooThick" | "folds" | "passage" | "kernel";
 export type AdapterResult =
   | {
     adapter: WorkplaneShape;
@@ -44,6 +44,8 @@ type End = {
   middle: THREE.Vector3;
   /** How well the end carries an adapter: 1 for a flat side, near 0 where only a sliver of a curved one is cut. */
   flat: number;
+  /** The reach goes through the whole body: the end is read at its surface, so it is still found and named. */
+  tooDeep: boolean;
 };
 
 /** The outline is read this far below the end, where a mesh's rounding no longer matters. */
@@ -125,8 +127,10 @@ function readEnd(runtime: ManifoldToplevel, solid: ManifoldSolid, shape: Workpla
     const box = turned.boundingBox();
     const height = box.max[2];
     const deep = height - box.min[2];
-    const depth = Math.max(reach, READ_DEPTH);
-    if (!(deep > depth)) return null;
+    if (!(deep > READ_DEPTH)) return null;
+    const tooDeep = !(deep > reach);
+    const within = tooDeep ? 0 : reach;
+    const depth = Math.min(Math.max(within, READ_DEPTH), (deep + within) / 2);
     let section = keep(turned.slice(height - depth));
     let tolerance = 0.002;
     section = keep(section.simplify(tolerance));
@@ -155,10 +159,10 @@ function readEnd(runtime: ManifoldToplevel, solid: ManifoldSolid, shape: Workpla
       flat = growth > 1.35 ? 0 : 0.5;
     }
     if (Math.min(...across) < MIN_ACROSS) flat = 0;
-    const plane = height - reach;
+    const plane = height - within;
     const place = ([x, y]: Vec2) => new THREE.Vector3().addScaledVector(u, x).addScaledVector(v, y).addScaledVector(normal, plane);
     return {
-      side, normal, flat,
+      side, normal, flat, tooDeep,
       outline: outline.map(place),
       opening: opening && Math.abs(signedArea(opening)) > 0.1 ? opening.map(place) : null,
       middle: place(centroid(outline)),
@@ -437,9 +441,13 @@ function checkRings(runtime: ManifoldToplevel, rings: readonly THREE.Vector3[][]
     if (r === 0 || r === rings.length - 1 || r % every) continue;
     const { u, v } = planeAxes(normal);
     const section = new runtime.CrossSection([flatten(ring, from, u, v)], "NonZero");
-    // Crossing itself, an outline covers more than the sum its turns come to.
-    const covered = section.area();
-    section.delete?.();
+    let covered: number;
+    try {
+      // Crossing itself, an outline covers more than the sum its turns come to.
+      covered = section.area();
+    } finally {
+      section.delete?.();
+    }
     if (covered > area * 1.002 + 0.01) throw new AdapterError("folds");
   }
 }
@@ -449,11 +457,20 @@ function passageOutline(runtime: ManifoldToplevel, end: End, options: AdapterOpt
   if (options.inside === "openings" && end.opening) return end.opening;
   const { u, v } = planeAxes(end.normal);
   const loop = flatten(end.outline, end.middle, u, v);
-  const section = new runtime.CrossSection([loop], "Positive");
-  const drawnIn = section.offset(-options.wall, "Round", 2, 64);
-  const clean = drawnIn.simplify(0.002);
-  const loops = (clean.toPolygons() as Vec2[][]).filter((points) => points.length > 2 && signedArea(points) > 0.1);
-  [section, drawnIn, clean].forEach((value) => value.delete?.());
+  const free: Array<{ delete?: () => void }> = [];
+  const keep = <T extends { delete?: () => void }>(value: T) => {
+    free.push(value);
+    return value;
+  };
+  let loops: Vec2[][];
+  try {
+    const section = keep(new runtime.CrossSection([loop], "Positive"));
+    const drawnIn = keep(section.offset(-options.wall, "Round", 2, 64));
+    const clean = keep(drawnIn.simplify(0.002));
+    loops = (clean.toPolygons() as Vec2[][]).filter((points) => points.length > 2 && signedArea(points) > 0.1);
+  } finally {
+    free.forEach((value) => value.delete?.());
+  }
   if (!loops.length) throw new AdapterError("wallTooThick", name);
   const largest = loops.reduce((best, points) => (signedArea(points) > signedArea(best) ? points : best));
   return largest.map(([x, y]) => end.middle.clone().addScaledVector(u, x).addScaledVector(v, y));
@@ -466,6 +483,7 @@ export function adapterErrorMessage(code: AdapterErrorCode, body = "", detail = 
     case "notClosed": return t("adapter.error.notClosed", { name: body });
     case "noRoom": return t("adapter.error.noRoom");
     case "notFlat": return t("adapter.error.notFlat", { name: body });
+    case "reachTooDeep": return t("adapter.error.reachTooDeep", { name: body });
     case "wallTooThick": return t("adapter.error.wallTooThick", { name: body });
     case "folds": return t("adapter.error.folds");
     case "passage": return t("adapter.error.passage");
@@ -498,6 +516,7 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
     const ends = options.sideA !== "auto" && options.sideB !== "auto" ? [first[0], second[0]] as [End, End] : facingEnds(first, second);
     if (!ends) throw new AdapterError("noRoom");
     ends.forEach((end, index) => {
+      if (end.tooDeep) throw new AdapterError("reachTooDeep", displayShapeName(bodies[index]));
       if (end.flat === 0) throw new AdapterError("notFlat", displayShapeName(bodies[index]));
     });
     const [a, b] = ends;

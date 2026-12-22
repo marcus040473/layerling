@@ -1,4 +1,5 @@
 "use client";
+import { noteSpaceMouseViewCamera, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
 import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY, viewHabitPatch } from "@/lib/viewHabits";
 import { onTextFontPreview } from "@/lib/fontPreviewEvents";
 import { onShapeColorPreview, previewShapeColor } from "@/lib/colorPreviewEvents";
@@ -10,6 +11,7 @@ import { axisDistanceNearestRay, axisLockDirection, axisLockForKey, distanceAlon
 import { showAxisLockLine } from "@/components/workplane/axisLockLine";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
+import { selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { blurActiveTextField } from "@/lib/blurActiveTextField";
@@ -24,7 +26,7 @@ import { dragReach } from "@/lib/dragReach";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useViewBars } from "@/lib/viewBars";
-import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, getSectionBounds, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetAtEnd, sectionOffsetInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
+import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, sectionBoundsFor, sectionDesignMiddle, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetAtEnd, sectionOffsetInFrame, sectionOffsetStepped, SECTION_DEPTH_STEP_MM, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { projectSectionPoint, type SectionBody, type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
 import { normalizeSectionCutFace, SECTION_CUT_FACES, sectionCapMesh, sectionHatchSpacing, sectionHatchTexture, sectionHatchTurned, sectionHatchUvs, type SectionCutFace } from "@/lib/sectionCaps";
 import { sectionMeasurement, sectionMeasureShapesChanged, sectionPointToWorld, snapSectionPoint, type SectionSnap } from "@/lib/sectionMeasure";
@@ -82,7 +84,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { applyCameraReach, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { applyCameraReach, CAMERA_FOV, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, orthographicZoomRange, cameraMaxDistanceOf, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -406,6 +408,8 @@ type WorkplaneViewportProps = {
   onArchPartCutout?: () => void;
   /** Puts the selected D-Sub opening's screw holes beside it. */
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
+  uChannelHasLid?: boolean;
+  onUChannelLid?: (on: boolean) => void;
   /** The selected name tag as its card shows it (#215). */
   textLayerStack?: NameTagStack | null;
   /** The icon tag card's wiring for the selected sketch body or icon tag. */
@@ -748,7 +752,7 @@ declare global {
     /** "Hide workplane" in the camera bar for MCP: sets it when given, returns whether the plate is shown. */
     layerlingWorkplaneDisplay?: (visible?: boolean) => { visible: boolean };
     /** The turntable of the presentation (Discussion #2858): the view turns slowly round the middle of the model. Returns whether it turns. */
-    layerlingTurntable?: (on?: boolean) => { on: boolean };
+    layerlingTurntable?: (on?: boolean, onlyIds?: readonly string[]) => { on: boolean };
     /** The measurements of the tape measure for MCP: shows or hides them when asked, returns what is there (#881). */
     layerlingMeasurements?: (request?: TapeMeasurementsRequest) => TapeMeasurementsAnswer;
     /** The protractor for MCP (#1228): shows an angle from three world points (the corner first) or two faces, or puts the protractor away. */
@@ -2496,6 +2500,14 @@ function mateFacePickKey(pick: LayFlatPick) {
   return `${pick.shapeId}:${pick.point.x},${pick.point.y},${pick.point.z}:${pick.normal.x},${pick.normal.y},${pick.normal.z}`;
 }
 
+/** Where the camera stands for a cut that moves with it: the flat view zooms in place, so its zoom counts as the way. */
+function sectionCameraPosition(state: { camera: THREE.Camera; controls: { target: THREE.Vector3 } }): THREE.Vector3 {
+  const camera = state.camera;
+  if (!(camera instanceof THREE.OrthographicCamera)) return camera.position;
+  const distance = (camera.top - camera.bottom) / 2 / Math.max(camera.zoom, 1e-6) / Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
+  return state.controls.target.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()), -distance);
+}
+
 export function WorkplaneViewport({
   shapes,
   selectedIds,
@@ -2620,6 +2632,8 @@ export function WorkplaneViewport({
   onFixKeyringTab,
   onArchPartCutout,
   onPortPresetWithScrewHoles,
+  uChannelHasLid,
+  onUChannelLid,
   textLayerStack,
   iconTag,
   qrCode,
@@ -2779,9 +2793,10 @@ export function WorkplaneViewport({
     () => selectedIds.some((id) => shapesById.get(id)?.locked),
     [selectedIds, shapesById],
   );
-  // Lock shape (#1277): the selection moves and turns, but its size handles stay away.
+  // Lock shape (#1277): the selection moves and turns, but its size handles stay away. So do those of a U channel's lid,
+  // which goes back to its channel's size (Discussion #2929).
   const selectionSizeLocked = useMemo(
-    () => selectedIds.some((id) => {
+    () => selectionHoldsFollowingLid(shapesById, selectedIds) || selectedIds.some((id) => {
       const shape = shapesById.get(id);
       return holdsShapeLock(shape) || hasFixedSize(shape);
     }),
@@ -2931,6 +2946,8 @@ export function WorkplaneViewport({
   const sectionMeasureModeRef = useRef(false);
   /** The turntable: when it turned last, or null when it stands. */
   const turntableRef = useRef<{ at: number; held: boolean } | null>(null);
+  /** The view as the presentation found it, given back when it ends (#2974). */
+  const presentationViewRef = useRef<{ halfHeight: number | null; position: THREE.Vector3; up: THREE.Vector3; target: THREE.Vector3; zoom: number; reach: THREE.Box3 | null } | null>(null);
   sectionMeasureModeRef.current = sectionMeasureMode;
   const sectionMeasureRef = useRef<SectionMeasureModel>(EMPTY_SECTION_MEASURE);
   const sectionMeasureLastPressRef = useRef<{ x: number; y: number; at: number } | null>(null);
@@ -2963,7 +2980,7 @@ export function WorkplaneViewport({
   const sectionOffsetEditedRef = useRef(false);
   useWheelField(sectionOffsetInputRef, sectionOffsetDraft !== null, ({ direction, keys }) => {
     const settings = sectionSettingsRef.current;
-    const bounds = getSectionBounds(shapesRef.current, settings.axis, workspaceRef.current.width, workspaceRef.current.depth, settings.frame ?? null);
+    const bounds = sectionBoundsFor(shapesRef.current, settings, workspaceRef.current.width, workspaceRef.current.depth);
     const sign = settings.axis === "z" ? -1 : 1;
     const display = workspaceRef.current;
     const parsed = parseLengthInput(sectionOffsetDraftRef.current ?? "", display);
@@ -3467,7 +3484,7 @@ export function WorkplaneViewport({
     const onKey = (event: KeyboardEvent) => {
       // AltGr, which writes [ and ] on German and many other keyboards, comes to the page as Ctrl+Alt on Windows: only a
       // Ctrl without Alt is the browser's (Antigravity, round 20).
-      if ((event.key !== "[" && event.key !== "]") || (event.ctrlKey && !event.altKey) || event.metaKey || !sized() || isTypingTarget(event.target)) return;
+      if ((event.key !== "[" && event.key !== "]") || (event.ctrlKey && !event.altKey) || event.metaKey || !sized() || (isTypingTarget(event.target) && !isNonTextControl(event.target))) return;
       if (editorEditKeysHeld()) return;
       event.preventDefault();
       onPaintResizeRef.current?.(event.key === "]" ? 1.15 : 1 / 1.15);
@@ -4705,6 +4722,51 @@ export function WorkplaneViewport({
     }
   }, [detail.referencePoints, noteMode, notes, notesVisible, presentationMode]);
 
+  // Leaving the presentation puts the view and zoom back as they were found, whether the turntable or a hand moved it (#2974).
+  useEffect(() => {
+    const state = threeRef.current;
+    if (!state) return;
+    if (presentationMode) {
+      presentationViewRef.current = {
+        // Half the flat view's height; null for the normal view.
+        halfHeight: state.camera instanceof THREE.OrthographicCamera ? (state.camera.top - state.camera.bottom) / 2 : null,
+        position: state.camera.position.clone(),
+        up: state.camera.up.clone(),
+        target: state.controls.target.clone(),
+        zoom: state.camera.zoom,
+        reach: state.focusReach?.clone() ?? null,
+      };
+      return;
+    }
+    const found = presentationViewRef.current;
+    presentationViewRef.current = null;
+    // The turntable stops before the view goes back, or it would take one more step from there.
+    turntableRef.current = null;
+    if (!found) return;
+    stopCameraTurn(state);
+    // A view held or a flat view switched in the presentation (O, a saved view) goes back too.
+    letGoOfHeldView();
+    if ((state.camera instanceof THREE.OrthographicCamera) !== (found.halfHeight !== null)) toggleCameraProjection(state);
+    if (state.camera instanceof THREE.OrthographicCamera && found.halfHeight !== null) {
+      const canvas = state.renderer.domElement;
+      updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), found.halfHeight);
+      // The zoom limits follow the restored height, or the ones from the presentation would cut the zoom off.
+      const range = orthographicZoomRange(state.camera, cameraMaxDistanceOf(state));
+      state.controls.minZoom = range.min;
+      state.controls.maxZoom = range.max;
+    }
+    setOrthographicView(found.halfHeight !== null);
+    state.focusReach = found.reach;
+    state.camera.position.copy(found.position);
+    state.camera.up.copy(found.up);
+    state.controls.target.copy(found.target);
+    state.camera.zoom = found.zoom;
+    state.camera.updateProjectionMatrix();
+    state.controls.update();
+    syncViewCube(state, viewCubeRef.current);
+    state.needsRender = true;
+  }, [letGoOfHeldView, presentationMode]);
+
   useEffect(() => {
     noteModeRef.current = noteMode;
   }, [noteMode]);
@@ -5189,13 +5251,14 @@ export function WorkplaneViewport({
     const releaseTurntable = () => { if (turntableRef.current) turntableRef.current.held = false; };
     state.controls.addEventListener("start", holdTurntable);
     state.controls.addEventListener("end", releaseTurntable);
-    window.layerlingTurntable = (on) => {
+    window.layerlingTurntable = (on, onlyIds) => {
       // The turntable turns the view, so it lets a view held to one side go where it is (viewLock.ts).
       if (on === true && !turntableRef.current) {
         letGoOfHeldView();
         turntableRef.current = { at: performance.now(), held: false };
-        // It turns round the middle of what is drawn: the view slides there first, then the turn begins.
-        const bounds = pictureBounds(state);
+        // It turns round the middle of what is drawn: the view slides there first, then the turn begins. With several
+        // build plates that is what stands on the current one (#2974); an empty plate leaves it to everything drawn.
+        const bounds = (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state);
         if (bounds) panCameraTo(state, bounds.getCenter(new THREE.Vector3()));
         state.needsRender = true;
       } else if (on === false) {
@@ -5469,10 +5532,14 @@ export function WorkplaneViewport({
       const controlsChanged = state.controls.update();
       fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
       const cameraSettled = state.wasCameraMoving && !controlsChanged;
-      if (!turning && !controlsChanged && !state.needsRender && !cameraSettled) {
+      const idle = !turning && !controlsChanged && !state.needsRender && !cameraSettled;
+      if (!idle) constrainCamera(state, workspaceRef.current);
+      // The 3D mouse report (#2257) measures how fast the camera really moved, every frame, whichever way the mouse is
+      // read; after the limits have had their say, so a push against one does not count as movement.
+      if (spaceMouseReportRecording()) noteSpaceMouseViewCamera(state.camera.quaternion, state.camera.position);
+      if (idle) {
         return;
       }
-      constrainCamera(state, workspaceRef.current);
       // Future edits: keep this before any view cube or transform-overlay projection.
       // OrbitControls changes camera position/quaternion, but manual Vector3.project()
       // can read the previous matrix unless we force the matrix world current here.
@@ -8299,7 +8366,7 @@ export function WorkplaneViewport({
     // A locked body, or one whose size is locked or fixed, takes no size from the ruler either, as its handles
     // stay away (Antigravity, round 31).
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
-    if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape)) return;
+    if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape) || selectionHoldsFollowingLid(firstShapeById(shapesRef.current), [shape.id])) return;
     const shown = formatMeasure(item.value, workspaceRef.current.accuracy);
     rulerDimensionEditedRef.current = false;
     setRulerDimensionEditing({ rulerId: item.rulerId, shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: shown, base: item.value });
@@ -8313,7 +8380,7 @@ export function WorkplaneViewport({
     if (!edit || !edited) return;
     const shape = shapesRef.current.find((entry) => entry.id === edit.shapeId);
     const value = resolveMeasureMm(edit.value, edit.base);
-    if (shape && !shape.locked && !holdsShapeLock(shape) && !hasFixedSize(shape) && Number.isFinite(value) && value > 0) {
+    if (shape && !shape.locked && !holdsShapeLock(shape) && !hasFixedSize(shape) && !selectionHoldsFollowingLid(firstShapeById(shapesRef.current), [shape.id]) && Number.isFinite(value) && value > 0) {
       const customLimit = workspaceRef.current.shapeCustomizations[shape.kind]?.maxDimension;
       const nextValue = Math.min(customLimit ?? Number.POSITIVE_INFINITY, Math.max(MIN_SHAPE_SIZE, value));
       // As a size typed at the body's own marks: a round body stays round, what hangs on the footprint follows, and a
@@ -11916,6 +11983,8 @@ export function WorkplaneViewport({
   // The layer view of the layer check: the section view's plane cuts the bodies at the layer's top while it is open, and
   // the section view's own settings come back when it closes, as does the camera.
   const layerViewOpen = Boolean(layerView);
+  const layerViewOpenRef = useRef(layerViewOpen);
+  layerViewOpenRef.current = layerViewOpen;
   const layerViewRef = useRef(layerView);
   layerViewRef.current = layerView;
   useEffect(() => {
@@ -11954,9 +12023,12 @@ export function WorkplaneViewport({
       if (next) {
         setTapeToolsOpen(false);
         if (!sectionSettingsRef.current.enabled) {
-          const bounds = getSectionBounds(shapesRef.current, sectionSettingsRef.current.axis, workspaceRef.current.width, workspaceRef.current.depth, sectionSettingsRef.current.frame ?? null);
+          const settings = sectionSettingsRef.current;
+          const frame = settings.orientation === "view" && settings.followView !== false ? sectionFrameForOrientationRef.current("view") ?? settings.frame : settings.frame;
+          const bounds = sectionBoundsFor(shapesRef.current, { ...settings, frame }, workspaceRef.current.width, workspaceRef.current.depth);
           setSectionSettings((prev) => ({
             ...prev,
+            frame,
             enabled: true,
             offset: bounds.center,
           }));
@@ -11974,7 +12046,7 @@ export function WorkplaneViewport({
     setSectionSettings((prev) => {
       const next = { ...prev, enabled };
       if (enabled && prev.offset === 0) {
-        const bounds = getSectionBounds(shapesRef.current, prev.axis, workspaceRef.current.width, workspaceRef.current.depth, prev.frame ?? null);
+        const bounds = sectionBoundsFor(shapesRef.current, prev, workspaceRef.current.width, workspaceRef.current.depth);
         next.offset = bounds.center;
       }
       return next;
@@ -11982,7 +12054,7 @@ export function WorkplaneViewport({
   }, []);
 
   const handleSelectSectionAxis = useCallback((axis: SectionPlaneAxis) => {
-    const bounds = getSectionBounds(shapesRef.current, axis, workspaceRef.current.width, workspaceRef.current.depth, sectionSettingsRef.current.frame ?? null);
+    const bounds = sectionBoundsFor(shapesRef.current, { ...sectionSettingsRef.current, axis }, workspaceRef.current.width, workspaceRef.current.depth);
     setSectionSettings((prev) => ({
       ...prev,
       axis,
@@ -12005,7 +12077,7 @@ export function WorkplaneViewport({
   }, []);
 
   const handleResetSectionToCenter = useCallback(() => {
-    const bounds = getSectionBounds(shapesRef.current, sectionSettingsRef.current.axis, workspaceRef.current.width, workspaceRef.current.depth, sectionSettingsRef.current.frame ?? null);
+    const bounds = sectionBoundsFor(shapesRef.current, sectionSettingsRef.current, workspaceRef.current.width, workspaceRef.current.depth);
     setSectionSettings((prev) => ({
       ...prev,
       offset: bounds.center,
@@ -12021,14 +12093,17 @@ export function WorkplaneViewport({
 
   // What the axes are measured along (#644): the workplane's frame as it is now, or the view at this moment;
   // null for the design's own axes, or when the view is not there yet.
-  const sectionFrameForOrientation = (orientation: SectionOrientation): SectionFrame | null => {
+  const sectionFrameForOrientation = (orientation: SectionOrientation, withCamera = sectionSettingsRef.current.moveWithCamera === true): SectionFrame | null => {
     if (orientation === "workplane") return sectionFrameFromWorkplane(placementWorkplaneRef.current);
     if (orientation !== "view") return null;
     const state = threeRef.current;
     if (!state) return null;
     const forward = state.camera.getWorldDirection(new THREE.Vector3());
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(state.camera.quaternion);
-    const { x, y, z } = state.controls.target;
+    // Measured from the middle of the design, not from the point the view turns about: zooming to the pointer moves
+    // that point, and an orbit then swung the cut round it, out of the design. Moving with the
+    // camera, from the camera itself: the offset is then the cut's distance in front of it, as in Blender.
+    const { x, y, z } = withCamera ? sectionCameraPosition(state) : sectionDesignMiddle(shapesRef.current) ?? state.controls.target;
     return sectionFrameFromView({ x, y, z }, { x: forward.x, y: forward.y, z: forward.z }, { x: right.x, y: right.y, z: right.z });
   };
   const sectionFrameForOrientationRef = useRef(sectionFrameForOrientation);
@@ -12041,7 +12116,7 @@ export function WorkplaneViewport({
     const orientation: SectionOrientation = wanted !== "world" && !frame ? "world" : wanted;
     const prev = sectionSettingsRef.current;
     const axis: SectionPlaneAxis = orientation === "world" ? (prev.orientation ?? "world") === "world" ? prev.axis : "x" : "y";
-    const bounds = getSectionBounds(shapesRef.current, axis, workspaceRef.current.width, workspaceRef.current.depth, frame);
+    const bounds = sectionBoundsFor(shapesRef.current, { orientation, frame, axis, moveWithCamera: prev.moveWithCamera }, workspaceRef.current.width, workspaceRef.current.depth);
     const next: SectionPlaneSettings = { ...prev, enabled: true, orientation, frame, axis, offset: bounds.center };
     sectionSettingsRef.current = next;
     setSectionSettings(next);
@@ -12071,6 +12146,17 @@ export function WorkplaneViewport({
       if (!prev.enabled || prev.orientation !== "view" || prev.followView === false) return;
       const frame = sectionFrameForOrientationRef.current("view");
       if (!frame) return;
+      // Moving with the camera the cut keeps its distance in front of it, through zooming and panning as well: only a
+      // camera that has not moved at all leaves it alone.
+      if (prev.moveWithCamera === true) {
+        const at = prev.frame;
+        const moved = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.abs(a.x - b.x) > 1e-7 || Math.abs(a.y - b.y) > 1e-7 || Math.abs(a.z - b.z) > 1e-7;
+        if (at && !moved(at.origin, frame.origin) && !moved(at.xAxis, frame.xAxis) && !moved(at.yAxis, frame.yAxis) && !moved(at.zAxis, frame.zAxis)) return;
+        const next = { ...prev, frame };
+        sectionSettingsRef.current = next;
+        setSectionSettings(next);
+        return;
+      }
       // The controls report every zoom and pan step too. Those leave the plane where it is: with the axes as they
       // were, the frame and offset kept already say the same plane, and the whole viewport need not draw again.
       const before = prev.frame;
@@ -12093,6 +12179,67 @@ export function WorkplaneViewport({
     };
   }, [sectionFollowsView]);
 
+  // Moving with the camera or staying in the design: the cut stays where it is at the switch, only
+  // what its position counts from changes.
+  const handleSectionMoveWithCamera = useCallback((moveWithCamera: boolean) => {
+    const prev = sectionSettingsRef.current;
+    const frame = sectionFrameForOrientationRef.current("view", moveWithCamera);
+    const next: SectionPlaneSettings = frame && prev.frame
+      ? { ...prev, moveWithCamera, frame, offset: sectionOffsetInFrame(prev.axis, prev.offset, prev.frame, frame) }
+      : { ...prev, moveWithCamera };
+    sectionSettingsRef.current = next;
+    setSectionSettings(next);
+  }, []);
+
+  // [ and ] move the cut a step deeper or back while it is on, Shift ten steps; Alt and the wheel over the view do the
+  // same, the wheel up deeper as zooming in is. The panel need not be open. The paint brush keeps
+  // [ and ] while it is out.
+  useEffect(() => {
+    const active = () => {
+      const paint = paintPickRef.current;
+      return sectionSettingsRef.current.enabled && !layerViewOpenRef.current && !(paint && (paint.mode === "brush" || paint.mode === "circle"));
+    };
+    const step = (direction: 1 | -1, millimetres: number) => {
+      const prev = sectionSettingsRef.current;
+      const next = { ...prev, offset: sectionOffsetStepped(prev, direction, millimetres) };
+      sectionSettingsRef.current = next;
+      setSectionSettings(next);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      // Shift turns [ and ] into { and } on most keyboards. AltGr, which writes them on German keyboards, comes as Ctrl+Alt.
+      const deeper = event.key === "]" || event.key === "}";
+      if ((!deeper && event.key !== "[" && event.key !== "{") || (event.ctrlKey && !event.altKey) || event.metaKey) return;
+      if (!active() || (isTypingTarget(event.target) && !isNonTextControl(event.target)) || editorEditKeysHeld()) return;
+      event.preventDefault();
+      step(deeper ? 1 : -1, SECTION_DEPTH_STEP_MM * (event.shiftKey || event.key === "{" || event.key === "}" ? 10 : 1));
+    };
+    // A mouse notch is one step; a trackpad's small steps are added up to one.
+    let gathered = 0;
+    const onWheel = (event: WheelEvent) => {
+      const state = threeRef.current;
+      // A held body or handle has taken the wheel for the drag already.
+      if (!state || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || !active()) return;
+      if (!(event.target instanceof Node) || !state.renderer.domElement.parentElement?.contains(event.target)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      // Shift turns the wheel sideways in some browsers.
+      const delta = (event.deltaY || event.deltaX) * (event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? 400 : 1);
+      if (Math.abs(delta) >= 40) gathered = 0;
+      else {
+        gathered += delta;
+        if (Math.abs(gathered) < 40) return;
+        gathered = 0;
+      }
+      step(delta < 0 ? 1 : -1, SECTION_DEPTH_STEP_MM * (event.shiftKey ? 10 : 1));
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", onWheel, { capture: true });
+    };
+  }, []);
+
   // MCP: the same rules as the buttons - a new axis, switching on from the
   // start position or `center` put the plane in the middle of the design,
   // unless an offset is given.
@@ -12102,23 +12249,38 @@ export function WorkplaneViewport({
       const currentOrientation = current.orientation ?? "world";
       const orientation = patch.orientation ?? currentOrientation;
       // A new orientation takes its frame now; the view's is the view at this moment, as the button takes it.
-      const frame = orientation === currentOrientation && orientation !== "view" || orientation === "view" && patch.orientation === undefined
+      const moveWithCamera = (patch.moveWithCamera ?? current.moveWithCamera) === true;
+      let frame = orientation === currentOrientation && orientation !== "view" || orientation === "view" && patch.orientation === undefined
         ? current.frame ?? null
-        : sectionFrameForOrientationRef.current(orientation);
+        : sectionFrameForOrientationRef.current(orientation, moveWithCamera);
+      // Switched to or from moving with the camera on the same view: the cut is measured from a new place and stays
+      // where it is. A held cut keeps the direction it was taken in.
+      let measuredAnew = false;
+      if (orientation === "view" && patch.orientation === undefined && moveWithCamera !== (current.moveWithCamera === true) && current.frame) {
+        const moved = sectionFrameForOrientationRef.current("view", moveWithCamera);
+        if (moved) {
+          frame = (patch.followView ?? current.followView) === false ? { ...current.frame, origin: moved.origin } : moved;
+          measuredAnew = true;
+        }
+      }
       const axis = patch.axis ?? (orientation !== currentOrientation && orientation !== "world" ? "y" : current.axis);
-      const bounds = getSectionBounds(shapesRef.current, axis, workspaceRef.current.width, workspaceRef.current.depth, frame);
+      const bounds = sectionBoundsFor(shapesRef.current, { orientation, frame, axis, moveWithCamera }, workspaceRef.current.width, workspaceRef.current.depth);
       const switchingOn = patch.enabled === true && !current.enabled && current.offset === 0;
       const recenter = patch.center === true || axis !== current.axis || orientation !== currentOrientation || patch.orientation === "view" || switchingOn;
       if (patch.cutFace !== undefined) changeSectionCutFace(normalizeSectionCutFace(patch.cutFace));
       const next: SectionPlaneSettings = {
         enabled: patch.enabled ?? current.enabled,
         axis,
-        offset: typeof patch.offset === "number" && Number.isFinite(patch.offset) ? patch.offset : recenter ? bounds.center : current.offset,
+        offset: typeof patch.offset === "number" && Number.isFinite(patch.offset) ? patch.offset
+          : recenter ? bounds.center
+          : measuredAnew && current.frame && frame ? sectionOffsetInFrame(axis, current.offset, current.frame, frame)
+          : current.offset,
         flipped: patch.flipped ?? current.flipped,
         showPlane: patch.showPlane ?? current.showPlane,
         orientation,
         frame,
         followView: patch.followView ?? current.followView,
+        moveWithCamera: patch.moveWithCamera ?? current.moveWithCamera,
       };
       sectionSettingsRef.current = next;
       setSectionSettings(next);
@@ -12564,7 +12726,7 @@ export function WorkplaneViewport({
                 </div>
               </div>
               {sectionSettings.orientation === "view" ? (
-                <div className="section-popover-axis-row">
+                <div className="section-popover-axis-row section-view-options">
                   <label className="section-checkbox-label" title={t("camera.sectionFollowViewHint")}>
                     <input
                       type="checkbox"
@@ -12572,6 +12734,15 @@ export function WorkplaneViewport({
                       onChange={(e) => setSectionSettings((prev) => ({ ...prev, followView: e.target.checked }))}
                     />
                     <span>{t("camera.sectionFollowView")}</span>
+                  </label>
+                  <label className="section-checkbox-label" title={t("camera.sectionMoveWithCameraHint")}>
+                    <input
+                      type="checkbox"
+                      checked={sectionSettings.moveWithCamera === true}
+                      disabled={sectionSettings.followView === false}
+                      onChange={(e) => handleSectionMoveWithCamera(e.target.checked)}
+                    />
+                    <span>{t("camera.sectionMoveWithCamera")}</span>
                   </label>
                 </div>
               ) : null}
@@ -12606,7 +12777,7 @@ export function WorkplaneViewport({
               </div>
 
               {(() => {
-                const bounds = getSectionBounds(shapes, sectionSettings.axis, workspace.width, workspace.depth, sectionSettings.frame ?? null);
+                const bounds = sectionBoundsFor(shapes, sectionSettings, workspace.width, workspace.depth);
                 const fine = sectionFineWindow(bounds);
                 // The Y cut counts towards the back like the position fields (#182); inside it is z.
                 const sign = sectionSettings.axis === "z" ? -1 : 1;
@@ -13696,6 +13867,8 @@ export function WorkplaneViewport({
           onFixKeyringTab={onFixKeyringTab}
           onArchPartCutout={onArchPartCutout}
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
+          uChannelHasLid={uChannelHasLid}
+          onUChannelLid={onUChannelLid}
           textLayerStack={textLayerStack}
           iconTag={iconTag}
           qrCode={qrCode}
@@ -13742,6 +13915,8 @@ export function WorkplaneViewport({
           onObjectSnapChange={changeObjectSnap}
           onSnapHighlightChange={changeSnapHighlight}
           onSnapDockedChange={setSelectionSnapDocked}
+          onWrapAroundCylinder={onWrapAroundCylinder}
+          onWrapPreview={setCylinderWrapPreview}
         />
       ) : null}
 

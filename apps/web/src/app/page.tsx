@@ -7,6 +7,7 @@ import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
+import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
@@ -4689,6 +4690,19 @@ export default function Home() {
     [askHeightColours, openFolderId, openLylProjectFromFile, placeNewDesign, projects.length, refreshSharedProjects, restoreBackup],
   );
   openLaunchedFileRef.current = (file, handle) => importFilesFromDashboard([file], handle);
+  // One drop at a time, and none into a restore: each would add to the designs and open the editor on its own.
+  const dropBusyRef = useRef(false);
+  const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => {
+    if (restoreBusyRef.current) {
+      setDashboardNotice(t("notice.restoreBackupRunning"));
+      return;
+    }
+    if (dropBusyRef.current) return;
+    dropBusyRef.current = true;
+    void importFilesFromDashboard(files, handle).finally(() => {
+      dropBusyRef.current = false;
+    });
+  });
 
   // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
   // Firefox and Safari, the usual file choice opens, as before.
@@ -5176,6 +5190,14 @@ export default function Home() {
           onWorkspace={openLatestProject}
           latestThumbnailUrl={[...projects].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.thumbnailUrl ?? null}
         />
+      ) : null}
+      {fileOverStartPage ? (
+        <div className="dashboard-confirm-overlay dashboard-drop-overlay" aria-hidden="true">
+          <div className="dashboard-confirm-dialog">
+            <ToolbarImportIcon width={48} height={48} />
+            <strong>{t("dashboard.importGeometry")}</strong>
+          </div>
+        </div>
       ) : null}
       {backupsScope !== undefined ? (
         <FileBackupsDialog
@@ -6668,6 +6690,7 @@ function Dashboard({
               <UpdatePreview update={update} currentVersion={LYL_CREATED_WITH_VERSION} />
             </aside>
           ) : null}
+          {announcements.shown && !simpleMode ? <AnnouncementCard announcement={announcements.shown} reveal={announcements.reopened} onClose={announcements.close} /> : null}
           {welcome.hidden === false && !simpleMode ? (
             <DashboardWelcome open={(!hasProjects && !sharedTotal) || welcomeReopened} onHide={welcome.hide} />
           ) : null}
@@ -6707,7 +6730,6 @@ function Dashboard({
               ) : null}
             </div>
           ) : null}
-          {announcements.shown && !simpleMode ? <AnnouncementCard announcement={announcements.shown} reveal={announcements.reopened} onClose={announcements.close} /> : null}
           {whatsNew.view && !simpleMode ? <WhatsNewCard view={whatsNew.view} current={LYL_CREATED_WITH_VERSION} onClose={whatsNew.dismiss} /> : null}
           {simpleMode ? null : <InstallAppHint />}
           {simpleMode ? null : <TabletHint />}
