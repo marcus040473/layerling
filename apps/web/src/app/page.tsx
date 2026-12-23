@@ -4,11 +4,12 @@ import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
+import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designSearch";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -95,6 +96,7 @@ import { UpdatePreview } from "@/components/UpdatePreview";
 import { useWhatsNew } from "@/lib/useWhatsNew";
 import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
+import { reloadableComponent } from "@/lib/lazyPanel";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
 import { findNewerRevision, openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_STORE_NAME, PROJECT_SHAPES_STORE_NAME } from "@/lib/projectShapesDb";
@@ -119,9 +121,9 @@ import { readSelectionSets, writeSelectionSets } from "@/lib/selectionSets";
 import { readCornerRulers, seedStartCornerRuler, writeCornerRulers } from "@/lib/cornerRulerStore";
 import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
-import { DESIGN_DESCRIPTION_MAX_LENGTH, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
+import { DESIGN_DESCRIPTION_MAX_LENGTH, normalizeDesignDescription, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
-import { loadServerDescription, saveServerDescription, type ServerDescription } from "@/lib/serverDescription";
+import { loadServerDescription, saveServerDescription, sendServerDescription, type ServerDescription } from "@/lib/serverDescription";
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
@@ -129,7 +131,7 @@ import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
 import type { LylRestoredProject } from "@/lib/lylProject";
 import { closeNewerDesignWarning, newerDesignWarnings, subscribeToNewerDesigns, warnOfNewerDesign } from "@/lib/newerDesignWarning";
-import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
+import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, manualBackupFileName, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
@@ -139,6 +141,9 @@ import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSuppor
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FILE_BACKUP_SETTINGS_STORAGE_KEY, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { csvSeparator, designListCsv } from "@/lib/designList";
+import { shareFileBackupChanges } from "@/lib/fileBackupsAcrossTabs";
+import { emptyBackupNotice, restoredShapesNotice, unreadableLibraryName } from "@/lib/backupNotices";
+import { shapesForHourlyBackup, useShapesLeftOut } from "@/lib/useShapesLeftOut";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
@@ -215,10 +220,6 @@ function cardMenuView(menu: HTMLElement) {
   const top = Math.max(0, box?.top ?? 0, titleBar && titleBar.bottom > 0 ? titleBar.bottom : 0);
   const bottom = Math.min(window.innerHeight, box?.bottom ?? window.innerHeight);
   return { scroller, top, bottom };
-}
-
-function designMatchesQuery(design: { name: string; description?: string }, normalizedQuery: string) {
-  return design.name.toLowerCase().includes(normalizedQuery) || (design.description?.toLowerCase().includes(normalizedQuery) ?? false);
 }
 
 /**
@@ -468,10 +469,10 @@ function loadEditorModule() {
   return editorModulePromise;
 }
 
-const LayerlingEditor = dynamic(() => loadEditorModule().then((editorModule) => editorModule.LayerlingEditor), {
-  ssr: false,
-  loading: () => <EditorLoadingSkeleton />,
-});
+const LayerlingEditor = reloadableComponent<NonNullable<ComponentProps<(typeof import("@/components/LayerlingEditor"))["LayerlingEditor"]>>>(
+  () => loadEditorModule().then((editorModule) => editorModule.LayerlingEditor),
+  (load) => dynamic(load, { ssr: false, loading: () => <EditorLoadingSkeleton /> }),
+);
 const knownProjectResourceKeys = new Map<string, Set<string>>();
 
 /**
@@ -578,6 +579,7 @@ const StartPageSettings = dynamic(() => import("@/components/StartPageSettings")
 const FileBackupsDialog = dynamic(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog), { ssr: false });
 const BackupDiffersDialog = dynamic(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), { ssr: false });
 const BackupLostDialog = dynamic(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), { ssr: false });
+const DesignDetailsDialog = dynamic(() => import("@/components/DesignDetailsDialog").then((mod) => mod.DesignDetailsDialog), { ssr: false });
 const NewerDesignDialog = dynamic(() => import("@/components/NewerDesignDialog").then((mod) => mod.NewerDesignDialog), { ssr: false });
 
 /** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
@@ -1364,6 +1366,8 @@ export default function Home() {
   const [query, setQuery] = useState("");
   // Bumped whenever a local design description is saved so search hits and card popovers re-read storage.
   const [descriptionsChanged, setDescriptionsChanged] = useState(0);
+  // The design whose name and description are open in a window, from its card or from the editor (Discussion #2998).
+  const [detailsDesignId, setDetailsDesignId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortMode, setSortMode] = useState("recent");
   // The order chosen last time; read after the first render so the page matches what the server sent.
@@ -1535,6 +1539,8 @@ export default function Home() {
       window.removeEventListener("storage", onStorage);
     };
   }, []);
+  // An open list of earlier versions in another tab follows as well.
+  useEffect(() => shareFileBackupChanges(), []);
   // The backup folder (Chrome and Edge): with one the page may write to, all designs are backed up by themselves.
   const [backupFolder, setBackupFolder] = useState<BackupFolderState>(null);
   useEffect(() => {
@@ -1749,6 +1755,8 @@ export default function Home() {
       await Promise.all(pending);
     }
   };
+  // What an import on this page has to say beyond "done", for the editor it opens: the notice here is hidden behind it.
+  const [openedMessage, setOpenedMessage] = useState<{ projectId: string; text: string; wrong: boolean } | null>(null);
   const [projectSaveFailure, setProjectSaveFailure] = useState<{ message: string; at: number; historyTrimmed?: boolean } | null>(null);
   // Designs whose newest state could not be stored (#1652): the revision that failed, until a newer save gets through. While
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
@@ -2386,7 +2394,7 @@ export default function Home() {
 
   const visibleProjects = useMemo(() => {
     void descriptionsChanged;
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = designQuery(query);
     // A project that lives on the server belongs in the folder, not twice in
     // one view. If the server is out of reach the local copy is all there is,
     // so then it does appear here rather than vanishing with the folder.
@@ -2399,8 +2407,8 @@ export default function Home() {
   }, [descriptionsChanged, designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
 
   const visibleFolders = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    if (normalizedQuery) return designFolders.filter((folder) => folder.name.toLowerCase().includes(normalizedQuery)).sort((a, b) => a.name.localeCompare(b.name));
+    const normalizedQuery = designQuery(query);
+    if (normalizedQuery) return designFolders.filter((folder) => nameMatchesQuery(folder.name, normalizedQuery)).sort((a, b) => a.name.localeCompare(b.name));
     return childFolders(designFolders, openFolderId);
   }, [designFolders, openFolderId, query]);
 
@@ -2476,7 +2484,7 @@ export default function Home() {
   };
 
   const visibleSharedProjects = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = designQuery(query);
     const filtered = normalizedQuery ? sharedProjects.filter((project) => designMatchesQuery(project, normalizedQuery)) : sharedProjects;
     return sortDesigns(filtered, sortMode);
   }, [query, sharedProjects, sortMode]);
@@ -3952,7 +3960,7 @@ export default function Home() {
     const folder = scope && "folderId" in scope ? designFolders.find((entry) => entry.id === scope.folderId) : undefined;
     const single = scope && "designIds" in scope && designs.length === 1 ? designs[0] : undefined;
     const named = folder?.name ?? single?.name;
-    const suggestedName = backupFileName(new Date(), named ? backupNamePrefix(named) : undefined);
+    const suggestedName = named ? backupFileName(new Date(), backupNamePrefix(named)) : manualBackupFileName(new Date());
     // A design changed while the backup runs may not be in it, so the backup counts from when it began.
     const startedAt = Date.now();
     if (scope && designs.length === 0) {
@@ -3974,10 +3982,14 @@ export default function Home() {
       noticeNoBackupChosen(() => void oneBackupAtATime(() => backupProjects(scope, true)));
       return;
     }
-    const shapeEntries = scope ? [] : await customShapesBackupEntries().catch(() => []);
+    const unreadableShapes: string[] = [];
+    const shapeEntries = scope ? [] : await customShapesBackupEntries(unreadableShapes).catch(() => {
+      unreadableShapes.push(unreadableLibraryName());
+      return [];
+    });
     const shapeCount = Math.max(0, shapeEntries.length - 1);
     if (designs.length === 0 && shapeCount === 0) {
-      setDashboardNotice(t("notice.backupEmpty"));
+      setDashboardNotice(emptyBackupNotice(unreadableShapes));
       return;
     }
     // Only custom shapes: asked once they are read, which is quick.
@@ -4001,9 +4013,10 @@ export default function Home() {
           rememberFullBackup(startedAt);
           setLastFullBackup(startedAt);
         }
+        const missing = [...skipped, ...unreadableShapes];
         const notes = [
           backupDoneNotice(saved, shapeCount, fileName),
-          ...(skipped.length ? [t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })] : []),
+          ...(missing.length ? [t("notice.backupSkipped", { count: missing.length, names: missing.join("; ") })] : []),
           ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
         ];
         setDashboardNotice(notes.join(" "));
@@ -4056,14 +4069,16 @@ export default function Home() {
   }, [designFolders, localDesigns]);
 
   // All designs together go into the backup folder by themselves, once an hour and only when one changed since the
-  // last time; the last three stay. It asks nothing and says nothing: a folder the browser wants to be asked about
-  // again waits for the button on the start page, because only a click may ask. A manual backup is never interrupted.
+  // last time; the last three stay, and the last complete one when those lack custom shapes. It asks nothing and says
+  // only which custom shapes it had to leave out: a folder the browser wants to be asked about again waits for
+  // the button on the start page, because only a click may ask. A manual backup is never interrupted.
   const autoBackupDesignsRef = useRef(localDesigns);
   autoBackupDesignsRef.current = localDesigns;
   const autoBackupTriedRef = useRef(0);
   // The timer's call is under way (it may still be waiting for a pause in the input); autoBackupRunningRef is true only from
   // when it packs, so a backup by hand is held back only while the two could really hold every design twice (#887).
   const autoBackupEnteredRef = useRef(false);
+  const tellShapesLeftOut = useShapesLeftOut(view === "dashboard" && !dashboardNoticeAction, setDashboardNotice);
   const backupAllIntoFolder = useCallback(async () => {
     if (autoBackupEnteredRef.current || backupBusyRef.current) return;
     const designs = autoBackupDesignsRef.current;
@@ -4100,7 +4115,7 @@ export default function Home() {
       autoBackupTriedRef.current = startedAt;
       // A design whose first save is still waiting for an idle moment would count as one without content.
       await Promise.all(current.map((project) => settledProjectSaves(projectShapeSaveQueuesRef.current, project.id)));
-      const shapeEntries = await customShapesBackupEntries().catch(() => []);
+      const { entries: shapeEntries, leftOut } = await shapesForHourlyBackup();
       const { zip, skipped, lost } = await packBackup(current, null, shapeEntries);
       // Only whole backups go into the folder: the folder keeps the last three, and a backup that left a design out
       // would push a whole one out each hour, until none had that design any more. A design whose content this browser
@@ -4113,7 +4128,7 @@ export default function Home() {
       folderBackupHeldIdsRef.current = lost.length > 0 ? current.map((project) => project.id) : [];
       setFolderBackupHeld(lost.length > 0 ? t("notice.folderBackupHeldLost", { count: lost.length, names: lost.join("; ") }) : "");
       if (lost.length > 0) return;
-      const outcome = await writeFullBackupIntoFolder(zip, new Date(startedAt));
+      const outcome = await writeFullBackupIntoFolder(zip, new Date(startedAt), leftOut.length === 0);
       setFolderBackupFailed(outcome !== "written");
       if (outcome === "written") {
         rememberFolderBackup(startedAt);
@@ -4121,6 +4136,7 @@ export default function Home() {
         // It is a full backup too, so the reminders for "Back up all" stay quiet.
         rememberFullBackup(startedAt);
         setLastFullBackup(startedAt);
+        tellShapesLeftOut(leftOut);
       }
     } catch {
       // The next hour tries again; the designs stay where they are.
@@ -4129,7 +4145,7 @@ export default function Home() {
       autoBackupRunningRef.current = false;
       autoBackupEnteredRef.current = false;
     }
-  }, [packBackup]);
+  }, [packBackup, tellShapesLeftOut]);
   useEffect(() => {
     const first = window.setTimeout(() => void backupAllIntoFolder(), 5_000);
     const timer = window.setInterval(() => void backupAllIntoFolder(), 60_000);
@@ -4165,7 +4181,7 @@ export default function Home() {
   // "Restore backup" brings it back, on this computer or another.
   const backupAllServerDesigns = useCallback(async (asDownload = false): Promise<void> => {
     // Asked before the designs are fetched, while the click still counts (see backupProjects).
-    const target = await pickBackupTarget(backupFileName(new Date(), "layerling-server-backup"), asDownload);
+    const target = await pickBackupTarget(backupFileName(new Date(), "layerling server backup"), asDownload);
     if (!target) {
       noticeNoBackupChosen(() => void oneBackupAtATime(() => backupAllServerDesigns(true)));
       return;
@@ -4189,7 +4205,7 @@ export default function Home() {
       writeBackupProgress(null);
       if (count === 0 && skipped.length === 0 && shapes.count === 0) {
         await dropBackupTarget(target);
-        setDashboardNotice(truncated ? t("notice.backupTruncated") : t("notice.backupEmpty"));
+        setDashboardNotice(emptyBackupNotice(shapes.skipped, truncated));
         return;
       }
       const finished = () => {
@@ -4221,7 +4237,7 @@ export default function Home() {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     let entries;
     let emptyFolderPaths: string[][] = [];
-    let shapes = { added: 0, skipped: 0 };
+    let shapes = { added: 0, skipped: 0, unreadable: [] as string[] };
     let bytes: Uint8Array;
     let backupZip: Awaited<ReturnType<typeof loadBackupZip>>;
     try {
@@ -4263,12 +4279,14 @@ export default function Home() {
         if (error instanceof BackupTooLargeError) throw error;
         return null;
       });
-      if (restoredShapes) shapes = { added: restoredShapes.added, skipped: restoredShapes.skipped };
+      // One the backup's list does not name has no picture and no folder: "My shapes" in the editor takes it, here it is named.
+      if (restoredShapes) shapes = { ...restoredShapes, unreadable: [...restoredShapes.unreadable, ...restoredShapes.unlisted.map((entry) => entry.name)] };
     } catch (error) {
       setDashboardNotice(error instanceof BackupTooLargeError ? error.message : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
-    const shapesNote = (shapes.added + shapes.skipped > 0 ? ` ${t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped })}` : "") + settingsNote;
+    const shapesText = restoredShapesNotice(shapes);
+    const shapesNote = (shapesText ? ` ${shapesText}` : "") + settingsNote;
     if (entries.length === 0 && shapesNote) {
       setDashboardNotice(shapesNote.trim());
       return;
@@ -4588,7 +4606,7 @@ export default function Home() {
       ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
       : "";
     const restoredWithVersions = withVersions(restoredText);
-    setDashboardNotice(restoredWithVersions + (emptyNote && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
+    setDashboardNotice(restoredWithVersions + ((emptyNote || shapesNote || serverProblem) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
     } finally {
       restoreBusyRef.current = false;
     }
@@ -4680,7 +4698,9 @@ export default function Home() {
           : t("status.importedFiles", { count: importedFileNames.length, total: result.files.length });
         const { project: placed, problem } = await placeNewDesign(project);
         if (placed.sharedProject) void refreshSharedProjects();
-        setDashboardNotice([successSummary, ...notes, ...(problem ? [problem] : [])].join(" ") + failureSummary);
+        const summary = [successSummary, ...notes, ...(problem ? [problem] : [])].join(" ") + failureSummary;
+        setDashboardNotice(summary);
+        setOpenedMessage(notes.length || problem || failureSummary ? { projectId: project.id, text: summary, wrong: Boolean(problem || failureSummary) } : null);
         setProjects((current) => [placed, ...current]);
         openEditor(project.id, { allowMissingFromStorage: true });
       } catch (error) {
@@ -4689,42 +4709,47 @@ export default function Home() {
     },
     [askHeightColours, openFolderId, openLylProjectFromFile, placeNewDesign, projects.length, refreshSharedProjects, restoreBackup],
   );
-  openLaunchedFileRef.current = (file, handle) => importFilesFromDashboard([file], handle);
-  // One drop at a time, and none into a restore: each would add to the designs and open the editor on its own.
-  const dropBusyRef = useRef(false);
-  const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => {
-    if (restoreBusyRef.current) {
-      setDashboardNotice(t("notice.restoreBackupRunning"));
-      return;
+  // One import at a time, however it was asked for, and none into a restore: each would add to the designs and open the
+  // editor on its own. How far the running one is stands in the notice.
+  const importRunningRef = useRef(false);
+  const importHeld = useCallback(() => {
+    if (restoreBusyRef.current) setDashboardNotice(t("notice.restoreBackupRunning"));
+    return restoreBusyRef.current || importRunningRef.current;
+  }, []);
+  const importOnStartPage = useCallback(async (files: File[], fileHandle?: LylFileHandle) => {
+    if (importHeld()) return;
+    importRunningRef.current = true;
+    try {
+      await importFilesFromDashboard(files, fileHandle);
+    } catch {
+      // A file that cannot be read before its own turn (taken away meanwhile, a folder named like one): a word instead of nothing at all.
+      setDashboardNotice(t("notice.importProjectFailed"));
+    } finally {
+      importRunningRef.current = false;
     }
-    if (dropBusyRef.current) return;
-    dropBusyRef.current = true;
-    void importFilesFromDashboard(files, handle).finally(() => {
-      dropBusyRef.current = false;
-    });
-  });
+  }, [importFilesFromDashboard, importHeld]);
+  openLaunchedFileRef.current = (file, handle) => importOnStartPage([file], handle);
+  const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => void importOnStartPage(files, handle));
 
   // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
   // Firefox and Safari, the usual file choice opens, as before.
   const restoreBackupFromFolder = useCallback(async () => {
-    if (restoreBusyRef.current) {
-      setDashboardNotice(t("notice.restoreBackupRunning"));
-      return;
-    }
+    if (importHeld()) return;
     const picked = await pickBackupFromFolder().catch(() => "unavailable" as const);
     if (picked === "unavailable") {
       backupRestoreInputRef.current?.click();
       return;
     }
-    if (picked) await importFilesFromDashboard([picked]);
-  }, [importFilesFromDashboard]);
+    if (picked) await importOnStartPage([picked]);
+  }, [importHeld, importOnStartPage]);
 
   /** Chrome and Edge: a file dialog that hands over the file's place, so Save can write back into it (#251). */
   const pickDashboardImport = async () => {
+    if (importHeld()) return;
     if (lylFileAccessSupported()) {
       try {
         const picked = await pickFilesToImport([".lyl", ".skf", ".zip", ".stl", ".obj", ".mtl", ".3mf", ".step", ".stp", ".svg", ".dxf", ".png", ".jpg", ".jpeg"]);
-        if (picked?.length) await importFilesFromDashboard(picked.map((entry) => entry.file), picked.length === 1 ? picked[0].handle : undefined);
+        if (picked?.length) await importOnStartPage(picked.map((entry) => entry.file), picked.length === 1 ? picked[0].handle : undefined);
         return;
       } catch {
         // Fall through to the file field.
@@ -4743,6 +4768,7 @@ export default function Home() {
   };
 
   const openDashboard = (leaving?: { itemCount: number }) => {
+    setOpenedMessage(null);
     const leavingProject = activeProjectId ? projects.find((project) => project.id === activeProjectId) : undefined;
     if (leavingProject && leaving?.itemCount === 0) {
       setEmptyProjectPromptId(leavingProject.id);
@@ -5031,14 +5057,77 @@ export default function Home() {
         return renamed;
       });
     } catch (error) {
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.renameSharedFailed"));
+      sayServerFailure(projectId, error, t("notice.renameSharedFailed"));
     }
+  };
+
+  /** What the server refused, said where the design is seen: the start page's line is not there while the editor is open. */
+  const sayServerFailure = (projectId: string, error: unknown, fallback: string) => {
+    // A TypeError is fetch without a connection: its English words help nobody.
+    const text = error instanceof Error && error.message && !(error instanceof TypeError) ? localizedError(error.message) : fallback;
+    if (viewRef.current === "editor" && activeProjectIdRef.current === projectId) setOpenedMessage({ projectId, text, wrong: true });
+    else setDashboardNotice(text);
+  };
+
+  /**
+   * The description of a server design goes into its file on the server at once, as from its card: kept only here it was
+   * gone when the design was opened from the server again without a save. Where that fails, the message says so and the
+   * text goes along with the design's next save. Reading and writing are one step in turn with the design's saves and
+   * renames, and the text is the newest when its turn comes: of two saved quickly the later one stands.
+   */
+  const sendDescriptionToServer = async (projectId: string) => {
+    const boundTo = () => {
+      const binding = projectsRef.current.find((project) => project.id === projectId)?.sharedProject;
+      return binding && /\.lyl$/i.test(binding.fileName) ? binding : null;
+    };
+    if (!boundTo()) return;
+    try {
+      await queueSharedStep(projectId, async () => {
+        const binding = boundTo();
+        if (!binding) return undefined;
+        const where = binding.path ?? "";
+        const text = readDesignDescription(projectId);
+        const saved = await sendServerDescription({
+          url: `${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, binding.fileName)}`,
+          fileName: binding.fileName,
+          revision: binding.revision,
+          description: text,
+          picture: () => projectThumbnailBlob(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: binding.fileName, path: where, revision: binding.revision })).catch(() => null),
+        });
+        if (!saved) return undefined;
+        const fileName = saved.fileName || binding.fileName;
+        if (fileName !== binding.fileName) {
+          (renamedAwayRef.current[projectId] ??= new Set()).add(binding.fileName);
+          renamedAwayRef.current[projectId]?.delete(fileName);
+        }
+        setSharedBindingNow(projectId, { ...binding, fileName, revision: saved.revision });
+        updateDesignFavorites((current) => updateServerFavorite(current, { path: where, fileName: binding.fileName }, {
+          ...toServerFavorite({ ...(saved as SharedProject), path: where, fileName }),
+          description: text || undefined,
+        }));
+        return undefined;
+      });
+    } catch (error) {
+      sayServerFailure(projectId, error, t("notice.saveSharedFailed"));
+    }
+    await refreshSharedProjects();
+  };
+
+  const saveDesignDetails = (projectId: string, name: string, description: string) => {
+    setDetailsDesignId(null);
+    renameProject(projectId, name);
+    const text = normalizeDesignDescription(description);
+    if (text === readDesignDescription(projectId)) return;
+    writeDesignDescription(projectId, text);
+    setDescriptionsChanged((count) => count + 1);
+    void sendDescriptionToServer(projectId);
   };
 
   if (!mounted) {
     return <StaticIntro />;
   }
 
+  const detailsDesign = detailsDesignId ? projects.find((project) => project.id === detailsDesignId) ?? null : null;
   const activeProject = activeProjectId ? projects.find((project) => project.id === activeProjectId) ?? null : null;
   const activeProjectShapeEntry = activeProjectId ? projectShapesById[activeProjectId] : null;
   const canRenderEditor = !activeProjectId || (Boolean(activeProject) && Boolean(activeProjectShapeEntry));
@@ -5066,7 +5155,7 @@ export default function Home() {
         onChange={(event) => {
           const files = event.currentTarget.files ? Array.from(event.currentTarget.files) : [];
           if (files.length) {
-            void importFilesFromDashboard(files);
+            void importOnStartPage(files);
           }
           event.currentTarget.value = "";
         }}
@@ -5081,7 +5170,7 @@ export default function Home() {
         onChange={(event) => {
           const files = event.currentTarget.files ? Array.from(event.currentTarget.files) : [];
           if (files.length) {
-            void importFilesFromDashboard(files);
+            void importOnStartPage(files);
           }
           event.currentTarget.value = "";
         }}
@@ -5163,7 +5252,8 @@ export default function Home() {
           onLoadSharedDescription={loadSharedDescription}
           onSaveSharedDescription={saveSharedDescription}
           descriptionsChanged={descriptionsChanged}
-          onDescriptionsChanged={() => setDescriptionsChanged((count) => count + 1)}
+          onEditDesignDetails={setDetailsDesignId}
+          designDetailsOpen={detailsDesign !== null}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
           onSaveDesignList={() => void saveDesignList()}
@@ -5175,7 +5265,6 @@ export default function Home() {
           onOpenSharedProject={(project) => void openSharedProject(project)}
           onOpenProject={openEditor}
           onQueryChange={setQuery}
-          onRenameProject={renameProject}
           onRefreshSharedProjects={() => void refreshSharedProjects()}
           sharedTotal={sharedTotal}
           serverTabFirst={Boolean(serverTabFirst)}
@@ -5275,12 +5364,14 @@ export default function Home() {
               onProjectShapesChange={updateProjectShapes}
               onProjectSnapshot={updateProjectSnapshot}
               isProjectThumbnailMissing={isProjectThumbnailMissing}
+              openedMessage={openedMessage}
               projectSaveFailure={projectSaveFailure}
               projectUnsaved={activeProjectId ? unsavedDesignsById[activeProjectId] ?? null : null}
               onProjectWorkspaceChange={updateProjectWorkspace}
               onProjectNameChange={(name) => {
                 if (activeProjectId) renameProject(activeProjectId, name);
               }}
+              onEditProjectDetails={() => setDetailsDesignId(activeProjectId)}
               onCreateProjectFromState={createProjectFromHistoryState}
               projectId={activeProjectId}
               projectName={activeProject?.name}
@@ -5297,6 +5388,16 @@ export default function Home() {
         </SafeModeErrorBoundary>
       ) : null}
       {view === "editor" && (editorLoading || !canRenderEditor) ? <EditorLoadingSkeleton /> : null}
+      {detailsDesign ? (
+        <DesignDetailsDialog
+          key={`details-${detailsDesign.id}`}
+          name={detailsDesign.name}
+          nameLimit={PROJECT_NAME_LIMIT}
+          description={readDesignDescription(detailsDesign.id)}
+          onSave={(name, description) => saveDesignDetails(detailsDesign.id, name, description)}
+          onClose={() => setDetailsDesignId(null)}
+        />
+      ) : null}
       {heightColoursDialog}
       {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
       {newerDesigns.length ? <NewerDesignDialog designs={newerDesigns} current={LYL_CREATED_WITH_VERSION} onClose={closeNewerDesignWarning} /> : null}
@@ -5522,7 +5623,8 @@ function Dashboard({
   onLoadSharedDescription,
   onSaveSharedDescription,
   descriptionsChanged,
-  onDescriptionsChanged,
+  onEditDesignDetails,
+  designDetailsOpen,
   onImportFile,
   onBackupAll,
   onBackupProjects,
@@ -5540,7 +5642,6 @@ function Dashboard({
   onOpenSharedProject,
   onOpenProject,
   onQueryChange,
-  onRenameProject,
   onRefreshSharedProjects,
   sharedTotal,
   serverTabFirst,
@@ -5622,7 +5723,10 @@ function Dashboard({
   onLoadSharedDescription: (project: SharedProject) => Promise<ServerDescription | null>;
   onSaveSharedDescription: (project: SharedProject, loaded: ServerDescription, text: string) => Promise<boolean>;
   descriptionsChanged: number;
-  onDescriptionsChanged: () => void;
+  /** Opens the window with a design's name and description (Discussion #2998). */
+  onEditDesignDetails: (projectId: string) => void;
+  /** That window is open: no card shows its description beside it. */
+  designDetailsOpen: boolean;
   onImportFile: () => void;
   onBackupAll: () => void;
   onBackupProjects: (designIds: string[]) => void;
@@ -5640,7 +5744,6 @@ function Dashboard({
   onOpenSharedProject: (project: SharedProject) => void;
   onOpenProject: (projectId: string) => void;
   onQueryChange: (value: string) => void;
-  onRenameProject: (projectId: string, name: string) => void;
   onRefreshSharedProjects: (path?: string) => void;
   /** Designs in the whole server store, for its tab; null until the server has answered. */
   sharedTotal: number | null;
@@ -5696,16 +5799,11 @@ function Dashboard({
   const [draggedStoreFolderPath, setDraggedStoreFolderPath] = useState<string | null>(null);
   const [draggedProjectId, setDraggedProjectId] = useState<string | null>(null);
   const [dropFolderPath, setDropFolderPath] = useState<string | null>(null);
-  const [projectPendingRenameId, setProjectPendingRenameId] = useState<string | null>(null);
-  // The description of a design (Discussion #2278): which design's is being written, the text in the box, and a count
-  // that goes up when one is saved, so the cards read theirs again.
-  const [projectDescriptionId, setProjectDescriptionId] = useState<string | null>(null);
+  // The description of a design on the server (Discussion #2278), once its file has been read, and the text in the box.
+  // A design of this browser has its name and description in one window (DesignDetailsDialog, Discussion #2998).
   const [projectDescriptionDraft, setProjectDescriptionDraft] = useState("");
-  // The same dialog for a design on the server, once its file has been read.
   const [sharedDescriptionEdit, setSharedDescriptionEdit] = useState<{ project: SharedProject; loaded: ServerDescription } | null>(null);
   const [sharedDescriptionSaving, setSharedDescriptionSaving] = useState(false);
-  const descriptionName = sharedDescriptionEdit?.project.name ?? null;
-  const [projectNameDraft, setProjectNameDraft] = useState("");
   // One dialog for both jobs: a new folder and a folder being renamed differ
   // in their heading and their button, not in what has to be typed.
   const [folderDialog, setFolderDialog] = useState<{ mode: "create" } | { mode: "rename"; path: string; current: string } | null>(null);
@@ -5820,8 +5918,6 @@ function Dashboard({
   const sharedProjectPendingDelete = shownSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
     ?? favoriteSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
     ?? null;
-  const projectPendingRename = localDesigns.find((project) => project.id === projectPendingRenameId) ?? null;
-  const projectForDescription = localDesigns.find((project) => project.id === projectDescriptionId) ?? null;
   const projectDescriptions = useMemo(() => {
     void descriptionsChanged;
     return new Map(localDesigns.map((project) => [project.id, readDesignDescription(project.id)]));
@@ -5951,22 +6047,12 @@ function Dashboard({
     descriptionSeqRef.current += 1;
   }, []);
 
-  const startProjectDescription = (project: DashboardProject) => {
-    descriptionSeqRef.current += 1;
-    setOpenProjectMenuId(null);
-    setOpenFavoriteMenuKey(null);
-    setSharedDescriptionEdit(null);
-    setProjectDescriptionId(project.id);
-    setProjectDescriptionDraft(readDesignDescription(project.id));
-  };
-
   const startSharedDescription = async (project: SharedProject) => {
     const seq = ++descriptionSeqRef.current;
     setOpenSharedProjectMenuKey(null);
     setOpenFavoriteMenuKey(null);
     const loaded = await onLoadSharedDescription(project);
     if (!loaded || descriptionSeqRef.current !== seq) return;
-    setProjectDescriptionId(null);
     setProjectDescriptionDraft(loaded.description);
     setSharedDescriptionEdit({ project, loaded });
   };
@@ -5975,31 +6061,24 @@ function Dashboard({
     descriptionSeqRef.current += 1;
     setSharedDescriptionSaving(false);
     setSharedDescriptionEdit(null);
-    setProjectDescriptionId(null);
     setProjectDescriptionDraft("");
   };
 
   const confirmProjectDescription = () => {
-    if (sharedDescriptionEdit) {
-      if (sharedDescriptionSaving) return;
-      const seq = descriptionSeqRef.current;
-      setSharedDescriptionSaving(true);
-      void onSaveSharedDescription(sharedDescriptionEdit.project, sharedDescriptionEdit.loaded, projectDescriptionDraft)
-        .then((saved) => { if (saved && descriptionSeqRef.current === seq) closeProjectDescription(); })
-        .finally(() => { if (descriptionSeqRef.current === seq) setSharedDescriptionSaving(false); });
-      return;
-    }
-    if (!projectForDescription) return;
-    writeDesignDescription(projectForDescription.id, projectDescriptionDraft);
-    onDescriptionsChanged();
-    closeProjectDescription();
+    if (!sharedDescriptionEdit || sharedDescriptionSaving) return;
+    const seq = descriptionSeqRef.current;
+    setSharedDescriptionSaving(true);
+    void onSaveSharedDescription(sharedDescriptionEdit.project, sharedDescriptionEdit.loaded, projectDescriptionDraft)
+      .then((saved) => { if (saved && descriptionSeqRef.current === seq) closeProjectDescription(); })
+      .finally(() => { if (descriptionSeqRef.current === seq) setSharedDescriptionSaving(false); });
   };
 
-  const startProjectRename = (project: DashboardProject) => {
+  const startDesignDetails = (project: DashboardProject) => {
+    // A server design's description still being read does not open over this window.
+    descriptionSeqRef.current += 1;
     setOpenProjectMenuId(null);
     setOpenFavoriteMenuKey(null);
-    setProjectPendingRenameId(project.id);
-    setProjectNameDraft(project.name);
+    onEditDesignDetails(project.id);
   };
 
   // Folder cards and the steps of the trail are the same kind of target: they
@@ -6023,6 +6102,8 @@ function Dashboard({
         if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === targetPath ? null : current));
       },
       onDrop: (event: DragEvent<HTMLElement>) => {
+        // Files dropped here are for the page (#2971).
+        if (!accepts()) return;
         event.preventDefault();
         const dragged = draggedSharedKey
           ? sharedProjects.find((project) => sharedProjectKey(project) === draggedSharedKey)
@@ -6157,6 +6238,8 @@ function Dashboard({
         if (!dragLeftForInside(event)) setLocalDropTarget((current) => (current === key ? null : current));
       },
       onDrop: (event: DragEvent<HTMLElement>) => {
+        // Files dropped here are for the page (#2971).
+        if (!accepts()) return;
         event.preventDefault();
         const projectId = draggedProjectId;
         const folderId = draggedFolderId;
@@ -6165,17 +6248,6 @@ function Dashboard({
         else if (folderId) onMoveFolder(folderId, targetId);
       },
     };
-  };
-
-  const closeProjectRename = () => {
-    setProjectPendingRenameId(null);
-    setProjectNameDraft("");
-  };
-
-  const confirmProjectRename = () => {
-    if (!projectPendingRename || !projectNameDraft.trim()) return;
-    onRenameProject(projectPendingRename.id, projectNameDraft);
-    closeProjectRename();
   };
 
   const closeAllCardMenus = () => {
@@ -6297,13 +6369,9 @@ function Dashboard({
           <Star size={16} fill={favorited ? "currentColor" : "none"} />
           <span>{t(favorited ? "favorites.remove" : "favorites.add")}</span>
         </button>
-        <button type="button" role="menuitem" onClick={() => startProjectRename(project)}>
+        <button type="button" role="menuitem" onClick={() => startDesignDetails(project)}>
           <Pencil size={16} />
-          <span>{t("common.rename")}</span>
-        </button>
-        <button type="button" role="menuitem" title={t("dashboard.descriptionTitle")} onClick={() => startProjectDescription(project)}>
-          <FileText size={16} />
-          <span>{t("dashboard.description")}</span>
+          <span>{t("dashboard.nameAndDescription")}</span>
         </button>
         <button
           type="button"
@@ -6487,7 +6555,7 @@ function Dashboard({
           <DesignDescriptionPopover
             name={project.name}
             text={description}
-            disabled={openFavoriteMenuKey === menuKey || projectDescriptionId !== null}
+            disabled={openFavoriteMenuKey === menuKey || designDetailsOpen}
           />
         ) : undefined,
         optionsLabel: t("dashboard.projectOptionsFor", { name: project.name }),
@@ -6541,11 +6609,12 @@ function Dashboard({
         if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === ":browser" ? null : current));
       },
       onDrop: (event) => {
+        if (!draggedSharedKey || !canTakeIntoBrowser) return;
         event.preventDefault();
         const dragged = sharedProjects.find((project) => sharedProjectKey(project) === draggedSharedKey);
         setDraggedSharedKey(null);
         setDropFolderPath(null);
-        if (dragged && canTakeIntoBrowser) setSharedProjectPendingTake(dragged);
+        if (dragged) setSharedProjectPendingTake(dragged);
       },
     },
   };
@@ -6566,6 +6635,7 @@ function Dashboard({
         if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === "server" ? null : current));
       },
       onDrop: (event) => {
+        if (!draggedProjectId && !draggedFolderId) return;
         event.preventDefault();
         const projectId = draggedProjectId;
         const folderId = draggedFolderId;
@@ -7379,7 +7449,7 @@ function Dashboard({
                         <DesignDescriptionPopover
                           name={project.name}
                           text={projectDescriptions.get(project.id) ?? ""}
-                          disabled={openProjectMenuId === project.id || projectDescriptionId !== null || draggedProjectId !== null}
+                          disabled={openProjectMenuId === project.id || designDetailsOpen || draggedProjectId !== null}
                         />
                       ) : null}
                       {/* A design found by the search says which folder it is in, and takes you there. */}
@@ -7567,48 +7637,7 @@ function Dashboard({
         </DashboardConfirmDialog>
       ) : null}
 
-      {projectPendingRename ? (
-        <DashboardConfirmDialog
-          labelledBy="rename-project-title"
-          className="dashboard-confirm-dialog dashboard-rename-dialog"
-          onEscape={closeProjectRename}
-          onSubmit={(event) => {
-            event.preventDefault();
-            confirmProjectRename();
-          }}
-        >
-          {(handleProps) => (
-            <>
-              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
-                <strong id="rename-project-title">{t("confirm.renameTitle")}</strong>
-                <button type="button" aria-label={t("confirm.renameCancel")} onClick={closeProjectRename}>
-                  <X size={18} />
-                </button>
-              </header>
-              <label>
-                <span>{t("confirm.projectName")}</span>
-                <input
-                  autoFocus
-                  maxLength={80}
-                  value={projectNameDraft}
-                  onChange={(event) => setProjectNameDraft(event.currentTarget.value)}
-                  aria-label={t("confirm.projectName")}
-                />
-              </label>
-              <div className="dashboard-confirm-actions">
-                <button className="dashboard-confirm-cancel" type="button" onClick={closeProjectRename}>
-                  {t("confirm.cancel")}
-                </button>
-                <button className="dashboard-confirm-save" type="submit" disabled={!projectNameDraft.trim()}>
-                  {t("common.save")}
-                </button>
-              </div>
-            </>
-          )}
-        </DashboardConfirmDialog>
-      ) : null}
-
-      {projectForDescription || sharedDescriptionEdit ? (
+      {sharedDescriptionEdit ? (
         <DashboardConfirmDialog
           labelledBy="describe-project-title"
           className="dashboard-confirm-dialog dashboard-rename-dialog dashboard-description-dialog"
@@ -7621,7 +7650,7 @@ function Dashboard({
           {(handleProps) => (
             <>
               <header className="movable" title={t("panel.moveHint")} {...handleProps}>
-                <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: descriptionName ?? projectForDescription?.name ?? "" })}</strong>
+                <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: sharedDescriptionEdit.project.name })}</strong>
                 <button type="button" aria-label={t("confirm.cancel")} onClick={closeProjectDescription}>
                   <X size={18} />
                 </button>

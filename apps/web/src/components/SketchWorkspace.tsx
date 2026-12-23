@@ -1,6 +1,7 @@
 "use client";
 
 import { referenceImageOpacity } from "@/lib/referenceImage";
+import type { SketchReferencePicture } from "@/lib/editorSketchCad";
 import { useViewBarHidden } from "@/lib/viewBarHidden";
 import { pressedDigit, pressedKey } from "@/lib/keyPressed";
 import { previewLabelSpot } from "@/lib/sketchPreviewLabel";
@@ -11,6 +12,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
+import { keepFocusFromPress, releaseNonTextControl } from "@/lib/blurActiveTextField";
 import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
@@ -81,6 +83,7 @@ import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdg
 import { capturePointer } from "@/lib/pointerCapture";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
+import { noteSpaceMouseViewCamera, useSpaceMouseReportRecording } from "@/lib/spaceMouseReport";
 import { useMiddleClick } from "@/lib/middleClick";
 import { sketchBoardSize, sketchFarthestReach, sketchMinZoom, sketchPointerReach } from "@/lib/sketchBoard";
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
@@ -120,6 +123,8 @@ type SketchWorkspaceProps = {
   referenceShapes: WorkplaneShape[];
   /** Where a workplane inside a body cuts it: the outline of the cut per body (id), as an SVG path of loops. */
   referenceSlices?: Record<string, string>;
+  /** The reference images a sketch off the plate looks at, per image (id): where their picture lies on the sketch plane (Discussion #2993). */
+  referencePictures?: Record<string, SketchReferencePicture>;
   /** All edges of the bodies seen through, projected onto the sketch plane, as one SVG path (#354). */
   referenceEdges?: string;
   showReferenceEdges?: boolean;
@@ -681,9 +686,9 @@ function importedMeshSilhouette(shape: WorkplaneShape): SilhouetteLoop[] | null 
 /**
  * How a reference image of the 3D editor (#680, #2085), a thin box with its picture on top, is laid in the sketch: the SVG
  * transform that sets its picture at its place as the 3D view shows it from above, turned and mirrored as it is there
- * (#2090). Null where the picture is not shown, only the outline: a tilted picture, or one seen from a face's plane, comes
- * projected as a mesh (its picture would be stretched into the box around it, its turn lost), and one mirrored up/down has
- * its picture underneath, out of sight from above.
+ * (#2090). Null for a tilted picture or one seen from a face's plane: it comes projected as a mesh (its picture would be
+ * stretched into the box around it, its turn lost), and sketchReferencePictureOnWorkplane says whether and where its picture
+ * shows. Null too for one mirrored up/down: its picture is underneath, out of sight from above.
  */
 export function sketchReferenceImageTransform(shape: WorkplaneShape, footprint?: SketchReferenceFootprint | null): string | null {
   if (!shape.imagePlate?.dataUrl || shape.kind !== "box" || shape.importedMesh || shape.mirrorY || footprint?.world) return null;
@@ -908,6 +913,9 @@ export function footprintOfPositions(
 /** Two presses on a line no further apart than this (ms) are a double click. */
 const SKETCH_DOUBLE_CLICK_MS = 400;
 
+/** The place Z has on this keyboard, once it was pressed on its own: kept for the next sketch as well. */
+let zKeyPlace = "";
+
 export function SketchWorkspace({
   profile,
   operation = "extrude",
@@ -918,6 +926,7 @@ export function SketchWorkspace({
   revolvePreviewPositions = null,
   referenceShapes,
   referenceSlices,
+  referencePictures,
   referenceEdges,
   showReferenceEdges,
   onToggleReferenceEdges,
@@ -2137,6 +2146,8 @@ export function SketchWorkspace({
       event.stopPropagation();
       return;
     }
+    // The press's default is prevented, so a list, slider or tick used before kept Delete, F and the arrow keys.
+    releaseNonTextControl(event.currentTarget, event.target);
     emptyPressRef.current = null;
     viewSlide.stop();
     // The presentation changes nothing: whatever button and tool, a drag moves the sheet.
@@ -2149,7 +2160,9 @@ export function SketchWorkspace({
     if (notePoint) {
       event.preventDefault();
       event.stopPropagation();
-      setEditingNoteId(onAddNote!(notePoint));
+      const placed = onAddNote!(notePoint);
+      setEditingNoteId(placed);
+      if (placed) keepFocusFromPress();
       return;
     }
     // With Cruise on, a left-click anywhere places the carried shape there (Discussion #2526).
@@ -2231,30 +2244,45 @@ export function SketchWorkspace({
   // lets go or the point is placed, and the point it was added to (where the pointer put it).
   const wheelNudgeRef = useRef(0);
   const wheelBaseRef = useRef<{ x: number; z: number } | null>(null);
-  const wheelDragKey = pointerAction ? `${pointerAction.kind}:${pointerAction.pointerId}` : null;
-  const drawingFrom = !pointerAction && activePoint && ["line", "bezier", "smooth"].includes(tool)
+  // The view dragged along in the middle of a line is no drag of its own: the line and its step go on after it.
+  const panning = pointerAction?.kind === "pan";
+  const wheelDragKey = pointerAction && !panning ? `${pointerAction.kind}:${pointerAction.pointerId}` : null;
+  const lineFrom = activePoint && ["line", "bezier", "smooth"].includes(tool)
     ? activePoint
-    : !pointerAction && pendingMeasurementStart && tool === "measure"
+    : pendingMeasurementStart && tool === "measure"
     ? pendingMeasurementStart
     : null;
+  const drawingFrom = pointerAction ? null : lineFrom;
   useEffect(() => {
     wheelNudgeRef.current = 0;
     wheelBaseRef.current = null;
-  }, [wheelDragKey, drawingFrom?.x, drawingFrom?.z, tool]);
+    // An undo in the middle of a line begins it elsewhere, without the step and the axis lock it had. A point just
+    // placed is where the line ends already.
+    if (lineFrom && hoverRef.current && Math.hypot(hoverRef.current.x - lineFrom.x, hoverRef.current.z - lineFrom.z) < 1e-9) return;
+    hoverAtPointer(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only another start, tool or drag; the pointer and the keys have their own handlers
+  }, [wheelDragKey, lineFrom?.x, lineFrom?.z, tool]);
   // Z held swaps what the wheel does (wheelNudgesSketch): a drag zooms with it, a line being drawn gets a fine step.
   const zHeldRef = useRef(false);
   const zCodeRef = useRef("");
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.type === "keyup") {
-        // With Option held a Mac names another sign when Z is let go, so the key's place counts as well.
-        if (pressedKey(event) === "z" || (event.code && event.code === zCodeRef.current)) zHeldRef.current = false;
+        // With Option held a Mac names another sign when Z is let go, so the key's place counts as well. Let go under
+        // Command it says nothing at all: Z ends with Command then, and held on it repeats.
+        if (event.key === "Meta" || pressedKey(event) === "z" || (event.code && event.code === zCodeRef.current)) zHeldRef.current = false;
         return;
       }
-      if (pressedKey(event) !== "z") return;
+      // Option held first, the Mac writes another sign for Z too ("Ω", which pressedKey takes for a Greek keyboard's): its
+      // key's place counts, once pressed on its own the place it has on this keyboard. Before that "Ω" is Z in either
+      // place it may have, and "¥" is a German keyboard's Y.
+      const place = zKeyPlace || (event.key === "Ω" && event.code === "KeyY" ? "KeyY" : event.key === "¥" ? "" : "KeyZ");
+      const alone = pressedKey(event) === "z";
+      if (!alone && !(event.altKey && !/^[a-z]$/i.test(event.key) && event.code === place)) return;
       if (event.ctrlKey || event.metaKey || event.isComposing || event.keyCode === 229 || isTypingTarget(event.target)) return;
       zHeldRef.current = true;
       zCodeRef.current = event.code;
+      if (alone && event.code) zKeyPlace = event.code;
     };
     const release = () => {
       zHeldRef.current = false;
@@ -2316,24 +2344,41 @@ export function SketchWorkspace({
     return true;
   };
 
-  // The view zooms or slides under a still pointer while a line is being drawn: the end of the line is worked out
-  // again, so it shows where a click would put it. At the sheet's edge the view does not follow the pointer exactly,
-  // and the reach of the snapping changes with the zoom (#2975).
-  const followedViewRef = useRef(view);
-  const typingLine = typedLine !== null;
-  useLayoutEffect(() => {
-    // While a length is typed the line keeps the direction it had; what the view did meanwhile is made up for after.
-    if (typingLine || followedViewRef.current === view) return;
-    followedViewRef.current = view;
+  /** The end of the line being drawn, or the spot of the next click or shape, worked out again from where the pointer rests. */
+  const hoverAtPointer = (lock = axisLock) => {
     const pointer = lastPointerRef.current;
-    if (!drawingFrom || !pointer || keyboardCursorRef.current) return;
+    if (!pointer || pointerAction) return;
+    if (cruisePrimitive) {
+      setCruiseSpot(dropPointFromEvent({ ...pointer, altKey: Boolean(pointer.altKey) }));
+      return;
+    }
+    if (keyboardCursorRef.current || !["line", "arc", "bezier", "smooth", "measure"].includes(tool)) return;
     const point = pointFromEvent(pointer);
     if (!point) return;
-    const base = drawTowards(drawingFrom, pointer, point, Boolean(pointer.shiftKey));
+    if (!drawingFrom) {
+      setHover(point);
+      return;
+    }
+    const base = drawTowards(drawingFrom, pointer, point, Boolean(pointer.shiftKey), lock);
     wheelBaseRef.current = base;
     setHover(pointCarriedAlong(drawingFrom, base, wheelNudgeRef.current));
+  };
+
+  // The view zooms or slides under a still pointer while something is being drawn: its end is worked out again, so it
+  // shows where a click would put it. At the sheet's edge the view does not follow the pointer exactly, and the reach
+  // of the snapping changes with the zoom (#2975).
+  const followedViewRef = useRef<typeof view | null>(view);
+  const typingLine = typedLine !== null;
+  useLayoutEffect(() => {
+    // While a length is typed the line keeps the direction it had, and while the view is dragged the pointer holds it;
+    // what the view did meanwhile is made up for after.
+    // An undo can come while the view is held, too: made up for even when the view did not move.
+    if (panning) followedViewRef.current = null;
+    if (typingLine || panning || followedViewRef.current === view) return;
+    followedViewRef.current = view;
+    hoverAtPointer();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the view; the pointer and the keys have their own handlers
-  }, [view, typingLine]);
+  }, [view, typingLine, panning]);
 
   const handlePlanePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     keyboardCursorRef.current = false;
@@ -2741,6 +2786,20 @@ export function SketchWorkspace({
     }));
   }, [stopViewSlide]);
 
+  // The 3D mouse report (#2257) measures the sheet here, frame by frame, as the 3D view's camera there.
+  const reportRecording = useSpaceMouseReportRecording();
+  useEffect(() => {
+    if (!reportRecording) return;
+    let frame = 0;
+    const sample = () => {
+      const { pan: at, zoom: scale } = viewRef.current;
+      noteSpaceMouseViewCamera({ x: 0, y: 0, z: 0, w: 1 }, { x: at.x, y: 0, z: at.z }, scale, "sketch");
+      frame = window.requestAnimationFrame(sample);
+    };
+    frame = window.requestAnimationFrame(sample);
+    return () => window.cancelAnimationFrame(frame);
+  }, [reportRecording]);
+
   // On the plate the 3D mouse's Fit and Home view commands do what F and Home do.
   useEffect(() => onSpaceMouseDriverCommand((id) => {
     if (editorKeysHeld()) return;
@@ -3003,11 +3062,15 @@ export function SketchWorkspace({
     }),
   );
   useEffect(() => {
-    if (!hasKeyboardDrawing) keyboardCursorRef.current = false;
+    if (hasKeyboardDrawing || !keyboardCursorRef.current) return;
+    keyboardCursorRef.current = false;
+    // An undo took away the line the arrow keys aimed: the pointer names the next spot again. A length being typed keeps their aim.
+    if (!typedLine) hoverAtPointer(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the drawing by keys ends
   }, [hasKeyboardDrawing]);
 
-  // A lock holds for one point or one drag: the next line starts free.
-  const axisLockScope = `${tool}|${activePoint ? `${activePoint.x},${activePoint.z}` : ""}|${pendingMeasurementStart ? `${pendingMeasurementStart.x},${pendingMeasurementStart.z}` : ""}|${pointerAction?.kind ?? ""}`;
+  // A lock holds for one point or one drag, also while the view is dragged in between: the next line starts free.
+  const axisLockScope = `${tool}|${activePoint ? `${activePoint.x},${activePoint.z}` : ""}|${pendingMeasurementStart ? `${pendingMeasurementStart.x},${pendingMeasurementStart.z}` : ""}|${panning ? "" : pointerAction?.kind ?? ""}`;
   useEffect(() => setAxisLock(null), [axisLockScope]);
 
   // Latest selection-snap data for mid-drag modifier toggles (Shift/Alt) without moving the pointer.
@@ -4109,6 +4172,16 @@ export function SketchWorkspace({
           ) : null}
           <g className="sketch-reference-shapes" pointerEvents="none">
             {referenceShapes.filter((shape) => !partsHidden && !shape.hidden).map((shape) => {
+              const picture = referencePictures?.[shape.id];
+              if (picture && shape.imagePlate?.dataUrl) {
+                const box = { x: -picture.width / 2, y: -picture.depth / 2, width: picture.width, height: picture.depth };
+                return (
+                  <g key={shape.id} transform={picture.transform}>
+                    <image className="sketch-reference-image" href={shape.imagePlate.dataUrl} {...box} opacity={referenceImageOpacity(shape)} preserveAspectRatio="none" />
+                    <rect className="sketch-reference-mesh-outline" {...box} fill="none" />
+                  </g>
+                );
+              }
               const slice = referenceSlices?.[shape.id];
               if (slice) {
                 return (
