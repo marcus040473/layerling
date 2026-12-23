@@ -27,7 +27,7 @@ Verktygsfältet i skissläget är indelat i områden. Nedan har varje verktyg et
 Klicka ut punkter en efter en.
 Håll ned [[Shift]] för att fästa den nya linjen i steg om 15°, inklusive vågrätt och lodrätt.
 Ett tryck på [[X]] eller [[Y]] håller i stället linjen exakt vågrät eller lodrät tills du klickar; en streckad linje och en notis överst visar det, och samma tangent igen släpper den.
-Vrid mushjulet för att göra linjen lite längre eller kortare: 0,01 mm per hack, 0,1 mm med [[Shift]]. Håll ned [[Z]] medan du vrider för att zooma i stället.
+Mushjulet zoomar medan du ritar. Håll ned [[Z]] medan du vrider för att i stället göra linjen lite längre eller kortare: 0,01 mm per hack, 0,1 mm tillsammans med [[Shift]].
 => Längden och vinkeln för den nya linjen visas vid pekaren.
 För att skriva in hur lång den ska vara, se [Linjer med siffror](#linjer-med-siffror).
 > Varje punkt du klickar hamnar på det fästrutnät som är inställt under {{ui:inspector.snapGrid}}. Med [[Shift]] nedtryckt går steget om 15° före: längden följer fortfarande rutnätsstegen, men ändpunkten kan hamna mellan rutnätslinjerna.
@@ -149,6 +149,7 @@ För att frigöra den klickar du på hänglåset i dess hörn medan den är mark
 
 ::: icon=refine {{ui:sketch.refine}}
 Klicka på en sträcka för att lägga till en punkt.
+=> Verktyget förblir valt, så du kan lägga till flera punkter efter varandra.
 Med {{ui:sketch.select}} lägger ett dubbelklick på en linje också till en punkt där.
 Klicka på en punkt för att ta bort den.
 => layerling binder samman dess två grannar, så att konturen förblir sluten.
@@ -178,6 +179,7 @@ Lägg en mallbild under skissen för att rita av den, se [En bild som mall](#en-
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} och {{ui:editor.tool.delete}} fungerar på markerade punkter, linjer och bilder, precis som i 3D-redigeraren; [[Ctrl]]+[[X]] klipper ut.
 => Inklistrad och duplicerad geometri hamnar bredvid originalet med 10 mm mellanrum, på en fri plats där den inte nuddar någon befintlig linje, så att den aldrig kopplas ihop med det som redan finns där.
 => Den förblir markerad, så att du kan dra den direkt på plats.
+=> Vill du lägga en kopia där du vill ha den, markera flera delar, håll ned [[Alt]] ([[Option]] på Mac) och dra i en av linjerna eller inuti ramen. En enda markerad linje böjs i stället av det draget.
 {{ui:sketch.undo}} och {{ui:sketch.redo}} tar ett steg bakåt respektive framåt igen.
 :::
 
@@ -354,6 +356,8 @@ Väggarna lutar nu både på utsidan och insidan. Avsmalning skalar hela konture
 
 Med {{ui:sketch.addImage}} lägger du ett foto eller en ritning under skissen och ritar av den, när som helst, även före den första linjen. Du kan ställa in storlek, opacitet och position. När bilden sitter rätt låser du den med [[Ctrl]]+[[L]] så att du inte flyttar den av misstag medan du ritar. En låst bild är ur vägen: klick går rakt igenom den, så du kan markera linjer och punkter ovanpå den och dra en ram över dem. Hänglåset i dess hörn låser upp den med ett klick; [[Alt]]+klick markerar den utan att låsa upp den. Om bildinställningarna vid högra kanten skymmer bilden drar du bort dem i rubrikraden; ett dubbelklick på den dockar dem igen.
 
+{{ui:sketch.imageBrightness}} och {{ui:sketch.imageContrast}} gör det lättare att rita av ett urblekt eller mörkt foto för hand. De ändrar bara visningen, inte själva bilden eller det som den automatiska spårningen läser.
+
 Under {{ui:sketch.imageAlign}} riktar du upp ett foto som inte tagits rakt:
 
 - **{{ui:sketch.imageRotation}}:** Vrid bilden runt sin mitt, med de böjda pilarna utanför hörnen eller som ett tal i grader. Med [[Shift]] fäster pilarna i steg om 15°. Innanför ringen som visas när du vrider fäster de i steg om 22,5°, utanför i hela grader.
@@ -388,8 +392,8 @@ Trädet bredvid ett hus, en figur framför en rörig bakgrund – där ingen fä
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | medan du ritar: fäst linjen i steg om 15°; medan du drar: håll flytten längs en axel |
 | [[X]], [[Y]] | medan du ritar eller drar: håll linjen eller flytten på den axeln; samma tangent igen släpper |
-| mushjul | medan du ritar eller drar: lite längre eller kortare; med [[Z]] nedhållen: zooma |
-| [[Alt]] | när du sätter eller drar en punkt: bara på rutnätet, utan att fästa mot hörn och mittpunkter; med {{ui:sketch.select}}: klick på en punkt växlar mellan hörn och mjuk punkt, dra i ett handtag delar handtagen, dra i en linje böjer den till en kurva |
+| mushjul | medan du ritar: zooma, med [[Z]] nedhållen lite längre eller kortare; medan du drar: lite längre eller kortare, med [[Z]] nedhållen zooma |
+| [[Alt]] | när du sätter eller drar en punkt: bara på rutnätet, utan att fästa mot hörn och mittpunkter; med {{ui:sketch.select}}: klick på en punkt växlar mellan hörn och mjuk punkt, dra i ett handtag delar handtagen, dra i en linje böjer den till en kurva, dra i en markering av flera delar för att dra en kopia |
 | siffra, [[<]], [[Tab]], [[Enter]] | medan du ritar: skriv in och ange längd och vinkel för nästa linje |
 | [[1]] till [[5]] | medan du inte ritar: välj {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} och en markering gör [[1]]–[[3]] rak/hörn, kurva eller mjuk |
 | [[6]], [[7]], [[8]] | medan du inte ritar: slå på och av {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} och {{ui:sketch.bezierSplit}}; [[8]] delar handtagen på de markerade mjuka punkterna |

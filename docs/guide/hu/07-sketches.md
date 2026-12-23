@@ -27,7 +27,7 @@ A szalag vázlatmódban területekre oszlik. Alább minden eszköz saját kárty
 Kattints egymás után pontokra.
 Tartsd nyomva a [[Shift]] billentyűt, hogy az új vonal 15°-os lépésekben illeszkedjen, a vízszintest és a függőlegest is beleértve.
 Az [[X]] vagy az [[Y]] koppintása ehelyett pontosan vízszintesen vagy függőlegesen tartja a vonalat, amíg nem kattintasz; egy szaggatott vonal és egy felül megjelenő üzenet mutatja, és ugyanaz a billentyű újra felold.
-Forgasd az egérgörgőt, hogy a vonal kicsit hosszabb vagy rövidebb legyen: kattanásonként 0,01 mm, a [[Shift]] billentyűvel 0,1 mm. Ha forgatás közben nyomva tartod a [[Z]] billentyűt, inkább nagyít.
+Rajzolás közben az egérgörgő nagyít és kicsinyít. Ha forgatás közben nyomva tartod a [[Z]] billentyűt, helyette a vonal lesz kicsit hosszabb vagy rövidebb: kattanásonként 0,01 mm, a [[Shift]] billentyűvel együtt 0,1 mm.
 => Az új vonal hossza és szöge a mutatónál látszik.
 Ha begépelnéd, milyen hosszú legyen, lásd [Vonalak számokkal](#vonalak-szamokkal).
 > Minden pont, amelyre kattintasz, a {{ui:inspector.snapGrid}} alatt beállított rácsra kerül. Nyomva tartott [[Shift]] mellett a 15°-os lépés az első: a hossz továbbra is rácslépésekben nő, a vég azonban a rácsvonalak közé is eshet.
@@ -149,6 +149,7 @@ A feloldáshoz kattints a sarkában lévő lakatra, amíg ki van jelölve, vagy 
 
 ::: icon=refine {{ui:sketch.refine}}
 Kattints egy szakaszra pont hozzáadásához.
+=> Az eszköz kiválasztva marad, így egymás után több pontot is hozzáadhatsz.
 A {{ui:sketch.select}} eszközzel egy vonalra duplán kattintva is pont kerül oda.
 Kattints egy pontra az eltávolításához.
 => A layerling összeköti a két szomszédját, így a körvonal zárva marad.
@@ -178,6 +179,7 @@ Tegyél egy sablonképet a vázlat alá, hogy átrajzold, lásd [Kép mint minta
 A {{ui:editor.tool.copy}}, a {{ui:editor.tool.paste}}, a {{ui:editor.tool.duplicate}} és a {{ui:editor.tool.delete}} a kijelölt pontokon, vonalakon és képeken működik, mint a 3D szerkesztőben; a [[Ctrl]]+[[X]] kivág.
 => A beillesztett és a duplikált geometria 10 mm-es hézaggal az eredeti mellé kerül, egy szabad helyre, ahol nem ér hozzá meglévő vonalhoz, így sosem kapcsolódik ahhoz, ami már ott van.
 => Kijelölve marad, így azonnal a helyére húzhatod.
+=> Ha a másolatot a kívánt helyre akarod tenni, jelölj ki több részt, tartsd lenyomva az [[Alt]] billentyűt (Macen [[Option]]), és húzd valamelyik vonalukat vagy a keretük belsejét. Az egyedül kijelölt vonal ettől a húzástól inkább meggörbül.
 A {{ui:sketch.undo}} és a {{ui:sketch.redo}} egy lépést visszalép, illetve újra előrelép.
 :::
 
@@ -354,6 +356,8 @@ A falak most kívül és belül is lejtenek. A kúposítás az egész körvonala
 
 A {{ui:sketch.addImage}} segítségével egy fényképet vagy rajzot teszel a vázlat alá, és körberajzolod. Beállíthatod a méretét, az átlátszatlanságát és a helyzetét. Ha a kép a helyén van, zárold a [[Ctrl]]+[[L]] billentyűkkel, hogy rajzolás közben véletlenül se mozdítsd el. A zárolt kép nincs útban: a kattintások átmennek rajta, így a rajta lévő vonalakat és pontokat kiválaszthatod, és keretet húzhatsz föléjük. A sarkában lévő lakatra kattintva feloldod; az [[Alt]] nyomva tartásával kattintva feloldás nélkül jelölöd ki. Ha a jobb szélen lévő beállításai eltakarják a képet, húzd el őket a címsoruknál fogva; egy dupla kattintás rajta újra rögzíti őket.
 
+A {{ui:sketch.imageBrightness}} és a {{ui:sketch.imageContrast}} megkönnyíti a kifakult vagy sötét fotó kézi átrajzolását. Csak a megjelenítést módosítják, magát a képet és az automatikus körvonalkövetés bemenetét nem.
+
 Az {{ui:sketch.imageAlign}} alatt egy nem egyenesen készült fényképet igazítasz be:
 
 - **{{ui:sketch.imageRotation}}:** A kép elforgatása a közepe körül, a sarkainál lévő ívelt nyilakkal vagy fokban megadott számként. [[Shift]] billentyűvel a nyilak 15°-os lépésekben illeszkednek. A forgatáskor megjelenő gyűrűn belül 22,5°-os lépésekben illeszkednek, kívüle egész fokokban.
@@ -388,8 +392,8 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | rajzolás közben: a vonal 15°-os lépésekben illeszkedik; húzás közben: a mozgás egy tengelyen marad |
 | [[X]], [[Y]] | rajzolás vagy húzás közben: a vonal vagy a mozgás azon a tengelyen marad; ugyanaz a billentyű újra felold |
-| egérgörgő | rajzolás vagy húzás közben: kicsit hosszabb vagy rövidebb; nyomva tartott [[Z]] mellett: nagyítás |
-| [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat, vonal húzása görbévé hajlítja |
+| egérgörgő | rajzolás közben: nagyítás, nyomva tartott [[Z]] mellett kicsit hosszabb vagy rövidebb; húzás közben: kicsit hosszabb vagy rövidebb, nyomva tartott [[Z]] mellett nagyítás |
+| [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat, vonal húzása görbévé hajlítja, több részből álló kijelölés húzása másolatot húz |
 | számjegy, [[<]], [[Tab]], [[Enter]] | rajzolás közben: a következő vonal hosszának és szögének begépelése és letétele |
 | [[1]]–[[5]] | amikor nem rajzolsz: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} vagy {{ui:sketch.freehand}} választása; {{ui:sketch.select}} eszközzel és kijelöléssel az [[1]]–[[3]] egyenessé/sarokká, görbévé vagy simává tesz |
 | [[6]], [[7]], [[8]] | amikor nem rajzolsz: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} és {{ui:sketch.bezierSplit}} ki- vagy bekapcsolása; [[8]] a kijelölt simított pontok fogantyúit választja szét |

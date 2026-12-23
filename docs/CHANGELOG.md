@@ -6,11 +6,342 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
-- **Saving in the browser: a refused autosave is tried once more before undo steps go (Issue #2565, irDragon; PR #2905, @Hainlein4711):** When the browser turns down a save as "full", layerling waits a moment and writes the same data once again; only if that fails too are older undo steps dropped as before. A newer state cancels the second try, and a tab sent to the background ends the wait at once. The bug report now shows the size of the design's data and whether the second try got through. The red note still says that the browser's storage for layerling.com is probably damaged when even a tiny test write is refused with most of the room free, and how to get going again; "probably", because that is the likely cause, not a proven one.
+- **Wrap around a cylinder: several shapes together, and much faster on fine meshes (Discussion #2976, lshantz):** With several shapes selected, the card **Wrap around a cylinder** now wraps them together around one axis, in one undo step. Each stays a shape of its own with its colour, its place and its distance from the wall, so the colour layers of a lithophane stay stacked and the letters of a sign stay in line. Before, it took one shape only, and layers wrapped one by one no longer fitted together. A finely gridded mesh also wraps much faster: the bottom layer of a rebuilt lithophane with 190,000 triangles took over four minutes, with the editor standing still, and now takes about three seconds. MCP: `layerling_wrap_around_cylinder` takes `ids`.
+- **Ukrainian (Українська):** layerling speaks its 28th language: the whole interface, the user guide with all 19 chapters and the support page. It is a machine translation that no native speaker has read yet; if a word sounds wrong, tell us.
+
+- **Sketch: the mouse wheel zooms again while a line is drawn (Discussion #2975, SteveThomas-US):** Since 1.209.0 the wheel made the line being drawn 0.01 mm longer or shorter, so the view could not be zoomed with it between two points, for example when tracing a picture. It zooms there again, also while measuring; with **Z** held it makes the line longer or shorter. While a point, line, selection or picture is dragged nothing changes: the wheel gives the fine step and Z held zooms.
+
+- **STEP export: text with a rounded or chamfered letter edge is in the file:** It was left out. The edge goes out as small flat faces (the kernel cannot round letter outlines as true curves), with the outlines simplified by 0.02 mm, so the file is larger and the export takes a few seconds longer.
+
+- **Turntable turns round the current build plate and gives the view back, and a gap option in the Pattern tool (#2974, PabloJonesUK):** With several build plates, the presentation turntable turned round the middle of everything on all of them; it now turns round what stands on the current plate, and leaving the presentation restores the view and zoom from before. In the Pattern tool a new box, **Spacing is the gap between the pieces**, makes the spacings of a row or grid the free room between neighbours instead of the step from piece to piece, also for the layers of a grid or circle. MCP: `layerling_array_objects` takes `gap`.
+
+- **Section view: the View cut stays put while orbiting, Move with the camera, and keys for the cut (PR #2973, quadcom):** With **Axes from: View** the cut drifted while the view was orbited, with the mouse and with a 3D mouse: the Position knob moved by itself and after a while the cut left the design. It now turns about the middle of the design, and the slider keeps the same range from every side. **Move with the camera**, a new switch that is off to begin with, keeps the cut at its distance in front of the camera, as Blender does, so zooming in cuts deeper. While a cut is on, **[** and **]** move it 1 mm back or deeper (Shift, or **{** and **}**: 10 mm), and so does Alt with the mouse wheel. MCP: `moveWithCamera` on `layerling_set_section_view`. Guide chapter 2.
+
+- **Building bricks: a small brick instead of the word "stud":** The third button of the unit switch beside the snap grid shows a brick, and its tooltip says what it does: "Building bricks: measures in studs (1 stud = 8 mm)". The step Brick in the snap grid list carries the same picture and its 8 mm.
+
+- **Tape measure: the pointer no longer covers the number (Michael Webb):** The thickness readout and the length shown while placing the second point sat just under the mouse arrow, which could hide a digit. Both are above the point now, and below the arrow where the view has no room above; while a point is dragged only its coordinates show.
+
+- **STEP export: name tags with a flat inlay or text on the back are complete:** Layers with the pocket for the layer above, the layer with text on its underside and the coloured fill of that text had no exact CAD body and were left out of the STEP file. They are in it now, as exact bodies.
+
+- **STEP export: a name tag's cable channel is an exact body (PR #2972):** The layer with the channel had no exact CAD body and was left out of the STEP file; now the channel is cut from the letters' exact body.
+
+- **Larger reset arrows (PR #2972, plazmabokor's suggestion):** The arrow that sets a property back to its start value is larger on every card.
+
+- **Drag files onto the start page (Discussion #2971, dlguess):** A file dragged from the file manager onto the start page now opens as the button to open a design or import geometry opens it: a LYL design is opened, STL, STEP, 3MF, SVG and the other formats are imported into a new design, and a backup ZIP is restored. Before, the browser opened or downloaded the file itself.
+
+- **Flush faces: a click picks the smaller body, and two selected bodies stay calm (Discussion #2406, uggyuggy):** Where faces of two bodies lay flush, the same click selected now one, now the other, and with both selected they flickered despite the hatching. The smaller body is now drawn in front there and is the one a click selects; a hole and an already selected body keep their priority.
+
+- **A report for 3D mouse problems (#2257, quadcom):** The 3D mouse settings can record 10 seconds of moving the mouse and save them as a file for a bug report: how the mouse is read and set while it recorded, every call 3DxWare made and how fast the view really moved. Nothing leaves the computer unless you attach the file. This is for finding why the view moves too fast through 3DxWare on some set-ups; it does not fix that yet.
+
+- **Whole-project check, thirty-second pass, part 5 (STEP colours and announcements):** A STEP file with more than 400 bodies of one colour comes in with a fifth of the triangles and in less than half the time, a surface model of many shells keeps its colours when it is exported to STEP again, and an announcement whose picture cannot be loaded uses the whole card for its text.
+
+- **Whole-project check, thirty-second pass, part 1 (adapter and hollowing):** Hollow for bodies the CAD kernel gives up on keeps the wall you set where a leaning side bends inward between two levels (it could be a quarter thinner there), and an adapter that cannot be made no longer leaves memory behind.
+
+- **Whole-project check, thirty-second pass, part 2 (U channel and port openings):** A Toslink opening mirrored top to bottom has its screw hole on the right side again; an opening with a name or formulas of its own keeps them when it gets a D-Sub 9 or Toslink socket; the lid of a U channel fits its channel again after a group round it was stretched or mirrored and then ungrouped, and it stays linked to its channel when the channel or both were grouped, also in a copy.
+
+- **Whole-project check, thirty-second pass, part 4 (arrow):** An arrow in a group that was resized is the same arrow in the STEP file and after ungrouping (its shaft and head kept their old size), scaling by a percentage scales its shaft and head too, and a curved arrow stretched into an oval comes back as that oval from Save as default.
+
+- **Whole-project check, thirty-second pass, part 6 (guide and texts):** The guide says in all languages what the level by level hollowing can leave open, that the socket of a Toslink or D-Sub 9 group can be changed and that an adapter is a mesh, and it names the arrow and the new port openings where all shapes are listed; the descriptions for AI assistants say the same.
+
+### Shapes
+
+- **Name tag: cable channel (Discussion #2887, shaunhurley):** A new switch **Cable channel** on the Name tag card cuts a channel along the underside, so the tag can be pressed onto a USB or network cable and stays on it as a cable label. **Cable diameter** (2 to 10 mm, the printer's play added) and **Grip** (how much narrower than the cable the opening in the underside is) show while it is on. The channel runs under the middle of the letters and ends in a 45° point on top, so the tag prints letters up without supports; the bottom layer is made as thick as the channel needs, and a line under the diameter says how thick and how wide the opening is. Straight text only; not together with text on the back. layer_text takes it as `cable`.
+
+- **Adapter between two bodies (PR #2967 by @marcus040473):** A new tool in the Connect group, next to Hull: select two bodies with room between them, and **Adapter** makes a body of its own from the outline of the end of the one to the outline of the end of the other, a round port onto a square duct, a gear onto a shaft or an elbow from a top to a side. Both bodies stay as they are. The window finds the two facing ends (another side can be picked for each), shows the adapter live, and sets it filled, with a passage and a wall, or with a passage from opening to opening, straight or smooth, and how far it reaches into the bodies. Also through MCP (`layerling_make_adapter`). An adapter is a mesh, like a hull: a STEP export takes it when it has flat faces (a square end to a square end) and otherwise leaves it out and says so.
+
+- **Hollow for bodies the CAD kernel gives up on (PR #2967 by @marcus040473):** Bodies of triangles such as an adapter or a hull round a gear are now hollowed level by level when the kernel cannot do it, as long as they have two flat ends and one outline without holes everywhere between them. Bodies the kernel can hollow go the same way as before.
+
+- **Wall-System: place the hooks and pegs by hand (Discussion #2533; PR #2966 by @marcus040473):** The Nordic Hook, Box and Cup have a new switch, **Place hooks yourself**, off by default: a grid shows every place on the back as seen from the front, and a click turns a hook into a peg, a peg into nothing and nothing back into a hook. The panel counts them and warns when no hook is left; with the snap lock, a tongue is cut only over a top place that has a hook. Also through MCP (`skadisHookMarks`).
+
+- **Head: a straight neck as wide as the jaw no longer pinches inwards (Discussion #2833; PR #2965 by @marcus040473):** With the straight neck, a neck as wide as the jaw stands straight up to the cheek, and a wider one runs in smoothly to the jaw's width, never further. Heads saved without the straight neck, and necks narrower than the jaw, keep their curves.
+
+- **Port opening: audio jack, RCA, Toslink and push buttons (Discussion #2950, thinkingbubba):** The socket list has seven more, for the audio and front panel of a computer case: **Audio jack 3.5 mm** (a 6.0 mm hole for a panel jack with an M6 thread, Same Sky SJ1-3513), **RCA (coaxial S/PDIF)** (9.93 mm, 3/8-32 thread, Switchcraft 3501FR), **Toslink (optical S/PDIF)** (10 × 8.7 mm for the 9.5 × 8.2 mm nose of a Toshiba TORX147 / TOTX147 module, with the 3.2 mm hole for its M3 self-tapping screw 10 mm above the middle, grouped with it like the D-Sub's screw holes), and **Push button 12, 16, 19 and 22 mm** (12.2, 16.2, 19.2 and 22.3 mm, the makers' panel holes: APEM, EAO, IEC 60947). Guide and MCP list them too. A socket's group with its screw holes (Toslink, and the D-Sub 9 as well) now shows the opening's settings when selected, socket list included, so it can be changed like any other opening: another socket takes the screw holes away or brings its own.
+
+- **Arrow (Discussion #2961, Ians30):** a new shape under Basic: a flat arrow to show a direction, straight (length, head width, shaft, head length) or curved round a circle (diameter, angle, clockwise or anticlockwise), with one head or two. An exact CAD body, also through MCP (kind `arrow`).
+
+- **U channel: no size handles on the lid (PR #2977, plazmabokor):** The snap-on lid goes back to its channel's size, so its size handles are gone and its sizes cannot be typed at the marks beside it; it still moves, lifts and turns. The channel keeps its handles, also when both are selected, and so does a lid that no longer belongs to a channel. Aligning by size and scaling by percent (also over MCP) leave such a lid's size alone, a group holding it without its channel has no size handles either, and neither has a lid selected together with its hidden channel.
+
+- **Bent tube: U channel with a snap-on lid (Discussion #2929, jcmarksafb):** The Bent Tube has a new profile, **U channel**: an open channel for an LED strip, LED rope or cables, its height and width outside and its wall the floor and sides, with a 45° ridge along the outside of each side. **Snap-on lid** lays a lid in front of it, upside down as it is printed: a plate with a skirt down each side whose 45° hook snaps under the ridge, with the printer's play. The lid is a bent tube of its own that follows the channel through every change, built along the channel's own path (its first segment rolled by 180°), so it fits through tight bends and S shapes; both are exact CAD bodies and print lying flat without supports. Every bent tube now says under its size what is left inside.
+
+### Editing and view
+
+- **Workplane opacity from below (Discussion #2962, @manmac3):** A new slider in the settings, **Opacity of the workplane from below**, thins the plate only while you look at it from below, down to 0 %, where only the grid stays, so you see the objects better, above all in the dark theme. At 100 %, the default, nothing changes.
+
+### Colours, import and export
+
+- **STEP file: a resized group comes out as it is drawn:** Parts that keep some measures in millimetres (tube, keyhole, sector, window frame, crescent, counterbore and others) kept them in the STEP file when their group was enlarged or stretched, while the view, the STL and the 3MF stretched them along: a tube hole in a group enlarged evenly to 150 % was 28 % too small in the file. Such parts are now stretched in the file as well. An evenly resized group keeps its exact planes and cylinders; in an unevenly stretched one only the parts that need it get free-form faces. A cut group with such parts is checked against its drawn volume, and stretched as a whole where only that mends it. A torus or a counterbore used as a hole in an unevenly stretched group is no longer left out.
+
+- **STEP files with more than 400 bodies keep their colours (Discussion #2959, @uninteressant2026):** Such a file, a circuit board with its components for example, came in as one body in one colour. Bodies of one colour within one entry of the file are now joined into one exact compound (and, where that is still too many, within one assembly, up to the whole file), so a board with 927 bodies comes in as 32 parts in the file's colours, bundled by component; bodies without a colour are grey there, and a note says that bodies were joined. In STEP files of any size, a body coloured only face by face takes the colour that covers most of its surface, and a placed part the file gives no name of its own is named after the part (J1:1 instead of its number, 5).
+
+## 1.211.0
+
+### Shapes
+
+- **Energy chain (Discussion #2032, plazmabokor):** A new shape under Systems: a cable chain of closed links printed in one piece, lying on its side in a spiral with no supports, 10 × 15 or 15 × 20 (the 10 × 15 scaled). A beak on each link's lower inner plate is the stop: straight with a 2.1° preload (following the pin play), so the chain never sags the other way, and bent at R18 / R27. The card sets the length one link at a time or in mm (up to 1.5 m, with or without end pieces), the pin play (0.2–0.4 mm), side windows, and end pieces (a U bracket with four countersunk screw holes, M3 / M4, and a sliding door with two rails each); it shows the links and the length, warns when the chain does not fit the build plate, and gives the print settings, with pictures of where to paint supports. Every piece is an exact CAD body; MCP tool `layerling_create_energy_chain`.
+
+- **Wall-System snap locks (Discussion #2921; PR #2955 by @marcus040473):** a new part, the **Nordic Snap Peg**, clicks into one slot of the board and stays there when you lift something off it. The Nordic Hook has a **Snap lock** switch, off by default: a springy tongue over every top hook keeps it from being lifted off by accident.
+
+- **Exact CAD bodies for the snap locks (#2955):** the Nordic Snap Peg and the Nordic Hook with **Snap lock** on now go into STEP files as exact bodies, not as meshes, and their edges can be rounded or chamfered.
+
+- **Braille: Grade 2 (UEB) and Unicode braille input (Discussion #2947):** The `braille` shape adds a **Grade** choice: **Grade 1 (uncontracted)** as default (unchanged) or **Grade 2 (contracted, UEB)** powered by liblouis 3.40.0 (LGPL-2.1-or-later) compiled to WebAssembly and loaded only when Grade 2 is used. Translated Grade 2 cells are stored on the shape so reloads, offline use, workers, exact CAD solids and STEP/STL exports stay immediately accurate. Both grades also accept 6-dot Unicode braille characters (`U+2800`–`U+283F`, `U+2800` as a blank cell) verbatim alongside regular text; 8-dot patterns (`U+2840`–`U+28FF`) and unsupported symbols (such as emojis) are omitted and listed under the field. Added `brailleGrade` to `.lyl` validation, shape defaults and the MCP API, with UI texts and guide chapters in all 27 languages.
+
+- **Picture frame for two pictures (Discussion #2883; PR #2939 by @marcus040473):** The picture frame has a new **Pictures** setting: one picture as before, two side by side sharing the middle bar, or two whole frames joined by a hinge that stand on a shelf. Both pictures have the same size.
+
+- **Building parts: no stray triangle when a dormer is grouped with its roof (#2899; PR #2943 by @marcus040473):** A gable dormer set onto a roof and grouped with it no longer gets a triangle across the upper pane of its window.
+
+- **Building bricks: the cross axle, pin, beam and crank are no longer in the library (Discussion #1865; PR #2942 by @marcus040473):** The four parts closest to a protected toy family are taken out of the shape library.
+
+### Lids, tool inserts and molds
+
+- **Make lid: a gasket (PR #2940 by @marcus040473):** With **Gasket** on, the box's rim gets a groove all round and a ring for it lies beside the lid as a part of its own, to print in a soft filament such as TPU. Groove width, groove depth and how far the ring stands out can be set.
+
+- **Make lid: two doors (Discussion #2907; PR #2941 by @marcus040473):** A fourth way to split the lid, **Two doors**: the lid is cut in the middle and each half gets its own hinge on its outer side, so a box stood on its side becomes a small cupboard.
+
+- **Slide-in lid over shaped pockets (Discussion #2757; PR #2945 by @marcus040473):** On a box filled solid round shaped pockets, such as a battery holder, the slide-in lid is a plain plate square to the box again instead of following the pockets.
+
+- **Tool insert: magnet holes for Gridfinity, and change a finished insert (Discussion #2427; PR #2948 by @marcus040473):** A Gridfinity insert can get the usual 6 x 2 mm magnet holes under its feet, and a finished insert keeps its settings: **Change settings** in its card opens the tool insert window again to update it.
+
+- **Slip mold: a base plate that prints without supports (Discussion #2903, geordielad):** with keys on the seams and a separate base piece, **Thicken base plate (no supports)** keeps the full keys and makes the base case's plate and flange thick enough to hold them, so it prints flat; the wider printed clips for that joint come in a row of their own. On for new molds, saved molds stay as they were; `slipThickBase` in `layerling_make_mold`.
+
+### Colours, import and export
+
+- **3MF import: painted faces keep their colours (PR #2944 by @marcus040473):** Faces painted in Bambu Studio, OrcaSlicer or PrusaSlicer come in with the colours of their filaments, as paint on the body that can be painted over, erased or exported like any other paint.
+
+- **Colour card: preview colour on hover (Discussion #2917):** Hovering over a colour swatch in the properties panel's colour card (palette, kept and recent colours, for single and multi-selection) previews that colour live on the selected bodies in the 3D view without changing the design or adding an undo step; moving off restores the current look, and clicking applies it.
+
+- **Split by colour and the head (Discussion #2833; PR #2946 by @marcus040473):** Height bands alone cut a body flat along their planes; when nothing needs cutting the status bar says why there are no connectors; the head gets its real neck; pattern layers get their texts; and the top flare is rounded.
+
+- **One file per plate: no plate is lost with a long Windows-reserved name (PR #2934, Hainlein4711):** With a design name like "CON." followed by a very long rest, the plate number was cut off after the protective underscore was added, so two plates got the same file name and one silently replaced the other in the ZIP.
+
+### Editing and view
+
+- **History memory bar (PR #2817, @marcus040473):** a small bar in the middle of the footer shows how full the history, or the browser's storage for the site, is, from green to red. The mouse-over tells the figures, a click opens the list of history steps with their sizes. In focus mode and on narrow windows it stands over the foot of the view.
+
+- **The 3D view centres on the open area (#2927, quadcom):** The properties panel lies over the right side of the view, so a model sat left of the middle and its lines ran off behind the panel. The lens now shifts so the middle of the open part is the middle of the picture; **Settings > Appearance: Centre the view on the open area** (on from the start) switches it off. The panel's room is kept while nothing is selected too, so selecting never moves the picture (quadcom); it glides only when the panel is minimized, moved or docked again. The view waits while a pointer is down and a moment after, so a drag does not throw the body and a double click finds it again; saved pictures, previews and the second view stay centred on the whole width.
+
+- **New shapes snap to the middle of a hole (Discussion #2926):** A shape on the pointer, or dragged from the library, snapped to the middle of a face but not of a hole in it, so centring a pin or a cylinder on an existing hole took a second tool. Near the middle of a hole it now lands there, set along the hole; Alt places it freely.
+
+- **View cube: the side-view lock is off by default (Discussion #2935, MartinShake):** a click on a side of the cube, or the keys 1 to 6, turns the view there and leaves it free to orbit, as before 1.209.0. **View cube sides lock the view** under Settings → Appearance switches the lock on. The setting is stored under a new name (`viewCubeSideLock`), so the old default that designs, saved defaults and settings files carry is not taken for a choice.
+
+- **Flush faces and the view cube lock hold for the whole browser (Discussion #2902):** Both describe how someone works, not a model, yet every design kept its own values, so older designs had to be switched one by one. Now the choice made once holds for every design in the browser, and a design or file no longer changes it; a settings file still brings its values along.
+
+- **The favourites can be taken out of the ribbon (Discussion #2809, BigToyBox):** A favourite shape always stood in the ribbon too, the one group that could not be taken out. **Show this group** under Settings > Ribbon > Favourites now takes it out, as a group and as a floating bar. The shape library keeps its favourites, and **Show all** brings the group back.
+
+- **Pattern: the spacing of a row comes first (Discussion #2857, BigToyBox):** In a row, **Spread over a body** with its **Along X** and **Along Y** stood above the spacing fields and read like the choice of the row's direction, greyed out without a body, while **Spacing Y** was further down. The three spacing fields now come first. The guide says how a row becomes a column, and how a row of four becomes 4 x 4.
+
+- **Flush faces: the third choice is called Flickering (Discussion #2406, uggyuggy):** **As before** says nothing to someone who never saw the earlier drawing. The choice under Settings > Appearance is now named after what it shows. Saved settings are unchanged.
+
+- **3D mouse: through 3DxWare, the page leaves the mouse alone (#2928, Discussion #2257, quadcom):** With **Through 3DxWare** ticked and 3DxWare answering, the page no longer reads the mouse itself, over WebHID or as a game controller, so one push of the cap cannot move the view twice. Ticked but 3DxWare not found, the mouse is read as before.
+
+### Sketches
+
+- **Sketch: preview and presentation (Discussion #2954, tomzehner1):** The two views of the 3D editor now come in an open sketch as well, with the same keys. **Ctrl+Alt+P** takes away the ribbon, the title row, the footer, the view bar and the snap row, and keeps the sheet, its grid, the measures and the panel of a picture or of the stroke; drawing goes on, and Esc first ends the line, the tool and the selection, then the preview. **Ctrl+Alt+F** shows the lines and the filled areas alone in full screen, without grid, points, measures, construction lines, templates and other parts; any drag moves the sheet, the wheel, + and - zoom, F and Home show the whole drawing, and nothing can be changed. The turntable stays with the 3D editor. A sketch that starts or ends still ends the view. Both are in the sketch's command search and in `layerling_view_mode`.
+
+- **Sketch: Alt and drag copies a selection (Discussion #2951, tomzehner1):** Hold Alt (Option on a Mac) and drag one of the lines of a selection of several parts, or the space inside its frame: a copy follows the pointer and is placed where you let go, while the original stays. A single line is still bent by Alt and a drag. The keyboard shortcuts list and guide chapter 7 in 27 languages say so.
+
+- **Sketch: Add or Remove Points stays on after adding a point (Discussion #2952, tomzehner1):** Adding a point switched back to Select, so each further point needed another click on the tool; removing one already left it on. Now both do, until another tool is picked or Esc is pressed. A double click on a line with Select works as before.
+
+- **A picture starts the same size in the sketch as on the plate (Discussion #2930, PabloJonesUK):** the same file came in 72 mm on its longer side as a sketch template picture and 100 mm as a reference image. Both now start at 100 mm; pictures already in a design keep their size.
+
+### Under the hood
+
+- **Danish: the new release-note cards (PR #2936, Henrikth12):** The cards of the next release are translated into Danish.
+
+- **Antigravity review of #2955 (snap peg):** a turned Nordic Snap Peg changed over MCP keeps its lowest point, as in the inspector.
+
+- **Antigravity review of #2932 (energy chain):** the pieces have their exact CAD bodies right after a file is opened, a change made on the card while the chain is still rebuilding is no longer dropped, and length and pin play follow the unit (mm or inches).
+
+- **Antigravity review of #2931 (slip mold):** a base plate that is not thickened has its bosses over small base keys again (no holes in saved molds made again), the wider clips break into further rows on a small printer, and the box shows only when the printed cases are made.
+
+- **Antigravity review of #2927 and #2928:** Framing (F, the view cube's frame-all) fits a part into what the properties panel leaves open, the zoom buttons aim at the middle of that open part, a mouse released outside the window no longer keeps the view from gliding, and the 3D mouse comes back after **Through 3DxWare** is ticked and unticked in quick succession.
+
+- **Whole-project check, thirty-first pass, part 5 (Tool inserts and damaged files):** Changing the settings of a tilted tool insert keeps its lowest point where it was; damaged or crafted .lyl and 3MF files are refused cleanly instead of being half read or stopping with an error deep inside; and a 3MF export with a broken body says so instead of writing an unusable file.
+
+- **Whole-project check, thirty-first pass, part 2 (Sketch drags, preview and presentation):** In the sketch, Undo, Delete and other keys wait until a drag is let go; Alt-drag copies also work by touch near a corner and stay smooth in very large sketches (about three times faster with a locked outline around); a pasted or duplicated picture shows its settings again; open menus close when preview or presentation starts, the middle mouse button no longer opens the snap menu there, and leaving a presentation at once no longer leaves the browser in full screen.
+
+- **Whole-project check, thirty-first pass, part 1 (History memory bar and presentation):** Counting the history's memory after each edit is many times faster on big designs (300 parts and 200 steps: 213 ms down to under 1 ms); the memory bar and the bar of build plates no longer cover each other or the scrollbars in narrow windows; a click on the memory bar in the Sketch tab opens the history instead of locking the editor; and in presentation, dropped files, Shift+F1, the right-click menu and a part on the pointer no longer do anything.
+
+- **Whole-project check, thirty-first pass, part 7 (Braille Grade 2):** Braille Grade 2: a skipped sign such as an emoji no longer glues the words beside it together, and very long texts are never cut short; Braille inside a group gets its cells too, on opening and in every export, drawings and MCP included; a failed download of the translator can be tried again; and undo, another project or typing on while it loads no longer changes the wrong thing. The licence note names the exact source release of liblouis.
+
+- **Whole-project check, thirty-first pass, part 4 (Lid gasket and doors, STEP faults, first pictures):** A gasket groove no longer runs across a hole in the rim or breaks into a box whose walls lean outwards; two doors over a body whose one half has no floor build again; caged ladders, double pipe clamps and Braille no longer keep the rough first picture after the kernel has loaded; and a STEP export whose kernel runs out of memory names that fault instead of a follow-up error.
+
+- **Whole-project check, thirty-first pass, part 3 (Snap peg and snap lock):** Turned snap pegs and Nordic Hooks with a snap lock keep their lowest point when a setting is changed over MCP or in the properties; "Keep proportions" no longer stretches a snap peg; new snap pegs and hooks with a snap lock start in their right size also with saved defaults; and the hook's stored size follows its plate, arm and clearance.
+
+- **Whole-project check, thirty-first pass, part 6 (Shortcuts, cards and guide):** The keyboard shortcuts list names preview and presentation in the sketch group too; the guide describes the memory bar in the chapter on the history and Alt and drag as a copy in the table of sketch keys, in all 27 languages; the translated READMEs name liblouis and its licence; and two What's new cards use the names the editor shows.
+
+- **Whole-project check, thirtieth pass, part 9 (Lid and frame leftovers):** Make a lid: the window says at once when the gasket settings give a ring too thin to print, and two doors leave an opening right through the box open when it lies on the line where the doors meet; a picture frame for two pictures, with hangers or with turn buttons no longer keeps an early shape from before the geometry kernel had loaded.
+
+- **Whole-project check, thirtieth pass, part 8 (Follow-ups):** An opened cross axle, pin, beam or crank brick shows its type and keeps its own limits in the properties, and a saved default with one of them keeps it; hollowing a hinged picture frame or one with turn buttons is refused at once instead of after a long wait; a picture frame's part count is right once the geometry kernel has loaded; the start page follows view settings reset in another tab; the head's straight neck is kept as a shape default; and a tool insert no longer offers its grips as holes or a resize that would leave its settings behind.
+
+- **Whole-project check, thirtieth pass, part 5 (Tool insert and lid remake):** Tool insert: the card shows the pocket depth in the chosen unit; the window no longer remembers a photo from another design, keeps editing the insert it opened with when that one is gone, leaves locked bodies alone, and a touch that is cancelled no longer deletes a grip; Make lid again: a lid made anew keeps its loose parts' names and leaves the gasket ring beside the box.
+
+- **Whole-project check, thirtieth pass, part 2 (Lid gasket, doors and slide lids):** Make lid: a gasket is refused with split lids and two doors instead of being dropped; a slide-in lid over shaped pockets no longer reaches into a recess of the box outline, and a slide lid that would not fit a turned hole tries the box walls; two doors keep their full lip depth and click bumps; and a gasket groove stays inside leaning walls and builds several times faster beside magnets and corner screws.
+
+- **Whole-project check, thirtieth pass, part 4 (Dormer, scaling and slip mold groove):** Scaling by percent scales slopes, side drops and narrowed ends with the body; a stretched group with a box frame, and a resized cone, pyramid, tapered or framed body restored from before an edge treatment, keep their openings and tops in step with the new size; a dormer grouped with its roof keeps its exact outer size; and a slip mold with thin walls and much play no longer cuts its V-groove through the wall.
+
+- **Whole-project check, thirtieth pass, part 3 (Frames, bricks and chain solids):** Designs with the cross axle, pin, beam or crank brick open, render, export and resize as before, though the four are no longer in the library; a hinged picture frame split to fit the printer keeps its hinge knuckles whole, and one at a certain profile height no longer fails to build; an energy chain piece that fails to build no longer holds on to kernel memory.
+
+- **Whole-project check, thirtieth pass, part 1 (3MF paint and colour split):** 3MF import: faces painted in a slicer that a hostile or broken file splits without end are refused cleanly instead of filling the memory; more than 500 paint colours no longer give a design that cannot be opened again; a tiny painted part no longer stops the whole import; closing seams is much faster on flat painted areas; and height bands split imported bodies that sit far from the origin flat.
+
+- **Whole-project check, thirtieth pass, part 6 (View habits and settings):** The view cube lock, flush faces and the view centred on the open area: a settings file now saves the values shown, a saved default no longer takes them from another place, and an open editor follows when another tab resets them to the standard.
+
+- **Whole-project check, thirtieth pass, part 7 (MCP, cards and guide):** Danish names the view cube the same way everywhere; the energy chain card names its library section as the library does, and the guide lists the energy chain among the systems in every language; Make lid through the AI bridge refuses an unknown way to split the lid and gasket sizes of zero or less instead of quietly using others.
+
+- **Whole-project check, twenty-ninth pass, part 9 (Speed of the new paths):** The energy chain lays out its pieces on the plate up to 150 times faster, builds its shape about four times faster and exports to STEP about 1.7 times faster; STEP exports with many holes keep far fewer spare copies of bodies in memory. The files come out the same as before.
+
+- **Whole-project check, twenty-ninth pass, part 3 (Slip mold base plate):** Slip mold: a base plate split into pieces no longer gets a cut through a base key socket that left a hole from the plaster to the print bed (only those plates are cut differently, all others stay as they were); a base plate taller than the printer is no longer chopped into pieces that are just as tall; and the clip count per case includes the clips of a split ring.
+
+- **Whole-project check, twenty-ninth pass, part 7 (STEP hole cuts and neighbours):** A stretched group or textured bundle with a sloped or narrowed part opens and exports as drawn instead of losing or inventing its slope; baked, imported or grouped Braille without a plate can be resized again; a failed exact hole cut in STEP falls back to a clean copy of the body instead of one with widened tolerances; cancelled background reads no longer start a second read or run their fallback anyway; and pictures in .lyl files are checked more strictly when a file is read.
+
+- **Whole-project check, twenty-ninth pass, part 1 (Energy chain exact bodies and STEP):** Energy chain: a uniformly resized chain goes into STEP whole instead of losing its links (before, 73 % of a chain scaled by 1.5 went missing); pieces that were turned and then given "Take rotation as zero", simplified, stretched aslant or rounded no longer point at their old exact body in STEP; damaged chain data no longer breaks the export; and building a piece frees its kernel memory again (some 3,800 handles over all piece kinds before).
+
+- **Whole-project check, twenty-ninth pass, part 2 (Energy chain panel and checks):** Energy chain: the "too big for the plate" note gives sizes in the unit you work in and checks a turned chain by its turned size; a rebuild still running when you switch designs or close the card no longer touches the other design; the picture bubbles on the print hints open and close by tap and Escape and stay on screen; its error messages are translated; a damaged energy chain piece in a .lyl file is refused instead of breaking the export.
+
+- **Whole-project check, twenty-ninth pass, part 8 (Favourites bar and pattern panel):** The floating favourites bar stays inside the view on a narrow screen and scrolls sideways, so its last buttons and the resize grip stay reachable; and when the body a pattern was spread over is gone, Spread over a body shows Off instead of a greyed axis that still looked chosen.
+
+- **Whole-project check, twenty-ninth pass, part 10 (Guide, cards and MCP texts):** Guide, What's new and MCP texts checked against the code: the energy chain length is given in the chosen unit, the favourites tick also hides the floating bar, the view centre keeps the panel's room while nothing is selected, only the reversed directions are kept apart for 3DxWare (the speed is shared), and the energy chain end pieces need painted supports; Danish wording fixes ("snapper" and five more) and the missing Danish text on the view cube card.
+
+- **Whole-project check, twenty-ninth pass, part 6 (Pictures and export names):** Reference and sketch pictures keep their proportions when a calibration would push one side past the 1 to 2000 mm limit, and a picture with no readable width gets the usual 100 mm instead of breaking; export names of designs called like a Windows device (CON, NUL ...) keep their plate number, stay within 120 characters, and a plate with a broken SVG now stops the "one file per plate" ZIP with its message instead of leaving that plate out.
+
+- **Whole-project check, twenty-ninth pass, part 5 (Held pointers and view centre):** A pen lifted outside the window or a forgotten touch no longer keeps the view thinking a pointer is still held, so the view centre glides again; 3DxWare zooms and pivots on the open part of the view when the properties panel moves it; and the view finds its centre again after coming back from the start page or a narrow window.
+
+- **Whole-project check, twenty-ninth pass, part 4 (3D mouse through 3DxWare):** A 3D mouse whose 3DxWare never answers no longer stays dead: after a few seconds the page reads the mouse itself again. Ticking or unticking "Through 3DxWare" no longer opens and closes the mouse at once, the box follows a change made in another tab, and a mouse plugged in during the search is not opened twice.
+
+- **Whole-project check, twenty-eighth pass, part 1 (Ring, counterbore and tapered shapes as flush holes):** Ring, counterbore and double countersink copies placed flush as holes leave no thin skin on the wall any more, and neither do tapered or flared cylinders, rounded boxes, slots, ellipses, polygons, stars, hearts, sectors and cones (the opening grows only by the usual 0.002 mm hole padding).
+
+- **Whole-project check, twenty-seventh pass, part 4 (STEP fallback for exact holes):** STEP export: when an exact hole cut fails or leaves a broken body, it is tried again with a slightly tolerant cut, so the hole is cut and the body comes out sound; exports that worked before are written exactly as before.
+
+- **Whole-project check, twenty-seventh pass, part 8 (speed of holes and hole centres):** Speed: widening loose holes for export runs two to five times faster on large meshes, and the first mouse move over a large design to find hole centres takes 66 ms instead of 3 s (measured on the released sample designs).
+
+- **Whole-project check, twenty-seventh pass, part 6 (Braille rules):** Braille: numbers with a decimal point or comma, words and passages in capitals, mixed abbreviations such as MHz, the slash and brackets now follow Unified English Braille, and an empty Braille text without a plate makes nothing instead of a placeholder block.
+
+- **Whole-project check, twenty-seventh pass, part 3 (hollow shapes as flush holes):** Holes: hollow and concave shapes such as tubes, frames, vases, arch parts and bricks, tapered or flared boxes, and imported bodies off their box centre leave no skin when used as a flush hole copy.
+
+- **Whole-project check, twenty-seventh pass, part 7 (old stretched bricks):** Building bricks: a brick saved stretched, from before whole-stud bricks, keeps its size when a setting such as studs, hollow or fit is changed in the panel or by an AI, and goes to whole studs only when its own size is changed.
+
+- **Whole-project check, twenty-seventh pass, part 5 (AI resize of baked parts):** Shape settings: an AI resizing a building brick or Braille plate that was made textured, exact or grouped now scales it like any other body instead of snapping it back to its natural size.
+
+- **Whole-project check, twenty-seventh pass, part 1 (folder double click and cone hint):** My Shapes and cones: a double click on a My Shapes folder opens it once instead of opening and closing it, and a cone standing on its tip explains that its width and length follow the top circle.
+
+- **Whole-project check, twenty-seventh pass, part 2 (resized textured bodies):** Textures: a sloped or narrowed body that was resized after getting a texture keeps its slope and narrowing in proportion when the texture is removed, and a flat body no longer gets a slope it never had.
+
+- **Whole-project check, twenty-sixth pass, part 4 (widened holes):** Holes: a partial ring up to half a turn and an upside-down cone or pyramid used as a flush hole leave no skin, hole parts that meet only at a corner are widened properly, and a loose hole touching nothing costs almost nothing when exporting (64 ms to 0.3 ms).
+
+- **Whole-project check, twenty-sixth pass, part 7 (shape settings and AI tools):** Shape settings: a picture frame's settings read back by an AI go back in unchanged, an AI resizing a Braille plate by size keeps its proportions and a plate shrunk below its dots stops at its least size, typed or dragged sizes of Braille, bearing, pulley and brick that hit a limit keep the held edge in place, and a cone's Bottom Radius default and a tip-down cone's Top Radius keep the cone round.
+
+- **Whole-project check, twenty-sixth pass, part 9 (memory in long sessions):** Memory: the see-through and flush hatch halves drawn at each plate no longer hold on to the last frame's meshes, and the flush hatch caches are let go when an edge treatment takes over the view.
+
+- **Whole-project check, twenty-sixth pass, part 1 (placing at holes):** Placing shapes at holes: a new shape snaps only to the middle of an open, visible hole (no longer beside a small cylinder, onto a back rim or an edge-on side hole), finds holes behind hidden rims and on selected exact bodies, a library shape dropped anywhere inside a large through-hole lands in its middle while one dropped into a cup still lands on its floor, Alt in Cruise updates the ghost at once, and the first move over a large design takes 5 ms instead of over a second.
+
+- **Whole-project check, twenty-sixth pass, part 8 (error texts and file checks):** Errors and files: more build errors of exact bodies (latch, pipe clamp, wall hook, brick, Braille, pulley with bearing hole, widened text) show a translated message, a .lyl file with broken sketch pictures or picture data is refused with a clear reason instead of a raw error, and tools stopped while they ran on the page no longer answer late.
+
+- **Whole-project check, twenty-sixth pass, part 10 (guide and translations):** Guide and translations: the cone's Bottom Radius is named so in every language and in the AI tools, the view cube side lock is found by the settings search and explained in the guide with a new FAQ entry, and the German, Dutch and Slovenian guides describe the hole-centre snap and the browser-wide flush faces.
+
+- **Whole-project check, twenty-sixth pass, part 2 (colour preview):** Colour preview: hovering a swatch also tints the cut faces of the section view, ends when the card is left by keyboard, Esc, a finish or a pin, makes no new materials for guides and holes, and the colour buttons are off while a locked body is selected.
+
+- **Whole-project check, twenty-sixth pass, part 3 (view habits):** View habits: an older settings file or server default keeps its flush face mode, saving the default keeps the chosen habits, open tabs and the start page follow a habit change at once, blocked storage keeps the choice for the open page, and Shift+1 to 6 frames from the end of the turn when the view cube lock is off.
+
+- **Whole-project check, twenty-sixth pass, part 5 (sketch picture tone and textured inspector):** Sketch pictures: brightness and contrast now show on pictures whose name holds spaces or brackets and only inside a crop, and one slider drag is one undo step; the inspector of a textured body no longer rebuilds the body under the texture at every redraw.
+
+- **Whole-project check, twenty-sixth pass, part 6 (input guards):** Start page and shapes menu: a double click in a search or rename box, a dialog or the top bar works again right after opening a folder, and a quick drag that ended off its tile, with Esc or after the tile went away no longer leaves a click behind.
+
+## 1.210.0
+
+### Shapes
+
+- **New shape: Braille (Discussion #2908, wished by @Robotgrouse):** A new `braille` shape under Lettering right after Text generates raised Grade 1 English braille domes following ISO 17049 (defaults: 1.5 mm base diameter, 0.5 mm dot height, 2.5 mm dot spacing, 6.0 mm cell spacing, 10.0 mm line spacing, with an **ISO 17049** reset button and quiet out-of-range hints). Multi-line text automatically emits capital signs, number signs, letter signs after digits and common punctuation, and lists any unsupported characters right in the properties card without guessing. Choose a flat backing plate (2 mm thick, 3 mm margin by default) or switch it off for dots alone standing on the workplane. Size handles never distort the dots: with a plate, width and depth size the plate, each on its own, and height sets its thickness; without a plate, no size handles are shown. Built as an exact OCCT B-Rep solid (revolved spherical domes on a planar plate) for STEP export, `list_faces` and edge tools; saved in `.lyl` projects, shape defaults and the MCP API (`layerling_create_shape`, `layerling_update_object`), with command search keywords, UI texts and guide chapters 3 and 8 in all 27 languages.
+
+- **Wall-System board: open patterns that save filament (PR #2900 by @marcus040473):** The board's card has a new **Pattern** row: Solid, Diamond mesh, Octagons or Voronoi. The openings sit on the free places between the slots, so the slot spacing stays as on the original board; every slot and screw boss, the outer frame and both sides of a split cut keep a solid ring 1.5 ribs wide. **Rib width** (2 to 8 mm, default 3) sets the webs. A 200 x 200 mm board saves about half its filament with the mesh or Voronoi, about a third with octagons. The AI bridge, `.lyl` files and the guide know the settings.
+
+- **Picture frame: turn buttons that hold the backing (Discussion #2883, asked by @gmaleonora-sudo; PR #2912 by @marcus040473):** A new **Turn buttons** setting (None, one or two on each side) puts small bars on the back that hold glass, picture and backing in the rabbet, so nothing has to be glued. Each button prints in place with the frame, without supports, and a quarter turn brings it over the backing. The panel says when the moulding is too small for them.
+
+- **Picture frame: Fit printer keeps the connectors beside a single keyhole hanger (Discussion #2873, reported by @PabloJonesUK; PR #2911 by @marcus040473):** A frame with one hanger was cut right through the keyhole slot in the top bar, so the top piece got no dowels. The cut now moves to the side of the slot.
+
+- **Building bricks: a resize takes whole studs and plates (PR #2906 by @marcus040473):** A brick dragged by a handle, pulled up by the height arrow, scaled with a selection, given a typed size or sized through the AI bridge takes the nearest whole studs and plates instead of being stretched; the side that is not dragged stays where it was, and a round brick keeps one diameter.
+
+- **Surface texture: save your own default (Discussion #2676, wished by @Richard6360; PR #2910 by @marcus040473):** **Save as default** and **Reset defaults** at the bottom of the texture card keep the pattern shown and all its settings (brick length, course height, joint and so on) in this browser, so every body without a texture starts with them, in new designs and after a reload too.
+
+- **Textured bodies keep Slope Along and Narrow Along in sight (Discussion #2918):** The two cards vanished once a texture was applied. They now stay, greyed, with the values of the body under the texture and a line on how to change them: Remove texture (Alt+X), change them, put the texture back.
+
+- **Cone: Base Radius is now called Bottom Radius (Discussion #2916, @uninteressant2026):** The label says Bottom, as the Loft shape does, and the hint under Top Radius speaks of the bottom circle. A few translations of that hint now quote the field's own name.
+
+- **Building bricks: the brand name is gone from the project (Discussion #1865, @jbat66):** The panel hint and the guide now say that the bricks fit the studs of the toy bricks you already have, without naming the brand and its trademark line, in all 27 languages. The command search no longer knows the brand names of the toys, in any script; "toy brick", Baustein, Klemmbaustein, building brick and the like still find the bricks.
+
+### Editing and view
+
+- **Flush faces: three-way setting (Calm, As before, Hatching) and on-demand stud switch (Discussion #2902):** Unselected solids now receive a small positive hardware `polygonOffset` depth rank from their list order (`0..3` whole units, factor `0..0.75`, behind selected solids at `-1` and holes at `-2`, ahead of the build plate at `+16`), so two flush unselected bodies no longer Z-fight either, including inside unmerged groups and bundles, while keeping real `0.1 mm` gaps free of bleed-through. A new three-way **Flush faces** setting (`flushFaces`: `"calm"` | `"flicker"` | `"hatch"`, default `"hatch"`) under Appearance in the workspace settings defaults to **Hatching** (stays calm and overlays diagonal hatching on overlapping flat faces of selected bodies against all other visible bodies; curved faces and very fine meshes over 20,000 triangles are skipped), with **Calm** if you prefer no marks at all and **As before** to turn off coplanar depth bias so flush faces flicker depending on graphics card and browser. Changes apply immediately in the open editor. In addition, the **stud** button beside the snap grid (`mm | in | stud`) now only appears when the design already uses Bricks/stud units or contains/selects at least one building-brick body; otherwise the switch shows `mm | in`. Texts, guide chapter 2 and FAQ updated in all 27 languages; unit tests in `coplanarPolygonOffset.test.ts`, `flushHatch.test.ts`, `workspaceColorSettings.test.ts`, `snapGridUnitLabels.test.ts` and `middleClickSnapMenu.test.ts`.
+
+- **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
+
+- **View cube: setting to turn the side-view lock on or off:** Under Settings → Appearance, **View cube sides lock the view** (on by default) lets you switch off the automatic flat side-view lock when clicking a face of the view cube or pressing keys 1 to 6, so the view turns to that side and stays free to orbit right away. Turning it off while a side view is locked releases the lock immediately. Translated in all 27 languages.
+
+- **Holes made from a copy of a body: no more skins along the old walls (Discussion #2904, reported by @noviceJosh):** A curved body copied, cut at its ends, set to hole and moved back flush onto the original left wafer-thin skins and broken edges along the walls the two shared, because the copy's mesh and the body's differ in the last digits. A hole made from a sketch, an imported mesh, a group or a text now stands a thousandth of a millimetre proud of its walls (along the surface, as holes of the simple shapes already did at their ends), so such a cut comes out clean. A test pins it.
+
+- **Shapes menu: a shaky click still puts the shape in (Discussion #2920, @uninteressant2026):** Moving the mouse a few pixels during a click starts the browser's drag, which swallowed the click, so nothing arrived. A drag that ends within 25 pixels of its start, with nothing taking the drop, now counts as a click, for the shape menu, the sketch shapes, My shapes and the favourites.
+
+- **Import panel on a low window (Discussion #2909, reported by @dlguess):** The panel ran off the bottom of a low browser window, and its last rows (colour of imported bodies, width, keep for the next imports) could not be reached, as the scroll bar beside it belonged to the work area. It now ends above the status bar and scrolls, as the Export panel does. Moved by its title bar, it no longer squeezes its cards so their texts run into each other.
+
+- **Colour scheme and language menus open above tool windows (#2922):** With a tool window such as the print analysis open, most of the language list was hidden under it.
+
+### Sketches
+
+- **Sketch pictures: brightness and contrast (Discussion #2914, wished by @uninteressant2026):** A picture put under a sketch now has Brightness (-100 to 100 %) and Contrast (10 to 400 %) sliders below its opacity, so the edges of a washed-out or dark photo can be seen while drawing over it by hand. Only the view changes: the picture itself stays as it is and Trace reads it as before. The values are saved with the design. Texts and guide chapter 7 in all 27 languages.
+
+- **Sketch tab: a hint that fits the empty design (#2913):** With nothing to select yet, the Sketch tab points at Extrude, Revolve and Sweep sketch instead of speaking of a shape.
+
+### Start page, saving and help
+
+- **Start page: a double click on a folder no longer opens a design (Discussion #2915, @uninteressant2026):** A folder opens on the first click, so the second click of a double click landed in the folder's list and opened whatever design lay under the pointer. The second click right after a folder change is now dropped, for folders in the browser and on a server alike; single clicks react as before.
 
 - **Start page: the sort field says what it is (forum, Lofo):** Beside the list of designs, the field that sorts them now carries its name, "Sort designs", next to its icon; before, only the icon and the current choice ("Recently used") stood there, and it was easy to take for something else and not find.
 
-- **Height handles: snap in height (forum, Kanal-Nautiker):** The handle on top and the one on the underside pull the face you drag onto the bottom, middle or top of another body on the flat workplane, as the lift arrow does, with the outline and, with **Highlight aligned faces** on, the pane at that height. A snapped height goes off the grid; Keep proportions lets it go free, and a tilted or lying selection gets none.
+- **Saving in the browser: a refused autosave is tried once more before undo steps go (Issue #2565, irDragon; PR #2905, @Hainlein4711):** When the browser turns down a save as "full", layerling waits a moment and writes the same data once again; only if that fails too are older undo steps dropped as before. A newer state cancels the second try, and a tab sent to the background ends the wait at once. The bug report now shows the size of the design's data and whether the second try got through. The red note still says that the browser's storage for layerling.com is probably damaged when even a tiny test write is refused with most of the room free, and how to get going again; "probably", because that is the likely cause, not a proven one.
+
+- **FAQ: sinking a text flush into another part (Discussion #2901):** A new entry says how to do it with Cut out, in all 27 languages.
+
+### Under the hood
+
+- **Whole-project check, twenty-fifth pass, part 11 (shorter AI guide):** AI guide: the MCP guide is a fifth shorter, so an AI spends fewer tokens; how a shape is placed and used now comes from the shape's own settings, and picture frames, pattern plates and building parts are no longer called meshes there.
+
+- **Whole-project check, twenty-fifth pass, part 3 (hatch over holes):** Flush faces: the hatch now stays clearly visible over flush holes and see-through bodies, still shows faded on a contact face seen through a hole, and the section plane no longer makes the selected outline flicker.
+
+- **Whole-project check, twenty-fifth pass, part 8 (building brick resize):** Building bricks: every resize, handle, typed size, scale by percent, Align Size and the AI bridge now lands on whole studs and plates without tipping under the plate or drifting, slopes and ridges change height, the guide says so in all languages, and size calculations are much faster.
+
+- **Whole-project check, twenty-fifth pass, part 5 (faster Gridfinity baseplates):** Gridfinity: large baseplates build their exact body two to four times faster (16 x 16 from about 50 s to 16 s) and bin feet join faster, with the same body face by face and edge by edge.
+
+- **Whole-project check, twenty-fifth pass, part 10 (picture frame cuts and turn buttons):** Picture frames: Fit printer cuts on round beds keep every piece on the bed, dovetail, lip and teeth connectors keep clear of keyhole hangers, upright frames, frames used as holes and turn buttons are no longer cut through, one turn button gets the singular text, and frames with turn buttons build several times faster.
+
+- **Whole-project check, twenty-fifth pass, part 6 (split long checks):** The slowest automated checks run as many small cases instead of a few long ones, so a slow case shows by name and none comes near its time limit.
+
+- **Whole-project check, twenty-fifth pass, part 9 (own default texture):** Own default surface texture: it stores only what a new body needs, the note names the pattern actually saved, layer 2 and up keep their part and colour, other tabs see a change at once, and settings files and full backups now carry it.
+
+- **Whole-project check, twenty-fifth pass, part 7 (braille):** Braille: a braille hole cut flush with a face leaves no skin, an empty plate has the right height, dots stay centred at odd spacings, sending the same margin again keeps a custom plate size, 0 resets the plate size through the AI bridge, and proportional resizing stops at the plate's smallest size.
+
+- **Whole-project check, twenty-fifth pass, part 2 (save retry on all paths):** Saving retries on every path, not only autosaves; a second restore while one runs gets a notice; when the browser storage does not answer, the safe-mode screen says so instead of claiming nothing was saved.
+
+- **Whole-project check, twenty-fifth pass, part 1 (height snap upside down):** The height handles also snap to the bottom, middle or top of other bodies when a body lies upside down, such as a lid laid on its top face.
+
+- **Whole-project check, twenty-fifth pass, part 4 (camera bar and singular text):** The camera bar folds again once a tool that held it open closes, and the notice about a design without content uses the singular for one design in all languages.
+
+- **Whole-project check, twenty-fourth pass, part 9 (e2e checks part 1):** Stricter automated checks for shell walls, cut splinters, the STEP export cache and lids, so future mistakes in these areas are caught earlier.
+
+- **Whole-project check, twenty-fourth pass, part 14 (hole cutters):** Holes made from bearings, pulleys, Gridfinity parts and Wall-System parts now cut cleanly through flush faces without leaving a hair-thin skin, and a Wall-System board used as a hole no longer splits into more pieces than drawn.
+
+- **Whole-project check, twenty-fourth pass, part 7 (groups and tool starters):** Resized groups with threads, Gridfinity parts, pipe clamps, rope pulleys or unevenly stretched round shapes now open with their parts as drawn for edge treatments and STEP export; tools no longer close each other's panels or refuse to open while an unrelated build runs, and wrong dates in old files no longer show up as invalid.
+
+- **Whole-project check, twenty-fourth pass, part 13 (robustness):** More robust handling of unusual or damaged files and requests: importing very large or malformed OBJ, STL, DXF, 3MF and STEP files and showing large Markdown notes no longer hangs, and the local server and the web store reject a few more invalid requests.
+
+- **Whole-project check, twenty-fourth pass, part 10 (builder speed):** Faster with the same results: recognising round surfaces of an imported mesh (Make exact) about a third faster, hollow cone bricks up to 1.3 times, Gridfinity bins with compartments up to 1.3 times, and helical gears up to 2 times faster to build, with the same edges and triangles as before.
+
+- **Whole-project check, twenty-fourth pass, part 11 (interactions):** Hatching of flush faces no longer appears on preview ghosts, rulers and reference images, nor in clean image exports and design pictures; switching a Wall-System board to another part through the AI bridge no longer keeps the board's pattern settings.
+
+- **Whole-project check, twenty-fourth pass, part 12 (flush hatch speed):** Faster hatching of flush faces: large or round bodies lying flush on each other are compared many times faster (up to 60 times on spheres), and an unchanged scene is no longer recomputed on every view update.
+
+- **Whole-project check, twenty-fourth pass, part 15 (guide and texts):** Guide and texts brought up to date in all languages: the stud button that only appears when needed, snapping when lifting and with the height handle, the sort field on the start page, and the export hint when the browser storage is broken.
+
+- **Whole-project check, twenty-fourth pass, part 6 (shape rules and AI bridge):** Shapes with their own size rules behave: Match size on a Wall-System board, Gridfinity bin or pulley no longer crushes the other side or moves the fixed edge, scaling a tilted Gridfinity bin or a thread by percent past its limit keeps it on the plate, saved defaults of a pulley or Wall-System part no longer turn new hooks and bins into giants, and the AI bridge creates a pulley or gear from its depth alone and clears settings that no longer apply when a pulley, gear, hinge or Wall-System part is changed.
+
+- **Whole-project check, twenty-fourth pass, part 5 (held back points):** Shadows reach the corners of plates wider than 260 mm and of several plates (smaller plates look exactly as before), the plug peg of a split no longer pokes out of a very thin or hollow half (thick halves stay the same), and a group set back to the standard look keeps it when it is edited again.
 
 - **Whole-project check, twenty-fourth pass, part 1 (flush hatch):** Flush faces hatch: the hatch now also shows when the plate is between the camera and the bodies, coplanar faces are no longer split into two planes at rounding boundaries (which also turned the stripes by 90 degrees on one face), a small stepped body next to a large one is matched with its own tolerance, nearly parallel edges no longer throw hatch corners far out, hidden parts get no hatch, and the hatch goes away during a fillet or chamfer preview and comes back after it.
 
@@ -41,9 +372,6 @@ code still carries it - so a lower number further down is older, not newer.
 - **Whole-project check, twenty-third pass, part 1 (bearing):** The print-in-place bearing keeps its bore, clearance and ridge when saved as a default, its help link opens the mechanics chapter, and it keeps its sizes and its place when it is scaled by percent, ungrouped after scaling a group, or dragged past its smallest or largest size; the AI bridge takes a depth alone when creating one and checks bearing settings changed on their own.
 
 - **Whole-project check, twenty-third pass, part 5 (e2e tests):** Tests only: seven end-to-end tests that could pass without checking anything (a card never mounted, lid kinds never built, empty lists, a forced failure never confirmed) now check what they name.
-
-- **Building bricks: the brand name is gone from the project (Discussion #1865, @jbat66):** The panel hint and the guide now say that the bricks fit the studs of the toy bricks you already have, without naming the brand and its trademark line, in all 27 languages. The command search no longer knows the brand names of the toys, in any script; "toy brick", Baustein, Klemmbaustein, building brick and the like still find the bricks.
-- **Flush faces: three-way setting (Calm, As before, Hatching) and on-demand stud switch (Discussion #2902):** Unselected solids now receive a small positive hardware `polygonOffset` depth rank from their list order (`0..3` whole units, factor `0..0.75`, behind selected solids at `-1` and holes at `-2`, ahead of the build plate at `+16`), so two flush unselected bodies no longer Z-fight either, including inside unmerged groups and bundles, while keeping real `0.1 mm` gaps free of bleed-through. A new three-way **Flush faces** setting (`flushFaces`: `"calm"` | `"flicker"` | `"hatch"`, default `"hatch"`) under Appearance in the workspace settings defaults to **Hatching** (stays calm and overlays diagonal hatching on overlapping flat faces of selected bodies against all other visible bodies; curved faces and very fine meshes over 20,000 triangles are skipped), with **Calm** if you prefer no marks at all and **As before** to turn off coplanar depth bias so flush faces flicker depending on graphics card and browser. Changes apply immediately in the open editor. In addition, the **stud** button beside the snap grid (`mm | in | stud`) now only appears when the design already uses Bricks/stud units or contains/selects at least one building-brick body; otherwise the switch shows `mm | in`. Texts, guide chapter 2 and FAQ updated in all 27 languages; unit tests in `coplanarPolygonOffset.test.ts`, `flushHatch.test.ts`, `workspaceColorSettings.test.ts`, `snapGridUnitLabels.test.ts` and `middleClickSnapMenu.test.ts`.
 
 ## 1.209.0
 

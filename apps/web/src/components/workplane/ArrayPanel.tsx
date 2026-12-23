@@ -128,7 +128,8 @@ export function ArrayPanel({
 
       <div className="edge-modifier-target">
         <strong>{targetName}</strong>
-        <span>{t(help)}</span>
+        {/* A grid and a circle can stack in layers along Z; said here, since it is easy to look for under Surface texture instead (Discussion #2833). */}
+        <span>{settings.mode === "row" ? t(help) : `${t(help)} ${t("array.helpLayers")}`}</span>
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.mode")}>
@@ -153,6 +154,13 @@ export function ArrayPanel({
         <input type="checkbox" checked={arrayGroupsCopies(settings)} onChange={(event) => onChange({ groupCopies: event.currentTarget.checked })} />
         <span>{t("array.groupCopies")}</span>
       </label>
+
+      {(settings.mode === "circle" && layers <= 1) || (settings.mode === "row" && settings.fit && fitBody) ? null : (
+        <label className="edge-modifier-check">
+          <input type="checkbox" checked={Boolean(settings.gap)} onChange={(event) => onChange({ gap: event.currentTarget.checked })} />
+          <span>{t("array.gap")}</span>
+        </label>
+      )}
 
       {grid ? null : (
         <EdgeModifierSlider
@@ -215,11 +223,26 @@ export function ArrayPanel({
         </>
       ) : settings.mode === "row" ? (
         <>
+          {ROW_AXES.map(({ key, label }) => (
+            <EdgeModifierSlider
+              key={key}
+              label={t(label)}
+              value={settings[key]}
+              min={-MAX_SPACING}
+              max={MAX_SPACING}
+              step={0.5}
+              workspace={workspace}
+              length
+              // Spread over a body, the spacing follows the count and the gap.
+              disabled={Boolean(settings.fit && fitBody)}
+              onChange={(value) => onChange({ [key]: value })}
+            />
+          ))}
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.fit")}>
             <span>{t("array.fit")}</span>
             <div className="shell-opening-options">
               {FIT_OPTIONS.map((option) => {
-                const active = (settings.fit?.axis ?? null) === option;
+                const active = (fitBody ? (settings.fit?.axis ?? null) : null) === option;
                 return (
                   <button
                     key={option ?? "off"}
@@ -231,7 +254,7 @@ export function ArrayPanel({
                     // Back to spacings, the row keeps the ones it was spread with.
                     onClick={() => onChange(option && fitBody
                       ? { fit: { axis: option, bodyId: fitBody.id } }
-                      : { fit: null, spacingX: settings.spacingX, spacingY: settings.spacingY, spacingZ: settings.spacingZ })}
+                      : { fit: null, ...(settings.fit ? { gap: false } : {}), spacingX: settings.spacingX, spacingY: settings.spacingY, spacingZ: settings.spacingZ })}
                   >
                     {t(option ? `array.fit.${option}` : "array.fit.off")}
                   </button>
@@ -256,21 +279,6 @@ export function ArrayPanel({
           ) : fitBody ? null : (
             <span className="shell-openings-summary">{t("array.fitNone")}</span>
           )}
-          {ROW_AXES.map(({ key, label }) => (
-            <EdgeModifierSlider
-              key={key}
-              label={t(label)}
-              value={settings[key]}
-              min={-MAX_SPACING}
-              max={MAX_SPACING}
-              step={0.5}
-              workspace={workspace}
-              length
-              // Spread over a body, the spacing follows the count and the gap.
-              disabled={Boolean(settings.fit && fitBody)}
-              onChange={(value) => onChange({ [key]: value })}
-            />
-          ))}
         </>
       ) : (
         <>

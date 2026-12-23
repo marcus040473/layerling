@@ -27,7 +27,7 @@ Orodna vrstica skicirnega načina je razdeljena v področja. Spodaj ima vsako or
 Klikaj točke eno za drugo.
 Pridrži [[Shift]], da se nova črta zaskoči v korakih po 15°, vodoravno in navpično vključeno.
 Tap na [[X]] ali [[Y]] namesto tega drži črto natanko vodoravno ali navpično, dokler ne klikneš; to kažeta črtkana črta in obvestilo zgoraj, ista tipka znova pa jo sprosti.
-Zavrti kolesce miške, da črto malo podaljšaš ali skrajšaš: 0,01 mm na zarez, 0,1 mm s [[Shift]]. Med vrtenjem drži [[Z]], če želiš namesto tega povečevati pogled.
+Med risanjem kolesce miške povečuje in pomanjšuje pogled. Med vrtenjem drži [[Z]], če želiš namesto tega črto malo podaljšati ali skrajšati: 0,01 mm na zarez, skupaj s [[Shift]] 0,1 mm.
 => Ob kazalcu se prikažeta dolžina in kot nove črte.
 Kako vpišeš, kako dolga naj bo, glej [Črte po meri](#crte-po-meri).
 > Vsaka točka, ki jo klikneš, pade na mrežo, nastavljeno pod {{ui:inspector.snapGrid}}. S pridržano tipko [[Shift]] ima prednost korak 15°: dolžina še vedno raste po korakih mreže, konec pa lahko leži med črtami mreže.
@@ -149,6 +149,7 @@ Da ga sprostiš, klikni ključavnico v njegovem kotu, dokler je izbran, ali klik
 
 ::: icon=refine {{ui:sketch.refine}}
 Klikni odsek, da dodaš točko.
+=> Orodje ostane izbrano, zato lahko dodaš več točk eno za drugo.
 Z orodjem {{ui:sketch.select}} točko doda tudi dvojni klik na črto.
 Klikni točko, da jo odstraniš.
 => layerling poveže njeni sosedi, tako da obris ostane sklenjen.
@@ -178,6 +179,7 @@ Položi sliko predloge pod skico, da jo prerišeš, glej [Slika kot predloga](#s
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} in {{ui:editor.tool.delete}} delujejo na izbrane točke, črte in slike, kot v 3D-urejevalniku; [[Ctrl]]+[[X]] izreže.
 => Prilepljena in podvojena geometrija pristane z 10 mm razmika ob izvirniku, na prostem mestu, kjer se ne dotika nobene obstoječe črte, tako da se nikoli ne poveže z obstoječim.
 => Ostane izbrana, tako da jo lahko takoj povlečeš na mesto.
+=> Da kopijo postaviš, kamor želiš, izberi več delov, drži [[Alt]] (na Macu [[Option]]) in povleci eno od njihovih črt ali znotraj njihovega okvira. Posamezna izbrana črta se s tem potegom namesto tega ukrivi.
 {{ui:sketch.undo}} in {{ui:sketch.redo}} gresta korak nazaj in spet naprej.
 :::
 
@@ -354,6 +356,8 @@ Stene so zdaj poševne zunaj in znotraj. Zožitev spremeni merilo celotnega obri
 
 Z {{ui:sketch.addImage}} položiš fotografijo ali risbo pod skico in jo obrišeš. Nastaviš lahko velikost, prekrivnost in lego. Ko slika leži prav, jo zakleneš s [[Ctrl]]+[[L]], da je pri risanju nehote ne premakneš. Zaklenjena slika je iz poti: kliki gredo skozi njo, torej na njej izbiraš črte in točke ter čez njo povlečeš okvir. Klik na ključavnico v njenem kotu jo odklene; klik z [[Alt]] jo izbere, ne da bi jo odklenil. Če njene nastavitve ob desnem robu zakrivajo sliko, jih povlečeš stran za naslovno vrstico; dvoklik nanjo jih spet zasidra.
 
+{{ui:sketch.imageBrightness}} in {{ui:sketch.imageContrast}} olajšata ročno obrisovanje zbledele ali temne fotografije. Spremenita le prikaz, ne pa same slike ali tega, kar bere samodejno obrisovanje.
+
 Pod {{ui:sketch.imageAlign}} poravnaš fotografijo, ki ni bila posneta naravnost:
 
 - **{{ui:sketch.imageRotation}}:** Zavrti sliko okoli njene sredine, z ukrivljenimi puščicami ob njenih vogalih ali kot številka v stopinjah. S [[Shift]] se puščice zaskočijo v korakih po 15°. V obroču, ki se pokaže med vrtenjem, se zaskočijo po 22,5°, zunaj njega po celih stopinjah.
@@ -388,8 +392,8 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pri risanju: črta se zaskoči v korakih po 15°; pri vlečenju: gibanje omejeno na eno os |
 | [[X]], [[Y]] | med risanjem ali vlečenjem: črta ali premik ostane na tej osi; ista tipka znova sprosti |
-| kolesce miške | med risanjem ali vlečenjem: malo daljše ali krajše; z držano tipko [[Z]]: povečava |
-| [[Alt]] | pri postavljanju ali vlečenju točke: samo na mrežo, brez pripenjanja na vogale in sredine; z orodjem {{ui:sketch.select}}: klik na točko preklopi med vogalom in gladko točko, vlečenje ročice razdeli ročici, vlečenje črte jo ukrivi |
+| kolesce miške | med risanjem: povečava, z držano tipko [[Z]] malo daljše ali krajše; med vlečenjem: malo daljše ali krajše, z držano tipko [[Z]] povečava |
+| [[Alt]] | pri postavljanju ali vlečenju točke: samo na mrežo, brez pripenjanja na vogale in sredine; z orodjem {{ui:sketch.select}}: klik na točko preklopi med vogalom in gladko točko, vlečenje ročice razdeli ročici, vlečenje črte jo ukrivi, vlečenje izbora več delov povleče kopijo |
 | številka, [[<]], [[Tab]], [[Enter]] | pri risanju: vpiši dolžino in kot naslednje črte in jo postavi |
 | [[1]] do [[5]] | kadar ne rišeš: izberi {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ali {{ui:sketch.freehand}}; z {{ui:sketch.select}} in izborom [[1]]–[[3]] spremenijo v ravno/vogal, krivuljo ali gladko |
 | [[6]], [[7]], [[8]] | kadar ne rišeš: preklopi {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} in {{ui:sketch.bezierSplit}}; [[8]] razdeli ročici izbranih gladkih točk |

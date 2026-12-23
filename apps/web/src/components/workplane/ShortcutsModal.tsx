@@ -205,6 +205,8 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+K"], label: "shortcuts.commandSearch" },
       { combos: ["Shift+F1"], label: "shortcuts.interactiveHelp" },
       { combos: ["Ctrl+Shift+F"], label: "shortcuts.focusMode" },
+      { combos: ["Ctrl+Alt+P"], label: "shortcuts.viewPreview" },
+      { combos: ["Ctrl+Alt+F"], label: "shortcuts.viewPresentation" },
       { combos: ["Esc"], label: "shortcuts.sketchEscape" },
       { combos: ["Delete", "Backspace"], label: "shortcuts.sketchDelete" },
       { combos: ["Ctrl+C"], label: "shortcuts.copy" },
@@ -238,6 +240,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["6", "7", "8"], label: "shortcuts.sketchSwitches" },
       { combos: ["1", "2", "3", "8"], label: "shortcuts.sketchEditKeys" },
       { combos: ["Alt+Click", "Alt+Drag"], label: "shortcuts.sketchAltPointHandle" },
+      { combos: ["Alt+Drag"], label: "shortcuts.duplicateDrag" },
       { combos: ["Alt+Drag"], label: "shortcuts.sketchAltBendLine" },
       { combos: ["Enter", "Esc"], label: "shortcuts.sketchTraceKeys" },
       { combos: ["Shift"], label: "shortcuts.sketchAngleSnap" },
@@ -265,6 +268,13 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["T"], label: "split.seeThrough" },
       { combos: ["Enter"], label: "shortcuts.splitApply" },
       { combos: ["Esc"], label: "shortcuts.splitCancel" },
+    ],
+  },
+  {
+    title: "camera.sectionView",
+    mode: "geometry",
+    shortcuts: [
+      { combos: ["[ / ]", "Shift+[ / ]", "{ / }", "Alt+Wheel"], label: "shortcuts.sectionDepth" },
     ],
   },
   {

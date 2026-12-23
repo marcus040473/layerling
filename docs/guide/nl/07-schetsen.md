@@ -27,7 +27,7 @@ Het lint in de schetsmodus is in gebieden verdeeld. Hieronder heeft elk gereedsc
 Klik punten na elkaar aan.
 Houd [[Shift]] ingedrukt om de nieuwe lijn in stappen van 15° vast te klikken, horizontaal en verticaal inbegrepen.
 Een tik op [[X]] of [[Y]] houdt de lijn in plaats daarvan precies waterpas of loodrecht tot je klikt; een gestreepte lijn en een melding bovenaan laten het zien, en dezelfde toets nogmaals laat weer los.
-Draai aan het muiswiel om de lijn iets langer of korter te maken: 0,01 mm per klik, 0,1 mm met [[Shift]]. Houd [[Z]] ingedrukt terwijl je draait om in plaats daarvan te zoomen.
+Tijdens het tekenen zoomt het muiswiel. Houd [[Z]] ingedrukt terwijl je draait om in plaats daarvan de lijn iets langer of korter te maken: 0,01 mm per klik, samen met [[Shift]] 0,1 mm.
 => Lengte en hoek van de nieuwe lijn staan bij de aanwijzer.
 Om in te typen hoe lang hij moet worden, zie [Lijnen met getallen](#lijnen-met-getallen).
 > Elk punt dat je klikt komt op het raster dat onder {{ui:inspector.snapGrid}} is ingesteld. Met [[Shift]] ingedrukt gaat de stap van 15° voor: de lengte gaat nog steeds in rasterstappen, maar het eind kan tussen de rasterlijnen liggen.
@@ -149,6 +149,7 @@ Om hem vrij te geven klik je op het hangslotje in zijn hoek terwijl hij geselect
 
 ::: icon=refine {{ui:sketch.refine}}
 Klik op een stuk om een punt toe te voegen.
+=> Het gereedschap blijft gekozen, zo voeg je meerdere punten na elkaar toe.
 Met {{ui:sketch.select}} voegt een dubbelklik op een lijn daar ook een punt toe.
 Klik op een punt om het weg te halen.
 => layerling verbindt zijn twee buren, zodat de omtrek gesloten blijft.
@@ -178,6 +179,7 @@ Leg een sjabloonafbeelding onder de schets om die over te trekken, zie [Een afbe
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} en {{ui:editor.tool.delete}} werken op de geselecteerde punten, lijnen en afbeeldingen, net als in de 3D-editor; [[Ctrl]]+[[X]] knipt.
 => Geplakte en gedupliceerde geometrie komt naast het origineel terecht met 10 mm tussenruimte, op een vrije plek waar ze geen bestaande lijn raakt, zodat ze nooit vastgemaakt wordt aan wat er al staat.
 => Ze blijft geselecteerd, zodat je haar meteen op haar plek kunt slepen.
+=> Wil je een kopie precies plaatsen, selecteer dan meerdere delen, houd [[Alt]] ([[Option]] op een Mac) ingedrukt en sleep een van hun lijnen of de ruimte binnen hun kader. Eén afzonderlijk geselecteerde lijn wordt door die sleep juist gebogen.
 {{ui:sketch.undo}} en {{ui:sketch.redo}} gaan een stap terug en weer vooruit.
 :::
 
@@ -354,6 +356,8 @@ De wanden lopen nu buiten en binnen schuin. Tapsheid schaalt de hele omtrek, dus
 
 Met {{ui:sketch.addImage}} leg je een foto of tekening onder de schets en trek je die over. Je kunt de grootte, de doorzichtigheid en de positie instellen. Zodra de afbeelding goed ligt, vergrendel je hem met [[Ctrl]]+[[L]], zodat je hem niet per ongeluk verschuift tijdens het tekenen. Een vergrendelde afbeelding zit niet in de weg: klikken gaan erdoorheen, zodat je lijnen en punten erop kunt kiezen en er een kader overheen kunt slepen. Een klik op het slotje in zijn hoek ontgrendelt hem; met [[Alt]] ingedrukt klikken selecteert hem zonder hem te ontgrendelen. Bedekken de instellingen aan de rechterrand de afbeelding, sleep ze dan aan hun titelbalk weg; een dubbelklik daarop zet ze weer vast.
 
+Met {{ui:sketch.imageBrightness}} en {{ui:sketch.imageContrast}} trek je een flauwe of donkere foto makkelijker met de hand over. Ze veranderen alleen de weergave, niet de afbeelding zelf of wat automatisch overtrekken leest.
+
 Onder {{ui:sketch.imageAlign}} lijn je een foto uit die niet recht genomen is:
 
 - **{{ui:sketch.imageRotation}}:** Draai de afbeelding om haar midden, met de gebogen pijlen bij haar hoeken of als getal in graden. Met [[Shift]] klikken de pijlen vast in stappen van 15°. Binnen de ring die bij het draaien verschijnt klikken ze vast in stappen van 22,5°, erbuiten in hele graden.
@@ -388,8 +392,8 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |
 | [[X]], [[Y]] | tijdens tekenen of slepen: de lijn of de verplaatsing op die as houden; dezelfde toets nogmaals laat los |
-| muiswiel | tijdens tekenen of slepen: iets langer of korter; met [[Z]] ingedrukt: zoomen |
-| [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens; met {{ui:sketch.select}}: klikken op een punt wisselt tussen hoek en vloeiend punt, slepen aan een greep koppelt de grepen los, slepen aan een lijn buigt haar tot een curve |
+| muiswiel | tijdens tekenen: zoomen, met [[Z]] ingedrukt iets langer of korter; tijdens slepen: iets langer of korter, met [[Z]] ingedrukt zoomen |
+| [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens; met {{ui:sketch.select}}: klikken op een punt wisselt tussen hoek en vloeiend punt, slepen aan een greep koppelt de grepen los, slepen aan een lijn buigt haar tot een curve, slepen aan een selectie van meerdere delen sleept een kopie |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
 | [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |
 | [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit; [[8]] koppelt de grepen van de geselecteerde vloeiende punten los |

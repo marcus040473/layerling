@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
-import { flipSpaceMouseInvert, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
+import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
+import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, startSpaceMouseReport, useSpaceMouseReport, type SpaceMouseSetup } from "@/lib/spaceMouseReport";
+import { flipSpaceMouseInvert, spaceMouseSpeedFactor, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
 import { connectSpaceMouse, knownSpaceMice, SPACE_MOUSE_WAY_EVENT, spaceMouseWay, webHid } from "@/components/workplane/useSpaceMouse";
-import { onSpaceMouseDriverChange, retrySpaceMouseDriver, setSpaceMouseDriverSettings, SPACE_MOUSE_DRIVER_PAGE, startSpaceMouseDriver, useSpaceMouseDriverSettings, useSpaceMouseDriverStatus } from "@/lib/spaceMouseConnection";
+import { onSpaceMouseDriverChange, retrySpaceMouseDriver, setSpaceMouseDriverSettings, currentSpaceMouseDriverSettings, spaceMouseDriverStatus, SPACE_MOUSE_DRIVER_PAGE, spaceMouseDriverClaimsMouse, startSpaceMouseDriver, useSpaceMouseDriverSettings, useSpaceMouseDriverStatus } from "@/lib/spaceMouseConnection";
 
 const INVERTS = [
   ["shift", "workspace.spaceMouseInvertShift"],
@@ -12,14 +14,31 @@ const INVERTS = [
   ["twist", "workspace.spaceMouseInvertTwist"],
 ] as const;
 
+/** The set-up as the 3D mouse report keeps it (#2257), read from where the editor reads it. */
+async function spaceMouseReportSetup(): Promise<SpaceMouseSetup> {
+  const way = await spaceMouseWay();
+  const speed = readSpaceMouseSpeed();
+  const driver = spaceMouseDriverStatus();
+  return {
+    layerling: LYL_CREATED_WITH_VERSION,
+    way: way ?? "none",
+    throughDriver: { ticked: currentSpaceMouseDriverSettings().enabled, state: driver.state, version: driver.serverVersion },
+    devices: await knownSpaceMice(),
+    speed: { step: speed, factor: spaceMouseSpeedFactor(speed) },
+    invert: readSpaceMouseInvert(way ?? "hid"),
+    ...spaceMouseReportEnvironment(),
+  };
+}
+
 /**
  * The 3D mouse in the settings (#1013): a button that lets the browser ask which device the site may use, and the name of
  * the one it uses. Where the browser has no WebHID (Firefox, Safari), a line says where it works instead. The reversed
  * directions shown and ticked are those of the way the mouse is read right now, WebHID or game controller (#1871, #2257).
  * Its own speed slider sits below them (#2010): Zoom speed and Pan speed are for the regular mouse only.
  *
- * The third way, through 3DxWare, 3Dconnexion's driver, has a switch of its own and works in every browser. While its
- * server drives the view it is the way the directions and the speed are set for.
+ * The third way, through 3DxWare, 3Dconnexion's driver, has a switch of its own and works in every browser. While it is
+ * ticked and 3DxWare answers, the page reads the mouse no other way (Issue #2257), so it is the way the directions and the
+ * speed are set for; ticked but not found, the mouse is read as without it.
  */
 export function SpaceMouseSetting() {
   const [supported, setSupported] = useState(false);
@@ -28,12 +47,30 @@ export function SpaceMouseSetting() {
   const [way, setWay] = useState<SpaceMouseWay>("hid");
   const [invert, setInvert] = useState<SpaceMouseInvert>(() => readSpaceMouseInvert("hid"));
   const [speed, setSpeed] = useState(SPACE_MOUSE_SPEED_DEFAULT);
+  const lookSeqRef = useRef(0);
   const driverSettings = useSpaceMouseDriverSettings();
   const driver = useSpaceMouseDriverStatus();
   const driverActive = driverSettings.enabled && driver.state === "connected";
-  // 3DxWare comes first, as in the editor: then the directions shown and ticked are its own.
-  const activeWay: SpaceMouseWay = driverActive ? "3dx" : way;
-  const controlsVisible = supported || driverActive || activeWay === "pad";
+  // 3DxWare holding the mouse leaves no other way, as in the editor: then the directions shown and ticked are its own.
+  // Read on every change of the status (useSpaceMouseDriverStatus above re-renders).
+  const driverHasMouse = driverSettings.enabled && spaceMouseDriverClaimsMouse();
+  const activeWay: SpaceMouseWay = driverHasMouse ? "3dx" : way;
+  const controlsVisible = supported || driverHasMouse || activeWay === "pad";
+  const report = useSpaceMouseReport();
+  // The report's file (#2257): the set-up as it was recorded, the summary and every call and step.
+  const saveReport = () => {
+    const setup = report.result?.setup;
+    if (!report.result || !setup) return;
+    const blob = new Blob([spaceMouseReportFile(report.result)], { type: "application/json" });
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `layerling-3d-mouse-${setup.way === "3dx" ? "3dxware" : "direct"}-${stamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  };
   const changeSpeed = (step: number) => {
     setSpeed(step);
     saveSpaceMouseSpeed(step);
@@ -47,11 +84,12 @@ export function SpaceMouseSetting() {
     setSpeed(readSpaceMouseSpeed());
     let gone = false;
     const look = () => {
+      const seq = ++lookSeqRef.current;
       void knownSpaceMice().then((found) => {
-        if (!gone) setNames(found);
+        if (!gone && seq === lookSeqRef.current) setNames(found);
       });
       void spaceMouseWay().then((found) => {
-        if (gone) return;
+        if (gone || seq !== lookSeqRef.current) return;
         const active = found === "3dx" || !found ? "hid" : found;
         setWay(active);
       });
@@ -75,6 +113,7 @@ export function SpaceMouseSetting() {
     try {
       const name = await connectSpaceMouse();
       if (name) {
+        lookSeqRef.current += 1;
         setNames((current) => (current.includes(name) ? current : [...current, name]));
         // From here on the mouse is read over WebHID, with the directions ticked for it (unless 3DxWare drives the view).
         setWay("hid");
@@ -180,6 +219,27 @@ export function SpaceMouseSetting() {
             <span>{t("workspace.fast")}</span>
           </small>
         </label>
+      ) : null}
+      {controlsVisible || driverSettings.enabled || report.recording || report.result ? (
+        <fieldset className="workspace-space-mouse-invert workspace-space-mouse-report" aria-label={t("workspace.spaceMouseReport")}>
+          <span className="workspace-space-mouse-invert-title">{t("workspace.spaceMouseReport")}</span>
+          <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportHint", { seconds: SPACE_MOUSE_REPORT_SECONDS })}</small>
+          <button type="button" className="workspace-custom-snap-add" disabled={report.recording} onClick={() => startSpaceMouseReport(SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportSetup)}>
+            {t("workspace.spaceMouseReportRecord")}
+          </button>
+          {report.recording ? (
+            <small className="workspace-space-mouse-invert-way" role="status">{t("workspace.spaceMouseReportRecording", { seconds: report.secondsLeft })}</small>
+          ) : report.result ? (
+            <>
+              <small className="workspace-space-mouse-invert-way" role="status">
+                {t("workspace.spaceMouseReportDone", { turn: report.result.summary.turnDegPerSecond, move: report.result.summary.moveMmPerSecond })}
+              </small>
+              <button type="button" className="workspace-custom-snap-add" disabled={!report.result.setup} onClick={saveReport}>
+                {t("workspace.spaceMouseReportSave")}
+              </button>
+            </>
+          ) : null}
+        </fieldset>
       ) : null}
     </div>
   );

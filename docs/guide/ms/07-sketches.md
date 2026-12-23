@@ -27,7 +27,7 @@ Reben dalam mod lakaran dibahagikan kepada beberapa bahagian. Di bawah, setiap a
 Klik titik satu demi satu.
 Tahan [[Shift]] untuk menjajarkan garis baharu dalam langkah 15°, termasuk mendatar dan menegak.
 Ketikan pada [[X]] atau [[Y]] pula mengekalkan garisan tepat mendatar atau menegak sehingga anda mengklik; garisan putus-putus dan nota di bahagian atas menunjukkannya, dan kekunci yang sama sekali lagi melepaskannya.
-Putar roda tetikus untuk menjadikan garisan sedikit lebih panjang atau pendek: 0.01 mm setiap takuk, 0.1 mm dengan [[Shift]]. Tahan [[Z]] semasa memutarnya untuk mengezum sebaliknya.
+Roda tetikus mengezum semasa anda melukis. Tahan [[Z]] semasa memutarnya untuk menjadikan garisan sedikit lebih panjang atau pendek sebaliknya: 0.01 mm setiap takuk, 0.1 mm jika [[Shift]] ditahan juga.
 => Panjang dan sudut garis baharu ditunjukkan pada penunjuk.
 Untuk menaip panjang yang dikehendaki, lihat [Garis mengikut nombor](#lines-by-numbers).
 > Setiap titik yang anda klik mendarat pada grid jajar yang ditetapkan di bawah {{ui:inspector.snapGrid}}. Apabila [[Shift]] ditahan, langkah 15° diutamakan: panjangnya masih mengikut langkah grid, tetapi hujungnya boleh berada di antara garis grid.
@@ -149,6 +149,7 @@ Untuk membebaskannya, klik mangga kunci di bucunya semasa ia dipilih, atau klik 
 
 ::: icon=refine {{ui:sketch.refine}}
 Klik satu bahagian untuk menambah titik.
+=> Alat ini kekal dipilih, jadi anda boleh menambah beberapa titik satu demi satu.
 Dengan {{ui:sketch.select}}, klik dua kali pada garis turut menambah titik di situ.
 Klik titik untuk membuangnya.
 => layerling menyambungkan dua titik jirannya, jadi garis luar kekal tertutup.
@@ -178,6 +179,7 @@ Letakkan gambar templat di bawah lakaran untuk menekapnya, lihat [Gambar sebagai
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} dan {{ui:editor.tool.delete}} berfungsi pada titik, garis dan gambar yang dipilih, seperti dalam editor 3D; [[Ctrl]]+[[X]] memotong.
 => Geometri yang ditampal dan diduplikasi mendarat di sebelah yang asal dengan jarak 10 mm, di tempat kosong yang tidak menyentuh mana-mana garis sedia ada, jadi ia tidak pernah bercantum dengan apa yang sudah ada.
 => Ia kekal dipilih, supaya anda boleh terus menyeretnya ke tempatnya.
+=> Untuk meletakkan salinan di tempat yang anda mahu, pilih beberapa bahagian, tahan [[Alt]] ([[Option]] pada Mac) dan seret salah satu garisannya atau ruang di dalam bingkainya. Satu garisan yang dipilih sahaja akan dibengkokkan oleh seretan itu.
 {{ui:sketch.undo}} dan {{ui:sketch.redo}} mengundur dan maju semula satu langkah.
 :::
 
@@ -354,6 +356,8 @@ Dinding kini condong di luar dan di dalam. Tirus menskalakan keseluruhan garisan
 
 Dengan {{ui:sketch.addImage}}, anda meletakkan foto atau lukisan di bawah lakaran dan menyurihnya pada bila-bila masa, termasuk sebelum garisan pertama. Anda boleh menetapkan saiz, kelegapan dan kedudukannya. Apabila gambar sudah terletak dengan betul, kuncinya dengan [[Ctrl]]+[[L]] supaya anda tidak menggerakkannya secara tidak sengaja semasa melukis. Imej yang dikunci tidak akan menghalang: klik akan menembusinya, jadi anda boleh memilih garisan dan titik di atasnya serta menyeret bingkai pilihan merangkuminya. Ikon mangga di bucunya membuka kunci dengan satu klik; [[Alt]]+klik memilihnya tanpa membuka kunci. Jika tetapannya di tepi kanan menutupi gambar, seret tetapan itu ke tepi melalui bar tajuknya; klik dua kali pada bar tajuk tersebut untuk melabuhkannya semula.
 
+{{ui:sketch.imageBrightness}} dan {{ui:sketch.imageContrast}} memudahkan anda menjejak foto yang pudar atau gelap dengan tangan. Kedua-duanya hanya mengubah paparan, bukan gambar itu sendiri atau apa yang dibaca oleh jejakan automatik.
+
 Di bawah {{ui:sketch.imageAlign}}, anda menjajarkan foto yang tidak diambil secara lurus:
 
 - **{{ui:sketch.imageRotation}}:** Putar gambar mengelilingi pusatnya, menggunakan anak panah melengkung di luar bucunya atau sebagai nombor dalam darjah. Dengan [[Shift]], anak panah melekat dalam langkah 15°. Di dalam gelang yang muncul semasa memutar, ia melekat pada 22.5°, manakala di luarnya pada darjah bulat.
@@ -388,8 +392,8 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |
 | [[X]], [[Y]] | semasa melukis atau menyeret: kekalkan garisan atau gerakan pada paksi itu; kekunci yang sama sekali lagi melepaskannya |
-| roda tetikus | semasa melukis atau menyeret: sedikit lebih panjang atau pendek; dengan [[Z]] ditahan: zum |
-| [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang, seret garisan membengkokkannya menjadi lengkung |
+| roda tetikus | semasa melukis: zum, dengan [[Z]] ditahan sedikit lebih panjang atau pendek; semasa menyeret: sedikit lebih panjang atau pendek, dengan [[Z]] ditahan zum |
+| [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang, seret garisan membengkokkannya menjadi lengkung, seret pilihan beberapa bahagian untuk menyeret salinan |
 | digit, [[<]], [[Tab]], [[Enter]] | semasa melukis: taip dan tetapkan panjang serta sudut garisan seterusnya |
 | [[1]] hingga [[5]] | semasa tidak melukis: pilih {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} atau {{ui:sketch.freehand}}; dengan {{ui:sketch.select}} dan pilihan aktif, [[1]]–[[3]] menjadikan lurus/bucu, lengkung atau licin |
 | [[6]], [[7]], [[8]] | semasa tidak melukis: togol {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} dan {{ui:sketch.bezierSplit}}; [[8]] memisahkan pemegang titik licin yang dipilih |

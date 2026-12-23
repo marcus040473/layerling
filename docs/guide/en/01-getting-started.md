@@ -11,7 +11,7 @@ layerling is a design program for 3D printing that runs right in your browser. Y
 
 Open [layerling.com](https://layerling.com/). On the start page click {{ui:dashboard.createDesign}}. The editor opens with an empty workplane, the grid on which everything takes shape.
 
-If you already have a file to continue with, use {{ui:dashboard.importGeometry}}. That works for layerling designs (`.lyl`) as well as STL, OBJ, 3MF, STEP or SVG files.
+If you already have a file to continue with, use {{ui:dashboard.importGeometry}}. That works for layerling designs (`.lyl`) as well as STL, OBJ, 3MF, STEP or SVG files. You can also drag the file from your file manager onto the start page.
 
 All your designs later appear on the start page with a preview picture. They are kept in your browser's storage and saved automatically after every change, so there is no save button. **layerling takes no responsibility for designs kept in the browser.** A browser can fail, or a browser update can cause problems, so back up your designs from time to time with {{ui:dashboard.backupAll}} on the start page, or save them as files. A backup comes back with {{ui:dashboard.restoreBackup}}. How to pack designs into a file and pass them on is covered in [Files and saving](chapter:files-and-saving). If you would like a reminder, switch on {{ui:workspace.confirmTabClose}} in the settings (the cogwheel in the title row): the browser then asks before a tab with an open design is closed or reloaded. The setting holds for every design in this browser.
 
@@ -78,11 +78,11 @@ The name of the design ({{ui:confirm.projectName}}) stands at the very top. Clic
 
 ### Snap Grid
 
-{{ui:inspector.snapGrid}}, at the bottom of the properties, is the step that moving and resizing snaps to. Beside it the small switch **mm | in | stud** changes the unit. More in [View and workplane](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, at the bottom of the properties, is the step that moving and resizing snaps to. Beside it the small switch **mm | in** changes the unit. More in [View and workplane](chapter:view-and-workplane).
 
 ### Unit and scale
 
-The switch **mm | in | stud** beside {{ui:inspector.snapGrid}} changes the unit, the plate's grid and the snap step, for this design. **stud** is for building bricks. The button of the unit in use names the scale you chose in the settings (cm, m or ft instead of mm or in), and its tooltip gives the whole scale, for example 1:10 (centimeters).
+The switch **mm | in** beside {{ui:inspector.snapGrid}} changes the unit, the plate's grid and the snap step, for this design. When the design holds building bricks or uses **stud** units, a third button {{icon:BrickUnitIcon}} appears beside them. The button of the unit in use names the scale you chose in the settings (cm, m or ft instead of mm or in), and its tooltip gives the whole scale, for example 1:10 (centimeters).
 
 ### The footer
 
@@ -95,7 +95,7 @@ The bar also shows the design's name; click it to rename the design without leav
 
 ### Preview and presentation
 
-To look at the model without the editor around it, [[Ctrl]]+[[Alt]]+[[P]] switches on the {{ui:viewMode.preview}}: the ribbon, the title row, the footer, the object list, the properties and the camera bar go away, and the workplane with its grid and the view cube stay. [[Ctrl]]+[[Alt]]+[[F]] switches on the {{ui:viewMode.presentation}}: only the model is left, without workplane and selection, and the browser fills the screen, for showing a design or for a clean screenshot. The same key, [[Esc]] or the button at the top right brings everything back as it was; both are in the command search as well. They work in the 3D editor, not in a sketch. In the presentation [[T]] or the {{ui:viewMode.turntable}} button turns the view slowly round the model, for showing it or a short screen video; dragging with the mouse holds it.
+To look at the model without the editor around it, [[Ctrl]]+[[Alt]]+[[P]] switches on the {{ui:viewMode.preview}}: the ribbon, the title row, the footer, the object list, the properties and the camera bar go away, and the workplane with its grid and the view cube stay. [[Ctrl]]+[[Alt]]+[[F]] switches on the {{ui:viewMode.presentation}}: only the model is left, without workplane and selection, and the browser fills the screen, for showing a design or for a clean screenshot. The same key, [[Esc]] or the button at the top right brings everything back as it was; both are in the command search as well. They work in an open sketch too: in the preview you go on drawing, and [[Esc]] first ends the line, the tool and the selection, then the view; the presentation shows the drawing alone, to move and zoom, without the turntable. In the presentation [[T]] or the {{ui:viewMode.turntable}} button turns the view slowly round the model, for showing it or a short screen video; dragging with the mouse holds it. With several build plates the turntable turns round the parts of the current plate, and leaving the presentation brings back the view and zoom you came from.
 
 ![The preview mode: only the workplane with its grid, the view cube and the model are left, and the button Leave preview at the top right.](shot:preview-mode)
 

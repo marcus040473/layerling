@@ -27,10 +27,24 @@ export type PictureFrameEdge = "plain" | "waves" | "scallops" | "pearls" | "zigz
  */
 export type PictureFrameHangers = "none" | "center" | "two";
 
+/**
+ * Turn buttons on the back that hold the backing in the rabbet (Discussion #2883): none, one in the middle of each side,
+ * or two on each side. They print in place with the frame (frameHolders.ts).
+ */
+export type PictureFrameTurnButtons = "none" | "one" | "two";
+
+/**
+ * How many pictures the frame holds (Discussion #2883): one, two side by side with a shared bar between them, or two in
+ * frames of their own with a hinge, to stand on a shelf (framePair.ts). Both pictures have the same size.
+ */
+export type PictureFramePictures = "single" | "joined" | "hinge";
+
 /** What covers the picture at the front, by its thickness: nothing, a clear film, acrylic or glass. */
 export type PictureFrameGlass = "none" | "film" | "acrylic1" | "acrylic2" | "glass2" | "glass3";
 
 export type PictureFrameSettings = {
+  /** One picture, or two of the same size: side by side, or joined by a hinge. */
+  pictures?: PictureFramePictures;
   outline?: PictureFrameOutline;
   /** Rounded outline: the radius of the sight opening's corners. */
   cornerRadius?: number;
@@ -65,14 +79,18 @@ export type PictureFrameSettings = {
   edgePitch?: number;
   /** Keyhole slots in the back of the top bar to hang the frame on a nail or screw. */
   hangers?: PictureFrameHangers;
+  /** Turn buttons on the back that hold the backing in the rabbet. */
+  turnButtons?: PictureFrameTurnButtons;
 };
 
 export type NormalizedPictureFrameSettings = Required<PictureFrameSettings>;
 
+export const PICTURE_FRAME_PICTURES: readonly PictureFramePictures[] = ["single", "joined", "hinge"];
 export const PICTURE_FRAME_OUTLINES: readonly PictureFrameOutline[] = ["rect", "rounded", "arch", "oval"];
 export const PICTURE_FRAME_PROFILES: readonly PictureFrameProfile[] = ["flat", "bevel", "rising", "cove", "bead", "ogee", "steps", "astragal", "channel"];
 export const PICTURE_FRAME_EDGES: readonly PictureFrameEdge[] = ["plain", "waves", "scallops", "pearls", "zigzag"];
 export const PICTURE_FRAME_HANGERS: readonly PictureFrameHangers[] = ["none", "center", "two"];
+export const PICTURE_FRAME_TURN_BUTTONS: readonly PictureFrameTurnButtons[] = ["none", "one", "two"];
 export const PICTURE_FRAME_GLASSES: readonly PictureFrameGlass[] = ["none", "film", "acrylic1", "acrylic2", "glass2", "glass3"];
 
 /** The thickness of each kind of cover, mm. */
@@ -107,6 +125,7 @@ export type PictureFrameNumberKey = keyof typeof PICTURE_FRAME_LIMITS;
 
 /** A 13 x 18 cm photo behind 1 mm acrylic in an ogee moulding 24 mm wide and 16 mm high. */
 export const PICTURE_FRAME_DEFAULTS: NormalizedPictureFrameSettings = {
+  pictures: "single",
   outline: "rect",
   cornerRadius: 20,
   artWidth: 130,
@@ -127,6 +146,7 @@ export const PICTURE_FRAME_DEFAULTS: NormalizedPictureFrameSettings = {
   edgeAmplitude: 3,
   edgePitch: 20,
   hangers: "none",
+  turnButtons: "none",
 };
 
 /** Common picture sizes (width x height in mm) the panel offers; any other size can be typed. */
@@ -179,11 +199,13 @@ export function normalizePictureFrameSettings(input?: PictureFrameSettings | nul
   for (const key of Object.keys(PICTURE_FRAME_LIMITS) as PictureFrameNumberKey[]) {
     out[key] = clampNumber(source[key], PICTURE_FRAME_LIMITS[key], PICTURE_FRAME_DEFAULTS[key]);
   }
+  out.pictures = oneOf(source.pictures, PICTURE_FRAME_PICTURES, PICTURE_FRAME_DEFAULTS.pictures);
   out.outline = oneOf(source.outline, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_DEFAULTS.outline);
   out.profile = oneOf(source.profile, PICTURE_FRAME_PROFILES, PICTURE_FRAME_DEFAULTS.profile);
   out.edge = oneOf(source.edge, PICTURE_FRAME_EDGES, PICTURE_FRAME_DEFAULTS.edge);
   out.glass = oneOf(source.glass, PICTURE_FRAME_GLASSES, PICTURE_FRAME_DEFAULTS.glass);
   out.hangers = oneOf(source.hangers, PICTURE_FRAME_HANGERS, PICTURE_FRAME_DEFAULTS.hangers);
+  out.turnButtons = oneOf(source.turnButtons, PICTURE_FRAME_TURN_BUTTONS, PICTURE_FRAME_DEFAULTS.turnButtons);
   out.mat = typeof source.mat === "boolean" ? source.mat : PICTURE_FRAME_DEFAULTS.mat;
   return out;
 }
@@ -223,7 +245,7 @@ export type PictureFrameDims = {
   faceWidened: boolean;
   /** How far the outer edge's pattern reaches out (0 for a plain edge). */
   edgeAmplitude: number;
-  /** The whole frame's outside size. */
+  /** The outside size of the frame round one picture; two pictures are wider (framePair.ts). */
   outerWidth: number;
   outerHeight: number;
   /** Whether the picture is too small for the overlap or the mat: no body can be built then. */

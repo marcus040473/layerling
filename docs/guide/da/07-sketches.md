@@ -27,7 +27,7 @@ Båndet i skitsetilstand er delt i områder. Nedenfor har hvert værktøj sit eg
 Klik punkter ét efter ét.
 Hold [[Shift]] nede for at snappe den nye linje i 15°-trin, vandret og lodret inkluderet.
 Et tryk på [[X]] eller [[Y]] holder i stedet linjen helt vandret eller lodret, til du klikker; en stiplet linje og en besked foroven viser det, og samme tast igen slipper den.
-Drej musehjulet for at gøre linjen lidt længere eller kortere: 0,01 mm pr. hak, 0,1 mm med [[Shift]]. Hold [[Z]] nede, mens du drejer, for at zoome i stedet.
+Musehjulet zoomer, mens du tegner. Hold [[Z]] nede, mens du drejer, for i stedet at gøre linjen lidt længere eller kortere: 0,01 mm pr. hak, 0,1 mm sammen med [[Shift]].
 => Den nye linjes længde og vinkel vises ved markøren.
 For at taste hvor lang den skal være, se [Linjer med tal](#linjer-med-tal).
 > Ethvert punkt, du klikker, lander på det gitter, der er sat under {{ui:inspector.snapGrid}}. Med [[Shift]] holdt kommer 15°-trinnet først: længden går stadig i gittertrin, men enden kan ligge mellem gitterlinjerne.
@@ -149,6 +149,7 @@ For at frigive det klikker du på hængelåsen i dets hjørne mens det er valgt,
 
 ::: icon=refine {{ui:sketch.refine}}
 Klik på en sektion for at tilføje et punkt.
+=> Værktøjet forbliver valgt, så du kan tilføje flere punkter efter hinanden.
 Med {{ui:sketch.select}} tilføjer et dobbeltklik på en linje også et punkt dér.
 Klik på et punkt for at fjerne det.
 => layerling samler dets to naboer, så omridset forbliver lukket.
@@ -178,6 +179,7 @@ Læg et skabelonbillede under skitsen for at tegne det op, se [Et billede som sk
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} og {{ui:editor.tool.delete}} virker på de valgte punkter, linjer og billeder, som i 3D-editoren; [[Ctrl]]+[[X]] klipper.
 => Indsat og duplikeret geometri lander ved siden af originalen med 10 mm mellemrum, på en fri plads hvor den ikke rører nogen eksisterende linje, så den aldrig bliver samlet med det der allerede er der.
 => Den forbliver valgt, så du kan trække den direkte på plads.
+=> Vil du sætte en kopi, hvor du vil have den, så vælg flere dele, hold [[Alt]] ([[Option]] på en Mac) nede, og træk i en af deres linjer eller inde i deres ramme. En enkelt valgt linje bøjes i stedet af det træk.
 {{ui:sketch.undo}} og {{ui:sketch.redo}} går et trin tilbage og frem igen.
 :::
 
@@ -354,6 +356,8 @@ Væggene hælder nu udvendig og indvendig. {{ui:inspector.taper}} skalerer hele 
 
 Med {{ui:sketch.addImage}} lægger du et foto eller en tegning under skitsen og spor den. Du kan sætte dens størrelse, gennemsigtighed og position. Når billedet sidder rigtigt, lås det med [[Ctrl]]+[[L]] så du ikke flytter det ved et uheld mens du tegner. Et låst billede er ude af vejen: klik går igennem det, så du kan vælge linjer og punkter oven på det og trække en ramme over dem. Et klik på hængelåsen i dets hjørne låser det op; [[Alt]]+klik vælger det uden at låse det op. Dækker dets indstillinger i højre kant billedet, så træk dem væk i deres titellinje; et dobbeltklik på den docker dem igen.
 
+{{ui:sketch.imageBrightness}} og {{ui:sketch.imageContrast}} gør det lettere at tegne et udvasket eller mørkt foto op i hånden. De ændrer kun visningen, ikke selve billedet eller det, automatisk optegning læser.
+
 Under {{ui:sketch.imageAlign}} justerer du et foto der ikke blev taget lige:
 
 - **{{ui:sketch.imageRotation}}:** Drej billedet omkring dets midte, med de buede pile ved dets hjørner eller som et tal i grader. Med [[Shift]] snapper pilene i 15°-trin. Inden for ringen, der vises under drejningen, snapper de i trin på 22,5°, uden for i hele grader.
@@ -388,8 +392,8 @@ Træet ved siden af et hus, en figur foran en urolig baggrund – hvor ingen far
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | mens du tegner: snap linjen i 15°-trin; mens du trækker: hold flytningen på én akse |
 | [[X]], [[Y]] | mens du tegner eller trækker: hold linjen eller flytningen på den akse; samme tast igen slipper |
-| musehjul | mens du tegner eller trækker: lidt længere eller kortere; med [[Z]] holdt nede: zoom |
-| [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter; med {{ui:sketch.select}}: klik på et punkt skifter mellem hjørne og blødt punkt, træk i et håndtag deler håndtagene, træk i en linje bøjer den til en kurve |
+| musehjul | mens du tegner: zoom, med [[Z]] holdt nede lidt længere eller kortere; mens du trækker: lidt længere eller kortere, med [[Z]] holdt nede zoom |
+| [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter; med {{ui:sketch.select}}: klik på et punkt skifter mellem hjørne og blødt punkt, træk i et håndtag deler håndtagene, træk i en linje bøjer den til en kurve, træk i en markering af flere dele for at trække en kopi |
 | ciffer, [[<]], [[Tab]], [[Enter]] | mens du tegner: tast og sæt længden og vinklen på den næste linje |
 | [[1]] til [[5]] | mens der ikke tegnes: vælg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og en markering gør [[1]]–[[3]] lige/hjørne, kurve eller glat |
 | [[6]], [[7]], [[8]] | mens der ikke tegnes: slå {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} til eller fra; [[8]] deler håndtagene på de markerede bløde punkter |

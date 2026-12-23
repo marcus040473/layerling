@@ -11,7 +11,7 @@ Layerling je modelovací program pro 3D tisk, který běží přímo v prohlíž
 
 Otevřete [layerling.com](https://layerling.com/) a na úvodní stránce klikněte na {{ui:dashboard.createDesign}}. Editor otevře prázdnou pracovní rovinu, tedy podložku s mřížkou, na které budete modelovat.
 
-Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty Layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP a SVG.
+Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty Layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP a SVG. Soubor můžete také přetáhnout ze správce souborů na úvodní stránku.
 
 Všechny projekty se později zobrazují na úvodní stránce s náhledem. Uchovávají se v úložišti prohlížeče a ukládají automaticky po každé změně, proto zde není tlačítko pro ukládání. **Layerling nenese odpovědnost za projekty uložené v prohlížeči.** Prohlížeč může selhat nebo jeho aktualizace může způsobit potíže, proto si projekty čas od času zálohujte tlačítkem {{ui:dashboard.backupAll}} na úvodní stránce, nebo je uložte jako soubory. Záloha se vrátí tlačítkem {{ui:dashboard.restoreBackup}}. Jak projekty zabalit do souboru a předat dál, vysvětluje kapitola [Soubory a ukládání](chapter:files-and-saving). Pokud chceš připomínku, zapni v nastavení (ozubené kolo v titulním řádku) {{ui:workspace.confirmTabClose}}: prohlížeč se pak zeptá, než se karta s otevřeným návrhem zavře nebo obnoví. Toto nastavení platí pro každý návrh v tomto prohlížeči.
 
@@ -78,11 +78,11 @@ Název projektu ({{ui:confirm.projectName}}) je úplně nahoře. Klikněte na n�
 
 ### Krok přichytávání
 
-{{ui:inspector.snapGrid}} dole ve vlastnostech je krok, ke kterému se přichytává přesouvání a změna velikosti. Vedle něj malý přepínač **mm | in | stud** mění jednotku. Víc v kapitole [Pohled a pracovní rovina](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} dole ve vlastnostech je krok, ke kterému se přichytává přesouvání a změna velikosti. Vedle něj malý přepínač **mm | in** mění jednotku. Víc v kapitole [Pohled a pracovní rovina](chapter:view-and-workplane).
 
 ### Jednotka a měřítko
 
-Přepínač **mm | in | stud** vedle {{ui:inspector.snapGrid}} mění jednotku, mřížku desky a krok přichytávání pro tento projekt.
+Přepínač **mm | in** vedle {{ui:inspector.snapGrid}} mění jednotku, mřížku desky a krok přichytávání pro tento projekt. Pokud projekt obsahuje stavebnicové kostky nebo používá jednotku **stud**, objeví se vedle nich třetí tlačítko {{icon:BrickUnitIcon}}. Tlačítko právě používané jednotky zobrazuje měřítko zvolené v nastavení (cm, m nebo ft místo mm nebo in) a jeho popisek uvádí celé měřítko, například 1:10 (centimetry).
 
 ### Zápatí
 
@@ -95,7 +95,7 @@ Lišta ukazuje také název projektu; kliknutím na něj projekt přejmenujete, 
 
 ### Náhled a prezentace
 
-Chcete-li si model prohlédnout bez editoru kolem, zapne [[Ctrl]]+[[Alt]]+[[P]] {{ui:viewMode.preview}}: zmizí pás karet, titulní řádek, zápatí, seznam objektů, vlastnosti a lišta kamery, pracovní rovina s mřížkou a krychle pohledu zůstanou. [[Ctrl]]+[[Alt]]+[[F]] zapne {{ui:viewMode.presentation}}: zůstane jen model, bez pracovní roviny a výběru, a prohlížeč vyplní obrazovku, k předvedení návrhu nebo pro čistý snímek obrazovky. Stejná klávesa, [[Esc]] nebo tlačítko vpravo nahoře vrátí vše, jak bylo; obojí je i ve vyhledávání příkazů. Fungují ve 3D editoru, ne ve skice. V prezentaci otáčí [[T]] nebo tlačítko {{ui:viewMode.turntable}} pohled pomalu kolem modelu, pro předvedení nebo krátké video obrazovky; tažení myší jej zastaví.
+Chcete-li si model prohlédnout bez editoru kolem, zapne [[Ctrl]]+[[Alt]]+[[P]] {{ui:viewMode.preview}}: zmizí pás karet, titulní řádek, zápatí, seznam objektů, vlastnosti a lišta kamery, pracovní rovina s mřížkou a krychle pohledu zůstanou. [[Ctrl]]+[[Alt]]+[[F]] zapne {{ui:viewMode.presentation}}: zůstane jen model, bez pracovní roviny a výběru, a prohlížeč vyplní obrazovku, k předvedení návrhu nebo pro čistý snímek obrazovky. Stejná klávesa, [[Esc]] nebo tlačítko vpravo nahoře vrátí vše, jak bylo; obojí je i ve vyhledávání příkazů. Fungují i v otevřené skice: v náhledu kreslíte dál a [[Esc]] nejprve ukončí čáru, nástroj a výběr, teprve pak zobrazení; prezentace ukáže jen kresbu, kterou lze posouvat a přibližovat, bez otáčení. V prezentaci otáčí [[T]] nebo tlačítko {{ui:viewMode.turntable}} pohled pomalu kolem modelu, pro předvedení nebo krátké video obrazovky; tažení myší jej zastaví. Při více tiskových deskách se otočný stůl otáčí kolem dílů aktuální desky a po opuštění prezentace se vrátí pohled a přiblížení, jaké byly předtím.
 
 ![Režim náhledu: zůstane jen pracovní rovina s mřížkou, pohledová kostka a model, vpravo nahoře tlačítko pro opuštění náhledu.](shot:preview-mode)
 

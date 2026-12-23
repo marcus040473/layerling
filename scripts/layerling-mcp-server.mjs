@@ -211,6 +211,8 @@ async function callTool(name, args) {
       return bridgeCommand("hull_objects", args, 30000);
     case "layerling_cookie_cutter":
       return bridgeCommand("cookie_cutter", args, 60000);
+    case "layerling_make_adapter":
+      return bridgeCommand("make_adapter", args, 60000);
     case "layerling_flexi_joints":
       return bridgeCommand("flexi_joints", args, 120000);
     case "layerling_make_lid":
@@ -230,7 +232,7 @@ async function callTool(name, args) {
     case "layerling_split_objects":
       return bridgeCommand("split_objects", args, args?.pieces > 2 || args?.byColor === true ? 240000 : 90000);
     case "layerling_wrap_around_cylinder":
-      return bridgeCommand("wrap_around_cylinder", args, 45000);
+      return bridgeCommand("wrap_around_cylinder", args, 120000);
     case "layerling_take_rotation_as_zero":
       return bridgeCommand("take_rotation_as_zero", args, 45000);
     case "layerling_texture_surface":
@@ -301,6 +303,8 @@ async function callTool(name, args) {
       return bridgeCommand("create_fan", args, 60000);
     case "layerling_create_folding_handle":
       return bridgeCommand("create_folding_handle", args, 60000);
+    case "layerling_create_energy_chain":
+      return bridgeCommand("create_energy_chain", args, 120000);
     case "layerling_measure_section":
       return bridgeCommand("measure_section", args, 30000);
     case "layerling_show_overhangs":

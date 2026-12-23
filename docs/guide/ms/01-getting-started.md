@@ -11,7 +11,7 @@ layerling ialah program reka bentuk untuk percetakan 3D yang berjalan terus dala
 
 Buka [layerling.com](https://layerling.com/). Pada halaman permulaan, klik {{ui:dashboard.createDesign}}. Editor akan dibuka dengan satah kerja kosong, iaitu grid tempat segala-galanya dibentuk.
 
-Jika anda sudah mempunyai fail untuk disambung, gunakan {{ui:dashboard.importGeometry}}. Ini berfungsi untuk reka bentuk layerling (`.lyl`) serta fail STL, OBJ, 3MF, STEP atau SVG.
+Jika anda sudah mempunyai fail untuk disambung, gunakan {{ui:dashboard.importGeometry}}. Ini berfungsi untuk reka bentuk layerling (`.lyl`) serta fail STL, OBJ, 3MF, STEP atau SVG. Anda juga boleh menyeret fail daripada pengurus fail ke halaman mula.
 
 Semua reka bentuk anda kemudiannya akan muncul pada halaman permulaan bersama gambar pratonton. Reka bentuk tersebut disimpan dalam storan pelayar anda dan disimpan secara automatik selepas setiap perubahan, jadi tiada butang simpan. **layerling tidak bertanggungjawab ke atas reka bentuk yang disimpan dalam pelayar.** Pelayar boleh mengalami kegagalan, atau kemas kini pelayar boleh menimbulkan masalah, oleh itu sandarkan reka bentuk anda dari semasa ke semasa menggunakan {{ui:dashboard.backupAll}} pada halaman permulaan, atau simpannya sebagai fail. Sandaran boleh dipulihkan semula dengan {{ui:dashboard.restoreBackup}}. Cara membungkus reka bentuk ke dalam fail dan berkongsinya dibincangkan dalam [Fail dan penyimpanan](chapter:files-and-saving). Jika anda mahukan peringatan, hidupkan {{ui:workspace.confirmTabClose}} dalam tetapan (ikon gear dalam baris tajuk): pelayar akan bertanya sebelum tab dengan reka bentuk yang terbuka ditutup atau dimuat semula. Tetapan ini berlaku untuk setiap reka bentuk dalam pelayar ini.
 
@@ -78,11 +78,11 @@ Nama reka bentuk ({{ui:confirm.projectName}}) terletak di bahagian paling atas. 
 
 ### Grid Snap
 
-{{ui:inspector.snapGrid}}, di bahagian bawah sifat, ialah langkah yang dipatuhi semasa menggerakkan dan mengubah saiz. Di sebelahnya, suis kecil **mm | in | stud** menukar unit. Maklumat lanjut dalam [Pandangan dan satah kerja](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, di bahagian bawah sifat, ialah langkah yang dipatuhi semasa menggerakkan dan mengubah saiz. Di sebelahnya, suis kecil **mm | in** menukar unit. Maklumat lanjut dalam [Pandangan dan satah kerja](chapter:view-and-workplane).
 
 ### Unit dan skala
 
-Suis **mm | in | stud** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat dan langkah snap untuk reka bentuk ini.
+Suis **mm | in** di sebelah {{ui:inspector.snapGrid}} menukar unit, grid plat dan langkah snap untuk reka bentuk ini. Apabila reka bentuk mengandungi blok binaan atau menggunakan unit **stud**, butang ketiga {{icon:BrickUnitIcon}} muncul di sebelahnya. Butang unit yang digunakan memaparkan skala yang anda pilih dalam tetapan (cm, m atau ft menggantikan mm atau in), dan tip alatnya memberikan skala penuh, contohnya 1:10 (sentimeter).
 
 ### Pengaki
 
@@ -95,7 +95,7 @@ Bar itu juga memaparkan nama reka bentuk; klik padanya untuk menamakan semula re
 
 ### Pratonton dan persembahan
 
-Untuk melihat model tanpa editor di sekelilingnya, [[Ctrl]]+[[Alt]]+[[P]] menghidupkan {{ui:viewMode.preview}}: reben, baris tajuk, pengaki, senarai objek, sifat dan bar kamera hilang, manakala satah kerja dengan gridnya dan kiub pandangan kekal. [[Ctrl]]+[[Alt]]+[[F]] menghidupkan {{ui:viewMode.presentation}}: hanya model yang tinggal, tanpa satah kerja dan pilihan, dan pelayar memenuhi skrin, untuk menunjukkan reka bentuk atau untuk tangkapan skrin yang bersih. Kekunci yang sama, [[Esc]] atau butang di kanan atas mengembalikan semuanya seperti asal; kedua-duanya juga ada dalam carian perintah. Ia berfungsi dalam editor 3D, bukan dalam lakaran. Dalam persembahan, [[T]] atau butang {{ui:viewMode.turntable}} memutar paparan perlahan-lahan mengelilingi model, untuk menunjukkannya atau untuk video skrin yang pendek; menyeret dengan tetikus menahannya.
+Untuk melihat model tanpa editor di sekelilingnya, [[Ctrl]]+[[Alt]]+[[P]] menghidupkan {{ui:viewMode.preview}}: reben, baris tajuk, pengaki, senarai objek, sifat dan bar kamera hilang, manakala satah kerja dengan gridnya dan kiub pandangan kekal. [[Ctrl]]+[[Alt]]+[[F]] menghidupkan {{ui:viewMode.presentation}}: hanya model yang tinggal, tanpa satah kerja dan pilihan, dan pelayar memenuhi skrin, untuk menunjukkan reka bentuk atau untuk tangkapan skrin yang bersih. Kekunci yang sama, [[Esc]] atau butang di kanan atas mengembalikan semuanya seperti asal; kedua-duanya juga ada dalam carian perintah. Ia juga berfungsi dalam lakaran yang terbuka: dalam pratonton anda terus melukis, dan [[Esc]] menamatkan garisan, alat dan pilihan dahulu, kemudian paparan; persembahan menunjukkan lukisan sahaja, untuk digerakkan dan dizum, tanpa meja putar. Dalam persembahan, [[T]] atau butang {{ui:viewMode.turntable}} memutar paparan perlahan-lahan mengelilingi model, untuk menunjukkannya atau untuk video skrin yang pendek; menyeret dengan tetikus menahannya. Dengan beberapa plat cetak, meja putar berpusing mengelilingi bahagian pada plat semasa, dan apabila keluar daripada persembahan, pandangan dan zum sebelumnya kembali.
 
 ![Mod pratonton: hanya satah kerja dengan grid, kiub pandangan dan model yang tinggal, serta butang Tinggalkan pratonton di penjuru kanan atas.](shot:preview-mode)
 

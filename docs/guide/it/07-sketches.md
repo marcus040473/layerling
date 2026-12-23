@@ -27,7 +27,7 @@ In modalità Schizzo, la barra multifunzione è divisa in sezioni. Qui sotto ogn
 Fai clic sui punti uno dopo l’altro.
 Tieni premuto [[Shift]] per agganciare la nuova linea a incrementi di 15°, comprese le direzioni orizzontale e verticale.
 Un tocco su [[X]] o [[Y]] tiene invece la linea esattamente orizzontale o verticale finché non fai clic; una linea tratteggiata e un avviso in alto lo mostrano, e lo stesso tasto di nuovo la sblocca.
-Gira la rotellina del mouse per allungare o accorciare un po' la linea: 0,01 mm per scatto, 0,1 mm con [[Shift]]. Tieni premuto [[Z]] mentre la giri per zoomare invece.
+Mentre disegni, la rotellina del mouse esegue lo zoom. Tieni premuto [[Z]] mentre la giri per allungare o accorciare un po' la linea: 0,01 mm per scatto, 0,1 mm se tieni premuto anche [[Shift]].
 => La lunghezza e l’angolo della nuova linea compaiono vicino al puntatore.
 Per digitare quanto deve essere lunga, vedi [Disegnare linee con valori numerici](#disegnare-linee-con-valori-numerici).
 > Ogni punto su cui fai clic finisce sulla griglia di aggancio impostata in {{ui:inspector.snapGrid}}. Tenendo premuto [[Shift]] ha la precedenza il passo di 15°: la lunghezza procede comunque a passi di griglia, ma l’estremità può cadere tra le linee della griglia.
@@ -149,6 +149,7 @@ Per sbloccarlo, fai clic sul lucchetto nel suo angolo mentre è selezionato, opp
 
 ::: icon=refine {{ui:sketch.refine}}
 Fai clic su un tratto per aggiungere un punto.
+=> Lo strumento resta selezionato, così puoi aggiungere più punti uno dopo l’altro.
 Con {{ui:sketch.select}}, anche un doppio clic su una linea aggiunge lì un punto.
 Fai clic su un punto per rimuoverlo.
 => layerling unisce i due punti vicini, mantenendo chiuso il contorno.
@@ -178,6 +179,7 @@ Inserisci un’immagine modello sotto lo schizzo per ricalcarla, vedi [Usare un�
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} e {{ui:editor.tool.delete}} agiscono sui punti, sulle linee e sulle immagini selezionate, come nell’editor 3D; [[Ctrl]]+[[X]] taglia.
 => Gli elementi incollati o duplicati finiscono accanto all’originale con uno spazio di 10 mm, in un punto libero dove non toccano alcuna linea esistente, così non vengono mai uniti a ciò che è già presente.
 => Restano selezionati, così puoi trascinarli subito al loro posto.
+=> Per mettere una copia dove vuoi, seleziona più parti, tieni premuto [[Alt]] ([[Option]] su Mac) e trascina una delle loro linee o l’interno del riquadro. Una sola linea selezionata viene invece curvata da questo trascinamento.
 {{ui:sketch.undo}} e {{ui:sketch.redo}} fanno un passo indietro e di nuovo avanti.
 :::
 
@@ -353,6 +355,8 @@ Le pareti saranno inclinate sia all’esterno sia all’interno. La rastremazion
 
 Con {{ui:sketch.addImage}} puoi inserire una foto o un disegno sotto lo schizzo e ricalcarlo. Puoi modificarne dimensioni, opacità e posizione. Quando l’immagine è nella posizione giusta, bloccarla con [[Ctrl]]+[[L]] evita di spostarla per sbaglio mentre disegni. Un’immagine bloccata non intralcia: i clic la attraversano, così puoi selezionare punti e linee sovrapposti e trascinare un riquadro attorno a essi. Un clic sul lucchetto nel suo angolo la sblocca; un clic tenendo premuto [[Alt]] la seleziona senza sbloccarla. Se le impostazioni sul bordo destro coprono l’immagine, spostale trascinando la barra del titolo; un doppio clic le riancora.
 
+{{ui:sketch.imageBrightness}} e {{ui:sketch.imageContrast}} rendono più facile ricalcare a mano una foto sbiadita o scura. Cambiano solo la visualizzazione, non l'immagine né ciò che legge il ricalco automatico.
+
 In {{ui:sketch.imageAlign}} puoi correggere l’orientamento di una foto non scattata frontalmente:
 
 - **{{ui:sketch.imageRotation}}:** ruota l’immagine attorno al suo centro usando le frecce curve oltre i suoi angoli oppure inserendo un valore in gradi. Con [[Shift]] le frecce si agganciano a incrementi di 15°. Dentro l'anello che compare durante la rotazione si agganciano a incrementi di 22,5°, all'esterno a gradi interi.
@@ -387,8 +391,8 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | durante il disegno: aggancia la linea a incrementi di 15°; durante il trascinamento: vincola il movimento a un asse |
 | [[X]], [[Y]] | mentre disegni o trascini: tieni la linea o lo spostamento su quell’asse; lo stesso tasto di nuovo sblocca |
-| rotellina del mouse | durante il disegno o il trascinamento: un po' più lungo o più corto; con [[Z]] premuto: zoom |
-| [[Alt]] | mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi; con {{ui:sketch.select}}: clic su un punto alterna tra spigolo e punto morbido, trascinare una maniglia separa le maniglie, trascinare una linea la curva |
+| rotellina del mouse | durante il disegno: zoom, con [[Z]] premuto un po' più lungo o più corto; durante il trascinamento: un po' più lungo o più corto, con [[Z]] premuto zoom |
+| [[Alt]] | mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi; con {{ui:sketch.select}}: clic su un punto alterna tra spigolo e punto morbido, trascinare una maniglia separa le maniglie, trascinare una linea la curva, trascinare una selezione di più parti ne trascina una copia |
 | cifra, [[<]], [[Tab]], [[Enter]] | durante il disegno: inserisce e conferma lunghezza e angolo della linea successiva |
 | da [[1]] a [[5]] | quando non stai disegnando: sceglie {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} e una selezione, [[1]]–[[3]] trasformano in linea retta/angolo, curva o morbido |
 | [[6]], [[7]], [[8]] | quando non stai disegnando: attiva o disattiva {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; [[8]] separa le maniglie dei punti morbidi selezionati |

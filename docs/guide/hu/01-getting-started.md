@@ -11,7 +11,7 @@ A layerling egy 3D nyomtatáshoz készült tervezőprogram, amely közvetlenül 
 
 Nyisd meg a [layerling.com](https://layerling.com/) oldalt. A kezdőlapon kattints az {{ui:dashboard.createDesign}} gombra. Megnyílik a szerkesztő egy üres munkasíkkal: ez az a rács, amelyen minden elkészül.
 
-Ha már van egy fájlod, amellyel folytatnád, használd a {{ui:dashboard.importGeometry}} lehetőséget. Ez layerling tervekkel (`.lyl`) és STL, OBJ, 3MF, STEP vagy SVG fájlokkal is működik.
+Ha már van egy fájlod, amellyel folytatnád, használd a {{ui:dashboard.importGeometry}} lehetőséget. Ez layerling tervekkel (`.lyl`) és STL, OBJ, 3MF, STEP vagy SVG fájlokkal is működik. A fájlt a fájlkezelőből a kezdőlapra is húzhatod.
 
 A terveid később előnézeti képpel jelennek meg a kezdőlapon. A böngésződ tárolójában maradnak, és minden változtatás után automatikusan mentődnek, ezért nincs mentés gomb. **A layerling nem vállal felelősséget a böngészőben tárolt tervekért.** Egy böngésző meghibásodhat, vagy egy böngészőfrissítés gondot okozhat, ezért időnként készíts biztonsági mentést a terveidről a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal, vagy mentsd őket fájlként. Egy biztonsági mentést a(z) {{ui:dashboard.restoreBackup}} hoz vissza. Hogy hogyan csomagolhatsz terveket fájlba és adhatod tovább őket, azt a [Fájlok és mentés](chapter:files-and-saving) fejezet írja le. Ha emlékeztetőt szeretnél, kapcsold be a beállításokban (a címsorban lévő fogaskerék) a {{ui:workspace.confirmTabClose}} opciót: a böngésző ilyenkor rákérdez, mielőtt egy nyitott tervet tartalmazó lapot bezárnál vagy újratöltenél. A beállítás ennek a böngészőnek minden tervére érvényes.
 
@@ -78,11 +78,11 @@ A terv neve ({{ui:confirm.projectName}}) egészen fent áll. Kattints rá, írj,
 
 ### Illesztőrács
 
-{{ui:inspector.snapGrid}} a tulajdonságok alján az a lépés, amelyhez az áthelyezés és az átméretezés igazodik. Mellette a kis **mm | in | stud** kapcsoló váltja a mértékegységet. Bővebben a [Nézet és munkasík](chapter:view-and-workplane) fejezetben.
+{{ui:inspector.snapGrid}} a tulajdonságok alján az a lépés, amelyhez az áthelyezés és az átméretezés igazodik. Mellette a kis **mm | in** kapcsoló váltja a mértékegységet. Bővebben a [Nézet és munkasík](chapter:view-and-workplane) fejezetben.
 
 ### Mértékegység és méretarány
 
-A {{ui:inspector.snapGrid}} melletti **mm | in | stud** kapcsoló átváltja a mértékegységet, a lap rácsát és a rögzítési lépést ennél a tervnél.
+A {{ui:inspector.snapGrid}} melletti **mm | in** kapcsoló átváltja a mértékegységet, a lap rácsát és a rögzítési lépést ennél a tervnél. Ha a terv építőkockákat tartalmaz vagy **stud** egységet használ, megjelenik mellettük egy harmadik {{icon:BrickUnitIcon}} gomb is. A használt egység gombja a beállításokban választott méretarányt mutatja (cm, m vagy ft a mm vagy in helyett), a buboréksúgója pedig a teljes méretarányt, például 1:10 (centiméter).
 
 ### Az oldal alja
 
@@ -95,7 +95,7 @@ A sáv a terv nevét is mutatja; rákattintva átnevezheted a tervet anélkül, 
 
 ### Előnézet és bemutató
 
-Ha a modellt a szerkesztő nélkül szeretnéd nézni, a [[Ctrl]]+[[Alt]]+[[P]] bekapcsolja az {{ui:viewMode.preview}} nézetet: eltűnik a szalag, a címsor, a lábléc, az objektumlista, a tulajdonságok és a kamerasáv, a munkasík a rácsával és a nézetkocka marad. A [[Ctrl]]+[[Alt]]+[[F]] bekapcsolja a {{ui:viewMode.presentation}} nézetet: csak a modell marad, munkasík és kijelölés nélkül, a böngésző pedig kitölti a képernyőt, egy terv bemutatásához vagy tiszta képernyőképhez. Ugyanaz a billentyű, az [[Esc]] vagy a jobb felső gomb mindent visszaállít; mindkettő megtalálható a parancskeresőben is. A 3D-szerkesztőben működnek, vázlatban nem. A bemutatóban a [[T]] vagy a {{ui:viewMode.turntable}} gomb lassan körbeforgatja a nézetet a modell körül, bemutatáshoz vagy rövid képernyővideóhoz; egérrel húzva megáll.
+Ha a modellt a szerkesztő nélkül szeretnéd nézni, a [[Ctrl]]+[[Alt]]+[[P]] bekapcsolja az {{ui:viewMode.preview}} nézetet: eltűnik a szalag, a címsor, a lábléc, az objektumlista, a tulajdonságok és a kamerasáv, a munkasík a rácsával és a nézetkocka marad. A [[Ctrl]]+[[Alt]]+[[F]] bekapcsolja a {{ui:viewMode.presentation}} nézetet: csak a modell marad, munkasík és kijelölés nélkül, a böngésző pedig kitölti a képernyőt, egy terv bemutatásához vagy tiszta képernyőképhez. Ugyanaz a billentyű, az [[Esc]] vagy a jobb felső gomb mindent visszaállít; mindkettő megtalálható a parancskeresőben is. Nyitott vázlatban is működnek: az előnézetben tovább rajzolhatsz, és az [[Esc]] előbb a vonalat, az eszközt és a kijelölést zárja le, csak aztán a nézetet; a bemutató csak a rajzot mutatja, mozgatva és nagyítva, forgatás nélkül. A bemutatóban a [[T]] vagy a {{ui:viewMode.turntable}} gomb lassan körbeforgatja a nézetet a modell körül, bemutatáshoz vagy rövid képernyővideóhoz; egérrel húzva megáll. Több nyomtatólemez esetén a forgótányér az aktuális lemez alkatrészei körül forog, és a bemutatóból kilépve visszakapod a korábbi nézetet és nagyítást.
 
 ![Az előnézeti mód: csak a rácsos munkasík, a nézetkocka és a modell marad, jobbra fent az Előnézet elhagyása gomb.](shot:preview-mode)
 

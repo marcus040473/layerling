@@ -1,5 +1,7 @@
+import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
+import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -7,6 +9,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
+import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -126,11 +129,12 @@ function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: num
 }
 
 /**
- * Wall-System (Skadis) boards and parts clamp to their minimum sizes (e.g. 30 x 30 mm board, board thickness floor)
- * in canonicalizeShape: returning the canonical box here lets scaleShapesByPercent re-anchor the bottom so a flat or
- * tilted board neither sinks under the plate nor floats above it when scaling reaches a limit.
+ * Wall-System (Skadis), Gridfinity and Thread parts clamp or snap their box in canonicalizeShape (e.g. 30 x 30 mm
+ * Skadis board minimum, 42 mm Gridfinity grid units / baseplate height, 1..160 mm thread diameter): returning the
+ * canonical box here lets scaleShapesByPercent re-anchor the bottom so a flat or tilted part neither sinks under the
+ * plate nor floats above it when scaling hits a limit or snaps.
  */
-function skadisScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> | null {
+function canonicalScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> | null {
   const next = canonicalizeShape({ ...shape, ...patch });
   const width = shapeWidth(next);
   const depth = shapeDepth(next);
@@ -140,7 +144,13 @@ function skadisScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>
     && Math.abs(depth - (patch.depth ?? shapeDepth(shape))) <= 1e-9
     && Math.abs(height - (patch.height ?? shape.height)) <= 1e-9
   ) return null;
-  return { width, depth, height, size: resizedShapeSize(width, depth) };
+  return {
+    ...(shape.kind === "thread" ? threadFootprintPatch(next) : {}),
+    width,
+    depth,
+    height,
+    size: resizedShapeSize(width, depth),
+  };
 }
 
 /** The corners of a body's own box in the world, turned as the body is. */
@@ -183,6 +193,8 @@ export function scaleShapesByPercent(
   maxSize: (shape: WorkplaneShape) => number,
   /** The box to grow from together, when the bodies are only a part of what is scaled (the rest was scaled another way). */
   aroundBox?: THREE.Box3,
+  /** Further bodies whose size is not theirs to scale (a lid that follows its channel): only moved, like one of a fixed size. */
+  keepsSize: (shape: WorkplaneShape) => boolean = () => false,
 ): ScaleByPercentResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
@@ -191,7 +203,7 @@ export function scaleShapesByPercent(
   for (const shape of shapes) {
     // A part of one size (the Slot Peg) is not scaled: on its own it stays, in a layout it moves with it, its underside
     // as far above the layout's bottom as the scale says, so it never ends up under the plate.
-    if (hasFixedSize(shape)) {
+    if (hasFixedSize(shape) || keepsSize(shape)) {
       if (mode === "each" || (shapes.length === 1 && !aroundBox)) continue;
       const middle = together.getCenter(new THREE.Vector3());
       const bottom = worldBoxOfShapes([shape]).min.y;
@@ -220,6 +232,8 @@ export function scaleShapesByPercent(
     const patch = pulleySizedPatch(shape, {
       ...scaledHorizontalShapePatch(shape, factor, factor),
       ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
+      ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
+      ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
       height,
       x: cleanNearZero(next.x, 0.0005),
       z: cleanNearZero(next.z, 0.0005),
@@ -228,9 +242,9 @@ export function scaleShapesByPercent(
     const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
-        : plain && shape.kind === "skadis" ? skadisScaledPatch(shape, patch)
+        : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
           : null;
-    if (rebuilt || shape.kind === "pulley" || shape.kind === "bearing") {
+    if (rebuilt || shape.kind === "pulley" || shape.kind === "bearing" || (plain && (shape.kind === "brick" || shape.kind === "braille"))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
       // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.

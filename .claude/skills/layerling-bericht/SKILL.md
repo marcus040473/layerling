@@ -1,6 +1,6 @@
 ---
 name: layerling-bericht
-description: Marcus' Layerling-Lagebericht, written into his status page (head, tiles, one card per thing with the answer ready). Use when Marcus asks for "Bericht", "Status", "Check für Status", "was ist neu", "was ist offen", "schau in GitHub", "neue Nachrichten/Issues/Posts", or what can go to Stefan as a PR. Collects Stefan's version, Marcus' PRs, issues, discussions and mentions, the status page (PRs ready, answers ready, builds asked for, failed builds), the demo and the daily sync, and reports it in short, simple German. First a quick check of the fork against Stefan's newest version: main is merged, a waiting branch only when it no longer fits. Nothing is posted at Stefan's and no build button is pressed.
+description: Marcus' Layerling-Lagebericht, written into his status page (head, tiles, one card per thing with the answer ready). Use when Marcus asks for "Bericht", "Status", "Check für Status", "was ist neu", "was ist offen", "schau in GitHub", "neue Nachrichten/Issues/Posts", or what can go to Stefan as a PR. Collects Stefan's version, Marcus' PRs, issues, discussions and mentions, thanks and further questions from users (each with a ready answer), the status page (PRs ready, answers ready, builds asked for, failed builds), the demo and the daily sync, and reports it in short, simple German. First a quick check of the fork against Stefan's newest version: main is merged, a waiting branch only when it no longer fits. Nothing is posted at Stefan's and no build button is pressed.
 ---
 
 # Layerling-Lagebericht für Marcus
@@ -75,6 +75,11 @@ comes, also when a step here gets stuck; then it says what is stuck.
    `https://github.com/henmedia/layerling/discussions?discussions_q=sort%3Adate_created`, the default list, and
    `?discussions_q=marcus040473`, and read the threads where Marcus is asked something. Check every
    "@marcus040473" in the last messages: does it really ask him something, and did he already answer?
+   **Thanks and further questions (Marcus's wish of 23 December 2026).** Also read every thread Marcus has written in
+   that moved since the last report (n8n `diskussion` with its number), with or without an "@", and look at what came
+   **after his last message**: does someone thank him for something he built, or ask or report something more? Each of
+   these gets a card with a ready answer (see "Thanks and further questions" below). Leave out quoted text and mail
+   signatures. Stefan's routine "merged, thank you" does not count, unless he asks something.
 5. **Mails (optional, once).** n8n `8n7sIuVCSMPZ3IUn`, only if steps 2 to 4 could not read the inbox.
 6. **Status page.** `db_list` `eintraege` with `limit` 1000 and `as_file: true`, follow `nextCursor`, read the files
    with a script; also `meta/bericht` and `ideen`. An entry is done when `entscheidung == "erledigt"` or `erledigt == true`. Among the open
@@ -109,7 +114,7 @@ Berlin time, the fields themselves as ISO times in UTC.
    The tiles "Fertig gebaut" and "Noch offen" count themselves from the cards.
 2. **One card per thing Marcus acts on** (collection `eintraege`, `set` for a new one). Before you write one, look for
    an entry with the same number, open or done in the last days: then update that one, or leave it, never a second
-   card. A new card:
+   card (only thanks and further questions get their own, see point 3). A new card:
    - id `<art>-<nummer>-<two-or-three-words>-<date>`, for example `frage-2478-nordic-board-teilen-fase-2026-12-07`;
    - `art`: `frage` (Stefan or a user asks Marcus), `problem` (a bug in one of his features), `wunsch` (a wish);
    - `titel` "#<nummer> <what it is about>", `nummer`, `kurz` (one sentence: who asks what);
@@ -122,19 +127,35 @@ Berlin time, the fields themselves as ISO times in UTC.
      in German>}`: the answer that fits today (thanks, what he will do or what already works); the build chat writes
      the final one after a build;
    - `braucht_entscheidung: true`, `entscheidung: ""`, `erstellt` (ISO, now).
-3. **A note card** (`art: "info"`, `braucht_entscheidung: true`, same fields without `posten`) for what Marcus has to do
+   - Pictures only as `bilder: [{url, label}]`; the page shows them small and opens each one large, with zoom, on a click.
+3. **Thanks and further questions: one card per thread**, so that Marcus can answer with one click:
+   - `art: "rueckfrage"` (someone asks or reports something more, "Bauen" is offered) or `art: "dank"` (only thanks, no
+     "Bauen"); a thanks with a question in it is a `rueckfrage`. Id `rueckfrage-<nummer>-<words>-<date>` or
+     `dank-<nummer>-<words>-<date>`.
+   - It is a card of its own even when the thread already has one: that card's answer is posted, so its button is gone.
+     Only when an open card of the thread still has an unposted answer, add the thanks or the question to that answer
+     instead of writing a second card. Never two cards for the same message: look for its link in `quellen` first.
+   - `kurz` says who writes and quotes the main words in German; `text` has the message in German with date and time, and
+     what was checked. `quellen` and `posten.url` link the message itself (`…#discussioncomment-<id>`).
+   - `posten` with the ready answer as in point 2, **always**: English in `kopien`, German in `deutsch`. Thanks: two to
+     four warm sentences that take up what the person said. A question: a real answer, checked in the code or the guide
+     (setting names as in the English app); what is not released yet is said to be so; never invent anything.
+   - The same person thanking in several threads gets one answer, in the newest one. When Stefan has answered the thanks
+     already, still show the card, with `vorschlag` "Nur antworten, wenn du magst."
+   - Questions first (`rang` 1, 2, …), then thanks. `kurz` in `meta/bericht` names how many are waiting.
+4. **A note card** (`art: "info"`, `braucht_entscheidung: true`, same fields without `posten`) for what Marcus has to do
    that is no build: answers still missing in threads although Stefan took the PR, buttons that would post twice, a
    branch that does not fit any more, a failed build. One card per kind of thing, with all numbers in it.
-4. **"Zur Kenntnis – <TT.MM.JJJJ>"** (`id kenntnis-<date>`, `art: "info"`, `braucht_entscheidung: false`,
+5. **"Zur Kenntnis – <TT.MM.JJJJ>"** (`id kenntnis-<date>`, `art: "info"`, `braucht_entscheidung: false`,
    `vorschlag: "Nur lesen."`): bullets with "• " for what came in Stefan's version, which of Marcus' PRs Stefan took
    (with his fixes in one line), the state of `main`, `marcus`, the waiting branches and the demo, and other news from
    Stefan in 3 to 6 lines. A second report on the same day updates this card.
-5. **Facts that changed on existing cards:** when Stefan took a PR and the answer is in the thread too, tick the card
+6. **Facts that changed on existing cards:** when Stefan took a PR and the answer is in the thread too, tick the card
    (`entscheidung: "erledigt"`, `erledigt_am`). When only one of the two happened, leave the card and say it in the
    note card. Ask Marcus before you change anything else on a card.
-6. **His ideas:** collection `ideen`, each with `status: "neu"`: make it a card (step 2, `art: "wunsch"` or `frage`)
+7. **His ideas:** collection `ideen`, each with `status: "neu"`: make it a card (step 2, `art: "wunsch"` or `frage`)
    and set the idea to `status: "aufgenommen"` with `antwort` (one sentence where it is now).
-7. **No other report entry:** the old entry `bericht-aktuell` is not used any more; the head of the page is the report.
+8. **No other report entry:** the old entry `bericht-aktuell` is not used any more; the head of the page is the report.
 
 ## In the chat
 
@@ -143,6 +164,7 @@ Only a short answer, the same in every chat:
 ```
 **Bericht <Datum, Uhrzeit>** – <kurz from meta/bericht>
 Neu auf der Statusseite: #… <titel> · #… <titel> (or "nichts Neues")
+Dank und Rückfragen: <who, #…, "Antwort liegt bereit"> (leave out when there are none)
 Hängt: <only if something is stuck or could not be read, for example "n8n war nicht verbunden">
 Statusseite: https://claude.ai/artifact/JYEnZqVZmTFAA1tNr2b55B
 ```

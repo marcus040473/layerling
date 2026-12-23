@@ -125,6 +125,7 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 - **{{ui:prop.textVertical}}：** 把名牌竖起来，字母上下排列，所有层一起跟随。
 - **{{ui:nameTag.twoLines}}:** 在第一个空格处断开姓名，把单词上下排列，每行居中。字母大小不变；只有一个单词的姓名仍为一行。不适用于直立或弯曲的文字。
 - **{{ui:nameTag.plate}}:** 把字母下方的每个图层变成围绕整段文字和标志的矩形，而不是沿字母轮廓。图层多出的宽度决定边距并使角变圆。仅适用于直线文字。
+- **{{ui:nameTag.cable}}：** 在底面开一条槽，可把铭牌压到线缆（USB、网线）上，作为线缆标签留在上面（Discussion #2887）。{{ui:nameTag.cableDiameter}}是用卡尺量得的线缆直径，会加上打印机的间隙。{{ui:nameTag.cableGrip}}是底面开口比线缆窄多少：越大夹得越紧，但越难压上去。槽在字母中间下方贯穿全长，顶部为 45° 尖角，因此铭牌可字母朝上无支撑打印；最底层会做到槽所需的厚度，直径下方的一行会显示厚度和开口宽度。仅用于直排文字，且不能与背面文字同时使用。
 - **{{ui:nameTag.layers}}：** 每层一行，从上到下排列。每行包含颜色（点击色块）、该层比字母宽出多少、高度以及 {{ui:nameTag.noHoles}}（用于填平 O、A 等字母中的孔）。{{ui:nameTag.corners}} 设置较宽的层如何绕过字母的拐角：{{ui:nameTag.corner.round}}、{{ui:nameTag.corner.bevel}} 或 {{ui:nameTag.corner.miter}}。最上面一行就是字母本身。**+** 在底部添加一层，**–** 移除最底层。名牌可有两到六层。点击色块会在该行下方打开基本颜色；其中的 {{ui:inspector.custom}} 是浏览器自带的取色器。
 - **{{ui:nameTag.keyring}}：** 在底层加上一个末端为圆形的直舌片，并开一个钥匙圈孔；舌片会随孔一起变大。默认的 3 mm 孔会生成一个宽 6.5 mm、伸出 6.75 mm 的舌片，孔边缘距底层边缘 2 mm。选择 {{ui:nameTag.keyringDiameter}} 和 {{ui:nameTag.keyringSide}}：{{ui:nameTag.side.left}}、{{ui:nameTag.side.right}} 或 {{ui:nameTag.side.top}}。{{ui:nameTag.side.free}} 会把孔从名牌上取下，在旁边放一个独立的 {{ui:nameTag.keyringTab}}，颜色和高度与底层相同：这是一个普通形状，你可以用手柄移动和旋转它到名牌需要的任何位置。放好之后，其属性中的 {{ui:nameTag.keyringTabFix}} 会把它并入最近的名牌，并保持在当前位置：孔会穿过它到达的每一层，耳片并入底层，而且文字或尺寸变化时，两者都会保持在该字母的拐角处。{{ui:nameTag.side.free}} 会把舌片重新放回原来的位置，以便再次移动。孔会穿过它接触的每一层，改变文字、字母大小或字体时舌片也会跟着移动。{{ui:nameTag.keyringAlong}} 让舌片沿所在边上下移动（在顶边上则是左右移动），直到将要离开该边的位置；0 表示中间。当边的中点正好遇到空隙时（例如 J 旁边），可以用它把舌片移到字母伸出的部位。{{ui:nameTag.keyring2}} 会在另一边添加第二个舌片和孔，方便从两端悬挂名牌；它默认位于对侧，并有各自的 {{ui:nameTag.keyringDiameter}}、{{ui:nameTag.keyringSide}} 和 {{ui:nameTag.keyringAlong}}。 两个舌片也可以在同一条边上，比如顶边：给第二个孔选同样的 {{ui:nameTag.keyringSide}}，第一个舌片会移到这条边的起点，第二个移到终点，名牌就能挂平；这时 {{ui:nameTag.keyringAlong}} 滑块会停在两个舌片即将相碰的位置。
 - **{{ui:nameTag.letterEdge}}：** 对顶层的字母顶边做圆角或倒角，就像打印出的名牌那样收边：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，并设置 {{ui:nameTag.letterEdgeSize}}（初始为 0.4 mm，最大不超过层高，且不超过 5 mm）。它适用于所有字体，限 40 个字符以内的文字。该边是字母网格的一部分，因此边工具会把这样的文字当作网格处理，对如此精细的文字来说负担很重；请改为在这里选择边处理。
@@ -222,3 +223,15 @@ SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填�
 - 对这条线来说过长的文字会缩小字母。在急弯处，字母可能相碰或重叠；把弯画得更缓或加大{{ui:prop.textSpacing}}会有帮助。
 
 更改文字内容或字母大小时，线的位置不变。它只在选中文字时显示，绝不会成为模型的一部分。
+
+## 盲文
+
+{{ui:shape.braille}}可将文本转换为符合 ISO 17049 标准的凸起英语盲文点。在{{ui:braille.grade}}中可选择{{ui:braille.grade1}}（默认，逐字母）或{{ui:braille.grade2}}（英语 UEB 简写，按需加载）。在{{ui:braille.text}}中输入一行或多行，系统会自动添加大写号、数号、数字后的字母号及标点符号。两个等级均支持直接粘贴 6 点 Unicode 盲文字符（`U+2800`–`U+283F`，`U+2800` 为空白方），可单独使用或与普通文本混排。8 点盲文（`U+2840`–`U+28FF`）及其他不支持的字符会被跳过并在输入框下方列出。
+
+默认尺寸遵循 ISO 17049 标准：{{ui:braille.dotDiameter}} 1.5 毫米、{{ui:braille.dotHeight}} 0.5 毫米、{{ui:braille.dotSpacing}} 2.5 毫米、{{ui:braille.cellSpacing}} 6.0 毫米、{{ui:braille.lineSpacing}} 10.0 毫米。数值超出 ISO 17049 范围时会显示温和提示而不阻止输入，点击 {{ui:braille.resetIso}} 可一键恢复五项标准值。
+
+开启 {{ui:braille.plate}}（默认）时，凸点位于一块平底板上（厚 2 毫米、边距 3 毫米），方便在最后一步放到模型上。关闭 {{ui:braille.plate}} 则只生成立于工作平面上的凸点，可直接贴合到表面并组合。
+
+为符合盲文规范，尺寸手柄绝不会拉伸凸点：开启 {{ui:braille.plate}} 时，拖动或输入宽度、深度只会单独改变该轴的底板尺寸（不小于点阵范围，凸点保持居中），高度手柄只改变 {{ui:braille.plateThickness}}。修改 {{ui:braille.text}} 时，只要凸点放得下就会保留自定义底板尺寸，放不下时自动加宽或加深；修改 {{ui:braille.margin}} 则恢复四边均等留白。关闭 {{ui:braille.plate}} 时不显示尺寸手柄。模型是带球冠凸点的精确 CAD 实体，可直接用于 STEP 导出和倒角/圆角工具。
+
+> **提示：** 建议使用 0.4 毫米喷嘴，并将底板平放、凸点朝上打印，这样得到的盲点最圆润、手感最清晰。

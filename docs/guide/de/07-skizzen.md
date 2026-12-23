@@ -27,7 +27,7 @@ Das Menüband des Skizzenmodus ist in Bereiche geteilt. Unten hat jedes Werkzeug
 Punkte nacheinander anklicken.
 Mit gehaltener [[Umschalt]]-Taste rastet die neue Linie in 15°-Schritten ein, waagerecht und senkrecht eingeschlossen.
 Ein Tipp auf [[X]] oder [[Y]] hält die Linie stattdessen genau waagerecht oder senkrecht, bis du klickst; eine gestrichelte Linie und ein Hinweis oben zeigen das an, und dieselbe Taste noch einmal gibt sie frei.
-Dreh das Mausrad, um die Linie ein wenig länger oder kürzer zu machen: 0,01 mm je Raste, 0,1 mm mit [[Umschalt]]. Halte beim Drehen [[Z]] gedrückt, um stattdessen zu zoomen.
+Beim Zeichnen zoomt das Mausrad. Halte beim Drehen [[Z]] gedrückt, um stattdessen die Linie ein wenig länger oder kürzer zu machen: 0,01 mm je Raste, zusammen mit [[Umschalt]] 0,1 mm.
 => Am Zeiger stehen Länge und Winkel der neuen Linie.
 Wie lang sie werden soll und in welchem Winkel, kannst du auch eintippen, siehe [Linien nach Maß und Winkel](#linien-nach-mass-und-winkel).
 > Jeder Punkt, den du anklickst, landet auf dem Raster, das unter {{ui:inspector.snapGrid}} eingestellt ist. Mit gehaltener [[Umschalt]]-Taste geht der 15°-Schritt vor: Die Länge zählt weiter in Rasterschritten, das Ende kann aber zwischen den Rasterlinien liegen.
@@ -149,6 +149,7 @@ Freigeben: Solange er ausgewählt ist, auf das Schloss in seiner Ecke klicken, o
 
 ::: icon=refine {{ui:sketch.refine}}
 Einen Abschnitt anklicken, um einen Punkt zu setzen.
+=> Das Werkzeug bleibt ausgewählt, so lassen sich mehrere Punkte nacheinander setzen.
 Mit {{ui:sketch.select}} setzt auch ein Doppelklick auf eine Linie dort einen Punkt.
 Einen Punkt anklicken, um ihn zu entfernen.
 => layerling verbindet seine beiden Nachbarn, damit der Umriss geschlossen bleibt.
@@ -178,6 +179,7 @@ Ein Vorlagenbild unter die Skizze legen, um es nachzuzeichnen, siehe [Ein Bild a
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} und {{ui:editor.tool.delete}} wirken auf die gewählten Punkte, Linien und Bilder, wie im 3D-Editor; [[Strg]]+[[X]] schneidet aus.
 => Eingefügtes und Dupliziertes landet mit 10 mm Abstand neben dem Original, an einer freien Stelle, an der es keine vorhandene Linie berührt, so dass es nie mit dem Bestehenden verbunden wird.
 => Es bleibt ausgewählt, so dass du es gleich an seinen Platz ziehen kannst.
+=> Um eine Kopie gleich an ihren Platz zu bringen, wähle mehrere Teile, halte [[Alt]] (am Mac [[Option]]) und ziehe an einer ihrer Linien oder in ihrem Rahmen. Eine einzeln ausgewählte Linie wird mit diesem Zug stattdessen gebogen.
 {{ui:sketch.undo}} und {{ui:sketch.redo}} gehen einen Schritt zurück und wieder vor.
 :::
 
@@ -354,6 +356,8 @@ Die Wände sind nun außen und innen schräg. Die Verjüngung skaliert den ganze
 
 Mit {{ui:sketch.addImage}} legst du ein Foto oder eine Zeichnung unter die Skizze und zeichnest sie nach, jederzeit, auch vor der ersten Linie. Du kannst die Größe, die Deckkraft und die Lage einstellen. Sobald das Bild richtig liegt, sperrst du es mit [[Strg]]+[[L]], damit du es beim Zeichnen nicht versehentlich verschiebst. Ein gesperrtes Bild ist aus dem Weg: Klicks gehen durch es hindurch, du wählst also Linien und Punkte darauf an und ziehst einen Rahmen darüber. Ein Klick auf das Schloss in seiner Ecke entsperrt es; mit [[Alt]]+Klick wählst du es aus, ohne es zu entsperren. Verdecken seine Einstellungen am rechten Rand das Bild, ziehst du sie an ihrer Titelleiste weg; ein Doppelklick darauf dockt sie wieder an.
 
+Mit {{ui:sketch.imageBrightness}} und {{ui:sketch.imageContrast}} erkennst du auf einem zu hellen oder dunklen Foto die Kanten besser, wenn du von Hand nachzeichnest. Beide ändern nur die Anzeige, nicht das Bild und nicht, was {{ui:sketch.traceImage}} liest.
+
 Unter {{ui:sketch.imageAlign}} richtest du ein Foto aus, das nicht gerade aufgenommen wurde:
 
 - **{{ui:sketch.imageRotation}}:** Drehe das Bild um seine Mitte, mit den gebogenen Pfeilen an seinen Ecken oder als Zahl in Grad. Mit [[Umschalt]] rasten die Pfeile in 15°-Schritten ein. Im Ring, der beim Drehen erscheint, rasten sie in 22,5°-Schritten ein, außerhalb in ganzen Grad.
@@ -388,8 +392,8 @@ Den Baum neben einem Haus, eine Figur vor unruhigem Hintergrund – wo keine Far
 | [[Strg]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Umschalt]] | beim Zeichnen: Linie in 15°-Schritten einrasten; beim Ziehen: Bewegung auf eine Achse beschränken |
 | [[X]], [[Y]] | beim Zeichnen oder Ziehen: Linie oder Bewegung auf dieser Achse halten; dieselbe Taste noch einmal gibt sie frei |
-| Mausrad | beim Zeichnen oder Ziehen: ein wenig länger oder kürzer; mit gehaltener [[Z]]-Taste: zoomen |
-| [[Alt]] | beim Setzen oder Ziehen eines Punkts: nur aufs Raster, ohne Einrasten an Ecken und Mitten; mit {{ui:sketch.select}}: Klick auf einen Punkt wechselt zwischen Ecke und glattem Punkt, Ziehen an einem Griff trennt die Griffe, Ziehen an einer Linie biegt sie zu einer Kurve |
+| Mausrad | beim Zeichnen: zoomen, mit gehaltener [[Z]]-Taste ein wenig länger oder kürzer; beim Ziehen: ein wenig länger oder kürzer, mit gehaltener [[Z]]-Taste zoomen |
+| [[Alt]] | beim Setzen oder Ziehen eines Punkts: nur aufs Raster, ohne Einrasten an Ecken und Mitten; mit {{ui:sketch.select}}: Klick auf einen Punkt wechselt zwischen Ecke und glattem Punkt, Ziehen an einem Griff trennt die Griffe, Ziehen an einer Linie biegt sie zu einer Kurve, Ziehen an einer Auswahl aus mehreren Teilen zieht eine Kopie |
 | Ziffer, [[<]], [[Tab]], [[Enter]] | beim Zeichnen: Länge und Winkel der nächsten Linie eintippen und setzen |
 | [[1]] bis [[5]] | außerhalb einer Linie: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} oder {{ui:sketch.freehand}} wählen; mit {{ui:sketch.select}} und Auswahl machen [[1]]–[[3]] gerade/Ecke, Kurve oder weich |
 | [[6]], [[7]], [[8]] | außerhalb einer Linie: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} und {{ui:sketch.bezierSplit}} umschalten; [[8]] trennt die Griffe der ausgewählten glatten Punkte |

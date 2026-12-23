@@ -27,7 +27,7 @@ Pás nástrojů v režimu náčrtu je rozdělen do oblastí. Níže má každý 
 Klikejte na body jeden po druhém.
 Podržením [[Shift]] přichytíte novou čáru v krocích po 15°, včetně vodorovného a svislého směru.
 Klepnutí na [[X]] nebo [[Y]] místo toho drží čáru přesně vodorovně nebo svisle, dokud neklepnete myší; ukazuje to čárkovaná čára a hlášení nahoře a stejná klávesa znovu ji uvolní.
-Otáčením kolečka myši čáru trochu prodloužíte nebo zkrátíte: 0,01 mm na cvaknutí, 0,1 mm se [[Shift]]. Podržíte-li při otáčení [[Z]], kolečko místo toho přibližuje.
+Při kreslení kolečko myši přibližuje a oddaluje. Podržíte-li při otáčení [[Z]], čáru místo toho trochu prodlouží nebo zkrátí: 0,01 mm na cvaknutí, spolu se [[Shift]] 0,1 mm.
 => U ukazatele se zobrazuje délka a úhel nové čáry.
 Chcete-li délku zadat číselně, viz [Číselné zadání úseček](#ciselne-zadani-usecek).
 > Každý kliknutý bod padne na rastr nastavený v {{ui:inspector.snapGrid}}. S podrženou [[Shift]] má přednost krok po 15°: délka dál roste po krocích rastru, konec ale může ležet mezi čarami rastru.
@@ -149,6 +149,7 @@ Odemknete ho kliknutím na zámek v jeho rohu, dokud je vybraný, nebo kliknutí
 
 ::: icon=refine {{ui:sketch.refine}}
 Kliknutím na úsek přidáte bod.
+=> Nástroj zůstane vybraný, takže můžete přidat více bodů po sobě.
 S nástrojem {{ui:sketch.select}} přidá bod i dvojité kliknutí na čáru.
 Kliknutím na bod ho odstraníte.
 => layerling spojí jeho dva sousedy, aby obrys zůstal uzavřený.
@@ -178,6 +179,7 @@ Vložte pod náčrt předlohový obrázek k obkreslení, viz [Obrázek jako pře
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} a {{ui:editor.tool.delete}} pracují s vybranými body, čarami a obrázky jako ve 3D editoru; [[Ctrl]]+[[X]] vyjme.
 => Vložená a duplikovaná geometrie se umístí vedle originálu s mezerou 10 mm, na volné místo, kde se nedotýká žádné existující čáry, takže se nikdy nespojí s tím, co už v náčrtu je.
 => Zůstává vybraná, takže ji můžete hned přetáhnout na místo.
+=> Kopii umístíte přesně tam, kam chcete, když vyberete více částí, podržíte [[Alt]] (na Macu [[Option]]) a táhnete za některou z jejich čar nebo uvnitř jejich rámečku. Jediná vybraná čára se tímto tahem místo toho ohne.
 {{ui:sketch.undo}} a {{ui:sketch.redo}} vrátí krok zpět a znovu vpřed.
 :::
 
@@ -354,6 +356,8 @@ Stěny nyní mají sklon zvenku i zevnitř. Zúžení škáluje celý obrys, pro
 
 {{ui:sketch.addImage}} vloží fotografii či kresbu pod náčrt pro obkreslení. Nastavte rozměry, průhlednost a polohu. Poté ji zamkněte [[Ctrl]]+[[L]], abyste ji nechtěně neposouvali. Kliknutí i rámeček procházejí zamčeným obrázkem a vybírají body a čáry nad ním. Klik na zámek v jeho rohu ho odemkne; [[Alt]]+klik ho vybere bez odemknutí. Překážející pravý panel lze přesunout za záhlaví a dvojklikem znovu ukotvit.
 
+{{ui:sketch.imageBrightness}} a {{ui:sketch.imageContrast}} usnadní ruční obkreslování přesvětlené nebo tmavé fotky. Mění jen zobrazení, ne samotný obrázek ani to, co čte automatické obkreslení.
+
 {{ui:sketch.imageAlign}} upravuje nepřesně vyfotografovaný podklad:
 
 - **{{ui:sketch.imageRotation}}:** otáčí kolem středu zahnutými šipkami u rohů nebo číselně; [[Shift]] přichytává po 15°. Uvnitř kruhu, který se při otáčení objeví, se přichytávají po 22,5°, venku po celých stupních.
@@ -388,8 +392,8 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
 | [[X]], [[Y]] | při kreslení nebo tažení: držet čáru nebo posun na této ose; stejná klávesa znovu uvolní |
-| kolečko myši | při kreslení nebo tažení: o něco delší nebo kratší; s drženým [[Z]]: přiblížení |
-| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky |
+| kolečko myši | při kreslení: přiblížení, s drženým [[Z]] o něco delší nebo kratší; při tažení: o něco delší nebo kratší, s drženým [[Z]] přiblížení |
+| [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body, tažení čáry ji ohne do křivky, tažení výběru z více částí jej zkopíruje |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
 | [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |
 | [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; [[8]] oddělí ovládací body vybraných hladkých bodů |

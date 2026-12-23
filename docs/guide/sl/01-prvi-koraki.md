@@ -11,7 +11,7 @@ layerling je program za konstruiranje za 3D-tisk, ki teče kar v brskalniku. Del
 
 Odpri [layerling.com](https://layerling.com/). Na začetni strani klikni {{ui:dashboard.createDesign}}. Odpre se urejevalnik s prazno delovno ravnino, mrežo, na kateri nastane vse.
 
-Če že imaš datoteko, ki jo želiš urejati naprej, izberi {{ui:dashboard.importGeometry}}. To deluje z načrti programa layerling (`.lyl`) prav tako kot z datotekami STL, OBJ, 3MF, STEP ali SVG.
+Če že imaš datoteko, ki jo želiš urejati naprej, izberi {{ui:dashboard.importGeometry}}. To deluje z načrti programa layerling (`.lyl`) prav tako kot z datotekami STL, OBJ, 3MF, STEP ali SVG. Datoteko lahko tudi povlečete iz upravitelja datotek na začetno stran.
 
 Vsi tvoji načrti se pozneje pojavijo na začetni strani s sličico predogleda. Shranjeni so v pomnilniku brskalnika in se ob vsaki spremembi samodejno shranijo. Zato gumba za shranjevanje ni. **layerling ne prevzema odgovornosti za načrte, shranjene v brskalniku.** Brskalnik lahko odpove ali pa posodobitev brskalnika povzroči težave, zato načrte od časa do časa varnostno kopiraj z {{ui:dashboard.backupAll}} na začetni strani ali jih shrani kot datoteke. Varnostno kopijo vrneš z {{ui:dashboard.restoreBackup}}. Kako načrte spraviš v datoteko in jih deliš z drugimi, piše v poglavju [Datoteke in shranjevanje](chapter:datoteke-in-shranjevanje). Če želiš opomnik, v nastavitvah (zobnik v naslovni vrstici) vklopi {{ui:workspace.confirmTabClose}}: brskalnik potem vpraša, preden se zavihek z odprtim načrtom zapre ali osveži. Nastavitev velja za vsak načrt v tem brskalniku.
 
@@ -78,11 +78,11 @@ Ime projekta ({{ui:confirm.projectName}}) je čisto na vrhu. Kliknite nanj, vpi�
 
 ### Mreža pripenjanja
 
-{{ui:inspector.snapGrid}} spodaj v lastnostih je korak, na katerega se pripenjata premikanje in spreminjanje velikosti. Ob njem majhno stikalo **mm | in | stud** spremeni enoto. Več v poglavju [Pogled in delovna ravnina](chapter:pogled-in-delovna-ravnina).
+{{ui:inspector.snapGrid}} spodaj v lastnostih je korak, na katerega se pripenjata premikanje in spreminjanje velikosti. Ob njem majhno stikalo **mm | in** spremeni enoto. Več v poglavju [Pogled in delovna ravnina](chapter:pogled-in-delovna-ravnina).
 
 ### Enota in merilo
 
-Stikalo **mm | in | stud** ob {{ui:inspector.snapGrid}} spremeni enoto, mrežo plošče in korak pripenjanja za ta projekt.
+Stikalo **mm | in** ob {{ui:inspector.snapGrid}} spremeni enoto, mrežo plošče in korak pripenjanja za ta projekt. Kadar načrt vsebuje kocke ali uporablja enoto **stud**, se ob njima pojavi tretji gumb {{icon:BrickUnitIcon}}. Gumb izbrane enote prikazuje merilo iz nastavitev (cm, m ali ft namesto mm ali in), njegov namig pa celotno merilo, na primer 1:10 (centimetri).
 
 ### Noga okna
 
@@ -95,7 +95,7 @@ Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenujete, ne da bi zap
 
 ### Predogled in predstavitev
 
-Če si želiš model ogledati brez urejevalnika okoli, [[Ctrl]]+[[Alt]]+[[P]] vklopi {{ui:viewMode.preview}}: trak, naslovna vrstica, noga, seznam predmetov, lastnosti in vrstica kamere izginejo, delovna ravnina z mrežo in kocka pogleda pa ostanejo. [[Ctrl]]+[[Alt]]+[[F]] vklopi {{ui:viewMode.presentation}}: ostane samo model, brez delovne ravnine in izbire, brskalnik pa zapolni zaslon, za predstavitev zasnove ali za čist posnetek zaslona. Ista tipka, [[Esc]] ali gumb zgoraj desno vrne vse, kot je bilo; oboje je tudi v iskanju ukazov. Delujeta v urejevalniku 3D, ne v skici. V predstavitvi [[T]] ali gumb {{ui:viewMode.turntable}} počasi vrti pogled okoli modela, za prikaz ali kratek posnetek zaslona; vlečenje z miško ga ustavi.
+Če si želiš model ogledati brez urejevalnika okoli, [[Ctrl]]+[[Alt]]+[[P]] vklopi {{ui:viewMode.preview}}: trak, naslovna vrstica, noga, seznam predmetov, lastnosti in vrstica kamere izginejo, delovna ravnina z mrežo in kocka pogleda pa ostanejo. [[Ctrl]]+[[Alt]]+[[F]] vklopi {{ui:viewMode.presentation}}: ostane samo model, brez delovne ravnine in izbire, brskalnik pa zapolni zaslon, za predstavitev zasnove ali za čist posnetek zaslona. Ista tipka, [[Esc]] ali gumb zgoraj desno vrne vse, kot je bilo; oboje je tudi v iskanju ukazov. Delujeta tudi v odprti skici: v predogledu rišeš naprej, [[Esc]] pa najprej konča črto, orodje in izbiro, šele nato pogled; predstavitev pokaže samo risbo, ki jo lahko premikaš in povečuješ, brez vrtenja. V predstavitvi [[T]] ali gumb {{ui:viewMode.turntable}} počasi vrti pogled okoli modela, za prikaz ali kratek posnetek zaslona; vlečenje z miško ga ustavi. Pri več tiskalnih ploščah se vrtljiva miza vrti okoli delov trenutne plošče, ob izhodu iz predstavitve pa se vrneta prejšnji pogled in povečava.
 
 ![Način predogleda: ostanejo samo delovna ravnina z mrežo, kocka pogleda in model, zgoraj desno pa gumb Zapusti predogled.](shot:preview-mode)
 

@@ -11,7 +11,7 @@ layerling is een ontwerpprogramma voor 3D-printen dat gewoon in je browser draai
 
 Open [layerling.com](https://layerling.com/). Klik op de startpagina op {{ui:dashboard.createDesign}}. De editor opent met een leeg werkvlak, het raster waarop alles vorm krijgt.
 
-Heb je al een bestand waarmee je verder wilt, gebruik dan {{ui:dashboard.importGeometry}}. Dat werkt voor layerling-ontwerpen (`.lyl`) en ook voor STL-, OBJ-, 3MF-, STEP- en SVG-bestanden.
+Heb je al een bestand waarmee je verder wilt, gebruik dan {{ui:dashboard.importGeometry}}. Dat werkt voor layerling-ontwerpen (`.lyl`) en ook voor STL-, OBJ-, 3MF-, STEP- en SVG-bestanden. Je kunt het bestand ook vanuit je bestandsbeheer naar de startpagina slepen.
 
 Al je ontwerpen verschijnen later op de startpagina met een voorbeeldafbeelding. Ze worden bewaard in de opslag van je browser en na elke wijziging automatisch opgeslagen, dus er is geen knop om op te slaan. **layerling neemt geen verantwoordelijkheid voor ontwerpen die in de browser bewaard worden.** Een browser kan haperen, of een browserupdate kan problemen geven, dus maak af en toe een back-up van je ontwerpen met {{ui:dashboard.backupAll}} op de startpagina, of sla ze op als bestanden. Een back-up komt terug met {{ui:dashboard.restoreBackup}}. Hoe je ontwerpen in een bestand verpakt en doorgeeft, lees je in [Bestanden en opslaan](chapter:bestanden-en-opslaan). Wil je een herinnering, zet dan {{ui:workspace.confirmTabClose}} aan in de instellingen (het tandwiel in de titelregel): de browser vraagt dan om bevestiging voordat een tabblad met een open ontwerp wordt gesloten of herladen. Deze instelling geldt voor elk ontwerp in deze browser.
 
@@ -78,11 +78,11 @@ De naam van het ontwerp ({{ui:confirm.projectName}}) staat helemaal bovenaan. Kl
 
 ### Uitlijnraster
 
-{{ui:inspector.snapGrid}}, onderaan de eigenschappen, is de stap waarop verplaatsen en vergroten vastklikt. Ernaast verandert de kleine schakelaar **mm | in | stud** de eenheid. Meer in [Beeld en werkvlak](chapter:weergave-en-werkvlak).
+{{ui:inspector.snapGrid}}, onderaan de eigenschappen, is de stap waarop verplaatsen en vergroten vastklikt. Ernaast verandert de kleine schakelaar **mm | in** de eenheid. Meer in [Beeld en werkvlak](chapter:weergave-en-werkvlak).
 
 ### Eenheid en schaal
 
-De schakelaar **mm | in | stud** naast {{ui:inspector.snapGrid}} verandert de eenheid, het raster van de plaat en de vangstap, voor dit ontwerp.
+De schakelaar **mm | in** naast {{ui:inspector.snapGrid}} verandert de eenheid, het raster van de plaat en de vangstap, voor dit ontwerp. Wanneer het ontwerp bouwstenen bevat of de eenheid **stud** gebruikt, verschijnt ernaast een derde knop {{icon:BrickUnitIcon}}. De knop van de actieve eenheid toont de schaal uit de instellingen (cm, m of ft in plaats van mm of in), en de tooltip geeft de volledige schaal, bijvoorbeeld 1:10 (centimeters).
 
 ### De voettekst
 
@@ -95,7 +95,7 @@ De balk toont ook de naam van het ontwerp; klik erop om het te hernoemen zonder 
 
 ### Voorbeeld en presentatie
 
-Om het model te bekijken zonder de editor eromheen, zet [[Ctrl]]+[[Alt]]+[[P]] het {{ui:viewMode.preview}} aan: het lint, de titelregel, de voettekst, de objectlijst, de eigenschappen en de camerabalk verdwijnen, het werkvlak met zijn raster en de weergavekubus blijven. [[Ctrl]]+[[Alt]]+[[F]] zet de {{ui:viewMode.presentation}} aan: alleen het model blijft over, zonder werkvlak en selectie, en de browser vult het scherm, om een ontwerp te laten zien of voor een schone schermafbeelding. Dezelfde toets, [[Esc]] of de knop rechtsboven zet alles terug zoals het was; beide staan ook in het zoeken naar opdrachten. Ze werken in de 3D-editor, niet in een schets. In de presentatie draait [[T]] of de knop {{ui:viewMode.turntable}} de weergave langzaam rond het model, om het te laten zien of voor een korte schermvideo; slepen met de muis houdt hem vast.
+Om het model te bekijken zonder de editor eromheen, zet [[Ctrl]]+[[Alt]]+[[P]] het {{ui:viewMode.preview}} aan: het lint, de titelregel, de voettekst, de objectlijst, de eigenschappen en de camerabalk verdwijnen, het werkvlak met zijn raster en de weergavekubus blijven. [[Ctrl]]+[[Alt]]+[[F]] zet de {{ui:viewMode.presentation}} aan: alleen het model blijft over, zonder werkvlak en selectie, en de browser vult het scherm, om een ontwerp te laten zien of voor een schone schermafbeelding. Dezelfde toets, [[Esc]] of de knop rechtsboven zet alles terug zoals het was; beide staan ook in het zoeken naar opdrachten. Ze werken ook in een open schets: in het voorbeeld teken je verder, en [[Esc]] beëindigt eerst de lijn, het gereedschap en de selectie, daarna de weergave; de presentatie toont alleen de tekening, om te verschuiven en te zoomen, zonder draaiplateau. In de presentatie draait [[T]] of de knop {{ui:viewMode.turntable}} de weergave langzaam rond het model, om het te laten zien of voor een korte schermvideo; slepen met de muis houdt hem vast. Bij meerdere bouwplaten draait de draaitafel om de delen van de huidige plaat, en als je de presentatie verlaat, komen het aanzicht en de zoom van ervoor terug.
 
 ![De voorbeeldmodus: alleen het werkvlak met raster, de weergavekubus en het model blijven over, en rechtsboven de knop Voorbeeld verlaten.](shot:preview-mode)
 

@@ -27,7 +27,7 @@ Düzenleyici bunun ardından ızgaralı bir sayfa gösterir. Burası sizin çizi
 Noktalara birbiri ardına tıklayın.
 Yeni çizgiyi yatay ve dikey dahil 15° adımlarla hizalamak için [[Shift]] tuşunu basılı tutun.
 [[X]] veya [[Y]] tuşuna dokunmak bunun yerine çizgiyi siz tıklayana kadar tam yatay veya dikey tutar; kesik bir çizgi ve üstte bir not bunu gösterir, aynı tuş yeniden bırakır.
-Çizgiyi biraz uzatmak veya kısaltmak için fare tekerleğini çevirin: çentik başına 0,01 mm, [[Shift]] ile 0,1 mm. Bunun yerine yakınlaştırmak için çevirirken [[Z]] tuşunu basılı tutun.
+Çizerken fare tekerleği yakınlaştırır. Bunun yerine çizgiyi biraz uzatmak veya kısaltmak için çevirirken [[Z]] tuşunu basılı tutun: çentik başına 0,01 mm, [[Shift]] ile birlikte 0,1 mm.
 => Yeni çizginin uzunluğu ve açısı işaretçinin yanında görünür.
 Uzunluğun kaç olacağını yazmak için bkz. [Sayılarla çizgiler](#lines-by-numbers).
 > Tıkladığınız her nokta {{ui:inspector.snapGrid}} altında ayarlanan yakalama ızgarasına oturur. [[Shift]] basılı tutulduğunda 15° adımı önceliklidir: uzunluk yine ızgara adımlarıyla ilerler ancak uç nokta ızgara çizgilerinin arasında kalabilir.
@@ -149,6 +149,7 @@ Kilidini açmak için seçiliyken köşesindeki asma kilide tıklayın veya {{ui
 
 ::: icon=refine {{ui:sketch.refine}}
 Bir nokta eklemek için bir bölüme tıklayın.
+=> Araç seçili kalır; böylece art arda birkaç nokta ekleyebilirsiniz.
 {{ui:sketch.select}} ile bir çizgiye çift tıklamak da oraya bir nokta ekler.
 Kaldırmak için bir noktaya tıklayın.
 => layerling iki komşusunu birleştirir, böylece dış hat kapalı kalır.
@@ -178,6 +179,7 @@ Bir şey seçiliyken bu düğme seçimi siler.
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} ve {{ui:editor.tool.delete}}, 3B düzenleyicide olduğu gibi seçili noktalar, çizgiler ve resimler üzerinde çalışır; [[Ctrl]]+[[X]] keser.
 => Yapıştırılan ve çoğaltılan geometri, orijinalinin yanına 10 mm boşlukla, mevcut hiçbir çizgiye dokunmayan boş bir yere konur; böylece orada zaten bulunanlarla asla birleşmez.
 => Seçili kalır, böylece doğrudan yerine sürükleyebilirsiniz.
+=> Bir kopyayı istediğiniz yere koymak için birden çok parça seçin, [[Alt]] (Mac’te [[Option]]) tuşunu basılı tutun ve çizgilerinden birini ya da çerçevelerinin içini sürükleyin. Tek başına seçili bir çizgi ise bu sürüklemeyle bükülür.
 {{ui:sketch.undo}} ve {{ui:sketch.redo}} bir adım geri alır ve tekrar ileri gider.
 :::
 
@@ -354,6 +356,8 @@ Artık duvarlar hem dıştan hem içten eğimlidir. Koniklik tüm dış hattı �
 
 {{ui:sketch.addImage}} ile eskizin altına dilediğiniz zaman, hatta ilk çizgiden bile önce bir fotoğraf veya çizim yerleştirip üzerinden geçebilirsiniz. Resmin boyutunu, opaklığını ve konumunu ayarlayabilirsiniz. Resim tam yerine oturduğunda, çizim yaparken yanlışlıkla kaydırmamak için [[Ctrl]]+[[L]] ile kilitleyin. Kilitli bir resim aradan çekilir: tıklamalar altından geçer; böylece üzerindeki çizgileri ve noktaları seçebilir ve üzerlerinden seçim çerçevesi sürükleyebilirsiniz. Köşesindeki asma kilit tek tıkla kilidi açar; [[Alt]]+tıklama ise kilidi açmadan resmi seçer. Sağ kenardaki ayarları resmi kapatıyorsa başlık çubuğundan tutup sürükleyerek kenara alın; başlık çubuğuna çift tıkladığınızda yeniden yerine sabitlenir.
 
+{{ui:sketch.imageBrightness}} ve {{ui:sketch.imageContrast}}, soluk veya karanlık bir fotoğrafın elle üzerinden çizilmesini kolaylaştırır. Yalnızca görüntülemeyi değiştirir; resmin kendisini ve otomatik izlemenin okuduğunu değiştirmez.
+
 {{ui:sketch.imageAlign}} altında düz çekilmemiş bir fotoğrafı hizalayabilirsiniz:
 
 - **{{ui:sketch.imageRotation}}:** Resmi köşelerinin dışındaki kavisli oklarla veya derece cinsinden sayısal olarak kendi merkezi etrafında döndürün. [[Shift]] ile oklar 15° adımlarla kilitlenir. Döndürme sırasında görünen halkanın içinde 22,5° adımlara, dışında ise tam derecelere kilitlenir.
@@ -388,8 +392,8 @@ Bir evin yanındaki ağaç, karmaşık bir arka plan önündeki bir figür gibi 
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | çizim sırasında: çizgiyi 15° adımlarla kilitle; sürükleme sırasında: hareketi tek eksende tut |
 | [[X]], [[Y]] | çizerken veya sürüklerken: çizgiyi veya hareketi o eksende tut; aynı tuş yeniden bırakır |
-| fare tekerleği | çizerken veya sürüklerken: biraz daha uzun veya kısa; [[Z]] basılıyken: yakınlaştırma |
-| [[Alt]] | nokta yerleştirirken veya sürüklerken: yalnızca ızgara üzerinde hareket et, köşe ve orta noktalara yapışma; {{ui:sketch.select}} ile: bir noktaya tıklamak köşe ile yumuşak nokta arasında geçiş yapar, bir tutamağı sürüklemek tutamakları ayırır, bir çizgiyi sürüklemek eğriye büker |
+| fare tekerleği | çizerken: yakınlaştırma, [[Z]] basılıyken biraz daha uzun veya kısa; sürüklerken: biraz daha uzun veya kısa, [[Z]] basılıyken yakınlaştırma |
+| [[Alt]] | nokta yerleştirirken veya sürüklerken: yalnızca ızgara üzerinde hareket et, köşe ve orta noktalara yapışma; {{ui:sketch.select}} ile: bir noktaya tıklamak köşe ile yumuşak nokta arasında geçiş yapar, bir tutamağı sürüklemek tutamakları ayırır, bir çizgiyi sürüklemek eğriye büker, birden çok parçadan oluşan seçimi sürüklemek bir kopyasını sürükler |
 | rakam, [[<]], [[Tab]], [[Enter]] | çizim sırasında: bir sonraki çizginin uzunluğunu ve açısını yazıp ayarla |
 | [[1]] – [[5]] | çizim yapılmıyorken: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} veya {{ui:sketch.freehand}} aracını seç; {{ui:sketch.select}} ve bir seçimle [[1]]–[[3]] düz/köşe, eğri veya yumuşak yapar |
 | [[6]], [[7]], [[8]] | çizim yapılmıyorken: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ve {{ui:sketch.bezierSplit}} seçeneklerini aç/kapat; [[8]], seçili yumuşak noktaların tutamaklarını ayırır |

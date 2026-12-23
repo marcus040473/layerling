@@ -17,19 +17,19 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 בחרו צורה. עכשיו היא תלויה על מצביע העכבר ונוחתת במקום שבו לוחצים. הזיזו אותה מעל גוף והיא נשכבת על הפאה שמתחת למצביע, גם על פאות משופעות, כמו Cruise ב-Tinkercad; מעל המשטח הריק היא נוחתת על מישור העבודה. [[Esc]] מבטל את ההצבה. כלי שממתין ללחיצה, כמו מד הסרט, הזווית הישרה, הערה, {{ui:camera.placeWorkplane}}, {{ui:editor.tool.layFlat}} או כלי הקצוות, כבה כשבוחרים צורה, כך שהלחיצה מציבה את הצורה. ובכיוון ההפוך, הפעלת אחד הכלים האלה מורידה את הצורה שוב. אם אתם מעדיפים שהצורה תופיע באמצע המשטח, אפשר לכבות את ההצבה בלחיצה בהגדרות (אזור {{ui:workspace.controls}}, מתג {{ui:workspace.cruise}}).
 
-על פאה הצורה נצמדת לאמצע הפאה כשהמצביע מתקרב אליו, כמו שפינה או קצה נצמדים; החזיקו [[Alt]] כדי להניח אותה בכל מקום. אם גוררים אותה מהספרייה אל פאה, היא נוחתת תמיד באמצע הפאה, או עם [[Alt]] במקום שבו עזבתם.
+על פאה הצורה נצמדת לאמצע הפאה כשהמצביע מתקרב אליו, כמו שפינה או קצה נצמדים; החזיקו [[Alt]] כדי להניח אותה בכל מקום. אם גוררים אותה מהספרייה אל פאה, היא נוחתת תמיד באמצע הפאה, או עם [[Alt]] במקום שבו עזבתם. כך היא נצמדת גם למרכז של חור.
 
 מה שהספרייה מציעה:
 
-- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}} (משלוש עד עשרים וארבע צלעות), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}} (צידו מתעקל פנימה לחצוצרה כמו פסאודוספירה או החוצה לכיפה; {{ui:prop.curvedConeTop}} ו-{{ui:prop.curvedConeBend}} קובעים אותו, ואפשר לחלל אותו ולעגל את פינותיו כמו כל גוף מדויק), {{ui:shape.pyramid}} (משלוש עד עשרים וארבע צלעות, כלומר גם בעלת שלוש צלעות), {{ui:shape.trapezohedron}} (3 עד 24 צלעות עם כפול פאות דלתון שטוחות; ברירת המחדל 5 נותנת קובייה בת עשר פאות, ועם 3 צלעות כשגובה הצורה הוא כ-1.0607 מהרוחב מתקבלת קובייה העומדת על פינתה), {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}} (כיפה שמצטמצמת לקצה מעוגל, וגובהה יורד עם ריבוע המרחק מהציר), {{ui:shape.head}} (ראש או קסדה חלקים וגולמיים, בלי פנים, מגן או חורי עיניים, לבניית קסדת קוספליי או בובת ראווה; {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} ו-{{ui:prop.headTop}} הופכים אותו מביצה דרך פעמון לצינור ישר, הוא ארוך כפי שתעשה אותו, וניתן לחלל אותו, להזיז את שפתו ולחתוך בו כמו בכל גוף מדויק), {{ui:shape.torus}} ו-{{ui:shape.sector}}.
+- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}} (משלוש עד עשרים וארבע צלעות), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}} (צידו מתעקל פנימה לחצוצרה כמו פסאודוספירה או החוצה לכיפה; {{ui:prop.curvedConeTop}} ו-{{ui:prop.curvedConeBend}} קובעים אותו, ואפשר לחלל אותו ולעגל את פינותיו כמו כל גוף מדויק), {{ui:shape.pyramid}} (משלוש עד עשרים וארבע צלעות, כלומר גם בעלת שלוש צלעות), {{ui:shape.trapezohedron}} (3 עד 24 צלעות עם כפול פאות דלתון שטוחות; ברירת המחדל 5 נותנת קובייה בת עשר פאות, ועם 3 צלעות כשגובה הצורה הוא כ-1.0607 מהרוחב מתקבלת קובייה העומדת על פינתה), {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}} (כיפה שמצטמצמת לקצה מעוגל, וגובהה יורד עם ריבוע המרחק מהציר), {{ui:shape.head}} (ראש או קסדה חלקים וגולמיים, בלי פנים, מגן או חורי עיניים, לבניית קסדת קוספליי או בובת ראווה; {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} ו-{{ui:prop.headTop}} הופכים אותו מביצה דרך פעמון לצינור ישר, הוא ארוך כפי שתעשה אותו, וניתן לחלל אותו, להזיז את שפתו ולחתוך בו כמו בכל גוף מדויק), {{ui:shape.torus}}, {{ui:shape.sector}} ו-{{ui:shape.arrow}}.
 - **{{ui:library.section.vessels}}:** ה-{{ui:shape.loft}} מקווי מתאר אחד לאחר, למשל מריבוע לעיגול, ה-{{ui:shape.tube}}, ה-{{ui:shape.bentTube}}, שבנוי עד שנים עשר חלקים ישרים עם כיפופים ביניהם, ה-{{ui:shape.vase}}, ה-{{ui:vase.purposePot}} וה-{{ui:prop.vaseLamp}}.
 - **{{ui:library.section.holes}}:** ה-{{ui:shape.counterbore}} וה-{{ui:shape.countersink}} לראשי ברגים, ה-{{ui:shape.teardrop}} לחורים אופקיים וה-{{ui:shape.port}} לשקעי USB,‏ HDMI,‏ DisplayPort ו-RJ45. ה-{{ui:threadInsert.title}} וה-{{ui:magnetPocket.title}} חותכים את החורים שלהם ישירות בגוף שבחרתם; אין גוררים אותם לתוך העיצוב. עם {{ui:shape.keyhole}} חלק נתלה על מסמר או בורג בקיר.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (מוט מוברג, בורג, אום וחור מוברג), ה-{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} מתחת לבורג שקוע, ה-{{ui:shape.hinge}} שמודפס במקומו, ה-{{ui:shape.foldingHandle}} (ידית נשיאה שמתקפלת שטוחה, מודפסת במקומה), ה-{{ui:shape.dovetail}} וה-{{ui:shape.pipeClamp}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** ה-{{ui:shape.screwBoss}} לתוספות חמות ולברגים עצמיים, ה-{{ui:shape.snapFit}} עם התפס שלו, ה-{{ui:shape.latch}} וה-{{ui:shape.rib}} או המחזק. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, ה-{{ui:shape.hirth}}, ה-{{ui:shape.pulley}}, {{ui:shape.ropePulley}} וה-{{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, וה-{{ui:shape.vesaPlate75}}.
-- **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}} ו-{{ui:shape.skadisEdgeJoiner}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
-- **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
+- **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, ה-{{ui:shape.vesaPlate75}} וה-{{ui:shape.energyChain}}.
+- **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} ו-{{ui:shape.skadisSnapPeg}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
+- **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, {{ui:shape.braille}}, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
@@ -94,7 +94,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ### בחירת צבעים
 
-לחיצה על {{ui:inspector.solid}} במאפייני גוף פותחת את כרטיס הצבע, שכותרתו {{ui:inspector.shapeColor}}. למעלה הוא מציג את ערך ה-hex של הצבע שיש לגוף עכשיו. לחצו עליו כדי להקליד או להדביק קוד צבע כמו #5EBDDB (גם 5ebddb והקצר #5bd עובדים) ולחצו [[Enter]]: הגוף לוקח את הצבע הזה, ובבחירת כמה גופים כולם לוקחים אותו. [[Esc]] שומר את הצבע הישן. מתחתיו הצבעים המוכנים של הפלטה; לחיצה על אחד צובעת את הגוף וסוגרת את הכרטיס.
+לחיצה על {{ui:inspector.solid}} במאפייני גוף פותחת את כרטיס הצבע, שכותרתו {{ui:inspector.shapeColor}}. למעלה הוא מציג את ערך ה-hex של הצבע שיש לגוף עכשיו. לחצו עליו כדי להקליד או להדביק קוד צבע כמו #5EBDDB (גם 5ebddb והקצר #5bd עובדים) ולחצו [[Enter]]: הגוף לוקח את הצבע הזה, ובבחירת כמה גופים כולם לוקחים אותו. [[Esc]] שומר את הצבע הישן. מתחתיו הצבעים המוכנים של הפלטה; לחיצה על אחד צובעת את הגוף וסוגרת את הכרטיס. הצבעה על ריבוע צבע בפלטה או בצבעים השמורים או האחרונים מציגה את הצבע בתצוגה מקדימה על הגוף בלי לשנות אותו עד ללחיצה.
 
 {{ui:inspector.custom}} פותח את בורר הצבעים של הדפדפן שלכם, לצבע משלכם. מה שהוא מציע תלוי בדפדפן: ב-Chrome וב-Edge יש בו שדה צבע, מחוון לגוון, טפטפת שלוקחת צבע מכל מקום במסך, והערך כ-HEX,‏ RGB או HSL, שמחליפים בעזרת החיצים לידו. הצבע נספר כשסוגרים את הבורר או לוחצים מחוצה לו.
 
@@ -211,6 +211,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 הצורה צריכה להקיף בדיוק פעם אחת, כטבעת או כרצועה? הפעל את {{ui:inspector.wrapFullCircle}}: אז layerling לוקח את הקוטר מאורך הצורה, ושני הקצוות מתחברים לטבעת סגורה אחת. קוטר שמוקלד ביד היה משאיר שם סדק דק כשערה.
 
+אפשר לעטוף כמה צורות יחד, למשל שכבות הצבע של ליתופן או האותיות של שלט: יש לבחור את כולן ולפתוח את {{ui:inspector.wrapCylinder}}. הן נכרכות סביב ציר משותף, וכל אחת שומרת על הצבע, על המקום ועל המרחק שלה מהדופן. ביטול הפעולה משכיב את כולן שוב. איגוד יש לפרק קודם.
+
 כל עוד הכרטיס פתוח, גליל כחול שקוף מראה את הקוטר ואת המקום שבו הצורה תעמוד, מאחורי הצורה. הוא עוקב אחרי המחוון והמתגים. זהו רק עזר לעין ולעולם לא חלק מהמודל.
 
 צורה שכבר עטופה היא רשת של הדבר העטוף ואי אפשר לעטוף אותה שוב: בטלו את העטיפה, או עטפו שוב את המקור השטוח בקוטר אחר.
@@ -223,11 +225,15 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![שני גלילים עם מרקם משטח: חלת דבש וחירוץ.](shot:surface-texture)
 
+עותקים שנערמו בשכבות לאורך Z, כמו סריג או ערימת טבעות, אינם מרקם משטח: {{ui:editor.tool.array}} יוצר אותם עם {{ui:array.layers}}.
+
 1. בחרו את {{ui:inspector.surfacePattern}}, את {{ui:inspector.surfaceSpacing}} ואת {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} קובע אם הדגם חודר לתוך הגוף או בולט ממנו. עבור {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} בוחר בין {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ו-{{ui:surfaceTexture.bumpFlat}}. תחת {{ui:inspector.surfaceBumpGrid}} הן ממוקמות {{ui:surfaceTexture.bumpGridStaggered}}, כשכל שורה שנייה מוזזת בחצי מרווח, או ב-{{ui:surfaceTexture.bumpGridStraight}}. הרשימה מציגה את הדוגמאות בקבוצות: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} ו{{ui:inspector.surfacePatternGroupOwn}}.
 2. תחת {{ui:inspector.surfaceProjection}}, בחרו {{ui:surfaceTexture.cylinder}} עבור גופים עגולים כמו כוס, ידית סיבובית או ידית. הדגם עובר סביב ה-{{ui:inspector.surfaceAxis}}, והמרווח מעוגל מעט כך שמספר שלם של חריצים או תאים מקיף את הגוף: הדגם נסגר ללא תפר. {{ui:surfaceTexture.allRound}} מתאים לגופים שאינם עגולים, {{ui:surfaceTexture.flatProjection}} למכסה או ללוח הנראים מלמעלה. השאירו על {{ui:surfaceTexture.auto}} ו-layerling יבחר עבורכם: {{ui:surfaceTexture.cylinder}} בגופים עגולים ובגופים זוויתיים העומדים זקופים, כמו קופסה - הדגם עוקב אז אחרי המתאר ועובר סביב הקצוות ללא תפר, ודגם בולט מתכופף סביבם -, {{ui:surfaceTexture.allRound}} בגופים זוויתיים אחרים. על כדור או על גוף אחר שעגול מכל הצדדים, דוגמה שמונחת סביב הציר נדחסת כלפי מעלה ונפגשת שם בצורת כוכב. עבור {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} ו-{{ui:surfaceTexture.topographic}} יש לכן {{ui:surfaceTexture.even}}, ש-{{ui:surfaceTexture.auto}} כבר בוחר על כדור ועל גופים כיפתיים דומים: הדוגמה מתפזרת באופן אחיד על פני המשטח עצמו, גדולה למעלה כמו באמצע. כשהערך של {{ui:inspector.surfaceTopFree}} הוא 0, היא מגיעה עד לראש.
 3. לחצו על {{ui:inspector.surfaceApply}}. גוף גדול לוקח כמה שניות; אפשר להמשיך לעבוד בינתיים.
 
 הכרטיס זוכר את המרקם האחרון שיצרתם: הגוף הבא מתחיל עם אותו דגם וכל הגדרותיו, כך שלחיצה אחת על {{ui:inspector.surfaceApply}} נותנת לו את אותו מרקם. פאות שנבחרו, אזור שצויר וגופי עזר שייכים לגוף שעליו נוצרו ואינם מועברים הלאה. זה נשמר עד שהעורך נסגר או נטען מחדש; אז הכרטיס מתחיל שוב מההגדרות הרגילות.
+
+כדי לשמור מרקם לתמיד, למשל את הלבנים שאתם תמיד משתמשים בהן לבניינים ב-1:87, כוונו אותו בכרטיס ולחצו מתחתיו על {{ui:inspector.saveDefaults}}. מעכשיו כל גוף בלי מרקם מתחיל בדוגמה הזו ובכל ההגדרות שלה, גם בעיצוב חדש וגם אחרי טעינה מחדש; הוא נשמר בדפדפן הזה. מרקם שתיצרו בינתיים קודם לו עד שהעורך נסגר. {{ui:inspector.resetDefaults}} מחזיר להגדרות הרגילות.
 
 כדי לתת לגוף שכבר יש לו מרקם את המרקם של גוף אחר, כמו במברשת עיצוב: בחרו את הגוף עם המרקם הרצוי, לחצו על {{ui:inspector.surfaceCopy}}, ואז בחרו את הגוף השני ולחצו על {{ui:inspector.surfacePaste}}. המרקם שלו נוצר מחדש מיד עם הדוגמה שהועתקה וכל ההגדרות, על הפאות או באזור שבו היה המרקם שלו; קבוצות מרקם נוספות עליו נשארות. גוף בלי מרקם לא צריך הדבקה: הוא מתחיל עם המרקם שהועתק, ו-{{ui:inspector.surfaceApply}} יוצר אותו. ביטול מחזיר מרקם שהודבק.
 
@@ -268,6 +274,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 כדי לשמור חלק מהגוף חלק, או לתת מרקם רק לחלק, השתמשו בגוף עזר: הניחו קופסה, גליל או כדור במקום שבו הוא צריך להיות, בחרו בו ובחרו תחת {{ui:inspector.surfaceMask}} את {{ui:surfaceTexture.maskExclude}} או את {{ui:surfaceTexture.maskOnly}}. הוא הופך שקוף, והוא נחשב כשהגוף האחר מקבל את המרקם שלו, גם כשהוא מוסתר. הסתירו או מחקו אותו לפני ההדפסה. כל גוף מוצק אחר יכול גם הוא להיות מסכה, גם צינור או טבעת: החלל שלו נשאר מחוץ למסכה, כך שצינור המונח מעל גליל חלול נותן מרקם רק לדופן החיצונית ומשאיר את הפנים ואת עובי הדופן כפי שהם.
 
 התוצאה היא רשת משולשים כמו דגם מיובא, והיא שומרת על הגוף שעליו נוצרה. בחרו בה מאוחר יותר, גם לאחר שמירה, והכרטיס מציג את ההגדרות שבהן נוצרה: שנו אותן ולחצו על {{ui:inspector.surfaceChange}}, והמרקם נוצר מחדש על אותו גוף, במקום ובגודל שבהם הגוף בעל המרקם עומד כעת. {{ui:inspector.surfaceRemove}} מחזיר את הגוף הפשוט. גופי מסכה נחשבים שוב כשמשנים את המרקם: הסתירו אותם במקום למחוק אותם אם ייתכן ששוב תרצו לשנות אותו. ביטול פעולה מחזיר גם כל אחד מהשלבים האלה. לאחר {{ui:inspector.surfaceChange}} הכרטיס נשאר על קבוצת המרקם שעבדתם עליה, והכפתור נשאר בטווח הראייה בתחתית הלוח בזמן שגוללים בין ההגדרות. קשה להבחין בדגם על גוף לבן: {{ui:inspector.surfaceLook}} מציג את הגוף באפור פשוט. זה מראה בלבד – הגוף, צבעו ומה שמייצאים נשארים כפי שהם.
+גוף עם מרקם שומר על השיפוע וההיצרות של הגוף שמתחתיו: הכרטיסים {{ui:inspector.slope}} ו-{{ui:inspector.narrow}} מציגים אותם באפור. כדי לשנות אותם לחצו על {{ui:inspector.surfaceRemove}}, שנו אותם והחילו את המרקם מחדש.
 
 להדפסה בשני צבעים, הפעילו {{ui:inspector.surfacePatternPart}}, עם כל דגם: הדגם הופך לחלק נפרד, ו-{{ui:inspector.surfacePatternColor}} נותן לו את צבעו – בהתחלה צבע הבולט מול הגוף, בפעם הבאה זה שבחרתם אחרון. כשהוא יוצא מהגוף, החלק הוא מה שבולט, והגוף נשאר כפי שהיה; כשהוא נכנס לגוף, הגוף מקבל את הדגם חתוך והחלק ממלא את החיתוך עד המשטח, כמו הזהב של הסדקים. שניהם יחד בחבילה: הם זזים יחד, כל אחד שומר על צבעו, וקובץ 3MF מכיל אותם כשני חלקים עבור הסלייסר. שנו או הסירו את המרקם כקודם; חלק הדגם מתלווה. עם כמה קבוצות מרקם, כולן צריכות ללכת לאותו כיוון, החוצה מהגוף או פנימה אליו; דגם הפועל בשני הכיוונים נשאר אחד עם הגוף.
 
@@ -286,7 +293,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:paint.eraser}} מסיר שוב את הצבע באותם כלים, {{ui:paint.clear}} מסיר את כולו בבת אחת. כל משיכה היא שלב נפרד, כך ש-[[Ctrl]]+[[Z]] מחזיר את האחרונה. בין משיכות כפתור העכבר הימני מסובב את התצוגה כרגיל; {{ui:paint.done}} או [[Esc]] סוגרים את הלוח. {{ui:paint.gaps}} מסדר: כתמים של צבע אחד הקטנים מ-{{ui:paint.gapArea}} מקבלים את הצבע שסביבם, כך שכתמים תועים נעלמים והמדפסת מחליפה צבע פחות פעמים.
 
-הקצוות של עיגול או לאסו נחתכים לתוך רשת המשולשים של הגוף, כך שעיגול על פאה של קופסה הוא עגול, לא כמה משולשים, והגוף נשאר סגור. הצבע שייך לגוף: הוא זז ומסתובב איתו, נמתח איתו כשמשנים את גודלו, ומשיכה שאינה מוצאת דבר אחרי שינוי מושמטת. ייצוא 3MF כותב את הצבע כפאות צבועות, ש-OrcaSlicer, Bambu Studio ו-PrusaSlicer מדפיסים עם הפילמנטים שלהם (ראו [קבצים ושמירה](chapter:files-and-saving)); גם OBJ שומר על הצבעים, STL נשאר בצבע אחד.
+הקצוות של עיגול או לאסו נחתכים לתוך רשת המשולשים של הגוף, כך שעיגול על פאה של קופסה הוא עגול, לא כמה משולשים, והגוף נשאר סגור. הצבע שייך לגוף: הוא זז ומסתובב איתו, נמתח איתו כשמשנים את גודלו, ומשיכה שאינה מוצאת דבר אחרי שינוי מושמטת. ייצוא 3MF כותב את הצבע כפאות צבועות, ש-OrcaSlicer, Bambu Studio ו-PrusaSlicer מדפיסים עם הפילמנטים שלהם (ראו [קבצים ושמירה](chapter:files-and-saving)); גם OBJ שומר על הצבעים, STL נשאר בצבע אחד. ולהפך, 3MF שנצבע באחד מהסלייסרים האלה מביא את הפאות הצבועות שלו כצביעה על הגוף, ואפשר לשנות אותה כמו צביעה שלך.
 
 קבוצה שנחתכה לגוף אחד, למשל קופסה עם החורים שלה, נצבעת כגוף אחד: צבעו אותה לאחר חיתוך החורים, והצבע שלה נשאר כשמשנים את הקבוצה בקבוצה פתוחה. החלקים של חבילה נצבעים אחד אחד. גוף צבוע שמקבצים עם אחרים שומר על הצבע שלו כחלק ומציג אותו שוב כשמפרקים את הקבוצה. רשת מיובאת שאינה סגורה נצבעת על המשולשים שלה.
 
@@ -350,16 +357,20 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![מסגרת לתמונה השוכבת על הגב, עם החזית כלפי מעלה, כפי שהיא מודפסת.](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}} או {{ui:pictureFrame.pictures.hinge}}, לשתי תמונות באותו גודל. זו לצד זו הן חולקות סרגל אחד באמצע, והמסגרת נתלית על הקיר כיחידה אחת. עם ציר אלה שתי מסגרות שעומדות על מדף כמו ספר פתוח: {{ui:inspector.separateParts}} מפריד ביניהן, וכך אפשר להדפיס כל אחת לבדה, על הגב. אחר כך השחילו בכל ציר חתיכת פילמנט בעובי 1.75 מ״מ בתור פין; השורה שמתחת להגדרה אומרת באיזה אורך. הציר צריך צד ישר, ולכן אליפסה מקבלת את הסרגל המשותף.
 - {{ui:pictureFrame.format}}: גודל נפוץ כמו 13 × 18 ס״מ או A4, או {{ui:pictureFrame.formatOwn}} עם {{ui:pictureFrame.artWidth}} ו-{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} הוא כמה המסגרת עולה מלפנים על שולי התמונה.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} ו-{{ui:pictureFrame.backerThickness}} קובעים כמה עמוק השקע. עם {{ui:pictureFrame.mat}} מונח פספרטו לפני התצלום; {{ui:pictureFrame.matBorder}} הוא הרוחב שבו הוא נראה סביב התצלום, והמסגרת גדלה באותה מידה.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}} (עם {{ui:pictureFrame.cornerRadius}}), {{ui:pictureFrame.outline.arch}} או {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}} או {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}} ו-{{ui:pictureFrame.profileHeight}} הם מידות הסרגל, {{ui:pictureFrame.relief}} קובע כמה עמוקה הצורה שלו, ו-{{ui:pictureFrame.edgeBreak}} מוריד את החדות משני הקצוות הנראים.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}} או {{ui:pictureFrame.edge.zigzag}}, עם {{ui:pictureFrame.edgeAmplitude}} ו-{{ui:pictureFrame.edgePitch}}. הדוגמה מרווחת כך שהיא נסגרת באופן שווה מסביב למסגרת.
 - {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} או {{ui:pictureFrame.hangers.two}} חורץ חריצים בצורת חור מנעול בגב הסרגל העליון. קבעו בקיר מסמר או בורג עם ראש עד 8 מ״מ, הכניסו את הראש דרך החור העגול והניחו למסגרת להחליק למטה. החריצים נפתחים לכיוון משטח ההדפסה, כך שהמסגרת עדיין מודפסת בלי תמיכות.
+- {{ui:pictureFrame.turnButtons}}: {{ui:pictureFrame.turnButtons.one}} או {{ui:pictureFrame.turnButtons.two}} מוסיף בגב תפסים מסתובבים קטנים שמחזיקים את לוח הגב בלי הדבקה. הם מודפסים במקומם יחד עם המסגרת, כל אחד בשקע משלו ליד הפלץ. הכניסו זכוכית, תמונה ולוח גב, וסובבו כל תפס רבע סיבוב כך שייכנס מעל לוח הגב; סובבו בחזרה כדי להוציא את התמונה.
 
 השורה שמתחת להגדרות אומרת מה הגודל המרבי של הזכוכית, הפספרטו והגב, כמה מהתמונה נראה וכמה עמוק השקע. כשהשקע צריך יותר מקום ממה שיש בסרגל, הסרגל נבנה גבוה או רחב יותר, וגם את זה השורה אומרת.
 
 מסגרת גדולה ממשטח ההדפסה: {{ui:pictureFrame.split}}, תחת הגדרות המסגרת, פותח את {{ui:editor.tool.split}} במצב {{ui:split.modeFit}}, שחותך אותה לחלקים שנכנסים למשטח ומתחברים במחברים. השורה מעל הכפתור אומרת אם המסגרת נכנסת בשלמותה או לכמה חלקים היא נחתכת. מסגרת לתמונה עם שפה חיצונית חלקה היא גוף מדויק: היא מקבלת עיגולי קצה, פאזות וחורים ונכנסת לייצוא STEP. מסגרות עם שפה חיצונית מעוטרת נשארות רשת משולשים, שאפשר עדיין לקבץ, לחתוך ולייצא כ-STL או 3MF.
+
+עם תלייה אחת באמצע הפס העליון, החיתוך זז מעט לצד חריץ חור המנעול שלו, היכן שיש מקום במשטח, כך ששני החלקים מקבלים את המחברים שלהם והחריץ נשאר שלם.
 
 ## רכיבי בניין לדגמי בתים
 
@@ -468,9 +479,9 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 ![אבן בניין 2 × 4 על לוחית עם בליטות, והגדרות האבן: סוג, גודל נפוץ, אורך ורוחב בבליטות, גובה בלוחיות.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} הציר, הפין, גלגל השיניים והגלגל נכנסים לחורי הפינים ולחורי הצלב של החלקים האחרים; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך שגלגלי שיניים על חורים במרחק של מספר שלם של בליטות משתלבים. הדפיסו גלגלי שיניים וגלגלים בשכיבה, את הפין בעמידה ואת הציר על צדו.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} גלגל השיניים והגלגל מסתובבים על ציר צלב משלכם שעובר בחור הצלב שלהם; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך שגלגלי שיניים על צירים במרחק של מספר שלם של בליטות משתלבים. הדפיסו גלגלי שיניים וגלגלים בשכיבה.
 
-גם {{ui:brick.type.beam}} ו{{ui:brick.type.crank}} מקבלים פינים וצירים: לקורה יש חור לפין ליד כל בליטה, וגובהה כרוחבה, כך שפין באורך 2 בליטות מחזיק שתי קורות; לארכובה יש חור צלב בקצה אחד וידית בקצה השני. {{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה.
+{{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה.
 מתאים לפינים של קוביות בנייה שכבר יש לך.
 
 - {{ui:brick.type}} משנה את סוג החלק. לוח, לבנה, אריח ולוח בסיס הם כולם {{ui:brick.type.block}}: הם נבדלים רק בגובה, בבליטות ובצד התחתון.
@@ -479,4 +490,11 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} מכפיל הכול, {{ui:brick.scale.mini}} מחצה אותו.
 - {{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם: הדפיסו קודם לבנה של 2 × 2 ונסו אותה על לבנים שיש לכם. הדוק מדי: העלו ב-0.05; רופף מדי: הורידו.
 
-המסגרת עוקבת אחר ההגדרות. גרירת המסגרת רק מותחת את החלק, ואז הוא כבר לא מתאים ללבנים אחרות. הדפיסו את הלבנים כשהבליטות למעלה, בלי תמיכות.
+המסגרת עוקבת אחר ההגדרות. גרירת המסגרת או הקלדת מידה בוחרות את מספר הבליטות והלוחות השלם הקרוב ביותר, כך שהחלק לעולם אינו נמתח וממשיך להתאים ללבנים אחרות. הדפיסו את הלבנים כשהבליטות למעלה, בלי תמיכות.
+
+## חץ
+
+{{ui:shape.arrow}} הוא חץ שטוח שמראה כיוון, למשל לאיזה צד מסובבים כפתור. הניחו אותו על פאה והפכו אותו בולט או שקוע כמו כל צורה.
+
+- חץ ישר מצביע לאורכו, ו־{{ui:prop.arrowHeadWidth}} הוא רוחבו. חץ מעוקל נע עם כיוון השעון סביב מעגל: {{ui:prop.diameter}} הוא השפה החיצונית של הראש, ו־{{ui:prop.arrowAngle}} קובע כמה רחוק הוא מגיע.
+- {{ui:prop.arrowShaft}} ו־{{ui:prop.arrowHead}} קובעים את הצורה, {{ui:prop.arrowDouble}} מוסיף ראש שני ו־{{ui:prop.arrowReverse}} הופך את כיוון החץ המעוקל.

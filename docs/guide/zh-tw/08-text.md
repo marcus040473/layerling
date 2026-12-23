@@ -125,6 +125,7 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 - **{{ui:prop.textVertical}}：** 把名牌立起來，字母上下排列，所有層一起跟隨。
 - **{{ui:nameTag.twoLines}}:** 在第一個空格處斷開姓名，把單字上下排列，每行置中。字母大小不變；只有一個單字的姓名仍為一行。不適用於直立或彎曲的文字。
 - **{{ui:nameTag.plate}}:** 把字母下方的每個圖層變成圍繞整段文字和標誌的矩形，而不是沿字母輪廓。圖層多出的寬度決定邊距並使角變圓。僅適用於直線文字。
+- **{{ui:nameTag.cable}}：** 在底面開一條槽，可把名牌壓到線材（USB、網路線）上，作為線材標籤留在上面（Discussion #2887）。{{ui:nameTag.cableDiameter}}是用游標卡尺量得的線材直徑，會加上印表機的間隙。{{ui:nameTag.cableGrip}}是底面開口比線材窄多少：越大夾得越緊，但越難壓上去。槽在字母中間下方貫穿全長，頂部為 45° 尖角，因此名牌可字母朝上無支撐列印；最底層會做到槽所需的厚度，直徑下方的一行會顯示厚度和開口寬度。僅用於橫排直線文字，且不能與背面文字同時使用。
 - **{{ui:nameTag.layers}}：** 每個分層一列，由上往下排列。每列包含顏色（點擊色塊）、該層比字母寬出多少、高度，以及 {{ui:nameTag.noHoles}}，用來填平 O、A 等字母中的孔。{{ui:nameTag.corners}} 設定加寬的分層如何繞過字母轉角：{{ui:nameTag.corner.round}}、{{ui:nameTag.corner.bevel}} 或 {{ui:nameTag.corner.miter}}。最上面一列就是字母本身。**+** 會在底部新增一層，**–** 會移除最底層。名牌可有二到六層。點擊色塊會在該列下方開啟基本顏色；其中的 {{ui:inspector.custom}} 是瀏覽器內建的選色器。
 - **{{ui:nameTag.keyring}}：** 在底層加上一個末端為圓形的直舌片，並開一個鑰匙圈孔；舌片會隨孔一起變大。預設的 3 mm 孔會做出寬 6.5 mm、外伸 6.75 mm 的舌片，孔緣距底層邊緣 2 mm。選擇 {{ui:nameTag.keyringDiameter}} 與 {{ui:nameTag.keyringSide}}：{{ui:nameTag.side.left}}、{{ui:nameTag.side.right}} 或 {{ui:nameTag.side.top}}。{{ui:nameTag.side.free}} 會把孔從名牌上拿開，並在旁邊放一個獨立的 {{ui:nameTag.keyringTab}}，顏色和高度都與底層相同：這是一般形狀，你可以用控制點把它移到名牌需要的任何位置並旋轉。放好後，其屬性中的 {{ui:nameTag.keyringTabFix}} 會把它併入最近的名牌，就固定在目前位置：孔會穿過它到達的每一層，耳片併入底層，而文字或尺寸改變時，兩者都會留在字母的該轉角處。{{ui:nameTag.side.free}} 會把舌片放回原位，讓你再次移動它。孔會穿過它接觸的每一層；改變文字、字母大小或字型時，舌片也會跟著移動。{{ui:nameTag.keyringAlong}} 會讓舌片沿所在邊上下移動（在頂邊上則是左右移動），直到即將離開該邊為止；0 表示中央。當邊的中央正好遇到空隙時（例如 J 旁邊），可以用它把舌片移到字母伸出的部位。{{ui:nameTag.keyring2}} 會在另一邊加上第二個舌片與孔，方便從兩端懸掛名牌；它預設在對側，並各自擁有 {{ui:nameTag.keyringDiameter}}、{{ui:nameTag.keyringSide}} 與 {{ui:nameTag.keyringAlong}}。 兩個舌片也可以在同一條邊上，例如頂邊：替第二個孔選相同的 {{ui:nameTag.keyringSide}}，第一個舌片會移到這條邊的起點，第二個移到終點，名牌就能掛平；這時 {{ui:nameTag.keyringAlong}} 滑桿會停在兩個舌片即將相碰的位置。
 - **{{ui:nameTag.letterEdge}}：** 對頂層字母的頂邊做圓角或倒角，就像列印出的名牌那樣收邊：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，並設定 {{ui:nameTag.letterEdgeSize}}（初始 0.4 mm，最大不超過層高，且不超過 5 mm）。它適用於所有字型，限 40 個字元以內的文字。這個邊是字母網格的一部分，因此邊工具會把這類文字當作網格處理，對如此精細的文字負擔很重；請改在這裡選擇邊緣處理。
@@ -222,3 +223,15 @@ QR Code 與其他實體一樣：可以移動、旋轉、縮放（保持寬度與
 - 對這條線來說過長的文字會縮小字母。在急彎處，字母可能相碰或重疊；把彎畫得更緩或加大{{ui:prop.textSpacing}}會有幫助。
 
 更改文字內容或字母大小時，線的位置不變。它只在選取文字時顯示，絕不會成為模型的一部分。
+
+## 點字
+
+{{ui:shape.braille}}可將文字轉換為符合 ISO 17049 標準的凸起英語點字。在{{ui:braille.grade}}中可選擇{{ui:braille.grade1}}（預設，逐字母）或{{ui:braille.grade2}}（英語 UEB 縮寫，按需載入）。在{{ui:braille.text}}中輸入一行或多行，系統會自動加上大寫號、數號、數字後的字母號及標點符號。兩個等級皆支援直接貼上 6 點 Unicode 點字字元（`U+2800`–`U+283F`，`U+2800` 為空白方），可單獨使用或與一般文字混排。8 點點字（`U+2840`–`U+28FF`）及其他不支援的字元會被略過並顯示在欄位下方。
+
+預設尺寸遵循 ISO 17049 標準：{{ui:braille.dotDiameter}} 1.5 毫米、{{ui:braille.dotHeight}} 0.5 毫米、{{ui:braille.dotSpacing}} 2.5 毫米、{{ui:braille.cellSpacing}} 6.0 毫米、{{ui:braille.lineSpacing}} 10.0 毫米。數值超出 ISO 17049 範圍時會顯示溫和提示而不阻擋輸入，按 {{ui:braille.resetIso}} 可一次還原五項標準值。
+
+開啟 {{ui:braille.plate}}（預設）時，凸點位於平面底板上（厚 2 毫米、邊距 3 毫米），方便最後一步放到模型上。關閉 {{ui:braille.plate}} 則只保留立於工作平面上的凸點，可直接貼合表面並群組。
+
+為符合點字規範，尺寸控制點絕不會拉伸凸點：開啟 {{ui:braille.plate}} 時，拖曳或輸入寬度、深度只會單獨改變該軸的底板尺寸（不小於點陣範圍，凸點保持置中），高度控制點只改變 {{ui:braille.plateThickness}}。修改 {{ui:braille.text}} 時，只要凸點放得下就會保留自訂底板尺寸，放不下時自動加寬或加深；修改 {{ui:braille.margin}} 則恢復四邊均等留白。關閉 {{ui:braille.plate}} 時不顯示尺寸控制點。模型是帶球冠凸點的精確 CAD 實體，可直接用於 STEP 匯出與邊緣工具。
+
+> **提示：** 建議使用 0.4 毫米噴嘴，將底板平放、凸點朝上列印，這樣可得到最滑順且清晰易讀的凸點。

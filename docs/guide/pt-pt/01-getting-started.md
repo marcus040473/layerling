@@ -11,7 +11,7 @@ O layerling é um programa de modelação para impressão 3D que funciona direta
 
 Abre [layerling.com](https://layerling.com/). Na página inicial, clica em {{ui:dashboard.createDesign}}. O editor abre com um plano de trabalho vazio: a grelha onde tudo ganha forma.
 
-Se já tiveres um ficheiro para continuar a trabalhar, usa {{ui:dashboard.importGeometry}}. Esta opção permite abrir projetos do layerling (`.lyl`) e ficheiros STL, OBJ, 3MF, STEP ou SVG.
+Se já tiveres um ficheiro para continuar a trabalhar, usa {{ui:dashboard.importGeometry}}. Esta opção permite abrir projetos do layerling (`.lyl`) e ficheiros STL, OBJ, 3MF, STEP ou SVG. Também podes arrastar o ficheiro do gestor de ficheiros para a página inicial.
 
 Todos os teus projetos aparecem depois na página inicial com uma imagem de pré-visualização. Ficam guardados no armazenamento do navegador e são gravados automaticamente após cada alteração, pelo que não existe um botão para guardar. **O layerling não se responsabiliza pelos projetos guardados no navegador.** O navegador pode falhar ou uma atualização pode causar problemas. Por isso, cria cópias de segurança regularmente através de {{ui:dashboard.backupAll}} na página inicial ou guarda os projetos como ficheiros. Para recuperar uma cópia de segurança, usa {{ui:dashboard.restoreBackup}}. O capítulo [Ficheiros e gravação](chapter:files-and-saving) explica como guardar projetos num ficheiro e partilhá-los. Se quiseres um aviso, ativa {{ui:workspace.confirmTabClose}} nas definições (a roda dentada na linha do título): o navegador passa a pedir confirmação antes de fechar ou recarregar um separador com um projeto aberto. Esta definição aplica-se a todos os projetos deste navegador.
 
@@ -78,11 +78,11 @@ O nome do projeto ({{ui:confirm.projectName}}) aparece na barra superior. Clica 
 
 ### Grelha de ajuste
 
-{{ui:inspector.snapGrid}}, na parte inferior das propriedades, define o incremento ao qual se ajustam os movimentos e o redimensionamento. Ao lado, o pequeno seletor **mm | in | stud** permite mudar a unidade. Mais informações em [Vista e plano de trabalho](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, na parte inferior das propriedades, define o incremento ao qual se ajustam os movimentos e o redimensionamento. Ao lado, o pequeno seletor **mm | in** permite mudar a unidade. Mais informações em [Vista e plano de trabalho](chapter:view-and-workplane).
 
 ### Unidade e escala
 
-O seletor **mm | in | stud**, junto de {{ui:inspector.snapGrid}}, altera a unidade, a grelha da base e o incremento de ajuste deste projeto.
+O seletor **mm | in**, junto de {{ui:inspector.snapGrid}}, altera a unidade, a grelha da base e o incremento de ajuste deste projeto. Quando o projeto inclui blocos de construção ou usa a unidade **stud**, aparece um terceiro botão {{icon:BrickUnitIcon}} ao lado. O botão da unidade em uso mostra a escala escolhida nas definições (cm, m ou ft em vez de mm ou in), e a respetiva dica indica a escala completa, por exemplo 1:10 (centímetros).
 
 ### O rodapé
 
@@ -95,7 +95,7 @@ A barra também mostra o nome do design; clique nele para lhe mudar o nome sem s
 
 ### Pré-visualização e apresentação
 
-Para olhar para o modelo sem o editor à volta, [[Ctrl]]+[[Alt]]+[[P]] liga a {{ui:viewMode.preview}}: o friso, a linha do título, o rodapé, a lista de objetos, as propriedades e a barra da câmara desaparecem, e o plano de trabalho com a sua grelha e o cubo de vista ficam. [[Ctrl]]+[[Alt]]+[[F]] liga a {{ui:viewMode.presentation}}: fica só o modelo, sem plano de trabalho nem seleção, e o navegador ocupa o ecrã, para mostrar um projeto ou para uma captura de ecrã limpa. A mesma tecla, [[Esc]] ou o botão no canto superior direito repõe tudo como estava; ambas estão também na pesquisa de comandos. Funcionam no editor 3D, não num esboço. Na apresentação, [[T]] ou o botão {{ui:viewMode.turntable}} roda a vista devagar à volta do modelo, para o mostrar ou para um vídeo curto do ecrã; arrastar com o rato segura-a.
+Para olhar para o modelo sem o editor à volta, [[Ctrl]]+[[Alt]]+[[P]] liga a {{ui:viewMode.preview}}: o friso, a linha do título, o rodapé, a lista de objetos, as propriedades e a barra da câmara desaparecem, e o plano de trabalho com a sua grelha e o cubo de vista ficam. [[Ctrl]]+[[Alt]]+[[F]] liga a {{ui:viewMode.presentation}}: fica só o modelo, sem plano de trabalho nem seleção, e o navegador ocupa o ecrã, para mostrar um projeto ou para uma captura de ecrã limpa. A mesma tecla, [[Esc]] ou o botão no canto superior direito repõe tudo como estava; ambas estão também na pesquisa de comandos. Funcionam também num esboço aberto: na pré-visualização continua a desenhar, e [[Esc]] termina primeiro a linha, a ferramenta e a seleção, depois a vista; a apresentação mostra só o desenho, para mover e ampliar, sem a plataforma giratória. Na apresentação, [[T]] ou o botão {{ui:viewMode.turntable}} roda a vista devagar à volta do modelo, para o mostrar ou para um vídeo curto do ecrã; arrastar com o rato segura-a. Com várias placas de impressão, o prato giratório roda em torno das peças da placa atual e, ao sair da apresentação, voltam a vista e o zoom anteriores.
 
 ![O modo de pré-visualização: ficam só o plano de trabalho com a grelha, o cubo de vista e o modelo, e em cima à direita o botão Sair da pré-visualização.](shot:preview-mode)
 

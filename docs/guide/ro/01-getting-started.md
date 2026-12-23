@@ -11,7 +11,7 @@ layerling este un program de proiectare pentru printare 3D care rulează direct 
 
 Deschide [layerling.com](https://layerling.com/). Pe pagina de start fă clic pe {{ui:dashboard.createDesign}}. Se deschide editorul cu un plan de lucru gol, grila pe care prinde formă totul.
 
-Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP sau SVG.
+Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP sau SVG. Poți, de asemenea, să tragi fișierul din managerul de fișiere pe pagina de start.
 
 Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previzualizare. Sunt păstrate în spațiul de stocare al browserului și se salvează automat după fiecare modificare, deci nu există un buton de salvare. **layerling nu își asumă nicio responsabilitate pentru proiectele păstrate în browser.** Un browser poate ceda sau o actualizare a browserului poate cauza probleme, așa că fă din când în când o copie de siguranță a proiectelor cu {{ui:dashboard.backupAll}} pe pagina de start sau salvează-le ca fișiere. O copie de siguranță se readuce cu {{ui:dashboard.restoreBackup}}. Cum împachetezi proiectele într-un fișier și cum le dai mai departe găsești în [Fișiere și salvare](chapter:files-and-saving). Dacă vrei un memento, activează {{ui:workspace.confirmTabClose}} în setări (roata dințată din rândul de titlu): browserul te întreabă atunci înainte de a închide sau a reîncărca o filă cu un proiect deschis. Setarea se aplică fiecărui proiect din acest browser.
 
@@ -78,11 +78,11 @@ Numele proiectului ({{ui:confirm.projectName}}) se află în partea cea mai de s
 
 ### Grilă de fixare
 
-{{ui:inspector.snapGrid}}, în partea de jos a proprietăților, este pasul la care se fixează mutarea și redimensionarea. Lângă el, comutatorul mic **mm | in | stud** schimbă unitatea. Mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, în partea de jos a proprietăților, este pasul la care se fixează mutarea și redimensionarea. Lângă el, comutatorul mic **mm | in** schimbă unitatea. Mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
 
 ### Unitate și scară
 
-Comutatorul **mm | in | stud** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, grila platformei și pasul de fixare, pentru acest proiect.
+Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, grila platformei și pasul de fixare, pentru acest proiect. Când proiectul conține piese de construcție sau folosește unitatea **stud**, lângă ele apare al treilea buton {{icon:BrickUnitIcon}}. Butonul unității active afișează scara aleasă în setări (cm, m sau ft în loc de mm sau in), iar balonul explicativ indică scara completă, de exemplu 1:10 (centimetri).
 
 ### Subsolul paginii
 
@@ -95,7 +95,7 @@ Bara arată și numele proiectului; fă clic pe el ca să redenumești proiectul
 
 ### Previzualizare și prezentare
 
-Ca să privești modelul fără editorul din jur, [[Ctrl]]+[[Alt]]+[[P]] pornește {{ui:viewMode.preview}}: dispar panglica, rândul de titlu, subsolul, lista de obiecte, proprietățile și bara camerei, iar planul de lucru cu grila lui și cubul de vizualizare rămân. [[Ctrl]]+[[Alt]]+[[F]] pornește {{ui:viewMode.presentation}}: rămâne doar modelul, fără plan de lucru și selecție, iar browserul umple ecranul, pentru a arăta un proiect sau pentru o captură de ecran curată. Aceeași tastă, [[Esc]] sau butonul din dreapta sus readuce totul cum era; ambele sunt și în căutarea comenzilor. Funcționează în editorul 3D, nu într-o schiță. În prezentare, [[T]] sau butonul {{ui:viewMode.turntable}} rotește vederea încet în jurul modelului, pentru a-l arăta sau pentru un scurt video al ecranului; tragerea cu mouse-ul o oprește.
+Ca să privești modelul fără editorul din jur, [[Ctrl]]+[[Alt]]+[[P]] pornește {{ui:viewMode.preview}}: dispar panglica, rândul de titlu, subsolul, lista de obiecte, proprietățile și bara camerei, iar planul de lucru cu grila lui și cubul de vizualizare rămân. [[Ctrl]]+[[Alt]]+[[F]] pornește {{ui:viewMode.presentation}}: rămâne doar modelul, fără plan de lucru și selecție, iar browserul umple ecranul, pentru a arăta un proiect sau pentru o captură de ecran curată. Aceeași tastă, [[Esc]] sau butonul din dreapta sus readuce totul cum era; ambele sunt și în căutarea comenzilor. Funcționează și într-o schiță deschisă: în previzualizare desenezi mai departe, iar [[Esc]] încheie întâi linia, unealta și selecția, apoi vederea; prezentarea arată doar desenul, de mutat și de mărit, fără rotire. În prezentare, [[T]] sau butonul {{ui:viewMode.turntable}} rotește vederea încet în jurul modelului, pentru a-l arăta sau pentru un scurt video al ecranului; tragerea cu mouse-ul o oprește. Cu mai multe plăci de printare, platanul rotativ se rotește în jurul pieselor de pe placa curentă, iar la ieșirea din prezentare revin vederea și zoomul de dinainte.
 
 ![Modul de previzualizare: rămân doar planul de lucru cu grila, cubul de vizualizare și modelul, iar sus în dreapta butonul Ieși din previzualizare.](shot:preview-mode)
 

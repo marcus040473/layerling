@@ -26,6 +26,7 @@ import { createVaseGeometry } from "@/lib/vaseShape";
 import { createTeardropGeometry, teardropHeightForTipAngle } from "@/lib/teardropGeometry";
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createLoftGeometry } from "@/lib/loftGeometry";
+import { createArrowGeometry } from "@/lib/arrowShape";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -47,6 +48,7 @@ import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings } from "@/lib/brick";
 import { createBrickGeometry } from "@/lib/brickGeometry";
+import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -709,6 +711,15 @@ describe("palette icons", () => {
       build: () => createPortGeometry({ width: 31.8, depth: 14, height: 12.5, cornerFillet: 6.25 }),
     });
     render({
+      // A curved arrow from above at a slant: the head and the gap show which way it turns (Discussion #2961).
+      name: "apps/web/public/assets/editor/shape-icons-gray/arrow.png",
+      height: 8,
+      lay: false,
+      azimuth: 20,
+      elevation: 52,
+      build: () => createArrowGeometry({ width: 40, depth: 40, height: 8, arrowStyle: "curved", arrowShaft: 7, arrowHead: 14, arrowHeadWidth: 14, arrowAngle: 280 }),
+    });
+    render({
       // Von eckig auf rund, mit Wand: von oben schraeg, damit die Oeffnung zeigt, was der Uebergang ist (#188).
       name: "apps/web/public/assets/editor/shape-icons-gray/loft.png",
       height: 28,
@@ -1205,6 +1216,23 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the Nordic Snap Peg lying flat from above: the arm with its tip, the block, the spring and the nose", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry, snapPegSize } = await import("@/lib/skadisGeometry");
+    const size = snapPegSize({});
+    const peg = createSkadisGeometry({ ...size, skadisPart: "snapPeg" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisSnapPeg.png",
+      height: size.height,
+      lay: false,
+      azimuth: 200,
+      elevation: 55,
+      build: () => peg,
+    });
+  });
+
   it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();
@@ -1457,6 +1485,32 @@ describe("palette icon of the VESA plate", () => {
       lay: false,
       azimuth: 20,
       elevation: 50,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of Braille", () => {
+  it("renders a compact braille plate with bold spherical domes so the dots read at icon size", () => {
+    const geometry = createBrailleGeometry({
+      brailleText: "hi",
+      brailleDotDiameter: 2.2,
+      brailleDotHeight: 1.0,
+      brailleDotSpacing: 3.0,
+      brailleCellSpacing: 7.2,
+      braillePlate: true,
+      braillePlateThickness: 2.2,
+      brailleMargin: 2.2,
+    });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/braille.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 18,
+      elevation: 52,
       build: () => flat,
     });
   });

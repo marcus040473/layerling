@@ -27,7 +27,7 @@ Le ruban en mode esquisse est divisé en zones. Ci-dessous, chaque outil dispose
 Cliquez des points l'un après l'autre.
 Maintenez [[Shift]] pour accrocher la nouvelle ligne par pas de 15°, horizontale et verticale comprises.
 Un appui sur [[X]] ou [[Y]] garde plutôt la ligne exactement horizontale ou verticale jusqu’au clic ; une ligne pointillée et un message en haut le signalent, et la même touche à nouveau la libère.
-Tournez la molette pour allonger ou raccourcir un peu la ligne : 0,01 mm par cran, 0,1 mm avec [[Shift]]. Maintenez [[Z]] en tournant pour zoomer à la place.
+La molette zoome pendant que vous dessinez. Maintenez [[Z]] en la tournant pour allonger ou raccourcir un peu la ligne à la place : 0,01 mm par cran, 0,1 mm avec [[Shift]] en plus.
 => La longueur et l'angle de la nouvelle ligne s'affichent au pointeur.
 Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 > Chaque point que vous cliquez tombe sur la grille réglée sous {{ui:inspector.snapGrid}}. Avec [[Shift]] maintenue, le pas de 15° passe en premier : la longueur avance toujours par pas de grille, mais l'extrémité peut tomber entre les lignes de la grille.
@@ -149,6 +149,7 @@ Pour le libérer, cliquez sur le cadenas dans son coin tant qu'il est sélection
 
 ::: icon=refine {{ui:sketch.refine}}
 Cliquez sur une section pour ajouter un point.
+=> L’outil reste sélectionné, vous pouvez donc ajouter plusieurs points à la suite.
 Avec {{ui:sketch.select}}, un double-clic sur une ligne y ajoute aussi un point.
 Cliquez sur un point pour le supprimer.
 => layerling relie ses deux voisins pour que le contour reste fermé.
@@ -178,6 +179,7 @@ Placez une image modèle sous l'esquisse pour la décalquer, voir [Une image com
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} et {{ui:editor.tool.delete}} travaillent sur les points, lignes et images sélectionnés, comme dans l'éditeur 3D ; [[Ctrl]]+[[X]] coupe.
 => La géométrie collée et dupliquée se pose à côté de l'original avec un espace de 10 mm, sur un endroit libre où elle ne touche aucune ligne existante, de sorte qu'elle ne soit jamais jointe à ce qui est déjà là.
 => Elle reste sélectionnée, vous pouvez donc la faire glisser directement en place.
+=> Pour placer une copie où vous voulez, sélectionnez plusieurs éléments, maintenez [[Alt]] ([[Option]] sur Mac) et faites glisser l’une de leurs lignes ou l’intérieur de leur cadre. Une ligne sélectionnée seule est au contraire courbée par ce glissement.
 {{ui:sketch.undo}} et {{ui:sketch.redo}} reviennent d'une étape en arrière et avancent de nouveau.
 :::
 
@@ -354,6 +356,8 @@ Les murs sont désormais inclinés vers l'extérieur et l'intérieur. Taper met 
 
 Avec {{ui:sketch.addImage}} vous mettez une photo ou un dessin sous le croquis et vous le tracez. Vous pouvez définir sa taille, son opacité et sa position. Une fois l'image bien placée, verrouillez-la avec [[Ctrl]]+[[L]] afin de ne pas la déplacer accidentellement pendant le dessin. Une image verrouillée n'est pas gênante : les clics la traversent, vous pouvez donc sélectionner des lignes et des points dessus et faire glisser un cadre dessus. Un clic sur le cadenas dans son coin le déverrouille ; [[Alt]]+clic le sélectionne sans le déverrouiller. Si ses paramètres sur le bord droit couvrent l'image, faites-les glisser par leur barre de titre ; un double-clic dessus les ancre à nouveau.
 
+{{ui:sketch.imageBrightness}} et {{ui:sketch.imageContrast}} facilitent le tracé à la main sur une photo délavée ou sombre. Ils ne changent que l'affichage, ni l'image elle-même ni ce que lit la vectorisation automatique.
+
 Sous {{ui:sketch.imageAlign}} vous alignez une photo qui n'a pas été prise directement :
 
 - **{{ui:sketch.imageRotation}} :** Tournez l'image autour de son centre, avec les flèches courbes à ses coins ou sous forme de nombre en degrés. Avec [[Shift]], les flèches s'enclenchent par pas de 15°. Dans l'anneau qui apparaît pendant la rotation, elles s'enclenchent par pas de 22,5°, à l'extérieur par degrés entiers.
@@ -388,8 +392,8 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |
 | [[X]], [[Y]] | pendant le dessin ou le glissement : garder la ligne ou le déplacement sur cet axe ; la même touche à nouveau libère |
-| molette | pendant le dessin ou le glissement : un peu plus long ou plus court ; avec [[Z]] maintenu : zoom |
-| [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux ; avec {{ui:sketch.select}} : cliquer sur un point alterne entre angle et point lisse, faire glisser une poignée sépare les poignées, faire glisser une ligne la courbe |
+| molette | pendant le dessin : zoom, avec [[Z]] maintenu un peu plus long ou plus court ; pendant le glissement : un peu plus long ou plus court, avec [[Z]] maintenu zoom |
+| [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux ; avec {{ui:sketch.select}} : cliquer sur un point alterne entre angle et point lisse, faire glisser une poignée sépare les poignées, faire glisser une ligne la courbe, faire glisser une sélection de plusieurs éléments en crée une copie |
 | chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
 | [[1]] à [[5]] | hors dessin : choisir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}} ; avec {{ui:sketch.select}} et une sélection, [[1]]–[[3]] passent en droit/angle, courbe ou lisse |
 | [[6]], [[7]], [[8]] | hors dessin : activer ou désactiver {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}}; [[8]] sépare les poignées des points lisses sélectionnés |
