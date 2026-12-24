@@ -97,6 +97,21 @@ html[data-focus-bar="over-panels"] .import-action-panel:not(.floating) > .top-ac
   max-height: calc(100dvh - var(--editor-toolbar-height) - 144px);
 }
 
+/* The settings window of the 3D view begins below the bar as well: on a phone its X lay under it (audit gp34-68). The
+   other windows lie over the bar. */
+html[data-focus-bar="over-panels"] .workplane-stage > .workspace-modal {
+  padding-top: 56px;
+}
+
+/* On a phone the bar has no room for one button more: this one pushed the settings under the button that leaves focus
+   mode (audit gp34-68). The command search opens the name and description instead; the simple mode has no
+   search and so the room for this button. */
+@media (max-width: 560px) {
+  .focus-mode-bar:has([aria-haspopup="dialog"]) .toolbar-project-details.action-icon-button {
+    display: none;
+  }
+}
+
 .focus-mode-bar-grip {
   display: flex;
   width: 18px;
@@ -243,6 +258,43 @@ html[data-theme="dark"] .focus-mode-bar .action-icon-button:hover:not(:disabled)
     /* Up to the bar's own edge, over its padding: no sliver of the button it covers beside it. */
     right: -4px;
     background: var(--toolbar-bg);
+  }
+}
+
+/* The narrowest phones: beside two tabs with long names the settings still lay under the way out. Everything is a little
+   closer, and the name takes what is left; where that is too little to read it, it goes. The command search and the
+   button for the name and description still change it. */
+@media (max-width: 400px) {
+  .focus-mode-bar {
+    width: 100%;
+    gap: 1px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-grip {
+    width: 14px;
+  }
+
+  .focus-mode-bar .action-icon-button,
+  .focus-mode-bar .guide-help-link {
+    width: 30px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-tabs button {
+    padding: 0 4px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-name {
+    min-width: 0;
+    margin: 0;
+    flex-basis: 0;
+    flex-shrink: 1;
+    container-type: inline-size;
+  }
+
+  @container (max-width: 56px) {
+    .focus-mode-bar .focus-mode-bar-name > * {
+      display: none;
+    }
   }
 }
 

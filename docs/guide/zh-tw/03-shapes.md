@@ -21,7 +21,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 形狀庫提供：
 
-- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四邊）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面向內彎成像偽球面那樣的喇叭形，或向外鼓成圓頂；由 {{ui:prop.curvedConeTop}} 與 {{ui:prop.curvedConeBend}} 設定，並且像所有精確實體一樣可以薄殼與導圓角）、{{ui:shape.pyramid}}（三到二十四邊，因此也有三角錐）、{{ui:shape.trapezohedron}}（3 至 24 邊，擁有兩倍數量的平面鳶形面；預設 5 邊為十面骰子，設為 3 邊且高度約為寬度的 1.0607 倍時即為頂點直立的立方體）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圓頭的穹頂，高度隨離軸距離的平方下降）、{{ui:shape.head}}（沒有臉、面罩與眼洞的光滑頭部或頭盔毛坯，可用來做角色扮演頭盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 與 {{ui:prop.headTop}} 能把它從蛋形經鐘形調成筆直的管，長度隨你定，也能像任何精確實體一樣被挖空、偏移與用來切割）、{{ui:shape.torus}}、{{ui:shape.sector}} 和 {{ui:shape.arrow}}。
+- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四邊）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面向內彎成像偽球面那樣的喇叭形，或向外鼓成圓頂；由 {{ui:prop.curvedConeTop}} 與 {{ui:prop.curvedConeBend}} 設定，並且像所有精確實體一樣可以薄殼與導圓角）、{{ui:shape.pyramid}}（三到二十四邊，因此也有三角錐）、{{ui:shape.trapezohedron}}（3 至 24 邊，擁有兩倍數量的平面鳶形面；預設 5 邊為十面骰子，設為 3 邊且高度約為寬度的 1.0607 倍時即為頂點直立的立方體）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圓頭的穹頂，高度隨離軸距離的平方下降）、{{ui:shape.head}}（沒有臉、面罩與眼洞的光滑頭部或頭盔毛坯，可用來做角色扮演頭盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 與 {{ui:prop.headTop}} 能把它從蛋形經鐘形調成筆直的管，長度隨你定，也能像任何精確實體一樣被挖空、偏移與用來切割）、{{ui:shape.egg}}（實心的蛋，或用 {{ui:prop.eggParts}} 做成可裝糖果的兩個空心半邊，可旋緊、插接或卡合，並排放置，可直接列印；{{ui:prop.eggWidest}}、{{ui:prop.eggBase}} 與 {{ui:prop.eggHole}} 可進一步調整形狀）、{{ui:shape.torus}}、{{ui:shape.sector}} 和 {{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 從一個輪廓過渡到另一個輪廓的 {{ui:shape.loft}}，例如從方形到圓形，{{ui:shape.tube}}，由最多十二段直管與其間的彎角組成的 {{ui:shape.bentTube}}，以及 {{ui:shape.vase}}、{{ui:vase.purposePot}} 和 {{ui:prop.vaseLamp}}。
 - **{{ui:library.section.holes}}：** 用於螺絲頭的 {{ui:shape.counterbore}} 與 {{ui:shape.countersink}}、用於水平孔的 {{ui:shape.teardrop}}，以及用於 USB、HDMI、DisplayPort 與 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你選取的實體上開出孔；它們不能拖入設計。用{{ui:shape.keyhole}}可以把零件掛在牆上的釘子或螺絲上。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺桿、螺絲、螺帽與螺紋孔）、沉頭螺絲下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、可一體列印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可摺平的提把，一體列印）、{{ui:shape.dovetail}} 與 {{ui:shape.pipeClamp}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
@@ -49,7 +49,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:shape.cylinder}}也可以用同樣的方式切掉一部分：{{ui:prop.cylinderAngle}}小於 360° 時，會從十二點鐘方向順時針留下一塊，像一塊蛋糕。此時對這一塊不起作用的設定（例如邊數）會隱藏。切出的這一塊仍是精確實體。
 
-{{ui:prop.boxFrame}}一步就把{{ui:shape.box}}變成鏤空框架：只留下沿十二條稜的桿。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}和{{ui:prop.boxFrameZ}}設定開口，開口在三個方向上都貫通；寬度、長度和高度減去開口後剩下的部分就是桿，初始為 2 mm 粗。帶傾斜、收窄或錐度的長方體不能做成框架，因此那時開關為灰色。框架仍是精確實體，可用於圓角和 STEP。 開口為 0 時，需要它的切口會被省去：{{ui:prop.boxFrameZ}}為 0 時，長方體變成方管。 {{ui:shape.roundedBox}}也可以做成框架：它的圓角把框架豎直的外稜倒圓，頂部和底部的圓角把頂面和底面四周的外稜倒圓，每個開口至少與側面、頂面和底面保持這段距離。除了角上的點，前面還有一個點用來設定頂邊圓角；普通{{ui:shape.box}}第一次拖動就會變成{{ui:shape.roundedBox}}。 三個開口的角在全部六個面上同時倒圓：{{ui:prop.boxFrameInnerLinked}}開啟時與外側角相同；關閉後由{{ui:prop.boxFrameInnerRadius}}單獨設定，每個開口最大為其較窄一邊的一半。 開啟{{ui:prop.boxFrameInnerEach}}後，每個開口都有自己的滑桿：上/下、前/後、左/右。
+{{ui:prop.boxFrame}}一步就把{{ui:shape.box}}變成鏤空框架：只留下沿十二條稜的桿。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}和{{ui:prop.boxFrameZ}}設定開口，開口在三個方向上都貫通；寬度、長度和高度減去開口後剩下的部分就是桿，初始為 2 mm 粗。帶傾斜、收窄或錐度的長方體不能做成框架，因此那時開關為灰色。框架仍是精確實體，可用於圓角和 STEP。 開口為 0 時，需要它的切口會被省去：{{ui:prop.boxFrameZ}}為 0 時，長方體變成方管。 {{ui:shape.roundedBox}}也可以做成框架：它的圓角把框架豎直的外稜倒圓，頂部和底部的圓角把頂面和底面四周的外稜倒圓，每個開口至少與側面、頂面和底面保持這段距離。除了角上的點，前面還有一個點用來設定頂邊圓角；普通{{ui:shape.box}}第一次拖動就會變成{{ui:shape.roundedBox}}。在普通{{ui:shape.box}}的屬性中，{{ui:prop.cornerFillet}}和{{ui:prop.topBottomFillet}}與這兩個點的作用相同，只是直接輸入數值。 三個開口的角在全部六個面上同時倒圓：{{ui:prop.boxFrameInnerLinked}}開啟時與外側角相同；關閉後由{{ui:prop.boxFrameInnerRadius}}單獨設定，每個開口最大為其較窄一邊的一半。 開啟{{ui:prop.boxFrameInnerEach}}後，每個開口都有自己的滑桿：上/下、前/後、左/右。
 
 {{ui:shape.polygon}} 在 {{ui:prop.sides}} 下方有 {{ui:prop.cornerFillet}} 滑桿，模型上還有一個拖曳點，與 {{ui:shape.roundedBox}} 一樣。無論有多少條邊，一個半徑適用於所有角。它以毫米為單位，所以拉伸後的多邊形仍保持圓角；最大值是相鄰圓角恰好相接的位置，0 則是普通多邊形。
 
@@ -148,7 +148,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **形狀旁的數字**顯示尺寸。點擊其中一個會開啟欄位，讓你輸入想要的數字。按 [[Enter]] 時，形狀從該數字對面的邊開始增大，跟拖曳時一樣；按 [[Alt]]+[[Enter]] 則繞著自己的中心增大，因此先前與其他形狀對齊過的形狀仍保持對齊。如果在屬性中勾選了 {{ui:inspector.keepProportions}}，或按 [[Shift]]+[[Enter]]，另外兩個尺寸也會依相同比例跟著改變。不按 [[Alt]] 時，底面維持不動，高度往上增大；按 [[Alt]]+[[Enter]] 時，中心在上下方向也維持不動，因此側躺的形狀（例如管子上的橫向孔）仍保持置中。右側屬性面板中的欄位不需按鍵就會在水平方向保持中心，按 [[Alt]]+[[Enter]] 時上下方向也會保持。如果你剛用過形狀上的尺寸控制點或尺寸數字，那麼在這些欄位中，與它相對的一邊同樣維持不動。在那裡按 [[Shift]]+[[Enter]] 同樣會讓另外兩個尺寸跟著改變。側放的圓形形狀（如圓柱、管、圓錐或橢圓）的直徑，在這些欄位中無需按鍵就會圍繞其軸線變化。如果它放在平台上，則會留在平台上。[[Tab]] 保留數字並開啟下一個欄位（寬度、深度、高度）；[[Shift]]+[[Tab]] 返回上一個。在屬性面板中已點入的欄位，滑鼠滾輪也能改變數值：每一格一個單位，按住 [[Shift]] 為十倍（在尺寸或位置欄位中為吸附網格步距），[[Ctrl]] 為十分之一，[[Alt]] 為百分之一。沒點入的欄位則把滾輪留給面板捲動。
 - 按住控制柄時，滑鼠滾輪不再縮放，而是讓形狀稍微變大或變小：每格 0.01 mm，按住 [[Shift]] 為 0.1 mm。弧形箭頭每格旋轉 0.1°，拖曳中的物件沿移動方向再前進一步。滾輪加上的量會保留到放開為止。這些步距在設定的 {{ui:workspace.measurement}} 中設定，含有長度的數值欄位的固定步距也在那裡設定。
 - **點擊一個角**（不拖曳）會同時開啟寬度與深度。輸入第一個，按 [[Tab]] 切到第二個，再按 [[Enter]] 套用兩者。[[Esc]] 取消。
-- 當你指向、拖曳某個控制點或數字，或在數字中輸入時，右側屬性中對應的欄位會加上橘色邊框，讓你看清正在變更哪個值。如果該欄位所在的卡片已摺疊，則邊框加在卡片標題上。抓住控制點或開啟數字時，面板會捲動到該欄位，按鍵仍作用於形狀。點擊（不拖曳）頂部的控制點、一條邊或 X、Y 箭頭，會把游標放進對應欄位並選取其中的數字：這時方向鍵 [[↑]] 和 [[↓]] 改變數值，按住 [[Shift]]、[[Ctrl]] 或 [[Alt]] 則依其他步長變化，與滑鼠滾輪相同。[[Esc]] 或在檢視中點擊會把按鍵交還給形狀。
+- 當你指向、拖曳某個控制點或數字，或在數字中輸入時，右側屬性中對應的欄位會加上橘色邊框，讓你看清正在變更哪個值。如果該欄位所在的卡片已摺疊，則邊框加在卡片標題上。抓住控制點或開啟數字時，面板會捲動到該欄位，按鍵仍作用於形狀。點擊（不拖曳）頂部的控制點、一條邊或 X、Y 箭頭，會把游標放進對應欄位並選取其中的數字：這時方向鍵 [[↑]] 和 [[↓]] 改變數值，按住 [[Shift]]、[[Ctrl]] 或 [[Alt]] 則依其他步長變化，與滑鼠滾輪相同。[[Esc]] 或在檢視中點擊會把按鍵交還給形狀。物體上用於圓角、傾斜和收窄的點也以同樣的方式通向各自的輸入欄。
 
 ![選取的長方體及其把手：角與邊、上方的箭頭、頂面的紅色與綠色箭頭、彎曲箭頭以及形狀旁的數字。](shot:handles)
 
@@ -213,6 +213,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 形狀要像環或帶子一樣剛好繞一整圈？打開 {{ui:inspector.wrapFullCircle}}：layerling 會依形狀的長度決定直徑，兩端連成一個閉合的環。手動輸入的直徑會在那裡留下一道髮絲般的細縫。
 
 可以同時包覆多個形狀，例如透光浮雕畫的各個顏色層或招牌上的字母：全部選取，然後開啟 {{ui:inspector.wrapCylinder}}。它們圍繞同一軸線，每個形狀都保留顏色、位置以及與壁面的距離。復原會讓它們全部恢復平放。綁定需要先取消群組。
+
+![一起包覆的心形、星形和六邊形：它們並排立在同一個圓柱體的壁面上，各自保留顏色。](shot:wrap-together)
 
 卡片開啟時，一個透明的藍色圓柱會顯示直徑，以及形狀將站立的位置（在形狀後面）。它會跟著滑桿和開關變化。它只是視覺輔助，絕不會成為模型的一部分。
 
@@ -359,7 +361,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ![依列印方式背面朝下、正面朝上平放的相框。](shot:picture-frame)
 
 - {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}或{{ui:pictureFrame.pictures.hinge}}，用於兩張同樣尺寸的照片。並排時兩張照片共用中間一根邊條，整個相框作為一體掛在牆上。帶鉸鏈時是兩個相框，像打開的書一樣立在架子上：{{ui:inspector.separateParts}}把它們分開，這樣每個都能單獨背面朝下列印。然後在每個鉸鏈裡穿入一段 1.75 mm 線材作為銷軸，長度寫在設定下方的提示裡。鉸鏈需要一條直邊，因此橢圓形會改用共用邊條。如果帶有旋轉卡扣，分開後把每個相框和它的卡扣一起選取，再使用{{ui:editor.tool.bundle}}([[Ctrl]]+[[B]])，它們就會一起移動。
-- {{ui:pictureFrame.format}}：常見尺寸，如 13 × 18 cm 或 A4，或者選 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面壓住圖片邊緣的寬度。{{ui:pictureFrame.swap}} 可把直向圖片變成橫向，或反過來；掛孔始終在上方，因此橫向圖片的掛孔在長邊上。
+- {{ui:pictureFrame.format}}：常見尺寸，如 13 × 18 cm 或 A4，或者選 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面壓住圖片邊緣的寬度。{{ui:pictureFrame.swap}} 可把直向圖片變成橫向，或反過來；掛孔始終在上方，因此橫向圖片的掛孔在長邊上。最上方的{{ui:prop.length}}、{{ui:prop.width}}和{{ui:prop.height}}是整個相框的外部尺寸。修改它們只會拉伸做好的相框，連同邊條和掛孔一起變形；{{ui:pictureFrame.artWidth}}和{{ui:pictureFrame.artHeight}}會重新產生相框。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 決定裁口有多深。開啟 {{ui:pictureFrame.mat}} 後，照片前面會放一張卡紙；{{ui:pictureFrame.matBorder}} 是卡紙在照片四周露出的寬度，相框也隨之變大同樣的尺寸。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（搭配 {{ui:pictureFrame.cornerRadius}}）、{{ui:pictureFrame.outline.arch}} 或 {{ui:pictureFrame.outline.oval}}。
 - {{ui:pictureFrame.profile}}：{{ui:pictureFrame.profile.flat}}、{{ui:pictureFrame.profile.bevel}}、{{ui:pictureFrame.profile.rising}}、{{ui:pictureFrame.profile.cove}}、{{ui:pictureFrame.profile.bead}}、{{ui:pictureFrame.profile.ogee}}、{{ui:pictureFrame.profile.steps}}、{{ui:pictureFrame.profile.astragal}} 或 {{ui:pictureFrame.profile.channel}}。{{ui:pictureFrame.profileWidth}} 和 {{ui:pictureFrame.profileHeight}} 是框條的尺寸，{{ui:pictureFrame.relief}} 是其形狀的深度，{{ui:pictureFrame.edgeBreak}} 讓兩條可見的稜邊不再鋒利。
@@ -480,7 +482,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ![帶凸點底板上的 2 × 4 積木塊及其設定：類型、常用尺寸、以凸點數計的長與寬、以板數計的高度。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 齒輪和車輪套在你自己的十字軸上轉動,軸穿過它們的十字孔;齒輪每顆凸點大小有 8 個齒,所以兩個齒輪的軸距等於它們大小之和的一半時,就能互相嚙合:兩個 3 顆凸點的齒輪,軸距為 3 顆凸點。齒輪和車輪平放列印。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 齒輪和車輪套在你自己的十字軸上轉動,軸穿過它們的十字孔;齒輪每顆凸點大小有 8 個齒,所以兩個齒輪的軸距等於它們大小之和的一半時,就能互相嚙合:兩個 3 顆凸點的齒輪,軸距為 3 顆凸點。齒輪和車輪平放列印。在齒輪上,{{ui:prop.boreRotation}} 可以以度為單位旋轉十字孔而不移動齒的位置,旁邊的按鈕可一鍵設定半齒偏移。
 
 {{ui:brick.type.axleHole}}：在四個凸點交會處，軸可以垂直穿過薄板。{{ui:brick.type.gutter}}沒有凸點，而是有一道縱向的槽；{{ui:brick.type.steps}}向後逐排升高。
 適用於你已有的積木的凸點。
@@ -489,13 +491,15 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.commonSize}} 立即選擇常用尺寸。{{ui:brick.length}} 和 {{ui:brick.width}} 數凸點，{{ui:brick.plates}} 數薄板：1 是薄板，3 是磚。下面一行給出以 mm 為單位的尺寸，斜坡還給出其角度。
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} 得到平滑板，{{ui:brick.studs.center}} 得到錯位板。{{ui:brick.hollow}} 產生抓住下方凸點的圓管；關閉後底面是實心的，和底板一樣。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 縮小一半。
-- {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。
+- {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 
 外框跟隨設定。拖曳外框或輸入尺寸會取最接近的整顆凸點和整層薄板，因此零件永遠不會被拉伸，依然適配其他積木。列印時凸點朝上，無需支撐。
 
 ## 箭頭
 
 {{ui:shape.arrow}}是一個扁平的箭頭，用來指示方向，例如旋鈕往哪邊轉。把它放在面上，像其他形狀一樣做成凸起或凹陷即可。
+
+![一個直線箭頭和一個弧形箭頭。弧形箭頭為選取狀態，右側是它的設定。](shot:arrow-shape)
 
 - 直線箭頭沿長度方向指示，{{ui:prop.arrowHeadWidth}}是它的寬度。弧形箭頭沿圓周順時針走向：{{ui:prop.diameter}}是箭頭尖端部分的外緣，{{ui:prop.arrowAngle}}決定它繞多遠。
 - {{ui:prop.arrowShaft}}和{{ui:prop.arrowHead}}決定外形，{{ui:prop.arrowDouble}}增加第二個箭頭，{{ui:prop.arrowReverse}}反轉弧形箭頭的方向。

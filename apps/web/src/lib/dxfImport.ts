@@ -85,10 +85,14 @@ const MAX_DXF_JOIN_CHECKS = 4_000_000;
  */
 const MAX_DXF_SPLINE_STEPS = 16_000_000;
 
+/** The US survey foot in mm: 1200/3937 m, a hair longer than the foot of 304.8 mm. */
+const US_SURVEY_FOOT = 1_200_000 / 3937;
 /** $INSUNITS: millimetres per unit and the unit's name. 0 is "unitless". */
 const UNITS: Record<number, [number, string]> = {
   1: [25.4, "in"], 2: [304.8, "ft"], 3: [1609344, "mi"], 4: [1, "mm"], 5: [10, "cm"], 6: [1000, "m"], 7: [1e6, "km"],
   8: [25.4e-6, "µin"], 9: [0.0254, "mil"], 10: [914.4, "yd"], 13: [0.001, "µm"], 14: [100, "dm"],
+  15: [10_000, "dam"], 16: [100_000, "hm"],
+  21: [US_SURVEY_FOOT, "US survey ft"], 22: [US_SURVEY_FOOT / 12, "US survey in"], 23: [US_SURVEY_FOOT * 3, "US survey yd"], 24: [US_SURVEY_FOOT * 5280, "US survey mi"],
 };
 
 type Pair = readonly [number, string];
@@ -435,6 +439,7 @@ function collect(
   out: Collected,
   depth: number,
   activeBlocks: ReadonlySet<string> = new Set(),
+  insertLayer = "0",
 ) {
   const skip = (type: string) => {
     out.skipped[type] = (out.skipped[type] ?? 0) + 1;
@@ -444,7 +449,10 @@ function collect(
     // Paper space (a sheet with its frame), invisible entities (60 = 1), and layers that are off or frozen are not the part.
     if (num(first(entity, 67)) === 1) continue;
     if (Math.round(num(first(entity, 60))) === 1) continue;
-    if (drawing.layersOff.has((first(entity, 8) ?? "0").toUpperCase())) continue;
+    // What a block holds on layer 0 lies on the layer the block is inserted on: layer 0 switched off does not hide it.
+    const ownLayer = (first(entity, 8) ?? "0").toUpperCase();
+    const layer = ownLayer === "0" ? insertLayer : ownLayer;
+    if (drawing.layersOff.has(layer)) continue;
     if (!OUTLINE_TYPES.has(entity.type)) {
       skip(entity.type);
       continue;
@@ -553,7 +561,7 @@ function collect(
             // Array spacing runs along the turned axes; the block's base point lands on the insertion point.
             const offset = { x: column * columnSpacing, y: row * rowSpacing };
             const local: Matrix = [cos * sx, sin * sx, -sin * sy, cos * sy, at.x + cos * offset.x - sin * offset.y, at.y + sin * offset.x + cos * offset.y];
-            collect(drawing, block.entities, multiply(place, multiply(local, toBase)), out, depth + 1, nextActive);
+            collect(drawing, block.entities, multiply(place, multiply(local, toBase)), out, depth + 1, nextActive, layer);
           }
         }
         break;
@@ -580,8 +588,13 @@ function joinRuns(runs: Piece[][], tolerance: number) {
   const seen = new Set<string>();
   const key = (piece: Piece) => {
     const round = (p: DxfImportPoint) => `${Math.round(p.x / tolerance)},${Math.round(p.y / tolerance)}`;
-    const ends = [round(piece.start), round(piece.end)].sort();
-    return `${piece.c1 ? "c" : "l"}:${ends.join("|")}:${piece.c1 ? [round(piece.c1), round(piece.c2!)].sort().join("|") : ""}`;
+    if (!piece.c1 || !piece.c2) return `l:${[round(piece.start), round(piece.end)].sort().join("|")}`;
+    // Read from either end, but each handle stays with its own end: two curves between the same points with their
+    // handles swapped are the two sides of a leaf, not one curve drawn twice.
+    const points = [piece.start, piece.c1, piece.c2, piece.end].map(round);
+    const there = points.join("|");
+    const back = points.reverse().join("|");
+    return `c:${there < back ? there : back}`;
   };
   const unique = pool.filter((run) => {
     if (run.length !== 1) return true;
@@ -867,6 +880,41 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
   };
 }
 
+/** Steps a curve is read in to tell what lies in what. */
+const NESTING_STEPS = 8;
+/** How far finer steps may lie off a curve, in mm, where eight leave it open which outline lies in which. */
+const NESTING_SAGITTA = 0.01;
+/** How many pairs of a corner and a side the finer look may cost in a drawing; what costs more is answered in eight steps. */
+const NESTING_BUDGET = 1_000_000;
+
+/** How far a curve read in one step lies off it at most, in mm; read in n steps, the n-th part of the n-th part of it. */
+function curveSagitta({ start, c1, c2, end }: Piece) {
+  if (!c1 || !c2) return 0;
+  return 0.75 * Math.max(Math.hypot(start.x - 2 * c1.x + c2.x, start.y - 2 * c1.y + c2.y), Math.hypot(c1.x - 2 * c2.x + end.x, c1.y - 2 * c2.y + end.y));
+}
+
+/**
+ * Whether a side of the one outline goes through a side of the other, by more than the touching tolerance (1e-5). A bar
+ * laid across a narrow slot in a disc's rim has all its corners in the disc and still reaches out of it.
+ */
+function outlinesCross(one: readonly PlanePoint[], other: readonly PlanePoint[]) {
+  /** On which side of a line from a to b a point lies, 0 when it touches it. */
+  const sideOf = (a: PlanePoint, b: PlanePoint, point: PlanePoint) => {
+    const area = (b.x - a.x) * (point.z - a.z) - (b.z - a.z) * (point.x - a.x);
+    return Math.abs(area) > 1e-5 * Math.hypot(b.x - a.x, b.z - a.z) ? Math.sign(area) : 0;
+  };
+  return one.some((a, index) => {
+    const b = one[(index + 1) % one.length];
+    const [minX, maxX, minZ, maxZ] = [Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.z, b.z), Math.max(a.z, b.z)];
+    for (let next = 0, last = other.length - 1; next < other.length; last = next, next += 1) {
+      const [c, d] = [other[last], other[next]];
+      if ((c.x < minX && d.x < minX) || (c.x > maxX && d.x > maxX) || (c.z < minZ && d.z < minZ) || (c.z > maxZ && d.z > maxZ)) continue;
+      if (sideOf(a, b, c) * sideOf(a, b, d) < 0 && sideOf(c, d, a) * sideOf(c, d, b) < 0) return true;
+    }
+    return false;
+  });
+}
+
 /**
  * The outlines as solids and loose holes. An outline inside an odd number of others is a hole of the nearest
  * solid round it, as the sketch builds it. Such a hole goes beside its solid as a hole of its own, a cylinder
@@ -879,10 +927,28 @@ function dxfParts(
   curvePoint: (piece: Piece, t: number) => DxfImportPoint,
   place: (point: DxfImportPoint) => PlanePoint,
 ): DxfImportParts {
-  const polygons = rings.map((ring) => ring.flatMap((piece) => {
-    const steps = piece.c1 ? 8 : 1;
+  const polygonOf = (ring: readonly Piece[], stepsOf: (piece: Piece) => number) => ring.flatMap((piece) => {
+    const steps = stepsOf(piece);
     return Array.from({ length: steps }, (_, step) => place(curvePoint(piece, step / steps)));
-  }));
+  });
+  const polygons = rings.map((ring) => polygonOf(ring, (piece) => (piece.c1 ? NESTING_STEPS : 1)));
+  // Eight steps cut a circle of 400 mm by almost a millimetre: a hole that leaves a thinner rim than that had corners
+  // outside it and counted as a body of its own. Where the corners outside lie that near, the two are read finer.
+  const reaches = rings.map((ring) => ring.reduce((most, piece) => Math.max(most, curveSagitta(piece)), 0) / NESTING_STEPS ** 2);
+  const fineSteps = (piece: Piece) => Math.min(128, Math.max(NESTING_STEPS, Math.ceil(Math.sqrt(curveSagitta(piece) / NESTING_SAGITTA)) || NESTING_STEPS));
+  const fineSizes = new Map<number, number>();
+  const fineSize = (index: number) => {
+    let size = fineSizes.get(index);
+    if (size === undefined) fineSizes.set(index, size = rings[index].reduce((sum, piece) => sum + fineSteps(piece), 0));
+    return size;
+  };
+  const finer = new Map<number, PlanePoint[]>();
+  const finePolygon = (index: number) => {
+    let polygon = finer.get(index);
+    // Lines in steps as well: a side of the inner one may leave the outer one between two corners that lie in it.
+    if (!polygon) finer.set(index, polygon = polygonOf(rings[index], fineSteps));
+    return polygon;
+  };
   const areas = polygons.map((polygon) => {
     let sum = 0;
     polygon.forEach((point, index) => {
@@ -904,10 +970,24 @@ function dxfParts(
     return { minX, maxX, minZ, maxZ };
   });
   const BOX_SLACK = 1e-4;
-  const boxWithin = (inner: number, outer: number) => boxes[inner].minX >= boxes[outer].minX - BOX_SLACK && boxes[inner].maxX <= boxes[outer].maxX + BOX_SLACK
-    && boxes[inner].minZ >= boxes[outer].minZ - BOX_SLACK && boxes[inner].maxZ <= boxes[outer].maxZ + BOX_SLACK;
-  const inside = (inner: number, outer: number) => inner !== outer && areas[outer] > areas[inner] && boxWithin(inner, outer) && polygonInside(polygons[inner], polygons[outer]);
-  const containers = rings.map((_, index) => rings.map((__, other) => other).filter((other) => inside(index, other)));
+  const boxWithin = (inner: number, outer: number, slack: number) => boxes[inner].minX >= boxes[outer].minX - slack && boxes[inner].maxX <= boxes[outer].maxX + slack
+    && boxes[inner].minZ >= boxes[outer].minZ - slack && boxes[inner].maxZ <= boxes[outer].maxZ + slack;
+  const containers: number[][] = rings.map(() => []);
+  const open: Array<{ inner: number; outer: number }> = [];
+  let cost = 0;
+  rings.forEach((_, inner) => rings.forEach((__, outer) => {
+    if (inner === outer || !(areas[outer] > areas[inner])) return;
+    if (boxWithin(inner, outer, BOX_SLACK) && polygonInside(polygons[inner], polygons[outer])) {
+      containers[inner].push(outer);
+    } else if (cost <= NESTING_BUDGET && reaches[outer] > NESTING_SAGITTA && boxWithin(inner, outer, reaches[outer])) {
+      cost += fineSize(inner) * fineSize(outer);
+      open.push({ inner, outer });
+    }
+  }));
+  // All of them or none, so that the answer does not hang on the order the drawing lists its curves in.
+  if (cost <= NESTING_BUDGET) {
+    for (const { inner, outer } of open) if (polygonInside(finePolygon(inner), finePolygon(outer)) && !outlinesCross(finePolygon(inner), finePolygon(outer))) containers[inner].push(outer);
+  }
   const depth = containers.map((list) => list.length);
   const hasInside = rings.map(() => false);
   containers.forEach((list) => list.forEach((outer) => { hasInside[outer] = true; }));

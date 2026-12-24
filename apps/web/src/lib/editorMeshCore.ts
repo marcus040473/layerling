@@ -21,7 +21,7 @@ import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
-import { archPartIndexedBody, createArchPartGeometry } from "@/lib/archPartShape";
+import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, type ArchPartBody, type FormerArchPartJoin } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
@@ -64,6 +64,7 @@ import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, c
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
+import { createEggGeometry } from "@/lib/eggGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -303,13 +304,14 @@ export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: Def
  * placement meshForShape gives its triangles as a matrix: `points` three numbers each in its own frame as the kernel
  * made them, `corners` three per triangle. The kernel turns it itself, without the points going through 32 bits on the
  * way (where its hair-thin triangles fold over). Null for any other shape, a part the kernel has not joined yet, or
- * one with a taper, twist, slope or flare.
+ * one with a taper, twist, slope or flare. `joinedAs` places another body of the same part (archPartSteadyBodies).
  */
-export function archPartBodyAndPlacement(shape: WorkplaneShape): { points: Float32Array; corners: Uint32Array; placement: THREE.Matrix4 } | null {
+export function archPartBodyAndPlacement(shape: WorkplaneShape, joinedAs?: ArchPartBody): { points: Float32Array; corners: Uint32Array; placement: THREE.Matrix4 } | null {
   if (shape.kind !== "archPart" || shapeHasShapeDeform(shape) || shapeFlare(shape)) return null;
-  const body = archPartIndexedBody(shape);
-  if (!body) return null;
-  const [sx, sy, sz] = body.stretch;
+  const usual = archPartIndexedBody(shape);
+  if (!usual) return null;
+  const body = joinedAs ?? usual;
+  const [sx, sy, sz] = usual.stretch;
   // Standing on y = 0, as bufferGeometryToMeshData sets every shape's mesh down.
   let minY = Infinity;
   for (let i = 1; i < body.points.length; i += 3) minY = Math.min(minY, body.points[i] * sy);
@@ -591,6 +593,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "rib":
       geometry = createRibGeometry({ ...shape, width, depth, height });
+      break;
+    case "egg":
+      geometry = createEggGeometry(shape);
       break;
     case "head":
       geometry = createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth), shape.headNeckStraight);
@@ -1216,6 +1221,28 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
             : boxMesh(shape));
   rememberUnplacedMesh(shape, raw);
   return transformMesh(padCutterLocalMesh(raw, shape), shape);
+}
+
+/**
+ * The mesh meshForShape gave for a building part, or a group with one in it, while its pieces were joined in the older way
+ * `join`; null where it is the same today, for any other shape, and for a body that keeps a mesh of its own
+ * (archPartFormerTriangles).
+ */
+export function archPartFormerMesh(shape: WorkplaneShape, join: FormerArchPartJoin): MeshData | null {
+  if (shape.importedMesh) return null;
+  if (shape.groupedShapes?.length) {
+    let changed = false;
+    const content = groupedContentMesh(shape, false, (child) => {
+      const former = archPartFormerMesh(child, join);
+      if (former) changed = true;
+      return former ?? meshForShape(child);
+    });
+    return changed ? placedGroupMesh(shape, content) : null;
+  }
+  if (shape.kind !== "archPart" || shapeFlare(shape)) return null;
+  const triangles = archPartFormerTriangles(shape, join);
+  if (!triangles) return null;
+  return transformMesh(padCutterLocalMesh(bufferGeometryToMeshData(sanitizeName(shape.name), createArchPartGeometry(shape, false, triangles)), shape), shape);
 }
 
 /**

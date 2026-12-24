@@ -1,11 +1,13 @@
 import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisBoxSize, skadisFixedSize, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { brailleNaturalSize } from "@/lib/braille";
+import { brickSettings } from "@/lib/brick";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { bearingFootprint } from "@/lib/bearingGeometry";
+import { eggFootprint, eggHasHalves, eggSize, isParametricEgg } from "@/lib/eggPlan";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
@@ -42,14 +44,19 @@ export function normalizeDegrees(value: number) {
   return ((value % 360) + 360) % 360;
 }
 
+/**
+ * What a turn may miss 0° by and still count as straight: the rounding of many steps about a slanted axis adds up to a
+ * few hundredths. It was 0.5°, which swallowed every turn of a fraction of a degree, by the wheel or typed (#3012).
+ */
+const STRAIGHT_ROTATION_DEGREES = 0.05;
+
 export function cleanRotationDegrees(value: number, precision = 2) {
   if (!Number.isFinite(value)) {
     return 0;
   }
   const normalized = normalizeDegrees(value);
   const rounded = Number(normalized.toFixed(precision));
-  const zeroThreshold = precision <= 2 ? 0.5 : 0.05;
-  if (rounded < zeroThreshold || rounded >= 360 - zeroThreshold || Object.is(rounded, -0)) {
+  if (rounded < STRAIGHT_ROTATION_DEGREES || rounded > 360 - STRAIGHT_ROTATION_DEGREES || Object.is(rounded, -0)) {
     return 0;
   }
   return rounded;
@@ -281,7 +288,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -655,7 +662,7 @@ export function shellRebuildEntry(shape: WorkplaneShape) {
   // nothing to hollow again, so it keeps the bands as before.
   const stretch = hollowStretchSincePicture(shape, shellRebuildReference(shape, last));
   const stretched = Math.abs(stretch.x - stretch.z) > 1e-3;
-  if (stretched && (last.before.kind === "star" || last.before.kind === "knurl" || last.before.kind === "thread" || last.before.kind === "bearing")) return null;
+  if (stretched && (last.before.kind === "star" || last.before.kind === "knurl" || last.before.kind === "thread" || last.before.kind === "bearing" || last.before.kind === "egg")) return null;
   return last;
 }
 
@@ -811,7 +818,10 @@ export function normalizeGroupResize(value: unknown): GroupResizeMode | undefine
 }
 
 /** Bodies that are round across: their width and depth are one diameter, so they never become an oval. */
-export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile">) {
+export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile" | "eggParts" | "importedMesh" | "cadBrep" | "groupedShapes">) {
+  // An egg in halves is as wide as both side by side; its box follows from its own size (eggFootprint). One an operation
+  // turned into a body of its own keeps the box it is given.
+  if (shape.kind === "egg") return !eggHasHalves(shape) && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
   // Ring gears, worms and worm wheels are drawn involute whatever profile is stored (gearToothProfile), so they stay round too.
   // A ratchet wheel has its own saw teeth whatever is stored, and its outline follows width and depth apart.
   if (shape.kind === "gear") return shape.gearType !== "rack" && shape.gearType !== "ratchet" && (shape.gearProfile === "involute" || shape.gearProfile === "round" || shape.gearType === "internal" || shape.gearType === "worm" || shape.gearType === "wormWheel");
@@ -854,6 +864,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   }
   if (next.brickV2 !== undefined) {
     next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
+  }
+  // Of the building bricks only a gear has a cross hole to turn.
+  if (shape.kind === "brick" && next.boreRotation !== undefined) {
+    next.boreRotation = brickSettings(next).boreRotation;
   }
   if (next.platformV2 !== undefined) {
     next.platformV2 = shape.kind === "gratingPlatform" && next.platformV2 === true ? true : undefined;
@@ -921,6 +935,12 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (shape.kind === "bearing") {
     const box = bearingFootprint(next);
     Object.assign(next, box, { size: box.width });
+  }
+  // An egg (Discussion #3018): its own width and height set its box, whole or in halves.
+  if (isParametricEgg(shape)) {
+    const box = eggFootprint(next);
+    const size = eggSize(next);
+    Object.assign(next, box, { size: Math.max(box.width, box.depth), eggWidth: size.width, eggHeight: size.height });
   }
   // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.
   if (shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
@@ -1086,6 +1106,16 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.headNeck === b.headNeck &&
     a.headTop === b.headTop &&
     a.headNeckStraight === b.headNeckStraight &&
+    a.eggParts === b.eggParts &&
+    a.eggWidth === b.eggWidth &&
+    a.eggHeight === b.eggHeight &&
+    a.eggWidest === b.eggWidest &&
+    a.eggBase === b.eggBase &&
+    a.eggHole === b.eggHole &&
+    a.eggWall === b.eggWall &&
+    a.eggGap === b.eggGap &&
+    a.eggNeck === b.eggNeck &&
+    a.eggPitch === b.eggPitch &&
     a.screwBossFastener === b.screwBossFastener &&
     a.screwBossSize === b.screwBossSize &&
     a.screwBossHole === b.screwBossHole &&
@@ -1401,7 +1431,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisBoardPattern === b.skadisBoardPattern &&
     a.skadisPatternRib === b.skadisPatternRib &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
-    (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
+    (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) && a.insertFor?.rule === b.insertFor?.rule &&
     a.loftBottomOutline === b.loftBottomOutline &&
     a.loftTopOutline === b.loftTopOutline &&
     a.loftBottomWidth === b.loftBottomWidth &&

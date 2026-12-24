@@ -21,7 +21,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ライブラリにあるシェイプは次のとおりです。
 
-- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.torus}}、{{ui:shape.sector}}、{{ui:shape.arrow}}。
+- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.egg}}（中身の詰まった卵、または {{ui:prop.eggParts}} でお菓子を入れられる中空の2つの半分。ねじ、差し込み、はめ込みで閉じ、すぐ印刷できるように横に並びます。{{ui:prop.eggWidest}}、{{ui:prop.eggBase}}、{{ui:prop.eggHole}} で形をさらに調整できます）、{{ui:shape.torus}}、{{ui:shape.sector}}、{{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 四角から丸へなど、1 つの輪郭から別の輪郭へつなぐ{{ui:shape.loft}}、{{ui:shape.tube}}、あいだを曲げながら最大 12 本のまっすぐなパイプをつなぐ{{ui:shape.bentTube}}、{{ui:shape.vase}}、{{ui:vase.purposePot}}、{{ui:prop.vaseLamp}}。
 - **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やネジに掛けられます。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
@@ -49,7 +49,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 {{ui:shape.cylinder}}も同じように切り取れます。{{ui:prop.cylinderAngle}}を 360° より小さくすると、12 時の位置から時計回りに、ケーキの一切れのような形が残ります。そのとき、側面の数など一切れには効かない設定は隠れます。切り取った形も正確なソリッドのままです。
 
-{{ui:prop.boxFrame}}をオンにすると、{{ui:shape.box}}が一度でオープンフレームになり、12 本の辺に沿った棒だけが残ります。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}、{{ui:prop.boxFrameZ}}で開口の大きさを決め、開口は 3 方向すべてに貫通します。幅・長さ・高さから開口を引いた残りが棒になり、最初は 2 mm の太さです。傾斜・幅の絞り・テーパーをかけた直方体はフレームにできないため、そのときスイッチはグレーになります。フレームも正確なソリッドのままなので、フィレットや STEP に使えます。 開口を 0 にすると、その開口を使う切り抜きはなくなります。{{ui:prop.boxFrameZ}}を 0 にすると角パイプになります。 {{ui:shape.roundedBox}}もフレームにできます。角の丸みはフレームの縦の外側の辺を、上下の丸みは上面と底面のまわりの外側の辺を丸め、どの開口も少なくともその分だけ側面・上面・底面から離れます。角の点のほかに、前面の点で上の辺の丸みを決めます。ふつうの{{ui:shape.box}}は最初に引くと{{ui:shape.roundedBox}}になります。 3 つの開口すべての角、6 面すべてが同時に丸まります。{{ui:prop.boxFrameInnerLinked}}がオンのあいだは外側の角と同じに、オフにすると{{ui:prop.boxFrameInnerRadius}}で別に丸められ、各開口は最大で狭い辺の半分までです。 {{ui:prop.boxFrameInnerEach}}をオンにすると、開口ごとに上下・前後・左右の専用スライダーが出ます。
+{{ui:prop.boxFrame}}をオンにすると、{{ui:shape.box}}が一度でオープンフレームになり、12 本の辺に沿った棒だけが残ります。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}、{{ui:prop.boxFrameZ}}で開口の大きさを決め、開口は 3 方向すべてに貫通します。幅・長さ・高さから開口を引いた残りが棒になり、最初は 2 mm の太さです。傾斜・幅の絞り・テーパーをかけた直方体はフレームにできないため、そのときスイッチはグレーになります。フレームも正確なソリッドのままなので、フィレットや STEP に使えます。 開口を 0 にすると、その開口を使う切り抜きはなくなります。{{ui:prop.boxFrameZ}}を 0 にすると角パイプになります。 {{ui:shape.roundedBox}}もフレームにできます。角の丸みはフレームの縦の外側の辺を、上下の丸みは上面と底面のまわりの外側の辺を丸め、どの開口も少なくともその分だけ側面・上面・底面から離れます。角の点のほかに、前面の点で上の辺の丸みを決めます。ふつうの{{ui:shape.box}}は最初に引くと{{ui:shape.roundedBox}}になります。ふつうの{{ui:shape.box}}のプロパティでは、{{ui:prop.cornerFillet}}と{{ui:prop.topBottomFillet}}で、2 つの点と同じことを数値で行えます。 3 つの開口すべての角、6 面すべてが同時に丸まります。{{ui:prop.boxFrameInnerLinked}}がオンのあいだは外側の角と同じに、オフにすると{{ui:prop.boxFrameInnerRadius}}で別に丸められ、各開口は最大で狭い辺の半分までです。 {{ui:prop.boxFrameInnerEach}}をオンにすると、開口ごとに上下・前後・左右の専用スライダーが出ます。
 
 {{ui:shape.polygon}}には、{{ui:shape.roundedBox}}と同じように、{{ui:prop.sides}}の下に{{ui:prop.cornerFillet}}スライダーがあり、モデル上にもドラッグできる点があります。辺がいくつあっても、1 つの半径ですべての角が丸くなります。大きさはミリメートルで決まるので、縦や横に引き伸ばした多角形でも角は丸いままです。いちばん大きい値はとなりの丸めどうしが出会うところまでで、0 にするとふつうの多角形になります。
 
@@ -148,7 +148,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - シェイプの横にある**数字**はサイズを表しています。クリックすると入力らんが開き、好きな数字を打ち込めます。[[Enter]] で確定すると、ドラッグしたときと同じように数字と反対側のはしを基準にして広がります。[[Alt]]+[[Enter]] で確定すると真ん中を中心に広がるので、ほかのシェイプとそろえてあった位置がずれません。プロパティの{{ui:inspector.keepProportions}}にチェックが入っているか、[[Shift]]+[[Enter]] を押すと、ほかの 2 つのサイズも同じ割合で変わります。[[Alt]] を押さないときは底の位置が動かず上に向かって高さが伸び、[[Alt]]+[[Enter]] を使うと上下方向も真ん中が動かないので、パイプを横に貫く穴のように横向きに置いたシェイプでも中心がずれません。右側にあるプロパティの入力らんは、キーを押さなくても横方向の真ん中が動かず、[[Alt]]+[[Enter]] を使うと上下方向も真ん中が動きません。直前にシェイプそのもののサイズハンドルやサイズの数字を使っていたときは、ここでもその反対側の位置が動きません。そちらでも [[Shift]]+[[Enter]] でほかの 2 つのサイズが合わせて変わります。横に寝かせた円柱、パイプ、円錐、楕円などの丸い形状の直径は、これらの欄ではキーなしで軸を中心に変わります。プレートに載っている場合は、プレート上に留まります。[[Tab]] を押すと数字を決めて次のらん（幅、奥行き、高さ）へ進み、[[Shift]]+[[Tab]] で前のらんにもどります。クリックしたプロパティのらんでは、マウスホイールでも値を変えられます。1 目盛りで 1 単位ずつ、[[Shift]] を押しながらだと 10 倍（大きさや位置のらんならスナップグリッドの 1 歩分）、[[Ctrl]] で 10 分の 1、[[Alt]] で 100 分の 1 ずつ変わります。クリックしていないらんでは、ホイールはパネルのスクロールに使われます。
 - ハンドルをつかんでいる間は、マウスホイールはズームせず、シェイプを少し大きく・小さくします。1 目盛りで 0.01 mm、[[Shift]] を押しながらだと 0.1 mm です。曲がった矢印は 1 目盛りで 0.1° 回り、ドラッグしている立体は動いている向きに 1 歩進みます。ホイールで加えた分は、離すまで残ります。この刻みは設定の {{ui:workspace.measurement}} で変えられます。長さの入力らん用の決まった刻みもそこで設定できます。
 - **角のハンドルをクリック**（ドラッグせずに）すると、幅と奥行きの両方が同時に開きます。1 つ目を打ち込んで [[Tab]] で 2 つ目に移り、[[Enter]] で両方を決めます。[[Esc]] でキャンセルします。
-- ハンドルや数字にポインターを合わせたり、ドラッグしたり、数字を打ち込んだりしているあいだは、右側のプロパティでそれに対応するらんにオレンジ色の枠がつくので、どの値を変えているかすぐわかります。そのらんがあるカードがたたまれていれば、カードのタイトルに枠がつきます。ハンドルをつかんだり数字を開いたりすると、パネルはそのらんまでスクロールしますが、キーボードの操作はシェイプ側に残ります。上のハンドルや辺のハンドル、または X や Y の矢印を（ドラッグせずに）クリックすると、対応するらんの数字が選ばれた状態になり、[[↑]] と [[↓]] の矢印キーで値を変えられます（マウスホイールと同じく、[[Shift]]・[[Ctrl]]・[[Alt]] で変わり方の大きさを変えられます）。[[Esc]] を押すかビューの中をクリックすると、キーボード操作がシェイプにもどります。
+- ハンドルや数字にポインターを合わせたり、ドラッグしたり、数字を打ち込んだりしているあいだは、右側のプロパティでそれに対応するらんにオレンジ色の枠がつくので、どの値を変えているかすぐわかります。そのらんがあるカードがたたまれていれば、カードのタイトルに枠がつきます。ハンドルをつかんだり数字を開いたりすると、パネルはそのらんまでスクロールしますが、キーボードの操作はシェイプ側に残ります。上のハンドルや辺のハンドル、または X や Y の矢印を（ドラッグせずに）クリックすると、対応するらんの数字が選ばれた状態になり、[[↑]] と [[↓]] の矢印キーで値を変えられます（マウスホイールと同じく、[[Shift]]・[[Ctrl]]・[[Alt]] で変わり方の大きさを変えられます）。[[Esc]] を押すかビューの中をクリックすると、キーボード操作がシェイプにもどります。丸み、傾斜、幅の絞りを決める立体上の点も、同じようにそれぞれの欄につながります。
 
 ![選択した直方体のハンドル：角と辺、上の矢印、天面の赤と緑の矢印、曲がった矢印、形の横の数値。](shot:handles)
 
@@ -213,6 +213,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 形状をリングや帯のようにちょうど一周させたいときは、{{ui:inspector.wrapFullCircle}} をオンにします。layerling が形状の長さから直径を決め、両端がつながって閉じたリングになります。直径を手で入力すると、そこに髪の毛ほどのすき間が残ります。
 
 複数のシェイプをまとめて巻きつけることもできます。たとえばリトフェインの色の層や看板の文字です。すべて選択して {{ui:inspector.wrapCylinder}} を開いてください。共通の軸のまわりに巻かれ、それぞれの色、位置、壁からの距離は保たれます。元に戻すと、すべて平らに戻ります。バンドルは先に解除してください。
+
+![まとめて巻きつけたハート、星、六角形：1 つの円柱の壁に並び、それぞれの色のままです。](shot:wrap-together)
 
 カードを開いている間は、透明な青い円柱が直径と、形が立つ場所（形の後ろ）を示します。スライダーとスイッチに合わせて動きます。目安として表示されるだけで、モデルの一部にはなりません。
 
@@ -359,7 +361,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ![前面を上にしてあおむけに置かれたフォトフレーム。印刷するときの向きそのままです。](shot:picture-frame)
 
 - {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}、{{ui:pictureFrame.pictures.hinge}} から選びます。2 枚は同じサイズです。横に並べると中央の枠を共有し、全体を 1 つのフレームとして壁に掛けられます。蝶番でつなぐと、開いた本のように棚に立つ 2 つのフレームになります。{{ui:inspector.separateParts}} で分離すれば、それぞれを背面を下にして別々に印刷できます。その後、各蝶番に 1.75 mm のフィラメントを差し込んで軸にします。必要な長さは設定の下の行に表示されます。蝶番にはまっすぐな辺が必要なので、楕円では中央の枠を共有する形になります。回転つめがある場合は、分けた後に各フレームをそのつめと一緒に選択して{{ui:editor.tool.bundle}}([[Ctrl]]+[[B]])を使うと、まとめて動かせます。
-- {{ui:pictureFrame.format}}：13 × 18 cm や A4 などのよく使うサイズ、または{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を入れる{{ui:pictureFrame.formatOwn}}。{{ui:pictureFrame.overlap}}は、フレームが前面で写真のふちにかぶさる幅です。{{ui:pictureFrame.swap}}で、縦向きの写真を横向きに、またはその逆にできます。壁掛けは上側のままなので、横向きの写真では長辺に付きます。
+- {{ui:pictureFrame.format}}：13 × 18 cm や A4 などのよく使うサイズ、または{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を入れる{{ui:pictureFrame.formatOwn}}。{{ui:pictureFrame.overlap}}は、フレームが前面で写真のふちにかぶさる幅です。{{ui:pictureFrame.swap}}で、縦向きの写真を横向きに、またはその逆にできます。壁掛けは上側のままなので、横向きの写真では長辺に付きます。いちばん上の{{ui:prop.length}}、{{ui:prop.width}}、{{ui:prop.height}}はフレーム全体の外寸です。変えると、できあがったフレームが枠や鍵穴ごと引き伸ばされるだけです。{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を変えると、フレームが作り直されます。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}}、{{ui:pictureFrame.backerThickness}}で欠き込みの深さが決まります。{{ui:pictureFrame.mat}}をオンにすると写真の前にマットが入ります。{{ui:pictureFrame.matBorder}}は写真のまわりに見えるマットの幅で、フレームもその分大きくなります。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（{{ui:pictureFrame.cornerRadius}}つき）、{{ui:pictureFrame.outline.arch}}、{{ui:pictureFrame.outline.oval}}。
 - {{ui:pictureFrame.profile}}：{{ui:pictureFrame.profile.flat}}、{{ui:pictureFrame.profile.bevel}}、{{ui:pictureFrame.profile.rising}}、{{ui:pictureFrame.profile.cove}}、{{ui:pictureFrame.profile.bead}}、{{ui:pictureFrame.profile.ogee}}、{{ui:pictureFrame.profile.steps}}、{{ui:pictureFrame.profile.astragal}}、{{ui:pictureFrame.profile.channel}}。{{ui:pictureFrame.profileWidth}}と{{ui:pictureFrame.profileHeight}}は枠の大きさ、{{ui:pictureFrame.relief}}は形の深さです。{{ui:pictureFrame.edgeBreak}}は見えている2本の角のとがりを取ります。
@@ -480,7 +482,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ![スタッド付きプレートの上の 2 × 4 ブロックと、その設定：タイプ、よく使うサイズ、スタッド数で数える長さと幅、プレート数で数える高さ。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 歯車と車輪は、十字穴に通した手持ちの十字軸で回ります。歯車は大きさ1ポッチあたり8歯なので、2つの歯車は、軸の間隔が両方の大きさの合計の半分のときにかみ合います。3ポッチの歯車どうしなら3ポッチです。歯車と車輪は寝かせて印刷します。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 歯車と車輪は、十字穴に通した手持ちの十字軸で回ります。歯車は大きさ1ポッチあたり8歯なので、2つの歯車は、軸の間隔が両方の大きさの合計の半分のときにかみ合います。3ポッチの歯車どうしなら3ポッチです。歯車と車輪は寝かせて印刷します。歯車では、{{ui:prop.boreRotation}} で歯の位置を変えずに十字穴を度単位で回転でき、横のボタンをクリックするだけで半歯分のオフセットを設定できます。
 
 {{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
 お持ちのブロックのスタッドに合います。
@@ -489,13 +491,15 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:brick.commonSize}} はよく使うサイズをすぐに選びます。{{ui:brick.length}} と {{ui:brick.width}} はポッチの数、{{ui:brick.plates}} はプレートの枚数を数えます。1 がプレート、3 がブロックです。その下の行にはサイズが mm で表示され、スロープでは角度も表示されます。
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} はタイル、{{ui:brick.studs.center}} はずらしプレートになります。{{ui:brick.hollow}} は下のポッチをつかむチューブを付けます。オフにすると、基礎板のように裏面が詰まります。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} はすべてを 2 倍に、{{ui:brick.scale.mini}} は半分にします。
-- {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。
+- {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 
 枠は設定に従います。枠をドラッグしたりサイズを入力したりすると、最も近い整数個のポッチとプレートに合うため、パーツは決して引き伸ばされず他のブロックにもそのままはまります。ブロックはポッチを上にして、サポートなしで印刷してください。
 
 ## 矢印
 
 {{ui:shape.arrow}}は、つまみを回す向きなどの方向を示す平らな矢印です。面に置いて、ほかの形と同じように浮き出しや彫り込みにできます。
+
+![まっすぐな矢印と曲がった矢印。曲がった矢印が選択され、その設定が右側に表示されています。](shot:arrow-shape)
 
 - 直線の矢印は長さの方向を指し、{{ui:prop.arrowHeadWidth}}が幅になります。曲線の矢印は円に沿って時計回りに進みます。{{ui:prop.diameter}}は矢先の外縁、{{ui:prop.arrowAngle}}はどこまで回るかです。
 - {{ui:prop.arrowShaft}}と{{ui:prop.arrowHead}}で形を決め、{{ui:prop.arrowDouble}}で矢先を両端に付け、{{ui:prop.arrowReverse}}で曲線の矢印の向きを逆にします。

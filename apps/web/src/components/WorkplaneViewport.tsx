@@ -38,6 +38,7 @@ import { ProtractorIcon } from "@/components/ProtractorIcon";
 import { GridEyeIcon } from "@/components/GridEyeIcon";
 import { ToolbarNoteIcon } from "@/components/toolbarIcons";
 import { CAMERA_BAR_PANEL, CameraBarHandle, useCameraBarPeek } from "@/components/workplane/CameraBarHandle";
+import { MovableSectionPanel } from "@/components/workplane/MovableSectionPanel";
 import { DetailLevelControl } from "@/components/workplane/DetailLevelControl";
 import { detailShows, setDetail, type DetailFlags, type EditorDetail } from "@/lib/detailLevel";
 import { useDetailLevel, useDetailPeekKey } from "@/lib/useDetailLevel";
@@ -54,7 +55,7 @@ import type { NameTagStack } from "@/lib/nameTag";
 import { lazyPanel } from "@/lib/lazyPanel";
 import { SecondViewWindowFailed } from "@/components/workplane/SecondViewWindowFailed";
 import { appThemePalette, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { splitShownDistance, type ModelSplitPlane } from "@/lib/modelSplit";
 import { useLanguage } from "@/lib/useLanguage";
@@ -80,12 +81,13 @@ import { onCustomFontsChanged } from "@/lib/textFonts";
 import { EDITOR_VIEW_PREFERENCE_EVENT, MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, readMoveDimensionsEnabled, readOriginDimensionsEnabled, readStartInPerspective, START_IN_PERSPECTIVE_STORAGE_KEY, writeEditorViewPreference } from "@/lib/editorViewPreferences";
 import { readSavedViews, readStartView, SAVED_VIEW_KEYS, savedViewForKey, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import { readCornerRulers, writeCornerRulers } from "@/lib/cornerRulerStore";
+import { DESIGN_SIDES_EVENT } from "@/lib/serverDesignParts";
 import { highestTapeIdNumber, readTape, readTapeElements, readTapeWholeEdges, savedTape, writeTape, writeTapeElements, writeTapeWholeEdges } from "@/lib/tapeStore";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -95,7 +97,7 @@ import { computeCornerRulerRelativeCoordinates, cornerRulerArmLength, cornerRule
 import { createMoveDimensionOverlay, type MoveDimensionAxis, type MoveDimensionOverlayData, typedMoveDelta } from "@/lib/moveDimensionLines";
 import { computeOriginAxisDistance, createOriginDimensionOverlay, type OriginDimensionOverlayData } from "@/lib/originDimensionLines";
 import { EDGE_ON_WORKPLANE_SINE, edgeOnWorkplanePoint, horizontalPlacementWorkplane, placementPatchForNewShape, placementWorkplaneCoordinates, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePoint, snapPlacementWorkplaneOrigin, type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { useMiddleClick } from "@/lib/middleClick";
 import { printerPresetById } from "@/lib/printBed";
 import { clampToPlates, isPointOnAnyPlate, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ, type PlateWorkspace } from "@/lib/buildPlates";
@@ -121,6 +123,7 @@ import { createNavlibCameraModel } from "@/lib/navlibCamera";
 import { isNavlibViewCommand, navlibCommandFace } from "@/lib/navlibCommands";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, WORKSPACE_DEFAULT_STORAGE_KEY, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
+import { brickFitChanges, brickFitMessage, saveBrickFitForNewDesigns, withBrickFit } from "@/lib/brickFit";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
 import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
@@ -146,7 +149,7 @@ import { boxSnapSpots, measurementMiddle, nearestReferenceOnScreen, pivotReferen
 import { type PivotPoint } from "@/lib/rotationPivot";
 import { pivotSnapCentre } from "@/lib/pivotSnap";
 import { overhangDownwardLimit } from "@/lib/overhangLimits";
-import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees, typedTurnBase, typedTurnChange } from "@/lib/geometryRotation";
+import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees, turnReadout, typedTurnBase, typedTurnChange } from "@/lib/geometryRotation";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { type CadFacePick } from "@/lib/cadFacePick";
 import { disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
@@ -164,7 +167,7 @@ import { orbitViewBy, panViewBy } from "@/lib/viewArrowKeys";
 import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboard";
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
-import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
@@ -324,6 +327,10 @@ type WorkplaneViewportProps = {
   onInteractionActiveChange?: (active: boolean) => void;
   /** Esc during a drag: the editor puts the shapes back as they were when the drag began (#440). */
   onCancelInteraction?: () => void;
+  /** The selected shape as the design has it, where `shapes` shows it at a step in between: the panel works on this one. */
+  shapeInDesign?: WorkplaneShape;
+  /** A press in the view had a field or slider beside it hand its value on: a vase built from it is finished first. */
+  onFieldLeft?: () => void;
   onEditSketch?: () => void;
   onOpenGroup?: (id: string) => void;
   /** A double click on empty space centred the view at this spot on the plate level (#2849). */
@@ -658,7 +665,7 @@ function readProportionLock() {
  * of that, the bottom of the shape staying where it is.
  */
 /** What a size typed in the properties does to a body: with the proportions kept or not, and from which side it grows. */
-function patchFromInspector(
+export function patchFromInspector(
   shape: WorkplaneShape,
   patch: Partial<WorkplaneShape>,
   options: ShapeInspectorUpdateOptions | undefined,
@@ -852,6 +859,7 @@ const EMPTY_NOTES: WorkplaneNote[] = [];
 type NoteDragState = {
   noteId: string;
   pointerId: number;
+  heldBy: Element | null;
   moved: boolean;
 };
 
@@ -865,6 +873,7 @@ export type ViewportToolMemory = {
 type TapePointDragState = {
   pointId: string;
   pointerId: number;
+  heldBy: Element | null;
   /** Where the dragged end stood when the drag began: an axis lock runs through it. */
   origin: { x: number; y: number; z: number };
 };
@@ -1277,7 +1286,7 @@ export function sectionMeasureDeltas(
         ? [["X", result.deltaX], ["Y", result.deltaDepth]]
         : [["X", result.deltaX], ["Z", result.deltaHeight]];
   }
-  return parts.map(([name, value]) => `Δ${name} ${formatLengthMm(Math.abs(value), accuracy, workspace)}`).join(" · ");
+  return parts.map(([name, value]) => `Δ${name} ${shownNumber(formatLengthMm(Math.abs(value), accuracy, workspace))}`).join(" · ");
 }
 
 function SectionMeasureOverlay({ overlay }: { overlay: SectionMeasureOverlayState }) {
@@ -1308,7 +1317,7 @@ function SectionMeasureOverlay({ overlay }: { overlay: SectionMeasureOverlayStat
             : <circle className={`section-measure-hover ${overlay.hover.kind}`} cx={overlay.hover.x} cy={overlay.hover.y} r="5" />
         ) : null}
       </svg>
-      {overlay.label ? <span className="tape-label section-measure-label" style={{ left: overlay.label.x, top: overlay.label.y }}>{overlay.label.text}</span> : null}
+      {overlay.label ? <span className="tape-label section-measure-label" style={{ left: overlay.label.x, top: overlay.label.y }}>{shownNumber(overlay.label.text)}</span> : null}
     </div>
   );
 }
@@ -1378,11 +1387,30 @@ const WORLD_Z_AXIS = new THREE.Vector3(0, 0, 1);
 /** How close (in screen pixels) an edge has to come before it snaps to another shape. */
 const OBJECT_SNAP_PIXELS = 8;
 
-/** The shape's footprint on the base plane, as the axis-parallel box Ausrichten also uses. */
-function worldSnapBox(shape: WorkplaneShape): SnapBox {
+/** The footprint on the base plane of the box round a shape, turned with it: enough for how far a drag may go. */
+function worldBoxFootprint(shape: WorkplaneShape) {
   const { min, max } = projectShapeExtent(shape, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
   return { minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z };
 }
+
+/**
+ * What a shape snaps by along `xAxis` and `zAxis`: its sides where it really ends, as Align and the corner ruler measure
+ * them - by the box round it, a post of 20 mm turned 45 degrees about its own axis stopped 4 mm beside its neighbour -
+ * and as its middle the box's, so that a turned star or slice still snaps by its axis.
+ */
+export function shapeSnapBox(shape: WorkplaneShape, xAxis = WORLD_X_AXIS, up = WORLD_Y_AXIS, zAxis = WORLD_Z_AXIS, origin = new THREE.Vector3()): FrameBox {
+  const { min, max } = measuredShapesExtent([shape], xAxis, up, zAxis, origin);
+  const box = projectShapeExtent(shape, xAxis, up, zAxis, origin);
+  const [midX, midZ] = [(box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2];
+  return {
+    minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z, minUp: min.y, maxUp: max.y,
+    ...(Math.abs(midX - (min.x + max.x) / 2) > 1e-3 ? { midX } : {}),
+    ...(Math.abs(midZ - (min.z + max.z) / 2) > 1e-3 ? { midZ } : {}),
+  };
+}
+
+/** shapeSnapBox on the base plane, for lists. */
+const worldSnapBox = (shape: WorkplaneShape): SnapBox => shapeSnapBox(shape);
 
 /**
  * The plane a body is dragged on: the workplane, lifted along its normal to the
@@ -1428,10 +1456,10 @@ function shapeDragFrameAtGrab(
 
 /**
  * The pink guides of a drag along a shape's own axes, measured in its frame: the dragged selection's box, and as
- * targets the shapes turned alike (their boxes along these axes are exact) and the reference points. Shapes turned
+ * targets the shapes turned alike and the reference points. Shapes turned
  * otherwise and the walls are left out. Null when there is nothing to line up with.
  */
-function shapeFrameSnap(
+export function shapeFrameSnap(
   frame: PlacementWorkplane,
   axisShape: WorkplaneShape,
   shapes: readonly WorkplaneShape[],
@@ -1442,13 +1470,10 @@ function shapeFrameSnap(
   const up = new THREE.Vector3(frame.normal.x, frame.normal.y, frame.normal.z);
   const zAxis = new THREE.Vector3(frame.zAxis.x, frame.zAxis.y, frame.zAxis.z);
   const origin = new THREE.Vector3(frame.origin.x, frame.origin.y, frame.origin.z);
-  const boxOf = (entry: WorkplaneShape): FrameBox => {
-    const { min, max } = projectShapeExtent(entry, xAxis, up, zAxis, origin);
-    return { minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z, minUp: min.y, maxUp: max.y };
-  };
+  const boxOf = (entry: WorkplaneShape) => shapeSnapBox(entry, xAxis, up, zAxis, origin);
   const movingBoxes = shapes.filter((entry) => dragged.has(entry.id)).map(boxOf);
   if (movingBoxes.length === 0) return null;
-  const moving = movingBoxes.reduce((all, box) => ({
+  const moving = movingBoxes.reduce((all, box): FrameBox => ({
     minX: Math.min(all.minX, box.minX),
     maxX: Math.max(all.maxX, box.maxX),
     minZ: Math.min(all.minZ, box.minZ),
@@ -1536,7 +1561,7 @@ function guideLineSnapBoxes(lines: readonly GuideLineSegment[]): SnapBox[] {
  * while the notes show, and the middle of the workplane, so a part can be put in its centre along X, Y or both (Discussion #1266).
  * On the plain plate that is the middle of every build plate, not only the first (Antigravity, round 27).
  */
-function moveSnapTargets(
+export function moveSnapTargets(
   shapes: WorkplaneShape[],
   moved: Set<string>,
   points: Array<{ x: number; z: number }>,
@@ -1552,7 +1577,7 @@ function moveSnapTargets(
   ];
 }
 
-function unionSnapBox(boxes: SnapBox[]): SnapBox | null {
+export function unionSnapBox(boxes: SnapBox[]): SnapBox | null {
   if (boxes.length === 0) return null;
   return boxes.reduce((all, box) => ({
     minX: Math.min(all.minX, box.minX),
@@ -1650,24 +1675,34 @@ function objectSnapThreshold(state: ThreeState, at: THREE.Vector3) {
 
 const OBJECT_SNAP_GUIDE_OVERHANG = 6;
 
-/** A body's height range and footprint in the world, for the lift arrow's snap. */
+/** A body's height range and footprint in the world, by the box round it, as the height handle resizes it. */
 function worldHeightBox(shape: WorkplaneShape): HeightSnapBox {
   const { min, max } = projectShapeExtent(shape, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
+  return { minY: min.y, maxY: max.y, minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z };
+}
+
+/** The same by the body itself, for the lift arrow, whose height is the body's own (liftGeometryForFrame). */
+export function measuredHeightBox(shape: WorkplaneShape): HeightSnapBox {
+  const { min, max } = measuredShapesExtent([shape], WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
   return { minY: min.y, maxY: max.y, minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z };
 }
 
 /**
  * The heights the lift arrow snaps to (forum, Kanal-Nautiker): the bottom, middle and top of the other visible bodies
  * against those of the lifted selection, as the arrows on the plate snap to edges and middles. Null with no body to snap to.
+ * The others count where they really end. The moved ones too, but for a single body at the height handle, which resizes the
+ * box round it (`boxOf` left out).
  */
-function liftHeightSnapFor(
+export function liftHeightSnapFor(
   shapes: WorkplaneShape[],
   ids: readonly string[],
   movingShapes?: readonly WorkplaneShape[],
+  boxOf?: (shape: WorkplaneShape) => HeightSnapBox,
 ): { moving: HeightSnapBox; targets: HeightSnapBox[] } | null {
   const moved = new Set(ids);
-  const boxes = (movingShapes ?? shapes.filter((entry) => moved.has(entry.id))).map(worldHeightBox);
-  const targets = shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(worldHeightBox);
+  const lifted = movingShapes ?? shapes.filter((entry) => moved.has(entry.id));
+  const boxes = lifted.map(boxOf ?? (lifted.length === 1 ? worldHeightBox : measuredHeightBox));
+  const targets = shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(measuredHeightBox);
   if (boxes.length === 0 || targets.length === 0) return null;
   const moving = boxes.reduce((all, box) => ({
     minY: Math.min(all.minY, box.minY), maxY: Math.max(all.maxY, box.maxY),
@@ -2006,19 +2041,13 @@ function shapeBoxCornersWorld(shape: WorkplaneShape): THREE.Vector3[] {
  * auf die Drehung der Form selbst aus, weil der Abstand zum Nullpunkt am
  * Raster gemessen wird, nicht an der Neigung des Objekts.
  */
-function originFrameForShapes(shapes: WorkplaneShape[], workplane: PlacementWorkplane, accuracy: MeasurementAccuracy): OriginDimensionFrame {
+export function originFrameForShapes(shapes: WorkplaneShape[], workplane: PlacementWorkplane, accuracy: MeasurementAccuracy): OriginDimensionFrame {
   const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
   const xAxis = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z).normalize();
   const yAxis = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z).normalize();
   const zAxis = new THREE.Vector3(workplane.zAxis.x, workplane.zAxis.y, workplane.zAxis.z).normalize();
   // Several shapes measure as one: the box around all of them.
-  const min = new THREE.Vector3(Infinity, Infinity, Infinity);
-  const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-  shapes.forEach((shape) => {
-    const extent = projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-    min.min(extent.min);
-    max.max(extent.max);
-  });
+  const { min, max } = measuredShapesExtent(shapes, xAxis, yAxis, zAxis, origin);
   const eps = 0.5 * 10 ** -accuracy;
   const distanceX = computeOriginAxisDistance((min.x + max.x) / 2, (max.x - min.x) / 2, eps);
   const distanceZ = computeOriginAxisDistance((min.z + max.z) / 2, (max.z - min.z) / 2, eps);
@@ -2390,6 +2419,8 @@ function resizeSelectionToSizes(
 const TAPE_PANEL: MovablePanelOptions = {
   floatingStyle: { animation: "none" },
   area: (panel) => panel.closest<HTMLElement>(".workplane-stage"),
+  // It hangs in the view bar, whose buttons stand in two columns once the view gets lower.
+  watchSize: true,
 };
 
 function MovableTapePanel({ children }: { children: ReactNode }) {
@@ -2449,41 +2480,6 @@ function MovableProtractorPanel({ children }: { children: ReactNode }) {
 /** What the protractor asks for next, said when it opens and when its kind changes. */
 function protractorHint(kind: ProtractorKind) {
   return t(kind === "faces" ? "status.protractorFaces" : kind === "axes" ? "status.protractorAxes" : "status.protractorPoints");
-}
-
-/**
- * Das Schnittfenster haengt an seinem Knopf in der Kameraleiste und laesst
- * sich an seiner Titelleiste frei ueber die Arbeitsflaeche ziehen, wie
- * Objektliste und Einstellungen. Ein Doppelklick auf die Titelleiste oder das
- * Ablegen am Knopf bringt es zurueck. Eigene Komponente, weil das Fenster nur
- * offen da ist - so liest es den gemerkten Platz bei jedem Oeffnen.
- */
-const SECTION_PANEL: MovablePanelOptions = {
-  floatingStyle: { bottom: "auto", animation: "none" },
-  area: (panel) => panel.closest<HTMLElement>(".workplane-stage"),
-};
-
-function MovableSectionPanel({ children }: { children: (handleProps: ReturnType<typeof useMovablePanel>["handleProps"]) => ReactNode }) {
-  const movable = useMovablePanel<HTMLDivElement>("layerling.editor.sectionPanelPosition", SECTION_PANEL);
-  const { currentPosition, moveTo, moved } = movable;
-  // The panel grows upwards from its button; with the bar moved up its title bar, and the close button with it,
-  // would lie above the work area. Then it opens lower down, for this time only (#1101).
-  useLayoutEffect(() => {
-    if (moved) return;
-    const at = currentPosition();
-    if (at && at.top < 0) moveTo({ left: at.left, top: 8 });
-  }, [currentPosition, moveTo, moved]);
-  return (
-    <div
-      id="section-tool-popover"
-      ref={movable.panelRef}
-      className={`section-tool-popover ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
-      style={movable.style}
-      aria-label={t("camera.sectionView")}
-    >
-      {children(movable.handleProps)}
-    </div>
-  );
 }
 
 /** How wide a brush line is in the view, in pixels, where it lies at `point`: its width there in mm, as many pixels as the view shows it. */
@@ -2583,6 +2579,8 @@ export function WorkplaneViewport({
   onToggleWorkplaneTool,
   onInteractionActiveChange,
   onCancelInteraction,
+  onFieldLeft,
+  shapeInDesign,
   onEditSketch,
   onOpenGroup,
   onViewCentredAt,
@@ -2786,7 +2784,7 @@ export function WorkplaneViewport({
     const shape = shapes.find((candidate) => candidate.id === selectedIds[0]);
     if (!shape) return null;
     // Right-handed like the position (#182): the turn about Y is minus the inside turn about z.
-    const angles = [shape.rotationX ?? 0, displayYTurn(shape.rotationZ ?? 0), shape.rotation ?? 0].map((angle) => Number(signedDegrees(angle).toFixed(1)));
+    const angles = [shape.rotationX ?? 0, displayYTurn(shape.rotationZ ?? 0), shape.rotation ?? 0].map((angle) => Number(signedDegrees(angle).toFixed(2)));
     if (angles.every((angle) => angle === 0)) return null;
     return ["X", "Y", "Z"].map((axis, index) => `${axis} ${angles[index]}°`).join(" · ");
   }, [selectedIds, shapes, workspace.showRotationAngles]);
@@ -2952,7 +2950,7 @@ export function WorkplaneViewport({
   /** The turntable: when it turned last, or null when it stands. */
   const turntableRef = useRef<{ at: number; held: boolean } | null>(null);
   /** The view as the presentation found it, given back when it ends (#2974). */
-  const presentationViewRef = useRef<{ halfHeight: number | null; position: THREE.Vector3; up: THREE.Vector3; target: THREE.Vector3; zoom: number; reach: THREE.Box3 | null } | null>(null);
+  const presentationViewRef = useRef<PresentationCameraSnapshot | null>(null);
   sectionMeasureModeRef.current = sectionMeasureMode;
   const sectionMeasureRef = useRef<SectionMeasureModel>(EMPTY_SECTION_MEASURE);
   const sectionMeasureLastPressRef = useRef<{ x: number; y: number; at: number } | null>(null);
@@ -3650,13 +3648,13 @@ export function WorkplaneViewport({
   const cornerRulerModelRef = useRef<CornerRulerInstance[]>(storedCornerRulers.current);
   const cornerRulerOverlayRef = useRef<CornerRulerOverlayState | null>(null);
   const cornerRulerIdRef = useRef(toolMemory?.current.cornerRulerId ?? storedCornerRulers.current.length);
-  const cornerRulerDragRef = useRef<{ id: string; pointerId: number; moved: boolean } | null>(null);
-  const cornerRulerArmDragRef = useRef<{ id: string; arm: CornerRulerAxis; pointerId: number } | null>(null);
+  const cornerRulerDragRef = useRef<{ id: string; pointerId: number; heldBy: Element | null; moved: boolean } | null>(null);
+  const cornerRulerArmDragRef = useRef<{ id: string; arm: CornerRulerAxis; pointerId: number; heldBy: Element | null } | null>(null);
   const protractorOpenRef = useRef(false);
   const protractorModelRef = useRef<ProtractorModel>(EMPTY_PROTRACTOR);
   const protractorOverlayRef = useRef<ProtractorOverlayState | null>(null);
   const protractorIdRef = useRef(0);
-  const rulerDuplicateDragRef = useRef<{ pointerId: number; rulerId: string; shapeId: string; baseAlong: number; planeY: number; sourceX: number; sourceZ: number } | null>(null);
+  const rulerDuplicateDragRef = useRef<{ pointerId: number; heldBy: Element | null; rulerId: string; shapeId: string; baseAlong: number; planeY: number; sourceX: number; sourceZ: number } | null>(null);
   const alignModeRef = useRef(alignMode);
   const multiSelectRef = useRef(multiSelect);
   multiSelectRef.current = multiSelect;
@@ -4737,15 +4735,7 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return;
     if (presentationMode) {
-      presentationViewRef.current = {
-        // Half the flat view's height; null for the normal view.
-        halfHeight: state.camera instanceof THREE.OrthographicCamera ? (state.camera.top - state.camera.bottom) / 2 : null,
-        position: state.camera.position.clone(),
-        up: state.camera.up.clone(),
-        target: state.controls.target.clone(),
-        zoom: state.camera.zoom,
-        reach: state.focusReach?.clone() ?? null,
-      };
+      presentationViewRef.current = presentationCameraOf(state);
       return;
     }
     const found = presentationViewRef.current;
@@ -4890,7 +4880,7 @@ export function WorkplaneViewport({
     const selected = new Set(ids);
     let box: FrameBox | null = null;
     shapes.filter((entry) => selected.has(entry.id) && !entry.locked).forEach((entry) => {
-      const { min, max } = projectShapeExtent(entry, xAxis, up, zAxis, new THREE.Vector3());
+      const { min, max } = measuredShapesExtent([entry], xAxis, up, zAxis, new THREE.Vector3());
       box = box
         ? { minX: Math.min(box.minX, min.x), maxX: Math.max(box.maxX, max.x), minZ: Math.min(box.minZ, min.z), maxZ: Math.max(box.maxZ, max.z), minUp: Math.min(box.minUp, min.y), maxUp: Math.max(box.maxUp, max.y) }
         : { minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z, minUp: min.y, maxUp: max.y };
@@ -6023,7 +6013,7 @@ export function WorkplaneViewport({
     // With several plates it reaches past the last one too (Antigravity, round 27).
     if (!cached || cached.shapes !== shapesRef.current || cached.width !== bounds.width || cached.depth !== bounds.depth || cached.plates !== bounds.plates || cached.platesPerRow !== bounds.platesPerRow) {
       // A body past every sensible place does not carry the limit off with it.
-      const reach = dragReach(bounds, shapesRef.current.map(worldSnapBox).filter((box) => withinSceneReach(box.minX, box.maxX, box.minZ, box.maxZ)));
+      const reach = dragReach(bounds, shapesRef.current.map(worldBoxFootprint).filter((box) => withinSceneReach(box.minX, box.maxX, box.minZ, box.maxZ)));
       cached = { shapes: shapesRef.current, width: bounds.width, depth: bounds.depth, plates: bounds.plates, platesPerRow: bounds.platesPerRow, x: reach.x, z: reach.z };
       dragReachCacheRef.current = cached;
     }
@@ -7094,7 +7084,7 @@ export function WorkplaneViewport({
         setRotationReadout({
           x: event.clientX - renderRect.left + 18,
           y: event.clientY - renderRect.top - 18,
-          text: `${workspaceRef.current.rotationArrowsOnPlate ? 0 : Math.round(rotationValueForAxis(shape, rotationAxis))}°`,
+          text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis)),
           angle: 0,
           // The needle starts on the zero, wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
@@ -7150,6 +7140,7 @@ export function WorkplaneViewport({
   }, []);
 
   const pivotDragCleanupRef = useRef<(() => void) | null>(null);
+  const pivotDragPointerRef = useRef<{ pointerId: number; heldBy: Element | null } | null>(null);
   useEffect(() => () => {
     pivotDragCleanupRef.current?.();
   }, []);
@@ -7162,7 +7153,9 @@ export function WorkplaneViewport({
     if (!state || !start) return;
     event.preventDefault();
     event.stopPropagation();
+    if (pivotDragCleanupRef.current && dragHeldByAnotherPointer(pivotDragPointerRef.current, event.pointerId)) return;
     pivotDragCleanupRef.current?.();
+    pivotDragPointerRef.current = { pointerId: event.pointerId, heldBy: event.currentTarget };
     const marker = event.currentTarget;
     const view = marker.ownerDocument.defaultView ?? window;
     const expectedButtonBit = dragButtonBit(event);
@@ -7413,7 +7406,8 @@ export function WorkplaneViewport({
         const heightUpright = Math.abs(transform.selectionFrame.yAxis.clone().normalize().y) > 0.9999;
         const maxHeight = Math.max(...transform.items.map((item) => heightHandleLimit(workspaceRef.current, item.startShape.kind, transform.selectionFrame.height, printerHeight, heightUpright)));
         // The face you drag lands on the grid of the workplane; a tilted selection keeps the step from where it started.
-        const startLift = liftGeometryForFrame(transform.selectionFrame, placementWorkplaneRef.current);
+        // The height that is resized is the frame's own, so its bottom is the frame's too (a copy goes by its box).
+        const startLift = liftGeometryForFrame({ ...transform.selectionFrame }, placementWorkplaneRef.current);
         const upright = transform.selectionFrame.yAxis.clone().normalize().dot(startLift.axis) > 0.9999;
         // Dragged past the other face the height goes negative: the body then stands on the other side of
         // that face, which stays where it is (resizeShapeAlongFrameNormal).
@@ -7486,7 +7480,7 @@ export function WorkplaneViewport({
         if (state && !transform.alongShape && Math.abs(axis.y) > 0.999 && workspaceRef.current.objectSnap) {
           if (transform.liftHeightSnap === undefined) {
             transform.liftHeightSnap = isWorldHorizontalWorkplane(placementWorkplaneRef.current)
-              ? liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape))
+              ? liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape), measuredHeightBox)
               : null;
           }
           const snapBox = transform.liftHeightSnap;
@@ -7726,7 +7720,7 @@ export function WorkplaneViewport({
         setRotationReadout({
           x: transform.wheelCenter ? transform.wheelCenter.x : localClientX + 18,
           y: transform.wheelCenter ? transform.wheelCenter.y - 92 : localClientY - 18,
-          text: `${Number(delta.toFixed(1))}°`,
+          text: turnReadout(delta),
           angle: delta,
           // Zero plus the turn applied, so the needle sits on the tick the readout names (#1672).
           pointerAngle: rotationNeedleAngle(delta, wheelDirectionSign),
@@ -8414,11 +8408,12 @@ export function WorkplaneViewport({
   const handleRulerDuplicatePointerDown = useCallback((event: ReactPointerEvent<HTMLButtonElement>, item: RulerDimensionOverlayItem) => {
     event.stopPropagation();
     if (event.button !== 0) return;
+    if (dragHeldByAnotherPointer(rulerDuplicateDragRef.current, event.pointerId)) return;
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
     const ruler = shapesRef.current.find((entry) => entry.id === item.rulerId);
     if (!shape || !ruler) return;
     const rulerPose = { x: ruler.x, z: ruler.z, rotation: ruler.rotation, length: shapeWidth(ruler), crossWidth: shapeDepth(ruler) };
-    const match = rulerDimensionMatch(rulerPose, {
+    const match = measuredRulerMatch(rulerDimensionMatch(rulerPose, {
       x: shape.x,
       z: shape.z,
       rotation: shape.rotation,
@@ -8427,7 +8422,7 @@ export function WorkplaneViewport({
       width: shapeWidth(shape),
       height: shape.height,
       depth: shapeDepth(shape),
-    });
+    }), rulerPose, shape);
     if (!match) return;
     capturePointer(event.currentTarget, event.pointerId);
     // Der Ziehpunkt haengt ueber der Arbeitsflaeche - die Ruecknahme muss auf
@@ -8436,6 +8431,7 @@ export function WorkplaneViewport({
     const planeY = shapesRef.current.reduce((max, entry) => Math.max(max, (entry.elevation ?? 0) + entry.height), 0) + 6;
     rulerDuplicateDragRef.current = {
       pointerId: event.pointerId,
+      heldBy: event.currentTarget,
       rulerId: ruler.id,
       shapeId: shape.id,
       baseAlong: match.alongOffset + match.extentAlong / 2,
@@ -8485,10 +8481,10 @@ export function WorkplaneViewport({
       // kaum lesbaren Kopiervorgangs im Millimeterbereich lieber eine
       // eintippbare Distanz anbieten, mit der eigenen Laenge als Vorschlag.
       const shape = shapesRef.current.find((entry) => entry.id === drag.shapeId);
-      const own = shape ? rulerDimensionMatch(rulerPose, {
+      const own = shape ? measuredRulerMatch(rulerDimensionMatch(rulerPose, {
         x: shape.x, z: shape.z, rotation: shape.rotation, rotationX: shape.rotationX, rotationZ: shape.rotationZ,
         width: shapeWidth(shape), height: shape.height, depth: shapeDepth(shape),
-      }) : null;
+      }), rulerPose, shape) : null;
       const suggested = own?.extentAlong ?? 10;
       setRulerDuplicateEditing({
         rulerId: drag.rulerId,
@@ -8544,7 +8540,7 @@ export function WorkplaneViewport({
       handleKey,
       x: clamp(x, 38, Math.max(38, (transformOverlayRef.current?.width ?? 900) - 38)),
       y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
-      value: String(Number(currentValue.toFixed(1))),
+      value: String(Number(currentValue.toFixed(2))),
     });
   }, []);
 
@@ -8977,7 +8973,8 @@ export function WorkplaneViewport({
       onMatePointPickRef.current?.({ shapeId: null, point: { x: pinned.x, y: pinned.y, z: pinned.z } });
       return;
     }
-    noteDragRef.current = { noteId, pointerId: event.pointerId, moved: false };
+    if (dragHeldByAnotherPointer(noteDragRef.current, event.pointerId)) return;
+    noteDragRef.current = { noteId, pointerId: event.pointerId, heldBy: event.currentTarget, moved: false };
     capturePointer(event.currentTarget, event.pointerId);
   }, [onPivotPick, selectTapeCandidate]);
 
@@ -9093,6 +9090,22 @@ export function WorkplaneViewport({
       threeRef.current.needsRender = true;
     }
   }, [toolMemory]);
+
+  // The page put those of the server file to the measurements and framing squares of this design: shown as they are kept
+  // now, or the next one placed would write the older ones back. A measurement just begun ends.
+  useEffect(() => {
+    const changed = (event: Event) => {
+      if ((event as CustomEvent).detail !== projectId) return;
+      const tape = readTape(projectId);
+      storeTapeModel({ points: tape?.points ?? [], segments: tape?.segments ?? [], hidden: tape?.hidden, startPointId: null, hover: null });
+      if (tape) tapeIdRef.current = Math.max(tapeIdRef.current, highestTapeIdNumber(tape));
+      const rulers = readCornerRulers(projectId).map((ruler, index) => ({ ...ruler, id: `corner-ruler-${index + 1}` }));
+      cornerRulerIdRef.current = Math.max(cornerRulerIdRef.current, rulers.length);
+      storeCornerRulerModel(rulers);
+    };
+    window.addEventListener(DESIGN_SIDES_EVENT, changed);
+    return () => window.removeEventListener(DESIGN_SIDES_EVENT, changed);
+  }, [projectId, storeCornerRulerModel, storeTapeModel]);
 
   /**
    * Wohin die Ecke kommt: an eine Koerperecke in der Naehe, sonst ins Raster
@@ -9235,7 +9248,7 @@ export function WorkplaneViewport({
     const zAxis = new THREE.Vector3(frame.zAxis.x, frame.zAxis.y, frame.zAxis.z).normalize();
     const yAxis = new THREE.Vector3(frame.normal.x, frame.normal.y, frame.normal.z).normalize();
     const corner = new THREE.Vector3(ruler.corner.x, ruler.corner.y, ruler.corner.z);
-    const bounds = projectShapesExtent(moved, xAxis, yAxis, zAxis, corner);
+    const bounds = measuredShapesExtent(moved, xAxis, yAxis, zAxis, corner);
     const coords = computeCornerRulerRelativeCoordinates({
       rulerCorner: ruler.corner,
       rulerRotation: 0,
@@ -9378,7 +9391,7 @@ export function WorkplaneViewport({
     }
     // Says what moved and how far, as the arrow keys do; a number that was right already moves nothing and says nothing.
     if (result.shift.lengthSq() === 0) return;
-    const distance = `${formatMeasure(result.shift.length(), workspaceRef.current.accuracy)} ${lengthDisplayUnit(workspaceRef.current).label}`;
+    const distance = `${shownNumber(formatMeasure(result.shift.length(), workspaceRef.current.accuracy))} ${lengthDisplayUnit(workspaceRef.current).label}`;
     const message = value.field === "length"
       ? t("status.tapeLengthMoved", { name: result.name, distance })
       : t("status.tapeAxisMoved", { name: result.name, distance, axis: value.field });
@@ -9560,7 +9573,8 @@ export function WorkplaneViewport({
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
-    cornerRulerDragRef.current = { id, pointerId: event.pointerId, moved: false };
+    if (dragHeldByAnotherPointer(cornerRulerDragRef.current, event.pointerId)) return;
+    cornerRulerDragRef.current = { id, pointerId: event.pointerId, heldBy: event.currentTarget, moved: false };
     capturePointer(event.currentTarget, event.pointerId);
   }, []);
 
@@ -9593,7 +9607,8 @@ export function WorkplaneViewport({
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
-    cornerRulerArmDragRef.current = { id, arm, pointerId: event.pointerId };
+    if (dragHeldByAnotherPointer(cornerRulerArmDragRef.current, event.pointerId)) return;
+    cornerRulerArmDragRef.current = { id, arm, pointerId: event.pointerId, heldBy: event.currentTarget };
     capturePointer(event.currentTarget, event.pointerId);
   }, []);
 
@@ -10384,7 +10399,7 @@ export function WorkplaneViewport({
           setRotationReadout({
             x: event.clientX - rect.left + 18,
             y: event.clientY - rect.top - 18,
-            text: `${workspaceRef.current.rotationArrowsOnPlate ? 0 : Math.round(rotationValueForAxis(shape, rotationAxis))}°`,
+            text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis)),
             angle: 0,
             // The needle starts on the zero, wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
@@ -12016,14 +12031,26 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state || !layerViewOpen) return;
     saveLayerViewCamera(state);
+    const held = heldViewRef.current;
     return () => {
       syncLayerViewOverlay(state, null);
       if (state.sectionCapGroup) state.sectionCapGroup.visible = true;
       syncSectionClippingState(sectionSettingsRef.current);
+      // Taken down with the whole view, there is no camera left to put back.
+      if (threeRef.current !== state) return;
+      // A view held to one side meanwhile is let go; the one held before is held again.
+      const heldAnew = heldViewRef.current !== held;
+      if (heldAnew) letGoOfHeldView();
       restoreLayerViewCamera(state);
+      if (heldAnew && held) {
+        heldViewRef.current = held;
+        setViewHeld(true);
+        state.controls.enableRotate = false;
+      }
+      setOrthographicView(state.camera instanceof THREE.OrthographicCamera);
       syncViewCube(state, viewCubeRef.current);
     };
-  }, [layerViewOpen, syncSectionClippingState]);
+  }, [layerViewOpen, letGoOfHeldView, syncSectionClippingState]);
   // After the effect above, which keeps the camera to go back to.
   useLayerViewFocus(threeRef, viewCubeRef, layerView);
 
@@ -12379,12 +12406,13 @@ export function WorkplaneViewport({
       if (tapeMoveModeRef.current) {
         event.preventDefault();
         event.stopPropagation();
+        if (dragHeldByAnotherPointer(tapePointDragRef.current, event.pointerId)) return;
         const dragged = tapeModelRef.current.points.find((candidate) => candidate.id === pointId);
         if (!dragged) return;
         const state = threeRef.current;
         const start = state ? tapePointWorld(state, dragged) : new THREE.Vector3(dragged.x, dragged.y, dragged.z);
         capturePointer(event.currentTarget, event.pointerId);
-        tapePointDragRef.current = { pointId, pointerId: event.pointerId, origin: { x: start.x, y: start.y, z: start.z } };
+        tapePointDragRef.current = { pointId, pointerId: event.pointerId, heldBy: event.currentTarget, origin: { x: start.x, y: start.y, z: start.z } };
         tapePointerRef.current = { clientX: event.clientX, clientY: event.clientY };
         return;
       }
@@ -12940,7 +12968,7 @@ export function WorkplaneViewport({
                     </label>
                     {/* Fein: ein schmales Fenster um die Stelle, an der der Grobregler
                         stand; nach dem Loslassen rueckt es mit, der Knopf springt in die Mitte. */}
-                    <label className="section-slider-line" title={t("camera.sectionFineHint", { span: formatLengthMm(fine.span, workspace.accuracy, workspace) })}>
+                    <label className="section-slider-line" title={t("camera.sectionFineHint", { span: shownNumber(formatLengthMm(fine.span, workspace.accuracy, workspace)) })}>
                       <span className="section-slider-scale">{t("camera.sectionFine")}</span>
                       <input
                         type="range"
@@ -13022,7 +13050,7 @@ export function WorkplaneViewport({
                 {sectionMeasureMode ? (
                   sectionMeasureResult ? (
                     <div className="section-measure-readout" aria-live="polite">
-                      <strong>{sectionMeasureResult.circle === "diameter" ? "Ø " : sectionMeasureResult.circle === "radius" ? "R " : ""}{formatLengthMm(sectionMeasureResult.distance, workspace.accuracy, workspace)} {lengthDisplayUnit(workspace).label}</strong>
+                      <strong>{sectionMeasureResult.circle === "diameter" ? "Ø " : sectionMeasureResult.circle === "radius" ? "R " : ""}{shownNumber(formatLengthMm(sectionMeasureResult.distance, workspace.accuracy, workspace))} {lengthDisplayUnit(workspace).label}</strong>
                       <span>{sectionMeasureDeltas(sectionMeasureResult, sectionSettings.axis, workspace.accuracy, Boolean(sectionSettings.frame), workspace)}</span>
                     </div>
                   ) : (
@@ -13513,7 +13541,7 @@ export function WorkplaneViewport({
       ) : null}
 
       <section className={`workplane-wrap ${noteMode ? "note-mode" : ""} ${workplaneMode ? "placing-workplane" : ""} ${splitActive ? "split-mode" : ""} ${splitHandleState ? `split-handle-${splitHandleState}` : ""} ${splitSurfacePick ? "split-picking" : ""} ${splitSurfacePick && splitPickOverFace ? "split-pick-over-face" : ""} ${cruiseAsset || carryIds?.length ? "cruising" : ""} ${tapeMode ? "tape-mode" : ""} ${tapeDeleteMode ? "tape-delete-mode" : ""} ${tapeMoveMode ? "tape-move-mode" : ""} ${cornerRulerMode ? "corner-ruler-mode" : ""} ${protractorOpen ? "protractor-mode" : ""} ${pivotPickMode || layFlatPickMode || mateFacePick || matePointPick?.picking || cadFacePick || paintPick || surfaceRegionDrawing || moldPreview?.openingPick ? "pivot-pick-mode" : ""} ${modifierActive ? "modifier-edge-pick" : ""} ${sectionMeasureMode && sectionSettings.enabled ? "section-measure-mode" : ""} ${workspace.dimensionAxisColors ? "dimension-axis-colors" : ""}`} aria-label={t("aria.workplane")}>
-        <div className="workplane-plane" onPointerDownCapture={(event) => releaseControlForView(event.currentTarget, event.target)}>
+        <div className="workplane-plane" onPointerDownCapture={(event) => { if (releaseControlForView(event.currentTarget, event.target) && event.button === 0) onFieldLeft?.(); }}>
           <div
             className="three-workplane-host"
             ref={hostRef}
@@ -13857,14 +13885,14 @@ export function WorkplaneViewport({
       {selectedShape && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode ? (
         <TagSideViewContext.Provider value={showTagSide}>
         <ShapeInspector
-          shape={shapeWithParametricSource(selectedShape)}
+          shape={shapeWithParametricSource(shapeInDesign ?? selectedShape)}
           snap={snap}
           snapOpen={snapOpen}
           onUnitsChange={changeUnits}
           workspace={workspace}
           onUpdate={(patch, options) => {
             clearMoveDimensions();
-            onUpdateShape(selectedShape.id, patchFromInspector(selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current, placementWorkplaneRef.current, growFromCenterRef.current));
+            onUpdateShape(selectedShape.id, patchFromInspector(shapeInDesign ?? selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current, placementWorkplaneRef.current, growFromCenterRef.current));
           }}
           proportionLock={proportionLock}
           onProportionLockChange={changeProportionLock}
@@ -13876,6 +13904,18 @@ export function WorkplaneViewport({
             // A new design starts with them too, not only this one (#483).
             saveShapeDefaultsForNewDesigns(kind, entry);
           }}
+          onBrickFitForAll={onSelectionUpdateShapes ? (fit) => {
+            // One undo step for the bricks there are; new ones start with the fit, in new designs too (Discussion #2995).
+            const message = brickFitMessage(fit);
+            const changes = brickFitChanges(shapes, fit);
+            if (changes.length > 0) {
+              clearMoveDimensions();
+              onSelectionUpdateShapes(changes, message);
+            }
+            changeWorkspace((current) => ({ ...current, shapeCustomizations: withBrickFit(current.shapeCustomizations, fit) }));
+            saveBrickFitForNewDesigns(fit);
+            onNotice?.(message);
+          } : undefined}
           onSnapChange={chooseSnapGrid}
           onSnapOpenChange={setSnapOpen}
           onObjectSnapChange={changeObjectSnap}
@@ -13895,7 +13935,7 @@ export function WorkplaneViewport({
           deformZones={deformZones}
           onDeformKeepingZones={onDeformKeepingZones}
           onWrapPreview={setCylinderWrapPreview}
-          wrapBodyShape={selectedShape}
+          wrapBodyShape={shapeInDesign ?? selectedShape}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}
           surfaceTextureOpen={surfaceTextureOpen}
@@ -14437,7 +14477,7 @@ function setComplexEdgeVisibility(object: THREE.Object3D, visible: boolean) {
 function signedLengthText(distanceMm: number, workspace: WorkspaceSettings) {
   const amount = formatLengthMm(Math.abs(distanceMm), workspace.accuracy, workspace);
   const sign = Number.parseFloat(amount) === 0 && !amount.includes("/") ? "" : distanceMm < 0 ? "-" : "+";
-  return `${sign}${amount} ${lengthDisplayUnit(workspace).label}`;
+  return `${sign}${shownNumber(amount)} ${lengthDisplayUnit(workspace).label}`;
 }
 
 const splitPickViewport = new THREE.Vector2();

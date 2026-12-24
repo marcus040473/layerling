@@ -1,5 +1,6 @@
 "use client";
 
+import { sliceStartSafe } from "@/lib/exportNames";
 import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
@@ -96,7 +97,7 @@ import { UpdatePreview } from "@/components/UpdatePreview";
 import { useWhatsNew } from "@/lib/useWhatsNew";
 import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
-import { reloadableComponent } from "@/lib/lazyPanel";
+import { lazyPanel, reloadableComponent } from "@/lib/lazyPanel";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
 import { findNewerRevision, openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_STORE_NAME, PROJECT_SHAPES_STORE_NAME } from "@/lib/projectShapesDb";
@@ -142,18 +143,20 @@ import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACK
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { csvSeparator, designListCsv } from "@/lib/designList";
 import { shareFileBackupChanges } from "@/lib/fileBackupsAcrossTabs";
-import { emptyBackupNotice, restoredShapesNotice, unreadableLibraryName } from "@/lib/backupNotices";
+import { emptyBackupNotice, joinNotices, restoredShapesNotice, unreadableLibraryName } from "@/lib/backupNotices";
 import { shapesForHourlyBackup, useShapesLeftOut } from "@/lib/useShapesLeftOut";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
 import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, validStoredProjectEntries, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
-import { removeDesignStorage } from "@/lib/designStorageCleanup";
+import { designStorageValues, removeDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
+import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, sameFiles, sameNotes, serverDesignParts, serverFilesChanged, serverPartsLimitText, sidesContents, sidesUnsent, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
+import { answerForOpenDesigns, openInAnotherTab } from "@/lib/serverDesignTabs";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
 type AppView = "dashboard" | "editor";
@@ -573,14 +576,24 @@ function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: P
   return editorHistoryLoaded.projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex)) + attachmentsFingerprint(entry.attachments ?? []);
 }
 
+/** The fingerprint of the bodies as the editor works it out (lib/serverDesignParts.ts). Once the history rules are there. */
+function bodiesFingerprint(shapes: WorkplaneShape[]) {
+  if (!editorHistoryLoaded) throw new Error("The history rules are not loaded.");
+  return editorHistoryLoaded.projectShapesFingerprint(editorHistoryLoaded.canonicalShapeList(shapes));
+}
+function heldDesignState({ shapes, history, historyIndex, assets, attachments }: ProjectShapeCacheEntry): HeldDesignState {
+  return { shapes, history, historyIndex, assets, attachments, bodies: bodiesFingerprint(shapes) };
+}
+
 // Windows that open on a click come when they are first opened, not with the start page: the settings alone
 // brought the workspace settings' window with every shape's defaults, the colour picker and the kernel's types.
-const StartPageSettings = dynamic(() => import("@/components/StartPageSettings").then((mod) => mod.StartPageSettings), { ssr: false });
-const FileBackupsDialog = dynamic(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog), { ssr: false });
-const BackupDiffersDialog = dynamic(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), { ssr: false });
-const BackupLostDialog = dynamic(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), { ssr: false });
-const DesignDetailsDialog = dynamic(() => import("@/components/DesignDetailsDialog").then((mod) => mod.DesignDetailsDialog), { ssr: false });
-const NewerDesignDialog = dynamic(() => import("@/components/NewerDesignDialog").then((mod) => mod.NewerDesignDialog), { ssr: false });
+// One whose file is lost on the way is asked for again, and says so when that fails too; the start page stays.
+const StartPageSettings = lazyPanel(() => import("@/components/StartPageSettings").then((mod) => mod.StartPageSettings));
+const FileBackupsDialog = lazyPanel(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog));
+const BackupDiffersDialog = lazyPanel(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), undefined, ({ onAnswer }) => onAnswer("skip"));
+const BackupLostDialog = lazyPanel(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), undefined, ({ onAnswer }) => onAnswer(false));
+const DesignDetailsDialog = lazyPanel(() => import("@/components/DesignDetailsDialog").then((mod) => mod.DesignDetailsDialog));
+const NewerDesignDialog = lazyPanel(() => import("@/components/NewerDesignDialog").then((mod) => mod.NewerDesignDialog));
 
 /** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
 async function relieveOverFineCadMeshes<T extends { shapes: WorkplaneShape[]; history?: EditorHistoryEntry[] }>(project: T, remesh: RemeshCadBrep) {
@@ -814,6 +827,30 @@ function writeReplacedSidecars(projectId: string, restored: LylRestoredProject) 
   writeDesignDescription(projectId, restored.description ?? "");
   writeCornerRulers(projectId, restored.cornerRulers ?? null);
   writeTape(projectId, restored.tapeMeasurements ?? null);
+}
+
+/** What a design has beside its scene here (lib/serverDesignParts.ts). */
+function sidesHere(project: DashboardProject): DesignSides {
+  return designSidesOf({
+    ...project,
+    tapeMeasurements: readTape(project.id),
+    cornerRulers: readCornerRulers(project.id),
+    drawingInfo: readDesignDrawingInfo(project.id),
+  });
+}
+
+/** What the browser keeps beside a design, given to a copy of it. Before its first save, which packs them with it. */
+function copyDesignSidecars(sourceId: string, copyId: string) {
+  // The bodies keep their ids in the copy, so the measurements of the tape measure fit it as they did the original (#881).
+  // So do the named selections, the saved views and the framing square.
+  writeTape(copyId, readTape(sourceId));
+  writeDesignView(copyId, readDesignView(sourceId));
+  writeSavedViews(copyId, readSavedViews(sourceId));
+  writeSelectionSets(copyId, readSelectionSets(sourceId));
+  writeCornerRulers(copyId, readCornerRulers(sourceId));
+  // The drawing number and revision go with it, to be changed for the copy's own drawings.
+  writeDesignDrawingInfo(copyId, readDesignDrawingInfo(sourceId));
+  writeDesignDescription(copyId, readDesignDescription(sourceId));
 }
 
 /** A design's state packed as a .lyl, as the browser keeps it. */
@@ -1709,13 +1746,276 @@ export default function Home() {
     });
     return run;
   };
-  /** The binding a queued step left, written to the list at once so the next queued step reads it before the next render. */
-  const setSharedBindingNow = (projectId: string, binding: NonNullable<DashboardProject["sharedProject"]>) => {
-    updateProjectsNow((list) => list.map((project) => (project.id === projectId ? { ...project, sharedProject: binding } : project)));
+  /** What the server file of each design is known to hold beside its bodies, for the editor to merge (lib/serverDesignParts.ts). */
+  const [serverPartsOf] = useState(() => {
+    const byDesign = new Map<string, ServerDesignParts>();
+    return (projectId: string) => {
+      const parts = byDesign.get(projectId) ?? serverDesignParts(projectId);
+      byDesign.set(projectId, parts);
+      return parts;
+    };
+  });
+  /** Such steps that read a server file: nothing the browser has to ask about before it closes, unlike a save queued behind one. */
+  const readingSharedRef = useRef(new Set<unknown>());
+  /**
+   * Reads a design's server file and takes it over as one step, so that no save of this browser gets into the file
+   * between the two: the older state would then count as what the file holds. A change the editor still owes the file
+   * goes first. `read` gets the name and revision the file has when it is its turn.
+   */
+  const readSharedInTurn = async (sharedProject: SharedProject, read: (live: SharedProject, workingId: string | null) => Promise<void>) => {
+    const { live, workingId } = await settledSharedCard(sharedProject, true);
+    if (!workingId) return read(live, null);
+    const reading: { step?: unknown } = {};
+    const turn = queueSharedStep(workingId, async () => {
+      readingSharedRef.current.add(reading.step);
+      try {
+        const binding = projectsRef.current.find((project) => project.id === workingId)?.sharedProject;
+        await read(binding ? { ...live, fileName: binding.fileName, path: binding.path ?? "", revision: binding.revision } : live, workingId);
+      } finally {
+        readingSharedRef.current.delete(reading.step);
+      }
+      return undefined;
+    });
+    reading.step = sharedSavesRef.current[workingId];
+    await turn;
   };
-  /** A change to the list that a queued step after it must read before the next render (Antigravity round 35). */
-  const updateProjectsNow = (update: (list: DashboardProject[]) => DashboardProject[]) => {
+  // Another tab asks before it sends what one of them has unsent.
+  useEffect(() => answerForOpenDesigns((projectId) => serverPartsOf(projectId).busy()), [serverPartsOf]);
+  /**
+   * What a working copy has that never reached its server file, as a whole state; null where there is nothing, or where
+   * nothing was ever known of the file. `unsure`: it may have something (the rule in lib/serverDesignParts.ts). From the
+   * editor that has the design open, otherwise from the browser's copy. `beside`: that copy, though an editor is open that
+   * does not show it and will put its own state in its place. What the
+   * editor only shows of another tab is its own here all the same: whether that tab sends it nobody can say for sure.
+   */
+  const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean; beside?: boolean } | null> => {
+    const open = serverPartsOf(project.id).holds?.();
+    if (open) {
+      if (serverPartsOf(project.id).unsure()) return { state: open, unsure: true };
+      const unsent = serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
+      if (unsent && !serverPartsOf(project.id).onlyShows()) return { state: open, unsure: false };
+      // Nothing of this tab. Another one can have stored something the editor does not show yet, as a drag is held here;
+      // the page may have read it already.
+      const inPage = projectShapesByIdRef.current[project.id];
+      const shows = !inPage || (bodiesFingerprint(inPage.shapes) === open.bodies && attachmentsFingerprint(inPage.attachments ?? []) === attachmentsFingerprint(open.attachments ?? [])
+        && sameNotes(designPartsOf(inPage).notes, designPartsOf(open).notes));
+      if (shows && (project.revision ?? 0) <= (inPage?.revision ?? 0)) {
+        // That one may have gone before it wrote the list.
+        const storedSince = serverPartsOf(project.id).ofAnotherTab() && ((await loadProjectShapeRecord(project.id).catch(() => null))?.revision ?? 0) > (inPage?.revision ?? 0);
+        if (!storedSince) return unsent ? { state: open, unsure: false } : null;
+      }
+    }
+    // For the copy of another tab a look of its own: the editor here goes on with what it stands on.
+    const parts = open ? serverDesignParts(project.id) : serverPartsOf(project.id);
+    await settledProjectSaves(projectShapeSaveQueuesRef.current, project.id);
+    if (!parts.recorded()) return null;
+    const cached = projectShapesByIdRef.current[project.id];
+    // Not to be read: the server's state heals it, as it always did.
+    const stored = await loadProjectShapes(project.id).catch(() => null);
+    const entry = cached && cached.revision >= (stored?.revision ?? 0)
+      ? cached
+      : stored && projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments);
+    if (!entry) return null;
+    const here = heldDesignState(entry);
+    const mine = designPartsOf(here);
+    const sure = parts.restore(entry.revision, mine, here.bodies);
+    if (sure && !parts.unsent(mine, here.bodies)) return null;
+    // Another tab that will send it: the file's bodies then, and those of here stay beside them all the same.
+    return { state: here, beside: Boolean(open), unsure: !sure || Boolean(open) || (parts.ofAnotherTab() && await openInAnotherTab(project.id)) };
+  };
+  /**
+   * The state of a server file as this browser takes it over: with what its working copy never got to the server put
+   * into it (lib/serverDesignMerge.ts). Bodies changed on both sides: the file's are taken and the version of here becomes
+   * a design of its own first, or nothing is taken over at all. `limit`: together they hold too much, and nothing was done.
+   * `revision`: that of the file as it was read, if the server named one.
+   */
+  const joinedWithHere = async (existing: DashboardProject | undefined, restored: LylRestoredProject, revision: string | undefined) => {
+    await loadEditorHistory();
+    if (existing) ownVersionsRef.current.delete(existing.id);
+    const entry = projectShapeCacheEntry(0, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+    const theirs = heldDesignState(entry);
+    const parts = existing && serverPartsOf(existing.id);
+    const found = existing ? await unsentHere(existing) : null;
+    const here = found?.state ?? null;
+    const sameFile = Boolean(parts?.standsOn(revision));
+    const unsure = Boolean(found?.unsure);
+    const mine = here ?? (existing && existing.id === activeProjectIdRef.current ? projectShapesByIdRef.current[existing.id] : undefined);
+    const limit = parts && mine ? parts.limitWith(designPartsOf(mine), designPartsOf(theirs)) : null;
+    const joined = parts && here && !limit ? (await import("@/lib/serverDesignMerge")).mergedDesign(parts, here, theirs, { sameFile, unsure }) : null;
+    const sidesThere = designSidesOf(restored);
+    const known = parts?.knownSides() ?? null;
+    const mineBeside = existing && known ? sidesHere(projectsRef.current.find((project) => project.id === existing.id) ?? existing) : null;
+    const taken = joined?.bodies ?? (known?.bodies === theirs.bodies ? "mine" : "theirs");
+    const sides = known && mineBeside ? joinedSides(known, mineBeside, sidesThere, taken) : sidesThere;
+    const state = joined?.state ?? entry;
+    // The state's own step has the workplane of the side it comes from.
+    const stateWorkplane = (joined?.bodies === "mine" ? mineBeside : null)?.workplane ?? sidesThere.workplane;
+    const placed = placementWorkplaneFingerprint(sides.workplane) !== placementWorkplaneFingerprint(stateWorkplane);
+    const together = placed ? { ...state, ...(await import("@/lib/serverDesignMerge")).withWorkplanePlaced(state, sides.workplane) } : state;
+    // Before anything of here is written over, and after everything else that can fail.
+    const [both, there] = [joined && designPartsOf(joined.state), designPartsOf(theirs)];
+    const partsLost = found?.beside && both && !(sameNotes(both.notes, there.notes) && sameFiles(both.attachments, there.attachments));
+    const ownVersion = existing && here && joined && (joined.bodies === "both" || partsLost) ? await keepOwnVersion(existing, here) : null;
+    // What the editor may keep in a moment is no later state of another tab's version: not into the same copy.
+    if (existing && found?.beside) ownVersionsRef.current.delete(existing.id);
+    return {
+      limit,
+      ownVersion,
+      theirs: entry,
+      state: together,
+      merged: joined !== null || placed,
+      sides,
+      /** Whether `sides` has something of here, or the file's are to replace all of them (see writeJoinedSides). */
+      sidesJoined: Boolean(known),
+      file: {
+        bodies: theirs.bodies, sides: sidesThere, workplane: known ? sides.workplane : undefined,
+        copyBodies: joined?.copyBodies ?? theirs.bodies, sameFile, unsure, keptBodies: ownVersion ? here?.bodies : undefined,
+      },
+    };
+  };
+  /**
+   * What a working copy has beside its scene once its server file is taken over. Where it is not known what the file held,
+   * a file changed since says what it holds now, all of it; otherwise so do the names in it nobody merges. Open views do
+   * not see it before the bodies are there too (`showJoinedSides`): a measurement on a body still missing would be taken
+   * for one whose body was deleted. `undo` puts everything back.
+   */
+  const writeJoinedSides = (projectId: string, restored: LylRestoredProject, changedThere: boolean, sides: DesignSides, joined: boolean) => {
+    const before = designStorageValues(projectId);
+    const project = projectsRef.current.find((candidate) => candidate.id === projectId);
+    // One that waits already is of the same view, which has seen neither.
+    if (project && !beforeOpeningRef.current.has(projectId)) beforeOpeningRef.current.set(projectId, { project, beside: before, sides: besideHere(projectId) });
+    // Other values there (the description can be written from the card): the copy's older ones would go back into the
+    // file with the next save.
+    if (changedThere) writeReplacedSidecars(projectId, restored);
+    if (joined) {
+      writeTape(projectId, sides.tape);
+      writeCornerRulers(projectId, sides.rulers);
+      writeDesignDrawingInfo(projectId, sides.drawing);
+    }
+    const written = designStorageValues(projectId);
+    const undo = () => {
+      beforeOpeningRef.current.delete(projectId);
+      writeDesignStorageValues(before, { written });
+    };
+    // `whole`: all of it is there. Refused without a word by a full storage, it would count as removed here.
+    const kept = (from: DesignSides) => {
+      const { tape, rulers, drawing } = designSidesOf({ tapeMeasurements: from.tape, cornerRulers: from.rulers, drawingInfo: from.drawing });
+      return JSON.stringify([tape?.segments.length ? tape : null, rulers?.length ? rulers : null, drawing?.number || null, drawing?.revision || null, drawing?.dimensions?.length ? drawing.dimensions : null]);
+    };
+    return { undo, whole: !(joined || changedThere) || kept(besideHere(projectId)) === kept(sides) };
+  };
+  /** Designs as they were before a state of the server file was put to them that their editor has not taken yet. */
+  const beforeOpeningRef = useRef(new Map<string, { project: DashboardProject; beside: Map<string, string | null>; sides: DesignSides }>());
+  const besideHere = (projectId: string) => designSidesOf({ tapeMeasurements: readTape(projectId), cornerRulers: readCornerRulers(projectId), drawingInfo: readDesignDrawingInfo(projectId) });
+  /**
+   * Shows the open view what stands beside the design now, once its editor has the bodies. What the view wrote of its own
+   * until then goes with it. Without an editor nobody has to be shown anything.
+   */
+  const showJoinedSides = (projectId: string) => {
+    const before = beforeOpeningRef.current.get(projectId)?.sides;
+    if (!before) return;
+    const written = besideHere(projectId);
+    const parts = serverPartsOf(projectId);
+    const show = () => {
+      beforeOpeningRef.current.delete(projectId);
+      const now = besideHere(projectId);
+      if (sidesUnsent({ sides: sidesContents(written) }, now)) {
+        const both = joinedSides({ sides: sidesContents(before) }, now, written, "theirs");
+        writeTape(projectId, both.tape);
+        writeCornerRulers(projectId, both.rulers);
+        writeDesignDrawingInfo(projectId, both.drawing);
+      }
+      if (sidesUnsent({ sides: sidesContents(before) }, besideHere(projectId))) window.dispatchEvent(new CustomEvent(DESIGN_SIDES_EVENT, { detail: projectId }));
+    };
+    if (parts.waiting() && parts.holds) parts.onTaken = show;
+    else show();
+  };
+  /** The designs made of a version of here, by the design it was one of: a change made until the file's state is taken goes there too. */
+  const ownVersionsRef = useRef(new Map<string, DashboardProject>());
+  /**
+   * The version of here of a design whose server file was changed as well, as a design of its own in this browser: not on
+   * the server, where nobody asked for it. Its card comes once it is stored; rejects, with nothing left of it, when it
+   * could not be. `into`: the version kept a moment ago, changed since. `beside`: what stood beside the design then.
+   * `whatever`: nothing else has this version any more, so it stays in the page where it cannot be stored.
+   */
+  const keepOwnVersion = async (source: DashboardProject, own: HeldDesignState, { into, beside, whatever = false }: { into?: DashboardProject; beside?: Map<string, string | null>; whatever?: boolean } = {}) => {
+    const now = into ? await claimStoredWriteRevision(into.id, Date.now()) : Date.now();
+    const { sharedProject: _bound, ...carried } = source;
+    const copy: DashboardProject = into ? { ...into, updatedAt: now, revision: now, shapes: own.shapes.length } : {
+      ...carried,
+      id: createLocalId("project"),
+      name: duplicateName(source.name, projectsRef.current.map((project) => project.name), duplicateNamePatterns(), PROJECT_NAME_LIMIT),
+      createdAt: now,
+      updatedAt: now,
+      revision: now,
+      shapes: own.shapes.length,
+      folderId: null,
+      thumbnailUrl: null,
+      thumbnailVersion: undefined,
+    };
+    const entry = projectShapeCacheEntryFromEditor(now, own.shapes, own.history, own.historyIndex, own.assets, own.attachments);
+    try {
+      if (!into) {
+        if (beside) writeDesignStorageValues(beside, { from: source.id, as: copy.id });
+        else copyDesignSidecars(source.id, copy.id);
+      }
+      markEntryStored(entry, await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy)));
+      updateProjectsNow((list) => (into ? list.map((project) => (project.id === copy.id ? { ...project, updatedAt: now, revision: now, shapes: copy.shapes } : project)) : [copy, ...list]));
+      if (!into && !storeProjectListNow()) throw new Error(t("notice.projectListSaveFailed"));
+    } catch (error) {
+      if (!whatever) await dropOwnVersion(source, copy);
+      else {
+        // The browser asks before the page is closed.
+        updateProjectsNow((list) => (list.some((project) => project.id === copy.id) ? list : [copy, ...list]));
+        setProjectShapesById((current) => ({ ...current, [copy.id]: entry }));
+        unsavedProjectsRef.current.set(copy.id, now);
+      }
+      throw error;
+    }
+    setProjectShapesById((current) => ({ ...current, [copy.id]: entry }));
+    ownVersionsRef.current.set(source.id, copy);
+    if (!into) {
+      void projectThumbnailDataUrl(source.thumbnailUrl)
+        .then((image) => (image ? updateProjectSnapshot({ image, projectId: copy.id, shapes: own.shapes.length }) : undefined))
+        .catch(() => undefined);
+    }
+    return copy;
+  };
+  /** The state it was kept for was not taken after all: the design is as it was, and the version would be there twice. */
+  const dropOwnVersion = async (source: DashboardProject | undefined, copy: DashboardProject | null) => {
+    if (!source || !copy) return;
+    ownVersionsRef.current.delete(source.id);
+    await removeWorkingCopies([copy.id]).catch(() => undefined);
+    storeProjectListNow();
+  };
+  /** Writes the list of designs now instead of after the next render, for what is written after it. False where it cannot be. */
+  const storeProjectListNow = () => {
+    const pendingLegacy = legacyShapesPendingRef.current;
+    const serialized = JSON.stringify(projectListForLocalStorage(mergeProjectsForStorage(projectsRef.current)).map((project) => (
+      pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
+    )));
+    if (projectsJsonRef.current === serialized) return true;
+    if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) return false;
+    projectsJsonRef.current = serialized;
+    return true;
+  };
+  const ownVersionText = (source: DashboardProject, copy: DashboardProject) => t("notice.ownVersionKept", { name: source.name, copy: copy.name });
+  /** The binding a queued step left, written to the list at once so the next queued step reads it before the next render. */
+  const setSharedBindingNow = (projectId: string, binding: NonNullable<DashboardProject["sharedProject"]>, sameDesign = true) => {
+    updateProjectsNow((list) => list.map((project) => (project.id === projectId ? { ...project, sharedProject: binding } : project)), sameDesign);
+  };
+  /**
+   * A change to the list that a queued step after it must read before the next render (Antigravity round 35).
+   * `sameDesign`: another revision of a server file has the same design in it, not one that was read or sent.
+   */
+  const updateProjectsNow = (update: (list: DashboardProject[]) => DashboardProject[], sameDesign = true) => {
+    const files = new Map(projectsRef.current.map((project) => [project.id, project.sharedProject?.revision]));
     projectsRef.current = update(projectsRef.current);
+    for (const { id, sharedProject } of projectsRef.current) {
+      const before = files.get(id);
+      // A rename, a move or a description; a file that was read or sent says itself what it holds.
+      if (sameDesign && before && sharedProject && before !== sharedProject.revision) serverPartsOf(id).followed(before, sharedProject.revision);
+    }
     setProjects(update);
   };
   /**
@@ -1724,14 +2024,22 @@ export default function Home() {
    */
   const renamedAwayRef = useRef<Record<string, Set<string>>>({});
   /**
+   * Designs whose description changed since a save of them was last seen to hold it. A save packed before the change and
+   * sent after it still has the old text inside, and the file is what counts (Antigravity round 2, Discussion #2998).
+   * Only these are looked into: reading the document of a large package on every automatic save would cost time.
+   */
+  const describedSinceSaveRef = useRef(new Set<string>());
+  /**
    * The card of a server design with the file name, folder and revision its working copy here has once a save or
    * rename still on its way is done (Antigravity round 35). Read before that, a card fetched the older file, or asked
    * for a revision or a name the file no longer has. `workingId` is the working copy, if there is one.
+   * `alsoOwed`: a change the open editor has not packed yet as well, if it can go now.
    */
-  const settledSharedCard = async (sharedProject: SharedProject) => {
+  const settledSharedCard = async (sharedProject: SharedProject, alsoOwed = false) => {
     const where = sharedProject.path ?? "";
     const working = projectsRef.current.find((project) => project.sharedProject?.fileName === sharedProject.fileName && (project.sharedProject?.path ?? "") === where);
     if (!working) return { live: sharedProject, workingId: null as string | null };
+    if (alsoOwed) await serverPartsOf(working.id).settled();
     // A step can be queued behind the one waited for; a few rounds, so steady autosaves cannot hold the card for ever.
     for (let round = 0; round < 8 && sharedSavesRef.current[working.id]; round += 1) {
       await sharedSavesRef.current[working.id]?.catch(() => undefined);
@@ -2167,7 +2475,7 @@ export default function Home() {
   useEffect(() => {
     const hasPendingSave = () => (
       Object.keys(projectShapeSaveQueuesRef.current).length > 0
-      || Object.keys(sharedSavesRef.current).length > 0
+      || Object.values(sharedSavesRef.current).some((step) => !readingSharedRef.current.has(step))
     );
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
@@ -2195,6 +2503,13 @@ export default function Home() {
       if (event.key !== PROJECTS_STORAGE_KEY) return;
       projectsJsonRef.current = event.newValue ?? "[]";
       const next = withStoredThumbnails(readProjects(), knownDesignThumbnails);
+      // Another tab has written the server file, or tied the design to another one or to none: what it holds beside the bodies is not known here any more.
+      for (const id of serverFilesChanged(projectsRef.current, next)) {
+        const entry = projectShapesByIdRef.current[id];
+        const [before, now] = [projectsRef.current, next].map((list) => list.find((project) => project.id === id)?.sharedProject);
+        const sameFile = before && now && (before.fileName === now.fileName || serverPartsOf(id).recorded());
+        serverPartsOf(id).wroteElsewhere(now ? (sameFile ? now.revision : undefined) : null, entry && editorHistoryLoaded ? { at: entry.revision, mine: designPartsOf(entry), bodies: bodiesFingerprint(entry.shapes) } : null);
+      }
       setProjects(next);
       if (next.some((project) => !project.thumbnailUrl)) {
         void loadDesignThumbnails().then((thumbnails) => {
@@ -2258,8 +2573,22 @@ export default function Home() {
     let canceled = false;
     // Taken away once the design has opened; still there after a crash, it keeps a reload from opening it again (#1157).
     markDesignOpening(window.localStorage, activeProjectId);
+    const serverParts = serverPartsOf(activeProjectId);
+    const known = activeProject.sharedProject !== undefined && serverParts.recorded();
     void Promise.all([loadProjectShapes(activeProjectId), loadEditorHistory()])
-      .then(([record]) => {
+      .then(async ([record]) => {
+        const read = record ? projectShapeCacheEntry(Math.max(record.revision, 1), record.shapes ?? [], record.history, record.historyIndex, record.assets, record.attachments) : null;
+        if (canceled || !known || !read || serverParts.waiting()) return { record, read };
+        // Read back after a reload, or stored by another tab: what of it never reached the server file is still known
+        // (lib/serverDesignParts.ts). An editor that has newer changes keeps them, and what is known of those.
+        const live = projectShapesByIdRef.current[activeProjectId];
+        if (serverParts.holds && reconcileLoadedProjectShapeCacheEntry(live, read, read.revision) !== read) return { record, read };
+        const [mine, bodies] = [designPartsOf(read), bodiesFingerprint(read.shapes)];
+        serverParts.restore(record!.revision, mine, bodies);
+        if (!serverParts.holds && serverParts.unsent(mine, bodies) && serverParts.ofAnotherTab() && await openInAnotherTab(activeProjectId)) serverParts.leaveToOtherTab();
+        return { record, read };
+      })
+      .then(({ record, read }) => {
         // A newer run of this effect (the list written back, the design switched) owns the opening mark and its timer;
         // this one arms none, or it would clear the mark of a later opening (Antigravity, #2411).
         if (canceled) return;
@@ -2306,7 +2635,7 @@ export default function Home() {
         if (record && "savedWithNewerVersion" in record) warnOfNewerDesign(activeProject.name, record.savedWithNewerVersion);
         const loadedRevision = record?.revision ?? 0;
         const revision = Math.max(activeProject.revision ?? 0, loadedRevision, 1);
-        const loadedEntry = projectShapeCacheEntry(Math.max(loadedRevision, 1), record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
+        const loadedEntry = read ?? projectShapeCacheEntry(1, []);
         const entry = loadedEntry.revision === revision ? loadedEntry : { ...loadedEntry, revision };
         storedShapeEntriesRef.current.add(entry);
         setProjectShapesById((current) => {
@@ -2637,6 +2966,7 @@ export default function Home() {
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(snapshot.projectId, revision);
     const entry = projectShapeCacheEntryFromEditor(revision, snapshot.shapes, snapshot.history, snapshot.historyIndex, snapshot.assets, snapshot.attachments);
+    if (editorHistoryLoaded) serverPartsOf(snapshot.projectId).handedOn(revision, bodiesFingerprint(snapshot.shapes), designPartsOf(entry));
     setProjectShapesById((current) => {
       const existing = current[snapshot.projectId];
       if (existing && existing.revision > revision) {
@@ -2665,6 +2995,7 @@ export default function Home() {
       .then((result) => {
         // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
         if (result?.skipped) return;
+        serverPartsOf(snapshot.projectId).stored(revision);
         setProjectSaveFailure(null);
         // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
@@ -2741,6 +3072,9 @@ export default function Home() {
         }
       });
   }, [clearUnsavedProject, diagnoseSaveFailure]);
+
+  const updateProjectShapesRef = useRef(updateProjectShapes);
+  updateProjectShapesRef.current = updateProjectShapes;
 
   /**
    * A revision for writing a design's stored copy from the start page (a backup restored over it, the design cut to its
@@ -2854,7 +3188,7 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
 
-  const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => {
+  const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void; fileRevision?: string }) => {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     // An opening that does not end said nothing at all: "Validating …" stayed and nothing came (#1639). After a while
     // the notice says which step it is on, and so does the bug report, whose last messages are these.
@@ -2866,6 +3200,8 @@ export default function Home() {
       setDashboardNotice(message);
       options?.onSlow?.(message);
     }, OPENING_SLOW_NOTICE_MS);
+    // Set while something is written that has to be put back if the design cannot be stored.
+    let putBack: (() => Promise<void>) | null = null;
     try {
       const bytes = await file.arrayBuffer();
       step = 2;
@@ -2879,6 +3215,17 @@ export default function Home() {
         ? projectsRef.current.find((project) => project.sharedProject?.fileName === sharedProject.fileName
           && (project.sharedProject?.path ?? "") === (sharedProject.path ?? ""))
         : undefined;
+      const { limit, ownVersion, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, options?.fileRevision);
+      putBack = () => dropOwnVersion(existing, ownVersion);
+      if (existing && limit) {
+        // Nothing is taken over, the older revision included, and no automatic save goes until the design is opened again.
+        serverPartsOf(existing.id).refuse();
+        const message = `${serverPartsLimitText(limit)} ${t("status.serverSaveStopped")}`;
+        setDashboardNotice(message);
+        setOpenedMessage({ projectId: existing.id, text: message, wrong: true });
+        openEditor(existing.id, { allowMissingFromStorage: true });
+        return { ok: false, message };
+      }
       const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
       const project: DashboardProject = {
         // Der Dateiname sticht den Namen im Paket: Auf der Karte steht der
@@ -2889,16 +3236,16 @@ export default function Home() {
         createdAt: restored.createdAt,
         updatedAt: writeRevision,
         revision: writeRevision,
-        shapes: restored.shapes.length,
-        workspace: restored.workspace,
-        snapGrid: restored.snapGrid,
-        placementElevation: restored.placementElevation,
-        placementWorkplane: restored.placementWorkplane,
+        shapes: state.shapes.length,
+        workspace: sides.workspace,
+        snapGrid: sides.snapGrid,
+        placementElevation: sides.placementElevation,
+        placementWorkplane: sides.workplane,
         sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         sharedProject: sharedProject ? { fileName: sharedProject.fileName, revision: sharedProject.revision, path: sharedProject.path ?? "" } : undefined,
       };
-      await loadEditorHistory();
-      const entry = projectShapeCacheEntry(writeRevision, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+      const entry: ProjectShapeCacheEntry = { ...state, revision: writeRevision };
+      let sidesWhole = true;
       // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
       // they were missing from both until the design was next changed.
@@ -2910,23 +3257,34 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
-      } else if (sharedProject && existing.sharedProject?.revision !== sharedProject.revision) {
-        // A file changed on the server since this copy was made says what it holds now (the description can be
-        // written from the card there): the copy's older values would go back into the file with the next save.
-        writeReplacedSidecars(project.id, restored);
+      } else if (sharedProject) {
+        const { undo, whole } = writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== sharedProject.revision, sides, sidesJoined);
+        sidesWhole = whole;
+        putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
+      putBack = null;
       clearUnsavedProject(project.id, writeRevision);
       step = 4;
       // A file opened as a new design goes where new designs go; a server design is there already.
       const { project: placed, problem } = sharedProject || existing ? { project } : await placeNewDesignRef.current(project);
       if (placed.sharedProject && !sharedProject) void refreshSharedProjects();
+      updateProjectsNow((current) => current.some((entryProject) => entryProject.id === project.id)
+        ? current.map((entryProject) => (entryProject.id === project.id ? project : entryProject))
+        : [placed, ...current], false);
+      if (sharedProject) {
+        // The settings and the workplane are in the list. Where that or the rest could not be written, it is not known
+        // what was changed here beside the bodies, and the file's counts the next time.
+        const listed = storeProjectListNow();
+        const file = { ...opened, sides: sidesWhole && listed ? opened.sides : undefined, revision: sharedProject.revision, storedAt: writeRevision };
+        // An editor that has the design puts the two together itself, with what is dragged or typed there by then.
+        if (merged && !serverPartsOf(project.id).holds) serverPartsOf(project.id).opened(designPartsOf(theirs), file);
+        else serverPartsOf(project.id).came(merged ? theirs : entry, { ...file, shownHistory: entry.history });
+        showJoinedSides(project.id);
+      }
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       // Saving later writes into the file it came from (#251).
       if (fileHandle) rememberLylFile(project.id, fileHandle, lylFileStamp(file));
-      setProjects((current) => current.some((entryProject) => entryProject.id === project.id)
-        ? current.map((entryProject) => (entryProject.id === project.id ? project : entryProject))
-        : [placed, ...current]);
       const openedMessage = sharedProject
         ? t("notice.openedServerProject", { name: sharedProject.name })
         : t("notice.openedLocalProject", { name: file.name });
@@ -2934,12 +3292,14 @@ export default function Home() {
       const versionMessage = restored.savedWithNewerVersion
         ? `${openedMessage}. ${t("notice.newerDesignOpened", { saved: restored.savedWithNewerVersion, current: LYL_CREATED_WITH_VERSION })}`
         : openedMessage;
-      const message = problem ? `${versionMessage}. ${problem}` : versionMessage;
+      const message = [versionMessage, problem, ownVersion && ownVersionText(project, ownVersion)].filter(Boolean).join(". ");
       setDashboardNotice(message);
+      if (ownVersion) setOpenedMessage({ projectId: project.id, text: ownVersionText(project, ownVersion), wrong: true });
       warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
       openEditor(project.id, { allowMissingFromStorage: true });
       return { ok: true, message };
     } catch (error) {
+      await putBack?.();
       const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
       setDashboardNotice(message);
       return { ok: false, message };
@@ -2970,9 +3330,8 @@ export default function Home() {
     const key = sharedProjectKey(sharedProject);
     setOpeningSharedKey(key);
     setDashboardNotice(t("notice.openingShared", { name: sharedProject.name }));
-    try {
-      // After an upload of its working copy still on its way: the newest file, not the older one over that copy.
-      const { live } = await settledSharedCard(sharedProject);
+    // After an upload of its working copy still on its way: the newest file, not the older one over that copy.
+    const read = async (live: SharedProject) => {
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(live.path ?? "", live.fileName)}`, { cache: "no-store" });
       if (!response.ok) {
         if (response.status === 404 && isServerFavorite(designFavoritesRef.current, live)) {
@@ -2988,7 +3347,8 @@ export default function Home() {
         const payload = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(payload.error ?? t("error.sharedFailDownload"));
       }
-      const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || live.revision;
+      const named = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "");
+      const revision = named || live.revision;
       const file = new File([await response.blob()], live.fileName, { type: LYL_MEDIA_TYPE });
       if (inStudentsFolder(live.path)) {
         // A student's design is read, never written (Discussion #2536): it opens as a copy of the teacher's, in their
@@ -2998,7 +3358,10 @@ export default function Home() {
         if (opened.ok) setDashboardNotice(t("notice.openedStudentCopy", { name: live.name, student }));
         return;
       }
-      await openLylProjectFromFile(file, { ...live, revision });
+      await openLylProjectFromFile(file, { ...live, revision }, undefined, { fileRevision: named || undefined });
+    };
+    try {
+      await readSharedInTurn(sharedProject, read);
     } catch (error) {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.openSharedFailed"));
     } finally {
@@ -3165,6 +3528,7 @@ export default function Home() {
           && (project.sharedProject?.path ?? "") === where && project.sharedProject.revision === loaded.revision;
         projectsRef.current.filter(follows).forEach((project) => {
           writeDesignDescription(project.id, text);
+          describedSinceSaveRef.current.add(project.id);
           if (saved.fileName && saved.fileName !== live.fileName) {
             (renamedAwayRef.current[project.id] ??= new Set()).add(live.fileName);
             renamedAwayRef.current[project.id]?.delete(saved.fileName);
@@ -3324,10 +3688,10 @@ export default function Home() {
    */
   const takeSharedProjectIntoBrowser = useCallback(async (sharedProject: SharedProject) => {
     setDashboardNotice(t("notice.takingIntoBrowser", { name: sharedProject.name }));
-    try {
-      // A save or rename of the working copy still on its way to the server goes first, so the file fetched is the
-      // newest, under the name it left (Antigravity round 35).
-      const { live, workingId } = await settledSharedCard(sharedProject);
+    let putBack: (() => Promise<void>) | null = null;
+    // A save or rename of the working copy still on its way to the server goes first, so the file fetched is the
+    // newest, under the name it left (Antigravity round 35).
+    const read = async (live: SharedProject, workingId: string | null) => {
       const where = live.path ?? "";
       const fileName = live.fileName;
       const existing = workingId ? projectsRef.current.find((project) => project.id === workingId) : undefined;
@@ -3336,7 +3700,8 @@ export default function Home() {
         const payload = await response.json().catch(() => ({})) as { error?: string };
         throw new Error(payload.error ?? t("notice.openSharedFailed"));
       }
-      const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || live.revision;
+      const named = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "");
+      const revision = named || live.revision;
       const { importLylProject } = await loadLylProject();
       const restored = (await relieveOverFineCadMeshes(await importLylProject(await response.arrayBuffer()), remeshCadBrepLater)).project;
       // The picture lives beside the file on the server and goes with it, so this browser keeps a copy of its own.
@@ -3344,24 +3709,27 @@ export default function Home() {
       // Asked for at the revision just fetched: the card's address or the working copy's can name another one (a 404).
       const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision })).catch(() => null);
       const now = Date.now();
+      // The file on the server goes afterwards: what does not fit beside the files and notes of here would be gone.
+      const { limit, ownVersion, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, named || undefined);
+      putBack = () => dropOwnVersion(existing, ownVersion);
+      if (limit) throw new Error(serverPartsLimitText(limit));
       const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
       const project: DashboardProject = {
         ...(existing ?? newProject(sharedProject.name, projectsRef.current.length, restored.shapes.length, null)),
         createdAt: restored.createdAt,
         updatedAt: writeRevision,
         revision: writeRevision,
-        shapes: restored.shapes.length,
-        workspace: restored.workspace,
-        snapGrid: restored.snapGrid,
-        placementElevation: restored.placementElevation,
-        placementWorkplane: restored.placementWorkplane,
+        shapes: state.shapes.length,
+        workspace: sides.workspace,
+        snapGrid: sides.snapGrid,
+        placementElevation: sides.placementElevation,
+        placementWorkplane: sides.workplane,
         sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         thumbnailUrl: picture,
         folderId: null,
         sharedProject: undefined,
       };
-      await loadEditorHistory();
-      const entry = projectShapeCacheEntry(writeRevision, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+      const entry: ProjectShapeCacheEntry = { ...state, revision: writeRevision };
       // Before the save, which packs these values with the design.
       if (!existing) {
         if (restored.view) writeDesignView(project.id, restored.view);
@@ -3371,17 +3739,25 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
-      } else if (existing.sharedProject?.revision !== revision) {
-        // Changed on the server since the working copy was made: the file says what it holds now, and the copy's
-        // older values would go into the design kept here. The view stays the copy's own.
-        writeReplacedSidecars(project.id, restored);
+      } else {
+        // The view stays the copy's own.
+        const { undo } = writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== revision, sides, sidesJoined);
+        putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
+      putBack = null;
       clearUnsavedProject(project.id, writeRevision);
+      if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, { ...opened, revision, storedAt: writeRevision, shownHistory: entry.history });
+      showJoinedSides(project.id);
+      // It has no server file any more; where the editor has yet to take the state, as soon as it did.
+      const parts = serverPartsOf(project.id);
+      const show = parts.onTaken;
+      if (parts.waiting()) parts.onTaken = () => { show?.(); parts.untied(); };
+      else parts.untied();
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
-        : [project, ...current]);
+        : [project, ...current], false);
       warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
       // Stored here: now the file on the server can go, but only the one that was fetched.
       const removal = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, {
@@ -3392,7 +3768,7 @@ export default function Home() {
         const payload = removal ? await removal.json().catch(() => ({})) as { error?: string } : {};
         const reason = payload.error ? localizedError(payload.error) : t("notice.deleteSharedFailed");
         updateDesignFavorites((current) => migrateServerFavoriteToBrowser(current, { path: where, fileName }, project.id, true));
-        setDashboardNotice(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}`);
+        setDashboardNotice(`${t("notice.takenIntoBrowserKept", { name: sharedProject.name })} ${reason}${ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""}`);
         await refreshSharedProjects();
         return;
       }
@@ -3400,20 +3776,24 @@ export default function Home() {
       setSharedProjects((current) => current.filter((candidate) => !(candidate.fileName === fileName && (candidate.path ?? "") === where)));
       setSharedSearch((current) => current && { ...current, projects: current.projects.filter((candidate) => !(candidate.fileName === fileName && (candidate.path ?? "") === where)) });
       setSharedTotal((total) => (total === null ? null : Math.max(0, total - 1)));
-      setDashboardNotice(t("notice.takenIntoBrowser", { name: sharedProject.name }));
+      setDashboardNotice(t("notice.takenIntoBrowser", { name: sharedProject.name }) + (ownVersion ? ` ${ownVersionText(project, ownVersion)}` : ""));
+    };
+    try {
+      await readSharedInTurn(sharedProject, read);
     } catch (error) {
+      await (putBack as (() => Promise<void>) | null)?.();
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.takeIntoBrowserFailed"));
     }
   }, [claimStoredWriteRevision, clearUnsavedProject, refreshSharedProjects]);
 
-  const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => {
+  const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached, packed: packedParts }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => {
     const projectId = activeProjectId;
     if (!projectId || !projects.some((project) => project.id === projectId)) throw new Error(t("status.sharedNoProject"));
     const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     const thumbnailResponse = await fetch(thumbnailDataUrl);
     const thumbnail = await thumbnailResponse.blob();
     if (thumbnail.type !== "image/png" || thumbnail.size === 0) throw new Error("Could not prepare the shared project thumbnail");
-    let failure: (Error & { conflict?: boolean }) | null = null;
+    let failure: (Error & { conflict?: boolean; outdated?: boolean }) | null = null;
     // Queued behind a rename or an earlier save still on its way: the name and revision are read when it is this one's turn.
     const savedProject = await queueSharedStep(projectId, async () => {
       const activeProject = projectsRef.current.find((project) => project.id === projectId);
@@ -3427,9 +3807,12 @@ export default function Home() {
       const own = activeProject.sharedProject;
       // An automatic save meant for a server file after "Take into browser" unbound it must not recreate the deleted
       // file with If-None-Match: "*" and re-bind the local design back to the server.
+      const outdated = Boolean(packedParts && serverPartsOf(projectId).outdated(packedParts));
       if (targetFileName && !detached && !own) {
         failure = new Error(t("status.sharedNoProject"));
         failure.conflict = true;
+        // Packed before that: nobody else changed anything, and the design is not stopped by it.
+        if (outdated) Object.assign(failure, { conflict: false, outdated: true });
         return undefined;
       }
       const meantFile = !detached && own && targetFileName && renamedAwayRef.current[projectId]?.has(targetFileName) ? own.fileName : targetFileName;
@@ -3439,15 +3822,30 @@ export default function Home() {
         binding: detached ? undefined : activeProject.sharedProject,
         targetFileName: meantFile,
       });
+      // Opened from the server again since this was packed: sent now, it would take from the file what came in then.
+      if (saveBackToSource && outdated) {
+        failure = new Error(t(serverPartsOf(projectId).full ? "status.serverSaveStopped" : "status.serverSaveRetry"));
+        failure.outdated = true;
+        return undefined;
+      }
       // Back into its own folder, or into the one currently open in the store.
       const targetPath = saveBackToSource ? (activeProject.sharedProject?.path ?? "") : writableStorePath(sharedPathRef.current);
       const headers: Record<string, string> = {};
-      if (saveBackToSource && activeProject.sharedProject) headers["If-Match"] = `"${activeProject.sharedProject.revision}"`;
+      if (saveBackToSource && activeProject.sharedProject) headers["If-Match"] = `"${serverPartsOf(projectId).savesOver(activeProject.sharedProject.revision, packedParts)}"`;
       else headers["If-None-Match"] = "*";
-      const formData = new FormData();
-      formData.append("project", new Blob([body], { type: LYL_MEDIA_TYPE }), fileName);
-      formData.append("thumbnail", thumbnail, `${fileName}.png`);
       const description = readDesignDescription(activeProject.id);
+      let packed: BlobPart = body;
+      if (!detached && describedSinceSaveRef.current.has(projectId)) {
+        // The name stays the packed one: a save under another name carries that name. A package that cannot be packed
+        // anew goes as it is, the server decides about it as always (Antigravity round 3).
+        const repacked = await (await loadLylProject()).withLylDescription(bytes, description).catch(() => null);
+        if (repacked && repacked !== bytes) packed = repacked.slice().buffer as ArrayBuffer;
+        // Packed after the description was written, and so is every save after this one, unless it changed just now.
+        else if (repacked && readDesignDescription(projectId) === description) describedSinceSaveRef.current.delete(projectId);
+      }
+      const formData = new FormData();
+      formData.append("project", new Blob([packed], { type: LYL_MEDIA_TYPE }), fileName);
+      formData.append("thumbnail", thumbnail, `${fileName}.png`);
       if (description) formData.append("description", description);
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(targetPath, fileName)}`, { method: "POST", headers, body: formData });
       const payload = await response.json().catch(() => ({})) as { error?: string; project?: SharedProject };
@@ -3463,7 +3861,12 @@ export default function Home() {
         (renamedAwayRef.current[projectId] ??= new Set()).add(own.fileName);
         renamedAwayRef.current[projectId]?.delete(saved.fileName);
       }
-      if (!detached) setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath });
+      if (!detached) {
+        setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath }, false);
+        if (packedParts) serverPartsOf(projectId).sent(packedParts, saved.revision);
+        // After what is known of the file: the list tells the other tabs that it is another one.
+        storeProjectListNow();
+      }
       if (!detached && saveBackToSource && own) {
         updateDesignFavorites((current) => updateServerFavorite(
           current,
@@ -3508,7 +3911,8 @@ export default function Home() {
     const packed = await projectPackageBytes(project);
     // A design whose content the browser lost goes up empty and its card is bound to that empty file (#2411).
     if (packed.missing && project.shapes > 0) throw new Error(t("notice.designContentMissing", { name: project.name }));
-    const { withLylThumbnail } = await loadLylProject();
+    const { packagedDesignParts, withLylThumbnail } = await loadLylProject();
+    const holds = await packagedDesignParts(packed.bytes);
     const bytes = await withLylThumbnail(packed.bytes, await projectThumbnailPngBytes(project.thumbnailUrl).catch(() => null));
     const { fileName } = sharedProjectSaveTarget({ projectName: project.name, exportName: project.name, binding: undefined });
     // A package that fills its buffer goes as it is: copying it cost another whole package in memory (Antigravity round 40).
@@ -3537,6 +3941,10 @@ export default function Home() {
     if (!response.ok || !answer.project) {
       throw new Error(response.status === 409 ? t("notice.serverNameTaken", { name: project.name }) : answer.error ?? t("notice.saveSharedFailed"));
     }
+    const cached = projectShapesByIdRef.current[project.id];
+    const bodies = cached && storedShapeEntriesRef.current.has(cached) && editorHistoryLoaded ? bodiesFingerprint(cached.shapes) : undefined;
+    if (holds) serverPartsOf(project.id).sent({ parts: holds, sides: holds.sides, bodies, copy: cached && bodies ? cached.revision : project.revision }, answer.project.revision);
+    else serverPartsOf(project.id).untied();
     embedHostLinkRef.current?.saved([answer.project.path ?? targetPath, answer.project.fileName].filter(Boolean).join("/"));
     return answer.project;
   }, []);
@@ -4019,7 +4427,7 @@ export default function Home() {
           ...(missing.length ? [t("notice.backupSkipped", { count: missing.length, names: missing.join("; ") })] : []),
           ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
         ];
-        setDashboardNotice(notes.join(" "));
+        setDashboardNotice(joinNotices(notes));
       };
       if (await writeBackupTarget(target, zip, (name, packed) => handOverBackup(name, packed, finished))) finished();
     } catch (error) {
@@ -4193,8 +4601,8 @@ export default function Home() {
         setDashboardNotice(t("notice.backingUp", { index, total }));
         writeBackupProgress({ index, total, name });
       });
-      // As in the browser's backup, a shape that cannot be read does not cost the designs.
-      const shapes = await serverCustomShapesBackupEntries().catch(() => ({ entries: [], count: 0, skipped: [] as string[] }));
+      // As in the browser's backup, a shape that cannot be read does not cost the designs, nor does the library as a whole.
+      const shapes = await serverCustomShapesBackupEntries().catch(() => ({ entries: [], count: 0, skipped: [unreadableLibraryName()] }));
       shapes.entries.forEach((entry) => writer.add(entry.name, entry.bytes));
       // The settings are this browser's, as in the browser's backup (Discussion #1678).
       try {
@@ -4215,7 +4623,7 @@ export default function Home() {
         const parts = [done];
         if (left.length) parts.push(t("notice.backupSkipped", { count: left.length, names: left.join("; ") }));
         if (truncated) parts.push(t("notice.backupTruncated"));
-        setDashboardNotice(parts.join(" "));
+        setDashboardNotice(joinNotices(parts));
       };
       if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {
@@ -4412,6 +4820,7 @@ export default function Home() {
             // emptied card still had beside it is not the backup's (Antigravity round 28), as for a version taken below.
             writeDesignView(refilled.id, restored.view ?? null);
             writeReplacedSidecars(refilled.id, restored);
+            serverPartsOf(refilled.id).replaced();
             await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled), restoreSaveOptions());
             if (activeProjectId === refilled.id) setActiveProjectId(null);
             setProjectShapesById((current) => {
@@ -4539,6 +4948,7 @@ export default function Home() {
           // after the backup (a saved view, a named selection, a measurement) goes with the version it belonged to.
           writeDesignView(taken.id, restored.view ?? null);
           writeReplacedSidecars(taken.id, restored);
+          serverPartsOf(taken.id).replaced();
           await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken), restoreSaveOptions());
           if (choice === "replace" && restored.shapes.length === 0) {
             knownDesignThumbnails.delete(taken.id);
@@ -4888,6 +5298,7 @@ export default function Home() {
       const revision = await claimStoredWriteRevision(projectId, Math.max(Date.now(), (project.revision ?? 0) + 1));
       await loadEditorHistory();
       const entry = projectShapeCacheEntry(revision, current?.shapes ?? stored.shapes ?? [], current ? [current] : undefined, 0, stored.assets ?? [], stored.attachments);
+      serverPartsOf(projectId).storedAgain(revision, stored.revision, designPartsOf(entry), bodiesFingerprint(entry.shapes));
       markEntryStored(entry, await saveProjectShapes(projectId, entry, projectShapeSaveContext(project)));
       clearUnsavedProject(projectId, revision);
       // The cut entry is newer than any stored revision, so the editor takes it instead of reading the package again.
@@ -4923,17 +5334,7 @@ export default function Home() {
       };
       await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, stored.shapes ?? [], stored.history, stored.historyIndex, stored.assets ?? [], stored.attachments);
-      // The bodies keep their ids in the copy, so the measurements of the tape measure fit it as they did the original (#881).
-      // So do the named selections, the saved views and the framing square. All before the save, which packs them
-      // with the copy.
-      writeTape(copy.id, readTape(source.id));
-      writeDesignView(copy.id, readDesignView(source.id));
-      writeSavedViews(copy.id, readSavedViews(source.id));
-      writeSelectionSets(copy.id, readSelectionSets(source.id));
-      writeCornerRulers(copy.id, readCornerRulers(source.id));
-      // The drawing number and revision go with it, to be changed for the copy's own drawings.
-      writeDesignDrawingInfo(copy.id, readDesignDrawingInfo(source.id));
-      writeDesignDescription(copy.id, readDesignDescription(source.id));
+      copyDesignSidecars(source.id, copy.id);
       markEntryStored(entry, await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy)));
       const picture = await projectThumbnailDataUrl(source.thumbnailUrl);
       // With new designs on the server, the copy goes there too, beside a server original or into the open folder. The
@@ -4968,7 +5369,7 @@ export default function Home() {
     const source = request.sourceProjectId ? projects.find((project) => project.id === request.sourceProjectId) : undefined;
     const taken = projects.map((project) => project.name);
     const isTaken = (name: string) => taken.some((candidate) => candidate.trim().toLowerCase() === name.trim().toLowerCase());
-    const wished = request.name?.trim().slice(0, PROJECT_NAME_LIMIT);
+    const wished = sliceStartSafe(request.name?.trim() ?? "", PROJECT_NAME_LIMIT);
     // Der Wunschname traegt die Zeit des Standes oder den eingegebenen Namen. Steht er schon in der
     // Uebersicht, wird er zur Kopie.
     const name = wished && !isTaken(wished)
@@ -5011,8 +5412,23 @@ export default function Home() {
     return t(request.noticeKey ?? "notice.createdFromHistory", { name: placed.name }) + (problem ? ` ${problem}` : "");
   }, [placeNewDesign, projects, refreshSharedProjects, updateProjectSnapshot]);
 
+  /** The open editor takes the server file's bodies over changed ones of here that were not kept yet: they were changed until just now. */
+  const keepOwnVersionOfOpen = (own: HeldDesignState) => {
+    const now = projectsRef.current.find((project) => project.id === activeProjectIdRef.current);
+    if (!now) return;
+    // The page has put the file's state in place already; the version of here goes with what stood beside it before.
+    const before = beforeOpeningRef.current.get(now.id);
+    const source = before?.project ?? now;
+    const into = projectsRef.current.find((project) => project.id === ownVersionsRef.current.get(source.id)?.id);
+    void keepOwnVersion(source, own, { into, beside: before?.beside, whatever: true }).then((copy) => {
+      setOpenedMessage({ projectId: source.id, text: ownVersionText(source, copy), wrong: true });
+    }).catch(() => {
+      setOpenedMessage({ projectId: source.id, text: t("notice.projectShapesSaveFailed"), wrong: true });
+    });
+  };
+
   const renameProject = (projectId: string, name: string) => {
-    const nextName = name.trim().slice(0, PROJECT_NAME_LIMIT);
+    const nextName = sliceStartSafe(name.trim(), PROJECT_NAME_LIMIT);
     if (!nextName) return;
     const existing = projectsRef.current.find((project) => project.id === projectId);
     if (!existing || existing.name === nextName) return;
@@ -5119,6 +5535,7 @@ export default function Home() {
     const text = normalizeDesignDescription(description);
     if (text === readDesignDescription(projectId)) return;
     writeDesignDescription(projectId, text);
+    describedSinceSaveRef.current.add(projectId);
     setDescriptionsChanged((count) => count + 1);
     void sendDescriptionToServer(projectId);
   };
@@ -5361,6 +5778,7 @@ export default function Home() {
               embedHost={embedHost}
               onSendToEmbedHost={sendToEmbedHost}
               serverFileName={activeProject?.sharedProject?.fileName ?? null}
+              serverParts={activeProjectId ? serverPartsOf(activeProjectId) : null}
               onProjectShapesChange={updateProjectShapes}
               onProjectSnapshot={updateProjectSnapshot}
               isProjectThumbnailMissing={isProjectThumbnailMissing}
@@ -5373,6 +5791,7 @@ export default function Home() {
               }}
               onEditProjectDetails={() => setDetailsDesignId(activeProjectId)}
               onCreateProjectFromState={createProjectFromHistoryState}
+              onKeepOwnVersion={keepOwnVersionOfOpen}
               projectId={activeProjectId}
               projectName={activeProject?.name}
               projectCreatedAt={activeProject?.createdAt}
@@ -6760,7 +7179,7 @@ function Dashboard({
               <UpdatePreview update={update} currentVersion={LYL_CREATED_WITH_VERSION} />
             </aside>
           ) : null}
-          {announcements.shown && !simpleMode ? <AnnouncementCard announcement={announcements.shown} reveal={announcements.reopened} onClose={announcements.close} /> : null}
+          {announcements.shown && !simpleMode ? <AnnouncementCard announcement={announcements.shown} dismissible={announcements.dismissible} reveal={announcements.reopened} onClose={announcements.close} /> : null}
           {welcome.hidden === false && !simpleMode ? (
             <DashboardWelcome open={(!hasProjects && !sharedTotal) || welcomeReopened} onHide={welcome.hide} />
           ) : null}

@@ -370,6 +370,9 @@ function ensure_store_guard(string $root): void
     }
 }
 
+/** The longest name of a design, without its ending. */
+const STEM_LENGTH = 115;
+
 /** The same sanitising the Node route applies, so both write identical names. */
 function project_stem(string $requested, bool $wideSpaces = true): string
 {
@@ -380,7 +383,9 @@ function project_stem(string $requested, bool $wideSpaces = true): string
     $stem = $wideSpaces ? js_collapse_whitespace($stem) : preg_replace('/\s+/', ' ', $stem);
     // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
     $stem = ltrim($wideSpaces ? js_trim($stem) : trim($stem), '. ');
-    $stem = first_characters($stem, 115);
+    // No blank at the end of the cut: read back it would be trimmed, and the design could not be opened under its name.
+    $stem = first_characters($stem, STEM_LENGTH);
+    $stem = $wideSpaces ? js_trim($stem) : trim($stem);
     return $stem === '' ? 'Untitled project' : $stem;
 }
 
@@ -474,6 +479,12 @@ function existing_project_file_name(string $requested): string
     $asWritten = project_stem($requested, false) . $extension;
     if ($asWritten === $requested) {
         return $asWritten;
+    }
+    // Up to 1.212.0 a name cut right behind a blank kept the blank: such a file is listed and must open as well.
+    $stem = substr($requested, 0, -strlen($extension));
+    if (substr($requested, -strlen($extension)) === $extension && substr($stem, -1) === ' ' && first_characters($stem, STEM_LENGTH) === $stem && first_characters($stem, STEM_LENGTH - 1) !== $stem
+        && substr($stem, 0, -1) . $extension === $asWritten) {
+        return $requested;
     }
     return project_stem($requested) . $extension;
 }
@@ -1306,13 +1317,33 @@ function is_the_locked_file(string $lockPath, string $otherPath): bool
 }
 
 /**
+ * How the hidden files begin that this one is written to before it is put in its place (`.Box.lyl.<id>.tmp`), the one
+ * to write under first. A disk of Linux takes 255 bytes for a name, and a Chinese, Japanese or Thai character is three:
+ * where the name would get too long, a short sum of it stands for it. What lies there under the full name is still this
+ * one's. The Node route (lib/storeTemporary.ts) makes the same, and counts with its longer id here as well.
+ */
+function temporary_starts(string $fileName): array
+{
+    $full = '.' . $fileName . '.';
+    $short = '.' . substr(hash('sha256', $fileName), 0, 32) . '.';
+    return strlen($fileName) + 1 + 1 + 36 + 4 <= 255 ? [$full, $short] : [$short, $full];
+}
+
+/** A hidden name of its own for each call, so two requests at once never write into one file. */
+function temporary_name(string $fileName): string
+{
+    return temporary_starts($fileName)[0] . bin2hex(random_bytes(8)) . '.tmp';
+}
+
+/**
  * Removes what a request that died has left of this design: the hidden file of half a save or half a copy, by either
- * server (`.Box.lyl.<id>.tmp`), once it is older than a day. Under the design's lock, so that nobody is writing it.
+ * server (temporary_starts), once it is older than a day. Under the design's lock, so that nobody is writing it.
  */
 function remove_dead_uploads(string $folder, string $fileName): void
 {
-    $start = '.' . $fileName . '.';
+    $starts = temporary_starts($fileName);
     foreach (@scandir($folder, SCANDIR_SORT_NONE) ?: [] as $name) {
+        $start = strncmp($name, $starts[0], strlen($starts[0])) === 0 ? $starts[0] : $starts[1];
         if (strncmp($name, $start, strlen($start)) !== 0 || preg_match('/^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{16})\.tmp$/D', substr($name, strlen($start))) !== 1) {
             continue;
         }
@@ -1465,16 +1496,21 @@ function fold_typed(string $text): string
  */
 function search_store(string $root, string $term): void
 {
-    $needle = fold_typed(function_exists('mb_strtolower') ? mb_strtolower($term) : strtolower($term));
+    // As designSearch.ts: small letters, an umlaut or accent always one sign where PHP has the extension for it.
+    $plain = static function (string $text): string {
+        $lower = function_exists('mb_strtolower') ? mb_strtolower($text) : strtolower($text);
+        $composed = class_exists('Normalizer') ? Normalizer::normalize($lower, Normalizer::FORM_C) : false;
+        return fold_typed($composed === false ? $lower : $composed);
+    };
+    $needle = $plain($term);
     $projects = [];
     $folders = [];
     $truncated = false;
     $visited = 0;
     $thumbnailListings = [];
 
-    $contains = static function (string $haystack) use ($needle): bool {
-        $lower = fold_typed(function_exists('mb_strtolower') ? mb_strtolower($haystack) : strtolower($haystack));
-        return $needle === '' || strpos($lower, $needle) !== false;
+    $contains = static function (string $haystack) use ($needle, $plain): bool {
+        return $needle === '' || strpos($plain($haystack), $needle) !== false;
     };
 
     $walk = static function (string $folder, int $depth) use (&$walk, $root, $contains, &$projects, &$folders, &$truncated, &$visited, &$thumbnailListings): void {
@@ -2056,7 +2092,7 @@ function handle_save(string $root, string $folder): void
         }
     }
 
-    $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $fileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $temporaryPath = $folder . DIRECTORY_SEPARATOR . temporary_name($fileName);
     cleanup_later($temporaryPath);
     if (!move_received_file($receivedPath, $temporaryPath, $uploaded)) {
         fail('The store folder is not writable by the web server', 500);
@@ -2067,11 +2103,10 @@ function handle_save(string $root, string $folder): void
     $thumbnailWritten = false;
     if ($thumbnailBytes !== null) {
         make_picture_folder($folder);
-        $pendingThumbnail = thumbnail_path($folder, $fileName, $savedRevision);
         // Written beside its place first and moved there only once the project is: written straight onto its name,
         // a failed move in the same second at the same size took away the picture the project already had
         // (Antigravity round 33). Removed again unless the project below makes it into place.
-        $temporaryThumbnail = $pendingThumbnail . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        $temporaryThumbnail = $folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY . DIRECTORY_SEPARATOR . temporary_name($fileName);
         cleanup_later($temporaryThumbnail);
         // A picture that could not be written (the folder belongs to someone else) is not announced below:
         // the design is saved without one instead of showing a broken picture.
@@ -2253,7 +2288,7 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     if ($exists && ($_GET['overwrite'] ?? '') !== '1') {
         fail($fileName . ' is already in that folder', 409, ['exists' => true, 'fileName' => $fileName]);
     }
-    $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $fileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $temporaryPath = $folder . DIRECTORY_SEPARATOR . temporary_name($fileName);
     cleanup_later($temporaryPath);
     if (!move_received_file($receivedPath, $temporaryPath, false)) {
         fail('The store folder is not writable by the web server', 500);
@@ -2611,7 +2646,7 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     }
     // Copied beside it under a hidden name and put in place in one step, as a save is: a list read while a large
     // design is being copied does not show half of it, and a copy that breaks off (a full disk) leaves nothing behind.
-    $copyTemporary = $folder . DIRECTORY_SEPARATOR . '.' . $copyFileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $copyTemporary = $folder . DIRECTORY_SEPARATOR . temporary_name($copyFileName);
     // A copy cut off by the time limit is taken away when the request ends, as a half-written upload is.
     cleanup_later($copyTemporary);
     $copied = @copy($filePath, $copyTemporary);

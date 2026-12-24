@@ -25,6 +25,7 @@ import { normalizeTagBack } from "@/lib/tagBack";
 import { normalizeTextLogo } from "@/lib/textLogo";
 import { isTextKeyring } from "@/lib/textGeometry";
 import { normalizeNotes } from "@/lib/workplaneNotes";
+import { designSidesOf, type DesignPartsList, type DesignSides } from "@/lib/serverDesignParts";
 import {
   attachmentListProblem,
   attachmentProblemText,
@@ -111,7 +112,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 /** A pulley's number settings (types/layerling.ts), checked on reading a design. */
@@ -1637,6 +1638,29 @@ export async function readLylCardText(input: ArrayBuffer | Uint8Array): Promise<
   return { projectName: metadata.projectName, description: normalizeDesignDescription(metadata.description) };
 }
 
+/**
+ * The files (without their bytes) and the notes a package made here holds, for the page to know what a design it put on
+ * the server has there (lib/serverDesignParts.ts). Only project.json is read. Null when it cannot be.
+ */
+export async function packagedDesignParts(input: ArrayBuffer | Uint8Array): Promise<DesignPartsList & { sides: DesignSides } | null> {
+  const projectJson = await unzipProjectJson(projectInputBytes(input));
+  if (!projectJson) return null;
+  try {
+    const document = parseJsonBytes(projectJson) as LylProjectDocumentV1;
+    const assets = new Map(document.assets.map((asset) => [asset.id, asset]));
+    return {
+      attachments: (document.attachments ?? []).map(({ id, fileName, assetId }) => {
+        const { mediaType, sha256 } = assets.get(assetId) as LylAssetRecordV1;
+        return { id, name: fileName, mediaType, sha256 };
+      }),
+      notes: normalizeNotes(document.states.find((state) => state.id === document.sceneStateId)?.notes),
+      sides: designSidesOf(document.editor),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function exportLylProject(input: LylProjectExportInput) {
   const placementElevation = Number.isFinite(input.placementElevation) ? input.placementElevation : 0;
   const placementWorkplane = normalizePlacementWorkplane(input.placementWorkplane, placementElevation);
@@ -2977,6 +3001,13 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") throw new Error(`${label}.${key} must be a name`);
     }
   }
+  if (kind === "egg") {
+    // Lenient on purpose: eggPlan clamps the values itself, and an unknown kind of halves reads as a whole egg; only nonsense is refused.
+    for (const key of ["eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch"] as const) {
+      if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
+    }
+    if (definition.eggParts !== undefined && definition.eggParts !== null && typeof definition.eggParts !== "string") throw new Error(`${label}.eggParts must be a name`);
+  }
   if (kind === "bearing") {
     for (const key of BEARING_NUMBER_KEYS) {
       if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
@@ -3048,6 +3079,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         if (key === "brickPlay" ? number < limits.min || number > limits.max : number < 1) throw new Error(`${label}.${key} must be ${key === "brickPlay" ? `between ${limits.min} and ${limits.max}` : "at least 1"}`);
       }
     }
+    // A gear's turned cross hole (lib/shaftBore), as on the other gears; null reads as not set.
+    if (definition.boreRotation !== undefined && definition.boreRotation !== null) finiteNumber(definition.boreRotation, `${label}.boreRotation`);
     if (definition.brickV2 !== undefined && typeof definition.brickV2 !== "boolean") {
       throw new Error(`${label}.brickV2 must be true or false`);
     }
@@ -3752,6 +3785,7 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
     return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes), {
       legacyNestedSvg: true,
       legacyRotatedArcs: true,
+      legacyMarkup: true,
       ...options.svg,
     }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
@@ -4308,6 +4342,13 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
   files["project.json"] = nextProjectJson;
   stored.delete("project.json");
   return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
+}
+
+/** The package with this description in it under the name it has; the same bytes when it says so already, null when it cannot be read. */
+export async function withLylDescription(input: Uint8Array, description: string): Promise<Uint8Array | null> {
+  const card = await readLylCardText(input);
+  if (!card) return null;
+  return card.description === normalizeDesignDescription(description) ? input : withLylProjectName(input, card.projectName, description);
 }
 
 /**

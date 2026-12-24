@@ -7,7 +7,7 @@ import { RAILS_FAILED_MESSAGE, RAILS_NEED_SIDE_MESSAGE, RAILS_NO_ROOM_MESSAGE } 
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
 import { STACK_FAILED_MESSAGE, STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE } from "@/lib/shellStackMessages";
 import { TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 import { isKernelMemoryFault, isWasmMemoryFaultMessage } from "@/lib/kernelFault";
 import { localizedError } from "@/lib/userErrors";
 import type { CadModifierDeflection, CadModifierEdge, CadModifierQuality } from "@/lib/cadModifierTypes";
@@ -229,6 +229,34 @@ export function cadModifierPresetValues<Kind extends string>(
  */
 export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean }) {
   return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true, session.outward === true]);
+}
+
+type CadPreviewSession<Kind extends string, Quality extends string> = { kind: Kind; selectedEdgeIds: number[]; amount: number; quality: Quality; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean };
+
+/** What the edge tool's settings ask a preview for: only what the worker computes with, so nothing left over from the other kind. */
+export function cadPreviewSettings<Kind extends string, Quality extends string>(session: CadPreviewSession<Kind, Quality>) {
+  return {
+    kind: session.kind,
+    edgeIds: session.selectedEdgeIds,
+    amount: session.amount,
+    quality: session.quality,
+    chamferAngle: session.chamferAngle,
+    ...(session.kind === "fillet" && session.endAmount != null ? { endAmount: session.endAmount } : {}),
+    ...(session.kind === "fillet" && session.concave ? { concave: true } : {}),
+    ...((session.kind === "fillet" || session.kind === "chamfer") && session.outward ? { outward: true } : {}),
+  };
+}
+
+/**
+ * Whether the answer to `sent` is a preview of what the edge tool is set to now. A new size waits a moment before it is
+ * asked for; an answer to the one before it that comes in that moment may be shown, but not applied as the new one.
+ */
+export function cadPreviewStillWanted(sent: ReturnType<typeof cadPreviewSettings> | null, session: CadPreviewSession<string, string>) {
+  if (!sent) return false;
+  const { kind, edgeIds, amount, quality, chamferAngle, endAmount, concave, outward } = sent;
+  const wanted = cadPreviewSettings(session);
+  return JSON.stringify([kind, edgeIds, amount, quality, chamferAngle, endAmount ?? null, concave === true, outward === true])
+    === JSON.stringify([wanted.kind, wanted.edgeIds, wanted.amount, wanted.quality, wanted.chamferAngle, wanted.endAmount ?? null, wanted.concave === true, wanted.outward === true]);
 }
 
 export function defaultCadModifierTangentChain(appliedFeatureCount: number) {
@@ -554,7 +582,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   }
   const tightBend = tightBendFromMessage(rawError);
   if (tightBend !== null) {
-    return t("edge.errorTightBend", { bend: `${tightBend} mm` });
+    return t("edge.errorTightBend", { bend: `${shownNumber(tightBend)} mm` });
   }
   if (rawError.includes("cannot be filleted together")) {
     return t("edge.errorFilletTogether");

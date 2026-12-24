@@ -193,7 +193,7 @@ function sketchOutlineExtent(profile: SketchProfile) {
 }
 
 /** A value written with its keys in order, so two settings alike compare alike whatever order their keys were set in. */
-function orderedJson(value: unknown): string {
+export function orderedJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(orderedJson).join(",")}]`;
   if (value && typeof value === "object") {
     return `{${Object.keys(value).sort().filter((key) => (value as Record<string, unknown>)[key] !== undefined)
@@ -400,7 +400,7 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
   });
   const shape = shapeFromCadMesh(sketchMeshReference(source, existing), response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, sketchRebuildSnap(profile, existing, undefined, true));
   if (!shape) throw new Error(t("sketch.sweepFailed"));
-  return { ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "sweep" as const };
+  return { ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "sweep" as const, sketchPose: undefined };
 }
 
 /**
@@ -517,6 +517,7 @@ async function cadShapeFromSketchRevolve(
       sketchProfile: cloneSketchProfile(drawn),
       sketchOperation: "revolve",
       sketchRevolve: settings,
+      sketchPose: undefined,
     });
     return existing ? canonicalizeShape(carryShapePivot(existing, carryPreservedShapeMetadata(existing, revolved))) : revolved;
   } catch {
@@ -934,19 +935,20 @@ export function switchedSketchBodyPlace(existing: WorkplaneShape, _operation: Sk
  * extruded, revolved it gives a vase. The new body takes the old one's place, name and colour and stands
  * where it stood, turned as it was, the middle of its foot where it was (switchedSketchBodyPlace). A revolve
  * takes the outline left of its axis; an extrusion made from another kind is 10 mm high, as a new sketch
- * is. Edge treatments go, as when a sketch is edited.
+ * is, unless `extrudeHeight` says otherwise. Edge treatments go, as when a sketch is edited.
  */
 export async function sketchBodyAsOperation(
   existing: WorkplaneShape,
   profile: SketchProfile,
   operation: SketchOperation,
   revolveSettings: Partial<SketchRevolveSettings> = existing.sketchRevolve ?? {},
+  extrudeHeight = 10,
 ) {
   const built = operation === "revolve"
     ? await shapeFromRevolvedSketchProfile(sketchProfileLeftOfAxis(profile), revolveSettings, null)
     : operation === "sweep"
       ? await cadShapeFromSketchSweep(profile, null)
-      : await cadShapeFromSketchProfile(profile, 10, null);
+      : await cadShapeFromSketchProfile(profile, extrudeHeight, null);
   if (!built) return null;
   // Under the same id the body keeps its folder, look and links too (carryPreservedShapeMetadata): without its
   // folder the object list took the switch for taking it out of the folder (Antigravity round 35).

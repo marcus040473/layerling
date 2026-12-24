@@ -708,6 +708,15 @@ function shellGrownOutwards({ points, corners }: { points: ArrayLike<number>; co
  */
 type JoinedArchPart = { positions: Float32Array; points: Float32Array; corners: Uint32Array; open: number[] };
 
+/** A body as the kernel made it: its points, three numbers each, and its triangles' corners, three per triangle. */
+export type ArchPartBody = Pick<JoinedArchPart, "points" | "corners">;
+
+/**
+ * How older versions joined a part's pieces: up to 1.210.0 `plain`, simply put together; in 1.211.0 `overlapped`, those
+ * that only touch grown into each other by a hair (#2899).
+ */
+export type FormerArchPartJoin = "plain" | "overlapped";
+
 /**
  * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them. Where
  * pieces only touch (a dormer's roof resting on its walls), they are joined again with each shell grown by
@@ -727,8 +736,24 @@ export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayL
   return straight && (!turned || straight.lost < turned.lost) ? straight : turned;
 }
 
-/** One way of joining for unionArchPartShells; `placement` turns and moves the joined body, `lost` is the volume (mm³) it loses when it is read in again. */
-function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim: boolean, placement?: THREE.Matrix4): (JoinedArchPart & { lost: number }) | null {
+/** The points and corners of a kernel's solid. */
+function bodyOf(solid: ReturnType<ManifoldToplevel["Manifold"]["union"]>): ArchPartBody {
+  const mesh = solid.getMesh();
+  const points = new Float32Array(mesh.numVert * 3);
+  for (let v = 0; v < mesh.numVert; v += 1) {
+    for (let k = 0; k < 3; k += 1) points[v * 3 + k] = mesh.vertProperties[v * mesh.numProp + k];
+  }
+  const corners = Uint32Array.from(mesh.triVerts);
+  (mesh as unknown as { delete?: () => void }).delete?.();
+  return { points, corners };
+}
+
+/**
+ * One way of joining for unionArchPartShells; `placement` turns and moves the joined body, `lost` is the volume (mm³) it
+ * loses when it is read in again. With `only` nothing is chosen: the bodies of archPartSteadyBodies, or the one an
+ * older version joined, are put into `bodies`.
+ */
+function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim: boolean, placement?: THREE.Matrix4, only?: "steady" | FormerArchPartJoin, bodies?: ArchPartBody[]): (JoinedArchPart & { lost: number }) | null {
   const { closed, open } = shellsOf(positions, pieces);
   const made: { delete(): void }[] = [];
   const collapse = (raw: ReturnType<ManifoldToplevel["Manifold"]["union"]>) => {
@@ -842,7 +867,16 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
       made.push(fitted);
       return { joined: fitted, count: grown.count };
     };
-    const first = (!placement && plain.count > 1 && stretchedBody()) || plain.joined;
+    if (only === "steady") {
+      const moved = movedBody();
+      for (const body of moved ? [tidied(moved.joined), moved.joined] : []) if (body) bodies?.push(bodyOf(body));
+      return null;
+    }
+    const first = (only !== "plain" && !placement && plain.count > 1 && stretchedBody()) || plain.joined;
+    if (only) {
+      bodies?.push(bodyOf(first));
+      return null;
+    }
     let joined = first;
     let lost = Infinity;
     /** Takes the first body that reads in again unchanged, or else the one that loses least. */
@@ -869,20 +903,9 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
       // Never back to more pieces than the first body has.
       if (moved && lost > 0 && (inOnePiece || first === plain.joined)) attempt(moved.joined);
     }
-    const mesh = joined.getMesh();
-    const out = new Float32Array(mesh.triVerts.length * 3);
-    const points = new Float32Array(mesh.numVert * 3);
-    for (let i = 0; i < mesh.triVerts.length; i += 1) {
-      const at = mesh.triVerts[i] * mesh.numProp;
-      out[i * 3] = mesh.vertProperties[at];
-      out[i * 3 + 1] = mesh.vertProperties[at + 1];
-      out[i * 3 + 2] = mesh.vertProperties[at + 2];
-    }
-    for (let v = 0; v < mesh.numVert; v += 1) {
-      for (let k = 0; k < 3; k += 1) points[v * 3 + k] = mesh.vertProperties[v * mesh.numProp + k];
-    }
-    const corners = Uint32Array.from(mesh.triVerts);
-    (mesh as unknown as { delete?: () => void }).delete?.();
+    const { points, corners } = bodyOf(joined);
+    const out = new Float32Array(corners.length * 3);
+    for (let i = 0; i < corners.length; i += 1) for (let k = 0; k < 3; k += 1) out[i * 3 + k] = points[corners[i] * 3 + k];
     return { positions: out, points, corners, open, lost };
   } catch {
     return null;
@@ -988,6 +1011,48 @@ export function archPartIndexedBody(shape: ArchPartFields & Sized): { points: Fl
   return { points: joined.points, corners: joined.corners, stretch: source.stretch };
 }
 
+const steadyCache = new WeakMap<Float32Array, ArchPartBody[]>();
+
+/**
+ * The part joined with each face of its pieces moved out by a hair (ARCH_PART_FACE_MOVE), first without its needles and
+ * then as it is, in the frame of archPartIndexedBody: for a place where that one loses a piece. The usual join
+ * leaves hair-thin triangles; turned onto a roof, the kernel's cleaning can fold one over and take the face beside it
+ * along (a pointed dormer at 44 degrees lost a corner of its gable when it was grouped). Moved out, the pieces cross one
+ * another instead of only meeting. Kept as long as the usual body is; empty where the kernel makes none.
+ */
+export function archPartSteadyBodies(shape: ArchPartFields & Sized): readonly ArchPartBody[] {
+  const source = joinSource(shape);
+  const joined = joinedBody(source);
+  const runtime = loadedManifoldRuntime();
+  if (!joined || !runtime) return [];
+  let bodies = steadyCache.get(joined.points);
+  if (!bodies) {
+    bodies = [];
+    joinShells(runtime, source.positions, source.pieces, source.trim, undefined, "steady", bodies);
+    steadyCache.set(joined.points, bodies);
+  }
+  return bodies;
+}
+
+/**
+ * The part's triangles as an older version joined them, where the part is joined another way today (#2899); null where
+ * it still has that mesh, or before the kernel has loaded. An edge treatment stored then numbered that mesh's edges.
+ */
+export function archPartFormerTriangles(shape: ArchPartFields & Sized, join: FormerArchPartJoin): Float32Array | null {
+  const source = joinSource(shape);
+  const joined = joinedBody(source);
+  const runtime = loadedManifoldRuntime();
+  if (!joined || !runtime) return null;
+  const bodies: ArchPartBody[] = [];
+  joinShells(runtime, source.positions, source.pieces, source.trim, undefined, join, bodies);
+  if (!bodies.length) return null;
+  const { points, corners } = bodies[0];
+  const former = new Float32Array(corners.length * 3);
+  for (let i = 0; i < corners.length; i += 1) for (let k = 0; k < 3; k += 1) former[i * 3 + k] = points[corners[i] * 3 + k];
+  if (former.length === joined.positions.length && former.every((value, index) => value === joined.positions[index])) return null;
+  return stretched(former, source.stretch);
+}
+
 /**
  * The part's triangles at the size of its box, nine numbers each: one closed body once the kernel has loaded.
  * `withOpen` adds the few pieces that are not closed (a flat lid on a chimney pot) for the view; a solid for the export
@@ -1070,9 +1135,9 @@ export function archPartKernelRevision() {
 }
 
 /** The part as the view draws it (and the mesh the editor's other tools take, see editorMeshCore). */
-export function createArchPartGeometry(shape: ArchPartFields & Sized, withOpen = true): THREE.BufferGeometry {
+export function createArchPartGeometry(shape: ArchPartFields & Sized, withOpen = true, triangles = archPartTriangles(shape, withOpen)): THREE.BufferGeometry {
   const raw = new THREE.BufferGeometry();
-  raw.setAttribute("position", new THREE.Float32BufferAttribute(archPartTriangles(shape, withOpen), 3));
+  raw.setAttribute("position", new THREE.Float32BufferAttribute(triangles, 3));
   const geometry = toCreasedNormals(raw, THREE.MathUtils.degToRad(30));
   raw.dispose();
   geometry.computeBoundingBox();

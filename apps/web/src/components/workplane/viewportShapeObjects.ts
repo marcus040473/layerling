@@ -27,6 +27,7 @@ import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry, skadisNeedsKernel } from "@/lib/skadisGeometry";
 import { createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createEggGeometry } from "@/lib/eggGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
 import { createSnapFitGeometry } from "@/lib/snapFit";
@@ -75,7 +76,7 @@ import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { groundFootprintForFrame, type SelectionFrame } from "@/lib/liftGeometry";
+import { groundFootprintForFrame, rememberFrameReach, type SelectionFrame } from "@/lib/liftGeometry";
 import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -124,7 +125,7 @@ import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometr
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
-import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
 export const MIN_SHAPE_SIZE = 0.01;
 export const RENDER_LAYER_MODIFIERS = 3;
@@ -429,6 +430,16 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     headNeck: shape.headNeck,
     headTop: shape.headTop,
     headNeckStraight: shape.headNeckStraight,
+    eggParts: shape.eggParts,
+    eggWidth: shape.eggWidth,
+    eggHeight: shape.eggHeight,
+    eggWidest: shape.eggWidest,
+    eggBase: shape.eggBase,
+    eggHole: shape.eggHole,
+    eggWall: shape.eggWall,
+    eggGap: shape.eggGap,
+    eggNeck: shape.eggNeck,
+    eggPitch: shape.eggPitch,
     screwBossFastener: shape.screwBossFastener,
     // A boss grouped as a hole is drawn as its hole alone (see screwBossCavityMesh).
     screwBossAsHole: shape.kind === "screwBoss" && shape.hole ? true : undefined,
@@ -1253,6 +1264,16 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     headNeck: shape.headNeck,
     headTop: shape.headTop,
     headNeckStraight: shape.headNeckStraight,
+    eggParts: shape.eggParts,
+    eggWidth: shape.eggWidth,
+    eggHeight: shape.eggHeight,
+    eggWidest: shape.eggWidest,
+    eggBase: shape.eggBase,
+    eggHole: shape.eggHole,
+    eggWall: shape.eggWall,
+    eggGap: shape.eggGap,
+    eggNeck: shape.eggNeck,
+    eggPitch: shape.eggPitch,
     screwBossFastener: shape.screwBossFastener,
     // A boss grouped as a hole is drawn as its hole alone (see screwBossCavityMesh).
     screwBossAsHole: shape.kind === "screwBoss" && shape.hole ? true : undefined,
@@ -1795,6 +1816,14 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
 }
 
 
+/**
+ * How close an own side has to run to a workplane's axis for the handles to stand on that axis: under two hundredths of
+ * a degree. An angle is kept to hundredths, and the normal of a tiny face of an import is off by as much again. The box
+ * round a body turned further than that against the axes is larger than the body, and a pull on one size wrote the others
+ * larger too (2 degrees made a 10 mm wide bar 13.5 mm wide).
+ */
+const ALONG_WORKPLANE = 1 - 5e-8;
+
 /** The dimension of a box (its own width, height or depth) that runs along each axis of a frame. */
 export type BoxFrameDimensions = { x: "width" | "height" | "depth"; y: "width" | "height" | "depth"; z: "width" | "height" | "depth" };
 
@@ -1816,7 +1845,7 @@ export function boxDimensionsAlongAxes(
   ];
   const along = (axis: PlacementWorkplane["normal"]) => {
     const direction = new THREE.Vector3(axis.x, axis.y, axis.z).normalize();
-    return own.find((entry) => Math.abs(entry.vector.dot(direction)) > 0.999)?.name ?? null;
+    return own.find((entry) => Math.abs(entry.vector.dot(direction)) > ALONG_WORKPLANE)?.name ?? null;
   };
   const x = along(axes.x);
   const y = along(axes.y);
@@ -1895,7 +1924,7 @@ export function selectionFrameForShapes(
   // Nor one the shape is turned on (a box turned 90° on a raised face): its width would become the depth (#1163).
   const singleQuaternion = singleShape ? quaternionForShape(singleShape) : null;
   const alongWorkplane = (axis: THREE.Vector3, workplaneAxis: PlacementWorkplane["normal"]) =>
-    Math.abs(axis.applyQuaternion(singleQuaternion!).dot(new THREE.Vector3(workplaneAxis.x, workplaneAxis.y, workplaneAxis.z).normalize())) > 0.999;
+    Math.abs(axis.applyQuaternion(singleQuaternion!).dot(new THREE.Vector3(workplaneAxis.x, workplaneAxis.y, workplaneAxis.z).normalize())) > ALONG_WORKPLANE;
   // A plain box on a workplane that stands on one of its side faces (Discussion #1351): the handles follow that
   // workplane, as in Tinkercad, and write each size to the box's own dimension that runs along their axis.
   const onSideFace = Boolean(singleShape && workplane && !placementWorkplaneIsBase(workplane))
@@ -1934,7 +1963,9 @@ export function selectionFrameForShapes(
   }
 
   selected.forEach((shape) => {
-    const { min, max } = projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+    // One body's frame is its own box, whose sides its handles set. Round several bodies it lies where they really end:
+    // beside a post turned 45 degrees about its own axis it stood 4 mm off, and its figures were not the selection's.
+    const { min, max } = (singleShape ? projectShapeExtent : measuredShapeExtent)(shape, xAxis, yAxis, zAxis, origin);
     localMin.min(min);
     localMax.max(max);
   });
@@ -1948,7 +1979,7 @@ export function selectionFrameForShapes(
   const height = Math.max(MIN_SHAPE_SIZE, localMax.y - localMin.y);
   const depth = Math.max(MIN_SHAPE_SIZE, localMax.z - localMin.z);
 
-  return {
+  const frame: SelectionFrame = {
     ids: selected.map((shape) => shape.id),
     center,
     quaternion,
@@ -1963,6 +1994,12 @@ export function selectionFrameForShapes(
     singleShape,
     ...(lying ? { lying: lying.dimensions } : {}),
   };
+  // The height over the workplane is the bodies' own, not a turned box's corner (liftGeometryForFrame).
+  rememberFrameReach(frame, (axis) => {
+    const { min, max } = measuredShapesExtent(selected, axis, axis, axis, new THREE.Vector3());
+    return { low: min.x, high: max.x };
+  });
+  return frame;
 }
 
 export function refreshFrozenObjectMatrix(object: THREE.Object3D) {
@@ -2791,6 +2828,8 @@ export function rebuildShapes(
   const selected = new Set(selectedIds);
   const visibleShapes = shapes.filter((shape) => !shape.hidden);
   const shapeRank = flushDepthRanks(shapes, selected, UNSELECTED_DEPTH_BIAS_LEVELS);
+  // Measurements hang on bodies that are not drawn, too.
+  state.undrawnShapes = new Map((useOfficialModifierRendering ? shapes : shapes.filter((shape) => shape.hidden)).map((shape) => [shape.id, shape]));
 
   if (useOfficialModifierRendering) {
     activeColorPreview.delete(state);
@@ -3035,6 +3074,9 @@ export function rebuildModifierEdges(
     state.modifierLayer.add(line);
   });
   setModifierEdgeHover(state, edges, hoverId, selectedIds, previewActive, failedIds);
+  // That one asks for a frame only where the pointer is or was on an edge. The edges come from the worker, long after the
+  // tool's own redraw: without a frame of their own they were not seen before the view moved.
+  state.needsRender = true;
 }
 
 /**
@@ -4153,6 +4195,9 @@ export function createShapeObject(
     case "rib":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createRibGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "egg":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createEggGeometry(shape)), material, shape);
+      break;
     case "head":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth), shape.headNeckStraight)), material, shape);
       break;
@@ -4963,7 +5008,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
@@ -4994,7 +5039,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.
@@ -5142,6 +5187,23 @@ function holdsColoredCutGroup(group: WorkplaneShape): boolean {
   return (group.groupedShapes ?? []).some((child) => Boolean(child.groupedShapes?.length) && ((Boolean(child.importedMesh) && groupShowsPartColors(child)) || holdsColoredCutGroup(child)));
 }
 
+/** The volume a mesh's triangles enclose, negative when they are wound inside out; measured about its middle. */
+function signedVolume(geometry: THREE.BufferGeometry) {
+  const position = geometry.getAttribute("position");
+  const index = geometry.index;
+  const middle = new THREE.Box3().setFromBufferAttribute(position as THREE.BufferAttribute).getCenter(new THREE.Vector3());
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  let volume = 0;
+  const count = index ? index.count : position.count;
+  for (let offset = 0; offset + 2 < count; offset += 3) {
+    a.fromBufferAttribute(position, index ? index.getX(offset) : offset).sub(middle);
+    b.fromBufferAttribute(position, index ? index.getX(offset + 1) : offset + 1).sub(middle);
+    c.fromBufferAttribute(position, index ? index.getX(offset + 2) : offset + 2).sub(middle);
+    volume += a.dot(b.cross(c)) / 6;
+  }
+  return volume;
+}
+
 export function buildPartColoredMeshGeometry(
   mesh: NonNullable<WorkplaneShape["importedMesh"]>,
   parts: WorkplaneShape[],
@@ -5208,6 +5270,8 @@ export function buildPartColoredMeshGeometry(
         }
         const ranges = (part.kind === "gridfinity" || painted) && Array.isArray(node.material) && source.groups.length > 0 ? source.groups : [null];
         const flat = ranges[0] && source.index ? source.toNonIndexed() : source;
+        // An import may come wound inside out: its faces then look inwards, as a mirrored part's do.
+        const insideOut = Boolean(part.importedMesh && !part.groupedShapes?.length) && signedVolume(source) < 0;
         ranges.forEach((range) => {
           const material = Array.isArray(node.material) ? node.material[range?.materialIndex ?? 0] : node.material;
           const geometry = range
@@ -5221,7 +5285,7 @@ export function buildPartColoredMeshGeometry(
           const color = material instanceof THREE.MeshStandardMaterial ? material.color.clone() : new THREE.Color(part.color);
           // A paint colour's faces meet the part's own colour along an edge that changes the colour: a key of their own.
           const partKey = painted && range ? `${part.id}#${range.materialIndex}` : part.groupedShapes?.length ? `${part.id}:${node.id}` : part.id;
-          solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color, partKey, order: partIndex, mirrored: node.matrixWorld.determinant() < 0 });
+          solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color, partKey, order: partIndex, mirrored: (node.matrixWorld.determinant() < 0) !== insideOut });
         });
         if (flat !== source) flat.dispose();
       });
@@ -5278,7 +5342,13 @@ export function buildPartColoredMeshGeometry(
     let bestError = Number.POSITIVE_INFINITY;
     for (const solid of solids) {
       if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > probeOffset * 2) continue;
+      // Only faces turned the same way give a surface here: a part standing on a floor has its underside in the floor's
+      // plane, and it coloured the whole long floor triangle running past it (Tournesol01 on PR #2758). Culled in the
+      // search itself, so a part's back face just in front does not hide its own right face behind it.
+      const material = solid.probe.material as THREE.MeshBasicMaterial;
+      material.side = solid.mirrored ? THREE.BackSide : THREE.FrontSide;
       const hit = surfaceRay.intersectObject(solid.probe, false)[0];
+      material.side = THREE.DoubleSide;
       if (!hit) continue;
       const error = Math.abs(hit.distance - probeOffset);
       if (error < bestError - 1e-7 || (Math.abs(error - bestError) <= 1e-7 && best && stablePartOrder(solid, best) < 0)) {
