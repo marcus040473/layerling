@@ -1,5 +1,8 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
+import { houseRoofStartSize } from "@/lib/houseRoof";
+import { eggGapStart, normalizeEggBead } from "@/lib/eggPlan";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
+import { normalizeProfileBarType, profileBarStartFields } from "@/lib/profileBar";
 import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
 import { normalizeSkadisHookStyle, normalizeSkadisPart } from "@/lib/skadisGeometry";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
@@ -13,13 +16,13 @@ import type { ShapeCustomization, ShapeCustomizationMap, WorkplaneShape } from "
  * settings, not a property of a body.
  */
 const SHAPE_DEFAULT_FIELDS = [
-  "cornerFillet", "topBottomFillet", "bottomFillet", "roundedBoxQuality", "steps", "sides", "bevel", "segments", "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
+  "cornerFillet", "topBottomFillet", "bottomFillet", "roundedBoxQuality", "steps", "sides", "bevel", "segments", "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "shapedTop", "shapedBottom", "shapedBottomMode", "shapedTopRim", "shapedBottomRim", "shapedWall", "shapedSide", "shapedWidest", "shapedFullness", "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "topWidth", "topDepth", "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreClearance", "boreRotation", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "gearType", "helixAngle", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim",
   "threadRole", "threadHead", "threadHand", "threadProfile", "threadDiameter", "threadPitch", "threadClearance",
   "threadBoltClearance", "threadAxialClearance", "threadStarts", "threadDepth", "threadFlankAngle", "threadQuality", "threadHeadHeight", "threadChamfer", "threadChamferBottom", "threadHeadChamfer", "threadDrive", "springTurns",
   "springWire", "springHand", "springQuality", "springForm", "springPattern", "springEnds", "springInner", "starPoints", "starInnerSize", "starOuterFillet", "starInnerFillet",
   "starQuality", "heartTipFillet", "heartQuality", "crescentThickness", "crescentTipFillet", "crescentQuality", "sectorAngle", "sectorInnerDiameter", "sectorEndRadius",
-  "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider", "vesaHole", "vesaCorner", "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSpacer", "pipeClampSpacerThickness", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows", "tubeBoreHole", "tClipSeatWall", "hingeKnuckles", "hingeKnuckleWidth", "hingeStyle", "hingeConeSize", "hingeSnapGrip", "hingeTeardrop", "hingePinTight", "hingePinDiameter",
+  "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider", "vesaHole", "vesaCorner", "profileBarType", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance", "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSpacer", "pipeClampSpacerThickness", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows", "tubeBoreHole", "tClipSeatWall", "hingeKnuckles", "hingeKnuckleWidth", "hingeStyle", "hingeConeSize", "hingeSnapGrip", "hingeTeardrop", "hingePinTight", "hingePinDiameter",
 "hingeLeafThickness", "hingeClearance", "hingePinless", "hingeScrewHoles", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeScrewCountersink", "hingeCornerRadius", "hingeLeafStyle", "hingeScrewHead", "hingeNutWidth", "gridfinityType", "gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailClearance", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityClipNotches", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityPuzzleFit", "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelBackWidth", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCorner", "gridfinityLabelCornerSize", "gridfinityLabelSwap", "gridfinityLabelOutsideBack", "gridfinityLabelOutsideFront", "gridfinityLabelOutsideLeft", "gridfinityLabelOutsideRight", "gridfinityLabelWedgeAngle", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight", "gridfinityLabelFont", "gridfinityLabelColor", "gridfinityLabelTextSize", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityLipChamfer", "gridfinityLipStoppers", "gridfinityWallThickness", "gridfinityOpeningCorner", "gridfinityOpeningCornerSize", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight", "knurlPattern", "knurlCount", "knurlDepth", "knurlAngle", "knurlChamfer",
   "dovetailNeckWidth", "dovetailClearance", "skadisClearance", "skadisFillet", "skadisRound", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisBoardPattern", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow", "skadisHookMarks", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisRailSlot", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisSnapLock", "portProfile", "portClearance", "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftTwist", "loftSmooth", "loftSegments", "loftTiltX", "loftTiltZ", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio", "torusAngle", "torusRingAngle", "cylinderAngle", "boxFrame", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerOwn", "boxFrameInnerRadius", "boxFrameInnerEach", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "torusHollow", "torusWall", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "cornerRelief", "bentTubeProfile",
   "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "font", "textCurved", "textRadius",
@@ -40,9 +43,11 @@ const SHAPE_DEFAULT_FIELDS = [
   // A flare at the foot or top (#2486).
   "flareBottom", "flareTop", "flareChamfer",
   // Print-in-place plain bearing (Discussion #2894).
-  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch",
+  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth",
   // Grade 1 & Grade 2 English Braille (Discussions #2908 & #2947).
   "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
+  // The house roof (Discussion #2924); dropped until 25.12.2026, so a shed roof came back as a steep hip roof.
+  "houseRoofType", "houseRoofPitch", "houseRoofLowerPitch", "houseRoofBreak", "houseRoofHip", "houseRoofOverhang", "houseRoofEdge",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {
@@ -106,24 +111,37 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   const skadisOtherPart = shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) !== "hook";
   const skadisWithHolder = shape.kind === "skadis" && !skadisOtherPart && normalizeSkadisHookStyle(shape.skadisHookStyle) !== "standard";
   const boxFollowsSettings = shape.kind === "latch" || shape.kind === "bearing" || shape.kind === "egg" || shape.kind === "pulley" || shape.kind === "bentTube" || shape.kind === "braille" || skadisOtherPart;
+  // A slotted profile bar starts square, one side alone is both (profileBarStartSize): one of unlike sides keeps both (Discussion #3039).
+  // An omega starts as a DIN rail and not at the app's own 20 x 20 mm, so it always keeps both (Discussion #1959).
+  const barKeepsSides = shape.kind === "profileBar" && (shape.profileBarType === "omega" || (shape.profileBarType === "slotted" && !sameValue(shapeWidth(shape), shape.height)));
   if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && !onPath) {
     // A curved arrow starts as a circle, and one measure alone is its diameter (makeShapeFromAsset): a stretched one keeps
     // both, or an oval 40 x 30 came back as a circle of 30.
     const curvedArrow = shape.kind === "arrow" && shape.arrowStyle === "curved";
     const start = curvedArrow ? makeShapeFromAsset(asset, undefined, { arrowStyle: "curved" }) : app;
     const bothSides = curvedArrow && !(sameValue(shapeWidth(shape), shapeWidth(start)) && sameValue(shapeDepth(shape), shapeDepth(start)));
-    take("width", shapeWidth(shape), bothSides ? undefined : shapeWidth(start));
+    take("width", shapeWidth(shape), bothSides || barKeepsSides ? undefined : shapeWidth(start));
     if (!skadisWithHolder) take("depth", shapeDepth(shape), bothSides ? undefined : shapeDepth(start));
   }
-  if (!boxFollowsSettings) take("height", shape.height, app.height);
+  if (!boxFollowsSettings) take("height", shape.height, barKeepsSides ? undefined : app.height);
   // The pattern itself is a setting of the one card, which starts with 75 (Antigravity round 39, point 27): a plate of the
   // 100 pattern saves it, so "Save as default" is offered for it and a new plate comes with it.
   if (shape.kind === "vesaPlate") take("vesaSpacing", shape.vesaSpacing === 100 ? 100 : 75, 75);
-  SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (app as Record<string, unknown>)[key]));
+  // A profile bar's walls start with what its type and size give them (Discussion #3039): the app's own bar is an I beam,
+  // whose 3 mm is a measure of its own on a slotted profile.
+  const start = shape.kind === "profileBar"
+    ? { ...app, ...profileBarStartFields(normalizeProfileBarType(shape.profileBarType), shapeWidth(shape), shape.height), profileBarType: app.profileBarType }
+    // An egg's gap starts by its parts (Discussion #3018), and one made before its bead could be set keeps that bead.
+    : shape.kind === "egg" ? { ...app, eggGap: eggGapStart(shape.eggParts, printerPlay) } : app;
+  if (shape.kind === "egg" && shape.eggParts === "click") shape = { ...shape, eggBead: normalizeEggBead(shape.eggBead) };
+  SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
   const keptLimit = existing[shape.kind]?.maxDimension;
   if (keptLimit !== undefined) picked.maxDimension = keptLimit;
   const normalized = normalizeShapeCustomizations({ [shape.kind]: picked })[shape.kind];
   if (!normalized) return null;
+  // A house roof starts as high as its settings make it over its ground plan: one that is not (narrowed by its handles, or
+  // steeper than a setting may be) keeps its height even where it is the app's own.
+  if (shape.kind === "houseRoof" && normalized.height === undefined && !sameValue(houseRoofStartSize(normalized).height, shape.height)) normalized.height = shape.height;
   const compact = Object.fromEntries(Object.entries(normalized).filter(([, value]) => value !== undefined)) as ShapeCustomization;
   return Object.keys(compact).length > 0 ? compact : null;
 }

@@ -1,9 +1,11 @@
+import { asPageTask, kernelBroke, manifoldFaults, measuredForView, standInsMade } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import type { StretchOptions } from "@/lib/stretchPattern";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } from "@/lib/boltSplit";
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
-import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
+import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, type HullBuildResult, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
@@ -13,6 +15,8 @@ import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type Mold
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
+import { partColorFaces, type PartColorFaces, type PartColorInput } from "@/lib/partColorFaces";
+import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
@@ -22,6 +26,7 @@ import type { ColorSplitShapesResult } from "@/lib/colorSplitShapes";
 import type { MeshExportFile, MeshExportFormat, MeshExportOptions } from "@/lib/meshExportFile";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
+import { meshHollowPositions, type MeshHollowHow, type MeshHollowResult } from "@/lib/meshHollow";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
 import type { SectionShellResult } from "@/lib/sectionShell";
 import { openWallPositions, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -30,6 +35,9 @@ import { importedShapesFromObj, type ObjImportResult } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
+import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { looseBricks, type LooseBricks } from "@/lib/surfaceTextureLooseBricks";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -67,6 +75,8 @@ type Pending = {
    */
   stopListening?: () => void;
   signal?: AbortSignal;
+  /** Hands the task to the worker started anew, after the one it was given to was stopped for a task called off. */
+  handOverAgain: () => void;
 };
 
 let worker: Worker | null = null;
@@ -75,6 +85,11 @@ let disabled = false;
 let crashes = 0;
 let requestCounter = 0;
 const pending = new Map<number, Pending>();
+/**
+ * What the worker was given and has not answered yet, in its order: it works on the first. A task called off stays in
+ * the list until the worker answers it all the same. `stopAtWork`: called off, it is not let finish while others wait.
+ */
+let givenToWorker: { requestId: number; stopAtWork: boolean }[] = [];
 const busyListeners = new Set<(busy: boolean) => void>();
 /** Clicks waiting for a read begun without "Calculating"; while one waits, it is shown. */
 let busyWaits = 0;
@@ -102,24 +117,90 @@ function settle(requestId: number) {
   return entry;
 }
 
+/** Once a kernel broke, the page's tasks run one after the other: a stand-in counted while one runs is its own. */
+let pageQueue: Promise<unknown> = Promise.resolve();
+
+function alone<T>(run: () => Promise<T>): Promise<T> {
+  const turn = pageQueue.then(run);
+  pageQueue = turn.catch(() => undefined);
+  return turn;
+}
+
+/** The task's answer, or null when the kernel broke and a body went in as its stand-in meanwhile. */
+async function withoutStandIns<T>(fallback: () => Promise<T>): Promise<{ value: T } | null> {
+  const before = standInsMade();
+  const value = await fallback();
+  return standInsMade() === before ? { value } : null;
+}
+
+async function onThePage<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  await Promise.resolve();
+  // Called off while it waited its turn: runFallback never answers then, whatever comes.
+  const calledOff = () => Boolean(signal?.aborted);
+  if (calledOff()) return undefined as T;
+  let tries = 2;
+  if (manifoldFaults() === 0) {
+    tries -= 1;
+    const first = await withoutStandIns(fallback);
+    if (first) return first.value;
+  }
+  // The stand-in may be another task's, or this one's that a fresh kernel makes whole: once more, alone and with the kernel.
+  return alone(async () => {
+    for (; tries > 0 && !calledOff(); tries -= 1) {
+      await getManifoldRuntime().catch(() => undefined);
+      if (calledOff()) break;
+      const whole = await withoutStandIns(fallback);
+      if (whole) return whole.value;
+    }
+    if (calledOff()) return undefined as T;
+    // Told, as the worker tells it, instead of handed on.
+    throw kernelBroke();
+  });
+}
+
 /** Runs a page fallback while honouring `signal`: a request called off before or during fallback never settles. */
 function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
   return new Promise<T>((resolve, reject) => {
-    Promise.resolve().then(() => (signal?.aborted ? undefined : fallback())).then(
-      (value) => { if (!signal?.aborted) resolve(value as T); },
+    asPageTask(() => onThePage(fallback, signal)).then(
+      (value) => { if (!signal?.aborted) resolve(value); },
       (error) => { if (!signal?.aborted) reject(error); },
     );
   });
 }
 
-/** The worker is gone: what it still had to do runs on the page. */
-function dropWorker(crashed: boolean) {
+/**
+ * For a tool that builds on the page, waiting in between, what it stores or writes: whole, or the kernel's error. Nothing
+ * in `make` may call this or a task of the worker: once a kernel broke, those wait until this one is done.
+ */
+export function wholeOnThePage<T>(make: () => Promise<T>): Promise<T> {
+  return runFallback(make);
+}
+
+/** Stops the worker, and forgets what it kept. */
+function stopWorker() {
   worker?.terminate();
   worker = null;
   simplifySourceInWorker = null;
   moldMasterInWorker = null;
   workerReady = null;
+  givenToWorker = [];
+}
+
+/**
+ * A long task that was called off is what the worker is at: nobody wants its answer, and all behind it would wait for it,
+ * up to GEOMETRY_WORKER_TIMEOUT_MS. The worker is stopped and what waited goes to a new one, in its order.
+ */
+function passOverCalledOff() {
+  const atWork = givenToWorker[0];
+  if (!atWork?.stopAtWork || pending.has(atWork.requestId)) return;
+  stopWorker();
+  Array.from(pending.values()).forEach((entry) => entry.handOverAgain());
+}
+
+/** The worker is gone: what it still had to do runs on the page. */
+function dropWorker(crashed: boolean) {
+  stopWorker();
   if (crashed) {
     crashes += 1;
     if (crashes >= GEOMETRY_WORKER_MAX_CRASHES) disabled = true;
@@ -174,7 +255,9 @@ function startWorker(): Promise<Worker | null> {
         pending.get(response.requestId)?.progress?.(response.progress);
         return;
       }
+      givenToWorker = givenToWorker.filter((given) => given.requestId !== response.requestId);
       const entry = settle(response.requestId);
+      passOverCalledOff();
       if (!entry) return;
       if (response.ok) {
         try {
@@ -188,10 +271,14 @@ function startWorker(): Promise<Worker | null> {
         } catch (error) {
           entry.reject(error instanceof Error ? error : new Error(String(error)));
         }
+        if (response.kernelLost) dropWorker(false);
         return;
       }
       const error = new Error(response.message);
       error.name = response.name;
+      // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
+      // By name too: a loading that was "aborted" leaves the kernels sound.
+      if (response.kernelLost || (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error))) dropWorker(false);
       entry.reject(error);
     };
     const crash = () => {
@@ -214,9 +301,10 @@ function startWorker(): Promise<Worker | null> {
 /**
  * Runs a task in the worker, or `fallback` on the page when the worker cannot. A request the
  * signal calls off never answers: whoever called it off has moved on. A worker that takes longer
- * than GEOMETRY_WORKER_TIMEOUT_MS is stopped and the request answers `timedOut()`.
+ * than GEOMETRY_WORKER_TIMEOUT_MS is stopped and the request answers `timedOut()`. With `stopAtWork` a task called off
+ * is stopped even while others wait behind it (passOverCalledOff).
  */
-async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: () => Promise<T>, timedOut: () => T, signal?: AbortSignal, quiet = false, progress?: (fraction: number) => void, finishCalledOff = false): Promise<T> {
+async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: () => Promise<T>, timedOut: () => T, signal?: AbortSignal, quiet = false, progress?: (fraction: number) => void, finishCalledOff = false, stopAtWork = false): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
   if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(fallback, signal);
   let ready = await startWorker();
@@ -231,16 +319,16 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
   if (!ready) return runFallback(fallback, signal);
   const requestId = ++requestCounter;
   const packed = packValue(args);
-  const request: GeometryWorkerRequest = {
+  const requestOf = ({ value, buffers }: typeof packed): GeometryWorkerRequest => ({
     requestId,
     task,
     language: getLanguage(),
     assetBase: new URL(".", window.location.href).href,
-    payload: packed.value,
-    buffers: packed.buffers,
-  };
+    payload: value,
+    buffers,
+  });
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => {
+    const startTimer = () => setTimeout(() => {
       const entry = settle(requestId);
       if (!entry) return;
       // A stuck worker cannot be talked to; it goes, and the next request starts a fresh one.
@@ -255,17 +343,46 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
       if (!settle(requestId)) return;
       // Nothing else waits on it: stop the work instead of letting it run on. A task that keeps something in the
       // worker for the next one (`finishCalledOff`: the mesh the simplify panel reads once) runs to its end instead.
+      // On its way to a worker started anew it is not at work yet, and is not handed over any more.
+      if (!givenToWorker.some((given) => given.requestId === requestId)) return;
       if (pending.size === 0 && !finishCalledOff) dropWorker(false);
+      else passOverCalledOff();
     };
-    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer, sharedLists: packed.lists, quiet, task, ...(progress ? { progress } : {}), ...(signal ? { signal, stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
+    const toPage = () => {
+      const entry = settle(requestId);
+      if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
+    };
+    const handOverAgain = () => {
+      void startWorker().then((again) => {
+        const entry = pending.get(requestId);
+        // Answered, called off, or that worker was stopped as well: whoever stopped it hands over what waits.
+        if (!entry || (again && again !== worker)) return;
+        if (!again) {
+          toPage();
+          return;
+        }
+        // The time it waited behind the task called off does not count.
+        clearTimeout(entry.timer);
+        entry.timer = startTimer();
+        try {
+          const packedAgain = packValue(args);
+          entry.sharedLists = packedAgain.lists;
+          again.postMessage(requestOf(packedAgain), packedTransfer(packedAgain));
+          givenToWorker.push({ requestId, stopAtWork });
+        } catch {
+          toPage();
+        }
+      });
+    };
+    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer: startTimer(), sharedLists: packed.lists, quiet, task, handOverAgain, ...(progress ? { progress } : {}), ...(signal ? { signal, stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
     notifyBusy();
     signal?.addEventListener("abort", onAbort, { once: true });
     try {
-      ready.postMessage(request, packedTransfer(packed));
+      ready.postMessage(requestOf(packed), packedTransfer(packed));
+      givenToWorker.push({ requestId, stopAtWork });
     } catch {
       // The arguments cannot cross (should not happen with editor shapes): the page does it.
-      const entry = settle(requestId);
-      if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
+      toPage();
     }
   });
 }
@@ -273,11 +390,7 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
 /** Terminates the geometry worker when no request is pending so its WASM heap and mesh caches are freed. */
 export function releaseIdleGeometryWorker() {
   if (pending.size > 0 || !worker) return false;
-  worker.terminate();
-  worker = null;
-  workerReady = null;
-  simplifySourceInWorker = null;
-  moldMasterInWorker = null;
+  stopWorker();
   return true;
 }
 
@@ -316,6 +429,13 @@ export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleL
   }), signal);
 }
 
+/** buildBlendShapeFromSelection (lib/editorBooleans.ts) off the page: one to five seconds. */
+export function buildBlendShapeOffThread(selected: WorkplaneShape[], triangleLimit: number, options: BlendBuildOptions = {}, signal?: AbortSignal): Promise<HullBuildResult> {
+  const onPage = () => buildBlendShapeFromSelection(selected, triangleLimit, options);
+  if (containsText(selected)) return runFallback(onPage, signal);
+  return runGeometryTask<HullBuildResult>("blend", { selected, triangleLimit, options }, onPage, () => ({ group: null, failureNotice: t("status.computeTimedOut") }), signal);
+}
+
 type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
 
 function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connectors: SplitConnectorOptions | undefined, stretch: number | undefined, signal?: AbortSignal, quiet = false, stretchOptions?: StretchOptions) {
@@ -327,9 +447,15 @@ function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connector
 /**
  * splitShapesByPlane (lib/editorBooleans.ts) with each cut made off the page, with connectors when they are asked for - or,
  * with `stretch`, each body made that much longer at the plane (Discussions #506, #1569); a group with `rebuildGroup` part by part, so it stays a group (Discussion #1707).
+ * `asOneBody` is what a shape that is cut whole goes in as, `asHalf` what each of its two halves comes out as
+ * (groupColorsAsPaint.ts): only the cut itself knows whether a group, or one inside it, went whole or part by part.
  */
-export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup, stretchOptions?: StretchOptions): Promise<SplitShapesOutcome> {
-  return splitShapesByPlane(targets, plane, stillCurrent, (shape, shapePlane, asked, length, options) => splitShapeOffThread(shape, shapePlane, asked, length, signal, false, options), connectors, stretch, rebuildGroup, stretchOptions);
+export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup, stretchOptions?: StretchOptions, asOneBody: (shape: WorkplaneShape) => WorkplaneShape = (shape) => shape, asHalf?: (shape: WorkplaneShape, half: WorkplaneShape) => WorkplaneShape): Promise<SplitShapesOutcome> {
+  return splitShapesByPlane(targets, plane, stillCurrent, async (shape, shapePlane, asked, length, options) => {
+    const cut = await splitShapeOffThread(asOneBody(shape), shapePlane, asked, length, signal, false, options);
+    // The dowels come after the two halves.
+    return asHalf && !("missed" in cut) && cut.parts ? { ...cut, parts: cut.parts.map((part, index) => (index < 2 ? asHalf(shape, part) : part)) } : cut;
+  }, connectors, stretch, rebuildGroup, stretchOptions);
 }
 
 /**
@@ -371,6 +497,17 @@ export function articulateShapesOffThread(targets: readonly WorkplaneShape[], op
   const onPage = () => articulateShapes([...targets], options, workspace);
   if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
+}
+
+/**
+ * looseBricks (lib/surfaceTextureLooseBricks.ts) off the page: with plaster it takes seconds. Without the message about
+ * calculating, as whoever lays them says so itself.
+ */
+export function looseBricksOffThread(positions: Float64Array, settings: SurfaceTextureSettings): Promise<LooseBricks> {
+  const onPage = async () => looseBricks(await getManifoldRuntime(), positions, settings);
+  return runGeometryTask<LooseBricks>("looseBricks", { positions, settings }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, undefined, true);
 }
 
 /**
@@ -567,6 +704,10 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
   }, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, true);
+  if (result.exportedCount === 0) {
+    const { StepExportEmptyError } = await import("@/lib/stepExport");
+    throw new StepExportEmptyError(result.skipped);
+  }
   return { blob: new Blob([result.text], { type: "application/STEP" }), exportedCount: result.exportedCount, skipped: result.skipped };
 }
 
@@ -582,7 +723,7 @@ export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[],
     ranOnPage = true;
     return (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail, options);
   };
-  if (containsText(shapes)) return onPage();
+  if (containsText(shapes)) return runFallback(onPage);
   const timedOut = new Error(t("status.computeTimedOut"));
   try {
     return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail, options }, onPage, () => {
@@ -590,7 +731,7 @@ export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[],
     });
   } catch (error) {
     if (error === timedOut || ranOnPage) throw error;
-    return onPage();
+    return runFallback(onPage);
   }
 }
 
@@ -608,7 +749,7 @@ export function importedShapesFromObjOffThread(fileName: string, text: string, m
  */
 export function exportSolidVolumeOffThread(source: readonly WorkplaneShape[]): Promise<ExportSolidVolume> {
   const onPage = () => exportSolidVolume(source);
-  if (containsText(source)) return onPage();
+  if (containsText(source)) return runFallback(onPage);
   return runGeometryTask("estimate", { source: [...source] }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, undefined, true);
@@ -636,11 +777,23 @@ export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: nu
 }
 
 /** sectionShellPositions (lib/sectionShell.ts) off the page: a mesh body hollowed level by level, about a second. */
-export function sectionShellPositionsOffThread(shape: WorkplaneShape, thickness: number, open: ShellSide[], edges: ShellEdges, floor: number | null): Promise<SectionShellResult> {
+export function sectionShellPositionsOffThread(shape: WorkplaneShape, thickness: number, open: ShellSide[], edges: ShellEdges, floor: number | null, signal?: AbortSignal): Promise<SectionShellResult> {
   const onPage = async () => (await import("@/lib/sectionShell")).sectionShellPositions(shape, thickness, open, edges, floor);
   return runGeometryTask<SectionShellResult>("sectionShell", { shape, thickness, open, edges, floor }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
-  });
+  }, signal, false, undefined, false, true);
+}
+
+/**
+ * A body hollowed on its mesh (meshHollowPositions in lib/meshHollow.ts), off the page: one to four seconds, a large body
+ * over a minute. A text stays on the page, where the fonts are. Called off, it is stopped at once and never answers.
+ */
+export function meshHollowPositionsOffThread(shape: WorkplaneShape, wall: number, openSides: ShellSide[], how: MeshHollowHow = {}, signal?: AbortSignal): Promise<MeshHollowResult> {
+  const onPage = () => meshHollowPositions(shape, wall, openSides, how);
+  if (containsText([shape])) return runFallback(onPage, signal);
+  return runGeometryTask<MeshHollowResult>("meshHollow", { shape, wall, openSides, how }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal, false, undefined, false, true);
 }
 
 /**
@@ -682,6 +835,28 @@ export async function simplifyKeptSourceOffThread(positions: ArrayLike<number>, 
   return "missing" in second ? runFallback(onPage, signal) : second;
 }
 
+/**
+ * simplifiedMeshShape off the page for a body with paint read from a file: finding the simplified faces' colours took the
+ * page up to 7 s. Called off, it is stopped at once and never answers.
+ */
+export function simplifiedMeshShapeOffThread(shape: WorkplaneShape, positions: number[], signal?: AbortSignal): Promise<WorkplaneShape | null> {
+  const onPage = async () => simplifiedMeshShape(shape, positions);
+  if (!shape.paint?.some((stroke) => stroke.mode === "faces")) return runFallback(onPage, signal);
+  return runGeometryTask<WorkplaneShape | null>("simplifyPainted", { shape, positions }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal, false, undefined, false, true);
+}
+
+/** Whether work can go to the worker now: without one it runs on the page. */
+export function geometryWorkerUsable() {
+  return !disabled && typeof Worker !== "undefined" && typeof window !== "undefined";
+}
+
+/** partColorFaces off the page, quietly: seconds for a large cut group with a painted part. Null when it takes too long. */
+export function partColorFacesOffThread(input: PartColorInput, signal: AbortSignal): Promise<PartColorFaces | null> {
+  return runGeometryTask<PartColorFaces | null>("partColors", input, async () => partColorFaces(input), () => null, signal, true, undefined, false, true);
+}
+
 /** The mesh kept for the simplify panel is let go, here and in the worker. */
 export function forgetSimplifySourceOffThread() {
   if (!simplifySourceInWorker) return;
@@ -691,7 +866,8 @@ export function forgetSimplifySourceOffThread() {
 
 /** Whether a face read of `shape` runs in the worker: its parts are joined, and none of them is text. */
 export function faceReadInWorker(shape: WorkplaneShape) {
-  return !containsText([shape]) && faceReadJoins(shape);
+  // Only which way it goes: a stand-in tells that as well.
+  return !containsText([shape]) && measuredForView(() => faceReadJoins(shape));
 }
 
 /**
@@ -710,18 +886,21 @@ export function faceReadPositionsOffThread(shape: WorkplaneShape, signal?: Abort
 }
 
 /**
- * Calls a face read off. When it was all the worker had to do, that stops the warm worker, so it is
+ * Calls a task off. When it was all the worker had to do, that stops the warm worker, so it is
  * warmed again and the next cut does not wait for a new one; not as the editor closes.
  */
-export function callOffFaceRead(abort: AbortController | null | undefined, closing = false) {
+export function callOffGeometryTask(abort: AbortController | null | undefined, closing = false) {
   if (!abort || abort.signal.aborted) return;
   const running = workerReady;
   abort.abort();
   if (running && !workerReady && !closing) warmGeometryWorker();
 }
 
+/** Calls a face read off, as any task. */
+export const callOffFaceRead = callOffGeometryTask;
+
 /** Shows "Calculating" while a click waits for `read`, a read begun quietly; `read` must settle. */
-function showBusyWhile<T>(read: Promise<T>): Promise<T> {
+export function showBusyWhile<T>(read: Promise<T>): Promise<T> {
   busyWaits += 1;
   notifyBusy();
   return read.finally(() => {

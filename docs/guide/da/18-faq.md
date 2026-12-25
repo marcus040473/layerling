@@ -260,6 +260,12 @@ Vent først. Udskæringer, grupper og kantbehandlinger beregnes i baggrunden, og
 
 Mere: [Når layerling føles langsom](chapter:view-and-workplane#nar-layerling-f-les-langsom)
 
+### layerling siger, at en del ikke kunne indlæses. Hvad nu?
+
+En af programmets filer nåede ikke frem, eller kopien på din computer er beskadiget. Dine gemte designs er ikke berørt. Gå tilbage til startsiden, mens du har internet, og åbn designet igen: så henter layerling selv en beskadiget fil fra serveren. Bliver beskeden ved, så luk layerling helt, og start det igen et par minutter senere. Slet ikke browserens data af den grund: så forsvinder dine designs også.
+
+Mere: [Opdateringer](chapter:offline-and-install#opdateringer)
+
 ### 3D-visningen forbliver tom, eller en besked siger, at den ikke kunne starte. Hvad nu?
 
 Browseren kunne ikke starte WebGL, som tegner 3D-visningen. Årsagen ligger i browseren eller grafikdriveren, ikke i dit design, og dine gemte designs slettes ikke. Luk andre faner med 3D-indhold, og genstart browseren, slå hardwareacceleration til, tillad WebGL, hvis en indstilling for privatliv eller en udvidelse blokerer det, og opdatér browseren og grafikdriveren. En anden browser er en hurtig test.
@@ -297,6 +303,12 @@ Mere: [Fyld og silhuet](chapter:sketches#fill-and-silhouette)
 En model, der er eksporteret med væg og tomt indre, består af to overflader: den ydre og den indre skal. De hører sammen, så {{ui:inspector.separateParts}} skiller dem ikke ad. Sæt en enkel form, f.eks. en kasse eller en kugle, ind i modellen, så den dækker hele det tomme indre uden at stikke ud af væggen, markér begge, og klik på {{ui:editor.tool.group}}: så er modellen massiv.
 
 Mere: [Gruppering](chapter:solids-and-holes#gruppering)
+
+### Kan jeg udglatte et mesh eller flytte enkelte punkter?
+
+Nej. layerling er lavet til eksakte legemer, så der er intet værktøj til at udglatte eller modellere en overflade eller trække i enkelte punkter. Udglat en scanning eller en figur i MeshLab eller Blender, før du importerer den. Et sted på en del kan stadig udbedres her: {{ui:editor.tool.deleteFace}} fjerner en bule eller en runding fra et legeme med eksakte flader, {{ui:faceTool.title}} skubber en plan flade ud eller ind, og {{ui:editor.tool.hull}} over to små kasser, en på hver side af et trin, udfylder trinnet. Det, der stikker ud, skærer du væk med en form, der er sat til {{ui:inspector.hole}}.
+
+Mere: [Slet flader](chapter:edges-and-hollowing#slet-flader) og [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
 
 ## Rundinger og faser
 
@@ -498,11 +510,29 @@ Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emn
 
 Mere: [Mal i flere farver](chapter:shapes#mal-i-flere-farver)
 
+### Hvordan printer jeg to materialer, f.eks. TPU og PETG, så de holder sammen?
+
+Slå **beam interlocking** (sammenlåsning med bjælker) til i sliceren: Hvor de to filamenter rører hinanden, printer den bjælker af det ene ind i det andet og skifter deres retning med få lags mellemrum. OrcaSlicer, Bambu Studio og PrusaSlicer 2.9 har det; som standard er det slået fra. Fra layerling kræver det to legemer, der rører hinanden uden mellemrum: Del emnet med {{ui:editor.tool.split}}, med {{ui:split.connectors}} sat til {{ui:split.connectors.none}}, giv hver halvdel sin egen farve, og eksportér 3MF. Behold begge som dele af ét objekt i sliceren. Skal selve modellen også holde dem fast, så vælg {{ui:split.connectors.dovetail}} i stedet, sæt {{ui:split.connectorClearance}} til 0, og slå {{ui:split.dovetailChamfers}} fra. Print først et lille prøvestykke, for ikke alle materialepar holder lige godt.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
 ### Mine dele passer ikke ind i hinanden. Hvor meget spillerum har de brug for?
 
 Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print den lille plade med syv huller, find det strammeste hul, som stiften stadig kan drejes i, og indtast den værdi som din printers spillerum. Nye låg, svalehaler og gevind tager så udgangspunkt i den.
 
 Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spillerum-paspr-ven)
+
+### Min skrue passer i den printede møtrik, men ikke i gevindhullet. Hvorfor?
+
+Et {{ui:thread.bore}} skæres på samme måde som en {{ui:thread.nut}}, men har sine egne indstillinger og overtager ikke møtrikkens. Det nemmeste: dupliker den møtrik, der passer, sæt {{ui:inspector.threadRole}} til {{ui:thread.bore}}, så {{ui:prop.clearance}} og aksialspillet bevares, og indstil længden. Brug derefter {{ui:editor.tool.ungroup}} på emnet, skift det gamle gevind ud med dette og {{ui:editor.tool.group}} igen. Et gevind gennem et tykt emne er længere end i en møtrik og går tungere; stopper det stadig, så læg 0,1 mm til {{ui:prop.clearance}}.
+
+Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
+
+### Kan jeg kontrollere bevægelige dele, før jeg printer dem?
+
+layerling simulerer ikke bevægelse, led eller strømning, men du kan kontrollere delene én stilling ad gangen. {{ui:editor.tool.clearance}} viser for hvert par, om delene overlapper, rører hinanden eller sidder for tæt. Sæt rotationspunktet på aksen med {{ui:editor.tool.rotationPivot}} for en del, der drejer, skriv en vinkel under {{ui:inspector.rotation}}, og kontrollér igen. Det finder kun kollisioner i de stillinger, du prøver.
+
+Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum), [Rotation og indstilling af rotationspunkt](chapter:select-and-arrange#rotation-og-indstilling-af-rotationspunkt)
 
 ### Hvorfor siger layerling, at en del ikke passer i printeren?
 

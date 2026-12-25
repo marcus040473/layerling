@@ -165,7 +165,7 @@ O cartão {{ui:iconTag.title}} no alto das configurações traz:
 
 O SVG precisa de contornos fechados; um desenho feito só de linhas abertas não pode virar etiqueta. Um corpo de esboço cujo preenchimento é um traço mantém esse traço: a área da linha vira o ícone.
 
-**Uma imagem (PNG ou JPG)** é contornada em silhueta, e a prévia mostra o contorno. Em {{ui:iconTag.part}}, você escolhe se a {{ui:iconTag.part.dark}} ou a {{ui:iconTag.part.light}} vira o ícone; no início é a parte que não é o fundo. Pixels transparentes nunca fazem parte do ícone. Um SVG que contém apenas uma imagem, como o Inkscape salva um bitmap importado, é contornado do mesmo jeito. O contorno segue os pixels, então uma imagem pequena gera uma borda serrilhada: imagens com algumas centenas de pixels ou mais funcionam melhor. {{ui:iconTag.replace}} pega a parte da imagem que não é o fundo.
+**Uma imagem (PNG ou JPG)** é contornada em silhueta, e a prévia mostra o contorno. Em {{ui:iconTag.part}}, você escolhe se a {{ui:iconTag.part.dark}} ou a {{ui:iconTag.part.light}} vira o ícone; no início é a parte que não é o fundo. Com fundo transparente há uma terceira opção, {{ui:iconTag.part.whole}}: tudo o que não é transparente, seja qual for a cor, como uma única forma sólida sem as linhas internas. Se a imagem não tiver transparência, a opção fica cinza. Pixels transparentes nunca fazem parte do ícone. Um SVG que contém apenas uma imagem, como o Inkscape salva um bitmap importado, é contornado do mesmo jeito. O contorno segue os pixels, então uma imagem pequena gera uma borda serrilhada: imagens com algumas centenas de pixels ou mais funcionam melhor. {{ui:iconTag.replace}} abre a mesma janela com a imagem, e ali você também escolhe a parte; um SVG desenhado vai direto para a etiqueta.
 
 ## QR codes
 
@@ -229,6 +229,8 @@ A linha fica no lugar quando você muda as palavras ou o tamanho das letras. Ela
 ## Braille
 
 {{ui:shape.braille}} transforma texto em pontos elevados de braille em inglês segundo a norma ISO 17049. Escolha {{ui:braille.grade1}} (padrão, letra por letra) ou {{ui:braille.grade2}} (contrações do inglês UEB, carregado sob demanda) em {{ui:braille.grade}}. Digite uma ou mais linhas em {{ui:braille.text}}: sinais de maiúscula, número, letra após dígitos e pontuação são adicionados automaticamente. Você também pode colar caracteres braille Unicode de 6 pontos (`U+2800`–`U+283F`, sendo `U+2800` uma célula vazia) diretamente em todas as opções, sozinhos ou misturados com texto comum. Padrões de 8 pontos (`U+2840`–`U+28FF`) e outros caracteres não suportados são omitidos e listados logo abaixo do campo. Um texto que já é braille em formato ASCII (BRF), como o escreve um programa de transcrição ou uma fonte braille, é inserido com {{ui:braille.gradeAscii}}: cada caractere vira uma cela e nada é traduzido.
+
+![Uma placa braille: o texto como pontos sobre uma placa de base, com texto, grau e placa de base nos ajustes.](shot:braille)
 
 Os padrões seguem a ISO 17049: 1,5 mm de {{ui:braille.dotDiameter}}, 0,5 mm de {{ui:braille.dotHeight}}, 2,5 mm de {{ui:braille.dotSpacing}}, 6,0 mm de {{ui:braille.cellSpacing}} e 10,0 mm de {{ui:braille.lineSpacing}}. Valores fora da faixa ISO 17049 exibem um aviso discreto sem bloquear, e {{ui:braille.resetIso}} restaura os cinco valores.
 

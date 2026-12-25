@@ -165,7 +165,7 @@ Karta {{ui:iconTag.title}} na górze ustawień zawiera:
 
 SVG potrzebuje zamkniętych konturów. Rysunek z samych otwartych linii nie może stać się plakietką. Bryła ze szkicu, której wypełnieniem jest linia, zachowuje to: ikoną jest powierzchnia tej linii.
 
-**Obraz (PNG albo JPG)** zostaje obrysowany konturem, a podgląd pokazuje kontur. W {{ui:iconTag.part}} wybierasz, czy ikoną ma być {{ui:iconTag.part.dark}}, czy {{ui:iconTag.part.light}}. Na początku jest to część, która nie jest tłem. Przezroczyste piksele nigdy nie należą do ikony. SVG, który zawiera tylko jeden obraz, tak jak Inkscape zapisuje zaimportowaną bitmapę, jest obrysowywany tak samo. Kontur podąża za pikselami, więc mały obraz daje poszarpaną krawędź. Najlepiej działają obrazy od kilkuset pikseli w górę. {{ui:iconTag.replace}} bierze tę część obrazu, która nie jest jego tłem.
+**Obraz (PNG albo JPG)** zostaje obrysowany konturem, a podgląd pokazuje kontur. W {{ui:iconTag.part}} wybierasz, czy ikoną ma być {{ui:iconTag.part.dark}}, czy {{ui:iconTag.part.light}}. Na początku jest to część, która nie jest tłem. Przy przezroczystym tle jest trzecia możliwość, {{ui:iconTag.part.whole}}: wszystko, co nie jest przezroczyste, bez względu na kolor, jako jeden pełny kształt bez linii w środku. Jeśli obraz nie ma przezroczystości, ta możliwość jest wyszarzona. Przezroczyste piksele nigdy nie należą do ikony. SVG, który zawiera tylko jeden obraz, tak jak Inkscape zapisuje zaimportowaną bitmapę, jest obrysowywany tak samo. Kontur podąża za pikselami, więc mały obraz daje poszarpaną krawędź. Najlepiej działają obrazy od kilkuset pikseli w górę. {{ui:iconTag.replace}} otwiera to samo okno z obrazem, więc tam też wybierasz część; narysowany SVG trafia na plakietkę od razu.
 
 ## Kody QR
 
@@ -229,6 +229,8 @@ Linia zostaje na miejscu, gdy zmieniasz słowa lub wielkość liter. Widać ją 
 ## Pismo Braille’a
 
 {{ui:shape.braille}} zamienia tekst w wypukłe punkty angielskiego alfabetu Braille'a zgodne z normą ISO 17049. W polu {{ui:braille.grade}} wybierz {{ui:braille.grade1}} (domyślnie, litera po literze) lub {{ui:braille.grade2}} (angielskie skróty UEB, ładowane w razie potrzeby). Wpisz jedną lub więcej linii w {{ui:braille.text}}: znaki wielkich liter, liczb, liter po cyfrach oraz interpunkcja dodawane są automatycznie. Przy każdym wyborze możesz też bezpośrednio wklejać 6-punktowe znaki Unicode Braille (`U+2800`–`U+283F`, gdzie `U+2800` to pusta komórka), samodzielnie lub razem ze zwykłym tekstem. Wzory 8-punktowe (`U+2840`–`U+28FF`) oraz inne nieobsługiwane znaki są pomijane i wymieniane pod polem. Tekst, który jest już brajlem w postaci ASCII (BRF), tak jak zapisuje go program do transkrypcji lub czcionka brajlowska, wpisujesz z opcją {{ui:braille.gradeAscii}}: każdy znak staje się jednym sześciopunktem i nic nie jest tłumaczone.
+
+![Płytka z pismem Braille'a: tekst jako punkty na płytce bazowej, w ustawieniach tekst, stopień i płytka bazowa.](shot:braille)
 
 Domyślne wymiary odpowiadają normie ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} oraz 10,0 mm {{ui:braille.lineSpacing}}. Wartość spoza zakresu ISO 17049 wyświetla delikatną wskazówkę bez blokowania, a przycisk {{ui:braille.resetIso}} przywraca wszystkie pięć wartości.
 

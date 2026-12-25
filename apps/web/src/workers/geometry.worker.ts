@@ -14,15 +14,19 @@ import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
 import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { splitShapesByColors } from "@/lib/colorSplitShapes";
-import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
+import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { dropBrokenManifoldRuntime, makeOnlyToKeep, manifoldFaults, noteManifoldFault } from "@/lib/manifoldHandle";
 import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { meshExportFile, type MeshExportFormat, type MeshExportOptions } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
+import { meshHollowPositions, type MeshHollowHow } from "@/lib/meshHollow";
 import { meshOffsetPositions } from "@/lib/meshOffset";
+import { partColorFaces, type PartColorInput } from "@/lib/partColorFaces";
 import { sectionShellPositions } from "@/lib/sectionShell";
+import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
@@ -31,6 +35,8 @@ import { importedShapesFromStepFile } from "@/lib/stepFileImport";
 import { setLanguage } from "@/lib/i18n";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
+import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { looseBricks } from "@/lib/surfaceTextureLooseBricks";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -53,7 +59,8 @@ self.postMessage(buildMessage());
 let queue: Promise<void> = Promise.resolve();
 
 /** Tasks that read files or forget kept work: they build no body's display mesh, so they need not wait for Manifold. */
-const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget"]);
+const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget", "partColors"]);
+makeOnlyToKeep();
 self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
   // A request that fails past its own catch (an answer that cannot be sent) must not stop the ones after it.
   queue = queue.then(() => handleRequest(event)).catch(() => undefined);
@@ -61,6 +68,15 @@ self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
 
 async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
   const request = event.data;
+  const faultsBefore = manifoldFaults();
+  /**
+   * Whether Manifold's memory gave out in this task, whatever became of the error: a task may answer in words of its own or
+   * with a stand-in. What the worker keeps lies in that memory, so the page replaces it (geometryWorker.ts).
+   */
+  const kernelLost = () => {
+    dropBrokenManifoldRuntime();
+    return manifoldFaults() !== faultsBefore;
+  };
   try {
     setManifoldAssetBase(request.assetBase);
     await setLanguage(request.language, false);
@@ -88,9 +104,15 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "sectionShell") {
       const { shape, thickness, open, edges, floor } = args as { shape: WorkplaneShape; thickness: number; open: ShellSide[]; edges: ShellEdges; floor: number | null };
       result = await sectionShellPositions(shape, thickness, open, edges, floor);
+    } else if (request.task === "blend") {
+      const { selected, triangleLimit, options } = args as { selected: WorkplaneShape[]; triangleLimit: number; options: BlendBuildOptions };
+      result = await buildBlendShapeFromSelection(selected, triangleLimit, options);
     } else if (request.task === "adapter") {
       const { targets, options } = args as { targets: WorkplaneShape[]; options: AdapterOptions };
       result = await adapterForShapes(targets, options);
+    } else if (request.task === "looseBricks") {
+      const { positions, settings } = args as { positions: Float64Array; settings: SurfaceTextureSettings };
+      result = looseBricks(await getManifoldRuntime(), positions, settings);
     } else if (request.task === "clearance") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<ClearanceOptions> };
       result = await checkClearance(source, options);
@@ -153,9 +175,16 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "stepExport") {
       // The text, not the Blob: the page hands it on as text anyway.
       const { shapes } = args as { shapes: WorkplaneShape[] };
-      const { exportShapesToStep } = await import("@/lib/stepExport");
-      const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
-      result = { text: await blob.text(), exportedCount, skipped };
+      const { exportShapesToStep, StepExportEmptyError } = await import("@/lib/stepExport");
+      try {
+        const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
+        result = { text: await blob.text(), exportedCount, skipped };
+      } catch (error) {
+        // An error reaches the page as its name and its words alone: with nothing written, what was left out goes
+        // over as an answer, and the page makes the error of it (exportShapesToStepOffThread).
+        if (!(error instanceof StepExportEmptyError)) throw error;
+        result = { text: "", exportedCount: 0, skipped: error.skipped };
+      }
     } else if (request.task === "meshExport") {
       const { shapes, format, title, thumbnail, options } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array; options?: MeshExportOptions };
       result = await meshExportFile(shapes, format, title, thumbnail, options);
@@ -169,9 +198,17 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "meshOffset") {
       const { shape, distance, shrink } = args as { shape: WorkplaneShape; distance: number; shrink: boolean };
       result = await meshOffsetPositions(shape, distance, shrink);
+    } else if (request.task === "meshHollow") {
+      const { shape, wall, openSides, how } = args as { shape: WorkplaneShape; wall: number; openSides: ShellSide[]; how: MeshHollowHow };
+      result = await meshHollowPositions(shape, wall, openSides, how);
     } else if (request.task === "openWall") {
       const { outer, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
       result = await openWallPositions(outer, hollowed, settings, wall, openSides);
+    } else if (request.task === "simplifyPainted") {
+      const { shape, positions } = args as { shape: WorkplaneShape; positions: number[] };
+      result = simplifiedMeshShape(shape, positions);
+    } else if (request.task === "partColors") {
+      result = partColorFaces(args as PartColorInput);
     } else if (request.task === "simplifyForget") {
       forgetSimplifySources();
       result = null;
@@ -196,12 +233,14 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     });
     // A file's bytes or a face read's positions are handed over, not copied: made for this answer and kept nowhere here,
     // unlike what other tasks give back (a simplified mesh stays kept under its key for the next count).
-    if (request.task === "meshExport" || request.task === "face") transfer.push(...viewTransfer(result, transfer));
-    post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays }, transfer);
+    if (request.task === "meshExport" || request.task === "face" || request.task === "partColors") transfer.push(...viewTransfer(result, transfer));
+    post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays, ...(kernelLost() ? { kernelLost: true } : {}) }, transfer);
   } catch (error) {
+    noteManifoldFault(error);
     post({
       requestId: request.requestId,
       ok: false,
+      ...(kernelLost() ? { kernelLost: true } : {}),
       message: error instanceof Error ? error.message : String(error ?? ""),
       name: error instanceof Error ? error.name : "Error",
     });

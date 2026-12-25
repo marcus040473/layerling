@@ -165,7 +165,7 @@ Ayarların en üstündeki {{ui:iconTag.title}} kartında şunlar yer alır:
 
 SVG dosyası kapalı dış hatlar gerektirir; yalnızca açık çizgilerden oluşan bir çizim etiket olamaz. Dolgusu bir çizgi olan bir çizim gövdesi bunu korur: o çizginin kapladığı alan simge olur.
 
-**Bir resim (PNG veya JPG)** izlenerek dış hatta dönüştürülür ve önizleme bu dış hattı gösterir. {{ui:iconTag.part}} altında {{ui:iconTag.part.dark}} veya {{ui:iconTag.part.light}} kısımlarından hangisinin simge olacağını seçersiniz; başlangıçta arka plan olmayan kısım seçilir. Saydam pikseller hiçbir zaman simgeye dahil edilmez. Yalnızca tek bir resim içeren bir SVG (örneğin Inkscape'in içe aktarılmış bir bit eşlemi kaydettiği gibi) de aynı şekilde izlenir. Dış hat pikselleri takip eder, bu nedenle küçük bir resim pürüzlü bir kenar verir: birkaç yüz piksel veya daha büyük resimler en iyi sonucu verir. {{ui:iconTag.replace}}, resmin arka planı olmayan kısmını alır.
+**Bir resim (PNG veya JPG)** izlenerek dış hatta dönüştürülür ve önizleme bu dış hattı gösterir. {{ui:iconTag.part}} altında {{ui:iconTag.part.dark}} veya {{ui:iconTag.part.light}} kısımlarından hangisinin simge olacağını seçersiniz; başlangıçta arka plan olmayan kısım seçilir. Saydam arka planda üçüncü bir seçenek vardır, {{ui:iconTag.part.whole}}: rengi ne olursa olsun saydam olmayan her şey, içindeki çizgiler olmadan tek bir dolu şekil olur. Resimde saydamlık yoksa bu seçenek gri görünür. Saydam pikseller hiçbir zaman simgeye dahil edilmez. Yalnızca tek bir resim içeren bir SVG (örneğin Inkscape'in içe aktarılmış bir bit eşlemi kaydettiği gibi) de aynı şekilde izlenir. Dış hat pikselleri takip eder, bu nedenle küçük bir resim pürüzlü bir kenar verir: birkaç yüz piksel veya daha büyük resimler en iyi sonucu verir. {{ui:iconTag.replace}}, resimle birlikte aynı pencereyi açar; kısmı orada da seçersiniz. Çizilmiş bir SVG hemen etikete yerleşir.
 
 ## QR kodları
 
@@ -229,6 +229,8 @@ Sözcükleri ya da harf boyutunu değiştirdiğinizde çizgi yerinde kalır. Yal
 ## Braille
 
 {{ui:shape.braille}}, metni ISO 17049 standardına uygun kabartmalı İngilizce Braille noktalarına dönüştürür. {{ui:braille.grade}} alanından {{ui:braille.grade1}} (varsayılan, harf harf) veya {{ui:braille.grade2}} (İngilizce UEB kısaltmaları, gerektiğinde yüklenir) seçeneğini belirleyin. {{ui:braille.text}} alanına bir veya daha fazla satır yazın; büyük harf, rakam, rakamlardan sonra harf işaretleri ve noktalama işaretleri otomatik olarak eklenir. Ayrıca 6 noktalı Unicode Braille karakterlerini (`U+2800`–`U+283F`, `U+2800` boş hücre) her seçenekte doğrudan, tek başına veya normal metinle karışık olarak yapıştırabilirsiniz. 8 noktalı desenler (`U+2840`–`U+28FF`) ve desteklenmeyen diğer karakterler atlanır ve alanın hemen altında belirtilir. Bir çeviri programının ya da braille yazı tipinin yazdığı biçimde, zaten ASCII biçiminde braille (BRF) olan metni {{ui:braille.gradeAscii}} ile girin: her karakter bir hücre olur ve hiçbir şey çevrilmez.
+
+![Braille levhası: metin, taban plakası üzerinde noktalar olarak; ayarlarda metin, derece ve taban plakası.](shot:braille)
 
 Varsayılan ölçüler ISO 17049 değerleridir: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} ve 10,0 mm {{ui:braille.lineSpacing}}. ISO 17049 aralığının dışındaki bir değer engellemeden sade bir ipucu gösterir ve {{ui:braille.resetIso}} beş değeri de standarda döndürür.
 

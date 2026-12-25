@@ -23,26 +23,26 @@ Tous vos designs apparaissent ensuite sur la page d'accueil avec une image d'ape
 - **Au milieu** se trouve le plan de travail. C'est ici que vous placez les formes, les modifiez et visualisez le résultat.
 - **À droite** apparaissent les **propriétés** de la forme sélectionnée : couleur, dimensions, position et tout ce qui compose la forme. Saisir des valeurs numériques est plus précis que de glisser à la souris.
 - **À gauche** se trouve la **barre de vue**, surmontée du **cube de vue**. Elles permettent de se déplacer dans la scène, voir plus en détail dans [Vue et plan de travail](chapter:view-and-workplane).
-- **À côté de la barre de vue** s'ouvre la **liste des objets** ([[Ctrl]]+[[Shift]]+[[O]]), avec toutes les formes du design. Plus de détails dans [Choisir et organiser](chapter:select-and-arrange).
+- **À côté de la barre de vue** s'ouvre la **liste des objets** ([[Ctrl]]+[[Maj]]+[[O]]), avec toutes les formes du design. Plus de détails dans [Choisir et organiser](chapter:select-and-arrange).
 - **En haut à gauche de la vue** apparaît le **message d'état** quand layerling a quelque chose à vous dire, par exemple ce qu'un outil attend de vous. Quand il n'y a rien à dire, il n'est pas là. Après une étape comme une union, il dit brièvement ce qui a été fait et propose {{ui:shortcuts.undo}} ; {{ui:workspace.showStepNotices}} dans les paramètres désactive ces messages.
 - Les **fenêtres d'outils** s'ouvrent au-dessus du plan de travail quand vous lancez un outil comme un congé, un motif ou un évidement. Écartez-les par leur barre de titre quand elles cachent quelque chose.
 - **Tout en haut**, vous basculez entre {{ui:editor.modeGeometry}} et {{ui:editor.modeSketch}}, renommez le design et choisissez la langue et le thème visuel.
 
 ## Les boutons autour de la zone de travail
 
-Passez la souris sur un bouton pour voir son nom. Si vous ne savez pas ce que fait un bouton, cliquez dans la zone {{ui:editor.group.help}} sur {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) puis sur le bouton. Voici ceux dont on parle le plus.
+Passez la souris sur un bouton pour voir son nom. Si vous ne savez pas ce que fait un bouton, cliquez dans la zone {{ui:editor.group.help}} sur {{ui:interactiveHelp.title}} ([[Maj]]+[[F1]]) puis sur le bouton. Voici ceux dont on parle le plus.
 
 ### Coller
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) ajoute à la conception ce que vous avez copié avec {{ui:editor.tool.copy}}. {{ui:common.duplicate}} copie et colle en une étape. Un collage place chaque pièce un peu à côté de l'endroit où elle était. Les pièces venant d'un autre programme peuvent atterrir loin du plateau ; pour elles, il y a {{ui:workspace.pasteCentered}} dans les réglages, sous {{ui:workspace.controls}} : un collage pose alors les pièces ensemble au milieu du plan de travail et les y dépose. Pour coller à un endroit précis, faites un clic droit à cet endroit et choisissez {{ui:contextMenu.pasteHere}}, ou pointez l'endroit et appuyez sur [[Ctrl]]+[[Shift]]+[[V]]. Les pièces arrivent ensemble, leur milieu sur cet endroit, posées sur le plan de travail.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) ajoute à la conception ce que vous avez copié avec {{ui:editor.tool.copy}}. {{ui:common.duplicate}} copie et colle en une étape. Un collage place chaque pièce un peu à côté de l'endroit où elle était. Les pièces venant d'un autre programme peuvent atterrir loin du plateau ; pour elles, il y a {{ui:workspace.pasteCentered}} dans les réglages, sous {{ui:workspace.controls}} : un collage pose alors les pièces ensemble au milieu du plan de travail et les y dépose. Pour coller à un endroit précis, faites un clic droit à cet endroit et choisissez {{ui:contextMenu.pasteHere}}, ou pointez l'endroit et appuyez sur [[Ctrl]]+[[Maj]]+[[V]]. Les pièces arrivent ensemble, leur milieu sur cet endroit, posées sur le plan de travail. Avec la {{ui:inspector.snapGrid}} activée, les deux en suivent les pas : la copie d'une pièce posée sur la grille l'est aussi.
 
 ### Supprimer
 
-{{ui:common.delete}} ([[Delete]]) retire les formes sélectionnées. {{ui:editor.tool.undo}} les ramène.
+{{ui:common.delete}} ([[Suppr]]) retire les formes sélectionnées. {{ui:editor.tool.undo}} les ramène.
 
 ### Dissocier
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) défait le groupe sélectionné en les formes dont il était fait.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maj]]+[[G]]) défait le groupe sélectionné en les formes dont il était fait.
 
 ### Paramètres de l'espace de travail
 
@@ -54,7 +54,7 @@ Passez la souris sur un bouton pour voir son nom. Si vous ne savez pas ce que fa
 
 ### Renommer la conception
 
-{{ui:editor.renameProject}} : le crayon à côté du nom tout en haut. Tapez le nouveau nom et appuyez sur [[Enter]].
+{{ui:editor.renameProject}} : le crayon à côté du nom tout en haut. Tapez le nouveau nom et appuyez sur [[Enter]]. Le bouton à côté, {{ui:dashboard.nameAndDescription}}, ouvre une seule fenêtre pour les deux, le nom et la description.
 
 ### Nom du modèle
 
@@ -90,12 +90,12 @@ En bas de la fenêtre : {{ui:dashboard.sponsor}} mène à la page où vous pouve
 
 ### Mode concentration
 
-Sur un petit écran, le {{ui:focusMode.enter}} laisse la ligne de titre et le pied de page au travail : le bouton aux deux flèches tournées vers l’extérieur en haut à droite, [[Ctrl]]+[[Shift]]+[[F]] ou la recherche de commandes l’activent. Le ruban remonte et la vue descend jusqu’au bord de la fenêtre. Une petite barre sous le ruban garde la maison vers la page d’accueil, les onglets {{ui:editor.modeGeometry}} et {{ui:editor.modeSketch}}, la loupe, les réglages et le bouton aux deux flèches tournées vers l’intérieur, qui quitte le mode ; faites glisser la barre par sa poignée ailleurs, un double-clic sur la poignée la remet en place. layerling retient ce choix dans ce navigateur et, tant que le navigateur remplit tout l’écran (F11), passe de lui-même en mode concentration.
+Sur un petit écran, le {{ui:focusMode.enter}} laisse la ligne de titre et le pied de page au travail : le bouton aux deux flèches tournées vers l’extérieur en haut à droite, [[Ctrl]]+[[Maj]]+[[F]] ou la recherche de commandes l’activent. Le ruban remonte et la vue descend jusqu’au bord de la fenêtre. Une petite barre sous le ruban garde la maison vers la page d’accueil, les onglets {{ui:editor.modeGeometry}} et {{ui:editor.modeSketch}}, la loupe, les réglages et le bouton aux deux flèches tournées vers l’intérieur, qui quitte le mode ; faites glisser la barre par sa poignée ailleurs, un double-clic sur la poignée la remet en place. layerling retient ce choix dans ce navigateur et, tant que le navigateur remplit tout l’écran (F11), passe de lui-même en mode concentration.
 La barre affiche aussi le nom du motif ; un clic dessus permet de le renommer sans quitter le mode concentration.
 
 ### Aperçu et présentation
 
-Pour regarder le modèle sans l'éditeur autour, [[Ctrl]]+[[Alt]]+[[P]] active l'{{ui:viewMode.preview}} : le ruban, la ligne de titre, le pied de page, la liste des objets, les propriétés et la barre de caméra disparaissent, le plan de travail avec sa grille et le cube de vue restent. [[Ctrl]]+[[Alt]]+[[F]] active la {{ui:viewMode.presentation}} : il ne reste que le modèle, sans plan de travail ni sélection, et le navigateur remplit l'écran, pour montrer un modèle ou pour une capture d'écran propre. La même touche, [[Esc]] ou le bouton en haut à droite remet tout comme avant ; les deux se trouvent aussi dans la recherche de commandes. Ils fonctionnent aussi dans une esquisse ouverte : dans l'aperçu, on continue à dessiner, et [[Esc]] termine d'abord la ligne, l'outil et la sélection, puis la vue ; la présentation montre le dessin seul, à déplacer et à zoomer, sans le plateau tournant. Dans la présentation, [[T]] ou le bouton {{ui:viewMode.turntable}} fait tourner la vue lentement autour du modèle, pour le montrer ou pour une courte vidéo d'écran ; glisser avec la souris l'arrête. Avec plusieurs plateaux, le plateau tournant tourne autour des pièces du plateau actuel, et en quittant la présentation, on retrouve la vue et le zoom d'avant.
+Pour regarder le modèle sans l'éditeur autour, [[Ctrl]]+[[Alt]]+[[P]] active l'{{ui:viewMode.preview}} : le ruban, la ligne de titre, le pied de page, la liste des objets, les propriétés et la barre de caméra disparaissent, le plan de travail avec sa grille et le cube de vue restent. [[Ctrl]]+[[Alt]]+[[F]] active la {{ui:viewMode.presentation}} : il ne reste que le modèle, sans plan de travail ni sélection, et le navigateur remplit l'écran, pour montrer un modèle ou pour une capture d'écran propre. La même touche, [[Esc]] ou le bouton en haut à droite remet tout comme avant ; les deux se trouvent aussi dans la recherche de commandes. Ils fonctionnent aussi dans une esquisse ouverte : dans l'aperçu, on continue à dessiner, et [[Esc]] termine d'abord la ligne, l'outil et la sélection, puis la vue ; la présentation montre le dessin seul, à déplacer et à zoomer, sans le plateau tournant. Dans la présentation, [[T]] ou le bouton {{ui:viewMode.turntable}} fait tourner la vue lentement autour du modèle, pour le montrer ou pour une courte vidéo d'écran ; glisser avec la souris l'arrête. Avec plusieurs plateaux, le plateau tournant tourne autour des pièces du plateau actuel, et en quittant la présentation, on retrouve la vue et le zoom d'avant. {{ui:viewMode.save}}, à côté, fait d'un tour complet un fichier à envoyer, par exemple à un client : une vidéo de 12 secondes ou un GIF animé qui se lance tout seul dans beaucoup d'e-mails et de forums. Il commence avec l'angle et le zoom affichés, ne montre que le modèle et porte le nom de la conception ; [[Esc]] l'annule.
 
 ![Le mode aperçu : il ne reste que le plan de travail avec sa grille, le cube de vue et le modèle, et en haut à droite le bouton Quitter l'aperçu.](shot:preview-mode)
 

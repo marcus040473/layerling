@@ -144,7 +144,7 @@ Per saperne di più: [Aspetto: frecce degli assi e linee di bordo](chapter:view-
 
 ### Le quote o le maniglie coprono il mio pezzo piccolo. Come le nascondo?
 
-[[Q]] nasconde le misure e [[Shift+Q]] le maniglie intorno alla selezione; lo stesso tasto le riporta. Le frecce e il trascinamento continuano a funzionare, e tenendo premuto [[V]] si vede tutto per un momento. Per togliere altro, come la griglia o le linee guida, usa {{ui:detail.title}} nella barra di visualizzazione.
+[[Q]] nasconde le misure e [[Maiusc+Q]] le maniglie intorno alla selezione; lo stesso tasto le riporta. Le frecce e il trascinamento continuano a funzionare, e tenendo premuto [[V]] si vede tutto per un momento. Per togliere altro, come la griglia o le linee guida, usa {{ui:detail.title}} nella barra di visualizzazione.
 
 Per saperne di più: [Livello di dettaglio](chapter:view-and-workplane#livello-di-dettaglio)
 
@@ -260,6 +260,12 @@ Prima aspetta. Tagli, gruppi e lavorazioni sugli spigoli vengono calcolati in ba
 
 Per saperne di più: [Quando layerling è lento](chapter:view-and-workplane#quando-layerling-e-lento)
 
+### layerling dice che una sua parte non è stata caricata. E adesso?
+
+Un file del programma non è arrivato, oppure la sua copia sul tuo computer è danneggiata. I progetti salvati non sono coinvolti. Con la connessione a internet attiva, torna alla pagina iniziale e apri di nuovo il progetto: layerling scarica allora da solo il file danneggiato dal server. Se il messaggio resta, chiudi del tutto layerling e riavvialo qualche minuto dopo. Non cancellare per questo i dati del browser: verrebbero eliminati anche i tuoi progetti.
+
+Per saperne di più: [Aggiornamenti](chapter:offline-and-install#aggiornamenti)
+
 ### La vista 3D resta vuota, o un messaggio dice che non è stato possibile avviarla. E adesso?
 
 Il browser non è riuscito ad avviare WebGL, che disegna la vista 3D. La causa sta nel browser o nel driver grafico, non nel tuo progetto, e i progetti salvati non vengono eliminati. Chiudi le altre schede con contenuti 3D e riavvia il browser, attiva l’accelerazione hardware, consenti WebGL se un’impostazione sulla privacy o un’estensione lo blocca, e aggiorna il browser e il driver grafico. Provare con un altro browser è un test rapido.
@@ -297,6 +303,12 @@ Per saperne di più: [Riempimento e sagoma](chapter:sketches#fill-and-silhouette
 Un modello esportato con una parete e un interno vuoto è formato da due superfici: il guscio esterno e quello interno. Formano un tutt'uno, quindi {{ui:inspector.separateParts}} non li divide. Metti nel modello una forma semplice, come una scatola o una sfera, in modo che copra tutto il vuoto interno senza sporgere dalla parete, seleziona entrambi e fai clic su {{ui:editor.tool.group}}: il modello è allora pieno.
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
+
+### Posso levigare una mesh o spostare singoli punti?
+
+No. layerling è fatto per corpi esatti, quindi non c'è uno strumento per levigare o scolpire una superficie né per trascinare singoli punti. Leviga una scansione o una figura in MeshLab o Blender prima di importarla. Un punto di un pezzo si può comunque riparare qui: {{ui:editor.tool.deleteFace}} toglie una sporgenza o un raccordo da un corpo con facce esatte, {{ui:faceTool.title}} spinge una faccia piana verso l'esterno o l'interno, e {{ui:editor.tool.hull}} su due piccole scatole, una per lato di un gradino, riempie il gradino. Ciò che sporge si taglia con una forma impostata su {{ui:inspector.hole}}.
+
+Per saperne di più: [Eliminare facce](chapter:edges-and-hollowing#eliminare-facce) e [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
 
 ## Raccordi e smussi
 
@@ -354,15 +366,15 @@ Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
 ### Perché un pezzo è sparito quando ho raggruppato?
 
-In un gruppo i fori tagliano tutti i solidi del gruppo che toccano. Anche un pezzo che va dentro un foro, per esempio una boccola in un alesaggio, viene tagliato via se raggruppi tutto in un solo passaggio. Separa di nuovo il gruppo con [[Ctrl]]+[[Shift]]+[[G]], raggruppa prima il corpo con i suoi fori, poi seleziona quel gruppo insieme al pezzo e raggruppa di nuovo. I fori del primo gruppo tagliano allora solo ciò che contiene.
+In un gruppo i fori tagliano tutti i solidi del gruppo che toccano. Anche un pezzo che va dentro un foro, per esempio una boccola in un alesaggio, viene tagliato via se raggruppi tutto in un solo passaggio. Separa di nuovo il gruppo con [[Ctrl]]+[[Maiusc]]+[[G]], raggruppa prima il corpo con i suoi fori, poi seleziona quel gruppo insieme al pezzo e raggruppa di nuovo. I fori del primo gruppo tagliano allora solo ciò che contiene.
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
 ### Perché non riesco a separare un gruppo?
 
-Il gruppo o il fascio è bloccato, oppure è bloccata la sua forma (il lucchetto o lo scudo in alto nelle impostazioni è acceso e vicino alle maniglie compare un lucchetto). Sbloccalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Shift]]+[[L]] per il blocco della forma), oppure fai clic sul lucchetto o sullo scudo nelle impostazioni o nell'elenco oggetti; poi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} funzionano di nuovo.
+Il gruppo o il fascio è bloccato, oppure è bloccata la sua forma (il lucchetto o lo scudo in alto nelle impostazioni è acceso e vicino alle maniglie compare un lucchetto). Sbloccalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Maiusc]]+[[L]] per il blocco della forma), oppure fai clic sul lucchetto o sullo scudo nelle impostazioni o nell'elenco oggetti; poi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maiusc]]+[[G]]) e {{ui:inspector.separateParts}} funzionano di nuovo.
 
-Se dividere, scalare o modificare un gruppo viene rifiutato con un messaggio che indica il nome di una parte interna, quella parte ha la forma bloccata (il suo scudo compare aprendo il gruppo nella lista oggetti). Seleziona il gruppo e premi [[Ctrl]]+[[Shift]]+[[L]] oppure clicca sul suo scudo per sbloccare in una sola volta il gruppo e tutte le parti bloccate al suo interno.
+Se dividere, scalare o modificare un gruppo viene rifiutato con un messaggio che indica il nome di una parte interna, quella parte ha la forma bloccata (il suo scudo compare aprendo il gruppo nella lista oggetti). Seleziona il gruppo e premi [[Ctrl]]+[[Maiusc]]+[[L]] oppure clicca sul suo scudo per sbloccare in una sola volta il gruppo e tutte le parti bloccate al suo interno.
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
@@ -452,7 +464,7 @@ Per saperne di più: [Avvolgere una forma attorno a un cilindro](chapter:shapes#
 
 ### Non trovo più una parte. Dov’è?
 
-Probabilmente si trova molto lontano dal piano. Apri l’elenco degli oggetti ({{ui:editor.tool.showOutliner}} o [[Ctrl]]+[[Shift]]+[[O]]), fai clic sulla parte e premi [[F]]: la vista la raggiunge, per quanto sia lontana. Per riportarla sul piano, scrivi 0 in {{ui:prop.positionX}} e {{ui:prop.positionY}} sotto {{ui:inspector.position}} nelle sue impostazioni. Se l’occhio accanto al nome è barrato, la parte è solo nascosta; un clic sull’occhio la mostra di nuovo.
+Probabilmente si trova molto lontano dal piano. Apri l’elenco degli oggetti ({{ui:editor.tool.showOutliner}} o [[Ctrl]]+[[Maiusc]]+[[O]]), fai clic sulla parte e premi [[F]]: la vista la raggiunge, per quanto sia lontana. Per riportarla sul piano, scrivi 0 in {{ui:prop.positionX}} e {{ui:prop.positionY}} sotto {{ui:inspector.position}} nelle sue impostazioni. Se l’occhio accanto al nome è barrato, la parte è solo nascosta; un clic sull’occhio la mostra di nuovo.
 
 Per saperne di più: [L’elenco degli oggetti](chapter:select-and-arrange#the-object-list)
 
@@ -494,15 +506,33 @@ Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più co
 Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
 Importi il 3MF in un progetto di Bambu Studio già aperto? Allora Bambu Studio tiene i filamenti del progetto e dipinge le facce dipinte con i numeri del file: un rosa che nel file è il filamento 2 arriva sul filamento 2 del progetto. Nella finestra di esportazione scegli quindi per ogni colore il numero del filamento su cui si trova nella tua stampante. Il progetto conserva questi numeri; un numero che nessun colore prende diventa un filamento non usato nel file, e {{ui:export.colors.renumber}} rimette i colori nel loro ordine.
 
-Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Shift+M]]) ed esporta di nuovo in 3MF. Se ci sono strati piatti di colore uno sopra l'altro, meglio lasciarli come corpi separati o come insieme: in un gruppo il colore può penetrare, nello slicer, negli strati sottostanti.
+Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Maiusc+M]]) ed esporta di nuovo in 3MF. Se ci sono strati piatti di colore uno sopra l'altro, meglio lasciarli come corpi separati o come insieme: in un gruppo il colore può penetrare, nello slicer, negli strati sottostanti.
 
 Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-colori)
+
+### Come stampo due materiali, per esempio TPU e PETG, in modo che restino uniti?
+
+Attiva il **beam interlocking** (incastro a travi) nello slicer: dove i due filamenti si toccano, stampa travi dell'uno dentro l'altro e ne cambia la direzione ogni pochi strati. Lo hanno OrcaSlicer, Bambu Studio e PrusaSlicer 2.9; di base è disattivato. Da layerling servono due corpi che si toccano senza spazio: taglia il pezzo con {{ui:editor.tool.split}}, con {{ui:split.connectors}} su {{ui:split.connectors.none}}, dai a ogni metà un colore suo ed esporta in 3MF. Nello slicer tieni i due come parti di un solo oggetto. Se vuoi che tenga anche il modello stesso, scegli invece {{ui:split.connectors.dovetail}}, metti {{ui:split.connectorClearance}} a 0 e disattiva {{ui:split.dovetailChamfers}}. Stampa prima un piccolo pezzo di prova, perché non tutte le coppie di materiali tengono allo stesso modo.
+
+Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 ### Le mie parti non si incastrano. Quanto gioco serve?
 
 Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore.
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
+
+### La vite entra nel dado stampato ma non nel foro filettato. Perché?
+
+Un {{ui:thread.bore}} è tagliato come un {{ui:thread.nut}}, ma ha impostazioni proprie e non prende quelle del dado. Il modo più semplice: duplica il dado che calza, imposta {{ui:inspector.threadRole}} su {{ui:thread.bore}}, che mantiene {{ui:prop.clearance}} e il gioco assiale, e regola la lunghezza. Poi {{ui:editor.tool.ungroup}} sul pezzo, sostituisci il vecchio filetto con questo e {{ui:editor.tool.group}} di nuovo. Un filetto attraverso un pezzo spesso è più lungo che in un dado e gira più duro; se si blocca ancora, aggiungi 0,1 mm a {{ui:prop.clearance}}.
+
+Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
+
+### Posso controllare le parti mobili prima di stamparle?
+
+layerling non simula movimenti, snodi o flussi, ma puoi controllare le parti una posizione alla volta. {{ui:editor.tool.clearance}} mostra per ogni coppia se le parti si sovrappongono, si toccano o sono troppo strette. Per una parte che ruota, metti il punto di rotazione sull'asse con {{ui:editor.tool.rotationPivot}}, scrivi un angolo in {{ui:inspector.rotation}} e controlla di nuovo. Così trovi le collisioni solo nelle posizioni che provi.
+
+Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco), [Ruotare e impostare il punto di rotazione](chapter:select-and-arrange#ruotare-e-impostare-il-punto-di-rotazione)
 
 ### Perché layerling dice che un pezzo non entra nella stampante?
 

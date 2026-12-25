@@ -7,6 +7,7 @@ import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
 import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
+import { isParametricShapedCylinder } from "@/lib/shapedCylinder";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
 import { brailleLayout } from "@/lib/braille";
@@ -22,7 +23,7 @@ import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
 import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisEdgeJoinerDepth, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { keepsProportionsOnAxis } from "@/lib/keepProportions";
-import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, isOvalFootprint, keepsRoundFootprint, staysRoundWhenSized, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
@@ -82,6 +83,7 @@ function isParametricSized(shape: WorkplaneShape) {
   return isParametricBrick(shape)
     || isParametricBraille(shape)
     || isParametricEgg(shape)
+    || isParametricShapedCylinder(shape)
     || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
 }
 
@@ -91,6 +93,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
   if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
   if (shape.kind === "egg") return keys.some((key) => key.startsWith("egg"));
+  if (shape.kind === "shapedCylinder") return keys.some((key) => key.startsWith("shaped"));
   if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
   if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
   return false;
@@ -526,7 +529,7 @@ export function patchWithResizeAnchor(
   }
   // A new name, hiding or locking leaves the body as it is; an added elevation
   // would make a locked shape refuse the change.
-  if (Object.keys(patch).every((key) => key === "name" || key === "hidden" || key === "locked")) {
+  if (Object.keys(patch).every((key) => key === "name" || key === "nameTyped" || key === "defaultNameOf" || key === "hidden" || key === "locked")) {
     return patch;
   }
   if (axis === "height") {
@@ -623,6 +626,28 @@ export function patchWithUniformHeightScale(
   };
 }
 
+/**
+ * A sloped brick one row deep has no studs, so its height changes when its length alone is pulled. The box patch was
+ * placed for the old height: the middle goes half the difference along the brick's own upright, so its base (upside
+ * down its top) stays where it is. Lying on its side, the brick sank 0.9 mm under the plate or rose above it (o2gp-91).
+ */
+function sizedPatchKeepingBase(shape: WorkplaneShape, box: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const sized = pulleySizedPatch(shape, box);
+  if (!isParametricBrick(shape) || sized.height === undefined || box.elevation === undefined) return sized;
+  if (box.height !== undefined && Math.abs(box.height - shape.height) > 1e-6) return sized;
+  const grown = sized.height - shape.height;
+  if (Math.abs(grown) < 1e-6) return sized;
+  const up = new THREE.Vector3(0, mirrorSign(shape.mirrorY), 0).applyQuaternion(quaternionForShape(shape));
+  // Upside down the base is on top: there the face it stands on stays.
+  const middle = up.multiplyScalar(((up.y < -1e-3 ? -1 : 1) * grown) / 2);
+  return {
+    ...sized,
+    x: cleanNearZero((box.x ?? shape.x) + middle.x, 0.0005),
+    z: cleanNearZero((box.z ?? shape.z) + middle.z, 0.0005),
+    elevation: cleanNearZero(box.elevation + middle.y - grown / 2, 0.0005),
+  };
+}
+
 export function resizeShapeFromFrameHandle(
   transform: TransformDragState,
   point: THREE.Vector3,
@@ -635,7 +660,7 @@ export function resizeShapeFromFrameHandle(
   keepOnSides = false,
 ): Partial<WorkplaneShape> {
   // A GT2 pulley (Discussion #1319) takes the size as teeth and belt width.
-  return pulleySizedPatch(transform.startShape, resizeShapeFromFrameHandleBox(transform, point, handleKey, shiftKey, altKey, step, maxSize, freeAxes, keepOnSides));
+  return sizedPatchKeepingBase(transform.startShape, resizeShapeFromFrameHandleBox(transform, point, handleKey, shiftKey, altKey, step, maxSize, freeAxes, keepOnSides));
 }
 
 function resizeShapeFromFrameHandleBox(
@@ -684,7 +709,11 @@ function resizeShapeFromFrameHandleBox(
   // Not for a body lying on its side (Discussion #1838): its footprint is then its length and one diameter (see below).
   const lying = Boolean(frame.lying);
   // A knurl and a round gear as well: canonicalizeShape makes them round again, and the body slid off its handle.
-  if (!lying && keepsRoundFootprint(shape) && (signs.x || signs.z)) {
+  // A screw hole, a sector and a curved arrow too; one stored as an oval stays it until a side is really pulled, and keeps
+  // its proportions where those are asked for.
+  const unmoved = Math.abs(nextWidth - width) < 1e-9 && Math.abs(nextDepth - depth) < 1e-9;
+  const ovalStays = isOvalFootprint(shape) && (unmoved || (signs.x && signs.z ? shiftKey : keepOnSides));
+  if (!lying && (keepsRoundFootprint(shape) || (staysRoundWhenSized(shape) && !ovalStays)) && (signs.x || signs.z)) {
     const diameter = signs.x && signs.z ? (nextWidth + nextDepth) / 2 : signs.x ? nextWidth : nextDepth;
     nextWidth = diameter;
     nextDepth = diameter;
@@ -937,6 +966,7 @@ function resizeShapeFromFrameHandleBox(
       // Rounded, for the frame is measured from the turned body and 38 came out as 37.99999999999999.
       (size) => Math.round(clamp(size, MIN_SHAPE_SIZE, maxSize) * 1e6) / 1e6,
       sideKeepsProportions && !keepsProportionsOnAxis(shape, "height"),
+      staysRoundWhenSized(shape),
     );
   }
   if (shapeHasTaper(shape)) {
@@ -1251,6 +1281,8 @@ export function resizeShapeAlongFrameNormal(
   frame: SelectionFrame,
   nextFrameHeight: number,
   resizingFromBottom: boolean,
+  /** The body is sized on its own, not in a selection or a group that is stretched. */
+  alone = false,
 ): Partial<WorkplaneShape> {
   // A GT2/V/round pulley (Discussion #1319) keeps its belt/groove width and discrete teeth diameter before anchoring.
   if (shape.kind === "pulley") {
@@ -1316,7 +1348,7 @@ export function resizeShapeAlongFrameNormal(
         nextFrameHeight,
         (asked) => brickSizeAlong(shape, own, asked),
       );
-      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
+      return sizedPatchKeepingBase(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
   }
   // Braille clamps along whichever of its own axes runs along the frame normal (plate thickness when standing up, plate width/depth when mounted on a side).
@@ -1332,7 +1364,7 @@ export function resizeShapeAlongFrameNormal(
       return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
   }
-  return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, nextFrameHeight, resizingFromBottom));
+  return sizedPatchKeepingBase(shape, resizeShapeAlongFrameNormalBox(shape, frame, nextFrameHeight, resizingFromBottom, alone));
 }
 
 function resizeShapeAlongFrameNormalBox(
@@ -1340,6 +1372,7 @@ function resizeShapeAlongFrameNormalBox(
   frame: SelectionFrame,
   nextFrameHeight: number,
   resizingFromBottom: boolean,
+  alone = false,
 ): Partial<WorkplaneShape> {
   // A body made of a mesh keeps a positive height; past the other face it stops at the smallest size.
   const importedPatch = resizeImportedShapeAlongFrameNormal(shape, frame, Math.max(MIN_SHAPE_SIZE, nextFrameHeight), resizingFromBottom);
@@ -1409,9 +1442,11 @@ function resizeShapeAlongFrameNormalBox(
   // keeps its diameter round, and a cone, a star or a tapered body the settings that follow its width and length.
   // Not only alone: in a selection with others the frame is not the lying body's own, but its axis is still sideways.
   if (dimensionAxis.axis !== "height") {
-    const round = keepsRoundFootprint(shape);
-    const scaleX = dimensionAxis.axis === "width" || round ? Math.abs(scale) : 1;
-    const scaleZ = dimensionAxis.axis === "depth" || round ? Math.abs(scale) : 1;
+    const round = keepsRoundFootprint(shape) || (alone && staysRoundWhenSized(shape));
+    let scaleX = dimensionAxis.axis === "width" || round ? Math.abs(scale) : 1;
+    let scaleZ = dimensionAxis.axis === "depth" || round ? Math.abs(scale) : 1;
+    // One stored as an oval becomes round at the measure that is pulled.
+    if (round && isOvalFootprint(shape) && Math.abs(Math.abs(scale) - 1) > 1e-9) [scaleX, scaleZ] = scalesToRound(shape, dimensionAxis.axis, Math.abs(scale));
     // The frame is measured from the turned body: without rounding a height of 21 came out as 20.999999999999993.
     const tidy = (value: number) => Math.round(value * 1e6) / 1e6;
     const sized = scaledHorizontalShapePatch(shape, scaleX, scaleZ);
@@ -1585,7 +1620,7 @@ export function scaleSelectionItems(
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
   // A pipe clamp keeps its width and depth (Discussion #2523), and a building brick snaps to whole studs.
-  if (keepsRoundFootprint(shape) || isParametricEgg(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
+  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));
@@ -1649,6 +1684,12 @@ export function snapResizeSides(
   return { shift, freeAxes, guides };
 }
 
+/** The stretch across that makes an oval round: both measures as large as the pulled one becomes. */
+function scalesToRound(shape: WorkplaneShape, axis: "width" | "depth", scale: number): [number, number] {
+  const diameter = (axis === "width" ? shapeWidth(shape) : shapeDepth(shape)) * scale;
+  return [diameter / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), diameter / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))];
+}
+
 /**
  * A turned body of a selection that is stretched along the selection's sideways axes (#1645). Each of its own sizes
  * grows by as much as the stretch lengthens the axis it runs along: a cylinder laid along X grows longer with the
@@ -1666,6 +1707,7 @@ export function turnedItemScalePatch(
   heightAnchorY: number,
   sized: (size: number) => number,
   ownHeightStays = false,
+  round = keepsRoundFootprint(shape),
 ): Partial<WorkplaneShape> {
   const turn = quaternionForShape(shape);
   const stretch = (own: THREE.Vector3) => {
@@ -1675,10 +1717,12 @@ export function turnedItemScalePatch(
   let widthScale = stretch(new THREE.Vector3(1, 0, 0));
   const heightScale = ownHeightStays ? 1 : stretch(new THREE.Vector3(0, 1, 0));
   let depthScale = stretch(new THREE.Vector3(0, 0, 1));
-  if (keepsRoundFootprint(shape)) {
+  if (round) {
     // The diameter takes the side that changes the most; the other one, across the stretch, keeps its size otherwise.
-    const diameterScale = Math.abs(Math.log(widthScale)) >= Math.abs(Math.log(depthScale)) ? widthScale : depthScale;
-    widthScale = depthScale = diameterScale;
+    const widthLeads = Math.abs(Math.log(widthScale)) >= Math.abs(Math.log(depthScale));
+    // One stored as an oval becomes round at the measure that is pulled, and keeps its proportions when both change alike.
+    if (isOvalFootprint(shape) && Math.abs(widthScale - depthScale) > 1e-9) [widthScale, depthScale] = scalesToRound(shape, widthLeads ? "width" : "depth", widthLeads ? widthScale : depthScale);
+    else widthScale = depthScale = widthLeads ? widthScale : depthScale;
   }
   const width = sized(shapeWidth(shape) * widthScale);
   const depth = sized(shapeDepth(shape) * depthScale);

@@ -165,7 +165,7 @@ Il riquadro {{ui:iconTag.title}}, in cima alle impostazioni, contiene:
 
 L’SVG deve avere contorni chiusi: un disegno composto solo da linee aperte non può diventare un cartellino. Un corpo creato da uno schizzo con riempimento a linea mantiene la forma; l’icona è l’area occupata dalla linea.
 
-**Immagini PNG o JPG:** vengono ricalcate per crearne un contorno, mostrato nell’anteprima. In {{ui:iconTag.part}} scegli se usare la parte {{ui:iconTag.part.dark}} o {{ui:iconTag.part.light}} come icona; inizialmente viene scelta la parte che non corrisponde allo sfondo. I pixel trasparenti non fanno parte dell’icona. Anche un SVG che contiene solo un’immagine, come quando Inkscape salva una bitmap importata, viene ricalcato allo stesso modo. Il contorno segue i pixel, quindi un’immagine piccola avrà bordi irregolari: funzionano meglio immagini di almeno alcune centinaia di pixel. {{ui:iconTag.replace}} seleziona la parte dell’immagine che non corrisponde allo sfondo.
+**Immagini PNG o JPG:** vengono ricalcate per crearne un contorno, mostrato nell’anteprima. In {{ui:iconTag.part}} scegli se usare la parte {{ui:iconTag.part.dark}} o {{ui:iconTag.part.light}} come icona; inizialmente viene scelta la parte che non corrisponde allo sfondo. Con uno sfondo trasparente c’è una terza scelta, {{ui:iconTag.part.whole}}: tutto ciò che non è trasparente, di qualunque colore, come un’unica forma piena senza le linee interne. Se l’immagine non ha trasparenza, la scelta è in grigio. I pixel trasparenti non fanno parte dell’icona. Anche un SVG che contiene solo un’immagine, come quando Inkscape salva una bitmap importata, viene ricalcato allo stesso modo. Il contorno segue i pixel, quindi un’immagine piccola avrà bordi irregolari: funzionano meglio immagini di almeno alcune centinaia di pixel. {{ui:iconTag.replace}} apre la stessa finestra con l’immagine, così scegli la parte anche lì; un SVG disegnato passa subito sulla targhetta.
 
 ## Codici QR
 
@@ -229,6 +229,8 @@ La linea resta dov'è quando cambi le parole o la dimensione delle lettere. Si v
 ## Braille
 
 {{ui:shape.braille}} trasforma il testo in cupole in rilievo di braille inglese secondo la norma ISO 17049. Scegli {{ui:braille.grade1}} (predefinito, lettera per lettera) o {{ui:braille.grade2}} (contrazioni inglesi UEB, caricato su richiesta) in {{ui:braille.grade}}. Scrivi una o più righe in {{ui:braille.text}}: segni di maiuscola, numero, lettera dopo le cifre e punteggiatura vengono aggiunti automaticamente. Puoi anche incollare direttamente caratteri braille Unicode a 6 punti (`U+2800`–`U+283F`, con `U+2800` come cella vuota) con ogni scelta, da soli o mescolati a testo normale. I motivi a 8 punti (`U+2840`–`U+28FF`) e gli altri caratteri non supportati vengono omessi ed elencati subito sotto il campo. Un testo che è già braille in forma ASCII (BRF), come lo scrive un programma di trascrizione o un font braille, si inserisce con {{ui:braille.gradeAscii}}: ogni carattere diventa una cella e non viene tradotto nulla.
+
+![Una piastra braille: il testo in punti su una piastra di base, con testo, grado e piastra di base nelle impostazioni.](shot:braille)
 
 Le misure partono dai valori predefiniti ISO 17049: 1,5 mm per {{ui:braille.dotDiameter}}, 0,5 mm per {{ui:braille.dotHeight}}, 2,5 mm per {{ui:braille.dotSpacing}}, 6,0 mm per {{ui:braille.cellSpacing}} e 10,0 mm per {{ui:braille.lineSpacing}}. Un valore fuori dall’intervallo ISO 17049 mostra un suggerimento discreto senza bloccare e {{ui:braille.resetIso}} ripristina tutti e cinque i parametri.
 

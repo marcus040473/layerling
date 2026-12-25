@@ -165,7 +165,7 @@ Kartica {{ui:iconTag.title}} na vrhu nastavitev vsebuje:
 
 SVG potrebuje sklenjene obrise; risba samo iz odprtih črt ne more postati oznaka. Telo skice, katerega polnilo je črta, jo obdrži: ploščina te črte je simbol.
 
-**Slika (PNG ali JPG)** se izsledi v obris in predogled pokaže obris. Pod {{ui:iconTag.part}} izbereš, ali simbol postane {{ui:iconTag.part.dark}} ali {{ui:iconTag.part.light}}; na začetku je to del, ki ni ozadje. Prozorne točke nikoli ne spadajo k simbolu. SVG, ki vsebuje samo eno sliko, kot ga shrani Inkscape po uvozu bitne slike, se izsledi enako. Obris sledi točkam, zato majhna slika da hrapav rob: najbolje delujejo slike z nekaj sto točkami ali več. {{ui:iconTag.replace}} vzame del slike, ki ni njeno ozadje.
+**Slika (PNG ali JPG)** se izsledi v obris in predogled pokaže obris. Pod {{ui:iconTag.part}} izbereš, ali simbol postane {{ui:iconTag.part.dark}} ali {{ui:iconTag.part.light}}; na začetku je to del, ki ni ozadje. Pri prozornem ozadju je na voljo tretja izbira, {{ui:iconTag.part.whole}}: vse, kar ni prozorno, ne glede na barvo, kot ena polna oblika brez črt v njej. Če slika nima prozornih delov, je izbira siva. Prozorne točke nikoli ne spadajo k simbolu. SVG, ki vsebuje samo eno sliko, kot ga shrani Inkscape po uvozu bitne slike, se izsledi enako. Obris sledi točkam, zato majhna slika da hrapav rob: najbolje delujejo slike z nekaj sto točkami ali več. {{ui:iconTag.replace}} odpre isto okno s sliko, zato del izbereš tudi tam; narisan SVG gre na oznako takoj.
 
 ## Kode QR
 
@@ -229,6 +229,8 @@ Naj napis namesto krogu sledi valu ali obrisu dela? V nastavitvah besedila vklop
 ## Braillova pisava
 
 {{ui:shape.braille}} pretvori besedilo v izbočene pike angleške Braillove pisave po standardu ISO 17049. V polju {{ui:braille.grade}} izberi {{ui:braille.grade1}} (privzeto, črko po črko) ali {{ui:braille.grade2}} (angleški kratkopis UEB, naloži se po potrebi). Vnesi eno ali več vrstic v {{ui:braille.text}}: znaki za velike črke, številke, črke za števkami in ločila se dodajo samodejno. Pri vsaki izbiri lahko neposredno prilepiš tudi 6-točkovne znake Unicode Braille (`U+2800`–`U+283F`, pri čemer je `U+2800` prazna celica), samostojno ali pomešane z običajnim besedilom. 8-točkovni vzorci (`U+2840`–`U+28FF`) in drugi nepodprti znaki se izpustijo in navedejo tik pod poljem. Besedilo, ki je že brajica v obliki ASCII (BRF), kot ga zapiše program za prepis ali brajična pisava, vneseš z izbiro {{ui:braille.gradeAscii}}: vsak znak postane ena celica in nič se ne prevaja.
+
+![Plošča z brajico: besedilo kot pike na podložni ploščici, v nastavitvah besedilo, stopnja in podložna ploščica.](shot:braille)
 
 Privzete mere sledijo standardu ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} in 10,0 mm {{ui:braille.lineSpacing}}. Vrednost zunaj območja ISO 17049 prikaže tih namig brez blokiranja, gumb {{ui:braille.resetIso}} pa vse pet vrednosti povrne na standard.
 

@@ -295,6 +295,7 @@ export async function importModelFiles(
         if ("droppedVertexColors" in colored && colored.droppedVertexColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
         // The same words fit a 3MF whose object has a colour at almost every point (#1867).
         if ("droppedColors" in colored && colored.droppedColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
+        if ("missingParts" in colored && colored.missingParts > 0) result.notes.push(t("status.import3mfMissingParts", { name: file.name, count: colored.missingParts }));
         // Colour changes by height (Discussion #2108): asked whether to cut the bodies there into a band per colour.
         if ("heightChanges" in colored && colored.heightChanges.size && options.askHeightColours
           && await options.askHeightColours(heightColourQuestion(file.name, colored.shapes, colored.heightChanges))) {
@@ -307,11 +308,11 @@ export async function importModelFiles(
             const cut = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
             if (plan && !cut) uncut += 1;
             // Faces painted in the slicer go with the bands, each band taking the paint on its own faces.
-            const rebasePaintStrokes = cut && part.paint?.length ? (await import("@/lib/paintMesh")).rebasePaintStrokes : null;
-            const bands = cut && rebasePaintStrokes
+            const withRebasedPaint = cut && part.paint?.length ? (await import("@/lib/paintMesh")).withRebasedPaint : null;
+            const bands = cut && withRebasedPaint
               ? cut.map((band) => {
-                const paint = rebasePaintStrokes(part.paint!, part, band);
-                return paint.length ? { ...band, paint } : { ...band, paint: undefined };
+                const painted = withRebasedPaint(part, band);
+                return painted.paint?.length ? painted : { ...band, paint: undefined };
               })
               : cut;
             shapes.push(...(bands ?? [part]));
@@ -331,7 +332,8 @@ export async function importModelFiles(
           result.shapes.push(...colored.shapes);
           result.importedFileNames.push(file.name);
           const objects = "objects" in colored ? colored.objects : 1;
-          result.notes.push(t(objects > 1 ? "status.importObjectParts" : "status.importColoredParts", { name: file.name, count: colored.shapes.length, objects }));
+          // Bodies and colours are counted as one: not where a body has several colours.
+          if (objects > 1 || !("joinedColors" in colored && colored.joinedColors)) result.notes.push(t(objects > 1 ? "status.importObjectParts" : "status.importColoredParts", { name: file.name, count: colored.shapes.length, objects }));
           continue;
         }
         shape = colored.shapes[0];

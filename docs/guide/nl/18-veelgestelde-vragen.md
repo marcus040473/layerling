@@ -260,6 +260,12 @@ Wacht eerst. Sneden, groepen en randbewerkingen worden op de achtergrond bereken
 
 Meer: [Als layerling traag aanvoelt](chapter:weergave-en-werkvlak#als-layerling-traag-aanvoelt)
 
+### layerling zegt dat een deel niet kon worden geladen. Wat nu?
+
+Een bestand van het programma is niet aangekomen, of de kopie op je computer is beschadigd. Je opgeslagen ontwerpen blijven ongemoeid. Ga met een internetverbinding terug naar de startpagina en open het ontwerp opnieuw: layerling haalt een beschadigd bestand dan zelf opnieuw van de server. Blijft de melding, sluit layerling dan helemaal en start het een paar minuten later opnieuw. Wis hiervoor niet de browsergegevens: daarmee verdwijnen ook je ontwerpen.
+
+Meer: [Updates](chapter:offline-en-installeren#updates)
+
 ### De 3D-weergave blijft leeg, of een melding zegt dat ze niet kon starten. Wat nu?
 
 De browser kon WebGL niet starten, dat de 3D-weergave tekent. De oorzaak ligt bij de browser of het grafische stuurprogramma, niet bij je ontwerp, en je opgeslagen ontwerpen worden niet verwijderd. Sluit andere tabbladen met 3D-inhoud en start de browser opnieuw, zet hardwareversnelling aan, sta WebGL toe als een privacy-instelling of een extensie het blokkeert, en werk de browser en het grafische stuurprogramma bij. Een andere browser is een snelle test.
@@ -297,6 +303,12 @@ Meer: [Vulling en silhouet](chapter:schetsen#fill-and-silhouette)
 Een model dat met een wand en een lege binnenkant is geëxporteerd, bestaat uit twee oppervlakken: de buitenste en de binnenste schil. Ze horen bij elkaar, dus {{ui:inspector.separateParts}} haalt ze niet uit elkaar. Zet een eenvoudige vorm, zoals een blok of een bol, zo in het model dat die de hele lege binnenkant bedekt zonder buiten de wand uit te steken, selecteer beide en klik op {{ui:editor.tool.group}}: dan is het model massief.
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
+
+### Kan ik een mesh gladmaken of losse punten verplaatsen?
+
+Nee. layerling is gemaakt voor exacte vormen, dus er is geen gereedschap om een oppervlak glad te maken of te boetseren, of om losse punten te verslepen. Maak een scan of een figuur glad in MeshLab of Blender voordat je die importeert. Een plek op een onderdeel kun je hier wel herstellen: {{ui:editor.tool.deleteFace}} haalt een bobbel of een afronding van een vorm met exacte vlakken af, {{ui:faceTool.title}} trekt een plat vlak naar buiten of naar binnen, en {{ui:editor.tool.hull}} over twee kleine blokken, één aan elke kant van een trede, vult de trede op. Wat uitsteekt, snijd je weg met een vorm die op {{ui:inspector.hole}} staat.
+
+Meer: [Vlakken verwijderen](chapter:randen-en-uithollen#vlakken-verwijderen) en [Een vlak naar buiten of naar binnen trekken](chapter:selecteren-en-schikken#een-vlak-naar-buiten-of-naar-binnen-trekken)
 
 ## Afrondingen en afschuiningen
 
@@ -498,11 +510,29 @@ Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet
 
 Meer: [In meerdere kleuren beschilderen](chapter:vormen#in-meerdere-kleuren-beschilderen)
 
+### Hoe print ik twee materialen, zoals TPU en PETG, zodat ze aan elkaar blijven zitten?
+
+Zet in de slicer **beam interlocking** (vergrendeling met balkjes) aan: waar de twee filamenten elkaar raken, print hij balkjes van het ene in het andere en wisselt hij om de paar lagen hun richting. OrcaSlicer, Bambu Studio en PrusaSlicer 2.9 hebben het; standaard staat het uit. Uit layerling zijn daarvoor twee lichamen nodig die elkaar zonder spleet raken: deel het onderdeel met {{ui:editor.tool.split}}, met {{ui:split.connectors}} op {{ui:split.connectors.none}}, geef elke helft een eigen kleur en exporteer 3MF. Houd ze in de slicer samen als delen van één object. Moet het model zelf ze ook vasthouden, kies dan {{ui:split.connectors.dovetail}}, zet {{ui:split.connectorClearance}} op 0 en schakel {{ui:split.dovetailChamfers}} uit. Print eerst een klein proefstuk, want niet elk paar materialen houdt even goed.
+
+Meer: [Splitsen](chapter:lichamen-en-gaten#splitsen)
+
 ### Mijn onderdelen passen niet in elkaar. Hoeveel speling hebben ze nodig?
 
 Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print de kleine plaat met zeven gaten, zoek het krapste gat waarin de pen nog draait, en vul die waarde in als de speling van je printer. Nieuwe deksels, zwaluwstaarten en schroefdraden gaan daar dan van uit.
 
 Meer: [De speling van je printer: de pastest](chapter:printen#de-speling-van-je-printer-de-pastest)
+
+### Mijn bout past in de geprinte moer maar niet in het getapte gat. Waarom?
+
+Een {{ui:thread.bore}} wordt op dezelfde manier gesneden als een {{ui:thread.nut}}, maar heeft eigen instellingen en neemt die van je moer niet over. Het makkelijkst: dupliceer de moer die past, zet {{ui:inspector.threadRole}} op {{ui:thread.bore}}, waarbij {{ui:prop.clearance}} en de axiale speling behouden blijven, en stel de lengte in. Kies daarna {{ui:editor.tool.ungroup}} bij het onderdeel, vervang de oude draad door deze en kies weer {{ui:editor.tool.group}}. Schroefdraad door een dik onderdeel is langer dan in een moer en draait zwaarder; blijft hij hangen, geef dan 0,1 mm meer {{ui:prop.clearance}}.
+
+Meer: [Schroefdraad voor 3D-printen](chapter:schroefdraad-en-mechanica#schroefdraad-voor-3d-printen)
+
+### Kan ik bewegende onderdelen controleren voordat ik ze print?
+
+layerling simuleert geen beweging, scharnieren of stroming, maar je kunt de onderdelen stand voor stand controleren. {{ui:editor.tool.clearance}} toont voor elk paar of de onderdelen elkaar overlappen, raken of te krap staan. Zet bij een onderdeel dat draait het draaipunt op de as met {{ui:editor.tool.rotationPivot}}, typ een hoek onder {{ui:inspector.rotation}} en controleer opnieuw. Zo vind je alleen botsingen in de standen die je probeert.
+
+Meer: [Speling controleren](chapter:meten-en-notities#speling-controleren), [Draaien en het draaipunt instellen](chapter:selecteren-en-schikken#draaien-en-het-draaipunt-instellen)
 
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 

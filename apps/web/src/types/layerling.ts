@@ -16,6 +16,7 @@ export type ShapeKind =
   | "halfSphere"
   | "paraboloid"
   | "curvedCone"
+  | "shapedCylinder"
   | "head"
   | "egg"
   | "screwBoss"
@@ -55,6 +56,7 @@ export type ShapeKind =
   | "ring"
   | "wedge"
   | "cove"
+  | "profileBar"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -65,6 +67,7 @@ export type ShapeKind =
   | "pipeClamp"
   | "cagedLadder"
   | "entryStairs"
+  | "houseRoof"
   | "gratingPlatform"
   | "brick"
   | "braille"
@@ -177,6 +180,23 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
+  shapedTop?: number;
+  /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
+  shapedBottom?: number;
+  /** Shaped cylinder: the bottom by itself (absent), in the same curve as the top ("follow") or its mirror image ("mirror"). */
+  shapedBottomMode?: "own" | "follow" | "mirror";
+  /** Shaped cylinder: the rounding of the upper and of the lower rim, mm; of the opening's rims too. */
+  shapedTopRim?: number;
+  shapedBottomRim?: number;
+  /** Shaped cylinder: the wall round an opening through the middle, mm; absent or 0 is solid. */
+  shapedWall?: number;
+  /** Shaped cylinder, seen from above: the back's curve, 100 round, 0 straight, down to -100 pushed in. */
+  shapedSide?: number;
+  /** Shaped cylinder: where it is widest, in per cent of the length from the back (20 to 80, 50 in the middle). */
+  shapedWidest?: number;
+  /** Shaped cylinder: how full the outline's curves are, 0 an ellipse to 100. */
+  shapedFullness?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -209,8 +229,8 @@ export type ShapeCustomization = {
    * below the jaw past the opening.
    */
   headNeckStraight?: boolean;
-  /** Egg (Discussion #3018): one body, or two halves that screw, slip or click together. */
-  eggParts?: "whole" | "screw" | "slip" | "click";
+  /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click";
   /** Egg: the closed egg's width and height, mm; its box follows from them. */
   eggWidth?: number;
   eggHeight?: number;
@@ -225,6 +245,14 @@ export type ShapeCustomization = {
   eggGap?: number;
   eggNeck?: number;
   eggPitch?: number;
+  eggBead?: number;
+  /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
+  eggTeeth?: number;
+  eggToothHeight?: number;
+  eggCrackAt?: number;
+  /** Egg in one piece with a crack: the groove's width and depth, mm. */
+  eggCrackWidth?: number;
+  eggCrackDepth?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -435,6 +463,20 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
+  /** Profile bar: its section - i, t, u, z, l, omega or slotted (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted";
+  /** Profile bar: web thickness in mm; on a U the floor, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
+  profileBarWeb?: number;
+  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  profileBarFlange?: number;
+  /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
+  profileBarRadius?: number;
+  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside. */
+  profileBarSlot?: number;
+  /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
+  profileBarBore?: number;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  profileBarClearance?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -478,6 +520,14 @@ export type ShapeCustomization = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -520,7 +570,7 @@ export type ShapeCustomization = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -1571,6 +1621,11 @@ export type EdgeTreatmentFeature = {
   faceCount?: number;
   /** Only for "surfaceTexture": the settings it was made with, masks included. */
   surfaceTexture?: import("@/lib/surfaceTexture").SurfaceTextureSettings;
+  /**
+   * Only for "surfaceTexture" with loose bricks: where each brick was laid, six numbers in mm (its middle and a corner,
+   * as seen from the body), to tell whether someone worked on them since (looseBricksChanged).
+   */
+  looseParts?: number[];
 };
 
 export type EdgeTreatmentHistoryEntry = {
@@ -1705,12 +1760,22 @@ export type LoftMiddleSection = {
   offsetZ?: number;
 };
 
+/** How finely a blend is worked out: the finer, the longer it takes (lib/blendShapes.ts). */
+export type BlendDetail = "coarse" | "medium" | "fine";
+
 /** What a group does with its parts when it is resized (Discussion #526); see WorkplaneShape.groupResize. */
 export type GroupResizeMode = "stretch" | "keepParts";
 
 export type WorkplaneShape = {
   id: string;
   name: string;
+  /**
+   * What the body was while it got its name from the editor ("Box"), kept when a tool makes something else of it - a mesh
+   * by hollowing, say - so the name goes on being shown in the language (shapeCatalog.ts, keepDefaultName).
+   */
+  defaultNameOf?: { kind: ShapeKind; archPartModel?: string; polygonRoof?: boolean; washer?: boolean };
+  /** Somebody typed this name although the editor hands out the same one ("Box"): it is shown as typed, in every language. */
+  nameTyped?: boolean;
   kind: ShapeKind;
   color: string;
   hole?: boolean;
@@ -1738,6 +1803,23 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
+  shapedTop?: number;
+  /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
+  shapedBottom?: number;
+  /** Shaped cylinder: the bottom by itself (absent), in the same curve as the top ("follow") or its mirror image ("mirror"). */
+  shapedBottomMode?: "own" | "follow" | "mirror";
+  /** Shaped cylinder: the rounding of the upper and of the lower rim, mm; of the opening's rims too. */
+  shapedTopRim?: number;
+  shapedBottomRim?: number;
+  /** Shaped cylinder: the wall round an opening through the middle, mm; absent or 0 is solid. */
+  shapedWall?: number;
+  /** Shaped cylinder, seen from above: the back's curve, 100 round, 0 straight, down to -100 pushed in. */
+  shapedSide?: number;
+  /** Shaped cylinder: where it is widest, in per cent of the length from the back (20 to 80, 50 in the middle). */
+  shapedWidest?: number;
+  /** Shaped cylinder: how full the outline's curves are, 0 an ellipse to 100. */
+  shapedFullness?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -1770,8 +1852,8 @@ export type WorkplaneShape = {
    * below the jaw past the opening.
    */
   headNeckStraight?: boolean;
-  /** Egg (Discussion #3018): one body, or two halves that screw, slip or click together. */
-  eggParts?: "whole" | "screw" | "slip" | "click";
+  /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click";
   /** Egg: the closed egg's width and height, mm; its box follows from them. */
   eggWidth?: number;
   eggHeight?: number;
@@ -1786,6 +1868,14 @@ export type WorkplaneShape = {
   eggGap?: number;
   eggNeck?: number;
   eggPitch?: number;
+  eggBead?: number;
+  /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
+  eggTeeth?: number;
+  eggToothHeight?: number;
+  eggCrackAt?: number;
+  /** Egg in one piece with a crack: the groove's width and depth, mm. */
+  eggCrackWidth?: number;
+  eggCrackDepth?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -2049,6 +2139,20 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
+  /** Profile bar: its section - i, t, u, z, l, omega or slotted (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted";
+  /** Profile bar: web thickness in mm; on a U the floor, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
+  profileBarWeb?: number;
+  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  profileBarFlange?: number;
+  /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
+  profileBarRadius?: number;
+  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside. */
+  profileBarSlot?: number;
+  /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
+  profileBarBore?: number;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  profileBarClearance?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -2092,6 +2196,14 @@ export type WorkplaneShape = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -2136,7 +2248,7 @@ export type WorkplaneShape = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -2878,6 +2990,11 @@ export type WorkplaneShape = {
    */
   foldingHandle?: FoldingHandleSettings;
   /**
+   * A French cleat (Discussion #1625): its rails, measures and screws, so the properties panel can make it again.
+   * On the group that holds the rails and their screw holes.
+   */
+  frenchCleat?: FrenchCleatSettings;
+  /**
    * An energy chain (cable chain): its size, links, windows and end pieces, so the properties panel can make it again.
    * On the group that holds its links laid out in a spiral for printing (lib/energyChain.ts).
    */
@@ -3011,7 +3128,7 @@ export type WorkplaneShape = {
    * them together: no cutting, every part keeps its colour and goes out as
    * its own body.
    */
-  groupOperation?: "group" | "intersection" | "hull" | "bundle" | "loft";
+  groupOperation?: "group" | "intersection" | "hull" | "blend" | "bundle" | "loft";
   /**
    * A support rib (Discussion #1385) keeps the id of the part it holds, as it was before any grouping
    * (localIdBase): its bridges are meant to reach into that part and to be thin, so the clearance and print
@@ -3053,6 +3170,11 @@ export type WorkplaneShape = {
    */
   multicolor?: boolean;
   /**
+   * Multicolor was switched on by paint on a part, not by hand: the group is still the one body it was, so a STEP file
+   * joins its touching parts of one colour. Read with multicolorIsFromPaint().
+   */
+  multicolorFromPaint?: boolean;
+  /**
    * What a group does with its parts when it is resized (Discussion #526). Left out, it stretches
    * them all with it, as groups always have. "keepParts" stretches only the parts that reach across
    * (nearly) the whole group along the axis that changed; every other part keeps its own size there
@@ -3065,6 +3187,9 @@ export type WorkplaneShape = {
    * grouped with its holes - where the hull would wrap and fill them. Left out, the hull fills them, as it always has.
    */
   hullKeepHoles?: boolean;
+  /** A blend only (Discussion #2166): over how many mm its parts flow into each other, and how finely; left out, medium. */
+  blendRadius?: number;
+  blendDetail?: BlendDetail;
   locked?: boolean;
   /**
    * Lock shape (#1277): the part still moves, turns and groups with others, but its size, settings,
@@ -3310,6 +3435,29 @@ export type FoldingHandleSettings = {
   pin: number;
   /** The gap round each pin, beside each eye and under the folded handle. */
   play: number;
+};
+
+/** Which rails a French cleat has (Discussion #1625): the one on the wall, the one on what hangs there, or both side by side. */
+export type FrenchCleatPart = "pair" | "wall" | "hanger";
+
+/** A French cleat's measures in mm, its angle in degrees (frenchCleat.ts). */
+export type FrenchCleatSettings = {
+  part: FrenchCleatPart;
+  /** Along the rail. */
+  length: number;
+  /** From the rail's square edge to the tip of its slope. */
+  railHeight: number;
+  /** The wall rail, from its back to its front. */
+  thickness: number;
+  /** Between the slope and the rail's large face. */
+  angle: number;
+  /** How much thicker the hanger is, so what hangs on it clears the wall rail. */
+  play: number;
+  /** Countersunk screw holes in each rail. */
+  screws: number;
+  /** The holes' diameter, and that of the countersunk head. */
+  screwShaft: number;
+  screwHead: number;
 };
 
 export type FanSettings = {

@@ -260,6 +260,12 @@ Vent først. Utskjæringer, grupper og kantarbeid beregnes i bakgrunnen, og meld
 
 Mer: [Når layerling føles tregt](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling sier at en del ikke kunne lastes inn. Hva nå?
+
+En av programmets filer kom ikke frem, eller kopien på datamaskinen din er skadet. De lagrede designene dine er ikke berørt. Gå tilbake til startsiden mens du har internett, og åpne designet på nytt: da henter layerling selv en skadet fil fra serveren. Blir meldingen stående, lukker du layerling helt og starter det igjen noen minutter senere. Ikke slett nettleserens data på grunn av dette: da forsvinner designene dine også.
+
+Mer: [Oppdateringer](chapter:offline-and-install#updates)
+
 ### 3D-visningen forblir tom, eller en melding sier at den ikke kunne starte. Hva nå?
 
 Nettleseren kunne ikke starte WebGL, som tegner 3D-visningen. Årsaken ligger i nettleseren eller grafikkdriveren, ikke i designet ditt, og de lagrede designene dine blir ikke slettet. Lukk andre faner med 3D-innhold og start nettleseren på nytt, slå på maskinvareakselerasjon, tillat WebGL hvis en personverninnstilling eller en utvidelse blokkerer det, og oppdater nettleseren og grafikkdriveren. En annen nettleser er en rask test.
@@ -297,6 +303,12 @@ Mer: [Fyll og silhuett](chapter:sketches#fill-and-silhouette)
 En modell som er eksportert med vegg og tomt indre, består av to overflater: det ytre og det indre skallet. De hører sammen, så {{ui:inspector.separateParts}} skiller dem ikke fra hverandre. Sett en enkel form, for eksempel en boks eller en kule, inn i modellen slik at den dekker hele det tomme indre uten å stikke ut av veggen, marker begge og klikk på {{ui:editor.tool.group}}: da er modellen massiv.
 
 Mer: [Gruppering](chapter:solids-and-holes#gruppering)
+
+### Kan jeg glatte ut et nett eller flytte enkeltpunkter?
+
+Nei. layerling er laget for eksakte legemer, så det finnes ikke noe verktøy for å glatte ut eller forme en overflate eller dra i enkeltpunkter. Glatt ut en skanning eller en figur i MeshLab eller Blender før du importerer den. Et sted på en del kan likevel repareres her: {{ui:editor.tool.deleteFace}} fjerner en kul eller en avrunding fra et legeme med eksakte flater, {{ui:faceTool.title}} skyver en plan flate ut eller inn, og {{ui:editor.tool.hull}} over to små bokser, én på hver side av et trinn, fyller trinnet. Det som stikker ut, skjærer du bort med en form som er satt til {{ui:inspector.hole}}.
+
+Mer: [Slette flater](chapter:edges-and-hollowing#deleting-faces) og [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ## Avrundinger og faser
 
@@ -498,11 +510,29 @@ Hvis sliceren din, som Creality Print, ikke tar over fargene på separate legeme
 
 Mer: [Male i flere farger](chapter:shapes#painting-in-several-colours)
 
+### Hvordan skriver jeg ut to materialer, for eksempel TPU og PETG, slik at de holder sammen?
+
+Slå på **beam interlocking** (sammenlåsing med bjelker) i sliceren: Der de to filamentene berører hverandre, skriver den ut bjelker av det ene inn i det andre og bytter retning på dem med få lags mellomrom. OrcaSlicer, Bambu Studio og PrusaSlicer 2.9 har det; som standard er det av. Fra layerling trengs to legemer som berører hverandre uten mellomrom: Del emnet med {{ui:editor.tool.split}}, med {{ui:split.connectors}} satt til {{ui:split.connectors.none}}, gi hver halvdel sin egen farge og eksporter 3MF. Behold begge som deler av ett objekt i sliceren. Skal selve modellen også holde dem fast, velger du {{ui:split.connectors.dovetail}} i stedet, setter {{ui:split.connectorClearance}} til 0 og slår av {{ui:split.dovetailChamfers}}. Skriv ut et lite prøvestykke først, for ikke alle materialpar holder like godt.
+
+Mer: [Deling](chapter:solids-and-holes#deling)
+
 ### Delene mine passer ikke inn i hverandre. Hvor mye klaring trenger de?
 
 Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillrom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det.
 
 Mer: [Skriverens spillrom: pasningstesten](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Skruen passer i den printede mutteren, men ikke i gjengehullet. Hvorfor?
+
+Et {{ui:thread.bore}} skjæres på samme måte som en {{ui:thread.nut}}, men har egne innstillinger og tar ikke over mutterens. Det enkleste: dupliser mutteren som passer, sett {{ui:inspector.threadRole}} til {{ui:thread.bore}}, så {{ui:prop.clearance}} og aksialt spillrom blir beholdt, og still inn lengden. Bruk så {{ui:editor.tool.ungroup}} på delen, bytt den gamle gjengen med denne og {{ui:editor.tool.group}} igjen. En gjenge gjennom en tykk del er lengre enn i en mutter og går tyngre; stopper den fortsatt, legg til 0,1 mm på {{ui:prop.clearance}}.
+
+Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
+
+### Kan jeg kontrollere bevegelige deler før jeg skriver dem ut?
+
+layerling simulerer ikke bevegelse, ledd eller strømning, men du kan kontrollere delene én stilling om gangen. {{ui:editor.tool.clearance}} viser for hvert par om delene overlapper, berører hverandre eller står for tett. For en del som dreier, setter du rotasjonspunktet på aksen med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} og kontrollerer på nytt. Slik finner du bare kollisjoner i de stillingene du prøver.
+
+Mer: [Kontrollere klaring](chapter:measuring-and-notes#kontrollere-klaring), [Rotere og sette rotasjonspunkt](chapter:select-and-arrange#rotere-og-sette-rotasjonspunkt)
 
 ### Hvorfor sier layerling at en del ikke får plass i skriveren?
 

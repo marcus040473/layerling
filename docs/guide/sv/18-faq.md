@@ -144,7 +144,7 @@ Mer: [Utseende: axelpilar och kantlinjer](chapter:view-and-workplane#appearance-
 
 ### Mått eller handtag täcker min lilla del. Hur döljer jag dem?
 
-[[Q]] döljer måtten och [[Shift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
+[[Q]] döljer måtten och [[Skift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
 
 Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
@@ -260,6 +260,12 @@ Vänta först. Skärningar, grupper och kantbearbetningar beräknas i bakgrunden
 
 Mer: [När layerling känns långsamt](chapter:view-and-workplane#naer-layerling-kaenns-langsamt)
 
+### layerling säger att en del inte kunde laddas. Vad gör jag nu?
+
+En av programmets filer kom inte fram, eller så är kopian på din dator skadad. Dina sparade designer påverkas inte. Gå tillbaka till startsidan med internetanslutning och öppna designen igen: då hämtar layerling själv en skadad fil från servern. Om meddelandet är kvar stänger du layerling helt och startar det igen några minuter senare. Rensa inte webbläsarens data för detta: då försvinner även dina designer.
+
+Mer: [Uppdateringar](chapter:offline-and-install#uppdateringar)
+
 ### 3D-vyn förblir tom, eller ett meddelande säger att den inte kunde starta. Vad gör jag nu?
 
 Webbläsaren kunde inte starta WebGL, som ritar 3D-vyn. Orsaken ligger i webbläsaren eller grafikdrivrutinen, inte i din design, och dina sparade designer tas inte bort. Stäng andra flikar med 3D-innehåll och starta om webbläsaren, slå på maskinvaruacceleration, tillåt WebGL om en sekretessinställning eller ett tillägg blockerar det, och uppdatera webbläsaren och grafikdrivrutinen. En annan webbläsare är ett snabbt test.
@@ -297,6 +303,12 @@ Mer: [Fyllning och silhuett](chapter:sketches#fill-and-silhouette)
 En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. De hör ihop, så {{ui:inspector.separateParts}} tar inte isär dem. Sätt en enkel form, till exempel en box eller en sfär, i modellen så att den täcker hela det tomma inre utan att sticka ut ur väggen, markera båda och klicka på {{ui:editor.tool.group}}: då är modellen massiv.
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
+
+### Kan jag jämna ut ett nät eller flytta enskilda punkter?
+
+Nej. layerling är gjort för exakta kroppar, så det finns inget verktyg för att jämna ut eller skulptera en yta eller dra i enskilda punkter. Jämna ut en skanning eller en figur i MeshLab eller Blender innan du importerar den. Ett ställe på en del går ändå att laga här: {{ui:editor.tool.deleteFace}} tar bort en bula eller en avrundning från en kropp med exakta ytor, {{ui:faceTool.title}} drar ut eller trycker in en plan yta, och {{ui:editor.tool.hull}} över två små lådor, en på var sida om ett steg, fyller steget. Det som sticker ut skär du bort med en form som är inställd på {{ui:inspector.hole}}.
+
+Mer: [Ta bort ytor](chapter:edges-and-hollowing#ta-bort-ytor) och [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 
 ## Avrundningar och fasningar
 
@@ -354,15 +366,15 @@ Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 ### Varför försvann en del när jag grupperade?
 
-I en grupp skär hålen i varje solid kropp i gruppen som de rör vid. En del som hör hemma inuti ett hål, till exempel en bussning i ett borrhål, skärs också bort om du grupperar allt på en gång. Dela upp gruppen igen med [[Ctrl]]+[[Shift]]+[[G]], gruppera först kroppen med dess hål, markera sedan den gruppen tillsammans med delen och gruppera igen. Hålen i den första gruppen skär då bara i det som finns i den.
+I en grupp skär hålen i varje solid kropp i gruppen som de rör vid. En del som hör hemma inuti ett hål, till exempel en bussning i ett borrhål, skärs också bort om du grupperar allt på en gång. Dela upp gruppen igen med [[Ctrl]]+[[Skift]]+[[G]], gruppera först kroppen med dess hål, markera sedan den gruppen tillsammans med delen och gruppera igen. Hålen i den första gruppen skär då bara i det som finns i den.
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 ### Varför kan jag inte lösa upp en grupp?
 
-Gruppen eller bunten är låst, eller så är formen låst (hänglåset eller skölden högst upp i inställningarna lyser och ett hänglås syns vid handtagen). Lås upp med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Shift]]+[[L]] för formlåset), eller klicka på hänglåset eller skölden i inställningarna eller objektlistan; sedan fungerar {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) och {{ui:inspector.separateParts}} igen.
+Gruppen eller bunten är låst, eller så är formen låst (hänglåset eller skölden högst upp i inställningarna lyser och ett hänglås syns vid handtagen). Lås upp med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Skift]]+[[L]] för formlåset), eller klicka på hänglåset eller skölden i inställningarna eller objektlistan; sedan fungerar {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Skift]]+[[G]]) och {{ui:inspector.separateParts}} igen.
 
-Om delning, skalning eller redigering av en grupp nekas med ett meddelande som anger en del inuti den har den delen låst form (dess sköld syns när du fäller ut gruppen i objektlistan). Markera gruppen och tryck [[Ctrl]]+[[Shift]]+[[L]] eller klicka på dess sköld för att låsa upp gruppen och alla formlåsta delar i den på en gång.
+Om delning, skalning eller redigering av en grupp nekas med ett meddelande som anger en del inuti den har den delen låst form (dess sköld syns när du fäller ut gruppen i objektlistan). Markera gruppen och tryck [[Ctrl]]+[[Skift]]+[[L]] eller klicka på dess sköld för att låsa upp gruppen och alla formlåsta delar i den på en gång.
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
@@ -452,7 +464,7 @@ Mer: [Svepa runt en cylinder](chapter:shapes#svepa-runt-en-cylinder)
 
 ### Jag hittar inte en del längre. Var är den?
 
-Den ligger troligen långt vid sidan av plattan. Öppna objektlistan ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klicka på delen och tryck på [[F]]: vyn går till den, hur långt bort den än är. För att få tillbaka den till plattan skriver du 0 vid {{ui:prop.positionX}} och {{ui:prop.positionY}} under {{ui:inspector.position}} i dess inställningar. Är ögat bredvid namnet överstruket är delen bara dold; ett klick på ögat visar den igen.
+Den ligger troligen långt vid sidan av plattan. Öppna objektlistan ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Skift]]+[[O]]), klicka på delen och tryck på [[F]]: vyn går till den, hur långt bort den än är. För att få tillbaka den till plattan skriver du 0 vid {{ui:prop.positionX}} och {{ui:prop.positionY}} under {{ui:inspector.position}} i dess inställningar. Är ögat bredvid namnet överstruket är delen bara dold; ett klick på ögat visar den igen.
 
 Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
 
@@ -494,15 +506,33 @@ Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i fl
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 Importerar du 3MF-filen i ett Bambu Studio-projekt som redan är öppet? Då behåller Bambu Studio projektets filament och målar de målade ytorna med filens nummer: en rosa som är filament 2 i filen hamnar på projektets filament 2. Välj därför i exportfönstret för varje färg numret på det filament den ligger på i din skrivare. Designen minns numren; ett nummer som ingen färg har blir ett oanvänt filament i filen, och {{ui:export.colors.renumber}} sätter tillbaka färgerna i sin ordning.
 
-Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under.
+Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Skift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under.
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
+
+### Hur skriver jag ut två material, till exempel TPU och PETG, så att de håller ihop?
+
+Slå på **beam interlocking** (sammanlåsning med balkar) i slicern: där de två filamenten möts skriver den ut balkar av det ena in i det andra och byter riktning på dem med några lagers mellanrum. OrcaSlicer, Bambu Studio och PrusaSlicer 2.9 har det; som standard är det avstängt. Från layerling behövs två kroppar som ligger mot varandra utan glipa: dela delen med {{ui:editor.tool.split}}, med {{ui:split.connectors}} satt till {{ui:split.connectors.none}}, ge varje halva en egen färg och exportera 3MF. Behåll båda som delar av ett objekt i slicern. Ska själva modellen också hålla ihop dem väljer du {{ui:split.connectors.dovetail}} i stället, sätter {{ui:split.connectorClearance}} till 0 och stänger av {{ui:split.dovetailChamfers}}. Skriv ut en liten provbit först, eftersom alla materialpar inte håller lika bra.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
 
 ### Mina delar passar inte i varandra. Hur mycket spelrum behöver de?
 
 Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skriv ut den lilla plattan med sju hål, hitta det trängsta hålet där stiftet fortfarande går att vrida, och ange det värdet som din skrivares spel. Nya lock, laxstjärtar och gängor utgår sedan från det.
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
+
+### Skruven passar i den utskrivna muttern men inte i det gängade hålet. Varför?
+
+Ett {{ui:thread.bore}} skärs på samma sätt som en {{ui:thread.nut}}, men har egna inställningar och tar inte över mutterns. Enklast: duplicera muttern som passar, ställ {{ui:inspector.threadRole}} på {{ui:thread.bore}}, så att {{ui:prop.clearance}} och axiellt spel behålls, och ställ in längden. Använd sedan {{ui:editor.tool.ungroup}} på delen, byt den gamla gängan mot denna och {{ui:editor.tool.group}} igen. En gänga genom en tjock del är längre än i en mutter och går trögare; stannar den fortfarande, lägg till 0,1 mm på {{ui:prop.clearance}}.
+
+Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
+
+### Kan jag kontrollera rörliga delar innan jag skriver ut dem?
+
+layerling simulerar inte rörelser, leder eller flöden, men du kan kontrollera delarna ett läge i taget. {{ui:editor.tool.clearance}} visar för varje par om delarna överlappar, rör vid varandra eller sitter för tätt. För en del som vrider sig sätter du rotationspunkten på axeln med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} och kontrollerar igen. Så hittar du bara kollisioner i de lägen du provar.
+
+Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum), [Vrida och ställa in rotationspunkten](chapter:select-and-arrange#vrida-och-staella-in-rotationspunkten)
 
 ### Varför säger layerling att en del inte får plats i skrivaren?
 

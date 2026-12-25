@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Manifold, ManifoldToplevel, Vec2 } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { brailleLayout, brailleSettings, translateGrade2SyncIfLoaded, type BrailleFields, type BrailleLayout } from "@/lib/braille";
 
 /*
@@ -84,11 +84,13 @@ export function brailleManifold(rt: Runtime, fields: BrailleFields): Manifold | 
     }
     return rt.Manifold.union(pieces);
   } finally {
-    for (const item of created) item.delete();
+    created.forEach(freeManifold);
   }
 }
 
 function manifoldTriangles(rt: Runtime, fields: BrailleFields): Float32Array | null {
+  const what = () => `braille:${JSON.stringify(fields)}`;
+  if (manifoldFaults() > 0 && manifoldGaveUpOn(what())) return null;
   let body: Manifold | null = null;
   let turned: Manifold | null = null;
   try {
@@ -105,11 +107,12 @@ function manifoldTriangles(rt: Runtime, fields: BrailleFields): Float32Array | n
       out[i * 3 + 2] = mesh.vertProperties[at + 2];
     }
     return out;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error, what());
     return null;
   } finally {
-    turned?.delete();
-    body?.delete();
+    freeManifold(turned);
+    freeManifold(body);
   }
 }
 
@@ -247,7 +250,8 @@ export function brailleTriangles(shape: Sized): Float32Array {
         byKey.set(key, cached);
       } else {
         cached = manifoldTriangles(runtime, cacheSettings);
-        byKey.set(key, cached);
+        // Given up for the view, it is no answer to what is kept.
+        if (cached || manifoldFaults() === 0) byKey.set(key, cached);
         while (byKey.size > BRAILLE_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
       }
       base = cached ?? directBrailleTriangles(layout);

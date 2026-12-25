@@ -260,6 +260,12 @@ Primeiro espere. Cortes, grupos e o trabalho nas arestas são calculados em segu
 
 Saiba mais: [Quando o layerling parece lento](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### O layerling diz que uma parte dele não pôde ser carregada. E agora?
+
+Um arquivo do programa não chegou, ou a cópia dele no seu computador está danificada. Os seus projetos guardados não são afetados. Com conexão à internet, volte à página inicial e abra o projeto de novo: o layerling então busca sozinho o arquivo danificado no servidor. Se a mensagem continuar, feche o layerling por completo e abra-o de novo alguns minutos depois. Não limpe os dados do navegador por causa disso: os seus projetos também seriam excluídos.
+
+Saiba mais: [Atualizações](chapter:offline-and-install#atualizacoes)
+
 ### A vista 3D fica vazia, ou uma mensagem diz que ela não pôde ser iniciada. E agora?
 
 O navegador não conseguiu iniciar o WebGL, que desenha a vista 3D. A causa está no navegador ou no driver de vídeo, não no seu projeto, e os seus projetos guardados não são excluídos. Feche outras abas com conteúdo 3D e reinicie o navegador, ative a aceleração de hardware, permita o WebGL se uma configuração de privacidade ou uma extensão o bloquear, e atualize o navegador e o driver de vídeo. Testar outro navegador é um teste rápido.
@@ -297,6 +303,12 @@ Saiba mais: [Preenchimento e silhueta](chapter:sketches#fill-and-silhouette)
 Um modelo exportado com parede e interior vazio tem duas superfícies: a casca externa e a interna. Elas formam um corpo só, então {{ui:inspector.separateParts}} não as separa. Coloque dentro do modelo uma forma simples, como uma caixa ou uma esfera, que cubra todo o interior vazio sem sair da parede, selecione os dois e clique em {{ui:editor.tool.group}}: o modelo fica então maciço.
 
 Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
+
+### Posso suavizar uma malha ou mover pontos isolados?
+
+Não. O layerling é feito para corpos exatos, por isso não há ferramenta para suavizar ou esculpir uma superfície nem para arrastar pontos isolados. Suavize um escaneamento ou uma figura no MeshLab ou no Blender antes de importar. Mesmo assim, dá para consertar um ponto de uma peça aqui: {{ui:editor.tool.deleteFace}} tira uma saliência ou um arredondamento de um corpo com faces exatas, {{ui:faceTool.title}} empurra uma face plana para fora ou para dentro, e {{ui:editor.tool.hull}} sobre duas caixas pequenas, uma de cada lado de um degrau, preenche o degrau. O que fica para fora você corta com uma forma definida como {{ui:inspector.hole}}.
+
+Saiba mais: [Excluindo faces](chapter:edges-and-hollowing#deleting-faces) e [Empurrando uma face para fora ou para dentro](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ## Arredondamentos e chanfros
 
@@ -498,11 +510,29 @@ Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de cor
 
 Saiba mais: [Pintando com várias cores](chapter:shapes#painting-in-several-colours)
 
+### Como imprimo dois materiais, como TPU e PETG, para que fiquem bem presos?
+
+Ative o **beam interlocking** (intertravamento por vigas) no fatiador: onde os dois filamentos se tocam, ele imprime vigas de um dentro do outro e muda a direção delas a cada poucas camadas. OrcaSlicer, Bambu Studio e PrusaSlicer 2.9 têm esse recurso; por padrão ele vem desativado. Do layerling ele precisa de dois sólidos que se toquem sem folga: corte a peça com {{ui:editor.tool.split}}, com {{ui:split.connectors}} em {{ui:split.connectors.none}}, dê a cada metade uma cor própria e exporte em 3MF. No fatiador, mantenha os dois como partes de um só objeto. Para que o próprio modelo também os segure, escolha {{ui:split.connectors.dovetail}}, coloque {{ui:split.connectorClearance}} em 0 e desative {{ui:split.dovetailChamfers}}. Imprima antes uma pequena peça de teste, pois nem todo par de materiais prende igualmente bem.
+
+Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
+
 ### Minhas peças não encaixam uma na outra. De quanta folga elas precisam?
 
 Normalmente de 0,2 a 0,4 mm, dependendo da impressora. O teste de encaixe mede isso: imprima a plaquinha com sete furos, encontre o furo mais apertado em que o pino ainda gira e informe esse valor como a folga da sua impressora. A partir daí, novas tampas, encaixes rabo de andorinha e roscas partem dele.
 
 Saiba mais: [A folga da sua impressora: o teste de encaixe](chapter:printing#a-folga-da-sua-impressora-o-teste-de-encaixe)
+
+### Meu parafuso encaixa na porca impressa, mas não no furo roscado. Por quê?
+
+Um {{ui:thread.bore}} é cortado do mesmo jeito que uma {{ui:thread.nut}}, mas tem suas próprias configurações e não assume as da porca. O mais fácil: duplique a porca que encaixa, mude {{ui:inspector.threadRole}} para {{ui:thread.bore}}, o que mantém {{ui:prop.clearance}} e a folga axial, e ajuste o comprimento. Depois use {{ui:editor.tool.ungroup}} na peça, troque a rosca antiga por esta e use {{ui:editor.tool.group}} de novo. Uma rosca através de uma peça grossa é mais longa que numa porca e gira mais dura; se ainda travar, some 0,1 mm em {{ui:prop.clearance}}.
+
+Saiba mais: [Roscas para impressão 3D](chapter:threads-and-mechanics#roscas-para-impressao-3d)
+
+### Posso verificar peças móveis antes de imprimir?
+
+O layerling não simula movimentos, articulações nem escoamento, mas você pode verificar as peças uma posição por vez. {{ui:editor.tool.clearance}} mostra, para cada par, se as peças se sobrepõem, se tocam ou estão apertadas demais. Em uma peça que gira, coloque o ponto de rotação no eixo com {{ui:editor.tool.rotationPivot}}, digite um ângulo em {{ui:inspector.rotation}} e verifique de novo. Assim você só encontra colisões nas posições que testar.
+
+Saiba mais: [Verificando a folga](chapter:measuring-and-notes#verificando-a-folga), [Girando e definindo o ponto de rotação](chapter:select-and-arrange#girando-e-definindo-o-ponto-de-rotacao)
 
 ### Por que o layerling diz que uma peça não cabe na impressora?
 

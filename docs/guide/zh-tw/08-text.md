@@ -165,7 +165,7 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 
 SVG 需要封閉輪廓；只有開放線條的圖形無法做成圖示牌。填充為線條的草圖實體會保留線條：該線條圍出的區域就是圖示。
 
-**圖片（PNG 或 JPG）** 會被描摹成輪廓，預覽會顯示該輪廓。在 {{ui:iconTag.part}} 下選擇要由 {{ui:iconTag.part.dark}} 還是 {{ui:iconTag.part.light}} 成為圖示；初始是背景以外的部分。透明像素永遠不屬於圖示。只含一張圖片的 SVG（例如 Inkscape 儲存匯入的點陣圖）也會以相同方式描摹。輪廓會跟著像素走，因此小圖片的邊緣會較粗糙：幾百像素以上的圖片效果最好。{{ui:iconTag.replace}} 會取圖片中背景以外的部分。
+**圖片（PNG 或 JPG）** 會被描摹成輪廓，預覽會顯示該輪廓。在 {{ui:iconTag.part}} 下選擇要由 {{ui:iconTag.part.dark}} 還是 {{ui:iconTag.part.light}} 成為圖示；初始是背景以外的部分。背景透明時還有第三個選項 {{ui:iconTag.part.whole}}：所有不透明的部分，無論顏色，合成一個沒有內部線條的實心形狀。圖片沒有透明部分時，該選項顯示為灰色。透明像素永遠不屬於圖示。只含一張圖片的 SVG（例如 Inkscape 儲存匯入的點陣圖）也會以相同方式描摹。輪廓會跟著像素走，因此小圖片的邊緣會較粗糙：幾百像素以上的圖片效果最好。{{ui:iconTag.replace}} 會用該圖片開啟同一個視窗，因此在那裡也可以選擇部分；繪製的 SVG 會立即放到圖示牌上。
 
 ## QR Code
 
@@ -229,6 +229,8 @@ QR Code 與其他實體一樣：可以移動、旋轉、縮放（保持寬度與
 ## 點字
 
 {{ui:shape.braille}}可將文字轉換為符合 ISO 17049 標準的凸起英語點字。在{{ui:braille.grade}}中可選擇{{ui:braille.grade1}}（預設，逐字母）或{{ui:braille.grade2}}（英語 UEB 縮寫，按需載入）。在{{ui:braille.text}}中輸入一行或多行，系統會自動加上大寫號、數號、數字後的字母號及標點符號。任何選項下皆支援直接貼上 6 點 Unicode 點字字元（`U+2800`–`U+283F`，`U+2800` 為空白方），可單獨使用或與一般文字混排。8 點點字（`U+2840`–`U+28FF`）及其他不支援的字元會被略過並顯示在欄位下方。已經是 ASCII 形式點字（BRF）的文字（點字轉譯軟體或點字字型寫出的那種），請選擇{{ui:braille.gradeAscii}}輸入：每個字元變成一方，不做任何翻譯。
+
+![點字板：文字變成底板上的點，設定中有文字、等級與底板。](shot:braille)
 
 預設尺寸遵循 ISO 17049 標準：{{ui:braille.dotDiameter}} 1.5 毫米、{{ui:braille.dotHeight}} 0.5 毫米、{{ui:braille.dotSpacing}} 2.5 毫米、{{ui:braille.cellSpacing}} 6.0 毫米、{{ui:braille.lineSpacing}} 10.0 毫米。數值超出 ISO 17049 範圍時會顯示溫和提示而不阻擋輸入，按 {{ui:braille.resetIso}} 可一次還原五項標準值。
 

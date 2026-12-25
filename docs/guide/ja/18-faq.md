@@ -260,6 +260,12 @@ STL は三角形が集まったメッシュなので、とても大きなもの�
 
 くわしくは：[layerling が重く感じるとき](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling の一部を読みこめなかったと出ます。どうすればよいですか？
+
+プログラムのファイルが届かなかったか、パソコンにあるそのコピーが壊れています。保存してあるデザインに影響はありません。インターネットにつながった状態でスタートページに戻り、デザインをもう一度開いてください。壊れたファイルは layerling が自分でサーバーから取りなおします。それでもメッセージが出るときは、layerling を完全に閉じて、数分後にもう一度起動してください。このためにブラウザーのデータを消さないでください。デザインも消えてしまいます。
+
+くわしくは：[アップデート](chapter:offline-and-install#updates)
+
 ### 3D ビューが真っ白のまま、または起動できなかったと出ます。どうすればよいですか？
 
 3D ビューを描くための WebGL をブラウザーが起動できなかった状態です。原因はデザインではなくブラウザーやグラフィックドライバーにあり、保存してあるデザインは消えていません。3D の画面があるほかのタブを閉じてブラウザーを再起動し、ハードウェア アクセラレーションをオンにしてください。プライバシー設定や拡張機能が WebGL を止めていたら許可し、ブラウザーとグラフィックドライバーを最新にしてください。別のブラウザーで開いてみるとすぐにたしかめられます。
@@ -297,6 +303,12 @@ SVG は高さ 4 mm のスケッチボディとして入り、スケッチモー�
 壁と空の内側を持つ形でエクスポートされたモデルは、外側のシェルと内側のシェルという 2 つの面でできています。この 2 つはひと組なので、{{ui:inspector.separateParts}} では分かれません。直方体や球などの単純なシェイプをモデルの中に置き、空の内側全体をおおい、壁の外にははみ出さない大きさにします。両方を選んで {{ui:editor.tool.group}} をクリックすると、モデルが中実になります。
 
 くわしくは：[グループ化](chapter:solids-and-holes#grouping)
+
+### メッシュをなめらかにしたり、点を一つずつ動かしたりできますか？
+
+できません。layerling は正確なボディのためのソフトなので、表面をなめらかにしたり、粘土のように形を整えたり、点を一つずつドラッグしたりするツールはありません。スキャンやフィギュアは、インポートする前に MeshLab や Blender でなめらかにしてください。部品の一部を直すことはここでもできます。{{ui:editor.tool.deleteFace}}は、正確な面を持つボディからでっぱりや丸みを取り除きます。{{ui:faceTool.title}}は、平らな面を外に押し出したり内にへこませたりします。段差の両側に小さな箱を一つずつ置いて{{ui:editor.tool.hull}}を使うと、段差が埋まります。はみ出した部分は、{{ui:inspector.hole}}にした形で切り取ります。
+
+くわしくは：[面を削除する](chapter:edges-and-hollowing#deleting-faces)、[面を外に押し出す・内にへこませる](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ## フィレットと面取り
 
@@ -498,11 +510,29 @@ layerlingの3MFには専用のプレートは入っていません。Bambu Studi
 
 くわしくは：[いろいろな色でペイントする](chapter:shapes#painting-in-several-colours)
 
+### TPU と PETG のような 2 つの材料を、しっかりくっつくように印刷するにはどうしますか？
+
+スライサーで **beam interlocking**（ビームのかみ合わせ）をオンにします。2 つのフィラメントが接するところで、互いの中に食い込むビームを印刷し、数レイヤーごとに向きを変えます。OrcaSlicer、Bambu Studio、PrusaSlicer 2.9 にあり、初期設定ではオフです。layerling 側では、すき間なく接する 2 つのボディが必要です。{{ui:editor.tool.split}}でパーツを分け（{{ui:split.connectors}}は{{ui:split.connectors.none}}）、それぞれに別の色を付けて 3MF で書き出します。スライサーでは、両方を 1 つのオブジェクトのパーツのままにしてください。モデル自体でも固定したいときは、代わりに{{ui:split.connectors.dovetail}}を選び、{{ui:split.connectorClearance}}を 0 にして、{{ui:split.dovetailChamfers}}をオフにします。材料の組み合わせによって付き方が違うので、まず小さな試し刷りをしてください。
+
+くわしくは：[分割](chapter:solids-and-holes#splitting)
+
 ### パーツどうしがうまくはまりません。どれくらいすき間が必要ですか？
 
 プリンターにもよりますが、ふつうは 0.2〜0.4 mm です。はめあいテストで測ることができます。7 つの穴が開いた小さな板をプリントし、ピンがまだ回るいちばんきつい穴を見つけて、その数字をプリンターの誤差として入力します。そのあと作る新しいふた、ありみぞ、ねじはその値から始まります。
 
 くわしくは：[プリンターの誤差：はめあいテスト](chapter:printing#your-printer-s-play-the-fit-test)
+
+### ボルトは印刷したナットには合うのに、ねじ穴には合いません。なぜですか？
+
+{{ui:thread.bore}}は{{ui:thread.nut}}と同じ方法で切られますが、設定は別々で、ナットの設定は引き継がれません。いちばん簡単なのは、合ったナットを複製し、{{ui:inspector.threadRole}}を{{ui:thread.bore}}にする方法です。{{ui:prop.clearance}}と軸方向の遊びはそのまま残るので、長さを設定します。次に部品を{{ui:editor.tool.ungroup}}し、古いねじをこれに置き換えて、もう一度{{ui:editor.tool.group}}します。厚い部品を貫くねじはナットより長く、回すのが固くなります。まだ途中で止まる場合は、{{ui:prop.clearance}}を 0.1 mm 増やしてください。
+
+くわしくは：[3D プリント用のねじ](chapter:threads-and-mechanics#threads-for-3d-printing)
+
+### 動くパーツを印刷前にチェックできますか？
+
+layerling には動きや関節、流れのシミュレーションはありませんが、パーツを一つの位置ごとにチェックできます。{{ui:editor.tool.clearance}} は、パーツの組ごとに、重なっているか、接しているか、すき間が狭すぎるかを表示します。回転するパーツは、{{ui:editor.tool.rotationPivot}} で回転の中心を軸の上に置き、{{ui:inspector.rotation}} に角度を入力して、もう一度チェックします。見つかるのは、試した位置での衝突だけです。
+
+くわしくは：[すき間をチェックする](chapter:measuring-and-notes#checking-clearance), [回転と回転の中心の設定](chapter:select-and-arrange#rotating-and-setting-the-pivot)
 
 ### パーツがプリンターにおさまらないと layerling が知らせるのはなぜですか？
 

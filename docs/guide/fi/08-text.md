@@ -165,7 +165,7 @@ Asetusten yläosassa oleva kortti {{ui:iconTag.title}} sisältää:
 
 SVG-tiedostossa on oltava suljettuja ääriviivoja; pelkistä avoimista viivoista koostuvasta piirroksesta ei voi tehdä kylttiä. Luonnoskappale, jonka täyttönä on viiva, säilyttää sen: tuon viivan alue toimii kuvakkeena.
 
-**Kuva (PNG tai JPG)** jäljitetään ääriviivaksi, ja esikatselu näyttää ääriviivan. Kohdassa {{ui:iconTag.part}} valitset, tuleeko kuvakkeeksi {{ui:iconTag.part.dark}} vai {{ui:iconTag.part.light}}; oletuksena valitaan osa, joka ei ole taustaa. Läpinäkyvät pikselit eivät koskaan kuulu kuvakkeeseen. SVG, joka sisältää vain yhden kuvan – kuten Inkscape tallentaa tuodun bittikarttakuvan – jäljitetään samalla tavalla. Ääriviiva seuraa pikseleitä, joten pienestä kuvasta tulee rosoinen reuna: vähintään muutaman sadan pikselin kokoiset kuvat toimivat parhaiten. Painike {{ui:iconTag.replace}} ottaa kuvasta sen osan, joka ei ole taustaa.
+**Kuva (PNG tai JPG)** jäljitetään ääriviivaksi, ja esikatselu näyttää ääriviivan. Kohdassa {{ui:iconTag.part}} valitset, tuleeko kuvakkeeksi {{ui:iconTag.part.dark}} vai {{ui:iconTag.part.light}}; oletuksena valitaan osa, joka ei ole taustaa. Läpinäkyvällä taustalla on kolmas vaihtoehto, {{ui:iconTag.part.whole}}: kaikki, mikä ei ole läpinäkyvää, väristä riippumatta, yhtenä umpinaisena muotona ilman sen sisällä olevia viivoja. Jos kuvassa ei ole läpinäkyvyyttä, vaihtoehto näkyy harmaana. Läpinäkyvät pikselit eivät koskaan kuulu kuvakkeeseen. SVG, joka sisältää vain yhden kuvan – kuten Inkscape tallentaa tuodun bittikarttakuvan – jäljitetään samalla tavalla. Ääriviiva seuraa pikseleitä, joten pienestä kuvasta tulee rosoinen reuna: vähintään muutaman sadan pikselin kokoiset kuvat toimivat parhaiten. Painike {{ui:iconTag.replace}} avaa saman ikkunan kuvan kanssa, joten valitset osan sielläkin; piirretty SVG tulee kylttiin heti.
 
 ## QR-koodit
 
@@ -229,6 +229,8 @@ Viiva pysyy paikallaan, kun muutat sanoja tai kirjainkokoa. Se näkyy vain, kun 
 ## Pistekirjoitus
 
 {{ui:shape.braille}} muuntaa tekstin ISO 17049 -standardin mukaisiksi englannin pistekirjoituksen kohopisteiksi. Valitse {{ui:braille.grade}}-kohdasta {{ui:braille.grade1}} (oletus, kirjain kerrallaan) tai {{ui:braille.grade2}} (englannin UEB-lyhenteet, ladataan tarvittaessa). Kirjoita yksi tai useampi rivi kenttään {{ui:braille.text}}: isojen kirjainten merkit, numeromerkit, kirjainmerkit numeroiden jälkeen sekä välimerkit lisätään automaattisesti. Voit myös liittää 6-pisteisiä Unicode-pistekirjoitusmerkkejä (`U+2800`–`U+283F`, jossa `U+2800` on tyhjä solu) suoraan kaikilla valinnoilla, yksinään tai tavallisen tekstin seassa. 8-pisteiset kuviot (`U+2840`–`U+28FF`) ja muut tukemattomat merkit jätetään pois ja mainitaan kentän alla. Teksti, joka on jo pistekirjoitusta ASCII-muodossa (BRF), sellaisena kuin muunnosohjelma tai pistekirjoitusfontti sen kirjoittaa, syötetään valinnalla {{ui:braille.gradeAscii}}: jokaisesta merkistä tulee yksi solu eikä mitään käännetä.
+
+![Braille-levy: teksti pisteinä taustalevyllä, asetuksissa teksti, aste ja taustalevy.](shot:braille)
 
 Oletusmitat noudattavat ISO 17049 -standardia: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} ja 10,0 mm {{ui:braille.lineSpacing}}. Alueen ulkopuolinen arvo näyttää hiljaisen vihjeen estämättä käyttöä, ja {{ui:braille.resetIso}} palauttaa kaikki viisi standardiarvoihin.
 

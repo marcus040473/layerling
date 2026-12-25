@@ -260,6 +260,12 @@ Najprej počakaj. Rezi, skupine in delo z robovi se računajo v ozadju, med tem 
 
 Več: [Kadar se layerling zdi počasen](chapter:pogled-in-delovna-ravnina#kadar-se-layerling-zdi-pocasen)
 
+### layerling pravi, da se njegov del ni mogel naložiti. Kaj zdaj?
+
+Datoteka programa ni prispela ali pa je njena kopija na tvojem računalniku poškodovana. Tvojih shranjenih načrtov to ne zadeva. Z internetno povezavo se vrni na začetno stran in znova odpri načrt: poškodovano datoteko layerling takrat sam znova prenese s strežnika. Če sporočilo ostane, layerling povsem zapri in ga čez nekaj minut znova zaženi. Zaradi tega ne briši podatkov brskalnika: izbrisali bi se tudi tvoji načrti.
+
+Več: [Posodobitve](chapter:offline-in-namestitev#posodobitve)
+
 ### 3D-pogled ostane prazen ali sporočilo pravi, da se ni mogel zagnati. Kaj zdaj?
 
 Brskalnik ni mogel zagnati WebGL, ki riše 3D-pogled. Vzrok je v brskalniku ali gonilniku grafične kartice, ne v tvojem načrtu, in tvoji shranjeni načrti se ne izbrišejo. Zapri druge zavihke s 3D-vsebino in znova zaženi brskalnik, vklopi strojno pospeševanje, dovoli WebGL, če ga blokira nastavitev zasebnosti ali razširitev, ter posodobi brskalnik in gonilnik grafične kartice. Hiter preizkus je drug brskalnik.
@@ -297,6 +303,12 @@ Več: [Polnilo in silhueta](chapter:skice#fill-and-silhouette)
 Model, izvožen s steno in praznim notranjim delom, je sestavljen iz dveh površin: zunanje in notranje lupine. Lupini spadata skupaj, zato ju {{ui:inspector.separateParts}} ne loči. V model postavi preprosto obliko, na primer kvader ali kroglo, tako da pokrije ves prazni notranji del in ne štrli iz stene, izberi oboje in klikni {{ui:editor.tool.group}}: model je potem poln.
 
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
+
+### Ali lahko zgladim mrežo ali premikam posamezne točke?
+
+Ne. layerling je narejen za natančna telesa, zato nima orodja za glajenje ali oblikovanje površine ali za vlečenje posameznih točk. Skenirani model ali figuro pred uvozom zgladite v programu MeshLab ali Blender. Mesto na delu lahko vseeno popravite tukaj: {{ui:editor.tool.deleteFace}} odstrani izboklino ali zaokrožitev s telesa z natančnimi ploskvami, {{ui:faceTool.title}} povleče ravno ploskev navzven ali navznoter, {{ui:editor.tool.hull}} čez dva majhna kvadra, po enega na vsaki strani stopnice, pa stopnico zapolni. Kar štrli, odrežete z obliko, nastavljeno na {{ui:inspector.hole}}.
+
+Več: [Brisanje ploskev](chapter:robovi-in-izdolbljenje#brisanje-ploskev) in [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
 
 ## Zaokrožitve in posnetja
 
@@ -498,11 +510,29 @@ Uvažaš 3MF v projekt Bambu Studia, ki je že odprt? Potem Bambu Studio obdrži
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 
+### Kako natisnem dva materiala, na primer TPU in PETG, da držita skupaj?
+
+V rezalniku vklopi **beam interlocking** (prepletanje z gredami): kjer se filamenta stikata, natisne grede enega v drugega in vsakih nekaj plasti zamenja njihovo smer. Imajo ga OrcaSlicer, Bambu Studio in PrusaSlicer 2.9; privzeto je izklopljen. Iz layerlinga za to potrebuješ dve telesi, ki se stikata brez reže: razdeli del z orodjem {{ui:editor.tool.split}}, pri čemer je {{ui:split.connectors}} nastavljeno na {{ui:split.connectors.none}}, daj vsaki polovici svojo barvo in izvozi 3MF. V rezalniku naj obe ostaneta dela enega predmeta. Če naj ju drži tudi sam model, raje izberi {{ui:split.connectors.dovetail}}, nastavi {{ui:split.connectorClearance}} na 0 in izklopi {{ui:split.dovetailChamfers}}. Najprej natisni majhen preizkusni kos, saj vsi pari materialov ne držijo enako dobro.
+
+Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
+
 ### Moji deli se ne prilegajo drug v drugega. Koliko zračnosti potrebujejo?
 
 Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje.
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
+
+### Vijak se prilega natisnjeni matici, ne pa navojni luknji. Zakaj?
+
+{{ui:thread.bore}} se izreže enako kot {{ui:thread.nut}}, vendar ima svoje nastavitve in ne prevzame nastavitev matice. Najlažje: podvoji matico, ki se prilega, nastavi {{ui:inspector.threadRole}} na {{ui:thread.bore}}, pri čemer se {{ui:prop.clearance}} in osna zračnost ohranita, ter nastavi dolžino. Nato pri delu {{ui:editor.tool.ungroup}}, zamenjaj stari navoj s tem in znova {{ui:editor.tool.group}}. Navoj skozi debel del je daljši kot v matici in se vrti težje; če se še vedno zatika, dodaj 0,1 mm pri {{ui:prop.clearance}}.
+
+Več: [Navoji za 3D-tisk](chapter:navoji-in-mehanika#navoji-za-3d-tisk)
+
+### Ali lahko gibljive dele preverim pred tiskanjem?
+
+layerling ne simulira gibanja, zgibov ali pretoka, lahko pa dele preverjaš položaj za položajem. {{ui:editor.tool.clearance}} za vsak par pokaže, ali se dela prekrivata, dotikata ali sta preblizu skupaj. Pri delu, ki se vrti, z orodjem {{ui:editor.tool.rotationPivot}} postavi vrtišče na os, pod {{ui:inspector.rotation}} vpiši kot in preveri znova. Tako najdeš trke samo v položajih, ki jih preizkusiš.
+
+Več: [Preverjanje zračnosti](chapter:merjenje-in-opombe#preverjanje-zracnosti), [Vrtenje in postavitev vrtišča](chapter:izbiranje-in-razporejanje#vrtenje-in-postavitev-vrtisca)
 
 ### Zakaj layerling pravi, da del ne gre v tiskalnik?
 

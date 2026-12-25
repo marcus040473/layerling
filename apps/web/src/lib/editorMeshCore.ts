@@ -24,10 +24,12 @@ import { createCoveGeometry } from "@/lib/coveGeometry";
 import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, type ArchPartBody, type FormerArchPartJoin } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
+import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
@@ -62,6 +64,7 @@ import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createShapedCylinderGeometry } from "@/lib/shapedCylinder";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
@@ -76,7 +79,8 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { signatureFromSerialized } from "@/lib/resourceSignature";
+import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, madeWhole, manifoldFaults, manifoldGiveUps, measuresStandIns, measuringForView, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -134,6 +138,8 @@ export function setManifoldAssetBase(base: string) {
 }
 
 export function getManifoldRuntime() {
+  // One that broke without a word is not given out again.
+  dropBrokenManifoldRuntime();
   // Loaded or loading already: no new import of manifold.js on every boolean (Antigravity, round 20).
   if (manifoldRuntimePromise) return manifoldRuntimePromise;
   const assetBase = manifoldAssetBaseOverride ?? (typeof window === "undefined" ? "/" : new URL(".", window.location.href).href);
@@ -161,7 +167,7 @@ export function getManifoldRuntime() {
     });
   return manifoldRuntimePromise;
 }
-setManifoldLoader(getManifoldRuntime);
+setManifoldLoader(getManifoldRuntime, resetManifoldRuntime);
 
 function sanitizeName(name: string) {
   return name.replace(/[^a-z0-9_-]+/gi, "_") || "shape";
@@ -581,6 +587,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "curvedCone":
       geometry = createCurvedConeGeometry(width, height, depth, shape.curvedConeTop, shape.curvedConeBend, roundSideCount(shape.sides, width, depth));
+      break;
+    case "shapedCylinder":
+      geometry = createShapedCylinderGeometry(width, height, depth, shape);
       break;
     case "screwBoss":
       geometry = createScrewBossGeometry({ ...shape, width, depth, height });
@@ -1033,6 +1042,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "windowFrame":
       geometry = createWindowFrameGeometry({ ...shape, width, depth, height });
       break;
+    case "profileBar":
+      geometry = createProfileBarGeometry({ ...shape, width, depth, height });
+      break;
     case "vesaPlate":
       geometry = createVesaPlateGeometry({ ...shape, width, depth, height });
       break;
@@ -1041,6 +1053,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "cagedLadder":
       geometry = createCagedLadderGeometry({ ...shape, width, depth, height });
+      break;
+    case "houseRoof":
+      geometry = createHouseRoofGeometry({ ...shape, width, depth, height });
       break;
     case "entryStairs":
       geometry = createEntryStairsGeometry({ ...shape, width, depth, height });
@@ -1204,10 +1219,15 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 
   if (shape.groupedShapes?.length) return placedGroupMesh(shape, groupedContentMesh(shape));
 
+  const raw = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape), shape.id);
+  return transformMesh(padCutterLocalMesh(raw, shape), shape);
+}
+
+/** A body's mesh before it is put in its place, kept (rememberUnplacedMesh) or built. */
+function unplacedMesh(shape: WorkplaneShape): MeshData {
   const cached = cachedUnplacedMesh(shape);
-  if (cached) {
-    return transformMesh(padCutterLocalMesh({ name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) }, shape), shape);
-  }
+  if (cached) return { name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) };
+  const giveUps = manifoldGiveUps();
   const raw =
     geometryMeshForShape(shape) ??
     (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "tube" || shape.kind === "ring" || shape.kind === "torus"
@@ -1219,8 +1239,8 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
           : shape.kind === "pyramid"
             ? cylinderMesh(shape, shape.sides ?? 4, 0)
             : boxMesh(shape));
-  rememberUnplacedMesh(shape, raw);
-  return transformMesh(padCutterLocalMesh(raw, shape), shape);
+  rememberUnplacedMesh(shape, raw, measuresStandIns() || manifoldGiveUps() !== giveUps);
+  return raw;
 }
 
 /**
@@ -1263,6 +1283,21 @@ function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
 export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
   return meshForShape(shape);
+}
+
+/** What a body's mesh is made of, by content, for manifoldGaveUpOn; kept per object, as it is asked for at every measure. */
+const bodyKeys = new WeakMap<WorkplaneShape, string>();
+/** Large, and not read while the mesh of a body without one of its own is built. */
+const NOT_BUILT_FROM = new Set(["cadBrep", "cadBrepFrame", "cadDisplayEdges", "edgeTreatments", "edgeTreatmentHistory", "importedMesh", "formulas", "paint"]);
+
+function bodyKey(shape: WorkplaneShape) {
+  let key = bodyKeys.get(shape);
+  if (key === undefined) {
+    const made = Object.entries(shape).filter(([field, value]) => value !== undefined && !PLACEMENT_FIELDS.has(field) && !NOT_BUILT_FROM.has(field)).sort(([a], [b]) => (a < b ? -1 : 1));
+    key = signatureFromSerialized(JSON.stringify(made)).fingerprint;
+    bodyKeys.set(shape, key);
+  }
+  return `measured ${key} ${fontChangeCount()}`;
 }
 
 /** The parts groupedContentMesh takes: the visible ones, a solid bundle's holes left out unless `withHoles`. */
@@ -1331,11 +1366,11 @@ export function groupedContentMesh(
 // state its letters were built in (fontState). Paint (paint.ts) lies on the mesh and does not change it.
 // With them, the marks and switches that leave the body's own mesh as it is: hiding, locking or marking a large mesh
 // does not build it again (none of them is read while the mesh is built).
-const PLACEMENT_FIELDS = new Set(["id", "name", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
-  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "finish", "multicolor", "listFolder"]);
+const PLACEMENT_FIELDS = new Set(["id", "name", "nameTyped", "defaultNameOf", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
+  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "finish", "multicolor", "multicolorFromPaint", "listFolder"]);
 const MAX_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
-const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string }> = [];
+const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string; forView: boolean }> = [];
 
 /** Putting a group in a folder of the object list writes the name into its parts too, which leaves the body as it is. */
 function sameApartFromListFolder(a: readonly WorkplaneShape[] | undefined, b: readonly WorkplaneShape[] | undefined): boolean {
@@ -1387,15 +1422,21 @@ function unplacedFontState(shape: WorkplaneShape) {
 function cachedUnplacedMesh(shape: WorkplaneShape) {
   // A text, or a bin with letters, is only kept once the fonts are there (rememberUnplacedMesh), with the state of its letters.
   if (shape.kind === "text" && !textFontsLoaded()) return null;
+  // What was kept while the kernel was away or for the view may be a stand-in, no answer to who asks for the body itself:
+  // built anew it says so (madeWhole).
+  const forView = measuringForView();
+  if (!forView && manifoldFaults() > 0 && !loadedManifoldRuntime()) return null;
   const fontState = unplacedFontState(shape);
-  const index = unplacedMeshCache.findIndex((entry) => entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
+  const index = unplacedMeshCache.findIndex((entry) => (forView || !entry.forView) && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
   if (index < 0) return null;
   const [entry] = unplacedMeshCache.splice(index, 1);
   unplacedMeshCache.push(entry);
   return entry.mesh;
 }
 
-function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
+function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: boolean) {
+  // A kernel that broke while the body was made left a plain stand-in: seen here, it counts as made without one.
+  dropBrokenManifoldRuntime();
   // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
   if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
   // So are entry stairs (Discussion #2602): their steps, planks, posts and rails overlap until the kernel joins them.
@@ -1414,7 +1455,7 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
   if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;
   if (((shape.kind === "text" || lettered(shape)) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
-  unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape) });
+  unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape), forView });
   let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);
   while (unplacedMeshCache.length > MAX_UNPLACED_MESHES || vertexCount > MAX_UNPLACED_MESH_VERTICES) {
     vertexCount -= unplacedMeshCache.shift()!.mesh.vertices.length;
@@ -1725,6 +1766,21 @@ function importedMeshForShape(shape: WorkplaneShape, frame?: DeformFrame): MeshD
   }
 
   return transformMesh({ name: sanitizeName(shape.name), vertices, faces }, shape, frame);
+}
+
+/**
+ * A twisted body of one mesh is cut into bands before it is turned (transformMesh): the triangle of its mesh each face of
+ * meshForShape comes from, in their order. Null for a body that is not twisted, whose faces are its triangles.
+ */
+export function twistedFaceSources(shape: WorkplaneShape): number[] | null {
+  if (!shape.importedMesh || !shapeHasExtrudeDeform(shape) || twistBandCount(shape.extrudeTwist ?? 0) <= 1) return null;
+  const positions = resizedImportedMeshPositions(shape);
+  const vertices: Vec3[] = [];
+  const faces: [number, number, number][] = [];
+  for (let i = 0; i + 2 < positions.length; i += 3) vertices.push([positions[i], positions[i + 1], positions[i + 2]]);
+  for (let i = 0; i + 2 < vertices.length; i += 3) faces.push([i, i + 1, i + 2]);
+  const extent = deformFrameOf(vertices);
+  return extent ? meshForTwist(vertices, faces, extent.minY, extent.maxY, shape.extrudeTwist ?? 0).sources : null;
 }
 
 /** An imported mesh that is one piece of a whole, deformed in the frame of that whole (see importedMeshDeformFrame). */

@@ -8,6 +8,7 @@ import { latchPlan } from "@/lib/latchShape";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { houseRoofFaces } from "@/lib/houseRoof";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { brickNaturalSize, brickSettings } from "@/lib/brick";
 import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
@@ -37,6 +38,7 @@ import { MAX_SECTOR_ANGLE, buildSectorOutline, normalizeSectorAngle, polygonSect
 import { buildHoneycombHoles, normalizeHoneycombCellSize, normalizeHoneycombFrameWidth, normalizeHoneycombWallThickness } from "@/lib/honeycombGeometry";
 import { dovetailOutlineForShape } from "@/lib/dovetailGeometry";
 import { windowFrameOutline } from "@/lib/windowFrameLayout";
+import { profileBarOutline } from "@/lib/profileBar";
 import { vesaLayout } from "@/lib/vesaPlate";
 import { loftProfileLoops } from "@/lib/loftGeometry";
 import { teardropExactSection } from "@/lib/teardropGeometry";
@@ -48,7 +50,8 @@ import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { curvedConeSection } from "@/lib/curvedCone";
-import { eggFields, eggHasHalves, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
+import { SHAPED_CYLINDER_KEYS, type ShapedCylinderFields } from "@/lib/shapedCylinderSettings";
+import { eggFields, eggIsTurned, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
 import { headLoftStations, headSection } from "@/lib/headShape";
 import { trapezohedronFaces } from "@/lib/trapezohedronShape";
 import { vaseExactSection } from "@/lib/vaseExact";
@@ -87,7 +90,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "houseRoof", "wedge", "roof", "cove", "profileBar", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -884,6 +887,21 @@ function trapezohedronProfile(shape: WorkplaneShape, width: number, depth: numbe
   return part;
 }
 
+/**
+ * A house roof (houseRoof.ts, Discussion #2924): its slopes, gables, edges and underside, each an exact plane face.
+ */
+function houseRoofProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart {
+  const part: CadModifierProfilePart = {
+    kind: "polyhedron",
+    loops: [],
+    faces: houseRoofFaces(shape, { width, depth, height: shape.height }),
+    height: shape.height,
+    transform: profileTransformForShape(shape),
+  };
+  validateCadProfile(part);
+  return part;
+}
+
 /** Straight text is laid out at this size and then scaled into its frame (createTextGeometry). */
 /**
  * The transition (#188): its bottom and top outline, cut into partner pieces, joined by a
@@ -1323,6 +1341,14 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return { loops: slotProfileLoops(width, depth, shape.slotEndRatio) };
     case "honeycomb":
       return { loops: honeycombProfileLoops(width, depth, shape) };
+    case "profileBar": {
+      // The section in the front view, the same straight lines and true arcs as the display mesh (lib/profileBar.ts), pushed along the depth.
+      const { outline, bore } = profileBarOutline({ ...shape, width });
+      const corners = outline.map((piece): Corner => (piece.kind === "point"
+        ? { start: { x: piece.x, z: piece.z }, end: { x: piece.x, z: piece.z } }
+        : { start: { x: 0, z: 0 }, end: { x: 0, z: 0 }, arc: { cx: piece.cx, cz: piece.cz, rx: piece.r, rz: piece.r, start: piece.start, end: piece.end } }));
+      return { loops: [loopFromCorners(corners), ...(bore ? [mapLoop(ellipseLoop(bore.r, bore.r), 1, bore.x, 1, bore.z)] : [])], frame: alongDepthFrame(depth) };
+    }
     case "vesaPlate": {
       // The plate as roundedRectLoop draws it and each hole a true circle at its place in the pattern (lib/vesaPlate); a plate too small for its holes is the closed plate, as the display builds it.
       const layout = vesaLayout(width, depth, shape);
@@ -1487,8 +1513,8 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return { loops: [{ x: 0, z: 0, segments }], frame: { kind: "revolution", height: shape.height, local: upright(depth / width) } };
     }
     case "egg": {
-      // The whole egg (eggPlan.ts): two quarter ellipses turned round the axis. Its halves are parts of their own.
-      if (eggHasHalves(shape)) return null;
+      // The whole egg (eggPlan.ts): two quarter ellipses turned round the axis. Cracked or in halves it is a part of its own.
+      if (!eggIsTurned(shape)) return null;
       const plan = eggPlan(shape);
       return { loops: [eggLoop(eggWholeOutline(plan))], frame: { kind: "revolution", height: plan.eggHeight, local: upright() } };
     }
@@ -2130,6 +2156,7 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (shape.kind === "loft") return loftShapeProfile(shape);
     if (shape.kind === "pyramid") return pyramidProfile(shape, width, depth);
     if (shape.kind === "trapezohedron") return trapezohedronProfile(shape, width, depth);
+    if (shape.kind === "houseRoof") return houseRoofProfile(shape, width, depth);
     if (shape.kind === "pulley") return pulleyProfile(shape);
     if (shape.kind === "bearing") return bearingProfile(shape);
     if (shape.kind === "keyhole") return keyholeProfile(shape, width, depth, options.designedRound);
@@ -2699,7 +2726,7 @@ export const EXACT_SINCE_MESH_NUMBERED: ReadonlySet<WorkplaneShape["kind"]> = ne
 export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
   if (EXACT_SINCE_MESH_NUMBERED.has(shape.kind)) return cadModifierEnclosureForShape(shape) !== null;
   if (!shape.groupedShapes?.length) return false;
-  if (shape.groupOperation === "hull" || shape.groupOperation === "intersection" || shape.groupOperation === "loft") return false;
+  if (shape.groupOperation === "hull" || shape.groupOperation === "blend" || shape.groupOperation === "intersection" || shape.groupOperation === "loft") return false;
   if ((shape.importedMesh && shape.edgeTreatments?.length) || shape.cadBrep || shapeHasShapeDeform(shape) || shape.surfaceTexture || shape.cylinderWrap || shape.vase) return false;
   return shape.groupedShapes.some((child) => !child.hidden && hasExactSinceMeshNumberedPart(child));
 }
@@ -2769,7 +2796,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2783,9 +2810,13 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     if (shape.pictureFrame?.edge && shape.pictureFrame.edge !== "plain") return null;
     return { kind: "pictureFrame", fields: { settings: shape.pictureFrame, width, depth, height }, transform };
   }
+  if (shape.kind === "shapedCylinder") {
+    const fields = Object.fromEntries(SHAPED_CYLINDER_KEYS.map((key) => [key, shape[key]])) as ShapedCylinderFields;
+    return { kind: "shapedCylinder", fields: { ...fields, width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height }, transform };
+  }
   if (shape.kind === "egg") {
-    // A whole egg is a turned profile (cadProfileForShapeKind); the halves are built at their own box, as their mesh is.
-    return eggHasHalves(shape) ? { kind: "egg", fields: eggFields(shape), transform } : null;
+    // A whole egg is a turned profile (cadProfileForShapeKind); a cracked one and the halves are built at their own box, as their mesh is.
+    return eggIsTurned(shape) ? null : { kind: "egg", fields: eggFields(shape), transform };
   }
   if (shape.kind === "patties") {
     const fields = { patties: shape.patties, width: Math.max(1,width), depth: Math.max(1,depth), height: Math.max(PATTIES_MIN_HEIGHT,height) };

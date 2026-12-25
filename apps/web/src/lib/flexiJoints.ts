@@ -6,7 +6,9 @@ import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type FlexiLengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] };
@@ -716,6 +718,7 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
     handedOver = true;
     return fold ? { links, plans: [], folds: plans as FlexiFoldPlan[] } : { links, plans: plans as FlexiJointPlan[], folds: [] };
   } catch (error) {
+    noteManifoldFault(error);
     return { error: { code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") } };
   } finally {
     Array.from(new Set(handedOver ? created : [...created, ...links])).forEach(disposeManifold);
@@ -784,7 +787,7 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
     const links: WorkplaneShape[] = [];
     for (const [index, link] of result.links.entries()) {
       const mesh = link.getMesh();
-      const shape = splitShapeFromWorldPositions(source, positionsOf(mesh), createLocalId(`${source.id}-flexi-${index + 1}`), t("flexi.linkName", { name: source.name, number: index + 1 }));
+      const shape = splitShapeFromWorldPositions(source, positionsOf(mesh), createLocalId(`${source.id}-flexi-${index + 1}`), t("flexi.linkName", { name: displayShapeName(source), number: index + 1 }));
       if (!shape) return { links: null, error: flexiErrorMessage({ code: "empty", joint: index + 1 }) };
       links.push(canonicalizeShape({ ...shape, hidden: false }));
     }
@@ -793,6 +796,7 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
     const axis = given.axis ?? (box.max[0] - box.min[0] >= box.max[2] - box.min[2] ? "x" : "z");
     return { links, joints: result.plans.length + result.folds.length, swing: Math.round(swing), axis, bend: given.bend ?? "side" };
   } catch (error) {
+    noteManifoldFault(error);
     return { links: null, error: flexiErrorMessage({ code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") }) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);

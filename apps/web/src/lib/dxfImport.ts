@@ -1,5 +1,5 @@
 import { circularArcCenter } from "@/lib/sketchCircularArc";
-import { polygonInside, type PlanePoint } from "@/lib/sketchContainment";
+import { NESTING_SAGITTA, polygonInside, REACH_BUDGET, REACH_ROWS, reachesOut, type PlanePoint } from "@/lib/sketchContainment";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /**
@@ -690,7 +690,59 @@ function joinRuns(runs: Piece[][], tolerance: number) {
       left.push(chain);
     }
   }
-  return { loops, open: left };
+  return { loops: loops.flatMap((loop) => cornerLoops(loop, tolerance)), open: left };
+}
+
+/**
+ * A joined outline that comes past one corner twice with one ring inside the other, as the outlines it is made of: a hole
+ * that shares a corner with its outline. Whether the runs led straight on into the hole hung on the order the
+ * drawing lists its lines in, and the hole was then no hole of its own, or added to the part. Two outlines that only
+ * touch in a corner stay the one they came as.
+ */
+function cornerLoops(loop: Piece[], tolerance: number): Piece[][] {
+  const rings: Piece[][] = [];
+  let open: Piece[] = [];
+  /** The starts of the open pieces by their cell, so a corner met again is found without looking at all of them. */
+  const starts = new Map<string, number[]>();
+  const cellOf = (p: DxfImportPoint) => [Math.floor(p.x / tolerance), Math.floor(p.y / tolerance)] as const;
+  const keyOf = (p: DxfImportPoint) => cellOf(p).join(",");
+  let checks = 0;
+  for (const piece of loop) {
+    const at = open.length;
+    open.push(piece);
+    const key = keyOf(piece.start);
+    const list = starts.get(key);
+    if (list) list.push(at);
+    else starts.set(key, [at]);
+    const [cx, cy] = cellOf(piece.end);
+    let from = -1;
+    for (let dx = -1; dx <= 1; dx += 1) {
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (const candidate of starts.get(`${cx + dx},${cy + dy}`) ?? []) {
+          if (candidate <= from || distance(open[candidate].start, piece.end) > tolerance) continue;
+          checks += open.length - candidate;
+          if (checks > MAX_DXF_JOIN_CHECKS) return [loop];
+          // A few tiny pieces in a row come back within the tolerance of a start as well, and take nothing round.
+          if (extentSize(growExtent(emptyExtent(), open.slice(candidate))) > 2 * tolerance) from = candidate;
+        }
+      }
+    }
+    if (from < 0) continue;
+    const ring = open.slice(from);
+    ring.forEach((taken, index) => {
+      const list = starts.get(keyOf(taken.start))!;
+      list.splice(list.indexOf(from + index), 1);
+    });
+    ring[ring.length - 1] = { ...ring[ring.length - 1], end: ring[0].start };
+    rings.push(ring);
+    open = open.slice(0, from);
+  }
+  if (open.length > 0 || rings.length < 2) return [loop];
+  const polygons = rings.map((ring) => ring.flatMap((piece) => Array.from({ length: piece.c1 ? NESTING_STEPS : 1 }, (_, step) => {
+    const point = pieceAt(piece, step / NESTING_STEPS);
+    return { x: point.x, z: point.y };
+  })));
+  return polygons.some((inner, index) => polygons.some((outer, other) => index !== other && polygonInside(inner, outer))) ? rings : [loop];
 }
 
 type Extent = { minX: number; maxX: number; minY: number; maxY: number };
@@ -816,18 +868,10 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
   let minY = Number.POSITIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
   // The extent of the outline, a curve's bulge between its ends included.
-  const curvePoint = (piece: Piece, t: number): DxfImportPoint => {
-    if (!piece.c1 || !piece.c2) return { x: piece.start.x + (piece.end.x - piece.start.x) * t, y: piece.start.y + (piece.end.y - piece.start.y) * t };
-    const u = 1 - t;
-    return {
-      x: u * u * u * piece.start.x + 3 * u * u * t * piece.c1.x + 3 * u * t * t * piece.c2.x + t * t * t * piece.end.x,
-      y: u * u * u * piece.start.y + 3 * u * u * t * piece.c1.y + 3 * u * t * t * piece.c2.y + t * t * t * piece.end.y,
-    };
-  };
   rings.flat().forEach((piece) => {
     const steps = piece.c1 ? 32 : 1;
     for (let step = 0; step <= steps; step += 1) {
-      const { x, y } = curvePoint(piece, step / steps);
+      const { x, y } = pieceAt(piece, step / steps);
       minX = Math.min(minX, x);
       maxX = Math.max(maxX, x);
       minY = Math.min(minY, y);
@@ -865,7 +909,7 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
     points.push(...ringPoints);
     ringSketches.push({ points: ringPoints, segments: segments.slice(segments.length - ring.length) });
   });
-  const parts = dxfParts(rings, ringSketches, curvePoint, place);
+  const parts = dxfParts(rings, ringSketches, place);
   return {
     profile: { points, segments },
     parts,
@@ -880,10 +924,18 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
   };
 }
 
+/** The point of a piece at a share of its way. */
+function pieceAt(piece: Piece, t: number): DxfImportPoint {
+  if (!piece.c1 || !piece.c2) return { x: piece.start.x + (piece.end.x - piece.start.x) * t, y: piece.start.y + (piece.end.y - piece.start.y) * t };
+  const u = 1 - t;
+  return {
+    x: u * u * u * piece.start.x + 3 * u * u * t * piece.c1.x + 3 * u * t * t * piece.c2.x + t * t * t * piece.end.x,
+    y: u * u * u * piece.start.y + 3 * u * u * t * piece.c1.y + 3 * u * t * t * piece.c2.y + t * t * t * piece.end.y,
+  };
+}
+
 /** Steps a curve is read in to tell what lies in what. */
 const NESTING_STEPS = 8;
-/** How far finer steps may lie off a curve, in mm, where eight leave it open which outline lies in which. */
-const NESTING_SAGITTA = 0.01;
 /** How many pairs of a corner and a side the finer look may cost in a drawing; what costs more is answered in eight steps. */
 const NESTING_BUDGET = 1_000_000;
 
@@ -924,12 +976,11 @@ function outlinesCross(one: readonly PlanePoint[], other: readonly PlanePoint[])
 function dxfParts(
   rings: readonly Piece[][],
   sketches: readonly SketchProfile[],
-  curvePoint: (piece: Piece, t: number) => DxfImportPoint,
   place: (point: DxfImportPoint) => PlanePoint,
 ): DxfImportParts {
   const polygonOf = (ring: readonly Piece[], stepsOf: (piece: Piece) => number) => ring.flatMap((piece) => {
     const steps = stepsOf(piece);
-    return Array.from({ length: steps }, (_, step) => place(curvePoint(piece, step / steps)));
+    return Array.from({ length: steps }, (_, step) => place(pieceAt(piece, step / steps)));
   });
   const polygons = rings.map((ring) => polygonOf(ring, (piece) => (piece.c1 ? NESTING_STEPS : 1)));
   // Eight steps cut a circle of 400 mm by almost a millimetre: a hole that leaves a thinner rim than that had corners
@@ -974,11 +1025,26 @@ function dxfParts(
     && boxes[inner].minZ >= boxes[outer].minZ - slack && boxes[inner].maxZ <= boxes[outer].maxZ + slack;
   const containers: number[][] = rings.map(() => []);
   const open: Array<{ inner: number; outer: number }> = [];
+  const across: Array<{ inner: number; outer: number }> = [];
   let cost = 0;
+  let acrossCost = 0;
+  /** Whether a side of the outer one comes into the box of the inner one at all: of a plate's holes hardly any. */
+  const sideNear = (inner: number, outer: number) => {
+    const { minX, maxX, minZ, maxZ } = boxes[inner];
+    const slack = reaches[outer] + NESTING_SAGITTA;
+    return polygons[outer].some((a, index) => {
+      const b = polygons[outer][(index + 1) % polygons[outer].length];
+      return Math.max(a.x, b.x) >= minX - slack && Math.min(a.x, b.x) <= maxX + slack && Math.max(a.z, b.z) >= minZ - slack && Math.min(a.z, b.z) <= maxZ + slack;
+    });
+  };
   rings.forEach((_, inner) => rings.forEach((__, outer) => {
     if (inner === outer || !(areas[outer] > areas[inner])) return;
     if (boxWithin(inner, outer, BOX_SLACK) && polygonInside(polygons[inner], polygons[outer])) {
       containers[inner].push(outer);
+      if (acrossCost <= REACH_BUDGET && sideNear(inner, outer)) {
+        acrossCost += (fineSize(inner) + fineSize(outer)) * REACH_ROWS;
+        across.push({ inner, outer });
+      }
     } else if (cost <= NESTING_BUDGET && reaches[outer] > NESTING_SAGITTA && boxWithin(inner, outer, reaches[outer])) {
       cost += fineSize(inner) * fineSize(outer);
       open.push({ inner, outer });
@@ -987,6 +1053,9 @@ function dxfParts(
   // All of them or none, so that the answer does not hang on the order the drawing lists its curves in.
   if (cost <= NESTING_BUDGET) {
     for (const { inner, outer } of open) if (polygonInside(finePolygon(inner), finePolygon(outer)) && !outlinesCross(finePolygon(inner), finePolygon(outer))) containers[inner].push(outer);
+  }
+  if (acrossCost <= REACH_BUDGET) {
+    for (const { inner, outer } of across) if (reachesOut(finePolygon(inner), finePolygon(outer))) containers[inner] = containers[inner].filter((other) => other !== outer);
   }
   const depth = containers.map((list) => list.length);
   const hasInside = rings.map(() => false);

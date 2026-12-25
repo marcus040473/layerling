@@ -4,11 +4,14 @@ import { settingKinds } from "../../scripts/layerling-mcp-shape-settings.mjs";
 import { shapeMeshFootprint } from "@/components/SketchWorkspace";
 import { cadModifierEnclosureForShape, cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { createEggGeometry } from "@/lib/eggGeometry";
-import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPlainWall, eggPlan, type EggParts } from "@/lib/eggPlan";
+import { eggInset, eggRoundRadius } from "@/lib/eggCrack";
+import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPartsPatch, eggPlainWall, eggPlan, type EggFields, type EggParts } from "@/lib/eggPlan";
+import { guideHref, guideSectionForShape } from "@/lib/guideLinks";
 import { setLanguage } from "@/lib/i18n";
 import { mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
 import { MESSAGES_DE } from "@/lib/messages.de";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { fromPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
@@ -18,7 +21,7 @@ import { canonicalizeShape, keepsRoundFootprint } from "@/lib/workplaneShapes";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { resizeAnchorPointForFrame, resizeShapeAlongFrameNormal, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
 
 /** The egg (Discussion #3018): its settings, its box, and what keeps both together when it is resized, saved or set from outside. */
 function egg(patch: Partial<WorkplaneShape> = {}): WorkplaneShape {
@@ -26,6 +29,14 @@ function egg(patch: Partial<WorkplaneShape> = {}): WorkplaneShape {
 }
 const halves = (parts: EggParts, patch: Partial<WorkplaneShape> = {}) => egg({ eggParts: parts, ...patch });
 const box = (shape: WorkplaneShape) => [shape.width, shape.depth, shape.height];
+
+describe("the egg's question mark", () => {
+  it("leads to the egg's own section of the guide in every form", () => {
+    for (const parts of EGG_PARTS) expect(guideSectionForShape(egg({ eggParts: parts })), parts).toBe("egg");
+    expect(guideHref("en", undefined, "egg")).toBe("/guide/shapes.html#egg");
+    expect(guideHref("de", undefined, "egg")).toBe("/anleitung/formen.html#ei");
+  });
+});
 
 describe("the egg's box", () => {
   it("is the egg itself in one piece, and both halves side by side otherwise", () => {
@@ -145,6 +156,108 @@ describe("resizing the egg", () => {
   });
 });
 
+/** The volume, and the edges that do not have a face on both sides. */
+function meshFacts(fields: EggFields) {
+  const p = createEggGeometry(fields).getAttribute("position");
+  const ids = new Map<string, number>();
+  const id = (i: number) => {
+    const key = [p.getX(i), p.getY(i), p.getZ(i)].map((value) => Math.round(value * 1e4)).join();
+    if (!ids.has(key)) ids.set(key, ids.size);
+    return ids.get(key)!;
+  };
+  const edges = new Map<string, number>();
+  let volume = 0;
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < p.count; i += 3) {
+    [a, b, c].forEach((corner, k) => corner.fromBufferAttribute(p, i + k));
+    volume += a.dot(b.clone().cross(c)) / 6;
+    const t = [id(i), id(i + 1), id(i + 2)];
+    if (new Set(t).size < 3) continue;
+    t.forEach((from, k) => {
+      const to = t[(k + 1) % 3];
+      const key = from < to ? `${from}_${to}` : `${to}_${from}`;
+      edges.set(key, (edges.get(key) ?? 0) + (from < to ? 1 : -1));
+    });
+  }
+  return { volume, open: [...edges.values()].filter((count) => count !== 0).length };
+}
+
+describe("the egg's crack", () => {
+  const everywhere = [3, 4, 9, 24].flatMap((eggTeeth) => [0.02, 0.18, 0.6].flatMap((eggToothHeight) => [0.1, 0.42, 0.52, 0.9].flatMap((eggCrackAt) =>
+    [[45, 60], [2, 3], [120, 40]].flatMap(([eggWidth, eggHeight]) => [{}, { eggBase: 0.7, eggHole: 20, eggWall: 10, eggCrackDepth: 10, eggCrackWidth: 10 }].map((extra) => ({ eggTeeth, eggToothHeight, eggCrackAt, eggWidth, eggHeight, ...extra }))))));
+
+  // Every seventh of them, which meets every value of each setting; EGG_FIT=all takes them all.
+  it("closes everywhere, clear of the floor, the tip and the string hole, and takes away little", { timeout: 120000 }, () => {
+    const wrong: string[] = [];
+    for (const fields of everywhere.filter((_, index) => index % 7 === 0 || process.env.EGG_FIT === "all")) {
+      const said = JSON.stringify(fields);
+      const whole = meshFacts({ ...fields, eggParts: "whole" }).volume;
+      const cracked = meshFacts({ ...fields, eggParts: "crack" });
+      if (cracked.open || !(cracked.volume < whole) || cracked.volume < 0.6 * whole) wrong.push(`crack ${said} open ${cracked.open} ${cracked.volume / whole}`);
+      const plan = eggPlan({ ...fields, eggParts: "broken" });
+      const broken = meshFacts({ ...fields, eggParts: "broken" });
+      if (broken.open || !(broken.volume > 0) || !(broken.volume < whole)) wrong.push(`broken ${said} open ${broken.open} ${broken.volume / whole}`);
+      const crack = plan.crack!;
+      if (!(crack.toothHeight > 0) || crack.bottom < plan.wall || crack.top > plan.eggHeight - plan.wall * 0.5) wrong.push(`place ${said}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  // Its tips touched the plate with the wall's outer edge only, the inside half a millimetre above it (Antigravity review).
+  it("stands on level flats that go through the whole wall, on every tooth of both shells", () => {
+    for (const extra of [{}, { eggTeeth: 3 }, { eggTeeth: 24, eggToothHeight: 0.4 }, { eggWall: 6, eggToothHeight: 0.5 }, { eggWidth: 10, eggHeight: 12 }] as EggFields[]) {
+      const fields: EggFields = { ...extra, eggParts: "broken" };
+      const plan = eggPlan(fields);
+      const crack = plan.crack!;
+      const p = createEggGeometry(fields).getAttribute("position");
+      const area = [0, 0];
+      const near = [Infinity, Infinity];
+      for (let i = 0; i < p.count; i += 3) {
+        if ([0, 1, 2].some((k) => Math.abs(p.getY(i + k)) > 1e-5)) continue;
+        const upper = p.getX(i) + p.getX(i + 1) + p.getX(i + 2) > 0 ? 1 : 0;
+        const [ax, az, bx, bz] = [p.getX(i + 1) - p.getX(i), p.getZ(i + 1) - p.getZ(i), p.getX(i + 2) - p.getX(i), p.getZ(i + 2) - p.getZ(i)];
+        area[upper] += Math.abs(ax * bz - az * bx) / 2;
+        for (const k of [0, 1, 2]) near[upper] = Math.min(near[upper], Math.hypot(p.getX(i + k) - (upper ? plan.upperX : plan.lowerX), p.getZ(i + k)));
+      }
+      const outside = { radius: plan.radius, lowerAxis: plan.lowerAxis, upperAxis: plan.upperAxis, seam: plan.seam };
+      [crack.top, crack.bottom].forEach((z, upper) => {
+        const [out, inside] = [eggRoundRadius(outside, z), eggRoundRadius(eggInset(outside, plan.wall), z)];
+        const said = `${JSON.stringify(extra)} ${upper ? "upper" : "lower"}`;
+        // Where the wall is very thick for its radius, the flat narrows to a point within it.
+        expect(near[upper], said).toBeGreaterThan(inside - 0.01);
+        expect(near[upper], said).toBeLessThan(Math.max(inside, out / 1.5) + 0.01);
+        const narrow = 2 * Math.min(0.3, (0.12 * Math.PI * near[upper]) / crack.teeth);
+        expect(area[upper] / crack.teeth, said).toBeGreaterThan(narrow * (out - near[upper]) * 0.9);
+      });
+    }
+  });
+
+  it("has its teeth as high, as many and where they are asked for", () => {
+    const { crack } = eggPlan({ eggParts: "crack", eggTeeth: 7, eggToothHeight: 0.2, eggCrackAt: 0.55, eggCrackWidth: 1.5, eggCrackDepth: 1 });
+    expect(crack).toMatchObject({ teeth: 7, groove: { width: 1.5, depth: 1 } });
+    expect(crack!.middle).toBeCloseTo(33, 9);
+    expect(crack!.top - crack!.bottom).toBeCloseTo(12, 9);
+    expect(eggPlan({ eggParts: "broken" }).crack!.groove).toBeNull();
+    expect(eggPlan({}).crack).toBeNull();
+    expect(eggPlan({ eggParts: "screw", eggTeeth: 5 }).crack).toBeNull();
+  });
+
+  it("keeps the egg's own size, however small, and one body with its box", () => {
+    expect(box(egg({ eggParts: "crack", eggWidth: 3, eggHeight: 4 }))).toEqual([3, 3, 4]);
+    expect(eggPlan(egg({ eggParts: "broken", eggWidth: 10, eggHeight: 12 }))).toMatchObject({ eggWidth: 10, eggHeight: 12 });
+    expect(keepsRoundFootprint(egg({ eggParts: "crack" }))).toBe(true);
+    expect(keepsRoundFootprint(egg({ eggParts: "broken" }))).toBe(false);
+  });
+
+  it("goes to the kernel as a part of its own, with its settings", () => {
+    for (const eggParts of ["crack", "broken"] as const) {
+      const shape = egg({ eggParts, eggTeeth: 5, eggCrackAt: 0.6 });
+      expect(cadModifierProfileForShape(shape)).toBeNull();
+      expect(cadModifierEnclosureForShape(shape)).toMatchObject({ kind: "egg", fields: { eggParts, eggTeeth: 5, eggCrackAt: 0.6 } });
+    }
+  });
+});
+
 describe("the egg from outside", () => {
   it("takes a width or height given to a new one as the closed egg's", () => {
     const made = makeShapeFromAsset(shapeDefaultsAsset("egg")!, undefined, { eggParts: "slip", width: 60, height: 80 });
@@ -157,7 +270,7 @@ describe("the egg from outside", () => {
     expect(mcpPulleySizePatch(shape, { eggWidth: 50, width: 10 })).toMatchObject({ width: 50, eggWidth: 50 });
     expect(mcpPulleySizePatch(shape, { x: 5 })).toEqual({});
     const mine = Object.entries(settingKinds as Record<string, string[]>).filter(([key]) => key.startsWith("egg"));
-    expect(mine).toHaveLength(10);
+    expect(mine).toHaveLength(16);
     expect(mine.every(([, kinds]) => kinds.join() === "egg")).toBe(true);
   });
 
@@ -234,6 +347,68 @@ describe("the egg as an exact body", () => {
     }
   });
 
+  it("keeps the bead of an egg made before it could be set, and stands it out by what is asked otherwise", () => {
+    const joint = (extra: EggFields) => eggPlan({ eggParts: "click", eggWidth: 45, eggHeight: 60, ...extra }).joint!;
+    const old = joint({ eggGap: 0.2 });
+    expect(old).toMatchObject({ bite: 0.25, bead: { size: 0.45 } });
+    expect(old.outer).toBeCloseTo(19.359, 3);
+    expect(joint({ eggGap: 0.2, eggBead: 0.25 })).toEqual(old);
+    // The gap makes the bead taller, not what it stands out by.
+    for (const eggGap of [0.1, 0.2, 0.3]) for (const eggBead of [0.05, 0.15, 0.25]) {
+      const { bead, gap, bite } = joint({ eggGap, eggBead });
+      expect(bead!.size - gap).toBeCloseTo(eggBead, 9);
+      expect(bite).toBeCloseTo(eggBead, 9);
+    }
+    const small = eggPlan({ eggParts: "click", eggWidth: 20, eggHeight: 30, eggBead: 0.25 }).joint!;
+    expect(small.biteLimit).toBeLessThan(0.12);
+    expect(small.bite).toBe(small.biteLimit);
+    expect(eggPlan({ eggParts: "slip", eggBead: 0.25 }).joint).toEqual(eggPlan({ eggParts: "slip" }).joint);
+  });
+
+  it("starts slipped halves with half the gap, new or switched to, and leaves a gap set by hand", () => {
+    const asset = shapeDefaultsAsset("egg")!;
+    const made = (saved: ShapeCustomization, play: number | null = null) => makeShapeFromAsset(asset, undefined, withPrinterPlay("egg", saved, play));
+    expect(made({})).toMatchObject({ eggGap: 0.2, eggBead: 0.15 });
+    expect(made({ eggParts: "slip" }).eggGap).toBe(0.1);
+    expect(made({ eggParts: "slip" }, 0.3).eggGap).toBe(0.15);
+    expect(made({ eggParts: "screw" }, 0.3).eggGap).toBe(0.3);
+    expect(made({ eggParts: "slip", eggGap: 0.2 }, 0.3).eggGap).toBe(0.2);
+    // Also from a play beyond the gap's range the new egg says where its gap comes from.
+    for (const play of [0, 0.05, 0.3, 1]) for (const eggParts of ["screw", "slip", "click"] as const) {
+      expect(fromPrinterPlay("egg.gap", made({ eggParts }, play).eggGap!, play, { eggParts }), `${eggParts} ${play}`).toBe(true);
+    }
+
+    expect(eggPartsPatch({ eggGap: 0.2, eggBead: 0.15 }, "slip")).toEqual({ eggParts: "slip", eggGap: 0.1 });
+    expect(eggPartsPatch({ eggParts: "slip", eggGap: 0.1 }, "screw")).toEqual({ eggParts: "screw", eggGap: 0.2 });
+    expect(eggPartsPatch({ eggGap: 0.3, eggBead: 0.15 }, "slip", 0.3)).toEqual({ eggParts: "slip", eggGap: 0.15 });
+    // Made before the play was measured.
+    expect(eggPartsPatch({ eggGap: 0.2, eggBead: 0.15 }, "slip", 0.3)).toEqual({ eggParts: "slip", eggGap: 0.15 });
+    expect(eggPartsPatch({ eggGap: 0.25 }, "slip")).toEqual({ eggParts: "slip" });
+    // An egg from before the bead's setting: today's bead when it is made to click, its own while it clicks.
+    expect(eggPartsPatch({ eggGap: 0.2 }, "click")).toEqual({ eggParts: "click", eggGap: 0.2, eggBead: 0.15 });
+    expect(eggPartsPatch({ eggParts: "click", eggGap: 0.2 }, "click")).toEqual({ eggParts: "click" });
+
+    // An AI's update goes the same way; what it asks for in the same call wins.
+    expect(mcpPulleySizePatch(egg({ eggGap: 0.2 }), { eggParts: "slip" })).toMatchObject({ eggGap: 0.1 });
+    expect(mcpPulleySizePatch(egg({ eggGap: 0.2 }), { eggParts: "slip", eggGap: 0.2 })).toMatchObject({ eggGap: 0.2 });
+    expect(mcpPulleySizePatch(egg({ eggGap: 0.2 }), { eggParts: "click", eggBead: 0.2 })).toMatchObject({ eggGap: 0.2, eggBead: 0.2 });
+    expect(mcpPulleySizePatch(egg({ eggGap: 0.2 }), { eggWidth: 50 })).not.toHaveProperty("eggGap");
+  });
+
+  it("saves slipped and clicked halves as default as they are", () => {
+    const asset = shapeDefaultsAsset("egg")!;
+    const again = (shape: WorkplaneShape, play: number | null) => makeShapeFromAsset(asset, undefined, withPrinterPlay("egg", shapeDefaultsFromShape(shape, {}, play) ?? undefined, play));
+    const slip = makeShapeFromAsset(asset, undefined, { eggParts: "slip" });
+    expect(shapeDefaultsFromShape(slip)).toEqual({ eggParts: "slip" });
+    expect(shapeDefaultsFromShape({ ...slip, eggGap: 0.2 })).toEqual({ eggParts: "slip", eggGap: 0.2 });
+    // Still at half the play it goes on following the play.
+    expect(shapeDefaultsFromShape({ ...slip, eggGap: 0.15 }, {}, 0.3)).toEqual({ eggParts: "slip" });
+    expect(again({ ...slip, eggGap: 0.3 }, 0.3).eggGap).toBe(0.3);
+    const click = makeShapeFromAsset(asset, undefined, { eggParts: "click" });
+    expect(shapeDefaultsFromShape(click)).toEqual({ eggParts: "click" });
+    expect(again({ ...click, eggBead: undefined }, null).eggBead).toBe(0.25);
+  });
+
   it("takes an egg turned into a body of its own as it is, and a kind of halves nobody knows as whole", () => {
     const body = canonicalizeShape({ ...egg(), cadBrep: "x", width: 60, depth: 45 } as WorkplaneShape);
     expect([body.width, body.depth]).toEqual([60, 45]);
@@ -243,7 +418,7 @@ describe("the egg as an exact body", () => {
   it("tells every failure of its body in the user's language", () => {
     setLanguage("de");
     try {
-      for (const text of ["The egg's lower half came out as 2 shells", "The egg's upper half has no single cone for its thread", "A half of the egg is not a valid solid"]) {
+      for (const text of ["The egg's lower half came out as 2 shells", "The egg's upper half has no single cone for its thread", "The egg's lower shell came out as 2 solids", "The egg's cracked body came out as 0 solids", "A half of the egg is not a valid solid"]) {
         expect(localizedError(text), text).toBe(MESSAGES_DE["error.solidNotValid"]);
       }
     } finally {

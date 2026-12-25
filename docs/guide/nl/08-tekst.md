@@ -165,7 +165,7 @@ De kaart {{ui:iconTag.title}} bovenaan de instellingen bevat:
 
 De SVG heeft gesloten contouren nodig; een tekening van alleen open lijnen kan geen bordje worden. Een schetslichaam waarvan de vulling een lijn is, houdt die: het vlak van die lijn is het icoon.
 
-**Een afbeelding (PNG of JPG)** wordt overgetrokken tot een omtrek, en het voorbeeld toont die omtrek. Onder {{ui:iconTag.part}} kies je of het {{ui:iconTag.part.dark}} of het {{ui:iconTag.part.light}} het icoon wordt; eerst is dat het deel dat niet de achtergrond is. Doorzichtige pixels horen nooit bij het icoon. Een SVG die alleen één afbeelding bevat, zoals Inkscape een geïmporteerde bitmap opslaat, wordt net zo overgetrokken. De omtrek volgt de pixels, dus een kleine afbeelding geeft een ruwe rand: afbeeldingen van een paar honderd pixels of meer werken het best. {{ui:iconTag.replace}} neemt van een afbeelding het deel dat niet haar achtergrond is.
+**Een afbeelding (PNG of JPG)** wordt overgetrokken tot een omtrek, en het voorbeeld toont die omtrek. Onder {{ui:iconTag.part}} kies je of het {{ui:iconTag.part.dark}} of het {{ui:iconTag.part.light}} het icoon wordt; eerst is dat het deel dat niet de achtergrond is. Bij een doorzichtige achtergrond is er een derde keuze, {{ui:iconTag.part.whole}}: alles wat niet doorzichtig is, welke kleur het ook heeft, als één dichte vorm zonder de lijnen erin. Is er niets doorzichtigs in de afbeelding, dan is de keuze grijs. Doorzichtige pixels horen nooit bij het icoon. Een SVG die alleen één afbeelding bevat, zoals Inkscape een geïmporteerde bitmap opslaat, wordt net zo overgetrokken. De omtrek volgt de pixels, dus een kleine afbeelding geeft een ruwe rand: afbeeldingen van een paar honderd pixels of meer werken het best. {{ui:iconTag.replace}} opent hetzelfde venster met de afbeelding, zodat je ook daar het deel kiest; een getekende SVG komt meteen op het bordje.
 
 ## QR-codes
 
@@ -229,6 +229,8 @@ De lijn blijft op zijn plaats als je de woorden of de lettergrootte verandert. H
 ## Braille
 
 {{ui:shape.braille}} zet tekst om in verhoogde Engelse braillepunten volgens ISO 17049. Kies bij {{ui:braille.grade}} voor {{ui:braille.grade1}} (standaard, letter voor letter) of {{ui:braille.grade2}} (Engelse UEB-verkortingen, op aanvraag geladen). Typ een of meer regels in {{ui:braille.text}}; hoofdlettertekens, cijfertekens, lettertekens na cijfers en leestekens worden automatisch toegevoegd. Je kunt bij elke keuze ook rechtstreeks 6-punts Unicode-brailletekens (`U+2800`–`U+283F`, met `U+2800` als lege cel) plakken, los of gemengd met gewone tekst. 8-punts patronen (`U+2840`–`U+28FF`) en andere niet-ondersteunde tekens worden weggelaten en direct onder het veld vermeld. Tekst die al braille in ASCII-vorm (BRF) is, zoals een brailleomzetprogramma of een braillelettertype die schrijft, voer je in met {{ui:braille.gradeAscii}}: elk teken wordt één cel en er wordt niets vertaald.
+
+![Een braillebord: de tekst als punten op een grondplaat, met tekst, graad en grondplaat in de instellingen.](shot:braille)
 
 De puntmaten starten op de standaardwaarden van ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} en 10,0 mm {{ui:braille.lineSpacing}}. Buiten het ISO 17049-bereik verschijnt een rustige melding zonder te blokkeren, en {{ui:braille.resetIso}} zet alle vijf terug op de norm.
 

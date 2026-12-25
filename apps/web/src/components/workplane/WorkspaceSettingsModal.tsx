@@ -3,11 +3,15 @@
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
 import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
+import { MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST, normalizeShapedBottomMode, SHAPED_BOTTOM_MODES, SHAPED_CYLINDER_DEFAULTS } from "@/lib/shapedCylinderSettings";
 import type { GuideSection } from "@/lib/guideLinks";
 import {
-  DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDTH, EGG_PARTS, MAX_EGG_GAP, MAX_EGG_HOLE,
-  MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL,
+  DEFAULT_EGG_BEAD, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDTH, EGG_PARTS, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE,
+  MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, eggGapStart,
 } from "@/lib/eggPlan";
+import {
+  DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH,
+} from "@/lib/eggCrack";
 import { MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, ChevronUp, Download, GripVertical, Grid3X3, History, MousePointer2, Palette, PanelTop, Plus, RotateCcw, Ruler, Search, Trash2, X, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -182,6 +186,7 @@ import {
 } from "@/lib/bearingGeometry";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN } from "@/lib/keyholeShape";
+import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_SHAFT, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT } from "@/lib/arrowShape";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
 
@@ -195,8 +200,8 @@ const SETTINGS_HELP_SECTION: Record<WorkspaceSettingsSection, GuideSection> = {
   ribbon: "ribbonButtons",
   measurement: "settingsMeasurement",
   workplane: "settingsWorkplane",
-  shapes: "shapeSettings",
-  history: "backingUp",
+  shapes: "settingsShapes",
+  history: "settingsHistory",
   backups: "fileBackups",
 };
 
@@ -324,15 +329,16 @@ const BENT_TUBE_OUTER_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: Me
   { value: "uChannel", label: "bentTube.profileUChannel" },
 ];
 
-type ShapeSpecialNumberKey = "steps" | "sides" | "arrowShaft" | "arrowHead" | "arrowHeadWidth" | "arrowAngle" | "keyholeShank" | "keyholeLip" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
+type ShapeSpecialNumberKey = "profileBarWeb" | "profileBarFlange" | "profileBarRadius" | "profileBarSlot" | "profileBarBore" | "profileBarClearance" | "steps" | "sides" | "arrowShaft" | "arrowHead" | "arrowHeadWidth" | "arrowAngle" | "keyholeShank" | "keyholeLip" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
-  | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap"
+  | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
+  | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "shapedBottomMode"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -357,7 +363,7 @@ export function specialFieldsForShape(
   printerPlay: number | null = null,
 ): ShapeSpecialField[] {
   // A clearance that follows the printer's play starts from it here too, as a new shape of the kind does.
-  const defaults = { ...shapeAssetSpecialDefaults(kind, dimensions), ...printerPlayShapeStart(kind, printerPlay) };
+  const defaults = { ...shapeAssetSpecialDefaults(kind, dimensions), ...printerPlayShapeStart(kind, printerPlay, customization) };
   // Ohne eigene Angabe folgt die Seitenzahl der Groesse; hier steht, was das
   // bei den Vorgabemassen ergibt. Eine eingetragene Zahl haelt sie fest.
   // The curved cone's top and bend are kept as shares; "Save as default" on its card keeps them.
@@ -399,6 +405,23 @@ export function specialFieldsForShape(
       { type: "number", key: "sides", label: t("prop.sides"), defaultValue: defaults.sides ?? 5, min: 3, max: 24, step: 1 },
     ];
   }
+  if (kind === "shapedCylinder") {
+    const number = (key: "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness", min: number, max: number, step: number, unit?: string): ShapeSpecialField =>
+      ({ type: "number", key, label: t(`prop.${key}`), defaultValue: SHAPED_CYLINDER_DEFAULTS[key], min, max, step, ...(unit ? { unit } : {}) });
+    const mode = normalizeShapedBottomMode(customization.shapedBottomMode);
+    return [
+      number("shapedTop", -MAX_SHAPED_BULGE, MAX_SHAPED_BULGE, 0.5, "mm"),
+      { type: "select", key: "shapedBottomMode", label: t("prop.shapedBottomMode"), defaultValue: SHAPED_CYLINDER_DEFAULTS.shapedBottomMode, options: SHAPED_BOTTOM_MODES.map((value) => ({ value, label: t(`shapedBottomMode.${value}`) })) },
+      // Tied to the top the bottom has no measure of its own.
+      ...(mode === "own" ? [number("shapedBottom", -MAX_SHAPED_BULGE, MAX_SHAPED_BULGE, 0.5, "mm")] : []),
+      number("shapedTopRim", 0, MAX_SHAPED_RIM, 0.1, "mm"),
+      number("shapedBottomRim", 0, MAX_SHAPED_RIM, 0.1, "mm"),
+      number("shapedWall", 0, MAX_SHAPED_WALL, 0.5, "mm"),
+      number("shapedSide", -100, 100, 1),
+      number("shapedWidest", MIN_SHAPED_WIDEST, MAX_SHAPED_WIDEST, 1),
+      number("shapedFullness", 0, 100, 1),
+    ];
+  }
   if (kind === "egg") {
     return [
       { type: "select", key: "eggParts", label: t("prop.eggParts"), defaultValue: defaults.eggParts ?? DEFAULT_EGG_PARTS, options: EGG_PARTS.map((parts) => ({ value: parts, label: t(`eggParts.${parts}`) })) },
@@ -408,7 +431,11 @@ export function specialFieldsForShape(
       { type: "number", key: "eggWall", label: t("prop.bentTubeWall"), defaultValue: defaults.eggWall ?? DEFAULT_EGG_WALL, min: MIN_EGG_WALL, max: MAX_EGG_WALL, step: 0.1, unit: "mm" },
       { type: "number", key: "eggNeck", label: t("prop.eggNeck"), defaultValue: defaults.eggNeck ?? DEFAULT_EGG_NECK, min: MIN_EGG_NECK, max: MAX_EGG_NECK, step: 0.5, unit: "mm" },
       { type: "number", key: "eggPitch", label: t("prop.pitch"), defaultValue: defaults.eggPitch ?? DEFAULT_EGG_PITCH, min: MIN_EGG_PITCH, max: MAX_EGG_PITCH, step: 0.1, unit: "mm" },
-      { type: "number", key: "eggGap", label: t("prop.bearingClearance"), defaultValue: defaults.eggGap ?? DEFAULT_EGG_GAP, min: MIN_EGG_GAP, max: MAX_EGG_GAP, step: 0.05, unit: "mm" },
+      { type: "number", key: "eggGap", label: t("prop.bearingClearance"), defaultValue: eggGapStart(customization.eggParts, printerPlay), min: MIN_EGG_GAP, max: MAX_EGG_GAP, step: 0.05, unit: "mm" },
+      { type: "number", key: "eggBead", label: t("prop.eggBead"), defaultValue: defaults.eggBead ?? DEFAULT_EGG_BEAD, min: MIN_EGG_BEAD, max: MAX_EGG_BEAD, step: 0.01, unit: "mm" },
+      { type: "number", key: "eggTeeth", label: t("prop.eggTeeth"), defaultValue: defaults.eggTeeth ?? DEFAULT_EGG_TEETH, min: MIN_EGG_TEETH, max: MAX_EGG_TEETH, step: 1 },
+      { type: "number", key: "eggCrackWidth", label: t("prop.eggCrackWidth"), defaultValue: defaults.eggCrackWidth ?? DEFAULT_EGG_CRACK_WIDTH, min: MIN_EGG_CRACK_WIDTH, max: MAX_EGG_CRACK_WIDTH, step: 0.1, unit: "mm" },
+      { type: "number", key: "eggCrackDepth", label: t("prop.eggCrackDepth"), defaultValue: defaults.eggCrackDepth ?? DEFAULT_EGG_CRACK_DEPTH, min: MIN_EGG_CRACK_DEPTH, max: MAX_EGG_CRACK_DEPTH, step: 0.1, unit: "mm" },
     ];
   }
   if (kind === "bearing") {
@@ -630,6 +657,25 @@ export function specialFieldsForShape(
       { type: "number", key: "arrowHead", label: t("prop.arrowHead"), defaultValue: defaults.arrowHead ?? DEFAULT_ARROW_HEAD, min: MIN_ARROW_HEAD, max: 100, step: 0.1, unit: "mm" },
       { type: "number", key: "arrowHeadWidth", label: t("prop.arrowHeadWidth"), defaultValue: defaults.arrowHeadWidth ?? DEFAULT_ARROW_HEAD_WIDTH, min: 0.2, max: 100, step: 0.1, unit: "mm" },
       { type: "number", key: "arrowAngle", label: t("prop.arrowAngle"), defaultValue: defaults.arrowAngle ?? DEFAULT_ARROW_ANGLE, min: MIN_ARROW_ANGLE, max: MAX_ARROW_ANGLE, step: 1, unit: "°" },
+    ];
+  }
+  if (kind === "profileBar") {
+    const type = normalizeProfileBarType(customization.profileBarType);
+    const start = profileBarStartFields(type, dimensions.width, dimensions.height);
+    const { limits } = profileBarLayout({ ...start, ...customization, width: dimensions.width, height: dimensions.height });
+    const slotted = type === "slotted";
+    return [
+      { type: "select", key: "profileBarType", label: t("prop.profileBarType"), defaultValue: "i", options: PROFILE_BAR_TYPES.map((value) => ({ value, label: t(`profileBar.${value}`) })) },
+      { type: "number", key: "profileBarWeb", label: t("prop.profileBarWeb"), defaultValue: start.profileBarWeb, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.web), step: 0.1, unit: "mm" },
+      { type: "number", key: "profileBarFlange", label: t(slotted ? "prop.profileBarLip" : "prop.profileBarFlange"), defaultValue: start.profileBarFlange, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.flange), step: 0.1, unit: "mm" },
+      { type: "number", key: "profileBarRadius", label: t(slotted ? "prop.profileBarCorner" : "prop.profileBarRadius"), defaultValue: start.profileBarRadius, min: 0, max: Math.max(0.1, limits.radius), step: 0.1, unit: "mm" },
+      ...(slotted || type === "omega" ? [
+        { type: "number" as const, key: "profileBarSlot" as const, label: t(slotted ? "prop.profileBarSlot" : "prop.profileBarHat"), defaultValue: start.profileBarSlot ?? MIN_PROFILE_BAR_SLOT, min: MIN_PROFILE_BAR_SLOT, max: Math.max(MIN_PROFILE_BAR_SLOT, limits.slot), step: 0.1, unit: "mm" },
+      ] : []),
+      ...(slotted ? [
+        { type: "number" as const, key: "profileBarBore" as const, label: t("prop.profileBarBore"), defaultValue: start.profileBarBore ?? 0, min: 0, max: Math.max(0.1, limits.bore), step: 0.1, unit: "mm" },
+      ] : []),
+      { type: "number", key: "profileBarClearance", label: t("prop.profileBarClearance"), defaultValue: defaults.profileBarClearance ?? 0.2, min: 0, max: MAX_PROFILE_BAR_CLEARANCE, step: 0.05, unit: "mm" },
     ];
   }
   if (kind === "keyhole") {
@@ -870,7 +916,9 @@ export function WorkspaceSettingsModal({
   const selectedShapeAsset = toolbarShapeAssets.find((asset) => asset.kind === selectedShapeKind) ?? toolbarShapeAssets[0];
   const selectedShapeCustomization = workspace.shapeCustomizations[selectedShapeKind] ?? {};
   // A Gridfinity tray (#837) starts at a tray's size, as a new one is made, not at the bin's.
-  const selectedShapeAppDefaults = selectedShapeKind === "gridfinity" && normalizeGridfinityType(selectedShapeCustomization.gridfinityType) === "tray" ? DEFAULT_GRIDFINITY_TRAY_SIZE : shapeAssetDefaultDimensions(selectedShapeKind);
+  const selectedShapeAppDefaults = selectedShapeKind === "gridfinity" && normalizeGridfinityType(selectedShapeCustomization.gridfinityType) === "tray" ? DEFAULT_GRIDFINITY_TRAY_SIZE
+    // A slotted profile bar (Discussion #3039) is square: one side given is both; an omega starts as a DIN rail.
+    : selectedShapeKind === "profileBar" ? profileBarStartSize(selectedShapeCustomization) : shapeAssetDefaultDimensions(selectedShapeKind);
   const selectedShapeEffectiveDimensions = {
     width: selectedShapeCustomization.width ?? selectedShapeAppDefaults.width,
     depth: selectedShapeCustomization.depth ?? selectedShapeAppDefaults.depth,
@@ -878,7 +926,7 @@ export function WorkspaceSettingsModal({
   };
   const selectedShapeSpecialFields = specialFieldsForShape(selectedShapeKind, selectedShapeEffectiveDimensions, selectedShapeCustomization, printerPlay);
   // The fields whose starting value comes from the fit test: their line says so instead of "App".
-  const selectedShapePlayStart = printerPlayShapeStart(selectedShapeKind, printerPlay) as Record<string, number | undefined>;
+  const selectedShapePlayStart = printerPlayShapeStart(selectedShapeKind, printerPlay, selectedShapeCustomization) as Record<string, number | undefined>;
   // Breite und Tiefe eines Gewindes folgen dem Durchmesser; nur die Hoehe
   // laesst sich sinnvoll vorgeben. Ein Zylinder ist immer kreisrund, daher
   // nur ein Durchmesser- (= Breiten-)Feld statt Breite und Tiefe getrennt.
@@ -2124,7 +2172,7 @@ export function WorkspaceSettingsModal({
                         <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${key}`}>
                           <span>{t(key === "depth" ? "prop.length" : key === "width" ? (selectedShapeKind === "cylinder" ? "prop.diameter" : "prop.width") : "prop.height")}</span>
                           <input
-                            key={`${selectedShapeKind}-${key}-${selectedShapeCustomization[key] ?? "app"}`}
+                            key={`${selectedShapeKind}-${key}-${selectedShapeCustomization[key] ?? `app-${selectedShapeAppDefaults[key]}`}`}
                             type="text"
                             inputMode="decimal"
                             data-wheel-step="mm"
@@ -2155,7 +2203,7 @@ export function WorkspaceSettingsModal({
                                   <span>{field.label}</span>
                                   <select
                                     value={String(effectiveValue)}
-                                    onChange={(event) => patchShapeCustomization(selectedShapeKind, { [field.key]: event.currentTarget.value, ...(field.key === "arrowStyle" ? { width: undefined, depth: undefined } : {}) })}
+                                    onChange={(event) => patchShapeCustomization(selectedShapeKind, { [field.key]: event.currentTarget.value, ...(field.key === "arrowStyle" ? { width: undefined, depth: undefined } : field.key === "profileBarType" ? profileBarDefaultsForType(selectedShapeCustomization, normalizeProfileBarType(event.currentTarget.value)) : {}) })}
                                   >
                                     {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                                   </select>

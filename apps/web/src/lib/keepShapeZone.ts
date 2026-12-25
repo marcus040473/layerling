@@ -21,6 +21,7 @@ import { isUChannel, selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
+import { madeToKeep } from "@/lib/manifoldHandle";
 
 /** Kinds of body that can be a keep-shape zone: the simple solids, as for a texture mask. */
 export const KEEP_SHAPE_ZONE_KINDS: readonly ShapeKind[] = ["box", "roundedBox", "cylinder", "ellipse", "sphere", "halfSphere", "cone", "pyramid"];
@@ -267,12 +268,18 @@ const AXES = ["X", "Y", "Z"] as const;
  * there when it stands upright. A zone in the selection is moved with them, never scaled, unless only zones are picked.
  * Bodies no zone reaches into are scaled as `scaleShapesByPercent` scales them.
  */
-export function scaleShapesByPercentKeepingZones(
+export function scaleShapesByPercentKeepingZones(...how: Parameters<typeof scaledKeepingZones>): KeepZonesScaleResult {
+  return madeToKeep(() => scaledKeepingZones(...how));
+}
+
+function scaledKeepingZones(
   shapes: readonly WorkplaneShape[],
   percent: number,
   mode: ScaleByPercentMode,
   maxSize: (shape: WorkplaneShape) => number,
   scene: readonly WorkplaneShape[],
+  /** Where bodies really end below, see scaleShapesByPercent. */
+  bottomOf?: (shapes: readonly WorkplaneShape[]) => number,
 ): KeepZonesScaleResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
@@ -284,7 +291,7 @@ export function scaleShapesByPercentKeepingZones(
   const canCut = (shape: WorkplaneShape) => canKeepSizeScale(shape) && !keepsSize(shape);
   // 100 % changes nothing: no body is to become a mesh for it (the window does not offer it, the MCP tool may).
   if (shapes.every(isKeepShapeZone) || !scene.some(isKeepShapeZone) || Math.abs(factor - 1) < 1e-12) {
-    const plain = scaleShapesByPercent(shapes, percent, mode, maxSize, undefined, keepsSize);
+    const plain = scaleShapesByPercent(shapes, percent, mode, maxSize, undefined, keepsSize, bottomOf);
     return plain.ok ? { ...plain, zones: 0 } : plain;
   }
   const bodies = shapes.filter((shape) => !isKeepShapeZone(shape));
@@ -423,7 +430,7 @@ export function scaleShapesByPercentKeepingZones(
     const around = all
       ? new THREE.Box3(new THREE.Vector3(all.minX, all.minY, all.minZ), new THREE.Vector3(all.maxX, all.maxY, all.maxZ))
       : undefined;
-    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around, keepsSize);
+    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around, keepsSize, bottomOf);
     if (!plain.ok) return plain;
     patches.push(...plain.patches);
   }
@@ -528,6 +535,10 @@ const DEFORM_SLICES = 48;
  * own id and name.
  */
 export function deformKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): KeepZonesDeformResult {
+  return madeToKeep(() => deformedKeepingZones(shape, scene));
+}
+
+function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): KeepZonesDeformResult {
   if (isLooseGroup(shape)) return { ok: false, reason: "zoneGroup" };
   if (shapeHasAlongDeform(shape)) return { ok: false, reason: "slope" };
   const zones = keepShapeZonesForDeform(shape, scene);
@@ -633,7 +644,7 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   const span = (shape: WorkplaneShape): Interval => {
     let low = Infinity;
     let high = -Infinity;
-    for (const vertex of meshForShape(shape).vertices) {
+    for (const vertex of madeToKeep(() => meshForShape(shape)).vertices) {
       const value = along(vertex);
       if (value < low) low = value;
       if (value > high) high = value;

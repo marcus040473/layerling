@@ -165,7 +165,7 @@ La tarjeta {{ui:iconTag.title}}, en la parte de arriba de los ajustes, contiene:
 
 El SVG necesita contornos cerrados; un dibujo hecho solo de líneas abiertas no puede convertirse en una placa. Un cuerpo de boceto cuyo relleno es una línea la conserva: la superficie de esa línea es el icono.
 
-**Una imagen (PNG o JPG)** se calca para convertirla en un contorno, y la vista previa muestra ese contorno. En {{ui:iconTag.part}} eliges si el icono sale de {{ui:iconTag.part.dark}} o de {{ui:iconTag.part.light}}; al principio es la parte que no es el fondo. Los píxeles transparentes nunca forman parte del icono. Un SVG que solo contiene una imagen, como los que guarda Inkscape al importar un mapa de bits, se calca de la misma forma. El contorno sigue los píxeles, así que una imagen pequeña da un borde irregular: funcionan mejor las imágenes de unos cientos de píxeles o más. {{ui:iconTag.replace}} toma la parte de una imagen que no es el fondo.
+**Una imagen (PNG o JPG)** se calca para convertirla en un contorno, y la vista previa muestra ese contorno. En {{ui:iconTag.part}} eliges si el icono sale de {{ui:iconTag.part.dark}} o de {{ui:iconTag.part.light}}; al principio es la parte que no es el fondo. Con un fondo transparente hay una tercera opción, {{ui:iconTag.part.whole}}: todo lo que no es transparente, sea del color que sea, como una sola forma maciza sin las líneas interiores. Si la imagen no tiene transparencia, aparece en gris. Los píxeles transparentes nunca forman parte del icono. Un SVG que solo contiene una imagen, como los que guarda Inkscape al importar un mapa de bits, se calca de la misma forma. El contorno sigue los píxeles, así que una imagen pequeña da un borde irregular: funcionan mejor las imágenes de unos cientos de píxeles o más. {{ui:iconTag.replace}} abre la misma ventana con la imagen, así que también ahí eliges la parte; un SVG dibujado pasa a la placa al momento.
 
 ## Códigos QR
 
@@ -229,6 +229,8 @@ La línea se queda en su sitio cuando cambias las palabras o el tamaño de letra
 ## Braille
 
 {{ui:shape.braille}} convierte el texto en cúpulas en relieve de braille inglés según la norma ISO 17049. Elige {{ui:braille.grade1}} (predeterminado, letra por letra) o {{ui:braille.grade2}} (contracciones del inglés UEB, cargado bajo demanda) en {{ui:braille.grade}}. Escribe una o varias líneas en {{ui:braille.text}}: los signos de mayúscula, número, letra tras cifras y la puntuación se añaden automáticamente. También puedes pegar caracteres braille Unicode de 6 puntos (`U+2800`–`U+283F`, con `U+2800` como celda vacía) directamente en todas las opciones, solos o mezclados con texto normal. Los patrones de 8 puntos (`U+2840`–`U+28FF`) y otros caracteres no compatibles se omiten y se muestran debajo del campo. El texto que ya es braille en forma ASCII (BRF), tal como lo escribe un programa de transcripción o una fuente braille, se introduce con {{ui:braille.gradeAscii}}: cada carácter es una celda y no se traduce nada.
+
+![Una placa braille: el texto convertido en puntos sobre una placa base, con el texto, el grado y la placa base en los ajustes.](shot:braille)
 
 Los valores iniciales siguen la norma ISO 17049: 1,5 mm de {{ui:braille.dotDiameter}}, 0,5 mm de {{ui:braille.dotHeight}}, 2,5 mm de {{ui:braille.dotSpacing}}, 6,0 mm de {{ui:braille.cellSpacing}} y 10,0 mm de {{ui:braille.lineSpacing}}. Si un valor sale del rango ISO 17049 aparece un aviso discreto sin bloquear, y {{ui:braille.resetIso}} restablece los cinco valores a la norma.
 

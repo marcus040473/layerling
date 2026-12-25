@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Builds the user guide: plain static pages from docs/guide/<language>/*.md,
 // written into apps/web/public so the export carries them next to the program.
@@ -196,12 +197,14 @@ export function renderInline(text, context) {
     // number changes); any other {count} needs its number, or the page would print the placeholder.
     const written = (count === undefined ? label.replace(/\s*[(（]\{count\}[)）]/g, "") : label).replace(/\{count\}/g, count ?? "{count}");
     if (written.includes("{count}")) throw new Error(`{{ui:${key}}} needs a number: {{ui:${key}|10}}`);
+    // Hint and note entries are full explanatory sentences reused from the interface texts, not button names (#3043).
+    if (/(?:Hint|Note)$/.test(key)) return escapeHtml(written);
     return `<strong class="ui">${open}${escapeHtml(written)}${close}</strong>`;
   });
   work = work.replace(/\{\{value:([A-Za-z0-9_]+)\}\}/g, (_, name) => {
     const value = context.values?.[name];
     if (typeof value !== "number") throw new Error(`Unknown value {{value:${name}}}`);
-    return new Intl.NumberFormat(GUIDE_LANGUAGES[context.language].htmlLang, { maximumFractionDigits: 6, useGrouping: false }).format(value);
+    return new Intl.NumberFormat(LANGUAGE_INFO[context.language].numberLocale, { maximumFractionDigits: 6, useGrouping: false }).format(value);
   });
   // "+" joins keys, so [[Ctrl+K]] is two; on its own, [[+]] is the plus key.
   // A combination such as [[Ctrl]]+[[S]] keeps its left-to-right order on a right-to-left page too.
@@ -398,6 +401,8 @@ const FORMER_HEADING_IDS = {
   "verktygsfaelt-storlek-och-knappar": ["utseende-knappar-i-verktygsfaeltet"],
   "styrning-markera-och-flytta": ["utseende-markera-och-flytta"],
   "utseende-tema-och-vykub": ["utseende-tema-verktygsfaelt-och-vykub"],
+  "wie-runde-ich-die-ecken-eines-quaders-oder-einer-platte-ab": ["wie-runde-ich-die-ecken-einer-box-oder-platte-ab"],
+  "3d-farem-alg-lanm-yor-veya-ters-yoene-doenueyor-ne-yapabilirim": ["3b-farem-alg-lanm-yor-veya-ters-yoene-doenueyor-ne-yapabilirim"],
 };
 
 export function renderBlocks(markdown, context) {
@@ -741,7 +746,7 @@ h3 { margin: 26px 0 6px; font-size: 17px; }
 .lead { color: var(--muted); font-size: 18px; margin: 0 0 20px; }
 p, ul, ol { margin: 0 0 14px; }
 li { margin-bottom: 4px; }
-strong.ui { font-weight: 700; white-space: nowrap; }
+strong.ui { font-weight: 700; }
 kbd { padding: 1px 6px; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 5px; background: var(--card); font: 600 0.86em/1.5 ui-monospace, Consolas, monospace; }
 code { padding: 1px 5px; border-radius: 5px; background: var(--code); font: 0.9em ui-monospace, Consolas, monospace; }
 pre { overflow-x: auto; padding: 14px 16px; border-radius: 8px; background: var(--code); direction: ltr; text-align: left; }
@@ -761,7 +766,6 @@ aside.tip > :last-child { margin-bottom: 0; }
 :root[data-theme="dark"] .card-icon { background: #ece4d6; border-color: transparent; }
 :root[data-theme="dark"][data-palette="graphite"] .card-icon { background: #e4e4e4; }
 .card-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
-.card-title strong.ui { white-space: normal; }
 .card-keys { margin-inline-start: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
 .card-steps { list-style: none; margin: 0; padding: 0; }
 .tool-card:not(.no-icon) .card-steps { padding-inline-start: 52px; }
@@ -1371,6 +1375,6 @@ export async function buildGuide({ log = console.log } = {}) {
   return result;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   await buildGuide();
 }

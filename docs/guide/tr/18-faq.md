@@ -118,9 +118,9 @@ Ayrıntılar: [Parmaklar ve kalem](chapter:tablet-and-touch#fingers-and-a-stylus
 
 Ayrıntılar: [Görünüm çubuğu](chapter:view-and-workplane#the-view-bar)
 
-### 3B farem algılanmıyor veya ters yöne dönüyor. Ne yapabilirim?
+### 3D farem algılanmıyor veya ters yöne dönüyor. Ne yapabilirim?
 
-Chrome veya Edge'de ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.spaceMouseConnect}} öğesine tıklayıp aygıtı seçin; bu yalnızca bir kez gereklidir. Tarayıcı bazı 3B fareleri oyun kumandası olarak da algılar: bu durumda layerling, bu tıklama olmadan başlığı hareket ettirdiğiniz anda böyle bir fareyi kullanmaya başlar. Ters yönde hissedilen bir yönü düğmenin altından işaretlersiniz; iki yöntem işaretlenen yönleri birbirinden ayrı tutar. Farenin ek düğmeleri kullanılmaz. Firefox ve Safari'de ya da 3Dconnexion'ın sürücüsü 3DxWare ile bunun yerine {{ui:workspace.spaceMouse3dx}} seçeneğini işaretleyin: 3DxWare o zaman görünümü her tarayıcıda hareket ettirir ve farenin tuşları, 3DxWare'in ayarlarında belirlenen layerling komutlarını çalıştırabilir.
+Chrome veya Edge'de ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.spaceMouseConnect}} öğesine tıklayıp aygıtı seçin; bu yalnızca bir kez gereklidir. Tarayıcı bazı 3D fareleri oyun kumandası olarak da algılar: bu durumda layerling, bu tıklama olmadan başlığı hareket ettirdiğiniz anda böyle bir fareyi kullanmaya başlar. Ters yönde hissedilen bir yönü düğmenin altından işaretlersiniz; iki yöntem işaretlenen yönleri birbirinden ayrı tutar. Farenin ek düğmeleri kullanılmaz. Firefox ve Safari'de ya da 3Dconnexion'ın sürücüsü 3DxWare ile bunun yerine {{ui:workspace.spaceMouse3dx}} seçeneğini işaretleyin: 3DxWare o zaman görünümü her tarayıcıda hareket ettirir ve farenin tuşları, 3DxWare'in ayarlarında belirlenen layerling komutlarını çalıştırabilir.
 
 Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
@@ -260,6 +260,12 @@ Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#wh
 
 Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling bir parçasının yüklenemediğini söylüyor. Ne yapmalıyım?
+
+Programın bir dosyası ulaşmadı veya bilgisayarınızdaki kopyası bozuk. Saklanan tasarımlarınız bundan etkilenmez. İnternet bağlantısı varken başlangıç sayfasına dönün ve tasarımı yeniden açın: layerling bozuk dosyayı sunucudan kendisi yeniden alır. İleti kalırsa layerling'i tamamen kapatın ve birkaç dakika sonra yeniden başlatın. Bunun için tarayıcı verilerini temizlemeyin: tasarımlarınız da silinir.
+
+Ayrıntılar: [Güncellemeler](chapter:offline-and-install#updates)
+
 ### 3B görünüm boş kalıyor veya başlatılamadığını söyleyen bir ileti çıkıyor. Ne yapmalıyım?
 
 Tarayıcı, 3B görünümü çizen WebGL'i başlatamadı. Sorun tasarımınızda değil, tarayıcıda veya grafik sürücüsündedir ve saklanan tasarımlarınız silinmez. 3B içerikli diğer sekmeleri kapatıp tarayıcıyı yeniden başlatın, donanım hızlandırmayı açın, bir gizlilik ayarı veya uzantı engelliyorsa WebGL'e izin verin ve tarayıcı ile grafik sürücüsünü güncelleyin. Başka bir tarayıcı hızlı bir testtir.
@@ -297,6 +303,12 @@ Daha fazla bilgi: [Dolgu ve silüet](chapter:sketches#fill-and-silhouette)
 Duvarlı ve içi boş olarak dışa aktarılan bir model iki yüzeyden oluşur: dış kabuk ve iç kabuk. Bunlar birbirine aittir, bu nedenle {{ui:inspector.separateParts}} onları ayırmaz. Modelin içine kutu veya küre gibi basit bir şekli, duvardan dışarı taşmadan boş iç kısmın tamamını kaplayacak şekilde yerleştirin, ikisini de seçin ve {{ui:editor.tool.group}} düğmesine tıklayın: model artık doludur.
 
 Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
+
+### Bir ağı pürüzsüzleştirebilir veya tek tek noktaları taşıyabilir miyim?
+
+Hayır. layerling tam gövdeler için yapılmıştır; bu yüzden bir yüzeyi pürüzsüzleştirecek veya yontacak ya da tek tek noktaları sürükleyecek bir araç yoktur. Bir taramayı veya figürü içe aktarmadan önce MeshLab ya da Blender'da pürüzsüzleştirin. Bir parçanın belli bir yerini yine de burada onarabilirsiniz: {{ui:editor.tool.deleteFace}}, tam yüzeyleri olan bir gövdeden bir çıkıntıyı veya yuvarlatmayı kaldırır; {{ui:faceTool.title}}, düz bir yüzeyi dışa veya içe iter; bir basamağın iki yanına birer tane konan iki küçük kutuya uygulanan {{ui:editor.tool.hull}} ise basamağı doldurur. Dışarı taşan kısmı, {{ui:inspector.hole}} olarak ayarlanmış bir şekille kesersiniz.
+
+Daha fazla bilgi: [Yüzeyleri silme](chapter:edges-and-hollowing#deleting-faces) ve [Bir yüzeyi dışa veya içe itme](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ## Yuvarlatmalar ve pahlar
 
@@ -498,11 +510,29 @@ Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa t
 
 Daha fazla bilgi: [Birden fazla renkte boyama](chapter:shapes#painting-in-several-colours)
 
+### TPU ve PETG gibi iki malzemeyi birbirini tutacak şekilde nasıl yazdırırım?
+
+Dilimleyicide **beam interlocking** (kirişli kenetleme) seçeneğini açın: iki filamentin birbirine değdiği yerde birinin kirişlerini diğerinin içine yazdırır ve yönlerini birkaç katmanda bir değiştirir. OrcaSlicer, Bambu Studio ve PrusaSlicer 2.9'da vardır; varsayılan olarak kapalıdır. layerling'den bunun için boşluksuz değen iki gövde gerekir: parçayı {{ui:editor.tool.split}} ile bölün ({{ui:split.connectors}}: {{ui:split.connectors.none}}), her yarıya kendi rengini verin ve 3MF olarak dışa aktarın. Dilimleyicide ikisini tek bir nesnenin parçaları olarak tutun. Modelin kendisi de tutsun istiyorsanız bunun yerine {{ui:split.connectors.dovetail}} seçin, {{ui:split.connectorClearance}} değerini 0 yapın ve {{ui:split.dovetailChamfers}} seçeneğini kapatın. Önce küçük bir deneme parçası yazdırın, çünkü her malzeme çifti aynı ölçüde iyi tutmaz.
+
+Daha fazla bilgi: [Bölme](chapter:solids-and-holes#boelme)
+
 ### Parçalarım birbirine geçmiyor. Ne kadar boşluk payına ihtiyaçları var?
 
 Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: yedi delikli küçük plakayı yazdırın, pimin hâlâ içinde dönebildiği en sıkı deliği bulun ve bu değeri yazıcınızın boşluk payı olarak girin. Yeni kapaklar, kırlangıç kuyruğu geçmeler ve vidalı dişler bu değerden başlar.
 
 Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Cıvatam basılan somuna uyuyor ama diş açılmış deliğe uymuyor. Neden?
+
+{{ui:thread.bore}}, {{ui:thread.nut}} ile aynı şekilde kesilir ama kendi ayarları vardır ve somununkileri almaz. En kolayı: uyan somunu çoğaltın, {{ui:inspector.threadRole}} alanını {{ui:thread.bore}} yapın; {{ui:prop.clearance}} ve eksenel boşluk korunur, ardından uzunluğu ayarlayın. Sonra parçada {{ui:editor.tool.ungroup}} seçin, eski dişi bununla değiştirin ve yeniden {{ui:editor.tool.group}} yapın. Kalın bir parçadan geçen diş, somundakinden uzundur ve daha zor döner; hâlâ takılıyorsa {{ui:prop.clearance}} değerine 0,1 mm ekleyin.
+
+Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
+
+### Hareketli parçaları yazdırmadan önce kontrol edebilir miyim?
+
+layerling hareket, mafsal veya akış simülasyonu yapmaz, ama parçaları konum konum kontrol edebilirsiniz. {{ui:editor.tool.clearance}}, her çift için parçaların çakışıp çakışmadığını, birbirine değip değmediğini veya fazla sıkı olup olmadığını gösterir. Dönen bir parçada {{ui:editor.tool.rotationPivot}} ile pivotu eksenin üzerine koyun, {{ui:inspector.rotation}} altına bir açı yazın ve yeniden kontrol edin. Bu yolla yalnızca denediğiniz konumlardaki çarpışmaları bulursunuz.
+
+Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue), [Döndürme ve pivotu ayarlama](chapter:select-and-arrange#doenduerme-ve-pivotu-ayarlama)
 
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 

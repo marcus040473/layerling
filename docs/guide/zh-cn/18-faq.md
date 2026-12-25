@@ -260,6 +260,12 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 更多：[layerling 卡顿的时候](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling 提示它的一部分无法加载。怎么办？
+
+程序的某个文件没有送达，或者它在你电脑上的副本已损坏。你保存的设计不受影响。在联网的情况下回到起始页，再次打开设计：layerling 会自己从服务器重新获取损坏的文件。如果提示仍然出现，请完全关闭 layerling，几分钟后再启动。不要为此清除浏览器数据：你的设计也会被一并删除。
+
+更多：[更新](chapter:offline-and-install#updates)
+
 ### 3D 视图一直空白，或提示它无法启动。怎么办？
 
 浏览器无法启动负责绘制 3D 视图的 WebGL。原因在浏览器或显卡驱动，而不在你的设计，你保存的设计也不会被删除。关闭其他含有 3D 内容的标签页并重启浏览器，开启硬件加速；如果某项隐私设置或扩展阻止了 WebGL，请允许它；并更新浏览器和显卡驱动。换一个浏览器试试是一种快速的检验方法。
@@ -297,6 +303,12 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 带壁厚、内部为空导出的模型由两层表面组成：外壳和内壳。两者同属一体，所以 {{ui:inspector.separateParts}} 不会把它们拆开。把一个简单的形状（例如盒子或球体）放进模型，让它盖满整个内部空腔，又不从壁上伸出来，然后选中两者并点击 {{ui:editor.tool.group}}：模型就成为实心的了。
 
 更多：[分组](chapter:solids-and-holes#grouping)
+
+### 可以平滑网格或移动单个点吗？
+
+不可以。layerling 是为精确实体设计的，所以没有用来平滑或雕刻表面、拖动单个点的工具。扫描件或人偶请先在 MeshLab 或 Blender 中平滑，再导入。零件上的某个局部仍然可以在这里修补：“{{ui:editor.tool.deleteFace}}”可以从带有精确面的实体上去掉凸起或圆角；“{{ui:faceTool.title}}”可以把平面推出或推入；在台阶两侧各放一个小盒子并使用“{{ui:editor.tool.hull}}”，可以把台阶填平。突出来的部分，用设为“{{ui:inspector.hole}}”的形状切掉。
+
+更多：[删除面](chapter:edges-and-hollowing#deleting-faces)和[将面推出或推入](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ## 圆角与倒角
 
@@ -498,11 +510,29 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
+### 怎样打印 TPU 和 PETG 这样的两种材料，让它们牢固地连在一起？
+
+在切片软件中打开 **beam interlocking**（梁互锁）：在两种耗材接触的地方，它会把各自的梁打印进对方，并每隔几层改变方向。OrcaSlicer、Bambu Studio 和 PrusaSlicer 2.9 都有这个功能，默认关闭。layerling 这边需要两个无间隙接触的实体：用{{ui:editor.tool.split}}切开零件，把{{ui:split.connectors}}设为{{ui:split.connectors.none}}，给每一半设置各自的颜色，然后导出 3MF。在切片软件中，让两者保持为同一个对象的零件。如果希望模型本身也能把它们扣住，请改选{{ui:split.connectors.dovetail}}，把{{ui:split.connectorClearance}}设为 0，并关闭{{ui:split.dovetailChamfers}}。请先打印一个小测试件，因为并非每对材料都结合得一样好。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 我的零件装不到一起。需要多大间隙？
 
 通常是 0.2 到 0.4 mm，取决于打印机。配合测试可以测出它：打印带七个孔的小板，找出销子还能在其中转动的最紧的孔，把这个值填为你的打印机间隙。之后新建的盖子、燕尾榫和螺纹都会以它为起点。
 
 更多：[打印机间隙：配合测试](chapter:printing#your-printer-s-play-the-fit-test)
+
+### 螺栓能拧进打印的螺母，却拧不进螺纹孔，为什么？
+
+{{ui:thread.bore}}和{{ui:thread.nut}}的切削方式相同，但它有自己的设置，不会沿用螺母的设置。最简单的办法：复制能配合的螺母，把{{ui:inspector.threadRole}}改为{{ui:thread.bore}}，这样会保留{{ui:prop.clearance}}和轴向间隙，然后设置长度。接着对零件执行{{ui:editor.tool.ungroup}}，用这个螺纹换掉旧的，再重新{{ui:editor.tool.group}}。穿过厚零件的螺纹比螺母里的长，转起来更紧；如果仍然卡住，把{{ui:prop.clearance}}再增加 0.1 mm。
+
+更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
+
+### 打印前可以检查活动零件吗？
+
+layerling 不模拟运动、关节或流动，但您可以逐个位置检查零件。{{ui:editor.tool.clearance}} 会显示每一对零件是否重叠、接触或过紧。对于会转动的零件，请用 {{ui:editor.tool.rotationPivot}} 把旋转中心放到轴线上，在 {{ui:inspector.rotation}} 中输入角度，然后再次检查。这样只能发现您试过的位置上的碰撞。
+
+更多：[检查间隙](chapter:measuring-and-notes#checking-clearance), [旋转与设置旋转中心](chapter:select-and-arrange#rotating-and-setting-the-pivot)
 
 ### 为什么 layerling 说某个部件放不进打印机？
 

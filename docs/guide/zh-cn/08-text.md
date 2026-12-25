@@ -165,7 +165,7 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 
 SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填充为线条的草图实体会保留线条：线条围出的区域就是图标。
 
-**图片（PNG 或 JPG）** 会被描摹成轮廓，预览中会显示该轮廓。在 {{ui:iconTag.part}} 下选择是 {{ui:iconTag.part.dark}} 还是 {{ui:iconTag.part.light}} 成为图标；初始为非背景的部分。透明像素永远不属于图标。只包含一张图片的 SVG（例如 Inkscape 保存导入的位图时）也以同样方式描摹。轮廓会跟随像素，因此小图片的边缘会比较粗糙：几百像素以上的图片效果最好。{{ui:iconTag.replace}} 会取图片中非背景的部分。
+**图片（PNG 或 JPG）** 会被描摹成轮廓，预览中会显示该轮廓。在 {{ui:iconTag.part}} 下选择是 {{ui:iconTag.part.dark}} 还是 {{ui:iconTag.part.light}} 成为图标；初始为非背景的部分。背景透明时还有第三个选项 {{ui:iconTag.part.whole}}：所有不透明的部分，无论颜色，合成一个没有内部线条的实心形状。图片没有透明部分时，该选项显示为灰色。透明像素永远不属于图标。只包含一张图片的 SVG（例如 Inkscape 保存导入的位图时）也以同样方式描摹。轮廓会跟随像素，因此小图片的边缘会比较粗糙：几百像素以上的图片效果最好。{{ui:iconTag.replace}} 会用该图片打开同一个窗口，因此在那里也可以选择部分；绘制的 SVG 会立即放到图标牌上。
 
 ## 二维码
 
@@ -229,6 +229,8 @@ SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填�
 ## 盲文
 
 {{ui:shape.braille}}可将文本转换为符合 ISO 17049 标准的凸起英语盲文点。在{{ui:braille.grade}}中可选择{{ui:braille.grade1}}（默认，逐字母）或{{ui:braille.grade2}}（英语 UEB 简写，按需加载）。在{{ui:braille.text}}中输入一行或多行，系统会自动添加大写号、数号、数字后的字母号及标点符号。任何选项下均支持直接粘贴 6 点 Unicode 盲文字符（`U+2800`–`U+283F`，`U+2800` 为空白方），可单独使用或与普通文本混排。8 点盲文（`U+2840`–`U+28FF`）及其他不支持的字符会被跳过并在输入框下方列出。已经是 ASCII 形式盲文（BRF）的文字（盲文翻译软件或盲文字体写出的那种），请选择{{ui:braille.gradeAscii}}输入：每个字符变成一方，不做任何翻译。
+
+![盲文板：文字变成底板上的点，设置中有文字、等级和底板。](shot:braille)
 
 默认尺寸遵循 ISO 17049 标准：{{ui:braille.dotDiameter}} 1.5 毫米、{{ui:braille.dotHeight}} 0.5 毫米、{{ui:braille.dotSpacing}} 2.5 毫米、{{ui:braille.cellSpacing}} 6.0 毫米、{{ui:braille.lineSpacing}} 10.0 毫米。数值超出 ISO 17049 范围时会显示温和提示而不阻止输入，点击 {{ui:braille.resetIso}} 可一键恢复五项标准值。
 

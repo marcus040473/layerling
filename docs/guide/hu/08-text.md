@@ -165,7 +165,7 @@ A beállítások tetején lévő {{ui:iconTag.title}} kártyán ezek vannak:
 
 Az SVG-nek zárt körvonalak kellenek; egy csak nyitott vonalakból álló rajzból nem lehet címke. Az a vázlattest, amelynek a kitöltése vonal, megtartja ezt: ennek a vonalnak a felülete az ikon.
 
-**Egy kép (PNG vagy JPG)** körvonallá alakul, és az előnézet a körvonalat mutatja. A {{ui:iconTag.part}} alatt választod ki, hogy a {{ui:iconTag.part.dark}} vagy a {{ui:iconTag.part.light}} legyen az ikon; kezdetben az a rész, amelyik nem a háttér. Az átlátszó pixelek sosem tartoznak az ikonhoz. Egy olyan SVG, amely csak egyetlen képet tartalmaz – az Inkscape így menti az importált bitképet –, ugyanígy alakul körvonallá. A körvonal a pixeleket követi, ezért egy kis kép durva szélt ad: a néhány száz vagy annál több pixeles képek működnek a legjobban. A {{ui:iconTag.replace}} egy képnek azt a részét veszi, amelyik nem a háttere.
+**Egy kép (PNG vagy JPG)** körvonallá alakul, és az előnézet a körvonalat mutatja. A {{ui:iconTag.part}} alatt választod ki, hogy a {{ui:iconTag.part.dark}} vagy a {{ui:iconTag.part.light}} legyen az ikon; kezdetben az a rész, amelyik nem a háttér. Átlátszó háttérnél van egy harmadik választás is, a {{ui:iconTag.part.whole}}: minden, ami nem átlátszó, bármilyen színű, egyetlen tömör formaként, a benne lévő vonalak nélkül. Ha a képben nincs átlátszó rész, ez a választás szürke. Az átlátszó pixelek sosem tartoznak az ikonhoz. Egy olyan SVG, amely csak egyetlen képet tartalmaz – az Inkscape így menti az importált bitképet –, ugyanígy alakul körvonallá. A körvonal a pixeleket követi, ezért egy kis kép durva szélt ad: a néhány száz vagy annál több pixeles képek működnek a legjobban. A {{ui:iconTag.replace}} képnél ugyanezt az ablakot nyitja meg, így ott is kiválaszthatod a részt; a rajzolt SVG azonnal a címkére kerül.
 
 ## QR-kódok
 
@@ -229,6 +229,8 @@ A vonal a helyén marad, ha a szavakat vagy a betűméretet módosítod. Csak ad
 ## Braille-írás
 
 A(z) {{ui:shape.braille}} az ISO 17049 szabvány szerinti domború angol Braille-pontokká alakítja a szöveget. A(z) {{ui:braille.grade}} mezőben választhat a(z) {{ui:braille.grade1}} (alapértelmezett, betűnkénti) és a(z) {{ui:braille.grade2}} (angol UEB-rövidítések, szükség esetén töltődik be) között. Írjon egy vagy több sort a(z) {{ui:braille.text}} mezőbe; a nagybetű-, szám- és számjegyek utáni betűjelek, valamint az írásjelek automatikusan bekerülnek. Minden beállításnál közvetlenül beilleszthet 6 pontos Unicode Braille-karaktereket (`U+2800`–`U+283F`, ahol `U+2800` üres cella), önmagukban vagy normál szöveggel keverve. A 8 pontos minták (`U+2840`–`U+28FF`) és a többi nem támogatott karakter kimarad, és közvetlenül a mező alatt megjelenik. Azt a szöveget, amely már ASCII formájú Braille (BRF), ahogyan egy átíró program vagy egy Braille-betűtípus írja, a {{ui:braille.gradeAscii}} beállítással add meg: minden karakterből egy cella lesz, és semmi sem fordítódik le.
+
+![Braille-tábla: a szöveg pontokként egy hordozólemezen, a beállításokban a szöveg, a fokozat és a hordozólemez.](shot:braille)
 
 Az alapértelmezett méretek az ISO 17049 értékei: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} és 10,0 mm {{ui:braille.lineSpacing}}. Ha egy érték kívül esik az ISO 17049 tartományon, halk figyelmeztetés jelenik meg tiltás nélkül, a(z) {{ui:braille.resetIso}} gomb pedig mind az öt értéket visszaállítja.
 

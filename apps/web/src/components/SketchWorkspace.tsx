@@ -1,5 +1,6 @@
 "use client";
 
+import { measuredForView } from "@/lib/manifoldHandle";
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import type { SketchReferencePicture } from "@/lib/editorSketchCad";
 import { useViewBarHidden } from "@/lib/viewBarHidden";
@@ -39,7 +40,7 @@ import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPoint
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { readSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { appendedCopyChangesLockedOutline, appendSketchClipboard, copySketchSelection, type SketchClipboard } from "@/lib/sketchClipboard";
-import { t, tPlural } from "@/lib/i18n";
+import { shownNumber, t, tPlural } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -738,6 +739,10 @@ const REFERENCE_OUTLINE_TRIANGLE_LIMIT = 20000;
  * a heart or a wedge was drawn as the rectangle of its width and depth, the same square for all of them.
  */
 export function shapeMeshFootprint(shape: WorkplaneShape): SketchReferenceFootprint | null {
+  return measuredForView(() => meshFootprint(shape));
+}
+
+function meshFootprint(shape: WorkplaneShape): SketchReferenceFootprint | null {
   if (shape.importedMesh || shape.kind === "box" || (isRoundReference(shape) && !shape.groupedShapes?.length)) return null;
   let mesh: ReturnType<typeof meshForShape>;
   try {
@@ -4331,7 +4336,7 @@ export function SketchWorkspace({
                     {...(curved ? {} : {
                       role: "button",
                       tabIndex: 0,
-                      "aria-label": `${t("sketch.clickToEditDimension")}: ${label}`,
+                      "aria-label": `${t("sketch.clickToEditDimension")}: ${shownNumber(label)}`,
                       onPointerDown: (event: ReactPointerEvent<SVGGElement>) => event.stopPropagation(),
                       onClick: (event: ReactMouseEvent<SVGGElement>) => {
                         event.stopPropagation();
@@ -4347,7 +4352,7 @@ export function SketchWorkspace({
                   >
                     {curved ? null : <title>{t("sketch.clickToEditDimension")}</title>}
                     <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
-                    <text y={5 * screenUnit} fontSize={13 * screenUnit}>{label}</text>
+                    <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(label)}</text>
                   </g>
                 </g>
               );
@@ -4366,7 +4371,7 @@ export function SketchWorkspace({
                     className="sketch-dimension-pill clickable"
                     role="button"
                     tabIndex={0}
-                    aria-label={`${t("sketch.clickToEditAngle")}: ${angle.label}`}
+                    aria-label={`${t("sketch.clickToEditAngle")}: ${shownNumber(angle.label)}`}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -4381,7 +4386,7 @@ export function SketchWorkspace({
                   >
                     <title>{t("sketch.clickToEditAngle")}</title>
                     <rect x={-angle.pill.width / 2} y={-angle.pill.height / 2} width={angle.pill.width} height={angle.pill.height} rx={angle.pill.radius} />
-                    <text y={5 * screenUnit} fontSize={13 * screenUnit}>{angle.label}</text>
+                    <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(angle.label)}</text>
                   </g>
                 </g>
               ))}
@@ -4449,7 +4454,7 @@ export function SketchWorkspace({
                       pointerEvents={editable ? undefined : "none"}
                       role={editable ? "button" : undefined}
                       tabIndex={editable ? 0 : undefined}
-                      aria-label={editable ? `${t("sketch.clickToEditDimension")}: ${label}` : undefined}
+                      aria-label={editable ? `${t("sketch.clickToEditDimension")}: ${shownNumber(label)}` : undefined}
                       onPointerDown={editable ? (event) => event.stopPropagation() : undefined}
                       onClick={editable ? (event) => {
                         event.stopPropagation();
@@ -4461,7 +4466,7 @@ export function SketchWorkspace({
                     >
                       {editable ? <title>{t("sketch.clickToEditDimension")}</title> : null}
                       <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
-                      <text y={5 * screenUnit} fontSize={13 * screenUnit}>{label}</text>
+                      <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(label)}</text>
                     </g>
                   );
                 })}
@@ -4546,7 +4551,7 @@ export function SketchWorkspace({
                         // The angle rides above the pointer while turning.
                         <g className="sketch-geometry-dimension" pointerEvents="none" transform={`translate(${turning.current.x} ${turning.current.z - 40 * screenUnit})`}>
                           <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
-                          <text y={5 * screenUnit} fontSize={13 * screenUnit}>{turnLabel}</text>
+                          <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(turnLabel)}</text>
                         </g>
                       ) : null}
                     </>
@@ -4616,7 +4621,7 @@ export function SketchWorkspace({
                 return (
                   <g transform={`translate(${spot.x} ${spot.z})`}>
                     <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
-                    <text y={5 * screenUnit} fontSize={13 * screenUnit}>{previewLabel}</text>
+                    <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(previewLabel)}</text>
                   </g>
                 );
               })()}
@@ -4645,7 +4650,7 @@ export function SketchWorkspace({
                 }}
               >
                 <rect x={-dimensionPillSize(measurementLabel, screenUnit, 30).width / 2} y={-dimensionPillSize(measurementLabel, screenUnit, 30).height / 2} width={dimensionPillSize(measurementLabel, screenUnit, 30).width} height={dimensionPillSize(measurementLabel, screenUnit, 30).height} rx={dimensionPillSize(measurementLabel, screenUnit, 30).radius} />
-                <text x={-5 * screenUnit} y={5 * screenUnit} fontSize={13 * screenUnit}>{measurementLabel}</text>
+                <text x={-5 * screenUnit} y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(measurementLabel)}</text>
                 <text className="remove" x={dimensionPillSize(measurementLabel, screenUnit, 30).width / 2 - 8 * screenUnit} y={5 * screenUnit} fontSize={14 * screenUnit}>x</text>
               </g>
             </g>
@@ -4700,7 +4705,7 @@ export function SketchWorkspace({
             return (
               <g className="sketch-segment-dimensions preview sketch-point-coordinates" pointerEvents="none" transform={`translate(${spot.x} ${spot.z})`}>
                 <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
-                <text y={5 * screenUnit} fontSize={13 * screenUnit}>{label}</text>
+                <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(label)}</text>
               </g>
             );
           })() : null}
@@ -4718,7 +4723,7 @@ export function SketchWorkspace({
                   return (
                     <>
                       <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
-                      <text y={5 * screenUnit} fontSize={13 * screenUnit}>{label}</text>
+                      <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(label)}</text>
                     </>
                   );
                 })()}
@@ -4730,7 +4735,7 @@ export function SketchWorkspace({
                   return (
                     <>
                       <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
-                      <text y={5 * screenUnit} fontSize={13 * screenUnit}>{label}</text>
+                      <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(label)}</text>
                     </>
                   );
                 })()}
@@ -4803,7 +4808,7 @@ export function SketchWorkspace({
                     <SketchTurnRing pivot={{ x: pointerAction.start.x, z: pointerAction.start.z }} radius={pointerAction.ring} active={turnStep(pointerAction) === SKETCH_TURN_RING_STEP} screenUnit={screenUnit} />
                     <g className="sketch-geometry-dimension" pointerEvents="none" transform={`translate(${pointerAction.current.x} ${pointerAction.current.z - 40 * screenUnit})`}>
                       <rect x={-pill.width / 2} y={-pill.height / 2} width={pill.width} height={pill.height} rx={pill.radius} />
-                      <text y={5 * screenUnit} fontSize={13 * screenUnit}>{imageTurnLabel}</text>
+                      <text y={5 * screenUnit} fontSize={13 * screenUnit}>{shownNumber(imageTurnLabel)}</text>
                     </g>
                   </>
                 );

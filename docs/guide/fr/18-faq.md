@@ -144,7 +144,7 @@ Pour en savoir plus : [Apparence : flèches d'axes et lignes de bord](chapter:vi
 
 ### Les cotes ou les poignées cachent ma petite pièce. Comment les masquer ?
 
-[[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilisez {{ui:detail.title}} dans la barre de vue.
+[[Q]] masque les cotes et [[Maj+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilisez {{ui:detail.title}} dans la barre de vue.
 
 Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
 
@@ -260,6 +260,12 @@ Attendez d'abord. Les découpes, les groupes et le travail sur les arêtes sont 
 
 Pour en savoir plus : [Quand layerling semble lent](chapter:view-and-workplane#quand-layerling-semble-lent)
 
+### layerling dit qu'une partie n'a pas pu être chargée. Que faire ?
+
+Un fichier du programme n'est pas arrivé, ou sa copie sur votre ordinateur est endommagée. Vos designs enregistrés ne sont pas touchés. Avec une connexion internet, revenez à la page d'accueil et ouvrez de nouveau le design : layerling récupère alors lui-même le fichier endommagé sur le serveur. Si le message reste, fermez complètement layerling et relancez-le quelques minutes plus tard. N'effacez pas les données du navigateur pour cela : vos designs seraient supprimés aussi.
+
+Pour en savoir plus : [Mises à jour](chapter:offline-and-install#mises-a-jour)
+
 ### La vue 3D reste vide, ou un message dit qu'elle n'a pas pu démarrer. Que faire ?
 
 Le navigateur n'a pas pu démarrer WebGL, qui dessine la vue 3D. La cause se trouve dans le navigateur ou dans le pilote graphique, pas dans votre design, et vos designs enregistrés ne sont pas supprimés. Fermez les autres onglets avec du contenu 3D et redémarrez le navigateur, activez l'accélération matérielle, autorisez WebGL si un réglage de confidentialité ou une extension le bloque, et mettez à jour le navigateur et le pilote graphique. Essayer un autre navigateur est un test rapide.
@@ -297,6 +303,12 @@ Pour en savoir plus : [Remplissage et silhouette](chapter:sketches#fill-and-silh
 Un modèle exporté avec une paroi et un intérieur vide se compose de deux surfaces : la coque extérieure et la coque intérieure. Elles vont ensemble, {{ui:inspector.separateParts}} ne les sépare donc pas. Placez dans le modèle une forme simple, comme une boîte ou une sphère, de sorte qu'elle couvre tout le vide intérieur sans dépasser de la paroi, sélectionnez les deux et cliquez sur {{ui:editor.tool.group}} : le modèle est alors plein.
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#regroupement)
+
+### Puis-je lisser un maillage ou déplacer des points isolés ?
+
+Non. layerling est fait pour des corps exacts : il n'y a donc pas d'outil pour lisser ou sculpter une surface, ni pour tirer des points isolés. Lissez un scan ou une figurine dans MeshLab ou Blender avant de l'importer. Vous pouvez tout de même réparer un endroit d'une pièce ici : {{ui:editor.tool.deleteFace}} enlève une bosse ou un arrondi d'un corps aux faces exactes, {{ui:faceTool.title}} tire une face plane vers l'extérieur ou l'intérieur, et {{ui:editor.tool.hull}} sur deux petites boîtes, une de chaque côté d'une marche, comble la marche. Ce qui dépasse se coupe avec une forme réglée sur {{ui:inspector.hole}}.
+
+Pour en savoir plus : [Supprimer des faces](chapter:edges-and-hollowing#supprimer-des-faces) et [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
 
 ## Congés et chanfreins
 
@@ -354,15 +366,15 @@ Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
 ### Pourquoi une pièce a-t-elle disparu quand j’ai groupé ?
 
-Dans un groupe, les trous découpent tous les solides du groupe qu’ils touchent. Une pièce qui doit se loger dans un trou, par exemple une bague dans un perçage, est elle aussi découpée si vous groupez tout en une seule fois. Dissociez le groupe avec [[Ctrl]]+[[Shift]]+[[G]], groupez d’abord le corps avec ses trous, puis sélectionnez ce groupe avec la pièce et groupez à nouveau. Les trous du premier groupe ne découpent alors que ce qu’il contient.
+Dans un groupe, les trous découpent tous les solides du groupe qu’ils touchent. Une pièce qui doit se loger dans un trou, par exemple une bague dans un perçage, est elle aussi découpée si vous groupez tout en une seule fois. Dissociez le groupe avec [[Ctrl]]+[[Maj]]+[[G]], groupez d’abord le corps avec ses trous, puis sélectionnez ce groupe avec la pièce et groupez à nouveau. Les trous du premier groupe ne découpent alors que ce qu’il contient.
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
 ### Pourquoi ne puis-je pas dégrouper un groupe ?
 
-Le groupe ou le lot est verrouillé, ou sa forme est verrouillée (le cadenas ou le bouclier en haut de ses réglages est allumé, et un cadenas apparaît près des poignées). Déverrouillez-le avec [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] pour le verrouillage de la forme), ou cliquez sur le cadenas ou le bouclier dans les réglages ou dans la liste d'objets ; {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) et {{ui:inspector.separateParts}} refonctionnent alors.
+Le groupe ou le lot est verrouillé, ou sa forme est verrouillée (le cadenas ou le bouclier en haut de ses réglages est allumé, et un cadenas apparaît près des poignées). Déverrouillez-le avec [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Maj]]+[[L]] pour le verrouillage de la forme), ou cliquez sur le cadenas ou le bouclier dans les réglages ou dans la liste d'objets ; {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maj]]+[[G]]) et {{ui:inspector.separateParts}} refonctionnent alors.
 
-Si la découpe, le redimensionnement ou la modification d'un groupe est refusé avec un message citant une pièce à l'intérieur, c'est que la forme de cette pièce est verrouillée (son bouclier apparaît en dépliant le groupe dans la liste d'objets). Sélectionnez le groupe et appuyez sur [[Ctrl]]+[[Shift]]+[[L]] ou cliquez sur son bouclier pour déverrouiller d'un coup le groupe et toutes les pièces verrouillées qu'il contient.
+Si la découpe, le redimensionnement ou la modification d'un groupe est refusé avec un message citant une pièce à l'intérieur, c'est que la forme de cette pièce est verrouillée (son bouclier apparaît en dépliant le groupe dans la liste d'objets). Sélectionnez le groupe et appuyez sur [[Ctrl]]+[[Maj]]+[[L]] ou cliquez sur son bouclier pour déverrouiller d'un coup le groupe et toutes les pièces verrouillées qu'il contient.
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
@@ -452,7 +464,7 @@ Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-au
 
 ### Je ne trouve plus une pièce. Où est-elle ?
 
-Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), cliquez sur la pièce et appuyez sur [[F]] : la vue va jusqu’à elle, aussi loin soit-elle. Pour la ramener sur le plateau, saisissez 0 pour {{ui:prop.positionX}} et {{ui:prop.positionY}} sous {{ui:inspector.position}} dans ses réglages. Si l’œil à côté de son nom est barré, la pièce est seulement masquée ; un clic sur l’œil l’affiche de nouveau.
+Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Maj]]+[[O]]), cliquez sur la pièce et appuyez sur [[F]] : la vue va jusqu’à elle, aussi loin soit-elle. Pour la ramener sur le plateau, saisissez 0 pour {{ui:prop.positionX}} et {{ui:prop.positionY}} sous {{ui:inspector.position}} dans ses réglages. Si l’œil à côté de son nom est barré, la pièce est seulement masquée ; un clic sur l’œil l’affiche de nouveau.
 
 Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-object-list)
 
@@ -494,15 +506,33 @@ Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs c
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisissez la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
 Vous importez le 3MF dans un projet Bambu Studio déjà ouvert ? Bambu Studio garde alors les filaments du projet et peint les faces peintes avec les numéros du fichier : un rose qui est le filament 2 dans le fichier arrive sur le filament 2 du projet. Dans la fenêtre d'export, choisissez donc pour chaque couleur le numéro du filament sur lequel elle se trouve dans votre imprimante. Le design garde ces numéros ; un numéro qu'aucune couleur ne prend devient un filament inutilisé dans le fichier, et {{ui:export.colors.renumber}} remet les couleurs dans leur ordre.
 
-Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
+Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Maj+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
+
+### Comment imprimer deux matériaux, par exemple TPU et PETG, pour qu'ils tiennent ensemble ?
+
+Activez le **beam interlocking** (imbrication par poutres) dans le slicer : là où les deux filaments se touchent, il imprime des poutres de chacun dans l'autre et change leur direction toutes les quelques couches. OrcaSlicer, Bambu Studio et PrusaSlicer 2.9 le proposent ; il est désactivé par défaut. Il lui faut deux corps qui se touchent sans espace : coupez la pièce avec {{ui:editor.tool.split}}, {{ui:split.connectors}} réglé sur {{ui:split.connectors.none}}, donnez à chaque moitié sa propre couleur et exportez en 3MF. Dans le slicer, gardez les deux comme parties d'un même objet. Pour que le modèle lui-même les retienne aussi, choisissez plutôt {{ui:split.connectors.dovetail}}, mettez {{ui:split.connectorClearance}} à 0 et désactivez {{ui:split.dovetailChamfers}}. Imprimez d'abord une petite pièce d'essai, car toutes les paires de matériaux ne tiennent pas aussi bien.
+
+Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 ### Mes pièces ne s'emboîtent pas. De quel jeu ont-elles besoin ?
 
 En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur.
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
+
+### Ma vis entre dans l'écrou imprimé, mais pas dans le trou taraudé. Pourquoi ?
+
+Un {{ui:thread.bore}} est taillé comme un {{ui:thread.nut}}, mais il a ses propres réglages et ne reprend pas ceux de votre écrou. Le plus simple : dupliquez l'écrou qui convient, mettez {{ui:inspector.threadRole}} sur {{ui:thread.bore}}, ce qui conserve {{ui:prop.clearance}} et le jeu axial, puis réglez la longueur. Ensuite, utilisez {{ui:editor.tool.ungroup}} sur la pièce, remplacez l'ancien filetage par celui-ci et utilisez de nouveau {{ui:editor.tool.group}}. Un filetage à travers une pièce épaisse est plus long que dans un écrou et tourne plus dur ; s'il bloque encore, ajoutez 0,1 mm à {{ui:prop.clearance}}.
+
+Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
+
+### Puis-je vérifier des pièces mobiles avant de les imprimer ?
+
+layerling ne simule ni les mouvements, ni les articulations, ni les écoulements, mais vous pouvez vérifier les pièces position par position. {{ui:editor.tool.clearance}} indique pour chaque paire si les pièces se chevauchent, se touchent ou sont trop serrées. Pour une pièce qui tourne, placez son pivot sur l'axe avec {{ui:editor.tool.rotationPivot}}, saisissez un angle sous {{ui:inspector.rotation}} et vérifiez à nouveau. Vous ne trouvez ainsi que les collisions des positions que vous essayez.
+
+Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le-jeu), [Rotation et réglage du pivot](chapter:select-and-arrange#rotation-et-reglage-du-pivot)
 
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 

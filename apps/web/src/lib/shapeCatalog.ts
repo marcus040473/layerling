@@ -1,3 +1,4 @@
+import { FAN_LABEL_KEYS, FAN_NAMES, FAN_ORDER } from "@/lib/fans";
 import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextPatch } from "@/lib/textGeometry";
@@ -7,8 +8,10 @@ import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizePyramidTop, pyramidDefaultDimensions } from "@/lib/pyramidGeometry";
 import { DEFAULT_TRAPEZOHEDRON_SIDES, normalizeTrapezohedronSides, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
 import { createLocalId } from "@/lib/localIds";
+import { normalizeShapedBottomMode, normalizeShapedBulge, normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, SHAPED_CYLINDER_DEFAULTS } from "@/lib/shapedCylinderSettings";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
-import { DEFAULT_EGG_BASE, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings } from "@/lib/eggPlan";
+import { DEFAULT_EGG_CRACK_AT, DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, DEFAULT_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
+import { DEFAULT_EGG_BASE, DEFAULT_EGG_BEAD, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings } from "@/lib/eggPlan";
 import { DEFAULT_HEAD_CROWN, DEFAULT_HEAD_JAW, DEFAULT_HEAD_NECK, DEFAULT_HEAD_TOP, normalizeHeadCrown, normalizeHeadJaw, normalizeHeadNeck, normalizeHeadTop } from "@/lib/headShape";
 import { DEFAULT_SCREW_BOSS_FASTENER, DEFAULT_SCREW_BOSS_SIZE, normalizeScrewBossFastener } from "@/lib/screwBoss";
 import { DEFAULT_LATCH_GRIP, DEFAULT_LATCH_WIDTH, latchBox, normalizeLatchPart } from "@/lib/latchShape";
@@ -248,11 +251,13 @@ import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { DEFAULT_PROFILE_BAR_CLEARANCE, normalizeProfileBarClearance, normalizeProfileBarType, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
+import { houseRoofSettings, houseRoofStartSize } from "@/lib/houseRoof";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
-import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickNaturalSize } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
 
 function brailleInitialSettings(customization?: ShapeCustomization) {
@@ -330,6 +335,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   trapezohedron: "shape.trapezohedron",
   wedge: "shape.wedge",
   cove: "shape.cove",
+  profileBar: "shape.profileBar",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
@@ -338,6 +344,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   pipeClamp: "shape.pipeClamp",
   cagedLadder: "shape.cagedLadder",
   entryStairs: "shape.entryStairs",
+  houseRoof: "shape.houseRoof",
   gratingPlatform: "shape.gratingPlatform",
   // Building bricks (brick.ts): the kind's own entry is the 2 x 4 brick, every other entry is named after its type.
   brick: "shape.brick",
@@ -372,6 +379,9 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   "brick-axleHole": "brick.entry.axleHole",
   "brick-gutter": "brick.entry.gutter",
   "brick-steps": "brick.entry.steps",
+  "brick-studHoles": "brick.type.studHoles",
+  "brick-undersideHole": "brick.type.undersideHole",
+  "brick-looseStuds": "brick.type.looseStuds",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -390,6 +400,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
   foldingHandle: "shape.foldingHandle",
+  frenchCleat: "shape.frenchCleat",
   energyChain: "shape.energyChain",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
@@ -398,6 +409,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   halfSphere: "shape.halfSphere",
   paraboloid: "shape.paraboloid",
   curvedCone: "shape.curvedCone",
+  shapedCylinder: "shape.shapedCylinder",
   head: "shape.head",
   torus: "shape.torus",
   tube: "shape.tube",
@@ -460,6 +472,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "round-roof", name: "Round Roof", src: "assets/editor/shape-icons-gray/round-roof.png", menuIcon: "assets/editor/shape-icons-gray/round-roof.png", kind: "roundRoof", color: "#67c4ce" },
   { id: "half-sphere", name: "Half Sphere", src: "assets/editor/shape-icons-gray/half-sphere.png", menuIcon: "assets/editor/shape-icons-gray/half-sphere.png", kind: "halfSphere", color: "#c9009a" },
   { id: "paraboloid", name: "Paraboloid", src: "assets/editor/shape-icons-gray/paraboloid.png", menuIcon: "assets/editor/shape-icons-gray/paraboloid.png", kind: "paraboloid", color: "#8fdc5a" },
+  { id: "shapedCylinder", name: "Shaped Cylinder", src: "assets/editor/shape-icons-gray/shapedCylinder.png", menuIcon: "assets/editor/shape-icons-gray/shapedCylinder.png", kind: "shapedCylinder", color: "#1f9d8f" },
   { id: "curvedCone", name: "Curved Cone", src: "assets/editor/shape-icons-gray/curvedCone.png", menuIcon: "assets/editor/shape-icons-gray/curvedCone.png", kind: "curvedCone", color: "#9b59b6" },
   { id: "egg", name: "Egg", src: "assets/editor/shape-icons-gray/egg.png", menuIcon: "assets/editor/shape-icons-gray/egg.png", kind: "egg", color: "#f2b84b" },
   { id: "head", name: "Head", src: "assets/editor/shape-icons-gray/head.png", menuIcon: "assets/editor/shape-icons-gray/head.png", kind: "head", color: "#d9a066" },
@@ -507,6 +520,8 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "gratingPlatform", name: "Grating platform", src: "assets/editor/shape-icons-gray/gratingPlatform.png", menuIcon: "assets/editor/shape-icons-gray/gratingPlatform.png", kind: "gratingPlatform", color: "#8f969c" },
   { id: "vesaPlate75", name: "VESA plate", src: "assets/editor/shape-icons-gray/vesaPlate.png", menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png", kind: "vesaPlate", color: "#7d8a96" },
   { id: "brick", name: "Building brick", src: "assets/editor/shape-icons-gray/brick.png", menuIcon: "assets/editor/shape-icons-gray/brick.png", kind: "brick", color: "#c9302c" },
+  { id: "houseRoof", name: "House roof", src: "assets/editor/shape-icons-gray/houseRoof.png", menuIcon: "assets/editor/shape-icons-gray/houseRoof.png", kind: "houseRoof", color: "#a65a42" },
+  { id: "profileBar", name: "Profile bar", src: "assets/editor/shape-icons-gray/profileBar.png", menuIcon: "assets/editor/shape-icons-gray/profileBar.png", kind: "profileBar", color: "#8794a0" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -600,6 +615,19 @@ export const foldingHandleAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/foldingHandle.png",
   kind: "box",
   color: "#3d7fbf",
+};
+
+/**
+ * The French cleat (Discussion #1625): a rail for the wall and one for what hangs on it, hooked together by their
+ * bevels. The library entry places the default pair; the kind only names its picture.
+ */
+export const frenchCleatAsset: ToolbarShapeAsset = {
+  id: "frenchCleat",
+  name: "French cleat",
+  src: "assets/editor/shape-icons-gray/frenchCleat.png",
+  menuIcon: "assets/editor/shape-icons-gray/frenchCleat.png",
+  kind: "box",
+  color: "#b07a45",
 };
 
 /**
@@ -739,6 +767,19 @@ export const vesaPlate100Asset: ToolbarShapeAsset = {
   kind: "vesaPlate",
   color: "#7d8a96",
 };
+/** A new profile bar's settings: those asked for or saved, the rest what its type and size start with. */
+function profileBarNewFields(customization: ShapeCustomization, width: number, height: number): Partial<WorkplaneShape> {
+  const start = profileBarStartFields(normalizeProfileBarType(customization.profileBarType), width, height);
+  return {
+    profileBarType: start.profileBarType,
+    profileBarWeb: customization.profileBarWeb ?? start.profileBarWeb,
+    profileBarFlange: customization.profileBarFlange ?? start.profileBarFlange,
+    profileBarRadius: customization.profileBarRadius ?? start.profileBarRadius,
+    profileBarSlot: start.profileBarSlot === undefined ? undefined : customization.profileBarSlot ?? start.profileBarSlot,
+    profileBarBore: start.profileBarBore === undefined ? undefined : customization.profileBarBore ?? start.profileBarBore,
+    profileBarClearance: normalizeProfileBarClearance(customization.profileBarClearance),
+  };
+}
 /** The pattern a VESA plate of this library entry starts with: an asked-for one wins (an MCP request names it). */
 function vesaAssetSpacing(asset: Pick<ShapeAsset, "id">, customization: ShapeCustomization) {
   return customization.vesaSpacing !== undefined ? normalizeVesaSpacing(customization.vesaSpacing) : asset.id === "vesaPlate100" ? 100 : 75;
@@ -913,6 +954,7 @@ const BRICK_ENTRY_NAMES: Record<string, string> = {
   "brick-hinge": "Hinge plate", "brick-hingeWide": "Wide hinge plate",
   "brick-axleHole": "Plate with axle hole",
   "brick-gutter": "Gutter", "brick-steps": "Steps",
+  "brick-studHoles": "Stud holes", "brick-undersideHole": "Underside hollow", "brick-looseStuds": "Studs only",
 };
 
 /** The building bricks (brick.ts) in the library: an entry per type in a common size; the panel makes any size of it. */
@@ -923,9 +965,11 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   menuIcon: `assets/editor/shape-icons-gray/${entry.id}.png`,
   kind: "brick",
   color: entry.color,
+  // The adapters that are taken out of a shape start as holes.
+  ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1019,6 +1063,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // The N-scale silo ladder of Discussion #2571: 45 mm high, its width and depth those its settings give.
     return { ...cagedLadderNaturalSize({}), height: DEFAULT_CAGED_LADDER_HEIGHT };
   }
+  if (kind === "houseRoof") {
+    // Discussion #2924: over a house of 80 x 56 mm, as high as its pitch makes it.
+    return houseRoofStartSize({});
+  }
   if (kind === "entryStairs") {
     // The N-scale stairs of Discussion #2602: the box is what the settings give, handrails included.
     return entryStairsNaturalSize({});
@@ -1041,6 +1089,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "cove") {
     // A strip for an inside corner: both sides 10 mm, so the hollow is a quarter circle, and 40 mm long.
     return { width: 10, depth: 40, height: 10 };
+  }
+  if (kind === "profileBar") {
+    // An I beam of 20 x 20 mm, 60 mm long (Discussion #3039).
+    return profileBarStartSize({});
   }
   if (kind === "polygon") {
     // Breite und Tiefe im Verhaeltnis des Vielecks, damit der Sechskant beim
@@ -1139,6 +1191,8 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   }
   if (kind === "bearing") return bearingFootprint({});
   if (kind === "curvedCone") return { width: 30, depth: 30, height: 30 };
+  // A wall of 10 mm under a bulge of 4.
+  if (kind === "shapedCylinder") return { width: 40, depth: 40, height: 14 };
   // A blank head, life size: 150 mm wide, 190 mm long, 230 mm from the neck to the crown.
   // About a goose egg: room for sweets once it is in halves.
   if (kind === "egg") return eggFootprint({});
@@ -1183,12 +1237,14 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   if (kind === "halfSphere" || kind === "paraboloid") return { steps: 32 };
   if (kind === "cone") return { topRadius: 0, baseRadius: dimensions.width / 2 };
   if (kind === "curvedCone") return { curvedConeTop: DEFAULT_CURVED_CONE_TOP, curvedConeBend: DEFAULT_CURVED_CONE_BEND };
+  if (kind === "shapedCylinder") return { ...SHAPED_CYLINDER_DEFAULTS };
   if (kind === "keyhole") return { keyholeShank: DEFAULT_KEYHOLE_SHANK, keyholeLip: DEFAULT_KEYHOLE_LIP };
   if (kind === "arrow") return { arrowStyle: "straight", arrowShaft: DEFAULT_ARROW_SHAFT, arrowHead: DEFAULT_ARROW_HEAD, arrowHeadWidth: DEFAULT_ARROW_HEAD_WIDTH, arrowAngle: DEFAULT_ARROW_ANGLE, arrowDouble: false, arrowReverse: false };
   if (kind === "egg") {
     return {
       eggParts: DEFAULT_EGG_PARTS, eggWidth: DEFAULT_EGG_WIDTH, eggHeight: DEFAULT_EGG_HEIGHT, eggWidest: DEFAULT_EGG_WIDEST, eggBase: DEFAULT_EGG_BASE,
-      eggHole: DEFAULT_EGG_HOLE, eggWall: DEFAULT_EGG_WALL, eggGap: DEFAULT_EGG_GAP, eggNeck: DEFAULT_EGG_NECK, eggPitch: DEFAULT_EGG_PITCH,
+      eggHole: DEFAULT_EGG_HOLE, eggWall: DEFAULT_EGG_WALL, eggGap: DEFAULT_EGG_GAP, eggNeck: DEFAULT_EGG_NECK, eggPitch: DEFAULT_EGG_PITCH, eggBead: DEFAULT_EGG_BEAD,
+      eggTeeth: DEFAULT_EGG_TEETH, eggToothHeight: DEFAULT_EGG_TOOTH_HEIGHT, eggCrackAt: DEFAULT_EGG_CRACK_AT, eggCrackWidth: DEFAULT_EGG_CRACK_WIDTH, eggCrackDepth: DEFAULT_EGG_CRACK_DEPTH,
     };
   }
   if (kind === "head") return { headCrown: DEFAULT_HEAD_CROWN, headJaw: DEFAULT_HEAD_JAW, headNeck: DEFAULT_HEAD_NECK, headTop: DEFAULT_HEAD_TOP };
@@ -1277,6 +1333,9 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       honeycombWallThickness: DEFAULT_HONEYCOMB_WALL_THICKNESS,
       honeycombFrameWidth: DEFAULT_HONEYCOMB_FRAME_WIDTH,
     };
+  }
+  if (kind === "profileBar") {
+    return { ...profileBarStartFields("i", dimensions.width, dimensions.height), profileBarClearance: DEFAULT_PROFILE_BAR_CLEARANCE };
   }
   if (kind === "vesaPlate") {
     return { vesaHole: DEFAULT_VESA_HOLE, vesaCorner: DEFAULT_VESA_CORNER };
@@ -1441,6 +1500,15 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    shapedTop: shape.shapedTop,
+    shapedBottom: shape.shapedBottom,
+    shapedBottomMode: shape.shapedBottomMode,
+    shapedTopRim: shape.shapedTopRim,
+    shapedBottomRim: shape.shapedBottomRim,
+    shapedWall: shape.shapedWall,
+    shapedSide: shape.shapedSide,
+    shapedWidest: shape.shapedWidest,
+    shapedFullness: shape.shapedFullness,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
     arrowStyle: shape.arrowStyle,
@@ -1461,6 +1529,12 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     eggGap: shape.eggGap,
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
+    eggBead: shape.eggBead,
+    eggTeeth: shape.eggTeeth,
+    eggToothHeight: shape.eggToothHeight,
+    eggCrackAt: shape.eggCrackAt,
+    eggCrackWidth: shape.eggCrackWidth,
+    eggCrackDepth: shape.eggCrackDepth,
     headJaw: shape.headJaw,
     headNeck: shape.headNeck,
     headTop: shape.headTop,
@@ -1609,6 +1683,13 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     vesaSpacing: shape.vesaSpacing,
     vesaHole: shape.vesaHole,
     vesaCorner: shape.vesaCorner,
+    profileBarType: shape.profileBarType,
+    profileBarWeb: shape.profileBarWeb,
+    profileBarFlange: shape.profileBarFlange,
+    profileBarRadius: shape.profileBarRadius,
+    profileBarSlot: shape.profileBarSlot,
+    profileBarBore: shape.profileBarBore,
+    profileBarClearance: shape.profileBarClearance,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -1645,6 +1726,13 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     ladderHoopThickness: shape.ladderHoopThickness,
     ladderCageBars: shape.ladderCageBars,
     ladderBarThickness: shape.ladderBarThickness,
+    houseRoofType: shape.houseRoofType,
+    houseRoofPitch: shape.houseRoofPitch,
+    houseRoofLowerPitch: shape.houseRoofLowerPitch,
+    houseRoofBreak: shape.houseRoofBreak,
+    houseRoofHip: shape.houseRoofHip,
+    houseRoofOverhang: shape.houseRoofOverhang,
+    houseRoofEdge: shape.houseRoofEdge,
     stairsRise: shape.stairsRise,
     stairsRisers: shape.stairsRisers,
     stairsWidth: shape.stairsWidth,
@@ -2018,11 +2106,11 @@ export function clipboardShape(entry: unknown): WorkplaneShape | null {
 /** Every kind of body the editor builds; a Record so the compiler names any kind left out or added. */
 const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   box: true, roundedBox: true, cylinder: true, slot: true, ellipse: true, sphere: true, sketch: true, scribble: true, cone: true, pyramid: true, trapezohedron: true,
-  roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, head: true, egg: true, torus: true, tube: true, bentTube: true,
+  roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, shapedCylinder: true, head: true, egg: true, torus: true, tube: true, bentTube: true,
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2085,8 +2173,12 @@ export function makeShapeFromAsset(
           : asset.kind === "pictureFrame" ? pictureFrameNaturalSize(undefined)
           // A VESA plate starts as large as its pattern asks, 5 mm thick.
           : asset.kind === "vesaPlate" ? { ...vesaDefaultSize(vesaAssetSpacing(asset, customization)), height: DEFAULT_VESA_THICKNESS }
+          // A profile bar starts at its type's size; a slotted one is square (Discussion #3039).
+          : asset.kind === "profileBar" ? profileBarStartSize(customization)
           // A caged ladder starts as wide and deep as its settings make it.
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
+          // A house roof starts as high as its pitch makes it over the ground plan asked for.
+          : asset.kind === "houseRoof" ? houseRoofStartSize(customization)
           // Entry stairs start as large as their settings make them.
           : asset.kind === "entryStairs" ? entryStairsNaturalSize(customization)
           // So does a grating platform.
@@ -2366,7 +2458,8 @@ export function makeShapeFromAsset(
     name: asset.name,
     kind: asset.kind,
     color: shapeAssetColor(asset, customization),
-    hole: asset.hole,
+    // A saved default can make another type of a brick than the entry's: a hole goes by the type that comes out.
+    hole: asset.kind === "brick" ? brickIsCutter(brickEntrySettings(asset.id, customization).brickType) || undefined : asset.hole,
     x: point?.x ?? 0,
     z: point?.z ?? 0,
     elevation: point?.elevation ?? 0,
@@ -2433,6 +2526,15 @@ export function makeShapeFromAsset(
     baseRadius: asset.kind === "cone" ? customization.baseRadius ?? width / 2 : undefined,
     curvedConeTop: asset.kind === "curvedCone" ? normalizeCurvedConeTop(customization.curvedConeTop) : undefined,
     curvedConeBend: asset.kind === "curvedCone" ? normalizeCurvedConeBend(customization.curvedConeBend) : undefined,
+    shapedTop: asset.kind === "shapedCylinder" ? normalizeShapedBulge(customization.shapedTop ?? SHAPED_CYLINDER_DEFAULTS.shapedTop) : undefined,
+    shapedBottom: asset.kind === "shapedCylinder" ? normalizeShapedBulge(customization.shapedBottom) : undefined,
+    shapedBottomMode: asset.kind === "shapedCylinder" ? normalizeShapedBottomMode(customization.shapedBottomMode) : undefined,
+    shapedTopRim: asset.kind === "shapedCylinder" ? normalizeShapedRim(customization.shapedTopRim ?? SHAPED_CYLINDER_DEFAULTS.shapedTopRim) : undefined,
+    shapedBottomRim: asset.kind === "shapedCylinder" ? normalizeShapedRim(customization.shapedBottomRim ?? SHAPED_CYLINDER_DEFAULTS.shapedBottomRim) : undefined,
+    shapedWall: asset.kind === "shapedCylinder" ? normalizeShapedWall(customization.shapedWall) ?? 0 : undefined,
+    shapedSide: asset.kind === "shapedCylinder" ? normalizeShapedSide(customization.shapedSide) : undefined,
+    shapedWidest: asset.kind === "shapedCylinder" ? normalizeShapedWidest(customization.shapedWidest) : undefined,
+    shapedFullness: asset.kind === "shapedCylinder" ? normalizeShapedFullness(customization.shapedFullness) : undefined,
     arrowStyle: asset.kind === "arrow" ? normalizeArrowStyle(customization.arrowStyle) : undefined,
     arrowShaft: asset.kind === "arrow" ? customization.arrowShaft ?? DEFAULT_ARROW_SHAFT : undefined,
     arrowHead: asset.kind === "arrow" ? customization.arrowHead ?? DEFAULT_ARROW_HEAD : undefined,
@@ -2452,6 +2554,12 @@ export function makeShapeFromAsset(
     eggGap: eggPatch?.eggGap,
     eggNeck: eggPatch?.eggNeck,
     eggPitch: eggPatch?.eggPitch,
+    eggBead: eggPatch?.eggBead,
+    eggTeeth: eggPatch?.eggTeeth,
+    eggToothHeight: eggPatch?.eggToothHeight,
+    eggCrackAt: eggPatch?.eggCrackAt,
+    eggCrackWidth: eggPatch?.eggCrackWidth,
+    eggCrackDepth: eggPatch?.eggCrackDepth,
     headCrown: asset.kind === "head" ? normalizeHeadCrown(customization.headCrown) : undefined,
     headJaw: asset.kind === "head" ? normalizeHeadJaw(customization.headJaw) : undefined,
     headNeck: asset.kind === "head" ? normalizeHeadNeck(customization.headNeck) : undefined,
@@ -2588,6 +2696,7 @@ export function makeShapeFromAsset(
     windowFrameRows: asset.kind === "windowFrame" ? normalizeWindowFrameCount(customization.windowFrameRows, DEFAULT_WINDOW_FRAME_ROWS) : undefined,
     windowFrameBorder: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameBorder, DEFAULT_WINDOW_FRAME_BORDER) : undefined,
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
+    ...(asset.kind === "profileBar" ? profileBarNewFields(customization, width, height) : {}),
     vesaSpacing: asset.kind === "vesaPlate" ? vesaAssetSpacing(asset, customization) : undefined,
     vesaHole: asset.kind === "vesaPlate" ? normalizeVesaHole(customization.vesaHole) : undefined,
     vesaCorner: asset.kind === "vesaPlate" ? normalizeVesaCorner(customization.vesaCorner, width, depth, vesaAssetSpacing(asset, customization), normalizeVesaHole(customization.vesaHole)) : undefined,
@@ -2610,6 +2719,8 @@ export function makeShapeFromAsset(
     pipeClampScrewRows: asset.kind === "pipeClamp" ? normalizePipeClampScrewRows(customization.pipeClampScrewRows) : undefined,
     // A caged ladder starts with every setting written down, so the panel, the file and MCP all see them.
     ...(asset.kind === "cagedLadder" ? cagedLadderSettings(customization) : {}),
+    // So does a house roof.
+    ...(asset.kind === "houseRoof" ? houseRoofSettings(customization) : {}),
     // So do entry stairs.
     ...(asset.kind === "entryStairs" ? entryStairsSettings(customization) : {}),
     // And a grating platform.
@@ -2884,6 +2995,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Bundle: "shape.bundle",
   Intersection: "shape.intersection",
   Hull: "editor.tool.hull",
+  Blend: "editor.tool.blend",
   "Sketch extrusion": "shape.sketchExtrusion",
   "Sketch revolve": "shape.sketchRevolve",
   Cube: "shape.box",
@@ -2906,13 +3018,20 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
   "Folding handle": "shape.foldingHandle",
+  "French cleat": "shape.frenchCleat",
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
+  "Pin end piece": "energyChain.startPiece",
+  "Hole end piece": "energyChain.endPiece",
+  "Loose brick": "surfaceTexture.brickPart",
+  "Plaster over bricks": "surfaceTexture.plasterPart",
+  // A fan is called after its kind ("5015 blower").
+  ...Object.fromEntries(FAN_ORDER.map((fan) => [FAN_NAMES[fan], FAN_LABEL_KEYS[fan]])),
 };
 
 /**
- * The parts inside a fan, a folding handle, an SBC board and a name tag, seen once such a group is opened. Everyday
+ * The parts inside a fan, a folding handle, a French cleat, an SBC board and a name tag, seen once such a group is opened. Everyday
  * words, so they are only shown in the language: a part someone called "Plate" or "Body" still counts as named by
  * hand, and a group goes on being called after it.
  */
@@ -2927,6 +3046,9 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   Pin: "foldingHandle.part.pin",
   Bar: "foldingHandle.part.bar",
   Tray: "foldingHandle.part.tray",
+  Rail: "frenchCleat.part.rail",
+  Bevel: "frenchCleat.part.bevel",
+  "Screw hole": "frenchCleat.part.screwHole",
   Plate: "cookieCutter.part.plate",
   Corner: "sketch.corner",
   Hole: "outliner.hole",
@@ -2939,6 +3061,19 @@ const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
   [/^Screw hole (\d+) below$/, "fan.part.screwHoleBelow"],
 ];
 
+/** The name an energy chain is stored under ("Energy chain 10 × 15"), its size at the end. */
+const ENERGY_CHAIN_NAME = /^Energy chain (\d+ × \d+)$/;
+
+/**
+ * The interface wording of a numbered piece of an energy chain ("Link 3", "Door 1"), only while the body is that piece:
+ * anyone may have called a part of a cupboard "Door 1".
+ */
+function chainPieceLabel(shape: NamedShape, name: string, language: Language = getLanguage()): string | undefined {
+  const match = shape.energyChainPart ? /^(Link|Door) (\d+)$/.exec(name) : null;
+  if (!match) return undefined;
+  return match[1] === "Link" ? translate(language, "energyChain.link", { number: match[2] }) : `${translate(language, "energyChain.door")} ${match[2]}`;
+}
+
 /** The interface wording of a name the editor handed out itself, or undefined for any other name. */
 function generatedNameLabel(name: string, partsToo = true, language: Language = getLanguage()): string | undefined {
   const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
@@ -2948,7 +3083,8 @@ function generatedNameLabel(name: string, partsToo = true, language: Language = 
     const match = pattern.exec(name);
     if (match) return translate(language, numbered, { number: match[1] });
   }
-  return undefined;
+  const chain = ENERGY_CHAIN_NAME.exec(name);
+  return chain ? translate(language, "energyChain.name", { size: chain[1] }) : undefined;
 }
 
 let shapeAssetIndexCache: {
@@ -2977,18 +3113,28 @@ function shapeAssetIndex() {
   return shapeAssetIndexCache;
 }
 
+/** What the name of a shape is worked out from. */
+export type NamedShape = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped" | "energyChainPart">;
+
+/** The shape as it was when the editor named it, for one a tool has made something else of since (`defaultNameOf`). */
+function asFirstNamed(shape: NamedShape): NamedShape {
+  const first = shape.defaultNameOf;
+  // Back in its first kind (a fillet taken back) its own settings say what it is, not those kept with the name.
+  if (!first || typeof first !== "object" || typeof first.kind !== "string" || first.kind === shape.kind) return shape;
+  return { name: shape.name, kind: first.kind, archPartModel: first.archPartModel as WorkplaneShape["archPartModel"], polygonRoof: first.polygonRoof, washer: first.washer };
+}
+
 /**
  * The name a person reads in a given language. A name somebody typed is theirs and stays as it
  * is; one of the English names the editor hands out itself ("Box", "Group",
  * "Sketch extrusion") is shown in `language`. The stored name does not change, so switching the
  * language switches these names along, and AI tools asking for English keep English names.
  */
-export function displayShapeNameIn(
-  language: Language,
-  shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">,
-): string {
-  const name = shape.name?.trim() ?? "";
-  const generated = generatedNameLabel(name, true, language);
+export function displayShapeNameIn(language: Language, named: NamedShape): string {
+  const name = named.name?.trim() ?? "";
+  if (name && named.nameTyped === true) return name;
+  const shape = asFirstNamed(named);
+  const generated = generatedNameLabel(name, true, language) ?? chainPieceLabel(shape, name, language);
   if (generated) return generated;
   const index = shapeAssetIndex();
   // A building part is called after its part of the catalogue, in German or English (archPartModelText).
@@ -3008,18 +3154,30 @@ export function displayShapeNameIn(
  * "Sketch extrusion") is shown in the interface language. The stored name
  * does not change, so switching the language switches these names along.
  */
-export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">): string {
+export function displayShapeName(shape: NamedShape): string {
   return displayShapeNameIn(getLanguage(), shape);
 }
 
 /** Whether the shape carries a name somebody gave it, not one the editor handed out ("Box", "Group"). */
-export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">): boolean {
-  const name = shape.name?.trim() ?? "";
-  if (!name || generatedNameLabel(name, false) !== undefined) return false;
+export function hasOwnShapeName(named: NamedShape): boolean {
+  const name = named.name?.trim() ?? "";
+  if (!name) return false;
+  if (named.nameTyped === true) return true;
+  if (generatedNameLabel(name, false) !== undefined) return false;
+  const shape = asFirstNamed(named);
+  if (chainPieceLabel(shape, name) !== undefined) return false;
   const index = shapeAssetIndex();
   if (index.byKindAndName.has(`${shape.kind}\0${name}`)) return false;
   const ofKind = index.byKind.get(shape.kind);
   return !ofKind || !ofKind.some((entry) => shapeAssetLabel(entry) === name);
+}
+
+/**
+ * Whether a body a tool made (a folding handle, an energy chain) still has the name the tool gave it: the English one it
+ * is stored under, or `shown`, its wording in the interface, which 1.214.0 and earlier stored instead.
+ */
+export function hasToolName(shape: WorkplaneShape, stored: string, shown: string): boolean {
+  return !shape.nameTyped && (shape.name === stored || shape.name === shown);
 }
 
 /**
@@ -3028,9 +3186,87 @@ export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "p
  * so confirming it untouched must not pin "Quader" onto a shape stored as
  * "Box". An emptied field stores "", which shows the default name again.
  */
-export function renamedShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">, draft: string): string | undefined {
+export function renamedShapeName(shape: NamedShape, draft: string): string | undefined {
   const trimmed = draft.trim();
   return trimmed === displayShapeName(shape) ? undefined : trimmed;
+}
+
+/**
+ * What to store for a name somebody typed. One the editor would take for its own ("Box" on a box, "Group") is marked as
+ * typed, so it is shown as it was written and not in the language. An emptied field shows the default name again.
+ */
+export function typedNamePatch(shape: NamedShape, typed: string): Pick<WorkplaneShape, "name" | "nameTyped"> {
+  const name = typed.trim();
+  const taken = name !== "" && (generatedNameLabel(name) !== undefined || readsAsDefaultName(asFirstNamed({ ...shape, name, nameTyped: undefined })));
+  return { name, nameTyped: taken || undefined };
+}
+
+/** Whether the name is one the catalogue gives this kind of shape, in English or as the interface shows it, or none at all. */
+function readsAsDefaultName(shape: NamedShape): boolean {
+  const name = shape.name?.trim() ?? "";
+  if (!name) return true;
+  if (generatedNameLabel(name, false) !== undefined) return false;
+  if (shape.kind === "archPart" && (name === "Building part" || shapeAssetIndex().archPartAssets.some((entry) => entry.name === name || shapeAssetLabel(entry) === name))) return true;
+  return !hasOwnShapeName(shape);
+}
+
+/**
+ * `after` with what says where its name comes from, when a tool made it of `before` and left the name alone: a box that is
+ * a mesh now is still called "Box" in the language of the interface, and a "Box" somebody typed stays as typed.
+ */
+export function keepDefaultName(before: WorkplaneShape, after: WorkplaneShape): WorkplaneShape {
+  if (before === after || (before.name ?? "") !== (after.name ?? "") || after.nameTyped || after.defaultNameOf) return after;
+  if (before.nameTyped) return { ...after, nameTyped: true };
+  if (before.defaultNameOf) return after.kind === before.defaultNameOf.kind ? after : { ...after, defaultNameOf: before.defaultNameOf };
+  // (A text layer's rebuild hands in only what it keeps, without a kind.)
+  if (!before.kind || before.kind === after.kind || before.kind === "mesh" || !readsAsDefaultName(before)) return after;
+  return {
+    ...after,
+    defaultNameOf: {
+      kind: before.kind,
+      ...(before.kind === "archPart" && before.archPartModel ? { archPartModel: before.archPartModel } : {}),
+      ...(before.polygonRoof ? { polygonRoof: true } : {}),
+      ...(before.washer ? { washer: true } : {}),
+    },
+  };
+}
+
+/** `made` under a name of its own: what said where the old name came from goes with that name. */
+export function withNewName(made: WorkplaneShape, name: string): WorkplaneShape {
+  const { nameTyped: _typed, defaultNameOf: _first, ...rest } = made;
+  return { ...rest, name };
+}
+
+/**
+ * `made` called like `source`, whatever it was called before, with what says where that name comes from. A name handed
+ * from one body to another goes through here: `name: source.name` alone shows a typed "Box" as "Quader" on a box, and
+ * the "Box" of a mesh made of one in English.
+ */
+export function withNameOf(source: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
+  return keepDefaultName(source, withNewName(made, source.name));
+}
+
+/** keepDefaultName for every body of a step that is another one now, found by its id, parts of groups included. */
+export function keepDefaultNames(before: readonly WorkplaneShape[], after: WorkplaneShape[]): WorkplaneShape[] {
+  const same = new Set(before);
+  if (after.every((shape) => same.has(shape))) return after;
+  const known = new Map<string, WorkplaneShape>();
+  const collect = (shapes: readonly WorkplaneShape[]) => shapes.forEach((shape) => {
+    if (shape.groupedShapes?.length) collect(shape.groupedShapes);
+    known.set(shape.id, shape);
+  });
+  collect(before);
+  const kept = (shape: WorkplaneShape): WorkplaneShape => {
+    const old = known.get(shape.id);
+    if (old === shape) return shape;
+    let next = old ? keepDefaultName(old, shape) : shape;
+    if (shape.groupedShapes?.length && shape.groupedShapes !== old?.groupedShapes) {
+      const parts = shape.groupedShapes.map(kept);
+      if (parts.some((part, index) => part !== shape.groupedShapes![index])) next = { ...next, groupedShapes: parts };
+    }
+    return next;
+  };
+  return after.map((shape) => (same.has(shape) ? shape : kept(shape)));
 }
 
 /**

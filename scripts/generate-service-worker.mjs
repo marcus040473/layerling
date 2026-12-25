@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Writes sw.js into the static export: the service worker that keeps the whole
 // program on the visitor's computer after the first visit, so layerling starts
@@ -60,6 +61,8 @@ export function precachePaths(relativeFiles) {
     // "What's new" in one language each (scripts/split-whats-new.mjs), about 15 MB for all 27: fetched from the network
     // when the list opens; offline the program falls back on all languages in one, which is in its own files.
     if (path.startsWith("/whats-new/")) continue;
+    // The pictures on its cards add up over the versions; offline a card stands without its picture.
+    if (path.startsWith("/assets/whats-new/")) continue;
     // The guide's pages are small text and worth having offline; its pictures
     // are not, and would triple the download for a page few people open. Every
     // language has its own folder (guideDir in languages.ts), so any top folder
@@ -113,6 +116,7 @@ const GUIDE_FILES = new Set(GUIDE);
 // Each file's content hash (SHA-256, 16 hex digits), to take a copy already stored instead of fetching it.
 const HASHES = ${JSON.stringify(hashOf)};
 const NAVIGATION_TIMEOUT_MS = 4000;
+const ENGINE_TIMEOUT_MS = 12000;
 const KEEP_VERSIONS = 3;
 const META_CACHE = "layerling-meta";
 const FONT_CACHE = "layerling-fonts";
@@ -131,14 +135,18 @@ async function hashOf(response) {
   return Array.from(new Uint8Array(digest).slice(0, 8), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-// A copy of this very file in a version kept from before: a file whose name carries its content as it is,
-// any other only if its content hash is the one this version has.
+// Whether a file is what this version was built with. A transfer cut short can arrive as a complete answer, and a
+// file under /_next/static/ is never asked for again once it is stored (Issue #3036).
+async function isIntact(path, response) {
+  return !HASHES[path] || (await hashOf(response)) === HASHES[path];
+}
+
+// A copy of this very file in a version kept from before, only if its content hash is the one this version has.
 async function storedCopy(path, olderCaches) {
   for (const older of olderCaches) {
     const stored = await older.match(path);
     if (!stored || !stored.ok) continue;
-    if (isImmutable(path)) return stored;
-    if (HASHES[path] && (await hashOf(stored)) === HASHES[path]) return stored;
+    if (HASHES[path] ? await isIntact(path, stored) : isImmutable(path)) return stored;
   }
   return null;
 }
@@ -169,7 +177,8 @@ self.addEventListener("install", (event) => {
     const olderCaches = await Promise.all(olderNames.reverse().map((name) => caches.open(name)));
     const addedGuideKeys = [];
     const store = async (path, target, key, trackGuide = false) => {
-      if (await target.match(key)) return;
+      const present = await target.match(key);
+      if (present && (await isIntact(path, present))) return;
       const stored = await storedCopy(path, olderCaches);
       if (stored) {
         await target.put(key, stored);
@@ -178,9 +187,18 @@ self.addEventListener("install", (event) => {
       }
       // "no-cache" asks the server, so the offline copy never mixes in an older
       // file the browser still had in its normal cache.
-      const response = await fetch(new Request(path, { cache: "no-cache" }));
+      let response = await fetch(new Request(path, { cache: "no-cache" }));
+      // Not the file this version was built with: asked for once more, past the browser's own cache.
+      let intact = response.ok && (await isIntact(path, response));
+      if (response.ok && !intact) {
+        response = await fetch(new Request(path, { cache: "reload" }));
+        intact = response.ok && (await isIntact(path, response));
+      }
       // As cache.addAll did: one file missing and the new version does not take over.
       if (!response.ok) throw new Error("Could not store " + path + " for offline use: " + response.status);
+      // Nor with a damaged file that would be served from here for good. The others come fresh from the server while
+      // online, and a server in between may add to a page: those are kept as they come.
+      if (isImmutable(path) && !intact) throw new Error("Could not store " + path + " for offline use: damaged");
       await target.put(key, response);
       if (trackGuide) addedGuideKeys.push(key);
     };
@@ -288,16 +306,16 @@ async function storedFirst(request, path) {
 
 // Everything else keeps its name across versions; while online it comes fresh
 // from the server, offline or after NAVIGATION_TIMEOUT_MS from the stored copy.
-// manifold.js/manifold.wasm and liblouis/ belong together: they always wait for the
-// server while online, so a slow one is never paired with a stored one of
+// liblouis/ belongs together, as manifold.js/manifold.wasm do (engineFile): it always waits for
+// the server while online (timeoutMs 0), so a slow file is never paired with a stored one of
 // another version. A request that timed out is not sent a second time.
-async function networkFirst(request, path) {
+async function networkFirst(request, path, timeoutMs = path.startsWith("/liblouis/") ? 0 : NAVIGATION_TIMEOUT_MS) {
   const fresh = fetch(request).catch(() => null);
   let timer;
-  const timeout = path.startsWith("/manifold.") || path.startsWith("/liblouis/")
+  const timeout = !timeoutMs
     ? fresh
     : new Promise((resolve) => {
-        timer = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS);
+        timer = setTimeout(() => resolve(null), timeoutMs);
       });
   try {
     const response = await Promise.race([fresh, timeout]);
@@ -307,6 +325,29 @@ async function networkFirst(request, path) {
   }
   const stored = GUIDE_FILES.has(path) ? await caches.match(guideKey(path), { cacheName: GUIDE_CACHE }) : await caches.match(path, { cacheName: CACHE });
   return stored || (await fresh) || fetch(request);
+}
+
+// Whether the manifold.js a page or worker runs, by its client id, is the file this version has stored. Gone when the
+// browser stops this service worker; what is not known waits for the server.
+const ownEngineScripts = new Map();
+
+async function isOwnFile(path, response) {
+  return Boolean(HASHES[path]) && (await hashOf(response)) === HASHES[path];
+}
+
+// The boolean engine: once a page runs this version's own manifold.js, the stored manifold.wasm is the one it was built
+// with. So on a connection that hangs both can come from the store, and a newer script still gets the server's .wasm.
+async function engineFile(request, path, clientId) {
+  const stored = clientId ? await caches.match(path, { cacheName: CACHE }) : null;
+  const own = Boolean(stored) && (await isOwnFile(path, stored));
+  if (path === "/manifold.js" && clientId) {
+    const response = await networkFirst(request, path, own ? ENGINE_TIMEOUT_MS : 0);
+    ownEngineScripts.delete(clientId);
+    ownEngineScripts.set(clientId, isOwnFile(path, response.clone()).catch(() => false));
+    if (ownEngineScripts.size > 50) ownEngineScripts.delete(ownEngineScripts.keys().next().value);
+    return response;
+  }
+  return own && (await ownEngineScripts.get(clientId)) ? stored : networkFirst(request, path, 0);
 }
 
 // The Japanese typeface: stored by the first fetch, and from then on served from here. The files
@@ -355,6 +396,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fontFirst(request, url.pathname));
   } else if (isImmutable(url.pathname)) {
     event.respondWith(storedFirst(request, url.pathname));
+  } else if (PRECACHED.has(url.pathname) && url.pathname.startsWith("/manifold.")) {
+    event.respondWith(engineFile(request, url.pathname, event.clientId));
   } else if (PRECACHED.has(url.pathname) || GUIDE_FILES.has(url.pathname)) {
     event.respondWith(networkFirst(request, url.pathname));
   }
@@ -393,6 +436,6 @@ async function main() {
   console.log(`Service worker: ${paths.length} files for offline use, version ${version}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   await main();
 }

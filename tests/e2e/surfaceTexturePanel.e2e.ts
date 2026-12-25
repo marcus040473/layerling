@@ -275,7 +275,7 @@ describe("the surface texture card in a shape's settings", () => {
     choosePattern(panel, "Roof");
     const covering = selectWith(panel, "beaver")!;
     expect(covering.value).toBe("shingles");
-    expect([...covering.options].map((option) => option.textContent)).toEqual(["Shingles", "Wooden shakes", "Slate", "Pantiles", "Beaver tails", "Metal (standing seam)"]);
+    expect([...covering.options].map((option) => option.textContent)).toEqual(["Shingles", "Wooden shakes", "Slate", "Pantiles", "S-tiles", "Beaver tails", "Metal (standing seam)"]);
     // The spacing is a course's height; the pieces stand out, a gentle roof gets them and a flat top stays smooth.
     expect(rangeNamed(panel, "Course height")?.value).toBe("2.50");
     expect(rangeNamed(panel, "Spacing")).toBeUndefined();
@@ -287,8 +287,10 @@ describe("the surface texture card in a shape's settings", () => {
     expect(rangeNamed(panel, "Arrangement")).toBeUndefined();
     choose(covering, "shakes");
     expect(rangeNamed(panel, "Arrangement")).toBeDefined();
-    choose(covering, "tiles");
-    expect(rangeNamed(panel, "Joint width")).toBeUndefined();
+    for (const jointless of ["tiles", "sTile"]) {
+      choose(covering, jointless);
+      expect(rangeNamed(panel, "Joint width")).toBeUndefined();
+    }
     choose(covering, "slate");
     type(rangeNamed(panel, "Piece width (0: automatic)")!, "3");
     type(rangeNamed(panel, "Joint width")!, "0.5");
@@ -621,6 +623,29 @@ describe("the surface texture card in a shape's settings", () => {
     expect(check(panel, "Gold filling as a part of its own")?.checked).toBe(false);
     act(() => check(panel, "Gold filling as a part of its own")!.click());
     expect(check(panel, "Pattern as its own part")?.checked).toBe(false);
+  });
+
+  it("offers every brick as a body of its own, with bricks as their own part on one layer (Discussion #3023)", async () => {
+    const { panel, calls } = mount(cylinder);
+    act(() => check(panel, "Pattern as its own part")!.click());
+    expect(check(panel, "Loose bricks")).toBeFalsy();
+    choosePattern(panel, "Bricks");
+    expect(card(panel).textContent).not.toContain("Uneven sizes");
+    act(() => button(panel, "More")!.click());
+    const unused = ["Direction", "Laid on", "Fade", "Profile", "Detail"];
+    for (const field of unused) expect(card(panel).textContent).toContain(field);
+    act(() => check(panel, "Loose bricks")!.click());
+    // Loose bricks always lie on the flat faces, standing out.
+    for (const field of unused) expect(card(panel).textContent).not.toContain(field);
+    expect(card(panel).textContent).toContain("Every brick becomes a body of its own");
+    expect(card(panel).textContent).toContain("Uneven sizes (%)");
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "bricks", patternPart: true, brickLoose: true, brickSizes: 0, brickPlaster: 0 });
+    expect(card(panel).textContent).toContain("Plaster over the bricks (%)");
+    // As far as the setting goes (95 %): the end of the slider would do nothing.
+    expect([...card(panel).querySelectorAll<HTMLInputElement>("input[type=range]")].map((input) => input.max)).toContain("95");
+    // The rest of the plaster's settings come with the plaster.
+    expect(card(panel).textContent).not.toContain("Size of the bare patches");
   });
 
   it("shows a body with its pattern part as it was made, to change or to remove", async () => {

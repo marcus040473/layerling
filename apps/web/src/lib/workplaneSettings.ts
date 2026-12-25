@@ -84,8 +84,11 @@ import {
   MAX_T_CLIP_SEAT_WALL,
   T_CLIP_SEAT_THICKNESS,
   normalizeSkadisHookMarks,
+  ratchetDirectionOf,
 } from "@/lib/shapeSettingLimits";
-import { isEggParts, MAX_EGG_BASE, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST } from "@/lib/eggPlan";
+import { MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT, MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
+import { isShapedBottomMode, MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST } from "@/lib/shapedCylinderSettings";
+import { isEggParts, MAX_EGG_BASE, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST } from "@/lib/eggPlan";
 import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
@@ -98,6 +101,7 @@ import { normalizeFilamentNumbers } from "@/lib/filamentNumbers";
 import { TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO } from "@/lib/torusShape";
 import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesSettings";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS } from "@/lib/cagedLadder";
+import { HOUSE_ROOF_KEYS, HOUSE_ROOF_LIMITS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
@@ -496,7 +500,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -632,6 +636,17 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.curvedConeTop = optionalShapeNumber(source.curvedConeTop, fallbackEntry?.curvedConeTop, 0, 1);
       entry.curvedConeBend = optionalShapeNumber(source.curvedConeBend, fallbackEntry?.curvedConeBend, -1, 1);
     }
+    if (kind === "shapedCylinder") {
+      entry.shapedTop = optionalShapeNumber(source.shapedTop, fallbackEntry?.shapedTop, -MAX_SHAPED_BULGE, MAX_SHAPED_BULGE);
+      entry.shapedBottom = optionalShapeNumber(source.shapedBottom, fallbackEntry?.shapedBottom, -MAX_SHAPED_BULGE, MAX_SHAPED_BULGE);
+      entry.shapedBottomMode = isShapedBottomMode(source.shapedBottomMode) ? source.shapedBottomMode : fallbackEntry?.shapedBottomMode;
+      entry.shapedTopRim = optionalShapeNumber(source.shapedTopRim, fallbackEntry?.shapedTopRim, 0, MAX_SHAPED_RIM);
+      entry.shapedBottomRim = optionalShapeNumber(source.shapedBottomRim, fallbackEntry?.shapedBottomRim, 0, MAX_SHAPED_RIM);
+      entry.shapedWall = optionalShapeNumber(source.shapedWall, fallbackEntry?.shapedWall, 0, MAX_SHAPED_WALL);
+      entry.shapedSide = optionalShapeNumber(source.shapedSide, fallbackEntry?.shapedSide, -100, 100);
+      entry.shapedWidest = optionalShapeNumber(source.shapedWidest, fallbackEntry?.shapedWidest, MIN_SHAPED_WIDEST, MAX_SHAPED_WIDEST);
+      entry.shapedFullness = optionalShapeNumber(source.shapedFullness, fallbackEntry?.shapedFullness, 0, 100);
+    }
     if (kind === "tube" || kind === "ring") {
       entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.2, 250);
       const profiles = ["round", "square", "hexagon", "octagon"];
@@ -669,6 +684,17 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // In mm; makeShapeFromAsset fits them to the sides the new strip gets.
       entry.coveRadius = optionalShapeNumber(source.coveRadius, fallbackEntry?.coveRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.coveLand = optionalShapeNumber(source.coveLand, fallbackEntry?.coveLand, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+    }
+    if (kind === "profileBar") {
+      // In mm; the bar is built with what its section takes (lib/profileBar, which pulls in three.js and so is not imported here).
+      const type = [source.profileBarType, fallbackEntry?.profileBarType].find((value) => value === "i" || value === "t" || value === "u" || value === "z" || value === "l" || value === "omega" || value === "slotted");
+      entry.profileBarType = type as ShapeCustomization["profileBarType"];
+      entry.profileBarWeb = optionalShapeNumber(source.profileBarWeb, fallbackEntry?.profileBarWeb, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.profileBarFlange = optionalShapeNumber(source.profileBarFlange, fallbackEntry?.profileBarFlange, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.profileBarRadius = optionalShapeNumber(source.profileBarRadius, fallbackEntry?.profileBarRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.profileBarSlot = optionalShapeNumber(source.profileBarSlot, fallbackEntry?.profileBarSlot, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.profileBarBore = optionalShapeNumber(source.profileBarBore, fallbackEntry?.profileBarBore, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.profileBarClearance = optionalShapeNumber(source.profileBarClearance, fallbackEntry?.profileBarClearance, 0, 2);
     }
     if (kind === "sector") {
       entry.sectorAngle = optionalShapeNumber(source.sectorAngle, fallbackEntry?.sectorAngle, 1, 360);
@@ -709,6 +735,13 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       for (const key of CAGED_LADDER_KEYS) {
         if (key === "ladderCage") entry.ladderCage = typeof source.ladderCage === "boolean" ? source.ladderCage : fallbackEntry?.ladderCage;
         else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], CAGED_LADDER_LIMITS[key].min, CAGED_LADDER_LIMITS[key].max, CAGED_LADDER_LIMITS[key].whole);
+      }
+    }
+    if (kind === "houseRoof") {
+      // Discussion #2924: each number within its limits (lib/houseRoof), a type it knows.
+      for (const key of HOUSE_ROOF_KEYS) {
+        if (key === "houseRoofType") entry.houseRoofType = HOUSE_ROOF_TYPES.includes(source.houseRoofType as never) ? source.houseRoofType : fallbackEntry?.houseRoofType;
+        else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], HOUSE_ROOF_LIMITS[key].min, HOUSE_ROOF_LIMITS[key].max);
       }
     }
     if (kind === "entryStairs") {
@@ -1222,7 +1255,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.wormHand = source.wormHand === "right" || source.wormHand === "left" ? source.wormHand : fallbackEntry?.wormHand;
       entry.wormThroated = typeof source.wormThroated === "boolean" ? source.wormThroated : fallbackEntry?.wormThroated;
       entry.ratchetToothDepth = optionalShapeNumber(source.ratchetToothDepth, fallbackEntry?.ratchetToothDepth, MIN_RATCHET_TOOTH_DEPTH, MAX_RATCHET_TOOTH_DEPTH);
-      entry.ratchetDirection = source.ratchetDirection === "clockwise" || source.ratchetDirection === "anticlockwise" ? source.ratchetDirection : fallbackEntry?.ratchetDirection;
+      entry.ratchetDirection = ratchetDirectionOf(source.ratchetDirection) ?? fallbackEntry?.ratchetDirection;
       // Slanted teeth on a ring gear or a rack (Discussion #1627).
       entry.ringRackHelixAngle = optionalShapeNumber(source.ringRackHelixAngle, fallbackEntry?.ringRackHelixAngle, -45, 45);
       // false is kept, so a change through the AI bridge can switch the herringbone teeth off again.
@@ -1307,6 +1340,12 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.eggGap = optionalShapeNumber(source.eggGap, fallbackEntry?.eggGap, MIN_EGG_GAP, MAX_EGG_GAP);
       entry.eggNeck = optionalShapeNumber(source.eggNeck, fallbackEntry?.eggNeck, MIN_EGG_NECK, MAX_EGG_NECK);
       entry.eggPitch = optionalShapeNumber(source.eggPitch, fallbackEntry?.eggPitch, MIN_EGG_PITCH, MAX_EGG_PITCH);
+      entry.eggBead = optionalShapeNumber(source.eggBead, fallbackEntry?.eggBead, MIN_EGG_BEAD, MAX_EGG_BEAD);
+      entry.eggTeeth = optionalShapeNumber(source.eggTeeth, fallbackEntry?.eggTeeth, MIN_EGG_TEETH, MAX_EGG_TEETH);
+      entry.eggToothHeight = optionalShapeNumber(source.eggToothHeight, fallbackEntry?.eggToothHeight, MIN_EGG_TOOTH_HEIGHT, MAX_EGG_TOOTH_HEIGHT);
+      entry.eggCrackAt = optionalShapeNumber(source.eggCrackAt, fallbackEntry?.eggCrackAt, MIN_EGG_CRACK_AT, MAX_EGG_CRACK_AT);
+      entry.eggCrackWidth = optionalShapeNumber(source.eggCrackWidth, fallbackEntry?.eggCrackWidth, MIN_EGG_CRACK_WIDTH, MAX_EGG_CRACK_WIDTH);
+      entry.eggCrackDepth = optionalShapeNumber(source.eggCrackDepth, fallbackEntry?.eggCrackDepth, MIN_EGG_CRACK_DEPTH, MAX_EGG_CRACK_DEPTH);
     }
     if (kind === "bearing") {
       entry.bearingBore = optionalShapeNumber(source.bearingBore, fallbackEntry?.bearingBore, MIN_BEARING_BORE, MAX_BEARING_BORE);

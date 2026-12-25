@@ -20,6 +20,15 @@ export const settingKinds = {
   baseRadius: ["cone"],
   curvedConeTop: ["curvedCone"],
   curvedConeBend: ["curvedCone"],
+  shapedTop: ["shapedCylinder"],
+  shapedBottom: ["shapedCylinder"],
+  shapedBottomMode: ["shapedCylinder"],
+  shapedTopRim: ["shapedCylinder"],
+  shapedBottomRim: ["shapedCylinder"],
+  shapedWall: ["shapedCylinder"],
+  shapedSide: ["shapedCylinder"],
+  shapedWidest: ["shapedCylinder"],
+  shapedFullness: ["shapedCylinder"],
   arrowStyle: ["arrow"],
   arrowShaft: ["arrow"],
   arrowHead: ["arrow"],
@@ -44,6 +53,12 @@ export const settingKinds = {
   eggGap: ["egg"],
   eggNeck: ["egg"],
   eggPitch: ["egg"],
+  eggBead: ["egg"],
+  eggTeeth: ["egg"],
+  eggToothHeight: ["egg"],
+  eggCrackAt: ["egg"],
+  eggCrackWidth: ["egg"],
+  eggCrackDepth: ["egg"],
   screwBossFastener: ["screwBoss"],
   screwBossSize: ["screwBoss"],
   screwBossHole: ["screwBoss"],
@@ -323,6 +338,13 @@ export const settingKinds = {
   loftThrough: ["loft"],
   coveRadius: ["cove"],
   coveLand: ["cove"],
+  profileBarType: ["profileBar"],
+  profileBarWeb: ["profileBar"],
+  profileBarFlange: ["profileBar"],
+  profileBarRadius: ["profileBar"],
+  profileBarSlot: ["profileBar"],
+  profileBarBore: ["profileBar"],
+  profileBarClearance: ["profileBar"],
   archPartModel: ["archPart"],
   archPartWidth: ["archPart"],
   archPartHeight: ["archPart"],
@@ -440,6 +462,13 @@ export const settingKinds = {
   ladderHoopThickness: ["cagedLadder"],
   ladderCageBars: ["cagedLadder"],
   ladderBarThickness: ["cagedLadder"],
+  houseRoofType: ["houseRoof"],
+  houseRoofPitch: ["houseRoof"],
+  houseRoofLowerPitch: ["houseRoof"],
+  houseRoofBreak: ["houseRoof"],
+  houseRoofHip: ["houseRoof"],
+  houseRoofOverhang: ["houseRoof"],
+  houseRoofEdge: ["houseRoof"],
   stairsRise: ["entryStairs"],
   stairsRisers: ["entryStairs"],
   stairsWidth: ["entryStairs"],
@@ -649,6 +678,8 @@ function parsedSettings(args) {
 
 /** Words an older design still has and an answer still names, though none is made anew (brick.ts, BRICK_LEGACY_TYPES). */
 const olderSettingWords = { brickType: ["axle", "pin", "beam", "crank"] };
+/** Another word for a listed one: the interface says "Counterclockwise" (Discussion #3055), the design keeps "anticlockwise". */
+const sameSettingWords = new Map([["ratchetDirection counterclockwise", "anticlockwise"]]);
 /** The editor answers a size it does not know itself, and reads some written another way. */
 const wordsTheEditorChecks = new Set(["threadSize", "washer"]);
 
@@ -667,7 +698,7 @@ function withReadableValues(args, schema) {
     if (!setting || wordsTheEditorChecks.has(key) || value === undefined || value === null || value === "") continue;
     const text = String(value).trim();
     if (setting.enum) {
-      const word = [...setting.enum, ...(olderSettingWords[key] ?? [])].find((entry) => String(entry).toLowerCase() === text.toLowerCase());
+      const word = [...setting.enum, ...(olderSettingWords[key] ?? [])].find((entry) => String(entry).toLowerCase() === text.toLowerCase()) ?? sameSettingWords.get(`${key} ${text.toLowerCase()}`);
       if (word === undefined) refuse(key, `one of ${setting.enum.join(", ")}`, value);
       if (word !== value) read[key] = word;
     } else if (typeof value === "string" && (setting.type === "number" || setting.type === "integer")) {

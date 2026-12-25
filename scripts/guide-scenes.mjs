@@ -949,6 +949,36 @@ scenes["surface-texture"] = async (ctx) => {
   await ctx.shot("surface-texture");
 };
 
+scenes["loose-bricks"] = async (ctx) => {
+  await freshEditor(ctx);
+  const wall = await create(ctx, { kind: "box", x: 0, z: 0, width: 62, depth: 14, height: 42, color: "#d8cdb8" });
+  const window = await create(ctx, { kind: "box", x: -9, z: 0, elevation: 14, width: 16, depth: 40, height: 16, hole: true });
+  const cut = await ctx.mcp("boolean_cut", { solidIds: [wall], holeIds: [window] });
+  const { object } = await ctx.mcp("texture_surface", {
+    id: cut.object.id, pattern: "bricks", patternPart: true, brickLoose: true, spacing: 11, brickHeight: 5, brickJoint: 0.8, depth: 1.6, patternColor: "#b4553c",
+  });
+  // A few bricks at the upper corner taken away, two in another colour, one pushed out.
+  const { partIds } = await ctx.mcp("open_group", { id: object.id });
+  const { objects } = await ctx.mcp("list_objects");
+  const front = objects.filter((one) => partIds.includes(one.id) && one.kind === "box" && one.position.z > 6).map((one) => ({ id: one.id, x: one.position.x, y: one.position.elevation + one.dimensions.height / 2, z: one.position.z }));
+  const gone = front.filter((one) => one.x > 16 && one.x - 16 + (one.y - 26) * 1.2 > 14);
+  await ctx.mcp("delete_objects", { ids: gone.map((one) => one.id) });
+  const left = front.filter((one) => !gone.includes(one));
+  const near = (x, y) => left.reduce((best, one) => (Math.hypot(one.x - x, one.y - y) < Math.hypot(best.x - x, best.y - y) ? one : best));
+  await ctx.mcp("update_object", { id: near(14, 12).id, color: "#d98a5f" });
+  await ctx.mcp("update_object", { id: near(-24, 33).id, color: "#8c3b2a" });
+  const pushed = near(8, 20);
+  await ctx.mcp("update_object", { id: pushed.id, z: pushed.z + 4 });
+  await ctx.mcp("close_group", {});
+  await select(ctx, [object.id]);
+  await ctx.wait(1500);
+  await frameSelection(ctx);
+  await ctx.click(ctx.t("inspector.surfaceTexture"));
+  await ctx.reveal(ctx.t("inspector.surfaceBrickLoose"));
+  await quiet(ctx);
+  await ctx.shot("loose-bricks");
+};
+
 // Chapter 4
 scenes["hole-pattern"] = async (ctx) => {
   await freshEditor(ctx);
@@ -1206,6 +1236,22 @@ scenes["intersect"] = async (ctx) => {
   await quiet(ctx, 1500);
   await ctx.shot("intersect");
 };
+// Blend: a ball on a post on a plate flow into each other, with the width and the detail in the settings.
+scenes["blend"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ids = [
+    await create(ctx, { kind: "box", x: 0, z: 0, width: 56, depth: 44, height: 8, color: BLUE }),
+    await create(ctx, { kind: "cylinder", x: 0, z: 0, elevation: 0, width: 14, depth: 14, height: 34, color: BLUE }),
+    await create(ctx, { kind: "sphere", x: 0, z: 0, elevation: 28, width: 24, depth: 24, height: 24, color: BLUE }),
+  ];
+  const made = await ctx.mcp("blend_objects", { ids, radius: 10 });
+  await select(ctx, [made.object.id]);
+  await ctx.wait(1500);
+  await frameSelection(ctx);
+  await ctx.reveal(ctx.t("inspector.blendRadius"));
+  await quiet(ctx);
+  await ctx.shot("blend");
+};
 // The side count of a round shape: eight sides beside a smooth cylinder, with the Sides slider in the settings.
 scenes["side-count"] = async (ctx) => {
   await freshEditor(ctx);
@@ -1305,4 +1351,82 @@ scenes["u-channel-lid"] = async (ctx) => {
   await ctx.reveal(ctx.t("prop.uChannelLid"));
   await quiet(ctx, 2500);
   await ctx.shot("u-channel-lid");
+};
+
+// New shapes of December: some are plain kinds, three are library entries that only the tile places.
+shapeScene("bearing", { kind: "bearing", color: "#7f8f9e" });
+shapeScene("braille", { kind: "braille", brailleText: "layerling", color: BLUE });
+
+function libraryTileScene(name, key) {
+  scenes[name] = async (ctx) => {
+    await freshEditor(ctx);
+    await ctx.clickSelector(".shape-menu-trigger");
+    await ctx.wait(1200);
+    await ctx.click(ctx.t(key));
+    await ctx.wait(3500);
+    await frameSelection(ctx);
+    await quiet(ctx);
+    await ctx.shot(name);
+  };
+}
+libraryTileScene("energy-chain", "shape.energyChain");
+libraryTileScene("french-cleat", "shape.frenchCleat");
+// The egg in one piece with its crack behind, the two halves that screw together before it, whose settings show.
+scenes["egg"] = async (ctx) => {
+  await freshEditor(ctx);
+  const cracked = await create(ctx, { kind: "egg", x: 0, z: -44, eggParts: "crack", color: "#4f9fd0" });
+  const halves = await create(ctx, { kind: "egg", x: 0, z: 14, eggParts: "screw", color: "#e8b84a" });
+  await ctx.wait(3000);
+  await select(ctx, [cracked, halves]);
+  await frameSelection(ctx);
+  await select(ctx, [halves]);
+  await ctx.reveal(ctx.t("prop.eggParts"));
+  await quiet(ctx);
+  await ctx.shot("egg");
+};
+// The seven sections of the profile bar in two rows, their front ends to the viewer; the slotted one shows its settings.
+scenes["profile-bar"] = async (ctx) => {
+  await freshEditor(ctx);
+  const colors = { i: "#4f9fd0", t: "#e8b84a", u: "#6fb36f", z: "#c97b63", l: "#8d7fc7", omega: "#d98cae", slotted: "#9aa3ab" };
+  const places = { i: [-51, -44], t: [-17, -44], u: [17, -44], z: [51, -44], l: [-62, 32], omega: [-16, 32], slotted: [44, 32] };
+  const ids = [];
+  for (const [type, [x, z]] of Object.entries(places)) {
+    ids.push(await create(ctx, { kind: "profileBar", profileBarType: type, x, z, color: colors[type] }));
+  }
+  await ctx.wait(3000);
+  await select(ctx, ids);
+  await frameSelection(ctx);
+  await select(ctx, [ids[6]]);
+  await ctx.reveal(ctx.t("prop.profileBarType"));
+  await quiet(ctx);
+  await ctx.shot("profile-bar");
+};
+// A dome, a dish, a ring and a bean out of the one shape (Discussion #3065).
+scenes["shaped-cylinder"] = async (ctx) => {
+  await freshEditor(ctx);
+  const base = { kind: "shapedCylinder", width: 40, depth: 40 };
+  const ids = [
+    await create(ctx, { ...base, x: 32, z: 32, height: 20, shapedTop: 9, color: "#4f9fd0" }),
+    await create(ctx, { ...base, x: 28, z: -26, height: 10, shapedTop: -6, shapedBottomMode: "follow", color: "#e8b84a" }),
+    await create(ctx, { ...base, x: -28, z: 26, height: 14, shapedTop: 3, shapedWall: 6, color: "#6fb36f" }),
+    await create(ctx, { ...base, x: -26, z: -26, width: 46, depth: 34, height: 14, shapedTop: 4, shapedSide: -45, shapedWidest: 45, shapedFullness: 20, color: "#d98cae" }),
+  ];
+  await ctx.wait(2500);
+  await select(ctx, ids);
+  await frameSelection(ctx);
+  await select(ctx, [ids[0]]);
+  await ctx.reveal(ctx.t("prop.shapedTop"));
+  await quiet(ctx);
+  await ctx.shot("shaped-cylinder");
+};
+// The snap peg is the Nordic Hook shape with its part set to Snap Peg, so it is made that way.
+scenes["skadis-snap-peg"] = async (ctx) => {
+  await freshEditor(ctx);
+  const peg = await create(ctx, { kind: "skadis", x: 0, z: 0, skadisPart: "snapPeg", color: BLUE });
+  await ctx.mcp("update_object", { id: peg, skadisPart: "snapPeg" });
+  await ctx.wait(2500);
+  await select(ctx, [peg]);
+  await frameSelection(ctx);
+  await quiet(ctx);
+  await ctx.shot("skadis-snap-peg");
 };

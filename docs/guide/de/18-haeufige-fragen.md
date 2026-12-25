@@ -260,6 +260,12 @@ Erst warten. Schnitte, Gruppen und Kantenarbeit werden im Hintergrund gerechnet,
 
 Mehr dazu: [Wenn sich layerling langsam anfühlt](chapter:ansicht-und-arbeitsebene#wenn-sich-layerling-langsam-anfuehlt)
 
+### layerling sagt, ein Teil ließ sich nicht laden. Was nun?
+
+Eine Datei des Programms ist nicht angekommen, oder ihre Kopie auf deinem Computer ist beschädigt. Deine gespeicherten Entwürfe sind nicht betroffen. Geh mit bestehender Internetverbindung zurück zur Startseite und öffne den Entwurf noch einmal: Eine beschädigte Datei holt layerling dann selbst neu vom Server. Bleibt die Meldung, schließe layerling ganz und starte es ein paar Minuten später neu. Lösche dafür nicht die Browserdaten: Damit wären auch deine Entwürfe weg.
+
+Mehr dazu: [Aktualisierungen](chapter:offline-und-installieren#aktualisierungen)
+
 ### Die 3D-Ansicht bleibt leer, oder eine Meldung sagt, sie konnte nicht starten. Was nun?
 
 Der Browser konnte WebGL nicht starten, das die 3D-Ansicht zeichnet. Die Ursache liegt im Browser oder im Grafiktreiber, nicht in deinem Entwurf, und deine gespeicherten Entwürfe werden nicht gelöscht. Schließe andere Tabs mit 3D-Inhalten und starte den Browser neu, schalte die Hardwarebeschleunigung ein, erlaube WebGL, falls eine Datenschutz-Einstellung oder eine Erweiterung es sperrt, und aktualisiere Browser und Grafiktreiber. Ein anderer Browser ist ein schneller Test.
@@ -298,11 +304,17 @@ Ein Modell, das mit Wand und leerem Innenraum exportiert wurde, besteht aus zwei
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
+### Kann ich ein Netz glätten oder einzelne Punkte verschieben?
+
+Nein. layerling ist für exakte Körper gemacht, deshalb gibt es kein Werkzeug, mit dem man eine Oberfläche glättet, modelliert oder einzelne Punkte zieht. Glätte einen Scan oder eine Figur vor dem Import in MeshLab oder Blender. Eine Stelle an einem Teil lässt sich trotzdem hier ausbessern: {{ui:editor.tool.deleteFace}} nimmt eine Beule oder Rundung von einem Körper mit exakten Flächen ab, {{ui:faceTool.title}} zieht eine ebene Fläche heraus oder hinein, und {{ui:editor.tool.hull}} über zwei kleine Quader, einen auf jeder Seite einer Stufe, füllt die Stufe. Was heraussteht, schneidest du mit einer Form weg, die auf {{ui:inspector.hole}} gestellt ist.
+
+Mehr dazu: [Flächen löschen](chapter:kanten-und-aushoehlen#flaechen-loeschen) und [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anordnen#eine-flaeche-heraus-oder-hineinziehen)
+
 ## Verrunden und Fasen
 
-### Wie runde ich die Ecken einer Box oder Platte ab?
+### Wie runde ich die Ecken eines Quaders oder einer Platte ab?
 
-Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} statt der {{ui:shape.box}}. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
+Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} statt {{ui:shape.box}}. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
 
 Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
 
@@ -310,7 +322,7 @@ Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fas
 
 Meist ist sie für die Stelle zu groß: Sie würde in die Nachbarflächen laufen, oder die Kante biegt enger, als der Radius ist. Oft reichen ein oder zwei Millimeter weniger, und an spitzen Winkeln braucht eine Verrundung mehr Platz, als ihr Radius vermuten lässt. Lassen sich die Kanten nicht zusammen verrunden, nimm weniger auf einmal; die Kante, die im Weg ist, wird rot gezeichnet. {{ui:edge.findLargest}} sucht die Größe für dich.
 
-Für Außenkanten gibt es auch einen Umweg: Baue eine einfache Form mit demselben Umriss und denselben Maßen, etwa eine Box oder eine Kapsel, fase oder verrunde sie, lege sie genau über dein Teil, wähle beide aus und klicke {{ui:editor.tool.intersect}}. Übrig bleibt nur, was beide gemeinsam haben, so bekommt dein Teil dieselben Kanten. Damit lässt sich nur Material wegnehmen.
+Für Außenkanten gibt es auch einen Umweg: Baue eine einfache Form mit demselben Umriss und denselben Maßen, etwa einen Quader oder eine Kapsel, fase oder verrunde sie, lege sie genau über dein Teil, wähle beide aus und klicke {{ui:editor.tool.intersect}}. Übrig bleibt nur, was beide gemeinsam haben, so bekommt dein Teil dieselben Kanten. Damit lässt sich nur Material wegnehmen.
 
 Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
 
@@ -498,11 +510,29 @@ Importierst du die 3MF in ein Bambu-Studio-Projekt, das schon offen ist? Dann be
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 
+### Wie drucke ich zwei Materialien, etwa TPU und PETG, so dass sie zusammenhalten?
+
+Schalte im Slicer **Beam Interlocking** (Strahlverzahnung) ein: Wo sich die beiden Filamente berühren, druckt er Stege des einen in das andere und wechselt alle paar Schichten ihre Richtung. OrcaSlicer, Bambu Studio und PrusaSlicer 2.9 können das; ab Werk ist es aus. Aus layerling brauchst du dafür zwei Körper, die sich ohne Spalt berühren: Zerlege das Teil mit {{ui:editor.tool.split}}, {{ui:split.connectors}} auf {{ui:split.connectors.none}}, gib jeder Hälfte eine eigene Farbe und exportiere 3MF. Lass im Slicer beide als Teile eines Objekts zusammen. Soll es auch im Modell selbst halten, wähle stattdessen {{ui:split.connectors.dovetail}}, stelle {{ui:split.connectorClearance}} auf 0 und schalte {{ui:split.dovetailChamfers}} aus. Drucke zuerst ein kleines Probestück, denn nicht jedes Materialpaar hält gleich gut.
+
+Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
+
 ### Meine Teile passen nicht ineinander. Wie viel Spiel brauchen sie?
 
 Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus.
 
 Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:drucken#spiel-deines-druckers-die-passprobe)
+
+### Meine Schraube passt in die gedruckte Mutter, aber nicht ins Gewindeloch. Warum?
+
+Ein {{ui:thread.bore}} wird genauso geschnitten wie eine {{ui:thread.nut}}, hat aber eigene Einstellungen und übernimmt die deiner Mutter nicht. Am einfachsten: die passende Mutter duplizieren, {{ui:inspector.threadRole}} auf {{ui:thread.bore}} stellen, dabei bleiben {{ui:prop.clearance}} und {{ui:prop.axialClearance}} erhalten, und die Länge einstellen. Dann beim Teil {{ui:editor.tool.ungroup}} wählen, das alte Gewinde gegen dieses tauschen und wieder {{ui:editor.tool.group}} wählen. Ein Gewinde durch ein dickes Teil ist länger als in einer Mutter und dreht schwerer; bleibt es stecken, gib 0,1 mm mehr {{ui:prop.clearance}}.
+
+Mehr dazu: [Gewinde für den 3D-Druck](chapter:gewinde-und-mechanik#gewinde-fuer-den-3d-druck)
+
+### Kann ich bewegliche Teile vor dem Drucken prüfen?
+
+layerling simuliert keine Bewegungen, Gelenke oder Strömungen, aber du kannst die Teile Stellung für Stellung prüfen. {{ui:editor.tool.clearance}} zeigt für jedes Paar, ob sich die Teile überlappen, berühren oder zu eng stehen. Setze bei einem Teil, das sich dreht, mit {{ui:editor.tool.rotationPivot}} den Drehpunkt auf die Achse, gib unter {{ui:inspector.rotation}} einen Winkel ein und prüfe erneut. So findest du Kollisionen nur in den Stellungen, die du ausprobierst.
+
+Mehr dazu: [Spiel prüfen](chapter:messen-und-notizen#spiel-pruefen), [Drehen und den Drehpunkt setzen](chapter:auswaehlen-und-anordnen#drehen-und-den-drehpunkt-setzen)
 
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 

@@ -260,6 +260,12 @@ Așteaptă mai întâi. Tăierile, grupurile și lucrul cu muchiile se calculeaz
 
 Mai mult: [Când layerling pare lent](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling spune că o parte din el nu a putut fi încărcată. Ce fac?
+
+Un fișier al programului nu a ajuns sau copia lui de pe calculatorul tău este deteriorată. Proiectele tale stocate nu sunt afectate. Cu o conexiune la internet, întoarce-te la pagina de start și deschide din nou proiectul: layerling aduce atunci singur fișierul deteriorat de pe server. Dacă mesajul rămâne, închide complet layerling și pornește-l din nou după câteva minute. Nu șterge datele browserului pentru asta: s-ar șterge și proiectele tale.
+
+Mai mult: [Actualizări](chapter:offline-and-install#updates)
+
 ### Vederea 3D rămâne goală sau un mesaj spune că nu a putut porni. Ce fac?
 
 Browserul nu a putut porni WebGL, care desenează vederea 3D. Cauza se află în browser sau în driverul plăcii video, nu în proiectul tău, iar proiectele tale stocate nu sunt șterse. Închide alte file cu conținut 3D și repornește browserul, activează accelerarea hardware, permite WebGL dacă o setare de confidențialitate sau o extensie îl blochează și actualizează browserul și driverul plăcii video. Alt browser este un test rapid.
@@ -297,6 +303,12 @@ Mai mult: [Umplere și siluetă](chapter:sketches#fill-and-silhouette)
 Un model exportat cu perete și interior gol are două suprafețe: învelișul exterior și cel interior. Ele formează un întreg, așa că {{ui:inspector.separateParts}} nu le desparte. Pune în model o formă simplă, de exemplu o cutie sau o sferă, astfel încât să acopere tot golul din interior fără să iasă din perete, selectează-le pe amândouă și fă clic pe {{ui:editor.tool.group}}: modelul este atunci plin.
 
 Mai mult: [Gruparea](chapter:solids-and-holes#gruparea)
+
+### Pot să netezesc o plasă sau să mut puncte separate?
+
+Nu. layerling este făcut pentru corpuri exacte, așa că nu are un instrument pentru netezirea sau sculptarea unei suprafețe ori pentru tragerea unor puncte separate. Netezește o scanare sau o figurină în MeshLab sau Blender înainte de import. Un loc de pe o piesă se poate totuși repara aici: {{ui:editor.tool.deleteFace}} scoate o umflătură sau o rotunjire de pe un corp cu fețe exacte, {{ui:faceTool.title}} împinge o față plană în afară sau înăuntru, iar {{ui:editor.tool.hull}} peste două cutii mici, câte una de fiecare parte a unei trepte, umple treapta. Ce iese în afară tai cu o formă setată ca {{ui:inspector.hole}}.
+
+Mai mult: [Ștergerea fețelor](chapter:edges-and-hollowing#deleting-faces) și [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ## Rotunjiri și teșituri
 
@@ -498,11 +510,29 @@ Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor sep
 
 Mai mult: [Pictarea în mai multe culori](chapter:shapes#painting-in-several-colours)
 
+### Cum imprim două materiale, de exemplu TPU și PETG, ca să țină împreună?
+
+Activează în slicer **beam interlocking** (îmbinare cu grinzi): acolo unde se ating cele două filamente, imprimă grinzi din fiecare în celălalt și le schimbă direcția la fiecare câteva straturi. Îl au OrcaSlicer, Bambu Studio și PrusaSlicer 2.9; implicit este dezactivat. Din layerling are nevoie de două corpuri care se ating fără spațiu: taie piesa cu {{ui:editor.tool.split}}, cu {{ui:split.connectors}} pe {{ui:split.connectors.none}}, dă fiecărei jumătăți o culoare proprie și exportă 3MF. În slicer, păstrează-le pe amândouă ca părți ale unui singur obiect. Dacă vrei să le țină și modelul însuși, alege în schimb {{ui:split.connectors.dovetail}}, pune {{ui:split.connectorClearance}} pe 0 și dezactivează {{ui:split.dovetailChamfers}}. Imprimă mai întâi o mică piesă de probă, fiindcă nu toate perechile de materiale țin la fel de bine.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
 ### Piesele mele nu se potrivesc una în alta. Cât joc au nevoie?
 
 De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea.
 
 Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Șurubul se potrivește în piulița printată, dar nu în gaura filetată. De ce?
+
+O {{ui:thread.bore}} este tăiată la fel ca o {{ui:thread.nut}}, dar are setări proprii și nu le preia pe cele ale piuliței. Cel mai simplu: duplică piulița care se potrivește, pune {{ui:inspector.threadRole}} pe {{ui:thread.bore}}, ceea ce păstrează {{ui:prop.clearance}} și jocul axial, apoi setează lungimea. După aceea {{ui:editor.tool.ungroup}} la piesă, înlocuiește filetul vechi cu acesta și {{ui:editor.tool.group}} din nou. Un filet printr-o piesă groasă este mai lung decât într-o piuliță și se rotește mai greu; dacă tot se blochează, adaugă 0,1 mm la {{ui:prop.clearance}}.
+
+Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
+### Pot verifica piesele mobile înainte de a le printa?
+
+layerling nu simulează mișcări, articulații sau curgeri, dar poți verifica piesele poziție cu poziție. {{ui:editor.tool.clearance}} arată pentru fiecare pereche dacă piesele se suprapun, se ating sau sunt prea strânse. La o piesă care se rotește, pune pivotul pe axă cu {{ui:editor.tool.rotationPivot}}, scrie un unghi la {{ui:inspector.rotation}} și verifică din nou. Așa găsești coliziuni doar în pozițiile pe care le încerci.
+
+Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului), [Rotirea și setarea pivotului](chapter:select-and-arrange#rotirea-si-setarea-pivotului)
 
 ### De ce spune layerling că o piesă nu încape în imprimantă?
 

@@ -165,7 +165,7 @@ Kortet {{ui:iconTag.title}} øverst i indstillingerne rummer:
 
 SVG'en skal have lukkede omrids; en tegning med kun åbne linjer kan ikke blive et tag. En skitseform hvis fyld er en linje beholder den: arealet af den linje er ikonet.
 
-**Et billede (PNG eller JPG)** spores ind i et omrids, og forhåndsvisningen viser omridset. Under {{ui:iconTag.part}} vælger du, om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} bliver ikonet; først er det den del, der ikke er baggrunden. Gennemsigtige pixels hører aldrig til ikonet. En SVG der kun rummer ét billede, som Inkscape gemmer en importeret bitmap i, spores på samme måde. Omridset følger pixels, så et lille billede giver en ru kant: billeder på et par hundrede pixels eller flere virker bedst. {{ui:iconTag.replace}} tager den del af et billede, der ikke er dets baggrund.
+**Et billede (PNG eller JPG)** spores ind i et omrids, og forhåndsvisningen viser omridset. Under {{ui:iconTag.part}} vælger du, om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} bliver ikonet; først er det den del, der ikke er baggrunden. Med gennemsigtig baggrund er der et tredje valg, {{ui:iconTag.part.whole}}: alt, hvad der ikke er gennemsigtigt, uanset farve, som én massiv form uden linjerne indeni. Er intet i billedet gennemsigtigt, er valget gråt. Gennemsigtige pixels hører aldrig til ikonet. En SVG der kun rummer ét billede, som Inkscape gemmer en importeret bitmap i, spores på samme måde. Omridset følger pixels, så et lille billede giver en ru kant: billeder på et par hundrede pixels eller flere virker bedst. {{ui:iconTag.replace}} åbner det samme vindue med billedet, så du også vælger delen der; en tegnet SVG kommer på tagget med det samme.
 
 ## QR-koder
 
@@ -229,6 +229,8 @@ Linjen bliver, hvor den er, når du ændrer teksten eller bogstavstørrelsen. De
 ## Punktskrift
 
 {{ui:shape.braille}} omdanner tekst til forhøjede kupler i engelsk punktskrift efter ISO 17049. Vælg {{ui:braille.grade1}} (standard, bogstav for bogstav) eller {{ui:braille.grade2}} (engelsk UEB-kortskrift, indlæses efter behov) under {{ui:braille.grade}}. Skriv en eller flere linjer i {{ui:braille.text}}: stort-bogstav-tegn, taltegn, bogstavtegn efter cifre og tegnsætning tilføjes automatisk. Du kan også indsætte 6-punkts Unicode-punktskriftstegn (`U+2800`–`U+283F`, hvor `U+2800` er en tom celle) direkte i alle valg, alene eller blandet med almindelig tekst. 8-punkts mønstre (`U+2840`–`U+28FF`) og andre ikke-understøttede tegn udelades og nævnes lige under feltet. Tekst, der allerede er punktskrift i ASCII-form (BRF), som et oversættelsesprogram eller en punktskrifttype skriver den, indtaster du med {{ui:braille.gradeAscii}}: Hvert tegn bliver til én celle, og intet oversættes.
+
+![En braille-plade: teksten som punkter på en bagplade, med tekst, grad og bagplade i indstillingerne.](shot:braille)
 
 Standardmålene følger ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} og 10,0 mm {{ui:braille.lineSpacing}}. En værdi uden for ISO 17049-området viser et stille tip uden at blokere, og {{ui:braille.resetIso}} nulstiller alle fem til standarden.
 

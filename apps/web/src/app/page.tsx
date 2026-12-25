@@ -39,10 +39,12 @@ import {
   folderPathNames,
   folderTrail,
   foldersEmptiedByMove,
+  joinDesignFolders,
   moveDesignFolder,
   moveDesignsToFolder,
   normalizeDesignFolders,
   renameDesignFolder,
+  stampChangedFolders,
   suggestDesignFolderName,
   type DesignFolder,
 } from "@/lib/designFolders";
@@ -113,6 +115,7 @@ import {
   placementWorkplaneFingerprint,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplaneFrame";
+import { loadRepairing } from "@/lib/programFileRepair";
 import { dedupeProjectAssets, dedupeProjectAssetsKeepingBytes } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
@@ -149,14 +152,14 @@ import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
-import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, validStoredProjectEntries, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
+import { designsToRecover, hiddenCopiesOf, isDesignMarkedDeleted, isInlineThumbnail, joinDesignLists, LOST_DESIGNS_RECOVERED_KEY, markDesignsDeleted, mergedForStorage, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, validStoredProjectEntries, withDesignsOfOtherTabs, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { designStorageValues, removeDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, sameFiles, sameNotes, serverDesignParts, serverFilesChanged, serverPartsLimitText, sidesContents, sidesUnsent, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
-import { answerForOpenDesigns, openInAnotherTab } from "@/lib/serverDesignTabs";
+import { answerForOpenDesigns, canAskOtherTabs, openInAnotherTab } from "@/lib/serverDesignTabs";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
 type AppView = "dashboard" | "editor";
@@ -181,6 +184,10 @@ type DashboardProject = {
   sharedProject?: { fileName: string; revision: string; path?: string };
   /** The folder of this browser the design is in (#496); none at the top level. */
   folderId?: string | null;
+  /** When its name or folder was last changed: of two tabs, the one that did it last is right (#3049). */
+  cardAt?: number;
+  /** When it was last tied to a server file, to another state of it or to none (lib/designListStorage.ts). */
+  sharedAt?: number;
 };
 
 type SharedProject = {
@@ -510,7 +517,7 @@ function formatBackupTime(timestamp: number, language: Language) {
 }
 
 /** A backup's ZIP code (projectBackup.ts with fflate): loaded when a backup is made or opened, not with the start page. */
-const loadBackupZip = () => import("@/lib/projectBackup");
+const loadBackupZip = () => loadRepairing(() => import("@/lib/projectBackup"));
 
 let editorHistoryLoading: Promise<typeof import("@/lib/editorHistory")> | null = null;
 let editorHistoryLoaded: typeof import("@/lib/editorHistory") | null = null;
@@ -518,10 +525,11 @@ let editorHistoryLoaded: typeof import("@/lib/editorHistory") | null = null;
 /**
  * The history's rules bring every shape's along (its form as stored, the limits of its settings): some 2 MB of code
  * the start page does not need to show its cards. They load behind it and are awaited where a design is read,
- * restored or compared.
+ * restored or compared. A copy damaged on this computer is replaced (Issue #3036): it stopped the opening before the editor,
+ * whose own loading replaces its files, was there to do so.
  */
 function loadEditorHistory() {
-  editorHistoryLoading ??= import("@/lib/editorHistory").then(
+  editorHistoryLoading ??= loadRepairing(() => import("@/lib/editorHistory")).then(
     (mod) => {
       editorHistoryLoaded = mod;
       return mod;
@@ -597,14 +605,14 @@ const NewerDesignDialog = lazyPanel(() => import("@/components/NewerDesignDialog
 
 /** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
 async function relieveOverFineCadMeshes<T extends { shapes: WorkplaneShape[]; history?: EditorHistoryEntry[] }>(project: T, remesh: RemeshCadBrep) {
-  return (await import("@/lib/cadMeshRelief")).relieveOverFineCadMeshes(project, remesh);
+  return (await loadRepairing(() => import("@/lib/cadMeshRelief"))).relieveOverFineCadMeshes(project, remesh);
 }
 
 let lylProjectModulePromise: Promise<typeof import("@/lib/lylProject")> | null = null;
 let lylProjectModuleLoaded: typeof import("@/lib/lylProject") | null = null;
 
 function loadLylProject() {
-  lylProjectModulePromise ??= Promise.all([import("@/lib/lylProject"), loadEditorHistory()]).then(
+  lylProjectModulePromise ??= Promise.all([loadRepairing(() => import("@/lib/lylProject")), loadEditorHistory()]).then(
     ([mod]) => {
       lylProjectModuleLoaded = mod;
       return mod;
@@ -719,7 +727,7 @@ function projectResourceRecordId(projectId: string, kind: ProjectShapeResourceRe
 }
 
 /** The kernel's worker is only loaded for a design that has a body to mesh lighter (lib/cadMeshRelief.ts). */
-const remeshCadBrepLater: RemeshCadBrep = (brep, deflection, capped) => import("@/lib/editorSketchCad").then(({ remeshCadBrep }) => remeshCadBrep(brep, deflection, capped));
+const remeshCadBrepLater: RemeshCadBrep = (brep, deflection, capped) => loadRepairing(() => import("@/lib/editorSketchCad")).then(({ remeshCadBrep }) => remeshCadBrep(brep, deflection, capped));
 
 /** A read that fails closes the database it came through: a connection left open blocks the next upgrade of it. */
 function closingOnFailure<T>(database: IDBDatabase, pending: Promise<T>) {
@@ -729,7 +737,7 @@ function closingOnFailure<T>(database: IDBDatabase, pending: Promise<T>) {
   });
 }
 
-async function loadProjectShapes(projectId: string, options: { currentStateOnly?: boolean } = {}) {
+async function loadProjectShapes(projectId: string, options: { currentStateOnly?: boolean; inPassing?: boolean } = {}) {
   const database = await openProjectShapesDb();
   const record = await closingOnFailure(database, new Promise<ProjectShapeRecord | null>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readonly");
@@ -954,12 +962,14 @@ async function loadProjectPackage(projectId: string): Promise<Uint8Array | null>
   }));
   database.close();
   const stored = record?.lylPackage ?? record?.skfPackage ?? null;
-  return stored ? new Uint8Array(stored) : null;
+  // The database hands over bytes of the page's own: a copy of them only took their size once more.
+  return stored && !(stored instanceof Uint8Array) ? new Uint8Array(stored) : stored;
 }
 
 /** What a save did besides saving: the stored copy keeps a part of the history only, because the whole one was too big (#475). */
 /** `skipped`: not written, because a newer state of the same design was already waiting to be saved. */
-type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true };
+/** `overtaken`: refused at first, and once there was room another tab had stored a newer state: that one stands there, this one does not. */
+type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true; overtaken?: true };
 
 async function saveProjectShapes(
   projectId: string,
@@ -970,8 +980,12 @@ async function saveProjectShapes(
   // Too big with the whole history, out of memory packing it (#1652), or refused by the browser (#1728): the newest
   // steps that fit are kept, so the design is saved all the same.
   const superseded = options?.superseded;
-  const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes);
-  return saveWithLessHistoryIfNeeded(
+  let refused = false;
+  const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes).catch((error: unknown) => {
+    refused = true;
+    throw error;
+  });
+  const saved: ProjectShapesSaveResult = await saveWithLessHistoryIfNeeded(
     entry.history,
     entry.historyIndex,
     (history, historyIndex) => packProjectEntry(projectId, entry, context, history, historyIndex),
@@ -985,7 +999,27 @@ async function saveProjectShapes(
         ),
     superseded,
   );
+  return refused && !saved.skipped && await newerProjectShapesStored(projectId, entry.revision).catch(() => false) ? { ...saved, overtaken: true } : saved;
 }
+
+/** Whether the browser's storage holds a newer state of the design than this one. */
+async function newerProjectShapesStored(projectId: string, revision: number): Promise<boolean> {
+  const database = await openProjectShapesDb();
+  try {
+    return await new Promise<boolean>((resolve, reject) => {
+      const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readonly");
+      const failed = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+      findNewerRevision(transaction.objectStore(PROJECT_SHAPES_STORE_NAME), projectId, revision, resolve, failed);
+      transaction.onerror = failed;
+      transaction.onabort = failed;
+    });
+  } finally {
+    database.close();
+  }
+}
+
+/** Designs whose shapes this tab has seen in the browser: when they are gone from there, the design was deleted. */
+const seenStoredDesigns = new Set<string>();
 
 async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof import("@/lib/lylProject").exportLylProject>>): Promise<void> {
   const database = await openProjectShapesDb();
@@ -1005,6 +1039,7 @@ async function writeProjectPackage(projectId: string, revision: number, lylPacka
       transaction.abort();
     });
     transaction.oncomplete = () => {
+      seenStoredDesigns.add(projectId);
       database.close();
       resolve();
     };
@@ -1147,11 +1182,13 @@ async function loadProjectShapeRecord(projectId: string): Promise<ProjectShapeRe
 
 /**
  * Cards for the designs whose shapes are still here although the list lost them - a full storage could wipe the
- * list before 1.95.0 (#656). Name, dates and settings come from the stored package; one that cannot be read is
- * left where it is, and so is a second copy of a design that is already back.
+ * list before 1.95.0 (#656), and another tab could write it without them (#3049). Name, dates and settings come from
+ * the stored package; one that cannot be read is left where it is, and so is a second copy of a design that is
+ * already back.
  */
 async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<DashboardProject[]> {
-  const candidates = await orphanedProjectRecords(listed.map((project) => project.id));
+  const deleted = isDesignDeleted();
+  const candidates = (await orphanedProjectRecords(listed.map((project) => project.id))).filter((candidate) => !deleted(candidate.id));
   const recovered: DashboardProject[] = [];
   for (const { id: projectId, record, bytes } of designsToRecover(listed, candidates)) {
     try {
@@ -1220,12 +1257,20 @@ async function orphanedProjectRecords(listedIds: string[]) {
 /** The card pictures read from their own database, so a list read again from localStorage gets them back. */
 const knownDesignThumbnails = new Map<string, string>();
 
-function readStoredProjects() {
+/** Deleted in this tab or another one; `here`: what this tab deleted, also where the browser had no room for the mark. */
+const isDesignDeleted = (here?: ReadonlySet<string>) => (projectId: string) => (
+  Boolean(here?.has(projectId)) || isDesignMarkedDeleted(projectId)
+);
+
+/** The list as it is stored, or the one a storage event brings along. Without the designs that were deleted. */
+function readStoredProjects(listed?: string | null) {
   const legacyShapes: Record<string, { revision: number; shapes: WorkplaneShape[] }> = {};
   if (typeof window === "undefined") return { projects: [] as DashboardProject[], legacyShapes };
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]");
+    const parsed: unknown = JSON.parse((listed === undefined ? window.localStorage.getItem(PROJECTS_STORAGE_KEY) : listed) ?? "[]");
+    const deleted = isDesignDeleted();
     const projects = validStoredProjectEntries<StoredDashboardProject>(parsed)
+      .filter((project) => !deleted(project.id as string))
       .map((project, index) => {
         const id = project.id as string;
         const updatedAt = typeof project.updatedAt === "number" ? project.updatedAt : Date.now();
@@ -1257,6 +1302,8 @@ function readStoredProjects() {
             }
             : undefined,
           folderId: typeof project.folderId === "string" && project.folderId ? project.folderId : null,
+          ...(typeof project.cardAt === "number" ? { cardAt: project.cardAt } : {}),
+          ...(typeof project.sharedAt === "number" ? { sharedAt: project.sharedAt } : {}),
         };
       });
     return { projects, legacyShapes };
@@ -1267,31 +1314,6 @@ function readStoredProjects() {
 
 function readProjects() {
   return readStoredProjects().projects;
-}
-
-function mergeProjectForStorage(project: DashboardProject, storedProject?: DashboardProject) {
-  if (!storedProject) {
-    return project;
-  }
-  const projectRevision = project.revision ?? 0;
-  const storedRevision = storedProject.revision ?? 0;
-  if (storedRevision <= projectRevision) {
-    return project;
-  }
-  return {
-    ...project,
-    revision: storedProject.revision,
-    shapes: storedProject.shapes ?? project.shapes,
-    thumbnailUrl: project.thumbnailUrl ?? storedProject.thumbnailUrl,
-    thumbnailVersion: project.thumbnailVersion ?? storedProject.thumbnailVersion,
-    updatedAt: Math.max(project.updatedAt, storedProject.updatedAt),
-    workspace: storedProject.workspace ?? project.workspace,
-    snapGrid: storedProject.snapGrid ?? project.snapGrid,
-    placementElevation: storedProject.placementElevation ?? project.placementElevation,
-    placementWorkplane: storedProject.placementWorkplane ?? project.placementWorkplane,
-    sketchPlacementWorkplane: storedProject.sketchPlacementWorkplane ?? project.sketchPlacementWorkplane,
-    sharedProject: project.sharedProject ?? storedProject.sharedProject,
-  };
 }
 
 function projectForStorage(project: DashboardProject): DashboardProject {
@@ -1312,19 +1334,25 @@ function projectForStorage(project: DashboardProject): DashboardProject {
     sketchPlacementWorkplane: normalizePlacementWorkplane(project.sketchPlacementWorkplane),
     sharedProject: project.sharedProject,
     ...(project.folderId ? { folderId: project.folderId } : {}),
+    ...(project.cardAt ? { cardAt: project.cardAt } : {}),
+    sharedAt: project.sharedAt ?? 0,
   };
 }
 
-function mergeProjectsForStorage(projects: DashboardProject[]) {
+/** What goes into the list: the designs of this tab, and those another tab has put there meanwhile (#3049). */
+function mergeProjectsForStorage(projects: DashboardProject[], deletedHere: ReadonlySet<string>) {
+  const deleted = isDesignDeleted(deletedHere);
   const storedProjects = readProjects();
   const storedById = new Map(storedProjects.map((project) => [project.id, project]));
-  return projects.map((project) => projectForStorage(mergeProjectForStorage(project, storedById.get(project.id))));
+  const mine = projects.filter((project) => !deleted(project.id)).map((project) => mergedForStorage(project, storedById.get(project.id)));
+  return withDesignsOfOtherTabs(mine, storedProjects.filter((project) => !deletedHere.has(project.id))).map(projectForStorage);
 }
 
-function readDesignFolders(): DesignFolder[] {
+/** The folders as they are stored, or those a storage event brings along. */
+function readDesignFolders(listed?: string | null): DesignFolder[] {
   if (typeof window === "undefined") return [];
   try {
-    return normalizeDesignFolders(JSON.parse(window.localStorage.getItem(DESIGN_FOLDERS_STORAGE_KEY) ?? "[]"));
+    return normalizeDesignFolders(JSON.parse((listed === undefined ? window.localStorage.getItem(DESIGN_FOLDERS_STORAGE_KEY) : listed) ?? "[]"));
   } catch {
     return [];
   }
@@ -1353,6 +1381,12 @@ function newProject(name: string, index: number, shapeCount = 0, folderId: strin
 function projectNameFromFileName(fileName: string) {
   return fileName.replace(/\.[^.]+$/, "").trim() || "Imported design";
 }
+
+/** An editor sends five seconds after the last change, and the save itself takes a while. */
+const OTHER_TAB_SAVE_WAIT_MS = 8000;
+const OTHER_TAB_ASK_AGAIN_MS = 400;
+/** Time for a deletion in another tab to reach the stored shapes. */
+const KEPT_DESIGN_CHECK_MS = 3000;
 
 export default function Home() {
   useLanguage();
@@ -1691,7 +1725,7 @@ export default function Home() {
    * the mark it stayed until the tab was closed, unless it was edited (Antigravity round 40).
    */
   const markEntryStored = (entry: ProjectShapeCacheEntry, saved: ProjectShapesSaveResult | void) => {
-    if (saved && !saved.historyTrimmed && !saved.skipped) storedShapeEntriesRef.current.add(entry);
+    if (saved && !saved.historyTrimmed && !saved.skipped && !saved.overtaken) storedShapeEntriesRef.current.add(entry);
   };
   // Designs whose card counts shapes but whose content the browser no longer holds, already said so this visit (#2411).
   const contentMissingShownRef = useRef(new Set<string>());
@@ -1722,13 +1756,30 @@ export default function Home() {
   const projectShapeSaveQueuesRef = useRef<Record<string, Promise<ProjectShapesSaveResult | void>>>({});
   /** Designs whose stored history was cut for size and that were told so already (#475). */
   const trimmedHistoryToldRef = useRef<Set<string>>(new Set());
-  /** Designs deleted in this tab: a save of one that fails afterwards leaves nothing unsaved behind (ids are never reused). */
+  /** Designs and folders deleted in this tab: a save of one that fails afterwards leaves nothing unsaved behind (ids are never reused). */
   const deletedProjectIdsRef = useRef<Set<string>>(new Set());
+  /** Deleted designs and folders whose mark for the other tabs did not fit; the shorter list makes room for it. */
+  const unmarkedDeletionsRef = useRef<Set<string>>(new Set());
+  const markDeletionsLeft = () => {
+    if (unmarkedDeletionsRef.current.size) unmarkedDeletionsRef.current = new Set(markDesignsDeleted(unmarkedDeletionsRef.current));
+  };
+  /** Before the list without them is written, so that a tab reading that one finds the marks. */
+  const markFoldersDeleted = useCallback((folderIds: Iterable<string>) => {
+    const ids = [...folderIds];
+    ids.forEach((folderId) => deletedProjectIdsRef.current.add(folderId));
+    markDesignsDeleted(ids).forEach((folderId) => unmarkedDeletionsRef.current.add(folderId));
+  }, []);
   /** The upload to the server still running per design, so removing it can wait for its revision. */
   const sharedSavesRef = useRef<Record<string, Promise<SharedProject | undefined>>>({});
   /** The newest list, for work that resumes after waiting on a save. */
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
+  const designFoldersRef = useRef(designFolders);
+  designFoldersRef.current = designFolders;
+  /** The folders as they are now in every tab, for work that has waited meanwhile (#3049). */
+  const foldersNow = useCallback((folders: readonly DesignFolder[] = designFoldersRef.current) => (
+    joinDesignFolders(folders, readDesignFolders(), isDesignDeleted(deletedProjectIdsRef.current))
+  ), []);
   const viewRef = useRef(view);
   viewRef.current = view;
   /**
@@ -1763,7 +1814,8 @@ export default function Home() {
    * goes first. `read` gets the name and revision the file has when it is its turn.
    */
   const readSharedInTurn = async (sharedProject: SharedProject, read: (live: SharedProject, workingId: string | null) => Promise<void>) => {
-    const { live, workingId } = await settledSharedCard(sharedProject, true);
+    let { live, workingId } = await settledSharedCard(sharedProject, true);
+    if (workingId && await settledInOtherTab(workingId)) ({ live, workingId } = await settledSharedCard(sharedProject, true));
     if (!workingId) return read(live, null);
     const reading: { step?: unknown } = {};
     const turn = queueSharedStep(workingId, async () => {
@@ -1779,6 +1831,26 @@ export default function Home() {
     reading.step = sharedSavesRef.current[workingId];
     await turn;
   };
+  /**
+   * The stored copy has something another tab says it is sending: that save is waited for, a while, and the file read after
+   * it holds the change. Whatever comes of it, what is unsent is looked at afterwards as without the wait (`unsentHere`).
+   * True where there was something to wait for.
+   */
+  const settledInOtherTab = async (projectId: string) => {
+    const look = serverDesignParts(projectId);
+    // Nobody can be asked where the browser opens no channel: no wait for an answer that cannot come.
+    if (!look.ofAnotherTab() || !canAskOtherTabs() || serverPartsOf(projectId).busy()) return false;
+    const stored = await loadProjectShapes(projectId).catch(() => null);
+    if (!stored) return false;
+    const state = heldDesignState(projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments));
+    const mine = designPartsOf(state);
+    if (look.restore(stored.revision, mine, state.bodies) && !look.unsent(mine, state.bodies)) return false;
+    let waited = false;
+    for (const until = Date.now() + OTHER_TAB_SAVE_WAIT_MS; Date.now() < until && await openInAnotherTab(projectId); waited = true) {
+      await new Promise((resolve) => window.setTimeout(resolve, OTHER_TAB_ASK_AGAIN_MS));
+    }
+    return waited;
+  };
   // Another tab asks before it sends what one of them has unsent.
   useEffect(() => answerForOpenDesigns((projectId) => serverPartsOf(projectId).busy()), [serverPartsOf]);
   /**
@@ -1790,10 +1862,13 @@ export default function Home() {
    */
   const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean; beside?: boolean } | null> => {
     const open = serverPartsOf(project.id).holds?.();
+    const unsent = open !== undefined && serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
     if (open) {
-      if (serverPartsOf(project.id).unsure()) return { state: open, unsure: true };
-      const unsent = serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
-      if (unsent && !serverPartsOf(project.id).onlyShows()) return { state: open, unsure: false };
+      const unsure = serverPartsOf(project.id).unsure();
+      if (unsure || (unsent && !serverPartsOf(project.id).onlyShows())) {
+        await keepStoredByOtherTab(project, open);
+        return { state: open, unsure };
+      }
       // Nothing of this tab. Another one can have stored something the editor does not show yet, as a drag is held here;
       // the page may have read it already.
       const inPage = projectShapesByIdRef.current[project.id];
@@ -1807,8 +1882,10 @@ export default function Home() {
     }
     // For the copy of another tab a look of its own: the editor here goes on with what it stands on.
     const parts = open ? serverDesignParts(project.id) : serverPartsOf(project.id);
+    const mayBeOnlyHere = isOnlyHere(project.id);
     await settledProjectSaves(projectShapeSaveQueuesRef.current, project.id);
-    if (!parts.recorded()) return null;
+    // Without a record only this page can know, where the storage did not take one.
+    if (!parts.recorded() && !parts.unnoted) return null;
     const cached = projectShapesByIdRef.current[project.id];
     // Not to be read: the server's state heals it, as it always did.
     const stored = await loadProjectShapes(project.id).catch(() => null);
@@ -1817,12 +1894,79 @@ export default function Home() {
       : stored && projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments);
     if (!entry) return null;
     const here = heldDesignState(entry);
+    if (mayBeOnlyHere && cached && cached !== entry) await keepOnlyHere(project, here);
     const mine = designPartsOf(here);
+    if (!parts.recorded()) return parts.unsent(mine, here.bodies) ? { state: here, unsure: entry !== cached && entry.revision !== newestRequestedRevision.get(project.id) } : null;
     const sure = parts.restore(entry.revision, mine, here.bodies);
     if (sure && !parts.unsent(mine, here.bodies)) return null;
+    // Stored once more there, and just what the editor shows here.
+    if (open && unsent && sameDesignState(open, here)) return { state: open, unsure: false };
     // Another tab that will send it: the file's bodies then, and those of here stay beside them all the same.
     return { state: here, beside: Boolean(open), unsure: !sure || Boolean(open) || (parts.ofAnotherTab() && await openInAnotherTab(project.id)) };
   };
+  /** The states of designs as they were read from the browser's storage, nothing changed in them here. */
+  const readShapeEntriesRef = useRef(new WeakSet<ProjectShapeCacheEntry>());
+  /** Server designs whose stored state the list of designs could not tell the other tabs of. */
+  const unlistedProjectsRef = useRef(new Set<string>());
+  /**
+   * The bodies, notes and files of a server design's states as the editor handed them on. Those that follow each other
+   * with the same ones share one, and `stored` says whether the browser's storage has had them.
+   */
+  const handedOnRef = useRef(new WeakMap<ProjectShapeCacheEntry, { bodies: string; parts: ReturnType<typeof designPartsOf>; stored: boolean }>());
+  /** A save is under way that brings the storage something new; not one for a setting or a shorter history. */
+  const storesSomethingNew = (projectId: string) => {
+    if (!(projectId in projectShapeSaveQueuesRef.current)) return false;
+    const cached = projectShapesByIdRef.current[projectId];
+    if (!cached || !editorHistoryLoaded || !(handedOnRef.current.get(cached)?.stored ?? storedShapeEntriesRef.current.has(cached))) return true;
+    const open = serverPartsOf(projectId).holds?.();
+    return open !== undefined && !sameDesignState(open, heldDesignState(cached));
+  };
+  /** The browser's storage did not take the state of here, has not taken it yet, or could not note what another tab has to know of it. */
+  const isOnlyHere = (projectId: string) => unsavedProjectsRef.current.has(projectId) || storesSomethingNew(projectId)
+    || unlistedProjectsRef.current.has(projectId) || serverPartsOf(projectId).unnoted;
+  const sameDesignState = (first: HeldDesignState, second: HeldDesignState) => first.bodies === second.bodies
+    && sameNotes(designPartsOf(first).notes, designPartsOf(second).notes) && sameFiles(first.attachments, second.attachments);
+  /** What was last kept by `keepOnlyHere` of a design, and when that is done. */
+  const keptOnlyHereRef = useRef(new Map<string, { state: HeldDesignState; done: Promise<void> }>());
+  /**
+   * The copy another tab stored (`theirs`) is about to take the place of what this page has of a server design. That one
+   * was made from it as a rule, and nothing is lost. Not where the storage was full (`isOnlyHere`): the other tab could not
+   * know of the change made here, and nothing else has it. It becomes a design of its own first; where that cannot be
+   * stored either, one that is in this page only, and the browser asks before the page is closed.
+   */
+  const keepOnlyHere = (project: DashboardProject, theirs: HeldDesignState): Promise<void> => {
+    const parts = serverPartsOf(project.id);
+    const cached = projectShapesByIdRef.current[project.id];
+    const here = parts.holds?.() ?? (cached && heldDesignState(cached));
+    if (!project.sharedProject || !cached || !here || parts.waiting() || sameDesignState(here, theirs)) return Promise.resolve();
+    if (parts.wasInFile(designPartsOf(here), here.bodies) || (readShapeEntriesRef.current.has(cached) && sameDesignState(here, heldDesignState(cached)))) return Promise.resolve();
+    const before = keptOnlyHereRef.current.get(project.id);
+    // The list changes with the version kept, and what asked for it runs once more.
+    if (before && sameDesignState(before.state, here)) return before.done;
+    const done = keepBeside(project, here);
+    keptOnlyHereRef.current.set(project.id, { state: here, done });
+    return done;
+  };
+  /** The other way round: what is here goes over the stored copy, and that is a newer one of a tab this one has not heard of. */
+  const keepStoredByOtherTab = async (project: DashboardProject, here: HeldDesignState) => {
+    const known = Math.max(projectShapesByIdRef.current[project.id]?.revision ?? 0, newestRequestedRevision.get(project.id) ?? 0);
+    if (((await loadProjectShapeRecord(project.id).catch(() => null))?.revision ?? 0) <= known) return;
+    const stored = await loadProjectShapes(project.id).catch(() => null);
+    if (!stored) return;
+    const theirs = heldDesignState(projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments));
+    const mine = designPartsOf(theirs);
+    const look = serverDesignParts(project.id);
+    if (sameDesignState(theirs, here) || (look.restore(stored.revision, mine, theirs.bodies) && !look.unsent(mine, theirs.bodies))) return;
+    await keepBeside(project, theirs);
+  };
+  const keepBeside = (project: DashboardProject, state: HeldDesignState) => keepOwnVersion(project, state, { whatever: true }).then(
+    (copy) => ownVersionText(project, copy),
+    () => t("notice.projectShapesSaveFailed"),
+  ).then((text) => {
+    // Nothing else is to be written into it.
+    ownVersionsRef.current.delete(project.id);
+    setOpenedMessage({ projectId: project.id, text, wrong: true });
+  });
   /**
    * The state of a server file as this browser takes it over: with what its working copy never got to the server put
    * into it (lib/serverDesignMerge.ts). Bodies changed on both sides: the file's are taken and the version of here becomes
@@ -1841,7 +1985,7 @@ export default function Home() {
     const unsure = Boolean(found?.unsure);
     const mine = here ?? (existing && existing.id === activeProjectIdRef.current ? projectShapesByIdRef.current[existing.id] : undefined);
     const limit = parts && mine ? parts.limitWith(designPartsOf(mine), designPartsOf(theirs)) : null;
-    const joined = parts && here && !limit ? (await import("@/lib/serverDesignMerge")).mergedDesign(parts, here, theirs, { sameFile, unsure }) : null;
+    const joined = parts && here && !limit ? (await loadRepairing(() => import("@/lib/serverDesignMerge"))).mergedDesign(parts, here, theirs, { sameFile, unsure }) : null;
     const sidesThere = designSidesOf(restored);
     const known = parts?.knownSides() ?? null;
     const mineBeside = existing && known ? sidesHere(projectsRef.current.find((project) => project.id === existing.id) ?? existing) : null;
@@ -1851,7 +1995,7 @@ export default function Home() {
     // The state's own step has the workplane of the side it comes from.
     const stateWorkplane = (joined?.bodies === "mine" ? mineBeside : null)?.workplane ?? sidesThere.workplane;
     const placed = placementWorkplaneFingerprint(sides.workplane) !== placementWorkplaneFingerprint(stateWorkplane);
-    const together = placed ? { ...state, ...(await import("@/lib/serverDesignMerge")).withWorkplanePlaced(state, sides.workplane) } : state;
+    const together = placed ? { ...state, ...(await loadRepairing(() => import("@/lib/serverDesignMerge"))).withWorkplanePlaced(state, sides.workplane) } : state;
     // Before anything of here is written over, and after everything else that can fail.
     const [both, there] = [joined && designPartsOf(joined.state), designPartsOf(theirs)];
     const partsLost = found?.beside && both && !(sameNotes(both.notes, there.notes) && sameFiles(both.attachments, there.attachments));
@@ -1988,15 +2132,27 @@ export default function Home() {
     await removeWorkingCopies([copy.id]).catch(() => undefined);
     storeProjectListNow();
   };
+  const listNotStored = () => {
+    for (const { id, sharedProject } of projectsRef.current) if (sharedProject && projectShapesByIdRef.current[id]) unlistedProjectsRef.current.add(id);
+  };
   /** Writes the list of designs now instead of after the next render, for what is written after it. False where it cannot be. */
   const storeProjectListNow = () => {
     const pendingLegacy = legacyShapesPendingRef.current;
-    const serialized = JSON.stringify(projectListForLocalStorage(mergeProjectsForStorage(projectsRef.current)).map((project) => (
+    const storageProjects = mergeProjectsForStorage(projectsRef.current, deletedProjectIdsRef.current);
+    const serialized = JSON.stringify(projectListForLocalStorage(storageProjects).map((project) => (
       pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
     )));
-    if (projectsJsonRef.current === serialized) return true;
-    if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) return false;
+    if (withDesignsOfOtherTabs(projectsRef.current, storageProjects) !== projectsRef.current) {
+      updateProjectsNow((list) => withDesignsOfOtherTabs(list, storageProjects));
+    }
+    if (sameListBesidesTimes(projectsJsonRef.current, serialized)) return true;
+    if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) {
+      listNotStored();
+      return false;
+    }
     projectsJsonRef.current = serialized;
+    unlistedProjectsRef.current.clear();
+    markDeletionsLeft();
     return true;
   };
   const ownVersionText = (source: DashboardProject, copy: DashboardProject) => t("notice.ownVersionKept", { name: source.name, copy: copy.name });
@@ -2008,7 +2164,8 @@ export default function Home() {
    * A change to the list that a queued step after it must read before the next render (Antigravity round 35).
    * `sameDesign`: another revision of a server file has the same design in it, not one that was read or sent.
    */
-  const updateProjectsNow = (update: (list: DashboardProject[]) => DashboardProject[], sameDesign = true) => {
+  const updateProjectsNow = (change: (list: DashboardProject[]) => DashboardProject[], sameDesign = true) => {
+    const update = (list: DashboardProject[]) => stampChangedFiles(list, change(list));
     const files = new Map(projectsRef.current.map((project) => [project.id, project.sharedProject?.revision]));
     projectsRef.current = update(projectsRef.current);
     for (const { id, sharedProject } of projectsRef.current) {
@@ -2106,7 +2263,7 @@ export default function Home() {
   useEffect(() => {
     // Not when the visitor asked the browser to save data: then the editor loads when a design is opened.
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const warm = () => void loadEditorModule().catch(() => undefined);
+    const warm = () => void loadRepairing(loadEditorModule).catch(() => undefined);
     if ("requestIdleCallback" in window) {
       const handle = window.requestIdleCallback(warm, { timeout: 4000 });
       return () => window.cancelIdleCallback(handle);
@@ -2290,6 +2447,7 @@ export default function Home() {
     setThemePreference(storedTheme);
     const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     setResolvedTheme(resolveAppTheme(storedTheme, systemPrefersDark));
+    pruneDeletedDesignMarks();
     const { projects: storedProjects, legacyShapes } = readStoredProjects();
     try {
       projectsJsonRef.current = window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]";
@@ -2324,7 +2482,8 @@ export default function Home() {
       }
       setProjects((current) => {
         const listed = new Set(current.map((project) => project.id));
-        const added = recovered.filter((project) => !listed.has(project.id));
+        const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+        const added = recovered.filter((project) => !listed.has(project.id) && !deleted(project.id));
         return withStoredThumbnails(added.length ? [...current, ...added] : current, knownDesignThumbnails);
       });
     })();
@@ -2441,7 +2600,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!mounted) return;
-    const storageProjects = mergeProjectsForStorage(projects);
+    const storageProjects = mergeProjectsForStorage(projects, deletedProjectIdsRef.current);
     // The card pictures go to their own database; the list in localStorage stays small (#656).
     storageProjects.forEach((project) => {
       if (!isInlineThumbnail(project.thumbnailUrl) || knownDesignThumbnails.get(project.id) === project.thumbnailUrl) return;
@@ -2452,16 +2611,24 @@ export default function Home() {
     const serialized = JSON.stringify(projectListForLocalStorage(storageProjects).map((project) => (
       pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
     )));
-    if (projectsJsonRef.current === serialized) return;
+    if (sameListBesidesTimes(projectsJsonRef.current, serialized)) {
+      // Also when there is nothing to write: another tab's designs are in the list, but not on this page yet.
+      setProjects((current) => withDesignsOfOtherTabs(current, storageProjects.filter((project) => !deletedProjectIdsRef.current.has(project.id))));
+      return;
+    }
     // A list that does not fit leaves the one before it in place (#656). The browser's own text
     // ("QuotaExceededError ... exceeded the quota") helps nobody.
     if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) {
+      listNotStored();
       setDashboardNotice(t("notice.projectListSaveFailed"));
       return;
     }
     projectsJsonRef.current = serialized;
+    unlistedProjectsRef.current.clear();
+    markDeletionsLeft();
     if (projectListsDiffer(storageProjects, projects)) {
-      setProjects(storageProjects);
+      // A change made since comes with a list of its own, which is written right after this one.
+      setProjects((current) => (current === projects ? storageProjects : current));
     }
   }, [mounted, projects]);
 
@@ -2499,10 +2666,54 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    let checkTimer = 0;
+    /** Designs kept although the stored list does not have them. */
+    const kept = new Set<string>();
+    /**
+     * A tab still running an older layerling deletes without a mark. The shapes of its designs were in the browser and
+     * are not any more, which tells them from those that were only left out. One whose shapes were never seen there may
+     * be on its way, or unsaved in another tab, and stays.
+     */
+    const checkKeptDesigns = async () => {
+      const ids = [...kept];
+      kept.clear();
+      const stored = new Set(await storedProjectShapeIds());
+      const gone = projectsRef.current.filter((project) => ids.includes(project.id) && seenStoredDesigns.has(project.id)
+        && !stored.has(project.id) && !projectShapeSaveQueuesRef.current[project.id]
+        && !unsavedProjectsRef.current.has(project.id) && !legacyShapesPendingRef.current[project.id]).map((project) => project.id);
+      stored.forEach((projectId) => seenStoredDesigns.add(projectId));
+      if (!gone.length) return;
+      forgetUnsavedDesigns(gone);
+      updateProjectsNow((list) => list.filter((project) => !gone.includes(project.id)));
+    };
+    /** Shapes of a very old design that another tab has moved out of the list: putting them back would go on forever. */
+    const dropMovedShapes = async (projectIds: string[]) => {
+      const stored = new Set(await storedProjectShapeIds());
+      for (const projectId of projectIds) if (stored.has(projectId)) delete legacyShapesPendingRef.current[projectId];
+    };
+    void checkKeptDesigns().catch(() => undefined);
     const onStorage = (event: StorageEvent) => {
       if (event.key !== PROJECTS_STORAGE_KEY) return;
-      projectsJsonRef.current = event.newValue ?? "[]";
-      const next = withStoredThumbnails(readProjects(), knownDesignThumbnails);
+      try {
+        projectsJsonRef.current = window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]";
+      } catch {
+        projectsJsonRef.current = event.newValue ?? "[]";
+      }
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const { projects: stored, legacyShapes } = readStoredProjects();
+      const moved = stored.filter(({ id }) => legacyShapesPendingRef.current[id] && !legacyShapes[id]).map(({ id }) => id);
+      if (moved.length) void dropMovedShapes(moved).catch(() => undefined);
+      // Written over by this tab before it heard of it, the other tab's list is only in the event (#3049).
+      const listed = joinDesignLists(stored, readStoredProjects(event.newValue).projects, deleted);
+      // The effect that saves the list puts back what the stored one lacks.
+      const joined = (mine: DashboardProject[]) => withStoredThumbnails(joinDesignLists(listed, mine, deleted), knownDesignThumbnails);
+      const next = joined(projectsRef.current);
+      const storedIds = new Set(stored.map((project) => project.id));
+      for (const { id } of next) if (!storedIds.has(id)) kept.add(id);
+      if (kept.size || next.some(({ id }) => !seenStoredDesigns.has(id))) {
+        window.clearTimeout(checkTimer);
+        checkTimer = window.setTimeout(() => void checkKeptDesigns().catch(() => undefined), KEPT_DESIGN_CHECK_MS);
+      }
       // Another tab has written the server file, or tied the design to another one or to none: what it holds beside the bodies is not known here any more.
       for (const id of serverFilesChanged(projectsRef.current, next)) {
         const entry = projectShapesByIdRef.current[id];
@@ -2510,7 +2721,7 @@ export default function Home() {
         const sameFile = before && now && (before.fileName === now.fileName || serverPartsOf(id).recorded());
         serverPartsOf(id).wroteElsewhere(now ? (sameFile ? now.revision : undefined) : null, entry && editorHistoryLoaded ? { at: entry.revision, mine: designPartsOf(entry), bodies: bodiesFingerprint(entry.shapes) } : null);
       }
-      setProjects(next);
+      setProjects(joined);
       if (next.some((project) => !project.thumbnailUrl)) {
         void loadDesignThumbnails().then((thumbnails) => {
           thumbnails.forEach((dataUrl, projectId) => knownDesignThumbnails.set(projectId, dataUrl));
@@ -2519,27 +2730,42 @@ export default function Home() {
       }
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.clearTimeout(checkTimer);
+    };
   }, []);
 
   // The folders are kept beside the list of designs, and another tab sees a change at once.
   useEffect(() => {
     if (!mounted) return;
-    const serialized = JSON.stringify(designFolders);
-    if (designFoldersJsonRef.current === serialized) return;
-    try {
-      window.localStorage.setItem(DESIGN_FOLDERS_STORAGE_KEY, serialized);
-      designFoldersJsonRef.current = serialized;
-    } catch {
-      setDashboardNotice(t("notice.projectListSaveFailed"));
+    // With what another tab has put there meanwhile, as for the designs (#3049).
+    const folders = joinDesignFolders(designFolders, readDesignFolders(), isDesignDeleted(deletedProjectIdsRef.current));
+    const serialized = JSON.stringify(folders);
+    if (!sameListBesidesTimes(designFoldersJsonRef.current, serialized)) {
+      try {
+        window.localStorage.setItem(DESIGN_FOLDERS_STORAGE_KEY, serialized);
+        designFoldersJsonRef.current = serialized;
+        markDeletionsLeft();
+      } catch {
+        setDashboardNotice(t("notice.projectListSaveFailed"));
+      }
     }
+    if (serialized !== JSON.stringify(designFolders)) setDesignFolders((current) => (current === designFolders ? folders : current));
   }, [designFolders, mounted]);
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== DESIGN_FOLDERS_STORAGE_KEY) return;
-      designFoldersJsonRef.current = event.newValue ?? "[]";
-      setDesignFolders(readDesignFolders());
+      try {
+        designFoldersJsonRef.current = window.localStorage.getItem(DESIGN_FOLDERS_STORAGE_KEY) ?? "[]";
+      } catch {
+        designFoldersJsonRef.current = event.newValue ?? "[]";
+      }
+      const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const listed = joinDesignFolders(readDesignFolders(), readDesignFolders(event.newValue), deleted);
+      // The effect above puts back what the stored list lacks.
+      setDesignFolders((mine) => joinDesignFolders(listed, mine, deleted));
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -2575,9 +2801,16 @@ export default function Home() {
     markDesignOpening(window.localStorage, activeProjectId);
     const serverParts = serverPartsOf(activeProjectId);
     const known = activeProject.sharedProject !== undefined && serverParts.recorded();
+    const mayBeOnlyHere = cached !== undefined && activeProject.sharedProject !== undefined && isOnlyHere(activeProjectId);
     void Promise.all([loadProjectShapes(activeProjectId), loadEditorHistory()])
       .then(async ([record]) => {
         const read = record ? projectShapeCacheEntry(Math.max(record.revision, 1), record.shapes ?? [], record.history, record.historyIndex, record.assets, record.attachments) : null;
+        const replaced = () => reconcileLoadedProjectShapeCacheEntry(projectShapesByIdRef.current[activeProjectId], read!, read!.revision) === read;
+        if (!canceled && mayBeOnlyHere && read && !serverParts.waiting() && replaced()) {
+          await keepOnlyHere(activeProject, heldDesignState(read));
+          // Kept, sent before, or the same: nothing of here is unsaved any more.
+          if (!canceled && replaced()) clearUnsavedProject(activeProjectId, read.revision);
+        }
         if (canceled || !known || !read || serverParts.waiting()) return { record, read };
         // Read back after a reload, or stored by another tab: what of it never reached the server file is still known
         // (lib/serverDesignParts.ts). An editor that has newer changes keeps them, and what is known of those.
@@ -2638,6 +2871,8 @@ export default function Home() {
         const loadedEntry = read ?? projectShapeCacheEntry(1, []);
         const entry = loadedEntry.revision === revision ? loadedEntry : { ...loadedEntry, revision };
         storedShapeEntriesRef.current.add(entry);
+        readShapeEntriesRef.current.add(entry);
+        keptOnlyHereRef.current.delete(activeProjectId);
         setProjectShapesById((current) => {
           // IndexedDB reads are asynchronous. A local edit/import can update the live
           // cache while this older read is still in flight; never let that stale read
@@ -2754,22 +2989,37 @@ export default function Home() {
     }
     setDesignFolders((current) => createDesignFolder(current, name, openFolderId, createLocalId("folder"), Date.now()));
   };
+  const changeFolders = (change: (folders: DesignFolder[]) => DesignFolder[]) => {
+    setDesignFolders((current) => stampChangedFolders(current, change(current)));
+  };
   const renameFolder = (folderId: string, name: string) => {
-    setDesignFolders((current) => renameDesignFolder(current, folderId, name));
+    changeFolders((current) => renameDesignFolder(current, folderId, name));
   };
   const deleteFolder = (folderId: string) => {
-    const folder = designFolders.find((entry) => entry.id === folderId);
+    // With what another tab has stored and this one has not heard of yet: a design moved into the folder there goes up
+    // with the others, and into the folder it lies in by now. Read before the mark, which takes it out of every list.
+    const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+    const folders = joinDesignFolders(designFolders, readDesignFolders(), deleted);
+    const folder = folders.find((entry) => entry.id === folderId);
     if (!folder) return;
-    const result = deleteDesignFolder(designFolders, projects, folderId);
-    setDesignFolders(result.folders);
-    setProjects(result.designs);
+    const stored = readProjects();
+    markFoldersDeleted([folderId]);
+    setDesignFolders((current) => {
+      // A folder another tab put in there and this one hears of only now is moved out as well, and says when.
+      const joined = joinDesignFolders(current, folders, (id) => id !== folderId && deleted(id));
+      return stampChangedFolders(joined, deleteDesignFolder(joined, [], folderId).folders);
+    });
+    setProjects((current) => {
+      const known = withStoredThumbnails(joinDesignLists(stored, current, deleted), knownDesignThumbnails);
+      return stampChangedCards(known, deleteDesignFolder(folders, known, folderId).designs);
+    });
     if (openFolderId === folderId) setOpenFolderId(folder.parentId);
     setDashboardNotice(t("notice.folderDeleted", { name: folder.name }));
   };
   const moveDesign = (projectId: string, folderId: string | null) => {
     const project = projects.find((entry) => entry.id === projectId);
     if (!project || folderOfDesign(designFolders, project.folderId) === folderId) return;
-    setProjects((current) => moveDesignsToFolder(current, [projectId], folderId));
+    setProjects((current) => stampChangedCards(current, moveDesignsToFolder(current, [projectId], folderId)));
     const target = folderId ? designFolders.find((folder) => folder.id === folderId) : null;
     setDashboardNotice(target ? t("notice.movedToFolder", { name: project.name, folder: target.name }) : t("notice.movedToRoot", { name: project.name }));
   };
@@ -2779,7 +3029,7 @@ export default function Home() {
     if (!project || !name.trim()) return;
     const folderId = createLocalId("folder");
     setDesignFolders((current) => createDesignFolder(current, name, parentId, folderId, Date.now()));
-    setProjects((current) => moveDesignsToFolder(current, [projectId], folderId));
+    setProjects((current) => stampChangedCards(current, moveDesignsToFolder(current, [projectId], folderId)));
     setDashboardNotice(t("notice.movedToFolder", { name: project.name, folder: name.trim() }));
   };
   // The designs chosen in the list move together (Discussion #2562); one design goes the way of the card's menu.
@@ -2790,7 +3040,7 @@ export default function Home() {
       moveDesign(moving[0].id, folderId);
       return;
     }
-    setProjects((current) => moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId));
+    setProjects((current) => stampChangedCards(current, moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId)));
     const target = folderId ? designFolders.find((folder) => folder.id === folderId) : null;
     setDashboardNotice(target
       ? tPlural(moving.length, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: target.name })
@@ -2805,11 +3055,11 @@ export default function Home() {
     }
     const folderId = createLocalId("folder");
     setDesignFolders((current) => createDesignFolder(current, name, parentId, folderId, Date.now()));
-    setProjects((current) => moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId));
+    setProjects((current) => stampChangedCards(current, moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId)));
     setDashboardNotice(tPlural(moving.length, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: name.trim() }));
   };
   const moveFolder = (folderId: string, targetId: string | null) => {
-    setDesignFolders((current) => moveDesignFolder(current, folderId, targetId));
+    changeFolders((current) => moveDesignFolder(current, folderId, targetId));
   };
 
   const visibleSharedProjects = useMemo(() => {
@@ -2819,8 +3069,13 @@ export default function Home() {
   }, [query, sharedProjects, sortMode]);
 
   const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean; keepQuery?: boolean } = {}) => {
+    // Another design takes the place of the open one (a file dropped into the editor, opened by an AI or from the file
+    // manager), and the editor is taken down with it: what waits there for a pause, a half drawn sketch too, is stored
+    // first. Here and not as the editor goes: it goes as well where its design was deleted or replaced by a backup.
+    const leaving = activeProjectIdRef.current;
+    if (leaving && leaving !== projectId) window.dispatchEvent(new Event(SAVE_NOW_EVENT));
     if (projectId && typeof window !== "undefined" && !options.allowMissingFromStorage) {
-      const storedProjects = readProjects();
+      const storedProjects = joinDesignLists(readProjects(), projectsRef.current, isDesignDeleted(deletedProjectIdsRef.current));
       const storedProject = storedProjects.find((project) => project.id === projectId);
       if (!storedProject) {
         setProjects(storedProjects);
@@ -2923,7 +3178,7 @@ export default function Home() {
       const idle = idleStoredProjectIds(Object.keys(current), {
         active: activeProjectIdRef.current,
         saving: (id) => id in projectShapeSaveQueuesRef.current,
-        unsaved: (id) => unsavedProjectsRef.current.has(id),
+        unsaved: (id) => unsavedProjectsRef.current.has(id) || unlistedProjectsRef.current.has(id),
         stored: (id) => storedShapeEntriesRef.current.has(current[id]),
       });
       if (idle.length === 0) return current;
@@ -2940,6 +3195,11 @@ export default function Home() {
     lylProjectModuleLoaded?.forgetProjectPackingCaches();
   }, [activeProjectId, releaseIdleProjectShapes]);
 
+  /** With no design open and none being saved, what packing kept ready for the next save has nobody to serve. */
+  const forgetIdlePackingCaches = useCallback(() => {
+    if (activeProjectIdRef.current === null && Object.keys(projectShapeSaveQueuesRef.current).length === 0) lylProjectModuleLoaded?.forgetProjectPackingCaches();
+  }, []);
+
   const updateProjectShapes = useCallback((snapshot: {
     projectId: string;
     shapes: WorkplaneShape[];
@@ -2955,6 +3215,8 @@ export default function Home() {
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
   }) => {
+    // Deleted meanwhile, here or in another tab: what its editor still hands on would bring its shapes back.
+    if (isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId)) return;
     // Newer than every revision the design has, or the cache and the storage below would throw this edit away (#1652).
     const revision = nextProjectRevision(
       Date.now(),
@@ -2966,7 +3228,19 @@ export default function Home() {
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(snapshot.projectId, revision);
     const entry = projectShapeCacheEntryFromEditor(revision, snapshot.shapes, snapshot.history, snapshot.historyIndex, snapshot.assets, snapshot.attachments);
-    if (editorHistoryLoaded) serverPartsOf(snapshot.projectId).handedOn(revision, bodiesFingerprint(snapshot.shapes), designPartsOf(entry));
+    const isServerDesign = () => projectsRef.current.some((project) => project.id === snapshot.projectId && project.sharedProject);
+    if (editorHistoryLoaded) {
+      const bodies = bodiesFingerprint(snapshot.shapes);
+      const parts = designPartsOf(entry);
+      serverPartsOf(snapshot.projectId).handedOn(revision, bodies, parts);
+      if (isServerDesign()) {
+        const last = projectShapesByIdRef.current[snapshot.projectId];
+        const before = last && (handedOnRef.current.get(last)
+          ?? { bodies: bodiesFingerprint(last.shapes), parts: designPartsOf(last), stored: storedShapeEntriesRef.current.has(last) });
+        const same = before && before.bodies === bodies && sameNotes(before.parts.notes, parts.notes) && sameFiles(before.parts.attachments, parts.attachments);
+        handedOnRef.current.set(entry, same ? before : { bodies, parts, stored: false });
+      }
+    }
     setProjectShapesById((current) => {
       const existing = current[snapshot.projectId];
       if (existing && existing.revision > revision) {
@@ -2991,11 +3265,23 @@ export default function Home() {
     const queuedSave = previousSave.catch(() => undefined).then(() => saveProjectShapesWhenIdle(snapshot.projectId, entry, saveContext));
     projectShapeSaveQueuesRef.current[snapshot.projectId] = queuedSave;
 
+    /** The page has a newer state by now, another tab's too: this one is no longer what is here (`keepOnlyHere`). */
+    const tookNewer = () => (projectShapesByIdRef.current[snapshot.projectId]?.revision ?? 0) > revision;
     void queuedSave
       .then((result) => {
         // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
         if (result?.skipped) return;
+        if (result?.overtaken && isServerDesign()) {
+          // Not stored after all. Where the newer one was not taken over yet, this page alone has it.
+          if (!tookNewer()) unsavedProjectsRef.current.set(snapshot.projectId, revision);
+          return;
+        }
         serverPartsOf(snapshot.projectId).stored(revision);
+        // A save that finds a newer state of another tab writes nothing and does not say so: looked at once more.
+        const handedOn = handedOnRef.current.get(entry);
+        if (handedOn && !handedOn.stored) {
+          void newerProjectShapesStored(snapshot.projectId, revision).then((newer) => { if (!newer) handedOn.stored = true; }).catch(() => undefined);
+        }
         setProjectSaveFailure(null);
         // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
@@ -3017,7 +3303,7 @@ export default function Home() {
       })
       .catch((error) => {
         // A design deleted meanwhile has nothing left to save.
-        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave && !deletedProjectIdsRef.current.has(snapshot.projectId)) {
+        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave && !deletedProjectIdsRef.current.has(snapshot.projectId) && !(isServerDesign() && tookNewer())) {
           // The dashboard is not on screen while someone works; the editor has to say it too.
           // With the reason when it is one a person can act on: too big for the project file, or no room left (#475).
           // An error of such a kind may come without any text (#1639); the reason is then the kind's own sentence.
@@ -3067,11 +3353,9 @@ export default function Home() {
           delete projectShapeSaveQueuesRef.current[snapshot.projectId];
         }
         releaseIdleProjectShapesRef.current();
-        if (activeProjectIdRef.current === null && Object.keys(projectShapeSaveQueuesRef.current).length === 0) {
-          lylProjectModuleLoaded?.forgetProjectPackingCaches();
-        }
+        forgetIdlePackingCaches();
       });
-  }, [clearUnsavedProject, diagnoseSaveFailure]);
+  }, [clearUnsavedProject, diagnoseSaveFailure, forgetIdlePackingCaches]);
 
   const updateProjectShapesRef = useRef(updateProjectShapes);
   updateProjectShapesRef.current = updateProjectShapes;
@@ -3139,14 +3423,15 @@ export default function Home() {
       });
       if (!changed) return current;
       try {
-        const storageProjects = mergeProjectsForStorage(next);
+        const storageProjects = mergeProjectsForStorage(next, deletedProjectIdsRef.current);
         const pendingLegacy = legacyShapesPendingRef.current;
     const serialized = JSON.stringify(projectListForLocalStorage(storageProjects).map((project) => (
       pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
     )));
         window.localStorage.setItem(PROJECTS_STORAGE_KEY, serialized);
         projectsJsonRef.current = serialized;
-        return next;
+        markDeletionsLeft();
+        return withDesignsOfOtherTabs(next, storageProjects);
       } catch {
         return next;
       }
@@ -3406,6 +3691,8 @@ export default function Home() {
    */
   const forgetUnsavedDesigns = useCallback((projectIds: Iterable<string>) => {
     const ids = new Set(projectIds);
+    // Before the list without them: a tab that reads that one finds the mark.
+    markDesignsDeleted(ids).forEach((projectId) => unmarkedDeletionsRef.current.add(projectId));
     ids.forEach((projectId) => {
       // Also for a save still on its way: failing after this, it does not mark the design unsaved again.
       deletedProjectIdsRef.current.add(projectId);
@@ -3992,7 +4279,9 @@ export default function Home() {
       if (path) query.set("path", path);
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, { method: "POST" }).catch(() => null);
       if (!response || (!response.ok && response.status !== 409)) return path;
-      path = path ? `${path}/${name}` : name;
+      // The server names the folder it made or has: "Box" may be there as "box". An older one names only what it made.
+      const answer = await response.json().catch(() => null) as { path?: unknown } | null;
+      path = typeof answer?.path === "string" && answer.path ? answer.path : path ? `${path}/${name}` : name;
     }
     return path;
   }, []);
@@ -4009,9 +4298,9 @@ export default function Home() {
     try {
       const target = writableStorePath(sharedPathRef.current);
       const saved = await putProjectOnServer(project, target);
-      setProjects((current) => current.map((candidate) => candidate.id === projectId
+      setProjects((current) => stampChangedFiles(current, current.map((candidate) => candidate.id === projectId
         ? { ...candidate, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? target } }
-        : candidate));
+        : candidate)));
       updateDesignFavorites((current) => migrateBrowserFavoriteToServer(current, projectId, toServerFavorite({ ...saved, path: saved.path ?? target })));
       await refreshSharedProjects();
       setDashboardNotice(t("notice.savedToServer", { name: saved.name }));
@@ -4063,9 +4352,9 @@ export default function Home() {
       try {
         const path = await serverFolder(folderPathFrom(folders, folderOfDesign(folders, project.folderId), rootFolderId));
         const saved = await putProjectOnServer(project, path);
-        setProjects((current) => current.map((candidate) => candidate.id === project.id
+        setProjects((current) => stampChangedFiles(current, current.map((candidate) => candidate.id === project.id
           ? { ...candidate, folderId: null, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? path } }
-          : candidate));
+          : candidate)));
         updateDesignFavorites((current) => migrateBrowserFavoriteToServer(current, project.id, toServerFavorite({ ...saved, path: saved.path ?? path })));
         moved.add(project.id);
         done += 1;
@@ -4074,9 +4363,13 @@ export default function Home() {
         if (!firstFailure) firstFailure = error instanceof Error ? localizedError(error.message) : t("notice.saveSharedFailed");
       }
     }
-    const staying = projects.filter((project) => !project.sharedProject && !moved.has(project.id));
-    const emptied = foldersEmptiedByMove(folders, staying, scope);
+    // As they are after the uploads: here or in another tab, a design or a folder may have come into one of them (#3049).
+    const nowFolders = foldersNow();
+    const staying = joinDesignLists(readProjects(), projectsRef.current, isDesignDeleted(deletedProjectIdsRef.current))
+      .filter((project) => !project.sharedProject && !moved.has(project.id));
+    const emptied = foldersEmptiedByMove(nowFolders, staying, scope);
     if (emptied.size > 0) {
+      markFoldersDeleted(emptied);
       setDesignFolders((current) => current.filter((folder) => !emptied.has(folder.id)));
       // The folder that was open goes too: the nearest one on its way that stays, as when a folder is deleted.
       setOpenFolderId((current) => {
@@ -4334,6 +4627,9 @@ export default function Home() {
       const thumbnail = await projectThumbnailPngBytes(designs[index].thumbnailUrl).catch(() => null);
       if (thumbnail) writer.add(backupThumbnailPath(names[index]), thumbnail);
     }
+    // Designs packed anew, for another name or from an old record, left up to some 150 MB of that. Also with a design open,
+    // which stays so behind the start page: its next save packs it whole once. And with one being saved: it only looks up there.
+    lylProjectModuleLoaded?.forgetProjectPackingCaches();
     shapeEntries.forEach((entry) => writer.add(entry.name, entry.bytes));
     // A backup of everything takes this browser's settings along (Discussion #1678); a restore asks whether to take
     // them over. Settings that cannot be read do not cost the backup.
@@ -4757,7 +5053,10 @@ export default function Home() {
       }
       if (refilled) {
         refilledProjects.push(project);
-        setProjects((current) => current.map((existing) => existing.id === project.id ? project : existing));
+        // Its name, its folder and the file it saves into are as they are by now, another tab may have changed them.
+        setProjects((current) => current.map((existing) => (existing.id === project.id
+          ? { ...project, name: existing.name, folderId: existing.folderId, cardAt: existing.cardAt, sharedProject: existing.sharedProject, sharedAt: existing.sharedAt }
+          : existing)));
       } else {
         restoredProjects.push(project);
         if (project.folderId) usedFolders.add(project.folderId);
@@ -4768,9 +5067,38 @@ export default function Home() {
           ...current.filter((existing) => !mine.has(existing.id)),
         ]);
         const folders = keptFolders();
-        if (folders.length !== designFolders.length) setDesignFolders(folders);
+        if (folders.some((folder) => !designFolders.some((existing) => existing.id === folder.id))) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
       }
       if (thumbnail) await updateProjectSnapshot({ projectId: project.id, image: pngDataUrl(thumbnail), shapes }).catch(() => undefined);
+    };
+    // Of the designs that cannot be read, why the first one saved by a newer layerling cannot: there is a way out of that.
+    let newerNote = "";
+    const noteNewer = (error: unknown) => {
+      if (!newerNote && error instanceof Error && /newer than this layerling|requires a newer layerling/.test(error.message)) newerNote = ` ${localizedError(error.message)}`;
+    };
+    /** The designs that were here when the restore began, as they are by now: renamed, moved or deleted meanwhile, in another tab too. */
+    const cardsNow = () => {
+      const [live, deleted] = [new Map(projectsRef.current.map((project) => [project.id, project])), isDesignDeleted(deletedProjectIdsRef.current)];
+      return projects.flatMap((project) => (deleted(project.id) ? [] : live.get(project.id) ?? []));
+    };
+    /**
+     * The editor stays mounted behind the start page: it must not keep the version that is replaced and save it back. What
+     * it still holds back is stored first, so that the version kept is the last one. The design can also be open in it by now.
+     */
+    const takeOutOfEditor = (projectId: string) => {
+      if (activeProjectIdRef.current !== projectId) return;
+      window.dispatchEvent(new Event(SAVE_NOW_EVENT));
+      setActiveProjectId(null);
+      if (viewRef.current !== "editor") return;
+      setView("dashboard");
+      window.history.replaceState(null, "", "/");
+    };
+    /** Deleted while its version from the backup was being stored: it stays deleted, and nothing of it is left. */
+    const deletedMeanwhile = async (projectId: string) => {
+      if (!isDesignDeleted(deletedProjectIdsRef.current)(projectId)) return false;
+      await deleteProjectShapes(projectId).catch(() => undefined);
+      removeDesignStorage([projectId]);
+      return true;
     };
     // Retry a transient QuotaExceededError once in a batch restore; once a retry still fails, stop waiting 350 ms on
     // every further design that hits full or refused storage.
@@ -4786,22 +5114,24 @@ export default function Home() {
       try {
         const design = readBackupDesign(bytes, entries[index]);
         const { importLylProject } = await loadLylProject();
-        const restored = await importLylProject(design.bytes);
+        const restored = await importLylProject(design.bytes, { inPassing: true });
         // A restore keeps the creation time of a design, so the same name and creation time means it is already here (#407).
         const restoredName = restored.projectName || projectNameFromFileName(entries[index].name);
         // Here only as working copies of server files that are gone from the server (deleted from another computer):
         // nothing of it is kept anywhere, so the backup brings it back (Antigravity round 35).
-        const namesakes = projects.filter((project) => project.createdAt === restored.createdAt && project.name === restoredName);
+        const cards = cardsNow();
+        const namesakes = cards.filter((project) => project.createdAt === restored.createdAt && project.name === restoredName);
         const goneFromServer = namesakes.length > 0 && namesakes.every((project) => project.sharedProject)
           && !(await serverStillHasAny(namesakes));
-        if (!goneFromServer && backupDesignAlreadyThere(projects, { name: restoredName, createdAt: restored.createdAt })) {
+        if (!goneFromServer && backupDesignAlreadyThere(cards, { name: restoredName, createdAt: restored.createdAt })) {
           // A card of this browser whose content is gone (a crash can leave the list with names and counts but empty
           // designs, forum RalphD05) is filled from the backup in place instead of blocking it.
-          const emptyCard = projects.find((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
+          const emptyCard = cards.find((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           const storedHere = emptyCard && restored.shapes.length > 0
-            ? await loadProjectShapes(emptyCard.id).then((record) => record ? { shapes: record.shapes } : null, () => "unreadable" as const)
+            ? await loadProjectShapes(emptyCard.id, { inPassing: true }).then((record) => record ? { shapes: record.shapes } : null, () => "unreadable" as const)
             : undefined;
           if (emptyCard && storedHere !== undefined && backupRefillsDesign(storedHere, restored.shapes.length)) {
+            takeOutOfEditor(emptyCard.id);
             const now = await claimStoredWriteRevision(emptyCard.id, Date.now() + index);
             const refilled: DashboardProject = {
               ...emptyCard,
@@ -4822,7 +5152,10 @@ export default function Home() {
             writeReplacedSidecars(refilled.id, restored);
             serverPartsOf(refilled.id).replaced();
             await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled), restoreSaveOptions());
-            if (activeProjectId === refilled.id) setActiveProjectId(null);
+            if (await deletedMeanwhile(refilled.id)) {
+              notKept += 1;
+              continue;
+            }
             setProjectShapesById((current) => {
               const next = { ...current };
               delete next[refilled.id];
@@ -4833,19 +5166,19 @@ export default function Home() {
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
-          const mine = projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
+          const mine = cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           if (!mine.length) {
             onServer += 1;
             continue;
           }
           // A copy added by an earlier restore counts too: the same backup again then asks nothing.
           const copyName = t("backupDiffers.copyName", { name: restoredName });
-          const versions = [...mine, ...projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
+          const versions = [...mine, ...cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
           await loadEditorHistory();
           const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
           let difference: ReturnType<typeof backupDifference> = "same";
           for (const [position, version] of versions.entries()) {
-            const stored = await loadProjectShapes(version.id).catch(() => null);
+            const stored = await loadProjectShapes(version.id, { inPassing: true }).catch(() => null);
             // One that cannot be read is left as it is.
             const found = stored ? backupDifference({ content: designContentFingerprint(stored), revision: version.revision ?? version.updatedAt }, fromBackup) : "same";
             if (found === "same") {
@@ -4863,7 +5196,7 @@ export default function Home() {
           continue;
         }
         const now = Date.now() + index;
-        const placed = toServer ? { folders: restoredFolders, folderId: null } : ensureFolderPath(restoredFolders, entries[index].folder, () => createLocalId("folder"), now);
+        const placed = toServer ? { folders: restoredFolders, folderId: null } : ensureFolderPath(foldersNow(restoredFolders), entries[index].folder, () => createLocalId("folder"), now);
         restoredFolders = placed.folders;
         const local: DashboardProject = {
           ...newProject(restored.projectName || projectNameFromFileName(entries[index].name), projects.length + index, restored.shapes.length, placed.folderId),
@@ -4907,17 +5240,26 @@ export default function Home() {
           return;
         }
         failed += 1;
+        noteNewer(error);
       }
     }
     if (differing.length) {
       const choice = await new Promise<BackupDiffersChoice>((resolve) => setBackupDiffersAsk({ names: differing.map((one) => one.name), resolve }));
       if (choice === "skip") alreadyThere += differing.length;
-      for (const { index, card, name } of choice === "skip" ? [] : differing) {
+      for (const { index, card: asked, name } of choice === "skip" ? [] : differing) {
         try {
+          // As it is after the question, which can stand open for long. One deleted meanwhile is not brought back.
+          const found = cardsNow().find((project) => project.id === asked.id);
+          if (!found && choice === "replace") {
+            notKept += 1;
+            continue;
+          }
+          const card = found ?? asked;
           const design = readBackupDesign(bytes, entries[index]);
           const { importLylProject } = await loadLylProject();
-          const restored = await importLylProject(design.bytes);
+          const restored = await importLylProject(design.bytes, { inPassing: true });
           if (choice === "replace") {
+            takeOutOfEditor(card.id);
             await settledProjectSaves(projectShapeSaveQueuesRef.current, card.id);
             if (!(await keepBeforeReplacing(card))) {
               notKept += 1;
@@ -4950,13 +5292,15 @@ export default function Home() {
           writeReplacedSidecars(taken.id, restored);
           serverPartsOf(taken.id).replaced();
           await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken), restoreSaveOptions());
+          if (choice === "replace" && await deletedMeanwhile(taken.id)) {
+            notKept += 1;
+            continue;
+          }
           if (choice === "replace" && restored.shapes.length === 0) {
             knownDesignThumbnails.delete(taken.id);
             void deleteDesignThumbnail(taken.id);
           }
           if (choice === "replace") {
-            // The editor stays mounted behind the start page: it must not keep the old version and save it back.
-            if (activeProjectId === taken.id) setActiveProjectId(null);
             setProjectShapesById((current) => {
               const next = { ...current };
               delete next[taken.id];
@@ -4976,6 +5320,7 @@ export default function Home() {
             return;
           }
           failed += 1;
+          noteNewer(error);
         }
       }
     }
@@ -4984,13 +5329,13 @@ export default function Home() {
         await storeFolderPath(serverBase, path);
         continue;
       }
-      const placed = ensureFolderPath(restoredFolders, path, () => createLocalId("folder"), Date.now());
+      const placed = ensureFolderPath(foldersNow(restoredFolders), path, () => createLocalId("folder"), Date.now());
       restoredFolders = placed.folders;
       if (placed.folderId) usedFolders.add(placed.folderId);
     }
     if (toServer) void refreshSharedProjects();
     const folders = keptFolders();
-    if (folders.length !== designFolders.length) setDesignFolders(folders);
+    if (folders.some((folder) => !designFolders.some((existing) => existing.id === folder.id))) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
     const onServerNote = onServer > 0 ? ` ${t("notice.backupOnServerToo", { count: onServer })}` : "";
     const restoredCount = restoredProjects.length + refilledProjects.length;
     const versionsNote = [
@@ -5015,12 +5360,13 @@ export default function Home() {
     const emptyNote = emptyInBackup.length
       ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
       : "";
-    const restoredWithVersions = withVersions(restoredText);
+    const restoredWithVersions = withVersions(restoredText + (newerNote && !/[.!?。]$/.test(restoredText) ? "." : "") + newerNote);
     setDashboardNotice(restoredWithVersions + ((emptyNote || shapesNote || serverProblem) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
     } finally {
+      lylProjectModuleLoaded?.forgetPassingFonts();
       restoreBusyRef.current = false;
     }
-  }, [activeProjectId, claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
   const { ask: askHeightColours, dialog: heightColoursDialog } = useHeightColoursQuestion();
@@ -5060,7 +5406,7 @@ export default function Home() {
       }
       let modelImport: typeof import("@/lib/modelImport");
       try {
-        modelImport = await import("@/lib/modelImport");
+        modelImport = await loadRepairing(() => import("@/lib/modelImport"));
       } catch {
         // The import code did not load (offline, a newer release on the server): a word instead of nothing at all.
         setDashboardNotice(t("notice.importProjectFailed"));
@@ -5072,7 +5418,7 @@ export default function Home() {
         askHeightColours,
         // A DXF becomes sketch bodies of its outlines and loose holes (#774); the kernel that builds it loads only then.
         sketchFromProfile: async (profile, height) => {
-          const [{ cadShapeFromSketchProfile }, { canonicalizeShape }] = await Promise.all([import("@/lib/editorSketchCad"), import("@/lib/workplaneShapes")]);
+          const [{ cadShapeFromSketchProfile }, { canonicalizeShape }] = await Promise.all([loadRepairing(() => import("@/lib/editorSketchCad")), loadRepairing(() => import("@/lib/workplaneShapes"))]);
           return canonicalizeShape(await cadShapeFromSketchProfile(profile, height));
         },
       });
@@ -5200,7 +5546,6 @@ export default function Home() {
   const deleteProjects = (projectIds: string[]) => {
     const ids = new Set(projectIds);
     const deleted = projects.filter((project) => ids.has(project.id));
-    const remainingIds = projects.filter((project) => !ids.has(project.id)).map((project) => project.id);
     setProjects((current) => current.filter((project) => !ids.has(project.id)));
     setProjectShapesById((current) => {
       const next = { ...current };
@@ -5230,7 +5575,10 @@ export default function Home() {
           setDashboardNotice(t("notice.projectShapesDeleteFailed"));
         });
     });
-    void Promise.all(removals).then(() => deleteHiddenCopies(deleted, remainingIds)).catch(() => undefined);
+    // Listed in another tab counts too: this one may not have heard of it (#3049).
+    void Promise.all(removals)
+      .then(() => deleteHiddenCopies(deleted, [...projectsRef.current, ...readProjects()].map((project) => project.id)))
+      .catch(() => undefined);
     // What the browser kept beside the designs (views, named selections, measurements) goes with them.
     removeDesignStorage(deleted.map((project) => project.id));
     updateDesignFavorites((current) => removeBrowserFavorites(current, deleted.map((project) => project.id)));
@@ -5433,9 +5781,10 @@ export default function Home() {
     const existing = projectsRef.current.find((project) => project.id === projectId);
     if (!existing || existing.name === nextName) return;
     // At once into the list a queued save reads (Antigravity round 35).
-    updateProjectsNow((current) =>
+    updateProjectsNow((current) => stampChangedCards(
+      current,
       current.map((project) => (project.id === projectId && project.name !== nextName ? { ...project, name: nextName, updatedAt: Date.now() } : project)),
-    );
+    ));
     if (projectsRef.current.find((project) => project.id === projectId)?.sharedProject) void renameSharedProjectFile(projectId, nextName);
   };
 

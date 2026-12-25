@@ -3,7 +3,7 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import * as THREE from "three";
 import { boundsForShapesOfVertices, forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { manifoldRevision } from "@/lib/manifoldHandle";
+import { madeToKeep, manifoldRevision, measuresStandIns } from "@/lib/manifoldHandle";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
@@ -149,7 +149,7 @@ function measuredMeshExtent(shape: WorkplaneShape, originX = 0, originZ = 0): Me
   };
   try {
     if (!forEachImportedMeshWorldPoint(shape, visit)) {
-      const { vertices } = meshForShape(shape);
+      const { vertices } = madeToKeep(() => meshForShape(shape));
       for (const [x, y, z] of vertices) visit(x, y, z);
     }
   } catch {
@@ -203,7 +203,8 @@ function placedImportBox(shape: WorkplaneShape, originX = 0, originZ = 0): MeshE
 /** measuredMeshExtent, kept per body; on a square plate an import's box comes from the kept box of its turn. */
 function meshExtentOf(shape: WorkplaneShape, round: boolean, originX = 0, originZ = 0): MeshExtent | null {
   const cached = measuredExtents.get(shape);
-  const revision = manifoldRevision();
+  // A stand-in measured for the view (measuredForView) is none for what is placed.
+  const revision = measuresStandIns() ? -1 - manifoldRevision() : manifoldRevision();
   if (cached && cached.ox === originX && cached.oz === originZ && cached.revision === revision) return cached.extent;
   if (!round) {
     const box = placedImportBox(shape, originX, originZ);

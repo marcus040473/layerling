@@ -165,7 +165,7 @@ Karta {{ui:iconTag.title}} obsahuje:
 
 SVG musí obsahovat uzavřené obrysy. Pouhé otevřené čáry nelze převést na štítek. Náčrt s výplní typu čára ji zachová a symbol tvoří plocha rozšířené čáry.
 
-**Obrázek PNG nebo JPG** se převede na obrys, který se zobrazí v náhledu. V {{ui:iconTag.part}} vyberte, zda se symbolem stane {{ui:iconTag.part.dark}}, nebo {{ui:iconTag.part.light}}; výchozí je část, která netvoří pozadí. Průhledné pixely do symbolu nikdy nepatří. Stejně se zpracuje SVG obsahující pouze jeden rastrový obrázek, jaké vznikne například při uložení vložené bitmapy v Inkscapu. Obrys sleduje pixely, takže malý obrázek vytvoří hrubé okraje. Nejlépe fungují obrázky o velikosti alespoň několika set pixelů. Při {{ui:iconTag.replace}} se použije část mimo pozadí.
+**Obrázek PNG nebo JPG** se převede na obrys, který se zobrazí v náhledu. V {{ui:iconTag.part}} vyberte, zda se symbolem stane {{ui:iconTag.part.dark}}, nebo {{ui:iconTag.part.light}}; výchozí je část, která netvoří pozadí. U průhledného pozadí je k dispozici třetí možnost, {{ui:iconTag.part.whole}}: vše, co není průhledné, bez ohledu na barvu, jako jeden plný tvar bez vnitřních čar. Pokud obrázek nemá nic průhledného, je tato možnost zašedlá. Průhledné pixely do symbolu nikdy nepatří. Stejně se zpracuje SVG obsahující pouze jeden rastrový obrázek, jaké vznikne například při uložení vložené bitmapy v Inkscapu. Obrys sleduje pixely, takže malý obrázek vytvoří hrubé okraje. Nejlépe fungují obrázky o velikosti alespoň několika set pixelů. Při {{ui:iconTag.replace}} se s obrázkem otevře stejné okno, takže část vyberete i tam; nakreslené SVG se na štítek použije hned.
 
 ## QR kódy
 
@@ -229,6 +229,8 @@ Má nápis vést po vlně nebo po obrysu dílu místo po kružnici? Zapněte {{u
 ## Braillovo písmo
 
 {{ui:shape.braille}} převede text na vypouklé body anglického Braillova písma podle normy ISO 17049. V poli {{ui:braille.grade}} vyberte {{ui:braille.grade1}} (výchozí, písmeno po písmenu) nebo {{ui:braille.grade2}} (anglický zkratkopis UEB, načítá se podle potřeby). Zadejte jeden nebo více řádků do {{ui:braille.text}}: znaky velkých písmen, číslic, písmen po číslicích i interpunkce se doplní automaticky. Ve všech volbách můžete také přímo vložit šestibodové znaky Unicode Braille (`U+2800`–`U+283F`, kde `U+2800` je prázdná buňka), samostatně nebo smíchané s běžným textem. Osmibodové vzory (`U+2840`–`U+28FF`) a další nepodporované znaky se vynechají a vypíšou pod polem. Text, který už je v Braillově písmu v podobě ASCII (BRF), jak ho zapisuje převodní program nebo braillský font, zadejte s volbou {{ui:braille.gradeAscii}}: z každého znaku je jedna buňka a nic se nepřekládá.
+
+![Destička s Braillovým písmem: text jako body na podkladové destičce, v nastavení text, stupeň a podkladová destička.](shot:braille)
 
 Výchozí hodnoty odpovídají normě ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} a 10,0 mm {{ui:braille.lineSpacing}}. Hodnota mimo rozsah ISO 17049 zobrazí nenápadné upozornění bez blokování a {{ui:braille.resetIso}} vrátí všech pět hodnot na normu.
 

@@ -260,6 +260,12 @@ layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 �
 
 자세히 보기: [layerling이 느리게 느껴질 때](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling의 일부를 불러올 수 없다는 메시지가 뜹니다. 어떻게 해야 하나요?
+
+프로그램 파일이 도착하지 않았거나 컴퓨터에 있는 사본이 손상된 것입니다. 저장된 디자인에는 영향이 없습니다. 인터넷에 연결된 상태에서 시작 페이지로 돌아가 디자인을 다시 여세요. 그러면 layerling이 손상된 파일을 서버에서 스스로 다시 가져옵니다. 메시지가 계속 나타나면 layerling을 완전히 닫고 몇 분 뒤에 다시 시작하세요. 이 때문에 브라우저 데이터를 지우지는 마세요. 디자인도 함께 삭제됩니다.
+
+자세히 보기: [업데이트](chapter:offline-and-install#updates)
+
 ### 3D 보기가 비어 있거나 시작할 수 없다는 메시지가 뜹니다. 어떻게 해야 하나요?
 
 브라우저가 3D 보기를 그리는 데 필요한 WebGL을 시작하지 못한 것입니다. 원인은 디자인이 아니라 브라우저나 그래픽 드라이버에 있으며, 저장된 디자인은 삭제되지 않습니다. 3D 콘텐츠가 열린 다른 탭을 닫고 브라우저를 다시 시작하거나, 하드웨어 가속을 켜거나, 개인정보 보호 설정이나 확장 프로그램이 WebGL을 차단하고 있다면 허용하고, 브라우저와 그래픽 드라이버를 최신 버전으로 업데이트하세요. 다른 브라우저에서 열어 보는 것도 빠른 확인 방법입니다.
@@ -297,6 +303,12 @@ SVG는 높이 4 mm의 스케치 바디로 불러와지며 스케치 모드에서
 벽이 있고 안쪽이 빈 채로 내보낸 모델은 바깥 셸과 안쪽 셸, 두 개의 표면으로 이루어져 있습니다. 둘은 한 몸이므로 {{ui:inspector.separateParts}} 기능으로는 나뉘지 않습니다. 상자나 구 같은 단순한 도형을 모델 안에 넣어, 벽 밖으로 튀어나오지 않으면서 빈 안쪽을 모두 덮게 하세요. 둘을 함께 선택하고 {{ui:editor.tool.group}} 버튼을 클릭하면 모델이 꽉 찬 바디가 됩니다.
 
 자세히 보기: [그룹화](chapter:solids-and-holes#grouping)
+
+### 메시를 매끄럽게 하거나 점을 하나씩 옮길 수 있나요?
+
+아니요. layerling은 정밀한 바디를 위한 프로그램이라서 표면을 매끄럽게 하거나 조각하는 도구, 점을 하나씩 끄는 도구가 없습니다. 스캔이나 피규어는 가져오기 전에 MeshLab이나 Blender에서 매끄럽게 다듬으세요. 부품의 한 부분은 여기서도 고칠 수 있습니다. ‘{{ui:editor.tool.deleteFace}}’는 정밀한 면이 있는 바디에서 튀어나온 부분이나 둥근 부분을 없애고, ‘{{ui:faceTool.title}}’은 평평한 면을 밖으로 밀어내거나 안으로 파냅니다. 단차의 양쪽에 작은 상자를 하나씩 놓고 ‘{{ui:editor.tool.hull}}’을 쓰면 단차가 메워집니다. 튀어나온 부분은 ‘{{ui:inspector.hole}}’으로 설정한 도형으로 잘라 냅니다.
+
+자세히 보기: [면 삭제](chapter:edges-and-hollowing#deleting-faces), [면 밀어내기 및 파내기](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ## 모깎기와 모따기
 
@@ -498,11 +510,29 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 
 자세히 보기: [여러 색상으로 칠하기](chapter:shapes#painting-in-several-colours)
 
+### TPU와 PETG 같은 두 재료를 서로 잘 붙어 있게 출력하려면 어떻게 하나요?
+
+슬라이서에서 **beam interlocking**(빔 맞물림)을 켜세요. 두 필라멘트가 맞닿는 곳에서 서로의 안으로 파고드는 빔을 출력하고, 몇 레이어마다 방향을 바꿉니다. OrcaSlicer, Bambu Studio, PrusaSlicer 2.9에 있으며 기본값은 꺼짐입니다. layerling에서는 틈 없이 맞닿은 바디 두 개가 필요합니다. {{ui:editor.tool.split}} 도구로 부품을 나누고({{ui:split.connectors}}: {{ui:split.connectors.none}}), 각 절반에 다른 색을 준 다음 3MF로 내보내세요. 슬라이서에서는 둘을 한 오브젝트의 파트로 유지하세요. 모델 자체로도 고정하려면 대신 {{ui:split.connectors.dovetail}} 항목을 선택하고, {{ui:split.connectorClearance}} 값을 0으로 하고, {{ui:split.dovetailChamfers}} 옵션을 끄세요. 재료 조합마다 붙는 정도가 다르니 먼저 작은 시험 조각을 출력해 보세요.
+
+자세히 보기: [분할](chapter:solids-and-holes#splitting)
+
 ### 부품끼리 서로 맞지 않습니다. 유격(여유 공간)을 얼마나 줘야 하나요?
 
 프린터에 따라 보통 0.2~0.4 mm 정도입니다. 맞춤 테스트를 출력해 측정할 수 있습니다. 구멍 7개가 뚫린 작은 판을 출력한 뒤 핀이 여전히 돌아가는 가장 빡빡한 구멍을 찾아 그 값을 내 프린터의 유격 값으로 입력하세요. 이후 새로 만드는 뚜껑, 도브테일, 나사산은 이 값을 기준으로 시작합니다.
 
 자세히 보기: [프린터 유격 측정: 맞춤 테스트](chapter:printing#your-printer-s-play-the-fit-test)
+
+### 볼트가 출력한 너트에는 맞는데 탭 구멍에는 안 맞습니다. 왜 그런가요?
+
+{{ui:thread.bore}}은 {{ui:thread.nut}}와 같은 방식으로 깎이지만 설정이 따로 있어 너트의 설정을 가져오지 않습니다. 가장 쉬운 방법은 잘 맞는 너트를 복제한 뒤 {{ui:inspector.threadRole}}를 {{ui:thread.bore}}(으)로 바꾸는 것입니다. {{ui:prop.clearance}}와 축 방향 유격은 그대로 남으므로 길이만 정하세요. 그런 다음 부품을 {{ui:editor.tool.ungroup}}하고 기존 나사산을 이것으로 바꾼 뒤 다시 {{ui:editor.tool.group}}하세요. 두꺼운 부품을 지나는 나사산은 너트보다 길어서 더 뻑뻑합니다. 여전히 걸리면 {{ui:prop.clearance}}를 0.1 mm 늘리세요.
+
+자세히 보기: [3D 프린팅용 나사산](chapter:threads-and-mechanics#threads-for-3d-printing)
+
+### 움직이는 부품을 출력하기 전에 확인할 수 있나요?
+
+layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품을 한 위치씩 확인할 수 있습니다. {{ui:editor.tool.clearance}} 기능은 각 쌍마다 부품이 겹치는지, 닿는지, 간격이 너무 좁은지 보여 줍니다. 회전하는 부품은 {{ui:editor.tool.rotationPivot}} 기능으로 회전 중심점을 축에 놓고, {{ui:inspector.rotation}} 항목에 각도를 입력한 뒤 다시 확인하세요. 이 방법으로는 시험해 본 위치에서의 충돌만 찾을 수 있습니다.
+
+자세히 보기: [유격 확인](chapter:measuring-and-notes#checking-clearance), [회전 및 회전 중심점 설정하기](chapter:select-and-arrange#rotating-and-setting-the-pivot)
 
 ### layerling이 부품이 프린터에 맞지 않는다고 하는 이유는 무엇인가요?
 

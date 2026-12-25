@@ -165,7 +165,7 @@ Die Karte {{ui:iconTag.title}} oben in den Einstellungen enthält:
 
 Die SVG braucht geschlossene Umrisse; eine Zeichnung nur aus offenen Linien wird kein Schild. Ein Skizzenkörper, dessen Füllung eine Linie ist, behält sie: Die Fläche dieser Linie ist das Symbol.
 
-**Ein Bild (PNG oder JPG)** wird zu einem Umriss nachgezeichnet, und die Vorschau zeigt den Umriss. Unter {{ui:iconTag.part}} wählst du, ob der {{ui:iconTag.part.dark}} oder der {{ui:iconTag.part.light}} das Symbol wird; zuerst ist es der Teil, der nicht der Hintergrund ist. Durchsichtige Pixel gehören nie zum Symbol. Eine SVG, die nur ein einziges Bild enthält, wie Inkscape eine importierte Bitmap speichert, wird genauso nachgezeichnet. Der Umriss folgt den Pixeln, ein kleines Bild gibt also einen rauen Rand: Bilder ab einigen hundert Pixeln eignen sich am besten. {{ui:iconTag.replace}} nimmt von einem Bild den Teil, der nicht sein Hintergrund ist.
+**Ein Bild (PNG oder JPG)** wird zu einem Umriss nachgezeichnet, und die Vorschau zeigt den Umriss. Unter {{ui:iconTag.part}} wählst du, ob der {{ui:iconTag.part.dark}} oder der {{ui:iconTag.part.light}} das Symbol wird; zuerst ist es der Teil, der nicht der Hintergrund ist. Bei durchsichtigem Hintergrund gibt es eine dritte Wahl, {{ui:iconTag.part.whole}}: alles, was nicht durchsichtig ist, gleich in welcher Farbe, als eine volle Form ohne die Linien darin. Hat das Bild nichts Durchsichtiges, ist sie ausgegraut. Durchsichtige Pixel gehören nie zum Symbol. Eine SVG, die nur ein einziges Bild enthält, wie Inkscape eine importierte Bitmap speichert, wird genauso nachgezeichnet. Der Umriss folgt den Pixeln, ein kleines Bild gibt also einen rauen Rand: Bilder ab einigen hundert Pixeln eignen sich am besten. {{ui:iconTag.replace}} öffnet mit einem Bild dasselbe Fenster, dort wählst du den Teil genauso; eine gezeichnete SVG kommt sofort auf das Schild.
 
 ## QR-Codes
 
@@ -229,6 +229,8 @@ Die Linie bleibt an ihrer Stelle, wenn du den Text oder die Buchstabengröße ä
 ## Braille
 
 {{ui:shape.braille}} verwandelt Text in erhabene Kuppeln der englischen Brailleschrift nach ISO 17049. Wähle in {{ui:braille.grade}} zwischen {{ui:braille.grade1}} (Standard, Buchstabe für Buchstabe) und {{ui:braille.grade2}} (englische UEB-Kurzschrift, bei Bedarf geladen). Tippe eine oder mehrere Zeilen in {{ui:braille.text}}; Großbuchstaben-, Zahlen- und Buchstabenzeichen nach Ziffern sowie Satzzeichen werden automatisch gesetzt. Außerdem kannst du 6-Punkt-Unicode-Braillezeichen (`U+2800`–`U+283F`, `U+2800` als Leerzelle) bei jeder Wahl direkt einfügen, allein oder gemischt mit normalem Text. 8-Punkt-Muster (`U+2840`–`U+28FF`) und andere nicht unterstützte Zeichen werden ausgelassen und direkt unter dem Feld genannt. Text, der schon Braille in ASCII-Form (BRF) ist, wie ihn ein Braille-Übersetzungsprogramm oder eine Braille-Schriftart schreibt, gibst du mit {{ui:braille.gradeAscii}} ein: Jedes Zeichen wird eine Zelle, nichts wird übersetzt.
+
+![Eine Braille-Platte: der Text als Punkte auf einer Trägerplatte, in den Einstellungen Text, Schriftgrad und Trägerplatte.](shot:braille)
 
 Die Punktmaße starten mit den ISO-17049-Standardwerten: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} und 10,0 mm {{ui:braille.lineSpacing}}. Liegt ein Wert außerhalb des ISO-17049-Bereichs, erscheint ein ruhiger Hinweis ohne Sperre, und {{ui:braille.resetIso}} setzt alle fünf Werte auf die Norm zurück.
 

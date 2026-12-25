@@ -1,3 +1,4 @@
+import { normalizeProfileBarType, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -6,11 +7,12 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_OPEN_WALL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityLabelOutside, gridfinityLabelTextPatch, gridfinityLabelWedgePatch, normalizeGridfinityLabelWedgeAngle, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, type LoftMeasures } from "@/lib/loftGeometry";
-import { eggFootprint, eggFromSize, isParametricEgg } from "@/lib/eggPlan";
+import { eggFootprint, eggFromSize, eggPartsPatch, isParametricEgg, normalizeEggParts } from "@/lib/eggPlan";
+import { getPrinterPlay } from "@/lib/printerPlay";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { cleanNearZero, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { cleanNearZero, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
@@ -52,7 +54,7 @@ import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/ska
  */
 export const MCP_SHAPE_SETTING_KEYS = [
   "steps", "sides", "bevel", "segments",
-  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "topWidth", "topDepth",
+  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "shapedTop", "shapedBottom", "shapedBottomMode", "shapedTopRim", "shapedBottomRim", "shapedWall", "shapedSide", "shapedWidest", "shapedFullness", "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "topWidth", "topDepth",
   "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
   "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
@@ -80,12 +82,14 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "vase",
   "pictureFrame",
   "ladderWidth", "ladderRail", "ladderRung", "ladderRungSpacing", "ladderFirstRung", "ladderBrackets", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCage", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderCageBars", "ladderBarThickness",
+  "houseRoofType", "houseRoofPitch", "houseRoofLowerPitch", "houseRoofBreak", "houseRoofHip", "houseRoofOverhang", "houseRoofEdge",
   "stairsRise", "stairsRisers", "stairsWidth", "stairsTread", "stairsLanding", "stairsStyle", "stairsPlank", "stairsStringer", "stairsRailing", "stairsRailHeight", "stairsRailThickness",
   "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformGrating", "platformBarsAlong", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailFront", "platformRailBack", "platformRailLeft", "platformRailRight", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformMidrail", "platformToePlate", "platformToeHeight", "platformOpening", "platformOpeningWidth", "platformOpeningOffset",
   "brickType", "brickLength", "brickWidth", "brickPlates", "brickStuds", "brickHollow", "brickScale", "brickPlay", "brickArm",
   "brailleText", "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin", "braillePlateWidth", "braillePlateDepth",
   "windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider",
   "vesaSpacing", "vesaHole", "vesaCorner",
+  "profileBarType", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance",
   "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSpacer", "pipeClampSpacerThickness", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows",
   "archPartModel", "archPartWidth", "archPartHeight", "archPartRelief", "archPartScale", "archPartPanes", "archPartArch", "archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartSmokeDia", "archPartBarWidth", "archPartText", "archPartTextBothSides", "archPartRoofAngle", "archPartWall", "archPartClearance", "archPartBevel", "archPartPose", "archPartCutout", "archPartSmoothTexture",
   "text", "font",
@@ -412,7 +416,9 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     // The egg's own width and height win over a box asked for in the same call; its box follows from both.
     const { width, depth, height, size: _size, ...rest } = patch;
     if (width === undefined && depth === undefined && height === undefined && !Object.keys(rest).some((key) => key.startsWith("egg"))) return {};
-    const settings = Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith("egg")));
+    // Other parts take their own starting gap along, as in the inspector; a gap or a bead asked for in the same call wins.
+    const { eggParts: _parts, ...started } = rest.eggParts === undefined ? {} as ReturnType<typeof eggPartsPatch> : eggPartsPatch(target, normalizeEggParts(rest.eggParts), getPrinterPlay());
+    const settings = { ...started, ...Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith("egg"))) };
     const asked = { ...target, ...settings } as WorkplaneShape;
     const sized = eggFromSize(asked, {
       width: rest.eggWidth === undefined ? width : undefined,
@@ -420,7 +426,8 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
       height: rest.eggHeight === undefined ? height : undefined,
     });
     const box = eggFootprint({ ...asked, ...sized });
-    return { ...sized, ...box, size: Math.max(box.width, box.depth) };
+    const { eggGap = started.eggGap, eggBead = started.eggBead } = rest;
+    return { ...(eggGap === undefined ? {} : { eggGap }), ...(eggBead === undefined ? {} : { eggBead }), ...sized, ...box, size: Math.max(box.width, box.depth) };
   }
   if (target.kind === "bearing") {
     const { width, depth, height, size: _size, ...rest } = patch;
@@ -477,6 +484,26 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     out.pulleyBearingCount = undefined;
   }
   return out;
+}
+
+/** What create_shape and update_object answer when a round shape was asked for with two different sizes. */
+export const MCP_ROUND_DEPTH_NOT_TAKEN = "depth was not taken: this shape is round, width is its diameter and depth always equals it";
+
+/**
+ * The size asked for on a screw hole without its slot, a sector or a curved arrow, as the handles and the panel set it:
+ * one diameter. A width or a depth alone sets both, two different ones give the width. The kind counts as the call leaves
+ * it (`next`: the slot switched off, the arrow bent). What the body measures already changes nothing, so one stored as an
+ * oval stays it when its own sizes are sent back. `target` is null for a new shape.
+ */
+export function mcpRoundSizePatch(target: WorkplaneShape | null, next: WorkplaneShape, asked: { width?: number; depth?: number }): { patch: Partial<WorkplaneShape>; depthNotTaken: boolean } {
+  const none = { patch: {}, depthNotTaken: false };
+  const before = target ?? next;
+  const { width, depth } = asked;
+  const diameter = width ?? depth;
+  if (diameter === undefined || keepsRoundFootprint(next) || !staysRoundWhenSized({ ...next, width: before.width, depth: before.depth, size: before.size })) return none;
+  const kept = (value: number | undefined, own: number) => value === undefined || Math.abs(value - own) < 1e-6;
+  if (target && staysRoundWhenSized(target) && kept(width, shapeWidth(target)) && kept(depth, shapeDepth(target))) return none;
+  return { patch: { width: diameter, depth: diameter, size: diameter }, depthNotTaken: depth !== undefined && Math.abs(depth - diameter) > 1e-6 };
 }
 
 /**
@@ -1093,6 +1120,27 @@ export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<W
     fitted.keyholeLip = lip;
   }
   return fitted;
+}
+
+/**
+ * Another type of profile bar through update_object: the measures follow as in the properties, a slotted profile is
+ * square (one side asked for is both), an omega starts as the DIN rail, and what the request itself names wins.
+ */
+export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (patch.profileBarType === undefined) return {};
+  const type = normalizeProfileBarType(patch.profileBarType);
+  const side = type === "slotted" ? patch.width ?? patch.height : undefined;
+  const width = patch.width ?? side ?? target.width;
+  const height = patch.height ?? side ?? target.height;
+  const change = profileBarTypePatch({ ...target, width: width ?? target.size, height }, type);
+  if (change.profileBarType === undefined) return {};
+  if (type === "omega") {
+    const start = profileBarStartSize({ profileBarType: type });
+    const size = { width: patch.width ?? start.width, height: patch.height ?? start.height };
+    return { ...profileBarStartFields(type, size.width, size.height), ...size, ...patch };
+  }
+  if (side === undefined) return { ...change, ...patch };
+  return { ...change, ...profileBarStartFields(type, width ?? side, height), width, height, ...patch };
 }
 
 /**

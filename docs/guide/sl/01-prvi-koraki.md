@@ -34,7 +34,7 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Prilepi
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) doda v načrt to, kar si kopiral z {{ui:editor.tool.copy}}. {{ui:common.duplicate}} kopira in prilepi v enem koraku. Lepljenje postavi vsak del malo ob mesto, kjer je bil. Deli iz drugega programa lahko pristanejo daleč od plošče; zanje je v nastavitvah, pod {{ui:workspace.controls}}, {{ui:workspace.pasteCentered}}: lepljenje potem dele skupaj postavi na sredino delovne ravnine in jih spusti nanjo. Če želiš prilepiti na določeno mesto, tam klikni z desno tipko in izberi {{ui:contextMenu.pasteHere}} ali pokaži na mesto in pritisni [[Ctrl]]+[[Shift]]+[[V]]. Deli pridejo skupaj s svojo sredino na to mesto in stojijo na delovni ravnini.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) doda v načrt to, kar si kopiral z {{ui:editor.tool.copy}}. {{ui:common.duplicate}} kopira in prilepi v enem koraku. Lepljenje postavi vsak del malo ob mesto, kjer je bil. Deli iz drugega programa lahko pristanejo daleč od plošče; zanje je v nastavitvah, pod {{ui:workspace.controls}}, {{ui:workspace.pasteCentered}}: lepljenje potem dele skupaj postavi na sredino delovne ravnine in jih spusti nanjo. Če želiš prilepiti na določeno mesto, tam klikni z desno tipko in izberi {{ui:contextMenu.pasteHere}} ali pokaži na mesto in pritisni [[Ctrl]]+[[Shift]]+[[V]]. Deli pridejo skupaj s svojo sredino na to mesto in stojijo na delovni ravnini. Ko je vklopljena {{ui:inspector.snapGrid}}, se oboje drži njenih korakov: kopija dela, ki leži na mreži, prav tako leži na mreži.
 
 ### Izbriši
 
@@ -54,7 +54,7 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Preimenuj projekt
 
-{{ui:editor.renameProject}}: svinčnik ob imenu čisto na vrhu. Vpiši novo ime in pritisni [[Enter]].
+{{ui:editor.renameProject}}: svinčnik ob imenu čisto na vrhu. Vpiši novo ime in pritisni [[Enter]]. Gumb ob njem, {{ui:dashboard.nameAndDescription}}, odpre eno okno za oboje, za ime in opis.
 
 ### Ime projekta
 
@@ -95,7 +95,7 @@ Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenuješ, ne da bi zap
 
 ### Predogled in predstavitev
 
-Če si želiš model ogledati brez urejevalnika okoli, [[Ctrl]]+[[Alt]]+[[P]] vklopi {{ui:viewMode.preview}}: trak, naslovna vrstica, noga, seznam predmetov, lastnosti in vrstica kamere izginejo, delovna ravnina z mrežo in kocka pogleda pa ostanejo. [[Ctrl]]+[[Alt]]+[[F]] vklopi {{ui:viewMode.presentation}}: ostane samo model, brez delovne ravnine in izbire, brskalnik pa zapolni zaslon, za predstavitev zasnove ali za čist posnetek zaslona. Ista tipka, [[Esc]] ali gumb zgoraj desno vrne vse, kot je bilo; oboje je tudi v iskanju ukazov. Delujeta tudi v odprti skici: v predogledu rišeš naprej, [[Esc]] pa najprej konča črto, orodje in izbiro, šele nato pogled; predstavitev pokaže samo risbo, ki jo lahko premikaš in povečuješ, brez vrtenja. V predstavitvi [[T]] ali gumb {{ui:viewMode.turntable}} počasi vrti pogled okoli modela, za prikaz ali kratek posnetek zaslona; vlečenje z miško ga ustavi. Pri več tiskalnih ploščah se vrtljiva miza vrti okoli delov trenutne plošče, ob izhodu iz predstavitve pa se vrneta prejšnji pogled in povečava.
+Če si želiš model ogledati brez urejevalnika okoli, [[Ctrl]]+[[Alt]]+[[P]] vklopi {{ui:viewMode.preview}}: trak, naslovna vrstica, noga, seznam predmetov, lastnosti in vrstica kamere izginejo, delovna ravnina z mrežo in kocka pogleda pa ostanejo. [[Ctrl]]+[[Alt]]+[[F]] vklopi {{ui:viewMode.presentation}}: ostane samo model, brez delovne ravnine in izbire, brskalnik pa zapolni zaslon, za predstavitev zasnove ali za čist posnetek zaslona. Ista tipka, [[Esc]] ali gumb zgoraj desno vrne vse, kot je bilo; oboje je tudi v iskanju ukazov. Delujeta tudi v odprti skici: v predogledu rišeš naprej, [[Esc]] pa najprej konča črto, orodje in izbiro, šele nato pogled; predstavitev pokaže samo risbo, ki jo lahko premikaš in povečuješ, brez vrtenja. V predstavitvi [[T]] ali gumb {{ui:viewMode.turntable}} počasi vrti pogled okoli modela, za prikaz ali kratek posnetek zaslona; vlečenje z miško ga ustavi. Pri več tiskalnih ploščah se vrtljiva miza vrti okoli delov trenutne plošče, ob izhodu iz predstavitve pa se vrneta prejšnji pogled in povečava. {{ui:viewMode.save}} poleg njega iz celega obrata naredi datoteko za pošiljanje, na primer stranki: 12-sekundni video ali animirani GIF, ki se v mnogih e-poštah in forumih predvaja sam. Začne se s kotom in povečavo, ki ju vidiš, pokaže samo model in dobi ime projekta; [[Esc]] prekliče.
 
 ![Način predogleda: ostanejo samo delovna ravnina z mrežo, kocka pogleda in model, zgoraj desno pa gumb Zapusti predogled.](shot:preview-mode)
 

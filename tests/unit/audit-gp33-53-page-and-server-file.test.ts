@@ -21,6 +21,18 @@ const seen = vi.hoisted(() => ({
   refuses: false,
   /** How many it still takes before it refuses one. */
   refusesAfter: Infinity,
+  /** While set, a write waits for it (gp33-126). */
+  holdWrites: null as null | Promise<void>,
+  waiting: 0,
+  /** The half drawn sketches of the browser: what is there, and every write of one. */
+  sketch: null as unknown,
+  sketches: [] as { id: string; profile: { points: unknown[] } }[],
+  /** The versions put under "Earlier versions". */
+  kept: [] as { projectId: string; bytes: Uint8Array }[],
+  /** Reading this design waits for it. */
+  holdRead: null as null | { id: string; go: Promise<void>; asked: number },
+  /** How often what packing keeps ready was let go. */
+  forgotten: 0,
 }));
 const view = () => seen.view as ViewProps;
 
@@ -37,6 +49,20 @@ vi.mock("@/components/workplane/TopActionPanel", async (original) => ({
     seen.panel = props;
     return null;
   },
+}));
+vi.mock("@/lib/sketchDraftStore", async (original) => ({
+  ...(await original<object>()),
+  loadSketchDraft: async (id: string) => (seen.sketch ? { ...seen.sketch, id } : null),
+  saveSketchDraft: async (draft: { id: string; profile: { points: unknown[] } }) => void seen.sketches.push(draft),
+  deleteSketchDraft: async () => undefined,
+}));
+vi.mock("@/lib/lylProject", async (original) => {
+  const real = await original<typeof import("@/lib/lylProject")>();
+  return { ...real, forgetProjectPackingCaches: () => { seen.forgotten += 1; real.forgetProjectPackingCaches(); } };
+});
+vi.mock("@/lib/fileBackups", async (original) => ({
+  ...(await original<object>()),
+  addFileBackup: async (version: { projectId: string; bytes: Uint8Array }) => void seen.kept.push(version),
 }));
 vi.mock("@/lib/projectShapesDb", async (original) => {
   const answer = (value: () => unknown, done: () => void) => {
@@ -65,7 +91,19 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
         transaction.abort = () => (transaction.onabort as (() => void) | undefined)?.();
         transaction.objectStore = (name: string) => ({
           indexNames: { contains: () => false },
-          get: (id: string) => run(() => (name === "projectShapes" ? seen.stored.get(id) : undefined)),
+          get: (id: string) => {
+            const held = seen.holdRead;
+            if (name !== "projectShapes" || held?.id !== id) return run(() => (name === "projectShapes" ? seen.stored.get(id) : undefined));
+            held.asked += 1;
+            open += 1;
+            const request: { result?: unknown; onsuccess?: () => void } = {};
+            void held.go.then(() => {
+              request.result = seen.stored.get(id);
+              request.onsuccess?.();
+              void Promise.resolve().then(() => { open -= 1; if (open === 0) (transaction.oncomplete as (() => void) | undefined)?.(); });
+            });
+            return request;
+          },
           getAllKeys: () => run(() => (name === "projectShapes" ? [...seen.stored.keys()] : [])),
           getAll: () => run(() => []),
           delete: (id: string) => run(() => void seen.stored.delete(id)),
@@ -76,6 +114,15 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
               transaction.error = new DOMException("full", "QuotaExceededError");
               open += 1;
               void Promise.resolve().then(() => (transaction.onabort as (() => void) | undefined)?.());
+              return {};
+            }
+            if (seen.holdWrites) {
+              open += 1;
+              seen.waiting += 1;
+              void seen.holdWrites.then(() => {
+                run(() => void seen.stored.set(record.id, record));
+                open -= 1;
+              });
               return {};
             }
             return run(() => void seen.stored.set(record.id, record));
@@ -89,6 +136,7 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
 
 import Home from "@/app/page";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY } from "@/lib/storageMigration";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -230,7 +278,11 @@ async function tab(label: "dashboard.tabServer" | "dashboard.tabBrowser") {
   await pass(500);
 }
 async function openCard() {
-  await act(async () => document.querySelector<HTMLButtonElement>(".shared-project-card .project-card-open")!.click());
+  await clickCard();
+  await opened();
+}
+const clickCard = () => act(async () => document.querySelector<HTMLButtonElement>(".shared-project-card .project-card-open")!.click());
+async function opened() {
   // The 3D view is a module of its own: on a slow machine it comes after the editor.
   await until(() => document.querySelector(".editor-stage.active") && !document.querySelector(".shared-project-card.is-opening") && seen.view, "the editor");
   await pass(1500);
@@ -276,7 +328,7 @@ beforeEach(async () => {
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
   Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true });
-  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity });
+  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [] });
   seen.stored.clear();
   await elsewhere(() => {});
 });
@@ -287,7 +339,7 @@ afterEach(async () => {
 });
 
 /** The version of here that was kept as a design of its own, as its name and what is stored of it. */
-const keptVersions = async () => Promise.all(designs().filter((design) => !design.sharedProject).map(async (design) => `${design.name}: ${await storedCopy(design.id)}`));
+const keptVersions = async () => Promise.all(designs().filter((design) => !design.sharedProject && design.name !== "Local").map(async (design) => `${design.name}: ${await storedCopy(design.id)}`));
 const COPY = t("dashboard.copyOf", { name: "Part" });
 
 describe("Audit gp33-53: bodies that never reached the server, the editor still there", () => {
@@ -663,17 +715,17 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
 
   /**
    * What another tab writes: the copy, the record that names it, the list. `sent`: it is on the server as well. `listed`:
-   * false where that tab went before it wrote the list.
+   * false where that tab went before it wrote the list. `noted`: false for a tab of 1.212.0, which knows no record.
    */
-  async function otherTabStores(change: (held: Held) => void, sent = false, listed = true) {
-    const [design] = designs();
+  async function otherTabStores(change: (held: Held) => void, sent = false, listed = true, noted = true) {
+    const design = designs().find((entry) => entry.sharedProject)!;
     const [bytes, revision] = [server.bytes, server.revision];
     await elsewhere(change);
     // Newer than what is stored, as a tab claims it, also where that is ahead of the clock.
     const at = Math.max(Date.now(), seen.stored.get(design.id)!.revision, (design as unknown as { revision?: number }).revision ?? 0) + 1000;
     seen.stored.set(design.id, { ...seen.stored.get(design.id)!, id: design.id, revision: at, lylPackage: server.bytes });
     const key = `layerling.serverBase.${design.id}`;
-    let kept = JSON.parse(localStorage.getItem(key)!);
+    let kept = JSON.parse(localStorage.getItem(key) ?? "null");
     if (sent) {
       const { serverDesignParts, designPartsOf } = await import("@/lib/serverDesignParts");
       const { canonicalShapeList, projectShapesFingerprint } = await import("@/lib/editorHistory");
@@ -682,7 +734,7 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
       serverDesignParts(design.id).opened(designPartsOf(there), { revision: etag(), bodies, copyBodies: bodies, storedAt: at });
       kept = JSON.parse(localStorage.getItem(key)!);
     } else Object.assign(server, { bytes, revision });
-    localStorage.setItem(key, JSON.stringify({ ...kept, tab: "other", copies: [[at, sent]] }));
+    if (noted) localStorage.setItem(key, JSON.stringify({ ...kept, tab: "other", copies: [[at, sent]] }));
     if (!listed) return;
     const list = JSON.stringify(designs().map((entry) => (entry.id === design.id ? { ...entry, revision: at, updatedAt: at, sharedProject: { ...entry.sharedProject, revision: etag() } } : entry)));
     localStorage.setItem("layerling.projects", list);
@@ -785,6 +837,85 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect([here(), await storedCopy(design.id), server.uploads, await onServer(), await keptVersions()]).toEqual([shown, shown, [shown], shown, []]);
   });
 
+  it.each([
+    ["the bodies", "a30 [] []", moved],
+    ["a note", "a20 [n1] []", (held: Held) => { held.notes.push(note("n1")); }],
+  ])("this tab shows what another one stored, that one has just stored the same once more, and the card of the unchanged file is opened here: it goes up, without a copy (%s)", async (_, shown, change) => {
+    await openStartPage();
+    await openCard();
+    if (shown.startsWith("a20")) await otherTabStores(moved);
+    await otherTabStores(change);
+    expect(here()).toBe(shown);
+    await otherTabStores(change, false, false);
+    await home();
+    const answers = otherTabSends();
+    await openCard();
+    await finish();
+    answers.close();
+    expect([here(), server.uploads, await keptVersions()]).toEqual([shown, [shown], []]);
+  });
+
+  it("the same, but the file was changed on another computer: one copy", async () => {
+    await openStartPage();
+    await openCard();
+    await otherTabStores(moved);
+    await otherTabStores(moved, false, false);
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 50 }; });
+    await home();
+    await openCard();
+    await finish();
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a50 [] []", [], [`${COPY}: a30 [] []`]]);
+  });
+
+  /** As after `unsentAndReloaded`, but the change is one of another tab, which has the design open. */
+  async function unsentInOtherTab() {
+    await unsentAndReloaded();
+    const key = `layerling.serverBase.${designs()[0].id}`;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), tab: "other" }));
+  }
+
+  it("the card is opened while another tab is sending: its save is waited for, and nothing is kept twice", async () => {
+    await unsentInOtherTab();
+    let busy = true;
+    const answers = otherTabSends(() => busy);
+    await clickCard();
+    await pass(2500);
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; }, true);
+    busy = false;
+    await opened();
+    await finish();
+    answers.close();
+    expect([here(), await onServer(), server.uploads, await keptVersions()]).toEqual(["a30 [] []", "a30 [] []", [], []]);
+  });
+
+  it("the browser opens no channel to other tabs: the card waits for no answer, and the change is kept", async () => {
+    await unsentInOtherTab();
+    vi.stubGlobal("BroadcastChannel", class { constructor() { throw new DOMException("not here", "SecurityError"); } });
+    try {
+      const since = Date.now();
+      await clickCard();
+      await until(() => document.querySelector(".editor-stage.active") && !document.querySelector(".shared-project-card.is-opening") && seen.view, "the editor");
+      expect(Date.now() - since).toBeLessThan(6000);
+      await finish();
+      expect([here(), server.uploads, await keptVersions()].join(" ")).toContain("a30");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("the same, but that tab is closed before it sends: the change stays and goes up from here", async () => {
+    await unsentInOtherTab();
+    let busy = true;
+    const answers = otherTabSends(() => busy);
+    await clickCard();
+    await pass(2500);
+    busy = false;
+    await opened();
+    await finish();
+    answers.close();
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a30 [] []", ["a30 [] []"], []]);
+  });
+
   it("the same after a refusal at a limit: the card is opened, and saving goes on", async () => {
     await openStartPage();
     await openCard();
@@ -842,6 +973,227 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await finish();
     // Dragged from what was here before: it does not go over the other tab's.
     expect(server.uploads).toEqual(held ? [] : ["a60 [] []"]);
+  });
+
+  const widened = (value: number) => (held: Held) => { held.shapes[0] = { ...held.shapes[0], width: value }; };
+  const cards = () => [...document.querySelectorAll(".project-card:not(.shared-project-card)")].map((card) => card.textContent ?? "");
+  /** Opened here and changed without a server, while the browser's database takes nothing. */
+  async function changedAndRefused() {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    seen.refuses = true;
+    await width(30);
+    await finish();
+  }
+
+  it.each([["", true], [", which is one of 1.212.0", false]])("the storage took nothing of a change made here, then another tab%s stores its own: both stay", async (_, noted) => {
+    await changedAndRefused();
+    seen.refuses = false;
+    await otherTabStores(widened(40), false, true, noted);
+    await pass(3000);
+    expect([here(), await keptVersions(), said()]).toEqual(["a40 [] []", [`${COPY}: a30 [] []`], expect.stringContaining(COPY)]);
+    const leaving = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leaving);
+    expect(leaving.defaultPrevented).toBe(false);
+    // Told of it once more, nothing is kept twice.
+    await otherTabStores(widened(41), false, true, noted);
+    await pass(3000);
+    expect([here(), await keptVersions()]).toEqual(["a41 [] []", [`${COPY}: a30 [] []`]]);
+  });
+
+  it("the same with a storage that stays full: it stays in the page, and the browser asks before that is closed", async () => {
+    await changedAndRefused();
+    await otherTabStores(widened(40));
+    await pass(3000);
+    expect(here()).toBe("a40 [] []");
+    const leaving = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leaving);
+    expect(leaving.defaultPrevented).toBe(true);
+    seen.refuses = false;
+    server.refuse = null;
+    await home();
+    await tab("dashboard.tabBrowser");
+    expect(cards()).toEqual([expect.stringContaining(COPY)]);
+    await act(async () => [...document.querySelectorAll<HTMLElement>(".project-card:not(.shared-project-card)")][0].querySelector<HTMLButtonElement>(".project-card-open")!.click());
+    await pass(3000);
+    expect(here()).toBe("a30 [] []");
+  });
+
+  it("the same, and the editor was left before the other tab stored: the card opened again keeps it as well", async () => {
+    localStorage.setItem("layerling.projects", JSON.stringify([{ id: "local", name: "Local", createdAt: 1, updatedAt: 1, revision: 1, shapes: 0, accent: "amber" }]));
+    await openStartPage();
+    await tab("dashboard.tabServer");
+    await openCard();
+    server.refuse = offline;
+    seen.refuses = true;
+    await width(30);
+    await finish();
+    await home();
+    await tab("dashboard.tabBrowser");
+    await act(async () => document.querySelector<HTMLButtonElement>(".project-card:not(.shared-project-card) .project-card-open")!.click());
+    await pass(3000);
+    seen.refuses = false;
+    const shared = designs().find((entry) => entry.sharedProject)!;
+    const list = localStorage.getItem("layerling.projects")!;
+    localStorage.setItem("layerling.projects", JSON.stringify([shared]));
+    await otherTabStores(widened(40), false, false);
+    localStorage.setItem("layerling.projects", list);
+    await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+    await pass(500);
+    await tab("dashboard.tabServer");
+    await openCard();
+    await finish();
+    expect([here(), await onServer(), ...await keptVersions()].join(" ")).toMatch(/a30.*a40|a40.*a30/);
+  });
+
+  it("the small storage took no record of a change made here, and another tab put the file's state over it: the change stays beside it", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    const [design] = designs();
+    const real = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key.startsWith("layerling.serverBase.")) throw new DOMException("full", "QuotaExceededError");
+      real.call(this, key, value);
+    });
+    try {
+      await width(30);
+      await finish();
+      expect(await storedCopy(design.id)).toBe("a30 [] []");
+      full.mockRestore();
+      await otherTabStores(() => {}, true);
+      await pass(3000);
+      expect([here(), await keptVersions()]).toEqual(["a20 [] []", [`${COPY}: a30 [] []`]]);
+    } finally {
+      full.mockRestore();
+    }
+  });
+
+  it("refused once, and by the second try another tab has stored a newer one: the change made here is not taken for stored", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    seen.refusesAfter = 0;
+    await width(30);
+    await until(() => seen.refusesAfter < 0, "the refusal");
+    seen.refusesAfter = Infinity;
+    await otherTabStores(widened(39), false, false);
+    await finish();
+    expect(here()).toBe("a30 [] []");
+    await otherTabStores(widened(40));
+    await pass(3000);
+    expect([here(), await keptVersions()]).toEqual(["a40 [] []", [`${COPY}: a30 [] []`]]);
+  });
+
+  it("the small storage takes no record at all, and the design is opened again in the same page: what is here stays and goes", async () => {
+    localStorage.setItem("layerling.projects", JSON.stringify([{ id: "local", name: "Local", createdAt: 1, updatedAt: 1, revision: 1, shapes: 0, accent: "amber" }]));
+    const real = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key.startsWith("layerling.serverBase.")) throw new DOMException("full", "QuotaExceededError");
+      real.call(this, key, value);
+    });
+    try {
+      await openStartPage();
+      await tab("dashboard.tabServer");
+      await openCard();
+      server.refuse = offline;
+      await width(30);
+      await finish();
+      await home();
+      await tab("dashboard.tabBrowser");
+      await act(async () => document.querySelector<HTMLButtonElement>(".project-card:not(.shared-project-card) .project-card-open")!.click());
+      await pass(3000);
+      await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+      await pass(500);
+      await tab("dashboard.tabServer");
+      await openCard();
+      expect(here()).toBe("a30 [] []");
+    } finally {
+      full.mockRestore();
+    }
+  });
+
+  it("a change made here, one of another tab nobody told this one of, and the card is opened: both stay", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    await otherTabStores(widened(40), false, false);
+    await home();
+    server.refuse = null;
+    await openCard();
+    await finish();
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a30 [] []", ["a30 [] []"], [`${COPY}: a40 [] []`]]);
+  });
+
+  it("everything was stored and noted: another tab's later state takes the place of the one here without a copy, as it always did", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    await otherTabStores(widened(40));
+    await pass(3000);
+    expect([here(), await keptVersions()]).toEqual(["a40 [] []", []]);
+  });
+
+  type Clock = { stop: () => void; runOn: () => void };
+  /** How many steps the history keeps: stored once more, with nothing changed in the design itself. That save is still held back when this comes back. */
+  const settingChanged = async (clock: Clock) => {
+    clock.stop();
+    const before = seen.stored.get(designs()[0].id)!.revision;
+    await act(async () => (seen.view as { onWorkspaceSettingsChange: (settings: object) => void }).onWorkspaceSettingsChange({ workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, historyLimit: 50 }, snap: "0.5 mm" }));
+    // Handed on to the page by then. Whoever goes on working holds the save back, here until the clock runs again.
+    await act(async () => void window.dispatchEvent(new Event("pointerdown")));
+    await pass(500);
+    expect(seen.stored.get(designs()[0].id)!.revision).toBe(before);
+  };
+  it.each<[string, string[], (clock: Clock) => Promise<void>]>([
+    ["a setting only", [], settingChanged],
+    ["a change", [`${COPY}: a35 [] []`], async (clock) => { await width(35); await settingChanged(clock); }],
+    ["a change taken back", [`${COPY}: a30 [] []`], async (clock) => {
+      await width(35);
+      await finish();
+      await width(30);
+      await settingChanged(clock);
+    }],
+    ["a setting only, after the storage refused the change", [`${COPY}: a35 [] []`], async (clock) => {
+      seen.refuses = true;
+      await width(35);
+      await finish();
+      await settingChanged(clock);
+      seen.refuses = false;
+    }],
+    ["a setting only, after the change found a newer state of the other tab and was not written", [`${COPY}: a35 [] []`], async (clock) => {
+      clock.stop();
+      await act(async () => void window.dispatchEvent(new Event("pointerdown")));
+      await width(35);
+      await pass(500);
+      await otherTabStores(widened(39), false, false);
+      clock.runOn();
+      await pass(3000);
+      expect(await storedCopy(designs()[0].id)).toBe("a39 [] []");
+      await settingChanged(clock);
+    }],
+  ])("a change stored here, a save of %s held back, and another tab stores its own: kept is what the storage never had", async (_, kept, change) => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    const [design] = designs();
+    expect(await storedCopy(design.id)).toBe("a30 [] []");
+    const clock = vi.spyOn(performance, "now");
+    try {
+      await change({ stop: () => void clock.mockReturnValue(1), runOn: () => void clock.mockReturnValue(1e9) });
+      await otherTabStores(widened(40));
+    } finally {
+      clock.mockRestore();
+    }
+    await pass(3000);
+    expect([here(), await keptVersions()]).toEqual(["a40 [] []", kept]);
   });
 
   it("another tab stored a change while a drag is held here, and the card is opened: that change is kept beside the file's", async () => {
@@ -1111,5 +1463,317 @@ describe("Audit gp33-53: rulers, tape, title block and workplane settings of a s
     await elsewhere(() => undefined, { cornerRulers: [ruler(3)] });
     await openCard();
     expect(hereToo()).toMatch(/^tape 10; rulers 3; /);
+  });
+});
+
+/* A .lyl opened while a design is open, as by a drop, the file manager or an AI: the editor is taken down at once. */
+describe("Audit gp33-126: another design takes the open one's place", () => {
+  type Launch = (params: { files: { getFile: () => Promise<File> }[] }) => void;
+  let launch: Launch = () => undefined;
+  let other: Uint8Array;
+  beforeEach(async () => {
+    (window as unknown as { launchQueue?: object }).launchQueue = { setConsumer: (consumer: Launch) => { launch = consumer; } };
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [box("b", 70)]; });
+    other = server.bytes;
+    [server.bytes, server.revision] = mine;
+  });
+  afterEach(() => { delete (window as unknown as { launchQueue?: object }).launchQueue; });
+
+  /** Opens the other design; `change` is made in the last moment before the editor goes over to it. */
+  async function switchOver(change: () => unknown) {
+    let go = () => {};
+    seen.holdWrites = new Promise((resolve) => { go = resolve; });
+    seen.waiting = 0;
+    await act(async () => launch({ files: [{ getFile: async () => new File([other.slice() as Uint8Array<ArrayBuffer>], "Other.lyl") }] }));
+    await until(() => seen.waiting > 0, "the other design's write");
+    await change();
+    seen.holdWrites = null;
+    go();
+    // No clock moves: nothing that waits for a pause gets its turn before the switch.
+    for (let turn = 0; turn < 400 && !view().shapes.some((shape) => shape.id === "b"); turn += 1) {
+      await act(async () => { await new Promise((resolve) => realPause(resolve, 5)); });
+    }
+    expect(view().shapes.map((shape) => shape.id)).toEqual(["b"]);
+  }
+  /** A design of this browser with one box, open in the editor. */
+  async function openLocal() {
+    await openStartPage();
+    await act(async () => launch({ files: [{ getFile: async () => new File([server.bytes.slice() as Uint8Array<ArrayBuffer>], "Local.lyl") }] }));
+    await until(() => document.querySelector(".editor-stage.active") && seen.view && view().shapes.length > 0, "the editor");
+    await pass(3000);
+    return designs().find((design) => !design.sharedProject)!.id;
+  }
+
+  it("the change made in the last moment is stored, once, and the design opened is as its file", async () => {
+    const id = await openLocal();
+    const before = seen.stored.get(id)!.revision;
+    await switchOver(() => width(33));
+    await pass(3000);
+    const after = seen.stored.get(id)!;
+    expect(await storedCopy(id)).toBe("a33 [] []");
+    expect(after.revision).toBeGreaterThan(before);
+    await finish();
+    expect(seen.stored.get(id)).toBe(after);
+    const [opened] = designs().filter((design) => design.id !== id);
+    expect(await storedCopy(opened.id)).toBe("b70 [] []");
+    expect(here()).toBe("b70 [] []");
+  });
+
+  it("nothing changed: nothing is stored or sent anew", async () => {
+    const id = await openLocal();
+    const before = seen.stored.get(id);
+    await switchOver(() => undefined);
+    await finish();
+    expect(seen.stored.get(id)).toBe(before);
+    expect(server.tried).toBe(0);
+  });
+
+  it("the sketch still being drawn is kept", async () => {
+    const id = await openLocal();
+    await home2();
+    const { emptySketchProfile } = await import("@/lib/editorSketchCad");
+    const { horizontalPlacementWorkplane } = await import("@/lib/placementWorkplane");
+    seen.sketch = { operation: "extrude", profile: { ...emptySketchProfile(), points: [{ id: "p", x: 1, z: 2 }] }, workplane: horizontalPlacementWorkplane(), editingId: null, turn: null, anchor: null, savedAt: 1 };
+    await reload(`/?editor=1&project=${id}`);
+    await until(() => document.querySelector(".sketch-workspace, [class*=sketch]"), "the sketch");
+    // Drawn a moment ago: its own pause is not over.
+    seen.sketches.length = 0;
+    seen.sketch = null;
+    await switchOver(() => undefined);
+    expect(seen.sketches.map((draft) => [draft.id, draft.profile.points.length])).toContainEqual([id, 1]);
+  });
+  const home2 = () => act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+
+  it("a design deleted before the switch does not come back", async () => {
+    const id = await openLocal();
+    await switchOver(async () => {
+      await width(33);
+      localStorage.setItem(`layerling.deletedDesign.${id}`, String(Date.now()));
+      seen.stored.delete(id);
+    });
+    await finish();
+    expect([seen.stored.has(id), designs().some((design) => design.id === id)]).toEqual([false, false]);
+  });
+
+  /** A backup with a newer version of the design is put in, and the question about it stands open. */
+  async function askAboutBackup() {
+    const { zipSync } = await import("fflate");
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [box("a", 90)]; }, { modifiedAt: Date.now() + 86_400_000 });
+    const zip = zipSync({ "Part.lyl": server.bytes }, { level: 0 });
+    [server.bytes, server.revision] = mine;
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zip as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    await until(() => document.querySelector(".backup-differs-dialog"), "the question");
+  }
+  const replaceIt = () => act(async () => document.querySelector<HTMLButtonElement>(".backup-differs-dialog .dashboard-confirm-save")!.click());
+  const leave = async () => {
+    await home2();
+    await until(() => !document.querySelector(".editor-stage.active"), "the start page");
+    await pass(3000);
+  };
+  const otherTab = (change: (list: Record<string, unknown>[]) => Record<string, unknown>[]) => act(async () => {
+    const value = JSON.stringify(change(designs() as never));
+    localStorage.setItem("layerling.projects", value);
+    window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: value }));
+  });
+
+  it("replaced from a backup: what the editor behind the start page still held is in the version kept, and does not go over the backup's", async () => {
+    const id = await openLocal();
+    await leave();
+    await askAboutBackup();
+    // Renamed in another tab while the question stands open.
+    await otherTab((list) => list.map((entry) => (entry.id === id ? { ...entry, name: "Renamed", cardAt: Date.now() } : entry)));
+    await width(44);
+    await replaceIt();
+    await finish();
+    expect(seen.kept.map((version) => version.projectId)).toEqual([id]);
+    expect(look(await unpack(seen.kept[0].bytes))).toBe("a44 [] []");
+    expect([await storedCopy(id), designs().map((design) => design.name)]).toEqual(["a90 [] []", ["Renamed"]]);
+    expect(said()).toContain(t("notice.backupReplaced", { count: 1 }));
+  });
+
+  it("deleted in another tab while the question stands open, or while its version is stored: it stays deleted", async () => {
+    const id = await openLocal();
+    await leave();
+    const gone = async () => {
+      localStorage.setItem(`layerling.deletedDesign.${id}`, String(Date.now()));
+      seen.stored.delete(id);
+      await otherTab((list) => list.filter((entry) => entry.id !== id));
+    };
+    const before = seen.stored.get(id)!;
+    await askAboutBackup();
+    await gone();
+    await replaceIt();
+    await finish();
+    expect([seen.stored.has(id), designs().length]).toEqual([false, 0]);
+    // The same again, with the deletion while the backup's version is on its way into the browser.
+    localStorage.clear();
+    window.localStorage.setItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY, "1");
+    await reload("/").catch(() => undefined);
+    const second = await openLocal();
+    expect(before.id).toBe(id);
+    await leave();
+    await askAboutBackup();
+    let go = () => {};
+    seen.holdWrites = new Promise((resolve) => { go = resolve; });
+    seen.waiting = 0;
+    await replaceIt();
+    await until(() => seen.waiting > 0, "the backup's version on its way");
+    localStorage.setItem(`layerling.deletedDesign.${second}`, String(Date.now()));
+    seen.stored.delete(second);
+    await otherTab((list) => list.filter((entry) => entry.id !== second));
+    seen.holdWrites = null;
+    go();
+    await finish();
+    expect([seen.stored.has(second), designs().some((design) => design.id === second)]).toEqual([false, false]);
+  });
+
+  it("the fonts of a design put in from a backup are stored with it, and are no fonts of the designs opened later", async () => {
+    await openLocal();
+    await leave();
+    const { strFromU8, unzipSync, zipSync } = await import("fflate");
+    const { customFontList, registerCustomFont, unregisterCustomFont } = await import("@/lib/textFonts");
+    const letter = { ha: 700, x_min: 0, x_max: 600, o: "m 0 0 l 600 0 l 300 700 l 0 0 " };
+    const id = `custom:${"a".repeat(16)}`;
+    registerCustomFont({ id, name: "Mine", data: { glyphs: { A: letter, b: letter, " ": { ...letter, o: "" } }, familyName: "Mine", ascender: 800, descender: -200, underlinePosition: -100, underlineThickness: 50, boundingBox: { xMin: 0, xMax: 600, yMin: 0, yMax: 700 }, resolution: 1000, original_font_information: {} } as never }, true);
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [{ ...box("t", 20), kind: "text", text: "Ab", font: id } as never]; });
+    const fontsOf = (lyl: Uint8Array) => (JSON.parse(strFromU8(unzipSync(lyl)["project.json"])).fonts ?? []).map((font: { id: string }) => font.id);
+    expect(fontsOf(server.bytes)).toEqual([id]);
+    const zip = zipSync({ "Part.lyl": server.bytes }, { level: 0 });
+    [server.bytes, server.revision] = mine;
+    unregisterCustomFont(id);
+    const known = customFontList().map((font) => font.id);
+    localStorage.setItem("layerling.projects", "[]");
+    await reload("/");
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zip as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    await until(() => designs().length === 1, "the design from the backup");
+    await finish();
+    expect(fontsOf(seen.stored.get(designs()[0].id)!.lylPackage)).toEqual([id]);
+    expect(customFontList().map((font) => font.id)).toEqual(known);
+  });
+
+  it("the version kept is the stored one, not a copy of it", async () => {
+    const id = await openLocal();
+    await leave();
+    await askAboutBackup();
+    const stored = seen.stored.get(id)!.lylPackage;
+    await replaceIt();
+    await finish();
+    expect(seen.kept[0].bytes).toBe(stored);
+  });
+
+  it("a backup made on the start page lets go of what packing it kept ready, with a design open as well", async () => {
+    // jsdom's own Blob takes no bytes here.
+    const jsdomBlob = Blob;
+    const nodeBlob = (await import("node:buffer")).Blob;
+    URL.createObjectURL ??= () => "blob:backup";
+    URL.revokeObjectURL ??= () => {};
+    const id = await openLocal();
+    // A save of the open design keeps it for the next one.
+    const before = seen.stored.get(id)!.lylPackage;
+    seen.forgotten = 0;
+    await width(31);
+    await finish();
+    expect([seen.stored.get(id)!.lylPackage === before, seen.forgotten]).toEqual([false, 0]);
+    await leave();
+    const backUp = async (meanwhile = async () => {}) => {
+      seen.forgotten = 0;
+      vi.stubGlobal("Blob", nodeBlob);
+      const button = [...host!.querySelectorAll<HTMLButtonElement>(".dashboard-backup-button")].find((entry) => entry.textContent === t("dashboard.backupAll"))!;
+      await act(async () => button.click());
+      await meanwhile();
+      await until(() => said().includes(".zip"), "the backup").finally(() => vi.stubGlobal("Blob", jsdomBlob));
+      await finish();
+    };
+    // Also with the editor behind the start page, which keeps the design (Antigravity's second round, gap 3).
+    await backUp();
+    expect(seen.forgotten).toBe(1);
+    // And with the open design being saved just then: that save lets go of nothing while a design is open.
+    seen.stored.set("other", { ...seen.stored.get(id)!, id: "other" });
+    await otherTab((list) => [...list, { ...list[0], id: "other", name: "Other" }]);
+    let read = () => {};
+    let write = () => {};
+    seen.holdRead = { id: "other", go: new Promise((resolve) => { read = resolve; }), asked: 0 };
+    await backUp(async () => {
+      await until(() => seen.holdRead!.asked > 0, "the second design of the backup");
+      seen.holdWrites = new Promise((resolve) => { write = resolve; });
+      seen.waiting = 0;
+      await width(52);
+      await until(() => seen.waiting > 0, "the save of the open design");
+      seen.holdRead = null;
+      read();
+    });
+    expect(seen.forgotten).toBe(1);
+    seen.holdWrites = null;
+    write();
+    await finish();
+    await reload("/");
+    await until(() => host!.querySelector(".dashboard-backup-button"), "the start page");
+    // Its card has another name than the package: it is packed anew.
+    await otherTab((list) => list.map((entry) => (entry.id === id ? { ...entry, name: "Renamed", cardAt: Date.now() } : entry)));
+    await backUp();
+    expect(seen.forgotten).toBeGreaterThan(0);
+  });
+
+  it("a backup with a design of a newer layerling says that this is why it cannot be read", async () => {
+    await openLocal();
+    await leave();
+    const { strFromU8, strToU8, unzipSync, zipSync } = await import("fflate");
+    const files = unzipSync(server.bytes);
+    const document = JSON.parse(strFromU8(files["project.json"]));
+    files["project.json"] = strToU8(JSON.stringify({ ...document, formatVersion: 99, minimumReaderVersion: 99, createdWithVersion: "99.0.0" }));
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zipSync({ "Later.lyl": zipSync(files) }, { level: 0 }) as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    const { LYL_CREATED_WITH_VERSION: current } = await import("@/lib/lylConstants");
+    await until(() => said().includes(t("error.newerDesign", { saved: "99.0.0", current })), "the reason");
+    expect(designs()).toHaveLength(1);
+  });
+
+  it("a server design: the last change is stored and goes to the server once", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(() => width(30));
+    await finish();
+    expect([server.uploads, await storedCopy(id)]).toEqual([["a30 [] []"], "a30 [] []"]);
+  });
+
+  it("an untouched server design sends nothing", async () => {
+    await openStartPage();
+    await openCard();
+    const stored = seen.stored.get(designs()[0].id);
+    await switchOver(() => undefined);
+    await finish();
+    expect([server.tried, designs().filter((design) => design.sharedProject).length, seen.stored.get(stored!.id) === stored]).toEqual([0, 1, true]);
+  });
+
+  it("a server design changed while a value is still held: stored, and sent once", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(async () => {
+      await act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(true));
+      await width(31);
+    });
+    await finish();
+    expect([await storedCopy(id), server.uploads]).toEqual(["a31 [] []", ["a31 [] []"]]);
+  });
+
+  it("a note typed in the last moment goes along", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(() => act(async () => (view() as unknown as { onNoteAdd: (point: object) => void }).onNoteAdd({ x: 1, y: 0, z: 1 })));
+    await finish();
+    const { importLylProject } = await import("@/lib/lylProject");
+    expect((await importLylProject(seen.stored.get(id)!.lylPackage.slice())).history.at(-1)!.notes).toHaveLength(1);
+    expect(server.uploads.length).toBe(1);
   });
 });

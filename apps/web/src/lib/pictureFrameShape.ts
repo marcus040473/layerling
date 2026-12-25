@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { pictureFrameMesh } from "@/lib/pictureFrame/frameGeometry";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE, type PictureFrameKeyhole } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnAlong, pictureFrameTurnBar, pictureFrameTurnBox, pictureFrameTurnLayout, pictureFrameTurnStops, PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
@@ -33,6 +33,14 @@ const buildCache = new Map<string, { triangles: Float32Array; size: { width: num
  */
 function naturalBuild(settings?: PictureFrameSettings | null) {
   const key = `${pictureFrameSettingsKey(settings)}|kernel:${pictureFrameKernelRevision(settings)}`;
+  // Also when it is kept as it is drawn before the kernel is there: who asks for it whole is told by that (madeWhole).
+  if (pictureFrameNeedsKernel(settings) && !loadedManifoldRuntime()) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), the frame stays as it is.
+    }
+  }
   const cached = buildCache.get(key);
   if (cached) return cached;
   const { positions, indices } = withHangers(settings);
@@ -44,6 +52,10 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
     maxY = Math.max(maxY, positions[i + 1]);
     maxH = Math.max(maxH, positions[i + 2]);
   }
+  // The knuckles of a hinge that closes flat stand out above the face. Drawn without them, before the kernel has loaded,
+  // the frame has the finished one's box already.
+  const { hinge } = pictureFramePair(settings);
+  if (hinge) maxH = Math.max(maxH, hinge.axis + hinge.radius);
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
   const triangles = new Float32Array(indices.length * 3);
@@ -65,7 +77,11 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
  * to cut, turn buttons or two pictures, else 0. For cache keys, so a frame drawn without them is drawn again with them.
  */
 export function pictureFrameKernelRevision(settings?: PictureFrameSettings | null) {
-  return pictureFramePair(settings).kind !== "one" || pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0 ? manifoldRevision() : 0;
+  return pictureFrameNeedsKernel(settings) ? manifoldRevision() : 0;
+}
+
+function pictureFrameNeedsKernel(settings?: PictureFrameSettings | null) {
+  return pictureFramePair(settings).kind !== "one" || pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0;
 }
 
 /** A closed outline of a slot `width` wide whose two round ends lie `length` apart straight up from (x, y). */
@@ -232,7 +248,7 @@ function withHangers(settings?: PictureFrameSettings | null): { positions: Float
   } catch {
     return pair.kind === "one" ? single : besideEachOther(single, pair.shift);
   } finally {
-    for (const value of made) value.delete?.();
+    for (const value of made) freeManifold(value);
   }
 }
 

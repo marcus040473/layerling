@@ -260,6 +260,12 @@ Először várj. A vágásokat, csoportokat és élmunkákat a háttérben szám
 
 Bővebben: [Ha a layerling lassúnak tűnik](chapter:view-and-workplane#ha-a-layerling-lassunak-tunik)
 
+### A layerling szerint egy részét nem sikerült betölteni. Mit tegyek?
+
+A program egyik fájlja nem érkezett meg, vagy a számítógépeden lévő másolata sérült. A tárolt terveidet ez nem érinti. Internetkapcsolat mellett menj vissza a kezdőlapra, és nyisd meg újra a tervet: a sérült fájlt a layerling ilyenkor magától letölti a szerverről. Ha az üzenet megmarad, zárd be teljesen a layerlinget, és indítsd el újra néhány perc múlva. Ne töröld emiatt a böngésző adatait: azzal a terveid is törlődnének.
+
+Bővebben: [Frissítések](chapter:offline-and-install#frissitesek)
+
 ### A 3D nézet üres marad, vagy egy üzenet szerint nem tudott elindulni. Mit tegyek?
 
 A böngésző nem tudta elindítani a WebGL-t, amely a 3D nézetet rajzolja. Az ok a böngészőben vagy a videokártya illesztőprogramjában van, nem a tervedben, és a tárolt terveid nem törlődnek. Zárd be a többi 3D tartalmú lapot, és indítsd újra a böngészőt, kapcsold be a hardveres gyorsítást, engedélyezd a WebGL-t, ha egy adatvédelmi beállítás vagy bővítmény blokkolja, és frissítsd a böngészőt és a videokártya illesztőprogramját. Gyors próba egy másik böngésző.
@@ -297,6 +303,12 @@ Bővebben: [Kitöltés és sziluett](chapter:sketches#kitoeltes-es-sziluett)
 A fallal és üres belsővel exportált modell két felületből áll: a külső és a belső héjból. Ezek összetartoznak, ezért a(z) {{ui:inspector.separateParts}} nem választja szét őket. Tegyél a modellbe egy egyszerű alakzatot, például egy dobozt vagy egy gömböt úgy, hogy az egész üres belsőt lefedje, de ne lógjon ki a falból, jelöld ki mindkettőt, és kattints a(z) {{ui:editor.tool.group}} gombra: a modell ekkor tömör.
 
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
+
+### Simíthatok hálót, vagy mozgathatok egyes pontokat?
+
+Nem. A layerling pontos testekhez készült, ezért nincs benne eszköz felület simítására vagy formázására, sem egyes pontok húzására. A szkennelt modellt vagy figurát importálás előtt simítsd el a MeshLabban vagy a Blenderben. Egy alkatrész egy-egy helye itt is javítható: a(z) {{ui:editor.tool.deleteFace}} levesz egy dudort vagy lekerekítést a pontos lapokkal rendelkező testről, a(z) {{ui:faceTool.title}} egy sík lapot kitol vagy benyom, a(z) {{ui:editor.tool.hull}} pedig két kis dobozra alkalmazva, egy-egy a lépcső két oldalán, kitölti a lépcsőt. Ami kiáll, azt egy {{ui:inspector.hole}} beállítású alakzattal vágod le.
+
+Bővebben: [Lapok törlése](chapter:edges-and-hollowing#lapok-toerlese) és [Lap kitolása vagy benyomása](chapter:select-and-arrange#lap-kitolasa-vagy-benyomasa)
 
 ## Lekerekítések és letörések
 
@@ -498,11 +510,29 @@ Ha a szeletelője, például a Creality Print, nem veszi át a különálló tes
 
 Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 
+### Hogyan nyomtatok két anyagot, például TPU-t és PETG-t úgy, hogy összetartsanak?
+
+Kapcsold be a szeletelőben a **beam interlocking** (gerendás összekapcsolás) beállítást: ahol a két filament összeér, mindkettőből gerendákat nyomtat a másikba, és néhány rétegenként megváltoztatja az irányukat. Az OrcaSlicer, a Bambu Studio és a PrusaSlicer 2.9 tudja; alapból ki van kapcsolva. A layerlingből ehhez két, hézag nélkül érintkező test kell: vágd ketté az alkatrészt a {{ui:editor.tool.split}} eszközzel, a {{ui:split.connectors}} beállítása {{ui:split.connectors.none}} legyen, adj mindkét félnek saját színt, és exportálj 3MF-et. A szeletelőben hagyd meg mindkettőt egyetlen objektum részeként. Ha maga a modell is tartsa őket, válaszd inkább ezt: {{ui:split.connectors.dovetail}}, állítsd a {{ui:split.connectorClearance}} értékét 0-ra, és kapcsold ki ezt: {{ui:split.dovetailChamfers}}. Előbb nyomtass egy kis próbadarabot, mert nem minden anyagpár tart egyformán jól.
+
+Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
+
 ### Nem illenek egymásba az alkatrészeim. Mekkora hézag kell nekik?
 
 Általában 0,2–0,4 mm, a nyomtatótól függően. Az illesztési próba megméri: nyomtasd ki a hét lyukas kis lapot, keresd meg a legszűkebb lyukat, amelyben a csap még forog, és ezt az értéket add meg a nyomtatód hézagaként. Az új fedelek, fecskefarkak és menetek ezután ebből indulnak ki.
 
 Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyomtatod-hezaga-az-illesztesi-proba)
+
+### A csavarom a nyomtatott anyába illik, de a menetes furatba nem. Miért?
+
+A {{ui:thread.bore}} ugyanúgy van kivágva, mint az {{ui:thread.nut}}, de saját beállításai vannak, és nem veszi át az anyáét. A legegyszerűbb: kettőzd meg a jó anyát, állítsd a {{ui:inspector.threadRole}} mezőt erre: {{ui:thread.bore}}, így a {{ui:prop.clearance}} és a tengelyirányú hézag megmarad, majd add meg a hosszt. Ezután használd az alkatrészen a {{ui:editor.tool.ungroup}} gombot, cseréld a régi menetet erre, majd újra a {{ui:editor.tool.group}} gombot. A vastag alkatrészen átmenő menet hosszabb, mint az anyában, és nehezebben forog; ha még mindig elakad, adj 0,1 mm-t a {{ui:prop.clearance}} értékhez.
+
+Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
+
+### Ellenőrizhetem a mozgó alkatrészeket nyomtatás előtt?
+
+A layerling nem szimulál mozgást, csuklókat vagy áramlást, de az alkatrészeket állásonként ellenőrizheted. A(z) {{ui:editor.tool.clearance}} minden párnál megmutatja, hogy az alkatrészek átfedik vagy érintik-e egymást, vagy túl szorosan állnak-e. Forgó alkatrésznél tedd a forgatási pontot a tengelyre ezzel: {{ui:editor.tool.rotationPivot}}, írj be egy szöget itt: {{ui:inspector.rotation}}, majd ellenőrizd újra. Így csak azokban az állásokban találod meg az ütközéseket, amelyeket kipróbálsz.
+
+Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese), [Forgatás és a forgatási pont megadása](chapter:select-and-arrange#forgatas-es-a-forgatasi-pont-megadasa)
 
 ### Miért mondja a layerling, hogy egy alkatrész nem fér el a nyomtatóban?
 

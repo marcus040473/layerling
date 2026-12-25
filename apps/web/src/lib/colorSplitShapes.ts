@@ -12,6 +12,7 @@ import { canPaintShape } from "@/lib/paint";
 import { paintBandSlabs, paintedWorldMesh } from "@/lib/paintMesh";
 import { createLocalId } from "@/lib/localIds";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -111,17 +112,18 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
         positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
       }
       const number = numbers.get(piece.color) ?? parts.length + 1;
-      const shape = splitShapeFromWorldPositions(first, positions, createLocalId(`${first.id}-colour-${number}`), t("split.colorPieceName", { name: first.name, number }));
+      const shape = splitShapeFromWorldPositions(first, positions, createLocalId(`${first.id}-colour-${number}`), t("split.colorPieceName", { name: displayShapeName(first), number }));
       if (!shape) return { parts: null, error: t("split.error.store") };
       parts.push(canonicalizeShape({ ...shape, color: piece.color }));
     }
     return { parts, fine: result.fine };
   } catch (error) {
+    noteManifoldFault(error);
     const message = error instanceof Error ? error.message : String(error ?? "");
     return { parts: null, error: message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown") };
   } finally {
     // A handle that is both a result of one step and the input of the next is in the list once, and let go of once.
-    new Set(created).forEach((solid) => solid.delete?.());
+    new Set(created).forEach(freeManifold);
   }
 }
 

@@ -48,6 +48,10 @@ export const SURFACE_TEXTURE_DEFAULT_LIMITS: Record<string, readonly [number, nu
   brickHeight: [0.5, 100],
   brickJoint: [0.1, 10],
   brickVary: [0, 1],
+  brickSizes: [0, 1],
+  brickPlaster: [0, 0.95],
+  brickPlasterHole: [1, 100],
+  brickPlasterDepth: [0.1, 5],
   sidingLap: [0, 1],
   sidingGap: [0, 10],
   timberHeight: [3, 300],
@@ -71,7 +75,7 @@ export const SURFACE_TEXTURE_DEFAULT_LIMITS: Record<string, readonly [number, nu
 
 const INTEGER_KEYS = new Set(["crackCount", "crackSeed", "seed", "woodKnots", "timberRails"]);
 const BOOLEAN_KEYS = new Set([
-  "keepEdges", "outside", "inside", "crackGold", "patternPart", "textVertical", "tileFromBottom", "imageInvert",
+  "keepEdges", "outside", "inside", "crackGold", "patternPart", "brickLoose", "textVertical", "tileFromBottom", "imageInvert",
 ]);
 const CHOICE_KEYS = new Set([
   "profile", "bumpGrid", "capStyle", "capEdge", "direction", "projection", "axis", "detail",

@@ -2,7 +2,7 @@ import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { colorWithoutName } from "@/lib/cssColorNames";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
-import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { BlendDetail, GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 export type {
   LayerlingMcpSketchCircleInput,
   LayerlingMcpSketchPointInput,
@@ -69,6 +69,9 @@ export type LayerlingMcpShapeSummary = {
   groupResize?: GroupResizeMode;
   /** A hull: whether the holes and hollows of its parts stay open (Discussion #1440). */
   keepHoles?: boolean;
+  /** A blend: over how many mm its parts flow into each other, and how finely (Discussion #2166). */
+  blendRadius?: number;
+  blendDetail?: BlendDetail;
   importedTriangles: number;
   cadDisplayEdgeCount: number | null;
   sketchPointCount: number;
@@ -111,6 +114,7 @@ export type LayerlingMcpShapeSummary = {
   fan?: WorkplaneShape["fan"];
   energyChain?: WorkplaneShape["energyChain"];
   foldingHandle?: WorkplaneShape["foldingHandle"];
+  frenchCleat?: WorkplaneShape["frenchCleat"];
   /** A tool insert (Discussion #2427): the settings it was made with, and how many pockets it has. */
   toolInsert?: { settings: NonNullable<WorkplaneShape["toolInsert"]>["settings"]; pockets: number };
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
@@ -198,6 +202,7 @@ export type LayerlingMcpCommandName =
   | "ungroup_objects"
   | "intersect_objects"
   | "hull_objects"
+  | "blend_objects"
   | "cookie_cutter"
   | "make_adapter"
   | "flexi_joints"
@@ -257,6 +262,7 @@ export type LayerlingMcpCommandName =
   | "create_fan"
   | "create_energy_chain"
   | "create_folding_handle"
+  | "create_french_cleat"
   | "reference_image"
   | "set_section_view"
   | "set_history_view"
