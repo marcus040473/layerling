@@ -152,7 +152,10 @@ Berlin time, the fields themselves as ISO times in UTC.
    Stefan in 3 to 6 lines. A second report on the same day updates this card.
 6. **Facts that changed on existing cards:** when Stefan took a PR and the answer is in the thread too, tick the card
    (`entscheidung: "erledigt"`, `erledigt_am`). When only one of the two happened, leave the card and say it in the
-   note card. Ask Marcus before you change anything else on a card.
+   note card. **A thanks card (`art: "dank"`) is ticked the same way as soon as its answer is posted
+   (`posten.gepostet_am` set), without asking** (Marcus's decision of 26 December 2026). This is for `dank` only: a
+   `rueckfrage` or any other card is not ticked for its posted answer alone. Ask Marcus before you change anything else
+   on a card.
 7. **His ideas:** collection `ideen`, each with `status: "neu"`: make it a card (step 2, `art: "wunsch"` or `frage`)
    and set the idea to `status: "aufgenommen"` with `antwort` (one sentence where it is now).
 8. **No other report entry:** the old entry `bericht-aktuell` is not used any more; the head of the page is the report.
