@@ -28,6 +28,8 @@ import { WorkspaceProfiles } from "@/components/workplane/WorkspaceProfiles";
 import { SettingsFileButtons } from "@/components/workplane/SettingsFileButtons";
 import { FileBackupSettingsSection } from "@/components/workplane/FileBackupSettingsSection";
 import { createPortal } from "react-dom";
+import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
+import { customFontList, onCustomFontsChanged, textFontLabel } from "@/lib/textFonts";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 import { APP_THEME_OPTIONS, type AppThemePreference } from "@/lib/appTheme";
 import { setToolbarSize, TOOLBAR_SIZE_OPTIONS, type ToolbarSize } from "@/lib/toolbarSize";
@@ -124,7 +126,7 @@ import {
 } from "@/lib/cornerRulerStore";
 import { formatLengthWithUnit, lengthDisplayUnit, measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
 import { shapeAssetDefaultDimensions, shapeAssetLabel, shapeAssetSpecialDefaults, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_GRID_BLOCK_SIZE, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MAX_WORKSPACE_SIZE, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, MIN_GRID_BLOCK_SIZE, MIN_WORKSPACE_SIZE, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, normalizeFlushFaces, normalizeMouseScheme, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
+import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_HOLE_COLOR, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_GRID_BLOCK_SIZE, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MAX_WORKSPACE_SIZE, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, MIN_GRID_BLOCK_SIZE, MIN_WORKSPACE_SIZE, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, normalizeFlushFaces, normalizeHoleColorMode, normalizeMouseScheme, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
 import { storeViewHabits } from "@/lib/viewHabits";
 import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, IMPERIAL_GRID_BLOCK_PRESETS, inchGridPresetMm, workplaneGridPalette } from "@/lib/workplaneGrid";
 import type { BentTubeProfile, CustomSnapGrid, GearProfile, GearType, GridSize, MouseScheme, ShapeCustomization, ShapeKind, ThreadHand, ThreadHead, ThreadProfile, ThreadRole, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -187,7 +189,7 @@ import {
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN } from "@/lib/keyholeShape";
 import { CORRUGATED_TYPES, corrugatedDefaultsForType, corrugatedLayout, corrugatedStartFields, MIN_CORRUGATED_PITCH, MIN_CORRUGATED_THICKNESS, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
-import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
+import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarClearancePatch, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_SHAFT, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT } from "@/lib/arrowShape";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
 
@@ -196,8 +198,8 @@ type WorkspaceSettingsSection = "appearance" | "controls" | "output" | "ribbon" 
 // The question mark of each tab opens that tab's own part of the guide.
 const SETTINGS_HELP_SECTION: Record<WorkspaceSettingsSection, GuideSection> = {
   appearance: "settingsAppearance",
-  controls: "settingsControls",
-  output: "exporting",
+  controls: "settingsSelecting",
+  output: "settingsOutput",
   ribbon: "ribbonButtons",
   measurement: "settingsMeasurement",
   workplane: "settingsWorkplane",
@@ -273,7 +275,6 @@ const BOOLEAN_LIMIT_PRESET_LABEL_KEYS: Record<BooleanTriangleLimitPreset, Messag
   fast: "workspace.booleanTriangleLimitFast",
 };
 const HISTORY_CUSTOM_DEFAULT = 250;
-const TEXT_FONT_OPTIONS = ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil", "Japanese"];
 const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
   { value: "spur", label: "gear.spur" },
   { value: "helical", label: "gear.helical" },
@@ -355,6 +356,16 @@ function gridBlockSizeForPreset(preset: string, fallback: number) {
 
 function isHistoryLimitPreset(value: unknown): value is 30 | 50 | 100 {
   return value === 30 || value === 50 || value === 100;
+}
+
+/** The built-in fonts and those of one's own; a default this browser has no font for stays in the list, named as missing. */
+function textFontDefaultOptions(chosen: string | undefined) {
+  const options = [
+    ...BUILT_IN_TEXT_FONTS.map((value) => ({ value, label: value })),
+    ...customFontList().map((font) => ({ value: font.id, label: font.name })),
+  ];
+  if (chosen && !options.some((option) => option.value === chosen)) options.push({ value: chosen, label: textFontLabel(chosen) ?? t("font.missing") });
+  return options;
 }
 
 export function specialFieldsForShape(
@@ -462,7 +473,7 @@ export function specialFieldsForShape(
   if (kind === "text") {
     return [
       { type: "text", key: "text", label: t("prop.text"), defaultValue: defaults.text ?? "TEXT", maxLength: MAX_TEXT_LENGTH },
-      { type: "select", key: "font", label: t("prop.font"), defaultValue: defaults.font ?? "Multilanguage", options: TEXT_FONT_OPTIONS.map((value) => ({ value, label: value })) },
+      { type: "select", key: "font", label: t("prop.font"), defaultValue: defaults.font ?? "Multilanguage", options: textFontDefaultOptions(customization.font) },
       { type: "number", key: "bevel", label: t("prop.bevel"), defaultValue: defaults.bevel ?? 0, min: 0, max: 8, unit: "mm" },
       { type: "number", key: "segments", label: t("prop.segments"), defaultValue: defaults.segments ?? 0, min: 0, max: 24, step: 1 },
     ];
@@ -671,21 +682,25 @@ export function specialFieldsForShape(
   }
   if (kind === "profileBar") {
     const type = normalizeProfileBarType(customization.profileBarType);
-    const start = profileBarStartFields(type, dimensions.width, dimensions.height);
-    const { limits } = profileBarLayout({ ...start, ...customization, width: dimensions.width, height: dimensions.height });
+    const start = profileBarStartFields(type, dimensions.width, dimensions.height, { double: customization.profileBarDouble, clearance: customization.profileBarClearance ?? defaults.profileBarClearance });
+    const { limits, flange } = profileBarLayout({ ...start, ...customization, width: dimensions.width, height: dimensions.height });
     const slotted = type === "slotted";
+    // A C purlin's lip is measured from the outside, so it is at least as long as its side is thick (lib/profileBar).
+    const minSlot = type === "c" ? flange : MIN_PROFILE_BAR_SLOT;
     return [
       { type: "select", key: "profileBarType", label: t("prop.profileBarType"), defaultValue: "i", options: PROFILE_BAR_TYPES.map((value) => ({ value, label: t(`profileBar.${value}`) })) },
       { type: "number", key: "profileBarWeb", label: t("prop.profileBarWeb"), defaultValue: start.profileBarWeb, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.web), step: 0.1, unit: "mm" },
       { type: "number", key: "profileBarFlange", label: t(slotted ? "prop.profileBarLip" : "prop.profileBarFlange"), defaultValue: start.profileBarFlange, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.flange), step: 0.1, unit: "mm" },
-      { type: "number", key: "profileBarRadius", label: t(slotted ? "prop.profileBarCorner" : "prop.profileBarRadius"), defaultValue: start.profileBarRadius, min: 0, max: Math.max(0.1, limits.radius), step: 0.1, unit: "mm" },
-      ...(slotted || type === "omega" ? [
-        { type: "number" as const, key: "profileBarSlot" as const, label: t(slotted ? "prop.profileBarSlot" : "prop.profileBarHat"), defaultValue: start.profileBarSlot ?? MIN_PROFILE_BAR_SLOT, min: MIN_PROFILE_BAR_SLOT, max: Math.max(MIN_PROFILE_BAR_SLOT, limits.slot), step: 0.1, unit: "mm" },
+      ...(type === "insert" ? [] : [
+        { type: "number" as const, key: "profileBarRadius" as const, label: t(slotted ? "prop.profileBarCorner" : "prop.profileBarRadius"), defaultValue: start.profileBarRadius, min: 0, max: Math.max(0.1, limits.radius), step: 0.1, unit: "mm" },
+      ]),
+      ...(slotted || type === "omega" || type === "c" ? [
+        { type: "number" as const, key: "profileBarSlot" as const, label: t(slotted ? "prop.profileBarSlot" : type === "c" ? "prop.profileBarLipLength" : "prop.profileBarHat"), defaultValue: Math.max(minSlot, start.profileBarSlot ?? minSlot), min: minSlot, max: Math.max(minSlot, limits.slot), step: 0.1, unit: "mm" },
       ] : []),
       ...(slotted ? [
         { type: "number" as const, key: "profileBarBore" as const, label: t("prop.profileBarBore"), defaultValue: start.profileBarBore ?? 0, min: 0, max: Math.max(0.1, limits.bore), step: 0.1, unit: "mm" },
       ] : []),
-      { type: "number", key: "profileBarClearance", label: t("prop.profileBarClearance"), defaultValue: defaults.profileBarClearance ?? 0.2, min: 0, max: MAX_PROFILE_BAR_CLEARANCE, step: 0.05, unit: "mm" },
+      { type: "number", key: "profileBarClearance", label: t(type === "insert" ? "prop.snapFitClearance" : "prop.profileBarClearance"), defaultValue: defaults.profileBarClearance ?? 0.2, min: 0, max: MAX_PROFILE_BAR_CLEARANCE, step: 0.05, unit: "mm" },
     ];
   }
   if (kind === "keyhole") {
@@ -928,12 +943,19 @@ export function WorkspaceSettingsModal({
   // A Gridfinity tray (#837) starts at a tray's size, as a new one is made, not at the bin's.
   const selectedShapeAppDefaults = selectedShapeKind === "gridfinity" && normalizeGridfinityType(selectedShapeCustomization.gridfinityType) === "tray" ? DEFAULT_GRIDFINITY_TRAY_SIZE
     // A slotted profile bar (Discussion #3039) is square: one side given is both; an omega starts as a DIN rail.
-    : selectedShapeKind === "profileBar" ? profileBarStartSize(selectedShapeCustomization) : shapeAssetDefaultDimensions(selectedShapeKind);
+    : selectedShapeKind === "profileBar" ? profileBarStartSize({ ...printerPlayShapeStart("profileBar", printerPlay, selectedShapeCustomization), ...selectedShapeCustomization }) : shapeAssetDefaultDimensions(selectedShapeKind);
   const selectedShapeEffectiveDimensions = {
     width: selectedShapeCustomization.width ?? selectedShapeAppDefaults.width,
     depth: selectedShapeCustomization.depth ?? selectedShapeAppDefaults.depth,
     height: selectedShapeCustomization.height ?? selectedShapeAppDefaults.height,
   };
+  // The own fonts come with the editor; opened from the start page this window reads them itself. One that arrives later joins the list.
+  const [, setFontRound] = useState(0);
+  useEffect(() => {
+    const stop = onCustomFontsChanged(() => setFontRound((round) => round + 1));
+    void import("@/lib/customFontStore").then(({ loadMissingCustomFonts }) => loadMissingCustomFonts()).catch(() => undefined);
+    return stop;
+  }, []);
   const selectedShapeSpecialFields = specialFieldsForShape(selectedShapeKind, selectedShapeEffectiveDimensions, selectedShapeCustomization, printerPlay);
   // The fields whose starting value comes from the fit test: their line says so instead of "App".
   const selectedShapePlayStart = printerPlayShapeStart(selectedShapeKind, printerPlay, selectedShapeCustomization) as Record<string, number | undefined>;
@@ -996,9 +1018,16 @@ export function WorkspaceSettingsModal({
         ? { width: nextValue, depth: nextValue }
         : { [key]: nextValue });
   };
+  /** Another clearance of a saved profile bar: the size saved for an insert follows it, as in the properties (Discussion #3039). */
+  const savedBarClearance = (value: number): Partial<ShapeCustomization> => {
+    const saved = selectedShapeCustomization;
+    const { width, height } = selectedShapeEffectiveDimensions;
+    const change = profileBarClearancePatch({ ...printerPlayShapeStart("profileBar", printerPlay, saved), ...saved, width, height }, value) as Partial<ShapeCustomization>;
+    return Object.fromEntries(Object.entries(change).filter(([key]) => key === "profileBarClearance" || saved[key as keyof ShapeCustomization] !== undefined));
+  };
   const setShapeSpecialNumber = (field: Extract<ShapeSpecialField, { type: "number" }>, rawValue: string) => {
     if (!rawValue.trim()) {
-      patchShapeCustomization(selectedShapeKind, { [field.key]: undefined });
+      patchShapeCustomization(selectedShapeKind, { ...(field.key === "profileBarClearance" ? savedBarClearance(field.defaultValue) : {}), [field.key]: undefined });
       return;
     }
     const parsed = field.unit === "mm" ? parseLengthInput(rawValue) : parseMeasurementInput(rawValue);
@@ -1007,6 +1036,7 @@ export function WorkspaceSettingsModal({
     const nextValue = field.step === 1 ? Math.round(clamped) : clamped;
     patchShapeCustomization(selectedShapeKind, field.key === "baseRadius" && selectedShapeKind === "cone"
       ? { baseRadius: nextValue, width: nextValue * 2, depth: nextValue * 2 }
+      : field.key === "profileBarClearance" ? savedBarClearance(nextValue)
       : { [field.key]: nextValue });
   };
   // The app's own colour is not stored, so the kind goes on following it (as with "Save as default").
@@ -1348,6 +1378,26 @@ export function WorkspaceSettingsModal({
                       <span>{t("workspace.holeOpacitySolid")}</span>
                     </small>
                   </label>
+                  <label className="workspace-select" data-help={t("workspace.holeColorHint")}>
+                    <span>{t("workspace.holeColor")}</span>
+                    <select
+                      value={workspace.holeColorMode}
+                      onChange={(event) => patchWorkspace({ holeColorMode: normalizeHoleColorMode(event.currentTarget.value) })}
+                    >
+                      <option value="grey">{t("workspace.holeColorGrey")}</option>
+                      <option value="body">{t("workspace.holeColorBody")}</option>
+                      <option value="custom">{t("workspace.holeColorCustom")}</option>
+                    </select>
+                    <small>{t("workspace.holeColorHint")}</small>
+                  </label>
+                  <ColorSettingControl
+                    label={t("workspace.holeColorOwn")}
+                    color={hexOrDefault(workspace.holeColor, DEFAULT_HOLE_COLOR)}
+                    defaultColor={DEFAULT_HOLE_COLOR}
+                    presets={HOLE_COLOR_PRESETS}
+                    disabled={workspace.holeColorMode !== "custom"}
+                    onChange={(holeColor) => patchWorkspace({ holeColor })}
+                  />
                   <label className="workspace-select" data-help={t("workspace.flushFacesHint")}>
                     <span>{t("workspace.flushFaces")}</span>
                     <select
@@ -2459,6 +2509,16 @@ const SKETCH_GRID_PRESETS = [
   "#333333",
   "#0e69f1",
   "#2f8f5b",
+  "#ffffff",
+] as const;
+
+const HOLE_COLOR_PRESETS = [
+  DEFAULT_HOLE_COLOR,
+  "#e0842f",
+  "#0e69f1",
+  "#23a66f",
+  "#945bd4",
+  "#333333",
   "#ffffff",
 ] as const;
 

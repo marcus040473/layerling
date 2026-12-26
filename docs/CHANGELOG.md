@@ -6,6 +6,62 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Cutting large imported meshes: the message raises the limit itself (Discussion #3090, lshantz):** A hole in an imported mesh of more than 250,000 triangles stopped at a message that read as if this were a fixed limit of the browser. It is only the default of **Cut imported meshes up to** in the settings. The message now has a button that raises the limit far enough for this mesh, up to 5 million triangles, and after Group it groups again right away. It stays until you close it, puts its buttons below the text, and **Read more** leads to a new question in the FAQ. When the limit stopped another tool, the button only raises it and asks you to repeat the step.
+
+- **Profile bar: C purlin (Discussion #3082, HWKPARISTX):** One more section for the **Profile bar** under Basic shapes, the C purlin of metal buildings: a U channel whose two sides end in lips turned back in. **Lip length** is how far they reach in, measured from the outside (6 mm to begin with); the lips are as thick as the sides. It stands on its lips, so only the web on top is bridged when printed. As a hole it cuts the slot it slides in, it is an exact body like the other sections, and it can be made over MCP (`profileBarType: "c"`). The U channel is no longer called "U channel (C)", so the two are not mixed up.
+
+- **Sketch: Duplicate repeats the last move, as in the 3D editor (Discussion #3081, tomzehner1):** Dragging a copy off with Alt and then pressing Ctrl+D did not go on in that direction: the next copy looked for a free spot, usually to the right, and after a drag to the left the copies went round the original. Now Ctrl+D repeats the way the copy was dragged, in any direction and as often as you press it, so one drag and a few presses make a row. A copy you move after duplicating it, with the mouse or the arrow keys, is repeated the same way. While no copy was moved, or once you select something else or turn or resize the copy, the next one goes on a free spot as before.
+
+- **Flush faces: the stripes are the same whatever is selected (Discussion #2406, uggyuggy):** The same face had narrow stripes with one body selected and wide ones with another, as their width followed the size of the place where the bodies lie flush. Now all stripes are equally wide and follow only the zoom of the view, in steps, so they look about as fine on small and on large parts.
+
+- **Nordic Hook, Box and Cup: a snap lock that should hold better in PLA (Discussion #2921, mdw1416; PR #3083 by @marcus040473):** Printed in PLA, a firm push from below still freed the hook. The two legs of the springy tongue are now up to 4.2 mm wide instead of 3.2 mm and a little thicker at the root, by calculation about 45 % stiffer, while they bend with the same strain of about 1 %. It has not been printed yet. The plate stays 4 mm thick; the back of a cup can get up to 2 mm wider. On a hook less than about 15 mm wide the legs end at its sides, so it gains less. The fingernail needs a little more force as well. Saved designs with the lock get the new tongue when they are opened.
+
+- **Pattern: the window shows how large the whole pattern gets (Discussion #3073, uninteressant2026):** Above the buttons of the Pattern window you now read how wide (X), long (Y) and high (Z) the whole pattern gets, the original included, in the unit of your workspace. It follows every change in a row, a grid and a circle, so you see before creating it whether the pattern fits where it should go.
+
+- **Hole colour: grey, the colour of the body, or one of your own (Discussion #3074, @uninteressant2026):** Holes that are not grouped yet were always drawn grey. **Hole color** under Settings → Appearance, below **Hole opacity**, now also draws each hole in the colour it has as a solid, or all of them in one colour you choose. Coloured holes always have a dark line round them, so that they do not pass for see-through bodies, and **Show holes more clearly** then only makes them denser. Grey stays the default, and only the view changes, not the bodies or what is exported.
+
+- **Hollow: the box extras are easier to find (drucktipps3d forum, DS3003 and Horstelix):** Dividers, stacking, the Gridfinity floor, shelf ledges and the loose tray sit in the section "Box extras" of the Hollow panel. Folded away, it now names what is inside for the open sides at hand, and once you unfold it, it stays unfolded for the next body too. With the direction Outward, where the extras are not available, a line says why instead of the section just missing.
+
+- **Text: the letter size beside the text, and your own font for every new text (drucktipps3d forum, Kanal-Nautiker):** A selected text now shows its letter size next to it on the workplane, with its name, so it is not mistaken for the size of the box around the word. Click it to type another one, also as a calculation. "Save as default" now keeps a font of your own and the Japanese one too: before, they were dropped without a word and new texts went on starting in Sans. The own fonts are also in the list under Settings, Shape defaults. The guide says more clearly that the letter size is measured in X and Y and the height in Z.
+
+- **STEP export and Make exact: the straight walls of letters stay straight:** The curved walls of letters, gears and arches stand upright, but some were rebuilt as pieces of a sphere or a ring and bulged by up to 0.4 mm. They are cylinders now, or flat strips where no cylinder fits. Real spheres and rings stay what they are. Fillets and chamfers already in a design keep their edges, so where the straight wall would move one, the edge tool keeps the earlier face.
+
+- **Several bodies scaled on a wall, a slope or a turned workplane:** With the workplane on a wall, an underside or a slope, or turned on the plate, several selected bodies did not always grow the way the handle was pulled, and could leave the face they stand on. They now scale there as they do on the plate, also with typed sizes and with hidden bodies in the selection.
+
+- **A see-through ruler keeps its scale clear:** Made see-through with T, a ruler showed its scale under a grey veil, because the inside of its underside was drawn over it.
+
+- **AI bridge: a ruler or a reference image can no longer be made a hole:** It cuts nothing, and its scale or picture disappeared. `layerling_create_shape` and `layerling_update_object` now say so instead. `hole: false` still turns back one that already is a hole.
+
+- **Profile bar: a slot insert, and the slotted extrusion of 20 × 40 mm (Discussion #3039, @plazmabokor):** Two additions to the **Profile bar** under Basic shapes. **Slot insert** is a new section that slides into the slot of the slotted extrusion from the end and closes it flush with the outside. You pick 20, 30 or 40 mm and it takes its measures from that profile, less a clearance on every side (0.2 mm, or your printer's play); change the clearance and its size follows. It lies on its wide side and prints without supports. The slotted extrusion now also comes as **20 × 40 mm**: two slots on each long side, one on each short side, two bores and a hollow between them. A bar you stretched to 20 × 40 mm yourself stays as it was. Both are exact bodies, and both can be made over MCP.
+
+- **Keep proportions: the measures inside a body grow along:** Corrugated sheets, profile bars, arrows, shaped cylinders and house roofs kept their old walls, waves and rims when you pulled or typed them larger with the proportions kept; a corrugated sheet at twice the size had twice as many waves. They now scale like with "Scale by percent", in a selection and with typed sizes too, and a shaped cylinder with an opening gets exactly the height it should.
+
+- **History: "Delete largest steps" frees what it says:** An imported mesh counted twice once the body was rounded or hollowed, so the history looked larger than it is, and deleting the step of the import could free nothing. Sizes and selection now go by what a step really frees.
+
+- **Server designs:** A design left before a picture of it could be taken no longer makes other tabs wait for it; its change is sent when it is opened again. layerling also no longer keeps trying to save a design that was deleted.
+
+- **Start page:** After the open design was deleted or replaced from a backup, an empty editor kept running behind the start page. It is closed now.
+
+- **Updates on a bad connection:** A connection that broke off at the wrong moment could mix two versions of the calculation core, and grouping failed until the page was loaded again. Drawings, backups, fonts and imported meshes also recover by themselves now when a program file stored in the browser is damaged.
+
+- **Out of memory during STEP import and export:** The next try starts with a fresh CAD kernel. Before, it could keep failing until the page was loaded again. The outline of an imported mesh in the sketcher comes back by itself as well.
+
+- **Messages in your language:** About 30 messages about Gridfinity floors, dividers, shelf ledges, stacking and deleted faces appeared in English in some places, for example while resizing a hollowed box.
+
+- **Faster and lighter:** Offset of a very finely drawn name tag with a cable channel no longer stops the editor for seconds (a check took 12 seconds at 39,000 triangles, now 0.13). Painted bodies above 200,000 triangles leave out their edge lines, the previews of Lid and Stretch do less work, and a closed 3D view no longer stays in memory.
+
+- **Keys:** Keys of your own no longer run while you type in the font list, the pattern list, the vase drawing or the list of updates. In the history view, Esc closes an open window first and Ctrl+E opens the export; preview and presentation can no longer be switched on there and hide its bar. A held key such as Ctrl+V, Ctrl+D or Q does its job once. The list of updates stays usable during the Interactive Help, and on a Mac the right-click menu shows ⌥C instead of Alt+C.
+
+- **Align on baseline:** Texts no longer jump to the line of a hidden, locked text.
+
+- **Reference image:** It no longer shows settings that only a box has, such as roundings, taper and slope, and it cannot be a keep-shape zone.
+
+- **Fonts of custom shapes:** Fonts that came with custom shapes from a file or a backup no longer turn up in the font list with letters missing.
+
+- **AI bridge:** It reads the real measures of corrugated sheets and profile bars, takes the first object you name as the leading one for `layerling_lay_flat` and `layerling_place_on_face`, and no longer changes hidden objects where the editor would not. `layerling_blend_objects` accepts `null` for radius and detail, and refusals name a reference image as such.
+
+- **Guide:** New parts on the settings under "Saving and export" and three more under "Controls"; the question marks of both tabs lead there. "Letters on one line" and "Hole colour" are now in the overview of all 28 languages, and the lists of exact STEP shapes, lids and house parts are up to date. In Arabic, dates use the same digits as all other numbers.
+
 ## 1.215.0
 
 ### If you run your own server: please read

@@ -7,8 +7,8 @@ import { textLetterOffset } from "@/lib/textGeometry";
 import { flushPocketShape, joinedTextEdgePiece, textBackSection, textEdgeExportPieces, textEdgePieceLetters, type TextEdgePiece } from "@/lib/textFill";
 import { textHasEdge } from "@/lib/textEdge";
 import { facetedSolid } from "@/lib/facetedSolid";
-import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
-import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { freeManifold, loadedManifoldRuntime, noteManifoldFault, wasManifoldFault } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault, kernelFaultError } from "@/lib/kernelFault";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
@@ -26,7 +26,7 @@ import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
-import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
+import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
 import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
@@ -374,7 +374,7 @@ async function buildImportedBody(brep: Brep, shape: WorkplaneShape, cache?: Map<
   if (cache && cache.has(mesh.brepStep)) {
     body = cache.get(mesh.brepStep)!;
   } else {
-    const imported = await brep.importSTEP(new Blob([mesh.brepStep]));
+    const imported = orThrowBroken(await brep.importSTEP(new Blob([mesh.brepStep])));
     body = imported.ok ? imported.value as unknown as BrepSolid : null;
     if (cache) cache.set(mesh.brepStep, body);
   }
@@ -458,12 +458,20 @@ export function releaseKernelHandles(kernel: OcctKernel, handles: Array<ShapeHan
 
 /**
  * A kernel whose WebAssembly memory broke is not tried on with the next body: the export stops with the error and
- * the next one loads a fresh kernel. Any other error only leaves this body out.
+ * the next one loads a fresh kernel. Any other error only leaves this body out. Manifold's memory giving out, while it
+ * makes a text's outlines, stops the export too, but the CAD kernel is sound and stays.
  */
 function throwIfKernelBroken(error: unknown) {
-  if (!isCadModifierWasmMemoryFault(error instanceof Error ? error.message : String(error ?? ""), error instanceof Error ? error.name : "")) return;
-  dropOcctKernel();
+  if (!isKernelMemoryFault(error)) return;
+  if (!wasManifoldFault(error)) dropOcctKernel();
   throw error;
+}
+
+/** The same for brepjs's importSTEP and clone, which catch the kernel's error and give it back in the result. */
+function orThrowBroken<T extends { ok: boolean; error?: unknown }>(result: T): T {
+  const fault = result.ok ? null : kernelFaultError(result.error);
+  if (fault) throwIfKernelBroken(fault);
+  return result;
 }
 
 /** Lets go of every handle made since `mark`; only a broken kernel stops the export there. */
@@ -1167,6 +1175,18 @@ function flushPocketCutters(brep: Brep, shape: WorkplaneShape, above: WorkplaneS
 function textBackPrisms(brep: Brep, shape: WorkplaneShape, host: CadModifierProfilePart, from: number, height: number): CutterOutcome {
   const runtime = loadedManifoldRuntime();
   if (!runtime) return { skip: "the text on the back could not be built" };
+  const solids: BrepSolid[] = [];
+  for (const loops of textBackLoops(runtime, shape)) {
+    const profile: CadModifierProfilePart = { kind: "extrusion", loops, height };
+    const built = buildPlacedBody(brep, host, (kernel) => kernel.translate(profileExtrusionSolid(kernel, profile, { forStep: true }), 0, from, 0), "text on the back");
+    if ("skip" in built) return built;
+    solids.push(built.solid);
+  }
+  return { solids };
+}
+
+/** The outline and the holes of each piece of the back text. All of Manifold's part, so its fault is told from the CAD kernel's. */
+function textBackLoops(runtime: ManifoldToplevel, shape: WorkplaneShape) {
   const made: Array<{ delete(): void }> = [];
   const keep = <T extends { delete(): void }>(item: T) => {
     made.push(item);
@@ -1174,25 +1194,21 @@ function textBackPrisms(brep: Brep, shape: WorkplaneShape, host: CadModifierProf
   };
   try {
     const region = textBackSection(runtime, keep, shape);
-    if (!region || region.isEmpty()) return { solids: [] };
-    const solids: BrepSolid[] = [];
-    for (const piece of region.decompose().map(keep)) {
-      // The piece's outline and its holes; points that fall together make no edge.
-      const loops = keep(piece.simplify(1e-4)).toPolygons()
+    if (!region || region.isEmpty()) return [];
+    return region.decompose().map(keep)
+      // Points that fall together make no edge.
+      .map((piece) => keep(piece.simplify(1e-4)).toPolygons()
         .filter((ring) => ring.length > 2)
         .map((ring) => {
           const points = ring.map(([x, z]) => ({ x, z }));
           return { ...points[0], segments: [...points.slice(1), points[0]].map((point) => ({ kind: "line" as const, x: point.x, z: point.z })) };
-        });
-      if (!loops.length) continue;
-      const profile: CadModifierProfilePart = { kind: "extrusion", loops, height };
-      const built = buildPlacedBody(brep, host, (kernel) => kernel.translate(profileExtrusionSolid(kernel, profile, { forStep: true }), 0, from, 0), "text on the back");
-      if ("skip" in built) return built;
-      solids.push(built.solid);
-    }
-    return { solids };
+        }))
+      .filter((loops) => loops.length > 0);
+  } catch (error) {
+    noteManifoldFault(error);
+    throw error;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -1860,7 +1876,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
     }
     // The pieces of a mesh cut one by one, cloned, as they belong to the compound.
     const madeFrom = describe(shape, `hole ${MESH_NOT_EXACT_REASON}: no sound body came out of its cut; cut omitted`);
-    const pieces = brep.getSolids(built.solid).map((solid) => brep.clone(solid));
+    const pieces = brep.getSolids(built.solid).map((solid) => orThrowBroken(brep.clone(solid)));
     const bodies = pieces.length > 1 && pieces.every((piece) => piece.ok) ? pieces.map((piece) => (piece as { value: unknown }).value as BrepSolid) : [built.solid];
     holes.push(...bodies.map((solid) => ({ box: builtAabb(solid, shape), solid, madeFrom })));
   }
@@ -2125,7 +2141,7 @@ function trackBrepSolids(brep: Brep, owned: Set<BrepSolid>): Brep {
  */
 function cloneForCut(brep: Brep, solid: BrepSolid): BrepSolid {
   try {
-    const copy = brep.clone(solid);
+    const copy = orThrowBroken(brep.clone(solid));
     return copy.ok ? copy.value as BrepSolid : solid;
   } catch (error) {
     throwIfKernelBroken(error);
@@ -2339,7 +2355,7 @@ function withoutSpecks(brep: Brep, joined: BrepSolid): BrepSolid {
   });
   if (kept.length === 0 || kept.length === solids.length) return joined;
   // Cloned, as the solids belong to the join and go with it: brepjs hands the same ones to whoever asks next.
-  const own = kept.length === 1 ? brep.clone(kept[0]) : null;
+  const own = kept.length === 1 ? orThrowBroken(brep.clone(kept[0])) : null;
   if (own && !own.ok) return joined;
   const result = (own ? own.value : brep.compound(kept)) as BrepSolid;
   deleteSolid(joined);
@@ -2437,7 +2453,7 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
     }
     // Cloned, as the solids belong to the compound.
     for (const solid of solids) {
-      const own = brep.clone(solid);
+      const own = orThrowBroken(brep.clone(solid));
       if (!own.ok) return cluster;
       bodies.push({ ...part, solid: own.value as BrepSolid, box: solidAabb(own.value as BrepSolid) ?? part.box });
     }
@@ -2500,7 +2516,7 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
     // Some joined, some not: each body that came out on its own. Cloned, as the solids belong to the compound.
     const apart: ScopePart[] = [];
     for (const solid of solids) {
-      const own = brep.clone(solid);
+      const own = orThrowBroken(brep.clone(solid));
       if (!own.ok) return cluster;
       apart.push({ ...joinedPart, solid: own.value as BrepSolid, box: solidAabb(own.value as BrepSolid) ?? box });
     }

@@ -111,7 +111,7 @@ import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
 import { normalizeTorusAngle, torusCavityRadius, torusIsFullSolid, torusRadii, torusTubeRatio } from "@/lib/torusShape";
-import type { FlushFacesMode, WorkplaneShape } from "@/types/layerling";
+import type { FlushFacesMode, HoleColorMode, WorkplaneShape } from "@/types/layerling";
 import { OVERHANG_PLATE_TOLERANCE, overhangDownwardLimit } from "@/lib/overhangLimits";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { cadFaceHighlightColor, cadFaceHighlightPositions, type CadFacePick } from "@/lib/cadFacePick";
@@ -402,6 +402,11 @@ export const imageTextureLoader = new THREE.TextureLoader();
 export const IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT = 40000;
 /** Edge lines on every body leave out an imported mesh with more triangles than this; finding its edges would cost too much. */
 export const ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT = 100_000;
+/**
+ * A painted body keeps its lines up to here: cut up by the brush it is still a simple body, and a chosen one is hard to
+ * tell from the others without its outline. Beyond, finding them held up every stroke for a fifth of a second and more.
+ */
+export const PAINTED_EDGE_TRIANGLE_LIMIT = 200_000;
 
 /**
  * The "edge lines on all bodies" setting. Shapes are built outside React, so the
@@ -415,6 +420,9 @@ export let strongHoles = false;
 
 /** The hole opacity slider (#1566) in percent, 10 to 90; 0 is automatic and follows strongHoles. */
 export let holeOpacitySetting = 0;
+
+/** The colour of holes (Discussion #3074), handed over like the edge lines: grey, the body's own, or one chosen for all. */
+let holeColorSetting: { mode: HoleColorMode; color: string } = { mode: "grey", color: "" };
 
 /** "Flush faces" (Discussion #2902): calm (staggered depth bias), flicker (no bias, as before 1.209.0), or hatch (default: calm + diagonal hatching). */
 export let flushFaces: FlushFacesMode = "hatch";
@@ -454,6 +462,19 @@ export function setStrongHoles(enabled: boolean, opacityPercent = 0) {
   strongHoles = enabled;
   holeOpacitySetting = opacityPercent;
   return changed;
+}
+
+/** The chosen colour counts only while it is drawn, so changing it under another mode draws nothing anew. */
+export function setHoleColor(mode: HoleColorMode, color: string) {
+  const next = { mode, color: mode === "custom" ? color : "" };
+  const changed = holeColorSetting.mode !== next.mode || holeColorSetting.color !== next.color;
+  holeColorSetting = next;
+  return changed;
+}
+
+/** Holes with the dark line round them: shown more clearly, or in a colour, where they would pass for see-through solids. */
+function holesOutlined() {
+  return strongHoles || holeColorSetting.mode !== "grey";
 }
 
 export function setFlushFaces(mode: FlushFacesMode) {
@@ -729,6 +750,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     profileBarRadius: shape.profileBarRadius,
     profileBarSlot: shape.profileBarSlot,
     profileBarBore: shape.profileBarBore,
+    profileBarDouble: shape.profileBarDouble,
     profileBarClearance: shape.profileBarClearance,
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
@@ -1251,7 +1273,7 @@ export function shapeMaterialSignature(shape: WorkplaneShape): string {
     textureLook: drawnForTextureLook(shape),
     // A bin's letters in a colour of their own (#1308) are drawn in a second material; the mesh stays as it is.
     letterColor: gridfinityLabelColor(shape),
-    hole: shape.hole ? `${strongHoles ? "strong" : "plain"}:${holeOpacitySetting}` : false,
+    hole: shape.hole ? `${strongHoles ? "strong" : "plain"}:${holeOpacitySetting}:${holeColorSetting.mode}:${holeColorSetting.color}` : false,
     flushFlicker: shape.hole || !keepsMaterialAcrossSelection(shape) ? flushFaces === "flicker" : false,
     transparent: Boolean(shape.transparent),
     // A material look of its own (Discussion #1529) draws the body with another material.
@@ -1622,6 +1644,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     profileBarRadius: shape.profileBarRadius,
     profileBarSlot: shape.profileBarSlot,
     profileBarBore: shape.profileBarBore,
+    profileBarDouble: shape.profileBarDouble,
     profileBarClearance: shape.profileBarClearance,
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
@@ -2908,7 +2931,7 @@ export function shownShapes(state: Pick<ThreeState, "shapeRecords" | "officialSh
  * while these were the same need no new look at their signatures.
  */
 function drawnSettingsKey() {
-  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${flushFaces === "flicker"}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
+  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${holeColorSetting.mode}|${holeColorSetting.color}|${flushFaces === "flicker"}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
 }
 
 const recordDrawnWith = new WeakMap<object, string>();
@@ -3724,7 +3747,13 @@ export function groupChildAppearance(group: WorkplaneShape, child: WorkplaneShap
 }
 
 function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): WorkplaneShape {
-  if (group.hole) return { ...child, hole: true, color: "#b8c2cc" };
+  if (group.hole) {
+    if (holeColorSetting.mode !== "body") return { ...child, hole: true, color: HOLE_GROUP_COLOR };
+    // In the bodies' own colours the parts look as they do in the solid group.
+    return groupShowsPartColors(group)
+      ? { ...child, hole: true }
+      : { ...child, hole: true, color: holeBodyColor(group), multicolor: false };
+  }
   // One colour for the whole group, nested groups included.
   // A part's paint shows in a bundle and in a group set to Multicolor, as its export has it; a group's own paint is the
   // group's (paint.ts).
@@ -3742,6 +3771,27 @@ function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): Workplane
 // behind or inside it - and the faces where it touches another body - stays
 // visible from every side.
 export const TRANSPARENT_SOLID_OPACITY = 0.4;
+
+/** The colour a group of nothing but imported holes merged into one mesh is given (editorBooleans): a stand-in, not a chosen colour. */
+const HOLE_GROUP_COLOR = "#b8c2cc";
+
+/**
+ * The colour a hole has as a solid; a group of holes with the stand-in takes that of its first shown part. A group cut
+ * into one mesh is drawn in the group's colour also with Multicolor on: like paint, colours within one mesh show on a
+ * solid only.
+ */
+function holeBodyColor(shape: WorkplaneShape): string {
+  const parts = shape.groupedShapes;
+  if (!parts?.length || shape.color?.toLowerCase() !== HOLE_GROUP_COLOR) return shape.color;
+  return holeBodyColor(parts.find((part) => !part.hidden) ?? parts[0]);
+}
+
+/** The colour a hole is drawn in (Discussion #3074). A chosen colour stays as it is when holes are shown more clearly. */
+function drawnHoleColor(shape: WorkplaneShape) {
+  if (holeColorSetting.mode === "custom") return holeColorSetting.color;
+  if (holeColorSetting.mode === "body") return holeBodyColor(shape);
+  return strongHoles ? STRONG_HOLE_COLOR : "#b7c0c9";
+}
 
 export function holeOpacity(shape: WorkplaneShape) {
   // A chosen opacity: an imported mesh a little lighter, as in the automatic values, since its inner faces add up.
@@ -3989,7 +4039,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   const look = drawnForTextureLook(shape);
   if (look) vertexColors = false;
   const seeThrough = !look && !shape.hole && Boolean(shape.transparent);
-  const color = look ? TEXTURE_LOOK_COLOR : shape.hole ? (strongHoles ? STRONG_HOLE_COLOR : "#b7c0c9") : vertexColors ? "#ffffff" : shape.color;
+  const color = look ? TEXTURE_LOOK_COLOR : shape.hole ? drawnHoleColor(shape) : vertexColors ? "#ffffff" : shape.color;
   // A material look of its own (Discussion #1529), for a solid only and not while the texture is looked at.
   const finish = look ? finishLook(undefined) : finishLook(shapeFinish(shape));
   const roughness = look ? 0.82 : shape.hole ? 0.88 : finish.roughness;
@@ -4176,6 +4226,8 @@ export function createShapeObject(
   // Set for the parts inside a group or bundle: they are outlined in the colour of the selected body, not their own.
   outlineColor?: string,
   depthRank = 0,
+  // For a preview that draws lines of its own: the edge lines are not worked out.
+  skipEdgeLines = false,
 ): THREE.Group {
   const selectionOutlineColor = outlineColor ?? selectionOutlineColorForShape(shape);
   const group = new THREE.Group();
@@ -4184,6 +4236,7 @@ export function createShapeObject(
   group.userData.showEdges = showEdges;
   group.userData.selectionOutlineColor = selectionOutlineColor;
   group.userData.acceleratedPicking = acceleratedPicking;
+  if (skipEdgeLines) group.userData.skipEdgeLines = true;
   group.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
   attachTapeTopologyKey(group, shape);
   group.position.set(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
@@ -4208,7 +4261,7 @@ export function createShapeObject(
           // Said outright: a group saved without a choice shows its parts' colours, but with a mesh it would count
           // as one colour.
           multicolor: groupShowsPartColors(shape),
-        }, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, depthRank);
+        }, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, depthRank, skipEdgeLines);
         merged.userData.displayMesh = displayMesh;
         return merged;
       }
@@ -4220,7 +4273,7 @@ export function createShapeObject(
       .forEach((child) => {
         const childShape = groupChildAppearance(shape, child);
         const childRank = childDepthRank(depthRank, shape, child.id);
-        const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childRank);
+        const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childRank, skipEdgeLines);
         childObject.userData.groupChildId = child.id;
         content.add(childObject);
       });
@@ -4966,8 +5019,12 @@ export function cloneOwnMaterial<T extends THREE.Material>(material: T): T {
 }
 
 export function createRulerMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial) {
-  const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
-  // See-through like its sides (Ctrl+T): the scale on top stayed solid before (Antigravity, round 32).
+  const seeThrough = sideMaterial.transparent && !sideMaterial.depthWrite;
+  const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 && !seeThrough ? sideMaterial : cloneOwnMaterial(sideMaterial)));
+  // Outer faces only, as on a see-through picture (createImagePlateMaterials): the inside of the underside was laid over
+  // the scale and greyed it.
+  if (seeThrough) sideMaterials.forEach((side) => { side.side = THREE.FrontSide; });
+  // See-through like its sides (T): the scale on top stayed solid before (Antigravity, round 32).
   const topMaterial = new THREE.MeshStandardMaterial({
     color: "#ffffff",
     roughness: 0.55,
@@ -5457,6 +5514,7 @@ export function addMesh(
 }
 
 export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, prepared: THREE.BufferGeometry, shape: WorkplaneShape) {
+  if (group.userData.skipEdgeLines) return;
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
@@ -5464,21 +5522,26 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
+  // Painting cuts a body into many more triangles than it had, imported or not. The CAD kernel's own edges, drawn where a
+  // chosen body has them, cost nothing.
+  const cadEdgesShown = Boolean(group.userData.showEdges && shape.importedMesh && shape.cadDisplayEdgesVersion === 2 && shape.cadDisplayEdges?.length);
+  const paintedTriangleCount = prepared.userData.paintColors && !cadEdgesShown ? geometryTriangleCount(prepared) : 0;
   const skipHeavyImportedEdges = (Boolean(shape.importedMesh) && importedTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)
     || (shape.kind === "vase" && fittedVaseMesh(shape).triangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)
     // A picture frame with a pattern on its outer edge has thousands of stations: no line at each of them.
-    || frameTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT;
+    || frameTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT
+    || paintedTriangleCount > PAINTED_EDGE_TRIANGLE_LIMIT;
   // The setting draws a line on every body, in the colour chosen.
-  // "Show holes more clearly" (#662) gives every hole that line too, darker.
-  const allEdgeLines = (edgeLineStyle.enabled || (strongHoles && Boolean(shape.hole))) && importedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && frameTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT;
+  // "Show holes more clearly" (#662) gives every hole that line too, darker, and so does a hole colour (#3074).
+  const allEdgeLines = (edgeLineStyle.enabled || (holesOutlined() && Boolean(shape.hole))) && importedTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && frameTriangleCount <= ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT && paintedTriangleCount <= PAINTED_EDGE_TRIANGLE_LIMIT;
   if ((group.userData.showEdges || complexEdges || allEdgeLines) && (!skipHeavyImportedEdges || (allEdgeLines && !group.userData.showEdges))) {
     const selectedOutline = Boolean(group.userData.showEdges);
     const selectedRoundedBox = selectedOutline && shape.kind === "box" && Boolean(shape.radius && shape.radius > 0);
-    const edgeColor = selectedOutline ? (group.userData.selectionOutlineColor as string | undefined) ?? selectionOutlineColorForShape(shape) : shape.hole ? (strongHoles ? STRONG_HOLE_EDGE_COLOR : "#697989") : allEdgeLines ? edgeLineStyle.color : complexEdges ? "#141b21" : darkenHex(shape.color, 0.34);
+    const edgeColor = selectedOutline ? (group.userData.selectionOutlineColor as string | undefined) ?? selectionOutlineColorForShape(shape) : shape.hole ? (holesOutlined() ? STRONG_HOLE_EDGE_COLOR : "#697989") : allEdgeLines ? edgeLineStyle.color : complexEdges ? "#141b21" : darkenHex(shape.color, 0.34);
     // Edge lines on every body are a help to tell dark parts apart, not a drawing: half strength
     // keeps them readable without the hard black frame they had.
-    const edgeOpacity = selectedRoundedBox ? 0 : selectedOutline ? 0.98 : shape.hole ? (strongHoles ? 0.85 : 0.44) : allEdgeLines ? 0.5 : complexEdges ? 0.38 : shape.kind === "text" ? 0.86 : 0.2;
-    if (selectedOutline && shape.importedMesh && shape.cadDisplayEdgesVersion === 2 && Boolean(shape.cadDisplayEdges?.length)) {
+    const edgeOpacity = selectedRoundedBox ? 0 : selectedOutline ? 0.98 : shape.hole ? (holesOutlined() ? 0.85 : 0.44) : allEdgeLines ? 0.5 : complexEdges ? 0.38 : shape.kind === "text" ? 0.86 : 0.2;
+    if (cadEdgesShown) {
       addCadDisplayEdges(group, shape, edgeColor, edgeOpacity);
     } else {
       // Ein Gewinde bei einem Grad Schwelle waere ein Knaeuel aus zehntausenden

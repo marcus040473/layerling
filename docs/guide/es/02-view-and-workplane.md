@@ -249,6 +249,8 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 {{ui:workspace.holeOpacity}}, justo debajo, fija lo opacos que se dibujan los orificios, del 10 al 90 por ciento. Un valor más bajo deja ver mejor dónde un orificio toca un cuerpo. Al principio es automático: 52 por ciento, o 72 con {{ui:workspace.strongHoles}}; un doble clic en el control vuelve a ese valor.
 
+{{ui:workspace.holeColor}} sustituye el gris de los orificios que aún no están agrupados. {{ui:workspace.holeColorBody}} dibuja cada orificio en el color que tiene como sólido; {{ui:workspace.holeColorCustom}} los dibuja todos en el color que elijas en {{ui:workspace.holeColorOwn}}. Los orificios en color llevan siempre una línea oscura alrededor para que no los confundas con cuerpos transparentes, y {{ui:workspace.strongHoles}} entonces solo los hace más densos. Solo cambia la vista, no los cuerpos ni lo que exportas.
+
 {{ui:workspace.surfaceOpacityBelow}} aclara el plano de trabajo solo mientras lo miras desde abajo: de 100 por ciento (como desde arriba) a 0 por ciento, donde queda solo la cuadrícula. Un doble clic en el control vuelve a 100.
 
 {{ui:workspace.flushFaces}} controla cómo se dibujan las caras situadas en el mismo plano. {{ui:workspace.flushFacesHatch}} (predeterminado) mantiene la vista estable y marca las caras planas superpuestas de los cuerpos seleccionados frente a todos los demás cuerpos visibles con un rayado diagonal; se omiten las caras curvas y las mallas muy finas de más de 20.000 triángulos. {{ui:workspace.flushFacesCalm}} usa los mismos pequeños desplazamientos de profundidad para que las caras enrasadas de huecos, cuerpos seleccionados y no seleccionados permanezcan estables sin parpadear ni marcas. {{ui:workspace.flushFacesFlicker}} desactiva el desplazamiento de profundidad para que las caras enrasadas parpadeen (el aspecto varía según la tarjeta gráfica y el navegador). Vale para todos los diseños de este navegador. Donde las caras de dos cuerpos quedan enrasadas, un clic en ese punto selecciona el cuerpo más pequeño; solo un hueco o, si no lo hay, el cuerpo ya seleccionado tiene preferencia sobre él. Ese mismo cuerpo es también el que se dibuja allí (salvo con {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 {{ui:workspace.objectSnap}} hace que los lados y el centro de una forma se ajusten a otras formas mientras la arrastras; el menú de la cuadrícula, abajo a la derecha, tiene el mismo interruptor. {{ui:workspace.cruise}} hace que una forma nueva quede enganchada al puntero del ratón y se pose en la cara que haya debajo, como Cruise en Tinkercad; si lo desactivas, las formas nuevas aparecen en el centro de la placa. Más en [Seleccionar y organizar](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (en el menú de la rejilla: {{ui:inspector.snapHighlight}}) hace que sobre cada línea a la que se ajusta una forma, mientras la arrastras o cambias su tamaño, se alce un panel fino y transparente, más marcado donde se alinea una cara entera. Está desactivado hasta que lo actives.
 
+{{ui:workspace.pasteCentered}}: Al pegar, las piezas van juntas al centro del plano de trabajo y bajan hasta él, en lugar de quedarse donde estaban. Útil para piezas copiadas de otros programas, que pueden caer lejos de la placa.
+
+{{ui:workspace.moveAlongShapeAxes}}: Con una forma girada o inclinada seleccionada, las teclas de flecha, el arrastre y los tiradores rojo, verde y de subir/bajar la mueven a lo largo de sus propios ejes en lugar de a lo largo de la cuadrícula, y las líneas guía rosas la alinean con formas giradas de la misma manera. Mantén pulsada [[J]] para moverla a lo largo de la cuadrícula en su lugar.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Mientras una forma girada o inclinada se mueve a lo largo de sus propios ejes (con [[J]] pulsada, o con {{ui:workspace.moveAlongShapeAxes}} activado), se muestra un plano de trabajo alineado con la forma. Es solo una guía: el plano de trabajo y el lugar donde van las formas nuevas siguen como están.
+
 ### Controles: ratón y cámara
 
 {{ui:workspace.zoomSpeed}} es un control deslizante que va de lento a rápido: la rapidez con que hacen zoom la rueda y el panel táctil; los botones y las teclas de zoom mantienen sus propios pasos pequeños. {{ui:workspace.panSpeed}} es también un control de lento a rápido: la rapidez con que la vista sigue al ratón al desplazarla; en el centro, el punto que agarras se queda bajo el cursor. {{ui:workspace.cameraInertia}}: después de soltar el ratón, la vista sigue girando o desplazándose un momento y frena con suavidad. Si lo desactivas, se para en seco, como en Tinkercad y Fusion 360.
+
+### Guardar y exportar
+
+{{ui:workspace.stlAsDownload}}: Chrome y Edge escriben el STL/3MF cada vez en el mismo archivo. Activa esto para que sea una descarga normal: el navegador numera entonces los archivos, nombre (1).stl, nombre (2).stl.
+
+{{ui:workspace.lylAsDownload}}: En algunos PC, la ventana de guardar de Chrome y Edge no devuelve ningún archivo. Activa esto para saltártela: Exportar > LYL, [[Ctrl]]+[[S]] y Guardar como ponen entonces siempre el diseño en la carpeta Descargas.
+
+{{ui:workspace.confirmTabClose}}: Con un diseño abierto, al cerrar o recargar la pestaña el navegador muestra su propia pregunta «¿Salir del sitio web?». Tus diseños se guardan tras cada cambio de todas formas, así que la pregunta es solo un recordatorio. El texto lo pone el navegador.
 
 ### Aspecto: la vista
 

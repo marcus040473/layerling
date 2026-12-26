@@ -52,7 +52,7 @@ import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinn
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
 import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
-import type { NameTagStack } from "@/lib/nameTag";
+import { textLetterSize, textLetterSizePatch, type NameTagStack } from "@/lib/nameTag";
 import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
 import { SecondViewWindowFailed } from "@/components/workplane/SecondViewWindowFailed";
@@ -79,7 +79,7 @@ import { pressureDiameter, type PaintToolMode } from "@/lib/paint";
 import { smoothOutline } from "@/lib/outlineSmooth";
 import type { PaintBrushSample, PaintLassoView } from "@/lib/paintMesh";
 import { addMagnetAnchor, closeMagnet, dropMagnetAnchor, magnetLine, paintMagnetPicture, type PaintMagnetDraft } from "@/components/workplane/paintMagnet";
-import { onCustomFontsChanged } from "@/lib/textFonts";
+import { onCustomFontsChanged, textFontsLoaded } from "@/lib/textFonts";
 import { EDITOR_VIEW_PREFERENCE_EVENT, MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, readMoveDimensionsEnabled, readOriginDimensionsEnabled, readStartInPerspective, START_IN_PERSPECTIVE_STORAGE_KEY, writeEditorViewPreference } from "@/lib/editorViewPreferences";
 import { readSavedViews, readStartView, SAVED_VIEW_KEYS, savedViewForKey, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import { readCornerRulers, writeCornerRulers } from "@/lib/cornerRulerStore";
@@ -117,9 +117,7 @@ import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLi
 import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { getPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { planarFaceCentre } from "@/lib/faceCentre";
-import { footprintFollowerPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
-import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
-import { houseRoofScaledPatch } from "@/lib/houseRoof";
+import { footprintFollowerPatch, keptProportionsPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { normalizeSkadisPart, skadisDepthForHolder, skadisHolderDepth } from "@/lib/skadisGeometry";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
@@ -179,7 +177,7 @@ import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboar
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, pressedSpotOf, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
+import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
@@ -199,7 +197,7 @@ import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
-import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
+import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionHeightAnchor, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -757,13 +755,11 @@ function scaledWithKeptProportions(
       : factor * shapeDepth(shape);
   const depthStep = targetDepth / Math.max(MIN_SHAPE_SIZE, shapeDepth(draft));
   const heightStep = factor * shape.height / Math.max(MIN_SHAPE_SIZE, draft.height);
-  // A cone's top radius, a pyramid's top face, a slope/narrowing, a house roof's overhang/edge, and a lean the typed measure left as they were follow by the same factor.
-  const plainHouseRoof = shape.kind === "houseRoof" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+  // A cone's top radius, a pyramid's top face, a slope/narrowing, the walls and waves inside a body (keptProportionsPatch), and a lean the typed measure left as they were follow by the same factor.
   const followers = Object.fromEntries(Object.entries({
     ...footprintFollowerPatch(shape, factor, factor),
     ...boxFrameHeightFollowerPatch(shape, draft.height),
-    ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
-    ...(plainHouseRoof ? houseRoofScaledPatch(shape, factor) : {}),
+    ...keptProportionsPatch(shape, factor),
   }).filter(([key]) => !(key in patch)));
   const horizontal = Math.abs(widthStep - 1) > 1e-6 || Math.abs(depthStep - 1) > 1e-6
     ? { ...patch, ...scaledHorizontalShapePatch(draft, widthStep, depthStep), ...followers }
@@ -2429,7 +2425,7 @@ export function resizeSelectionToSizes(
   signs: ResizeSigns,
   maxSize: number,
   uniformScale = 1,
-  heightAnchorY = selectionWorldYBounds(frame).min,
+  heightAnchor = selectionHeightAnchor(frame),
   companions: TransformDragItem[] = [],
 ) {
   const axisSize = (current: number, size: number | undefined) => (
@@ -2440,8 +2436,8 @@ export function resizeSelectionToSizes(
   const activeSigns = { x: sizes.width === undefined ? 0 : signs.x, z: sizes.depth === undefined ? 0 : signs.z };
   const nextCenter = resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, activeSigns), activeSigns, nextX.size, nextZ.size);
   return [
-    ...scaleSelectionItems(frame, items, nextX, nextZ, uniformScale, nextCenter, heightAnchorY, 0, maxSize),
-    ...scaleCompanions(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchorY),
+    ...scaleSelectionItems(frame, items, nextX, nextZ, uniformScale, nextCenter, heightAnchor, 0, maxSize),
+    ...scaleCompanions(frame, companions, nextX, nextZ, uniformScale, nextCenter, heightAnchor),
   ];
 }
 
@@ -5090,8 +5086,9 @@ export function WorkplaneViewport({
     if (threeRef.current) threeRef.current.palette = appThemePalette(themePreference);
     // Edge lines on all bodies: shapes already built have to take the setting up.
     const holesChanged = setStrongHoles(workspace.strongHoles, workspace.holeOpacity);
+    const holeColorChanged = setHoleColor(workspace.holeColorMode, workspace.holeColor);
     const flushBiasChanged = setFlushFaces(workspace.flushFaces);
-    if (setEdgeLineStyle(effectiveViewSettings(workspace).edgeLines, workspace.edgeColor) || holesChanged || flushBiasChanged) {
+    if (setEdgeLineStyle(effectiveViewSettings(workspace).edgeLines, workspace.edgeColor) || holesChanged || holeColorChanged || flushBiasChanged) {
       rebuildShapes(threeRef.current, shapesRef.current, shapeOutlineIds(), modifierActiveRef.current, placementWorkplaneRef.current);
     }
     rebuildWorkplane(threeRef.current, workspaceAtDetail(workspace, detailRef.current), resolvedTheme, workplaneHidden ? horizontalPlacementWorkplane() : placementWorkplane, projectName, (index) => plateLabel(workspace, index));
@@ -7643,7 +7640,9 @@ export function WorkplaneViewport({
         if (transform.items.length === 1) {
           const next = resizeShapeFromFrameHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current);
           onUpdateShape(transform.id, next);
-          const along = companionsOfLoneResize(transform, next, placementWorkplaneRef.current);
+          // Shift keeps the proportions at a corner only.
+          const signs = transform.scaleSigns ?? resizeSignsForHandle(transform.handleKey);
+          const along = companionsOfLoneResize(transform, next, placementWorkplaneRef.current, proportionLockRef.current || (shiftKey && signs.x !== 0 && signs.z !== 0));
           if (along.length) updateShapeBatch(along);
         } else {
           updateShapeBatch(resizeSelectionFromHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current));
@@ -8176,9 +8175,8 @@ export function WorkplaneViewport({
       // and put back where they had stood before the width moved them.
       const signs = anchor?.signs ?? { x: 0, z: 0 };
       const uniformScale = height !== undefined ? height / Math.max(MIN_SHAPE_SIZE, frame.height) : 1;
-      const yBounds = selectionWorldYBounds(frame);
-      const heightAnchorY = aroundCenter ? (yBounds.min + yBounds.max) / 2 : anchor?.pressedY === "bottom" ? yBounds.max : yBounds.min;
-      patches.push(...resizeSelectionToSizes(frame, items, sizes, signs, maxSize, uniformScale, heightAnchorY, companions));
+      const heightAnchor = selectionHeightAnchor(frame, aroundCenter ? "middle" : anchor?.pressedY === "bottom" ? "high" : "low");
+      patches.push(...resizeSelectionToSizes(frame, items, sizes, signs, maxSize, uniformScale, heightAnchor, companions));
     } else if (height !== undefined) {
       const fromBottom = anchor?.pressedY === "bottom";
       const heightPatches = [...items, ...companions].map((item) => ({ id: item.id, patch: resizeShapeAlongFrameNormal(item.startShape, frame, height as number, fromBottom) }));
@@ -8192,8 +8190,8 @@ export function WorkplaneViewport({
   }, [onInteractionActiveChange, onUpdateShape]);
 
   /** A size typed at the one visible body; hidden ones of the selection grow by what became of it, in the same step. */
-  const applyLoneTypedSize = useCallback((shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => {
-    const along = companionsOfTypedSize(shape, patch, companionItems(shapesRef.current, selectedIdsRef.current), placementWorkplaneRef.current);
+  const applyLoneTypedSize = useCallback((shape: WorkplaneShape, patch: Partial<WorkplaneShape>, keepsProportions = false) => {
+    const along = companionsOfTypedSize(shape, patch, companionItems(shapesRef.current, selectedIdsRef.current), placementWorkplaneRef.current, keepsProportions);
     if (along.length === 0) {
       onUpdateShape(shape.id, patch);
       return;
@@ -8266,7 +8264,7 @@ export function WorkplaneViewport({
     } else {
       const patch = dimensionPatchFor(shape, edit.axis, edit.value, keepProportions);
       // Alt+Enter keeps the middle up and down too, not only sideways (Discussion #2000).
-      if (patch) applyLoneTypedSize(shape, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch);
+      if (patch) applyLoneTypedSize(shape, aroundCenter ? patchKeepingWorldCenter(shape, patch) : patch, keepProportions);
     }
     setEditingDimension(null);
     setPinnedMeasureKey(null);
@@ -8382,6 +8380,37 @@ export function WorkplaneViewport({
     setEditingCorner(null);
     setPinnedMeasureKey(null);
   }, []);
+
+  // The letter size of the lone selected text, beside it (forum, 633052): its box measures the word, not a letter.
+  const letterSizeText = selectedPinTarget?.kind === "text" ? selectedPinTarget : null;
+  const letterSizeMm = useMemo(
+    () => (letterSizeText && textFontsLoaded() ? textLetterSize(letterSizeText) : null),
+    // A font that arrives later measures its letters anew.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [letterSizeText, drawRound],
+  );
+  const commitLetterSize = useCallback((id: string, typed: string) => {
+    const shape = shapesRef.current.find((entry) => entry.id === id);
+    if (!shape || shape.kind !== "text") return;
+    const size = resolveMeasureMm(typed, textLetterSize(shape));
+    if (!(Number.isFinite(size) && size > 0)) return;
+    // The calculation rides along, as from the field on the right, which has the same name for it.
+    const formula = formulaToRemember(typed);
+    onUpdateShape(id, {
+      ...textLetterSizePatch(shape, size),
+      ...(shape.formulas || formula ? { formulas: withFieldFormula(shape.formulas, "letterSize", formula) } : {}),
+    });
+  }, [onUpdateShape]);
+  const letterSizeFormula = letterSizeText?.formulas?.letterSize;
+  const letterSizeTag = letterSizeText && letterSizeMm !== null
+    ? {
+        shapeId: letterSizeText.id,
+        // With the units handed in: the shared ones are set only after this render.
+        label: formatLengthMm(letterSizeMm, workspace.accuracy, workspace),
+        formula: formulaMatchesMillimeters(letterSizeFormula, letterSizeMm, (text) => displayToMillimeters(parseLengthInput(text, workspace), workspace)) ? letterSizeFormula : undefined,
+        onCommit: (typed: string) => commitLetterSize(letterSizeText.id, typed),
+      }
+    : null;
 
   const cancelDimensionEdit = useCallback(() => {
     dimensionEditedRef.current = false;
@@ -12780,6 +12809,8 @@ export function WorkplaneViewport({
         resetPlacementWorkplane();
       } else if (!editsHeld && !dragging && key === "w" && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
+        // Held, a key that switches something would switch it on and off again with every repeat; so too below.
+        if (event.repeat) return;
         if (!event.shiftKey || !setPlacementWorkplaneAtSelection()) togglePlacementWorkplane();
       } else if (key === "f" && (event.ctrlKey || event.metaKey || event.altKey)) {
         // Ctrl+F is the browser's search and Alt+F its menu: not ours to take.
@@ -12799,14 +12830,16 @@ export function WorkplaneViewport({
         lookOntoWorkplane();
       } else if (key === "o" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
         event.preventDefault();
-        toggleProjection();
+        if (!event.repeat) toggleProjection();
       } else if (key === "q" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
         event.preventDefault();
+        if (event.repeat) return;
         const visible = dimensionsHiddenRef.current;
         showDimensions(visible);
         onNotice?.(t(visible ? "camera.dimensionsShown" : "camera.dimensionsHidden"));
       } else if (key === "q" && event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
+        if (event.repeat) return;
         const hidden = !handlesHiddenRef.current;
         setHandlesOff(hidden);
         if (!hidden) setDetail("editor", "handles", true);
@@ -13755,6 +13788,7 @@ export function WorkplaneViewport({
               editingRotation={editingRotation}
               rotationReadout={rotationReadout}
               angleBadge={dimensionsHidden || !detail.dimensions ? null : angleBadge}
+              letterSize={dimensionsHidden || !detail.dimensions ? null : letterSizeTag}
               locked={selectionLocked}
               showSlideArrows={workspace.showSlideArrows}
               sizeLocked={selectionSizeLocked}

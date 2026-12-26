@@ -249,6 +249,8 @@ Asetus {{ui:workspace.classicLook}} määrittää työalueen samankaltaiseksi ku
 
 Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä reiät piirretään, välillä 10–90 prosenttia. Pienempi arvo auttaa näkemään paremmin, missä reikä kohtaa kappaleen. Aluksi se on automaattinen: 52 prosenttia, tai 72 prosenttia asetuksen {{ui:workspace.strongHoles}} kanssa; liukusäätimen kaksoisnapsautus palaa siihen.
 
+{{ui:workspace.holeColor}} korvaa harmaan niissä rei'issä, joita ei ole vielä ryhmitelty. {{ui:workspace.holeColorBody}} piirtää jokaisen reiän siinä värissä, joka sillä on kiinteänä kappaleena, ja {{ui:workspace.holeColorCustom}} piirtää ne kaikki värillä, jonka valitset kohdassa {{ui:workspace.holeColorOwn}}. Värillisillä rei'illä on aina tumma viiva ympärillään, jotta et luule niitä läpinäkyviksi kappaleiksi, ja {{ui:workspace.strongHoles}} tekee niistä silloin vain peittävämpiä. Vain näkymä muuttuu, eivät kappaleet eikä se, mitä viet.
+
 {{ui:workspace.surfaceOpacityBelow}} ohentaa työtasoa vain, kun katsot sitä alta: 100 prosentista (kuten ylhäältä) 0 prosenttiin, jolloin jää vain ruudukko. Liukusäätimen kaksoisnapsautus palauttaa arvon 100.
 
 {{ui:workspace.flushFaces}} määrittää, miten samassa tasossa olevat pinnat piirretään. {{ui:workspace.flushFacesHatch}} (oletus) pitää näkymän rauhallisena ja merkitsee valittujen kappaleiden ja kaikkien muiden näkyvien kappaleiden päällekkäiset tasopinnat vinoviivoituksella; kaarevat pinnat ja hyvin tiheät yli 20 000 kolmion verkot ohitetaan. {{ui:workspace.flushFacesCalm}} käyttää samoja pieniä syvyyssiirtymiä, jotta reikien sekä valittujen ja valitsemattomien kappaleiden samassa tasossa olevat pinnat pysyvät rauhallisina ilman välkkymistä ja merkintöjä. {{ui:workspace.flushFacesFlicker}} poistaa syvyyssiirtymän, jolloin tasopinnat välkkyvät (ulkonäkö vaihtelee näytönohjaimen ja selaimen mukaan). Koskee kaikkia tämän selaimen malleja. Kohdassa, jossa kahden kappaleen pinnat ovat samassa tasossa, napsautus valitsee pienemmän kappaleen; vain reikä tai muuten jo valittuna oleva kappale menee sen edelle. Sama kappale myös piirretään siinä (paitsi asetuksella {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 {{ui:workspace.objectSnap}} antaa muodon särmien ja keskipisteen tarttua muihin muotoihin vetäessäsi sitä; alaoikealla olevassa ruudukkovalikossa on sama kytkin. {{ui:workspace.cruise}} saa uuden muodon kulkemaan hiiren osoittimen mukana ja laskeutumaan alla olevalle pinnalle, kuten Tinkercadin Cruise; pois kytkettynä uusi muoto ilmestyy alustan keskelle. Lisää luvussa [Valitseminen ja järjestäminen](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (ruudukkovalikossa: {{ui:inspector.snapHighlight}}) nostaa vedettäessä tai kokoa muutettaessa jokaiselle viivalle, johon muoto tarttuu, ohuen läpinäkyvän levyn, voimakkaamman siellä, missä koko pinta on kohdakkain. Se on pois päältä, kunnes kytket sen päälle.
 
+{{ui:workspace.pasteCentered}}: Liittäminen asettaa osat työtason keskelle ja pudottaa ne sille yhdessä alkuperäisen sijainnin sijaan. Hyödyllistä muista ohjelmista kopioiduille osille, jotka voivat muuten päätyä kauas tulostusalustasta.
+
+{{ui:workspace.moveAlongShapeAxes}}: Kun käännetty tai kallistettu muoto on valittuna, nuolinäppäimet, vetäminen sekä punainen, vihreä ja ylös/alas-kahva siirtävät sitä sen omia akseleita pitkin ruudukon sijaan, ja vaaleanpunaiset apuviivat tasaavat sen samalla tavalla käännettyjen muotojen kanssa. Pidä [[J]] pohjassa siirtääksesi ruudukon suuntaisesti.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Kun käännetty tai kallistettu muoto liikkuu omia akseleitaan pitkin ([[J]] pohjassa tai kun {{ui:workspace.moveAlongShapeAxes}} on päällä), näytetään muodon suuntainen työtaso. Se on vain apuna: varsinainen työtaso ja uusien muotojen sijoituspaikka pysyvät ennallaan.
+
 ### Ohjaus: hiiri ja kamera
 
 {{ui:workspace.zoomSpeed}} on liukusäädin hitaasta nopeaan: kuinka nopeasti rulla ja ohjauslevy zoomaavat; zoomauspainikkeet ja -näppäimet säilyttävät omat pienet askelensa. {{ui:workspace.panSpeed}} on samoin liukusäädin hitaasta nopeaan: kuinka nopeasti näkymä seuraa hiirtä siirtäessäsi sitä; keskiasennossa tarttumasi piste pysyy osoittimen alla. {{ui:workspace.cameraInertia}}: kun päästät hiirestä irti, näkymä jatkaa kääntymistä tai siirtymistä hetken ja hidastuu pehmeästi. Pois kytkettynä se pysähtyy heti, kuten Tinkercadissa ja Fusion 360:ssä.
+
+### Tallennus ja vienti
+
+{{ui:workspace.stlAsDownload}}: Chrome ja Edge kirjoittavat STL- tai 3MF-tiedoston joka kerta samaan tiedostoon. Kytke tämä päälle saadaksesi tavallisen latauksen: selain numeroi tällöin tiedostot muotoon nimi (1).stl, nimi (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Joillakin tietokoneilla Chromen ja Edgen tallennusikkuna ei palauta tiedostoa. Kytke tämä päälle ohittaaksesi ikkunan: Vie > LYL, [[Ctrl]]+[[S]] ja Tallenna nimellä tallentavat tällöin suunnitelman aina Ladatut tiedostot -kansioon.
+
+{{ui:workspace.confirmTabClose}}: Kun suunnitelma on auki, välilehden sulkeminen tai lataaminen uudelleen tuo näkyviin selaimen oman kysymyksen ”Poistutaanko sivustolta?”. Suunnitelmasi tallentuvat joka tapauksessa jokaisen muutoksen jälkeen, joten kysymys on vain muistutus. Teksti tulee selaimelta.
 
 ### Ulkoasu: näkymä
 

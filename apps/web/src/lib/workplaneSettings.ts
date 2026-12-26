@@ -89,10 +89,11 @@ import {
 import { MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT, MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { isShapedBottomMode, MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST, normalizeShapedWall } from "@/lib/shapedCylinderSettings";
 import { isEggParts, MAX_EGG_BASE, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST } from "@/lib/eggPlan";
-import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
+import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, HoleColorMode, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
 import { isThreadProfile } from "@/lib/threadProfiles";
+import { isTextFontName } from "@/lib/textFontNames";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_WHEEL_DRAG_STEP, DEFAULT_WHEEL_TURN_STEP, normalizeWheelStep } from "@/lib/wheelValueStep";
@@ -162,6 +163,9 @@ export function effectiveHoleOpacity(workspace: Pick<WorkplaneWorkspaceSettings,
   return workspace.holeOpacity || (workspace.strongHoles ? HOLE_OPACITY_AUTO_STRONG : HOLE_OPACITY_AUTO);
 }
 
+/** The colour of holes with a colour of one's own (#3074) until one is chosen; far from the grey, so the choice shows at once. */
+export const DEFAULT_HOLE_COLOR = "#dc5252";
+
 export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   width: 200,
   depth: 200,
@@ -183,6 +187,8 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   edgeColor: DEFAULT_EDGE_LINE_COLOR,
   strongHoles: false,
   holeOpacity: 0,
+  holeColorMode: "grey",
+  holeColor: DEFAULT_HOLE_COLOR,
   flushFaces: "hatch",
   showShadows: true,
   cameraInertia: true,
@@ -273,6 +279,13 @@ export const MOUSE_SCHEMES = ["layerling", "fusion", "solidworks", "slicer"] as 
 /** The mouse scheme a saved setting names; one it does not know leaves `fallback`. */
 export function normalizeMouseScheme(value: unknown, fallback: MouseScheme): MouseScheme {
   return MOUSE_SCHEMES.find((scheme) => scheme === value) ?? fallback;
+}
+
+export const HOLE_COLOR_MODES = ["grey", "body", "custom"] as const satisfies readonly HoleColorMode[];
+
+/** The colour holes are drawn in (#3074); anything unknown is the fallback. */
+export function normalizeHoleColorMode(value: unknown, fallback: HoleColorMode = "grey"): HoleColorMode {
+  return HOLE_COLOR_MODES.find((mode) => mode === value) ?? fallback;
 }
 
 export const FLUSH_FACES_MODES = ["calm", "flicker", "hatch"] as const satisfies readonly FlushFacesMode[];
@@ -696,13 +709,14 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "profileBar") {
       // In mm; the bar is built with what its section takes (lib/profileBar, which pulls in three.js and so is not imported here).
-      const type = [source.profileBarType, fallbackEntry?.profileBarType].find((value) => value === "i" || value === "t" || value === "u" || value === "z" || value === "l" || value === "omega" || value === "slotted");
+      const type = [source.profileBarType, fallbackEntry?.profileBarType].find((value) => value === "i" || value === "t" || value === "u" || value === "c" || value === "z" || value === "l" || value === "omega" || value === "slotted" || value === "insert");
       entry.profileBarType = type as ShapeCustomization["profileBarType"];
       entry.profileBarWeb = optionalShapeNumber(source.profileBarWeb, fallbackEntry?.profileBarWeb, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.profileBarFlange = optionalShapeNumber(source.profileBarFlange, fallbackEntry?.profileBarFlange, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.profileBarRadius = optionalShapeNumber(source.profileBarRadius, fallbackEntry?.profileBarRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.profileBarSlot = optionalShapeNumber(source.profileBarSlot, fallbackEntry?.profileBarSlot, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.profileBarBore = optionalShapeNumber(source.profileBarBore, fallbackEntry?.profileBarBore, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.profileBarDouble = typeof source.profileBarDouble === "boolean" ? source.profileBarDouble : fallbackEntry?.profileBarDouble;
       entry.profileBarClearance = optionalShapeNumber(source.profileBarClearance, fallbackEntry?.profileBarClearance, 0, 2);
     }
     if (kind === "sector") {
@@ -1163,7 +1177,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.text = optionalShapeText(source.text, fallbackEntry?.text, MAX_TEXT_LENGTH);
       entry.font = source.font === undefined
         ? fallbackEntry?.font
-        : ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil"].includes(source.font)
+        : isTextFontName(source.font)
           ? source.font
           : fallbackEntry?.font;
       entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0, 8);
@@ -1553,6 +1567,8 @@ function normalizeWorkspaceWithHabits(value: unknown, fallback: WorkplaneWorkspa
     edgeColor: colorOrDefault(candidate.edgeColor, fallback.edgeColor),
     strongHoles: booleanOrDefault(candidate.strongHoles, fallback.strongHoles),
     holeOpacity: holeOpacityOrAuto(candidate.holeOpacity, fallback.holeOpacity),
+    holeColorMode: normalizeHoleColorMode(candidate.holeColorMode, fallback.holeColorMode),
+    holeColor: colorOrDefault(candidate.holeColor, fallback.holeColor),
     flushFaces: habits.flushFaces ?? normalizeFlushFaces(
       candidate.flushFaces,
       (candidate as Record<string, unknown>).flushFlicker,

@@ -249,6 +249,8 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 {{ui:workspace.holeOpacity}}, juste en dessous, règle la densité des trous, de 10 à 90 pour cent. Plus bas, on voit mieux où un trou touche un corps. Au départ, il est automatique : 52 pour cent, ou 72 avec {{ui:workspace.strongHoles}} ; un double-clic sur le curseur y revient.
 
+{{ui:workspace.holeColor}} remplace le gris des trous qui ne sont pas encore groupés. {{ui:workspace.holeColorBody}} dessine chaque trou dans la couleur qu'il a comme solide, {{ui:workspace.holeColorCustom}} les dessine tous dans la couleur que vous choisissez sous {{ui:workspace.holeColorOwn}}. Les trous en couleur ont toujours une ligne sombre autour, pour que vous ne les preniez pas pour des corps transparents, et {{ui:workspace.strongHoles}} les rend alors seulement plus denses. Seule la vue change, pas les corps ni ce que vous exportez.
+
 {{ui:workspace.surfaceOpacityBelow}} allège le plan de travail uniquement quand vous le regardez par en dessous : de 100 pour cent (comme de dessus) à 0 pour cent, où il ne reste que la grille. Un double-clic sur le curseur revient à 100.
 
 {{ui:workspace.flushFaces}} détermine comment les faces situées dans le même plan sont dessinées. {{ui:workspace.flushFacesHatch}} (par défaut) garde la vue calme et signale les faces planes superposées des corps sélectionnés par rapport à tous les autres corps visibles par des hachures diagonales ; les faces courbes et les maillages très fins de plus de 20 000 triangles sont ignorés. {{ui:workspace.flushFacesCalm}} applique les mêmes légers décalages de profondeur afin que les faces alignées des perçages, des corps sélectionnés et non sélectionnés restent calmes sans scintiller ni repères. {{ui:workspace.flushFacesFlicker}} désactive le décalage de profondeur pour que les faces alignées scintillent (l'aspect varie selon la carte graphique et le navigateur). Vaut pour tous les designs de ce navigateur. Là où les faces de deux corps affleurent, un clic à cet endroit sélectionne le plus petit corps ; seul un trou, ou à défaut le corps déjà sélectionné, passe avant lui. C'est aussi ce même corps qui y est dessiné (sauf avec {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 {{ui:workspace.objectSnap}} laisse les bords et le centre d'une forme s'accrocher à d'autres formes pendant que vous la faites glisser ; le menu de la grille en bas à droite a le même commutateur. {{ui:workspace.cruise}} fait pendre une nouvelle forme au pointeur de la souris et la pose sur la face en dessous, comme Cruise dans Tinkercad ; désactivé, une nouvelle forme apparaît au milieu du plateau. Plus dans [Sélectionner et disposer](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (dans le menu de la grille : {{ui:inspector.snapHighlight}}) fait dresser un mince panneau transparent sur chaque ligne où une forme s'accroche pendant que vous la déplacez ou la redimensionnez, plus marqué là où toute une face s'aligne. C'est désactivé tant que vous ne l'activez pas.
 
+{{ui:workspace.pasteCentered}} : Au collage, les pièces sont placées ensemble au milieu du plan de travail et posées dessus, au lieu de rester là où elles étaient. Utile pour des pièces copiées depuis d'autres programmes, qui peuvent atterrir loin du plateau.
+
+{{ui:workspace.moveAlongShapeAxes}} : Quand une forme tournée ou inclinée est sélectionnée, les touches fléchées, le glisser et les poignées rouge, verte et haut/bas la déplacent selon ses propres axes au lieu de la grille, et les lignes de guidage roses l'alignent sur les formes tournées de la même façon. Maintenez [[J]] pour la déplacer plutôt selon la grille.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}} : Pendant qu'une forme tournée ou inclinée se déplace selon ses propres axes ([[J]] maintenu, ou avec {{ui:workspace.moveAlongShapeAxes}} activé), un plan de travail aligné sur la forme s'affiche. Ce n'est qu'un repère : le plan de travail et l'endroit où vont les nouvelles formes restent tels quels.
+
 ### Commandes : souris et caméra
 
 {{ui:workspace.zoomSpeed}} est un curseur de lent à rapide : la vitesse de zoom de la molette et du pavé tactile ; les boutons et les touches de zoom gardent leurs petits pas. {{ui:workspace.panSpeed}} est aussi un curseur de lent à rapide : la vitesse à laquelle la vue suit la souris quand vous la décalez ; au milieu, le point saisi reste sous le pointeur. {{ui:workspace.cameraInertia}} : après avoir lâché la souris, la vue continue de tourner ou de se décaler un instant et ralentit doucement. Désactivée, elle s'arrête aussitôt, comme dans Tinkercad et Fusion 360.
+
+### Enregistrer et exporter
+
+{{ui:workspace.stlAsDownload}} : Chrome et Edge écrivent un STL/3MF à chaque fois dans le même fichier. Activez ceci pour obtenir un téléchargement ordinaire : le navigateur numérote alors les fichiers, nom (1).stl, nom (2).stl.
+
+{{ui:workspace.lylAsDownload}} : Sur certains PC, la fenêtre d'enregistrement de Chrome et Edge ne rend aucun fichier. Activez ceci pour vous en passer : Exporter > LYL, [[Ctrl]]+[[S]] et Enregistrer sous mettent alors toujours le design dans le dossier Téléchargements.
+
+{{ui:workspace.confirmTabClose}} : Quand un design est ouvert, le navigateur pose sa propre question « Quitter le site ? » à la fermeture ou au rechargement de l'onglet. Vos designs sont de toute façon enregistrés après chaque modification ; la question n'est qu'un rappel. Le texte est celui du navigateur.
 
 ### Apparence : la vue
 

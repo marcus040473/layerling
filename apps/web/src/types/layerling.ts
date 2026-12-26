@@ -465,19 +465,21 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Profile bar: its section - i, t, u, z, l, omega or slotted (lib/profileBar). */
-  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted";
-  /** Profile bar: web thickness in mm; on a U the floor, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
+  /** Profile bar: its section - i, t, u, c, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "c" | "z" | "l" | "omega" | "slotted" | "insert";
+  /** Profile bar: web thickness in mm; on a U the floor, on a C purlin the top, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
   profileBarWeb?: number;
-  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  /** Profile bar: flange thickness in mm, on a C purlin its lips' too; on a slotted profile the lips beside the slots. */
   profileBarFlange?: number;
   /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
   profileBarRadius?: number;
-  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside. */
+  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside; C purlin: how far each lip reaches in, from the outside. */
   profileBarSlot?: number;
   /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
   profileBarBore?: number;
-  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  /** Slotted profile bar: two cells one above the other, each half the height (20 × 40 mm). */
+  profileBarDouble?: boolean;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
   profileBarClearance?: number;
   /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
   corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
@@ -1096,6 +1098,8 @@ export type ShapeCustomizationMap = Partial<Record<ShapeKind, ShapeCustomization
 
 export type FlushFacesMode = "calm" | "flicker" | "hatch";
 
+export type HoleColorMode = "grey" | "body" | "custom";
+
 export type WorkplaneWorkspaceSettings = {
   width: number;
   depth: number;
@@ -1149,6 +1153,10 @@ export type WorkplaneWorkspaceSettings = {
    * 0 is automatic: 52 %, or 72 % with Show holes more clearly, as before the slider.
    */
   holeOpacity: number;
+  /** The colour loose holes are drawn in (Discussion #3074): grey as ever, the colour the body has as a solid, or holeColor. */
+  holeColorMode: HoleColorMode;
+  /** The colour of every hole while holeColorMode is "custom". */
+  holeColor: string;
   /** How overlapping coplanar faces of two bodies are drawn: calm (staggered depth offset), flicker (no depth bias, as before 1.209.0), or hatch (default: calm plus diagonal hatching on the selection's flush faces; #2902). */
   flushFaces: FlushFacesMode;
   showShadows: boolean;
@@ -2166,19 +2174,21 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Profile bar: its section - i, t, u, z, l, omega or slotted (lib/profileBar). */
-  profileBarType?: "i" | "t" | "u" | "z" | "l" | "omega" | "slotted";
-  /** Profile bar: web thickness in mm; on a U the floor, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
+  /** Profile bar: its section - i, t, u, c, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "c" | "z" | "l" | "omega" | "slotted" | "insert";
+  /** Profile bar: web thickness in mm; on a U the floor, on a C purlin the top, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
   profileBarWeb?: number;
-  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  /** Profile bar: flange thickness in mm, on a C purlin its lips' too; on a slotted profile the lips beside the slots. */
   profileBarFlange?: number;
   /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
   profileBarRadius?: number;
-  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside. */
+  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside; C purlin: how far each lip reaches in, from the outside. */
   profileBarSlot?: number;
   /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
   profileBarBore?: number;
-  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  /** Slotted profile bar: two cells one above the other, each half the height (20 × 40 mm). */
+  profileBarDouble?: boolean;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
   profileBarClearance?: number;
   /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
   corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";

@@ -2,7 +2,7 @@ import { FAN_LABEL_KEYS, FAN_NAMES, FAN_ORDER } from "@/lib/fans";
 import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextPatch } from "@/lib/textGeometry";
-import { textFontsLoaded } from "@/lib/textFonts";
+import { availableTextFont, textFontsLoaded } from "@/lib/textFonts";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizePyramidTop, pyramidDefaultDimensions } from "@/lib/pyramidGeometry";
@@ -774,7 +774,7 @@ export const vesaPlate100Asset: ToolbarShapeAsset = {
 };
 /** A new profile bar's settings: those asked for or saved, the rest what its type and size start with. */
 function profileBarNewFields(customization: ShapeCustomization, width: number, height: number): Partial<WorkplaneShape> {
-  const start = profileBarStartFields(normalizeProfileBarType(customization.profileBarType), width, height);
+  const start = profileBarStartFields(normalizeProfileBarType(customization.profileBarType), width, height, { double: customization.profileBarDouble, clearance: customization.profileBarClearance });
   return {
     profileBarType: start.profileBarType,
     profileBarWeb: customization.profileBarWeb ?? start.profileBarWeb,
@@ -782,6 +782,7 @@ function profileBarNewFields(customization: ShapeCustomization, width: number, h
     profileBarRadius: customization.profileBarRadius ?? start.profileBarRadius,
     profileBarSlot: start.profileBarSlot === undefined ? undefined : customization.profileBarSlot ?? start.profileBarSlot,
     profileBarBore: start.profileBarBore === undefined ? undefined : customization.profileBarBore ?? start.profileBarBore,
+    profileBarDouble: start.profileBarDouble,
     profileBarClearance: normalizeProfileBarClearance(customization.profileBarClearance),
   };
 }
@@ -1707,6 +1708,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     profileBarRadius: shape.profileBarRadius,
     profileBarSlot: shape.profileBarSlot,
     profileBarBore: shape.profileBarBore,
+    profileBarDouble: shape.profileBarDouble,
     profileBarClearance: shape.profileBarClearance,
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
@@ -2206,7 +2208,7 @@ export function makeShapeFromAsset(
           : asset.kind === "pictureFrame" ? pictureFrameNaturalSize(undefined)
           // A VESA plate starts as large as its pattern asks, 5 mm thick.
           : asset.kind === "vesaPlate" ? { ...vesaDefaultSize(vesaAssetSpacing(asset, customization)), height: DEFAULT_VESA_THICKNESS }
-          // A profile bar starts at its type's size; a slotted one is square (Discussion #3039).
+          // A profile bar starts at its type's size; a slotted one is square, or two squares high (Discussion #3039).
           : asset.kind === "profileBar" ? profileBarStartSize(customization)
           // A caged ladder starts as wide and deep as its settings make it.
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
@@ -2509,7 +2511,7 @@ export function makeShapeFromAsset(
     rotationZ: 0,
     radius: asset.kind === "box" ? 0 : undefined,
     text: asset.kind === "text" ? customization.text ?? "TEXT" : undefined,
-    font: asset.kind === "text" ? customization.font ?? "Sans" : undefined,
+    font: asset.kind === "text" ? availableTextFont(customization.font) ?? "Sans" : undefined,
     // Curved text brings its circle along; the caller lays out the box with
     // curvedTextPatch once the shape exists.
     textCurved: asset.kind === "text" ? customization.textCurved : undefined,

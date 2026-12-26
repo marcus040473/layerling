@@ -249,6 +249,8 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 {{ui:workspace.holeOpacity}} below it sets how solid holes are drawn, from 10 to 90 percent. Lower lets you see better where a hole meets a body. At first it is automatic: 52 percent, or 72 with {{ui:workspace.strongHoles}}; a double-click on the slider goes back to that.
 
+{{ui:workspace.holeColor}} replaces the grey of holes that are not grouped yet. {{ui:workspace.holeColorBody}} draws each hole in the colour it has as a solid, {{ui:workspace.holeColorCustom}} draws all of them in the colour you choose under {{ui:workspace.holeColorOwn}}. Coloured holes always have a dark line round them, so that you do not take them for see-through bodies, and {{ui:workspace.strongHoles}} then only makes them denser. Only the view changes, not the bodies and not what you export.
+
 {{ui:workspace.surfaceOpacityBelow}} thins the workplane only while you look at it from below, from 100 percent (as from above) down to 0 percent, where only the grid stays. A double-click on the slider goes back to 100.
 
 {{ui:workspace.flushFaces}} controls how faces lying in the same plane are drawn. {{ui:workspace.flushFacesHatch}} (the default) keeps the view calm and marks overlapping flat faces of selected bodies against all other visible bodies with diagonal hatching; curved faces and very fine meshes with more than 20,000 triangles are skipped. {{ui:workspace.flushFacesCalm}} uses the same small depth offsets so flush faces of holes, selected bodies and unselected bodies stay calm without flickering or marks. {{ui:workspace.flushFacesFlicker}} turns the depth offset off so flush faces flicker (the appearance varies by graphics card and browser). Holds for every design in this browser. Where faces of two bodies lie flush, a click on that spot selects the smaller body; only a hole, or else the body already selected, comes before it. The same body is also the one drawn there (except with {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 {{ui:workspace.objectSnap}} lets the edges and the centre of a shape snap to other shapes while you drag it; the grid menu at the bottom right has the same switch. {{ui:workspace.cruise}} makes a new shape hang on the mouse pointer and land on the face under it, like Cruise in Tinkercad; switched off, a new shape appears in the middle of the plate. More in [Selecting and arranging](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (in the grid menu: {{ui:inspector.snapHighlight}}) makes a thin see-through pane stand on every line a shape snaps to while you drag or resize it, stronger where a whole face lines up. It is off until you switch it on.
 
+{{ui:workspace.pasteCentered}}: A paste sets the parts in the middle of the workplane and drops them onto it, together, instead of where they came from. Useful for parts copied from other programs, which can land far from the plate.
+
+{{ui:workspace.moveAlongShapeAxes}}: With a turned or tilted shape selected, the arrow keys, dragging and the red, green and up/down handles move it along its own axes instead of along the grid, and the pink guides line it up with shapes turned the same way. Hold [[J]] to move along the grid instead.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: While a turned or tilted shape moves along its own axes ([[J]] held, or with {{ui:workspace.moveAlongShapeAxes}} on), a workplane lined up with the shape is shown. It is only a guide: the workplane and where new shapes go stay as they are.
+
 ### Controls: mouse and camera
 
 {{ui:workspace.zoomSpeed}} is a slider from slow to fast: how fast the wheel and the trackpad zoom; the zoom buttons and keys keep their own small steps. {{ui:workspace.panSpeed}} is a slider from slow to fast too: how fast the view follows the mouse when you shift it; in the middle the point you grab stays under the cursor. {{ui:workspace.cameraInertia}}: after you let go of the mouse the view turns or shifts on for a moment and slows down gently. Switched off, it stops at once, as in Tinkercad and Fusion 360.
+
+### Saving and export
+
+{{ui:workspace.stlAsDownload}}: Chrome and Edge write an STL or 3MF into the same file each time. Switch this on to get a plain download instead: the browser then numbers the files, name (1).stl, name (2).stl.
+
+{{ui:workspace.lylAsDownload}}: On some PCs the save dialog of Chrome and Edge hands back no file. Switch this on to leave it out: Export > LYL, [[Ctrl]]+[[S]] and Save as then always put the design into the Downloads folder.
+
+{{ui:workspace.confirmTabClose}}: When a design is open, closing or reloading the tab brings up your browser's own question "Leave site?". Your designs are saved after every change either way, so the question is only a reminder. The wording is the browser's.
 
 ### Appearance: the view
 

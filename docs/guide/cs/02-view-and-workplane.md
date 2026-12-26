@@ -249,6 +249,8 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 {{ui:workspace.holeOpacity}} pod ní určuje, jak hustě se díry kreslí, od 10 do 90 procent. Menší hodnota lépe ukáže, kde se díra dotýká tělesa. Zpočátku je nastavení automatické: 52 procent, nebo 72 se zapnutou volbou {{ui:workspace.strongHoles}}; dvojklik na posuvník ho vrátí zpět.
 
+{{ui:workspace.holeColor}} nahrazuje šedou u děr, které ještě nejsou seskupené. {{ui:workspace.holeColorBody}} vykreslí každou díru v barvě, kterou má jako plné těleso, {{ui:workspace.holeColorCustom}} je vykreslí všechny v barvě, kterou zvolíte v poli {{ui:workspace.holeColorOwn}}. Barevné díry mají kolem sebe vždy tmavou čáru, abyste je nepovažovali za průhledná tělesa, a {{ui:workspace.strongHoles}} je pak už jen udělá hustšími. Mění se jen zobrazení, ne tělesa ani to, co exportujete.
+
 {{ui:workspace.surfaceOpacityBelow}} zprůhlední pracovní rovinu jen tehdy, když se na ni díváte zespodu: od 100 procent (jako shora) po 0 procent, kdy zůstane jen mřížka. Dvojklik na posuvník vrátí 100.
 
 {{ui:workspace.flushFaces}} určuje, jak se vykreslují plochy ležící ve stejné rovině. {{ui:workspace.flushFacesHatch}} (výchozí) ponechává zobrazení klidné a překrývající se rovinné plochy vybraných těles vůči všem ostatním viditelným tělesům vyznačí diagonálním šrafováním; zakřivené plochy a velmi jemné sítě s více než 20 000 trojúhelníky se přeskakují. {{ui:workspace.flushFacesCalm}} používá stejné malé hloubkové posuny, aby zarovnané plochy děr, vybraných i nevybraných těles zůstaly klidné bez blikání a bez značek. {{ui:workspace.flushFacesFlicker}} hloubkový posun vypne, takže zarovnané plochy blikají (vzhled se liší podle grafické karty a prohlížeče). Platí pro všechny návrhy v tomto prohlížeči. Kde plochy dvou těles lícují, klepnutí na to místo vybere menší těleso; přednost před ním má jen díra, a není-li tam, těleso už vybrané. Totéž těleso je tam také vykresleno (kromě volby {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 {{ui:workspace.objectSnap}} nechá okraje a střed tvaru při tažení přichytávat k jiným tvarům; nabídka mřížky vpravo dole má stejný přepínač. {{ui:workspace.cruise}} nechá nový tvar viset na ukazateli myši a položí ho na plochu pod ním, jako Cruise v Tinkercadu; vypnuté znamená, že se nový tvar objeví uprostřed podložky. Více v kapitole [Výběr a uspořádání](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (v nabídce mřížky: {{ui:inspector.snapHighlight}}) postaví při tažení nebo změně velikosti na každou čáru, ke které se tvar přichytí, tenkou průhlednou desku, výraznější tam, kde je zarovnaná celá stěna. Dokud ji nezapnete, je vypnuté.
 
+{{ui:workspace.pasteCentered}}: Při vložení se díly společně umístí doprostřed pracovní roviny a položí na ni, místo aby zůstaly tam, odkud přišly. Užitečné pro díly zkopírované z jiných programů, které mohou skončit daleko od podložky.
+
+{{ui:workspace.moveAlongShapeAxes}}: Je-li vybrán otočený nebo nakloněný tvar, šipky, tažení a červený, zelený a svislý ovládací bod (nahoru/dolů) ho posouvají podél jeho vlastních os místo podél mřížky a růžové vodicí čáry ho zarovnávají s tvary otočenými stejně. Podržením [[J]] se místo toho posouvá podél mřížky.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Když se otočený nebo nakloněný tvar posouvá podél vlastních os (při držení [[J]] nebo se zapnutým {{ui:workspace.moveAlongShapeAxes}}), zobrazí se pracovní rovina zarovnaná s tvarem. Slouží jen jako vodítko: pracovní rovina ani místo, kam se umisťují nové tvary, se nemění.
+
 ### Ovládání: myš a kamera
 
 {{ui:workspace.zoomSpeed}} je posuvník od pomalého po rychlé: jak rychle přibližuje kolečko a touchpad; tlačítka a klávesy přiblížení si ponechávají vlastní malé kroky. {{ui:workspace.panSpeed}} je také posuvník od pomalého po rychlé: jak rychle pohled při posouvání sleduje myš; uprostřed zůstává uchopený bod pod kurzorem. {{ui:workspace.cameraInertia}}: po puštění myši se pohled ještě chvíli otáčí nebo posouvá a jemně zpomalí. Vypnuté znamená, že se zastaví hned, jako v Tinkercadu a Fusion 360.
+
+### Ukládání a export
+
+{{ui:workspace.stlAsDownload}}: Chrome a Edge zapisují STL/3MF pokaždé do stejného souboru. Zapněte to, aby se místo toho stáhl běžný soubor: prohlížeč pak soubory očísluje, název (1).stl, název (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Na některých počítačích okno pro uložení v Chrome a Edge nevrátí žádný soubor. Zapněte to, aby se vynechalo: Export > LYL, [[Ctrl]]+[[S]] a Uložit jako pak návrh vždy uloží do složky Stažené soubory.
+
+{{ui:workspace.confirmTabClose}}: Je-li otevřený návrh, prohlížeč se při zavření nebo obnovení karty zeptá vlastní otázkou „Opustit stránku?“. Návrhy se ukládají po každé změně tak či tak, otázka je jen připomínka. Znění určuje prohlížeč.
 
 ### Vzhled: pohled
 

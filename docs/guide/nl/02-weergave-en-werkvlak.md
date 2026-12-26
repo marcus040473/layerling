@@ -249,6 +249,8 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 {{ui:workspace.holeOpacity}} daaronder bepaalt hoe dicht gaten worden getekend, van 10 tot 90 procent. Lager laat beter zien waar een gat een lichaam raakt. In het begin staat het op automatisch: 52 procent, of 72 met {{ui:workspace.strongHoles}}; een dubbelklik op de schuifregelaar zet het daarop terug.
 
+{{ui:workspace.holeColor}} vervangt het grijs van gaten die nog niet gegroepeerd zijn. {{ui:workspace.holeColorBody}} tekent elk gat in de kleur die het als massief lichaam heeft, {{ui:workspace.holeColorCustom}} tekent ze allemaal in de kleur die je onder {{ui:workspace.holeColorOwn}} kiest. Gekleurde gaten hebben altijd een donkere lijn eromheen, zodat je ze niet voor doorzichtige lichamen aanziet, en {{ui:workspace.strongHoles}} maakt ze dan alleen nog dichter. Alleen de weergave verandert, niet de lichamen en niet wat je exporteert.
+
 {{ui:workspace.surfaceOpacityBelow}} maakt het werkvlak alleen dunner terwijl je er van onderen naar kijkt: van 100 procent (als van boven) tot 0 procent, waarbij alleen het raster blijft. Dubbelklik op de schuifregelaar om terug te gaan naar 100.
 
 {{ui:workspace.flushFaces}} bepaalt hoe vlakken in hetzelfde vlak worden getekend. {{ui:workspace.flushFacesHatch}} (standaard) houdt het beeld rustig en markeert overlappende platte vlakken van geselecteerde lichamen tegenover alle andere zichtbare lichamen met een diagonale arcering; gebogen vlakken en zeer fijne meshes met meer dan 20.000 driehoeken worden overgeslagen. {{ui:workspace.flushFacesCalm}} gebruikt dezelfde kleine diepteverschuivingen zodat gelijke vlakken van gaten, geselecteerde en niet-geselecteerde lichamen rustig blijven zonder flikkeren of markeringen. {{ui:workspace.flushFacesFlicker}} schakelt de diepteverschuiving uit zodat gelijke vlakken flikkeren (het uiterlijk verschilt per grafische kaart en browser). Geldt voor alle ontwerpen in deze browser. Waar vlakken van twee lichamen gelijk liggen, selecteert een klik op die plek het kleinste lichaam; alleen een gat, of anders het lichaam dat al geselecteerd is, gaat voor. Datzelfde lichaam wordt daar ook getekend (behalve met {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 {{ui:workspace.objectSnap}} laat de randen en het midden van een vorm vastklikken aan andere vormen terwijl je hem sleept; het rastermenu rechtsonder heeft dezelfde schakelaar. {{ui:workspace.cruise}} laat een nieuwe vorm aan de muisaanwijzer hangen en neerkomen op het vlak eronder, zoals Cruise in Tinkercad; uitgeschakeld verschijnt een nieuwe vorm in het midden van de plaat. Meer in [Selecteren en schikken](chapter:selecteren-en-schikken).
 {{ui:workspace.snapHighlight}} (in het rastermenu: {{ui:inspector.snapHighlight}}) zet tijdens het slepen of vergroten op elke lijn waaraan een vorm vastklikt een dun, doorzichtig vlak, sterker waar een heel vlak gelijkligt. Het staat uit tot je het aanzet.
 
+{{ui:workspace.pasteCentered}}: Bij het plakken komen de delen samen in het midden van het werkvlak en worden erop neergezet, in plaats van op de plek waar ze vandaan kwamen. Handig voor delen uit andere programma's, die ver van de bouwplaat kunnen belanden.
+
+{{ui:workspace.moveAlongShapeAxes}}: Met een gedraaide of gekantelde vorm geselecteerd verplaatsen de pijltjestoetsen, slepen en de rode, groene en omhoog/omlaag-grepen hem langs zijn eigen assen in plaats van langs het raster, en de roze hulplijnen lijnen hem uit op vormen die op dezelfde manier gedraaid zijn. Houd [[J]] ingedrukt om in plaats daarvan langs het raster te verplaatsen.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Terwijl een gedraaide of gekantelde vorm langs zijn eigen assen beweegt ([[J]] ingedrukt, of met {{ui:workspace.moveAlongShapeAxes}} aan), wordt een werkvlak getoond dat met de vorm is uitgelijnd. Het is alleen een hulp: het werkvlak en de plek waar nieuwe vormen komen blijven zoals ze zijn.
+
 ### Bediening: muis en camera
 
 {{ui:workspace.zoomSpeed}} is een schuifregelaar van langzaam naar snel: hoe snel het wieltje en het trackpad zoomen; de zoomknoppen en -toetsen houden hun eigen kleine stappen. {{ui:workspace.panSpeed}} is ook een schuifregelaar van langzaam naar snel: hoe snel de weergave de muis volgt als je hem verschuift; in het midden blijft het punt dat je pakt onder de cursor. {{ui:workspace.cameraInertia}}: als je de muis loslaat, draait of verschuift de weergave nog even door en remt zacht af. Uitgeschakeld stopt hij meteen, zoals in Tinkercad en Fusion 360.
+
+### Opslaan en exporteren
+
+{{ui:workspace.stlAsDownload}}: Chrome en Edge schrijven een STL/3MF elke keer naar hetzelfde bestand. Zet dit aan voor een gewone download: de browser nummert de bestanden dan, naam (1).stl, naam (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Op sommige pc's geeft het opslagvenster van Chrome en Edge geen bestand terug. Zet dit aan om het over te slaan: Exporteren > LYL, [[Ctrl]]+[[S]] en Opslaan als zetten het ontwerp dan altijd in de map Downloads.
+
+{{ui:workspace.confirmTabClose}}: Is er een ontwerp open, dan stelt de browser bij het sluiten of herladen van het tabblad zijn eigen vraag "Site verlaten?". Je ontwerpen worden na elke wijziging toch opgeslagen, de vraag is alleen een herinnering. De tekst bepaalt de browser.
 
 ### Weergave: het beeld
 

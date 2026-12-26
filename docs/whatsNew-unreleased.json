@@ -1,1 +1,207 @@
-[]
+[
+  {
+    "title": {
+      "en": "Holes in color",
+      "de": "Löcher in Farbe",
+      "da": "Huller i farve"
+    },
+    "body": {
+      "en": "Holes that are not grouped yet no longer have to be grey: draw each in the color it has as a solid, or all of them in one color of your own. A dark line round them keeps them apart from see-through bodies. Only the view changes, not what you export. You find it under Settings → Appearance: Hole color.",
+      "de": "Löcher, die noch nicht gruppiert sind, müssen nicht mehr grau sein: Zeichne jedes in der Farbe, die es als Körper hat, oder alle in einer eigenen Farbe. Eine dunkle Linie drumherum unterscheidet sie von durchsichtigen Körpern. Es ändert sich nur die Ansicht, nicht der Export. Du findest das unter Einstellungen → Darstellung: Farbe der Löcher.",
+      "da": "Huller, der endnu ikke er grupperet, behøver ikke længere at være grå: tegn hvert hul i den farve, det har som solid, eller alle i en farve efter eget valg. En mørk linje rundt om adskiller dem fra gennemsigtige legemer. Kun visningen ændres, ikke det du eksporterer. Du finder det under Indstillinger → Udseende: Hullers farve."
+    },
+    "guide": {
+      "section": "settingsAppearance"
+    }
+  },
+  {
+    "title": {
+      "en": "Hollow: find dividers and box extras faster",
+      "de": "Aushöhlen: Trennstege und Box-Extras schneller finden",
+      "da": "Udhul: find skillevægge og kasse-tilbehør hurtigere"
+    },
+    "body": {
+      "en": "Dividers, stacking, the Gridfinity floor and shelf ledges sit under “Box extras” in the Hollow window. The folded section now names what is inside, and once you unfold it, it stays unfolded the next time too.\n\nWith the direction Outward, where these extras are not available, the window now says so.",
+      "de": "Trennstege, Stapeln, Gridfinity-Boden und Regalauflagen stecken im Fenster Aushöhlen unter „Box-Extras“. Der zugeklappte Abschnitt nennt jetzt, was darin ist, und klappst du ihn einmal auf, bleibt er auch beim nächsten Mal offen.\n\nBei der Richtung „Nach außen“, wo es diese Extras nicht gibt, steht das jetzt im Fenster.",
+      "da": "Skillevægge, stabling, Gridfinity-bund og hyldekanter ligger under »Kasse-tilbehør« i vinduet Udhul. Når afsnittet er foldet sammen, viser det nu, hvad der er i det, og folder du det ud én gang, er det også foldet ud næste gang.\n\nMed retningen »Udad«, hvor dette tilbehør ikke findes, står det nu i vinduet."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "title": {
+      "de": "Muster: Gesamtgröße gleich im Fenster",
+      "en": "Pattern: the overall size right in the window",
+      "da": "Mønster: den samlede størrelse direkte i vinduet"
+    },
+    "body": {
+      "de": "Über den Knöpfen des Muster-Fensters steht jetzt, wie breit, lang und hoch das ganze Muster samt Original wird. Die Zahlen ändern sich mit jedem Wert, bei Reihe, Raster und Kreis. So siehst du schon vor dem Erzeugen, ob das Muster dorthin passt, wo es hin soll.",
+      "en": "Above the buttons of the Pattern window you now read how wide, long and high the whole pattern gets, the original included. The numbers follow every change, in a row, a grid and a circle. So you see before creating it whether the pattern fits where it should go.",
+      "da": "Over knapperne i vinduet Mønster står der nu, hvor bredt, langt og højt hele mønstret bliver, originalen medregnet. Tallene følger hver ændring, i en række, et gitter og en cirkel. Så du ser, om mønstret passer, hvor det skal være, før du opretter det."
+    },
+    "guide": {
+      "section": "pattern"
+    }
+  },
+  {
+    "title": {
+      "en": "Text: letter size at the object, your own font as default",
+      "de": "Text: Buchstabengröße am Objekt, eigene Schrift als Vorgabe",
+      "da": "Tekst: bogstavstørrelse ved objektet, egen skrifttype som standard"
+    },
+    "body": {
+      "en": "Select a text and its letter size now stands right beside it on the workplane. Click it to type another one.\n\n“Save as default” now also keeps a font of your own, so every new text starts in it.",
+      "de": "Wähle einen Text aus, und seine Buchstabengröße steht jetzt direkt daneben auf der Arbeitsfläche. Klick sie an, um eine andere einzutippen.\n\n„Als Vorgabe speichern“ merkt sich jetzt auch eine eigene Schrift, sodass jeder neue Text damit beginnt.",
+      "da": "Vælg en tekst, og dens bogstavstørrelse står nu lige ved siden af den på arbejdsfladen. Klik på den for at skrive en anden.\n\n“Gem som standard” husker nu også en af dine egne skrifttyper, så hver ny tekst begynder med den."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "title": {
+      "en": "Letters in a STEP file: straight walls stay straight",
+      "de": "Buchstaben in der STEP-Datei: gerade Wände bleiben gerade",
+      "da": "Bogstaver i en STEP-fil: lige vægge forbliver lige"
+    },
+    "body": {
+      "en": "Some curved walls of letters, gears and arches bulged by up to 0.4 mm in a STEP file and after Make exact, because they were taken for pieces of a sphere. They now stand upright, as in your design.",
+      "de": "Manche gebogenen Wände von Buchstaben, Zahnrädern und Bögen waren in der STEP-Datei und nach „Exakt machen“ um bis zu 0,4 mm ausgebeult, weil sie für Teile einer Kugel gehalten wurden. Jetzt stehen sie senkrecht wie in deinem Entwurf.",
+      "da": "Nogle buede vægge i bogstaver, tandhjul og buer bulede op til 0,4 mm ud i en STEP-fil og efter »Gør eksakt«, fordi de blev taget for dele af en kugle. Nu står de lodret som i dit design."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "title": {
+      "en": "Scale several bodies on a wall",
+      "de": "Mehrere Körper an einer Wand skalieren",
+      "da": "Skalér flere legemer på en væg"
+    },
+    "body": {
+      "en": "With the workplane on a wall, an underside or a slope, several selected bodies now grow the way you pull the handle and stay on their face, just as on the plate. Typed sizes work there too.",
+      "de": "Liegt die Arbeitsebene an einer Wand, einer Unterseite oder einer Schräge, wachsen mehrere ausgewählte Körper jetzt so, wie du am Griff ziehst, und bleiben auf ihrer Fläche stehen, genau wie auf der Platte. Auch eingetippte Maße wirken dort so.",
+      "da": "Ligger arbejdsplanet på en væg, en underside eller en skråning, vokser flere valgte legemer nu, som du trækker i håndtaget, og bliver på deres flade, ligesom på pladen. Indtastede mål virker også der."
+    },
+    "guide": {
+      "section": "selectionProperties"
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Hook, Box and Cup: a stronger snap lock",
+      "de": "Nordic Hook, Box und Cup rasten fester ein",
+      "da": "Nordic Hook, Box og Cup: en stærkere kliklås"
+    },
+    "body": {
+      "en": "The springy tongue of the snap lock now has wider legs and is about 45 % stiffer by calculation. So it should also hold in PLA when something pushes from below. Designs you saved with it get the new tongue when you open them. It has not been printed yet.",
+      "de": "Die federnde Zunge von „Einrasten“ hat jetzt breitere Schenkel und ist rechnerisch rund 45 % steifer. So sollte sie auch in PLA halten, wenn etwas von unten drückt. Gespeicherte Entwürfe damit bekommen beim Öffnen die neue Zunge. Probegedruckt ist sie noch nicht.",
+      "da": "Den fjedrende tunge i \"Kliklås\" har nu bredere ben og er efter beregning omkring 45 % stivere. Så den bør også holde i PLA, når noget trykker nedefra. Gemte designs med den får den nye tunge, når du åbner dem. Den er endnu ikke prøveprintet."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "title": {
+      "en": "Profile bar: close the slots, and 20 × 40 mm",
+      "de": "Profilstab: Nuten schließen, und 20 × 40 mm",
+      "da": "Profilstang: luk noterne, og 20 × 40 mm"
+    },
+    "body": {
+      "en": "The Profile bar has a new section, the Slot insert: it slides into the slot of the slotted extrusion and closes it flush with the outside. Pick 20, 30 or 40 mm, and set the clearance if it should move more easily.\n\nThe slotted extrusion now also comes as 20 × 40 mm, with two slots on each long side.",
+      "de": "Der Profilstab hat ein neues Profil, den Nuteinsatz: Er gleitet in die Nut des Nutprofils und schließt sie außen bündig. Wähle 20, 30 oder 40 mm und stelle das Spiel ein, wenn er leichter gleiten soll.\n\nDas Nutprofil gibt es jetzt auch mit 20 × 40 mm, mit zwei Nuten an jeder langen Seite.",
+      "da": "Profilstangen har fået en ny profil, notindsatsen: den glider ind i noten på notprofilen og lukker den plant med ydersiden. Vælg 20, 30 eller 40 mm, og indstil frirummet, hvis den skal glide lettere.\n\nNotprofilen fås nu også i 20 × 40 mm med to noter på hver lang side."
+    },
+    "guide": {
+      "section": "profileBar"
+    },
+    "image": {
+      "file": "slot-insert.jpg",
+      "width": 1200,
+      "height": 896
+    }
+  },
+  {
+    "title": {
+      "en": "Sketch: drag a copy once, then repeat it",
+      "de": "Skizze: Kopie einmal ziehen, dann wiederholen",
+      "da": "Skitse: træk en kopi én gang, og gentag den"
+    },
+    "body": {
+      "en": "Hold Alt and drag a copy of your selection in the sketch, then press Ctrl+D: every further copy goes on by the same distance in the same direction, as in the 3D editor. That way a row takes one drag and a few presses.\n\nIt also works with a copy you move after duplicating it.",
+      "de": "Ziehe in der Skizze mit gedrückter Alt-Taste eine Kopie deiner Auswahl weg und drücke dann Strg+D: Jede weitere Kopie geht um dasselbe Stück in dieselbe Richtung weiter, wie im 3D-Editor. So entsteht eine Reihe mit einmal Ziehen und ein paar Mal Drücken.\n\nDas klappt auch mit einer Kopie, die du nach dem Duplizieren verschiebst.",
+      "da": "Hold Alt nede, og træk en kopi af det valgte i skitsen, og tryk så på Ctrl+D: hver ny kopi går lige så langt videre i samme retning, som i 3D-editoren. Så kræver en række kun ét træk og nogle få tryk.\n\nDet virker også med en kopi, du flytter efter duplikeringen."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "title": {
+      "en": "Profile bar: C purlin",
+      "de": "Profilstab: C-Pfette",
+      "da": "Profilstang: C-profil med læber"
+    },
+    "body": {
+      "en": "The Profile bar has a new section, the C purlin: a U channel with two lips turned in, as used in metal buildings. You set how long the lips are. It stands on them, so it prints without supports.",
+      "de": "Der Profilstab hat ein neues Profil, die C-Pfette: ein U-Profil mit zwei Lippen, die nach innen zeigen, wie im Metallbau. Wie lang die Lippen sind, stellst du ein. Sie steht auf ihnen und druckt so ohne Stützen.",
+      "da": "Profilstangen har fået en ny profil, C-profilen: en U-profil med to læber, der vender indad, som i metalbyggeri. Du indstiller, hvor lange læberne er. Den står på dem, så den printes uden støtte."
+    },
+    "guide": {
+      "section": "profileBar"
+    },
+    "image": {
+      "file": "c-purlin.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Keep proportions: waves and walls grow along",
+      "de": "Proportionen beibehalten: Wellen und Wände wachsen mit",
+      "da": "Bevar proportioner: bølger og vægge vokser med"
+    },
+    "body": {
+      "en": "Corrugated sheets, profile bars, arrows, shaped cylinders and house roofs now keep their look when you resize them with their proportions kept. Before, a corrugated sheet at twice the size had twice as many waves.\n\nIt also works with typed sizes and with several bodies at once.",
+      "de": "Wellblech, Profilstab, Pfeil, Formbarer Zylinder und Hausdach behalten jetzt ihr Aussehen, wenn du beim Vergrößern die Proportionen beibehältst. Vorher hatte ein doppelt so großes Wellblech doppelt so viele Wellen.\n\nDas geht auch mit eingetippten Maßen und mit mehreren Körpern auf einmal.",
+      "da": "Bølgeplader, profilstænger, pile, formbare cylindre og hustage beholder nu deres udseende, når du ændrer størrelsen med bevarede proportioner. Før fik en dobbelt så stor bølgeplade dobbelt så mange bølger.\n\nDet virker også med indtastede mål og med flere legemer på én gang."
+    },
+    "guide": {
+      "section": "scaleByPercent"
+    }
+  },
+  {
+    "title": {
+      "en": "History: what a step really frees",
+      "de": "Verlauf: was ein Schritt wirklich freigibt",
+      "da": "Historik: hvad et trin virkelig frigør"
+    },
+    "body": {
+      "en": "“Delete largest steps” now goes by what a step really frees. Before, an imported mesh counted twice once the body was rounded or hollowed, and deleting its step could free nothing.",
+      "de": "„Größte Schritte löschen“ richtet sich jetzt danach, was ein Schritt wirklich freigibt. Vorher zählte ein importiertes Netz doppelt, sobald der Körper verrundet oder ausgehöhlt war, und das Löschen seines Schritts brachte manchmal nichts.",
+      "da": "»Slet de største trin« går nu efter, hvad et trin virkelig frigør. Før talte et importeret net dobbelt, så snart legemet var afrundet eller udhulet, og at slette dets trin frigjorde nogle gange ingenting."
+    },
+    "guide": {
+      "section": "historyView"
+    }
+  },
+  {
+    "title": {
+      "en": "Large meshes: raise the limit with one click",
+      "de": "Große Netze: Grenze mit einem Klick anheben",
+      "da": "Store meshes: hæv grænsen med ét klik"
+    },
+    "body": {
+      "en": "If an imported mesh has too many triangles to cut a hole in it, the message now has a button that raises the limit and groups again right away. Before, you had to look for the setting yourself.\n\nHow long that takes and what your computer needs for it is in the FAQ.",
+      "de": "Hat ein importiertes Netz zu viele Dreiecke, um ein Loch hineinzuschneiden, hat die Meldung jetzt einen Knopf, der die Grenze anhebt und gleich noch einmal gruppiert. Vorher musstest du die Einstellung selbst suchen.\n\nWie lange das dauert und was dein Rechner dafür braucht, steht in den Häufigen Fragen.",
+      "da": "Har et importeret mesh for mange trekanter til at skære et hul i det, har beskeden nu en knap, der hæver grænsen og straks grupperer igen. Før skulle du selv finde indstillingen.\n\nHvor lang tid det tager, og hvad din computer skal bruge, står i de ofte stillede spørgsmål."
+    },
+    "guide": {
+      "section": "faqCutLimit"
+    }
+  }
+]

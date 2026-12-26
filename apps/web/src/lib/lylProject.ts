@@ -8,11 +8,12 @@ import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFOR
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
-import { customFontEntry, forgetPassingFonts, registerCustomFont } from "@/lib/textFonts";
+import { customFontEntry, readingPassingFonts, registerCustomFont } from "@/lib/textFonts";
 // webpack takes a name for the file's own when its import stands below this line, and the build fails.
-export { forgetPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
+export { readingPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
+import { loadRepairing } from "@/lib/programFileRepair";
 import { AsyncInflate, strFromU8, strToU8 } from "fflate";
 import { inflateBounded, MAX_DEFLATE_RATIO } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
@@ -481,7 +482,7 @@ export type ImportLylOptions = {
    * opens again; it comes back with a history of one entry, as after "Delete history".
    */
   currentStateOnly?: boolean;
-  /** The design is stored or compared, not opened: its fonts are there until forgetPassingFonts. */
+  /** The design is stored or compared, not opened: its fonts are there until the end of readingPassingFonts. */
   inPassing?: boolean;
 };
 
@@ -3148,6 +3149,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "profileBar") {
     // A profile bar (lib/profileBar): its measures are brought within what the section takes when it is built; only nonsense is refused.
     if (definition.profileBarType !== undefined && definition.profileBarType !== null && typeof definition.profileBarType !== "string") throw new Error(`${label}.profileBarType must be a name`);
+    if (definition.profileBarDouble !== undefined && definition.profileBarDouble !== null && typeof definition.profileBarDouble !== "boolean") throw new Error(`${label}.profileBarDouble must be true or false`);
     for (const key of ["profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
@@ -3978,7 +3980,7 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
     const stl = { ...options.stl, saved: true };
     // In the browser the file is read off the page (lib/geometryWorker.ts); the server reads it here.
     if (typeof window !== "undefined") {
-      const { importedShapeFromStlOffThread } = await import("@/lib/geometryWorker");
+      const { importedShapeFromStlOffThread } = await loadRepairing(() => import("@/lib/geometryWorker"));
       return (await importedShapeFromStlOffThread(asset.name, exactArrayBuffer(asset.bytes), stl)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
     }
     return importedShapeFromStl(asset.name, exactArrayBuffer(asset.bytes), stl).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
@@ -3986,12 +3988,12 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
   // The readers are loaded only when a mesh has to be built again from its file (Antigravity round 31): every other
   // reader of a package (backups, the start page's cards, custom shapes) does without them.
   if (asset.sourceFormat === "obj") {
-    const { importedShapeFromObj } = await import("@/lib/objImport");
+    const { importedShapeFromObj } = await loadRepairing(() => import("@/lib/objImport"));
     return importedShapeFromObj(asset.name, strFromU8(asset.bytes), true, true).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   // Read as on import: CorelDRAW and some Windows tools save UTF-16 (#317), and the design keeps the file as it came.
   if (asset.sourceFormat === "svg") {
-    const { decodeSvgBytes, importedShapeFromSvg } = await import("@/lib/svgImport");
+    const { decodeSvgBytes, importedShapeFromSvg } = await loadRepairing(() => import("@/lib/svgImport"));
     return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes), {
       legacyNestedSvg: true,
       legacyRotatedArcs: true,
@@ -4000,11 +4002,11 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
     }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   if (asset.sourceFormat === "3mf") {
-    const { importedShapeFrom3mf } = await import("@/lib/threemfImport");
+    const { importedShapeFrom3mf } = await loadRepairing(() => import("@/lib/threemfImport"));
     return importedShapeFrom3mf(asset.name, exactArrayBuffer(asset.bytes), { ...options.threemf, saved: true }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   if (asset.sourceFormat === "step") {
-    const { importedShapeFromStep } = await import("@/lib/stepImport");
+    const { importedShapeFromStep } = await loadRepairing(() => import("@/lib/stepImport"));
     return (await importedShapeFromStep(asset.name, exactArrayBuffer(asset.bytes))).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   throw new Error("Layerling cannot reconstruct this source asset format");

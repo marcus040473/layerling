@@ -249,6 +249,8 @@ Bir grubun listesinde {{ui:workspace.ribbonGroupShown}} seçeneğinin altında b
 
 Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında ne kadar opak çizileceğini belirler. Daha düşük değerler, bir deliğin gövdeyle nerede birleştiğini daha iyi görmenizi sağlar. Başlangıçta otomatik olarak yüzde 52 veya {{ui:workspace.strongHoles}} etkinken yüzde 72'dir; kaydırıcıya çift tıklayarak bu değere geri dönebilirsiniz.
 
+{{ui:workspace.holeColor}}, henüz gruplanmamış deliklerin grisinin yerini alır. {{ui:workspace.holeColorBody}} her deliği katı gövdeyken sahip olduğu renkte çizer, {{ui:workspace.holeColorCustom}} ise hepsini {{ui:workspace.holeColorOwn}} altında seçtiğiniz renkte çizer. Renkli deliklerin çevresinde her zaman koyu bir çizgi bulunur, böylece onları saydam gövde sanmazsınız; {{ui:workspace.strongHoles}} bu durumda onları yalnızca daha yoğun yapar. Yalnızca görünüm değişir, gövdeler ve dışa aktardıklarınız değişmez.
+
 {{ui:workspace.surfaceOpacityBelow}}, çalışma düzlemini yalnızca ona alttan bakarken inceltir: yüzde 100 (üstten olduğu gibi) ile yalnızca ızgaranın kaldığı yüzde 0 arasında. Kaydırıcıya çift tıklamak 100'e döndürür.
 
 {{ui:workspace.flushFaces}} aynı düzlemdeki yüzeylerin nasıl çizileceğini belirler. {{ui:workspace.flushFacesHatch}} (varsayılan) görünümü sakin tutar ve seçili gövdelerin diğer tüm görünür gövdelerle çakışan düz yüzeylerini çapraz taramayla işaretler; eğri yüzeyler ve 20.000'den fazla üçgene sahip çok ince ağlar atlanır. {{ui:workspace.flushFacesCalm}}, deliklerin, seçili ve seçili olmayan gövdelerin aynı düzlemdeki yüzeylerini titreme ve işaret olmadan sakin tutmak için aynı küçük derinlik kaydırmalarını kullanır. {{ui:workspace.flushFacesFlicker}} derinlik kaydırmasını kapatarak yüzeylerin titremesini sağlar (görünüm ekran kartına ve tarayıcıya göre değişir). Bu tarayıcıdaki tüm tasarımlar için geçerlidir. İki cismin yüzeylerinin aynı hizada olduğu yerde, o noktaya tıklamak küçük cismi seçer; yalnızca bir delik, delik yoksa da zaten seçili olan cisim ondan önce gelir. Orada çizilen de aynı cisimdir ({{ui:workspace.flushFacesFlicker}} hariç).
@@ -272,9 +274,23 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 {{ui:workspace.objectSnap}}, bir şekli sürüklerken kenarlarının ve merkezinin diğer şekillere yakalanmasını sağlar; sağ alttaki ızgara menüsünde de aynı anahtar bulunur. {{ui:workspace.cruise}}, Tinkercad'deki Cruise gibi yeni bir şeklin fare imlecine takılıp altındaki yüzeye konmasını sağlar; kapatıldığında yeni şekil tablanın ortasında belirir. Ayrıntılar için [Seçme ve düzenleme](chapter:select-and-arrange) bölümüne bakın.
 {{ui:workspace.snapHighlight}} (ızgara menüsünde: {{ui:inspector.snapHighlight}}) bir şekli sürüklerken veya yeniden boyutlandırırken yapıştığı her çizgiye ince, saydam bir panel diker; bütün bir yüzün hizalandığı yerde daha belirgindir. Siz açana kadar kapalıdır.
 
+{{ui:workspace.pasteCentered}}: Yapıştırma işlemi parçaları geldikleri yer yerine birlikte çalışma düzleminin ortasına yerleştirir ve üzerine indirir. Tabladan uzağa düşebilen, başka programlardan kopyalanmış parçalar için kullanışlıdır.
+
+{{ui:workspace.moveAlongShapeAxes}}: Döndürülmüş veya eğik bir şekil seçiliyken ok tuşları, sürükleme ve kırmızı, yeşil ve yukarı/aşağı tutamaklar onu ızgara yerine kendi eksenleri boyunca taşır, pembe kılavuzlar da onu aynı şekilde döndürülmüş şekillerle hizalar. Bunun yerine ızgara boyunca taşımak için [[J]]'yi basılı tutun.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Döndürülmüş veya eğik bir şekil kendi eksenleri boyunca taşınırken ([[J]] basılıyken veya {{ui:workspace.moveAlongShapeAxes}} açıkken), şekille hizalı bir çalışma düzlemi gösterilir. Bu yalnızca bir kılavuzdur: çalışma düzlemi ve yeni şekillerin gideceği yer olduğu gibi kalır.
+
 ### Kontroller: fare ve kamera
 
 {{ui:workspace.zoomSpeed}} yavaştan hızlıya bir kaydırıcıdır: fare tekerleğinin ve dokunmatik yüzeyin yakınlaştırma hızını ayarlar; yakınlaştırma düğmeleri ve tuşları kendi küçük adımlarını korur. {{ui:workspace.panSpeed}} de yavaştan hızlıya bir kaydırıcıdır: görünümü kaydırdığınızda kameranın fareyi ne kadar hızlı takip edeceğini belirler; orta konumda tuttuğunuz nokta imlecin altında kalır. {{ui:workspace.cameraInertia}}: fareyi bıraktıktan sonra görünüm kısa bir süre daha dönmeye veya kaymaya devam edip yumuşakça yavaşlar. Kapatıldığında Tinkercad ve Fusion 360'ta olduğu gibi hemen durur.
+
+### Kaydetme ve dışa aktarma
+
+{{ui:workspace.stlAsDownload}}: Chrome ve Edge her seferinde bir STL veya 3MF'yi aynı dosyanın üzerine yazar. Bunun yerine normal bir indirme almak için bunu açın: tarayıcı dosyaları ad (1).stl, ad (2).stl şeklinde numaralandırır.
+
+{{ui:workspace.lylAsDownload}}: Bazı bilgisayarlarda Chrome ve Edge'in kaydetme iletişim kutusu dosya döndürmez. Bunu atlamak için bu seçeneği açın: Dışa aktar > LYL, [[Ctrl]]+[[S]] ve Farklı kaydet her zaman tasarımı İndirilenler klasörüne koyar.
+
+{{ui:workspace.confirmTabClose}}: Bir tasarım açıkken sekmeyi kapatmak veya yenilemek tarayıcınızın kendi "Siteden ayrıl?" sorusunu gösterir. Tasarımlarınız her değişiklikten sonra zaten kaydedildiği için bu soru yalnızca bir hatırlatmadır. İfade tarayıcıya aittir.
 
 ### Görünüm: görünüm ayarları
 

@@ -249,6 +249,8 @@ La vista dello schizzo ha colori propri: {{ui:workspace.sketchBackground}} per l
 
 {{ui:workspace.holeOpacity}}, subito sotto, stabilisce quanto sono pieni i fori, dal 10 al 90 per cento. Un valore più basso mostra meglio dove un foro tocca un corpo. All'inizio è automatico: 52 per cento, oppure 72 con {{ui:workspace.strongHoles}}; un doppio clic sul cursore ci torna.
 
+{{ui:workspace.holeColor}} sostituisce il grigio dei fori non ancora raggruppati. {{ui:workspace.holeColorBody}} disegna ogni foro nel colore che ha come solido, {{ui:workspace.holeColorCustom}} li disegna tutti nel colore che scegli in {{ui:workspace.holeColorOwn}}. I fori colorati hanno sempre una linea scura intorno, così non li scambi per corpi trasparenti, e {{ui:workspace.strongHoles}} allora li rende solo più densi. Cambia solo la vista, non i corpi né ciò che esporti.
+
 {{ui:workspace.surfaceOpacityBelow}} alleggerisce il piano di lavoro solo mentre lo guardi da sotto: da 100 per cento (come dall’alto) a 0 per cento, dove resta solo la griglia. Un doppio clic sul cursore torna a 100.
 
 {{ui:workspace.flushFaces}} controlla come vengono disegnate le facce sullo stesso piano. {{ui:workspace.flushFacesHatch}} (predefinito) mantiene la vista stabile e segnala con un tratteggio diagonale le facce piane sovrapposte dei corpi selezionati rispetto a tutti gli altri corpi visibili; le facce curve e le mesh molto fitte con più di 20.000 triangoli vengono saltate. {{ui:workspace.flushFacesCalm}} applica gli stessi piccoli scostamenti di profondità affinché le facce a filo di fori, corpi selezionati e non selezionati restino stabili senza sfarfallare né segni. {{ui:workspace.flushFacesFlicker}} disattiva lo scostamento di profondità facendo sfarfallare le facce a filo (l'aspetto varia in base alla scheda grafica e al browser). Vale per tutti i progetti di questo browser. Dove le facce di due corpi sono a filo, un clic in quel punto seleziona il corpo più piccolo; hanno la precedenza solo un foro o, se non c’è, il corpo già selezionato. Lo stesso corpo è anche quello disegnato lì (tranne con {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ Con {{ui:workspace.frameByDirection}}, trascinando un riquadro verso destra sele
 {{ui:workspace.objectSnap}} permette agli spigoli e al centro di una forma di agganciarsi ad altre forme durante il trascinamento; lo stesso interruttore si trova nel menu della griglia in basso a destra. {{ui:workspace.cruise}} fa sì che una nuova forma segua il puntatore e si appoggi alla faccia sottostante, come la funzione Cruise di Tinkercad; se è disattivato, la nuova forma compare al centro della piastra. Altre informazioni in [Selezionare e disporre](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (nel menu della griglia: {{ui:inspector.snapHighlight}}) fa alzare un sottile pannello trasparente su ogni linea a cui una forma si aggancia mentre la trascini o ne cambi la dimensione, più marcato dove si allinea un'intera faccia. Resta disattivato finché non lo attivi.
 
+{{ui:workspace.pasteCentered}}: Quando incolli, gli elementi vengono posizionati al centro del piano di lavoro e appoggiati su di esso, tutti insieme, anziché mantenere la posizione originale. Utile per gli elementi copiati da altri programmi, che potrebbero trovarsi molto lontani dal piano di stampa.
+
+{{ui:workspace.moveAlongShapeAxes}}: Con una forma ruotata o inclinata selezionata, i tasti freccia, il trascinamento e le maniglie rossa, verde e su/giù la spostano lungo i suoi assi propri anziché lungo la griglia, e le guide rosa la allineano alle forme ruotate allo stesso modo. Tieni premuto [[J]] per spostarla invece lungo la griglia.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Mentre una forma ruotata o inclinata si sposta lungo i suoi assi propri ([[J]] premuto, oppure con {{ui:workspace.moveAlongShapeAxes}} attivo), viene mostrato un piano di lavoro allineato alla forma. È solo una guida: il piano di lavoro e il punto in cui vanno le nuove forme restano come sono.
+
 ### Comandi: mouse e telecamera
 
 {{ui:workspace.zoomSpeed}} è un cursore da lento a veloce e regola la velocità dello zoom con rotellina e trackpad; i pulsanti e i tasti dello zoom mantengono i propri piccoli incrementi. Anche {{ui:workspace.panSpeed}} è un cursore da lento a veloce: regola quanto velocemente la vista segue il mouse quando la sposti; al centro il punto che afferri resta sotto il puntatore. Con {{ui:workspace.cameraInertia}}, dopo che rilasci il mouse la vista continua a ruotare o a spostarsi per un momento e poi rallenta gradualmente. Se disattivi l’opzione, si ferma subito, come in Tinkercad e Fusion 360.
+
+### Salvare ed esportare
+
+{{ui:workspace.stlAsDownload}}: Chrome ed Edge salvano ogni STL/3MF sovrascrivendo lo stesso file. Attiva questa opzione per scaricarlo normalmente: il browser aggiungerà un numero ai file, come nome (1).stl e nome (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Su alcuni PC la finestra di salvataggio di Chrome ed Edge non restituisce alcun file. Attiva questa opzione per saltarla: Esporta > LYL, [[Ctrl]]+[[S]] e Salva con nome mettono allora sempre il progetto nella cartella Download.
+
+{{ui:workspace.confirmTabClose}}: Con un progetto aperto, il browser fa la sua domanda «Lasciare il sito?» quando chiudi o ricarichi la scheda. I progetti vengono comunque salvati dopo ogni modifica, la domanda è solo un promemoria. Il testo lo decide il browser.
 
 ### Aspetto: vista
 

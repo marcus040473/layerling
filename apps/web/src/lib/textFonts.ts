@@ -378,7 +378,7 @@ let sansData: FontData | null = null;
 const customFonts = new Map<string, CustomFontEntry>();
 const customFontListeners = new Set<() => void>();
 
-/** `passing`: only for as long as a design is read and stored without being opened (forgetPassingFonts). */
+/** `passing`: only for as long as a design is read and stored without being opened (readingPassingFonts). */
 export function registerCustomFont(typeface: CustomTypeface, complete: boolean, passing = false) {
   const existing = customFonts.get(typeface.id);
   if (existing?.complete && !complete) return;
@@ -415,9 +415,28 @@ export function forgetPassingFonts() {
   customFontListeners.forEach((listener) => listener());
 }
 
-/** Every font of one's own the editor knows now, by name. */
+/** How many are reading designs in passing now: a backup can be put in while another one is written. */
+let passingReaders = 0;
+
+/**
+ * To be called before designs are read in passing; the answer ends it. The letters go with the last reader only: they are
+ * the same store for all, and one that packs a design without them loses its texts' font.
+ */
+export function readingPassingFonts() {
+  let reading = true;
+  passingReaders += 1;
+  return () => {
+    if (!reading) return;
+    reading = false;
+    passingReaders -= 1;
+    if (passingReaders === 0) forgetPassingFonts();
+  };
+}
+
+/** Every font of one's own the editor offers now, by name. Not those that go again in a moment: a text given one would lose it. */
 export function customFontList() {
   return [...customFonts.values()]
+    .filter((font) => !font.passing)
     .map(({ id, name, complete }) => ({ id, name, complete }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -425,6 +444,13 @@ export function customFontList() {
 export function customFontEntry(id: string) {
   const entry = customFonts.get(id);
   return entry ? { id: entry.id, name: entry.name, data: entry.data, complete: entry.complete } : null;
+}
+
+/** The font saved as a default, or undefined where it is one of one's own this browser does not have (any more) or that goes again in a moment. */
+export function availableTextFont(id: string | undefined) {
+  if (!isCustomFontId(id)) return id;
+  const font = customFonts.get(id);
+  return font && !font.passing ? id : undefined;
 }
 
 /** Changes whenever a font's letters change - a font of one's own, or the Japanese face arriving for all - so cached text shapes are drawn again. */
@@ -437,10 +463,11 @@ export function fontChangeCount() {
   return fontChanges;
 }
 
-/** The display name of a text's font: a built-in name, a font of one's own, or null when it is missing. */
+/** The display name of a text's font: a built-in name, a font of one's own, or null when it is missing or goes again in a moment. */
 export function textFontLabel(id: string | undefined) {
   if (!isCustomFontId(id)) return id ?? "Multilanguage";
-  return customFonts.get(id)?.name ?? null;
+  const font = customFonts.get(id);
+  return font && !font.passing ? font.name : null;
 }
 
 /** Forgets every font of one's own - for tests, which share this module's state. */

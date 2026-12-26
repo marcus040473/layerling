@@ -249,6 +249,8 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 
 {{ui:workspace.holeOpacity}} di bawahnya menetapkan betapa padu lubang dilukis, daripada 10 hingga 90 peratus. Nilai lebih rendah membolehkan anda melihat dengan lebih jelas tempat lubang bertemu jasad. Pada mulanya ia automatik: 52 peratus, atau 72 dengan {{ui:workspace.strongHoles}}; klik dua kali pada pelungsur untuk kembali ke nilai tersebut.
 
+{{ui:workspace.holeColor}} menggantikan kelabu pada lubang yang belum dikumpulkan. {{ui:workspace.holeColorBody}} melukis setiap lubang dalam warnanya sebagai pepejal, {{ui:workspace.holeColorCustom}} melukis semuanya dalam warna yang anda pilih di bawah {{ui:workspace.holeColorOwn}}. Lubang berwarna sentiasa mempunyai garisan gelap di sekelilingnya supaya anda tidak menyangkanya jasad lut sinar, dan {{ui:workspace.strongHoles}} ketika itu hanya menjadikannya lebih padat. Hanya paparan yang berubah, bukan jasad dan bukan apa yang anda eksport.
+
 {{ui:workspace.surfaceOpacityBelow}} menipiskan Platform kerja hanya semasa anda melihatnya dari bawah: daripada 100 peratus (seperti dari atas) hingga 0 peratus, dengan hanya grid yang tinggal. Klik dua kali pada peluncur untuk kembali ke 100.
 
 {{ui:workspace.flushFaces}} mengawal cara permukaan yang berada pada satah yang sama dilukis. {{ui:workspace.flushFacesHatch}} (lalai) mengekalkan paparan yang tenang dan menandakan permukaan rata bertindih bagi jasad dipilih berbanding semua jasad kelihatan lain dengan lorekan pepenjuru; permukaan melengkung dan jaringan sangat halus melebihi 20,000 segi tiga dilangkau. {{ui:workspace.flushFacesCalm}} menggunakan ofset kedalaman kecil yang sama supaya permukaan sejajar bagi lubang, jasad dipilih dan tidak dipilih kekal tenang tanpa kelipan atau tanda. {{ui:workspace.flushFacesFlicker}} mematikan ofset kedalaman supaya permukaan sejajar berkelip (rupanya berbeza mengikut kad grafik dan pelayar). Terpakai untuk semua reka bentuk dalam pelayar ini. Di tempat muka dua jasad sama rata, klik pada tempat itu memilih jasad yang lebih kecil; hanya lubang, atau jika tiada lubang, jasad yang sudah dipilih, didahulukan daripadanya. Jasad yang sama juga yang dilukis di situ (kecuali dengan {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 {{ui:workspace.objectSnap}} membolehkan tepi dan pusat sesuatu bentuk melekap pada bentuk lain semasa anda menyeretnya; menu grid di bahagian kanan bawah mempunyai suis yang sama. {{ui:workspace.cruise}} menjadikan bentuk baharu bergantung pada penunjuk tetikus dan mendarat pada muka di bawahnya, seperti Cruise dalam Tinkercad; jika dimatikan, bentuk baharu muncul di tengah plat. Maklumat lanjut dalam [Memilih dan menyusun](chapter:select-and-arrange).
 {{ui:workspace.snapHighlight}} (dalam menu grid: {{ui:inspector.snapHighlight}}) menegakkan panel nipis lut sinar pada setiap garisan yang dilekati bentuk semasa anda menyeret atau mengubah saiznya, lebih kuat di mana satu muka penuh sejajar. Ia dimatikan sehingga anda menghidupkannya.
 
+{{ui:workspace.pasteCentered}}: Tindakan tampal meletakkan bahagian di tengah Platform kerja dan menurunkannya ke atas Platform, secara bersama, bukannya pada kedudukan asal. Berguna untuk bahagian yang disalin daripada program lain dan mungkin berada jauh dari Platform.
+
+{{ui:workspace.moveAlongShapeAxes}}: Apabila bentuk yang diputar atau dicondongkan dipilih, kekunci anak panah, seretan dan pemegang merah, hijau serta atas/bawah akan menggerakkannya sepanjang paksi bentuk itu sendiri, bukan sepanjang grid. Panduan merah jambu membantu menyelaraskannya dengan bentuk yang mempunyai orientasi sama. Tahan [[J]] untuk bergerak sepanjang grid.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Semasa bentuk yang diputar atau dicondongkan bergerak sepanjang paksi sendiri ([[J]] ditekan, atau pilihan {{ui:workspace.moveAlongShapeAxes}} diaktifkan), Platform kerja yang sejajar dengan bentuk akan dipaparkan. Ia hanya panduan: Platform kerja sebenar dan kedudukan bentuk baharu kekal seperti asal.
+
 ### Kawalan: tetikus dan kamera
 
 {{ui:workspace.zoomSpeed}} ialah pelungsur daripada perlahan ke pantas: kelajuan roda tetikus dan pad jejak mengezum; butang dan kekunci zum mengekalkan langkah kecilnya sendiri. {{ui:workspace.panSpeed}} juga merupakan pelungsur daripada perlahan ke pantas: kelajuan paparan mengikut tetikus apabila anda menggesernya; di bahagian tengah, titik yang anda pegang kekal di bawah kursor. {{ui:workspace.cameraInertia}}: selepas anda melepaskan tetikus, paparan terus berpusing atau bergeser seketika dan memperlahankan pergerakannya secara lembut. Jika dimatikan, ia berhenti serta-merta, seperti dalam Tinkercad dan Fusion 360.
+
+### Simpan dan eksport
+
+{{ui:workspace.stlAsDownload}}: Chrome dan Edge menulis STL atau 3MF ke fail yang sama setiap kali. Aktifkan pilihan ini untuk mendapatkan muat turun biasa: pelayar akan menomborkan fail, seperti nama (1).stl, nama (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Pada sesetengah PC, dialog simpan Chrome dan Edge tidak mengembalikan fail. Aktifkan pilihan ini untuk mengelakkannya: Eksport > LYL, [[Ctrl]]+[[S]] dan Simpan sebagai akan sentiasa meletakkan reka bentuk dalam folder Muat Turun.
+
+{{ui:workspace.confirmTabClose}}: Apabila reka bentuk dibuka, menutup atau memuat semula tab akan memaparkan soalan pelayar “Tinggalkan laman?”. Reka bentuk anda disimpan selepas setiap perubahan sama ada pilihan ini diaktifkan atau tidak, jadi soalan itu hanya sebagai peringatan. Teks soalan ditentukan oleh pelayar.
 
 ### Penampilan: paparan
 

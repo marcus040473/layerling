@@ -249,6 +249,8 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 {{ui:workspace.holeOpacity}} darunter legt fest, wie dicht Löcher gezeichnet werden, von 10 bis 90 Prozent. Weniger zeigt besser, wo ein Loch einen Körper berührt. Anfangs steht der Regler auf automatisch: 52 Prozent, mit {{ui:workspace.strongHoles}} 72; ein Doppelklick auf den Regler stellt das wieder her.
 
+{{ui:workspace.holeColor}} ersetzt das Grau von Löchern, die noch nicht gruppiert sind. {{ui:workspace.holeColorBody}} zeichnet jedes Loch in der Farbe, die es als Körper hat, {{ui:workspace.holeColorCustom}} zeichnet alle in der Farbe, die du unter {{ui:workspace.holeColorOwn}} wählst. Farbige Löcher haben immer eine dunkle Linie drumherum, damit du sie nicht für durchsichtige Körper hältst, und {{ui:workspace.strongHoles}} macht sie dann nur noch dichter. Es ändert sich nur die Ansicht, nicht die Körper und nicht, was du exportierst.
+
 {{ui:workspace.surfaceOpacityBelow}} macht die Arbeitsebene nur dünner, solange man von unten auf sie schaut: von 100 Prozent (wie von oben) bis 0 Prozent, wo nur das Raster bleibt. Ein Doppelklick auf den Regler stellt auf 100 zurück.
 
 {{ui:workspace.flushFaces}} legt fest, wie Flächen in derselben Ebene gezeichnet werden. {{ui:workspace.flushFacesHatch}} (Vorgabe) hält die Ansicht ruhig und markiert überlappende ebene Flächen ausgewählter Körper gegen alle anderen sichtbaren Körper mit einer diagonalen Schraffur; gekrümmte Flächen und sehr feine Netze mit mehr als 20.000 Dreiecken werden übersprungen. {{ui:workspace.flushFacesCalm}} nutzt dieselben kleinen Tiefenverschiebungen, damit bündige Flächen von Aussparungen, ausgewählten und ungewählten Körpern ganz ohne Zeichen ruhig bleiben. {{ui:workspace.flushFacesFlicker}} schaltet die Tiefenverschiebung ab, sodass bündige Flächen flackern (je nach Grafikkarte und Browser unterschiedlich). Gilt für alle Entwürfe in diesem Browser. Wo Flächen zweier Körper bündig liegen, wählt ein Klick auf diese Stelle den kleineren Körper; Vorrang hat nur eine Aussparung, sonst der schon ausgewählte Körper. Derselbe Körper ist dort auch der gezeichnete (außer bei {{ui:workspace.flushFacesFlicker}}).
@@ -272,9 +274,23 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 {{ui:workspace.objectSnap}} lässt die Kanten und die Mitte einer Form beim Ziehen an anderen Formen einrasten; das Rastermenü unten rechts hat denselben Schalter. {{ui:workspace.cruise}} lässt eine neue Form am Mauszeiger hängen und auf der Fläche darunter landen, wie Cruise in Tinkercad; ausgeschaltet erscheint eine neue Form in der Mitte der Platte. Mehr unter [Auswählen und Anordnen](chapter:auswaehlen-und-anordnen).
 {{ui:workspace.snapHighlight}} (im Rastermenü: {{ui:inspector.snapHighlight}}) lässt beim Ziehen oder Größenändern auf jeder Linie, an der eine Form einrastet, eine dünne, durchsichtige Scheibe stehen, kräftiger dort, wo eine ganze Fläche fluchtet. Es ist aus, bis du es einschaltest.
 
+{{ui:workspace.pasteCentered}}: Beim Einfügen kommen die Teile zusammen in die Mitte der Arbeitsebene und werden darauf abgesetzt, statt an der Stelle, von der sie kamen. Nützlich für Teile aus anderen Programmen, die weit weg von der Platte landen können.
+
+{{ui:workspace.moveAlongShapeAxes}}: Ist eine gedrehte oder gekippte Form ausgewählt, verschieben die Pfeiltasten, das Ziehen sowie der rote, der grüne und der Hoch-/Runter-Griff sie entlang ihrer eigenen Achsen statt entlang des Rasters, und die rosa Hilfslinien richten sie an gleich gedrehten Formen aus. Halte [[J]] gedrückt, um stattdessen entlang des Rasters zu verschieben.
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}: Während eine gedrehte oder gekippte Form entlang ihrer eigenen Achsen verschoben wird ([[J]] gedrückt oder mit {{ui:workspace.moveAlongShapeAxes}} an), wird eine an der Form ausgerichtete Arbeitsebene angezeigt. Sie dient nur als Hilfe: Die Arbeitsebene und die Stelle, an die neue Formen kommen, bleiben, wie sie sind.
+
 ### Bedienung: Maus und Kamera
 
 {{ui:workspace.zoomSpeed}} ist ein Regler von langsam bis schnell: wie schnell Rad und Trackpad zoomen; die Zoomknöpfe und -tasten behalten ihre eigenen kleinen Schritte. {{ui:workspace.panSpeed}} ist ebenfalls ein Regler von langsam bis schnell: wie schnell die Ansicht beim Verschieben der Maus folgt; in der Mitte bleibt der gegriffene Punkt unter dem Mauszeiger. {{ui:workspace.cameraInertia}}: Lässt du die Maus nach dem Drehen oder Verschieben los, läuft die Ansicht noch kurz weiter und bremst sanft ab. Ausgeschaltet bleibt sie sofort stehen, wie in Tinkercad und Fusion 360.
+
+### Speichern und Export
+
+{{ui:workspace.stlAsDownload}}: Chrome und Edge schreiben eine STL oder 3MF jedes Mal in dieselbe Datei. Mit diesem Schalter kommt stattdessen ein normaler Download: Der Browser nummeriert dann die Dateien, name (1).stl, name (2).stl.
+
+{{ui:workspace.lylAsDownload}}: Auf manchen PCs gibt das Speicherfenster von Chrome und Edge keine Datei zurück. Mit diesem Schalter fällt es weg: Export > LYL, [[Strg]]+[[S]] und Speichern unter legen den Entwurf dann immer in den Download-Ordner.
+
+{{ui:workspace.confirmTabClose}}: Ist ein Entwurf offen, fragt der Browser beim Schließen oder Neuladen des Tabs mit seiner eigenen Frage „Seite verlassen?“ nach. Deine Entwürfe sind nach jeder Änderung ohnehin gespeichert, die Frage ist nur eine Gedächtnisstütze. Den Wortlaut bestimmt der Browser.
 
 ### Darstellung: die Ansicht
 

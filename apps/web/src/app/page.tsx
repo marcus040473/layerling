@@ -62,7 +62,7 @@ import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppT
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
-import { detectLanguage, getRequestedLanguage, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
+import { detectLanguage, getRequestedLanguage, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, retryQuotaWrite, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
@@ -500,7 +500,7 @@ function dateFormatter(language: Language, style: "day" | "dayTime" | "dayTimeYe
   const key = `${language}|${style}`;
   let formatter = dateFormatters.get(key);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(language, style === "day"
+    formatter = new Intl.DateTimeFormat(numberLocale(language), style === "day"
       ? { month: "short", day: "numeric" }
       : { year: style === "dayTimeYear" ? "numeric" : undefined, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     dateFormatters.set(key, formatter);
@@ -1251,46 +1251,52 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Reco
   const deleted = isDesignDeleted(undefined, readDeletedDesignMarks());
   const candidates = (await orphanedProjectRecords(listed.map((project) => project.id))).filter((candidate) => !deleted(candidate.id));
   const recovered: RecoveredProject[] = [];
-  for (const { id: projectId, revision } of designsToRecover(listed, candidates)) {
-    try {
-      const record = await loadProjectShapeRecord(projectId);
-      const stored = record?.lylPackage ?? record?.skfPackage;
-      if (!record || !stored) continue;
-      const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
-      const { importLylProject } = await loadLylProject();
-      const restored = await importLylProject(bytes);
-      if (isDesignDeleted()(projectId)) continue;
-      const updatedAt = Number.isFinite(restored.modifiedAt) ? restored.modifiedAt : (record.updatedAt ?? Date.now());
-      recovered.push({
-        project: {
-          id: projectId,
-          name: restored.projectName,
-          createdAt: Number.isFinite(restored.createdAt) ? restored.createdAt : updatedAt,
-          updatedAt,
-          shapes: restored.shapes.length,
-          accent: PROJECT_ACCENTS[(listed.length + recovered.length) % PROJECT_ACCENTS.length],
-          thumbnailUrl: null,
-          revision,
-          workspace: restored.workspace,
-          snapGrid: restored.snapGrid,
-          placementElevation: restored.placementElevation,
-          placementWorkplane: restored.placementWorkplane,
-          sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
-          folderId: null,
-        },
-        sidecars: {
-          view: restored.view,
-          savedViews: restored.savedViews,
-          selectionSets: restored.selectionSets,
-          drawingInfo: restored.drawingInfo,
-          description: restored.description,
-          cornerRulers: restored.cornerRulers,
-          tapeMeasurements: restored.tapeMeasurements,
-        },
-      });
-    } catch {
-      // Unreadable: it stays in the database untouched, nothing is lost by leaving it.
+  let fontsRead: (() => void) | undefined;
+  try {
+    for (const { id: projectId, revision } of designsToRecover(listed, candidates)) {
+      try {
+        const record = await loadProjectShapeRecord(projectId);
+        const stored = record?.lylPackage ?? record?.skfPackage;
+        if (!record || !stored) continue;
+        const bytes = stored instanceof Uint8Array ? stored : new Uint8Array(stored);
+        const { importLylProject, readingPassingFonts } = await loadLylProject();
+        fontsRead ??= readingPassingFonts();
+        const restored = await importLylProject(bytes, { inPassing: true });
+        if (isDesignDeleted()(projectId)) continue;
+        const updatedAt = Number.isFinite(restored.modifiedAt) ? restored.modifiedAt : (record.updatedAt ?? Date.now());
+        recovered.push({
+          project: {
+            id: projectId,
+            name: restored.projectName,
+            createdAt: Number.isFinite(restored.createdAt) ? restored.createdAt : updatedAt,
+            updatedAt,
+            shapes: restored.shapes.length,
+            accent: PROJECT_ACCENTS[(listed.length + recovered.length) % PROJECT_ACCENTS.length],
+            thumbnailUrl: null,
+            revision,
+            workspace: restored.workspace,
+            snapGrid: restored.snapGrid,
+            placementElevation: restored.placementElevation,
+            placementWorkplane: restored.placementWorkplane,
+            sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+            folderId: null,
+          },
+          sidecars: {
+            view: restored.view,
+            savedViews: restored.savedViews,
+            selectionSets: restored.selectionSets,
+            drawingInfo: restored.drawingInfo,
+            description: restored.description,
+            cornerRulers: restored.cornerRulers,
+            tapeMeasurements: restored.tapeMeasurements,
+          },
+        });
+      } catch {
+        // Unreadable: it stays in the database untouched, nothing is lost by leaving it.
+      }
     }
+  } finally {
+    fontsRead?.();
   }
   return recovered;
 }
@@ -4156,6 +4162,11 @@ export default function Home() {
     });
     if (activeProjectIdRef.current && projectIds.includes(activeProjectIdRef.current)) {
       setActiveProjectId(null);
+      // Opened while the server was deleting its file: an editor without a design would store nothing of what is made in it.
+      if (viewRef.current === "editor") {
+        setView("dashboard");
+        showStartAddress();
+      }
     }
     projectIds.forEach((projectId) => {
       if (!STATIC_EXPORT_BUILD) void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" }).catch(() => undefined);
@@ -4566,17 +4577,20 @@ export default function Home() {
 
   const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached, packed: packedParts }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => {
     const projectId = activeProjectId;
-    if (!projectId || !projects.some((project) => project.id === projectId)) throw new Error(t("status.sharedNoProject"));
+    // Deleted for good it is only with the mark: a list another tab wrote can lack a design for a moment (#3049).
+    const isDeleted = () => projectId !== null && isDesignDeleted(deletedProjectIdsRef.current)(projectId);
+    if (!projectId || !projects.some((project) => project.id === projectId)) throw Object.assign(new Error(t("status.sharedNoProject")), { deleted: isDeleted() });
     const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     const thumbnailResponse = await fetch(thumbnailDataUrl);
     const thumbnail = await thumbnailResponse.blob();
     if (thumbnail.type !== "image/png" || thumbnail.size === 0) throw new Error("Could not prepare the shared project thumbnail");
-    let failure: (Error & { conflict?: boolean; outdated?: boolean }) | null = null;
+    let failure: (Error & { conflict?: boolean; outdated?: boolean; deleted?: boolean }) | null = null;
     // Queued behind a rename or an earlier save still on its way: the name and revision are read when it is this one's turn.
     const savedProject = await queueSharedStep(projectId, async () => {
       const activeProject = projectsRef.current.find((project) => project.id === projectId);
       if (!activeProject) {
         failure = new Error(t("status.sharedNoProject"));
+        failure.deleted = isDeleted();
         return undefined;
       }
       // An earlier state from the History view goes into a new file only: never over the design's own server file, and
@@ -5429,6 +5443,7 @@ export default function Home() {
       return;
     }
     restoreBusyRef.current = true;
+    let fontsRead: (() => void) | undefined;
     try {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     let entries;
@@ -5607,7 +5622,8 @@ export default function Home() {
       let restoreSidecars: (() => void) | null = null;
       try {
         const design = readBackupDesign(bytes, entries[index]);
-        const { importLylProject } = await loadLylProject();
+        const { importLylProject, readingPassingFonts } = await loadLylProject();
+        fontsRead ??= readingPassingFonts();
         const restored = await importLylProject(design.bytes, { inPassing: true });
         // A restore keeps the creation time of a design, so the same name and creation time means it is already here (#407).
         const restoredName = restored.projectName || projectNameFromFileName(entries[index].name);
@@ -5880,7 +5896,7 @@ export default function Home() {
       trimmedNote,
     ), failed > 0 || notKept > 0 || emptyInBackup.length > 0 || restoredHistoryTrimmed.length > 0 || Boolean(serverProblem));
     } finally {
-      lylProjectModuleLoaded?.forgetPassingFonts();
+      fontsRead?.();
       restoreBusyRef.current = false;
     }
   }, [claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
@@ -6547,7 +6563,9 @@ export default function Home() {
   const detailsDesign = detailsDesignId ? projects.find((project) => project.id === detailsDesignId) ?? null : null;
   const activeProject = activeProjectId ? projects.find((project) => project.id === activeProjectId) ?? null : null;
   const activeProjectShapeEntry = activeProjectId ? projectShapesById[activeProjectId] : null;
-  const canRenderEditor = !activeProjectId || (Boolean(activeProject) && Boolean(activeProjectShapeEntry));
+  // Without a design only where one is on its way (a bare /?editor=1): behind the start page, once the open design was
+  // deleted or replaced, an empty editor kept a canvas and a place in the AI bridge, and stored nothing.
+  const canRenderEditor = activeProjectId ? Boolean(activeProject && activeProjectShapeEntry) : view === "editor";
 
   return (
     <>

@@ -64,10 +64,17 @@ function settings(saved: ShapeCustomization) {
   act(render);
   act(() => [...host!.querySelectorAll("button")].find((button) => button.textContent?.includes(t("workspace.shapeDefaults")))!.click());
   choose(host.querySelector<HTMLSelectElement>(".workspace-shape-picker select")!, "profileBar");
-  return (type: string) => {
-    choose([...host!.querySelectorAll("select")].find((select) => [...select.options].some((option) => option.value === "omega"))!, type);
+  const type = (value: string) => {
+    choose([...host!.querySelectorAll("select")].find((select) => [...select.options].some((option) => option.value === "omega"))!, value);
     return workspace.shapeCustomizations.profileBar;
   };
+  /** What is typed into the field of this name, taken on when it is left. */
+  const enter = (label: string, value: string) => {
+    const field = [...host!.querySelectorAll("label")].find((row) => row.querySelector("span")?.textContent === label)!.querySelector("input")!;
+    act(() => { field.focus(); field.value = value; field.blur(); });
+    return workspace.shapeCustomizations.profileBar;
+  };
+  return Object.assign(type, { enter });
 }
 
 describe("the reset arrows of a profile bar", () => {
@@ -79,9 +86,26 @@ describe("the reset arrows of a profile bar", () => {
     expect(inspect({ profileBarType: "omega", height: 15 }).names).toEqual([t("prop.profileBarType"), t("prop.profileBarSize"), t("prop.height")]);
   });
 
+  it("shows none beside the walls of an insert or of two cells (Discussion #3039)", () => {
+    const type = t("prop.profileBarType");
+    expect(inspect({ profileBarType: "insert" }).names).toEqual([type]);
+    expect(inspect({ profileBarType: "insert", width: 16.1 }).names).toEqual([type, t("prop.profileBarSize"), t("prop.width"), t("prop.height")]);
+    expect(inspect({ profileBarType: "slotted", profileBarDouble: true }).names).toEqual([type, t("prop.profileBarSize"), t("prop.height")]);
+    // Its clearance goes back with the size that belongs to it.
+    expect(inspect({ profileBarType: "insert", profileBarClearance: 0.4 }).reset(t("prop.snapFitClearance"))).toMatchObject({ profileBarClearance: 0.2, width: 10.6, height: 3.2, profileBarWeb: 5.8 });
+  });
+
   it("takes a changed measure back to the rail's own", () => {
     expect(inspect({ profileBarType: "omega", profileBarSlot: 20 }).reset(t("prop.profileBarHat"))).toMatchObject({ profileBarSlot: 27 });
     expect(inspect({ profileBarType: "omega", height: 15, profileBarWeb: 3 }).reset(t("prop.profileBarWeb"))).toMatchObject({ profileBarWeb: 1.5 });
+  });
+
+  it("goes back to the lips a C purlin starts with, and not to those the sides hold (Discussion #3082)", () => {
+    const type = t("prop.profileBarType");
+    expect(inspect({ profileBarType: "c" }).names).toEqual([type]);
+    expect(inspect({ profileBarType: "c", profileBarSlot: 8 }).reset(t("prop.profileBarLipLength"))).toMatchObject({ profileBarSlot: 6 });
+    // Sides of 7 mm: the lips are as long, and nothing to take back.
+    expect(inspect({ profileBarType: "c", profileBarFlange: 7 }).names).toEqual([type, t("prop.profileBarFlange")]);
   });
 
   it("shows none beside a measure that another wall holds down, where a click did nothing", () => {
@@ -118,5 +142,25 @@ describe("the type of a profile bar in the settings window", () => {
 
   it("keeps the measures between the types that share them", () => {
     expect(settings({ profileBarType: "t", width: 30, profileBarWeb: 5 })("u")).toEqual({ profileBarType: "u", width: 30, profileBarWeb: 5 });
+  });
+
+  it("holds the lips of a C purlin to its sides, and lets them go with it (Discussion #3082)", () => {
+    const window = settings({ profileBarType: "u", profileBarFlange: 4 });
+    expect(window("c")).toEqual({ profileBarType: "c", profileBarFlange: 4 });
+    expect(window.enter(t("prop.profileBarLipLength"), "1")).toMatchObject({ profileBarSlot: 4 });
+    expect(window.enter(t("prop.profileBarLipLength"), "8")).toMatchObject({ profileBarSlot: 8 });
+    expect(window("l")).toEqual({ profileBarType: "l", profileBarFlange: 4 });
+    expect(bar(window("c")!)).toMatchObject({ profileBarType: "c", profileBarFlange: 4, profileBarSlot: 6 });
+  });
+
+  it("another clearance takes the saved size of an insert along, and back when the field is emptied (Discussion #3039)", () => {
+    const window = settings({ profileBarType: "insert", width: 10.6, height: 3.2, profileBarWeb: 5.8 });
+    const label = t("prop.snapFitClearance");
+    expect(window.enter(label, "0.4")).toEqual({ profileBarType: "insert", width: 10.2, height: 3.4, profileBarWeb: 5.4, profileBarClearance: 0.4 });
+    expect(window.enter(label, "")).toEqual({ profileBarType: "insert", width: 10.6, height: 3.2, profileBarWeb: 5.8 });
+    // Without a saved size it is only the clearance, and a new insert follows it.
+    const fresh = settings({ profileBarType: "insert" }).enter(label, "0.4")!;
+    expect(fresh).toEqual({ profileBarType: "insert", profileBarClearance: 0.4 });
+    expect(bar(fresh)).toMatchObject({ width: 10.2, height: 3.4 });
   });
 });

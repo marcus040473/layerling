@@ -59,7 +59,7 @@ import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
 import { isParametricShapedCylinder, shapedCylinderPlan, shapedOutlineIsRound } from "@/lib/shapedCylinder";
 import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions, shapeDepth, shapeLocalOffset, shapeWidth } from "@/lib/workplaneShapes";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
-import { loadedManifoldRuntime, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshTopSilhouette, silhouettePath, type SilhouetteLoop } from "@/lib/meshSilhouette";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeSnapGrid, normalizeWorkspaceSettings, snapGridForShortcut, snapGridOptions, snapGridStep as snapStep, orbitControlsZoomSpeed, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import type { GridSize, SketchImage, SketchNote, SketchOperation, SketchPoint, SketchProfile, SketchSegment, SketchStroke, SketchStrokeAlign, SketchStrokeCap, SketchStrokeJoin, SweepAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -699,12 +699,17 @@ function importedMeshSilhouette(shape: WorkplaneShape): SilhouetteLoop[] | null 
   const key = `${shape.width}|${shape.depth}|${shape.height}|${shape.size}|${shape.edgeResizeMode ?? ""}`;
   const cached = silhouetteCache.get(mesh);
   if (cached && cached.key === key && cached.edges === shape.edgeTreatments && cached.history === shape.edgeTreatmentHistory) return cached.loops;
+  // Two kernels broke on it: each new one draws the sketch again, and would break on it for ever.
+  if (manifoldFaults() > 0 && manifoldGaveUpOn(mesh)) return null;
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     requestManifoldRuntime();
     return null;
   }
-  const loops = meshTopSilhouette(runtime, resizedImportedMeshPositions(shape));
+  const faults = manifoldFaults();
+  const loops = meshTopSilhouette(runtime, resizedImportedMeshPositions(shape), mesh);
+  // A kernel that broke says nothing about the mesh: the next one is asked again.
+  if (manifoldFaults() !== faults) return null;
   silhouetteCache.set(mesh, { key, edges: shape.edgeTreatments, history: shape.edgeTreatmentHistory, loops });
   return loops;
 }
@@ -3367,7 +3372,7 @@ export function SketchWorkspace({
       } else if (onToggleDrawSwitch && !activePoint && !pointerAction && SKETCH_SWITCH_KEYS[toolDigit]) {
         // 6 to 8 go on along the Draw group to its switches: Construction, From the middle, Split handles (#2679).
         event.preventDefault();
-        onToggleDrawSwitch(SKETCH_SWITCH_KEYS[toolDigit]);
+        if (!event.repeat) onToggleDrawSwitch(SKETCH_SWITCH_KEYS[toolDigit]);
       } else if (keyboardDrawingOrigin && ARROW_KEYS.has(event.key)) {
         // While a drawing tool has a pending next point, arrow keys steer the drawing cursor by the grid step
         // (Shift = larger step, Alt = fine step), and Enter places the point there (#2526).

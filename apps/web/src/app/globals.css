@@ -7583,6 +7583,21 @@ html[data-theme="dark"] .import-option {
   min-width: 0;
 }
 
+/* A long message with a link and a long button: beside them its text was left a column of nine short lines (#3090). */
+.editor-status[data-buttons-below] {
+  flex-wrap: wrap;
+}
+
+.editor-status[data-buttons-below] .editor-status-text {
+  flex: 1 1 calc(100% - 28px);
+  max-width: calc(100% - 28px);
+}
+
+.editor-status[data-buttons-below] :is(.editor-status-help, .editor-status-action) {
+  order: 1;
+  margin-left: 0;
+}
+
 /* Work goes on: a turning circle before the message (its turning is .edge-modifier-spinner's). */
 .editor-status-spinner {
   flex: none;
@@ -11583,6 +11598,83 @@ html[data-theme="dark"] .rotation-angle-badge {
   background: rgba(38, 30, 22, 0.92);
   border-color: rgba(185, 161, 136, 0.45);
   color: #e8d6bd;
+}
+
+/* The letter size of a selected text, named, so it is not taken for a size of the box. Under the number boxes and handles. */
+.letter-size-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 300px;
+  padding: 4px 9px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(224, 208, 190, 0.96);
+  color: #6b4a26;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: text;
+  transform: translate3d(var(--overlay-x, 0), var(--overlay-y, 0), 0) translate(-50%, -50%);
+  box-shadow: 0 1px 4px rgba(58, 40, 20, 0.09);
+}
+
+.letter-size-tag strong {
+  color: #3a2816;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.letter-size-tag:disabled {
+  cursor: default;
+}
+
+.letter-size-tag.armed,
+.letter-size-tag.editing {
+  border-color: rgba(166, 86, 0, 0.85);
+}
+
+.letter-size-tag.armed {
+  box-shadow: 0 0 0 3px rgba(173, 89, 0, 0.22);
+}
+
+/* An open field stands over the number boxes, as theirs does. */
+.letter-size-tag.editing {
+  z-index: 10;
+}
+
+.letter-size-tag input {
+  width: 64px;
+  padding: 1px 4px;
+  border: 0;
+  background: transparent;
+  color: #3a2816;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+}
+
+html[data-theme="dark"] .letter-size-tag {
+  background: rgba(38, 30, 22, 0.92);
+  border-color: rgba(185, 161, 136, 0.45);
+  color: #e8d6bd;
+}
+
+html[data-theme="dark"] .letter-size-tag strong,
+html[data-theme="dark"] .letter-size-tag input {
+  color: #fff4e4;
+}
+
+html[data-theme="dark"] .letter-size-tag.armed,
+html[data-theme="dark"] .letter-size-tag.editing {
+  border-color: #e0933c;
 }
 
 .rotation-readout {
@@ -21043,6 +21135,22 @@ html[data-theme="dark"] .color-recent {
   background: inherit;
 }
 
+/* The pattern's overall size stays in view above the buttons (Discussion #3073). */
+.array-panel > .edge-modifier-footer {
+  flex-wrap: wrap;
+  /* Not see-through like the panel: the fields that scroll under it would show between the words. */
+  background: #fefcfa;
+}
+
+html[data-theme="dark"] .array-panel > .edge-modifier-footer {
+  background: #281e14;
+}
+
+.array-overall-size {
+  flex: 1 0 100%;
+  margin-top: 0;
+}
+
 /* The Split panel's buttons stay at its foot in the same way: a panel dragged low keeps them in view (Discussion #2158). */
 .split-panel > .split-panel-footer {
   position: sticky;
@@ -21754,6 +21862,8 @@ body.help-mode.help-void * {
 
 body.help-mode [data-help-window],
 body.help-mode [data-help-window] *,
+body.help-mode .whats-new-window,
+body.help-mode .whats-new-window *,
 body.help-mode [data-help-exempt],
 body.help-mode [data-help-exempt] * {
   cursor: auto !important;
@@ -21761,6 +21871,7 @@ body.help-mode [data-help-exempt] * {
 
 body.help-mode [data-help-window] a,
 body.help-mode [data-help-window] button,
+body.help-mode .whats-new-window :is(a, button),
 body.help-mode [data-help-exempt],
 body.help-mode [data-help-exempt] * {
   cursor: pointer !important;

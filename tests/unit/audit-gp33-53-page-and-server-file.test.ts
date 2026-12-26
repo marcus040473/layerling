@@ -33,6 +33,8 @@ const seen = vi.hoisted(() => ({
   holdRead: null as null | { id: string; go: Promise<void>; asked: number },
   /** How often what packing keeps ready was let go. */
   forgotten: 0,
+  /** How often a design was packed. */
+  packed: 0,
 }));
 const view = () => seen.view as ViewProps;
 
@@ -58,7 +60,11 @@ vi.mock("@/lib/sketchDraftStore", async (original) => ({
 }));
 vi.mock("@/lib/lylProject", async (original) => {
   const real = await original<typeof import("@/lib/lylProject")>();
-  return { ...real, forgetProjectPackingCaches: () => { seen.forgotten += 1; real.forgetProjectPackingCaches(); } };
+  return {
+    ...real,
+    forgetProjectPackingCaches: () => { seen.forgotten += 1; real.forgetProjectPackingCaches(); },
+    exportLylProject: (input: Parameters<typeof real.exportLylProject>[0]) => { seen.packed += 1; return real.exportLylProject(input); },
+  };
 });
 vi.mock("@/lib/fileBackups", async (original) => ({
   ...(await original<object>()),
@@ -253,6 +259,9 @@ async function elsewhere(change: (held: Held) => void | Promise<void>, more: obj
 }
 
 async function openStartPage(ready = ".project-card", strict = false) {
+  // One page at a time: one left standing went on writing its designs into the list of every later test.
+  await act(async () => root?.unmount());
+  host?.remove();
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -328,7 +337,7 @@ beforeEach(async () => {
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
   Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true });
-  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [] });
+  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [], packed: 0 });
   seen.stored.clear();
   await elsewhere(() => {});
 });
@@ -1660,7 +1669,7 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     await openLocal();
     await leave();
     const { strFromU8, unzipSync, zipSync } = await import("fflate");
-    const { customFontList, registerCustomFont, unregisterCustomFont } = await import("@/lib/textFonts");
+    const { customFontEntry, customFontList, registerCustomFont, unregisterCustomFont } = await import("@/lib/textFonts");
     const letter = { ha: 700, x_min: 0, x_max: 600, o: "m 0 0 l 600 0 l 300 700 l 0 0 " };
     const id = `custom:${"a".repeat(16)}`;
     registerCustomFont({ id, name: "Mine", data: { glyphs: { A: letter, b: letter, " ": { ...letter, o: "" } }, familyName: "Mine", ascender: 800, descender: -200, underlinePosition: -100, underlineThickness: 50, boundingBox: { xMin: 0, xMax: 600, yMin: 0, yMax: 700 }, resolution: 1000, original_font_information: {} } as never }, true);
@@ -1681,6 +1690,13 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     await finish();
     expect(fontsOf(seen.stored.get(designs()[0].id)!.lylPackage)).toEqual([id]);
     expect(customFontList().map((font) => font.id)).toEqual(known);
+    // The list lost its card: it comes back from what is stored, read only for that (gp37).
+    localStorage.setItem("layerling.projects", "[]");
+    localStorage.removeItem("layerling.lostDesignsLookedFor");
+    await reload("/");
+    await until(() => designs().length === 1, "the card back");
+    await finish();
+    expect(customFontEntry(id)).toBeNull();
   });
 
   it("the version kept is the stored one, not a copy of it", async () => {
@@ -1800,5 +1816,141 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     const { importLylProject } = await import("@/lib/lylProject");
     expect((await importLylProject(seen.stored.get(id)!.lylPackage.slice())).history.at(-1)!.notes).toHaveLength(1);
     expect(server.uploads.length).toBe(1);
+  });
+
+  /** Whether this page says it has something of the design to send, as another tab asks before it reads the file. */
+  async function saysItWillSend(id: string) {
+    let answers = 0;
+    const channel = new BroadcastChannel("layerling-server-designs");
+    channel.onmessage = ({ data }) => { if (data.kind === "open") answers += 1; };
+    channel.postMessage({ kind: "ask", projectId: id, tab: "other" });
+    await pass(300);
+    channel.close();
+    return answers > 0;
+  }
+  const capture = (picture: string) => { (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => picture; };
+
+  it.each([false, true])("left without any picture of it: it says no more that it is sending, and the change goes once the design is opened again (gp37, page loaded again: %s)", async (again) => {
+    capture("");
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    await switchOver(() => width(30));
+    await pass(20000);
+    expect([server.uploads, await storedCopy(id)]).toEqual([[], "a30 [] []"]);
+    expect(await saysItWillSend(id)).toBe(false);
+    capture(PICTURE);
+    await home2();
+    if (again) await reload("/");
+    await tab("dashboard.tabServer");
+    await openCard();
+    expect(here()).toBe("a30 [] []");
+    await finish();
+    expect([server.uploads, await keptVersions()]).toEqual([["a30 [] []"], ["Part: b70 [] []"]]);
+  });
+
+  it.each([["offline", () => { throw new TypeError("Failed to fetch"); }], ["the server down", offline]])("left with %s: it goes on trying, says so, and sends once that is over (gp37)", async (_, refuse) => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    server.refuse = refuse;
+    await switchOver(() => width(30));
+    await pass(40000);
+    expect([server.uploads, await saysItWillSend(id)]).toEqual([[], true]);
+    server.refuse = null;
+    await pass(90000);
+    expect([server.uploads, await saysItWillSend(id)]).toEqual([["a30 [] []"], false]);
+  });
+
+  const editorThere = () => document.querySelector(".editor-stage") !== null;
+  /** Deletes the first card through its menu, as a click does. */
+  async function deleteCard(card: string) {
+    await act(async () => document.querySelector<HTMLButtonElement>(`${card} .project-menu-trigger`)!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>(`${card} .project-card-menu .delete, ${card} .project-card-menu .danger`)!.click());
+    await act(async () => document.querySelector<HTMLButtonElement>(".dashboard-confirm-delete")!.click());
+  }
+
+  it("a server design with a change still to send, deleted on the start page: nothing is tried for it any more, and no editor without a design is left behind (gp37)", async () => {
+    await openStartPage();
+    await openCard();
+    const id = designs()[0].id;
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    await home();
+    expect(editorThere()).toBe(true);
+    await deleteCard(".shared-project-card");
+    await until(() => designs().length === 0, "the deletion");
+    await pass(3000);
+    expect(editorThere()).toBe(false);
+    const packed = seen.packed;
+    await pass(200000);
+    expect([seen.packed - packed, server.uploads, await saysItWillSend(id), seen.stored.has(id)]).toEqual([0, [], false, false]);
+  });
+
+  it("a server design opened while the server is still deleting its file: back to the start page, not into an editor without a design (gp37)", async () => {
+    await openStartPage();
+    await openCard();
+    await home();
+    let go = () => {};
+    const deleting = new Promise<void>((resolve) => { go = resolve; });
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await answer(input, init);
+      if (init?.method === "DELETE") await deleting;
+      return response;
+    }) as typeof fetch;
+    const file = server.bytes;
+    await deleteCard(".shared-project-card");
+    await pass(200);
+    server.bytes = file;
+    await openCard();
+    go();
+    await until(() => designs().length === 0, "the deletion");
+    await pass(1000);
+    expect([editorThere(), new URLSearchParams(window.location.search).get("editor"), document.querySelector(".dashboard-legal") !== null]).toEqual([false, null, true]);
+  });
+
+  it("the open design deleted here, in another tab, or replaced from a backup: no editor without a design is left behind the start page, and the next one opens (gp37)", async () => {
+    const id = await openLocal();
+    await leave();
+    expect(editorThere()).toBe(true);
+    await askAboutBackup();
+    await replaceIt();
+    await finish();
+    expect([designs().map((design) => design.id), editorThere()]).toEqual([[id], false]);
+    const open = async () => {
+      await act(async () => document.querySelector<HTMLButtonElement>(".project-card:not(.shared-project-card) .project-card-open")!.click());
+      await until(() => document.querySelector(".editor-stage.active") && view().shapes.length > 0, "the editor");
+      await pass(3000);
+      expect(here()).toBe("a90 [] []");
+      await leave();
+      expect(editorThere()).toBe(true);
+    };
+    await tab("dashboard.tabBrowser");
+    await open();
+    await deleteCard(".project-card");
+    await pass(500);
+    expect([designs().length, editorThere()]).toEqual([0, false]);
+    const second = await openLocal2();
+    await leave();
+    localStorage.setItem(`layerling.deletedDesign.${second}`, String(Date.now()));
+    await otherTab((list) => list.filter((entry) => entry.id !== second));
+    await pass(500);
+    expect([designs().length, editorThere()]).toEqual([0, false]);
+  });
+  const openLocal2 = async () => {
+    await act(async () => launch({ files: [{ getFile: async () => new File([server.bytes.slice() as Uint8Array<ArrayBuffer>], "Local.lyl") }] }));
+    await until(() => document.querySelector(".editor-stage.active") && view().shapes.length > 0, "the editor");
+    await pass(3000);
+    return designs().find((design) => !design.sharedProject)!.id;
+  };
+
+  it("an editor at a bare address, in a browser without any design, still comes and gets a design of its own (gp37)", async () => {
+    window.history.replaceState(null, "", "/?editor=1");
+    await openStartPage(".editor-stage.active");
+    await until(() => designs().length === 1, "its design");
+    await pass(3000);
+    expect(document.querySelector(".editor-stage.active")).not.toBeNull();
+    expect(new URLSearchParams(window.location.search).get("project")).toBe(designs()[0].id);
   });
 });

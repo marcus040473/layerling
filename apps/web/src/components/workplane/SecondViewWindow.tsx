@@ -26,6 +26,7 @@ import {
 } from "@/components/workplane/cameraRig";
 import { saveViewInSlot, showViewInSlot } from "@/components/workplane/cameraViews";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
+import { releaseDisposeListeners, trackDisposeListeners } from "@/components/workplane/rendererListeners";
 import { disposeOrbitControls, viewPixelRatioFor } from "@/components/workplane/viewportScene";
 import { applyViewCentre } from "@/components/workplane/viewCentre";
 import { SecondViewCameraBar } from "@/components/workplane/SecondViewCameraBar";
@@ -283,6 +284,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       onClosedRef.current();
       return;
     }
+    trackDisposeListeners(renderer);
     renderer.localClippingEnabled = true;
     renderer.outputColorSpace = main.renderer.outputColorSpace;
     renderer.shadowMap.type = main.renderer.shadowMap.type;
@@ -446,7 +448,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       state.workplaneLayer.visible = true;
       for (const [child] of plateChildren) if (child.userData.faceWorkplane !== true) child.visible = !workplaneHiddenRef.current;
       try {
-        renderFrame({ renderer, scene: state.scene, camera: rig.camera, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
+        renderFrame({ renderer, scene: state.scene, camera: rig.camera, controls, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
       } finally {
         state.workplaneLayer.visible = plateVisible;
         for (const [child, visible] of plateChildren) child.visible = visible;
@@ -468,6 +470,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       disposeOrbitControls(controls);
       disposeCutPreviewResources(renderer);
       renderer.dispose();
+      releaseDisposeListeners(renderer);
       // Browsers keep only a handful of WebGL contexts: this one is given up at once, not when the canvas is collected.
       renderer.forceContextLoss();
       canvas.remove();
