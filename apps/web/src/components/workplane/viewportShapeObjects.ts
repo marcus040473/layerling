@@ -63,16 +63,18 @@ import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } 
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults, manifoldGaveUpOn, manifoldRevision, measuredForView, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, madeWhole, makingPastTheView, makingToKeep, manifoldFaults, manifoldGaveUpOn, manifoldRevision, measuredForView, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createProfileBarGeometry } from "@/lib/profileBar";
+import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
+import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
@@ -132,7 +134,8 @@ import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometr
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { buildImportedMeshGeometry, computeImportedBoundsTree, IMPORTED_MESH_BVH_OPTIONS, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
-import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ShapeRenderRecord, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, sharedLineMaterialCache, retainSharedLineMaterial, trimSharedLineMaterialCache, type ShapeRenderRecord, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 
 export const MIN_SHAPE_SIZE = 0.01;
 export const RENDER_LAYER_MODIFIERS = 3;
@@ -151,6 +154,11 @@ const displayGroupMeshes = new Map<string, GroupDisplayEntry>();
 const DISPLAY_GROUP_MESH_LIMIT = 512;
 /** The design drawn last, its hidden bodies too: a group of it keeps its merged body whatever the limit says. */
 let drawnDesign: readonly WorkplaneShape[] = [];
+/** Cached shape ids of `drawnDesign`, built lazily only past DISPLAY_GROUP_MESH_LIMIT. */
+let drawnDesignIdsFor: readonly WorkplaneShape[] | null = null;
+let drawnDesignIds: Set<string> | null = null;
+/** Non-null when every key currently in displayGroupMeshes is known to belong to this `drawnDesign`. */
+let displayGroupsAllInDesign: readonly WorkplaneShape[] | null = null;
 /**
  * A group is merged this long after its last change, not while it is drawn: the union took 219 ms for 40 cylinders
  * and the part colours 2.6 s more, so a group being stretched or reshaped shows its separate parts and becomes
@@ -160,9 +168,42 @@ const DISPLAY_GROUP_MERGE_DELAY_MS = 250;
 const pendingGroupMerges = new Map<string, { key: string; shape: WorkplaneShape }>();
 let groupMergeTimer: ReturnType<typeof setTimeout> | undefined;
 let groupDisplayRound = 0;
-/** Counts every change to displayGroupMeshes, a body put in as well as one let go: a group's signature reads it. */
-let groupDisplayChanges = 0;
 const groupDisplayListeners = new Set<() => void>();
+
+/**
+ * For a group without an importedMesh: null when none of its parts is itself an unmerged group (the common case,
+ * so only `shape.id` reads displayGroupMeshes), or the ids of every unmerged group in its subtree.
+ */
+const nestedGroupDisplayIdsCache = new WeakMap<WorkplaneShape, readonly string[] | null>();
+
+function nestedGroupDisplayIds(shape: WorkplaneShape): readonly string[] | null {
+  const cached = nestedGroupDisplayIdsCache.get(shape);
+  if (cached !== undefined) return cached;
+  let ids: string[] | null = null;
+  const walk = (children: readonly WorkplaneShape[]) => {
+    for (const child of children) {
+      if (!child.groupedShapes?.length || child.importedMesh) continue;
+      if (!ids) ids = [shape.id];
+      ids.push(child.id);
+      walk(child.groupedShapes);
+    }
+  };
+  if (shape.groupedShapes?.length) walk(shape.groupedShapes);
+  nestedGroupDisplayIdsCache.set(shape, ids);
+  return ids;
+}
+
+/**
+ * The display-merge round(s) that `shapeGeometrySignature(shape)` reads: 0 for non-groups and cut groups,
+ * one integer for flat groups, or a joined string for groups containing nested unmerged groups.
+ * Checked per record in `drawShapes` so merging one group never invalidates unrelated shapes in the scene.
+ */
+function groupDisplayStampOf(shape: WorkplaneShape): number | string {
+  if (!shape.groupedShapes?.length || shape.importedMesh) return 0;
+  const nested = nestedGroupDisplayIds(shape);
+  if (!nested) return displayGroupMeshes.get(shape.id)?.round ?? 0;
+  return nested.map((id) => displayGroupMeshes.get(id)?.round ?? 0).join(",");
+}
 
 /** The viewport draws again when a group has become one body. */
 export function onGroupDisplayReady(listener: () => void) {
@@ -242,8 +283,7 @@ function mergeGroup() {
   if (mesh && groupShowsPartColors(shape)) partColoredMeshGeometryOrLater({ ...shape, importedMesh: mesh });
   displayGroupMeshes.delete(id);
   displayGroupMeshes.set(id, { key, mesh, round: ++groupDisplayRound });
-  groupDisplayChanges += 1;
-  trimGroupDisplayMeshes();
+  trimGroupDisplayMeshes(id);
   return true;
 }
 
@@ -258,19 +298,30 @@ function shapeIdsWithin(shapes: readonly WorkplaneShape[]) {
   return ids;
 }
 
+function currentDrawnDesignIds() {
+  if (drawnDesignIdsFor !== drawnDesign || !drawnDesignIds) {
+    drawnDesignIds = shapeIdsWithin(drawnDesign);
+    drawnDesignIdsFor = drawnDesign;
+  }
+  return drawnDesignIds;
+}
+
 /**
  * Past the limit the merged bodies of groups no longer in the design go, the oldest first; Undo merges such a group
  * again. One the design still has never goes: drawn without it, it asks for its merge at once, which would push out
  * the next one, without end (a design with more groups than DISPLAY_GROUP_MESH_LIMIT did so).
  * No limit on their triangles: merging one again takes 0.4 s for 45,000, 1.2 s with Multicolor, at an Undo.
  */
-function trimGroupDisplayMeshes() {
+function trimGroupDisplayMeshes(newestId: string) {
   if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
-  const keep = shapeIdsWithin(drawnDesign);
-  for (const id of [...displayGroupMeshes.keys()].slice(0, -1)) {
+  if (displayGroupsAllInDesign === drawnDesign && drawnDesignIds?.has(newestId)) return;
+  const keep = currentDrawnDesignIds();
+  for (const id of displayGroupMeshes.keys()) {
     if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
+    if (id === newestId) continue;
     if (!keep.has(id)) displayGroupMeshes.delete(id);
   }
+  displayGroupsAllInDesign = keep.has(newestId) ? drawnDesign : null;
 }
 
 /** The groups whose merged body is kept, the oldest first: for tests. */
@@ -286,8 +337,11 @@ export function groupDisplayMeshesKept() {
 export function forgetGroupDisplayMeshes(keepShapes: readonly WorkplaneShape[] = []) {
   const keep = shapeIdsWithin(keepShapes);
   drawnDesign = keepShapes;
+  drawnDesignIdsFor = keepShapes.length ? keepShapes : null;
+  drawnDesignIds = keepShapes.length ? keep : null;
+  displayGroupsAllInDesign = keepShapes.length ? keepShapes : null;
   for (const id of [...pendingGroupMerges.keys()]) if (!keep.has(id)) pendingGroupMerges.delete(id);
-  for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id) && displayGroupMeshes.delete(id)) groupDisplayChanges += 1;
+  for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id)) displayGroupMeshes.delete(id);
   if (pendingGroupMerges.size === 0 && groupMergeTimer !== undefined) {
     clearTimeout(groupMergeTimer);
     groupMergeTimer = undefined;
@@ -304,6 +358,7 @@ export function flushGroupDisplayMerges() {
 }
 
 function displayMeshForGroup(shape: WorkplaneShape): GroupDisplayMesh | null {
+  if (makingPastTheView()) return null;
   if (!loadedManifoldRuntime()) {
     // Asking for the kernel can throw where it cannot be fetched (no window, as in a unit test): the group stays drawn
     // as separate parts, as it is until the kernel arrives.
@@ -340,7 +395,7 @@ export const overhangUniforms = {
   uOverhangPlateY: { value: OVERHANG_PLATE_TOLERANCE },
   uOverhangColor: { value: new THREE.Color("#e8322a") },
 };
-export const sharedLineMaterialCache = new Map<string, THREE.LineBasicMaterial>();
+export { sharedLineMaterialCache };
 export const shapeResourceIds = new WeakMap<object, number>();
 export let nextShapeResourceId = 1;
 export const imageTextureLoader = new THREE.TextureLoader();
@@ -585,11 +640,13 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     pulleyFlangeRise: shape.pulleyFlangeRise,
     pulleyHubHeight: shape.pulleyHubHeight,
     pulleyHubDiameter: shape.pulleyHubDiameter,
+    pulleyV2: shape.pulleyV2,
     bearingBore: shape.bearingBore,
     bearingOuterDiameter: shape.bearingOuterDiameter,
     bearingWidth: shape.bearingWidth,
     bearingClearance: shape.bearingClearance,
     bearingRidgeDepth: shape.bearingRidgeDepth,
+    bearingV2: shape.bearingV2,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
     wormStarts: shape.wormStarts,
@@ -616,6 +673,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
+    threadQualityAuto: shape.threadQualityAuto,
     threadHeadHeight: shape.threadHeadHeight,
     threadChamfer: shape.threadChamfer,
     threadChamferBottom: shape.threadChamferBottom,
@@ -672,6 +730,9 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     profileBarSlot: shape.profileBarSlot,
     profileBarBore: shape.profileBarBore,
     profileBarClearance: shape.profileBarClearance,
+    corrugatedType: shape.corrugatedType,
+    corrugatedThickness: shape.corrugatedThickness,
+    corrugatedPitch: shape.corrugatedPitch,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -729,6 +790,18 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     stairsRailing: shape.stairsRailing,
     stairsRailHeight: shape.stairsRailHeight,
     stairsRailThickness: shape.stairsRailThickness,
+    marbleTrackType: shape.marbleTrackType,
+    marbleTrackFloor: shape.marbleTrackFloor,
+    marbleTrackMarble: shape.marbleTrackMarble,
+    marbleTrackPlay: shape.marbleTrackPlay,
+    marbleTrackWall: shape.marbleTrackWall,
+    marbleTrackLength: shape.marbleTrackLength,
+    marbleTrackRadius: shape.marbleTrackRadius,
+    marbleTrackAngle: shape.marbleTrackAngle,
+    marbleTrackTurn: shape.marbleTrackTurn,
+    marbleTrackSlope: shape.marbleTrackSlope,
+    marbleTrackSolid: shape.marbleTrackSolid,
+    marbleTrackPinHole: shape.marbleTrackPinHole,
     stairsKernel: shape.kind === "entryStairs" ? manifoldRevision() : undefined,
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
@@ -1079,8 +1152,12 @@ export function nestedSignatures(children: WorkplaneShape[] | undefined, own: (c
 const PART_KEY_SKIPPED_FIELDS = new Set(["pinnedSizes", "pinnedSelections"]);
 /** Texts longer than this go into a parts key by their fingerprint, not in full. */
 const PART_KEY_LONG_TEXT = 4096;
+const MAX_PARTS_RESOURCE_KEYS = 2048;
 const partsResourceKeys = new WeakMap<object, number>();
 const partsResourceKeysByContent = new Map<number, number>();
+registerSessionCacheCleanup(() => {
+  partsResourceKeysByContent.clear();
+});
 
 /** A 53-bit hash of a text (cyrb53): two different lists of parts all but never share one. */
 function contentHash(text: string) {
@@ -1117,9 +1194,15 @@ export function partsResourceKey(parts: readonly WorkplaneShape[] | null | undef
   // Kept by a hash, so a long list of parts is not held on to after it has gone.
   const hash = contentHash(content);
   let id = partsResourceKeysByContent.get(hash);
-  if (!id) {
+  if (id) {
+    partsResourceKeysByContent.delete(hash);
+    partsResourceKeysByContent.set(hash, id);
+  } else {
     id = shapeResourceId({});
     partsResourceKeysByContent.set(hash, id);
+    while (partsResourceKeysByContent.size > MAX_PARTS_RESOURCE_KEYS) {
+      partsResourceKeysByContent.delete(partsResourceKeysByContent.keys().next().value!);
+    }
   }
   partsResourceKeys.set(parts, id);
   return id;
@@ -1450,11 +1533,13 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pulleyFlangeRise: shape.pulleyFlangeRise,
     pulleyHubHeight: shape.pulleyHubHeight,
     pulleyHubDiameter: shape.pulleyHubDiameter,
+    pulleyV2: shape.pulleyV2,
     bearingBore: shape.bearingBore,
     bearingOuterDiameter: shape.bearingOuterDiameter,
     bearingWidth: shape.bearingWidth,
     bearingClearance: shape.bearingClearance,
     bearingRidgeDepth: shape.bearingRidgeDepth,
+    bearingV2: shape.bearingV2,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
     wormStarts: shape.wormStarts,
@@ -1481,6 +1566,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
+    threadQualityAuto: shape.threadQualityAuto,
     threadHeadHeight: shape.threadHeadHeight,
     threadChamfer: shape.threadChamfer,
     threadChamferBottom: shape.threadChamferBottom,
@@ -1537,6 +1623,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     profileBarSlot: shape.profileBarSlot,
     profileBarBore: shape.profileBarBore,
     profileBarClearance: shape.profileBarClearance,
+    corrugatedType: shape.corrugatedType,
+    corrugatedThickness: shape.corrugatedThickness,
+    corrugatedPitch: shape.corrugatedPitch,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -1594,6 +1683,18 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     stairsRailing: shape.stairsRailing,
     stairsRailHeight: shape.stairsRailHeight,
     stairsRailThickness: shape.stairsRailThickness,
+    marbleTrackType: shape.marbleTrackType,
+    marbleTrackFloor: shape.marbleTrackFloor,
+    marbleTrackMarble: shape.marbleTrackMarble,
+    marbleTrackPlay: shape.marbleTrackPlay,
+    marbleTrackWall: shape.marbleTrackWall,
+    marbleTrackLength: shape.marbleTrackLength,
+    marbleTrackRadius: shape.marbleTrackRadius,
+    marbleTrackAngle: shape.marbleTrackAngle,
+    marbleTrackTurn: shape.marbleTrackTurn,
+    marbleTrackSlope: shape.marbleTrackSlope,
+    marbleTrackSolid: shape.marbleTrackSolid,
+    marbleTrackPinHole: shape.marbleTrackPinHole,
     stairsKernel: shape.kind === "entryStairs" ? manifoldRevision() : undefined,
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
@@ -2017,6 +2118,8 @@ export function selectionFrameForShapes(
   workplane?: PlacementWorkplane,
   /** The box along the workplane's own axes, however the shapes are turned: for rotation arrows that stay with the plate. */
   onWorkplaneAxes = false,
+  /** For what is stored by it: the bodies as they are, or the kernel's error (measuredShapeExtent). */
+  toKeep = false,
 ): SelectionFrame | null {
   const byId = firstShapeById(shapes);
   const selected = selectedIds.map((id) => byId.get(id)).filter((shape): shape is WorkplaneShape => Boolean(shape && !shape.hidden));
@@ -2075,7 +2178,7 @@ export function selectionFrameForShapes(
   selected.forEach((shape) => {
     // One body's frame is its own box, whose sides its handles set. Round several bodies it lies where they really end:
     // beside a post turned 45 degrees about its own axis it stood 4 mm off, and its figures were not the selection's.
-    const { min, max } = (singleShape ? projectShapeExtent : measuredShapeExtent)(shape, xAxis, yAxis, zAxis, origin);
+    const { min, max } = (singleShape ? projectShapeExtent : measuredShapeExtent)(shape, xAxis, yAxis, zAxis, origin, toKeep);
     localMin.min(min);
     localMax.max(max);
   });
@@ -2110,6 +2213,14 @@ export function selectionFrameForShapes(
     return { low: min.x, high: max.x };
   });
   return frame;
+}
+
+/**
+ * The middle several bodies turn about: where they stand afterwards is stored by it, so it is measured on the bodies as
+ * they are, or fails with the kernel's error, also where the frame drawn round them goes by a stand-in.
+ */
+export function turnCentreForFrame(frame: SelectionFrame, shapes: WorkplaneShape[], workplane?: PlacementWorkplane, onWorkplaneAxes = false) {
+  return frame.ids.length > 1 ? selectionFrameForShapes(shapes, frame.ids, workplane, onWorkplaneAxes, true)!.center : frame.center.clone();
 }
 
 export function refreshFrozenObjectMatrix(object: THREE.Object3D) {
@@ -2792,13 +2903,16 @@ export function shownShapes(state: Pick<ThreeState, "shapeRecords" | "officialSh
 /**
  * Everything outside a body that its signatures read (shapeMaterialSignature, shapeGeometrySignature and what they
  * call): the edge lines, the holes' look, the body shown for its texture, inch rulers, whether the mesh kernel has
- * loaded, the merged group bodies, the fonts' letters and the vases built coarse while their panel is held. Bodies drawn while it was the same need no new look at their signatures.
+ * loaded, the fonts' letters and the vases built coarse while their panel is held. Merged group bodies are checked
+ * per record via `groupDisplayStampOf` so one group merging does not invalidate the rest of the scene. Bodies drawn
+ * while these were the same need no new look at their signatures.
  */
 function drawnSettingsKey() {
-  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${flushFaces === "flicker"}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${groupDisplayChanges}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
+  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${flushFaces === "flicker"}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${fontChangeCount()}|${vaseDraftBuildChangeCount()}`;
 }
 
 const recordDrawnWith = new WeakMap<object, string>();
+const recordGroupDisplay = new WeakMap<object, number | string>();
 const recordDepthRank = new WeakMap<object, number>();
 const activeColorPreview = new WeakMap<ThreeState, ColorPreview | null>();
 const previewedColorIds = new WeakMap<ThreeState, Set<string>>();
@@ -2926,7 +3040,12 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
 
 export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
   if (!state) return;
-  drawnDesign = shapes;
+  if (drawnDesign !== shapes) {
+    drawnDesign = shapes;
+    drawnDesignIdsFor = null;
+    drawnDesignIds = null;
+    displayGroupsAllInDesign = null;
+  }
   const drawn: DrawnColors[] = [];
   const asked = new Set<object>();
   drawnColors = drawn;
@@ -3011,7 +3130,8 @@ function drawShapes(
     // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
     const known = state.shapeRecords.get(shape.id);
     const recolor = Boolean(known && colorsNoLongerSought(known));
-    if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith && !recolor) {
+    const groupDisplayStamp = groupDisplayStampOf(shape);
+    if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith && recordGroupDisplay.get(known) === groupDisplayStamp && !recolor) {
       const rankChanged = recordDepthRank.get(known) !== depthRank;
       if (known.selected !== selectedShape || rankChanged) {
         syncShapeObjectAppearance(known.object, shape, selectedShape, "selection", () => {
@@ -3049,6 +3169,7 @@ function drawShapes(
       state.shapeRecords.set(shape.id, record);
       if (colors.length) recordColors.set(record, colors);
       recordDrawnWith.set(record, drawnWith);
+      recordGroupDisplay.set(record, groupDisplayStamp);
       recordDepthRank.set(record, depthRank);
       return;
     }
@@ -3072,6 +3193,7 @@ function drawShapes(
     record.geometrySignature = geometrySignature;
     record.selected = selectedShape;
     recordDrawnWith.set(record, drawnWith);
+    recordGroupDisplay.set(record, groupDisplayStamp);
     recordDepthRank.set(record, depthRank);
   });
 
@@ -3557,17 +3679,22 @@ export function createSelectedGroundFootprint(shape: WorkplaneShape, workplane: 
 
 /** A drawing's key without the number of the kernel it was made with (manifoldRevision): the same for a fresh one. */
 function withoutKernelNumber(key: string) {
+  if (!key.includes("ernel")) return key;
   return key.replace(/([kK]ernel\\*":)\d+/g, (_match, field: string) => `${field}0`);
 }
 
-export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeometry) {
+export function sharedShapeGeometry(asked: string, create: () => THREE.BufferGeometry) {
+  // For what is kept it is the body itself, or the kernel's error (makingPastTheView), under a key of its own.
+  const whole = makingPastTheView();
+  const key = whole ? `${asked}|whole` : asked;
   const cached = sharedShapeGeometryCache.get(key);
   if (cached) {
     sharedShapeGeometryCache.delete(key);
     sharedShapeGeometryCache.set(key, cached);
     return cached.geometry;
   }
-  const created = drawnWithManifold(withoutKernelNumber(key), create);
+  // A kernel that breaks right here is told as well: the first fault of all finds nothing in the view to look past.
+  const created = makingToKeep() ? madeWhole(create) : drawnWithManifold(withoutKernelNumber(key), create);
   const geometry = putGeometryOnBase(created, Boolean(created.userData.ownNormals));
   geometry.userData.cached = true;
   geometry.userData.sharedShapeGeometryKey = key;
@@ -3964,10 +4091,16 @@ export function retainSharedShapeMaterials(mesh: THREE.Mesh, materials: THREE.Ma
 export function sharedLineMaterial(color: string, opacity: number, depthWrite = true) {
   const key = `${color}|${opacity}|${depthWrite}`;
   const cached = sharedLineMaterialCache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    sharedLineMaterialCache.delete(key);
+    sharedLineMaterialCache.set(key, cached);
+    return cached;
+  }
   const material = new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite });
   material.userData.cached = true;
+  material.userData.sharedLineMaterialKey = key;
   sharedLineMaterialCache.set(key, material);
+  trimSharedLineMaterialCache(key);
   return material;
 }
 
@@ -4627,6 +4760,7 @@ export function createShapeObject(
         threadDepth: shape.threadDepth,
         threadFlankAngle: shape.threadFlankAngle,
         threadQuality: shape.threadQuality,
+        threadQualityAuto: shape.threadQualityAuto,
         threadHeadHeight: shape.threadHeadHeight,
         threadChamfer: shape.threadChamfer,
         threadChamferBottom: shape.threadChamferBottom,
@@ -4677,6 +4811,9 @@ export function createShapeObject(
     case "profileBar":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createProfileBarGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "corrugatedSheet":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createCorrugatedSheetGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "vesaPlate":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createVesaPlateGeometry({ ...shape, width, depth, height })), material, shape);
       break;
@@ -4688,6 +4825,9 @@ export function createShapeObject(
       break;
     case "houseRoof":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createHouseRoofGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
+    case "marbleTrack":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createMarbleTrackGeometry({ ...shape, width, depth, height })), material, shape);
       break;
     case "entryStairs":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createEntryStairsGeometry({ ...shape, width, depth, height })), material, shape);
@@ -4860,6 +5000,27 @@ export function clearDecodedImagePlates() {
   decodedImagePlates.clear();
 }
 
+/**
+ * Clear parts of a picture show the plate's own colour, as on a solid one, where its underside shows through them: a
+ * see-through plate draws no inside, so that colour is mixed in under the picture here (in sRGB, as the screen mixes).
+ */
+function backPictureWithPlate(material: THREE.MeshStandardMaterial, color: THREE.Color) {
+  const plateColor = { value: color.clone() };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uPlateColor = plateColor;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 uPlateColor;")
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+#ifdef USE_MAP
+diffuseColor = vec4( sRGBTransferEOTF( mix( sRGBTransferOETF( vec4( uPlateColor, 1.0 ) ), sRGBTransferOETF( vec4( sampledDiffuseColor.rgb, 1.0 ) ), sampledDiffuseColor.a ) ).rgb, opacity );
+#endif`,
+      );
+  };
+  material.customProgramCacheKey = () => "layerling-image-plate-backed";
+}
+
 export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial, onTextureReady?: () => void) {
   const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
   // A reference image (#680) is drawn as see-through as it is set; its thin sides go with it.
@@ -4871,6 +5032,9 @@ export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: T
       faded.transparent = true;
       faded.opacity = Math.min(faded.opacity, opacity);
       faded.depthWrite = false;
+      // Outer faces only: nothing see-through writes depth, so the inside of the underside was laid over the picture
+      // and turned it into a pale grey sheet.
+      faded.side = THREE.FrontSide;
       sideMaterials[index] = faded;
     });
   }
@@ -4884,6 +5048,7 @@ export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: T
     alphaTest: 0.02,
     side: THREE.FrontSide,
   });
+  if (seeThrough) backPictureWithPlate(topMaterial, sideMaterial.color);
 
   if (shape.imagePlate?.dataUrl) {
     const dataUrl = shape.imagePlate.dataUrl;
@@ -5264,6 +5429,7 @@ export function addMesh(
   const prepared = taperGeometryForShape(based, shape, scale);
   const mesh = new THREE.Mesh(prepared, material);
   mesh.userData.shapeSurface = true;
+  mesh.userData.shapeHole = Boolean(shape.hole);
   mesh.userData.shapeKind = shape.kind;
   retainSharedShapeGeometry(mesh, prepared);
   retainSharedShapeMaterials(mesh, material);
@@ -5294,7 +5460,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
@@ -5325,7 +5491,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "marbleTrack" || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.
@@ -5336,7 +5502,9 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
         : !selectedOutline && allEdgeLines
           ? calmEdgesGeometry(shape, edgeSource)
           : getEdgesGeometry(shape, edgeSource, selectedOutline ? selectedThreshold : twisted ? 25 : complexEdges ? 14 : 25);
-      const edges = new THREE.LineSegments(edgesGeometry, sharedLineMaterial(edgeColor, edgeOpacity));
+      const lineMaterial = sharedLineMaterial(edgeColor, edgeOpacity);
+      const edges = new THREE.LineSegments(edgesGeometry, lineMaterial);
+      retainSharedLineMaterial(edges, lineMaterial);
       if (selectedOutline) edges.renderOrder = 2;
       edges.userData.complexEdge = complexEdges;
       edges.userData.shapeDecoration = true;
@@ -5361,6 +5529,7 @@ export function addCadDisplayEdges(group: THREE.Group, shape: WorkplaneShape, co
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     const line = new THREE.Line(geometry, material);
+    retainSharedLineMaterial(line, material);
     line.position.y -= shape.height / 2;
     line.renderOrder = 1003;
     line.userData.complexEdge = true;
@@ -5429,11 +5598,12 @@ function ownAttributeView(attribute: THREE.BufferAttribute | THREE.InterleavedBu
 
 /**
  * The parts' key for the part colours: with a painted part also the kernel's revision, as its paint colours whole
- * faces until the kernel is there and is cut in afterwards (paintedBodyMesh), and the group is to show that then.
+ * faces until the kernel is there and is cut in afterwards (paintedBodyMesh), and the group is to show that then. Once a
+ * kernel broke, always: a part can have been drawn as its stand-in; the colours of what is kept are apart then.
  */
 function partColorKey(parts: WorkplaneShape[]): number | string {
   const key = partsResourceKey(parts);
-  return holdsPaint(parts) ? `${key}:${manifoldRevision()}` : key;
+  return holdsPaint(parts) || manifoldFaults() > 0 ? `${key}:${manifoldRevision()}${makingPastTheView() ? ":whole" : ""}` : key;
 }
 export const PART_COLOR_TRIANGLE_LIMIT = 300_000;
 

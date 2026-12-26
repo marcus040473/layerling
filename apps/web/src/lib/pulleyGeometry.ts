@@ -7,6 +7,7 @@ import { shapedSizedPatch } from "@/lib/shapedCylinder";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { brickSizedPatch } from "@/lib/brickResize";
 import { brailleSizedPatch } from "@/lib/brailleResize";
+import { latchSizedPatch } from "@/lib/latchShape";
 import type { PulleyBearing, PulleyGroove, WorkplaneShape } from "@/types/layerling";
 import {
   MIN_PULLEY_TEETH,
@@ -114,14 +115,20 @@ export type PulleyBearingSpec = {
   od: number;
   /** Axial width (seat depth), in mm. */
   width: number;
+  /**
+   * The hole through the shoulder on a new pulley, in mm: wider than the inner ring's shoulder (623 5.2, 625 8.4,
+   * 688 10.2, 608 12.1, 6001 17 mm), so that ring turns free, and narrower than the outer ring's inside, so the
+   * shoulder still holds the outer one all round.
+   */
+  throughDiameter: number;
 };
 
 export const PULLEY_BEARING_SPECS: readonly PulleyBearingSpec[] = [
-  { id: "623", bore: 3, od: 10, width: 4 },
-  { id: "625", bore: 5, od: 16, width: 5 },
-  { id: "688", bore: 8, od: 16, width: 5 },
-  { id: "608", bore: 8, od: 22, width: 7 },
-  { id: "6001", bore: 12, od: 28, width: 8 },
+  { id: "623", bore: 3, od: 10, width: 4, throughDiameter: 6.2 },
+  { id: "625", bore: 5, od: 16, width: 5, throughDiameter: 10 },
+  { id: "688", bore: 8, od: 16, width: 5, throughDiameter: 11.6 },
+  { id: "608", bore: 8, od: 22, width: 7, throughDiameter: 14.3 },
+  { id: "6001", bore: 12, od: 28, width: 8, throughDiameter: 19.2 },
 ];
 
 export function pulleyBearingSpec(bearing?: PulleyBearing): PulleyBearingSpec | null {
@@ -177,6 +184,7 @@ type PulleySource = Pick<
   | "pulleyFlangeRise"
   | "pulleyHubHeight"
   | "pulleyHubDiameter"
+  | "pulleyV2"
 >;
 
 export type PulleyBearingSeat = {
@@ -345,7 +353,8 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
 
   if (bearingSpec) {
     const seatRadius = bearingSpec.od / 2 + clearance;
-    const throughRadius = Math.min(bearingSpec.bore + 2, bearingSpec.od - 2 * MIN_PULLEY_WALL) / 2;
+    // One saved before `pulleyV2` keeps the hole 2 mm wider than the shaft, whose shoulder rubs on the inner ring.
+    const throughRadius = (shape.pulleyV2 === true ? bearingSpec.throughDiameter : Math.min(bearingSpec.bore + 2, bearingSpec.od - 2 * MIN_PULLEY_WALL)) / 2;
     bearingMinDiameter = 2 * (seatRadius + MIN_PULLEY_WALL);
     bearingMinHeight = bearingCountWanted === 2 ? 2 * bearingSpec.width + MIN_BEARING_SHOULDER : bearingSpec.width;
 
@@ -353,8 +362,11 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
     const fitsSingleAxial = bodyHeight >= bearingSpec.width - 1e-9;
     const fitsDoubleAxial = bodyHeight >= 2 * bearingSpec.width + MIN_BEARING_SHOULDER - 1e-9;
     // A single seat without a shoulder is cut through the whole height, hub included, so the hub must take it then too.
+    // On a new pulley (`pulleyV2`), if the main body holds less than MIN_BEARING_SHOULDER above the seat, the retaining
+    // shoulder sits inside the hub: keeping the hub narrower than the seat wall detaches it at `width === 2 * flange + beltWidth`
+    // (2 solids in OCCT) or leaves a paper-thin web.
     const singleHasShoulder = bodyHeight >= bearingSpec.width + MIN_BEARING_SHOULDER - 1e-9;
-    const singleReachesHub = hubHeight > 0 && (!singleHasShoulder || bearingSpec.width > 2 * flange + beltWidth + 1e-9);
+    const singleReachesHub = hubHeight > 0 && (!singleHasShoulder || bearingSpec.width + (shape.pulleyV2 === true ? MIN_BEARING_SHOULDER : 0) > 2 * flange + beltWidth + 1e-9);
     const hubCanTakeSeat = hubHeight === 0 || hubLimit >= seatRadius + MIN_PULLEY_WALL - 1e-9;
 
     bearingDoubleFits = fitsBodyRadial && fitsDoubleAxial && hubCanTakeSeat;
@@ -532,6 +544,7 @@ export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "brick") return brickSizedPatch(shape, patch);
   // Braille keeps ISO 17049 dots untouched; width/depth size the plate independently and height adjusts only plate thickness.
   if (shape.kind === "braille") return brailleSizedPatch(shape, patch);
+  if (shape.kind === "latch") return latchSizedPatch(shape, patch);
   if (shape.kind !== "pulley") return patch;
   const change = (next: number | undefined, current: number) => (Number.isFinite(next) && (next as number) > 0 && current > 0 && Math.abs((next as number) - current) > 1e-6 ? Math.abs(Math.log((next as number) / current)) : 0);
   const widthChange = change(patch.width, shape.width);

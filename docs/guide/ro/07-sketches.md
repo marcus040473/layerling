@@ -286,7 +286,7 @@ O schiță fără nimic în ea este pur și simplu închisă de {{ui:sketch.fini
 Fiecare contur închis trebuie să fie clar de văzut. Unde trei sau mai multe linii se întâlnesc astfel încât asta nu mai este valabil, de exemplu două colțuri ale unui dreptunghi unite printr-un al doilea drum ocolitor, {{ui:sketch.finishSketch}} nu construiește nimic: acele puncte sunt încercuite în roșu până ștergi liniile de care nu ai nevoie acolo. Două contururi care au în comun un singur punct sunt în regulă. Liniile care nu fac parte din niciun contur închis, cum ar fi un capăt care iese în afară, nu sunt parte din corp, iar mesajul spune câte au fost. O latură fără lungime, rămasă prin tragerea unui punct peste vecinul lui, este eliminată.
 
 Dacă planul de lucru se află pe latura unui corp, desenezi așa cum privești acea latură: sus în schiță este sus și pe corpul finalizat. Conturul slab al corpului din vizualizarea schiței arată unde stă. Dacă planul de lucru taie un corp, vizualizarea schiței arată în schimb conturul acelei tăieturi, așa că un corp scobit apare ca un inel și poți alinia schița cu pereții lui. Un punct pe care îl pui sau îl tragi aproape de un colț al acestor contururi se fixează exact pe el; un mic inel albastru arată asta. Astfel preiei în schiță muchii ale altor corpuri, chiar dacă planul de lucru nu se află exact pe ele. Ca să copiezi în jurul lucrărilor existente, activează {{ui:sketch.showPartEdges}} (butonul cu straturi din butoanele de vizualizare din stânga): toate muchiile corpurilor sunt atunci desenate pe planul schiței, subțiri și șterse, ca și cum te-ai uita prin ele, indiferent la ce înălțime se află. Un plan în picioare, așezat de exemplu pe o față frontală, arată astfel vederea din față. Alegerea este păstrată în browser.
-Butonul cu straturile din bara de vizualizare are trei stări: piesele cu toate muchiile lor, doar conturele lor palide sau lăsate complet deoparte, când doar te încurcă; pe piesele lăsate deoparte nu se face fixare. Un punct pe care îl desenezi sau îl tragi aproape de înălțimea sau de latura unui alt punct al schiței se aliniază cu el, iar o linie albastră punctată arată asta; [[Alt]] ține punctul doar pe grilă. Un clic în interiorul cadrului unei selecții, pe niciuna dintre liniile ei, eliberează selecția, așa că nu trebuie să micșorezi vizualizarea ca să găsești un loc gol.
+Butonul cu straturile din bara de vizualizare are trei stări: piesele cu toate muchiile lor, doar contururile lor palide sau lăsate complet deoparte, când doar te încurcă; pe piesele lăsate deoparte nu se face fixare. Un punct pe care îl desenezi sau îl tragi aproape de înălțimea sau de latura unui alt punct al schiței se aliniază cu el, iar o linie albastră punctată arată asta; [[Alt]] ține punctul doar pe grilă. Un clic în interiorul cadrului unei selecții, pe niciuna dintre liniile ei, eliberează selecția, așa că nu trebuie să micșorezi vizualizarea ca să găsești un loc gol.
 
 ![Conturul a devenit un corp. Colțul este rotunjit.](shot:sketch-result)
 
@@ -316,7 +316,11 @@ Desenezi două lucruri pe aceeași foaie:
 
 - **Traseul** ca {{ui:sketch.construction}}: pornește-l și desenează linii sau curbe, un singur lanț, deschis sau închis (un lanț închis dă un inel). Traseul se află plat în planul schiței.
 
+![Schița pentru baleiere: secțiunea ca un contur închis, traseul ca o linie de construcție întreruptă.](shot:sweep-sketch)
+
 Desenează secțiunea lângă capătul traseului de unde trebuie să înceapă; traseul începe de la capătul cel mai apropiat de ea. Apoi fă clic pe {{ui:sketch.finishSweep}}. Un colț format din bucăți drepte devine o îmbinare în unghi, o curbă rămâne netedă, iar secțiunea rămâne dreaptă pe tot parcursul. Corpul este exact, ca unul extrudat: rotunjirea, teșitura și exportul STEP funcționează pe el. Dacă lipsește un contur închis sau un traseu, sau dacă există mai multe trasee separate, layerling spune acest lucru. Cu {{ui:inspector.editSketch}} poți reveni la schiță și poți schimba secțiunea sau traseul. Poți importa și traiectoria direct dintr-un SVG cu {{ui:sketch.importSvgConstruction}} (liniile deschise sunt permise), iar secțiunea cu {{ui:sketch.importSvg}}, ambele la dimensiunea din fișier.
+
+![Corpul terminat: profilul gol pe dinăuntru urmează traseul, cu o îmbinare în unghi la fiecare colț.](shot:sweep-body)
 
 **O secțiune care își schimbă dimensiunea: {{ui:sketch.sweepEndSize}}.** Câmpul de sus, lângă meniul pentru muchia de pe traseu, spune cât de mare este secțiunea la capătul traseului, în procente din cea de la început. 30 se subțiază spre capăt, pentru un corn, un cârlig sau o ramură; 150 se lărgește, pentru o pâlnie sau o duză; 100 își păstrează dimensiunea. Secțiunea se schimbă uniform de-a lungul traseului și în jurul mijlocului ei, astfel încât un tub rotund rămâne centrat pe traseul lui; dacă muchia ei stângă sau dreaptă este pe traseu, acea muchie rămâne acolo. Peretele unei secțiuni goale se schimbă în aceeași proporție. Traseul trebuie să fie deschis și fie format numai din linii drepte, ale căror colțuri devin îmbinări în unghi, fie din linii și curbe care se unesc fără colț ascuțit. Pe un arc, dimensiunea merge exact după lungime; pe orice altă curbă poate fi puțin înainte sau în urmă pe parcurs, iar la capăt este din nou corectă.
 
@@ -329,7 +333,7 @@ Butonul pornește linia groasă în momentul în care deschide fereastra, deci b
 - O **linie deschisă** devine o fâșie, centrată pe linie. {{ui:sketch.strokeCap}} stabilește cum arată capetele ei: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (mai lungă cu jumătate din lățime) sau {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} se aplică ambelor: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} sau {{ui:sketch.strokeJoin.bevel}}.
 
-Schița păstrează linia desenată. Deschide-o din nou și poți continua să schimbi linia și grosimea; debifează căsuța și suprafața este construită din nou. Curbele sunt descompuse în bucăți drepte scurte pentru aceasta.
+Schița păstrează linia desenată. Deschide-o din nou și poți continua să schimbi linia și grosimea; debifează căsuța și suprafața este construită din nou. Pe un contur închis, curbele rămân în mod normal curbe adevărate; pe o linie deschisă, cu colțuri teșite sau într-o revoluție, ele sunt descompuse în bucăți drepte scurte.
 
 La o revoluție, linia groasă este un perete subțire: desenează peretele unei vaze sau al unei căni ca **o singură linie deschisă** în stânga axei, bifează {{ui:sketch.stroke}} și setează lățimea, iar revoluția rotește acea bandă. Ce trece dincolo de axă este tăiat la axă.
 
@@ -343,7 +347,7 @@ Rotunjirile și teșiturile de pe muchii dispar când corpul este construit din 
 
 ## Pereți înclinați, pentru ștampile
 
-O schiță extrudată are pereți verticali. O ștampilă, o matriță de ambosare sau un poanson cer pereți înclinați, în exterior și în interior, cu aceeași grosime a peretelui pe toată lungimea. Layerling nu are unghi de înclinare pentru o extrudare, dar pentru contururi simple {{ui:inspector.taper}} te duce acolo. O metodă care funcționează:
+O schiță extrudată are pereți verticali. O ștampilă, o matriță de ambosare sau o ștanță cer pereți înclinați, în exterior și în interior, cu aceeași grosime a peretelui pe toată lungimea. layerling nu are unghi de înclinare pentru o extrudare, dar pentru contururi simple {{ui:inspector.taper}} te duce acolo. O metodă care funcționează:
 
 1. Desenează conturul cu gaura de care are nevoie și fă din el un corp. Duplică corpul ([[Ctrl]]+[[D]]).
 2. La primul corp, pornește {{ui:prop.sketchSilhouette}}, astfel încât gaura să fie umplută, și dă-i cu {{ui:inspector.taper}} o bază mai lată decât partea de sus.

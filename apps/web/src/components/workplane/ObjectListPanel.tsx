@@ -248,6 +248,107 @@ export function ObjectListPanel({
     }
   }, []);
 
+  // Keep a docked object list cleanly below any visible (especially multi-line) floating .editor-status notice.
+  useLayoutEffect(() => {
+    const panel = movable.panelRef.current;
+    if (!panel) return;
+    const editor = panel.closest<HTMLElement>(".layerling-editor") ?? document.body;
+    let watchedStatus: HTMLElement | null = null;
+    let statusResizeObserver: ResizeObserver | null = null;
+    let statusMutationObserver: MutationObserver | null = null;
+    let rafId: number | null = null;
+
+    const clearWatchers = () => {
+      statusResizeObserver?.disconnect();
+      statusResizeObserver = null;
+      statusMutationObserver?.disconnect();
+      statusMutationObserver = null;
+      watchedStatus = null;
+    };
+
+    const sync = () => {
+      const status = editor.querySelector<HTMLElement>(":scope > .editor-status") ?? editor.querySelector<HTMLElement>(".editor-status");
+      if (status !== watchedStatus) {
+        clearWatchers();
+        watchedStatus = status;
+        if (status) {
+          if (typeof ResizeObserver !== "undefined") {
+            statusResizeObserver = new ResizeObserver(sync);
+            statusResizeObserver.observe(status);
+          }
+          if (typeof MutationObserver !== "undefined") {
+            statusMutationObserver = new MutationObserver(sync);
+            statusMutationObserver.observe(status, { childList: true, subtree: true, characterData: true, attributes: true });
+          }
+        }
+      }
+      if (!status) {
+        panel.style.removeProperty("--editor-status-clearance");
+        return;
+      }
+      const statusRect = status.getBoundingClientRect();
+      const parentEl = (panel.offsetParent as HTMLElement | null) ?? panel.parentElement;
+      const parentRect = parentEl?.getBoundingClientRect();
+      if (!parentRect || statusRect.height <= 0 || statusRect.width <= 0) {
+        panel.style.removeProperty("--editor-status-clearance");
+        return;
+      }
+      const panelRect = panel.getBoundingClientRect();
+      const colLeft = panelRect.width > 0 ? panelRect.left : parentRect.left + 104;
+      const colRight = panelRect.width > 0 ? panelRect.right : colLeft + 300;
+      if (statusRect.right <= colLeft || statusRect.left >= colRight) {
+        panel.style.removeProperty("--editor-status-clearance");
+        return;
+      }
+      const rawClearance = Math.max(0, Math.ceil(statusRect.bottom - parentRect.top + 8));
+      const clearance = parentRect.height > 160 ? Math.min(rawClearance, Math.max(64, Math.floor(parentRect.height - 96))) : rawClearance;
+      if (clearance > 0) {
+        panel.style.setProperty("--editor-status-clearance", `${clearance}px`);
+      } else {
+        panel.style.removeProperty("--editor-status-clearance");
+      }
+    };
+
+    const scheduleSync = () => {
+      sync();
+      if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          sync();
+        });
+      }
+    };
+
+    sync();
+
+    const editorObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(scheduleSync) : null;
+    editorObserver?.observe(editor, { childList: true });
+
+    const rootObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(scheduleSync) : null;
+    rootObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-focus-bar", "data-focus-mode", "data-toolbar-size", "dir"],
+    });
+
+    const parentEl = (panel.offsetParent as HTMLElement | null) ?? panel.parentElement;
+    const parentResizeObserver = parentEl && typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleSync) : null;
+    if (parentEl && parentResizeObserver) parentResizeObserver.observe(parentEl);
+
+    window.addEventListener("resize", scheduleSync);
+    return () => {
+      if (rafId !== null && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(rafId);
+      }
+      clearWatchers();
+      editorObserver?.disconnect();
+      rootObserver?.disconnect();
+      parentResizeObserver?.disconnect();
+      window.removeEventListener("resize", scheduleSync);
+      panel.style.removeProperty("--editor-status-clearance");
+    };
+  }, [movable.panelRef]);
+
   // The browser's own resize grip writes the new width into the panel's style; keep it from there. A window too
   // narrow for it only squeezes the panel (max-width) and leaves the wish as it was.
   useEffect(() => {
@@ -985,7 +1086,7 @@ export function ObjectListPanel({
             ) : (
               <div className="outliner-label-group" onDoubleClick={() => startFolderRename(folder)}>
                 <span className="outliner-shape-name" title={folder}>{folder}</span>
-                <span className="outliner-shape-kind">{`${t("folders.kind")} · ${all.length}`}</span>
+                <span className="outliner-shape-kind" title={`${t("folders.kind")} · ${all.length}`}>{`${t("folders.kind")} · ${all.length}`}</span>
               </div>
             )}
           </div>
@@ -1165,7 +1266,7 @@ export function ObjectListPanel({
                   ) : null}
                   {displayName}
                 </span>
-                <span className="outliner-shape-kind">{subtitle}</span>
+                <span className="outliner-shape-kind" title={subtitle}>{subtitle}</span>
               </div>
             )}
           </div>
@@ -1278,7 +1379,7 @@ export function ObjectListPanel({
             {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
           </button>
           <ListTree size={16} aria-hidden="true" className="outliner-header-icon" />
-          <strong>{t("outliner.title")}</strong>
+          <strong title={t("outliner.title")}>{t("outliner.title")}</strong>
           <span className="outliner-count-badge">{plateFilter ? `${plateShapes.length}/${shapes.length}` : shapes.length}</span>
         </div>
         <div className="outliner-header-actions">

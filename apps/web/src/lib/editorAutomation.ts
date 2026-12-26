@@ -202,6 +202,7 @@ const booleanAutomationShapeConfigs: Record<
   wedge: { name: "Wedge", kind: "wedge", color: "#33983d" },
   cove: { name: "Cove", kind: "cove", color: "#2f8f83" },
   profileBar: { name: "Profile bar", kind: "profileBar", color: "#8794a0" },
+  corrugatedSheet: { name: "Corrugated sheet", kind: "corrugatedSheet", color: "#a3adb5" },
   text: { name: "Text", kind: "text", color: "#cf101b", width: 34, depth: 18, height: 28, props: { text: "T", font: "Sans" } },
   "round-roof": { name: "Round Roof", kind: "roundRoof", color: "#67c4ce", props: { sides: 64 } },
   "half-sphere": { name: "Half Sphere", kind: "halfSphere", color: "#c9009a", props: { steps: 32 } },
@@ -212,7 +213,7 @@ const booleanAutomationShapeConfigs: Record<
   egg: { name: "Egg", kind: "egg", color: "#f2b84b", width: 45, depth: 45, height: 60, props: { eggParts: "whole", eggWidth: 45, eggHeight: 60, eggWidest: 0.42, eggBase: 0, eggHole: 0, eggWall: 2, eggGap: 0.2, eggNeck: 8, eggPitch: 3, eggBead: 0.15, eggTeeth: 9, eggToothHeight: 0.18, eggCrackAt: 0.52, eggCrackWidth: 1.2, eggCrackDepth: 0.8 } },
   torus: { name: "Torus", kind: "torus", color: "#0098c7", width: 34, depth: 34, height: 8, props: { sides: 96 } },
   tube: { name: "Tube", kind: "tube", color: "#ce7013", width: 34, depth: 34, height: 28, props: { bevel: 6, sides: 96 } },
-  bearing: { name: "Bearing", kind: "bearing", color: "#7f8f9e", width: 22, depth: 22, height: 7, props: { bearingBore: 8, bearingOuterDiameter: 22, bearingWidth: 7, bearingClearance: 0.4, bearingRidgeDepth: 1.2 } },
+  bearing: { name: "Bearing", kind: "bearing", color: "#7f8f9e", width: 22, depth: 22, height: 7, props: { bearingBore: 8, bearingOuterDiameter: 22, bearingWidth: 7, bearingClearance: 0.4, bearingRidgeDepth: 1.2, bearingV2: true } },
 };
 
 function automationShape(key: string, overrides: Partial<WorkplaneShape> = {}) {

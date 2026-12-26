@@ -7,7 +7,7 @@ Non tutto si può costruire combinando forme di base. Per creare pezzi con un co
 
 ## Iniziare uno schizzo
 
-In alto, passa da {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}. Nel gruppo {{ui:sketch.group.create}} della barra multifunzione trovi affiancati tre pulsanti, uno per ciascun tipo di corpo che puoi ottenere dal contorno:
+In alto, passa da {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}. Nel gruppo {{ui:sketch.group.create}} della barra degli strumenti trovi affiancati tre pulsanti, uno per ciascun tipo di corpo che puoi ottenere dal contorno:
 
 - **{{ui:sketch.extrude}}:** il contorno viene estruso verso l’alto, come con un tagliabiscotti.
 - **{{ui:sketch.revolve}}:** il contorno ruota attorno a un asse, come su un tornio. Puoi creare vasi, tazze, coni e qualsiasi forma rotonda.
@@ -19,7 +19,7 @@ Lo schizzo poggia sul piano di lavoro. Per disegnare su una faccia di un corpo, 
 
 ## Disegnare
 
-In modalità Schizzo, la barra multifunzione è divisa in sezioni. Qui sotto ogni strumento ha la propria scheda: cosa fai, un passaggio per riga, e dopo la freccia cosa succede. Il tasto a destra su una scheda seleziona lo strumento.
+In modalità Schizzo, la barra degli strumenti è divisa in sezioni. Qui sotto ogni strumento ha la propria scheda: cosa fai, un passaggio per riga, e dopo la freccia cosa succede. Il tasto a destra su una scheda seleziona lo strumento.
 
 ### Strumenti di disegno
 
@@ -315,7 +315,11 @@ Disegna due elementi sullo stesso foglio:
 - **La sezione** come contorno chiuso, come al solito. Disegnala come la vedresti guardando lungo il percorso dal suo inizio: trasversale al percorso è la sinistra e la destra dello schizzo, l'alto è l'alto del corpo finito. Una sezione cava, un canale o un tubo, è un contorno con un altro al suo interno. Per impostazione predefinita la sezione è centrata sul percorso. Il menu accanto al contrassegno della modalità in alto permette invece di mettere sul percorso il suo bordo sinistro o destro ({{ui:sketch.sweepAnchorLeft}}, {{ui:sketch.sweepAnchorRight}}, visti guardando lungo il percorso), così una guida può stare da un lato della linea o seguire il bordo di un pezzo. Il corpo poggia sul piano dello schizzo con il punto più basso della sezione.
 - **Il percorso**, come {{ui:sketch.construction}}: attivalo e disegna una linea o una curva continua, aperta o chiusa (una linea chiusa crea un anello). Il percorso resta piatto sul piano dello schizzo.
 
+![Lo schizzo per un'estrusione lungo un percorso: la sezione come contorno chiuso, il percorso come linea di costruzione tratteggiata.](shot:sweep-sketch)
+
 Disegna la sezione vicino all’estremità del percorso da cui deve iniziare: il percorso partirà dall’estremità a essa più vicina. Poi fai clic su {{ui:sketch.finishSweep}}. Un angolo tra segmenti rettilinei diventa un taglio a mitra, mentre una curva resta uniforme e la sezione rimane verticale per tutto il percorso. Il corpo è una geometria esatta, come quello estruso: puoi applicare raccordi, smussi ed esportarlo in STEP. Se manca un contorno chiuso o un percorso, oppure se ci sono più percorsi separati, layerling te lo segnala. Con {{ui:inspector.editSketch}} puoi riaprire lo schizzo e modificare la sezione o il percorso. Puoi anche importare il percorso direttamente da un SVG con {{ui:sketch.importSvgConstruction}} (le linee aperte sono ammesse) e la sezione con {{ui:sketch.importSvg}}, entrambi nella dimensione del file.
+
+![Il corpo finito: il profilo cavo segue il percorso, con un taglio a mitra a ogni angolo.](shot:sweep-body)
 
 **Una sezione che cambia dimensione: {{ui:sketch.sweepEndSize}}.** Il campo in alto, accanto al menu del bordo che sta sul percorso, indica quanto è grande la sezione alla fine del percorso, in percentuale rispetto all’inizio. Con 30 si assottiglia verso la fine, per un corno, un gancio o un ramo; con 150 si allarga, per un imbuto o un ugello; con 100 mantiene la sua dimensione. La sezione cambia in modo uniforme lungo il percorso e rispetto al proprio centro, quindi un tubo tondo resta centrato sul suo percorso; se sul percorso c’è il suo bordo sinistro o destro, quel bordo resta lì. La parete di una sezione cava cambia nella stessa proporzione. Il percorso deve essere aperto ed essere formato solo da segmenti rettilinei, i cui angoli diventano tagli a mitra, oppure da linee e curve che si uniscono senza spigoli vivi. Lungo un arco la dimensione segue esattamente la lunghezza; lungo qualsiasi altra curva, nel tratto intermedio può essere leggermente in anticipo o in ritardo, e alla fine torna corretta.
 
@@ -328,7 +332,7 @@ Il pulsante attiva il tratto mentre apre la finestra, quindi la spunta è già m
 - Una **linea aperta** diventa una striscia centrata sulla linea. {{ui:sketch.strokeCap}} determina la forma delle estremità: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (più lunga di metà della larghezza) o {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} si applica a entrambe le forme: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} o {{ui:sketch.strokeJoin.bevel}}.
 
-Lo schizzo conserva la linea disegnata. Riaprendolo puoi continuare a modificare la linea e la traccia; disattivando l’opzione, il corpo viene ricreato usando di nuovo l’area. Per generare la traccia, le curve vengono suddivise in brevi segmenti rettilinei.
+Lo schizzo conserva la linea disegnata. Riaprendolo puoi continuare a modificare la linea e la traccia; disattivando l’opzione, il corpo viene ricreato usando di nuovo l’area. Su un contorno chiuso le curve restano normalmente vere curve; su una linea aperta, con angoli smussati o in una rivoluzione vengono suddivise in brevi segmenti rettilinei.
 
 Durante una rotazione, la traccia diventa una parete sottile: disegna **una sola linea aperta** a sinistra dell’asse per creare la parete di un vaso o di una tazza, attiva {{ui:sketch.stroke}} e imposta la larghezza; la rotazione farà girare quella striscia. La parte che attraversa l’asse viene tagliata lungo l’asse stesso.
 

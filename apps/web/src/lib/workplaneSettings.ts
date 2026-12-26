@@ -87,7 +87,7 @@ import {
   ratchetDirectionOf,
 } from "@/lib/shapeSettingLimits";
 import { MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT, MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
-import { isShapedBottomMode, MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST } from "@/lib/shapedCylinderSettings";
+import { isShapedBottomMode, MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST, normalizeShapedWall } from "@/lib/shapedCylinderSettings";
 import { isEggParts, MAX_EGG_BASE, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST } from "@/lib/eggPlan";
 import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
@@ -101,6 +101,7 @@ import { normalizeFilamentNumbers } from "@/lib/filamentNumbers";
 import { TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO } from "@/lib/torusShape";
 import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesSettings";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS } from "@/lib/cagedLadder";
+import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS, MARBLE_TRACK_LIMITS } from "@/lib/marbleTrack";
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_LIMITS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
@@ -500,7 +501,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -642,7 +643,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.shapedBottomMode = isShapedBottomMode(source.shapedBottomMode) ? source.shapedBottomMode : fallbackEntry?.shapedBottomMode;
       entry.shapedTopRim = optionalShapeNumber(source.shapedTopRim, fallbackEntry?.shapedTopRim, 0, MAX_SHAPED_RIM);
       entry.shapedBottomRim = optionalShapeNumber(source.shapedBottomRim, fallbackEntry?.shapedBottomRim, 0, MAX_SHAPED_RIM);
-      entry.shapedWall = optionalShapeNumber(source.shapedWall, fallbackEntry?.shapedWall, 0, MAX_SHAPED_WALL);
+      const shapedWall = optionalShapeNumber(source.shapedWall, fallbackEntry?.shapedWall, 0, MAX_SHAPED_WALL);
+      entry.shapedWall = shapedWall === undefined ? undefined : (normalizeShapedWall(shapedWall) ?? 0);
       entry.shapedSide = optionalShapeNumber(source.shapedSide, fallbackEntry?.shapedSide, -100, 100);
       entry.shapedWidest = optionalShapeNumber(source.shapedWidest, fallbackEntry?.shapedWidest, MIN_SHAPED_WIDEST, MAX_SHAPED_WIDEST);
       entry.shapedFullness = optionalShapeNumber(source.shapedFullness, fallbackEntry?.shapedFullness, 0, 100);
@@ -684,6 +686,13 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // In mm; makeShapeFromAsset fits them to the sides the new strip gets.
       entry.coveRadius = optionalShapeNumber(source.coveRadius, fallbackEntry?.coveRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.coveLand = optionalShapeNumber(source.coveLand, fallbackEntry?.coveLand, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+    }
+    if (kind === "corrugatedSheet") {
+      // In mm; the sheet is built with what its section takes (lib/corrugatedSheet, not imported here for the same reason as the bar's).
+      const type = [source.corrugatedType, fallbackEntry?.corrugatedType].find((value) => value === "wave" || value === "trapezoid" || value === "rib" || value === "seam");
+      entry.corrugatedType = type as ShapeCustomization["corrugatedType"];
+      entry.corrugatedThickness = optionalShapeNumber(source.corrugatedThickness, fallbackEntry?.corrugatedThickness, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.corrugatedPitch = optionalShapeNumber(source.corrugatedPitch, fallbackEntry?.corrugatedPitch, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
     }
     if (kind === "profileBar") {
       // In mm; the bar is built with what its section takes (lib/profileBar, which pulls in three.js and so is not imported here).
@@ -750,6 +759,14 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         if (key === "stairsStyle") entry.stairsStyle = ENTRY_STAIRS_STYLES.includes(source.stairsStyle as never) ? source.stairsStyle : fallbackEntry?.stairsStyle;
         else if (key === "stairsRailing") entry.stairsRailing = ENTRY_STAIRS_RAILINGS.includes(source.stairsRailing as never) ? source.stairsRailing : fallbackEntry?.stairsRailing;
         else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], ENTRY_STAIRS_LIMITS[key].min, ENTRY_STAIRS_LIMITS[key].max, ENTRY_STAIRS_LIMITS[key].whole);
+      }
+    }
+    if (kind === "marbleTrack") {
+      // Discussion #2919: each measure within its limits (lib/marbleTrack), the choices it knows, solid or not.
+      for (const key of MARBLE_TRACK_KEYS) {
+        if (isMarbleTrackChoice(key)) Object.assign(entry, { [key]: (MARBLE_TRACK_CHOICES[key] as readonly unknown[]).includes(source[key]) ? source[key] : fallbackEntry?.[key] });
+        else if (key === "marbleTrackSolid") entry[key] = typeof source[key] === "boolean" ? source[key] : fallbackEntry?.[key];
+        else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], MARBLE_TRACK_LIMITS[key].min, MARBLE_TRACK_LIMITS[key].max);
       }
     }
     if (kind === "gratingPlatform") {

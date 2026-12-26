@@ -316,7 +316,11 @@ Você desenha duas coisas na mesma folha:
 
 - **O caminho** como {{ui:sketch.construction}}: ative-a e desenhe linhas ou curvas, uma única sequência, aberta ou fechada (uma sequência fechada gera um anel). O caminho fica plano no plano do esboço.
 
+![O esboço de uma varredura: a seção como contorno fechado, o caminho como linha de construção tracejada.](shot:sweep-sketch)
+
 Desenhe a seção perto da ponta do caminho onde ele deve começar; o caminho começa na ponta mais próxima dela. Depois clique em {{ui:sketch.finishSweep}}. Um canto de trechos retos vira uma meia-esquadria, uma curva continua suave e a seção permanece em pé por todo o trajeto. O corpo é exato, como um extrudado: arredondamento, chanfro e a exportação STEP funcionam nele. Se faltar um contorno fechado ou um caminho, ou houver vários caminhos separados, o layerling avisa. Com {{ui:inspector.editSketch}} você pode voltar ao esboço e alterar a seção ou o caminho. Você também pode importar o caminho diretamente de um SVG com {{ui:sketch.importSvgConstruction}} (linhas abertas são permitidas) e a seção transversal com {{ui:sketch.importSvg}}, ambos no tamanho do arquivo.
+
+![O corpo pronto: o perfil oco segue o caminho, com um corte em meia-esquadria em cada canto.](shot:sweep-body)
 
 **Uma seção que muda de tamanho: {{ui:sketch.sweepEndSize}}.** O campo no topo, ao lado do menu da borda no caminho, diz qual o tamanho da seção no fim do caminho, em porcentagem do início. 30 afina até a ponta, para um chifre, um gancho ou um galho; 150 alarga, para um funil ou um bico; 100 mantém o tamanho. A seção muda uniformemente ao longo do caminho e em torno do centro dela, então um tubo redondo continua centralizado no caminho; com a borda esquerda ou direita no caminho, essa borda fica lá. A parede de uma seção oca muda na mesma proporção. O caminho precisa ser aberto e é feito apenas de linhas retas, cujos cantos viram meias-esquadrias, ou de linhas e curvas que se juntam sem canto vivo. Ao longo de um arco o tamanho acompanha exatamente o comprimento; ao longo de qualquer outra curva ele pode andar um pouco adiantado ou atrasado no meio do trajeto, e volta a ficar exato no fim.
 
@@ -329,7 +333,7 @@ O botão liga o traço assim que abre a janela, então a caixa já vem marcada; 
 - Uma **linha aberta** vira uma faixa, centralizada sobre a linha. {{ui:sketch.strokeCap}} define como ficam as pontas: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (mais comprida em metade da largura) ou {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} vale para ambos: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} ou {{ui:sketch.strokeJoin.bevel}}.
 
-O esboço guarda a linha desenhada. Abra-o de novo para continuar alterando linha e traço; desmarque a opção e a área é construída novamente. Para isso, as curvas são divididas em trechos retos curtos.
+O esboço guarda a linha desenhada. Abra-o de novo para continuar alterando linha e traço; desmarque a opção e a área é construída novamente. Em um contorno fechado, as curvas normalmente continuam sendo curvas verdadeiras; em uma linha aberta, com cantos chanfrados ou em uma revolução, elas são divididas em trechos retos curtos.
 
 Em uma revolução, o traço é uma parede fina: desenhe a parede de um vaso ou copo como **uma linha aberta** à esquerda do eixo, marque {{ui:sketch.stroke}} e defina a largura, e a revolução gira essa faixa. O que ultrapassar o eixo é cortado nele.
 

@@ -90,7 +90,7 @@ Lagi: [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-u
 
 ### Adakah terdapat aplikasi untuk dimuat turun?
 
-layerling dipasang terus daripada pelayar: ia kemudiannya mempunyai ikon dan tetingkapnya sendiri serta boleh dimulakan tanpa rangkaian. Tiada pemasang untuk dimuat turun, dan tidak akan ada untuk Windows, macOS, iOS, iPadOS, Linux atau mana-mana sistem lain: versi pelayar sudah berjalan pada hampir semua platform, versi untuk setiap sistem perlu dibina semula pada setiap kemas kini dan melibatkan kos, manakala aplikasi untuk peranti Apple hanya boleh dibina pada perkakasan Apple. Versi sedemikian tidak membawa sebarang kelebihan dari segi prestasi, keselamatan atau apa-apa lagi; sebaliknya, ia hanya menambah beban kerana setiap satunya perlu menyertakan pelayan webnya sendiri. Versi asal hanya terdapat di layerling.com. **Jangan muat turun atau jalankan pemasang "layerling" untuk mana-mana sistem daripada mana-mana laman lain:** ia bukan daripada layerling dan mungkin mengandungi perisian hasad. Untuk langkah selamat, sentiasa dapatkan layerling hanya daripada layerling.com. Untuk menjalankan salinan anda sendiri, terdapat permulaan pantas untuk Windows dan imej Docker.
+layerling dipasang terus daripada pelayar: ia kemudiannya mempunyai ikon dan tetingkapnya sendiri serta boleh dimulakan tanpa rangkaian. Tiada pemasang untuk dimuat turun, dan tidak akan ada untuk Windows, macOS, iOS, iPadOS, Linux atau mana-mana sistem lain: versi pelayar sudah berjalan pada hampir semua platform, versi untuk setiap sistem perlu dibina semula pada setiap kemas kini dan melibatkan kos, manakala aplikasi untuk peranti Apple hanya boleh dibina pada perkakasan Apple. Versi sedemikian tidak membawa sebarang kelebihan dari segi prestasi, keselamatan atau apa-apa lagi; sebaliknya, ia hanya menambah beban kerana setiap satunya perlu menyertakan pelayan webnya sendiri. Versi asal hanya terdapat di layerling.com. **Jangan muat turun atau jalankan pemasang "layerling" untuk mana-mana sistem daripada mana-mana laman lain:** ia bukan daripada layerling dan mungkin mengandungi perisian hasad. Untuk langkah selamat, sentiasa dapatkan layerling hanya daripada layerling.com. Untuk menjalankan salinan anda sendiri, terdapat permulaan pantas untuk Windows, satu untuk Mac dan imej Docker.
 
 Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-app) dan [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ Lagi: [Memadam muka](chapter:edges-and-hollowing#deleting-faces) dan [Menolak mu
 
 ### Bagaimanakah cara membulatkan bucu kotak atau plat?
 
-Untuk bahagian baharu, ambil {{ui:shape.roundedBox}} daripada {{ui:library.section.basic}} dan bukannya {{ui:shape.box}}. {{ui:prop.cornerFillet}} dalam sifatnya, atau titik pada model, menetapkan jejari keempat-empat bucu menegak, dan bucu itu kekal bulat apabila anda menukar saiz. {{ui:prop.topBottomFillet}} membulatkan tepi atas dan bawah juga; biarkan pada 0 untuk plat rata. Pada badan yang sedia ada, pilihnya, klik {{ui:editor.tool.fillet}}, kemudian {{ui:edge.verticalEdges}}, tetapkan saiz dan klik {{ui:edge.apply}}.
+Untuk bahagian baharu, ambil {{ui:shape.roundedBox}} daripada {{ui:library.section.basic}}, atau {{ui:shape.box}}, yang bertukar menjadi satu sebaik sahaja anda membulatkannya. {{ui:prop.cornerFillet}} dalam sifat, atau titik pada model, menetapkan jejari keempat-empat bucu menegak, dan bucu itu kekal bulat apabila anda menukar saiz. {{ui:prop.topBottomFillet}} membulatkan tepi atas dan bawah juga; biarkan pada 0 untuk plat rata. Pada badan yang sedia ada, pilihnya, klik {{ui:editor.tool.fillet}}, kemudian {{ui:edge.verticalEdges}}, tetapkan saiz dan klik {{ui:edge.apply}}.
 
 Lagi: [Membuat chamfer dan fillet pada tepi](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ Lagi: [Corak: baris dan bulatan](chapter:select-and-arrange#patterns-row-and-cir
 
 ### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?
 
-Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} dan {{ui:split.connectors.dovetail}}, pasak, bibir atau lidah sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk atau alur berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan. Ekor merpati menukarnya sendiri bagi potongan yang separuh bertanda tolaknya ada ruang untuk lebih banyak alur berbanding separuh bertanda tambah, seperti pada bahagian yang ditebalkan di satu sisi potongan sahaja, supaya setiap potongan mengekalkan lidahnya.
+Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} dan {{ui:split.connectors.snaps}}, pasak, bibir, lidah atau sirip sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk, alur atau slot berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan. Ekor merpati menukarnya sendiri bagi potongan yang separuh bertanda tolaknya ada ruang untuk lebih banyak alur berbanding separuh bertanda tambah, seperti pada bahagian yang ditebalkan di satu sisi potongan sahaja, supaya setiap potongan mengekalkan lidahnya.
 
 Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
@@ -474,6 +474,12 @@ Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau
 
 Lagi: [Bentuk](chapter:shapes#tetapan-bentuk)
 
+### Bagaimanakah saya meletakkan teks atau bahagian di atas bahagian lain?
+
+Pilih teks atau bahagian itu dan tekan [[C]], atau klik kanan padanya dan pilih {{ui:contextMenu.carry}}. Ia kemudian mengikut penunjuk tetikus dan terletak di atas muka di bawahnya, termasuk dasar kotak atau muka yang condong, seperti Cruise dalam Tinkercad. Satu klik meletakkannya, [[Esc]] membiarkannya di tempat asalnya. {{ui:editor.tool.layFlat}} melakukan perkara lain: ia memutar bahagian supaya muka yang anda klik terletak pada satah kerja.
+
+Lagi: [Meletakkan rata pada muka](chapter:select-and-arrange#meletakkan-rata-pada-muka)
+
 ### Bagaimana saya membenamkan teks rata ke dalam bahagian lain?
 
 Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, dengan permukaan atasnya sama aras dengan permukaan. Pilih teks dan bahagian itu, klik {{ui:editor.tool.cutOut}}, biarkan {{ui:cutOut.clearance}} pada 0 dan klik {{ui:cutOut.apply}}: bahagian itu mendapat poket berbentuk huruf, dan teks kekal di dalamnya sama aras sebagai jasad tersendiri yang boleh anda warnakan berbeza atau cetak dengan filamen lain. Logo atau pepejal lain berfungsi dengan cara yang sama.
@@ -496,7 +502,7 @@ Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
 ### 3MF saya dibuka pada satu plat sahaja dalam slicer. Bagaimana mendapatkan satu plat bagi setiap bahagian?
 
-3MF layerling tidak membawa plat sendiri: Bambu Studio dan OrcaSlicer hanya membaca plat daripada 3MF bersama tetapan projeknya, dan tetapan itu akan menggantikan profil pencetak, filamen dan proses anda sendiri, jadi eksport meninggalkannya. Selepas fail dibuka, tekan **Arrange** (A) dalam slicer: bahagian yang memenuhi hampir seluruh katil diletakkan satu pada setiap plat. Atau pilih {{ui:export.platesEach}} di bawah {{ui:export.plates}} semasa eksport: anda mendapat ZIP dengan satu 3MF bagi setiap plat.
+3MF layerling tidak membawa plat sendiri: Bambu Studio dan OrcaSlicer hanya membaca plat daripada 3MF bersama tetapan projeknya, dan tetapan itu akan menggantikan profil pencetak, filamen dan proses anda sendiri, jadi eksport meninggalkannya. Selepas fail dibuka, tekan **Arrange** (A) dalam slicer: bahagian yang memenuhi hampir seluruh katil diletakkan satu pada setiap plat. Atau pilih {{ui:export.platesEach}} di bawah {{ui:export.plates}} semasa eksport: anda mendapat ZIP dengan satu 3MF bagi setiap plat, atau dengan {{ui:export.saveToShared}} fail-fail berasingan di dalam folder pelayan.
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
@@ -522,11 +528,17 @@ Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya:
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Blok binaan saya terlalu ketat atau terlalu longgar. Bagaimanakah saya mencari kesesuaian yang betul?
+
+Pilih satu blok dan klik {{ui:workspace.fitTestMake}} dalam tetapannya. Enam blok kecil diletakkan di atas plat, setiap satu dengan kesesuaian berbeza dan nombornya di bahagian hadapan. Cetak dan cuba pada blok yang anda ada. Masukkan nombor blok yang paling baik cengkamannya di bawah {{ui:brick.play}} pada satu blok dan klik {{ui:brick.playForAll}}: semua blok dalam reka bentuk mendapat kesesuaian ini, dan blok baharu bermula dengannya. Blok yang dikunci dan blok dalam kumpulan mengekalkan nilainya.
+
+Lagi: [Blok binaan](chapter:shapes#blok-binaan)
+
 ### Bolt saya muat pada nat yang dicetak tetapi tidak pada lubang berulir. Mengapa?
 
 {{ui:thread.bore}} dipotong dengan cara yang sama seperti {{ui:thread.nut}}, tetapi mempunyai tetapan sendiri dan tidak mengambil tetapan nat anda. Cara paling mudah: gandakan nat yang muat, tukar {{ui:inspector.threadRole}} kepada {{ui:thread.bore}}, yang mengekalkan {{ui:prop.clearance}} dan kelonggaran paksi, lalu tetapkan panjangnya. Kemudian {{ui:editor.tool.ungroup}} bahagian itu, gantikan ulir lama dengan yang ini dan {{ui:editor.tool.group}} semula. Ulir melalui bahagian tebal lebih panjang daripada dalam nat dan lebih ketat dipusing; jika masih tersekat, tambah 0.1 mm pada {{ui:prop.clearance}}.
 
-Lagi: [Benang untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### Bolehkah saya memeriksa bahagian yang bergerak sebelum mencetaknya?
 

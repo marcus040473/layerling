@@ -14,6 +14,7 @@ import type { LatchFields } from "@/lib/latchShape";
 import type { BrickSettings } from "@/lib/brick";
 import type { BrailleSettings } from "@/lib/braille";
 import type { EggFields } from "@/lib/eggPlan";
+import type { MarbleTrackFields } from "@/lib/marbleTrack";
 import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
@@ -604,6 +605,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "archPart"; fields: ArchSolidPlan }
   | { kind: "gratingPlatform"; fields: GratingPlatformSolidFields }
   | { kind: "entryStairs"; fields: EntryStairsSolidFields }
+  | { kind: "marbleTrack"; fields: MarbleTrackFields; stretch?: [number, number, number] }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
   | { kind: "brick"; fields: BrickSettings }
   | { kind: "braille"; fields: BrailleSettings }
@@ -737,6 +739,9 @@ export type CadModifierWorkerRequest =
       shellFloor?: number;
       // Only for "shell" (Discussion #2753): the wall grown outward, the body itself the cavity.
       shellOutward?: boolean;
+      // With `shellOutward` on a name tag with a cable channel: the tag and the tag grown by the wall, each in parts to be
+      // joined, made from its outlines (cableTagWallParts). The kernel's own offset is then not asked at all.
+      shellTag?: { tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] };
       // Only for "shell" with the top open: the collar round the top and the groove under the wall, this high (mm).
       shellStack?: number;
       shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };

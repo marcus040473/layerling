@@ -372,6 +372,33 @@ export function cadModifierShellTimeoutMs(prepareTimeoutMs: number): number {
   return Math.min(CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS, Math.max(CAD_MODIFIER_SHELL_MIN_TIMEOUT_MS, Math.ceil(prepared * CAD_MODIFIER_SHELL_TIMEOUT_FACTOR)));
 }
 
+/**
+ * How long the kernel may offset a name tag with a cable channel whose offset is ready another way (tagCableOffset.ts):
+ * those it can do took it 0.8 to 2.7 s on a busy fast PC, on the others it often never came to an end. As long for its
+ * Sides only (4.2 s at most) and for a wall grown outward round it, which it did for few (2.8 s at most).
+ */
+export const CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS = 20_000;
+/**
+ * As long for such a tag shrunk with round edges: there both ways give the same body (within 0.04 mm in the ten cases the
+ * kernel did, in 4.2 s at most), so one the kernel would still have finished on a slow PC loses nothing. Grown, the kernel also
+ * rounds the rims the outline way leaves sharp, and keeps its time.
+ */
+export const CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS = 10_000;
+
+/**
+ * Whether an error of the CAD worker says that it could not build the body, by a refusal, no answer in time or a fault,
+ * and not that the request was given up: another way may then be taken.
+ */
+export function cadWorkerCouldNot(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return !["The CAD worker was closed", CAD_WORKER_RESTARTED_MESSAGE, "while the CAD worker was busy with it", "The CAD worker is not ready", "The CAD worker rejected the request", "could not start"].some((message) => error.message.includes(message));
+}
+
+/** Whether the CAD worker, after an error, no longer holds the body it was given: it was restarted or its kernel was reset. */
+export function cadWorkerLostBody(error: unknown): boolean {
+  return error instanceof Error && ["Timed out waiting for the CAD worker", "CAD kernel reset", "and reset."].some((message) => error.message.includes(message));
+}
+
 export function cadModifierPrepareTimeoutMs(meshTriangleCount: number, exactPartCount = 0, exactSegmentCount = 0): number {
   if (Number.isFinite(exactPartCount) && exactPartCount > 0) {
     const segments = Number.isFinite(exactSegmentCount) && exactSegmentCount > 0 ? Math.ceil(exactSegmentCount) : 0;
@@ -536,6 +563,9 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
     return t("shell.errorCannotHollow");
   }
   if (rawError.includes(HALVES_HOLLOW_MESSAGE)) return t("shell.errorHalvesHollow", { field: t("prop.bentTubeWall") });
+  if (rawError.includes("This revolved body is a helix and only a mesh")) {
+    return t("edge.errorHelixMesh");
+  }
   if (rawError.includes("This revolved body is a mesh from an older layerling")) {
     return t("edge.errorOldRevolve");
   }

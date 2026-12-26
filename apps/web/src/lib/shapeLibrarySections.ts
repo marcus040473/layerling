@@ -50,14 +50,14 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib"] },
   { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "bearing"] },
-  { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75", "energyChain"] },
+  { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75", "energyChain", "marbleTrack"] },
   // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots, the slot back with its peg for walls
   // on a 25 mm grid, openGrid's board, snap and connector, and the T-Clip with its seat: one kind (`skadis`), one section.
   { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap", "skadisOpenGridConnector", "skadisTClip", "skadisTClipSeat", "skadisJoiner", "skadisEdgeJoiner", "skadisSnapPeg", "frenchCleat"] },
   { id: "lettering", shapes: ["text", "braille", "nameTag", "iconTag", "qrCode"] },
   { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties", "pictureFrame"] },
   { id: "helpers", shapes: ["ruler"] },
-  { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "houseRoof", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform"] },
+  { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "houseRoof", "corrugatedSheet", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform"] },
   // Building bricks (brick.ts): one kind, an entry per type in a common size; flat ones first, then bricks, slopes, round ones and the rest.
   { id: "bricks", shapes: ["brick-plate", "brick-tile", "brick-jumper", "brick-corner", "brick-baseplate", "brick", "brick-slope", "brick-slopeFlat", "brick-slopeSteep", "brick-slopeInverted", "brick-ridge", "brick-round", "brick-roundPlate", "brick-cone", "brick-arch", "brick-steps", "brick-gutter", "brick-pinHole", "brick-large", "brick-mini"] },
   // The parts that go with them: windows, doors and fences, and gears and wheels that turn on an axle of one's own, with

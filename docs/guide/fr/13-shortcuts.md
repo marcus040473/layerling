@@ -22,8 +22,8 @@ Vous ne trouvez pas d'outil ? Appuyez sur [[Ctrl]]+[[K]] ou cliquez sur la loupe
 - Les entrées grisées ne peuvent pas être exécutées pour le moment, principalement parce que rien n'est sélectionné. Ils restent dans la liste afin que la recherche vous indique toujours où se trouve l'outil.
 - Le nom d'une forme ajoute cette forme au plan de travail, tout comme si vous cliquez dessus dans le menu des formes.
 - Avec un champ vide, la recherche répertorie les commandes que vous avez utilisées en dernier en haut.
-- Le nom d'un corps dans votre conception trouve ce corps et le sélectionne, ce qui facilite une conception comportant de nombreuses pièces. Les corps n'apparaissent qu'une fois que vous tapez.
-- Une forme personnalisée que vous avez enregistrée se trouve aussi par son nom dès que vous tapez, et un clic l'insère dans le motif comme dans le panneau des formes.
+- Le nom d'un corps dans votre design trouve ce corps et le sélectionne, ce qui facilite un design comportant de nombreuses pièces. Les corps n'apparaissent qu'une fois que vous tapez.
+- Une forme personnalisée que vous avez enregistrée se trouve aussi par son nom dès que vous tapez, et un clic l'insère dans le design comme dans le panneau des formes.
 - Cela fonctionne également en mode esquisse, avec les outils d'esquisse.
 
 Le guide que vous lisez dispose également d'un champ de recherche, en haut de chaque page : tapez un mot ou deux et il répertorie les sections qui les contiennent tous, avec les mots correspondants marqués. Cliquez sur un ou appuyez sur [[Enter]] pour le premier, pour y accéder directement. La page qui s'ouvre marque chaque endroit où apparaissent vos mots et défile jusqu'au premier dans cette section ; [[Esc]] ou un clic sur une marque les efface. Les mots entre guillemets sont recherchés comme une expression exacte : seules les sections où ils se suivent dans cet ordre sont répertoriées, et un mot seul entre guillemets n'est trouvé qu'en entier, pas à l'intérieur d'un mot plus long.
@@ -39,6 +39,7 @@ Toute commande de la recherche de commandes peut aller sur une touche de votre c
 Une touche que l’éditeur utilise déjà, une que le navigateur garde pour lui (comme [[Ctrl]]+[[W]]) ou une de vos propres touches est refusée, et la fenêtre dit à quoi elle sert. Cliquez sur une touche de la liste pour la changer, sur le X à côté pour la retirer, ou sur {{ui:customKeys.removeAll}} pour repartir de zéro.
 
 - La touche lance la commande exactement comme la recherche de commandes. Si elle ne peut pas s’exécuter pour le moment, le plus souvent parce que rien n’est sélectionné, la barre d’état le dit.
+- Pour un pupitre à molettes ou des touches de macro, il existe de petits pas sous forme de commandes : tapez « tourner », « déplacer » ou « vue ». Ils tournent la sélection autour de X, Y ou Z de 1° ou 45° à partir de sa position actuelle, la déplacent d’un pas de grille le long d’un axe, ou tournent et font glisser la vue sans toucher à la sélection. Un appui correspond à un pas.
 - Vos touches apparaissent à côté de leurs commandes dans la recherche de commandes et sur la liste imprimée.
 - Elles restent dans ce navigateur, comme le thème. Une touche pour un outil d’esquisse marche en mode esquisse, une pour l’éditeur 3D en dehors.
 - Pendant que vous tapez dans un champ, vos touches s’effacent comme toutes les autres.

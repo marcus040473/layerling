@@ -12,6 +12,7 @@ import { normalizeDesignDescription } from "@/lib/designDescription";
 import { acquireStoreLock, folderIsHeld, folderPlace, freshLocksIn, insist, isStoreLockName, releaseStoreLocks, STALE_LOCK_MS, type HeldStoreLock } from "@/lib/storeLock";
 import { temporaryName, temporaryStarts } from "@/lib/storeTemporary";
 import { EMBED_HOST_ORIGINS_ENV, parseHostOrigins } from "@/lib/embedHost";
+import { canonicalUserIdentity, decodeHeaderIdentity, legacyUserFolderName, userFolderName } from "@/lib/userFolderName";
 
 export const runtime = "nodejs";
 export const revalidate = false;
@@ -118,39 +119,48 @@ async function limitedBody(request: Request, limit: number, tooLarge: string) {
   return bytes;
 }
 
+type AuthenticatedUser = {
+  canonical: string;
+  folder: string;
+  legacyFolder: string | null;
+};
+
 /**
  * Detects the authenticated user when configured with LAYERLING_USER_HEADER.
  * If the setting is unset or empty, header-based user isolation is disabled.
  *
- * Returns a sanitized folder name if authenticated, or null if disabled / unauthenticated.
+ * Returns the canonical identity and folder name if authenticated, or null if disabled / unauthenticated.
  */
-function authenticatedUserFolder(request: Request): string | null {
+function authenticatedUser(request: Request): AuthenticatedUser | null {
   const headerName = process.env[USER_HEADER_ENV]?.trim();
   if (!headerName) {
     return null;
   }
 
-  const identity = request.headers.get(headerName);
-  return typeof identity === "string" ? userFolderName(identity) : null;
-}
-
-/** The folder a signed-in name gets, or null for an empty one. store.php makes the same name. */
-function userFolderName(identity: string): string | null {
-  if (identity.trim() === "") return null;
-  let safe = identity.trim().toLowerCase().replace(/@/g, "_at_");
-  safe = safe.replace(/[^a-z0-9_.-]/g, "_");
-  safe = safe.replace(/^[._-]+|[._-]+$/g, "");
-  return safe !== "" ? safe : null;
+  const raw = request.headers.get(headerName);
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const decoded = decodeHeaderIdentity(raw);
+  const canonical = canonicalUserIdentity(decoded);
+  if (!canonical) {
+    return null;
+  }
+  const folder = userFolderName(decoded);
+  if (!folder) {
+    return null;
+  }
+  return { canonical, folder, legacyFolder: legacyUserFolderName(raw) };
 }
 
 /**
- * Whether the signed-in user is named in LAYERLING_TEACHERS (Discussion #2536). Compared by folder name, the one
- * the header already gave: a second look at the header could be fooled where the first one is not.
+ * Whether the signed-in user is named in LAYERLING_TEACHERS (Discussion #2536). Compared by full canonical identity
+ * from the configured header, never by a shortened folder name.
  */
 function isTeacher(request: Request) {
-  const me = authenticatedUserFolder(request);
+  const me = authenticatedUser(request);
   if (!me) return false;
-  return (process.env[TEACHERS_ENV] ?? "").split(",").map(userFolderName).includes(me);
+  return (process.env[TEACHERS_ENV] ?? "").split(",").map(canonicalUserIdentity).includes(me.canonical);
 }
 
 /** The rest of a path that goes into the students' folder (".users/anna" gives "anna"), or null when it does not. */
@@ -173,26 +183,66 @@ function refuseWritesToStudents(request: Request, requestUrl: URL) {
   }
 }
 
-function sharedProjectsDirectory(request?: Request) {
+type SharedProjectsLocation = {
+  root: string;
+  usersBase?: string;
+  userFolder?: string;
+  legacyFolder?: string | null;
+};
+
+function sharedProjectsLocation(request?: Request): SharedProjectsLocation | null {
   const configured = (process.env[SHARED_PROJECTS_ENV])?.trim();
   if (!configured) return null;
   const base = path.resolve(configured);
-  if (!request) return base;
-  const userFolder = authenticatedUserFolder(request);
-  if (userFolder) {
-    return path.join(base, ".users", userFolder);
+  if (!request) return { root: base };
+  const user = authenticatedUser(request);
+  if (user) {
+    const usersBase = path.join(base, STUDENTS_FOLDER);
+    return {
+      root: path.join(usersBase, user.folder),
+      usersBase,
+      userFolder: user.folder,
+      legacyFolder: user.legacyFolder,
+    };
   }
-  return base;
+  return { root: base };
+}
+
+function sharedProjectsDirectory(request?: Request) {
+  return sharedProjectsLocation(request)?.root ?? null;
 }
 
 /**
  * The store's own folder, made if it is missing. When that fails, the bare
  * system error ("EACCES: permission denied, mkdir '/data'") leaves people
  * guessing where the path came from (#114); say which setting it is and what
- * to mount.
+ * to mount. When creating a new user folder whose name changed from an earlier
+ * short folder that exists on disk, logs one hint line without moving anything.
  */
-async function ensureSharedRoot(root: string) {
+async function ensureSharedRoot(location: SharedProjectsLocation) {
+  const { root, usersBase, userFolder, legacyFolder } = location;
   try {
+    if (usersBase && userFolder) {
+      await fs.mkdir(usersBase, { recursive: true });
+      let created = false;
+      try {
+        await fs.mkdir(root);
+        created = true;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException)?.code !== "EEXIST" || !(await isFolder(root))) {
+          throw error;
+        }
+      }
+      if (created && legacyFolder && legacyFolder !== userFolder) {
+        const legacyStat = await fs.lstat(path.join(usersBase, legacyFolder)).catch(() => null);
+        if (legacyStat?.isDirectory()) {
+          console.warn(
+            `shared-projects: created user folder .users/${userFolder}; an earlier folder .users/${legacyFolder} exists. Nothing was moved automatically - if it belongs to this user, rename or merge it manually.`,
+          );
+        }
+      }
+      return;
+    }
     await fs.mkdir(root, { recursive: true });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
@@ -262,9 +312,17 @@ function sharedProjectOrder(a: SharedProjectFile, b: SharedProjectFile) {
   return b.updatedAt - a.updatedAt || sharedNameOrder(a.fileName, b.fileName);
 }
 
+/**
+ * A name without the ending of a web page or a script in its middle: "Lid.html.lyl" is written as "Lid_html.lyl", as in
+ * store.php (without_page_ending), which says why. A file that is there under such a name keeps it.
+ */
+function withoutPageEnding(stem: string) {
+  return stem.replace(/\.(?=(?:s?html?|ph(?:p[0-9]*|ps|tml?|t|ar))(?:\.|$))/gi, "_");
+}
+
 /** The name a new shared project is written under. Saving always writes .lyl. */
 function safeProjectFileName(requestedName: string) {
-  return `${sharedProjectStem(requestedName)}.lyl`;
+  return `${withoutPageEnding(sharedProjectStem(requestedName))}.lyl`;
 }
 
 /**
@@ -285,6 +343,13 @@ function existingProjectFileName(requestedName: string) {
   return `${sharedProjectStem(requestedName)}${extension}`;
 }
 
+/** Windows gives ".secret.lyl" a second, short name without the dot ("SECRET~1.LYL"): realpath says what it is really called. */
+async function isHiddenWindowsAlias(filePath: string) {
+  if (process.platform !== "win32") return false;
+  const resolved = await fs.realpath(filePath).catch(() => null);
+  return resolved !== null && path.basename(resolved).startsWith(".");
+}
+
 /**
  * Turns the path from the query into a real directory inside the store.
  *
@@ -301,14 +366,19 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
   const asWritten = rawSegments.map((segment) => trimAsciiWhitespace(segment));
   const segments = rawSegments.map((segment) => segment.trim());
   for (const segment of segments) {
-    if (storeFolderNameProblem(segment, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
+    // Folders that already exist under a bare Windows device name stay reachable, renamable and deletable.
+    const problem = storeFolderNameProblem(segment, []);
+    if (problem !== null && problem !== "reserved") throw new RequestFailure("That folder name is not allowed", 400);
   }
   const candidate = path.join(root, ...segments);
   if (!mustExist) return candidate;
   let resolved: string | null = null;
   if (
     asWritten.some((segment, index) => segment !== segments[index])
-    && asWritten.every((segment) => !segment.startsWith(".") && segment.length <= 80 && storeFolderNameProblem(segment, []) === null)
+    && asWritten.every((segment) => {
+      const problem = storeFolderNameProblem(segment, []);
+      return !segment.startsWith(".") && segment.length <= 80 && (problem === null || problem === "reserved");
+    })
   ) {
     // Such a folder is listed, so it must still open; looked for first when an old wide-space folder sits beside a plain one.
     resolved = await fs.realpath(path.join(root, ...asWritten)).catch(() => null);
@@ -326,6 +396,10 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
   // realpath has followed every link by now, so this catches the ways out.
   if (resolved !== rootReal && !resolved.startsWith(rootReal + path.sep)) {
     throw new RequestFailure("That folder is not allowed", 400);
+  }
+  // Windows gives ".users" a second, short name without the dot ("USERS~1"): realpath says what it is really called.
+  if (process.platform === "win32" && path.relative(rootReal, resolved).split(path.sep).some((name) => name.startsWith("."))) {
+    throw new RequestFailure("That folder name is not allowed", 400);
   }
   if (!(await isFolder(resolved))) throw new RequestFailure("That folder is not on the server", 404);
   // Same folder, but under the root the caller passed in. When the root sits behind a link (on macOS /var is a link to
@@ -835,10 +909,11 @@ export async function GET(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   }
-  const root = sharedProjectsDirectory(request);
-  if (!root) return disabledResponse();
+  const location = sharedProjectsLocation(request);
+  if (!location) return disabledResponse();
+  const { root } = location;
   try {
-    await ensureSharedRoot(root);
+    await ensureSharedRoot(location);
     const requestUrl = new URL(request.url);
     // A teacher's path that starts with ".users" reads in the students' folder, and only there (Discussion #2536).
     const teacher = isTeacher(request);
@@ -859,8 +934,8 @@ export async function GET(request: Request) {
     const requestedFile = requestUrl.searchParams.get("fileName");
     if (requestedFile) {
       const fileName = existingProjectFileName(requestedFile);
-      if (fileName !== requestedFile) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
       const filePath = path.join(folder, fileName);
+      if (fileName !== requestedFile || await isHiddenWindowsAlias(filePath)) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
       if (requestUrl.searchParams.get("thumbnail") === "1") {
         const stat = await regularFileStat(filePath);
         if (!stat) return NextResponse.json({ error: "Shared project was not found" }, { status: 404 });
@@ -1163,8 +1238,9 @@ function isCustomShapesFolder(root: string, folder: string) {
 async function renameFolder(root: string, folder: string, name: string) {
   if (folder === root) throw new RequestFailure("The store folder itself cannot be renamed", 400);
   if (isCustomShapesFolder(root, folder)) throw new RequestFailure("The custom shapes folder cannot be renamed", 400);
-  const wanted = storeFolderNameOnDisk(name.trim(), process.platform === "win32");
-  if (storeFolderNameProblem(wanted, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
+  const asked = name.trim();
+  if (storeFolderNameProblem(asked, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
+  const wanted = storeFolderNameOnDisk(asked, process.platform === "win32");
   const current = path.basename(folder);
   if (wanted === current) throw new RequestFailure("That folder is already called that", 409);
   const target = path.join(path.dirname(folder), wanted);
@@ -1225,12 +1301,12 @@ async function moveProject(root: string, folder: string, requestedTarget: string
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const target = await resolveFolder(root, requestedTarget);
   if (target === folder) throw new RequestFailure("That project is already in this folder", 409);
 
-  const filePath = path.join(folder, fileName);
   const sourceLock = await acquireLock(root, filePath);
   let targetLock: HeldLock | null = null;
   try {
@@ -1279,12 +1355,12 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const newFileName = safeProjectFileName(requestedName);
   if (newFileName === fileName) throw new RequestFailure("The project already has that name", 409);
 
-  const filePath = path.join(folder, fileName);
   const newPath = path.join(folder, newFileName);
   const sourceLock = await acquireLock(root, filePath);
   let newLock: HeldLock | null = null;
@@ -1347,12 +1423,12 @@ async function copyProject(root: string, folder: string, requestedName: string, 
   const requested = requestUrl.searchParams.get("fileName") ?? "";
   if (!requested) throw new RequestFailure("Shared project name is required", 400);
   const fileName = existingProjectFileName(requested);
-  if (fileName !== requested) throw new RequestFailure("Invalid shared project name", 400);
+  const filePath = path.join(folder, fileName);
+  if (fileName !== requested || await isHiddenWindowsAlias(filePath)) throw new RequestFailure("Invalid shared project name", 400);
 
   const copyFileName = safeProjectFileName(requestedName);
   if (copyFileName === fileName) throw new RequestFailure("The copy needs a name of its own", 409);
 
-  const filePath = path.join(folder, fileName);
   const sourceLock = await acquireLock(root, filePath);
   let copyLock: HeldLock | null = null;
   try {
@@ -1441,7 +1517,7 @@ function exportFileName(requestedName: string) {
     .replace(/^[.\s]+/, "")
     .trim();
   // As in sharedProjectStem: the cut can fall right behind a blank.
-  return `${firstCharacters(stem, 115).trimEnd() || "Untitled export"}.${extension}`;
+  return `${withoutPageEnding(firstCharacters(stem, 115).trimEnd()) || "Untitled export"}.${extension}`;
 }
 
 /**
@@ -1453,8 +1529,9 @@ function exportFileName(requestedName: string) {
  */
 function exportBytesAcceptable(extension: string, bytes: Uint8Array): boolean {
   const startsWith = (signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
-  // The bytes as they are (latin1), as PHP reads them; a BOM, blanks and NULs in front are skipped.
-  const head = Buffer.from(bytes.subarray(0, 4096)).toString("latin1").replace(/^[\xEF\xBB\xBF \t\r\n\0]+/, "");
+  // The bytes as they are (latin1), as PHP reads them; a BOM, blanks and NULs in front are skipped,
+  // and a form feed, which a browser that guesses the kind of a file skips as well.
+  const head = Buffer.from(bytes.subarray(0, 4096)).toString("latin1").replace(/^[\xEF\xBB\xBF \t\r\n\f\v\0]+/, "");
   switch (extension) {
     case "png":
       return startsWith([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -1480,8 +1557,12 @@ function svgIsPlainDrawing(bytes: Uint8Array) {
   } catch {
     return false;
   }
-  if (svg.includes("\0")) return false;
-  if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+  // XML knows no control characters but tab and line ends. An escape character among them can change the letters after
+  // it, by the encoding the file names, so that a browser reads something else than what is checked here.
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(svg)) return false;
+  if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])(?:on[a-z]+|style)\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+  // A name may hold any letter in XML ("<é:script>", "<gé:script>"), and the list below only reads those from A to Z.
+  if (/<(?:[^A-Za-z_/!? \t\r\n]|[A-Za-z_][\w:.\-]*[^\w:.\-/> \t\r\n])/.test(svg)) return false;
   const allowed = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "metadata"]);
   const tags = Array.from(svg.matchAll(/<\s*([A-Za-z_][\w:.\-]*)/g), (match) => match[1].toLowerCase());
   return tags.every((tag) => allowed.has(tag)) && tags.includes("svg");
@@ -1519,6 +1600,9 @@ async function saveExportFile(root: string, folder: string, requestedName: strin
   }
 
   const filePath = path.join(folder, fileName);
+  if (await isHiddenWindowsAlias(filePath)) {
+    throw new RequestFailure(`${fileName} is already in that folder`, 409);
+  }
   const temporaryPath = path.join(folder, temporaryName(fileName));
   const lock = await acquireLock(root, filePath);
   try {
@@ -1600,13 +1684,14 @@ async function saveSettings(root: string, requested: string, request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const root = sharedProjectsDirectory(request);
-  if (!root) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
+  const location = sharedProjectsLocation(request);
+  if (!location) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Shared projects only accept same-origin deletes" }, { status: 403 });
+  const { root } = location;
 
   let lock: HeldLock | null = null;
   try {
-    await ensureSharedRoot(root);
+    await ensureSharedRoot(location);
     const requestUrl = new URL(request.url);
     refuseWritesToStudents(request, requestUrl);
     const folder = await resolveFolder(root, requestUrl.searchParams.get("path"));
@@ -1617,9 +1702,9 @@ export async function DELETE(request: Request) {
     const requestedFile = requestUrl.searchParams.get("fileName");
     if (!requestedFile) return NextResponse.json({ error: "Shared project name is required" }, { status: 400 });
     const fileName = existingProjectFileName(requestedFile);
-    if (fileName !== requestedFile) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
-
     const filePath = path.join(folder, fileName);
+    if (fileName !== requestedFile || await isHiddenWindowsAlias(filePath)) return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+
     lock = await acquireLock(root, filePath);
 
     const currentStat = await regularFileStat(filePath);
@@ -1657,16 +1742,17 @@ export async function DELETE(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const root = sharedProjectsDirectory(request);
-  if (!root) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
+  const location = sharedProjectsLocation(request);
+  if (!location) return NextResponse.json({ error: "Shared project storage is disabled" }, { status: 404 });
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Shared projects only accept same-origin saves" }, { status: 403 });
+  const { root } = location;
 
   let lock: HeldLock | null = null;
   let legacyLock: HeldLock | null = null;
   let temporaryPath = "";
   let temporaryThumbnailPath = "";
   try {
-    await ensureSharedRoot(root);
+    await ensureSharedRoot(location);
     const requestUrl = new URL(request.url);
     refuseWritesToStudents(request, requestUrl);
     const adding = !["renameTo", "moveFolderTo", "moveTo", "copyTo", "renameFileTo", "exportFile", "settings"].some((key) => requestUrl.searchParams.has(key));
@@ -1706,6 +1792,9 @@ export async function POST(request: Request) {
     const requestedFileName = requestUrl.searchParams.get("fileName") ?? summary.projectName;
     const fileName = safeProjectFileName(requestedFileName);
     const filePath = path.join(folder, fileName);
+    if (await isHiddenWindowsAlias(filePath)) {
+      return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+    }
     temporaryPath = path.join(folder, temporaryName(fileName));
 
     lock = await acquireLock(root, filePath);
@@ -1728,6 +1817,9 @@ export async function POST(request: Request) {
     const otherSpelling = nameOnDisk === requestedFileName && nameOnDisk !== fileName && await isTheLockedFile(lock, path.join(folder, nameOnDisk));
     const legacyFileName = expectedRevision && savedBefore && !otherSpelling ? nameOnDisk : "";
     const legacyPath = legacyFileName ? path.join(folder, legacyFileName) : "";
+    if (legacyPath && await isHiddenWindowsAlias(legacyPath)) {
+      return NextResponse.json({ error: "Invalid shared project name" }, { status: 400 });
+    }
     if (legacyPath) legacyLock = await takeLock(legacyPath);
     const legacyStat = legacyPath ? await regularFileStat(legacyPath) : null;
     if (legacyStat) {

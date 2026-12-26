@@ -22,8 +22,8 @@ Não encontras uma ferramenta? Prime [[Ctrl]]+[[K]] ou clica na lupa na área {{
 - As entradas que estão a cinzento não podem ser executadas neste momento, sobretudo porque não há nada selecionado. Permanecem na lista para que a pesquisa te continue a indicar onde está a ferramenta.
 - O nome de uma forma adiciona essa forma ao plano de trabalho, tal como clicar nela no menu de formas.
 - Com o campo vazio, a pesquisa lista no topo os comandos que usaste por último.
-- O nome de um corpo no teu desenho encontra esse corpo e seleciona-o, o que ajuda num desenho com muitas peças. Os corpos só aparecem depois de começares a escrever.
-- Uma forma personalizada que guardaste também é encontrada pelo nome, assim que escreves, e um clique coloca-a no desenho tal como no painel de formas.
+- O nome de um corpo no teu projeto encontra esse corpo e seleciona-o, o que ajuda num projeto com muitas peças. Os corpos só aparecem depois de começares a escrever.
+- Uma forma personalizada que guardaste também é encontrada pelo nome, assim que escreves, e um clique coloca-a no projeto tal como no painel de formas.
 - Também funciona no modo de esboço, com as ferramentas de esboço.
 
 O guia que estás a ler também tem uma caixa de pesquisa, no topo de cada página: escreve uma ou duas palavras e ele lista as secções que contêm todas elas, com as palavras correspondentes destacadas. Clica numa, ou prime [[Enter]] para a primeira, para saltar diretamente para lá. A página que abre destaca todos os locais onde as tuas palavras aparecem e desloca-se até ao primeiro nessa secção; [[Esc]] ou um clique numa marcação limpa-as. Palavras entre aspas são pesquisadas como uma frase exata: "circular arc" lista apenas as secções onde essas palavras aparecem juntas e por esta ordem, e uma única palavra entre aspas é encontrada apenas como palavra inteira, não como parte de uma maior. Este guia está escrito em inglês britânico; a pesquisa também aceita a grafia americana, pelo que "color" encontra "colour" e "center" encontra "centre".
@@ -39,6 +39,7 @@ Qualquer comando da pesquisa de comandos pode ficar numa tecla tua: uma ferramen
 Uma tecla que o editor já usa, uma que o navegador reserva para si (como [[Ctrl]]+[[W]]) ou uma das tuas próprias teclas é recusada, e a janela indica o que ela faz. Clica numa tecla da lista para a alterar, no X junto dela para a remover, ou em {{ui:customKeys.removeAll}} para recomeçar.
 
 - A tecla executa o comando tal como a pesquisa de comandos. Se não puder ser executada neste momento, sobretudo porque não há nada selecionado, a barra de estado indica-o.
+- Para um painel de controlo com botões rotativos ou para teclas de macro há passos pequenos como comandos: escreva "rodar", "mover" ou "vista". Rodam a seleção em torno de X, Y ou Z em 1° ou 45° a partir da posição atual, movem-na um passo da grelha ao longo de um eixo, ou rodam e deslocam a vista enquanto a seleção se mantém. Cada toque é um passo.
 - As tuas teclas aparecem junto aos respetivos comandos na pesquisa de comandos e na lista impressa.
 - Ficam guardadas neste navegador, tal como o tema. Uma tecla para uma ferramenta de esboço funciona no modo de esboço; uma tecla para o editor 3D funciona fora dele.
 - Enquanto escreves num campo, as tuas teclas mantêm-se fora do caminho como todas as outras.

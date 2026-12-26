@@ -90,7 +90,7 @@ Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-u
 
 ### Onko ladattavaa sovellusta?
 
-layerling asennetaan selaimesta: silloin sillä on oma kuvake ja oma ikkuna, ja se käynnistyy myös ilman verkkoyhteyttä. Ladattavaa asennusohjelmaa ei ole, eikä sellaista tule Windowsille, macOS:lle, iOS:lle, iPadOS:lle, Linuxille eikä millekään muulle järjestelmälle: selainversio toimii jo lähes kaikilla alustoilla, jokaiselle järjestelmälle pitäisi rakentaa oma versio uudelleen jokaisen päivityksen yhteydessä, se maksaa rahaa, ja Apple-laitteiden sovelluksia voi rakentaa vain Apple-laitteilla. Tällaiset versiot eivät toisi mitään etua nopeuteen, turvallisuuteen tai muuhunkaan, pikemminkin päinvastoin: ne toisivat mukanaan ylimääräistä painolastia, koska jokaisen mukana pitäisi toimittaa oma verkkopalvelin. Alkuperäinen on vain osoitteessa layerling.com. **Älä lataa tai suorita ”layerling”-asennusohjelmaa miltään järjestelmältä miltään muulta sivustolta:** se ei ole peräisin layerling-ohjelmasta ja saattaa sisältää haittaohjelmia. Ollaksesi turvassa hanki layerling aina vain osoitteesta layerling.com. Oman kopion ajamiseen on olemassa pika-aloitus Windowsille ja Docker-levykuva.
+layerling asennetaan selaimesta: silloin sillä on oma kuvake ja oma ikkuna, ja se käynnistyy myös ilman verkkoyhteyttä. Ladattavaa asennusohjelmaa ei ole, eikä sellaista tule Windowsille, macOS:lle, iOS:lle, iPadOS:lle, Linuxille eikä millekään muulle järjestelmälle: selainversio toimii jo lähes kaikilla alustoilla, jokaiselle järjestelmälle pitäisi rakentaa oma versio uudelleen jokaisen päivityksen yhteydessä, se maksaa rahaa, ja Apple-laitteiden sovelluksia voi rakentaa vain Apple-laitteilla. Tällaiset versiot eivät toisi mitään etua nopeuteen, turvallisuuteen tai muuhunkaan, pikemminkin päinvastoin: ne toisivat mukanaan ylimääräistä painolastia, koska jokaisen mukana pitäisi toimittaa oma verkkopalvelin. Alkuperäinen on vain osoitteessa layerling.com. **Älä lataa tai suorita ”layerling”-asennusohjelmaa miltään järjestelmältä miltään muulta sivustolta:** se ei ole peräisin layerling-ohjelmasta ja saattaa sisältää haittaohjelmia. Ollaksesi turvassa hanki layerling aina vain osoitteesta layerling.com. Oman kopion ajamiseen on olemassa pika-aloitus Windowsille, yksi Macille ja Docker-levykuva.
 
 Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing-as-an-app) ja [Ajaminen omalla koneella tai palvelimella](chapter:offline-and-install#running-it-yourself)
 
@@ -314,7 +314,7 @@ Lisätietoja: [Pintojen poistaminen](chapter:edges-and-hollowing#deleting-faces)
 
 ### Miten pyöristän laatikon tai levyn kulmat?
 
-Uutta osaa varten ota ryhmästä {{ui:library.section.basic}} muoto {{ui:shape.roundedBox}} muodon {{ui:shape.box}} sijaan. Ominaisuuksien kenttä {{ui:prop.cornerFillet}} – tai mallissa oleva piste – määrittää neljän pystykulman säteen, ja kulmat pysyvät pyöreinä myös kokoa muutettaessa. {{ui:prop.topBottomFillet}} pyöristää myös ylä- ja alareunat; jätä se arvoon 0 tasaista levyä varten. Jos kappale on jo olemassa, valitse se, napsauta työkalua {{ui:editor.tool.fillet}} ja sitten painiketta {{ui:edge.verticalEdges}}, aseta koko ja napsauta {{ui:edge.apply}}.
+Uutta osaa varten ota ryhmästä {{ui:library.section.basic}} muoto {{ui:shape.roundedBox}} tai muoto {{ui:shape.box}}, josta tulee sellainen heti kun pyöristät sitä. Ominaisuuksien kenttä {{ui:prop.cornerFillet}} – tai mallissa oleva piste – määrittää neljän pystykulman säteen, ja kulmat pysyvät pyöreinä myös kokoa muutettaessa. {{ui:prop.topBottomFillet}} pyöristää myös ylä- ja alareunat; jätä se arvoon 0 tasaista levyä varten. Jos kappale on jo olemassa, valitse se, napsauta työkalua {{ui:editor.tool.fillet}} ja sitten painiketta {{ui:edge.verticalEdges}}, aseta koko ja napsauta {{ui:edge.apply}}.
 
 Lisätietoja: [Särmien viistäminen ja pyöristäminen](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ymp
 
 ### Miten valitsen, kumpi puolisko saa tapit jaettaessa?
 
-Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ja {{ui:split.connectors.dovetail}} tapit, huullos tai kieleke tulevat aina leikkaustason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys tai ura puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} ikkunassa {{ui:split.title}} kääntääksesi tason 180° paikallaan — puoliskot vaihtavat rooleja leikkauksen siirtymättä. Lohenpyrstö vaihtaa ne itse sellaisessa leikkauksessa, jossa miinuspuoliskoon mahtuu enemmän sen uria kuin pluspuoliskoon, kuten osassa, jota on paksunnettu vain leikkauksen toiselta puolelta; näin jokainen leikkaus säilyttää kielensä.
+Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} ja {{ui:split.connectors.snaps}} tapit, huullos, kieleke tai evät tulevat aina leikkaustason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys, ura tai lovi puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} ikkunassa {{ui:split.title}} kääntääksesi tason 180° paikallaan — puoliskot vaihtavat rooleja leikkauksen siirtymättä. Lohenpyrstö vaihtaa ne itse sellaisessa leikkauksessa, jossa miinuspuoliskoon mahtuu enemmän sen uria kuin pluspuoliskoon, kuten osassa, jota on paksunnettu vain leikkauksen toiselta puolelta; näin jokainen leikkaus säilyttää kielensä.
 
 Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
@@ -474,6 +474,12 @@ Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in`
 
 Lisätietoja: [Muodot](chapter:shapes#muodon-asetukset)
 
+### Miten asetan tekstin tai osan toisen osan päälle?
+
+Valitse se ja paina [[C]], tai napsauta sitä hiiren oikealla painikkeella ja valitse {{ui:contextMenu.carry}}. Se seuraa silloin hiiren osoitinta ja asettuu sen alla olevalle pinnalle, myös laatikon pohjalle tai kaltevalle pinnalle, kuin Tinkercadin Cruise-toiminto. Napsautus laskee sen siihen, [[Esc]] jättää sen paikalleen. {{ui:editor.tool.layFlat}} tekee muuta: se kääntää osan niin, että napsauttamasi pinta on työtasolla.
+
+Lisätietoja: [Asettaminen pinnalleen](chapter:select-and-arrange#asettaminen-pinnalleen)
+
 ### Miten upotan tekstin tasaisesti toiseen kappaleeseen?
 
 Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen upotettavan ja sen yläpinta on tasan pinnan kanssa. Valitse teksti ja kappale, napsauta {{ui:editor.tool.cutOut}}, jätä {{ui:cutOut.clearance}} arvoon 0 ja napsauta {{ui:cutOut.apply}}: kappaleeseen tulee kirjainten muotoinen tasku, ja teksti jää siihen tasan pinnan kanssa omana kappaleenaan, jolle voit antaa toisen värin tai jonka voit tulostaa toisella filamentilla. Logo tai mikä tahansa muu umpikappale toimii samoin.
@@ -496,7 +502,7 @@ Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 
 ### 3MF avautuu viipalointiohjelmassa yhdelle alustalle. Miten saan jokaisen kappaleen omalle alustalleen?
 
-layerlingin 3MF ei sisällä omia alustoja: Bambu Studio ja OrcaSlicer lukevat alustat 3MF-tiedostosta vain yhdessä sen projektiasetusten kanssa, ja ne korvaisivat omat tulostin-, filamentti- ja prosessiprofiilisi, joten vienti jättää ne pois. Paina tiedoston avaamisen jälkeen viipalointiohjelmassa **Arrange** (A): kappaleet, jotka vievät suurimman osan pöydästä, menevät yksi kullekin alustalle. Tai valitse viennissä kohdassa {{ui:export.plates}} {{ui:export.platesEach}}: saat ZIP-tiedoston, jossa on yksi 3MF alustaa kohden.
+layerlingin 3MF ei sisällä omia alustoja: Bambu Studio ja OrcaSlicer lukevat alustat 3MF-tiedostosta vain yhdessä sen projektiasetusten kanssa, ja ne korvaisivat omat tulostin-, filamentti- ja prosessiprofiilisi, joten vienti jättää ne pois. Paina tiedoston avaamisen jälkeen viipalointiohjelmassa **Arrange** (A): kappaleet, jotka vievät suurimman osan pöydästä, menevät yksi kullekin alustalle. Tai valitse viennissä kohdassa {{ui:export.plates}} {{ui:export.platesEach}}: saat ZIP-tiedoston, jossa on yksi 3MF alustaa kohden, tai toiminnolla {{ui:export.saveToShared}} yksittäiset tiedostot palvelinkansioon.
 
 Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 
@@ -518,9 +524,15 @@ Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
 ### Osani eivät mahdu toisiinsa. Paljonko välystä ne tarvitsevat?
 
-Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lastanpäät ja kierteet alkavat sen jälkeen tästä arvosta.
+Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lohenpyrstöt ja kierteet alkavat sen jälkeen tästä arvosta.
 
 Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Rakennuspalikkani ovat liian tiukkoja tai liian löysiä. Miten löydän oikean sovitteen?
+
+Valitse palikka ja napsauta sen asetuksissa {{ui:workspace.fitTestMake}}. Alustalle tulee kuusi pientä palikkaa, joissa jokaisessa on eri sovite ja sen luku etupuolella. Tulosta ne ja kokeile niitä omiin palikoihisi. Kirjoita parhaiten pitävän luku jonkin palikan kenttään {{ui:brick.play}} ja napsauta {{ui:brick.playForAll}}: kaikki mallin palikat saavat tämän sovitteen, ja uudet palikat alkavat sillä. Lukitut ja ryhmissä olevat palikat pitävät omansa.
+
+Lisätietoja: [Rakennuspalikat](chapter:shapes#rakennuspalikat)
 
 ### Ruuvi sopii tulostettuun mutteriin, mutta ei kierrereikään. Miksi?
 

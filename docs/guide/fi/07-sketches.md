@@ -316,7 +316,11 @@ Piirrät samalle arkille kaksi asiaa:
 
 - **Polku** toiminnolla {{ui:sketch.construction}}: kytke se päälle ja piirrä viivoja tai kaaria yhdeksi avoimeksi tai suljetuksi ketjuksi (suljetusta ketjusta tulee rengas). Polku kulkee tasaisena luonnostasossa.
 
+![Pyyhkäisyn luonnos: poikkileikkaus suljettuna ääriviivana, polku katkoviivaisena apuviivana.](shot:sweep-sketch)
+
 Piirrä poikkileikkaus lähelle sitä polun päätä, josta sen tulee alkaa; polku alkaa sitä lähinnä olevasta päästä. Napsauta sitten {{ui:sketch.finishSweep}}. Suorien osuuksien kulmasta tulee jiiri, kaari pysyy tasaisena ja poikkileikkaus pysyy pystyssä koko matkan. Kappale on tarkka kuten pursotettukin: pyöristys, viiste ja STEP-vienti toimivat siinä. Jos suljettu ääriviiva tai polku puuttuu tai erillisiä polkuja on useita, layerling kertoo siitä. Toiminnolla {{ui:inspector.editSketch}} voit palata luonnokseen muuttamaan poikkileikkausta tai polkua. Voit myös tuoda polun suoraan SVG-tiedostosta valinnalla {{ui:sketch.importSvgConstruction}} (avoimet viivat sallitaan) ja poikkileikkauksen valinnalla {{ui:sketch.importSvg}}, molemmat tiedoston koossa.
+
+![Valmis kappale: ontto profiili seuraa polkua, ja jokaisessa kulmassa on jiiri.](shot:sweep-body)
 
 **Kokoaan muuttava poikkileikkaus: {{ui:sketch.sweepEndSize}}.** Yläreunassa polulla kulkevan reunan valikon vieressä oleva kenttä määrittää, kuinka suuri poikkileikkaus on polun päässä prosentteina aloituskokoon nähden. 30 kapenee kärkeä kohti torveksi, koukuksi tai oksaksi; 150 levenee suppiloksi tai suuttimeksi; 100 säilyttää kokonsa. Poikkileikkaus muuttuu tasaisesti polkua pitkin ja keskikohtansa suhteen, joten pyöreä putki pysyy keskitettynä polkuunsa; jos sen vasen tai oikea reuna on polulla, kyseinen reuna pysyy siinä. Onton poikkileikkauksen seinämä muuttuu samassa suhteessa. Polun on oltava avoin ja koostuttava joko pelkistä suorista viivoista, joiden kulmista tulee jiirejä, tai ilman teräviä kulmia toisiinsa liittyvistä viivoista ja kaarista. Ympyränkaarta pitkin koko etenee tarkasti pituuden mukaan; muunlaisella kaarella se voi kulkea välillä hieman edellä tai jäljessä, mutta on lopussa taas täsmälleen oikea.
 
@@ -329,7 +333,7 @@ Painike kytkee viivan rakentamisen päälle ikkunan avatessaan, joten valintaruu
 - **Avoimesta viivasta** tulee raita, joka on keskitetty viivalle. Asetus {{ui:sketch.strokeCap}} määrittää päiden muodon: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (puolen leveyden verran pidempi) tai {{ui:sketch.strokeCap.round}}.
 - Asetus {{ui:sketch.strokeJoin}} koskee molempia: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} tai {{ui:sketch.strokeJoin.bevel}}.
 
-Luonnos säilyttää piirretyn viivan. Avaa luonnos uudelleen, niin voit jatkaa viivan ja viivapaksuuden muuttamista; poista rasti ruudusta, niin pinta-ala rakennetaan jälleen. Kaaret jaetaan tätä varten lyhyiksi suoriksi pätkiksi.
+Luonnos säilyttää piirretyn viivan. Avaa luonnos uudelleen, niin voit jatkaa viivan ja viivapaksuuden muuttamista; poista rasti ruudusta, niin pinta-ala rakennetaan jälleen. Suljetussa ääriviivassa kaaret pysyvät yleensä aitoina kaarina; avoimessa viivassa, viistetyillä kulmilla tai pyöräytyksessä ne jaetaan lyhyiksi suoriksi pätkiksi.
 
 Pyöräytyksessä viivasta tulee ohut seinämä: piirrä maljakon tai mukin seinämä **yhtenä avoimena viivana** akselin vasemmalle puolelle, kytke {{ui:sketch.stroke}} päälle ja aseta leveys, niin pyöräytys kääntää kyseisen nauhan. Akselin yli ulottuva osa leikkaantuu pois akselin kohdalta.
 

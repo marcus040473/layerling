@@ -24,6 +24,8 @@ V knihovně vyberte {{ui:shape.text}} a položte jej na plochu. Do pole {{ui:pro
 
 Text začíná jako jediné těleso. Pro samostatnou práci s písmeny použijte {{ui:inspector.separateParts}}. Každé písmeno pak bude vlastním tvarem.
 
+**Jednotlivá písmena na jedné lince:** {{ui:nameTag.letterSize}} je výška velkého písmene, kdežto rozměry na pracovní ploše patří rámu kolem písmen. Při stejné velikosti písmen má proto „a“ nižší rám než „b“ nebo „g“. Mají-li k sobě ladit písmena, která jsou samostatnými texty, vyberte je všechna a v panelu vpravo nastavte {{ui:nameTag.letterSize}}, místo abyste jejich rámům dali stejný rozměr. {{ui:inspector.alignBaseline}} ve stejném panelu pak postaví vybrané texty na jednu linku písma a ocásek „g“ visí pod ní. Zamčený text zůstane na místě, jinak ten, který byl vybrán první. Berte vždy jen jednu řadu.
+
 **Více řádků:** Text má jeden řádek. Pro ceduli nebo tabulku s více řádky otevřete pod nastavením kartu {{ui:textBlock.title}}: zadejte řádky do {{ui:textBlock.lines}}, zvolte {{ui:textBlock.align}} ({{ui:textBlock.align.left}}, {{ui:textBlock.align.center}} nebo {{ui:textBlock.align.right}}), {{ui:textBlock.gap}} a {{ui:textBlock.step}} - při 80 % je každý řádek o pětinu menší než ten nad ním. Tlačítko udělá z každého řádku samostatný text pod tím nad ním, s písmem, výškou a výplní tohoto textu; první zaujme místo tohoto textu. Potom může každý řádek dostat vlastní velikost, písmo nebo barvu.
 
 Hrany přímého i obloukového textu lze zkosit a zaoblit, viz [Úpravy hran a vytváření dutin](chapter:edges-and-hollowing). Kvůli úzkým tahům používejte malé hodnoty, například 0,2 až 0,5 mm.
@@ -55,9 +57,9 @@ Arabština, perština, urdština a hebrejština se píší zprava doleva. První
 
 Web nemůže libovolně číst nainstalovaná písma. Odpovídající oprávnění mají jen Chrome a Edge na bezpečné stránce přes `https`, jako na layerling.com. Při provozu přes `http`, například na vlastním serveru nebo domácím Dockeru, {{ui:font.fromSystem}} chybí. Písmo pak přetáhněte z Průzkumníku. V ostatních prohlížečích vyberte jeho soubor ze složky písem. Pokud jste přístup v Chrome či Edge odmítli, můžete jej znovu povolit v nastavení webu u adresního řádku.
 
-Layerling neumí WOFF2, kolekce `.ttc` ani barevná emoji písma. Pro WOFF2 bývá dostupná varianta TTF nebo OTF. Z velmi velkých písem načítá 8000 znaků, nejdřív ty běžné v jazyce, pro který je písmo určené: z písma pro zjednodušenou čínštinu znaky GB2312, z písma pro tradiční znaky Big5, z japonského kandži. Písmo pro oba druhy čínštiny se řídí jazykem prohlížeče. Proměnné písmo používá výchozí řez, obvykle běžnou tloušťku.
+layerling neumí WOFF2, kolekce `.ttc` ani barevná emoji písma. Pro WOFF2 bývá dostupná varianta TTF nebo OTF. Z velmi velkých písem načítá 8000 znaků, nejdřív ty běžné v jazyce, pro který je písmo určené: z písma pro zjednodušenou čínštinu znaky GB2312, z písma pro tradiční znaky Big5, z japonského kandži. Písmo pro oba druhy čínštiny se řídí jazykem prohlížeče. Proměnné písmo používá výchozí řez, obvykle běžnou tloušťku.
 
-Některá písma, zejména psací a proměnná, skládají znaky z překrývajících se tahů. Při načtení je Layerling sjednotí do čistého obrysu, aby bylo těleso tisknutelné. Obrys se pak skládá z krátkých úseček místo křivek, což není běžně vidět.
+Některá písma, zejména psací a proměnná, skládají znaky z překrývajících se tahů. Při načtení je layerling sjednotí do čistého obrysu, aby bylo těleso tisknutelné. Obrys se pak skládá z krátkých úseček místo křivek, což není běžně vidět.
 
 ### Uložení písem
 
@@ -89,10 +91,10 @@ Když se text prořízne deskou, písmena jako O, A a B ztratí střed: leží v
 
 ![Šablona: malé můstky drží středy písmen B, O a A.](shot:stencil)
 
-1. Přepněte text na {{ui:inspector.hole}}, nechte ho projít deskou a vyberte obojí, seskupené nebo ne.
+1. Přepněte text na {{ui:inspector.hole}}, nechte ho projít deskou a vyberte obojí, sloučené nebo ne.
 2. Klikněte na {{ui:stencilBridges.title}} ve skupině {{ui:editor.section.splitShape}} na pásu, klikněte pravým tlačítkem na výběr nebo to najděte přes [[Ctrl]]+[[K]]. Můstky se oranžově ukážou tam, kam přijdou.
 3. Nastavte {{ui:stencilBridges.width}} a {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} začíná na tloušťce desky; nižší můstky leží zarovnané se spodkem, uprostřed nebo zarovnané s vrchem desky, podle {{ui:stencilBridges.position}}. U šablony na sprej nechají můstky nahoře pod sebou místo pro barvu.
-4. {{ui:stencilBridges.apply}} seskupí můstky s deskou.
+4. {{ui:stencilBridges.apply}} sloučí můstky s deskou.
 
 Každý můstek je obyčejný kvádr: otevřete skupinu, chcete-li některý posunout, smazat nebo přidat vlastní. Když později změníte text, vyberte skupinu a klikněte znovu na {{ui:stencilBridges.title}}; nové můstky nahradí staré. Text, který je jen vyrytý a neprochází skrz, můstky nedostane, protože tam nic nevypadne. Pro laser nebo plotr přidá stejné můstky export DXF a SVG, viz [Soubory, ukládání a sdílení](chapter:files-and-saving).
 
@@ -111,7 +113,7 @@ Vnější nebo souměrná čára a rozšíření zvětší ohraničení textu, a
 
 ## Vrstvy a jmenovky
 
-Vícebarevná jmenovka má nahoře písmena, pod nimi rozšířený text druhé barvy a dole souvislou podložku třetí barvy. Layerling ji vytvoří jedním příkazem:
+Vícebarevná jmenovka má nahoře písmena, pod nimi rozšířený text druhé barvy a dole souvislou podložku třetí barvy. layerling ji vytvoří jedním příkazem:
 
 - **Nová jmenovka:** vložte {{ui:shape.nameTag}} z knihovny. Výchozí je „Name“ bílými písmeny na červeném okraji a tmavé podložce.
 - **Z existujícího textu:** vyberte jej a zvolte {{ui:nameTag.makeLayers}} nahoře v nastavení.

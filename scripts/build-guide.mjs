@@ -403,6 +403,43 @@ const FORMER_HEADING_IDS = {
   "utseende-tema-och-vykub": ["utseende-tema-verktygsfaelt-och-vykub"],
   "wie-runde-ich-die-ecken-eines-quaders-oder-einer-platte-ab": ["wie-runde-ich-die-ecken-einer-box-oder-platte-ab"],
   "3d-farem-alg-lanm-yor-veya-ters-yoene-doenueyor-ne-yapabilirim": ["3b-farem-alg-lanm-yor-veya-ters-yoene-doenueyor-ne-yapabilirim"],
+  "renommer-le-design": ["renommer-la-conception"],
+  "nom-du-design": ["nom-du-modele"],
+  "nouveau-design-depuis-la-selection": ["nouveau-projet-depuis-la-selection"],
+  "motifs-rangee-et-cercle": ["modeles-rangee-et-cercle"],
+  "evider-des-corps": ["corps-creux"],
+  "couches-et-badges-nominatifs": ["calques-et-balises-de-nom"],
+  "transition": ["lissage"],
+  "queue-d-aronde": ["prisme-trapezoidal"],
+  "le-ruban-a-mesurer": ["le-metre-ruban"],
+  "l-equerre": ["le-carre-de-cadrage"],
+  "ou-vivent-vos-designs": ["ou-vivent-vos-creations"],
+  "vos-designs-votre-sauvegarde": ["vos-dessins-votre-sauvegarde"],
+  "des-dossiers-pour-vos-designs": ["des-dossiers-pour-vos-dessins"],
+  "comment-reutiliser-des-pieces-dans-d-autres-designs": ["comment-reutiliser-des-pieces-dans-d-autres-projets"],
+  "quelle-taille-peut-avoir-un-design": ["quelle-taille-peut-avoir-un-projet"],
+  "pourquoi-les-copies-d-un-motif-circulaire-sont-elles-si-eloignees": ["pourquoi-les-copies-d-un-modele-circulaire-sont-elles-si-eloignees"],
+  "mon-3mf-s-ouvre-sur-un-seul-plateau-dans-le-trancheur-comment-obtenir-un-plateau-par-piece": ["mon-3mf-s-ouvre-sur-un-seul-plateau-dans-le-slicer-comment-obtenir-un-plateau-par-piece"],
+  "comment-mes-couleurs-arrivent-elles-dans-le-trancheur": ["comment-mes-couleurs-arrivent-elles-dans-le-slicer"],
+  "mi-3mf-se-abre-en-una-sola-placa-en-el-laminador-como-consigo-una-placa-por-pieza": ["mi-3mf-se-abre-en-una-sola-placa-en-el-slicer-como-consigo-una-placa-por-pieza"],
+  "profilna-balka": ["profilniy-brus"],
+  "kub-vida": ["kub-orientatsii"],
+  "gibkiy-kabel-kanal": ["kabel-kanal"],
+  "olhando-para-tras-a-vista-do-historico": ["olhando-para-tras-a-visualizacao-do-historico"],
+  "novo-projeto-a-partir-da-selecao": ["novo-desenho-a-partir-da-selecao"],
+  "rodar-e-definir-o-ponto-de-rotacao": ["rodar-e-definir-o-pivo"],
+  "targyasztalok": ["nyomtatotalcak"],
+  "lohenpyrstoe": ["lastanpaeae"],
+  "omat-pikanaeppaeimet": ["omat-naeppaeimet"],
+  "luknja-za-navojni-vlozek": ["luknja-za-navojno-vlozko"],
+  "porocilo-o-napaki": ["prijava-napake"],
+  "moj-3mf-se-v-rezalniku-odpre-na-eni-plosci-kako-dobim-plosco-za-vsak-kos": ["moj-3mf-se-v-slicerju-odpre-na-eni-plosci-kako-dobim-plosco-za-vsak-kos"],
+  "ulir": ["benang"],
+  "ulir-untuk-percetakan-3d": ["benang-untuk-percetakan-3d"],
+  "standardvaerden-foer-former": ["formstandarder"],
+  "hur-goer-jag-botten-pa-en-urgroept-kropp-tjockare-aen-vaeggarna": ["hur-goer-jag-botten-pa-en-urholkad-kropp-tjockare-aen-vaeggarna"],
+  "rifling": ["riffling"],
+  "skriverens-spillerom-pasningstesten": ["skriverens-spillrom-pasningstesten"],
 };
 
 export function renderBlocks(markdown, context) {
@@ -671,24 +708,24 @@ export function renderShortcuts(groups, messages, language) {
 export const STYLE = `
 :root {
   color-scheme: light;
-  --ground: #fbf8f0; --card: #ffffff; --ink: #231a11; --muted: #7a6650; --edge: #ede4d4;
-  --accent: #ad6206; --accent-ink: #ffffff; --tint: #f6ecd9; --code: #f3ece0;
+  --ground: #fbf8f0; --card: #ffffff; --ink: #231a11; --muted: #6f5c48; --edge: #ede4d4;
+  --accent: #965204; --accent-ink: #ffffff; --tint: #f6ecd9; --code: #f3ece0;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
+    --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b8a993; --edge: #362d21;
     --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
+  --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b8a993; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
 }
 /* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
 :root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
+  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #929292; --edge: #303030;
   --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 /* Silver is the light theme with the warm beige/sepia turned neutral grey; the orange accent stays. */

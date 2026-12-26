@@ -74,7 +74,6 @@ import {
   normalizeThreadHead,
   normalizeThreadPitch,
   normalizeThreadProfile,
-  normalizeThreadQuality,
   normalizeThreadRole,
   defaultThreadChamfer,
   threadNaturalFootprint,
@@ -251,11 +250,13 @@ import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { corrugatedStartFields, DEFAULT_CORRUGATED_SIZE, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
 import { DEFAULT_PROFILE_BAR_CLEARANCE, normalizeProfileBarClearance, normalizeProfileBarType, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { houseRoofSettings, houseRoofStartSize } from "@/lib/houseRoof";
+import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
@@ -336,6 +337,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   wedge: "shape.wedge",
   cove: "shape.cove",
   profileBar: "shape.profileBar",
+  corrugatedSheet: "shape.corrugatedSheet",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
@@ -345,6 +347,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   cagedLadder: "shape.cagedLadder",
   entryStairs: "shape.entryStairs",
   houseRoof: "shape.houseRoof",
+  marbleTrack: "shape.marbleTrack",
   gratingPlatform: "shape.gratingPlatform",
   // Building bricks (brick.ts): the kind's own entry is the 2 x 4 brick, every other entry is named after its type.
   brick: "shape.brick",
@@ -522,6 +525,8 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "brick", name: "Building brick", src: "assets/editor/shape-icons-gray/brick.png", menuIcon: "assets/editor/shape-icons-gray/brick.png", kind: "brick", color: "#c9302c" },
   { id: "houseRoof", name: "House roof", src: "assets/editor/shape-icons-gray/houseRoof.png", menuIcon: "assets/editor/shape-icons-gray/houseRoof.png", kind: "houseRoof", color: "#a65a42" },
   { id: "profileBar", name: "Profile bar", src: "assets/editor/shape-icons-gray/profileBar.png", menuIcon: "assets/editor/shape-icons-gray/profileBar.png", kind: "profileBar", color: "#8794a0" },
+  { id: "marbleTrack", name: "Marble track", src: "assets/editor/shape-icons-gray/marbleTrack.png", menuIcon: "assets/editor/shape-icons-gray/marbleTrack.png", kind: "marbleTrack", color: "#3f8fd2" },
+  { id: "corrugatedSheet", name: "Corrugated sheet", src: "assets/editor/shape-icons-gray/corrugatedSheet.png", menuIcon: "assets/editor/shape-icons-gray/corrugatedSheet.png", kind: "corrugatedSheet", color: "#a3adb5" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -779,6 +784,10 @@ function profileBarNewFields(customization: ShapeCustomization, width: number, h
     profileBarBore: start.profileBarBore === undefined ? undefined : customization.profileBarBore ?? start.profileBarBore,
     profileBarClearance: normalizeProfileBarClearance(customization.profileBarClearance),
   };
+}
+/** A new corrugated sheet's settings: those asked for or saved, the rest what its type and height start with. */
+function corrugatedNewFields(customization: ShapeCustomization, height: number): Partial<WorkplaneShape> {
+  return { ...corrugatedStartFields(normalizeCorrugatedType(customization.corrugatedType), height), ...heldCorrugatedMeasures(customization) };
 }
 /** The pattern a VESA plate of this library entry starts with: an asked-for one wins (an MCP request names it). */
 function vesaAssetSpacing(asset: Pick<ShapeAsset, "id">, customization: ShapeCustomization) {
@@ -1067,6 +1076,7 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // Discussion #2924: over a house of 80 x 56 mm, as high as its pitch makes it.
     return houseRoofStartSize({});
   }
+  if (kind === "marbleTrack") return marbleTrackNaturalSize({});
   if (kind === "entryStairs") {
     // The N-scale stairs of Discussion #2602: the box is what the settings give, handrails included.
     return entryStairsNaturalSize({});
@@ -1093,6 +1103,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "profileBar") {
     // An I beam of 20 x 20 mm, 60 mm long (Discussion #3039).
     return profileBarStartSize({});
+  }
+  if (kind === "corrugatedSheet") {
+    // A sheet of 60 x 60 mm, its corrugations 3 mm high (Discussion #2824).
+    return { ...DEFAULT_CORRUGATED_SIZE };
   }
   if (kind === "polygon") {
     // Breite und Tiefe im Verhaeltnis des Vielecks, damit der Sechskant beim
@@ -1334,6 +1348,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       honeycombFrameWidth: DEFAULT_HONEYCOMB_FRAME_WIDTH,
     };
   }
+  if (kind === "corrugatedSheet") return corrugatedStartFields("wave", dimensions.height);
   if (kind === "profileBar") {
     return { ...profileBarStartFields("i", dimensions.width, dimensions.height), profileBarClearance: DEFAULT_PROFILE_BAR_CLEARANCE };
   }
@@ -1603,11 +1618,13 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     pulleyFlangeRise: shape.pulleyFlangeRise,
     pulleyHubHeight: shape.pulleyHubHeight,
     pulleyHubDiameter: shape.pulleyHubDiameter,
+    pulleyV2: shape.pulleyV2 === true ? true : undefined,
     bearingBore: shape.bearingBore,
     bearingOuterDiameter: shape.bearingOuterDiameter,
     bearingWidth: shape.bearingWidth,
     bearingClearance: shape.bearingClearance,
     bearingRidgeDepth: shape.bearingRidgeDepth,
+    bearingV2: shape.bearingV2 === true ? true : undefined,
     gearType: shape.gearType,
     gearRim: shape.gearRim,
     wormStarts: shape.wormStarts,
@@ -1638,6 +1655,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
+    threadQualityAuto: shape.threadQualityAuto,
     threadHeadHeight: shape.threadHeadHeight,
     threadChamfer: shape.threadChamfer,
     threadChamferBottom: shape.threadChamferBottom,
@@ -1690,6 +1708,9 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     profileBarSlot: shape.profileBarSlot,
     profileBarBore: shape.profileBarBore,
     profileBarClearance: shape.profileBarClearance,
+    corrugatedType: shape.corrugatedType,
+    corrugatedThickness: shape.corrugatedThickness,
+    corrugatedPitch: shape.corrugatedPitch,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -1744,6 +1765,18 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     stairsRailing: shape.stairsRailing,
     stairsRailHeight: shape.stairsRailHeight,
     stairsRailThickness: shape.stairsRailThickness,
+    marbleTrackType: shape.marbleTrackType,
+    marbleTrackFloor: shape.marbleTrackFloor,
+    marbleTrackMarble: shape.marbleTrackMarble,
+    marbleTrackPlay: shape.marbleTrackPlay,
+    marbleTrackWall: shape.marbleTrackWall,
+    marbleTrackLength: shape.marbleTrackLength,
+    marbleTrackRadius: shape.marbleTrackRadius,
+    marbleTrackAngle: shape.marbleTrackAngle,
+    marbleTrackTurn: shape.marbleTrackTurn,
+    marbleTrackSlope: shape.marbleTrackSlope,
+    marbleTrackSolid: shape.marbleTrackSolid,
+    marbleTrackPinHole: shape.marbleTrackPinHole,
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -2110,7 +2143,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2181,6 +2214,8 @@ export function makeShapeFromAsset(
           : asset.kind === "houseRoof" ? houseRoofStartSize(customization)
           // Entry stairs start as large as their settings make them.
           : asset.kind === "entryStairs" ? entryStairsNaturalSize(customization)
+          // A marble track, too.
+          : asset.kind === "marbleTrack" ? marbleTrackNaturalSize(customization)
           // So does a grating platform.
           : asset.kind === "gratingPlatform" ? gratingPlatformNaturalSize(customization)
           // A building brick starts as its library entry's part, as large as its studs and plates make it.
@@ -2211,6 +2246,7 @@ export function makeShapeFromAsset(
     threadDepth: customization.threadDepth,
     threadFlankAngle: customization.threadFlankAngle,
     threadQuality: customization.threadQuality,
+    threadQualityAuto: customization.threadQuality === undefined,
     // Diese drei fehlten hier: die Bruecke und die Formvorgaben boten sie an,
     // angekommen ist beim Anlegen aber immer nur das Normmass.
     threadHeadHeight: customization.threadHeadHeight,
@@ -2358,6 +2394,7 @@ export function makeShapeFromAsset(
       pulleyFlangeRise: customization.pulleyFlangeRise ?? (groove === "round" ? defaultRoundFlangeRise(ropeDiameter) : DEFAULT_PULLEY_FLANGE_RISE),
       pulleyHubHeight: customization.pulleyHubHeight ?? (isRopeAsset ? 0 : DEFAULT_PULLEY_HUB_HEIGHT),
       pulleyHubDiameter: customization.pulleyHubDiameter ?? DEFAULT_PULLEY_HUB_DIAMETER,
+      pulleyV2: true as const,
     };
     const acrossAsked = customization.width ?? customization.depth;
     const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? acrossAsked : undefined) : (customization.pulleyDiameter === undefined ? acrossAsked : undefined);
@@ -2623,11 +2660,13 @@ export function makeShapeFromAsset(
     pulleyFlangeRise: pulleyFields?.pulleyFlangeRise,
     pulleyHubHeight: pulleyFields?.pulleyHubHeight,
     pulleyHubDiameter: pulleyFields?.pulleyHubDiameter,
+    pulleyV2: pulleyFields?.pulleyV2,
     bearingBore: bearingFields?.bearingBore,
     bearingOuterDiameter: bearingFields?.bearingOuterDiameter,
     bearingWidth: bearingFields?.bearingWidth,
     bearingClearance: bearingFields?.bearingClearance,
     bearingRidgeDepth: bearingFields?.bearingRidgeDepth,
+    bearingV2: asset.kind === "bearing" ? true : undefined,
     hirthSteepFlank: asset.kind === "hirth" ? normalizeHirthSteepFlank(customization.hirthSteepFlank) : undefined,
     hirthReverse: asset.kind === "hirth" && normalizeHirthSteepFlank(customization.hirthSteepFlank) !== undefined && customization.hirthReverse === true ? true : undefined,
     // A pattern plate carries all its settings, each within its range, so every reader finds them whole.
@@ -2665,7 +2704,9 @@ export function makeShapeFromAsset(
     threadAxialClearance: asset.kind === "thread" ? normalizeThreadAxialClearance(customization.threadAxialClearance ?? DEFAULT_THREAD_AXIAL_CLEARANCE, normalizeThreadPitch(customization.threadPitch ?? DEFAULT_THREAD_PITCH, threadDiameter ?? DEFAULT_THREAD_DIAMETER)) : undefined,
     threadDepth: asset.kind === "thread" ? customization.threadDepth : undefined,
     threadFlankAngle: asset.kind === "thread" ? customization.threadFlankAngle : undefined,
-    threadQuality: asset.kind === "thread" ? normalizeThreadQuality(customization.threadQuality ?? DEFAULT_THREAD_QUALITY) : undefined,
+    threadQuality: threadDefaults ? threadDefaults.quality : undefined,
+    // Without a quality of its own (asked for, or saved as the default) it follows the diameter, also when that changes later.
+    threadQualityAuto: asset.kind === "thread" ? customization.threadQuality === undefined : undefined,
     threadHeadHeight: threadDefaults ? threadDefaults.headHeight : undefined,
     threadChamfer: threadDefaults ? threadDefaults.chamfer : undefined,
     threadChamferBottom: threadDefaults && customization.threadChamferBottom !== undefined ? threadDefaults.chamferLow : undefined,
@@ -2697,6 +2738,7 @@ export function makeShapeFromAsset(
     windowFrameBorder: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameBorder, DEFAULT_WINDOW_FRAME_BORDER) : undefined,
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
     ...(asset.kind === "profileBar" ? profileBarNewFields(customization, width, height) : {}),
+    ...(asset.kind === "corrugatedSheet" ? corrugatedNewFields(customization, height) : {}),
     vesaSpacing: asset.kind === "vesaPlate" ? vesaAssetSpacing(asset, customization) : undefined,
     vesaHole: asset.kind === "vesaPlate" ? normalizeVesaHole(customization.vesaHole) : undefined,
     vesaCorner: asset.kind === "vesaPlate" ? normalizeVesaCorner(customization.vesaCorner, width, depth, vesaAssetSpacing(asset, customization), normalizeVesaHole(customization.vesaHole)) : undefined,
@@ -2723,6 +2765,8 @@ export function makeShapeFromAsset(
     ...(asset.kind === "houseRoof" ? houseRoofSettings(customization) : {}),
     // So do entry stairs.
     ...(asset.kind === "entryStairs" ? entryStairsSettings(customization) : {}),
+    // And a marble track.
+    ...(asset.kind === "marbleTrack" ? marbleTrackSettings(customization) : {}),
     // And a grating platform.
     ...(asset.kind === "gratingPlatform" ? gratingPlatformSettings(customization) : {}),
     platformV2: asset.kind === "gratingPlatform" ? true : undefined,

@@ -8,6 +8,7 @@ import { latchPlan } from "@/lib/latchShape";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { houseRoofFaces } from "@/lib/houseRoof";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { brickNaturalSize, brickSettings } from "@/lib/brick";
@@ -38,7 +39,8 @@ import { MAX_SECTOR_ANGLE, buildSectorOutline, normalizeSectorAngle, polygonSect
 import { buildHoneycombHoles, normalizeHoneycombCellSize, normalizeHoneycombFrameWidth, normalizeHoneycombWallThickness } from "@/lib/honeycombGeometry";
 import { dovetailOutlineForShape } from "@/lib/dovetailGeometry";
 import { windowFrameOutline } from "@/lib/windowFrameLayout";
-import { profileBarOutline } from "@/lib/profileBar";
+import { profileBarOutline, type ProfileBarPiece } from "@/lib/profileBar";
+import { corrugatedOutline } from "@/lib/corrugatedSheet";
 import { vesaLayout } from "@/lib/vesaPlate";
 import { loftProfileLoops } from "@/lib/loftGeometry";
 import { teardropExactSection } from "@/lib/teardropGeometry";
@@ -90,7 +92,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "houseRoof", "wedge", "roof", "cove", "profileBar", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "houseRoof", "wedge", "roof", "cove", "profileBar", "corrugatedSheet", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -153,6 +155,13 @@ function loopFromCorners(corners: Corner[]): CadModifierProfileLoop {
   });
   if (Math.hypot(start.x - current.x, start.z - current.z) > 1e-9) segments.push({ kind: "line", ...start });
   return { ...start, segments };
+}
+
+/** The loop of a section kept as corners and true arcs in the front view (lib/profileBar, lib/corrugatedSheet). */
+function loopFromPieces(pieces: ProfileBarPiece[]): CadModifierProfileLoop {
+  return loopFromCorners(pieces.map((piece): Corner => (piece.kind === "point"
+    ? { start: { x: piece.x, z: piece.z }, end: { x: piece.x, z: piece.z } }
+    : { start: { x: 0, z: 0 }, end: { x: 0, z: 0 }, arc: { cx: piece.cx, cz: piece.cz, rx: piece.r, rz: piece.r, start: piece.start, end: piece.end } })));
 }
 
 /** A loop of straight lines only. */
@@ -1344,11 +1353,11 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
     case "profileBar": {
       // The section in the front view, the same straight lines and true arcs as the display mesh (lib/profileBar.ts), pushed along the depth.
       const { outline, bore } = profileBarOutline({ ...shape, width });
-      const corners = outline.map((piece): Corner => (piece.kind === "point"
-        ? { start: { x: piece.x, z: piece.z }, end: { x: piece.x, z: piece.z } }
-        : { start: { x: 0, z: 0 }, end: { x: 0, z: 0 }, arc: { cx: piece.cx, cz: piece.cz, rx: piece.r, rz: piece.r, start: piece.start, end: piece.end } }));
-      return { loops: [loopFromCorners(corners), ...(bore ? [mapLoop(ellipseLoop(bore.r, bore.r), 1, bore.x, 1, bore.z)] : [])], frame: alongDepthFrame(depth) };
+      return { loops: [loopFromPieces(outline), ...(bore ? [mapLoop(ellipseLoop(bore.r, bore.r), 1, bore.x, 1, bore.z)] : [])], frame: alongDepthFrame(depth) };
     }
+    case "corrugatedSheet":
+      // The section in the front view, as the display mesh has it (lib/corrugatedSheet.ts), pushed along the depth.
+      return { loops: [loopFromPieces(corrugatedOutline({ ...shape, width }))], frame: alongDepthFrame(depth) };
     case "vesaPlate": {
       // The plate as roundedRectLoop draws it and each hole a true circle at its place in the pattern (lib/vesaPlate); a plate too small for its holes is the closed plate, as the display builds it.
       const layout = vesaLayout(width, depth, shape);
@@ -1679,7 +1688,7 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
  * same one transformMesh gives the display mesh: turned about the centre,
  * standing on the shape's elevation.
  */
-function profileTransformForShape(shape: WorkplaneShape, local?: THREE.Matrix4) {
+export function profileTransformForShape(shape: WorkplaneShape, local?: THREE.Matrix4) {
   const centerY = shape.height / 2;
   const matrix = new THREE.Matrix4()
     .makeTranslation(shape.x, (shape.elevation ?? 0) + centerY, shape.z)
@@ -2239,6 +2248,7 @@ export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThr
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
+    threadQualityAuto: shape.threadQualityAuto,
     threadHeadHeight: shape.threadHeadHeight,
     threadChamfer: shape.threadChamfer,
     threadChamferBottom: shape.threadChamferBottom,
@@ -2796,7 +2806,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "marbleTrack"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2813,6 +2823,15 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (shape.kind === "shapedCylinder") {
     const fields = Object.fromEntries(SHAPED_CYLINDER_KEYS.map((key) => [key, shape[key]])) as ShapedCylinderFields;
     return { kind: "shapedCylinder", fields: { ...fields, width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height }, transform };
+  }
+  if (shape.kind === "marbleTrack") {
+    // Built at the size its settings give, as its mesh; a box drawn larger or smaller stretches it.
+    const fields = marbleTrackSettings(shape);
+    const natural = marbleTrackNaturalSize(fields);
+    const [sx, sy, sz] = [width / natural.width, height / natural.height, depth / natural.depth];
+    // Stretched on its own, before it is turned: the kernel makes no valid body of a curve stretched and turned in one step.
+    const stretched = [sx, sy, sz].some((factor) => Math.abs(factor - 1) > 1e-6);
+    return { kind: "marbleTrack", fields, ...(stretched ? { stretch: [sx, sy, sz] as [number, number, number] } : {}), transform };
   }
   if (shape.kind === "egg") {
     // A whole egg is a turned profile (cadProfileForShapeKind); a cracked one and the halves are built at their own box, as their mesh is.

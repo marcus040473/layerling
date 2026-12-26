@@ -1,6 +1,6 @@
 ---
 name: layerling-mcp-skill
-description: Control a live local layerling editor through its MCP server. Use when the assistant needs to list currently open layerling editor tabs, target a tab by editorNumber/projectName, read the current scene, list or select objects, create any of the editor's shapes including threads, springs, gears and raised text, update dimensions/position/rotation, align objects, group/ungroup/cut/separate parts, split solids or holes in two with a plane (with dowels, plugs, lip, dovetail, interlocking teeth or magnets to line the halves up), list exact CAD edge ids, apply chamfer/fillet to specific edges, hollow bodies into walls, list and delete faces of exact bodies, paint parts of a body in colours for multi-colour printing, repeat objects in rows or circles (hole rows, bolt circles, teeth), cut the view open with the section view to look inside, check the clearance between parts printed in place, measure the printer's play with a fit test, check what would go wrong when printing (thin walls, floating parts, small contact with the plate, overhangs, open meshes), inspect editor errors, or capture viewport images from view-cube angles.
+description: Control a live local layerling editor through its MCP server. Use when the assistant needs to list currently open layerling editor tabs, target a tab by editorNumber/projectName, read the current scene, list or select objects, create any of the editor's shapes including threads, springs, gears and raised text, update dimensions/position/rotation, align objects, group/ungroup/cut/separate parts, split solids or holes in two with a plane (with dowels, plugs, lip, dovetail, interlocking teeth, grip fins or magnets to line the halves up), list exact CAD edge ids, apply chamfer/fillet to specific edges, hollow bodies into walls, list and delete faces of exact bodies, paint parts of a body in colours for multi-colour printing, repeat objects in rows or circles (hole rows, bolt circles, teeth), cut the view open with the section view to look inside, check the clearance between parts printed in place, measure the printer's play with a fit test, check what would go wrong when printing (thin walls, floating parts, small contact with the plate, overhangs, open meshes), inspect editor errors, or capture viewport images from view-cube angles.
 ---
 
 # layerling MCP
@@ -117,7 +117,7 @@ Editors, scene, selection
 
 Creating
 - `shape_settings` - settings, orientation and usage notes of a shape kind; call before a kind's first use.
-- `create_shape` - any shape (`kind` enum): basics, threads, springs, gears (spur/helical/herringbone/bevel/internal/rack/worm/ratchet), Hirth, pulleys, `bearing`, hinges, Gridfinity, Wall-System/openGrid (`skadis`), screw holes, `keyhole`, ports, enclosure parts, `pipeClamp`, `vesaPlate`, building parts (`archPart`, `windowFrame`, `cagedLadder`, `entryStairs`, `houseRoof`, `gratingPlatform`), `brick` (to make another shape fit on bricks: `brickType` `studHoles` or `undersideHole` at its flat underside, `looseStuds` on its flat top, then group), `pictureFrame`, `loft`, `vase`, pattern plates (`patties`), `text`, `braille` (Grade 1, Grade 2 UEB via `brailleGrade`, or 6-dot Unicode braille `U+2800`–`U+283F`), `sketch`.
+- `create_shape` - any shape (`kind` enum): basics (also `shapedCylinder`, `profileBar`, `egg`, `head`), threads, springs, gears (spur/helical/herringbone/bevel/internal/rack/worm/ratchet), Hirth, pulleys, `bearing`, hinges, Gridfinity, Wall-System/openGrid (`skadis`), screw holes, `keyhole`, ports, enclosure parts, `pipeClamp`, `vesaPlate`, building parts (`archPart`, `windowFrame`, `cagedLadder`, `entryStairs`, `houseRoof`, `corrugatedSheet`, `gratingPlatform`), `marbleTrack` (marble runs: straight, curve or spiral), `brick` (to make another shape fit on bricks: `brickType` `studHoles` or `undersideHole` at its flat underside, `looseStuds` on its flat top, then group), `pictureFrame`, `loft`, `vase`, pattern plates (`patties`), `text`, `braille` (Grade 1, Grade 2 UEB via `brailleGrade`, or 6-dot Unicode braille `U+2800`–`U+283F`), `sketch`.
 - `text_block`, `layer_text` / `layer_icon` (multicolour layered tags), `create_qr_code`, `create_sbc_board` (true-to-size SBCs), `create_fan`, `create_folding_handle`, `create_french_cleat` (sloped wall and object rails), `create_energy_chain` (cable chain printed in one piece), `create_tool_insert` (pockets from photo/SVG; box or Gridfinity, `magnets`), `reference_image`.
 - `sweep_sketch`, `loft_sketches`, `sketch_from_section`, `sketch_from_face` (project a face), `sketch_from_outline` (project objects onto workplane).
 - `import_file` (STL, OBJ, 3MF with its slicer paint, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
@@ -125,7 +125,7 @@ Creating
 
 Changing and placing
 - `update_object` - size, position, rotation, colour, hole, lock, hide, folder, pivot, view-only `finish`, sketch/text fill, `settings`.
-- `align_objects` (align, same size, equal gaps), `mate_faces` (against, flush, concentric, points), `place_on_face` (keeps upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero` (or align frame to a flat face).
+- `align_objects` (align, same size, equal gaps, `mode: "baseline"` for texts on one line), `mate_faces` (against, flush, concentric, points), `place_on_face` (keeps upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero` (or align frame to a flat face).
 - `array_objects` (row, grid, circle, spiral), `set_workplane` (build on a face), `build_plates` (several plates in one design).
 
 Combining and cutting
@@ -135,14 +135,14 @@ Combining and cutting
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
-- `hollow_object` (inward/`outward` walls, stacking foot, dividers, loose tray/drawer insert with rails (`insertRails`), a front (`insertFront`) and handles (`insertKnob`), shelf ledges, Gridfinity floor, Voronoi `openWall`), `make_lid` (plug, cap, screw, screw-in, bayonet, slide (`slideStops` with `clickBumps` stops it at every divider, as on a pillbox), slide-over, split lids, two doors with `split: "doors"`, hinges, latches, magnets/screws (`magnetShape: "hex"` for six-sided pockets with room for glue), `gasket` groove with a soft ring), `list_faces` / `delete_faces`.
+- `hollow_object` (inward/`outward` walls, stacking foot, dividers, loose tray/drawer insert with rails (`insertRails`), a front (`insertFront`) and handles (`insertKnob`), shelf ledges, Gridfinity floor, Voronoi `openWall`), `make_lid` (plug, cap, screw, screw-in, bayonet, slide (`slideStops` with `clickBumps` stops it at every divider, as on a pillbox; `slideStopBumps: "one"` wears the dividers less and also stops the lid before it comes out, `slideStopHeight` below `clickBumpHeight` makes those clicks softer), slide-over, split lids, two doors with `split: "doors"`, hinges, latches, magnets/screws (`magnetShape: "hex"` for six-sided pockets with room for glue), `gasket` groove with a soft ring; `placeOnBox: true` sets the lid closed on the box to check the fit, call again with false before printing), `list_faces` / `delete_faces`.
 - `push_face` (single or multiple flat faces), `perforate_face` (grid/staggered/perimeter/random holes), `thread_insert`, `magnet_pocket` (`shape: "hex"` for a six-sided one), `make_cable_channel`.
 - `paint` (multicolour regions), `texture_surface` (reliefs; `projection: "even"` with `topFree: 0` on domes/balls), `wrap_around_cylinder` (flat or standing, optional closed ring).
 - `support_rib` (hold a tilted print), `stencil_bridges`, `cookie_cutter`, `flexi_joints`, `make_mold` (moulds and dies from a master).
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
 Checking and measuring
-- `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `printer_play`, `estimate_print`.
+- `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `printer_play`, `brick_fit_test` (six small bricks, each with another `brickPlay` and its number, to print and try), `estimate_print`.
 - `measurements` (tape measure), `measure_angle` (protractor), `measure_section`.
 - `add_reference_points`, `list_reference_points`, `remove_reference_points` - marks in space, never printed.
 - `add_guide_lines`, `list_guide_lines`, `remove_guide_lines` - non-printing snap lines along edges or coordinates.

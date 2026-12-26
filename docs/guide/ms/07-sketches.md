@@ -316,7 +316,11 @@ Anda melukis dua perkara pada helaian yang sama:
 
 - **Laluan** sebagai {{ui:sketch.construction}}: hidupkannya dan lukis garisan atau lengkung, satu rantaian, terbuka atau tertutup (rantaian tertutup menghasilkan gegelang). Laluan terletak rata dalam satah lakaran.
 
+![Lakaran untuk sapuan: keratan rentas sebagai garis luar tertutup, laluan sebagai garisan pembinaan putus-putus.](shot:sweep-sketch)
+
 Lukis keratan berhampiran hujung laluan tempat ia patut bermula; laluan bermula pada hujung yang paling hampir dengannya. Kemudian klik {{ui:sketch.finishSweep}}. Bucu daripada bahagian lurus menjadi sambungan temu serong (mitre), lengkung kekal licin, dan keratan kekal tegak sepanjang jalan. Jasadnya tepat, seperti yang tersemperit: fillet, serong dan eksport STEP berfungsi padanya. Jika garisan luar tertutup atau laluan tiada, atau terdapat beberapa laluan yang berasingan, layerling akan menyatakannya. Dengan {{ui:inspector.editSketch}} anda boleh kembali ke lakaran dan mengubah keratan atau laluan. Anda juga boleh mengimport laluan terus daripada SVG dengan {{ui:sketch.importSvgConstruction}} (garis terbuka dibenarkan) dan keratan rentas dengan {{ui:sketch.importSvg}}, kedua-duanya pada saiz daripada fail.
+
+![Jasad yang siap: keratan berongga mengikut laluan, dengan sambungan serong pada setiap sudut.](shot:sweep-body)
 
 **Keratan yang berubah saiz: {{ui:sketch.sweepEndSize}}.** Medan di bahagian atas, di sebelah menu untuk tepi pada laluan, menyatakan betapa besarnya keratan di hujung laluan, dalam peratus daripada permulaannya. 30 mengecil ke hujung, untuk tanduk, cangkuk atau dahan; 150 melebar, untuk corong atau muncung; 100 mengekalkan saiznya. Keratan berubah secara sekata di sepanjang laluan dan mengelilingi bahagian tengahnya, jadi tiub bulat kekal berpusat pada laluannya; apabila tepi kiri atau kanannya berada pada laluan, tepi itu kekal di situ. Dinding keratan berongga berubah dalam nisbah yang sama. Laluan mestilah terbuka dan sama ada diperbuat daripada garisan lurus sahaja, yang bucunya menjadi temu serong, atau daripada garisan dan lengkung yang bersambung tanpa bucu tajam. Di sepanjang lengkok, saiz berubah tepat mengikut panjang; di sepanjang lengkung lain, ia boleh mendahului atau ketinggalan sedikit di pertengahan, dan kembali tepat di penghujungnya.
 
@@ -329,7 +333,7 @@ Butang tersebut menghidupkan lejang semasa ia membuka tetingkap, jadi tanda sema
 - **Garisan terbuka** menjadi jalur, berpusat pada garisan tersebut. {{ui:sketch.strokeCap}} menetapkan rupa hujungnya: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (lebih panjang separuh lebar) atau {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} terpakai kepada kedua-duanya: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} atau {{ui:sketch.strokeJoin.bevel}}.
 
-Lakaran mengekalkan garisan yang dilukis. Bukanya semula dan anda terus mengubah garisan dan lejang; nyahtandakan kotak tersebut dan kawasan itu dibina semula. Lengkung dipecahkan kepada bahagian lurus yang pendek untuk tujuan ini.
+Lakaran mengekalkan garisan yang dilukis. Bukanya semula dan anda terus mengubah garisan dan lejang; nyahtandakan kotak tersebut dan kawasan itu dibina semula. Pada garis luar tertutup, lengkung biasanya kekal sebagai lengkung sebenar; pada garisan terbuka, dengan bucu serong atau dalam putaran, ia dipecahkan kepada bahagian lurus yang pendek.
 
 Dalam putaran, lejang ialah dinding nipis: lukis dinding pasu atau cawan sebagai **satu garisan terbuka** di sebelah kiri paksi, tandakan {{ui:sketch.stroke}} dan tetapkan lebarnya, dan putaran akan memusingkan jalur itu. Apa yang merentasi paksi akan dipotong di situ.
 
@@ -343,7 +347,7 @@ Fillet dan serong pada tepi akan hilang apabila jasad dibina semula. {{ui:inspec
 
 ## Dinding condong, untuk cop
 
-Lakaran tersemperit mempunyai dinding menegak. Cop, acuan timbul atau penebuk memerlukan dinding yang condong, di luar dan di dalam, dengan ketebalan dinding yang sama sepanjangnya. Layerling tidak mempunyai sudut draf untuk penyemperitan, tetapi bagi garisan luar biasa, {{ui:inspector.taper}} membolehkan anda mencapainya. Satu cara yang berkesan:
+Lakaran tersemperit mempunyai dinding menegak. Cop, acuan timbul atau penebuk memerlukan dinding yang condong, di luar dan di dalam, dengan ketebalan dinding yang sama sepanjangnya. layerling tidak mempunyai sudut draf untuk penyemperitan, tetapi bagi garisan luar biasa, {{ui:inspector.taper}} membolehkan anda mencapainya. Satu cara yang berkesan:
 
 1. Lukis garisan luar dengan lubang yang diperlukan dan jadikan ia satu jasad. Duplikasi jasad tersebut ([[Ctrl]]+[[D]]).
 2. Pada jasad pertama, hidupkan {{ui:prop.sketchSilhouette}}, supaya lubang itu diisi, dan berikannya bahagian bawah yang lebih lebar daripada bahagian atas dengan {{ui:inspector.taper}}.
@@ -382,7 +386,7 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | Kekunci | Kesan |
 | --- | --- |
 | [[Esc]] | letakkan alat nota; jika tidak, letakkan alat semasa (kembali ke {{ui:sketch.select}}), kemudian kosongkan pilihan |
-| [[Delete]] | padam elemen yang dipilih |
+| [[Del]] | padam elemen yang dipilih |
 | [[Ctrl]]+[[C]] | salin pilihan |
 | [[Ctrl]]+[[X]] | potong pilihan |
 | [[Ctrl]]+[[V]] | tampal |

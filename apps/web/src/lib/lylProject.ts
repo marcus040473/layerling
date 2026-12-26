@@ -1,6 +1,7 @@
 import { BLEND_DETAILS } from "@/lib/blendLimits";
 import { normalizeTagCable } from "@/lib/tagCable";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
+import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS } from "@/lib/marbleTrack";
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
@@ -59,8 +60,8 @@ import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
 import { isReferenceImageOpacity } from "@/lib/referenceImage";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { PORT_PROFILES } from "@/lib/portGeometry";
-import { normalizePaintStroke, PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
-import { paintFileParts, paintStrokeLength } from "@/lib/paintFiles";
+import { normalizePaintStroke, type PaintStroke } from "@/lib/paint";
+import { PAINT_MAX_STORED_STROKES, paintFileParts, paintInHexColors, paintStrokeLength } from "@/lib/paintFiles";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
 import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, normalizeGridfinityLabelOutside, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
@@ -121,7 +122,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 /** A pulley's number settings (types/layerling.ts), checked on reading a design. */
@@ -991,7 +992,8 @@ export function forgetProjectPackingCaches() {
 }
 
 const STATES_PLACEHOLDER = "@@layerling-states-placeholder-7f3a1c@@";
-const PROJECT_TOO_LARGE_TEXT = "Project data exceeds the 64 MB project file limit. Export with fewer history steps or simplify the project.";
+const projectTooLargeText = (limit: string) => `Project data exceeds the ${limit} project file limit. Export with fewer history steps or simplify the project.`;
+const PROJECT_TOO_LARGE_TEXT = projectTooLargeText("64 MB");
 
 /**
  * Stands in a remembered state's text where the id of the state goes. A state is called by its place in the
@@ -1251,7 +1253,11 @@ async function serializeShapeNode(
     ...baseDefinition
   } = canonicalizeShape(shape);
   const definition: Record<string, unknown> = await withSettingPicturesStored({ ...baseDefinition } as Record<string, unknown>, builder);
-  if (builder.paintInFiles && shape.paint?.length) definition.paint = await withPaintStored(shape.paint, builder);
+  if (shape.paint?.length) {
+    const paint = paintInHexColors(shape.paint);
+    if (builder.paintInFiles) definition.paint = await withPaintStored(paint, builder);
+    else if (paint !== shape.paint) definition.paint = paint;
+  }
   // Display edges are the largest part of a CAD object and stay identical across
   // undo states, so they live in a deduplicated asset instead of in every state.
   const cadDisplayEdgesAssetId = cadDisplayEdges?.length ? (await builder.addDisplayEdges(cadDisplayEdges)).id : undefined;
@@ -1880,9 +1886,19 @@ export async function exportLylProject(input: LylProjectExportInput) {
   };
   // The states are already text; put them in where the placeholder stands. The
   // result is the same text JSON.stringify would give for the whole document.
-  const projectJson = strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
-  if (projectJson.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
-  builder.files["project.json"] = { byteLength: projectJson.byteLength, read: () => projectJson };
+  const encodeProjectJson = () => strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
+  let projectJson: Uint8Array | null = encodeProjectJson();
+  const projectJsonBytes = projectJson.byteLength;
+  if (projectJsonBytes > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
+  // First read hands over the buffer without copying; a level-6 retry below encodes it again if a worker took it.
+  builder.files["project.json"] = {
+    byteLength: projectJsonBytes,
+    read: () => {
+      const current = projectJson;
+      projectJson = null;
+      return current ?? encodeProjectJson();
+    },
+  };
   for (const [path, bytes] of Object.entries(input.extraFiles ?? {})) {
     if (path in builder.files || !safeArchivePath(path)) throw new Error(`Cannot add '${path}' to the project package`);
     builder.files[path] = bytes;
@@ -1890,11 +1906,23 @@ export async function exportLylProject(input: LylProjectExportInput) {
   if (Object.keys(builder.files).length > LYL_LIMITS.entries) {
     throw new Error("Project has too many stored assets for the project format. Export with fewer history steps.");
   }
+  // Unpacked or packed, a package past these limits does not open again (inspectZipBeforeExpansion): a save like any other
+  // too large for the format, which is tried with fewer history steps (historyTrim.ts), not one that seems to have worked.
+  const unpackedBytes = Object.values(builder.files).reduce((bytes, file) => bytes + file.byteLength, 0);
+  if (unpackedBytes > LYL_LIMITS.expandedBytes) throw new Error(projectTooLargeText("1 GB"));
   // Attached pictures and PDF files are compressed already: they go in as they are (see `compressed`).
   const stored = new Set(builder.assets.filter((asset) => asset.kind === "attachment" && attachmentTypeForMediaType(asset.mediaType)?.compressed).map((asset) => asset.path));
   // An asset's path is the hash of its bytes, so the same path is the same file in every save: deflated once (#1794).
   const unchanging = new Set(builder.assets.map((asset) => asset.path));
-  return zipAsync(Object.fromEntries(Object.entries(builder.files).sort(([a], [b]) => a.localeCompare(b))), input.compressionLevel, stored, unchanging);
+  const sortedFiles = Object.fromEntries(Object.entries(builder.files).sort(([a], [b]) => a.localeCompare(b)));
+  let packed = await zipAsync(sortedFiles, input.compressionLevel, stored, unchanging);
+  // Level 1 is faster for autosaves, but a design that fits the 512 MB archive limit at level 6 (Ctrl+S, server save)
+  // must not drop history or fail to open just because level 1 packed larger.
+  if (packed.byteLength > LYL_LIMITS.archiveBytes && (input.compressionLevel ?? 6) < 6) {
+    packed = await zipAsync(sortedFiles, 6, stored, unchanging);
+  }
+  if (packed.byteLength > LYL_LIMITS.archiveBytes) throw new Error(projectTooLargeText("512 MB"));
+  return packed;
 }
 
 /**
@@ -2207,8 +2235,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   // Paint on the body (paint.ts): strokes, each of which must be one.
   if (definition.paint !== undefined) {
-    if (!Array.isArray(definition.paint) || definition.paint.length > PAINT_MAX_STROKES || definition.paint.some((stroke) => !soundStoredStrokes.has(stroke as object) && !normalizePaintStroke(stroke))) {
-      throw new Error(`${label}.paint must be a list of at most ${PAINT_MAX_STROKES} paint strokes`);
+    if (!Array.isArray(definition.paint) || definition.paint.length > PAINT_MAX_STORED_STROKES || definition.paint.some((stroke) => !soundStoredStrokes.has(stroke as object) && !normalizePaintStroke(stroke))) {
+      throw new Error(`${label}.paint must be a list of at most ${PAINT_MAX_STORED_STROKES} paint strokes`);
     }
   }
   // Marks and switches the editor writes as true or false, and the id of the body a rib was made for (lib/supportRib).
@@ -2543,6 +2571,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         throw new Error(`${label}.threadQuality is outside the supported range`);
       }
     }
+    if (definition.threadQualityAuto !== undefined && definition.threadQualityAuto !== null && typeof definition.threadQualityAuto !== "boolean") throw new Error(`${label}.threadQualityAuto must be true or false`);
     if (definition.threadHeadHeight !== undefined) {
       const threadHeadHeight = finiteNumber(definition.threadHeadHeight, `${label}.threadHeadHeight`);
       if (threadHeadHeight < 0 || threadHeadHeight > 480) throw new Error(`${label}.threadHeadHeight is outside the supported range`);
@@ -3091,6 +3120,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pulleyThrustRing !== undefined && definition.pulleyThrustRing !== null && typeof definition.pulleyThrustRing !== "boolean") {
       throw new Error(`${label}.pulleyThrustRing must be a boolean`);
     }
+    if (definition.pulleyV2 !== undefined && definition.pulleyV2 !== null && typeof definition.pulleyV2 !== "boolean") throw new Error(`${label}.pulleyV2 must be true or false`);
     for (const key of ["pulleyGroove", "pulleyBearing"] as const) {
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") throw new Error(`${label}.${key} must be a name`);
     }
@@ -3105,6 +3135,14 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "bearing") {
     for (const key of BEARING_NUMBER_KEYS) {
       if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
+    }
+    if (definition.bearingV2 !== undefined && definition.bearingV2 !== null && typeof definition.bearingV2 !== "boolean") throw new Error(`${label}.bearingV2 must be true or false`);
+  }
+  if (kind === "corrugatedSheet") {
+    // Its measures too are brought within what the section takes when it is built (lib/corrugatedSheet).
+    if (definition.corrugatedType !== undefined && definition.corrugatedType !== null && typeof definition.corrugatedType !== "string") throw new Error(`${label}.corrugatedType must be a name`);
+    for (const key of ["corrugatedThickness", "corrugatedPitch"] as const) {
+      if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
   }
   if (kind === "profileBar") {
@@ -3154,6 +3192,18 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         if (!ENTRY_STAIRS_STYLES.includes(value as never)) throw new Error(`${label}.${key} must be one of ${ENTRY_STAIRS_STYLES.join(", ")}`);
       } else if (key === "stairsRailing") {
         if (!ENTRY_STAIRS_RAILINGS.includes(value as never)) throw new Error(`${label}.${key} must be one of ${ENTRY_STAIRS_RAILINGS.join(", ")}`);
+      } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
+    }
+  }
+  if (kind === "marbleTrack") {
+    // A marble track (lib/marbleTrack): the numbers are brought within their limits when it is built; only what is no number at all, or below 0, a switch that is no boolean and a choice it does not know are refused.
+    for (const key of MARBLE_TRACK_KEYS) {
+      const value = definition[key];
+      if (value === undefined) continue;
+      if (isMarbleTrackChoice(key)) {
+        if (!(MARBLE_TRACK_CHOICES[key] as readonly unknown[]).includes(value)) throw new Error(`${label}.${key} must be one of ${MARBLE_TRACK_CHOICES[key].join(", ")}`);
+      } else if (key === "marbleTrackSolid") {
+        if (typeof value !== "boolean") throw new Error(`${label}.${key} must be true or false`);
       } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
   }
@@ -3515,8 +3565,10 @@ function archivePaintStrokes(files: ArchiveFiles, record: LylAssetRecordV1, labe
     } catch {
       // Not a list of strokes either.
     }
-    if (!Array.isArray(read) || read.length > PAINT_MAX_STROKES || !read.every(normalizePaintStroke)) throw new Error(`Object '${label}' has damaged paint`);
-    strokes = read as PaintStroke[];
+    if (!Array.isArray(read) || read.length > PAINT_MAX_STORED_STROKES) throw new Error(`Object '${label}' has damaged paint`);
+    const normalized = paintInHexColors(read as PaintStroke[]);
+    if (!normalized.every(normalizePaintStroke)) throw new Error(`Object '${label}' has damaged paint`);
+    strokes = normalized as PaintStroke[];
     for (const stroke of strokes) soundStoredStrokes.add(stroke);
     known.set(record.path, strokes);
   }
@@ -3524,21 +3576,26 @@ function archivePaintStrokes(files: ArchiveFiles, record: LylAssetRecordV1, labe
 }
 
 /**
- * Puts the strokes that were stored in files back into a body's paint; see withPaintStored. Of a file that is only listed
+ * Puts the strokes that were stored in files back into a body's paint; see withPaintStored. A colour kept by its name comes
+ * back as the one it was drawn in (paintInHexColors). Of a file that is only listed
  * (validateDocumentAndAssets) no more is checked than that it is one.
  */
 function restorePaint(definition: Record<string, unknown>, formatVersion: number, assetById: ReadonlyMap<string, LylAssetRecordV1>, files: ArchiveFiles, label: string) {
   const { paint } = definition;
   const isFile = (stroke: unknown): stroke is { strokesAssetId: unknown } => Boolean(stroke) && typeof stroke === "object" && (stroke as { strokesAssetId?: unknown }).strokesAssetId !== undefined;
-  if (!Array.isArray(paint) || !paint.some(isFile)) return;
+  if (!Array.isArray(paint)) return;
+  if (!paint.some(isFile)) {
+    definition.paint = paintInHexColors(paint);
+    return;
+  }
   if (formatVersion < LYL_PAINT_FILES_FORMAT_VERSION) throw new Error(`Project format ${formatVersion} does not carry paint in files`);
-  if (paint.length > PAINT_MAX_STROKES) throw new Error(`Object '${label}' has too many paint strokes`);
-  definition.paint = paint.flatMap((stroke) => {
+  if (paint.length > PAINT_MAX_STORED_STROKES) throw new Error(`Object '${label}' has too many paint strokes`);
+  definition.paint = paintInHexColors(paint.flatMap((stroke) => {
     if (!isFile(stroke)) return [stroke];
     const record = typeof stroke.strokesAssetId === "string" ? assetById.get(stroke.strokesAssetId) : undefined;
     if (!record || record.kind !== "paint") throw new Error(`Object '${label}' is missing some of its paint`);
     return files[record.path] ? archivePaintStrokes(files, record, label) : [];
-  });
+  }));
 }
 
 /** With `listed` (lylPackageFitsItsDirectory) only how long each file is is known of all; `files` holds those kept without deflate. */
@@ -3930,7 +3987,7 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
   // reader of a package (backups, the start page's cards, custom shapes) does without them.
   if (asset.sourceFormat === "obj") {
     const { importedShapeFromObj } = await import("@/lib/objImport");
-    return importedShapeFromObj(asset.name, strFromU8(asset.bytes), true).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+    return importedShapeFromObj(asset.name, strFromU8(asset.bytes), true, true).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   // Read as on import: CorelDRAW and some Windows tools save UTF-16 (#317), and the design keeps the file as it came.
   if (asset.sourceFormat === "svg") {
@@ -4490,11 +4547,15 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
   // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
   const { sizes, expandedBytes, stored } = inspectZipBeforeExpansion(bytes);
   if (expandedBytes - (sizes.get("project.json") ?? 0) + nextProjectJson.byteLength > LYL_LIMITS.expandedBytes) {
-    throw new Error(EXPANDED_LIMIT_MESSAGE);
+    throw new Error(projectTooLargeText("1 GB"));
   }
   files["project.json"] = nextProjectJson;
   stored.delete("project.json");
-  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
+  const sortedFiles = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
+  let packed = await zipAsync(sortedFiles, 1, stored);
+  if (packed.byteLength > LYL_LIMITS.archiveBytes) packed = await zipAsync(sortedFiles, 6, stored);
+  if (packed.byteLength > LYL_LIMITS.archiveBytes) throw new Error(projectTooLargeText("512 MB"));
+  return packed;
 }
 
 /** The package with this description in it under the name it has; the same bytes when it says so already, null when it cannot be read. */
@@ -4535,7 +4596,10 @@ export async function withLylThumbnail(input: ArrayBuffer | Uint8Array, png: Uin
   files[LYL_THUMBNAIL_FILE] = png;
   stored.delete(LYL_THUMBNAIL_FILE);
   // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
-  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
+  const sortedFiles = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
+  let packed = await zipAsync(sortedFiles, 1, stored);
+  if (packed.byteLength > LYL_LIMITS.archiveBytes) packed = await zipAsync(sortedFiles, 6, stored);
+  return packed.byteLength > LYL_LIMITS.archiveBytes ? bytes : packed;
 }
 
 export async function importLylProject(input: ArrayBuffer | Uint8Array, options: ImportLylOptions = {}): Promise<LylRestoredProject> {

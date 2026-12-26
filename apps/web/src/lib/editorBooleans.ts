@@ -1,5 +1,5 @@
 
-import { eggHasHalves } from "@/lib/eggPlan";
+import { eggHasHalves, eggScaledPatch, isParametricEgg } from "@/lib/eggPlan";
 import { archPartSteadyBodies } from "@/lib/archPartShape";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
@@ -43,6 +43,7 @@ import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { profileBarIsStretched, profileBarScaledPatch } from "@/lib/profileBar";
+import { corrugatedIsStretched, corrugatedScaledPatch } from "@/lib/corrugatedSheet";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofIsStretched, houseRoofScaledPatch } from "@/lib/houseRoof";
 import { shapedIsStretched, shapedScaledPatch } from "@/lib/shapedCylinder";
@@ -50,7 +51,7 @@ import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
-import { meshSurfaceAreas } from "@/lib/printEstimate";
+import { meshSurfaceAreas, type BodyVolumeAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
 import { boundsOverlap, exportColorGroups, meshBounds, overlappingExportClusters } from "@/lib/exportUnion";
 import type { BlendDetail, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -669,6 +670,7 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "gratingPlatform",
   "cove",
   "profileBar",
+  "corrugatedSheet",
   "crescent",
   "arrow",
   "torus",
@@ -679,6 +681,7 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "patties",
   "cagedLadder",
   "entryStairs",
+  "marbleTrack",
   "vase",
   "spring",
   "snapFit",
@@ -3791,14 +3794,17 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
 export async function exportSolidVolume(source: readonly WorkplaneShape[]) {
   const { visible } = visibleExportShapes(source);
   const { solids, meshes: cut, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(visible);
-  if (solids.length === 0) return { volumeMm3: 0, sideMm2: 0, flatMm2: 0, solids: 0, bodies: 0, unionFailed: 0 };
+  if (solids.length === 0) return { volumeMm3: 0, sideMm2: 0, flatMm2: 0, parts: [] as BodyVolumeAreas[], solids: 0, bodies: 0, unionFailed: 0 };
   const { meshes, gescheitert } = await unionOverlappingExportMeshes(solids, cut, wasCut);
-  const volumeMm3 = meshes.reduce((sum, mesh) => sum + Math.abs(closedMeshVolume(mesh.vertices, mesh.faces)), 0);
-  // The surface, for the estimate with walls and infill (#320).
-  const areas = meshes.map((mesh) => meshSurfaceAreas(mesh.vertices, mesh.faces));
-  const sideMm2 = areas.reduce((sum, area) => sum + area.sideMm2, 0);
-  const flatMm2 = areas.reduce((sum, area) => sum + area.flatMm2, 0);
-  return { volumeMm3, sideMm2, flatMm2, solids: solids.length, bodies: meshes.length, unionFailed: gescheitert + holeCutsFailed };
+  // The volume and surface per body, so thin bodies clamp their own skin instead of stealing infill from thick ones (#320).
+  const parts: BodyVolumeAreas[] = meshes.map((mesh) => ({
+    volumeMm3: Math.abs(closedMeshVolume(mesh.vertices, mesh.faces)),
+    ...meshSurfaceAreas(mesh.vertices, mesh.faces),
+  }));
+  const volumeMm3 = parts.reduce((sum, part) => sum + part.volumeMm3, 0);
+  const sideMm2 = parts.reduce((sum, part) => sum + part.sideMm2, 0);
+  const flatMm2 = parts.reduce((sum, part) => sum + part.flatMm2, 0);
+  return { volumeMm3, sideMm2, flatMm2, parts, solids: solids.length, bodies: meshes.length, unionFailed: gescheitert + holeCutsFailed };
 }
 
 export type ExportSolidVolume = Awaited<ReturnType<typeof exportSolidVolume>>;
@@ -6134,8 +6140,20 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       : null;
     // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
     // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), and braille adjusts only plate width/depth/thickness.
-    const parametricSizePatch = child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille" ? pulleySizedPatch(child, { width, depth, height }) : null;
+    const uniformPartScale = Math.abs(partScale.width - partScale.depth) <= 1e-6 * Math.max(1, partScale.width, partScale.depth)
+      && Math.abs(partScale.width - partScale.height) <= 1e-6 * Math.max(1, partScale.width, partScale.height);
+    const parametricSizePatch = isParametricEgg(child) && resized && uniformPartScale
+      ? eggScaledPatch(child, partScale.width)
+      : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille"
+        ? pulleySizedPatch(child, { width, depth, height })
+        : null;
     const finalHeight = parametricSizePatch?.height ?? height;
+    // An egg's halves stand on their seam and their neck keeps its length, so their box is not as high as the group drew
+    // it: the plane they stand on stays, not the middle, or they came out floating over the plate or sunk into it.
+    if (uniformPartScale && isParametricEgg(child) && eggHasHalves(child)) {
+      const up = Boolean(child.mirrorY) !== Boolean(group.mirrorY) ? -1 : 1;
+      worldCenter.add(new THREE.Vector3(0, (up * (finalHeight - height)) / 2, 0).applyQuaternion(quaternionForShape(childRotation)));
+    }
     const restored: WorkplaneShape = {
       ...child,
       ...asEllipse,
@@ -6159,6 +6177,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(resized && child.kind === "shapedCylinder" ? shapedScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A profile bar's walls stretch with the side they lie across (Discussion #3039).
       ...(resized && child.kind === "profileBar" ? profileBarScaledPatch(child, partScale.width, partScale.height) : {}),
+      // A corrugated sheet keeps its corrugations, each as much wider as the sheet is (Discussion #2824).
+      ...(resized && child.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
@@ -6275,6 +6295,7 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
         restored, { width: shapeWidth(restored), depth: shapeDepth(restored), height: restored.height },
       )) return false;
       if (child.kind === "profileBar" && !profileBarIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
+      if (child.kind === "corrugatedSheet" && !corrugatedIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body

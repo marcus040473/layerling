@@ -57,6 +57,7 @@ export type ShapeKind =
   | "wedge"
   | "cove"
   | "profileBar"
+  | "corrugatedSheet"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -68,6 +69,7 @@ export type ShapeKind =
   | "cagedLadder"
   | "entryStairs"
   | "houseRoof"
+  | "marbleTrack"
   | "gratingPlatform"
   | "brick"
   | "braille"
@@ -477,6 +479,12 @@ export type ShapeCustomization = {
   profileBarBore?: number;
   /** Profile bar as a hole: how much its section grows on every side, in mm. */
   profileBarClearance?: number;
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
+  /** Corrugated sheet: how thick the sheet itself is, in mm. */
+  corrugatedThickness?: number;
+  /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
+  corrugatedPitch?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -540,6 +548,19 @@ export type ShapeCustomization = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Marble track (lib/marbleTrack.ts, Discussions #2919 and #2895): straight or curved, a round groove or a flat floor, the marble's size, its play and the walls in mm, the length or the radius, the angle in degrees and the turn, the slope in percent, solid down to the plate or not, and the pins' holes in both ends (0: none). */
+  marbleTrackType?: "straight" | "curve";
+  marbleTrackFloor?: "round" | "flat";
+  marbleTrackMarble?: number;
+  marbleTrackPlay?: number;
+  marbleTrackWall?: number;
+  marbleTrackLength?: number;
+  marbleTrackRadius?: number;
+  marbleTrackAngle?: number;
+  marbleTrackTurn?: "left" | "right";
+  marbleTrackSlope?: number;
+  marbleTrackSolid?: boolean;
+  marbleTrackPinHole?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2025,6 +2046,8 @@ export type WorkplaneShape = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Pulley: the shoulder of its bearing seat clears the bearing's inner ring (lib/pulleyGeometry); missing on one saved before, which keeps its narrow hole. */
+  pulleyV2?: true;
   /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
   bearingBore?: number;
   /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
@@ -2035,6 +2058,8 @@ export type WorkplaneShape = {
   bearingClearance?: number;
   /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
   bearingRidgeDepth?: number;
+  /** Bearing: rings with as many sides as its size and play need (lib/bearingGeometry); missing on one saved before, which keeps its 64. */
+  bearingV2?: true;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -2082,6 +2107,8 @@ export type WorkplaneShape = {
   threadDepth?: number;
   threadFlankAngle?: number;
   threadQuality?: number;
+  /** Thread: true while its quality follows the diameter, false once one was chosen (lib/threadGeometry); missing on one saved before, which keeps its number. */
+  threadQualityAuto?: boolean;
   threadHeadHeight?: number;
   threadChamfer?: number;
   /** The chamfer at the bottom end; without it the bottom end has the same chamfer as the top. */
@@ -2153,6 +2180,12 @@ export type WorkplaneShape = {
   profileBarBore?: number;
   /** Profile bar as a hole: how much its section grows on every side, in mm. */
   profileBarClearance?: number;
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
+  /** Corrugated sheet: how thick the sheet itself is, in mm. */
+  corrugatedThickness?: number;
+  /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
+  corrugatedPitch?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -2216,6 +2249,19 @@ export type WorkplaneShape = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Marble track (lib/marbleTrack.ts, Discussions #2919 and #2895): straight or curved, a round groove or a flat floor, the marble's size, its play and the walls in mm, the length or the radius, the angle in degrees and the turn, the slope in percent, solid down to the plate or not, and the pins' holes in both ends (0: none). */
+  marbleTrackType?: "straight" | "curve";
+  marbleTrackFloor?: "round" | "flat";
+  marbleTrackMarble?: number;
+  marbleTrackPlay?: number;
+  marbleTrackWall?: number;
+  marbleTrackLength?: number;
+  marbleTrackRadius?: number;
+  marbleTrackAngle?: number;
+  marbleTrackTurn?: "left" | "right";
+  marbleTrackSlope?: number;
+  marbleTrackSolid?: boolean;
+  marbleTrackPinHole?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;

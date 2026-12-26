@@ -16,13 +16,13 @@ contents: questions
 
 ### 디자인이 사라졌습니다. 어떻게 된 건가요?
 
-디자인은 한 컴퓨터의 한 브라우저 안에 보관됩니다. 해당 페이지의 브라우저 데이터가 삭제되면 디자인도 함께 사라지며, 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. Chrome이 닫을 때 사이트 데이터를 삭제하도록 설정되어 있으면, 설치한 앱을 포함해 모든 창을 닫을 때마다 그렇게 됩니다. `chrome://settings/content/siteData`에서 끌 수 있습니다. 이때 테마와 다른 설정도 기본값으로 돌아갑니다. Mac, iPhone, iPad의 Safari는 layerling을 앱으로 설치하지 않은 상태에서 7일 동안 방문하지 않으면 페이지 데이터를 삭제합니다. 백업 파일이 있다면 시작 페이지의 {{ui:dashboard.restoreBackup}} 버튼으로 폴더 및 사진과 함께 디자인을 복원할 수 있습니다. 디자인 카드는 남아 있는데 내용이 사라졌다면, layerling은 그 위에 아무것도 저장되지 않도록 빈 상태로 열지 않습니다. {{ui:dashboard.restoreBackup}} 또는 {{ui:backups.title}}로 되돌리세요. 내용을 잃은 디자인이 있으면 {{ui:dashboard.backupAll}}가 백업 전에 그 디자인들을 알려 주고, 백업 폴더는 그대로 두어 그것들이 아직 들어 있는 이전 백업을 덮어쓰지 않습니다.
+디자인은 한 컴퓨터의 한 브라우저 안에 보관됩니다. 해당 페이지의 브라우저 데이터가 삭제되면 디자인도 함께 사라지며, 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. Chrome이 닫을 때 사이트 데이터를 삭제하도록 설정되어 있으면, 설치한 앱을 포함해 모든 창을 닫을 때마다 그렇게 됩니다. `chrome://settings/content/siteData`에서 끌 수 있습니다. 이때 테마와 다른 설정도 기본값으로 돌아갑니다. Mac, iPhone, iPad의 Safari는 layerling을 앱으로 설치하지 않은 상태에서 7일 동안 방문하지 않으면 페이지 데이터를 삭제합니다. 백업 파일이 있다면 개요 화면의 {{ui:dashboard.restoreBackup}} 버튼으로 폴더 및 사진과 함께 디자인을 복원할 수 있습니다. 디자인 카드는 남아 있는데 내용이 사라졌다면, layerling은 그 위에 아무것도 저장되지 않도록 빈 상태로 열지 않습니다. {{ui:dashboard.restoreBackup}} 또는 {{ui:backups.title}}로 되돌리세요. 내용을 잃은 디자인이 있으면 {{ui:dashboard.backupAll}}가 백업 전에 그 디자인들을 알려 주고, 백업 폴더는 그대로 두어 그것들이 아직 들어 있는 이전 백업을 덮어쓰지 않습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
 ### 모든 디자인을 한꺼번에 백업하거나 폴더에 자동 저장하려면 어떻게 하나요?
 
-시작 페이지의 {{ui:dashboard.backupAll}} 버튼은 모든 디자인을 하나의 ZIP 파일로 묶어 줍니다. 이 외에도 layerling은 각 디자인의 이전 버전을 자체적으로 보관하며, Chrome과 Edge에서는 사용자가 선택한 폴더에 각 버전을 .lyl 파일로 저장할 수도 있습니다. 브라우저에 보관되는 버전은 브라우저 데이터가 삭제될 때 함께 사라지므로 ZIP 백업이나 백업 폴더를 대신할 수는 없습니다.
+개요 화면의 {{ui:dashboard.backupAll}} 버튼은 모든 디자인을 하나의 ZIP 파일로 묶어 줍니다. 이 외에도 layerling은 각 디자인의 이전 버전을 자체적으로 보관하며, Chrome과 Edge에서는 사용자가 선택한 폴더에 각 버전을 .lyl 파일로 저장할 수도 있습니다. 브라우저에 보관되는 버전은 브라우저 데이터가 삭제될 때 함께 사라지므로 ZIP 백업이나 백업 폴더를 대신할 수는 없습니다.
 
 자세히 보기: [이전 버전](chapter:files-and-saving#earlier-versions)
 
@@ -40,13 +40,13 @@ layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창�
 
 ### 어떤 백업 ZIP 파일을 보관해야 하나요?
 
-{{ui:dashboard.backupAll}} 버튼으로 만든 각 ZIP 파일에는 해당 시점의 이 브라우저에 있던 모든 디자인과 폴더, 내 도형이 들어 있으므로 가장 최신 ZIP 파일 하나만 있어도 모든 것을 복원할 수 있습니다. 오래된 ZIP 파일은 그 이후에 삭제한 디자인이 필요하거나 디자인의 과거 상태가 필요할 때만 있으면 됩니다. 최근 몇 개의 파일과 한 달에 하나 정도만 보관해도 충분합니다.
+{{ui:dashboard.backupAll}} 버튼으로 만든 각 ZIP 파일에는 해당 시점의 이 브라우저에 있던 모든 디자인과 폴더, 사용자 지정 도형이 들어 있으므로 가장 최신 ZIP 파일 하나만 있어도 모든 것을 복원할 수 있습니다. 오래된 ZIP 파일은 그 이후에 삭제한 디자인이 필요하거나 디자인의 과거 상태가 필요할 때만 있으면 됩니다. 최근 몇 개의 파일과 한 달에 하나 정도만 보관해도 충분합니다.
 
 자세히 보기: [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### 다른 컴퓨터나 브라우저로 디자인을 옮기려면 어떻게 하나요?
 
-내보내기 창에서 디자인을 .lyl 파일로 저장한 뒤 다른 컴퓨터의 시작 페이지에서 해당 파일을 여세요. 모든 디자인을 한 번에 옮기려면 원래 컴퓨터에서 {{ui:dashboard.backupAll}} 버튼을 사용하고 다른 컴퓨터에서 {{ui:dashboard.restoreBackup}} 버튼을 사용하세요. 이미 있는 디자인은 중복 추가되지 않습니다. 백업 파일에 이미 있는 디자인의 더 새로운 버전이 포함된 경우에는 {{ui:backupDiffers.replace}} 또는 {{ui:backupDiffers.copy}} 중 하나를 선택하라는 메시지가 나타납니다. 이렇게 한쪽에서 {{ui:dashboard.backupAll}} 버튼으로 백업하고 다른 쪽에서 {{ui:dashboard.restoreBackup}} 버튼으로 복원하면 두 컴퓨터를 같은 상태로 유지할 수 있습니다.
+내보내기 창에서 디자인을 .lyl 파일로 저장한 뒤 다른 컴퓨터의 개요 화면에서 해당 파일을 여세요. 모든 디자인을 한 번에 옮기려면 원래 컴퓨터에서 {{ui:dashboard.backupAll}} 버튼을 사용하고 다른 컴퓨터에서 {{ui:dashboard.restoreBackup}} 버튼을 사용하세요. 이미 있는 디자인은 중복 추가되지 않습니다. 백업 파일에 이미 있는 디자인의 더 새로운 버전이 포함된 경우에는 {{ui:backupDiffers.replace}} 또는 {{ui:backupDiffers.copy}} 중 하나를 선택하라는 메시지가 나타납니다. 이렇게 한쪽에서 {{ui:dashboard.backupAll}} 버튼으로 백업하고 다른 쪽에서 {{ui:dashboard.restoreBackup}} 버튼으로 복원하면 두 컴퓨터를 같은 상태로 유지할 수 있습니다.
 
 자세히 보기: [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -66,7 +66,7 @@ layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창�
 
 여러 디자인에 넣을 부품은 {{ui:myShapes.title}}에 저장하세요. 부품을 선택하고 도형 라이브러리를 연 다음 {{ui:myShapes.saveSelection}}을(를) 클릭합니다. 이후에는 어느 디자인에서든 클릭하거나 끌어서 넣을 수 있습니다. 선택한 부품을 별도의 디자인으로 만들어 새 작업의 출발점으로 삼으려면 {{ui:newFromSelection.command}}을(를) 사용하세요. 열려 있는 디자인은 그대로입니다.
 
-자세히 보기: [내 도형](chapter:shapes#custom-shapes), [선택 항목으로 새 디자인](chapter:shapes#new-design-from-selection)
+자세히 보기: [사용자 지정 도형](chapter:shapes#custom-shapes), [선택 항목으로 새 디자인](chapter:shapes#new-design-from-selection)
 
 ### 이전 상태로 돌아가려면 어떻게 하나요?
 
@@ -90,7 +90,7 @@ Chrome과 Edge에서는 디자인을 처음 내보낼 때 저장 위치를 묻�
 
 ### 다운로드해서 설치하는 앱이 있나요?
 
-layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아이콘과 창이 생기고 인터넷 연결 없이도 시작됩니다. 별도로 내려받는 설치 파일은 없으며, Windows, macOS, iOS, iPadOS, Linux 등 어떤 시스템용으로도 앞으로 만들지 않습니다. 브라우저 버전이 이미 거의 모든 플랫폼에서 실행되고, 시스템별 버전을 업데이트할 때마다 새로 만들려면 비용이 들며, Apple 기기용 앱은 Apple 기기에서만 만들 수 있기 때문입니다. 그런 버전은 성능이나 보안 등 어떤 면에서도 장점이 없고, 오히려 그 반대입니다. 각각 자체 웹 서버를 함께 제공해야 하므로 불필요한 부담만 늘어납니다. 공식 버전은 layerling.com에만 있습니다. **다른 사이트에서 어떤 시스템용이든 “layerling” 설치 파일을 절대 내려받거나 실행하지 마세요.** layerling에서 제공하는 것이 아니며 악성코드가 포함되어 있을 수 있습니다. 안전을 위해 layerling은 항상 layerling.com에서만 받으세요. 직접 서버를 띄워 실행하고 싶다면 Windows용 빠른 시작과 Docker 이미지가 준비되어 있습니다.
+layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아이콘과 창이 생기고 인터넷 연결 없이도 시작됩니다. 별도로 내려받는 설치 파일은 없으며, Windows, macOS, iOS, iPadOS, Linux 등 어떤 시스템용으로도 앞으로 만들지 않습니다. 브라우저 버전이 이미 거의 모든 플랫폼에서 실행되고, 시스템별 버전을 업데이트할 때마다 새로 만들려면 비용이 들며, Apple 기기용 앱은 Apple 기기에서만 만들 수 있기 때문입니다. 그런 버전은 성능이나 보안 등 어떤 면에서도 장점이 없고, 오히려 그 반대입니다. 각각 자체 웹 서버를 함께 제공해야 하므로 불필요한 부담만 늘어납니다. 공식 버전은 layerling.com에만 있습니다. **다른 사이트에서 어떤 시스템용이든 “layerling” 설치 파일을 절대 내려받거나 실행하지 마세요.** layerling에서 제공하는 것이 아니며 악성코드가 포함되어 있을 수 있습니다. 안전을 위해 layerling은 항상 layerling.com에서만 받으세요. 직접 서버를 띄워 실행하고 싶다면 Windows용 및 Mac용 빠른 시작과 Docker 이미지가 준비되어 있습니다.
 
 자세히 보기: [앱으로 설치하기](chapter:offline-and-install#installing-as-an-app) 및 [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
@@ -102,7 +102,7 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 ### 업데이트는 어떻게 받나요?
 
-자동으로 진행됩니다. 열려 있는 페이지가 새 버전을 감지하면 변경 사항을 담은 카드를 띄우며, {{ui:newVersion.reload}} 버튼을 누르면 열려 있는 디자인을 먼저 저장한 뒤 새 버전을 불러옵니다. 시작 페이지에도 새 버전 알림이 표시됩니다.
+자동으로 진행됩니다. 열려 있는 페이지가 새 버전을 감지하면 변경 사항을 담은 카드를 띄우며, {{ui:newVersion.reload}} 버튼을 누르면 열려 있는 디자인을 먼저 저장한 뒤 새 버전을 불러옵니다. 개요 화면에도 새 버전 알림이 표시됩니다.
 
 자세히 보기: [업데이트](chapter:offline-and-install#updates)
 
@@ -220,7 +220,7 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 
 ### 저장 공간이 거의 비어 있는데도 디자인이 저장되지 않습니다. 어떻게 해야 하나요?
 
-layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 높습니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
+layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 높습니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 개요 화면의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -244,7 +244,7 @@ layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 �
 
 ### 디자인이 아주 느리게 열리거나 아예 열리지 않습니다. 어떻게 해야 하나요?
 
-대부분 실행 취소 단계가 너무 많이 쌓여 작업 내역이 거대해졌기 때문입니다. 시작 페이지의 디자인 메뉴에서 {{ui:dashboard.openWithoutHistory}} 항목을 선택하면 현재 상태만 불러옵니다. 이 작업은 이전 단계를 완전히 삭제하므로, 기록을 남기고 싶다면 먼저 디자인을 백업하세요. 백업에서 꺼낸 이전 버전은 새 디자인으로 열립니다.
+대부분 실행 취소 단계가 너무 많이 쌓여 작업 내역이 거대해졌기 때문입니다. 개요 화면의 디자인 메뉴에서 {{ui:dashboard.openWithoutHistory}} 항목을 선택하면 현재 상태만 불러옵니다. 이 작업은 이전 단계를 완전히 삭제하므로, 기록을 남기고 싶다면 먼저 디자인을 백업하세요. 백업에서 꺼낸 이전 버전은 새 디자인으로 열립니다.
 
 자세히 보기: [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -262,7 +262,7 @@ layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 �
 
 ### layerling의 일부를 불러올 수 없다는 메시지가 뜹니다. 어떻게 해야 하나요?
 
-프로그램 파일이 도착하지 않았거나 컴퓨터에 있는 사본이 손상된 것입니다. 저장된 디자인에는 영향이 없습니다. 인터넷에 연결된 상태에서 시작 페이지로 돌아가 디자인을 다시 여세요. 그러면 layerling이 손상된 파일을 서버에서 스스로 다시 가져옵니다. 메시지가 계속 나타나면 layerling을 완전히 닫고 몇 분 뒤에 다시 시작하세요. 이 때문에 브라우저 데이터를 지우지는 마세요. 디자인도 함께 삭제됩니다.
+프로그램 파일이 도착하지 않았거나 컴퓨터에 있는 사본이 손상된 것입니다. 저장된 디자인에는 영향이 없습니다. 인터넷에 연결된 상태에서 개요 화면으로 돌아가 디자인을 다시 여세요. 그러면 layerling이 손상된 파일을 서버에서 스스로 다시 가져옵니다. 메시지가 계속 나타나면 layerling을 완전히 닫고 몇 분 뒤에 다시 시작하세요. 이 때문에 브라우저 데이터를 지우지는 마세요. 디자인도 함께 삭제됩니다.
 
 자세히 보기: [업데이트](chapter:offline-and-install#updates)
 
@@ -314,7 +314,7 @@ SVG는 높이 4 mm의 스케치 바디로 불러와지며 스케치 모드에서
 
 ### 상자나 판의 모서리를 둥글게 만들려면 어떻게 하나요?
 
-새 부품을 만들 때는 {{ui:shape.box}} 도형 대신 {{ui:library.section.basic}} 섹션에서 {{ui:shape.roundedBox}} 도형을 선택하세요. 속성의 {{ui:prop.cornerFillet}} 항목이나 모델 위의 조절점이 세로 모서리 4개의 반지름을 정하며, 크기를 바꿔도 둥근 모양이 유지됩니다. {{ui:prop.topBottomFillet}} 속성은 위아래 모서리도 함께 둥글게 만듭니다. 평평한 판을 만들려면 이 값을 0으로 두세요. 이미 있는 바디에 적용하려면 바디를 선택한 뒤 {{ui:editor.tool.fillet}} 도구를 클릭하고 {{ui:edge.verticalEdges}} 버튼을 누른 다음, 크기를 설정하고 {{ui:edge.apply}} 버튼을 클릭하세요.
+새 부품을 만들 때는 {{ui:library.section.basic}} 섹션에서 {{ui:shape.roundedBox}} 도형을 선택하거나, 둥글게 만드는 즉시 둥근 상자로 바뀌는 {{ui:shape.box}} 도형을 선택하세요. 속성의 {{ui:prop.cornerFillet}} 항목이나 모델 위의 조절점이 세로 모서리 4개의 반지름을 정하며, 크기를 바꿔도 둥근 모양이 유지됩니다. {{ui:prop.topBottomFillet}} 속성은 위아래 모서리도 함께 둥글게 만듭니다. 평평한 판을 만들려면 이 값을 0으로 두세요. 이미 있는 바디에 적용하려면 바디를 선택한 뒤 {{ui:editor.tool.fillet}} 도구를 클릭하고 {{ui:edge.verticalEdges}} 버튼을 누른 다음, 크기를 설정하고 {{ui:edge.apply}} 버튼을 클릭하세요.
 
 자세히 보기: [모서리 모따기와 모깎기](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -446,7 +446,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 분할 시 어느 쪽 절반에 핀을 둘지 어떻게 선택하나요?
 
-{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}에서는 핀, 턱, 혀가 항상 절단 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.title}} 창에서 {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 180° 뒤집혀 두 절반의 역할이 바뀝니다. 도브테일은 마이너스 쪽 절반에 플러스 쪽보다 홈을 더 많이 낼 수 있는 절단에서는 스스로 역할을 바꿉니다. 절단면 한쪽만 두껍게 만든 부품이 그런 경우이며, 이렇게 해서 모든 절단이 텅을 유지합니다.
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}, {{ui:split.connectors.snaps}}에서는 핀, 턱, 혀 또는 날개가 항상 절단 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈 또는 슬롯은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.title}} 창에서 {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 180° 뒤집혀 두 절반의 역할이 바뀝니다. 도브테일은 마이너스 쪽 절반에 플러스 쪽보다 홈을 더 많이 낼 수 있는 절단에서는 스스로 역할을 바꿉니다. 절단면 한쪽만 두껍게 만든 부품이 그런 경우이며, 이렇게 해서 모든 절단이 텅을 유지합니다.
 
 자세히 보기: [분할](chapter:solids-and-holes#splitting)
 
@@ -474,6 +474,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [도형](chapter:shapes#the-shape-s-settings)
 
+### 글자나 부품을 다른 부품 위에 올려놓으려면 어떻게 하나요?
+
+선택하고 [[C]] 키를 누르거나, 마우스 오른쪽 버튼으로 클릭하고 {{ui:contextMenu.carry}} 항목을 고르세요. 그러면 Tinkercad의 Cruise처럼 마우스 포인터를 따라다니며 그 아래의 면에 놓입니다. 상자의 바닥이나 경사진 면도 됩니다. 클릭하면 내려놓아지고 [[Esc]] 키를 누르면 원래 자리에 남습니다. {{ui:editor.tool.layFlat}} 도구는 다른 기능입니다. 클릭한 면이 작업 평면에 닿도록 부품을 돌립니다.
+
+자세히 보기: [면을 바닥에 놓기](chapter:select-and-arrange#laying-flat-on-a-face)
+
 ### 글자를 다른 부품에 면이 맞게 끼워 넣으려면 어떻게 하나요?
 
 글자를 끼워 넣고 싶은 깊이만큼 부품 안으로 들어가게, 그리고 윗면이 표면과 같은 높이가 되게 놓습니다. 글자와 부품을 선택하고 {{ui:editor.tool.cutOut}}을(를) 클릭한 뒤, {{ui:cutOut.clearance}}은(는) 0으로 두고 {{ui:cutOut.apply}}을(를) 클릭합니다. 부품에 글자 모양의 포켓이 생기고, 글자는 표면과 같은 높이로 그 안에 남습니다. 글자는 별도의 바디이므로 다른 색을 주거나 다른 필라멘트로 출력할 수 있습니다. 로고나 다른 솔리드도 같은 방법으로 됩니다.
@@ -496,7 +502,7 @@ STL 파일에는 단위가 없고 숫자만 있습니다. layerling은 밀리미
 
 ### 3MF를 슬라이서에서 열면 한 플레이트에 모두 올라갑니다. 부품마다 플레이트를 따로 만들려면?
 
-layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu Studio와 OrcaSlicer는 3MF의 플레이트를 프로젝트 설정과 함께만 읽는데, 그 설정이 내 프린터·필라멘트·프로세스 프로필을 바꿔 버리므로 내보내기에서는 뺍니다. 파일을 연 뒤 슬라이서에서 **Arrange**(A)를 누르세요. 베드 대부분을 차지하는 부품은 플레이트마다 하나씩 놓입니다. 또는 내보내기의 {{ui:export.plates}}에서 {{ui:export.platesEach}}을(를) 고르면 플레이트마다 3MF 하나씩 든 ZIP을 받습니다.
+layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu Studio와 OrcaSlicer는 3MF의 플레이트를 프로젝트 설정과 함께만 읽는데, 그 설정이 내 프린터·필라멘트·프로세스 프로필을 바꿔 버리므로 내보내기에서는 뺍니다. 파일을 연 뒤 슬라이서에서 **Arrange**(A)를 누르세요. 베드 대부분을 차지하는 부품은 플레이트마다 하나씩 놓입니다. 또는 내보내기의 {{ui:export.plates}}에서 {{ui:export.platesEach}}을(를) 고르면 플레이트마다 3MF 하나씩 든 ZIP을 받으며, {{ui:export.saveToShared}}을(를) 사용하면 서버 폴더에 개별 파일로 저장됩니다.
 
 자세히 보기: [내보내기](chapter:files-and-saving#exporting)
 
@@ -521,6 +527,12 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 프린터에 따라 보통 0.2~0.4 mm 정도입니다. 맞춤 테스트를 출력해 측정할 수 있습니다. 구멍 7개가 뚫린 작은 판을 출력한 뒤 핀이 여전히 돌아가는 가장 빡빡한 구멍을 찾아 그 값을 내 프린터의 유격 값으로 입력하세요. 이후 새로 만드는 뚜껑, 도브테일, 나사산은 이 값을 기준으로 시작합니다.
 
 자세히 보기: [프린터 유격 측정: 맞춤 테스트](chapter:printing#your-printer-s-play-the-fit-test)
+
+### 블록이 너무 빡빡하거나 너무 헐겁습니다. 알맞은 맞춤은 어떻게 찾나요?
+
+블록을 선택하고 설정에서 {{ui:workspace.fitTestMake}} 버튼을 클릭하세요. 맞춤이 서로 다른 작은 블록 여섯 개가 플레이트에 놓이며, 각 블록 앞면에 값이 적혀 있습니다. 출력해서 가지고 있는 블록에 끼워 보세요. 가장 잘 고정되는 블록의 값을 블록 하나의 {{ui:brick.play}} 항목에 입력하고 {{ui:brick.playForAll}} 버튼을 클릭하면 디자인의 모든 블록에 이 맞춤이 적용되고 새 블록도 이 값으로 시작합니다. 잠긴 블록과 그룹 안의 블록은 원래 값을 유지합니다.
+
+자세히 보기: [블록](chapter:shapes#building-bricks)
 
 ### 볼트가 출력한 너트에는 맞는데 탭 구멍에는 안 맞습니다. 왜 그런가요?
 
@@ -575,7 +587,7 @@ layerling은 계정 없이 사용할 수 있는 AGPL-3.0 라이선스 기반의 
 
 바닥글의 {{ui:editor.bugReport}} 버튼을 누르면 현재 디자인과 버전 및 브라우저에 대한 짧은 텍스트가 담긴 ZIP 파일이 저장되며, 개인 정보는 포함되지 않습니다. 이 파일을 포럼이나 GitHub의 Discussions에 첨부해 올려 주세요. 질문과 요청 모두 언제든 환영합니다.
 
-자세히 보기: [버그 신고하기](chapter:files-and-saving#reporting-a-bug) 및 [도움말 및 피드백](chapter:offline-and-install#help-and-feedback)
+자세히 보기: [버그 리포트](chapter:files-and-saving#reporting-a-bug) 및 [도움말 및 피드백](chapter:offline-and-install#help-and-feedback)
 
 ### layerling 로고는 어디에서 내려받나요?
 

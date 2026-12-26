@@ -316,7 +316,11 @@ Na isti list narišeš dve stvari:
 
 - **Pot** kot {{ui:sketch.construction}}: vklopi jo in riši črte ali krivulje, eno samo verigo, odprto ali sklenjeno (sklenjena veriga da obroč). Pot leži ravno v ravnini skice.
 
+![Skica za vleko vzdolž poti: prerez kot sklenjen obris, pot kot črtkana konstrukcijska črta.](shot:sweep-sketch)
+
 Prerez nariši ob tisti konec poti, kjer naj se začne; pot se začne na koncu, ki mu je najbližje. Nato klikni {{ui:sketch.finishSweep}}. Vogal iz ravnih kosov postane zareza na gerung, krivulja ostane gladka, prerez pa ostane pokonci po vsej poti. Telo je natančno kot potegnjeno: zaobljenje, posnetje roba in izvoz STEP delujejo. Če manjka sklenjen obris ali pot, ali je več ločenih poti, layerling to pove. Z {{ui:inspector.editSketch}} se vrneš v skico in spremeniš prerez ali pot. Pot lahko uvoziš tudi neposredno iz datoteke SVG z {{ui:sketch.importSvgConstruction}} (odprte črte so dovoljene), prerez pa z {{ui:sketch.importSvg}}, oboje v velikosti iz datoteke.
+
+![Končano telo: votli profil sledi poti, v vsakem vogalu z zajeralnim spojem.](shot:sweep-body)
 
 **Prerez, ki spreminja velikost: {{ui:sketch.sweepEndSize}}.** Polje zgoraj, ob meniju za rob na poti, pove, kako velik je prerez na koncu poti, v odstotkih začetne velikosti. 30 se proti koncu stanjša, za rog, kavelj ali vejo; 150 se razširi, za lijak ali šobo; 100 ohrani velikost. Prerez se spreminja enakomerno vzdolž poti in okoli svoje sredine, zato okrogla cev ostane na sredini svoje poti; če je na poti njegov levi ali desni rob, ta rob ostane tam. Stena votlega prereza se spremeni v enakem razmerju. Pot mora biti odprta in je sestavljena bodisi samo iz ravnih črt, katerih vogali postanejo zareze na gerung, bodisi iz črt in krivulj, ki se stikajo brez ostrega vogala. Vzdolž loka velikost natančno sledi dolžini; vzdolž katere koli druge krivulje lahko vmes nekoliko prehiteva ali zaostaja, na koncu pa je spet prava.
 
@@ -329,7 +333,7 @@ Gumb konturo vklopi že ob odpiranju okna, zato je kljukica že postavljena; ods
 - **Odprta črta** postane trak, sredinsko na črti. Pod {{ui:sketch.strokeCap}} izbereš, kako izgledata njena konca: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (podaljšan za pol širine) ali {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} velja za oboje: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} ali {{ui:sketch.strokeJoin.bevel}}.
 
-Skica obdrži narisano črto. Ko jo spet odpreš, črto in konturo spreminjaš naprej, brez kljukice pa se spet zgradi ploskev. Krivulje se pri tem razstavijo na kratke ravne kose.
+Skica obdrži narisano črto. Ko jo spet odpreš, črto in konturo spreminjaš naprej, brez kljukice pa se spet zgradi ploskev. Na zaprtem obrisu krivulje običajno ostanejo prave krivulje; na odprti črti, pri posnetih vogalih ali pri vrtenju se razstavijo na kratke ravne kose.
 
 Pri vrtenju je poteza tanka stena: steno vaze ali skodelice nariši kot **eno odprto črto** levo od osi, obkljukaj {{ui:sketch.stroke}} in nastavi debelino, vrtenje pa zavrti ta trak. Kar sega čez os, se pri njej odreže.
 
@@ -343,7 +347,7 @@ Zaokrožitve in posnetja na robovih se pri ponovni gradnji izgubijo. {{ui:inspec
 
 ## Poševne stene, za štampiljke
 
-Izvlečena skica ima navpične stene. Štampiljka, matrica za vtiskovanje ali prebijalo pa zahteva poševne, zunaj in znotraj, z enako debelino stene po vsej višini. Layerling za izvlek nima kota nagiba, pri preprostih obrisih pa pridemo do cilja z {{ui:inspector.taper}}. En način, ki deluje:
+Izvlečena skica ima navpične stene. Štampiljka, matrica za vtiskovanje ali prebijalo pa zahteva poševne, zunaj in znotraj, z enako debelino stene po vsej višini. layerling za izvlek nima kota nagiba, pri preprostih obrisih pa pridemo do cilja z {{ui:inspector.taper}}. En način, ki deluje:
 
 1. Nariši obris z luknjo, ki jo potrebuje, in iz njega naredi telo. Telo podvoji ([[Ctrl]]+[[D]]).
 2. Pri prvem telesu vklopi {{ui:prop.sketchSilhouette}}, da je luknja zapolnjena, in z {{ui:inspector.taper}} mu daj širše dno kot vrh.
@@ -382,7 +386,7 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 | Tipka | Učinek |
 | --- | --- |
 | [[Esc]] | odloži orodje za opombe; sicer odloži orodje (nazaj na {{ui:sketch.select}}), nato prekliči izbor |
-| [[Delete]] | izbriši izbrani element |
+| [[Del]] | izbriši izbrani element |
 | [[Ctrl]]+[[C]] | kopiraj izbor |
 | [[Ctrl]]+[[X]] | izreži izbor |
 | [[Ctrl]]+[[V]] | prilepi |

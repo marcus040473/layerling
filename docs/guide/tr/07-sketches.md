@@ -1,6 +1,6 @@
 ---
 title: "Çizimler: Dış hattan gövdeye"
-summary: Düz bir dış hat çizin, köşelerini yuvarlayın veya pah kırın ve çekerek ya da döndürerek bir gövdeye dönüştürün.
+summary: Düz bir dış hat çizin, köşelerini yuvarlatın veya pah kırın ve çekerek ya da döndürerek bir gövdeye dönüştürün.
 ---
 
 Her şey temel şekillerden bir araya getirilemez. Braket, diş profili veya vazo gibi kendine özgü bir konturu olan parçalar için önce **dış hattı** çizer, ardından bundan bir gövde oluşturursunuz. Çizim modu bunun içindir.
@@ -67,7 +67,7 @@ Bir zincirin ortasında {{ui:sketch.line}}, {{ui:sketch.bezier}} veya {{ui:sketc
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
-Kalem, parmak veya fare ile kağıt üzerinde olduğu gibi çizin.
+Kalem, parmak veya fare ile kâğıt üzerinde olduğu gibi çizin.
 => Kaldırdığınızda çizgi sıradan noktalara dönüşür: keskin döndüğü yerlerde köşe, aralarında yumuşak noktalar oluşur ve yalnızca şeklin gerektirdiği kadar nokta konur; böylece her biri sonradan sürüklenebilir.
 İnce ayrıntılar için yakınlaştırın: ne kadar yakından bakarsanız çizgi elinizi o kadar yakından takip eder.
 => Başladığı yerde biten bir çizgi, gövdeye dönüşebilecek kapalı bir dış hat oluşturur; açık kalan bir çizgi ise {{ui:sketch.stroke}} için veya boyunca süpürme yapılacak bir yol olarak çizgi halinde kalır.
@@ -316,7 +316,11 @@ Aynı çalışma sayfasında iki şey çizersiniz:
 
 - Bir {{ui:sketch.construction}} olarak **yol**: Bunu açın ve açık veya kapalı tek bir zincir halinde çizgiler veya eğriler çizin (kapalı bir zincir halka oluşturur). Yol, eskiz düzleminde düz olarak uzanır.
 
+![Süpürme için eskiz: kesit kapalı bir dış hat, yol ise kesikli bir yardımcı çizgi.](shot:sweep-sketch)
+
 Kesiti, yolun başlamasını istediğiniz ucunun yakınına çizin; yol kendisine en yakın uçtan başlar. Ardından {{ui:sketch.finishSweep}} düğmesine tıklayın. Düz parçalardan oluşan bir köşe gönye birleşime dönüşür, bir eğri pürüzsüz kalır ve kesit yol boyunca dik durur. Gövde, tıpkı ekstrüde edilmiş bir gövde gibi kesindir: Yuvarlatma, pah ve STEP dışa aktarımı üzerinde çalışır. Kapalı bir dış hat veya yol eksikse ya da birden fazla ayrı yol varsa layerling bunu bildirir. {{ui:inspector.editSketch}} ile eskize geri dönüp kesiti veya yolu değiştirebilirsiniz. Yolu doğrudan bir SVG dosyasından {{ui:sketch.importSvgConstruction}} ile (açık çizgilere izin verilir), kesiti de {{ui:sketch.importSvg}} ile dosyadaki boyutlarıyla içe aktarabilirsiniz.
+
+![Bitmiş gövde: içi boş profil yolu izler ve her köşede gönyeli birleşir.](shot:sweep-body)
 
 **Boyutu değişen kesit: {{ui:sketch.sweepEndSize}}.** Üst kısımda, yol üzerindeki kenar menüsünün yanında bulunan alan, kesitin yolun sonunda başlangıç boyutunun yüzde kaçı olacağını belirtir. 30 değeri bir boynuz, kanca veya dal için incelerek daralır; 150 bir huni veya nozül için genişler; 100 ise boyutunu korur. Kesit, yol boyunca ve merkezine göre eşit biçimde değişir; böylece yuvarlak bir boru yolu üzerinde ortalanmış kalır; sol veya sağ kenarı yol üzerindeyse o kenar yerinde kalır. İçi boş bir kesitin duvar kalınlığı da aynı oranda değişir. Yol açık olmalıdır ve ya yalnızca köşeleri gönye birleşim olan düz çizgilerden ya da keskin köşe olmadan birleşen çizgi ve eğrilerden oluşmalıdır. Bir yay boyunca boyut tam olarak uzunluğa göre değişir; başka herhangi bir eğri boyunca arada biraz önde veya geride kalabilir, ancak sonda tekrar doğru değere ulaşır.
 
@@ -329,7 +333,7 @@ Düğme, pencereyi açarken konturu da etkinleştirir, bu yüzden işaret zaten 
 - **Açık bir çizgi**, çizgi üzerinde ortalanmış bir şeride dönüşür. {{ui:sketch.strokeCap}} uçların nasıl görüneceğini ayarlar: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (genişliğin yarısı kadar daha uzun) veya {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} her ikisi için de geçerlidir: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} veya {{ui:sketch.strokeJoin.bevel}}.
 
-Eskiz, çizilen çizgiyi korur. Tekrar açtığınızda çizgiyi ve konturu değiştirmeye devam edebilirsiniz; kutunun işaretini kaldırdığınızda yeniden alan oluşturulur. Bunun için eğriler kısa düz parçalara bölünür.
+Eskiz, çizilen çizgiyi korur. Tekrar açtığınızda çizgiyi ve konturu değiştirmeye devam edebilirsiniz; kutunun işaretini kaldırdığınızda yeniden alan oluşturulur. Kapalı bir dış hatta eğriler normalde gerçek eğri olarak kalır; açık bir çizgide, pahlı köşelerde veya döndürmede kısa düz parçalara bölünür.
 
 Döndürmede kontur ince bir duvar oluşturur: Bir vazonun veya kupanın duvarını eksenin soluna **tek bir açık çizgi** olarak çizin, {{ui:sketch.stroke}} seçeneğini işaretleyip genişliği ayarlayın; döndürme işlemi o şeridi döndürür. Eksenin diğer tarafına taşan kısım eksenden kesilir.
 
