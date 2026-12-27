@@ -6,9 +6,21 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Building bricks: a little figure (Discussion #3085, djr0728; PR #3101 by @marcus040473):** **Figure** under Building bricks is a small person of a design of its own, in one piece and without moving parts. It stands on two studs, and only its height is set, from 7 plates (a child) to 15 plates. It is shaped to print standing without supports.
+
+- **Building bricks: a free size (Discussion #3095, dlguess; PR #3103 by @marcus040473):** A brick pulled larger gets more studs, so that it fits other bricks. With **Size** set to **Free (the studs grow with it)** it keeps its studs and grows as a whole, for a giant brick as a pencil holder for one. Drag it, type a size or set the distance from stud to stud (4 to 160 mm). It then fits only bricks of the same size. In the AI bridge: `brickScale: "free"` and `brickPitch`.
+
+- **Building bricks: a fit of its own for the underside (Discussion #1865; PR #3102 by @marcus040473):** Studs and underside can want different fits on the same printer. **Own fit underneath** in a brick's settings opens a second value for the tubes and pins that grip the studs below; while it is off, nothing changes. **Use this fit for all bricks** hands on both. The fit test now has twelve bricks, six two studs wide and six one stud wide. In the AI bridge: `brickPlayUnder`.
+
+- **Tool insert: a label at every pocket (Discussion #3084, trikesalot; PR #3100 by @marcus040473):** The Tool insert window has a text field for every pocket, numbered as in the picture. The text is engraved in front of the pocket, or turned at its right for a long tool, and can be dragged in the picture; it turns red where it runs into something. Letter height and engraving depth are the same for all labels, and the insert grows to take them. In the AI bridge: `labels`, `labelSize` and `labelDepth`.
+
+- **Draw the vase: settings like the editor's (Discussion #3091, tomzehner1; PR #3099 by @marcus040473):** The settings beside the drawing are now the editor's own rows, with a slider under each number, in groups that fold. A point's radius, height and angle have sliders too. The body form is drawn left of the axis, as in a sketch you revolve; vases drawn before stay as they are.
+
+- **A handle or a hole of your own stays when the lid is made again (found while fixing Discussion #3087):** A box made with **Hollow** that had a lid lost whatever else was in its group - a handle, a foot, a hole for a cable - as soon as the group was resized, the box was hollowed anew or its lid was changed, even with a plain lid. Now it stays in the group. After a resize it keeps its size and its distance to the wall, floor or rim it stands at; what reaches from wall to wall still does. The group keeps its color and its **Multicolor** setting.
+
 - **Arabic (PR #3094, @sevagjb):** The release-note cards of 1.209.0 to 1.215.0 in Arabic, with 66 corrected interface lines, the guide sentences that were missing and the QR code picture taken again.
 
-- **The lid follows every box it was made for (Discussion #3087, dave57000):** A box with a hinged lid and a latch was made higher, but the latch's pin and the hinge stayed too low, and the lid no longer closed. Only boxes hollowed with **Hollow** had their lid made again after a resize. Now a box made of a cube and a hole and a Gridfinity bin do too, wherever the lid put parts on the box: hinge, latches, magnets, a gasket's groove and so on. A cube with a hole still stretches as a whole, floor and walls with it, and a Gridfinity bin takes whole units, as before. The same goes for a box you change in its opened group: when you close the group, the lid and its parts are made again for it, in the same step. If only its color or name changed, if you moved a hinge or latch by hand, or if something of your own is in the group, nothing is made again.
+- **The lid follows every box it was made for (Discussion #3087, dave57000):** A box with a hinged lid and a latch was made higher, but the latch's pin and the hinge stayed too low, and the lid no longer closed. Only boxes hollowed with **Hollow** had their lid made again after a resize. Now a box made of a cube and a hole and a Gridfinity bin do too, wherever the lid put parts on the box: hinge, latches, magnets, a gasket's groove and so on. A cube with a hole still stretches as a whole, floor and walls with it, and a Gridfinity bin takes whole units, as before. The same goes for a box you change in its opened group: when you close the group, the lid and its parts are made again for it, in the same step. If only its color or name changed, if you moved a hinge or latch by hand, or if something of your own is in the group of a box that was not hollowed, nothing is made again.
 
 - **Cutting large imported meshes: the message raises the limit itself (Discussion #3090, lshantz):** A hole in an imported mesh of more than 250,000 triangles stopped at a message that read as if this were a fixed limit of the browser. It is only the default of **Cut imported meshes up to** in the settings. The message now has a button that raises the limit far enough for this mesh, up to 5 million triangles, and after Group it groups again right away. It stays until you close it, puts its buttons below the text, and **Read more** leads to a new question in the FAQ. When the limit stopped another tool, the button only raises it and asks you to repeat the step.
 
@@ -137,6 +149,12 @@ code still carries it - so a lower number further down is older, not newer.
 - **Undo after a size drag back to the start:** Dragging a size handle and returning to where it began no longer leaves an empty undo step on a slope.
 
 - **CAD kernel occt-wasm 5.29.0 (from 5.28.0):** Bodies, edge numbers and STEP files stay as they were. All the licence texts its source note names now lie beside it.
+
+- **A hole in a resized group takes away only the hole:** Tubes, springs, screw holes, screw bosses, snap-fits, flower pots, gears, Wall-System parts and others keep some measures in millimetres. When a group with such a part was made larger or smaller and then grouped with a hole, that part jumped back to its old wall or wire: a tube made half as large again lost 28 %, a spring half. The group is now cut as you see it. Stretched the same in all directions, its round edges stay true circles for fillet and chamfer; stretched more one way than the other, they are facets there, and a very fine part such as a spring has too many of them for these two tools. Groups cut before stay as they are until you group them anew.
+
+- **Sketch: a picture moves along with the lines:** A picture selected together with lines or points now moves with them when you drag the selection, use the arrow keys or type its position, and Ctrl+D repeats that move. Before, it stayed behind. A locked picture stays where it is.
+
+- **Sketch: Alt and a drag copies a picture:** Alt and a drag on a picture now drags off a copy, as with lines, and Ctrl+D continues the row. Before, it moved the picture.
 
 ## 1.215.0
 
