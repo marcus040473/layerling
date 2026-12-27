@@ -3,7 +3,7 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /**
  * The kernel refuses every chamfer, whatever its size, on a round rim between a flat face and a cone where the rim is one
- * whole circle that runs round against the cone's own direction (occt-wasm 5.26.0; a fillet there works, as do half
+ * whole circle that runs round against the cone's own direction (occt-wasm 5.29.0; a fillet there works, as do half
  * circles, and rims on a cylinder). Bodies built here never have such a rim. One read from a STEP file does: there a cone
  * always widens along its axis, so one that narrows comes back turned round while its circles stay, and other programs
  * write a circle whichever way round they like.
@@ -41,7 +41,7 @@ class TableReader {
     this.at = this.tokens.indexOf(name, this.at);
     if (this.at < 0) throw new Error(`no ${name} table`);
   }
-  /** A curve in the plane (2 dimensions) or in space (3): its kind, and the numbers of a line or a circle. */
+  /** A curve in the plane (2 dimensions) or in space (3): its kind, and the numbers of a line or a circle; of one trimmed, what it is trimmed from. */
   curve = (dimensions: 2 | 3): { kind: number; values: number[] } => {
     const kind = this.number();
     // A line: a point and a direction. The conics: a centre and their axes, then one radius or two.
@@ -56,7 +56,7 @@ class TableReader {
       this.numbers(poles * (dimensions + (rational ? 1 : 0)) + knots * 2);
     } else if (kind === 8) {
       this.numbers(2);
-      this.curve(dimensions);
+      return this.curve(dimensions);
     } else if (kind === 9) {
       this.numbers(dimensions === 2 ? 1 : 4);
       this.curve(dimensions);

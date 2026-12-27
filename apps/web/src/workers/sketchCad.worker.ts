@@ -5,6 +5,7 @@ import { CAD_MODIFIER_RUNTIME_BASE } from "@/lib/cadModifierRuntime";
 import { announceKernel } from "@/lib/cadKernelGate";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { sketchCadDeflection, sketchRevolveCadDeflection } from "@/lib/sketchCadDeflection";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { buildExtrudedSketchSolid } from "@/lib/cadSketchExtrude";
@@ -21,23 +22,46 @@ import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildRequest, type SketchCadBuildResponse } from "@/lib/sketchCadTypes";
 
 let kernelPromise: Promise<OcctKernel> | null = null;
+let occtModuleFactory: OcctModuleFactory | null = null;
+let occtModuleAttempt = 0;
 
 function kernel() {
   // Without WebAssembly SIMD the kernel cannot even compile; say so instead of failing inside it (#350).
   assertCadKernelRunnable();
-  const moduleUrl = `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.js`;
+  if (kernelPromise) return kernelPromise;
+  const baseUrl = `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.js`;
+  // A failed dynamic import(url) stays poisoned in the worker's module map for that exact URL; appending ?retry=N
+  // forces a fresh fetch while the service worker still matches on url.pathname.
+  const moduleUrl = occtModuleAttempt > 0 ? `${baseUrl}?retry=${occtModuleAttempt}` : baseUrl;
+  const loadFactory = occtModuleFactory
+    ? Promise.resolve(occtModuleFactory)
+    : import(/* webpackIgnore: true */ moduleUrl).then(
+        (imported: { default: OcctModuleFactory }) => {
+          occtModuleFactory = imported.default;
+          return imported.default;
+        },
+        (error) => {
+          occtModuleAttempt += 1;
+          throw error;
+        },
+      );
   // Drop a rejected attempt so a transient failure (e.g. a network blip
   // fetching the 22 MB wasm) can be retried on the next call instead of
   // poisoning sketch-to-3D for the rest of the session - same fix as
   // brepKernel.ts's loadBrepWithOcct.
   // The page starts the clock for its requests only once this says the kernel is loaded (#1612).
-  kernelPromise ??= announceKernel(import(/* webpackIgnore: true */ moduleUrl)
-    .then((imported: { default: OcctModuleFactory }) => OcctKernel.init({
-      createModule: imported.default,
+  kernelPromise = announceKernel(loadFactory
+    .then((createModule) => OcctKernel.init({
+      createModule,
       wasm: `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.wasm`,
     }))
     .catch((error) => {
       kernelPromise = null;
+      // The script came, its occt-wasm.wasm did not (e.g. a server update in between): fetch both anew next time.
+      if (occtModuleFactory && isProgramLoadError(error)) {
+        occtModuleFactory = null;
+        occtModuleAttempt += 1;
+      }
       throw error;
     }), (message) => self.postMessage(message));
   return kernelPromise;

@@ -1,5 +1,7 @@
 import { unzipBoundedEntries } from "@/lib/boundedUnzip";
 import { t, tPlural } from "@/lib/i18n";
+import { MESSAGES_EN } from "@/lib/messages.en";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedError } from "@/lib/userErrors";
 import { importExtensionSupported } from "@/lib/importExtensions";
 import { attachProjectAsset, projectAssetFromBytes, sourceFormatForFileName } from "@/lib/projectAssets";
@@ -11,6 +13,7 @@ import { sketchProfileFromSvg, sketchProfileFromSvgPaths, svgSketchHasCrossingOu
 import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
 import { importedPictureSvg, isPictureFile, svgEmbeddedPicture } from "@/lib/pictureIcon";
 import { createLocalId } from "@/lib/localIds";
+import { loadRepairing } from "@/lib/programFileRepair";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { shapePivotFromWorld } from "@/lib/rotationPivot";
 import type { ProjectAsset, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -289,7 +292,7 @@ export async function importModelFiles(
       if (isObj || is3mf) {
         const objSource = isObj ? new TextDecoder().decode(bytes) : "";
         const colored = isObj
-          ? await (await import("@/lib/geometryWorker")).importedShapesFromObjOffThread(file.name, objSource, mtlSourcesFor(objSource, file.name, prepared.places.get(file), prepared.mtlSources), placement)
+          ? await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromObjOffThread(file.name, objSource, mtlSourcesFor(objSource, file.name, prepared.places.get(file), prepared.mtlSources), placement)
           : importedShapesFrom3mf(file.name, buffer, placement);
         if ("missingMaterialColors" in colored && colored.missingMaterialColors) result.notes.push(t("status.importObjNoMtl", { name: file.name }));
         if ("droppedVertexColors" in colored && colored.droppedVertexColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
@@ -300,7 +303,7 @@ export async function importModelFiles(
         if ("heightChanges" in colored && colored.heightChanges.size && options.askHeightColours
           && await options.askHeightColours(heightColourQuestion(file.name, colored.shapes, colored.heightChanges))) {
           if (options.cancelled?.()) return null;
-          const { splitShapeIntoHeightBandsOffThread } = await import("@/lib/geometryWorker");
+          const { splitShapeIntoHeightBandsOffThread } = await loadRepairing(() => import("@/lib/geometryWorker"));
           const shapes: WorkplaneShape[] = [];
           let uncut = 0;
           for (const [shapeIndex, part] of colored.shapes.entries()) {
@@ -308,7 +311,7 @@ export async function importModelFiles(
             const cut = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
             if (plan && !cut) uncut += 1;
             // Faces painted in the slicer go with the bands, each band taking the paint on its own faces.
-            const withRebasedPaint = cut && part.paint?.length ? (await import("@/lib/paintMesh")).withRebasedPaint : null;
+            const withRebasedPaint = cut && part.paint?.length ? (await loadRepairing(() => import("@/lib/paintMesh"))).withRebasedPaint : null;
             const bands = cut && withRebasedPaint
               ? cut.map((band) => {
                 const painted = withRebasedPaint(part, band);
@@ -339,10 +342,10 @@ export async function importModelFiles(
         shape = colored.shapes[0];
       } else if (isStep) {
         // Read off the page: several solids come in as one body each (#830), anything else as one body.
-        const step = await (await import("@/lib/geometryWorker")).importedShapesFromStepOffThread(file.name, buffer);
+        const step = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromStepOffThread(file.name, buffer);
         if (step.assembly) {
           // The file's assemblies become bundles, one inside the other, so a whole one hides or moves at once (#830).
-          const placed = step.tree ? await (await import("@/lib/stepAssemblyBundles")).bundledStepAssembly(step.shapes, step.tree) : step.shapes;
+          const placed = step.tree ? await (await loadRepairing(() => import("@/lib/stepAssemblyBundles"))).bundledStepAssembly(step.shapes, step.tree) : step.shapes;
           result.shapes.push(...placed);
           result.importedFileNames.push(file.name);
           result.notes.push(step.joinedFrom
@@ -442,7 +445,7 @@ export async function importModelFiles(
         }
       } else {
         // Read off the page (lib/geometryWorker.ts), loaded only when a file needs it.
-        shape = await (await import("@/lib/geometryWorker")).importedShapeFromStlOffThread(file.name, buffer, placement);
+        shape = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapeFromStlOffThread(file.name, buffer, placement);
       }
       // Eine eigene OBJ traegt ihr Netz selbst ("json") und braucht die Datei nicht.
       if (shape.importedMesh?.sourceFormat === "json") {
@@ -456,7 +459,7 @@ export async function importModelFiles(
     } catch (error) {
       result.failures.push({
         fileName: file.name,
-        reason: error instanceof Error ? error.message : t("status.importUnreadable"),
+        reason: isProgramLoadError(error) ? MESSAGES_EN["error.programPartLoadFailed"] : (error instanceof Error ? error.message : t("status.importUnreadable")),
       });
     } finally {
       // An STL, OBJ or 3MF kept where its file puts it turns about the file's origin, not its own middle (Discussion

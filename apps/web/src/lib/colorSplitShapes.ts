@@ -6,6 +6,7 @@ import { getManifoldRuntime, meshForShape, type Vec3 } from "@/lib/editorMeshCor
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape } from "@/lib/paint";
@@ -90,11 +91,11 @@ export type ColorSplitShapesResult =
  * them.
  */
 export async function splitShapesByColors(targets: readonly WorkplaneShape[], depth = 0): Promise<ColorSplitShapesResult> {
-  const runtime = await getManifoldRuntime();
   const source = colorSplitSource(targets);
   if ("refusal" in source) return { parts: null, error: colorSplitRefusalText(source.refusal) };
   const created: Array<{ delete?: () => void }> = [];
   try {
+    const runtime = await getManifoldRuntime();
     // A body painted with bands alone is cut flat along them; bodies that close by themselves each keep their shape;
     // open shells that close only together are cut as one mesh.
     const result = splitAlongBands(runtime, targets, depth, created)
@@ -119,6 +120,7 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
     return { parts, fine: result.fine };
   } catch (error) {
     noteManifoldFault(error);
+    if (isProgramLoadError(error)) return { parts: null, error: t("error.programPartLoadFailed") };
     const message = error instanceof Error ? error.message : String(error ?? "");
     return { parts: null, error: message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown") };
   } finally {

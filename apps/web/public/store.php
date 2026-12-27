@@ -136,6 +136,75 @@ function fail(string $message, int $status, array $extra = []): void
 }
 
 /**
+ * Normalises a single bare http(s) origin ("https://class.example.org") as a browser writes it: lower case,
+ * canonical IPv6, and without a default port. Returns null for credentials, paths, queries, fragments, invalid
+ * hostnames, or out-of-range ports.
+ */
+function normalize_origin(string $value, bool $allowTrailingSlash = false): ?string
+{
+    $written = trim($value);
+    if ($allowTrailingSlash) {
+        $written = (string) preg_replace('~/$~', '', $written);
+    }
+    if (!preg_match('~^(https?)://(\[[0-9a-f:.]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~iD', $written, $parts)) {
+        return null;
+    }
+    $scheme = strtolower($parts[1]);
+    $host = strtolower($parts[2]);
+    if ($host[0] === '[') {
+        $ipv6 = substr($host, 1, -1);
+        if (filter_var($ipv6, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+            return null;
+        }
+        $packed = @inet_pton($ipv6);
+        if (!is_string($packed) || strlen($packed) !== 16) {
+            return null;
+        }
+        $hi = (ord($packed[12]) << 8) | ord($packed[13]);
+        $lo = (ord($packed[14]) << 8) | ord($packed[15]);
+        if (substr($packed, 0, 12) === "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff") {
+            // WHATWG URL serialises IPv4-mapped IPv6 in hex, matching browsers and Node's new URL().origin.
+            $canonical = sprintf('::ffff:%x:%x', $hi, $lo);
+        } elseif (substr($packed, 0, 12) === "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" && ($hi !== 0 || $lo > 1)) {
+            $canonical = $hi === 0 ? sprintf('::%x', $lo) : sprintf('::%x:%x', $hi, $lo);
+        } else {
+            $canonical = @inet_ntop($packed);
+            if (!is_string($canonical)) {
+                return null;
+            }
+        }
+        $host = '[' . strtolower($canonical) . ']';
+    } else {
+        if (preg_match('/[\x00-\x20#%\/:<>?@\[\\\\\]^|\x7f]/', $host) === 1) {
+            return null;
+        }
+        $trimmedDot = substr($host, -1) === '.' ? substr($host, 0, -1) : $host;
+        if ($trimmedDot !== '' && preg_match('/^[0-9.]+$/', $trimmedDot) === 1) {
+            if (filter_var($trimmedDot, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+                return null;
+            }
+            $host = $trimmedDot;
+        }
+    }
+    $port = '';
+    if (isset($parts[3]) && $parts[3] !== '') {
+        $trimmedPort = ltrim($parts[3], '0');
+        if (strlen($trimmedPort) > 5) {
+            return null;
+        }
+        $portNumber = $trimmedPort === '' ? 0 : (int) $trimmedPort;
+        if ($portNumber > 65535) {
+            return null;
+        }
+        // As a browser writes the origin: lower case, without the default port.
+        if (!(($scheme === 'https' && $portNumber === 443) || ($scheme === 'http' && $portNumber === 80))) {
+            $port = ':' . $portNumber;
+        }
+    }
+    return $scheme . '://' . $host . $port;
+}
+
+/**
  * LAYERLING_EMBED_HOST_ORIGINS: the full origins ("https://class.example.org"), separated by commas, of pages that
  * may frame this copy and use the embedding messages `open` and `saved`. Anything that is not an http(s) origin is
  * left out, as in lib/embedHost.ts.
@@ -151,41 +220,10 @@ function embed_host_origins(): array
     }
     $origins = [];
     foreach (explode(',', $listed) as $entry) {
-        $written = (string) preg_replace('~/$~', '', trim($entry));
-        if (!preg_match('~^(https?)://(\[[0-9a-f:]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~i', $written, $parts)) {
-            continue;
+        $origin = normalize_origin($entry, true);
+        if ($origin !== null) {
+            $origins[$origin] = true;
         }
-        $scheme = strtolower($parts[1]);
-        $host = strtolower($parts[2]);
-        if ($host[0] === '[') {
-            $ipv6 = substr($host, 1, -1);
-            if (filter_var($ipv6, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
-                continue;
-            }
-            $packed = @inet_pton($ipv6);
-            $canonical = $packed === false ? false : @inet_ntop($packed);
-            if (!is_string($canonical)) {
-                continue;
-            }
-            $host = '[' . strtolower($canonical) . ']';
-        }
-        $port = '';
-        if (isset($parts[3]) && $parts[3] !== '') {
-            $trimmedPort = ltrim($parts[3], '0');
-            if (strlen($trimmedPort) > 5) {
-                continue;
-            }
-            $portNumber = $trimmedPort === '' ? 0 : (int) $trimmedPort;
-            if ($portNumber > 65535) {
-                continue;
-            }
-            // As a browser writes the origin: lower case, without the default port.
-            if (!(($scheme === 'https' && $portNumber === 443) || ($scheme === 'http' && $portNumber === 80))) {
-                $port = ':' . $portNumber;
-            }
-        }
-        $origin = $scheme . '://' . $host . $port;
-        $origins[$origin] = true;
     }
     return array_keys($origins);
 }
@@ -436,8 +474,8 @@ function is_teacher(): bool
 /** The rest of a path that goes into the students' folder (".users/anna" gives "anna"), or null when it does not. */
 function students_path_rest(string $requested): ?string
 {
-    $segments = explode('/', trim(trim(str_replace(chr(92), '/', $requested)), '/'));
-    if (trim($segments[0]) !== STUDENTS_FOLDER) {
+    $segments = explode('/', trim(js_trim(str_replace(chr(92), '/', $requested)), '/'));
+    if (js_trim($segments[0]) !== STUDENTS_FOLDER) {
         return null;
     }
     return implode('/', array_slice($segments, 1));
@@ -486,13 +524,16 @@ function store_root(): ?string
                 @mkdir($usersBase, 0775, true);
             }
             $created = @mkdir($userRoot, 0775, false);
-            if (!$created && !is_dir($userRoot)) {
-                return null;
+            if (!$created) {
+                clearstatcache(true, $userRoot);
+                if (!is_dir($userRoot)) {
+                    return null;
+                }
             }
         }
         if ($created && $user['legacyFolder'] !== null && $user['legacyFolder'] !== $user['folder']) {
             $legacyPath = $usersBase . DIRECTORY_SEPARATOR . $user['legacyFolder'];
-            if (!@is_link($legacyPath) && @is_dir($legacyPath)) {
+            if (is_own_folder($legacyPath)) {
                 error_log(
                     'shared-projects: created user folder .users/' . $user['folder']
                     . '; an earlier folder .users/' . $user['legacyFolder']
@@ -500,6 +541,7 @@ function store_root(): ?string
                 );
             }
         }
+        clearstatcache(true, $userRoot);
         $resolved = realpath($userRoot);
         return $resolved === false ? null : $resolved;
     }
@@ -683,17 +725,47 @@ function revision_for(array $stat): string
     return dechex($stat['size']) . '-' . dechex((int) round($stat['mtime'] * 1000000));
 }
 
+/**
+ * Classifies one directory entry with a single lstat() in the common case:
+ * - ['kind' => 'dir'] for an own (non-link, non-junction) directory,
+ * - ['kind' => 'file', 'stat' => ['size' => ..., 'mtime' => ...]] for a regular file (never a symlink),
+ * - null for links, junctions, special files, or missing entries.
+ */
+function classify_store_entry(string $path): ?array
+{
+    clearstatcache(true, $path);
+    $stat = @lstat($path);
+    if ($stat !== false) {
+        $type = $stat['mode'] & 0170000;
+        if ($type === 0100000) {
+            return ['kind' => 'file', 'stat' => ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']]];
+        }
+        if ($type === 0040000) {
+            return ['kind' => 'dir'];
+        }
+        // On Windows, non-link reparse points (OneDrive placeholders, deduplicated files) report file type 0 in lstat().
+        if ($type !== 0) {
+            return null;
+        }
+    } elseif (DIRECTORY_SEPARATOR === '/') {
+        return null;
+    }
+    $resolved = @stat($path);
+    if ($resolved === false || ($resolved['mode'] & 0170000) !== 0100000) {
+        return null;
+    }
+    clearstatcache(true, $path);
+    if (is_link($path)) {
+        return null;
+    }
+    return ['kind' => 'file', 'stat' => ['size' => (int) $resolved['size'], 'mtime' => (int) $resolved['mtime']]];
+}
+
 /** Stat of a plain file - symbolic links and directories are refused. */
 function regular_file_stat(string $path): ?array
 {
-    if (!is_file($path) || is_link($path)) {
-        return null;
-    }
-    $stat = @stat($path);
-    if ($stat === false) {
-        return null;
-    }
-    return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
+    $info = classify_store_entry($path);
+    return $info !== null && $info['kind'] === 'file' ? $info['stat'] : null;
 }
 
 /** Whether anything already occupies `$path` on disk, including a directory or a broken symbolic link. */
@@ -922,12 +994,26 @@ function with_description(array $record, string $description): array
  */
 function thumbnail_index(string $folder, ?string $onlyFor = null): array
 {
-    $index = ['png' => [], 'txt' => []];
+    $dir = $folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
+    $entries = @scandir($dir);
+    if ($entries === false) {
+        // An execute-only .thumbnails folder cannot be listed, yet exact names inside it can still be read.
+        clearstatcache(true, $dir);
+        $unreadable = is_dir($dir);
+        return ['png' => [], 'txt' => [], 'exact' => [], 'exactLower' => [], 'empty' => !$unreadable, 'unreadable' => $unreadable];
+    }
+    $index = ['png' => [], 'txt' => [], 'exact' => [], 'exactLower' => [], 'empty' => true, 'unreadable' => false];
     $prefix = $onlyFor === null ? '' : $onlyFor . '.';
-    foreach (@scandir($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY) ?: [] as $name) {
+    foreach ($entries as $name) {
+        if ($name === '.' || $name === '..') {
+            continue;
+        }
+        $index['empty'] = false;
         if ($prefix !== '' && strncmp($name, $prefix, strlen($prefix)) !== 0) {
             continue;
         }
+        $index['exact'][$name] = true;
+        $index['exactLower'][strtolower($name)] = true;
         if (preg_match('/^(.*)[.]([0-9a-f]{1,13})-([0-9a-f]{1,13})[.](png|txt)$/s', $name, $match) === 1) {
             $index[$match[4]][$match[1]][] = ['name' => $name, 'sizeHex' => $match[2], 'timeMicros' => (int) hexdec($match[3])];
         }
@@ -969,10 +1055,30 @@ function thumbnails_of(string $folder, string $fileName, ?array &$listings = nul
  */
 function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$listings = null, string $extension = 'png'): ?string
 {
+    $revision = revision_for($stat);
+    $exactName = $fileName . '.' . $revision . '.' . $extension;
     $exact = $extension === 'png'
-        ? thumbnail_path($folder, $fileName, revision_for($stat))
-        : description_path($folder, $fileName, revision_for($stat));
-    if (regular_file_stat($exact) !== null) {
+        ? thumbnail_path($folder, $fileName, $revision)
+        : description_path($folder, $fileName, $revision);
+    if ($listings !== null) {
+        if (!isset($listings[$folder])) {
+            $listings[$folder] = thumbnail_index($folder);
+        }
+        $listing = $listings[$folder];
+        if ($listing['empty']) {
+            return null;
+        }
+        // Avoid per-design stat() calls for missing thumbnails/descriptions during folder listings and searches,
+        // while keeping regular_file_stat() on hits (for link checks) and unreadable picture dirs. Whether two names with
+        // an umlaut are one (its case, NFC or NFD) only the file system knows, on any system: such a name is asked for.
+        $mayExistExact = $listing['unreadable']
+            || isset($listing['exact'][$exactName])
+            || isset($listing['exactLower'][strtolower($exactName)])
+            || preg_match('/[^\x00-\x7F]/', $exactName) === 1;
+        if ($mayExistExact && regular_file_stat($exact) !== null) {
+            return $exact;
+        }
+    } elseif (regular_file_stat($exact) !== null) {
         return $exact;
     }
     $sizeHex = dechex($stat['size']);
@@ -982,6 +1088,9 @@ function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$
         if ($picture['sizeHex'] === $sizeHex) {
             $candidates[] = $picture;
         }
+    }
+    if ($candidates === []) {
+        return null;
     }
     usort($candidates, static fn(array $a, array $b): int => abs($a['timeMicros'] - $fileMicros) <=> abs($b['timeMicros'] - $fileMicros));
     foreach ($candidates as $candidate) {
@@ -1064,10 +1173,11 @@ function same_origin(): bool
         $fetchSite = strtolower(trim((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '')));
         return $fetchSite === '' || $fetchSite === 'same-origin' || $fetchSite === 'none';
     }
-    if (preg_match('#^https?://#i', $origin) !== 1) {
+    $given = normalize_origin((string) $origin, false);
+    if ($given === null) {
         return false;
     }
-    $forwardedHost  = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : '';
+    $forwardedHost = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : '';
     $forwardedProto = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0])) : '';
     $host = trim($forwardedHost !== '' ? $forwardedHost : ($_SERVER['HTTP_HOST'] ?? ''));
     if ($forwardedProto !== '') {
@@ -1081,16 +1191,15 @@ function same_origin(): bool
         return false;
     }
     if ($host !== '') {
-        $hostForScheme = $scheme === 'https'
-            ? (string) preg_replace('/:443$/', '', $host)
-            : (string) preg_replace('/:80$/', '', $host);
-        if (strcasecmp($origin, $scheme . '://' . $hostForScheme) === 0) {
-            return true;
-        }
-        // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
-        $hostForHttps = (string) preg_replace('/:443$/', '', $host);
-        if ($forwardedProto === '' && strcasecmp($origin, 'https://' . $hostForHttps) === 0) {
-            return true;
+        $expected = normalize_origin($scheme . '://' . $host, false);
+        if ($expected !== null) {
+            if ($given === $expected) {
+                return true;
+            }
+            // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
+            if ($forwardedProto === '' && strpos($given, 'https://') === 0 && $given === normalize_origin('https://' . $host, false)) {
+                return true;
+            }
         }
     }
     // LAYERLING_ALLOWED_ORIGINS: full origins or bare hosts, for a proxy that rewrites the host.
@@ -1099,10 +1208,20 @@ function same_origin(): bool
         $listed = $_ENV['LAYERLING_ALLOWED_ORIGINS'] ?? $_SERVER['LAYERLING_ALLOWED_ORIGINS'] ?? null;
     }
     if (is_string($listed) && trim($listed) !== '') {
-        $bare = preg_replace('#^https?://#i', '', $origin);
+        $givenScheme = strpos($given, 'https://') === 0 ? 'https' : 'http';
+        $bare = (string) preg_replace('#^https?://#i', '', $given);
         foreach (explode(',', $listed) as $entry) {
             $entry = rtrim(trim($entry), '/');
-            if ($entry !== '' && (strcasecmp($entry, $origin) === 0 || strcasecmp($entry, $bare) === 0)) {
+            if ($entry === '') {
+                continue;
+            }
+            if (strcasecmp($entry, $given) === 0 || strcasecmp($entry, $bare) === 0) {
+                return true;
+            }
+            $normalized = strpos($entry, '://') !== false
+                ? normalize_origin($entry, true)
+                : normalize_origin($givenScheme . '://' . $entry, false);
+            if ($normalized !== null && $normalized === $given) {
                 return true;
             }
         }
@@ -1606,15 +1725,12 @@ function folder_contents_count(string $folder): array
         if ($entry[0] === '.' || is_store_lock_name($entry)) {
             continue;
         }
-        $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_link($full)) {
+        $info = classify_store_entry($folder . DIRECTORY_SEPARATOR . $entry);
+        if ($info === null) {
             continue;
         }
-        if (is_dir($full)) {
+        if ($info['kind'] === 'dir') {
             $folders += 1;
-            continue;
-        }
-        if (!is_file($full)) {
             continue;
         }
         if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
@@ -1729,7 +1845,11 @@ function search_store(string $root, string $term): void
                 return;
             }
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
-            if (is_dir($full) && !is_link($full)) {
+            $info = classify_store_entry($full);
+            if ($info === null) {
+                continue;
+            }
+            if ($info['kind'] === 'dir') {
                 if ($contains($entry)) {
                     $folders[] = ['name' => $entry, 'path' => $folderKey] + @folder_contents_count($full);
                 }
@@ -1740,10 +1860,7 @@ function search_store(string $root, string $term): void
                 continue;
             }
             $name = preg_replace('/\.(lyl|skf)$/iD', '', $entry);
-            $stat = regular_file_stat($full);
-            if ($stat === null) {
-                continue;
-            }
+            $stat = $info['stat'];
             // The description counts like the name, so words written into it work as tags (Discussion #2278).
             $description = read_description($folder, $entry, $stat, $thumbnailListings);
             if (!$contains($name) && ($description === '' || !$contains($description))) {
@@ -1796,18 +1913,19 @@ function store_designs(string $root): array
         $subfolders = [];
         foreach ($entries as $entry) {
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
-            if (is_link($full)) {
+            $info = classify_store_entry($full);
+            if ($info === null) {
                 continue;
             }
-            if (is_dir($full)) {
+            if ($info['kind'] === 'dir') {
                 if ($depth === 0 && $entry === 'Custom shapes') {
                     continue;
                 }
                 $subfolders[] = $entry;
                 continue;
             }
-            if (is_file($full) && preg_match('/\.(lyl|skf)$/iD', $entry)) {
-                $designs[] = ['folder' => $folder, 'entry' => $entry];
+            if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
+                $designs[] = ['folder' => $folder, 'entry' => $entry, 'stat' => $info['stat']];
             }
         }
         if ($depth > 0 && $subfolders === [] && count($designs) === $designsBefore) {
@@ -1829,11 +1947,7 @@ function handle_all_designs(string $root): void
     $store = store_designs($root);
     $projects = [];
     $thumbnailListings = [];
-    foreach ($store['designs'] as ['folder' => $folder, 'entry' => $entry]) {
-        $stat = regular_file_stat($folder . DIRECTORY_SEPARATOR . $entry);
-        if ($stat === null) {
-            continue;
-        }
+    foreach ($store['designs'] as ['folder' => $folder, 'entry' => $entry, 'stat' => $stat]) {
         $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
         $projects[] = project_record($entry, $stat, $hasThumbnail, folder_key($root, $folder));
     }
@@ -1865,17 +1979,18 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_dir($full) && !is_link($full)) {
+        $info = classify_store_entry($full);
+        if ($info === null) {
+            continue;
+        }
+        if ($info['kind'] === 'dir') {
             $folders[] = ['name' => $entry] + @folder_contents_count($full);
             continue;
         }
         if (!preg_match('/\.(lyl|skf)$/iD', $entry)) {
             continue;
         }
-        $stat = regular_file_stat($full);
-        if ($stat === null) {
-            continue;
-        }
+        $stat = $info['stat'];
         $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
         $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, $shownPath), read_description($folder, $entry, $stat, $thumbnailListings));
     }
@@ -2300,7 +2415,7 @@ function handle_save(string $root, string $folder): void
     // The same for a design whose name holds a wide space from before those counted as spaces: it is opened under
     // that name and saved back under the name written today, checked against the revision of the one opened.
     $nameOnDisk = existing_project_file_name($requestedFileName);
-    $savedBefore = preg_match('/\.skf$/iD', trim($requestedFileName)) === 1
+    $savedBefore = preg_match('/\.skf$/iD', js_trim($requestedFileName)) === 1
         || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
     // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
     // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
@@ -2607,8 +2722,11 @@ function handle_save_settings(string $root, string $requested): void
         fail('The settings are not JSON', 400);
     }
     $folder = dirname($filePath);
-    if (!is_dir($folder) && !@mkdir($folder, 0775, true) && !is_dir($folder)) {
-        fail('The store folder is not writable by the web server', 500);
+    if (!is_dir($folder) && !@mkdir($folder, 0775, true)) {
+        clearstatcache(true, $folder);
+        if (!is_dir($folder)) {
+            fail('The store folder is not writable by the web server', 500);
+        }
     }
     $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $requested . '.' . bin2hex(random_bytes(8)) . '.tmp';
     cleanup_later($temporaryPath);
@@ -2961,21 +3079,7 @@ if ($method === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
     send_json(['embedHostOrigins' => embed_host_origins()]);
 }
 
-$root = store_root();
-
-if ($root === null && is_dir(store_base_path())) {
-    // The folder is there, but a signed-in user's own folder in it could not be made (LAYERLING_USER_HEADER):
-    // the web server cannot write to it, which "create a folder" would not explain.
-    $notWritable = configured_store_path() !== null
-        ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
-        : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.';
-    if ($method === 'GET' && !isset($_GET['fileName'])) {
-        send_json(['enabled' => true, 'projects' => [], 'error' => $notWritable], 500);
-    }
-    fail($notWritable, 500);
-}
-
-if ($root === null) {
+if (!is_dir(store_base_path())) {
     // Not an error: the folder is the switch, and it is off.
     if ($method === 'GET') {
         send_json([
@@ -2987,18 +3091,6 @@ if ($root === null) {
         ]);
     }
     fail('Shared project storage is disabled', 404);
-}
-
-if (!is_writable($root)) {
-    if ($method === 'GET' && !isset($_GET['fileName'])) {
-        send_json([
-            'enabled'  => true,
-            'projects' => [],
-            'error'    => configured_store_path() !== null
-                ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
-                : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.',
-        ], 500);
-    }
 }
 
 if ($method === 'OPTIONS') {
@@ -3020,6 +3112,32 @@ if ($method === 'POST' && !same_origin()) {
         || (($_GET['copyTo'] ?? '') !== '')
         || (($_GET['renameFileTo'] ?? '') !== '');
     fail($isMutation ? 'Shared projects only accept same-origin changes' : 'Shared projects only accept same-origin saves', 403);
+}
+
+$root = store_root();
+
+if ($root === null) {
+    // The folder is there, but a signed-in user's own folder in it could not be made (LAYERLING_USER_HEADER):
+    // the web server cannot write to it, which "create a folder" would not explain.
+    $notWritable = configured_store_path() !== null
+        ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
+        : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.';
+    if ($method === 'GET' && !isset($_GET['fileName'])) {
+        send_json(['enabled' => true, 'projects' => [], 'error' => $notWritable], 500);
+    }
+    fail($notWritable, 500);
+}
+
+if (!is_writable($root)) {
+    if ($method === 'GET' && !isset($_GET['fileName'])) {
+        send_json([
+            'enabled'  => true,
+            'projects' => [],
+            'error'    => configured_store_path() !== null
+                ? 'The folder named in LAYERLING_SHARED_PROJECTS_DIR exists but the web server cannot write to it.'
+                : 'The "' . STORE_DIRECTORY . '" folder exists but the web server cannot write to it.',
+        ], 500);
+    }
 }
 
 ensure_store_guard($root);

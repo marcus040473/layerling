@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Arabic (PR #3094, @sevagjb):** The release-note cards of 1.209.0 to 1.215.0 in Arabic, with 66 corrected interface lines, the guide sentences that were missing and the QR code picture taken again.
+
 - **The lid follows every box it was made for (Discussion #3087, dave57000):** A box with a hinged lid and a latch was made higher, but the latch's pin and the hinge stayed too low, and the lid no longer closed. Only boxes hollowed with **Hollow** had their lid made again after a resize. Now a box made of a cube and a hole and a Gridfinity bin do too, wherever the lid put parts on the box: hinge, latches, magnets, a gasket's groove and so on. A cube with a hole still stretches as a whole, floor and walls with it, and a Gridfinity bin takes whole units, as before. The same goes for a box you change in its opened group: when you close the group, the lid and its parts are made again for it, in the same step. If only its color or name changed, if you moved a hinge or latch by hand, or if something of your own is in the group, nothing is made again.
 
 - **Cutting large imported meshes: the message raises the limit itself (Discussion #3090, lshantz):** A hole in an imported mesh of more than 250,000 triangles stopped at a message that read as if this were a fixed limit of the browser. It is only the default of **Cut imported meshes up to** in the settings. The message now has a button that raises the limit far enough for this mesh, up to 5 million triangles, and after Group it groups again right away. It stays until you close it, puts its buttons below the text, and **Read more** leads to a new question in the FAQ. When the limit stopped another tool, the button only raises it and asks you to repeat the step.
@@ -63,6 +65,78 @@ code still carries it - so a lower number further down is older, not newer.
 - **AI bridge:** It reads the real measures of corrugated sheets and profile bars, takes the first object you name as the leading one for `layerling_lay_flat` and `layerling_place_on_face`, and no longer changes hidden objects where the editor would not. `layerling_blend_objects` accepts `null` for radius and detail, and refusals name a reference image as such.
 
 - **Guide:** New parts on the settings under "Saving and export" and three more under "Controls"; the question marks of both tabs lead there. "Letters on one line" and "Hole colour" are now in the overview of all 28 languages, and the lists of exact STEP shapes, lids and house parts are up to date. In Arabic, dates use the same digits as all other numbers.
+
+- **Turntable video and GIF:** Cancel now stops at every point, on the last picture too, and no file is written. Snap guides are no longer in the pictures, a name tag turned over to show its back is shown as it is, and the memory of the pictures is freed at once.
+
+- **Letter size beside a text:** The figure keeps clear of the size boxes and the angle near the edge of the view, and locking the text while you type ends the entry instead of resizing the locked text.
+
+- **AI bridge: profile bars:** A bar no longer keeps or reports a second cell, a bore or a slot its type does not have. A slot insert given a new neck and a new clearance at once takes both, and the same clearance sent again leaves its size alone.
+
+- **Sketch sweep over the AI bridge:** A path that runs backwards, or returns close to its start, no longer swaps its two ends, so the taper and the side stay where they were asked for.
+
+- **Lid on a turned box with a Gridfinity floor:** Whether magnets or corner screws leave the floor's cells free is now also worked out rightly when the box is turned.
+
+- **Gold in cracks (Kintsugi) at 0 mm depth:** The gold is a closed body now, also where two pieces of it meet along an edge. The exact body of a tight marble track curve just short of a full circle no longer has a notch at its other end.
+
+- **Sketch:** Switching to another browser tab with an arrow key, Z, Alt or Shift held no longer leaves that key held when you come back.
+
+- **Own server (`store.php` and Node):** A request refused for its origin or its method no longer leaves an empty user folder behind with `store.php`, and on Windows `store.php` leaves out folders that are links to another place, as Node did. The address a request comes from is read more strictly, and the same way by both; `LAYERLING_ALLOWED_ORIGINS` works as before.
+
+- **New designs on the server:** "Keep both" when restoring a backup now puts the backup's version into the server folder as well, and restoring the same backup again does not ask again or add another copy. A folder created before the server has answered goes to the server when new designs are kept there. Continuing without any design in the browser, and starting a new one after an error in the editor, follow the setting too, and a double click on "Create new 3D design" makes one design instead of two.
+
+- **Embedding:** A request to open a design that arrives while another one is still opening is no longer lost; the last one opens afterwards.
+
+- **Simple mode set by the server:** The browser's own earlier choice is kept instead of being overwritten. A workspace profile whose name is cut at 40 characters right after a space stays selected after saving.
+
+- **Offline copy and updates:** A tab left open over an update, or a connection that fails in the middle of one, can no longer end up with an engine for grouping and cutting made of an old and a new file. If a stored program file is damaged, importing and exporting models, STEP files, the pictures of backups and announcements now fetch it again instead of failing until the page is reloaded.
+
+- **When a part of the program cannot be loaded:** Where the engine for grouping, the CAD kernel, the Braille tables or a window of the program do not arrive (no connection, a server that answers with an error), a clear sentence says so in your language instead of raw technical English, and the same action works again without a reload once the connection is back.
+
+- **Edge tool on coarse imported cylinders:** Chamfering part of the rim of an imported boss of around 12 to 16 sides no longer fails just because the computer is busy at that moment.
+
+- **Designs in two tabs:** Deleting a design in one tab no longer leaves another tab asking about unsaved changes when you close it. A server design taken into the browser, or deleted, in one tab is no longer waited for by the others. Fonts of designs that are only looked at in passing stay out of the font list.
+
+- **Memory:** Measurements of turned bodies and replaced paint are let go when a design is closed or painted anew.
+
+- **Restoring a backup with the Server tab open:** Folders and designs come together into the open server folder, also when "New designs on the server" is off. What the server does not take stays in this browser, in its folder, and the message says so. Restoring the same backup again no longer adds another copy of a design that had to take a different name on the server.
+
+- **New design on the server:** One made right after loading, or while a student's folder is open, takes a name that is still free on the server instead of staying in the browser.
+
+- **STEP export of imported letters and other meshes:** On a busy or slow computer, the export could once in a while write a body without volume: it was handed on unchecked when the time ran out just before the last look at it. It is looked at now in any case.
+
+- **STEP export of texts when memory runs out:** The export says so instead of leaving out a widened, outlined or silhouette text, or a letter of a text with a rounded or bevelled edge.
+
+- **Resizing in proportion (Shift at a corner, or Keep proportions):** On a wall, a slope or the underside of a part, the body now stays on that surface and the opposite corner in its place; before, it slid along the wall or grew into the part. A tilted body keeps its opposite corner too. Dragging a size handle back to where it began, or letting go of Shift during the drag, no longer leaves the height from a moment ago. Eggs in two halves keep their proportions when they are resized together with other shapes, and hidden text selected along with a shape keeps its thickness.
+
+- **Head: wider than deep:** A head by itself that is wider than it is deep is a valid body in STEP files now, and most of its edges take a fillet or a chamfer, which failed before. In a group it stays as it was, so that saved fillets keep their edges.
+
+- **Editing a fillet or a chamfer after resizing:** The tool opens with the edges the fillet was made on also where the body is built in another way since then (a part turned inside a group, "Keep edge size"). Before, it could open with other edges selected.
+
+- **Guide and quick guide:** Several bodies resized on a wall or a slope, restoring a backup with the Server tab open, and how large an imported mesh may be for the STEP file (200,000 triangles, 20 seconds each) are described in all languages. The folder `Custom shapes` on the server has its real name everywhere.
+
+- **Faster with many bodies:** Moving more than 256 turned bodies at once no longer stutters: with 300 turned cylinders, each step of the drag took about a quarter of a second and now takes a few thousandths.
+
+- **Faster lists on a PHP server:** With 1,000 designs in the server folder, the start page's list comes in about half the time (226 to 118 ms on the test computer), and a search in a third of it (176 to 60 ms).
+
+- **Imported cones after resizing (STEP):** The round rims of an imported cone or a countersunk hole can be chamfered after the body was resized as well, not only at its original size.
+
+- **Push/Pull on an older sketch body that was stretched:** The top and bottom face are taken at the size you see, not at the size of the sketch.
+
+- **AI bridge, `layerling_mate_faces` with `concentric`:** On a counterbore or a stepped shaft, the round face at the height of the given point is taken, not the narrowest one on the same axis.
+
+- **Server designs:** An editor that was closed while its save was being tried again can no longer write its older state over newer changes once the design is open again. A design opened again while its last save was still on its way goes on being saved to the server; before, later changes could stay in the browser without a word.
+
+- **Restoring a backup on the server:** Restoring the same backup again adds no further copy of a design with a very long name either.
+
+- **Texts with an edge or an outline:** When the geometry engine runs out of memory, the letters are drawn plain instead of the view failing.
+
+- **Design deleted in another tab:** When the design you have open is deleted in another tab, the start page now says why the editor closed. Before, it closed without a word.
+
+- **Text: dragging it smaller:** The size now depends only on where the pointer is. Before, a text dragged smaller got a tight or a loose frame by chance, stayed small when it was dragged back to where it began, and its opposite corner moved. The corner also stays in place on walls and slopes and when you drag past the other side, and an upright text stays on the plate.
+
+- **Undo after a size drag back to the start:** Dragging a size handle and returning to where it began no longer leaves an empty undo step on a slope.
+
+- **CAD kernel occt-wasm 5.29.0 (from 5.28.0):** Bodies, edge numbers and STEP files stay as they were. All the licence texts its source note names now lie beside it.
 
 ## 1.215.0
 

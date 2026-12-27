@@ -7,6 +7,7 @@ import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfi
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { BLEND_RADIUS, clampBlendRadius, defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
 import { blendSolids } from "@/lib/blendShapes";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
@@ -2280,6 +2281,7 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     }
   } catch (error) {
     const lost = noteManifoldFault(error);
+    if (isProgramLoadError(error)) return { parts: null, error: t("error.programPartLoadFailed") };
     const message = error instanceof Error ? error.message : String(error ?? "");
     return { parts: null, error: (lost ? null : openHolesError(holeTally)) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
   } finally {
@@ -2504,6 +2506,7 @@ export async function stretchShapeByPlane(
     }
   } catch (error) {
     const lost = noteManifoldFault(error);
+    if (isProgramLoadError(error)) return { parts: null, error: t("error.programPartLoadFailed") };
     const message = error instanceof Error ? error.message : String(error ?? "");
     return { parts: null, error: (lost ? null : openHolesError(holeTally)) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
   } finally {
@@ -4731,7 +4734,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
     }
     return group;
   } catch (error) {
-    if (noteManifoldFault(error)) throw error;
+    if (noteManifoldFault(error) || isProgramLoadError(error)) throw error;
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -4836,7 +4839,7 @@ async function manifoldUnionMeshShape(
     const runtime = await getManifoldRuntime();
     return runWithHoleFillTally(holeTally, () => manifoldUnionMeshShapeWithRuntime(selection, triangleLimit, groupChildren, options, runtime));
   } catch (error) {
-    if (noteManifoldFault(error)) throw error;
+    if (noteManifoldFault(error) || isProgramLoadError(error)) throw error;
     return null;
   }
 }
@@ -5250,7 +5253,7 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
       return isUsableBooleanGroup(group, sourceMesh.faces.length, false) ? group : null;
     });
   } catch (error) {
-    if (noteManifoldFault(error)) throw error;
+    if (noteManifoldFault(error) || isProgramLoadError(error)) throw error;
     return null;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -5362,7 +5365,8 @@ async function manifoldIntersectionMeshShape(plan: IntersectionPlan, triangleLim
       ? { status: "success", group: asIntersectionGroup(group) }
       : { status: "unsupported" };
   } catch (error) {
-    if (noteManifoldFault(error)) return { status: "failed", failureNotice: localizedErrorDetail((error as Error).message) };
+    if (isProgramLoadError(error)) return { status: "failed", failureNotice: t("error.programPartLoadFailed") };
+    if (noteManifoldFault(error)) return { status: "failed", failureNotice: localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) };
     return { status: "unsupported" };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -5541,7 +5545,7 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
       ? { group: withSharedSeeThrough({ ...group, name: "Hull", hole: holesOnly, ...(keepHoles ? { hullKeepHoles: true } : {}) }, children), failureNotice: "" }
       : { group: null, failureNotice: t("status.hullFailed") };
   } catch (error) {
-    return { group: null, failureNotice: noteManifoldFault(error) ? localizedErrorDetail((error as Error).message) : t("status.hullFailed") };
+    return { group: null, failureNotice: isProgramLoadError(error) ? t("error.programPartLoadFailed") : noteManifoldFault(error) ? localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) : t("status.hullFailed") };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
   }
@@ -5612,7 +5616,7 @@ export async function buildBlendShapeFromSelection(groupable: WorkplaneShape[], 
       : failed;
   } catch (error) {
     // Out of memory: the worker has to know, so that it starts anew and the next cut works again.
-    if (isKernelMemoryFault(error)) throw error;
+    if (isKernelMemoryFault(error) || isProgramLoadError(error)) throw error;
     return failed;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
@@ -6033,7 +6037,7 @@ export function rotationFromQuaternion(quaternion: THREE.Quaternion) {
 }
 
 export function cleanShapePatch(patch: ShapeUpdatePatch): Partial<WorkplaneShape> {
-  const { bakeTransform: _bakeTransform, ...rest } = patch;
+  const { bakeTransform: _bakeTransform, textBoxDone: _textBoxDone, ...rest } = patch;
   const next = { ...rest };
   if (typeof next.rotation === "number") {
     next.rotation = cleanRotationDegrees(next.rotation, 2);
@@ -6170,13 +6174,13 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(parametricSizePatch ?? {}),
       ...(child.kind === "star" ? starSettingsForSize({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, width, depth) : {}),
       // An arrow (#2961) is its shaft and head in millimetres: left as they were, its hole in the STEP file was not the drawn one.
-      ...(resized && child.kind === "arrow" ? arrowScaledPatch(child, partScale.width, partScale.depth) : {}),
+      ...(resized && child.kind === "arrow" ? arrowScaledPatch({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, partScale.width, partScale.depth) : {}),
       // A house roof (#2924) has its overhang and its upright edge in millimetres: they stretch with it, so it keeps its pitch.
       ...(resized && child.kind === "houseRoof" ? houseRoofScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A shaped cylinder's bulges, rims and wall are in millimetres and stretch with it (Discussion #3065).
       ...(resized && child.kind === "shapedCylinder" ? shapedScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A profile bar's walls stretch with the side they lie across (Discussion #3039).
-      ...(resized && child.kind === "profileBar" ? profileBarScaledPatch(child, partScale.width, partScale.height) : {}),
+      ...(resized && child.kind === "profileBar" ? profileBarScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
       // A corrugated sheet keeps its corrugations, each as much wider as the sheet is (Discussion #2824).
       ...(resized && child.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
@@ -6755,9 +6759,10 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   try {
     return await groupedShapeFromSelection(selected, triangleLimit);
   } catch (error) {
-    // The kernel's memory gave out: a refusal with its reason, as after a timeout (geometryWorker.ts), which every caller tells.
+    // The kernel's memory gave out (or the engine could not be loaded): a refusal with its reason, as after a timeout (geometryWorker.ts), which every caller tells.
+    if (isProgramLoadError(error)) return { group: null, booleanSelection: [], hasSolid: false, hasHole: false, hasImportedMesh: false, consumed: false, failureNotice: t("error.programPartLoadFailed") };
     if (!noteManifoldFault(error)) throw error;
-    return { group: null, booleanSelection: [], hasSolid: false, hasHole: false, hasImportedMesh: false, consumed: false, failureNotice: localizedErrorDetail((error as Error).message) };
+    return { group: null, booleanSelection: [], hasSolid: false, hasHole: false, hasImportedMesh: false, consumed: false, failureNotice: localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) };
   }
 }
 

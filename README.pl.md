@@ -232,7 +232,7 @@ Otwórz edytor, dodaj prostopadłościan i go zaznacz. Prosta wstążka używa z
 
 - `version` musi wynosić `1`. Opcjonalne `base` o wartości `simple` albo `full` wybiera ten układ dla tej strony, przed wyborem w przeglądarce i domyślną wartością serwera Node. Pomiń je, aby zachować zwykły przełącznik trybu.
 - Ustaw `enlargeInSimpleMode: false`, aby używać tego samego paska narzędzi, menu kształtów i rozmiarów elementów sterujących co w trybie pełnym. Wybór rozmiaru paska narzędzi w przeglądarce nadal obowiązuje.
-- W `tools` wartość `visible: true` albo `false` nadpisuje układ dla narzędzi w sekcjach schowka, historii, łączenia, modyfikacji i rozmieszczania wstążki 3D, a także dla `import`. Użyj identyfikatora narzędzia (atrybut `data-layerling-tool` na zwykłych przyciskach wstążki). Ustawienia wstążki nadal mogą ukrywać albo zmieniać kolejność narzędzi dostępnych w aktywnym profilu. Widoczne narzędzie nadal wymaga zwykłego zaznaczenia. Nieznane wpisy nie mają żadnego skutku.
+- W `tools` wartość `visible: true` albo `false` nadpisuje układ dla narzędzi w sekcjach schowka, historii, łączenia, modyfikacji, rozmieszczania i druku wstążki 3D, a także dla `import`. Użyj identyfikatora narzędzia (atrybut `data-layerling-tool` na zwykłych przyciskach wstążki). Ustawienia wstążki nadal mogą ukrywać albo zmieniać kolejność narzędzi dostępnych w aktywnym profilu. Widoczne narzędzie nadal wymaga zwykłego zaznaczenia. Nieznane wpisy nie mają żadnego skutku.
 - W `tools.fillet.options` wartość `amount.default` to promień w milimetrach. Pierwszeństwo ma prawidłowy zapamiętany promień, a gdy żaden nie pasuje do bryły, używana jest wartość początkowa samego narzędzia. `onlyVisibleEdges` przyjmuje `visible`, logiczne `default` i `locked`. Blokada wymaga wartości domyślnej i ma pierwszeństwo przed zapamiętaną wartością.
 - Profile wpływają na wstążkę i powiązane opcje okien. Menu kontekstowe, skróty klawiszowe, kształty i kamera działają normalnie. Do kontroli dostępu do projektów używaj autoryzacji hosta.
 
@@ -258,7 +258,7 @@ samo, ze wszystkim, co w nim jest, i zostaje folderem na serwerze. Droga powrotn
 **Przenieś do tej przeglądarki** w menu projektu na serwerze albo przeciągnięcie jego karty na kartę Przeglądarka: projekt żyje wtedy
 tylko w tej przeglądarce i opuszcza folder na serwerze, także dla innych.
 
-Dwa przyciski na stronie startowej oszczędzają przenoszenia projektów po jednym: **Przenieś wszystkie na serwer** przenosi naraz każdy projekt tej przeglądarki do folderu na serwerze, w tych samych folderach, a zaznaczenie **Nowe projekty na serwerze** sprawia, że każdy nowy projekt zaczyna się w folderze na serwerze, więc zapisuje się tam od pierwszej zmiany. Projekt, którego nazwa jest już zajęta na serwerze, zostaje w przeglądarce.
+Dwa przyciski na stronie startowej oszczędzają przenoszenia projektów po jednym: **Przenieś wszystkie na serwer** przenosi naraz każdy projekt tej przeglądarki do folderu na serwerze, w tych samych folderach, a zaznaczenie **Nowe projekty na serwerze** sprawia, że każdy nowy projekt zaczyna się w folderze na serwerze, więc zapisuje się tam od pierwszej zmiany. Przy **Przenieś wszystkie na serwer** projekt, którego nazwa jest już zajęta na serwerze, zostaje w przeglądarce; nowy projekt dostaje nazwę, która jest jeszcze wolna.
 
 Pole wyszukiwania na górze przeszukuje cały folder na serwerze, a nie tylko ten, w którym stoisz. Każdy wynik mówi,
 który folder go zawiera, a ten folder jest przyciskiem: jedno kliknięcie i jesteś tam, z wyczyszczonym wyszukiwaniem. Foldery też

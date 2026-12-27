@@ -65,6 +65,7 @@ import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { textHasEdge } from "@/lib/textEdge";
 import { textFillComponents, textFillPieceGeometry, textHasFill } from "@/lib/textFill";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { energyChainSpec, normalizeEnergyChain } from "@/lib/energyChain";
 import { energyChainExactPiece } from "@/lib/energyChainGeometry";
 import { threadBuildPlan, WHITWORTH_PROFILE_CONSTANTS } from "@/lib/threadGeometry";
@@ -916,13 +917,23 @@ function houseRoofProfile(shape: WorkplaneShape, width: number, depth: number): 
  * The transition (#188): its bottom and top outline, cut into partner pieces, joined by a
  * ruled loft; with a wall the opening is a second pair of loops, lofted and taken away.
  */
-function headLoftProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart | null {
+function headLoftProfile(shape: WorkplaneShape, width: number, depth: number, turnWide = false): CadModifierProfilePart | null {
   if (!drawnRound(shape.sides, ROUND_FROM_SIDES, Math.floor(roundSideCount(shape.sides, width, depth)), width, depth)) return null;
   const stretch = depth / width;
+  // When wider than deep (rx > rz), OCCT's smooth loft through horizontal ellipses yields a defective B-spline side
+  // face that fails fillet/chamfer and reads back invalid from STEP. Lofting with the major axis along Z and turning
+  // 90 deg about Y keeps the exact body, seam position, and edge numbering while building a valid solid. Only for a head
+  // by itself: cut or joined in a group, the turned one has its edges in another order, and saved fillets name them.
+  const wide = turnWide && width > depth;
   const through = headLoftStations(width, shape.height, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, shape.headNeckStraight)
-    .map((station) => ({ y: station.y, loops: [ellipseLoop(station.r, station.r * stretch)] }));
+    .map((station) => ({ y: station.y, loops: [wide ? ellipseLoop(station.r * stretch, station.r) : ellipseLoop(station.r, station.r * stretch)] }));
   const part: CadModifierProfilePart = {
-    kind: "loft", loops: through[0].loops, topLoops: through[through.length - 1].loops, height: shape.height, through, transform: profileTransformForShape(shape),
+    kind: "loft",
+    loops: through[0].loops,
+    topLoops: through[through.length - 1].loops,
+    height: shape.height,
+    through,
+    transform: profileTransformForShape(shape, wide ? new THREE.Matrix4().makeRotationY(Math.PI / 2) : undefined),
   };
   validateCadProfile(part);
   return part;
@@ -2109,7 +2120,8 @@ function alongRoofProfile(shape: WorkplaneShape, depth: number, designedRound?: 
   return part;
 }
 
-export function cadModifierProfileForShape(shape: WorkplaneShape, options: { designedRound?: boolean } = {}): CadModifierProfilePart | null {
+/** `single`: the shape is the whole body, not a part of a group; `designedRound`: for a STEP file (see headLoftProfile for both). */
+export function cadModifierProfileForShape(shape: WorkplaneShape, options: { designedRound?: boolean; single?: boolean } = {}): CadModifierProfilePart | null {
   // A flared shape (shapeFlare.ts) is its outline pushed up with the flare run out from its walls at the foot and top.
   const flare = shapeFlare(shape);
   if (flare) {
@@ -2119,7 +2131,8 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
       const part: CadModifierProfilePart = { kind: "extrusion", loops: [outline], height: shape.height, transform: profileTransformForShape(shape), flare };
       validateCadProfile(part);
       return part;
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   }
@@ -2135,14 +2148,16 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (shapeHasSymmetricDeform(shape)) return null;
     try {
       return slopedProfile(shape, width, depth, options.designedRound);
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   }
   if (shapeHasShapeDeform(shape)) {
     try {
       return deformedLoftProfile(shape, width, depth, options.designedRound);
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   }
@@ -2152,14 +2167,15 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
       const part: CadModifierProfilePart = { kind: "extrusion", loops: [cornerReliefLoop(width, depth, relief)], height: shape.height, transform: profileTransformForShape(shape) };
       validateCadProfile(part);
       return part;
-    } catch {
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
       return null;
     }
   }
   if (!CAD_PROFILE_SHAPE_KINDS.has(shape.kind)) return null;
   try {
     // An oval head is a loft through ellipses; a round one is turned (see headLoftStations).
-    if (shape.kind === "head" && Math.abs(width - depth) > 1e-4) return headLoftProfile(shape, width, depth);
+    if (shape.kind === "head" && Math.abs(width - depth) > 1e-4) return headLoftProfile(shape, width, depth, options.single || options.designedRound);
     // A spiral bevel gear (Discussion #1299) has twisted flanks the loft cannot build: it stays its mesh.
     if (shape.kind === "gear" && normalizeGearType(shape.gearType) === "bevel") return bevelGearIsSpiral(shape.bevelHelixAngle) ? null : bevelGearProfile(shape, width, depth);
     if (shape.kind === "loft") return loftShapeProfile(shape);
@@ -2185,7 +2201,8 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (profile.grow) part.grow = profile.grow;
     validateCadProfile(part);
     return part;
-  } catch {
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
     // Whatever goes wrong here, the shape still has its display mesh.
     return null;
   }

@@ -8493,6 +8493,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorKernelRestart": "Jądru CAD zabrakło miejsca i zostało uruchomione ponownie. Zaczekaj chwilę, potem znów uruchom narzędzie krawędzi, odświeżanie strony nie jest potrzebne.",
   "error.kernelNeedsSimd": "Jądro CAD potrzebuje WebAssembly SIMD, którego ta przeglądarka lub ten komputer nie oferuje. Użyj aktualnej wersji Chrome, Edge, Firefox lub Safari.",
   "error.outOfMemory": "Przeglądarce zabrakło pamięci na ten krok. Projekt jest bardzo duży. Zmniejsz liczbę trójkątów zaimportowanych siatek narzędziem Uprość siatkę, zamknij inne karty i spróbuj ponownie.",
+  "error.programPartLoadFailed": "Nie udało się wczytać części layerlinga. Sprawdź połączenie i spróbuj ponownie.",
 
   "split.title": "Podziel",
   "split.subtitle": "Ustaw płaszczyznę, potem utwórz dwie bryły",
@@ -8928,6 +8929,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.folderDeleteFailed": "Nie udało się usunąć folderu",
   "notice.deletingShared": "Usuwanie projektu z serwera {name}",
   "notice.deletedShared": "Usunięto projekt z serwera {name}",
+  "notice.deletedInOtherTab": "Projekt {name} został usunięty w innej karcie, więc edytor został zamknięty.",
   "notice.deletedDesigns": "Usunięte projekty: {count}",
   "notice.deletedDesigns.many": "Usunięto {count} projektów",
   "notice.deletedDesigns.few": "Usunięto {count} projekty",
