@@ -284,6 +284,8 @@ Lisätietoja: [Tuodun verkon yksinkertaistaminen](chapter:files-and-saving#simpl
 
 Ei. 250 000 kolmiota on vain oletusarvo tuotujen verkkojen leikkaamiselle, jotta hitaammat tietokoneet eivät jumiudu. Tallenna suunnitelmasi ja napsauta sitten viestissä painiketta, joka nostaa rajan; ryhmittelyn jälkeen se ryhmittelee heti uudelleen. Voit myös säätää kohtaa {{ui:workspace.booleanTriangleLimit}} itse asetuksissa kohdassa {{ui:workspace.appearance}}, enintään 5 miljoonaan. Nopealla tietokoneella reikä 600 000 kolmion verkkoon vie muutaman sekunnin; 2 miljoonalla se voi viedä 20 sekuntia tai enemmän ja useita gigatavuja muistia. Jos se on tietokoneellesi liikaa, kevennä verkkoa ensin toiminnolla {{ui:editor.tool.simplify}}.
 
+Usein ryhmittelyä ei tarvita lainkaan: ryhmittämättä jätetty reikä leikataan viennissä jokaisesta kappaleesta erikseen. Se on nopeampaa, ja monivärinen malli, kuten litofania, säilyttää värikerroksensa, jotka ryhmittely yhdistäisi yhdeksi kappaleeksi. Jos vienti kestää silti kauan ja kappaleet vain koskettavat toisiaan, valitse vienti-ikkunassa {{ui:export.keepOverlaps}}.
+
 Lisätietoja: [Tuodun verkon yksinkertaistaminen](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Miksi leikkaus epäonnistuu tai verkko on ”ei vesitiivis”?
@@ -536,7 +538,7 @@ Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s
 
 ### Rakennuspalikkani ovat liian tiukkoja tai liian löysiä. Miten löydän oikean sovitteen?
 
-Valitse palikka ja napsauta sen asetuksissa {{ui:workspace.fitTestMake}}. Alustalle tulee kaksitoista pientä palikkaa, joissa jokaisessa on eri sovite ja sen luku etupuolella. Tulosta ne ja kokeile niitä omiin palikoihisi. Kirjoita parhaiten pitävän luku jonkin palikan kenttään {{ui:brick.play}} ja napsauta {{ui:brick.playForAll}}: kaikki mallin palikat saavat tämän sovitteen, ja uudet palikat alkavat sillä. Lukitut ja ryhmissä olevat palikat pitävät omansa. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Valitse palikka ja napsauta sen asetuksissa {{ui:workspace.fitTestMake}}. Alustalle tulee kaksitoista pientä palikkaa, joissa jokaisessa on eri sovite ja sen luku etupuolella. Tulosta ne ja kokeile niitä omiin palikoihisi. Kirjoita parhaiten pitävän luku jonkin palikan kenttään {{ui:brick.play}} ja napsauta {{ui:brick.playForAll}}: kaikki mallin palikat saavat tämän sovitteen, ja uudet palikat alkavat sillä. Lukitut ja ryhmissä olevat palikat pitävät omansa. Jos jokin toinen luku pitää alapuolella paremmin, ota käyttöön {{ui:brick.playUnderOwn}} ja kirjoita se kohtaan {{ui:brick.playUnder}}.
 
 Lisätietoja: [Rakennuspalikat](chapter:shapes#rakennuspalikat)
 

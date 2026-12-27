@@ -106,10 +106,12 @@ Un text nu trebuie construit din litere pline. {{ui:prop.textFill}} din propriet
 - **{{ui:prop.textFill.outline}}:** o linie de-a lungul conturului literelor, pe jumătate în interior și pe jumătate în exterior.
 - **{{ui:prop.textFill.outer}}:** o linie în jurul exteriorului literelor.
 - **{{ui:prop.textFill.inner}}:** o linie în interiorul literelor.
+- **{{ui:prop.sketchFill.grow}}:** literele pline, îngroșate cu lățimea liniei peste tot în jur; literele care se ating se unesc într-o singură piesă.
+- **{{ui:prop.sketchFill.shrink}}:** literele pline, subțiate cu lățimea liniei peste tot în jur, de exemplu ca joc pentru o incrustație.
 
-Când este aleasă o linie, apar două setări chiar sub listă: {{ui:prop.sketchLineWidth}} stabilește cât de groasă este linia, {{ui:sketch.strokeJoin}} cum ocolește colțurile ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} sau {{ui:sketch.strokeJoin.miter}}). Setările mai rare sunt sub {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} omite găurile din O, A sau e, iar {{ui:prop.textWider}} păstrează literele pline și le îngroașă cu lățimea liniei peste tot în jur; literele care se ating se unesc într-o singură piesă.
+Cu orice altă alegere decât {{ui:prop.textFill.filled}}, apar două setări chiar sub listă: {{ui:prop.sketchLineWidth}} stabilește cât de groasă este linia sau cu cât se lățesc ori se îngustează literele, {{ui:sketch.strokeJoin}} cum ocolește colțurile ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} sau {{ui:sketch.strokeJoin.miter}}). Sub ele, {{ui:prop.sketchSilhouette}} omite găurile din O, A sau e.
 
-Cu o linie în exterior, o linie centrată sau „Wider”, caseta textului crește, în timp ce literele își păstrează mărimea. {{ui:prop.bevel}} și {{ui:prop.segments}} există doar pentru litere pline.
+Cu o linie în exterior, o linie centrată sau {{ui:prop.sketchFill.grow}}, caseta textului crește, în timp ce literele își păstrează mărimea. Dacă {{ui:prop.sketchFill.shrink}} nu lasă nimic din litere, un avertisment sub {{ui:prop.textFill}} spune acest lucru; un text gol nu taie nimic și este omis la export. {{ui:prop.bevel}} și {{ui:prop.segments}} există doar pentru litere pline.
 
 ## Straturi și etichete cu nume
 
@@ -202,7 +204,7 @@ Vrei ca scrisul să nu meargă drept, ci să urmeze marginea unei monede, a unui
 
 Odată ce o activezi, textul merge de-a lungul cercului. Toate literele stau pe aceeași linie de bază, la fel de uniform ca la textul normal. Există cinci setări:
 
-- **{{ui:prop.textRadius}}** (5 până la 500 mm): Raza cercului pe care merge linia de bază a literelor. Literele rămân unde sunt; se schimbă doar curbura lor.
+- **{{ui:prop.textRadius}}** (5 până la 5000 mm): Raza cercului pe care merge linia de bază a literelor. Literele rămân unde sunt; se schimbă doar curbura lor. Cursorul merge până la 500 mm; valorile mai mari se tastează în câmp.
 - **{{ui:prop.textLetterWidth}}** (25 până la 400 %): Cât de lată este desenată fiecare literă, în procente din propria lățime. Sub 100 literele devin mai înguste, peste 100 mai late; înălțimea lor rămâne, iar arcul pe care îl ocupă crește sau scade odată cu ele. De exemplu pentru un scris înalt și îngust pe o monedă. La textul drept {{ui:prop.textStretch}} face asta prin cadru.
 - **{{ui:prop.textFullCircle}}:** Închide cercul: literele sunt răspândite uniform pe tot cercul, deci spațiul dintre ultima literă și prima este același ca între celelalte. Pentru un inel cu date („1 2 3 … 31”), un cadran sau o scală. Dacă textul are spații, și la îmbinare se află un spațiu. Îmbinarea se află în fața mijlocului textului; rotește textul ca s-o muți. Literele își păstrează mărimea, doar un text prea lung pentru cerc devine mai mic. Fără el, un text ocupă cel mult 84 % din cerc. Nu pentru {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** Mută textul din partea de sus a cercului în partea de jos. Literele sunt atunci cu capul spre centru.

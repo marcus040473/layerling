@@ -138,9 +138,11 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_list_edges` | listează muchiile CAD reale ale unui obiect |
 | `layerling_apply_edge_treatment` | teșește sau rotunjește muchiile alese |
 | `layerling_change_edge_treatment` | dă o altă dimensiune unei teșituri sau rotunjiri pe care corpul o are deja; cele mai noi sunt refăcute |
+| `layerling_add_moulding` | așază o cornișă, o plintă sau o ramă de-a lungul muchiilor alese, ca un corp separat |
 | `layerling_hollow_object` | scobește un corp cu un perete uniform |
-| `layerling_cut_out` | decupează un corp din altul ca să se potrivească: piesa rămâne, o copie mărită cu jocul este scăzută din celălalt corp; cu `keepBoth` piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc |
+| `layerling_cut_out` | decupează unul sau mai multe corpuri din altul ca să se potrivească: piesele rămân (`partId` sau `partIds`), iar copii mărite cu jocul sunt scăzute din celălalt corp; cu `keepBoth` (pentru o singură piesă) piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc |
 | `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, direct prin altul; ștanța rămâne și nu trebuie să-l atingă |
+| `layerling_break_bricks` | sparge un zid de cărămizi separate acolo unde îl acoperă alt corp, până devine ruină |
 | `layerling_offset_object` | construiește jocul unei potriviri presate: mărește sau micșorează un corp, ori adaugă copia mărită ca gaură, ori mută doar laturile |
 | `layerling_list_faces` | listează fețele unui corp exact |
 | `layerling_delete_faces` | șterge fețe și închide golul |
@@ -156,7 +158,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_create_folding_handle` | plasează un mâner de transport pliabil, ca {{ui:shape.foldingHandle}} din biblioteca de forme: printat pe loc, cu urechile și bolțurile lui, pe o față sau încastrat într-o tavă proprie |
 | `layerling_create_french_cleat` | plasează un French cleat, ca {{ui:shape.frenchCleat}} din biblioteca de forme: o șipcă pentru perete, una pentru obiect sau ambele, cu muchie înclinată și găuri de șurub cu lărgire conică |
 | `layerling_create_energy_chain` | așază un lanț portcablu, ca {{ui:shape.energyChain}} din biblioteca de forme: zalele în spirală tipărite dintr-o bucată, 10 × 15 sau 15 × 20, la cerere cu capete și uși |
-| `layerling_reference_image` | adaugă o imagine de referință dintr-o poză, ca {{ui:import.referenceImage}}, sau o mută, o rotește, o calibrează (două puncte ale pozei și distanța lor reală), o estompează sau o blochează - un ghid care nu este niciodată exportat sau printat; `trace` transformă partea ei întunecată sau luminoasă într-un corp din schiță așezat pe ea |
+| `layerling_reference_image` | adaugă o imagine de referință dintr-o poză, ca {{ui:import.referenceImage}}, sau o mută, o rotește, o calibrează (două puncte ale pozei și distanța lor reală), o estompează sau o blochează - un ghid care nu este niciodată exportat sau printat; `trace` transformă partea ei întunecată sau luminoasă într-un corp din schiță așezat pe ea; cu `paint` colorează imaginea pe corpuri |
 | `layerling_measure_section` | măsoară pe un plan de secțiune între două puncte care se fixează pe contur - grosimea peretelui, spații, potriviri |
 | `layerling_show_overhangs` | pornește sau oprește hașura surplombelor, setează unghiul și raportează pentru fiecare corp suprafața care ar avea nevoie de suporturi |
 | `layerling_estimate_print` | estimează volumul, greutatea și filamentul pentru selecție sau pentru tot proiectul: pentru un corp plin și, ca estimare aproximativă, cu pereți și umplere, ca fereastra de export |
@@ -190,7 +192,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_delete_custom_shape` | elimină o formă proprie; corpurile inserate rămân |
 | `layerling_show_workplane` | ascunde și arată platforma cu grila ei, de exemplu pentru o poză a părții de dedesubt (doar vizualizarea) |
 | `layerling_focus_mode` | pornește și oprește modul de concentrare: ascunde rândul de titlu și subsolul pentru mai mult spațiu (doar cadrul editorului) |
-| `layerling_view_mode` | pornește și oprește previzualizarea (bare și panouri ascunse, planul de lucru rămâne) sau prezentarea (doar modelul, ecran complet); salvează o rotație ca video sau GIF animat |
+| `layerling_view_mode` | pornește și oprește previzualizarea (bare și panouri ascunse, planul de lucru rămâne) sau prezentarea (doar modelul, ecran complet); salvează o rotație ca video sau GIF animat; dă prezentării un fundal propriu |
 | `layerling_detail_level` | citește sau setează nivelul de detaliu al editorului sau al schiței: câte ajutoare sunt desenate în jurul modelului (doar vizualizarea) |
 | `layerling_set_section_view` | taie vizualizarea de-a lungul unui plan ca să privești înăuntru (doar vizualizarea, nu se taie nimic) |
 | `layerling_measurements` | arată sau ascunde măsurătorile ruletei și le listează cu lungimile lor, ascunde sau arată dimensiunile din jurul selecției ca [[Q]] și introduce o lungime pentru una dintre ele, ceea ce mută corpul de la capătul ei ca un clic pe numărul ei |

@@ -106,10 +106,12 @@ Un texto no tiene por qué construirse con letras rellenas. {{ui:prop.textFill}}
 - **{{ui:prop.textFill.outline}}:** una línea que sigue el contorno de las letras, mitad por dentro y mitad por fuera.
 - **{{ui:prop.textFill.outer}}:** una línea que rodea las letras por fuera.
 - **{{ui:prop.textFill.inner}}:** una línea por el interior de las letras.
+- **{{ui:prop.sketchFill.grow}}:** las letras rellenas, más gruesas por todo el contorno en la anchura de la línea; las letras que se tocan se unen en una sola pieza.
+- **{{ui:prop.sketchFill.shrink}}:** las letras rellenas, más finas por todo el contorno en la anchura de la línea, por ejemplo como holgura para una incrustación.
 
-Si eliges una línea, aparecen dos ajustes justo debajo de la lista: {{ui:prop.sketchLineWidth}} fija el grosor de la línea, y {{ui:sketch.strokeJoin}}, cómo dobla las esquinas ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Los ajustes menos habituales están en {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} deja fuera los huecos de la O, la A o la e, y {{ui:prop.textWider}} mantiene las letras rellenas y las engorda por todo el contorno en la anchura de la línea; las letras que se tocan se unen en una sola pieza.
+Con cualquier opción que no sea {{ui:prop.textFill.filled}}, aparecen dos ajustes justo debajo de la lista: {{ui:prop.sketchLineWidth}} fija el grosor de la línea, o cuánto se ensanchan o estrechan las letras, y {{ui:sketch.strokeJoin}}, cómo dobla las esquinas ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Debajo, {{ui:prop.sketchSilhouette}} deja fuera los huecos de la O, la A o la e.
 
-Con una línea exterior, una línea centrada o «Más ancho», el recuadro del texto crece, pero las letras conservan su tamaño. {{ui:prop.bevel}} y {{ui:prop.segments}} solo existen para las letras rellenas.
+Con una línea exterior, una línea centrada o {{ui:prop.sketchFill.grow}}, el recuadro del texto crece, pero las letras conservan su tamaño. Si {{ui:prop.sketchFill.shrink}} no deja nada de las letras, aparece un aviso debajo de {{ui:prop.textFill}}; un texto vacío no corta nada y se omite al exportar. {{ui:prop.bevel}} y {{ui:prop.segments}} solo existen para las letras rellenas.
 
 ## Capas y placas con nombre
 
@@ -202,7 +204,7 @@ Escanea el código con el móvil antes de imprimirlo, y otra vez después. Oscur
 
 En cuanto lo activas, el texto recorre el círculo. Todas las letras se apoyan en la misma línea base, tan regulares como en un texto normal. Hay cinco ajustes:
 
-- **{{ui:prop.textRadius}}** (de 5 a 500 mm): El radio del círculo por el que va la línea base de las letras. Las letras se quedan donde están; solo cambia su curvatura.
+- **{{ui:prop.textRadius}}** (de 5 a 5000 mm): El radio del círculo por el que va la línea base de las letras. Las letras se quedan donde están; solo cambia su curvatura. El deslizador llega hasta 500 mm; escribe los valores mayores en el campo.
 - **{{ui:prop.textLetterWidth}}** (de 25 a 400 %): Qué tan ancha se dibuja cada letra, en porcentaje de su propio ancho. Por debajo de 100 las letras se estrechan, por encima se ensanchan; su altura se mantiene y el arco que ocupan crece o se acorta con ellas. Por ejemplo, para un rótulo alto y estrecho en una moneda. En el texto recto lo hace {{ui:prop.textStretch}} con el marco.
 - **{{ui:prop.textFullCircle}}:** Cierra el círculo: las letras se reparten de forma uniforme por toda la vuelta, de modo que el hueco entre la última letra y la primera es igual que entre las demás. Por ejemplo, para un anillo de fechas («1 2 3 … 31»), una esfera o una escala. Si el texto tiene espacios, en la unión también queda un espacio. La unión queda frente al centro del texto; gira el texto para moverla. Las letras conservan su tamaño; solo se reduce un texto demasiado largo para el círculo. Sin esta opción, un texto ocupa como máximo el 84 % del círculo. No disponible con {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** Lleva el texto de la parte de arriba del círculo a la de abajo. Las letras apuntan entonces con la cabeza hacia el centro.

@@ -138,9 +138,11 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_list_edges` | felsorolja egy objektum valódi CAD-éleit |
 | `layerling_apply_edge_treatment` | kiválasztott éleket tör le vagy kerekít le |
 | `layerling_change_edge_treatment` | más méretet ad egy meglévő letörésnek vagy lekerekítésnek; az újabbak újra felkerülnek |
+| `layerling_add_moulding` | párkányt, szegőlécet vagy keretet helyez el a kiválasztott élek mentén, önálló testként |
 | `layerling_hollow_object` | egyenletes fallal üregel ki egy testet |
-| `layerling_cut_out` | kivág egy testet egy másikból, hogy illeszkedjenek: az alkatrész marad, a hézaggal megnövelt másolatot kivonja a másik testből; a `keepBoth` opcióval az alkatrész vágóforma, a test pedig a helyén két darabra vágódik |
+| `layerling_cut_out` | kivág egy vagy több testet egy másikból, hogy illeszkedjenek: az alkatrészek maradnak (`partId` vagy `partIds`), a hézaggal megnövelt másolatokat kivonja a másik testből; a `keepBoth` opcióval (egy alkatrésznél) az alkatrész vágóforma, a test pedig a helyén két darabra vágódik |
 | `layerling_punch` | egy test körvonalát x, y vagy z mentén nézve egyenesen átüti egy másikon; a lyukasztó megmarad, és nem kell érintenie |
+| `layerling_break_bricks` | egy másik test által takart helyen rommá bontja a különálló téglás falat |
 | `layerling_offset_object` | eltolja a test minden lapját az illesztés játékához: nagyítja vagy kicsinyíti, vagy lyukként adja hozzá a megnagyobbított másolatot, vagy csak az oldalakat tolja el |
 | `layerling_list_faces` | felsorolja egy pontos test lapjait |
 | `layerling_delete_faces` | lapokat töröl, és bezárja a rést |
@@ -156,7 +158,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_create_folding_handle` | lehajtható hordfogantyút tesz le, mint az alakzatkönyvtár {{ui:shape.foldingHandle}} eleme: fülekkel és csapokkal egyben nyomtatva, egy felületen vagy saját tálcába süllyesztve |
 | `layerling_create_french_cleat` | French cleatet tesz le, mint az alakzatkönyvtár {{ui:shape.frenchCleat}} eleme: egy lécet a falra, egyet a tárgyra vagy mindkettőt, ferde éllel és süllyesztett csavarlyukakkal |
 | `layerling_create_energy_chain` | energialáncot tesz le, mint az alakzatkönyvtár {{ui:shape.energyChain}} eleme: a szemek spirálban, egyben nyomtatva, 10 × 15 vagy 15 × 20, kérésre végelemekkel és ajtókkal |
-| `layerling_reference_image` | képből mintaképet ad hozzá, mint a {{ui:import.referenceImage}}, vagy egyet mozgat, forgat, kalibrál (a kép két pontja és valódi távolságuk), halványít vagy zárol - segédlet, amely sosem exportálódik és sosem nyomtatódik; a `trace` a sötét vagy világos részéből rajta álló vázlattestet készít |
+| `layerling_reference_image` | képből mintaképet ad hozzá, mint a {{ui:import.referenceImage}}, vagy egyet mozgat, forgat, kalibrál (a kép két pontja és valódi távolságuk), halványít vagy zárol - segédlet, amely sosem exportálódik és sosem nyomtatódik; a `trace` a sötét vagy világos részéből rajta álló vázlattestet készít; a `paint` beállítással a képet a testekre festi |
 | `layerling_measure_section` | egy vágósíkon két, a körvonalhoz illeszkedő pont között mér – falvastagság, rések, illesztések |
 | `layerling_show_overhangs` | be- vagy kikapcsolja a túlnyúlások sraffozását, beállítja a szöget, és minden testnél megadja azt a területet, amelyhez támasz kellene |
 | `layerling_estimate_print` | megbecsüli a térfogatot, a tömeget és a filamentet a kijelöléshez vagy a teljes tervhez: tömör testre, és durva becslésként falakkal és kitöltéssel, mint az exportálási ablak |
@@ -190,7 +192,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_delete_custom_shape` | eltávolít egy saját alakzatot; a beillesztett testek megmaradnak |
 | `layerling_show_workplane` | elrejti és megmutatja a tárgyasztalt a rácsával, például az alsó oldalról készülő képhez (csak a nézet) |
 | `layerling_focus_mode` | be- és kikapcsolja a fókusz módot: elrejti a címsort és a láblécet, hogy több hely legyen (csak a szerkesztő kerete) |
-| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő); egy fordulatot videóként vagy mozgó GIF-ként ment |
+| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő); egy fordulatot videóként vagy mozgó GIF-ként ment; saját hátteret ad a bemutatónak |
 | `layerling_detail_level` | kiolvassa vagy beállítja a szerkesztő vagy a vázlat részletességét: mennyi segédjelzés látszik a modell körül (csak a nézet) |
 | `layerling_set_section_view` | egy sík mentén felnyitja a nézetet, hogy belenézz (csak a nézet, semmi sem vágódik szét) |
 | `layerling_measurements` | megjeleníti vagy elrejti a mérőszalag méréseit, és felsorolja őket a hosszukkal, és elrejti vagy megjeleníti a kijelölés körüli méreteket, mint a [[Q]], és hosszt ír be az egyikhez, ami a végén lévő testet úgy mozdítja el, mint a számra kattintás |

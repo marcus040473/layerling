@@ -30,9 +30,10 @@ import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { cutAlongFacePaint, facetRises, PAINT_CUT_PREVIEW_TIME, PAINT_CUT_TIME, type FacetRises, type PaintCutMesh } from "@/lib/facePaintCut";
 import { closeSeams } from "@/lib/meshSeams";
 import { loadedManifoldRuntime, manifoldBrokeOn, manifoldGaveUpOn, manifoldRevision, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { canPaintShape, normalizePaintStroke, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
-import { mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { canPaintShape, normalizePaintStroke, PAINT_MAX_PATH_POINTS, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
+import { isNonSolidShape, mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
+import { isKeepShapeZone } from "@/lib/keepShapeZone";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -131,8 +132,8 @@ export function paintStrokeAt(shape: WorkplaneShape, point: THREE.Vector3Like, n
   return normalizePaintStroke(raw);
 }
 
-/** A point of a brush line as the view gives it: where it lies on the body and the face's normal, in the world, and the pen's pressure. */
-export type PaintBrushSample = { point: THREE.Vector3Like; normal: THREE.Vector3Like; pressure?: number | null };
+/** A point of a brush line as the view gives it: where it lies on the body and the face's normal, in the world, the pen's pressure, and which body it is. */
+export type PaintBrushSample = { point: THREE.Vector3Like; normal: THREE.Vector3Like; pressure?: number | null; shapeId?: string };
 
 /**
  * A brush stroke along points the pointer took over the body, in the world (Discussion #1778). Points closer
@@ -235,6 +236,8 @@ export type PaintLassoView = {
   up: THREE.Vector3Like;
   forward: THREE.Vector3Like;
   perspective: boolean;
+  /** Part of the design was cut away in the view (the section or the layer view): what hides what is not told from the bodies then. */
+  cutAway?: boolean;
 };
 
 /** A lasso stroke from the shape drawn on the screen (see PaintStroke.outline for its units) and the view it was drawn in. */
@@ -1307,31 +1310,67 @@ function seenFaces(mesh: WorkMesh, normals: Float64Array, candidates: Uint8Array
   // A lasso that missed the body: nothing to look for, so no tree over the whole mesh is built.
   if (!candidates.includes(1)) return new Uint8Array(candidates.length);
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
-  geometry.setIndex(mesh.faces);
-  const bvh = new MeshBVH(geometry);
-  const size = bounds(mesh).getSize(new THREE.Vector3()).length();
-  const lift = Math.max(1e-4, size * 1e-5);
-  const middle = new THREE.Vector3();
-  const towards = new THREE.Vector3();
-  const ray = new THREE.Ray();
-  const seen = new Uint8Array(candidates.length);
-  for (let face = 0; face < candidates.length; face += 1) {
-    if (!candidates[face]) continue;
-    centroid(mesh, face, middle);
-    if (eye) towards.subVectors(eye, middle);
-    else towards.copy(look).negate();
-    const distance = eye ? towards.length() : Number.POSITIVE_INFINITY;
-    towards.normalize();
-    const facing = normals[face * 3] * towards.x + normals[face * 3 + 1] * towards.y + normals[face * 3 + 2] * towards.z;
-    if (facing <= 1e-6) continue;
-    ray.origin.copy(middle).addScaledVector(towards, lift);
-    ray.direction.copy(towards);
-    const hit = bvh.raycastFirst(ray, THREE.DoubleSide, 0, distance);
-    if (!hit) seen[face] = 1;
+  try {
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
+    geometry.setIndex(mesh.faces);
+    const bvh = new MeshBVH(geometry);
+    const size = bounds(mesh).getSize(new THREE.Vector3()).length();
+    const lift = Math.max(1e-4, size * 1e-5);
+    const middle = new THREE.Vector3();
+    const towards = new THREE.Vector3();
+    const ray = new THREE.Ray();
+    const seen = new Uint8Array(candidates.length);
+    for (let face = 0; face < candidates.length; face += 1) {
+      if (!candidates[face]) continue;
+      centroid(mesh, face, middle);
+      if (eye) towards.subVectors(eye, middle);
+      else towards.copy(look).negate();
+      const distance = eye ? towards.length() : Number.POSITIVE_INFINITY;
+      towards.normalize();
+      const facing = normals[face * 3] * towards.x + normals[face * 3 + 1] * towards.y + normals[face * 3 + 2] * towards.z;
+      if (facing <= 1e-6) continue;
+      ray.origin.copy(middle).addScaledVector(towards, lift);
+      ray.direction.copy(towards);
+      const hit = bvh.raycastFirst(ray, THREE.DoubleSide, 0, distance);
+      if (!hit) seen[face] = 1;
+    }
+    return seen;
+  } finally {
+    geometry.dispose();
   }
-  geometry.dispose();
-  return seen;
+}
+
+/** Two faces whose normals differ by less than this many degrees belong to one surface of a body, for what other bodies hide. */
+const SIGHT_SURFACE_TURN = 30;
+
+/** Whether two faces side by side belong to one surface, by their normals with the body's stretch since the stroke taken out. */
+function oneSurface(normals: Float64Array, stretch: THREE.Vector3) {
+  const limit = Math.cos(THREE.MathUtils.degToRad(SIGHT_SURFACE_TURN));
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  return (from: number, to: number) => {
+    a.fromArray(normals, from * 3).multiply(stretch);
+    b.fromArray(normals, to * 3).multiply(stretch);
+    const lengths = a.length() * b.length();
+    // A face that shrank to nothing has no normal and parts nothing.
+    return lengths < 1e-14 || a.dot(b) >= limit * lengths;
+  };
+}
+
+/** Of a lasso's faces, those on the surfaces that other bodies left in sight when it was drawn (the stroke's `path`). */
+function surfacesInSight(mesh: WorkMesh, normals: Float64Array, region: Uint8Array, stroke: PaintStroke, stretch: THREE.Vector3, reach: number, neighbours: Int32Array) {
+  const faces = Int32Array.from(region.keys()).filter((face) => region[face] === 1);
+  const same = oneSurface(normals, stretch);
+  const kept = new Uint8Array(region.length);
+  stroke.path!.forEach((entry, index) => {
+    const point = new THREE.Vector3(...entry).multiply(stretch);
+    const normal = new THREE.Vector3(...stroke.normals![index]).divide(stretch).normalize();
+    const seed = seedFace(mesh, normals, point, normal, reach, region, faces);
+    if (seed < 0 || kept[seed]) return;
+    const surface = spread(mesh, neighbours, seed, (from, to) => region[to] === 1 && same(from, to));
+    for (const face of faces) if (surface[face]) kept[face] = 1;
+  });
+  return kept;
 }
 
 /**
@@ -1625,6 +1664,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
         const eye = stroke.perspective ? new THREE.Vector3(...stroke.origin!).multiply(stretch) : null;
         const look = new THREE.Vector3(...stroke.forward!).multiply(stretch).normalize();
         region = seenFaces(mesh, normals, inside, eye, look);
+        if (stroke.path?.length) region = surfacesInSight(mesh, normals, region, stroke, stretch, reachFor(box!), neighboursOf());
         if (!region.some(Boolean)) region = null;
       }
     }
@@ -1638,9 +1678,9 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   for (let index = 0; index < mesh.positions.length; index += 3) vertices.push([mesh.positions[index], mesh.positions[index + 1], mesh.positions[index + 2]]);
   const faces: [number, number, number][] = [];
   for (let index = 0; index < mesh.faces.length; index += 3) faces.push([mesh.faces[index], mesh.faces[index + 1], mesh.faces[index + 2]]);
-  // No stroke cut the mesh: it is as closeSeams left it. When that is a closed one, closeSeams would leave it as it is the
-  // next time too - every corner is alone on its place of the grid and in use, no face has shrunk to a line, no edge is open.
-  if (mesh.positions === shared.positions && shared.closed && faces.every(([a, b, c]) => a !== b && b !== c && c !== a)) sharedMeshes.set(vertices, faces);
+  // A closed mesh (either untouched from closeSeams or cut by cutAlong, which already ran closeSeams) is already welded
+  // and closed, so subsequent strokes (appendPaintStrokeOnMesh, second lasso) skip a redundant closeSeams pass.
+  if (closed && faces.every(([a, b, c]) => a !== b && b !== c && c !== a)) sharedMeshes.set(vertices, faces);
   return { vertices, faces, colors: mesh.colors, skipped, cuts, cut: cut && strokes.some(paintStrokeCuts), cutOk: cut || !strokes.some(paintStrokeCuts) };
 }
 
@@ -1660,10 +1700,74 @@ function faceStrokeRegion(stroke: PaintStroke, baseOf: ArrayLike<number>, map?: 
   return any ? region : null;
 }
 
-const MAX_PAINTED_MESHES = 16;
-/** The faces the kept painted meshes may hold together: 16 of a body up to 125,000 faces, fewer of a larger one. */
+/** As many as a design painted all at once may show (Discussion #3096): with fewer kept, each drawing of it laid the strokes again. */
+const MAX_PAINTED_MESHES = 600;
+/** The faces the kept painted meshes may hold together: 600 of a body up to 3,300 faces, fewer of a larger one. */
 const MAX_PAINTED_MESH_FACES = 2_000_000;
-const paintedMeshCache: Array<{ shape: WorkplaneShape; revision: number; fontState: string; painted: PaintedMesh }> = [];
+type PaintedCacheEntry = { shape: WorkplaneShape; revision: number; fontState: string; painted: PaintedMesh };
+const paintedMeshCache = new Set<PaintedCacheEntry>();
+/** Weak on both sides: the Undo history holds the strokes, and an entry the limits let go would live on with them. */
+const paintedByStrokes = new WeakMap<readonly PaintStroke[], WeakRef<PaintedCacheEntry>>();
+let paintedMeshFaces = 0;
+
+function storePaintedCacheEntry(shape: WorkplaneShape, revision: number, fontState: string, painted: PaintedMesh) {
+  const entry: PaintedCacheEntry = { shape: { ...shape }, revision, fontState, painted };
+  paintedMeshCache.add(entry);
+  if (shape.paint) paintedByStrokes.set(shape.paint, new WeakRef(entry));
+  paintedMeshFaces += painted.faces.length;
+  while (paintedMeshCache.size > MAX_PAINTED_MESHES || (paintedMeshCache.size > 2 && paintedMeshFaces > MAX_PAINTED_MESH_FACES)) {
+    const oldest = paintedMeshCache.values().next().value;
+    if (!oldest) break;
+    paintedMeshCache.delete(oldest);
+    paintedMeshFaces -= oldest.painted.faces.length;
+  }
+}
+
+/**
+ * Adds one stroke onto an already-painted mesh (or builds from the base mesh when `current` is null) without
+ * polluting paintedMeshCache with intermediate states; used by picturePaintSteps so a multi-colour run caches only
+ * each finished body instead of evicting earlier bodies with intermediate strokes.
+ */
+export function appendPaintStrokeOnMesh(
+  runtime: ManifoldToplevel | null,
+  shape: WorkplaneShape,
+  current: PaintedMesh | null,
+  stroke: PaintStroke,
+  nextPaint?: readonly PaintStroke[],
+): PaintedMesh {
+  const nextStrokes = nextPaint ?? [...(shape.paint ?? []), stroke];
+  const activeRuntime = runtime && !manifoldGaveUpOn(nextStrokes) ? runtime : null;
+  let result: PaintedMesh;
+  if (current) {
+    const added = paintMeshWithStrokes(activeRuntime, { name: shape.name, vertices: current.vertices, faces: current.faces }, [stroke], size3(shape), current.colors);
+    const cutOk = (current.cutOk ?? current.cut) && (added.cutOk ?? added.cut);
+    result = {
+      ...added,
+      skipped: current.skipped + added.skipped,
+      cuts: (current.cuts ?? 0) + (added.cuts ?? 0),
+      cutOk,
+      cut: cutOk && nextStrokes.some(paintStrokeCuts),
+    };
+  } else {
+    let base: MeshData;
+    try {
+      base = paintBaseMesh(shape);
+    } catch (error) {
+      noteManifoldFault(error, nextStrokes);
+      throw error;
+    }
+    result = paintMeshWithStrokes(activeRuntime, base, [stroke], size3(shape));
+  }
+  if (activeRuntime && loadedManifoldRuntime() !== activeRuntime) manifoldBrokeOn(nextStrokes);
+  return result;
+}
+
+/** Stores a finished painted mesh in the cache (companion to appendPaintStrokeOnMesh); `revision` is the kernel's it was begun with. */
+export function rememberPaintedBodyMesh(shape: WorkplaneShape, painted: PaintedMesh, revision: number) {
+  if (!shape.paint?.length || !canPaintShape(shape)) return;
+  // Kept under a lost kernel's revision, as paintedBodyMesh does: with the fresh one the strokes are laid again.
+  storePaintedCacheEntry(shape, revision, paintFontState(shape), painted);
+}
 
 /**
  * What a painted text or a bin with letters was built from besides its fields: whether the fonts were there and which of
@@ -1695,11 +1799,19 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   const runtime = loaded && !manifoldGaveUpOn(shape.paint) ? loaded : null;
   const revision = manifoldRevision();
   const fontState = paintFontState(shape);
-  const index = paintedMeshCache.findIndex((entry) => entry.revision === revision && entry.fontState === fontState && entry.shape.paint === shape.paint && sameShapeApartFromPlacement(entry.shape, shape));
-  if (index >= 0) {
-    const [entry] = paintedMeshCache.splice(index, 1);
-    paintedMeshCache.push(entry);
-    return entry.painted;
+  const fast = paintedByStrokes.get(shape.paint)?.deref();
+  if (fast && paintedMeshCache.has(fast) && fast.revision === revision && fast.fontState === fontState && fast.shape.paint === shape.paint && sameShapeApartFromPlacement(fast.shape, shape)) {
+    paintedMeshCache.delete(fast);
+    paintedMeshCache.add(fast);
+    return fast.painted;
+  }
+  for (const entry of paintedMeshCache) {
+    if (entry.revision === revision && entry.fontState === fontState && entry.shape.paint === shape.paint && sameShapeApartFromPlacement(entry.shape, shape)) {
+      paintedMeshCache.delete(entry);
+      paintedMeshCache.add(entry);
+      paintedByStrokes.set(shape.paint, new WeakRef(entry));
+      return entry.painted;
+    }
   }
   // A stroke added to strokes laid already (the paint tool adds one at a time): only the new ones are laid, onto the mesh
   // as those left it, instead of every stroke again - on a large body each takes a cut of the whole mesh.
@@ -1745,12 +1857,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   }
   // Kept under the lost kernel's revision: with the fresh one the strokes are laid again.
   if (runtime && loadedManifoldRuntime() !== runtime) manifoldBrokeOn(strokes);
-  paintedMeshCache.push({ shape: { ...shape }, revision, fontState, painted });
-  while (paintedMeshCache.length > MAX_PAINTED_MESHES) paintedMeshCache.shift();
-  // On a large body every stroke keeps a whole mesh: the oldest go once the faces kept pass the budget, the last two
-  // (this stroke and the one before, for an undo) always stay (Antigravity round 40, point 9).
-  let kept = paintedMeshCache.reduce((sum, entry) => sum + entry.painted.faces.length, 0);
-  while (paintedMeshCache.length > 2 && kept > MAX_PAINTED_MESH_FACES) kept -= paintedMeshCache.shift()!.painted.faces.length;
+  storePaintedCacheEntry(shape, revision, fontState, painted);
   return painted;
 }
 
@@ -1767,9 +1874,13 @@ export function paintColoursWholeFaces(shape: WorkplaneShape) {
   }
 }
 
-/** Forget the painted meshes kept: in tests, and when the editor closes (Antigravity round 40, point 9). */
+/** Forget the painted meshes kept: in tests, on design switch, and when the editor closes (Antigravity round 40, point 9). */
 export function clearPaintedMeshCache() {
-  paintedMeshCache.length = 0;
+  paintedMeshCache.clear();
+  paintedMeshFaces = 0;
+  for (const entry of sightBodies) entry.geometry.dispose();
+  sightBodies.clear();
+  sightBodyFaces = 0;
 }
 
 /** The export meshes paintedWorldMesh made, with the colours of their faces, while they are in use. */
@@ -1939,10 +2050,15 @@ function paintedFaceTree(painted: MeshData) {
     positions[index * 3 + 2] = z;
   }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(painted.faces), 1));
-  // Indirect, so the tree leaves the faces in their order and a hit's face is the painted mesh's own.
-  return { bvh: new MeshBVH(geometry, { indirect: true }), dispose: () => geometry.dispose() };
+  try {
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(painted.faces), 1));
+    // Indirect, so the tree leaves the faces in their order and a hit's face is the painted mesh's own.
+    return { bvh: new MeshBVH(geometry, { indirect: true }), dispose: () => geometry.dispose() };
+  } catch (error) {
+    geometry.dispose();
+    throw error;
+  }
 }
 
 /**
@@ -1973,4 +2089,258 @@ function colorsOfFacesBelow<T>(mesh: MeshData, painted: MeshData, colors: readon
     other.set(cornerA.fromArray(painted.vertices[i]), cornerB.fromArray(painted.vertices[j]), cornerC.fromArray(painted.vertices[k])).getNormal(otherNormal);
     return otherNormal.dot(normal) > 0.9 ? colors[hit.faceIndex] : undefined;
   });
+}
+
+type SightBody = { shape: WorkplaneShape; revision: number; fontState: string; mesh: MeshData; bvh: MeshBVH; box: THREE.Box3; geometry: THREE.BufferGeometry };
+/** The bodies looked past last, each with a tree over its own mesh: the next lasso over the same bodies builds none. */
+const sightBodies = new Set<SightBody>();
+/** Weak on both sides, as paintedByStrokes. */
+const sightBodyByShape = new WeakMap<WorkplaneShape, WeakRef<SightBody>>();
+let sightBodyFaces = 0;
+/** At most this many distinct sight bodies kept: far more than one design shows, or every lasso over it would build all their trees again. */
+const MAX_SIGHT_BODIES = 5000;
+/** The faces the bodies kept may hold together. */
+const MAX_SIGHT_FACES = 2_000_000;
+
+function sightBody(given: WorkplaneShape): SightBody | null {
+  const shape = given.paint ? { ...given, paint: undefined } : given;
+  const revision = manifoldRevision();
+  const fontState = paintFontState(shape);
+  const fast = sightBodyByShape.get(given)?.deref();
+  if (fast && sightBodies.has(fast) && fast.revision === revision && fast.fontState === fontState && sameShapeApartFromPlacement(fast.shape, shape)) {
+    sightBodies.delete(fast);
+    sightBodies.add(fast);
+    return fast;
+  }
+  for (const entry of sightBodies) {
+    if (entry.revision === revision && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape)) {
+      sightBodies.delete(entry);
+      sightBodies.add(entry);
+      sightBodyByShape.set(given, new WeakRef(entry));
+      return entry;
+    }
+  }
+  const mesh = paintBaseMesh(shape);
+  if (!mesh.faces.length) return null;
+  const positions = new Float32Array(mesh.vertices.length * 3);
+  for (let index = 0; index < mesh.vertices.length; index += 1) {
+    const [x, y, z] = mesh.vertices[index];
+    positions[index * 3] = x;
+    positions[index * 3 + 1] = y;
+    positions[index * 3 + 2] = z;
+  }
+  const geometry = new THREE.BufferGeometry();
+  let made: SightBody;
+  try {
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(mesh.faces), 1));
+    geometry.computeBoundingBox();
+    made = { shape, revision, fontState, mesh, bvh: new MeshBVH(geometry), box: geometry.boundingBox!, geometry };
+  } catch (error) {
+    geometry.dispose();
+    throw error;
+  }
+  sightBodies.add(made);
+  sightBodyByShape.set(given, new WeakRef(made));
+  sightBodyFaces += made.mesh.faces.length;
+  while (sightBodies.size > MAX_SIGHT_BODIES || (sightBodies.size > 1 && sightBodyFaces > MAX_SIGHT_FACES)) {
+    const dropped = sightBodies.values().next().value;
+    if (!dropped) break;
+    sightBodies.delete(dropped);
+    sightBodyFaces -= dropped.mesh.faces.length;
+    dropped.geometry.dispose();
+  }
+  return made;
+}
+
+/** A body that may stand between the eye and a surface: its tree, the way into its own frame, and its box in the world. */
+export type PaintOccluder = { id: string; bvh: MeshBVH; into: THREE.Matrix4; box: THREE.Box3 };
+
+/**
+ * A body with only what hides something: a bundle with its see-through parts hidden, or null where nothing is left.
+ * Hidden, not left out: the bundle's parts are fitted into its box, and all of them count for that.
+ */
+function opaqueBody(shape: WorkplaneShape): WorkplaneShape | null {
+  if (shape.hidden || shape.hole || shape.transparent || isKeepShapeZone(shape)) return null;
+  if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length) return shape;
+  const parts = shape.groupedShapes.map(opaqueBody);
+  if (parts.every((part) => part === null)) return null;
+  if (parts.every((part, index) => part === shape.groupedShapes![index])) return shape;
+  return { ...shape, groupedShapes: parts.map((part, index) => part ?? { ...shape.groupedShapes![index], hidden: true }) };
+}
+
+/**
+ * The bodies of a design that hide what stands behind them: the solid ones in view. A hole, a sketch, a ruler or a
+ * reference picture hides nothing, nor does a body drawn see-through.
+ */
+export function paintOccluders(shapes: readonly WorkplaneShape[]): PaintOccluder[] {
+  return shapes.flatMap((given) => {
+    const shape = given.previewOnly || isNonSolidShape(given) ? null : opaqueBody(given);
+    if (!shape) return [];
+    try {
+      const body = sightBody(shape);
+      if (!body) return [];
+      const matrix = paintBodyMatrix(shape);
+      return [{ id: shape.id, bvh: body.bvh, into: matrix.clone().invert(), box: body.box.clone().applyMatrix4(matrix) }];
+    } catch (error) {
+      noteManifoldFault(error);
+      return [];
+    }
+  });
+}
+
+/** Whether a lasso's shape and a body's box can meet on the screen: false only where they surely do not. */
+function lassoMeetsBox(view: PaintLassoView, outline: ReadonlyArray<[number, number]>, box: THREE.Box3) {
+  const reach = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  const corner = new THREE.Vector3();
+  for (let index = 0; index < 8; index += 1) {
+    corner.set(index & 1 ? box.max.x : box.min.x, index & 2 ? box.max.y : box.min.y, index & 4 ? box.max.z : box.min.z).sub(view.origin as THREE.Vector3);
+    const depth = corner.dot(view.forward as THREE.Vector3);
+    // The eye stands beside the body or in it: no box on the screen to go by.
+    if (view.perspective && depth <= 1e-6) return true;
+    const scale = view.perspective ? 1 / depth : 1;
+    const x = corner.dot(view.right as THREE.Vector3) * scale;
+    const y = corner.dot(view.up as THREE.Vector3) * scale;
+    reach.minX = Math.min(reach.minX, x);
+    reach.maxX = Math.max(reach.maxX, x);
+    reach.minY = Math.min(reach.minY, y);
+    reach.maxY = Math.max(reach.maxY, y);
+  }
+  let left = true, right = true, below = true, above = true;
+  for (const [x, y] of outline) {
+    left &&= x < reach.minX;
+    right &&= x > reach.maxX;
+    below &&= y < reach.minY;
+    above &&= y > reach.maxY;
+  }
+  return !(left || right || below || above);
+}
+
+/** A surface is looked at from the eye at places about this far apart (mm), at least and at most so many of them. */
+const SIGHT_SPACING = 2;
+const SIGHT_MIN_SAMPLES = 24;
+const SIGHT_MAX_SAMPLES = 400;
+/** A place counts as in sight when it shows this far round it too (mm): not through the gap between two bricks. */
+const SIGHT_CLEAR = 0.3;
+
+/**
+ * A lasso drawn over several bodies at once, as a stroke of one of them (Discussion #3096): what the eye saw of it past
+ * the other bodies (`others`, from paintOccluders; the body itself among them is left out). Of the body's surfaces inside
+ * the shape - parted where they turn sharply, so a brick's front is one and its top another - only those of which a part
+ * is in sight are painted, and those whole: the face a brick lies on another with stays clean, and a body wholly behind
+ * others gets no stroke. Null when there is nothing to paint.
+ */
+export function paintLassoStrokeInSight(shape: WorkplaneShape, view: PaintLassoView, outline: ReadonlyArray<[number, number]>, settings: PaintToolSettings, others: readonly PaintOccluder[]): PaintStroke | null {
+  const body = sightBody(shape);
+  const matrix = paintBodyMatrix(shape);
+  const worldBox = body ? body.box.clone().applyMatrix4(matrix) : null;
+  if (!body || !worldBox || !lassoMeetsBox(view, outline, worldBox)) return null;
+  const stroke = paintLassoStroke(shape, view, outline, settings);
+  if (!stroke) return null;
+  // The stroke laid alone, in a colour of its own, tells the faces it paints on the body by itself.
+  const mark = "#010203";
+  const laid = paintMeshWithStrokes(loadedManifoldRuntime(), body.mesh, [{ ...stroke, color: mark }], size3(shape));
+  if (laid.skipped) return null;
+  const eye = view.perspective ? new THREE.Vector3(view.origin.x, view.origin.y, view.origin.z) : null;
+  const back = new THREE.Vector3(-view.forward.x, -view.forward.y, -view.forward.z).normalize();
+  const right = new THREE.Vector3(view.right.x, view.right.y, view.right.z).normalize();
+  const up = new THREE.Vector3(view.up.x, view.up.y, view.up.z).normalize();
+  // Pre-filter occluders in orthographic view to those whose screen-space and depth bounds can actually intersect a ray
+  // from this body (plus SIGHT_CLEAR margin) toward the eye, avoiding O(N^2) checks across hundreds of unrelated bodies.
+  const projectBox = (box: THREE.Box3) => {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let i = 0; i < 8; i += 1) {
+      const cx = (i & 1 ? box.max.x : box.min.x) - view.origin.x;
+      const cy = (i & 2 ? box.max.y : box.min.y) - view.origin.y;
+      const cz = (i & 4 ? box.max.z : box.min.z) - view.origin.z;
+      const x = cx * right.x + cy * right.y + cz * right.z;
+      const y = cx * up.x + cy * up.y + cz * up.z;
+      const z = -(cx * back.x + cy * back.y + cz * back.z);
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    return { minX, maxX, minY, maxY, minZ, maxZ };
+  };
+  const selfProj = !eye ? projectBox(worldBox) : null;
+  const front = others.filter((other) => {
+    if (other.id === shape.id) return false;
+    if (!selfProj) return true;
+    const op = projectBox(other.box);
+    return op.minZ <= selfProj.maxZ + 1e-2
+      && op.maxX >= selfProj.minX - SIGHT_CLEAR - 1e-2 && op.minX <= selfProj.maxX + SIGHT_CLEAR + 1e-2
+      && op.maxY >= selfProj.minY - SIGHT_CLEAR - 1e-2 && op.minY <= selfProj.maxY + SIGHT_CLEAR + 1e-2;
+  });
+  if (view.cutAway || !front.length) return stroke;
+  const mesh: WorkMesh = { positions: laid.vertices.flat(), faces: laid.faces.flat(), colors: laid.colors };
+  const normals = faceNormals(mesh);
+  const region = Uint8Array.from(laid.colors, (color) => (color === mark ? 1 : 0));
+  const neighbours = faceNeighbours(mesh);
+  const same = oneSurface(normals, new THREE.Vector3(1, 1, 1));
+  const done = new Uint8Array(region.length);
+  const ray = new THREE.Ray();
+  const local = new THREE.Ray();
+  const entry = new THREE.Vector3();
+  const free = (point: THREE.Vector3) => {
+    const towards = eye ? new THREE.Vector3().subVectors(eye, point) : back.clone();
+    const distance = eye ? towards.length() : Number.POSITIVE_INFINITY;
+    ray.direction.copy(towards.normalize());
+    ray.origin.copy(point).addScaledVector(ray.direction, 1e-3);
+    return front.every((other) => {
+      const meets = other.box.containsPoint(ray.origin) || ray.intersectBox(other.box, entry);
+      if (!meets) return true;
+      local.copy(ray).applyMatrix4(other.into);
+      // The bodies stand in the world at their own size: a way into a body's frame changes no length.
+      return !other.bvh.raycastFirst(local, THREE.DoubleSide, 0, distance);
+    });
+  };
+  const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const triangle = new THREE.Triangle(corners[0], corners[1], corners[2]);
+  const setFace = (face: number) => corners.forEach((corner, at) => corner.fromArray(mesh.positions, mesh.faces[face * 3 + at] * 3));
+  const seen: Array<{ point: PaintVec3; normal: PaintVec3 }> = [];
+  let hidden = false;
+  for (let start = 0; start < region.length; start += 1) {
+    if (!region[start] || done[start]) continue;
+    const surface = spread(mesh, neighbours, start, (from, to) => region[to] === 1 && !done[to] && same(from, to));
+    const faces: number[] = [];
+    const areas: number[] = [];
+    let area = 0;
+    const box = new THREE.Box3();
+    for (let face = start; face < surface.length; face += 1) {
+      if (!surface[face]) continue;
+      done[face] = 1;
+      setFace(face);
+      corners.forEach((corner) => box.expandByPoint(corner));
+      area += triangle.getArea();
+      faces.push(face);
+      areas.push(area);
+    }
+    if (area < 1e-9) continue;
+    // Never wider than the surface is itself, or a narrow bevel beside another body's would count as hidden.
+    const clear = Math.min(SIGHT_CLEAR, (area / Math.max(1e-6, box.getSize(new THREE.Vector3()).length())) / 4);
+    const samples = Math.round(Math.min(SIGHT_MAX_SAMPLES, Math.max(SIGHT_MIN_SAMPLES, area / SIGHT_SPACING ** 2)));
+    let found: { point: PaintVec3; normal: PaintVec3 } | null = null;
+    for (let index = 0, at = 0; index < samples && !found; index += 1) {
+      // Spread over the surface by its area, and in each face by a sequence that fills it evenly.
+      const target = ((index + 0.5) / samples) * area;
+      while (at < areas.length - 1 && areas[at] < target) at += 1;
+      setFace(faces[at]);
+      let u = (index * 0.7548776662466927 + 0.5) % 1;
+      let v = (index * 0.5698402909980532 + 0.5) % 1;
+      if (u + v > 1) {
+        u = 1 - u;
+        v = 1 - v;
+      }
+      const point = corners[0].clone().multiplyScalar(1 - u - v).addScaledVector(corners[1], u).addScaledVector(corners[2], v);
+      const world = point.clone().applyMatrix4(matrix);
+      if (![[0, 0], [clear, 0], [-clear, 0], [0, clear], [0, -clear]].every(([x, y]) => free(world.clone().addScaledVector(right, x).addScaledVector(up, y)))) continue;
+      found = { point: point.toArray(), normal: [normals[faces[at] * 3], normals[faces[at] * 3 + 1], normals[faces[at] * 3 + 2]] };
+    }
+    if (found) seen.push(found);
+    else hidden = true;
+  }
+  if (!seen.length) return null;
+  // A surface of very many facets is painted as one body's lasso does: there are more of them than a stroke can name.
+  if (!hidden || seen.length > PAINT_MAX_PATH_POINTS) return stroke;
+  return normalizePaintStroke({ ...stroke, path: seen.map((entry) => entry.point), normals: seen.map((entry) => entry.normal) });
 }

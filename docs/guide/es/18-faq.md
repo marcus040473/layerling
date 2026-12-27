@@ -284,6 +284,8 @@ Más información: [Simplificar una malla importada](chapter:files-and-saving#si
 
 No. Los 250.000 triángulos son solo el valor predeterminado para cortar mallas importadas, para que los ordenadores más lentos no se bloqueen. Guarda tu diseño y pulsa en el mensaje el botón que sube el límite; después de agrupar, vuelve a agrupar enseguida. También puedes ajustar {{ui:workspace.booleanTriangleLimit}} tú mismo, en los ajustes, en {{ui:workspace.appearance}}, hasta 5 millones. En un ordenador rápido, un agujero en una malla de 600.000 triángulos tarda unos segundos; con 2 millones pueden ser 20 segundos o más y varios GB de memoria. Si es demasiado para tu ordenador, reduce antes la malla con {{ui:editor.tool.simplify}}.
 
+A menudo no hace falta agrupar: un orificio que dejas sin agrupar se resta de cada cuerpo por separado al exportar. Es más rápido, y un modelo de varios colores, como una litofanía, conserva sus capas de color, que al agrupar se unirían en un solo cuerpo. Si la exportación sigue tardando mucho y los cuerpos solo se tocan, marca {{ui:export.keepOverlaps}} en la ventana de exportación.
+
 Más información: [Simplificar una malla importada](chapter:files-and-saving#simplificar-una-malla-importada)
 
 ### ¿Por qué falla un corte, o por qué mi malla «no es estanca»?
@@ -536,7 +538,7 @@ Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:pri
 
 ### Mis bloques de construcción encajan demasiado apretados o demasiado flojos. ¿Cómo encuentro el ajuste correcto?
 
-Selecciona un bloque y haz clic en {{ui:workspace.fitTestMake}} en sus ajustes. Se ponen doce bloques pequeños en la placa, cada uno con un ajuste distinto y su número en la parte delantera. Imprímelos y pruébalos en bloques que tengas. Escribe el número del que mejor sujete en {{ui:brick.play}} de un bloque y haz clic en {{ui:brick.playForAll}}: todos los bloques del diseño reciben este ajuste y los nuevos empiezan con él. Los bloques bloqueados y los que están en grupos conservan el suyo. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Selecciona un bloque y haz clic en {{ui:workspace.fitTestMake}} en sus ajustes. Se ponen doce bloques pequeños en la placa, cada uno con un ajuste distinto y su número en la parte delantera. Imprímelos y pruébalos en bloques que tengas. Escribe el número del que mejor sujete en {{ui:brick.play}} de un bloque y haz clic en {{ui:brick.playForAll}}: todos los bloques del diseño reciben este ajuste y los nuevos empiezan con él. Los bloques bloqueados y los que están en grupos conservan el suyo. Si por debajo sujeta mejor otro número, activa {{ui:brick.playUnderOwn}} y escríbelo en {{ui:brick.playUnder}}.
 
 Más información: [Bloques de construcción](chapter:shapes#bloques-de-construccion)
 

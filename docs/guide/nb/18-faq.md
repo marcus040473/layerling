@@ -284,6 +284,8 @@ Mer: [Forenkle et importert nett](chapter:files-and-saving#simplifying-an-import
 
 Nei. De 250 000 trekantene er bare standarden for å skjære i importerte nett, slik at tregere datamaskiner ikke henger seg opp. Lagre designet, og klikk så på knappen i meldingen som øker grensen; etter en gruppering grupperer den straks på nytt. Du kan også stille inn {{ui:workspace.booleanTriangleLimit}} selv, i innstillingene under {{ui:workspace.appearance}}, opptil 5 millioner. På en rask datamaskin tar et hull i et nett med 600 000 trekanter noen få sekunder; med 2 millioner kan det bli 20 sekunder eller mer og flere GB minne. Er det for mye for datamaskinen din, reduser nettet først med {{ui:editor.tool.simplify}}.
 
+Ofte trenger du ikke å gruppere i det hele tatt: et hull du lar være ugruppert, skjæres ut av hvert legeme for seg når du eksporterer. Det går raskere, og en flerfarget modell som en litofani beholder fargelagene sine, som en gruppering ville slått sammen til ett legeme. Tar eksporten fortsatt lang tid, og legemene bare berører hverandre, huker du av for {{ui:export.keepOverlaps}} i eksportvinduet.
+
 Mer: [Forenkle et importert nett](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Hvorfor mislykkes en utskjæring, eller hvorfor er nettet mitt «ikke vanntett»?
@@ -536,7 +538,7 @@ Mer: [Skriverens spillerom: pasningstesten](chapter:printing#your-printer-s-play
 
 ### Byggeklossene mine sitter for stramt eller for løst. Hvordan finner jeg riktig pasning?
 
-Velg en kloss og klikk på {{ui:workspace.fitTestMake}} i innstillingene dens. Det legger tolv små klosser på platen, hver med sin pasning og tallet på forsiden. Skriv dem ut og prøv dem på klosser du har. Skriv inn tallet fra den som holder best, under {{ui:brick.play}} på en kloss, og klikk på {{ui:brick.playForAll}}: alle klosser i designet får denne pasningen, og nye klosser starter med den. Låste klosser og klosser i grupper beholder sin. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Velg en kloss og klikk på {{ui:workspace.fitTestMake}} i innstillingene dens. Det legger tolv små klosser på platen, hver med sin pasning og tallet på forsiden. Skriv dem ut og prøv dem på klosser du har. Skriv inn tallet fra den som holder best, under {{ui:brick.play}} på en kloss, og klikk på {{ui:brick.playForAll}}: alle klosser i designet får denne pasningen, og nye klosser starter med den. Låste klosser og klosser i grupper beholder sin. Holder et annet tall bedre på undersiden, slår du på {{ui:brick.playUnderOwn}} og skriver det inn under {{ui:brick.playUnder}}.
 
 Mer: [Byggeklosser](chapter:shapes#byggeklosser)
 

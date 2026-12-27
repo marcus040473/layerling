@@ -100,9 +100,29 @@ Birbirine geçmesi gereken parçalar için — bir yaka içinde bir mil, bir kas
 
 {{ui:cutOut.keepBoth}} ile parça yalnızca bir kesme şekli olur: gövde bulunduğu yerde iki parça hâlinde çıkar — oyuğa sahip olan parça ve kesme şeklinin içinde kalan parça — ve kesme şekli silinir. Böylece tek adımda bir gövdeden bir kesit veya bir kutudan bir kapak ayrılır. Grup veya içe aktarılmış bir ağ da dahil olmak üzere her katı kesme şekli olabilir. Boşluk payıyla içteki parça kendi boyutunu korur ve oyuk büyür, böylece ikisi arasında boşluk kalır.
 
+Üç veya daha fazla katı gövde seçildiğinde layerling diğerleriyle en çok çakışan gövdeyi seçip tüm oyukları tek adımda açar; {{ui:cutOut.host}} altından başka bir gövde seçebilirsiniz. Parçalar olduğu gibi kalır, {{ui:cutOut.clearance}} hepsi için geçerlidir ve {{ui:editor.tool.ungroup}} her oyuğu ayrı verir; {{ui:cutOut.keepBoth}} yalnızca iki gövde için kullanılabilir.
+
 ## Bir dış hattı gövdeden zımbalama
 
 Bir gövdenin dış hattını diğerinin içinden düz olarak kesmek için önce zımbayı, ardından zımbalanacak gövdeyi seçin ve {{ui:editor.group.combine}} alanındaki {{ui:editor.tool.punch}} aracına tıklayın ya da sağ tıklayıp oradan seçin. İkisinin birbirine dokunması gerekmez: zımba gövdenin önünde herhangi bir yerde durabilir ve yalnızca {{ui:punch.axis}} boyunca görülen dış hattı sayılır; dolayısıyla bir plakanın üzerinde tutulan bir çaydanlık çaydanlık biçiminde bir açıklık bırakır. layerling zımbanın gövdeye en uzak durduğu eksenle başlar; X soldan sağa, Y önden arkaya, Z yukarı doğru uzanır. {{ui:punch.swap}} rolleri tersine çevirir ve {{ui:punch.clearance}} açıklığı her yandan büyütür; içinden geçmesi gereken basılmış bir parça için 0,2 mm uygundur. {{ui:punch.apply}} açıklığı delik olarak ayarlanmış tam bir eskiz gövdesi biçiminde gövdeyle gruplar, böylece {{ui:editor.tool.ungroup}} onu yeniden çıkarır; zımba yerinde kalır. Başka bir açıklık için onu taşıyın veya döndürün ve yeniden zımbalayın.
+
+## Tuğla duvarı yıkıp harabeye çevirme
+
+{{ui:editor.tool.ruin}} tuğla duvarın bir bölümünü çökertir. Hangi bölüm olacağını ikinci bir gövde gösterir.
+
+1. Duvara ya da eve ayrı tuğlalar verin: {{ui:inspector.surfacePatternPart}} ve {{ui:inspector.surfaceBrickLoose}} seçenekleriyle {{ui:surfaceTexture.bricks}} yüzey dokusu, bkz. [Şekiller](chapter:shapes).
+2. Küre ya da kutu gibi herhangi bir şekli yıkılan bölümün üzerine koyun.
+3. İkisini seçip {{ui:editor.tool.ruin}} aracına tıklayın. Önizleme geriye ne kalacağını gösterir; şekli hâlâ taşıyabilirsiniz.
+4. {{ui:ruin.apply}} düğmesine tıklayın.
+
+Şeklin içindeki tuğlalar düşer. Dayanağının çoğunu yitiren tuğlalar ve boşta kalan her şey de düşer. Arkadaki duvar, gerçek tuğla örgüsü gibi derzler boyunca basamak basamak kırılır. {{ui:ruin.ragged}} kenarın ne kadar pürüzlü olacağını belirler, {{ui:ruin.another}} ise kenar boyunca başka tuğlaları düşürür.
+
+- {{ui:ruin.rough}} kenarı daha dağınık yapar: 0 değerinde tuğlalar bütün kalır ve duvar basamak basamak kırılır, değer yükseldikçe kenardaki tuğlalar ikiye bölünür ve duvar düzensiz ufalanır. Her iki durumda da kesin gövde olarak kalır.
+- {{ui:ruin.wall}} kapalıyken yalnızca tuğlalar dökülür; yüzünün bir kısmını yitirmiş eski bir duvar için uygundur.
+- İşiniz bitince şekil kalır. Taşıyıp yeniden kullanın ya da silin.
+- Duvar kesin gövde olarak kalır: kenarları hâlâ yuvarlatılabilir ve STEP dışa aktarımında kalan her tuğlayla yer alır.
+- Yüzey dokusunun ayarları sonrasında kaybolur, çünkü onları değiştirmek tüm duvarı baştan örerdi. [[Ctrl]]+[[Z]] geri getirir.
+- Üzeri sıvalı tuğlalar henüz kırılamıyor. Önce sıvayı kaldırın.
 
 ## Bir grubu düzenleme
 

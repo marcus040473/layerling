@@ -138,9 +138,11 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_list_edges` | listar de riktiga CAD-kanterna på ett objekt |
 | `layerling_apply_edge_treatment` | fasar eller rundar av valda kanter |
 | `layerling_change_edge_treatment` | ger en befintlig fasning eller avrundning ett annat mått; de nyare läggs på igen |
+| `layerling_add_moulding` | lägger en taklist, golvsockel eller ram längs valda kanter, som en egen kropp |
 | `layerling_hollow_object` | gröper ur en kropp med jämntjock vägg |
-| `layerling_cut_out` | skär ut en solid ur en annan så att de passar: delen blir kvar, en kopia utökad med spelrummet dras ifrån den andra kroppen; med `keepBoth` är delen en skärform och kroppen skärs i två delar på plats |
+| `layerling_cut_out` | skär ut en eller flera solider ur en annan så att de passar: delarna blir kvar (`partId` eller `partIds`), kopior utökade med spelrummet dras ifrån den andra kroppen; med `keepBoth` (för en del) är delen en skärform och kroppen skärs i två delar på plats |
 | `layerling_punch` | stansar konturen av en solid, sedd längs x, y eller z, rakt igenom en annan; stansen ligger kvar och behöver inte röra vid den |
+| `layerling_break_bricks` | bryter ner en mur av lösa stenar där en annan kropp täcker den, till en ruin |
 | `layerling_offset_object` | bygger spelrummet för en presspassning: förstorar eller krymper en solid, lägger till den förstorade kopian som ett hål, eller flyttar bara sidorna |
 | `layerling_list_faces` | listar ytorna på en exakt kropp |
 | `layerling_delete_faces` | tar bort ytor och sluter luckan |
@@ -156,7 +158,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_create_folding_handle` | placerar ett fällbart bärhandtag, som {{ui:shape.foldingHandle}} i formbiblioteket: färdigmonterat utskrivet med fästen och tappar, på en yta eller försänkt i ett eget tråg |
 | `layerling_create_french_cleat` | placerar en French cleat, som {{ui:shape.frenchCleat}} i formbiblioteket: en list för väggen, en för föremålet eller båda, med sned kant och försänkta skruvhål |
 | `layerling_create_energy_chain` | placerar en kabelkedja, som {{ui:shape.energyChain}} i formbiblioteket: länkarna i en spiral utskrivna i ett stycke, 10 × 15 eller 15 × 20, med ändstycken och luckor om man vill |
-| `layerling_reference_image` | lägger till en referensbild från en bild, som {{ui:import.referenceImage}} gör, eller flyttar, vrider, kalibrerar (två punkter i bilden och deras verkliga avstånd), tonar ned eller låser en – ett hjälpmedel som aldrig exporteras eller skrivs ut; `trace` gör dess mörka eller ljusa del till en skisskropp som står på den |
+| `layerling_reference_image` | lägger till en referensbild från en bild, som {{ui:import.referenceImage}} gör, eller flyttar, vrider, kalibrerar (två punkter i bilden och deras verkliga avstånd), tonar ned eller låser en – ett hjälpmedel som aldrig exporteras eller skrivs ut; `trace` gör dess mörka eller ljusa del till en skisskropp som står på den; med `paint` målar den bilden på kropparna |
 | `layerling_measure_section` | mäter på ett snittplan mellan två punkter som fäster mot konturen – väggtjocklek, mellanrum, passningar |
 | `layerling_show_overhangs` | slår på eller av överhängsskrafferingen, ställer in vinkeln och anger för varje kropp den yta som skulle behöva stöd |
 | `layerling_estimate_print` | beräknar volym, vikt och filament för markeringen eller hela designen: för en massiv kropp, och som en grov uppskattning med väggar och fyllning som exportfönstret |
@@ -190,7 +192,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |
 | `layerling_show_workplane` | döljer och visar plattan med dess rutnät, till exempel för en bild av undersidan (endast vyn) |
 | `layerling_focus_mode` | slår på och av fokusläge: döljer rubrikraden och sidfoten för mer plats (endast redigerarens ram) |
-| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsytan blir kvar) eller presentationen (bara modellen, helskärm); sparar ett varv som video eller animerad GIF |
+| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsytan blir kvar) eller presentationen (bara modellen, helskärm); sparar ett varv som video eller animerad GIF; ger presentationen en egen bakgrund |
 | `layerling_detail_level` | läser eller ställer in detaljnivån för redigeraren eller skissen: hur många hjälpmedel som ritas runt modellen (endast vyn) |
 | `layerling_set_section_view` | skär upp vyn längs ett plan för att titta inuti (endast vyn, ingenting skärs isär) |
 | `layerling_measurements` | visar eller döljer måttbandets mätningar och listar dem med sina längder, döljer eller visar måtten runt markeringen som [[Q]], och skriver in en längd för en av dem, vilket flyttar kroppen i dess ände precis som ett klick på dess siffra |

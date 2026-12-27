@@ -67,6 +67,7 @@ import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createShapedCylinderGeometry, shapedCylinderPlan } from "@/lib/shapedCylinder";
+import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKnob";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
@@ -486,7 +487,7 @@ function sphereMesh(shape: WorkplaneShape): MeshData {
 
 function bufferGeometryToMeshData(name: string, geometry: THREE.BufferGeometry): MeshData {
   const position = geometry.getAttribute("position");
-  if (!position || position.count === 0) {
+  if (!position || position.count === 0 || geometry.userData.emptyFill) {
     geometry.dispose();
     return { name, vertices: [], faces: [] };
   }
@@ -675,6 +676,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "shapedCylinder":
       geometry = createShapedCylinderGeometry(width, height, depth, shape);
+      break;
+    case "turningKnob":
+      geometry = createTurningKnobGeometry(turningKnobFieldsOf(shape));
       break;
     case "screwBoss":
       geometry = createScrewBossGeometry({ ...shape, width, depth, height });

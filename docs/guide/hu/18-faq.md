@@ -284,6 +284,8 @@ Bővebben: [Importált háló egyszerűsítése](chapter:files-and-saving#import
 
 Nem. A 250 000 háromszög csak az importált hálók vágásának alapértéke, hogy a lassabb számítógépek ne fagyjanak le. Mentsd el a tervet, majd kattints az üzenetben arra a gombra, amely megemeli a határt; csoportosítás után rögtön újra csoportosít. A(z) {{ui:workspace.booleanTriangleLimit}} értékét magad is beállíthatod a beállításokban, a(z) {{ui:workspace.appearance}} részben, akár 5 millióig. Gyors számítógépen egy lyuk egy 600 000 háromszögből álló hálóba néhány másodperc; 2 milliónál ez 20 másodperc vagy több is lehet, és több GB memória. Ha ez sok a számítógépednek, előbb csökkentsd a hálót ezzel: {{ui:editor.tool.simplify}}.
 
+Gyakran egyáltalán nem kell csoportosítani: a csoportosítatlanul hagyott lyukat az exportálás minden testből külön vágja ki. Ez gyorsabb, és egy többszínű modell, például egy litofánia megtartja a színrétegeit, amelyeket a csoportosítás egyetlen testté egyesítene. Ha az exportálás így is sokáig tart, és a testek csak érintkeznek, jelöld be az exportálási ablakban ezt: {{ui:export.keepOverlaps}}.
+
 Bővebben: [Importált háló egyszerűsítése](chapter:files-and-saving#importalt-halo-egyszerusitese)
 
 ### Miért nem sikerül egy vágás, vagy miért „nem zárt” a hálóm?
@@ -536,7 +538,7 @@ Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyom
 
 ### Az építőkockáim túl szorosak vagy túl lazák. Hogyan találom meg a megfelelő illesztést?
 
-Jelölj ki egy kockát, és a beállításaiban kattints erre: {{ui:workspace.fitTestMake}}. Tizenkét kis kocka kerül a tálcára, mindegyik más illesztéssel, a számával az elején. Nyomtasd ki, és próbáld ki őket a meglévő kockáidon. Írd be a legjobban tartó kocka számát egy kocka {{ui:brick.play}} mezőjébe, és kattints erre: {{ui:brick.playForAll}}. A terv minden kockája ezt az illesztést kapja, és az új kockák ezzel indulnak. A zárolt és a csoportban lévő kockák megtartják a sajátjukat. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Jelölj ki egy kockát, és a beállításaiban kattints erre: {{ui:workspace.fitTestMake}}. Tizenkét kis kocka kerül a tálcára, mindegyik más illesztéssel, a számával az elején. Nyomtasd ki, és próbáld ki őket a meglévő kockáidon. Írd be a legjobban tartó kocka számát egy kocka {{ui:brick.play}} mezőjébe, és kattints erre: {{ui:brick.playForAll}}. A terv minden kockája ezt az illesztést kapja, és az új kockák ezzel indulnak. A zárolt és a csoportban lévő kockák megtartják a sajátjukat. Ha alul egy másik szám tart jobban, kapcsold be ezt: {{ui:brick.playUnderOwn}}, és írd be ide: {{ui:brick.playUnder}}.
 
 Bővebben: [Építőkockák](chapter:shapes#epitokockak)
 

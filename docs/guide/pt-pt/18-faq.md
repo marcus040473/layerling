@@ -284,6 +284,8 @@ Mais informações: [Simplificar uma malha importada](chapter:files-and-saving#s
 
 Não. Os 250.000 triângulos são apenas o valor predefinido para cortar malhas importadas, para que os computadores mais lentos não bloqueiem. Guarda o projeto e clica, na mensagem, no botão que aumenta o limite; depois de um agrupamento, volta logo a agrupar. Também podes definir {{ui:workspace.booleanTriangleLimit}}, nas definições, em {{ui:workspace.appearance}}, até 5 milhões. Num computador rápido, um furo numa malha de 600.000 triângulos demora alguns segundos; com 2 milhões podem ser 20 segundos ou mais e vários GB de memória. Se for demasiado para o teu computador, reduz primeiro a malha com {{ui:editor.tool.simplify}}.
 
+Muitas vezes nem precisas de agrupar: um furo que deixes sem agrupar é subtraído de cada corpo em separado quando exportas. É mais rápido, e um modelo de várias cores, como uma litofania, mantém as suas camadas de cor, que o agrupamento juntaria num só corpo. Se a exportação continuar a demorar e os corpos apenas se tocarem, assinala {{ui:export.keepOverlaps}} na janela de exportação.
+
 Mais informações: [Simplificar uma malha importada](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Porque é que um corte falha, ou porque é que a minha malha «não é estanque»?
@@ -536,7 +538,7 @@ Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:prin
 
 ### Os meus blocos de construção ficam demasiado apertados ou demasiado soltos. Como encontro o encaixe certo?
 
-Seleciona um bloco e clica em {{ui:workspace.fitTestMake}} nas definições dele. São colocados doze blocos pequenos na base, cada um com um encaixe diferente e o respetivo número na frente. Imprime-os e experimenta-os em blocos que já tenhas. Introduz o número do que segura melhor em {{ui:brick.play}} de um bloco e clica em {{ui:brick.playForAll}}: todos os blocos do projeto recebem este encaixe, e os novos começam com ele. Os blocos bloqueados e os que estão em grupos mantêm o seu. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Seleciona um bloco e clica em {{ui:workspace.fitTestMake}} nas definições dele. São colocados doze blocos pequenos na base, cada um com um encaixe diferente e o respetivo número na frente. Imprime-os e experimenta-os em blocos que já tenhas. Introduz o número do que segura melhor em {{ui:brick.play}} de um bloco e clica em {{ui:brick.playForAll}}: todos os blocos do projeto recebem este encaixe, e os novos começam com ele. Os blocos bloqueados e os que estão em grupos mantêm o seu. Se outro número segurar melhor por baixo, ativa {{ui:brick.playUnderOwn}} e introduz esse número em {{ui:brick.playUnder}}.
 
 Mais informações: [Blocos de construção](chapter:shapes#blocos-de-construcao)
 

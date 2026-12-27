@@ -237,12 +237,14 @@ export type LayerlingMcpCommandName =
   | "list_edges"
   | "apply_edge_treatment"
   | "change_edge_treatment"
+  | "add_moulding"
   | "list_faces"
   | "delete_faces"
   | "hollow_object"
   | "offset_object"
   | "cut_out"
   | "punch"
+  | "break_bricks"
   | "array_objects"
   | "inspect_errors"
   | "estimate_print"
@@ -391,7 +393,7 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
 const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder"]);
 
 /** The actions that take a null as a field left out. Not every one does: layer_text takes the cable channel off by null. */
-const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder"]);
+const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "make_mold"]);
 
 /**
  * A colour as a body keeps it: "#rrggbb". A word that is none was stored as it came: the answer said done, the view drew

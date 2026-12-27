@@ -100,9 +100,29 @@ For deler som skal passe sammen – for eksempel en aksel i en hylse eller en bo
 
 Med innstillingen {{ui:cutOut.keepBoth}} fungerer delen bare som en skjæreform: legemet kommer ut i to deler der det lå – den med hulrommet og stykket som lå inne i skjæreformen – og selve skjæreformen slettes. Dermed kan du ta en seksjon ut av en flykropp, eller et lokk av en boks, i ett trinn. Ethvert massivt legeme kan brukes som skjæreform, også en gruppe eller et importert nett. Med spillerom beholder stykket størrelsen sin, mens hulrommet vokser, slik at det blir plass mellom de to.
 
+Med tre eller flere massive legemer valgt velger layerling legemet som overlapper flest av de andre, og skjærer ut alle hulrommene i ett trinn; du kan velge et annet under {{ui:cutOut.host}}. Delene forblir som de er, {{ui:cutOut.clearance}} gjelder for alle, og {{ui:editor.tool.ungroup}} gir hvert hulrom for seg; {{ui:cutOut.keepBoth}} er bare tilgjengelig for to legemer.
+
 ## Stanse et omriss gjennom et legeme
 
 For å skjære omrisset av ett legeme rett gjennom et annet, velger du først stemplet og deretter legemet som skal stanses, og klikker på {{ui:editor.tool.punch}} i området {{ui:editor.group.combine}}, eller høyreklikker og velger det der. De to trenger ikke å berøre hverandre: stemplet kan stå hvor som helst foran legemet, og det er bare omrisset sett langs {{ui:punch.axis}} som teller – en tekanne holdt over en plate etterlater altså en tekanneformet åpning. layerling begynner med aksen der stemplet står lengst unna legemet; X går fra venstre til høyre, Y forfra og bakover, og Z oppover. Knappen {{ui:punch.swap}} bytter om rollene, og innstillingen {{ui:punch.clearance}} gjør åpningen større på alle sider, 0,2 mm for en utskrevet del som skal kunne tres gjennom. Knappen {{ui:punch.apply}} grupperer åpningen med legemet som et eksakt skisselegeme satt til hull, slik at {{ui:editor.tool.ungroup}} tar den ut igjen; stemplet blir stående der det er. Flytt eller drei stemplet og stans på nytt for å lage en ny åpning.
+
+## Gjøre en mursteinsvegg til en ruin
+
+{{ui:editor.tool.ruin}} lar en del av en mursteinsvegg rase ut. Et annet legeme viser hvilken del.
+
+1. Gi veggen eller huset løse murstein: overflatestrukturen {{ui:surfaceTexture.bricks}} med {{ui:inspector.surfacePatternPart}} og {{ui:inspector.surfaceBrickLoose}}, se [Plassere og justere former](chapter:shapes).
+2. Sett en form, for eksempel en kule eller en boks, over delen som har rast ut.
+3. Velg begge og klikk på {{ui:editor.tool.ruin}}. Forhåndsvisningen viser hva som står igjen; formen kan fortsatt flyttes.
+4. Klikk på {{ui:ruin.apply}}.
+
+Steinene inni formen faller. Det gjør også steiner som mister mesteparten av det de ligger på, og alt som henger løst. Veggen bak brekker langs fugene, i trinn, slik ekte murverk gjør. {{ui:ruin.ragged}} bestemmer hvor ujevn kanten er, og med {{ui:ruin.another}} faller andre steiner langs kanten.
+
+- {{ui:ruin.rough}} gjør kanten mindre ryddig: ved 0 forblir steinene hele og veggen brekker i trinn, høyere opp brekker steiner langs kanten i to og veggen smuldrer ujevnt. Det er et nøyaktig legeme i begge tilfeller.
+- Uten {{ui:ruin.wall}} faller bare steinene av, for en gammel vegg som har mistet noe av forsiden.
+- Formen blir stående. Flytt den og bruk den igjen, eller slett den.
+- Veggen forblir et nøyaktig legeme: avrunding virker fortsatt, og den er med i en STEP-eksport med hver stein som står igjen.
+- Innstillingene for overflatestrukturen er borte etterpå, for å endre dem ville legge hele veggen på nytt. [[Ctrl]]+[[Z]] henter dem tilbake.
+- Murstein med puss over kan ikke brytes av ennå. Ta av pussen først.
 
 ## Redigere en gruppe
 

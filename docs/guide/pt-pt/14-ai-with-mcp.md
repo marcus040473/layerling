@@ -138,9 +138,11 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_list_edges` | lista as arestas CAD reais de um objeto |
 | `layerling_apply_edge_treatment` | chanfra ou arredonda as arestas escolhidas |
 | `layerling_change_edge_treatment` | dá outra medida a um chanfro ou arredondamento que o corpo já tem; os mais recentes voltam a ser aplicados |
+| `layerling_add_moulding` | coloca uma cornija, um rodapé ou um caixilho ao longo das arestas escolhidas, como um corpo próprio |
 | `layerling_hollow_object` | cria uma cavidade num corpo com uma parede uniforme |
-| `layerling_cut_out` | corta um sólido noutro para que encaixem: a peça mantém-se, uma cópia aumentada pela folga é subtraída do outro corpo; com `keepBoth`, a peça serve de forma de corte e o corpo é cortado em duas peças no local |
+| `layerling_cut_out` | corta um ou mais sólidos noutro para que encaixem: as peças mantêm-se (`partId` ou `partIds`), e cópias aumentadas pela folga são subtraídas do outro corpo; com `keepBoth` (para uma peça), a peça serve de forma de corte e o corpo é cortado em duas peças no local |
 | `layerling_punch` | perfura o contorno de um sólido, visto ao longo de x, y ou z, diretamente através de outro; o punção mantém-se e não precisa de lhe tocar |
+| `layerling_break_bricks` | parte uma parede de tijolos soltos onde outro sólido a cobre, até ficar em ruína |
 | `layerling_offset_object` | cria a folga de um encaixe por pressão: aumenta ou reduz um sólido, ou adiciona a cópia aumentada como um furo, ou move apenas os lados |
 | `layerling_list_faces` | lista as faces de um corpo exato |
 | `layerling_delete_faces` | elimina faces e fecha a abertura |
@@ -156,7 +158,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_create_folding_handle` | coloca uma pega dobrável de transporte, como {{ui:shape.foldingHandle}} na biblioteca de formas: impressa no local com as suas patilhas e pinos, numa face ou embutida num tabuleiro próprio |
 | `layerling_create_french_cleat` | coloca um French cleat, como {{ui:shape.frenchCleat}} na biblioteca de formas: uma ripa para a parede, uma para o objeto ou ambas, com bisel e furos de parafuso escareados |
 | `layerling_create_energy_chain` | coloca uma calha porta-cabos, como {{ui:shape.energyChain}} na biblioteca de formas: os elos em espiral impressos numa só peça, 10 × 15 ou 15 × 20, com terminais e portas se pretendido |
-| `layerling_reference_image` | adiciona uma imagem de referência a partir de uma imagem, tal como {{ui:import.referenceImage}} faz, ou move, roda, calibra (dois pontos da imagem e a sua distância real), atenua ou bloqueia uma — um guia que nunca é exportado nem impresso; `trace` transforma a sua parte escura ou clara num corpo de esboço assente nela |
+| `layerling_reference_image` | adiciona uma imagem de referência a partir de uma imagem, tal como {{ui:import.referenceImage}} faz, ou move, roda, calibra (dois pontos da imagem e a sua distância real), atenua ou bloqueia uma — um guia que nunca é exportado nem impresso; `trace` transforma a sua parte escura ou clara num corpo de esboço assente nela; com `paint` pinta a imagem nos sólidos |
 | `layerling_measure_section` | mede num plano de corte entre dois pontos que se encaixam ao contorno — espessura de parede, folgas, encaixes |
 | `layerling_show_overhangs` | ativa ou desativa o sombreado de saliências, define o ângulo e indica para cada corpo a área que precisaria de suportes |
 | `layerling_estimate_print` | estima o volume, o peso e o filamento para a seleção ou para todo o projeto: para um corpo sólido e como estimativa aproximada com paredes e preenchimento, como a janela de exportação |
@@ -190,7 +192,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos mantêm-se |
 | `layerling_show_workplane` | oculta e mostra a base com a sua grelha, para uma imagem da parte inferior por exemplo (apenas a vista) |
 | `layerling_focus_mode` | ativa e desativa o modo de foco: oculta a barra de título e o rodapé para dar mais espaço (apenas a moldura do editor) |
-| `layerling_view_mode` | liga e desliga a pré-visualização (barras e painéis desaparecem, o plano de trabalho fica) ou a apresentação (só o modelo, ecrã inteiro); guarda uma volta como vídeo ou GIF animado |
+| `layerling_view_mode` | liga e desliga a pré-visualização (barras e painéis desaparecem, o plano de trabalho fica) ou a apresentação (só o modelo, ecrã inteiro); guarda uma volta como vídeo ou GIF animado; dá à apresentação um fundo próprio |
 | `layerling_detail_level` | lê ou define o nível de detalhe do editor ou do esboço: quantos auxiliares são desenhados à volta do modelo (apenas a vista) |
 | `layerling_set_section_view` | corta a vista ao longo de um plano para espreitar lá para dentro (apenas a vista, nada é cortado na realidade) |
 | `layerling_measurements` | mostra ou oculta as medidas da fita métrica e lista-as com os respetivos comprimentos, oculta ou mostra as medidas à volta da seleção como [[Q]] e escreve um comprimento para uma delas, o que move o corpo na sua extremidade tal como clicar no respetivo número |

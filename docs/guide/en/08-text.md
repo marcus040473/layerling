@@ -106,10 +106,12 @@ A text need not be built as filled letters. {{ui:prop.textFill}} in the properti
 - **{{ui:prop.textFill.outline}}:** a line along the outline of the letters, half inside and half outside it.
 - **{{ui:prop.textFill.outer}}:** a line round the outside of the letters.
 - **{{ui:prop.textFill.inner}}:** a line on the inside of the letters.
+- **{{ui:prop.sketchFill.grow}}:** the filled letters, thicker by the line width all round; letters that touch grow into one piece.
+- **{{ui:prop.sketchFill.shrink}}:** the filled letters, thinner by the line width all round, for example as the clearance of an inlay.
 
-With a line chosen, two settings appear right under the list: {{ui:prop.sketchLineWidth}} sets how thick the line is, {{ui:sketch.strokeJoin}} how it goes round the corners ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} or {{ui:sketch.strokeJoin.miter}}). The rarer settings are under {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} leaves out the holes in O, A or e, and {{ui:prop.textWider}} keeps the letters filled and makes them thicker by the line width all round; letters that touch grow into one piece.
+With anything but {{ui:prop.textFill.filled}} chosen, two settings appear right under the list: {{ui:prop.sketchLineWidth}} sets how thick the line is, or by how much the letters get wider or narrower, {{ui:sketch.strokeJoin}} how it goes round the corners ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} or {{ui:sketch.strokeJoin.miter}}). Below them, {{ui:prop.sketchSilhouette}} leaves out the holes in O, A or e.
 
-With a line outside, a centred line or "Wider" the box of the text grows, while the letters keep their size. {{ui:prop.bevel}} and {{ui:prop.segments}} exist for filled letters only.
+With a line outside, a centred line or {{ui:prop.sketchFill.grow}} the box of the text grows, while the letters keep their size. If {{ui:prop.sketchFill.shrink}} leaves nothing of the letters, a warning below {{ui:prop.textFill}} says so; such an empty text cuts nothing and is left out of exports. {{ui:prop.bevel}} and {{ui:prop.segments}} exist for filled letters only.
 
 ## Layers and name tags
 
@@ -202,7 +204,7 @@ Should the lettering not run straight but follow the edge of a coin, a lid or a 
 
 Once you switch it on, the text runs along the circle. All letters stand on the same baseline, as evenly as with normal text. There are five settings:
 
-- **{{ui:prop.textRadius}}** (5 to 500 mm): The radius of the circle the letters' baseline runs on. The letters stay where they are; only their bend changes.
+- **{{ui:prop.textRadius}}** (5 to 5000 mm): The radius of the circle the letters' baseline runs on. The letters stay where they are; only their bend changes. The slider goes to 500 mm; type larger values into the field.
 - **{{ui:prop.textLetterWidth}}** (25 to 400 %): How wide each letter is drawn, in per cent of its own width. Below 100 the letters get narrower, above it wider; their height stays, and the arc they take grows or shrinks with them. For a tall, narrow lettering on a coin, for example. On straight text {{ui:prop.textStretch}} does this with the frame.
 - **{{ui:prop.textFullCircle}}:** Closes the circle: the letters are spread evenly all the way round, so the gap between the last letter and the first is the same as between the others. For a date ring ("1 2 3 … 31"), a dial or a scale. If the text has spaces, a space lies at the join as well. The join lies opposite the middle of the text; turn the text to move it. The letters keep their size, only a text too long for the circle gets smaller. Without it, a text takes at most 84 % of the circle. Not for {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** Moves the text from the top of the circle to its bottom. The letters then point with their heads to the centre.

@@ -284,6 +284,8 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 不是。250,000 個三角形只是切割匯入網格時的預設值，以免較慢的電腦卡住。先儲存設計，再點選訊息中提高上限的按鈕；如果剛才是在建立群組，它會立即重新建立群組。你也可以在設定的{{ui:workspace.appearance}}中自行調整{{ui:workspace.booleanTriangleLimit}}，最高 500 萬。在較快的電腦上，在 600,000 個三角形的網格上開一個孔只需幾秒；200 萬個三角形可能需要 20 秒或更久，並占用數 GB 記憶體。如果你的電腦負荷不了，請先用{{ui:editor.tool.simplify}}減少網格的三角形。
 
+很多時候根本不需要群組：沒有群組的孔在匯出時會從每個實體上分別挖除。這樣更快，而且像透光浮雕這樣的多色模型會保留各個顏色層，群組則會把它們合併成一個實體。如果匯出仍然很慢，而各實體只是互相接觸，請在匯出視窗中勾選{{ui:export.keepOverlaps}}。
+
 更多：[簡化匯入的網格](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### 為什麼切割失敗？為什麼說我的網格「不是水密的」？
@@ -536,7 +538,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 ### 我的積木太緊或太鬆。怎樣找到合適的配合？
 
-選取一塊積木，在它的設定中點擊 {{ui:workspace.fitTestMake}}。列印板上會放置十二塊小積木，每塊的配合不同，數值標在正面。列印後在你已有的積木上試一試。把咬合最好的那塊的數值填到任意一塊積木的 {{ui:brick.play}} 中，再點擊 {{ui:brick.playForAll}}：設計中的所有積木都會使用此配合，新積木也以它開始。已鎖定的積木和群組中的積木保持各自的數值。{{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}
+選取一塊積木，在它的設定中點擊 {{ui:workspace.fitTestMake}}。列印板上會放置十二塊小積木，每塊的配合不同，數值標在正面。列印後在你已有的積木上試一試。把咬合最好的那塊的數值填到任意一塊積木的 {{ui:brick.play}} 中，再點擊 {{ui:brick.playForAll}}：設計中的所有積木都會使用此配合，新積木也以它開始。已鎖定的積木和群組中的積木保持各自的數值。如果底部用另一個數值咬合得更好，就開啟 {{ui:brick.playUnderOwn}}，並把它填到 {{ui:brick.playUnder}}。
 
 更多：[積木](chapter:shapes#building-bricks)
 

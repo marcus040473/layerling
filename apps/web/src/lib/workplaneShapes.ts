@@ -289,7 +289,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1092,11 +1092,11 @@ function sketchRevolveEqual(a: WorkplaneShape["sketchRevolve"], b: WorkplaneShap
     && (a.pitch || 0) === (b.pitch || 0) && (a.smoothness ?? "standard") === (b.smoothness ?? "standard");
 }
 
-/** Two strokes (#154/#215) with the same width, position, corners and ends. */
+/** Two strokes (#154/#215/#3115) with the same width, position, side, corners and ends. */
 export function sketchStrokesEqual(a: SketchStroke | undefined, b: SketchStroke | undefined) {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.width === b.width && a.align === b.align && a.join === b.join && a.cap === b.cap && (a.edge ?? 0) === (b.edge ?? 0);
+  return a.width === b.width && a.align === b.align && a.join === b.join && a.cap === b.cap && (a.edge ?? 0) === (b.edge ?? 0) && (a.side ?? null) === (b.side ?? null);
 }
 
 /** Two lists of numbers that hold the same values (a missing list equals only a missing one). */
@@ -1142,6 +1142,31 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shapedSide === b.shapedSide &&
     a.shapedWidest === b.shapedWidest &&
     a.shapedFullness === b.shapedFullness &&
+    a.turningKnobGrip === b.turningKnobGrip &&
+    a.turningKnobDiameter === b.turningKnobDiameter &&
+    a.turningKnobLobes === b.turningKnobLobes &&
+    a.turningKnobNotchDepth === b.turningKnobNotchDepth &&
+    a.turningKnobTipRadius === b.turningKnobTipRadius &&
+    a.turningKnobLength === b.turningKnobLength &&
+    a.turningKnobHubDiameter === b.turningKnobHubDiameter &&
+    a.turningKnobArmWidth === b.turningKnobArmWidth &&
+    a.turningKnobArmTipWidth === b.turningKnobArmTipWidth &&
+    a.turningKnobFlutes === b.turningKnobFlutes &&
+    a.turningKnobFluteDepth === b.turningKnobFluteDepth &&
+    a.turningKnobCollarHeight === b.turningKnobCollarHeight &&
+    a.turningKnobCollarDiameter === b.turningKnobCollarDiameter &&
+    a.turningKnobChamfer === b.turningKnobChamfer &&
+    a.turningKnobCenter === b.turningKnobCenter &&
+    a.turningKnobHexSize === b.turningKnobHexSize &&
+    a.turningKnobHexAcrossFlats === b.turningKnobHexAcrossFlats &&
+    a.turningKnobHexHoleDiameter === b.turningKnobHexHoleDiameter &&
+    a.turningKnobPocketDepth === b.turningKnobPocketDepth &&
+    a.turningKnobPocketSide === b.turningKnobPocketSide &&
+    a.turningKnobPocketRoom === b.turningKnobPocketRoom &&
+    a.turningKnobInsertSize === b.turningKnobInsertSize &&
+    a.turningKnobInsertDiameter === b.turningKnobInsertDiameter &&
+    a.turningKnobInsertLength === b.turningKnobInsertLength &&
+    a.turningKnobHoleDepth === b.turningKnobHoleDepth &&
     a.arrowStyle === b.arrowStyle &&
     a.arrowShaft === b.arrowShaft &&
     a.arrowHead === b.arrowHead &&

@@ -138,9 +138,11 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_list_edges` | bir nesnenin gerçek CAD kenarlarını listeler |
 | `layerling_apply_edge_treatment` | seçilen kenarlara pah kırar veya yuvarlatma uygular |
 | `layerling_change_edge_treatment` | gövdede zaten var olan bir pah veya yuvarlatmaya başka bir ölçü verir; daha yenileri yeniden uygulanır |
+| `layerling_add_moulding` | seçilen kenarlar boyunca ayrı bir gövde olarak korniş, süpürgelik veya çerçeve döşer |
 | `layerling_hollow_object` | bir gövdenin içini eşit duvar kalınlığıyla boşaltır |
-| `layerling_cut_out` | birbirine uyması için bir katıyı diğerinden kesip çıkarır: parça yerinde kalır, boşluk payı kadar büyütülmüş bir kopyası diğer gövdeden çıkarılır; `keepBoth` ile parça bir kesme şekli olur ve gövde yerinde iki parçaya kesilir |
+| `layerling_cut_out` | birbirine uyması için bir veya daha fazla katıyı diğerinden kesip çıkarır: parçalar yerinde kalır (`partId` veya `partIds`), boşluk payı kadar büyütülmüş kopyaları diğer gövdeden çıkarılır; `keepBoth` (tek parça için) ile parça bir kesme şekli olur ve gövde yerinde iki parçaya kesilir |
 | `layerling_punch` | x, y veya z boyunca görülen bir katının dış hattını başka bir nesnenin içinden düz bir şekilde delip geçirir; zımba yerinde kalır ve ona değmesi gerekmez |
+| `layerling_break_bricks` | ayrı tuğlalı bir duvarı başka bir gövdenin örttüğü yerden yıkıp harabeye çevirir |
 | `layerling_offset_object` | sıkı geçmenin boşluk payını oluşturur: bir katıyı büyütür veya küçültür ya da büyütülmüş kopyayı delik olarak ekler veya yalnızca yan yüzeyleri kaydırır |
 | `layerling_list_faces` | hassas bir gövdenin yüzeylerini listeler |
 | `layerling_delete_faces` | yüzeyleri siler ve oluşan boşluğu kapatır |
@@ -156,7 +158,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_create_folding_handle` | şekil kitaplığındaki {{ui:shape.foldingHandle}} gibi katlanır bir taşıma kulpu yerleştirir: kulakçıkları ve pimleriyle yerinde basılır, bir yüzeyin üzerinde veya kendi tepsisine gömülü olarak |
 | `layerling_create_french_cleat` | şekil kitaplığındaki {{ui:shape.frenchCleat}} gibi bir French cleat yerleştirir: duvar için bir çıta, nesne için bir çıta ya da ikisi birden, eğimli kenar ve havşalı vida delikleriyle |
 | `layerling_create_energy_chain` | şekil kitaplığındaki {{ui:shape.energyChain}} gibi bir kablo zinciri yerleştirir: baklalar spiral halinde tek parça basılır, 10 × 15 ya da 15 × 20, istenirse uç parçalar ve kapaklarla |
-| `layerling_reference_image` | {{ui:import.referenceImage}} aracının yaptığı gibi bir resimden referans görseli ekler ya da bir görseli taşır, döndürür, kalibre eder (resmin iki noktası ve gerçek mesafeleri), soldurur veya kilitler - hiçbir zaman dışa aktarılmayan veya basılmayan bir kılavuzdur; `trace` koyu veya açık renkli kısmını üzerinde duran bir eskiz gövdesine dönüştürür |
+| `layerling_reference_image` | {{ui:import.referenceImage}} aracının yaptığı gibi bir resimden referans görseli ekler ya da bir görseli taşır, döndürür, kalibre eder (resmin iki noktası ve gerçek mesafeleri), soldurur veya kilitler - hiçbir zaman dışa aktarılmayan veya basılmayan bir kılavuzdur; `trace` koyu veya açık renkli kısmını üzerinde duran bir eskiz gövdesine dönüştürür; `paint` ile görseli gövdelere boyar |
 | `layerling_measure_section` | kesme düzlemi üzerinde dış hatta yapışan iki nokta arasında ölçüm yapar - duvar kalınlığı, aralıklar, geçme payları |
 | `layerling_show_overhangs` | çıkıntı taramasını açar veya kapatır, açıyı ayarlar ve her gövde için destek gerektirecek alanı raporlar |
 | `layerling_estimate_print` | seçim veya tüm tasarım için hacim, ağırlık ve filament tahmini yapar: katı bir gövde için ve dışa aktarma penceresindeki gibi duvarlar ve dolguyla yaklaşık bir tahmin olarak |
@@ -190,7 +192,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_delete_custom_shape` | bir özel şekli kaldırır; eklenmiş gövdeler kalır |
 | `layerling_show_workplane` | örneğin alt tarafın görüntüsünü almak için ızgarasıyla birlikte tablayı gizler ve gösterir (yalnızca görünüm) |
 | `layerling_focus_mode` | odak modunu açar ve kapatır: daha fazla alan için başlık satırını ve alt bilgiyi gizler (yalnızca düzenleyicinin çerçevesi) |
-| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır; bir turu video veya hareketli GIF olarak kaydeder |
+| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır; bir turu video veya hareketli GIF olarak kaydeder; sunuma kendi arka planını verir |
 | `layerling_detail_level` | düzenleyicinin veya eskizin ayrıntı düzeyini okur veya ayarlar: modelin etrafında ne kadar yardımcı öğe çizileceğini belirler (yalnızca görünüm) |
 | `layerling_set_section_view` | içine bakmak için görünümü bir düzlem boyunca kesip açar (yalnızca görünüm, hiçbir şey kesilmez) |
 | `layerling_measurements` | şerit metrenin ölçümlerini gösterir veya gizler ve uzunluklarıyla listeler, [[Q]] gibi seçimin etrafındaki boyutları gizler veya gösterir ve bunlardan biri için bir uzunluk girer; bu da sonundaki gövdeyi sayısına tıklanmış gibi taşır |

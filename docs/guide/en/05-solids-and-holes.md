@@ -100,9 +100,29 @@ For parts that have to fit, a shaft in a collar, a bolt in a case, you make the 
 
 With {{ui:cutOut.keepBoth}} the part is only a cutting shape: the body comes out in two pieces where it was, the one with the cavity and the piece that lay inside the cutting shape, and the cutting shape is deleted. So a section comes out of a fuselage, or a lid off a box, in one step. Any solid can be the cutting shape, also a group or an imported mesh. With a clearance the piece keeps its size and the cavity grows, so there is room between the two.
 
+With three or more solids selected, layerling picks the body that overlaps the most of the others (such as a log lying across two others) to get all their cavities in one step; you can pick another under {{ui:cutOut.host}}. The parts stay as they are, {{ui:cutOut.clearance}} applies to all of them, and {{ui:editor.tool.ungroup}} gives each cavity on its own; {{ui:cutOut.keepBoth}} is only available for two bodies.
+
 ## Punching an outline through a body
 
 To cut the outline of one body straight through another, select the punch first and then the body to punch, and click {{ui:editor.tool.punch}} in the {{ui:editor.group.combine}} area, or right-click and choose it there. The two need not touch: the punch can stand anywhere in front of the body, and only its outline seen along the {{ui:punch.axis}} counts, so a teapot held over a plate leaves a teapot-shaped opening. layerling starts with the axis along which the punch stands furthest from the body; X runs left to right, Y front to back, Z up. {{ui:punch.swap}} turns the roles around, and the {{ui:punch.clearance}} makes the opening larger on every side, 0.2 mm for a printed part that has to pass through. {{ui:punch.apply}} groups the opening with the body as an exact sketch body set to hole, so {{ui:editor.tool.ungroup}} takes it out again; the punch stays where it is. Move or turn it and punch again for another opening.
+
+## Breaking a brick wall into a ruin
+
+{{ui:editor.tool.ruin}} lets a part of a brick wall collapse. A second body shows which part.
+
+1. Give the wall or the house loose bricks: the surface texture {{ui:surfaceTexture.bricks}} with {{ui:inspector.surfacePatternPart}} and {{ui:inspector.surfaceBrickLoose}}, see [Shapes](chapter:shapes).
+2. Put any shape, such as a sphere or a box, over the part that has fallen.
+3. Select both and click {{ui:editor.tool.ruin}}. The preview shows what is left; the shape can still be moved.
+4. Click {{ui:ruin.apply}}.
+
+The bricks inside the shape fall. So do bricks that lose most of what they lay on, and anything that hangs loose. The wall behind breaks along the joints, in steps, as real brickwork does. {{ui:ruin.ragged}} sets how rough the edge is, and {{ui:ruin.another}} lets other bricks fall along it.
+
+- {{ui:ruin.rough}} makes the edge less tidy: at 0 the bricks stay whole and the wall breaks in steps, higher up bricks along the edge break in two and the wall crumbles unevenly. It stays an exact body either way.
+- Without {{ui:ruin.wall}} only the bricks come off, for an old wall that has lost some of its face.
+- The shape stays when you are done. Move it and use it again, or delete it.
+- The wall stays an exact body: fillets still work on it, and it is in a STEP export with every brick that is left.
+- The surface texture's settings are gone afterwards, as changing them would lay the whole wall anew. [[Ctrl]]+[[Z]] brings them back.
+- Bricks with plaster over them cannot be broken yet. Take the plaster off first.
 
 ## Editing a group
 

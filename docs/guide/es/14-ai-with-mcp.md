@@ -138,9 +138,11 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_list_edges` | lista las aristas CAD reales de un objeto |
 | `layerling_apply_edge_treatment` | achaflana o redondea las aristas elegidas |
 | `layerling_change_edge_treatment` | da otra medida a un chaflán o redondeo que el cuerpo ya tiene; los más recientes se vuelven a aplicar |
+| `layerling_add_moulding` | coloca una cornisa, un rodapié o un marco a lo largo de las aristas elegidas, como un cuerpo propio |
 | `layerling_hollow_object` | vacía un cuerpo con una pared uniforme |
-| `layerling_cut_out` | recorta un sólido de otro para que encajen: la pieza se queda, una copia ampliada con la holgura se resta del otro cuerpo; con `keepBoth` la pieza es una forma de corte y el cuerpo se corta en dos piezas en su sitio |
+| `layerling_cut_out` | recorta uno o varios sólidos de otro para que encajen: las piezas se quedan (`partId` o `partIds`) y sus copias ampliadas con la holgura se restan del otro cuerpo; con `keepBoth` (para una pieza) la pieza es una forma de corte y el cuerpo se corta en dos piezas en su sitio |
 | `layerling_punch` | troquela el contorno de un sólido, visto a lo largo de x, y o z, en línea recta a través de otro; el troquel se queda y no tiene que tocarlo |
+| `layerling_break_bricks` | rompe un muro de ladrillos sueltos donde lo cubre otro cuerpo, hasta dejarlo en ruina |
 | `layerling_offset_object` | desfasa todas las caras de un cuerpo para la holgura de un ajuste: lo agranda o reduce, o añade la copia agrandada como orificio, o mueve solo los lados |
 | `layerling_list_faces` | lista las caras de un cuerpo exacto |
 | `layerling_delete_faces` | elimina caras y cierra el hueco |
@@ -156,7 +158,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_create_folding_handle` | coloca un asa abatible, como {{ui:shape.foldingHandle}} en la biblioteca de formas: impresa en su sitio con soportes y pasadores, sobre una cara o empotrada en una bandeja propia |
 | `layerling_create_french_cleat` | coloca un French cleat, como {{ui:shape.frenchCleat}} en la biblioteca de formas: un listón para la pared, uno para el objeto o ambos, con bisel y agujeros de tornillo avellanados |
 | `layerling_create_energy_chain` | coloca una cadena portacables, como {{ui:shape.energyChain}} en la biblioteca de formas: sus eslabones en espiral impresos de una pieza, 10 × 15 o 15 × 20, con terminales y puertas si se quiere |
-| `layerling_reference_image` | añade una imagen de referencia a partir de una imagen, como hace {{ui:import.referenceImage}}, o mueve, gira, calibra (dos puntos de la imagen y su distancia real), difumina o bloquea una: una guía que nunca se exporta ni se imprime; `trace` convierte su parte oscura o clara en un cuerpo de boceto apoyado sobre ella |
+| `layerling_reference_image` | añade una imagen de referencia a partir de una imagen, como hace {{ui:import.referenceImage}}, o mueve, gira, calibra (dos puntos de la imagen y su distancia real), difumina o bloquea una: una guía que nunca se exporta ni se imprime; `trace` convierte su parte oscura o clara en un cuerpo de boceto apoyado sobre ella; con `paint` pinta la imagen en los cuerpos |
 | `layerling_measure_section` | mide en un plano de corte entre dos puntos que se ajustan al contorno: grosores de pared, holguras, ajustes |
 | `layerling_show_overhangs` | activa o desactiva el rayado de voladizos, fija el ángulo e indica para cada cuerpo la superficie que necesitaría soportes |
 | `layerling_estimate_print` | calcula el volumen, el peso y el filamento de la selección o del diseño entero: para un cuerpo macizo y, como estimación aproximada, con paredes y relleno, igual que la ventana de exportación |
@@ -190,7 +192,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_delete_custom_shape` | elimina una forma personalizada; los cuerpos ya insertados se quedan |
 | `layerling_show_workplane` | oculta y muestra la placa con su cuadrícula, por ejemplo para una captura de la parte de abajo (solo la vista) |
 | `layerling_focus_mode` | activa y desactiva el modo concentración: oculta la fila del título y el pie de página para tener más espacio (solo el marco del editor) |
-| `layerling_view_mode` | activa y desactiva la vista previa (barras y paneles fuera, el plano de trabajo se queda) o la presentación (solo el modelo, a pantalla completa); guarda una vuelta como vídeo o GIF animado |
+| `layerling_view_mode` | activa y desactiva la vista previa (barras y paneles fuera, el plano de trabajo se queda) o la presentación (solo el modelo, a pantalla completa); guarda una vuelta como vídeo o GIF animado; da a la presentación un fondo propio |
 | `layerling_detail_level` | lee o fija el nivel de detalle del editor o del boceto: cuántas ayudas se dibujan alrededor del modelo (solo la vista) |
 | `layerling_set_section_view` | abre la vista en corte por un plano para mirar dentro (solo la vista: no se corta nada) |
 | `layerling_measurements` | muestra u oculta las mediciones de la cinta métrica y las lista con sus longitudes, y oculta o muestra las medidas alrededor de la selección como [[Q]], y escribe una longitud para una de ellas, que mueve el cuerpo de su extremo como un clic en su número |

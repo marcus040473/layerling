@@ -138,9 +138,11 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_list_edges` | luettelee kohteen oikeat CAD-särmät |
 | `layerling_apply_edge_treatment` | viistää tai pyöristää valitut särmät |
 | `layerling_change_edge_treatment` | antaa kappaleessa jo olevalle viisteelle tai pyöristykselle uuden koon; uudemmat asetetaan uudelleen |
+| `layerling_add_moulding` | asettaa räystäslistan, jalkalistan tai kehyksen valittuja särmiä pitkin omaksi kappaleekseen |
 | `layerling_hollow_object` | kovertaa kappaleen ontoksi tasapaksuisella seinämällä |
-| `layerling_cut_out` | leikkaa yhden kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osa jää paikalleen, ja välyksen verran kasvatettu kopio vähennetään toisesta kappaleesta; asetuksella `keepBoth` osa toimii leikkausmuotona ja kappale leikataan paikallaan kahteen osaan |
+| `layerling_cut_out` | leikkaa yhden tai useamman kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osat jäävät paikalleen (`partId` tai `partIds`), ja välyksen verran kasvatetut kopiot vähennetään toisesta kappaleesta; asetuksella `keepBoth` (yhdelle osalle) osa toimii leikkausmuotona ja kappale leikataan paikalleen kahteen osaan |
 | `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |
+| `layerling_break_bricks` | rikkoo irtotiiliseinän raunioksi kohdasta, jonka toinen kappale peittää |
 | `layerling_offset_object` | rakentaa puristussovitteen välyksen: kasvattaa tai kutistaa kiinteää kappaletta, lisää kasvatetun kopion reikänä tai siirtää vain sivuja |
 | `layerling_list_faces` | luettelee tarkan kappaleen pinnat |
 | `layerling_delete_faces` | poistaa pinnat ja sulkee aukon |
@@ -156,7 +158,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_create_folding_handle` | asettaa taittuvan kantokahvan, kuten muotokirjaston muoto {{ui:shape.foldingHandle}}: paikalleen tulostuvana korvakkeineen ja tappeineen, pinnalle tai omaan kaukaloonsa upotettuna |
 | `layerling_create_french_cleat` | asettaa French cleatin, kuten {{ui:shape.frenchCleat}} muotokirjastossa: listan seinään, listan esineeseen tai molemmat, vinolla reunalla ja kartioupotetuilla ruuvinrei'illä |
 | `layerling_create_energy_chain` | asettaa kaapeliketjun, kuten {{ui:shape.energyChain}} muotokirjastossa: lenkit spiraalissa yhtenä kappaleena tulostettuina, 10 × 15 tai 15 × 20, haluttaessa päätekappaleineen ja luukkuineen |
-| `layerling_reference_image` | lisää viitekuvan kuvatiedostosta kuten toiminto {{ui:import.referenceImage}}, tai siirtää, kääntää, kalibroi (kaksi kuvan pistettä ja niiden todellinen etäisyys), häivyttää tai lukitsee sen – apukuva, jota ei koskaan viedä tai tulosteta; `trace` muuntaa kuvan tumman tai vaalean osan sen päällä seisovaksi luonnoskappaleeksi |
+| `layerling_reference_image` | lisää viitekuvan kuvatiedostosta kuten toiminto {{ui:import.referenceImage}}, tai siirtää, kääntää, kalibroi (kaksi kuvan pistettä ja niiden todellinen etäisyys), häivyttää tai lukitsee sen – apukuva, jota ei koskaan viedä tai tulosteta; `trace` muuntaa kuvan tumman tai vaalean osan sen päällä seisovaksi luonnoskappaleeksi; valinnalla `paint` se maalaa kuvan kappaleisiin |
 | `layerling_measure_section` | mittaa leikkaustasolla kahden ääriviivaan tarttuvan pisteen välistä etäisyyttä – seinämän paksuuksia, rakoja ja sovitteita |
 | `layerling_show_overhangs` | kytkee ylitysten viivoituksen päälle tai pois, asettaa kulman ja kertoo jokaisen kappaleen osalta tukia tarvitsevan pinta-alan |
 | `layerling_estimate_print` | arvioi valinnan tai koko suunnitelman tilavuuden, painon ja filamentin kulutuksen: sekä umpinaisena kappaleena että karkeana arviona seinämien ja täytön kanssa kuten vienti-ikkunassa |
@@ -190,7 +192,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_delete_custom_shape` | poistaa oman muodon; suunnitelmiin lisätyt kappaleet säilyvät |
 | `layerling_show_workplane` | piilottaa ja näyttää tulostusalustan ruudukkoineen esimerkiksi alapuolen kuvaa varten (koskee vain näkymää) |
 | `layerling_focus_mode` | kytkee keskittymistilan päälle ja pois: piilottaa otsikkorivin ja alatunnisteen lisätilaa varten (koskee vain editorin kehystä) |
-| `layerling_view_mode` | kytkee esikatselun (palkit ja paneelit pois, työtaso jää) tai esityksen (vain malli, koko näyttö) päälle ja pois; tallentaa yhden kierroksen videona tai animoituna GIF-kuvana |
+| `layerling_view_mode` | kytkee esikatselun (palkit ja paneelit pois, työtaso jää) tai esityksen (vain malli, koko näyttö) päälle ja pois; tallentaa yhden kierroksen videona tai animoituna GIF-kuvana; antaa esitykselle oman taustan |
 | `layerling_detail_level` | lukee tai asettaa editorin tai luonnoksen yksityiskohtaisuuden: kuinka paljon apumerkintöjä mallin ympärille piirretään (koskee vain näkymää) |
 | `layerling_set_section_view` | leikkaa näkymän auki tasoa pitkin sisään katsomista varten (koskee vain näkymää, mitään ei leikata poikki) |
 | `layerling_measurements` | näyttää tai piilottaa mittanauhan mittaukset ja luettelee ne pituuksineen, piilottaa tai näyttää valinnan ympärillä olevat mitat kuten [[Q]] ja kirjoittaa johonkin niistä pituuden, mikä siirtää sen päässä olevaa kappaletta samalla tavalla kuin luvun napsauttaminen |

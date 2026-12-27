@@ -100,9 +100,29 @@ Pentru piese care trebuie să se potrivească, un arbore într-o bucșă, un șu
 
 Cu {{ui:cutOut.keepBoth}}, piesa este doar o formă de tăiere: corpul iese în două bucăți acolo unde era, cea cu cavitatea și bucata care se afla în interiorul formei de tăiere, iar forma de tăiere este ștearsă. Astfel, o secțiune iese dintr-un fuzelaj, sau un capac de pe o cutie, dintr-un singur pas. Orice corp solid poate fi forma de tăiere, și un grup sau o plasă importată. Cu un joc, bucata își păstrează dimensiunea, iar cavitatea crește, astfel încât între cele două rămâne loc.
 
+Cu trei sau mai multe solide selectate, layerling alege corpul care se suprapune cu cele mai multe dintre celelalte pentru a primi toate cavitățile într-un singur pas; poți alege altul la {{ui:cutOut.host}}. Piesele rămân cum sunt, {{ui:cutOut.clearance}} se aplică tuturor, iar {{ui:editor.tool.ungroup}} separă fiecare cavitate; {{ui:cutOut.keepBoth}} este disponibil doar pentru două corpuri.
+
 ## Ștanțarea unui contur printr-un corp
 
 Ca să tai conturul unui corp direct prin altul, selectează mai întâi ștanța și apoi corpul de ștanțat și fă clic pe {{ui:editor.tool.punch}} în zona {{ui:editor.group.combine}} sau fă clic dreapta și alege-l de acolo. Cele două nu trebuie să se atingă: ștanța poate sta oriunde în fața corpului, iar contează doar conturul ei văzut de-a lungul {{ui:punch.axis}}, astfel încât un ceainic ținut deasupra unei plăci lasă o deschidere în formă de ceainic. layerling pornește cu axa de-a lungul căreia ștanța stă cel mai departe de corp; X merge de la stânga la dreapta, Y din față spre spate, Z în sus. {{ui:punch.swap}} inversează rolurile, iar {{ui:punch.clearance}} face deschiderea mai mare pe fiecare latură, 0,2 mm pentru o piesă printată care trebuie să treacă prin ea. {{ui:punch.apply}} grupează deschiderea cu corpul ca un corp de schiță exact setat ca gaură, astfel încât {{ui:editor.tool.ungroup}} o scoate din nou; ștanța rămâne unde este. Mut-o sau rotește-o și ștanțează din nou pentru o altă deschidere.
+
+## Transformarea unui zid de cărămizi în ruină
+
+{{ui:editor.tool.ruin}} prăbușește o parte dintr-un zid de cărămizi. Un al doilea corp arată care parte.
+
+1. Dă zidului sau casei cărămizi separate: textura suprafeței {{ui:surfaceTexture.bricks}} cu {{ui:inspector.surfacePatternPart}} și {{ui:inspector.surfaceBrickLoose}}, vezi [Plasarea și ajustarea formelor](chapter:shapes).
+2. Pune o formă oarecare, de exemplu o sferă sau o cutie, peste partea prăbușită.
+3. Selectează-le pe amândouă și fă clic pe {{ui:editor.tool.ruin}}. Previzualizarea arată ce rămâne; forma încă poate fi mutată.
+4. Fă clic pe {{ui:ruin.apply}}.
+
+Cărămizile din interiorul formei cad. La fel și cele care își pierd cea mai mare parte din sprijin, precum și tot ce rămâne atârnat liber. Zidul din spate se rupe de-a lungul rosturilor, în trepte, ca o zidărie adevărată. {{ui:ruin.ragged}} stabilește cât de neregulată e marginea, iar cu {{ui:ruin.another}} cad alte cărămizi de-a lungul ei.
+
+- {{ui:ruin.rough}} face marginea mai puțin ordonată: la 0 cărămizile rămân întregi, iar zidul se rupe în trepte; la valori mai mari, cărămizile de pe margine se rup în două, iar zidul se sfărâmă neregulat. Rămâne un corp exact în ambele cazuri.
+- Fără {{ui:ruin.wall}} cad doar cărămizile, pentru un zid vechi care și-a pierdut o parte din față.
+- Forma rămâne. Mut-o și folosește-o din nou sau șterge-o.
+- Zidul rămâne un corp exact: rotunjirile încă funcționează, iar într-un export STEP apare cu fiecare cărămidă rămasă.
+- Setările texturii suprafeței dispar după aceea, fiindcă modificarea lor ar așeza din nou tot zidul. [[Ctrl]]+[[Z]] le aduce înapoi.
+- Cărămizile cu tencuială peste ele nu pot fi încă sparte. Îndepărtează mai întâi tencuiala.
 
 ## Editarea unui grup
 

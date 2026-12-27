@@ -138,9 +138,11 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_list_edges` | našteje prave robove CAD objekta |
 | `layerling_apply_edge_treatment` | posname ali zaobli izbrane robove |
 | `layerling_change_edge_treatment` | da obstoječemu posnetju ali zaokrožitvi drugo mero; novejše se znova nanesejo |
+| `layerling_add_moulding` | ob izbranih robovih položi venec, talno letev ali okvir kot samostojno telo |
 | `layerling_hollow_object` | izdolbe telo z enakomerno steno |
-| `layerling_cut_out` | izreže eno telo iz drugega, da si ustrezata: del ostane, kopija, povečana za zračnost, se odšteje od drugega telesa; s `keepBoth` je del rezalna oblika, telo pa se na mestu razreže na dva kosa |
+| `layerling_cut_out` | izreže eno ali več teles iz drugega, da si ustrezajo: deli ostanejo (`partId` ali `partIds`), kopije, povečane za zračnost, se odštejejo od drugega telesa; s `keepBoth` (za en del) je del rezalna oblika, telo pa se na mestu razreže na dva kosa |
 | `layerling_punch` | izseka obris enega telesa, gledan vzdolž x, y ali z, naravnost skozi drugo; pečat ostane in se ga ne rabi dotikati |
+| `layerling_break_bricks` | podre zid iz ločenih opek tam, kjer ga prekriva drugo telo, vse do ruševine |
 | `layerling_offset_object` | odmakne vse ploskve telesa za zračnost nasedanja: telo poveča ali zmanjša ali doda povečano kopijo kot luknjo ali premakne le stranice |
 | `layerling_list_faces` | našteje ploskve natančnega telesa |
 | `layerling_delete_faces` | izbriše ploskve in zapre vrzel |
@@ -156,7 +158,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_create_folding_handle` | postavi zložljiv ročaj za nošenje, kot {{ui:shape.foldingHandle}} v knjižnici oblik: natisnjen že sestavljen z nosilcema in zatičema, na ploskvi ali pogreznjen v lastno korito |
 | `layerling_create_french_cleat` | postavi French cleat, kot {{ui:shape.frenchCleat}} v knjižnici oblik: letev za steno, letev za predmet ali obe, s poševnino in stožčasto ugreznjenimi luknjami za vijake |
 | `layerling_create_energy_chain` | postavi energijsko verigo, kot {{ui:shape.energyChain}} v knjižnici oblik: členi v spirali, natisnjeni v enem kosu, 10 × 15 ali 15 × 20, po želji s končniki in vratci |
-| `layerling_reference_image` | doda referenčno sliko iz slike kot {{ui:import.referenceImage}} ali eno premakne, zavrti, umeri (dve točki slike in njuna prava razdalja), zbledi ali zaklene - pomoč, ki se nikoli ne izvozi ali natisne; `trace` iz temnega ali svetlega dela naredi telo skice, ki stoji na njej |
+| `layerling_reference_image` | doda referenčno sliko iz slike kot {{ui:import.referenceImage}} ali eno premakne, zavrti, umeri (dve točki slike in njuna prava razdalja), zbledi ali zaklene - pomoč, ki se nikoli ne izvozi ali natisne; `trace` iz temnega ali svetlega dela naredi telo skice, ki stoji na njej; s `paint` naslika sliko na telesa |
 | `layerling_measure_section` | meri na ravnini prereza med dvema točkama, ki se zaskočita na obris – debeline sten, reže, prileganja |
 | `layerling_show_overhangs` | vklopi ali izklopi šrafuro previsov, nastavi kot in za vsako telo navede ploskev, ki bi potrebovala podpore |
 | `layerling_estimate_print` | oceni prostornino, težo in filament za izbor ali celoten načrt: za polno telo in kot grobo oceno s stenami in polnilom kot v oknu za izvoz |
@@ -190,7 +192,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_delete_custom_shape` | odstrani lastno obliko; vstavljena telesa ostanejo |
 | `layerling_show_workplane` | skrije ploščo z njeno mrežo in jo spet prikaže, na primer za sliko spodnje strani (samo pogled) |
 | `layerling_focus_mode` | vklopi in izklopi način osredotočenja: skrije naslovno vrstico in nogo za več prostora (le okvir urejevalnika) |
-| `layerling_view_mode` | vklopi in izklopi predogled (vrstice in plošče skrite, delovna ravnina ostane) ali predstavitev (samo model, cel zaslon); shrani en obrat kot video ali animirani GIF |
+| `layerling_view_mode` | vklopi in izklopi predogled (vrstice in plošče skrite, delovna ravnina ostane) ali predstavitev (samo model, cel zaslon); shrani en obrat kot video ali animirani GIF; da predstavitvi lastno ozadje |
 | `layerling_detail_level` | prebere ali nastavi raven podrobnosti urejevalnika ali skice: koliko pomožnih prikazov se riše okoli modela (samo pogled) |
 | `layerling_set_section_view` | prereže pogled vzdolž ravnine, da se vidi notranjost (samo pogled, nič se ne razreže) |
 | `layerling_measurements` | prikaže ali skrije meritve merilnega traku in jih našteje z njihovimi dolžinami, ter skrije ali prikaže mere okoli izbora kot [[Q]], in vnese dolžino za eno od njih, kar premakne telo na njenem koncu kot klik na število |

@@ -284,6 +284,8 @@ Meer: [Een geïmporteerde mesh vereenvoudigen](chapter:bestanden-en-opslaan#een-
 
 Nee. De 250.000 driehoeken zijn alleen de standaard voor het snijden van geïmporteerde meshes, zodat tragere computers niet vastlopen. Sla je ontwerp op en klik dan in de melding op de knop die de limiet verhoogt; na het groeperen groepeert die meteen opnieuw. Je kunt {{ui:workspace.booleanTriangleLimit}} ook zelf instellen, in de instellingen onder {{ui:workspace.appearance}}, tot 5 miljoen. Op een snelle computer duurt een gat in een mesh van 600.000 driehoeken een paar seconden; bij 2 miljoen kan het 20 seconden of meer en meerdere GB geheugen zijn. Is dat te veel voor je computer, verklein de mesh dan eerst met {{ui:editor.tool.simplify}}.
 
+Vaak hoef je helemaal niet te groeperen: een gat dat je ongegroepeerd laat, wordt bij het exporteren uit elk lichaam apart gehaald. Dat gaat sneller, en een meerkleurig model zoals een lithofaan behoudt zijn kleurlagen, die bij groeperen tot één lichaam zouden samensmelten. Duurt de export nog steeds lang en raken de lichamen elkaar alleen, vink dan {{ui:export.keepOverlaps}} aan in het exportvenster.
+
 Meer: [Een geïmporteerde mesh vereenvoudigen](chapter:bestanden-en-opslaan#een-geimporteerde-mesh-vereenvoudigen)
 
 ### Waarom mislukt een snede, of waarom is mijn mesh "niet waterdicht"?
@@ -536,7 +538,7 @@ Meer: [De speling van je printer: de pastest](chapter:printen#de-speling-van-je-
 
 ### Mijn bouwstenen zitten te vast of te los. Hoe vind ik de juiste passing?
 
-Selecteer een steen en klik in de instellingen ervan op {{ui:workspace.fitTestMake}}. Er komen twaalf kleine stenen op de plaat, elk met een andere passing en het getal ervan op de voorkant. Print ze en probeer ze op stenen die je hebt. Vul het getal van de steen die het best houdt in bij {{ui:brick.play}} van een steen en klik op {{ui:brick.playForAll}}: alle stenen in het ontwerp krijgen deze passing, en nieuwe stenen beginnen ermee. Vergrendelde stenen en stenen in groepen houden hun eigen passing. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Selecteer een steen en klik in de instellingen ervan op {{ui:workspace.fitTestMake}}. Er komen twaalf kleine stenen op de plaat, elk met een andere passing en het getal ervan op de voorkant. Print ze en probeer ze op stenen die je hebt. Vul het getal van de steen die het best houdt in bij {{ui:brick.play}} van een steen en klik op {{ui:brick.playForAll}}: alle stenen in het ontwerp krijgen deze passing, en nieuwe stenen beginnen ermee. Vergrendelde stenen en stenen in groepen houden hun eigen passing. Houdt aan de onderkant een ander getal beter, zet dan {{ui:brick.playUnderOwn}} aan en vul het in onder {{ui:brick.playUnder}}.
 
 Meer: [Bouwstenen](chapter:vormen#bouwstenen)
 

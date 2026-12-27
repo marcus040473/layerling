@@ -106,10 +106,12 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 - **{{ui:prop.textFill.outline}}：** 沿字母轮廓画线，一半在内、一半在外。
 - **{{ui:prop.textFill.outer}}：** 沿字母外侧画线。
 - **{{ui:prop.textFill.inner}}：** 沿字母内侧画线。
+- **{{ui:prop.sketchFill.grow}}：** 实心字母，沿四周按线宽加粗；相互接触的字母会连成一体。
+- **{{ui:prop.sketchFill.shrink}}：** 实心字母，沿四周按线宽变细，例如用作镶嵌件的间隙。
 
-选择线条后，列表正下方会出现两项设置：{{ui:prop.sketchLineWidth}} 设置线条的粗细，{{ui:sketch.strokeJoin}} 设置线条如何绕过拐角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。较少用的设置位于 {{ui:inspector.more}} 下：{{ui:prop.sketchSilhouette}} 会略去 O、A 或 e 中的孔，{{ui:prop.textWider}} 让字母保持实心，并沿四周按线宽加粗；相互接触的字母会连成一体。
+选择 {{ui:prop.textFill.filled}} 以外的选项后，列表正下方会出现两项设置：{{ui:prop.sketchLineWidth}} 设置线条的粗细，或字母加宽、收窄的量；{{ui:sketch.strokeJoin}} 设置线条如何绕过拐角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。再往下，{{ui:prop.sketchSilhouette}} 会略去 O、A 或 e 中的孔。
 
-使用外侧线、居中线条或“加宽”时，文字的外框会变大，而字母大小保持不变。{{ui:prop.bevel}} 和 {{ui:prop.segments}} 仅适用于实心字母。
+使用外侧线、居中线条或{{ui:prop.sketchFill.grow}}时，文字的外框会变大，而字母大小保持不变。如果{{ui:prop.sketchFill.shrink}}使字母不复存在，{{ui:prop.textFill}}下方会显示警告；这样的空文字不会挖孔，导出时也会被跳过。{{ui:prop.bevel}} 和 {{ui:prop.segments}} 仅适用于实心字母。
 
 ## 分层与名牌
 
@@ -202,7 +204,7 @@ SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填�
 
 开启后，文字会沿圆周排列。所有字母都立在同一条基线上，与普通文字一样均匀。共有五项设置：
 
-- **{{ui:prop.textRadius}}**（5 至 500 mm）：字母基线所在圆的半径。字母保持原位，只改变弯曲程度。
+- **{{ui:prop.textRadius}}**（5 至 5000 mm）：字母基线所在圆的半径。字母保持原位，只改变弯曲程度。滑块最大到 500 mm，更大的数值直接在输入框中输入。
 - **{{ui:prop.textLetterWidth}}**（25 至 400 %）：每个字母绘制的宽度，以其自身宽度的百分比表示。小于 100 字母变窄，大于 100 变宽；高度不变，所占的弧长随之变长或变短。例如在硬币上做高而窄的文字。直排文字则用 {{ui:prop.textStretch}} 配合外框实现。
 - **{{ui:prop.textFullCircle}}：** 让文字绕满整个圆：字母沿整圈均匀分布，最后一个字母与第一个字母之间的间隔和其他字母之间的间隔相同。适合日期环（“1 2 3 … 31”）、表盘或刻度。如果文字中有空格，接合处也会有一个空格。接合处位于文字中点的正对面；旋转文字即可移动它。字母保持原有大小，只有对圆来说太长的文字才会缩小。不开启时，文字最多占圆周的 84 %。不适用于{{ui:prop.textVertical}}。
 - **{{ui:prop.textInward}}：** 把文字从圆的顶部移到圆的底部。此时字母的顶部朝向圆心。

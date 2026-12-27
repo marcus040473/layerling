@@ -138,9 +138,11 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_list_edges` | 列出一个对象真实的 CAD 边 |
 | `layerling_apply_edge_treatment` | 对选定的边做倒角或圆角 |
 | `layerling_change_edge_treatment` | 给已有的倒角或圆角换一个尺寸；较新的会重新应用 |
+| `layerling_add_moulding` | 沿所选的边铺设檐口、踢脚线或边框，作为独立的实体 |
 | `layerling_hollow_object` | 用均匀的壁抽壳实体 |
-| `layerling_cut_out` | 从一个实体中挖出另一个实体使两者配合：零件保留，按间隙放大的副本从另一个实体中减去；使用 `keepBoth` 时零件作为切割形状，实体在原位切成两部分 |
+| `layerling_cut_out` | 从一个实体中挖出一个或多个实体使它们配合：零件保留（`partId` 或 `partIds`），按间隙放大的副本从另一个实体中减去；使用 `keepBoth`（仅限单个零件）时零件作为切割形状，实体在原位切成两部分 |
 | `layerling_punch` | 沿 x、y 或 z 把一个实体的轮廓笔直冲穿另一个实体；冲头保留，且不必接触它 |
+| `layerling_break_bricks` | 在另一个实体覆盖处拆掉带独立砖块的墙，拆成废墟 |
 | `layerling_offset_object` | 移动实体的所有面以得到配合间隙：放大或缩小实体，或把放大的副本作为孔添加，或只移动侧面 |
 | `layerling_list_faces` | 列出精确实体的面 |
 | `layerling_delete_faces` | 删除面并闭合缺口 |
@@ -156,7 +158,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_create_folding_handle` | 放置一个折叠提手，如同形状库中的 {{ui:shape.foldingHandle}}：连同支座和销轴一次打印装配完成，可放在面上或嵌入自带的托槽 |
 | `layerling_create_french_cleat` | 放置法式挂条，如同形状库中的 {{ui:shape.frenchCleat}}：墙面用一根、物品用一根，或两根都要，带斜面和沉头螺丝孔 |
 | `layerling_create_energy_chain` | 放置拖链,如形状库中的 {{ui:shape.energyChain}}:链环呈螺旋一体打印,10 × 15 或 15 × 20,可选带端件和门 |
-| `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一样从图片添加参考图片，或移动、旋转、校准（图片上的两个点及其实际距离）、淡化或锁定参考图片——这是一种永远不会被导出或打印的辅助参考；`trace` 将其暗部或亮部变为立在其上的草图实体 |
+| `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一样从图片添加参考图片，或移动、旋转、校准（图片上的两个点及其实际距离）、淡化或锁定参考图片——这是一种永远不会被导出或打印的辅助参考；`trace` 将其暗部或亮部变为立在其上的草图实体；使用 `paint` 可把图片绘制到实体上 |
 | `layerling_measure_section` | 在吸附到轮廓的两点之间的剖切平面上测量——壁厚、间隙、配合 |
 | `layerling_show_overhangs` | 开启或关闭悬垂剖面线，设置角度，并报告每个实体需要支撑的面积 |
 | `layerling_estimate_print` | 估算选中项或整个设计的体积、重量和耗材：既给出实体件的数值，也按与导出窗口相同的壁和填充给出粗略估计 |
@@ -190,7 +192,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_delete_custom_shape` | 移除自定义形状；已插入的实体保留 |
 | `layerling_show_workplane` | 隐藏和显示带网格的平台，例如为了拍摄底部图片（仅改变视图） |
 | `layerling_focus_mode` | 开启或关闭专注模式：隐藏标题栏和页脚以留出更多空间（只影响编辑器框架） |
-| `layerling_view_mode` | 开关预览（隐藏工具栏和面板，保留工作平面）或演示（仅显示模型，全屏）；把一圈旋转保存为视频或动态 GIF |
+| `layerling_view_mode` | 开关预览（隐藏工具栏和面板，保留工作平面）或演示（仅显示模型，全屏）；把一圈旋转保存为视频或动态 GIF；为演示设置单独的背景 |
 | `layerling_detail_level` | 读取或设置编辑器或草图的细节级别：模型周围绘制多少辅助显示（仅改变视图） |
 | `layerling_set_section_view` | 沿一个平面把视图剖开以便查看内部（仅改变视图，不会真正切开任何东西） |
 | `layerling_measurements` | 显示或隐藏卷尺的测量，并列出它们及其长度，并像 [[Q]] 一样隐藏或显示所选对象周围的尺寸，并可为其中一个测量输入长度，像点击其数字一样移动其一端的实体 |

@@ -284,6 +284,8 @@ Več: [Poenostavitev uvožene mreže](chapter:datoteke-in-shranjevanje#poenostav
 
 Ne. 250.000 trikotnikov je samo privzeta vrednost za rezanje uvoženih mrež, da počasnejši računalniki ne zamrznejo. Shrani načrt in nato v sporočilu klikni gumb, ki poveča omejitev; po združevanju v skupino takoj združi še enkrat. {{ui:workspace.booleanTriangleLimit}} lahko nastaviš tudi sam v nastavitvah pod {{ui:workspace.appearance}}, do 5 milijonov. Na hitrem računalniku luknja v mreži s 600.000 trikotniki traja nekaj sekund; pri 2 milijonih je to lahko 20 sekund ali več in več GB pomnilnika. Če je to za tvoj računalnik preveč, mrežo najprej zmanjšaj z orodjem {{ui:editor.tool.simplify}}.
 
+Pogosto združevanje sploh ni potrebno: luknjo, ki jo pustiš nezdruženo, izvoz odšteje od vsakega telesa posebej. To je hitreje, večbarvni model, na primer litofanija, pa obdrži svoje barvne plasti, ki bi jih združevanje spojilo v eno telo. Če izvoz še vedno traja dolgo in se telesa samo dotikajo, v oknu za izvoz obkljukaj {{ui:export.keepOverlaps}}.
+
 Več: [Poenostavitev uvožene mreže](chapter:datoteke-in-shranjevanje#poenostavitev-uvozene-mreze)
 
 ### Zakaj rez ne uspe ali zakaj moja mreža »ni vodotesna«?
@@ -536,7 +538,7 @@ Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnos
 
 ### Moji gradniki držijo pretesno ali preohlapno. Kako najdem pravi ujem?
 
-Izberi gradnik in v njegovih nastavitvah klikni {{ui:workspace.fitTestMake}}. Na ploščo se postavi dvanajst majhnih gradnikov, vsak z drugim ujemom in njegovo številko spredaj. Natisni jih in preizkusi na gradnikih, ki jih imaš. Številko tistega, ki drži najbolje, vnesi pri enem od gradnikov pod {{ui:brick.play}} in klikni {{ui:brick.playForAll}}: vsi gradniki v načrtu dobijo ta ujem, novi pa začnejo z njim. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Izberi gradnik in v njegovih nastavitvah klikni {{ui:workspace.fitTestMake}}. Na ploščo se postavi dvanajst majhnih gradnikov, vsak z drugim ujemom in njegovo številko spredaj. Natisni jih in preizkusi na gradnikih, ki jih imaš. Številko tistega, ki drži najbolje, vnesi pri enem od gradnikov pod {{ui:brick.play}} in klikni {{ui:brick.playForAll}}: vsi gradniki v načrtu dobijo ta ujem, novi pa začnejo z njim. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega. Če spodaj bolje drži druga številka, vklopi {{ui:brick.playUnderOwn}} in jo vnesi pod {{ui:brick.playUnder}}.
 
 Več: [Gradniki](chapter:oblike#gradniki)
 

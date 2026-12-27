@@ -106,10 +106,12 @@ Tekstiä ei tarvitse rakentaa täytettyinä kirjaimina. Ominaisuuksien asetus {{
 - **{{ui:prop.textFill.outline}}:** viiva kirjainten ääriviivaa pitkin, puoliksi sisä- ja puoliksi ulkopuolella.
 - **{{ui:prop.textFill.outer}}:** viiva kirjainten ulkopuolella.
 - **{{ui:prop.textFill.inner}}:** viiva kirjainten sisäpuolella.
+- **{{ui:prop.sketchFill.grow}}:** täytetyt kirjaimet, kauttaaltaan viivan leveyden verran paksumpina; toisiaan koskettavat kirjaimet kasvavat yhdeksi kappaleeksi.
+- **{{ui:prop.sketchFill.shrink}}:** täytetyt kirjaimet, kauttaaltaan viivan leveyden verran ohuempina, esimerkiksi upotuksen välykseksi.
 
-Kun jokin viivavaihtoehto on valittuna, luettelon alle ilmestyy kaksi asetusta: {{ui:prop.sketchLineWidth}} määrää viivan paksuuden ja {{ui:sketch.strokeJoin}} sen, miten viiva kiertää kulmat ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} tai {{ui:sketch.strokeJoin.miter}}). Harvemmin tarvittavat asetukset ovat kohdassa {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} jättää pois O-, A- tai e-kirjainten reiät, ja {{ui:prop.textWider}} pitää kirjaimet täytettyinä ja paksuntaa niitä kauttaaltaan viivan leveyden verran; toisiaan koskettavat kirjaimet kasvavat yhdeksi kappaleeksi.
+Kun valittuna on jokin muu kuin {{ui:prop.textFill.filled}}, luettelon alle ilmestyy kaksi asetusta: {{ui:prop.sketchLineWidth}} määrää viivan paksuuden tai sen, kuinka paljon kirjaimet levenevät tai kapenevat, ja {{ui:sketch.strokeJoin}} sen, miten viiva kiertää kulmat ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} tai {{ui:sketch.strokeJoin.miter}}). Niiden alla {{ui:prop.sketchSilhouette}} jättää pois O-, A- tai e-kirjainten reiät.
 
-Ulkoviiva, keskitetty ääriviiva ja ”Leveämpi” kasvattavat tekstin kehystä, mutta kirjaimet säilyttävät kokonsa. Asetukset {{ui:prop.bevel}} ja {{ui:prop.segments}} ovat saatavilla vain täytetyille kirjaimille.
+Ulkoviiva, keskitetty ääriviiva ja {{ui:prop.sketchFill.grow}} kasvattavat tekstin kehystä, mutta kirjaimet säilyttävät kokonsa. Jos {{ui:prop.sketchFill.shrink}} ei jätä kirjaimista mitään jäljelle, {{ui:prop.textFill}}-kohdan alla näkyy varoitus; tyhjä teksti ei leikkaa mitään ja jää pois viennistä. Asetukset {{ui:prop.bevel}} ja {{ui:prop.segments}} ovat saatavilla vain täytetyille kirjaimille.
 
 ## Kerrokset ja nimikyltit
 
@@ -202,7 +204,7 @@ Haluatko, ettei teksti kulje suorana vaan seuraa kolikon, kannen tai sormuksen r
 
 Kun kytket asetuksen päälle, teksti kulkee ympyrää pitkin. Kaikki kirjaimet seisovat samalla perusviivalla, yhtä tasaisesti kuin tavallisessa tekstissä. Käytössä on viisi asetusta:
 
-- **{{ui:prop.textRadius}}** (5–500 mm): Sen ympyrän säde, jolla kirjainten perusviiva kulkee. Kirjaimet pysyvät paikoillaan; vain niiden kaarevuus muuttuu.
+- **{{ui:prop.textRadius}}** (5–5000 mm): Sen ympyrän säde, jolla kirjainten perusviiva kulkee. Kirjaimet pysyvät paikoillaan; vain niiden kaarevuus muuttuu. Liukusäädin ulottuu 500 mm:iin; suuremmat arvot kirjoitetaan kenttään.
 - **{{ui:prop.textLetterWidth}}** (25–400 %): Kuinka leveänä kukin kirjain piirretään prosentteina sen omasta leveydestä. Alle 100 kaventaa kirjaimia ja yli leventää; niiden korkeus pysyy samana, ja niiden viemä kaari kasvaa tai kutistuu mukana. Kätevä esimerkiksi korkealle, kapealle tekstille kolikossa. Suorassa tekstissä saman tekee kehyksellä asetus {{ui:prop.textStretch}}.
 - **{{ui:prop.textFullCircle}}:** Sulkee ympyrän: kirjaimet jakautuvat tasaisesti koko kierrokselle niin, että viimeisen ja ensimmäisen kirjaimen väli on sama kuin muidenkin välissä. Esimerkiksi päivämäärärenkaaseen (”1 2 3 … 31”), kellotauluun tai asteikkoon. Jos tekstissä on välilyöntejä, myös saumakohtaan tulee välilyönti. Saumakohta on vastapäätä tekstin keskikohtaa; kierrä tekstiä siirtääksesi sitä. Kirjaimet säilyttävät kokonsa, ja vain ympyrälle liian pitkä teksti pienenee. Ilman tätä asetusta teksti vie enintään 84 % ympyrästä. Ei toimi asetuksen {{ui:prop.textVertical}} kanssa.
 - **{{ui:prop.textInward}}:** Siirtää tekstin ympyrän yläosasta sen alaosaan. Kirjaimet osoittavat silloin yläpäillään kohti keskustaa.

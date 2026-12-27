@@ -138,9 +138,11 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_list_edges` | listet die echten CAD-Kanten eines Objekts |
 | `layerling_apply_edge_treatment` | fast oder verrundet ausgewählte Kanten |
 | `layerling_change_edge_treatment` | gibt einer vorhandenen Fase oder Verrundung ein anderes Maß; die neueren werden neu angelegt |
+| `layerling_add_moulding` | legt ein Gesims, eine Sockelleiste oder einen Rahmen an gewählte Kanten, als eigenen Körper |
 | `layerling_hollow_object` | höhlt einen Körper mit gleichmäßiger Wand aus |
-| `layerling_cut_out` | schneidet einen Körper aus einem anderen aus, damit beide passen: das Teil bleibt, eine um das Spiel vergrößerte Kopie wird vom anderen Körper abgezogen; mit `keepBoth` ist das Teil eine Schneidform, und der Körper wird an seinem Platz in zwei Teile geschnitten |
+| `layerling_cut_out` | schneidet einen oder mehrere Körper aus einem anderen aus, damit sie passen: die Teile bleiben (`partId` oder `partIds`), um das Spiel vergrößerte Kopien werden vom anderen Körper abgezogen; mit `keepBoth` (bei einem Teil) ist das Teil eine Schneidform, und der Körper wird an seinem Platz in zwei Teile geschnitten |
 | `layerling_punch` | stanzt den Umriss eines Körpers entlang x, y oder z gerade durch einen anderen; der Stempel bleibt und muss ihn nicht berühren |
+| `layerling_break_bricks` | bricht eine Mauer aus losen Ziegeln dort auf, wo ein anderer Körper sie überdeckt, bis zur Ruine |
 | `layerling_offset_object` | versetzt alle Flächen eines Körpers, für das Spiel einer Passung: vergrößert oder verkleinert ihn, oder legt die vergrößerte Kopie als Loch an, oder verschiebt nur die Seiten |
 | `layerling_list_faces` | listet die Flächen eines exakten Körpers |
 | `layerling_delete_faces` | löscht Flächen und schließt die Lücke |
@@ -156,7 +158,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_create_folding_handle` | setzt einen Klappgriff, wie {{ui:shape.foldingHandle}} in der Formenbibliothek: mit Lagern und Stiften fertig gedruckt, auf einer Fläche oder versenkt in einer eigenen Mulde |
 | `layerling_create_french_cleat` | setzt einen French Cleat, wie {{ui:shape.frenchCleat}} in der Formenbibliothek: eine Leiste für die Wand, eine für den Gegenstand oder beide, mit Schräge und gesenkten Schraubenlöchern |
 | `layerling_create_energy_chain` | setzt eine Energiekette, wie {{ui:shape.energyChain}} in der Formenbibliothek: ihre Glieder in einer Spirale in einem Stück gedruckt, 10 × 15 oder 15 × 20, auf Wunsch mit Endstücken und Türen |
-| `layerling_reference_image` | legt ein Referenzbild aus einem Bild an wie {{ui:import.referenceImage}} oder verschiebt, dreht, kalibriert (zwei Punkte des Bildes und ihr wirklicher Abstand), blendet oder sperrt eines - eine Hilfe, die nie exportiert oder gedruckt wird; `trace` macht aus dem dunklen oder hellen Teil einen Skizzenkörper, der darauf steht |
+| `layerling_reference_image` | legt ein Referenzbild aus einem Bild an wie {{ui:import.referenceImage}} oder verschiebt, dreht, kalibriert (zwei Punkte des Bildes und ihr wirklicher Abstand), blendet oder sperrt eines - eine Hilfe, die nie exportiert oder gedruckt wird; `trace` macht aus dem dunklen oder hellen Teil einen Skizzenkörper, der darauf steht; mit `paint` malt sie das Bild auf die Körper |
 | `layerling_measure_section` | misst auf einer Schnittebene zwischen zwei Punkten, die am Umriss einrasten – Wandstärken, Spalte, Passungen |
 | `layerling_show_overhangs` | schaltet die Überhang-Schraffur ein oder aus, setzt den Winkel und nennt je Körper die Fläche, die Stützen bräuchte |
 | `layerling_estimate_print` | schätzt Volumen, Gewicht und Filament für die Auswahl oder den ganzen Entwurf: für einen massiven Körper und als grobe Schätzung mit Wänden und Füllung wie im Exportfenster |
@@ -190,7 +192,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_delete_custom_shape` | entfernt eine eigene Form; eingesetzte Körper bleiben |
 | `layerling_show_workplane` | blendet die Platte mit ihrem Gitter aus und wieder ein, etwa für ein Bild der Unterseite (nur die Ansicht) |
 | `layerling_focus_mode` | schaltet den Fokusmodus ein und aus: blendet Titel- und Fußzeile für mehr Platz aus (nur der Rahmen des Editors) |
-| `layerling_view_mode` | schaltet die Vorschau (Leisten und Fenster weg, Arbeitsebene bleibt) oder die Präsentation (nur das Modell, Vollbild) ein und aus; speichert eine Umdrehung als Video oder bewegtes GIF |
+| `layerling_view_mode` | schaltet die Vorschau (Leisten und Fenster weg, Arbeitsebene bleibt) oder die Präsentation (nur das Modell, Vollbild) ein und aus; speichert eine Umdrehung als Video oder bewegtes GIF; gibt der Präsentation einen eigenen Hintergrund |
 | `layerling_detail_level` | liest oder setzt den Detailgrad von Editor oder Skizze: wie viele Hilfsanzeigen rund um das Modell gezeichnet werden (nur die Ansicht) |
 | `layerling_set_section_view` | schneidet die Ansicht entlang einer Ebene auf, um ins Innere zu sehen (nur die Ansicht, nichts wird zerteilt) |
 | `layerling_measurements` | blendet die Messungen des Maßbands ein oder aus und listet sie mit ihren Längen auf; dazu die Maße um die Auswahl, wie [[Q]]; tippt auch eine Länge für eine Messung ein, die den Körper an ihrem Ende verschiebt wie ein Klick auf ihre Zahl |

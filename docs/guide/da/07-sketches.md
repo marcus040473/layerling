@@ -179,7 +179,7 @@ Læg et skabelonbillede under skitsen for at tegne det op, se [Et billede som sk
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} og {{ui:editor.tool.delete}} virker på de valgte punkter, linjer og billeder, som i 3D-editoren; [[Ctrl]]+[[X]] klipper.
 => Indsat og duplikeret geometri lander ved siden af originalen med mindst 10 mm mellemrum, i hele gittertrin, på en fri plads hvor den ikke rører nogen eksisterende linje, så den aldrig bliver samlet med det der allerede er der.
 => Den forbliver valgt, så du kan trække den direkte på plads.
-=> Vil du sætte en kopi, hvor du vil have den, så vælg flere dele, hold [[Alt]] ([[Option]] på en Mac) nede, og træk i en af deres linjer eller inde i deres ramme. En enkelt valgt linje bøjes i stedet af det træk.
+=> Vil du sætte en kopi, hvor du vil have den, så vælg flere dele (eller et skabelonbillede), hold [[Alt]] ([[Option]] på en Mac) nede, og træk i en af deres linjer, inde i deres ramme eller i billedet. En enkelt valgt linje bøjes i stedet af det træk.
 => Trykker du derefter på [[Ctrl]]+[[D]], går den næste kopi lige så langt videre samme vej, som i 3D-editoren: ét træk og nogle få tryk giver en hel række. Det samme gælder en kopi, du har flyttet efter duplikeringen. Sådanne kopier må også røre eller krydse andre linjer. Så snart du vælger noget andet, eller drejer kopien eller ændrer dens størrelse, kommer den næste igen på en fri plads.
 {{ui:sketch.undo}} og {{ui:sketch.redo}} går et trin tilbage og frem igen.
 :::
@@ -331,7 +331,7 @@ Normalt bliver arealet inden for et lukket omrids til formen. Med {{ui:sketch.st
 Knappen slår stregen til, når den åbner vinduet, så fluebenet er allerede sat; fjern det for at bygge fladen igen.
 
 - Et **lukket omrids** bliver til en ramme. {{ui:sketch.strokeAlign}} siger hvor væggen ligger: {{ui:sketch.strokeAlign.center}} på den tegnede linje, {{ui:sketch.strokeAlign.inside}} inden i den eller {{ui:sketch.strokeAlign.outside}} uden på den. Udvendig er handy til en tolerance: tegn omridset af et hul, en svalehale for eksempel, og giv det 0,2 mm streg udenpå for at få det mellemrum printet har brug for.
-- En **åben linje** bliver til en stribe, centreret på linjen. {{ui:sketch.strokeCap}} sætter hvordan dens ender ser ud: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (længere med halv bredde) eller {{ui:sketch.strokeCap.round}}.
+- En **åben linje** bliver til en stribe – {{ui:sketch.strokeAlign.center}} på linjen eller helt på én side ({{ui:sketch.strokeSide.left}} eller {{ui:sketch.strokeSide.right}}, set i den retning linjen blev tegnet, så den tegnede linje danner en kant på emnet). {{ui:sketch.strokeCap}} sætter hvordan dens ender ser ud: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (længere med halv bredde) eller {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} gælder for begge: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} eller {{ui:sketch.strokeJoin.bevel}}.
 
 Skitsen beholder den tegnede linje. Åbn den igen og du fortsætter med at ændre linje og streg; fjern krydset og arealet bygges igen. På et lukket omrids forbliver kurver normalt ægte kurver; på en åben linje, med affasede hjørner eller i en revolvering brydes de i korte lige stykker. En revolvering har ingen streg.
@@ -359,7 +359,7 @@ Væggene hælder nu udvendig og indvendig. {{ui:inspector.taper}} skalerer hele 
 
 ## Et billede som skabelon
 
-Med {{ui:sketch.addImage}} lægger du et foto eller en tegning under skitsen og spor den. Du kan sætte dens størrelse, gennemsigtighed og position. Når billedet sidder rigtigt, lås det med [[Ctrl]]+[[L]] så du ikke flytter det ved et uheld mens du tegner. Et låst billede er ude af vejen: klik går igennem det, så du kan vælge linjer og punkter oven på det og trække en ramme over dem. Et klik på hængelåsen i dets hjørne låser det op; [[Alt]]+klik vælger det uden at låse det op. Dækker dets indstillinger i højre kant billedet, så træk dem væk i deres titellinje; et dobbeltklik på den docker dem igen.
+Med {{ui:sketch.addImage}} lægger du et foto eller en tegning under skitsen og spor den. Du kan sætte dens størrelse, gennemsigtighed og position. Når billedet sidder rigtigt, lås det med [[Ctrl]]+[[L]] så du ikke flytter det ved et uheld mens du tegner. Et låst billede er ude af vejen: klik går igennem det, så du kan vælge linjer og punkter oven på det og trække en ramme over dem. Et klik på hængelåsen i dets hjørne låser det op; [[Alt]]+klik vælger det uden at låse det op. Dækker dets indstillinger i højre kant billedet, så træk dem væk i deres titellinje; et dobbeltklik på den docker dem igen. Et ulåst billede valgt sammen med linjer eller punkter flytter med dem (ved træk, piletaster eller indtastet position), og [[Alt]] og et træk trækker en kopi af det.
 
 {{ui:sketch.imageBrightness}} og {{ui:sketch.imageContrast}} gør det lettere at tegne et udvasket eller mørkt foto op i hånden. De ændrer kun visningen, ikke selve billedet eller det, automatisk optegning læser.
 
@@ -398,7 +398,7 @@ Træet ved siden af et hus, en figur foran en urolig baggrund – hvor ingen far
 | [[Shift]] | mens du tegner: snap linjen i 15°-trin; mens du trækker: hold flytningen på én akse |
 | [[X]], [[Y]] | mens du tegner eller trækker: hold linjen eller flytningen på den akse; samme tast igen slipper |
 | musehjul | mens du tegner: zoom, med [[Z]] holdt nede lidt længere eller kortere; mens du trækker: lidt længere eller kortere, med [[Z]] holdt nede zoom |
-| [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter; med {{ui:sketch.select}}: klik på et punkt skifter mellem hjørne og blødt punkt, træk i et håndtag deler håndtagene, træk i en linje bøjer den til en kurve, træk i en markering af flere dele for at trække en kopi |
+| [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter; med {{ui:sketch.select}}: klik på et punkt skifter mellem hjørne og blødt punkt, træk i et håndtag deler håndtagene, træk i en linje bøjer den til en kurve, træk i en markering af flere dele eller et billede for at trække en kopi |
 | ciffer, [[<]], [[Tab]], [[Enter]] | mens du tegner: tast og sæt længden og vinklen på den næste linje |
 | [[1]] til [[5]] | mens der ikke tegnes: vælg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og en markering gør [[1]]–[[3]] lige/hjørne, kurve eller glat |
 | [[6]], [[7]], [[8]] | mens der ikke tegnes: slå {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} til eller fra; [[8]] deler håndtagene på de markerede bløde punkter |

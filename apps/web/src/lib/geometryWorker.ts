@@ -39,6 +39,7 @@ import type { StepExportResult } from "@/lib/stepExport";
 import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { looseBricks, type LooseBricks } from "@/lib/surfaceTextureLooseBricks";
+import { ruinedBricks, type RuinBrick, type RuinResult, type RuinSettings } from "@/lib/brickRuin";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -82,10 +83,14 @@ type Pending = {
 
 let worker: Worker | null = null;
 let workerReady: Promise<Worker | null> | null = null;
+/** Ends a worker that has not said hello yet, without giving workers up. */
+let cancelStart: (() => void) | null = null;
 let disabled = false;
 let crashes = 0;
 let requestCounter = 0;
 const pending = new Map<number, Pending>();
+/** Tasks awaiting a worker that has not said hello yet, so idle release does not stop it under them. */
+const startingTasks = new Set<{ signal?: AbortSignal }>();
 /**
  * What the worker was given and has not answered yet, in its order: it works on the first. A task called off stays in
  * the list until the worker answers it all the same. `stopAtWork`: called off, it is not let finish while others wait.
@@ -174,12 +179,15 @@ function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promi
  * For a tool that builds on the page, waiting in between, what it stores or writes: whole, or the kernel's error. Nothing
  * in `make` may call this or a task of the worker: once a kernel broke, those wait until this one is done.
  */
-export function wholeOnThePage<T>(make: () => Promise<T>): Promise<T> {
-  return runFallback(make);
+export function wholeOnThePage<T>(make: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  return runFallback(make, signal);
 }
 
 /** Stops the worker, and forgets what it kept. */
 function stopWorker() {
+  // One still starting too: it would take the work a second time beside the one started after it (Antigravity).
+  cancelStart?.();
+  cancelStart = null;
   worker?.terminate();
   worker = null;
   simplifySourceInWorker = null;
@@ -195,6 +203,15 @@ function stopWorker() {
 function passOverCalledOff() {
   const atWork = givenToWorker[0];
   if (!atWork?.stopAtWork || pending.has(atWork.requestId)) return;
+  replaceWorker();
+}
+
+/**
+ * Stops a worker that is stuck or whose kernel is lost; what waited in it goes to a new one, in its order. It ran on
+ * the page before: a second Group pressed while a large mesh was cut froze the editor for minutes once the first ran
+ * out of time (Discussion #3090).
+ */
+function replaceWorker() {
   stopWorker();
   Array.from(pending.values()).forEach((entry) => entry.handOverAgain());
 }
@@ -214,17 +231,16 @@ function dropWorker(crashed: boolean) {
 }
 
 function startWorker(): Promise<Worker | null> {
+  if (disabled) return Promise.resolve(null);
   if (workerReady) return workerReady;
+  let created: Worker;
+  try {
+    created = new Worker(new URL("../workers/geometry.worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    disabled = true;
+    return Promise.resolve(null);
+  }
   workerReady = new Promise<Worker | null>((resolve) => {
-    let created: Worker;
-    try {
-      created = new Worker(new URL("../workers/geometry.worker.ts", import.meta.url), { type: "module" });
-    } catch {
-      disabled = true;
-      workerReady = null;
-      resolve(null);
-      return;
-    }
     let started = false;
     const giveUp = () => {
       if (started) return;
@@ -235,6 +251,14 @@ function startWorker(): Promise<Worker | null> {
       resolve(null);
     };
     const startTimer = setTimeout(giveUp, GEOMETRY_WORKER_START_TIMEOUT_MS);
+    cancelStart = () => {
+      if (started) return;
+      started = true;
+      clearTimeout(startTimer);
+      created.terminate();
+      // Not the worker in use: whoever waits for it asks for the next one.
+      resolve(created);
+    };
     created.onmessage = (event: MessageEvent<GeometryWorkerResponse>) => {
       if (isBuildMessage(event.data)) {
         if (started) return;
@@ -259,7 +283,13 @@ function startWorker(): Promise<Worker | null> {
       givenToWorker = givenToWorker.filter((given) => given.requestId !== response.requestId);
       const entry = settle(response.requestId);
       passOverCalledOff();
-      if (!entry) return;
+      const kernelFault = Boolean(response.kernelLost)
+        || (!response.ok && /^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(response.name) && isKernelMemoryFault({ name: response.name, message: response.message }));
+      if (!entry) {
+        // Even a task called off can break the worker's kernel: replace it so waiting and later tasks get a fresh one.
+        if (kernelFault && worker === created) replaceWorker();
+        return;
+      }
       if (response.ok) {
         try {
           const result = unpackValue(response.payload, response.buffers, entry.sharedLists);
@@ -272,14 +302,15 @@ function startWorker(): Promise<Worker | null> {
         } catch (error) {
           entry.reject(error instanceof Error ? error : new Error(String(error)));
         }
-        if (response.kernelLost) dropWorker(false);
+        // Not when passOverCalledOff has just done so.
+        if (kernelFault && worker === created) replaceWorker();
         return;
       }
       const error = new Error(response.message);
       error.name = response.name;
       // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
       // By name too: a loading that was "aborted" leaves the kernels sound.
-      if (response.kernelLost || (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error))) dropWorker(false);
+      if (kernelFault && worker === created) replaceWorker();
       entry.reject(error);
     };
     const crash = () => {
@@ -308,14 +339,21 @@ function startWorker(): Promise<Worker | null> {
 async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: () => Promise<T>, timedOut: () => T, signal?: AbortSignal, quiet = false, progress?: (fraction: number) => void, finishCalledOff = false, stopAtWork = false): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
   if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(fallback, signal);
-  let ready = await startWorker();
-  if (signal?.aborted) return new Promise<T>(() => {});
-  // If another task dropped the worker while we awaited startWorker(), `ready` is already terminated:
-  // posting to it would hang until GEOMETRY_WORKER_TIMEOUT_MS and later drop the replacement worker.
-  while (ready && ready !== worker) {
-    if (disabled) return runFallback(fallback, signal);
+  const waiter = { signal };
+  startingTasks.add(waiter);
+  let ready: Worker | null;
+  try {
     ready = await startWorker();
     if (signal?.aborted) return new Promise<T>(() => {});
+    // If another task dropped the worker while we awaited startWorker(), `ready` is already terminated:
+    // posting to it would hang until GEOMETRY_WORKER_TIMEOUT_MS and later drop the replacement worker.
+    while (ready && ready !== worker) {
+      if (disabled) return runFallback(fallback, signal);
+      ready = await startWorker();
+      if (signal?.aborted) return new Promise<T>(() => {});
+    }
+  } finally {
+    startingTasks.delete(waiter);
   }
   if (!ready) return runFallback(fallback, signal);
   const requestId = ++requestCounter;
@@ -332,8 +370,8 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
     const startTimer = () => setTimeout(() => {
       const entry = settle(requestId);
       if (!entry) return;
-      // A stuck worker cannot be talked to; it goes, and the next request starts a fresh one.
-      dropWorker(false);
+      // A stuck worker cannot be talked to; it goes, and what waits or comes next gets a fresh one.
+      replaceWorker();
       try {
         resolve(timedOut());
       } catch (error) {
@@ -354,6 +392,8 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
       if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
     };
     const handOverAgain = () => {
+      // The time it waited behind the task that was stopped does not count, nor does the start of the new worker.
+      clearTimeout(pending.get(requestId)?.timer);
       void startWorker().then((again) => {
         const entry = pending.get(requestId);
         // Answered, called off, or that worker was stopped as well: whoever stopped it hands over what waits.
@@ -362,8 +402,6 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
           toPage();
           return;
         }
-        // The time it waited behind the task called off does not count.
-        clearTimeout(entry.timer);
         entry.timer = startTimer();
         try {
           const packedAgain = packValue(args);
@@ -390,7 +428,8 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
 
 /** Terminates the geometry worker when no request is pending so its WASM heap and mesh caches are freed. */
 export function releaseIdleGeometryWorker() {
-  if (pending.size > 0 || !worker) return false;
+  const awaited = Array.from(startingTasks).some((waiter) => !waiter.signal?.aborted);
+  if (pending.size > 0 || awaited || (!worker && !workerReady)) return false;
   stopWorker();
   return true;
 }
@@ -509,6 +548,14 @@ export function looseBricksOffThread(positions: Float64Array, settings: SurfaceT
   return runGeometryTask<LooseBricks>("looseBricks", { positions, settings }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, undefined, true);
+}
+
+/** ruinedBricks (lib/brickRuin.ts) off the page, without the message about calculating: the panel says so itself. */
+export function ruinedBricksOffThread(body: Float64Array, bricks: RuinBrick[], shape: Float64Array, settings: RuinSettings, signal?: AbortSignal): Promise<RuinResult> {
+  const onPage = async () => ruinedBricks(await getManifoldRuntime(), body, bricks, shape, settings);
+  return runGeometryTask<RuinResult>("brickRuin", { body, bricks, shape, settings }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal, true, undefined, false, true);
 }
 
 /**

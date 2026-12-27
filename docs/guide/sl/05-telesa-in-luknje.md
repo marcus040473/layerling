@@ -100,9 +100,29 @@ Pri delih, ki morajo ustrezati drug drugemu, gred v puši ali vijak v ohišju, n
 
 Z možnostjo {{ui:cutOut.keepBoth}} je del samo rezalna oblika: telo pride ven v dveh kosih na svojem mestu, tisti z vdolbino in kos, ki je ležal v rezalni obliki, rezalna oblika pa se izbriše. Tako v enem koraku pride ven odsek trupa ali pokrov škatle. Rezalna oblika je lahko katero koli telo, tudi skupina ali uvožena mreža. Z zračnostjo kos ohrani velikost, vdolbina pa se poveča, tako da med njima ostane prostor.
 
+Ko izbereš tri ali več trdnih teles, layerling izbere telo, ki se prekriva z največ drugimi, in izreže vse votline v enem koraku; drugo lahko izbereš pod {{ui:cutOut.host}}. Deli ostanejo, kakršni so, {{ui:cutOut.clearance}} velja za vse, {{ui:editor.tool.ungroup}} pa loči vsako votlino posebej; {{ui:cutOut.keepBoth}} je na voljo samo za dve telesi.
+
 ## Izsekovanje obrisa skozi telo
 
 Če želiš izrezati obris enega telesa naravnost skozi drugo, najprej izberi pečat, nato telo za izsekanje, in klikni {{ui:editor.tool.punch}} v območju {{ui:editor.group.combine}} ali ga izberi z desnim klikom. Telesi se ne rabita dotikati: pečat lahko stoji kjer koli pred telesom, šteje le njegov obris, gledan v smeri ({{ui:punch.axis}}). Čajnik nad ploščo tako v njej pusti odprtino v obliki čajnika. layerling začne z osjo, vzdolž katere pečat stoji najdlje od telesa; X poteka od leve proti desni, Y od spredaj nazaj, Z navzgor. {{ui:punch.swap}} zamenja vlogi, {{ui:punch.clearance}} pa odprtino naokoli poveča, 0,2 mm za natisnjen del, ki mora iti skozi. {{ui:punch.apply}} združi odprtino s telesom kot natančno telo skice, nastavljeno kot luknja, zato jo {{ui:editor.tool.ungroup}} spet odstrani; pečat ostane, kjer je. Premakni ali zavrti ga in izsekaj znova za drugo odprtino.
+
+## Podiranje opečnega zidu v ruševino
+
+{{ui:editor.tool.ruin}} poruši del opečnega zidu. Drugo telo pokaže, kateri.
+
+1. Zidu ali hiši dodaj ločene opeke: površinsko teksturo {{ui:surfaceTexture.bricks}} z vklopljenima {{ui:inspector.surfacePatternPart}} in {{ui:inspector.surfaceBrickLoose}}, glej [Postavljanje in nastavljanje oblik](chapter:oblike).
+2. Postavi poljubno obliko, na primer kroglo ali škatlo, čez porušeni del.
+3. Izberi obe in klikni {{ui:editor.tool.ruin}}. Predogled pokaže, kaj ostane; obliko lahko še premikaš.
+4. Klikni {{ui:ruin.apply}}.
+
+Opeke znotraj oblike padejo. Padejo tudi tiste, ki izgubijo večino opore, in vse, kar ostane viseti prosto. Zid za njimi se zlomi ob fugah, stopničasto, kot pravo zidovje. {{ui:ruin.ragged}} določa, kako neraven je rob, z {{ui:ruin.another}} pa ob njem padejo druge opeke.
+
+- {{ui:ruin.rough}} naredi rob manj urejen: pri 0 ostanejo opeke cele in zid se zlomi stopničasto, pri višjih vrednostih se opeke ob robu prelomijo na pol in zid se kruši neenakomerno. V obeh primerih ostane natančno telo.
+- Brez {{ui:ruin.wall}} odpadejo le opeke, za star zid, ki je izgubil del lica.
+- Oblika ostane. Premakni jo in jo uporabi znova ali jo izbriši.
+- Zid ostane natančno telo: zaokrožitve še delujejo in v izvozu STEP je z vsako preostalo opeko.
+- Nastavitve površinske teksture potem izginejo, ker bi spreminjanje znova položilo ves zid. [[Ctrl]]+[[Z]] jih vrne.
+- Opek, prekritih z ometom, še ni mogoče odlomiti. Najprej odstrani omet.
 
 ## Urejanje skupine
 

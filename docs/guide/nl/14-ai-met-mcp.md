@@ -138,9 +138,11 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_list_edges` | somt de echte CAD-randen van een object op |
 | `layerling_apply_edge_treatment` | schuint gekozen randen af of rondt ze af |
 | `layerling_change_edge_treatment` | geeft een bestaande afschuining of afronding een andere maat; de nieuwere worden opnieuw aangebracht |
+| `layerling_add_moulding` | legt een kroonlijst, plint of raamlijst langs gekozen randen, als eigen lichaam |
 | `layerling_hollow_object` | holt een lichaam uit met een gelijkmatige wand |
-| `layerling_cut_out` | snijdt het ene lichaam uit het andere zodat ze passen: het onderdeel blijft, een met de speling vergrote kopie wordt van het andere lichaam afgetrokken; met `keepBoth` is het onderdeel een snijvorm en wordt het lichaam op zijn plek in twee stukken gesneden |
+| `layerling_cut_out` | snijdt een of meer lichamen uit een ander zodat ze passen: de onderdelen blijven (`partId` of `partIds`), met de speling vergrote kopieën worden van het andere lichaam afgetrokken; met `keepBoth` (voor één onderdeel) is het onderdeel een snijvorm en wordt het lichaam op zijn plek in twee stukken gesneden |
 | `layerling_punch` | ponst de omtrek van een lichaam, gezien langs x, y of z, recht door een ander; de stempel blijft en hoeft het niet te raken |
+| `layerling_break_bricks` | breekt een muur van losse stenen open waar een ander lichaam eroverheen staat, tot een ruïne |
 | `layerling_offset_object` | verschuift alle vlakken van een lichaam voor de speling van een pasvorm: vergroot of verkleint het, of voegt de vergrote kopie als gat toe, of verschuift alleen de zijkanten |
 | `layerling_list_faces` | somt de vlakken van een exact lichaam op |
 | `layerling_delete_faces` | verwijdert vlakken en sluit de opening |
@@ -156,7 +158,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_create_folding_handle` | plaatst een klapgreep, zoals {{ui:shape.foldingHandle}} in de vormenbibliotheek: kant-en-klaar geprint met lagers en pennen, op een vlak of verzonken in een eigen bak |
 | `layerling_create_french_cleat` | plaatst een French cleat, zoals {{ui:shape.frenchCleat}} in de vormenbibliotheek: een lat voor de muur, een voor het voorwerp of allebei, met een schuine kant en verzonken schroefgaten |
 | `layerling_create_energy_chain` | plaatst een kabelrups, zoals {{ui:shape.energyChain}} in de vormenbibliotheek: de schakels in een spiraal uit één stuk geprint, 10 × 15 of 15 × 20, desgewenst met eindstukken en deurtjes |
-| `layerling_reference_image` | voegt een referentieafbeelding toe uit een afbeelding, zoals {{ui:import.referenceImage}}, of verplaatst, draait, kalibreert (twee punten van de afbeelding en hun werkelijke afstand), vervaagt of vergrendelt er een - een hulpmiddel dat nooit wordt geëxporteerd of geprint; `trace` maakt van het donkere of lichte deel een schetslichaam dat erop staat |
+| `layerling_reference_image` | voegt een referentieafbeelding toe uit een afbeelding, zoals {{ui:import.referenceImage}}, of verplaatst, draait, kalibreert (twee punten van de afbeelding en hun werkelijke afstand), vervaagt of vergrendelt er een - een hulpmiddel dat nooit wordt geëxporteerd of geprint; `trace` maakt van het donkere of lichte deel een schetslichaam dat erop staat; met `paint` schildert ze de afbeelding op de lichamen |
 | `layerling_measure_section` | meet op een doorsnedevlak tussen twee punten die op de contour snappen - wanddikte, spleten, passingen |
 | `layerling_show_overhangs` | zet de overhangarcering aan of uit, stelt de hoek in en meldt per lichaam het oppervlak dat support nodig zou hebben |
 | `layerling_estimate_print` | schat volume, gewicht en filament voor de selectie of het hele ontwerp: voor een massief lichaam en als grove schatting met wanden en infill zoals in het exportvenster |
@@ -190,7 +192,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_delete_custom_shape` | verwijdert een eigen vorm; ingevoegde lichamen blijven staan |
 | `layerling_show_workplane` | verbergt en toont de plaat met zijn raster, bijvoorbeeld voor een afbeelding van de onderkant (alleen de weergave) |
 | `layerling_focus_mode` | zet de focusmodus aan en uit: verbergt de titelregel en de voettekst voor meer ruimte (alleen het kader van de editor) |
-| `layerling_view_mode` | zet het voorbeeld (balken en panelen weg, werkvlak blijft) of de presentatie (alleen het model, volledig scherm) aan en uit; slaat één omwenteling op als video of bewegende GIF |
+| `layerling_view_mode` | zet het voorbeeld (balken en panelen weg, werkvlak blijft) of de presentatie (alleen het model, volledig scherm) aan en uit; slaat één omwenteling op als video of bewegende GIF; geeft de presentatie een eigen achtergrond |
 | `layerling_detail_level` | leest of zet het detailniveau van de editor of de schets: hoeveel hulpmiddelen rond het model worden getekend (alleen de weergave) |
 | `layerling_set_section_view` | snijdt de weergave open langs een vlak om naar binnen te kijken (alleen de weergave, er wordt niets doorgesneden) |
 | `layerling_measurements` | toont of verbergt de metingen van het meetlint en somt ze op met hun lengtes, en verbergt of toont de maten rond de selectie zoals [[Q]], en typt een lengte voor een ervan, die het lichaam aan het uiteinde verschuift zoals een klik op het getal |

@@ -8,7 +8,7 @@ import { shapeBedFootprint } from "@/lib/printBed";
 import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupedContentScale } from "@/lib/groupScale";
 import { hingeKnuckleRadius, isBrickHingeId } from "@/lib/lidTool";
-import { localIdBase } from "@/lib/localIds";
+import { CLONED_ID_END, localIdBase } from "@/lib/localIds";
 import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -38,7 +38,7 @@ export const isLidBox = (child: WorkplaneShape) => isHollowedBox(child) || (!chi
 const LID_PART = new RegExp(`-(?:${[
   "hinge", "hinge-cuts", "latch-(?:rails|tubes|catches|blocks|ledges|bosses|cheeks)(?:-[0-9a-z]+){3,5}-label-\\d+", "latch-(?:rails|tubes|catches|blocks|ledges|bosses|cheeks)",
   "magnet", "magnet-posts?", "gasket-groove", "gasket-rim", "click-dimples", "finger-notch", "thread", "lugs", "tether-bead", "slide-grooves",
-].join("|")})(?:-[0-9a-z]+){3,5}$`);
+].join("|")})(?:-[0-9a-z]+){3,5}${CLONED_ID_END}$`);
 export const lidGroupPart = (shape: Pick<WorkplaneShape, "id">) => LID_PART.test(localIdBase(shape.id)) && !isBrickHingeId(shape.id);
 
 /**
@@ -157,6 +157,7 @@ export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?
 export function lidGroupWithBoxMetadata(source: WorkplaneShape, group: WorkplaneShape): WorkplaneShape {
   const withMeta = carryPreservedShapeMetadata(source, {
     ...group,
+    ...(source.hidden ? { hidden: true } : {}),
     pinnedSizes: source.pinnedSizes,
     ...(source.formulas ? { formulas: source.formulas } : {}),
   });
@@ -322,6 +323,17 @@ function resizedLidGroupLayout(group: WorkplaneShape, at: number) {
  */
 export function lidGroupColours(group: WorkplaneShape): Partial<WorkplaneShape> {
   return { color: group.color, ...(group.multicolor !== undefined ? multicolorChoiceOf(group) : {}) };
+}
+
+/**
+ * Unwraps the temporary group of the box and the person's own parts inside `parts` after a lid added its own parts,
+ * unless multicolor grouping already flattened it (otherwise unwrapping a plain box would drop the box).
+ */
+export function lidGroupFlattened(parts: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const nonLid = parts.filter((part) => !lidGroupPart(part));
+  return nonLid.length === 1 && nonLid[0].groupedShapes?.length
+    ? parts.flatMap((part) => (part === nonLid[0] ? restoreGroupedChildren(part.hidden ? { ...part, hidden: false } : part) : [part]))
+    : [...parts];
 }
 
 /** A part of the person's own no thinner than this, in mm, where a smaller box would squeeze it between two walls. */

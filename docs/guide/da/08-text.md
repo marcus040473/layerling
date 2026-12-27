@@ -106,10 +106,12 @@ En tekst behøver ikke bygges som fyldte bogstaver. {{ui:prop.textFill}} i egens
 - **{{ui:prop.textFill.outline}}:** en linje langs bogstavernes omrids, halvt indenfor og halvt udenfor.
 - **{{ui:prop.textFill.outer}}:** en linje rundt om ydersiden af bogstaverne.
 - **{{ui:prop.textFill.inner}}:** en linje på indersiden af bogstaverne.
+- **{{ui:prop.sketchFill.grow}}:** de fyldte bogstaver, tykkere med linjebredden hele vejen rundt; bogstaver der rører hinanden vokser sammen til ét stykke.
+- **{{ui:prop.sketchFill.shrink}}:** de fyldte bogstaver, smallere med linjebredden hele vejen rundt, for eksempel som spillerum til et indlæg.
 
-Med en linje valgt vises to indstillinger lige under listen: {{ui:prop.sketchLineWidth}} sætter hvor tyk linjen er, {{ui:sketch.strokeJoin}} hvordan den går rundt om hjørnerne ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). De sjældnere indstillinger er under {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} udelader hullerne i O, A eller e, og {{ui:prop.textWider}} bevarer bogstaverne fyldte og gør dem tykkere med linjebredden hele vejen rundt; bogstaver der rører vokser sammen til ét stykke.
+Med alt andet end {{ui:prop.textFill.filled}} valgt vises to indstillinger lige under listen: {{ui:prop.sketchLineWidth}} sætter hvor tyk linjen er, eller hvor meget bredere eller smallere bogstaverne bliver, {{ui:sketch.strokeJoin}} hvordan den går rundt om hjørnerne ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). Under dem udelader {{ui:prop.sketchSilhouette}} hullerne i O, A eller e.
 
-Med en linje udenpå, en centreret linje eller "Bredere" vokser tekstens boks, mens bogstaverne beholder deres størrelse. {{ui:prop.bevel}} og {{ui:prop.segments}} findes kun for fyldte bogstaver.
+Med en linje udenpå, en centreret linje eller {{ui:prop.sketchFill.grow}} vokser tekstens boks, mens bogstaverne beholder deres størrelse. Hvis {{ui:prop.sketchFill.shrink}} ikke levner noget af bogstaverne, siger en advarsel under {{ui:prop.textFill}} det; en tom tekst skærer intet og udelades ved eksport. {{ui:prop.bevel}} og {{ui:prop.segments}} findes kun for fyldte bogstaver.
 
 ## Lag og navneskilte
 
@@ -202,7 +204,7 @@ Skal bogstaverne ikke løbe lige, men følge kanten af en mønt, et låg eller e
 
 Når du slår den til, løber teksten langs cirklen. Alle bogstaver står på den samme grundlinje, lige jævnt som med normal tekst. Der er fem indstillinger:
 
-- **{{ui:prop.textRadius}}** (5 til 500 mm): Radius af den cirkel bogstavernes grundlinje løber på. Bogstaverne bliver hvor de er, kun deres bue ændrer sig.
+- **{{ui:prop.textRadius}}** (5 til 5000 mm): Radius af den cirkel bogstavernes grundlinje løber på. Bogstaverne bliver hvor de er, kun deres bue ændrer sig. Skyderen går til 500 mm; større værdier skrives direkte i feltet.
 - **{{ui:prop.textLetterWidth}}** (25 til 400 %): Hvor bredt hvert bogstav tegnes, i procent af dets egen bredde. Under 100 bliver bogstaverne smallere, over bredere; deres højde bliver, og buen de fylder vokser eller skrumper med. For eksempel til en høj, smal skrift på en mønt. På lige tekst gør {{ui:prop.textStretch}} det med rammen.
 - **{{ui:prop.textFullCircle}}:** Lukker cirklen: bogstaverne fordeles jævnt hele vejen rundt, så afstanden mellem det sidste og det første bogstav er den samme som mellem de andre. For eksempel til en datoring ("1 2 3 … 31"), en urskive eller en skala. Har teksten mellemrum, ligger der også et mellemrum i samlingen. Samlingen ligger over for tekstens midte; drej teksten for at flytte den. Bogstaverne beholder deres størrelse, kun en tekst, der er for lang til cirklen, bliver mindre. Uden indstillingen fylder en tekst højst 84 % af cirklen. Ikke til {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** Flytter teksten fra toppen af cirklen til dens bund. Bogstaverne peger så med toppene mod midten.

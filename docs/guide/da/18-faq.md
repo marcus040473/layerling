@@ -284,6 +284,8 @@ Mere: [Forenkling af et importeret mesh](chapter:files-and-saving#forenkling-af-
 
 Nej. De 250.000 trekanter er kun standarden for at skære i importerede meshes, så langsommere computere ikke går i stå. Gem dit design, og klik så på knappen i beskeden, der hæver grænsen; efter en gruppering grupperer den straks igen. Du kan også selv indstille {{ui:workspace.booleanTriangleLimit}} i indstillingerne under {{ui:workspace.appearance}}, helt op til 5 millioner. På en hurtig computer tager et hul i et mesh med 600.000 trekanter nogle få sekunder; med 2 millioner kan det være 20 sekunder eller mere og flere GB hukommelse. Er det for meget for din computer, så gør først meshet mindre med {{ui:editor.tool.simplify}}.
 
+Ofte behøver du slet ikke at gruppere: et hul, du lader være ugrupperet, skæres ud af hvert legeme for sig, når du eksporterer. Det går hurtigere, og en flerfarvet model som en litofani beholder sine farvelag, som en gruppering ville samle til ét legeme. Tager eksporten stadig lang tid, og rører legemerne kun hinanden, så sæt flueben ved {{ui:export.keepOverlaps}} i eksportvinduet.
+
 Mere: [Forenkling af et importeret mesh](chapter:files-and-saving#forenkling-af-et-importeret-mesh)
 
 ### Hvorfor mislykkes en udskæring, eller hvorfor er mit mesh "ikke vandtæt"?
@@ -536,7 +538,7 @@ Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spiller
 
 ### Mine byggeklodser sidder for stramt eller for løst. Hvordan finder jeg den rigtige pasning?
 
-Vælg en klods, og klik på {{ui:workspace.fitTestMake}} i dens indstillinger. Det lægger tolv små klodser på pladen, hver med sin pasning og tallet på forsiden. Print dem, og prøv dem på klodser, du har. Skriv tallet fra den, der holder bedst, under {{ui:brick.play}} på en klods, og klik på {{ui:brick.playForAll}}: alle klodser i designet får denne pasning, og nye klodser starter med den. Låste klodser og klodser i grupper beholder deres. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Vælg en klods, og klik på {{ui:workspace.fitTestMake}} i dens indstillinger. Det lægger tolv små klodser på pladen, hver med sin pasning og tallet på forsiden. Print dem, og prøv dem på klodser, du har. Skriv tallet fra den, der holder bedst, under {{ui:brick.play}} på en klods, og klik på {{ui:brick.playForAll}}: alle klodser i designet får denne pasning, og nye klodser starter med den. Låste klodser og klodser i grupper beholder deres. Holder et andet tal bedre på undersiden, så slå {{ui:brick.playUnderOwn}} til, og skriv det under {{ui:brick.playUnder}}.
 
 Mere: [Byggeklodser](chapter:shapes#byggeklodser)
 

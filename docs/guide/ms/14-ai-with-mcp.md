@@ -138,9 +138,11 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_list_edges` | menyenaraikan tepi CAD sebenar bagi sesuatu objek |
 | `layerling_apply_edge_treatment` | menyerong (chamfer) atau membulatkan (fillet) tepi yang dipilih |
 | `layerling_change_edge_treatment` | menukar saiz serongan atau fillet yang sudah ada pada jasad; yang lebih baharu dipasang semula |
+| `layerling_add_moulding` | memasang kornis, papan skirting atau bingkai di sepanjang tepi yang dipilih, sebagai jasad tersendiri |
 | `layerling_hollow_object` | mengeronggakan jasad dengan dinding yang sekata |
-| `layerling_cut_out` | memotong satu pepejal keluar daripada pepejal lain supaya ia sepadan: bahagian itu kekal, salinan yang dibesarkan mengikut kelegaan ditolak daripada jasad lain; dengan `keepBoth` bahagian itu menjadi bentuk pemotong dan jasad dipotong kepada dua kepingan di tempatnya |
+| `layerling_cut_out` | memotong satu atau lebih pepejal keluar daripada pepejal lain supaya ia sepadan: bahagian itu kekal (`partId` atau `partIds`), salinan yang dibesarkan mengikut kelegaan ditolak daripada jasad lain; dengan `keepBoth` (untuk satu bahagian) bahagian itu menjadi bentuk pemotong dan jasad dipotong kepada dua kepingan di tempatnya |
 | `layerling_punch` | menebuk garis luar satu pepejal, dilihat sepanjang paksi x, y atau z, menembusi terus pepejal lain; penebuk kekal dan tidak perlu menyentuhnya |
+| `layerling_break_bricks` | memecahkan dinding dengan bata berasingan di tempat yang ditutupi jasad lain, sehingga menjadi runtuhan |
 | `layerling_offset_object` | membina kelegaan bagi padanan tekan: membesarkan atau mengecilkan pepejal, atau menambah salinan yang dibesarkan sebagai lubang, atau mengalihkan bahagian sisi sahaja |
 | `layerling_list_faces` | menyenaraikan permukaan bagi jasad tepat |
 | `layerling_delete_faces` | memadamkan permukaan dan menutup ruang kosong |
@@ -156,7 +158,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_create_folding_handle` | meletakkan pemegang bawa lipat, seperti {{ui:shape.foldingHandle}} dalam pustaka bentuk: dicetak terus di tempat bersama cuping dan pinnya, di atas permukaan atau terbenam dalam dulangnya sendiri |
 | `layerling_create_french_cleat` | meletakkan penyangkut French cleat, seperti {{ui:shape.frenchCleat}} dalam pustaka bentuk: satu bilah untuk dinding, satu untuk barang, atau kedua-duanya, dengan cerun dan lubang skru benam |
 | `layerling_create_energy_chain` | meletakkan rantai kabel, seperti {{ui:shape.energyChain}} dalam pustaka bentuk: mata rantainya dalam pilin dicetak sekeping, 10 × 15 atau 15 × 20, dengan kepingan hujung dan pintu jika mahu |
-| `layerling_reference_image` | menambah imej rujukan daripada gambar, seperti yang dilakukan oleh {{ui:import.referenceImage}}, atau mengalih, memutar, menentukur (dua titik pada gambar dan jarak sebenarnya), memudarkan atau menguncinya - panduan yang tidak pernah dieksport atau dicetak; `trace` menukar bahagian gelap atau cerahnya menjadi jasad lakaran yang berdiri di atasnya |
+| `layerling_reference_image` | menambah imej rujukan daripada gambar, seperti yang dilakukan oleh {{ui:import.referenceImage}}, atau mengalih, memutar, menentukur (dua titik pada gambar dan jarak sebenarnya), memudarkan atau menguncinya - panduan yang tidak pernah dieksport atau dicetak; `trace` menukar bahagian gelap atau cerahnya menjadi jasad lakaran yang berdiri di atasnya; dengan `paint` ia mengecat gambar pada badan |
 | `layerling_measure_section` | mengukur pada satah pemotongan antara dua titik yang melekap pada garis luar - ketebalan dinding, jurang, padanan |
 | `layerling_show_overhangs` | menghidupkan atau mematikan lorekan juluran, menetapkan sudut dan melaporkan bagi setiap jasad luas kawasan yang memerlukan sokongan |
 | `layerling_estimate_print` | menganggarkan isi padu, berat dan filamen bagi pilihan atau keseluruhan reka bentuk: untuk jasad pepejal, dan sebagai anggaran kasar dengan dinding dan pengisian seperti tetingkap eksport |
@@ -190,7 +192,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_delete_custom_shape` | membuang bentuk tersuai; jasad yang telah dimasukkan kekal |
 | `layerling_show_workplane` | menyembunyikan dan memaparkan plat bersama gridnya, contohnya untuk gambar bahagian bawah (paparan sahaja) |
 | `layerling_focus_mode` | menghidupkan dan mematikan mod fokus: menyembunyikan baris tajuk dan pengaki untuk ruang yang lebih luas (bingkai editor sahaja) |
-| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh); menyimpan satu pusingan sebagai video atau GIF bergerak |
+| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh); menyimpan satu pusingan sebagai video atau GIF bergerak; memberikan persembahan latar belakangnya sendiri |
 | `layerling_detail_level` | membaca atau menetapkan tahap perincian editor atau lakaran: berapa banyak panduan dilukis di sekeliling model (paparan sahaja) |
 | `layerling_set_section_view` | memotong paparan secara terbuka sepanjang satah untuk melihat bahagian dalam (paparan sahaja, tiada apa yang dipotong sebenar) |
 | `layerling_measurements` | memaparkan atau menyembunyikan ukuran pita ukur dan menyenaraikannya bersama panjangnya, menyembunyikan atau memaparkan saiz di sekeliling pilihan seperti [[Q]], dan menaip panjang untuk salah satunya, yang mengalihkan jasad di hujungnya seperti klik pada nombornya |

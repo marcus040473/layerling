@@ -106,10 +106,12 @@ Um texto não tem de ser construído com letras preenchidas. {{ui:prop.textFill}
 - **{{ui:prop.textFill.outline}}:** uma linha ao longo do contorno das letras, metade por dentro e metade por fora.
 - **{{ui:prop.textFill.outer}}:** uma linha em volta do exterior das letras.
 - **{{ui:prop.textFill.inner}}:** uma linha no interior das letras.
+- **{{ui:prop.sketchFill.grow}}:** as letras preenchidas, mais grossas em toda a volta pela largura da linha; as letras que se tocam fundem-se numa única peça.
+- **{{ui:prop.sketchFill.shrink}}:** as letras preenchidas, mais finas em toda a volta pela largura da linha, por exemplo como folga para um embutido.
 
-Quando uma linha é escolhida, aparecem duas definições logo abaixo da lista: {{ui:prop.sketchLineWidth}} define a espessura da linha e {{ui:sketch.strokeJoin}} a forma como contorna os cantos ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). As definições menos comuns encontram-se em {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} omite os furos em O, A ou e, e {{ui:prop.textWider}} mantém as letras preenchidas e torna-as mais grossas em toda a volta pela largura da linha; as letras que se tocam fundem-se numa única peça.
+Com qualquer opção que não seja {{ui:prop.textFill.filled}}, aparecem duas definições logo abaixo da lista: {{ui:prop.sketchLineWidth}} define a espessura da linha, ou quanto as letras alargam ou estreitam, e {{ui:sketch.strokeJoin}} a forma como contorna os cantos ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). Por baixo, {{ui:prop.sketchSilhouette}} omite os furos em O, A ou e.
 
-Com uma linha por fora, uma linha centrada ou "Mais largo", a caixa do texto cresce, enquanto as letras mantêm o seu tamanho. {{ui:prop.bevel}} e {{ui:prop.segments}} existem apenas para letras preenchidas.
+Com uma linha por fora, uma linha centrada ou {{ui:prop.sketchFill.grow}}, a caixa do texto cresce, enquanto as letras mantêm o seu tamanho. Se {{ui:prop.sketchFill.shrink}} não deixar nada das letras, um aviso abaixo de {{ui:prop.textFill}} indica-o; um texto vazio não corta nada e fica de fora da exportação. {{ui:prop.bevel}} e {{ui:prop.segments}} existem apenas para letras preenchidas.
 
 ## Camadas e placas de identificação
 
@@ -202,7 +204,7 @@ Queres que o texto não siga a direito, mas acompanhe o rebordo de uma moeda, de
 
 Assim que a ativas, o texto acompanha o círculo. Todas as letras assentam na mesma linha de base, de forma tão uniforme como num texto normal. Existem cinco definições:
 
-- **{{ui:prop.textRadius}}** (5 a 500 mm): o raio do círculo sobre o qual assenta a linha de base das letras. As letras mantêm-se onde estão; apenas a curvatura muda.
+- **{{ui:prop.textRadius}}** (5 a 5000 mm): o raio do círculo sobre o qual assenta a linha de base das letras. As letras mantêm-se onde estão; apenas a curvatura muda. O cursor vai até 500 mm; os valores maiores escrevem-se no campo.
 - **{{ui:prop.textLetterWidth}}** (25 a 400 %): a largura com que cada letra é desenhada, em percentagem da sua largura original. Abaixo de 100, as letras ficam mais estreitas; acima, mais largas; a altura mantém-se e o arco que ocupam aumenta ou diminui com elas. Útil, por exemplo, para um texto alto e estreito numa moeda. Em texto reto, {{ui:prop.textStretch}} faz isto com a moldura.
 - **{{ui:prop.textFullCircle}}:** fecha o círculo: as letras ficam distribuídas uniformemente a toda a volta, de modo que o espaço entre a última letra e a primeira seja igual ao espaço entre as restantes. Para um anel de datas ("1 2 3 … 31"), um mostrador ou uma escala. Se o texto tiver espaços, também fica um espaço na junção. A junção fica do lado oposto ao centro do texto; roda o texto para a mover. As letras mantêm o seu tamanho; apenas um texto demasiado comprido para o círculo é reduzido. Sem esta opção, o texto ocupa no máximo 84 % do círculo. Não funciona com {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** passa o texto da parte superior do círculo para a parte inferior. As letras passam então a apontar com o topo para o centro.

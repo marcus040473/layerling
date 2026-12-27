@@ -138,9 +138,11 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_list_edges` | 列出一個物件真實的 CAD 邊 |
 | `layerling_apply_edge_treatment` | 對選定的邊倒角或圓角 |
 | `layerling_change_edge_treatment` | 給已有的倒角或圓角換一個尺寸；較新的會重新套用 |
+| `layerling_add_moulding` | 沿所選的邊鋪設簷口、踢腳板或邊框，作為獨立的實體 |
 | `layerling_hollow_object` | 以均勻壁厚抽殼實體 |
-| `layerling_cut_out` | 從一個實體中挖出另一個實體使兩者配合：零件保留，依間隙放大的副本從另一個實體中減去；使用 `keepBoth` 時零件作為切割形狀，實體在原位切成兩部分 |
+| `layerling_cut_out` | 從一個實體中挖出一個或多個實體使它們配合：零件保留（`partId` 或 `partIds`），依間隙放大的副本從另一個實體中減去；使用 `keepBoth`（僅限單一零件）時零件作為切割形狀，實體在原位切成兩部分 |
 | `layerling_punch` | 沿 x、y 或 z 把一個實體的輪廓筆直沖穿另一個實體；沖頭保留，且不必接觸它 |
+| `layerling_break_bricks` | 在另一個實體覆蓋處拆掉帶獨立磚塊的牆，拆成廢墟 |
 | `layerling_offset_object` | 移動實體的所有面以得到配合間隙：放大或縮小實體，或把放大的副本作為孔加入，或只移動側面 |
 | `layerling_list_faces` | 列出精確實體的面 |
 | `layerling_delete_faces` | 刪除面並補平缺口 |
@@ -156,7 +158,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_create_folding_handle` | 放置一個折疊提把，就像形狀庫中的 {{ui:shape.foldingHandle}}：連同支座和銷軸一次列印組裝完成，可放在面上或嵌入自帶的托槽 |
 | `layerling_create_french_cleat` | 放置法式掛條，就像形狀庫中的 {{ui:shape.frenchCleat}}：牆面用一根、物品用一根，或兩根都要，帶斜面和沉頭螺絲孔 |
 | `layerling_create_energy_chain` | 放置拖鏈,如形狀庫中的 {{ui:shape.energyChain}}:鏈環呈螺旋一體列印,10 × 15 或 15 × 20,可選附端件和門 |
-| `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一樣從圖片新增參考圖片，或移動、旋轉、校正（圖片上的兩個點及其實際距離）、淡化或鎖定參考圖片——這是一種永遠不會被匯出或列印的輔助參考；`trace` 將其暗部或亮部變為立在其上的草圖實體 |
+| `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一樣從圖片新增參考圖片，或移動、旋轉、校正（圖片上的兩個點及其實際距離）、淡化或鎖定參考圖片——這是一種永遠不會被匯出或列印的輔助參考；`trace` 將其暗部或亮部變為立在其上的草圖實體；使用 `paint` 可把圖片繪製到實體上 |
 | `layerling_measure_section` | 在兩點之間的剖切平面上量測，兩點會吸附到輪廓——壁厚、間隙、配合 |
 | `layerling_show_overhangs` | 開啟或關閉懸垂剖面線、設定角度，並回報每個實體需要支撐的面積 |
 | `layerling_estimate_print` | 估算選取範圍或整個設計的體積、重量與線材用量：以實心實體計算，也像匯出視窗那樣以壁厚與填充做粗略估計 |
@@ -190,7 +192,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_delete_custom_shape` | 移除自訂形狀；已插入的實體會保留 |
 | `layerling_show_workplane` | 隱藏或顯示帶格線的平台，例如為了拍攝底面（只影響檢視） |
 | `layerling_focus_mode` | 開啟或關閉專注模式：隱藏標題列和頁尾以留出更多空間（只影響編輯器框架） |
-| `layerling_view_mode` | 開關預覽（隱藏工具列與面板，保留工作平面）或簡報（只顯示模型，全螢幕）；把一圈旋轉儲存為影片或動態 GIF |
+| `layerling_view_mode` | 開關預覽（隱藏工具列與面板，保留工作平面）或簡報（只顯示模型，全螢幕）；把一圈旋轉儲存為影片或動態 GIF；為簡報設定單獨的背景 |
 | `layerling_detail_level` | 讀取或設定編輯器或草圖的細節等級：模型周圍繪製多少輔助顯示（只影響檢視） |
 | `layerling_set_section_view` | 沿平面剖開檢視以查看內部（只影響檢視，不會真的切開任何東西） |
 | `layerling_measurements` | 顯示或隱藏捲尺的量測，並列出它們及其長度，並像 [[Q]] 一樣隱藏或顯示所選物件周圍的尺寸，並可為其中一個量測輸入長度，像點擊其數字一樣移動其一端的實體 |

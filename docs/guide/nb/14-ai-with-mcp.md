@@ -138,9 +138,11 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_list_edges` | lister opp de ekte CAD-kantene på et objekt |
 | `layerling_apply_edge_treatment` | faser eller avrunder valgte kanter |
 | `layerling_change_edge_treatment` | gir en fas eller avrunding som legemet allerede har, en annen størrelse; de nyere legges på nytt |
+| `layerling_add_moulding` | legger en gesims, fotlist eller ramme langs valgte kanter, som et eget legeme |
 | `layerling_hollow_object` | huler ut et legeme med jevn veggtykkelse |
-| `layerling_cut_out` | skjærer en massiv form ut av en annen slik at de passer sammen: delen blir værende, og en kopi utvidet med klaringen trekkes fra det andre legemet; med `keepBoth` er delen en skjæreform, og legemet skjæres i to stykker på stedet |
+| `layerling_cut_out` | skjærer én eller flere massive former ut av en annen slik at de passer sammen: delene blir værende (`partId` eller `partIds`), og kopier utvidet med klaringen trekkes fra det andre legemet; med `keepBoth` (for én del) er delen en skjæreform, og legemet skjæres i to stykker på stedet |
 | `layerling_punch` | stanser omrisset av én massiv form, sett langs x, y eller z, rett gjennom en annen; stanseformen blir værende og trenger ikke berøre den |
+| `layerling_break_bricks` | bryter ned en vegg av løse murstein der et annet legeme dekker den, til en ruin |
 | `layerling_offset_object` | bygger klaringen for en presspasning: utvider eller krymper en massiv form, legger den utvidede kopien til som et hull, eller flytter bare sidene |
 | `layerling_list_faces` | lister opp flatene til et eksakt legeme |
 | `layerling_delete_faces` | sletter flater og lukker åpningen |
@@ -156,7 +158,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_create_folding_handle` | plasserer et sammenleggbart bærehåndtak, som {{ui:shape.foldingHandle}} i formbiblioteket: skrives ut ferdig på plass med fester og pinner, på en flate eller nedsenket i en egen fordypning |
 | `layerling_create_french_cleat` | plasserer en French cleat, som {{ui:shape.frenchCleat}} i formbiblioteket: en list til veggen, en til gjenstanden eller begge, med skrå kant og konisk senkede skruehull |
 | `layerling_create_energy_chain` | plasserer en kabelkjede, som {{ui:shape.energyChain}} i formbiblioteket: leddene i en spiral skrevet ut i ett stykke, 10 × 15 eller 15 × 20, med endestykker og luker om ønsket |
-| `layerling_reference_image` | legger til et referansebilde fra en bildefil, slik {{ui:import.referenceImage}} gjør, eller flytter, dreier, kalibrerer (to punkter på bildet og den virkelige avstanden mellom dem), demper eller låser et – et hjelpemiddel som aldri eksporteres eller skrives ut; `trace` gjør den mørke eller lyse delen om til et skisselegeme som står oppå det |
+| `layerling_reference_image` | legger til et referansebilde fra en bildefil, slik {{ui:import.referenceImage}} gjør, eller flytter, dreier, kalibrerer (to punkter på bildet og den virkelige avstanden mellom dem), demper eller låser et – et hjelpemiddel som aldri eksporteres eller skrives ut; `trace` gjør den mørke eller lyse delen om til et skisselegeme som står oppå det; med `paint` maler den bildet på legemene |
 | `layerling_measure_section` | måler på et snittplan mellom to punkter som fester seg til omrisset – veggtykkelser, spalter, pasninger |
 | `layerling_show_overhangs` | slår overhengsskraveringen av eller på, stiller inn vinkelen og oppgir for hvert legeme hvor stort område som ville trengt støtte |
 | `layerling_estimate_print` | beregner volum, vekt og filament for utvalget eller hele designet: for et massivt legeme, og som et grovt anslag med vegger og fyll slik som i eksportvinduet |
@@ -190,7 +192,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |
 | `layerling_show_workplane` | skjuler og viser platen med rutenettet sitt, for eksempel for et bilde av undersiden (bare visningen) |
 | `layerling_focus_mode` | slår fokusmodus av og på: skjuler tittelraden og bunnteksten for å gi mer plass (bare rammen rundt editoren) |
-| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF |
+| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF; gir presentasjonen sin egen bakgrunn |
 | `layerling_detail_level` | leser av eller stiller inn detaljnivået i editoren eller skissen: hvor mange hjelpevisninger som tegnes rundt modellen (bare visningen) |
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |

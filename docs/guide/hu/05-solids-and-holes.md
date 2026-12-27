@@ -100,9 +100,29 @@ Az egymásba illeszkedő alkatrészeknél, például tengely egy hüvelyben vagy
 
 A {{ui:cutOut.keepBoth}} opcióval az alkatrész csak vágóforma: a test a helyén két darabban jön ki, az üreges részként és a vágóformán belül lévő darabként, a vágóforma pedig törlődik. Így egy lépésben kijön egy szakasz a törzsből, vagy egy fedél a dobozról. Bármely test lehet vágóforma, csoport vagy importált háló is. Hézaggal a darab megtartja méretét, az üreg pedig nő, így a kettő között hely marad.
 
+Három vagy több tömör test kijelölésekor a layerling azt a testet választja, amely a legtöbb másikat fedi át, és egy lépésben kivágja az összes üreget; a {{ui:cutOut.host}} alatt másikat is választhatsz. Az alkatrészek változatlanok maradnak, a {{ui:cutOut.clearance}} mindegyikre vonatkozik, a {{ui:editor.tool.ungroup}} pedig külön adja vissza az egyes üregeket; a {{ui:cutOut.keepBoth}} csak két testnél érhető el.
+
 ## Körvonal átütése egy testen
 
 Ha egy test körvonalát egyenesen át akarod vágni egy másikon, először a lyukasztót jelöld ki, aztán a lyukasztandó testet, és kattints a(z) {{ui:editor.tool.punch}} gombra a(z) {{ui:editor.group.combine}} területen, vagy válaszd jobb kattintással. A kettőnek nem kell érintkeznie: a lyukasztó bárhol állhat a test előtt, csak a körvonala számít a választott irányból ({{ui:punch.axis}}) nézve. Egy lemez fölé tartott teáskanna így teáskanna alakú nyílást hagy. A layerling azzal a tengellyel kezd, amely mentén a lyukasztó a legtávolabb áll a testtől; X balról jobbra, Y elölről hátra, Z felfelé mutat. A(z) {{ui:punch.swap}} felcseréli a szerepeket, a(z) {{ui:punch.clearance}} pedig minden oldalon nagyobbá teszi a nyílást, 0,2 mm egy nyomtatott alkatrésznek, amelynek át kell férnie. A(z) {{ui:punch.apply}} a nyílást pontos, lyukra állított vázlattestként csoportosítja a testtel, így a(z) {{ui:editor.tool.ungroup}} ismét kiveszi; a lyukasztó a helyén marad. Mozgasd vagy forgasd el, és üss át újra egy másik nyíláshoz.
+
+## Téglafal rommá bontása
+
+A {{ui:editor.tool.ruin}} eszközzel a téglafal egy része leomlik. Egy második test mutatja, melyik.
+
+1. Adj a falnak vagy a háznak különálló téglákat: a {{ui:surfaceTexture.bricks}} felületi textúrát bekapcsolt {{ui:inspector.surfacePatternPart}} és {{ui:inspector.surfaceBrickLoose}} beállítással, lásd [Alakzatok elhelyezése és beállítása](chapter:shapes).
+2. Tegyél egy tetszőleges alakzatot, például gömböt vagy dobozt, a leomlott rész fölé.
+3. Jelöld ki mindkettőt, és kattints a(z) {{ui:editor.tool.ruin}} gombra. Az előnézet mutatja, mi marad meg; az alakzat még mozgatható.
+4. Kattints a(z) {{ui:ruin.apply}} gombra.
+
+Az alakzaton belüli téglák leesnek. Azok is, amelyek elveszítik az alátámasztásuk nagy részét, és minden, ami szabadon lóg. A mögöttük lévő fal a fugák mentén, lépcsőzetesen törik, mint az igazi falazat. A(z) {{ui:ruin.ragged}} azt adja meg, mennyire szabálytalan a szél, a(z) {{ui:ruin.another}} pedig más téglákat ejt le mellette.
+
+- A(z) {{ui:ruin.rough}} kevésbé rendezetté teszi a szélt: 0 értéknél a téglák épek maradnak, a fal lépcsőzetesen törik, nagyobb értéknél a szél menti téglák kettétörnek, és a fal egyenetlenül omlik. Mindkét esetben pontos test marad.
+- A(z) {{ui:ruin.wall}} nélkül csak a téglák esnek le, ilyen az a régi fal, amelynek a külseje hiányos.
+- Az alakzat megmarad. Mozgasd el és használd újra, vagy töröld.
+- A fal pontos test marad: a lekerekítés továbbra is működik, és a STEP-exportban minden megmaradt tégla benne van.
+- A felületi textúra beállításai utána eltűnnek, mert a módosításuk újrarakná az egész falat. A [[Ctrl]]+[[Z]] visszahozza őket.
+- A vakolattal fedett téglákat még nem lehet letörni. Előbb vedd le a vakolatot.
 
 ## Csoport szerkesztése
 

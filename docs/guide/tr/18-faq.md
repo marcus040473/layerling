@@ -284,6 +284,8 @@ Daha fazla bilgi: [İçe aktarılan bir ağı sadeleştirme](chapter:files-and-s
 
 Hayır. 250.000 üçgen, yavaş bilgisayarlar donmasın diye içe aktarılan ağların kesilmesi için yalnızca varsayılan değerdir. Tasarımınızı kaydedin, sonra iletideki sınırı yükselten düğmeye tıklayın; gruplamadan sonra hemen yeniden gruplar. {{ui:workspace.booleanTriangleLimit}} değerini ayarlarda {{ui:workspace.appearance}} altında kendiniz de 5 milyona kadar ayarlayabilirsiniz. Hızlı bir bilgisayarda 600.000 üçgenli bir ağda delik açmak birkaç saniye sürer; 2 milyonda 20 saniye veya daha fazla sürebilir ve birkaç GB bellek gerekebilir. Bu, bilgisayarınız için fazlaysa ağı önce {{ui:editor.tool.simplify}} ile küçültün.
 
+Çoğu zaman gruplamanız hiç gerekmez: gruplamadan bıraktığınız bir delik, dışa aktarırken her gövdeden ayrı ayrı çıkarılır. Bu daha hızlıdır ve litofan gibi çok renkli bir model, gruplamanın tek gövdede birleştireceği renk katmanlarını korur. Dışa aktarma yine de uzun sürüyorsa ve gövdeler yalnızca birbirine değiyorsa, dışa aktarma penceresinde {{ui:export.keepOverlaps}} kutusunu işaretleyin.
+
 Daha fazla bilgi: [İçe aktarılan bir ağı sadeleştirme](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### Kesme işlemi neden başarısız oluyor veya ağım neden "su geçirmez değil"?
@@ -536,7 +538,7 @@ Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#y
 
 ### Yapı bloklarım çok sıkı ya da çok gevşek oturuyor. Doğru geçmeyi nasıl bulurum?
 
-Bir blok seçin ve ayarlarında {{ui:workspace.fitTestMake}} düğmesine tıklayın. Tablaya on iki küçük blok konur; her birinin geçmesi farklıdır ve değeri ön yüzünde yazar. Bunları yazdırın ve elinizdeki bloklarda deneyin. En iyi tutan bloğun sayısını bir bloğun {{ui:brick.play}} alanına girin ve {{ui:brick.playForAll}} düğmesine tıklayın: tasarımdaki tüm bloklar bu geçmeyi alır, yeni bloklar da bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Bir blok seçin ve ayarlarında {{ui:workspace.fitTestMake}} düğmesine tıklayın. Tablaya on iki küçük blok konur; her birinin geçmesi farklıdır ve değeri ön yüzünde yazar. Bunları yazdırın ve elinizdeki bloklarda deneyin. En iyi tutan bloğun sayısını bir bloğun {{ui:brick.play}} alanına girin ve {{ui:brick.playForAll}} düğmesine tıklayın: tasarımdaki tüm bloklar bu geçmeyi alır, yeni bloklar da bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur. Alt tarafta başka bir değer daha iyi tutuyorsa {{ui:brick.playUnderOwn}} seçeneğini açın ve değeri {{ui:brick.playUnder}} altına girin.
 
 Daha fazla bilgi: [Yapı blokları](chapter:shapes#yap-bloklar)
 

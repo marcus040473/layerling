@@ -106,10 +106,12 @@ En text behöver inte byggas som ifyllda bokstäver. {{ui:prop.textFill}} i egen
 - **{{ui:prop.textFill.outline}}:** en linje längs bokstävernas kontur, hälften innanför och hälften utanför den.
 - **{{ui:prop.textFill.outer}}:** en linje runt utsidan av bokstäverna.
 - **{{ui:prop.textFill.inner}}:** en linje på insidan av bokstäverna.
+- **{{ui:prop.sketchFill.grow}}:** de ifyllda bokstäverna, tjockare med linjebredden runtom; bokstäver som nuddar varandra växer ihop till ett stycke.
+- **{{ui:prop.sketchFill.shrink}}:** de ifyllda bokstäverna, smalare med linjebredden runtom, till exempel som spel för ett inlägg.
 
-När en linje är vald visas två inställningar direkt under listan: {{ui:prop.sketchLineWidth}} anger hur tjock linjen är, och {{ui:sketch.strokeJoin}} hur den går runt hörn ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). De mer sällsynta valen ligger under {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} tar bort hålen i O, A eller e, och {{ui:prop.textWider}} behåller bokstäverna ifyllda men gör dem tjockare med linjebredden runtom; bokstäver som nuddar varandra växer ihop till ett stycke.
+När något annat än {{ui:prop.textFill.filled}} är valt visas två inställningar direkt under listan: {{ui:prop.sketchLineWidth}} anger hur tjock linjen är, eller hur mycket bredare eller smalare bokstäverna blir, och {{ui:sketch.strokeJoin}} hur den går runt hörn ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). Under dem tar {{ui:prop.sketchSilhouette}} bort hålen i O, A eller e.
 
-Med en linje på utsidan, en centrerad linje eller ”Bredare” växer textens ytterram medan bokstäverna behåller sin storlek. {{ui:prop.bevel}} och {{ui:prop.segments}} finns bara för ifyllda bokstäver.
+Med en linje på utsidan, en centrerad linje eller {{ui:prop.sketchFill.grow}} växer textens ytterram medan bokstäverna behåller sin storlek. Om {{ui:prop.sketchFill.shrink}} inte lämnar något kvar av bokstäverna visas en varning under {{ui:prop.textFill}}; en tom text skär inte bort något och utelämnas vid export. {{ui:prop.bevel}} och {{ui:prop.segments}} finns bara för ifyllda bokstäver.
 
 ## Lager och namnskyltar
 
@@ -202,7 +204,7 @@ Ska texten inte löpa rakt utan följa kanten på ett mynt, ett lock eller en ri
 
 När du slår på den följer texten cirkeln. Alla bokstäver står på samma baslinje, lika jämnt som vid rak text. Det finns fem inställningar:
 
-- **{{ui:prop.textRadius}}** (5 till 500 mm): Radien för cirkeln som bokstävernas baslinje följer. Bokstäverna behåller sin storlek; bara böjningen ändras.
+- **{{ui:prop.textRadius}}** (5 till 5000 mm): Radien för cirkeln som bokstävernas baslinje följer. Bokstäverna ligger kvar där de är; bara böjningen ändras. Reglaget går till 500 mm; större värden skriver du in i fältet.
 - **{{ui:prop.textLetterWidth}}** (25 till 400 %): Hur bred varje bokstav ritas, i procent av sin egen bredd. Under 100 blir bokstäverna smalare, över 100 bredare; höjden består och båglängden växer eller krymper med dem. Praktiskt till exempel för hög, smal text på ett mynt. På rak text gör {{ui:prop.textStretch}} samma sak med ramen.
 - **{{ui:prop.textFullCircle}}:** Sluter cirkeln: tecknen fördelas jämnt hela varvet runt, så att avståndet mellan det sista och det första tecknet är detsamma som mellan de andra. Till exempel för en datumring ("1 2 3 … 31"), en urtavla eller en skala. Har texten mellanslag ligger det ett mellanslag även i skarven. Skarven ligger mitt emot textens mitt; vrid texten för att flytta den. Tecknen behåller sin storlek, bara en text som är för lång för cirkeln blir mindre. Utan inställningen tar en text högst 84 % av cirkeln. Inte för {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** Flyttar texten från cirkelns ovankant till dess nederkant. Bokstäverna pekar då med toppen inåt mot centrum.

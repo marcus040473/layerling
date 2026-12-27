@@ -448,6 +448,17 @@ export function ToolbarFilletIcon(props: IconProps) {
   );
 }
 
+/** A wall with a cornice under its top edge, seen from its end. */
+export function ToolbarMouldingIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M8 40V8h8v32Z" />
+      <path d="M16 8h24v5c-8 0-8 5-12 8s-5 5-5 11h-7Z" {...SOLID} />
+      <path d="M16 8h24v5c-8 0-8 5-12 8s-5 5-5 11h-7Z" />
+    </ToolbarVectorIcon>
+  );
+}
+
 /** A cut through an open box: walls of equal thickness around the cavity. */
 export function ToolbarHollowIcon(props: IconProps) {
   return (
@@ -489,6 +500,17 @@ export function ToolbarPunchIcon(props: IconProps) {
       <path d="M18 21v9M30 21v9" strokeDasharray="3 3" />
       <path d="M6 30h12v10H6ZM30 30h12v10H30Z" {...SOLID} />
       <path d="M6 30h12M30 30h12M42 30v10H6V30M18 40h12" />
+    </ToolbarVectorIcon>
+  );
+}
+
+/** A brick wall broken off in steps at its top right. */
+export function ToolbarRuinIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M6 8h12v8h8v8h8v8h8v8H6Z" {...SOLID} />
+      <path d="M6 8h12v8h8v8h8v8h8v8H6Z" />
+      <path d="M6 16h12M6 24h20M6 32h28M14 16v8M22 24v8M14 32v8M28 32v8" />
     </ToolbarVectorIcon>
   );
 }

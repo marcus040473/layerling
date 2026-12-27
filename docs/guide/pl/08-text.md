@@ -106,10 +106,12 @@ Tekst nie musi być budowany jako wypełnione litery. {{ui:prop.textFill}} we w�
 - **{{ui:prop.textFill.outline}}:** linia wzdłuż konturu liter, w połowie wewnątrz, w połowie na zewnątrz.
 - **{{ui:prop.textFill.outer}}:** linia wokół liter od zewnątrz.
 - **{{ui:prop.textFill.inner}}:** linia po wewnętrznej stronie liter.
+- **{{ui:prop.sketchFill.grow}}:** wypełnione litery, pogrubione dookoła o szerokość linii. Stykające się litery zrastają się w jeden kawałek.
+- **{{ui:prop.sketchFill.shrink}}:** wypełnione litery, zwężone dookoła o szerokość linii, na przykład jako luz dla wkładki.
 
-Po wybraniu linii tuż pod listą pojawiają się dwa ustawienia: {{ui:prop.sketchLineWidth}} ustawia grubość linii, a {{ui:sketch.strokeJoin}} to, jak obchodzi narożniki ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} albo {{ui:sketch.strokeJoin.miter}}). Rzadsze ustawienia są w {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} pomija otwory w literach O, A albo e, a {{ui:prop.textWider}} zostawia litery wypełnione i pogrubia je dookoła o szerokość linii. Stykające się litery zrastają się w jeden kawałek.
+Przy każdym wyborze innym niż {{ui:prop.textFill.filled}} tuż pod listą pojawiają się dwa ustawienia: {{ui:prop.sketchLineWidth}} ustawia grubość linii albo to, o ile litery się poszerzą lub zwężą, a {{ui:sketch.strokeJoin}} to, jak obchodzi narożniki ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} albo {{ui:sketch.strokeJoin.miter}}). Pod nimi {{ui:prop.sketchSilhouette}} pomija otwory w literach O, A albo e.
 
-Przy linii zewnętrznej, linii na środku albo poszerzeniu prostokąt otaczający tekstu rośnie, a litery zachowują rozmiar. {{ui:prop.bevel}} i {{ui:prop.segments}} istnieją tylko dla wypełnionych liter.
+Przy linii zewnętrznej, linii na środku albo {{ui:prop.sketchFill.grow}} prostokąt otaczający tekstu rośnie, a litery zachowują rozmiar. Jeśli {{ui:prop.sketchFill.shrink}} nie zostawi nic z liter, ostrzeżenie pod {{ui:prop.textFill}} o tym informuje; pusty tekst niczego nie wycina i jest pomijany przy eksporcie. {{ui:prop.bevel}} i {{ui:prop.segments}} istnieją tylko dla wypełnionych liter.
 
 ## Warstwy i plakietki z imieniem
 
@@ -202,7 +204,7 @@ Napis ma biec nie prosto, tylko wzdłuż krawędzi monety, pokrywki albo pierśc
 
 Gdy je włączysz, tekst biegnie wzdłuż okręgu. Wszystkie litery stoją na tej samej linii bazowej, tak równo jak w zwykłym tekście. Jest pięć ustawień:
 
-- **{{ui:prop.textRadius}}** (od 5 do 500 mm): promień okręgu, po którym biegnie linia bazowa liter. Litery zostają na swoim miejscu, zmienia się tylko ich wygięcie.
+- **{{ui:prop.textRadius}}** (od 5 do 5000 mm): promień okręgu, po którym biegnie linia bazowa liter. Litery zostają na swoim miejscu, zmienia się tylko ich wygięcie. Suwak sięga do 500 mm; większe wartości wpisuje się w pole.
 - **{{ui:prop.textLetterWidth}}** (od 25 do 400 %): jak szeroko rysowana jest każda litera, w procentach jej własnej szerokości. Poniżej 100 litery są węższe, powyżej szersze; ich wysokość zostaje, a łuk, który zajmują, wydłuża się lub skraca razem z nimi. Na przykład dla wysokiego, wąskiego napisu na monecie. W prostym tekście robi to {{ui:prop.textStretch}} z ramką.
 - **{{ui:prop.textFullCircle}}:** Zamyka okrąg: litery są rozłożone równomiernie dookoła, więc odstęp między ostatnią a pierwszą literą jest taki sam jak między pozostałymi. Na przykład do pierścienia z datami („1 2 3 … 31”), tarczy lub podziałki. Jeśli tekst zawiera spacje, spacja znajduje się także w miejscu łączenia. Łączenie leży naprzeciw środka tekstu; obróć tekst, aby je przesunąć. Litery zachowują rozmiar, zmniejsza się tylko tekst zbyt długi dla okręgu. Bez tej opcji tekst zajmuje najwyżej 84 % okręgu. Niedostępne z opcją {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** przenosi tekst z góry okręgu na jego dół. Litery są wtedy zwrócone głowami do środka.

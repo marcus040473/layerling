@@ -3694,6 +3694,33 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   margin-top: 7px;
 }
 
+/* The profiles of a moulding, each drawn from its end. */
+.moulding-profile-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.moulding-profile-options button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px 3px;
+  color: #6d5133;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  background: #fbf8f4;
+  border: 1px solid #d8c8b7;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
 .shell-opening-options button {
   min-width: 0;
   min-height: 30px;
@@ -3924,13 +3951,15 @@ html[data-theme="dark"] .model-scale-result {
   fill: #fff1e0;
 }
 
-.shell-opening-options button.active {
+.shell-opening-options button.active,
+.moulding-profile-options button.active {
   color: #5f3000;
   background: #f6d9ae;
   border-color: #d97813;
 }
 
-.shell-opening-options button:disabled {
+.shell-opening-options button:disabled,
+.moulding-profile-options button:disabled {
   cursor: default;
   opacity: 0.6;
 }
@@ -4141,6 +4170,33 @@ html[data-theme="dark"] .shell-openings-summary {
 
 .edge-modifier-field.tool-roles .tool-role-row strong {
   font-weight: 700;
+}
+
+.edge-modifier-field.tool-roles .tool-role-select-row {
+  display: flex;
+  width: 100%;
+}
+
+.edge-modifier-field.tool-roles .tool-role-select-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.edge-modifier-field.tool-roles .cut-out-parts-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 8px;
+  list-style: none;
+}
+
+.edge-modifier-field.tool-roles .cut-out-parts-more {
+  color: #7a6650;
+  font-size: 12px;
+}
+
+html[data-theme="dark"] .edge-modifier-field.tool-roles .cut-out-parts-more {
+  color: #a8957f;
 }
 
 .edge-modifier-field.tool-roles button {
@@ -7867,9 +7923,43 @@ html[data-theme="dark"] .visibility-hidden-badge {
   appearance: none;
 }
 
-.sketch-mode-badge.switchable :is(select, input):focus-visible {
+.sketch-operation-switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.sketch-operation-switch button {
+  padding: 4px 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sketch-operation-switch button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.sketch-operation-switch button[aria-pressed="true"] {
+  color: #1d6b39;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #37a95b;
+}
+
+.sketch-mode-badge.switchable :is(select, input, button):focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 1px;
+  /* A second ring: white alone does not show on the light sheet. */
+  box-shadow: 0 0 0 5px #1d6b39;
+}
+
+@media (max-width: 820px) {
+  .sketch-mode-badge.switchable ~ .sketch-revolve-preview {
+    top: calc(var(--sketch-badge-bottom, 80px) + 8px);
+  }
 }
 
 .sketch-sweep-end-size {
@@ -7930,6 +8020,8 @@ html[data-theme="dark"] .visibility-hidden-badge {
 /* The bar over a selection stands there too; the badge shows while a point is held, so it lies on top. */
 .sketch-workspace-stage .axis-lock-badge {
   top: 86px;
+  /* The switch may wrap into more rows, on a phone or in a long language: what stands below follows it. */
+  top: max(86px, calc(var(--sketch-badge-bottom, 0px) + 6px));
   z-index: 11;
 }
 
@@ -8620,6 +8712,7 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 .sketch-point-actions {
   position: absolute;
   top: 86px;
+  top: max(86px, calc(var(--sketch-badge-bottom, 0px) + 6px));
   left: 50%;
   z-index: 10;
   display: flex;
@@ -8707,6 +8800,7 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions,
   .sketch-workspace-stage .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .axis-lock-badge {
     top: 112px;
+    top: max(112px, calc(var(--sketch-badge-bottom, 0px) + 6px));
   }
 }
 
@@ -11835,9 +11929,9 @@ html[data-theme="dark"] .letter-size-tag.editing {
 /* The title bar moves the inspector away from the edge. It looks exactly like
    the object list's title bar: same height, colours, buttons and icon sizes. */
 .shape-inspector-header.movable {
-  gap: 8px;
+  gap: 4px;
   height: auto;
-  padding: 10px 14px;
+  padding: 10px 10px;
   background: rgba(248, 246, 244, 0.98);
   border-bottom: 1px solid #ede6da;
   cursor: grab;
@@ -11848,6 +11942,10 @@ html[data-theme="dark"] .letter-size-tag.editing {
 .shape-inspector-header.movable strong.long-word {
   margin-right: 0;
   padding-left: 0;
+}
+
+.shape-inspector-header.movable strong.long-word {
+  font-size: 11.5px;
 }
 
 .shape-inspector-header.movable .inspector-name {
@@ -17685,13 +17783,15 @@ html[data-theme="dark"] .bed-overhang-warning {
   border-color: #a8601f;
 }
 
-html[data-theme="dark"] .shell-opening-options button {
+html[data-theme="dark"] .shell-opening-options button,
+html[data-theme="dark"] .moulding-profile-options button {
   color: #ddccb9;
   background: #35281b;
   border-color: #5a4633;
 }
 
-html[data-theme="dark"] .shell-opening-options button.active {
+html[data-theme="dark"] .shell-opening-options button.active,
+html[data-theme="dark"] .moulding-profile-options button.active {
   color: #ffb866;
   background: #4a3217;
   border-color: #c7772a;
@@ -19155,7 +19255,7 @@ html[data-theme="dark"] .theme-check {
   }
 
   .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) > .shape-inspector-header.movable > .inspector-header-actions {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) > .inspector-snap-dock .snap-row {
@@ -21012,7 +21112,7 @@ html[data-theme="dark"] .color-recent {
   min-width: min(520px, calc(100vw - 16px));
   max-width: calc(100vw - 16px);
   height: calc(100dvh - var(--editor-toolbar-height) - var(--editor-footer-height) - 76px);
-  min-height: 380px;
+  min-height: min(380px, calc(100dvh - var(--editor-toolbar-height) - 78px));
   max-height: calc(100dvh - var(--editor-toolbar-height) - 16px);
   overflow: hidden;
   resize: both;
@@ -21029,6 +21129,13 @@ html[data-theme="dark"] .color-recent {
   flex-direction: column;
   gap: 10px;
   min-height: 0;
+}
+
+/* "Done" stays in view; the window's own gap is above it already. */
+.vase-drawing-window > .edge-modifier-footer {
+  flex: none;
+  margin-top: 0;
+  padding-top: 10px;
 }
 
 .vase-drawing-window-body > .cylinder-wrap-hint {
@@ -21059,11 +21166,13 @@ html[data-theme="dark"] .color-recent {
 
 .vase-drawing-window .vz-board {
   min-height: 0;
+  overflow: hidden;
 }
 
+/* No floor: in a low window the board shrinks with it instead of running over the hint and the footer. */
 .vase-drawing-window .vz-board > svg {
   height: 100%;
-  min-height: 220px;
+  min-height: 0;
 }
 
 /* The settings beside the board are the editor's own rows and folding groups (Discussion #3091); their buttons share
@@ -21146,6 +21255,7 @@ html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]:
     z-index: 60;
     width: calc(100vw - 16px);
     min-width: 0;
+    min-height: 0;
     height: calc(100dvh - 16px);
     max-height: calc(100dvh - 16px);
     overflow-y: auto;
@@ -21184,6 +21294,20 @@ html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]:
 
 html[data-theme="dark"] .array-panel > .edge-modifier-footer {
   background: #281e14;
+}
+
+/* The vase window scrolls on a narrow screen: the same for its "Done". */
+.vase-drawing-window > .edge-modifier-footer {
+  background: #fefcfa;
+}
+
+html[data-theme="dark"] .vase-drawing-window > .edge-modifier-footer {
+  background: #281e14;
+}
+
+/* The lines under a panel's title and above its buttons, in the dark themes too. */
+html[data-theme="dark"] :is(.edge-modifier-header, .edge-modifier-footer, .split-panel-header, .split-panel-footer) {
+  border-color: #4a3b2b;
 }
 
 .array-overall-size {

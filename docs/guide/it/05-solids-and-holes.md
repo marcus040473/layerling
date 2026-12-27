@@ -100,9 +100,29 @@ Per parti che devono combaciare, un albero in un manicotto o una vite in un allo
 
 Con {{ui:cutOut.keepBoth}} la parte è solo una forma di taglio: il corpo esce in due pezzi al suo posto, quello con la cavità e il pezzo che stava dentro la forma di taglio, e la forma di taglio viene eliminata. Così una sezione esce da una fusoliera, o un coperchio da una scatola, in un solo passaggio. Qualsiasi solido può fare da forma di taglio, anche un gruppo o una mesh importata. Con un gioco il pezzo mantiene la sua misura e la cavità cresce, così tra i due resta spazio.
 
+Con tre o più solidi selezionati, layerling sceglie il corpo che si sovrappone al maggior numero degli altri per ricevere tutte le cavità in un solo passaggio; puoi sceglierne un altro sotto {{ui:cutOut.host}}. Le parti rimangono come sono, {{ui:cutOut.clearance}} vale per tutte e {{ui:editor.tool.ungroup}} restituisce ogni cavità singolarmente; {{ui:cutOut.keepBoth}} è disponibile solo per due corpi.
+
 ## Punzonare un contorno attraverso un corpo
 
 Per tagliare il contorno di un corpo dritto attraverso un altro, seleziona prima il punzone e poi il corpo da punzonare, e fai clic su {{ui:editor.tool.punch}} nell'area {{ui:editor.group.combine}}, oppure sceglilo con un clic destro. I due non devono toccarsi: il punzone può stare ovunque davanti al corpo e conta solo il suo contorno visto lungo la {{ui:punch.axis}}. Una teiera tenuta sopra una piastra lascia così un'apertura a forma di teiera. layerling parte dall'asse lungo il quale il punzone è più lontano dal corpo; X va da sinistra a destra, Y da davanti a dietro, Z verso l'alto. {{ui:punch.swap}} inverte i ruoli, e il {{ui:punch.clearance}} allarga l'apertura su ogni lato, 0,2 mm per un pezzo stampato che deve passarci. {{ui:punch.apply}} raggruppa l'apertura con il corpo come corpo di schizzo esatto impostato come foro, così {{ui:editor.tool.ungroup}} la toglie di nuovo; il punzone resta dov'è. Spostalo o ruotalo e punzona di nuovo per un'altra apertura.
+
+## Trasformare un muro di mattoni in un rudere
+
+{{ui:editor.tool.ruin}} fa crollare una parte di un muro di mattoni. Un secondo corpo indica quale.
+
+1. Dai al muro o alla casa dei mattoni separati: la texture della superficie {{ui:surfaceTexture.bricks}} con {{ui:inspector.surfacePatternPart}} e {{ui:inspector.surfaceBrickLoose}}, vedi [Inserire e modificare le forme](chapter:shapes).
+2. Metti una forma qualsiasi, per esempio una sfera o un parallelepipedo, sopra la parte crollata.
+3. Seleziona entrambi e fai clic su {{ui:editor.tool.ruin}}. L'anteprima mostra cosa resta; la forma si può ancora spostare.
+4. Fai clic su {{ui:ruin.apply}}.
+
+Cadono i mattoni dentro la forma. Cadono anche quelli che perdono gran parte dell'appoggio e tutto ciò che resta staccato. Il muro dietro si rompe lungo i giunti, a gradini, come una muratura vera. {{ui:ruin.ragged}} stabilisce quanto è irregolare il bordo, e con {{ui:ruin.another}} lungo il bordo cadono altri mattoni.
+
+- {{ui:ruin.rough}} rende il bordo meno ordinato: a 0 i mattoni restano interi e il muro si rompe a gradini, più in alto i mattoni lungo il bordo si spezzano in due e il muro si sgretola in modo irregolare. Resta un corpo esatto in entrambi i casi.
+- Senza {{ui:ruin.wall}} cadono solo i mattoni, per un muro vecchio che ha perso un pezzo di paramento.
+- La forma resta. Spostala e usala di nuovo, oppure eliminala.
+- Il muro resta un corpo esatto: gli arrotondamenti funzionano ancora e compare nell'esportazione STEP con ogni mattone rimasto.
+- Le impostazioni della texture della superficie dopo non ci sono più, perché modificarle poserebbe di nuovo tutto il muro. [[Ctrl]]+[[Z]] le riporta.
+- I mattoni coperti di intonaco non si possono ancora rompere. Prima togli l'intonaco.
 
 ## Modificare un gruppo
 

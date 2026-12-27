@@ -106,10 +106,12 @@ layerling은 WOFF2 파일(대부분 TTF 또는 OTF 버전이 함께 제공됩니
 - **{{ui:prop.textFill.outline}}:** 글자 윤곽선을 따라 그리는 선으로, 절반은 안쪽, 절반은 바깥쪽에 놓입니다.
 - **{{ui:prop.textFill.outer}}:** 글자 바깥쪽을 두르는 선입니다.
 - **{{ui:prop.textFill.inner}}:** 글자 안쪽에 그려지는 선입니다.
+- **{{ui:prop.sketchFill.grow}}:** 속을 채운 글자를 사방으로 선 두께만큼 더 두껍게 만듭니다. 서로 닿는 글자들은 한 덩어리로 합쳐집니다.
+- **{{ui:prop.sketchFill.shrink}}:** 속을 채운 글자를 사방으로 선 두께만큼 더 가늘게 만듭니다. 예를 들어 끼워 넣는 부품의 여유 간격으로 쓸 수 있습니다.
 
-선 스타일을 선택하면 목록 바로 아래에 두 가지 설정이 나타납니다. {{ui:prop.sketchLineWidth}} 설정은 선의 두께를 정하고, {{ui:sketch.strokeJoin}} 설정은 모서리가 꺾이는 모양({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} 또는 {{ui:sketch.strokeJoin.miter}})을 정합니다. 덜 자주 쓰이는 설정은 {{ui:inspector.more}} 메뉴 아래에 있습니다. {{ui:prop.sketchSilhouette}} 옵션은 O, A, e 안의 구멍을 채워 생략하고, {{ui:prop.textWider}} 옵션은 글자 속을 채운 상태로 사방에 선 두께만큼 더 두껍게 만듭니다. 이때 서로 닿는 글자들은 한 덩어리로 합쳐집니다.
+{{ui:prop.textFill.filled}} 이외의 항목을 선택하면 목록 바로 아래에 두 가지 설정이 나타납니다. {{ui:prop.sketchLineWidth}} 설정은 선의 두께나 글자가 넓어지거나 좁아지는 양을 정하고, {{ui:sketch.strokeJoin}} 설정은 모서리가 꺾이는 모양({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} 또는 {{ui:sketch.strokeJoin.miter}})을 정합니다. 그 아래의 {{ui:prop.sketchSilhouette}} 옵션은 O, A, e 안의 구멍을 채워 생략합니다.
 
-바깥쪽 선, 가운데 선 또는 "더 넓게" 옵션을 사용하면 글자 크기는 유지되면서 텍스트의 바운딩 박스가 커집니다. {{ui:prop.bevel}} 및 {{ui:prop.segments}} 설정은 채워진 글자에서만 사용할 수 있습니다.
+바깥쪽 선, 가운데 선 또는 {{ui:prop.sketchFill.grow}} 옵션을 사용하면 글자 크기는 유지되면서 텍스트의 바운딩 박스가 커집니다. {{ui:prop.sketchFill.shrink}}로 글자가 아무것도 남지 않으면 {{ui:prop.textFill}} 아래에 경고가 표시되며, 빈 텍스트는 아무것도 파내지 않고 내보내기에서 제외됩니다. {{ui:prop.bevel}} 및 {{ui:prop.segments}} 설정은 채워진 글자에서만 사용할 수 있습니다.
 
 ## 레이어와 네임택
 
@@ -202,7 +204,7 @@ QR 코드는 다른 바디와 마찬가지로 이동, 회전, 크기 조정(코�
 
 이 설정을 켜면 텍스트가 원을 따라 배치됩니다. 모든 글자가 일반 텍스트처럼 고르게 같은 기준선 위에 서 있습니다. 다음 설정을 조정할 수 있습니다.
 
-- **{{ui:prop.textRadius}}** (5~500 mm): 글자의 기준선이 따라가는 원의 반지름입니다. 글자 위치는 그대로 유지되고 굽은 정도만 바뀝니다.
+- **{{ui:prop.textRadius}}** (5~5000 mm): 글자의 기준선이 따라가는 원의 반지름입니다. 글자 위치는 그대로 유지되고 굽은 정도만 바뀝니다. 슬라이더는 500 mm까지이며, 더 큰 값은 입력란에 직접 입력합니다.
 - **{{ui:prop.textLetterWidth}}** (25~400 %): 각 글자가 원래 너비 대비 몇 퍼센트 너비로 그려지는지 정합니다. 100 미만에서는 글자가 좁아지고, 100 초과에서는 넓어집니다. 높이는 그대로 유지되며 글자가 차지하는 호의 길이만 함께 늘어나거나 줄어듭니다. 예를 들어 동전에 길쭉하고 좁은 글자를 넣을 때 유용합니다. 직선 텍스트에서는 {{ui:prop.textStretch}} 설정이 프레임으로 이 역할을 합니다.
 - **{{ui:prop.textFullCircle}}:** 원을 완전히 닫아 글자들을 둘레 전체에 고르게 펼칩니다. 마지막 글자와 첫 글자 사이의 간격도 다른 글자 사이와 같아집니다. 날짜 링(“1 2 3 … 31”), 다이얼 또는 눈금에 적합합니다. 텍스트에 공백이 있으면 이음새 부분에도 공백이 하나 들어갑니다. 이음새는 텍스트의 가운데 맞은편에 위치하므로 텍스트를 회전시켜 이음새 위치를 옮길 수 있습니다. 글자 크기는 유지되며, 원에 비해 텍스트가 너무 길 때만 작아집니다. 이 설정을 끄면 텍스트는 최대 원의 84 %까지만 차지합니다. {{ui:prop.textVertical}} 모드에서는 사용할 수 없습니다.
 - **{{ui:prop.textInward}}:** 텍스트를 원의 위쪽에서 아래쪽으로 옮깁니다. 그러면 글자들의 윗부분이 원의 중심을 향하게 됩니다.

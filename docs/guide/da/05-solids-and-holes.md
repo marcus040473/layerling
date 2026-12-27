@@ -102,9 +102,29 @@ Til dele, der skal passe sammen, en aksel i en muffe eller en bolt i et hus, lav
 
 Med {{ui:cutOut.keepBoth}} er delen kun en skæreform: legemet kommer ud i to stykker på sin plads, det med hulrummet og stykket, der lå inde i skæreformen, og skæreformen slettes. Så kommer en sektion ud af et skrog, eller et låg af en æske, i ét trin. Ethvert legeme kan være skæreformen, også en gruppe eller et importeret net. Med spillerum beholder stykket sin størrelse, og hulrummet vokser, så der er plads mellem de to.
 
+Med tre eller flere solide legemer valgt vælger layerling det legeme, der overlapper flest af de andre, til at få alle deres hulrum i ét trin; du kan vælge et andet under {{ui:cutOut.host}}. Delene forbliver som de er, {{ui:cutOut.clearance}} gælder for dem alle, og {{ui:editor.tool.ungroup}} giver hvert hulrum for sig; {{ui:cutOut.keepBoth}} er kun tilgængelig for to legemer.
+
 ## Udstansning af et omrids gennem et legeme
 
 For at skære omridset af et legeme lige gennem et andet vælger du først stemplet og derefter legemet, der skal udstanses, og klikker på {{ui:editor.tool.punch}} i området {{ui:editor.group.combine}}, eller vælger det efter et højreklik. De to behøver ikke at røre hinanden: stemplet kan stå hvor som helst foran legemet, og kun dets omrids set langs {{ui:punch.axis}} tæller. En tekande holdt over en plade efterlader altså en åbning formet som en tekande. layerling begynder med den akse, langs hvilken stemplet står længst fra legemet; X går fra venstre mod højre, Y forfra og bagud, Z opad. {{ui:punch.swap}} bytter rollerne, og {{ui:punch.clearance}} gør åbningen større hele vejen rundt, 0,2 mm for en printet del, der skal passere igennem. {{ui:punch.apply}} grupperer åbningen med legemet som et præcist skitselegeme sat til hul, så {{ui:editor.tool.ungroup}} tager det ud igen; stemplet bliver, hvor det er. Flyt eller drej det og udstans igen for en anden åbning.
+
+## Gør en murstensmur til en ruin
+
+{{ui:editor.tool.ruin}} lader en del af en murstensmur styrte sammen. Et andet legeme viser hvilken del.
+
+1. Giv muren eller huset løse mursten: overfladestrukturen {{ui:surfaceTexture.bricks}} med {{ui:inspector.surfacePatternPart}} og {{ui:inspector.surfaceBrickLoose}}, se [Placering og justering af former](chapter:shapes).
+2. Sæt en form, for eksempel en kugle eller en kasse, hen over den del, der er styrtet sammen.
+3. Vælg begge, og klik på {{ui:editor.tool.ruin}}. Forhåndsvisningen viser, hvad der bliver tilbage; formen kan stadig flyttes.
+4. Klik på {{ui:ruin.apply}}.
+
+Stenene inden i formen falder. Det gør sten, der mister det meste af det, de ligger på, også, og alt, der hænger løst. Muren bagved brækker langs fugerne, i trin, som rigtigt murværk. {{ui:ruin.ragged}} bestemmer, hvor ujævn kanten er, og med {{ui:ruin.another}} falder der andre sten langs kanten.
+
+- {{ui:ruin.rough}} gør kanten mindre pæn: ved 0 forbliver stenene hele, og muren brækker i trin, højere oppe knækker sten langs kanten over, og muren smuldrer ujævnt. Det er et nøjagtigt legeme i begge tilfælde.
+- Uden {{ui:ruin.wall}} falder kun stenene af, til en gammel mur, der har mistet noget af sin forside.
+- Formen bliver stående. Flyt den og brug den igen, eller slet den.
+- Muren forbliver et nøjagtigt legeme: man kan stadig runde kanter, og den kommer med i en STEP-eksport med hver sten, der er tilbage.
+- Indstillingerne for overfladestrukturen er væk bagefter, for ændrede man dem, blev hele muren lagt på ny. [[Ctrl]]+[[Z]] henter dem tilbage.
+- Mursten med puds over kan ikke brydes af endnu. Tag pudsen af først.
 
 ## Redigering af en gruppe
 

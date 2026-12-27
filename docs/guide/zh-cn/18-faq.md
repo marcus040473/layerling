@@ -284,6 +284,8 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 不是。250,000 个三角形只是切割导入网格时的默认值，以免较慢的电脑卡住。先保存设计，再点击消息中提高上限的按钮；如果刚才是在分组，它会立即重新分组。你也可以在设置的{{ui:workspace.appearance}}中自行调整{{ui:workspace.booleanTriangleLimit}}，最高 500 万。在较快的电脑上，在 600,000 个三角形的网格上开一个孔只需几秒；200 万个三角形可能需要 20 秒或更久，并占用数 GB 内存。如果你的电脑吃不消，请先用{{ui:editor.tool.simplify}}减少网格的三角形。
 
+很多时候根本不需要分组：没有分组的孔在导出时会从每个实体上分别挖掉。这样更快，而且像透光浮雕这样的多色模型会保留各个颜色层，分组则会把它们合并成一个实体。如果导出仍然很慢，而各实体只是相互接触，请在导出窗口中勾选{{ui:export.keepOverlaps}}。
+
 更多：[简化导入的网格](chapter:files-and-saving#simplifying-an-imported-mesh)
 
 ### 为什么切割会失败？为什么提示我的网格“不是封闭的”？
@@ -536,7 +538,7 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 
 ### 我的积木太紧或太松。怎样找到合适的配合？
 
-选中一块积木，在它的设置中点击 {{ui:workspace.fitTestMake}}。打印板上会放置十二块小积木，每块的配合不同，数值标在正面。打印后在你已有的积木上试一试。把咬合最好的那块的数值填到任意一块积木的 {{ui:brick.play}} 中，再点击 {{ui:brick.playForAll}}：设计中的所有积木都会使用此配合，新积木也以它开始。已锁定的积木和组中的积木保持各自的数值。{{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}
+选中一块积木，在它的设置中点击 {{ui:workspace.fitTestMake}}。打印板上会放置十二块小积木，每块的配合不同，数值标在正面。打印后在你已有的积木上试一试。把咬合最好的那块的数值填到任意一块积木的 {{ui:brick.play}} 中，再点击 {{ui:brick.playForAll}}：设计中的所有积木都会使用此配合，新积木也以它开始。已锁定的积木和组中的积木保持各自的数值。如果底部用另一个数值咬合得更好，就打开 {{ui:brick.playUnderOwn}}，并把它填到 {{ui:brick.playUnder}}。
 
 更多：[积木](chapter:shapes#building-bricks)
 

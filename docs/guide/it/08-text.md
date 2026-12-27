@@ -106,10 +106,12 @@ Il testo non deve per forza essere composto da lettere piene. {{ui:prop.textFill
 - **{{ui:prop.textFill.outline}}:** una linea lungo il contorno delle lettere, per metà all’interno e per metà all’esterno.
 - **{{ui:prop.textFill.outer}}:** una linea attorno al contorno esterno delle lettere.
 - **{{ui:prop.textFill.inner}}:** una linea lungo il contorno interno delle lettere.
+- **{{ui:prop.sketchFill.grow}}:** le lettere piene, più spesse in ogni direzione della larghezza della linea; le lettere che si toccano si fondono in un unico pezzo.
+- **{{ui:prop.sketchFill.shrink}}:** le lettere piene, più sottili in ogni direzione della larghezza della linea, per esempio come gioco per un intarsio.
 
-Quando scegli una linea, subito sotto compaiono due impostazioni: {{ui:prop.sketchLineWidth}} determina lo spessore della linea e {{ui:sketch.strokeJoin}} la forma degli angoli ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Le opzioni meno usate si trovano sotto {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} esclude i fori in lettere come O, A o e; {{ui:prop.textWider}} mantiene le lettere piene e le ispessisce in ogni direzione della larghezza della linea. Le lettere che si toccano si fondono in un unico pezzo.
+Con qualsiasi scelta diversa da {{ui:prop.textFill.filled}}, subito sotto compaiono due impostazioni: {{ui:prop.sketchLineWidth}} determina lo spessore della linea, o di quanto le lettere si allargano o si restringono, e {{ui:sketch.strokeJoin}} la forma degli angoli ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} o {{ui:sketch.strokeJoin.miter}}). Più in basso, {{ui:prop.sketchSilhouette}} esclude i fori in lettere come O, A o e.
 
-Con una linea esterna, centrata o con l’opzione “Più spesso”, il riquadro del testo si allarga, mentre le lettere mantengono la propria dimensione. {{ui:prop.bevel}} e {{ui:prop.segments}} sono disponibili solo per le lettere piene.
+Con una linea esterna, centrata o con l’opzione {{ui:prop.sketchFill.grow}}, il riquadro del testo si allarga, mentre le lettere mantengono la propria dimensione. Se {{ui:prop.sketchFill.shrink}} non lascia nulla delle lettere, un avviso sotto {{ui:prop.textFill}} lo segnala; un testo vuoto non taglia nulla e viene escluso dall’esportazione. {{ui:prop.bevel}} e {{ui:prop.segments}} sono disponibili solo per le lettere piene.
 
 ## Livelli e cartellini con nome
 
@@ -202,7 +204,7 @@ Vuoi che il testo segua il bordo di una moneta, un coperchio o un anello invece 
 
 Attivandola, il testo segue il cerchio. Tutte le lettere poggiano sulla stessa linea di base e hanno una spaziatura uniforme, come nel testo normale. Ci sono cinque impostazioni:
 
-- **{{ui:prop.textRadius}}** (da 5 a 500 mm): raggio del cerchio su cui si dispone la linea di base delle lettere. Le lettere restano al loro posto; cambia solo la loro curvatura.
+- **{{ui:prop.textRadius}}** (da 5 a 5000 mm): raggio del cerchio su cui si dispone la linea di base delle lettere. Le lettere restano al loro posto; cambia solo la loro curvatura. Il cursore arriva a 500 mm; i valori più grandi si digitano nel campo.
 - **{{ui:prop.textLetterWidth}}** (da 25 a 400 %): quanto è larga ogni lettera, in percentuale rispetto alla sua larghezza originale. Sotto 100 le lettere si stringono, sopra si allargano; l'altezza resta, e l'arco che occupano si allunga o si accorcia con loro. Per esempio per una scritta alta e stretta su una moneta. Nel testo dritto lo fa {{ui:prop.textStretch}} con la cornice.
 - **{{ui:prop.textFullCircle}}:** Chiude il cerchio: le lettere vengono distribuite in modo uniforme lungo tutto il giro, così lo spazio tra l'ultima lettera e la prima è uguale a quello tra le altre. Ad esempio per un anello datario ("1 2 3 … 31"), un quadrante o una scala. Se il testo contiene spazi, anche nella giunzione c'è uno spazio. La giunzione si trova di fronte al centro del testo; ruota il testo per spostarla. Le lettere mantengono la loro dimensione, solo un testo troppo lungo per il cerchio si rimpicciolisce. Senza questa opzione un testo occupa al massimo l'84 % del cerchio. Non disponibile con {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** sposta il testo dalla parte superiore a quella inferiore del cerchio. Le lettere sono rivolte verso il centro.

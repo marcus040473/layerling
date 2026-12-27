@@ -100,9 +100,29 @@ Kun osien täytyy sopia yhteen – kuten akseli holkkiin tai pultti koteloon –
 
 Kun {{ui:cutOut.keepBoth}} on päällä, osa toimii vain leikkausmuotona: leikattava kappale jakautuu paikallaan kahdeksi palaksi – toiseksi, jossa on syvennys, ja toiseksi, joka jäi leikkausmuodon sisään – ja leikkausmuoto poistetaan. Näin esimerkiksi osa rungosta saadaan leikattua irti tai kansi irrotettua rasiasta yhdellä kertaa. Mikä tahansa kiinteä kappale voi toimia leikkausmuotona, myös ryhmä tai tuotu verkko. Välyksen kanssa irtoava pala säilyttää kokonsa ja syvennys kasvaa, joten näiden kahden väliin jää rako.
 
+Kun valittuna on vähintään kolme kiinteää kappaletta, layerling valitsee kappaleen, joka osuu useimpiin muihin, ja leikkaa kaikki syvennykset yhdellä kertaa; voit vaihtaa sen kohdasta {{ui:cutOut.host}}. Osat pysyvät ennallaan, {{ui:cutOut.clearance}} koskee kaikkia, ja {{ui:editor.tool.ungroup}} erottaa jokaisen syvennyksen erikseen; {{ui:cutOut.keepBoth}} on käytettävissä vain kahdelle kappaleelle.
+
 ## Ääriviivan lävistäminen kappaleen läpi
 
 Jos haluat leikata yhden kappaleen ääriviivan suoraan toisen kappaleen läpi, valitse ensin lävistin ja sitten lävistettävä kappale, ja napsauta työkalua {{ui:editor.tool.punch}} alueella {{ui:editor.group.combine}}, tai napsauta hiiren oikealla painikkeella ja valitse se sieltä. Kappaleiden ei tarvitse koskettaa toisiaan: lävistin voi olla missä tahansa lävistettävän kappaleen edessä, ja vain sen ääriviiva asetuksen {{ui:punch.axis}} suunnassa merkitsee – joten levyn yläpuolella pidetty teekannu jättää levyyn teekannun muotoisen aukon. layerling valitsee aluksi sen akselin, jota pitkin lävistin on kauimpana kappaleesta; X kulkee vasemmalta oikealle, Y edestä taakse ja Z ylös. Painike {{ui:punch.swap}} vaihtaa roolit päinvastoin, ja asetus {{ui:punch.clearance}} suurentaa aukkoa joka puolelta – esimerkiksi 0,2 mm tulostetulle osalle, jonka täytyy mahtua läpi. Painike {{ui:punch.apply}} ryhmittää aukon kappaleen kanssa reiäksi asetettuna tarkkana luonnoskappaleena, joten {{ui:editor.tool.ungroup}} tuo sen taas ulos; lävistin pysyy paikallaan. Voit siirtää tai kääntää lävistintä ja lävistää uudelleen tehdäksesi uuden aukon.
+
+## Tiiliseinän rikkominen raunioksi
+
+{{ui:editor.tool.ruin}} sortaa osan tiiliseinästä. Toinen kappale näyttää, minkä osan.
+
+1. Anna seinälle tai talolle irtotiilet: pintakuviointi {{ui:surfaceTexture.bricks}}, jossa {{ui:inspector.surfacePatternPart}} ja {{ui:inspector.surfaceBrickLoose}} ovat käytössä, katso [Muotojen asettaminen ja säätäminen](chapter:shapes).
+2. Aseta jokin muoto, vaikkapa pallo tai laatikko, sortuneen kohdan päälle.
+3. Valitse molemmat ja napsauta {{ui:editor.tool.ruin}}. Esikatselu näyttää, mitä jää jäljelle; muotoa voi vielä siirtää.
+4. Napsauta {{ui:ruin.apply}}.
+
+Muodon sisällä olevat tiilet putoavat. Samoin putoavat tiilet, jotka menettävät suurimman osan tuestaan, ja kaikki irrallaan roikkuva. Takana oleva seinä murtuu saumoja pitkin portaittain, kuten oikea muuraus. {{ui:ruin.ragged}} määrää, kuinka rosoinen reuna on, ja {{ui:ruin.another}} pudottaa reunalta eri tiilet.
+
+- {{ui:ruin.rough}} tekee reunasta epäsiistimmän: arvolla 0 tiilet pysyvät ehjinä ja seinä murtuu portaittain, suuremmilla arvoilla reunan tiilet katkeavat kahtia ja seinä murenee epätasaisesti. Se pysyy kummassakin tapauksessa tarkkana kappaleena.
+- Ilman asetusta {{ui:ruin.wall}} irtoavat vain tiilet, kuten vanhassa muurissa, josta on lähtenyt osa pinnasta.
+- Muoto jää paikalleen. Siirrä sitä ja käytä uudelleen tai poista se.
+- Seinä pysyy tarkkana kappaleena: pyöristykset toimivat yhä, ja se on STEP-viennissä jokaisen jäljelle jääneen tiilen kanssa.
+- Pintakuvioinnin asetukset häviävät, koska niiden muuttaminen latoisi koko seinän uudelleen. [[Ctrl]]+[[Z]] tuo ne takaisin.
+- Rapattuja tiiliä ei voi vielä irrottaa. Poista ensin rappaus.
 
 ## Ryhmän muokkaaminen
 

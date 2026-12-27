@@ -100,9 +100,29 @@ Bij onderdelen die op elkaar moeten passen, een as in een huls of een bout in ee
 
 Met {{ui:cutOut.keepBoth}} is het onderdeel alleen een snijvorm: het lichaam komt op zijn plek in twee stukken, het stuk met de uitsparing en het stuk dat binnen de snijvorm lag, en de snijvorm wordt verwijderd. Zo komt een sectie uit een romp, of een deksel van een doos, in één stap. Elk lichaam kan de snijvorm zijn, ook een groep of een geïmporteerd net. Met speling houdt het stuk zijn maat en wordt de uitsparing groter, zodat er ruimte tussen de twee blijft.
 
+Met drie of meer massieve lichamen geselecteerd kiest layerling het lichaam dat de meeste andere overlapt en snijdt alle holtes in één stap uit; onder {{ui:cutOut.host}} kun je een ander kiezen. De delen blijven zoals ze zijn, {{ui:cutOut.clearance}} geldt voor allemaal en {{ui:editor.tool.ungroup}} geeft elke holte apart terug; {{ui:cutOut.keepBoth}} is alleen beschikbaar voor twee lichamen.
+
 ## Een omtrek door een lichaam ponsen
 
 Om de omtrek van een lichaam recht door een ander te snijden, selecteer je eerst de stempel en dan het lichaam om te ponsen, en klik je op {{ui:editor.tool.punch}} in het gebied {{ui:editor.group.combine}}, of kies je het na een rechtsklik. De twee hoeven elkaar niet te raken: de stempel mag overal voor het lichaam staan, alleen zijn omtrek langs de {{ui:punch.axis}} telt. Een theepot boven een plaat laat zo een opening in de vorm van een theepot achter. layerling begint met de as waarlangs de stempel het verst van het lichaam staat; X loopt van links naar rechts, Y van voor naar achter, Z omhoog. {{ui:punch.swap}} draait de rollen om, en de {{ui:punch.clearance}} maakt de opening rondom groter, 0,2 mm voor een geprint onderdeel dat erdoorheen moet. {{ui:punch.apply}} groepeert de opening met het lichaam als exact schetslichaam dat op gat staat, dus {{ui:editor.tool.ungroup}} haalt haar er weer uit; de stempel blijft staan. Verschuif of draai hem en pons opnieuw voor een andere opening.
+
+## Een bakstenen muur tot ruïne maken
+
+Met {{ui:editor.tool.ruin}} laat je een deel van een bakstenen muur instorten. Een tweede lichaam geeft aan welk deel.
+
+1. Geef de muur of het huis losse stenen: de oppervlaktestructuur {{ui:surfaceTexture.bricks}} met {{ui:inspector.surfacePatternPart}} en {{ui:inspector.surfaceBrickLoose}}, zie [Vormen plaatsen en aanpassen](chapter:vormen).
+2. Zet een vorm, bijvoorbeeld een bol of een blok, over het deel dat is ingestort.
+3. Selecteer beide en klik op {{ui:editor.tool.ruin}}. Het voorbeeld laat zien wat overblijft; je kunt de vorm nog verschuiven.
+4. Klik op {{ui:ruin.apply}}.
+
+De stenen binnen de vorm vallen. Stenen die het meeste kwijtraken van waar ze op liggen vallen ook, net als alles wat los komt te hangen. De muur erachter breekt langs de voegen, trapsgewijs, zoals echt metselwerk. {{ui:ruin.ragged}} bepaalt hoe grillig de rand is en met {{ui:ruin.another}} vallen er andere stenen langs de rand.
+
+- Met {{ui:ruin.rough}} wordt de rand minder netjes: op 0 blijven de stenen heel en breekt de muur trapsgewijs, hoger breken stenen langs de rand in tweeën en brokkelt de muur ongelijk af. Het blijft hoe dan ook een exact lichaam.
+- Zonder {{ui:ruin.wall}} gaan alleen de stenen eraf, voor een oude muur die een stuk van zijn buitenkant kwijt is.
+- De vorm blijft staan. Verschuif hem en gebruik hem nog eens, of verwijder hem.
+- De muur blijft een exact lichaam: afrondingen werken er nog op en hij komt met elke overgebleven steen in een STEP-export.
+- De instellingen van de oppervlaktestructuur zijn daarna weg, want als je ze wijzigt wordt de hele muur opnieuw gelegd. Met [[Ctrl]]+[[Z]] krijg je ze terug.
+- Stenen met stuc erover kunnen nog niet worden afgebroken. Haal eerst het stuc eraf.
 
 ## Een groep bewerken
 

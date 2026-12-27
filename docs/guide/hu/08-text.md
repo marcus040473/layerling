@@ -106,10 +106,12 @@ Egy szöveget nem kell kitöltött betűkként felépíteni. A tulajdonságok k�
 - **{{ui:prop.textFill.outline}}:** egy vonal a betűk körvonala mentén, félig azon belül, félig kívül.
 - **{{ui:prop.textFill.outer}}:** egy vonal a betűk külső oldalán körben.
 - **{{ui:prop.textFill.inner}}:** egy vonal a betűk belső oldalán.
+- **{{ui:prop.sketchFill.grow}}:** a kitöltött betűk, körben a vonalvastagsággal vastagabban; az egymáshoz érő betűk egy darabbá nőnek össze.
+- **{{ui:prop.sketchFill.shrink}}:** a kitöltött betűk, körben a vonalvastagsággal vékonyabban, például egy betét hézagának.
 
-Ha vonalat választottál, közvetlenül a lista alatt két beállítás jelenik meg: a {{ui:prop.sketchLineWidth}} adja meg, milyen vastag a vonal, a {{ui:sketch.strokeJoin}} pedig azt, hogyan fordul a sarkoknál ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} vagy {{ui:sketch.strokeJoin.miter}}). A ritkább beállítások a {{ui:inspector.more}} alatt vannak: a {{ui:prop.sketchSilhouette}} kihagyja a lyukakat az O, az A vagy az e betűben, a {{ui:prop.textWider}} pedig kitöltve hagyja a betűket, és körben a vonalvastagsággal vastagabbá teszi őket; az egymáshoz érő betűk egy darabbá nőnek össze.
+Ha nem a {{ui:prop.textFill.filled}} van kiválasztva, közvetlenül a lista alatt két beállítás jelenik meg: a {{ui:prop.sketchLineWidth}} adja meg, milyen vastag a vonal, vagy mennyivel lesznek szélesebbek vagy keskenyebbek a betűk, a {{ui:sketch.strokeJoin}} pedig azt, hogyan fordul a sarkoknál ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} vagy {{ui:sketch.strokeJoin.miter}}). Alattuk a {{ui:prop.sketchSilhouette}} kihagyja a lyukakat az O, az A vagy az e betűben.
 
-Külső vonalnál, középre igazított vonalnál vagy a „Szélesebb” beállításnál a szöveg doboza nő, a betűk viszont megtartják a méretüket. A {{ui:prop.bevel}} és a {{ui:prop.segments}} csak kitöltött betűknél létezik.
+Külső vonalnál, középre igazított vonalnál vagy a {{ui:prop.sketchFill.grow}} beállításnál a szöveg doboza nő, a betűk viszont megtartják a méretüket. Ha a {{ui:prop.sketchFill.shrink}} nem hagy semmit a betűkből, a {{ui:prop.textFill}} alatt figyelmeztetés jelenik meg; az ilyen üres szöveg nem vág ki semmit, és kimarad az exportból. A {{ui:prop.bevel}} és a {{ui:prop.segments}} csak kitöltött betűknél létezik.
 
 ## Rétegek és névcímkék
 
@@ -202,7 +204,7 @@ A felirat ne egyenesen fusson, hanem kövesse egy érme, egy fedél vagy egy gy�
 
 Amint bekapcsolod, a szöveg a kör mentén fut. Minden betű ugyanazon az alapvonalon áll, olyan egyenletesen, mint normál szövegnél. Öt beállítás van:
 
-- **{{ui:prop.textRadius}}** (5–500 mm): Annak a körnek a sugara, amelyen a betűk alapvonala fut. A betűk a helyükön maradnak, csak a hajlításuk változik.
+- **{{ui:prop.textRadius}}** (5–5000 mm): Annak a körnek a sugara, amelyen a betűk alapvonala fut. A betűk a helyükön maradnak, csak a hajlításuk változik. A csúszka 500 mm-ig tart, a nagyobb értékeket írd be a mezőbe.
 - **{{ui:prop.textLetterWidth}}** (25–400 %): Milyen szélesre rajzolódik minden betű, a saját szélessége százalékában. 100 alatt keskenyebbek a betűk, fölötte szélesebbek; a magasságuk marad, és az általuk elfoglalt ív velük együtt nő vagy csökken. Például magas, keskeny felirathoz egy érmén. Egyenes szövegnél ezt a {{ui:prop.textStretch}} végzi a kerettel.
 - **{{ui:prop.textFullCircle}}:** Bezárja a kört: a betűk egyenletesen oszlanak el a teljes körön, így az utolsó és az első betű közötti hézag ugyanakkora, mint a többi között. Például dátumgyűrűhöz („1 2 3 … 31”), számlaphoz vagy skálához. Ha a szövegben vannak szóközök, a találkozásnál is szóköz áll. A találkozás a szöveg közepével szemben van; a szöveg elforgatásával áthelyezheted. A betűk megtartják a méretüket, csak a körhöz túl hosszú szöveg lesz kisebb. E beállítás nélkül a szöveg a kör legfeljebb 84 %-át foglalja el. {{ui:prop.textVertical}} esetén nem érhető el.
 - **{{ui:prop.textInward}}:** A szöveget a kör tetejéről az aljára viszi. A betűk ilyenkor a fejükkel a középpont felé mutatnak.

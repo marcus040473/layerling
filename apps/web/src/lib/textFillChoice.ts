@@ -1,6 +1,7 @@
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
 import { normalizeTagCable } from "@/lib/tagCable";
 import { maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, textEdgeSide, textHasEdge } from "@/lib/textEdge";
+import { textFillIsEmpty } from "@/lib/textFill";
 import { textFillExtent, textFillPatch, textKeyringsOf, textTakesPlate } from "@/lib/textGeometry";
 import { textLogoOf } from "@/lib/textLogo";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
@@ -8,44 +9,44 @@ import type { ShellEdges, SketchStroke, SketchStrokeAlign, WorkplaneShape } from
 
 /**
  * The fill of a plain text in one list, as similar tools name it (#215): the filled letters, a line
- * centred on their outline, a line outside it and a line inside it - the stroke aligns the text
- * fill modes already have. "Wider" is the filled letters grown by the line width, so it reads as
- * filled here and has its own switch.
+ * centred on their outline, a line outside it and a line inside it, then the filled letters made
+ * wider or narrower by the line width all round, as a sketch body has them (Discussion #3097) - the
+ * stroke aligns the text fill modes already have.
  */
-export type TextFillChoice = "filled" | "outline" | "outer" | "inner";
+export type TextFillChoice = "filled" | "outline" | "outer" | "inner" | "wider" | "narrower";
 export const TEXT_FILL_CHOICES: readonly { choice: TextFillChoice; align: SketchStrokeAlign | null }[] = [
   { choice: "filled", align: null },
   { choice: "outline", align: "center" },
   { choice: "outer", align: "outside" },
   { choice: "inner", align: "inside" },
+  { choice: "wider", align: "grow" },
+  { choice: "narrower", align: "shrink" },
 ];
+
+/**
+ * How much "Narrower" takes off the letters at first, on each side: a clearance for an inlay. The line's
+ * usual 2 mm would eat letters of the usual size whole, as their strokes are hardly wider than that.
+ */
+export const DEFAULT_NARROWER_WIDTH = 0.2;
 
 /** Which entry of the list a text's stroke is. */
 export function textFillChoice(textStroke: unknown): TextFillChoice {
   const stroke = normalizeSketchStroke(textStroke);
-  if (!stroke || stroke.align === "grow") return "filled";
+  if (!stroke) return "filled";
   return TEXT_FILL_CHOICES.find((entry) => entry.align === stroke.align)?.choice ?? "filled";
 }
 
-/** The stroke an entry of the list makes; line width and corners stay as they were. */
+/**
+ * The stroke an entry of the list makes; line width and corners stay as they were. Only a width nobody has
+ * changed goes along with the entry: "Narrower" starts with its own, and so does a line chosen after it.
+ */
 export function textStrokeForChoice(choice: TextFillChoice, textStroke: unknown): SketchStroke | undefined {
   const align = TEXT_FILL_CHOICES.find((entry) => entry.choice === choice)?.align ?? null;
   if (!align) return undefined;
-  return { ...(normalizeSketchStroke(textStroke) ?? DEFAULT_SKETCH_STROKE), align };
-}
-
-/** The "Wider" switch: the filled letters grown by the line width, or back to the plain letters. */
-export function textStrokeWider(wider: boolean, textStroke: unknown): SketchStroke | undefined {
-  return wider ? { ...(normalizeSketchStroke(textStroke) ?? DEFAULT_SKETCH_STROKE), align: "grow" } : undefined;
-}
-
-/**
- * Whether a line's settings - its width and its corners - stand right under the list, as in
- * similar tools: for Outline, Outer line and Inner line. Filled has no line; "Wider" keeps its
- * width there and its corners under "More", next to its switch.
- */
-export function textLineSettingsInView(textStroke: unknown): boolean {
-  return textFillChoice(textStroke) !== "filled";
+  const { side: _side, ...stroke } = normalizeSketchStroke(textStroke) ?? DEFAULT_SKETCH_STROKE;
+  const startWidth = (of: SketchStrokeAlign) => (of === "shrink" ? DEFAULT_NARROWER_WIDTH : DEFAULT_SKETCH_STROKE.width);
+  const width = stroke.width === startWidth(stroke.align) ? startWidth(align) : stroke.width;
+  return { ...stroke, width, align };
 }
 
 /**
@@ -106,6 +107,8 @@ export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink
     if (shrink && built - maxTextEdgeSize(height, side) > 0.58 * distance) return null;
     if (built < edge.size) clampedEdge = { ...edge, size: built };
   }
-  return { ...shape, ...textFillPatch(shape, { textStroke }), ...(clampedEdge ? { textEdge: clampedEdge } : {}), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
+  const result: WorkplaneShape = { ...shape, ...textFillPatch(shape, { textStroke }), ...(clampedEdge ? { textEdge: clampedEdge } : {}), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
+  if (shrink && textFillIsEmpty(result) === true) return null;
+  return result;
 }
 

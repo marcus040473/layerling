@@ -100,9 +100,29 @@ Para peças que têm de encaixar — um veio num colar, um parafuso numa caixa �
 
 Com {{ui:cutOut.keepBoth}}, a peça funciona apenas como forma de corte: o corpo sai em duas partes onde estava — a que tem a cavidade e a parte que estava dentro da forma de corte — e a forma de corte é eliminada. Assim, retira-se uma secção de uma fuselagem, ou uma tampa de uma caixa, num só passo. Qualquer sólido pode ser a forma de corte, mesmo um grupo ou uma malha importada. Com folga, a parte destacada mantém o seu tamanho e a cavidade cresce, para haver espaço entre as duas.
 
+Com três ou mais sólidos selecionados, o layerling escolhe o corpo que se sobrepõe a mais dos outros para receber todas as cavidades num só passo; podes escolher outro em {{ui:cutOut.host}}. As peças mantêm-se como estão, {{ui:cutOut.clearance}} aplica-se a todas e {{ui:editor.tool.ungroup}} separa cada cavidade; {{ui:cutOut.keepBoth}} só está disponível para dois corpos.
+
 ## Perfurar um contorno através de um corpo
 
 Para cortar o contorno de um corpo a direito através de outro, seleciona primeiro o punção e depois o corpo a perfurar, e clica em {{ui:editor.tool.punch}} na área {{ui:editor.group.combine}}, ou clica com o botão direito do rato e escolhe-a aí. Os dois não precisam de se tocar: o punção pode estar em qualquer lugar à frente do corpo, e apenas conta o seu contorno visto ao longo de {{ui:punch.axis}}, pelo que um bule colocado sobre uma placa deixa uma abertura em forma de bule. O layerling começa com o eixo ao longo do qual o punção está mais afastado do corpo; X vai da esquerda para a direita, Y da frente para trás e Z para cima. {{ui:punch.swap}} inverte os papéis, e {{ui:punch.clearance}} torna a abertura maior em todos os lados, sendo 0,2 mm adequado para uma peça impressa que tenha de passar por lá. {{ui:punch.apply}} agrupa a abertura com o corpo como um corpo de esboço exato definido como furo, pelo que {{ui:editor.tool.ungroup}} volta a retirá-la; o punção mantém-se onde está. Move-o ou roda-o e perfura novamente para fazer outra abertura.
+
+## Transformar uma parede de tijolos numa ruína
+
+{{ui:editor.tool.ruin}} faz ruir parte de uma parede de tijolos. Um segundo sólido indica qual.
+
+1. Dá à parede ou à casa tijolos soltos: a textura de superfície {{ui:surfaceTexture.bricks}} com {{ui:inspector.surfacePatternPart}} e {{ui:inspector.surfaceBrickLoose}}, vê [Colocar e ajustar formas](chapter:shapes).
+2. Coloca uma forma qualquer, como uma esfera ou uma caixa, sobre a zona que ruiu.
+3. Seleciona os dois e clica em {{ui:editor.tool.ruin}}. A pré-visualização mostra o que fica; ainda podes mover a forma.
+4. Clica em {{ui:ruin.apply}}.
+
+Os tijolos dentro da forma caem. Os que perdem a maior parte do apoio também, bem como tudo o que ficar solto. A parede por trás parte-se pelas juntas, em degraus, como alvenaria a sério. {{ui:ruin.ragged}} define a irregularidade da aresta, e com {{ui:ruin.another}} caem outros tijolos ao longo dela.
+
+- {{ui:ruin.rough}} torna a aresta menos arrumada: em 0 os tijolos ficam inteiros e a parede parte-se em degraus; mais acima, tijolos na aresta partem-se ao meio e a parede desfaz-se de forma desigual. Continua a ser um sólido exato nos dois casos.
+- Sem {{ui:ruin.wall}} só caem os tijolos, para uma parede antiga que perdeu parte da face.
+- A forma mantém-se. Move-a e usa-a de novo, ou elimina-a.
+- A parede continua a ser um sólido exato: o arredondamento continua a funcionar e entra numa exportação STEP com cada tijolo que ficou.
+- As definições da textura de superfície desaparecem depois, porque alterá-las voltaria a assentar a parede toda. [[Ctrl]]+[[Z]] recupera-as.
+- Os tijolos com reboco por cima ainda não se podem partir. Tira primeiro o reboco.
 
 ## Editar um grupo
 

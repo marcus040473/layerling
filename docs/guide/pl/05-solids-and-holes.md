@@ -100,9 +100,29 @@ Przy częściach, które mają do siebie pasować, wał w tulei albo śruba w ob
 
 Z opcją {{ui:cutOut.keepBoth}} część jest tylko kształtem tnącym: bryła wychodzi w dwóch częściach na swoim miejscu, z wnęką i z kawałkiem, który leżał w kształcie tnącym, a kształt tnący zostaje usunięty. Tak w jednym kroku wychodzi sekcja z kadłuba albo pokrywka z pudełka. Kształtem tnącym może być każda bryła, także grupa albo zaimportowana siatka. Z luzem kawałek zachowuje rozmiar, a wnęka rośnie, więc między nimi zostaje miejsce.
 
+Po zaznaczeniu trzech lub więcej brył layerling wybiera bryłę nachodzącą na najwięcej pozostałych i wycina wszystkie wnęki w jednym kroku; inną można wybrać w polu {{ui:cutOut.host}}. Części zostają bez zmian, {{ui:cutOut.clearance}} dotyczy wszystkich, a {{ui:editor.tool.ungroup}} oddziela każdą wnękę osobno; opcja {{ui:cutOut.keepBoth}} działa tylko dla dwóch brył.
+
 ## Wykrawanie zarysu przez bryłę
 
 Aby wyciąć zarys jednej bryły na wylot przez drugą, zaznacz najpierw stempel, a potem bryłę do wykrojenia, i kliknij {{ui:editor.tool.punch}} w obszarze {{ui:editor.group.combine}} albo wybierz to po kliknięciu prawym przyciskiem. Bryły nie muszą się stykać: stempel może stać w dowolnym miejscu przed bryłą, liczy się tylko jego zarys widziany wzdłuż osi ({{ui:punch.axis}}). Czajnik trzymany nad płytą zostawia więc w niej otwór w kształcie czajnika. layerling zaczyna od osi, wzdłuż której stempel stoi najdalej od bryły; X biegnie od lewej do prawej, Y od przodu do tyłu, Z w górę. {{ui:punch.swap}} zamienia role, a {{ui:punch.clearance}} powiększa otwór z każdej strony, 0,2 mm dla wydrukowanej części, która ma przez niego przejść. {{ui:punch.apply}} grupuje otwór z bryłą jako dokładną bryłę szkicu ustawioną jako otwór, więc {{ui:editor.tool.ungroup}} znów go usuwa; stempel zostaje na miejscu. Przesuń go lub obróć i wykrój ponownie, aby uzyskać inny otwór.
+
+## Zburzenie ceglanego muru w ruinę
+
+{{ui:editor.tool.ruin}} zawala część ceglanego muru. Którą, pokazuje druga bryła.
+
+1. Daj murowi lub domowi luźne cegły: tekstura powierzchni {{ui:surfaceTexture.bricks}} z opcjami {{ui:inspector.surfacePatternPart}} i {{ui:inspector.surfaceBrickLoose}}, zobacz [Kształty](chapter:shapes).
+2. Połóż dowolny kształt, na przykład kulę lub prostopadłościan, na części, która się zawaliła.
+3. Zaznacz oba i kliknij {{ui:editor.tool.ruin}}. Podgląd pokazuje, co zostanie; kształt można jeszcze przesuwać.
+4. Kliknij {{ui:ruin.apply}}.
+
+Cegły wewnątrz kształtu spadają. Spadają też te, które tracą większość oparcia, i wszystko, co wisiałoby w powietrzu. Mur za nimi pęka wzdłuż spoin, schodkowo, jak prawdziwy. {{ui:ruin.ragged}} ustawia, jak nierówna jest krawędź, a {{ui:ruin.another}} sprawia, że wzdłuż niej spadają inne cegły.
+
+- {{ui:ruin.rough}} sprawia, że krawędź jest mniej równa: przy 0 cegły pozostają całe, a mur pęka schodkowo, przy wyższych wartościach cegły wzdłuż krawędzi pękają na pół, a mur kruszy się nierówno. W obu przypadkach pozostaje bryłą dokładną.
+- Bez opcji {{ui:ruin.wall}} odpadają tylko cegły, jak w starym murze, który stracił część lica.
+- Po wszystkim kształt zostaje. Przesuń go i użyj ponownie albo usuń.
+- Mur pozostaje bryłą dokładną: nadal można zaokrąglać jego krawędzie, a eksport STEP zawiera każdą cegłę, która została.
+- Ustawienia tekstury powierzchni potem znikają, bo ich zmiana zbudowałaby cały mur od nowa. [[Ctrl]]+[[Z]] je przywraca.
+- Cegieł pokrytych tynkiem nie można jeszcze wybić. Najpierw usuń tynk.
 
 ## Edycja grupy
 

@@ -106,10 +106,12 @@ En tekst trenger ikke å bygges som fylte bokstaver. Innstillingen {{ui:prop.tex
 - **{{ui:prop.textFill.outline}}:** en linje langs omrisset av bokstavene, halvparten innenfor og halvparten utenfor.
 - **{{ui:prop.textFill.outer}}:** en linje rundt utsiden av bokstavene.
 - **{{ui:prop.textFill.inner}}:** en linje på innsiden av bokstavene.
+- **{{ui:prop.sketchFill.grow}}:** de fylte bokstavene, tykkere med linjebredden hele veien rundt; bokstaver som berører hverandre, vokser sammen til ett stykke.
+- **{{ui:prop.sketchFill.shrink}}:** de fylte bokstavene, smalere med linjebredden hele veien rundt, for eksempel som klaring for et innlegg.
 
-Når en linje er valgt, dukker to innstillinger opp rett under listen: innstillingen {{ui:prop.sketchLineWidth}} bestemmer hvor tykk linjen er, og {{ui:sketch.strokeJoin}} hvordan den går rundt hjørnene ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). De mer sjeldne innstillingene ligger under {{ui:inspector.more}}: valget {{ui:prop.sketchSilhouette}} utelater hullene i O, A og e, og {{ui:prop.textWider}} holder bokstavene fylte og gjør dem tykkere med linjebredden rundt hele veien; bokstaver som berører hverandre, vokser sammen til ett stykke.
+Når noe annet enn {{ui:prop.textFill.filled}} er valgt, dukker to innstillinger opp rett under listen: innstillingen {{ui:prop.sketchLineWidth}} bestemmer hvor tykk linjen er, eller hvor mye bredere eller smalere bokstavene blir, og {{ui:sketch.strokeJoin}} hvordan den går rundt hjørnene ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} eller {{ui:sketch.strokeJoin.miter}}). Under dem utelater {{ui:prop.sketchSilhouette}} hullene i O, A og e.
 
-Med ytterlinje, midtstilt linje eller «Bredere» vokser boksen rundt teksten, mens bokstavene beholder størrelsen sin. Innstillingene {{ui:prop.bevel}} og {{ui:prop.segments}} finnes bare for fylte bokstaver.
+Med ytterlinje, midtstilt linje eller {{ui:prop.sketchFill.grow}} vokser boksen rundt teksten, mens bokstavene beholder størrelsen sin. Hvis {{ui:prop.sketchFill.shrink}} ikke lar noe bli igjen av bokstavene, viser en advarsel under {{ui:prop.textFill}} dette; en tom tekst skjærer ingenting og utelates fra eksport. Innstillingene {{ui:prop.bevel}} og {{ui:prop.segments}} finnes bare for fylte bokstaver.
 
 ## Lag og navneskilt
 
@@ -202,7 +204,7 @@ Skal skriften ikke løpe rett, men følge kanten på en mynt, et lokk eller en r
 
 Når du slår den på, går teksten langs sirkelen. Alle bokstavene står på den samme grunnlinjen, like jevnt som med vanlig tekst. Det finnes fem innstillinger:
 
-- **{{ui:prop.textRadius}}** (5 til 500 mm): Radiusen til sirkelen som grunnlinjen til bokstavene går på. Bokstavene blir der de er; bare bøyingen deres endres.
+- **{{ui:prop.textRadius}}** (5 til 5000 mm): Radiusen til sirkelen som grunnlinjen til bokstavene går på. Bokstavene blir der de er; bare bøyingen deres endres. Glidebryteren går til 500 mm; større verdier skrives inn i feltet.
 - **{{ui:prop.textLetterWidth}}** (25 til 400 %): Hvor bred hver bokstav tegnes, i prosent av sin egen bredde. Under 100 blir bokstavene smalere, over 100 bredere; høyden forblir den samme, og buen de tar opp vokser eller krymper med dem. For eksempel til en høy, smal skrift på en mynt. På rett tekst gjør innstillingen {{ui:prop.textStretch}} dette med rammen.
 - **{{ui:prop.textFullCircle}}:** Lukker sirkelen: bokstavene fordeles jevnt hele veien rundt, slik at mellomrommet mellom den siste bokstaven og den første er det samme som mellom de andre. For eksempel til en datoring («1 2 3 … 31»), en tallskive eller en skala. Hvis teksten har mellomrom, ligger det også et mellomrom i skjøten. Skjøten ligger rett overfor midten av teksten; roter teksten for å flytte den. Bokstavene beholder størrelsen sin, bare en tekst som er for lang for sirkelen blir mindre. Uten denne innstillingen tar en tekst høyst 84 % av sirkelen. Ikke for {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** Flytter teksten fra oversiden av sirkelen til undersiden. Bokstavene peker da med toppen inn mot sentrum.

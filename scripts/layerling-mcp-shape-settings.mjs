@@ -92,12 +92,12 @@ export const settingKinds = {
   gearBacklash: ["gear"],
   toothSize: ["gear", "hirth"],
   toothWidth: ["gear"],
-  centerHoleSize: ["gear", "hirth", "pulley"],
-  boreForm: ["gear", "hirth", "pulley"],
-  boreFlat: ["gear", "hirth", "pulley"],
-  boreTeeth: ["gear", "hirth", "pulley"],
-  boreClearance: ["gear", "hirth", "pulley"],
-  boreRotation: ["gear", "hirth", "pulley", "brick"],
+  centerHoleSize: ["gear", "hirth", "pulley", "turningKnob"],
+  boreForm: ["gear", "hirth", "pulley", "turningKnob"],
+  boreFlat: ["gear", "hirth", "pulley", "turningKnob"],
+  boreTeeth: ["gear", "hirth", "pulley", "turningKnob"],
+  boreClearance: ["gear", "hirth", "pulley", "turningKnob"],
+  boreRotation: ["gear", "hirth", "pulley", "turningKnob", "brick"],
   pulleyBeltWidth: ["pulley"],
   pulleyFlange: ["pulley"],
   pulleyFlangeRise: ["pulley"],
@@ -349,6 +349,31 @@ export const settingKinds = {
   corrugatedType: ["corrugatedSheet"],
   corrugatedThickness: ["corrugatedSheet"],
   corrugatedPitch: ["corrugatedSheet"],
+  turningKnobGrip: ["turningKnob"],
+  turningKnobDiameter: ["turningKnob"],
+  turningKnobLobes: ["turningKnob"],
+  turningKnobNotchDepth: ["turningKnob"],
+  turningKnobTipRadius: ["turningKnob"],
+  turningKnobLength: ["turningKnob"],
+  turningKnobHubDiameter: ["turningKnob"],
+  turningKnobArmWidth: ["turningKnob"],
+  turningKnobArmTipWidth: ["turningKnob"],
+  turningKnobFlutes: ["turningKnob"],
+  turningKnobFluteDepth: ["turningKnob"],
+  turningKnobCollarHeight: ["turningKnob"],
+  turningKnobCollarDiameter: ["turningKnob"],
+  turningKnobChamfer: ["turningKnob"],
+  turningKnobCenter: ["turningKnob"],
+  turningKnobHexSize: ["turningKnob"],
+  turningKnobHexAcrossFlats: ["turningKnob"],
+  turningKnobHexHoleDiameter: ["turningKnob"],
+  turningKnobPocketDepth: ["turningKnob"],
+  turningKnobPocketSide: ["turningKnob"],
+  turningKnobPocketRoom: ["turningKnob"],
+  turningKnobInsertSize: ["turningKnob"],
+  turningKnobInsertDiameter: ["turningKnob"],
+  turningKnobInsertLength: ["turningKnob"],
+  turningKnobHoleDepth: ["turningKnob"],
   archPartModel: ["archPart"],
   archPartWidth: ["archPart"],
   archPartHeight: ["archPart"],
@@ -606,6 +631,7 @@ export const kindNotes = {
   archPart: "Building parts for model houses (62 parts in 9 styles via archPartModel). archPartWidth and archPartHeight build the part anew; box width/depth/height only stretch it. archPartScale is the model scale behind 1: (45 O as catalogue default, 87 H0, 120 TT, 160 N) and scales sizes along. Lies on its back (mount): set onto the wall or roof with layerling_place_on_face, then texture the wall with layerling_texture_surface so bricks, stones and boards end cleanly round it (archPartSmoothTexture). archPartTextBothSides: true puts sign text on both sides. The opening behind it (light, dormer, flue) is laid beside it in the editor with Add the cutout; group that hole with the wall. layerling_separate_parts splits it into one part per colour.",
   vase: "A plain round vase (circle section, no pattern, straight rim and foot, no drain holes, open wall, lid, lamp, plug-in or moulded legs, or wall rail) is an exact body of revolution. Any other vase is a mesh: edge treatments cannot work on it, so round its rim and foot with rimEdge/baseEdge instead.",
   patties: "An exact body (fillets, chamfers, holes, STEP export); very large patterns stay a mesh.",
+  sketch: "Open lines with stroke take stroke.side (\"left\" or \"right\", seen in the direction the line was drawn; omit or null for centred) to put the full width on one side so the drawn line is an edge of the body. Closed outlines use stroke.align.",
 };
 
 const topicsOf = (key) => Object.entries(gridfinityTopicPatterns).filter(([, pattern]) => pattern.test(key)).map(([topic]) => topic);
@@ -715,17 +741,31 @@ function withReadableValues(args, schema) {
     const setting = Object.hasOwn(schema, key) ? schema[key] : undefined;
     if (!setting || wordsTheEditorChecks.has(key) || value === undefined || value === null || value === "") continue;
     const text = String(value).trim();
+    const kind = setting.type ?? (Array.isArray(setting.anyOf) && setting.anyOf.every((branch) => branch.type === "number" || branch.type === "integer" || branch.type === "boolean" || branch.type === "null")
+      ? setting.anyOf.find((branch) => branch.type && branch.type !== "null")?.type
+      : undefined);
     if (setting.enum) {
       const word = [...setting.enum, ...(olderSettingWords[key] ?? [])].find((entry) => String(entry).toLowerCase() === text.toLowerCase()) ?? sameSettingWords.get(`${key} ${text.toLowerCase()}`);
       if (word === undefined) refuse(key, `one of ${setting.enum.join(", ")}`, value);
       if (word !== value) read[key] = word;
-    } else if (typeof value === "string" && (setting.type === "number" || setting.type === "integer")) {
-      const number = text === "" ? NaN : Number(text);
-      if (!Number.isFinite(number)) refuse(key, "a number", value);
-      read[key] = number;
-    } else if (typeof value === "string" && setting.type === "boolean") {
-      if (!/^(true|false)$/i.test(text)) refuse(key, "true or false", value);
-      read[key] = text.toLowerCase() === "true";
+    } else if (kind === "number" || kind === "integer") {
+      if (typeof value === "number") {
+        if (!Number.isFinite(value)) refuse(key, "a number", value);
+      } else if (typeof value === "string") {
+        const number = text === "" ? NaN : Number(text);
+        if (!Number.isFinite(number)) refuse(key, "a number", value);
+        read[key] = number;
+      } else {
+        refuse(key, "a number", value);
+      }
+    } else if (kind === "boolean") {
+      if (typeof value === "boolean") continue;
+      if (typeof value === "string") {
+        if (!/^(true|false)$/i.test(text)) refuse(key, "true or false", value);
+        read[key] = text.toLowerCase() === "true";
+      } else {
+        refuse(key, "true or false", value);
+      }
     }
   }
   return Object.keys(read).length ? { ...args, ...read } : args;

@@ -75,7 +75,7 @@ import { calibrateImage, centreImage, cropImage, imageAngleTo, imageCorners, ima
 import { MAX_TRACE_CORNER_ANGLE, MIN_TRACE_CORNER_ANGLE, type PictureTrace, type TracePart } from "@/lib/pictureTrace";
 import { planePointToTraced, tracedLinePath, tracedPixelSize, tracedPointOnPlane, tracePreviewPath, type TracedSize } from "@/lib/sketchImageTrace";
 import { useSketchImageTrace, type SketchImageTraceState } from "@/lib/useSketchImageTrace";
-import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
+import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
 import { selectWholeValue } from "@/lib/numberField";
 import { currentWheelSettings, frameHandleOutward, pointCarriedAlong, wheelNudgeAfterTurn, wheelNudgesSketch, wheelTurn } from "@/lib/wheelValueStep";
 import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sweepSketch";
@@ -1057,6 +1057,20 @@ export function SketchWorkspace({
   const toneFilterPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const cameraBarMove = useMovablePanel<HTMLDivElement>("layerling.sketch.cameraBarPosition", CAMERA_BAR_PANEL);
   const [cameraBarCollapsed, setCameraBarCollapsed] = useState(false);
+  // How far down the switch at the top reaches, for what stands below it (--sketch-badge-bottom on the stage).
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const switchable = Boolean(onOperationChange);
+  useEffect(() => {
+    const badge = badgeRef.current;
+    const stage = badge?.parentElement;
+    if (!badge || !stage || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => stage.style.setProperty("--sketch-badge-bottom", `${badge.offsetTop + badge.offsetHeight}px`));
+    observer.observe(badge);
+    return () => {
+      observer.disconnect();
+      stage.style.removeProperty("--sketch-badge-bottom");
+    };
+  }, [switchable]);
   // The buttons taken out of the view bar in the settings (Discussion #2645) stay out of the sketch's view bar as well,
   // those it shares with the 3D one (Antigravity round 39, point 29); its own two, measurements and part edges, stay.
   const viewBarHidden = useViewBarHidden();
@@ -3939,16 +3953,25 @@ export function SketchWorkspace({
   return (
     <main className="sketch-workspace-stage" style={sketchColorStyle}>
       {onOperationChange ? (
-        <div className="sketch-mode-badge switchable" title={t("sketch.operationHint")}>
-          <select
-            aria-label={t("sketch.operationHint")}
-            value={operation}
-            onChange={(event) => onOperationChange(event.target.value as SketchOperation)}
-          >
-            <option value="extrude">{t("sketch.modeBadgeExtrude")}</option>
-            <option value="revolve">{t("sketch.modeBadgeRevolve")}</option>
-            <option value="sweep">{t("sketch.modeBadgeSweep")}</option>
-          </select>
+        <div ref={badgeRef} className="sketch-mode-badge switchable" title={t("sketch.operationHint")}>
+          {/* All three in view, one click apart (Discussion #3091). */}
+          <div className="sketch-operation-switch" role="group" aria-label={t("sketch.operationHint")}>
+            {(["extrude", "revolve", "sweep"] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                aria-pressed={operation === kind}
+                title={t(kind === "revolve" ? "sketch.modeBadgeRevolve" : kind === "sweep" ? "sketch.modeBadgeSweep" : "sketch.modeBadgeExtrude")}
+                onClick={(event) => {
+                  // A mouse or finger hands the keys back, so Enter finishes the line and does not press this again.
+                  if (event.detail > 0) event.currentTarget.blur();
+                  onOperationChange(kind);
+                }}
+              >
+                {t(kind === "revolve" ? "sketch.switchRevolve" : kind === "sweep" ? "sketch.switchSweep" : "sketch.switchExtrude")}
+              </button>
+            ))}
+          </div>
           {operation === "sweep" && onSweepAnchorChange ? (
             <select
               aria-label={t("sketch.sweepAnchorHint")}
@@ -5224,8 +5247,8 @@ export function SketchWorkspace({
       {strokePanelOpen ? (
         <SketchStrokePanel
           stroke={profile.stroke}
-          hasClosed={paths.some((path) => path.closed)}
-          hasOpen={paths.some((path) => !path.closed)}
+          hasClosed={sketchLineKinds(displayProfile).closed}
+          hasOpen={sketchLineKinds(displayProfile).open}
           accuracy={workspace.accuracy}
           onChange={(stroke) => onStrokeChange?.(stroke)}
           silhouette={Boolean(profile.silhouette)}
@@ -5989,8 +6012,18 @@ function SketchStrokePanel({
   if (stroke) lastStroke.current = stroke;
   const current = stroke ?? lastStroke.current;
   const set = (patch: Partial<SketchStroke>) => onChange({ ...current, ...patch });
-  const options = <T extends string>(label: string, values: readonly T[], value: T, labelOf: (option: T) => string, apply: (next: T) => void, note?: string) => (
-    <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={label}>
+  type StrokeSideChoice = "left" | "center" | "right";
+  const sideChoices: readonly StrokeSideChoice[] = ["left", "center", "right"];
+  const setSide = (choice: StrokeSideChoice) => {
+    const { side: _side, ...rest } = current;
+    onChange(choice === "center" ? rest : { ...rest, side: choice });
+  };
+  const sideValue: StrokeSideChoice = current.side ?? "center";
+  const sideLabel = (choice: StrokeSideChoice) => (choice === "center" ? t("sketch.strokeAlign.center") : t(`sketch.strokeSide.${choice}`));
+  // Open lines alone offer Left / Centred / Right; mixed sketches keep Position for closed outlines and add a row for open lines (#3115).
+  const openOnly = hasOpen && !hasClosed;
+  const options = <T extends string>(label: string, values: readonly T[], value: T, labelOf: (option: T) => string, apply: (next: T) => void, note?: string, tooltip?: string) => (
+    <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={label} title={tooltip}>
       <span>{label}</span>
       <div className="shell-opening-options">
         {values.map((option) => (
@@ -6001,6 +6034,7 @@ function SketchStrokePanel({
             aria-checked={value === option}
             className={value === option ? "active" : ""}
             disabled={!stroke}
+            title={tooltip}
             onClick={() => apply(option)}
           >
             {labelOf(option)}
@@ -6034,7 +6068,14 @@ function SketchStrokePanel({
             <span>{t("sketch.strokeOn")}</span>
           </label>
           <SketchImageRange label={t("sketch.strokeWidth")} value={current.width} min={0.05} max={20} accuracy={accuracy} disabled={!stroke} onChange={(width) => set({ width })} />
-          {options<SketchStrokeAlign>(t("sketch.strokeAlign"), SKETCH_STROKE_ALIGNS, current.align, (option) => t(`sketch.strokeAlign.${option}`), (align) => set({ align }), hasClosed ? undefined : t("sketch.strokeAlignHint"))}
+          {openOnly
+            ? options<StrokeSideChoice>(t("sketch.strokeAlign"), sideChoices, sideValue, sideLabel, setSide, t("sketch.strokeSideHint"), t("sketch.strokeSideHint"))
+            : (
+              <>
+                {options<SketchStrokeAlign>(t("sketch.strokeAlign"), SKETCH_STROKE_ALIGNS, current.align, (option) => t(`sketch.strokeAlign.${option}`), (align) => set({ align }), hasClosed ? undefined : t("sketch.strokeAlignHint"))}
+                {hasOpen ? options<StrokeSideChoice>(t("sketch.strokeSide"), sideChoices, sideValue, sideLabel, setSide, t("sketch.strokeSideHint"), t("sketch.strokeSideHint")) : null}
+              </>
+            )}
           {options<SketchStrokeJoin>(t("sketch.strokeJoin"), SKETCH_STROKE_JOINS, current.join, (option) => t(`sketch.strokeJoin.${option}`), (join) => set({ join }))}
           {options<SketchStrokeCap>(t("sketch.strokeCap"), SKETCH_STROKE_CAPS, current.cap, (option) => t(`sketch.strokeCap.${option}`), (cap) => set({ cap }), hasOpen ? undefined : t("sketch.strokeCapHint"))}
           <label className="sketch-stroke-toggle">

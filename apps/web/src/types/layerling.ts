@@ -44,6 +44,7 @@ export type ShapeKind =
   | "countersink"
   | "doubleCountersink"
   | "finishingWasher"
+  | "turningKnob"
   | "teardrop"
   | "keyhole"
   | "arrow"
@@ -199,6 +200,56 @@ export type ShapeCustomization = {
   shapedWidest?: number;
   /** Shaped cylinder: how full the outline's curves are, 0 an ellipse to 100. */
   shapedFullness?: number;
+  /** Turning knob (turningKnob.ts, Discussion #3116): grip style. */
+  turningKnobGrip?: "star" | "wing" | "pointer" | "fluted";
+  /** Turning knob: outer diameter for star and fluted grips, mm. */
+  turningKnobDiameter?: number;
+  /** Turning knob: lobe count for star grip (3 to 12). */
+  turningKnobLobes?: number;
+  /** Turning knob: notch depth from outer radius for star grip, mm. */
+  turningKnobNotchDepth?: number;
+  /** Turning knob: convex tip arc radius for star grip, mm. */
+  turningKnobTipRadius?: number;
+  /** Turning knob: overall length for wing and pointer grips, mm. */
+  turningKnobLength?: number;
+  /** Turning knob: hub diameter for wing and pointer grips, mm. */
+  turningKnobHubDiameter?: number;
+  /** Turning knob: arm width at the hub for wing and pointer grips, mm. */
+  turningKnobArmWidth?: number;
+  /** Turning knob: arm width at the tip for wing and pointer grips, mm. */
+  turningKnobArmTipWidth?: number;
+  /** Turning knob: flute count for fluted grip (12 to 60). */
+  turningKnobFlutes?: number;
+  /** Turning knob: flute depth for fluted grip, mm. */
+  turningKnobFluteDepth?: number;
+  /** Turning knob: collar height on top of the grip, mm (0 = none). */
+  turningKnobCollarHeight?: number;
+  /** Turning knob: collar diameter, mm. */
+  turningKnobCollarDiameter?: number;
+  /** Turning knob: 45-degree chamfer on both ends of the grip, mm (0 = none). */
+  turningKnobChamfer?: number;
+  /** Turning knob: centre hardware type. */
+  turningKnobCenter?: "hex" | "insert" | "shaft" | "round" | "none";
+  /** Turning knob: metric hex size (M3..M20) or "custom". */
+  turningKnobHexSize?: "M3" | "M3.5" | "M4" | "M5" | "M6" | "M8" | "M10" | "M12" | "M14" | "M16" | "M20" | "custom";
+  /** Turning knob: custom hex width across flats, mm. */
+  turningKnobHexAcrossFlats?: number;
+  /** Turning knob: custom hex through clearance hole diameter, mm. */
+  turningKnobHexHoleDiameter?: number;
+  /** Turning knob: hex pocket depth, mm. */
+  turningKnobPocketDepth?: number;
+  /** Turning knob: which side the hex pocket opens on ("grip" or "collar"). */
+  turningKnobPocketSide?: "grip" | "collar";
+  /** Turning knob: print clearance added to hex across-flats, mm. */
+  turningKnobPocketRoom?: number;
+  /** Turning knob: heat-set insert preset name or "custom". */
+  turningKnobInsertSize?: string;
+  /** Turning knob: custom insert hole diameter, mm. */
+  turningKnobInsertDiameter?: number;
+  /** Turning knob: custom insert length, mm. */
+  turningKnobInsertLength?: number;
+  /** Turning knob: blind hole depth for shaft and round centres, mm (0 = through). */
+  turningKnobHoleDepth?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -593,7 +644,7 @@ export type ShapeCustomization = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm, free) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "studHoles" | "undersideHole" | "looseStuds";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "movingFigure" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -1355,6 +1406,7 @@ export type SketchImage = {
 
 /** Where the wall of a stroked closed outline lies against the drawn line; "grow" keeps the area and widens it by the width (#215), "shrink" keeps it and moves its edge in by the width (#558). */
 export type SketchStrokeAlign = "center" | "inside" | "outside" | "grow" | "shrink";
+export type SketchStrokeSide = "left" | "right";
 export type SketchStrokeJoin = "miter" | "round" | "bevel";
 export type SketchStrokeCap = "flat" | "square" | "round";
 /**
@@ -1390,7 +1442,7 @@ export type FlushLayer = {
  * A sketch drawn as a line of this width instead of a filled area (#154). `edge` makes the wall a cutting edge (#982): its top
  * runs in to that width with a 45° chamfer on both sides; only for a line inside, outside or centred, and narrower than the line.
  */
-export type SketchStroke = { width: number; align: SketchStrokeAlign; join: SketchStrokeJoin; cap: SketchStrokeCap; edge?: number };
+export type SketchStroke = { width: number; align: SketchStrokeAlign; join: SketchStrokeJoin; cap: SketchStrokeCap; edge?: number; side?: SketchStrokeSide };
 /** Where a name tag's key ring hole sits, seen from above (#215). */
 export type TextKeyringSide = "left" | "right" | "top";
 /**
@@ -1853,6 +1905,56 @@ export type WorkplaneShape = {
   shapedWidest?: number;
   /** Shaped cylinder: how full the outline's curves are, 0 an ellipse to 100. */
   shapedFullness?: number;
+  /** Turning knob (turningKnob.ts, Discussion #3116): grip style. */
+  turningKnobGrip?: "star" | "wing" | "pointer" | "fluted";
+  /** Turning knob: outer diameter for star and fluted grips, mm. */
+  turningKnobDiameter?: number;
+  /** Turning knob: lobe count for star grip (3 to 12). */
+  turningKnobLobes?: number;
+  /** Turning knob: notch depth from outer radius for star grip, mm. */
+  turningKnobNotchDepth?: number;
+  /** Turning knob: convex tip arc radius for star grip, mm. */
+  turningKnobTipRadius?: number;
+  /** Turning knob: overall length for wing and pointer grips, mm. */
+  turningKnobLength?: number;
+  /** Turning knob: hub diameter for wing and pointer grips, mm. */
+  turningKnobHubDiameter?: number;
+  /** Turning knob: arm width at the hub for wing and pointer grips, mm. */
+  turningKnobArmWidth?: number;
+  /** Turning knob: arm width at the tip for wing and pointer grips, mm. */
+  turningKnobArmTipWidth?: number;
+  /** Turning knob: flute count for fluted grip (12 to 60). */
+  turningKnobFlutes?: number;
+  /** Turning knob: flute depth for fluted grip, mm. */
+  turningKnobFluteDepth?: number;
+  /** Turning knob: collar height on top of the grip, mm (0 = none). */
+  turningKnobCollarHeight?: number;
+  /** Turning knob: collar diameter, mm. */
+  turningKnobCollarDiameter?: number;
+  /** Turning knob: 45-degree chamfer on both ends of the grip, mm (0 = none). */
+  turningKnobChamfer?: number;
+  /** Turning knob: centre hardware type. */
+  turningKnobCenter?: "hex" | "insert" | "shaft" | "round" | "none";
+  /** Turning knob: metric hex size (M3..M20) or "custom". */
+  turningKnobHexSize?: "M3" | "M3.5" | "M4" | "M5" | "M6" | "M8" | "M10" | "M12" | "M14" | "M16" | "M20" | "custom";
+  /** Turning knob: custom hex width across flats, mm. */
+  turningKnobHexAcrossFlats?: number;
+  /** Turning knob: custom hex through clearance hole diameter, mm. */
+  turningKnobHexHoleDiameter?: number;
+  /** Turning knob: hex pocket depth, mm. */
+  turningKnobPocketDepth?: number;
+  /** Turning knob: which side the hex pocket opens on ("grip" or "collar"). */
+  turningKnobPocketSide?: "grip" | "collar";
+  /** Turning knob: print clearance added to hex across-flats, mm. */
+  turningKnobPocketRoom?: number;
+  /** Turning knob: heat-set insert preset name or "custom". */
+  turningKnobInsertSize?: string;
+  /** Turning knob: custom insert hole diameter, mm. */
+  turningKnobInsertDiameter?: number;
+  /** Turning knob: custom insert length, mm. */
+  turningKnobInsertLength?: number;
+  /** Turning knob: blind hole depth for shaft and round centres, mm (0 = through). */
+  turningKnobHoleDepth?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -2308,7 +2410,7 @@ export type WorkplaneShape = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm, free) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "studHoles" | "undersideHole" | "looseStuds";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "movingFigure" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;

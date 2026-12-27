@@ -284,6 +284,8 @@ Více: [Zjednodušení importované sítě](chapter:files-and-saving#zjednodusen
 
 Ne. 250 000 trojúhelníků je jen výchozí hodnota pro řezání importovaných sítí, aby se pomalejší počítače nezasekly. Uložte návrh a pak v hlášení klikněte na tlačítko, které limit zvýší; po slučování hned sloučí znovu. Hodnotu {{ui:workspace.booleanTriangleLimit}} můžete nastavit i sami, v nastavení v části {{ui:workspace.appearance}}, až do 5 milionů. Na rychlém počítači trvá otvor v síti s 600 000 trojúhelníky několik sekund; u 2 milionů to může být 20 sekund i více a několik GB paměti. Pokud je to na váš počítač moc, nejprve síť zmenšete pomocí {{ui:editor.tool.simplify}}.
 
+Často není třeba slučovat vůbec: výřez, který necháte nesloučený, export odečte od každého tělesa zvlášť. Je to rychlejší a vícebarevný model, například litofanie, si zachová své barevné vrstvy, které by sloučení spojilo do jednoho tělesa. Pokud export přesto trvá dlouho a tělesa se jen dotýkají, zaškrtněte v okně exportu {{ui:export.keepOverlaps}}.
+
 Více: [Zjednodušení importované sítě](chapter:files-and-saving#zjednoduseni-importovane-site)
 
 ### Proč se řez nezdaří, nebo proč moje síť „není uzavřená“?
@@ -536,7 +538,7 @@ Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-
 
 ### Moje kostky drží příliš pevně, nebo příliš volně. Jak najdu správnou vůli?
 
-Vyberte kostku a v jejím nastavení klikněte na {{ui:workspace.fitTestMake}}. Na desku se položí dvanáct malých kostek, každá s jinou vůlí a jejím číslem na přední straně. Vytiskněte je a vyzkoušejte na kostkách, které máte. Číslo té, která drží nejlépe, zadejte u některé kostky do pole {{ui:brick.play}} a klikněte na {{ui:brick.playForAll}}: tuto vůli dostanou všechny kostky v návrhu a nové kostky s ní začínají. Zamčené kostky a kostky ve skupinách si nechají svou. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Vyberte kostku a v jejím nastavení klikněte na {{ui:workspace.fitTestMake}}. Na desku se položí dvanáct malých kostek, každá s jinou vůlí a jejím číslem na přední straně. Vytiskněte je a vyzkoušejte na kostkách, které máte. Číslo té, která drží nejlépe, zadejte u některé kostky do pole {{ui:brick.play}} a klikněte na {{ui:brick.playForAll}}: tuto vůli dostanou všechny kostky v návrhu a nové kostky s ní začínají. Zamčené kostky a kostky ve skupinách si nechají svou. Pokud dole drží lépe jiné číslo, zapněte {{ui:brick.playUnderOwn}} a zadejte ho do pole {{ui:brick.playUnder}}.
 
 Více: [Stavebnicové kostky](chapter:shapes#stavebnicove-kostky)
 

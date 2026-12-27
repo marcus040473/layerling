@@ -106,10 +106,12 @@ Text nemusí tvořit plná písmena. {{ui:prop.textFill}} nabízí stejné možn
 - **{{ui:prop.textFill.outline}}:** čára podél obrysu, z poloviny uvnitř a z poloviny vně.
 - **{{ui:prop.textFill.outer}}:** čára vně původního obrysu.
 - **{{ui:prop.textFill.inner}}:** čára uvnitř obrysu.
+- **{{ui:prop.sketchFill.grow}}:** plná písmena rozšířená o šířku čáry do všech stran. Dotýkající se písmena se spojí.
+- **{{ui:prop.sketchFill.shrink}}:** plná písmena zúžená o šířku čáry ze všech stran, například jako vůle pro vložku.
 
-Po volbě čáry se zobrazí {{ui:prop.sketchLineWidth}} a {{ui:sketch.strokeJoin}}, tedy napojení rohů {{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} nebo {{ui:sketch.strokeJoin.miter}}. Méně časté volby jsou pod {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} vyplní otvory v O, A či e a {{ui:prop.textWider}} rozšíří plná písmena o šířku čáry do všech stran. Dotýkající se písmena se spojí.
+U všech voleb kromě {{ui:prop.textFill.filled}} se hned pod seznamem zobrazí {{ui:prop.sketchLineWidth}}, tedy tloušťka čáry nebo to, o kolik se písmena rozšíří či zúží, a {{ui:sketch.strokeJoin}}, tedy napojení rohů {{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} nebo {{ui:sketch.strokeJoin.miter}}. Pod nimi {{ui:prop.sketchSilhouette}} vyplní otvory v O, A či e.
 
-Vnější nebo souměrná čára a rozšíření zvětší ohraničení textu, ale zachovají velikost původních písmen. {{ui:prop.bevel}} a {{ui:prop.segments}} se používají pouze u plných písmen.
+Vnější nebo souměrná čára a {{ui:prop.sketchFill.grow}} zvětší ohraničení textu, ale zachovají velikost původních písmen. Pokud při {{ui:prop.sketchFill.shrink}} z písmen nic nezůstane, zobrazí se pod {{ui:prop.textFill}} upozornění; prázdný text nic nevyřezává a vynechá se z exportu. {{ui:prop.bevel}} a {{ui:prop.segments}} se používají pouze u plných písmen.
 
 ## Vrstvy a jmenovky
 
@@ -202,7 +204,7 @@ Pro nápis podél okraje mince, víčka nebo prstence zapněte {{ui:prop.textCur
 
 Písmena se rozmístí po kružnici se společným účařím stejně rovnoměrně jako v přímém textu. K dispozici je pět voleb:
 
-- **{{ui:prop.textRadius}}**, 5 až 500 mm: poloměr kružnice, po níž vede účaří. Písmena přitom zůstávají na svém místě, mění se jen jejich zakřivení.
+- **{{ui:prop.textRadius}}**, 5 až 5000 mm: poloměr kružnice, po níž vede účaří. Písmena přitom zůstávají na svém místě, mění se jen jejich zakřivení. Posuvník sahá do 500 mm, větší hodnoty zadejte do pole.
 - **{{ui:prop.textLetterWidth}}**, 25 až 400 %: jak široce se každé písmeno kreslí, v procentech jeho vlastní šířky. Pod 100 jsou písmena užší, nad 100 širší; jejich výška zůstává a oblouk, který zabírají, se s nimi prodlouží nebo zkrátí. Hodí se třeba pro vysoký úzký nápis na minci. U přímého textu to dělá {{ui:prop.textStretch}} s rámečkem.
 - **{{ui:prop.textFullCircle}}:** Uzavře kruh: písmena se rovnoměrně rozloží kolem celého kruhu, takže mezera mezi posledním a prvním písmenem je stejná jako mezi ostatními. Například pro datumový kroužek („1 2 3 … 31“), ciferník nebo stupnici. Má-li text mezery, je mezera i ve spoji. Spoj leží naproti středu textu; otočením textu ho posunete. Písmena si zachovají velikost, zmenší se jen text, který je pro kruh příliš dlouhý. Bez této volby zabere text nejvýše 84 % kruhu. Neplatí pro {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** přesune text z horního na spodní oblouk; vršky písmen míří do středu.

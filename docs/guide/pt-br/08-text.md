@@ -106,10 +106,12 @@ Um texto não precisa ser construído só com letras preenchidas. {{ui:prop.text
 - **{{ui:prop.textFill.outline}}:** uma linha ao longo do contorno das letras, metade para dentro e metade para fora.
 - **{{ui:prop.textFill.outer}}:** uma linha por fora das letras.
 - **{{ui:prop.textFill.inner}}:** uma linha por dentro das letras.
+- **{{ui:prop.sketchFill.grow}}:** as letras preenchidas, mais grossas pela largura da linha em toda a volta; letras que se tocam se juntam em uma peça só.
+- **{{ui:prop.sketchFill.shrink}}:** as letras preenchidas, mais finas pela largura da linha em toda a volta, por exemplo como folga para um encaixe.
 
-Quando uma linha é escolhida, dois ajustes aparecem logo abaixo da lista: {{ui:prop.sketchLineWidth}} define a espessura da linha e {{ui:sketch.strokeJoin}} define como ela contorna os cantos ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). As opções menos comuns ficam em {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} deixa de fora os furos em O, A ou e, e {{ui:prop.textWider}} mantém as letras preenchidas e as engrossa pela largura da linha em toda a volta; letras que se tocam se juntam em uma peça só.
+Com qualquer opção que não seja {{ui:prop.textFill.filled}}, dois ajustes aparecem logo abaixo da lista: {{ui:prop.sketchLineWidth}} define a espessura da linha, ou quanto as letras se alargam ou se estreitam, e {{ui:sketch.strokeJoin}} define como ela contorna os cantos ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). Abaixo deles, {{ui:prop.sketchSilhouette}} deixa de fora os furos em O, A ou e.
 
-Com uma linha externa, um contorno centralizado ou "Mais largo", a moldura do texto cresce, enquanto as letras mantêm o tamanho. {{ui:prop.bevel}} e {{ui:prop.segments}} existem apenas para letras preenchidas.
+Com uma linha externa, um contorno centralizado ou {{ui:prop.sketchFill.grow}}, a moldura do texto cresce, enquanto as letras mantêm o tamanho. Se {{ui:prop.sketchFill.shrink}} não deixar nada das letras, um aviso abaixo de {{ui:prop.textFill}} informa isso; um texto vazio não corta nada e fica de fora da exportação. {{ui:prop.bevel}} e {{ui:prop.segments}} existem apenas para letras preenchidas.
 
 ## Camadas e etiquetas de nome
 
@@ -202,7 +204,7 @@ Quer que as letras não corram em linha reta, mas acompanhem a borda de uma moed
 
 Assim que você ativa a opção, o texto segue ao longo do círculo. Todas as letras se apoiam na mesma linha de base, tão uniformes quanto no texto normal. Estes são os ajustes:
 
-- **{{ui:prop.textRadius}}** (5 a 500 mm): O raio do círculo por onde corre a linha de base das letras. As letras continuam onde estão; só a curvatura delas muda.
+- **{{ui:prop.textRadius}}** (5 a 5000 mm): O raio do círculo por onde corre a linha de base das letras. As letras continuam onde estão; só a curvatura delas muda. O controle deslizante vai até 500 mm; digite valores maiores no campo.
 - **{{ui:prop.textLetterWidth}}** (25 a 400 %): A largura com que cada letra é desenhada, em porcentagem da largura dela. Abaixo de 100 as letras ficam mais estreitas; acima, mais largas; a altura é mantida, e o arco que elas ocupam cresce ou encolhe junto. Útil para um texto alto e estreito em uma moeda, por exemplo. No texto reto, {{ui:prop.textStretch}} faz isso com a moldura.
 - **{{ui:prop.textFullCircle}}:** Fecha o círculo: as letras são distribuídas por igual em toda a volta, de modo que o espaço entre a última e a primeira letra fica igual ao espaço entre as outras. Ideal para um anel de datas ("1 2 3 … 31"), um mostrador ou uma escala. Se o texto tiver espaços, um espaço fica também na emenda. A emenda fica no lado oposto ao meio do texto; gire o texto para movê-la. As letras mantêm o tamanho; só um texto comprido demais para o círculo é reduzido. Sem essa opção, um texto ocupa no máximo 84 % do círculo. Não funciona com {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}}:** Move o texto da parte de cima do círculo para a de baixo. As letras passam então a apontar com a parte de cima para o centro.

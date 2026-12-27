@@ -100,9 +100,29 @@ Untuk bahagian yang perlu padan, seperti aci dalam kolar atau bolt dalam sarung,
 
 Dengan {{ui:cutOut.keepBoth}}, bahagian tersebut hanyalah bentuk pemotong: jasad keluar dalam dua kepingan di tempatnya berada, satu dengan rongga dan kepingan yang berada di dalam bentuk pemotong, manakala bentuk pemotong itu dipadamkan. Jadi satu bahagian dapat dipotong keluar daripada fiuslaj, atau penutup daripada kotak, dalam satu langkah. Mana-mana pepejal boleh menjadi bentuk pemotong, termasuk kumpulan atau jaringan yang diimport. Dengan kelegaan, kepingan mengekalkan saiznya dan rongga membesar, supaya ada ruang antara kedua-duanya.
 
+Dengan tiga atau lebih pepejal dipilih, layerling memilih badan yang paling banyak bertindih dengan yang lain untuk mendapat semua rongganya dalam satu langkah; anda boleh memilih yang lain di bawah {{ui:cutOut.host}}. Bahagian kekal seperti sedia ada, {{ui:cutOut.clearance}} terpakai pada semuanya, dan {{ui:editor.tool.ungroup}} mengasingkan setiap rongga; {{ui:cutOut.keepBoth}} hanya tersedia untuk dua badan.
+
 ## Menebuk garis luar menembusi jasad
 
 Untuk memotong garis luar satu jasad terus menembusi jasad lain, pilih penebuk terlebih dahulu dan kemudian jasad yang hendak ditebuk, dan klik {{ui:editor.tool.punch}} di kawasan {{ui:editor.group.combine}}, atau klik kanan dan pilihnya di situ. Kedua-duanya tidak perlu bersentuhan: penebuk boleh berada di mana-mana di hadapan jasad, dan hanya garis luarnya yang dilihat sepanjang {{ui:punch.axis}} yang dikira, jadi teko yang dipegang di atas pinggan meninggalkan bukaan berbentuk teko. layerling bermula dengan paksi di mana penebuk berada paling jauh dari jasad; X merentas kiri ke kanan, Y depan ke belakang, Z ke atas. {{ui:punch.swap}} menukar peranan kedua-duanya, dan {{ui:punch.clearance}} menjadikan bukaan lebih besar di setiap sisi, 0.2 mm untuk bahagian bercetak yang perlu melaluinya. {{ui:punch.apply}} mengumpulkan bukaan itu bersama jasad sebagai jasad lakaran tepat yang ditetapkan sebagai lubang, jadi {{ui:editor.tool.ungroup}} mengeluarkannya semula; penebuk kekal di tempatnya. Gerak atau putarkannya dan tebuk sekali lagi untuk bukaan lain.
+
+## Merobohkan dinding bata menjadi runtuhan
+
+{{ui:editor.tool.ruin}} meruntuhkan sebahagian dinding bata. Jasad kedua menunjukkan bahagian yang mana.
+
+1. Berikan dinding atau rumah itu bata berasingan: tekstur permukaan {{ui:surfaceTexture.bricks}} dengan {{ui:inspector.surfacePatternPart}} dan {{ui:inspector.surfaceBrickLoose}}, lihat [Bentuk](chapter:shapes).
+2. Letakkan sebarang bentuk, seperti sfera atau kotak, di atas bahagian yang telah runtuh.
+3. Pilih kedua-duanya dan klik {{ui:editor.tool.ruin}}. Pratonton menunjukkan apa yang tinggal; bentuk itu masih boleh digerakkan.
+4. Klik {{ui:ruin.apply}}.
+
+Bata di dalam bentuk akan jatuh. Begitu juga bata yang hilang sebahagian besar alasnya, dan apa sahaja yang tergantung. Dinding di belakang pecah mengikut sambungan, bertingkat, seperti kerja bata sebenar. {{ui:ruin.ragged}} menetapkan sekasar mana tepinya, dan {{ui:ruin.another}} membuatkan bata lain jatuh di sepanjangnya.
+
+- {{ui:ruin.rough}} menjadikan tepinya kurang kemas: pada 0 bata kekal utuh dan dinding pecah bertingkat, lebih tinggi pula bata di sepanjang tepi patah dua dan dinding runtuh tidak sekata. Ia tetap jasad tepat dalam kedua-dua keadaan.
+- Tanpa {{ui:ruin.wall}} hanya bata yang tertanggal, sesuai untuk dinding lama yang sudah hilang sebahagian mukanya.
+- Bentuk itu kekal selepas selesai. Gerakkan dan gunakannya lagi, atau padamkannya.
+- Dinding kekal sebagai jasad tepat: filet masih boleh dibuat padanya, dan eksport STEP mengandungi setiap bata yang tinggal.
+- Tetapan tekstur permukaan hilang selepas itu, kerana mengubahnya akan menyusun semula seluruh dinding. [[Ctrl]]+[[Z]] mengembalikannya.
+- Bata yang ditutupi plaster belum boleh dipecahkan. Tanggalkan plaster dahulu.
 
 ## Menyunting kumpulan
 

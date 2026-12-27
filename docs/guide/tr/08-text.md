@@ -106,10 +106,12 @@ Bir metin mutlaka içi dolu harfler olarak oluşturulmak zorunda değildir. Öze
 - **{{ui:prop.textFill.outline}}:** yarısı içeride, yarısı dışarıda olacak şekilde harflerin dış hattı boyunca bir çizgi.
 - **{{ui:prop.textFill.outer}}:** harflerin dış çevresi boyunca bir çizgi.
 - **{{ui:prop.textFill.inner}}:** harflerin iç kısmında bir çizgi.
+- **{{ui:prop.sketchFill.grow}}:** dolu harfler, her yönden çizgi genişliği kadar daha kalın; birbirine değen harfler tek parça halinde birleşir.
+- **{{ui:prop.sketchFill.shrink}}:** dolu harfler, her yönden çizgi genişliği kadar daha ince; örneğin bir kakma parçanın boşluk payı için.
 
-Bir çizgi seçildiğinde listenin hemen altında iki ayar görünür: {{ui:prop.sketchLineWidth}} çizginin ne kadar kalın olacağını, {{ui:sketch.strokeJoin}} ise köşeleri nasıl döneceğini belirler ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} veya {{ui:sketch.strokeJoin.miter}}). Daha nadir kullanılan ayarlar {{ui:inspector.more}} altındadır: {{ui:prop.sketchSilhouette}} O, A veya e harflerindeki boşlukları dışarıda bırakır ve {{ui:prop.textWider}} harfleri dolu tutarak her yönden çizgi genişliği kadar kalınlaştırır; birbirine değen harfler tek parça halinde birleşir.
+{{ui:prop.textFill.filled}} dışında bir seçenek seçildiğinde listenin hemen altında iki ayar görünür: {{ui:prop.sketchLineWidth}} çizginin ne kadar kalın olacağını ya da harflerin ne kadar genişleyip daralacağını, {{ui:sketch.strokeJoin}} ise köşeleri nasıl döneceğini belirler ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} veya {{ui:sketch.strokeJoin.miter}}). Bunların altında {{ui:prop.sketchSilhouette}}, O, A veya e harflerindeki boşlukları dışarıda bırakır.
 
-Dışarıda bir çizgi, ortalanmış bir çizgi veya "Daha geniş" seçildiğinde harfler boyutlarını korurken metnin kutusu büyür. {{ui:prop.bevel}} ve {{ui:prop.segments}} yalnızca içi dolu harfler için mevcuttur.
+Dışarıda bir çizgi, ortalanmış bir çizgi veya {{ui:prop.sketchFill.grow}} seçildiğinde harfler boyutlarını korurken metnin kutusu büyür. {{ui:prop.sketchFill.shrink}} harflerden hiçbir şey bırakmazsa {{ui:prop.textFill}} altında bir uyarı görünür; böyle boş bir metin hiçbir şey kesmez ve dışa aktarımda atlanır. {{ui:prop.bevel}} ve {{ui:prop.segments}} yalnızca içi dolu harfler için mevcuttur.
 
 ## Katmanlar ve isimlikler
 
@@ -202,7 +204,7 @@ Yazının düz ilerlemesi yerine bir madeni paranın, kapağın veya yüzüğün
 
 Bu ayarı açtığınızda metin daire boyunca ilerler. Tüm harfler, normal metindeki gibi eşit aralıklarla aynı taban çizgisi üzerinde durur. Beş ayar vardır:
 
-- **{{ui:prop.textRadius}}** (5 ila 500 mm): Harflerin taban çizgisinin üzerinde ilerlediği dairenin yarıçapı. Harfler oldukları yerde kalır; yalnızca eğrilikleri değişir.
+- **{{ui:prop.textRadius}}** (5 ila 5000 mm): Harflerin taban çizgisinin üzerinde ilerlediği dairenin yarıçapı. Harfler oldukları yerde kalır; yalnızca eğrilikleri değişir. Kaydırıcı 500 mm'ye kadar gider; daha büyük değerler alana yazılır.
 - **{{ui:prop.textLetterWidth}}** (%25 ila %400): Her harfin kendi genişliğinin yüzdesi olarak ne kadar geniş çizileceği. 100'ün altında harfler daralır, üzerinde genişler; yükseklikleri aynı kalır ve kapladıkları yay onlarla birlikte büyür veya küçülür. Örneğin bir madeni para üzerinde uzun ve dar bir yazı için idealdir. Düz metinlerde bunu çerçeveyle {{ui:prop.textStretch}} ayarı yapar.
 - **{{ui:prop.textFullCircle}}:** Daireyi kapatır: harfler tüm çevre boyunca eşit olarak dağıtılır, böylece son harf ile ilk harf arasındaki boşluk diğerleri arasındakiyle aynı olur. Tarih halkası ("1 2 3 … 31"), kadran veya ölçek için kullanılır. Metinde boşluklar varsa birleşim yerinde de bir boşluk bulunur. Birleşim yeri metnin ortasının tam karşısındadır; yerini değiştirmek için metni döndürün. Harfler boyutlarını korur, yalnızca daire için çok uzun olan bir metin küçültülür. Bu seçenek olmadan metin dairenin en fazla %84'ünü kaplar. {{ui:prop.textVertical}} için geçerli değildir.
 - **{{ui:prop.textInward}}:** Metni dairenin üstünden altına taşır. Böylece harflerin üst kısımları merkeze bakar.

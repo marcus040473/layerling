@@ -106,10 +106,12 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 - **{{ui:prop.textFill.outline}}：** 沿字母輪廓畫一條線，一半在輪廓內、一半在外。
 - **{{ui:prop.textFill.outer}}：** 沿字母外側畫一條線。
 - **{{ui:prop.textFill.inner}}：** 沿字母內側畫一條線。
+- **{{ui:prop.sketchFill.grow}}：** 實心字母，沿四周以線寬加粗；相觸的字母會連成一體。
+- **{{ui:prop.sketchFill.shrink}}：** 實心字母，沿四周以線寬變細，例如作為鑲嵌件的間隙。
 
-選擇線條後，清單正下方會出現兩項設定：{{ui:prop.sketchLineWidth}} 設定線條粗細，{{ui:sketch.strokeJoin}} 設定線條如何繞過轉角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。較少用的設定在 {{ui:inspector.more}} 之下：{{ui:prop.sketchSilhouette}} 會略去 O、A 或 e 中的孔，{{ui:prop.textWider}} 則讓字母保持實心，並沿四周以線寬加粗；相觸的字母會連成一體。
+選擇 {{ui:prop.textFill.filled}} 以外的選項後，清單正下方會出現兩項設定：{{ui:prop.sketchLineWidth}} 設定線條粗細，或字母加寬、收窄的量；{{ui:sketch.strokeJoin}} 設定線條如何繞過轉角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。再往下，{{ui:prop.sketchSilhouette}} 會略去 O、A 或 e 中的孔。
 
-使用外側線、置中線條或「加寬」時，文字外框會變大，而字母大小維持不變。{{ui:prop.bevel}} 與 {{ui:prop.segments}} 僅適用於實心字母。
+使用外側線、置中線條或{{ui:prop.sketchFill.grow}}時，文字外框會變大，而字母大小維持不變。如果{{ui:prop.sketchFill.shrink}}讓字母不復存在，{{ui:prop.textFill}}下方會顯示警告；這樣的空文字不會挖孔，匯出時也會被略過。{{ui:prop.bevel}} 與 {{ui:prop.segments}} 僅適用於實心字母。
 
 ## 分層與名牌
 
@@ -202,7 +204,7 @@ QR Code 與其他實體一樣：可以移動、旋轉、縮放（保持寬度與
 
 開啟後，文字會沿圓周排列。所有字母都立在同一條基線上，與一般文字一樣均勻。共有五項設定：
 
-- **{{ui:prop.textRadius}}**（5 至 500 mm）：字母基線所在圓的半徑。字母保持原位，只改變彎曲程度。
+- **{{ui:prop.textRadius}}**（5 至 5000 mm）：字母基線所在圓的半徑。字母保持原位，只改變彎曲程度。滑桿最大到 500 mm，更大的數值直接在輸入框中輸入。
 - **{{ui:prop.textLetterWidth}}**（25 至 400 %）：每個字母繪製的寬度，以其本身寬度的百分比表示。小於 100 字母變窄，大於 100 變寬；高度不變，所佔的弧長隨之變長或變短。例如在硬幣上做高而窄的文字。直排文字則用 {{ui:prop.textStretch}} 配合外框達成。
 - **{{ui:prop.textFullCircle}}：** 讓文字繞滿整個圓：字母沿整圈平均分布，最後一個字母與第一個字母之間的間隔和其他字母之間的間隔相同。適合日期環（「1 2 3 … 31」）、錶盤或刻度。如果文字中有空格，接合處也會有一個空格。接合處位於文字中點的正對面；旋轉文字即可移動它。字母保持原有大小，只有對圓來說太長的文字才會縮小。未開啟時，文字最多佔圓周的 84 %。不適用於{{ui:prop.textVertical}}。
 - **{{ui:prop.textInward}}：** 把文字從圓的頂部移到圓的底部。字母的頭部便朝向圓心。

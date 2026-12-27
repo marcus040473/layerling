@@ -106,10 +106,12 @@ Un texte n'a pas besoin d'être construit sous forme de lettres remplies. {{ui:p
 - **{{ui:prop.textFill.outline}} :** une ligne le long du contour des lettres, moitié à l'intérieur et moitié à l'extérieur.
 - **{{ui:prop.textFill.outer}} :** une ligne autour de l'extérieur des lettres.
 - **{{ui:prop.textFill.inner}} :** une ligne à l'intérieur des lettres.
+- **{{ui:prop.sketchFill.grow}} :** les lettres remplies, plus épaisses de la largeur de la ligne tout autour ; les lettres qui se touchent se rejoignent en un seul morceau.
+- **{{ui:prop.sketchFill.shrink}} :** les lettres remplies, plus fines de la largeur de la ligne tout autour, par exemple comme jeu pour une incrustation.
 
-Une fois une ligne choisie, deux paramètres apparaissent juste sous la liste : {{ui:prop.sketchLineWidth}} définit l'épaisseur de la ligne, {{ui:sketch.strokeJoin}} la manière dont elle contourne les coins ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). Les paramètres les plus rares se trouvent sous {{ui:inspector.more}} : {{ui:prop.sketchSilhouette}} laisse de côté les trous en O, A ou e, et {{ui:prop.textWider}} garde les lettres remplies et les rend plus épaisses de la largeur de la ligne tout autour ; les lettres qui se touchent grandissent en un seul morceau.
+Avec tout autre choix que {{ui:prop.textFill.filled}}, deux paramètres apparaissent juste sous la liste : {{ui:prop.sketchLineWidth}} définit l'épaisseur de la ligne, ou de combien les lettres s'élargissent ou se rétrécissent, {{ui:sketch.strokeJoin}} la manière dont elle contourne les coins ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). En dessous, {{ui:prop.sketchSilhouette}} laisse de côté les trous de O, A ou e.
 
-Avec une ligne à l'extérieur, une ligne centrée ou "Plus large", la case du texte s'agrandit, tandis que les lettres gardent leur taille. {{ui:prop.bevel}} et {{ui:prop.segments}} existent uniquement pour les lettres remplies.
+Avec une ligne à l'extérieur, une ligne centrée ou {{ui:prop.sketchFill.grow}}, la case du texte s'agrandit, tandis que les lettres gardent leur taille. Si {{ui:prop.sketchFill.shrink}} ne laisse rien des lettres, un avertissement sous {{ui:prop.textFill}} l'indique ; un tel texte vide ne coupe rien et est omis à l'export. {{ui:prop.bevel}} et {{ui:prop.segments}} existent uniquement pour les lettres remplies.
 
 ## Couches et badges nominatifs
 
@@ -202,7 +204,7 @@ Le lettrage ne doit-il pas être droit mais suivre le bord d'une pièce de monna
 
 Une fois allumé, le texte parcourt le cercle. Toutes les lettres reposent sur la même ligne de base, aussi uniformément qu'avec un texte normal. Il existe cinq paramètres :
 
-- **{{ui:prop.textRadius}}** (5 à 500 mm) : Le rayon du cercle sur lequel s'étend la ligne de base des lettres. Les lettres restent à leur place ; seule leur courbure change.
+- **{{ui:prop.textRadius}}** (5 à 5000 mm) : Le rayon du cercle sur lequel s'étend la ligne de base des lettres. Les lettres restent à leur place ; seule leur courbure change. Le curseur va jusqu'à 500 mm ; saisissez les valeurs plus grandes dans le champ.
 - **{{ui:prop.textLetterWidth}}** (25 à 400 %) : La largeur de chaque lettre, en pour cent de sa propre largeur. Au-dessous de 100 les lettres s'affinent, au-dessus elles s'élargissent ; leur hauteur reste, et l'arc qu'elles occupent s'allonge ou se raccourcit avec elles. Par exemple pour une inscription haute et étroite sur une pièce. Sur un texte droit, {{ui:prop.textStretch}} le fait avec le cadre.
 - **{{ui:prop.textFullCircle}} :** Ferme le cercle : les lettres sont réparties régulièrement sur tout le tour, de sorte que l'écart entre la dernière lettre et la première est le même qu'entre les autres. Par exemple pour un anneau de dates (« 1 2 3 … 31 »), un cadran ou une graduation. Si le texte contient des espaces, il y en a aussi une à la jonction. La jonction se trouve à l'opposé du milieu du texte ; faites pivoter le texte pour la déplacer. Les lettres gardent leur taille, seul un texte trop long pour le cercle rétrécit. Sans cette option, un texte occupe au plus 84 % du cercle. Pas avec {{ui:prop.textVertical}}.
 - **{{ui:prop.textInward}} :** Déplace le texte du haut du cercle vers le bas. Les lettres pointent alors la tête vers le centre.

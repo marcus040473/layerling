@@ -100,9 +100,29 @@ Pour des pièces qui doivent s'emboîter, un arbre dans un manchon ou une vis da
 
 Avec {{ui:cutOut.keepBoth}}, la pièce n'est qu'une forme de coupe : le corps ressort en deux morceaux à sa place, celui avec la cavité et le morceau qui se trouvait dans la forme de coupe, et la forme de coupe est supprimée. Ainsi, une section sort d'un fuselage, ou un couvercle d'une boîte, en une seule étape. N'importe quel solide peut servir de forme de coupe, aussi un groupe ou un maillage importé. Avec un jeu, le morceau garde sa taille et la cavité s'agrandit, pour laisser de la place entre les deux.
 
+Avec trois solides ou plus sélectionnés, layerling choisit le corps qui en chevauche le plus d'autres pour recevoir toutes leurs cavités en une étape ; vous pouvez en choisir un autre sous {{ui:cutOut.host}}. Les pièces restent telles quelles, {{ui:cutOut.clearance}} s'applique à toutes et {{ui:editor.tool.ungroup}} sépare chaque cavité ; {{ui:cutOut.keepBoth}} n'est disponible que pour deux corps.
+
 ## Poinçonner un contour à travers un corps
 
 Pour découper le contour d'un corps tout droit à travers un autre, sélectionnez d'abord le poinçon puis le corps à poinçonner, et cliquez sur {{ui:editor.tool.punch}} dans la zone {{ui:editor.group.combine}}, ou choisissez-le après un clic droit. Les deux n'ont pas besoin de se toucher : le poinçon peut se trouver n'importe où devant le corps, seul compte son contour vu selon la {{ui:punch.axis}}. Une théière tenue au-dessus d'une plaque y laisse ainsi une ouverture en forme de théière. layerling commence par l'axe le long duquel le poinçon est le plus éloigné du corps ; X va de gauche à droite, Y de l'avant vers l'arrière, Z vers le haut. {{ui:punch.swap}} inverse les rôles, et le {{ui:punch.clearance}} agrandit l'ouverture tout autour, 0,2 mm pour une pièce imprimée qui doit passer. {{ui:punch.apply}} groupe l'ouverture avec le corps sous forme d'esquisse exacte en mode trou, si bien que {{ui:editor.tool.ungroup}} la retire à nouveau ; le poinçon reste où il est. Déplacez-le ou tournez-le et poinçonnez à nouveau pour une autre ouverture.
+
+## Faire une ruine d'un mur de briques
+
+{{ui:editor.tool.ruin}} fait s'écrouler une partie d'un mur de briques. Un second corps montre laquelle.
+
+1. Donnez au mur ou à la maison des briques séparées : la texture de surface {{ui:surfaceTexture.bricks}} avec {{ui:inspector.surfacePatternPart}} et {{ui:inspector.surfaceBrickLoose}}, voir [Placer et ajuster les formes](chapter:shapes).
+2. Posez une forme, une sphère ou une boîte par exemple, sur la partie tombée.
+3. Sélectionnez les deux et cliquez sur {{ui:editor.tool.ruin}}. L'aperçu montre ce qui reste ; la forme peut encore être déplacée.
+4. Cliquez sur {{ui:ruin.apply}}.
+
+Les briques à l'intérieur de la forme tombent. Celles qui perdent l'essentiel de leur appui tombent aussi, comme tout ce qui ne tient plus à rien. Le mur derrière casse le long des joints, en escalier, comme une vraie maçonnerie. {{ui:ruin.ragged}} règle l'irrégularité du bord, et {{ui:ruin.another}} fait tomber d'autres briques le long de celui-ci.
+
+- {{ui:ruin.rough}} rend le bord moins net : à 0, les briques restent entières et le mur casse en escalier ; plus haut, des briques du bord cassent en deux et le mur s'effrite de façon irrégulière. Il reste un corps exact dans les deux cas.
+- Sans {{ui:ruin.wall}}, seules les briques tombent, pour un vieux mur qui a perdu une partie de son parement.
+- La forme reste ensuite. Déplacez-la pour la réutiliser, ou supprimez-la.
+- Le mur reste un corps exact : les congés fonctionnent toujours et il figure dans un export STEP avec chaque brique restante.
+- Les réglages de la texture de surface disparaissent ensuite, car les modifier reposerait tout le mur. [[Ctrl]]+[[Z]] les rétablit.
+- Les briques recouvertes d'enduit ne peuvent pas encore être cassées. Retirez d'abord l'enduit.
 
 ## Modifier un groupe
 
