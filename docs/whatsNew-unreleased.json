@@ -1,184 +1,122 @@
 [
   {
     "title": {
-      "en": "The tools explain themselves, with pictures",
-      "de": "Die Werkzeuge erklären sich selbst, mit Bildern",
-      "da": "Værktøjerne forklarer sig selv, med billeder"
+      "en": "A bar along a measurement",
+      "de": "Ein Stab entlang eines Maßes",
+      "da": "En stang langs en måling"
     },
     "body": {
-      "en": "Rest the mouse on a tool of the ribbon for a second. A card says what it does, and many tools show a small picture, before and after. It works on greyed-out tools too.\n\nInteractive Help (Shift+F1) shows the same text and picture on a click, on a tablet too.\n\nIf the name is enough for you, switch off Help cards in the ribbon in the workspace settings.",
-      "de": "Lass die Maus eine Sekunde auf einem Werkzeug des Menübands ruhen. Eine Karte sagt, was es tut, und viele Werkzeuge zeigen ein kleines Bild, vorher und nachher. Das geht auch bei ausgegrauten Werkzeugen.\n\nDie Interaktive Hilfe (Umschalt+F1) zeigt denselben Text und dasselbe Bild auf einen Klick, auch auf dem Tablet.\n\nGenügt dir der Name, schalte in den Arbeitsbereich-Einstellungen „Hilfekarten im Menüband“ aus.",
-      "da": "Lad musen hvile et sekund på et værktøj i båndet. Et kort fortæller, hvad det gør, og mange værktøjer viser et lille billede, før og efter. Det virker også på grå værktøjer.\n\nInteraktiv hjælp (Shift+F1) viser den samme tekst og det samme billede ved et klik, også på en tablet.\n\nEr navnet nok for dig, så slå Hjælpekort i båndet fra i Arbejdsområdeindstillinger."
+      "en": "Measure between two points, click “Bar along a measurement” at the tape measure and then the measurement: a cylinder runs from one point to the other.\n\nUse it as a strut or a tie rod. You set how thick it is and how far it runs past each point.",
+      "de": "Miss zwischen zwei Punkten, klicke beim Maßband auf „Stab entlang eines Maßes“ und dann auf das Maß: Ein Zylinder läuft von einem Punkt zum anderen.\n\nNimm ihn als Strebe oder Zugstange. Du stellst ein, wie dick er ist und wie weit er über die Punkte hinausgeht.",
+      "da": "Mål mellem to punkter, klik på »Stang langs en måling« ved målebåndet og derefter på målingen: en cylinder løber fra det ene punkt til det andet.\n\nBrug den som skråstiver eller trækstang. Du vælger tykkelsen og hvor langt den går forbi punkterne."
     },
     "guide": {
-      "chapter": "view"
-    },
-    "image": {
-      "file": "help-cards.jpg",
-      "width": 1200,
-      "height": 730
+      "section": "tapeMeasure"
     }
   },
   {
     "title": {
-      "en": "Mouldings: cornices, skirting boards and window frames",
-      "de": "Zierleisten: Gesims, Sockelleiste und Fensterrahmen",
-      "da": "Lister: gesims, fodliste og vinduesramme"
+      "en": "Bricks and roofs in H0, TT or N",
+      "de": "Ziegel und Dächer in H0, TT oder N",
+      "da": "Mursten og tage i H0, TT eller N"
     },
     "body": {
-      "en": "Next to Fillet and Chamfer there is a new tool, Moulding. Click the edges of a wall, a roof or a window, and a profile runs along them, mitred at the corners.\n\nChoose one of seven profiles or the outline of your own sketch, and set how far it stands out and how high it is.\n\nThe moulding is a body of its own, so you can give it another colour. Group it with the wall if you want one piece.",
-      "de": "Neben Verrundung und Fase gibt es ein neues Werkzeug: Zierleiste. Klicke die Kanten einer Wand, eines Dachs oder eines Fensters an, und ein Profil läuft daran entlang, an den Ecken auf Gehrung.\n\nWähle eines von sieben Profilen oder den Umriss deiner eigenen Skizze, und stelle ein, wie weit die Leiste heraussteht und wie hoch sie ist.\n\nDie Leiste ist ein eigener Körper, du kannst ihr also eine andere Farbe geben. Gruppiere sie mit der Wand, wenn du ein Stück willst.",
-      "da": "Ved siden af Rund og Fas er der et nyt værktøj: Liste. Klik på kanterne på en væg, et tag eller et vindue, så løber en profil langs dem, samlet i gering i hjørnerne.\n\nVælg en af syv profiler eller konturen af din egen skitse, og indstil, hvor langt listen stikker ud, og hvor høj den er.\n\nListen er et legeme for sig, så du kan give den en anden farve. Gruppér den med væggen, hvis du vil have ét stykke."
+      "en": "The surface texture has a new Scale field for bricks, siding, half-timbering, stones and roofs.\n\nPick the scale of your model, and the sizes fit windows and doors of the same scale.",
+      "de": "Die Oberflächenstruktur hat ein neues Feld für den Maßstab, bei Ziegeln, Verschalung, Fachwerk, Steinen und Dach.\n\nWähle den Maßstab deines Modells, und die Maße passen zu Fenstern und Türen im selben Maßstab.",
+      "da": "Overfladestrukturen har et nyt felt til målestok for mursten, beklædning, bindingsværk, sten og tag.\n\nVælg din models målestok, så passer målene til vinduer og døre i samme målestok."
     },
     "guide": {
-      "section": "moulding"
-    },
-    "image": {
-      "file": "moulding-cornice.jpg",
-      "width": 1200,
-      "height": 766
+      "section": "surfaceTexture"
     }
   },
   {
     "title": {
-      "en": "Ruin: let a brick wall collapse",
-      "de": "Ruine: eine Ziegelmauer einstürzen lassen",
-      "da": "Ruin: lad en murstensmur styrte sammen"
+      "en": "Magnets that hold without glue",
+      "de": "Magnete, die ohne Kleber halten",
+      "da": "Magneter der holder uden lim"
     },
     "body": {
-      "en": "Give a wall or a house loose bricks, put a sphere or another shape over it, select both and click Ruin. The bricks inside the shape fall, and the wall behind breaks in steps along the joints.\n\nYou set how ragged the edge is, and Another break lets other bricks fall. With Broken bricks, bricks along the edge break in two and the wall crumbles unevenly. You see the result at once and can still move the shape.\n\nIf you like, only the bricks come off and the wall behind them stays whole.",
-      "de": "Gib einer Mauer oder einem Haus lose Ziegel, stelle eine Kugel oder eine andere Form darüber, wähle beide aus und klicke auf Ruine. Die Ziegel innerhalb der Form fallen, und die Mauer dahinter bricht in Stufen entlang der Fugen ab.\n\nDu stellst ein, wie ausgefranst der Rand ist, und mit „Anderer Bruch“ fallen andere Ziegel. Mit „Zerbrochene Ziegel“ brechen Ziegel am Rand entzwei, und die Mauer bröckelt unregelmäßig. Du siehst das Ergebnis sofort und kannst die Form noch verschieben.\n\nAuf Wunsch fallen nur die Ziegel ab, und die Mauer dahinter bleibt ganz.",
-      "da": "Giv en mur eller et hus løse mursten, sæt en kugle eller en anden form over, vælg begge, og klik på Ruin. Stenene inden i formen falder, og muren bagved brydes i trin langs fugerne.\n\nDu indstiller, hvor ujævn kanten er, og med Et andet brud falder andre sten. Med Knækkede sten knækker sten langs kanten over, og muren smuldrer ujævnt. Du ser resultatet med det samme og kan stadig flytte formen.\n\nHvis du vil, falder kun stenene af, og muren bagved forbliver hel."
+      "en": "In the magnet pocket the room round the magnet may now be below 0. The pocket is then a little smaller than the magnet and holds it by itself. Measure the magnet first.\n\nA chamfer at the opening lets it go in more easily.",
+      "de": "Bei der Magnettasche darf das Spiel rund um den Magneten jetzt unter 0 liegen. Die Tasche ist dann etwas kleiner als der Magnet und hält ihn von selbst. Miss den Magneten vorher.\n\nMit einer Fase an der Öffnung geht er leichter hinein.",
+      "da": "I magnetlommen må pladsen rundt om magneten nu være under 0. Lommen er så lidt mindre end magneten og holder den selv. Mål magneten først.\n\nEn affasning ved åbningen gør det lettere at få den i."
     },
     "guide": {
-      "section": "ruin"
-    },
-    "image": {
-      "file": "brick-ruin.jpg",
-      "width": 1200,
-      "height": 830
+      "section": "magnetPocket"
     }
   },
   {
     "title": {
-      "en": "Keep the properties open",
-      "de": "Eigenschaften offen halten",
-      "da": "Hold egenskaberne åbne"
+      "en": "Draw the vase like a sketch",
+      "de": "Die Vase zeichnen wie eine Skizze",
+      "da": "Tegn vasen som en skitse"
     },
     "body": {
-      "en": "The properties have a pin at the top. While it is on, a click beside the body no longer closes them: the body stays selected, and you can look at the model and go on adjusting.\n\nEsc clears the selection, and a click on another body shows its properties. The pin is off at first, and your browser remembers it.",
-      "de": "Die Eigenschaften haben oben einen Pin. Ist er an, schließt ein Klick neben den Körper sie nicht mehr: Der Körper bleibt ausgewählt, und du kannst das Modell ansehen und weiter einstellen.\n\nEsc hebt die Auswahl auf, und ein Klick auf einen anderen Körper zeigt dessen Eigenschaften. Am Anfang ist der Pin aus, und dein Browser merkt ihn sich.",
-      "da": "Egenskaberne har en nål øverst. Når den er slået til, lukker et klik ved siden af legemet dem ikke længere: Legemet forbliver markeret, og du kan se på modellen og justere videre.\n\nEsc rydder markeringen, og et klik på et andet legeme viser dets egenskaber. Nålen er slået fra til at begynde med, og din browser husker den."
+      "en": "In “Draw the vase”, hold Alt and drag a line to bend it, or Alt and click a point to switch between corner and round.\n\n“Add or Remove Points” stays on until you press Esc.",
+      "de": "Halte bei „Vase zeichnen“ Alt gedrückt und ziehe an einer Linie, um sie zu biegen, oder klicke mit Alt auf einen Punkt, um zwischen Ecke und Rund zu wechseln.\n\nDas Hinzufügen und Entfernen von Punkten bleibt an, bis du Esc drückst.",
+      "da": "Hold Alt nede i »Tegn vasen« og træk i en linje for at bøje den, eller Alt-klik på et punkt for at skifte mellem hjørne og rund.\n\nAt tilføje og fjerne punkter bliver ved, til du trykker Esc."
     },
     "guide": {
-      "chapter": "select"
+      "section": "vase"
     }
   },
   {
     "title": {
-      "en": "Turning knobs for bolts, nuts and shafts",
-      "de": "Drehknöpfe für Schrauben, Muttern und Wellen",
-      "da": "Drejeknapper til bolte, møtrikker og aksler"
+      "en": "A holder that fits: hollow outward with clearance",
+      "de": "Ein Halter, der passt: nach außen aushöhlen mit Spiel",
+      "da": "En holder der passer: udhul udad med spillerum"
     },
     "body": {
-      "en": "The new shape Turning knob is under Connections. Choose the grip: star, wing, pointer or fluted. The centre takes a hex bolt or nut, a heat-set insert or a shaft.\n\nWith a larger bolt, the collar and the grip grow by themselves so the walls hold. The knob prints without supports.",
-      "de": "Die neue Form Drehknopf liegt unter Verbindungen. Wähle den Griff: Stern, Flügel, Zeiger oder geriffelt. In die Mitte passt eine Sechskantschraube oder Mutter, ein Gewindeeinsatz oder eine Welle.\n\nBei einer größeren Schraube wachsen Bund und Griff von selbst mit, damit die Wände halten. Der Knopf druckt ohne Stützen.",
-      "da": "Den nye form Drejeknap ligger under Samlinger. Vælg grebet: stjerne, vinge, viser eller riflet. I midten er der plads til en sekskantbolt eller møtrik, en gevindindsats eller en aksel.\n\nMed en større bolt vokser kraven og grebet af sig selv, så væggene holder. Knappen printes uden støtte."
+      "en": "When you hollow a body with “Outward”, you can now set a clearance, so the part slides into its holder and out again. The bottom stays without it, since the part stands there.\n\nTick “Keep the original and add the hollow body as a new body”, and the part stays where it is.",
+      "de": "Beim Aushöhlen mit „Nach außen“ kannst du jetzt ein Spiel einstellen, damit das Teil in seinen Halter und wieder heraus gleitet. Der Boden bleibt ohne, denn darauf steht das Teil.\n\nMit dem Haken bei „Original behalten und den ausgehöhlten Körper als neuen Körper hinzufügen“ bleibt das Teil, wo es ist.",
+      "da": "Når du udhuler et legeme med “Udad”, kan du nu angive et spillerum, så emnet glider ned i holderen og op igen. Bunden får intet, for emnet står på den.\n\nSæt flueben ved “Behold originalen og tilføj det udhulede legeme”, så bliver emnet, hvor det er."
     },
     "guide": {
-      "chapter": "threads"
-    },
-    "image": {
-      "file": "turning-knob.jpg",
-      "width": 1200,
-      "height": 786
+      "section": "hollowing"
     }
   },
   {
     "title": {
-      "en": "Sketch: a line with its width on one side",
-      "de": "Skizze: eine Linie mit der Breite auf einer Seite",
-      "da": "Skitse: en linje med bredden på den ene side"
+      "en": "Fill or cover the slots of a profile bar",
+      "de": "Nuten am Profilstab füllen oder abdecken",
+      "da": "Fyld eller dæk rillerne i en profilstang"
     },
     "body": {
-      "en": "An open line built as a stroke can now lie on one side of what you drew. In the Stroke window choose Left, Centred or Right, seen in the direction you drew the line.\n\nThe drawn line is then an edge of the body: handy for walls, angles and brackets whose outer or inner size has to be right.\n\nYou see the side in the sketch at once, and you can still change it later in the properties of the body.",
-      "de": "Eine offene Linie, die als Kontur gebaut wird, kann jetzt ganz auf einer Seite liegen. Wähle im Fenster „Kontur“ Links, Mittig oder Rechts, in Zeichenrichtung gesehen.\n\nDie gezeichnete Linie ist dann eine Kante des Körpers: praktisch für Wände, Winkel und Halter, bei denen das Außen- oder Innenmaß stimmen muss.\n\nDu siehst die Seite sofort in der Skizze und kannst sie auch später in den Eigenschaften des Körpers ändern.",
-      "da": "En åben linje, der bygges som streg, kan nu ligge helt på den ene side af det, du tegnede. Vælg Venstre, Centreret eller Højre i vinduet Streg, set i den retning, linjen blev tegnet.\n\nDen tegnede linje er så en kant på legemet: praktisk til vægge, vinkler og beslag, hvor det ydre eller indre mål skal passe.\n\nDu ser siden med det samme i skitsen og kan også ændre den senere i legemets egenskaber."
+      "en": "The Slotted extrusion has two new switches. “Slot filler” lays a solid bar beside it that fills a slot down to its floor. “Snap-in strip” lays a cover that you press into a slot from outside and lift out again.\n\nBoth follow the bar's size and length and print without supports.",
+      "de": "Das Nutprofil hat zwei neue Schalter. „Nutfüller“ legt eine volle Leiste daneben, die eine Nut bis zum Grund füllt, „Einrastleiste“ einen Abdeckstreifen, den du von außen in die Nut drückst und wieder heraushebst.\n\nBeide folgen Größe und Länge des Profils und drucken ohne Stützen.",
+      "da": "Noteprofilet har to nye kontakter. “Massiv notfyldning” lægger en massiv liste ved siden af, der fylder en rille helt til bunden, “Klikliste” en dækliste, du trykker ned i rillen udefra og vipper op igen.\n\nBegge følger stangens størrelse og længde og printes uden støtte."
     },
     "guide": {
-      "section": "sketchStroke"
+      "section": "profileBar"
     }
   },
   {
     "title": {
-      "en": "A picture on bodies: only what you see is painted",
-      "de": "Bild auf Körper: bemalt wird nur, was du siehst",
-      "da": "Billede på legemer: kun det, du ser, bliver malet"
+      "en": "Upright edges of a group stay in one piece",
+      "de": "Senkrechte Kanten einer Gruppe bleiben ganz",
+      "da": "Lodrette kanter i en gruppe forbliver hele"
     },
     "body": {
-      "en": "When you paint a reference image onto bodies, the picture now ends where another body stands in front. Before, it was also painted on the hidden part behind it, and next to a post at the edge a plate could be left out altogether.\n\nPictures with many colours or very many small patches are ready much sooner, and so is another lasso over many bodies at once.",
-      "de": "Malst du ein Referenzbild auf Körper, endet das Bild jetzt dort, wo ein anderer Körper davorsteht. Vorher wurde auch der verdeckte Teil dahinter bemalt, und neben einem Pfosten am Rand konnte eine Platte ganz leer ausgehen.\n\nBilder mit vielen Farben oder sehr vielen kleinen Flecken sind deutlich schneller fertig, ebenso ein weiteres Lasso über viele Körper auf einmal.",
-      "da": "Når du maler et referencebillede på legemer, slutter billedet nu dér, hvor et andet legeme står foran. Før blev den skjulte del bagved også malet, og ved siden af en stolpe i kanten kunne en plade blive helt sprunget over.\n\nBilleder med mange farver eller rigtig mange små pletter er færdige meget hurtigere, og det samme er endnu en lasso over mange legemer på én gang."
+      "en": "Group two bodies that stand flush on each other, such as a plate and a frame of the same size, and their shared edges are now one edge each for Fillet and Chamfer. Before, such an edge could come in two pieces, one per body, when the bodies were a tiny rounding apart.\n\nThis also works in your existing designs. Fillets and chamfers you already have stay as they are. If a group has one on such an edge, remove it and lay it again to get the whole edge.\n\nThe STEP file has them whole as well: walls and edges that run on from one part of a group to the next are now one, so they are easier to work with in another CAD program.",
+      "de": "Gruppierst du zwei Körper, die bündig aufeinander stehen, etwa eine Platte und einen gleich großen Rahmen, sind ihre gemeinsamen Kanten für Verrundung und Fase jetzt je eine Kante. Bisher konnte so eine Kante in zwei Stücken kommen, eines je Körper, wenn die Körper um eine winzige Rundung versetzt lagen.\n\nDas gilt auch in deinen vorhandenen Entwürfen. Verrundungen und Fasen, die du schon hast, bleiben, wie sie sind. Hat eine Gruppe schon eine an so einer Kante, entferne sie und lege sie neu an, dann bekommst du die ganze Kante.\n\nAuch in der STEP-Datei sind sie jetzt ganz: Wände und Kanten, die von einem Teil einer Gruppe zum nächsten durchgehen, sind eine Fläche und eine Kante. So lassen sie sich in einem anderen CAD-Programm leichter weiterbearbeiten.",
+      "da": "Når du grupperer to legemer, der står plant med hinanden, for eksempel en plade og en ramme i samme størrelse, er deres fælles kanter nu én kant hver for Rund og Fas. Før kunne en sådan kant komme i to stykker, ét pr. legeme, når legemerne lå en lillebitte afrunding fra hinanden.\n\nDet virker også i dine eksisterende designs. Afrundinger og faser, du allerede har, bliver, som de er. Har en gruppe allerede en på sådan en kant, så fjern den og læg den på igen, så får du hele kanten.\n\nI STEP-filen er de også hele: Vægge og kanter, der fortsætter fra én del af en gruppe til den næste, er nu én, så de er lettere at arbejde med i et andet CAD-program."
     },
     "guide": {
-      "section": "referenceImage"
+      "section": "edgeTreatment"
     }
   },
   {
     "title": {
-      "en": "Tool insert: correct an outline by hand",
-      "de": "Werkzeugeinlage: Umrisse von Hand ändern",
-      "da": "Værktøjsindsats: ret et omrids i hånden"
+      "en": "Backup reminders count every backup",
+      "de": "Die Erinnerung zählt jede Sicherung",
+      "da": "Påmindelsen tæller hver sikkerhedskopi"
     },
     "body": {
-      "en": "Shadows and shiny tools can trip up the outlines found in a photo. Under A click in the picture, choose Changes an outline.\n\nDrag a point to move it, click on the line to add one, and click a point to take it out. Your corrections stay when you change the settings afterwards.",
-      "de": "Schatten und glänzendes Werkzeug können die Umrisse aus einem Foto verfälschen. Wähle unter Ein Klick ins Bild den Punkt Ändert einen Umriss.\n\nZiehe einen Punkt, um ihn zu verschieben, klicke auf die Linie, um einen zu setzen, und auf einen Punkt, um ihn zu entfernen. Deine Korrekturen bleiben, wenn du danach die Einstellungen änderst.",
-      "da": "Skygger og blankt værktøj kan narre omridsene fra et foto. Under Et klik i billedet vælger du Ændrer et omrids.\n\nTræk et punkt for at flytte det, klik på linjen for at tilføje et, og klik på et punkt for at fjerne det. Dine rettelser bliver, når du bagefter ændrer indstillingerne."
+      "en": "Until now only a complete \"Back up all\" counted, so layerling could remind you although you had just backed up.\n\nNow \"Back up\" for chosen designs or a folder counts too, and so does a design saved as a .lyl file. Opening a design without changing it no longer makes its backup look old. The reminder names the designs that are in no backup yet.",
+      "de": "Bisher zählte nur ein vollständiges „Alle sichern“. Darum konnte layerling dich erinnern, obwohl du gerade erst gesichert hattest.\n\nJetzt zählt auch „Sichern“ für ausgewählte Entwürfe oder einen Ordner, ebenso ein Entwurf, den du als .lyl-Datei speicherst. Einen Entwurf nur zu öffnen lässt seine Sicherung nicht mehr alt aussehen. Die Erinnerung nennt die Entwürfe, die noch in keiner Sicherung sind.",
+      "da": "Hidtil talte kun en komplet „Sikkerhedskopiér alle“, så layerling kunne minde dig om det, selv om du lige havde sikkerhedskopieret.\n\nNu tæller „Sikkerhedskopiér“ for valgte designs eller en mappe også, og det gør et design gemt som en .lyl-fil også. At åbne et design uden at ændre det får ikke længere dets sikkerhedskopi til at se gammel ud. Påmindelsen nævner de designs, der endnu ikke er i en sikkerhedskopi."
     },
     "guide": {
-      "section": "toolInsert"
-    }
-  },
-  {
-    "title": {
-      "en": "Egg: as smooth as you like",
-      "de": "Ei: so glatt, wie du willst",
-      "da": "Æg: så glat, som du vil"
-    },
-    "body": {
-      "en": "The egg now has the same two settings as a cylinder: Sides follow the size, and Sides.\n\nTurn the switch off and choose 32 to 512 sides, for a very smooth egg or one with visible facets. As long as it is on, your eggs look as before.",
-      "de": "Das Ei hat jetzt dieselben zwei Einstellungen wie ein Zylinder: „Seiten folgen der Größe“ und „Seiten“.\n\nSchalte das Erste aus und wähle 32 bis 512 Seiten, für ein ganz glattes Ei oder eines mit sichtbaren Flächen. Solange es an ist, sehen deine Eier aus wie bisher.",
-      "da": "Ægget har nu de samme to indstillinger som en cylinder: „Sider følger størrelsen“ og „Sider“.\n\nSlå den første fra, og vælg 32 til 512 sider, til et helt glat æg eller et med synlige flader. Så længe den er slået til, ser dine æg ud som før."
-    },
-    "guide": {
-      "section": "egg"
-    }
-  },
-  {
-    "title": {
-      "en": "Lids, texts, bricks and photos: many small repairs",
-      "de": "Deckel, Texte, Bausteine und Fotos: viele kleine Reparaturen",
-      "da": "Låg, tekster, klodser og fotos: mange små rettelser"
-    },
-    "body": {
-      "en": "– Changing the hinged lid of a box in several colours no longer loses the box.\n– A text of which Narrower leaves nothing no longer disturbs grouping, Hull and Blend.\n– Bricks at the free size take the exact size you type, and very large figures can be exported as STEP again.\n– The tool insert needs far less memory for large photos: about 150 MB instead of 2.2 GB at 50 megapixels.\n– Imported STEP assemblies keep more of their colours.\n– On a group, the Taper and Twist & Lean cards now say when a part inside has values of its own, for example a tapered box after a hole pattern.\n– A lid with a flush hinge can now have two magnets as well, in the two corners opposite the hinge.",
-      "de": "– Änderst du den Scharnierdeckel einer mehrfarbigen Kiste, geht die Kiste nicht mehr verloren.\n– Ein Text, von dem „Schmaler“ nichts übrig lässt, stört „Gruppieren“, „Hülle“ und „Verschmelzen“ nicht mehr.\n– Bausteine in freier Größe nehmen genau das getippte Maß an, und sehr große Figuren lassen sich wieder als STEP exportieren.\n– Die Werkzeugeinlage braucht für große Fotos viel weniger Speicher: etwa 150 MB statt 2,2 GB bei 50 Megapixeln.\n– Importierte STEP-Baugruppen behalten mehr von ihren Farben.\n– Bei einer Gruppe sagen die Karten „Verjüngung“ und „Verdrehung & Neigung“ jetzt, wenn ein Teil darin eigene Werte hat, zum Beispiel ein verjüngter Quader nach einem Lochmuster.\n– Ein Deckel mit bündigem Scharnier kann jetzt auch zwei Magnete bekommen, in den zwei Ecken gegenüber dem Scharnier.",
-      "da": "– Når du ændrer det hængslede låg på en kasse i flere farver, forsvinder kassen ikke længere.\n– En tekst, som „Smallere“ ikke levner noget af, forstyrrer ikke længere „Gruppér“, „Hylster“ og „Sammensmelt“.\n– Klodser i fri størrelse får præcis det mål, du skriver, og meget store figurer kan igen eksporteres som STEP.\n– Værktøjsindlægget bruger langt mindre hukommelse til store fotos: cirka 150 MB i stedet for 2,2 GB ved 50 megapixel.\n– Importerede STEP-samlinger beholder flere af deres farver.\n– På en gruppe siger kortene „Tilspidsning“ og „Snoning & hældning“ nu, når en del indeni har sine egne værdier, for eksempel en tilspidset kasse efter et hulmønster.\n– Et låg med forsænket hængsel kan nu også få to magneter, i de to hjørner over for hængslet."
-    }
-  },
-  {
-    "title": {
-      "en": "Merge a group into one body",
-      "de": "Eine Gruppe zu einem Körper vereinen",
-      "da": "Saml en gruppe til ét legeme"
-    },
-    "body": {
-      "en": "Right-click a finished group and choose “Merge into one body”.\n\nIt looks as before, colours included, but has no parts any more, so later cuts and groupings start from this one body. Undo brings the group back.",
-      "de": "Klick eine fertige Gruppe mit der rechten Maustaste an und wähle „Zu einem Körper vereinen“.\n\nSie sieht aus wie vorher, samt Farben, hat aber keine Teile mehr: Spätere Schnitte und Gruppierungen setzen an diesem einen Körper an. „Rückgängig“ holt die Gruppe zurück.",
-      "da": "Højreklik på en færdig gruppe og vælg „Saml til ét legeme“.\n\nDen ser ud som før, farver inklusive, men har ingen dele mere, så senere udskæringer og grupper tager udgangspunkt i dette ene legeme. „Fortryd“ henter gruppen tilbage."
-    },
-    "guide": {
-      "section": "grouping"
+      "section": "yourBackup"
     }
   }
 ]

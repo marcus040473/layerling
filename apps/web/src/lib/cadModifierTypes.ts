@@ -721,7 +721,8 @@ export type CadModifierExactReport = {
 export type CadModifierWorkerRequest =
   // faces: also send the body's faces (Delete face); faceMesh: with their tessellation, for picking.
   // exact: the mesh parts are to be made exact (Make exact): larger meshes and more time than the edge tool allows.
-  | { type: "prepare"; requestId: number; parts: CadModifierMeshPart[]; sharpAngle: number; suppressTreatmentDetailEdges?: boolean; faces?: boolean; faceMesh?: boolean; exact?: boolean }
+  // looseParts: the parts are joined where they lie, not moved flush first, for the edge numbers of a treatment stored on such a body.
+  | { type: "prepare"; requestId: number; parts: CadModifierMeshPart[]; sharpAngle: number; suppressTreatmentDetailEdges?: boolean; faces?: boolean; faceMesh?: boolean; exact?: boolean; looseParts?: boolean }
   | {
       type: "preview";
       requestId: number;
@@ -748,6 +749,8 @@ export type CadModifierWorkerRequest =
       shellFloor?: number;
       // Only for "shell" (Discussion #2753): the wall grown outward, the body itself the cavity.
       shellOutward?: boolean;
+      // Only with `shellOutward` (Discussion #3125): the room in mm between the body and the wall, on every closed side but the bottom.
+      shellClearance?: number;
       // With `shellOutward` on a name tag with a cable channel: the tag and the tag grown by the wall, each in parts to be
       // joined, made from its outlines (cableTagWallParts). The kernel's own offset is then not asked at all.
       shellTag?: { tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] };
@@ -807,7 +810,8 @@ export type CadModifierWorkerRequest =
 
 export type CadModifierWorkerResponse =
   // exactReport: what the mesh parts were rebuilt from (planes, cylinders, ... and facets), when any was.
-  | { type: "ready"; requestId: number; edges: CadModifierEdge[]; selectableEdgeIds: number[]; sourceType: string; faces?: CadModifierFaces; exactReport?: CadModifierExactReport }
+  // flushParts: a part was moved flush with another before they were joined (lib/cadFlushParts.ts), so the edges have other numbers than without.
+  | { type: "ready"; requestId: number; edges: CadModifierEdge[]; selectableEdgeIds: number[]; sourceType: string; faces?: CadModifierFaces; exactReport?: CadModifierExactReport; flushParts?: true }
   | {
       type: "preview";
       requestId: number;

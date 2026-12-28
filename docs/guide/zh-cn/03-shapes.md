@@ -278,6 +278,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:surfaceTexture.roof}}为模型建筑铺设屋面。在{{ui:inspector.surfaceRoofType}}中可选{{ui:surfaceTexture.roofShingles}}, {{ui:surfaceTexture.roofShakes}}, {{ui:surfaceTexture.roofSlate}}, {{ui:surfaceTexture.roofTiles}}, {{ui:surfaceTexture.roofSTile}}, {{ui:surfaceTexture.roofBeaver}} 或{{ui:surfaceTexture.roofMetal}}。瓦片从最低的边缘（檐口）开始，沿每个面的坡度逐排向上铺设，因此双坡屋顶两侧较厚的下边缘都在下方。{{ui:inspector.surfaceSpacingRoof}}是每片外露的部分；{{ui:inspector.surfaceRoofWidth}}为 0 时使用该屋面自身的宽度，{{ui:inspector.surfaceRoofGap}}是两片之间的缝。深度表示一片在下端凸出多少。金属屋顶则是凸起的咬合缝，间距为 {{ui:inspector.surfaceSpacingRoof}}；如果设置了 {{ui:inspector.surfaceRoofWidth}}，则以它为间距。接近水平的面保持光滑；围绕圆锥形塔顶会排布整数片。
 
+{{ui:archPart.scale}}把{{ui:surfaceTexture.bricks}}、{{ui:surfaceTexture.siding}}、{{ui:surfaceTexture.timber}}、{{ui:surfaceTexture.stones}}和{{ui:surfaceTexture.roof}}设为 H0 (1:87) 之类的模型比例，与同一比例的门窗相配：每个尺寸都取自实物，H0 中一块砖长 2.6 毫米。一块砖连缝按 225 × 75 毫米计算。之后仍可在下方修改每个尺寸；您的修改会一直保留，直到选择另一种比例、图案或屋面。缝宽和深度不会小于 0.2 毫米，否则打印后看不见。{{ui:archPart.scaleOwn}}可取 1:10 到 1:500 之间的任意比例。
+
 {{ui:surfaceTexture.cracks}} 图案让裂纹像金缮那样在表面蔓延，带有转折、分叉，宽度向末端逐渐变细。{{ui:inspector.surfaceCrackStart}} 决定裂纹从哪里开始：花瓶或杯子的上沿、底部、从盘子边缘向中心，或任意位置；在 {{ui:inspector.surfaceCrackStyle}} 下它们会变成闪电。选 {{ui:inspector.surfaceCrackGold}} 时，凹痕由一个单独的金色零件填满，可用第二种耗材打印；更改或移除纹理时它会一起变化。在 {{ui:inspector.more}} 下设置分叉、锯齿和崩边，换一个 {{ui:inspector.surfaceCrackSeed}} 就重新生成裂纹。
 
 {{ui:surfaceTexture.bark}} 在原木上包一层树皮：{{ui:surfaceTexture.barkOak}}、{{ui:surfaceTexture.barkPine}}、{{ui:surfaceTexture.barkSpruce}}、{{ui:surfaceTexture.barkBirch}} 或 {{ui:surfaceTexture.barkBeech}}，各有自己的大小和深度。{{ui:surfaceTexture.wood}} 把实体变成一块木头：在 {{ui:inspector.surfaceWoodType}} 下选橡木、白蜡木、山毛榉、松木或胡桃木，在 {{ui:inspector.surfaceWoodCut}} 下选去皮原木或木板，弦切带拱形花纹，径切则是直纹。{{ui:inspector.surfaceRingWidth}} 让木纹细或粗。选 {{ui:inspector.surfaceEndRings}} 时，原木两端显示年轮，并与侧面的木纹对得上：年轮像真木头一样贯穿整个实体。在 {{ui:inspector.more}} 下添加 {{ui:inspector.surfaceWoodKnots}}，年轮会绕着它们弯曲。
@@ -331,6 +333,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 花瓶设置上方的 {{ui:inspector.vaseDraw}} 会在工作区上方打开一个独立的大窗口：在里面按真实毫米亲手绘制花瓶。拖动标题栏可移动窗口，拖动角可放大；视图中的花瓶会跟随每一次更改。{{ui:vaseDraw.tabProfile}} 从侧面显示花瓶：拖动各点，最上面的点决定高度，最宽的点决定直径；{{ui:vaseDraw.handle}} 给点一个角度，{{ui:vaseDraw.corner}} 让它成为折角。{{ui:vaseDraw.tabSection}} 从上方显示截面，{{ui:prop.vaseDrawSymmetry}} 会镜像或重复你画的内容。{{ui:vaseDraw.tabTwist}} 把旋转画成一条沿高度的曲线。绘图软件的 SVG 文件可以成为截面或瓶身形状，样品花瓶的网格（STL、3MF、OBJ）可以成为瓶身形状。可以把花瓶照片放在绘图后面描摹，或用 {{ui:vaseDraw.takeOutline}} 提取它的轮廓。{{ui:vaseDraw.trace}} 用设置做同样的事：{{ui:vaseDraw.traceThreshold}} 决定实体要多明显地与背景区分，{{ui:vaseDraw.tracePoints}}（3 到 40）和 {{ui:vaseDraw.traceCorners}}；新的瓶身形状先以红色显示在照片上，按 {{ui:vaseDraw.traceApply}} 后成为花瓶的形状。花瓶放在杂乱背景前（书架、房间）时，搜索找不到它；这时用 **{{ui:vaseDraw.traceLasso}}** 抓住它：围绕花瓶大致点击，两次点击之间线条会自动沿边缘走，点击第一个点、双击或按 [[Enter]] 闭合。瓶身形状随后来自套索；{{ui:vaseDraw.traceLassoOff}} 让搜索重新查找。鼠标拖动一次就是一步撤销；拖动时，视图会粗略显示花瓶。瓶身形状画在轴线左侧，与要旋转的草图一样；右侧是它的镜像。画完后，点击底部的**{{ui:inspector.vaseDrawDone}}**关闭窗口：画的内容已经在花瓶上了。
 
 ![绘制花瓶的窗口：毫米方格上带有点的轮廓，旁边是所选点的输入框。](shot:vase-drawing)
+
+线条的编辑方式与草图相同。按住 [[Alt]]（Mac 上为 [[Option]]）拖动线条的任意位置即可将其弯曲，各点保持不动。按住 [[Alt]] 单击点，可在{{ui:vaseDraw.corner}}和{{ui:vaseDraw.round}}之间切换；按住 [[Alt]] 抓取手柄会将其拆分，只移动那一侧。双击线条可添加一个点。打开{{ui:sketch.refine}}后，单击线条添加点，单击点将其移除，可以连续操作，直到按下 [[Esc]]。
 
 {{ui:inspector.vaseForm}}卡片顶部的{{ui:vase.purpose}}说明这个形体的用途：{{ui:shape.vase}}或{{ui:vase.purposePot}}（形状库里也有花盆自己的图块）。花盆有自己的造型（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、真正的盆壁、排水孔和托盘，还有一张{{ui:vase.purposePot}}卡片，放着与它相关的一切。用{{ui:prop.vaseDrainHoles}}可以打开或关闭这些孔；它下面的各行设定孔的数量和宽度。{{ui:prop.vaseDrainCenter}}在中间开一个单独设定大小的孔；{{ui:prop.vaseDrainAround}}排在可调的{{ui:prop.vaseDrainRing}}上（为 0 时按底部大小选择），从{{ui:prop.vaseDrainStartAngle}}开始。放不下的孔会被省去，检查会说明原因。原因也会直接显示在孔的设置项下方。{{ui:prop.vaseSaucer}}提供花盆所站的托盘，可选{{ui:vase.saucerFormPlate}}或{{ui:vase.saucerFormHug}}，水平的，或带{{ui:prop.vaseSaucerRise}}，环抱半个花盆；{{ui:vase.saucerDocked}}是齐平装在花盆下方、向下延续其轮廓的碗，用销钉或磁铁固定。{{ui:prop.vaseInnerPot}}添加一个底部有孔、浇水时可取出的内盆；即使花盆有鳍片或拱形，它也与内壁保持距离。{{ui:prop.vaseWallMount}}给花盆一个带导轨的平背，并生成一个拧在墙上的支架；花盆从上方插入，挡住螺丝。{{ui:vase.partsAssemble}}把托盘、内盆、盖子或支架组装在花盆周围，查看是否合适，并互相检查：卡片会列出每一对相互穿插的零件，或显示{{ui:vase.assemblyFits}}{{ui:inspector.vasePartsMake}}会把它们重新摆开以便打印。
 
@@ -559,11 +563,15 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:profileBar.omega}}：{{ui:prop.profileBarSize}}提供 35 mm 的 DIN 导轨，高 7.5 或 15 mm。它以两侧翼缘着地，{{ui:prop.profileBarHat}}是凸起部分的外侧尺寸。{{ui:prop.profileBarFlange}}请保持接近原尺寸，卡扣才能装上；如果导轨需要承重，请加大{{ui:prop.profileBarWeb}}：塑料比钢更容易弯曲。
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}提供 20、30 和 40 mm，每一面都有一条槽。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}和{{ui:prop.profileBarBore}}都可以修改。各厂家的槽并不相同，请先量好你的螺母。20 × 40 mm 的每个长边有两条槽，每个短边有一条槽。
 - {{ui:profileBar.insert}}：从端头滑入{{ui:profileBar.slotted}}的槽中，并与外表面齐平地封住它。{{ui:prop.profileBarSize}}指明它适合哪种型材，{{ui:prop.snapFitClearance}}是每侧的间隙。它以宽的一面平放，因此无需支撑即可打印。用于其他槽时，请修改宽度、高度和两个厚度。
+- {{ui:profileBar.slotted}}设置中的{{ui:prop.profileBarFill}}会在旁边放置一根实心条，把槽一直填到底。它跟随型材的尺寸和长度，{{ui:prop.profileBarFillPlay}}是每侧的间隙。它从端部滑入，无需支撑即可打印。删除型材后填条仍然保留，因此可以单独打印；其他槽复制即可。
+- {{ui:prop.profileBarSnap}}是从外侧卡入槽中的盖条：两条腿在两侧勾住槽唇背面。{{ui:prop.profileBarSnapGrip}}是它们伸到每侧槽唇背后的距离。从一端按到另一端；取出时，把小螺丝刀推入盖条与槽唇之间并撬起。它盖面朝下平放打印，无需支撑，可切成任意长度。
 - 要让条在另一个零件中滑动，请复制它，把副本变成孔，再与那个零件分组。{{ui:prop.profileBarClearance}}让孔的截面在每一侧变大；长度不变，所以请让孔在零件两端稍微伸出一点。
 
 每种型材都是精确实体：可以给它的边倒圆和倒角，STEP 导出也会照样写出。
 
 ![并排的九种型材：I、T、U、C、Z、L、DIN 导轨、带槽型材和槽盖条。](shot:profile-bar)
+
+![带槽型材及其旁边的两种填条：实心填条和卡入的盖条。](shot:profile-bar-fillers)
 
 ## 波纹板
 

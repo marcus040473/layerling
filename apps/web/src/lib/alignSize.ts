@@ -8,7 +8,7 @@ import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { bodyLocked } from "@/lib/shapeLock";
-import { selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
+import { selectionHoldsFollowingPart } from "@/lib/followingParts";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isOvalFootprint, shapeDepth, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
@@ -149,6 +149,29 @@ function unionBounds(a: Cuboid, b: Cuboid): Cuboid {
   };
 }
 
+/** How far the mesh of a body may lie off its frame by the rounding of its corners, in mm. */
+const MESH_ROUNDING = 1e-5;
+
+/**
+ * The box of a body by its frame, where the box of its mesh is that frame but for rounding. The corners of the mesh have
+ * some seven digits, and the frame is what places the exact body: aligned by the mesh, a plate stood 0.000002 mm off the
+ * hollowed frame on it, and the group of both kept a seam round its walls (Issue #3147). An import without an exact body
+ * and a group are what their mesh is.
+ */
+function byExactFrame(shape: WorkplaneShape, box: Cuboid): Cuboid {
+  if (shape.importedMesh && !(shape.cadBrep && shape.cadBrepFrame)) return box;
+  if (shape.groupedShapes?.length || shape.rotationX || shape.rotationZ) return box;
+  const quarters = (shape.rotation ?? 0) / 90;
+  if (!Number.isInteger(quarters)) return box;
+  const across = quarters % 2 !== 0;
+  const halfX = (across ? shapeDepth(shape) : shapeWidth(shape)) / 2;
+  const halfZ = (across ? shapeWidth(shape) : shapeDepth(shape)) / 2;
+  const bottom = shape.elevation ?? 0;
+  const frame: Cuboid = { minX: shape.x - halfX, maxX: shape.x + halfX, minY: bottom, maxY: bottom + shape.height, minZ: shape.z - halfZ, maxZ: shape.z + halfZ };
+  const sides = Object.keys(frame) as Array<keyof Cuboid>;
+  return sides.every((side) => Math.abs(frame[side] - box[side]) <= MESH_ROUNDING) ? frame : box;
+}
+
 /** The box of a part as the alignment measures it, along a workplane's axes or the world's, measured once per part. */
 export function alignBounds(shape: WorkplaneShape, axes: AlignAxes | null = null): Cuboid {
   let byAxes = measuredBounds.get(shape);
@@ -159,7 +182,7 @@ export function alignBounds(shape: WorkplaneShape, axes: AlignAxes | null = null
   const key = `${axesKey(axes)} ${manifoldRevision()}${measuresStandIns() ? " view" : ""}`;
   const known = byAxes.get(key);
   if (known) return { ...known };
-  const measure = (part: WorkplaneShape) => (axes ? frameAabb(part, axes) : meshAabb(part));
+  const measure = (part: WorkplaneShape) => (axes ? frameAabb(part, axes) : byExactFrame(part, meshAabb(part)));
   const hiddenOfCut = hiddenPartsOfCutGroup(shape);
   const bounds = madeToKeep(() => {
     const own = measure(withHiddenGroupPartsShown(shape));
@@ -334,7 +357,7 @@ export function sizedShapesForSelection(
 
   const nextShapes = shapes.map((shape) => {
     // A U channel's lid takes its size from the channel: stretched here it would only be moved (#2977).
-    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingLid(byId, [shape.id], true)) return shape;
+    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingPart(byId, [shape.id], true)) return shape;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return shape;
     const wanted = wantedRange(bounds, reference, axis, target);
@@ -366,7 +389,7 @@ export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string
     return !bounds || shape.id === anchorId || matches(bounds, reference, axis, target);
   });
   const wouldChange = selection.some((shape) => {
-    if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingLid(byId, [shape.id], true)) return false;
+    if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingPart(byId, [shape.id], true)) return false;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return false;
     const wanted = wantedRange(bounds, reference, axis, target);

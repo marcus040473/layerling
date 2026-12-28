@@ -90,6 +90,14 @@ export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle" | "uChan
 export type BentTubeLid = { of?: string; play: number };
 
 /**
+ * A profile bar that fills a slot of a slotted one down to its floor (lib/profileBarFill): `of` is that bar's id while it
+ * follows it, `play` the gap on every side in mm, `bar` the section whose slot it fills, so it stands without the bar too.
+ * With `snap` it is a strip that snaps in behind the slot's lips and comes out again, and `snap` how far it reaches behind
+ * each of them in mm.
+ */
+export type ProfileBarFill = { of?: string; play: number; snap?: number; bar: { width: number; height: number; double?: boolean; web: number; flange: number; slot: number } };
+
+/**
  * One link of a bent tube: a straight run of `length`, then a circular bend of
  * `bendAngle` degrees around a centre line radius of `bendRadius`. `roll`
  * turns the plane of this bend about the running direction, in degrees,
@@ -1667,6 +1675,11 @@ export type EdgeTreatmentFeature = {
    * has its edges found again by where they lie on the mesh body (lib/cadProfileExtrusion.ts, EXACT_SINCE_MESH_NUMBERED).
    */
   exactNumbered?: true;
+  /**
+   * The edges were numbered on a group whose parts were moved flush, by a rounding, before they were joined (lib/cadFlushParts.ts,
+   * Issue #3147). The body then has fewer edges, so an entry without this is prepared with the parts where they lie.
+   */
+  flushParts?: true;
   chamferAngle?: number;
   /** Only for a fillet of one edge (#687): the radius at the edge's end, `amount` the one at its start. */
   endAmount?: number;
@@ -1699,6 +1712,8 @@ export type EdgeTreatmentFeature = {
   shellFloor?: number;
   /** Only for "shell" (Discussion #2753): the wall grown outward round the body, which becomes the cavity; missing means inward. Not with a floor of its own, stacking, a Gridfinity floor, dividers or ledges. */
   shellOutward?: boolean;
+  /** Only with `shellOutward` (Discussion #3125): the room in mm between the body and the wall on every closed side but the bottom; missing means none, the cavity exactly as large as the body. */
+  shellClearance?: number;
   /** Only for "offset": the faces moved inward, the body shrunk; missing means grown. */
   offsetShrink?: boolean;
   /** Only for "offset" (#1057): only the sides moved, flat tops and bottoms kept at their heights; missing means every face. */
@@ -3021,6 +3036,8 @@ export type WorkplaneShape = {
   bentTubeWall?: number;
   bentTubeQuality?: number;
   bentTubeSegments?: BentTubeSegment[];
+  /** Profile bar, insert: it fills a whole slot of a slotted bar instead of closing its mouth only (Discussion #3039). */
+  profileBarFill?: ProfileBarFill;
   /** Bent tube, U channel profile: the snap-on lid of a channel, which it follows (Discussion #2929). */
   bentTubeLid?: BentTubeLid;
   text?: string;

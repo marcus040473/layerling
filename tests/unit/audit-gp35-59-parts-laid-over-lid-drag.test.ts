@@ -151,7 +151,8 @@ function createStage() {
       dropVases: () => undefined,
       finishVases: () => false,
       useVasesSettledFirst: () => () => undefined,
-      withUChannelLidsFollowing: (_start: WorkplaneShape[], now: WorkplaneShape[]) => now,
+      withPartsFollowing: (_start: WorkplaneShape[], now: WorkplaneShape[]) => now,
+      isFollower: () => false,
       projectSceneFingerprint: (shapes: WorkplaneShape[]) => projectShapesFingerprint(shapes),
       projectShapesFingerprint,
       editorHistoryEntry,
@@ -171,6 +172,7 @@ function createStage() {
       partsRemadeNote: (msg: string) => msg,
       hollowedAsMesh: () => false,
       outwardHollowNote: () => "",
+      shellKeepsOriginal: () => false,
     }),
     "{ updateProjectInteractionActive, keepHollowing }",
   );

@@ -278,6 +278,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:surfaceTexture.roof}}は模型の建物の屋根をふきます。{{ui:inspector.surfaceRoofType}}で{{ui:surfaceTexture.roofShingles}}、{{ui:surfaceTexture.roofShakes}}、{{ui:surfaceTexture.roofSlate}}、{{ui:surfaceTexture.roofTiles}}、{{ui:surfaceTexture.roofSTile}}、{{ui:surfaceTexture.roofBeaver}}、{{ui:surfaceTexture.roofMetal}}から選べます。どの面でもいちばん低い軒先の辺から坂を上がるように段々に並べられるので、切妻屋根の両側ともあつい下側のはしが下に並びます。{{ui:inspector.surfaceSpacingRoof}}は 1 枚が表に出る長さ、{{ui:inspector.surfaceRoofWidth}}を 0 にするとその屋根材本来の幅になり、{{ui:inspector.surfaceRoofGap}}はとなりの材とのすき間です。深さは下のはしがどれくらい出っ張るかを決めます。金属屋根ではかわりに、{{ui:inspector.surfaceSpacingRoof}}の間かく（{{ui:inspector.surfaceRoofWidth}}を設定したときはその間かく）で出っ張ったつなぎ目（立平）が付きます。ほとんど水平な面はなめらかなまま残り、塔の円錐の屋根では 1 周に整数枚がぴったり並びます。
 
+{{ui:archPart.scale}}は、{{ui:surfaceTexture.bricks}}、{{ui:surfaceTexture.siding}}、{{ui:surfaceTexture.timber}}、{{ui:surfaceTexture.stones}}、{{ui:surfaceTexture.roof}}を H0（1:87）などの模型の縮尺に合わせます。同じ縮尺の窓やドアに合うように、どの寸法も実物から決まり、レンガは H0 で長さ 2.6 mm になります。レンガは目地を含めて 225 × 75 mm として数えます。どの寸法もあとから下で変更でき、別の縮尺、模様、屋根材を選ぶまで変更はそのまま残ります。目地と深さは、プリントで見えなくなるため 0.2 mm より小さくなりません。{{ui:archPart.scaleOwn}}では 1:10 から 1:500 までの縮尺を使えます。
+
 {{ui:surfaceTexture.cracks}}の模様は、金継ぎのように折れ曲がりや枝分かれをしながら先へ向かって細くなるひびを表面に走らせます。{{ui:inspector.surfaceCrackStart}}でひびがどこから始まるか（花びんやコップの上のふち、底、お皿のふちから真ん中、またはランダムな場所）を決め、{{ui:inspector.surfaceCrackStyle}}ではいなずまのような形にもできます。{{ui:inspector.surfaceCrackGold}}をオンにすると、2 色目のフィラメント用に金色の別パーツがみぞをうめ、テクスチャを変えたり外したりしてもいっしょについてきます。{{ui:inspector.more}}では枝分かれ、ジグザグ、ふちのかけ具合を設定でき、{{ui:inspector.surfaceCrackSeed}}を変えるとひびの入り方が新しくなります。
 
 {{ui:surfaceTexture.bark}}は丸太に木の皮の模様を付けます。{{ui:surfaceTexture.barkOak}}、{{ui:surfaceTexture.barkPine}}、{{ui:surfaceTexture.barkSpruce}}、{{ui:surfaceTexture.barkBirch}}、{{ui:surfaceTexture.barkBeech}}があり、それぞれに合った大きさと深さになります。{{ui:surfaceTexture.wood}}はボディを木のかたまりにします。{{ui:inspector.surfaceWoodType}}で木の種類（オーク、アッシュ、ブナ、マツ、ウォールナット）を選び、{{ui:inspector.surfaceWoodCut}}で皮をむいた丸太にするか、アーチ状の模様が出る板目の板か、まっすぐな線の柾目の板かを選びます。{{ui:inspector.surfaceRingWidth}}で木目を細かくしたりあらくしたりできます。{{ui:inspector.surfaceEndRings}}をオンにすると丸太の両はしに年輪が現れ、側面の木目ともぴったりつながります。本物の木のように年輪がボディの中まで通っています。{{ui:inspector.more}}で{{ui:inspector.surfaceWoodKnots}}を加えると、年輪がそのまわりをよけて曲がります。
@@ -331,6 +333,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 花びんの設定の上のほうにある{{ui:inspector.vaseDraw}}を押すと、作業エリアの上に専用の大きなウィンドウが開き、本当のミリメートルで自分で花びんを描けます。タイトルバーで動かし、角を引っ張って大きくでき、変更するたびに画面の花びんもすぐ変わります。{{ui:vaseDraw.tabProfile}}は横から見た形です。点をドラッグすると、いちばん上の点が高さ、いちばん広い点が直径になり、{{ui:vaseDraw.handle}}で点に傾きを、{{ui:vaseDraw.corner}}で折れ角を付けられます。{{ui:vaseDraw.tabSection}}は上から見た断面で、{{ui:prop.vaseDrawSymmetry}}を使うと描いた線を左右対称にしたりくり返したりできます。{{ui:vaseDraw.tabTwist}}では高さに沿ったねじれを曲線で描けます。お絵かきソフトで作った SVG ファイルは断面や全体の形にでき、見本になる花びんのメッシュ（STL・3MF・OBJ）は全体の形として読みこめます。花びんの写真を後ろに置いてなぞることもでき、{{ui:vaseDraw.takeOutline}}で輪郭を取り出せます。{{ui:vaseDraw.trace}}でも同じように設定しながら取り出せます。背景とのくっきり具合を決める{{ui:vaseDraw.traceThreshold}}、{{ui:vaseDraw.tracePoints}}（3〜40）、{{ui:vaseDraw.traceCorners}}があり、まず写真の上に赤い線で新しい形が表示され、{{ui:vaseDraw.traceApply}}を押すと花びんに反映されます。棚や部屋など背景がごちゃごちゃしていて自動で見つからないときは、**{{ui:vaseDraw.traceLasso}}**でつかまえられます。花びんのまわりに沿ってだいたいクリックしていくと、点と点のあいだの線が自動でふちをたどり、最初の点をクリックするかダブルクリック、または [[Enter]] で閉じます。するとそのなげなわから形が作られます（{{ui:vaseDraw.traceLassoOff}}でもういちど自動検索にもどせます）。マウスを 1 回ドラッグするごとに「元に戻す」の 1 回分になり、ドラッグしているあいだは画面にざっくりした形で表示されます。本体の形は、回転させるスケッチと同じように軸の左側に描きます。右側はその鏡像です。描き終えたら、下の**{{ui:inspector.vaseDrawDone}}**でウィンドウを閉じます。描いた内容はすでに花びんに反映されています。
 
 ![花びんを描くウィンドウ。方眼の上に点のある輪郭、その横に選んだ点の入力欄があります。](shot:vase-drawing)
+
+線はスケッチと同じように編集できます。[[Alt]]（Mac では [[Option]]）を押しながら線の好きなところをドラッグすると曲がり、点はその場に残ります。[[Alt]] を押しながら点をクリックすると {{ui:vaseDraw.corner}} と {{ui:vaseDraw.round}} が切り替わり、[[Alt]] を押しながらハンドルをつかむとハンドルが分かれて、その側だけが動きます。線をダブルクリックすると点が増えます。{{ui:sketch.refine}} をオンにすると、[[Esc]] を押すまで、線を1回クリックするたびに点を追加し、点をクリックするたびにその点を削除できます。
 
 {{ui:inspector.vaseForm}}カードのいちばん上にある{{ui:vase.purpose}}で、このボディを{{ui:shape.vase}}にするか{{ui:vase.purposePot}}にするか選べます（ライブラリにも植木鉢専用のタイルがあります）。植木鉢にすると、植木鉢向けの形（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、本物の壁、水ぬき穴、受け皿と、それに合わせた{{ui:vase.purposePot}}カードが出ます。{{ui:prop.vaseDrainHoles}}で水ぬき穴のオン・オフを切り替え、その下の行で穴の数と広さを決めます。{{ui:prop.vaseDrainCenter}}で、中央に別の大きさの穴をあけます。{{ui:prop.vaseDrainAround}}は調整できる{{ui:prop.vaseDrainRing}}（0なら底の大きさで決まります）の上に、{{ui:prop.vaseDrainStartAngle}}から並びます。入らない穴は省かれ、チェックがその理由を伝えます。理由は穴の項目のすぐ下にも表示されます。{{ui:prop.vaseSaucer}}では鉢をのせる皿を選べ、水平な{{ui:vase.saucerFormPlate}}や{{ui:vase.saucerFormHug}}（鉢を半分包む{{ui:prop.vaseSaucerRise}}を付けられます）、または鉢の下にすき間なく付いて下の輪郭をそのまま続けるおわん{{ui:vase.saucerDocked}}（ピンまたは磁石で止めます）が作れます。{{ui:prop.vaseInnerPot}}をオンにすると、水やりのときに持ち上げられる底に穴のあいたインナーポットが付き、鉢にひれやアーチがあっても内側の壁とのすき間を保ちます。{{ui:prop.vaseWallMount}}では鉢の背中を平らにしてレールを付け、壁にねじ止めするホルダーをいっしょに作ります（鉢を上から差しこむとねじがかくれます）。{{ui:vase.partsAssemble}}を押すと、受け皿やインナーポット、ふた、ホルダーを鉢のまわりに組み立てて合い具合を見られ、パーツどうしがぶつかっていないかも確かめられます。ぶつかる組み合わせがあればすべて名前が表示され、なければ{{ui:vase.assemblyFits}}と出ます。{{ui:inspector.vasePartsMake}}を押すともういちど印刷用にならびます。
 
@@ -559,11 +563,15 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:profileBar.omega}}：{{ui:prop.profileBarSize}}で35 mmのDINレールを高さ7.5 mmまたは15 mmから選べます。2つのフランジを下にして置かれ、{{ui:prop.profileBarHat}}は盛り上がった部分の外側の幅です。クリップがはまるように{{ui:prop.profileBarFlange}}は元の寸法に近いままにし、荷重がかかる場合は{{ui:prop.profileBarWeb}}を大きくしてください。樹脂は鋼より曲がりやすいためです。
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}で20、30、40 mmを選べ、各面に溝が付きます。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}、{{ui:prop.profileBarBore}}は変更できます。溝の寸法はメーカーごとに違うので、先に使うナットを測ってください。20 × 40 mmでは、長い面に溝が2本ずつ、短い面に1本ずつ付きます。
 - {{ui:profileBar.insert}}：{{ui:profileBar.slotted}}の溝に端から差し込み、外面とそろえて溝をふさぎます。{{ui:prop.profileBarSize}}で合わせる形材を選び、{{ui:prop.snapFitClearance}}が各側のすき間です。広い面を下にして置かれるので、サポートなしで印刷できます。ほかの溝には、幅、高さ、2つの厚さを変えて合わせてください。
+- {{ui:profileBar.slotted}}の設定にある{{ui:prop.profileBarFill}}は、溝を底まで埋める中実の棒を横に置きます。フレームの大きさと長さに従い、{{ui:prop.profileBarFillPlay}}は各側のすき間です。端から差し込み、サポートなしで印刷できます。フレームを削除しても溝埋めは残るので、単独で印刷できます。ほかの溝にはコピーして使います。
+- {{ui:prop.profileBarSnap}}は、外側から溝にはまるカバーです。2本の脚が両側で縁の裏に掛かります。{{ui:prop.profileBarSnapGrip}}は、脚が各縁の裏にどれだけ掛かるかです。端から端へ順に押し込みます。外すときは、カバーと縁の間に小さなドライバーを差し込んで持ち上げます。カバー面を下にしてサポートなしで印刷でき、好きな長さに切れます。
 - バーを別のパーツの中で滑らせるには、バーをコピーし、コピーを穴に変えて、そのパーツとグループ化します。{{ui:prop.profileBarClearance}}は穴の断面を各側に広げます。長さは変わらないので、穴の両端をパーツから少しはみ出させてください。
 
 どの断面も正確なボディです。エッジを丸めたり面取りしたりでき、STEP書き出しでもそのまま書き出されます。
 
 ![9種類の断面を並べたところ：I、T、U、C、Z、L、DINレール、溝付きフレームと溝カバー。](shot:profile-bar)
+
+![溝付きフレームと、その横に置いた2種類の溝埋め。中実のものと、はめ込むカバーです。](shot:profile-bar-fillers)
 
 ## 波板
 

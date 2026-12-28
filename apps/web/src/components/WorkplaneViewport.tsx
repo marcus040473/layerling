@@ -13,14 +13,15 @@ import { showAxisLockLine } from "@/components/workplane/axisLockLine";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { isRepeatedClick } from "@/lib/repeatedClick";
-import { selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
+import type { ProfileBarFillControls } from "@/components/workplane/ShapeInspector";
+import { selectionHoldsFollowingPart } from "@/lib/followingParts";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { applyOnPressOutside, blurActiveTextField, keepFocusFromPress, releaseControlForView } from "@/lib/blurActiveTextField";
 import { useNewNoteInView } from "@/lib/useNewNoteInView";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
-import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Cylinder, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type DragEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction, type WheelEvent as ReactWheelEvent } from "react";
@@ -52,7 +53,7 @@ import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
 import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
-import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { CompactMeasureField, SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { textLetterSize, textLetterSizePatch, type NameTagStack } from "@/lib/nameTag";
 import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
@@ -87,6 +88,7 @@ import { readCornerRulers, writeCornerRulers } from "@/lib/cornerRulerStore";
 import { DESIGN_SIDES_EVENT } from "@/lib/serverDesignParts";
 import { highestTapeIdNumber, readTape, readTapeElements, readTapeWholeEdges, savedTape, writeTape, writeTapeElements, writeTapeWholeEdges } from "@/lib/tapeStore";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
+import { BAR_DIAMETER, BAR_MAX, readBarDiameter, straightEnds, writeBarDiameter, type ScenePoint } from "@/lib/barBetweenPoints";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
@@ -438,6 +440,8 @@ type WorkplaneViewportProps = {
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   uChannelHasLid?: boolean;
   onUChannelLid?: (on: boolean) => void;
+  profileBarFill?: ProfileBarFillControls;
+  profileBarSnap?: ProfileBarFillControls;
   /** The selected name tag as its card shows it (#215). */
   textLayerStack?: NameTagStack | null;
   /** The icon tag card's wiring for the selected sketch body or icon tag. */
@@ -556,6 +560,8 @@ type WorkplaneViewportProps = {
   onNoteAdd?: (note: { x: number; y: number; z: number; anchor?: WorkplaneNoteAnchor }) => string | null;
   /** Puts reference points in the scene; answers with the ids it made (none if they are there already). */
   onAddReferencePoints?: (positions: ReferencePosition[]) => string[];
+  /** Makes a cylinder between two points (scene millimetres, y up) that runs on by `past` at both ends, or says why not. */
+  onBarBetweenPoints?: (from: ScenePoint, to: ScenePoint, diameter: number, past: number) => "made" | "there" | "noLine" | "refused";
   /** Deletes every reference point at once. */
   onRemoveAllReferencePoints?: () => void;
   /** Deletes every guide line at once. */
@@ -2690,6 +2696,8 @@ export function WorkplaneViewport({
   onPortPresetWithScrewHoles,
   uChannelHasLid,
   onUChannelLid,
+  profileBarFill,
+  profileBarSnap,
   textLayerStack,
   iconTag,
   qrCode,
@@ -2745,6 +2753,7 @@ export function WorkplaneViewport({
   onCadFacePick,
   onNoteAdd,
   onAddReferencePoints,
+  onBarBetweenPoints,
   onRemoveAllReferencePoints,
   onRemoveAllGuideLines,
   onNoteUpdate,
@@ -2858,7 +2867,7 @@ export function WorkplaneViewport({
   // Lock shape (#1277): the selection moves and turns, but its size handles stay away. So do those of a U channel's lid,
   // which goes back to its channel's size (Discussion #2929).
   const selectionSizeLocked = useMemo(
-    () => selectionHoldsFollowingLid(shapesById, selectedIds) || selectedIds.some((id) => {
+    () => selectionHoldsFollowingPart(shapesById, selectedIds) || selectedIds.some((id) => {
       const shape = shapesById.get(id);
       return holdsShapeLock(shape) || hasFixedSize(shape);
     }),
@@ -2888,6 +2897,11 @@ export function WorkplaneViewport({
   const [tapeQuickDelete, setTapeQuickDelete] = useState(false);
   const lastTapePointerRef = useRef<{ clientX: number; clientY: number } | null>(null);
   const [tapeMoveMode, setTapeMoveMode] = useState(false);
+  // A click on a measurement makes a bar along it (Discussion #3131). The refs hold what a field has just handed over.
+  const [tapeBarMode, setTapeBarMode] = useState(false);
+  const [tapeBarDiameter, setTapeBarDiameter] = useState(BAR_DIAMETER);
+  const [tapeBarPast, setTapeBarPast] = useState(0);
+  const tapeBarRef = useRef({ diameter: BAR_DIAMETER, past: 0 });
   const [tapeToolsOpen, setTapeToolsOpen] = useState(false);
   const [tapeClearPending, setTapeClearPending] = useState(false);
   const [cameraControlsCollapsed, setCameraControlsCollapsed] = useState(false);
@@ -3371,7 +3385,7 @@ export function WorkplaneViewport({
   const touchMultiSelectAvailable = touchMultiSelectVisible
     && !workplaneMode && !splitActive && !pickOnly
     && !alignMode && !mirrorMode
-    && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !cornerRulerMode && !protractorOpen
+    && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !tapeBarMode && !cornerRulerMode && !protractorOpen
     && !modifierActive && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick;
   useEffect(() => {
     onTouchMultiSelectChange?.(touchMultiSelectActive);
@@ -3399,12 +3413,15 @@ export function WorkplaneViewport({
   }, []);
   const tapeDeleteModeRef = useRef(false);
   const tapeMoveModeRef = useRef(false);
+  const tapeBarModeRef = useRef(false);
   // Only refs and state setters, so it is the same on every render.
   const leaveTapeSubModes = () => {
     tapeDeleteModeRef.current = false;
     setTapeDeleteMode(false);
     tapeMoveModeRef.current = false;
     setTapeMoveMode(false);
+    tapeBarModeRef.current = false;
+    setTapeBarMode(false);
   };
   const tapePointDragRef = useRef<TapePointDragState | null>(null);
   const tapeModelRef = useRef(tapeModel);
@@ -3863,7 +3880,7 @@ export function WorkplaneViewport({
   }, []);
   const inspectorShown = Boolean(
     (selectedShape || (selectedIds.length > 1 && onSelectionHole && onSelectionColor && onSelectionLock))
-    && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode,
+    && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !tapeBarMode,
   );
   const inspectorShownRef = useRef(inspectorShown);
   inspectorShownRef.current = inspectorShown;
@@ -3948,7 +3965,7 @@ export function WorkplaneViewport({
       const rendered = renderSelectionIds(ids);
       if (rendered.length === 0) return null;
       if (alignModeRef.current || mirrorModeRef.current) return null;
-      if (tapeModeRef.current || tapeDeleteModeRef.current || tapeMoveModeRef.current) return null;
+      if (tapeModeRef.current || tapeDeleteModeRef.current || tapeMoveModeRef.current || tapeBarModeRef.current) return null;
       if (transformRef.current || dragRef.current) return null;
       const wanted = new Set(rendered);
       const selected = shapesList.filter((shape) => wanted.has(shape.id) && !shape.hidden);
@@ -4581,6 +4598,7 @@ export function WorkplaneViewport({
     tapeModeRef.current = tapeMode;
     tapeDeleteModeRef.current = tapeDeleteMode;
     tapeMoveModeRef.current = tapeMoveMode;
+    tapeBarModeRef.current = tapeBarMode;
     const nextSelectedIdsKey = selectedIds.join("|");
     if (nextSelectedIdsKey !== selectedIdsKeyRef.current) {
       selectedIdsKeyRef.current = nextSelectedIdsKey;
@@ -4731,6 +4749,11 @@ export function WorkplaneViewport({
     tapeMoveModeRef.current = tapeMoveMode;
     if (threeRef.current) threeRef.current.needsRender = true;
   }, [tapeMoveMode]);
+
+  useEffect(() => {
+    tapeBarModeRef.current = tapeBarMode;
+    if (threeRef.current) threeRef.current.needsRender = true;
+  }, [tapeBarMode]);
 
   useEffect(() => {
     tapeModelRef.current = tapeModel;
@@ -5832,7 +5855,7 @@ export function WorkplaneViewport({
     || tapeModeRef.current || protractorOpenRef.current || cornerRulerModeRef.current || noteModeRef.current || imageCalibrationIdRef.current
     // Deleting or moving tape points, measuring in the section, picking mould openings, placing a workplane or the
     // face for a sketch, and carrying a new shape: their clicks are theirs too (round 35).
-    || tapeDeleteModeRef.current || tapeMoveModeRef.current || sectionMeasureModeRef.current || moldPreviewRef.current?.openingPick
+    || tapeDeleteModeRef.current || tapeMoveModeRef.current || tapeBarModeRef.current || sectionMeasureModeRef.current || moldPreviewRef.current?.openingPick
     || workplaneModeRef.current || faceSketchPickRef.current || cruiseAssetRef.current || carryIdsRef.current?.length,
   );
   const emptyPressRef = useViewportDoubleClick({ threeRef, hostRef, shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, toolBlocksDoubleClick, drawnWorkplane, onEditSketch, onOpenGroup, onViewCentredAt });
@@ -5976,13 +5999,14 @@ export function WorkplaneViewport({
       && !tapeMode
       && !tapeDeleteMode
       && !tapeMoveMode
+      && !tapeBarMode
       && !modifierActive
       && activeTransformKind !== "rotate";
     if (state.transformGuideLayer.visible !== visible) {
       state.transformGuideLayer.visible = visible;
       state.needsRender = true;
     }
-  }, [activeTransformKind, alignMode, mirrorMode, modifierActive, splitActive, tapeDeleteMode, tapeMode, tapeMoveMode, workplaneMode]);
+  }, [activeTransformKind, alignMode, mirrorMode, modifierActive, splitActive, tapeBarMode, tapeDeleteMode, tapeMode, tapeMoveMode, workplaneMode]);
 
   useEffect(() => {
     window.layerlingPerf = {
@@ -8489,7 +8513,7 @@ export function WorkplaneViewport({
   );
   const commitLetterSize = useCallback((id: string, typed: string) => {
     const shape = shapesRef.current.find((entry) => entry.id === id);
-    if (!shape || shape.kind !== "text" || !textFontsLoaded() || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape) || selectionHoldsFollowingLid(firstShapeById(shapesRef.current), [shape.id])) return;
+    if (!shape || shape.kind !== "text" || !textFontsLoaded() || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape) || selectionHoldsFollowingPart(firstShapeById(shapesRef.current), [shape.id])) return;
     const size = resolveMeasureMm(typed, textLetterSize(shape));
     if (!(Number.isFinite(size) && size > 0)) return;
     // The calculation rides along, as from the field on the right, which has the same name for it.
@@ -8521,7 +8545,7 @@ export function WorkplaneViewport({
     // A locked body, or one whose size is locked or fixed, takes no size from the ruler either, as its handles
     // stay away (Antigravity, round 31).
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
-    if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape) || selectionHoldsFollowingLid(firstShapeById(shapesRef.current), [shape.id])) return;
+    if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape) || selectionHoldsFollowingPart(firstShapeById(shapesRef.current), [shape.id])) return;
     const shown = formatMeasure(item.value, workspaceRef.current.accuracy);
     rulerDimensionEditedRef.current = false;
     setRulerDimensionEditing({ rulerId: item.rulerId, shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: shown, base: item.value });
@@ -8535,7 +8559,7 @@ export function WorkplaneViewport({
     if (!edit || !edited) return;
     const shape = shapesRef.current.find((entry) => entry.id === edit.shapeId);
     const value = resolveMeasureMm(edit.value, edit.base);
-    if (shape && !shape.locked && !holdsShapeLock(shape) && !hasFixedSize(shape) && !selectionHoldsFollowingLid(firstShapeById(shapesRef.current), [shape.id]) && Number.isFinite(value) && value > 0) {
+    if (shape && !shape.locked && !holdsShapeLock(shape) && !hasFixedSize(shape) && !selectionHoldsFollowingPart(firstShapeById(shapesRef.current), [shape.id]) && Number.isFinite(value) && value > 0) {
       const customLimit = workspaceRef.current.shapeCustomizations[shape.kind]?.maxDimension;
       const nextValue = Math.min(customLimit ?? Number.POSITIVE_INFINITY, Math.max(MIN_SHAPE_SIZE, value));
       // As a size typed at the body's own marks: a round body stays round, what hangs on the footprint follows, and a
@@ -10223,6 +10247,11 @@ export function WorkplaneViewport({
       }
 
       if (tapeDeleteModeRef.current) {
+        event.preventDefault();
+        return;
+      }
+
+      if (tapeBarModeRef.current) {
         event.preventDefault();
         return;
       }
@@ -12119,8 +12148,7 @@ export function WorkplaneViewport({
     if (splitActiveRef.current) return;
     setTapeHidden(false);
     setTapeActive(false);
-    tapeMoveModeRef.current = false;
-    setTapeMoveMode(false);
+    leaveTapeSubModes();
     tapeDeleteModeRef.current = true;
     setTapeDeleteMode(true);
     onWorkplaneModeChange(false);
@@ -12131,14 +12159,48 @@ export function WorkplaneViewport({
     if (splitActiveRef.current) return;
     setTapeHidden(false);
     setTapeActive(false);
-    tapeDeleteModeRef.current = false;
-    setTapeDeleteMode(false);
+    leaveTapeSubModes();
     tapeMoveModeRef.current = true;
     setTapeMoveMode(true);
     onWorkplaneModeChange(false);
     onCancelCruise?.();
     onSelectShape(null);
   }, [onCancelCruise, onSelectShape, onWorkplaneModeChange, setTapeActive, setTapeHidden]);
+
+  const activateTapeBar = useCallback(() => {
+    if (splitActiveRef.current) return;
+    if (tapeBarModeRef.current) {
+      leaveTapeSubModes();
+      return;
+    }
+    // Nothing measured yet: measuring comes first, so the length is seen before the bar is made.
+    if (tapeModelRef.current.segments.length === 0) {
+      if (!tapeModeRef.current) activateTapeAdd();
+      onNotice?.(t("camera.tapeBarMeasureFirst"));
+      return;
+    }
+    setTapeHidden(false);
+    setTapeActive(false);
+    leaveTapeSubModes();
+    const diameter = readBarDiameter();
+    tapeBarRef.current.diameter = diameter;
+    setTapeBarDiameter(diameter);
+    tapeBarModeRef.current = true;
+    setTapeBarMode(true);
+    onWorkplaneModeChange(false);
+    onCancelCruise?.();
+  }, [activateTapeAdd, onCancelCruise, onNotice, onWorkplaneModeChange, setTapeActive, setTapeHidden]);
+
+  /** The command search's way in: the tape measure opened with the button, where its fields are, and the button pressed. */
+  const openTapeBar = useCallback(() => {
+    if (splitActiveRef.current) return;
+    setCameraControlsCollapsed(false);
+    setMeasureBarCollapsed(false);
+    setTapeToolsOpen(true);
+    setSectionViewOpen(false);
+    setProtractorActive(false);
+    if (!tapeBarModeRef.current) activateTapeBar();
+  }, [activateTapeBar, setProtractorActive]);
 
   /** Puts the measuring tools down, when the bar they stand in is folded or left out. */
   const closeMeasureTools = useCallback(() => {
@@ -12738,9 +12800,30 @@ export function WorkplaneViewport({
     [onAddReferencePoints],
   );
 
+  /** A bar with its ends on the two points of a measurement; the measurement stays. */
+  const barAlongTapeSegment = useCallback(
+    (segmentId: string) => {
+      const state = threeRef.current;
+      if (!state || !onBarBetweenPoints) return;
+      const { diameter, past } = tapeBarRef.current;
+      const ends = straightEnds(tapeSegmentWorldPoints(state, tapeModelRef.current, segmentId));
+      const made = ends ? onBarBetweenPoints(ends[0], ends[1], diameter, past) : "noLine";
+      if (made === "made") writeBarDiameter(diameter);
+      else if (made === "noLine") onNotice?.(t("camera.tapeBarStraightOnly"));
+      else if (made === "there") onNotice?.(t("camera.tapeBarThere"));
+    },
+    [onBarBetweenPoints, onNotice],
+  );
+
   const handleTapeSegmentPointerDown = useCallback(
     (event: ReactPointerEvent<Element>, segmentId: string) => {
       if (event.button !== 0) {
+        return;
+      }
+      if (tapeBarModeRef.current) {
+        event.preventDefault();
+        event.stopPropagation();
+        barAlongTapeSegment(segmentId);
         return;
       }
       // In Add measurement mode, holding Shift or Ctrl/Cmd deletes the clicked measurement right away (#589).
@@ -12766,7 +12849,7 @@ export function WorkplaneViewport({
         selectTapeCandidate(candidate, { clientX: event.clientX, clientY: event.clientY });
       }
     },
-    [removeTapeSegment, resolveTapeCandidate, selectTapeCandidate],
+    [barAlongTapeSegment, removeTapeSegment, resolveTapeCandidate, selectTapeCandidate],
   );
 
   // Escape puts down the view's own tools: the workplane, the tape measure, the protractor, the corner ruler and the
@@ -12780,7 +12863,7 @@ export function WorkplaneViewport({
     } else if (workplaneModeRef.current) {
       // Wie ein Klick ins Leere: zurueck auf die Grundplatte, so steht es in der Anleitung (#108).
       resetPlacementWorkplane();
-    } else if (tapeToolsOpen || tapeModeRef.current || tapeDeleteModeRef.current || tapeMoveModeRef.current) {
+    } else if (tapeToolsOpen || tapeModeRef.current || tapeDeleteModeRef.current || tapeMoveModeRef.current || tapeBarModeRef.current) {
       setTapeActive(false);
       leaveTapeSubModes();
       tapePointDragRef.current = null;
@@ -12991,6 +13074,7 @@ export function WorkplaneViewport({
     workplaneVisible: !placementWorkplaneIsBase(placementWorkplane) && onToggleWorkplaneHidden ? onToggleWorkplaneHidden : undefined,
     section: toggleSectionView,
     tape: toggleTapeTools,
+    tapeBar: onBarBetweenPoints ? openTapeBar : undefined,
     cornerRuler: toggleCornerRulerTool,
     protractor: toggleProtractor,
   };
@@ -13442,6 +13526,20 @@ export function WorkplaneViewport({
           <button className={`tape-delete-button ${tapeDeleteMode ? "active" : ""}`} aria-label={t("camera.deleteMeasurement")} title={t("camera.deleteMeasurement")} aria-pressed={tapeDeleteMode} onClick={activateTapeDelete}>
             <X size={20} strokeWidth={2.4} aria-hidden="true" />
           </button>
+          {onBarBetweenPoints ? (
+            <button className={tapeBarMode ? "active" : ""} aria-label={t("camera.tapeBar")} title={t("camera.tapeBarHint")} aria-pressed={tapeBarMode} onClick={activateTapeBar}>
+              <Cylinder size={20} strokeWidth={2.25} aria-hidden="true" />
+            </button>
+          ) : null}
+          {tapeBarMode ? (
+            <div className="tape-bar-fields">
+              <span aria-hidden="true">Ø</span>
+              <CompactMeasureField label={t("camera.tapeBarDiameter")} value={tapeBarDiameter} min={MIN_SHAPE_SIZE} max={BAR_MAX} workspace={workspace} onChange={(diameter) => { tapeBarRef.current.diameter = diameter; setTapeBarDiameter(diameter); }} />
+              <span aria-hidden="true">+</span>
+              <CompactMeasureField label={t("camera.tapeBarPast")} value={tapeBarPast} min={0} max={BAR_MAX} workspace={workspace} onChange={(past) => { tapeBarRef.current.past = past; setTapeBarPast(past); }} />
+              <span aria-hidden="true">{lengthDisplayUnit(workspace).label}</span>
+            </div>
+          ) : null}
           <button className={tapeWholeEdges ? "active" : ""} aria-label={t("camera.tapeWholeEdges")} title={t("camera.tapeWholeEdgesHint")} aria-pressed={tapeWholeEdges} onClick={toggleTapeWholeEdges}>
             <Spline size={20} strokeWidth={2.25} aria-hidden="true" />
           </button>
@@ -13513,7 +13611,7 @@ export function WorkplaneViewport({
     () => shouldShowStudUnit(workspace.units, shapes, selectedShape ? [selectedShape] : selectedShapesForInspector),
     [workspace.units, shapes, selectedShape, selectedShapesForInspector],
   );
-  const transformOverlayShown = !workplaneMode && !splitActive && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick && !paintPick && !surfaceRegionDrawing && Boolean(transformOverlay) && !alignMode && !mirrorMode && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !modifierActive;
+  const transformOverlayShown = !workplaneMode && !splitActive && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick && !paintPick && !surfaceRegionDrawing && Boolean(transformOverlay) && !alignMode && !mirrorMode && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !tapeBarMode && !modifierActive;
   return (
     <main className="workplane-stage">
       {shownAxisLock ? <div className={`axis-lock-badge axis-${shownAxisLock}`} role="status">{t("axisLock.badge", { axis: shownAxisLock.toUpperCase() })}</div> : null}
@@ -14012,6 +14110,7 @@ export function WorkplaneViewport({
               startPointId={tapeModel.startPointId}
               active={tapeMode || tapeMoveMode}
               deleteMode={tapeDeleteMode}
+              barMode={tapeBarMode}
               quickDelete={tapeMode && tapeQuickDelete}
               moveMode={tapeMoveMode}
               onPointPointerDown={handleTapePointPointerDown}
@@ -14139,7 +14238,7 @@ export function WorkplaneViewport({
         </div>
       </section>
 
-      {selectedShape && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode ? (
+      {selectedShape && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !tapeBarMode ? (
         <TagSideViewContext.Provider value={showTagSide}>
         <ShapeInspector
           shape={shapeWithParametricSource(shapeInDesign ?? selectedShape)}
@@ -14228,6 +14327,8 @@ export function WorkplaneViewport({
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           uChannelHasLid={uChannelHasLid}
           onUChannelLid={onUChannelLid}
+          profileBarFill={profileBarFill}
+          profileBarSnap={profileBarSnap}
           textLayerStack={textLayerStack}
           iconTag={iconTag}
           qrCode={qrCode}
@@ -14248,7 +14349,7 @@ export function WorkplaneViewport({
         </TagSideViewContext.Provider>
       ) : null}
 
-      {selectedIds.length > 1 && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode && onSelectionHole && onSelectionColor && onSelectionLock ? (
+      {selectedIds.length > 1 && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !tapeBarMode && onSelectionHole && onSelectionColor && onSelectionLock ? (
         <SelectionInspector
           shapes={selectedShapesForInspector}
           onSetHole={onSelectionHole}
