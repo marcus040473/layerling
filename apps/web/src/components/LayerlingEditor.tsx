@@ -126,6 +126,11 @@ import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, nu
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
+import { regeneratedStepperMotorShape, stepperMotorOf, stepperMotorShape } from "@/lib/editorStepperMotor";
+import {
+  DEFAULT_STEPPER_MOTOR, MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT,
+  STEPPER_MOTOR_ORDER, type StepperMotorSettings, type StepperMotorType,
+} from "@/lib/stepperMotors";
 import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
 import { frenchCleatOf, frenchCleatShape, regeneratedFrenchCleatShape } from "@/lib/editorFrenchCleat";
 import { FRENCH_CLEAT_DEFAULTS, FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
@@ -180,7 +185,7 @@ import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceToo
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
 import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
-import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_EDGE_BORDER, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_HOLE_TILT, HOLE_PATTERN_MAX_MARGIN, HOLE_PATTERN_MAX_PERIMETER_START, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, HOLE_PATTERN_MAX_SIZE, HOLE_PATTERN_MAX_SPACING, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_TOP_LAYER_MIN, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
+import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_EDGE_BORDER, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_HOLE_TILT, HOLE_PATTERN_MAX_MARGIN, HOLE_PATTERN_MAX_PERIMETER_START, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, HOLE_PATTERN_MAX_SIZE, HOLE_PATTERN_MAX_SIZE_SPREAD, HOLE_PATTERN_MAX_SPACING, HOLE_PATTERN_MAX_TURN_SPREAD, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_TOP_LAYER_MIN, holeCenterApplies, holeCenterTakesOwnSize, holeSizeSpreads, holeTiltRadians, holeTurnSpreads, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
 import { holePatternAsksKernel, holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
@@ -236,6 +241,7 @@ import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchO
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
+import { pictureFrameStopsOffset } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameSplitKeepClear } from "@/lib/pictureFrame/frameSplitClear";
 import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceCount, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { connectorHoleRadius, connectorKindTakesSpots, snapFinMeasures, connectorPinGhost, connectorSpotsOnPlanes, connectorSpotsWithout, MAX_CONNECTOR_SPOTS, toggleConnectorSpot, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
@@ -272,7 +278,7 @@ import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useFooterRoom } from "@/lib/useFooterRoom";
 import { meshSimplifySourcePositions, simplifiedWithoutItsPaint } from "@/lib/simplifiedMeshShape";
-import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadWorkerCouldNot, cadWorkerLostBody, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS, CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadWorkerCouldNot, cadWorkerLostBody, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS, CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS, CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
@@ -345,7 +351,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, stepperMotorAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -371,7 +377,7 @@ import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
 import { turningKnobMcpUpdatePatch, validateTurningKnobMcpParams } from "@/lib/turningKnob";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -490,7 +496,7 @@ import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGav
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
-import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
+import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
@@ -521,6 +527,8 @@ import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { useTurnRecording } from "@/lib/useTurnRecording";
 import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpace, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
+import { PresentationTextBox } from "@/components/workplane/PresentationTextTool";
+import { PRESENTATION_TEXT_CORNERS, PRESENTATION_TEXT_MAX_LENGTH, PRESENTATION_TEXT_MAX_LINES, presentationTextColor, presentationTextOf, readPresentationText, writePresentationText, type PresentationText } from "@/lib/presentationText";
 import { getPresentationBackground, normalizePresentationBackground, setPresentationBackground } from "@/lib/presentationBackground";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -786,6 +794,8 @@ type EdgeModifierSession = {
   chamferAngle: number;
   // A fillet whose radius changes along its one edge (#687): the radius at the edge's end; null for one radius.
   endAmount?: number | null;
+  // An uneven fillet (Issue #198): its reach down the faces beside the flat one; null for a round one.
+  sideAmount?: number | null;
   // A fillet that scoops the edge out instead of rounding it (#1160).
   concave?: boolean;
   // A fillet or chamfer that runs the edge out into a foot, the negative size of the panel (Discussion #2775).
@@ -972,6 +982,7 @@ type EdgeFeatureRevertOption = {
   kind: EdgeTreatmentFeature["kind"];
   amount: number;
   endAmount?: number;
+  sideAmount?: number;
   concave?: boolean;
   outward?: boolean;
   edgeCount: number;
@@ -1385,6 +1396,8 @@ function bedOverhangMessage(overhangs: BedOverhang[], printer: string, workspace
 function edgeTreatmentLabel(feature: NonNullable<WorkplaneShape["edgeTreatments"]>[number]) {
   const size = feature.endAmount !== undefined
     ? `${Number(feature.amount.toFixed(2))}-${Number(feature.endAmount.toFixed(2))} mm`
+    : feature.sideAmount !== undefined
+    ? `${Number(feature.amount.toFixed(2))} x ${Number(feature.sideAmount.toFixed(2))} mm`
     : `${Number(feature.amount.toFixed(2))} mm`;
   if (feature.kind === "shell") return `hollow (${size} walls${feature.shellOutward ? " outward" : ""}${feature.shellClearance ? `, ${Number(feature.shellClearance.toFixed(2))} mm clearance` : ""}, open ${shellOpenSides(feature.openings).join(" + ") || "none"})`;
   if (feature.kind === "offset") return `offset (${feature.offsetShrink ? "-" : "+"}${size}${feature.offsetSideways ? ", sideways" : ""})`;
@@ -1618,6 +1631,7 @@ function edgeTreatmentHistoryOptions(shape: WorkplaneShape, path: number[] = [],
     kind: entry.feature.kind,
     amount: entry.feature.amount,
     ...(entry.feature.endAmount !== undefined ? { endAmount: entry.feature.endAmount } : {}),
+    ...(entry.feature.sideAmount !== undefined ? { sideAmount: entry.feature.sideAmount } : {}),
     ...(entry.feature.concave ? { concave: true } : {}),
     ...(entry.feature.outward ? { outward: true } : {}),
     edgeCount: entry.feature.edgeCount,
@@ -3121,7 +3135,8 @@ const builtPartCounts: Array<{ shape: WorkplaneShape; count: number; fontState: 
 
 export function builtPartFontState(shape: WorkplaneShape) {
   if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
-  return shape.kind === "pictureFrame" ? `${loadedManifoldRuntime() ? 1 : 0}` : "";
+  // A hinged egg is six loose pieces until the kernel joins them to its halves (Discussion #3161).
+  return shape.kind === "pictureFrame" || (shape.kind === "egg" && shape.eggParts === "hinge") ? `${loadedManifoldRuntime() ? 1 : 0}` : "";
 }
 
 /** Stand-ins for "no edges", the same arrays at every render, so the workplane does not draw the edge lines again for nothing. */
@@ -4567,6 +4582,8 @@ export function LayerlingEditor({
   /** Builds an SBC board from the library (#1098); set once the commit is known, read by the library's clicks and drops. */
   const placeSbcBoardRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a fan from the library (Discussion #1962), as the SBC board is built. */
+  /** Builds a stepper motor from the library, as the fan is built. */
+  const placeStepperMotorRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   const placeFanRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a folding handle from the library (Discussion #1897), as the fan is built. */
   const placeFoldingHandleRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
@@ -4677,6 +4694,8 @@ export function LayerlingEditor({
   const turnEscapeRef = useRef<() => boolean>(() => false);
   /** The colour window of the presentation's "Background" (Discussion #3092). */
   const [presentationBackgroundOpen, setPresentationBackgroundOpen] = useState(false);
+  /** The window of its "Text" (Discussion #3173). */
+  const [presentationTextOpen, setPresentationTextOpen] = useState(false);
   turntableRef.current = turntable;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -4710,7 +4729,7 @@ export function LayerlingEditor({
         }
         return;
       }
-      // In the window of "Background" they move the colour (Discussion #3092); it keeps them from the view by itself.
+      // In the windows of "Background" and "Text" they move the colour (Discussion #3092); these keep them from the view by themselves.
       if (viewModeRef.current === "presentation" && event.key.startsWith("Arrow") && event.target instanceof Element && event.target.closest(".view-mode-background-menu")) return;
       // The arrow keys turn and slide the view here as well, whatever is selected: the presentation hides the selection
       // and moves nothing. Left to the browser, Alt+left would go back a page (Antigravity, #2996).
@@ -4726,8 +4745,8 @@ export function LayerlingEditor({
         // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
         if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
-        // The "Save" menu of the turntable and the window of "Background" close first, and a film being made ends first
-        // (Discussions #3031 and #3092).
+        // The "Save" menu of the turntable and the windows of "Background" and "Text" close first, and a film being made
+        // ends first (Discussions #3031, #3092 and #3173).
         if (turnEscapeRef.current()) {
           event.stopPropagation();
           return;
@@ -4767,17 +4786,20 @@ export function LayerlingEditor({
     if (viewMode.mode === "presentation") return;
     setTurntable(false);
     setPresentationBackgroundOpen(false);
+    setPresentationTextOpen(false);
   }, [viewMode.mode]);
   const turntableIds = () => (buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
   const turnSaving = useTurnRecording({
     allowed: viewMode.mode === "presentation" && !sketchActive,
     projectName: () => projectInfoRef.current.projectName,
     plateIds: turntableIds,
+    text: () => readPresentationText(projectInfoRef.current.projectId),
     download: downloadBlobFile,
   });
   turnEscapeRef.current = () => {
-    if (!presentationBackgroundOpen) return turnSaving.escape();
+    if (!presentationBackgroundOpen && !presentationTextOpen) return turnSaving.escape();
     setPresentationBackgroundOpen(false);
+    setPresentationTextOpen(false);
     return true;
   };
   useEffect(() => {
@@ -4943,14 +4965,14 @@ export function LayerlingEditor({
   }, [workspaceSettings.shapeCustomizations.braille?.brailleGrade]);
   const edgeModifierRef = useRef<EdgeModifierSession | null>(null);
   // "Edit" on a stored fillet or chamfer (#227): the body is taken back first, then the tool opens with these.
-  const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[]; relayPoseTarget?: WorkplaneShape } | null>(null);
+  const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; sideAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[]; relayPoseTarget?: WorkplaneShape } | null>(null);
   // The newer fillets and chamfers an "Edit" took back with its entry, to lay again when the changed one is applied
   // (Discussion #175). They belong to the tool that "Edit" opened: opened any other way, the tool has none.
   const edgeRelayRef = useRef<{ shapeId: string; historyLength: number; entries: EdgeTreatmentHistoryEntry[]; poseTarget?: WorkplaneShape } | null>(null);
   const resolveEditedEdgeIdsRef = useRef<((target: WorkplaneShape, restored: WorkplaneShape, entry: EdgeTreatmentHistoryEntry) => Promise<number[]>) | null>(null);
   // Lays a body's fillets and chamfers again after its sketch was finished anew; set further down, where the edge tools are.
   const sketchEdgeRelayRef = useRef<((shapeId: string, entries: EdgeTreatmentHistoryEntry[]) => void) | null>(null);
-  const edgeModifierPresetRef = useRef<{ kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] } | null>(null);
+  const edgeModifierPresetRef = useRef<{ kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; sideAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] } | null>(null);
   const [edgeEditRound, setEdgeEditRound] = useState(0);
   // The preview that crashed the kernel, for the shape it was on: the reopened tool does not send it again (#1970).
   const cadModifierFaultedPreviewRef = useRef<{ shapeId: string; key: string } | null>(null);
@@ -5103,7 +5125,7 @@ export function LayerlingEditor({
       edgeEditRequestRef.current = {
         shapeId: shape.id,
         historyLength: shape.edgeTreatmentHistory?.length ?? 0,
-        preset: { kind: session.kind, amount: session.amount, chamferAngle: session.chamferAngle, endAmount: session.endAmount ?? null, concave: session.concave === true, outward: session.outward === true, ...(session.looseParts ? { looseParts: true } : {}), edgeIds: session.selectedEdgeIds },
+        preset: { kind: session.kind, amount: session.amount, chamferAngle: session.chamferAngle, endAmount: session.endAmount ?? null, sideAmount: session.sideAmount ?? null, concave: session.concave === true, outward: session.outward === true, ...(session.looseParts ? { looseParts: true } : {}), edgeIds: session.selectedEdgeIds },
       };
       edgeToolReopenedRef.current = true;
       setEdgeModifier(null);
@@ -5651,7 +5673,7 @@ export function LayerlingEditor({
     brailleCruiseReqRef.current += 1;
     const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -5686,6 +5708,11 @@ export function LayerlingEditor({
     // The fan (Discussion #1962) too.
     if (asset.id === fanAsset.id) {
       void placeFanRef.current?.();
+      return;
+    }
+    // The stepper motor too.
+    if (asset.id === stepperMotorAsset.id) {
+      void placeStepperMotorRef.current?.();
       return;
     }
     // The folding handle (Discussion #1897) too.
@@ -7685,7 +7712,7 @@ export function LayerlingEditor({
     if (sketchOnScreenRef.current) return;
     // The Fillet or Chamfer tool stays open, so that several features can be taken back one after the other (#514).
     const liveEdgeModifier = edgeModifierRef.current;
-    const openTool = liveEdgeModifier ? { kind: liveEdgeModifier.kind, amount: liveEdgeModifier.amount, chamferAngle: liveEdgeModifier.chamferAngle, endAmount: liveEdgeModifier.endAmount ?? null, concave: liveEdgeModifier.concave === true, outward: liveEdgeModifier.outward === true } : null;
+    const openTool = liveEdgeModifier ? { kind: liveEdgeModifier.kind, amount: liveEdgeModifier.amount, chamferAngle: liveEdgeModifier.chamferAngle, endAmount: liveEdgeModifier.endAmount ?? null, sideAmount: liveEdgeModifier.sideAmount ?? null, concave: liveEdgeModifier.concave === true, outward: liveEdgeModifier.outward === true } : null;
     invalidateCadModifierSession();
     // The turn the treatment had baked in comes back: notes pinned to the body stay where they stood.
     notesRef.current = notesOnRebuiltBody(notesRef.current, currentTarget, restored.shape);
@@ -7800,7 +7827,7 @@ export function LayerlingEditor({
       edgeEditRequestRef.current = {
         shapeId: restored.shape.id,
         historyLength: restored.shape.edgeTreatmentHistory?.length ?? 0,
-        preset: { kind: feature.kind, amount: feature.amount, chamferAngle: feature.chamferAngle ?? 45, endAmount: feature.endAmount ?? null, concave: feature.concave === true, outward: feature.outward === true, ...(numberedOnLooseParts(entry) ? { looseParts: true } : {}), edgeIds: resolvedEdgeIds },
+        preset: { kind: feature.kind, amount: feature.amount, chamferAngle: feature.chamferAngle ?? 45, endAmount: feature.endAmount ?? null, sideAmount: feature.sideAmount ?? null, concave: feature.concave === true, outward: feature.outward === true, ...(numberedOnLooseParts(entry) ? { looseParts: true } : {}), edgeIds: resolvedEdgeIds },
         ...(relay ? { relay, relayPoseTarget: selectedShape } : {}),
       };
       setEdgeEditRound((round) => round + 1);
@@ -9562,6 +9589,7 @@ export function LayerlingEditor({
       tapeMeasurements: readTape(id),
       cornerRulers: readCornerRulers(id),
       drawingInfo: readDesignDrawingInfo(id),
+      presentationText: readPresentationText(id),
       workspace: workspaceSettingsRef.current,
       snapGrid: snapGridRef.current,
       placementElevation: placementElevationRef.current,
@@ -9950,6 +9978,10 @@ export function LayerlingEditor({
       }
       if (asset.id === fanAsset.id) {
         void placeFanRef.current?.(point, onFace);
+        return;
+      }
+      if (asset.id === stepperMotorAsset.id) {
+        void placeStepperMotorRef.current?.(point, onFace);
         return;
       }
       if (asset.id === foldingHandleAsset.id) {
@@ -12640,7 +12672,7 @@ export function LayerlingEditor({
     invalidateCadModifierSession();
     mcpCheckEnum(params.kind, ["fillet", "chamfer", "chamfillet"], "kind");
     mcpCheckEnum(params.quality, ["draft", "standard", "fine"], "quality");
-    mcpCheckFiniteNumbers(params, ["sharpAngle", "chamferAngle", "maxAmount", "endAmount"]);
+    mcpCheckFiniteNumbers(params, ["sharpAngle", "chamferAngle", "maxAmount", "endAmount", "sideAmount"]);
     if (params.amount !== undefined && params.amount !== null && params.amount !== "largest") {
       if (typeof params.amount !== "number" || !Number.isFinite(params.amount) || params.amount === 0) {
         throw new Error('amount must be a non-zero finite number or "largest"');
@@ -12663,6 +12695,15 @@ export function LayerlingEditor({
     // negative amount as the panel takes it.
     const outward = (kind === "fillet" || kind === "chamfer") && !concave && (params.outward === true || (typeof params.amount === "number" && params.amount < 0));
     const endAmount = kind === "fillet" && !concave && !outward && params.endAmount !== undefined && params.endAmount !== null ? Math.max(MIN_EDGE_MODIFIER_AMOUNT, mcpNumber(params.endAmount, amount)) : undefined;
+    // An uneven fillet (Issue #198): `amount` along the flat face, `sideAmount` down the faces beside it.
+    const uneven = params.sideAmount !== undefined && params.sideAmount !== null;
+    if (uneven) {
+      if (kind !== "fillet") throw new Error("sideAmount is for a fillet only; a chamfer has chamferAngle");
+      if (concave || outward || endAmount !== undefined) throw new Error("sideAmount (an uneven fillet) does not go with concave, outward or endAmount");
+      if (largest) throw new Error("amount \"largest\" does not go with sideAmount (an uneven fillet)");
+      if (mcpNumber(params.sideAmount, 0) <= 0) throw new Error("sideAmount must be greater than 0");
+    }
+    const sideAmount = uneven ? Math.max(MIN_EDGE_MODIFIER_AMOUNT, mcpNumber(params.sideAmount, amount)) : undefined;
     const { response, sourceParts } = await prepareCadModifierForMcp(shape, baseSharpAngle, { looseParts: options?.looseParts });
     const requestedIds = mcpNumberArray(params.edgeIds);
     const sharpAngle = options?.lowerSharpAngleForEdges && params.sharpAngle === undefined
@@ -12698,6 +12739,7 @@ export function LayerlingEditor({
       quality,
       chamferAngle,
       ...(endAmount !== undefined ? { endAmount } : {}),
+      ...(sideAmount !== undefined ? { sideAmount } : {}),
       ...(concave ? { concave } : {}),
       ...(outward ? { outward } : {}),
       minDeflection: shape.cadMeshDeflection,
@@ -12727,6 +12769,7 @@ export function LayerlingEditor({
       edgeIds: [...selectedEdgeIds],
       ...(kind === "chamfer" || kind === "chamfillet" ? { chamferAngle } : {}),
       ...(endAmount !== undefined ? { endAmount } : {}),
+      ...(sideAmount !== undefined ? { sideAmount } : {}),
       ...(concave ? { concave } : {}),
       ...(outward ? { outward } : {}),
       ...(response.flushParts ? { flushParts: true as const } : {}),
@@ -12739,6 +12782,7 @@ export function LayerlingEditor({
       sharpAngle,
       chamferAngle,
       endAmount: endAmount ?? null,
+      sideAmount: sideAmount ?? null,
       concave,
       outward,
       quality,
@@ -12926,6 +12970,7 @@ export function LayerlingEditor({
       ...(freshAngle < sharpAngle ? { sharpAngle: freshAngle } : {}),
       ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}),
       ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}),
+      ...(feature.sideAmount !== undefined ? { sideAmount: feature.sideAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
       ...(feature.outward ? { outward: true } : {}),
     }, (modified) => { laid = modified; }, { looseParts });
@@ -13296,11 +13341,17 @@ export function LayerlingEditor({
       : null;
     const limitMs = throughChannel?.then((ready) => (ready && shrink && edges === "round" ? CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS
       : ready || (sideways && isCutCableTag(source)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : undefined));
+    // A square picture frame with a curved profile holds the kernel up at its mitred corners for minutes, for nothing. Sides
+    // only has no other way behind it, so there the kernel keeps its time.
+    const frameStops = !sideways && source.kind === "pictureFrame" && pictureFrameStopsOffset(source.pictureFrame);
+    const frameLimitMs = frameStops ? Promise.resolve(CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS) : undefined;
     try {
-      return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways, limitMs }), false);
+      return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways, limitMs: limitMs ?? frameLimitMs }), false);
     } catch (error) {
       const cableTag = await throughChannel;
       const tooDense = error instanceof MeshTooDenseError;
+      // The short time is over: said as the refusal it would have come to.
+      if (frameStops && error instanceof Error && error.message.includes("Timed out waiting for the CAD worker")) error.message = "This body cannot be grown or shrunk by this distance. Choose a smaller distance.";
       const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker") || (cableTag !== null && ["memory fault and reset", "returned an empty body"].some((message) => error.message.includes(message))));
       if (!cannot && !tooDense) throw error;
       // A group with a cable tag in it that the kernel refuses has come out of the mesh way so far and still does; only where
@@ -15698,7 +15749,7 @@ export function LayerlingEditor({
         flushPendingInteractionHistory(true);
         if (!targetStillAsAsked()) throw changedMeanwhile();
         // Without its lid made again, a lid-group box would lose its knuckles/posts/latches (matches drawerRebuild.ts).
-        if (lidGroup && (!next.remade || next.failed !== null)) {
+        if (lidGroup && !keepsOriginal && (!next.remade || next.failed !== null)) {
           throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
         }
         // A box with rails and no drawer, or with the old one, is not what was asked for: nothing is changed then.
@@ -15837,7 +15888,7 @@ export function LayerlingEditor({
       if (editorClosedRef.current) return false;
       flushPendingInteractionHistory(true);
       if (!unchanged()) return dropped();
-      if (lidGroup && (!next.remade || next.failed !== null)) {
+      if (lidGroup && !keepsOriginal && (!next.remade || next.failed !== null)) {
         throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
       }
       const refusal = drawerRefusal(modifiedShape, next);
@@ -16440,7 +16491,7 @@ export function LayerlingEditor({
   const changeEdgeTreatmentForMcp = useCallback(async (target: WorkplaneShape, params: Record<string, unknown>) => {
     const history = target.edgeTreatmentHistory ?? [];
     if (!history.length) throw new Error("The object has no stored edge treatment to change");
-    mcpCheckFiniteNumbers(params, ["index", "chamferAngle", "maxAmount", "endAmount"]);
+    mcpCheckFiniteNumbers(params, ["index", "chamferAngle", "maxAmount", "endAmount", "sideAmount"]);
     const index = params.index === undefined ? history.length - 1 : Math.round(mcpNumber(params.index, -1));
     const entry = history[index];
     if (!entry) throw new Error(`index runs from 0, the oldest, to ${history.length - 1}, the newest of the object's stored edge treatments`);
@@ -16450,13 +16501,13 @@ export function LayerlingEditor({
     }
     const newer = history.length > index + 1 ? newerEdgeTreatmentsToRelay(target, entry.id) : [];
     if (!newer) throw new Error("A hollowing, an offset, deleted faces or a texture was laid after this treatment and cannot be laid again by itself: take it back first");
-    if (params.amount === undefined && params.chamferAngle === undefined && params.endAmount === undefined) throw new Error("Give the new amount (or chamferAngle, or endAmount)");
+    if (params.amount === undefined && params.chamferAngle === undefined && params.endAmount === undefined && params.sideAmount === undefined) throw new Error("Give the new amount (or chamferAngle, endAmount or sideAmount)");
     const restored = withGroupColorBack(restoreShapeBeforeEdgeTreatment(target, entry), entry.before);
     const resizedSinceEntry = Math.abs(shapeWidth(restored) - shapeWidth(entry.before)) > 1e-4
       || Math.abs(shapeDepth(restored) - shapeDepth(entry.before)) > 1e-4
       || Math.abs(restored.height - entry.before.height) > 1e-4;
     if (newer.length === 0 && !resizedSinceEntry && !meshNumberedEdgeEntry(entry) && mcpEdgeTreatmentUnchanged(feature, params, MIN_EDGE_MODIFIER_AMOUNT)) {
-      const unchanged = { index, kind: feature.kind, amount: feature.amount, ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}), ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}), ...(feature.outward ? { outward: true } : {}) };
+      const unchanged = { index, kind: feature.kind, amount: feature.amount, ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}), ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}), ...(feature.sideAmount !== undefined ? { sideAmount: feature.sideAmount } : {}), ...(feature.outward ? { outward: true } : {}) };
       return { object: mcpShapeSummary(target), changed: unchanged, relaid: 0, skipped: 0 };
     }
     const fingerprint = projectShapesFingerprint([target]);
@@ -16476,6 +16527,8 @@ export function LayerlingEditor({
       ...(feature.kind !== "fillet" ? { chamferAngle: params.chamferAngle ?? feature.chamferAngle ?? 45 } : {}),
       // 0 (or null) takes the second radius away again: the fillet then has one radius along the whole edge.
       ...(feature.kind === "fillet" && (params.endAmount ?? feature.endAmount) !== undefined && params.endAmount !== null && params.endAmount !== 0 ? { endAmount: params.endAmount ?? feature.endAmount } : {}),
+      // The same for the second size of an uneven one; run out into a foot it has only one.
+      ...((feature.kind === "fillet" ? (params.sideAmount ?? (typeof params.amount === "number" && params.amount < 0 ? undefined : feature.sideAmount)) : params.sideAmount) !== undefined && params.sideAmount !== null && params.sideAmount !== 0 ? { sideAmount: params.sideAmount ?? feature.sideAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
     }, (modified) => { rebuilt = modified; }, { lowerSharpAngleForEdges: true, looseParts: numberedOnLooseParts(entry) });
     if (!rebuilt) throw new Error("The edge treatment returned nothing");
@@ -16505,7 +16558,7 @@ export function LayerlingEditor({
     );
     return {
       object: mcpShapeSummary(changed),
-      changed: { index, kind: feature.kind, amount: changedFeature?.amount ?? params.amount, ...(changedFeature?.chamferAngle !== undefined ? { chamferAngle: changedFeature.chamferAngle } : {}), ...(changedFeature?.endAmount !== undefined ? { endAmount: changedFeature.endAmount } : {}), ...(changedFeature?.outward ? { outward: true } : {}) },
+      changed: { index, kind: feature.kind, amount: changedFeature?.amount ?? params.amount, ...(changedFeature?.chamferAngle !== undefined ? { chamferAngle: changedFeature.chamferAngle } : {}), ...(changedFeature?.endAmount !== undefined ? { endAmount: changedFeature.endAmount } : {}), ...(changedFeature?.sideAmount !== undefined ? { sideAmount: changedFeature.sideAmount } : {}), ...(changedFeature?.outward ? { outward: true } : {}) },
       relaid: newer.length - skipped,
       skipped,
     };
@@ -16517,7 +16570,7 @@ export function LayerlingEditor({
    * history step. One whose edges are not there any more - the changed size took them, or moved them too far - is
    * left out and said so. The edge tool opens again on the result, as after any fillet.
    */
-  const relayNewerEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[], preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] }, poseTarget?: WorkplaneShape) => {
+  const relayNewerEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[], preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; sideAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] }, poseTarget?: WorkplaneShape) => {
     const applied = shapesRef.current.find((shape) => shape.id === shapeId);
     if (!applied) return;
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -16612,6 +16665,7 @@ export function LayerlingEditor({
       edgeIds: [...edgeModifier.selectedEdgeIds],
       ...(edgeModifier.kind === "chamfer" || edgeModifier.kind === "chamfillet" ? { chamferAngle: edgeModifier.chamferAngle } : {}),
       ...(edgeModifier.kind === "fillet" && edgeModifier.endAmount != null ? { endAmount: edgeModifier.endAmount } : {}),
+      ...(edgeModifier.kind === "fillet" && edgeModifier.sideAmount != null ? { sideAmount: edgeModifier.sideAmount } : {}),
       ...(edgeModifier.kind === "fillet" && edgeModifier.concave ? { concave: true } : {}),
       ...((edgeModifier.kind === "fillet" || edgeModifier.kind === "chamfer") && edgeModifier.outward ? { outward: true } : {}),
       ...(edgeModifier.flushParts ? { flushParts: true as const } : {}),
@@ -16659,7 +16713,7 @@ export function LayerlingEditor({
           : tPlural(edgeModifier.selectedEdgeIds.length, "status.chamferedOne", "status.chamferedMany"),
     );
     invalidateCadModifierSession();
-    const preset = { kind: edgeModifier.kind, amount: edgeModifier.amount, chamferAngle: edgeModifier.chamferAngle, endAmount: edgeModifier.endAmount ?? null, concave: edgeModifier.concave === true, outward: edgeModifier.outward === true, edgeIds: [] as number[] };
+    const preset = { kind: edgeModifier.kind, amount: edgeModifier.amount, chamferAngle: edgeModifier.chamferAngle, endAmount: edgeModifier.endAmount ?? null, sideAmount: edgeModifier.sideAmount ?? null, concave: edgeModifier.concave === true, outward: edgeModifier.outward === true, edgeIds: [] as number[] };
     // An entry changed through "Edit" (Discussion #175): the newer fillets and chamfers it took back are laid again on
     // the changed body, in this same step; the tool opens again after them.
     const relay = edgeRelayRef.current;
@@ -16690,13 +16744,13 @@ export function LayerlingEditor({
     if (!session?.prepared || session.searchingLargest || session.selectedEdgeIds.length === 0) return;
     if (session.kind !== "fillet" && session.kind !== "chamfer" && session.kind !== "chamfillet") return;
     const kind = session.kind;
-    const searchKey = (candidate: EdgeModifierSession) => JSON.stringify([candidate.kind, candidate.amount, candidate.endAmount ?? null, candidate.concave === true, candidate.outward === true, candidate.chamferAngle, candidate.selectedEdgeIds]);
+    const searchKey = (candidate: EdgeModifierSession) => JSON.stringify([candidate.kind, candidate.amount, candidate.endAmount ?? null, candidate.sideAmount ?? null, candidate.concave === true, candidate.outward === true, candidate.chamferAngle, candidate.selectedEdgeIds]);
     const key = searchKey(session);
     const prepareId = cadModifierPrepareRef.current;
     const stopSearching = () => setEdgeModifier((current) => current?.searchingLargest ? { ...current, searchingLargest: false } : current);
     setEdgeModifier((current) => current ? { ...current, searchingLargest: true } : current);
     setNotice(t("status.edgeLargestSearching"), true);
-    let found: { amount: number | null; endAmount?: number };
+    let found: { amount: number | null; endAmount?: number; sideAmount?: number };
     try {
       const response = await postCadModifierRequestAsync({
         type: "largest",
@@ -16705,6 +16759,7 @@ export function LayerlingEditor({
         amount: session.amount,
         chamferAngle: session.chamferAngle,
         ...(kind === "fillet" && session.endAmount != null ? { endAmount: session.endAmount } : {}),
+        ...(kind === "fillet" && session.sideAmount != null ? { sideAmount: session.sideAmount } : {}),
         ...(kind === "fillet" && session.concave ? { concave: true } : {}),
         ...((kind === "fillet" || kind === "chamfer") && session.outward ? { outward: true } : {}),
         sessionId: prepareId,
@@ -16735,11 +16790,13 @@ export function LayerlingEditor({
     }
     const amount = Math.max(MIN_EDGE_MODIFIER_AMOUNT, Math.min(edgeModifierMaxAmount, found.amount));
     const endAmount = found.endAmount !== undefined ? Math.max(MIN_EDGE_MODIFIER_AMOUNT, Math.min(edgeModifierMaxAmount, found.endAmount)) : undefined;
+    const sideAmount = found.sideAmount !== undefined ? Math.max(MIN_EDGE_MODIFIER_AMOUNT, Math.min(edgeModifierMaxAmount, found.sideAmount)) : undefined;
     keepEdgeSetting({ amount });
     setEdgeModifier((latest) => latest ? {
       ...latest,
       amount,
       ...(endAmount !== undefined ? { endAmount } : {}),
+      ...(sideAmount !== undefined ? { sideAmount } : {}),
       searchingLargest: false,
       preview: null,
       busy: latest.selectedEdgeIds.length > 0,
@@ -16872,7 +16929,7 @@ export function LayerlingEditor({
       });
     }, 120);
     return () => window.clearTimeout(timer);
-  }, [discardPendingCadPreviews, edgeModifier?.amount, edgeModifier?.chamferAngle, edgeModifier?.concave, edgeModifier?.endAmount, edgeModifier?.kind, edgeModifier?.moulding, edgeModifier?.outward, edgeModifier?.prepared, edgeModifier?.quality, edgeModifier?.selectedEdgeIds, mouldingSketchFingerprint]);
+  }, [discardPendingCadPreviews, edgeModifier?.amount, edgeModifier?.chamferAngle, edgeModifier?.concave, edgeModifier?.endAmount, edgeModifier?.sideAmount, edgeModifier?.kind, edgeModifier?.moulding, edgeModifier?.outward, edgeModifier?.prepared, edgeModifier?.quality, edgeModifier?.selectedEdgeIds, mouldingSketchFingerprint]);
 
   const snapSelected = useCallback(() => {
     const { shapes, selectedIds, selected, selectedShapes } = liveSelection();
@@ -20604,8 +20661,8 @@ export function LayerlingEditor({
     if (!made.ok) setNotice(made.message, true);
   }, [activeRotationPivot, blendShapes, refuseLockedSelection, selectedShapes]);
 
-  /** Loft between two sketches: two sketch or SVG bodies become one body from the outline of one to the other, kept as a group. */
-  const loftSketches = useCallback(async (only?: readonly WorkplaneShape[]) => {
+  /** Loft between sketches: two sketch or SVG bodies or more become one body from the outline of each to the next, kept as a group. */
+  const loftSketches = useCallback(async (only?: readonly WorkplaneShape[], options: { smooth?: boolean } = {}) => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -20616,7 +20673,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.lofting"), true);
-    const result = await buildSketchLoftFromSelection(targets);
+    const result = await buildSketchLoftFromSelection(targets, options);
     if (historyViewStateRef.current) {
       return fail(t("status.historyViewBlocksEdits"));
     }
@@ -21118,7 +21175,7 @@ export function LayerlingEditor({
           ? await buildBlendShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
-          ? await buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
+          ? await rebuildSketchLoft(original, original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
           : operation === "bundle"
           ? { group: madeToKeep(() => groupedShape(parts)) }
           : await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
@@ -21527,6 +21584,46 @@ export function LayerlingEditor({
     }
     return { ok: true, hull: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
+
+  /** A loft through three sketches or more built again with straight or smooth walls (Discussion #3164), as one step. */
+  const setLoftSmoothNow = useCallback(async (loftId: string, smooth: boolean): Promise<{ ok: true; loft: WorkplaneShape } | { ok: false; message: string }> => {
+    const fail = (message: string) => {
+      setNotice(message, true);
+      return { ok: false as const, message };
+    };
+    const loft = shapesRef.current.find((shape) => shape.id === loftId);
+    if (!loft || !offersSmoothLoft(loft)) return { ok: false, message: t("status.loftNeedsSketches") };
+    if (bodyLocked(loft)) return { ok: false, message: bodyLockRefusalMessage([loft]) };
+    if (Boolean(loft.sketchLoftSmooth) === smooth) return { ok: true, loft };
+    if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
+    setNotice(t("status.lofting"), true);
+    const result = await rebuildGroupFromParts({ ...loft, sketchLoftSmooth: smooth }, restoreGroupedChildren(loft.hidden ? { ...loft, hidden: false } : loft));
+    // Another design is open by now: nothing is said in it about this one.
+    if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
+    if (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      return fail(t("status.loftChanged"));
+    }
+    if (!result.group) return fail(result.failure);
+    const rebuilt = result.group;
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === loftId ? rebuilt : shape)), loftId, t("status.lofted"))) {
+      return { ok: false, message: commitRefusalRef.current ?? t("status.loftChanged") };
+    }
+    return { ok: true, loft: rebuilt };
+  }, [commitShapes, rebuildGroupFromParts]);
+  // One change after the other: of two quick clicks on the switch the second was refused as a changed scene.
+  const loftSmoothRunRef = useRef<Promise<unknown>>(Promise.resolve());
+  const setLoftSmooth = useCallback((loftId: string, smooth: boolean) => {
+    const projectId = projectInfoRef.current.projectId;
+    const historyJump = historyJumpRef.current;
+    const run = loftSmoothRunRef.current.then(() => (projectInfoRef.current.projectId === projectId && historyJumpRef.current === historyJump
+      ? setLoftSmoothNow(loftId, smooth)
+      : { ok: false as const, message: t("status.loftChanged") }));
+    loftSmoothRunRef.current = run.catch(() => undefined);
+    return run;
+  }, [setLoftSmoothNow]);
 
   /** A blend built again over another width, or more or less finely, as one step. */
   const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions, chain?: { projectId: string | null; historyJump: number; fingerprint: string | null; stopped: boolean; last: Promise<unknown> }): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
@@ -23410,6 +23507,23 @@ export function LayerlingEditor({
   }, [droppedUnderHistory, commitShapes, newShapeOrigin, setNotice]);
   placeFanRef.current = placeFan;
 
+  /** The stepper motor from the library: the default motor, standing on the workplane at the point, selected. */
+  const placeStepperMotor = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    setNotice(t("stepperMotor.building"), true);
+    try {
+      const built = await stepperMotorShape({ motor: DEFAULT_STEPPER_MOTOR, clearance: 0 }, workspaceSettingsRef.current.booleanTriangleLimit);
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      const workplane = onFace ?? placementWorkplaneRef.current;
+      const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
+      commitShapes([...shapesRef.current, shape], [shape.id], t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
+    } catch (error) {
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      setNotice(error instanceof Error ? localizedError(error.message) : t("stepperMotor.failed"), true);
+    }
+  }, [droppedUnderHistory, commitShapes, newShapeOrigin, setNotice]);
+  placeStepperMotorRef.current = placeStepperMotor;
+
   /**
    * The folding handle from the library (Discussion #1897): the default handle, with the printer's play where one is
    * known, standing on the face it was dropped on or on the workplane at the point, selected.
@@ -23560,6 +23674,28 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? fanOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedFan } : null;
   }, [regenerateSelectedFan, selectedShape, selectedShapes.length]);
+
+  /** The stepper motor card: another motor, shaft, clearance or reach, made again on the same mounting face. */
+  const regenerateSelectedStepperMotor = useCallback(async (settings: StepperMotorSettings) => {
+    const current = selectedShapes.length === 1 ? selectedShape : null;
+    if (!current || !stepperMotorOf(current)) return;
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const next = await regeneratedStepperMotorShape(current, settings, workspaceSettingsRef.current.booleanTriangleLimit);
+    if (droppedUnderHistory(sourceProjectId)) return;
+    if (geometryAbortRef.current?.signal.aborted) return;
+    const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+      setNotice(t("status.stepperMotorChanged"));
+      return;
+    }
+    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.stepperMotorRegenerated", { name: displayShapeName(next) }));
+  }, [droppedUnderHistory, commitShapes, selectedShape, selectedShapes.length]);
+
+  const stepperMotorControls = useMemo(() => {
+    const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? stepperMotorOf(selectedShape) : null;
+    return settings ? { settings, onRegenerate: regenerateSelectedStepperMotor } : null;
+  }, [regenerateSelectedStepperMotor, selectedShape, selectedShapes.length]);
 
   /** The folding handle card: another mount or other measures, made again round the pins' axis where it stands. */
   const regenerateSelectedFoldingHandle = useCallback(async (settings: FoldingHandleSettings) => {
@@ -25458,6 +25594,10 @@ export function LayerlingEditor({
         if (target.kind === "corrugatedSheet") {
           Object.assign(patch, mcpCorrugatedPatch(target, patch));
         }
+        if (target.kind === "gemstone") {
+          Object.assign(patch, mcpGemstonePatch(target, patch));
+          if (patch.depth !== undefined) patch.size = resizedShapeSize(patch.width ?? shapeWidth(target), patch.depth);
+        }
         if (target.kind === "profileBar") {
           Object.assign(patch, mcpProfileBarTypeChange(target, patch));
           if (patch.width !== undefined) patch.size = resizedShapeSize(patch.width, patch.depth ?? shapeDepth(target));
@@ -26450,7 +26590,7 @@ export function LayerlingEditor({
           if (!sizes.includes(params.screwSize as ScrewHoleSize)) throw new Error(`perforate_face screwSize for a ${holeType} must be one of ${sizes.join(", ")}`);
           screw = holePatternScrewPatch(holeType, params.screwSize as ScrewHoleSize);
         }
-        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start", "centerHoleSize"]);
+        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start", "centerHoleSize", "sizeSpread", "turnSpread"]);
         for (const key of ["size", "height", "depth", "spacing", "rowSpacing", "headSize", "headDepth", "topLayer", "centerHoleSize"] as const) {
           const value = params[key];
           // depth 0 stays "right through", as before.
@@ -26476,6 +26616,11 @@ export function LayerlingEditor({
         checkBound("start", 0, HOLE_PATTERN_MAX_PERIMETER_START);
         checkBound("headSize", 1, HOLE_PATTERN_MAX_SIZE);
         checkBound("headDepth", 0.2, HOLE_PATTERN_MAX_SIZE);
+        checkBound("sizeSpread", 0, HOLE_PATTERN_MAX_SIZE_SPREAD);
+        checkBound("turnSpread", 0, HOLE_PATTERN_MAX_TURN_SPREAD);
+        const customFootprint = custom ? holePatternCustomFootprint(custom) : {};
+        if (params.sizeSpread && !holeSizeSpreads({ form, arrangement, holeType })) throw new Error("perforate_face sizeSpread needs arrangement random and holes without a counterbore or countersink");
+        if (params.turnSpread && !holeTurnSpreads({ form, arrangement, ...customFootprint })) throw new Error("perforate_face turnSpread needs arrangement random and form square, rectangle, hexagon, slot or a custom shape that is not round");
         if (typeof params.depth === "number" && params.depth > 0 && params.depth < 0.1) throw new Error("perforate_face depth must be 0 (right through) or at least 0.1 mm");
         if (typeof params.topLayer === "number" && params.topLayer < HOLE_PATTERN_TOP_LAYER_MIN) throw new Error(`perforate_face topLayer must be at least ${HOLE_PATTERN_TOP_LAYER_MIN} mm`);
         if (params.rackUnits !== undefined && params.rackUnits !== null && !(typeof params.rackUnits === "number" && Number.isInteger(params.rackUnits) && params.rackUnits >= 0 && params.rackUnits <= 6)) {
@@ -26515,9 +26660,9 @@ export function LayerlingEditor({
           ...(params.headOnFarSide === true ? { headOnFarSide: true } : {}),
           ...(params.centerHole === true ? { centerHole: true, centerHoleSize: mcpOptionalNumber(params.centerHoleSize) } : {}),
           ...(arrangement === "corners" && count !== undefined ? { cornerCount: count } : {}),
-          ...(arrangement === "random" ? { randomCount: count, randomSeed: mcpOptionalNumber(params.seed) } : {}),
+          ...(arrangement === "random" ? { randomCount: count, randomSeed: mcpOptionalNumber(params.seed), randomSizeSpread: mcpOptionalNumber(params.sizeSpread), randomTurnSpread: mcpOptionalNumber(params.turnSpread) } : {}),
           ...(arrangement === "corners" && params.rack === true ? { rack: true, rackUnits: mcpOptionalNumber(params.rackUnits) } : {}),
-          ...(custom ? holePatternCustomFootprint(custom) : {}),
+          ...customFootprint,
         };
         // Taken before the face is read: joining a group's or bundle's parts takes a moment, and the scene may change meanwhile.
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
@@ -27787,6 +27932,41 @@ export function LayerlingEditor({
         return { object: mcpShapeSummary(shape) };
       }
 
+      if (command.action === "create_stepper_motor") {
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const motor = params.motor ?? DEFAULT_STEPPER_MOTOR;
+        if (typeof motor !== "string" || !STEPPER_MOTOR_ORDER.includes(motor as StepperMotorType)) throw new Error(`motor must be one of ${STEPPER_MOTOR_ORDER.join(", ")}`);
+        const settings: StepperMotorSettings = { motor: motor as StepperMotorType, clearance: 0 };
+        for (const [key, min, max] of [
+          ["clearance", 0, MAX_STEPPER_CLEARANCE],
+          ["shaftLength", MIN_STEPPER_SHAFT, MAX_STEPPER_SHAFT],
+          ["pilotReach", 0, MAX_STEPPER_REACH],
+          ["screwReach", 0, MAX_STEPPER_REACH],
+          ["connectorReach", 0, MAX_STEPPER_REACH],
+          ["connectorClearance", 0, MAX_STEPPER_CONNECTOR_CLEARANCE],
+        ] as const) {
+          const value = params[key];
+          if (value === undefined) continue;
+          if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error(`${key} must be ${min} to ${max} mm`);
+          settings[key] = value;
+        }
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const built = await stepperMotorShape(settings, workspaceSettingsRef.current.booleanTriangleLimit);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the stepper motor");
+        const shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(params.asHole === true ? { hole: true } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
+        });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
+        return { object: mcpShapeSummary(shape) };
+      }
+
       if (command.action === "create_folding_handle") {
         // A folding handle (Discussion #1897) as the library places it: every measure optional, each within its limits.
         const input: Partial<FoldingHandleSettings> = {};
@@ -28121,7 +28301,7 @@ export function LayerlingEditor({
         if (adapterTargets(targets).length !== 2) throw new Error("An adapter goes between two visible solid or hole bodies; show hidden ones first, and leave rulers out");
         const refusal = adapterOptionsRefusal(params);
         if (refusal) throw new Error(refusal);
-        const result = await makeAdapter({ inside: params.inside, wall: params.wall, smooth: params.smooth, reach: params.reach, sideA: params.sideA, sideB: params.sideB }, targets);
+        const result = await makeAdapter({ inside: params.inside, wall: params.wall, smooth: params.smooth, keepSize: params.keepSize, reach: params.reach, sideA: params.sideA, sideB: params.sideB }, targets);
         if (!result.ok) throw new Error(result.message);
         const adapter = currentShapes().find((shape) => shape.id === result.id);
         return { object: adapter ? mcpShapeSummary(adapter) : { id: result.id }, sides: result.sides, openings: result.openings };
@@ -28464,8 +28644,17 @@ export function LayerlingEditor({
       if (command.action === "loft_sketches") {
         const ids = new Set(mcpObjectIds(params.ids));
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
-        if (targets.length !== 2) throw new Error("Pass the ids of the two sketch bodies to loft between");
-        const result = await loftSketches(targets);
+        if (params.smooth !== undefined && typeof params.smooth !== "boolean") throw new Error("smooth must be true or false");
+        if (targets.length !== ids.size) throw new Error("One of the ids is no object of the open scene");
+        // One loft and smooth: that loft built again with straight or smooth walls (Discussion #3164).
+        if (targets.length === 1 && offersSmoothLoft(targets[0]) && typeof params.smooth === "boolean") {
+          const changed = await setLoftSmooth(targets[0].id, params.smooth);
+          if (!changed.ok) throw new Error(changed.message);
+          return { object: committedSummary(changed.loft) };
+        }
+        if (targets.length < 2 || targets.length > MAX_LOFT_SKETCHES) throw new Error(`Pass the ids of 2 to ${MAX_LOFT_SKETCHES} sketch bodies to loft between`);
+        if (params.smooth === true && targets.length === 2) throw new Error("A smooth loft needs three sketch bodies or more; between two the walls are straight");
+        const result = await loftSketches(targets, { smooth: params.smooth === true });
         if (!result.ok) throw new Error(result.message);
         const loft = currentShapes().find((shape) => shape.id === result.id);
         return { object: loft ? mcpShapeSummary(loft) : { id: result.id } };
@@ -29457,7 +29646,7 @@ export function LayerlingEditor({
         if (editorClosedRef.current) throw new Error("The object changed while hollowing; run the command again");
         flushPendingInteractionHistory(true);
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
-        if (body !== target && (!lids.remade || lids.failed !== null)) {
+        if (body !== target && !keepsOriginal && (!lids.remade || lids.failed !== null)) {
           throw new Error(`${t("status.lidNotRemade", { reason: lids.failed ?? t("lid.error.changed") })} Nothing was changed.`);
         }
         const refusal = drawerRefusal(modifiedShape, lids);
@@ -30250,6 +30439,28 @@ export function LayerlingEditor({
         const background = params.background === undefined ? undefined : params.background === "editor" ? "" : normalizePresentationBackground(params.background) || null;
         if (background === null) throw new Error('background must be a colour such as "#8a949c", or "editor" for the editor\'s own');
         if (background !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("The background belongs to the presentation of the 3D view: ask for mode presentation as well.");
+        const textGiven = params.text !== undefined || params.textColor !== undefined || params.textBox !== undefined || params.textCorner !== undefined;
+        const textPatch: Partial<PresentationText> = {};
+        if (params.text !== undefined) {
+          if (typeof params.text !== "string" || presentationTextOf(params.text) !== params.text.replace(/\r\n?/g, "\n").replace(/\t/g, " ")) throw new Error(`text must be a text of at most ${PRESENTATION_TEXT_MAX_LENGTH} characters and ${PRESENTATION_TEXT_MAX_LINES} lines, "" for none`);
+          Object.assign(textPatch, { text: presentationTextOf(params.text), on: true });
+        }
+        if (params.textColor !== undefined) {
+          const color = presentationTextColor(params.textColor);
+          if (!color) throw new Error('textColor must be a colour such as "#333333"');
+          textPatch.color = color;
+        }
+        if (params.textBox !== undefined) {
+          const box = params.textBox === "none" ? "" : presentationTextColor(params.textBox);
+          if (box === null) throw new Error('textBox must be a colour such as "#f3f2f0", or "none"');
+          textPatch.box = box;
+        }
+        if (params.textCorner !== undefined) {
+          const corner = PRESENTATION_TEXT_CORNERS.find((name) => name === params.textCorner);
+          if (!corner) throw new Error(`textCorner must be one of ${PRESENTATION_TEXT_CORNERS.join(", ")}`);
+          textPatch.corner = corner;
+        }
+        if (textGiven && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("The text belongs to the presentation of the 3D view: ask for mode presentation as well.");
         const save = params.save;
         if (save !== undefined && save !== "video" && save !== "gif") throw new Error('save must be "video" or "gif"');
         if (save !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("A turn is saved from the presentation of the 3D view only: ask for mode presentation as well.");
@@ -30261,13 +30472,18 @@ export function LayerlingEditor({
           setTurntable(turning);
         }
         if (background !== undefined && mode === "presentation") setPresentationBackground(background);
-        const backgroundNow = mode === "presentation" && !sketchActiveRef.current ? { background: getPresentationBackground() || "editor" } : {};
-        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning, ...backgroundNow };
+        const designId = projectInfoRef.current.projectId;
+        if (textGiven && mode === "presentation") writePresentationText(designId, { ...readPresentationText(designId), ...textPatch });
+        const textNow = readPresentationText(designId);
+        const presentationNow = mode === "presentation" && !sketchActiveRef.current
+          ? { background: getPresentationBackground() || "editor", text: { shown: textNow.on && textNow.text.trim() !== "", text: textNow.text, color: textNow.color, box: textNow.box || "none", corner: textNow.corner } }
+          : {};
+        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning, ...presentationNow };
         // The workplane and the selection go with the presentation's own drawing: a moment for it.
         if (asked !== undefined) await new Promise((resolve) => window.setTimeout(resolve, 100));
         // Left meanwhile, by hand or by another call.
         if (viewModeRef.current !== "presentation" || sketchActiveRef.current) throw new Error(t("viewMode.saveCancelled"));
-        return { mode, turntable: turning, ...backgroundNow, saved: await turnSaving.save(save) };
+        return { mode, turntable: turning, ...presentationNow, saved: await turnSaving.save(save) };
       }
 
       if (command.action === "focus_mode") {
@@ -32192,6 +32408,7 @@ export function LayerlingEditor({
         tapeMeasurements: besideNow.tape,
         cornerRulers: besideNow.rulers,
         drawingInfo: besideNow.drawing,
+        presentationText: besideNow.presentation,
       });
       // Too big with the whole history, or out of memory packing it: the newest steps that fit go into the file, as
       // the copy in the browser and the backups keep them (Facebook, RD Evans) - the design itself is always whole.
@@ -32733,6 +32950,7 @@ export function LayerlingEditor({
         tapeMeasurements: besideNow.tape,
         cornerRulers: besideNow.rulers,
         drawingInfo: besideNow.drawing,
+        presentationText: besideNow.presentation,
       }), async (bytes) => {
         if (projectInfoRef.current.projectId !== sourceProjectId) return;
         await saveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName, packed });
@@ -35118,6 +35336,7 @@ export function LayerlingEditor({
           boxActions={boxActions}
           onCentreTextOnCircle={centreCurvedTextOnBody}
           onBlendChange={(id, options) => setBlend(id, options)}
+          onLoftSmoothChange={(id, smooth) => void setLoftSmooth(id, smooth)}
           onHullKeepHolesChange={(id, keepHoles) => void setHullKeepHoles(id, keepHoles)}
           onGroupHoleDiameters={(id, change) => void setGroupHoleDiameters(id, change)}
           canSeparateParts={canSeparateSelectedParts || selectedIsSingleBundle}
@@ -35176,6 +35395,7 @@ export function LayerlingEditor({
           gridfinityLabelText={historyViewState ? null : gridfinityLabelTextControls}
           sbcBoard={historyViewState ? null : sbcBoardControls}
           fan={historyViewState ? null : fanControls}
+          stepperMotor={historyViewState ? null : stepperMotorControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}
           frenchCleat={historyViewState ? null : frenchCleatControls}
           energyChain={historyViewState ? null : energyChainControls}
@@ -35323,7 +35543,8 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} textOpen={presentationTextOpen} onTextOpenChange={setPresentationTextOpen} projectId={projectId ?? null} /> : null}
+      {presentationOn && !sketchActive ? <PresentationTextBox projectId={projectId ?? null} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} toolCards={workspaceSettings.showToolCards} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay
@@ -36203,11 +36424,23 @@ export function LayerlingEditor({
             return amount === current.amount ? current : { ...current, amount, preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           }); }}
           endAmount={edgeModifier.endAmount ?? null}
+          sideAmount={edgeModifier.sideAmount ?? null}
+          // Switching it on starts the sides at twice the first size, so the change shows at once (Issue #198).
+          onSideAmountChange={(value) => setEdgeModifier((current) => {
+            if (!current?.prepared) return current;
+            const sideAmount = value === null ? null : Math.max(MIN_EDGE_MODIFIER_AMOUNT, Math.min(edgeModifierMaxAmount, Number.isNaN(value) ? current.amount * 2 : value));
+            if (sideAmount === (current.sideAmount ?? null)) return current;
+            return { ...current, sideAmount, ...(sideAmount !== null ? { concave: false, outward: false, endAmount: null } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
+          })}
+          onSwapSizes={() => setEdgeModifier((current) => {
+            if (!current?.prepared || current.sideAmount == null || current.sideAmount === current.amount) return current;
+            return { ...current, amount: current.sideAmount, sideAmount: current.amount, preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
+          })}
           concave={edgeModifier.concave === true}
           onConcaveChange={(value) => { keepEdgeSetting({ concave: value }); setEdgeModifier((current) => {
             if (!current?.prepared || (current.concave === true) === value) return current;
             // A scoop has one radius: the variable one goes out with it.
-            return { ...current, concave: value, endAmount: value ? null : current.endAmount, ...(value ? { outward: false } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
+            return { ...current, concave: value, endAmount: value ? null : current.endAmount, ...(value ? { outward: false, sideAmount: null } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           }); }}
           outward={edgeModifier.outward === true}
           // Not kept for the next time the tool opens: a foot is a choice for one body, and a plain fillet is what the
@@ -36215,13 +36448,13 @@ export function LayerlingEditor({
           onOutwardChange={(value) => setEdgeModifier((current) => {
             if (!current?.prepared || (current.outward === true) === value) return current;
             // A foot has one size and is no scoop.
-            return { ...current, outward: value, ...(value ? { concave: false, endAmount: null } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
+            return { ...current, outward: value, ...(value ? { concave: false, endAmount: null, sideAmount: null } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           })}
           // Switching it on starts the end at twice the start, so the change shows at once (#687).
           onEndAmountChange={(value) => setEdgeModifier((current) => {
             if (!current?.prepared) return current;
             const endAmount = value === null ? null : Math.max(MIN_EDGE_MODIFIER_AMOUNT, Math.min(edgeModifierMaxAmount, Number.isNaN(value) ? current.amount * 2 : value));
-            return endAmount === (current.endAmount ?? null) ? current : { ...current, endAmount, preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
+            return endAmount === (current.endAmount ?? null) ? current : { ...current, endAmount, ...(endAmount !== null ? { sideAmount: null } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           })}
           onSwapEnds={() => setEdgeModifier((current) => {
             if (!current?.prepared || current.endAmount == null || current.endAmount === current.amount) return current;

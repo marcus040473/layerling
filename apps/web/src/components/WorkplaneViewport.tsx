@@ -53,7 +53,7 @@ import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
 import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
-import { CompactMeasureField, SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { CompactMeasureField, SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { textLetterSize, textLetterSizePatch, type NameTagStack } from "@/lib/nameTag";
 import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
@@ -181,8 +181,9 @@ import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboar
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, pressedSpotOf, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
+import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
 import { getPresentationBackground, subscribeToPresentationBackground } from "@/lib/presentationBackground";
+import type { PresentationText } from "@/lib/presentationText";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, setOwnBackground, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
@@ -198,7 +199,7 @@ import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./work
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
-import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
+import { tapeAttachmentFromWorld, withTapeTopologyKeys, followTapeEdges, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
@@ -363,6 +364,7 @@ type WorkplaneViewportProps = {
   onCentreTextOnCircle?: () => void;
   /** A hull built again with its parts' holes kept open or filled (Discussion #1440). */
   onHullKeepHolesChange?: (id: string, keepHoles: boolean) => void;
+  onLoftSmoothChange?: (id: string, smooth: boolean) => void;
   /** A blend built again over another width or more or less finely (Discussion #2166). */
   onBlendChange?: (id: string, options: { radius?: number; detail?: BlendDetail }) => Promise<unknown> | void;
   onGroupHoleDiameters?: (id: string, change: GroupHoleChange) => void;
@@ -452,6 +454,8 @@ type WorkplaneViewportProps = {
   sbcBoard?: SbcBoardControls | null;
   /** The fan card's wiring (Discussion #1962). */
   fan?: FanControls | null;
+  /** The stepper motor card's wiring. */
+  stepperMotor?: StepperMotorControls | null;
   /** The folding handle card's wiring (Discussion #1897). */
   foldingHandle?: FoldingHandleControls | null;
   frenchCleat?: FrenchCleatControls | null;
@@ -823,7 +827,7 @@ declare global {
     /** The turntable of the presentation (Discussion #2858): the view turns slowly round the middle of the model. Returns whether it turns. */
     layerlingTurntable?: (on?: boolean, onlyIds?: readonly string[]) => { on: boolean };
     /** The pictures of one turn round the model for a video or a GIF (Discussion #3031), the longer side `side` pixels; null while there is nothing to show. */
-    layerlingTurnPictures?: (side: number, onlyIds?: readonly string[]) => TurnPictures | null;
+    layerlingTurnPictures?: (side: number, onlyIds?: readonly string[], text?: PresentationText) => TurnPictures | null;
     /** The measurements of the tape measure for MCP: shows or hides them when asked, returns what is there (#881). */
     layerlingMeasurements?: (request?: TapeMeasurementsRequest) => TapeMeasurementsAnswer;
     /** The protractor for MCP (#1228): shows an angle from three world points (the corner first) or two faces, or puts the protractor away. */
@@ -2648,6 +2652,7 @@ export function WorkplaneViewport({
   boxActions,
   onCentreTextOnCircle,
   onHullKeepHolesChange,
+  onLoftSmoothChange,
   onBlendChange,
   onGroupHoleDiameters,
   canSeparateParts = false,
@@ -2704,6 +2709,7 @@ export function WorkplaneViewport({
   gridfinityLabelText,
   sbcBoard,
   fan,
+  stepperMotor,
   foldingHandle,
   frenchCleat,
   energyChain,
@@ -3425,6 +3431,8 @@ export function WorkplaneViewport({
   };
   const tapePointDragRef = useRef<TapePointDragState | null>(null);
   const tapeModelRef = useRef(tapeModel);
+  /** Every body as it was before the change, to find their corners again on the changed one (Discussion #3165). */
+  const tapeFittedShapesRef = useRef<ReadonlyMap<string, WorkplaneShape>>(new Map());
   // X, Y or Z tapped while a measurement is drawn or an end is dragged holds the point to that axis through
   // where it started, as in Blender; the next point starts free.
   const [tapeAxisLock, setTapeAxisLockState] = useState<{ axis: AxisLock; origin: { x: number; y: number; z: number } } | null>(null);
@@ -5487,8 +5495,8 @@ export function WorkplaneViewport({
      */
     window.layerlingCaptureImage = (options) => captureCleanImage(state, options);
     // The turntable's turn as pictures for a video or a GIF (Discussion #3031). The one on the screen waits meanwhile.
-    window.layerlingTurnPictures = (side, onlyIds) => {
-      const pictures = openTurnPictures(state, side, onlyIds);
+    window.layerlingTurnPictures = (side, onlyIds, text) => {
+      const pictures = openTurnPictures(state, side, onlyIds, text);
       if (!pictures) return null;
       turnPicturesOpen += 1;
       let open = true;
@@ -6330,18 +6338,38 @@ export function WorkplaneViewport({
   }, [storeTapeModel]);
 
   useEffect(() => {
-    const current = tapeModelRef.current;
     const shapeById = new Map(shapes.map((shape) => [shape.id, shape]));
+    // The body as it was when the measurement fitted it, not as it is now.
+    const current = withTapeTopologyKeys(tapeModelRef.current, (id) => tapeFittedShapesRef.current.get(id) ?? shapeById.get(id));
     const shapeIds = new Set(shapeById.keys());
     const state = threeRef.current;
     const removedPointIds = new Set<string>();
-    let metadataChanged = false;
+    let metadataChanged = current !== tapeModelRef.current;
     // A measured round edge whose body made it wider or narrower keeps its measurement (Discussion #2213).
     const resizedEdges = new Map<string, TapeEdgeAttachment>();
     const movedPoints = new Map<string, TapePoint>();
+    // A corner or an edge that lies elsewhere on the changed body, such as that of a slot or a wall, takes its
+    // measurement along (Discussion #3165). Worked out from the bodies themselves, so a hidden one is no exception.
+    if (current.points.length > 0) {
+      const { places, edges } = followTapeEdges(current, tapeFittedShapesRef.current, shapeById);
+      const keyOf = (id: string) => tapeShapeTopologyKey(shapeById.get(id)!);
+      current.points.forEach((point) => {
+        const normalized = places.get(point.id);
+        if (!normalized || !point.attachment) return;
+        const next = { ...point, attachment: { ...point.attachment, normalized, topologyKey: keyOf(point.attachment.shapeId) } };
+        const at = state ? tapePointWorld(state, next) : point;
+        movedPoints.set(point.id, { ...next, x: at.x, y: at.y, z: at.z });
+      });
+      current.segments.forEach(({ id, edge }) => {
+        const normalizedPoints = edges.get(id);
+        if (edge && normalizedPoints) resizedEdges.set(id, { ...edge, normalizedPoints, topologyKey: keyOf(edge.shapeId) });
+      });
+      if (movedPoints.size > 0) metadataChanged = true;
+    }
+    tapeFittedShapesRef.current = shapeById;
     current.segments.forEach((segment) => {
       const edge = segment.edge;
-      if (!edge || !state) return;
+      if (!edge || !state || resizedEdges.has(segment.id)) return;
       const attachedShape = shapeById.get(edge.shapeId);
       if (!attachedShape || attachedShape.hidden || !tapeObjectBuilt(state, edge.shapeId) || tapeEdgeMatchesTopology(state, edge)) return;
       const resized = tapeResizedRoundEdge(state, edge);
@@ -14282,6 +14310,7 @@ export function WorkplaneViewport({
           boxActions={boxActions}
           onCentreTextOnCircle={onCentreTextOnCircle}
           onBlendChange={selectedShape.groupOperation === "blend" && onBlendChange ? (options) => onBlendChange(selectedShape.id, options) : undefined}
+          onLoftSmoothChange={selectedShape.groupOperation === "loft" && onLoftSmoothChange ? (smooth) => onLoftSmoothChange(selectedShape.id, smooth) : undefined}
           onHullKeepHolesChange={selectedShape.groupOperation === "hull" && onHullKeepHolesChange ? (keepHoles) => onHullKeepHolesChange(selectedShape.id, keepHoles) : undefined}
           onGroupHoleDiameters={selectedShape.groupedShapes?.length && onGroupHoleDiameters ? (change) => onGroupHoleDiameters(selectedShape.id, change) : undefined}
           canSeparateParts={canSeparateParts}
@@ -14335,6 +14364,7 @@ export function WorkplaneViewport({
           gridfinityLabelText={gridfinityLabelText}
           sbcBoard={sbcBoard}
           fan={fan}
+          stepperMotor={stepperMotor}
           foldingHandle={foldingHandle}
           frenchCleat={frenchCleat}
           energyChain={energyChain}

@@ -133,7 +133,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_make_mold` | lager en støpeform eller et stempel og matrise fra en originalmodell: en todelt form å støpe i (også i fire deler, støpt gjennom skjøten, med vekehull), en støpekasse for silikon, en silikonhinneform med skall, en kjerneform til en beholder, to kasser til å støpe formhalvdelene i, en gipsform i deler for støpeleire med utskrevne støpekasser å helle dem i, en åpen form, eller et stempel og matrise for plate; verktøyet svarer med hva som skal blandes (Form og stempel) |
 | `layerling_bar_between_points` | lager en stang mellom to punkter, en sylinder med en diameter og en lengde den fortsetter forbi hvert punkt (Stang langs en måling) |
 | `layerling_make_cable_channel` | fører en rund kanal for en kabel gjennom et legeme fra en inngang til en utgang, og finner veien selv med myke bøyer (Kabelkanal) |
-| `layerling_loft_sketches` | forbinder to skisselegemer til et loft fra det ene omrisset til det andre (Loft skisser) |
+| `layerling_loft_sketches` | forbinder 2 til 12 skisselegemer til en loft, rett fra kontur til kontur eller jevnt gjennom alle (Loft skisser) |
 | `layerling_separate_parts` | deler en form opp i de løse delene sine, og et skisselegeme i ett legeme per omriss |
 | `layerling_split_objects` | deler massive former eller hull i to med et plan |
 | `layerling_list_edges` | lister opp de ekte CAD-kantene på et objekt |
@@ -156,6 +156,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_create_tool_insert` | lager en innsats med lommer formet etter verktøy, som {{ui:shape.toolInsert}} i formbiblioteket – fra et foto av verktøyene på et papirark (A4, Letter og andre størrelser, eller med hjørnene av arket oppgitt) eller fra en SVG-tegning, med klaringen rundt verktøyene, lommedybde, bunn og fingergrep, og som en blokk til en boks eller skuff eller som en Gridfinity-boks |
 | `layerling_create_sbc_board` | plasserer et SBC-kort i virkelig størrelse, som {{ui:shape.sbcBoard}} i formbiblioteket – 27 kort inkludert Raspberry Pi, Pico, Arduino, ESP32 og BIGTREETECH Pi, med hullene og kontaktene sine, klaringen rundt kantkontaktene, plasseringen og som et hull for å skjære ut et kabinett |
 | `layerling_create_fan` | plasserer en vifte i virkelig størrelse, som {{ui:shape.fan}} i formbiblioteket – 16 radialvifter og aksialvifter (for eksempel 5015-radialviften eller 30 x 10-aksialviften); innløpet, utløpet og skruehullene kan rekke utover for å skjære gjennom en vegg |
+| `layerling_create_stepper_motor` | plasserer en steppermotor i virkelig størrelse, som {{ui:shape.stepperMotor}} i formbiblioteket – NEMA 17 med en kropp på 20, 34, 40, 48 eller 60 mm; sentreringskragen, skruehullene og kontakten kan rekke utover for å skjære gjennom en vegg |
 | `layerling_create_folding_handle` | plasserer et sammenleggbart bærehåndtak, som {{ui:shape.foldingHandle}} i formbiblioteket: skrives ut ferdig på plass med fester og pinner, på en flate eller nedsenket i en egen fordypning |
 | `layerling_create_french_cleat` | plasserer en French cleat, som {{ui:shape.frenchCleat}} i formbiblioteket: en list til veggen, en til gjenstanden eller begge, med skrå kant og konisk senkede skruehull |
 | `layerling_create_energy_chain` | plasserer en kabelkjede, som {{ui:shape.energyChain}} i formbiblioteket: leddene i en spiral skrevet ut i ett stykke, 10 × 15 eller 15 × 20, med endestykker og luker om ønsket |
@@ -193,7 +194,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |
 | `layerling_show_workplane` | skjuler og viser platen med rutenettet sitt, for eksempel for et bilde av undersiden (bare visningen) |
 | `layerling_focus_mode` | slår fokusmodus av og på: skjuler tittelraden og bunnteksten for å gi mer plass (bare rammen rundt editoren) |
-| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF; gir presentasjonen sin egen bakgrunn |
+| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF; gir presentasjonen sin egen bakgrunn; viser en tekst ved siden av modellen |
 | `layerling_detail_level` | leser av eller stiller inn detaljnivået i editoren eller skissen: hvor mange hjelpevisninger som tegnes rundt modellen (bare visningen) |
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |

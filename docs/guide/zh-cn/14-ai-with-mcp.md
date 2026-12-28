@@ -133,7 +133,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_make_mold` | 用母模制作模具或压模：可直接浇注的两半模（也支持四件模、从分型面浇注、带灯芯孔）、硅胶浇注框、带外壳的硅胶薄壳模、用于容器的型芯模、两个用于浇注半模的盒子、带打印模盒的多块石膏注浆模、开放托盘，或用于薄材料的印章与压模；并给出配料说明（模具与压模） |
 | `layerling_bar_between_points` | 在两点之间生成一根杆，即一个圆柱体，可指定直径和超出每个点的长度（沿测量生成杆） |
 | `layerling_make_cable_channel` | 从入口到出口在实体内部打通一条线缆通道，自动以平缓弯曲寻找路径（线缆通道） |
-| `layerling_loft_sketches` | 将两个草图实体连接为从一个轮廓过渡到另一个轮廓的放样体（草图放样） |
+| `layerling_loft_sketches` | 将 2 到 12 个草图实体连接成放样，可在轮廓之间直连，也可平滑穿过全部 （草图放样） |
 | `layerling_separate_parts` | 把形状分离成松散的部件，把草图实体按轮廓分离为每个轮廓一个实体 |
 | `layerling_split_objects` | 用一个平面把实体或孔切成两半 |
 | `layerling_list_edges` | 列出一个对象真实的 CAD 边 |
@@ -156,6 +156,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_create_tool_insert` | 生成带有贴合工具的凹槽的托盘，如同形状库中的 {{ui:shape.toolInsert}}——依据工具放在一张纸上的照片（A4、Letter 等尺寸，或给出纸张的四个角）或 SVG 图形，可设置工具四周的余量、凹槽深度、底面、指槽，并可做成用于盒子或抽屉的方块，或做成 Gridfinity 收纳盒 |
 | `layerling_create_sbc_board` | 放置按实际尺寸的 SBC 主板，如同形状库中的 {{ui:shape.sbcBoard}}——27 款主板，包括 Raspberry Pi、Pico、Arduino、ESP32 和 BIGTREETECH Pi，带孔和接口，可设置边缘接口的间隙和位置，也可作为孔来切割外壳 |
 | `layerling_create_fan` | 放置按实际尺寸的风扇，如同形状库中的 {{ui:shape.fan}}——16 款离心鼓风机和轴流风扇（如 5015 鼓风机或 30 x 10 轴流风扇）；进风口、出风口和螺丝孔可以向外延伸以切穿墙壁 |
+| `layerling_create_stepper_motor` | 放置按实际尺寸的步进电机，如同形状库中的 {{ui:shape.stepperMotor}}——NEMA 17，机身长 20、34、40、48 或 60 mm；止口、螺丝孔和接口可以向外延伸以切穿墙壁 |
 | `layerling_create_folding_handle` | 放置一个折叠提手，如同形状库中的 {{ui:shape.foldingHandle}}：连同支座和销轴一次打印装配完成，可放在面上或嵌入自带的托槽 |
 | `layerling_create_french_cleat` | 放置法式挂条，如同形状库中的 {{ui:shape.frenchCleat}}：墙面用一根、物品用一根，或两根都要，带斜面和沉头螺丝孔 |
 | `layerling_create_energy_chain` | 放置拖链,如形状库中的 {{ui:shape.energyChain}}:链环呈螺旋一体打印,10 × 15 或 15 × 20,可选带端件和门 |
@@ -193,7 +194,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_delete_custom_shape` | 移除自定义形状；已插入的实体保留 |
 | `layerling_show_workplane` | 隐藏和显示带网格的平台，例如为了拍摄底部图片（仅改变视图） |
 | `layerling_focus_mode` | 开启或关闭专注模式：隐藏标题栏和页脚以留出更多空间（只影响编辑器框架） |
-| `layerling_view_mode` | 开关预览（隐藏工具栏和面板，保留工作平面）或演示（仅显示模型，全屏）；把一圈旋转保存为视频或动态 GIF；为演示设置单独的背景 |
+| `layerling_view_mode` | 开关预览（隐藏工具栏和面板，保留工作平面）或演示（仅显示模型，全屏）；把一圈旋转保存为视频或动态 GIF；为演示设置单独的背景；在模型旁显示文字 |
 | `layerling_detail_level` | 读取或设置编辑器或草图的细节级别：模型周围绘制多少辅助显示（仅改变视图） |
 | `layerling_set_section_view` | 沿一个平面把视图剖开以便查看内部（仅改变视图，不会真正切开任何东西） |
 | `layerling_measurements` | 显示或隐藏卷尺的测量，并列出它们及其长度，并像 [[Q]] 一样隐藏或显示所选对象周围的尺寸，并可为其中一个测量输入长度，像点击其数字一样移动其一端的实体 |

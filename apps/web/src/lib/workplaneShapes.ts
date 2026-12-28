@@ -296,7 +296,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -504,7 +504,7 @@ export function meshYawDegrees(shape: WorkplaneShape) {
 }
 
 function edgeTreatmentPreserveZone(shape: WorkplaneShape): number {
-  const own = Math.max(...(shape.edgeTreatments ?? []).map((feature) => Math.max(feature.amount, feature.endAmount ?? 0)), 0);
+  const own = Math.max(...(shape.edgeTreatments ?? []).map((feature) => Math.max(feature.amount, feature.endAmount ?? 0, feature.sideAmount ?? 0)), 0);
   const child = Math.max(...(shape.groupedShapes ?? []).map(edgeTreatmentPreserveZone), 0);
   return Math.max(own, child);
 }
@@ -1037,6 +1037,7 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   }
   // Only a hull keeps its parts' holes, and only when told to: false is the same as left out.
   if (next.hullKeepHoles !== true || next.groupOperation !== "hull") delete next.hullKeepHoles;
+  if (next.sketchLoftSmooth !== true || next.groupOperation !== "loft") delete next.sketchLoftSmooth;
   if (next.groupOperation !== "blend") {
     delete next.blendRadius;
     delete next.blendDetail;
@@ -1599,6 +1600,11 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.corrugatedType === b.corrugatedType &&
     a.corrugatedThickness === b.corrugatedThickness &&
     a.corrugatedPitch === b.corrugatedPitch &&
+    a.gemCut === b.gemCut &&
+    a.gemTable === b.gemTable &&
+    a.gemCrown === b.gemCrown &&
+    a.gemGirdle === b.gemGirdle &&
+    a.gemFlatBack === b.gemFlatBack &&
     a.pipeClampDiameter === b.pipeClampDiameter &&
     a.pipeClampPlay === b.pipeClampPlay &&
     a.pipeClampWall === b.pipeClampWall &&
@@ -1823,6 +1829,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     (a.sbcBoard?.upReach ?? 0) === (b.sbcBoard?.upReach ?? 0) &&
     (a.sbcBoard?.buttonReach ?? 0) === (b.sbcBoard?.buttonReach ?? 0) &&
     JSON.stringify(a.fan ?? null) === JSON.stringify(b.fan ?? null) &&
+    JSON.stringify(a.stepperMotor ?? null) === JSON.stringify(b.stepperMotor ?? null) &&
     JSON.stringify(a.foldingHandle ?? null) === JSON.stringify(b.foldingHandle ?? null) &&
     JSON.stringify(a.frenchCleat ?? null) === JSON.stringify(b.frenchCleat ?? null) &&
     JSON.stringify(a.energyChain ?? null) === JSON.stringify(b.energyChain ?? null) &&
@@ -1852,6 +1859,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     Boolean(a.multicolorFromPaint) === Boolean(b.multicolorFromPaint) &&
     a.groupResize === b.groupResize &&
     Boolean(a.hullKeepHoles) === Boolean(b.hullKeepHoles) &&
+    Boolean(a.sketchLoftSmooth) === Boolean(b.sketchLoftSmooth) &&
     a.blendRadius === b.blendRadius &&
     a.blendDetail === b.blendDetail &&
     // A rib's body, a stencil bridge and a breakaway base are marked for the print check (#1633): a change there is a change.

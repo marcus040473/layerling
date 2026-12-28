@@ -304,3 +304,16 @@ export function pictureFrameDims(input?: PictureFrameSettings | null): PictureFr
     tooSmall,
   };
 }
+
+/**
+ * The profiles whose curves meet at the mitred corners of a square frame in a way the kernel's offset never got past, each
+ * measured grown and shrunk, by 0.2 and 1 mm. The straight ones it does at once. The bead and some coves it does too, in up
+ * to a minute, so they keep their time.
+ */
+const STOPS_OFFSET: ReadonlySet<PictureFrameProfile> = new Set(["ogee", "channel", "astragal"]);
+
+/** Whether the kernel is known to fail on offsetting this frame on all sides. */
+export function pictureFrameStopsOffset(settings: PictureFrameSettings | null | undefined) {
+  const { outline, profile } = normalizePictureFrameSettings(settings ?? undefined);
+  return outline === "rect" && STOPS_OFFSET.has(profile);
+}

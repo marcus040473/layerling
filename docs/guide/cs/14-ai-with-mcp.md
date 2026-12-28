@@ -133,7 +133,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_make_mold` | vytvoří ze vzoru formu nebo raznici: dvoudílnou formu k odlévání (také ve čtyřech částech, litou spárou, s otvorem pro knot), rámeček na silikon, tenkou silikonovou formu se skořepinou, formu s jádrem pro nádobu, dvě vaničky pro lití polovin formy, sádrovou licí formu z dílů s tištěnými krabicemi k jejich lití, otevřenou formu nebo razník s matricí pro tenký materiál; odpoví, kolik materiálu namíchat (Formy a raznice) |
 | `layerling_bar_between_points` | vytvoří tyč mezi dvěma body, válec s průměrem a délkou, o kterou přesahuje za každý bod (Tyč podél měření) |
 | `layerling_make_cable_channel` | vede kulatý kanál pro kabel tělesem od vstupu k výstupu a sám najde cestu s plynulými ohyby (Kabelový kanál) |
-| `layerling_loft_sketches` | spojí dvě tělesa z náčrtu plynulým přechodem od jednoho obrysu ke druhému (Přechod mezi náčrty) |
+| `layerling_loft_sketches` | spojí 2 až 12 těles z náčrtu do přechodu, rovně od obrysu k obrysu nebo hladce skrz všechny (Přechod mezi náčrty) |
 | `layerling_separate_parts` | rozdělí tvar na jeho nespojené části, těleso z náčrtu na jedno těleso za každý obrys |
 | `layerling_split_objects` | rozdělí tělesa nebo výřezy rovinou na dvě části |
 | `layerling_list_edges` | vypíše skutečné CAD hrany objektu |
@@ -156,6 +156,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_create_tool_insert` | vytvoří podnos s lůžky přesně podle nástrojů jako {{ui:shape.toolInsert}} v knihovně tvarů – z fotografie nástrojů na listu papíru (A4, Letter a další formáty, nebo se zadanými rohy listu) nebo z kresby SVG, s místem kolem nástrojů, hloubkou lůžek, dnem, prohlubněmi pro prsty, a jako blok do krabice nebo zásuvky nebo jako krabičku Gridfinity |
 | `layerling_create_sbc_board` | vloží desku SBC ve skutečné velikosti jako {{ui:shape.sbcBoard}} v knihovně tvarů – 27 desek včetně Raspberry Pi, Pico, Arduino, ESP32 a BIGTREETECH Pi, s otvory a konektory, vůlí kolem okrajových konektorů, polohou a jako výřez pro krabičku |
 | `layerling_create_fan` | vloží ventilátor ve skutečné velikosti jako {{ui:shape.fan}} v knihovně tvarů – 16 radiálních dmychadel a axiálních ventilátorů (například radiální 5015 nebo axiální 30 x 10); sání, výfuk a otvory pro šrouby mohou vyčnívat a prořezat stěnu |
+| `layerling_create_stepper_motor` | vloží krokový motor ve skutečné velikosti jako {{ui:shape.stepperMotor}} v knihovně tvarů – NEMA 17 s tělem dlouhým 20, 34, 40, 48 nebo 60 mm; středicí osazení, otvory pro šrouby a konektor mohou vyčnívat a prořezat stěnu |
 | `layerling_create_folding_handle` | vloží sklopné držadlo, jako {{ui:shape.foldingHandle}} v knihovně tvarů: vytištěné rovnou smontované s držáky a čepy, na ploše nebo zapuštěné ve vlastní misce |
 | `layerling_create_french_cleat` | vloží French cleat, jako {{ui:shape.frenchCleat}} v knihovně tvarů: lištu na zeď, lištu na předmět nebo obě, se šikminou a zahloubenými otvory pro šrouby |
 | `layerling_create_energy_chain` | vloží energetický řetěz, jako {{ui:shape.energyChain}} v knihovně tvarů: články ve spirále tištěné v jednom kuse, 10 × 15 nebo 15 × 20, na přání s koncovými díly a dvířky |
@@ -193,7 +194,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_delete_custom_shape` | odstraní uložený vlastní tvar; vložená tělesa zůstanou |
 | `layerling_show_workplane` | skryje nebo zobrazí podložku s mřížkou, pouze změna pohledu |
 | `layerling_focus_mode` | zapne a vypne režim soustředění: skryje titulní řádek a zápatí pro více místa (jen rámec editoru) |
-| `layerling_view_mode` | zapíná a vypíná náhled (lišty a panely pryč, pracovní rovina zůstane) nebo prezentaci (jen model, na celou obrazovku); uloží jednu otáčku jako video nebo animovaný GIF; dá prezentaci vlastní pozadí |
+| `layerling_view_mode` | zapíná a vypíná náhled (lišty a panely pryč, pracovní rovina zůstane) nebo prezentaci (jen model, na celou obrazovku); uloží jednu otáčku jako video nebo animovaný GIF; dá prezentaci vlastní pozadí; zobrazí text vedle modelu |
 | `layerling_detail_level` | přečte nebo nastaví úroveň detailů editoru či náčrtu: kolik pomůcek se kolem modelu kreslí (jen zobrazení) |
 | `layerling_set_section_view` | zapne pohled v řezu, aniž by skutečně rozdělil tělesa |
 | `layerling_measurements` | zobrazí nebo skryje měření měřicího nástroje a vypíše je s jejich délkami, a skryje nebo zobrazí rozměry kolem výběru jako [[Q]], a zadá délku pro jedno z nich, což posune těleso na jeho konci jako kliknutí na číslo |

@@ -41,6 +41,7 @@ import {
 import { normalizeQrSettings } from "@/lib/qrCode";
 import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
+import { MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS } from "@/lib/frenchCleat";
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
@@ -52,6 +53,7 @@ import type { ThreeMfReadOptions } from "@/lib/threemfImport";
 import { normalizeSelectionSets, readSelectionSets, type SelectionSet } from "@/lib/selectionSets";
 import { normalizeDesignView, normalizeSavedViews, readDesignView, readSavedViews, type DesignView, type SavedDesignViews } from "@/lib/designView";
 import { normalizeDesignDrawingInfo, readDesignDrawingInfo, type DesignDrawingInfo } from "@/lib/drawingInfo";
+import { normalizePresentationText, readPresentationText, type PresentationText } from "@/lib/presentationText";
 import { normalizeDesignDescription, readDesignDescription } from "@/lib/designDescription";
 import { normalizeSavedCornerRulers, readCornerRulers, type SavedCornerRuler } from "@/lib/cornerRulerStore";
 import { normalizeSavedTape, readTape, type SavedTape } from "@/lib/tapeStore";
@@ -123,7 +125,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 /** A pulley's number settings (types/layerling.ts), checked on reading a design. */
@@ -385,6 +387,8 @@ export type LylProjectDocumentV1 = {
     selectionSets?: SelectionSet[];
     /** The drawing number and revision of its 2D drawings (forum, Lofo); older readers pass over them. */
     drawingInfo?: DesignDrawingInfo;
+    /** The text of its presentation (Discussion #3173); older readers pass over it. */
+    presentationText?: PresentationText;
     /** The framing square where it was set (#829); older readers pass over it. */
     cornerRulers?: SavedCornerRuler[];
     /** The tape measure's measurements and whether they are shown (#881); older readers pass over it. */
@@ -419,6 +423,8 @@ export type LylProjectExportInput = {
   selectionSets?: SelectionSet[] | null;
   /** The drawing number and revision; when left out, the ones the browser keeps for this design go in. */
   drawingInfo?: DesignDrawingInfo | null;
+  /** The text of the presentation; when left out, the one the browser keeps for this design goes in (Discussion #3173). */
+  presentationText?: PresentationText | null;
   /** The framing square; when left out, the one the browser keeps for this design goes in (#829). */
   cornerRulers?: SavedCornerRuler[] | null;
   /** The tape measure's measurements; when left out, the ones the browser keeps for this design go in (#881). */
@@ -455,6 +461,8 @@ export type LylRestoredProject = {
   selectionSets?: SelectionSet[];
   /** The drawing number and revision, when the file has them. */
   drawingInfo?: DesignDrawingInfo;
+  /** The text of the presentation, when the file has one. */
+  presentationText?: PresentationText;
   /** The framing square, when the file has one (#829). */
   cornerRulers?: SavedCornerRuler[];
   /** The tape measure's measurements, when the file has them (#881). */
@@ -1831,6 +1839,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const savedViews = normalizeSavedViews(input.savedViews === undefined ? readSavedViews(input.projectId) : input.savedViews);
   const selectionSets = normalizeSelectionSets(input.selectionSets === undefined ? readSelectionSets(input.projectId) : input.selectionSets);
   const drawingInfo = normalizeDesignDrawingInfo(input.drawingInfo === undefined ? readDesignDrawingInfo(input.projectId) : input.drawingInfo);
+  const presentationText = normalizePresentationText(input.presentationText === undefined ? readPresentationText(input.projectId) : input.presentationText);
   const description = normalizeDesignDescription(input.description === undefined ? readDesignDescription(input.projectId) : input.description);
   const cornerRulers = normalizeSavedCornerRulers(input.cornerRulers === undefined ? readCornerRulers(input.projectId) : input.cornerRulers);
   const tapeMeasurements = normalizeSavedTape(input.tapeMeasurements === undefined ? readTape(input.projectId) : input.tapeMeasurements);
@@ -1881,6 +1890,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
       ...(savedViews ? { savedViews } : {}),
       ...(selectionSets ? { selectionSets } : {}),
       ...(drawingInfo ? { drawingInfo } : {}),
+      ...(presentationText ? { presentationText } : {}),
       ...(cornerRulers ? { cornerRulers } : {}),
       ...(tapeMeasurements ? { tapeMeasurements } : {}),
     },
@@ -2241,7 +2251,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
   }
   // Marks and switches the editor writes as true or false, and the id of the body a rib was made for (lib/supportRib).
-  for (const field of ["breakawayBase", "stencilBridge", "hullKeepHoles", "multicolor", "multicolorFromPaint", "shapeLocked"] as const) {
+  for (const field of ["breakawayBase", "stencilBridge", "hullKeepHoles", "sketchLoftSmooth", "multicolor", "multicolorFromPaint", "shapeLocked"] as const) {
     if (definition[field] !== undefined && typeof definition[field] !== "boolean") throw new Error(`${label}.${field} must be true or false`);
   }
   // A blend's width and fineness (lib/blendShapes.ts).
@@ -2416,6 +2426,26 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const value = fan[key];
       if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FAN_REACH)) {
         throw new Error(`${label}.fan.${key} is outside the supported range`);
+      }
+    }
+  }
+  // A stepper motor's settings: a known motor, everything within its limits. Old projects have none.
+  if (definition.stepperMotor !== undefined) {
+    const motor = definition.stepperMotor as Record<string, unknown> | null;
+    if (!motor || typeof motor !== "object" || !STEPPER_MOTOR_ORDER.includes(motor.motor as never)) {
+      throw new Error(`${label}.stepperMotor.motor must be one of ${STEPPER_MOTOR_ORDER.join(", ")}`);
+    }
+    for (const [key, min, max] of [
+      ["clearance", 0, MAX_STEPPER_CLEARANCE],
+      ["shaftLength", MIN_STEPPER_SHAFT, MAX_STEPPER_SHAFT],
+      ["pilotReach", 0, MAX_STEPPER_REACH],
+      ["screwReach", 0, MAX_STEPPER_REACH],
+      ["connectorReach", 0, MAX_STEPPER_REACH],
+      ["connectorClearance", 0, MAX_STEPPER_CONNECTOR_CLEARANCE],
+    ] as const) {
+      const value = motor[key];
+      if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max)) {
+        throw new Error(`${label}.stepperMotor.${key} is outside the supported range`);
       }
     }
   }
@@ -3165,6 +3195,13 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     for (const key of ["corrugatedThickness", "corrugatedPitch"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
+  }
+  if (kind === "gemstone") {
+    if (definition.gemCut !== undefined && definition.gemCut !== null && typeof definition.gemCut !== "string") throw new Error(`${label}.gemCut must be a name`);
+    for (const key of ["gemTable", "gemCrown", "gemGirdle"] as const) {
+      if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
+    }
+    if (definition.gemFlatBack !== undefined && definition.gemFlatBack !== null && typeof definition.gemFlatBack !== "boolean") throw new Error(`${label}.gemFlatBack must be true or false`);
   }
   if (kind === "profileBar") {
     // A profile bar (lib/profileBar): its measures are brought within what the section takes when it is built; only nonsense is refused.
@@ -4266,6 +4303,7 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
   const restoredSavedViews = normalizeSavedViews(document.editor.savedViews);
   const restoredSelectionSets = normalizeSelectionSets(document.editor.selectionSets);
   const restoredDrawingInfo = normalizeDesignDrawingInfo(document.editor.drawingInfo);
+  const restoredPresentationText = normalizePresentationText(document.editor.presentationText);
   const restoredCornerRulers = normalizeSavedCornerRulers(document.editor.cornerRulers);
   const restoredTape = normalizeSavedTape(document.editor.tapeMeasurements);
   // The files were checked with the document; each is copied out of the archive.
@@ -4296,6 +4334,7 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
     ...(restoredSavedViews ? { savedViews: restoredSavedViews } : {}),
     ...(restoredSelectionSets ? { selectionSets: restoredSelectionSets } : {}),
     ...(restoredDrawingInfo ? { drawingInfo: restoredDrawingInfo } : {}),
+    ...(restoredPresentationText ? { presentationText: restoredPresentationText } : {}),
     ...(restoredCornerRulers ? { cornerRulers: restoredCornerRulers } : {}),
     ...(restoredTape ? { tapeMeasurements: restoredTape } : {}),
     ...(document.formatVersion < LYL_FORMAT_VERSION ? { migratedFromVersion: document.formatVersion } : {}),

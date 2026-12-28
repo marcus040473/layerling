@@ -133,7 +133,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_make_mold` | naredi kalup ali matrico iz modela: dvodelni kalup za ulivanje (tudi štiridelni, ulit skozi šiv, z luknjo za stenj), okvir za vlivanje silikona, tanek silikonski kalup z lupino, kalup z jedrom za posodo, dve ohišji za ulivanje polovic kalupa, mavčni kalup iz delov za vlivanje livne mase z natisnjenimi škatlami za njihovo vlivanje, odprt kalup ali žig in matrico za pločevino; pove, kaj zmešati (Kalup in matrica) |
 | `layerling_bar_between_points` | naredi palico med dvema točkama, valj s premerom in dolžino, za katero sega čez vsako točko (Palica vzdolž meritve) |
 | `layerling_make_cable_channel` | spelje okrogel kanal za kabel skozi telo od vstopa do izstopa in sam najde pot z blagimi ovinki (Kabelski kanal) |
-| `layerling_loft_sketches` | poveže dve telesi iz skice v prehod od enega obrisa do drugega (Prehod med skicama) |
+| `layerling_loft_sketches` | združi od 2 do 12 teles iz skice v prehod, raven od obrisa do obrisa ali gladek skozi vse (Prehod med skicama) |
 | `layerling_separate_parts` | razstavi obliko z ločenimi deli, telo iz skice na eno telo za vsak obris |
 | `layerling_split_objects` | razdeli telesa ali luknje z ravnino na dva dela |
 | `layerling_list_edges` | našteje prave robove CAD objekta |
@@ -156,6 +156,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_create_tool_insert` | naredi pladenj z ležišči po meri orodij kot {{ui:shape.toolInsert}} v knjižnici oblik – iz fotografije orodij na listu papirja (A4, Letter in druge velikosti ali s podanimi vogali lista) ali iz risbe SVG, s prostorom okoli orodij, globino ležišč, dnom, vdolbinami za prste, in kot blok za škatlo ali predal ali kot posodo Gridfinity |
 | `layerling_create_sbc_board` | postavi ploščo SBC v pravi velikosti kot {{ui:shape.sbcBoard}} v knjižnici oblik – 27 plošč, med njimi Raspberry Pi, Pico, Arduino, ESP32 in BIGTREETECH Pi, z luknjami in priključki, zračnostjo okoli robnih priključkov, položajem in kot luknjo za izrez ohišja |
 | `layerling_create_fan` | postavi ventilator v pravi velikosti kot {{ui:shape.fan}} v knjižnici oblik – 16 radialnih puhal in aksialnih ventilatorjev (na primer radialni 5015 ali aksialni 30 × 10); vstop, izstop in luknje za vijake lahko segajo ven, da prerežejo steno |
+| `layerling_create_stepper_motor` | postavi koračni motor v pravi velikosti kot {{ui:shape.stepperMotor}} v knjižnici oblik – NEMA 17 s telesom, dolgim 20, 34, 40, 48 ali 60 mm; centrirni rob, luknje za vijake in priključek lahko segajo ven, da prerežejo steno |
 | `layerling_create_folding_handle` | postavi zložljiv ročaj za nošenje, kot {{ui:shape.foldingHandle}} v knjižnici oblik: natisnjen že sestavljen z nosilcema in zatičema, na ploskvi ali pogreznjen v lastno korito |
 | `layerling_create_french_cleat` | postavi French cleat, kot {{ui:shape.frenchCleat}} v knjižnici oblik: letev za steno, letev za predmet ali obe, s poševnino in stožčasto ugreznjenimi luknjami za vijake |
 | `layerling_create_energy_chain` | postavi energijsko verigo, kot {{ui:shape.energyChain}} v knjižnici oblik: členi v spirali, natisnjeni v enem kosu, 10 × 15 ali 15 × 20, po želji s končniki in vratci |
@@ -193,7 +194,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_delete_custom_shape` | odstrani lastno obliko; vstavljena telesa ostanejo |
 | `layerling_show_workplane` | skrije ploščo z njeno mrežo in jo spet prikaže, na primer za sliko spodnje strani (samo pogled) |
 | `layerling_focus_mode` | vklopi in izklopi način osredotočenja: skrije naslovno vrstico in nogo za več prostora (le okvir urejevalnika) |
-| `layerling_view_mode` | vklopi in izklopi predogled (vrstice in plošče skrite, delovna ravnina ostane) ali predstavitev (samo model, cel zaslon); shrani en obrat kot video ali animirani GIF; da predstavitvi lastno ozadje |
+| `layerling_view_mode` | vklopi in izklopi predogled (vrstice in plošče skrite, delovna ravnina ostane) ali predstavitev (samo model, cel zaslon); shrani en obrat kot video ali animirani GIF; da predstavitvi lastno ozadje; pokaže besedilo ob modelu |
 | `layerling_detail_level` | prebere ali nastavi raven podrobnosti urejevalnika ali skice: koliko pomožnih prikazov se riše okoli modela (samo pogled) |
 | `layerling_set_section_view` | prereže pogled vzdolž ravnine, da se vidi notranjost (samo pogled, nič se ne razreže) |
 | `layerling_measurements` | prikaže ali skrije meritve merilnega traku in jih našteje z njihovimi dolžinami, ter skrije ali prikaže mere okoli izbora kot [[Q]], in vnese dolžino za eno od njih, kar premakne telo na njenem koncu kot klik na število |

@@ -133,7 +133,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_make_mold` | skapar en form eller en stans från ett original: en tvådelad form att gjuta i (även i fyra delar, gjuten genom skarven, med vekhål), en gjutlåda för silikon, en tunn silikonhudform med sitt skal, en kärnform för ett kärl, två lådor att gjuta formhalvorna i, en gipsform i delar för gjutlera med utskrivna gjutlådor att gjuta dem i, en öppen form eller en stämpel och en matris för tunt material; den svarar med vad som ska blandas (Gjutform & stans) |
 | `layerling_bar_between_points` | gör en stång mellan två punkter, en cylinder med en diameter och en längd som den fortsätter förbi varje punkt (Stång längs en mätning) |
 | `layerling_make_cable_channel` | drar en rund kanal för en kabel genom en kropp från en ingång till en utgång och letar själv upp vägen med mjuka böjar (Kabelkanal) |
-| `layerling_loft_sketches` | förenar två skisskroppar till en övergång från ena konturen till den andra (Lofta skisser) |
+| `layerling_loft_sketches` | förenar 2 till 12 skisskroppar till ett loft, rakt från kontur till kontur eller mjukt genom alla (Lofta skisser) |
 | `layerling_separate_parts` | delar upp en form i dess lösa delar, en skisskropp i en kropp per kontur |
 | `layerling_split_objects` | skär solider eller hål i två delar med ett plan |
 | `layerling_list_edges` | listar de riktiga CAD-kanterna på ett objekt |
@@ -156,6 +156,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_create_tool_insert` | skapar en insats med fickor formade efter verktyg, som {{ui:shape.toolInsert}} i formbiblioteket – från ett foto av verktygen på ett pappersark (A4, Letter och andra storlekar, eller med arkets hörn angivna) eller från en SVG-ritning, med utrymmet runt verktygen, fickornas djup, botten, greppurtag, och som block för en låda eller utdragslåda eller som Gridfinity-låda |
 | `layerling_create_sbc_board` | placerar ett SBC-kort i verklig storlek, som {{ui:shape.sbcBoard}} i formbiblioteket – 27 kort inklusive Raspberry Pi, Pico, Arduino, ESP32 och BIGTREETECH Pi, med sina hål och kontakter, spelrummet runt kantkontakterna, positionen och som hål för att skära ut ett chassi |
 | `layerling_create_fan` | placerar en fläkt i verklig storlek, som {{ui:shape.fan}} i formbiblioteket – 16 radialfläktar och axialfläktar (som 5015 radialfläkten eller 30 x 10 axialfläkten); inlopp, utlopp och skruvhål kan nå ut för att skära genom en vägg |
+| `layerling_create_stepper_motor` | placerar en stegmotor i verklig storlek, som {{ui:shape.stepperMotor}} i formbiblioteket – NEMA 17 med en kropp på 20, 34, 40, 48 eller 60 mm; styrkragen, skruvhålen och kontakten kan nå ut för att skära genom en vägg |
 | `layerling_create_folding_handle` | placerar ett fällbart bärhandtag, som {{ui:shape.foldingHandle}} i formbiblioteket: färdigmonterat utskrivet med fästen och tappar, på en yta eller försänkt i ett eget tråg |
 | `layerling_create_french_cleat` | placerar en French cleat, som {{ui:shape.frenchCleat}} i formbiblioteket: en list för väggen, en för föremålet eller båda, med sned kant och försänkta skruvhål |
 | `layerling_create_energy_chain` | placerar en kabelkedja, som {{ui:shape.energyChain}} i formbiblioteket: länkarna i en spiral utskrivna i ett stycke, 10 × 15 eller 15 × 20, med ändstycken och luckor om man vill |
@@ -193,7 +194,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |
 | `layerling_show_workplane` | döljer och visar plattan med dess rutnät, till exempel för en bild av undersidan (endast vyn) |
 | `layerling_focus_mode` | slår på och av fokusläge: döljer rubrikraden och sidfoten för mer plats (endast redigerarens ram) |
-| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsytan blir kvar) eller presentationen (bara modellen, helskärm); sparar ett varv som video eller animerad GIF; ger presentationen en egen bakgrund |
+| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsytan blir kvar) eller presentationen (bara modellen, helskärm); sparar ett varv som video eller animerad GIF; ger presentationen en egen bakgrund; visar en text bredvid modellen |
 | `layerling_detail_level` | läser eller ställer in detaljnivån för redigeraren eller skissen: hur många hjälpmedel som ritas runt modellen (endast vyn) |
 | `layerling_set_section_view` | skär upp vyn längs ett plan för att titta inuti (endast vyn, ingenting skärs isär) |
 | `layerling_measurements` | visar eller döljer måttbandets mätningar och listar dem med sina längder, döljer eller visar måtten runt markeringen som [[Q]], och skriver in en längd för en av dem, vilket flyttar kroppen i dess ände precis som ett klick på dess siffra |

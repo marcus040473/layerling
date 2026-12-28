@@ -133,7 +133,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_make_mold` | öntőformát vagy matricát készít egy mestermintából: kétfeles öntőforma (négy részben is, az illesztésen át öntve, kanócfurattal), szilikonöntő keret, vékony szilikon bőrforma héjjal, magos forma edényhez, két tálca a formafelek öntéséhez, több részes gipszforma öntőmasszás öntéshez nyomtatott dobozokkal az öntésükhöz, nyitott forma, vagy bélyeg és matrica lemezhez; megmondja, mit kell összekeverni (Öntőforma és matrica) |
 | `layerling_bar_between_points` | rudat készít két pont között: egy hengert, megadott átmérővel és azzal a hosszal, amennyivel az egyes pontokon túlnyúlik (Rúd egy mérés mentén) |
 | `layerling_make_cable_channel` | kerek kábelcsatornát vezet át egy testen a belépéstől a kilépésig, lágy ívekkel magától megtalálva az utat (Kábelcsatorna) |
-| `layerling_loft_sketches` | két vázlattestet átmenetté köt össze az egyik körvonaltól a másikig (Átmenet vázlatok között) |
+| `layerling_loft_sketches` | 2–12 vázlattestet köt össze átmenetté, egyenesen körvonaltól körvonalig vagy simán mindegyiken át (Átmenet vázlatok között) |
 | `layerling_separate_parts` | egy alakzatot a különálló részeire bont, a vázlattestet körvonalanként egy testre |
 | `layerling_split_objects` | tömör testeket vagy lyukakat vág ketté egy síkkal |
 | `layerling_list_edges` | felsorolja egy objektum valódi CAD-éleit |
@@ -156,6 +156,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_create_tool_insert` | szerszámokhoz igazodó fészkekkel készít betétet, mint az alakzattár {{ui:shape.toolInsert}} eleme – a szerszámokról papírlapon készült fotóból (A4, Letter és más méretek, vagy a papírlap megadott sarkaival) vagy SVG-rajzból, a szerszámok körüli hézaggal, a fészkek mélységével, fenékkel, ujjmélyedésekkel, tömbként dobozhoz vagy fiókhoz, vagy Gridfinity-rekeszként |
 | `layerling_create_sbc_board` | valódi méretű SBC lapot tesz le, mint az alakzatkönyvtár {{ui:shape.sbcBoard}} eleme – 27 lap, köztük Raspberry Pi, Pico, Arduino, ESP32 és BIGTREETECH Pi, furatokkal és csatlakozókkal, a szélső csatlakozók holtjátékával, helyzettel, és kivágásként doboz vágásához |
 | `layerling_create_fan` | valódi méretű ventilátort tesz le, mint az alakzatkönyvtár {{ui:shape.fan}} eleme – 16 radiális és axiális ventilátor (például az 5015 radiális vagy a 30 x 10 axiális ventilátor); a beszívó, a kifúvó és a csavarfuratok kinyúlhatnak, hogy átvágják a falat |
+| `layerling_create_stepper_motor` | valós méretű léptetőmotort tesz le, mint az alakzatkönyvtár {{ui:shape.stepperMotor}} eleme – NEMA 17, 20, 34, 40, 48 vagy 60 mm hosszú testtel; a pereme, a csavarfuratai és a csatlakozója kinyúlhatnak, hogy átvágják a falat |
 | `layerling_create_folding_handle` | lehajtható hordfogantyút tesz le, mint az alakzatkönyvtár {{ui:shape.foldingHandle}} eleme: fülekkel és csapokkal egyben nyomtatva, egy felületen vagy saját tálcába süllyesztve |
 | `layerling_create_french_cleat` | French cleatet tesz le, mint az alakzatkönyvtár {{ui:shape.frenchCleat}} eleme: egy lécet a falra, egyet a tárgyra vagy mindkettőt, ferde éllel és süllyesztett csavarlyukakkal |
 | `layerling_create_energy_chain` | energialáncot tesz le, mint az alakzatkönyvtár {{ui:shape.energyChain}} eleme: a szemek spirálban, egyben nyomtatva, 10 × 15 vagy 15 × 20, kérésre végelemekkel és ajtókkal |
@@ -193,7 +194,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_delete_custom_shape` | eltávolít egy saját alakzatot; a beillesztett testek megmaradnak |
 | `layerling_show_workplane` | elrejti és megmutatja a tárgyasztalt a rácsával, például az alsó oldalról készülő képhez (csak a nézet) |
 | `layerling_focus_mode` | be- és kikapcsolja a fókusz módot: elrejti a címsort és a láblécet, hogy több hely legyen (csak a szerkesztő kerete) |
-| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő); egy fordulatot videóként vagy mozgó GIF-ként ment; saját hátteret ad a bemutatónak |
+| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő); egy fordulatot videóként vagy mozgó GIF-ként ment; saját hátteret ad a bemutatónak; szöveget mutat a modell mellett |
 | `layerling_detail_level` | kiolvassa vagy beállítja a szerkesztő vagy a vázlat részletességét: mennyi segédjelzés látszik a modell körül (csak a nézet) |
 | `layerling_set_section_view` | egy sík mentén felnyitja a nézetet, hogy belenézz (csak a nézet, semmi sem vágódik szét) |
 | `layerling_measurements` | megjeleníti vagy elrejti a mérőszalag méréseit, és felsorolja őket a hosszukkal, és elrejti vagy megjeleníti a kijelölés körüli méreteket, mint a [[Q]], és hosszt ír be az egyikhez, ami a végén lévő testet úgy mozdítja el, mint a számra kattintás |

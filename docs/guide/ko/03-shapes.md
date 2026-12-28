@@ -21,12 +21,12 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 라이브러리에서 제공하는 도형은 다음과 같습니다.
 
-- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.shapedCylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}}(3~24각형), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.profileBar}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}}(측면이 의구(pseudosphere)처럼 나팔 모양으로 안으로 휘거나 돔처럼 바깥으로 휘며, {{ui:prop.curvedConeTop}} 및 {{ui:prop.curvedConeBend}} 속성으로 형태를 조절하고 정밀 바디처럼 속 비우기와 모깎기가 가능합니다), {{ui:shape.pyramid}}(3~24각형 지원, 삼각뿔 포함), {{ui:shape.trapezohedron}}(3~24면이며 두 배 수의 평평한 연꼴 면으로 이루어집니다. 기본값 5는 십면체 주사위 모양이고, 3면에서 높이를 너비의 약 1.0607배로 하면 꼭짓점으로 선 정육면체가 됩니다), {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}}(축에서의 거리의 제곱에 비례하여 높이가 낮아지며 둥근 끝으로 좁아지는 포물면 돔), {{ui:shape.head}}(얼굴, 바이저, 눈구멍이 없는 매끈한 머리 또는 헬멧 소재로, 코스프레 헬멧이나 마네킹을 만들 수 있습니다. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}}, {{ui:prop.headTop}}로 달걀형에서 종 모양을 거쳐 곧은 관까지 바꿀 수 있고, 길이는 원하는 대로 정할 수 있으며, 다른 정밀 바디처럼 속을 비우거나 오프셋하거나 자르는 데 쓸 수 있습니다), {{ui:shape.egg}}(속이 찬 달걀, 또는 {{ui:prop.eggParts}}로 사탕을 채울 수 있는 속 빈 두 반쪽. 돌려 잠그거나 끼우거나 딸깍 맞추며 바로 출력할 수 있게 나란히 놓이고, {{ui:prop.eggWidest}}, {{ui:prop.eggBase}}, {{ui:prop.eggHole}}로 모양을 더 다듬습니다. {{ui:eggParts.crack}}, {{ui:eggParts.broken}}은 들쭉날쭉한 금을 넣어 둘레의 홈이나 두 개의 껍데기로 만듭니다), {{ui:shape.torus}}, {{ui:shape.sector}}, {{ui:shape.arrow}}.
+- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.shapedCylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}}(3~24각형), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.profileBar}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}}(측면이 의구(pseudosphere)처럼 나팔 모양으로 안으로 휘거나 돔처럼 바깥으로 휘며, {{ui:prop.curvedConeTop}} 및 {{ui:prop.curvedConeBend}} 속성으로 형태를 조절하고 정밀 바디처럼 속 비우기와 모깎기가 가능합니다), {{ui:shape.pyramid}}(3~24각형 지원, 삼각뿔 포함), {{ui:shape.trapezohedron}}(3~24면이며 두 배 수의 평평한 연꼴 면으로 이루어집니다. 기본값 5는 십면체 주사위 모양이고, 3면에서 높이를 너비의 약 1.0607배로 하면 꼭짓점으로 선 정육면체가 됩니다), {{ui:shape.gemstone}}, {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}}(축에서의 거리의 제곱에 비례하여 높이가 낮아지며 둥근 끝으로 좁아지는 포물면 돔), {{ui:shape.head}}(얼굴, 바이저, 눈구멍이 없는 매끈한 머리 또는 헬멧 소재로, 코스프레 헬멧이나 마네킹을 만들 수 있습니다. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}}, {{ui:prop.headTop}}로 달걀형에서 종 모양을 거쳐 곧은 관까지 바꿀 수 있고, 길이는 원하는 대로 정할 수 있으며, 다른 정밀 바디처럼 속을 비우거나 오프셋하거나 자르는 데 쓸 수 있습니다), {{ui:shape.egg}}(속이 찬 달걀, 또는 {{ui:prop.eggParts}}로 사탕을 채울 수 있는 속 빈 두 반쪽. 돌려 잠그거나 끼우거나 딸깍 맞추며 바로 출력할 수 있게 나란히 놓이고, {{ui:prop.eggWidest}}, {{ui:prop.eggBase}}, {{ui:prop.eggHole}}로 모양을 더 다듬습니다. {{ui:eggParts.crack}}, {{ui:eggParts.broken}}은 들쭉날쭉한 금을 넣어 둘레의 홈이나 두 개의 껍데기로 만듭니다), {{ui:shape.torus}}, {{ui:shape.sector}}, {{ui:shape.arrow}}.
 - **{{ui:library.section.vessels}}:** 사각형에서 원형 등으로 윤곽선을 잇는 {{ui:shape.loft}}, {{ui:shape.tube}}, 최대 12개의 직선 구간과 굽은 연결부로 이루어진 {{ui:shape.bentTube}}, {{ui:shape.vase}}, {{ui:vase.purposePot}} 및 {{ui:prop.vaseLamp}}.
 - **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 및 {{ui:magnetPocket.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 구멍을 직접 뚫습니다. {{ui:shape.keyhole}}를 쓰면 부품을 벽의 못이나 나사에 걸 수 있습니다.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, {{ui:shape.turningKnob}}(시판 볼트·너트·인서트·샤프트용 별형·날개형·포인터형·홈형 그립), 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, {{ui:shape.dovetail}} 및 {{ui:shape.pipeClamp}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} 및 {{ui:shape.bearing}}.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} 및 {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} 도형은 마운트나 케이스를 설계할 때 사용할 수 있는 실제 치수의 NEMA 17 모터입니다.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
@@ -546,6 +546,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 - {{ui:prop.width}}와 {{ui:prop.height}}는 언제나 닫힌 달걀의 크기이며, 두 부분이 나란히 놓이면 자리를 더 차지합니다. {{ui:prop.eggWidest}}은 달걀의 가장 넓은 부분이 바닥에서 얼마나 높은지 정합니다. {{ui:prop.eggBase}}이 있으면 안정되게 서고, 없으면 한 조각 달걀은 출력 베드에 거의 닿지 않습니다. {{ui:prop.eggHole}}은 달걀 끝을 지나며, 한 조각 달걀에서는 바닥까지 뚫립니다.
 - 두 반쪽은 가장 넓은 곳에서 나뉩니다. {{ui:eggParts.screw}}: 나사산이 둘을 잡아 줍니다({{ui:prop.pitch}}로 나사산이 얼마나 굵은지 정합니다). {{ui:eggParts.slip}}: 마찰이 둘을 잡아 줍니다. {{ui:eggParts.click}}: 돌기가 홈에 딸깍 걸립니다. 이런 달걀은 너비가 20 mm 이상, 높이가 30 mm 이상이며, 더 작은 달걀은 이 크기로 커집니다.
+- {{ui:eggParts.hinge}}: 달걀이 상자처럼 열리고 닫힙니다. 두 반쪽을 놓인 그대로 출력해 맞춘 다음, 1.75 mm 필라멘트 조각을 핀으로 경첩에 끼웁니다. 필요한 길이는 {{ui:prop.eggParts}} 아래에 표시됩니다. 앞쪽에서는 돌기가 딸깍 잠기고(세기는 {{ui:prop.eggBead}}로 정합니다), 그 위의 작은 탭으로 엽니다. 여기서는 목의 길이가 정해져 있습니다.
 - {{ui:prop.eggNeck}}는 아래 반쪽이 위 반쪽에 들어가는 깊이이며, 목이 길수록 더 잘 잡아 줍니다. {{ui:prop.bearingClearance}}은 둘 사이의 한쪽 간격입니다. 너무 빡빡하면 늘리고 너무 헐거우면 줄이세요. 새 달걀에서는 (출력 장에서 설명하는) 끼워맞춤 테스트로 프린터의 유격을 측정한 적이 있으면 그 값에서 시작하고, 그렇지 않으면 0.2 mm로 시작합니다. 밀어 끼우는 두 반쪽은 마찰로만 고정되므로 그 절반 값에서 시작합니다. 딸깍식에서 얼마나 단단히 닫히는지는 간격이 아니라 {{ui:prop.eggBead}} 값이 정합니다. 끼워지지 않으면 줄이고 너무 쉽게 빠지면 늘리세요.
 - {{ui:eggParts.crack}}: 홈이 달걀 둘레를 지그재그로 돕니다. {{ui:prop.eggCrackWidth}}와 {{ui:prop.eggCrackDepth}}로 정합니다. {{ui:eggParts.broken}}: 들쭉날쭉한 가장자리가 서로 맞물리는 속 빈 껍데기 두 개이며, 둘을 잡아 주는 이음은 없습니다. 두 경우 모두 {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}}, {{ui:prop.eggCrackAt}}로 금의 모양을 정합니다.
 - 달걀은 크기에 맞는 변의 수로 그려집니다. {{ui:prop.sidesFollowSize}} 설정을 끄면 {{ui:prop.sides}} 값을 32에서 512까지 4 단위로 직접 정할 수 있으며, 이 값은 둘레와 아래에서 위로 가는 방향에 모두 적용됩니다. 서로 끼워지는 반쪽은 사이의 틈이 유지되도록 크기에 필요한 것보다 거칠어지지 않습니다. 정밀 바디는 항상 둥급니다.
@@ -575,15 +576,28 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ## 골판
 
-{{ui:library.section.architecture}}에 있는 {{ui:shape.corrugatedSheet}}은 모형 집, 창고, 헛간의 지붕과 외벽에 씁니다. {{ui:prop.corrugatedType}}에서 단면을 고릅니다: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.seam}}.
+{{ui:library.section.architecture}}에 있는 {{ui:shape.corrugatedSheet}}은 모형 집, 창고, 헛간의 지붕과 외벽에 씁니다. {{ui:prop.corrugatedType}}에서 단면을 고릅니다: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}}, {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}}와 {{ui:prop.height}}는 단면의 바깥 치수이고, {{ui:prop.length}}는 골을 따라가는 길이입니다. {{ui:prop.corrugatedThickness}}는 판 자체의 두께입니다.
 - {{ui:prop.corrugatedPitch}}는 한 마루에서 다음 마루까지의 거리입니다. 너비에는 항상 정수 개가 들어가므로 판은 맞는 값 중 가장 가까운 피치로 만들어지며, 설정 아래 줄에 그 값이 표시됩니다. 양쪽 가장자리는 평평하게 끝나므로 두 판을 나란히 놓으면 무늬가 이어집니다.
+- {{ui:corrugated.rPanel}}과 {{ui:corrugated.agPanel}}은 북미의 금속 건물 대부분에 쓰이는 두 가지 판입니다. 둘 다 실제 판의 비율로 시작합니다. 피치는 R 패널이 높이의 9.6배(12 대 1 1/4인치), Ag 패널이 12배(9 대 3/4인치)입니다. 판의 너비를 피치의 정수배로 하면 비율이 정확히 맞습니다.
 - 작은 골은 눕혀서 출력할 수 있습니다. 골이 큰 판은 끝으로 세우세요. 그러지 않으면 마루에 서포트가 필요합니다.
 
 판은 정확한 바디입니다. 구멍을 뚫고 모서리를 둥글게 할 수 있으며, STEP 내보내기도 그대로 기록합니다.
 
-![네 가지 골판을 나란히 놓은 모습: 물결형, 사다리꼴, 리브형, 돌출이음.](shot:corrugated-sheet)
+![여섯 가지 골판을 나란히 놓은 모습: 물결형, 사다리꼴, 리브형, R 패널, Ag 패널, 돌출이음.](shot:corrugated-sheet)
+
+## 보석
+
+{{ui:library.section.basic}}의 {{ui:shape.gemstone}}은 장식과 주얼리용 보석을 만듭니다. {{ui:prop.gemCut}}에서 여섯 가지 컷을 고를 수 있습니다: {{ui:gem.cut.round}}, {{ui:gem.cut.emerald}}, {{ui:gem.cut.princess}}, {{ui:gem.cut.pear}}, {{ui:gem.cut.marquise}} 또는 매끄러운 {{ui:gem.cut.cabochon}}.
+
+- {{ui:prop.gemTable}}은 너비 대비 상단 테이블 비율을, {{ui:prop.gemGirdle}}은 수직 테두리 두께(mm)를, {{ui:prop.gemCrown}}은 전체 보석에서 크라운 높이 비율을 정합니다.
+- {{ui:prop.gemFlatBack}}은 기본적으로 켜져 있어 접착과 서포트 없는 출력에 알맞습니다. 끄면 뾰족한 전체 보석이 되며, 서포트를 사용하거나 테이블 면을 바닥에 두고 출력합니다.
+- 딱 맞는 난집을 만들려면 보석을 복제해 약간 키운 뒤 구멍으로 바꾸어 바탕과 그룹화하세요.
+
+모든 컷은 정확한 CAD 솔리드로 생성되어 모서리 필렛과 STEP 내보내기를 지원합니다.
+
+![여섯 가지 컷을 나란히 놓은 모습.](shot:gemstone)
 
 ## 변형 원기둥
 

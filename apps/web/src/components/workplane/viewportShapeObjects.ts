@@ -8,6 +8,7 @@ import { partColorFaces, type PartColorFaces, type PartColorInput, type PartColo
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
+import { toldOpaque } from "@/lib/selectionTransparency";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
@@ -70,6 +71,7 @@ import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pi
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
+import { createGemstoneGeometry } from "@/lib/gemstoneGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
@@ -507,7 +509,28 @@ export function clamp(value: number, min: number, max: number) {
 }
 
 
+/** What tapeStore keeps of a key: a longer one was left out of the saved design, and its measurement fitted any body. */
+const TAPE_TOPOLOGY_KEY_LONGEST = 200;
+
+/** A long key as two running sums over all of it: only ever compared, never read. */
+function shortTapeTopologyKey(key: string) {
+  let a = 0x811c9dc5;
+  let b = 0x9e3779b1;
+  for (let index = 0; index < key.length; index += 1) {
+    const code = key.charCodeAt(index);
+    a = Math.imul(a ^ code, 0x01000193);
+    b = Math.imul(b ^ code, 0x85ebca6b) + index | 0;
+  }
+  return `${key.length}:${(a >>> 0).toString(36)}:${(b >>> 0).toString(36)}`;
+}
+
 export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
+  const key = tapeShapeTopologyText(shape);
+  return key.length > TAPE_TOPOLOGY_KEY_LONGEST ? shortTapeTopologyKey(key) : key;
+}
+
+/** The form of a body in full, before a long one is made short. */
+export function tapeShapeTopologyText(shape: WorkplaneShape): string {
   const positions = shape.importedMesh?.positions ?? [];
   const positionSample = positions.length > 0
     ? Array.from({ length: Math.min(12, positions.length) }, (_, index) => positions[Math.floor(index * (positions.length - 1) / Math.max(1, Math.min(12, positions.length) - 1))]?.toFixed(4) ?? "0").join(",")
@@ -602,6 +625,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
     eggBead: shape.eggBead,
+    // The knuckles of a hinged egg are joined to its halves once the kernel is there (eggGeometry.ts).
+    eggKernel: shape.kind === "egg" && shape.eggParts === "hinge" ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -782,6 +807,11 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
     corrugatedPitch: shape.corrugatedPitch,
+    gemCut: shape.gemCut,
+    gemTable: shape.gemTable,
+    gemCrown: shape.gemCrown,
+    gemGirdle: shape.gemGirdle,
+    gemFlatBack: shape.gemFlatBack,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -1304,7 +1334,8 @@ export function shapeMaterialSignature(shape: WorkplaneShape): string {
     letterColor: gridfinityLabelColor(shape),
     hole: shape.hole ? `${strongHoles ? "strong" : "plain"}:${holeOpacitySetting}:${holeColorSetting.mode}:${holeColorSetting.color}` : false,
     flushFlicker: shape.hole || !keepsMaterialAcrossSelection(shape) ? flushFaces === "flicker" : false,
-    transparent: Boolean(shape.transparent),
+    // A group switched opaque draws see-through parts opaque; one without a setting leaves them as they are.
+    transparent: toldOpaque(shape) ? "off" : Boolean(shape.transparent),
     // A material look of its own (Discussion #1529) draws the body with another material.
     finish: shapeFinish(shape) ?? "",
     multicolor: shape.groupedShapes?.length ? groupShowsPartColors(shape) : undefined,
@@ -1524,6 +1555,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
     eggBead: shape.eggBead,
+    // The knuckles of a hinged egg are joined to its halves once the kernel is there (eggGeometry.ts).
+    eggKernel: shape.kind === "egg" && shape.eggParts === "hinge" ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -1704,6 +1737,11 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
     corrugatedPitch: shape.corrugatedPitch,
+    gemCut: shape.gemCut,
+    gemTable: shape.gemTable,
+    gemCrown: shape.gemCrown,
+    gemGirdle: shape.gemGirdle,
+    gemFlatBack: shape.gemFlatBack,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -3821,6 +3859,8 @@ function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): Workplane
     ? { ...child, finish, paint: ownPaint }
     : { ...child, color: group.color, finish, multicolor: false, gridfinityLabelColor: undefined, paint: undefined };
   if (group.transparent) return { ...tinted, transparent: true };
+  // Switched opaque, it is so with see-through parts too (#3163).
+  if (toldOpaque(group)) return { ...tinted, transparent: false };
   return tinted;
 }
 
@@ -4927,6 +4967,9 @@ export function createShapeObject(
     case "corrugatedSheet":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createCorrugatedSheetGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "gemstone":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createGemstoneGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "vesaPlate":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createVesaPlateGeometry({ ...shape, width, depth, height })), material, shape);
       break;
@@ -5578,7 +5621,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
@@ -5614,12 +5657,12 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "marbleTrack" || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "marbleTrack" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.
-      // So are a house roof's faces: the ridge of a flat pitch folds by a few degrees only.
-      const sharpPolyhedronEdges = (shape.kind === "trapezohedron" || shape.kind === "houseRoof") && !twisted && !shape.importedMesh;
+      // So are a house roof's faces: the ridge of a flat pitch folds by a few degrees only. And a faceted gemstone's.
+      const sharpPolyhedronEdges = (shape.kind === "trapezohedron" || shape.kind === "houseRoof" || (shape.kind === "gemstone" && shape.gemCut !== "cabochon")) && !twisted && !shape.importedMesh;
       const edgesGeometry = sharpPolyhedronEdges
         ? getEdgesGeometry(shape, edgeSource, 1)
         : !selectedOutline && allEdgeLines

@@ -133,7 +133,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_make_mold` | 從原型製作模具或沖模：用於澆注的兩半式模具（也可分成四塊、從分模縫澆注並帶燭芯孔）、矽膠澆注框、帶外殼的矽膠皮模、用於容器的帶芯模具、用來澆注模具兩半的兩個外殼、帶列印模盒的多塊石膏注漿模、開放式模具，或用於薄片的壓頭與凹模；並回覆所需的調配量（模具與沖模） |
 | `layerling_bar_between_points` | 在兩點之間產生一根桿，即一個圓柱體，可指定直徑和超出每個點的長度（沿量測產生桿） |
 | `layerling_make_cable_channel` | 在實體中從入口到出口開出一條圓形纜線通道，自行以平緩彎角找出路徑（纜線通道） |
-| `layerling_loft_sketches` | 把兩個草圖實體放樣連接成從一個輪廓過渡到另一個輪廓的實體（草圖間放樣） |
+| `layerling_loft_sketches` | 將 2 到 12 個草圖實體連接成放樣，可在輪廓之間直連，也可平滑穿過全部 （草圖間放樣） |
 | `layerling_separate_parts` | 把形狀分離成各自的鬆散部件；草圖實體則依輪廓拆成每個輪廓一個實體 |
 | `layerling_split_objects` | 用平面把實體或孔切成兩半 |
 | `layerling_list_edges` | 列出一個物件真實的 CAD 邊 |
@@ -156,6 +156,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_create_tool_insert` | 做出帶有貼合工具的凹槽的托盤，就像形狀庫中的 {{ui:shape.toolInsert}}——依據工具放在一張紙上的照片（A4、Letter 等尺寸，或指定紙張的四個角）或 SVG 圖形，可設定工具四周的餘量、凹槽深度、底面、指槽，並可做成用於盒子或抽屜的方塊，或做成 Gridfinity 收納盒 |
 | `layerling_create_sbc_board` | 放置按實際尺寸的 SBC 主機板，就像形狀庫中的 {{ui:shape.sbcBoard}}——27 款主機板，包括 Raspberry Pi、Pico、Arduino、ESP32 和 BIGTREETECH Pi，帶孔和接頭，可設定邊緣接頭的間隙與位置，也可作為孔來切割外殼 |
 | `layerling_create_fan` | 放置按實際尺寸的風扇，就像形狀庫中的 {{ui:shape.fan}}——16 款離心鼓風機和軸流風扇（如 5015 鼓風機或 30 x 10 軸流風扇）；進風口、出風口和螺絲孔可以向外延伸以切穿壁 |
+| `layerling_create_stepper_motor` | 放置按實際尺寸的步進馬達，就像形狀庫中的 {{ui:shape.stepperMotor}}——NEMA 17，機身長 20、34、40、48 或 60 mm；止口、螺絲孔和接頭可以向外延伸以切穿壁 |
 | `layerling_create_folding_handle` | 放置一個折疊提把，就像形狀庫中的 {{ui:shape.foldingHandle}}：連同支座和銷軸一次列印組裝完成，可放在面上或嵌入自帶的托槽 |
 | `layerling_create_french_cleat` | 放置法式掛條，就像形狀庫中的 {{ui:shape.frenchCleat}}：牆面用一根、物品用一根，或兩根都要，帶斜面和沉頭螺絲孔 |
 | `layerling_create_energy_chain` | 放置拖鏈,如形狀庫中的 {{ui:shape.energyChain}}:鏈環呈螺旋一體列印,10 × 15 或 15 × 20,可選附端件和門 |
@@ -193,7 +194,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_delete_custom_shape` | 移除自訂形狀；已插入的實體會保留 |
 | `layerling_show_workplane` | 隱藏或顯示帶格線的平台，例如為了拍攝底面（只影響檢視） |
 | `layerling_focus_mode` | 開啟或關閉專注模式：隱藏標題列和頁尾以留出更多空間（只影響編輯器框架） |
-| `layerling_view_mode` | 開關預覽（隱藏工具列與面板，保留工作平面）或簡報（只顯示模型，全螢幕）；把一圈旋轉儲存為影片或動態 GIF；為簡報設定單獨的背景 |
+| `layerling_view_mode` | 開關預覽（隱藏工具列與面板，保留工作平面）或簡報（只顯示模型，全螢幕）；把一圈旋轉儲存為影片或動態 GIF；為簡報設定單獨的背景；在模型旁顯示文字 |
 | `layerling_detail_level` | 讀取或設定編輯器或草圖的細節等級：模型周圍繪製多少輔助顯示（只影響檢視） |
 | `layerling_set_section_view` | 沿平面剖開檢視以查看內部（只影響檢視，不會真的切開任何東西） |
 | `layerling_measurements` | 顯示或隱藏捲尺的量測，並列出它們及其長度，並像 [[Q]] 一樣隱藏或顯示所選物件周圍的尺寸，並可為其中一個量測輸入長度，像點擊其數字一樣移動其一端的實體 |

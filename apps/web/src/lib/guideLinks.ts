@@ -129,6 +129,8 @@ export const GUIDE_SECTIONS = {
   profileBar: { chapter: "shapes", en: "profile-bar", de: "profilstab", fr: "barre-profilee", nl: "profielstaaf", ru: "profilnyy-brus", cs: "profilova-tyc", sl: "profilna-palica", da: "profilstang", es: "barra-perfilada", it: "barra-profilata", pl: "pret-profilowy", fi: "profiilitanko", hu: "profilrud", ms: "bar-profil", nb: "profilstang", "pt-br": "barra-perfilada", "pt-pt": "barra-perfilada", ro: "bara-profilata", sv: "profilstang", tr: "profil-cubuk", uk: "profilna-balka" },
   // The corrugated sheet (Discussion #2824) follows the profile bar.
   corrugatedSheet: { chapter: "shapes", en: "corrugated-sheet", de: "wellblech", fr: "tole-ondulee", nl: "golfplaat", ru: "volnistyy-list", cs: "vlnity-plech", sl: "valovita-plocevina", da: "b-lgeplade", es: "chapa-ondulada", it: "lamiera-ondulata", pl: "blacha-falista", fi: "aaltopelti", hu: "hullamlemez", ms: "kepingan-beralun", nb: "b-lgeplate", "pt-br": "chapa-ondulada", "pt-pt": "chapa-ondulada", ro: "tabla-ondulata", sv: "korrugerad-plat", tr: "oluklu-sac", uk: "khvilyastiy-list" },
+  // The gemstone (Discussion #3161) follows the corrugated sheet.
+  gemstone: { chapter: "shapes", en: "gemstone", de: "edelstein", fr: "pierre-precieuse", nl: "edelsteen", ru: "dragotsennyy-kamen", cs: "drahokam", sl: "dragi-kamen", da: "delsten", es: "gema", it: "gemma", pl: "kamien-szlachetny", fi: "jalokivi", hu: "dragako", ms: "batu-permata", nb: "edelsten", "pt-br": "gema", "pt-pt": "gema", ro: "piatra-pretioasa", sv: "aedelsten", tr: "degerli-tas", uk: "koshtovniy-kamin" },
   shapedCylinder: { chapter: "shapes", en: "shaped-cylinder", de: "formbarer-zylinder", fr: "cylindre-modelable", nl: "vormbare-cilinder", ru: "figurnyy-tsilindr", cs: "tvarovatelny-valec", sl: "oblikovani-valj", da: "formbar-cylinder", es: "cilindro-moldeable", it: "cilindro-modellabile", pl: "walec-ksztaltowany", fi: "muotoiltava-sylinteri", hu: "formazhato-henger", ms: "silinder-boleh-bentuk", nb: "formbar-sylinder", "pt-br": "cilindro-moldavel", "pt-pt": "cilindro-moldavel", ro: "cilindru-modelabil", sv: "formbar-cylinder", tr: "sekillendirilebilir-silindir", uk: "figurniy-tsilindr" },
   // The keyhole hanger (Discussion #2788) has its section at the end of the shapes chapter, after the pipe clamp.
   keyhole: { chapter: "shapes", en: "keyhole-hanger", de: "schluesselloch-aufhaenger", fr: "accroche-en-trou-de-serrure", nl: "sleutelgat-ophanging", ru: "podves-zamochnaya-skvazhina", cs: "zavesny-otvor-klicova-dirka", sl: "obesalo-s-kljucavnicno-odprtino", da: "n-glehulsoph-ng", es: "colgador-de-ojo-de-cerradura", it: "asola-a-buco-di-serratura", pl: "otwor-na-zawieszenie-dziurka-od-klucza", fi: "avaimenreikaeripustin", hu: "kulcslyuk-akaszto", ms: "penyangkut-lubang-kunci", nb: "n-kkelhullsoppheng", "pt-br": "furo-de-pendurar-tipo-fechadura", "pt-pt": "furo-de-pendurar-tipo-fechadura", ro: "agatatoare-tip-gaura-de-cheie", sv: "nyckelhalsupphaengning", tr: "anahtar-deligi-ask", uk: "pidvis-zamkova-shchilina" },
@@ -148,6 +150,8 @@ export const GUIDE_SECTIONS = {
   // The tool insert stands beside Gridfinity in the library and has its own section after it.
   toolInsert: { chapter: "threads", "pt-br": "organizador-de-ferramentas", fi: "tyoekalusisaeosa", nb: "verkt-yinnsats", ro: "insertie-pentru-scule", ar: "tool-insert", cs: "vlozka-na-naradi", da: "v-rkt-jsindsats", de: "werkzeugeinlage", en: "tool-insert", es: "organizador-de-herramientas", fr: "range-outils", hu: "szerszambetet", it: "inserto-per-attrezzi", nl: "gereedschapsinleg", pl: "wkladka-na-narzedzia", ru: "vstavka-dlya-instrumentov", sl: "vlozek-za-orodje", sv: "verktygsinsats", uk: "lozhement-dlya-instrumentiv" },
   sbcBoard: { chapter: "threads", "pt-br": "placas-sbc", de: "sbc-platinen", en: "sbc-boards", nl: "sbc-borden", ru: "platy-sbc", cs: "desky-sbc", hu: "sbc-lapok", es: "placas-sbc", sv: "sbc-kort", uk: "plati-sbc" },
+  // The stepper motor has its section after the SBC boards.
+  stepperMotor: { chapter: "threads", en: "stepper-motors", cs: "krokove-motory", da: "stepmotorer", de: "schrittmotoren", es: "motores-paso-a-paso", fi: "askelmoottorit", fr: "moteurs-pas-a-pas", hu: "leptetomotorok", it: "motori-passo-passo", ms: "motor-pelangkah", nb: "steppermotorer", nl: "stappenmotoren", pl: "silniki-krokowe", "pt-br": "motores-de-passo", "pt-pt": "motores-de-passo", ro: "motoare-pas-cu-pas", ru: "shagovye-dvigateli", sl: "koracni-motorji", sv: "stegmotorer", tr: "step-motorlar", uk: "krokovi-dviguni" },
   screwHoles: { chapter: "threads", "pt-br": "rebaixo-e-escareado", de: "stufen-und-senkbohrung", en: "counterbore-and-countersink", nl: "verzinkboring-en-verzinking", ru: "tsekovka-i-zenkovka", cs: "valcove-a-kuzelove-zahloubeni", sl: "stopnicasta-in-udirna-izvrtina", hu: "hengeres-es-kupos-suellyesztes", es: "escariado-y-avellanado", sv: "planfoersaenkning-och-foersaenkning", uk: "tsekuvannya-y-zenkuvannya" },
   ruler: { chapter: "measuring", "pt-br": "a-regua", de: "das-lineal", en: "the-ruler", nl: "de-liniaal", ru: "lineyka", cs: "pravitko", sl: "ravnilo", hu: "a-vonalzo", es: "la-regla", sv: "linjalen", uk: "liniyka" },
   printer: { chapter: "printing", de: "den-drucker-waehlen", en: "choosing-your-printer", nl: "je-printer-kiezen", "pt-br": "escolhendo-a-sua-impressora", ru: "vybor-printera", cs: "vyber-tiskarny", sl: "izbira-tiskalnika", hu: "a-nyomtatod-kivalasztasa", es: "elegir-tu-impresora", sv: "vaelja-skrivare", uk: "vibir-printera" },
@@ -247,6 +251,7 @@ type GuideShape = {
   sbcBoard?: unknown;
   imagePlate?: unknown;
   fan?: unknown;
+  stepperMotor?: unknown;
   foldingHandle?: unknown;
   frenchCleat?: unknown;
   energyChain?: unknown;
@@ -261,6 +266,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.qrCode) return "qrCode";
   // An SBC board (#1098) is a group, but it is explained next to the port openings.
   if (shape.sbcBoard) return "sbcBoard";
+  // A stepper motor has its section right after them.
+  if (shape.stepperMotor) return "stepperMotor";
   // A reference image (#680) is explained with the other measuring aids.
   if (shape.imagePlate) return "referenceImage";
   // A fan is a group, but it comes from the shape library and is named where the library is explained.
@@ -360,6 +367,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "arrow";
     case "egg":
       return "egg";
+    case "gemstone":
+      return "gemstone";
     case "shapedCylinder":
       return "shapedCylinder";
     case "keyhole":

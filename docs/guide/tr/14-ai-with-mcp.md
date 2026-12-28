@@ -133,7 +133,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_make_mold` | bir ana modelden kalıp veya zımba yapar: içine döküm yapmak için iki parçalı kalıp (ayrıca dört parçalı, birleşim yerinden dökülen, fitil delikli), silikon döküm kutusu, kabuğuyla birlikte silikon cilt kalıbı, bir kap için maça kalıbı, bir kalıbın yarılarını dökmek için iki kalıp kasası, dökmek için basılmış kasalarıyla parçalı alçı döküm çamuru kalıbı, açık kalıp veya sac için damga ve matris; neyin karıştırılacağıyla yanıt verir (Kalıp ve zımba) |
 | `layerling_bar_between_points` | iki nokta arasında bir çubuk oluşturur: çapı ve her noktanın ötesine uzandığı uzunluk verilen bir silindir (Ölçüm boyunca çubuk) |
 | `layerling_make_cable_channel` | bir gövdenin içinden girişten çıkışa doğru yumuşak kıvrımlarla yolunu kendisi bularak kablo için yuvarlak bir kanal geçirir (Kablo kanalı) |
-| `layerling_loft_sketches` | iki eskiz gövdesini bir dış hattan diğerine loft ile birleştirir (Eskizleri loft et) |
+| `layerling_loft_sketches` | 2 ila 12 eskiz gövdesini bir geçişte birleştirir, hattan hatta düz ya da hepsinden pürüzsüz (Eskizleri loft et) |
 | `layerling_separate_parts` | bir şekli ayrı parçalarına, bir eskiz gövdesini ise dış hat başına bir gövdeye ayırır |
 | `layerling_split_objects` | katıları veya delikleri bir düzlemle ikiye böler |
 | `layerling_list_edges` | bir nesnenin gerçek CAD kenarlarını listeler |
@@ -156,6 +156,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_create_tool_insert` | şekil kitaplığındaki {{ui:shape.toolInsert}} gibi, aletlere uyan yuvaları olan bir tepsi yapar - aletlerin bir kâğıt üzerindeki fotoğrafından (A4, Letter ve başka boyutlar ya da verilen kâğıt köşeleri) veya bir SVG çiziminden; aletlerin çevresindeki boşluk, yuva derinliği, taban, parmak oyukları ile, bir kutu ya da çekmece için blok veya Gridfinity kutusu olarak |
 | `layerling_create_sbc_board` | şekil kitaplığındaki {{ui:shape.sbcBoard}} gibi gerçek boyutunda bir SBC kartı yerleştirir - Raspberry Pi, Pico, Arduino, ESP32 ve BIGTREETECH Pi dahil 27 kart; delikleri ve konnektörleri, kenar konnektörlerinin etrafındaki boşluk payı, konumu ve bir kasayı kesmek için delik olarak kullanımıyla birlikte |
 | `layerling_create_fan` | şekil kitaplığındaki {{ui:shape.fan}} gibi gerçek boyutunda bir fan yerleştirir - 16 radyal üfleyici ve eksenel fan (5015 salyangoz fan veya 30 x 10 eksenel fan gibi); girişi, çıkışı ve vida delikleri bir duvarı kesip geçecek şekilde dışarı uzanabilir |
+| `layerling_create_stepper_motor` | şekil kitaplığındaki {{ui:shape.stepperMotor}} gibi gerçek boyutunda bir step motor yerleştirir - 20, 34, 40, 48 veya 60 mm uzunluğunda gövdeli NEMA 17; merkezleme çıkıntısı, vida delikleri ve konektörü bir duvarı kesip geçecek şekilde dışarı uzanabilir |
 | `layerling_create_folding_handle` | şekil kitaplığındaki {{ui:shape.foldingHandle}} gibi katlanır bir taşıma kulpu yerleştirir: kulakçıkları ve pimleriyle yerinde basılır, bir yüzeyin üzerinde veya kendi tepsisine gömülü olarak |
 | `layerling_create_french_cleat` | şekil kitaplığındaki {{ui:shape.frenchCleat}} gibi bir French cleat yerleştirir: duvar için bir çıta, nesne için bir çıta ya da ikisi birden, eğimli kenar ve havşalı vida delikleriyle |
 | `layerling_create_energy_chain` | şekil kitaplığındaki {{ui:shape.energyChain}} gibi bir kablo zinciri yerleştirir: baklalar spiral halinde tek parça basılır, 10 × 15 ya da 15 × 20, istenirse uç parçalar ve kapaklarla |
@@ -193,7 +194,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_delete_custom_shape` | bir özel şekli kaldırır; eklenmiş gövdeler kalır |
 | `layerling_show_workplane` | örneğin alt tarafın görüntüsünü almak için ızgarasıyla birlikte tablayı gizler ve gösterir (yalnızca görünüm) |
 | `layerling_focus_mode` | odak modunu açar ve kapatır: daha fazla alan için başlık satırını ve alt bilgiyi gizler (yalnızca düzenleyicinin çerçevesi) |
-| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır; bir turu video veya hareketli GIF olarak kaydeder; sunuma kendi arka planını verir |
+| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır; bir turu video veya hareketli GIF olarak kaydeder; sunuma kendi arka planını verir; modelin yanında bir metin gösterir |
 | `layerling_detail_level` | düzenleyicinin veya eskizin ayrıntı düzeyini okur veya ayarlar: modelin etrafında ne kadar yardımcı öğe çizileceğini belirler (yalnızca görünüm) |
 | `layerling_set_section_view` | içine bakmak için görünümü bir düzlem boyunca kesip açar (yalnızca görünüm, hiçbir şey kesilmez) |
 | `layerling_measurements` | şerit metrenin ölçümlerini gösterir veya gizler ve uzunluklarıyla listeler, [[Q]] gibi seçimin etrafındaki boyutları gizler veya gösterir ve bunlardan biri için bir uzunluk girer; bu da sonundaki gövdeyi sayısına tıklanmış gibi taşır |

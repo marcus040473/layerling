@@ -25,8 +25,8 @@ import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
-import { groupDisplayMergeable, groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
-import { withSharedSeeThrough } from "@/lib/selectionTransparency";
+import { groupDisplayMergeable, groupShowsPartColors, groupStartsInOneColour, multicolorIsFromPaint } from "@/lib/groupColors";
+import { toldOpaque, transparencySetting, withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartPaint, showsForeignPaint } from "@/lib/groupPaint";
@@ -46,6 +46,7 @@ import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNe
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { profileBarIsStretched, profileBarScaledPatch } from "@/lib/profileBar";
 import { corrugatedIsStretched, corrugatedScaledPatch } from "@/lib/corrugatedSheet";
+import { gemstoneIsStretched, gemstoneScaledPatch } from "@/lib/gemstone";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofIsStretched, houseRoofScaledPatch } from "@/lib/houseRoof";
 import { shapedIsStretched, shapedScaledPatch } from "@/lib/shapedCylinder";
@@ -674,6 +675,7 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "cove",
   "profileBar",
   "corrugatedSheet",
+  "gemstone",
   "crescent",
   "arrow",
   "torus",
@@ -2929,7 +2931,7 @@ async function stretchGroupByParts(
       id: group.id,
       name: group.name,
       hidden: group.hidden,
-      ...(group.transparent ? { transparent: true } : {}),
+      ...(group.transparent ? { transparent: true } : toldOpaque(group) ? { transparent: transparencySetting(part, false) } : {}),
       finish,
       ...appearance,
     }));
@@ -2957,7 +2959,7 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
       ...withNewName(part, name),
       id,
       hidden: group.hidden,
-      ...(group.transparent ? { transparent: true } : {}),
+      ...(group.transparent ? { transparent: true } : toldOpaque(group) ? { transparent: transparencySetting(part, false) } : {}),
       finish,
       ...appearance,
     };
@@ -6015,7 +6017,7 @@ export function rebuiltGroupFinish(
 }
 
 /**
- * A group the person makes of plain solids is drawn as one body, so it starts in one colour; Multicolor brings
+ * A group the person makes of plain solids is one body, so it starts in one colour; Multicolor brings
  * the parts' colours back. Groups saved before keep showing their parts' colours (#1029), and so do the groups
  * the editor makes itself (a name tag's plate and letters). A painted body among them brings its colours along, so the
  * group starts with Multicolor on, as one with a hole cut into it does.
@@ -6024,7 +6026,7 @@ function newPlainGroup(selection: WorkplaneShape[]): WorkplaneShape | null {
   const group = groupedShape(selection);
   if (!group) return null;
   const painted = !group.hole && selection.some((shape) => !shape.locked && showsForeignPaint(shape));
-  if (!groupDisplayMergeable({ ...group, multicolor: false })) return painted ? { ...group, multicolor: true } : group;
+  if (!groupStartsInOneColour(group)) return painted ? { ...group, multicolor: true } : group;
   const finish = sharedSolidFinish(selection);
   return { ...group, multicolor: painted, ...(finish ? { finish } : {}) };
 }
@@ -6244,6 +6246,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(resized && child.kind === "profileBar" ? profileBarScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
       // A corrugated sheet keeps its corrugations, each as much wider as the sheet is (Discussion #2824).
       ...(resized && child.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
+      // A gemstone's girdle rim is in millimetres and stretches with its height (Discussion #3161).
+      ...(resized && child.kind === "gemstone" ? gemstoneScaledPatch(child, partScale.height) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
@@ -6361,6 +6365,7 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       )) return false;
       if (child.kind === "profileBar" && !profileBarIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "corrugatedSheet" && !corrugatedIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
+      if (child.kind === "gemstone" && !gemstoneIsStretched({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, { ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) })) return false;
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body
@@ -6991,6 +6996,7 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.sbcBoard
       || shape.qrCode
       || shape.fan
+      || shape.stepperMotor
       || shape.foldingHandle
       || shape.frenchCleat
       || shape.energyChain
@@ -7009,11 +7015,12 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
     const parts = shape.groupedShapes.filter((part) => !part.hole && !part.hidden);
     if (new Set(parts.map((part) => exportColorKey(part.color) ?? part.color)).size < 2) return [shape];
     const restored = restoreGroupedChildren(shape);
-    if (shape.finish === undefined && !shape.transparent) return restored;
+    const opaque = toldOpaque(shape);
+    if (shape.finish === undefined && !shape.transparent && !opaque) return restored;
     return restored.map((part) => ({
       ...part,
       ...(shape.finish !== undefined && part.finish === undefined ? { finish: shape.finish } : {}),
-      ...(shape.transparent ? { transparent: true } : {}),
+      ...(shape.transparent ? { transparent: true } : opaque ? { transparent: transparencySetting(part, false) } : {}),
     }));
   });
 }
@@ -7083,7 +7090,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
   // second colour, or drawn as one body. A group set to Multicolor by hand keeps that choice in the group it goes into.
   const byHand = (shape: WorkplaneShape) => showsOwnPartColors(shape) && shape.groupOperation !== "bundle" && shape.multicolor === true && !multicolorIsFromPaint(shape);
   const marked = coloured?.multicolor && selected.some(showsForeignPaint) && !selected.some(byHand)
-    && (coloured.importedMesh ? !showsSeveralColors(selected, false) : groupDisplayMergeable({ ...coloured, multicolor: false }))
+    && (coloured.importedMesh ? !showsSeveralColors(selected, false) : groupStartsInOneColour(coloured))
     ? { ...coloured, multicolorFromPaint: true }
     : coloured;
   // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.

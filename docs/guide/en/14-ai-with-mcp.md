@@ -133,7 +133,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_make_mold` | makes a mold or a die from a master: a two-part mold to cast in (also in four parts, poured through the seam, with a wick hole), a silicone pour box, a silicone skin mold with its shell, a core mold for a vessel, two cases to pour a mold's halves in, a plaster slip cast mold in pieces with printed cases to pour them in, an open mold, or a stamp and die for sheet; it answers with what to mix (Mold & die) |
 | `layerling_bar_between_points` | makes a bar between two points, a cylinder with a diameter and a length by which it runs on past each point (Bar along a measurement) |
 | `layerling_make_cable_channel` | runs a round channel for a cable through a body from an entry to an exit, finding the way itself with gentle bends (Cable channel) |
-| `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
+| `layerling_loft_sketches` | joins 2 to 12 sketch bodies into a loft, straight from each outline to the next or smooth through all (Loft sketches) |
 | `layerling_separate_parts` | separates a shape into its loose parts, a sketch body into one body per outline |
 | `layerling_split_objects` | cuts solids or holes in two with a plane |
 | `layerling_list_edges` | lists the real CAD edges of an object |
@@ -156,6 +156,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_create_tool_insert` | makes a tray with pockets fitted to tools, like {{ui:shape.toolInsert}} in the shape library - from a photo of the tools on a sheet of paper (A4, Letter and other sizes, or the sheet's corners given) or from an SVG drawing, with the room round the tools, pocket depth, floor, grip recesses, and as a block for a box or drawer or as a Gridfinity bin |
 | `layerling_create_sbc_board` | places an SBC board true to size, like {{ui:shape.sbcBoard}} in the shape library - 27 boards including Raspberry Pi, Pico, Arduino, ESP32 and BIGTREETECH Pi, with their holes and connectors, the clearance round the edge connectors, the position and as a hole to cut a case |
 | `layerling_create_fan` | places a fan true to size, like {{ui:shape.fan}} in the shape library - 16 radial blowers and axial fans (such as the 5015 blower or 30 x 10 axial fan); its inlet, outlet and screw holes can reach out to cut through a wall |
+| `layerling_create_stepper_motor` | places a stepper motor true to size, like {{ui:shape.stepperMotor}} in the shape library - NEMA 17 with a body 20, 34, 40, 48 or 60 mm long; its pilot, screw holes and connector can reach out to cut through a wall |
 | `layerling_create_folding_handle` | places a folding carry handle, like {{ui:shape.foldingHandle}} in the shape library: printed in place with its lugs and pins, on a face or recessed in a tray of its own |
 | `layerling_create_french_cleat` | places a French cleat, like {{ui:shape.frenchCleat}} in the shape library: a rail for the wall, one for the object, or both, with a slope and countersunk screw holes |
 | `layerling_create_energy_chain` | places an energy chain, like {{ui:shape.energyChain}} in the shape library: its links in a spiral printed in one piece, 10 × 15 or 15 × 20, with end pieces and doors if wanted |
@@ -193,7 +194,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_delete_custom_shape` | removes a custom shape; inserted bodies stay |
 | `layerling_show_workplane` | hides and shows the plate with its grid, for a picture of the underside for example (only the view) |
 | `layerling_focus_mode` | switches focus mode on and off: hides the title row and the footer for more room (only the editor's frame) |
-| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off; saves one turn as a video or an animated GIF; gives the presentation a background of its own |
+| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off; saves one turn as a video or an animated GIF; gives the presentation a background of its own; shows a text beside the model |
 | `layerling_detail_level` | reads or sets the detail level of the editor or the sketch: how many aids are drawn round the model (only the view) |
 | `layerling_set_section_view` | cuts the view open along a plane to look inside (only the view, nothing is cut apart) |
 | `layerling_measurements` | shows or hides the measurements of the tape measure and lists them with their lengths, hides or shows the sizes around the selection like [[Q]], and types a length for one of them, which moves the body at its end like a click on its number |

@@ -21,12 +21,12 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ライブラリにあるシェイプは次のとおりです。
 
-- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.shapedCylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.profileBar}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.egg}}（中身の詰まった卵、または {{ui:prop.eggParts}} でお菓子を入れられる中空の2つの半分。ねじ、差し込み、はめ込みで閉じ、すぐ印刷できるように横に並びます。{{ui:prop.eggWidest}}、{{ui:prop.eggBase}}、{{ui:prop.eggHole}} で形をさらに調整できます。{{ui:eggParts.crack}} と {{ui:eggParts.broken}} ではギザギザのひびが入り、一周する溝または2つの殻になります）、{{ui:shape.torus}}、{{ui:shape.sector}}、{{ui:shape.arrow}}。
+- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.shapedCylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.profileBar}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります）、{{ui:shape.gemstone}}, {{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.egg}}（中身の詰まった卵、または {{ui:prop.eggParts}} でお菓子を入れられる中空の2つの半分。ねじ、差し込み、はめ込みで閉じ、すぐ印刷できるように横に並びます。{{ui:prop.eggWidest}}、{{ui:prop.eggBase}}、{{ui:prop.eggHole}} で形をさらに調整できます。{{ui:eggParts.crack}} と {{ui:eggParts.broken}} ではギザギザのひびが入り、一周する溝または2つの殻になります）、{{ui:shape.torus}}、{{ui:shape.sector}}、{{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 四角から丸へなど、1 つの輪郭から別の輪郭へつなぐ{{ui:shape.loft}}、{{ui:shape.tube}}、あいだを曲げながら最大 12 本のまっすぐなパイプをつなぐ{{ui:shape.bentTube}}、{{ui:shape.vase}}、{{ui:vase.purposePot}}、{{ui:prop.vaseLamp}}。
 - **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やねじに掛けられます。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、{{ui:shape.turningKnob}}（市販のボルト・ナット・インサート・シャフト用のスター／ウイング／ポインター／フルート型）、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
-- **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。
+- **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。{{ui:shape.stepperMotor}}は、マウントやケースをまわりに作るための実寸のNEMA 17モーターです。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}、そしてどんな壁にも使える{{ui:shape.frenchCleat}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
@@ -546,6 +546,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 - {{ui:prop.width}}と{{ui:prop.height}}は、いつも閉じた卵の寸法です。2 つのパーツを横に並べると、もっと場所を取ります。{{ui:prop.eggWidest}}は、底からどの高さで卵が最も太くなるかを決めます。{{ui:prop.eggBase}}があると安定して立ちます。ないと、一体の卵はビルドプレートにほとんど触れません。{{ui:prop.eggHole}}は先端を通るひも用の穴で、一体の卵では下まで貫通します。
 - 2 つの半分は最も太い位置で分かれます。{{ui:eggParts.screw}}：ねじで留まります（{{ui:prop.pitch}}でねじ山の粗さが決まります）。{{ui:eggParts.slip}}：摩擦で留まります。{{ui:eggParts.click}}：突起が溝にパチンとはまります。このような卵は幅 20 mm 以上、高さ 30 mm 以上で、それより小さい卵はこの大きさまで拡大されます。
+- {{ui:eggParts.hinge}}：卵が箱のように開閉します。2つの半分を並んだ向きのまま印刷し、組み合わせてから、1.75 mm フィラメントをピンとしてヒンジに通します。必要な長さは{{ui:prop.eggParts}}の下に表示されます。前側では突起がパチンとはまり（きつさは{{ui:prop.eggBead}}で調整）、その上の小さなつまみで開けます。首の長さはここでは固定です。
 - {{ui:prop.eggNeck}}は下半分が上半分に入る深さで、首が長いほどしっかり留まります。{{ui:prop.bearingClearance}}は両者の片側のすき間です。きつければ大きく、ゆるければ小さくします。新しい卵では、はめあいテスト（3D プリントの準備の章にあります）でプリンターの誤差を測ってあるときはその値から始まり、測っていなければ 0.2 mm から始まります。差し込み式の半分どうしは摩擦だけで留まるため、その半分の値から始まります。はめ込み式の固さを決めるのはすき間ではなく{{ui:prop.eggBead}}です。はまらなければ小さく、外れやすければ大きくします。
 - {{ui:eggParts.crack}}：溝が卵のまわりをジグザグに一周します。{{ui:prop.eggCrackWidth}}と{{ui:prop.eggCrackDepth}}で調整します。{{ui:eggParts.broken}}：ギザギザの縁が互いにかみ合う、中空の 2 つの殻です。殻どうしを留める仕組みはありません。どちらの場合も、{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}、{{ui:prop.eggCrackAt}}でひびの形が決まります。
 - 卵は大きさに応じた辺の数で描かれます。{{ui:prop.sidesFollowSize}}をオフにすると、{{ui:prop.sides}}を 32 から 512 まで 4 刻みで自分で設定できます。この値は周囲と下から上への両方に使われます。互いにはまり合う半分どうしは、間のすき間を保つため、大きさに必要な細かさより粗くはなりません。正確なボディは常に丸いままです。
@@ -575,15 +576,28 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ## 波板
 
-{{ui:library.section.architecture}} にある {{ui:shape.corrugatedSheet}} は、模型の家や倉庫、小屋の屋根や外壁に使います。{{ui:prop.corrugatedType}} で断面を選びます: {{ui:corrugated.wave}}、{{ui:corrugated.trapezoid}}、{{ui:corrugated.rib}}、{{ui:corrugated.seam}}。
+{{ui:library.section.architecture}} にある {{ui:shape.corrugatedSheet}} は、模型の家や倉庫、小屋の屋根や外壁に使います。{{ui:prop.corrugatedType}} で断面を選びます: {{ui:corrugated.wave}}、{{ui:corrugated.trapezoid}}、{{ui:corrugated.rib}}、{{ui:corrugated.rPanel}}、{{ui:corrugated.agPanel}}、{{ui:corrugated.seam}}。
 
 - {{ui:prop.width}} と {{ui:prop.height}} は断面の外寸、{{ui:prop.length}} は波に沿った長さです。{{ui:prop.corrugatedThickness}} は板そのものの厚さです。
 - {{ui:prop.corrugatedPitch}} は山から次の山までの距離です。幅にはいつも整数個の山が入るため、板は合う中で最も近いピッチで作られ、設定の下の行にその値が表示されます。両端は平らに終わるので、2 枚を並べると模様が続きます。
+- {{ui:corrugated.rPanel}} と {{ui:corrugated.agPanel}} は、北米の金属製の建物の多くに使われている 2 種類の板です。どちらも実物の比率で始まります。ピッチは R パネルで高さの 9.6 倍 (12 対 1 1/4 インチ)、Ag パネルで 12 倍 (9 対 3/4 インチ) です。板の幅をピッチの整数倍にすると、比率がぴったり合います。
 - 小さな波は寝かせたまま印刷できます。大きな波の板は端を下にして立ててください。寝かせると山にサポートが必要です。
 
 板は正確なボディです。穴を開けたりエッジを丸めたりでき、STEP 書き出しでもそのまま書き出されます。
 
-![4 種類の波板を並べたところ: 波形、台形、リブ付き、立てはぜ。](shot:corrugated-sheet)
+![6 種類の波板を並べたところ: 波形、台形、リブ付き、R パネル、Ag パネル、立てはぜ。](shot:corrugated-sheet)
+
+## 宝石
+
+{{ui:library.section.basic}} の {{ui:shape.gemstone}} は、アクセサリーや装飾用の宝石を作成します。{{ui:prop.gemCut}} で 6 種類のカットを選べます：{{ui:gem.cut.round}}、{{ui:gem.cut.emerald}}、{{ui:gem.cut.princess}}、{{ui:gem.cut.pear}}、{{ui:gem.cut.marquise}}、または滑らかな {{ui:gem.cut.cabochon}}。
+
+- {{ui:prop.gemTable}} で上面テーブルの幅の割合、{{ui:prop.gemGirdle}} で側面の縁の厚み（mm）、{{ui:prop.gemCrown}} でフル形状時のクラウン高さの割合を設定します。
+- {{ui:prop.gemFlatBack}} は初期設定でオンになっており、接着やサポートなし造形に適した平底になります。オフにすると尖ったパビリオン付きのフル形状になり、サポート付きまたはテーブル面を下にして造形します。
+- ぴったりの石座を作るには、宝石を複製して少し大きくし、穴に変えて土台とグループ化します。
+
+どのカットも正確な CAD ソリッドとして生成され、エッジのフィレットや STEP 書き出しに対応します。
+
+![6 種類のカットを並べたところ。](shot:gemstone)
 
 ## 変形できる円柱
 

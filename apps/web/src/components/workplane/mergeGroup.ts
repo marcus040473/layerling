@@ -29,12 +29,14 @@ const NO_GROUP = {
   foldingHandle: undefined,
   frenchCleat: undefined,
   sbcBoard: undefined,
+  stepperMotor: undefined,
   toolInsert: undefined,
   energyChain: undefined,
   energyChainPart: undefined,
   cutAsDrawn: undefined,
-  // What a hull or a blend is built with.
+  // What a hull, a loft or a blend is built with.
   hullKeepHoles: undefined,
+  sketchLoftSmooth: undefined,
   blendRadius: undefined,
   blendDetail: undefined,
 } as const;

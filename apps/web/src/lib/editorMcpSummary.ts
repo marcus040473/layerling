@@ -1,4 +1,5 @@
 
+import { offersSmoothLoft } from "@/lib/sketchLoft";
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
@@ -6,6 +7,7 @@ import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, norma
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
+import { gemstoneLayout } from "@/lib/gemstone";
 import { normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { eggSides, isParametricEgg } from "@/lib/eggPlan";
@@ -94,7 +96,7 @@ export function compactShapeSummary(shape: WorkplaneShape, index: number) {
     `${index}:${shape.kind}${shape.hole ? "H" : "S"}${shape.importedMesh ? "I" : ""}${shape.imagePlate ? "P" : ""}`,
     `g${shape.groupedShapes?.length ?? 0}`,
     `tri${shape.importedMesh?.triangleCount ?? 0}`,
-    `edge${shape.edgeTreatments?.map((feature) => `${feature.kind}:${feature.amount}:${feature.edgeCount}:${feature.chamferAngle ?? ""}${feature.endAmount !== undefined ? `>${feature.endAmount}` : ""}${feature.concave ? "~" : ""}`).join("|") ?? ""}`,
+    `edge${shape.edgeTreatments?.map((feature) => `${feature.kind}:${feature.amount}:${feature.edgeCount}:${feature.chamferAngle ?? ""}${feature.endAmount !== undefined ? `>${feature.endAmount}` : ""}${feature.sideAmount !== undefined ? `/${feature.sideAmount}` : ""}${feature.concave ? "~" : ""}`).join("|") ?? ""}`,
     `viewEdges${shape.cadDisplayEdges?.length ?? "auto"}v${shape.cadDisplayEdgesVersion ?? 0}`,
     `edgeResize${shape.edgeResizeMode ?? "scale"}`,
     `brep${shape.cadBrep?.length ?? 0}`,
@@ -182,6 +184,16 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       delete settings.profileBarDouble;
     }
     if (type && !PROFILE_BAR_SLOT_TYPES.has(type)) delete settings.profileBarSlot;
+  }
+  // And a gemstone: its rim as built, and only what its cut has.
+  if (shape.kind === "gemstone" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    const gem = gemstoneLayout({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) });
+    settings.gemGirdle = gem.girdle;
+    if (gem.flatBack) delete settings.gemCrown;
+    if (gem.cut === "cabochon") {
+      delete settings.gemTable;
+      delete settings.gemFlatBack;
+    }
   }
   // Durchmesser und Steigung sagen einer KI nicht, dass hier ein G1/2 steht;
   // der Name aus dem Groessenmenue sagt es, und er laesst sich zuruecksenden.
@@ -297,6 +309,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(offersGroupResize(shape) ? { groupResize: shape.groupResize ?? "stretch" } : {}),
     // A hull: whether its parts' own holes stay open (Discussion #1440).
     ...(shape.groupOperation === "hull" && shape.groupedShapes?.length ? { keepHoles: Boolean(shape.hullKeepHoles) } : {}),
+    // A loft through three sketches or more: whether its walls run smoothly through them (Discussion #3164).
+    ...(offersSmoothLoft(shape) ? { smooth: Boolean(shape.sketchLoftSmooth) } : {}),
     // A blend: how its parts flow into each other (Discussion #2166).
     ...(shape.groupOperation === "blend" && shape.groupedShapes?.length ? { blendRadius: drawnBlendRadius(shape), blendDetail: shape.blendDetail ?? "medium" } : {}),
     importedTriangles: shape.importedMesh?.triangleCount ?? 0,
@@ -338,6 +352,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.qrCode ? { qrCode: shape.qrCode } : {}),
     ...(shape.sbcBoard ? { sbcBoard: shape.sbcBoard } : {}),
     ...(shape.fan ? { fan: shape.fan } : {}),
+    ...(shape.stepperMotor ? { stepperMotor: shape.stepperMotor } : {}),
     ...(shape.energyChain ? { energyChain: shape.energyChain } : {}),
     ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),

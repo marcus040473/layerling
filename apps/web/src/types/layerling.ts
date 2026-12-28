@@ -59,6 +59,7 @@ export type ShapeKind =
   | "cove"
   | "profileBar"
   | "corrugatedSheet"
+  | "gemstone"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -291,7 +292,7 @@ export type ShapeCustomization = {
    */
   headNeckStraight?: boolean;
   /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
-  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click";
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click" | "hinge";
   /** Egg: the closed egg's width and height, mm; its box follows from them. */
   eggWidth?: number;
   eggHeight?: number;
@@ -540,12 +541,18 @@ export type ShapeCustomization = {
   profileBarDouble?: boolean;
   /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
   profileBarClearance?: number;
-  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
-  corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, the R panel or the Ag panel of metal buildings, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "rPanel" | "agPanel" | "seam";
   /** Corrugated sheet: how thick the sheet itself is, in mm. */
   corrugatedThickness?: number;
   /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
   corrugatedPitch?: number;
+  /** Gemstone (lib/gemstone.ts, Discussion #3161): cut style, table ratio, crown height share, girdle thickness in mm, and flat-back toggle. */
+  gemCut?: "round" | "emerald" | "princess" | "pear" | "marquise" | "cabochon";
+  gemTable?: number;
+  gemCrown?: number;
+  gemGirdle?: number;
+  gemFlatBack?: boolean;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -1683,6 +1690,8 @@ export type EdgeTreatmentFeature = {
   chamferAngle?: number;
   /** Only for a fillet of one edge (#687): the radius at the edge's end, `amount` the one at its start. */
   endAmount?: number;
+  /** Only for a fillet (Issue #198): how far it reaches down the faces beside the flat one it is measured on, `amount` its reach along that one. */
+  sideAmount?: number;
   /** Only for a fillet (#1160): the edges were scooped out (a concave fillet) instead of rounded. */
   concave?: boolean;
   /** Only for a fillet or chamfer (Discussion #2775): the edges were run out into a foot (a negative size) instead of cut back. */
@@ -2005,7 +2014,7 @@ export type WorkplaneShape = {
    */
   headNeckStraight?: boolean;
   /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
-  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click";
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click" | "hinge";
   /** Egg: the closed egg's width and height, mm; its box follows from them. */
   eggWidth?: number;
   eggHeight?: number;
@@ -2313,12 +2322,18 @@ export type WorkplaneShape = {
   profileBarDouble?: boolean;
   /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
   profileBarClearance?: number;
-  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
-  corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, the R panel or the Ag panel of metal buildings, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "rPanel" | "agPanel" | "seam";
   /** Corrugated sheet: how thick the sheet itself is, in mm. */
   corrugatedThickness?: number;
   /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
   corrugatedPitch?: number;
+  /** Gemstone (lib/gemstone.ts, Discussion #3161): cut style, table ratio, crown height share, girdle thickness in mm, and flat-back toggle. */
+  gemCut?: "round" | "emerald" | "princess" | "pear" | "marquise" | "cabochon";
+  gemTable?: number;
+  gemCrown?: number;
+  gemGirdle?: number;
+  gemFlatBack?: boolean;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -3170,6 +3185,11 @@ export type WorkplaneShape = {
    */
   fan?: FanSettings;
   /**
+   * A stepper motor: its size, the room round it and how far its pilot, screw holes and connector reach out, so the
+   * properties panel can make it again. On the group that holds its parts.
+   */
+  stepperMotor?: StepperMotorSettings;
+  /**
    * A folding handle (Discussion #1897): its mount and measures, so the properties panel can make it
    * again. On the group that holds the handle, its lugs and pins, and for a recessed one its tray.
    */
@@ -3378,6 +3398,8 @@ export type WorkplaneShape = {
    * grouped with its holes - where the hull would wrap and fill them. Left out, the hull fills them, as it always has.
    */
   hullKeepHoles?: boolean;
+  /** A loft through three sketches or more only (Discussion #3164): its walls run smoothly through all of them. Left out, straight from each to the next. */
+  sketchLoftSmooth?: boolean;
   /** A blend only (Discussion #2166): over how many mm its parts flow into each other, and how finely; left out, medium. */
   blendRadius?: number;
   blendDetail?: BlendDetail;
@@ -3661,6 +3683,25 @@ export type FanSettings = {
   outletReach?: number;
   /** How far in mm the screw holes reach out of the fan on both faces, 0 to 50; missing is 0. */
   screwReach?: number;
+};
+
+/** The stepper motors the Stepper motor shape knows: frame size and body length. */
+export type StepperMotorType = "nema17x20" | "nema17x34" | "nema17x40" | "nema17x48" | "nema17x60";
+
+export type StepperMotorSettings = {
+  motor: StepperMotorType;
+  /** Extra room in mm at the sides and the rear, round the pilot and the shaft, 0 to 2; the mounting face and the screw holes stay. */
+  clearance: number;
+  /** The shaft from the mounting face to its end in mm, 5 to 100; missing is the motor's own. */
+  shaftLength?: number;
+  /** How far in mm the pilot's opening reaches on through a wall, 0 to 50; missing is 0. */
+  pilotReach?: number;
+  /** How far in mm the screw holes reach up from the mounting face, 0 to 50; missing is 0. */
+  screwReach?: number;
+  /** How far in mm the connector's (or the cable's) opening reaches out sideways, 0 to 50; missing is 0. */
+  connectorReach?: number;
+  /** Extra room in mm round the connector, 0 to 5, so its plug fits through as well; missing is 0. */
+  connectorClearance?: number;
 };
 
 export type QrCodeSettings = {

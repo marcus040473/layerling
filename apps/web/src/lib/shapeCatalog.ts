@@ -1,4 +1,5 @@
 import { FAN_LABEL_KEYS, FAN_NAMES, FAN_ORDER } from "@/lib/fans";
+import { STEPPER_MOTOR_LABEL_KEYS, STEPPER_MOTOR_NAMES, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextPatch } from "@/lib/textGeometry";
@@ -275,6 +276,7 @@ import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { corrugatedStartFields, DEFAULT_CORRUGATED_SIZE, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
+import { gemstoneDefaultDimensions, gemstoneDefaultFields, normalizeGemCrown, normalizeGemCut, normalizeGemFlatBack, normalizeGemGirdle, normalizeGemTable } from "@/lib/gemstone";
 import { DEFAULT_PROFILE_BAR_CLEARANCE, normalizeProfileBarClearance, normalizeProfileBarType, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
@@ -362,6 +364,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   cove: "shape.cove",
   profileBar: "shape.profileBar",
   corrugatedSheet: "shape.corrugatedSheet",
+  gemstone: "shape.gemstone",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
@@ -428,6 +431,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   toolInsert: "shape.toolInsert",
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
+  stepperMotor: "shape.stepperMotor",
   foldingHandle: "shape.foldingHandle",
   frenchCleat: "shape.frenchCleat",
   energyChain: "shape.energyChain",
@@ -555,6 +559,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "profileBar", name: "Profile bar", src: "assets/editor/shape-icons-gray/profileBar.png", menuIcon: "assets/editor/shape-icons-gray/profileBar.png", kind: "profileBar", color: "#8794a0" },
   { id: "marbleTrack", name: "Marble track", src: "assets/editor/shape-icons-gray/marbleTrack.png", menuIcon: "assets/editor/shape-icons-gray/marbleTrack.png", kind: "marbleTrack", color: "#3f8fd2" },
   { id: "corrugatedSheet", name: "Corrugated sheet", src: "assets/editor/shape-icons-gray/corrugatedSheet.png", menuIcon: "assets/editor/shape-icons-gray/corrugatedSheet.png", kind: "corrugatedSheet", color: "#a3adb5" },
+  { id: "gemstone", name: "Gemstone", src: "assets/editor/shape-icons-gray/gemstone.png", menuIcon: "assets/editor/shape-icons-gray/gemstone.png", kind: "gemstone", color: "#4da6ff" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -635,6 +640,19 @@ export const fanAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/fan.png",
   kind: "box",
   color: "#4f7fb8",
+};
+
+/**
+ * The stepper motor: a NEMA 17 true to size, whose pilot, screw holes and connector can reach out through a wall.
+ * The library entry places the default motor; the kind only names its picture.
+ */
+export const stepperMotorAsset: ToolbarShapeAsset = {
+  id: "stepperMotor",
+  name: "Stepper motor",
+  src: "assets/editor/shape-icons-gray/stepperMotor.png",
+  menuIcon: "assets/editor/shape-icons-gray/stepperMotor.png",
+  kind: "box",
+  color: "#2b2c30",
 };
 
 /**
@@ -1007,7 +1025,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1146,6 +1164,9 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   }
   if (kind === "trapezohedron") {
     return trapezohedronDefaultDimensions();
+  }
+  if (kind === "gemstone") {
+    return gemstoneDefaultDimensions();
   }
   if (kind === "ruler") {
     return { width: 150, depth: RULER_DEPTH, height: RULER_HEIGHT };
@@ -1406,6 +1427,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
     };
   }
   if (kind === "corrugatedSheet") return corrugatedStartFields("wave", dimensions.height);
+  if (kind === "gemstone") return gemstoneDefaultFields();
   if (kind === "profileBar") {
     return { ...profileBarStartFields("i", dimensions.width, dimensions.height), profileBarClearance: DEFAULT_PROFILE_BAR_CLEARANCE };
   }
@@ -1770,6 +1792,11 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
     corrugatedPitch: shape.corrugatedPitch,
+    gemCut: shape.gemCut,
+    gemTable: shape.gemTable,
+    gemCrown: shape.gemCrown,
+    gemGirdle: shape.gemGirdle,
+    gemFlatBack: shape.gemFlatBack,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -2204,7 +2231,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, turningKnob: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2251,6 +2278,7 @@ export function makeShapeFromAsset(
     : asset.kind === "polygon" && customization.polygonFlat ? flatPolygonDefaultDimensions(customization.sides)
     // All sides alike for the side count it starts with, whether saved as default or asked for over MCP.
     : asset.kind === "trapezohedron" ? trapezohedronDefaultDimensions(customization.sides)
+    : asset.kind === "gemstone" ? gemstoneDefaultDimensions(normalizeGemCut(customization.gemCut))
     : asset.kind === "pyramid" ? pyramidDefaultDimensions(customization.sides)
       : washerStart ? { width: washerStart.width, depth: washerStart.depth, height: washerStart.height }
         // A hexagonal tube starts at its kind's size across the flats and its kind's height (Antigravity, round 34).
@@ -2840,6 +2868,11 @@ export function makeShapeFromAsset(
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
     ...(asset.kind === "profileBar" ? profileBarNewFields(customization, width, height) : {}),
     ...(asset.kind === "corrugatedSheet" ? corrugatedNewFields(customization, height) : {}),
+    gemCut: asset.kind === "gemstone" ? normalizeGemCut(customization.gemCut) : undefined,
+    gemTable: asset.kind === "gemstone" ? normalizeGemTable(customization.gemTable) : undefined,
+    gemCrown: asset.kind === "gemstone" ? normalizeGemCrown(customization.gemCrown) : undefined,
+    gemGirdle: asset.kind === "gemstone" ? normalizeGemGirdle(customization.gemGirdle) : undefined,
+    gemFlatBack: asset.kind === "gemstone" ? normalizeGemFlatBack(customization.gemFlatBack) : undefined,
     vesaSpacing: asset.kind === "vesaPlate" ? vesaAssetSpacing(asset, customization) : undefined,
     vesaHole: asset.kind === "vesaPlate" ? normalizeVesaHole(customization.vesaHole) : undefined,
     vesaCorner: asset.kind === "vesaPlate" ? normalizeVesaCorner(customization.vesaCorner, width, depth, vesaAssetSpacing(asset, customization), normalizeVesaHole(customization.vesaHole)) : undefined,
@@ -3163,6 +3196,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Loft: "shape.loft",
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
+  "Stepper motor": "shape.stepperMotor",
   "Folding handle": "shape.foldingHandle",
   "French cleat": "shape.frenchCleat",
   "SBC board": "sbcBoard.title",
@@ -3174,6 +3208,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Plaster over bricks": "surfaceTexture.plasterPart",
   // A fan is called after its kind ("5015 blower").
   ...Object.fromEntries(FAN_ORDER.map((fan) => [FAN_NAMES[fan], FAN_LABEL_KEYS[fan]])),
+  ...Object.fromEntries(STEPPER_MOTOR_ORDER.map((motor) => [STEPPER_MOTOR_NAMES[motor], STEPPER_MOTOR_LABEL_KEYS[motor]])),
 };
 
 /**
@@ -3186,6 +3221,18 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   Inlet: "fan.part.inlet",
   Outlet: "fan.part.outlet",
   Hub: "fan.part.hub",
+  "Rear cap": "stepperMotor.part.rearCap",
+  "Motor body": "stepperMotor.part.core",
+  "Front cap": "stepperMotor.part.frontCap",
+  Pilot: "stepperMotor.part.pilot",
+  "Pilot opening": "stepperMotor.part.pilotOpening",
+  "Shaft base": "stepperMotor.part.shaftBase",
+  Shaft: "stepperMotor.part.shaft",
+  "Connector bracket": "stepperMotor.part.bracket",
+  Connector: "stepperMotor.part.connector",
+  "Connector mouth": "stepperMotor.part.mouth",
+  "Connector opening": "stepperMotor.part.opening",
+  Cable: "stepperMotor.part.cable",
   Eye: "foldingHandle.part.eye",
   Arm: "foldingHandle.part.arm",
   Lug: "foldingHandle.part.lug",
@@ -3205,6 +3252,7 @@ const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
   [/^Lug (\d+)$/, "fan.part.lug"],
   [/^Screw hole (\d+)$/, "fan.part.screwHole"],
   [/^Screw hole (\d+) below$/, "fan.part.screwHoleBelow"],
+  [/^Pin (\d+)$/, "stepperMotor.part.pin"],
 ];
 
 /** The name an energy chain is stored under ("Energy chain 10 × 15"), its size at the end. */
@@ -3227,7 +3275,8 @@ function generatedNameLabel(name: string, partsToo = true, language: Language = 
   if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return translate(language, PART_NAME_KEYS[name]);
   for (const [pattern, numbered] of NUMBERED_NAME_KEYS) {
     const match = pattern.exec(name);
-    if (match) return translate(language, numbered, { number: match[1] });
+    // "Pin 1" is an everyday name: like the parts above it is only shown in the language.
+    if (match && (partsToo || numbered !== "stepperMotor.part.pin")) return translate(language, numbered, { number: match[1] });
   }
   const chain = ENERGY_CHAIN_NAME.exec(name);
   return chain ? translate(language, "energyChain.name", { size: chain[1] }) : undefined;

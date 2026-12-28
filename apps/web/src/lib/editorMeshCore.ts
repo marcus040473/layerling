@@ -26,6 +26,7 @@ import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createProfileBarGeometry, profileBarLoops } from "@/lib/profileBar";
 import { corrugatedLoop, createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
+import { createGemstoneGeometry } from "@/lib/gemstoneGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
@@ -1123,6 +1124,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
     case "corrugatedSheet":
       geometry = createCorrugatedSheetGeometry({ ...shape, width, depth, height });
       break;
+    case "gemstone":
+      geometry = createGemstoneGeometry({ ...shape, width, depth, height });
+      break;
     case "vesaPlate":
       geometry = createVesaPlateGeometry({ ...shape, width, depth, height });
       break;
@@ -1759,6 +1763,8 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: bo
   if (shape.kind === "gratingPlatform" && !loadedManifoldRuntime()) return;
   // And a caged ladder: its pieces stay unjoined until the kernel joins them.
   if (shape.kind === "cagedLadder" && !loadedManifoldRuntime()) return;
+  // And a hinged egg (Discussion #3161): its knuckles and tab overlap the halves until the kernel joins them.
+  if (shape.kind === "egg" && shape.eggParts === "hinge" && !loadedManifoldRuntime()) return;
   // And a double pipe clamp (Discussion #2613): before the kernel only the first ring is drawn.
   if (shape.kind === "pipeClamp" && pipeClampNeedsKernel(shape) && !loadedManifoldRuntime()) return;
   // And a building brick: before the kernel it is a plain block without studs, tubes or hollow.

@@ -1797,6 +1797,27 @@ function lowestOf(cad: OcctKernel, solid: ShapeHandle) {
 }
 
 /**
+ * Whether two flat faces of a body lie on each other, looking opposite ways: a slot the clearance closed exactly. The kernel
+ * calls such a body valid, but it is none a wall can be built round, and its thick solid never comes to an end there.
+ * Only that one case: a slot closed but for a hair, or too narrow for clearance and wall, may still run into the time limit
+ * (keeping the thick solid away from the room altogether lost bodies it does build, and did not end those).
+ */
+function wallsMeetWithin(cad: OcctKernel, solid: ShapeHandle) {
+  const faces = cad.getSubShapes(solid, "face");
+  try {
+    const planes = faces.filter((face) => cad.surfaceType(face) === "plane").map((face) => {
+      const at = cad.getSurfaceCenterOfMass(face);
+      const out = orientedFaceNormal(cad, face, at);
+      return { face, out, along: at.x * out.x + at.y * out.y + at.z * out.z };
+    });
+    return planes.some((a, index) => planes.slice(index + 1).some((b) =>
+      a.out.x * b.out.x + a.out.y * b.out.y + a.out.z * b.out.z < -1 + 1e-9 && Math.abs(a.along + b.along) < 1e-5 && cad.distanceBetween(a.face, b.face) < 1e-5));
+  } finally {
+    releaseAll(cad, faces);
+  }
+}
+
+/**
  * The room a wall grown outward leaves round a body (Discussion #3125): the body grown by the clearance and cut off again
  * at its own bottom and at every open side, so only the other sides move out. The body still fills its place in it.
  * `grownBody` grows bodies the kernel's own offset cannot do, as for `shellSolidOutward`.
@@ -1822,11 +1843,21 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
     }));
     if (!bySide.get("bottom")?.length) ends.push({ point: { x: 0, y: lowestOf(cad, solid), z: 0 }, out: { x: 0, y: -1, z: 0 } });
     const joins = edges === "sharp" ? [JoinType.Intersection, JoinType.Arc] as const : [JoinType.Arc, JoinType.Intersection] as const;
+    let unified: ShapeHandle | null | undefined;
+    const seamed = () => {
+      if (unified !== undefined) return unified;
+      const joined = own(cad.unifySameDomain(solid));
+      return (unified = cad.subShapeCount(joined, "face") < faces.length ? joined : null);
+    };
     for (const join of joins) {
       try {
         let grown = grownBody?.() ?? checkedOffset(cad, solid, clearance, false, [join], [1e-6, 1e-3]);
         // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over.
-        if (!grown) grown = checkedOffset(cad, own(cad.unifySameDomain(solid)), clearance, false, [join], [1e-6, 1e-3]);
+        // A body without any is not grown a second time (same guard as shellSolidOutward).
+        if (!grown) {
+          const joined = seamed();
+          if (joined !== null) grown = checkedOffset(cad, joined, clearance, false, [join], [1e-6, 1e-3]);
+        }
         if (!grown) continue;
         let room = own(grown);
         for (const { point, out } of ends) room = own(cad.common(room, own(cad.halfSpace(point, { x: -out.x, y: -out.y, z: -out.z }))));
@@ -1835,6 +1866,7 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
         if (solids.length !== 1 || !shapeIsValid(cad, solids[0])) continue;
         // The whole body must fit in it.
         if (Math.abs(cad.getVolume(own(cad.common(solids[0], solid))) - bodyVolume) > bodyVolume * 1e-5) continue;
+        if (wallsMeetWithin(cad, solids[0])) continue;
         handedOn = solids[0];
         return handedOn;
       } catch (error) {
