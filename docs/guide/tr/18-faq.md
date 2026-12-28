@@ -76,9 +76,9 @@ Ayrıntılar: [Geriye bakış: geçmiş görünümü](chapter:select-and-arrange
 
 ### STL ve 3MF doğrudan proje klasörüme kaydedilebilir mi? Tekrar nasıl indirme olarak alırım?
 
-Chrome ve Edge'de bir tasarımın ilk dışa aktarımı nereye kaydedileceğini sorar; sonraki dışa aktarımlar sormadan aynı dosyanın üzerine yazar. Firefox ve Safari her zaman indirir. Her seferinde indirme istiyorsanız ayarlarda {{ui:workspace.stlAsDownload}} seçeneğini açın.
+Chrome ve Edge'de bir tasarımın ilk dışa aktarımı nereye kaydedileceğini sorar; sonraki dışa aktarımlar sormadan aynı dosyanın üzerine yazar. Tasarımın kendisi (LYL) de aynı şekilde çalışır ve [[Ctrl]]+[[S]] yine onun dosyasına kaydeder. Firefox ve Safari her zaman indirir; ancak tarayıcının ayarlarından her dosya için kayıt yerini sormasını sağlayabilirsiniz. Her seferinde indirme istiyorsanız ayarlarda STL ve 3MF için {{ui:workspace.stlAsDownload}}, tasarım için {{ui:workspace.lylAsDownload}} seçeneğini açın.
 
-Ayrıntılar: [Dışa aktarma](chapter:files-and-saving#exporting)
+Ayrıntılar: [Dışa aktarma](chapter:files-and-saving#exporting) ve [Yedekleme ve aktarma](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Kaydetme iletişim kutusu kapandı ve dosya yok. Neden?
 
@@ -121,6 +121,12 @@ Ayrıntılar: [Görünüm çubuğu](chapter:view-and-workplane#the-view-bar)
 ### 3D farem algılanmıyor veya ters yöne dönüyor. Ne yapabilirim?
 
 Chrome veya Edge'de ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.spaceMouseConnect}} öğesine tıklayıp aygıtı seçin; bu yalnızca bir kez gereklidir. Tarayıcı bazı 3D fareleri oyun kumandası olarak da algılar: bu durumda layerling, bu tıklama olmadan başlığı hareket ettirdiğiniz anda böyle bir fareyi kullanmaya başlar. Ters yönde hissedilen bir yönü düğmenin altından işaretlersiniz; iki yöntem işaretlenen yönleri birbirinden ayrı tutar. Farenin ek düğmeleri kullanılmaz. Firefox ve Safari'de ya da 3Dconnexion'ın sürücüsü 3DxWare ile bunun yerine {{ui:workspace.spaceMouse3dx}} seçeneğini işaretleyin: 3DxWare o zaman görünümü her tarayıcıda hareket ettirir ve farenin tuşları, 3DxWare'in ayarlarında belirlenen layerling komutlarını çalıştırabilir.
+
+Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
+
+### Görünümü kaydırırken tasarımım kapanıyor ve başlangıç sayfası açılıyor. Neden?
+
+Tekerleği eğilebilen bir fare, tekerleğe hafif yandan bastığınızda tarayıcıya “Geri” gönderebilir. Orta düğmeyi basılı tuttuğunuz sürece layerling Geri komutunu yok sayar. Bir eğme veya yan düğme yine de sizi atıyorsa ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.browserBackLeaves}} seçeneğini kapatın.
 
 Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Daha fazla bilgi: [Bir grubu düzenleme](chapter:solids-and-holes#editing-a-grou
 
 ### Kopyaları birbirine bağlayıp birini değiştirince hepsinin değişmesini sağlayabilir miyim?
 
-Hayır, bu bilinçli bir tercih. layerling Tinkercad gibi çalışır: ne görüyorsanız o vardır ve bir parçayı değiştirmek hiçbir zaman başka bir parçayı sizden habersiz değiştirmez. layerling parametrik bir CAD programı değildir ve olmak da istemez. Parçalar arasındaki bağlantılar neredeyse her araçta soru işaretleri doğurur (gruplardaki delikler, aynalama, yalnızca bir kopyayı yuvarlatma, dışa aktarma), layerling'i özellikle yeni başlayanlar için zorlaştırır ve yapılması ile çalışır tutulması çok büyük bir iş olurdu. Birçok kopyayı aynı anda değiştirmek için hepsini seçin: ayarlarına yazdığınız ölçü her birine uygulanır ve her biri yerinde kalır.
+Hayır, bu bilinçli bir tercih. layerling'de doğrudan gövdelerle çalışırsınız: ne görüyorsanız o vardır ve bir parçayı değiştirmek hiçbir zaman başka bir parçayı sizden habersiz değiştirmez. layerling parametrik bir CAD programı değildir ve olmak da istemez. Parçalar arasındaki bağlantılar neredeyse her araçta soru işaretleri doğurur (gruplardaki delikler, aynalama, yalnızca bir kopyayı yuvarlatma, dışa aktarma), layerling'i özellikle yeni başlayanlar için zorlaştırır ve yapılması ile çalışır tutulması çok büyük bir iş olurdu. Birçok kopyayı aynı anda değiştirmek için hepsini seçin: ayarlarına yazdığınız ölçü her birine uygulanır ve her biri yerinde kalır.
 
 Daha fazla bilgi: [Birden fazla parçayı aynı anda değiştirme](chapter:select-and-arrange#birden-fazla-parcay-ayn-anda-degistirme)
 

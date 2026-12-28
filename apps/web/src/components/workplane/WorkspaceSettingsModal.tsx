@@ -1,5 +1,6 @@
 "use client";
 
+import { BROWSER_BACK_EVENT, BROWSER_BACK_LEAVES_STORAGE_KEY, readBrowserBackLeaves, writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
 import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
@@ -7,7 +8,7 @@ import { MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, M
 import type { GuideSection } from "@/lib/guideLinks";
 import {
   DEFAULT_EGG_BEAD, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDTH, EGG_PARTS, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE,
-  MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, eggGapStart,
+  MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIDES, MAX_EGG_SIZE, MAX_EGG_WALL, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIDES, MIN_EGG_SIZE, MIN_EGG_WALL, eggGapStart, eggSides, normalizeEggSides,
 } from "@/lib/eggPlan";
 import {
   DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH,
@@ -459,6 +460,7 @@ export function specialFieldsForShape(
       { type: "select", key: "eggParts", label: t("prop.eggParts"), defaultValue: defaults.eggParts ?? DEFAULT_EGG_PARTS, options: EGG_PARTS.map((parts) => ({ value: parts, label: t(`eggParts.${parts}`) })) },
       { type: "number", key: "eggWidth", label: t("prop.width"), defaultValue: defaults.eggWidth ?? DEFAULT_EGG_WIDTH, min: MIN_EGG_SIZE, max: MAX_EGG_SIZE, unit: "mm" },
       { type: "number", key: "eggHeight", label: t("prop.height"), defaultValue: defaults.eggHeight ?? DEFAULT_EGG_HEIGHT, min: MIN_EGG_SIZE, max: MAX_EGG_SIZE, unit: "mm" },
+      { type: "number", key: "sides", label: t("prop.sides"), defaultValue: defaults.sides ?? eggSides({ ...defaults, ...customization }), min: MIN_EGG_SIDES, max: MAX_EGG_SIDES, step: 4 },
       { type: "number", key: "eggHole", label: t("prop.eggHole"), defaultValue: defaults.eggHole ?? DEFAULT_EGG_HOLE, min: 0, max: MAX_EGG_HOLE, step: 0.5, unit: "mm" },
       { type: "number", key: "eggWall", label: t("prop.bentTubeWall"), defaultValue: defaults.eggWall ?? DEFAULT_EGG_WALL, min: MIN_EGG_WALL, max: MAX_EGG_WALL, step: 0.1, unit: "mm" },
       { type: "number", key: "eggNeck", label: t("prop.eggNeck"), defaultValue: defaults.eggNeck ?? DEFAULT_EGG_NECK, min: MIN_EGG_NECK, max: MAX_EGG_NECK, step: 0.5, unit: "mm" },
@@ -910,25 +912,30 @@ export function WorkspaceSettingsModal({
   const [activeSection, setActiveSection] = useState<WorkspaceSettingsSection>("appearance");
   // A setting of this browser, not of the design: read when the window opens (#1386) and synced on settings import.
   const [startWithCornerRuler, setStartWithCornerRuler] = useState(readStartWithCornerRuler);
+  const [browserBackLeaves, setBrowserBackLeaves] = useState(readBrowserBackLeaves);
   const [startCornerRulerPlace, setStartCornerRulerPlace] = useState(readStartCornerRulerPlace);
   useEffect(() => {
     const sync = () => {
       setStartWithCornerRuler(readStartWithCornerRuler());
       setStartCornerRulerPlace(readStartCornerRulerPlace());
+      setBrowserBackLeaves(readBrowserBackLeaves());
     };
     const onStorage = (event: StorageEvent) => {
       if (
         event.key === null
         || event.key === START_WITH_CORNER_RULER_STORAGE_KEY
         || event.key === START_CORNER_RULER_PLACE_STORAGE_KEY
+        || event.key === BROWSER_BACK_LEAVES_STORAGE_KEY
       ) {
         sync();
       }
     };
     window.addEventListener(START_CORNER_RULER_EVENT, sync);
+    window.addEventListener(BROWSER_BACK_EVENT, sync);
     window.addEventListener("storage", onStorage);
     return () => {
       window.removeEventListener(START_CORNER_RULER_EVENT, sync);
+      window.removeEventListener(BROWSER_BACK_EVENT, sync);
       window.removeEventListener("storage", onStorage);
     };
   }, []);
@@ -1074,7 +1081,7 @@ export function WorkspaceSettingsModal({
     const parsed = field.unit === "mm" ? parseLengthInput(rawValue) : parseMeasurementInput(rawValue);
     if (!Number.isFinite(parsed)) return;
     const clamped = clamp(parsed, field.min, field.max);
-    const nextValue = field.step === 1 ? Math.round(clamped) : clamped;
+    const nextValue = selectedShapeKind === "egg" && field.key === "sides" ? normalizeEggSides(clamped) ?? clamped : field.step === 1 ? Math.round(clamped) : clamped;
     patchShapeCustomization(selectedShapeKind, field.key === "baseRadius" && selectedShapeKind === "cone"
       ? { baseRadius: nextValue, width: nextValue * 2, depth: nextValue * 2 }
       : field.key === "profileBarClearance" ? savedBarClearance(nextValue)
@@ -1542,6 +1549,14 @@ export function WorkspaceSettingsModal({
                       onChange={(hoverHintsOffOnWorkplaneOnly) => patchWorkspace({ hoverHintsOffOnWorkplaneOnly })}
                     />
                   )}
+                  {workspace.showHoverHints || workspace.hoverHintsOffOnWorkplaneOnly ? (
+                    <WorkspaceToggle
+                      label={t("workspace.showToolCards")}
+                      description={t("workspace.showToolCardsHint")}
+                      checked={workspace.showToolCards}
+                      onChange={(showToolCards) => patchWorkspace({ showToolCards })}
+                    />
+                  ) : null}
                   <WorkspaceToggle
                     label={t("workspace.startInPerspective")}
                     checked={startInPerspective}
@@ -2035,6 +2050,15 @@ export function WorkspaceSettingsModal({
                     unitLabel="°"
                     perUnit={1}
                     onChange={(wheelTurnStep) => patchWorkspace({ wheelTurnStep })}
+                  />
+                  <WorkspaceToggle
+                    label={t("workspace.browserBackLeaves")}
+                    description={t("workspace.browserBackLeavesHint")}
+                    checked={browserBackLeaves}
+                    onChange={(on) => {
+                      setBrowserBackLeaves(on);
+                      writeBrowserBackLeaves(on);
+                    }}
                   />
                   <WorkspaceToggle
                     label={t("workspace.startWithCornerRuler")}

@@ -228,6 +228,8 @@ Sonuç, içe aktarılmış bir model gibi bir örgüdür. Bununla birlikte şekl
 
 Daha iyi bir tutuş veya görünüm için bir gövde üzerinde oluklar, tırtıllar, bal peteği ya da kabartmalar oluşturabilirsiniz: bunun için şeklin ayarlarında {{ui:inspector.surfaceTexture}} kartını açın. Üstteki {{ui:editor.section.surface}} grubunda yer alan {{ui:inspector.surfaceTexture}} düğmesi de aynı işlevi görür; seçili gövde için kartı açıp kapatır ve kart açık olduğu sürece vurgulu kalır. Diğer kartların aksine kalıcı değildir: başka bir gövde seçtiğinizde veya seçimi kaldırdığınızda yeniden kapanır.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Yüzey dokulu iki silindir: bal peteği ve tırtıl.](shot:surface-texture)
 
 Z boyunca katmanlar hâlinde üst üste dizilen kopyalar, örneğin bir kafes veya halka yığını, yüzey dokusu değildir: bunları {{ui:editor.tool.array}}, {{ui:array.layers}} ile yapar.
@@ -292,6 +294,8 @@ Dokulu bir gövde, altındaki gövdenin eğimini ve daralmasını korur: {{ui:in
 ## Birden fazla renkte boyama
 
 Birden fazla renkle baskı almak için {{ui:paint.title}} doğrudan tasarımda bir gövdenin parçalarını boyar: bir yüzü, yuvarlak bir duvarı, bir deliğin içini, yuvarlak bir alanı veya etrafını çizdiğiniz bir bölgeyi. Dilimleyicilerin boyama araçları gibi çalışır, ancak boya tasarımla birlikte kaydedilir. Bir gövde seçin ve {{ui:editor.section.surface}} grubunda {{ui:inspector.surfaceTexture}} yanındaki {{ui:paint.title}} öğesine tıklayın. Panel tasarımınızdaki renkleri sunar ve {{ui:paint.customColor}} kendi renginizi karıştırmanızı sağlar. Bunların altında {{ui:paint.basicColors}} bir şeklin renk kartındaki renkleri içerir. Ardından görünümde altı araçtan biriyle boyayın:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: bir tıklamayla, bir boya programındaki kova aracı gibi yüzü keskin kenarlarına kadar doldurur: bir kutunun üstü, bir silindirin duvarı, bir oyuğun tabanı veya bir deliğin içi, her biri tek tıklamayla boyanır. {{ui:paint.angle}}, dolguyu durdurmak için bir kenarın ne kadar keskin olması gerektiğini belirler; 90°'de bir kutunun kenarlarından taşar.
 - {{ui:paint.mode.circle}}: bir tıklamayla, tıkladığınız yeri merkez alarak yüzeye {{ui:paint.diameter}} değerinde yuvarlak bir leke bırakır; kavisli bir yüzeyde de çalışır. Gövdenin keskin kenarlarında durur ve asla duvarın arka tarafına geçmez.
@@ -540,6 +544,7 @@ Zaten sahip olduğunuz yapı taşlarının çıkıntılarına uyar.
 - İki yarım en geniş yerden ayrılır. {{ui:eggParts.screw}}: onları bir vida dişi bir arada tutar ({{ui:prop.pitch}}, dişin ne kadar kaba olduğunu belirler). {{ui:eggParts.slip}}: onları sürtünme tutar. {{ui:eggParts.click}}: bir çıkıntı tık diye bir oluğa oturur. Böyle bir yumurta en az 20 mm geniş ve 30 mm yüksektir; daha küçük olanı bu boyuta büyütülür.
 - {{ui:prop.eggNeck}}, alt yarımın üst yarıma ne kadar girdiğidir; daha uzun boyun daha iyi tutar. {{ui:prop.bearingClearance}}, her yanda ikisinin arasındaki paydır: yarımlar çok sıkıysa artırın, çok gevşekse azaltın. Yeni bir yumurtada, yazdırma bölümündeki uyum testiyle ölçtükten sonra yazıcınızın oynama payından, aksi hâlde 0,2 mm'den başlar. İç içe geçen yarımlar bunun yarısından başlar, çünkü onları yalnızca sürtünme tutar. Tık geçmeli yarımların ne kadar sıkı kapandığını boşluk değil, {{ui:prop.eggBead}} belirler: oturmuyorlarsa azaltın, çok kolay ayrılıyorlarsa artırın.
 - {{ui:eggParts.crack}}: bir oluk yumurtanın çevresini zikzak çizerek dolaşır; onu {{ui:prop.eggCrackWidth}} ve {{ui:prop.eggCrackDepth}} belirler. {{ui:eggParts.broken}}: tırtıklı kenarları birbirine oturan, içi boş iki kabuk; onları tutan bir bağlantı yoktur. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} ve {{ui:prop.eggCrackAt}} her iki durumda da çatlağa biçim verir.
+- Yumurta, boyutunun gerektirdiği kadar kenarla çizilir. {{ui:prop.sidesFollowSize}} ayarını kapatırsanız {{ui:prop.sides}} değerini 32 ile 512 arasında, dörder dörder kendiniz ayarlarsınız; değer hem çevre boyunca hem de aşağıdan yukarıya geçerlidir. İç içe geçen yarımlar hiçbir zaman boyutlarının gerektirdiğinden daha kaba olmaz, böylece aralarındaki boşluk korunur. Tam gövde her zaman yuvarlaktır.
 
 Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separateParts}} onları iki nesne yapar. İçleri zaten boştur ve ne kadar kalın olduklarını {{ui:prop.bentTubeWall}} belirler. Yumurta her biçimiyle tam gövdedir ve STEP dışa aktarımı onu öyle yazar. Tek parça bir yumurtanın içini {{ui:editor.tool.hollow}} ile oyarsınız; çatlağı varsa ve duvarlar {{ui:shell.direction.inward}} büyüyorsa bu sırada üçgen ağına dönüşür.
 

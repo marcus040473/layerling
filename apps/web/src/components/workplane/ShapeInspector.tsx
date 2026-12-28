@@ -234,6 +234,7 @@ import {
   normalizeTurningKnobInsertSize,
   normalizeTurningKnobPocketSide,
   TURNING_KNOB_MAX_LOBES,
+  TURNING_KNOB_MAX_POCKET_DEPTH,
   TURNING_KNOB_MAX_POCKET_ROOM,
   TURNING_KNOB_METRIC_HEX_SIZES,
   TURNING_KNOB_MIN_LOBES,
@@ -324,7 +325,7 @@ import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
 import { rememberArchPartScale } from "@/lib/archPartScaleMemory";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
-import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, pictureFrameSettingsKey, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFramePair, PICTURE_FRAME_PAIR } from "@/lib/pictureFrame/framePair";
 import { pictureFrameSettingsPatch, pictureFrameSwapPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
@@ -709,7 +710,7 @@ import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel
 import { INSPECTOR_POSITION_KEY } from "@/components/workplane/viewCentre";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
-import { madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
+import { drawnWithManifold, madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateMiddleOfShapes, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasExtrudeDeform, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
@@ -863,7 +864,7 @@ import {
 } from "@/lib/bearingGeometry";
 import {
   DEFAULT_EGG_BEAD, EGG_HOLE_SHARE, EGG_PARTS, MAX_EGG_BASE, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_HALVES_HEIGHT,
-  MIN_EGG_HALVES_WIDTH, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggNeckLimit, eggPlan, eggProportionPatch, eggSize, eggWallLimit,
+  MIN_EGG_HALVES_WIDTH, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggLeastSides, eggNeckLimit, eggPlan, eggProportionPatch, eggSides, eggSize, eggWallLimit, normalizeEggSides, MAX_EGG_SIDES,
   eggGapStart, eggPartsPatch, normalizeEggBase, normalizeEggBead, normalizeEggGap, normalizeEggHole, normalizeEggNeck, normalizeEggParts, normalizeEggPitch, normalizeEggWall, normalizeEggWidest, type EggParts,
 } from "@/lib/eggPlan";
 import {
@@ -2208,7 +2209,8 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     select("profile", t("pictureFrame.profile"), PICTURE_FRAME_PROFILES),
     range("profileWidth", t("pictureFrame.profileWidth")),
     range("profileHeight", t("pictureFrame.profileHeight"), dims.heightRaised || dims.faceWidened ? t("pictureFrame.raisedHint") : undefined),
-    range("relief", t("pictureFrame.relief"), t("pictureFrame.reliefHint")),
+    // A flat face has no depth to set.
+    ...(settings.profile !== "flat" ? [range("relief", t("pictureFrame.relief"), t("pictureFrame.reliefHint"))] : []),
     range("edgeBreak", t("pictureFrame.edgeBreak")),
     select("edge", t("pictureFrame.edge"), PICTURE_FRAME_EDGES),
     ...(settings.edge !== "plain" ? [range("edgeAmplitude", t("pictureFrame.edgeAmplitude")), range("edgePitch", t("pictureFrame.edgePitch"))] : []),
@@ -4480,7 +4482,7 @@ function getShapePropertiesWithAppLimits(
             label: t("prop.turningKnobHexHoleDiameter"),
             value: plan.hexHoleDiameter,
             min: 0.5,
-            max: Math.max(0.5, plan.hexPocketAcrossFlats - 0.2),
+            max: Math.max(0.5, plan.hexAcrossFlats - 0.4),
             step: 0.1,
             onChange: (value) => applyKnob({ turningKnobHexHoleDiameter: value }),
           },
@@ -4493,6 +4495,7 @@ function getShapePropertiesWithAppLimits(
           value: plan.pocketDepth,
           min: 1,
           max: 190,
+          typedMax: TURNING_KNOB_MAX_POCKET_DEPTH,
           step: 0.2,
           onChange: (value) => applyKnob({ turningKnobPocketDepth: value }),
         },
@@ -4569,6 +4572,7 @@ function getShapePropertiesWithAppLimits(
           value: plan.holeDepth,
           min: 0,
           max: 190,
+          typedMax: TURNING_KNOB_MAX_POCKET_DEPTH,
           step: 0.5,
           hint: t("prop.turningKnobHoleDepthHint"),
           onChange: (value) => applyKnob({ turningKnobHoleDepth: value }),
@@ -4591,6 +4595,7 @@ function getShapePropertiesWithAppLimits(
           value: plan.holeDepth,
           min: 0,
           max: 190,
+          typedMax: TURNING_KNOB_MAX_POCKET_DEPTH,
           step: 0.5,
           hint: t("prop.turningKnobHoleDepthHint"),
           onChange: (value) => applyKnob({ turningKnobHoleDepth: value }),
@@ -6838,7 +6843,8 @@ function getShapePropertiesWithAppLimits(
         },
       },
       { id: "latchWidth", label: t("lid.latchWidth"), value: plan.measures.width, min: MIN_LATCH_WIDTH, max: MAX_LATCH_WIDTH, typedMax: MAX_LATCH_WIDTH, step: 0.5, onChange: (value) => update({ latchWidth: value }) },
-      { id: "latchGrip", label: t("lid.latchGrip"), value: plan.measures.grip, min: MIN_LATCH_GRIP, max: MAX_LATCH_GRIP, step: 0.05, onChange: (value) => update({ latchGrip: value }) },
+      // The grip is the clip's own: pins by themselves are the same with any.
+      ...(plan.part === "pins" ? [] : [{ id: "latchGrip", label: t("lid.latchGrip"), value: plan.measures.grip, min: MIN_LATCH_GRIP, max: MAX_LATCH_GRIP, step: 0.05, onChange: (value: number) => update({ latchGrip: value }) }]),
       {
         id: "latchSpacing",
         label: t("prop.latchSpacing"),
@@ -7258,6 +7264,9 @@ function getShapePropertiesWithAppLimits(
     const plan = eggPlan(shape);
     const { joint, crack } = plan;
     const inHalves = eggHasHalves(shape);
+    // As many sides as the size asks for, until the switch keeps a count of its own, as on a cylinder.
+    const sidesFollow = shape.sides === undefined;
+    const drawnSides = eggSides(shape);
     return [
       { id: "eggWidth", measures: ["width", "length"], label: t("prop.width"), value: plan.eggWidth, min: joint ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE, max: 300, ...(inHalves ? { hint: t("prop.eggSizeHint") } : {}), onChange: (value) => applyEgg({ eggWidth: value }) },
       { id: "eggHeight", measures: ["height"], label: t("prop.height"), value: plan.eggHeight, min: joint ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE, max: 400, ...(inHalves ? { hint: t("prop.eggSizeHint") } : {}), onChange: (value) => applyEgg({ eggHeight: value }) },
@@ -7316,6 +7325,8 @@ function getShapePropertiesWithAppLimits(
         { id: "eggGap", label: t("prop.bearingClearance"), value: joint.gap, min: MIN_EGG_GAP, max: joint.gapLimit, startsWith: eggGapStart(joint.kind), step: 0.05, hint: t("prop.eggGapHint"), onChange: (value: number) => applyEgg({ eggGap: normalizeEggGap(value) }) },
         ...(joint.kind === "click" ? [{ id: "eggBead", label: t("prop.eggBead"), value: joint.bite, min: Math.min(MIN_EGG_BEAD, joint.biteLimit), max: joint.biteLimit, startsWith: DEFAULT_EGG_BEAD, step: 0.01, hint: t("prop.eggBeadHint"), onChange: (value: number) => applyEgg({ eggBead: normalizeEggBead(value) }) }] : []),
       ] : []),
+      { type: "toggle", id: "sidesFollowSize", label: t("prop.sidesFollowSize"), value: sidesFollow, onChange: (follows) => onUpdate({ sides: follows ? undefined : drawnSides }) },
+      { id: "sides", label: t("prop.sides"), value: drawnSides, min: eggLeastSides(shape), max: MAX_EGG_SIDES, step: 4, disabled: sidesFollow, onChange: (value) => onUpdate({ sides: normalizeEggSides(value) }) },
     ];
   }
 
@@ -7650,7 +7661,7 @@ function getShapePropertiesWithAppLimits(
   if (shape.kind === "pictureFrame") {
     // The box stretches the frame; its own settings build it anew. The three sizes say so behind their i, and the first
     // one that is stretched says it openly (Discussion #2980).
-    const own = measuredForView(() => pictureFrameNaturalSize(shape.pictureFrame));
+    const own = measuredForView(() => drawnWithManifold(() => `picture-frame-size:${pictureFrameSettingsKey(shape.pictureFrame)}`, () => pictureFrameNaturalSize(shape.pictureFrame)));
     const stretched = Math.abs(depth - own.depth) > PICTURE_FRAME_STRETCH_TOLERANCE
       ? "length"
       : Math.abs(width - own.width) > PICTURE_FRAME_STRETCH_TOLERANCE

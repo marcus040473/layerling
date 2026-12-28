@@ -76,9 +76,9 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie) 
 
 ### Mohou STL a 3MF jít přímo do složky mého projektu? A jak dostanu zase obyčejné stažení?
 
-V Chrome a Edge se první export návrhu zeptá, kam uložit, a další exporty zapisují bez ptaní do stejného souboru. Firefox a Safari vždy stahují. Chcete-li pokaždé stažení, zapněte v nastavení {{ui:workspace.stlAsDownload}}.
+V Chrome a Edge se první export návrhu zeptá, kam uložit, a další exporty zapisují bez ptaní do stejného souboru. Stejně je to se samotným návrhem (LYL) a [[Ctrl]]+[[S]] ukládá znovu do jeho souboru. Firefox a Safari vždy stahují; v nastavení prohlížeče ale můžete zvolit, aby se u každého souboru ptal, kam ho uložit. Chcete-li pokaždé stažení, zapněte v nastavení {{ui:workspace.stlAsDownload}} pro STL a 3MF a {{ui:workspace.lylAsDownload}} pro návrh.
 
-Více: [Export](chapter:files-and-saving#export)
+Více: [Export](chapter:files-and-saving#export) a [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani)
 
 ### Dialog pro uložení se zavřel a žádný soubor nevznikl. Proč?
 
@@ -121,6 +121,12 @@ Více: [Lišta pohledu](chapter:view-and-workplane#the-view-bar)
 ### Moje 3D myš se nerozpozná nebo se otáčí obráceně. Co s tím?
 
 V Chrome nebo Edge otevřete nastavení, v {{ui:workspace.controls}} klikněte na {{ui:workspace.spaceMouseConnect}} a vyberte zařízení; stačí to udělat jednou. Některé 3D myši prohlížeč najde i jako herní ovladač: layerling si pak takovou myš převezme, jakmile pohnete hlavicí, i bez tohoto kliknutí. Obrácený směr zaškrtnete pod tlačítkem; oba způsoby si zaškrtnuté směry pamatují zvlášť. Přídavná tlačítka myši se nepoužívají. Ve Firefoxu a Safari nebo s 3DxWare, ovladačem od 3Dconnexion, zaškrtněte místo toho {{ui:workspace.spaceMouse3dx}}: 3DxWare pak pohybuje pohledem v každém prohlížeči a tlačítka myši mohou spouštět příkazy layerlingu, nastavené v nastavení 3DxWare.
+
+Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
+
+### Při posouvání pohledu se můj návrh zavře a objeví se úvodní stránka. Proč?
+
+Myš s naklápěcím kolečkem může prohlížeči poslat „Zpět“, když kolečko stisknete trochu do strany. Dokud držíte prostřední tlačítko, layerling Zpět ignoruje. Pokud vás naklonění nebo boční tlačítko přesto vyhodí, otevřete nastavení a v části {{ui:workspace.controls}} vypněte {{ui:workspace.browserBackLeaves}}.
 
 Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Více: [Úprava sloučení](chapter:solids-and-holes#uprava-slouceni)
 
 ### Mohu propojit kopie, aby změna jedné změnila všechny?
 
-Ne, a je to záměr. layerling funguje jako Tinkercad: co vidíte, to máte, a změna jednoho dílu nikdy potají nezmění jiný. layerling není parametrický CAD program a nechce se jím stát. Propojení mezi díly by vyvolalo otázky téměř v každém nástroji (díry ve skupinách, zrcadlení, zaoblení jen jedné kopie, export), layerling by se hůř používal, hlavně pro začátečníky, a jeho vytvoření a udržování by bylo velmi pracné. Chcete-li změnit mnoho kopií najednou, vyberte je všechny: rozměr zadaný v jejich nastavení platí pro každou z nich a každá zůstane na svém místě.
+Ne, a je to záměr. V layerlingu pracujete přímo s tělesy: co vidíte, to máte, a změna jednoho dílu nikdy potají nezmění jiný. layerling není parametrický CAD program a nechce se jím stát. Propojení mezi díly by vyvolalo otázky téměř v každém nástroji (díry ve skupinách, zrcadlení, zaoblení jen jedné kopie, export), layerling by se hůř používal, hlavně pro začátečníky, a jeho vytvoření a udržování by bylo velmi pracné. Chcete-li změnit mnoho kopií najednou, vyberte je všechny: rozměr zadaný v jejich nastavení platí pro každou z nich a každá zůstane na svém místě.
 
 Více: [Současná změna více dílů](chapter:select-and-arrange#soucasna-zmena-vice-dilu)
 

@@ -76,9 +76,9 @@ Mer: [Se tilbake: historikkvisningen](chapter:select-and-arrange#looking-back-th
 
 ### Kan STL og 3MF lagres rett i prosjektmappen min? Og hvordan får jeg en nedlasting igjen?
 
-I Chrome og Edge spør den første eksporten av et design hvor det skal lagres, og senere eksporter skriver til den samme filen uten å spørre. Firefox og Safari laster alltid ned. Hvis du vil ha en nedlasting hver gang, slår du på {{ui:workspace.stlAsDownload}} i innstillingene.
+I Chrome og Edge spør den første eksporten av et design hvor det skal lagres, og senere eksporter skriver til den samme filen uten å spørre. Selve designet (LYL) virker på samme måte, og [[Ctrl]]+[[S]] lagrer til filen igjen. Firefox og Safari laster alltid ned; i nettleserens innstillinger kan du likevel få den til å spørre hvor hver fil skal lagres. Hvis du vil ha en nedlasting hver gang, slår du på {{ui:workspace.stlAsDownload}} for STL og 3MF, og {{ui:workspace.lylAsDownload}} for designet, i innstillingene.
 
-Mer: [Eksportere](chapter:files-and-saving#exporting)
+Mer: [Eksportere](chapter:files-and-saving#exporting) og [Sikkerhetskopiere og gi videre](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Lagringsdialogen lukket seg, og det finnes ingen fil. Hvorfor?
 
@@ -121,6 +121,12 @@ Mer: [Visningslinjen](chapter:view-and-workplane#the-view-bar)
 ### 3D-musen min blir ikke oppdaget eller dreier feil vei. Hva kan jeg gjøre?
 
 I Chrome eller Edge åpner du innstillingene, klikker på {{ui:workspace.spaceMouseConnect}} under {{ui:workspace.controls}} og velger enheten; dette trengs bare én gang. Nettleseren finner også enkelte 3D-mus som en spillkontroller: da tar layerling en slik mus i bruk så snart du beveger hetten, uten det klikket. En retning som kjennes feil vei, krysser du av for under knappen; begge måtene holder avkryssede retninger adskilt. Ekstraknappene på musen brukes ikke. I Firefox og Safari, eller med 3DxWare, driveren fra 3Dconnexion, huker du i stedet av for {{ui:workspace.spaceMouse3dx}}: da flytter 3DxWare visningen i alle nettlesere, og knappene på musen kan kjøre kommandoer i layerling, stilt inn i innstillingene til 3DxWare.
+
+Mer: [Bevege seg rundt](chapter:view-and-workplane#moving-around)
+
+### Designet lukkes og startsiden vises mens jeg flytter visningen. Hvorfor?
+
+En mus med vippehjul kan sende «Tilbake» til nettleseren når du trykker hjulet litt skjevt. Så lenge du holder midtknappen, ignorerer layerling Tilbake. Kaster et vipp eller en sideknapp deg likevel ut, åpne innstillingene og slå av {{ui:workspace.browserBackLeaves}} under {{ui:workspace.controls}}.
 
 Mer: [Bevege seg rundt](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Mer: [Redigere en gruppe](chapter:solids-and-holes#editing-a-group)
 
 ### Kan jeg koble kopier sammen, slik at en endring av én endrer alle?
 
-Nei, og det er med vilje. layerling fungerer som Tinkercad: det du ser, er det du har, og en endring av én del endrer aldri en annen bak ryggen din. layerling er ikke et parametrisk CAD-program og vil heller ikke bli det. Koblinger mellom deler ville reise spørsmål i nesten hvert verktøy (hull i grupper, speiling, avrunding av bare én kopi, eksport), gjøre layerling vanskeligere å bruke, særlig for nybegynnere, og være svært mye arbeid å bygge og holde i gang. Vil du endre mange kopier på én gang, velg alle: en størrelse du skriver inn i innstillingene, gjelder for hver av dem, og hver blir der den er.
+Nei, og det er med vilje. I layerling arbeider du direkte med legemene: det du ser, er det du har, og en endring av én del endrer aldri en annen bak ryggen din. layerling er ikke et parametrisk CAD-program og vil heller ikke bli det. Koblinger mellom deler ville reise spørsmål i nesten hvert verktøy (hull i grupper, speiling, avrunding av bare én kopi, eksport), gjøre layerling vanskeligere å bruke, særlig for nybegynnere, og være svært mye arbeid å bygge og holde i gang. Vil du endre mange kopier på én gang, velg alle: en størrelse du skriver inn i innstillingene, gjelder for hver av dem, og hver blir der den er.
 
 Mer: [Endre flere deler samtidig](chapter:select-and-arrange#endre-flere-deler-samtidig)
 

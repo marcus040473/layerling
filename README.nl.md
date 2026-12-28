@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Eenvoudige 3D-CAD voor 3D-printen</h3>
         <p align="right">
-          Zet een vorm neer, snijd er een gat in, rond een rand af, print het. In je browser, zonder account en zonder CAD-ervaring.
+          CAD die je ziet: je bouwt direct met lichamen, zonder voorkennis, en het resultaat is toch exact. In je browser, zonder account.
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-skill"><img alt="Door AI te besturen" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <strong>Nederlands</strong> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <strong>Nederlands</strong> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling in de browser">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Zes dingen gemaakt met layerling: Gridfinity-bakken, een Raspberry Pi-behuizing met deksel, een tandwiel met een schroef en een veer, bouwstenen met een figuurtje, een bakstenen huis en twee vazen">
 </p>
 
-<p align="center"><em>layerling in de browser</em></p>
+<p align="center"><em>Dit is allemaal in layerling gemaakt</em></p>
 
-<p align="center"><a href="https://layerling.com/handleiding/index.html"><strong>Handleiding</strong></a>, stap voor stap en met afbeeldingen</p>
+<p align="center"><a href="https://layerling.com/guide/nl/index.html"><strong>Handleiding</strong></a>, stap voor stap en met afbeeldingen</p>
 
 ## Voor wie is het
 
-Je hebt een 3D-printer en wilt een onderdeel dat past, geen carrière in CAD. layerling werkt zoals Tinkercad – vormen op een printbed, gaten, groeperen, exporteren – en gaat door waar Tinkercad ophoudt: afrondingen, schroefdraad, schetsen, uithollen, splitsen en exacte CAD-geometrie tot in een STEP-bestand.
+Je hebt een 3D-printer en wilt een onderdeel dat past, geen carrière in CAD. layerling is makkelijk te leren, ook als je nog nooit met een CAD-programma hebt gewerkt. Je begint niet met een platte tekening en een lijst met beperkingen: je zet lichamen op een printbed, voegt ze samen, snijdt er gaten in en ziet je onderdeel voor je ogen ontstaan.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="In vier stappen van blok naar doos: een blok, ronde hoeken, uitgehold met vakken, een deksel met tekst">
+</p>
+
+Je begint zelden bij nul: schroefdraad, deksels, behuizingsdelen, Gridfinity-bakken, bouwstenen en nog veel meer staan klaar, je stelt alleen je eigen maten in. Voor al het andere zijn er schetsen, afrondingen en uithollen. De geometrie blijft exact en je kunt haar als STEP exporteren. Het is geen volledig CAD-pakket: er is geen parametrische tijdlijn en er zijn geen assemblies. Zo blijft het makkelijk.
 
 Gratis, geen account, niets te installeren: open **https://layerling.com/** en ga bouwen. Je ontwerpen blijven in je eigen browser – of, als je een eigen kopie draait, op je eigen server.
 
+Je kunt het ook **zelf draaien**: installeer het als app (dan start het ook zonder internet), of host je eigen kopie op Windows, een NAS of een thuisserver – zie [Aan de slag](#aan-de-slag).
+
 ## Wat je kunt doen
 
-- **Bouwen zoals je het kent** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
+- **Klaar voor gebruik** – ruim honderd vormen en gereedschappen, elk in jouw maten:
+  - **Opbergen:** Gridfinity-bakken en grondplaten, haken, bakken en bekers voor gaatjesborden met sleufgaten, openGrid, French cleat, gereedschapsinleg op basis van een foto.
+  - **Behuizingen en elektronica:** Raspberry Pi- en andere borden, openingen voor USB-, HDMI- en netwerkaansluitingen, ventilatoren, schroefpalen, klikhaken, deksels, gatenpatronen.
+  - **Mechanica:** schroefdraad, schroeven en moeren, tandwielen, poelies, veren, scharnieren, kabelrupsen, balken en sleufprofielen.
+  - **Spelen en knutselen:** bouwstenen die passen op de stenen die je al hebt, met figuren, knikkerbanen, flexi-figuren, uitsteekvormen en mallen.
+  - **Modelbouw:** deuren, ramen, daken, trappen en bakstenen muren.
+  - **Decoratie en bordjes:** vazen, lampenkappen, fotolijsten, oppervlaktestructuren, naambordjes, QR-codes, braille.
+- **Beginnen met eenvoudige vormen** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
 - **Randen afwerken** – schuin elke rand af of rond hem af, ook hol, leg er lijstwerk langs en pas de bewerking later aan of haal haar weg. De geometrie blijft exact.
 - **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, samensmelten, adapter, doorsnijding.
 - **Onderdelen die op elkaar passen** – schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken, sluiten of afdichten met een afdichting, scharnieren en kabelrupsen die in één keer worden geprint, tandwielen (waaronder worm- en globoidale wormwielaandrijvingen), GT2-, V-groef- en touwpoelies (optioneel met steunringen of kogellagerzittingen), en een controle van de speling voordat je print.
-- **Kant-en-klare hulpmiddelen** – ruim honderd vormen en gereedschappen: Gridfinity-bakken en grondplaten, Raspberry Pi-borden en uitsparingen voor aansluitingen, ventilatoren, veren, knikkerbanen, balken en sleufprofielen, vazen, gatenpatronen en oppervlaktestructuren, mallen, uitsteekvormen, flexi-figuren, naambordjes.
 - **Goed printen** – meer dan 230 printerplaten, meerdere platen per ontwerp, gemarkeerde overhangen, een printcontrole die dunne wanden en zwevende delen vindt, ondersteuningsribben en kleuren aanbrengen voor meerkleurenprints.
 - **Bestanden erin, bestanden eruit** – importeer STL, OBJ, 3MF, STEP, SVG en DXF en maak van een gedownload mesh een exact lichaam. Exporteer STL, 3MF en OBJ met kleuren, STEP, SVG, DXF en een tekening op ware grootte (1:1) als PDF. Bewaar één omwenteling van je model als video of bewegende GIF om het te laten zien.
 - **Werk op jouw manier** – 28 talen, millimeters of inches, muisknoppen zoals in je slicer, 3D-muis, tablet en pen, opdrachten zoeken (Ctrl+K), eigen toetsen en een eigen lint, en een eenvoudige modus voor in de klas.
 
-**[Alles wat layerling kan](https://layerling.com/handleiding/alles-in-een-oogopslag.html)** – de volledige lijst, met elke optie, in de handleiding.
+**[Alles wat layerling kan](https://layerling.com/guide/nl/features.html)** – de volledige lijst, met elke optie, in de handleiding.
 
 > **Een AI kan met je meebouwen.** layerling heeft een MCP-server aan boord: Claude, Codex, Antigravity en andere AI-clients zien je open
 > editor en bouwen erin terwijl jij meekijkt – vormen toevoegen, maten aanpassen, randen afronden, de scène uitlezen. Dit draait op een kopie
@@ -59,8 +73,6 @@ Gratis, geen account, niets te installeren: open **https://layerling.com/** en g
 ### Kom je van Tinkercad?
 
 Je herkent alles: het printbed, solids en gaten, groeperen en degroeperen, bundelen (Ctrl+B), met Alt slepen voor een kopie, vormen neerzetten op vlakken zoals Cruise – en één klik in de instellingen laat het werkgebied er ook uit zien als Tinkercad. Wat layerling toevoegt, staat hierboven.
-
-Het is geen volledig CAD-pakket: er is geen parametrische tijdlijn en er zijn geen assemblies. En je kunt het **zelf draaien**: installeer het als app (dan start het ook zonder internet), of host je eigen kopie op Windows, een NAS of een thuisserver – zie [Aan de slag](#aan-de-slag).
 
 ### Video's
 
@@ -314,7 +326,7 @@ Eén ding om te onthouden bij het uitrollen: spiegel je de export met een optie 
 
 ### Scholen en klaslokalen
 
-Voor lessen, workshops en makerspaces vormen de opties hierboven samen een complete, zelf gehoste omgeving voor in de klas (zie ook [layerling gebruiken op school en in de klas](https://layerling.com/handleiding/offline-en-installeren.html#using-layerling-in-schools-and-classes) in de handleiding):
+Voor lessen, workshops en makerspaces vormen de opties hierboven samen een complete, zelf gehoste omgeving voor in de klas (zie ook [layerling gebruiken op school en in de klas](https://layerling.com/guide/nl/offline-and-install.html#using-layerling-in-schools-and-classes) in de handleiding):
 
 - **Overzichtelijke interface en weergave in Tinkercad-stijl:** Stel `LAYERLING_SIMPLE_MODE=always` in (of open `?mode=simple`) voor een beperktere werkbalk met grotere knoppen en zonder externe links, of gebruik `LAYERLING_EDITOR_PROFILE` ([Editorprofielen](#editorprofielen)) om per klas precies de gewenste gereedschappen in het lint en standaardwaarden te kiezen. In de instellingen zorgt **Klassieke weergave** voor hetzelfde raster, dezelfde randlijnen en hetzelfde bovenlicht als in Tinkercad, en voorkomt **Eerst selecteren, dan verplaatsen** onbedoeld verslepen.
 - **Centrale opslag in plaats van lokale browsergegevens:** Koppel `LAYERLING_SHARED_PROJECTS_DIR` en stel `LAYERLING_NEW_DESIGNS_ON_SERVER=always` in ([`docs/docker`](docs/docker/README.md)), zodat elk ontwerp als `.lyl`-bestand op de school- of cloudserver wordt opgeslagen in plaats van in de afzonderlijke browsers in het computerlokaal.

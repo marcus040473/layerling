@@ -76,9 +76,9 @@ Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#look
 
 ### Pot salva STL și 3MF direct în dosarul proiectului meu? Și cum primesc din nou o descărcare?
 
-În Chrome și Edge, prima exportare a unui proiect întreabă unde să salveze, iar exporturile următoare scriu în același fișier fără să mai întrebe. Firefox și Safari descarcă întotdeauna. Dacă vrei o descărcare de fiecare dată, activează {{ui:workspace.stlAsDownload}} în setări.
+În Chrome și Edge, prima exportare a unui proiect întreabă unde să salveze, iar exporturile următoare scriu în același fișier fără să mai întrebe. Proiectul în sine (LYL) funcționează la fel, iar [[Ctrl]]+[[S]] salvează din nou în fișierul lui. Firefox și Safari descarcă întotdeauna; în setările browserului poți însă să îl faci să întrebe unde să salveze fiecare fișier. Dacă vrei o descărcare de fiecare dată, activează în setări {{ui:workspace.stlAsDownload}} pentru STL și 3MF, iar {{ui:workspace.lylAsDownload}} pentru proiect.
 
-Mai mult: [Exportul](chapter:files-and-saving#exporting)
+Mai mult: [Exportul](chapter:files-and-saving#exporting) și [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Dialogul de salvare s-a închis și nu există niciun fișier. De ce?
 
@@ -121,6 +121,12 @@ Mai mult: [Bara de vizualizare](chapter:view-and-workplane#the-view-bar)
 ### Mouse-ul meu 3D nu este recunoscut sau se mișcă în sens greșit. Ce pot face?
 
 În Chrome sau Edge, deschide setările și, la {{ui:workspace.controls}}, fă clic pe {{ui:workspace.spaceMouseConnect}}, apoi alege dispozitivul; asta este necesar o singură dată. Browserul găsește unele mouse-uri 3D și ca dispozitiv de joc: layerling preia atunci un astfel de mouse îndată ce miști capacul, fără acel clic. O direcție care se simte inversată o bifezi sub buton; cele două sensuri își păstrează separat direcțiile bifate. Butoanele suplimentare ale mouse-ului nu sunt folosite. În Firefox și Safari sau cu 3DxWare, driverul 3Dconnexion, bifează în schimb {{ui:workspace.spaceMouse3dx}}: atunci 3DxWare mișcă vederea în orice browser, iar butoanele mouse-ului pot rula comenzi layerling, setate în setările 3DxWare.
+
+Mai mult: [Deplasarea prin scenă](chapter:view-and-workplane#moving-around)
+
+### Când mut vederea, proiectul se închide și apare pagina de start. De ce?
+
+Un mouse cu rotiță care se înclină poate trimite „Înapoi” browserului când apeși rotița puțin într-o parte. Cât timp ții apăsat butonul din mijloc, layerling ignoră Înapoi. Dacă o înclinare sau un buton lateral te scoate totuși, deschide setările și dezactivează {{ui:workspace.browserBackLeaves}} la {{ui:workspace.controls}}.
 
 Mai mult: [Deplasarea prin scenă](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Mai mult: [Editarea unui grup](chapter:solids-and-holes#editing-a-group)
 
 ### Pot lega copiile astfel încât schimbarea uneia să le schimbe pe toate?
 
-Nu, și e intenționat. layerling funcționează ca Tinkercad: ce vezi e ce ai, iar schimbarea unei piese nu schimbă niciodată pe ascuns alta. layerling nu este un program CAD parametric și nu vrea să devină unul. Legăturile dintre piese ar ridica întrebări în aproape fiecare unealtă (găuri în grupuri, oglindire, rotunjirea unei singure copii, export), ar face layerling mai greu de folosit, mai ales pentru începători, și ar cere foarte multă muncă pentru a fi construite și întreținute. Ca să schimbi multe copii deodată, selectează-le pe toate: o dimensiune scrisă în setările lor se aplică fiecăreia, iar fiecare rămâne unde este.
+Nu, și e intenționat. În layerling lucrezi direct cu corpurile: ce vezi e ce ai, iar schimbarea unei piese nu schimbă niciodată pe ascuns alta. layerling nu este un program CAD parametric și nu vrea să devină unul. Legăturile dintre piese ar ridica întrebări în aproape fiecare unealtă (găuri în grupuri, oglindire, rotunjirea unei singure copii, export), ar face layerling mai greu de folosit, mai ales pentru începători, și ar cere foarte multă muncă pentru a fi construite și întreținute. Ca să schimbi multe copii deodată, selectează-le pe toate: o dimensiune scrisă în setările lor se aplică fiecăreia, iar fiecare rămâne unde este.
 
 Mai mult: [Modificarea mai multor piese deodată](chapter:select-and-arrange#modificarea-mai-multor-piese-deodata)
 

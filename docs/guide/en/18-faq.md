@@ -76,9 +76,9 @@ More: [Looking back: the history view](chapter:select-and-arrange#looking-back-t
 
 ### Can STL and 3MF go straight into my project folder? And how do I get a download again?
 
-In Chrome and Edge the first export of a design asks where to save, and later exports write into that same file without asking. Firefox and Safari always download. If you want a download every time, switch on {{ui:workspace.stlAsDownload}} in the settings.
+In Chrome and Edge the first export of a design asks where to save, and later exports write into that same file without asking. The design itself (LYL) works the same way, and [[Ctrl]]+[[S]] saves into its file again. Firefox and Safari always download; in the browser's own settings you can have it ask where to save each file. If you want a download every time, switch on {{ui:workspace.stlAsDownload}} for STL and 3MF, and {{ui:workspace.lylAsDownload}} for the design, in the settings.
 
-More: [Exporting](chapter:files-and-saving#exporting)
+More: [Exporting](chapter:files-and-saving#exporting) and [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### The save dialog closed and there is no file. Why?
 
@@ -121,6 +121,12 @@ More: [The view bar](chapter:view-and-workplane#the-view-bar)
 ### My 3D mouse is not picked up or turns the wrong way. What can I do?
 
 In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {{ui:workspace.spaceMouseConnect}}, then choose the device; this is needed only once. The browser also finds some 3D mice as a game controller: layerling then takes such a mouse up as soon as you move the cap, without that click. A direction that feels the wrong way round you tick under the button; both ways keep their ticked directions apart. The extra buttons of the mouse are not used. In Firefox and Safari, or with 3Dconnexion's driver 3DxWare, tick {{ui:workspace.spaceMouse3dx}} instead: 3DxWare then moves the view in every browser, and the mouse's buttons can run layerling's commands, set in 3DxWare's own settings.
+
+More: [Moving around](chapter:view-and-workplane#moving-around)
+
+### My design closes and the start page appears while I move the view. Why?
+
+A mouse whose wheel tilts can send the browser's Back when you push the wheel slightly sideways. layerling ignores Back while you hold the middle button. If a tilt or a side button still throws you out, open the settings and under {{ui:workspace.controls}} switch off {{ui:workspace.browserBackLeaves}}.
 
 More: [Moving around](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ More: [Editing a group](chapter:solids-and-holes#editing-a-group)
 
 ### Can I link copies so that changing one changes them all?
 
-No, and that is on purpose. layerling works like Tinkercad: what you see is what you have, and changing one part never changes another one behind your back. layerling is not a parametric CAD program and does not want to become one. Links between parts would raise questions in almost every tool (holes in groups, mirroring, rounding just one copy, export), make layerling harder to use, especially for beginners, and would take a great deal of work to build and keep working. To change many copies at once, select them all: a size you type in their settings goes to every one of them, and each stays where it is.
+No, and that is on purpose. In layerling you work directly with the bodies: what you see is what you have, and changing one part never changes another one behind your back. layerling is not a parametric CAD program and does not want to become one. Links between parts would raise questions in almost every tool (holes in groups, mirroring, rounding just one copy, export), make layerling harder to use, especially for beginners, and would take a great deal of work to build and keep working. To change many copies at once, select them all: a size you type in their settings goes to every one of them, and each stays where it is.
 
 More: [Changing several parts at once](chapter:select-and-arrange#changing-several-parts-at-once)
 

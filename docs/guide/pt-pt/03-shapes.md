@@ -228,6 +228,8 @@ O resultado é uma malha como a de um modelo importado. Com isso, as definiçõe
 
 Ranhuras, recartilhado, favo de mel ou saliências num corpo, para melhor aderência ou por estética: abre {{ui:inspector.surfaceTexture}} nas definições da forma. O botão {{ui:inspector.surfaceTexture}} no grupo {{ui:editor.section.surface}} no topo faz o mesmo: abre e fecha o cartão para o corpo selecionado e permanece iluminado enquanto o cartão estiver aberto. Ao contrário dos outros cartões, não fica aberto: quando escolhes outro corpo, ou nenhum, volta a fechar-se.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dois cilindros com textura de superfície: favo de mel e recartilhado.](shot:surface-texture)
 
 Cópias empilhadas em camadas em Z, como uma treliça ou uma pilha de anéis, não são uma textura de superfície: o {{ui:editor.tool.array}} fá-las com {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Para uma impressão a duas cores, ativa {{ui:inspector.surfacePatternPart}}, com
 ## Pintar em várias cores
 
 Para uma impressão a várias cores, {{ui:paint.title}} pinta partes de um corpo diretamente no projeto: uma face, uma parede curva, o interior de um furo, um círculo ou uma área que contornas. Funciona como as ferramentas de pintura dos fatiadores, mas a pintura é guardada com o projeto. Seleciona um corpo e clica em {{ui:paint.title}} no grupo {{ui:editor.section.surface}}, ao lado de {{ui:inspector.surfaceTexture}}. O painel apresenta as cores do teu projeto e {{ui:paint.customColor}} permite criar uma à tua escolha. Por baixo, {{ui:paint.basicColors}} tem as cores do cartão de cor de uma forma. Depois, pinta na vista com uma das seis ferramentas:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: um clique preenche a face até às suas arestas vivas, como o balde de um programa de desenho: o topo de uma caixa, a parede de um cilindro, o fundo de uma cavidade ou o interior de um furo, tudo num só clique. {{ui:paint.angle}} define o quão acentuada tem de ser uma aresta para travar o preenchimento; a 90°, transborda pelas arestas de uma caixa.
 - {{ui:paint.mode.circle}}: um clique aplica uma mancha redonda com o {{ui:paint.diameter}} definido sobre a superfície, centrada onde clicares, também numa superfície curva. Detém-se nas arestas vivas do corpo e nunca atravessa para o verso de uma parede.
@@ -540,6 +544,7 @@ A caixa segue as definições. Exceto no tamanho livre, arrastar a caixa ou escr
 - As duas metades separam-se no ponto mais largo. {{ui:eggParts.screw}}: uma rosca mantém-nas juntas ({{ui:prop.pitch}} define se é mais fina ou mais grossa). {{ui:eggParts.slip}}: o atrito segura-as. {{ui:eggParts.click}}: um ressalto encaixa com um clique num sulco. Um ovo assim tem pelo menos 20 mm de largura e 30 mm de altura; um mais pequeno é aumentado até esse tamanho.
 - {{ui:prop.eggNeck}} é quanto a metade de baixo entra na de cima; um gargalo mais comprido segura melhor. {{ui:prop.bearingClearance}} é o espaço entre as duas de cada lado: mais se as metades estiverem demasiado apertadas, menos se estiverem soltas. Num ovo novo, parte da folga da sua impressora depois de a medir com o teste de ajuste (no capítulo sobre impressão); caso contrário, de 0,2 mm. Metades que deslizam uma na outra partem de metade desse valor, pois só o atrito as segura. Nas que fecham com clique, é {{ui:prop.eggBead}} que define a força do fecho, não a folga: menos se não encaixarem, mais se se soltarem com demasiada facilidade.
 - {{ui:eggParts.crack}}: um sulco contorna o ovo em ziguezague; {{ui:prop.eggCrackWidth}} e {{ui:prop.eggCrackDepth}} definem-no. {{ui:eggParts.broken}}: duas cascas ocas cujos bordos serrilhados encaixam um no outro, sem uma união que as segure. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} e {{ui:prop.eggCrackAt}} dão forma à fenda nos dois casos.
+- O ovo é desenhado com tantos lados quantos o tamanho pede. Desative {{ui:prop.sidesFollowSize}} para definir {{ui:prop.sides}}, de 32 a 512, em passos de quatro; o valor aplica-se a toda a volta e de baixo para cima. As metades que encaixam uma na outra nunca ficam mais grosseiras do que o tamanho pede, para que o espaço entre elas se mantenha. O corpo exato é sempre redondo.
 
 Metades e cascas ficam lado a lado, prontas a imprimir; {{ui:inspector.separateParts}} faz delas dois objetos. Já são ocas, e {{ui:prop.bentTubeWall}} define a sua grossura. Em todas as suas formas o ovo é um corpo exato, e a exportação STEP guarda-o assim. Para tornar oco um ovo de uma peça, use {{ui:editor.tool.hollow}}; se tiver uma fenda e as paredes crescerem {{ui:shell.direction.inward}}, passa então a ser uma malha de triângulos.
 

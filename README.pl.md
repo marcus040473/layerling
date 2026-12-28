@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Prosty CAD 3D do druku 3D</h3>
         <p align="right">
-          Postaw kształt, wytnij otwór, zaokrąglij krawędź, wydrukuj. W przeglądarce, bez konta i bez znajomości CAD.
+          CAD, który widać: budujesz bezpośrednio z brył, bez wcześniejszej wiedzy, a wynik i tak jest dokładny. W przeglądarce, bez konta.
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#skill-mcp-layerling"><img alt="Może nim sterować AI" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <strong>Polski</strong> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <strong>Polski</strong> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling w przeglądarce">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Sześć rzeczy zrobionych w layerling: pojemniki Gridfinity, obudowa Raspberry Pi z pokrywką, koło zębate ze śrubą i sprężyną, klocki z figurką, dom z cegły i dwa wazony">
 </p>
 
-<p align="center"><em>layerling w przeglądarce</em></p>
+<p align="center"><em>Wszystko to powstało w layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/instrukcja/index.html"><strong>Instrukcja</strong></a>, krok po kroku i z obrazkami</p>
+<p align="center"><a href="https://layerling.com/guide/pl/index.html"><strong>Instrukcja</strong></a>, krok po kroku i z obrazkami</p>
 
 ## Dla kogo
 
-Masz drukarkę 3D i chcesz części, która pasuje, a nie kariery w CAD. layerling działa jak Tinkercad – kształty na płycie, otwory, grupowanie, eksport – i idzie dalej tam, gdzie Tinkercad się kończy: zaokrąglenia, gwinty, szkice, wydrążanie, dzielenie i dokładna geometria CAD aż do pliku STEP.
+Masz drukarkę 3D i chcesz części, która pasuje, a nie kariery w CAD. layerling jest łatwy do nauczenia, nawet jeśli nigdy nie używałeś programu CAD. Nie zaczynasz od płaskiego rysunku i listy więzów: stawiasz bryły na płycie, łączysz je, wycinasz otwory i widzisz, jak Twoja część powstaje na Twoich oczach.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="Od bryły do pudełka w czterech krokach: prostopadłościan, zaokrąglone narożniki, wydrążenie z przegródkami, pokrywka z napisem">
+</p>
+
+Rzadko zaczynasz od zera: gwinty, pokrywki, części obudów, pojemniki Gridfinity, klocki i wiele innych rzeczy są już gotowe, wystarczy ustawić własne wymiary. Do całej reszty są szkice, zaokrąglenia i wydrążanie. Geometria pozostaje dokładna i możesz ją wyeksportować jako STEP. To nie jest pełny pakiet CAD: nie ma parametrycznej osi czasu ani złożeń. Dzięki temu pozostaje prosty.
 
 Za darmo, bez konta, bez instalacji: otwórz **https://layerling.com/** i buduj. Twoje projekty zostają w Twojej przeglądarce – albo, jeśli uruchamiasz własną kopię, na Twoim serwerze.
 
+Możesz go też **uruchomić sam**: zainstalować jako aplikację (startuje wtedy bez internetu) albo hostować własną kopię w Windows, na NAS-ie albo na serwerze domowym, zobacz [Pierwsze kroki](#pierwsze-kroki).
+
 ## Co możesz zrobić
 
-- **Buduj tak, jak to znasz** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach. Foldery utrzymują porządek na długiej liście obiektów.
+- **Gotowe do użycia** – ponad sto kształtów i narzędzi, każdy w Twoich wymiarach:
+  - **Porządek:** pojemniki i podstawki Gridfinity, haki, pudełka i kubki na tablice z podłużnymi otworami, openGrid, French cleat, wkładki na narzędzia na podstawie zdjęcia.
+  - **Obudowy i elektronika:** płytki Raspberry Pi i inne, otwory na gniazda USB, HDMI i sieciowe, wentylatory, tulejki na wkręty, zatrzaski, pokrywki, wzory otworów.
+  - **Mechanika:** gwinty, śruby i nakrętki, koła zębate, koła pasowe, sprężyny, zawiasy, prowadniki kabli, belki i profile rowkowe.
+  - **Zabawa i majsterkowanie:** klocki pasujące do tych, które już masz, z figurkami, tory kulkowe, figurki flexi, foremki do ciastek i formy odlewnicze.
+  - **Modelarstwo:** drzwi, okna, dachy, schody i ceglane mury.
+  - **Dekoracje i tabliczki:** wazony, abażury, ramki na zdjęcia, tekstury powierzchni, plakietki z imieniem, kody QR, alfabet Braille'a.
+- **Zacznij od prostych kształtów** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach. Foldery utrzymują porządek na długiej liście obiektów.
 - **Wykończ krawędzie** – sfazuj albo zaokrąglij każdą krawędź, także wklęsło, poprowadź wzdłuż niej listwę ozdobną, a później zmień ją lub usuń. Geometria pozostaje dokładna.
 - **Rysuj i formuj** – szkice z dokładnymi długościami i kątami, wyciągane, obracane, prowadzone wzdłuż ścieżki albo łączone przejściem w bryły; zdjęcie odrysowane w linie. Wydrąż bryłę do równej ścianki, podziel ją płaszczyzną albo rozciągnij w tym miejscu, odsuń, wykrój, otocz, stapiaj, połącz dwie bryły adapterem, wyznacz część wspólną.
 - **Części, które do siebie pasują** – gwinty (metryczne, UNC/UNF, G i NPT), śruby, nakrętki i otwory gwintowane, otwory na wkładki wtapiane i magnesy, pokrywki zatrzaskowe, z zaczepem lub z uszczelką, zawiasy i prowadniki kabli drukowane w całości, koła zębate (w tym przekładnie ślimakowe z wklęsłą ślimacznicą), koła pasowe GT2, z rowkiem klinowym i linowe (z opcjonalnymi pierścieniami oporowymi lub gniazdami na łożyska kulkowe) oraz sprawdzenie luzów przed drukiem.
-- **Gotowi pomocnicy** – ponad sto kształtów i narzędzi: pojemniki i podstawki Gridfinity, płytki Raspberry Pi i wycięcia na złącza, wentylatory, sprężyny, tory kulkowe, belki i profile rowkowe, wazony, wzory otworów i tekstury powierzchni, formy odlewnicze, foremki do ciastek, figurki flexi, plakietki z imieniem.
 - **Drukuj dobrze** – ponad 230 płyt drukarek, kilka płyt na jeden projekt, zaznaczone nawisy, sprawdzanie wydruku, które znajduje cienkie ścianki i wiszące części, żebra podporowe oraz malowanie kolorami do druku wielokolorowego.
 - **Pliki do środka, pliki na zewnątrz** – importuj STL, OBJ, 3MF, STEP, SVG i DXF, a pobraną siatkę zamień w dokładną bryłę. Eksportuj STL, 3MF i OBJ z kolorami, STEP, SVG, DXF oraz rysunek 1:1 jako PDF. Zapisz jeden obrót modelu jako film lub animowany GIF, żeby go pokazać innym.
 - **Twój sposób pracy** – 28 języków, milimetry lub cale, przyciski myszy jak w Twoim slicerze, mysz 3D, tablet i rysik, wyszukiwanie poleceń (Ctrl+K), własne klawisze i własna wstążka oraz prosty tryb dla klas szkolnych.
 
-**[Wszystko, co potrafi layerling](https://layerling.com/instrukcja/features.html)** – pełna lista ze wszystkimi opcjami, w instrukcji obsługi.
+**[Wszystko, co potrafi layerling](https://layerling.com/guide/pl/features.html)** – pełna lista ze wszystkimi opcjami, w instrukcji obsługi.
 
 > **AI może budować razem z Tobą.** layerling ma serwer MCP: Claude, Codex, Antigravity i inni klienci AI widzą Twój otwarty
 > edytor i budują w nim, a Ty patrzysz – dodają kształty, zmieniają wymiary, zaokrąglają krawędzie, odczytują scenę.
@@ -59,8 +73,6 @@ Za darmo, bez konta, bez instalacji: otwórz **https://layerling.com/** i buduj.
 ### Znasz Tinkercada?
 
 Rozpoznasz wszystko: płytę, bryły i otwory, grupowanie i rozgrupowywanie, zestaw (Ctrl+B), przeciągnięcie z Alt robi kopię, stawianie kształtów na ścianach jak w Cruise – a jedno kliknięcie w ustawieniach sprawia, że obszar roboczy wygląda też jak w Tinkercadzie. To, co layerling dodaje, jest wymienione wyżej.
-
-To nie jest pełny pakiet CAD: nie ma parametrycznej osi czasu ani złożeń. Możesz za to **uruchomić go sam**: zainstalować jako aplikację (startuje wtedy bez internetu) albo hostować własną kopię w Windows, na NAS-ie albo na serwerze domowym, zobacz [Pierwsze kroki](#pierwsze-kroki).
 
 ### Filmy
 
@@ -325,7 +337,7 @@ Jedna rzecz do zapamiętania przy wdrażaniu: jeśli kopiujesz eksport opcją, k
 
 ### Szkoły i zajęcia w klasie
 
-Na lekcjach, warsztatach i w pracowniach makerspace powyższe opcje łączą się w kompletną konfigurację szkolną na własnym serwerze (zobacz też [layerling w szkołach i na zajęciach](https://layerling.com/instrukcja/offline-and-install.html#using-layerling-in-schools-and-classes) w instrukcji):
+Na lekcjach, warsztatach i w pracowniach makerspace powyższe opcje łączą się w kompletną konfigurację szkolną na własnym serwerze (zobacz też [layerling w szkołach i na zajęciach](https://layerling.com/guide/pl/offline-and-install.html#using-layerling-in-schools-and-classes) w instrukcji):
 
 - **Uproszczony interfejs i widok w stylu Tinkercada:** Ustaw `LAYERLING_SIMPLE_MODE=always` (albo otwórz `?mode=simple`), aby uzyskać okrojony pasek narzędzi z większymi przyciskami i bez zewnętrznych odnośników, albo użyj `LAYERLING_EDITOR_PROFILE` ([Profile edytora](#profile-edytora)), aby dobrać dokładny zestaw narzędzi na wstążce i ustawienia domyślne dla danej klasy. W ustawieniach **Klasyczny wygląd** odwzorowuje siatkę, linie krawędzi i górne oświetlenie z Tinkercada, a **Zaznacz przed przesunięciem** chroni przed przypadkowym przeciągnięciem.
 - **Centralny zapis zamiast danych lokalnych w przeglądarce:** Podłącz `LAYERLING_SHARED_PROJECTS_DIR` i ustaw `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), aby każdy projekt zapisywał się jako plik `.lyl` na serwerze szkolnym lub w chmurze, a nie w poszczególnych przeglądarkach w pracowni.

@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isMainScript } from "./is-main-script.mjs";
+import { TOOL_CARDS } from "../apps/web/src/lib/toolCards.ts";
 
 // Builds the user guide: plain static pages from docs/guide/<language>/*.md,
 // written into apps/web/public so the export carries them next to the program.
@@ -517,7 +518,10 @@ export function renderBlocks(markdown, context) {
       // A language that has no picture of its own uses the English one where it
       // lies, instead of a copy of it in its own folder (see the copy below).
       const source = context.imageSrc?.(name) ?? `/${GUIDE_LANGUAGES[context.language].dir}/img/${name}.webp`;
-      html.push(`<figure><img src="${source}" alt="${escapeHtml(alt)}"${dimensions} loading="lazy"><figcaption>${renderInline(alt, context)}</figcaption></figure>`);
+      const caption = renderInline(alt, context);
+      // A caption may be the tool's name alone (`{{ui:…}}`), which the alt text needs in words too.
+      const spoken = alt.includes("{{") ? caption.replace(/<[^>]*>/g, "") : escapeHtml(alt);
+      html.push(`<figure${/\/tool-[\w-]+\.webp/.test(source) ? ' class="tool-picture"' : ""}><img src="${source}" alt="${spoken}"${dimensions} loading="lazy"><figcaption>${caption}</figcaption></figure>`);
       index += 1;
       continue;
     }
@@ -789,6 +793,7 @@ code { padding: 1px 5px; border-radius: 5px; background: var(--code); font: 0.9e
 pre { overflow-x: auto; padding: 14px 16px; border-radius: 8px; background: var(--code); direction: ltr; text-align: left; }
 pre code { padding: 0; background: none; }
 figure { margin: 22px 0; }
+figure.tool-picture { max-width: 480px; }
 figure img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); }
 figcaption { margin-top: 6px; color: var(--muted); font-size: 13.5px; }
 aside.tip { margin: 18px 0; padding: 12px 16px; border-radius: 8px; background: var(--tint); border: 1px solid var(--edge); }
@@ -948,6 +953,133 @@ export function searchEntries({ title, summary, html, path }) {
     entries.push({ c: title, h: plainText(match[3]), u: `${path}#${match[2]}`, t: plainText(html.slice(match.index + match[0].length, end)) });
   });
   return entries;
+}
+
+/** The longest text of a tool's help card, in Latin letters; a first sentence much longer than this is cut at a word. */
+export const TOOL_CARD_LENGTH = 230;
+/** The same for a card of TOOL_CARDS with `long`, as far as the sentence that names the tool. */
+const TOOL_CARD_LENGTH_LONG = 460;
+/** How far a single sentence may go over it before it is cut. */
+const TOOL_CARD_SLACK = 60;
+
+/** How much room a text takes, in Latin letters: a Chinese, Japanese or Korean sign is about two of them wide. */
+function textRoom(text) {
+  let room = 0;
+  for (const sign of text) room += /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7af\uff00-\uff60]/.test(sign) ? 2 : 1;
+  return room;
+}
+
+/** The sentences of a plain text. An abbreviation ("z. B.", "e.g. a lid") ends none, a full-width mark ends one without a space. */
+export function sentencesOf(text) {
+  const sentences = [];
+  let start = 0;
+  for (const match of text.matchAll(/[.!?\u061f]+["'\u201d\u201c\u00bb\u00ab)\]]*(?=\s)|[\u3002\uff01\uff1f]+[\u300d\u300f\uff09]*/g)) {
+    const end = match.index + match[0].length;
+    if (/^\./.test(match[0])) {
+      const word = /([\p{L}\p{M}\p{N}.%\u00b0]*)$/u.exec(text.slice(start, match.index))?.[1] ?? "";
+      // One letter before the point, or a small letter after it: an abbreviation, not the end.
+      if (/^\p{L}$/u.test(word) || /\.\p{L}$/u.test(word) || /^\s+\p{Ll}/u.test(text.slice(end))) continue;
+    }
+    sentences.push(text.slice(start, end).trim());
+    start = end;
+  }
+  const rest = text.slice(start).trim();
+  if (rest) sentences.push(rest);
+  return sentences;
+}
+
+/**
+ * The first sentences of a text that fit on a card. `name` is the tool's, and with `fromName` the card begins at the
+ * sentence that has it; `after`: it begins behind the sentence with this name; `most`: at most so many sentences; `long`:
+ * room for more words, up to the sentence with the tool's name.
+ */
+export function toolCardText(text, { name = "", fromName = false, after = "", most = Infinity, long = false } = {}) {
+  const all = sentencesOf(text);
+  const place = (wanted) => (wanted ? all.findIndex((sentence) => sentence.includes(wanted)) : -1);
+  const from = fromName ? Math.max(place(name), 0) : place(after) + 1;
+  const sentences = all.slice(from < all.length ? from : 0).slice(0, most);
+  // Thai writes no full stops: its one long sentence begins at the tool's name, with the quotation mark before it.
+  const at = name && (fromName || after) && sentences[0] ? sentences[0].indexOf(name) : -1;
+  if (at > TOOL_CARD_LENGTH / 2 && textRoom(sentences[0]) > TOOL_CARD_LENGTH + TOOL_CARD_SLACK) sentences[0] = sentences[0].slice(at - 1);
+  // "In the window you choose the kind:" leads into a list the card does not have.
+  while (sentences.length > 1 && /[:\uff1a]$/.test(sentences[sentences.length - 1])) sentences.pop();
+  let card = sentences[0] ?? "";
+  // Chinese and Japanese sentences follow each other without a space.
+  const gap = /[\u3002\uff01\uff1f][\u300d\u300f\uff09]*$/.test(card) ? "" : " ";
+  for (const sentence of sentences.slice(1)) {
+    const longer = `${card}${gap}${sentence}`;
+    // A card does not end with a question, nor a long one before the tool's name: what follows comes in and is cut below.
+    const needed = /[?\uff1f\u061f]["'\u201d\u201c\u00bb\u00ab)\]\u300d\u300f\uff09]*$/.test(card) || (long && name && !card.includes(name));
+    if (!needed && textRoom(longer) > TOOL_CARD_LENGTH) break;
+    card = longer;
+  }
+  const limit = long && name && textRoom(card.slice(0, Math.max(card.indexOf(name), 0))) > TOOL_CARD_LENGTH / 3 ? TOOL_CARD_LENGTH_LONG : TOOL_CARD_LENGTH;
+  if (textRoom(card) <= limit + TOOL_CARD_SLACK) return card;
+  let end = card.length;
+  while (textRoom(card.slice(0, end)) > limit) end -= 1;
+  // "... as an exact CAD body: a bore becomes ...": the words before the colon are a sentence of their own.
+  const colon = Math.max(card.lastIndexOf(": ", end), card.lastIndexOf("\uff1a", end));
+  if (colon > end / 2) return `${card.slice(0, colon).trimEnd()}${/[\u3000-\u9fff]/.test(card) ? "\u3002" : /[\u0e00-\u0e7f]/.test(card) ? "" : "."}`;
+  // Back to the end of a word, where the language has spaces between them.
+  const words = card.slice(0, end).replace(/\s+\S*$/, "");
+  return `${(words.length > end / 2 ? words : card.slice(0, end)).replace(/[\s,;:\u3001\uff0c-]+$/, "")} \u2026`;
+}
+
+/** The texts under one heading of a chapter - paragraphs, list items and tips, without pictures, tables and code. */
+export function sectionTexts(markdown, position) {
+  const texts = [];
+  let heading = -1;
+  let code = false;
+  let open = false;
+  for (const line of markdown.replace(/\r\n/g, "\n").split("\n")) {
+    if (/^```/.test(line)) { code = !code; open = false; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; open = false; continue; }
+    if (heading !== position) continue;
+    if (!line.trim() || /^(\||:::|---+$|!\[)/.test(line)) { open = false; continue; }
+    const item = /^\s*(?:[-*]|\d+\.) (.*)$/.exec(line);
+    const text = (item ? item[1] : line.replace(/^> ?/, "")).trim();
+    if (open && !item) texts[texts.length - 1] += ` ${text}`;
+    else texts.push(text);
+    open = true;
+  }
+  return texts;
+}
+
+/**
+ * The help cards of the ribbon in one language (Discussion #3140): for each tool of TOOL_CARDS the words the guide has
+ * about it, the address of their section and the tool's picture (toolPictureName). The text is
+ * found by what a translation keeps: the place of its heading and the name of the button, `{{ui:key}}`.
+ */
+export function toolCards({ cards, chapters, english, messages, language, imageSrc, imageSize }) {
+  const result = {};
+  for (const [id, source] of Object.entries(cards)) {
+    const where = `${language}: the help card of "${id}"`;
+    const chapter = chapters.find((entry) => entry.number === source.chapter);
+    const original = english.find((entry) => entry.number === source.chapter);
+    if (!chapter || !original) throw new Error(`${where} finds no chapter ${source.chapter}`);
+    const own = chapter.body === original.body;
+    const position = own ? headingIds(original.body).indexOf(source.section) : englishHeadingPairs(chapter.body, original.body).findIndex((ids) => ids.includes(source.section));
+    if (position < 0) throw new Error(`${where} finds no section ${source.section}`);
+    const texts = sectionTexts(chapter.body, position);
+    const written = source.key ? texts.find((text) => text.includes(`{{ui:${source.key}}}`)) : texts[0];
+    if (!written) throw new Error(`${where} finds no text about it in ${source.section}`);
+    const text = plainText(renderInline(written, { language, messages, references: undefined }));
+    const picture = toolPictureName(id);
+    const size = imageSize(picture);
+    const heading = headingIds(chapter.body)[position];
+    result[id] = {
+      t: toolCardText(text, { name: messages[source.key], fromName: source.fromKey, after: messages[source.after], most: source.sentences, long: source.long }),
+      u: `/${GUIDE_LANGUAGES[language].dir}/${chapter.slug}.html#${heading || source.section}`,
+      ...(size ? { p: imageSrc(picture), w: size.width, h: size.height } : {}),
+    };
+  }
+  return result;
+}
+
+/** The file name of a tool's picture: small letters and hyphens only, as every picture of the guide has. */
+export function toolPictureName(id) {
+  return `tool-${id.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 }
 
 /**
@@ -1266,13 +1398,18 @@ export async function buildGuide({ log = console.log } = {}) {
     await Promise.all(englishWebps.map(async (file) => [file.slice(0, -5), webpSize(await readFile(join(englishImageDir, file)))])),
   );
 
+  // Every language sits in a folder under guide/ (English in guide/ itself), so the whole tree goes at once,
+  // before any of it is written. The folders the languages had in the top folder until 1.216 go too: a checkout
+  // that was built before would otherwise still export them.
+  const oldAddresses = JSON.parse(await readFile(join(root, "apps", "web", "src", "lib", "guideOldAddresses.json"), "utf8"));
+  await Promise.all(["guide", ...Object.keys(oldAddresses.folders)].map((folder) => rm(join(publicDirectory, folder), { recursive: true, force: true })));
+
   for (const [language, strings] of Object.entries(GUIDE_LANGUAGES)) {
     const chapters = effective[language];
     const messages = await loadMessages(language);
     const shortcutsHtml = renderShortcuts(shortcutGroups, messages, language);
     const footer = renderFooter({ language, messages, environment, version });
     const outputRoot = join(publicDirectory, strings.dir);
-    await rm(outputRoot, { recursive: true, force: true });
     await mkdir(join(outputRoot, "img"), { recursive: true });
 
     // The pictures are shared: a language copies only the ones it has of its own,
@@ -1392,6 +1529,12 @@ export async function buildGuide({ log = console.log } = {}) {
     });
     writes.push(writeFile(join(outputRoot, "index.html"), indexPage));
     writes.push(writeFile(join(outputRoot, "search-index.json"), JSON.stringify(searchIndex)));
+    const helpCards = toolCards({
+      cards: TOOL_CARDS, chapters, english: effective.en, messages, language,
+      imageSrc: (name) => `/${ownPictures.has(name) ? strings.dir : GUIDE_LANGUAGES.en.dir}/img/${name}.webp`,
+      imageSize: (name) => imageSizes.get(name) ?? null,
+    });
+    writes.push(writeFile(join(outputRoot, "tool-cards.json"), JSON.stringify(helpCards)));
     await Promise.all(writes);
     result.pages.unshift({ path: indexPath, alternates: indexAlternates });
   }

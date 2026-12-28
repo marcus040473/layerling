@@ -76,9 +76,9 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 ### O STL e o 3MF podem ir diretamente para a pasta do meu projeto? E como volto a ter uma transferência?
 
-No Chrome e no Edge, a primeira exportação de um projeto pergunta onde guardar, e as exportações seguintes gravam no mesmo ficheiro sem perguntar. O Firefox e o Safari fazem sempre uma transferência. Se quiseres uma transferência de cada vez, ativa {{ui:workspace.stlAsDownload}} nas definições.
+No Chrome e no Edge, a primeira exportação de um projeto pergunta onde guardar, e as exportações seguintes gravam no mesmo ficheiro sem perguntar. O próprio projeto (LYL) funciona da mesma forma, e [[Ctrl]]+[[S]] volta a guardar no ficheiro dele. O Firefox e o Safari fazem sempre uma transferência; nas definições do navegador, podes fazer com que ele pergunte onde guardar cada ficheiro. Se quiseres uma transferência de cada vez, ativa nas definições {{ui:workspace.stlAsDownload}} para STL e 3MF, e {{ui:workspace.lylAsDownload}} para o projeto.
 
-Mais informações: [Exportar](chapter:files-and-saving#exporting)
+Mais informações: [Exportar](chapter:files-and-saving#exporting) e [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### A janela de gravação fechou-se e não há nenhum ficheiro. Porquê?
 
@@ -121,6 +121,12 @@ Mais informações: [A barra de vistas](chapter:view-and-workplane#the-view-bar)
 ### O meu rato 3D não é reconhecido ou roda ao contrário. O que posso fazer?
 
 No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados. No Firefox e no Safari, ou com o 3DxWare, o controlador da 3Dconnexion, assinala antes {{ui:workspace.spaceMouse3dx}}: o 3DxWare passa a mover a vista em qualquer navegador, e os botões do rato podem executar comandos do layerling, configurados nas definições do 3DxWare.
+
+Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
+
+### O meu projeto fecha e aparece a página inicial enquanto movo a vista. Porquê?
+
+Um rato com roda inclinável pode enviar “Retroceder” ao navegador quando carregas na roda um pouco de lado. Enquanto manténs premido o botão do meio, o layerling ignora o Retroceder. Se uma inclinação ou um botão lateral ainda te tirar, abre as definições e, em {{ui:workspace.controls}}, desativa {{ui:workspace.browserBackLeaves}}.
 
 Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Mais informações: [Editar um grupo](chapter:solids-and-holes#editing-a-group)
 
 ### Posso ligar cópias para que alterar uma altere todas?
 
-Não, e é propositado. O layerling funciona como o Tinkercad: o que vê é o que tem, e alterar uma peça nunca altera outra sem que dê por isso. O layerling não é um programa CAD paramétrico e não pretende tornar-se um. Ligações entre peças levantariam questões em quase todas as ferramentas (furos em grupos, espelhar, arredondar apenas uma cópia, exportar), tornariam o layerling mais difícil de usar, sobretudo para principiantes, e dariam imenso trabalho a construir e a manter. Para alterar muitas cópias de uma vez, selecione-as todas: uma medida escrita nas definições aplica-se a cada uma delas, e cada uma fica onde está.
+Não, e é propositado. No layerling, trabalha diretamente com os sólidos: o que vê é o que tem, e alterar uma peça nunca altera outra sem que dê por isso. O layerling não é um programa CAD paramétrico e não pretende tornar-se um. Ligações entre peças levantariam questões em quase todas as ferramentas (furos em grupos, espelhar, arredondar apenas uma cópia, exportar), tornariam o layerling mais difícil de usar, sobretudo para principiantes, e dariam imenso trabalho a construir e a manter. Para alterar muitas cópias de uma vez, selecione-as todas: uma medida escrita nas definições aplica-se a cada uma delas, e cada uma fica onde está.
 
 Mais informações: [Alterar várias peças de uma só vez](chapter:select-and-arrange#alterar-varias-pecas-de-uma-so-vez)
 

@@ -1,7 +1,7 @@
 # The user guide
 
 The guide at [layerling.com/guide](https://layerling.com/guide/index.html) (English),
-[layerling.com/anleitung](https://layerling.com/anleitung/index.html) (German) and in twenty-six more languages (Arabic,
+[layerling.com/guide/de](https://layerling.com/guide/de/index.html) (German) and in twenty-six more languages (Arabic,
 Brazilian Portuguese, Czech, Danish, Dutch, Finnish, French, Hebrew, Hungarian, Italian, Japanese, Korean, Malay, Norwegian, Polish, Portuguese (Portugal), Romanian, Russian, Simplified Chinese, Slovenian, Spanish, Swedish, Thai, Traditional Chinese, Turkish, Ukrainian) is written here and built into plain static pages;
 all twenty-eight interface languages have a guide of their own. It ships with the program: `npm run export` and `npm run dev` build it, nothing else to deploy. The build
 also writes a `search-index.json` per language (one entry per section of every chapter), which the search box in the
@@ -10,8 +10,8 @@ header of each page reads; nothing to maintain, a new chapter or heading is in i
 ```
 docs/guide/
   en/01-getting-started.md    one file per chapter, the number is the order and pairs the languages
-  de/01-erste-schritte.md     a language may give its chapters names of its own (de, nl, sl do)
-  fr/01-getting-started.md    ... or keep the English file names
+  de/01-getting-started.md    the same file name in every language: it is the page's address
+  fr/01-getting-started.md    ... /guide/fr/getting-started.html
   images/en/*.webp            the pictures, taken from the running program
   images/de/*.webp            a language with pictures of its own; the others show the English ones
 ```
@@ -57,3 +57,13 @@ before each release so the guide shows the current interface.
 
 A new picture needs a scene in `guide-scenes.mjs` that calls `ctx.shot("<name>")`. Scenes find buttons through
 `ctx.t("<message key>")`, so they work across languages.
+
+### The help cards of the ribbon
+
+A tool of the ribbon explains itself in a card when the mouse rests on it, and Interactive Help shows the same. The words
+are the guide's: `apps/web/src/lib/toolCards.ts` names the section and the text for each tool, and the build writes them to
+`tool-cards.json` in every language. Whoever rewords such a paragraph changes the card with it, so its first sentence
+should say what the tool does. A new tool needs a line in that table (a test asks for it).
+
+The before-and-after pictures come from `scripts/guide-tool-scenes.mjs`. They hold no words, so there is one of each, in
+`images/en`, and `--lang en` takes them. In a chapter the caption is the tool's name: `![{{ui:editor.tool.hull}}](shot:tool-hull)`.

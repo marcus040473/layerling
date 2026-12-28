@@ -228,6 +228,8 @@ Výsledek je síť jako importovaný model. Vlastní nastavení tvaru jsou tím 
 
 Drážky, vroubkování, plástev nebo výstupky na tělese, pro lepší úchop nebo pro vzhled: v nastavení tvaru rozbalte {{ui:inspector.surfaceTexture}}. Totéž umí tlačítko {{ui:inspector.surfaceTexture}} nahoře ve skupině {{ui:editor.section.surface}}: kartu pro vybrané těleso rozbalí i sbalí a svítí, dokud je otevřená. Na rozdíl od ostatních karet si ji layerling nepamatuje: když vyberete jiné těleso nebo žádné, znovu se sbalí.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dva válce s povrchovou texturou: plástev a vroubkování.](shot:surface-texture)
 
 Kopie skládané ve vrstvách ve směru Z, třeba mřížka nebo sloupec kroužků, nejsou povrchová textura: vytvoří je {{ui:editor.tool.array}} pomocí {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Pro tisk ve dvou barvách zapněte {{ui:inspector.surfacePatternPart}}, u jakéh
 ## Malování více barvami
 
 Pro tisk více barvami obarví {{ui:paint.title}} části tělesa přímo v návrhu: plochu, kulatou stěnu, vnitřek otvoru, kulatou skvrnu nebo oblast, kterou obtáhnete. Funguje to jako malovací nástroje sliceru, jen barva zůstane uložená v návrhu. Vyberte jedno těleso a klikněte ve skupině {{ui:editor.section.surface}} na {{ui:paint.title}}, vedle {{ui:inspector.surfaceTexture}}. Panel nabízí barvy vašeho návrhu a {{ui:paint.customColor}} namíchá vlastní. Pod nadpisem {{ui:paint.basicColors}} jsou barvy z karty barev tvarů. Pak malujte v pohledu jedním ze šesti nástrojů:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: kliknutí vyplní plochu až k jejím ostrým hranám, jako kyblík barvy v kreslicím programu: horní stranu kvádru, stěnu válce, dno kapsy nebo vnitřek otvoru, vždy jedním kliknutím. {{ui:paint.angle}} říká, jak ostrá musí hrana být, aby výplň zastavila; při 90° přejde přes hrany kvádru.
 - {{ui:paint.mode.circle}}: kliknutí položí na povrch kulatou skvrnu nastaveného průměru ({{ui:paint.diameter}}), se středem tam, kam kliknete, i na zakřivený povrch. Zastaví se na ostrých hranách tělesa a nikdy neprojde na zadní stranu stěny.
@@ -539,6 +543,7 @@ Rámeček se řídí nastavením. Kromě volné velikosti tažení za rámeček 
 - Vejce se dělí na dvě poloviny v nejširším místě. {{ui:eggParts.screw}}: drží je pohromadě závit ({{ui:prop.pitch}} určuje, jak je hrubý). {{ui:eggParts.slip}}: drží je tření. {{ui:eggParts.click}}: výstupek zacvakne do drážky. Takové vejce je nejméně 20 mm široké a 30 mm vysoké; menší se zvětší na tuto velikost.
 - {{ui:prop.eggNeck}} říká, jak daleko spodní polovina sahá do horní; delší hrdlo drží lépe. {{ui:prop.bearingClearance}} je místo mezi nimi na každé straně: víc, když jdou poloviny ztuha, míň, když jsou volné. U nového vejce začíná od vůle vaší tiskárny, jakmile ji změříte testem vůle (v kapitole o tisku), jinak od 0,2 mm. Nasouvací poloviny začínají od poloviny této hodnoty, protože je drží jen tření. U zacvakávacích určuje sílu spojení {{ui:prop.eggBead}}, ne vůle: míň, když nezacvaknou, víc, když se příliš snadno rozpojí.
 - {{ui:eggParts.crack}}: kolem vejce běží klikatá drážka; určují ji {{ui:prop.eggCrackWidth}} a {{ui:prop.eggCrackDepth}}. {{ui:eggParts.broken}}: dvě duté skořápky, jejichž zubaté okraje do sebe zapadají, bez spoje, který by je držel. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} a {{ui:prop.eggCrackAt}} tvarují prasklinu v obou případech.
+- Vejce se kreslí s tolika stranami, kolik vyžaduje jeho velikost. Vypněte {{ui:prop.sidesFollowSize}} a nastavte {{ui:prop.sides}} sami, od 32 do 512 po čtyřech; hodnota platí dokola i zdola nahoru. Poloviny, které do sebe zapadají, nejsou nikdy hrubší, než vyžaduje jejich velikost, aby mezi nimi zůstala vůle. Přesné těleso je vždy kulaté.
 
 Poloviny i skořápky stojí vedle sebe, připravené k tisku; {{ui:inspector.separateParts}} z nich udělá dva objekty. Duté už jsou a {{ui:prop.bentTubeWall}} určuje, jak jsou silné. Ve všech podobách je vejce přesné těleso a export STEP ho tak i zapíše. Vejce z jednoho kusu vydlabete nástrojem {{ui:editor.tool.hollow}}; má-li prasklinu a stěny rostou {{ui:shell.direction.inward}}, stane se přitom sítí trojúhelníků.
 

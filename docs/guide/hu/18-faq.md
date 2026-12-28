@@ -76,9 +76,9 @@ Bővebben: [Visszatekintés: az előzménynézet](chapter:select-and-arrange#vis
 
 ### Kerülhet az STL és a 3MF egyenesen a projektmappámba? És hogyan kapok megint letöltést?
 
-Chrome-ban és Edge-ben egy terv első exportja megkérdezi, hova mentsen, a későbbi exportok pedig kérdés nélkül ugyanabba a fájlba írnak. A Firefox és a Safari mindig letölt. Ha minden alkalommal letöltést szeretnél, kapcsold be a beállításokban ezt: {{ui:workspace.stlAsDownload}}.
+Chrome-ban és Edge-ben egy terv első exportja megkérdezi, hova mentsen, a későbbi exportok pedig kérdés nélkül ugyanabba a fájlba írnak. Maga a terv (LYL) ugyanígy működik, és a [[Ctrl]]+[[S]] újra a fájljába ment. A Firefox és a Safari mindig letölt; a böngésző beállításaiban viszont megadhatod, hogy minden fájlnál kérdezze meg a mentés helyét. Ha minden alkalommal letöltést szeretnél, kapcsold be a beállításokban STL-hez és 3MF-hez ezt: {{ui:workspace.stlAsDownload}}, a tervhez pedig ezt: {{ui:workspace.lylAsDownload}}.
 
-Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
+Bővebben: [Exportálás](chapter:files-and-saving#exportalas) és [Biztonsági mentés és továbbadás](chapter:files-and-saving#biztonsagi-mentes-es-tovabbadas)
 
 ### Bezárult a mentési ablak, de nincs fájl. Miért?
 
@@ -121,6 +121,12 @@ Bővebben: [A nézetsáv](chapter:view-and-workplane#the-view-bar)
 ### A 3D egeremet nem ismeri fel, vagy fordítva forgat. Mit tehetek?
 
 Chrome-ban vagy Edge-ben nyisd meg a beállításokat, a(z) {{ui:workspace.controls}} alatt kattints a(z) {{ui:workspace.spaceMouseConnect}} gombra, és válaszd ki az eszközt; ezt csak egyszer kell megtenned. Egyes 3D-egereket a böngésző játékvezérlőként is megtalál: ilyenkor a layerling használatba veszi az egeret, amint megmozdítod a kupakot, kattintás nélkül. A fordítva működő irányt a gomb alatt jelöld be; a két mód külön jegyzi meg a bejelöléseket. Az egér további gombjait a program nem használja. Firefoxban és Safariban, vagy a 3Dconnexion illesztőprogramjával, a 3DxWare-rel inkább ezt jelöld be: {{ui:workspace.spaceMouse3dx}}. Ekkor a 3DxWare mozgatja a nézetet minden böngészőben, az egér gombjai pedig layerling-parancsokat futtathatnak, amelyeket a 3DxWare beállításaiban adhatsz meg.
+
+Bővebben: [Mozgás a jelenetben](chapter:view-and-workplane#moving-around)
+
+### A nézet mozgatásakor bezárul a tervem, és megjelenik a kezdőlap. Miért?
+
+Egy billenthető görgős egér „Vissza” parancsot küldhet a böngészőnek, ha a görgőt kissé ferdén nyomod le. Amíg a középső gombot nyomva tartod, a layerling figyelmen kívül hagyja a Vissza parancsot. Ha egy billentés vagy oldalsó gomb mégis kidob, nyisd meg a beállításokat, és a(z) {{ui:workspace.controls}} alatt kapcsold ki: {{ui:workspace.browserBackLeaves}}.
 
 Bővebben: [Mozgás a jelenetben](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Bővebben: [Csoport szerkesztése](chapter:solids-and-holes#csoport-szerkesztese
 
 ### Összekapcsolhatom a másolatokat, hogy az egyik módosítása mindet módosítsa?
 
-Nem, és ez szándékos. A layerling úgy működik, mint a Tinkercad: amit látsz, az van, és egy alkatrész módosítása soha nem módosít titokban egy másikat. A layerling nem parametrikus CAD-program, és nem is akar az lenni. Az alkatrészek közötti kapcsolatok szinte minden eszközben kérdéseket vetnének fel (lyukak csoportokban, tükrözés, csak egy másolat lekerekítése, exportálás), nehezebbé tennék a layerling használatát, főleg kezdőknek, és megépítésük és karbantartásuk nagyon sok munka lenne. Ha sok másolatot akarsz egyszerre módosítani, jelöld ki mindet: a beállításaikban megadott méret mindegyikre érvényes, és mindegyik a helyén marad.
+Nem, és ez szándékos. A layerlingben közvetlenül a testekkel dolgozol: amit látsz, az van, és egy alkatrész módosítása soha nem módosít titokban egy másikat. A layerling nem parametrikus CAD-program, és nem is akar az lenni. Az alkatrészek közötti kapcsolatok szinte minden eszközben kérdéseket vetnének fel (lyukak csoportokban, tükrözés, csak egy másolat lekerekítése, exportálás), nehezebbé tennék a layerling használatát, főleg kezdőknek, és megépítésük és karbantartásuk nagyon sok munka lenne. Ha sok másolatot akarsz egyszerre módosítani, jelöld ki mindet: a beállításaikban megadott méret mindegyikre érvényes, és mindegyik a helyén marad.
 
 Bővebben: [Több rész módosítása egyszerre](chapter:select-and-arrange#toebb-resz-modositasa-egyszerre)
 

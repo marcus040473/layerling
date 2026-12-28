@@ -228,6 +228,8 @@ Rezultatul este o plasă, ca un model importat. Setările proprii ale formei dis
 
 Caneluri, moletare, fagure sau proeminențe pe un corp, pentru o priză mai bună sau pentru aspect: deschide {{ui:inspector.surfaceTexture}} în setările formei. Butonul {{ui:inspector.surfaceTexture}} din grupul {{ui:editor.section.surface}} de sus face același lucru: deschide și închide cardul pentru corpul selectat și rămâne aprins cât timp cardul este deschis. Spre deosebire de celelalte carduri, nu este păstrat: când alegi alt corp sau niciunul, se închide din nou.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Doi cilindri cu textură de suprafață: fagure și moletare.](shot:surface-texture)
 
 Copiile stivuite în straturi pe Z, cum ar fi o rețea sau un teanc de inele, nu sunt o textură de suprafață: le face {{ui:editor.tool.array}} cu {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Pentru o printare în două culori, pornește {{ui:inspector.surfacePatternPart}
 ## Pictarea în mai multe culori
 
 Pentru o printare în mai multe culori, {{ui:paint.title}} colorează părți ale unui corp chiar în proiect: o față, un perete rotund, interiorul unei găuri, un petic rotund sau o zonă pe care o desenezi în jur. Funcționează ca uneltele de pictare ale slicerelor, dar vopseaua este salvată împreună cu proiectul. Selectează un corp și fă clic pe {{ui:paint.title}} în grupul {{ui:editor.section.surface}}, lângă {{ui:inspector.surfaceTexture}}. Panoul oferă culorile proiectului tău, iar {{ui:paint.customColor}} amestecă una proprie. Sub ele, {{ui:paint.basicColors}} are culorile din paleta de culori a unei forme. Apoi pictezi în vedere cu una dintre cele șase unelte:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: un clic umple fața până la muchiile ei ascuțite, ca găleata unui program de desen: partea de sus a unei cutii, peretele unui cilindru, fundul unei adâncituri sau interiorul unei găuri, fiecare dintr-un singur clic. {{ui:paint.angle}} spune cât de ascuțită trebuie să fie o muchie ca să oprească umplerea; la 90° trece peste muchiile unei cutii.
 - {{ui:paint.mode.circle}}: un clic așază pe suprafață un petic rotund de {{ui:paint.diameter}} stabilit, centrat unde faci clic, și pe o suprafață curbă. Se oprește la muchiile ascuțite ale corpului și nu trece niciodată pe spatele unui perete.
@@ -540,6 +544,7 @@ Cadrul urmează setările. Cu excepția mărimii libere, tragerea cadrului sau i
 - Cele două jumătăți se despart în punctul cel mai lat. {{ui:eggParts.screw}}: un filet le ține împreună ({{ui:prop.pitch}} stabilește cât de grosier este). {{ui:eggParts.slip}}: le ține frecarea. {{ui:eggParts.click}}: o nervură se prinde cu clic într-un canal. Un astfel de ou are cel puțin 20 mm lățime și 30 mm înălțime; unul mai mic este mărit la această dimensiune.
 - {{ui:prop.eggNeck}} arată cât de mult intră jumătatea de jos în cea de sus; un gât mai lung ține mai bine. {{ui:prop.bearingClearance}} este spațiul dintre ele pe fiecare parte: mai mult dacă jumătățile sunt prea strânse, mai puțin dacă sunt prea largi. La un ou nou pornește de la jocul imprimantei, după ce l-ați măsurat cu testul de potrivire (în capitolul despre printare), altfel de la 0,2 mm. Jumătățile care se introduc una în alta pornesc de la jumătate din această valoare, fiindcă le ține doar frecarea. La cele cu clic, {{ui:prop.eggBead}} stabilește cât de tare se închid, nu jocul: mai puțin dacă nu se prind, mai mult dacă se desfac prea ușor.
 - {{ui:eggParts.crack}}: un canal înconjoară oul în zigzag; {{ui:prop.eggCrackWidth}} și {{ui:prop.eggCrackDepth}} îl stabilesc. {{ui:eggParts.broken}}: două coji goale ale căror margini zimțate se potrivesc una în alta, fără o îmbinare care să le țină. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} și {{ui:prop.eggCrackAt}} dau forma crăpăturii în ambele cazuri.
+- Oul este desenat cu atâtea laturi câte cere dimensiunea lui. Dezactivați {{ui:prop.sidesFollowSize}} ca să setați singuri {{ui:prop.sides}}, de la 32 la 512 din patru în patru; valoarea se aplică de jur împrejur și de jos în sus. Jumătățile care intră una în alta nu devin niciodată mai grosiere decât cere dimensiunea lor, ca să rămână spațiul dintre ele. Corpul exact este întotdeauna rotund.
 
 Jumătățile și cojile stau una lângă alta, gata de imprimat; {{ui:inspector.separateParts}} le transformă în două obiecte. Sunt deja goale, iar {{ui:prop.bentTubeWall}} stabilește cât de groase sunt. În toate formele sale, oul este un corp exact, iar exportul STEP îl scrie ca atare. Un ou dintr-o piesă îl scobiți cu {{ui:editor.tool.hollow}}; dacă are o crăpătură și pereții cresc {{ui:shell.direction.inward}}, devine atunci o plasă de triunghiuri.
 

@@ -85,6 +85,7 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
+import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -271,6 +272,7 @@ import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, edgeTreatmentsToRelay, laidTurned, newerEdgeTreatmentsToRelay, restoreShapeBeforeEdgeTreatment, sketchRebuildDropsTreatments, tubeBeforeEdgeTreatments, wasGroupBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { canMergeGroup, mergedGroupBody } from "@/components/workplane/mergeGroup";
 import { poseChangeMatrix, rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
 import { hasGroupsInside, ungroupAllLevels, ungroupedParts } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
@@ -362,7 +364,7 @@ import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
-import { turningKnobGripSwitchPatch, turningKnobResolvedPatch } from "@/lib/turningKnob";
+import { turningKnobMcpUpdatePatch, validateTurningKnobMcpParams } from "@/lib/turningKnob";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
@@ -3669,7 +3671,7 @@ const LOCKED_SHAPE_PATCH_KEYS = new Set(["locked", "shapeLocked", "hidden", "nam
 
 /** What update_object still takes for a part of locked shape, or a group holding one (#1277): where it is, how it turns, the locks, its look (finish, as SHAPE_LOCK_PATCH_KEYS and the tool description allow; round 32). */
 /** Round bodies whose side count follows their size when none is set (editorMcpSummary reports sidesFollowSize for them). */
-const MCP_FOLLOWING_SIDE_KINDS = new Set<string>(["cylinder", "ellipse", "cone", "head", "tube", "ring"]);
+const MCP_FOLLOWING_SIDE_KINDS = new Set<string>(["cylinder", "ellipse", "cone", "head", "egg", "tube", "ring"]);
 const MCP_SHAPE_LOCK_PARAMS = new Set(["id", "editorNumber", "editorId", "timeoutMs", "x", "z", "elevation", "rotation", "rotationX", "rotationZ", "rotationPivot", "hidden", "transparent", "finish", "locked", "shapeLocked", "folder"]);
 
 /** A preview of an intersection is not calculated for more triangles than this: it would stutter while a shape is moved (#372). */
@@ -3858,7 +3860,7 @@ export function LayerlingEditor({
   initialPlacementWorkplane?: PlacementWorkplane;
   onHome?: (leaving: { itemCount: number; byBack?: boolean }) => void;
   /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back. */
-  leaveRef?: { current: ((afterBlur?: boolean) => "left" | "stay" | "blur") | null };
+  leaveRef?: { current: ((afterBlur?: boolean, stayOnly?: boolean) => "left" | "stay" | "blur") | null };
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
   /** "Back up all" of the start page, for the reminder in the status line; it starts with the save dialog. */
   onBackUpAllDesigns?: () => void;
@@ -9073,6 +9075,8 @@ export function LayerlingEditor({
   const curveSketchThroughPointsAction = useCallback((ids: string[]) => {
     const result = curveThroughPoints(sketchProfile, ids);
     if (result) commitSketchProfile(result.profile, t("status.sketchCurveThroughPoints", { count: result.count }));
+    // Nothing to curve without taking the handles of the curves beside it.
+    else setNotice(t("status.sketchLineCannotCurve"));
   }, [commitSketchProfile, sketchProfile]);
 
   const curveSketchSegmentAction = useCallback((id: string) => {
@@ -14419,6 +14423,8 @@ export function LayerlingEditor({
         : ` ${tPlural(cornerScrewCount, "status.lidCornerScrewsPlastic", "status.lidCornerScrewsPlastic", cornerScrewValues)}`
       : "";
     const magnetCount = cornerScrews ? 0 : result.magnets?.pockets.length ?? 0;
+    // Beside a flush hinge whose pin's length is told, the magnets opposite it get a sentence of their own (Discussion #3093).
+    const magnetNote = hinge && hinge.pinLength !== null && magnetCount ? ` ${t("status.lidMagnetPockets", { count: magnetCount })}` : "";
     // A turn set by hand that does not fit round the body is held to what fits (bayonetPlan): said after the rest.
     const turnFitted = bayonet && options.bayonetTurn > 0 && bayonet.turn !== options.bayonetTurn ? options.bayonetTurn : null;
     // Under a rim rounded or chamfered, the thread or the lugs sit below the rounding and the cap reaches over it (#1426).
@@ -14453,7 +14459,7 @@ export function LayerlingEditor({
           // With end plugs the pin is shorter than the hinge, and with end knuckles in rounded corners shorter than its
           // hole: how long it is, for a piece of filament cut to fit.
           ? t(hinge.plugs ? "status.lidMadeHingeFlushPlugs" : "status.lidMadeHingeFlushCorners", { type, count: hinge.count, pin, length: millimetres(hinge.pinLength) })
-          : t(magnetCount ? "status.lidMadeHingeMagnets" : hinge.style === "flush" ? "status.lidMadeHingeFlush" : options.stackTop ? "status.lidMadeHingeUpright" : "status.lidMadeHinge", { type, count: hinge.count, pin, magnets: magnetCount })) + cornerScrewNote
+          : t(magnetCount ? "status.lidMadeHingeMagnets" : hinge.style === "flush" ? "status.lidMadeHingeFlush" : options.stackTop ? "status.lidMadeHingeUpright" : "status.lidMadeHinge", { type, count: hinge.count, pin, magnets: magnetCount })) + cornerScrewNote + magnetNote
       : cornerScrews && cornerScrewValues
         ? options.cornerScrewFastener === "insert"
           ? tPlural(cornerScrewCount, "status.lidMadeCornerScrewsInsert", "status.lidMadeCornerScrewsInsert", { type, ...cornerScrewValues })
@@ -21783,6 +21789,46 @@ export function LayerlingEditor({
     );
   }, [commitShapes, liveSelection, refuseHeldGroupSelection]);
   const ungroupSelected = useCallback(() => ungroupSelection(false), [ungroupSelection]);
+  /** The group as one body, without its parts (Discussion #3139). */
+  const mergeSelectedGroup = useCallback(async () => {
+    const { selectedShapes: chosen } = liveSelection();
+    const target = chosen.length === 1 ? chosen[0] : null;
+    if (!target || !canMergeGroup(target)) return;
+    if (bodyLocked(target) || groupHeld(target)) {
+      setNotice(bodyLocked(target) ? bodyLockRefusalMessage([target]) : t("status.shapeLockRefused"));
+      return;
+    }
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
+    const sourceFingerprint = projectShapesFingerprint([target]);
+    setNotice(t("status.computing"), "stay");
+    let merged: WorkplaneShape | null = null;
+    try {
+      merged = await mergedGroupBody(target, geometryAbortRef.current?.signal);
+    } catch (error) {
+      if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId) {
+        setNotice(localizedThrownError(error), true);
+      }
+      return;
+    }
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
+    const live = shapesRef.current.find((shape) => shape.id === target.id);
+    if (!live || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint([live]) !== sourceFingerprint) {
+      setNotice(t("threadInsert.status.changedWhile"));
+      return;
+    }
+    if (!merged) {
+      setNotice(t("status.groupMergeFailed"), true);
+      return;
+    }
+    const body = merged;
+    commitShapes(shapesRef.current.map((shape) => (shape.id === target.id ? body : shape)), [body.id], t("status.groupMerged"));
+  }, [commitShapes, liveSelection, setNotice]);
+
   const ungroupSelectedAllLevels = useCallback(() => ungroupSelection(true), [ungroupSelection]);
 
   /** Why a wrap failed, in the units the editor shows. */
@@ -23980,6 +24026,15 @@ export function LayerlingEditor({
       ? workspaceAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current)
       : workspaceSettingsRef.current;
     const workplane = view ? view.placementWorkplane : placementWorkplaneRef.current;
+    // In the History view the live open groups belong to the current design, not to the state shown; and live
+    // childIds keep replaced/deleted ids internally for undo/redo, so the snapshot exposes only ids present now.
+    const openGroupSummaries = view
+      ? []
+      : (() => {
+          // A group open inside another one is off the workplane, but still its part.
+          const presentIds = new Set([...currentShapes.map((shape) => shape.id), ...openGroupsRef.current.map((level) => level.original.id)]);
+          return openGroupsRef.current.map((level) => mcpOpenGroupSummary(level, presentIds));
+        })();
     return {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
@@ -23993,8 +24048,8 @@ export function LayerlingEditor({
         ? currentShapes.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspace, shape) + 1 }))
         : currentShapes.map(mcpShapeSummary),
       // The innermost level, as before nesting existed; openGroups has every level, outermost first.
-      openGroup: openGroupsRef.current.length ? mcpOpenGroupSummary(openGroupsRef.current.at(-1)!) : null,
-      openGroups: openGroupsRef.current.map(mcpOpenGroupSummary),
+      openGroup: openGroupSummaries.at(-1) ?? null,
+      openGroups: openGroupSummaries,
       workplane: {
         onBase: placementWorkplaneIsBase(workplane),
         hidden: workplaneHiddenRef.current && !placementWorkplaneIsBase(workplane),
@@ -24729,6 +24784,7 @@ export function LayerlingEditor({
         if (kind === "shapedCylinder" && params.shapedBottomMode !== undefined && !isShapedBottomMode(params.shapedBottomMode)) {
           throw new Error("shapedBottomMode must be own, follow or mirror");
         }
+        if (kind === "turningKnob") validateTurningKnobMcpParams(params);
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
           // A stroke builds the outline as a frame, as the editor's Stroke does (#154).
@@ -25322,13 +25378,7 @@ export function LayerlingEditor({
           patch.boreRotation = rot !== 0 ? rot : undefined;
         }
         if (target.kind === "turningKnob") {
-          const gripChanged = typeof patch.turningKnobGrip === "string" && patch.turningKnobGrip !== target.turningKnobGrip;
-          const base = gripChanged ? { ...turningKnobGripSwitchPatch(target, patch.turningKnobGrip as "star" | "wing" | "pointer" | "fluted"), ...patch } : patch;
-          // If hex size changed without an explicit pocketDepth, let the plan default pocketDepth to the new nut height + room.
-          if (patch.turningKnobHexSize !== undefined && patch.turningKnobHexSize !== target.turningKnobHexSize && params.turningKnobPocketDepth === undefined) {
-            base.turningKnobPocketDepth = undefined;
-          }
-          Object.assign(patch, turningKnobResolvedPatch(target, base));
+          Object.assign(patch, turningKnobMcpUpdatePatch(target, patch, params));
         }
         // The settings keep only a reversed flank, so false is left out above: it turns the flank back here (Antigravity round 27).
         if (target.kind === "hirth" && params.hirthReverse === false) patch.hirthReverse = undefined;
@@ -27476,8 +27526,13 @@ export function LayerlingEditor({
           ...(typeof params.labelSize === "number" ? { labelSize: params.labelSize } : {}),
           ...(typeof params.labelDepth === "number" ? { labelDepth: params.labelDepth } : {}),
         });
-        const outline = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance, draft.smoothing);
-        const order = numberedPockets(outline.rings);
+        const found = pocketOutline(toolField(picture, draft.sensitivity), draft.clearance, draft.smoothing);
+        // The pockets keep the numbers they were found with, also where a corrected outline reaches further left.
+        const order = numberedPockets(found.rings);
+        const corrections = params.outlines === undefined ? [] : mcpToolInsertOutlines(params.outlines, found.rings, order);
+        const outline = correctedOutline(found, corrections);
+        const clashing = clashingPockets(outline.rings, corrections).rings.map((ring) => order.indexOf(outline.rings.indexOf(ring)) + 1).sort((a, b) => a - b);
+        if (clashing.length) throw new Error(`outlines must not cross themselves or run into another pocket: see pocket ${clashing.join(", ")}`);
         const labels = params.labels === undefined ? [] : mcpToolInsertLabels(params.labels, outline.rings, order);
         const labelled = { ...draft, labels };
         await loadToolInsertLabelFonts(labels);
@@ -29565,6 +29620,7 @@ export function LayerlingEditor({
         const notSolid = mcpNonSolidRefusal([target], "has no edges to treat");
         if (notSolid) throw new Error(notSolid);
         if (bodyLocked(target)) throw new Error("Unlock the object before treating its edges");
+        if (target.hidden) throw new Error("Show the object before treating its edges");
         return changeEdgeTreatmentForMcp(target, params);
       }
 
@@ -32774,7 +32830,12 @@ export function LayerlingEditor({
   // Home is off while a sketch is open, and out of reach in the middle of a drag: Back stays here then too.
   useLayoutEffect(() => {
     if (!leaveRef) return;
-    leaveRef.current = (afterBlur = false) => {
+    leaveRef.current = (afterBlur = false, stayOnly = false) => {
+      // Back is not to act here: only the last lines of a sketch are kept, as the next one may leave the page.
+      if (stayOnly) {
+        sketchDraftWriteRef.current?.();
+        return "stay";
+      }
       if (sketchOnScreenRef.current) {
         // Pressed again before this step is taken back, Back leaves the page: the sketch is kept with its last lines.
         sketchDraftWriteRef.current?.();
@@ -34134,6 +34195,9 @@ export function LayerlingEditor({
     if (selectedShapes.some(hasGroupsInside)) {
       items.push({ key: "ungroupAll", label: t("contextMenu.ungroupAll"), disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: ungroupSelectedAllLevels });
     }
+    if (single && canMergeGroup(single)) {
+      items.push({ key: "mergeGroup", label: t("contextMenu.mergeGroup"), disabled: bodyHeld, title: bodyHeld ? lockedGroupReason : undefined, onSelect: () => void mergeSelectedGroup() });
+    }
     if (canSeparateSelectedParts && !bodyHeld) items.push({ key: "separateParts", label: t("inspector.separateParts"), onSelect: separateSelectedParts });
     // Several bodies are offset one by one with the same settings (Discussion #2379).
     if (!single && selectedShapes.length > 1 && !bodyHeld && canOffsetSelection) items.push({ key: "offset", label: t("editor.tool.offset"), separated: true, onSelect: startOffsetTool });
@@ -35099,7 +35163,7 @@ export function LayerlingEditor({
         />
       ) : null}
       {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} /> : null}
-      <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
+      <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} toolCards={workspaceSettings.showToolCards} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay
           index={historyViewState.index}

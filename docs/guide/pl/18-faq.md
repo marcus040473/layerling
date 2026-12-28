@@ -76,9 +76,9 @@ Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzen
 
 ### Czy STL i 3MF mogą trafiać prosto do folderu mojego projektu? I jak znów dostać zwykłe pobieranie?
 
-W Chrome i Edge pierwszy eksport projektu pyta, gdzie zapisać, a kolejne eksporty bez pytania zapisują do tego samego pliku. Firefox i Safari zawsze pobierają. Jeśli chcesz za każdym razem pobierać plik, włącz w ustawieniach {{ui:workspace.stlAsDownload}}.
+W Chrome i Edge pierwszy eksport projektu pyta, gdzie zapisać, a kolejne eksporty bez pytania zapisują do tego samego pliku. Tak samo działa sam projekt (LYL), a [[Ctrl]]+[[S]] zapisuje ponownie do jego pliku. Firefox i Safari zawsze pobierają; w ustawieniach przeglądarki możesz jednak włączyć pytanie o miejsce zapisu każdego pliku. Jeśli chcesz za każdym razem pobierać plik, włącz w ustawieniach {{ui:workspace.stlAsDownload}} dla STL i 3MF, a {{ui:workspace.lylAsDownload}} dla projektu.
 
-Więcej: [Eksport](chapter:files-and-saving#eksport)
+Więcej: [Eksport](chapter:files-and-saving#eksport) i [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie)
 
 ### Okno zapisu się zamknęło, a pliku nie ma. Dlaczego?
 
@@ -121,6 +121,12 @@ Więcej: [Pasek widoku](chapter:view-and-workplane#the-view-bar)
 ### Moja mysz 3D nie jest wykrywana albo obraca w złą stronę. Co mogę zrobić?
 
 W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane. W Firefoksie i Safari albo z 3DxWare, sterownikiem firmy 3Dconnexion, zaznacz zamiast tego {{ui:workspace.spaceMouse3dx}}: wtedy 3DxWare porusza widokiem w każdej przeglądarce, a przyciski myszy mogą uruchamiać polecenia layerlinga, ustawione w ustawieniach 3DxWare.
+
+Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
+
+### Gdy przesuwam widok, projekt się zamyka i pojawia się strona startowa. Dlaczego?
+
+Mysz z przechylanym kółkiem może wysłać do przeglądarki „Wstecz”, gdy naciśniesz kółko lekko w bok. Dopóki trzymasz środkowy przycisk, layerling ignoruje Wstecz. Jeśli przechylenie lub boczny przycisk nadal wyrzuca Cię z projektu, otwórz ustawienia i w {{ui:workspace.controls}} wyłącz {{ui:workspace.browserBackLeaves}}.
 
 Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Więcej: [Edycja grupy](chapter:solids-and-holes#edycja-grupy)
 
 ### Czy mogę połączyć kopie tak, żeby zmiana jednej zmieniała wszystkie?
 
-Nie, i to celowo. layerling działa jak Tinkercad: masz to, co widzisz, a zmiana jednej części nigdy nie zmienia po cichu innej. layerling nie jest programem CAD parametrycznym i nie chce się nim stać. Powiązania między częściami rodziłyby pytania niemal w każdym narzędziu (otwory w grupach, odbicie lustrzane, zaokrąglenie tylko jednej kopii, eksport), utrudniłyby korzystanie z layerlinga, zwłaszcza początkującym, a ich zbudowanie i utrzymanie wymagałoby ogromnej pracy. Aby zmienić wiele kopii naraz, zaznacz je wszystkie: rozmiar wpisany w ich ustawieniach dotyczy każdej z nich, a każda zostaje na swoim miejscu.
+Nie, i to celowo. W layerling pracujesz bezpośrednio na bryłach: masz to, co widzisz, a zmiana jednej części nigdy nie zmienia po cichu innej. layerling nie jest programem CAD parametrycznym i nie chce się nim stać. Powiązania między częściami rodziłyby pytania niemal w każdym narzędziu (otwory w grupach, odbicie lustrzane, zaokrąglenie tylko jednej kopii, eksport), utrudniłyby korzystanie z layerlinga, zwłaszcza początkującym, a ich zbudowanie i utrzymanie wymagałoby ogromnej pracy. Aby zmienić wiele kopii naraz, zaznacz je wszystkie: rozmiar wpisany w ich ustawieniach dotyczy każdej z nich, a każda zostaje na swoim miejscu.
 
 Więcej: [Zmiana kilku części naraz](chapter:select-and-arrange#zmiana-kilku-czesci-naraz)
 

@@ -228,6 +228,8 @@ Il risultato è una mesh, come un modello importato. Le impostazioni proprie del
 
 Scanalature, zigrinatura, nido d'ape o rilievi su un corpo, per una presa migliore o per l'aspetto: apri {{ui:inspector.surfaceTexture}} nelle impostazioni della forma. Il pulsante {{ui:inspector.surfaceTexture}} nel gruppo {{ui:editor.section.surface}}, in alto, fa lo stesso: apre e chiude la scheda del corpo selezionato e resta illuminato finché la scheda è aperta. A differenza delle altre schede, layerling non la ricorda: quando scegliete un altro corpo, o nessuno, si richiude.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Due cilindri con una texture della superficie: nido d'ape e zigrinatura.](shot:surface-texture)
 
 Le copie impilate in livelli lungo Z, come un reticolo o una pila di anelli, non sono una texture di superficie: le crea lo strumento {{ui:editor.tool.array}} con {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Per una stampa in due colori attiva {{ui:inspector.surfacePatternPart}}, con qua
 ## Dipingere in più colori
 
 Per una stampa in più colori, {{ui:paint.title}} colora parti di un corpo direttamente nel progetto: una faccia, una parete rotonda, l'interno di un foro, una macchia rotonda o un'area che contorni. Funziona come gli strumenti di pittura degli slicer, ma la vernice resta salvata nel progetto. Seleziona un corpo e fai clic su {{ui:paint.title}} nel gruppo {{ui:editor.section.surface}}, accanto a {{ui:inspector.surfaceTexture}}. Il pannello propone i colori del tuo progetto, e {{ui:paint.customColor}} ne mescola uno tuo. Sotto, in {{ui:paint.basicColors}}, ci sono i colori della scheda colore delle forme. Poi dipingi nella vista con uno dei sei strumenti:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: un clic riempie la faccia fino ai suoi spigoli vivi, come il secchiello di un programma di disegno: la parte superiore di un parallelepipedo, la parete di un cilindro, il fondo di una tasca o l'interno di un foro, ciascuno con un clic. {{ui:paint.angle}} dice quanto vivo deve essere uno spigolo per fermare il riempimento; a 90° passa sopra gli spigoli di un parallelepipedo.
 - {{ui:paint.mode.circle}}: un clic posa sulla superficie una macchia rotonda del {{ui:paint.diameter}} impostato, centrata dove fai clic, anche su una superficie curva. Si ferma agli spigoli vivi del corpo e non passa mai sul retro di una parete.
@@ -540,6 +544,7 @@ Il riquadro segue le impostazioni. Tranne con la misura libera, trascinando il r
 - Le due metà si dividono nel punto più largo. {{ui:eggParts.screw}}: una filettatura le tiene insieme ({{ui:prop.pitch}} stabilisce quanto è grossa). {{ui:eggParts.slip}}: le tiene l'attrito. {{ui:eggParts.click}}: un bordino scatta in una scanalatura. Un uovo così è largo almeno 20 mm e alto almeno 30 mm; uno più piccolo viene ingrandito a questa misura.
 - {{ui:prop.eggNeck}} indica quanto la metà inferiore entra in quella superiore; un collo più lungo tiene meglio. {{ui:prop.bearingClearance}} è lo spazio tra le due su ogni lato: di più se le metà sono troppo strette, di meno se sono troppo lente. In un uovo nuovo parte dal gioco della tua stampante, una volta che l'hai misurato con la prova di accoppiamento (nel capitolo sulla stampa), altrimenti da 0,2 mm. Le metà a incastro semplice partono dalla metà di questo valore, perché le tiene solo l'attrito. In quelle a scatto è {{ui:prop.eggBead}} a stabilire quanto chiudono forte, non il gioco: di meno se non scattano, di più se si aprono troppo facilmente.
 - {{ui:eggParts.crack}}: una scanalatura gira a zigzag attorno all'uovo; {{ui:prop.eggCrackWidth}} e {{ui:prop.eggCrackDepth}} la regolano. {{ui:eggParts.broken}}: due gusci cavi i cui bordi dentellati combaciano, senza un giunto che li tenga. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} e {{ui:prop.eggCrackAt}} danno forma alla crepa in entrambi i casi.
+- L’uovo viene disegnato con tanti lati quanti ne richiede la sua dimensione. Disattiva {{ui:prop.sidesFollowSize}} per impostare tu stesso {{ui:prop.sides}}, da 32 a 512 a passi di quattro; il valore vale tutt’intorno e dal basso verso l’alto. Le metà che si inseriscono l’una nell’altra non diventano mai più grossolane di quanto richiede la loro dimensione, così lo spazio tra loro resta. Il corpo esatto è sempre rotondo.
 
 Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separateParts}} ne fa due oggetti. Sono già cavi, e {{ui:prop.bentTubeWall}} stabilisce quanto sono spessi. In tutte le sue forme l'uovo è un corpo esatto, e l'esportazione STEP lo scrive così. Un uovo in un pezzo lo svuoti con {{ui:editor.tool.hollow}}; se ha una crepa e le pareti si sviluppano {{ui:shell.direction.inward}}, diventa allora una mesh di triangoli.
 

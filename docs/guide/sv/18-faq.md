@@ -76,9 +76,9 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn) o
 
 ### Kan STL och 3MF hamna direkt i min projektmapp? Och hur får jag en nedladdning igen?
 
-I Chrome och Edge frågar den första exporten av en design var den ska sparas, och senare exporter skrivs till samma fil utan att fråga. Firefox och Safari laddar alltid ner. Vill du ha en nedladdning varje gång slår du på {{ui:workspace.stlAsDownload}} i inställningarna.
+I Chrome och Edge frågar den första exporten av en design var den ska sparas, och senare exporter skrivs till samma fil utan att fråga. Själva designen (LYL) fungerar likadant, och [[Ctrl]]+[[S]] sparar till dess fil igen. Firefox och Safari laddar alltid ner; i webbläsarens inställningar kan du dock låta den fråga var varje fil ska sparas. Vill du ha en nedladdning varje gång slår du i inställningarna på {{ui:workspace.stlAsDownload}} för STL och 3MF, och {{ui:workspace.lylAsDownload}} för designen.
 
-Mer: [Exportera](chapter:files-and-saving#exportera)
+Mer: [Exportera](chapter:files-and-saving#exportera) och [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela)
 
 ### Spardialogen stängdes och det finns ingen fil. Varför?
 
@@ -121,6 +121,12 @@ Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 ### Min 3D-mus hittas inte eller vrider åt fel håll. Vad kan jag göra?
 
 Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte. I Firefox och Safari, eller med 3DxWare, drivrutinen från 3Dconnexion, kryssar du i stället i {{ui:workspace.spaceMouse3dx}}: då flyttar 3DxWare vyn i alla webbläsare, och musens knappar kan köra kommandon i layerling, inställda i 3DxWares inställningar.
+
+Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
+
+### Min design stängs och startsidan visas när jag flyttar vyn. Varför?
+
+En mus med vippande scrollhjul kan skicka ”Bakåt” till webbläsaren när du trycker hjulet lite snett. Så länge du håller mittknappen nedtryckt ignorerar layerling Bakåt. Om en vippning eller sidoknapp ändå kastar ut dig, öppna inställningarna och stäng av {{ui:workspace.browserBackLeaves}} under {{ui:workspace.controls}}.
 
 Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Mer: [Redigera en grupp](chapter:solids-and-holes#redigera-en-grupp)
 
 ### Kan jag länka kopior så att en ändring av en ändrar alla?
 
-Nej, och det är med flit. layerling fungerar som Tinkercad: det du ser är det du har, och en ändring av en del ändrar aldrig en annan bakom din rygg. layerling är inte ett parametriskt CAD-program och vill inte heller bli det. Länkar mellan delar skulle väcka frågor i nästan varje verktyg (hål i grupper, spegling, avrundning av bara en kopia, export), göra layerling svårare att använda, särskilt för nybörjare, och vara ett mycket stort arbete att bygga och hålla igång. Vill du ändra många kopior på en gång, markera alla: ett mått du skriver i deras inställningar gäller för var och en, och var och en stannar där den är.
+Nej, och det är med flit. I layerling arbetar du direkt med kropparna: det du ser är det du har, och en ändring av en del ändrar aldrig en annan bakom din rygg. layerling är inte ett parametriskt CAD-program och vill inte heller bli det. Länkar mellan delar skulle väcka frågor i nästan varje verktyg (hål i grupper, spegling, avrundning av bara en kopia, export), göra layerling svårare att använda, särskilt för nybörjare, och vara ett mycket stort arbete att bygga och hålla igång. Vill du ändra många kopior på en gång, markera alla: ett mått du skriver i deras inställningar gäller för var och en, och var och en stannar där den är.
 
 Mer: [Ändra flera delar på en gång](chapter:select-and-arrange#aendra-flera-delar-pa-en-gang)
 

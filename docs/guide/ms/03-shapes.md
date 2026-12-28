@@ -228,6 +228,8 @@ Hasilnya ialah jejaring seperti model yang diimport. Tetapan bentuk itu sendiri 
 
 Alur, lorek, sarang lebah atau bonjol pada sesuatu badan, untuk cengkaman yang lebih baik atau untuk penampilan: buka {{ui:inspector.surfaceTexture}} dalam tetapan bentuk. Butang {{ui:inspector.surfaceTexture}} dalam kumpulan {{ui:editor.section.surface}} di bahagian atas melakukan perkara yang sama: ia membuka dan menutup kad bagi badan yang dipilih dan kekal menyala semasa kad tersebut terbuka. Tidak seperti kad lain, ia tidak dikekalkan: apabila anda memilih badan lain, atau tiada sebarang badan, ia akan tertutup semula.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dua silinder dengan tekstur permukaan: sarang lebah dan lorek.](shot:surface-texture)
 
 Salinan yang disusun berlapis sepanjang Z, seperti kekisi atau susunan cincin, bukan tekstur permukaan: {{ui:editor.tool.array}} membuatnya dengan {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Untuk cetakan dalam dua warna, hidupkan {{ui:inspector.surfacePatternPart}} deng
 ## Mengecat dalam beberapa warna
 
 Untuk cetakan dalam beberapa warna, {{ui:paint.title}} mewarnakan bahagian jasad terus dalam reka bentuk: suatu muka, dinding bulat, bahagian dalam lubang, tompok bulat atau kawasan yang anda lukis sekelilingnya. Ia berfungsi seperti alat mengecat pada penghiris, tetapi cat disimpan bersama reka bentuk. Pilih satu jasad dan klik {{ui:paint.title}} dalam kumpulan {{ui:editor.section.surface}}, di sebelah {{ui:inspector.surfaceTexture}}. Panel menawarkan warna-warna reka bentuk anda, dan {{ui:paint.customColor}} membancuh warna anda sendiri. Di bawahnya, {{ui:paint.basicColors}} mengandungi warna daripada kad warna bentuk. Kemudian cat dalam paparan menggunakan salah satu daripada enam alat:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: satu klik mengisi muka sehingga ke tepi tajamnya, seperti baldi cat dalam program lukisan: bahagian atas kotak, dinding silinder, lantai poket atau bahagian dalam lubang, setiap satu dengan satu klik. {{ui:paint.angle}} menentukan betapa tajam sesuatu tepi perlu ada untuk menghentikan isian; pada 90°, cat melimpah melepasi tepi kotak.
 - {{ui:paint.mode.circle}}: satu klik meletakkan tompok bulat mengikut {{ui:paint.diameter}} yang ditetapkan pada permukaan, berpusat pada tempat anda klik, termasuk pada permukaan melengkung. Ia berhenti pada tepi tajam jasad dan tidak pernah menembusi bahagian belakang dinding.
@@ -540,6 +544,7 @@ Kotak mengikut tetapan. Kecuali pada saiz bebas, menyeret kotak atau menaip saiz
 - Kedua-dua belahan berpisah di titik terlebar. {{ui:eggParts.screw}}: ulir menyatukannya ({{ui:prop.pitch}} menetapkan sekasar mana ulir itu). {{ui:eggParts.slip}}: geseran memegangnya. {{ui:eggParts.click}}: satu rabung masuk ke dalam alur dengan bunyi klik. Telur sebegini sekurang-kurangnya 20 mm lebar dan 30 mm tinggi; yang lebih kecil dibesarkan kepada saiz itu.
 - {{ui:prop.eggNeck}} ialah sejauh mana belahan bawah masuk ke belahan atas; leher yang lebih panjang memegang lebih baik. {{ui:prop.bearingClearance}} ialah ruang antara kedua-duanya pada setiap sisi: lebih jika belahan terlalu ketat, kurang jika terlalu longgar. Bagi telur baharu, ia bermula daripada kelegaan pencetak anda setelah anda mengukurnya dengan ujian padanan (dalam bab mengenai pencetakan), jika tidak daripada 0.2 mm. Belahan yang disorong masuk bermula daripada separuh nilai itu, kerana hanya geseran yang memegangnya. Bagi belahan yang diklik, {{ui:prop.eggBead}} menentukan kekuatan tutupannya, bukan kelegaan: kurangkan jika tidak dapat diklik, tambah jika terlalu mudah terbuka.
 - {{ui:eggParts.crack}}: satu alur mengelilingi telur secara zigzag; {{ui:prop.eggCrackWidth}} dan {{ui:prop.eggCrackDepth}} menetapkannya. {{ui:eggParts.broken}}: dua cangkerang berongga yang tepi bergeriginya sepadan antara satu sama lain, tanpa sambungan yang memegangnya. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} dan {{ui:prop.eggCrackAt}} membentuk retakan dalam kedua-dua kes.
+- Telur dilukis dengan bilangan sisi yang diperlukan oleh saiznya. Matikan {{ui:prop.sidesFollowSize}} untuk menetapkan {{ui:prop.sides}} sendiri, dari 32 hingga 512 dalam langkah empat; nilai ini digunakan di sekeliling telur dan dari bawah ke atas. Belahan yang masuk ke dalam satu sama lain tidak akan menjadi lebih kasar daripada yang diperlukan oleh saiznya, supaya ruang di antaranya kekal. Jasad tepat sentiasa bulat.
 
 Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.separateParts}} menjadikannya dua objek. Kedua-duanya sudah berongga, dan {{ui:prop.bentTubeWall}} menetapkan setebal mana ia. Dalam semua bentuknya telur ialah jasad tepat, dan eksport STEP menulisnya begitu. Telur satu keping dironggakkan dengan {{ui:editor.tool.hollow}}; jika ada retakan padanya dan dindingnya berkembang {{ui:shell.direction.inward}}, ia menjadi mesh segi tiga.
 

@@ -76,9 +76,9 @@ Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#riveder
 
 ### STL e 3MF possono andare direttamente nella cartella del mio progetto? E come torno ad avere un download?
 
-In Chrome ed Edge la prima esportazione di un progetto chiede dove salvare, e le esportazioni successive scrivono nello stesso file senza chiedere. Firefox e Safari scaricano sempre. Se vuoi un download ogni volta, attiva {{ui:workspace.stlAsDownload}} nelle impostazioni.
+In Chrome ed Edge la prima esportazione di un progetto chiede dove salvare, e le esportazioni successive scrivono nello stesso file senza chiedere. Il progetto stesso (LYL) funziona allo stesso modo, e [[Ctrl]]+[[S]] salva di nuovo nel suo file. Firefox e Safari scaricano sempre; nelle impostazioni del browser puoi però fargli chiedere dove salvare ogni file. Se vuoi un download ogni volta, attiva nelle impostazioni {{ui:workspace.stlAsDownload}} per STL e 3MF, e {{ui:workspace.lylAsDownload}} per il progetto.
 
-Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
+Per saperne di più: [Esportare](chapter:files-and-saving#esportare) e [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#fare-copie-di-sicurezza-e-condividere-i-progetti)
 
 ### La finestra di salvataggio si è chiusa e non c’è nessun file. Perché?
 
@@ -121,6 +121,12 @@ Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-
 ### Il mio mouse 3D non viene riconosciuto o gira al contrario. Che cosa posso fare?
 
 In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati. In Firefox e Safari, o con 3DxWare, il driver di 3Dconnexion, spunta invece {{ui:workspace.spaceMouse3dx}}: allora 3DxWare muove la vista in ogni browser, e i tasti del mouse possono eseguire i comandi di layerling, assegnati nelle impostazioni di 3DxWare.
+
+Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
+
+### Mentre sposto la vista il progetto si chiude e compare la pagina iniziale. Perché?
+
+Un mouse con rotellina inclinabile può inviare «Indietro» al browser se premi la rotellina un po’ di lato. Finché tieni premuto il pulsante centrale, layerling ignora Indietro. Se un’inclinazione o un pulsante laterale ti fa uscire comunque, apri le impostazioni e in {{ui:workspace.controls}} disattiva {{ui:workspace.browserBackLeaves}}.
 
 Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Per saperne di più: [Modificare un gruppo](chapter:solids-and-holes#modificare-
 
 ### Posso collegare le copie in modo che cambiandone una cambino tutte?
 
-No, ed è voluto. layerling funziona come Tinkercad: ciò che vedi è ciò che hai, e cambiare una parte non ne cambia mai un'altra alle tue spalle. layerling non è un programma CAD parametrico e non vuole diventarlo. I collegamenti tra le parti solleverebbero domande in quasi ogni strumento (fori nei gruppi, specchiatura, arrotondare una sola copia, esportazione), renderebbero layerling più difficile da usare, soprattutto per i principianti, e richiederebbero moltissimo lavoro per costruirli e mantenerli. Per cambiare molte copie insieme, selezionale tutte: una misura che scrivi nelle loro impostazioni vale per ciascuna, e ognuna resta dov'è.
+No, ed è voluto. In layerling lavori direttamente con i solidi: ciò che vedi è ciò che hai, e cambiare una parte non ne cambia mai un'altra alle tue spalle. layerling non è un programma CAD parametrico e non vuole diventarlo. I collegamenti tra le parti solleverebbero domande in quasi ogni strumento (fori nei gruppi, specchiatura, arrotondare una sola copia, esportazione), renderebbero layerling più difficile da usare, soprattutto per i principianti, e richiederebbero moltissimo lavoro per costruirli e mantenerli. Per cambiare molte copie insieme, selezionale tutte: una misura che scrivi nelle loro impostazioni vale per ciascuna, e ognuna resta dov'è.
 
 Per saperne di più: [Modificare più parti insieme](chapter:select-and-arrange#modificare-piu-parti-insieme)
 

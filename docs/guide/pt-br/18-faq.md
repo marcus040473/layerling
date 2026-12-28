@@ -76,9 +76,9 @@ Saiba mais: [Olhando para trás: a vista do histórico](chapter:select-and-arran
 
 ### O STL e o 3MF podem ir direto para a pasta do meu projeto? E como volto a ter um download?
 
-No Chrome e no Edge, a primeira exportação de um projeto pergunta onde salvar, e as exportações seguintes gravam no mesmo arquivo sem perguntar. O Firefox e o Safari sempre fazem download. Se você quiser um download toda vez, ative {{ui:workspace.stlAsDownload}} nas configurações.
+No Chrome e no Edge, a primeira exportação de um projeto pergunta onde salvar, e as exportações seguintes gravam no mesmo arquivo sem perguntar. O próprio projeto (LYL) funciona do mesmo jeito, e [[Ctrl]]+[[S]] salva de novo no arquivo dele. O Firefox e o Safari sempre fazem download; nas configurações do navegador, você pode fazer com que ele pergunte onde salvar cada arquivo. Se você quiser um download toda vez, ative nas configurações {{ui:workspace.stlAsDownload}} para STL e 3MF, e {{ui:workspace.lylAsDownload}} para o projeto.
 
-Saiba mais: [Exportando](chapter:files-and-saving#exporting)
+Saiba mais: [Exportando](chapter:files-and-saving#exporting) e [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### A janela de salvamento fechou e não há arquivo nenhum. Por quê?
 
@@ -121,6 +121,12 @@ Saiba mais: [The view bar](chapter:view-and-workplane#the-view-bar)
 ### Meu mouse 3D não é reconhecido ou gira ao contrário. O que posso fazer?
 
 No Chrome ou no Edge, abra as configurações, clique em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolha o dispositivo; isso só é necessário uma vez. O navegador também reconhece alguns mouses 3D como controle de jogo: nesse caso, o layerling passa a usar o mouse assim que você mexe na tampa, sem esse clique. Uma direção invertida é marcada abaixo do botão; cada uma das duas formas guarda suas marcações separadamente. Os botões extras do mouse não são usados. No Firefox e no Safari, ou com o 3DxWare, o driver da 3Dconnexion, marque em vez disso {{ui:workspace.spaceMouse3dx}}: o 3DxWare passa a mover a vista em qualquer navegador, e os botões do mouse podem executar comandos do layerling, configurados nas configurações do 3DxWare.
+
+Saiba mais: [Moving around](chapter:view-and-workplane#moving-around)
+
+### Meu projeto fecha e a página inicial aparece enquanto movo a vista. Por quê?
+
+Um mouse com roda inclinável pode enviar “Voltar” ao navegador quando você aperta a roda um pouco de lado. Enquanto você segura o botão do meio, o layerling ignora o Voltar. Se uma inclinação ou um botão lateral ainda tirar você, abra as configurações e, em {{ui:workspace.controls}}, desative {{ui:workspace.browserBackLeaves}}.
 
 Saiba mais: [Moving around](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Saiba mais: [Editando um grupo de união](chapter:solids-and-holes#editando-um-g
 
 ### Posso vincular cópias para que mudar uma mude todas?
 
-Não, e isso é proposital. O layerling funciona como o Tinkercad: o que você vê é o que você tem, e mudar uma peça nunca muda outra sem você saber. O layerling não é um programa CAD paramétrico e não quer se tornar um. Vínculos entre peças levantariam questões em quase todas as ferramentas (furos em grupos, espelhar, arredondar só uma cópia, exportar), deixariam o layerling mais difícil de usar, principalmente para iniciantes, e dariam muito trabalho para construir e manter. Para mudar várias cópias de uma vez, selecione todas: uma medida digitada nas configurações vale para cada uma delas, e cada uma fica onde está.
+Não, e isso é proposital. No layerling, você trabalha diretamente com os sólidos: o que você vê é o que você tem, e mudar uma peça nunca muda outra sem você saber. O layerling não é um programa CAD paramétrico e não quer se tornar um. Vínculos entre peças levantariam questões em quase todas as ferramentas (furos em grupos, espelhar, arredondar só uma cópia, exportar), deixariam o layerling mais difícil de usar, principalmente para iniciantes, e dariam muito trabalho para construir e manter. Para mudar várias cópias de uma vez, selecione todas: uma medida digitada nas configurações vale para cada uma delas, e cada uma fica onde está.
 
 Saiba mais: [Alterando várias peças de uma vez](chapter:select-and-arrange#alterando-varias-pecas-de-uma-vez)
 

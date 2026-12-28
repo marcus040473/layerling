@@ -5,6 +5,7 @@ import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
+import { watchBrowserBack } from "@/lib/browserBackGuard";
 import { designInAddress, hasStartBelow, isFramed, keepStartBelow, layStartBelow, showDesignAddress, showStartAddress } from "@/lib/startPageHistory";
 import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designSearch";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
@@ -2025,7 +2026,7 @@ export default function Home() {
   viewRef.current = view;
   // The browser's Back and Forward between the start page and the design above it (lib/startPageHistory.ts).
   /** The editor's own way to the start page, while it is up: "stay" where it stays, "blur" while a field commits first. */
-  const leaveEditorRef = useRef<((afterBlur?: boolean) => "left" | "stay" | "blur") | null>(null);
+  const leaveEditorRef = useRef<((afterBlur?: boolean, stayOnly?: boolean) => "left" | "stay" | "blur") | null>(null);
   /** The strip about an earlier tab offers to close this one, which a browser allows only without a second entry. */
   const closeOfferedRef = useRef(false);
   /** The user chose "Keep working here" or the browser refused window.close(): the offer will not come again. */
@@ -2046,8 +2047,12 @@ export default function Home() {
   /** Counts the designs opened, for whoever waits to see whether one did. */
   const editorsOpenedRef = useRef(0);
   const historyMovedRef = useRef(() => {});
+  /** Whether a Back is to be ignored right now: the middle button, or the setting (lib/browserBackGuard.ts). */
+  const backBlockedRef = useRef<() => boolean>(() => false);
   useEffect(() => {
     if (isFramed()) return;
+    const backWatch = watchBrowserBack(() => viewRef.current === "editor");
+    backBlockedRef.current = backWatch.blocks;
     startLaidRef.current = hasStartBelow();
     let hashAboveDesign = false;
     const moved = () => {
@@ -2097,6 +2102,8 @@ export default function Home() {
     window.addEventListener("pointerdown", firstInput, true);
     window.addEventListener("keydown", firstInput, true);
     return () => {
+      backWatch.stop();
+      backBlockedRef.current = () => false;
       tryLayStartBelowRef.current = () => {};
       window.clearTimeout(later);
       window.removeEventListener("popstate", moved);
@@ -6378,13 +6385,21 @@ export default function Home() {
       if (wanted) return;
       // The editor is not up: a design still being read, or the page shown after an error. Nothing of it waits for a save.
       if (!leaveEditorRef.current) {
-        if (modalDialogsInFront().some((dialog) => !dialog.classList.contains("safe-mode-screen"))) {
+        // A held-back Back waits for a design that is still loading too; the safe-mode screen can always be left.
+        if ((backBlockedRef.current() && !document.querySelector(".safe-mode-screen"))
+          || modalDialogsInFront().some((dialog) => !dialog.classList.contains("safe-mode-screen"))) {
           window.history.go(1);
           return;
         }
         setBareEditorStart(false);
         setEditorStarted(false);
         openDashboard();
+        return;
+      }
+      // The middle button moving the view, or Back switched off for designs: the step is taken back at once.
+      if (backBlockedRef.current()) {
+        leaveEditorRef.current(false, true);
+        window.history.go(1);
         return;
       }
       // A window that waits for an answer covers the Home button too.
@@ -9919,7 +9934,7 @@ function StaticIntro() {
       <h1>layerling - Free 3D CAD for 3D printing in your browser</h1>
       <section lang="en">
         <h2>{translate("en", "welcome.teaserTitle")}</h2>
-        <WelcomeGuideBody tr={(key) => translate("en", key)} />
+        <WelcomeGuideBody tr={(key) => translate("en", key)} pictures={false} />
       </section>
       {/* The German half is written by the layout (GermanStaticIntro): it reads the German sentences on the server,
           which this page no longer carries (Antigravity round 31). */}

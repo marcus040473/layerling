@@ -30,6 +30,23 @@ const README_MOULDING_TERM: Record<string, string> = {
   "README.sv.md": "profillist",
   "README.zh-cn.md": "装饰线条",
   "README.zh-tw.md": "線板",
+  "README.cs.md": "lištu",
+  "README.da.md": "pynteliste",
+  "README.fi.md": "koristelista",
+  "README.fr.md": "moulure",
+  "README.he.md": "סרגל נוי",
+  "README.hu.md": "díszléc",
+  "README.it.md": "modanatura",
+  "README.ms.md": "kumai",
+  "README.nb.md": "en list",
+  "README.pt-br.md": "moldura",
+  "README.pt-pt.md": "moldura",
+  "README.ro.md": "baghetă",
+  "README.ru.md": "молдинг",
+  "README.sl.md": "okrasno letev",
+  "README.th.md": "บัว",
+  "README.tr.md": "süs çıtası",
+  "README.uk.md": "молдинг",
 };
 
 function bulletCountsPerSection(markdown: string): number[] {
@@ -192,8 +209,9 @@ describe("GP39-10 completeness regressions", () => {
 
     for (const file of readmeFiles) {
       const lines = readFileSync(join(ROOT, file), "utf8").split(/\r?\n/);
-      const edgeBullet = lines[43];
-      expect(edgeBullet, `${file}: line 44`).toContain(README_MOULDING_TERM[file]);
+      // The list of what layerling can do: ready to use, simple shapes, then the edges.
+      const edgeBullet = lines.filter((line) => line.startsWith("- **"))[2];
+      expect(edgeBullet, `${file}: third bullet`).toContain(README_MOULDING_TERM[file]);
     }
   });
 });

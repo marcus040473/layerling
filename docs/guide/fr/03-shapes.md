@@ -228,6 +228,8 @@ Le résultat est un maillage semblable à un modèle importé. Les réglages pro
 
 Des rainures, un moletage, un nid d'abeille ou des picots sur un corps, pour une meilleure prise ou pour le plaisir des yeux : ouvrez {{ui:inspector.surfaceTexture}} dans les réglages de la forme. Le bouton {{ui:inspector.surfaceTexture}} du groupe {{ui:editor.section.surface}}, en haut, fait de même : il ouvre et ferme la carte pour le corps sélectionné et reste allumé tant qu'elle est ouverte. Contrairement aux autres cartes, layerling ne la mémorise pas : si vous choisissez un autre corps, ou aucun, elle se referme.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Deux cylindres avec une texture de surface : nid d'abeille et moletage.](shot:surface-texture)
 
 Des copies empilées en couches selon Z, comme un treillis ou une pile d'anneaux, ne sont pas une texture de surface : le {{ui:editor.tool.array}} les fait avec {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Pour une impression en deux couleurs, activez {{ui:inspector.surfacePatternPart}
 ## Peindre en plusieurs couleurs
 
 Pour une impression en plusieurs couleurs, {{ui:paint.title}} colore des parties d'un corps directement dans le design : une face, une paroi ronde, l'intérieur d'un trou, une tache ronde ou une zone que vous entourez. Cela fonctionne comme les outils de peinture des trancheurs, mais la peinture est enregistrée avec le design. Sélectionnez un corps et cliquez sur {{ui:paint.title}} dans le groupe {{ui:editor.section.surface}}, à côté de {{ui:inspector.surfaceTexture}}. Le panneau propose les couleurs de votre design, et {{ui:paint.customColor}} en mélange une à vous. En dessous, {{ui:paint.basicColors}} reprend les couleurs de la carte de couleur des formes. Peignez ensuite dans la vue, avec l'un des six outils :
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}} : un clic remplit la face jusqu'à ses arêtes vives, comme le pot de peinture d'un logiciel de dessin : le dessus d'un pavé, la paroi d'un cylindre, le fond d'une poche ou l'intérieur d'un trou, chacun d'un seul clic. {{ui:paint.angle}} indique à partir de quel angle une arête arrête le remplissage ; à 90°, il passe par-dessus les arêtes d'un pavé.
 - {{ui:paint.mode.circle}} : un clic pose sur la surface une tache ronde du {{ui:paint.diameter}} choisi, centrée là où vous cliquez, aussi sur une surface courbe. Elle s'arrête aux arêtes vives du corps et ne traverse jamais au dos d'une paroi.
@@ -540,6 +544,7 @@ Le cadre suit les réglages. Sauf en taille libre, tirer sur le cadre ou saisir 
 - Les deux moitiés se séparent au point le plus large. {{ui:eggParts.screw}} : un filetage les tient ensemble ({{ui:prop.pitch}} fixe s'il est fin ou grossier). {{ui:eggParts.slip}} : le frottement les tient. {{ui:eggParts.click}} : un bourrelet s'enclenche dans une rainure. Un tel œuf mesure au moins 20 mm de large et 30 mm de haut ; un œuf plus petit est agrandi à cette taille.
 - {{ui:prop.eggNeck}} indique jusqu'où la moitié basse entre dans la moitié haute ; un col plus long tient mieux. {{ui:prop.bearingClearance}} est l'espace entre les deux de chaque côté : plus si les moitiés serrent trop, moins si elles sont trop lâches. Dans un nouvel œuf, il part du jeu de votre imprimante une fois que vous l'avez mesuré avec le test d'ajustement (dans le chapitre sur l'impression), sinon de 0,2 mm. Les moitiés simplement emboîtées partent de la moitié de cette valeur, car seul le frottement les tient. Pour celles qui s'enclenchent, c'est {{ui:prop.eggBead}} qui règle la force de fermeture, pas le jeu : moins si elles ne s'enclenchent pas, plus si elles s'ouvrent trop facilement.
 - {{ui:eggParts.crack}} : une rainure fait le tour de l'œuf en zigzag ; {{ui:prop.eggCrackWidth}} et {{ui:prop.eggCrackDepth}} la règlent. {{ui:eggParts.broken}} : deux coquilles creuses dont les bords dentelés s'emboîtent, sans assemblage qui les tienne. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} et {{ui:prop.eggCrackAt}} façonnent la fissure dans les deux cas.
+- L’œuf est dessiné avec autant de côtés que sa taille le demande. Désactivez {{ui:prop.sidesFollowSize}} pour régler vous-même {{ui:prop.sides}}, de 32 à 512 par pas de quatre ; la valeur s’applique tout autour et de bas en haut. Les moitiés qui s’emboîtent ne deviennent jamais plus grossières que leur taille ne le demande, afin de garder l’espace entre elles. Le corps exact est toujours rond.
 
 Moitiés et coquilles sont posées côte à côte, prêtes à imprimer ; {{ui:inspector.separateParts}} en fait deux objets. Elles sont déjà creuses, et {{ui:prop.bentTubeWall}} fixe leur épaisseur. Sous toutes ses formes, l'œuf est un corps exact, et l'export STEP l'écrit ainsi. Vous évidez un œuf d'une pièce avec {{ui:editor.tool.hollow}} ; s'il est fissuré et que les murs grandissent {{ui:shell.direction.inward}}, il devient alors un maillage de triangles.
 

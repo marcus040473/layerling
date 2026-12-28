@@ -76,9 +76,9 @@ layerling 只能看到「檔案」App 顯示的內容，因為 iPad 上的檔案
 
 ### STL 和 3MF 能直接存進我的專案資料夾嗎？又怎樣改回下載？
 
-在 Chrome 和 Edge 中，一個設計第一次匯出時會詢問儲存位置，之後的匯出會直接寫入同一個檔案，不再詢問。Firefox 和 Safari 一律下載。如果你希望每次都下載，請在設定中開啟 {{ui:workspace.stlAsDownload}}。
+在 Chrome 和 Edge 中，一個設計第一次匯出時會詢問儲存位置，之後的匯出會直接寫入同一個檔案，不再詢問。設計本身（LYL）也是如此，按 [[Ctrl]]+[[S]] 會再次儲存到它的檔案。Firefox 和 Safari 一律下載，不過你可以在瀏覽器設定中讓它每個檔案都詢問儲存位置。如果你希望每次都下載，請在設定中為 STL 和 3MF 開啟 {{ui:workspace.stlAsDownload}}，為設計開啟 {{ui:workspace.lylAsDownload}}。
 
-更多：[匯出](chapter:files-and-saving#exporting)
+更多：[匯出](chapter:files-and-saving#exporting) 和 [備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### 儲存對話方塊關掉了，卻沒有檔案。為什麼？
 
@@ -121,6 +121,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 ### 我的 3D 滑鼠無法辨識，或轉動方向相反，怎麼辦？
 
 在 Chrome 或 Edge 中開啟設定，在 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}} 並選擇裝置；只需做一次。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到：這時只要一動球帽，layerling 就會使用它，不必按該按鈕。方向相反時，在按鈕下方勾選；兩種方式的勾選分開儲存。滑鼠上的額外按鍵不會被使用。在 Firefox 和 Safari 中，或使用 3Dconnexion 的驅動程式 3DxWare 時，請改為勾選 {{ui:workspace.spaceMouse3dx}}：這樣 3DxWare 會在所有瀏覽器中移動視圖，滑鼠按鍵也可以執行在 3DxWare 設定中指定的 layerling 命令。
+
+更多：[移動檢視](chapter:view-and-workplane#moving-around)
+
+### 移動檢視時設計被關閉並出現起始頁，為什麼？
+
+帶可傾斜滾輪的滑鼠，在滾輪稍微偏向一側按下時，可能會向瀏覽器傳送「上一頁」。按住中鍵時，layerling 會忽略上一頁。如果傾斜滾輪或側鍵仍然讓你離開，請開啟設定，在{{ui:workspace.controls}}中關閉{{ui:workspace.browserBackLeaves}}。
 
 更多：[移動檢視](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 能否把副本連結起來，改一個就全部跟著改？
 
-不能，這是刻意的設計。layerling 像 Tinkercad 一樣運作：所見即所得，修改一個零件絕不會在你不知情時改動另一個。layerling 不是參數化 CAD 軟體，也不打算成為。零件之間的連結幾乎會在每個工具中帶來問題（群組中的孔、鏡像、只替一個副本倒圓角、匯出），會讓 layerling 更難用，尤其是對初學者，而且開發和維護的工作量非常大。要一次修改多個副本，請全部選取：在設定中輸入的尺寸會套用到每一個，而且每個都留在原位。
+不能，這是刻意的設計。在 layerling 裡，你直接操作實體：所見即所得，修改一個零件絕不會在你不知情時改動另一個。layerling 不是參數化 CAD 軟體，也不打算成為。零件之間的連結幾乎會在每個工具中帶來問題（群組中的孔、鏡像、只替一個副本倒圓角、匯出），會讓 layerling 更難用，尤其是對初學者，而且開發和維護的工作量非常大。要一次修改多個副本，請全部選取：在設定中輸入的尺寸會套用到每一個，而且每個都留在原位。
 
 更多：[同時修改多個零件](chapter:select-and-arrange#changing-several-parts-at-once)
 

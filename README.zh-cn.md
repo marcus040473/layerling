@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">面向 3D 打印的简易 3D CAD</h3>
         <p align="right">
-          放一个形状、挖一个孔、倒个圆角，打印出来。在浏览器里完成，无需账号，也不需要 CAD 基础。
+          看得见的 CAD：无需任何基础，直接用实体搭建，结果依然精确。在浏览器里完成，无需账号。
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-skill"><img alt="可由 AI 驱动" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><strong>简体中文</strong> · <a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <strong>简体中文</strong> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="浏览器中的 layerling">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="用 layerling 制作的六样东西：Gridfinity 盒子、带盖的 Raspberry Pi 外壳、齿轮与螺丝和弹簧、积木与人偶、砖房、两个花瓶">
 </p>
 
-<p align="center"><em>浏览器中的 layerling</em></p>
+<p align="center"><em>这些全都是在 layerling 中制作的</em></p>
 
-<p align="center"><a href="https://layerling.com/zh-cn/index.html"><strong>用户指南</strong></a>，一步步说明并配有图片</p>
+<p align="center"><a href="https://layerling.com/guide/zh-cn/index.html"><strong>用户指南</strong></a>，一步步说明并配有图片</p>
 
 ## 适合谁用
 
-你有一台 3D 打印机。你想要的是一个能装上去的零件，而不是一份 CAD 职业。layerling 的用法和 Tinkercad 一样：把形状放到平台上，变成孔，分组，导出。而且在 Tinkercad 止步的地方它还能继续：圆角、螺纹、草图、抽壳、分割，以及一直到 STEP 文件的精确 CAD 几何体。
+你有一台 3D 打印机。你想要的是一个能装上去的零件，而不是一份 CAD 职业。即使你从没用过 CAD 软件，layerling 也很容易学会。你不必从平面图纸和一串约束开始：把实体放到平台上，拼在一起，挖出孔，看着零件在眼前成形。
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="四步从方块到盒子：方块、圆角、抽壳并分格、带文字的盖子">
+</p>
+
+你很少需要从零开始：螺纹、盖子、外壳零件、Gridfinity 盒子、积木等许多东西都已备好，只需设成你的尺寸。其他的一切，有草图、圆角和抽壳。几何体始终保持精确，并可导出为 STEP。它不是完整的 CAD 套件：没有参数化时间线，也没有装配体。正因如此，它才简单。
 
 免费，无需账号，无需安装：打开 **https://layerling.com/** 就能开始建模。你的设计留在自己的浏览器里——如果你自己运行副本，则留在你自己的服务器上。
 
+你也可以**自己运行它**：把它安装成应用（之后没有网络也能启动），或者在 Windows、NAS 或家用服务器上托管自己的副本——见[快速上手](#快速上手)。
+
 ## 它能做什么
 
-- **按你熟悉的方式搭建** – 把形状拖到平台上，变成孔，分组、对齐、吸附到其他零件，按住 Alt 拖动复制。需要时输入精确的尺寸和位置，可以在任意面上设置工作平面，也能把形状放到斜面上。对象很多时，可以用文件夹整理对象列表。
+- **现成可用** – 一百多种形状和工具，都可以按你的尺寸来做：
+  - **收纳**：Gridfinity 盒子和底板，用于长孔洞洞板的挂钩、盒子和杯子，openGrid，法式挂条，根据照片制作的工具内衬。
+  - **外壳与电子**：Raspberry Pi 等各种开发板，USB、HDMI 和网络接口开孔，风扇，螺丝柱，卡扣，盖子，孔阵列。
+  - **机械**：螺纹、螺钉和螺母，齿轮，带轮，弹簧，铰链，拖链，工字梁和带槽型材。
+  - **玩具与手工**：与你已有积木相配的积木和人偶，弹珠轨道，柔性人偶，饼干模具和浇铸模具。
+  - **模型制作**：门、窗、屋顶、楼梯和砖墙。
+  - **装饰与标牌**：花瓶、灯罩、相框、表面纹理、名牌、二维码、盲文。
+- **从简单的形状开始** – 把形状拖到平台上，变成孔，分组、对齐、吸附到其他零件，按住 Alt 拖动复制。需要时输入精确的尺寸和位置，可以在任意面上设置工作平面，也能把形状放到斜面上。对象很多时，可以用文件夹整理对象列表。
 - **处理边缘** – 对任意边倒角或圆角，也可以做凹圆角或沿边添加装饰线条，之后还能修改或移除。几何体始终保持精确。
 - **绘制与造型** – 带有精确长度和角度的草图，可拉伸、旋转、扫掠或放样成实体；照片可以描成线条。把实体抽壳成均匀的壁厚，在平面处分割或拉长，还有偏移、冲孔、凸包、融合、转接件、布尔交集。
 - **严丝合缝的零件** – 螺纹（公制、UNC/UNF、G 和 NPT）、螺钉、螺母和螺纹孔，用于热熔嵌件和磁铁的孔，卡扣式、锁扣式或带密封圈的盖子，原位打印铰链和拖链，齿轮（包括蜗杆和喉形蜗轮传动），GT2、V 型槽和绳轮（可选止推环或滚珠轴承座），以及打印前的间隙检查。
-- **现成的助手** – 一百多种形状和工具：Gridfinity 盒子和底板，Raspberry Pi 板和接口开孔，风扇、弹簧、弹珠轨道、工字梁和带槽型材、花瓶，孔阵列和表面纹理，模具，饼干模具，柔性人偶，名牌。
 - **把打印做好** – 230 多种打印机的打印板，一个设计可用多块打印板，悬垂会被标出，打印检查能发现薄壁和悬空零件，支撑肋，以及用于多色打印的上色。
 - **导入与导出** – 导入 STL、OBJ、3MF、STEP、SVG 和 DXF，并把下载的网格转成精确实体。导出带颜色的 STL、3MF 和 OBJ，以及 STEP、SVG、DXF 和 1:1 的 PDF 图纸。还可以把模型旋转一圈保存为视频或 GIF 动图，方便展示。
 - **按你的方式工作** – 28 种语言，毫米或英寸，鼠标按键与切片软件一致，3D 鼠标，平板和手写笔，命令搜索（Ctrl+K），自定义按键和功能区，以及适合课堂的简易模式。
 
-**[layerling 的全部功能](https://layerling.com/zh-cn/features.html)** – 完整的列表和每一个选项，都在用户指南里。
+**[layerling 的全部功能](https://layerling.com/guide/zh-cn/features.html)** – 完整的列表和每一个选项，都在用户指南里。
 
 > **AI 可以和你一起建模。** layerling 自带 MCP 服务器。Claude、Codex、Antigravity 之类的 AI 客户端能看到打开的
 > 编辑器并在其中操作，你看着它完成：添加形状、修改尺寸、倒圆角、读回场景。它在你自己运行的副本上使用；
@@ -59,8 +73,6 @@
 ### 从 Tinkercad 过来？
 
 你会认出所有东西：平台、实体与孔、分组与取消分组、捆绑（Ctrl+B）、按住 Alt 拖动复制、像 Cruise 那样把形状放到面上——在设置里点一下，工作区看起来也和 Tinkercad 一样。layerling 新增的功能列在上面。
-
-它不是完整的 CAD 套件：没有参数化时间线，也没有装配体。不过你可以**自己运行它**：把它安装成应用（之后没有网络也能启动），或者在 Windows、NAS 或家用服务器上托管自己的副本——见[快速上手](#快速上手)。
 
 ### 视频
 
@@ -336,7 +348,7 @@ PHP 默认会限制上传大小（`upload_max_filesize` 和 `post_max_size`，�
 
 ### 学校与课堂
 
-面向课堂、工作坊和创客空间，上述选项可以组合成一套完整的自托管教学环境（另见用户指南中的[在学校和课堂中使用 layerling](https://layerling.com/zh-cn/offline-and-install.html#using-layerling-in-schools-and-classes)）：
+面向课堂、工作坊和创客空间，上述选项可以组合成一套完整的自托管教学环境（另见用户指南中的[在学校和课堂中使用 layerling](https://layerling.com/guide/zh-cn/offline-and-install.html#using-layerling-in-schools-and-classes)）：
 
 - **精简界面与 Tinkercad 风格视图：** 设置 `LAYERLING_SIMPLE_MODE=always`（或打开 `?mode=simple`）可获得按钮更大且无外部链接的精简工具栏，也可使用 `LAYERLING_EDITOR_PROFILE`（[编辑器配置文件](#编辑器配置文件)）按班级挑选功能区工具和默认值。在设置中，**经典外观** 提供与 Tinkercad 相同的网格、边线和顶部光照，**先选中再移动** 可防止误拖动。
 - **集中存储代替本地浏览器数据：** 挂载 `LAYERLING_SHARED_PROJECTS_DIR` 并设置 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`（[`docs/docker`](docs/docker/README.md)），让每个设计都作为 `.lyl` 文件保存在校园服务器或云服务器上，而不是留在机房单台电脑的浏览器里。

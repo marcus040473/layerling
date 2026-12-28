@@ -76,9 +76,9 @@ layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창�
 
 ### STL과 3MF를 프로젝트 폴더로 바로 저장할 수 있나요? 다시 다운로드 방식으로 바꾸려면 어떻게 하나요?
 
-Chrome과 Edge에서는 디자인을 처음 내보낼 때 저장 위치를 묻고, 이후 내보내기에서는 묻지 않고 같은 파일에 덮어씁니다. Firefox와 Safari는 항상 다운로드 방식으로 저장합니다. 매번 다운로드로 받고 싶다면 설정에서 {{ui:workspace.stlAsDownload}} 옵션을 켜세요.
+Chrome과 Edge에서는 디자인을 처음 내보낼 때 저장 위치를 묻고, 이후 내보내기에서는 묻지 않고 같은 파일에 덮어씁니다. 디자인 자체(LYL)도 마찬가지이며 [[Ctrl]]+[[S]]를 누르면 다시 그 파일에 저장됩니다. Firefox와 Safari는 항상 다운로드 방식으로 저장하지만, 브라우저 설정에서 파일마다 저장 위치를 묻도록 할 수 있습니다. 매번 다운로드로 받고 싶다면 설정에서 STL과 3MF에는 {{ui:workspace.stlAsDownload}}, 디자인에는 {{ui:workspace.lylAsDownload}} 옵션을 켜세요.
 
-자세히 보기: [내보내기](chapter:files-and-saving#exporting)
+자세히 보기: [내보내기](chapter:files-and-saving#exporting) 및 [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### 저장 대화 상자가 닫혔는데 파일이 없습니다. 왜 그런가요?
 
@@ -121,6 +121,12 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 ### 3D 마우스가 인식되지 않거나 반대 방향으로 움직입니다. 어떻게 해야 하나요?
 
 Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아래의 {{ui:workspace.spaceMouseConnect}} 버튼을 클릭한 뒤 장치를 선택하세요. 이 작업은 한 번만 하면 됩니다. 브라우저는 일부 3D 마우스를 게임 컨트롤러로 인식하기도 하며, 이 경우 클릭 과정 없이 캡을 움직이는 즉시 layerling이 장치를 인식합니다. 반대로 움직이는 방향이 있다면 버튼 아래에서 해당 방향을 체크하세요. 두 방식은 반전 설정이 서로 별도로 저장됩니다. 마우스의 추가 버튼은 사용되지 않습니다. Firefox와 Safari에서, 또는 3Dconnexion의 드라이버인 3DxWare가 있으면 대신 {{ui:workspace.spaceMouse3dx}} 항목을 선택하세요. 그러면 3DxWare가 모든 브라우저에서 화면을 움직이고, 마우스 버튼으로 3DxWare 설정에서 지정한 layerling 명령을 실행할 수 있습니다.
+
+자세히 보기: [화면 이동하기](chapter:view-and-workplane#moving-around)
+
+### 보기를 옮기는 중에 디자인이 닫히고 시작 페이지가 나타납니다. 왜 그런가요?
+
+틸트 휠 마우스는 휠을 약간 비스듬히 누르면 브라우저에 ‘뒤로’를 보낼 수 있습니다. 가운데 버튼을 누르고 있는 동안 layerling은 뒤로를 무시합니다. 그래도 기울임이나 측면 버튼 때문에 나가게 되면 설정을 열고 {{ui:workspace.controls}}에서 {{ui:workspace.browserBackLeaves}} 항목을 끄세요.
 
 자세히 보기: [화면 이동하기](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 복사본을 연결해서 하나를 바꾸면 모두 바뀌게 할 수 있나요?
 
-아니요, 일부러 그렇게 했습니다. layerling은 Tinkercad처럼 작동합니다. 보이는 것이 곧 가진 것이고, 한 부품을 바꿔도 다른 부품이 몰래 바뀌는 일은 없습니다. layerling은 파라메트릭 CAD 프로그램이 아니며 그렇게 될 생각도 없습니다. 부품 사이의 연결은 거의 모든 도구에서 문제를 일으키고(그룹 안의 구멍, 대칭, 복사본 하나만 모서리 둥글리기, 내보내기), 특히 초보자에게 layerling을 더 어렵게 만들며, 만들고 유지하는 데 아주 많은 작업이 듭니다. 여러 복사본을 한 번에 바꾸려면 모두 선택하세요. 설정에 입력한 크기가 각각에 적용되고, 각 복사본은 제자리에 그대로 있습니다.
+아니요, 일부러 그렇게 했습니다. layerling에서는 바디를 직접 다룹니다. 보이는 것이 곧 가진 것이고, 한 부품을 바꿔도 다른 부품이 몰래 바뀌는 일은 없습니다. layerling은 파라메트릭 CAD 프로그램이 아니며 그렇게 될 생각도 없습니다. 부품 사이의 연결은 거의 모든 도구에서 문제를 일으키고(그룹 안의 구멍, 대칭, 복사본 하나만 모서리 둥글리기, 내보내기), 특히 초보자에게 layerling을 더 어렵게 만들며, 만들고 유지하는 데 아주 많은 작업이 듭니다. 여러 복사본을 한 번에 바꾸려면 모두 선택하세요. 설정에 입력한 크기가 각각에 적용되고, 각 복사본은 제자리에 그대로 있습니다.
 
 자세히 보기: [여러 부품 한 번에 변경하기](chapter:select-and-arrange#changing-several-parts-at-once)
 

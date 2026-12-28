@@ -6,6 +6,25 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Merge a group into one body:** Right-click a group and choose **Merge into one body** (Discussion #3139, suggested by minig0d). It looks as before, colours included, but it has no parts any more: later cuts and groupings start from this one body, and a large design has less to work out. Undo brings the group back.
+
+- **Help cards in the ribbon (Discussion #3140, minig0d):** Rest the mouse on a tool of the ribbon for a second, and a card says in a sentence or two what it does. 27 tools also show a small picture, before and after. Greyed-out tools have a card too. The name still comes up at once. **Interactive Help** (Shift+F1) shows the same text and picture on a click, on a tablet too. The words are the user guide's, so they are there in all 28 languages. **Help cards in the ribbon** in the workspace settings switches them off. Thirteen of the pictures are also new in the user guide.
+- **FAQ: the design closes while the view is moved:** A new question explains the tilting wheel that sends the browser's Back, and the setting that stops it, in every language.
+
+- **The browser's Back no longer throws you out by accident (Facebook group):** On a mouse whose wheel tilts, pushing the middle button to move the view could also tilt it, which many mice send as the browser's Back, so the design closed. Back is now ignored while the middle button is held and for a moment after. A new setting, **Browser Back button leaves the design** (on to begin with, for this browser), switches it off altogether; the Home button still leads out. A sideways swipe or a tilted wheel no longer goes back or forward in the page either.
+
+- **Make lid: magnets go with a flush hinge (Discussion #3093; PR #3136 by @marcus040473):** With **Only the two corners opposite the hinge** ticked, a lid with a flush hinge now takes two magnets, which hold it shut at the front. The hinge comes out as it does without them. Four magnets still need the hinge outside, and the message now names the setting to tick. A lid on pivot pins takes no magnets, as before.
+
+- **FAQ: saving into your own folder (Discussion #3137, dalehk20):** The answer on saving STL and 3MF into the project folder now also covers the design file and what to set in Firefox and Safari, in every language of the guide.
+
+- **Egg: set how smooth it is, as on a cylinder:** The egg now has **Sides follow the size** and **Sides**. The switch is on, so every egg looks as before. Turn it off and you choose 32 to 512 sides, in steps of four, round the egg and from bottom to top, also for halves, a cracked and a broken egg. Halves that screw, slip or click together never get coarser than their size asks for, so the room between them stays. The exact body, and with it STEP, is round either way. The value can be saved as default, and AI assistants can set it.
+
+- **The user guide lives under `/guide/`:** instead of 28 folders in the top folder with a name per language, English stays in `/guide/` and every other language sits in `/guide/<code>/` (`/guide/de/`, `/guide/fr/`, …). The page names are the English ones everywhere; German, Dutch and Slovenian had their own. The Node and Docker server forwards the old addresses; a static copy (plain files on a web server) does not, so old bookmarks to the guide need a redirect there.
+
+- **Tool insert: correct a pocket's outline by hand (Discussion #2427, Graham-Stoppani; PR #3124 by @marcus040473):** **A click in the picture** has a third choice, **Changes an outline**. Every pocket then shows the points of its outline, on your photo or drawing: drag a point to move it, click on the line to add one, click a point to take it out. **Undo last correction** and **Outlines as found** take changes back. A corrected pocket stays as you made it when you change the sensitivity, the room all round or the smoothing, and is still there when the insert is opened again. The AI bridge takes the same corrections as `outlines`.
+
+- **README in every language of the app:** 17 new READMEs (Čeština, Dansk, Suomi, Français, עברית, Magyar, Italiano, Bahasa Melayu, Norsk, Português (Brasil), Português (Portugal), Română, Русский, Slovenščina, ไทย, Türkçe, Українська), so all 28 languages have their own. The language line at the top lists all of them, and the source link in the app's footer opens the README in your language.
+
 - **Sketch: Extrude, Revolve and Sweep as three buttons (Discussion #3091, tomzehner1):** what the sketch becomes is now picked with three buttons at the top, one click apart, instead of a list. Switching keeps the sketch, as before.
 
 - **Moulding: a profile along picked edges (Discussion #3106; PR #3111 by @yoerin):** A new tool next to **Fillet** and **Chamfer** lays a cornice, a skirting board or a window frame along the edges you click. There are seven profiles (quarter round, cove, ogee, skirting board, bead, batten and chamfer), or you take the outline of a sketch in your design. **Stands out** and **Height** set the size, with a live preview. Straight edges are mitred where they meet, arcs of a circle are followed, and under a sloping roof the moulding runs from the eave up the gable without a gap. It is an exact body of its own, so it can have its own colour; grouped with the wall the two are one piece. In the AI bridge: `layerling_add_moulding`.
@@ -43,6 +62,16 @@ code still carries it - so a lower number further down is older, not newer.
 - **AI bridge:** Moulding, Ruin, Paint, reference images, tool inserts, molds, brick settings and the stroke of texts and sketches now refuse a wrong or contradictory value with a clear message. They passed it over before, and the answer still said done. `null` counts as left out everywhere it is not a value of its own.
 
 - **Guide and help:** The guide describes the newest tools in all 28 languages, also in the overview. More words find them in the command search, and messages about a calculation that took too long lead to the matching answer.
+
+- **Picture frame:** An upright oval frame for two pictures side by side can be exported as STEP and worked on further; it was refused as not valid. A low frame with wide **Broken edges** has clean, flat chamfers, the same in the view and in STEP. If a calculation runs out of memory, a frame is no longer kept without its hangers or turn buttons. **Relief depth** is hidden for a flat profile, where it did nothing.
+
+- **Colours of parts:** Where two colours of one part meet in the same plane, each keeps its own side. Faces you painted one by one keep their colour when a design with very fine rounded edges is opened again. A group of very many parts gets its colours about twice as fast.
+
+- **Sketch: lines and curves:** The curve through points leaves locked outlines and neighbouring curves alone, and says so when there is nothing it can bend. A loft from an outline with a line width no longer drops a separate open line without a word; it asks for a single outline instead.
+
+- **AI bridge: open groups and hidden bodies:** Reading the scene lists only the parts an open group still has, and no open group while the history shows an earlier step. Changing a chamfer or fillet of a hidden body is refused, as applying one already was.
+
+- **Start page and README: what layerling is, in its own words:** layerling was introduced as Tinkercad with more to it. The start page and the READMEs now say what it is: CAD that is easy to learn, where you work directly with solid shapes. A new list shows what comes ready to use, from storage and enclosures to building bricks and decoration, on the start page with a picture for each. The part for people who know Tinkercad is still there, further down. The READMEs have two new pictures: six things made in layerling, and a box made from a block in four steps.
 
 ## 1.216.0
 

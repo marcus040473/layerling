@@ -506,6 +506,8 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
+  /* No sideways swipe or tilted wheel that goes back or forward in the browser. */
+  overscroll-behavior-x: none;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-ui);
@@ -1676,6 +1678,33 @@ a.install-app-hint-button {
 /* Above the control its top is the bubble's bottom edge, so a one-line name sits as close as a long one. */
 .pen-hover-tip.pen-hover-tip-above {
   transform: translate(-50%, -100%);
+}
+
+/* The help card a tool of the ribbon opens into when the mouse stays on it (Discussion #3140). PenHoverTips knows its half width. */
+.pen-hover-tip.tool-help-card {
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 10px 12px 11px;
+  border-radius: 10px;
+}
+
+.tool-help-card strong {
+  display: block;
+}
+
+.tool-help-card p {
+  margin: 7px 0 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.tool-card-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+  border-radius: 6px;
 }
 
 /* On a tablet over https both cards can float at once (install and tablet): the tablet card steps up. */
@@ -21855,6 +21884,12 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   vector-effect: non-scaling-stroke;
 }
 
+/* A pocket whose corrected outline crosses itself or runs into another one, and so cannot be cut. */
+.tool-insert-pocket.clash {
+  fill: rgba(198, 40, 40, 0.18);
+  stroke: #c62828;
+}
+
 /* A pocket taken out: drawn faint and dashed, a click puts it back. */
 .tool-insert-pocket.dropped {
   fill: rgba(120, 120, 120, 0.12);
@@ -21865,6 +21900,77 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
 /* While pockets are taken out, the pointer says so. */
 svg.taking-out .tool-insert-ground {
   cursor: pointer;
+}
+
+/* While the outlines are changed (Discussion #2427): their points, and the one under the pointer. */
+svg.outlining .tool-insert-ground {
+  cursor: default;
+}
+
+svg.outlining.on-point .tool-insert-ground {
+  cursor: grab;
+}
+
+svg.outlining.on-line .tool-insert-ground {
+  cursor: copy;
+}
+
+svg.outlining.dragging .tool-insert-ground {
+  cursor: grabbing;
+}
+
+/* The outline alone, so the edge of the tool under it is seen. */
+svg.outlining .tool-insert-pocket:not(.dropped) {
+  fill: rgba(208, 114, 16, 0.06);
+}
+
+.tool-insert-outline-points {
+  fill: #fff;
+  stroke: #b45f0a;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-outline-held {
+  fill: #2f6fb3;
+  stroke: #fff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Where a corrected outline crosses itself or another one. */
+.tool-insert-outline-crossing {
+  fill: rgba(198, 40, 40, 0.15);
+  stroke: #c62828;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-large-bar .shell-opening-options {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tool-insert-large-bar .tool-insert-clear {
+  padding: 5px 10px;
+  color: #523c26;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid #ebe1cf;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tool-insert-large-bar .tool-insert-clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tool-insert-outline-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .tool-insert-grip {
@@ -22031,6 +22137,7 @@ html[data-theme="dark"] .tool-insert-shown-large {
 }
 
 html[data-theme="dark"] .top-action-body .tool-insert-enlarge,
+html[data-theme="dark"] .tool-insert-large-bar .tool-insert-clear,
 html[data-theme="dark"] .tool-insert-large-bar > button {
   color: #ddccb9;
   background: #35281b;

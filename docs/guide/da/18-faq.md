@@ -76,9 +76,9 @@ Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-hist
 
 ### Kan STL og 3MF gå direkte i min projektmappe? Og hvordan får jeg en download igen?
 
-I Chrome og Edge spørger den første eksport af et design, hvor der skal gemmes, og senere eksporter skriver i den samme fil uden at spørge. Firefox og Safari downloader altid. Vil du have en download hver gang, så slå {{ui:workspace.stlAsDownload}} til i indstillingerne.
+I Chrome og Edge spørger den første eksport af et design, hvor der skal gemmes, og senere eksporter skriver i den samme fil uden at spørge. Selve designet (LYL) virker på samme måde, og [[Ctrl]]+[[S]] gemmer i dets fil igen. Firefox og Safari downloader altid; i browserens indstillinger kan du dog vælge, at den spørger, hvor hver fil skal gemmes. Vil du have en download hver gang, så slå {{ui:workspace.stlAsDownload}} til for STL og 3MF og {{ui:workspace.lylAsDownload}} for designet i indstillingerne.
 
-Mere: [Eksport](chapter:files-and-saving#eksport)
+Mere: [Eksport](chapter:files-and-saving#eksport) og [Sikkerhedskopiér og giv videre](chapter:files-and-saving#sikkerhedskopier-og-giv-videre)
 
 ### Gem-dialogen lukkede, og der er ingen fil. Hvorfor?
 
@@ -121,6 +121,12 @@ Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 ### Min 3D-mus bliver ikke fundet eller drejer den forkerte vej. Hvad kan jeg gøre?
 
 I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke. I Firefox og Safari, eller med 3DxWare, driveren fra 3Dconnexion, sætter du i stedet hak i {{ui:workspace.spaceMouse3dx}}: så flytter 3DxWare visningen i alle browsere, og musens knapper kan køre layerlings kommandoer, indstillet i 3DxWares indstillinger.
+
+Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
+
+### Mit design lukker, og startsiden vises, mens jeg flytter visningen. Hvorfor?
+
+En mus med vippehjul kan sende »Tilbage« til browseren, når du trykker hjulet lidt skævt. Så længe du holder den midterste knap nede, ignorerer layerling Tilbage. Smider et vip eller en sideknap dig alligevel ud, så åbn indstillingerne og slå {{ui:workspace.browserBackLeaves}} fra under {{ui:workspace.controls}}.
 
 Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Mere: [Redigering af en gruppe](chapter:solids-and-holes#redigering-af-en-gruppe
 
 ### Kan jeg forbinde kopier, så en ændring af én ændrer dem alle?
 
-Nej, og det er med vilje. layerling virker som Tinkercad: det, du ser, er det, du har, og en ændring af én del ændrer aldrig en anden bag din ryg. layerling er ikke et parametrisk CAD-program og vil heller ikke være det. Forbindelser mellem dele ville rejse spørgsmål i næsten hvert værktøj (huller i grupper, spejling, afrunding af kun én kopi, eksport), gøre layerling sværere at bruge, især for begyndere, og ville være et meget stort stykke arbejde at bygge og holde i gang. Vil du ændre mange kopier på én gang, så vælg dem alle: en størrelse, du skriver i deres indstillinger, gælder for hver af dem, og hver bliver, hvor den er.
+Nej, og det er med vilje. I layerling arbejder du direkte med legemerne: det, du ser, er det, du har, og en ændring af én del ændrer aldrig en anden bag din ryg. layerling er ikke et parametrisk CAD-program og vil heller ikke være det. Forbindelser mellem dele ville rejse spørgsmål i næsten hvert værktøj (huller i grupper, spejling, afrunding af kun én kopi, eksport), gøre layerling sværere at bruge, især for begyndere, og ville være et meget stort stykke arbejde at bygge og holde i gang. Vil du ændre mange kopier på én gang, så vælg dem alle: en størrelse, du skriver i deres indstillinger, gælder for hver af dem, og hver bliver, hvor den er.
 
 Mere: [Ændre flere dele på én gang](chapter:select-and-arrange#ndre-flere-dele-pa-en-gang)
 

@@ -228,6 +228,8 @@ Resultatet er et nett slik som en importert modell. Formens egne innstillinger f
 
 Riller, rifling, bikube eller nupper på et legeme, for bedre grep eller for utseendets skyld: åpne {{ui:inspector.surfaceTexture}} i formens innstillinger. Knappen {{ui:inspector.surfaceTexture}} i gruppen {{ui:editor.section.surface}} øverst gjør det samme: den åpner og lukker kortet for det valgte legemet og lyser mens kortet er åpent. I motsetning til de andre kortene holdes det ikke åpent: når du velger et annet legeme, eller ingen, lukker det seg igjen.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![To sylindere med overflatestruktur: bikube og rifling.](shot:surface-texture)
 
 Kopier stablet i lag langs Z, som et gitter eller en stabel ringer, er ikke en overflatestruktur: {{ui:editor.tool.array}} lager dem med {{ui:array.layers}}.
@@ -292,6 +294,8 @@ For en utskrift i to farger slår du på {{ui:inspector.surfacePatternPart}}, me
 ## Male i flere farger
 
 For en utskrift i flere farger lar {{ui:paint.title}} deg fargelegge deler av et legeme rett i designet: en flate, en rund vegg, innsiden av et hull, en rund flekk eller et område du tegner rundt. Det fungerer som maleverktøyene i slicerne, men malingen lagres sammen med designet. Velg ett legeme og klikk på {{ui:paint.title}} i gruppen {{ui:editor.section.surface}}, ved siden av {{ui:inspector.surfaceTexture}}. Panelet tilbyr fargene i designet ditt, og {{ui:paint.customColor}} blander en egen farge. Under dem har {{ui:paint.basicColors}} fargene fra fargekortet til en form. Deretter maler du i visningen med ett av seks verktøy:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: et klikk fyller flaten ut til de skarpe kantene sine, som malingsspannet i et tegneprogram: toppen av en boks, veggen på en sylinder, bunnen av en lomme eller innsiden av et hull, hver med ett klikk. {{ui:paint.angle}} bestemmer hvor skarp en kant må være for å stoppe fyllet; ved 90° renner det over kantene på en boks.
 - {{ui:paint.mode.circle}}: et klikk legger en rund flekk med den innstilte verdien for {{ui:paint.diameter}} på overflaten, sentrert der du klikker, også på en buet flate. Den stopper ved legemets skarpe kanter og slår aldri gjennom til baksiden av en vegg.
@@ -540,6 +544,7 @@ Rammen følger innstillingene. Unntatt ved fri størrelse tar det å dra i ramme
 - Egget deles i to halvdeler ved det bredeste punktet. {{ui:eggParts.screw}}: en gjenge holder dem sammen ({{ui:prop.pitch}} bestemmer hvor grov den er). {{ui:eggParts.slip}}: friksjon holder dem. {{ui:eggParts.click}}: en vulst klikker inn i et spor. Et slikt egg er minst 20 mm bredt og 30 mm høyt; et mindre egg forstørres til den størrelsen.
 - {{ui:prop.eggNeck}} er hvor langt den nedre halvdelen går inn i den øvre; en lengre hals holder bedre. {{ui:prop.bearingClearance}} er rommet mellom dem på hver side: mer hvis halvdelene sitter for stramt, mindre hvis de sitter for løst. I et nytt egg starter den fra skriverens spillerom når du har målt det med pasningstesten (i kapittelet om utskrift), ellers fra 0,2 mm. Halvdeler som skyves sammen, starter fra halvparten, for bare friksjonen holder dem. Når de klikkes sammen, er det {{ui:prop.eggBead}} og ikke spillerommet som bestemmer hvor hardt de lukker: mindre hvis de ikke klikker sammen, mer hvis de går for lett fra hverandre.
 - {{ui:eggParts.crack}}: et spor går i sikksakk rundt egget; {{ui:prop.eggCrackWidth}} og {{ui:prop.eggCrackDepth}} bestemmer det. {{ui:eggParts.broken}}: to hule skall med takkete kanter som passer inn i hverandre, uten en skjøt som holder dem. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} og {{ui:prop.eggCrackAt}} former sprekken i begge tilfeller.
+- Egget tegnes med så mange sider som størrelsen krever. Slå av {{ui:prop.sidesFollowSize}} for å stille inn {{ui:prop.sides}} selv, fra 32 til 512 i trinn på fire; verdien gjelder hele veien rundt og nedenfra og opp. Halvdeler som går inn i hverandre, blir aldri grovere enn størrelsen krever, slik at plassen mellom dem beholdes. Det eksakte legemet er alltid rundt.
 
 Halvdeler og skall står side ved side, klare for utskrift; {{ui:inspector.separateParts}} gjør dem til to objekter. De er allerede hule, og {{ui:prop.bentTubeWall}} bestemmer hvor tykke de er. I alle sine former er egget et eksakt legeme, og STEP-eksporten skriver det slik. Et egg i ett stykke huler du ut med {{ui:editor.tool.hollow}}; har det en sprekk og veggene vokser {{ui:shell.direction.inward}}, blir det samtidig til et nett av trekanter.
 

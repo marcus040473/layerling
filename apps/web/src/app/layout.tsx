@@ -39,7 +39,7 @@ import { VIEW_CUBE_POSITION_BOOT_SCRIPT } from "@/lib/viewCubePosition";
 
 const NAME = "layerling";
 const TITLE = "layerling - Free 3D CAD for 3D printing in your browser";
-const DESCRIPTION = "Free 3D CAD in your browser, no account, easy for people coming from Tinkercad: fillets, chamfers, hollowing and threads. Export to STL, 3MF and STEP.";
+const DESCRIPTION = "Easy 3D CAD for 3D printing, free in your browser. No account, no CAD experience: you build with solid shapes. Familiar from Tinkercad. STL, 3MF, STEP.";
 
 // Tells search engines what layerling is: a free web application, not an
 // article about one.
@@ -169,7 +169,7 @@ function GermanStaticIntro() {
       <main className="visually-hidden">
         <section lang="de">
           <h2>{tr("welcome.teaserTitle")}</h2>
-          <WelcomeGuideBody tr={tr} />
+          <WelcomeGuideBody tr={tr} pictures={false} />
         </section>
       </main>
     </noscript>

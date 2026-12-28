@@ -19,6 +19,7 @@ import {
   webpSize,
   englishHeadingPairs,
 } from "../../scripts/build-guide.mjs";
+import { toolScenes } from "../../scripts/guide-tool-scenes.mjs";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 import { LANGUAGE_INFO } from "@/lib/languages";
 import { GUIDE_CHAPTERS, GUIDE_SECTIONS, guideChapterForShape, guideHref, guideSectionForShape } from "@/lib/guideLinks";
@@ -94,10 +95,10 @@ describe("guide markdown", () => {
 
   it("understands keys, code, links and chapter links", async () => {
     const context = await contextFor("de");
-    const html = renderInline("[[Strg]]+[[Z]] und `npm run dev` und [Kapitel](chapter:formen) und [x](https://example.com)", context);
+    const html = renderInline("[[Strg]]+[[Z]] und `npm run dev` und [Kapitel](chapter:shapes) und [x](https://example.com)", context);
     expect(html).toContain("<kbd>Strg</kbd>+<kbd>Z</kbd>");
     expect(html).toContain("<code>npm run dev</code>");
-    expect(html).toContain('href="/anleitung/formen.html"');
+    expect(html).toContain('href="/guide/de/shapes.html"');
     expect(html).toContain('rel="noopener"');
   });
 
@@ -323,7 +324,7 @@ describe("guide content", () => {
 
   it("has a scene for every picture", async () => {
     const scenes = readFileSync(join(root, "scripts", "guide-scenes.mjs"), "utf8");
-    const taken = new Set([...scenes.matchAll(/(?:ctx\.shot|shapeScene|libraryTileScene)\("([\w-]+)"/g)].map((match) => match[1]));
+    const taken = new Set([...scenes.matchAll(/(?:ctx\.shot|shapeScene|libraryTileScene)\("([\w-]+)"/g)].map((match) => match[1]).concat(Object.keys(toolScenes)));
     for (const chapter of await readChapters("de")) {
       for (const match of chapter.body.matchAll(/\(shot:([\w-]+)\)/g)) {
         expect(taken.has(match[1]), `no scene takes the picture ${match[1]}`).toBe(true);
@@ -333,7 +334,7 @@ describe("guide content", () => {
 
   it("names every MCP tool in the AI chapter, in every language", async () => {
     for (const language of LANGUAGES) {
-      const chapter = (await readChapters(language)).find((entry: { slug: string }) => entry.slug === GUIDE_CHAPTERS.ai[language]);
+      const chapter = (await readChapters(language)).find((entry: { slug: string }) => entry.slug === GUIDE_CHAPTERS.ai.en);
       expect(chapter, language).toBeDefined();
       for (const tool of tools) expect(chapter.body, `${language}: ${tool.name}`).toContain(`\`${tool.name}\``);
     }
@@ -418,8 +419,8 @@ describe("guide content", () => {
     }
     expect(guideHref("en", undefined, "sectionView")).toBe("/guide/view-and-workplane.html#looking-inside-the-section-view");
     // A shape's question mark lands on its own heading, in the chapter it belongs to.
-    expect(guideHref("de", guideChapterForShape({ kind: "hinge" }), guideSectionForShape({ kind: "hinge" }))).toBe("/anleitung/gewinde-und-mechanik.html#scharnier");
-    expect(guideHref("de", guideChapterForShape({ kind: "knurl" }), guideSectionForShape({ kind: "knurl" }))).toBe("/anleitung/gewinde-und-mechanik.html#raendelung");
+    expect(guideHref("de", guideChapterForShape({ kind: "hinge" }), guideSectionForShape({ kind: "hinge" }))).toBe("/guide/de/threads-and-mechanics.html#scharnier");
+    expect(guideHref("de", guideChapterForShape({ kind: "knurl" }), guideSectionForShape({ kind: "knurl" }))).toBe("/guide/de/threads-and-mechanics.html#raendelung");
     expect(guideHref("en", guideChapterForShape({ kind: "box" }), guideSectionForShape({ kind: "box" }))).toBe("/guide/shapes.html#the-shape-s-settings");
     expect(guideSectionForShape({ kind: "mesh", groupedShapes: [{}], groupOperation: "bundle" })).toBe("bundling");
     // Every shape's question mark jumps to a heading, not just into a chapter.
@@ -427,7 +428,7 @@ describe("guide content", () => {
     expect(guideSectionForShape({ kind: "mesh", sketchProfile: {} })).toBe("sketchFill");
     expect(guideSectionForShape({ kind: "mesh", sketchProfile: {}, sketchOperation: "revolve" })).toBe("sketchToBody");
     expect(guideSectionForShape({ kind: "mesh", importedMesh: { sourceFormat: "stl" } })).toBe("importing");
-    expect(guideHref("de", guideChapterForShape({ kind: "mesh", sketchProfile: {} }), guideSectionForShape({ kind: "mesh", sketchProfile: {} }))).toBe("/anleitung/skizzen.html#fuellung-und-silhouette");
+    expect(guideHref("de", guideChapterForShape({ kind: "mesh", sketchProfile: {} }), guideSectionForShape({ kind: "mesh", sketchProfile: {} }))).toBe("/guide/de/sketches.html#fuellung-und-silhouette");
     for (const kind of ["thread", "gear", "spring", "bentTube", "gridfinity", "hinge", "knurl", "vase", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "ruler"] as const) {
       const section = guideSectionForShape({ kind });
       expect(section && GUIDE_SECTIONS[section].chapter, kind).toBe(guideChapterForShape({ kind }));
@@ -435,7 +436,7 @@ describe("guide content", () => {
   });
 
   it("opens the chapter that fits a shape", () => {
-    expect(guideHref("de", "solids")).toBe("/anleitung/koerper-und-aussparungen.html");
+    expect(guideHref("de", "solids")).toBe("/guide/de/solids-and-holes.html");
     expect(guideHref("en")).toBe("/guide/index.html");
     expect(guideChapterForShape({ kind: "text" })).toBe("text");
     expect(guideChapterForShape({ kind: "thread" })).toBe("threads");

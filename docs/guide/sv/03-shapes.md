@@ -228,6 +228,8 @@ Resultatet är ett nät som en importerad modell. Formens egna inställningar ä
 
 Spår, lättring, bikaka eller knoppar på en kropp, för bättre grepp eller för utseendets skull: öppna {{ui:inspector.surfaceTexture}} i formens inställningar. Knappen {{ui:inspector.surfaceTexture}} i gruppen {{ui:editor.section.surface}} överst gör samma sak: den öppnar och stänger kortet för den markerade kroppen och förblir tänd medan kortet är öppet. Till skillnad från de andra korten sparas den inte: när du väljer en annan kropp, eller ingen, stängs den igen.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Två cylindrar med ytstruktur: bikaka och lättring.](shot:surface-texture)
 
 Kopior staplade i lager längs Z, som ett galler eller en stapel ringar, är ingen ytstruktur: {{ui:editor.tool.array}} gör dem med {{ui:array.layers}}.
@@ -292,6 +294,8 @@ För en utskrift i två färger slår du på {{ui:inspector.surfacePatternPart}}
 ## Måla i flera färger
 
 För en utskrift i flera färger färglägger {{ui:paint.title}} delar av en kropp direkt i designen: en yta, en rund vägg, insidan av ett hål, en rund fläck eller ett område du ritar runt. Det fungerar som målverktygen i slicers, men färgen sparas med designen. Markera en kropp och klicka på {{ui:paint.title}} i gruppen {{ui:editor.section.surface}}, bredvid {{ui:inspector.surfaceTexture}}. Panelen erbjuder färgerna i din design, och {{ui:paint.customColor}} blandar en egen. Under dem finns under {{ui:paint.basicColors}} färgerna från formernas färgkort. Måla sedan i vyn med ett av sex verktyg:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: ett klick fyller ytan ända fram till dess skarpa kanter, som hinken i ett ritprogram: ovansidan på en box, väggen på en cylinder, botten i en ficka eller insidan av ett hål, vart och ett med ett klick. {{ui:paint.angle}} anger hur skarp en kant måste vara för att stoppa fyllningen; vid 90° rinner den över kanterna på en box.
 - {{ui:paint.mode.circle}}: ett klick lägger en rund fläck med inställd {{ui:paint.diameter}} på ytan, centrerad där du klickar, på en välvd yta också. Den stannar vid kroppens skarpa kanter och kommer aldrig igenom på baksidan av en vägg.
@@ -540,6 +544,7 @@ Ramen följer inställningarna. Utom vid fri storlek tar det att dra i ramen ell
 - Ägget delas i två halvor vid den bredaste punkten. {{ui:eggParts.screw}}: en gänga håller ihop dem ({{ui:prop.pitch}} bestämmer hur grov den är). {{ui:eggParts.slip}}: friktion håller dem. {{ui:eggParts.click}}: en vulst snäpper in i ett spår. Ett sådant ägg är minst 20 mm brett och 30 mm högt; ett mindre förstoras till den storleken.
 - {{ui:prop.eggNeck}} är hur långt den nedre halvan når in i den övre; en längre hals håller bättre. {{ui:prop.bearingClearance}} är utrymmet mellan dem på varje sida: mer om halvorna sitter för hårt, mindre om de sitter för löst. I ett nytt ägg utgår det från din skrivares spel när du har mätt det med passningstestet (i kapitlet om utskrift), annars från 0,2 mm. Halvor som skjuts ihop utgår från hälften, eftersom bara friktionen håller dem. När de snäpper ihop är det {{ui:prop.eggBead}} och inte spelet som avgör hur hårt de stänger: mindre om de inte snäpper ihop, mer om de går isär för lätt.
 - {{ui:eggParts.crack}}: ett spår löper i sicksack runt ägget; {{ui:prop.eggCrackWidth}} och {{ui:prop.eggCrackDepth}} bestämmer det. {{ui:eggParts.broken}}: två ihåliga skal vars taggiga kanter passar i varandra, utan en fog som håller dem. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} och {{ui:prop.eggCrackAt}} formar sprickan i båda fallen.
+- Ägget ritas med så många sidor som storleken kräver. Stäng av {{ui:prop.sidesFollowSize}} för att själv ställa in {{ui:prop.sides}}, från 32 till 512 i steg om fyra; värdet gäller runt om och nerifrån och upp. Halvor som går in i varandra blir aldrig grövre än storleken kräver, så att utrymmet mellan dem finns kvar. Den exakta kroppen är alltid rund.
 
 Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.separateParts}} gör två objekt av dem. De är redan ihåliga, och {{ui:prop.bentTubeWall}} bestämmer hur tjocka de är. I alla sina former är ägget en exakt kropp, och STEP-exporten skriver det så. Ett ägg i ett stycke gröper du ur med {{ui:editor.tool.hollow}}; har det en spricka och väggarna växer {{ui:shell.direction.inward}} blir det då ett nät av trianglar.
 

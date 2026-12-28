@@ -76,9 +76,9 @@ Lagi: [Melihat ke belakang: paparan sejarah](chapter:select-and-arrange#looking-
 
 ### Bolehkah STL dan 3MF terus masuk ke dalam folder projek saya? Dan bagaimanakah cara mendapatkan muat turun semula?
 
-Dalam Chrome dan Edge, eksport pertama bagi sesuatu reka bentuk akan bertanya tempat untuk disimpan, dan eksport seterusnya menulis terus ke dalam fail yang sama tanpa bertanya. Firefox dan Safari sentiasa memuat turun. Jika anda mahukan muat turun setiap kali, hidupkan {{ui:workspace.stlAsDownload}} dalam tetapan.
+Dalam Chrome dan Edge, eksport pertama bagi sesuatu reka bentuk akan bertanya tempat untuk disimpan, dan eksport seterusnya menulis terus ke dalam fail yang sama tanpa bertanya. Reka bentuk itu sendiri (LYL) berfungsi dengan cara yang sama, dan [[Ctrl]]+[[S]] menyimpan semula ke dalam failnya. Firefox dan Safari sentiasa memuat turun; dalam tetapan pelayar, anda boleh menetapkannya supaya bertanya tempat menyimpan setiap fail. Jika anda mahukan muat turun setiap kali, hidupkan dalam tetapan {{ui:workspace.stlAsDownload}} untuk STL dan 3MF, dan {{ui:workspace.lylAsDownload}} untuk reka bentuk.
 
-Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+Lagi: [Mengeksport](chapter:files-and-saving#exporting) dan [Membuat sandaran dan memindahkan fail](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Dialog simpan tertutup dan tiada fail terhasil. Mengapa?
 
@@ -121,6 +121,12 @@ Lagi: [Bar paparan](chapter:view-and-workplane#the-view-bar)
 ### Tetikus 3D saya tidak dikesan atau berpusing ke arah yang salah. Apa yang boleh saya lakukan?
 
 Dalam Chrome atau Edge, buka tetapan dan di bawah {{ui:workspace.controls}} klik {{ui:workspace.spaceMouseConnect}}, kemudian pilih peranti tersebut; ini hanya perlu dilakukan sekali. Pelayar juga mengesan sesetengah tetikus 3D sebagai pengawal permainan: layerling akan mengambil tetikus tersebut sebaik sahaja anda menggerakkan tudungnya, tanpa klik itu. Arah yang terasa terbalik boleh anda tandakan di bawah butang tersebut; kedua-dua cara itu menyimpan tanda arahnya secara berasingan. Butang tambahan pada tetikus tidak digunakan. Dalam Firefox dan Safari, atau dengan 3DxWare, pemacu 3Dconnexion, tandakan {{ui:workspace.spaceMouse3dx}} sebagai gantinya: 3DxWare kemudian menggerakkan paparan dalam setiap pelayar, dan butang tetikus boleh menjalankan arahan layerling yang ditetapkan dalam tetapan 3DxWare.
+
+Lagi: [Bergerak di sekitar paparan](chapter:view-and-workplane#moving-around)
+
+### Reka bentuk saya tertutup dan halaman permulaan muncul semasa saya menggerakkan paparan. Mengapa?
+
+Tetikus dengan roda yang boleh senget boleh menghantar “Kembali” kepada pelayar apabila anda menekan roda sedikit ke tepi. Semasa anda menekan butang tengah, layerling mengabaikan Kembali. Jika senget atau butang sisi masih mengeluarkan anda, buka tetapan dan di bawah {{ui:workspace.controls}} matikan {{ui:workspace.browserBackLeaves}}.
 
 Lagi: [Bergerak di sekitar paparan](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Lagi: [Mengedit kumpulan](chapter:solids-and-holes#editing-a-group)
 
 ### Bolehkah saya memautkan salinan supaya menukar satu menukar semuanya?
 
-Tidak, dan itu disengajakan. layerling berfungsi seperti Tinkercad: apa yang anda lihat ialah apa yang anda ada, dan menukar satu bahagian tidak pernah menukar bahagian lain secara senyap. layerling bukan program CAD parametrik dan tidak mahu menjadi satu. Pautan antara bahagian akan menimbulkan persoalan dalam hampir setiap alat (lubang dalam kumpulan, cermin, membulatkan satu salinan sahaja, eksport), menjadikan layerling lebih sukar digunakan, terutamanya bagi pemula, dan memerlukan kerja yang sangat banyak untuk dibina dan diselenggara. Untuk menukar banyak salinan sekali gus, pilih kesemuanya: saiz yang anda taip dalam tetapannya terpakai pada setiap satu, dan setiap satu kekal di tempatnya.
+Tidak, dan itu disengajakan. Dalam layerling, anda bekerja terus dengan jasad: apa yang anda lihat ialah apa yang anda ada, dan menukar satu bahagian tidak pernah menukar bahagian lain secara senyap. layerling bukan program CAD parametrik dan tidak mahu menjadi satu. Pautan antara bahagian akan menimbulkan persoalan dalam hampir setiap alat (lubang dalam kumpulan, cermin, membulatkan satu salinan sahaja, eksport), menjadikan layerling lebih sukar digunakan, terutamanya bagi pemula, dan memerlukan kerja yang sangat banyak untuk dibina dan diselenggara. Untuk menukar banyak salinan sekali gus, pilih kesemuanya: saiz yang anda taip dalam tetapannya terpakai pada setiap satu, dan setiap satu kekal di tempatnya.
 
 Lagi: [Mengubah beberapa bahagian serentak](chapter:select-and-arrange#mengubah-beberapa-bahagian-serentak)
 

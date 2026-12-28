@@ -228,6 +228,8 @@ Wynikiem jest siatka, jak zaimportowany model. Własne ustawienia kształtu przy
 
 Rowki, radełko, plaster miodu albo wypukłości na bryle, dla lepszego chwytu albo dla wyglądu: otwórz {{ui:inspector.surfaceTexture}} w ustawieniach kształtu. Przycisk {{ui:inspector.surfaceTexture}} w grupie {{ui:editor.section.surface}} na górze robi to samo: otwiera i zamyka kartę dla zaznaczonej bryły i pozostaje podświetlony, dopóki karta jest otwarta. W przeciwieństwie do pozostałych kart layerling jej nie zapamiętuje: gdy wybierzesz inną bryłę albo żadną, znów się zamyka.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dwa walce z teksturą powierzchni: plaster miodu i radełko.](shot:surface-texture)
 
 Kopie ułożone w warstwach wzdłuż Z, na przykład kratownica albo stos pierścieni, nie są teksturą powierzchni: tworzy je {{ui:editor.tool.array}} przez {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Do wydruku w dwóch kolorach włącz {{ui:inspector.surfacePatternPart}}, przy d
 ## Malowanie w wielu kolorach
 
 Do druku w wielu kolorach {{ui:paint.title}} koloruje części bryły bezpośrednio w projekcie: ścianę, okrągłą ściankę, wnętrze otworu, okrągłą plamę albo obszar, który obrysujesz. Działa to jak narzędzia do malowania w slicerach, ale farba zostaje zapisana w projekcie. Zaznacz jedną bryłę i kliknij {{ui:paint.title}} w grupie {{ui:editor.section.surface}}, obok {{ui:inspector.surfaceTexture}}. Panel podsuwa kolory twojego projektu, a {{ui:paint.customColor}} pozwala zmieszać własny. Poniżej, pod nagłówkiem {{ui:paint.basicColors}}, są kolory z karty kolorów kształtów. Potem maluj w widoku jednym z sześciu narzędzi:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: kliknięcie wypełnia ścianę aż do jej ostrych krawędzi, jak wiaderko farby w programie graficznym: wierzch prostopadłościanu, ściankę walca, dno kieszeni albo wnętrze otworu, każde jednym kliknięciem. {{ui:paint.angle}} mówi, jak ostra musi być krawędź, żeby zatrzymać wypełnienie; przy 90° przechodzi ono przez krawędzie prostopadłościanu.
 - {{ui:paint.mode.circle}}: kliknięcie kładzie na powierzchni okrągłą plamę o ustawionej średnicy ({{ui:paint.diameter}}), ze środkiem tam, gdzie klikniesz, także na zakrzywionej powierzchni. Zatrzymuje się na ostrych krawędziach bryły i nigdy nie przechodzi na tył ścianki.
@@ -540,6 +544,7 @@ Ramka podąża za ustawieniami. Poza rozmiarem dowolnym przeciąganie ramki lub 
 - Obie połówki rozdzielają się w najszerszym miejscu. {{ui:eggParts.screw}}: trzyma je razem gwint ({{ui:prop.pitch}} określa, jak jest gruby). {{ui:eggParts.slip}}: trzyma je tarcie. {{ui:eggParts.click}}: wypustka zatrzaskuje się w rowku. Takie jajko ma co najmniej 20 mm szerokości i 30 mm wysokości; mniejsze zostaje powiększone do tego rozmiaru.
 - {{ui:prop.eggNeck}} określa, jak głęboko dolna połówka wchodzi w górną; dłuższa szyjka trzyma lepiej. {{ui:prop.bearingClearance}} to miejsce między nimi z każdej strony: więcej, gdy połówki są za ciasne, mniej, gdy są za luźne. W nowym jajku zaczyna się od luzu twojej drukarki, gdy zmierzysz go testem pasowania (w rozdziale o drukowaniu), w przeciwnym razie od 0,2 mm. Połówki wsuwane zaczynają od połowy tej wartości, bo trzyma je tylko tarcie. Przy zatrzasku o sile zamknięcia decyduje {{ui:prop.eggBead}}, a nie luz: mniej, gdy się nie zatrzaskują, więcej, gdy zbyt łatwo się rozłączają.
 - {{ui:eggParts.crack}}: rowek biegnie zygzakiem dookoła jajka; określają go {{ui:prop.eggCrackWidth}} i {{ui:prop.eggCrackDepth}}. {{ui:eggParts.broken}}: dwie puste skorupki, których ząbkowane krawędzie pasują do siebie, bez połączenia, które by je trzymało. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} i {{ui:prop.eggCrackAt}} kształtują pęknięcie w obu przypadkach.
+- Jajko jest rysowane z tyloma bokami, ilu wymaga jego rozmiar. Wyłącz {{ui:prop.sidesFollowSize}}, aby samodzielnie ustawić {{ui:prop.sides}}, od 32 do 512 co cztery; wartość obowiązuje dookoła i od dołu do góry. Połówki, które wchodzą jedna w drugą, nigdy nie są bardziej kanciaste, niż wymaga ich rozmiar, dzięki czemu luz między nimi zostaje. Dokładna bryła jest zawsze okrągła.
 
 Połówki i skorupki stoją obok siebie, gotowe do druku; {{ui:inspector.separateParts}} robi z nich dwa obiekty. Są już puste w środku, a {{ui:prop.bentTubeWall}} określa, jak są grube. W każdej postaci jajko jest bryłą dokładną i tak zapisuje je eksport STEP. Jajko z jednej części wydrążysz narzędziem {{ui:editor.tool.hollow}}; jeśli ma pęknięcie, a ścianki rosną {{ui:shell.direction.inward}}, staje się przy tym siatką trójkątów.
 

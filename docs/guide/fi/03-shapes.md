@@ -228,6 +228,8 @@ Lopputulos on kolmioverkko kuten tuotu malli. Muodon omat asetukset katoavat sam
 
 Urat, uurteitus, hunajakenno tai kohoumat kappaleessa parempaa otetta tai ulkonäköä varten: avaa muodon asetuksista {{ui:inspector.surfaceTexture}}. Ylhäällä ryhmässä {{ui:editor.section.surface}} oleva painike {{ui:inspector.surfaceTexture}} tekee saman: se avaa ja sulkee kortin valitulle kappaleelle ja pysyy korostettuna kortin ollessa auki. Toisin kuin muut kortit, tämä ei jää muistiin: kun valitset toisen kappaleen tai et mitään, se sulkeutuu uudelleen.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Kaksi sylinteriä pintakuvioinnilla: hunajakenno ja uurteitus.](shot:surface-texture)
 
 Z-suunnassa kerroksiin pinotut kopiot, kuten ristikko tai renkaiden pino, eivät ole pintakuviointi: {{ui:editor.tool.array}} tekee ne asetuksella {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Kaksiväristä tulostusta varten kytke päälle {{ui:inspector.surfacePatternPar
 ## Maalaaminen usealla värillä
 
 Moniväritulostusta varten {{ui:paint.title}} värittää kappaleen osia suoraan suunnitelmassa: pinnan, pyöreän seinämän, reiän sisäpuolen, pyöreän läiskän tai alueen, jonka ympäri piirrät. Se toimii kuten viipalointiohjelmien maalaustyökalut, mutta maalaus tallentuu suunnitelman mukana. Valitse yksi kappale ja napsauta ryhmässä {{ui:editor.section.surface}} olevaa työkalua {{ui:paint.title}} kohdan {{ui:inspector.surfaceTexture}} vieressä. Paneeli tarjoaa suunnitelmasi värit, ja painike {{ui:paint.customColor}} sekoittaa oman värin. Niiden alla kohdassa {{ui:paint.basicColors}} ovat muodon värikortin värit. Maalaa sitten näkymässä yhdellä kuudesta työkalusta:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: napsautus täyttää pinnan sen teräviin särmiin asti, kuten maalausohjelman täyttökannu: laatikon yläpinnan, sylinterin seinämän, taskun pohjan tai reiän sisäpuolen, kunkin yhdellä napsautuksella. Asetus {{ui:paint.angle}} määrää, kuinka terävä särmän on oltava pysäyttääkseen täytön; arvolla 90° se virtaa laatikon särmien yli.
 - {{ui:paint.mode.circle}}: napsautus asettaa pinnalle asetetun koon ({{ui:paint.diameter}}) mukaisen pyöreän läiskän keskikohta napsautuskohdassa, myös kaarevalle pinnalle. Se pysähtyy kappaleen teräviin särmiin eikä koskaan tule läpi seinämän takapuolelle.
@@ -540,6 +544,7 @@ Kehys seuraa asetuksia. Vapaata kokoa lukuun ottamatta kehyksen vetäminen tai k
 - Muna jakautuu kahteen puolikkaaseen leveimmästä kohdasta. {{ui:eggParts.screw}}: kierre pitää ne yhdessä ({{ui:prop.pitch}} määrää, kuinka karkea se on). {{ui:eggParts.slip}}: kitka pitää ne paikoillaan. {{ui:eggParts.click}}: harjanne napsahtaa uraan. Tällainen muna on vähintään 20 mm leveä ja 30 mm korkea; pienempi suurennetaan tähän kokoon.
 - {{ui:prop.eggNeck}} kertoo, kuinka pitkälle alempi puolikas ulottuu ylempään; pidempi kaula pitää paremmin. {{ui:prop.bearingClearance}} on niiden väli kummallakin puolella: enemmän, jos puolikkaat ovat liian tiukat, vähemmän, jos ne ovat liian löysät. Uudessa munassa se alkaa tulostimesi välyksestä, kun olet mitannut sen sovitustestillä (tulostamista käsittelevässä luvussa), muuten arvosta 0,2 mm. Toisiinsa työnnettävät puolikkaat alkavat puolesta tästä arvosta, koska vain kitka pitää ne yhdessä. Napsautettavissa sulkeutumisen tiukkuuden määrää {{ui:prop.eggBead}}, ei välys: vähemmän, jos ne eivät napsahda yhteen, enemmän, jos ne irtoavat liian helposti.
 - {{ui:eggParts.crack}}: ura kiertää munan siksakkina; {{ui:prop.eggCrackWidth}} ja {{ui:prop.eggCrackDepth}} määräävät sen. {{ui:eggParts.broken}}: kaksi onttoa kuorta, joiden sahalaitaiset reunat sopivat toisiinsa, ilman liitosta, joka pitäisi ne yhdessä. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} ja {{ui:prop.eggCrackAt}} muotoilevat halkeaman molemmissa tapauksissa.
+- Muna piirretään niin monella sivulla kuin sen koko vaatii. Kun kytket pois asetuksen {{ui:prop.sidesFollowSize}}, voit säätää itse arvoa {{ui:prop.sides}}: 32–512 neljän välein. Arvo koskee sekä munan ympärystä että suuntaa alhaalta ylös. Toisiinsa menevät puolikkaat eivät koskaan muutu karkeammiksi kuin niiden koko vaatii, jotta niiden väliin jäävä tila säilyy. Tarkka kappale on aina pyöreä.
 
 Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspector.separateParts}} tekee niistä kaksi kohdetta. Ne ovat jo onttoja, ja {{ui:prop.bentTubeWall}} määrää, kuinka paksuja ne ovat. Kaikissa muodoissaan muna on tarkka kappale, ja STEP-vienti kirjoittaa sen sellaisena. Yhtenäisen munan koverrat työkalulla {{ui:editor.tool.hollow}}; jos siinä on halkeama ja seinämät kasvavat {{ui:shell.direction.inward}}, siitä tulee samalla kolmioverkko.
 

@@ -8,8 +8,9 @@ import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { bearingFootprint } from "@/lib/bearingGeometry";
-import { eggFootprint, eggHasHalves, eggSize, isParametricEgg } from "@/lib/eggPlan";
+import { eggFootprint, eggHasHalves, eggSize, isParametricEgg, normalizeEggSides } from "@/lib/eggPlan";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
+import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
@@ -879,6 +880,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   } else if (next.polygonRoof !== undefined) {
     next.polygonRoof = undefined;
   }
+  // An egg's sides are a multiple of 4, whoever sets them.
+  if (shape.kind === "egg" && shape.sides !== undefined) next.sides = normalizeEggSides(shape.sides);
   if (next.archPartPotUpright !== undefined) {
     next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
   }
@@ -995,6 +998,14 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.depth = box.depth;
     next.height = box.height;
     next.size = resizedShapeSize(box.width, box.depth);
+  }
+  // A turning knob (Discussion #3116): its box always follows its resolved grip, collar and centre plan.
+  if (shape.kind === "turningKnob" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const knob = turningKnobPlan(turningKnobFieldsOf(next));
+    next.width = knob.width;
+    next.depth = knob.depth;
+    next.height = knob.totalHeight;
+    next.size = resizedShapeSize(knob.width, knob.depth);
   }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every

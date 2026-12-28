@@ -76,9 +76,9 @@ Lisätietoja: [Palaaminen taaksepäin: historianäkymä](chapter:select-and-arra
 
 ### Voivatko STL ja 3MF mennä suoraan projektikansiooni? Ja miten saan taas tavallisen latauksen?
 
-Chromessa ja Edgessä suunnitelman ensimmäinen vienti kysyy tallennuspaikan, ja myöhemmät viennit kirjoittavat suoraan samaan tiedostoon kysymättä. Firefox ja Safari lataavat tiedoston aina selaimen latauksena. Jos haluat latauksen joka kerta, ota asetuksissa käyttöön valinta {{ui:workspace.stlAsDownload}}.
+Chromessa ja Edgessä suunnitelman ensimmäinen vienti kysyy tallennuspaikan, ja myöhemmät viennit kirjoittavat suoraan samaan tiedostoon kysymättä. Itse suunnitelma (LYL) toimii samoin, ja [[Ctrl]]+[[S]] tallentaa taas sen tiedostoon. Firefox ja Safari lataavat tiedoston aina; selaimen asetuksissa voit kuitenkin valita, että se kysyy jokaisen tiedoston tallennuspaikan. Jos haluat latauksen joka kerta, ota asetuksissa käyttöön {{ui:workspace.stlAsDownload}} STL- ja 3MF-tiedostoille ja {{ui:workspace.lylAsDownload}} suunnitelmalle.
 
-Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
+Lisätietoja: [Vienti](chapter:files-and-saving#exporting) ja [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### Tallennusikkuna sulkeutui eikä tiedostoa näy. Miksi?
 
@@ -121,6 +121,12 @@ Lisätietoja: [Näkymäpalkki](chapter:view-and-workplane#the-view-bar)
 ### 3D-hiirtäni ei tunnisteta tai se kääntää väärään suuntaan. Mitä voin tehdä?
 
 Avaa Chromessa tai Edgessä asetukset, napsauta kohdassa {{ui:workspace.controls}} painiketta {{ui:workspace.spaceMouseConnect}} ja valitse laite; tämä tarvitsee tehdä vain kerran. Selain tunnistaa osan 3D-hiiristä myös peliohjaimena: silloin layerling ottaa tällaisen hiiren käyttöön heti kun liikutat sen nuppia ilman tuota napsautusta. Väärin päin toimivan suunnan voit kääntää rastimalla valinnan painikkeen alta; molemmat yhteystavat säilyttävät rastitut suunnat erillään toisistaan. Hiiren lisäpainikkeet eivät ole käytössä. Firefoxissa ja Safarissa tai 3Dconnexionin ajurin 3DxWaren kanssa valitse sen sijaan {{ui:workspace.spaceMouse3dx}}: silloin 3DxWare liikuttaa näkymää kaikissa selaimissa, ja hiiren painikkeet voivat suorittaa layerlingin komentoja, jotka asetetaan 3DxWaren asetuksissa.
+
+Lisätietoja: [Liikkuminen näkymässä](chapter:view-and-workplane#moving-around)
+
+### Suunnitelmani sulkeutuu ja aloitussivu tulee näkyviin, kun siirrän näkymää. Miksi?
+
+Kallistuvalla rullalla varustettu hiiri voi lähettää selaimelle Takaisin-komennon, kun painat rullaa hieman vinoon. Kun pidät keskipainiketta pohjassa, layerling ohittaa Takaisin-komennon. Jos kallistus tai sivupainike silti heittää sinut ulos, avaa asetukset ja kytke kohdassa {{ui:workspace.controls}} pois {{ui:workspace.browserBackLeaves}}.
 
 Lisätietoja: [Liikkuminen näkymässä](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Lisätietoja: [Ryhmän muokkaaminen](chapter:solids-and-holes#editing-a-group)
 
 ### Voinko linkittää kopiot niin, että yhden muuttaminen muuttaa kaikki?
 
-Et, ja se on tarkoituksellista. layerling toimii kuten Tinkercad: näet sen, mitä sinulla on, eikä yhden osan muuttaminen koskaan muuta toista salaa. layerling ei ole parametrinen CAD-ohjelma eikä halua sellaiseksi. Osien väliset linkit herättäisivät kysymyksiä lähes jokaisessa työkalussa (reiät ryhmissä, peilaus, vain yhden kopion pyöristys, vienti), tekisivät layerlingista vaikeamman käyttää etenkin aloittelijoille, ja niiden rakentaminen ja ylläpito olisi hyvin työlästä. Jos haluat muuttaa monta kopiota kerralla, valitse ne kaikki: asetuksiin kirjoittamasi mitta koskee jokaista, ja jokainen pysyy paikallaan.
+Et, ja se on tarkoituksellista. layerlingissa työskentelet suoraan kappaleilla: näet sen, mitä sinulla on, eikä yhden osan muuttaminen koskaan muuta toista salaa. layerling ei ole parametrinen CAD-ohjelma eikä halua sellaiseksi. Osien väliset linkit herättäisivät kysymyksiä lähes jokaisessa työkalussa (reiät ryhmissä, peilaus, vain yhden kopion pyöristys, vienti), tekisivät layerlingista vaikeamman käyttää etenkin aloittelijoille, ja niiden rakentaminen ja ylläpito olisi hyvin työlästä. Jos haluat muuttaa monta kopiota kerralla, valitse ne kaikki: asetuksiin kirjoittamasi mitta koskee jokaista, ja jokainen pysyy paikallaan.
 
 Lisätietoja: [Useiden osien muuttaminen kerralla](chapter:select-and-arrange#useiden-osien-muuttaminen-kerralla)
 

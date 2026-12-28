@@ -76,9 +76,9 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 ### Les fichiers STL et 3MF peuvent-ils aller directement dans le dossier de mon projet ? Et comment retrouver un téléchargement ?
 
-Dans Chrome et Edge, le premier export d'un design demande où enregistrer, et les exports suivants écrivent dans ce même fichier sans rien demander. Firefox et Safari téléchargent toujours. Si vous voulez un téléchargement à chaque fois, activez {{ui:workspace.stlAsDownload}} dans les paramètres.
+Dans Chrome et Edge, le premier export d'un design demande où enregistrer, et les exports suivants écrivent dans ce même fichier sans rien demander. Le design lui-même (LYL) fonctionne de la même façon, et [[Ctrl]]+[[S]] enregistre de nouveau dans son fichier. Firefox et Safari téléchargent toujours ; dans les réglages du navigateur, vous pouvez lui faire demander où enregistrer chaque fichier. Si vous voulez un téléchargement à chaque fois, activez dans les paramètres {{ui:workspace.stlAsDownload}} pour STL et 3MF, et {{ui:workspace.lylAsDownload}} pour le design.
 
-Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
+Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation) et [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission)
 
 ### La fenêtre d'enregistrement s'est fermée et il n'y a pas de fichier. Pourquoi ?
 
@@ -121,6 +121,12 @@ Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 ### Ma souris 3D n'est pas reconnue ou tourne à l'envers. Que faire ?
 
 Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés. Dans Firefox et Safari, ou avec 3DxWare, le pilote de 3Dconnexion, cochez plutôt {{ui:workspace.spaceMouse3dx}} : 3DxWare déplace alors la vue dans tous les navigateurs, et les boutons de la souris peuvent lancer des commandes de layerling, réglées dans les paramètres de 3DxWare.
+
+Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
+
+### Quand je déplace la vue, mon design se ferme et la page d’accueil apparaît. Pourquoi ?
+
+Une souris à molette inclinable peut envoyer « Précédent » au navigateur si vous appuyez sur la molette un peu de travers. Tant que vous maintenez le bouton du milieu, layerling ignore Précédent. Si une inclinaison ou un bouton latéral vous fait encore sortir, ouvrez les réglages et désactivez {{ui:workspace.browserBackLeaves}} sous {{ui:workspace.controls}}.
 
 Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
 
@@ -394,7 +400,7 @@ Pour en savoir plus : [Modifier un groupe](chapter:solids-and-holes#modifier-un-
 
 ### Puis-je lier des copies pour qu'en modifier une les modifie toutes ?
 
-Non, et c'est voulu. layerling fonctionne comme Tinkercad : ce que vous voyez est ce que vous avez, et modifier une pièce n'en modifie jamais une autre dans votre dos. layerling n'est pas un logiciel de CAO paramétrique et ne souhaite pas le devenir. Des liens entre pièces soulèveraient des questions dans presque chaque outil (trous dans les groupes, symétrie, arrondi d'une seule copie, export), rendraient layerling plus difficile à utiliser, surtout pour les débutants, et demanderaient énormément de travail à programmer et à maintenir. Pour modifier plusieurs copies d'un coup, sélectionnez-les toutes : une dimension saisie dans leurs réglages s'applique à chacune, et chacune reste à sa place.
+Non, et c'est voulu. Dans layerling, vous travaillez directement avec les corps : ce que vous voyez est ce que vous avez, et modifier une pièce n'en modifie jamais une autre dans votre dos. layerling n'est pas un logiciel de CAO paramétrique et ne souhaite pas le devenir. Des liens entre pièces soulèveraient des questions dans presque chaque outil (trous dans les groupes, symétrie, arrondi d'une seule copie, export), rendraient layerling plus difficile à utiliser, surtout pour les débutants, et demanderaient énormément de travail à programmer et à maintenir. Pour modifier plusieurs copies d'un coup, sélectionnez-les toutes : une dimension saisie dans leurs réglages s'applique à chacune, et chacune reste à sa place.
 
 Pour en savoir plus : [Changer plusieurs pièces à la fois](chapter:select-and-arrange#changer-plusieurs-pieces-a-la-fois)
 

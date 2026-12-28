@@ -228,6 +228,8 @@ El resultado es una malla, como un modelo importado. Con ello desaparecen los aj
 
 Estrías, moleteado, panal o bultos en un cuerpo, para agarrarlo mejor o por estética: abre {{ui:inspector.surfaceTexture}} en los ajustes de la forma. El botón {{ui:inspector.surfaceTexture}} del grupo {{ui:editor.section.surface}}, arriba, hace lo mismo: abre y cierra la tarjeta del cuerpo seleccionado y queda iluminado mientras la tarjeta está abierta. A diferencia de las demás tarjetas, layerling no la recuerda: al elegir otro cuerpo, o ninguno, se vuelve a cerrar.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Dos cilindros con textura de superficie: panal y moleteado.](shot:surface-texture)
 
 Las copias apiladas en capas en Z, como una retícula o una pila de anillos, no son una textura de superficie: las hace el {{ui:editor.tool.array}} con {{ui:array.layers}}.
@@ -292,6 +294,8 @@ Para una impresión en dos colores, activa {{ui:inspector.surfacePatternPart}}, 
 ## Pintar en varios colores
 
 Para imprimir en varios colores, {{ui:paint.title}} colorea partes de un cuerpo directamente en el diseño: una cara, una pared redonda, el interior de un orificio, una mancha redonda o una zona que rodeas. Funciona como las herramientas de pintura de los laminadores, pero la pintura se guarda con el diseño. Selecciona un cuerpo y haz clic en {{ui:paint.title}} en el grupo {{ui:editor.section.surface}}, junto a {{ui:inspector.surfaceTexture}}. El panel ofrece los colores de tu diseño, y {{ui:paint.customColor}} mezcla uno propio. Debajo, en {{ui:paint.basicColors}}, están los colores de la tarjeta de color de las formas. Luego pinta en la vista con una de seis herramientas:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: un clic rellena la cara hasta sus aristas vivas, como el bote de pintura de un programa de dibujo: la parte de arriba de un prisma, la pared de un cilindro, el fondo de un hueco o el interior de un orificio, cada uno con un clic. {{ui:paint.angle}} dice lo viva que tiene que ser una arista para detener el relleno; con 90° pasa por encima de las aristas de un prisma.
 - {{ui:paint.mode.circle}}: un clic pone sobre la superficie una mancha redonda del {{ui:paint.diameter}} elegido, centrada donde haces clic, también sobre una superficie curva. Se detiene en las aristas vivas del cuerpo y nunca atraviesa al dorso de una pared.
@@ -540,6 +544,7 @@ El {{ui:shape.egg}} de {{ui:library.section.basic}} es al principio un huevo mac
 - Las dos mitades se separan en el punto más ancho. {{ui:eggParts.screw}}: una rosca las mantiene unidas ({{ui:prop.pitch}} fija lo gruesa que es). {{ui:eggParts.slip}}: las sujeta el rozamiento. {{ui:eggParts.click}}: un reborde encaja a presión en una ranura. Un huevo así mide al menos 20 mm de ancho y 30 mm de alto; uno más pequeño se agranda hasta ese tamaño.
 - {{ui:prop.eggNeck}} es cuánto entra la mitad inferior en la superior; un cuello más largo sujeta mejor. {{ui:prop.bearingClearance}} es el espacio entre las dos a cada lado: más si las mitades van muy justas, menos si quedan flojas. En un huevo nuevo empieza con la holgura de tu impresora cuando la hayas medido con la prueba de ajuste (en el capítulo sobre la impresión); si no, con 0,2 mm. Las mitades que se deslizan una en otra empiezan con la mitad, porque solo las sujeta el roce. En las que encajan a presión, la fuerza del cierre la marca {{ui:prop.eggBead}}, no la holgura: menos si no llegan a encajar, más si se separan con demasiada facilidad.
 - {{ui:eggParts.crack}}: una ranura rodea el huevo en zigzag; {{ui:prop.eggCrackWidth}} y {{ui:prop.eggCrackDepth}} la definen. {{ui:eggParts.broken}}: dos cáscaras huecas cuyos bordes dentados encajan entre sí, sin una unión que las sujete. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} y {{ui:prop.eggCrackAt}} dan forma a la grieta en ambos casos.
+- El huevo se dibuja con tantos lados como pide su tamaño. Desactiva {{ui:prop.sidesFollowSize}} y ajusta tú mismo {{ui:prop.sides}}, de 32 a 512 en pasos de cuatro; el valor se aplica alrededor y de abajo arriba. Las mitades que encajan una en otra nunca quedan más toscas de lo que pide su tamaño, para que se conserve el espacio entre ellas. El cuerpo exacto siempre es redondo.
 
 Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:inspector.separateParts}} hace de ellas dos objetos. Ya son huecas, y {{ui:prop.bentTubeWall}} fija lo gruesas que son. En todas sus formas el huevo es un cuerpo exacto, y la exportación STEP lo escribe así. Un huevo de una pieza lo vacías con {{ui:editor.tool.hollow}}; si tiene una grieta y las paredes crecen {{ui:shell.direction.inward}}, se convierte entonces en una malla de triángulos.
 

@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">3D プリントのためのかんたん 3D CAD</h3>
         <p align="right">
-          シェイプを置き、穴を開け、エッジを丸めて、印刷するだけ。ブラウザーで動き、アカウントも CAD の知識も要りません。
+          目で見て作る CAD：予備知識なしで立体をそのまま組み立て、それでいて結果は正確です。ブラウザーで動き、アカウントは要りません。
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-スキル"><img alt="AI で操作可能" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <strong>日本語</strong> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <strong>日本語</strong> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="ブラウザーで動く layerling">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="layerling で作った 6 つのもの：Gridfinity のビン、ふた付きの Raspberry Pi ケース、ねじとばねと歯車、人形の乗ったブロック、れんがの家、花びん 2 つ">
 </p>
 
-<p align="center"><em>ブラウザーで動く layerling</em></p>
+<p align="center"><em>すべて layerling で作りました</em></p>
 
-<p align="center"><a href="https://layerling.com/guide-ja/index.html"><strong>ユーザーガイド</strong></a>（画像付きで一歩ずつ解説しています）</p>
+<p align="center"><a href="https://layerling.com/guide/ja/index.html"><strong>ユーザーガイド</strong></a>（画像付きで一歩ずつ解説しています）</p>
 
 ## 誰のためのものか
 
-3D プリンターを持っていて、何かにぴったり合う部品がほしい。CAD を本業にしたいわけではない。そんな人のためのものです。layerling は Tinkercad と同じように動きます：プレートにシェイプを置き、穴にして、グループ化し、エクスポートします。そして Tinkercad が止まるところから先も続きます：フィレット、ねじ、スケッチ、中空化、分割、そして STEP ファイルまで続く正確な CAD ジオメトリ。
+3D プリンターを持っていて、何かにぴったり合う部品がほしい。CAD を本業にしたいわけではない。そんな人のためのものです。CAD ソフトを使ったことがなくても、layerling はすぐに覚えられます。平面の図面や拘束の一覧から始めるのではありません。プレートに立体を置き、組み合わせ、穴を開け、部品が目の前で形になっていくのを見られます。
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="ブロックから箱まで 4 ステップ：ブロック、丸い角、仕切り付きの中空化、文字入りのふた">
+</p>
+
+ゼロから始めることはめったにありません。ねじ、ふた、ケースの部品、Gridfinity のビン、ブロックなど、多くのものが用意されていて、自分の寸法に合わせるだけです。それ以外のものには、スケッチ、フィレット、中空化があります。ジオメトリは正確なままで、STEP としてエクスポートできます。完全な CAD パッケージではありません：パラメトリックなタイムラインもアセンブリもありません。だから、かんたんなままです。
 
 無料で、アカウントもインストールも要りません。**https://layerling.com/** を開いて作るだけです。デザインは自分のブラウザーの中にとどまります。自分でコピーを動かしている場合は、自分のサーバーに置けます。
 
+**自分で動かす**こともできます：アプリとしてインストールする（そうするとインターネットなしで起動します）か、Windows、NAS、ホームサーバーで自分のコピーをホストします。[はじめに](#はじめに)を参照してください。
+
 ## できること
 
-- **いつもの感覚で組み立てる** – シェイプをプレートにドラッグし、穴に変え、グループ化し、整列し、ほかのパーツにスナップし、Alt を押しながらドラッグしてコピーします。必要なら正確なサイズと位置を入力でき、作業平面はどの面にも置け、シェイプはななめの面にも置けます。長いオブジェクト一覧はフォルダーで整理できます。
+- **すぐに使える** – 100を超えるシェイプとツール。どれも自分の寸法で使えます：
+  - **収納**：Gridfinityのビンとベースプレート、長穴の有孔ボード用のフック・ボックス・カップ、openGrid、フレンチクリート、写真から作る工具インサート。
+  - **ケースと電子工作**：Raspberry Piなどのボード、USB・HDMI・ネットワーク端子の開口、ファン、ねじボス、スナップフィット、ふた、穴パターン。
+  - **機構**：ねじ山、ねじとナット、歯車、プーリー、ばね、ヒンジ、ケーブルチェーン、形材と溝付きフレーム。
+  - **遊びと工作**：手持ちのものに合うブロックと人形、ビー玉レール、フレキシ人形、クッキー型、成形用の型。
+  - **模型**：ドア、窓、屋根、階段、れんがの壁。
+  - **飾りとサイン**：花びん、ランプシェード、額縁、表面テクスチャ、ネームタグ、QRコード、点字。
+- **かんたんなシェイプから始める** – シェイプをプレートにドラッグし、穴に変え、グループ化し、整列し、ほかのパーツにスナップし、Alt を押しながらドラッグしてコピーします。必要なら正確なサイズと位置を入力でき、作業平面はどの面にも置け、シェイプはななめの面にも置けます。長いオブジェクト一覧はフォルダーで整理できます。
 - **エッジを仕上げる** – どのエッジも面取りやフィレットにでき、凹型フィレットでえぐったり、エッジに沿ってモールディングを付けたり、あとから変更や取り消しもできます。ジオメトリは正確なままです。
 - **描いて形にする** – 正確な長さと角度のスケッチを、押し出し、回転、スイープ、ロフトでボディにします。写真を線にトレースすることもできます。ボディを均一な壁に中空化し、平面で分割したり伸ばしたりでき、オフセット、打ち抜き、凸包、ブレンド、アダプター、ブーリアン交差もあります。
 - **ぴったり合うパーツ** – ねじ山（メートル、UNC/UNF、G、NPT）、ねじ、ナット、ねじ穴、ヒートセットインサートや磁石用の穴、はめ込み式、ラッチ式、パッキン付きのふた、そのままプリントできるヒンジとケーブルチェーン、歯車（ウォームとつづみ形ウォームホイールを含む）、GT2・V 溝・ローププーリー（任意でスラストリングや玉軸受座付き）、そして印刷前のすき間チェック。
-- **すぐ使える部品とツール** – 100 を超えるシェイプとツール：Gridfinity のビンとベースプレート、Raspberry Pi ボードとコネクターの切り欠き、ファン、ばね、ビー玉レール、H 形材と溝付きフレーム、花びん、穴パターンと表面テクスチャ、型、クッキー型、フレキシ人形、ネームタグ。
 - **きれいに印刷する** – 230 を超えるプリンターのビルドプレート、1 つのデザインに複数のプレート、マーク表示されるオーバーハング、薄い壁や浮いたパーツを見つけるプリントチェック、サポートリブ、多色プリント向けのペイント。
 - **読みこみと書き出し** – STL、OBJ、3MF、STEP、SVG、DXF を読みこみ、ダウンロードしたメッシュを正確なボディに変えます。STL、3MF、OBJ は色付きで、さらに STEP、SVG、DXF、そして原寸（1:1）の図面を PDF でエクスポートできます。モデルが1回転する様子を動画やアニメーション GIF として保存し、人に見せることもできます。
 - **あなたのやり方で** – 28 の言語、ミリメートルまたはインチ、スライサーと同じマウスボタン、3D マウス、タブレットとペン、コマンド検索（Ctrl+K）、自分のキーとリボン、授業向けのかんたんモード。
 
-**[layerling でできることのすべて](https://layerling.com/guide-ja/features.html)** – すべてのオプションを載せた完全な一覧が、ユーザーガイドにあります。
+**[layerling でできることのすべて](https://layerling.com/guide/ja/features.html)** – すべてのオプションを載せた完全な一覧が、ユーザーガイドにあります。
 
 > **AI がいっしょに作ってくれます。** layerling には MCP サーバーが付属しています。Claude、Codex、Antigravity などの AI クライアントは、開いている
 > エディターを見て、あなたが見ている前でその中で作ります：シェイプを追加し、寸法を変え、エッジを丸め、シーンを読み取ります。
@@ -59,8 +73,6 @@
 ### Tinkercad から来た方へ
 
 すべて見覚えがあるはずです：プレート、ソリッドと穴、グループ化とグループ解除、バンドル（Ctrl+B）、Alt を押しながらドラッグしてコピー、Cruise のように面にシェイプを置くこと。設定をワンクリックすれば、作業エリアの見た目も Tinkercad と同じになります。layerling が加えるものは、上に挙げたとおりです。
-
-完全な CAD パッケージではありません：パラメトリックなタイムラインもアセンブリもありません。そして、**自分で動かす**こともできます：アプリとしてインストールする（そうするとインターネットなしで起動します）か、Windows、NAS、ホームサーバーで自分のコピーをホストします。[はじめに](#はじめに)を参照してください。
 
 ### 動画
 
@@ -317,7 +329,7 @@ Node のサーバーが読むのと同じ設定 `LAYERLING_SHARED_PROJECTS_DIR` 
 
 ### 学校と教室
 
-授業やワークショップ、メイカースペースでは、ここまでのオプションを組み合わせることで、セルフホスト型の授業環境をまるごと構築できます（ユーザーガイドの[学校や授業で layerling を使う](https://layerling.com/guide-ja/offline-and-install.html#using-layerling-in-schools-and-classes)も参照してください）：
+授業やワークショップ、メイカースペースでは、ここまでのオプションを組み合わせることで、セルフホスト型の授業環境をまるごと構築できます（ユーザーガイドの[学校や授業で layerling を使う](https://layerling.com/guide/ja/offline-and-install.html#using-layerling-in-schools-and-classes)も参照してください）：
 
 - **絞られた画面と Tinkercad 風の表示：** `LAYERLING_SIMPLE_MODE=always` を設定する（または `?mode=simple` を開く）と、ボタンが大きく外部リンクのないシンプルなツールバーになります。あるいは `LAYERLING_EDITOR_PROFILE`（[エディタープロファイル](#エディタープロファイル)）を使って、クラスごとにリボンのツールや初期値を細かく選べます。設定では、**「クラシックな外観」** が Tinkercad と同じグリッド・エッジの線・上からの照明を再現し、**「移動の前に選択する」** が誤ってドラッグしてしまうのを防ぎます。
 - **ブラウザー内のローカルデータではなく一元保存：** `LAYERLING_SHARED_PROJECTS_DIR` をマウントして `LAYERLING_NEW_DESIGNS_ON_SERVER=always`（[`docs/docker`](docs/docker/README.md)）を設定すると、すべてのデザインがパソコン教室の各ブラウザーではなく、学校やクラウドのサーバー上に `.lyl` ファイルとして保存されます。

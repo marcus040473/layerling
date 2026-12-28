@@ -228,6 +228,8 @@ Az eredmény háló, mint egy importált modell. Az alakzat saját beállítása
 
 Hornyok, recézés, méhsejt vagy dudorok egy testen, a jobb fogásért vagy a látvány kedvéért: nyisd meg az alakzat beállításaiban a {{ui:inspector.surfaceTexture}} részt. A fenti {{ui:editor.section.surface}} csoport {{ui:inspector.surfaceTexture}} gombja ugyanezt teszi: megnyitja és bezárja a kijelölt test kártyáját, és világít, amíg a kártya nyitva van. A többi kártyával ellentétben ezt a layerling nem jegyzi meg: ha másik testet választ, vagy egyet sem, újra bezárul.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![Két henger felületi textúrával: méhsejt és recézés.](shot:surface-texture)
 
 A Z mentén rétegekbe rakott másolatok, például egy rács vagy gyűrűk halma, nem felületi textúra: a(z) {{ui:editor.tool.array}} készíti őket a(z) {{ui:array.layers}} beállítással.
@@ -292,6 +294,8 @@ Kétszínű nyomtatáshoz kapcsold be a {{ui:inspector.surfacePatternPart}} lehe
 ## Festés több színben
 
 Többszínű nyomtatáshoz a {{ui:paint.title}} közvetlenül a tervben színezi ki egy test részeit: egy lapot, egy kerek falat, egy furat belsejét, egy kerek foltot vagy egy körberajzolt területet. Úgy működik, mint a szeletelők festőeszközei, de a festés a tervvel együtt mentődik. Jelölj ki egy testet, és kattints a {{ui:editor.section.surface}} csoportban a {{ui:paint.title}} gombra, a {{ui:inspector.surfaceTexture}} mellett. A panel felkínálja a terved színeit, a {{ui:paint.customColor}} pedig saját színt kever. Alattuk az {{ui:paint.basicColors}} alatt az alakzatok színkártyájának színei állnak. Utána fess a nézetben a hat eszköz egyikével:
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: egy kattintás a lapot az éles széleiig kitölti, mint a rajzprogramok festékesvödre: egy hasáb tetejét, egy henger falát, egy zseb alját vagy egy furat belsejét, mindegyiket egy kattintással. A {{ui:paint.angle}} megadja, milyen élesnek kell lennie egy élnek, hogy megállítsa a kitöltést; 90°-nál átfut a hasáb élein.
 - {{ui:paint.mode.circle}}: egy kattintás a beállított méretű ({{ui:paint.diameter}}) kerek foltot tesz a felületre, ott középre, ahová kattintasz, íves felületen is. Megáll a test éles élein, és soha nem jön át egy fal hátoldalára.
@@ -540,6 +544,7 @@ A {{ui:shape.egg}} az {{ui:library.section.basic}} között eleinte tömör toj�
 - A két fél a legszélesebb ponton válik szét. {{ui:eggParts.screw}}: menet tartja össze őket (a {{ui:prop.pitch}} adja meg, milyen durva). {{ui:eggParts.slip}}: a súrlódás tartja őket. {{ui:eggParts.click}}: egy perem pattan be egy horonyba. Az ilyen tojás legalább 20 mm széles és 30 mm magas; a kisebb erre a méretre nő.
 - A {{ui:prop.eggNeck}} azt adja meg, milyen mélyen ér az alsó fél a felsőbe; a hosszabb nyak jobban tart. A {{ui:prop.bearingClearance}} a kettő közötti hely minden oldalon: több, ha a felek túl szorosak, kevesebb, ha túl lazák. Új tojásnál a nyomtatód hézagából indul, ha már megmérted az illesztési próbával (a nyomtatásról szóló fejezetben), különben 0,2 mm-ről. Az egymásba tolható felek ennek a felével indulnak, mert csak a súrlódás tartja őket. A bepattintható feleknél a zárás erejét a {{ui:prop.eggBead}} adja meg, nem a hézag: kevesebb, ha nem pattannak össze, több, ha túl könnyen szétjönnek.
 - {{ui:eggParts.crack}}: egy horony fut cikcakkban a tojás körül; a {{ui:prop.eggCrackWidth}} és a {{ui:prop.eggCrackDepth}} adja meg. {{ui:eggParts.broken}}: két üreges héj, amelyek csipkés pereme egymásba illik, összetartó kötés nélkül. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} és {{ui:prop.eggCrackAt}}: ezek adják meg a repedés alakját mindkét esetben.
+- A tojást annyi oldallal rajzolja a program, amennyit a mérete megkíván. Kapcsold ki ezt: {{ui:prop.sidesFollowSize}}, és állítsd be magad ezt: {{ui:prop.sides}}, 32 és 512 között négyesével; az érték körben és alulról felfelé is érvényes. Az egymásba illő felek sosem lesznek durvábbak annál, mint amit a méretük megkíván, így megmarad köztük a hely. A pontos test mindig kerek.
 
 A felek és a héjak egymás mellett állnak, nyomtatásra készen; a {{ui:inspector.separateParts}} két objektumot csinál belőlük. Már üregesek, és a {{ui:prop.bentTubeWall}} adja meg, milyen vastagok. A tojás minden formájában pontos test, és a STEP-export is így írja ki. Az egy darabos tojást a {{ui:editor.tool.hollow}} eszközzel üregeled ki; ha repedés van rajta, és a falak {{ui:shell.direction.inward}} nőnek, közben háromszöghálóvá válik.
 

@@ -228,6 +228,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 미끄럼 방지나 미관을 위해 바디 표면에 홈, 널링, 벌집 무늬 또는 돌기를 입히려면 도형 설정에서 {{ui:inspector.surfaceTexture}} 카드를 여세요. 상단 {{ui:editor.section.surface}} 그룹의 {{ui:inspector.surfaceTexture}} 버튼도 같은 역할을 하며, 선택한 바디의 카드를 열고 닫는 동안 불이 들어옵니다. 다른 카드와 달리 이 카드는 열림 상태가 유지되지 않아 다른 도형을 선택하거나 선택을 해제하면 자동으로 닫힙니다.
 
+![{{ui:inspector.surfaceTexture}}](shot:tool-surface-texture)
+
 ![표면 텍스처가 적용된 원기둥 두 개: 벌집과 널링.](shot:surface-texture)
 
 Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 질감이 아닙니다. {{ui:editor.tool.array}}의 {{ui:array.layers}}로 만듭니다.
@@ -292,6 +294,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 ## 여러 색상으로 칠하기
 
 다색 3D 출력을 위해 {{ui:paint.title}} 기능으로 디자인 안에서 바디의 특정 부위(평면, 둥근 벽면, 구멍 안쪽, 원형 패치 또는 직접 그린 영역)에 직접 색상을 칠할 수 있습니다. 슬라이서의 페인트 도구와 비슷하게 작동하지만 칠한 색상 데이터가 디자인 파일에 그대로 저장됩니다. 바디 하나를 선택하고 {{ui:editor.section.surface}} 그룹에서 {{ui:inspector.surfaceTexture}} 옆의 {{ui:paint.title}} 버튼을 클릭하세요. 패널에 현재 디자인에서 사용 중인 색상들이 표시되며 {{ui:paint.customColor}} 버튼으로 새 색상을 조합할 수 있습니다. 그 아래 {{ui:paint.basicColors}}에는 도형 색상 카드의 기본 색상이 들어 있습니다. 이제 다음 여섯 가지 도구 중 하나로 3D 화면에서 직접 색칠해 보세요.
+
+![{{ui:paint.title}}](shot:tool-paint)
 
 - {{ui:paint.mode.fill}}: 페인트 프로그램의 채우기 도구처럼 클릭 한 번으로 날카로운 모서리까지 한 면 전체를 채웁니다. 상자의 윗면, 원기둥의 옆면, 포켓의 바닥면, 구멍 안쪽 등을 한 번에 칠할 수 있습니다. {{ui:paint.angle}} 값은 어느 정도 각도의 모서리에서 채우기를 멈출지 결정하며, 90°로 설정하면 상자의 모서리를 넘어 옆면까지 채워집니다.
 - {{ui:paint.mode.circle}}: 클릭한 지점을 중심으로 {{ui:paint.diameter}} 크기만큼의 둥근 원 모양을 표면에 칠합니다. 곡면 위에서도 작동하며 날카로운 모서리에서 멈추고 얇은 벽 반대편으로 비쳐 나오지 않습니다.
@@ -540,6 +544,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - 두 반쪽은 가장 넓은 곳에서 나뉩니다. {{ui:eggParts.screw}}: 나사산이 둘을 잡아 줍니다({{ui:prop.pitch}}로 나사산이 얼마나 굵은지 정합니다). {{ui:eggParts.slip}}: 마찰이 둘을 잡아 줍니다. {{ui:eggParts.click}}: 돌기가 홈에 딸깍 걸립니다. 이런 달걀은 너비가 20 mm 이상, 높이가 30 mm 이상이며, 더 작은 달걀은 이 크기로 커집니다.
 - {{ui:prop.eggNeck}}는 아래 반쪽이 위 반쪽에 들어가는 깊이이며, 목이 길수록 더 잘 잡아 줍니다. {{ui:prop.bearingClearance}}은 둘 사이의 한쪽 간격입니다. 너무 빡빡하면 늘리고 너무 헐거우면 줄이세요. 새 달걀에서는 (출력 장에서 설명하는) 끼워맞춤 테스트로 프린터의 유격을 측정한 적이 있으면 그 값에서 시작하고, 그렇지 않으면 0.2 mm로 시작합니다. 밀어 끼우는 두 반쪽은 마찰로만 고정되므로 그 절반 값에서 시작합니다. 딸깍식에서 얼마나 단단히 닫히는지는 간격이 아니라 {{ui:prop.eggBead}} 값이 정합니다. 끼워지지 않으면 줄이고 너무 쉽게 빠지면 늘리세요.
 - {{ui:eggParts.crack}}: 홈이 달걀 둘레를 지그재그로 돕니다. {{ui:prop.eggCrackWidth}}와 {{ui:prop.eggCrackDepth}}로 정합니다. {{ui:eggParts.broken}}: 들쭉날쭉한 가장자리가 서로 맞물리는 속 빈 껍데기 두 개이며, 둘을 잡아 주는 이음은 없습니다. 두 경우 모두 {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}}, {{ui:prop.eggCrackAt}}로 금의 모양을 정합니다.
+- 달걀은 크기에 맞는 변의 수로 그려집니다. {{ui:prop.sidesFollowSize}} 설정을 끄면 {{ui:prop.sides}} 값을 32에서 512까지 4 단위로 직접 정할 수 있으며, 이 값은 둘레와 아래에서 위로 가는 방향에 모두 적용됩니다. 서로 끼워지는 반쪽은 사이의 틈이 유지되도록 크기에 필요한 것보다 거칠어지지 않습니다. 정밀 바디는 항상 둥급니다.
 
 반쪽과 껍데기는 바로 출력할 수 있게 나란히 놓이며, {{ui:inspector.separateParts}}로 두 개의 개체가 됩니다. 이미 속이 비어 있고, 두께는 {{ui:prop.bentTubeWall}}로 정합니다. 어떤 형태든 달걀은 정밀 바디이며, STEP 내보내기에서도 그대로 저장됩니다. 한 조각 달걀은 {{ui:editor.tool.hollow}}로 속을 비웁니다. 금이 있는 달걀은 벽이 {{ui:shell.direction.inward}} 두꺼워지면 삼각형 메시가 됩니다.
 

@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Enkel 3D-CAD för 3D-utskrift</h3>
         <p align="right">
-          Lägg ut en form, skär ett hål, runda en kant, skriv ut. Direkt i webbläsaren, utan konto och utan CAD-förkunskaper.
+          CAD du kan se: du bygger direkt med kroppar, utan förkunskaper, och resultatet är ändå exakt. I webbläsaren, utan konto.
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-skill"><img alt="Kan styras av AI" src="https://img.shields.io/badge/AI--styrd-MCP--server-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <strong>Svenska</strong> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <strong>Svenska</strong> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling i webbläsaren">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Sex saker gjorda i layerling: Gridfinity-lådor, en Raspberry Pi-kapsling med lock, ett kugghjul med en skruv och en fjäder, byggklossar med en figur, ett tegelhus och två vaser">
 </p>
 
-<p align="center"><em>layerling i webbläsaren</em></p>
+<p align="center"><em>Allt detta är gjort i layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/handbok/index.html"><strong>Användarhandbok</strong></a>, steg för steg och med bilder</p>
+<p align="center"><a href="https://layerling.com/guide/sv/index.html"><strong>Användarhandbok</strong></a>, steg för steg och med bilder</p>
 
 ## Vem det är till för
 
-Du har en 3D-skrivare och vill ha en del som passar, inte en karriär inom CAD. layerling fungerar som Tinkercad – former på en platta, hål, gruppera, exportera – och fortsätter där Tinkercad slutar: avrundningar, gängor, skisser, urgröpning, delning och exakt CAD-geometri hela vägen in i en STEP-fil.
+Du har en 3D-skrivare och vill ha en del som passar, inte en karriär inom CAD. layerling är lätt att lära sig, även om du aldrig har använt ett CAD-program. Du börjar inte med en platt ritning och en lista med villkor: du ställer kroppar på en platta, sätter ihop dem, skär hål och ser din del växa fram framför dig.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="Från block till låda i fyra steg: ett block, rundade hörn, urgröpt med fack, ett lock med text">
+</p>
+
+Du börjar sällan från noll: gängor, lock, kapslingsdelar, Gridfinity-lådor, byggklossar och mycket mer finns redan, du ställer bara in dina mått. För allt annat finns skisser, avrundningar och urgröpning. Geometrin förblir exakt, och du kan exportera den som STEP. Det är inte ett komplett CAD-paket: det finns ingen parametrisk tidslinje och inga sammanställningar (assemblies). Så förblir det enkelt.
 
 Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och börja bygga. Dina designer stannar i din egen webbläsare – eller, om du kör en egen kopia, på din egen server.
 
+Du kan också **köra det själv**: installera det som en app (då startar det utan internet), eller kör din egen kopia på Windows, en NAS eller en hemmaserver – se [Komma igång](#komma-igång).
+
 ## Vad du kan göra
 
-- **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
+- **Klart att använda** – över hundra former och verktyg, alla i dina mått:
+  - **Förvaring:** Gridfinity-lådor och bottenplattor, krokar, lådor och muggar för hålskivor med avlånga hål, openGrid, French cleat, verktygsinsatser från ett foto.
+  - **Kapslingar och elektronik:** Raspberry Pi och andra kort, öppningar för USB-, HDMI- och nätverksuttag, fläktar, skruvtorn, snäpplås, lock, hålmönster.
+  - **Mekanik:** gängor, skruvar och muttrar, kugghjul, remskivor, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.
+  - **Lek och pyssel:** byggklossar som passar dem du redan har, med figurer, kulbanor, flexifigurer, pepparkaksformar och gjutformar.
+  - **Modellbygge:** dörrar, fönster, tak, trappor och tegelmurar.
+  - **Dekoration och skyltar:** vaser, lampskärmar, tavelramar, ytstrukturer, namnskyltar, QR-koder, punktskrift.
+- **Börja med enkla former** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt, lägg en profillist längs den och ändra eller ta bort den senare. Geometrin förblir exakt.
 - **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, smält ihop, adapter, snitt.
 - **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut.
-- **Färdiga hjälpmedel** – över hundra former och verktyg: Gridfinity-lådor och bottenplattor, Raspberry Pi-kort och urtag för kontakter, fläktar, fjädrar, kulbanor, balkar och spårprofiler, vaser, hålmönster och ytstrukturer, gjutformar, pepparkaksformar, flexifigurer, namnskyltar.
 - **Skriv ut med bra resultat** – fler än 230 skrivarplattor, flera plattor per design, markerade överhäng, en utskriftskontroll som hittar tunna väggar och svävande delar, stödribbor och färgmålning för flerfärgsutskrifter.
 - **Filer in, filer ut** – importera STL, OBJ, 3MF, STEP, SVG och DXF, och gör ett nedladdat nät till en exakt kropp. Exportera STL, 3MF och OBJ med färger, STEP, SVG, DXF och en ritning i skala 1:1 som PDF. Spara ett varv av din modell som video eller animerad GIF att visa upp.
 - **Ditt sätt att arbeta** – 28 språk, millimeter eller tum, musknappar som i din slicer, 3D-mus, surfplatta och penna, kommandosökning (Ctrl+K), egna tangenter och eget verktygsfält samt ett enkelt läge för lektioner.
 
-**[Allt layerling kan göra](https://layerling.com/handbok/features.html)** – den fullständiga listan, med alla alternativ, i användarhandboken.
+**[Allt layerling kan göra](https://layerling.com/guide/sv/features.html)** – den fullständiga listan, med alla alternativ, i användarhandboken.
 
 > **En AI kan bygga tillsammans med dig.** layerling skickar med en MCP-server: Claude, Codex, Antigravity och andra AI-klienter ser din öppna
 > redigerare och bygger i den medan du tittar på – lägger till former, ändrar mått, rundar kanter, läser av scenen. Det körs på en kopia
@@ -59,8 +73,6 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 ### Kommer du från Tinkercad?
 
 Du känner igen allt: plattan, solider och hål, gruppera och dela upp grupp, bunta ihop (Ctrl+B), Alt-dra för en kopia, att sätta ner former på ytor som med Cruise – och ett klick i inställningarna får även arbetsytan att se ut som Tinkercad. Det layerling lägger till står uppräknat ovan.
-
-Det är inte ett komplett CAD-paket: det finns ingen parametrisk tidslinje och inga sammanställningar (assemblies). Och du kan **köra det själv**: installera det som en app (då startar det utan internet), eller kör din egen kopia på Windows, en NAS eller en hemmaserver – se [Komma igång](#komma-igång).
 
 ### Videor
 
@@ -275,7 +287,7 @@ En sak att komma ihåg vid driftsättning: om du speglar exporten med en flagga 
 
 ### Skolor och klassrum
 
-För klasser, workshops och makerspaces kombineras alternativen ovan till en komplett självhostad klassrumsmiljö (se även [Använda layerling i skolor och klassrum](https://layerling.com/handbok/offline-and-install.html#using-layerling-in-schools-and-classes) i handboken):
+För klasser, workshops och makerspaces kombineras alternativen ovan till en komplett självhostad klassrumsmiljö (se även [Använda layerling i skolor och klassrum](https://layerling.com/guide/sv/offline-and-install.html#using-layerling-in-schools-and-classes) i handboken):
 
 - **Fokuserat gränssnitt och vy i Tinkercad-stil:** Sätt `LAYERLING_SIMPLE_MODE=always` (eller öppna `?mode=simple`) för ett avskalat verktygsfält med större knappar och inga externa länkar, eller använd `LAYERLING_EDITOR_PROFILE` ([Redigerarprofiler](#redigerarprofiler)) för att välja exakt vilka verktyg i verktygsfältet och vilka standardvärden som ska gälla per klass. I inställningarna matchar **Klassiskt utseende** Tinkercads rutnät, kantlinjer och ljus ovanifrån, och **Markera före flytt** förhindrar att delar dras iväg av misstag.
 - **Central lagring i stället för lokala webbläsardata:** Montera `LAYERLING_SHARED_PROJECTS_DIR` och sätt `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) så att varje design sparas som en `.lyl`-fil på skolans eller molnets server i stället för i enskilda webbläsare i datasalen.

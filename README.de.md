@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Einfaches 3D-CAD für den 3D-Druck</h3>
         <p align="right">
-          Form hinstellen, Aussparung hineinschneiden, Kante brechen, drucken. Im Browser, ohne Konto und ohne CAD-Vorkenntnisse.
+          CAD, das man sieht: Du baust direkt mit Körpern, ohne Vorkenntnisse, und das Ergebnis ist trotzdem exakt. Im Browser, ohne Konto.
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-skill"><img alt="Von einer KI steuerbar" src="https://img.shields.io/badge/KI--steuerbar-MCP--Server-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <strong>Deutsch</strong> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <strong>Deutsch</strong> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-de.png" width="770" alt="layerling im Browser">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Sechs Dinge aus layerling: Gridfinity-Boxen, ein Raspberry-Pi-Gehäuse mit Deckel, ein Zahnrad mit Schraube und Feder, Bausteine mit Figur, ein Backsteinhaus und zwei Vasen">
 </p>
 
-<p align="center"><em>layerling im Browser</em></p>
+<p align="center"><em>Alles hier ist in layerling entstanden</em></p>
 
-<p align="center"><a href="https://layerling.com/anleitung/index.html"><strong>Anleitung</strong></a>, Schritt für Schritt und mit Bildern</p>
+<p align="center"><a href="https://layerling.com/guide/de/index.html"><strong>Anleitung</strong></a>, Schritt für Schritt und mit Bildern</p>
 
 ## Für wen das gedacht ist
 
-Du hast einen 3D-Drucker und willst ein Teil, das passt, keine CAD-Ausbildung. layerling funktioniert wie Tinkercad – Formen auf die Platte, Löcher, gruppieren, exportieren – und geht weiter, wo Tinkercad aufhört: Verrundungen, Gewinde, Skizzen, Aushöhlen, Teilen, und exakte CAD-Geometrie bis in die STEP-Datei.
+Du hast einen 3D-Drucker und willst ein Teil, das passt, keine CAD-Ausbildung. layerling ist leicht zu lernen, auch wenn du noch nie mit einem CAD-Programm gearbeitet hast. Du fängst nicht mit einer flachen Zeichnung und einer Liste von Abhängigkeiten an: Du stellst Körper auf eine Platte, verbindest sie, schneidest Löcher hinein und siehst dein Teil vor dir entstehen.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="In vier Schritten vom Quader zur Box: ein Quader, runde Ecken, ausgehöhlt mit Fächern, ein Deckel mit Schriftzug">
+</p>
+
+Bei null fängst du selten an: Gewinde, Deckel, Gehäuseteile, Gridfinity-Boxen, Bausteine und vieles mehr sind schon da, du stellst nur deine Maße ein. Für alles andere gibt es Skizzen, Verrundungen und das Aushöhlen. Die Geometrie bleibt exakt, und du kannst sie als STEP exportieren. Es ist kein vollständiges CAD-Paket: Es gibt keine parametrische Zeitleiste und keine Baugruppen. So bleibt es einfach.
 
 Kostenlos, ohne Konto, ohne Installation: **https://layerling.com/** öffnen und loslegen. Deine Entwürfe bleiben in deinem eigenen Browser – oder, wenn du eine eigene Kopie betreibst, auf deinem eigenen Server.
 
+Du kannst es auch **selbst betreiben**: als App installieren (dann startet es ohne Internet) oder eine eigene Kopie auf Windows, einem NAS oder einem Heimserver hosten – siehe [Loslegen](#loslegen).
+
 ## Was du damit machen kannst
 
-- **Bauen, wie du es kennst** – Formen auf die Platte ziehen, zu Löchern machen, gruppieren, ausrichten, an anderen Teilen einrasten, mit Alt-Ziehen kopieren. Genaue Maße und Positionen eintippen, wenn du sie brauchst, die Arbeitsebene auf jede Fläche legen, Formen auf schräge Flächen setzen. Ordner halten eine lange Objektliste übersichtlich.
+- **Schon alles drin** – über hundert Formen und Werkzeuge, alle in deinen Maßen:
+  - **Ordnung:** Gridfinity-Boxen und -Grundplatten, Haken, Boxen und Becher für Lochwände mit Langlöchern, openGrid, French Cleat, Werkzeugeinsätze nach einem Foto.
+  - **Gehäuse und Elektronik:** Raspberry-Pi- und andere Platinen, Öffnungen für USB-, HDMI- und Netzwerkbuchsen, Lüfter, Schraubdome, Schnapphaken, Deckel, Lochmuster.
+  - **Mechanik:** Gewinde, Schrauben und Muttern, Zahnräder, Riemenscheiben, Federn, Scharniere, Energieketten, Träger und Nutprofile.
+  - **Spielen und Basteln:** Bausteine, passend zu denen, die du schon hast, mit Figuren, dazu Murmelbahnen, Flexi-Figuren, Ausstechformen und Gussformen.
+  - **Modellbau:** Türen, Fenster, Dächer, Treppen und Ziegelmauern.
+  - **Deko und Schilder:** Vasen, Lampenschirme, Bilderrahmen, Oberflächentexturen, Namensschilder, QR-Codes, Blindenschrift.
+- **Mit einfachen Formen anfangen** – Formen auf die Platte ziehen, zu Löchern machen, gruppieren, ausrichten, an anderen Teilen einrasten, mit Alt-Ziehen kopieren. Genaue Maße und Positionen eintippen, wenn du sie brauchst, die Arbeitsebene auf jede Fläche legen, Formen auf schräge Flächen setzen. Ordner halten eine lange Objektliste übersichtlich.
 - **Kanten fertig machen** – jede Kante fasen oder verrunden, auch nach innen gewölbt, eine Zierleiste daran entlangführen und später ändern oder wieder entfernen. Die Geometrie bleibt exakt.
 - **Zeichnen und formen** – Skizzen mit genauen Längen und Winkeln, extrudiert, gedreht, entlang eines Pfads gezogen oder zu einem Übergang verbunden; ein Foto in Linien nachgezeichnet. Einen Körper auf gleichmäßige Wand aushöhlen, an einer Ebene teilen oder strecken, versetzen, stanzen, umhüllen, verschmelzen, mit einem Adapter verbinden, schneiden.
 - **Teile, die zusammenpassen** – Gewinde (metrisch, UNC/UNF, G und NPT), Schrauben, Muttern und Gewindebohrungen, Löcher für Einschmelzmuttern und Magnete, Deckel mit Schnappverschluss, Riegel oder Dichtung, druckfertige Scharniere und Energieketten, Zahnräder (einschließlich Schnecke und gekehltem Schneckenrad), GT2-, Keil- und Seilrollen (mit wahlweisem Anlaufring oder Kugellagersitz), und eine Spielprüfung vor dem Druck.
-- **Fertige Helfer** – über hundert Formen und Werkzeuge: Gridfinity-Boxen und -Grundplatten, Raspberry-Pi-Platinen und Ausschnitte für Buchsen, Lüfter, Federn, Murmelbahnen, Träger und Nutprofile, Vasen, Lochmuster und Oberflächentexturen, Gussformen, Ausstechformen, Flexi-Figuren, Namensschilder, Text entlang einer Kurve.
 - **Gut drucken** – über 230 Druckerplatten, mehrere Platten pro Entwurf, markierte Überhänge, eine Druckprüfung, die dünne Wände und schwebende Teile findet, Stützrippen, und Bemalen für den Mehrfarbdruck.
 - **Dateien rein, Dateien raus** – STL, OBJ, 3MF, STEP, SVG und DXF importieren und ein heruntergeladenes Netz zu einem exakten Körper machen. STL, 3MF und OBJ mit Farben, STEP, SVG, DXF und eine Zeichnung 1:1 als PDF exportieren. Eine Umdrehung deines Modells als Video oder bewegtes GIF speichern, zum Herumzeigen.
 - **Deine Arbeitsweise** – 28 Sprachen, Millimeter oder Zoll, Maustasten wie im Slicer oder CAD-Programm, 3D-Maus, Tablet und Stift, Befehlssuche (Strg+K), eigene Tasten und ein eigenes Menüband, und ein einfacher Modus für Schulklassen.
 
-**[Alles, was layerling kann](https://layerling.com/anleitung/alles-auf-einen-blick.html)** – die vollständige Liste, mit jeder Möglichkeit, in der Anleitung.
+**[Alles, was layerling kann](https://layerling.com/guide/de/features.html)** – die vollständige Liste, mit jeder Möglichkeit, in der Anleitung.
 
 > **Eine KI kann mitbauen.** layerling bringt einen MCP-Server mit: Claude, Codex, Antigravity und andere KI-Programme sehen deinen
 > offenen Editor und bauen darin, während du zuschaust – Formen anlegen, Maße ändern, Kanten verrunden, die Szene zurücklesen. Das
@@ -60,8 +74,6 @@ Kostenlos, ohne Konto, ohne Installation: **https://layerling.com/** öffnen und
 ### Von Tinkercad umgestiegen?
 
 Du findest alles wieder: die Platte, Körper und Löcher, gruppieren und auflösen, bündeln (Strg+B), Alt-Ziehen für eine Kopie, Formen auf Flächen absetzen wie mit Cruise – und ein Klick in den Einstellungen lässt die Arbeitsfläche auch so aussehen. Was layerling dazu bringt, steht oben.
-
-Es ist kein vollständiges CAD-Paket: Es gibt keine parametrische Zeitleiste und keine Baugruppen. Und du kannst es **selbst betreiben**: als App installieren (dann startet es ohne Internet) oder eine eigene Kopie auf Windows, einem NAS oder einem Heimserver hosten – siehe [Loslegen](#loslegen).
 
 ### Videos
 
@@ -343,7 +355,7 @@ Beim Ausliefern daran denken: Wer den Export mit einer Option spiegelt, die Übe
 
 ### Schule und Unterricht
 
-Für Schulklassen, Kurse und Makerspaces greifen die Optionen oben zu einem vollständigen Unterrichts-Setup ineinander (siehe auch [layerling in Schule und Unterricht](https://layerling.com/anleitung/offline-und-installieren.html#layerling-in-schule-und-unterricht) in der Anleitung):
+Für Schulklassen, Kurse und Makerspaces greifen die Optionen oben zu einem vollständigen Unterrichts-Setup ineinander (siehe auch [layerling in Schule und Unterricht](https://layerling.com/guide/de/offline-and-install.html#layerling-in-schule-und-unterricht) in der Anleitung):
 
 - **Aufgeräumte Oberfläche und Tinkercad-Ansicht:** Mit `LAYERLING_SIMPLE_MODE=always` (oder `?mode=simple` in der Adresse) zeigt das Menüband nur die Grundwerkzeuge mit größeren Knöpfen und ohne externe Links; über `LAYERLING_EDITOR_PROFILE` ([Editor-Profile](#editor-profile)) lassen sich Werkzeuge und Vorgaben pro Klasse gezielt festlegen. In den Einstellungen richtet **Klassische Optik** Raster, Kantenlinien und Beleuchtung wie in Tinkercad ein, und **Erst auswählen, dann verschieben** verhindert versehentliches Ziehen.
 - **Zentrale Ablage statt Browser-Speicher:** Mit `LAYERLING_SHARED_PROJECTS_DIR` und `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) landet jeder Entwurf als `.lyl`-Datei auf dem Schul- oder Cloud-Server statt im lokalen Browser einzelner Schulrechner.

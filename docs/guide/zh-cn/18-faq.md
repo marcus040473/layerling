@@ -76,9 +76,9 @@ layerling 只能看到“文件”App 显示的内容，因为 iPad 上的文件
 
 ### STL 和 3MF 能直接存进我的项目文件夹吗？又怎样改回下载？
 
-在 Chrome 和 Edge 中，一个设计第一次导出时会询问保存位置，之后的导出会直接写入同一个文件，不再询问。Firefox 和 Safari 总是下载。如果你希望每次都下载，请在设置中打开 {{ui:workspace.stlAsDownload}}。
+在 Chrome 和 Edge 中，一个设计第一次导出时会询问保存位置，之后的导出会直接写入同一个文件，不再询问。设计本身（LYL）也是如此，按 [[Ctrl]]+[[S]] 会再次保存到它的文件。Firefox 和 Safari 总是下载，不过你可以在浏览器设置中让它每个文件都询问保存位置。如果你希望每次都下载，请在设置中为 STL 和 3MF 打开 {{ui:workspace.stlAsDownload}}，为设计打开 {{ui:workspace.lylAsDownload}}。
 
-更多：[导出](chapter:files-and-saving#exporting)
+更多：[导出](chapter:files-and-saving#exporting) 和 [备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### 保存对话框关掉了，却没有文件。为什么？
 
@@ -121,6 +121,12 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 ### 我的 3D 鼠标无法识别，或者旋转方向反了，怎么办？
 
 在 Chrome 或 Edge 中打开设置，在 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}} 并选择设备；只需做一次。有些 3D 鼠标浏览器也会当作游戏手柄找到：这时只要一动球帽，layerling 就会使用它，无需点击该按钮。方向反了，就在按钮下方勾选；两种方式的勾选分开保存。鼠标上的附加按键不会被使用。在 Firefox 和 Safari 中，或使用 3Dconnexion 的驱动程序 3DxWare 时，请改为勾选 {{ui:workspace.spaceMouse3dx}}：这样 3DxWare 会在所有浏览器中移动视图，鼠标按键也可以运行在 3DxWare 设置中指定的 layerling 命令。
+
+更多：[移动视图](chapter:view-and-workplane#moving-around)
+
+### 移动视图时设计被关闭并出现起始页，为什么？
+
+带可倾斜滚轮的鼠标，在滚轮稍微偏向一侧按下时，可能会向浏览器发送“后退”。按住中键时，layerling 会忽略后退。如果倾斜滚轮或侧键仍然让你退出，请打开设置，在{{ui:workspace.controls}}中关闭{{ui:workspace.browserBackLeaves}}。
 
 更多：[移动视图](chapter:view-and-workplane#moving-around)
 
@@ -314,7 +320,7 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 
 ### 可以平滑网格或移动单个点吗？
 
-不可以。layerling 是为精确实体设计的，所以没有用来平滑或雕刻表面、拖动单个点的工具。扫描件或人偶请先在 MeshLab 或 Blender 中平滑，再导入。零件上的某个局部仍然可以在这里修补：“{{ui:editor.tool.deleteFace}}”可以从带有精确面的实体上去掉凸起或圆角；“{{ui:faceTool.title}}”可以把平面推出或推入；在台阶两侧各放一个小盒子并使用“{{ui:editor.tool.hull}}”，可以把台阶填平。突出来的部分，用设为“{{ui:inspector.hole}}”的形状切掉。
+不可以。layerling 是为精确实体设计的，所以没有用来平滑或雕刻表面、拖动单个点的工具。扫描件或人偶请先在 MeshLab 或 Blender 中平滑，再导入。零件上的某个局部仍然可以在这里修补：{{ui:editor.tool.deleteFace}}可以从带有精确面的实体上去掉凸起或圆角；{{ui:faceTool.title}}可以把平面推出或推入；在台阶两侧各放一个小盒子并使用{{ui:editor.tool.hull}}，可以把台阶填平。突出来的部分，用设为{{ui:inspector.hole}}的形状切掉。
 
 更多：[删除面](chapter:edges-and-hollowing#deleting-faces)和[将面推出或推入](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
@@ -394,7 +400,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 能否把副本链接起来，改一个就全部跟着改？
 
-不能，这是有意为之。layerling 像 Tinkercad 一样工作：所见即所得，修改一个零件绝不会在你不知情时改动另一个。layerling 不是参数化 CAD 软件，也不打算成为。零件之间的链接几乎会在每个工具中带来问题（分组中的孔、镜像、只给一个副本倒圆角、导出），会让 layerling 更难用，尤其是对初学者，而且开发和维护的工作量非常大。要一次修改多个副本，请全部选中：在设置中输入的尺寸会应用到每一个，并且每个都留在原位。
+不能，这是有意为之。在 layerling 里，你直接操作实体：所见即所得，修改一个零件绝不会在你不知情时改动另一个。layerling 不是参数化 CAD 软件，也不打算成为。零件之间的链接几乎会在每个工具中带来问题（分组中的孔、镜像、只给一个副本倒圆角、导出），会让 layerling 更难用，尤其是对初学者，而且开发和维护的工作量非常大。要一次修改多个副本，请全部选中：在设置中输入的尺寸会应用到每一个，并且每个都留在原位。
 
 更多：[同时修改多个零件](chapter:select-and-arrange#changing-several-parts-at-once)
 

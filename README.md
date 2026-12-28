@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Easy 3D CAD for 3D printing</h3>
         <p align="right">
-          Drop a shape, cut a hole, round an edge, print it. In your browser, with no account and no CAD background.
+          CAD you can see: you build directly with solid shapes, no experience needed, and the result is still exact. In your browser, with no account.
         </p>
       </td>
     </tr>
@@ -21,30 +21,44 @@
     <a href="#layerling-mcp-skill"><img alt="Drivable by AI" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><strong>English</strong> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><strong>English</strong> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling in the browser">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Six things made with layerling: Gridfinity bins, a Raspberry Pi case with a lid, a gear with a screw and a spring, building bricks with a figure, a brick house and two vases">
 </p>
 
-<p align="center"><em>layerling in the browser</em></p>
+<p align="center"><em>All of this was made in layerling</em></p>
 
 <p align="center"><a href="https://layerling.com/guide/index.html"><strong>User guide</strong></a>, step by step and with pictures</p>
 
 ## Who It Is For
 
-You own a 3D printer and want a part that fits, not a career in CAD. layerling works like Tinkercad – shapes on a plate, holes, group, export – and keeps going where Tinkercad stops: fillets, threads, sketches, hollowing, splitting, and exact CAD geometry all the way into a STEP file.
+You own a 3D printer and want a part that fits, not a career in CAD. layerling is easy to learn, even if you have never used a CAD program. You don't start with a flat drawing and a list of constraints: you put solid shapes on a plate, join them, cut holes and see your part grow in front of you.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="From a block to a box in four steps: a block, rounded corners, hollowed out with compartments, a lid with lettering">
+</p>
+
+You rarely start from zero: threads, lids, enclosure parts, Gridfinity bins, building bricks and many more are ready to be set to your sizes. For everything else there are sketches, fillets and hollowing. The geometry stays exact, and you can export it as STEP. It is not a full CAD package: there is no parametric timeline and no assemblies. That keeps it easy.
 
 Free, no account, nothing to install: open **https://layerling.com/** and build. Your designs stay in your own browser – or, if you run your own copy, on your own server.
 
+You can also **run it yourself**: install it as an app (it then starts without internet), or host your own copy on Windows, a NAS or a home server – see [Getting Started](#getting-started).
+
 ## What You Can Do
 
-- **Build the way you know it** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
+- **Ready to use** – over a hundred shapes and tools, each in the size you need:
+  - **Storage:** Gridfinity bins and baseplates, hooks, boxes and cups for slotted pegboards, openGrid, French cleats, tool inserts made from a photo.
+  - **Enclosures and electronics:** Raspberry Pi and other boards, openings for USB, HDMI and network sockets, fans, screw bosses, snap-fits, lids, hole patterns.
+  - **Mechanics:** threads, screws and nuts, gears, pulleys, springs, hinges, energy chains, beams and slotted profiles.
+  - **Play and craft:** building bricks that fit the ones you have, with figures, marble tracks, flexi figures, cookie cutters and molds.
+  - **Model making:** doors, windows, roofs, stairs and brick walls.
+  - **Decoration and signs:** vases, lampshades, picture frames, surface textures, name tags, QR codes, Braille.
+- **Start with simple shapes** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
 - **Finish the edges** – chamfer or fillet any edge, round it out concave, run a moulding along it, and change or remove it later. The geometry stays exact.
 - **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, blend, adapter, intersect.
 - **Parts that fit together** – threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap, latch or seal with a gasket, print-in-place hinges and cable chains, gears (including worm and throated worm wheel drives), GT2, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
-- **Ready-made helpers** – over a hundred shapes and tools: Gridfinity bins and baseplates, Raspberry Pi boards and connector cut-outs, fans, springs, marble tracks, beams and slotted profiles, vases, hole patterns and surface textures, molds, cookie cutters, flexi figures, name tags, text along a curve.
 - **Print it well** – more than 230 printer plates, several plates per design, overhangs marked, a print check that finds thin walls and floating parts, support ribs, and colour painting for multicolour prints.
 - **Files in, files out** – import STL, OBJ, 3MF, STEP, SVG and DXF, and turn a downloaded mesh into an exact body. Export STL, 3MF and OBJ with colours, STEP, SVG, DXF, and a 1:1 drawing as PDF. Save one turn of your model as a video or an animated GIF to show it around.
 - **Your way of working** – 28 languages, millimetres or inches, mouse buttons like your slicer or CAD program, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.
@@ -59,8 +73,6 @@ Free, no account, nothing to install: open **https://layerling.com/** and build.
 ### Coming From Tinkercad?
 
 You will recognise everything: the plate, solids and holes, group and ungroup, bundle (Ctrl+B), Alt-drag for a copy, setting shapes down on faces like Cruise – and one click in the settings makes the work area look like Tinkercad too. What layerling adds is listed above.
-
-It is not a full CAD package: there is no parametric timeline and no assemblies. And you can **run it yourself**: install it as an app (it then starts without internet), or host your own copy on Windows, a NAS or a home server – see [Getting Started](#getting-started).
 
 ### Videos
 
