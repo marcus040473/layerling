@@ -84,7 +84,10 @@ import {
   MAX_T_CLIP_SEAT_WALL,
   T_CLIP_SEAT_THICKNESS,
   normalizeSkadisHookMarks,
+  normalizeSkadisHookCount,
   ratchetDirectionOf,
+  normalizeGridfinityLabelOutsideLength,
+  normalizeGridfinityLabelOutsideWidth,
 } from "@/lib/shapeSettingLimits";
 import { MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT, MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { isShapedBottomMode, MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST, normalizeShapedWall } from "@/lib/shapedCylinderSettings";
@@ -104,6 +107,27 @@ import {
   TURNING_KNOB_MIN_LOBES,
   TURNING_KNOB_MIN_TIP_RADIUS,
 } from "@/lib/turningKnobSettings";
+import {
+  SHELF_CONNECTOR_MAX_ARM_LENGTH,
+  SHELF_CONNECTOR_MAX_BASE,
+  SHELF_CONNECTOR_MAX_BOARD,
+  SHELF_CONNECTOR_MAX_CLEARANCE,
+  SHELF_CONNECTOR_MAX_GRIP_DEPTH,
+  SHELF_CONNECTOR_MAX_SCREW_HEAD,
+  SHELF_CONNECTOR_MAX_SCREW_HOLE,
+  SHELF_CONNECTOR_MAX_WALL,
+  SHELF_CONNECTOR_MIN_ARM_LENGTH,
+  SHELF_CONNECTOR_MIN_BASE,
+  SHELF_CONNECTOR_MIN_BOARD,
+  SHELF_CONNECTOR_MIN_BRACE_SIZE,
+  SHELF_CONNECTOR_MIN_CLEARANCE,
+  SHELF_CONNECTOR_MIN_GRIP_DEPTH,
+  SHELF_CONNECTOR_MIN_SCREW_HOLE,
+  SHELF_CONNECTOR_MIN_WALL,
+  normalizeShelfConnectorAlign,
+  normalizeShelfConnectorBrace,
+  normalizeShelfConnectorType,
+} from "@/lib/shelfConnectorSettings";
 import { isEggParts, MAX_EGG_BASE, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIDES, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIDES, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, normalizeEggSides } from "@/lib/eggPlan";
 import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, HoleColorMode, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
@@ -122,12 +146,12 @@ import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS, MARBLE_TR
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_LIMITS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
-import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, normalizeBraillePlateSize, normalizeBrailleText, type BrailleNumberKey } from "@/lib/braille";
 import { readViewHabits, viewHabitsIn, type ViewHabits } from "@/lib/viewHabits";
 import { WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR } from "@/lib/windowFrameLayout";
 import { normalizeTextEdge } from "@/lib/textEdge";
-import { isPipeClampScrewSize, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL } from "@/lib/pipeClampPlan";
+import { isPipeClampScrewSize, MAX_PIPE_CLAMP_EAR_LENGTH, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL } from "@/lib/pipeClampPlan";
 import type { PortProfile } from "@/types/layerling";
 
 export const DEFAULT_SNAP_GRID: GridSize = "1.0 mm";
@@ -531,7 +555,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -634,6 +658,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         entry.topWidth = optionalShapeNumber(source.topWidth, fallbackEntry?.topWidth, 0, MAX_CUSTOM_SHAPE_DIMENSION);
         entry.topDepth = optionalShapeNumber(source.topDepth, fallbackEntry?.topDepth, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       }
+      if (kind === "trapezohedron") {
+        entry.trapezohedronTopFlat = optionalShapeNumber(source.trapezohedronTopFlat, fallbackEntry?.trapezohedronTopFlat, 0, 100);
+        entry.trapezohedronBottomFlat = optionalShapeNumber(source.trapezohedronBottomFlat, fallbackEntry?.trapezohedronBottomFlat, 0, 100);
+      }
     } else if (kind === "roundRoof") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 4, MAX_HIGH_RESOLUTION_SIDES, true);
     }
@@ -706,6 +734,30 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.turningKnobInsertLength = optionalShapeNumber(source.turningKnobInsertLength, fallbackEntry?.turningKnobInsertLength, 1, 100);
       entry.turningKnobHoleDepth = optionalShapeNumber(source.turningKnobHoleDepth, fallbackEntry?.turningKnobHoleDepth, 0, TURNING_KNOB_MAX_HEIGHT);
       entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 1, 100);
+    }
+    if (kind === "shelfConnector") {
+      entry.shelfConnectorType = source.shelfConnectorType !== undefined ? normalizeShelfConnectorType(source.shelfConnectorType) : fallbackEntry?.shelfConnectorType;
+      entry.shelfConnectorBoardThickness = optionalShapeNumber(source.shelfConnectorBoardThickness, fallbackEntry?.shelfConnectorBoardThickness, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorPerArm = typeof source.shelfConnectorPerArm === "boolean" ? source.shelfConnectorPerArm : fallbackEntry?.shelfConnectorPerArm;
+      entry.shelfConnectorBoardRight = optionalShapeNumber(source.shelfConnectorBoardRight, fallbackEntry?.shelfConnectorBoardRight, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorBoardLeft = optionalShapeNumber(source.shelfConnectorBoardLeft, fallbackEntry?.shelfConnectorBoardLeft, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorBoardFront = optionalShapeNumber(source.shelfConnectorBoardFront, fallbackEntry?.shelfConnectorBoardFront, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorBoardBack = optionalShapeNumber(source.shelfConnectorBoardBack, fallbackEntry?.shelfConnectorBoardBack, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorBoardBottom = optionalShapeNumber(source.shelfConnectorBoardBottom, fallbackEntry?.shelfConnectorBoardBottom, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorBoardSide = optionalShapeNumber(source.shelfConnectorBoardSide, fallbackEntry?.shelfConnectorBoardSide, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorAlign = source.shelfConnectorAlign !== undefined ? normalizeShelfConnectorAlign(source.shelfConnectorAlign) : fallbackEntry?.shelfConnectorAlign;
+      entry.shelfConnectorClearance = optionalShapeNumber(source.shelfConnectorClearance, fallbackEntry?.shelfConnectorClearance, SHELF_CONNECTOR_MIN_CLEARANCE, SHELF_CONNECTOR_MAX_CLEARANCE);
+      entry.shelfConnectorArmLength = optionalShapeNumber(source.shelfConnectorArmLength, fallbackEntry?.shelfConnectorArmLength, SHELF_CONNECTOR_MIN_ARM_LENGTH, SHELF_CONNECTOR_MAX_ARM_LENGTH);
+      entry.shelfConnectorGripDepth = optionalShapeNumber(source.shelfConnectorGripDepth, fallbackEntry?.shelfConnectorGripDepth, SHELF_CONNECTOR_MIN_GRIP_DEPTH, SHELF_CONNECTOR_MAX_GRIP_DEPTH);
+      entry.shelfConnectorWall = optionalShapeNumber(source.shelfConnectorWall, fallbackEntry?.shelfConnectorWall, SHELF_CONNECTOR_MIN_WALL, SHELF_CONNECTOR_MAX_WALL);
+      entry.shelfConnectorBase = optionalShapeNumber(source.shelfConnectorBase, fallbackEntry?.shelfConnectorBase, SHELF_CONNECTOR_MIN_BASE, SHELF_CONNECTOR_MAX_BASE);
+      entry.shelfConnectorBrace = source.shelfConnectorBrace !== undefined ? normalizeShelfConnectorBrace(source.shelfConnectorBrace) : fallbackEntry?.shelfConnectorBrace;
+      entry.shelfConnectorBraceSize = optionalShapeNumber(source.shelfConnectorBraceSize, fallbackEntry?.shelfConnectorBraceSize, SHELF_CONNECTOR_MIN_BRACE_SIZE, SHELF_CONNECTOR_MAX_ARM_LENGTH);
+      entry.shelfConnectorBaseScrews = typeof source.shelfConnectorBaseScrews === "boolean" ? source.shelfConnectorBaseScrews : fallbackEntry?.shelfConnectorBaseScrews;
+      entry.shelfConnectorSideScrews = typeof source.shelfConnectorSideScrews === "boolean" ? source.shelfConnectorSideScrews : fallbackEntry?.shelfConnectorSideScrews;
+      entry.shelfConnectorScrewHole = optionalShapeNumber(source.shelfConnectorScrewHole, fallbackEntry?.shelfConnectorScrewHole, SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HOLE);
+      entry.shelfConnectorScrewHead = optionalShapeNumber(source.shelfConnectorScrewHead, fallbackEntry?.shelfConnectorScrewHead, SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HEAD);
+      entry.shelfConnectorStandOnCorner = typeof source.shelfConnectorStandOnCorner === "boolean" ? source.shelfConnectorStandOnCorner : fallbackEntry?.shelfConnectorStandOnCorner;
     }
     if (kind === "tube" || kind === "ring") {
       entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.1, 250);
@@ -870,6 +922,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.boreRotation = turned || undefined;
       // The underside's own fit (Discussion #1865); null takes it away, so the underside follows the fit again.
       entry.brickPlayUnder = source.brickPlayUnder === null ? undefined : optionalShapeNumber(source.brickPlayUnder, fallbackEntry?.brickPlayUnder, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
+      // The pins' own fit and the wall thickness are taken away by null in the same way.
+      entry.brickPlayPins = source.brickPlayPins === null ? undefined : optionalShapeNumber(source.brickPlayPins, fallbackEntry?.brickPlayPins, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
+      entry.brickWall = source.brickWall === null ? undefined : optionalShapeNumber(source.brickWall, fallbackEntry?.brickWall, BRICK_WALL_LIMITS.min, BRICK_WALL_LIMITS.max);
     }
     if (kind === "braille") {
       for (const key of BRAILLE_KEYS) {
@@ -891,6 +946,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pipeClampPlay = optionalShapeNumber(source.pipeClampPlay, fallbackEntry?.pipeClampPlay, MIN_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_PLAY);
       entry.pipeClampWall = optionalShapeNumber(source.pipeClampWall, fallbackEntry?.pipeClampWall, MIN_PIPE_CLAMP_WALL, MAX_PIPE_CLAMP_WALL);
       entry.pipeClampGap = optionalShapeNumber(source.pipeClampGap, fallbackEntry?.pipeClampGap, MIN_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_GAP);
+      entry.pipeClampEarLength = optionalShapeNumber(source.pipeClampEarLength, fallbackEntry?.pipeClampEarLength, 0, MAX_PIPE_CLAMP_EAR_LENGTH);
       entry.pipeClampScrewSize = isPipeClampScrewSize(source.pipeClampScrewSize) ? source.pipeClampScrewSize : fallbackEntry?.pipeClampScrewSize;
       entry.pipeClampSinkHead = typeof source.pipeClampSinkHead === "boolean" ? source.pipeClampSinkHead : fallbackEntry?.pipeClampSinkHead;
       entry.pipeClampNutPocket = typeof source.pipeClampNutPocket === "boolean" ? source.pipeClampNutPocket : fallbackEntry?.pipeClampNutPocket;
@@ -1030,6 +1086,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityLabelWedgePullFront = typeof source.gridfinityLabelWedgePullFront === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullFront) : fallbackEntry?.gridfinityLabelWedgePullFront;
       entry.gridfinityLabelWedgePullLeft = typeof source.gridfinityLabelWedgePullLeft === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullLeft) : fallbackEntry?.gridfinityLabelWedgePullLeft;
       entry.gridfinityLabelWedgePullRight = typeof source.gridfinityLabelWedgePullRight === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullRight) : fallbackEntry?.gridfinityLabelWedgePullRight;
+      // A wall label's own length and width (Discussion #2509), as the geometry and canonicalizeShape read them.
+      entry.gridfinityLabelOutsideLengthBack = typeof source.gridfinityLabelOutsideLengthBack === "number" ? normalizeGridfinityLabelOutsideLength(source.gridfinityLabelOutsideLengthBack) : fallbackEntry?.gridfinityLabelOutsideLengthBack;
+      entry.gridfinityLabelOutsideLengthFront = typeof source.gridfinityLabelOutsideLengthFront === "number" ? normalizeGridfinityLabelOutsideLength(source.gridfinityLabelOutsideLengthFront) : fallbackEntry?.gridfinityLabelOutsideLengthFront;
+      entry.gridfinityLabelOutsideLengthLeft = typeof source.gridfinityLabelOutsideLengthLeft === "number" ? normalizeGridfinityLabelOutsideLength(source.gridfinityLabelOutsideLengthLeft) : fallbackEntry?.gridfinityLabelOutsideLengthLeft;
+      entry.gridfinityLabelOutsideLengthRight = typeof source.gridfinityLabelOutsideLengthRight === "number" ? normalizeGridfinityLabelOutsideLength(source.gridfinityLabelOutsideLengthRight) : fallbackEntry?.gridfinityLabelOutsideLengthRight;
+      entry.gridfinityLabelOutsideWidthBack = typeof source.gridfinityLabelOutsideWidthBack === "number" ? normalizeGridfinityLabelOutsideWidth(source.gridfinityLabelOutsideWidthBack) : fallbackEntry?.gridfinityLabelOutsideWidthBack;
+      entry.gridfinityLabelOutsideWidthFront = typeof source.gridfinityLabelOutsideWidthFront === "number" ? normalizeGridfinityLabelOutsideWidth(source.gridfinityLabelOutsideWidthFront) : fallbackEntry?.gridfinityLabelOutsideWidthFront;
+      entry.gridfinityLabelOutsideWidthLeft = typeof source.gridfinityLabelOutsideWidthLeft === "number" ? normalizeGridfinityLabelOutsideWidth(source.gridfinityLabelOutsideWidthLeft) : fallbackEntry?.gridfinityLabelOutsideWidthLeft;
+      entry.gridfinityLabelOutsideWidthRight = typeof source.gridfinityLabelOutsideWidthRight === "number" ? normalizeGridfinityLabelOutsideWidth(source.gridfinityLabelOutsideWidthRight) : fallbackEntry?.gridfinityLabelOutsideWidthRight;
       entry.gridfinityLabelFont = typeof source.gridfinityLabelFont === "string" && GRIDFINITY_LABEL_FONTS.includes(source.gridfinityLabelFont) ? source.gridfinityLabelFont : fallbackEntry?.gridfinityLabelFont;
       entry.gridfinityLabelColor = normalizeHexColor(typeof source.gridfinityLabelColor === "string" ? source.gridfinityLabelColor : undefined) ?? fallbackEntry?.gridfinityLabelColor;
       // A letter size under 3 mm is stored as 3, as the settings row stores it (#1308); MCP comes through here too.
@@ -1191,6 +1256,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.skadisOpenEdges = edges.length > 0 ? edges.join(",") : undefined;
       // Hooks and pegs placed by hand on the back of a hook, bin or cup; a text that is no marks is left out.
       entry.skadisHookMarks = normalizeSkadisHookMarks(source.skadisHookMarks ?? fallbackEntry?.skadisHookMarks) ?? undefined;
+      // How many hooks side by side (Discussion #3172); 0 is one at every slot and is left out.
+      entry.skadisHookCount = normalizeSkadisHookCount(source.skadisHookCount ?? fallbackEntry?.skadisHookCount) || undefined;
       // The slot back's eight-sided slots (Discussion #2844); anything else is the round slot, which is left out.
       entry.skadisRailSlot = (source.skadisRailSlot ?? fallbackEntry?.skadisRailSlot) === "octagon" ? "octagon" : undefined;
       // The board's open pattern; anything else is the solid board, which is left out. Its rib held to the widths offered.

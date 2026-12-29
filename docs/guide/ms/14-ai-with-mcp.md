@@ -142,7 +142,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_add_moulding` | memasang kornis, papan skirting atau bingkai di sepanjang tepi yang dipilih, sebagai jasad tersendiri |
 | `layerling_hollow_object` | mengeronggakan jasad dengan dinding yang sekata |
 | `layerling_cut_out` | memotong satu atau lebih pepejal keluar daripada pepejal lain supaya ia sepadan: bahagian itu kekal (`partId` atau `partIds`), salinan yang dibesarkan mengikut kelegaan ditolak daripada jasad lain; dengan `keepBoth` (untuk satu bahagian) bahagian itu menjadi bentuk pemotong dan jasad dipotong kepada dua kepingan di tempatnya |
-| `layerling_punch` | menebuk garis luar satu pepejal, dilihat sepanjang paksi x, y atau z, menembusi terus pepejal lain; penebuk kekal dan tidak perlu menyentuhnya |
+| `layerling_punch` | menebuk garis luar satu pepejal, dilihat sepanjang paksi x, y atau z, menembusi terus pepejal lain atau sedalam `depth` mm; penebuk kekal dan tidak perlu menyentuhnya |
 | `layerling_break_bricks` | memecahkan dinding dengan bata berasingan di tempat yang ditutupi jasad lain, sehingga menjadi runtuhan |
 | `layerling_offset_object` | membina kelegaan bagi padanan tekan: membesarkan atau mengecilkan pepejal, atau menambah salinan yang dibesarkan sebagai lubang, atau mengalihkan bahagian sisi sahaja |
 | `layerling_list_faces` | menyenaraikan permukaan bagi jasad tepat |
@@ -164,7 +164,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_measure_section` | mengukur pada satah pemotongan antara dua titik yang melekap pada garis luar - ketebalan dinding, jurang, padanan |
 | `layerling_show_overhangs` | menghidupkan atau mematikan lorekan juluran, menetapkan sudut dan melaporkan bagi setiap jasad luas kawasan yang memerlukan sokongan |
 | `layerling_estimate_print` | menganggarkan isi padu, berat dan filamen bagi pilihan atau keseluruhan reka bentuk: untuk jasad pepejal, dan sebagai anggaran kasar dengan dinding dan pengisian seperti tetingkap eksport |
-| `layerling_check_clearance` | menyemak sebelum mencetak bahagian mana yang bertindih, bersentuhan atau menghampiri kurang daripada jurang minimum (Semak kelegaan), termasuk bahagian berasingan bagi satu objek |
+| `layerling_check_clearance` | menyemak sebelum mencetak bahagian mana yang bertindih, bersentuhan atau menghampiri kurang daripada jurang minimum (Semak kelegaan), termasuk bahagian berasingan bagi satu objek, dan berapa banyak ruang di sisi penutup yang tertutup |
 | `layerling_printer_play` | membaca, menetapkan atau mengosongkan kelonggaran pencetak ({{ui:workspace.printerPlay}} dalam tetapan) dan meletakkan ujian padanan yang mengukurnya |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | menyemak sebelum mencetak perkara yang mungkin bermasalah: dinding terlalu nipis untuk muncung, bahagian terapung, sentuhan kecil dengan plat, juluran dan jejaring terbuka (Semakan cetakan) |

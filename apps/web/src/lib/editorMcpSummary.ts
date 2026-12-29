@@ -5,6 +5,7 @@ import { paintColors } from "@/lib/paint";
 import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
+import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
@@ -171,6 +172,11 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   if (shape.kind === "turningKnob" && !shape.importedMesh && !shape.groupedShapes?.length) {
     for (const key of TURNING_KNOB_KEYS) delete settings[key];
     Object.assign(settings, mcpTurningKnobSettings(shape));
+  }
+  // A shelf connector reports only active resolved values (shelfConnectorPlan), matching ShapeInspector.
+  if (shape.kind === "shelfConnector" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    for (const key of SHELF_CONNECTOR_KEYS) delete settings[key];
+    Object.assign(settings, mcpShelfConnectorSettings(shape));
   }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
   if ((shape.kind === "corrugatedSheet" || shape.kind === "profileBar") && !shape.importedMesh && !shape.groupedShapes?.length) {
@@ -586,6 +592,43 @@ function mcpTurningKnobSettings(shape: WorkplaneShape): Record<string, string | 
   } else if (plan.center === "round") {
     out.centerHoleSize = plan.centerHoleSize;
     out.turningKnobHoleDepth = plan.holeDepth;
+  }
+  return out;
+}
+
+/** The shelf connector's active values as built (shelfConnectorPlan), matching ShapeInspector. */
+function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string | number | boolean> {
+  const plan = shelfConnectorPlan(shelfConnectorFieldsOf(shape));
+  const is3d = plan.type === "corner3d";
+  const out: Record<string, string | number | boolean> = {
+    shelfConnectorType: plan.type,
+    ...(is3d ? { shelfConnectorStandOnCorner: plan.standOnCorner } : {}),
+    shelfConnectorPerArm: plan.perArm,
+    shelfConnectorClearance: plan.clearance,
+    shelfConnectorArmLength: plan.armLength,
+    ...(!is3d ? { shelfConnectorGripDepth: plan.gripDepth } : {}),
+    shelfConnectorWall: plan.wall,
+    ...(!is3d ? { shelfConnectorBase: plan.base, shelfConnectorBaseScrews: plan.baseScrewsEnabled } : {}),
+    shelfConnectorSideScrews: plan.sideScrewsEnabled,
+  };
+  if (plan.perArm) {
+    if (plan.arms.includes("right")) out.shelfConnectorBoardRight = plan.armBoards.right;
+    if (plan.arms.includes("left")) out.shelfConnectorBoardLeft = plan.armBoards.left;
+    if (plan.arms.includes("front")) out.shelfConnectorBoardFront = plan.armBoards.front;
+    if (plan.arms.includes("back")) out.shelfConnectorBoardBack = plan.armBoards.back;
+    if (plan.arms.includes("bottom")) out.shelfConnectorBoardBottom = plan.armBoards.bottom;
+    if (plan.arms.includes("side")) out.shelfConnectorBoardSide = plan.armBoards.side;
+    if (plan.hasUnequalOpposite) out.shelfConnectorAlign = plan.align;
+  } else {
+    out.shelfConnectorBoardThickness = plan.boardThickness;
+  }
+  if (plan.type !== "straight") {
+    out.shelfConnectorBrace = plan.brace;
+    if (plan.brace !== "none") out.shelfConnectorBraceSize = plan.braceSize;
+  }
+  if ((!is3d && plan.baseScrewsEnabled) || plan.sideScrewsEnabled) {
+    out.shelfConnectorScrewHole = plan.screwHole;
+    out.shelfConnectorScrewHead = plan.screwHead;
   }
   return out;
 }

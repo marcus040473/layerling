@@ -142,7 +142,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_add_moulding` | legt ein Gesims, eine Sockelleiste oder einen Rahmen an gewählte Kanten, als eigenen Körper |
 | `layerling_hollow_object` | höhlt einen Körper mit gleichmäßiger Wand aus |
 | `layerling_cut_out` | schneidet einen oder mehrere Körper aus einem anderen aus, damit sie passen: die Teile bleiben (`partId` oder `partIds`), um das Spiel vergrößerte Kopien werden vom anderen Körper abgezogen; mit `keepBoth` (bei einem Teil) ist das Teil eine Schneidform, und der Körper wird an seinem Platz in zwei Teile geschnitten |
-| `layerling_punch` | stanzt den Umriss eines Körpers entlang x, y oder z gerade durch einen anderen; der Stempel bleibt und muss ihn nicht berühren |
+| `layerling_punch` | stanzt den Umriss eines Körpers entlang x, y oder z ganz durch einen anderen oder `depth` mm tief hinein; der Stempel bleibt und muss ihn nicht berühren |
 | `layerling_break_bricks` | bricht eine Mauer aus losen Ziegeln dort auf, wo ein anderer Körper sie überdeckt, bis zur Ruine |
 | `layerling_offset_object` | versetzt alle Flächen eines Körpers, für das Spiel einer Passung: vergrößert oder verkleinert ihn, oder legt die vergrößerte Kopie als Loch an, oder verschiebt nur die Seiten |
 | `layerling_list_faces` | listet die Flächen eines exakten Körpers |
@@ -164,7 +164,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_measure_section` | misst auf einer Schnittebene zwischen zwei Punkten, die am Umriss einrasten – Wandstärken, Spalte, Passungen |
 | `layerling_show_overhangs` | schaltet die Überhang-Schraffur ein oder aus, setzt den Winkel und nennt je Körper die Fläche, die Stützen bräuchte |
 | `layerling_estimate_print` | schätzt Volumen, Gewicht und Filament für die Auswahl oder den ganzen Entwurf: für einen massiven Körper und als grobe Schätzung mit Wänden und Füllung wie im Exportfenster |
-| `layerling_check_clearance` | prüft vor dem Druck, welche Teile sich überschneiden, berühren oder näher kommen als ein Mindestspiel (Spiel prüfen), auch die getrennten Teile eines Objekts |
+| `layerling_check_clearance` | prüft vor dem Druck, welche Teile sich überschneiden, berühren oder näher kommen als ein Mindestspiel (Spiel prüfen), auch die getrennten Teile eines Objekts, und wie viel Platz ein geschlossener Deckel an der Seite hat |
 | `layerling_printer_play` | liest, setzt oder löscht das Spiel deines Druckers ({{ui:workspace.printerPlay}} in den Einstellungen) und legt die Passprobe an, die es misst |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | prüft vor dem Druck, was schiefginge: zu dünne Wände für die Düse, schwebende Teile, wenig Halt auf der Platte, Überhänge und offene Netze (Druck prüfen) |

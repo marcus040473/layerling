@@ -142,7 +142,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_add_moulding` | coloca una cornisa, un rodapié o un marco a lo largo de las aristas elegidas, como un cuerpo propio |
 | `layerling_hollow_object` | vacía un cuerpo con una pared uniforme |
 | `layerling_cut_out` | recorta uno o varios sólidos de otro para que encajen: las piezas se quedan (`partId` o `partIds`) y sus copias ampliadas con la holgura se restan del otro cuerpo; con `keepBoth` (para una pieza) la pieza es una forma de corte y el cuerpo se corta en dos piezas en su sitio |
-| `layerling_punch` | troquela el contorno de un sólido, visto a lo largo de x, y o z, en línea recta a través de otro; el troquel se queda y no tiene que tocarlo |
+| `layerling_punch` | troquela el contorno de un sólido, visto a lo largo de x, y o z, de lado a lado en otro o hasta `depth` mm; el troquel se queda y no tiene que tocarlo |
 | `layerling_break_bricks` | rompe un muro de ladrillos sueltos donde lo cubre otro cuerpo, hasta dejarlo en ruina |
 | `layerling_offset_object` | desfasa todas las caras de un cuerpo para la holgura de un ajuste: lo agranda o reduce, o añade la copia agrandada como orificio, o mueve solo los lados |
 | `layerling_list_faces` | lista las caras de un cuerpo exacto |
@@ -164,7 +164,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_measure_section` | mide en un plano de corte entre dos puntos que se ajustan al contorno: grosores de pared, holguras, ajustes |
 | `layerling_show_overhangs` | activa o desactiva el rayado de voladizos, fija el ángulo e indica para cada cuerpo la superficie que necesitaría soportes |
 | `layerling_estimate_print` | calcula el volumen, el peso y el filamento de la selección o del diseño entero: para un cuerpo macizo y, como estimación aproximada, con paredes y relleno, igual que la ventana de exportación |
-| `layerling_check_clearance` | comprueba antes de imprimir qué piezas se solapan, se tocan o quedan más cerca que una holgura mínima, también las piezas separadas de un mismo objeto |
+| `layerling_check_clearance` | comprueba antes de imprimir qué piezas se solapan, se tocan o quedan más cerca que una holgura mínima, también las piezas separadas de un mismo objeto, y cuánto espacio tiene al lado una tapa cerrada |
 | `layerling_printer_play` | lee, fija o borra la holgura de la impresora ({{ui:workspace.printerPlay}} en los ajustes) y coloca la prueba de ajuste que la mide |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | comprueba antes de imprimir qué saldría mal: paredes demasiado finas para la boquilla, piezas flotantes, poco contacto con la placa, voladizos y mallas abiertas |

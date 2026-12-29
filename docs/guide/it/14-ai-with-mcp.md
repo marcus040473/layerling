@@ -142,7 +142,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_add_moulding` | posa un cornicione, un battiscopa o una cornice lungo gli spigoli scelti, come corpo a sé |
 | `layerling_hollow_object` | Svuota un corpo mantenendo pareti di spessore uniforme. |
 | `layerling_cut_out` | ritaglia uno o più solidi da un altro perché combacino: le parti restano (`partId` o `partIds`), copie ingrandite del gioco vengono sottratte all'altro corpo; con `keepBoth` (per una sola parte) la parte è una forma di taglio e il corpo viene tagliato in due pezzi sul posto |
-| `layerling_punch` | punzona il contorno di un solido, visto lungo x, y o z, dritto attraverso un altro; il punzone resta e non deve toccarlo |
+| `layerling_punch` | punzona il contorno di un solido, visto lungo x, y o z, da parte a parte in un altro o fino a `depth` mm; il punzone resta e non deve toccarlo |
 | `layerling_break_bricks` | rompe un muro di mattoni separati dove un altro corpo lo copre, fino a farne un rudere |
 | `layerling_offset_object` | sposta tutte le facce di un corpo per il gioco di un accoppiamento: lo ingrandisce o riduce, o aggiunge la copia ingrandita come foro, o sposta solo i lati |
 | `layerling_list_faces` | Elenca le facce di un corpo CAD esatto. |
@@ -164,7 +164,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_measure_section` | Misura su un piano di sezione tra due punti agganciati al contorno: spessore delle pareti, spazi e accoppiamenti. |
 | `layerling_show_overhangs` | Attiva o disattiva la visualizzazione delle sporgenze, ne imposta l’angolo e indica per ogni corpo l’area che richiederebbe supporti. |
 | `layerling_estimate_print` | Stima volume, peso e filamento per la selezione o per l’intero progetto: calcola il corpo pieno e fornisce una stima approssimativa con pareti e riempimento, come nella finestra di esportazione. |
-| `layerling_check_clearance` | Controlla prima della stampa quali parti si sovrappongono, si toccano o sono più vicine di un gioco minimo, anche le parti separate di un oggetto |
+| `layerling_check_clearance` | Controlla prima della stampa quali parti si sovrappongono, si toccano o sono più vicine di un gioco minimo, anche le parti separate di un oggetto, e quanto spazio ha di lato un coperchio chiuso |
 | `layerling_printer_play` | legge, imposta o cancella il gioco della stampante ({{ui:workspace.printerPlay}} nelle impostazioni) e mette la prova di accoppiamento che lo misura |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | Controlla prima della stampa cosa andrebbe storto: pareti troppo sottili per l'ugello, parti sospese, poco contatto con il piatto, sporgenze e mesh aperte |

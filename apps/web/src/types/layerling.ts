@@ -45,6 +45,7 @@ export type ShapeKind =
   | "doubleCountersink"
   | "finishingWasher"
   | "turningKnob"
+  | "shelfConnector"
   | "teardrop"
   | "keyhole"
   | "arrow"
@@ -192,6 +193,10 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Trapezohedron (#3182): how much of the top tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronTopFlat?: number;
+  /** Trapezohedron (#3182): how much of the bottom tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronBottomFlat?: number;
   /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
   shapedTop?: number;
   /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
@@ -259,6 +264,50 @@ export type ShapeCustomization = {
   turningKnobInsertLength?: number;
   /** Turning knob: blind hole depth for shaft and round centres, mm (0 = through). */
   turningKnobHoleDepth?: number;
+  /** Shelf connector (shelfConnector.ts, Discussion #3181): layout type. */
+  shelfConnectorType?: "corner" | "t" | "cross" | "straight" | "corner3d";
+  /** Shelf connector: common board thickness, mm. */
+  shelfConnectorBoardThickness?: number;
+  /** Shelf connector: whether each arm has its own board thickness. */
+  shelfConnectorPerArm?: boolean;
+  /** Shelf connector: board thickness of the right (+X) arm, mm. */
+  shelfConnectorBoardRight?: number;
+  /** Shelf connector: board thickness of the left (-X) arm, mm. */
+  shelfConnectorBoardLeft?: number;
+  /** Shelf connector: board thickness of the front (+Z) arm, mm. */
+  shelfConnectorBoardFront?: number;
+  /** Shelf connector: board thickness of the back (-Z) arm or 3D corner back board, mm. */
+  shelfConnectorBoardBack?: number;
+  /** Shelf connector (3D corner): board thickness of the bottom board, mm. */
+  shelfConnectorBoardBottom?: number;
+  /** Shelf connector (3D corner): board thickness of the side board, mm. */
+  shelfConnectorBoardSide?: number;
+  /** Shelf connector: alignment when opposite arms differ in thickness. */
+  shelfConnectorAlign?: "centered" | "flush";
+  /** Shelf connector: total extra width added to each channel (channel = board + clearance), mm. */
+  shelfConnectorClearance?: number;
+  /** Shelf connector: how far each arm extends from the edge of the node (or pocket back wall on 3D corner) to the open end, mm. */
+  shelfConnectorArmLength?: number;
+  /** Shelf connector: depth of the U-channel above the base, mm. */
+  shelfConnectorGripDepth?: number;
+  /** Shelf connector: side wall thickness (or plate wall thickness on 3D corner), mm. */
+  shelfConnectorWall?: number;
+  /** Shelf connector: closed base thickness on the build plate, mm. */
+  shelfConnectorBase?: number;
+  /** Shelf connector: inner corner brace (flat types) or free far-corner treatment (3D corner). */
+  shelfConnectorBrace?: "none" | "straight" | "rounded";
+  /** Shelf connector: inner corner brace size / far-corner bevel or fillet size, mm. */
+  shelfConnectorBraceSize?: number;
+  /** Shelf connector: screw hole through the base into each board's end edge. */
+  shelfConnectorBaseScrews?: boolean;
+  /** Shelf connector: screw hole through both walls/plates into the board faces. */
+  shelfConnectorSideScrews?: boolean;
+  /** Shelf connector: screw clearance hole diameter, mm. */
+  shelfConnectorScrewHole?: number;
+  /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
+  shelfConnectorScrewHead?: number;
+  /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
+  shelfConnectorStandOnCorner?: boolean;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -558,6 +607,8 @@ export type ShapeCustomization = {
   pipeClampPlay?: number;
   pipeClampWall?: number;
   pipeClampGap?: number;
+  /** Ear length from the ring's outside to the ear's outer end in mm (Discussion #3176): 0 or missing = automatic, up to 100. */
+  pipeClampEarLength?: number;
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
@@ -671,6 +722,10 @@ export type ShapeCustomization = {
   brickPlay?: number;
   /** The underside's own fit in mm (tubes, pins, holes for studs); left out, the underside follows brickPlay (Discussion #1865). */
   brickPlayUnder?: number;
+  /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
+  brickPlayPins?: number;
+  /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
+  brickWall?: number;
   brickArm?: number;
   /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
@@ -804,24 +859,40 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
-  /** Gridfinity bin: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
+  /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the front wall. */
+  /** Gridfinity bin or tray: a wall label on the front wall. */
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the left wall. */
+  /** Gridfinity bin or tray: a wall label on the left wall. */
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the right wall. */
+  /** Gridfinity bin or tray: a wall label on the right wall. */
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
-  /** Gridfinity bin: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
+  /** Gridfinity bin or tray: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
   gridfinityLabelWedgeAngle?: number;
-  /** Gridfinity bin: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
+  /** Gridfinity bin or tray: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
   gridfinityLabelWedgePullBack?: number;
-  /** Gridfinity bin: a ridge at the foot of the front wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the front wall's wedge, its height. */
   gridfinityLabelWedgePullFront?: number;
-  /** Gridfinity bin: a ridge at the foot of the left wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the left wall's wedge, its height. */
   gridfinityLabelWedgePullLeft?: number;
-  /** Gridfinity bin: a ridge at the foot of the right wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the right wall's wedge, its height. */
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity bin or tray: the length of the back wall's label along it (Discussion #2509), 10 to 504 mm, built at most as long as the wall's straight part leaves; missing is 30. */
+  gridfinityLabelOutsideLengthBack?: number;
+  /** Gridfinity bin or tray: the length of the front wall's label. */
+  gridfinityLabelOutsideLengthFront?: number;
+  /** Gridfinity bin or tray: the length of the left wall's label. */
+  gridfinityLabelOutsideLengthLeft?: number;
+  /** Gridfinity bin or tray: the length of the right wall's label. */
+  gridfinityLabelOutsideLengthRight?: number;
+  /** Gridfinity bin or tray: the width of the back wall's label (Discussion #2509), 4 to 60 mm: how far down the wall a pocket's reaches, a wedge's slope less 2.3 mm; missing is 17 in a pocket and what the wedges' angle gives on a wedge. */
+  gridfinityLabelOutsideWidthBack?: number;
+  /** Gridfinity bin or tray: the width of the front wall's label. */
+  gridfinityLabelOutsideWidthFront?: number;
+  /** Gridfinity bin or tray: the width of the left wall's label. */
+  gridfinityLabelOutsideWidthLeft?: number;
+  /** Gridfinity bin or tray: the width of the right wall's label. */
+  gridfinityLabelOutsideWidthRight?: number;
   /** Gridfinity bin: the font of the letters on its label shelves (#1308), one of the built-in ones; missing is Multilanguage. */
   gridfinityLabelFont?: string;
   /** Gridfinity bin: the colour of the letters on its label shelves (#1308), "#rrggbb"; missing, or the bin's own colour, is the bin's. */
@@ -964,6 +1035,12 @@ export type ShapeCustomization = {
    * reach gets what the part would place itself. Unset, the part places them itself.
    */
   skadisHookMarks?: string;
+  /**
+   * Nordic Hook, Box and Cup: how many hooks sit side by side (Discussion #3172), centred and evenly spread, a whole
+   * number of the board's slots apart; no more than the width has room for. Unset or 0, one at every slot, and with
+   * skadisHookMarks those hold.
+   */
+  skadisHookCount?: number;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -1914,6 +1991,10 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Trapezohedron (#3182): how much of the top tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronTopFlat?: number;
+  /** Trapezohedron (#3182): how much of the bottom tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronBottomFlat?: number;
   /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
   shapedTop?: number;
   /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
@@ -1981,6 +2062,50 @@ export type WorkplaneShape = {
   turningKnobInsertLength?: number;
   /** Turning knob: blind hole depth for shaft and round centres, mm (0 = through). */
   turningKnobHoleDepth?: number;
+  /** Shelf connector (shelfConnector.ts, Discussion #3181): layout type. */
+  shelfConnectorType?: "corner" | "t" | "cross" | "straight" | "corner3d";
+  /** Shelf connector: common board thickness, mm. */
+  shelfConnectorBoardThickness?: number;
+  /** Shelf connector: whether each arm has its own board thickness. */
+  shelfConnectorPerArm?: boolean;
+  /** Shelf connector: board thickness of the right (+X) arm, mm. */
+  shelfConnectorBoardRight?: number;
+  /** Shelf connector: board thickness of the left (-X) arm, mm. */
+  shelfConnectorBoardLeft?: number;
+  /** Shelf connector: board thickness of the front (+Z) arm, mm. */
+  shelfConnectorBoardFront?: number;
+  /** Shelf connector: board thickness of the back (-Z) arm or 3D corner back board, mm. */
+  shelfConnectorBoardBack?: number;
+  /** Shelf connector (3D corner): board thickness of the bottom board, mm. */
+  shelfConnectorBoardBottom?: number;
+  /** Shelf connector (3D corner): board thickness of the side board, mm. */
+  shelfConnectorBoardSide?: number;
+  /** Shelf connector: alignment when opposite arms differ in thickness. */
+  shelfConnectorAlign?: "centered" | "flush";
+  /** Shelf connector: total extra width added to each channel (channel = board + clearance), mm. */
+  shelfConnectorClearance?: number;
+  /** Shelf connector: how far each arm extends from the edge of the node (or pocket back wall on 3D corner) to the open end, mm. */
+  shelfConnectorArmLength?: number;
+  /** Shelf connector: depth of the U-channel above the base, mm. */
+  shelfConnectorGripDepth?: number;
+  /** Shelf connector: side wall thickness (or plate wall thickness on 3D corner), mm. */
+  shelfConnectorWall?: number;
+  /** Shelf connector: closed base thickness on the build plate, mm. */
+  shelfConnectorBase?: number;
+  /** Shelf connector: inner corner brace (flat types) or free far-corner treatment (3D corner). */
+  shelfConnectorBrace?: "none" | "straight" | "rounded";
+  /** Shelf connector: inner corner brace size / far-corner bevel or fillet size, mm. */
+  shelfConnectorBraceSize?: number;
+  /** Shelf connector: screw hole through the base into each board's end edge. */
+  shelfConnectorBaseScrews?: boolean;
+  /** Shelf connector: screw hole through both walls/plates into the board faces. */
+  shelfConnectorSideScrews?: boolean;
+  /** Shelf connector: screw clearance hole diameter, mm. */
+  shelfConnectorScrewHole?: number;
+  /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
+  shelfConnectorScrewHead?: number;
+  /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
+  shelfConnectorStandOnCorner?: boolean;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -2339,6 +2464,8 @@ export type WorkplaneShape = {
   pipeClampPlay?: number;
   pipeClampWall?: number;
   pipeClampGap?: number;
+  /** Ear length from the ring's outside to the ear's outer end in mm (Discussion #3176): 0 or missing = automatic, up to 100. */
+  pipeClampEarLength?: number;
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
@@ -2454,6 +2581,10 @@ export type WorkplaneShape = {
   brickPlay?: number;
   /** The underside's own fit in mm (tubes, pins, holes for studs); left out, the underside follows brickPlay (Discussion #1865). */
   brickPlayUnder?: number;
+  /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
+  brickPlayPins?: number;
+  /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
+  brickWall?: number;
   brickArm?: number;
   /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
   brickV2?: true;
@@ -2595,24 +2726,40 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
-  /** Gridfinity bin: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
+  /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the front wall. */
+  /** Gridfinity bin or tray: a wall label on the front wall. */
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the left wall. */
+  /** Gridfinity bin or tray: a wall label on the left wall. */
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the right wall. */
+  /** Gridfinity bin or tray: a wall label on the right wall. */
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
-  /** Gridfinity bin: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
+  /** Gridfinity bin or tray: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
   gridfinityLabelWedgeAngle?: number;
-  /** Gridfinity bin: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
+  /** Gridfinity bin or tray: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
   gridfinityLabelWedgePullBack?: number;
-  /** Gridfinity bin: a ridge at the foot of the front wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the front wall's wedge, its height. */
   gridfinityLabelWedgePullFront?: number;
-  /** Gridfinity bin: a ridge at the foot of the left wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the left wall's wedge, its height. */
   gridfinityLabelWedgePullLeft?: number;
-  /** Gridfinity bin: a ridge at the foot of the right wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the right wall's wedge, its height. */
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity bin or tray: the length of the back wall's label along it (Discussion #2509), 10 to 504 mm, built at most as long as the wall's straight part leaves; missing is 30. */
+  gridfinityLabelOutsideLengthBack?: number;
+  /** Gridfinity bin or tray: the length of the front wall's label. */
+  gridfinityLabelOutsideLengthFront?: number;
+  /** Gridfinity bin or tray: the length of the left wall's label. */
+  gridfinityLabelOutsideLengthLeft?: number;
+  /** Gridfinity bin or tray: the length of the right wall's label. */
+  gridfinityLabelOutsideLengthRight?: number;
+  /** Gridfinity bin or tray: the width of the back wall's label (Discussion #2509), 4 to 60 mm: how far down the wall a pocket's reaches, a wedge's slope less 2.3 mm; missing is 17 in a pocket and what the wedges' angle gives on a wedge. */
+  gridfinityLabelOutsideWidthBack?: number;
+  /** Gridfinity bin or tray: the width of the front wall's label. */
+  gridfinityLabelOutsideWidthFront?: number;
+  /** Gridfinity bin or tray: the width of the left wall's label. */
+  gridfinityLabelOutsideWidthLeft?: number;
+  /** Gridfinity bin or tray: the width of the right wall's label. */
+  gridfinityLabelOutsideWidthRight?: number;
   /** Gridfinity bin: the text raised on the back wall's label shelf (#1308), up to 24 characters; missing or blank has none. */
   gridfinityLabelBackText?: string;
   /** Gridfinity bin: the text raised on the front wall's label shelf. */
@@ -2775,6 +2922,12 @@ export type WorkplaneShape = {
    * reach gets what the part would place itself. Unset, the part places them itself.
    */
   skadisHookMarks?: string;
+  /**
+   * Nordic Hook, Box and Cup: how many hooks sit side by side (Discussion #3172), centred and evenly spread, a whole
+   * number of the board's slots apart; no more than the width has room for. Unset or 0, one at every slot, and with
+   * skadisHookMarks those hold.
+   */
+  skadisHookCount?: number;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;

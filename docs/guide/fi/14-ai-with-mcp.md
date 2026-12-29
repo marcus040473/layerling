@@ -142,7 +142,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_add_moulding` | asettaa räystäslistan, jalkalistan tai kehyksen valittuja särmiä pitkin omaksi kappaleekseen |
 | `layerling_hollow_object` | kovertaa kappaleen ontoksi tasapaksuisella seinämällä |
 | `layerling_cut_out` | leikkaa yhden tai useamman kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osat jäävät paikalleen (`partId` tai `partIds`), ja välyksen verran kasvatetut kopiot vähennetään toisesta kappaleesta; asetuksella `keepBoth` (yhdelle osalle) osa toimii leikkausmuotona ja kappale leikataan paikalleen kahteen osaan |
-| `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |
+| `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi tai syvyyteen `depth` mm; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |
 | `layerling_break_bricks` | rikkoo irtotiiliseinän raunioksi kohdasta, jonka toinen kappale peittää |
 | `layerling_offset_object` | rakentaa puristussovitteen välyksen: kasvattaa tai kutistaa kiinteää kappaletta, lisää kasvatetun kopion reikänä tai siirtää vain sivuja |
 | `layerling_list_faces` | luettelee tarkan kappaleen pinnat |
@@ -164,7 +164,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_measure_section` | mittaa leikkaustasolla kahden ääriviivaan tarttuvan pisteen välistä etäisyyttä – seinämän paksuuksia, rakoja ja sovitteita |
 | `layerling_show_overhangs` | kytkee ylitysten viivoituksen päälle tai pois, asettaa kulman ja kertoo jokaisen kappaleen osalta tukia tarvitsevan pinta-alan |
 | `layerling_estimate_print` | arvioi valinnan tai koko suunnitelman tilavuuden, painon ja filamentin kulutuksen: sekä umpinaisena kappaleena että karkeana arviona seinämien ja täytön kanssa kuten vienti-ikkunassa |
-| `layerling_check_clearance` | tarkistaa ennen tulostusta, mitkä osat menevät päällekkäin, koskettavat toisiaan tai jäävät vähimmäisrakoa lähemmäs (Tarkista väljyys), mukaan lukien saman kohteen erilliset osat |
+| `layerling_check_clearance` | tarkistaa ennen tulostusta, mitkä osat menevät päällekkäin, koskettavat toisiaan tai jäävät vähimmäisrakoa lähemmäs (Tarkista väljyys), mukaan lukien saman kohteen erilliset osat, sekä kuinka paljon tilaa suljetulla kannella on sivulla |
 | `layerling_printer_play` | lukee, asettaa tai tyhjentää tulostimesi välyksen (asetusten kohta {{ui:workspace.printerPlay}}) ja asettaa sen mittaavan sovitustestin |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | tarkistaa ennen tulostusta, mikä menisi pieleen: suuttimelle liian ohuet seinämät, ilmassa leijuvat osat, pieni kosketuspinta tulostusalustaan, ylitykset ja avoimet verkot (Tulostustarkistus) |

@@ -142,7 +142,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_add_moulding` | așază o cornișă, o plintă sau o ramă de-a lungul muchiilor alese, ca un corp separat |
 | `layerling_hollow_object` | scobește un corp cu un perete uniform |
 | `layerling_cut_out` | decupează unul sau mai multe corpuri din altul ca să se potrivească: piesele rămân (`partId` sau `partIds`), iar copii mărite cu jocul sunt scăzute din celălalt corp; cu `keepBoth` (pentru o singură piesă) piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc |
-| `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, direct prin altul; ștanța rămâne și nu trebuie să-l atingă |
+| `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, complet prin altul sau până la `depth` mm; ștanța rămâne și nu trebuie să-l atingă |
 | `layerling_break_bricks` | sparge un zid de cărămizi separate acolo unde îl acoperă alt corp, până devine ruină |
 | `layerling_offset_object` | construiește jocul unei potriviri presate: mărește sau micșorează un corp, ori adaugă copia mărită ca gaură, ori mută doar laturile |
 | `layerling_list_faces` | listează fețele unui corp exact |
@@ -164,7 +164,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_measure_section` | măsoară pe un plan de secțiune între două puncte care se fixează pe contur - grosimea peretelui, spații, potriviri |
 | `layerling_show_overhangs` | pornește sau oprește hașura surplombelor, setează unghiul și raportează pentru fiecare corp suprafața care ar avea nevoie de suporturi |
 | `layerling_estimate_print` | estimează volumul, greutatea și filamentul pentru selecție sau pentru tot proiectul: pentru un corp plin și, ca estimare aproximativă, cu pereți și umplere, ca fereastra de export |
-| `layerling_check_clearance` | verifică înainte de printare ce piese se suprapun, se ating sau se apropie mai mult decât un spațiu minim (Check clearance), inclusiv piesele separate ale unui singur obiect |
+| `layerling_check_clearance` | verifică înainte de printare ce piese se suprapun, se ating sau se apropie mai mult decât un spațiu minim (Check clearance), inclusiv piesele separate ale unui singur obiect, și cât spațiu are în lateral un capac închis |
 | `layerling_printer_play` | citește, setează sau șterge jocul imprimantei ({{ui:workspace.printerPlay}} din setări) și plasează testul de potrivire care îl măsoară |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | verifică înainte de printare ce ar putea merge prost: pereți prea subțiri pentru duză, piese plutitoare, contact mic cu platforma, surplombe și plase deschise (Print check) |

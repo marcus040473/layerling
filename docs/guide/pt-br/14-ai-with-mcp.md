@@ -142,7 +142,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_add_moulding` | coloca uma cornija, um rodapé ou um quadro ao longo das arestas escolhidas, como um corpo próprio |
 | `layerling_hollow_object` | vaza um corpo com parede uniforme |
 | `layerling_cut_out` | recorta um ou mais sólidos de outro para que se encaixem: as peças ficam (`partId` ou `partIds`), e cópias aumentadas pela folga são subtraídas do outro corpo; com `keepBoth` (para uma peça) a peça funciona como forma de corte e o corpo é cortado em duas partes no lugar |
-| `layerling_punch` | punciona o contorno de um sólido, visto ao longo de x, y ou z, em linha reta através de outro; o punção fica e não precisa tocar nele |
+| `layerling_punch` | punciona o contorno de um sólido, visto ao longo de x, y ou z, de lado a lado em outro ou até `depth` mm; o punção fica e não precisa tocar nele |
 | `layerling_break_bricks` | quebra uma parede de tijolos soltos onde outro sólido a cobre, até virar ruína |
 | `layerling_offset_object` | cria a folga de um encaixe: aumenta ou encolhe um sólido, ou adiciona a cópia aumentada como um buraco, ou move apenas os lados |
 | `layerling_list_faces` | lista as faces de um corpo exato |
@@ -164,7 +164,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_measure_section` | mede em um plano de corte entre dois pontos que se encaixam no contorno – espessura de parede, folgas, encaixes |
 | `layerling_show_overhangs` | liga ou desliga a hachura de saliências, define o ângulo e informa para cada corpo a área que precisaria de suportes |
 | `layerling_estimate_print` | estima volume, peso e filamento para a seleção ou para o projeto inteiro: para um corpo maciço e como estimativa com paredes e preenchimento, como a janela de exportação |
-| `layerling_check_clearance` | verifica antes de imprimir quais peças se sobrepõem, se tocam ou ficam mais próximas que uma folga mínima (Verificar folga), inclusive as peças separadas de um objeto |
+| `layerling_check_clearance` | verifica antes de imprimir quais peças se sobrepõem, se tocam ou ficam mais próximas que uma folga mínima (Verificar folga), inclusive as peças separadas de um objeto, e quanto espaço uma tampa fechada tem na lateral |
 | `layerling_printer_play` | lê, define ou limpa a folga da impressora ({{ui:workspace.printerPlay}} nas configurações) e coloca o teste de encaixe que a mede |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | verifica antes de imprimir o que daria errado: paredes finas demais para o bico, peças flutuando, pouco contato com a mesa, saliências e malhas abertas (Verificar impressão) |

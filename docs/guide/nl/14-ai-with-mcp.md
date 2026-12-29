@@ -142,7 +142,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_add_moulding` | legt een kroonlijst, plint of raamlijst langs gekozen randen, als eigen lichaam |
 | `layerling_hollow_object` | holt een lichaam uit met een gelijkmatige wand |
 | `layerling_cut_out` | snijdt een of meer lichamen uit een ander zodat ze passen: de onderdelen blijven (`partId` of `partIds`), met de speling vergrote kopieën worden van het andere lichaam afgetrokken; met `keepBoth` (voor één onderdeel) is het onderdeel een snijvorm en wordt het lichaam op zijn plek in twee stukken gesneden |
-| `layerling_punch` | ponst de omtrek van een lichaam, gezien langs x, y of z, recht door een ander; de stempel blijft en hoeft het niet te raken |
+| `layerling_punch` | ponst de omtrek van een lichaam, gezien langs x, y of z, helemaal door een ander of `depth` mm diep; de stempel blijft en hoeft het niet te raken |
 | `layerling_break_bricks` | breekt een muur van losse stenen open waar een ander lichaam eroverheen staat, tot een ruïne |
 | `layerling_offset_object` | verschuift alle vlakken van een lichaam voor de speling van een pasvorm: vergroot of verkleint het, of voegt de vergrote kopie als gat toe, of verschuift alleen de zijkanten |
 | `layerling_list_faces` | somt de vlakken van een exact lichaam op |
@@ -164,7 +164,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_measure_section` | meet op een doorsnedevlak tussen twee punten die op de contour snappen - wanddikte, spleten, passingen |
 | `layerling_show_overhangs` | zet de overhangarcering aan of uit, stelt de hoek in en meldt per lichaam het oppervlak dat support nodig zou hebben |
 | `layerling_estimate_print` | schat volume, gewicht en filament voor de selectie of het hele ontwerp: voor een massief lichaam en als grove schatting met wanden en infill zoals in het exportvenster |
-| `layerling_check_clearance` | controleert vóór het printen welke onderdelen overlappen, elkaar raken of dichter bij elkaar komen dan een minimale speling (Speling controleren), ook de losse delen van één object |
+| `layerling_check_clearance` | controleert vóór het printen welke onderdelen overlappen, elkaar raken of dichter bij elkaar komen dan een minimale speling (Speling controleren), ook de losse delen van één object, en hoeveel ruimte een gesloten deksel opzij heeft |
 | `layerling_printer_play` | leest, zet of wist de speling van de printer ({{ui:workspace.printerPlay}} in de instellingen) en legt de pastest neer die hem meet |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | controleert vóór het printen wat er mis zou gaan: te dunne wanden voor de nozzle, zwevende delen, weinig houvast op de plaat, overhangen en open meshes (Print controleren) |

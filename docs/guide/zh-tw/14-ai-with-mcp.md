@@ -142,7 +142,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_add_moulding` | 沿所選的邊鋪設簷口、踢腳板或邊框，作為獨立的實體 |
 | `layerling_hollow_object` | 以均勻壁厚抽殼實體 |
 | `layerling_cut_out` | 從一個實體中挖出一個或多個實體使它們配合：零件保留（`partId` 或 `partIds`），依間隙放大的副本從另一個實體中減去；使用 `keepBoth`（僅限單一零件）時零件作為切割形狀，實體在原位切成兩部分 |
-| `layerling_punch` | 沿 x、y 或 z 把一個實體的輪廓筆直沖穿另一個實體；沖頭保留，且不必接觸它 |
+| `layerling_punch` | 沿 x、y 或 z 把一個實體的輪廓完全沖穿另一個實體或切至 `depth` 公釐深；沖頭保留，且不必接觸它 |
 | `layerling_break_bricks` | 在另一個實體覆蓋處拆掉帶獨立磚塊的牆，拆成廢墟 |
 | `layerling_offset_object` | 移動實體的所有面以得到配合間隙：放大或縮小實體，或把放大的副本作為孔加入，或只移動側面 |
 | `layerling_list_faces` | 列出精確實體的面 |
@@ -164,7 +164,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_measure_section` | 在兩點之間的剖切平面上量測，兩點會吸附到輪廓——壁厚、間隙、配合 |
 | `layerling_show_overhangs` | 開啟或關閉懸垂剖面線、設定角度，並回報每個實體需要支撐的面積 |
 | `layerling_estimate_print` | 估算選取範圍或整個設計的體積、重量與線材用量：以實心實體計算，也像匯出視窗那樣以壁厚與填充做粗略估計 |
-| `layerling_check_clearance` | 列印前檢查哪些零件重疊、接觸或間距小於最小間隙，也檢查同一物件中彼此分離的零件 |
+| `layerling_check_clearance` | 列印前檢查哪些零件重疊、接觸或間距小於最小間隙，也檢查同一物件中彼此分離的零件，也會檢查蓋上的蓋子側面有多少間隙 |
 | `layerling_printer_play` | 讀取、設定或清除印表機間隙（設定中的{{ui:workspace.printerPlay}}），並放置用來量測它的配合測試件 |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | 列印前檢查會出什麼問題：對噴嘴來說過薄的壁、懸空的零件、與平台接觸過少、懸垂和開放網格 |

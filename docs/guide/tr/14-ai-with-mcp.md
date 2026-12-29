@@ -142,7 +142,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_add_moulding` | seçilen kenarlar boyunca ayrı bir gövde olarak korniş, süpürgelik veya çerçeve döşer |
 | `layerling_hollow_object` | bir gövdenin içini eşit duvar kalınlığıyla boşaltır |
 | `layerling_cut_out` | birbirine uyması için bir veya daha fazla katıyı diğerinden kesip çıkarır: parçalar yerinde kalır (`partId` veya `partIds`), boşluk payı kadar büyütülmüş kopyaları diğer gövdeden çıkarılır; `keepBoth` (tek parça için) ile parça bir kesme şekli olur ve gövde yerinde iki parçaya kesilir |
-| `layerling_punch` | x, y veya z boyunca görülen bir katının dış hattını başka bir nesnenin içinden düz bir şekilde delip geçirir; zımba yerinde kalır ve ona değmesi gerekmez |
+| `layerling_punch` | x, y veya z boyunca görülen bir katının dış hattını başka bir nesnenin içinden boydan boya veya `depth` mm derinliğinde keser; zımba yerinde kalır ve ona değmesi gerekmez |
 | `layerling_break_bricks` | ayrı tuğlalı bir duvarı başka bir gövdenin örttüğü yerden yıkıp harabeye çevirir |
 | `layerling_offset_object` | sıkı geçmenin boşluk payını oluşturur: bir katıyı büyütür veya küçültür ya da büyütülmüş kopyayı delik olarak ekler veya yalnızca yan yüzeyleri kaydırır |
 | `layerling_list_faces` | hassas bir gövdenin yüzeylerini listeler |
@@ -164,7 +164,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_measure_section` | kesme düzlemi üzerinde dış hatta yapışan iki nokta arasında ölçüm yapar - duvar kalınlığı, aralıklar, geçme payları |
 | `layerling_show_overhangs` | çıkıntı taramasını açar veya kapatır, açıyı ayarlar ve her gövde için destek gerektirecek alanı raporlar |
 | `layerling_estimate_print` | seçim veya tüm tasarım için hacim, ağırlık ve filament tahmini yapar: katı bir gövde için ve dışa aktarma penceresindeki gibi duvarlar ve dolguyla yaklaşık bir tahmin olarak |
-| `layerling_check_clearance` | baskıdan önce hangi parçaların üst üste bindiğini, birbirine değdiğini veya minimum bir aralıktan daha fazla yaklaştığını kontrol eder (Boşluk kontrolü), tek bir nesnenin ayrı parçalarını da dahil eder |
+| `layerling_check_clearance` | baskıdan önce hangi parçaların üst üste bindiğini, birbirine değdiğini veya minimum bir aralıktan daha fazla yaklaştığını kontrol eder (Boşluk kontrolü), tek bir nesnenin ayrı parçalarını da dahil eder, ayrıca kapalı bir kapağın yanında ne kadar yer olduğunu da ölçer |
 | `layerling_printer_play` | yazıcının boşluk payını (ayarlarda {{ui:workspace.printerPlay}}) okur, ayarlar veya temizler ve bunu ölçen geçme testini yerleştirir |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | baskıdan önce nelerin ters gideceğini kontrol eder: nozul için çok ince duvarlar, havada asılı parçalar, tablayla küçük temas alanı, çıkıntılar ve açık ağlar (Baskı kontrolü) |

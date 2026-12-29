@@ -33,6 +33,7 @@ import { createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createShapedCylinderGeometry } from "@/lib/shapedCylinder";
 import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKnob";
+import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shelfConnector";
 import { createEggGeometry } from "@/lib/eggGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -566,6 +567,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    trapezohedronTopFlat: shape.trapezohedronTopFlat,
+    trapezohedronBottomFlat: shape.trapezohedronBottomFlat,
     shapedTop: shape.shapedTop,
     shapedBottom: shape.shapedBottom,
     shapedBottomMode: shape.shapedBottomMode,
@@ -600,6 +603,28 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     turningKnobInsertDiameter: shape.turningKnobInsertDiameter,
     turningKnobInsertLength: shape.turningKnobInsertLength,
     turningKnobHoleDepth: shape.turningKnobHoleDepth,
+    shelfConnectorType: shape.shelfConnectorType,
+    shelfConnectorBoardThickness: shape.shelfConnectorBoardThickness,
+    shelfConnectorPerArm: shape.shelfConnectorPerArm,
+    shelfConnectorBoardRight: shape.shelfConnectorBoardRight,
+    shelfConnectorBoardLeft: shape.shelfConnectorBoardLeft,
+    shelfConnectorBoardFront: shape.shelfConnectorBoardFront,
+    shelfConnectorBoardBack: shape.shelfConnectorBoardBack,
+    shelfConnectorBoardBottom: shape.shelfConnectorBoardBottom,
+    shelfConnectorBoardSide: shape.shelfConnectorBoardSide,
+    shelfConnectorAlign: shape.shelfConnectorAlign,
+    shelfConnectorClearance: shape.shelfConnectorClearance,
+    shelfConnectorArmLength: shape.shelfConnectorArmLength,
+    shelfConnectorGripDepth: shape.shelfConnectorGripDepth,
+    shelfConnectorWall: shape.shelfConnectorWall,
+    shelfConnectorBase: shape.shelfConnectorBase,
+    shelfConnectorBrace: shape.shelfConnectorBrace,
+    shelfConnectorBraceSize: shape.shelfConnectorBraceSize,
+    shelfConnectorBaseScrews: shape.shelfConnectorBaseScrews,
+    shelfConnectorSideScrews: shape.shelfConnectorSideScrews,
+    shelfConnectorScrewHole: shape.shelfConnectorScrewHole,
+    shelfConnectorScrewHead: shape.shelfConnectorScrewHead,
+    shelfConnectorStandOnCorner: shape.shelfConnectorStandOnCorner,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
     arrowStyle: shape.arrowStyle,
@@ -816,6 +841,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
     pipeClampGap: shape.pipeClampGap,
+    pipeClampEarLength: shape.pipeClampEarLength,
     pipeClampScrewSize: shape.pipeClampScrewSize,
     pipeClampSinkHead: shape.pipeClampSinkHead,
     pipeClampNutPocket: shape.pipeClampNutPocket,
@@ -919,6 +945,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     brickPitch: shape.brickPitch,
     brickPlay: shape.brickPlay,
     brickPlayUnder: shape.brickPlayUnder,
+    brickPlayPins: shape.brickPlayPins,
+    brickWall: shape.brickWall,
     brickArm: shape.brickArm,
     brickV2: shape.brickV2,
     brickKernel: shape.kind === "brick" ? manifoldRevision() : undefined,
@@ -999,6 +1027,14 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
     gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
     gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
+    gridfinityLabelOutsideLengthBack: shape.gridfinityLabelOutsideLengthBack,
+    gridfinityLabelOutsideLengthFront: shape.gridfinityLabelOutsideLengthFront,
+    gridfinityLabelOutsideLengthLeft: shape.gridfinityLabelOutsideLengthLeft,
+    gridfinityLabelOutsideLengthRight: shape.gridfinityLabelOutsideLengthRight,
+    gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack,
+    gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront,
+    gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft,
+    gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight,
     gridfinityLabelBackText: shape.gridfinityLabelBackText,
     gridfinityLabelFrontText: shape.gridfinityLabelFrontText,
     gridfinityLabelLeftText: shape.gridfinityLabelLeftText,
@@ -1082,6 +1118,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     skadisNotchRight: shape.skadisNotchRight,
     skadisHookEveryRow: shape.skadisHookEveryRow,
     skadisHookMarks: shape.skadisHookMarks,
+    skadisHookCount: shape.skadisHookCount,
     skadisNotchWidth: shape.skadisNotchWidth,
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -1496,6 +1533,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    trapezohedronTopFlat: shape.trapezohedronTopFlat,
+    trapezohedronBottomFlat: shape.trapezohedronBottomFlat,
     shapedTop: shape.shapedTop,
     shapedBottom: shape.shapedBottom,
     shapedBottomMode: shape.shapedBottomMode,
@@ -1530,6 +1569,28 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     turningKnobInsertDiameter: shape.turningKnobInsertDiameter,
     turningKnobInsertLength: shape.turningKnobInsertLength,
     turningKnobHoleDepth: shape.turningKnobHoleDepth,
+    shelfConnectorType: shape.shelfConnectorType,
+    shelfConnectorBoardThickness: shape.shelfConnectorBoardThickness,
+    shelfConnectorPerArm: shape.shelfConnectorPerArm,
+    shelfConnectorBoardRight: shape.shelfConnectorBoardRight,
+    shelfConnectorBoardLeft: shape.shelfConnectorBoardLeft,
+    shelfConnectorBoardFront: shape.shelfConnectorBoardFront,
+    shelfConnectorBoardBack: shape.shelfConnectorBoardBack,
+    shelfConnectorBoardBottom: shape.shelfConnectorBoardBottom,
+    shelfConnectorBoardSide: shape.shelfConnectorBoardSide,
+    shelfConnectorAlign: shape.shelfConnectorAlign,
+    shelfConnectorClearance: shape.shelfConnectorClearance,
+    shelfConnectorArmLength: shape.shelfConnectorArmLength,
+    shelfConnectorGripDepth: shape.shelfConnectorGripDepth,
+    shelfConnectorWall: shape.shelfConnectorWall,
+    shelfConnectorBase: shape.shelfConnectorBase,
+    shelfConnectorBrace: shape.shelfConnectorBrace,
+    shelfConnectorBraceSize: shape.shelfConnectorBraceSize,
+    shelfConnectorBaseScrews: shape.shelfConnectorBaseScrews,
+    shelfConnectorSideScrews: shape.shelfConnectorSideScrews,
+    shelfConnectorScrewHole: shape.shelfConnectorScrewHole,
+    shelfConnectorScrewHead: shape.shelfConnectorScrewHead,
+    shelfConnectorStandOnCorner: shape.shelfConnectorStandOnCorner,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
     arrowStyle: shape.arrowStyle,
@@ -1746,6 +1807,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
     pipeClampGap: shape.pipeClampGap,
+    pipeClampEarLength: shape.pipeClampEarLength,
     pipeClampScrewSize: shape.pipeClampScrewSize,
     pipeClampSinkHead: shape.pipeClampSinkHead,
     pipeClampNutPocket: shape.pipeClampNutPocket,
@@ -1849,6 +1911,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     brickPitch: shape.brickPitch,
     brickPlay: shape.brickPlay,
     brickPlayUnder: shape.brickPlayUnder,
+    brickPlayPins: shape.brickPlayPins,
+    brickWall: shape.brickWall,
     brickArm: shape.brickArm,
     brickV2: shape.brickV2,
     brickKernel: shape.kind === "brick" ? manifoldRevision() : undefined,
@@ -1929,6 +1993,14 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
     gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
     gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
+    gridfinityLabelOutsideLengthBack: shape.gridfinityLabelOutsideLengthBack,
+    gridfinityLabelOutsideLengthFront: shape.gridfinityLabelOutsideLengthFront,
+    gridfinityLabelOutsideLengthLeft: shape.gridfinityLabelOutsideLengthLeft,
+    gridfinityLabelOutsideLengthRight: shape.gridfinityLabelOutsideLengthRight,
+    gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack,
+    gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront,
+    gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft,
+    gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight,
     gridfinityLabelBackText: shape.gridfinityLabelBackText,
     gridfinityLabelFrontText: shape.gridfinityLabelFrontText,
     gridfinityLabelLeftText: shape.gridfinityLabelLeftText,
@@ -2014,6 +2086,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     skadisNotchRight: shape.skadisNotchRight,
     skadisHookEveryRow: shape.skadisHookEveryRow,
     skadisHookMarks: shape.skadisHookMarks,
+    skadisHookCount: shape.skadisHookCount,
     skadisNotchWidth: shape.skadisNotchWidth,
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -3207,6 +3280,7 @@ function drawShapes(
     state.shapeRecords.clear();
     state.officialShapeLayerActive = true;
     state.officialShapes = visibleShapes;
+    state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
     visibleShapes.forEach((shape) => {
       const depthRank = shapeRank.get(shape.id) ?? 0;
       const { object, colors } = withDrawnColors(() => createShapeObject(shape, selected.has(shape.id), () => {
@@ -3225,6 +3299,7 @@ function drawShapes(
   }
 
   const wasOfficial = state.officialShapeLayerActive;
+  let bodiesChanged = wasOfficial;
   if (wasOfficial) {
     disposeChildren(state.shapeLayer);
     state.shapeRecords.clear();
@@ -3239,6 +3314,7 @@ function drawShapes(
     state.shapeLayer.remove(record.object);
     disposeObject(record.object);
     state.shapeRecords.delete(id);
+    bodiesChanged = true;
   });
 
   visibleShapes.forEach((shape) => {
@@ -3285,6 +3361,7 @@ function drawShapes(
         selected: selectedShape,
       };
       state.shapeRecords.set(shape.id, record);
+      bodiesChanged = true;
       if (colors.length) recordColors.set(record, colors);
       recordDrawnWith.set(record, drawnWith);
       recordGroupDisplay.set(record, groupDisplayStamp);
@@ -3305,6 +3382,7 @@ function drawShapes(
         state.needsRender = true;
       }, undefined, depthRank);
     }
+    if (record.shape !== shape) bodiesChanged = true;
     record.shape = shape;
     record.transformSignature = transformSignature;
     record.materialSignature = materialSignature;
@@ -3315,6 +3393,9 @@ function drawShapes(
     recordDepthRank.set(record, depthRank);
   });
 
+  if (bodiesChanged) {
+    state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
+  }
 
   const colorPreview = activeColorPreview.get(state);
   if (colorPreview) {
@@ -4616,6 +4697,14 @@ export function createShapeObject(
         gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
         gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
         gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
+        gridfinityLabelOutsideLengthBack: shape.gridfinityLabelOutsideLengthBack,
+        gridfinityLabelOutsideLengthFront: shape.gridfinityLabelOutsideLengthFront,
+        gridfinityLabelOutsideLengthLeft: shape.gridfinityLabelOutsideLengthLeft,
+        gridfinityLabelOutsideLengthRight: shape.gridfinityLabelOutsideLengthRight,
+        gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack,
+        gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront,
+        gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft,
+        gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight,
         gridfinityLabelBackText: shape.gridfinityLabelBackText,
         gridfinityLabelFrontText: shape.gridfinityLabelFrontText,
         gridfinityLabelLeftText: shape.gridfinityLabelLeftText,
@@ -4681,7 +4770,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisSnapLock: shape.skadisSnapLock, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisHookEveryRow: shape.skadisHookEveryRow, skadisHookMarks: shape.skadisHookMarks, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges, skadisRailSlot: shape.skadisRailSlot, skadisBoardPattern: shape.skadisBoardPattern, skadisPatternRib: shape.skadisPatternRib, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisSnapLock: shape.skadisSnapLock, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisHookEveryRow: shape.skadisHookEveryRow, skadisHookMarks: shape.skadisHookMarks, skadisHookCount: shape.skadisHookCount, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges, skadisRailSlot: shape.skadisRailSlot, skadisBoardPattern: shape.skadisBoardPattern, skadisPatternRib: shape.skadisPatternRib, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({
@@ -4712,7 +4801,7 @@ export function createShapeObject(
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth, shape.pyramidCentred)), material, shape);
       break;
     case "trapezohedron":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTrapezohedronGeometry(width, height, depth, shape.sides)), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTrapezohedronGeometry(width, height, depth, shape.sides, shape.trapezohedronTopFlat, shape.trapezohedronBottomFlat)), material, shape);
       break;
     case "roof":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createRoofGeometry(width, height, depth)), material, shape);
@@ -4734,6 +4823,9 @@ export function createShapeObject(
       break;
     case "turningKnob":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTurningKnobGeometry(turningKnobFieldsOf(shape))), material, shape);
+      break;
+    case "shelfConnector":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createShelfConnectorGeometry(shelfConnectorFieldsOf(shape))), material, shape);
       break;
     case "screwBoss":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createScrewBossGeometry({ ...shape, width, depth, height })), material, shape);
@@ -5621,7 +5713,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
@@ -5657,7 +5749,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "marbleTrack" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "marbleTrack" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.

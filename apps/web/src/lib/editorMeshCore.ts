@@ -69,6 +69,7 @@ import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, c
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createShapedCylinderGeometry, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKnob";
+import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shelfConnector";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
@@ -658,7 +659,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth, shape.pyramidCentred);
       break;
     case "trapezohedron":
-      geometry = createTrapezohedronGeometry(width, height, depth, shape.sides);
+      geometry = createTrapezohedronGeometry(width, height, depth, shape.sides, shape.trapezohedronTopFlat, shape.trapezohedronBottomFlat);
       break;
     case "roof":
       geometry = createBooleanRoofGeometry(width, height, depth);
@@ -680,6 +681,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "turningKnob":
       geometry = createTurningKnobGeometry(turningKnobFieldsOf(shape));
+      break;
+    case "shelfConnector":
+      geometry = createShelfConnectorGeometry(shelfConnectorFieldsOf(shape));
       break;
     case "screwBoss":
       geometry = createScrewBossGeometry({ ...shape, width, depth, height });
@@ -863,6 +867,14 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
         gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
         gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
+        gridfinityLabelOutsideLengthBack: shape.gridfinityLabelOutsideLengthBack,
+        gridfinityLabelOutsideLengthFront: shape.gridfinityLabelOutsideLengthFront,
+        gridfinityLabelOutsideLengthLeft: shape.gridfinityLabelOutsideLengthLeft,
+        gridfinityLabelOutsideLengthRight: shape.gridfinityLabelOutsideLengthRight,
+        gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack,
+        gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront,
+        gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft,
+        gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight,
         gridfinityLabelBackText: shape.gridfinityLabelBackText,
         gridfinityLabelFrontText: shape.gridfinityLabelFrontText,
         gridfinityLabelLeftText: shape.gridfinityLabelLeftText,
@@ -950,6 +962,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         skadisNotchRight: shape.skadisNotchRight,
         skadisHookEveryRow: shape.skadisHookEveryRow,
         skadisHookMarks: shape.skadisHookMarks,
+        skadisHookCount: shape.skadisHookCount,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
         skadisSlotChamfer: shape.skadisSlotChamfer,

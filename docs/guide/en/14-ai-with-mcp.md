@@ -142,7 +142,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_add_moulding` | lays a cornice, skirting board or frame along chosen edges, as a body of its own |
 | `layerling_hollow_object` | hollows a body with an even wall |
 | `layerling_cut_out` | cuts one or more solids out of another so they fit: the parts stay (`partId` or `partIds`), copies grown by the clearance are subtracted from the other body; with `keepBoth` (for one part) the part is a cutting shape and the body is cut in two pieces in place |
-| `layerling_punch` | punches the outline of one solid, seen along x, y or z, straight through another; the punch stays and need not touch it |
+| `layerling_punch` | punches the outline of one solid, seen along x, y or z, straight through another or to `depth` mm; the punch stays and need not touch it |
 | `layerling_break_bricks` | breaks a wall with loose bricks where another body covers it, down to a ruin |
 | `layerling_offset_object` | builds the clearance of a press fit: grows or shrinks a solid, or adds the grown copy as a hole, or moves only the sides |
 | `layerling_list_faces` | lists the faces of an exact body |
@@ -164,7 +164,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_measure_section` | measures on a cutting plane between two points that snap to the outline - wall thickness, gaps, fits |
 | `layerling_show_overhangs` | switches the overhang hatching on or off, sets the angle and reports for each body the area that would need supports |
 | `layerling_estimate_print` | estimates volume, weight and filament for the selection or the whole design: for a solid body, and as a rough guess with walls and infill like the export window |
-| `layerling_check_clearance` | checks before printing which parts overlap, touch or come closer than a minimum gap (Check clearance), the separate parts of one object too |
+| `layerling_check_clearance` | checks before printing which parts overlap, touch or come closer than a minimum gap (Check clearance), the separate parts of one object too, and how much room a closed lid has at the side |
 | `layerling_printer_play` | reads, sets or clears the printer's play ({{ui:workspace.printerPlay}} in the settings) and places the fit test that measures it |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | checks before printing what would go wrong: walls too thin for the nozzle, floating parts, small contact with the plate, overhangs and open meshes (Print check) |

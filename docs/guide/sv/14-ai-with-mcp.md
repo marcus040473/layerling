@@ -142,7 +142,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_add_moulding` | lägger en taklist, golvsockel eller ram längs valda kanter, som en egen kropp |
 | `layerling_hollow_object` | gröper ur en kropp med jämntjock vägg |
 | `layerling_cut_out` | skär ut en eller flera solider ur en annan så att de passar: delarna blir kvar (`partId` eller `partIds`), kopior utökade med spelrummet dras ifrån den andra kroppen; med `keepBoth` (för en del) är delen en skärform och kroppen skärs i två delar på plats |
-| `layerling_punch` | stansar konturen av en solid, sedd längs x, y eller z, rakt igenom en annan; stansen ligger kvar och behöver inte röra vid den |
+| `layerling_punch` | stansar konturen av en solid, sedd längs x, y eller z, rakt igenom en annan eller till djupet `depth` mm; stansen ligger kvar och behöver inte röra vid den |
 | `layerling_break_bricks` | bryter ner en mur av lösa stenar där en annan kropp täcker den, till en ruin |
 | `layerling_offset_object` | bygger spelrummet för en presspassning: förstorar eller krymper en solid, lägger till den förstorade kopian som ett hål, eller flyttar bara sidorna |
 | `layerling_list_faces` | listar ytorna på en exakt kropp |
@@ -164,7 +164,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_measure_section` | mäter på ett snittplan mellan två punkter som fäster mot konturen – väggtjocklek, mellanrum, passningar |
 | `layerling_show_overhangs` | slår på eller av överhängsskrafferingen, ställer in vinkeln och anger för varje kropp den yta som skulle behöva stöd |
 | `layerling_estimate_print` | beräknar volym, vikt och filament för markeringen eller hela designen: för en massiv kropp, och som en grov uppskattning med väggar och fyllning som exportfönstret |
-| `layerling_check_clearance` | kontrollerar före utskrift vilka delar som överlappar, nuddar varandra eller kommer närmare än ett minsta mellanrum (Kontrollera spelrum), även de lösa delarna i ett och samma objekt |
+| `layerling_check_clearance` | kontrollerar före utskrift vilka delar som överlappar, nuddar varandra eller kommer närmare än ett minsta mellanrum (Kontrollera spelrum), även de lösa delarna i ett och samma objekt, och hur mycket plats ett stängt lock har i sidled |
 | `layerling_printer_play` | läser av, ställer in eller rensar skrivarens spel ({{ui:workspace.printerPlay}} i inställningarna) och placerar passningstestet som mäter upp det |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | kontrollerar före utskrift vad som skulle gå fel: väggar som är för tunna för munstycket, svävande delar, för liten kontaktyta mot plattan, överhäng och öppna nät (Utskriftskontroll) |

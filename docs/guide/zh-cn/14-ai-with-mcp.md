@@ -142,7 +142,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_add_moulding` | 沿所选的边铺设檐口、踢脚线或边框，作为独立的实体 |
 | `layerling_hollow_object` | 用均匀的壁抽壳实体 |
 | `layerling_cut_out` | 从一个实体中挖出一个或多个实体使它们配合：零件保留（`partId` 或 `partIds`），按间隙放大的副本从另一个实体中减去；使用 `keepBoth`（仅限单个零件）时零件作为切割形状，实体在原位切成两部分 |
-| `layerling_punch` | 沿 x、y 或 z 把一个实体的轮廓笔直冲穿另一个实体；冲头保留，且不必接触它 |
+| `layerling_punch` | 沿 x、y 或 z 把一个实体的轮廓完全冲穿另一个实体或切至 `depth` 毫米深；冲头保留，且不必接触它 |
 | `layerling_break_bricks` | 在另一个实体覆盖处拆掉带独立砖块的墙，拆成废墟 |
 | `layerling_offset_object` | 移动实体的所有面以得到配合间隙：放大或缩小实体，或把放大的副本作为孔添加，或只移动侧面 |
 | `layerling_list_faces` | 列出精确实体的面 |
@@ -164,7 +164,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_measure_section` | 在吸附到轮廓的两点之间的剖切平面上测量——壁厚、间隙、配合 |
 | `layerling_show_overhangs` | 开启或关闭悬垂剖面线，设置角度，并报告每个实体需要支撑的面积 |
 | `layerling_estimate_print` | 估算选中项或整个设计的体积、重量和耗材：既给出实体件的数值，也按与导出窗口相同的壁和填充给出粗略估计 |
-| `layerling_check_clearance` | 打印前检查哪些部件重叠、接触或间距小于最小间隙，也检查同一对象中彼此分离的部件 |
+| `layerling_check_clearance` | 打印前检查哪些部件重叠、接触或间距小于最小间隙，也检查同一对象中彼此分离的部件，还会检查盖上的盖子侧面有多少间隙 |
 | `layerling_printer_play` | 读取、设置或清除打印机间隙（设置中的{{ui:workspace.printerPlay}}），并放置用来测量它的配合测试件 |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | 打印前检查会出什么问题：对喷嘴来说过薄的壁、悬空的零件、与平台接触过少、悬垂和开放网格 |

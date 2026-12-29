@@ -13,7 +13,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { importedShapeFromSvg } from "@/lib/svgImport";
-import { sketchProfileFromSvg, svgSketchMatchesMesh } from "@/lib/svgSketch";
+import { sketchProfileFromSvg, svgSketchMatchesMesh, svgSketchTrimmedInMesh } from "@/lib/svgSketch";
 import { sampledPath, strokedSketchProfile } from "@/lib/sketchStroke";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { DEFAULT_TEXT_LOGO_COLOR, DEFAULT_TEXT_LOGO_SIZE, normalizedLogoRings } from "@/lib/textLogo";
@@ -364,11 +364,20 @@ export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width
  */
 export async function svgIconArea(fileName: string, text: string, width: number, traced = false) {
   const unreadable = () => new Error(t(traced ? "iconTag.pictureUnreadable" : "iconTag.unreadable"));
-  const profile = sketchProfileFromSvg(text);
-  if (!profile) throw unreadable();
-  const probe = await cadShapeFromSketchProfile(profile, 1).catch(() => null);
-  if (!probe || !svgSketchMatchesMesh(probe, { ...importedShapeFromSvg(fileName, text), mirrorZ: true })) throw unreadable();
-  const area = await iconTagArea(iconSourceProfile(profile), probe.width, width);
+  const smoothed = sketchProfileFromSvg(text);
+  if (!smoothed) throw unreadable();
+  const mesh = { ...importedShapeFromSvg(fileName, text), mirrorZ: true };
+  const read = async (profile: SketchProfile) => {
+    const probe = await cadShapeFromSketchProfile(profile, 1).catch(() => null);
+    if (!probe) return null;
+    return svgSketchMatchesMesh(probe, mesh) || svgSketchTrimmedInMesh(await getManifoldRuntime(), profile, probe, mesh) ? { profile, width: probe.width } : null;
+  };
+  // Where smoothing its joins moves the outline too far, as drawn, like the import.
+  let icon = await read(smoothed);
+  const drawn = icon ? null : sketchProfileFromSvg(text, true);
+  if (drawn && JSON.stringify(drawn) !== JSON.stringify(smoothed)) icon = await read(drawn);
+  if (!icon) throw unreadable();
+  const area = await iconTagArea(iconSourceProfile(icon.profile), icon.width, width);
   return { area, name: iconFileName(fileName) || "Icon tag" };
 }
 

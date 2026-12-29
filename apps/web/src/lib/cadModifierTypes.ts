@@ -19,6 +19,7 @@ import type { EggFields } from "@/lib/eggPlan";
 import type { MarbleTrackFields } from "@/lib/marbleTrack";
 import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
 import type { TurningKnobFields } from "@/lib/turningKnob";
+import type { ShelfConnectorFields } from "@/lib/shelfConnectorSettings";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
@@ -541,6 +542,15 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelWedgePullFront?: number;
   gridfinityLabelWedgePullLeft?: number;
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity: a wall label's own length along its wall and width (Discussion #2509), mm; missing is the default. */
+  gridfinityLabelOutsideLengthBack?: number;
+  gridfinityLabelOutsideLengthFront?: number;
+  gridfinityLabelOutsideLengthLeft?: number;
+  gridfinityLabelOutsideLengthRight?: number;
+  gridfinityLabelOutsideWidthBack?: number;
+  gridfinityLabelOutsideWidthFront?: number;
+  gridfinityLabelOutsideWidthLeft?: number;
+  gridfinityLabelOutsideWidthRight?: number;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;
@@ -615,6 +625,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "egg"; fields: EggFields }
   | { kind: "shapedCylinder"; fields: ShapedCylinderSolidFields }
   | { kind: "turningKnob"; fields: TurningKnobFields }
+  | { kind: "shelfConnector"; fields: ShelfConnectorFields }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {
