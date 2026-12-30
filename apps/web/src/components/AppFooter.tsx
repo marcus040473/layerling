@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, Sparkles } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFocusFooterPeek } from "@/lib/focusMode";
 import { guideHref, logosHref } from "@/lib/guideLinks";
 import { LANGUAGE_INFO, t, type Language } from "@/lib/i18n";
@@ -94,12 +94,13 @@ function joinWithDots(items: ReactNode[]) {
  * liegt sie als schmales Band am unteren Rand, deshalb bekommt sie dort eine
  * zweite Klasse statt einer eigenen Kopie des Markups.
  */
-export function AppFooter({
+export const AppFooter = memo(function AppFooter({
   variant = "dashboard",
   version,
   showHoverHints,
   hoverHintsSkip,
   toolCards,
+  placing = false,
   updateInfo,
   onBugReport,
   onShowWelcome,
@@ -115,6 +116,8 @@ export function AppFooter({
   hoverHintsSkip?: (element: Element) => boolean;
   /** The help cards of the ribbon's tools (Discussion #3140). */
   toolCards?: boolean;
+  /** True while a shape hangs on the pointer waiting to be placed: keeps hover cards away. */
+  placing?: boolean;
   updateInfo?: AppUpdateInfo | null;
   /** Im Editor: den Entwurf als Fehlerbericht speichern. */
   onBugReport?: () => void;
@@ -147,7 +150,7 @@ export function AppFooter({
   // The footer is all links out of the program: the project, the forum, the release notes, the support page (#695). Only
   // the memory bar is none, and keeps its place in the row under the workspace.
   // The hover bubble leads nowhere either, and its cards explain the few tools there are.
-  const hoverTips = variant === "editor" && showHoverHints !== false ? <PenHoverTips skip={hoverHintsSkip} cards={toolCards} /> : null;
+  const hoverTips = variant === "editor" && showHoverHints !== false ? <PenHoverTips skip={hoverHintsSkip} cards={toolCards} placing={placing} /> : null;
   if (simpleMode) return <>{hoverTips}{memoryMeter ? <footer ref={footerRef} className={editorFooterClass}>{memoryMeter}</footer> : null}</>;
 
   return (
@@ -232,6 +235,7 @@ export function AppFooter({
               href="#"
               role="button"
               key="bug-report"
+              data-tool-card="top-bug-report"
               title={t("editor.bugReportHint")}
               onClick={(event) => {
                 event.preventDefault();
@@ -300,4 +304,4 @@ export function AppFooter({
     </footer>
     </>
   );
-}
+});

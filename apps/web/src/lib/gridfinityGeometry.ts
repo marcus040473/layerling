@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { sliceStartSafe } from "@/lib/exportNames";
 import type { ManifoldToplevel } from "manifold-3d";
 import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { weldFlatScaled } from "@/lib/gridWeld";
@@ -339,7 +340,8 @@ const LABEL_RISE = Math.tan((36 * Math.PI) / 180);
 /** How far above the floor the widest shelf's underside ends, rather than on the floor's edge; 0.1 mm on a tray's shelf lowered for a text. */
 const LABEL_FLOOR_CLEARANCE = 0.5;
 /** The shortest set length; anything shorter would be a peg, not a shelf for a label. */
-const LABEL_MIN_LENGTH = 10;
+export const MIN_GRIDFINITY_LABEL_LENGTH = 10;
+const LABEL_MIN_LENGTH = MIN_GRIDFINITY_LABEL_LENGTH;
 export const MIN_GRIDFINITY_LABEL_HEIGHT_UNITS = 3;
 export const MIN_GRIDFINITY_LABEL_WIDTH = 4;
 export const DEFAULT_GRIDFINITY_LABEL_WIDTH = 14;
@@ -3436,7 +3438,7 @@ function labelWedge(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: Gr
   const section = [fromFace(-LABEL_OUTSIDE_INTO, top), fromFace(block, top), foot];
   if (labelWedgeOnPlate(plan)) section.push(fromFace(block + slope * cos, plan.base), fromFace(-LABEL_OUTSIDE_INTO, plan.base));
   else {
-    const meets = plan.type === "tray" ? plan.base : top - depth;
+    const meets = plan.type === "tray" || top - depth < plan.base + LABEL_OUTSIDE_PAD_SNAP ? plan.base : top - depth;
     const under = meets + (foot[0] - face) / LABEL_OUTSIDE_SLOPE;
     if (foot[1] - under > LABEL_OUTSIDE_PAD_SNAP) section.push([foot[0], under]);
     section.push(fromFace(0, meets), fromFace(-LABEL_OUTSIDE_INTO, meets + LABEL_OUTSIDE_INTO / LABEL_OUTSIDE_SLOPE));
@@ -4401,7 +4403,7 @@ export function gridfinityLabelTextPatch(params: Record<string, unknown>): Gridf
   LABEL_WALLS.forEach((wall) => {
     const key = GRIDFINITY_LABEL_TEXT_KEYS[wall];
     const value = params[key];
-    if (typeof value === "string") patch[key] = value.slice(0, MAX_GRIDFINITY_LABEL_TEXT_LENGTH) || undefined;
+    if (typeof value === "string") patch[key] = sliceStartSafe(value, MAX_GRIDFINITY_LABEL_TEXT_LENGTH) || undefined;
   });
   return patch;
 }
@@ -4563,7 +4565,7 @@ export function normalizeGridfinityCompartmentLabels(value: unknown): Gridfinity
     if (number(length)) label.length = clamp(length, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100);
     if (align === "start" || align === "middle" || align === "end") label.align = align;
     if (number(width)) label.width = clamp(width, MIN_GRIDFINITY_LABEL_WIDTH, MAX_SAVED_SETTING);
-    if (typeof text === "string" && text) label.text = text.slice(0, MAX_GRIDFINITY_LABEL_TEXT_LENGTH);
+    if (typeof text === "string" && text) label.text = sliceStartSafe(text, MAX_GRIDFINITY_LABEL_TEXT_LENGTH);
     labels.push(label);
   });
   return labels.slice(0, MAX_GRIDFINITY_COMPARTMENT_LABELS);

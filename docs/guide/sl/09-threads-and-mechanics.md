@@ -19,7 +19,7 @@ V knjižnici oblik izberi {{ui:shape.thread}}. Pod {{ui:inspector.threadRole}} s
 
 ![Vijak z valjasto glavo. Desno sta vrsta in oblika glave, nižje velikost, korak in profil.](shot:thread-screw)
 
-Velikost izbereš pri {{ui:prop.threadSize}} s seznama: metrični od M2 do M24, palčni UNC in UNF od št. 4 do 1 palca UNEF od št. 12 do 1 11/16 palca ter 8-UN od 1 1/8 do 2 1/4 palca, cevni navoji G1/16 do G4 ter navoji NPT in navoji za steklenice (spodaj). Za vsako drugo velikost sam spremeni {{ui:prop.diameter}} ali {{ui:prop.pitch}}; seznam potem pokaže {{ui:thread.customSize}}. Pri palčni velikosti, velikosti G ali velikosti NPT polje namesto koraka v milimetrih vpraša po {{ui:prop.threadsPerInch}}.
+Velikost izbereš pri {{ui:prop.threadSize}} s seznama: metrični od M2 do M24, palčni UNC in UNF od št. 4 do 1 palca, UNEF od št. 12 do 1 11/16 palca ter 8-UN od 1 1/8 do 2 1/4 palca, cevni navoji G1/16 do G4 ter navoji NPT in navoji za steklenice (spodaj). Za vsako drugo velikost sam spremeni {{ui:prop.diameter}} ali {{ui:prop.pitch}}; seznam potem pokaže {{ui:thread.customSize}}. Pri palčni velikosti, velikosti G ali velikosti NPT polje namesto koraka v milimetrih vpraša po {{ui:prop.threadsPerInch}}.
 
 Seznam razvršča velikosti po vrstah, vrstica pod poljem pa navede vrsto izbrane velikosti, s primeri iz vsakdana:
 
@@ -99,7 +99,7 @@ Stožčasti zobnik vzame evolventne zobe in jih proti zgornji strani zmanjšuje.
 
 {{ui:gear.profileSimple}} so ravni zobje, ki so jih imeli vsi zobniki doslej. Tam {{ui:prop.toothSize}} in {{ui:prop.toothWidth}} nastaviš ročno. Starejši načrti ju obdržijo, dokler ne preklopiš oblike zob. {{ui:prop.centerHole}} je pri vseh treh oblikah zob.
 
-{{ui:gear.internal}} ima zobe znotraj: obroč, v katerem teče manjši zobnik, kot zunanji venec planetnega gonila. Nastaviš ga kot evolventni ali okrogli zobnik prek {{ui:prop.teeth}}, {{ui:prop.gearModule}} in {{ui:prop.gearBacklash}}; zraven pride {{ui:prop.gearRim}}, obroč zunaj okoli zob. Zunanji premer je modul × (zobje + 2,5) plus dvakrat venec, pri okroglih zobeh modul × (zobje + 1,7). Zobnik z istim modulom teče v njem, če njegovo središče stoji (zobje notranjega zobnika − njegovi zobje) × modul / 2 ob središču notranjega zobnika; če izbereš oba, polje z lastnostmi navede to razdaljo. Za planetni komplet velja: zobje notranjega zobnika = zobje sončnega zobnika + 2 × zobje planeta, na primer 30 = 12 + 2 × 9. Sredinske izvrtine notranji zobnik nima, saj je sam obroč. Med 25 in 33 zobmi so njegovi vrhovi zob do četrtine modula krajši, ker bi sicer na osnovnem krogu nastal drobcen rob; na zobatenje to ne vpliva. Pri evolventnih zobeh naj ima pogonski zobnik vsaj 9 zob, notranji zobnik pa vsaj 8 zob več, sicer se vrhovi zob lahko zatikajo.
+{{ui:gear.internal}} ima zobe znotraj: obroč, v katerem teče manjši zobnik, kot zunanji venec planetnega gonila. Nastaviš ga kot evolventni ali okrogli zobnik prek {{ui:prop.teeth}}, {{ui:prop.gearModule}} in {{ui:prop.gearBacklash}}; zraven pride {{ui:prop.gearRim}}, obroč zunaj okoli zob. Zunanji premer je modul × (zobje + 2,5) plus dvakrat venec, pri okroglih zobeh modul × (zobje + 1,7). Zobnik z istim modulom teče v njem, če njegovo središče stoji (zobje notranjega zobnika − njegovi zobje) × modul / 2 ob središču notranjega zobnika; če izbereš oba, polje z lastnostmi navede to razdaljo. Za planetni komplet velja: zobje notranjega zobnika = zobje sončnega zobnika + 2 × zobje planeta, na primer 30 = 12 + 2 × 9. Sredinske izvrtine notranji zobnik nima, saj je sam obroč. Med 25 in 33 zobmi so njegovi vrhovi zob do četrtine modula krajši, ker bi sicer na osnovnem krogu nastal drobcen rob; na zobatenje to ne vpliva. Pri evolventnih zobeh layerling iz obeh števil zob, pritisnega kota in zračnosti preveri, ali se zobje zadevajo, in opozori, ko prekrivanje preseže dvajsetino modula.
 
 {{ui:gear.rack}} je zobnik z neskončnim polmerom: letev z zobmi na eni strani, katere boki so pri evolventnih zobeh ravne črte v zahvatnem kotu. Njena širina (vzdolž X) je zobje × delitev, delitev je π × modul; zato je več zobatih letev z istim modulom mogoče brez šiva položiti druge ob drugo, konci ležijo vsakič v vrzeli med zobmi. Dolžina (vzdolž Y) je debelina letve in je prosta, dokler zobje in pol milimetra letve gredo noter. Zobje kažejo naprej, proti gledalcu začetnega pogleda; zobato letev zavrti, kot jo potrebuješ. Zobnik z istim modulom se kotali po njej, če njegovo središče stoji njegovi zobje × modul / 2 pred delilno črto; delilna črta leži en modul za vrhovi zob, pri okroglih zobeh 0,6 modula. Notranji zobnik in zobata letev obstajata z evolventnimi in z okroglimi zobmi, ne s preprostimi; pri menjavi vrste zobnika modul ostane.
 
@@ -146,6 +146,22 @@ Profil {{ui:bentTube.profileRectangle}} je ploščata reža: {{ui:prop.height}} 
 Profil {{ui:bentTube.profileUChannel}} je odprt kanal za LED trak, LED cev ali kable (Discussion #2929): {{ui:prop.height}} in {{ui:prop.width}} sta zunanji meri brez reber, {{ui:prop.bentTubeWall}} je dno in stranici, po zunanji strani vsake stranice pa teče rebro pod 45°. {{ui:prop.uChannelLid}} pred kanal položi pokrov, obrnjen, kot se tiska: ploščo z obrobo na vsaki strani, katere kavelj pod 45° zaskoči pod rebro, z zračnostjo tiskalnika. Pokrov sledi kanalu skozi vsak zavoj in spremembo, zato nima lastnih ročic za velikost, oba pa se tiskata ležeče brez podpor. Pri vsakem profilu vrstica pod mero pove, koliko ostane znotraj.
 
 ![U-kanal z zavojem in pred njim njegov pokrov, obrnjen, kot se tiska. Stikalo Pokrov na zaskok v nastavitvah je vklopljeno.](shot:u-channel-lid)
+
+Pri okrogli cevi z okroglo odprtino {{ui:prop.bellEnd}} razširi začetek, konec ali oba v natično objemko za drugo cev enakega zunanjega premera, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (iz izmerjene zračnosti tiskalnika) in notranjim 45° stožcem. Objemka leži v ravnem končnem delu, pri vključenem {{ui:prop.tubeBoreHole}} pa izreže tudi svojo širšo odprtino. Z objemko navzdol podpore niso potrebne zaradi 45° stožca (tudi zgoraj se tiska); najprej natisni kratek vzorec — zrakotesnost ni zagotovljena.
+
+## Cevni fitingi
+
+{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.coupler}} (2 ravna konca), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
+
+![Koleno z dvema premeroma in Y-odcep s tremi premeri na tiskalni plošči.](shot:pipe-fitting)
+
+Pri tipu {{ui:pipeFitting.type.coupler}} sta konec A spodaj in konec B zgoraj na isti ravni osi — po istih pravilih nastanejo spojka, redukcija, podaljšek ali notranji konektor. {{ui:prop.pipeFittingMiddleLength}} (0 do 200 mm, privzeto 0) doda raven del med stožcema; pri 0 si enaki objemki delita en sredinski 45° omejevalnik na obeh straneh.
+
+Pri {{ui:pipeFitting.type.tee}} ali {{ui:pipeFitting.type.wye}} vklop {{ui:prop.pipeFittingCurvedBranch}} mehko ukrivi odcep iz glavne cevi namesto ravnega spoja — kot sanitarni T-kos (izstop pri 60° in lok do 90°) ali dolg ukrivljen Y-odcep (izstop pri 45° in lok do 60°–90°, privzeto 90°). {{ui:prop.pipeFittingBendRadius}} nato uravnava lok enako kot pri kolenu.
+
+Konec A stoji spodaj na plošči, B je izhod ali vrh, C pa odcep. Pri {{ui:pipeFitting.connection.socket}} vnesi **zunanji premer** cevi, pri {{ui:pipeFitting.connection.spigot}} pa **notranji premer** cevi ali fitinga. Kombinacija obeh na kolenu ustvari vtično koleno. {{ui:prop.pipeFittingClearance}} doda zračnost spoja na vsaki strani (začne z izmerjeno zračnostjo tvojega tiskalnika), {{ui:prop.pipeFittingWall}} pa povsod nastavi enako debelino stene.
+
+Tiskaj stoje na koncu A: 45° Y-odcep se tiska brez podpor, medtem ko T-odcep in zunanja stran 90° kolena potrebujeta podpore. Najprej poskusno natisni en kratek konec. PLA se pri toplem izpuhu zmehča, tiskani spoji pa niso zagotovljeno neprepustni za dim — spoje vedno preveri in po potrebi zatesni s trakom.
 
 ## Prehod
 
@@ -254,6 +270,8 @@ Za fotografijo položi orodja na list papirja na temnejši mizi, tako kot naj le
 {{ui:toolInsert.view.sheet}} pod {{ui:toolInsert.view}} pokaže fotografijo z okvirom okoli lista. Če kateri vogal okvira ni na mestu ali lista ni bilo mogoče najti, povleci štiri vogale na vogale lista. Vogal, ki ga je fotografija odrezala, lahko povlečeš v sivi rob okoli fotografije, tja, kjer leži; del lista, ki ga fotografija ne kaže, šteje kot prazen papir. {{ui:toolInsert.view.pockets}} pokaže poravnan list z vrisanimi ležišči. {{ui:toolInsert.sensitivity}} določa, koliko fotografije šteje za orodje: zvišaj jo, če svetlo ali svetleče orodje ni zajeto v celoti, in znižaj jo, če so zajete tudi sence. Drobne pike se izpustijo, luknja v orodju, na primer oko obročnega ključa, pa se zapolni, tako da orodje leži v enem ležišču.
 
 Če je bilo za orodje vzeto nekaj, kar ni orodje - madež, senca, oznaka na papirju -, izberi {{ui:toolInsert.clickMode.pocket}} pod {{ui:toolInsert.clickMode}} in klikni v njegovo ležišče: nariše se črtkano in ostane zunaj vložka. Drugi klik ga vrne. Gumb v zgornjem desnem kotu slike ({{ui:toolInsert.enlarge}}) pokaže sliko veliko nad urejevalnikom, da lahko natančno postaviš vogale in vdolbine za prste; isti gumb ali Esc jo spet pomanjša.
+
+Kjer veliko majhnih orodij leži tesno skupaj, sliko povečaj: s kolescem miške nad sliko, z dvema prstoma ali z gumbi ob njenem desnem robu. Povleci z desno ali srednjo tipko miške ali z dvema prstoma, da sliko premakneš; {{ui:toolInsert.zoomWhole}} jo spet pokaže celo. To deluje v majhni in v veliki sliki.
 
 Kjer slika obrisa ni dala dobro - zajeta je bila senca, manjka bleščeč del -, izberi {{ui:toolInsert.clickMode.outline}} pod {{ui:toolInsert.clickMode}}: vsak obris nato pokaže svoje točke. Povleci točko, da jo premakneš, klikni na črto, da dodaš novo, in klikni na točko, da jo odstraniš; najlažje gre v veliki sliki. {{ui:toolInsert.outlineUndo}} razveljavi zadnjo spremembo, {{ui:toolInsert.outlineReset}} vrne vse obrise. Ročno popravljeno ležišče ostane, kot si ga naredil, ko spremeniš {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} ali {{ui:toolInsert.smoothing}}, zato to nastavi najprej. Če premakneš vogale lista ali izbereš drugo fotografijo, se popravki izgubijo. Obris, ki seka samega sebe ali sega v drugo ležišče, postane rdeč, in vložek je mogoče narediti šele, ko je to popravljeno.
 
@@ -402,6 +420,7 @@ Pod {{ui:prop.hingeLeafStyle}} izbira {{ui:hinge.leafFingers}} da vsakemu členk
 
 {{ui:hinge.styleSnap}} naredi tečaj, katerega polovici natisneš ločeno in nato zaskočita skupaj. Členki zadnjega krila kot običajno nosijo trn; členki sprednjega krila so sponke, zgoraj odprte, na strani, ki je pri zaprtem tečaju obrnjena proti drugemu krilu. Odprtina je ožja od trna za vrednost {{ui:prop.hingeSnapGrip}}, privzeto 0,3 mm, poševni rob pod 45° ob njej pa vodi trn noter. Tečaj razstavi z ukazom {{ui:inspector.separateParts}} in obe polovici natisni ležeče, kot sta, brez podpor: sponke so odprte tam, kjer bi izvrtina potrebovala most, trn pa premosti le kratke reže med svojimi členki. Za sestavljanje položi polovico s sponkami na trn, kot da bi bil tečaj zaprt, in pritisni, da zaskoči; potem se prosto vrti z zračnostjo ({{ui:prop.hingeClearance}}) okoli trna. Večji prijem drži trdneje, a potrebuje več sile: če sponka poči, ga zmanjšaj; če se polovici prelahko ločita, ga povečaj. Z možnostjo {{ui:hinge.leafRaised}} se sprednje krilo dvigne le, če se pod odprtino še drži svoje sponke.
 
+Kadar {{ui:prop.hingeAngle}} pri trenutnih merah zloži krili drugo v drugo, te na to opozori opomba pod poljem, ne da bi spremenila tečaj.
 Kot pri tečaju pokrova da {{ui:prop.hingeTeardrop}} luknjam zgoraj konico 45°, da se ne povesijo, ko se tečaj tiska leže. Konica vedno kaže navzgor, tudi ko je sprednje krilo zloženo z {{ui:prop.hingeAngle}}, in nad sabo pusti vsaj 0,8 mm členka; pri debelem trnu v majhnem členku se začne malo nižje. Deluje pri vseh slogih razen {{ui:hinge.styleCone}}, ki nima luknje, in {{ui:hinge.styleSnap}}, katerega sponke so zgoraj odprte. Za kos filamenta kot trn izberi {{ui:prop.hingePinless}}, nastavi {{ui:prop.hingePinDiameter}} na svoj filament (1,75 mm) in vklopi {{ui:prop.hingePinTight}}: luknje zadnjega krila so tedaj od trna večje le za polovico zračnosti (vsaj 0,05 mm) na stran, zato se v njih trdno drži in ne zdrsne ven, sprednje krilo pa se vrti na njem s polno zračnostjo, po enakem pravilu kot pri tečaju pokrova. Če filament ne gre noter, povečaj {{ui:prop.hingeClearance}}.
 
 Povečava ali pomanjšava tečaja z vklopljeno možnostjo {{ui:inspector.keepProportions}} sorazmerno spremeni tudi zatič, debelino kril, stožec, zaokrožitev vogalov in širino člena, zračnost pa ostane enaka.
@@ -409,6 +428,8 @@ Povečava ali pomanjšava tečaja z vklopljeno možnostjo {{ui:inspector.keepPro
 ## Zložljiv ročaj
 
 {{ui:shape.foldingHandle}} v {{ui:library.section.connections}} je ročaj za nošenje, ki se zloži na ploščato in natisne naenkrat že sestavljen: lok z roko na vsakem koncu, in vsaka roka se konča z okroglim očesom, ki se vrti na zatiču, ki štrli iz nosilca ob njem. Nastane zložen. Nosilca in zatiča stojita na ploskvi, ročaj pa leži {{ui:foldingHandle.play}} nad njo, kot reža, ki jo rezalnik pusti med delom in podporami: po tisku ga enkrat potisni navzgor, odlepi se in vrti. V njegovi kartici nastaviš {{ui:foldingHandle.span}} (prostor med rokama), {{ui:foldingHandle.reach}} (od zatičev do zunanje strani loka), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} in {{ui:foldingHandle.pin}}; zatič ostane dovolj tanek, da očesu ostane obroč 1,2 mm, vendar sam ni nikoli tanjši od 1,5 mm. {{ui:foldingHandle.play}} je reža okoli vsakega zatiča, ob vsakem očesu in pod zloženim ročajem, za začetek 0,3 mm; če si izmeril zračnost svojega tiskalnika, ročaj začne z njo.
+
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
 
 Pod {{ui:foldingHandle.mount}} postavi {{ui:foldingHandle.mount.external}} nosilca na ploskev, na katero spustiš ročaj: združi ga s telesom in nosilca se spojita z njim, ročaj pa ostane prost. {{ui:foldingHandle.mount.recessed}} položi ročaj v lastno korito, dno in rob okoli vdolbine, v kateri leži zloženi ročaj, poravnan z robom in s prostorom za prste pred lokom. Kartica pokaže velikost korita: pogrezni ga v enako debelo steno ali z luknjo kvadra izreži odprtino te velikosti in vstavi korito. Vsaka sprememba naredi ročaj znova okoli zatičev, zato ostane, kjer je.
 
@@ -496,6 +517,20 @@ Na ploščah Raspberry Pi je reža za kartico microSD prav tako priključek na l
 
 Spremeni ga v luknjo in ga združi s svojim delom, pa si izreže svoj prostor. {{ui:stepperMotor.clearance}} doda prostor vsenaokrog, za natisnjen del 0,2 do 0,5 mm. Gred je takrat okrogla, brez ploskve, da se v svoji luknji lahko vrti. {{ui:stepperMotor.pilotReach}} in {{ui:stepperMotor.screwReach}} podaljšata centrirni rob in luknje za vijake skozi steno, na katero je motor privit, {{ui:stepperMotor.connectorReach}} pa podaljša odprtino priključka vstran skozi steno ohišja: vsakič malo več, kot je stena debela. Luknje za vijake ostanejo na svojem mestu, karkoli spremeniš.
 
+### Linearna vodila
+
+{{ui:shape.linearRail}} je miniaturno vodilo v resnični velikosti, MGN9 ali MGN12, in pride skupaj z vozičkom, da okoli njega gradiš dele tiskalnikov in strojev. Na kartici sta {{ui:linearRail.size}} in {{ui:prop.length}}, od 50 do 1500 mm. Z možnostjo {{ui:linearRail.centred}} luknje za vijake pustijo na obeh koncih enak ostanek; če so na tvojem vodilu drugje, jo izklopi in nastavi {{ui:linearRail.firstHole}}. Mere so iz objavljenih risb, zato pred tiskanjem izmeri svoje vodilo.
+
+![Linearno vodilo z vozičkom v knjižnici oblik.](shot:linear-rail)
+
+Povleci voziček ({{ui:shape.linearCarriage}}) vzdolž vodila; ko vodilo premakneš ali zavrtiš, gre z njim. Izklopi {{ui:linearRail.carriage}} in voziček leži poleg vodila kot samostojno telo, ki ga lahko uporabiš tudi brez vodila. C je kratek voziček, H dolg.
+
+Naredi iz vodila ali vozička luknjo in ga združi s svojim delom, pa izreže svoje mesto. {{ui:stepperMotor.clearance}} doda prostor, {{ui:stepperMotor.screwReach}} pa pelje luknje za vijake naprej skozi tvoj del: pri vodilu nazaj, pri vozičku navzgor.
+
+Natisnjen voziček drsi po natisnjenem vodilu: dva klina v njegovem utoru sedita v kroglinih žlebovih. {{ui:linearCarriage.slotGap}} je prostor med njimi, za začetek 0,2 mm: izberi več, če zatika, in manj, če je ohlapen. Voziček natisni stoje, kot je, brez podpor. Za čist most nad utorom v Bambu Studiu nastavi pretok mostu na 1,6 in hitrost mostu na 10 mm/s. Te vrednosti so preizkušene s PETG in šobo 0,4 mm na Bambu Lab P2S.
+
+![Voziček stoji na plošči, kot se tiska, z utorom spodaj.](still:linear-carriage-print)
+
 ## Stopničasta in udirna izvrtina
 
 Glava vijaka pogosto ne sme štrleti. {{ui:shape.counterbore}} za to izreže okroglo žep za valjasto glavo (DIN 912), {{ui:shape.countersink}} stožec za vijak z udirno glavo (DIN 7991). Obe stojita z glavo navzgor: {{ui:prop.screwHoleHead}} je premer žepa ali stožca, {{ui:prop.screwHoleShaft}} izvrtina pod njim, {{ui:prop.screwHoleLength}} celotna dolžina. Pri stopničasti izvrtini nastaviš {{ui:prop.screwHoleHeadDepth}}, pri udirni {{ui:prop.screwHoleAngle}} (90° ustreza vijakom z udirno glavo). Privzete vrednosti ustrezajo vijaku M3.
@@ -522,6 +557,8 @@ Vijake s cilindrično glavo prodajajo po dolžini pod glavo, vijake s pogreznjen
 
 {{ui:shape.screwBoss}} je steber, na katerega se v ohišju privije pokrov ali tiskanina: okrogel, z luknjo od zgoraj. Pri {{ui:prop.screwBossFastener}} izbereš, kaj pride vanj. {{ui:screwBoss.insert}} je medeninast vložek, ki ga vtisneš s spajkalnikom: {{ui:prop.screwBossSize}} ponuja M2 do M5 in #2-56 do 1/4-20, luknjo takšno, kot jo želijo običajni vložki (M3: 4,0 mm za vložek dolžine 5,7 mm), milimeter globljo od vložka, da ima izrinjena plastika prostor, in steber približno dvakrat debelejši od luknje. {{ui:screwBoss.selfTapping}} si navoj ureže sam: ST2,2 do ST4,2 (DIN 7981), vijaki za plastiko od 2,5 do 5 mm (K25–K50) ali #2 do #10, s predvrtino približno 0,8 × vijak, stebrom 2,5 × in luknjo, ki je milimeter globlja od 2,5 vijaka. {{ui:screwBoss.custom}} vzame premer in globino, ki ju vpišeš.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} in {{ui:prop.screwBossDiameter}} lahko spremeniš ročno; pod premerom piše, kako debela je stena okoli luknje, z opozorilom, če je tanjša, kot jo potrebuje pritrditev. Luknja, globoka kot steber, gre skozi. Ustje luknje ima majhen posnetek, da vložek ali vijak najde pot. {{ui:prop.screwBossGussets}} doda eno do šest tankih reber od stebra do dna; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} in {{ui:prop.screwBossGussetThickness}} določajo, kako daleč, kako visoka in kako debela so.
 
 Postavi steber na dno izdolbljene škatle in ga združi z njo; v pokrovu nad njim sprejme glavo vijaka {{ui:shape.counterbore}} kot luknja. Nastavljen kot luknja in združen s polnim delom izreže le svojo luknjo – ležišče za vložek ali vijak, s posnetim robom –, tako dobi lasten blok ali steber slepo luknjo za vložek; luknja se začne tam, kjer je njegov vrh. Natisnjene luknje so nekoliko manjše, kot so narisane: najprej natisni en steber za preizkus in {{ui:prop.screwBossHole}} popravi za desetinko ali dve.
@@ -529,6 +566,7 @@ Postavi steber na dno izdolbljene škatle in ga združi z njo; v pokrovu nad nji
 ## Zaskočna kljukica
 
 Pokrov, ki zaskoči, ne potrebuje vijakov. {{ui:shape.snapFit}} je kljukica na podnožju s svojim parom, zaskočko. Ko je {{ui:prop.snapFitPart}} na {{ui:snapFit.both}}, stojita oba tam, kjer sedita zaskočena, zato ju postaviš na pokrov in škatlo hkrati; {{ui:snapFit.hook}} ali {{ui:snapFit.catch}} naredi samo enega. Zob ima spodaj poševnino, po kateri zdrsne noter, {{ui:prop.snapFitLeadAngle}} (30° gre lahko), zgoraj pa ploskev, ki drži: pri {{ui:prop.snapFitRetainAngle}} 90° drži trajno, pri 45° se da spet razstaviti. {{ui:prop.snapFitUndercut}} pove, kako daleč seže zob pod zaskočko, {{ui:prop.snapFitClearance}} pa razmik med njima.
+Če je {{ui:prop.snapFitClearance}} enaka ali večja od {{ui:prop.snapFitUndercut}}, te opomba opozori, da kavelj ne zagrabi.
 
 ![Kljukica in zaskočka zaskočne kljukice, kot sedita zaskočeni.](shot:snap-fit)
 
@@ -547,6 +585,8 @@ Zaponka s sponko, kot na pokrovu baterije fotoaparata, ki jo sam postaviš na ka
 ## Rebra
 
 {{ui:shape.rib}} ojača dno ali steno. Kot {{ui:rib.straight}} je dolgo, visoko in debelo, kot nastaviš, {{ui:prop.ribTop}} raven, zaobljen ali posnet. Kot {{ui:rib.gusset}} je trikotnik, ki podpre steno ob dno: {{ui:prop.ribGussetFoot}} vzdolž dna, {{ui:prop.ribGussetLeg}} navzgor po steni, oba konca na kratko odrezana, da se lepo natisneta.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Če vklopiš {{ui:prop.ribFoot}}, stoji rebro po vsej dolžini na tanki plošči, na sredini nje in ožje od nje (pri vozlovni pločevini pod stranico ob dnu); plošča drži rebro na tiskalni podlagi ali dnu, zato stoji tudi tanjše rebro. Podnožje je na začetku trikrat širše od rebra in debelo 0,8 mm; {{ui:prop.ribFootWidth}} se meri čez vso širino, zato je oblika enako široka kot podnožje, {{ui:prop.ribFootThickness}} pa od spodaj navzgor.
 

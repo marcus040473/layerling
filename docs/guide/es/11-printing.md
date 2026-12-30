@@ -76,6 +76,8 @@ El nervio es un cuerpo de malla: para cambiarlo, bórralo y vuelve a hacerlo. Ca
 
 Cada impresora imprime los agujeros un poco más pequeños y los pasadores un poco más gruesos de lo dibujado, cada una en su propia medida, así que la holgura que necesitan dos piezas impresas es al principio una suposición. Mejor mídela una vez: en los ajustes, en {{ui:workspace.workplane}}, {{ui:workspace.fitTestMake}} pone una prueba de ajuste en la cama. Es una placa de 60 × 20 × 4 mm con siete agujeros para un pasador de 5 mm, cada uno dibujado de 5 mm más dos veces 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 o 0,40 mm, con el valor en relieve al lado, y el propio pasador de 5 mm, de pie junto a la placa con un pequeño chaflán arriba. Está hecha de formas normales, así que se imprime con el resto de la cama, sin soportes.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 En una impresora cuya cama se mueve adelante y atrás, el pasador alto y delgado puede tambalearse, soltarse o salir ondulado en su base, con borde o sin él. Marca {{ui:workspace.fitTestBase}} antes de crear la prueba de ajuste: el pasador se apoya entonces en una pequeña placa de 10 mm que se agarra a la cama. No toca la pared de su alojamiento, sino que descansa sobre un pequeño saliente en su fondo; tras imprimir, mueve el pasador de un lado a otro y se desprende.
 
 Imprímela tal como está y luego mete el pasador, con el chaflán por delante, en los agujeros, empezando por el más estrecho. **El agujero más estrecho en el que el pasador aún gira** da la holgura de tu impresora. Escribe su número en {{ui:workspace.printerPlay}} o haz clic en él entre los valores bajo el campo. La holgura es por lado, en milímetros, y el navegador la guarda para todos los diseños; un campo vacío significa sin medir.
@@ -103,6 +105,7 @@ Lo que el papel no muestra son las desviaciones de tu impresora 3D: el plástico
 - **{{ui:printCheck.contact.title}}**: una pieza en la placa cuya primera capa es muy pequeña para su altura, como una esfera o un cono sobre su punta. Puede despegarse mientras se imprime. El aviso salta por debajo de 0,5 mm² de apoyo, medido a 0,1 mm sobre la placa, por cada milímetro de altura: una esfera siempre queda por debajo, un cubo de 10 mm tiene 10.
 - **{{ui:printCheck.overhang.title}}**: las mismas cifras que **Mostrar voladizos**, con el ángulo ajustado allí.
 - **{{ui:printCheck.openMesh.title}}**: una malla importada con aristas abiertas, o aristas que comparten tres caras o más. El laminador tiene que adivinar dónde está el interior.
+  Cuando las aberturas son pequeñas o pequeños huecos planos, {{ui:printCheck.openMesh.closeHoles}} las cierra en un solo paso de deshacer y comprueba que la malla quede cerrada; las aberturas grandes siguen abiertas.
 
 ![Una bandeja cuya pared derecha solo tiene 0,6 mm: Comprobar impresión la pinta de rojo y la indica en la ventana.](shot:print-check)
 

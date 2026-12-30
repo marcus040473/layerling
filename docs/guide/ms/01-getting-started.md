@@ -42,7 +42,7 @@ Tudingkan tetikus pada butang untuk melihat namanya. Jika anda tidak pasti fungs
 
 ### Nyahkumpul
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) meleraikan semula kumpulan yang dipilih menjadi bentuk-bentuk asalnya.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) meleraikan semula kumpulan yang dipilih menjadi bentuk-bentuk asalnya. Ia juga meleraikan jasad daripada lakaran yang mempunyai beberapa garisan luar berasingan menjadi satu jasad bagi setiap garisan luar, masing-masing dengan lakarannya sendiri.
 
 ### Tetapan ruang kerja
 
@@ -53,6 +53,8 @@ Tudingkan tetikus pada butang untuk melihat namanya. Jika anda tidak pasti fungs
 {{ui:common.theme}} di bahagian paling atas memilih rupa layerling: mengikut sistem anda, cerah, perak, gelap atau grafit.
 
 ### Namakan semula reka bentuk
+
+= {{ui:dashboard.nameAndDescription}} membuka satu tetingkap untuk nama dan perihalan reka bentuk.
 
 {{ui:editor.renameProject}}: ikon pensel di sebelah nama di bahagian paling atas. Taip nama baharu dan tekan [[Enter]]. Butang di sebelahnya, {{ui:dashboard.nameAndDescription}}, membuka satu tetingkap untuk kedua-duanya, nama dan keterangan.
 
@@ -90,6 +92,8 @@ Di bahagian bawah tetingkap: {{ui:dashboard.sponsor}} membawa ke halaman tempat 
 
 ### Mod fokus
 
+= Memberi lebih ruang untuk kerja dengan menyembunyikan baris tajuk dan pengaki; klik butang keluar pada bar fokus ringkas atau tekan [[Ctrl]]+[[Shift]]+[[F]] untuk kembali.
+
 Pada skrin kecil, {{ui:focusMode.enter}} memberikan ruang baris tajuk dan pengaki kepada kerja anda: butang dengan dua anak panah yang menghala keluar di penjuru kanan atas, [[Ctrl]]+[[Shift]]+[[F]] atau carian arahan menghidupkannya. Reben bergerak ke atas dan paparan memanjang hingga ke pinggir tetingkap. Satu bar kecil di bawah reben mengekalkan ikon rumah untuk halaman permulaan, butang tambah untuk {{ui:dashboard.createDesign}}, tab {{ui:editor.modeGeometry}} dan {{ui:editor.modeSketch}}, kanta pembesar, tetapan dan butang dengan dua anak panah yang menghala ke dalam untuk menamatkan mod fokus; seret bar tersebut pada pemegangnya ke tempat lain, dan klik dua kali pada pemegangnya mengembalikannya ke tempat asal. layerling mengingati pilihan ini dalam pelayar ini, dan apabila pelayar memenuhi keseluruhan skrin (F11), ia bertukar ke mod fokus secara automatik.
 Bar itu juga memaparkan nama reka bentuk; klik padanya untuk menamakan semula reka bentuk tanpa meninggalkan mod fokus.
 Biarkan penunjuk tetikus di tepi bawah tetingkap untuk memunculkan pengaki di atas paparan; ia hilang semula sejurus selepas anda mengalihkannya.
@@ -117,6 +121,8 @@ Sebagai contoh, kita bina sebuah kiub berlubang.
 Beginilah cara lubang tembus, alur dan poket dibuat. Bab [Pejal dan lubang](chapter:solids-and-holes) menerangkannya secara terperinci.
 
 ## Baharu sejak lawatan terakhir anda
+
+= Membuka senarai ciri baharu bagi setiap versi, yang terbaharu dahulu.
 
 Apabila anda membuka layerling semula selepas sesuatu kemas kini, satu kad pada halaman permulaan menyenaraikan perkara yang telah ditambah sejak kali terakhir anda melawat: setiap versi sejak itu, dengan yang terbaharu di atas. Jika sudah lama tidak melawat, anda boleh menatal ke bawah di dalam kad tersebut. Di bawahnya, {{ui:whatsNew.earlier}} turut menambah versi-versi sebelum lawatan terakhir anda. Tutup kad ini dengan {{ui:whatsNew.dismiss}} dan ia tidak akan muncul lagi sehingga kemas kini seterusnya. {{ui:whatsNew.footerLink}} pada pengaki halaman permulaan menunjukkan penambahan terbaharu semula pada bila-bila masa. Dalam editor, butang {{ui:whatsNew.footerLink}} di sebelah {{ui:editor.guide}} di penjuru kanan atas, atau carian arahan, membuka senarai yang sama; ia kekal terbuka di sebelah reka bentuk anda sementara anda mencuba ciri baharu tersebut. Pelayar mengingati versi terakhir yang anda lihat, dan tiada maklumat tentang anda keluar daripadanya.
 

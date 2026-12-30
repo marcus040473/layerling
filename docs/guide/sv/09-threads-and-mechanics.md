@@ -19,7 +19,7 @@ Välj {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} b
 
 ![En skruv med cylindriskt huvud. Till höger: typ och huvudform, längre ned storlek, stigning och profil.](shot:thread-screw)
 
-Du väljer storlek under {{ui:prop.threadSize}} i en lista: metriskt från M2 till M24, tumstorlekarna UNC och UNF från No. 4 till 1 tum UNEF från No. 12 till 1 11/16 tum och 8-UN från 1 1/8 till 2 1/4 tum, rörgängorna G1/16 till G4 samt NPT- och flaskgängor (längre ned). För en annan storlek ändrar du själv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listan visar då {{ui:thread.customSize}}. För en tum-, G- eller NPT-storlek frågar fältet efter {{ui:prop.threadsPerInch}} i stället för stigningen i millimeter.
+Du väljer storlek under {{ui:prop.threadSize}} i en lista: metriskt från M2 till M24, tumstorlekarna UNC och UNF från No. 4 till 1 tum, UNEF från No. 12 till 1 11/16 tum och 8-UN från 1 1/8 till 2 1/4 tum, rörgängorna G1/16 till G4 samt NPT- och flaskgängor (längre ned). För en annan storlek ändrar du själv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listan visar då {{ui:thread.customSize}}. För en tum-, G- eller NPT-storlek frågar fältet efter {{ui:prop.threadsPerInch}} i stället för stigningen i millimeter.
 
 Listan grupperar storlekarna efter serie, och en rad under fältet namnger serien för den storlek du valt, med vardagliga exempel:
 
@@ -99,7 +99,7 @@ Det koniska kugghjulet tar evolventkuggarna och gör dem mindre uppåt mot toppe
 
 {{ui:gear.profileSimple}} är de raka kuggar som alla kugghjul haft hittills. Där ställer du in {{ui:prop.toothSize}} och {{ui:prop.toothWidth}} för hand. Äldre designer behåller dem tills du ändrar kuggform. Alla tre kuggformerna har {{ui:prop.centerHole}}.
 
-{{ui:gear.internal}} har sina kuggar riktade inåt: en ring som ett mindre kugghjul löper inuti, som ytterringen i en planetväxel. Du ställer in den som ett evolvent- eller rundkuggshjul med {{ui:prop.teeth}}, {{ui:prop.gearModule}} och {{ui:prop.gearBacklash}}, plus {{ui:prop.gearRim}}, kransen utanför kuggarna. Ytterdiametern är modul × (kuggar + 2,5) plus dubbla kransen, med runda kuggar modul × (kuggar + 1,7). Ett kugghjul med samma modul löper i den när dess centrum ligger (kuggringens kuggar − dess egna kuggar) × modul / 2 från ringens centrum; markera båda så visar egenskapspanelen det avståndet. För en planetväxel gäller kuggringens kuggar = solhjulets kuggar + 2 × planethjulets kuggar, exempelvis 30 = 12 + 2 × 9. En kuggring har inget centrumhål, den är själva ringen. Mellan 25 och 33 kuggar blir dess kuggtoppar upp till en kvarts modul kortare, eftersom det annars skulle uppstå en liten kant vid bascirkeln; ingreppet påverkas inte. Med evolventkuggar bör drevet ha minst 9 kuggar och kuggringen minst 8 kuggar fler än drevet, annars kan kuggtopparna ta i varandra.
+{{ui:gear.internal}} har sina kuggar riktade inåt: en ring som ett mindre kugghjul löper inuti, som ytterringen i en planetväxel. Du ställer in den som ett evolvent- eller rundkuggshjul med {{ui:prop.teeth}}, {{ui:prop.gearModule}} och {{ui:prop.gearBacklash}}, plus {{ui:prop.gearRim}}, kransen utanför kuggarna. Ytterdiametern är modul × (kuggar + 2,5) plus dubbla kransen, med runda kuggar modul × (kuggar + 1,7). Ett kugghjul med samma modul löper i den när dess centrum ligger (kuggringens kuggar − dess egna kuggar) × modul / 2 från ringens centrum; markera båda så visar egenskapspanelen det avståndet. För en planetväxel gäller kuggringens kuggar = solhjulets kuggar + 2 × planethjulets kuggar, exempelvis 30 = 12 + 2 × 9. En kuggring har inget centrumhål, den är själva ringen. Mellan 25 och 33 kuggar blir dess kuggtoppar upp till en kvarts modul kortare, eftersom det annars skulle uppstå en liten kant vid bascirkeln; ingreppet påverkas inte. Med evolventkuggar kontrollerar layerling utifrån båda kuggantalen, ingreppsvinkeln och glappet om kuggarna går emot varandra, och varnar så snart överlappet överstiger en tjugondel av modulen.
 
 {{ui:gear.rack}} är kugghjulet med oändlig radie: en stång med kuggar längs ena sidan, vars flanker är raka linjer i ingreppsvinkeln med evolventkuggar. Dess bredd (längs X) är kuggar × delning, där delningen är π × modul, så att kuggstänger med samma modul hakar i varandra ände mot ände med varje ände i en kuggdal. Dess längd (längs Y) är stångens tjocklek och kan väljas fritt, så länge kuggarna och en halv millimeter stång får plats. Kuggarna pekar framåt, mot betraktaren i startvyn; vrid kuggstången som du behöver. Ett kugghjul med samma modul rullar på den när dess centrum står kuggar × modul / 2 framför delningslinjen; delningslinjen ligger en modul innanför kuggtopparna, 0,6 modul med runda kuggar. Kuggring och kuggstång finns med evolventkuggar och med runda kuggar, inte med enkla; byter du kugghjulstyp behålls modulen.
 
@@ -146,6 +146,22 @@ Profilen {{ui:bentTube.profileRectangle}} är en platt slits: {{ui:prop.height}}
 Profilen {{ui:bentTube.profileUChannel}} är en öppen kanal för en LED-list, LED-slang eller kablar (Discussion #2929): {{ui:prop.height}} och {{ui:prop.width}} är yttermåtten utan åsarna, {{ui:prop.bentTubeWall}} är botten och sidorna, och en 45°-ås löper längs utsidan av varje sida. {{ui:prop.uChannelLid}} lägger ett lock framför den, upp och ner som det skrivs ut: en platta med en kjol ner längs varje sida vars 45°-krok snäpper under åsen, med skrivarens spel. Locket följer kanalen genom varje böj och ändring, så det har inga egna storlekshandtag, och båda skrivs ut liggande utan stöd. För varje profil säger raden under måttet vad som blir kvar invändigt.
 
 ![En U-kanal runt en böj och framför den dess lock, upp och ner som det skrivs ut. Reglaget Snäpplock i inställningarna är på.](shot:u-channel-lid)
+
+För ett runt rör med rund öppning vidgar {{ui:prop.bellEnd}} start, slut eller båda till en insticksmuff för ett annat rör med samma ytterdiameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (från skrivarens uppmätta spel) och en 45° stoppkona inuti. Muffen ligger i det raka ändstycket och med {{ui:prop.tubeBoreHole}} skär även den vidare öppningen ut vid gruppering. Med muffen nedåt behövs inga stöd tack vare 45°-konan (uppåt fungerar också); provskriv en kort bit först — utskrivna fogar är inte garanterat lufttäta.
+
+## Rörkopplingar
+
+En {{ui:shape.pipeFitting}} kopplar ihop rör och slangar för utsug och ventilation. Under {{ui:prop.pipeFittingType}} väljer du {{ui:pipeFitting.type.elbow}} (15° till 90°), {{ui:pipeFitting.type.coupler}} (2 raka ändar), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° till 60° gren).
+
+![En böj med två storlekar och ett Y-rör med tre storlekar på byggplattan.](shot:pipe-fitting)
+
+På en {{ui:pipeFitting.type.coupler}} sitter ände A nedtill och ände B upptill på en rak axel — samma regler ger koppling, förminskning, förlängning eller inre skarv. {{ui:prop.pipeFittingMiddleLength}} (0 till 200 mm, standard 0) lägger till ett rakt stycke mellan konorna; vid 0 delar två lika muffar ett 45°-stopp i mitten.
+
+På ett {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} böjer {{ui:prop.pipeFittingCurvedBranch}} ut grenen mjukt från huvudröret i stället för rakt anslutning — som ett sanitets-T (utgång vid 60° och böj till 90°) eller en lång böjd Y-gren (utgång vid 45° och böj till 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styr då böjen precis som på en rörböj.
+
+Ände A står nederst på byggplattan, B är utloppet eller toppen och C är grenen. För {{ui:pipeFitting.connection.socket}} anger du rörets **ytterdiameter**, för {{ui:pipeFitting.connection.spigot}} **innerdiametern** på röret eller kopplingen. En av varje på en böj ger en insticksböj. {{ui:prop.pipeFittingClearance}} ger spel för hopsättning per sida (börjar med din skrivares uppmätta spel), och {{ui:prop.pipeFittingWall}} ställer in samma väggtjocklek överallt.
+
+Skriv ut stående på ände A: en 45° Y-gren skrivs ut utan stöd, medan T-grenen och utsidan av en 90° böj behöver stöd. Provskriv ut en kort ände först för att kontrollera passformen. PLA mjuknar vid varm frånluft och utskrivna skarvar är inte garanterat luft- eller röktäta — kontrollera alltid skarvarna och täta med tejp vid behov.
 
 ## Loft
 
@@ -254,6 +270,8 @@ För ett foto lägger du verktygen på ett pappersark på ett mörkare bord, så
 {{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} visar fotot med en ram runt arket. Om ett hörn på ramen sitter fel, eller om inget ark hittades, drar du de fyra hörnen till arkets hörn. Ett hörn som fotot har skurit bort kan dras ut i den grå kanten runt fotot, dit där det ligger; den del av arket som fotot inte visar räknas som tomt papper. {{ui:toolInsert.view.pockets}} visar det upprätade arket med fickorna inritade. {{ui:toolInsert.sensitivity}} ställer in hur mycket av fotot som räknas som verktyg: höj den när ett ljust eller blankt verktyg bara hittas delvis, och sänk den när skuggor kommer med. Små fläckar utelämnas, och ett hål i ett verktyg, som ögat på en ringnyckel, fylls igen så att verktyget ligger i en enda ficka.
 
 Om något som inte är ett verktyg togs för ett - en fläck, en skugga, ett märke på papperet - väljer du {{ui:toolInsert.clickMode.pocket}} under {{ui:toolInsert.clickMode}} och klickar i dess ficka: den ritas streckad och lämnas utanför insatsen. Ett andra klick sätter tillbaka den. Knappen i bildens övre högra hörn ({{ui:toolInsert.enlarge}}) visar bilden stor över redigeraren, så att du kan placera hörnen och greppurtagen exakt; samma knapp eller Esc gör den liten igen.
+
+Ligger många små verktyg tätt ihop, zooma in: med mushjulet över bilden, med två fingrar eller med knapparna vid dess högra kant. Dra med höger eller mellersta musknappen, eller med två fingrar, för att flytta bilden; {{ui:toolInsert.zoomWhole}} visar hela bilden igen. Det fungerar både i den lilla och i den stora bilden.
 
 Där bilden inte gav en bra kontur - en skugga kom med, en blank del saknas - väljer du {{ui:toolInsert.clickMode.outline}} under {{ui:toolInsert.clickMode}}: då visar varje kontur sina punkter. Dra i en punkt för att flytta den, klicka på linjen för att sätta en ny och klicka på en punkt för att ta bort den; det är lättast i den stora bilden. {{ui:toolInsert.outlineUndo}} ångrar den senaste ändringen, och {{ui:toolInsert.outlineReset}} tar tillbaka alla konturer. En ficka som du rättat för hand förblir som du gjorde den när du ändrar {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} eller {{ui:toolInsert.smoothing}}, så ställ in dem först. Om du flyttar arkets hörn eller väljer ett annat foto försvinner rättningarna. En kontur som korsar sig själv eller går in i en annan ficka blir röd, och insatsen kan göras först när det är åtgärdat.
 
@@ -403,6 +421,7 @@ Under {{ui:prop.hingeLeafStyle}} ger {{ui:hinge.leafFingers}} varje led ett eget
 
 {{ui:hinge.styleSnap}} gör ett gångjärn vars två halvor skrivs ut åtskilda och sedan snäpper ihop. Det bakre bladets leder bär sprinten som vanligt; det främre bladets leder är klämmor, öppna upptill, på den sida som vetter mot det andra bladet när gångjärnet är stängt. Öppningen är smalare än sprinten med måttet under {{ui:prop.hingeSnapGrip}}, från start 0,3 mm, och en 45°-fas vid mynningen leder in sprinten. Ta isär gångjärnet med {{ui:inspector.separateParts}} och skriv ut båda halvorna liggande som de är, utan stöd: klämmorna är öppna där ett hål annars skulle behöva en brygga, och sprinten spänner bara över de korta luckorna mellan sina leder. För att sätta ihop det lägger du klämhalvan på sprinten som om gångjärnet var stängt och trycker tills det klickar. Därefter vrids det fritt, med spelet ({{ui:prop.hingeClearance}}) runt sprinten. Ett större grepp håller stadigare men kräver mer kraft: spricker en klämma sänker du det, lossnar halvorna för lätt höjer du det. Med {{ui:hinge.leafRaised}} är det främre bladet bara upphöjt där det fortfarande sitter ihop med sin klämma under öppningen.
 
+När {{ui:prop.hingeAngle}} viker bladen in i varandra vid de aktuella måtten varnar en notis under fältet utan att ändra gångjärnet.
 Som i lockets gångjärn ger {{ui:prop.hingeTeardrop}} hålen en spets på 45° upptill, så att de inte sjunker när gångjärnet skrivs ut liggande. Spetsen pekar alltid uppåt, även när det främre bladet är vikt med {{ui:prop.hingeAngle}}, och lämnar minst 0,8 mm av leden ovanför sig; med en tjock sprint i en liten led börjar den lite lägre. Det fungerar med alla typer utom {{ui:hinge.styleCone}}, som saknar hål, och {{ui:hinge.styleSnap}}, vars klämmor är öppna upptill. För en bit filament som sprint väljer du {{ui:prop.hingePinless}}, ställer {{ui:prop.hingePinDiameter}} på ditt filament (1,75 mm) och slår på {{ui:prop.hingePinTight}}: hålen i det bakre bladet är då bara halva spelet (minst 0,05 mm) per sida större än sprinten, så den sitter fast där och glider inte ut, och det främre bladet vrider sig på den med hela spelet, enligt samma regel som i lockets gångjärn. Går filamentet inte in, öka {{ui:prop.hingeClearance}}.
 
 Skalar du ett gångjärn med {{ui:inspector.keepProportions}} följer pinne, bladtjocklek, kon, hörnavrundning och ledbredd med, medan spelet behålls.
@@ -410,6 +429,8 @@ Skalar du ett gångjärn med {{ui:inspector.keepProportions}} följer pinne, bla
 ## Fällbart handtag
 
 {{ui:shape.foldingHandle}} under {{ui:library.section.connections}} är ett bärhandtag som fälls ned platt och skrivs ut färdigmonterat i ett svep: en bygel med en arm i varje ände, och varje arm slutar i ett runt öga som vrider sig kring en tapp som sticker ut ur ett fäste bredvid. Det skapas nedfällt. Fästen och tappar står på ytan, och handtaget ligger {{ui:foldingHandle.play}} ovanför, springan en slicer lämnar mellan en del och dess stöd: tryck upp det en gång efter utskriften så lossnar det och vrider sig. I dess kort ställer du in {{ui:foldingHandle.span}} (utrymmet mellan armarna), {{ui:foldingHandle.reach}} (från tapparna till bygelns yttersida), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} och {{ui:foldingHandle.pin}}; tappen hålls så smal att ögat får en ring på 1,2 mm, men blir aldrig smalare än 1,5 mm. {{ui:foldingHandle.play}} är springan runt varje tapp, bredvid varje öga och under det nedfällda handtaget, 0,3 mm till att börja med; har du mätt din skrivares spel börjar handtaget med det.
+
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
 
 Under {{ui:foldingHandle.mount}} ställer {{ui:foldingHandle.mount.external}} fästena på ytan du släpper handtaget på: gruppera det med kroppen så blir fästena ett med den, medan handtaget förblir fritt. {{ui:foldingHandle.mount.recessed}} lägger handtaget i ett eget tråg, en botten och en kant runt en fördjupning där det nedfällda handtaget ligger, i jämnhöjd med kanten och med plats för fingrarna framför bygeln. Kortet visar trågets storlek: sänk ned det i en lika tjock vägg, eller skär en öppning av den storleken med ett lådhål och sätt i tråget. Varje ändring gör om handtaget kring tapparna, så det stannar där det är.
 
@@ -497,6 +518,20 @@ På Raspberry Pi-korten är microSD-kortplatsen också en kontakt vid vänstra k
 
 Gör den till ett hål och gruppera den med din del, så skär den ut sin egen plats. {{ui:stepperMotor.clearance}} ger utrymme runt om, 0,2 till 0,5 mm för en utskriven del. Axeln är då rund, utan sin plana yta, så att den kan snurra i sitt hål. {{ui:stepperMotor.pilotReach}} och {{ui:stepperMotor.screwReach}} för kragen och skruvhålen genom väggen som motorn skruvas fast i, och {{ui:stepperMotor.connectorReach}} för kontaktens öppning ut åt sidan genom chassiväggen: varje gång lite mer än väggens tjocklek. Skruvhålen står kvar där de är, vad du än ändrar.
 
+### Linjärskenor
+
+{{ui:shape.linearRail}} är en miniatyrskena i verklig storlek, MGN9 eller MGN12, och kommer med sin vagn, att bygga skrivar- och maskindelar runt. På kortet finns {{ui:linearRail.size}} och {{ui:prop.length}}, 50 till 1500 mm. Med {{ui:linearRail.centred}} lämnar skruvhålen lika mycket kvar i båda ändarna; sitter hålen någon annanstans på din skena, stäng av det och ställ in {{ui:linearRail.firstHole}}. Måtten kommer från publicerade ritningar, så mät din egen skena innan du skriver ut.
+
+![En linjärskena med sin vagn i formbiblioteket.](shot:linear-rail)
+
+Dra vagnen ({{ui:shape.linearCarriage}}) längs skenan; den följer med när du flyttar eller vrider skenan. Stäng av {{ui:linearRail.carriage}}, så ligger den bredvid skenan som en egen kropp, som du också kan använda utan skena. C är den korta vagnen, H den långa.
+
+Gör skenan eller vagnen till ett hål och gruppera den med din del, så skär den ut sin egen plats. {{ui:stepperMotor.clearance}} ger extra plats, och {{ui:stepperMotor.screwReach}} för skruvhålen vidare genom din del: skenans bakåt, vagnens uppåt.
+
+Utskriven glider vagnen på en utskriven skena: två kilar i spåret sitter i kulspåren. {{ui:linearCarriage.slotGap}} är platsen mellan dem, 0,2 mm till att börja med: välj mer om den kärvar, mindre om den glappar. Skriv ut vagnen stående som den är, utan stöd. För en ren bro över spåret ställer du i Bambu Studio in broflödet på 1,6 och brohastigheten på 10 mm/s. Värdena är provade med PETG och ett 0,4 mm-munstycke på en Bambu Lab P2S.
+
+![Vagnen står på plattan som den skrivs ut, med spåret nedtill.](still:linear-carriage-print)
+
 ## Planförsänkning och försänkning
 
 En skruvskalle ska ofta inte sticka upp. {{ui:shape.counterbore}} skär ut en rund ficka för en cylindrisk skruv (DIN 912), {{ui:shape.countersink}} en kon för en försänkt skruv (DIN 7991). Båda står med skalländen uppåt: {{ui:prop.screwHoleHead}} är diametern på fickan eller konen, {{ui:prop.screwHoleShaft}} hålet nedanför, {{ui:prop.screwHoleLength}} hela längden. På planförsänkningen ställer du in {{ui:prop.screwHoleHeadDepth}}, på försänkningen {{ui:prop.screwHoleAngle}} (90° passar försänkta skruvar). Standardvärdena passar en M3-skruv.
@@ -523,6 +558,8 @@ Skruvar med cylindriskt huvud säljs efter längden under skallen, försänkta s
 
 {{ui:shape.screwBoss}} är stolpen som ett lock eller ett kretskort skruvas fast i i ett chassi: en rund stolpe med ett hål uppifrån. Under {{ui:prop.screwBossFastener}} väljer du vad som ska ned i den. {{ui:screwBoss.insert}} är en gänginsats i mässing som pressas in med lödkolv: {{ui:prop.screwBossSize}} erbjuder M2 till M5 och #2-56 till 1/4-20, hålet så som vanliga insatser vill ha det (M3: 4,0 mm för en 5,7 mm lång insats), en millimeter djupare än insatsen så att plasten som trängs undan får plats, och stolpen omkring dubbla hålet. {{ui:screwBoss.selfTapping}} skär sin egen gänga: ST2.2 till ST4.2 (DIN 7981), plastskruvar på 2,5 till 5 mm (K25–K50) eller #2 till #10, med ett förborrat hål på omkring 0,8 gånger skruven, stolpen 2,5 gånger den och hålet en millimeter djupare än 2,5 skruvdiametrar. {{ui:screwBoss.custom}} tar den diameter och det djup du skriver in.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} och {{ui:prop.screwBossDiameter}} kan ändras för hand; under diametern talar panelen om hur tjock väggen runt hålet är, och varnar när den blir tunnare än fästelementet kräver. Ett hål lika djupt som stolpen går rakt igenom. Hålets mynning har en liten fasning så att insatsen eller skruven hittar in. {{ui:prop.screwBossGussets}} lägger till en till sex tunna stödfenor från stolpen ned till botten; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} och {{ui:prop.screwBossGussetThickness}} anger hur långt ut, hur högt och hur tjocka de är.
 
 Ställ skruvfästet på botten av en urgröpt låda och gruppera det med lådan; i locket tar en {{ui:shape.counterbore}} som hål ovanför emot skruvskallen. Inställt som hål och grupperat med en solid del skär skruvfästet bara ut sitt hål – fickan för insatsen eller skruven, med sin fasning – så att ett block eller en egen stolpe får ett bottenhål för en insats; hålet öppnas där fästets topp sitter. Utskrivna hål blir något mindre än ritade: skriv ut ett skruvfäste först och justera {{ui:prop.screwBossHole}} med en tiondel eller två.
@@ -530,6 +567,7 @@ Ställ skruvfästet på botten av en urgröpt låda och gruppera det med lådan;
 ## Snäpplås
 
 Ett lock som klickar fast behöver inga skruvar. {{ui:shape.snapFit}} är en hake på en fot tillsammans med sin motpart, fästet. Med {{ui:prop.snapFitPart}} inställd på {{ui:snapFit.both}} står de två där de sitter när de är iklickade, så att du placerar dem på lock och låda tillsammans; {{ui:snapFit.hook}} eller {{ui:snapFit.catch}} gör bara en av dem. Haken har en sned kant nedtill som låter den glida in, {{ui:prop.snapFitLeadAngle}} (30° går lätt in), och ovanpå den sitter ytan som håller fast: vid en {{ui:prop.snapFitRetainAngle}} på 90° håller den permanent, vid 45° kan den dras isär igen. {{ui:prop.snapFitUndercut}} anger hur långt haken griper in under fästet, {{ui:prop.snapFitClearance}} spelet mellan de två.
+Om {{ui:prop.snapFitClearance}} är lika stort som eller större än {{ui:prop.snapFitUndercut}} varnar en notis om att haken inte griper tag.
 
 ![Haken och fästet i ett snäpplås, så som de sitter när de är iklickade.](shot:snap-fit)
 
@@ -548,6 +586,8 @@ Ett klämspänne som på batteriluckan till en kamera, att själv sätta på vil
 ## Ribbor
 
 {{ui:shape.rib}} styvar upp en botten eller en vägg. Som {{ui:rib.straight}} är den så lång, hög och tjock som du ställer in, med {{ui:prop.ribTop}} plan, rund eller fasad. Som {{ui:rib.gusset}} är den en triangel som stagar upp en vägg mot botten: {{ui:prop.ribGussetFoot}} längs botten, {{ui:prop.ribGussetLeg}} upp längs väggen, båda ändarna avkapade en bit så att de skrivs ut rent.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Med {{ui:prop.ribFoot}} påslagen står ribban på en tunn platta längs hela sin längd, centrerad under den och bredare än den (ett vinkelstöds fot ligger under dess sida längs botten), som håller fast den på byggbädden eller botten så att en tunnare ribba ändå står kvar. Foten börjar tre gånger så bred som ribban och 0,8 mm tjock; {{ui:prop.ribFootWidth}} mäts rakt över hela bredden, så formen blir lika bred som foten, och {{ui:prop.ribFootThickness}} nedifrån och upp.
 

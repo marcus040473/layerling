@@ -1,7 +1,7 @@
 "use client";
 
 import { GripVertical, Minimize2, Search } from "lucide-react";
-import { useLayoutEffect, type ReactNode } from "react";
+import { useLayoutEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { comboLabel } from "@/lib/keyNames";
 import { t } from "@/lib/i18n";
@@ -32,6 +32,7 @@ export function FocusModeBar({
   homeDisabled,
   onNewDesign,
   newDesignDisabled,
+  newDesignTitle,
   onSearch,
   onSettings,
   onLeave,
@@ -43,8 +44,9 @@ export function FocusModeBar({
   onSelectMode: (mode: "geometry" | "sketch") => void;
   onHome?: () => void;
   homeDisabled: boolean;
-  onNewDesign?: () => void;
+  onNewDesign?: (event: ReactMouseEvent<HTMLButtonElement>) => void;
   newDesignDisabled?: boolean;
+  newDesignTitle?: string;
   onSearch: () => void;
   onSettings: () => void;
   onLeave: () => void;
@@ -103,8 +105,9 @@ export function FocusModeBar({
         <button
           className="action-icon-button editor-new-design-control"
           type="button"
+          data-tool-card="top-new-design"
           aria-label={t("dashboard.createDesign")}
-          title={t("dashboard.createDesign")}
+          title={newDesignTitle ?? t("dashboard.createDesign")}
           disabled={newDesignDisabled}
           onClick={onNewDesign}
         >
@@ -134,11 +137,11 @@ export function FocusModeBar({
       </div>
       {nameField}
       {showSearch ? (
-        <button className="action-icon-button" type="button" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" onClick={onSearch}>
+        <button className="action-icon-button" type="button" data-tool-card="top-command-search" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" onClick={onSearch}>
           <Search className="toolbar-search-icon" aria-hidden="true" />
         </button>
       ) : null}
-      <button className="action-icon-button" type="button" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={onSettings}>
+      <button className="action-icon-button" type="button" data-tool-card="top-settings" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={onSettings}>
         <ToolbarSettingsIcon />
       </button>
       <GuideHelpLink section="focusMode" iconSize={17} />

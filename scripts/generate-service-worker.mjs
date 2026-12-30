@@ -223,7 +223,38 @@ self.addEventListener("install", (event) => {
     };
     try {
       await inTurns(PRECACHE, INSTALL_PARALLEL, (path) => store(path, cache, path));
-      if (guide) await inTurns(GUIDE, INSTALL_PARALLEL, (path) => store(path, guide, guideKey(path), true));
+      if (guide && !(await guidePaused(await caches.keys()))) {
+        let guideStopped = false;
+        let guideChecked = 0;
+        try {
+          await inTurns(GUIDE, INSTALL_PARALLEL, async (path) => {
+            if (guideStopped) return;
+            if (++guideChecked % 16 === 0 && (await guidePaused([META_CACHE]))) {
+              guideStopped = true;
+              return;
+            }
+            await store(path, guide, guideKey(path), true);
+          });
+          // If an autosave freed the guide while this install was writing it, remove what we added so it stays free.
+          if (guideStopped || (await guidePaused([META_CACHE]))) {
+            await Promise.all(addedGuideKeys.map((key) => guide.delete(key).catch(() => {})));
+          }
+        } catch (guideError) {
+          if (guideError && guideError.name === "QuotaExceededError") {
+            // Guide caching hit storage quota (e.g. Chromium's ~300 MB session-only cap): keep PRECACHE intact,
+            // clean up guide entries added by this install, and pause guide caching for 30 days.
+            await Promise.all(addedGuideKeys.map((key) => guide.delete(key).catch(() => {})));
+            try {
+              const meta = await caches.open(META_CACHE);
+              await meta.put(GUIDE_RELEASED_KEY, new Response(JSON.stringify({ at: Date.now() }), { headers: { "content-type": "application/json" } }));
+            } catch {
+              // Even the tiny meta marker was refused; still keep the installed program cache.
+            }
+          } else {
+            throw guideError;
+          }
+        }
+      }
       await self.skipWaiting();
     } catch (error) {
       // A half-written new version cache after QuotaExceededError leaves origin storage full and breaks IndexedDB autosaves.

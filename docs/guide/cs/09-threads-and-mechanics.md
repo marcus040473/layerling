@@ -99,7 +99,7 @@ Kuželové kolo zmenšuje evolventní profil směrem nahoru. Jde o přiblížen�
 
 {{ui:gear.profileSimple}} zachovává původní přímé zuby s ručním {{ui:prop.toothSize}} a {{ui:prop.toothWidth}}. Starší projekty je ponechávají do změny profilu. Všechny tři profily podporují {{ui:prop.centerHole}}.
 
-{{ui:gear.internal}} má zuby dovnitř a menší kolo běží uvnitř věnce, například v planetovém převodu. Kromě {{ui:prop.teeth}}, {{ui:prop.gearModule}} a {{ui:prop.gearBacklash}} nastavujete {{ui:prop.gearRim}}, tloušťku vnějšího věnce. Vnější průměr je modul × (počet zubů + 2,5) plus dvojnásobná tloušťka věnce; pro oblé zuby modul × (počet zubů + 1,7) plus věnec. Osová vzdálenost menšího kola je (zuby věnce − zuby kola) × modul / 2; panel ji při výběru obou uvede. Planetový převod splňuje zuby věnce = zuby slunce + 2 × zuby satelitu, například 30 = 12 + 2 × 9. Středový otvor se nenastavuje, věnec je sám otevřený. Mezi 25 a 33 zuby se špičky zkracují až o čtvrtinu modulu, aby nevznikala drobná hrana na základní kružnici; záběr zůstává zachovaný. U evolventních zubů dej pastorku alespoň 9 zubů a věnci alespoň o 8 zubů více než pastorku, jinak mohou špičky zubů kolidovat.
+{{ui:gear.internal}} má zuby dovnitř a menší kolo běží uvnitř věnce, například v planetovém převodu. Kromě {{ui:prop.teeth}}, {{ui:prop.gearModule}} a {{ui:prop.gearBacklash}} nastavujete {{ui:prop.gearRim}}, tloušťku vnějšího věnce. Vnější průměr je modul × (počet zubů + 2,5) plus dvojnásobná tloušťka věnce; pro oblé zuby modul × (počet zubů + 1,7) plus věnec. Osová vzdálenost menšího kola je (zuby věnce − zuby kola) × modul / 2; panel ji při výběru obou uvede. Planetový převod splňuje zuby věnce = zuby slunce + 2 × zuby satelitu, například 30 = 12 + 2 × 9. Středový otvor se nenastavuje, věnec je sám otevřený. Mezi 25 a 33 zuby se špičky zkracují až o čtvrtinu modulu, aby nevznikala drobná hrana na základní kružnici; záběr zůstává zachovaný. U evolventních zubů layerling z obou počtů zubů, úhlu záběru a vůle ověří, zda do sebe zuby nenarážejí, a upozorní, jakmile přesah překročí dvacetinu modulu.
 
 {{ui:gear.rack}} představuje ozubení nekonečného poloměru: tyč se zuby podél jedné strany. U evolventního profilu jsou boky přímé v úhlu záběru. Šířka podél X je počet zubů × rozteč, kde rozteč = π × modul. Hřebeny stejného modulu navazují konci v mezeře. Délka podél Y určuje tloušťku tyče a může se měnit, pokud se vejdou zuby a nejméně půl milimetru nosné části. Zuby míří dopředu a hřeben můžete natočit. Kolo stejného modulu zabírá, když je jeho střed před roztečnou přímkou ve vzdálenosti počet zubů kola × modul / 2. Přímka leží jeden modul za špičkami, u oblých zubů 0,6 modulu. Věnec a hřeben podporují evolventní a oblý profil, nikoli jednoduchý. Přepnutí typu zachovává modul.
 
@@ -146,6 +146,22 @@ Profil {{ui:bentTube.profileRectangle}} je plochá štěrbina: {{ui:prop.height}
 Profil {{ui:bentTube.profileUChannel}} je otevřený kanál pro LED pásek, LED hadici nebo kabely (Discussion #2929): {{ui:prop.height}} a {{ui:prop.width}} jsou vnější rozměry bez žeber, {{ui:prop.bentTubeWall}} je dno a boky a na vnější straně každého boku běží žebro 45°. {{ui:prop.uChannelLid}} položí před kanál víko, vzhůru nohama, jak se tiskne: desku s límcem dolů na každé straně, jehož háček 45° zacvakne pod žebro, s vůlí tiskárny. Víko sleduje kanál každým ohybem i změnou, takže nemá vlastní úchyty velikosti, a obojí se tiskne naležato bez podpěr. U každého profilu řádek pod rozměrem říká, kolik zbývá uvnitř.
 
 ![U profil vedený ohybem a před ním jeho víko, vzhůru nohama, jak se tiskne. Přepínač Nacvakávací víko v nastavení je zapnutý.](shot:u-channel-lid)
+
+U kulaté trubky s kulatým otvorem rozšíří {{ui:prop.bellEnd}} začátek, konec nebo oba konce na zásuvné hrdlo pro další trubku stejného vnějšího průměru, s {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (podle změřené vůle tiskárny) a vnitřním 45° dorazovým kuželem. Hrdlo leží v rovném koncovém úseku a při zapnutém {{ui:prop.tubeBoreHole}} vyřezává i svůj širší otvor. Tisk hrdlem dolů nepotřebuje podpěry díky 45° kuželu (tiskne se i hrdlem nahoru); nejprve vytiskněte krátký zkušební kus — tištěné zásuvné spoje nejsou zaručeně vzduchotěsné.
+
+## Potrubní tvarovky
+
+{{ui:shape.pipeFitting}} spojuje trubky a hadice pro odsávání a větrání. Pod {{ui:prop.pipeFittingType}} zvolte {{ui:pipeFitting.type.elbow}} (15° až 90°), {{ui:pipeFitting.type.coupler}} (2 souosé konce), {{ui:pipeFitting.type.tee}} (odbočka 90°) nebo {{ui:pipeFitting.type.wye}} (odbočka 30° až 60°).
+
+![Koleno se dvěma rozměry a Y-odbočka se třemi rozměry na tiskové podložce.](shot:pipe-fitting)
+
+U typu {{ui:pipeFitting.type.coupler}} sedí konec A dole a konec B nahoře na jedné přímé ose — vznikne tak spojka, redukce, prodloužení nebo vnitřní spojka podle stejných pravidel. {{ui:prop.pipeFittingMiddleLength}} (0 až 200 mm, výchozí 0) přidává rovný úsek mezi kužely obou konců; při 0 sdílejí dvě stejná hrdla jeden 45° doraz uprostřed.
+
+U {{ui:pipeFitting.type.tee}} nebo {{ui:pipeFitting.type.wye}} zapnutí {{ui:prop.pipeFittingCurvedBranch}} vyvede odbočku plynulým obloukem z hlavního potrubí místo rovného napojení — jako sanitární T-kus (výstup pod 60° a oblouk na 90°) nebo dlouhá oblouková Y-odbočka (výstup pod 45° a oblouk na 60°–90°, výchozí 90°). {{ui:prop.pipeFittingBendRadius}} pak řídí oblouk stejně jako u kolena.
+
+Konec A stojí dole na podložce, konec B je výstup kolena nebo horní konec a konec C je odbočka. Pro {{ui:pipeFitting.connection.socket}} zadejte **vnější průměr** vkládané trubky, pro {{ui:pipeFitting.connection.spigot}} **vnitřní průměr** trubky či tvarovky. Kombinace obou na kolenu vytvoří zásuvné koleno. {{ui:prop.pipeFittingClearance}} přidává vůli pro zasunutí na každé straně (výchozí hodnotou je naměřená vůle vaší tiskárny) a {{ui:prop.pipeFittingWall}} nastavuje všude stejnou tloušťku stěny.
+
+Tiskněte tvarovku nastojato na konci A. Y-odbočka 45° se tiskne bez podpěr, T-kus a vnější oblouk 90° kolena podpěry potřebují. Nejprve vytiskněte zkušební kus jednoho konce. PLA u teplého odtahu měkne; tištěné spoje nejsou zaručeně těsné pro zplodiny — spoje vždy zkontrolujte a podle potřeby utěsněte páskou.
 
 ## Propojení profilů
 
@@ -254,6 +270,8 @@ Pro fotografii položte nástroje na list papíru na tmavším stole tak, jak ma
 {{ui:toolInsert.view.sheet}} u volby {{ui:toolInsert.view}} ukáže fotografii s rámečkem kolem listu. Pokud některý roh rámečku nesedí nebo list nebyl nalezen, přetáhněte čtyři rohy na rohy listu. Roh, který fotka ořízla, můžete vytáhnout do šedého okraje kolem fotky, tam, kde leží; část listu, kterou fotka neukazuje, se bere jako prázdný papír. {{ui:toolInsert.view.pockets}} ukáže narovnaný list se zakreslenými lůžky. {{ui:toolInsert.sensitivity}} určuje, kolik z fotografie se počítá jako nástroj: zvyšte ji, když se světlý nebo lesklý nástroj zachytí jen zčásti, a snižte ji, když se přiberou i stíny. Drobné skvrnky se vynechají a otvor v nástroji, třeba oko očkového klíče, se vyplní, takže nástroj leží v jednom lůžku.
 
 Pokud bylo za nástroj vzato něco, co nástrojem není - skvrna, stín, značka na papíře -, zvolte pod {{ui:toolInsert.clickMode}} možnost {{ui:toolInsert.clickMode.pocket}} a klikněte do jeho lůžka: vykreslí se čárkovaně a do vložky se nedostane. Druhé kliknutí ho vrátí. Tlačítko v pravém horním rohu obrázku ({{ui:toolInsert.enlarge}}) ukáže obrázek velký přes editor, abyste mohli přesně nastavit rohy a prohlubně pro prsty; totéž tlačítko nebo Escape ho opět zmenší.
+
+Když leží mnoho malých nástrojů blízko sebe, obrázek přibližte: kolečkem myši nad obrázkem, dvěma prsty nebo tlačítky u jeho pravého okraje. Tažením pravým nebo prostředním tlačítkem myši nebo dvěma prsty obrázek posunete; {{ui:toolInsert.zoomWhole}} ho vrátí celý. Funguje to v malém i ve velkém obrázku.
 
 Kde obrázek nedal obrys dobře - přibral se stín, chybí lesklá část -, zvolte pod {{ui:toolInsert.clickMode}} možnost {{ui:toolInsert.clickMode.outline}}: každý obrys pak ukáže své body. Tažením bod posunete, kliknutím na čáru přidáte nový a kliknutím na bod ho odeberete; nejsnáze to jde ve velkém obrázku. {{ui:toolInsert.outlineUndo}} vrátí poslední změnu a {{ui:toolInsert.outlineReset}} vrátí všechny obrysy. Ručně opravené lůžko zůstane, jak jste ho udělali, i když změníte {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} nebo {{ui:toolInsert.smoothing}}, proto je nastavte nejdřív. Posunutím rohů listu nebo volbou jiné fotky se opravy ztratí. Obrys, který kříží sám sebe nebo zasahuje do jiného lůžka, zčervená a vložku lze vytvořit, až když to napravíte.
 
@@ -402,6 +420,7 @@ V poli {{ui:prop.hingeLeafStyle}} dá volba {{ui:hinge.leafFingers}} každému k
 
 {{ui:hinge.styleSnap}} vytvoří pant, jehož dvě poloviny se tisknou zvlášť a pak se do sebe zacvaknou. Klouby zadního křídla nesou jako obvykle čep; klouby předního křídla jsou spony, nahoře otevřené, na straně, která při zavření míří k druhému křídlu. Otvor je užší než čep o hodnotu {{ui:prop.hingeSnapGrip}}, ve výchozím stavu 0,3 mm, a zkosení 45° u jeho okraje vede čep dovnitř. Rozdělte pant pomocí {{ui:inspector.separateParts}} a obě poloviny tiskněte naležato tak, jak jsou, bez podpěr: spony jsou otevřené tam, kde by otvor potřeboval most, a čep překlenuje jen krátké mezery mezi svými klouby. Při skládání položte polovinu se sponami na čep jako u zavřeného pantu a zatlačte, až zacvakne; pak se volně otáčí s vůlí ({{ui:prop.hingeClearance}}) kolem čepu. Větší přesah drží pevněji, ale chce víc síly: když spona praskne, zmenšete ho; když se poloviny rozpojují příliš snadno, zvětšete ho. S volbou {{ui:hinge.leafRaised}} se přední křídlo zvedne jen tehdy, když se pod otvorem stále drží své spony.
 
+Když {{ui:prop.hingeAngle}} při aktuálních rozměrech sklopí křídla do sebe, zobrazí se pod polem upozornění, aniž by se tvar změnil.
 Stejně jako u pantu víka dá {{ui:prop.hingeTeardrop}} otvorům nahoře špičku 45°, takže při tisku naležato neprověsí. Špička míří vždy nahoru, i když je přední křídlo sklopené přes {{ui:prop.hingeAngle}}, a nechává nad sebou aspoň 0,8 mm kloubu; u silného čepu v malém kloubu začíná o něco níž. Funguje u všech stylů kromě {{ui:hinge.styleCone}}, který otvor nemá, a {{ui:hinge.styleSnap}}, jehož spony jsou nahoře otevřené. Pro kousek filamentu jako čep zvolte {{ui:prop.hingePinless}}, nastavte {{ui:prop.hingePinDiameter}} na svůj filament (1,75 mm) a zapněte {{ui:prop.hingePinTight}}: otvory zadního křídla jsou pak na stranu větší než čep jen o polovinu vůle (aspoň 0,05 mm), takže v nich drží pevně a nevyklouzne, a přední křídlo se na něm otáčí s plnou vůlí, podle stejného pravidla jako u pantu víka. Když filament nejde dovnitř, zvyšte {{ui:prop.hingeClearance}}.
 
 Změna velikosti pantu se zapnutým {{ui:inspector.keepProportions}} zvětší či zmenší spolu s ním i čep, tloušťku křídla, kužel, zaoblení rohů a šířku kloubu, přičemž vůle zůstává.
@@ -409,6 +428,8 @@ Změna velikosti pantu se zapnutým {{ui:inspector.keepProportions}} zvětší �
 ## Sklopné držadlo
 
 {{ui:shape.foldingHandle}} v sekci {{ui:library.section.connections}} je držadlo k nošení, které se sklopí naplocho a tiskne se rovnou smontované najednou: třmen s ramenem na každém konci a každé rameno končí kulatým okem, které se otáčí na čepu vyčnívajícím z držáku vedle. Vzniká sklopené. Držáky a čepy stojí na ploše a držadlo leží {{ui:foldingHandle.play}} nad ní, jako mezera, kterou slicer nechává mezi dílem a podpěrami: po tisku ho jednou zatlačte nahoru, uvolní se a otáčí. V jeho kartě nastavíte {{ui:foldingHandle.span}} (místo mezi rameny), {{ui:foldingHandle.reach}} (od čepů k vnější straně třmenu), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} a {{ui:foldingHandle.pin}}; čep zůstane tak tenký, aby oku zůstal prstenec 1,2 mm, ale nikdy není tenčí než 1,5 mm. {{ui:foldingHandle.play}} je mezera kolem každého čepu, vedle každého oka a pod sklopeným držadlem, pro začátek 0,3 mm; pokud jste změřili vůli své tiskárny, držadlo začne s ní.
+
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
 
 V {{ui:foldingHandle.mount}} postaví {{ui:foldingHandle.mount.external}} držáky na plochu, na kterou držadlo pustíte: slučte ho s tělesem a držáky se s ním spojí, zatímco držadlo zůstane volné. {{ui:foldingHandle.mount.recessed}} vloží držadlo do vlastní misky, dna a okraje kolem prohlubně, v níž sklopené držadlo leží, zarovnané s okrajem a s místem pro prsty před třmenem. Karta ukazuje velikost misky: zapusťte ji do stejně silné stěny, nebo vyřízněte otvor té velikosti kvádrovou dírou a misku vložte. Každá změna vytvoří držadlo znovu kolem čepů, takže zůstane, kde je.
 
@@ -496,6 +517,20 @@ Na deskách Raspberry Pi je slot na kartu microSD také konektor na levém okraj
 
 Udělejte z něj otvor a seskupte ho se svým dílem: vyřízne si vlastní místo. {{ui:stepperMotor.clearance}} přidá místo kolem dokola, pro tištěný díl 0,2 až 0,5 mm. Hřídel je pak kulatá, bez plošky, aby se mohla ve svém otvoru otáčet. {{ui:stepperMotor.pilotReach}} a {{ui:stepperMotor.screwReach}} protáhnou osazení a otvory pro šrouby stěnou, ke které je motor přišroubovaný, a {{ui:stepperMotor.connectorReach}} vyvede otvor konektoru do strany skrz stěnu krabičky: pokaždé o něco víc, než je tloušťka stěny. Otvory pro šrouby zůstanou na svém místě, ať změníte cokoli.
 
+### Lineární kolejnice
+
+{{ui:shape.linearRail}} je miniaturní kolejnice ve skutečné velikosti, MGN9 nebo MGN12, a přichází s vozíkem, abyste kolem ní mohli stavět díly tiskáren a strojů. Na kartě najdete {{ui:linearRail.size}} a {{ui:prop.length}}, 50 až 1500 mm. S volbou {{ui:linearRail.centred}} nechávají otvory pro šrouby na obou koncích stejný zbytek; pokud je má vaše kolejnice jinde, vypněte ji a nastavte {{ui:linearRail.firstHole}}. Rozměry pocházejí ze zveřejněných výkresů, proto si před tiskem změřte vlastní kolejnici.
+
+![Lineární kolejnice s vozíkem v knihovně tvarů.](shot:linear-rail)
+
+Táhněte vozík ({{ui:shape.linearCarriage}}) podél kolejnice; když kolejnici posunete nebo otočíte, jede s ní. Vypněte {{ui:linearRail.carriage}} a vozík se položí vedle kolejnice jako samostatné těleso, které lze použít i bez ní. C je krátký vozík, H dlouhý.
+
+Udělejte z kolejnice nebo vozíku otvor a seskupte jej se svým dílem: vyřízne si vlastní místo. {{ui:stepperMotor.clearance}} přidá prostor a {{ui:stepperMotor.screwReach}} vede otvory pro šrouby dál vaším dílem: u kolejnice dozadu, u vozíku nahoru.
+
+Vytištěný vozík klouže po vytištěné kolejnici: dva klíny v jeho drážce sedí v kuličkových drážkách. {{ui:linearCarriage.slotGap}} je místo mezi nimi, na začátku 0,2 mm: pokud drhne, zvolte víc, pokud se viklá, míň. Vozík tiskněte ve stoje, jak je, bez podpěr. Pro čistý most nad drážkou nastavte v Bambu Studiu průtok mostu na 1,6 a rychlost mostu na 10 mm/s. Tyto hodnoty jsou vyzkoušené s PETG a tryskou 0,4 mm na Bambu Lab P2S.
+
+![Vozík stojí na podložce tak, jak se tiskne, drážkou dole.](still:linear-carriage-print)
+
 ## Válcové a kuželové zahloubení
 
 Pro zapuštěnou hlavu šroubu slouží {{ui:shape.counterbore}} jako válcová kapsa pro válcovou hlavu DIN 912 a {{ui:shape.countersink}} jako kužel pro zápustnou hlavu DIN 7991. Oba tvary míří hlavou vzhůru. {{ui:prop.screwHoleHead}} je průměr kapsy či kužele, {{ui:prop.screwHoleShaft}} průměr průchozího otvoru a {{ui:prop.screwHoleLength}} celková délka. U válcového nastavujete {{ui:prop.screwHoleHeadDepth}}, u kuželového {{ui:prop.screwHoleAngle}}, obvykle 90°. Výchozí hodnoty odpovídají M3.
@@ -522,6 +557,8 @@ Chcete-li srazit ostrou hranu na okraji zahloubení, nastavte u {{ui:shape.count
 
 {{ui:shape.screwBoss}} je sloupek, ke kterému se v krabičce přišroubuje víko nebo deska: kulatý, s dírou shora. V poli {{ui:prop.screwBossFastener}} zvolíte, co do něj přijde. {{ui:screwBoss.insert}} je mosazná vložka, kterou zatavíte páječkou: {{ui:prop.screwBossSize}} nabízí M2 až M5 a #2-56 až 1/4-20, díru takovou, jakou chtějí běžné vložky (M3: 4,0 mm pro vložku dlouhou 5,7 mm), o milimetr hlubší než vložka, aby vytlačený plast měl kam, a sloupek zhruba dvakrát silnější než díra. {{ui:screwBoss.selfTapping}} si závit vyřízne sám: ST2,2 až ST4,2 (DIN 7981), šrouby do plastu 2,5 až 5 mm (K25–K50) nebo #2 až #10, s předvrtáním asi 0,8 × šroub, sloupkem 2,5 × a dírou o milimetr hlubší než 2,5 × šroub. {{ui:screwBoss.custom}} vezme průměr a hloubku, které zadáte.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} a {{ui:prop.screwBossDiameter}} lze měnit ručně; pod průměrem je uvedeno, jak silná je stěna kolem díry, s varováním, když je tenčí, než upevnění chce. Díra hluboká jako sloupek je průchozí. Ústí díry má malé zkosení, aby vložka nebo šroub našly cestu. {{ui:prop.screwBossGussets}} přidá jedno až šest tenkých žeber ze sloupku ke dnu; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} a {{ui:prop.screwBossGussetThickness}} určují jejich dosah, výšku a tloušťku.
 
 Postavte sloupek na dno vydlabané krabičky a slučte ho s ní; ve víku nad ním přijme hlavu šroubu {{ui:shape.counterbore}} jako díra. Nastavený jako díra a sloučený s plným dílem vyřízne jen svůj otvor – kapsu pro vložku nebo šroub i se zkosením –, takže vlastní blok nebo sloupek dostane slepý otvor pro vložku; otvor začíná tam, kde je jeho horní plocha. Tištěné díry vycházejí o něco menší, než jsou nakreslené: nejdřív vytiskněte jeden sloupek na zkoušku a {{ui:prop.screwBossHole}} upravte o desetinu či dvě.
@@ -529,6 +566,7 @@ Postavte sloupek na dno vydlabané krabičky a slučte ho s ní; ve víku nad n�
 ## Zaklapávací háček
 
 Víko, které zaklapne, nepotřebuje šrouby. {{ui:shape.snapFit}} je háček na patce s protikusem, západkou. Když je {{ui:prop.snapFitPart}} na {{ui:snapFit.both}}, stojí oba tam, kde budou po zaklapnutí, takže je umístíte na víko a krabičku najednou; {{ui:snapFit.hook}} nebo {{ui:snapFit.catch}} udělá jen jeden. Zobáček má dole šikminu, po které vklouzne, {{ui:prop.snapFitLeadAngle}} (30° jde snadno), a nahoře plochu, která drží: při {{ui:prop.snapFitRetainAngle}} 90° drží natrvalo, při 45° jde znovu rozepnout. {{ui:prop.snapFitUndercut}} je, jak daleko zobáček zajede pod západku, {{ui:prop.snapFitClearance}} mezera mezi nimi.
+Pokud je {{ui:prop.snapFitClearance}} stejná nebo větší než {{ui:prop.snapFitUndercut}}, upozornění vás varuje, že háček nezachytí.
 
 ![Háček a západka zaklapávacího háčku v poloze po zaklapnutí.](shot:snap-fit)
 
@@ -547,6 +585,8 @@ Přezka se sponou jako na krytu baterie fotoaparátu, kterou si sami dáte na ja
 ## Žebra
 
 {{ui:shape.rib}} vyztuží dno nebo stěnu. Jako {{ui:rib.straight}} je tak dlouhé, vysoké a silné, jak nastavíte, {{ui:prop.ribTop}} rovná, zaoblená nebo zkosená. Jako {{ui:rib.gusset}} je to trojúhelník, který podepře stěnu proti dnu: {{ui:prop.ribGussetFoot}} podél dna, {{ui:prop.ribGussetLeg}} nahoru po stěně, oba konce krátce useknuté, aby se čistě tiskly.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Když zapnete {{ui:prop.ribFoot}}, stojí žebro po celé délce na tenké desce, uprostřed na ní a užší než ona (u výztuhy pod stranou na dně); deska drží žebro na podložce nebo na dně, takže obstojí i tenčí žebro. Patka je zpočátku třikrát širší než žebro a 0,8 mm tlustá; {{ui:prop.ribFootWidth}} se měří přes celou šířku, tvar je tedy stejně široký jako patka, a {{ui:prop.ribFootThickness}} odspodu nahoru.
 

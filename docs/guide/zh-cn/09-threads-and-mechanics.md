@@ -99,7 +99,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:gear.profileSimple}} 是目前所有齿轮都用的直齿。在那里手动设置 {{ui:prop.toothSize}} 和 {{ui:prop.toothWidth}}。旧设计会一直保留它们，直到你更改齿形。三种齿形都有 {{ui:prop.centerHole}}。
 
-{{ui:gear.internal}} 的齿朝内：一个较小的齿轮在其中运行的外齿圈，就像行星齿轮组的外轮。它像渐开线或圆齿齿轮那样通过 {{ui:prop.teeth}}、{{ui:prop.gearModule}} 和 {{ui:prop.gearBacklash}} 设置，另外还有 {{ui:prop.gearRim}}，即齿外侧的轮缘。其外径为模数 ×（齿数 + 2.5）加上两倍轮缘；圆齿则为模数 ×（齿数 + 1.7）。相同模数的齿轮在其中运行的条件是，其中心距齿圈中心（齿圈齿数 − 其齿数）× 模数 / 2；同时选中两者，属性面板会给出该距离。对于行星齿轮组，齿圈齿数 = 太阳轮齿数 + 2 × 行星轮齿数，例如 30 = 12 + 2 × 9。齿圈没有中心孔，它本身就是环。齿数在 25 到 33 之间时，其齿顶最多短四分之一个模数，因为否则会在基圆处形成极小的棱边；啮合不受影响。对于渐开线齿，小齿轮至少需要 9 个齿，齿圈至少要比小齿轮多 8 个齿，否则齿顶可能会干涉。
+{{ui:gear.internal}} 的齿朝内：一个较小的齿轮在其中运行的外齿圈，就像行星齿轮组的外轮。它像渐开线或圆齿齿轮那样通过 {{ui:prop.teeth}}、{{ui:prop.gearModule}} 和 {{ui:prop.gearBacklash}} 设置，另外还有 {{ui:prop.gearRim}}，即齿外侧的轮缘。其外径为模数 ×（齿数 + 2.5）加上两倍轮缘；圆齿则为模数 ×（齿数 + 1.7）。相同模数的齿轮在其中运行的条件是，其中心距齿圈中心（齿圈齿数 − 其齿数）× 模数 / 2；同时选中两者，属性面板会给出该距离。对于行星齿轮组，齿圈齿数 = 太阳轮齿数 + 2 × 行星轮齿数，例如 30 = 12 + 2 × 9。齿圈没有中心孔，它本身就是环。齿数在 25 到 33 之间时，其齿顶最多短四分之一个模数，因为否则会在基圆处形成极小的棱边；啮合不受影响。对于渐开线齿，layerling 会根据两个齿轮的齿数、压力角和侧隙计算齿是否会相互干涉，并在重叠超过二十分之一个模数时发出提示。
 
 {{ui:gear.rack}} 是半径无穷大的齿轮：一根沿一侧带齿的条，使用渐开线齿时齿面是压力角下的直线。其宽度（沿 X）为齿数 × 齿距，齿距为 π × 模数，所以同一模数的齿条可以首尾相接，每一端都落在齿槽里。其长度（沿 Y）是条的厚度，可自由设置，只要齿和半毫米的条能放得下。齿朝前，即朝向主视图的观察者；根据需要转动齿条。相同模数的齿轮在其上滚动的条件是，其中心位于节线前方齿数 × 模数 / 2 处；节线在齿顶后方一个模数处，圆齿则为 0.6 个模数。齿圈和齿条有渐开线和圆齿两种，没有简单齿；切换齿轮类型会保留模数。
 
@@ -146,6 +146,22 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 {{ui:bentTube.profileUChannel}}剖面是用于LED灯带、LED软管或电缆的开口槽（Discussion #2929）：{{ui:prop.height}}和{{ui:prop.width}}是不含凸棱的外部尺寸，{{ui:prop.bentTubeWall}}是槽底和侧壁的厚度，每个侧壁外侧有一条45°的凸棱。{{ui:prop.uChannelLid}}会在槽前放一个按打印方向倒扣的盖子：一块板，两侧各有向下的裙边，裙边的45°卡钩以打印机的间隙卡在凸棱下方。盖子在每个弯曲和每次修改时都会跟随槽，因此没有自己的尺寸手柄；两者都可平放无支撑打印。所有剖面中，尺寸下方的一行都会显示内部剩余的尺寸。
 
 ![一段带弯曲的U形槽，前面是它的盖子，按打印方向倒扣。设置中的“卡扣盖”开关已打开。](shot:u-channel-lid)
+
+对于外圆内圆的管子，{{ui:prop.bellEnd}} 可将起点、终点或两端扩大为插接承口，用来接入另一根相同外径的管子，带 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自打印机实测间隙）和内部 45° 止档锥面。承口位于端部直段内，开启 {{ui:prop.tubeBoreHole}} 时其较宽内孔也会随分组一同挖空。承口朝下放置时因内部 45° 锥面无需支撑（朝上也能打印）；请先试打一小段检查配合，打印插接接头不保证气密。
+
+## 管件
+
+{{ui:shape.pipeFitting}} 用于连接排烟、集尘和转接管道。在 {{ui:prop.pipeFittingType}} 下选择 {{ui:pipeFitting.type.elbow}}（15° 至 90°）、{{ui:pipeFitting.type.coupler}}（同轴两端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+
+![打印平台上带有两种尺寸的弯头和带有三种尺寸的 Y 形三通。](shot:pipe-fitting)
+
+选择 {{ui:pipeFitting.type.coupler}} 时，A 端在下、B 端在上同轴直连，按同一套规则即可生成直通、异径管、延长管或内接头。{{ui:prop.pipeFittingMiddleLength}}（0 至 200 mm，默认 0）设置两端锥面之间的直段；为 0 时两个相同承口共用中间一道双面 45° 可打印限位台。
+
+对于 {{ui:pipeFitting.type.tee}} 或 {{ui:pipeFitting.type.wye}}，开启 {{ui:prop.pipeFittingCurvedBranch}} 会让支管以平滑弧线从主管引出，而非直线相交——如同顺水三通（以 60° 引出并弯至 90°）或大弧度 Y 形三通（以 45° 引出并弯至 60°–90°，默认 90°）。此时 {{ui:prop.pipeFittingBendRadius}} 像在弯头上一样控制弧度半径。
+
+A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端为支管。选择 {{ui:pipeFitting.connection.socket}} 时输入插入管道的**外径**；选择 {{ui:pipeFitting.connection.spigot}} 时输入要插入的管道或管件**内径**。在弯头上各选一种即可得到直接插入下一个管件的承插弯头。{{ui:prop.pipeFittingClearance}} 为每侧增加插接间隙（初始值为您打印机测得的间隙），{{ui:prop.pipeFittingWall}} 让各处壁厚保持一致。
+
+以 A 端朝下直立打印：45° 的 Y 形支管可无支撑打印，而三通水平支管和 90° 弯头外侧需要支撑。打印大件前请先试打一个短端检查松紧。PLA 在热废气附近会软化，打印的插接接口也不能保证气密或防烟——请务必检查接缝，并在需要时用胶带密封。
 
 ## 放样
 
@@ -254,6 +270,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 {{ui:toolInsert.view}} 下的 {{ui:toolInsert.view.sheet}} 显示照片，纸张四周有一个边框。如果边框的某个角没对准，或者没有找到纸张，把四个角拖到纸张的四个角上。照片中被裁掉的角可以拖到照片周围的灰色边框中，放到它实际所在的位置；照片没有拍到的纸张部分按空白纸处理。{{ui:toolInsert.view.pockets}} 显示摆正后的纸张，上面画出了凹槽。{{ui:toolInsert.sensitivity}} 决定照片中有多少算作工具：浅色或反光的工具有一部分没被识别时调高，阴影被算进去时调低。小斑点会被忽略；工具上的孔（例如梅花扳手的环孔）会被填上，这样一件工具就放在一个凹槽里。
 
 如果把不是工具的东西（污点、阴影、纸上的记号）当成了工具，就在{{ui:toolInsert.clickMode}}中选择{{ui:toolInsert.clickMode.pocket}}，然后单击它的凹槽：凹槽会画成虚线，不会做进内衬。再次单击可恢复。图片右上角的按钮（{{ui:toolInsert.enlarge}}）会在编辑器上方放大显示图片，方便精确放置角点和指槽；同一个按钮或 Escape 可恢复小图。
+
+如果许多小工具靠得很近，请放大图片：在图片上滚动鼠标滚轮，用两根手指，或用图片右边缘的按钮。用鼠标右键或中键，或用两根手指拖动，可移动图片；{{ui:toolInsert.zoomWhole}}会恢复显示整张图片。小图和大图中都可以这样做。
 
 如果图片没有得到好的轮廓（带进了阴影，或缺少反光的部分），就在{{ui:toolInsert.clickMode}}中选择{{ui:toolInsert.clickMode.outline}}：每个轮廓都会显示它的点。拖动点可移动它，单击线条可添加新点，单击某个点可去掉它；在放大的图片中最方便。{{ui:toolInsert.outlineUndo}}撤销上一次改动，{{ui:toolInsert.outlineReset}}恢复所有轮廓。手动修正过的凹槽在更改{{ui:toolInsert.sensitivity}}、{{ui:toolInsert.clearance}}或{{ui:toolInsert.smoothing}}时保持不变，所以请先设置这些。移动纸张的角点或选择其他照片会丢掉修正。与自身交叉或伸进其他凹槽的轮廓会变红，改正后才能制作内衬。
 
@@ -403,6 +421,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:hinge.styleSnap}} 做出两半分开打印、再咔哒一声扣合的铰链。后片的铰节照常带着销子；前片的铰节是卡夹，顶部开口，开在铰链合上时面对另一片的那一侧。开口比销子窄 {{ui:prop.hingeSnapGrip}} 所设的量，默认 0.3 mm，开口边缘的 45° 倒角把销子引进去。用 {{ui:inspector.separateParts}} 把铰链拆开，两半都按原样平放打印，无需支撑：卡夹正好在孔需要搭桥的地方开口，销子只跨过它的铰节之间的短间隙。组装时，把带卡夹的一半按合上的姿态放到销子上，按下直到咔哒一声卡入；之后它可以自由转动，销子周围留有间隙（{{ui:prop.hingeClearance}}）。卡紧量越大越牢，但需要的力也越大：卡夹裂了就调小，两半太容易脱开就调大。选 {{ui:hinge.leafRaised}} 时，只有前片在开口下方仍连着它的卡夹，才会被抬高。
 
+在当前尺寸下，当 {{ui:prop.hingeAngle}} 使两片叶片互相碰撞时，该栏下方会出现提示，但不会改变合页本身。
 和盖子的铰链一样，{{ui:prop.hingeTeardrop}} 让孔顶部带一个 45° 的尖角，铰链平躺打印时孔不会下垂。尖角总是朝上，即使前片用 {{ui:prop.hingeAngle}} 折起也一样，并在上方至少留 0.8 mm 的铰节；小铰节里的粗销子会让尖角从稍低处开始。除了没有孔的 {{ui:hinge.styleCone}} 和卡夹顶部开口的 {{ui:hinge.styleSnap}}，其他样式都可以用。用一段耗材当销子时，选择 {{ui:prop.hingePinless}}，把 {{ui:prop.hingePinDiameter}} 设为你的耗材（1.75 mm），并打开 {{ui:prop.hingePinTight}}：后片的孔每侧只比销子大一半的间隙（至少 0.05 mm），销子在里面卡紧不会滑出，前片则以完整的间隙绕它转动，规则与盖子的铰链相同。耗材插不进去时，加大 {{ui:prop.hingeClearance}}。
 
 开启 {{ui:inspector.keepProportions}} 缩放铰链时，销子、叶片厚度、圆锥、圆角半径和铰节宽度会随之一起缩放，同时保持间隙不变。
@@ -410,6 +429,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 ## 折叠提手
 
 {{ui:library.section.connections}} 中的 {{ui:shape.foldingHandle}} 是一种可折平的提手，一次打印即装配完成：一根横杆两端各有一条臂，每条臂末端是一个圆形轴眼，绕着旁边支座伸出的销轴转动。它以折叠状态生成。支座和销轴立在面上，提手悬在其上方 {{ui:foldingHandle.play}} 的高度，就像切片软件在零件和支撑之间留下的缝隙：打印后向上推一次，它就会脱开并转动。在它的卡片中可以设置 {{ui:foldingHandle.span}}（两臂之间的空间）、{{ui:foldingHandle.reach}}（从销轴到横杆外侧）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}} 和 {{ui:foldingHandle.pin}}；销轴会保持足够细，使轴眼保留 1.2 mm 的环，但销轴绝不会细于 1.5 mm。{{ui:foldingHandle.play}} 是每根销轴周围、每个轴眼旁边以及折叠提手下方的缝隙，起始为 0.3 mm；如果你已测量过打印机的间隙，提手会以它为起点。
+
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
 
 在 {{ui:foldingHandle.mount}} 下，{{ui:foldingHandle.mount.external}} 把支座放在你拖放提手的面上：将它与实体分组，支座就会与实体连成一体，而提手保持活动。{{ui:foldingHandle.mount.recessed}} 把提手放进自带的托槽：底板和边框围成一个凹槽，折叠的提手躺在其中，顶面与边框齐平，横杆前留有放手指的空间。卡片会显示托槽的尺寸：把它沉入同样厚度的壁中，或用长方体孔切出同样大小的开口再放入托槽。每次修改都会围绕销轴重新生成提手，所以它会留在原处。
 
@@ -497,6 +518,20 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 把它设为孔并与你的零件分组，它就会切出自己的位置。{{ui:stepperMotor.clearance}} 在四周增加空间，打印的零件取 0.2 到 0.5 mm。此时轴为圆形，没有平面，这样它能在孔中转动。{{ui:stepperMotor.pilotReach}} 和 {{ui:stepperMotor.screwReach}} 让止口和螺丝孔穿过电机所固定的墙壁，{{ui:stepperMotor.connectorReach}} 让接口的开口向侧面穿过外壳壁：每项都比壁厚稍大一些。无论更改什么，螺丝孔都保持在原位。
 
+### 直线导轨
+
+{{ui:shape.linearRail}} 是按实际尺寸制作的微型导轨，有 MGN9 和 MGN12 两种，并附带滑块，可围绕它设计打印机和机器零件。它的卡片上有 {{ui:linearRail.size}} 和 {{ui:prop.length}}，范围为 50 到 1500 mm。启用 {{ui:linearRail.centred}} 时，螺丝孔在两端留出相同的余量；如果你的导轨孔位不同，请关闭它并设置 {{ui:linearRail.firstHole}}。尺寸来自公开的图纸，打印前请测量你自己的导轨。
+
+![形状库中的直线导轨及其滑块。](shot:linear-rail)
+
+沿导轨拖动滑块（{{ui:shape.linearCarriage}}）；移动或旋转导轨时，滑块会跟着走。关闭 {{ui:linearRail.carriage}}，滑块就会作为独立的物体放到导轨旁边，不用导轨也能使用。C 是短滑块，H 是长滑块。
+
+把导轨或滑块设为孔，并与你的零件编组，它就会切出自己的位置。{{ui:stepperMotor.clearance}} 增加空间，{{ui:stepperMotor.screwReach}} 让螺丝孔继续穿过你的零件：导轨的向后，滑块的向上。
+
+打印出来的滑块可在打印的导轨上滑动：滑槽里的两条楔形卡在滚珠槽中。{{ui:linearCarriage.slotGap}} 是它们之间的空间，起始为 0.2 mm：太紧就加大，太松就减小。滑块按原样立着打印，无需支撑。想让滑槽上方的桥接干净，请在 Bambu Studio 中把桥接流量设为 1.6，桥接速度设为 10 mm/s。这些数值是用 PETG 和 0.4 mm 喷嘴在 Bambu Lab P2S 上试过的。
+
+![滑块按打印时的方向立在打印板上，滑槽在下方。](still:linear-carriage-print)
+
 ## 沉孔与锥形沉孔
 
 螺钉头常常不应该凸出。{{ui:shape.counterbore}} 为内六角螺钉（DIN 912）切出圆形的沉孔，{{ui:shape.countersink}} 为沉头螺钉（DIN 7991）切出锥形沉孔。两者都以头部一端朝上：{{ui:prop.screwHoleHead}} 是沉孔或锥面的直径，{{ui:prop.screwHoleShaft}} 是其下方的孔，{{ui:prop.screwHoleLength}} 是总长度。沉孔上你设置 {{ui:prop.screwHoleHeadDepth}}，锥形沉孔上设置 {{ui:prop.screwHoleAngle}}（90° 适合沉头螺钉）。默认值适合 M3 螺钉。
@@ -523,6 +558,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.screwBoss}} 是外壳里用来拧紧盖子或电路板的柱子：圆形，从顶部开孔。在 {{ui:prop.screwBossFastener}} 中选择装入什么。{{ui:screwBoss.insert}} 是用烙铁压入的黄铜螺母：{{ui:prop.screwBossSize}} 提供 M2 到 M5 以及 #2-56 到 1/4-20，孔按常见热熔螺母的要求（M3：长 5.7 mm 的螺母用 4.0 mm 孔），比螺母深一毫米，让被挤开的塑料有地方去，柱子约为孔的两倍粗。{{ui:screwBoss.selfTapping}} 自己攻出螺纹：ST2.2 到 ST4.2（DIN 7981）、2.5 到 5 mm (K25–K50) 的塑料螺丝或 #2 到 #10，底孔约为螺丝的 0.8 倍，柱子 2.5 倍，孔深比 2.5 个螺丝直径多一毫米。{{ui:screwBoss.custom}} 使用你输入的孔径和孔深。
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}、{{ui:prop.screwBossHoleDepth}} 和 {{ui:prop.screwBossDiameter}} 都可以手动修改；直径下方会显示孔周壁厚，如果比紧固方式要求的薄会给出提示。孔与柱子一样深时为通孔。孔口有一个小倒角，便于螺母或螺丝进入。{{ui:prop.screwBossGussets}} 从柱子到底面添加一到六条细筋；{{ui:prop.screwBossReach}}、{{ui:prop.screwBossGussetHeight}} 和 {{ui:prop.screwBossGussetThickness}} 设置它们伸出多远、多高、多厚。
 
 把螺丝柱立在已抽壳盒子的底面上并与盒子分组；在盖子上，其上方作为孔的 {{ui:shape.counterbore}} 用来容纳螺丝头。设为孔并与实心零件分组时，它只切出自己的孔——放嵌件或螺钉的孔腔及其倒角——这样你自己的块或立柱就得到一个用于嵌件的盲孔；孔从它的顶面开始。打印出来的孔会比图纸略小：先打印一个柱子试一试，再把 {{ui:prop.screwBossHole}} 调整零点一两毫米。
@@ -530,6 +567,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 ## 卡扣
 
 能扣合的盖子不需要螺丝。{{ui:shape.snapFit}} 是带底座的卡钩及其配对件卡座。{{ui:prop.snapFitPart}} 设为 {{ui:snapFit.both}} 时，两者都位于扣合后的位置，可以一起放到盖子和盒子上；{{ui:snapFit.hook}} 或 {{ui:snapFit.catch}} 只生成其中一个。卡齿下方是让它滑入的斜面，即 {{ui:prop.snapFitLeadAngle}}（30° 容易插入），上方是保持面：{{ui:prop.snapFitRetainAngle}} 为 90° 时永久卡住，45° 时还能拆开。{{ui:prop.snapFitUndercut}} 是卡齿伸到卡座下方的深度，{{ui:prop.snapFitClearance}} 是两者之间的间隙。
+如果 {{ui:prop.snapFitClearance}} 大于或等于 {{ui:prop.snapFitUndercut}}，提示会警告卡钩无法扣住。
 
 ![卡扣的卡钩和卡座，呈扣合状态。](shot:snap-fit)
 
@@ -548,6 +586,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 ## 加强筋
 
 {{ui:shape.rib}} 用来加强底面或侧壁。作为 {{ui:rib.straight}}，长度、高度和厚度都按你的设置，{{ui:prop.ribTop}} 可以是平的、圆的或倒角的。作为 {{ui:rib.gusset}}，它是把侧壁撑在底面上的三角形：{{ui:prop.ribGussetFoot}} 沿底面，{{ui:prop.ribGussetLeg}} 沿壁面向上，两端都切短一点，便于干净地打印。
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 打开 {{ui:prop.ribFoot}} 后，加强筋沿整条长度立在一块薄板上，位于板的中间，板比筋宽（{{ui:rib.gusset}} 的底脚在沿底面的那条边下面）；薄板让筋牢牢附着在打印平台或底面上，更薄的筋也能立住。底脚起初是筋的三倍宽、0.8 mm 厚；{{ui:prop.ribFootWidth}} 按整个宽度计算，所以形状和底脚一样宽，{{ui:prop.ribFootThickness}} 从底部往上算。
 

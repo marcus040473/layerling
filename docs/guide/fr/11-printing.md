@@ -76,6 +76,8 @@ La nervure est un corps maillé : pour la modifier, supprimez-la et refaites-la.
 
 Chaque imprimante imprime les trous un peu plus petits et les goupilles un peu plus épaisses que dessinés, chacune selon sa propre mesure ; le jeu dont deux pièces imprimées ont besoin n'est donc au départ qu'une estimation. Mesurez-le plutôt une fois : dans les réglages, sous {{ui:workspace.workplane}}, {{ui:workspace.fitTestMake}} pose un test d'ajustement sur le plateau. C'est une plaque de 60 × 20 × 4 mm avec sept trous pour une goupille de 5 mm, chacun dessiné à 5 mm plus deux fois 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 ou 0,40 mm, la valeur en relief à côté, et la goupille de 5 mm elle-même, debout à côté de la plaque, avec un petit chanfrein en haut. Il est fait de formes ordinaires, il s'imprime donc avec le reste du plateau, sans supports.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Sur une imprimante dont le plateau va et vient, la goupille haute et fine peut vaciller, se décoller ou sortir ondulée à sa base, avec ou sans bordure. Cochez {{ui:workspace.fitTestBase}} avant de créer le test d'ajustement : la goupille repose alors sur une petite plaque de 10 mm qui tient au plateau. Elle ne touche pas la paroi de son logement mais repose sur un petit ergot au fond ; après l'impression, faites-la basculer d'avant en arrière et elle se détache.
 
 Imprimez-le tel qu'il est posé, puis enfoncez la goupille, côté chanfreiné en premier, dans les trous en commençant par le plus serré. **Le trou le plus serré dans lequel la goupille tourne encore** donne le jeu de votre imprimante. Saisissez sa valeur sous {{ui:workspace.printerPlay}} ou cliquez-la parmi les valeurs sous le champ. Le jeu s'entend par côté, en millimètres, et le navigateur le garde pour tous les designs ; un champ vide signifie non mesuré.
@@ -103,6 +105,7 @@ Le papier ne montre pas les écarts de votre imprimante 3D : le plastique rétr�
 - **{{ui:printCheck.contact.title}}** : une pièce sur le plateau dont la première couche est très petite pour sa hauteur, comme une sphère ou un cône sur sa pointe. Elle peut se décoller pendant l'impression. L'avertissement vient sous 0,5 mm² d'appui, mesuré à 0,1 mm au-dessus du plateau, par millimètre de hauteur : une sphère est toujours en dessous, un cube de 10 mm a 10.
 - **{{ui:printCheck.overhang.title}}** : les mêmes chiffres que **Afficher les surplombs**, avec l'angle réglé là.
 - **{{ui:printCheck.openMesh.title}}** : un maillage importé avec des arêtes ouvertes, ou des arêtes partagées par trois faces ou plus. Le trancheur doit alors deviner où est l'intérieur.
+  Lorsque les ouvertures sont petites ou de petits manques plans, {{ui:printCheck.openMesh.closeHoles}} les ferme en une seule étape d'annulation et vérifie que le maillage est fermé ; les grandes ouvertures restent ouvertes.
 
 ![Un bac dont la paroi droite ne fait que 0,6 mm : Vérifier l'impression la peint en rouge et la signale dans la fenêtre.](shot:print-check)
 

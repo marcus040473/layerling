@@ -1,4 +1,5 @@
 
+import { linearCarriageOf, linearRailOf } from "@/lib/editorLinearRail";
 import { offersSmoothLoft } from "@/lib/sketchLoft";
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
@@ -6,6 +7,9 @@ import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
+import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFittingPlan } from "@/lib/pipeFittingPlan";
+import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
+import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
@@ -28,12 +32,13 @@ import { surfaceTextureEntry } from "@/lib/surfaceTextureShape";
 import { type LayerlingMcpShapeSummary } from "@/lib/layerlingMcpProtocol";
 import { vaseSettingsWithoutPictureData } from "@/lib/vaseRelief";
 import { vaseSettingsChanges } from "@/lib/vaseSettings";
-import { normalizePatties } from "@/lib/pattiesPattern";
+import { normalizePatties } from "@/lib/pattiesSettings";
 import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
 import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
+import { withoutWaitingPart } from "@/lib/ungroupAllLevels";
 import type { ShapeKind, SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 export function debugShapeSummary(shape: WorkplaneShape): Record<string, unknown> {
@@ -178,6 +183,36 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
     for (const key of SHELF_CONNECTOR_KEYS) delete settings[key];
     Object.assign(settings, mcpShelfConnectorSettings(shape));
   }
+  // A pipe fitting reports only active resolved values (pipeFittingPlan), matching ShapeInspector.
+  if (shape.kind === "pipeFitting" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    for (const key of PIPE_FITTING_KEYS) delete settings[key];
+    Object.assign(settings, mcpPipeFittingSettings(shape));
+  }
+  // Tube and Bent Tube report active resolved bell end settings (matching ShapeInspector).
+  if ((shape.kind === "tube" || shape.kind === "ring") && !shape.importedMesh && !shape.groupedShapes?.length) {
+    const bell = tubeBellPlan(shape);
+    if (bell.active && bell.effectiveBellEnd !== "none") {
+      settings.bellEnd = bell.effectiveBellEnd;
+      settings.bellDepth = bell.depth;
+      settings.bellClearance = bell.clearance;
+    } else {
+      delete settings.bellEnd;
+      delete settings.bellDepth;
+      delete settings.bellClearance;
+    }
+  }
+  if (shape.kind === "bentTube" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    const bell = bentTubeBellPlanFromSettings(bentTubeSettings(shape));
+    if (bell.active && bell.effectiveBellEnd !== "none") {
+      settings.bellEnd = bell.effectiveBellEnd;
+      settings.bellDepth = bell.depth;
+      settings.bellClearance = bell.clearance;
+    } else {
+      delete settings.bellEnd;
+      delete settings.bellDepth;
+      delete settings.bellClearance;
+    }
+  }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
   if ((shape.kind === "corrugatedSheet" || shape.kind === "profileBar") && !shape.importedMesh && !shape.groupedShapes?.length) {
     Object.assign(settings, shape.kind === "profileBar" ? mcpProfileBarSettings(shape) : mcpCorrugatedSettings(shape));
@@ -275,6 +310,14 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
 
+/** A body as it is among the others: a carriage whose rail is not there (in a group, opened as one) is on none. */
+export function mcpSceneSummary(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): LayerlingMcpShapeSummary {
+  const of = shape.linearCarriage?.rail?.of;
+  if (!of || scene.some((other) => other.id === of)) return mcpShapeSummary(shape);
+  const { rail: _rail, ...linearCarriage } = shape.linearCarriage!;
+  return mcpShapeSummary({ ...shape, linearCarriage });
+}
+
 function shapeSummary(shape: WorkplaneShape, left: { parts: number }): LayerlingMcpShapeSummary {
   return {
     id: shape.id,
@@ -359,6 +402,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.sbcBoard ? { sbcBoard: shape.sbcBoard } : {}),
     ...(shape.fan ? { fan: shape.fan } : {}),
     ...(shape.stepperMotor ? { stepperMotor: shape.stepperMotor } : {}),
+    ...(linearRailOf(shape) ? { linearRail: shape.linearRail } : {}),
+    ...(linearCarriageOf(shape) ? { linearCarriage: shape.linearCarriage } : {}),
     ...(shape.energyChain ? { energyChain: shape.energyChain } : {}),
     ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
@@ -369,7 +414,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),
     // Paint (paint.ts): how many strokes the body carries and the colours they show.
     ...(shape.paint?.length ? { paint: { strokes: shape.paint.length, colors: paintColors(shape) } } : {}),
-    ...(shape.groupedShapes ? mcpGroupParts(shape.groupedShapes, left) : {}),
+    ...(shape.groupedShapes ? mcpGroupParts(withoutWaitingPart(shape).groupedShapes!, left) : {}),
   };
 }
 
@@ -629,6 +674,33 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
   if ((!is3d && plan.baseScrewsEnabled) || plan.sideScrewsEnabled) {
     out.shelfConnectorScrewHole = plan.screwHole;
     out.shelfConnectorScrewHead = plan.screwHead;
+  }
+  return out;
+}
+
+/** The pipe fitting's active values as built (pipeFittingPlan), matching ShapeInspector. */
+function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | number | boolean> {
+  const plan = pipeFittingPlan(pipeFittingFieldsOf(shape));
+  const hasBranch = pipeFittingHasBranch(plan.type);
+  const out: Record<string, string | number | boolean> = {
+    pipeFittingType: plan.type,
+    ...(hasBranch ? { pipeFittingCurvedBranch: plan.curvedBranch } : {}),
+    ...(plan.type === "elbow" || plan.type === "wye" ? { pipeFittingAngle: plan.angle } : {}),
+    ...(plan.type === "elbow" || plan.curvedBranch ? { pipeFittingBendRadius: plan.bendRadius } : {}),
+    ...(plan.type === "coupler" ? { pipeFittingMiddleLength: plan.middleLength } : {}),
+    pipeFittingWall: plan.wall,
+    pipeFittingClearance: plan.clearance,
+    pipeFittingEndAConnection: plan.ends.a.connection,
+    pipeFittingEndADiameter: plan.ends.a.diameter,
+    pipeFittingEndALength: plan.ends.a.length,
+    pipeFittingEndBConnection: plan.ends.b.connection,
+    pipeFittingEndBDiameter: plan.ends.b.diameter,
+    pipeFittingEndBLength: plan.ends.b.length,
+  };
+  if (hasBranch) {
+    out.pipeFittingEndCConnection = plan.ends.c.connection;
+    out.pipeFittingEndCDiameter = plan.ends.c.diameter;
+    out.pipeFittingEndCLength = plan.ends.c.length;
   }
   return out;
 }

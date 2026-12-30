@@ -42,7 +42,7 @@ Pasa el ratón por encima de un botón para ver su nombre. Si no tienes claro qu
 
 ### Desagrupar
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Mayús]]+[[G]]) vuelve a separar el grupo seleccionado en las formas con las que se hizo.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Mayús]]+[[G]]) vuelve a separar el grupo seleccionado en las formas con las que se hizo. También separa un cuerpo hecho de un boceto con varios contornos independientes en un cuerpo por contorno, cada uno con su propio boceto.
 
 ### Ajustes del espacio de trabajo
 
@@ -53,6 +53,8 @@ Pasa el ratón por encima de un botón para ver su nombre. Si no tienes claro qu
 {{ui:common.theme}}, arriba del todo, elige el aspecto de layerling: como el de tu sistema, claro, plata, oscuro o grafito.
 
 ### Cambiar nombre del diseño
+
+= {{ui:dashboard.nameAndDescription}} abre una sola ventana para el nombre y la descripción del diseño.
 
 {{ui:editor.renameProject}}: el lápiz que hay junto al nombre, arriba del todo. Escribe el nombre nuevo y pulsa [[Intro]]. El botón de al lado, {{ui:dashboard.nameAndDescription}}, abre una sola ventana para ambas cosas, el nombre y la descripción.
 
@@ -90,6 +92,8 @@ En la parte de abajo de la ventana: {{ui:dashboard.sponsor}} lleva a la página 
 
 ### Modo concentración
 
+= Da más espacio al trabajo ocultando la barra de título y el pie de página; pulsa el botón de salida en la barra compacta de enfoque o [[Ctrl]]+[[Mayús]]+[[F]] para volver.
+
 En una pantalla pequeña, {{ui:focusMode.enter}} cede la fila del título y el pie de página al trabajo: lo activan el botón con las dos flechas hacia fuera arriba a la derecha, [[Ctrl]]+[[Mayús]]+[[F]] o la búsqueda de comandos. La cinta sube y la vista llega hasta el borde de la ventana. Una pequeña barra bajo la cinta conserva la casa para la página de inicio, el botón más para {{ui:dashboard.createDesign}}, las pestañas {{ui:editor.modeGeometry}} y {{ui:editor.modeSketch}}, la lupa, los ajustes y el botón con las dos flechas hacia dentro, que termina el modo; arrastra la barra por su asa a otro sitio, y un doble clic en el asa la devuelve. layerling recuerda la elección en este navegador y, mientras el navegador ocupa toda la pantalla (F11), pasa solo al modo concentración.
 La barra también muestra el nombre del diseño; haz clic en él para cambiarlo sin salir del modo concentración.
 Si dejas reposar el puntero del ratón en el borde inferior de la ventana, el pie de página reaparece sobre la vista y vuelve a ocultarse poco después de apartarlo.
@@ -117,6 +121,8 @@ Como ejemplo, vamos a construir un cubo con un orificio.
 Así se hacen orificios, ranuras y huecos. El capítulo [Sólidos y orificios](chapter:solids-and-holes) lo explica con detalle.
 
 ## Novedades desde tu última visita
+
+= Abre la lista de novedades de cada versión, de la más reciente a la más antigua.
 
 Cuando vuelves a abrir layerling después de una actualización, una tarjeta en la página de inicio muestra lo que se ha añadido desde tu última visita: cada versión publicada desde entonces, empezando por la más reciente. Si llevabas mucho tiempo sin entrar, desplázate hacia abajo dentro de la tarjeta. Debajo, {{ui:whatsNew.earlier}} añade también las versiones anteriores a tu última visita. Ciérrala con {{ui:whatsNew.dismiss}} y no volverá a aparecer hasta la próxima actualización. {{ui:whatsNew.footerLink}}, en el pie de la página de inicio, vuelve a mostrar las últimas novedades cuando quieras. En el editor, el botón {{ui:whatsNew.footerLink}} junto a {{ui:editor.guide}}, arriba a la derecha, o la búsqueda de comandos abre la misma lista; se queda abierta junto a tu diseño mientras pruebas lo nuevo. El navegador recuerda la última versión que viste, y nada sobre ti sale de él.
 

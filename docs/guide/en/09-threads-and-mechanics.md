@@ -19,7 +19,7 @@ Choose {{ui:shape.thread}} in the shape library. Under {{ui:inspector.threadRole
 
 ![A screw with a cylinder head. On the right: kind and head shape, further down size, pitch and profile.](shot:thread-screw)
 
-You pick the size under {{ui:prop.threadSize}} from a list: metric from M2 to M24, the inch sizes UNC and UNF from No. 4 to 1 inch UNEF from No. 12 to 1 11/16 inch and 8-UN from 1 1/8 to 2 1/4 inch, the pipe threads G1/16 to G4, and NPT and bottle threads (further down). For any other size, change {{ui:prop.diameter}} or {{ui:prop.pitch}} yourself; the list then shows {{ui:thread.customSize}}. For an inch size, a G size or an NPT size the field asks for {{ui:prop.threadsPerInch}} instead of the pitch in millimetres.
+You pick the size under {{ui:prop.threadSize}} from a list: metric from M2 to M24, the inch sizes UNC and UNF from No. 4 to 1 inch, UNEF from No. 12 to 1 11/16 inch and 8-UN from 1 1/8 to 2 1/4 inch, the pipe threads G1/16 to G4, and NPT and bottle threads (further down). For any other size, change {{ui:prop.diameter}} or {{ui:prop.pitch}} yourself; the list then shows {{ui:thread.customSize}}. For an inch size, a G size or an NPT size the field asks for {{ui:prop.threadsPerInch}} instead of the pitch in millimetres.
 
 The list groups the sizes by series, and a line under the field names the series of the size you picked, with examples you know from everyday life:
 
@@ -99,7 +99,7 @@ The bevel gear takes the involute teeth and makes them smaller towards its top. 
 
 {{ui:gear.profileSimple}} are the straight teeth every gear had so far. There you set {{ui:prop.toothSize}} and {{ui:prop.toothWidth}} by hand. Older designs keep them until you change the tooth shape. All three tooth shapes have the {{ui:prop.centerHole}}.
 
-The {{ui:gear.internal}} has its teeth pointing in: a ring that a smaller gear runs inside, like the outer wheel of a planetary set. You set it like an involute or round gear by {{ui:prop.teeth}}, {{ui:prop.gearModule}} and {{ui:prop.gearBacklash}}, plus the {{ui:prop.gearRim}}, the ring outside the teeth. Its outside diameter is module × (teeth + 2.5) plus twice the rim, with round teeth module × (teeth + 1.7). A gear of the same module runs in it when its centre stands (ring teeth − its teeth) × module / 2 from the ring's centre; select both and the properties panel gives that distance. For a planetary set, ring teeth = sun teeth + 2 × planet teeth, for example 30 = 12 + 2 × 9. A ring gear has no centre hole, it is the ring itself. Between 25 and 33 teeth its tips are up to a quarter module shorter, because a tiny edge would otherwise form at the base circle; meshing is not affected. With involute teeth, give the pinion at least 9 teeth and the ring at least 8 teeth more than the pinion, or the tooth tips can interfere.
+The {{ui:gear.internal}} has its teeth pointing in: a ring that a smaller gear runs inside, like the outer wheel of a planetary set. You set it like an involute or round gear by {{ui:prop.teeth}}, {{ui:prop.gearModule}} and {{ui:prop.gearBacklash}}, plus the {{ui:prop.gearRim}}, the ring outside the teeth. Its outside diameter is module × (teeth + 2.5) plus twice the rim, with round teeth module × (teeth + 1.7). A gear of the same module runs in it when its centre stands (ring teeth − its teeth) × module / 2 from the ring's centre; select both and the properties panel gives that distance. For a planetary set, ring teeth = sun teeth + 2 × planet teeth, for example 30 = 12 + 2 × 9. A ring gear has no centre hole, it is the ring itself. Between 25 and 33 teeth its tips are up to a quarter module shorter, because a tiny edge would otherwise form at the base circle; meshing is not affected. With involute teeth, layerling checks from both tooth counts, the pressure angle and the backlash whether the teeth run into one another, and warns once the overlap exceeds a twentieth of the module.
 
 The {{ui:gear.rack}} is the gear of endless radius: a bar with teeth along one side, whose flanks are straight lines at the pressure angle with involute teeth. Its width (along X) is teeth × pitch, the pitch being π × module, so racks of one module line up end to end, each end falling in a gap. Its length (along Y) is the thickness of the bar and free, as long as the teeth and half a millimetre of bar fit in. The teeth point to the front, towards the viewer of the home view; turn the rack as you need it. A gear of the same module rolls on it when its centre stands its teeth × module / 2 in front of the pitch line; the pitch line lies a module behind the tooth tips, 0.6 module with round teeth. Ring gear and rack come with involute and with round teeth, not with simple ones; switching the gear type keeps the module.
 
@@ -146,6 +146,24 @@ The {{ui:bentTube.profileRectangle}} profile is a flat slot: its {{ui:prop.heigh
 The {{ui:bentTube.profileUChannel}} profile is an open channel for an LED strip, LED rope or cables (Discussion #2929): its {{ui:prop.height}} and {{ui:prop.width}} are the outside without the ridges, the {{ui:prop.bentTubeWall}} is the floor and the sides, and a 45° ridge runs along the outside of each side. {{ui:prop.uChannelLid}} lays a lid in front of it, upside down as it is printed: a plate with a skirt down each side whose 45° hook snaps under the ridge, with the printer's play. The lid follows the channel through every bend and change, so it has no size handles of its own, and both print lying flat without supports. For every profile, the line under the size says what is left inside.
 
 ![A U channel round a bend, and in front of it its lid, upside down as it is printed. The Snap-on lid switch in the settings is on.](shot:u-channel-lid)
+
+For a round pipe with a round opening, {{ui:prop.bellEnd}} widens the start, the end or both into a push-fit socket for another pipe of the same outside diameter, with {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (starting from your printer's measured play) and a 45° stop cone inside. The bell sits within the straight end piece, and when {{ui:prop.tubeBoreHole}} is enabled its wider bore cuts along with the hole. Standing a bell down on the build plate needs no supports because the inner cone is 45° (a bell on top prints too); test-print a short piece first to verify the fit, and note that printed push-fit joints are not guaranteed airtight.
+
+## Pipe fittings
+
+A {{ui:shape.pipeFitting}} connects pipes or hoses for exhaust, dust collection and adapters without assembling separate tubes. Under {{ui:prop.pipeFittingType}} you choose {{ui:pipeFitting.type.elbow}} (15° to 90°, two ends), {{ui:pipeFitting.type.coupler}} (two straight ends on one axis), {{ui:pipeFitting.type.tee}} (90° branch, three ends) or {{ui:pipeFitting.type.wye}} (30° to 60° branch, three ends).
+
+![An elbow with two different pipe sizes and a wye with three sizes on the build plate, with the pipe fitting settings on the right.](shot:pipe-fitting)
+
+On a {{ui:pipeFitting.type.coupler}}, End A sits at the bottom and End B at the top on one straight axis — making a coupler (two sockets), reducer (two sizes), extension (socket and spigot) or inner connector (two spigots) from the same rules. {{ui:prop.pipeFittingMiddleLength}} (0 to 200 mm, default 0) adds a straight piece between the two ends' cones; at 0, two equal sockets share one middle stop that prints at 45° on both sides.
+
+On a {{ui:pipeFitting.type.tee}} or {{ui:pipeFitting.type.wye}}, switching on {{ui:prop.pipeFittingCurvedBranch}} curves the branch smoothly out of the run instead of meeting straight — like a sanitary tee (leaving at 60° and sweeping to 90°) or a long-sweep wye (leaving at 45° and sweeping to 60°–90°, 90° by default). {{ui:prop.pipeFittingBendRadius}} then controls the curve just as on an elbow.
+
+End A stands at the bottom with its rim flat on the build plate, End B is the outlet of an elbow or the top of a tee and wye, and End C is the branch. For each end you pick {{ui:pipeFitting.connection.socket}} (socket, with an internal 45° stop ledge) or {{ui:pipeFitting.connection.spigot}} (spigot). Combining one of each on an elbow gives a street elbow that plugs directly into the next fitting.
+
+Measure carefully before typing the diameter: for {{ui:pipeFitting.connection.socket}}, enter the **outside diameter** of the pipe that goes in; for {{ui:pipeFitting.connection.spigot}}, enter the **inside diameter** of the pipe or fitting it goes into. {{ui:prop.pipeFittingClearance}} adds push-fit play per side (starting from your printer's measured play), and {{ui:prop.pipeFittingWall}} sets one uniform wall thickness everywhere. The line under the settings shows the smallest free passage.
+
+Print the fitting standing upright on End A. A 45° wye prints without supports; the horizontal branch of a tee and the outside of a 90° elbow need supports. Test-print one short end first to check the fit before printing a large fitting. PLA softens near warm or hot exhaust, so use PETG, ABS or ASA where air gets warm. Printed push-fit joints are not guaranteed to be airtight or safe for fumes — always check the joints and seal them with tape where needed.
 
 ## Loft
 
@@ -254,6 +272,8 @@ For a photo, lay the tools on a sheet of paper on a darker table, the way they s
 {{ui:toolInsert.view.sheet}} under {{ui:toolInsert.view}} shows the photo with a frame round the sheet. If a corner of the frame is off, or no sheet was found, drag the four corners onto the corners of the sheet. A corner the photo cut off can be dragged out into the grey border round the photo, to where it lies; the part of the sheet the photo does not show counts as blank paper. {{ui:toolInsert.view.pockets}} shows the straightened sheet with the pockets drawn on it. {{ui:toolInsert.sensitivity}} sets how much of the photo counts as tool: raise it when a light or shiny tool is missed in part, lower it when shadows are taken along. Small specks are left out, and a hole in a tool, like the eye of a ring spanner, is filled, so the tool lies in one pocket.
 
 If something that is no tool was taken for one - a speck, a shadow, a mark on the paper - choose {{ui:toolInsert.clickMode.pocket}} under {{ui:toolInsert.clickMode}} and click in its pocket: it is drawn dashed and left out of the insert. A second click puts it back. The button at the picture's top right corner ({{ui:toolInsert.enlarge}}) shows the picture large over the editor, to set the corners and the grip recesses exactly; the same button or Escape makes it small again.
+
+Where many small tools lie close together, zoom in: with the mouse wheel over the picture, with two fingers, or with the buttons at its right edge. Drag with the right or middle mouse button, or with two fingers, to move the picture; {{ui:toolInsert.zoomWhole}} brings all of it back. This works in the small picture and in the large one.
 
 Where the picture did not give an outline well - a shadow was taken along, a shiny part is missing - choose {{ui:toolInsert.clickMode.outline}} under {{ui:toolInsert.clickMode}}: every outline then shows its points. Drag a point to move it, click on the line to set a new one, and click a point to take it out; this is easiest in the large picture. {{ui:toolInsert.outlineUndo}} takes the last change back, and {{ui:toolInsert.outlineReset}} brings all outlines back. A pocket corrected by hand stays as you made it when you change {{ui:toolInsert.sensitivity}}, {{ui:toolInsert.clearance}} or {{ui:toolInsert.smoothing}}, so set those first. Moving the corners of the sheet or choosing another photo drops the corrections. An outline that crosses itself or runs into another pocket turns red, and the insert can only be made once that is put right.
 
@@ -402,6 +422,7 @@ Under {{ui:prop.hingeLeafStyle}}, {{ui:hinge.leafFingers}} gives each knuckle it
 
 {{ui:hinge.styleSnap}} makes a hinge whose two halves are printed apart and click together. The back leaf's knuckles carry the pin as usual; the front leaf's knuckles are clips, open on top, on the side that faces the other leaf when closed. The opening is narrower than the pin by the {{ui:prop.hingeSnapGrip}}, 0.3 mm by default, and a 45° lead-in at its mouth guides the pin in. Take the hinge apart with {{ui:inspector.separateParts}} and print both halves lying flat as they are, without supports: the clips are open where a bore would need a bridge, and the pin only spans the short gaps between its knuckles. To put it together, lay the clip half on the pin as if the hinge were closed and press until it clicks; from then on it turns freely, with the clearance ({{ui:prop.hingeClearance}}) round the pin. A larger grip holds tighter but takes more force: if a clip cracks, lower it; if the halves come apart too easily, raise it. With {{ui:hinge.leafRaised}} the front leaf is raised only where it still joins its clip below the opening.
 
+When {{ui:prop.hingeAngle}} folds the leaves into each other for the current sizes, a hint under the field warns you without changing the hinge.
 As on the lid's hinge, {{ui:prop.hingeTeardrop}} gives the bores a 45° point on top, so they do not sag when the hinge prints lying flat. The point always faces up, also with the front leaf folded by {{ui:prop.hingeAngle}}, and leaves at least 0.8 mm of the knuckle above it; with a large pin in a small knuckle it starts a little lower. It works with every style but {{ui:hinge.styleCone}}, which has no bore, and {{ui:hinge.styleSnap}}, whose clips are open on top. For a piece of filament as the pin, choose {{ui:prop.hingePinless}}, set the {{ui:prop.hingePinDiameter}} to your filament (1.75 mm) and switch on {{ui:prop.hingePinTight}}: the back leaf's bores are then only half the clearance (at least 0.05 mm) per side larger than the pin, so it sits tight there and does not slide out, and the front leaf turns on it with the full clearance, the same rule as on the lid's hinge. If the filament will not go in, raise the {{ui:prop.hingeClearance}}.
 
 Scaling a hinge with {{ui:inspector.keepProportions}} scales the pin, leaf thickness, cone, corner rounding and knuckle width along, and keeps the play.
@@ -409,6 +430,8 @@ Scaling a hinge with {{ui:inspector.keepProportions}} scales the pin, leaf thick
 ## Folding handle
 
 The {{ui:shape.foldingHandle}} in {{ui:library.section.connections}} is a carry handle that folds flat, printed in place in one go: a bar with an arm at each end, and each arm ends in a round eye that turns on a pin standing out of a lug beside it. It is made folded. Lugs and pins stand on the face, and the handle lies {{ui:foldingHandle.play}} above it, the gap a slicer leaves between a part and its supports: after printing, push it up once and it breaks free and turns. Its card sets {{ui:foldingHandle.span}} (the room between the arms), {{ui:foldingHandle.reach}} (from the pins to the far side of the bar), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} and {{ui:foldingHandle.pin}}; the pin stays thin enough to leave the eye a ring of 1.2 mm, but is never thinner than 1.5 mm. {{ui:foldingHandle.play}} is the gap round each pin, beside each eye and under the folded handle, 0.3 mm to start with; if you have measured your printer's play, the handle starts with it.
+
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
 
 Under {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} puts the lugs on the face the handle is dropped on: group it with the body and the lugs join it, while the handle stays free. {{ui:foldingHandle.mount.recessed}} puts the handle into a tray of its own, a floor and a rim round a pocket the folded handle lies in, its top flush with the rim and with room for the fingers in front of the bar. The card shows the tray's size: sink it into a wall just as thick, or cut an opening of that size with a box hole and set the tray in. Every change makes the handle again round its pins, so it stays where it is.
 
@@ -504,6 +527,20 @@ The {{ui:shape.stepperMotor}} is a NEMA 17 motor true to size, to build a mount 
 
 Make it a hole and group it with your part, and it cuts its own place. {{ui:stepperMotor.clearance}} adds room all round, 0.2 to 0.5 mm for a printed part. The shaft is round then, without its flat, so that it can turn in its hole. {{ui:stepperMotor.pilotReach}} and {{ui:stepperMotor.screwReach}} take the pilot and the screw holes through the wall the motor is screwed to, and {{ui:stepperMotor.connectorReach}} takes the connector's opening out sideways through the case wall: each a little more than the wall is thick. The screw holes stay where they are, whatever you change.
 
+### Linear rails
+
+The {{ui:shape.linearRail}} is a miniature rail true to size, MGN9 or MGN12, and comes with its carriage, to build printer and machine parts around. Its card has {{ui:linearRail.size}} and {{ui:prop.length}}, 50 to 1500 mm. With {{ui:linearRail.centred}} the screw holes leave the same rest at both ends; if your rail's holes sit differently, switch it off and set {{ui:linearRail.firstHole}}. The sizes come from published drawings, so measure your own rail before you print.
+
+![A linear rail with its carriage in the shape library.](shot:linear-rail)
+
+Drag the carriage ({{ui:shape.linearCarriage}}) along the rail; it goes with the rail when you move or turn that. Switch {{ui:linearRail.carriage}} off, and it lies beside the rail as a body of its own, which you can also use without a rail. C is the short carriage, H the long one.
+
+Make the rail or the carriage a hole and group it with your part, and it cuts its own place. {{ui:stepperMotor.clearance}} adds room, and {{ui:stepperMotor.screwReach}} takes the screw holes on through your part: the rail's behind it, the carriage's upwards.
+
+Printed, the carriage slides on a printed rail: two wedges in its slot sit in the ball grooves. {{ui:linearCarriage.slotGap}} is the room between them, 0.2 mm to start with: choose more if it sticks, less if it is loose. Print the carriage standing as it is, without supports. For a clean bridge over its slot, set the bridge flow to 1.6 and the bridge speed to 10 mm/s in Bambu Studio. These values were tried with PETG and a 0.4 mm nozzle on a Bambu Lab P2S.
+
+![The carriage standing on the plate as it is printed, its slot at the bottom.](still:linear-carriage-print)
+
 ## Counterbore and countersink
 
 A screw head often should not stand proud. The {{ui:shape.counterbore}} cuts a round pocket for a socket-head screw (DIN 912), the {{ui:shape.countersink}} a cone for a countersunk screw (DIN 7991). Both stand with the head end up: the {{ui:prop.screwHoleHead}} is the diameter of the pocket or the cone, the {{ui:prop.screwHoleShaft}} the bore below it, the {{ui:prop.screwHoleLength}} the whole length. On the counterbore you set the {{ui:prop.screwHoleHeadDepth}}, on the countersink the {{ui:prop.screwHoleAngle}} (90° suits countersunk screws). The defaults fit an M3 screw.
@@ -530,6 +567,8 @@ The {{ui:shape.finishingWasher}} (a rosette, Discussion #1131) is the domed wash
 
 The {{ui:shape.screwBoss}} is the post a lid or a board is screwed to in an enclosure: a round post with a hole from the top. Under {{ui:prop.screwBossFastener}} you choose what goes into it. A {{ui:screwBoss.insert}} is a brass insert pressed in with a soldering iron: {{ui:prop.screwBossSize}} offers M2 to M5 and #2-56 to 1/4-20, the hole as the common inserts want it (M3: 4.0 mm for an insert 5.7 mm long), a millimetre deeper than the insert so the plastic it pushes aside has room, and the post about twice the hole. A {{ui:screwBoss.selfTapping}} cuts its own thread: ST2.2 to ST4.2 (DIN 7981), plastics screws of 2.5 to 5 mm (K25–K50) or #2 to #10, with a pilot hole of about 0.8 times the screw, the post 2.5 times it and the hole a millimetre deeper than 2.5 screws. {{ui:screwBoss.custom}} takes the diameter and depth you type in.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} and {{ui:prop.screwBossDiameter}} can be changed by hand; below the diameter the panel says how thick the wall round the hole is, and warns when it is thinner than the fastener wants. A hole as deep as the post goes through. The hole's mouth has a small chamfer, so the insert or the screw finds its way in. {{ui:prop.screwBossGussets}} adds one to six thin ribs from the post down to the floor; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} and {{ui:prop.screwBossGussetThickness}} set how far out, how high and how thick they are.
 
 Stand the boss on the floor of a hollowed box and group it with the box; in the lid, a {{ui:shape.counterbore}} as a hole over it takes the screw head. Set as a hole and grouped with a solid part, the boss cuts only its hole – the pocket for the insert or the screw, with its chamfer – so a block or a post of your own gets a blind hole for an insert; the hole opens where the boss's top is. Printed holes come out a little smaller than drawn: print one boss first and adjust {{ui:prop.screwBossHole}} by a tenth or two.
@@ -537,6 +576,7 @@ Stand the boss on the floor of a hollowed box and group it with the box; in the 
 ## Snap-fit
 
 A lid that clicks shut needs no screws. The {{ui:shape.snapFit}} is a hook on a foot with its counterpart, the catch. With {{ui:prop.snapFitPart}} set to {{ui:snapFit.both}} the two stand where they sit when snapped in, so you place them on lid and box together; {{ui:snapFit.hook}} or {{ui:snapFit.catch}} makes one of them. The barb has a slope below it that lets it slide in, the {{ui:prop.snapFitLeadAngle}} (30° goes in easily), and above it the face that holds: at a {{ui:prop.snapFitRetainAngle}} of 90° it holds for good, at 45° it can be pulled apart again. The {{ui:prop.snapFitUndercut}} is how far the barb reaches under the catch, {{ui:prop.snapFitClearance}} the play between the two.
+If {{ui:prop.snapFitClearance}} is as large as or larger than {{ui:prop.snapFitUndercut}}, a hint warns that the hook does not catch.
 
 ![The hook and the catch of a snap-fit, as they sit when snapped in.](shot:snap-fit)
 
@@ -555,6 +595,8 @@ A clip latch like on a camera battery box, to put on any box or lid yourself. Th
 ## Ribs
 
 The {{ui:shape.rib}} stiffens a floor or a wall. As a {{ui:rib.straight}} it is as long, high and thick as you set, its {{ui:prop.ribTop}} flat, round or chamfered. As a {{ui:rib.gusset}} it is a triangle that braces a wall against the floor: {{ui:prop.ribGussetFoot}} along the floor, {{ui:prop.ribGussetLeg}} up the wall, both ends cut off short so they print cleanly.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 With {{ui:prop.ribFoot}} switched on, the rib stands on a thin plate along its whole length, centred under it and wider than it (a gusset's lies under its side along the floor), which holds it on the bed or the floor, so a thinner rib still stands. The foot starts three times as wide as the rib and 0.8 mm thick; {{ui:prop.ribFootWidth}} is measured all the way across, so the shape is as wide as the foot, and {{ui:prop.ribFootThickness}} from the bottom up.
 

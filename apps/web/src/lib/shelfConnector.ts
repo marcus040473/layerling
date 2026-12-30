@@ -2017,6 +2017,9 @@ export function shelfConnectorResolvedPatch(shape: WorkplaneShape, edits: Partia
   }
   const plan = shelfConnectorPlan(shelfConnectorFieldsOf(merged));
   const nodePatch = shelfConnectorNodeKeepPatch(shape, plan);
+  if (edits.x !== undefined) delete nodePatch.x;
+  if (edits.z !== undefined) delete nodePatch.z;
+  if (edits.elevation !== undefined) delete nodePatch.elevation;
   const resolved: Partial<WorkplaneShape> = {
     ...edits,
     ...nodePatch,
@@ -2078,6 +2081,10 @@ function solveCorner3dArmLength(
   return round4((lo + hi) / 2);
 }
 
+/** A split, rounded, hollowed or cut connector: a body of its own that stretches with its box. */
+export const isBakedShelfConnector = (shape: Partial<WorkplaneShape>) =>
+  Boolean(shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length);
+
 /**
  * Handles viewport handle drags and typed box dimensions (hooked into `pulleySizedPatch`):
  * - For flat types: width/depth change arm length (one common value); height changes grip depth.
@@ -2085,7 +2092,7 @@ function solveCorner3dArmLength(
  * - Board thickness, clearance, wall, base and screw holes are never stretched.
  */
 export function shelfConnectorSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  if (shape.kind !== "shelfConnector") return patch;
+  if (shape.kind !== "shelfConnector" || isBakedShelfConnector(shape)) return patch;
   const current = shelfConnectorPlan(shelfConnectorFieldsOf(shape));
   const edits: Partial<WorkplaneShape> = {};
 
@@ -2163,6 +2170,7 @@ export function shelfConnectorScaledPatch(
   scaleZ = scaleX,
   scaleHeight = scaleX,
 ): Partial<WorkplaneShape> {
+  if (shape.kind !== "shelfConnector" || isBakedShelfConnector(shape)) return {};
   const current = shelfConnectorPlan(shelfConnectorFieldsOf(shape));
   const target: Partial<WorkplaneShape> = {};
   if (Math.abs(scaleX - 1) > 1e-6) target.width = round4(current.width * scaleX);
@@ -2181,6 +2189,7 @@ export function shelfConnectorMcpUpdatePatch(
   patch: Partial<WorkplaneShape>,
   params: Record<string, unknown>,
 ): Partial<WorkplaneShape> {
+  if (isBakedShelfConnector(target)) return patch;
   validateShelfConnectorMcpParams(params);
   const basePatch: Partial<WorkplaneShape> = { ...patch };
 

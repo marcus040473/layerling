@@ -42,7 +42,7 @@ Houd de muis boven een knop om de naam te zien. Weet je niet zeker wat een knop 
 
 ### Groep opheffen
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) haalt de geselecteerde groep weer uit elkaar in de vormen waaruit ze gemaakt is.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) haalt de geselecteerde groep weer uit elkaar in de vormen waaruit ze gemaakt is. Het haalt ook een lichaam uit een schets met meerdere losse omtrekken uit elkaar in één lichaam per omtrek, elk met een eigen schets.
 
 ### Werkruimte-instellingen
 
@@ -53,6 +53,8 @@ Houd de muis boven een knop om de naam te zien. Weet je niet zeker wat een knop 
 {{ui:common.theme}} helemaal bovenaan bepaalt hoe layerling eruitziet: zoals je systeem, licht, zilver, donker of grafiet.
 
 ### Ontwerp hernoemen
+
+= {{ui:dashboard.nameAndDescription}} opent één venster voor zowel de naam als de beschrijving van het ontwerp.
 
 {{ui:editor.renameProject}}: het potlood naast de naam helemaal bovenaan. Typ de nieuwe naam en druk op [[Enter]]. De knop ernaast, {{ui:dashboard.nameAndDescription}}, opent één venster voor beide, de naam en de beschrijving.
 
@@ -90,6 +92,8 @@ Onderaan het venster: {{ui:dashboard.sponsor}} leidt naar de pagina waar je het 
 
 ### Focusmodus
 
+= Geeft meer ruimte aan het werk door de titelbalk en voettekst te verbergen; klik op de sluitknop in de compacte focusbalk of druk op [[Ctrl]]+[[Shift]]+[[F]] om terug te keren.
+
 Op een klein scherm geeft de {{ui:focusMode.enter}} de titelregel en de voettekst aan het werk: de knop met de twee naar buiten wijzende pijlen rechtsboven, [[Ctrl]]+[[Shift]]+[[F]] of het zoeken naar opdrachten zet hem aan. Het lint schuift omhoog en de weergave reikt tot de rand van het venster. Een kleine balk onder het lint houdt het huisje naar de startpagina, de plusknop voor {{ui:dashboard.createDesign}}, de tabbladen {{ui:editor.modeGeometry}} en {{ui:editor.modeSketch}}, het vergrootglas, de instellingen en de knop met de twee naar binnen wijzende pijlen, die de modus beëindigt; sleep de balk aan zijn greep naar een andere plek, een dubbelklik op de greep zet hem terug. layerling onthoudt de keuze in deze browser, en zolang de browser het hele scherm vult (F11), schakelt het vanzelf naar de focusmodus.
 De balk toont ook de naam van het ontwerp; klik erop om het te hernoemen zonder de focusmodus te verlaten.
 Laat de muisaanwijzer kort op de onderrand van het venster rusten om de voettekst over de weergave te tonen; zodra je hem wegbeweegt, verdwijnt hij weer.
@@ -117,6 +121,8 @@ Als voorbeeld bouwen we een blok met een gat.
 Zo maak je boringen, sleuven en kamers. Het hoofdstuk [Lichamen en gaten](chapter:solids-and-holes) legt het uitgebreid uit.
 
 ## Nieuw sinds je laatste bezoek
+
+= Opent de lijst met nieuwigheden per versie, de nieuwste bovenaan.
 
 Open je layerling opnieuw na een update, dan toont een kaart op de startpagina wat er is bijgekomen sinds je hier het laatst was: elke versie sindsdien, de nieuwste eerst. Na een lange afwezigheid scrol je binnen de kaart naar beneden. Daaronder voegt {{ui:whatsNew.earlier}} ook de versies van vóór je laatste bezoek toe. Sluit hem met {{ui:whatsNew.dismiss}} en hij blijft weg tot de volgende update. {{ui:whatsNew.footerLink}} onderaan de startpagina toont de nieuwste toevoegingen op elk moment opnieuw. In de editor opent de knop {{ui:whatsNew.footerLink}} naast {{ui:editor.guide}} rechtsboven dezelfde lijst, net als het zoeken naar opdrachten; hij blijft open naast je ontwerp terwijl je het nieuwe uitprobeert. De browser onthoudt de laatste versie die je hebt gezien, en niets over jou verlaat de browser.
 

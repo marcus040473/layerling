@@ -42,7 +42,7 @@ Fahre mit der Maus über einen Knopf, dann siehst du seinen Namen. Wenn du nicht
 
 ### Gruppierung aufheben
 
-{{ui:editor.tool.ungroup}} ([[Strg]]+[[Umschalt]]+[[G]]) zerlegt die gewählte Gruppe wieder in die Formen, aus denen sie gemacht wurde.
+{{ui:editor.tool.ungroup}} ([[Strg]]+[[Umschalt]]+[[G]]) zerlegt die gewählte Gruppe wieder in die Formen, aus denen sie gemacht wurde. Auch ein Körper aus einer Skizze mit mehreren getrennten Umrissen zerfällt so in je einen eigenen Körper pro Umriss mit eigener Skizze.
 
 ### Arbeitsbereich-Einstellungen
 
@@ -53,6 +53,8 @@ Fahre mit der Maus über einen Knopf, dann siehst du seinen Namen. Wenn du nicht
 {{ui:common.theme}} ganz oben bestimmt, wie layerling aussieht: wie dein System, hell, Silber, dunkel oder Graphit.
 
 ### Entwurf umbenennen
+
+= {{ui:dashboard.nameAndDescription}} öffnet ein gemeinsames Fenster für den Namen und die Beschreibung des Entwurfs.
 
 {{ui:editor.renameProject}}: der Stift neben dem Namen ganz oben. Tippe den neuen Namen und drücke [[Enter]]. Der Knopf daneben, {{ui:dashboard.nameAndDescription}}, öffnet ein Fenster für beides, den Namen und die Beschreibung.
 
@@ -90,6 +92,8 @@ Am Fuß des Fensters: {{ui:dashboard.sponsor}} führt zur Seite, auf der du das 
 
 ### Fokusmodus
 
+= Schafft mehr Platz für die Arbeit, indem Titelzeile und Fußzeile ausgeblendet werden; der Knopf in der kleinen Fokusleiste oder [[Strg]]+[[Umschalt]]+[[F]] holen sie zurück.
+
 Auf einem kleinen Bildschirm gibt der {{ui:focusMode.enter}} die Titelzeile und die Fußzeile an die Arbeit ab: Der Knopf mit den zwei nach außen zeigenden Pfeilen oben rechts, [[Strg]]+[[Umschalt]]+[[F]] oder die Befehlssuche schalten ihn ein. Das Menüband rückt nach oben, und die Ansicht reicht bis an den unteren Fensterrand. Eine kleine Leiste unter dem Menüband behält das Haus zur Startseite, den Plus-Knopf für {{ui:dashboard.createDesign}}, die Reiter {{ui:editor.modeGeometry}} und {{ui:editor.modeSketch}}, die Lupe, die Einstellungen und den Knopf mit den zwei nach innen zeigenden Pfeilen, der den Fokusmodus beendet; am Griff lässt sich die Leiste an eine andere Stelle ziehen, ein Doppelklick auf den Griff stellt sie zurück. layerling merkt sich die Wahl in diesem Browser, und solange der Browser den ganzen Bildschirm füllt (F11), schaltet es von selbst in den Fokusmodus.
 Die Leiste zeigt auch den Namen des Entwurfs; ein Klick darauf benennt ihn um, ohne den Fokusmodus zu verlassen.
 Ruht der Mauszeiger kurz am unteren Fensterrand, blendet sich die Fußzeile darüber ein und verschwindet wieder, sobald du ihn wegziehst.
@@ -117,6 +121,8 @@ Als Beispiel bauen wir einen Würfel mit einer Bohrung.
 Genau so entstehen Bohrungen, Nuten und Taschen. Das Kapitel [Körper und Aussparungen](chapter:solids-and-holes) erklärt das ausführlich.
 
 ## Neu seit deinem letzten Besuch
+
+= Öffnet die Liste der Neuerungen jeder Version, die neueste zuerst.
 
 Wenn du layerling nach einer Aktualisierung wieder öffnest, zeigt dir eine Karte auf der Startseite, was seit deinem letzten Besuch dazugekommen ist: jede Version seitdem, die neueste zuerst. Warst du lange weg, rollst du in der Karte nach unten. Darunter holt {{ui:whatsNew.earlier}} auch die Versionen von vor deinem letzten Besuch dazu. Mit {{ui:whatsNew.dismiss}} schließt du sie, und sie bleibt bis zur nächsten Aktualisierung weg. {{ui:whatsNew.footerLink}} in der Fußzeile der Startseite zeigt die letzten Neuerungen jederzeit wieder. Im Editor öffnet der Knopf {{ui:whatsNew.footerLink}} neben {{ui:editor.guide}} oben rechts dieselbe Liste, ebenso die Befehlssuche; sie bleibt neben deinem Entwurf offen, während du das Neue ausprobierst. Der Browser merkt sich die zuletzt gesehene Version, und nichts über dich verlässt ihn.
 

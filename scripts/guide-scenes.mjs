@@ -1371,6 +1371,7 @@ function libraryTileScene(name, key) {
 }
 libraryTileScene("energy-chain", "shape.energyChain");
 libraryTileScene("french-cleat", "shape.frenchCleat");
+libraryTileScene("linear-rail", "shape.linearRail");
 // The egg in one piece with its crack behind, the two halves that screw together before it, whose settings show.
 scenes["egg"] = async (ctx) => {
   await freshEditor(ctx);
@@ -1383,6 +1384,17 @@ scenes["egg"] = async (ctx) => {
   await ctx.reveal(ctx.t("prop.eggParts"));
   await quiet(ctx);
   await ctx.shot("egg");
+};
+// A hinged egg with an open Voronoi wall, open halves beside each other, its open-wall settings shown.
+scenes["egg-open-wall"] = async (ctx) => {
+  await freshEditor(ctx);
+  const hinged = await create(ctx, { kind: "egg", x: 0, z: 0, eggParts: "hinge", eggOpenWall: true, eggPointedCeiling: false, color: "#e8b84a" });
+  await ctx.wait(3000);
+  await select(ctx, [hinged]);
+  await frameSelection(ctx);
+  await ctx.reveal(ctx.t("shell.openWall"));
+  await quiet(ctx);
+  await ctx.shot("egg-open-wall");
 };
 // The nine sections of the profile bar in two rows, their front ends to the viewer; the slotted one shows its settings.
 scenes["profile-bar"] = async (ctx) => {
@@ -1495,6 +1507,126 @@ scenes["shelf-connector"] = async (ctx) => {
   await ctx.reveal(ctx.t("prop.shelfConnectorStandOnCorner"));
   await quiet(ctx);
   await ctx.shot("shelf-connector");
+};
+// Pipe fittings: an elbow with two sizes and a wye with three sizes (Discussion #3212).
+scenes["pipe-fitting"] = async (ctx) => {
+  await freshEditor(ctx);
+  const elbowId = await create(ctx, {
+    kind: "pipeFitting",
+    pipeFittingType: "elbow",
+    pipeFittingAngle: 90,
+    pipeFittingEndAConnection: "socket",
+    pipeFittingEndADiameter: 60,
+    pipeFittingEndALength: 22,
+    pipeFittingEndBConnection: "socket",
+    pipeFittingEndBDiameter: 40,
+    pipeFittingEndBLength: 22,
+    pipeFittingWall: 2.4,
+    x: -68,
+    z: 0,
+    color: "#5b7c99",
+  });
+  const wyeId = await create(ctx, {
+    kind: "pipeFitting",
+    pipeFittingType: "wye",
+    pipeFittingAngle: 45,
+    pipeFittingEndAConnection: "socket",
+    pipeFittingEndADiameter: 60,
+    pipeFittingEndALength: 22,
+    pipeFittingEndBConnection: "socket",
+    pipeFittingEndBDiameter: 50,
+    pipeFittingEndBLength: 22,
+    pipeFittingEndCConnection: "socket",
+    pipeFittingEndCDiameter: 38,
+    pipeFittingEndCLength: 22,
+    pipeFittingWall: 2.4,
+    x: 58,
+    z: 0,
+    color: "#e0793a",
+  });
+  await ctx.wait(2500);
+  await select(ctx, [elbowId, wyeId]);
+  await frameSelection(ctx);
+  await select(ctx, [wyeId]);
+  await ctx.reveal(ctx.t("prop.pipeFittingWall"));
+  await quiet(ctx);
+  await ctx.shot("pipe-fitting");
+};
+
+// Lattice tower: an assembled mast (base plate, section, top) beside single parts (Discussion #3211).
+scenes["lattice-tower"] = async (ctx) => {
+  await freshEditor(ctx);
+  const baseId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "basePlate",
+    towerPlan: "triangle",
+    x: -36,
+    z: 0,
+    elevation: 0,
+    color: "#5b7c99",
+  });
+  const sectionId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "section",
+    towerPlan: "triangle",
+    towerBracing: "rungs",
+    towerHeight: 80,
+    towerBay: 25,
+    x: -36,
+    z: 0,
+    elevation: 3,
+    color: "#4f9fd0",
+  });
+  const topId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "top",
+    towerPlan: "triangle",
+    towerBracing: "rungs",
+    towerHeight: 45,
+    towerBay: 20,
+    towerTaper: 24,
+    x: -36,
+    z: 0,
+    elevation: 83,
+    color: "#e0793a",
+  });
+  const squareSectionId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "section",
+    towerPlan: "square",
+    towerBracing: "cross",
+    towerHeight: 70,
+    towerBay: 22,
+    x: 24,
+    z: -12,
+    elevation: 0,
+    color: "#4a9b7f",
+  });
+  const topPlateId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "topPlate",
+    towerPlan: "triangle",
+    x: 24,
+    z: 34,
+    elevation: 0,
+    color: "#d98c3f",
+  });
+  const spareBaseId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "basePlate",
+    towerPlan: "triangle",
+    x: 68,
+    z: 14,
+    elevation: 0,
+    color: "#7a8a99",
+  });
+  await ctx.wait(2500);
+  await select(ctx, [baseId, sectionId, topId, squareSectionId, topPlateId, spareBaseId]);
+  await frameSelection(ctx);
+  await select(ctx, [sectionId]);
+  await ctx.reveal(ctx.t("latticeTower.part"));
+  await quiet(ctx);
+  await ctx.shot("lattice-tower");
 };
 // A dome, a dish, a ring and a bean out of the one shape (Discussion #3065).
 scenes["shaped-cylinder"] = async (ctx) => {

@@ -42,7 +42,7 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Razdruži
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) izbrano skupino spet razstavi na oblike, iz katerih je nastala.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) izbrano skupino spet razstavi na oblike, iz katerih je nastala. Prav tako razstavi telo iz skice z več ločenimi obrisi v po eno telo za vsak obris, vsako s svojo skico.
 
 ### Nastavitve delovnega prostora
 
@@ -53,6 +53,8 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 {{ui:common.theme}} čisto na vrhu določa videz layerlinga: kot sistem, svetel, srebrn, temen ali grafiten.
 
 ### Preimenuj projekt
+
+= {{ui:dashboard.nameAndDescription}} odpre eno okno za ime in opis načrta.
 
 {{ui:editor.renameProject}}: svinčnik ob imenu čisto na vrhu. Vpiši novo ime in pritisni [[Enter]]. Gumb ob njem, {{ui:dashboard.nameAndDescription}}, odpre eno okno za oboje, za ime in opis.
 
@@ -90,6 +92,8 @@ Na dnu okna: {{ui:dashboard.sponsor}} vodi na stran, kjer lahko podpreš projekt
 
 ### Način osredotočenja
 
+= Doda več prostora za delo s skrivanjem naslovne vrstice in noge; gumb za izhod v kompaktni vrstici osredotočenja ali [[Ctrl]]+[[Shift]]+[[F]] ju vrneta.
+
 Na majhnem zaslonu {{ui:focusMode.enter}} prepusti naslovno vrstico in nogo delu: vklopi ga gumb z dvema puščicama navzven zgoraj desno, [[Ctrl]]+[[Shift]]+[[F]] ali iskanje ukazov. Trak se pomakne navzgor, pogled pa sega do roba okna. Majhna vrstica pod trakom obdrži hišico za začetno stran, gumb plus za {{ui:dashboard.createDesign}}, zavihka {{ui:editor.modeGeometry}} in {{ui:editor.modeSketch}}, lupo, nastavitve in gumb z dvema puščicama navznoter, ki način konča; vrstico za ročaj povleci drugam, dvoklik na ročaj jo vrne. layerling si izbiro zapomni v tem brskalniku, in dokler brskalnik zapolnjuje cel zaslon (F11), sam preklopi v način osredotočenja.
 Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenuješ, ne da bi zapustil način osredotočenja.
 Zadržite kazalec miške ob spodnjem robu okna, da se noga prikaže čez pogled; kmalu po odmiku spet izgine.
@@ -117,6 +121,8 @@ Za primer zgradimo kocko z izvrtino.
 Natanko tako nastanejo izvrtine, utori in žepi. Poglavje [Telesa in luknje](chapter:solids-and-holes) to razloži podrobno.
 
 ## Novo od tvojega zadnjega obiska
+
+= Odpre seznam novosti v posameznih različicah, najnovejše na vrhu.
 
 Ko po posodobitvi spet odpreš layerling, ti kartica na začetni strani pokaže, kaj je prišlo zraven od tvojega zadnjega obiska: vsako različico od takrat, najnovejšo na vrhu. Če te dolgo ni bilo, se v kartici pomakni navzdol. Pod njo {{ui:whatsNew.earlier}} doda tudi različice izpred tvojega zadnjega obiska. Z {{ui:whatsNew.dismiss}} jo zapreš in ostane skrita do naslednje posodobitve. {{ui:whatsNew.footerLink}} v nogi začetne strani vedno znova pokaže zadnje novosti. V urejevalniku isti seznam odpre gumb {{ui:whatsNew.footerLink}} poleg {{ui:editor.guide}} zgoraj desno ali iskanje ukazov; ostane odprt ob tvojem modelu, medtem ko preizkušaš novosti. Brskalnik si zapomni nazadnje videno različico in nič o tebi ne zapusti brskalnika.
 

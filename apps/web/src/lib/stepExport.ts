@@ -47,6 +47,7 @@ import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/li
 import { flushMove } from "@/lib/cadFlushParts";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 
 /**
  * Why a body did not go into the STEP file, in a word the editor can say in the user's language
@@ -1663,6 +1664,15 @@ function groupScalesWhole(group: WorkplaneShape, budget: ExactExportBudget): boo
   return (Boolean(budget.stretching?.whole) || stretchIsEven(groupedContentScale(group, localGroupBounds(group.groupedShapes!)))) && groupPartsDiffer(group, budget.differsCache);
 }
 
+/**
+ * A linear rail or carriage that is turned: layers and wedges laid flush, some of them turned themselves. Opened, each has
+ * its angles rounded to hundredths of a degree, and turned about two axes or more they no longer meet over the rail's
+ * length. Joined as it lies along its own axes and then turned as one it is the same body at every turn.
+ */
+function isTurnedLinearPart(group: WorkplaneShape): boolean {
+  return Boolean(group.linearRail || group.linearCarriage) && Boolean(group.rotation || group.rotationX || group.rotationZ);
+}
+
 /** How far the volume of these parts may be from the drawn group's before the other way is tried. */
 const STRETCHED_VOLUME_TOLERANCE = 0.005;
 /** From this far on they are not what the group is drawn as, whatever its round faces lose to their triangles. */
@@ -1929,7 +1939,7 @@ async function buildGroupScopeOnce(
 ): Promise<ScopePart[]> {
   const rawChildren = shape.groupedShapes ?? [];
   const visibleChildren = rawChildren.filter((child) => !child.hidden);
-  if (visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread") && (!groupOpensAsDrawn(shape) || groupScalesWhole(shape, budget))) {
+  if (visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread") && (!groupOpensAsDrawn(shape) || groupScalesWhole(shape, budget) || isTurnedLinearPart(shape))) {
     const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
     const localSkipped: SkippedShape[] = [];
     markOpenedByTheCut(shape, rawChildren);
@@ -2937,6 +2947,7 @@ function withPoleFacesForFile(brep: Brep, solid: BrepSolid, budget: PoleFaceBudg
 }
 
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
+  await ensureVasePatternMapsForShapes(shapes);
   const brep = await loadBrepWithOcct();
   // Everything the export makes in the kernel - the bodies, the holes, the cuts and joins, the turned copies - goes
   // when the file is written. brepjs lets its shapes go only when the page's garbage collector finds them, which the

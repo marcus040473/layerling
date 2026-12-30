@@ -22,7 +22,7 @@ import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { LIBRARY_TOOL_IDS, storeRecentShape } from "@/lib/shapeLibrarySections";
 import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, Baseline, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, Cylinder, Download, EyeOff, FilePlus2, FileText, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Presentation, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelNextValue } from "@/lib/wheelValueStep";
@@ -241,6 +241,8 @@ export type SelectionFacts = {
   locked: boolean;
   /** Something selected is a group, or was one before its edges were treated. */
   hasGroup: boolean;
+  /** One extruded sketch body with several outlines that Ungroup can take apart (Discussion #3219). */
+  hasSeparableSketch?: boolean;
   /** Something selected holds nested groups that Ungroup all levels would open. */
   hasNestedGroups?: boolean;
   /** One imported mesh with enough triangles to simplify. */
@@ -264,10 +266,15 @@ function onlyLockMissing(key: ToolNeed, facts: SelectionFacts) {
     case "loft": return facts.loftable;
     // An adapter leaves its two bodies as they are: a lock is never in its way.
     case "adapter": return false;
-    case "group": return facts.hasGroup;
+    case "group": return facts.hasGroup || Boolean(facts.hasSeparableSketch);
     default: return facts.count >= 1;
   }
 }
+
+/** Read-only analysis tools that run on locked and shape-locked bodies alike. */
+const LOCK_FREE_TOOLS = new Set(["clearance-check", "print-check", "layer-check"]);
+/** Tools that do not refuse shape-locked bodies, so unlocking the shape would not enable them. */
+const SHAPE_LOCK_FREE_TOOLS = new Set(["paint", "lid", "mold", "group", "bundle", "align", "pivot", "array", "snap", "drop", "layFlat", "mateFaces", "center", "copy", "duplicate", ...LOCK_FREE_TOOLS]);
 
 /**
  * Why a greyed-out tool sleeps, for its tooltip ("Select one body"), as the sketch's corner tools say it,
@@ -278,11 +285,11 @@ export function missingForTool(tool: { id: string; enabled: boolean; needs?: Too
   if (tool.enabled) return null;
   if (historyViewActive && tool.id !== "history") return t("editor.needs.historyView");
   if (!tool.needs) return null;
-  if (facts.locked && onlyLockMissing(tool.needs, facts)) return t("editor.needs.locked");
+  if (facts.locked && !LOCK_FREE_TOOLS.has(tool.id) && onlyLockMissing(tool.needs, facts)) return t("editor.needs.locked");
   // One group of separate parts is no "hole": Paint says it takes single bodies and where the parts are (Discussion #1198).
   if (tool.id === "paint" && facts.count === 1 && facts.hasGroup) return t("status.paintNeedsSolid");
-  // Paint takes shape-locked bodies, so unlocking the shape would not enable it.
-  if (facts.bodyLocked && tool.id !== "paint" && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
+  // Tools that accept shape-locked bodies: unlocking the shape would not enable them.
+  if (facts.bodyLocked && !SHAPE_LOCK_FREE_TOOLS.has(tool.id) && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
   return needText(tool.needs);
 }
 
@@ -299,7 +306,7 @@ function pinnedShapesPanelHome(section: HTMLElement) {
   return { left: rect.left, top: rect.top + tools };
 }
 
-export function SecondaryToolbar({
+export const SecondaryToolbar = memo(function SecondaryToolbar({
   toolbarMode,
   projectName,
   onProjectNameChange,
@@ -383,6 +390,7 @@ export function SecondaryToolbar({
   onSketchCancel,
   onHome,
   onNewDesign,
+  canNewDesignFromSelectionPlus = false,
   focusMode = false,
   onFocusModeChange,
   viewMode = null,
@@ -617,8 +625,10 @@ export function SecondaryToolbar({
   onSketchFinish: () => void;
   onSketchCancel: () => void;
   onHome?: () => void;
-  /** Starts a fresh 3D design straight from the editor (Discussion #3185). Omitted in embedded editors. */
-  onNewDesign?: () => void;
+  /** Starts a fresh 3D design straight from the editor (Discussion #3185), or from selection with Shift/Ctrl/Cmd (#3191). Omitted in embedded editors. */
+  onNewDesign?: (event?: ReactMouseEvent<HTMLButtonElement>) => void;
+  /** Whether Shift/Ctrl/Cmd+click on the plus button opens "New design from selection" (#3191). */
+  canNewDesignFromSelectionPlus?: boolean;
   /** Focus mode (Discussion #1554): the title row gives way to a small bar over the view. */
   focusMode?: boolean;
   onFocusModeChange?: (on: boolean) => void;
@@ -1386,6 +1396,9 @@ export function SecondaryToolbar({
         className="shape-menu-item"
         key={shape.id}
         type="button"
+        data-tool-card={`shape-${shape.id}`}
+        data-help={shapeAssetLabel(shape)}
+        data-help-keep=""
         data-favorite-id={LIBRARY_TOOL_IDS.has(shape.id) ? undefined : `shape-${shape.id}`}
         title={tileTitle}
         aria-label={tileTitle}
@@ -1462,8 +1475,8 @@ export function SecondaryToolbar({
         }}
       >
         <span
-          className="shape-menu-thumb"
-          style={{ "--shape-icon": `url(/${shape.menuIcon.replace(/^\/+/, "")})` } as CSSProperties}
+          className={shape.colorIcon ? "shape-menu-thumb own-colors" : "shape-menu-thumb"}
+          style={{ "--shape-icon": `url(/${(shape.colorIcon ?? shape.menuIcon).replace(/^\/+/, "")})` } as CSSProperties}
         >
           <img src={shape.menuIcon} alt="" draggable={false} />
           {partCount > 0 ? <span className="shape-menu-count" aria-hidden="true">{partCount}</span> : null}
@@ -1571,7 +1584,7 @@ export function SecondaryToolbar({
     ];
     const settingsCommand = plain("settings", t("editor.workspaceSettings"), t("editor.group.help"), true, () => window.dispatchEvent(new Event("layerling:open-workspace-settings")), { icon: ToolbarSettingsIcon });
     const detailsCommand = onEditProjectDetails ? [plain("name-and-description", t("dashboard.nameAndDescription"), t("editor.group.file"), true, onEditProjectDetails, { icon: FileText })] : [];
-    const newDesignCommand = onNewDesign ? [plain("new-design", t("dashboard.createDesign"), t("editor.group.file"), toolbarMode === "geometry", onNewDesign, { icon: ToolbarNewDesignIcon })] : [];
+    const newDesignCommand = onNewDesign ? [plain("new-design", t("dashboard.createDesign"), t("editor.group.file"), toolbarMode === "geometry", () => onNewDesign(), { icon: ToolbarNewDesignIcon })] : [];
     if (toolbarMode === "sketch") {
       const modeGroup = t("palette.group.mode");
       const modeCommand = plain("mode-geometry", t("palette.switchGeometry"), modeGroup, true, () => selectToolbarMode("geometry"));
@@ -2004,6 +2017,7 @@ export function SecondaryToolbar({
     <button
       className="action-icon-button toolbar-project-details"
       type="button"
+      data-tool-card="top-name-description"
       aria-label={t("dashboard.nameAndDescription")}
       title={t("dashboard.nameAndDescription")}
       data-layerling-tool="name-and-description"
@@ -2012,6 +2026,10 @@ export function SecondaryToolbar({
       <FileText size={17} aria-hidden="true" />
     </button>
   ) : null;
+
+  const newDesignButtonTitle = canNewDesignFromSelectionPlus
+    ? `${t("dashboard.createDesign")} — ${t("newFromSelection.plusTooltip", { keys: `${comboLabel("Shift+Click")} / ${comboLabel("Ctrl+Click")}` })}`
+    : t("dashboard.createDesign");
 
   return (
     <div className="secondary-toolbar" onContextMenu={onToolbarContextMenu} {...longPressHandlers}>
@@ -2046,8 +2064,9 @@ export function SecondaryToolbar({
           <button
             className="toolbar-title-new editor-new-design-control"
             type="button"
+            data-tool-card="top-new-design"
             aria-label={t("dashboard.createDesign")}
-            title={t("dashboard.createDesign")}
+            title={newDesignButtonTitle}
             disabled={toolbarMode !== "geometry"}
             onClick={onNewDesign}
           >
@@ -2085,6 +2104,7 @@ export function SecondaryToolbar({
             <button
               className="action-icon-button toolbar-focus-mode"
               type="button"
+              data-tool-card="top-focus-mode"
               aria-label={t("focusMode.enter")}
               title={`${t("focusMode.enter")} (${comboLabel(FOCUS_MODE_SHORTCUT)}) - ${t("focusMode.enterHint")}`}
               data-layerling-tool="focus-mode"
@@ -2109,7 +2129,7 @@ export function SecondaryToolbar({
               the ribbon keeps its room for the tools (Stefan, 29.10.2026). No name beside it: that read as a button too. */}
           {simpleMode ? null : (
             <div className="toolbar-title-help" data-group="help" role="group" aria-label={t("editor.group.help")} title={t("editor.group.help")}>
-              <button className="action-icon-button" type="button" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" data-layerling-tool="command-search" onClick={openPalette}>
+              <button className="action-icon-button" type="button" data-tool-card="top-command-search" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" data-layerling-tool="command-search" onClick={openPalette}>
                 <Search className="toolbar-search-icon" aria-hidden="true" />
               </button>
               <button className="action-icon-button" type="button" aria-label={t("editor.guide")} title={t("editor.guide")} onClick={onGuide}>
@@ -2117,14 +2137,14 @@ export function SecondaryToolbar({
               </button>
               {/* What's new (#1530) beside the guide, so the list of updates can be read without leaving the design. */}
               {onWhatsNew ? (
-                <button className="action-icon-button" type="button" aria-label={t("whatsNew.footerLink")} title={t("whatsNew.footerLink")} data-layerling-tool="whats-new" onClick={onWhatsNew}>
+                <button className="action-icon-button" type="button" data-tool-card="top-whats-new" aria-label={t("whatsNew.footerLink")} title={t("whatsNew.footerLink")} data-layerling-tool="whats-new" onClick={onWhatsNew}>
                   <Sparkles className="toolbar-search-icon" aria-hidden="true" />
                 </button>
               ) : null}
               <button className="action-icon-button" type="button" aria-label={t("editor.keyboardShortcuts")} title={t("editor.keyboardShortcuts")} onClick={onShortcuts}>
                 <ToolbarKeyboardIcon />
               </button>
-              <button className={`action-icon-button ${interactiveHelpActive ? "active" : ""}`} type="button" aria-label={t("interactiveHelp.title")} title={`${t("interactiveHelp.title")} (${comboLabel(COMMAND_SHORTCUTS["interactive-help"])})`} aria-pressed={interactiveHelpActive} data-layerling-tool="interactive-help" data-help-exempt onClick={onInteractiveHelp}>
+              <button className={`action-icon-button ${interactiveHelpActive ? "active" : ""}`} type="button" data-tool-card="top-interactive-help" aria-label={t("interactiveHelp.title")} title={`${t("interactiveHelp.title")} (${comboLabel(COMMAND_SHORTCUTS["interactive-help"])})`} aria-pressed={interactiveHelpActive} data-layerling-tool="interactive-help" data-help-exempt onClick={onInteractiveHelp}>
                 <CircleHelp className="toolbar-search-icon" aria-hidden="true" />
               </button>
             </div>
@@ -2132,7 +2152,7 @@ export function SecondaryToolbar({
           <ThemeSwitch />
           <LanguageSwitch />
           {/* The settings sit with the theme and the language, which are settings too, in the corner every mode shares (Stefan, 31.10.2026). */}
-          <button className="action-icon-button toolbar-title-settings" type="button" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={() => window.dispatchEvent(new Event("layerling:open-workspace-settings"))}>
+          <button className="action-icon-button toolbar-title-settings" type="button" data-tool-card="top-settings" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={() => window.dispatchEvent(new Event("layerling:open-workspace-settings"))}>
             <ToolbarSettingsIcon />
           </button>
         </div>
@@ -2404,28 +2424,28 @@ export function SecondaryToolbar({
                 <div className="toolbar-section sketch-create-section" data-group="draw">
                   <div className="toolbar-section-label" title={t("sketch.group.draw")}>{t("sketch.group.draw")}</div>
                   <div className="toolbar-section-tools">
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "line" ? "active" : ""}`} type="button" aria-label={t("sketch.line")} title={`${t("sketch.line")} (${comboLabel(COMMAND_SHORTCUTS["sketch-line"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-line"]} onClick={() => onSketchTool("line")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "line" ? "active" : ""}`} type="button" data-tool-card="sketch-line" aria-label={t("sketch.line")} title={`${t("sketch.line")} (${comboLabel(COMMAND_SHORTCUTS["sketch-line"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-line"]} onClick={() => onSketchTool("line")}>
                       <SketchReferenceIcon name="line" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "arc" ? "active" : ""}`} type="button" aria-label={t("sketch.arc")} title={`${t("status.sketchTool.arc")} (${comboLabel(COMMAND_SHORTCUTS["sketch-arc"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-arc"]} onClick={() => onSketchTool("arc")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "arc" ? "active" : ""}`} type="button" data-tool-card="sketch-arc" aria-label={t("sketch.arc")} title={`${t("status.sketchTool.arc")} (${comboLabel(COMMAND_SHORTCUTS["sketch-arc"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-arc"]} onClick={() => onSketchTool("arc")}>
                       <SketchReferenceIcon name="arc" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "bezier" ? "active" : ""}`} type="button" aria-label={t("sketch.bezier")} title={`${t("sketch.bezier")} (${comboLabel(COMMAND_SHORTCUTS["sketch-bezier"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-bezier"]} onClick={() => onSketchTool("bezier")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "bezier" ? "active" : ""}`} type="button" data-tool-card="sketch-bezier" aria-label={t("sketch.bezier")} title={`${t("sketch.bezier")} (${comboLabel(COMMAND_SHORTCUTS["sketch-bezier"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-bezier"]} onClick={() => onSketchTool("bezier")}>
                       <SketchReferenceIcon name="bezier" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "smooth" ? "active" : ""}`} type="button" aria-label={t("sketch.smooth")} title={`${t("sketch.smooth")} (${comboLabel(COMMAND_SHORTCUTS["sketch-smooth"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-smooth"]} onClick={() => onSketchTool("smooth")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "smooth" ? "active" : ""}`} type="button" data-tool-card="sketch-smooth" aria-label={t("sketch.smooth")} title={`${t("sketch.smooth")} (${comboLabel(COMMAND_SHORTCUTS["sketch-smooth"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-smooth"]} onClick={() => onSketchTool("smooth")}>
                       <SketchReferenceIcon name="smooth" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "freehand" ? "active" : ""}`} type="button" aria-label={t("sketch.freehand")} title={`${t("status.sketchTool.freehand")} (${comboLabel(COMMAND_SHORTCUTS["sketch-freehand"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-freehand"]} onClick={() => onSketchTool("freehand")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "freehand" ? "active" : ""}`} type="button" data-tool-card="sketch-freehand" aria-label={t("sketch.freehand")} title={`${t("status.sketchTool.freehand")} (${comboLabel(COMMAND_SHORTCUTS["sketch-freehand"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-freehand"]} onClick={() => onSketchTool("freehand")}>
                       <SketchReferenceIcon name="freehand" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon sketch-construction-toggle ${sketchConstruction ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchConstruction)} aria-label={t("sketch.construction")} title={`${t("sketch.constructionHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-construction"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-construction"]} onClick={onSketchConstruction}>
+                    <button className={`toolbar-icon sketch-tool-icon sketch-construction-toggle ${sketchConstruction ? "active" : ""}`} type="button" data-tool-card="sketch-construction" aria-pressed={Boolean(sketchConstruction)} aria-label={t("sketch.construction")} title={`${t("sketch.constructionHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-construction"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-construction"]} onClick={onSketchConstruction}>
                       <ToolbarConstructionLineIcon />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon sketch-from-middle-toggle ${sketchFromMiddle ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchFromMiddle)} aria-label={t("sketch.fromMiddle")} title={`${t("sketch.fromMiddleHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-from-middle"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-from-middle"]} onClick={onSketchFromMiddle}>
+                    <button className={`toolbar-icon sketch-tool-icon sketch-from-middle-toggle ${sketchFromMiddle ? "active" : ""}`} type="button" data-tool-card="sketch-from-middle" aria-pressed={Boolean(sketchFromMiddle)} aria-label={t("sketch.fromMiddle")} title={`${t("sketch.fromMiddleHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-from-middle"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-from-middle"]} onClick={onSketchFromMiddle}>
                       <ToolbarMiddleLineIcon />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon sketch-bezier-split-toggle ${sketchBezierSplit ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchBezierSplit)} aria-label={t("sketch.bezierSplit")} title={`${t("sketch.bezierSplitHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-bezier-split"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-bezier-split"]} onClick={onSketchBezierSplit}>
+                    <button className={`toolbar-icon sketch-tool-icon sketch-bezier-split-toggle ${sketchBezierSplit ? "active" : ""}`} type="button" data-tool-card="sketch-bezier-split" aria-pressed={Boolean(sketchBezierSplit)} aria-label={t("sketch.bezierSplit")} title={`${t("sketch.bezierSplitHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-bezier-split"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-bezier-split"]} onClick={onSketchBezierSplit}>
                       <Split />
                     </button>
                     {onSketchImportSvg ? (
@@ -2443,6 +2463,7 @@ export function SecondaryToolbar({
                         <button
                           className={`toolbar-icon sketch-tool-icon sketch-import-svg-toggle ${sketchSvgMenuOpen ? "active" : ""}`}
                           type="button"
+                          data-tool-card="sketch-import-svg"
                           data-layerling-tool="sketch-import-svg"
                           aria-label={t("sketch.importSvg")}
                           title={t("sketch.importSvgHint")}
@@ -2495,7 +2516,9 @@ export function SecondaryToolbar({
                     <button
                       className={`shape-menu-trigger ${shapesOpen ? "active" : ""}`}
                       type="button"
+                      data-tool-card="sketch-add-shape"
                       aria-label={t("sketch.addShape")}
+                      title={t("sketch.addShape")}
                       aria-haspopup="menu"
                       aria-expanded={shapesOpen}
                       onClick={toggleShapesFromButton}
@@ -2566,48 +2589,51 @@ export function SecondaryToolbar({
                 <div className="toolbar-section sketch-edit-section" data-group="select">
                   <div className="toolbar-section-label" title={t("sketch.group.select")}>{t("sketch.group.select")}</div>
                   <div className="toolbar-section-tools">
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "select" ? "active" : ""}`} type="button" aria-label={t("sketch.select")} title={t("sketch.select")} onClick={() => onSketchTool("select")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "select" ? "active" : ""}`} type="button" data-tool-card="sketch-select" aria-label={t("sketch.select")} title={t("sketch.select")} onClick={() => onSketchTool("select")}>
                       <SketchReferenceIcon name="select" />
                     </button>
                     <button
                       className="toolbar-icon sketch-tool-icon"
                       type="button"
+                      data-tool-card="sketch-image"
                       aria-label={t("sketch.addImage")}
                       title={`${t("sketch.addImageReady")} (${comboLabel(COMMAND_SHORTCUTS["sketch-image"])})`}
                       onClick={onSketchImage}
                     >
                       <SketchReferenceIcon name="image" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "refine" ? "active" : ""}`} type="button" aria-label={t("sketch.refine")} title={t("sketch.refine")} onClick={() => onSketchTool("refine")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "refine" ? "active" : ""}`} type="button" data-tool-card="sketch-refine" aria-label={t("sketch.refine")} title={t("sketch.refine")} onClick={() => onSketchTool("refine")}>
                       <SketchReferenceIcon name="refine" />
                     </button>
                     <button
                       className={`toolbar-icon sketch-tool-icon ${canFilletSketchPoint ? "" : "disabled"} ${sketchCornerDialog === "chamfer" ? "active" : ""}`}
                       type="button"
+                      data-tool-card="sketch-chamfer"
                       aria-label={t("sketch.chamferCorner")}
                       title={canFilletSketchPoint ? t("sketch.chamferCorner") : t("sketch.chamferCornerDisabled")}
                       onClick={() => {
                         if (!canFilletSketchPoint) return;
                         onSketchCornerDialog?.(sketchCornerDialog === "chamfer" ? null : "chamfer");
                       }}
-                      disabled={!canFilletSketchPoint}
+                      aria-disabled={canFilletSketchPoint ? undefined : true}
                     >
                       <ToolbarChamferIcon />
                     </button>
                     <button
                       className={`toolbar-icon sketch-tool-icon ${canFilletSketchPoint ? "" : "disabled"} ${sketchCornerDialog === "fillet" ? "active" : ""}`}
                       type="button"
+                      data-tool-card="sketch-fillet"
                       aria-label={t("sketch.filletCorner")}
                       title={canFilletSketchPoint ? t("sketch.filletCorner") : t("sketch.filletCornerDisabled")}
                       onClick={() => {
                         if (!canFilletSketchPoint) return;
                         onSketchCornerDialog?.(sketchCornerDialog === "fillet" ? null : "fillet");
                       }}
-                      disabled={!canFilletSketchPoint}
+                      aria-disabled={canFilletSketchPoint ? undefined : true}
                     >
                       <ToolbarFilletIcon />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "erase" ? "active" : ""}`} type="button" aria-label={t("sketch.erase")} title={t("sketch.erase")} onClick={() => onSketchTool("erase")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "erase" ? "active" : ""}`} type="button" data-tool-card="sketch-erase" aria-label={t("sketch.erase")} title={t("sketch.erase")} onClick={() => onSketchTool("erase")}>
                       <SketchReferenceIcon name="erase" />
                     </button>
                   </div>
@@ -2636,6 +2662,7 @@ export function SecondaryToolbar({
                     <button
                       className={`sketch-command-button ${sketchStrokeActive ? "active" : ""}`}
                       type="button"
+                      data-tool-card="sketch-stroke"
                       aria-pressed={Boolean(sketchStrokeActive)}
                       title={t("sketch.strokeHint")}
                       onClick={onSketchStroke}
@@ -2643,7 +2670,7 @@ export function SecondaryToolbar({
                       <SketchReferenceIcon name="line" />
                       <span>{t("sketch.stroke")}</span>
                     </button>
-                    <button className="sketch-command-button primary" type="button" onClick={onSketchFinish}>
+                    <button className="sketch-command-button primary" type="button" data-tool-card="sketch-finish" title={sketchOperation === "revolve" ? t("sketch.finishRevolve") : sketchOperation === "sweep" ? t("sketch.finishSweep") : t("sketch.finishSketch")} onClick={onSketchFinish}>
                       <Check />
                       <span>{sketchOperation === "revolve" ? t("sketch.finishRevolve") : sketchOperation === "sweep" ? t("sketch.finishSweep") : t("sketch.finishSketch")}</span>
                     </button>
@@ -2661,6 +2688,7 @@ export function SecondaryToolbar({
                   <button
                     className="sketch-command-button primary"
                     type="button"
+                    data-tool-card="sketch-extrude"
                     aria-label={t("sketch.extrude")}
                     title={`${t("sketch.extrude")} - ${t("sketch.extrudeHint")}`}
                     onClick={() => startSketch("extrude")}
@@ -2671,6 +2699,7 @@ export function SecondaryToolbar({
                   <button
                     className="sketch-command-button primary"
                     type="button"
+                    data-tool-card="sketch-revolve"
                     aria-label={t("sketch.revolve")}
                     title={`${t("sketch.revolve")} - ${t("sketch.revolveHint")}`}
                     onClick={() => startSketch("revolve")}
@@ -2681,6 +2710,7 @@ export function SecondaryToolbar({
                   {simpleMode ? null : <button
                     className="sketch-command-button primary"
                     type="button"
+                    data-tool-card="sketch-sweep"
                     aria-label={t("sketch.sweep")}
                     title={`${t("sketch.sweep")} - ${t("sketch.sweepHint")}`}
                     onClick={() => startSketch("sweep")}
@@ -2689,7 +2719,7 @@ export function SecondaryToolbar({
                     <span>{t("sketch.sweep")}</span>
                   </button>}
                   <GuideHelpLink section="sketchStart" />
-                  <button className={`sketch-command-button ${canEditSketch ? "" : "disabled"}`} type="button" aria-label={t("sketch.editTo3d")} title={t("sketch.editTo3d")} onClick={onEditSketch} disabled={!canEditSketch}>
+                  <button className={`sketch-command-button ${canEditSketch ? "" : "disabled"}`} type="button" data-tool-card="sketch-edit" aria-label={t("sketch.editTo3d")} title={t("sketch.editTo3d")} onClick={canEditSketch ? onEditSketch : undefined} aria-disabled={canEditSketch ? undefined : true}>
                     <SketchReferenceIcon name="editSketchTo3d" />
                     <span>{t("sketch.edit")}</span>
                   </button>
@@ -2708,6 +2738,7 @@ export function SecondaryToolbar({
           homeDisabled={toolbarMode !== "geometry"}
           onNewDesign={onNewDesign}
           newDesignDisabled={toolbarMode !== "geometry"}
+          newDesignTitle={newDesignButtonTitle}
           onSearch={openPalette}
           onSettings={() => window.dispatchEvent(new Event("layerling:open-workspace-settings"))}
           onLeave={() => onFocusModeChange(false)}
@@ -2722,4 +2753,4 @@ export function SecondaryToolbar({
       ) : null}
     </div>
   );
-}
+});

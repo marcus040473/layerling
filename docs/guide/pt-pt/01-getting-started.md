@@ -42,7 +42,7 @@ Passa o ponteiro sobre um botão para veres o respetivo nome. Se não souberes o
 
 ### Desagrupar
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) volta a separar o grupo selecionado nas formas que o constituem.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) volta a separar o grupo selecionado nas formas que o constituem. Também separa um corpo criado a partir de um esboço com vários contornos distintos num corpo por contorno, cada um com o seu próprio esboço.
 
 ### Definições da área de trabalho
 
@@ -53,6 +53,8 @@ Passa o ponteiro sobre um botão para veres o respetivo nome. Se não souberes o
 {{ui:common.theme}}, na barra superior, permite escolher o aspeto do layerling: igual ao do sistema, claro, prata, escuro ou grafite.
 
 ### Mudar o nome do projeto
+
+= {{ui:dashboard.nameAndDescription}} abre uma única janela para o nome e a descrição do projeto.
 
 {{ui:editor.renameProject}}: o lápis junto do nome, na barra superior. Introduz o novo nome e prime [[Enter]]. O botão ao lado, {{ui:dashboard.nameAndDescription}}, abre uma única janela para os dois, o nome e a descrição.
 
@@ -90,6 +92,8 @@ No fundo da janela: {{ui:dashboard.sponsor}} abre a página onde podes apoiar o 
 
 ### Modo foco
 
+= Dá mais espaço ao trabalho ao ocultar a barra de título e o rodapé; clique no botão de saída na barra compacta de foco ou prima [[Ctrl]]+[[Shift]]+[[F]] para voltar.
+
 Num ecrã pequeno, o {{ui:focusMode.enter}} deixa a linha do título e o rodapé para o trabalho: o botão com as duas setas para fora no canto superior direito, [[Ctrl]]+[[Shift]]+[[F]] ou a pesquisa de comandos ativam-no. O friso sobe e a vista chega até ao limite da janela. Uma pequena barra por baixo do friso mantém a casinha para a página inicial, o botão mais para {{ui:dashboard.createDesign}}, os separadores {{ui:editor.modeGeometry}} e {{ui:editor.modeSketch}}, a lupa, as definições e o botão com as duas setas para dentro, que termina o modo; arraste a barra pela pega para outro sítio, e um duplo clique na pega volta a colocá-la no lugar. O layerling lembra a escolha neste navegador e, enquanto o navegador ocupa o ecrã inteiro (F11), passa sozinho para o modo foco.
 A barra também mostra o nome do projeto; clica nele para lhe mudar o nome sem sair do modo foco.
 Deixe o ponteiro do rato na margem inferior da janela para mostrar o rodapé sobre a vista; desaparece novamente pouco depois de o afastar.
@@ -117,6 +121,8 @@ Como exemplo, vamos criar um bloco com um furo.
 É assim que se criam furos, ranhuras e cavidades. O capítulo [Sólidos e formas de corte](chapter:solids-and-holes) explica o processo em detalhe.
 
 ## Novidades desde a tua última visita
+
+= Abre a lista de novidades de cada versão, da mais recente para a mais antiga.
 
 Quando voltas a abrir o layerling após uma atualização, um cartão na página inicial apresenta as novidades desde a tua última visita: todas as versões entretanto publicadas, começando pela mais recente. Após uma ausência prolongada, podes percorrer a lista dentro do cartão. Por baixo, {{ui:whatsNew.earlier}} acrescenta também as versões anteriores à tua última visita. Fecha o cartão com {{ui:whatsNew.dismiss}} e este só volta a aparecer na próxima atualização. A opção {{ui:whatsNew.footerLink}}, no rodapé da página inicial, permite voltar a consultar as novidades mais recentes a qualquer momento. No editor, o botão {{ui:whatsNew.footerLink}} ao lado de {{ui:editor.guide}}, no canto superior direito, ou a pesquisa de comandos abre a mesma lista; esta fica aberta ao lado do teu projeto enquanto experimentas as novidades. O navegador memoriza a última versão que viste, sem enviar para fora qualquer informação sobre ti.
 

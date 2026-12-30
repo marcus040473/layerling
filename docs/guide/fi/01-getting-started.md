@@ -42,7 +42,7 @@ Vie osoitin painikkeen päälle nähdäksesi sen nimen. Jos et ole varma, mitä 
 
 ### Pura ryhmä
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) purkaa valitun ryhmän takaisin niihin muotoihin, joista se on tehty.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) purkaa valitun ryhmän takaisin niihin muotoihin, joista se on tehty. Se purkaa myös useasta erillisestä ääriviivasta piirretystä luonnoksesta tehdyn kappaleen yhdeksi kappaleeksi kutakin ääriviivaa kohti, jokaiselle oman luonnoksensa.
 
 ### Työtilan asetukset
 
@@ -53,6 +53,8 @@ Vie osoitin painikkeen päälle nähdäksesi sen nimen. Jos et ole varma, mitä 
 Aivan ylhäällä oleva {{ui:common.theme}} määrittää, miltä layerling näyttää: järjestelmän mukainen, vaalea, hopea, tumma vai grafiitti.
 
 ### Nimeä suunnitelma uudelleen
+
+= {{ui:dashboard.nameAndDescription}} avaa yhden ikkunan sekä mallin nimelle että kuvaukselle.
 
 {{ui:editor.renameProject}}: kynäkuvake nimen vieressä aivan ylhäällä. Kirjoita uusi nimi ja paina [[Enter]]. Sen vieressä oleva painike {{ui:dashboard.nameAndDescription}} avaa yhden ikkunan, jossa ovat molemmat, nimi ja kuvaus.
 
@@ -90,6 +92,8 @@ Ikkunan alareunassa: {{ui:dashboard.sponsor}} vie sivulle, jolla voit tukea proj
 
 ### Keskittymistila
 
+= Antaa lisää tilaa työlle piilottamalla otsikkorivin ja alatunnisteen; tiiviin keskittymispalkin paluupainike tai [[Ctrl]]+[[Shift]]+[[F]] palauttaa ne.
+
 Pienellä näytöllä {{ui:focusMode.enter}} vapauttaa otsikkorivin ja alatunnisteen työtilan käyttöön: saat sen päälle oikean yläkulman kahdella ulospäin osoittavalla nuolella varustetusta painikkeesta, yhdistelmällä [[Ctrl]]+[[Shift]]+[[F]] tai komentohaulla. Valintanauha siirtyy ylemmäs ja näkymä ulottuu ikkunan alareunaan saakka. Valintanauhan alla olevassa pienessä palkissa säilyvät aloitussivulle vievä talokuvake, pluspainike toiminnolle {{ui:dashboard.createDesign}}, välilehdet {{ui:editor.modeGeometry}} ja {{ui:editor.modeSketch}}, suurennuslasi, asetukset sekä kahdella sisäänpäin osoittavalla nuolella varustettu painike, joka lopettaa keskittymistilan; voit vetää palkin kahvasta toiseen kohtaan, ja kaksoisnapsautus kahvasta palauttaa sen paikalleen. layerling muistaa valinnan tässä selaimessa, ja kun selain on koko näytön tilassa (F11), ohjelma siirtyy keskittymistilaan itsestään.
 Palkissa näkyy myös suunnitelman nimi; napsauta sitä nimetäksesi suunnitelman uudelleen poistumatta keskittymistilasta.
 Kun pidät hiiren osoitinta hetken ikkunan alareunassa, alatunniste liukuu esiin näkymän päälle ja katoaa taas pian siirtyessäsi pois.
@@ -117,6 +121,8 @@ Esimerkkinä rakennamme kuution, jossa on reikä.
 Näin tehdään reiät, urat ja taskut. Luvussa [Kiinteät muodot ja reiät](chapter:solids-and-holes) tämä selitetään tarkemmin.
 
 ## Uutta edellisen käyntisi jälkeen
+
+= Avaa luettelon kunkin version uudistuksista uusin ensin.
 
 Kun avaat layerling-ohjelman uudelleen päivityksen jälkeen, aloitussivun kortti listaa, mitä on lisätty edellisen käyntisi jälkeen: jokaisen sen jälkeisen version, uusin ensin. Pidemmän tauon jälkeen voit vierittää kortin sisältöä alaspäin. Niiden alla painike {{ui:whatsNew.earlier}} lisää listaan myös edellistä käyntiäsi edeltäneet versiot. Sulje kortti painikkeella {{ui:whatsNew.dismiss}}, niin se pysyy poissa seuraavaan päivitykseen saakka. Aloitussivun alatunnisteen linkki {{ui:whatsNew.footerLink}} näyttää viimeisimmät lisäykset uudelleen milloin tahansa. Editorissa saman listan avaa oikean yläkulman painikkeen {{ui:editor.guide}} vieressä oleva painike {{ui:whatsNew.footerLink}} tai komentohaku; lista pysyy avoinna suunnitelmasi rinnalla samalla, kun kokeilet uusia ominaisuuksia. Selain muistaa viimeksi näkemäsi version, eikä mikään sinua koskeva tieto poistu selaimesta.
 
