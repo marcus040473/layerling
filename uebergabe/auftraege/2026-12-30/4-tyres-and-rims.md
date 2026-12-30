@@ -1,0 +1,18 @@
+# Your task: tyres and rims (Discussion #2875)
+Branch: `tyres-and-rims`
+
+Discussion #2875 at henmedia/layerling, by thomas-lub, 19 December, no answer so far: "How about a tire generator that be able to make any tire shape you want with any tread. Same for rims." Three pictures: the exploded wheel hub of a KrAZ off-road truck (hub with drum, a wide cylindrical rim with a flange on one side, a split locking ring with bolts); two fat balloon tyres "1300x530-533" with a round cross-section, a coarse tread of staggered blocks in a chevron that reaches down over the shoulders, raised writing and thin rings on the sidewall; and a military truck tyre 335/80 R20 with separate hexagon-like shoulder blocks, a ribbed ring and raised writing on the sidewall, on a red disc wheel with ten bolts round a hub with a centre hole. Read it again through n8n and look at the pictures (the links expire after five minutes). They want it for model building.
+
+Expected at least:
+- Two new shapes, **Tyre** and **Rim** (one entry each, or one "Wheel" with parts: decide by how the library does it), that fit each other: the same size settings put the tyre onto the rim with a chosen play, and a way to get both as a set.
+- Size: outer diameter, width, rim diameter in mm; and the real designation (such as 335/80 R20, 205/55 R16, 31x10.5 R15) times a model scale (1:8, 1:10, 1:14, 1:16, 1:24, 1:32, 1:35, 1:43, 1:87 and own; there are scale lists in the program already), worked out into mm.
+- Cross-section: from flat car tyre to fat balloon tyre: roundness of tread and sidewall, shoulder, bead. Solid, or hollow for flexible filament with wall thickness.
+- Tread: a good choice of patterns that really look like tyres: road (rings plus sipes), all-terrain blocks, mud/military blocks over the shoulder, chevron lugs like a tractor (with direction), staggered blocks in a chevron as in the pictures, slick, rib. Number round, depth, width of the grooves, how far over the shoulder, turned round the axis for the other side of the vehicle. It should be possible to go "any tread": enough parameters to change each pattern, and if it can be done well, an own tread from a sketch or picture repeated round.
+- Sidewall: rings, ribbed ring, raised text of the user's own round the tyre (reuse the curved text). Never brand names in presets or pictures.
+- Rim: disc with holes, spokes (number, width, taper, twist, split), multi-spoke, steel wheel with ventilation holes, deep dish, wide truck rim with flange and locking ring, beadlock ring with bolts. Inset, centre hole, bolt circle (number, diameter, hole or modelled bolt heads), hub cap, and for models: axle hole round, D, square or hexagon (12 mm hex for RC cars), with play.
+- Printable: lying flat without supports where possible, chamfers instead of overhangs, a hint where supports are needed; test the overhangs of the presets.
+- Exact CAD with real faces in STEP for the rim. For the tyre too if it is possible in a reasonable time (tread blocks as real solids); a fine fallback mesh only where the kernel cannot do it, and say so.
+- A handful of ready presets that look convincing: car, off-road, tractor, military truck, balloon tyre, RC buggy, racing slick; and matching rims. This is what draws people in: compare your pictures critically with photos of real tyres and improve until they look right.
+- Fast enough while a slider moves.
+
+Announcement: an answer in Discussion #2875 to @thomas-lub: thanks for the idea and the pictures, an apology that it took a while, what can be made now, a picture that comes close to the requested ones, what is not there, the pull request is proposed to Stefan (leave a placeholder `<PR-LINK>`), and a question which vehicle it is for.
