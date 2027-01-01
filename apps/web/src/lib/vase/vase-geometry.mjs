@@ -1562,8 +1562,9 @@ export function taperedEnds(p) {
     const lost = 1 - width / 100
     if (p.taper === 'gerade') return (s) => lost * s
     const arc = Math.min(TAPER_ARC, 2 * Math.atan((lost * p.diameter) / 2 / height))
-    const sin = Math.sin(arc), depth = 1 - Math.cos(arc)
-    return (s) => (lost * (1 - Math.sqrt(1 - (s * sin) ** 2))) / depth
+    // (1 - cos, written so that the arc of a width next to 100 % does not round away to nothing.)
+    const sin = Math.sin(arc), depth = 2 * Math.sin(arc / 2) ** 2
+    return (s) => (lost * (s * sin) ** 2) / (depth * (1 + Math.sqrt(1 - (s * sin) ** 2)))
   }
   const topLoss = top > 0 ? curve(top, p.taperTopWidth) : null
   const baseLoss = base > 0 ? curve(base, p.taperBaseWidth) : null

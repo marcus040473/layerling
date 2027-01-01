@@ -63,6 +63,15 @@ describe("a vase or lampshade narrowed at its ends, each from a height of its ow
     expect(solid(buildVase(settings))).toMatchObject({ closed: true });
   });
 
+  it("takes a width as near to 100 % as a number can be", () => {
+    for (const taperTopWidth of [99.9999995, 100 - 2e-14]) for (const taper of ["gerade", "rund"]) {
+      const { R } = vaseShape({ ...SHADE, taper, taperTopWidth, taperBaseWidth: 85 }, 2);
+      expect(R(80)).toBeCloseTo(80, 9);
+      expect(R(160)).toBeCloseTo(80, 5);
+      expect(R(0)).toBeCloseTo(68, 9);
+    }
+  });
+
   it("leaves an end with a height of 0 or its whole width as it is", () => {
     const top = vaseShape({ ...SHADE, ...ENDS, taper: "gerade", taperBaseHeight: 0 }, 2);
     expect([top.R(0), top.R(160)].map((r) => Math.round(r))).toEqual([80, 60]);
