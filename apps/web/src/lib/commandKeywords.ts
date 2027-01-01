@@ -2,7 +2,7 @@ import { archPartEntryPartNames } from "@/lib/archPartShape";
 import { BRICK_LIBRARY_ENTRIES } from "@/lib/brick";
 
 /** Everything that makes Voronoi cells is found by that name, as the guide spells it in each language. */
-const VORONOI_KEYWORDS = ["voronoi", "voronoï", "woronoj", "вороного", "ボロノイ", "보로노이", "沃罗诺伊", "沃羅諾伊", "โวโรนอย", "فورونوي", "וורונוי"] as const;
+const VORONOI_KEYWORDS = ["voronoi", "voronoï", "voronojev", "voronojeve", "woronoja", "вороного", "вороной", "ボロノイ", "보로노이", "沃罗诺伊", "沃羅諾伊", "โวโรนอย", "فورونوي", "וורונוי"] as const;
 
 /**
  * Extra words the command search finds a command by, in both languages whatever
@@ -231,7 +231,9 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   skadisEdgeJoiner: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "joiner", "connector", "join", "seam", "edge", "clip", "no holes", "verbinder", "verbinden", "kante", "klammer", "kantenverbinder", "ohne löcher", "lochwand"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["u channel", "u-channel", "cable channel", "cable duct", "raceway", "led channel", "dovetail", "u-kanal", "kabelkanal", "schwalbenschwanz", "svalehale", "canaleta", "goulotte", "canalina", "tube courbé", "tube plié", "gebogenes rohr", "rohrbogen", "bell", "bell end", "socket", "coupling", "muffe", "steckmuffe", "rohrverbinder"],
-  counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],
+  // The bent tube's own library entry for a cable channel's T piece (shapeCatalog.ts).
+  channelTee: ["t piece", "tee", "t joint", "u channel", "cable channel", "cable duct", "raceway", "led strip", "branch", "dovetail", "t-stück", "t-stueck", "abzweig", "kabelkanal", "led-streifen", "t idom", "elágazás", "elagazas", "kábelcsatorna", "kabelcsatorna", "u-csatorna", "goulotte", "canaleta", "canalina", "kabelgoot", "korytko", "короб", "кабель-канал"],
+  counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein", "bridge layer", "sacrificial layer", "without supports", "brückenschicht", "ohne stützen"],
   countersink: ["fraisage", "kegelsenkung", "senkkopf", "double countersink", "both sides", "double fraisage", "doppelsenkung", "beidseitig", "drill point", "bohrerspitze", "slotted hole", "langloch", "recessed", "versenkt", "tiefer"],
   washer: ["flat washer", "plain washer", "iso 7089", "din 125", "ring", "spacer", "shim", "rondelle", "unterlegscheibe", "beilagscheibe", "scheibe"],
   finishingWasher: ["rosette", "cup washer", "screw cup", "countersunk washer", "trim washer", "washer", "rondelle", "senkscheibe", "zierscheibe", "unterlegscheibe"],
@@ -329,9 +331,9 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     "connecteur d'étagère", "équerre d'étagère", "conector de estante", "escuadra", "connettore per mensole", "plankverbinder", "hoekverbinder", "łącznik półek", "spojka polic", "polcösszekötő", "соединитель полок", "уголок", "层板连接件", "棚コネクタ", "선반 커넥터",
   ],
   pipeFitting: [
-    "pipe fitting", "fitting", "elbow", "street elbow", "coupler", "coupling", "pipe coupler", "straight coupler", "reducer", "connector", "extension", "sleeve", "wye", "y branch", "tee", "t piece", "sanitary tee", "sweep tee", "long sweep", "curved branch", "curved tee", "curved wye", "exhaust", "duct", "ducting", "dust collection", "fume extraction", "hose adapter", "socket", "spigot", "vacuum", "vent", "laser exhaust",
-    "rohrfitting", "rohrbogen", "bogen", "winkelstück", "winkelstueck", "verbinder", "rohrverbinder", "verlängerung", "verlaengerung", "übergangsmuffe", "uebergangsmuffe", "steckmuffe", "abzweig", "bogenabzweig", "sanitär-t-stück", "sanitaer-t-stueck", "y-stück", "y-stueck", "t-stück", "t-stueck", "absaugung", "abluft", "schlauchadapter", "reduzierstück", "reduzierstueck", "muffe", "stutzen", "staubsauger",
-    "raccord", "coude", "manchon", "réducteur", "té", "culotte", "codo", "manguito", "reductor", "raccordo", "curva", "manicotto", "riduzione", "bocht", "koppeling", "verloopstuk", "kolanko", "mufa", "redukcja", "trójnik", "фитинг", "отвод", "муфта", "переходник", "тройник", "管件", "弯头", "管接头", "异径管", "三通", "継手", "エルボ", "ソケット", "피팅", "엘보", "커플러",
+    "pipe fitting", "fitting", "elbow", "street elbow", "coupler", "coupling", "pipe coupler", "straight coupler", "reducer", "connector", "extension", "sleeve", "wye", "y branch", "tee", "t piece", "cross", "4-way", "4 way", "four-way", "double wye", "dual wye", "double y", "dual y", "double elbow", "dual elbow", "twin elbow", "sanitary tee", "sweep tee", "long sweep", "curved branch", "curved tee", "curved wye", "exhaust", "duct", "ducting", "dust collection", "fume extraction", "hose adapter", "socket", "spigot", "vacuum", "vent", "laser exhaust",
+    "rohrfitting", "rohrbogen", "bogen", "doppelbogen", "winkelstück", "winkelstueck", "verbinder", "rohrverbinder", "verlängerung", "verlaengerung", "übergangsmuffe", "uebergangsmuffe", "steckmuffe", "abzweig", "doppelabzweig", "bogenabzweig", "sanitär-t-stück", "sanitaer-t-stueck", "y-stück", "y-stueck", "doppel-y", "t-stück", "t-stueck", "kreuz", "kreuzstück", "kreuzstueck", "4-wege", "vierwege", "absaugung", "abluft", "schlauchadapter", "reduzierstück", "reduzierstueck", "muffe", "stutzen", "staubsauger",
+    "raccord", "coude", "double coude", "croix", "double culotte", "manchon", "réducteur", "té", "culotte", "codo", "codo doble", "cruz", "doble y", "manguito", "reductor", "raccordo", "curva", "doppia curva", "croce", "doppia y", "manicotto", "riduzione", "bocht", "dubbele bocht", "kruisstuk", "dubbele y", "koppeling", "verloopstuk", "kolanko", "podwójne kolanko", "czwórnik", "mufa", "redukcja", "trójnik", "фитинг", "отвод", "крестовина", "муфта", "переходник", "тройник", "管件", "弯头", "四通", "双三通", "双弯头", "管接头", "异径管", "三通", "継手", "エルボ", "クロス", "ソケット", "피팅", "엘보", "크로스", "커플러",
   ],
   curvedCone: ["pseudosphere", "hyperbolic", "trumpet", "horn", "flared cone", "funnel", "gebogener kegel", "trompete", "trichter", "horn"],
   screwBoss: ["boss", "screw boss", "standoff", "screw post", "heat-set insert", "heat set insert", "threaded insert", "insert", "self-tapping", "schraubdom", "dom", "einschmelzmutter", "einpressmutter", "abstandshalter", "schraubsäule", "schraubsaeule"],
