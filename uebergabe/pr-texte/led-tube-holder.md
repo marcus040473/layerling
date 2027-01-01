@@ -33,9 +33,9 @@ Asked for in Discussion #3276: an open channel with no top that a flexible LED t
 ## Testing
 
 - [x] `npm run typecheck`
-- [x] `npm test`
+- [x] `npm test` (25,908 passed)
 - [x] Manually tested the affected workflow
-- [x] `npm run test:e2e`, `npm run guide`, `npm run i18n:status`
+- [x] `npm run test:e2e` (6,630 passed; after merging the newest `main`, the light letters, hollow, text and MCP files again: 461 passed), `npm run guide`, `npm run i18n:status`
 - By hand in the editor: an open line drawing of a cat as SVG, and the word OPEN with round corners and with the tube cut at the corners; made, changed, undone, reloaded and ungrouped.
 - New tests: `tests/unit/lightLettersTube.test.ts` (the way of the tube, bends, cuts, lengths), the window in `tests/unit/lightLettersPanel.test.ts`, and `tests/e2e/lightLettersTube.e2e.ts` (the bodies themselves, exact and closed).
 
@@ -53,3 +53,4 @@ Asked for in Discussion #3276: an open channel with no top that a flexible LED t
 - A tube has no branches. Where strokes meet, one piece goes through and the other ends beside it.
 - Along an outline, letters that stand close together share a wall and become one body.
 - Signs made before open as they were.
+- The MCP tool list has 574,752 of the 575,000 characters its test allows, so the next addition to it will need a higher limit.
