@@ -1,6 +1,6 @@
 # Tyres and rims: two shapes that fit each other (Discussion #2875)
 
-Branch: `tyres-and-rims` (in the fork), head `ed12003d4e`, merged with upstream main `622dc40262` (six merges of main on the way). Nothing is posted yet. `<PR-LINK>` is filled in once the pull request is open.
+Branch: `tyres-and-rims` (in the fork), head `ed12003d4e`, merged with upstream main `622dc40262` (six merges of main on the way). Posted on 1 January 2027: https://github.com/henmedia/layerling/pull/3302 and the answer https://github.com/henmedia/layerling/discussions/2875#discussioncomment-20966999
 
 ---
 
@@ -34,8 +34,8 @@ Branch: `tyres-and-rims` (in the fork), head `ed12003d4e`, merged with upstream 
 ## Testing
 
 - [x] `npm run typecheck`
-- [x] `npm test` (the whole run on the head: <UNIT-NUMBERS>)
-- [x] `npm run test:e2e` (the whole run on the head, in four shards: <E2E-NUMBERS>); `npm run guide` (560 pages), `npm run i18n:status` (27 languages at 100 %)
+- [x] `npm test` (the whole run on the head: 3,582 files, 25,002 tests passed, 1,190 skipped; one test from main, the 200 random sequences of audit-gp51-15, went over its 20 s limit on this loaded machine and passes when its file is run alone)
+- [x] `npm run test:e2e` (the whole run on the head, in four shards: 746 files, 6,407 tests passed, 178 skipped); `npm run guide` (560 pages), `npm run i18n:status` (27 languages at 100 %)
 - [x] Manually tested the affected workflow in the real editor (production build, Chromium): all seven presets from several sides; a tyre with its rim in one step, undo and redo as one step, copy and paste, a new scale and undo, group and ungroup, a rim as a hole in a block, STL (closed: 35,056 triangles, no open edge) and 3MF, STEP of a truck tyre with its rim (2 bodies, 24 s, 28 MB) and of a car tyre at 1:43 (12 s, 19 MB), save as `.lyl` and open again (same shapes and settings), the editor's print check on every preset (no open mesh; overhangs and thin letters reported as expected), the panel in light, dark and German, a scale too small refused with its reason.
 - New tests, each seen to fail without its change: `tests/unit/modelWheel.test.ts` (55: designations, limits, presets, cross-sections, closed one-piece meshes that fill their box, the sloped tread, the fit of every preset's tyre on its rim with and without play, the smallest and the largest wheel, hollow walls, rims at the limits of their settings, what follows a new size or scale, the largest scale, panel and AI changes, `.lyl`, the MCP schema against the code's limits), `tests/unit/tyreTextWorker.test.ts` (a tyre with writing is worked out where the fonts are), `tests/e2e/cadTyreRim.e2e.ts` (12, real OCCT kernel: one valid solid for every preset's rim and for tyres of every kind, face kinds, small scales and the smallest size, a wide tyre, rims and a tyre at the limits of their settings, turned, mirrored and stretched, STEP and back), `tests/e2e/tyreRimPanel.e2e.ts` (10: rows, presets, sizes, scales, warnings and their groups, reset arrows, the button, German, inches).
 - A run of random settings, every one within its limits, the tyre and its rim with the same sizes and the rim laid into the tyre (the way the glowing letters were checked), repeated with fresh starting values after every fix. The last round, on the final code: 468 pairs and 1,158 single rims. Every rim is closed, in one piece and as high as its box, and no tyre shares room with its rim except where the panel says that the rim is too large for the tyre. What the runs found is fixed, with a test each: a rim in two pieces (split spokes without windows, windows of wide twisted spokes, a few large holes, a centre hole or a seat under a high cap), bolt heads far outside a rim with a steep cone or cut away inside a seat, sidewall rings that reached into the rim's edge, tyre and rim running through each other without play, a tyre that stood above the floor of its box, and a mud tread whose blocks crossed themselves and fell to crumbs. Left in that last round, and so before these fixes too: one tyre 1.5 mm lower than its box (a ribbed ring over a sharp corner of the sidewall) and two tyres with one loose crumb or block of at most 0.22 mm³ (the finest all-terrain treads).
@@ -88,7 +88,7 @@ What you can make with it:
 
 What is not there: you cannot draw a tread pattern of your own as a sketch yet, the eight patterns with their settings have to do for now. And I have not test printed the wheels yet, so I would be glad to hear how they come out for you.
 
-I have proposed it to Stefan here: <PR-LINK>. Once he has taken it in, you can try it.
+I have proposed it to Stefan here: https://github.com/henmedia/layerling/pull/3302. Once he has taken it in, you can try it.
 
 One question: which vehicle are the wheels for? Then I can check that the size and the tread you need come out well.
 
@@ -119,7 +119,7 @@ Was du damit machen kannst:
 
 Was es noch nicht gibt: Ein eigenes Profil als Skizze zeichnen geht noch nicht, vorerst müssen die acht Profile mit ihren Einstellungen reichen. Und ich habe die Räder noch nicht zur Probe gedruckt. Ich würde mich deshalb freuen zu hören, wie sie bei dir aus dem Drucker kommen.
 
-Ich habe es Stefan hier vorgeschlagen: <PR-LINK>. Sobald er es übernommen hat, kannst du es ausprobieren.
+Ich habe es Stefan hier vorgeschlagen: https://github.com/henmedia/layerling/pull/3302. Sobald er es übernommen hat, kannst du es ausprobieren.
 
 Eine Frage: Für welches Fahrzeug sind die Räder gedacht? Dann kann ich prüfen, ob die Größe und das Profil, die du brauchst, gut herauskommen.
 
