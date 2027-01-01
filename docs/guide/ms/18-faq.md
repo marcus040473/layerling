@@ -112,6 +112,12 @@ Terdapat mula pantas satu baris untuk Windows dan Mac, imej Docker sedia guna (`
 
 Lagi: [Menjalankannya sendiri](chapter:offline-and-install#menjalankannya-sendiri)
 
+### Salinan saya sendiri berhenti dengan "JavaScript heap out of memory". Apa perlu dibuat?
+
+Pelayan kecil pada komputer anda kehabisan memori semasa menyediakan layerling. Ini berlaku pada komputer dengan kira-kira 8 GB memori; versi yang lebih baharu memerlukan jauh lebih sedikit. Tutup tetingkap "layerling server" dan mulakan layerling dengan pintasan "Start layerling": ia mengambil kemas kini dahulu. Jika anda memuat turun layerling sebagai fail ZIP, muat turun yang terkini. Sehingga salinan anda berjalan semula, anda boleh menggunakan layerling.com, yang tidak memerlukan pelayan pada komputer anda. Reka bentuk daripada salinan anda sendiri tidak muncul di sana, kerana pelayar menyimpannya secara berasingan bagi setiap alamat; ia tidak hilang.
+
+Lagi: [Menjalankannya sendiri](chapter:offline-and-install#menjalankannya-sendiri)
+
 ### Pelayar dan tablet manakah yang berfungsi?
 
 Chrome, Edge, Firefox dan Safari, pada komputer, tablet atau telefon; paparan 3D memerlukan WebGL. Beberapa perkara hanya boleh dilakukan oleh Chrome dan Edge: menulis ke dalam fail dan folder anda sendiri, folder sandaran dan membuka fail .lyl dengan klik dua kali. Pada tablet, jari melakukan perkara yang sama seperti butang kiri tetikus. Brave juga boleh menulis ke dalam fail anda sendiri dan folder sandaran sebaik sahaja anda membuka `brave://flags`, menetapkan **File System Access API** kepada Enabled dan melancarkan semula Brave; ia dimatikan di situ pada mulanya. Pada tablet, tekan lama membuka menu klik kanan bersama {{ui:contextMenu.selectMultiple}}, dua jari mengezum dan menggerakkan paparan, manakala {{ui:camera.touchRotate}} dan butang pemegang sentuh dalam bar paparan mengelakkan pergerakan tidak sengaja; Apple Pencil atau S Pen berfungsi lebih tepat daripada jari. Pada iPad atau iPhone, pasang layerling melalui Kongsi → “Tambah ke Skrin Utama” supaya peraturan tujuh hari Safari tidak memadamkan reka bentuk anda.
@@ -410,7 +416,7 @@ Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:so
 
 ### Mengapa lubang berulir saya lebih kecil daripada saiz yang saya taip?
 
-Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya. Jika lubang lebih sempit di satu hujung berbanding hujung yang lain, ulirnya tirus, selalunya kekal daripada saiz paip NPT yang ukurannya diubah kemudian. Klik {{ui:inspector.threadMakeStraight}} dalam sifat, untuk lubang dan untuk bolt. {{ui:prop.clearance}} hanya dikira bagi {{ui:thread.bore}}: {{ui:thread.rod}} yang dijadikan lubang tiada kelonggaran.
+Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya. Jika lubang lebih sempit di satu hujung berbanding hujung yang lain, ulirnya tirus, selalunya kekal daripada saiz paip NPT yang ukurannya diubah kemudian. Klik {{ui:inspector.threadMakeStraight}} dalam sifat, untuk lubang dan untuk bolt. {{ui:prop.clearance}} hanya dikira bagi {{ui:thread.bore}}: {{ui:thread.rod}} yang dijadikan lubang tiada kelonggaran. Baris di bawah {{ui:prop.diameter}} menunjukkan kedua-dua lebar, dan {{ui:thread.counterpart}} menambah bahagian yang sepadan, termasuk kelegaan.
 
 Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ Dalam tetingkap {{ui:editor.tool.hollow}}, hidupkan {{ui:shell.floorOwn}} dan te
 
 Lagi: [Menolak muka keluar atau ke dalam](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Bagaimana saya membuat sisipan berpetak untuk laci?
+
+Tambah sebuah kotak yang sedikit lebih kecil daripada bahagian dalam laci, klik {{ui:editor.tool.hollow}} dan biarkan hanya {{ui:shell.side.top}} terbuka. Buka {{ui:shell.extras}} dan hidupkan {{ui:shell.dividers}}: dengan {{ui:shell.dividersGrid}} anda menetapkan bilangan melintang dan memanjang, dengan {{ui:shell.dividersManual}} anda meletakkan setiap dinding sendiri, jadi petak boleh berbeza saiz. Kemudian klik {{ui:shell.apply}}. Untuk mengubah pembahagi kemudian, buka {{ui:editor.tool.hollow}} pada kotak itu sekali lagi.
+
+Jika anda bermula daripada kotak luar, tandakan {{ui:shell.insert}}: pembahagi menjadi dulang berasingan yang muat di dalamnya. Laci dengan satu sisi terbuka hanya menerima dulang longgar tanpa pembahagi, jadi untuk laci berpetak, cetak sisipan sebagai bahagian tersendiri dan masukkannya.
+
+Lagi: [Mengosongkan badan](chapter:edges-and-hollowing#mengosongkan-badan)
+
 ### Mengapa salinan corak bulatan begitu berjauhan antara satu sama lain?
 
 Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagian ke pusat itu ialah jejarinya. Melainkan anda menetapkan pangsi putaran, pusat tersebut ialah bahagian tengah Platform. Oleh itu, bahagian yang berada jauh dari tengah akan menghasilkan bulatan yang besar. Untuk gelang yang rapat, tetapkan {{ui:array.centerX}} dan {{ui:array.centerY}} dalam corak kepada satu titik di sebelah bahagian itu, pada jarak yang sama dengan jejari gelang yang dikehendaki, atau klik satu muka berhampiran titik itu dengan {{ui:editor.tool.rotationPivot}} sebelum membuka corak.
@@ -532,6 +546,8 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
 Jika rumah itu satu jasad sahaja, asingkan bumbung dahulu: tetapkan {{ui:split.orientation}} kepada **Z**, gerakkan satah betul-betul di bawah bumbung dan pisahkan. Kemudian pilih bahagian bawah sahaja dan pisahkan di tempat yang anda mahu. Untuk potongan kedua yang menyilang potongan pertama, pilih kedua-dua belahan.
 
+Untuk memotong di satu tempat sahaja, contohnya jari pada sebuah figura, gunakan {{ui:shape.box}} sebagai alat pemotong. Tambahkannya, tetapkan kepada {{ui:inspector.hole}}, kemudian letakkan dan putarkannya supaya ia menutupi semua yang berada di seberang potongan dan tiada yang lain: permukaannya ialah satah potongan. Pilih model dan {{ui:shape.box}}, lalu klik {{ui:editor.tool.group}}. Untuk menyimpan cebisan yang dipotong sebagai bahagian tersendiri, biarkan {{ui:shape.box}} sebagai {{ui:inspector.solid}}, pilih kedua-duanya, klik {{ui:editor.tool.cutOut}} dengan model sebagai {{ui:cutOut.host}}, hidupkan {{ui:cutOut.keepBoth}} dan tetapkan {{ui:cutOut.clearance}} kepada 0.
+
 Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
 ### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?
@@ -545,6 +561,14 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 Ambil {{ui:shape.loft}} daripada pustaka bentuk (di bawah {{ui:library.section.vessels}}). Tetapkan kedua-dua kontur kepada {{ui:loft.round}}, beri bahagian bawah dan atas lebar dan panjang masing-masing (dua diameter anda), tetapkan ketinggian dan {{ui:prop.loftWall}}, contohnya 3 mm: badan menjadi tiub yang terbuka di kedua-dua hujung. {{ui:prop.loftTopWall}} memberi bahagian atas dinding sendiri, anjakan dan kecondongan bahagian atas mencondongkannya ke tepi, seperti untuk muncung tuang, dan {{ui:prop.loftSegments}} menentukan betapa bulatnya.
 
 Lagi: [Loft](chapter:threads-and-mechanics#loft)
+
+### Bagaimanakah cara mendapatkan corak Voronoi pada mana-mana badan?
+
+Pilih badan itu, klik {{ui:editor.tool.hollow}}, biarkan arah pada {{ui:shell.direction.inward}} dan hidupkan {{ui:shell.openWall}}: sel Voronoi dipotong menembusi seluruh dinding. {{ui:shell.openWallCell}} dan {{ui:shell.openWallWeb}} menentukan kehalusan corak. Jika sel tidak dapat dipotong, misalnya pada badan yang kecil atau leper, kecilkan sel itu. {{ui:shape.vase}} dan {{ui:shape.egg}} yang boleh dibuka mempunyai suis yang sama dalam tetapannya sendiri.
+
+Jika corak hanya perlu berada pada permukaan, gunakan {{ui:inspector.surfaceTexture}} dengan corak {{ui:surfaceTexture.cells}}. Untuk plat rata bersel, gunakan {{ui:shape.patties}} dengan corak {{ui:patties.pattern.cells}}; dengan {{ui:prop.pattiesMode}} ditetapkan kepada {{ui:patties.mode.pieces}} dan dijadikan {{ui:inspector.hole}}, ia memotong sel ke dalam badan lain apabila kedua-duanya dikumpulkan.
+
+Lagi: [Mengosongkan badan](chapter:edges-and-hollowing#mengosongkan-badan)
 
 ### Bagaimanakah cara mendapatkan corak Voronoi pada telur yang boleh dibuka?
 

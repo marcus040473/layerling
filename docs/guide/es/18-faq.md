@@ -112,6 +112,12 @@ Hay un inicio rápido de una sola línea para Windows y Mac, una imagen Docker l
 
 Más información: [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
 
+### Mi propia copia se detiene con «JavaScript heap out of memory». ¿Y ahora qué?
+
+El pequeño servidor de tu ordenador se quedó sin memoria mientras preparaba layerling. Ocurría en ordenadores con unos 8 GB de memoria; las versiones más recientes necesitan mucha menos. Cierra la ventana «layerling server» e inicia layerling con el acceso directo «Start layerling»: primero descarga la actualización. Si descargaste layerling como archivo ZIP, descarga el actual. Hasta que tu copia vuelva a funcionar, puedes usar layerling.com, que no necesita ningún servidor en tu ordenador. Los diseños de tu propia copia no aparecen allí, porque el navegador los guarda por separado para cada dirección; no se han perdido.
+
+Más información: [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
+
 ### ¿Qué navegadores y tabletas funcionan?
 
 Chrome, Edge, Firefox y Safari, en un ordenador, una tableta o un teléfono; la vista 3D necesita WebGL. Algunas cosas solo las pueden hacer Chrome y Edge: escribir en tus propios archivos y carpetas, la carpeta de copias de seguridad y abrir archivos .lyl con un doble clic. En una tableta, un dedo hace lo mismo que el botón izquierdo del ratón. Brave también puede escribir en tus archivos y en la carpeta de copias si abres `brave://flags`, pones **File System Access API** en Enabled y reinicias Brave; ahí viene desactivado de entrada. En una tableta, una pulsación larga abre el menú contextual con {{ui:contextMenu.selectMultiple}}, dos dedos hacen zoom y desplazan la vista, y {{ui:camera.touchRotate}} junto con el botón de manejadores táctiles en la barra de vista evitan movimientos accidentales; un Apple Pencil o S Pen ofrece mayor precisión que el dedo. En iPad o iPhone, instala layerling mediante Compartir → «Añadir a pantalla de inicio» para que la regla de siete días de Safari no borre tus diseños.
@@ -410,7 +416,7 @@ Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas 
 
 ### ¿Por qué mi orificio roscado mide menos de lo que escribí?
 
-El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro. Si el orificio es más estrecho en un extremo que en el otro, la rosca es cónica, a menudo porque viene de un tamaño de tubo NPT cuyas medidas se cambiaron después. Haz clic en {{ui:inspector.threadMakeStraight}} en las propiedades, tanto para el orificio como para el tornillo. {{ui:prop.clearance}} solo cuenta para {{ui:thread.bore}}: una {{ui:thread.rod}} usada como orificio no tiene holgura.
+El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro. Si el orificio es más estrecho en un extremo que en el otro, la rosca es cónica, a menudo porque viene de un tamaño de tubo NPT cuyas medidas se cambiaron después. Haz clic en {{ui:inspector.threadMakeStraight}} en las propiedades, tanto para el orificio como para el tornillo. {{ui:prop.clearance}} solo cuenta para {{ui:thread.bore}}: una {{ui:thread.rod}} usada como orificio no tiene holgura. La línea bajo {{ui:prop.diameter}} muestra ambas medidas, y {{ui:thread.counterpart}} añade una pieza que encaja, con la holgura incluida.
 
 Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#roscas-para-impresion-3d)
 
@@ -512,6 +518,14 @@ En la ventana {{ui:editor.tool.hollow}}, activa {{ui:shell.floorOwn}} y ajusta {
 
 Más información: [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
 
+### ¿Cómo hago un separador con compartimentos para un cajón?
+
+Añade una caja un poco más pequeña que el interior del cajón, haz clic en {{ui:editor.tool.hollow}} y deja abierta solo la cara {{ui:shell.side.top}}. Despliega {{ui:shell.extras}} y activa {{ui:shell.dividers}}: con {{ui:shell.dividersGrid}} indicas cuántos van a lo ancho y a lo largo; con {{ui:shell.dividersManual}} colocas cada pared tú mismo, así los compartimentos pueden tener tamaños distintos. Después haz clic en {{ui:shell.apply}}. Para cambiar los separadores más tarde, abre otra vez {{ui:editor.tool.hollow}} en esa caja.
+
+Si partes de la caja exterior, marca {{ui:shell.insert}}: los separadores pasan a ser una bandeja aparte que cabe dentro. Un cajón con un lado abierto solo admite una bandeja suelta sin separadores, así que para un cajón dividido imprime el inserto como pieza propia y mételo dentro.
+
+Más información: [Vaciar cuerpos](chapter:edges-and-hollowing#vaciar-cuerpos)
+
 ### ¿Por qué las copias de un patrón circular quedan tan separadas?
 
 Un patrón circular gira las copias alrededor de un centro, y la distancia de la pieza a ese centro es el radio. Si no fijas un punto de giro, el centro es el medio de la placa. Una pieza alejada del medio obtiene por eso un círculo grande. Para un anillo ajustado pon {{ui:array.centerX}} y {{ui:array.centerY}} del patrón en la posición de un punto al lado de la pieza, tan alejado de ella como el radio que deba tener el anillo, o haz clic en una cara cercana a ese punto con {{ui:editor.tool.rotationPivot}} antes de abrir el patrón.
@@ -532,6 +546,8 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 
 Si la casa es un único cuerpo, separa primero el tejado: pon {{ui:split.orientation}} en **Z**, mueve el plano justo por debajo del tejado y divide. Después selecciona solo la parte inferior y divídela donde quieras. Para un segundo corte que cruce el primero, selecciona las dos mitades.
 
+Para cortar solo en un sitio, por ejemplo un dedo de una figura, usa la forma {{ui:shape.box}} como herramienta de corte. Añádela, ponla en {{ui:inspector.hole}} y colócala y gírala de modo que cubra todo lo que queda más allá del corte y nada más: su cara es el plano de corte. Selecciona el modelo y la forma {{ui:shape.box}} y haz clic en {{ui:editor.tool.group}}. Para conservar el trozo cortado como pieza propia, deja la forma {{ui:shape.box}} en {{ui:inspector.solid}}, selecciona ambos, haz clic en {{ui:editor.tool.cutOut}} con el modelo como {{ui:cutOut.host}}, activa {{ui:cutOut.keepBoth}} y pon {{ui:cutOut.clearance}} en 0.
+
 Más información: [Dividir](chapter:solids-and-holes#dividir)
 
 ### ¿Cómo elijo qué mitad de una división lleva las espigas?
@@ -545,6 +561,14 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 Toma {{ui:shape.loft}} de la biblioteca de formas (en {{ui:library.section.vessels}}). Pon los dos contornos en {{ui:loft.round}}, da a la base y a la parte superior su propio ancho y largo (tus dos diámetros), ajusta la altura y una {{ui:prop.loftWall}}, por ejemplo 3 mm: el cuerpo se convierte en un tubo abierto por los dos extremos. {{ui:prop.loftTopWall}} da a la parte superior una pared propia, el desplazamiento y la inclinación de la parte superior la ladean, como para un pico vertedor, y {{ui:prop.loftSegments}} ajusta lo redondo que queda.
 
 Más información: [Recubrimiento](chapter:threads-and-mechanics#recubrimiento)
+
+### ¿Cómo consigo un patrón Voronoi en cualquier cuerpo?
+
+Selecciona el cuerpo, haz clic en {{ui:editor.tool.hollow}}, deja la dirección en {{ui:shell.direction.inward}} y activa {{ui:shell.openWall}}: las celdas de Voronoi atraviesan toda la pared. {{ui:shell.openWallCell}} y {{ui:shell.openWallWeb}} determinan lo fino que es el patrón. Si no se pueden cortar las celdas, por ejemplo en un cuerpo pequeño o plano, hazlas más pequeñas. {{ui:shape.vase}} y un {{ui:shape.egg}} que se abre tienen la misma opción en sus propios ajustes.
+
+Si el patrón solo debe quedar en la superficie, usa {{ui:inspector.surfaceTexture}} con el patrón {{ui:surfaceTexture.cells}}. Para una placa plana con celdas, usa {{ui:shape.patties}} con el patrón {{ui:patties.pattern.cells}}; con {{ui:prop.pattiesMode}} en {{ui:patties.mode.pieces}} y convertidas en {{ui:inspector.hole}}, cortan las celdas en otro cuerpo al agrupar ambos.
+
+Más información: [Vaciar cuerpos](chapter:edges-and-hollowing#vaciar-cuerpos)
 
 ### ¿Cómo consigo un patrón Voronoi en un huevo que se abre?
 

@@ -112,6 +112,12 @@ There is a one-line quick start for Windows and Mac, a ready-made Docker image (
 
 More: [Running it yourself](chapter:offline-and-install#running-it-yourself)
 
+### My own copy stops with "JavaScript heap out of memory". What now?
+
+The small server on your computer ran out of memory while it was getting layerling ready. This happened on computers with about 8 GB of memory; newer versions need much less. Close the "layerling server" window and start layerling with the "Start layerling" shortcut: it fetches the update first. If you downloaded layerling as a ZIP file, download the current one. Until your copy runs again, you can use layerling.com, which needs no server on your computer. The designs from your own copy do not appear there, because the browser keeps them separately for each address; they are not lost.
+
+More: [Running it yourself](chapter:offline-and-install#running-it-yourself)
+
 ### Which browsers and tablets work?
 
 Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does. Brave can write into your own files and the backup folder too once you open `brave://flags`, set **File System Access API** to Enabled and relaunch Brave; it is switched off there to begin with. On a tablet, a long press opens the right-click menu and {{ui:contextMenu.selectMultiple}}, two fingers zoom and pan, and {{ui:camera.touchRotate}} and the touch-handles button in the view bar keep accidental moves away; an Apple Pencil or S Pen works with finer precision than a finger. On an iPad or iPhone, install layerling via Share → “Add to Home Screen” so Safari's seven-day site-data rule does not delete your designs.
@@ -410,7 +416,7 @@ More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes
 
 ### Why does my threaded hole measure smaller than the size I typed?
 
-The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter. If the hole is narrower at one end than at the other, the thread is tapered, often left over from an NPT pipe size whose measures were changed later. Click {{ui:inspector.threadMakeStraight}} in the properties, for the hole and for the bolt. The {{ui:prop.clearance}} only counts for a {{ui:thread.bore}}: a {{ui:thread.rod}} set as a hole has no play.
+The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter. If the hole is narrower at one end than at the other, the thread is tapered, often left over from an NPT pipe size whose measures were changed later. Click {{ui:inspector.threadMakeStraight}} in the properties, for the hole and for the bolt. The {{ui:prop.clearance}} only counts for a {{ui:thread.bore}}: a {{ui:thread.rod}} set as a hole has no play. The line under {{ui:prop.diameter}} shows both widths, and {{ui:thread.counterpart}} adds a part that fits, clearance included.
 
 More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ In the {{ui:editor.tool.hollow}} window switch on {{ui:shell.floorOwn}} and set 
 
 More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### How do I make an insert with compartments for a drawer?
+
+Add a box a little smaller than the inside of the drawer, click {{ui:editor.tool.hollow}} and leave only the {{ui:shell.side.top}} open. Unfold {{ui:shell.extras}} and switch on {{ui:shell.dividers}}: with {{ui:shell.dividersGrid}} you set how many go across and along, with {{ui:shell.dividersManual}} you place each wall yourself, so the compartments can differ in size. Then click {{ui:shell.apply}}. To change the dividers later, open {{ui:editor.tool.hollow}} on that box again.
+
+If you start from the outer box instead, tick {{ui:shell.insert}}: the dividers then become a separate tray that fits inside. A drawer with one side open only takes a loose tray without dividers, so for a divided drawer, print the insert as a part of its own and put it in.
+
+More: [Hollowing bodies](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### Why are the copies of a circle pattern so far apart?
 
 A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set {{ui:array.centerX}} and {{ui:array.centerY}} in the pattern to a point beside the part, as far from it as the ring's radius should be, or click a face near that point with {{ui:editor.tool.rotationPivot}} before opening the pattern.
@@ -532,6 +546,8 @@ More: [Splitting](chapter:solids-and-holes#splitting)
 
 If the house is a single body, take the roof off first: set {{ui:split.orientation}} to **Z**, move the plane to just below the roof and split. Then select only the lower part and split it where you like. For a second cut across the first, select both halves.
 
+To cut in one place only, say a finger off a figure, use a {{ui:shape.box}} as the cutter. Add one, set it to {{ui:inspector.hole}}, then place and turn it so that it covers everything beyond the cut and nothing else: its face is the cut plane. Select the model and the {{ui:shape.box}} and click {{ui:editor.tool.group}}. To keep the cut-off piece as a part of its own, leave the {{ui:shape.box}} a {{ui:inspector.solid}}, select both, click {{ui:editor.tool.cutOut}} with the model as {{ui:cutOut.host}}, switch on {{ui:cutOut.keepBoth}} and set {{ui:cutOut.clearance}} to 0.
+
 More: [Splitting](chapter:solids-and-holes#splitting)
 
 ### How do I choose which half of a split gets the pegs?
@@ -545,6 +561,14 @@ More: [Splitting](chapter:solids-and-holes#splitting)
 Take the {{ui:shape.loft}} from the shape library (in {{ui:library.section.vessels}}). Set both outlines to {{ui:loft.round}}, give the bottom and the top their own width and length (your two diameters), set the height and a {{ui:prop.loftWall}}, 3 mm say: the body becomes a tube open at both ends. {{ui:prop.loftTopWall}} gives the top a wall of its own, the offset and the tilt of the top lean it sideways, as for a pour snout, and {{ui:prop.loftSegments}} sets how round it is.
 
 More: [Loft](chapter:threads-and-mechanics#loft)
+
+### How do I get a Voronoi pattern onto any body?
+
+Select the body, click {{ui:editor.tool.hollow}}, leave the direction at {{ui:shell.direction.inward}} and switch on {{ui:shell.openWall}}: Voronoi cells are cut right through the wall. {{ui:shell.openWallCell}} and {{ui:shell.openWallWeb}} set how fine the pattern is. If the cells cannot be cut, as on a small or flat body, make them smaller. A {{ui:shape.vase}} and an {{ui:shape.egg}} that opens have the same switch in their own settings.
+
+For a pattern that only lies on the surface, take {{ui:inspector.surfaceTexture}} with the pattern {{ui:surfaceTexture.cells}}. For a flat plate with cells, take {{ui:shape.patties}} with the pattern {{ui:patties.pattern.cells}}; with {{ui:prop.pattiesMode}} set to {{ui:patties.mode.pieces}} and turned into a {{ui:inspector.hole}}, they cut the cells into another body once both are grouped.
+
+More: [Hollowing bodies](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### How do I get a Voronoi pattern onto an egg that opens?
 

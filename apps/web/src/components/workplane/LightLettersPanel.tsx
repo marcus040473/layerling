@@ -6,7 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { FontPicker } from "@/components/workplane/FontPicker";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { callOffGeometryTask, lightLettersPlanOffThread } from "@/lib/geometryWorker";
 import { lightLetterPoses, lightLettersProblemText, lightOutlineFromSvg, loadLightLetterFonts } from "@/lib/editorLightLetters";
 import { FONT_MANAGER_OPTION, requestFontManager } from "@/lib/fontManagerEvents";
 import { numberLocale, t } from "@/lib/i18n";
@@ -14,7 +14,10 @@ import {
   LIGHT_LETTER_ALIGNS,
   LIGHT_LETTER_BASES,
   LIGHT_LETTER_CABLES,
+  LIGHT_LETTER_CORNERS,
   LIGHT_LETTER_COVERS,
+  LIGHT_LETTER_FLOORS,
+  LIGHT_LETTER_FORMS,
   LIGHT_LETTER_GUIDES,
   LIGHT_LETTER_LAYOUTS,
   LIGHT_LETTER_LIMITS,
@@ -24,11 +27,17 @@ import {
   LIGHT_LETTER_STRIP_PLACES,
   LIGHT_LETTER_STRIP_WIDTHS,
   LIGHT_LETTER_THROUGHS,
+  LIGHT_LETTER_TUBES,
+  LIGHT_LETTER_WAYS,
   LIGHT_LETTERS_DEFAULTS,
+  lightLettersStart,
   lightLettersText,
+  lightHeightInForm,
   lightOutlineHeight,
+  lightOutlineMeasure,
   MAX_LIGHT_LETTERS_LINES,
   MAX_LIGHT_LETTERS_TEXT,
+  type LightLetterForm,
   type LightLetterNumber,
   type LightLetterSpot,
   type LightLettersRecord,
@@ -36,7 +45,7 @@ import {
   type LightOutline,
   type LightRing,
 } from "@/lib/lightLetters";
-import { lightLettersPlan, type LightLettersPlan } from "@/lib/lightLettersPlan";
+import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { formatLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
 import { fromPrinterPlay, getPrinterPlay, printerPlayStart } from "@/lib/printerPlay";
 import { settingHintProps } from "@/lib/settingHelpCard";
@@ -65,6 +74,15 @@ type Handle = { kind: LightLetterSpot["kind"]; letter: number; x: number; z: num
 /** What the handles do: put to another place, or taken away. */
 type Handling = { onMove?: (index: number, x: number, z: number) => void; onRemove?: (index: number) => void };
 
+/** Keys handled by the preview's draggable dots: kept from the 3D editor behind the panel (ShellWallsPlan.tsx). */
+const HANDLE_KEYS = new Set(["Delete", "Backspace", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+const keepHandleKeys = (event: React.KeyboardEvent<SVGSVGElement>) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || !HANDLE_KEYS.has(event.key)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.nativeEvent.stopPropagation();
+};
+
 /** Dots on a picture that are taken with the mouse, a finger or the arrow keys and put elsewhere. */
 function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readonly Handle[]; radius: number } & Handling) {
   const [held, setHeld] = useState<{ index: number; x: number; z: number } | null>(null);
@@ -74,11 +92,34 @@ function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readon
     const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     return { x, z: y };
   };
-  return handles.map((handle, index) => {
+  const dots = useRef<(SVGCircleElement | null)[]>([]);
+  const grab = (handle: Handle, index: number) => ({
+    onPointerDown: (event: React.PointerEvent<SVGCircleElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      dots.current[index]?.focus();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setHeld({ index, x: handle.x, z: handle.z });
+    },
+    onPointerMove: (event: React.PointerEvent<SVGCircleElement>) => {
+      const to = held?.index === index ? place(event) : null;
+      if (to) setHeld({ index, ...to });
+    },
+    onPointerUp: () => {
+      if (held?.index === index && Math.hypot(held.x - handle.x, held.z - handle.z) > 0.3) onMove?.(index, held.x, held.z);
+      setHeld(null);
+    },
+    onPointerCancel: () => setHeld(null),
+    onDoubleClick: () => onRemove?.(index),
+  });
+  // A finger gets a wider zone around each dot (globals.css), below all the dots, so that none covers another one.
+  const reaches = handles.map((handle, index) => <circle key={`reach-${index}`} className="light-letters-reach" cx={handle.x} cy={handle.z} r={radius * 3} aria-hidden="true" {...grab(handle, index)} />);
+  return [...reaches, ...handles.map((handle, index) => {
     const at = held?.index === index ? held : handle;
     return (
       <circle
         key={index}
+        ref={(dot) => { dots.current[index] = dot; }}
         className={`light-letters-handle${held?.index === index ? " held" : ""}`}
         cx={at.x}
         cy={at.z}
@@ -87,40 +128,30 @@ function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readon
         tabIndex={0}
         aria-label={t(`lightLetters.place.${handle.kind}`)}
         data-testid={`light-letters-handle-${handle.kind}-${index}`}
-        onPointerDown={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          event.currentTarget.focus();
-          event.currentTarget.setPointerCapture(event.pointerId);
-          setHeld({ index, x: handle.x, z: handle.z });
-        }}
-        onPointerMove={(event) => {
-          const to = held?.index === index ? place(event) : null;
-          if (to) setHeld({ index, ...to });
-        }}
-        onPointerUp={() => {
-          if (held?.index === index && Math.hypot(held.x - handle.x, held.z - handle.z) > 0.3) onMove?.(index, held.x, held.z);
-          setHeld(null);
-        }}
-        onPointerCancel={() => setHeld(null)}
-        onDoubleClick={() => onRemove?.(index)}
+        {...grab(handle, index)}
         onKeyDown={(event) => {
+          if (event.ctrlKey || event.metaKey || event.altKey) return;
           const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
           if (!way && event.key !== "Delete" && event.key !== "Backspace") return;
           event.preventDefault();
           event.stopPropagation();
+          event.nativeEvent.stopPropagation();
           if (way) onMove?.(index, handle.x + way[0] * (event.shiftKey ? 5 : 1), handle.z + way[1] * (event.shiftKey ? 5 : 1));
-          else onRemove?.(index);
+          else {
+            // Keep focus on the preview SVG so a second Delete does not fall through to the 3D scene.
+            event.currentTarget.ownerSVGElement?.focus({ preventScroll: true });
+            onRemove?.(index);
+          }
         }}
       >
         <title>{t(`lightLetters.place.${handle.kind}`)}</title>
       </circle>
     );
-  });
+  })];
 }
 
-/** The sign seen from the front, lit: its walls, the light in its room, the LEDs of the strip, and red where the strip has no room. */
-function LightLettersPicture({ plan, ...handling }: { plan: LightLettersPlan } & Handling) {
+/** The sign seen from the front, lit: its walls, the light in its room, the LEDs of the strip or the tube, and red where they have no room. */
+function LightLettersPicture({ plan, tube, ...handling }: { plan: LightLettersPlan; /** How wide the tube in its channels is, or null for housings. */ tube: number | null } & Handling) {
   const { picture, box } = plan;
   const frame = useMemo(() => {
     const width = box.maxX - box.minX;
@@ -137,18 +168,24 @@ function LightLettersPicture({ plan, ...handling }: { plan: LightLettersPlan } &
     openings: pathData(picture.openings),
     holes: pathData(picture.holes),
     strip: pathData(picture.strip, false),
+    tubes: pathData(picture.tubes, false),
+    tight: pathData(picture.tight, false),
   }), [picture]);
   // The dots stand for the LEDs of a usual strip, 60 to the metre, but never so many that they run into one another.
   const dot = Math.max(frame.width / 170, 1.2);
   return (
-    <svg viewBox={`${frame.x} ${frame.z} ${frame.width} ${frame.height}`} role="group" aria-label={t("lightLetters.preview")} data-testid="light-letters-picture">
+    <svg viewBox={`${frame.x} ${frame.z} ${frame.width} ${frame.height}`} role="group" aria-label={t("lightLetters.preview")} tabIndex={-1} data-testid="light-letters-picture" onKeyDown={keepHandleKeys}>
       <path className="light-letters-socket" d={paths.sockets} strokeWidth={dot / 4} />
       <path className="light-letters-base" d={paths.base} />
       <path className="light-letters-wall" d={paths.letters} fillRule="evenodd" />
       <path className="light-letters-opening" d={paths.openings} />
-      <path className="light-letters-room" d={paths.room} fillRule="evenodd" />
+      <path className={tube === null ? "light-letters-room" : "light-letters-channel"} d={paths.room} fillRule="evenodd" />
       <path className="light-letters-narrow" d={paths.narrow} fillRule="evenodd" />
       <path className="light-letters-strip" d={paths.strip} strokeWidth={dot} strokeDasharray={`0 ${Math.max(1000 / 60, 2.2 * dot).toFixed(2)}`} />
+      {tube === null ? null : (<>
+        <path className="light-letters-tube" d={paths.tubes} strokeWidth={tube} data-testid="light-letters-tubes" />
+        <path className="light-letters-tight" d={paths.tight} strokeWidth={Math.max(tube, 1.5 * dot)} data-testid="light-letters-tight" />
+      </>)}
       <path className="light-letters-hole" d={paths.holes} strokeWidth={dot / 3} />
       <PictureHandles handles={picture.handles} radius={Math.max(frame.width / 60, frame.height / 32)} {...handling} />
     </svg>
@@ -169,7 +206,7 @@ function LightStandsPicture({ plan, screw, ...handling }: { plan: LightLettersPl
   const edge = 0.04 * (maxX - minX) + 4;
   const [width, height] = [maxX - minX + 2 * edge, maxZ - minZ + 2 * edge];
   return (
-    <svg viewBox={`${minX - edge} ${minZ - edge} ${width} ${height}`} role="group" aria-label={t("lightLetters.standPreview")} data-testid="light-letters-stand-picture">
+    <svg viewBox={`${minX - edge} ${minZ - edge} ${width} ${height}`} role="group" aria-label={t("lightLetters.standPreview")} tabIndex={-1} data-testid="light-letters-stand-picture" onKeyDown={keepHandleKeys}>
       {stands.map(({ box, slots, screws }, index) => (
         <g key={index}>
           <rect className="light-letters-socket" x={box.minX} y={box.minZ} width={box.maxX - box.minX} height={box.maxZ - box.minZ} strokeWidth={width / 500} />
@@ -187,27 +224,34 @@ function LightStandsPicture({ plan, screw, ...handling }: { plan: LightLettersPl
  * body or of an SVG drawing; the picture shows the sign lit, with the way of the LED strip and, in red, the strokes it is
  * too wide for. The button makes the sign's parts on the plate, laid out to print or put together.
  *
+ * The same window makes open channels for an LED tube in place of housings; the shape library's LED tube holder opens it with
+ * them chosen (`form`). Then a drawn line can be taken too, and the picture shows the tube with the bends it cannot take.
+ *
  * Opened again for a sign from its properties panel (`editing`), the window starts with the sign's own settings and its
  * button makes the sign anew where it stands.
  */
-export function LightLettersPanel({ workspace, editing = null, selection, onTakeSelection, onClose, onCreate }: {
+export function LightLettersPanel({ workspace, editing = null, form = "box", selection, onTakeSelection, onClose, onCreate }: {
   workspace: WorkplaneWorkspaceSettings;
   editing?: { id: string; record: LightLettersRecord } | null;
+  /** What a new sign starts as. */
+  form?: LightLetterForm;
   /** The body whose outline can be taken, if one is selected. */
   selection: LightLettersSelection | null;
   /** Reads that body's outline seen from above, or throws with a sentence. */
   onTakeSelection: (id: string) => Promise<LightOutline>;
   onClose: () => void;
-  onCreate: (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress: (done: number, total: number) => void) => Promise<string | void>;
+  onCreate: (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress: (done: number, total: number) => void, plan?: LightLettersPlan | null) => Promise<string | void>;
 }) {
   useLanguage();
   const printerPlay = usePrinterPlay();
   // Taken once, when the window opens: the editor gives it a new key for another sign.
   const [start] = useState(() => editing?.record ?? null);
-  const [settings, setSettings] = useState<LightLettersSettings>(() => start?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance });
+  const [settings, setSettings] = useState<LightLettersSettings>(() => start?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, ...lightLettersStart(form, form === "channel" ? "outline" : "text"), source: form === "channel" ? "outline" : "text", clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance });
   const [taken, setTaken] = useState<Taken | null>(() => (start?.outline ? { outline: start.outline, name: "", bodyId: null } : null));
-  const [plan, setPlan] = useState<LightLettersPlan | null>(null);
+  const [planned, setPlanned] = useState<{ plan: LightLettersPlan; key: string; outline: LightOutline | null; fontRound: number } | null>(null);
+  const plan = planned?.plan ?? null;
   const [ownWidth, setOwnWidth] = useState(() => !LIGHT_LETTER_STRIP_WIDTHS.some((width) => width === (start?.settings.strip ?? LIGHT_LETTERS_DEFAULTS.strip)));
+  const [ownTube, setOwnTube] = useState(() => !LIGHT_LETTER_TUBES.some(([width, height]) => width === (start?.settings ?? LIGHT_LETTERS_DEFAULTS).tube && height === (start?.settings ?? LIGHT_LETTERS_DEFAULTS).tubeHeight));
   const [fontRound, setFontRound] = useState(0);
   const [reading, setReading] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -227,6 +271,14 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
     setSettings((current) => ({ ...current, ...patch }));
   };
   const outline = settings.source === "outline" ? taken?.outline ?? null : null;
+  const channel = settings.form === "channel";
+  /** Drawn lines in the outline, which a channel can follow. */
+  const drawn = Boolean(outline?.lines);
+  /** Housings or channels: each with its own way for the wires, and a drawing with lines as large as it was. */
+  const build = (next: LightLetterForm) => {
+    if (next === settings.form) return;
+    change({ ...lightLettersStart(next, settings.source), height: lightHeightInForm(outline, settings.height, settings.form, next) });
+  };
 
   // Layout and glow do not affect the 2D plan: toggling them skips recomputing lightLettersPlan.
   const planKey = useMemo(() => {
@@ -236,24 +288,25 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   const planSettingsRef = useRef(settings);
   planSettingsRef.current = settings;
 
-  // The sign worked out anew a moment after a setting last changed, once the letters are here.
+  // The sign worked out anew off the main thread a moment after a setting last changed, once the letters are here.
   useEffect(() => {
-    let wanted = true;
+    const controller = new AbortController();
     const current = planSettingsRef.current;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
           await loadLightLetterFonts(current);
-          const runtime = await getManifoldRuntime();
-          if (wanted) setPlan(lightLettersPlan(runtime, current, outline));
+          if (controller.signal.aborted) return;
+          const next = await lightLettersPlanOffThread(current, outline, controller.signal, true);
+          if (!controller.signal.aborted) setPlanned({ plan: next, key: planKey, outline, fontRound });
         } catch (reason) {
-          if (wanted) setError(localizedThrownError(reason, t("lightLetters.failed")));
+          if (!controller.signal.aborted) setError(localizedThrownError(reason, t("lightLetters.failed")));
         }
       })();
     }, PLAN_PAUSE);
     return () => {
-      wanted = false;
       window.clearTimeout(timer);
+      callOffGeometryTask(controller, !aliveRef.current);
     };
   }, [planKey, outline, fontRound]);
 
@@ -271,7 +324,8 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
       const { height, ...found } = await work();
       if (!aliveRef.current || readRunRef.current !== run) return;
       setTaken(found);
-      change({ source: "outline", height: lightOutlineHeight(height) });
+      // A drawn line is what its channel follows, whatever was chosen for the outline before.
+      change({ source: "outline", height: lightOutlineHeight(height), ...(found.outline.lines ? { way: "outline" } : {}) });
     } catch (reason) {
       if (aliveRef.current && readRunRef.current === run) setError(localizedThrownError(reason, t("lightLetters.outlineUnreadable")));
     } finally {
@@ -282,22 +336,22 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
     if (!selection) return;
     void read(async () => {
       const found = await onTakeSelection(selection.id);
-      const zs = found.rings.flatMap((ring) => ring.map(([, z]) => z));
-      return { outline: found, name: selection.name, bodyId: selection.id, height: zs.reduce((most, z) => Math.max(most, z), -Infinity) - zs.reduce((least, z) => Math.min(least, z), Infinity) };
+      return { outline: found, name: selection.name, bodyId: selection.id, height: lightOutlineMeasure(found, settings.form) };
     });
   };
   const chooseFile = (file: File) => {
     void read(async () => {
-      const found = lightOutlineFromSvg(await file.text());
+      const found = lightOutlineFromSvg(await file.text(), settings.form);
       return { outline: found.outline, name: file.name, bodyId: null, height: found.height };
     });
   };
 
   const create = async () => {
     setError("");
-    setProgress({ done: 0, total: plan?.parts.length ?? 0 });
+    const reusable = planned && !planned.plan.problem && planned.key === planKey && planned.outline === outline && planned.fontRound === fontRound ? planned.plan : null;
+    setProgress({ done: 0, total: reusable?.parts.length ?? plan?.parts.length ?? 0 });
     try {
-      await onCreate(settings, outline, settings.source === "outline" ? taken?.bodyId ?? null : null, (done, total) => { if (aliveRef.current) setProgress({ done, total }); });
+      await onCreate(settings, outline, settings.source === "outline" ? taken?.bodyId ?? null : null, (done, total) => { if (aliveRef.current) setProgress({ done, total }); }, reusable);
     } catch (reason) {
       if (aliveRef.current) setError(localizedThrownError(reason, t("lightLetters.failed")));
     } finally {
@@ -391,11 +445,31 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
     });
   }, [made, workspace.width, workspace.depth]);
   const parts = made ? lightLetterPoses(made, settings).size - made.parts.filter(({ role }) => role === "face").length : 0;
-  const notes: { id: string; text: string; warning?: boolean }[] = !made ? [] : [
+  /** The pieces of tube to cut, letter by letter: whole mm, rounded down, as a piece too long does not go in. */
+  const tubePieces = useMemo(() => {
+    const byLetter = new Map<number, { label: string; lengths: number[] }>();
+    made?.tubes.forEach(({ letter, label, length: long }) => {
+      const entry = byLetter.get(letter) ?? { label, lengths: [] };
+      entry.lengths.push(settings.cutStep > 0 ? long : Math.floor(long));
+      byLetter.set(letter, entry);
+    });
+    return [...byLetter.values()];
+  }, [made, settings.cutStep]);
+  const notes: { id: string; text: string; warning?: boolean }[] = !made ? [] : channel ? [
+    { id: "size", text: t("lightLetters.note.size", { width: length(made.box.maxX - made.box.minX), height: length(made.box.maxZ - made.box.minZ), parts }) },
+    ...(made.tubes.length ? [
+      { id: "tubes", text: t("lightLetters.note.tubes", { count: made.tubes.length, length: length(Math.ceil(made.stripLength / 10) * 10) }) },
+      { id: "pieces", text: t("lightLetters.note.tubePieces", { pieces: tubePieces.map(({ label, lengths }) => `${label}: ${lengths.map(length).join(" + ")}`).join(" · ") }) },
+    ] : []),
+    ...(narrow.length ? [{ id: "narrow", warning: true, text: neverFits ? t("lightLetters.note.tightNever", { letters: named(narrow.map(({ label }) => label)) }) : t("lightLetters.note.tight", { letters: named(narrow.map(({ label }) => label)), height: length(leastLengthShown(Math.max(...narrow.map(({ fitHeight }) => fitHeight ?? 0)), workspace)) }) }] : []),
+    ...(made.withoutTube.length ? [{ id: "short", warning: true, text: t("lightLetters.note.noTube", { letters: named(made.withoutTube) }) }] : []),
+  ] : [
     { id: "size", text: [t("lightLetters.note.size", { width: length(made.box.maxX - made.box.minX), height: length(made.box.maxZ - made.box.minZ), parts }), made.stripLength > 0 ? t("lightLetters.note.strip", { length: length(Math.ceil(made.stripLength / 10) * 10) }) : ""].filter(Boolean).join(" · ") },
     ...(settings.stripPlace === "back" ? [{ id: "light", text: t("lightLetters.note.light", { room: length(made.lightRoom), count: ledsPerMetre(made.lightRoom).toLocaleString(numberLocale()) }) }] : []),
     ...(narrow.length ? [{ id: "narrow", warning: true, text: neverFits ? t("lightLetters.note.narrowNever", { letters: named(narrow.map(({ label }) => label)) }) : t("lightLetters.note.narrow", { letters: named(narrow.map(({ label }) => label)), height: length(leastLengthShown(Math.max(...narrow.map(({ fitHeight }) => fitHeight ?? 0)), workspace)) }) }] : []),
     ...(solid.length ? [{ id: "solid", warning: true, text: t("lightLetters.note.solid", { letters: named(solid.map(({ label }) => label)) }) }] : []),
+  ];
+  if (made) notes.push(
     ...(made.withoutMount.length ? [{ id: "mount", warning: true, text: t("lightLetters.note.noMount", { letters: named(made.withoutMount) }) }] : []),
     ...(made.withoutCable.length ? [{ id: "cable", warning: true, text: t("lightLetters.note.noCable", { letters: named(made.withoutCable) }) }] : []),
     ...(made.ledgeWall !== null ? [{ id: "ledge", warning: true, text: t("lightLetters.note.noLedge", { wall: length(leastLengthShown(made.ledgeWall, workspace)) }) }] : []),
@@ -405,26 +479,64 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
     ...(made.standsWithoutScrews ? [{ id: "standScrews", warning: true, text: t("lightLetters.note.noStandScrew") }] : []),
     ...(settings.stand !== "none" && settings.base === "letters" && new Set(made.letters.map(({ line }) => line)).size > 1 ? [{ id: "standLines", warning: true, text: t("lightLetters.note.standLines") }] : []),
     ...(tooLarge ? [{ id: "plate", warning: true, text: t("lightLetters.note.plate", { width: length(workspace.width), depth: length(workspace.depth) }) }] : []),
-  ];
+  );
   const plated = settings.base === "contour" || settings.base === "plate";
+  const title = t(channel ? "shape.tubeHolder" : "shape.lightLetters");
+  const playNote = fromPrinterPlay("lightLetters.clearance", settings.clearance, printerPlay) ? <small className="qr-code-note">{t("printerPlay.fromFitTest")}</small> : null;
+  /** What a channel needs in place of a housing's depth, cover and strip: the tube, how it bends, and the channel round it. */
+  const tubeSettings = () => (<>
+    {heading(t("lightLetters.section.tube"))}
+    <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lightLetters.tubeSize")}>
+      <span {...settingHintProps(t("lightLetters.tubeSize"), t("lightLetters.tubeSizeHint"))}>{t("lightLetters.tubeSize")}</span>
+      <div className="shell-opening-options light-letters-widths">
+        {LIGHT_LETTER_TUBES.map(([width, high]) => {
+          const chosen = !ownTube && settings.tube === width && settings.tubeHeight === high;
+          return (
+            <button key={width} type="button" role="radio" aria-checked={chosen} className={chosen ? "active" : ""} disabled={busy} data-testid={`light-letters-tube-${width}`} onClick={() => { setOwnTube(false); change({ tube: width, tubeHeight: high }); }}>
+              {/* Like the strips, tubes are sold in mm everywhere. */}
+              {`${width} × ${high}`}
+            </button>
+          );
+        })}
+        <button type="button" role="radio" aria-checked={ownTube} className={ownTube ? "active" : ""} disabled={busy} data-testid="light-letters-tube-own" onClick={() => setOwnTube(true)}>
+          {t("lightLetters.stripOwn")}
+        </button>
+      </div>
+    </div>
+    {ownTube ? <>{slider("tube")}{slider("tubeHeight")}</> : null}
+    {slider("proud")}
+    {slider("bend", { coarse: { step: 1, max: 60 } })}
+    {choice(t("lightLetters.corners"), t("lightLetters.cornersHint"), "corners", LIGHT_LETTER_CORNERS, settings.corners, (option) => t(`lightLetters.corners.${option}`), (corners) => change({ corners }))}
+    {slider("endRoom")}
+    {slider("cutStep", { coarse: { step: 0.5, max: 60 } })}
+
+    {heading(t("lightLetters.section.channel"))}
+    {slider("wall", { hint: "" })}
+    {plated ? null : slider("back", { label: t("lightLetters.channelBack"), hint: "", coarse: { step: 0.2, max: 5 } })}
+    {settings.base === "letters" ? choice(t("lightLetters.channelFloor"), t("lightLetters.channelFloorHint"), "floor", LIGHT_LETTER_FLOORS, settings.channelFloor, (option) => t(`lightLetters.channelFloor.${option}`), (channelFloor) => change({ channelFloor })) : null}
+    {slider("clearance", { label: t("lightLetters.tubeClearance"), hint: t("lightLetters.tubeClearanceHint") })}
+    {playNote}
+    {slider("grip", { hint: t("lightLetters.tubeGripHint") })}
+  </>);
 
   return (
-    <MovableToolPanel className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel light-letters-panel" ariaLabel={t("shape.lightLetters")}>
+    <MovableToolPanel className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel light-letters-panel" ariaLabel={title}>
       {(handleProps) => (<>
       <header className="movable" title={t("panel.moveHint")} {...handleProps}>
         <div className="top-action-heading">
-          <strong>{t("shape.lightLetters")}</strong>
+          <strong>{title}</strong>
         </div>
         <div className="panel-header-actions">
-          <GuideHelpLink chapter="text" section="lightLetters" />
-          <button type="button" aria-label={t("panel.close", { title: t("shape.lightLetters") })} onClick={onClose}>
+          <GuideHelpLink chapter="text" section={channel ? "tubeHolder" : "lightLetters"} />
+          <button type="button" aria-label={t("panel.close", { title })} onClick={onClose}>
             <X size={18} />
           </button>
         </div>
       </header>
       <div className="top-action-body">
-        <p>{t("lightLetters.hint")}</p>
-        {choice(t("lightLetters.source"), t("lightLetters.sourceHint"), "source", LIGHT_LETTER_SOURCES, settings.source, (option) => t(`lightLetters.source.${option}`), (source) => change({ source }))}
+        <p>{t(channel ? "lightLetters.channelHint" : "lightLetters.hint")}</p>
+        {choice(t("lightLetters.form"), t("lightLetters.formHint"), "form", LIGHT_LETTER_FORMS, settings.form, (option) => t(`lightLetters.form.${option}`), build)}
+        {choice(t("lightLetters.source"), t("lightLetters.sourceHint"), "source", LIGHT_LETTER_SOURCES, settings.source, (option) => t(`lightLetters.source.${option}`), (source) => change({ source, ...(channel ? { way: lightLettersStart("channel", source).way } : {}) }))}
         {settings.source === "text" ? (<>
           <label className="qr-code-text">
             <span {...settingHintProps(t("lightLetters.text"), t("lightLetters.textHint", { count: MAX_LIGHT_LETTERS_TEXT, lines: MAX_LIGHT_LETTERS_LINES }))}>{t("lightLetters.text")}</span>
@@ -469,9 +581,11 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
               <small>{taken ? (taken.name ? t("lightLetters.outlineFrom", { name: taken.name }) : t("lightLetters.outlineKept")) : "SVG"}</small>
             </span>
           </button>
+          {channel ? <small className="qr-code-note">{t("lightLetters.lineTip")}</small> : null}
         </>)}
+        {channel ? choice(t("lightLetters.way"), t("lightLetters.wayHint"), "way", LIGHT_LETTER_WAYS, outline && !outline.rings.length ? "outline" : settings.way, (option) => t(option === "outline" && drawn ? "lightLetters.way.line" : `lightLetters.way.${option}`), (way) => change({ way })) : null}
         <div className="light-letters-preview">
-          {plan && plan.picture.letters.length ? <LightLettersPicture plan={plan} {...handlingOf(plan.picture.handles, false)} /> : null}
+          {plan && plan.picture.letters.length ? <LightLettersPicture plan={plan} tube={channel ? settings.tube : null} {...handlingOf(plan.picture.handles, false)} /> : null}
         </div>
         <div className="light-letters-places">
           <button type="button" disabled={busy || !made} data-testid="light-letters-add-cable" onClick={() => addPlace("cable")}>{t("lightLetters.addCable")}</button>
@@ -482,9 +596,10 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         <div className="light-letters-notes" role="status" data-testid="light-letters-notes">
           {notes.map((note) => <small key={note.id} className={`qr-code-note${note.warning ? " light-letters-warning" : ""}`} data-testid={`light-letters-note-${note.id}`}>{note.text}</small>)}
         </div>
-        {slider("height", { label: t(settings.source === "outline" ? "lightLetters.outlineHeight" : "lightLetters.height"), hint: settings.source === "outline" ? "" : undefined, coarse: { step: 5, max: 300 } })}
+        {slider("height", { label: t(channel && drawn ? "lightLetters.lineLength" : settings.source === "outline" ? "lightLetters.outlineHeight" : "lightLetters.height"), hint: settings.source === "outline" ? "" : undefined, coarse: { step: 5, max: 300 } })}
         {settings.source === "text" ? slider("spacing", { label: t("prop.textSpacing"), hint: t("prop.textSpacingHint"), coarse: { step: 1, max: 60 }, percent: true }) : null}
         {settings.source === "text" && settings.text.trim().includes("\n") ? choice(t("lightLetters.align"), t("textBlock.linesHint", { max: settings.text.split("\n").length }), "align", LIGHT_LETTER_ALIGNS, settings.align, (option) => t(`textBlock.align.${option}`), (align) => change({ align })) : null}
+        {channel ? tubeSettings() : (<>
         {slider("depth", { coarse: { step: 1, max: 60 } })}
         {slider("wall")}
         {plated ? null : slider("back", { coarse: { step: 0.2, max: 5 } })}
@@ -492,10 +607,12 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         {heading(t("lightLetters.section.cover"))}
         {choice(t("lightLetters.cover"), t(`lightLetters.coverHint.${settings.cover}`), "cover", LIGHT_LETTER_COVERS, settings.cover, (option) => t(`lightLetters.cover.${option}`), (cover) => change({ cover }))}
         <small className="qr-code-note">{t(`lightLetters.coverHint.${settings.cover}`)}</small>
-        {slider("coverThickness")}
-        {slider("clearance")}
-        {fromPrinterPlay("lightLetters.clearance", settings.clearance, printerPlay) ? <small className="qr-code-note">{t("printerPlay.fromFitTest")}</small> : null}
-        {slider("grip")}
+        {settings.cover === "none" ? null : (<>
+          {slider("coverThickness")}
+          {slider("clearance")}
+          {playNote}
+          {slider("grip")}
+        </>)}
 
         {heading(t("lightLetters.section.strip"))}
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lightLetters.strip")}>
@@ -517,9 +634,10 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         {choice(t("lightLetters.stripPlace"), t(`lightLetters.stripPlaceHint.${settings.stripPlace}`), "place", LIGHT_LETTER_STRIP_PLACES, settings.stripPlace, (option) => t(`lightLetters.stripPlace.${option}`), (stripPlace) => change({ stripPlace }))}
         <small className="qr-code-note">{t(`lightLetters.stripPlaceHint.${settings.stripPlace}`)}</small>
         {settings.stripPlace === "back" ? choice(t("lightLetters.guide"), t("lightLetters.guideHint"), "guide", LIGHT_LETTER_GUIDES, settings.guide, (option) => t(`lightLetters.guide.${option}`), (guide) => change({ guide })) : null}
+        </>)}
 
         {heading(t("lightLetters.section.mounting"))}
-        {choice(t("lightLetters.cable"), t("lightLetters.cableHint"), "cable", LIGHT_LETTER_CABLES, settings.cable, (option) => t(`lightLetters.cable.${option}`), (cable) => change({ cable }))}
+        {choice(t("lightLetters.cable"), t(channel ? "lightLetters.tubeCableHint" : "lightLetters.cableHint"), "cable", LIGHT_LETTER_CABLES, settings.cable, (option) => t(channel && option === "every" ? "lightLetters.cable.everyEnd" : `lightLetters.cable.${option}`), (cable) => change({ cable }))}
         {choice(t("lightLetters.through"), t("lightLetters.throughHint"), "through", LIGHT_LETTER_THROUGHS, settings.through, (option) => t(`lightLetters.through.${option}`), (through) => change({ through }))}
         {/* Openings for the strip are as wide as the strip, whatever the cable. */}
         {slider("cableDiameter", settings.through === "strip" ? { hint: "" } : {})}
@@ -550,7 +668,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
 
         {heading(t("lightLetters.section.layout"))}
         {choice(t("lightLetters.layout"), t("lightLetters.layoutHint"), "layout", LIGHT_LETTER_LAYOUTS, settings.layout, (option) => t(`lightLetters.layout.${option}`), (layout) => change({ layout }))}
-        {settings.layout === "assembled" ? (
+        {settings.layout === "assembled" && !channel && settings.cover !== "none" ? (
           <label className="qr-code-check">
             <input type="checkbox" checked={settings.lit} disabled={busy} data-testid="light-letters-lit" onChange={(event) => change({ lit: event.currentTarget.checked })} />
             <span {...settingHintProps(t("lightLetters.lit"), t("lightLetters.litHint"))}>{t("lightLetters.lit")}</span>
@@ -560,7 +678,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         {error || problem ? <p className="icon-tag-error" role="alert">{error || problem}</p> : null}
         <div className="light-letters-footer">
           <button className="icon-tag-ok" type="button" disabled={busy || reading || !made} data-testid="light-letters-ok" onClick={() => void create()}>
-            {progress ? t("lightLetters.building", { done: Math.min(progress.total, progress.done + 1), total: progress.total }) : start ? t("lightLetters.update") : t("lightLetters.ok")}
+            {progress ? t("lightLetters.building", { done: Math.min(progress.total, progress.done + 1), total: progress.total }) : start ? t("lightLetters.update") : t(channel ? "lightLetters.tubeOk" : "lightLetters.ok")}
           </button>
         </div>
       </div>

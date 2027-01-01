@@ -80,7 +80,7 @@ describe("the vase's body form is drawn left of the axis, as the sketch's revolv
     const { b, value, number } = board(profileEditor, drawnProfile);
     const svg = b.el.querySelector("svg")!;
     const hit = b.el.querySelectorAll(".vz-hit")[1];
-    pointer("pointerdown", hit);
+    pointer("pointerdown", hit, Number(hit.getAttribute("cx")), Number(hit.getAttribute("cy")));
     pointer("pointermove", svg, -100, Number(hit.getAttribute("cy")));
     pointer("pointerup", svg, -100, Number(hit.getAttribute("cy")));
     expect(value().diameter).toBeCloseTo(200, 6);
@@ -96,7 +96,7 @@ describe("the vase's body form is drawn left of the axis, as the sketch's revolv
     // The line's two ends come after the points; the first is its upper one.
     const ends = [...b.el.querySelectorAll(".vz-hit")].slice(-2);
     expect(Number(ends[0].getAttribute("cy"))).toBeGreaterThan(y);
-    pointer("pointerdown", ends[0]);
+    pointer("pointerdown", ends[0], Number(ends[0].getAttribute("cx")), Number(ends[0].getAttribute("cy")));
     pointer("pointermove", svg, x - 10, y + 10);
     pointer("pointerup", svg, x - 10, y + 10);
     expect(Number(number("vaseDraw.angle").value)).toBeCloseTo(45, 1);
@@ -112,7 +112,8 @@ describe("the vase drawing's rows are the editor's (Discussion #3091)", () => {
     for (const [editor, settings] of [[profileEditor, {}], [sectionEditor, { section: "gezeichnet" }], [twistEditor, { twistMode: "kurve" }]] as const) {
       const { b, changes } = board(editor, settings);
       b.select(1);
-      const rows = [...b.el.querySelectorAll(".vz-group")[0].querySelectorAll<HTMLElement>(".range-property:not([hidden])")];
+      const group = [...b.el.querySelectorAll(".vz-group")].find((el) => el.querySelector(".property-section-header")!.textContent === "vaseDraw.groupPoint")!;
+      const rows = [...group.querySelectorAll<HTMLElement>(".range-property:not([hidden])")];
       expect(rows.length).toBe(editor === twistEditor ? 2 : 3);
       for (const row of rows) {
         const range = row.querySelector<HTMLInputElement>('.range-control input[type="range"]')!;

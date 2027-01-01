@@ -89,6 +89,8 @@ import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
 import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
 import { createRimGeometry, createTyreGeometry, tyreTextState } from "@/lib/modelWheelGeometry";
+import { isWheelKind } from "@/lib/modelWheel";
+import { fillShapeFieldRecord, shapeFieldRecord } from "@/lib/shapeFieldRecord";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
@@ -98,7 +100,7 @@ import { LITHOPHANE_GLOW_GLSL } from "@/lib/lithophane/thickness";
 import { lithophaneSettingsKey } from "@/lib/lithophane/settings";
 import { lithophaneStandSettingsKey } from "@/lib/lithophane/stand";
 import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { boundsForShapesOfVertices, localGroupBounds } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, groupedThreadAtStretch, localGroupBounds } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
 import { changesExtentAsHole } from "@/lib/holeRoom";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
@@ -546,6 +548,72 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
   return key.length > TAPE_TOPOLOGY_KEY_LONGEST ? shortTapeTopologyKey(key) : key;
 }
 
+/** A tyre's or a rim's part of the signatures: every setting, the fonts for its writing, the kernel for tread, windows and holes. */
+function wheelSignatureFields(shape: WorkplaneShape) {
+  return {
+    wheelPreset: shape.wheelPreset,
+    wheelDesignation: shape.wheelDesignation,
+    wheelScale: shape.wheelScale,
+    wheelDiameter: shape.wheelDiameter,
+    wheelWidth: shape.wheelWidth,
+    wheelRim: shape.wheelRim,
+    wheelRimWidth: shape.wheelRimWidth,
+    wheelFlange: shape.wheelFlange,
+    wheelPlay: shape.wheelPlay,
+    tyreTreadWidth: shape.tyreTreadWidth,
+    tyreCrown: shape.tyreCrown,
+    tyreShoulder: shape.tyreShoulder,
+    tyreSidewall: shape.tyreSidewall,
+    tyreHollow: shape.tyreHollow,
+    tyreWall: shape.tyreWall,
+    tyreTread: shape.tyreTread,
+    tyreTreadCount: shape.tyreTreadCount,
+    tyreTreadDepth: shape.tyreTreadDepth,
+    tyreGroove: shape.tyreGroove,
+    tyreTreadRows: shape.tyreTreadRows,
+    tyreTreadAngle: shape.tyreTreadAngle,
+    tyreTreadWrap: shape.tyreTreadWrap,
+    tyreTreadFlip: shape.tyreTreadFlip,
+    tyreTreadChamfer: shape.tyreTreadChamfer,
+    tyreRings: shape.tyreRings,
+    tyreRibs: shape.tyreRibs,
+    tyreText: shape.tyreText,
+    tyreTextSize: shape.tyreTextSize,
+    tyreRelief: shape.tyreRelief,
+    tyreInnerSide: shape.tyreInnerSide,
+    rimStyle: shape.rimStyle,
+    rimFlange: shape.rimFlange,
+    rimWall: shape.rimWall,
+    rimFace: shape.rimFace,
+    rimDish: shape.rimDish,
+    rimCone: shape.rimCone,
+    rimSpokes: shape.rimSpokes,
+    rimSpokeWidth: shape.rimSpokeWidth,
+    rimSpokeTaper: shape.rimSpokeTaper,
+    rimSpokeTwist: shape.rimSpokeTwist,
+    rimSpokeSplit: shape.rimSpokeSplit,
+    rimHoles: shape.rimHoles,
+    rimHoleSize: shape.rimHoleSize,
+    rimHoleShape: shape.rimHoleShape,
+    rimHub: shape.rimHub,
+    rimHubLength: shape.rimHubLength,
+    rimBore: shape.rimBore,
+    rimAxle: shape.rimAxle,
+    rimAxleSize: shape.rimAxleSize,
+    rimAxleDepth: shape.rimAxleDepth,
+    rimAxlePlay: shape.rimAxlePlay,
+    rimBolts: shape.rimBolts,
+    rimBoltCircle: shape.rimBoltCircle,
+    rimBoltSize: shape.rimBoltSize,
+    rimBoltStyle: shape.rimBoltStyle,
+    rimCap: shape.rimCap,
+    rimRing: shape.rimRing,
+    rimRingBolts: shape.rimRingBolts,
+    wheelFont: shape.kind === "tyre" ? tyreTextState(shape) : undefined,
+    wheelKernel: manifoldRevision(),
+  };
+}
+
 /** The form of a body in full, before a long one is made short. */
 export function tapeShapeTopologyText(shape: WorkplaneShape): string {
   const positions = shape.importedMesh?.positions ?? [];
@@ -991,6 +1059,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     towerPlan: shape.towerPlan,
     towerBracing: shape.towerBracing,
     towerFace: shape.towerFace,
+    towerFaceTop: shape.towerFaceTop,
     towerLeg: shape.towerLeg,
     towerBrace: shape.towerBrace,
     towerHeight: shape.towerHeight,
@@ -1006,6 +1075,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerReach: shape.towerReach,
+    towerBracketHeight: shape.towerBracketHeight,
     towerMinRod: shape.towerMinRod,
     towerKernel: shape.kind === "latticeTower" ? manifoldRevision() : undefined,
     panelScaleType: shape.panelScaleType,
@@ -1025,67 +1096,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     panelScaleLabels: shape.panelScaleLabels,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
-    // A tyre and a rim (Discussion #2875): every setting, the fonts for a tyre's writing, the kernel for tread, windows and holes.
-    wheelPreset: shape.wheelPreset,
-    wheelDesignation: shape.wheelDesignation,
-    wheelScale: shape.wheelScale,
-    wheelDiameter: shape.wheelDiameter,
-    wheelWidth: shape.wheelWidth,
-    wheelRim: shape.wheelRim,
-    wheelRimWidth: shape.wheelRimWidth,
-    wheelFlange: shape.wheelFlange,
-    wheelPlay: shape.wheelPlay,
-    tyreTreadWidth: shape.tyreTreadWidth,
-    tyreCrown: shape.tyreCrown,
-    tyreShoulder: shape.tyreShoulder,
-    tyreSidewall: shape.tyreSidewall,
-    tyreHollow: shape.tyreHollow,
-    tyreWall: shape.tyreWall,
-    tyreTread: shape.tyreTread,
-    tyreTreadCount: shape.tyreTreadCount,
-    tyreTreadDepth: shape.tyreTreadDepth,
-    tyreGroove: shape.tyreGroove,
-    tyreTreadRows: shape.tyreTreadRows,
-    tyreTreadAngle: shape.tyreTreadAngle,
-    tyreTreadWrap: shape.tyreTreadWrap,
-    tyreTreadFlip: shape.tyreTreadFlip,
-    tyreTreadChamfer: shape.tyreTreadChamfer,
-    tyreRings: shape.tyreRings,
-    tyreRibs: shape.tyreRibs,
-    tyreText: shape.tyreText,
-    tyreTextSize: shape.tyreTextSize,
-    tyreRelief: shape.tyreRelief,
-    tyreInnerSide: shape.tyreInnerSide,
-    rimStyle: shape.rimStyle,
-    rimFlange: shape.rimFlange,
-    rimWall: shape.rimWall,
-    rimFace: shape.rimFace,
-    rimDish: shape.rimDish,
-    rimCone: shape.rimCone,
-    rimSpokes: shape.rimSpokes,
-    rimSpokeWidth: shape.rimSpokeWidth,
-    rimSpokeTaper: shape.rimSpokeTaper,
-    rimSpokeTwist: shape.rimSpokeTwist,
-    rimSpokeSplit: shape.rimSpokeSplit,
-    rimHoles: shape.rimHoles,
-    rimHoleSize: shape.rimHoleSize,
-    rimHoleShape: shape.rimHoleShape,
-    rimHub: shape.rimHub,
-    rimHubLength: shape.rimHubLength,
-    rimBore: shape.rimBore,
-    rimAxle: shape.rimAxle,
-    rimAxleSize: shape.rimAxleSize,
-    rimAxleDepth: shape.rimAxleDepth,
-    rimAxlePlay: shape.rimAxlePlay,
-    rimBolts: shape.rimBolts,
-    rimBoltCircle: shape.rimBoltCircle,
-    rimBoltSize: shape.rimBoltSize,
-    rimBoltStyle: shape.rimBoltStyle,
-    rimCap: shape.rimCap,
-    rimRing: shape.rimRing,
-    rimRingBolts: shape.rimRingBolts,
-    wheelFont: shape.kind === "tyre" ? tyreTextState(shape) : undefined,
-    wheelKernel: shape.kind === "tyre" || shape.kind === "rim" ? manifoldRevision() : undefined,
+    // A tyre and a rim (Discussion #2875): grouped under one check so non-wheel shapes avoid 60 megamorphic lookups.
+    wheel: isWheelKind(shape.kind) ? wheelSignatureFields(shape) : undefined,
     brickType: shape.brickType,
     brickLength: shape.brickLength,
     brickWidth: shape.brickWidth,
@@ -1097,6 +1109,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     brickPlay: shape.brickPlay,
     brickPlayUnder: shape.brickPlayUnder,
     brickPlayPins: shape.brickPlayPins,
+    brickPlayBore: shape.brickPlayBore,
     brickWall: shape.brickWall,
     brickArm: shape.brickArm,
     brickV2: shape.brickV2,
@@ -1169,6 +1182,9 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     gridfinityLabelCorner: shape.gridfinityLabelCorner,
     gridfinityLabelCornerSize: shape.gridfinityLabelCornerSize,
     gridfinityLabelSwap: shape.gridfinityLabelSwap,
+    gridfinityLabelCatch: shape.gridfinityLabelCatch,
+    gridfinityLabelCatchShelf: shape.gridfinityLabelCatchShelf,
+    gridfinityLabelCatchWall: shape.gridfinityLabelCatchWall,
     gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack,
     gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
     gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
@@ -1276,6 +1292,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     skadisSplitBed: shape.skadisSplitBed,
     skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisScrewSize: shape.skadisScrewSize,
+    skadisPieceScrews: shape.skadisPieceScrews,
     skadisDividersX: shape.skadisDividersX,
     skadisDividersZ: shape.skadisDividersZ,
     skadisDividerThickness: shape.skadisDividerThickness,
@@ -1665,12 +1682,15 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     return JSON.stringify({ kind: "sphere", steps: shape.steps, taper, deform, size });
   }
 
-  return JSON.stringify({
+  // Read from one object that always has the same form (lib/shapeFieldRecord.ts); what works on the body itself gets the body.
+  const whole = shape;
+  shape = shapeFieldRecord(whole);
+  const fields = {
     kind: shape.kind,
     rulerInch: shape.kind === "ruler" ? rulerInchScale : undefined,
     geometryRevision: shape.kind === "pyramid" ? 2 : undefined,
-    width: shapeWidth(shape),
-    depth: shapeDepth(shape),
+    width: shapeWidth(whole),
+    depth: shapeDepth(whole),
     height: shape.height,
     radius: shape.radius,
     steps: shape.steps,
@@ -1802,7 +1822,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
     eggV2: shape.eggV2,
     // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
-    eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
+    eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(whole)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -1846,7 +1866,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     taperTopScale: shape.taperTopScale,
     taperBottomScale: shape.taperBottomScale,
     extrudeTwist: shape.extrudeTwist,
-    twistPivot: extrudeTwistPivot(shape),
+    twistPivot: extrudeTwistPivot(whole),
     extrudeTopOffsetX: shape.extrudeTopOffsetX,
     extrudeTopOffsetZ: shape.extrudeTopOffsetZ,
     slopeEnd: shape.slopeEnd,
@@ -2008,7 +2028,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeClampDiameter2: shape.pipeClampDiameter2,
     pipeClampScrewRows: shape.pipeClampScrewRows,
     // A clamp for two pipes is cut by Manifold: until it has loaded the first ring is drawn alone (pipeClamp.ts).
-    pipeClampKernel: shape.kind === "pipeClamp" && pipeClampNeedsKernel(shape) ? manifoldRevision() : undefined,
+    pipeClampKernel: shape.kind === "pipeClamp" && pipeClampNeedsKernel(whole) ? manifoldRevision() : undefined,
     ladderWidth: shape.ladderWidth,
     ladderRail: shape.ladderRail,
     ladderRung: shape.ladderRung,
@@ -2091,6 +2111,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     towerPlan: shape.towerPlan,
     towerBracing: shape.towerBracing,
     towerFace: shape.towerFace,
+    towerFaceTop: shape.towerFaceTop,
     towerLeg: shape.towerLeg,
     towerBrace: shape.towerBrace,
     towerHeight: shape.towerHeight,
@@ -2106,6 +2127,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerReach: shape.towerReach,
+    towerBracketHeight: shape.towerBracketHeight,
     towerMinRod: shape.towerMinRod,
     towerKernel: shape.kind === "latticeTower" ? manifoldRevision() : undefined,
     panelScaleType: shape.panelScaleType,
@@ -2125,67 +2148,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     panelScaleLabels: shape.panelScaleLabels,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
-    // A tyre and a rim (Discussion #2875): every setting, the fonts for a tyre's writing, the kernel for tread, windows and holes.
-    wheelPreset: shape.wheelPreset,
-    wheelDesignation: shape.wheelDesignation,
-    wheelScale: shape.wheelScale,
-    wheelDiameter: shape.wheelDiameter,
-    wheelWidth: shape.wheelWidth,
-    wheelRim: shape.wheelRim,
-    wheelRimWidth: shape.wheelRimWidth,
-    wheelFlange: shape.wheelFlange,
-    wheelPlay: shape.wheelPlay,
-    tyreTreadWidth: shape.tyreTreadWidth,
-    tyreCrown: shape.tyreCrown,
-    tyreShoulder: shape.tyreShoulder,
-    tyreSidewall: shape.tyreSidewall,
-    tyreHollow: shape.tyreHollow,
-    tyreWall: shape.tyreWall,
-    tyreTread: shape.tyreTread,
-    tyreTreadCount: shape.tyreTreadCount,
-    tyreTreadDepth: shape.tyreTreadDepth,
-    tyreGroove: shape.tyreGroove,
-    tyreTreadRows: shape.tyreTreadRows,
-    tyreTreadAngle: shape.tyreTreadAngle,
-    tyreTreadWrap: shape.tyreTreadWrap,
-    tyreTreadFlip: shape.tyreTreadFlip,
-    tyreTreadChamfer: shape.tyreTreadChamfer,
-    tyreRings: shape.tyreRings,
-    tyreRibs: shape.tyreRibs,
-    tyreText: shape.tyreText,
-    tyreTextSize: shape.tyreTextSize,
-    tyreRelief: shape.tyreRelief,
-    tyreInnerSide: shape.tyreInnerSide,
-    rimStyle: shape.rimStyle,
-    rimFlange: shape.rimFlange,
-    rimWall: shape.rimWall,
-    rimFace: shape.rimFace,
-    rimDish: shape.rimDish,
-    rimCone: shape.rimCone,
-    rimSpokes: shape.rimSpokes,
-    rimSpokeWidth: shape.rimSpokeWidth,
-    rimSpokeTaper: shape.rimSpokeTaper,
-    rimSpokeTwist: shape.rimSpokeTwist,
-    rimSpokeSplit: shape.rimSpokeSplit,
-    rimHoles: shape.rimHoles,
-    rimHoleSize: shape.rimHoleSize,
-    rimHoleShape: shape.rimHoleShape,
-    rimHub: shape.rimHub,
-    rimHubLength: shape.rimHubLength,
-    rimBore: shape.rimBore,
-    rimAxle: shape.rimAxle,
-    rimAxleSize: shape.rimAxleSize,
-    rimAxleDepth: shape.rimAxleDepth,
-    rimAxlePlay: shape.rimAxlePlay,
-    rimBolts: shape.rimBolts,
-    rimBoltCircle: shape.rimBoltCircle,
-    rimBoltSize: shape.rimBoltSize,
-    rimBoltStyle: shape.rimBoltStyle,
-    rimCap: shape.rimCap,
-    rimRing: shape.rimRing,
-    rimRingBolts: shape.rimRingBolts,
-    wheelFont: shape.kind === "tyre" ? tyreTextState(shape) : undefined,
-    wheelKernel: shape.kind === "tyre" || shape.kind === "rim" ? manifoldRevision() : undefined,
+    // A tyre and a rim (Discussion #2875): grouped under one check so non-wheel shapes avoid 60 megamorphic lookups.
+    wheel: isWheelKind(shape.kind) ? wheelSignatureFields(whole) : undefined,
     brickType: shape.brickType,
     brickLength: shape.brickLength,
     brickWidth: shape.brickWidth,
@@ -2197,6 +2161,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     brickPlay: shape.brickPlay,
     brickPlayUnder: shape.brickPlayUnder,
     brickPlayPins: shape.brickPlayPins,
+    brickPlayBore: shape.brickPlayBore,
     brickWall: shape.brickWall,
     brickArm: shape.brickArm,
     brickV2: shape.brickV2,
@@ -2269,6 +2234,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     gridfinityLabelCorner: shape.gridfinityLabelCorner,
     gridfinityLabelCornerSize: shape.gridfinityLabelCornerSize,
     gridfinityLabelSwap: shape.gridfinityLabelSwap,
+    gridfinityLabelCatch: shape.gridfinityLabelCatch,
+    gridfinityLabelCatchShelf: shape.gridfinityLabelCatchShelf,
+    gridfinityLabelCatchWall: shape.gridfinityLabelCatchWall,
     gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack,
     gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
     gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
@@ -2293,9 +2261,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     gridfinityLabelFont: shape.gridfinityLabelFont,
     gridfinityLabelTextSize: shape.gridfinityLabelTextSize,
     // The letters on the shelves are laid out against the mirroring, so they come out of it the right way round (#1308).
-    gridfinityLabelMirror: shape.kind === "gridfinity" && gridfinityLabelTextGiven(shape) ? [shape.mirrorX, shape.mirrorY, shape.mirrorZ] : undefined,
+    gridfinityLabelMirror: shape.kind === "gridfinity" && gridfinityLabelTextGiven(whole) ? [shape.mirrorX, shape.mirrorY, shape.mirrorZ] : undefined,
     // The letters' faces are sorted into a group of their own once they have a colour of their own (#1308); which colour is the material's.
-    gridfinityLetterGroups: gridfinityLabelColor(shape) !== undefined,
+    gridfinityLetterGroups: gridfinityLabelColor(whole) !== undefined,
     gridfinityScoopBack: shape.gridfinityScoopBack,
     gridfinityScoopFront: shape.gridfinityScoopFront,
     gridfinityScoopLeft: shape.gridfinityScoopLeft,
@@ -2378,6 +2346,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     skadisSplitBed: shape.skadisSplitBed,
     skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisScrewSize: shape.skadisScrewSize,
+    skadisPieceScrews: shape.skadisPieceScrews,
     skadisDividersX: shape.skadisDividersX,
     skadisDividersZ: shape.skadisDividersZ,
     skadisDividerThickness: shape.skadisDividerThickness,
@@ -2437,7 +2406,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     // A building part is joined into one body once the kernel is there (archPartShape.ts).
     archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
-    lithophane: shape.kind === "lithophane" ? `${lithophaneSettingsKey(shape.lithophane)}${lithophaneGlows(shape) ? "~lit" : ""}` : undefined,
+    lithophane: shape.kind === "lithophane" ? `${lithophaneSettingsKey(shape.lithophane)}${lithophaneGlows(whole) ? "~lit" : ""}` : undefined,
     lithophaneStand: shape.kind === "lithophaneStand" ? lithophaneStandSettingsKey(shape.lithophaneStand) : undefined,
     // A frame's keyhole hangers are cut once the kernel is there (pictureFrameShape.ts).
     pictureFrameKernel: shape.kind === "pictureFrame" ? pictureFrameKernelRevision(shape.pictureFrame) : undefined,
@@ -2450,7 +2419,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     screwHoleRecess: shape.screwHoleRecess,
     screwHoleChamfer: shape.screwHoleChamfer,
     // The drill point as built: a solid, the double countersink and a tapered body keep a flat end (drillPoint.ts).
-    drillPoint: shapeDrillPointAngle(shape),
+    drillPoint: shapeDrillPointAngle(whole),
     portProfile: shape.portProfile,
     // A dovetail or profile bar cut-out grows by its clearance, so body and socket differ.
     dovetailHole: shape.kind === "dovetail" || shape.kind === "profileBar" ? Boolean(shape.hole) : undefined,
@@ -2501,7 +2470,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textFlipped: shape.textFlipped,
     textArcTight: shape.textArcTight,
     textPath: shape.textPath,
-  });
+  };
+  fillShapeFieldRecord(fields);
+  return JSON.stringify(fields);
 }
 
 
@@ -2888,7 +2859,8 @@ export function syncShapeObjectAppearance(
     shape.groupedShapes
       .filter((child) => !child.hidden)
       .forEach((child) => {
-        const childObject = groupedContent.children.find((entry): entry is THREE.Group => entry instanceof THREE.Group && entry.userData.groupChildId === child.id);
+        const held = groupedContent.children.find((entry): entry is THREE.Group => entry instanceof THREE.Group && entry.userData.groupChildId === child.id);
+        const childObject = held?.userData.holdsThread ? held.children[0] as THREE.Group : held;
         if (!childObject) return;
         const childShape = groupChildAppearance(shape, child);
         const childRank = childDepthRank(depthRank, shape, child.id);
@@ -3001,6 +2973,7 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   state.cadFaceLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.layFlatHoverLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.paintFillLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  state.paintFillDragLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   // The lines "Smooth borders" would lay run on the body's surface: cut with it. The mirrors and their pointers stand free.
   state.paintGuideLayer?.children.forEach((child) => {
     if (child.name === "PaintSmoothLines") setPlanes((child as THREE.Mesh).material as THREE.Material);
@@ -4939,6 +4912,30 @@ function outgrowsItsFrame(shape: WorkplaneShape): boolean {
     || apart(shape.groupedBaseDepth, bounds.minZ, bounds.maxZ);
 }
 
+/**
+ * A thread in a resized group or bundle is not stretched with it but built again at the size the stretch gives it, as its
+ * mesh has it (groupedContentMesh, Discussion #1066) and so every file, cut and check: the view showed a nut in a bundle
+ * made larger pulled out of shape, and the STL had another one. It stands in a holder that takes the content's stretch back.
+ */
+function drawThreadsAtTheirSize(content: THREE.Group, shape: WorkplaneShape, draw: (thread: WorkplaneShape, child: WorkplaneShape) => THREE.Group) {
+  const threads = (shape.groupedShapes ?? []).filter((child) => child.kind === "thread" && !child.hidden && !child.importedMesh);
+  if (!threads.length) return;
+  const stretch = groupedContentScale(shape, measuredForView(() => localGroupBounds(shape.groupedShapes ?? [])));
+  if (stretch.every((factor) => Math.abs(factor - 1) < 1e-6)) return;
+  for (const child of threads) {
+    const stretched = content.children.find((entry) => entry.userData.groupChildId === child.id);
+    if (!stretched) continue;
+    const holder = new THREE.Group();
+    holder.userData.groupChildId = child.id;
+    holder.userData.holdsThread = true;
+    holder.scale.set(1 / content.scale.x, 1 / content.scale.y, 1 / content.scale.z);
+    holder.add(draw(groupedThreadAtStretch(child, stretch), child));
+    content.remove(stretched);
+    disposeObject(stretched);
+    content.add(holder);
+  }
+}
+
 export function createShapeObject(
   shape: WorkplaneShape,
   showEdges = false,
@@ -5020,6 +5017,7 @@ export function createShapeObject(
       shapeDepth(shape) / Math.max(0.001, contentSize.z),
     );
     content.position.y = -shape.height / 2;
+    drawThreadsAtTheirSize(content, shape, (thread, child) => createShapeObject(groupChildAppearance(shape, thread), showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childDepthRank(depthRank, shape, child.id), skipEdgeLines));
     group.add(content);
     applyGroupedContentTaper(content, shape, contentBox);
     group.traverse((child) => {
@@ -5235,6 +5233,9 @@ export function createShapeObject(
         gridfinityLabelCorner: shape.gridfinityLabelCorner,
         gridfinityLabelCornerSize: shape.gridfinityLabelCornerSize,
         gridfinityLabelSwap: shape.gridfinityLabelSwap,
+        gridfinityLabelCatch: shape.gridfinityLabelCatch,
+        gridfinityLabelCatchShelf: shape.gridfinityLabelCatchShelf,
+        gridfinityLabelCatchWall: shape.gridfinityLabelCatchWall,
         gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack,
         gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
         gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
@@ -5317,7 +5318,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisSnapLock: shape.skadisSnapLock, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisHookEveryRow: shape.skadisHookEveryRow, skadisHookMarks: shape.skadisHookMarks, skadisHookCount: shape.skadisHookCount, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges, skadisRailSlot: shape.skadisRailSlot, skadisBoardPattern: shape.skadisBoardPattern, skadisPatternRib: shape.skadisPatternRib, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisSnapLock: shape.skadisSnapLock, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisHookEveryRow: shape.skadisHookEveryRow, skadisHookMarks: shape.skadisHookMarks, skadisHookCount: shape.skadisHookCount, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisPieceScrews: shape.skadisPieceScrews, skadisOpenEdges: shape.skadisOpenEdges, skadisRailSlot: shape.skadisRailSlot, skadisBoardPattern: shape.skadisBoardPattern, skadisPatternRib: shape.skadisPatternRib, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({

@@ -112,6 +112,12 @@ Det finnes en hurtigstart på én linje for Windows og Mac, et ferdig Docker-bil
 
 Mer: [Kjøre det selv](chapter:offline-and-install#kj-re-det-selv)
 
+### Min egen kopi stopper med «JavaScript heap out of memory». Hva nå?
+
+Den lille serveren på datamaskinen din gikk tom for minne mens den gjorde layerling klar. Det skjedde på datamaskiner med omtrent 8 GB minne; nyere versjoner trenger mye mindre. Lukk vinduet «layerling server» og start layerling med snarveien «Start layerling»: den henter oppdateringen først. Lastet du ned layerling som ZIP-fil, last ned den nyeste. Til kopien din kjører igjen, kan du bruke layerling.com, som ikke trenger noen server på datamaskinen din. Designene fra din egen kopi vises ikke der, fordi nettleseren lagrer dem separat for hver adresse; de er ikke tapt.
+
+Mer: [Kjøre det selv](chapter:offline-and-install#kj-re-det-selv)
+
 ### Hvilke nettlesere og nettbrett fungerer?
 
 Chrome, Edge, Firefox og Safari, på datamaskin, nettbrett eller telefon; 3D-visningen trenger WebGL. Noen få ting kan bare Chrome og Edge gjøre: skrive til dine egne filer og mapper, bruke sikkerhetskopimappen og åpne .lyl-filer med et dobbeltklikk. På et nettbrett gjør en finger det venstre museknapp gjør. Brave kan også skrive til dine egne filer og sikkerhetskopimappen når du åpner `brave://flags`, setter **File System Access API** til Enabled og starter Brave på nytt; det er slått av der fra starten av. På nettbrett åpner et langt trykk høyreklikkmenyen med {{ui:contextMenu.selectMultiple}}, to fingre zoomer og flytter visningen, og {{ui:camera.touchRotate}} samt knappen for berøringshåndtak i visningslinjen hindrer utilsiktede flyttinger; en Apple Pencil eller S Pen arbeider mer presist enn en finger. På iPad eller iPhone bør du installere layerling via Del → «Legg til på Hjem-skjerm», så Safaris sjudagersregel ikke sletter designene dine.
@@ -410,7 +416,7 @@ Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids
 
 ### Hvorfor måler det gjengede hullet mitt mindre enn målet jeg skrev inn?
 
-Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin. Er hullet smalere i den ene enden enn i den andre, er gjengen konisk, ofte fra en NPT-rørstørrelse der målene ble endret senere. Klikk på {{ui:inspector.threadMakeStraight}} i egenskapene, både for hullet og for bolten. {{ui:prop.clearance}} gjelder bare for {{ui:thread.bore}}: en {{ui:thread.rod}} brukt som hull har ingen klaring.
+Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin. Er hullet smalere i den ene enden enn i den andre, er gjengen konisk, ofte fra en NPT-rørstørrelse der målene ble endret senere. Klikk på {{ui:inspector.threadMakeStraight}} i egenskapene, både for hullet og for bolten. {{ui:prop.clearance}} gjelder bare for {{ui:thread.bore}}: en {{ui:thread.rod}} brukt som hull har ingen klaring. Linjen under {{ui:prop.diameter}} viser begge breddene, og {{ui:thread.counterpart}} legger til en del som passer, med klaring.
 
 Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ I vinduet {{ui:editor.tool.hollow}} slår du på {{ui:shell.floorOwn}} og stille
 
 Mer: [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Hvordan lager jeg et innlegg med rom til en skuff?
+
+Legg til en boks som er litt mindre enn innsiden av skuffen, klikk på {{ui:editor.tool.hollow}} og la bare {{ui:shell.side.top}} være åpen. Fold ut {{ui:shell.extras}} og slå på {{ui:shell.dividers}}: med {{ui:shell.dividersGrid}} angir du hvor mange som går på tvers og på langs, med {{ui:shell.dividersManual}} plasserer du hver vegg selv, så rommene kan ha ulik størrelse. Klikk deretter på {{ui:shell.apply}}. Vil du endre skilleveggene senere, åpner du {{ui:editor.tool.hollow}} på den boksen igjen.
+
+Starter du i stedet med den ytre boksen, huker du av for {{ui:shell.insert}}: skilleveggene blir et eget brett som passer nedi. En skuff med en åpen side får bare et løst brett uten skillevegger, så til en inndelt skuff skriver du ut innlegget som en egen del og legger det i.
+
+Mer: [Hule ut legemer](chapter:edges-and-hollowing#hule-ut-legemer)
+
 ### Hvorfor ligger kopiene i et sirkelmønster så langt fra hverandre?
 
 Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtpunktet er radiusen. Har du ikke satt et rotasjonspunkt, er midtpunktet midten av platen. En del utenfor midten får derfor en stor sirkel. For en tett ring setter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til et punkt ved siden av delen, så langt fra den som radiusen på ringen skal være, eller du klikker på en flate nær det punktet med {{ui:editor.tool.rotationPivot}} før du åpner mønsteret.
@@ -532,6 +546,8 @@ Mer: [Deling](chapter:solids-and-holes#deling)
 
 Er huset én enkelt kropp, skjærer du av taket først: sett {{ui:split.orientation}} til **Z**, flytt planet til rett under taket og del. Velg deretter bare den nederste delen og del den der du vil. Til et snitt nummer to på tvers av det første velger du begge halvdelene.
 
+Skal du bare kutte på ett sted, for eksempel en finger av en figur, bruker du {{ui:shape.box}} som skjæreverktøy. Legg den til, sett den til {{ui:inspector.hole}}, og plasser og drei den slik at den dekker alt bortenfor snittet og ingenting annet: flaten er snittplanet. Velg modellen og {{ui:shape.box}}, og klikk på {{ui:editor.tool.group}}. Vil du beholde det avkuttede stykket som en egen del, lar du {{ui:shape.box}} være {{ui:inspector.solid}}, velger begge, klikker på {{ui:editor.tool.cutOut}} med modellen som {{ui:cutOut.host}}, slår på {{ui:cutOut.keepBoth}} og setter {{ui:cutOut.clearance}} til 0.
+
 Mer: [Deling](chapter:solids-and-holes#deling)
 
 ### Hvordan velger jeg hvilken halvdel av en deling som får tappene?
@@ -545,6 +561,14 @@ Mer: [Deling](chapter:solids-and-holes#deling)
 Ta {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}). Sett begge konturene til {{ui:loft.round}}, gi bunnen og toppen hver sin bredde og lengde (dine to diametre), still inn høyden og en {{ui:prop.loftWall}}, for eksempel 3 mm: kroppen blir et rør som er åpent i begge ender. {{ui:prop.loftTopWall}} gir toppen en egen vegg, forskyvningen og helningen av toppen heller den til siden, som for en helletut, og {{ui:prop.loftSegments}} bestemmer hvor rund den blir.
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hvordan får jeg et Voronoi-mønster på et hvilket som helst legeme?
+
+Velg legemet, klikk på {{ui:editor.tool.hollow}}, la retningen stå på {{ui:shell.direction.inward}}, og slå på {{ui:shell.openWall}}: Voronoi-celler skjæres tvers gjennom veggen. {{ui:shell.openWallCell}} og {{ui:shell.openWallWeb}} bestemmer hvor fint mønsteret blir. Hvis cellene ikke lar seg skjære, for eksempel i et lite eller flatt legeme, gjør du dem mindre. {{ui:shape.vase}} og et {{ui:shape.egg}} som kan åpnes, har samme bryter i sine egne innstillinger.
+
+Skal mønsteret bare ligge på overflaten, bruker du {{ui:inspector.surfaceTexture}} med mønsteret {{ui:surfaceTexture.cells}}. Til en flat plate med celler bruker du {{ui:shape.patties}} med mønsteret {{ui:patties.pattern.cells}}; med {{ui:prop.pattiesMode}} satt til {{ui:patties.mode.pieces}} og som {{ui:inspector.hole}} skjærer de cellene i et annet legeme når begge grupperes.
+
+Mer: [Hule ut legemer](chapter:edges-and-hollowing#hule-ut-legemer)
 
 ### Hvordan får jeg et Voronoi-mønster på et egg som kan åpnes?
 

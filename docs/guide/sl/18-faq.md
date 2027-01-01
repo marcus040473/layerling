@@ -112,6 +112,12 @@ Na voljo so enovrstični hitri zagon za Windows in Mac, pripravljena slika Docke
 
 Več: [Lastno upravljanje](chapter:offline-and-install#lastno-upravljanje)
 
+### Moja lastna kopija se ustavi z »JavaScript heap out of memory«. Kaj zdaj?
+
+Majhnemu strežniku na tvojem računalniku je zmanjkalo pomnilnika, ko je pripravljal layerling. To se je dogajalo na računalnikih s približno 8 GB pomnilnika; novejše različice ga potrebujejo veliko manj. Zapri okno »layerling server« in zaženi layerling z bližnjico »Start layerling«: najprej prenese posodobitev. Če imaš layerling iz datoteke ZIP, prenesi trenutno. Dokler tvoja kopija spet ne deluje, lahko uporabljaš layerling.com, ki ne potrebuje strežnika na tvojem računalniku. Modeli iz tvoje lastne kopije se tam ne pokažejo, ker jih brskalnik hrani ločeno za vsak naslov; niso izgubljeni.
+
+Več: [Lastno upravljanje](chapter:offline-and-install#lastno-upravljanje)
+
 ### Kateri brskalniki in tablice delujejo?
 
 Chrome, Edge, Firefox in Safari, na računalniku, tablici ali telefonu; 3D-pogled potrebuje WebGL. Nekaj stvari zmoreta samo Chrome in Edge: pisanje v tvoje datoteke in mape, mapo za varnostne kopije in odpiranje datotek .lyl z dvoklikom. Na tablici prst naredi to, kar sicer leva miškina tipka. Tudi Brave lahko piše v tvoje datoteke in mapo varnostnih kopij, če odpreš `brave://flags`, nastaviš **File System Access API** na Enabled in znova zaženeš Brave; tam je sprva izklopljeno. Na tablici dolg pritisk odpre meni desnega klika in {{ui:contextMenu.selectMultiple}}, dva prsta povečujeta in premikata pogled, {{ui:camera.touchRotate}} ter gumb za ročice na dotik v vrstici pogleda pa preprečujeta nenamerne premike; Apple Pencil ali S Pen delujeta natančneje kot prst. Na iPadu ali iPhonu namesti layerling prek Deli → »Dodaj na domači zaslon«, da Safarijevo sedemdnevno pravilo ne izbriše tvojih načrtov.
@@ -410,7 +416,7 @@ Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:s
 
 ### Zakaj je moja navojna luknja manjša od vpisane mere?
 
-Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti.
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti. Vrstica pod poljem {{ui:prop.diameter}} pokaže obe širini, {{ui:thread.counterpart}} pa doda ujemajoči se del z zračnostjo vred.
 
 Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 
@@ -512,6 +518,14 @@ V oknu {{ui:editor.tool.hollow}} vklopi {{ui:shell.floorOwn}} in nastavi {{ui:sh
 
 Več: [Vlečenje ploskve navzven ali navznoter](chapter:select-and-arrange#vlecenje-ploskve-navzven-ali-navznoter)
 
+### Kako naredim vložek s predalčki za predal?
+
+Dodaj škatlo, ki je nekoliko manjša od notranjosti predala, klikni {{ui:editor.tool.hollow}} in pusti odprto samo stran {{ui:shell.side.top}}. Razpri {{ui:shell.extras}} in vklopi {{ui:shell.dividers}}: z {{ui:shell.dividersGrid}} nastaviš, koliko jih gre počez in po dolgem, z {{ui:shell.dividersManual}} vsako steno postaviš sam, zato so predelki lahko različno veliki. Nato klikni {{ui:shell.apply}}. Če želiš predelne stene pozneje spremeniti, znova odpri {{ui:editor.tool.hollow}} na tej škatli.
+
+Če začneš z zunanjo škatlo, obkljukaj {{ui:shell.insert}}: predelne stene postanejo ločen pladenj, ki se prilega noter. Predal z odprto stranico dobi le prost pladenj brez predelnih sten, zato za razdeljen predal vložek natisni kot samostojen del in ga vstavi.
+
+Več: [Izdolbljenje teles](chapter:edges-and-hollowing#izdolbljenje-teles)
+
 ### Zakaj so kopije krožnega polja tako daleč narazen?
 
 Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš vrtišča, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na točko ob delu, ki je od njega oddaljena toliko, kolikor naj meri polmer obroča, ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev blizu te točke.
@@ -532,6 +546,8 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
 Če je hiša eno samo telo, najprej odreži streho: nastavi {{ui:split.orientation}} na **Z**, premakni ravnino tik pod streho in razdeli. Nato izberi samo spodnji del in ga razdeli, kjer želiš. Za drugi rez prečno na prvega izberi obe polovici.
 
+Če želiš rezati le na enem mestu, na primer odrezati prst figuri, uporabi obliko {{ui:shape.box}} kot rezalno orodje. Dodaj jo, nastavi na {{ui:inspector.hole}}, nato jo postavi in zavrti tako, da pokrije vse za rezom in nič drugega: njena ploskev je rezalna ravnina. Izberi model in obliko {{ui:shape.box}} ter klikni {{ui:editor.tool.group}}. Če naj odrezani kos ostane samostojen del, pusti obliko {{ui:shape.box}} kot {{ui:inspector.solid}}, izberi oba, klikni {{ui:editor.tool.cutOut}} z modelom kot {{ui:cutOut.host}}, vklopi {{ui:cutOut.keepBoth}} in nastavi {{ui:cutOut.clearance}} na 0.
+
 Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
 ### Kako izberem, katera polovica pri rezanju dobi čepe?
@@ -545,6 +561,14 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 Vzemi {{ui:shape.loft}} iz knjižnice oblik (v {{ui:library.section.vessels}}). Oba obrisa nastavi na {{ui:loft.round}}, dnu in vrhu daj vsakemu svojo širino in dolžino (tvoja dva premera), nastavi višino in {{ui:prop.loftWall}}, na primer 3 mm: telo postane cev, odprta na obeh koncih. {{ui:prop.loftTopWall}} da vrhu svojo steno, zamik in nagib vrha ga nagneta vstran, kot pri izlivu, {{ui:prop.loftSegments}} pa določa, kako okrogel bo.
 
 Več: [Prehod](chapter:threads-and-mechanics#prehod)
+
+### Kako dobim Voronojev vzorec na poljubno telo?
+
+Izberi telo, klikni {{ui:editor.tool.hollow}}, smer pusti na {{ui:shell.direction.inward}} in vklopi {{ui:shell.openWall}}: Voronojeve celice se izrežejo skozi celotno steno. {{ui:shell.openWallCell}} in {{ui:shell.openWallWeb}} določata, kako droben je vzorec. Če celic ni mogoče izrezati, na primer pri majhnem ali ploščatem telesu, jih zmanjšaj. {{ui:shape.vase}} in {{ui:shape.egg}}, ki se odpira, imata isto stikalo v svojih nastavitvah.
+
+Če naj bo vzorec samo na površini, uporabi {{ui:inspector.surfaceTexture}} z vzorcem {{ui:surfaceTexture.cells}}. Za ravno ploščo s celicami uporabi {{ui:shape.patties}} z vzorcem {{ui:patties.pattern.cells}}; ko je {{ui:prop.pattiesMode}} nastavljen na {{ui:patties.mode.pieces}}, oblika pa na {{ui:inspector.hole}}, po združevanju izrežejo celice v drugo telo.
+
+Več: [Izdolbljenje teles](chapter:edges-and-hollowing#izdolbljenje-teles)
 
 ### Kako dobim Voronojev vzorec na jajce, ki se odpira?
 

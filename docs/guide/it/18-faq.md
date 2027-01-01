@@ -112,6 +112,12 @@ Sono disponibili un avvio rapido in una sola riga per Windows e Mac, un'immagine
 
 Per saperne di più: [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
 
+### La mia copia si ferma con "JavaScript heap out of memory". E adesso?
+
+Il piccolo server sul tuo computer ha esaurito la memoria mentre preparava layerling. Succedeva su computer con circa 8 GB di memoria; le versioni più recenti ne richiedono molta meno. Chiudi la finestra "layerling server" e avvia layerling con il collegamento "Start layerling": prima scarica l'aggiornamento. Se hai scaricato layerling come file ZIP, scarica quello attuale. Finché la tua copia non funziona di nuovo, puoi usare layerling.com, che non ha bisogno di un server sul tuo computer. I progetti della tua copia non compaiono lì, perché il browser li conserva separatamente per ogni indirizzo; non sono persi.
+
+Per saperne di più: [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
+
 ### Quali browser e tablet funzionano?
 
 Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse. Anche Brave può scrivere nei tuoi file e nella cartella dei backup se apri `brave://flags`, imposti **File System Access API** su Enabled e riavvii Brave; lì all'inizio è disattivato. Su tablet una pressione prolungata apre il menu contestuale con {{ui:contextMenu.selectMultiple}}, due dita eseguono zoom e spostamento, e {{ui:camera.touchRotate}} insieme al pulsante delle maniglie touch nella barra di vista evita spostamenti accidentali; una Apple Pencil o S Pen è più precisa del dito. Su iPad o iPhone, installa layerling tramite Condividi → «Aggiungi alla schermata Home» affinché la regola dei sette giorni di Safari non elimini i tuoi progetti.
@@ -410,7 +416,7 @@ Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](
 
 ### Perché il mio foro filettato misura meno di quanto ho digitato?
 
-La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro. Se il foro è più stretto a un'estremità che all'altra, la filettatura è conica, spesso perché deriva da una misura per tubi NPT modificata in seguito. Fai clic su {{ui:inspector.threadMakeStraight}} nelle proprietà, per il foro e per la vite. {{ui:prop.clearance}} vale solo per {{ui:thread.bore}}: una {{ui:thread.rod}} usata come foro non ha gioco.
+La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro. Se il foro è più stretto a un'estremità che all'altra, la filettatura è conica, spesso perché deriva da una misura per tubi NPT modificata in seguito. Fai clic su {{ui:inspector.threadMakeStraight}} nelle proprietà, per il foro e per la vite. {{ui:prop.clearance}} vale solo per {{ui:thread.bore}}: una {{ui:thread.rod}} usata come foro non ha gioco. La riga sotto {{ui:prop.diameter}} mostra entrambe le larghezze, e {{ui:thread.counterpart}} aggiunge un pezzo adatto, gioco compreso.
 
 Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
 
@@ -512,6 +518,14 @@ Nella finestra {{ui:editor.tool.hollow}} attiva {{ui:shell.floorOwn}} e imposta 
 
 Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
 
+### Come faccio un inserto con scomparti per un cassetto?
+
+Aggiungi un box un po' più piccolo dell'interno del cassetto, clicca {{ui:editor.tool.hollow}} e lascia aperta solo la faccia {{ui:shell.side.top}}. Apri {{ui:shell.extras}} e attiva {{ui:shell.dividers}}: con {{ui:shell.dividersGrid}} imposti quanti vanno di traverso e per lungo, con {{ui:shell.dividersManual}} posizioni tu ogni parete, così gli scomparti possono avere misure diverse. Poi clicca {{ui:shell.apply}}. Per cambiare i divisori in seguito, riapri {{ui:editor.tool.hollow}} su quel box.
+
+Se invece parti dalla scatola esterna, spunta {{ui:shell.insert}}: i divisori diventano un vassoio a parte che sta all'interno. Un cassetto con un lato aperto accetta solo un vassoio sfuso senza divisori, quindi per un cassetto suddiviso stampa l'inserto come pezzo a sé e mettilo dentro.
+
+Per saperne di più: [Svuotare i corpi](chapter:edges-and-hollowing#svuotare-i-corpi)
+
 ### Perché le copie di uno schema circolare sono così distanti?
 
 Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo da quel centro è il raggio. Se non imposti un punto di rotazione, il centro è il centro del piano. Un pezzo lontano dal centro ottiene quindi un cerchio ampio. Per un anello stretto imposta {{ui:array.centerX}} e {{ui:array.centerY}} dello schema su un punto accanto al pezzo, distante da esso quanto deve essere il raggio dell'anello, oppure fai clic su una faccia vicina a quel punto con {{ui:editor.tool.rotationPivot}} prima di aprire lo schema.
@@ -532,6 +546,8 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 Se la casa è un unico corpo, stacca prima il tetto: imposta {{ui:split.orientation}} su **Z**, sposta il piano appena sotto il tetto e dividi. Poi seleziona solo la parte inferiore e dividila dove vuoi. Per un secondo taglio che incrocia il primo, seleziona entrambe le metà.
 
+Per tagliare in un solo punto, per esempio un dito di una figura, usa la forma {{ui:shape.box}} come utensile di taglio. Aggiungila, impostala su {{ui:inspector.hole}}, poi posizionala e ruotala in modo che copra tutto ciò che sta oltre il taglio e nient’altro: la sua faccia è il piano di taglio. Seleziona il modello e la forma {{ui:shape.box}} e fai clic su {{ui:editor.tool.group}}. Per conservare il pezzo tagliato come parte a sé, lascia la forma {{ui:shape.box}} su {{ui:inspector.solid}}, seleziona entrambi, fai clic su {{ui:editor.tool.cutOut}} con il modello come {{ui:cutOut.host}}, attiva {{ui:cutOut.keepBoth}} e imposta {{ui:cutOut.clearance}} su 0.
+
 Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 ### Come scelgo quale metà di una divisione riceve i perni?
@@ -545,6 +561,14 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 Prendi {{ui:shape.loft}} dalla libreria delle forme (in {{ui:library.section.vessels}}). Imposta entrambi i contorni su {{ui:loft.round}}, dai alla base e alla parte superiore una larghezza e una lunghezza proprie (i tuoi due diametri), imposta l'altezza e uno {{ui:prop.loftWall}}, per esempio 3 mm: il corpo diventa un tubo aperto alle due estremità. {{ui:prop.loftTopWall}} dà alla parte superiore una parete propria, lo spostamento e l'inclinazione della parte superiore la piegano di lato, come per un beccuccio, e {{ui:prop.loftSegments}} regola quanto è tondo.
 
 Per saperne di più: [Raccordo tra profili](chapter:threads-and-mechanics#raccordo-tra-profili)
+
+### Come ottengo un motivo Voronoi su un corpo qualsiasi?
+
+Seleziona il corpo, fai clic su {{ui:editor.tool.hollow}}, lascia la direzione su {{ui:shell.direction.inward}} e attiva {{ui:shell.openWall}}: le celle di Voronoi vengono tagliate attraverso tutta la parete. {{ui:shell.openWallCell}} e {{ui:shell.openWallWeb}} stabiliscono quanto è fine il motivo. Se le celle non si possono tagliare, per esempio su un corpo piccolo o piatto, riducine la dimensione. {{ui:shape.vase}} e un {{ui:shape.egg}} apribile hanno lo stesso interruttore nelle proprie impostazioni.
+
+Se il motivo deve stare solo sulla superficie, usa {{ui:inspector.surfaceTexture}} con il motivo {{ui:surfaceTexture.cells}}. Per una piastra piana con celle, usa {{ui:shape.patties}} con il motivo {{ui:patties.pattern.cells}}; con {{ui:prop.pattiesMode}} su {{ui:patties.mode.pieces}} e trasformate in {{ui:inspector.hole}}, tagliano le celle in un altro corpo quando li raggruppi.
+
+Per saperne di più: [Svuotare i corpi](chapter:edges-and-hollowing#svuotare-i-corpi)
 
 ### Come ottengo un motivo Voronoi su un uovo apribile?
 

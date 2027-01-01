@@ -112,6 +112,12 @@ Elérhető egysoros gyorsindítás Windowsra és Macre, kész Docker-kép (`henm
 
 Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
+### A saját példányom „JavaScript heap out of memory” hibával leáll. Mit tegyek?
+
+A számítógépeden futó kis szerver kifogyott a memóriából, miközben előkészítette a layerlinget. Ez nagyjából 8 GB memóriájú gépeken fordult elő; az újabb verzióknak sokkal kevesebb kell. Zárd be a „layerling server” ablakot, és indítsd a layerlinget a „Start layerling” parancsikonnal: először letölti a frissítést. Ha ZIP-fájlként töltötted le a layerlinget, töltsd le az aktuálisat. Amíg a példányod újra el nem indul, használhatod a layerling.com oldalt, amelyhez nem kell szerver a gépeden. A saját példányod tervei ott nem jelennek meg, mert a böngésző címenként külön tárolja őket; nem vesztek el.
+
+Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
+
 ### Mely böngészők és táblagépek működnek?
 
 A Chrome, az Edge, a Firefox és a Safari számítógépen, táblagépen vagy telefonon; a 3D nézethez WebGL kell. Néhány dolgot csak a Chrome és az Edge tud: a saját fájljaidba és mappáidba írást, a mentési mappát és a .lyl-fájlok dupla kattintással való megnyitását. Táblagépen az ujj azt teszi, amit a bal egérgomb. A Brave is tud írni a saját fájljaidba és a biztonsági mentés mappájába, ha megnyitod a `brave://flags` oldalt, a **File System Access API** beállítást Enabled értékre állítod, és újraindítod a Brave-et; ott alapból ki van kapcsolva. Tableten a hosszú nyomás nyitja meg a jobb klikk menüt és a {{ui:contextMenu.selectMultiple}} módot, két ujjal nagyíthatsz és mozgathatsz, a nézetsáv {{ui:camera.touchRotate}} és érintőfogantyú-gombja pedig megelőzi a véletlen elmozdítást; az Apple Pencil vagy S Pen pontosabb az ujjnál. iPaden vagy iPhone-on telepítsd a layerlinget a Megosztás → „Főképernyőhöz adás” paranccsal, hogy a Safari hétnapos szabálya ne törölje a terveidet.
@@ -410,7 +416,7 @@ Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapt
 
 ### Miért kisebb a menetes furatom, mint a beírt méret?
 
-A nézetben a menetes furatnál látható szélességbe a nyílás letörése is beleszámít, az pedig szélesebb magánál a menetnél. Ha oda 97,5 mm-t írsz, egy 2 mm emelkedésű menet körülbelül 95,3 mm lesz, és az emelkedés is változik egy kicsit. Írd a méretet inkább a tulajdonságpanel {{ui:prop.diameter}} mezőjébe a furatnál és a hozzá való csavarnál is, és a {{ui:prop.pitch}} mezőben adj meg mindkettőnek azonos értéket. A {{ui:prop.clearance}} értéke ekkor hozzáadódik a furathoz, és szélesebbé teszi, sosem szűkebbé. A menet csúcsai között mérve minden menetes furat szűkebb az átmérőjénél. Ha a furat az egyik végén szűkebb, mint a másikon, a menet kúpos, gyakran egy olyan NPT csőméretből maradt így, amelynek a méreteit később módosították. Kattints a tulajdonságoknál a(z) {{ui:inspector.threadMakeStraight}} gombra a furatnál és a csavarnál is. A(z) {{ui:prop.clearance}} értéke csak ennél számít: {{ui:thread.bore}}. A lyukként használt {{ui:thread.rod}} nem kap holtjátékot.
+A nézetben a menetes furatnál látható szélességbe a nyílás letörése is beleszámít, az pedig szélesebb magánál a menetnél. Ha oda 97,5 mm-t írsz, egy 2 mm emelkedésű menet körülbelül 95,3 mm lesz, és az emelkedés is változik egy kicsit. Írd a méretet inkább a tulajdonságpanel {{ui:prop.diameter}} mezőjébe a furatnál és a hozzá való csavarnál is, és a {{ui:prop.pitch}} mezőben adj meg mindkettőnek azonos értéket. A {{ui:prop.clearance}} értéke ekkor hozzáadódik a furathoz, és szélesebbé teszi, sosem szűkebbé. A menet csúcsai között mérve minden menetes furat szűkebb az átmérőjénél. Ha a furat az egyik végén szűkebb, mint a másikon, a menet kúpos, gyakran egy olyan NPT csőméretből maradt így, amelynek a méreteit később módosították. Kattints a tulajdonságoknál a(z) {{ui:inspector.threadMakeStraight}} gombra a furatnál és a csavarnál is. A(z) {{ui:prop.clearance}} értéke csak ennél számít: {{ui:thread.bore}}. A lyukként használt {{ui:thread.rod}} nem kap holtjátékot. A(z) {{ui:prop.diameter}} alatti sor mindkét méretet mutatja, a(z) {{ui:thread.counterpart}} pedig hozzáad egy illeszkedő alkatrészt, hézaggal együtt.
 
 Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
 
@@ -512,6 +518,14 @@ A {{ui:editor.tool.hollow}} ablakában kapcsold be a {{ui:shell.floorOwn}} lehet
 
 Bővebben: [Lap kitolása vagy benyomása](chapter:select-and-arrange#lap-kitolasa-vagy-benyomasa)
 
+### Hogyan készítek rekeszes betétet egy fiókba?
+
+Adj hozzá egy, a fiók belsejénél kicsit kisebb dobozt, kattints a {{ui:editor.tool.hollow}} eszközre, és csak a {{ui:shell.side.top}} oldalt hagyd nyitva. Nyisd le a {{ui:shell.extras}} részt, és kapcsold be a {{ui:shell.dividers}} lehetőséget: a {{ui:shell.dividersGrid}} módban beállítod, hány legyen keresztben és hosszában, a {{ui:shell.dividersManual}} módban magad helyezed el az egyes falakat, így a rekeszek eltérő méretűek lehetnek. Ezután kattints a {{ui:shell.apply}} gombra. Ha később módosítani akarod a válaszfalakat, nyisd meg újra a {{ui:editor.tool.hollow}} eszközt azon a dobozon.
+
+Ha inkább a külső dobozból indulsz, jelöld be a {{ui:shell.insert}} lehetőséget: a válaszfalak külön tálcává válnak, amely belefér. Egy egyik oldalán nyitott fiók csak válaszfal nélküli laza tálcát kap, ezért osztott fiókhoz nyomtasd ki a betétet külön alkatrészként, és tedd bele.
+
+Bővebben: [Testek kiüregelése](chapter:edges-and-hollowing#testek-kiueregelese)
+
 ### Miért vannak a körminta másolatai ilyen messze egymástól?
 
 A körminta a másolatokat egy középpont körül forgatja, és a darab távolsága ettől a ponttól a sugár. Ha nem adsz meg forgatási pontot, a középpont a lap közepe. A középtől távol álló darab ezért nagy kört kap. Szoros gyűrűhöz állítsd a minta {{ui:array.centerX}} és {{ui:array.centerY}} mezőjét egy olyan pontra a darab mellett, amely annyira van tőle, amekkora a gyűrű sugara legyen, vagy a minta megnyitása előtt kattints egy ehhez a ponthoz közeli lapra a {{ui:editor.tool.rotationPivot}} paranccsal.
@@ -532,6 +546,8 @@ A {{ui:split.title}} csak azt vágja, ami ki van jelölve, és a sík mindig tel
 
 Ha a ház egyetlen test, előbb válaszd le a tetőt: állítsd a(z) {{ui:split.orientation}} beállítást **Z** értékre, vidd a síkot közvetlenül a tető alá, és vágd el. Ezután csak az alsó részt jelöld ki, és vágd el ott, ahol szeretnéd. Az elsőt keresztező második vágáshoz jelöld ki mindkét felet.
 
+Ha csak egy helyen kell vágni, például egy figura ujját levágni, használd a {{ui:shape.box}} alakzatot vágószerszámnak. Add hozzá, állítsd {{ui:inspector.hole}} módra, majd helyezd és forgasd úgy, hogy mindent lefedjen a vágáson túl, mást ne: a lapja a vágósík. Jelöld ki a modellt és a {{ui:shape.box}} alakzatot, majd kattints a {{ui:editor.tool.group}} gombra. Ha a levágott darabot külön alkatrészként szeretnéd megtartani, hagyd a {{ui:shape.box}} alakzatot {{ui:inspector.solid}} módban, jelöld ki mindkettőt, kattints a {{ui:editor.tool.cutOut}} gombra úgy, hogy a modell legyen a {{ui:cutOut.host}}, kapcsold be a {{ui:cutOut.keepBoth}} lehetőséget, és állítsd a {{ui:cutOut.clearance}} értékét 0-ra.
+
 Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 
 ### Hogyan választhatom ki, hogy kettévágáskor melyik fél kapja a csapokat?
@@ -545,6 +561,14 @@ Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 Vedd elő a(z) {{ui:shape.loft}} alakzatot az alakzatkönyvtárból (itt: {{ui:library.section.vessels}}). Állítsd mindkét körvonalat {{ui:loft.round}} értékre, adj az alsó és a felső végnek saját szélességet és hosszat (a két átmérőd), állítsd be a magasságot és a(z) {{ui:prop.loftWall}} értékét, például 3 mm: a test mindkét végén nyitott csővé válik. A(z) {{ui:prop.loftTopWall}} a felső végnek saját falat ad, a felső vég eltolása és dőlése oldalra dönti, például egy kiöntőcsőrhöz, a(z) {{ui:prop.loftSegments}} pedig azt szabja meg, mennyire lesz kerek.
 
 Bővebben: [Átmenet](chapter:threads-and-mechanics#atmenet)
+
+### Hogyan készíthetek Voronoi-mintát bármilyen testre?
+
+Jelöld ki a testet, kattints erre: {{ui:editor.tool.hollow}}, hagyd az irányt ezen: {{ui:shell.direction.inward}}, és kapcsold be ezt: {{ui:shell.openWall}}. A Voronoi-cellák a teljes falon átmennek. A minta finomságát ez a két érték adja meg: {{ui:shell.openWallCell}} és {{ui:shell.openWallWeb}}. Ha a cellákat nem lehet kivágni, például kis vagy lapos testnél, állítsd őket kisebbre. A {{ui:shape.vase}} és a nyitható {{ui:shape.egg}} saját beállításai között ugyanez a kapcsoló megtalálható.
+
+Ha a minta csak a felületen legyen, használd ezt: {{ui:inspector.surfaceTexture}}, a {{ui:surfaceTexture.cells}} mintával. Lapos, cellás laphoz a {{ui:shape.patties}} való a {{ui:patties.pattern.cells}} mintával; ha a {{ui:prop.pattiesMode}} értéke {{ui:patties.mode.pieces}}, és a forma {{ui:inspector.hole}}, akkor csoportosításkor a cellákat egy másik testbe vágja.
+
+Bővebben: [Testek kiüregelése](chapter:edges-and-hollowing#testek-kiueregelese)
 
 ### Hogyan készíthetek Voronoi-mintát egy kinyitható tojásra?
 

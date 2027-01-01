@@ -112,6 +112,12 @@ Es gibt einen einzeiligen Schnellstart für Windows und Mac, ein fertiges Docker
 
 Mehr dazu: [Selbst betreiben](chapter:offline-and-install#selbst-betreiben)
 
+### Meine eigene Kopie bricht mit „JavaScript heap out of memory“ ab. Was nun?
+
+Dem kleinen Server auf deinem Rechner ging der Arbeitsspeicher aus, während er layerling vorbereitet hat. Das kam auf Rechnern mit etwa 8 GB Arbeitsspeicher vor; neuere Versionen brauchen viel weniger. Schließe das Fenster „layerling server“ und starte layerling über die Verknüpfung „Start layerling“: Sie holt zuerst das Update. Hast du layerling als ZIP-Datei heruntergeladen, lade die aktuelle herunter. Bis deine Kopie wieder läuft, kannst du layerling.com benutzen, das braucht keinen Server auf deinem Rechner. Die Entwürfe aus deiner eigenen Kopie erscheinen dort nicht, weil der Browser sie für jede Adresse getrennt aufbewahrt; verloren sind sie nicht.
+
+Mehr dazu: [Selbst betreiben](chapter:offline-and-install#selbst-betreiben)
+
 ### Welche Browser und Tablets gehen?
 
 Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut. Brave kann auch in deine Dateien und den Sicherungsordner schreiben, wenn du `brave://flags` öffnest, **File System Access API** auf Enabled stellst und Brave neu startest; dort ist es anfangs ausgeschaltet. Auf dem Tablet öffnet ein langes Drücken das Rechtsklick-Menü samt {{ui:contextMenu.selectMultiple}}, zwei Finger zoomen und verschieben, und {{ui:camera.touchRotate}} sowie der Griff-Knopf in der Ansichtsleiste verhindern versehentliches Verschieben; ein Apple Pencil oder S Pen arbeitet feiner als ein Finger. Installiere layerling auf iPad oder iPhone über Teilen → „Zum Home-Bildschirm“, damit Safaris Sieben-Tage-Regel deine Entwürfe nicht löscht.
@@ -410,7 +416,7 @@ Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:sol
 
 ### Warum misst mein Gewindeloch weniger, als ich eingetippt habe?
 
-Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser. Ist das Loch an einem Ende enger als am anderen, ist das Gewinde kegelig, oft noch von einer NPT-Rohrgröße, deren Maße später geändert wurden. Klicke in den Eigenschaften auf {{ui:inspector.threadMakeStraight}}, beim Loch und beim Bolzen. {{ui:prop.clearance}} zählt nur beim {{ui:thread.bore}}: Eine {{ui:thread.rod}} als Loch hat kein Spiel.
+Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser. Ist das Loch an einem Ende enger als am anderen, ist das Gewinde kegelig, oft noch von einer NPT-Rohrgröße, deren Maße später geändert wurden. Klicke in den Eigenschaften auf {{ui:inspector.threadMakeStraight}}, beim Loch und beim Bolzen. {{ui:prop.clearance}} zählt nur beim {{ui:thread.bore}}: Eine {{ui:thread.rod}} als Loch hat kein Spiel. Die Zeile unter {{ui:prop.diameter}} zeigt beide Maße, und {{ui:thread.counterpart}} legt ein passendes Teil dazu, Spiel inbegriffen.
 
 Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fuer-den-3d-druck)
 
@@ -512,6 +518,14 @@ Schalte im Fenster {{ui:editor.tool.hollow}} die Option {{ui:shell.floorOwn}} ei
 
 Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:select-and-arrange#eine-flaeche-heraus-oder-hineinziehen)
 
+### Wie mache ich einen Einsatz mit Fächern für eine Schublade?
+
+Lege einen Quader an, der etwas kleiner ist als das Innere der Schublade, klicke auf {{ui:editor.tool.hollow}} und lass nur die Seite {{ui:shell.side.top}} offen. Klappe {{ui:shell.extras}} auf und schalte {{ui:shell.dividers}} ein: Mit {{ui:shell.dividersGrid}} stellst du ein, wie viele quer und längs stehen, mit {{ui:shell.dividersManual}} setzt du jede Wand selbst, sodass die Fächer verschieden groß sein können. Klicke dann auf {{ui:shell.apply}}. Um die Trennwände später zu ändern, öffnest du {{ui:editor.tool.hollow}} bei diesem Quader noch einmal.
+
+Gehst du stattdessen von der äußeren Kiste aus, setze den Haken bei {{ui:shell.insert}}: Dann werden die Trennwände zu einer eigenen Schale, die hineinpasst. Eine Schublade mit offener Seite bekommt nur eine lose Schale ohne Trennwände. Für eine unterteilte Schublade druckst du den Einsatz deshalb als eigenes Teil und legst ihn hinein.
+
+Mehr dazu: [Körper aushöhlen](chapter:edges-and-hollowing#koerper-aushoehlen)
+
 ### Warum liegen die Kopien eines Kreismusters so weit auseinander?
 
 Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils zu diesem Mittelpunkt ist der Radius. Ohne gesetzten Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits der Mitte bekommt also einen weiten Kreis. Für einen engen Ring setze {{ui:array.centerX}} und {{ui:array.centerY}} im Muster auf einen Punkt neben dem Teil, so weit von ihm entfernt, wie der Radius des Rings sein soll, oder klicke vor dem Öffnen des Musters mit {{ui:editor.tool.rotationPivot}} eine Fläche nahe diesem Punkt an.
@@ -532,6 +546,8 @@ Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
 Ist das Haus ein einziger Körper, trenne zuerst das Dach ab: Stelle {{ui:split.orientation}} auf **Z**, schiebe die Ebene knapp unter das Dach und teile. Wähle dann nur den unteren Teil aus und teile ihn, wo du willst. Für einen zweiten Schnitt quer zum ersten wähle beide Hälften aus.
 
+Soll nur an einer Stelle geschnitten werden, etwa ein Finger von einer Figur, nimm den {{ui:shape.box}} als Schnittwerkzeug. Füge ihn ein, stelle ihn auf {{ui:inspector.hole}} und schiebe und drehe ihn so, dass er alles jenseits des Schnitts bedeckt und sonst nichts: Seine Fläche ist die Schnittebene. Wähle Modell und {{ui:shape.box}} aus und klicke auf {{ui:editor.tool.group}}. Soll das abgeschnittene Stück als eigenes Teil erhalten bleiben, lass den {{ui:shape.box}} auf {{ui:inspector.solid}}, wähle beide aus, klicke auf {{ui:editor.tool.cutOut}} mit dem Modell als {{ui:cutOut.host}}, schalte {{ui:cutOut.keepBoth}} ein und setze {{ui:cutOut.clearance}} auf 0.
+
 Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
 ### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?
@@ -545,6 +561,14 @@ Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.vessels}}). Stelle beide Umrisse auf {{ui:loft.round}}, gib Unter- und Oberseite je eine eigene Breite und Länge (deine beiden Durchmesser), stelle die Höhe und eine {{ui:prop.loftWall}} ein, etwa 3 mm: Der Körper wird zu einem Rohr, das an beiden Enden offen ist. {{ui:prop.loftTopWall}} gibt der Oberseite eine eigene Wand, Versatz und Neigung der Oberseite lehnen sie zur Seite, etwa für einen Gießschnabel, und {{ui:prop.loftSegments}} bestimmt, wie rund er wird.
 
 Mehr dazu: [Übergang](chapter:threads-and-mechanics#uebergang)
+
+### Wie bekomme ich ein Voronoi-Muster auf einen beliebigen Körper?
+
+Wähle den Körper aus, klicke auf {{ui:editor.tool.hollow}}, lass die Richtung auf {{ui:shell.direction.inward}} und schalte {{ui:shell.openWall}} ein: Voronoi-Zellen werden ganz durch die Wand geschnitten. {{ui:shell.openWallCell}} und {{ui:shell.openWallWeb}} bestimmen, wie fein das Muster wird. Lassen sich die Zellen nicht schneiden, etwa bei einem kleinen oder flachen Körper, stelle sie kleiner. {{ui:shape.vase}} und ein {{ui:shape.egg}}, das sich öffnen lässt, haben denselben Schalter in ihren eigenen Einstellungen.
+
+Soll das Muster nur auf der Oberfläche liegen, nimm {{ui:inspector.surfaceTexture}} mit dem Muster {{ui:surfaceTexture.cells}}. Für eine flache Platte mit Zellen nimm {{ui:shape.patties}} mit dem Muster {{ui:patties.pattern.cells}}; mit {{ui:prop.pattiesMode}} auf {{ui:patties.mode.pieces}} und als {{ui:inspector.hole}} schneiden sie die Zellen in einen anderen Körper, sobald beide gruppiert sind.
+
+Mehr dazu: [Körper aushöhlen](chapter:edges-and-hollowing#koerper-aushoehlen)
 
 ### Wie bekomme ich ein Voronoi-Muster auf ein Ei, das sich öffnen lässt?
 

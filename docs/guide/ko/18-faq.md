@@ -112,6 +112,12 @@ Windows와 Mac용 한 줄 빠른 시작, 바로 쓸 수 있는 Docker 이미지(
 
 자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
+### 내 사본이 "JavaScript heap out of memory"로 멈춥니다. 어떻게 하나요?
+
+컴퓨터의 작은 서버가 layerling을 준비하는 동안 메모리가 부족해졌습니다. 메모리가 약 8 GB인 컴퓨터에서 생기던 문제이며, 새 버전은 훨씬 적게 사용합니다. "layerling server" 창을 닫고 바로 가기 "Start layerling"으로 layerling을 시작하세요. 먼저 업데이트를 가져옵니다. layerling을 ZIP 파일로 내려받았다면 최신 파일을 내려받으세요. 사본이 다시 실행될 때까지는 컴퓨터에 서버가 필요 없는 layerling.com을 사용할 수 있습니다. 브라우저가 주소마다 따로 보관하므로 내 사본의 디자인은 그곳에 나타나지 않지만, 사라진 것은 아닙니다.
+
+자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
+
 ### 어떤 브라우저와 태블릿에서 작동하나요?
 
 컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다). 태블릿에서는 길게 누르면 우클릭 메뉴와 {{ui:contextMenu.selectMultiple}}가 열리고, 두 손가락으로 확대·이동하며, 보기 막대의 {{ui:camera.touchRotate}}와 터치 핸들 버튼으로 실수 이동을 막을 수 있습니다. Apple Pencil이나 S Pen은 손가락보다 정밀하게 작동합니다. iPad나 iPhone에서는 공유 → “홈 화면에 추가”로 설치해야 Safari의 7일 데이터 삭제 규칙으로 디자인이 지워지지 않습니다.
@@ -410,7 +416,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 탭 구멍이 입력한 크기보다 작게 측정되는 이유는 무엇인가요?
 
-화면에서 탭 구멍에 표시되는 너비에는 입구의 모따기가 포함되며, 모따기는 나사산 자체보다 넓습니다. 그곳에 97.5mm를 입력하면 피치가 2mm인 나사산은 약 95.3mm가 되고 피치도 조금 바뀝니다. 대신 속성 패널의 {{ui:prop.diameter}} 항목에 크기를 입력하세요. 구멍과 여기에 맞는 볼트에 모두 입력하고 {{ui:prop.pitch}} 값도 똑같이 맞추세요. 그러면 {{ui:prop.clearance}} 값이 구멍에 더해져 구멍이 넓어지며, 좁아지는 일은 없습니다. 나사산 끝과 끝 사이를 재면 모든 탭 구멍은 지름보다 좁습니다. 구멍의 한쪽 끝이 다른 쪽보다 좁다면 나사산이 테이퍼형입니다. NPT 관 크기를 고른 뒤 치수를 바꾸면 이렇게 남는 경우가 많습니다. 구멍과 볼트 모두 속성에서 {{ui:inspector.threadMakeStraight}} 버튼을 클릭하세요. {{ui:prop.clearance}} 값은 {{ui:thread.bore}}에만 적용됩니다. 구멍으로 쓰는 {{ui:thread.rod}}에는 유격이 없습니다.
+화면에서 탭 구멍에 표시되는 너비에는 입구의 모따기가 포함되며, 모따기는 나사산 자체보다 넓습니다. 그곳에 97.5mm를 입력하면 피치가 2mm인 나사산은 약 95.3mm가 되고 피치도 조금 바뀝니다. 대신 속성 패널의 {{ui:prop.diameter}} 항목에 크기를 입력하세요. 구멍과 여기에 맞는 볼트에 모두 입력하고 {{ui:prop.pitch}} 값도 똑같이 맞추세요. 그러면 {{ui:prop.clearance}} 값이 구멍에 더해져 구멍이 넓어지며, 좁아지는 일은 없습니다. 나사산 끝과 끝 사이를 재면 모든 탭 구멍은 지름보다 좁습니다. 구멍의 한쪽 끝이 다른 쪽보다 좁다면 나사산이 테이퍼형입니다. NPT 관 크기를 고른 뒤 치수를 바꾸면 이렇게 남는 경우가 많습니다. 구멍과 볼트 모두 속성에서 {{ui:inspector.threadMakeStraight}} 버튼을 클릭하세요. {{ui:prop.clearance}} 값은 {{ui:thread.bore}}에만 적용됩니다. 구멍으로 쓰는 {{ui:thread.rod}}에는 유격이 없습니다. {{ui:prop.diameter}} 아래 줄에 두 너비가 모두 나오고, {{ui:thread.counterpart}}는 유격을 포함해 맞는 부품을 추가합니다.
 
 자세히 보기: [3D 프린팅용 나사산](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [면 밀어내기 및 파내기](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### 서랍에 넣을 칸막이 인서트는 어떻게 만드나요?
+
+서랍 안쪽보다 약간 작은 상자를 추가하고 {{ui:editor.tool.hollow}}를 클릭한 뒤 {{ui:shell.side.top}}만 열어 둡니다. {{ui:shell.extras}}를 펼치고 {{ui:shell.dividers}}를 켭니다. {{ui:shell.dividersGrid}}에서는 가로와 세로 개수를 정하고, {{ui:shell.dividersManual}}에서는 벽을 하나씩 직접 배치하므로 칸 크기를 다르게 할 수 있습니다. 그런 다음 {{ui:shell.apply}}를 클릭합니다. 나중에 칸막이를 바꾸려면 그 상자에서 {{ui:editor.tool.hollow}}를 다시 여세요.
+
+바깥 상자에서 시작한다면 {{ui:shell.insert}}를 선택하세요. 칸막이가 안에 들어가는 별도의 트레이가 됩니다. 한쪽이 열린 서랍에는 칸막이 없는 분리형 트레이만 만들 수 있으므로, 칸이 나뉜 서랍은 인서트를 별도의 부품으로 출력해 넣으세요.
+
+자세히 보기: [바디 속 비우기](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 원형 패턴의 사본이 왜 이렇게 멀리 떨어지나요?
 
 원형 패턴은 사본을 중심 둘레로 돌리며, 부품에서 그 중심까지의 거리가 반지름입니다. 회전 중심점을 설정하지 않으면 중심은 플레이트의 한가운데입니다. 그래서 한가운데에서 떨어진 부품은 큰 원이 됩니다. 작은 고리를 만들려면 패턴의 {{ui:array.centerX}}와 {{ui:array.centerY}}를 부품 옆의 한 점으로 맞추거나(그 점에서 부품까지의 거리가 고리의 반지름이 됩니다), 패턴을 열기 전에 {{ui:editor.tool.rotationPivot}} 도구로 그 점 가까이에 있는 면을 클릭하세요.
@@ -532,6 +546,8 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 집이 하나의 바디라면 먼저 지붕을 떼어 냅니다. {{ui:split.orientation}} 항목을 **Z**로 설정하고 평면을 지붕 바로 아래로 옮겨 분할하세요. 그런 다음 아래쪽 부분만 선택해 원하는 위치에서 분할하세요. 첫 번째 절단을 가로지르는 두 번째 절단을 하려면 양쪽 절반을 모두 선택하세요.
 
+피규어의 손가락처럼 한 곳만 자르려면 {{ui:shape.box}}을(를) 절단 도구로 사용합니다. 추가한 뒤 {{ui:inspector.hole}}(으)로 설정하고, 자를 위치 바깥쪽 전부만 덮도록 놓고 회전합니다. 그 면이 절단면이 됩니다. 모델과 {{ui:shape.box}}을(를) 선택하고 {{ui:editor.tool.group}}을(를) 클릭합니다. 잘라낸 조각을 별도 부품으로 남기려면 {{ui:shape.box}}을(를) {{ui:inspector.solid}}(으)로 둔 채 둘을 선택하고 {{ui:editor.tool.cutOut}}을(를) 클릭해 모델을 {{ui:cutOut.host}}(으)로 정한 다음 {{ui:cutOut.keepBoth}}을(를) 켜고 {{ui:cutOut.clearance}}을(를) 0으로 설정합니다.
+
 자세히 보기: [분할](chapter:solids-and-holes#splitting)
 
 ### 분할 시 어느 쪽 절반에 핀을 둘지 어떻게 선택하나요?
@@ -545,6 +561,14 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 셰이프 라이브러리({{ui:library.section.vessels}})에서 {{ui:shape.loft}}를 고르세요. 두 윤곽을 모두 {{ui:loft.round}}로 설정하고, 아래와 위에 각각 너비와 길이(두 지름)를 주고, 높이와 {{ui:prop.loftWall}}(예: 3 mm)를 설정하면 양 끝이 열린 관이 됩니다. {{ui:prop.loftTopWall}}은 위쪽에 따로 벽 두께를 주고, 위쪽의 이동과 기울기는 주둥이처럼 옆으로 기울이며, {{ui:prop.loftSegments}}는 얼마나 둥글게 만들지 정합니다.
 
 자세히 보기: [로프트](chapter:threads-and-mechanics#loft)
+
+### 아무 바디에나 보로노이 패턴을 넣으려면 어떻게 하나요?
+
+바디를 선택하고 {{ui:editor.tool.hollow}} 도구를 클릭한 다음 방향은 {{ui:shell.direction.inward}} 그대로 두고 {{ui:shell.openWall}} 옵션을 켜세요. 보로노이 셀이 벽을 완전히 뚫고 잘립니다. 패턴이 얼마나 촘촘한지는 {{ui:shell.openWallCell}} 및 {{ui:shell.openWallWeb}} 값으로 정합니다. 작거나 납작한 바디처럼 셀을 자를 수 없을 때는 셀을 더 작게 하세요. {{ui:shape.vase}} 도형과 열리는 {{ui:shape.egg}} 도형은 자체 설정에 같은 스위치가 있습니다.
+
+패턴이 표면에만 있어야 한다면 {{ui:inspector.surfaceTexture}} 도구에서 {{ui:surfaceTexture.cells}} 패턴을 사용하세요. 셀이 있는 평평한 판에는 {{ui:shape.patties}} 도형의 {{ui:patties.pattern.cells}} 패턴을 사용하세요. {{ui:prop.pattiesMode}} 설정을 {{ui:patties.mode.pieces}}, 도형을 {{ui:inspector.hole}} 상태로 바꾸고 다른 바디와 그룹으로 묶으면 그 바디에 셀이 잘립니다.
+
+자세히 보기: [바디 속 비우기](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 열리는 달걀에 보로노이 패턴을 넣으려면 어떻게 하나요?
 

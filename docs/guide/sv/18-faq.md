@@ -112,6 +112,12 @@ Det finns en snabbstart på en rad för Windows och Mac, en färdig Docker-avbil
 
 Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
+### Min egen kopia stannar med ”JavaScript heap out of memory”. Vad gör jag nu?
+
+Den lilla servern på din dator fick slut på minne medan den gjorde layerling klart. Det hände på datorer med ungefär 8 GB minne; nyare versioner behöver mycket mindre. Stäng fönstret ”layerling server” och starta layerling med genvägen ”Start layerling”: den hämtar uppdateringen först. Om du laddade ner layerling som en ZIP-fil, ladda ner den aktuella. Tills din kopia fungerar igen kan du använda layerling.com, som inte behöver någon server på din dator. Designerna från din egen kopia syns inte där, eftersom webbläsaren sparar dem separat för varje adress; de är inte förlorade.
+
+Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
+
 ### Vilka webbläsare och surfplattor fungerar?
 
 Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör. Brave kan också skriva i dina egna filer och säkerhetskopiemappen om du öppnar `brave://flags`, sätter **File System Access API** till Enabled och startar om Brave; där är det avstängt från början. På en surfplatta öppnar ett långt tryck högerklicksmenyn med {{ui:contextMenu.selectMultiple}}, två fingrar zoomar och panorerar, och {{ui:camera.touchRotate}} samt knappen för pekhandtag i vyfältet förhindrar oavsiktliga förflyttningar; en Apple Pencil eller S Pen är mer exakt än ett finger. På iPad eller iPhone bör du installera layerling via Dela → ”Lägg till på hemskärmen” så att Safaris sjudagarsregel inte raderar dina designer.
@@ -410,7 +416,7 @@ Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-
 
 ### Varför mäter mitt gängade hål mindre än måttet jag skrev in?
 
-Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter. Är hålet smalare i ena änden än i den andra är gängan konisk, ofta kvar från en NPT-rörstorlek vars mått ändrades senare. Klicka på {{ui:inspector.threadMakeStraight}} i egenskaperna, både för hålet och för bulten. {{ui:prop.clearance}} räknas bara för {{ui:thread.bore}}: en {{ui:thread.rod}} som används som hål har inget spelrum.
+Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter. Är hålet smalare i ena änden än i den andra är gängan konisk, ofta kvar från en NPT-rörstorlek vars mått ändrades senare. Klicka på {{ui:inspector.threadMakeStraight}} i egenskaperna, både för hålet och för bulten. {{ui:prop.clearance}} räknas bara för {{ui:thread.bore}}: en {{ui:thread.rod}} som används som hål har inget spelrum. Raden under {{ui:prop.diameter}} visar båda bredderna, och {{ui:thread.counterpart}} lägger till en del som passar, med spelet inräknat.
 
 Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
 
@@ -512,6 +518,14 @@ Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ 
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 
+### Hur gör jag en insats med fack till en låda?
+
+Lägg till en låda som är lite mindre än insidan av byrålådan, klicka på {{ui:editor.tool.hollow}} och låt bara {{ui:shell.side.top}} vara öppen. Fäll ut {{ui:shell.extras}} och slå på {{ui:shell.dividers}}: med {{ui:shell.dividersGrid}} anger du hur många som går på tvären och på längden, med {{ui:shell.dividersManual}} placerar du varje vägg själv, så att facken kan ha olika storlek. Klicka sedan på {{ui:shell.apply}}. Vill du ändra mellanväggarna senare öppnar du {{ui:editor.tool.hollow}} på den lådan igen.
+
+Börjar du i stället med ytterlådan kryssar du i {{ui:shell.insert}}: mellanväggarna blir en egen bricka som passar inuti. En byrålåda med en öppen sida får bara en lös bricka utan mellanväggar, så för en indelad byrålåda skriver du ut insatsen som en egen del och lägger den i.
+
+Mer: [Gröpa ur kroppar](chapter:edges-and-hollowing#groepa-ur-kroppar)
+
 ### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
 
 Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till en punkt bredvid delen, lika långt från den som ringens radie ska vara, eller klickar på en yta nära den punkten med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
@@ -532,6 +546,8 @@ Mer: [Dela](chapter:solids-and-holes#dela)
 
 Är huset en enda kropp tar du av taket först: sätt {{ui:split.orientation}} till **Z**, flytta planet till strax under taket och dela. Markera sedan bara den nedre delen och dela den där du vill. För ett andra snitt tvärs över det första markerar du båda halvorna.
 
+Ska du bara skära på ett ställe, till exempel ett finger av en figur, använder du {{ui:shape.box}} som skärverktyg. Lägg till den, sätt den till {{ui:inspector.hole}} och placera och vrid den så att den täcker allt bortom snittet och inget annat: dess yta är snittplanet. Markera modellen och {{ui:shape.box}} och klicka på {{ui:editor.tool.group}}. Vill du behålla den avskurna biten som en egen del, låt {{ui:shape.box}} vara {{ui:inspector.solid}}, markera båda, klicka på {{ui:editor.tool.cutOut}} med modellen som {{ui:cutOut.host}}, slå på {{ui:cutOut.keepBoth}} och sätt {{ui:cutOut.clearance}} till 0.
+
 Mer: [Dela](chapter:solids-and-holes#dela)
 
 ### Hur väljer jag vilken halva vid delning som får tapparna?
@@ -545,6 +561,14 @@ Mer: [Dela](chapter:solids-and-holes#dela)
 Ta {{ui:shape.loft}} från formbiblioteket (under {{ui:library.section.vessels}}). Ställ båda konturerna på {{ui:loft.round}}, ge botten och toppen var sin bredd och längd (dina två diametrar), ställ in höjden och en {{ui:prop.loftWall}}, till exempel 3 mm: kroppen blir ett rör som är öppet i båda ändar. {{ui:prop.loftTopWall}} ger toppen en egen vägg, förskjutningen och lutningen av toppen lutar den åt sidan, som för en hällpip, och {{ui:prop.loftSegments}} bestämmer hur rund den blir.
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hur får jag ett Voronoimönster på en valfri kropp?
+
+Markera kroppen, klicka på {{ui:editor.tool.hollow}}, låt riktningen stå på {{ui:shell.direction.inward}} och slå på {{ui:shell.openWall}}: Voronoiceller skärs rakt igenom väggen. {{ui:shell.openWallCell}} och {{ui:shell.openWallWeb}} avgör hur fint mönstret blir. Om cellerna inte går att skära, till exempel i en liten eller platt kropp, gör dem mindre. {{ui:shape.vase}} och ett {{ui:shape.egg}} som går att öppna har samma reglage i sina egna inställningar.
+
+Ska mönstret bara ligga på ytan använder du {{ui:inspector.surfaceTexture}} med mönstret {{ui:surfaceTexture.cells}}. För en platt platta med celler använder du {{ui:shape.patties}} med mönstret {{ui:patties.pattern.cells}}; med {{ui:prop.pattiesMode}} på {{ui:patties.mode.pieces}} och som {{ui:inspector.hole}} skär de cellerna i en annan kropp när båda grupperas.
+
+Mer: [Gröpa ur kroppar](chapter:edges-and-hollowing#groepa-ur-kroppar)
 
 ### Hur får jag ett Voronoimönster på ett ägg som går att öppna?
 

@@ -30,7 +30,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}} 是按实际尺寸制作的 NEMA 17 电机，可围绕它设计支架或外壳。{{ui:shape.linearRail}} 是按实际尺寸制作的 MGN9 或 MGN12 导轨，带有滑块。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收纳盒和底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一块按实际尺寸做的单板计算机，用来围绕它设计外壳）、{{ui:shape.fan}}（离心和轴流风扇，其螺丝孔和风口可以穿过墙壁）、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}，以及用来拼搭弹珠滑道的 {{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用于槽为 5 × 15 mm、间距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}} 和 {{ui:shape.skadisSnapPeg}}，还有适用于任何墙面的 {{ui:shape.frenchCleat}}和{{ui:shape.shelfConnector}}。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
-- **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圆弧或自绘曲线排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}} 和用来制作发光招牌零件的 {{ui:shape.lightLetters}}。更多见[文字](chapter:text)。
+- **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圆弧或自绘曲线排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}、{{ui:shape.tubeHolder}} 和用来制作发光招牌零件的 {{ui:shape.lightLetters}}。更多见[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、{{ui:shape.patties}}（一块用于镂空模板和印章的图案板），以及 {{ui:shape.pictureFrame}}。{{ui:shape.lithophane}} 在光线透过时显出照片，{{ui:shape.lithophaneStand}} 让它稳稳立住。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是测量工具，永远不会出现在导出文件中。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九种风格，用于窗户、门、屋顶和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
@@ -207,6 +207,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.iconTag}} | 利用你的SVG、PNG或JPG图标生成分色层可打印徽章或标牌，并可设置数量直接铺满一整盘打印板。 |
 | {{ui:shape.qrCode}} | 支持双色打印的立体QR码，可用于网页链接、Wi-Fi密码或名片信息。在{{ui:qrCode.style}}中选择纯码、凸起或凹刻样式。 |
 | {{ui:shape.lightLetters}} | 用文字、扁平实体或 SVG 制作的发光字零件：每个字一个外壳，里面留有放 LED 灯带的空间，外加一块透光盖板。在 {{ui:lightLetters.cover}} 中选择盖板盖在侧壁上还是嵌在里面；字与字可以用连接条或底板连在一起。 |
+| {{ui:shape.tubeHolder}} | 用来卡住可弯曲硅胶 LED 灯管（也叫霓虹软灯条）的开口槽：沿物体或 SVG 的轮廓、沿开放的线，或者穿过一个词的字母。你设定灯管的尺寸、露出多少以及能弯多急；窗口会告诉你要剪哪几段。 |
 
 **{{ui:library.section.decorative}}**
 
@@ -560,10 +561,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ![{{ui:paint.title}}](shot:tool-paint)
 
-- {{ui:paint.mode.fill}}：点击一下，把面一直填充到它的锐利边缘，就像画图软件里的油漆桶：长方体的顶面、圆柱的侧壁、凹槽的底面或孔的内壁，各点一下即可。{{ui:paint.angle}} 决定边缘要多锐利才会让填充停下；设为 90° 时会越过长方体的棱边。点击之前，会填充的区域会在指针下亮起；按住 [[Ctrl]] 滚动鼠标滚轮，可以边看边调大或调小角度。
+- {{ui:paint.mode.fill}}：点击一下，把面一直填充到它的锐利边缘，就像画图软件里的油漆桶：长方体的顶面、圆柱的侧壁、凹槽的底面或孔的内壁，各点一下即可。{{ui:paint.angle}} 决定边缘要多锐利才会让填充停下；设为 90° 时会越过长方体的棱边。点击之前，会填充的区域会在指针下亮起；按住 [[Ctrl]] 滚动鼠标滚轮，可以边看边调大或调小角度。按住按键拖动，会填充经过的每一个区域，也可以从一个选中的实体拖到另一个：先设好角度，再划过一整排面。松开之前这些区域一直亮着；它们合起来只算一步撤销，松开前按 [[Esc]] 则什么也不画。
 - {{ui:paint.mode.circle}}：点击一下，在表面上放一个设定 {{ui:paint.diameter}} 的圆斑，圆心就在点击处，曲面上也可以。它会在实体的锐利边缘停下，也不会透到壁的背面。
 - {{ui:paint.mode.brush}}：在实体上按住鼠标键或笔，画出一条宽 {{ui:paint.diameter}} 的线。线条沿表面越过曲面和边缘，绝不会透到墙的背面。使用笔或数位板时，{{ui:paint.pressure}} 让轻触画得更细，最细为直径的五分之一：适合画眼睛、牙齿和细线。按住 [[Ctrl]] 滚动鼠标滚轮，或按 [ 和 ] 键，可放大或缩小画笔和圆圈；实体上的半透明球体显示涂抹范围。开启 {{ui:paint.ball}} 后，圆形和画笔会像切片软件的球体一样，涂满球内的一切，也包括边缘周围和凹处。
-- {{ui:paint.mode.height}}：点击即在该高度绕整个实体画一条高 {{ui:paint.band}} 的水平带，像头带一样；半透明的环显示它经过的位置。
+- {{ui:paint.mode.height}}：点击即在该高度绕整个实体画一条高 {{ui:paint.band}} 的水平带，像头带一样；半透明的环显示它经过的位置。指针旁的数字显示它从哪里到哪里，从实体最低点算起。要精确定位，请在{{ui:paint.bandFrom}}中输入其下边缘的高度，然后点击{{ui:paint.bandPaint}}。
 - {{ui:paint.mode.lasso}}：按住鼠标键圈出一块区域。区域内看得见的部分会被上色，实体背后的背面不会。
 - {{ui:paint.mode.magnet}}：大致沿边缘点击，线会自动找到边缘：表面转折处、实体相对背后的轮廓，或已有颜色的边界。点击第一个点、双击或按 [[Enter]] 闭合；[[Backspace]] 撤回最后一个点，[[Esc]] 放弃这条线。内部可见的部分会被上色，与套索相同：要填满用画笔勾过边的眼睛，沿它的边缘点一圈即可。它也能感知雕刻表面的柔和起伏，例如眼窝的边缘。{{ui:paint.smooth}} 会在应用前把线条抹平，套索也一样；角保持不变。
 
@@ -597,7 +598,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 新花瓶是光滑的。{{ui:inspector.vasePattern}}卡片把每种图案显示为带图片的图块，图片按花瓶实际得到的样子计算。除了凹槽、条纹、Voronoi 缝和刻面，还有凸起的浮雕，例如{{ui:vase.effectPetals}}、{{ui:vase.effectTulipLeaves}}、{{ui:vase.effectScales}}或{{ui:vase.effectHexagons}}，由公式计算的图案，例如{{ui:vase.effectBricks}}、{{ui:vase.effectKnit}}或{{ui:vase.effectHammered}}，以及带有一排专属叶形的{{ui:vase.effectLeaves}}；选择{{ui:vase.leafOwn}}可以自己画半片叶子。{{ui:vase.effectPicture}}把你自己的图片或输入的{{ui:prop.vasePatternText}}作为浮雕放到花瓶上：亮处凸起，暗处更深，可以铺满、绕瓶一圈成带，或只放一次。浮雕贴合花瓶本身的造型，其间的底面下沉{{ui:prop.vaseReliefDepth}}，因此没有任何部分超出轮廓；{{ui:prop.vasePatternCount}}表示图案绕瓶几次，{{ui:prop.vaseZoneFrom}}和{{ui:prop.vaseZoneTo}}表示从哪里开始、到哪里结束。花瓶变窄的地方，图案随之变小；{{ui:prop.vaseLeafFixed}}让它保持同样大小，改为在瓶颈处少排几个。{{ui:inspector.more}}下有更细的设置和{{ui:prop.vasePrintFriendly}}，它一开始就是打开的：浮雕的每条下边缘最多以 45° 上升，花瓶无需支撑即可打印。如果图案伸到放盖子的瓶颈里，卡片会提议让瓶颈保持光滑。拖动滑块时，视图先粗略显示花瓶，松开后再完整生成。
 
-花瓶设置上方的 {{ui:inspector.vaseDraw}} 会在工作区上方打开一个独立的大窗口：在里面按真实毫米亲手绘制花瓶。拖动标题栏可移动窗口，拖动角可放大；视图中的花瓶会跟随每一次更改。{{ui:vaseDraw.tabProfile}} 从侧面显示花瓶：拖动各点，最上面的点决定高度，最宽的点决定直径；{{ui:vaseDraw.handle}} 给点一个角度，{{ui:vaseDraw.corner}} 让它成为折角。{{ui:vaseDraw.tabSection}} 从上方显示截面，{{ui:prop.vaseDrawSymmetry}} 会镜像或重复你画的内容。{{ui:vaseDraw.tabTwist}} 把旋转画成一条沿高度的曲线。绘图软件的 SVG 文件可以成为截面或瓶身形状，样品花瓶的网格（STL、3MF、OBJ）可以成为瓶身形状。可以把花瓶照片放在绘图后面描摹，或用 {{ui:vaseDraw.takeOutline}} 提取它的轮廓。{{ui:vaseDraw.trace}} 用设置做同样的事：{{ui:vaseDraw.traceThreshold}} 决定实体要多明显地与背景区分，{{ui:vaseDraw.tracePoints}}（3 到 40）和 {{ui:vaseDraw.traceCorners}}；新的瓶身形状先以红色显示在照片上，按 {{ui:vaseDraw.traceApply}} 后成为花瓶的形状。花瓶放在杂乱背景前（书架、房间）时，搜索找不到它；这时用 **{{ui:vaseDraw.traceLasso}}** 抓住它：围绕花瓶大致点击，两次点击之间线条会自动沿边缘走，点击第一个点、双击或按 [[Enter]] 闭合。瓶身形状随后来自套索；{{ui:vaseDraw.traceLassoOff}} 让搜索重新查找。鼠标拖动一次就是一步撤销；拖动时，视图会粗略显示花瓶。瓶身形状画在轴线左侧，与要旋转的草图一样；右侧是它的镜像。画完后，点击底部的**{{ui:inspector.vaseDrawDone}}**关闭窗口：画的内容已经在花瓶上了。
+花瓶设置上方的 {{ui:inspector.vaseDraw}} 会在工作区上方打开一个独立的大窗口：在里面按真实毫米亲手绘制花瓶。拖动标题栏可移动窗口，拖动角可放大；视图中的花瓶会跟随每一次更改。{{ui:vaseDraw.tabProfile}} 从侧面显示花瓶：拖动各点，最上面的点决定高度，最宽的点决定直径；{{ui:vaseDraw.handle}} 给点一个角度，{{ui:vaseDraw.corner}} 让它成为折角。{{ui:vaseDraw.tabSection}} 从上方显示截面，{{ui:prop.vaseDrawSymmetry}} 会镜像或重复你画的内容。设置中的圆形或多边形在这里直接带有可拖动的点，绘图旁边的 {{ui:vaseDraw.groupShapes}} 提供星形、齿轮、心形等作为起点，它们的点同样可以拖动。{{ui:vaseDraw.tabTwist}} 把旋转画成一条沿高度的曲线。绘图软件的 SVG 文件可以成为截面或瓶身形状，样品花瓶的网格（STL、3MF、OBJ）可以成为瓶身形状。可以把花瓶照片放在绘图后面描摹，或用 {{ui:vaseDraw.takeOutline}} 提取它的轮廓。{{ui:vaseDraw.trace}} 用设置做同样的事：{{ui:vaseDraw.traceThreshold}} 决定实体要多明显地与背景区分，{{ui:vaseDraw.tracePoints}}（3 到 40）和 {{ui:vaseDraw.traceCorners}}；新的瓶身形状先以红色显示在照片上，按 {{ui:vaseDraw.traceApply}} 后成为花瓶的形状。花瓶放在杂乱背景前（书架、房间）时，搜索找不到它；这时用 **{{ui:vaseDraw.traceLasso}}** 抓住它：围绕花瓶大致点击，两次点击之间线条会自动沿边缘走，点击第一个点、双击或按 [[Enter]] 闭合。瓶身形状随后来自套索；{{ui:vaseDraw.traceLassoOff}} 让搜索重新查找。鼠标拖动一次就是一步撤销；拖动时，视图会粗略显示花瓶。瓶身形状画在轴线左侧，与要旋转的草图一样；右侧是它的镜像。画完后，点击底部的**{{ui:inspector.vaseDrawDone}}**关闭窗口：画的内容已经在花瓶上了。
 
 ![绘制花瓶的窗口：毫米方格上带有点的轮廓，旁边是所选点的输入框。](shot:vase-drawing)
 
@@ -606,6 +607,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 {{ui:inspector.vaseForm}}卡片顶部的{{ui:vase.purpose}}说明这个形体的用途：{{ui:shape.vase}}或{{ui:vase.purposePot}}（形状库里也有花盆自己的图块）。花盆有自己的造型（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、真正的盆壁、排水孔和托盘，还有一张{{ui:vase.purposePot}}卡片，放着与它相关的一切。用{{ui:prop.vaseDrainHoles}}可以打开或关闭这些孔；它下面的各行设定孔的数量和宽度。{{ui:prop.vaseDrainCenter}}在中间开一个单独设定大小的孔；{{ui:prop.vaseDrainAround}}排在可调的{{ui:prop.vaseDrainRing}}上（为 0 时按底部大小选择），从{{ui:prop.vaseDrainStartAngle}}开始。放不下的孔会被省去，检查会说明原因。原因也会直接显示在孔的设置项下方。{{ui:prop.vaseSaucer}}提供花盆所站的托盘，可选{{ui:vase.saucerFormPlate}}或{{ui:vase.saucerFormHug}}，水平的，或带{{ui:prop.vaseSaucerRise}}，环抱半个花盆；{{ui:vase.saucerDocked}}是齐平装在花盆下方、向下延续其轮廓的碗，用销钉或磁铁固定。{{ui:prop.vaseInnerPot}}添加一个底部有孔、浇水时可取出的内盆；即使花盆有鳍片或拱形，它也与内壁保持距离。{{ui:prop.vaseWallMount}}给花盆一个带导轨的平背，并生成一个拧在墙上的支架；花盆从上方插入，挡住螺丝。{{ui:vase.partsAssemble}}把托盘、内盆、盖子或支架组装在花盆周围，查看是否合适，并互相检查：卡片会列出每一对相互穿插的零件，或显示{{ui:vase.assemblyFits}}{{ui:inspector.vasePartsMake}}会把它们重新摆开以便打印。
 
 {{ui:vase.purpose}}下的第三个选项是{{ui:prop.vaseLamp}}（形状库里也有它自己的图块）。它有无需支撑即可打印的灯罩造型（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、薄壁和灯座支架：设置{{ui:prop.vaseLampSpokes}}后，灯座周围的板变成由辐条撑起的圆环，让光线和热空气通过。{{ui:vase.lampOnBase}}把无底的灯罩放在一个单独的底座上，底座里装 LED 圆片或螺口灯座（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）；电线从底脚后面引出。{{ui:vase.lampWall}}做成壁灯：灯罩的前半部分带平背，另有一块带螺丝孔的背板作为单独零件。{{ui:prop.vaseLampBulb}}把常见灯泡（或你自己的尺寸）放进灯罩比对：打印检查会说明它能否放下以及离罩壁有多近。在切片软件的花瓶模式下，灯罩立在底座上或 LED 灯饼上方，打印时不带底层。
+
+{{ui:vase.profileShadeEnds}}让灯罩中间保持笔直，只收窄两端。{{ui:prop.vaseEndTop}}和{{ui:prop.vaseEndBottom}}设定离各端多远开始收窄，{{ui:prop.vaseEndTopWidth}}和{{ui:prop.vaseEndBottomWidth}}设定端部有多窄，{{ui:prop.vaseEndForm}}决定壁是向内弯曲还是倾斜。顶部和底部以灯罩在视图中的摆放为准。端部在很短的高度内收得越多，悬垂就越大；打印检查会提示何时需要支撑。
 
 {{ui:shade.card}} 卡片把照片做进灯罩的壁里：壁随照片变薄变厚，开灯后照片就会显现。圆锥、钟形、穹顶和鼓形的灯罩都可以，有棱角的灯罩也可以。只需点击 {{ui:shade.start}}。{{ui:shade.addPhoto}} 最多可放入八张不同的照片；{{ui:shade.count}} 多于照片时，照片会轮流出现。选择 {{ui:shade.layout.frames}} 时，图片大小相同，四周是平整的壁面，{{ui:shade.fit}} 会把图片放大到灯罩允许的最大尺寸。选择 {{ui:shade.layout.around}} 时，照片共同占满整个灯罩，彼此之间隔着平整的条带。图片沿壁面测量，所以无论灯罩多么倾斜，人脸都不会被压扁。浮雕在内侧，因此灯罩在开灯之前看起来是光滑的；在 {{ui:lithophane.relief}} 中可以把它改到外侧。灯罩的图案到照片处为止。悬挂式灯罩是倒过来打印的，所以照片在视图中是倒着的。带照片的灯罩不要用花瓶模式打印，因为它的壁并非处处一样厚。
 
@@ -784,6 +787,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 要在设计中把部件组合起来，请按中心对齐，再把每个部件抬高，直到它的底部立在下面塔腿的顶端。这时插销正好在孔里。
 
+要让塔架向上逐渐变窄，请在标准节或顶节中把 {{ui:latticeTower.faceTop}} 设得比 {{ui:latticeTower.face}} 小。上面的下一个部件再把这个值用作 {{ui:latticeTower.face}}。三条腿时，这些部件的中心并不上下对齐，所以请用 {{ui:mate.mode.point}} 把它们组合起来。
+
+{{ui:latticeTower.part}} 中的 {{ui:latticeTower.wallBracket}} 把塔架固定在墙上。两个圆环套住两条塔腿，两颗螺丝把板条固定在墙上。{{ui:latticeTower.reach}} 量到塔腿的中心。它平放打印。它装在两节标准节相接的地方：先从上方把圆环套到塔腿上，再装上下一节。两节的 {{ui:latticeTower.end}} 加起来必须大于 {{ui:latticeTower.bracketHeight}}。如果塔架向上变窄，请把支架的 {{ui:latticeTower.face}} 设为塔架在该连接处的值；如果圆环太紧，请增大 {{ui:latticeTower.play}}。
+
 ## 管夹
 
 {{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。
@@ -831,6 +838,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 缩小一半。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} 让配合适应你的打印机：先打印一块 2 × 2 的砖，在你已有的积木上试一试。太紧就增加 0.05，太松就减小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}数值在 {{ui:brick.playTubes}} / {{ui:brick.playPins}} 中设置。
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 数值为 0 时，标准尺寸下孔宽 4.8 mm；它不随 {{ui:brick.play}} 变化。打开 {{ui:brick.playUnderOwn}} 即可看到此项。
 - {{ui:brick.wall}}：{{ui:brick.wallHint}}标准尺寸下通常为 1.2 mm，从 1.5 mm 起壁面会接触到下方的凸点。先拿一块积木试试：壁越厚，积木越难拔开。{{ui:brick.playForAll}} 也会一并传递壁厚。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
@@ -940,6 +948,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ## 轮胎与轮圈
 
 {{ui:library.section.mechanics}} 中的 {{ui:shape.tyre}} 和 {{ui:shape.rim}} 是互相配套的两个形状，用于模型汽车、卡车和拖拉机，也可以用来做你自己的小轮子。两者都平放，车轴朝上，车轮的外侧在上面。
+
+![装入轮辋的轮胎，旁边是轮胎的设置。](shot:tyre-rim)
 
 - **从预设开始：** {{ui:wheel.preset}} 提供七种现成的车轮：{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}} 和 {{ui:wheel.preset.slick}}。预设会填好所有设置，同一预设的轮胎和轮圈互相匹配。
 - **按真实轮胎定尺寸：** 把真实轮胎上标的规格输入 {{ui:wheel.designation}}，例如 205/55 R16、31x10.5 R15、335/80 R20、7.50-16 或 1300x530-533，再选择模型的 {{ui:wheel.scale}}，从 1:5 到 1:160，也可以用自己的比例。毫米尺寸由这两项算出。你也可以把这一栏留空，自己输入 {{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}} 和 {{ui:wheel.flange}}。胎面花纹、轮毂和其他细节也会随尺寸放大或缩小。

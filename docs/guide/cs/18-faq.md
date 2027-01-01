@@ -112,6 +112,12 @@ K dispozici je jednořádkový rychlý start pro Windows a Mac, hotový Docker o
 
 Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
+### Moje vlastní kopie skončí s hlášením „JavaScript heap out of memory“. Co teď?
+
+Malému serveru na vašem počítači došla paměť, když připravoval layerling. Stávalo se to na počítačích s přibližně 8 GB paměti; novější verze jí potřebují mnohem méně. Zavřete okno „layerling server“ a spusťte layerling zástupcem „Start layerling“: nejdřív stáhne aktualizaci. Pokud jste si layerling stáhli jako soubor ZIP, stáhněte si aktuální. Než vaše kopie zase poběží, můžete používat layerling.com, které na vašem počítači žádný server nepotřebuje. Návrhy z vlastní kopie se tam neobjeví, protože je prohlížeč uchovává pro každou adresu zvlášť; ztracené nejsou.
+
+Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
+
 ### Které prohlížeče a tablety fungují?
 
 Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobrazení potřebuje WebGL. Několik věcí umějí jen Chrome a Edge: zapisovat do vašich souborů a složek, složku pro zálohy a otevírání souborů .lyl dvojklikem. Na tabletu dělá prst to, co levé tlačítko myši. Brave umí také zapisovat do vašich souborů a do složky záloh, když otevřete `brave://flags`, nastavíte **File System Access API** na Enabled a Brave restartujete; ve výchozím stavu je to tam vypnuté. Na tabletu otevře dlouhé podržení nabídku pravého tlačítka včetně {{ui:contextMenu.selectMultiple}}, dva prsty přibližují a posouvají pohled a {{ui:camera.touchRotate}} s tlačítkem dotykových úchytů v liště pohledu brání nechtěnému posunutí; Apple Pencil nebo S Pen pracují přesněji než prst. Na iPadu nebo iPhonu nainstalujte layerling přes Sdílet → „Přidat na plochu“, aby sedmidenní pravidlo Safari nesmazalo vaše návrhy.
@@ -410,7 +416,7 @@ Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:s
 
 ### Proč má můj závitový otvor menší rozměr, než jaký jsem zadal?
 
-Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr. Je-li otvor na jednom konci užší než na druhém, je závit kuželový, často ještě z velikosti trubky NPT, jejíž rozměry se později změnily. Klikněte ve vlastnostech na {{ui:inspector.threadMakeStraight}}, u otvoru i u šroubu. Hodnota {{ui:prop.clearance}} platí jen pro typ {{ui:thread.bore}}: {{ui:thread.rod}} použitá jako otvor nemá žádnou vůli.
+Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr. Je-li otvor na jednom konci užší než na druhém, je závit kuželový, často ještě z velikosti trubky NPT, jejíž rozměry se později změnily. Klikněte ve vlastnostech na {{ui:inspector.threadMakeStraight}}, u otvoru i u šroubu. Hodnota {{ui:prop.clearance}} platí jen pro typ {{ui:thread.bore}}: {{ui:thread.rod}} použitá jako otvor nemá žádnou vůli. Řádek pod polem {{ui:prop.diameter}} ukazuje obě šířky a {{ui:thread.counterpart}} přidá pasující díl i s vůlí.
 
 Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 
@@ -512,6 +518,14 @@ V okně {{ui:editor.tool.hollow}} zapněte {{ui:shell.floorOwn}} a nastavte {{ui
 
 Více: [Vysunutí plochy ven nebo dovnitř](chapter:select-and-arrange#vysunuti-plochy-ven-nebo-dovnitr)
 
+### Jak vyrobím vložku s přihrádkami do šuplíku?
+
+Přidejte kvádr o něco menší než vnitřek šuplíku, klikněte na {{ui:editor.tool.hollow}} a nechte otevřenou jen stranu {{ui:shell.side.top}}. Rozbalte {{ui:shell.extras}} a zapněte {{ui:shell.dividers}}: v režimu {{ui:shell.dividersGrid}} nastavíte, kolik jich jde napříč a podél, v režimu {{ui:shell.dividersManual}} umístíte každou stěnu sami, takže přihrádky mohou být různě velké. Pak klikněte na {{ui:shell.apply}}. Chcete-li přepážky později změnit, otevřete u toho kvádru znovu {{ui:editor.tool.hollow}}.
+
+Pokud místo toho začínáte od vnější krabice, zaškrtněte {{ui:shell.insert}}: z přepážek se stane samostatná miska, která se dovnitř vejde. Šuplík s otevřenou stranou dostane jen volnou misku bez přepážek, proto pro dělený šuplík vytiskněte vložku jako samostatný díl a vložte ji dovnitř.
+
+Více: [Vytváření dutin](chapter:edges-and-hollowing#vytvareni-dutin)
+
 ### Proč jsou kopie kruhového vzoru tak daleko od sebe?
 
 Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu je poloměr. Pokud nenastavíte střed otáčení, je střed uprostřed desky. Díl ležící stranou od středu proto dostane velký kruh. Pro těsný prstenec nastavte {{ui:array.centerX}} a {{ui:array.centerY}} ve vzoru na bod vedle dílu, vzdálený od něj tolik, kolik má být poloměr prstence, nebo před otevřením vzoru klikněte nástrojem {{ui:editor.tool.rotationPivot}} na plochu poblíž tohoto bodu.
@@ -532,6 +546,8 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
 Pokud je dům jediné těleso, nejdřív oddělte střechu: nastavte {{ui:split.orientation}} na **Z**, posuňte rovinu těsně pod střechu a rozdělte. Potom vyberte jen spodní část a rozdělte ji, kde chcete. Pro druhý řez napříč prvním vyberte obě poloviny.
 
+Chcete-li řezat jen na jednom místě, například uříznout figurce prst, použijte jako řezný nástroj tvar {{ui:shape.box}}. Vložte jej, nastavte na {{ui:inspector.hole}} a umístěte a otočte ho tak, aby zakrýval všechno za řezem a nic jiného: jeho stěna je rovina řezu. Vyberte model a {{ui:shape.box}} a klikněte na {{ui:editor.tool.group}}. Má-li uříznutý kus zůstat samostatným dílem, ponechte {{ui:shape.box}} jako {{ui:inspector.solid}}, vyberte oba, klikněte na {{ui:editor.tool.cutOut}} s modelem jako {{ui:cutOut.host}}, zapněte {{ui:cutOut.keepBoth}} a nastavte {{ui:cutOut.clearance}} na 0.
+
 Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
 ### Jak zvolím, která polovina po rozdělení dostane kolíky?
@@ -545,6 +561,14 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 Vezměte {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}). Nastavte oba obrysy na {{ui:loft.round}}, dejte spodku i horní straně vlastní šířku a délku (vaše dva průměry), nastavte výšku a {{ui:prop.loftWall}}, například 3 mm: těleso se stane trubicí otevřenou na obou koncích. {{ui:prop.loftTopWall}} dá horní straně vlastní stěnu, posun a náklon horní strany ji vychýlí na stranu, například pro nalévací hubici, a {{ui:prop.loftSegments}} určuje, jak kulatý tvar bude.
 
 Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
+
+### Jak dostanu Voronoi vzor na libovolné těleso?
+
+Vyberte těleso, klikněte na {{ui:editor.tool.hollow}}, ponechte směr {{ui:shell.direction.inward}} a zapněte {{ui:shell.openWall}}: Voronoi buňky se vyříznou skrz celou stěnu. {{ui:shell.openWallCell}} a {{ui:shell.openWallWeb}} určují, jak jemný vzor bude. Pokud buňky nejdou vyříznout, třeba u malého nebo plochého tělesa, zmenšete je. {{ui:shape.vase}} a otevírací {{ui:shape.egg}} mají stejný přepínač ve vlastním nastavení.
+
+Má-li vzor ležet jen na povrchu, použijte {{ui:inspector.surfaceTexture}} se vzorem {{ui:surfaceTexture.cells}}. Pro plochou desku s buňkami použijte {{ui:shape.patties}} se vzorem {{ui:patties.pattern.cells}}; když je {{ui:prop.pattiesMode}} nastaveno na {{ui:patties.mode.pieces}} a tvar na {{ui:inspector.hole}}, po seskupení vyříznou buňky do jiného tělesa.
+
+Více: [Vytváření dutin](chapter:edges-and-hollowing#vytvareni-dutin)
 
 ### Jak dostanu Voronoi vzor na otevírací vejce?
 

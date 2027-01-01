@@ -112,6 +112,12 @@ Il existe un démarrage rapide en une ligne pour Windows et Mac, une image Docke
 
 Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
 
+### Ma propre copie s'arrête avec « JavaScript heap out of memory ». Que faire ?
+
+Le petit serveur sur votre ordinateur a manqué de mémoire pendant qu'il préparait layerling. Cela arrivait sur des ordinateurs avec environ 8 GB de mémoire ; les versions récentes en demandent beaucoup moins. Fermez la fenêtre « layerling server » et lancez layerling avec le raccourci « Start layerling » : il récupère d'abord la mise à jour. Si vous avez téléchargé layerling en fichier ZIP, téléchargez la version actuelle. En attendant que votre copie fonctionne à nouveau, vous pouvez utiliser layerling.com, qui n'a pas besoin de serveur sur votre ordinateur. Les designs de votre propre copie n'y apparaissent pas, car le navigateur les garde séparément pour chaque adresse ; ils ne sont pas perdus.
+
+Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
+
 ### Quels navigateurs et quelles tablettes conviennent ?
 
 Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ. Sur tablette, un appui long ouvre le menu contextuel avec {{ui:contextMenu.selectMultiple}}, deux doigts zooment et déplacent la vue, et {{ui:camera.touchRotate}} ainsi que le bouton des poignées tactiles dans la barre de vue évitent les déplacements involontaires ; un Apple Pencil ou un S Pen est plus précis que le doigt. Sur iPad ou iPhone, installez layerling via Partager → « Sur l'écran d'accueil » afin que la règle des sept jours de Safari ne supprime pas vos projets.
@@ -410,7 +416,7 @@ Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièce
 
 ### Pourquoi mon trou taraudé mesure-t-il moins que la taille saisie ?
 
-La largeur affichée dans la vue sur un trou taraudé comprend le chanfrein de l'entrée, qui est plus large que le filetage lui-même. Si vous y saisissez 97,5 mm, un filetage au pas de 2 mm mesure environ 95,3 mm, et le pas change un peu lui aussi. Saisissez plutôt la taille dans {{ui:prop.diameter}}, dans le panneau des propriétés, pour le trou et pour la vis correspondante, et donnez aux deux la même valeur dans {{ui:prop.pitch}}. La valeur de {{ui:prop.clearance}} s'ajoute alors au trou et l'élargit, elle ne le rétrécit jamais. Mesuré entre les pointes du filetage, tout trou taraudé est plus étroit que son diamètre. Si le trou est plus étroit à un bout qu'à l'autre, le filetage est conique, souvent parce qu'il vient d'une taille de tube NPT dont les mesures ont été modifiées ensuite. Cliquez sur {{ui:inspector.threadMakeStraight}} dans les propriétés, pour le trou et pour la vis. La valeur de {{ui:prop.clearance}} ne compte que pour {{ui:thread.bore}} : une {{ui:thread.rod}} utilisée comme trou n'a aucun jeu.
+La largeur affichée dans la vue sur un trou taraudé comprend le chanfrein de l'entrée, qui est plus large que le filetage lui-même. Si vous y saisissez 97,5 mm, un filetage au pas de 2 mm mesure environ 95,3 mm, et le pas change un peu lui aussi. Saisissez plutôt la taille dans {{ui:prop.diameter}}, dans le panneau des propriétés, pour le trou et pour la vis correspondante, et donnez aux deux la même valeur dans {{ui:prop.pitch}}. La valeur de {{ui:prop.clearance}} s'ajoute alors au trou et l'élargit, elle ne le rétrécit jamais. Mesuré entre les pointes du filetage, tout trou taraudé est plus étroit que son diamètre. Si le trou est plus étroit à un bout qu'à l'autre, le filetage est conique, souvent parce qu'il vient d'une taille de tube NPT dont les mesures ont été modifiées ensuite. Cliquez sur {{ui:inspector.threadMakeStraight}} dans les propriétés, pour le trou et pour la vis. La valeur de {{ui:prop.clearance}} ne compte que pour {{ui:thread.bore}} : une {{ui:thread.rod}} utilisée comme trou n'a aucun jeu. La ligne sous {{ui:prop.diameter}} montre les deux largeurs, et {{ui:thread.counterpart}} ajoute une pièce qui va avec, jeu compris.
 
 Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
 
@@ -512,6 +518,14 @@ Dans la fenêtre {{ui:editor.tool.hollow}}, activez {{ui:shell.floorOwn}} et ré
 
 Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
 
+### Comment faire un insert à compartiments pour un tiroir ?
+
+Ajoutez une boîte un peu plus petite que l'intérieur du tiroir, cliquez sur {{ui:editor.tool.hollow}} et ne laissez ouverte que la face {{ui:shell.side.top}}. Dépliez {{ui:shell.extras}} et activez {{ui:shell.dividers}} : avec {{ui:shell.dividersGrid}}, vous réglez combien il y en a en largeur et en longueur ; avec {{ui:shell.dividersManual}}, vous placez chaque paroi vous-même, les compartiments peuvent donc différer en taille. Cliquez ensuite sur {{ui:shell.apply}}. Pour modifier les séparateurs plus tard, rouvrez {{ui:editor.tool.hollow}} sur cette boîte.
+
+Si vous partez plutôt de la boîte extérieure, cochez {{ui:shell.insert}} : les séparateurs deviennent un plateau séparé qui tient à l'intérieur. Un tiroir ouvert sur un côté n'accepte qu'un plateau amovible sans séparateurs ; pour un tiroir divisé, imprimez donc l'insert comme pièce à part et posez-le dedans.
+
+Pour en savoir plus : [Évider des corps](chapter:edges-and-hollowing#evider-des-corps)
+
 ### Pourquoi les copies d'un motif circulaire sont-elles si éloignées ?
 
 Un motif circulaire fait tourner les copies autour d'un centre, et la distance entre la pièce et ce centre est le rayon. Si vous ne définissez pas de pivot de rotation, le centre est le milieu du plateau. Une pièce éloignée du milieu obtient donc un grand cercle. Pour un anneau serré, mettez {{ui:array.centerX}} et {{ui:array.centerY}} du motif sur un point à côté de la pièce, à une distance d'elle égale au rayon voulu pour l'anneau, ou cliquez sur une face près de ce point avec {{ui:editor.tool.rotationPivot}} avant d'ouvrir le motif.
@@ -532,6 +546,8 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 Si la maison est un seul corps, séparez d'abord le toit : réglez {{ui:split.orientation}} sur **Z**, placez le plan juste sous le toit et divisez. Sélectionnez ensuite uniquement la partie inférieure et divisez-la où vous voulez. Pour une deuxième coupe qui croise la première, sélectionnez les deux moitiés.
 
+Pour ne couper qu’à un seul endroit, par exemple un doigt d’une figurine, utilisez la forme {{ui:shape.box}} comme outil de coupe. Ajoutez-la, réglez-la sur {{ui:inspector.hole}}, puis placez-la et tournez-la de sorte qu’elle couvre tout ce qui est au-delà de la coupe et rien d’autre : sa face est le plan de coupe. Sélectionnez le modèle et la forme {{ui:shape.box}}, puis cliquez sur {{ui:editor.tool.group}}. Pour garder le morceau coupé comme pièce à part, laissez la forme {{ui:shape.box}} sur {{ui:inspector.solid}}, sélectionnez les deux, cliquez sur {{ui:editor.tool.cutOut}} avec le modèle comme {{ui:cutOut.host}}, activez {{ui:cutOut.keepBoth}} et réglez {{ui:cutOut.clearance}} sur 0.
+
 Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 ### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?
@@ -545,6 +561,14 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.section.vessels}}). Réglez les deux contours sur {{ui:loft.round}}, donnez au bas et au haut leur propre largeur et longueur (vos deux diamètres), réglez la hauteur et une {{ui:prop.loftWall}}, 3 mm par exemple : le corps devient un tube ouvert aux deux bouts. {{ui:prop.loftTopWall}} donne au haut sa propre paroi, le décalage et l'inclinaison du haut le penchent de côté, comme pour un bec verseur, et {{ui:prop.loftSegments}} règle son arrondi.
 
 Pour en savoir plus : [Transition](chapter:threads-and-mechanics#transition)
+
+### Comment mettre un motif de Voronoï sur n'importe quel corps ?
+
+Sélectionnez le corps, cliquez sur {{ui:editor.tool.hollow}}, laissez la direction sur {{ui:shell.direction.inward}} et activez {{ui:shell.openWall}} : des cellules de Voronoï sont découpées à travers toute la paroi. {{ui:shell.openWallCell}} et {{ui:shell.openWallWeb}} règlent la finesse du motif. Si les cellules ne peuvent pas être découpées, par exemple sur un corps petit ou plat, réduisez leur taille. La forme {{ui:shape.vase}} et la forme {{ui:shape.egg}} qui s'ouvre ont la même option dans leurs propres réglages.
+
+Pour un motif seulement en surface, prenez {{ui:inspector.surfaceTexture}} avec le motif {{ui:surfaceTexture.cells}}. Pour une plaque plate à cellules, prenez {{ui:shape.patties}} avec le motif {{ui:patties.pattern.cells}} ; avec {{ui:prop.pattiesMode}} sur {{ui:patties.mode.pieces}} et transformées en {{ui:inspector.hole}}, elles découpent les cellules dans un autre corps une fois les deux groupés.
+
+Pour en savoir plus : [Évider des corps](chapter:edges-and-hollowing#evider-des-corps)
 
 ### Comment mettre un motif de Voronoï sur un œuf qui s'ouvre ?
 

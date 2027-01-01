@@ -1,27 +1,30 @@
 import { cadShapeFromPrisms } from "@/lib/editorSketchCad";
 import { groupedShape } from "@/lib/editorBooleans";
-import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
+import { meshAabb } from "@/lib/editorMeshCore";
+import { lightLettersPlanOffThread, lightStackOffThread } from "@/lib/geometryWorker";
 import { t } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { createLocalId } from "@/lib/localIds";
 import { currentLengthUnit, formatCurrentLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
-import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
-import { LIGHT_PART_NAMES, lightOutlineSize, MAX_LIGHT_OUTLINE_POINTS, normalizeLightLettersRecord, normalizeLightLettersSettings, normalizeLightOutline, type LightLettersRecord, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
+import { LIGHT_PART_NAMES, lightOutlineMeasure, lightOutlineSize, MAX_LIGHT_OUTLINE_POINTS, normalizeLightLettersRecord, normalizeLightLettersSettings, normalizeLightOutline, type LightLetterForm, type LightLettersRecord, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
 import { simplifiedLine } from "@/lib/lightLettersPath";
-import { insideRings, lightLettersPlan, MAX_LIGHT_LETTER_PIECES, ringArea, type LightLayer, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
+import { insideRings, MAX_LIGHT_LETTER_PIECES, ringArea, type LightLayer, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
+import { tippedRing } from "@/lib/lightLettersStack";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { cadSketchRegions, finelySampledPath } from "@/lib/sketchCadProfile";
+import { cadSketchRegions, finelySampledPath, orderedCadSketchPaths } from "@/lib/sketchCadProfile";
+import { solidSketchProfile } from "@/lib/sketchConstruction";
+import { sketchPoseOf, sketchToWorldMatrix } from "@/lib/sketchPlacement";
+import { sketchBodyStretch } from "@/lib/sketchResize";
 import type { SketchPrism } from "@/lib/sketchCadTypes";
-import { parseSvgForImport, svgProfilePaths } from "@/lib/svgImport";
+import { parseSvgForImport, svgProfilePaths, svgSketchPaths } from "@/lib/svgImport";
 import { MAX_SVG_SKETCH_SEGMENTS, sketchProfileFromSvg } from "@/lib/svgSketch";
 import { loadGlyphsForText, loadTextFonts } from "@/lib/textFonts";
 import { svgUnitInMm } from "@/lib/toolInsert";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
-import type { ManifoldToplevel } from "manifold-3d";
 
 /** A dark housing, whose sides let little light through, and a warm white cover. */
 export const LIGHT_HOUSING_COLOR = "#2f3640";
@@ -39,6 +42,11 @@ export async function loadLightLetterFonts(settings: Pick<LightLettersSettings, 
   await loadTextFonts();
   await loadGlyphsForText(settings.text, settings.font);
 }
+
+const copiedOutline = ({ rings, lines }: LightOutline): LightOutline => {
+  const copied = (all: LightRing[]) => all.map((ring) => ring.map(([x, z]): [number, number] => [x, z]));
+  return { rings: copied(rings), ...(lines ? { lines: copied(lines) } : {}) };
+};
 
 /** A closed line running round its area one way, or for a hole the other: areas over one another are then told from holes. */
 const turned = (ring: LightRing, hole: boolean): LightRing => (ringArea(ring) < 0 === hole ? ring : [...ring].reverse());
@@ -60,20 +68,72 @@ export function lightOutlineFromProfile(profile: SketchProfile): LightOutline | 
   return normalizeLightOutline({ rings });
 }
 
-/** The outline of an SVG drawing and how high it is as the file states its units, in mm; throws with a sentence when it has none. */
-export function lightOutlineFromSvg(source: string): { outline: LightOutline; height: number } {
+/** An outline with lines as they were drawn beside it, or such lines alone; `"large"` when there are more points than a sign keeps. */
+function withLines(outline: LightOutline | null, drawn: LightRing[]): LightOutline | "large" | null {
+  const size = Math.max(0, ...Object.values(lightOutlineSize({ rings: drawn })).filter(Number.isFinite));
+  const room = MAX_LIGHT_OUTLINE_POINTS - (outline?.rings.reduce((sum, ring) => sum + ring.length, 0) ?? 0);
+  let lines = drawn.map((line) => simplifiedLine(line, 2e-5 * size));
+  if (lines.reduce((sum, line) => sum + line.length, 0) > room) lines = drawn.map((line) => simplifiedLine(line, 2e-4 * size));
+  if (lines.reduce((sum, line) => sum + line.length, 0) > room) return "large";
+  return normalizeLightOutline({ rings: outline?.rings ?? [], lines });
+}
+
+/**
+ * The lines of a sketch built as a stroke, where they lie on the plate seen from above: what the sketch's author drew, not
+ * the two sides of the stroke. Null for any other body, and for one turned over, tipped or stretched since.
+ */
+export function lightLinesFromSketch(shape: WorkplaneShape): LightRing[] | null {
+  const posed = sketchPoseOf(shape);
+  if (!posed.sketchProfile?.stroke || (posed.sketchOperation ?? "extrude") !== "extrude" || posed.mirrorX || posed.mirrorY || posed.mirrorZ || sketchBodyStretch(posed)) return null;
+  const { elements } = sketchToWorldMatrix(posed);
+  // Its own up has to be up: the second column of the matrix.
+  if (elements[5] < 1 - 1e-6) return null;
+  const lines = orderedCadSketchPaths(solidSketchProfile(posed.sketchProfile)).flatMap((path): LightRing[] => {
+    const points = finelySampledPath(path);
+    const last = path.closed ? points[0] : path.steps[path.steps.length - 1]?.to;
+    if (!points.length || !last) return [];
+    return [[...points, last].map(({ x, z }): [number, number] => [elements[0] * x + elements[8] * z + elements[12], elements[2] * x + elements[10] * z + elements[14]])];
+  });
+  return lines.length ? lines : null;
+}
+
+/** The outline of a body with the lines its sketch was drawn with, where it has some; the outline as it is when they are too many. */
+export function lightOutlineWithSketch(outline: LightOutline | null, shape: WorkplaneShape): LightOutline | null {
+  const lines = lightLinesFromSketch(shape);
+  const both = lines ? withLines(outline, lines) : null;
+  return both && both !== "large" ? both : outline;
+}
+
+/** The lines of a drawing with at least one that is open: an outline is told by its own area, a line only by itself. */
+function openLinesFromSvg(source: string): LightRing[] | null {
+  const paths = svgSketchPaths(parseSvgForImport(source).paths, { closeFilled: true });
+  if (paths.every(({ closed }) => closed)) return null;
+  return paths.flatMap(({ subPath, closed }): LightRing[] => {
+    const points = subPath.getPoints(48).map(({ x, y }): [number, number] => [x, y]);
+    if (closed && points.length > 2 && Math.hypot(points[0][0] - points[points.length - 1][0], points[0][1] - points[points.length - 1][1]) > 0) points.push([...points[0]]);
+    return points.length > 1 ? [points] : [];
+  });
+}
+
+/**
+ * The outline of an SVG drawing and how high it is as the file states its units, in mm: for a channel (`form`) the longer
+ * side of its lines, when it has open ones. Throws with a sentence when it has neither outline nor line.
+ */
+export function lightOutlineFromSvg(source: string, form: LightLetterForm = "box"): { outline: LightOutline; height: number } {
   let outline: LightOutline | "large" | null = null;
   try {
     const profile = sketchProfileFromSvg(source, true);
     if (profile) outline = lightOutlineFromProfile(profile);
     // A drawing with more curves than a sketch takes is no drawing without an outline.
     else if (svgProfilePaths(parseSvgForImport(source).paths).reduce((sum, path) => sum + path.subPaths.reduce((all, { curves }) => all + curves.length, 0), 0) > MAX_SVG_SKETCH_SEGMENTS) outline = "large";
+    const lines = outline === "large" ? null : openLinesFromSvg(source);
+    if (lines && outline !== "large") outline = withLines(outline, lines) ?? outline;
   } catch {
     outline = null;
   }
   if (outline === "large") throw new Error(t("error.svgTooComplex"));
   if (!outline) throw new Error(t("lightLetters.outlineUnreadable"));
-  return { outline, height: lightOutlineSize(outline).height * svgUnitInMm(source) };
+  return { outline, height: lightOutlineMeasure(outline, form) * svgUnitInMm(source) };
 }
 
 /** The outlines of a body seen from above, lines and holes alike: round parts are found again as true arcs first. */
@@ -86,12 +146,45 @@ export function lightOutlineFromLoops(loops: ReadonlyArray<ReadonlyArray<readonl
   return normalizeLightOutline({ rings: rings.map((ring) => turned(ring, rings.filter((other) => other !== ring && insideRings([other], ring[0][0], ring[0][1])).length % 2 === 1)) });
 }
 
+/**
+ * Whether two outlines are the same but for where their points were set: a body read again elsewhere starts its rings at
+ * another point and differs by a rounding. Measured by size, rings, area, length of the line and the middle of the area,
+ * which tells a body turned half round or mirrored.
+ */
+export function sameLightOutline(a: LightOutline, b: LightOutline | null): boolean {
+  // The lines a sketch was drawn with, which a channel follows, have to be the same too.
+  if (!b || a.rings.length !== b.rings.length || a.lines?.length !== b.lines?.length) return false;
+  if (a.lines && b.lines && !sameLightOutline({ rings: a.lines }, { rings: b.lines })) return false;
+  if (!a.rings.length) return true;
+  const measured = (outline: LightOutline) => {
+    const { width, height } = lightOutlineSize(outline);
+    let area = 0, length = 0, x = 0, z = 0;
+    for (const ring of outline.rings) {
+      ring.forEach(([ax, az], at) => {
+        const [bx, bz] = ring[(at + 1) % ring.length];
+        const cross = (ax * bz - bx * az) / 2;
+        area += cross;
+        length += Math.hypot(bx - ax, bz - az);
+        x += (cross * (ax + bx)) / 3;
+        z += (cross * (az + bz)) / 3;
+      });
+    }
+    // A line that crosses itself can enclose as much one way round as the other: there is no middle to divide out then.
+    const whole = Math.abs(area) > length * length * 1e-9 ? area : 1;
+    return [width, height, Math.abs(area), length, x / whole, z / whole];
+  };
+  const other = measured(b);
+  return measured(a).every((value, at) => Math.abs(value - other[at]) <= 0.01 + Math.abs(value) * 1e-4);
+}
+
 /** The sentence for a sign that cannot be made as it is set, or null. */
 export function lightLettersProblemText(plan: LightLettersPlan, settings: LightLettersSettings) {
   if (plan.problem === "empty") return t(settings.source === "text" ? "lightLetters.problem.empty" : "lightLetters.problem.noOutline");
+  if (plan.problem === "lines") return t("lightLetters.problem.lines");
   if (plan.problem === "solid") return t("lightLetters.problem.solid");
   if (plan.problem === "shallow") return t("lightLetters.problem.shallow", { depth: formatCurrentLengthWithUnit(leastLengthShown(plan.leastDepth, currentLengthUnit())) });
   if (plan.problem === "large") return t("lightLetters.problem.large", { count: MAX_LIGHT_LETTER_PIECES });
+  if (plan.problem === "proud") return t("lightLetters.problem.proud", { most: formatCurrentLengthWithUnit(plan.leastDepth) });
   return null;
 }
 
@@ -116,49 +209,9 @@ function posedLayers(part: LightPart, pose: Pose): LightLayer[] {
   }));
 }
 
-/** An outline of x and level as it is pulled before it is tipped over the x axis. */
-const tippedRing = (ring: LightRing) => ring.map(([x, level]): [number, number] => [x, -level]).reverse();
-
-/** The layers as one closed mesh, and the volume it holds: what the exact body is measured against, and what stands in for it where the CAD kernel makes none. */
-function stackMesh(runtime: ManifoldToplevel, layers: readonly LightLayer[]): { volume: number; positions: Float32Array } | null {
-  const made: unknown[] = [];
-  const keep = <T,>(one: T): T => {
-    made.push(one);
-    return one;
-  };
-  try {
-    let body: InstanceType<ManifoldToplevel["Manifold"]> | null = null;
-    for (const layer of layers) {
-      const section = keep(new runtime.CrossSection(layer.turned ? layer.rings.map(tippedRing) : layer.rings, "EvenOdd"));
-      if (section.isEmpty()) continue;
-      const straight = keep(section.extrude(layer.to - layer.from));
-      const pulled = layer.turned ? keep(keep(straight.rotate([-90, 0, 0])).translate([0, layer.from, 0])) : keep(straight.translate([0, 0, layer.from]));
-      if (layer.op === "add") body = body ? keep(body.add(pulled)) : pulled;
-      else if (body) body = keep(body.subtract(pulled));
-    }
-    if (!body || body.isEmpty()) return null;
-    const mesh = body.getMesh();
-    const positions = new Float32Array(mesh.triVerts.length * 3);
-    // The outline lies in x and z and is pulled up along the kernel's z: up is y here, which turns the triangles over.
-    for (let corner = 0; corner < mesh.triVerts.length; corner += 1) {
-      const triangle = corner - (corner % 3);
-      const vertex = mesh.triVerts[triangle + [0, 2, 1][corner % 3]] * mesh.numProp;
-      positions[corner * 3] = mesh.vertProperties[vertex];
-      positions[corner * 3 + 1] = mesh.vertProperties[vertex + 2];
-      positions[corner * 3 + 2] = mesh.vertProperties[vertex + 1];
-    }
-    return { volume: body.volume(), positions };
-  } catch (error) {
-    if (noteManifoldFault(error)) throw error;
-    return null;
-  } finally {
-    new Set(made).forEach(freeManifold);
-  }
-}
-
 /** A part as a body where it lies: exact, its round walls true arcs, or its mesh where the CAD kernel cannot build it. */
-async function partShape(runtime: ManifoldToplevel, layers: LightLayer[], name: string, color: string): Promise<WorkplaneShape> {
-  const mesh = stackMesh(runtime, layers);
+async function partShape(layers: LightLayer[], name: string, color: string, signal?: AbortSignal): Promise<WorkplaneShape> {
+  const mesh = await raceAbort(lightStackOffThread(layers, signal), signal);
   if (!mesh) throw new Error(t("lightLetters.failed"));
   const prisms: SketchPrism[] = [];
   for (const layer of layers) {
@@ -205,7 +258,7 @@ type Item = { parts: LightPart[]; over: boolean; stood?: true; line: number };
 /** The bodies of a sign that lie on the plate as one piece each: a housing, a cover, or a front with its wall. */
 function printedItems(plan: LightLettersPlan): Item[] {
   const line = (part: LightPart) => (part.letter < 0 ? -1 : plan.letters[part.letter].line);
-  const lower = plan.parts.filter(({ role }) => role === "housing" || role === "back").map((part): Item => ({ parts: [part], over: false, line: line(part) }));
+  const lower = plan.parts.filter(({ role }) => role === "housing" || role === "channel" || role === "back").map((part): Item => ({ parts: [part], over: false, line: line(part) }));
   const stands = plan.parts.filter(({ role }) => role === "stand").map((part): Item => ({ parts: [part], over: false, stood: true, line: line(part) }));
   const covers = plan.parts.filter(({ role }) => role === "cover").map((part): Item => ({ parts: [part], over: true, line: line(part) }));
   // A front in one piece with its wall prints lying on its face, so the light colour is the first layers.
@@ -264,7 +317,28 @@ export type LightLettersOptions = {
   onProgress?: (done: number, total: number) => void;
   /** Given the plan the sign is built from: what the strip needs, and what found no room. */
   onPlan?: (plan: LightLettersPlan) => void;
+  /** A plan already worked out for these exact settings, outline and fonts, reused on OK instead of recomputing. */
+  plan?: LightLettersPlan | null;
 };
+
+function raceAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new DOMException("Aborted", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
+    );
+  });
+}
 
 /**
  * A glowing sign as a new shape standing on the middle of the plate: a housing and a cover for every letter, each a body
@@ -272,16 +346,21 @@ export type LightLettersOptions = {
  * two in their two colours, with the back as a body of its own. The bundle keeps the settings (`lightLetters`), so the
  * properties panel can open the window again and make the sign anew. Throws with a sentence when it cannot be made.
  */
-export async function lightLettersShape(input: LightLettersSettings, outline: LightOutline | null, { plateWidth, colors, signal, onProgress, onPlan }: LightLettersOptions = {}): Promise<WorkplaneShape> {
+export async function lightLettersShape(input: LightLettersSettings, outline: LightOutline | null, { plateWidth, colors, signal, onProgress, onPlan, plan: givenPlan }: LightLettersOptions = {}): Promise<WorkplaneShape> {
   const settings = normalizeLightLettersSettings(input);
   const stopped = () => {
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   };
-  await loadLightLetterFonts(settings);
-  stopped();
-  const runtime = await getManifoldRuntime();
-  stopped();
-  const plan = lightLettersPlan(runtime, settings, outline);
+  let plan: LightLettersPlan;
+  if (givenPlan) {
+    stopped();
+    plan = givenPlan;
+  } else {
+    await loadLightLetterFonts(settings);
+    stopped();
+    plan = await raceAbort(lightLettersPlanOffThread(settings, outline, signal), signal);
+    stopped();
+  }
   const problem = lightLettersProblemText(plan, settings);
   if (problem) throw new Error(problem);
   onPlan?.(plan);
@@ -291,7 +370,7 @@ export async function lightLettersShape(input: LightLettersSettings, outline: Li
   const bodies = new Map<LightPart, WorkplaneShape>();
   for (const part of plan.parts) {
     const light = part.role === "cover" || part.role === "face";
-    const body = await partShape(runtime, posedLayers(part, poses.get(part)!), lightPartName(part.role, part), light ? cover : housing);
+    const body = await partShape(posedLayers(part, poses.get(part)!), lightPartName(part.role, part), light ? cover : housing, signal);
     // Laid out to print a cover shows its lip and its ribs, which a light of its own would drown.
     bodies.set(part, light && settings.lit && settings.layout === "assembled" ? { ...body, finish: "glow" } : body);
     stopped();
@@ -308,10 +387,11 @@ export async function lightLettersShape(input: LightLettersSettings, outline: Li
   });
   // Housings and fronts first, covers and backs after them: colours changed by hand are read off in this order (lightLetterColors).
   const upper = (shape: WorkplaneShape) => plan.parts.some((part) => bodies.get(part) === shape && (part.role === "cover" || part.role === "back"));
-  const bundle = groupedShape([...members.filter((shape) => !upper(shape)), ...members.filter(upper)]);
+  // A sign of one part is a bundle of one all the same: its settings then never pass to what is cut or joined from its body.
+  const bundle = groupedShape([...members.filter((shape) => !upper(shape)), ...members.filter(upper)], 1);
   if (!bundle) throw new Error(t("lightLetters.failed"));
-  const kept: LightLettersRecord = { settings, ...(settings.source === "outline" && outline ? { outline: { rings: outline.rings.map((ring) => ring.map(([x, z]): [number, number] => [x, z])) } } : {}) };
-  const sign = canonicalizeShape({ ...bundle, id: createLocalId("light-letters"), name: "Light letters", groupOperation: "bundle", x: 0, z: 0, elevation: 0, lightLetters: kept });
+  const kept: LightLettersRecord = { settings, ...(settings.source === "outline" && outline ? { outline: copiedOutline(outline) } : {}) };
+  const sign = canonicalizeShape({ ...bundle, id: createLocalId("light-letters"), name: settings.form === "channel" ? "LED tube holder" : "Light letters", groupOperation: "bundle", x: 0, z: 0, elevation: 0, lightLetters: kept });
   if (settings.stand === "none" || settings.layout !== "assembled") return sign;
   // On its sockets the sign stands up.
   const upright = canonicalizeShape({ ...sign, rotationX: 90 });
@@ -333,6 +413,9 @@ export function lightLetterColors(shape: WorkplaneShape): { housing: string; cov
   const parts = shape.groupedShapes;
   if (!parts?.length) return undefined;
   const [first, last] = [parts[0], parts[parts.length - 1]];
+  const record = lightLettersOf(shape)?.settings;
+  // Without a cover there is no second colour to read: a sign that gets covers again starts with the usual one.
+  if (record && (record.form === "channel" || record.cover === "none")) return { housing: first.color, cover: LIGHT_COVER_COLOR };
   const front = first.groupedShapes;
   if (front?.length === 2) return { housing: front[0].color, cover: front[1].color };
   return { housing: first.color, cover: last.color };
@@ -351,7 +434,8 @@ export async function regeneratedLightLettersShape(old: WorkplaneShape, settings
   const base = {
     ...built,
     id: old.id,
-    name: old.name,
+    // Housings made channels are called what they are now, unless the sign has a name of its own.
+    name: old.name === "Light letters" || old.name === "LED tube holder" ? built.name : old.name,
     x: old.x,
     z: old.z,
     elevation: old.elevation ?? 0,

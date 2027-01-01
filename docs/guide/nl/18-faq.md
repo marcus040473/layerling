@@ -112,6 +112,12 @@ Er is een snelstart van één regel voor Windows en Mac, een kant-en-klaar Docke
 
 Meer: [Zelf draaien](chapter:offline-and-install#zelf-draaien)
 
+### Mijn eigen kopie stopt met "JavaScript heap out of memory". Wat nu?
+
+De kleine server op je computer had te weinig geheugen terwijl hij layerling klaarzette. Dat gebeurde op computers met ongeveer 8 GB geheugen; nieuwere versies hebben veel minder nodig. Sluit het venster "layerling server" en start layerling met de snelkoppeling "Start layerling": die haalt eerst de update op. Heb je layerling als ZIP-bestand gedownload, download dan het huidige. Tot je kopie weer werkt, kun je layerling.com gebruiken, dat heeft geen server op je computer nodig. De ontwerpen uit je eigen kopie verschijnen daar niet, omdat de browser ze per adres apart bewaart; ze zijn niet verloren.
+
+Meer: [Zelf draaien](chapter:offline-and-install#zelf-draaien)
+
 ### Welke browsers en tablets werken?
 
 Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weergave heeft WebGL nodig. Een paar dingen kunnen alleen Chrome en Edge: in je eigen bestanden en mappen schrijven, de back-upmap en .lyl-bestanden openen met een dubbelklik. Op een tablet doet een vinger wat de linkermuisknop doet. Brave kan ook in je eigen bestanden en de back-upmap schrijven als je `brave://flags` opent, **File System Access API** op Enabled zet en Brave opnieuw start; daar staat het in het begin uit. Op een tablet opent lang indrukken het rechtermuisknopmenu met {{ui:contextMenu.selectMultiple}}, zoomen en verschuiven twee vingers het beeld, en voorkomen {{ui:camera.touchRotate}} en de knop voor aanraakhandgrepen in de weergavebalk onbedoeld verplaatsen; een Apple Pencil of S Pen werkt nauwkeuriger dan een vinger. Installeer layerling op een iPad of iPhone via Delen → ‘Zet op beginscherm’, zodat Safari’s zevendagenregel je ontwerpen niet wist.
@@ -410,7 +416,7 @@ Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](ch
 
 ### Waarom is mijn getapte gat kleiner dan de maat die ik heb ingetypt?
 
-De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter. Is het gat aan het ene uiteinde nauwer dan aan het andere, dan is de schroefdraad conisch, vaak nog van een NPT-buismaat waarvan de maten later zijn veranderd. Klik in de eigenschappen op {{ui:inspector.threadMakeStraight}}, bij het gat en bij de bout. {{ui:prop.clearance}} telt alleen voor een {{ui:thread.bore}}: een {{ui:thread.rod}} als gat heeft geen speling.
+De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter. Is het gat aan het ene uiteinde nauwer dan aan het andere, dan is de schroefdraad conisch, vaak nog van een NPT-buismaat waarvan de maten later zijn veranderd. Klik in de eigenschappen op {{ui:inspector.threadMakeStraight}}, bij het gat en bij de bout. {{ui:prop.clearance}} telt alleen voor een {{ui:thread.bore}}: een {{ui:thread.rod}} als gat heeft geen speling. De regel onder {{ui:prop.diameter}} toont beide breedtes, en {{ui:thread.counterpart}} voegt een passend deel toe, speling inbegrepen.
 
 Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
 
@@ -512,6 +518,14 @@ Zet in het venster {{ui:editor.tool.hollow}} de optie {{ui:shell.floorOwn}} aan 
 
 Meer: [Een vlak naar buiten of naar binnen trekken](chapter:select-and-arrange#een-vlak-naar-buiten-of-naar-binnen-trekken)
 
+### Hoe maak ik een inzet met vakjes voor een lade?
+
+Voeg een doos toe die iets kleiner is dan de binnenkant van de lade, klik op {{ui:editor.tool.hollow}} en laat alleen {{ui:shell.side.top}} open. Klap {{ui:shell.extras}} uit en zet {{ui:shell.dividers}} aan: met {{ui:shell.dividersGrid}} stel je in hoeveel er dwars en in de lengte komen, met {{ui:shell.dividersManual}} zet je elke wand zelf, zodat de vakken verschillend groot kunnen zijn. Klik daarna op {{ui:shell.apply}}. Wil je de tussenschotten later aanpassen, open dan {{ui:editor.tool.hollow}} opnieuw bij die doos.
+
+Begin je in plaats daarvan met de buitenste doos, vink dan {{ui:shell.insert}} aan: de tussenschotten worden een losse bak die erin past. Een lade met een open zijde krijgt alleen een losse bak zonder tussenschotten, dus print voor een ingedeelde lade de inzet als apart onderdeel en leg die erin.
+
+Meer: [Lichamen uithollen](chapter:edges-and-hollowing#lichamen-uithollen)
+
 ### Waarom liggen de kopieën van een cirkelpatroon zo ver uit elkaar?
 
 Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op een punt naast het onderdeel, zo ver ervandaan als de straal van de ring moet zijn, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak dicht bij dat punt.
@@ -532,6 +546,8 @@ Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 
 Is het huis één lichaam, haal dan eerst het dak eraf: zet {{ui:split.orientation}} op **Z**, schuif het vlak tot net onder het dak en splits. Selecteer daarna alleen het onderste deel en splits dat waar je wilt. Voor een tweede snede dwars op de eerste selecteer je beide helften.
 
+Moet er maar op één plek gesneden worden, bijvoorbeeld een vinger van een figuur, gebruik dan {{ui:shape.box}} als snijgereedschap. Voeg hem toe, zet hem op {{ui:inspector.hole}} en plaats en draai hem zo dat hij alles voorbij de snede bedekt en verder niets: zijn vlak is het snijvlak. Selecteer het model en {{ui:shape.box}} en klik op {{ui:editor.tool.group}}. Wil je het afgesneden stuk als apart onderdeel houden, laat {{ui:shape.box}} dan op {{ui:inspector.solid}}, selecteer beide, klik op {{ui:editor.tool.cutOut}} met het model als {{ui:cutOut.host}}, zet {{ui:cutOut.keepBoth}} aan en stel {{ui:cutOut.clearance}} in op 0.
+
 Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 
 ### Hoe kies ik welke helft bij het splitsen de pennen krijgt?
@@ -545,6 +561,14 @@ Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 Neem de {{ui:shape.loft}} uit de vormenbibliotheek (onder {{ui:library.section.vessels}}). Zet beide contouren op {{ui:loft.round}}, geef de onderkant en de bovenkant een eigen breedte en lengte (je twee diameters), stel de hoogte en een {{ui:prop.loftWall}} in, bijvoorbeeld 3 mm: het lichaam wordt een buis die aan beide kanten open is. {{ui:prop.loftTopWall}} geeft de bovenkant een eigen wand, de verschuiving en de kanteling van de bovenkant laten hem opzij hellen, zoals bij een schenktuit, en {{ui:prop.loftSegments}} bepaalt hoe rond hij wordt.
 
 Meer: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hoe krijg ik een Voronoi-patroon op een willekeurig lichaam?
+
+Selecteer het lichaam, klik op {{ui:editor.tool.hollow}}, laat de richting op {{ui:shell.direction.inward}} staan en zet {{ui:shell.openWall}} aan: Voronoi-cellen worden dwars door de wand gesneden. {{ui:shell.openWallCell}} en {{ui:shell.openWallWeb}} bepalen hoe fijn het patroon is. Lukt het snijden niet, bijvoorbeeld bij een klein of plat lichaam, maak de cellen dan kleiner. {{ui:shape.vase}} en een {{ui:shape.egg}} dat open kan hebben dezelfde schakelaar in hun eigen instellingen.
+
+Moet het patroon alleen op het oppervlak liggen, neem dan {{ui:inspector.surfaceTexture}} met het patroon {{ui:surfaceTexture.cells}}. Voor een vlakke plaat met cellen neem je {{ui:shape.patties}} met het patroon {{ui:patties.pattern.cells}}; met {{ui:prop.pattiesMode}} op {{ui:patties.mode.pieces}} en als {{ui:inspector.hole}} snijden ze de cellen in een ander lichaam zodra je beide groepeert.
+
+Meer: [Lichamen uithollen](chapter:edges-and-hollowing#lichamen-uithollen)
 
 ### Hoe krijg ik een Voronoi-patroon op een ei dat open kan?
 

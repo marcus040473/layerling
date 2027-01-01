@@ -30,7 +30,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}}は、マウントやケースをまわりに作るための実寸のNEMA 17モーターです。{{ui:shape.linearRail}}は、キャリッジ付きの実寸のMGN9またはMGN12レールです。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}、そしてどんな壁にも使える{{ui:shape.frenchCleat}}と{{ui:shape.shelfConnector}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
-- **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}、そして光る看板のパーツを作る{{ui:shape.lightLetters}}。くわしくは[テキスト](chapter:text)を見てください。
+- **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}、{{ui:shape.tubeHolder}}、そして光る看板のパーツを作る{{ui:shape.lightLetters}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。{{ui:shape.lithophane}}は光を透かすと写真が浮かび上がる板で、{{ui:shape.lithophaneStand}}はそれを立てておく台です。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
@@ -207,6 +207,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.iconTag}} | 手持ちのSVG、PNG、JPGアイコンを色分けレイヤーにして作る印刷可能なバッジやタグです。印刷プレートを埋める枚数の指定もできます。 |
 | {{ui:shape.qrCode}} | URL、Wi-Fi接続、連絡先カード用の2色印刷に対応した立体QRコードです。{{ui:qrCode.style}}でコード単体、浮き彫り、彫り込みから選べます。 |
 | {{ui:shape.lightLetters}} | テキスト、平らなボディ、SVG から作る、光る看板のパーツです。1 文字ごとに、LED テープが入るケースと、光を通すカバーができます。カバーを壁の上にのせるか中にはめるかは{{ui:lightLetters.cover}}で選び、文字はバーや板でつなげます。 |
+| {{ui:shape.tubeHolder}} | 曲がるシリコン製のLEDチューブ（ネオンフレックス）をはめる、前が開いた溝です。立体やSVGの輪郭、開いた線、単語の文字に沿って作れます。チューブの大きさ、はみ出す長さ、どこまで曲がるかを決めると、切る長さをウィンドウが教えてくれます。 |
 
 **{{ui:library.section.decorative}}**
 
@@ -560,10 +561,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ![{{ui:paint.title}}](shot:tool-paint)
 
-- {{ui:paint.mode.fill}}：お絵かきソフトのバケツツールのように、1 クリックでくっきりした角まで面全体をぬります。直方体の上面、円柱の側面、くぼみの底、穴の内側などをワンクリックでぬれます。{{ui:paint.angle}}は、どれくらい急な角でぬりつぶしを止めるかを決めます。90° にすると直方体の角をこえて広がります。クリックする前に、ぬられる範囲がポインターの下で光ります。見ながら [[Ctrl]] とマウスホイールで角度を大きくしたり小さくしたりできます。
+- {{ui:paint.mode.fill}}：お絵かきソフトのバケツツールのように、1 クリックでくっきりした角まで面全体をぬります。直方体の上面、円柱の側面、くぼみの底、穴の内側などをワンクリックでぬれます。{{ui:paint.angle}}は、どれくらい急な角でぬりつぶしを止めるかを決めます。90° にすると直方体の角をこえて広がります。クリックする前に、ぬられる範囲がポインターの下で光ります。見ながら [[Ctrl]] とマウスホイールで角度を大きくしたり小さくしたりできます。ボタンを押したままドラッグすると、通った範囲をすべてぬります。選んだボディから別の選んだボディへ移ってもかまいません。先に角度を決めてから、並んだ面の上をなぞります。範囲はボタンを離すまで光ったままで、まとめて 1 回の「元に戻す」で戻ります。離す前に [[Esc]] を押すと、何もぬりません。
 - {{ui:paint.mode.circle}}：クリックした場所を中心に、決めた{{ui:paint.diameter}}の丸い色を表面につけます（曲がった面でも使えます）。ボディのくっきりした角で止まり、壁の裏側までぬけてしまうことはありません。
 - {{ui:paint.mode.brush}}：ボディの上でマウスボタンやペンを押したまま動かして、{{ui:paint.diameter}}の幅の線をぬります。曲面や角に沿って表面をなぞり、壁の裏側まで突きぬけることはありません。ペンやペンタブレットを使うときは、{{ui:paint.pressure}}をオンにすると軽くふれたときに直径の 5 分の 1 まで細くぬれるので、目や歯や細い線に向いています。[[Ctrl]] とマウスホイール、または [ と ] のキーでブラシや円の大きさを変えられ、ボディの上のすけたボールでぬれる範囲がわかります。{{ui:paint.ball}}をオンにすると、スライサーの球モードと同じように、円やブラシで角の裏側やくぼみの中も含めてボールの中にあるすべてに色をぬれます。
-- {{ui:paint.mode.height}}：クリックすると、その高さでボディのぐるり 1 周に、ハチマキのように{{ui:paint.band}}の高さの水平な帯をぬります。すけたリングでぬられる場所がわかります。
+- {{ui:paint.mode.height}}：クリックすると、その高さでボディのぐるり 1 周に、ハチマキのように{{ui:paint.band}}の高さの水平な帯をぬります。すけたリングでぬられる場所がわかります。ポインターの横の数字は、ボディの一番低い点から数えて、帯がどこからどこまでかを示します。正確に置くには、{{ui:paint.bandFrom}}に帯の下端の高さを入力し、{{ui:paint.bandPaint}}をクリックします。
 - {{ui:paint.mode.lasso}}：マウスのボタンを押したまま範囲をぐるっと囲みます。囲った中で見えている部分だけがぬられ、その裏側はぬられません。
 - {{ui:paint.mode.magnet}}：角や境目に沿ってだいたいクリックしていくと、面が曲がるところ、後ろの景色との輪郭、すでにぬってある色の境目を線が自動で見つけます。最初の点をクリックするか、ダブルクリックするか、[[Enter]] を押すと輪が閉じます。[[Backspace]] で最後の点を 1 つもどし、[[Esc]] で線を消します。なげなわと同じく、囲んだ中で見えている部分がぬられます。ブラシでふちどった目の中をぬりつぶしたいときは、ふちに沿って一周クリックするだけです。目のくぼみのふちのように、形作られた表面のゆるやかな曲がりも感じ取ります。{{ui:paint.smooth}}をオンにすると、線を引く前にがたつきをならします（なげなわでも使え、角はそのまま残ります）。
 
@@ -597,7 +598,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 出したばかりの花びんは無地です。{{ui:inspector.vasePattern}}カードにはすべての模様が実際の花びんの見た目に近い絵つきのタイルで並んでいます。みぞ、しま模様、ボロノイの目地、カット面のほかに、{{ui:vase.effectPetals}}、{{ui:vase.effectTulipLeaves}}、{{ui:vase.effectScales}}、{{ui:vase.effectHexagons}}のような立体的なうきぼり模様や、計算で作られる{{ui:vase.effectBricks}}・{{ui:vase.effectKnit}}・{{ui:vase.effectHammered}}、いろいろな葉の形を選べる{{ui:vase.effectLeaves}}（{{ui:vase.leafOwn}}で葉っぱの半分を自分で描くこともできます）があります。{{ui:vase.effectPicture}}では、自分の画像や入力した{{ui:prop.vasePatternText}}をうきぼりとして花びんに入れられます（明るいところが出て暗いところがへこみ、全体・ぐるっと一本の帯・1 回だけのどれかにできます）。うきぼりは花びんのもとの形にのり、あいだの地が{{ui:prop.vaseReliefDepth}}だけへこむので、もとの輪郭からはみ出しません。{{ui:prop.vasePatternCount}}で 1 周に何回くり返すかを決め、{{ui:prop.vaseZoneFrom}}と{{ui:prop.vaseZoneTo}}でどこからどこまで模様を入れるかを決めます。花びんが細くなる場所では模様もいっしょに小さくなりますが、{{ui:prop.vaseLeafFixed}}をオンにすると大きさを同じに保ったまま首のまわりの数だけをへらします。{{ui:inspector.more}}の中には細かい設定と最初からオンの{{ui:prop.vasePrintFriendly}}があり、うきぼりの下のふちをどれも 45° 以下の傾きにしてサポートなしで印刷できるようにします。ふたをはめる首のところまで模様がかかるときは、首の部分をなめらかに残すボタンが出ます。スライダーをドラッグしているあいだは画面にざっくりした形で表示され、離すと細かい形が作られます。
 
-花びんの設定の上のほうにある{{ui:inspector.vaseDraw}}を押すと、作業エリアの上に専用の大きなウィンドウが開き、本当のミリメートルで自分で花びんを描けます。タイトルバーで動かし、角を引っ張って大きくでき、変更するたびに画面の花びんもすぐ変わります。{{ui:vaseDraw.tabProfile}}は横から見た形です。点をドラッグすると、いちばん上の点が高さ、いちばん広い点が直径になり、{{ui:vaseDraw.handle}}で点に傾きを、{{ui:vaseDraw.corner}}で折れ角を付けられます。{{ui:vaseDraw.tabSection}}は上から見た断面で、{{ui:prop.vaseDrawSymmetry}}を使うと描いた線を左右対称にしたりくり返したりできます。{{ui:vaseDraw.tabTwist}}では高さに沿ったねじれを曲線で描けます。お絵かきソフトで作った SVG ファイルは断面や全体の形にでき、見本になる花びんのメッシュ（STL・3MF・OBJ）は全体の形として読みこめます。花びんの写真を後ろに置いてなぞることもでき、{{ui:vaseDraw.takeOutline}}で輪郭を取り出せます。{{ui:vaseDraw.trace}}でも同じように設定しながら取り出せます。背景とのくっきり具合を決める{{ui:vaseDraw.traceThreshold}}、{{ui:vaseDraw.tracePoints}}（3〜40）、{{ui:vaseDraw.traceCorners}}があり、まず写真の上に赤い線で新しい形が表示され、{{ui:vaseDraw.traceApply}}を押すと花びんに反映されます。棚や部屋など背景がごちゃごちゃしていて自動で見つからないときは、**{{ui:vaseDraw.traceLasso}}**でつかまえられます。花びんのまわりに沿ってだいたいクリックしていくと、点と点のあいだの線が自動でふちをたどり、最初の点をクリックするかダブルクリック、または [[Enter]] で閉じます。するとそのなげなわから形が作られます（{{ui:vaseDraw.traceLassoOff}}でもういちど自動検索にもどせます）。マウスを 1 回ドラッグするごとに「元に戻す」の 1 回分になり、ドラッグしているあいだは画面にざっくりした形で表示されます。本体の形は、回転させるスケッチと同じように軸の左側に描きます。右側はその鏡像です。描き終えたら、下の**{{ui:inspector.vaseDrawDone}}**でウィンドウを閉じます。描いた内容はすでに花びんに反映されています。
+花びんの設定の上のほうにある{{ui:inspector.vaseDraw}}を押すと、作業エリアの上に専用の大きなウィンドウが開き、本当のミリメートルで自分で花びんを描けます。タイトルバーで動かし、角を引っ張って大きくでき、変更するたびに画面の花びんもすぐ変わります。{{ui:vaseDraw.tabProfile}}は横から見た形です。点をドラッグすると、いちばん上の点が高さ、いちばん広い点が直径になり、{{ui:vaseDraw.handle}}で点に傾きを、{{ui:vaseDraw.corner}}で折れ角を付けられます。{{ui:vaseDraw.tabSection}}は上から見た断面で、{{ui:prop.vaseDrawSymmetry}}を使うと描いた線を左右対称にしたりくり返したりできます。設定の円や多角形には、ドラッグできる点が最初から付いています。図の横の「{{ui:vaseDraw.groupShapes}}」では、星、歯車、ハートなどを出発点に選べ、その点もドラッグできます。{{ui:vaseDraw.tabTwist}}では高さに沿ったねじれを曲線で描けます。お絵かきソフトで作った SVG ファイルは断面や全体の形にでき、見本になる花びんのメッシュ（STL・3MF・OBJ）は全体の形として読みこめます。花びんの写真を後ろに置いてなぞることもでき、{{ui:vaseDraw.takeOutline}}で輪郭を取り出せます。{{ui:vaseDraw.trace}}でも同じように設定しながら取り出せます。背景とのくっきり具合を決める{{ui:vaseDraw.traceThreshold}}、{{ui:vaseDraw.tracePoints}}（3〜40）、{{ui:vaseDraw.traceCorners}}があり、まず写真の上に赤い線で新しい形が表示され、{{ui:vaseDraw.traceApply}}を押すと花びんに反映されます。棚や部屋など背景がごちゃごちゃしていて自動で見つからないときは、**{{ui:vaseDraw.traceLasso}}**でつかまえられます。花びんのまわりに沿ってだいたいクリックしていくと、点と点のあいだの線が自動でふちをたどり、最初の点をクリックするかダブルクリック、または [[Enter]] で閉じます。するとそのなげなわから形が作られます（{{ui:vaseDraw.traceLassoOff}}でもういちど自動検索にもどせます）。マウスを 1 回ドラッグするごとに「元に戻す」の 1 回分になり、ドラッグしているあいだは画面にざっくりした形で表示されます。本体の形は、回転させるスケッチと同じように軸の左側に描きます。右側はその鏡像です。描き終えたら、下の**{{ui:inspector.vaseDrawDone}}**でウィンドウを閉じます。描いた内容はすでに花びんに反映されています。
 
 ![花びんを描くウィンドウ。方眼の上に点のある輪郭、その横に選んだ点の入力欄があります。](shot:vase-drawing)
 
@@ -606,6 +607,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 {{ui:inspector.vaseForm}}カードのいちばん上にある{{ui:vase.purpose}}で、このボディを{{ui:shape.vase}}にするか{{ui:vase.purposePot}}にするか選べます（ライブラリにも植木鉢専用のタイルがあります）。植木鉢にすると、植木鉢向けの形（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、本物の壁、水ぬき穴、受け皿と、それに合わせた{{ui:vase.purposePot}}カードが出ます。{{ui:prop.vaseDrainHoles}}で水ぬき穴のオン・オフを切り替え、その下の行で穴の数と広さを決めます。{{ui:prop.vaseDrainCenter}}で、中央に別の大きさの穴をあけます。{{ui:prop.vaseDrainAround}}は調整できる{{ui:prop.vaseDrainRing}}（0なら底の大きさで決まります）の上に、{{ui:prop.vaseDrainStartAngle}}から並びます。入らない穴は省かれ、チェックがその理由を伝えます。理由は穴の項目のすぐ下にも表示されます。{{ui:prop.vaseSaucer}}では鉢をのせる皿を選べ、水平な{{ui:vase.saucerFormPlate}}や{{ui:vase.saucerFormHug}}（鉢を半分包む{{ui:prop.vaseSaucerRise}}を付けられます）、または鉢の下にすき間なく付いて下の輪郭をそのまま続けるおわん{{ui:vase.saucerDocked}}（ピンまたは磁石で止めます）が作れます。{{ui:prop.vaseInnerPot}}をオンにすると、水やりのときに持ち上げられる底に穴のあいたインナーポットが付き、鉢にひれやアーチがあっても内側の壁とのすき間を保ちます。{{ui:prop.vaseWallMount}}では鉢の背中を平らにしてレールを付け、壁にねじ止めするホルダーをいっしょに作ります（鉢を上から差しこむとねじがかくれます）。{{ui:vase.partsAssemble}}を押すと、受け皿やインナーポット、ふた、ホルダーを鉢のまわりに組み立てて合い具合を見られ、パーツどうしがぶつかっていないかも確かめられます。ぶつかる組み合わせがあればすべて名前が表示され、なければ{{ui:vase.assemblyFits}}と出ます。{{ui:inspector.vasePartsMake}}を押すともういちど印刷用にならびます。
 
 {{ui:vase.purpose}}の 3 つ目の選択肢は{{ui:prop.vaseLamp}}です（これもライブラリに専用のタイルがあります）。サポートなしで印刷できるシェードの形（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、うすい壁、ソケット用の支えが付きます。{{ui:prop.vaseLampSpokes}}を使うとソケットのまわりの板がスポークで支えたリングになり、光やあたたかい空気が通ります。{{ui:vase.lampOnBase}}にすると底のないシェードが、中に LED ライトやねじ式ソケットを入れる専用の台座の上に乗ります（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）。ケーブルは台の後ろから出ます。{{ui:vase.lampWall}}は壁掛けライトになり、シェードの前半分に平らな背中が付き、ねじ穴のある背板が別のパーツとして作られます。{{ui:prop.vaseLampBulb}}ではよく使われる電球（または自分の寸法）をシェードの中にあてはめてみられ、プリントチェックで入るかどうかと壁までのきょりを教えてくれます。スライサーの花びんモードでは、シェードを台座や LED ライトの上にかぶせて使うため、底の層（ボトムレイヤー）なしで印刷します。
+
+{{ui:vase.profileShadeEnds}}は、シェードの中央をまっすぐに保ち、両端だけを細くします。{{ui:prop.vaseEndTop}}と{{ui:prop.vaseEndBottom}}で各端からどれだけ離れた所で始まるか、{{ui:prop.vaseEndTopWidth}}と{{ui:prop.vaseEndBottomWidth}}で端の細さ、{{ui:prop.vaseEndForm}}で壁が内側へ曲がるか傾くかを決めます。上と下は、ビューに立っているシェードの向きで考えます。短い高さで端を大きく絞るほどオーバーハングが強くなります。サポートが必要なときは印刷チェックが知らせます。
 
 {{ui:shade.card}}カードでは、シェードの壁に写真を入れられます。壁の厚さが写真に合わせて変わるので、ランプをつけると写真が浮かび上がります。円すい、ベル、ドーム、ドラムの形でも、角のあるシェードでも使えます。必要なのは {{ui:shade.start}} だけです。{{ui:shade.addPhoto}} で、違う写真を 8 枚まで入れられます。{{ui:shade.count}}が写真の枚数より多いときは、写真が順番にくり返されます。{{ui:shade.layout.frames}}では、画像はすべて同じ大きさで、まわりに無地の壁が残ります。{{ui:shade.fit}} を押すと、シェードに入るいちばん大きいサイズになります。{{ui:shade.layout.around}}では、写真がシェード全体を分け合い、間に無地の帯が入ります。画像の大きさは壁に沿って測るので、シェードがどれだけ斜めでも、顔が押しつぶされることはありません。レリーフは内側にあるので、ランプをつけるまでシェードはなめらかに見えます。{{ui:lithophane.relief}}で外側に変えることもできます。シェードの模様は、写真のところで途切れます。つり下げるシェードは上下逆に印刷するので、3D ビューでは写真が逆さまになっています。写真を入れたシェードは、壁の厚さが場所によって違うので、花びんモードでは印刷しないでください。
 
@@ -784,6 +787,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 デザイン上で組み立てるには、パーツを中央でそろえ、それぞれの足元が下の脚の上端に載るまで持ち上げます。するとピンが穴に収まります。
 
+上に向かって細くなる塔にするには、中間部か頂部で{{ui:latticeTower.faceTop}}を{{ui:latticeTower.face}}より小さくします。その上のパーツでは、この値を{{ui:latticeTower.face}}にします。脚が 3 本の場合、このようなパーツの中心は上下にそろわないので、{{ui:mate.mode.point}}で組み合わせてください。
+
+{{ui:latticeTower.part}}の{{ui:latticeTower.wallBracket}}は塔を壁に固定します。2つのリングが2本の脚にはまり、2本のねじで帯板を壁に留めます。{{ui:latticeTower.reach}}は脚の中心までの距離です。寝かせたまま印刷します。取り付ける場所は2つの中間部がつながる所です。リングを上から脚に通し、それから次の中間部を載せてください。両方の{{ui:latticeTower.end}}の合計は{{ui:latticeTower.bracketHeight}}より大きくする必要があります。上に向かって細くなる塔では、ブラケットの{{ui:latticeTower.face}}をその接続部での塔の値に合わせてください。リングがきついときは{{ui:latticeTower.play}}を大きくします。
+
 ## パイプクランプ
 
 {{ui:shape.pipeClamp}}はパイプや棒を包み、ねじとナットで締め付けるクランプです。{{ui:library.section.connections}}にあります。印刷時の向きで平らに置かれ、パイプ軸が垂直、ねじ軸が水平になります。
@@ -831,6 +838,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} はすべてを 2 倍に、{{ui:brick.scale.mini}} は半分にします。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}値は {{ui:brick.playTubes}} / {{ui:brick.playPins}} で設定します。
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 0 のとき、穴の幅は標準サイズで 4.8 mm です。{{ui:brick.play}} には連動しません。表示するには {{ui:brick.playUnderOwn}} をオンにします。
 - {{ui:brick.wall}}：{{ui:brick.wallHint}}標準サイズでは 1.2 mm が一般的で、1.5 mm 以上では壁が下のポッチに触れます。まず 1 個のブロックで試してください。壁が厚いほどブロックを外しにくくなります。{{ui:brick.playForAll}} は壁の厚さも引き継ぎます。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
@@ -940,6 +948,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ## タイヤとホイール
 
 {{ui:library.section.mechanics}} にある {{ui:shape.tyre}} と {{ui:shape.rim}} は、たがいにぴったり合う 2 つのシェイプです。模型の乗用車、トラック、トラクターのほか、自分で考えた小さな車輪にも使えます。どちらも寝かせた状態で置かれ、車軸が上を向き、車輪の外側が上になります。
+
+![リムをはめたタイヤと、その横のタイヤの設定。](shot:tyre-rim)
 
 - **プリセットから始める:** {{ui:wheel.preset}} には、できあがった車輪が 7 種類あります。{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}}、{{ui:wheel.preset.slick}} です。プリセットを選ぶとすべての設定がまとめて入り、同じプリセットのタイヤとホイールはぴったり合います。
 - **実物のタイヤからサイズを決める:** 実物のタイヤに書かれているサイズを {{ui:wheel.designation}} に入力します。たとえば 205/55 R16、31x10.5 R15、335/80 R20、7.50-16、1300x530-533 です。次に模型の {{ui:wheel.scale}} を 1:5 から 1:160 の中から選ぶか、自分の縮尺を入力します。この 2 つからミリメートルの寸法が計算されます。欄を空にして、{{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}}、{{ui:wheel.flange}} を自分で入力することもできます。トレッドやハブなどの細かい部分も、サイズに合わせて大きくなったり小さくなったりします。

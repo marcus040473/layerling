@@ -112,6 +112,12 @@ Der findes en hurtig start på én linje til Windows og Mac, et færdigt Docker-
 
 Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
 
+### Min egen kopi stopper med "JavaScript heap out of memory". Hvad nu?
+
+Den lille server på din computer løb tør for hukommelse, mens den gjorde layerling klar. Det skete på computere med omkring 8 GB hukommelse; nyere versioner bruger meget mindre. Luk vinduet "layerling server", og start layerling med genvejen "Start layerling": den henter først opdateringen. Har du hentet layerling som ZIP-fil, så hent den aktuelle. Indtil din kopi kører igen, kan du bruge layerling.com, som ikke kræver en server på din computer. Designene fra din egen kopi vises ikke der, fordi browseren gemmer dem adskilt for hver adresse; de er ikke gået tabt.
+
+Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
+
 ### Hvilke browsere og tablets virker?
 
 Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør. Brave kan også skrive i dine egne filer og backupmappen, når du åbner `brave://flags`, sætter **File System Access API** til Enabled og genstarter Brave; der er det slået fra fra starten. På en tablet åbner et langt tryk højrekliksmenuen med {{ui:contextMenu.selectMultiple}}, to fingre zoomer og panorerer, og {{ui:camera.touchRotate}} samt knappen til berøringsgreb i visningslinjen forhindrer utilsigtede flytninger; en Apple Pencil eller S Pen arbejder mere præcist end en finger. På iPad eller iPhone bør du installere layerling via Del → ”Føj til hjemmeskærm”, så Safaris syvdagesregel ikke sletter dine designs.
@@ -410,7 +416,7 @@ Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:sol
 
 ### Hvorfor måler mit gevindhul mindre end det mål, jeg skrev?
 
-Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter. Er hullet smallere i den ene ende end i den anden, er gevindet konisk, ofte fra en NPT-rørstørrelse, hvis mål blev ændret senere. Klik på {{ui:inspector.threadMakeStraight}} i egenskaberne, både for hullet og for bolten. {{ui:prop.clearance}} gælder kun for {{ui:thread.bore}}: en {{ui:thread.rod}} brugt som hul har intet spillerum.
+Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter. Er hullet smallere i den ene ende end i den anden, er gevindet konisk, ofte fra en NPT-rørstørrelse, hvis mål blev ændret senere. Klik på {{ui:inspector.threadMakeStraight}} i egenskaberne, både for hullet og for bolten. {{ui:prop.clearance}} gælder kun for {{ui:thread.bore}}: en {{ui:thread.rod}} brugt som hul har intet spillerum. Linjen under {{ui:prop.diameter}} viser begge bredder, og {{ui:thread.counterpart}} tilføjer en del, der passer, med spillerum.
 
 Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
 
@@ -512,6 +518,14 @@ I vinduet {{ui:editor.tool.hollow}} slår du {{ui:shell.floorOwn}} til og indsti
 
 Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
 
+### Hvordan laver jeg et indlæg med rum til en skuffe?
+
+Tilføj en kasse, der er lidt mindre end skuffens inderside, klik på {{ui:editor.tool.hollow}}, og lad kun {{ui:shell.side.top}} være åben. Fold {{ui:shell.extras}} ud, og slå {{ui:shell.dividers}} til: med {{ui:shell.dividersGrid}} indstiller du, hvor mange der går på tværs og på langs, med {{ui:shell.dividersManual}} placerer du selv hver væg, så rummene kan have forskellig størrelse. Klik derefter på {{ui:shell.apply}}. Vil du ændre skillevæggene senere, så åbn {{ui:editor.tool.hollow}} på den kasse igen.
+
+Starter du i stedet fra den ydre kasse, så sæt hak ved {{ui:shell.insert}}: skillevæggene bliver til en selvstændig bakke, der passer ned i den. En skuffe med en åben side får kun en løs bakke uden skillevægge, så til en opdelt skuffe printer du indlægget som en selvstændig del og lægger det i.
+
+Mere: [Udhuling af former](chapter:edges-and-hollowing#udhuling-af-former)
+
 ### Hvorfor ligger kopierne i et cirkelmønster så langt fra hinanden?
 
 Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til centrum er radius. Har du ikke sat et rotationspunkt, er centrum midten af pladen. En del uden for midten får derfor en stor cirkel. For en tæt ring sætter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til et punkt ved siden af delen, så langt fra den, som ringens radius skal være, eller du klikker på en flade nær det punkt med {{ui:editor.tool.rotationPivot}}, før du åbner mønsteret.
@@ -532,6 +546,8 @@ Mere: [Deling](chapter:solids-and-holes#deling)
 
 Er huset ét samlet legeme, så skær taget af først: sæt {{ui:split.orientation}} til **Z**, flyt planet til lige under taget, og del. Vælg derefter kun den nederste del, og del den, hvor du vil. Til et andet snit på tværs af det første vælger du begge halvdele.
 
+Skal der kun skæres ét sted, fx en finger af en figur, så brug {{ui:shape.box}} som skæreværktøj. Indsæt den, sæt den til {{ui:inspector.hole}}, og flyt og drej den, så den dækker alt bag snittet og intet andet: dens flade er snitplanet. Vælg modellen og {{ui:shape.box}}, og klik på {{ui:editor.tool.group}}. Skal det afskårne stykke blive en del for sig, så lad {{ui:shape.box}} være {{ui:inspector.solid}}, vælg begge, klik på {{ui:editor.tool.cutOut}} med modellen som {{ui:cutOut.host}}, slå {{ui:cutOut.keepBoth}} til, og sæt {{ui:cutOut.clearance}} til 0.
+
 Mere: [Deling](chapter:solids-and-holes#deling)
 
 ### Hvordan vælger jeg, hvilken halvdel af en deling der får tapperne?
@@ -545,6 +561,14 @@ Mere: [Deling](chapter:solids-and-holes#deling)
 Tag {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}). Sæt begge konturer til {{ui:loft.round}}, giv bunden og toppen hver sin bredde og længde (dine to diametre), indstil højden og en {{ui:prop.loftWall}}, for eksempel 3 mm: kroppen bliver et rør, der er åbent i begge ender. {{ui:prop.loftTopWall}} giver toppen en egen væg, forskydningen og hældningen af toppen vipper den til siden, som til en hældetud, og {{ui:prop.loftSegments}} bestemmer, hvor rund den bliver.
 
 Mere: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hvordan får jeg et Voronoi-mønster på en vilkårlig form?
+
+Vælg formen, klik på {{ui:editor.tool.hollow}}, lad retningen stå på {{ui:shell.direction.inward}}, og slå {{ui:shell.openWall}} til: Voronoi-celler skæres helt gennem væggen. {{ui:shell.openWallCell}} og {{ui:shell.openWallWeb}} bestemmer, hvor fint mønstret bliver. Hvis cellerne ikke kan skæres, for eksempel i en lille eller flad form, så gør dem mindre. {{ui:shape.vase}} og et {{ui:shape.egg}}, der kan åbnes, har samme kontakt i deres egne indstillinger.
+
+Skal mønstret kun ligge på overfladen, så brug {{ui:inspector.surfaceTexture}} med mønstret {{ui:surfaceTexture.cells}}. Til en flad plade med celler bruger du {{ui:shape.patties}} med mønstret {{ui:patties.pattern.cells}}; med {{ui:prop.pattiesMode}} sat til {{ui:patties.mode.pieces}} og som {{ui:inspector.hole}} skærer de cellerne i en anden form, når begge grupperes.
+
+Mere: [Udhuling af former](chapter:edges-and-hollowing#udhuling-af-former)
 
 ### Hvordan får jeg et Voronoi-mønster på et æg, der kan åbnes?
 

@@ -16,6 +16,9 @@ import type { AdapterOptions } from "@/lib/adapterOptions";
 import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline, type JigsawOutlineResult, type JigsawShapesResult } from "@/lib/jigsawPuzzle";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
+import { normalizeLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import { extractLightTextLines, lightLettersPlan, type LightLayer, type LightLettersPlan } from "@/lib/lightLettersPlan";
+import { lightStackMesh, type LightStack } from "@/lib/lightLettersStack";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
@@ -1144,6 +1147,58 @@ export function faceReadPositionsOffThread(shape: WorkplaneShape, signal?: Abort
   return runGeometryTask("face", { shape }, quiet ? () => Promise.reject(new Error("no geometry worker")) : onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, quiet);
+}
+
+/**
+ * A light letter part's layers put together off the page (lightLettersStack.ts): the plate behind a long sign takes well
+ * over a hundred of them, and the page stood still for as long as they were cut into one another.
+ */
+export async function lightStackOffThread(layers: LightLayer[], signal?: AbortSignal): Promise<LightStack | null> {
+  if (signal?.aborted) return new Promise<LightStack | null>(() => {});
+  return runGeometryTask<LightStack | null>(
+    "lightStack",
+    { layers },
+    async () => lightStackMesh(await getManifoldRuntime(), layers),
+    () => {
+      throw new Error(t("status.computeTimedOut"));
+    },
+    signal,
+    false,
+    undefined,
+    false,
+    true,
+  );
+}
+
+/**
+ * Works out a light letters 2D plan off the page in the geometry worker. For text signs, only the glyph outlines are
+ * extracted on the page from the already loaded fonts (built-in, Arabic/CJK/Hebrew and custom fonts alike), keeping the
+ * heavy Manifold 2D work off the main thread. Falls back to the main thread when no worker is available or it fails.
+ */
+export async function lightLettersPlanOffThread(
+  input: LightLettersSettings,
+  outline?: LightOutline | null,
+  signal?: AbortSignal,
+  quiet = false,
+): Promise<LightLettersPlan> {
+  if (signal?.aborted) return new Promise<LightLettersPlan>(() => {});
+  const settings = normalizeLightLettersSettings(input);
+  const resolvedOutline = outline ?? null;
+  const textLines = settings.source === "text" ? extractLightTextLines(settings) : null;
+  const onPage = async () => lightLettersPlan(await getManifoldRuntime(), settings, resolvedOutline, textLines);
+  return runGeometryTask<LightLettersPlan>(
+    "lightLettersPlan",
+    { settings, outline: resolvedOutline, textLines },
+    onPage,
+    () => {
+      throw new Error(t("status.computeTimedOut"));
+    },
+    signal,
+    quiet,
+    undefined,
+    false,
+    true,
+  );
 }
 
 /**

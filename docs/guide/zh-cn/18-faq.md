@@ -112,6 +112,12 @@ layerling 提供适用于 Windows 和 Mac 的一行快速启动、现成的 Dock
 
 更多：[自行运行](chapter:offline-and-install#running-it-yourself)
 
+### 我自己的副本因“JavaScript heap out of memory”而停止。怎么办？
+
+您电脑上的小型服务器在准备 layerling 时内存不足。这曾发生在内存约 8 GB 的电脑上；新版本需要的内存少得多。请关闭“layerling server”窗口，然后用快捷方式“Start layerling”启动 layerling：它会先获取更新。如果您是以 ZIP 文件下载的 layerling，请下载最新的文件。在您的副本恢复运行之前，可以使用 layerling.com，它不需要在您的电脑上运行服务器。您自己副本中的设计不会出现在那里，因为浏览器按地址分别保存；它们并没有丢失。
+
+更多：[自行运行](chapter:offline-and-install#running-it-yourself)
+
 ### 支持哪些浏览器和平板电脑？
 
 电脑、平板电脑或手机上的 Chrome、Edge、Firefox 和 Safari；3D 视图需要 WebGL。有几件事只有 Chrome 和 Edge 能做：写入你自己的文件和文件夹、备份文件夹，以及双击打开 .lyl 文件。在平板电脑上，手指的作用相当于鼠标左键。 Brave 也可以写入你自己的文件和备份文件夹：打开 `brave://flags`，把 **File System Access API** 设为 Enabled，然后重启 Brave；它在 Brave 中默认是关闭的。在平板上长按可打开右键菜单及 {{ui:contextMenu.selectMultiple}}，双指可缩放和平移视图，视图栏中的 {{ui:camera.touchRotate}} 与触控手柄按钮可避免误移动；Apple Pencil 或 S Pen 比手指更精准。在 iPad 或 iPhone 上，请通过共享 →「添加到主屏幕」安装 layerling，以免 Safari 的七天清理规则删除你的设计。
@@ -410,7 +416,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 为什么我的螺纹孔量出来比输入的尺寸小？
 
-视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。如果孔的一端比另一端窄，说明螺纹是锥形的，通常是选过 NPT 管尺寸、之后又改了尺寸而留下的。请在属性中点击{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只对{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}没有间隙。
+视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。如果孔的一端比另一端窄，说明螺纹是锥形的，通常是选过 NPT 管尺寸、之后又改了尺寸而留下的。请在属性中点击{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只对{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}没有间隙。{{ui:prop.diameter}}下方的一行显示这两个宽度，{{ui:thread.counterpart}}会添加一个已含间隙的配合零件。
 
 更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[将面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### 怎样给抽屉做一个分格内胆？
+
+添加一个比抽屉内部略小的盒子，点击 {{ui:editor.tool.hollow}}，只让 {{ui:shell.side.top}} 敞开。展开 {{ui:shell.extras}} 并打开 {{ui:shell.dividers}}：用 {{ui:shell.dividersGrid}} 设置横向和纵向各有几块，用 {{ui:shell.dividersManual}} 自己放置每一道壁，这样格子大小可以不同。然后点击 {{ui:shell.apply}}。以后想改隔板，在这个盒子上再次打开 {{ui:editor.tool.hollow}} 即可。
+
+如果从外盒开始，请勾选 {{ui:shell.insert}}：隔板会变成可放入内部的独立托盘。一侧敞开的抽屉只能做不带隔板的活动托盘，因此要做分格抽屉，请把内胆单独打印成一个零件再放进去。
+
+更多：[抽壳实体](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 为什么圆形阵列的副本离得这么远？
 
 圆形阵列让副本围绕一个中心旋转，零件到这个中心的距离就是半径。如果没有设置旋转中心，中心就是打印平台的中央，所以离中央较远的零件会得到一个很大的圆。要得到紧凑的圆环，请把阵列里的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 设为零件旁边的一点，它到零件的距离等于圆环应有的半径；或者在打开阵列之前用 {{ui:editor.tool.rotationPivot}} 点击该点附近的一个面。
@@ -532,6 +546,8 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 如果整座房子是一个实体，请先把屋顶切下来：将 {{ui:split.orientation}} 设为 **Z**，把切面移到屋顶正下方并分割。然后只选中下面的部分，在需要的位置分割。若要再切一刀与第一刀交叉，请同时选中两半。
 
+如果只想切一处，例如切掉人偶的一根手指，可以用{{ui:shape.box}}当刀具。添加它，设为{{ui:inspector.hole}}，再移动和旋转，让它盖住切口以外的全部部分而不碰到别处：它的面就是切割面。选中模型和{{ui:shape.box}}，点击{{ui:editor.tool.group}}。若要把切下的部分保留为单独的零件，让{{ui:shape.box}}保持{{ui:inspector.solid}}，同时选中两者，点击{{ui:editor.tool.cutOut}}，将模型设为{{ui:cutOut.host}}，打开{{ui:cutOut.keepBoth}}，并把{{ui:cutOut.clearance}}设为 0。
+
 更多：[分割](chapter:solids-and-holes#splitting)
 
 ### 如何选择分割时哪一半带凸销？
@@ -545,6 +561,14 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 从形状库（{{ui:library.section.vessels}}）中选取{{ui:shape.loft}}。将两个轮廓都设为{{ui:loft.round}}，给底部和顶部各自设定宽度和长度（即你的两个直径），再设定高度和{{ui:prop.loftWall}}（例如 3 mm）：实体就变成两端开口的管。{{ui:prop.loftTopWall}}可给顶部单独的壁厚，顶部的偏移和倾斜可使其向一侧倾斜（如倒料嘴），{{ui:prop.loftSegments}}决定它有多圆。
 
 更多：[放样](chapter:threads-and-mechanics#loft)
+
+### 怎样给任意实体加上沃罗诺伊图案？
+
+选中实体，点击 {{ui:editor.tool.hollow}}，方向保持为 {{ui:shell.direction.inward}}，然后开启 {{ui:shell.openWall}}：沃罗诺伊单元会贯穿整个壁。{{ui:shell.openWallCell}} 和 {{ui:shell.openWallWeb}} 决定图案的疏密。如果无法切出单元，例如实体很小或很扁，请把单元调小。{{ui:shape.vase}} 和可打开的 {{ui:shape.egg}} 在各自的设置中有同样的开关。
+
+如果图案只需留在表面，请使用 {{ui:inspector.surfaceTexture}} 并选择图案 {{ui:surfaceTexture.cells}}。需要带单元的平板时，使用 {{ui:shape.patties}} 并选择图案 {{ui:patties.pattern.cells}}；把 {{ui:prop.pattiesMode}} 设为 {{ui:patties.mode.pieces}} 并将其变为 {{ui:inspector.hole}}，与另一个实体编组后，就会在该实体上切出这些单元。
+
+更多：[抽壳实体](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 怎样给可打开的蛋形加上沃罗诺伊镂空图案？
 

@@ -112,6 +112,12 @@ Există o pornire rapidă într-o singură linie pentru Windows și Mac, o imagi
 
 Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#rularea-pe-cont-propriu)
 
+### Copia mea se oprește cu „JavaScript heap out of memory”. Ce fac acum?
+
+Micul server de pe calculatorul tău a rămas fără memorie în timp ce pregătea layerling. Se întâmpla pe calculatoare cu aproximativ 8 GB de memorie; versiunile mai noi au nevoie de mult mai puțină. Închide fereastra „layerling server” și pornește layerling cu scurtătura „Start layerling”: mai întâi descarcă actualizarea. Dacă ai descărcat layerling ca fișier ZIP, descarcă-l pe cel actual. Până când copia ta merge din nou, poți folosi layerling.com, care nu are nevoie de un server pe calculatorul tău. Proiectele din copia ta nu apar acolo, pentru că browserul le păstrează separat pentru fiecare adresă; nu sunt pierdute.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#rularea-pe-cont-propriu)
+
 ### Ce browsere și tablete funcționează?
 
 Chrome, Edge, Firefox și Safari, pe calculator, tabletă sau telefon; vederea 3D are nevoie de WebGL. Câteva lucruri le pot face doar Chrome și Edge: scrierea în propriile fișiere și dosare, dosarul de copii de siguranță și deschiderea fișierelor .lyl cu dublu clic. Pe tabletă, degetul face ce face butonul stâng al mouse-ului. Brave poate scrie și el în propriile fișiere și în dosarul de copii de siguranță, după ce deschizi `brave://flags`, setezi **File System Access API** pe Enabled și repornești Brave; acolo este dezactivat de la început. Pe tabletă, o apăsare lungă deschide meniul de clic dreapta cu {{ui:contextMenu.selectMultiple}}, două degete fac zoom și deplasează vederea, iar {{ui:camera.touchRotate}} și butonul de mânere tactile din bara de vizualizare previn mutările accidentale; un Apple Pencil sau S Pen lucrează mai precis decât degetul. Pe iPad sau iPhone, instalează layerling prin Partajare → „Adăugați la ecranul principal” ca regula de șapte zile a Safari să nu îți șteargă proiectele.
@@ -410,7 +416,7 @@ Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](
 
 ### De ce gaura mea filetată este mai mică decât mărimea pe care am scris-o?
 
-Lățimea afișată în vedere la o gaură filetată include teșitura de la gură, care este mai largă decât filetul însuși. Dacă scrii acolo 97,5 mm, un filet cu pasul de 2 mm iese de aproximativ 95,3 mm, iar pasul se schimbă și el puțin. Scrie în schimb mărimea la {{ui:prop.diameter}} în panoul de proprietăți, pentru gaură și pentru șurubul potrivit, și dă-le amândurora aceeași valoare la {{ui:prop.pitch}}. Valoarea {{ui:prop.clearance}} se adaugă apoi la gaură și o face mai largă, niciodată mai îngustă. Măsurată între vârfurile filetului, orice gaură filetată este mai îngustă decât diametrul ei. Dacă gaura este mai îngustă la un capăt decât la celălalt, filetul este conic, adesea rămas de la o mărime de țeavă NPT ale cărei dimensiuni au fost schimbate ulterior. Apasă {{ui:inspector.threadMakeStraight}} în proprietăți, atât la gaură, cât și la șurub. {{ui:prop.clearance}} contează doar pentru {{ui:thread.bore}}: o {{ui:thread.rod}} folosită ca gaură nu are joc.
+Lățimea afișată în vedere la o gaură filetată include teșitura de la gură, care este mai largă decât filetul însuși. Dacă scrii acolo 97,5 mm, un filet cu pasul de 2 mm iese de aproximativ 95,3 mm, iar pasul se schimbă și el puțin. Scrie în schimb mărimea la {{ui:prop.diameter}} în panoul de proprietăți, pentru gaură și pentru șurubul potrivit, și dă-le amândurora aceeași valoare la {{ui:prop.pitch}}. Valoarea {{ui:prop.clearance}} se adaugă apoi la gaură și o face mai largă, niciodată mai îngustă. Măsurată între vârfurile filetului, orice gaură filetată este mai îngustă decât diametrul ei. Dacă gaura este mai îngustă la un capăt decât la celălalt, filetul este conic, adesea rămas de la o mărime de țeavă NPT ale cărei dimensiuni au fost schimbate ulterior. Apasă {{ui:inspector.threadMakeStraight}} în proprietăți, atât la gaură, cât și la șurub. {{ui:prop.clearance}} contează doar pentru {{ui:thread.bore}}: o {{ui:thread.rod}} folosită ca gaură nu are joc. Rândul de sub {{ui:prop.diameter}} arată ambele lățimi, iar {{ui:thread.counterpart}} adaugă o piesă potrivită, cu jocul inclus.
 
 Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ Mai mult: [Goluri egale](chapter:select-and-arrange#equal-gaps)
 
 Mai mult: [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Cum fac un organizator cu compartimente pentru un sertar?
+
+Adaugă o cutie puțin mai mică decât interiorul sertarului, dă clic pe {{ui:editor.tool.hollow}} și lasă deschisă doar fața {{ui:shell.side.top}}. Desfă {{ui:shell.extras}} și activează {{ui:shell.dividers}}: cu {{ui:shell.dividersGrid}} stabilești câte merg în lățime și în lungime, cu {{ui:shell.dividersManual}} pui tu fiecare perete, astfel compartimentele pot avea mărimi diferite. Apoi dă clic pe {{ui:shell.apply}}. Pentru a schimba separatoarele mai târziu, deschide din nou {{ui:editor.tool.hollow}} pe acea cutie.
+
+Dacă pornești de la cutia exterioară, bifează {{ui:shell.insert}}: separatoarele devin o tavă separată care intră în interior. Un sertar cu o latură deschisă primește doar o tavă liberă fără separatoare, așa că pentru un sertar compartimentat tipărește inserția ca piesă separată și pune-o înăuntru.
+
+Mai mult: [Scobirea corpurilor](chapter:edges-and-hollowing#scobirea-corpurilor)
+
 ### De ce sunt copiile unui model circular atât de departe una de alta?
 
 Un model circular rotește copiile în jurul unui centru, iar distanța piesei față de acest centru este raza. Dacă nu setezi un pivot de rotire, centrul este mijlocul platformei. O piesă aflată departe de mijloc primește de aceea un cerc mare. Pentru un inel strâns setează {{ui:array.centerX}} și {{ui:array.centerY}} ale modelului la un punct de lângă piesă, la o distanță de ea egală cu raza dorită a inelului, sau fă clic pe o față din apropierea acelui punct cu {{ui:editor.tool.rotationPivot}} înainte de a deschide modelul.
@@ -532,6 +546,8 @@ Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
 Dacă toată casa este un singur corp, desprinde mai întâi acoperișul: setează {{ui:split.orientation}} la **Z**, mută planul chiar sub acoperiș și împarte. Apoi selectează doar partea de jos și împarte-o unde vrei. Pentru o a doua tăietură care o intersectează pe prima, selectează ambele jumătăți.
 
+Pentru a tăia într-un singur loc, de exemplu un deget de la o figurină, folosește forma {{ui:shape.box}} ca unealtă de tăiere. Adaug-o, seteaz-o pe {{ui:inspector.hole}}, apoi așaz-o și rotește-o astfel încât să acopere tot ce este dincolo de tăietură și nimic altceva: fața ei este planul de tăiere. Selectează modelul și forma {{ui:shape.box}} și fă clic pe {{ui:editor.tool.group}}. Pentru a păstra bucata tăiată ca piesă separată, lasă forma {{ui:shape.box}} pe {{ui:inspector.solid}}, selectează-le pe amândouă, fă clic pe {{ui:editor.tool.cutOut}} cu modelul ca {{ui:cutOut.host}}, activează {{ui:cutOut.keepBoth}} și setează {{ui:cutOut.clearance}} la 0.
+
 Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
 ### Cum aleg ce jumătate a unei divizări primește știfturile?
@@ -545,6 +561,14 @@ Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 Alege {{ui:shape.loft}} din biblioteca de forme (în {{ui:library.section.vessels}}). Setează ambele contururi pe {{ui:loft.round}}, dă bazei și părții de sus câte o lățime și o lungime proprii (cele două diametre ale tale), setează înălțimea și o {{ui:prop.loftWall}}, de exemplu 3 mm: corpul devine un tub deschis la ambele capete. {{ui:prop.loftTopWall}} dă părții de sus un perete propriu, decalajul și înclinarea părții de sus o înclină într-o parte, ca la un cioc de turnare, iar {{ui:prop.loftSegments}} stabilește cât de rotundă este.
 
 Mai mult: [Loft](chapter:threads-and-mechanics#loft)
+
+### Cum pun un model Voronoi pe orice corp?
+
+Selectează corpul, apasă pe {{ui:editor.tool.hollow}}, lasă direcția pe {{ui:shell.direction.inward}} și activează {{ui:shell.openWall}}: celulele Voronoi sunt tăiate prin tot peretele. {{ui:shell.openWallCell}} și {{ui:shell.openWallWeb}} stabilesc cât de fin este modelul. Dacă celulele nu pot fi tăiate, de exemplu la un corp mic sau plat, micșorează-le. {{ui:shape.vase}} și un {{ui:shape.egg}} care se deschide au același comutator în propriile setări.
+
+Dacă modelul trebuie să stea doar pe suprafață, folosește {{ui:inspector.surfaceTexture}} cu modelul {{ui:surfaceTexture.cells}}. Pentru o placă plată cu celule, folosește {{ui:shape.patties}} cu modelul {{ui:patties.pattern.cells}}; cu {{ui:prop.pattiesMode}} pe {{ui:patties.mode.pieces}} și transformate în {{ui:inspector.hole}}, taie celulele în alt corp după ce le grupezi.
+
+Mai mult: [Scobirea corpurilor](chapter:edges-and-hollowing#scobirea-corpurilor)
 
 ### Cum pun un model Voronoi pe un ou care se deschide?
 

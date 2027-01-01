@@ -112,6 +112,12 @@ Windows ve Mac için tek satırlık hızlı kurulum, hazır Docker imajı (Docke
 
 Ayrıntılar: [Kendi bilgisayarınızda veya sunucunuzda çalıştırma](chapter:offline-and-install#kendi-bilgisayar-n-zda-veya-sunucunuzda-cal-st-rma)
 
+### Kendi kopyam "JavaScript heap out of memory" hatasıyla duruyor. Ne yapmalıyım?
+
+Bilgisayarınızdaki küçük sunucunun belleği, layerling'i hazırlarken yetmedi. Bu, yaklaşık 8 GB belleği olan bilgisayarlarda oluyordu; yeni sürümler çok daha azını kullanır. "layerling server" penceresini kapatın ve layerling'i "Start layerling" kısayoluyla başlatın: önce güncellemeyi indirir. layerling'i ZIP dosyası olarak indirdiyseniz güncel olanı indirin. Kopyanız yeniden çalışana kadar layerling.com'u kullanabilirsiniz; bilgisayarınızda sunucu gerektirmez. Kendi kopyanızdaki tasarımlar orada görünmez, çünkü tarayıcı onları her adres için ayrı saklar; kaybolmadılar.
+
+Ayrıntılar: [Kendi bilgisayarınızda veya sunucunuzda çalıştırma](chapter:offline-and-install#kendi-bilgisayar-n-zda-veya-sunucunuzda-cal-st-rma)
+
 ### Hangi tarayıcılar ve tabletler çalışır?
 
 Bir bilgisayarda, tablette veya telefonda Chrome, Edge, Firefox ve Safari; 3B görünüm WebGL gerektirir. Yalnızca Chrome ve Edge'in yapabildiği birkaç şey vardır: kendi dosya ve klasörlerinize yazma, yedekleme klasörü ve .lyl dosyalarını çift tıklayarak açma. Tablette parmak, sol fare düğmesinin işlevini görür. Brave, `brave://flags` sayfasını açıp **File System Access API** ayarını Enabled olarak belirledikten ve Brave'i yeniden başlattıktan sonra kendi dosya ve klasörlerinize ve yedekleme klasörüne yazabilir; başlangıçta orada kapalıdır. Tablette uzun basmak sağ tık menüsünü ve {{ui:contextMenu.selectMultiple}} modunu açar, iki parmak yakınlaştırıp kaydırır ve görünüm çubuğundaki {{ui:camera.touchRotate}} ile dokunmatik tutamaç düğmesi yanlışlıkla taşımayı önler; Apple Pencil veya S Pen parmaktan daha hassas çalışır. iPad veya iPhone'da Safari'nin yedi günlük veri silme kuralının tasarımlarınızı silmemesi için layerling'i Paylaş → “Ana Ekrana Ekle” ile kurun.
@@ -410,7 +416,7 @@ Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçalar
 
 ### Diş açılmış deliğim neden yazdığım ölçüden küçük çıkıyor?
 
-Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır. Deliğin bir ucu diğerinden darsa diş koniktir; bu çoğu zaman, ölçüleri sonradan değiştirilen bir NPT boru boyutundan kalır. Özelliklerde {{ui:inspector.threadMakeStraight}} düğmesine hem delik hem de cıvata için tıklayın. {{ui:prop.clearance}} yalnızca {{ui:thread.bore}} için geçerlidir: delik olarak kullanılan {{ui:thread.rod}} boşluksuzdur.
+Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır. Deliğin bir ucu diğerinden darsa diş koniktir; bu çoğu zaman, ölçüleri sonradan değiştirilen bir NPT boru boyutundan kalır. Özelliklerde {{ui:inspector.threadMakeStraight}} düğmesine hem delik hem de cıvata için tıklayın. {{ui:prop.clearance}} yalnızca {{ui:thread.bore}} için geçerlidir: delik olarak kullanılan {{ui:thread.rod}} boşluksuzdur. {{ui:prop.diameter}} altındaki satır her iki genişliği gösterir, {{ui:thread.counterpart}} ise boşluğu dahil uyan bir parça ekler.
 
 Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ Daha fazla bilgi: [Eşit boşluklar](chapter:select-and-arrange#equal-gaps)
 
 Daha fazla bilgi: [Bir yüzeyi dışa veya içe itme](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Bir çekmece için bölmeli iç parça nasıl yaparım?
+
+Çekmecenin içinden biraz küçük bir kutu ekleyin, {{ui:editor.tool.hollow}} aracına tıklayın ve yalnızca {{ui:shell.side.top}} yüzünü açık bırakın. {{ui:shell.extras}} bölümünü açıp {{ui:shell.dividers}} seçeneğini etkinleştirin: {{ui:shell.dividersGrid}} ile enine ve boyuna kaç tane olacağını ayarlarsınız, {{ui:shell.dividersManual}} ile her duvarı kendiniz yerleştirirsiniz; böylece gözler farklı boyutlarda olabilir. Ardından {{ui:shell.apply}} düğmesine tıklayın. Bölmeleri sonradan değiştirmek için o kutuda {{ui:editor.tool.hollow}} aracını yeniden açın.
+
+Bunun yerine dış kutudan başlıyorsanız {{ui:shell.insert}} seçeneğini işaretleyin: bölmeler içine oturan ayrı bir tepsi olur. Bir yanı açık çekmece yalnızca bölmesiz gevşek bir tepsi alır; bölmeli bir çekmece için iç parçayı ayrı bir parça olarak basıp içine koyun.
+
+Daha fazla bilgi: [Gövdelerin içini boşaltma](chapter:edges-and-hollowing#goevdelerin-icini-bosaltma)
+
 ### Dairesel çoğaltma kopyaları neden birbirinden bu kadar uzak?
 
 Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o merkeze olan mesafe yarıçaptır. Bir dönme ekseni belirlemediğiniz sürece merkez, tablanın ortasıdır. Bu nedenle ortadan uzakta duran bir parça geniş bir daire oluşturur. Sıkı bir halka için çoğaltma ayarlarındaki {{ui:array.centerX}} ve {{ui:array.centerY}} değerlerini parçanın yanında, ondan halkanın istenen yarıçapı kadar uzakta bulunan bir noktaya ayarlayın veya çoğaltmayı açmadan önce {{ui:editor.tool.rotationPivot}} ile bu noktaya yakın bir yüzeye tıklayın.
@@ -532,6 +546,8 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
 Ev tek bir gövdeyse önce çatıyı ayırın: {{ui:split.orientation}} ayarını **Z** yapın, düzlemi çatının hemen altına taşıyın ve bölün. Ardından yalnızca alt parçayı seçip istediğiniz yerden bölün. İlk kesimi çaprazlayan ikinci bir kesim için iki yarıyı da seçin.
 
+Yalnızca tek bir yerden kesmek için, örneğin bir figürün parmağını, kesici olarak {{ui:shape.box}} şeklini kullanın. Ekleyin, {{ui:inspector.hole}} yapın, sonra kesimin ötesindeki her şeyi ve yalnızca onu kaplayacak şekilde yerleştirip döndürün: yüzü kesme düzlemidir. Modeli ve {{ui:shape.box}} şeklini seçip {{ui:editor.tool.group}} düğmesine tıklayın. Kesilen parçayı ayrı bir parça olarak tutmak için {{ui:shape.box}} şeklini {{ui:inspector.solid}} bırakın, ikisini seçin, {{ui:editor.tool.cutOut}} düğmesine tıklayın, model {{ui:cutOut.host}} olsun, {{ui:cutOut.keepBoth}} seçeneğini açın ve {{ui:cutOut.clearance}} değerini 0 yapın.
+
 Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
 ### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
@@ -545,6 +561,14 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 Şekil kitaplığından {{ui:shape.loft}} şeklini alın ({{ui:library.section.vessels}} bölümünde). İki dış hattı da {{ui:loft.round}} yapın, alta ve üste kendi genişliklerini ve uzunluklarını verin (iki çapınız), yüksekliği ve bir {{ui:prop.loftWall}} ayarlayın, örneğin 3 mm: gövde iki ucu açık bir boruya dönüşür. {{ui:prop.loftTopWall}} üst kısma kendi duvarını verir, üstün kaydırması ve eğimi onu yana yatırır, örneğin bir dökme ağzı için, {{ui:prop.loftSegments}} ise ne kadar yuvarlak olacağını belirler.
 
 Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
+
+### Herhangi bir gövdeye Voronoi desenini nasıl eklerim?
+
+Gövdeyi seçin, {{ui:editor.tool.hollow}} aracına tıklayın, yönü {{ui:shell.direction.inward}} olarak bırakın ve {{ui:shell.openWall}} seçeneğini açın: Voronoi hücreleri duvarın içinden tamamen geçer. {{ui:shell.openWallCell}} ve {{ui:shell.openWallWeb}} desenin ne kadar ince olacağını belirler. Hücreler kesilemiyorsa, örneğin küçük veya yassı bir gövdede, onları küçültün. {{ui:shape.vase}} ve açılabilen {{ui:shape.egg}} şekillerinin kendi ayarlarında aynı seçenek vardır.
+
+Desen yalnızca yüzeyde olacaksa {{ui:inspector.surfaceTexture}} aracını {{ui:surfaceTexture.cells}} deseniyle kullanın. Hücreli düz bir plaka için {{ui:shape.patties}} şeklini {{ui:patties.pattern.cells}} deseniyle kullanın; {{ui:prop.pattiesMode}} ayarı {{ui:patties.mode.pieces}} olduğunda ve şekil {{ui:inspector.hole}} yapıldığında, ikisi gruplanınca hücreleri başka bir gövdeye keser.
+
+Ayrıntılar: [Gövdelerin içini boşaltma](chapter:edges-and-hollowing#goevdelerin-icini-bosaltma)
 
 ### Açılabilen bir yumurtaya Voronoi desenini nasıl eklerim?
 

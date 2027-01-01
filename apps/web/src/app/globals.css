@@ -3611,7 +3611,7 @@ html[data-theme="dark"] .dashboard-description-hint {
    on the message keeps it there. The menus' own z-index counts inside the toolbar only, so the toolbar itself rises
    above the message while one of them is open. The pinned Shapes panel is no menu and stays where it is. The colour
    scheme and language menus too: a tool window (z-index 46, the print analysis) covered all but three languages (#2922). */
-.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu) {
+.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .toolbar-section[data-more-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu) {
   z-index: 51;
 }
 
@@ -6050,6 +6050,85 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
 .toolbar-section[data-collapsed][data-open="end"] > .action-buttons {
   right: 0;
   left: auto;
+}
+
+/* The arrow of the buttons taken out of a group (#3319): the same tab as a folded group's, at the lower edge of the group's
+   frame or of its opened box, without any width of its own. Its box opens beneath it. */
+.toolbar-section > .action-buttons {
+  position: relative;
+}
+
+.toolbar-more {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  z-index: 1;
+  width: 0;
+  height: 0;
+}
+
+/* Only the open one lies over the other groups: a shut arrow stood out through a folded group's opened box (70). */
+.toolbar-section[data-more-open] .toolbar-more {
+  z-index: 72;
+}
+
+.secondary-toolbar .toolbar-section .toolbar-more .toolbar-more-tab {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 30px;
+  min-width: 0;
+  height: 13px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.toolbar-more-tab::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 11px;
+  content: "";
+  background-color: var(--group-color);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'%3E%3Cpath d='M5.5 3.5 9 7l3.5-3.5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-radius: 0 0 6px 6px;
+  transform: translateX(-50%);
+  transition: transform 0.15s ease;
+}
+
+.toolbar-section[data-more-open] .toolbar-more-tab::before {
+  transform: translateX(-50%) scaleY(-1);
+}
+
+.toolbar-more-box {
+  display: none;
+}
+
+.toolbar-section[data-more-open] .toolbar-more-box {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  min-height: calc(var(--editor-toolbar-tools-height) - 24px);
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 4px 6px;
+  background: color-mix(in srgb, var(--group-color) 7%, var(--toolbar-tile));
+  border: 2px solid var(--group-color);
+  border-radius: 11px;
+  box-shadow: 0 14px 34px rgba(66, 48, 29, 0.22);
+  transform: translateX(calc(-50% + var(--toolbar-more-shift, 0px)));
 }
 
 .toolbar-spacer {
@@ -15370,7 +15449,7 @@ html[data-theme="dark"] .shape-inspector .name-tag-start .name-tag-start-button:
   flex: none;
   max-width: 45%;
   overflow: hidden;
-  color: #9a8874;
+  color: var(--muted-strong);
   font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -19323,6 +19402,10 @@ html[data-theme="dark"] .workspace-modal-footer {
 }
 
 html[data-theme="dark"] .workspace-modal-header button,
+:where(html[data-theme="dark"]) .top-action-body p {
+  color: #c3ae97;
+}
+
 html[data-theme="dark"] .top-action-panel header button {
   color: #c3ae97;
 }
@@ -22472,6 +22555,12 @@ html[data-theme="dark"] .edge-modifier-panel > .edge-modifier-error:has(+ .edge-
   gap: 10px;
 }
 
+/* It is opened from the font list of another tool window (Light letters) at the same spot, so it lies
+   above the other tool windows, whichever of them the editor draws later (#3276). */
+.edge-modifier-panel.font-manager-panel {
+  z-index: 49;
+}
+
 .font-manager-actions {
   display: flex;
   flex-wrap: wrap;
@@ -22655,12 +22744,12 @@ html[data-theme="dark"] .edge-modifier-panel > .edge-modifier-error:has(+ .edge-
 
 .top-action-body .icon-tag-ok {
   color: #fff;
-  background: #d07210;
-  border-color: #b9620a;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .top-action-body .icon-tag-ok:hover:not(:disabled) {
-  background: #b9620a;
+  background: #9c4f04;
 }
 
 .top-action-body .icon-tag-ok:disabled {
@@ -22681,7 +22770,7 @@ html[data-theme="dark"] .icon-tag-width {
 
 html[data-theme="dark"] .top-action-body .icon-tag-ok {
   color: #fff;
-  background: #b9620a;
+  background: #b05a06;
   border-color: #d07210;
 }
 
@@ -23245,6 +23334,49 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   opacity: 0.45;
 }
 
+/* The test print: the pockets to try as small numbered buttons. */
+.tool-insert-test-body {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tool-insert-test-pockets {
+  display: grid;
+  gap: 6px;
+}
+
+.tool-insert-test-pockets > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  color: #1d2b3a;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button[aria-pressed="true"] {
+  color: #fff;
+  background: #2f6fb3;
+  border-color: #2f6fb3;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button:disabled {
+  opacity: 0.5;
+}
+
 .tool-insert-panel .tool-insert-clash {
   color: #b3261e;
 }
@@ -23305,6 +23437,25 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   stroke-linecap: round;
 }
 
+/* An LED tube in its channel, as wide as it is, glowing; red where it would kink. */
+.light-letters-channel {
+  fill: #2c3542;
+}
+
+.light-letters-tube,
+.light-letters-tight {
+  fill: none;
+  stroke: #ffd257;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(255, 190, 70, 0.9));
+}
+
+.light-letters-tight {
+  stroke: #e5484d;
+  stroke-linecap: round;
+  filter: none;
+}
+
 .light-letters-hole {
   fill: #1c2129;
   stroke: #ffffff;
@@ -23334,6 +23485,19 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
 
 .light-letters-handle.held {
   cursor: grabbing;
+}
+
+/* On a phone a dot is 11 px wide: a finger takes it from a wider ring around it. */
+.light-letters-reach {
+  display: none;
+  fill: transparent;
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  .light-letters-reach {
+    display: inline;
+  }
 }
 
 .light-letters-places {
@@ -23376,6 +23540,13 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   color: #b02f17;
 }
 
+html[data-theme="dark"] .top-action-body .icon-tag-error,
+html[data-theme="dark"] .shape-inspector .icon-tag-card-error,
+html[data-theme="dark"] .qr-code-text small.qr-code-warning,
+html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
+  color: #ff9d85;
+}
+
 .light-letters-panel .light-letters-three {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -23397,7 +23568,7 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
 }
 
 @media (min-height: 760px) {
-  .light-letters-panel .light-letters-preview {
+  .light-letters-panel:not([data-low]) .light-letters-preview {
     position: sticky;
     top: -14px;
     z-index: 2;
@@ -23418,6 +23589,7 @@ html[data-theme="dark"] .tool-insert-preset-row > select,
 html[data-theme="dark"] .tool-insert-preset-row > input,
 html[data-theme="dark"] .top-action-body .tool-insert-preset-row > button,
 html[data-theme="dark"] .tool-insert-label-row > input,
+html[data-theme="dark"] .top-action-body .tool-insert-test-pockets > div > button:not([aria-pressed="true"]),
 html[data-theme="dark"] .top-action-body .tool-insert-label-row > button:not([aria-pressed="true"]) {
   color: #ddccb9;
   background: #35281b;
@@ -25750,10 +25922,50 @@ html[lang="he"] {
   }
 
   .whats-new-close,
-  .dashboard-welcome-hide {
+  .dashboard-welcome-hide,
+  .bed-overhang-dismiss {
     width: 40px;
     height: 40px;
     min-width: 40px;
     min-height: 40px;
+  }
+
+  .bed-overhang-move,
+  .light-letters-places button {
+    min-height: 40px;
+  }
+
+  .rotation-edit {
+    width: 128px;
+    min-height: 40px;
+  }
+
+  .rotation-edit .rotation-direction {
+    width: 36px;
+    height: 36px;
+  }
+
+  .tool-insert-preset-row > select,
+  .tool-insert-preset-row > input {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .top-action-body .tool-insert-test-pockets > div > button,
+  .top-action-body .tool-insert-preset-row > button {
+    min-width: 40px;
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .edge-modifier-check,
+  .qr-code-check {
+    min-height: 40px;
+  }
+
+  .edge-modifier-check input[type="checkbox"],
+  .qr-code-check input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
   }
 }

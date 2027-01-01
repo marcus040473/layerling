@@ -112,6 +112,12 @@ Dostępny jest jednoliniowy szybki start dla Windows i Mac, gotowy obraz Docker 
 
 Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 
+### Moja własna kopia kończy pracę z komunikatem „JavaScript heap out of memory”. Co teraz?
+
+Małemu serwerowi na twoim komputerze zabrakło pamięci, gdy przygotowywał layerling. Zdarzało się to na komputerach z około 8 GB pamięci; nowsze wersje potrzebują jej znacznie mniej. Zamknij okno „layerling server” i uruchom layerling skrótem „Start layerling”: najpierw pobierze on aktualizację. Jeśli layerling został pobrany jako plik ZIP, pobierz aktualny. Dopóki twoja kopia nie działa, możesz używać layerling.com, które nie potrzebuje serwera na twoim komputerze. Projekty z własnej kopii tam się nie pojawią, bo przeglądarka przechowuje je osobno dla każdego adresu; nie są stracone.
+
+Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
+
 ### Jakie przeglądarki i tablety działają?
 
 Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy. Brave też potrafi zapisywać do twoich plików i folderu kopii zapasowych, gdy otworzysz `brave://flags`, ustawisz **File System Access API** na Enabled i uruchomisz Brave ponownie; domyślnie jest to tam wyłączone. Na tablecie długie przytrzymanie otwiera menu kontekstowe wraz z {{ui:contextMenu.selectMultiple}}, dwa palce powiększają i przesuwają widok, a {{ui:camera.touchRotate}} oraz przycisk uchwytów dotykowych na pasku widoku chronią przed przypadkowym przesuwaniem; rysik Apple Pencil lub S Pen działa dokładniej niż palec. Na iPadzie lub iPhonie zainstaluj layerling przez Udostępnij → „Dodaj do ekranu początkowego”, aby siedmiodniowa reguła Safari nie usunęła projektów.
@@ -410,7 +416,7 @@ Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solid
 
 ### Dlaczego mój otwór gwintowany jest mniejszy niż wpisany rozmiar?
 
-Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica. Jeśli otwór jest z jednej strony węższy niż z drugiej, gwint jest stożkowy, często po rozmiarze rury NPT, którego wymiary później zmieniono. Kliknij {{ui:inspector.threadMakeStraight}} we właściwościach, dla otworu i dla śruby. {{ui:prop.clearance}} liczy się tylko dla typu {{ui:thread.bore}}: {{ui:thread.rod}} użyty jako otwór nie ma luzu.
+Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica. Jeśli otwór jest z jednej strony węższy niż z drugiej, gwint jest stożkowy, często po rozmiarze rury NPT, którego wymiary później zmieniono. Kliknij {{ui:inspector.threadMakeStraight}} we właściwościach, dla otworu i dla śruby. {{ui:prop.clearance}} liczy się tylko dla typu {{ui:thread.bore}}: {{ui:thread.rod}} użyty jako otwór nie ma luzu. Wiersz pod polem {{ui:prop.diameter}} pokazuje obie szerokości, a {{ui:thread.counterpart}} dodaje pasującą część razem z luzem.
 
 Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
 
@@ -512,6 +518,14 @@ W oknie {{ui:editor.tool.hollow}} włącz {{ui:shell.floorOwn}} i ustaw {{ui:she
 
 Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
 
+### Jak zrobić wkład z przegródkami do szuflady?
+
+Dodaj pudełko nieco mniejsze niż wnętrze szuflady, kliknij {{ui:editor.tool.hollow}} i zostaw otwartą tylko ściankę {{ui:shell.side.top}}. Rozwiń {{ui:shell.extras}} i włącz {{ui:shell.dividers}}: w trybie {{ui:shell.dividersGrid}} ustawiasz, ile przegród idzie w poprzek i wzdłuż, w trybie {{ui:shell.dividersManual}} sam ustawiasz każdą ściankę, więc przegródki mogą mieć różne rozmiary. Potem kliknij {{ui:shell.apply}}. Aby później zmienić przegrody, ponownie otwórz {{ui:editor.tool.hollow}} na tym pudełku.
+
+Jeśli zaczynasz od pudełka zewnętrznego, zaznacz {{ui:shell.insert}}: przegrody stają się osobną tacką, która mieści się w środku. Szuflada z otwartym bokiem dostaje tylko luźną tackę bez przegród, dlatego do dzielonej szuflady wydrukuj wkład jako osobną część i włóż go do środka.
+
+Więcej: [Drążenie brył](chapter:edges-and-hollowing#drazenie-bryl)
+
 ### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
 
 Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na punkt obok elementu, oddalony od niego o tyle, ile ma wynosić promień pierścienia, albo przed otwarciem szyku kliknij ścianę w pobliżu tego punktu narzędziem {{ui:editor.tool.rotationPivot}}.
@@ -532,6 +546,8 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
 Jeśli dom jest jedną bryłą, najpierw odetnij dach: ustaw {{ui:split.orientation}} na **Z**, przesuń płaszczyznę tuż pod dach i podziel. Potem zaznacz tylko dolną część i podziel ją tam, gdzie chcesz. Aby wykonać drugie cięcie w poprzek pierwszego, zaznacz obie połowy.
 
+Aby ciąć tylko w jednym miejscu, na przykład odciąć figurce palec, użyj kształtu {{ui:shape.box}} jako narzędzia tnącego. Dodaj go, ustaw jako {{ui:inspector.hole}}, a potem umieść i obróć tak, by zakrywał wszystko poza cięciem i nic więcej: jego ściana jest płaszczyzną cięcia. Zaznacz model i {{ui:shape.box}} i kliknij {{ui:editor.tool.group}}. Aby zachować odcięty kawałek jako osobną część, zostaw {{ui:shape.box}} jako {{ui:inspector.solid}}, zaznacz oba, kliknij {{ui:editor.tool.cutOut}} z modelem jako {{ui:cutOut.host}}, włącz {{ui:cutOut.keepBoth}} i ustaw {{ui:cutOut.clearance}} na 0.
+
 Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
 ### Jak wybrać, która połowa po podziale dostanie kołki?
@@ -545,6 +561,14 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}}). Ustaw oba kontury na {{ui:loft.round}}, nadaj dołowi i górze własną szerokość i długość (twoje dwie średnice), ustaw wysokość i {{ui:prop.loftWall}}, na przykład 3 mm: bryła stanie się rurą otwartą z obu stron. {{ui:prop.loftTopWall}} nadaje górze własną ściankę, przesunięcie i pochylenie góry odchylają ją na bok, jak przy dzióbku do nalewania, a {{ui:prop.loftSegments}} określa, jak okrągły będzie kształt.
 
 Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
+
+### Jak uzyskać wzór Woronoja na dowolnej bryle?
+
+Zaznacz bryłę, kliknij {{ui:editor.tool.hollow}}, pozostaw kierunek {{ui:shell.direction.inward}} i włącz {{ui:shell.openWall}}: komórki Woronoja zostaną wycięte przez całą ściankę. {{ui:shell.openWallCell}} i {{ui:shell.openWallWeb}} określają, jak drobny jest wzór. Jeśli komórek nie da się wyciąć, na przykład w małej lub płaskiej bryle, zmniejsz je. {{ui:shape.vase}} i otwierane {{ui:shape.egg}} mają ten sam przełącznik we własnych ustawieniach.
+
+Jeśli wzór ma leżeć tylko na powierzchni, użyj {{ui:inspector.surfaceTexture}} ze wzorem {{ui:surfaceTexture.cells}}. Do płaskiej płytki z komórkami użyj {{ui:shape.patties}} ze wzorem {{ui:patties.pattern.cells}}; gdy {{ui:prop.pattiesMode}} to {{ui:patties.mode.pieces}}, a całość ustawisz jako {{ui:inspector.hole}}, po zgrupowaniu wytną one komórki w innej bryle.
+
+Więcej: [Drążenie brył](chapter:edges-and-hollowing#drazenie-bryl)
 
 ### Jak uzyskać wzór Woronoja na otwieranym jajku?
 

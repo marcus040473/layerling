@@ -112,6 +112,12 @@ Windows と Mac 向けの1行クイックスタート、既製の Docker イメ�
 
 くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
 
+### 自分のコピーが「JavaScript heap out of memory」で止まります。どうすればよいですか？
+
+パソコン上の小さなサーバーが、layerling を準備している間にメモリ不足になりました。メモリが約 8 GB のパソコンで起きていましたが、新しいバージョンではずっと少なくてすみます。「layerling server」のウィンドウを閉じ、ショートカット「Start layerling」で layerling を起動してください。先にアップデートを取得します。ZIP ファイルでダウンロードした場合は、最新のものをダウンロードしてください。自分のコピーがまた動くまでは、パソコンにサーバーがいらない layerling.com を使えます。ブラウザーはアドレスごとに分けて保存するため、自分のコピーのデザインはそこには表示されませんが、失われてはいません。
+
+くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
+
 ### どのブラウザーやタブレットで使えますか？
 
 コンピューター、タブレット、スマートフォンの Chrome、Edge、Firefox、Safari で動きます。3D ビューには WebGL が必要です。自分のファイルやフォルダーへの書きこみ、バックアップフォルダー、ダブルクリックで .lyl ファイルを開く機能など、いくつかは Chrome と Edge だけで使えます。タブレットでは、指がマウスの左ボタンと同じ働きをします。Brave でも、`brave://flags` を開いて **File System Access API** を Enabled にしてから Brave を再起動すると、自分のファイルやバックアップフォルダーに書きこめるようになります（最初はオフになっています）。タブレットでは長押しで右クリックメニューと {{ui:contextMenu.selectMultiple}} が開き、2本指で拡大縮小と移動ができ、ビューバーの {{ui:camera.touchRotate}} とタッチハンドルボタンで誤操作を防げます。Apple Pencil や S Pen は指より精密に操作できます。iPad や iPhone では共有 →「ホーム画面に追加」からインストールすると、Safari の7日間データ削除ルールの対象外になります。
@@ -410,7 +416,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 ### ねじ穴が入力したサイズより小さくなるのはなぜですか？
 
-ビューでねじ穴に表示される幅には、入口の面取りが含まれています。面取りはねじそのものより広がっています。そこに 97.5 mm と入力すると、ピッチ 2 mm のねじは約 95.3 mm になり、ピッチも少し変わります。代わりに、プロパティパネルの{{ui:prop.diameter}}に寸法を入力してください。穴と、それに合うボルトの両方に入力し、{{ui:prop.pitch}}も同じ値にします。すると{{ui:prop.clearance}}の値が穴に加わり、穴は広くなります。狭くなることはありません。ねじ山の先端どうしの間で測ると、どのねじ穴も直径より狭くなります。穴の片方の端がもう片方より狭い場合、ねじはテーパーになっています。NPT の管サイズを選んだあとで寸法を変えると、テーパーが残ることがよくあります。穴とボルトの両方で、プロパティの{{ui:inspector.threadMakeStraight}}をクリックしてください。{{ui:prop.clearance}}が効くのは{{ui:thread.bore}}だけです。穴として使う{{ui:thread.rod}}には遊びがありません。
+ビューでねじ穴に表示される幅には、入口の面取りが含まれています。面取りはねじそのものより広がっています。そこに 97.5 mm と入力すると、ピッチ 2 mm のねじは約 95.3 mm になり、ピッチも少し変わります。代わりに、プロパティパネルの{{ui:prop.diameter}}に寸法を入力してください。穴と、それに合うボルトの両方に入力し、{{ui:prop.pitch}}も同じ値にします。すると{{ui:prop.clearance}}の値が穴に加わり、穴は広くなります。狭くなることはありません。ねじ山の先端どうしの間で測ると、どのねじ穴も直径より狭くなります。穴の片方の端がもう片方より狭い場合、ねじはテーパーになっています。NPT の管サイズを選んだあとで寸法を変えると、テーパーが残ることがよくあります。穴とボルトの両方で、プロパティの{{ui:inspector.threadMakeStraight}}をクリックしてください。{{ui:prop.clearance}}が効くのは{{ui:thread.bore}}だけです。穴として使う{{ui:thread.rod}}には遊びがありません。{{ui:prop.diameter}}の下の行に両方の幅が表示され、{{ui:thread.counterpart}}でクリアランス込みの合う部品を追加できます。
 
 くわしくは：[3D プリント用のねじ](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[面を外に押し出す・内にへこませる](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### 引き出し用の仕切り付き中箱を作るには？
+
+引き出しの内側より少し小さい箱を追加し、{{ui:editor.tool.hollow}} をクリックして {{ui:shell.side.top}} だけを開けます。{{ui:shell.extras}} を開いて {{ui:shell.dividers}} をオンにします。{{ui:shell.dividersGrid}} では横と縦の枚数を指定し、{{ui:shell.dividersManual}} では壁を一枚ずつ自分で置くので、区画の大きさを変えられます。最後に {{ui:shell.apply}} をクリックします。あとで仕切りを変えるには、その箱で {{ui:editor.tool.hollow}} をもう一度開きます。
+
+外側の箱から作る場合は {{ui:shell.insert}} にチェックを入れると、仕切りが中に収まる別のトレイになります。側面が開いた引き出しには、仕切りのない取り出しトレイしか作れないため、仕切り付きにするには中箱を別の部品として印刷して中に入れてください。
+
+くわしくは：[ボディを中空にする](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 円形パターンのコピーが大きく離れるのはなぜですか？
 
 円形パターンはコピーを中心の周りに回し、部品からその中心までの距離が半径になります。回転の中心を設定していないと、中心はプレートの真ん中です。そのため、真ん中から離れた部品は大きな円になります。輪を小さくするには、パターンの {{ui:array.centerX}} と {{ui:array.centerY}} を部品の横にある点に設定するか（その点から部品までの距離が輪の半径になります）、パターンを開く前に {{ui:editor.tool.rotationPivot}} でその点の近くの面をクリックしてください。
@@ -532,6 +546,8 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 家が1つのボディなら、先に屋根を切り離します。{{ui:split.orientation}} を **Z** にし、平面を屋根のすぐ下へ動かして分割してください。次に下の部分だけを選び、好きな位置で分割します。最初の切断と交差する2回目の切断では、両方の半分を選択してください。
 
+フィギュアの指を切り落とすように、一か所だけを切りたいときは、{{ui:shape.box}}を切断用の道具にします。追加して{{ui:inspector.hole}}にし、切り口より先の部分だけをすべて覆うように配置して回転させます。その面が切断面になります。モデルと{{ui:shape.box}}を選択して{{ui:editor.tool.group}}をクリックします。切り落とした部分を別のパーツとして残すには、{{ui:shape.box}}を{{ui:inspector.solid}}のままにして両方を選択し、{{ui:editor.tool.cutOut}}をクリックして、モデルを{{ui:cutOut.host}}にし、{{ui:cutOut.keepBoth}}をオンにして{{ui:cutOut.clearance}}を0にします。
+
 くわしくは：[分割](chapter:solids-and-holes#splitting)
 
 ### 分割したどちらの半分にピンを付けるか選ぶには？
@@ -545,6 +561,14 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 シェイプライブラリ（{{ui:library.section.vessels}}）から{{ui:shape.loft}}を選びます。両方の輪郭を{{ui:loft.round}}にし、下と上にそれぞれ幅と長さ（2つの直径）を設定し、高さと{{ui:prop.loftWall}}（たとえば3 mm）を設定すると、両端が開いた筒になります。{{ui:prop.loftTopWall}}で上側に別の壁厚を付けられ、上側のずらしと傾きで注ぎ口のように横へ傾けられ、{{ui:prop.loftSegments}}で丸さが決まります。
 
 くわしくは：[ロフト](chapter:threads-and-mechanics#loft)
+
+### どんなボディにもボロノイ模様を入れるにはどうすればいいですか？
+
+ボディを選んで {{ui:editor.tool.hollow}} をクリックし、向きは {{ui:shell.direction.inward}} のまま {{ui:shell.openWall}} をオンにします。ボロノイのセルが壁を貫いて切り抜かれます。模様の細かさは {{ui:shell.openWallCell}} と {{ui:shell.openWallWeb}} で決まります。小さいボディや平たいボディなどでセルを切り抜けないときは、セルを小さくしてください。{{ui:shape.vase}} と、開閉できる {{ui:shape.egg}} には、それぞれの設定に同じスイッチがあります。
+
+表面だけに模様を付けるなら、{{ui:inspector.surfaceTexture}} で模様 {{ui:surfaceTexture.cells}} を選びます。セル模様の平らな板には {{ui:shape.patties}} の模様 {{ui:patties.pattern.cells}} を使います。{{ui:prop.pattiesMode}} を {{ui:patties.mode.pieces}} にして {{ui:inspector.hole}} に変え、別のボディとグループ化すると、そのボディにセルが切り抜かれます。
+
+くわしくは：[ボディを中空にする](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 開閉できる卵にボロノイ模様を入れるにはどうすればいいですか？
 

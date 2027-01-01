@@ -10,7 +10,7 @@ import { isWheelChoice, isWheelSwitch, isWheelText, WHEEL_CHOICES, WHEEL_SIGNED_
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
-import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
+import { LYL_CREATED_WITH_VERSION, LYL_MAX_DIMENSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 import { customFontEntry, readingPassingFonts, registerCustomFont } from "@/lib/textFonts";
 // webpack takes a name for the file's own when its import stands below this line, and the build fails.
 export { readingPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
@@ -139,6 +139,9 @@ export const LYL_LIMITS = {
   meshNumbers: 30_000_000,
   displayEdgeNumbers: 30_000_000,
 } as const;
+
+/** The panels and the assistant's commands end at 512 sides, 256 steps and 24 segments; well above that a body can still be built. */
+const MAX_DIVISIONS = [["sides", 2048], ["segments", 128], ["steps", 512]] as const;
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
@@ -560,7 +563,7 @@ function safeNodeToken(value: string) {
 }
 
 function safeArchivePath(path: string) {
-  return Boolean(path)
+  return typeof path === "string" && Boolean(path)
     && !path.startsWith("/")
     && !path.startsWith("\\")
     && !/^[a-z]:/i.test(path)
@@ -655,6 +658,7 @@ async function storeSettingPictures<T>(value: T, builder: LylArchiveBuilder): Pr
       if (picture && typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) {
         const { data, ...rest } = picture;
         const next = { ...rest, dataAssetId: (await builder.addTextAsset("image", data as string, SETTING_PICTURE_MEDIA_TYPE)).id };
+        if (key === "photo") builder.photoSettingPicture = true;
         ((frame.copy ??= { ...record }) as Record<string, unknown>)[key] = next;
         continue;
       }
@@ -1128,7 +1132,7 @@ const cleanGroupedObjectIds = new WeakSet<readonly WorkplaneShape[]>();
  * `chars` is the length of all of it without the placeholders of its id, `ids` how many of those there are, and
  * `fields` what its nodes come to in LYL_LIMITS.nodeFields.
  */
-type StateParts = { roots: string; nodes: string[]; tail: string; chars: number; ids: number; fields: number };
+type StateParts = { roots: string; nodes: string[]; tail: string; chars: number; ids: number; fields: number; hasPhotoPicture: boolean };
 
 const placeholdersIn = (text: string) => text.split(STATE_ID_PLACEHOLDER).length - 1;
 
@@ -1164,6 +1168,8 @@ function renameSerializedState(state: LylStateV1, from: string, to: string) {
 class LylArchiveBuilder {
   readonly files: Record<string, Uint8Array | LazyZipFile> = {};
   readonly assets: LylAssetRecordV1[] = [];
+  /** Set when a `photo` setting picture (lithophane or lampshade photoWall) is extracted as a file. */
+  photoSettingPicture = false;
   readonly sourceIdMap = new Map<string, string>();
   private readonly recordByKindAndHash = new Map<string, LylAssetRecordV1>();
   private paintFiles = 0;
@@ -1976,8 +1982,12 @@ export async function exportLylProject(input: LylProjectExportInput) {
   let stateChars = 0;
   let references = 0;
   let fields = 0;
+  let hasPhotoSettingPicture = false;
   const poolFits = () => references <= LYL_LIMITS.nodeRefs && fields <= LYL_LIMITS.nodeFields;
   const addState = (id: string, parts: StateParts) => {
+    // More bodies than the reader takes: refused here, not written and then refused on opening.
+    if (parts.nodes.length > LYL_LIMITS.objectsPerState) throw new Error(PROJECT_TOO_LARGE_TEXT);
+    if (parts.hasPhotoPicture) hasPhotoSettingPicture = true;
     const listed = parts.nodes.map((text, index) => {
       let number = numbers.get(text);
       if (number === undefined) {
@@ -2009,7 +2019,11 @@ export async function exportLylProject(input: LylProjectExportInput) {
         addState(stateId, cached.parts);
         reusedStates.set(stateId, cached);
       } else {
+        const hadPhotoBefore = builder.photoSettingPicture;
+        builder.photoSettingPicture = false;
         const { result: state, used } = await builder.recording(() => serializeState(STATE_ID_PLACEHOLDER, entry.shapes, builder, sourceAssetsByArchiveId, normalizeNotes(entry.notes), stateId as string));
+        const hasPhotoPicture = builder.photoSettingPicture;
+        builder.photoSettingPicture = hadPhotoBefore || hasPhotoPicture;
         const roots = JSON.stringify(state.rootNodeIds);
         const nodes = state.nodes.map((node) => JSON.stringify(node));
         const tail = state.notes ? `,"notes":${JSON.stringify(state.notes)}` : "";
@@ -2021,6 +2035,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
           chars: nodes.reduce((chars, node) => chars + node.length + 1, roots.length + tail.length) - ids * STATE_ID_PLACEHOLDER.length,
           ids,
           fields: state.nodes.reduce((count, node) => count + nodeFieldCount(node), 0),
+          hasPhotoPicture,
         };
         serializedStateCache.set(entry, { sourceKey, parts, used });
         addState(stateId, parts);
@@ -2075,8 +2090,16 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const cornerRulers = normalizeSavedCornerRulers(input.cornerRulers === undefined ? readCornerRulers(input.projectId) : input.cornerRulers);
   const tapeMeasurements = normalizeSavedTape(input.tapeMeasurements === undefined ? readTape(input.projectId) : input.tapeMeasurements);
   const selectedWorkplaneId = placementWorkplaneIsBase(placementWorkplane) ? "workplane-base" : "workplane-active";
-  const settingPicturesVersion = builder.assets.some((asset) => asset.mediaType === SETTING_PICTURE_MEDIA_TYPE) ? LYL_SETTING_PICTURES_FORMAT_VERSION : 0;
-  const filesVersion = builder.assets.some((asset) => asset.kind === "paint") ? LYL_PAINT_FILES_FORMAT_VERSION : settingPicturesVersion;
+  // Readers up to format 6 (1.220.0) only restore `imageOwn` and `patternImage` setting pictures;
+  // a `photo` asset (lampshade photoWall / lithophane) needs a format-7 reader so 1.220.0 refuses it
+  // instead of opening without the photo and dropping the asset on its next save.
+  const settingPicturesVersion = hasPhotoSettingPicture
+    ? LYL_NODE_POOL_FORMAT_VERSION
+    : builder.assets.some((asset) => asset.mediaType === SETTING_PICTURE_MEDIA_TYPE)
+      ? LYL_SETTING_PICTURES_FORMAT_VERSION
+      : 0;
+  const paintVersion = builder.assets.some((asset) => asset.kind === "paint") ? LYL_PAINT_FILES_FORMAT_VERSION : 0;
+  const filesVersion = Math.max(settingPicturesVersion, paintVersion);
   const poolVersion = pooled ? LYL_NODE_POOL_FORMAT_VERSION : 0;
   const document: Omit<LylProjectDocumentV1, "states"> & { states: typeof STATES_PLACEHOLDER; nodePool?: typeof NODE_POOL_PLACEHOLDER } = {
     schema: LYL_SCHEMA_ID,
@@ -2487,10 +2510,20 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   for (const field of ["y", "rotationX", "rotationZ"] as const) {
     if (definition[field] !== undefined && definition[field] !== null) finiteNumber(definition[field], `${label}.${field}`);
   }
+  // How finely a round body is divided: a count far beyond what any control gives kept the page busy for good.
+  // What is no number counts as not set, so the other bodies of the design still open.
+  for (const [field, most] of MAX_DIVISIONS) {
+    const value = definition[field];
+    if (value === undefined || value === null) continue;
+    if (typeof value !== "number") delete definition[field];
+    else if (value > most) definition[field] = most;
+  }
+  // A height above the plate that is no number is read as a missing one is, which a number without a value is saved as.
+  if (definition.elevation !== undefined && !Number.isFinite(definition.elevation)) definition.elevation = null;
   if ((definition.width as number) <= 0 || (definition.depth as number) <= 0 || (definition.height as number) <= 0) {
     throw new Error(`${label} has non-positive dimensions`);
   }
-  if ([definition.width, definition.depth, definition.height].some((value) => Math.abs(value as number) > 1e9)) {
+  if ([definition.width, definition.depth, definition.height].some((value) => Math.abs(value as number) > LYL_MAX_DIMENSION)) {
     throw new Error(`${label} dimensions exceed the supported range`);
   }
   if (definition.importedMesh || definition.groupedShapes || definition.edgeTreatmentHistory || definition.cadBrep) {
@@ -2826,7 +2859,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     ["width", "depth", "height", "size", "rotation", "rotationX", "rotationZ"].forEach((field) => {
       finiteNumber(source[field], `${label}.parametricSource.${field}`);
     });
-    if ([source.width, source.depth, source.height].some((value) => (value as number) <= 0 || Math.abs(value as number) > 1e9)) {
+    if ([source.width, source.depth, source.height].some((value) => (value as number) <= 0 || Math.abs(value as number) > LYL_MAX_DIMENSION)) {
       throw new Error(`${label}.parametricSource dimensions are outside the supported range`);
     }
   }
@@ -3305,10 +3338,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.gridfinityType !== undefined && definition.gridfinityType !== "bin" && definition.gridfinityType !== "baseplate" && definition.gridfinityType !== "tray") {
       throw new Error(`${label}.gridfinityType is invalid`);
     }
-    for (const key of ["gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityLipStoppers", "gridfinityClipNotches", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelSwap", "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid"] as const) {
+    for (const key of ["gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityLipStoppers", "gridfinityClipNotches", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelSwap", "gridfinityLabelCatch", "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
-    for (const key of ["gridfinityLabelBackWidth", "gridfinityClipCount", "gridfinityPuzzleFit", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelWedgeAngle", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight", "gridfinityLabelOutsideLengthBack", "gridfinityLabelOutsideLengthFront", "gridfinityLabelOutsideLengthLeft", "gridfinityLabelOutsideLengthRight", "gridfinityLabelOutsideWidthBack", "gridfinityLabelOutsideWidthFront", "gridfinityLabelOutsideWidthLeft", "gridfinityLabelOutsideWidthRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityOpeningCornerSize", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight"] as const) {
+    for (const key of ["gridfinityLabelBackWidth", "gridfinityClipCount", "gridfinityPuzzleFit", "gridfinityLabelCatchShelf", "gridfinityLabelCatchWall", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelWedgeAngle", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight", "gridfinityLabelOutsideLengthBack", "gridfinityLabelOutsideLengthFront", "gridfinityLabelOutsideLengthLeft", "gridfinityLabelOutsideLengthRight", "gridfinityLabelOutsideWidthBack", "gridfinityLabelOutsideWidthFront", "gridfinityLabelOutsideWidthLeft", "gridfinityLabelOutsideWidthRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityOpeningCornerSize", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       // Only an offset runs both ways along a wall.
@@ -3715,8 +3748,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // A gear's turned cross hole (lib/shaftBore), as on the other gears; null reads as not set.
     if (definition.boreRotation !== undefined && definition.boreRotation !== null) finiteNumber(definition.boreRotation, `${label}.boreRotation`);
     // The own fits of the underside and its pins, within the limits of the fit, and the wall thickness within its own;
-    // null reads as not set, so they follow brickPlay and the usual wall.
-    for (const [key, { min, max }] of [["brickPlayUnder", BRICK_LIMITS.brickPlay], ["brickPlayPins", BRICK_LIMITS.brickPlay], ["brickWall", BRICK_WALL_LIMITS]] as const) {
+    // null reads as not set, so they follow brickPlay, or are the usual hole and wall.
+    for (const [key, { min, max }] of [["brickPlayUnder", BRICK_LIMITS.brickPlay], ["brickPlayPins", BRICK_LIMITS.brickPlay], ["brickPlayBore", BRICK_LIMITS.brickPlay], ["brickWall", BRICK_WALL_LIMITS]] as const) {
       if (definition[key] === undefined || definition[key] === null) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < min || value > max) throw new Error(`${label}.${key} must be between ${min} and ${max}`);
@@ -3905,7 +3938,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder, the grip notches and the snap lock: a design saved before them has none, off as it was.
-    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock"] as const) {
+    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock", "skadisPieceScrews"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
     // Hooks and pegs placed by hand on the back: a design saved before them places them itself, as it did.

@@ -112,6 +112,12 @@ Existe um arranque rápido de uma linha para Windows e Mac, uma imagem Docker pr
 
 Mais informações: [Executar por conta própria](chapter:offline-and-install#executar-por-conta-propria)
 
+### A minha própria cópia para com "JavaScript heap out of memory". E agora?
+
+O pequeno servidor no teu computador ficou sem memória enquanto preparava o layerling. Isto acontecia em computadores com cerca de 8 GB de memória; as versões mais recentes precisam de muito menos. Fecha a janela "layerling server" e inicia o layerling com o atalho "Start layerling": primeiro transfere a atualização. Se transferiste o layerling como ficheiro ZIP, transfere o atual. Até a tua cópia voltar a funcionar, podes usar layerling.com, que não precisa de servidor no teu computador. Os projetos da tua própria cópia não aparecem lá, porque o navegador guarda-os separadamente para cada endereço; não estão perdidos.
+
+Mais informações: [Executar por conta própria](chapter:offline-and-install#executar-por-conta-propria)
+
 ### Que navegadores e tablets funcionam?
 
 Chrome, Edge, Firefox e Safari, num computador, num tablet ou num telemóvel; a vista 3D precisa de WebGL. Há algumas coisas que só o Chrome e o Edge conseguem fazer: gravar nos teus próprios ficheiros e pastas, usar a pasta de cópias de segurança e abrir ficheiros .lyl com um duplo clique. Num tablet, um dedo faz o que faz o botão esquerdo do rato. O Brave também consegue gravar nos teus ficheiros e na pasta de cópias, se abrires `brave://flags`, puseres **File System Access API** em Enabled e reiniciares o Brave; aí vem desligado de início. Num tablet, uma pressão longa abre o menu de clique direito com {{ui:contextMenu.selectMultiple}}, dois dedos fazem zoom e movem a vista, e {{ui:camera.touchRotate}} juntamente com o botão de pegas táteis na barra de vistas evitam movimentos acidentais; um Apple Pencil ou S Pen trabalha com maior precisão do que um dedo. No iPad ou iPhone, instala o layerling através de Partilhar → «Adicionar ao ecrã principal» para que a regra dos sete dias do Safari não apague os teus projetos.
@@ -410,7 +416,7 @@ Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](cha
 
 ### Porque é que o meu furo roscado mede menos do que o tamanho que escrevi?
 
-A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga.
+A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga. A linha por baixo de {{ui:prop.diameter}} mostra as duas larguras, e {{ui:thread.counterpart}} adiciona uma peça que serve, com a folga incluída.
 
 Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +518,14 @@ Na janela {{ui:editor.tool.hollow}}, ativa {{ui:shell.floorOwn}} e define {{ui:s
 
 Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Como faço um organizador com compartimentos para uma gaveta?
+
+Adiciona uma caixa um pouco menor do que o interior da gaveta, clica em {{ui:editor.tool.hollow}} e deixa aberta apenas a face {{ui:shell.side.top}}. Abre {{ui:shell.extras}} e ativa {{ui:shell.dividers}}: com {{ui:shell.dividersGrid}} defines quantas ficam na largura e no comprimento; com {{ui:shell.dividersManual}} colocas cada parede, pelo que os compartimentos podem ter tamanhos diferentes. Depois clica em {{ui:shell.apply}}. Para mudar as divisórias mais tarde, abre {{ui:editor.tool.hollow}} nessa caixa outra vez.
+
+Se começares pela caixa exterior, marca {{ui:shell.insert}}: as divisórias passam a ser um tabuleiro separado que cabe dentro. Uma gaveta com um lado aberto só aceita um tabuleiro solto sem divisórias; para uma gaveta dividida, imprime o encaixe como peça própria e coloca-o dentro.
+
+Mais informações: [Esvaziar corpos](chapter:edges-and-hollowing#esvaziar-corpos)
+
 ### Porque ficam as cópias de um padrão circular tão afastadas?
 
 Um padrão circular roda as cópias em torno de um centro, e a distância da peça a esse centro é o raio. Se não definires um ponto de rotação, o centro é o meio da base. Uma peça afastada do meio fica por isso com um círculo grande. Para um anel justo, põe {{ui:array.centerX}} e {{ui:array.centerY}} do padrão num ponto ao lado da peça, a uma distância dela igual ao raio que o anel deve ter, ou clica numa face perto desse ponto com {{ui:editor.tool.rotationPivot}} antes de abrires o padrão.
@@ -532,6 +546,8 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
 Se a casa for um único corpo, separa primeiro o telhado: define {{ui:split.orientation}} como **Z**, move o plano para logo abaixo do telhado e divide. Depois seleciona só a parte de baixo e divide-a onde quiseres. Para um segundo corte que cruze o primeiro, seleciona as duas metades.
 
+Para cortar num só sítio, por exemplo um dedo de uma figura, usa a forma {{ui:shape.box}} como ferramenta de corte. Adiciona-a, define-a como {{ui:inspector.hole}} e posiciona-a e roda-a de modo a cobrir tudo para além do corte e nada mais: a sua face é o plano de corte. Seleciona o modelo e a forma {{ui:shape.box}} e clica em {{ui:editor.tool.group}}. Para manter o pedaço cortado como uma peça própria, deixa a forma {{ui:shape.box}} como {{ui:inspector.solid}}, seleciona ambos, clica em {{ui:editor.tool.cutOut}} com o modelo como {{ui:cutOut.host}}, ativa {{ui:cutOut.keepBoth}} e define {{ui:cutOut.clearance}} como 0.
+
 Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
 ### Como escolho qual metade de uma divisão recebe os pinos?
@@ -545,6 +561,14 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 Escolhe {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vessels}}). Define os dois contornos como {{ui:loft.round}}, dá à base e ao topo largura e comprimento próprios (os teus dois diâmetros), ajusta a altura e uma {{ui:prop.loftWall}}, por exemplo 3 mm: o corpo passa a ser um tubo aberto nas duas pontas. {{ui:prop.loftTopWall}} dá ao topo uma parede própria, o deslocamento e a inclinação do topo inclinam-no para o lado, como num bico de vazamento, e {{ui:prop.loftSegments}} define o quão redondo fica.
 
 Mais informações: [Transição entre perfis](chapter:threads-and-mechanics#transicao-entre-perfis)
+
+### Como coloco um padrão Voronoi em qualquer corpo?
+
+Seleciona o corpo, clica em {{ui:editor.tool.hollow}}, deixa a direção em {{ui:shell.direction.inward}} e ativa {{ui:shell.openWall}}: as células de Voronoi atravessam toda a parede. {{ui:shell.openWallCell}} e {{ui:shell.openWallWeb}} definem a finura do padrão. Se não for possível cortar as células, por exemplo num corpo pequeno ou plano, torna-as mais pequenas. {{ui:shape.vase}} e um {{ui:shape.egg}} que abre têm a mesma opção nas próprias definições.
+
+Se o padrão deve ficar só na superfície, usa {{ui:inspector.surfaceTexture}} com o padrão {{ui:surfaceTexture.cells}}. Para uma placa plana com células, usa {{ui:shape.patties}} com o padrão {{ui:patties.pattern.cells}}; com {{ui:prop.pattiesMode}} em {{ui:patties.mode.pieces}} e transformadas em {{ui:inspector.hole}}, cortam as células noutro corpo quando agrupas os dois.
+
+Mais informações: [Esvaziar corpos](chapter:edges-and-hollowing#esvaziar-corpos)
 
 ### Como coloco um padrão Voronoi num ovo que abre?
 

@@ -507,7 +507,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
 
     const addShape = new Function(
       "useCallback", "brailleCruiseReqRef", "setCruiseAsset", "storeRecentShape",
-      "iconTagAsset", "qrCodeAsset", "toolInsertAsset", "lightLettersAsset", "sbcBoardAsset", "fanAsset", "stepperMotorAsset", "linearRailAsset",
+      "iconTagAsset", "qrCodeAsset", "toolInsertAsset", "lightLettersAsset", "tubeHolderAsset", "sbcBoardAsset", "fanAsset", "stepperMotorAsset", "linearRailAsset",
       "foldingHandleAsset", "frenchCleatAsset", "energyChainAsset", "wormGearSetAsset",
       "setQrCodePanelOpen", "setToolInsertPanelOpen", "setLightLettersPanelOpen", "openLightLetters", "iconTagReadRunRef", "setIconTagReplace",
       "setIconTagPanelOpen", "setToolInsertEditId", "placeSbcBoardRef", "placeFanRef",
@@ -522,7 +522,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
       code,
     )(
       (cb: unknown) => cb, { current: 0 }, () => undefined, () => undefined,
-      { id: "icon" }, { id: "qr" }, { id: "ti" }, { id: "ll" }, { id: "sbc" }, { id: "fan" }, { id: "stepperMotor" }, { id: "linearRail" },
+      { id: "icon" }, { id: "qr" }, { id: "ti" }, { id: "ll" }, { id: "th" }, { id: "sbc" }, { id: "fan" }, { id: "stepperMotor" }, { id: "linearRail" },
       { id: "fh" }, { id: "fc" }, { id: "ec" }, { id: "wg" },
       () => undefined, () => undefined, () => undefined, () => undefined, { current: 0 }, () => undefined,
       () => undefined, () => undefined, { current: null }, { current: null },
@@ -636,7 +636,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
       "useCallback", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchOnScreenRef", "geometryAbortRef",
       "newestClipboard", "clipboardCopiedAtRef", "clipboard", "pageClipboard", "readSharedClipboard",
       "readSystemClipboard", "systemClipboardShapes", "setNotice", "t", "setClipboard", "shapeNamesIn",
-      "shapesRef", "cloneWorkplaneShapesWithFreshIds", "withCopyName", "copyNamePatterns", "workspaceSettingsRef",
+      "shapesRef", "cloneWorkplaneShapesWithFreshIds", "createCopyNamer", "copyNamePatterns", "workspaceSettingsRef",
       "plateIndexAt", "pasteAtShift", "snapGridStep", "snapGridRef", "plateCenterX", "plateCenterZ",
       "workspaceSettings", "madeToKeep", "pasteCenteringShift", "placementWorkplaneRef", "cleanNearZero",
       "pasteNudged", "placementWorkplaneIsBase", "ontoActivePlate", "commitShapes", "tPlural",
@@ -645,7 +645,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
       (cb: unknown) => cb, { current: { projectId: "p1" } }, pasteJumpRef, { current: null }, { current: false }, { current: new AbortController() },
       () => ({ copiedAt: 1, shapes: [{ id: "c1" }] }), { current: 0 }, [], null, () => null,
       () => new Promise((r) => { releaseClip = r; }), () => null, (m: string) => pasteUndoNotices.push(m), (k: string) => k, () => undefined, () => new Set(),
-      { current: [] }, (s: unknown) => s, (s: unknown) => s, () => [], { current: {} },
+      { current: [] }, (s: unknown) => s, () => (s: unknown) => s, () => [], { current: {} },
       () => 0, () => null, () => 1, { current: 1 }, () => 0, () => 0,
       { pasteCentered: false }, (fn: () => unknown) => fn(), () => null, { current: {} }, (n: number) => n,
       (s: unknown) => s, () => true, (s: unknown) => s, (n: unknown) => { pasteUndoCommits.push(n); return true; }, (n: number, k: string) => k,
