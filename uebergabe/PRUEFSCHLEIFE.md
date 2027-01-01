@@ -66,6 +66,20 @@ Gemini is asked for these five things. Go through them yourself first, they are 
 5. **Real examples (echte Beispiele):** try it with what people really use: a real photo, a real file, a real printer
    size. Not only the clean data of the tests. Look at it in the browser.
 
+Kinds of points the loop missed and Stefan's review found (look for these as well):
+
+- **A value the program names itself** ("from 130 mm", "at most 4 mm"): type exactly that value in. It has to work, in
+  every font or form offered and with the text people write, and in inches too: a smallest value is rounded up, a
+  largest one down.
+- **All fonts, all letters, as one picture:** missing arms, lines cut short and false warnings are seen at once there and
+  by no count. Tests with one font prove nothing for the others.
+- **Messages and choices of another mode:** no message may name a setting the chosen mode does not show, and no choice
+  may be offered there that does nothing.
+- **Parts over openings:** measure at several heights whether a rib, clip or wall reaches into a gap of the floor or a hole.
+- **A new test has to fail on the old code.** Run it there once; one that measures at the wrong height passes always.
+- **Counted lists after a merge:** two sides that each add one row change the same number in a test to the same value, and
+  git sees no conflict.
+
 ## What the script sends and what not
 
 It sends the diff against `upstream/main` and, where there is room, the whole text of the changed source files. Left out:
