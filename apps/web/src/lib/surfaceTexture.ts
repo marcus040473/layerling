@@ -112,8 +112,10 @@ import {
   TUFT_BALL_STYLES,
   TUFT_BUTTON_SURFACES,
   TUFT_BUTTONS,
+  TUFT_EDGE_AT,
   TUFT_FAMILIES,
   TUFT_FRAME_WALL,
+  TUFT_RIMS,
   TUFT_SEAMS,
   TUFT_STYLES,
   TUFT_SURFACES,
@@ -127,12 +129,18 @@ import {
   tuftedHeight,
   tuftEnds,
   tuftFrame,
+  tuftRimCuts,
+  tuftRimFine,
+  tuftRimShare,
+  tuftRimWidth,
   tuftSeamAway,
   tuftSeamNear,
   tuftSizes,
   type TuftButton,
   type TuftButtonSurface,
   type TuftFrame,
+  type TuftRange,
+  type TuftRim,
   type TuftSeam,
   type TuftStyle,
   type TuftSurface,
@@ -753,6 +761,9 @@ export type SurfaceTextureSettings = {
   tuftButtonSurfaceDepth: number;
   /** With the pattern as a part of its own: only the buttons are that part, the cushions stay the body's. */
   tuftButtonPart: boolean;
+  /** What runs along the ends of the tufting, beside the body's sharp edges: nothing, or a roll (see TUFT_RIMS) this wide, mm. */
+  tuftRim: TuftRim;
+  tuftRimWidth: number;
   /**
    * The letters' outlines, made from the words and the font where fonts are at hand (see surfaceTextOutline.ts):
    * rings [x0, y0, x1, y1, ...] in mm, y up, the text's box centred on 0, 0. Inside by the even-odd rule.
@@ -880,6 +891,8 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   tuftButtonSurfaceSize: 1.2,
   tuftButtonSurfaceDepth: 0.3,
   tuftButtonPart: false,
+  tuftRim: "plain",
+  tuftRimWidth: 3,
 });
 
 type NumberKey = { [K in keyof SurfaceTextureSettings]: SurfaceTextureSettings[K] extends number ? K : never }[keyof SurfaceTextureSettings];
@@ -951,6 +964,7 @@ export const SURFACE_TEXTURE_LIMITS: Record<NumberKey, [number, number]> = {
   tuftButtonHeight: [0.05, 1],
   tuftButtonSurfaceSize: [0.4, 20],
   tuftButtonSurfaceDepth: [0.05, 2],
+  tuftRimWidth: [0.8, 30],
 };
 
 const CHOICES = {
@@ -981,6 +995,7 @@ const CHOICES = {
   tuftSurface: TUFT_SURFACES,
   tuftButton: TUFT_BUTTONS,
   tuftButtonSurface: TUFT_BUTTON_SURFACES,
+  tuftRim: TUFT_RIMS,
 } as const;
 
 /** Points per half crack width, by detail. */
@@ -4191,6 +4206,49 @@ type TuftGroup = { chart: number; has: Uint8Array };
 /** Where SurfaceTextureLayout.tufts holds the lattice round the axis; before it those of `axis` 0 to 5 (see patternValue). */
 const TUFT_ROUND = 6;
 
+/** A lattice between two pairs of ends, short of them by the roll along them (see SurfaceTextureSettings.tuftRim). */
+function rolledFrame(s: SurfaceTextureSettings, rangeU: TuftRange, rangeV: TuftRange, round: { length: number; front: number } | null): TuftFrame {
+  if (s.tuftRim === "plain") return tuftFrame(s, rangeU, rangeV, [0, 0], round);
+  const [W, H] = tuftAsked(s);
+  // On a side too low for cushions between its two rolls these take all of it, a crease between them.
+  const roll = (range: TuftRange, size: number): [TuftRange, { width: number; seam: number }] => {
+    if (!range || !(range[1] > range[0])) return [range, tuftRimWidth(s, Infinity, 0)];
+    const { width, seam, full } = tuftRimWidth(s, range[1] - range[0], ROLLS_LEAVE * size);
+    const middle = (range[0] + range[1]) / 2;
+    return [full ? [middle, middle] : [range[0] + width, range[1] - width], { width, seam }];
+  };
+  const [innerU, u] = roll(rangeU, W), [innerV, v] = roll(rangeV, H), edge = tuftRimWidth(s, Infinity, 0);
+  const frame = tuftFrame(s, innerU, innerV, [0, 0], round);
+  frame.rim = { u: u.width, v: v.width, edge: edge.width, seamU: u.seam, seamV: v.seam, seamEdge: edge.seam, steps: RIM_STEPS[s.detail] };
+  return frame;
+}
+
+/** Between two rolls there has to be room for this share of a cushion, or there are none. */
+const ROLLS_LEAVE = 0.3;
+
+/** Per line [from, to] of a flat face's outline (its points' numbers): how far along its outline it starts, and how long that is, mm. */
+function alongOutline(lines: number[][], v: ArrayLike<number>) {
+  const out = new Float64Array(lines.length * 2);
+  const size = ([p, q]: number[]) => Math.hypot(v[p * 3] - v[q * 3], v[p * 3 + 1] - v[q * 3 + 1], v[p * 3 + 2] - v[q * 3 + 2]);
+  const from = new Map(lines.map(([p], k) => [p, k]));
+  const ended = new Set(lines.map(([, q]) => q));
+  const taken = new Uint8Array(lines.length);
+  // First the ways that start somewhere, then the closed ones.
+  for (const k0 of [...lines.keys()].sort((a, b) => Number(ended.has(lines[a][0])) - Number(ended.has(lines[b][0])))) {
+    if (taken[k0]) continue;
+    const way: number[] = [];
+    let length = 0;
+    for (let k: number | undefined = k0; k !== undefined && !taken[k]; k = from.get(lines[k][1])) {
+      taken[k] = 1;
+      way.push(k);
+      out[k * 2] = length;
+      length += size(lines[k]);
+    }
+    for (const k of way) out[k * 2 + 1] = length;
+  }
+  return out;
+}
+
 /** What tufting's lattices need besides where they lie: the buttons' image, and the plain frame's wall. */
 function dressTufts(frames: TuftFrame[], s: SurfaceTextureSettings) {
   const image = s.tuftButton !== "none" && s.tuftButtonSurface === "image" ? textureImage({ ...s, imageTiling: "once" }) : null;
@@ -4206,6 +4264,8 @@ function dressTufts(frames: TuftFrame[], s: SurfaceTextureSettings) {
   }
   const wall = tuftWall(s);
   if (wall > 0) for (const frame of frames) frame.wall = wall;
+  const { width, seam } = tuftRimWidth(s, Infinity, 0);
+  if (s.tuftRim !== "plain") for (const frame of frames) frame.rim ??= { u: width, v: width, edge: width, seamU: seam, seamV: seam, seamEdge: seam, steps: RIM_STEPS[s.detail] };
 }
 
 /** Tufted evenly: the ball the kept faces are laid on (none for a body that is not like one), its middle on the axis. */
@@ -4239,7 +4299,7 @@ function fitTuftBall(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Ar
     highest = Math.max(highest, triangles[k + 2]);
   }
   const [front] = TEXT_FRONT[s.axis];
-  const short = s.fade + s.margin + tuftWall(s);
+  const short = s.fade + s.margin + tuftWall(s) + (s.tuftRim === "plain" ? 0 : s.tuftRimWidth);
   const band = ax === 2 && !placePicked(s) && (s.zoneFrom > 0 || s.zoneTo < 100);
   const ball = tuftBall({ triangles, kept: faces, bottom, top, widest: (lowest + highest) / 2, low: band ? base.min[2] + (s.zoneFrom / 100) * base.size[2] : -Infinity, high: band ? base.min[2] + (s.zoneTo / 100) * base.size[2] : Infinity, front: Math.atan2(front[i2], front[i1]), shortTop: short, shortBottom: short }, tuftBallKind(s.tuftStyle), s.spacing);
   if (!ball) return;
@@ -4396,6 +4456,12 @@ function fitTufts(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array
     const walled = keptRanges(base, { ...s, keepEdges: true, fade: 0, margin: wall }, kept);
     for (let k = 0; k < 3; k += 1) ranges[k] = [Math.max(ranges[k][0], walled[k][0]), Math.min(ranges[k][1], walled[k][1])];
   }
+  const rolled = s.tuftRim !== "plain";
+  if (rolled) {
+    // A roll runs along every edge, whatever is kept smooth there.
+    const edged = keptRanges(base, { ...s, keepEdges: true, margin: s.margin + wall }, kept);
+    for (let k = 0; k < 3; k += 1) ranges[k] = edged[k];
+  }
   const round = s.projection === "cylinder";
   const [i1, i2] = acrossAxes(s.axis);
   layout.tuftUp = round ? tuftWayUp(base, s, kept, layout) : null;
@@ -4403,13 +4469,13 @@ function fitTufts(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array
   for (let axis = 0; axis < 6; axis += 1) {
     const u = axis % 3;
     const v = round || s.projection === "flat" ? (u === i1 ? i2 : i1) : axis < 3 ? 2 : 1;
-    frames.push(round || u === v ? tuftFrame(s, null, null, [layout.center[0], layout.center[1]], null) : tuftFrame(s, ranges[u], ranges[v], [0, 0], null));
+    frames.push(round || u === v ? tuftFrame(s, null, null, [layout.center[0], layout.center[1]], null) : rolledFrame(s, ranges[u], ranges[v], null));
   }
   const [front] = TEXT_FRONT[s.axis];
   const [c1, c2] = layout.center;
   const length = 2 * Math.PI * layout.radius;
   const [low, high] = ranges[AXIS_INDEX[s.axis]];
-  frames.push(tuftFrame(s, null, [tuftUpAt(low, layout), tuftUpAt(high, layout)], [0, 0], round ? { length, front: aroundAngle(layout, c1 + front[i1] * layout.radius, c2 + front[i2] * layout.radius) * layout.radius } : null));
+  frames.push(rolledFrame(s, null, [tuftUpAt(low, layout), tuftUpAt(high, layout)], round ? { length, front: aroundAngle(layout, c1 + front[i1] * layout.radius, c2 + front[i2] * layout.radius) * layout.radius } : null));
   dressTufts(frames, s);
   if (wall > 0) for (const frame of frames) frame.wall = wall;
   frames[TUFT_ROUND].narrow = tuftNarrow(layout);
@@ -4964,6 +5030,7 @@ function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) 
   if (s.pattern === "tufted") {
     // The mesh is cut along its seams and buttons, whose own shape it does not follow: what moves points alone is left out.
     return [s.tuftStyle, s.tuftHeight, s.tuftCurve, s.tuftPuff > 0, s.tuftSeam, s.tuftSeamWidth, s.tuftFolds > 0, s.tuftSurface, s.tuftSurfaceSize, s.tuftButton, s.tuftButtonSize, s.tuftButtonSurface, s.tuftButtonSurfaceSize, s.direction === "outward",
+      s.tuftRim, s.tuftRim === "plain" ? 0 : s.tuftRimWidth,
       layout.tufts?.map((f) => [f.W, f.H, f.u0, f.v0, f.rangeU, f.rangeV, f.wall]) ?? null, layout.tuftUp ? Array.from(layout.tuftUp.up) : null, s.fade, s.margin, s.keepEdges, layout.tuftSides?.length ?? 0, layout.tuftBall ? [layout.tuftBall.W, layout.tuftBall.count, layout.tuftBall.least, layout.tuftBall.uneven] : null];
   }
   if (s.pattern === "timber") return [s.timberHeight, s.timberBeam, s.timberRails, s.timberBracing, s.timberGrain, s.patternPart, layout.timber ?? null];
@@ -5070,6 +5137,12 @@ function tuftEdge(s: SurfaceTextureSettings) {
 
 /** The grid takes at most this share of the budget once its buttons are refined, or they are refined less: the rest is for the cuts. */
 const TUFT_GRID_SHARE = 0.72;
+
+/** In how many steps across the roll along tufting's ends is cut. */
+const RIM_STEPS: Record<SurfaceTextureDetail, number> = { coarse: 5, medium: 8, fine: 12 };
+
+/** How far beyond an angular button's rim the mesh is cut along its creases, as a share of half the button (see tuftCuts). */
+const CREASE_BEYOND = 0.15;
 
 /** The grid on tufting's buttons, mm: as round as they are, and as fine as their own surface asks for. */
 function tuftButtonEdge(s: SurfaceTextureSettings, radius: number) {
@@ -9201,13 +9274,44 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         if (!edges.delete(edge)) edges.set(edge, [p, q]);
       }
     }
-    const short = (s.keepEdges ? s.fade + s.margin : 0) + tuftWall(s);
+    const short = (s.keepEdges ? s.fade + s.margin : 0) + tuftWall(s) + (s.tuftRim === "plain" ? 0 : s.tuftRimWidth);
     return new Map([...outlines].map(([key, edges]) => {
-      const lines = Float64Array.from([...edges.values()].flatMap(([p, q]) => [v[p * 3 + i1], v[p * 3 + i2], v[q * 3 + i1], v[q * 3 + i2]]));
-      return [key, (a: number, b: number) => {
+      const sides = [...edges.values()];
+      const lines = Float64Array.from(sides.flatMap(([p, q]) => [v[p * 3 + i1], v[p * 3 + i2], v[q * 3 + i1], v[q * 3 + i2]]));
+      const along = s.tuftRim === "stitched" ? alongOutline(sides, v) : null;
+      const reachAt = (a: number, b: number) => {
         let least = Infinity;
         for (let k = 0; k < lines.length; k += 4) least = Math.min(least, segmentReach(lines[k] - a, lines[k + 1] - b, lines[k + 2] - a, lines[k + 3] - b));
-        return least - short;
+        return least;
+      };
+      // A face as narrow as a cup's rim: two rolls fill it, as wide as they have room.
+      let narrow = 1;
+      if (s.tuftRim !== "plain") {
+        let widest = 0;
+        for (let f = 0; f < I.length / 3 && widest <= short; f += 1) {
+          const corners = [0, 1, 2].map((k) => I[f * 3 + k] * 3);
+          if (capKey(v[corners[0] + ax], fn[f * 3 + ax]) !== key || Math.abs(fn[f * 3 + ax]) <= 0.99) continue;
+          for (const [p, q, r] of [[0, 1, 1], [1, 2, 2], [2, 0, 0], [0, 1, 2]]) {
+            widest = Math.max(widest, reachAt((v[corners[p] + i1] + v[corners[q] + i1] + v[corners[r] + i1] + (q === r ? v[corners[p] + i1] : 0)) / (q === r ? 4 : 3), (v[corners[p] + i2] + v[corners[q] + i2] + v[corners[r] + i2] + (q === r ? v[corners[p] + i2] : 0)) / (q === r ? 4 : 3)));
+          }
+        }
+        const room = widest - (short - s.tuftRimWidth);
+        if (room > 0 && room < s.tuftRimWidth) narrow = room / s.tuftRimWidth;
+      }
+      return [key, (a: number, b: number) => {
+        let least = Infinity, at = 0;
+        for (let k = 0; k < lines.length; k += 4) {
+          const reach = segmentReach(lines[k] - a, lines[k + 1] - b, lines[k + 2] - a, lines[k + 3] - b);
+          if (reach < least) [least, at] = [reach, k];
+        }
+        if (along) {
+          const dx = lines[at + 2] - lines[at], dy = lines[at + 3] - lines[at + 1];
+          const share = clamp(((a - lines[at]) * dx + (b - lines[at + 1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+          TUFT_EDGE_AT[0] = along[at / 2] + share * Math.hypot(dx, dy);
+          TUFT_EDGE_AT[1] = along[at / 2 + 1];
+        }
+        TUFT_EDGE_AT[2] = narrow;
+        return narrow < 1 ? Math.min(-1e-9, (least - short + s.tuftRimWidth) / narrow - s.tuftRimWidth) : least - short;
       }];
     }));
   }
@@ -9234,7 +9338,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       }
     }
     const dot = (f: number, g: number) => fn[f * 3] * fn[g * 3] + fn[f * 3 + 1] * fn[g * 3 + 1] + fn[f * 3 + 2] * fn[g * 3 + 2];
-    const wall = (s.keepEdges ? s.fade + s.margin : 0) + tuftWall(s);
+    const wall = (s.keepEdges ? s.fade + s.margin : 0) + tuftWall(s) + (s.tuftRim === "plain" ? 0 : s.tuftRimWidth);
     const taken = new Uint8Array(T);
     const sides: TuftSide[] = [];
     for (let first = 0; first < T; first += 1) {
@@ -9268,6 +9372,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const p0 = I[first * 3] * 3;
       const at = normal[0] * v[p0] + normal[1] * v[p0 + 1] + normal[2] * v[p0 + 2];
       const ends = Float64Array.from(lines.flatMap((p) => [v[p * 3], v[p * 3 + 1], v[p * 3 + 2]]));
+      const along = s.tuftRim === "stitched" ? alongOutline(Array.from({ length: lines.length / 2 }, (_, k) => [lines[k * 2], lines[k * 2 + 1]]), v) : null;
       const spot = [0, 0, 0];
       sides.push({
         normal,
@@ -9281,8 +9386,14 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           for (let e = 0; e < ends.length; e += 6) {
             const dx = ends[e + 3] - ends[e], dy = ends[e + 4] - ends[e + 1], dz = ends[e + 5] - ends[e + 2];
             const px = spot[0] - ends[e], py = spot[1] - ends[e + 1], pz = spot[2] - ends[e + 2];
-            const along = clamp((px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1);
-            least = Math.min(least, (px - along * dx) ** 2 + (py - along * dy) ** 2 + (pz - along * dz) ** 2);
+            const share = clamp((px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1);
+            const reach = (px - share * dx) ** 2 + (py - share * dy) ** 2 + (pz - share * dz) ** 2;
+            if (reach >= least) continue;
+            least = reach;
+            TUFT_EDGE_AT[2] = 1;
+            if (!along) continue;
+            TUFT_EDGE_AT[0] = along[e / 3] + share * Math.hypot(dx, dy, dz);
+            TUFT_EDGE_AT[1] = along[e / 3 + 1];
           }
           return Math.sqrt(least) - wall;
         },
@@ -9388,6 +9499,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // A cord is the same all along; a stitch is not.
       fine = refineNear(fine, (c) => sizes[c].seam * (s.tuftSeam === "cord" ? 2 : 0.9), (c) => sizes[c].seam, (u, v, frame) => tuftSeamNear(u, v, s, frame));
     }
+    if (s.tuftRim !== "plain") {
+      // A roll is the same all along, but for its stitches and its bends.
+      const half = tuftRimWidth(s, Infinity, 0).seam / 2;
+      fine = refineNear(fine, () => (half > 0 ? 0.9 * half : s.tuftRimWidth / 5), () => Math.max(half, 1e-3), (u, v, frame) => tuftRimFine(u, v, frame));
+    }
     // The buttons take what the cuts below leave of the budget; coarser where that is too little for their own surface.
     const smoothFaced = s.tuftButtonSurface === "smooth";
     for (const coarser of [1, 1.3, 1.7, 2.3, 3.4]) {
@@ -9447,13 +9563,15 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         const frame = frames[chart], { button, seam } = sizes[chart];
         // Along its ends the cushions are drawn down, steeply at first, as at a seam; beyond them is the plain frame's wall.
         const ends = tuftEnds(s, frame);
-        const endCuts = (depth: number) => [-frame.wall, 0, ...(depth > 0 ? beside.map((t) => t * depth) : [])];
+        const rolled = frame.rim !== null;
+        const endCuts = (depth: number) => [...(rolled ? [] : [-frame.wall]), 0, ...(depth > 0 ? beside.map((t) => t * depth) : [])];
         for (const [range, way] of [[frame.rangeU, 0], [frame.rangeV, 1]] as const) {
           if (!range) continue;
           const at = (range[0] + range[1]) / 2, half = (range[1] - range[0]) / 2;
           const places = endCuts(ends[way]).filter((place) => place < 0.9 * half);
-          out = cutAt(out, group, [...places.map((place) => -half + place), ...places.map((place) => half - place)].sort((a, b) => a - b), Infinity, (u, v) => (way === 0 ? u : v) - at);
+          out = cutAt(out, group, [...places.map((place) => -half + place), ...places.map((place) => half - place)].sort((a, b) => a - b), Infinity, (u, v) => (way === 0 ? u : v) - at, rolled ? (u, v, f) => tuftRimShare(u, v, f) <= 1e-9 : null);
         }
+        if (rolled) out = cutAt(out, group, tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), s.margin + tuftWall(s) > 0), 1e6, tuftRimShare);
         if (ball) out = cutAt(out, group, endCuts(ends[2]), 1e6, () => ball.within());
         else if (chart !== TUFT_ROUND && (layout.tuftCaps || layout.tuftSides)) out = cutAt(out, group, endCuts(ends[2]), 1e6, (u, v, f) => (f.point.edge ? f.point.edge(u, v) : 1e6));
         const inside = (u: number, v: number) => (!frame.rangeU || (u >= frame.rangeU[0] && u <= frame.rangeU[1])) && (!frame.rangeV || (v >= frame.rangeV[0] && v <= frame.rangeV[1]));
@@ -9468,9 +9586,14 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           for (const some of seamGroups ?? [group]) out = cutAt(out, some, levels, 0.98 * half, (u, v, f) => tuftSeamAway(u, v, k, s, f), (u, v, f) => inside(u, v) && tuftSeamNear(u, v, s, f) <= reach + edge);
         }
         if (button > 0) {
+          // First the creases, a little way beyond the rim: the rim's cut turns at its corners then. Cut after it, the corner
+          // lay within a triangle, and with the buttons as a part of their own a thorn stood out there.
+          for (let k = 0; k < tuftButtonCreases(s); k += 1) out = cutAt(out, group, [0], 1e6, (u, v, f) => tuftCreaseAway(u, v, k, s, f), (u, v, f) => {
+            const away = tuftButtonAway(u, v, s, f);
+            return away < CREASE_BEYOND * button && (smoothFaced || away > -CREASE_BEYOND * button);
+          });
           const rings = [...(smoothFaced ? tuftButtonRings(s, button, pass === 0 ? Math.ceil(DETAIL_STEPS[s.detail] / 1.5) : 1) : [0]), ...(pass === 0 ? [0.12, 0.35, 0.65, 1] : [0.4]).map((t) => t * sizes[chart].pull)];
           out = cutAt(out, group, rings, 1e6, (u, v, f) => Math.min(1e6, tuftButtonAway(u, v, s, f)));
-          for (let k = 0; smoothFaced && k < tuftButtonCreases(s); k += 1) out = cutAt(out, group, [0], 1e6, (u, v, f) => tuftCreaseAway(u, v, k, s, f), (u, v, f) => tuftButtonAway(u, v, s, f) < -SURFACE_MIN_EDGE);
         }
       }
       if (!over && out.indices.length / 3 <= maxTriangles && soundOr(fine, out) === out) return asInput(out);
@@ -10885,9 +11008,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const outline = outlined ? cornered(outlines.get(outlineKey) ?? null, round) : null;
     // "auto" decided for this body: evenly spread on a domed round body for direction-free patterns, round the axis on
     // other round bodies or angular ones standing along it, else all round. Everything below sees the choice.
-    const s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: resolveAutoProjection(base, asked, round, domed && evenly, outline) } : asked;
+    const s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: resolveAutoProjection(base, asked, round, domed && evenly, outline) } : { ...asked };
     // Evenly on a ball the cushions are as wide as high, their seams straight.
     if (s.pattern === "tufted" && s.projection === "even") Object.assign(s, { tuftHeight: 0, tuftCurve: 0 });
+    // A roll ends the tufting by itself, right at the edge: it does not fade out there.
+    if (s.pattern === "tufted" && s.tuftRim !== "plain") s.fade = 0;
     const preview = Boolean(options.preview);
     const maxTriangles = Math.max(1000, Math.round(options.maxTriangles ?? (preview ? SURFACE_TEXTURE_PREVIEW_TRIANGLES : SURFACE_TEXTURE_MAX_TRIANGLES)));
     const maskFree = maskTest(s.masks);
