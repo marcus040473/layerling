@@ -31,6 +31,21 @@
   },
   {
     "title": {
+      "en": "Text: several lines with Alt+Enter",
+      "de": "Text: mehrere Zeilen mit Alt+Enter",
+      "da": "Tekst: flere linjer med Alt+Enter"
+    },
+    "body": {
+      "en": "Press Alt+Enter in the Text field and Text block opens with a new line, right where the cursor was. If there is only one line in it, the button now simply changes your text. And the properties with the Text field stand on top, where you look for them first.",
+      "de": "Drück im Feld Text Alt+Enter, und Textblock öffnet sich mit einer neuen Zeile, genau dort, wo der Cursor stand. Steht nur eine Zeile darin, ändert der Knopf jetzt einfach deinen Text. Und die Eigenschaften mit dem Feld Text stehen oben, wo du sie zuerst suchst.",
+      "da": "Tryk på Alt+Enter i feltet Tekst, så åbner Tekstblok med en ny linje, lige der hvor markøren stod. Er der kun én linje i den, ændrer knappen nu bare din tekst. Og egenskaberne med feltet Tekst står øverst, hvor du leder efter dem først."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "title": {
       "en": "Voronoi cells: easier to find, and no more cut-up parts",
       "de": "Voronoi-Zellen: leichter zu finden, und keine zerschnittenen Teile mehr",
       "da": "Voronoi-celler: lettere at finde, og ingen sønderskårne dele mere"
@@ -102,6 +117,21 @@
     },
     "guide": {
       "chapter": "files"
+    }
+  },
+  {
+    "title": {
+      "en": "New version: the card says what is new",
+      "de": "Neue Version: Die Karte sagt, was neu ist",
+      "da": "Ny version: kortet siger, hvad der er nyt"
+    },
+    "body": {
+      "en": "The card that offers a reload could name the same version number twice. It now says when a version was improved without a new number. If you leave a page open for days, it names the newest version.",
+      "de": "Die Karte, die das Neuladen anbietet, konnte zweimal dieselbe Versionsnummer nennen. Jetzt sagt sie, wenn eine Version ohne neue Nummer verbessert wurde. Lässt du eine Seite tagelang offen, nennt sie die neueste Version.",
+      "da": "Kortet, der tilbyder at genindlæse, kunne nævne det samme versionsnummer to gange. Nu siger det, når en version er forbedret uden et nyt nummer. Lader du en side stå åben i dagevis, nævner det den nyeste version."
+    },
+    "guide": {
+      "chapter": "offline"
     }
   }
 ]
