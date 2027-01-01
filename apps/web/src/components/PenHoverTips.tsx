@@ -5,7 +5,7 @@ import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { ToolCardPicture } from "@/components/ToolCardPicture";
 import { getLanguage } from "@/lib/i18n";
-import { settingCardOf } from "@/lib/settingHelpCard";
+import { inlineHelpCardFor, settingCardOf } from "@/lib/settingHelpCard";
 import { loadToolCards, toolWithCard, type ToolCard } from "@/lib/toolCardIndex";
 import { holdTitle, hoverTipFor, hoverTitled, hoverTitleOf, PEN_TIP_HEIGHT, penTipPosition, sideTipPosition, type PenTipRect } from "@/lib/penHoverTip";
 
@@ -33,7 +33,7 @@ function cardAnchor(element: Element): { anchor: PenTipRect; bar?: PenTipRect } 
   if (library && library.width > 0 && library.height > 0) {
     return { anchor: rect, bar: { left: library.left, right: library.right, top: library.top, bottom: library.bottom } };
   }
-  const panel = element.closest(".shape-inspector, .edge-modifier-panel, .split-panel, .top-action-panel, .mesh-compare-panel, [data-help-panel]")?.getBoundingClientRect();
+  const panel = element.closest(".shape-inspector, .edge-modifier-panel, .split-panel, .top-action-panel, .mesh-compare, .mesh-compare-panel, .workspace-modal-card, [data-help-panel]")?.getBoundingClientRect();
   if (panel && panel.width > 0 && panel.height > 0) {
     return { anchor: rect, bar: { left: panel.left, right: panel.right, top: panel.top, bottom: panel.bottom } };
   }
@@ -110,6 +110,8 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
     let openSelect: HTMLSelectElement | null = null;
     let ignoreNextSelectClick = false;
     let lastEditActivityAt = -Infinity;
+    let keyboardNav = false;
+    let focusedTarget: HTMLElement | null = null;
     const isEditingField = () => selectOpen || (Date.now() - lastEditActivityAt < TYPING_QUIET_MS);
     const clearSelect = () => {
       selectOpen = false;
@@ -127,9 +129,11 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       release?.();
       release = null;
       current = null;
+      focusedTarget = null;
     };
     hideRef.current = hide;
     const onPointerDown = (event: PointerEvent) => {
+      keyboardNav = false;
       const sel = event.target instanceof Element ? event.target.closest("select") : null;
       if (sel) {
         if (selectOpen && openSelect === sel) {
@@ -159,6 +163,12 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       if (selectOpen) clearSelect();
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") {
+        keyboardNav = true;
+        clearSelect();
+        quiet();
+        return;
+      }
       lastEditActivityAt = Date.now();
       if (event.target instanceof HTMLSelectElement) {
         if (selectOpen && (event.key === "Enter" || event.key === "Escape" || event.key === "Tab")) {
@@ -174,7 +184,7 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
           return;
         }
       }
-      if (event.key === "Escape" || event.key === "Tab") clearSelect();
+      if (event.key === "Escape") clearSelect();
       quiet();
     };
     const onInput = (event: Event) => {
@@ -191,8 +201,49 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       clearSelect();
       hide();
     };
+    const onFocusIn = (event: FocusEvent) => {
+      if (!keyboardNav || !cardsRef.current || placingRef.current || selectOpen) return;
+      if (document.body.classList.contains("help-mode")) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (!target) return;
+      const inline = inlineHelpCardFor(target);
+      if (!inline || skipRef.current?.(inline.element)) {
+        if (focusedTarget) hide();
+        return;
+      }
+      hide();
+      current = inline.element;
+      focusedTarget = target;
+      const prevDescribedBy = target.getAttribute("aria-describedby");
+      const tokens = prevDescribedBy ? prevDescribedBy.split(/\s+/).filter(Boolean) : [];
+      if (!tokens.includes("pen-hover-tip")) {
+        target.setAttribute("aria-describedby", [...tokens, "pen-hover-tip"].join(" "));
+      }
+      release = () => {
+        if (prevDescribedBy === null) target.removeAttribute("aria-describedby");
+        else target.setAttribute("aria-describedby", prevDescribedBy);
+      };
+      const { anchor, bar } = cardAnchor(inline.element);
+      const position = cardPosition(anchor, bar, { width: window.innerWidth, height: window.innerHeight }, PEN_TIP_HEIGHT);
+      setTip({ text: inline.title, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, maxWidth: position.maxWidth, anchor, bar, preferAbove: false, card: inline.card });
+    };
     const onFocusOut = (event: FocusEvent) => {
       if (event.target instanceof HTMLSelectElement) clearSelect();
+      if (focusedTarget && event.target === focusedTarget) hide();
+    };
+    // A field reached with Tab is often rolled into view only then: its card goes along instead of going away at once.
+    // On viewport rotation/resize, a keyboard-focused card repositions for the new screen while a hovered card closes.
+    const onScrollOrResize = () => {
+      if (!focusedTarget || !current || !current.isConnected) {
+        hide();
+        return;
+      }
+      const { anchor, bar } = cardAnchor(current);
+      setTip((shown) => {
+        if (!shown) return shown;
+        const position = cardPosition(anchor, bar, { width: window.innerWidth, height: window.innerHeight }, shown.height);
+        return { ...shown, left: position.left, top: position.top, above: position.above, maxWidth: position.maxWidth, anchor, bar };
+      });
     };
     const onWindowBlur = () => {
       clearSelect();
@@ -289,9 +340,12 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("input", onInput, true);
     window.addEventListener("change", onChange, true);
+    window.addEventListener("focusin", onFocusIn, true);
     window.addEventListener("focusout", onFocusOut, true);
     window.addEventListener("wheel", onWheel, { capture: true, passive: true });
-    window.addEventListener("scroll", hide, true);
+    window.addEventListener("scroll", onScrollOrResize, true);
+    window.addEventListener("resize", onScrollOrResize);
+    window.addEventListener("orientationchange", onScrollOrResize);
     window.addEventListener("blur", onWindowBlur);
     document.addEventListener("pointerleave", hide);
     return () => {
@@ -305,9 +359,12 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("input", onInput, true);
       window.removeEventListener("change", onChange, true);
+      window.removeEventListener("focusin", onFocusIn, true);
       window.removeEventListener("focusout", onFocusOut, true);
       window.removeEventListener("wheel", onWheel, true);
-      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("scroll", onScrollOrResize, true);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("orientationchange", onScrollOrResize);
       window.removeEventListener("blur", onWindowBlur);
       document.removeEventListener("pointerleave", hide);
     };
@@ -330,7 +387,7 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
 
   if (!tip) return null;
   return (
-    <div ref={bubble} className={`pen-hover-tip${tip.above ? " pen-hover-tip-above" : ""}${tip.card ? " tool-help-card" : ""}`} role="tooltip" style={{ left: tip.left, top: tip.top, ...(tip.maxWidth ? { width: tip.maxWidth } : {}) }}>
+    <div id="pen-hover-tip" ref={bubble} className={`pen-hover-tip${tip.above ? " pen-hover-tip-above" : ""}${tip.card ? " tool-help-card" : ""}`} role="tooltip" style={{ left: tip.left, top: tip.top, ...(tip.maxWidth ? { width: tip.maxWidth } : {}) }}>
       {tip.card ? (
         <>
           <strong>{tip.text}</strong>

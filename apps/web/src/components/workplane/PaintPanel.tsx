@@ -1,55 +1,76 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useEffect, useRef } from "react";
-import { Check, Eraser, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Eraser, Pipette, Spline, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
 import { SOLID_COLORS } from "@/lib/solidColors";
-import { PAINT_MAX_ANGLE, PAINT_MAX_GAP_AREA, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintToolMode, type PaintToolSettings } from "@/lib/paint";
+import { PAINT_MAX_ANGLE, PAINT_MAX_GAP_AREA, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, PAINT_MIRROR_AXES, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH, type PaintMirrorAxis, type PaintToolMode, type PaintToolSettings } from "@/lib/paint";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
-const MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "lasso", "magnet"];
+const MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "lasso", "magnet", "smooth"];
+const MIRROR_SETTING: Record<PaintMirrorAxis, "mirrorX" | "mirrorY" | "mirrorZ"> = { x: "mirrorX", y: "mirrorY", z: "mirrorZ" };
 
 /**
  * "Paint" (paint.ts): colours on parts of the body's surface, for printing in several colours. The panel
  * holds the tool, the colour and the eraser; the strokes themselves are made in the view, a click for a
  * fill or a circle, a line drawn with the button held for the brush, a shape drawn round the place for the
  * lasso, clicks along the body's edges for the magnetic lasso. Each stroke is a step of the history, so
- * Undo takes the last one back; "Clear all" takes them all off at once.
+ * Undo takes the last one back; "Clear all" takes them all off at once. A colour is picked from the palette or off a
+ * body in the view, and one the bodies show is replaced everywhere at once (Discussion #3232).
+ *
+ * "Smooth borders" is a tool among them that paints nothing: the borders between the colours, where they run in steps or
+ * waves, become smooth lines, under its brush or all at once; the view shows the new lines before anything is laid. With
+ * the mirror on, every stroke is laid on the other side of the body too (paintMirror.ts).
  */
 export function PaintPanel({
   targetName,
   bodies = 1,
   settings,
+  picking = false,
   colors,
+  shownColors = [],
   strokes,
   wholeFaces,
   workspace,
   onChange,
+  onPickColor,
+  onReplaceColor,
   onClear,
   onFillGaps,
+  onSmoothAll,
   onClose,
 }: {
   targetName: string;
   /** How many bodies are painted at once. */
   bodies?: number;
   settings: PaintToolSettings;
+  /** The next click in the view takes the colour a body shows there, instead of painting. */
+  picking?: boolean;
   /** The colours to offer: the design's own and those painted with before; the basic colours follow under them. */
   colors: readonly string[];
+  /** The colours the painted bodies show, their own among them: each can be replaced. */
+  shownColors?: readonly string[];
   /** How many strokes the bodies carry together. */
   strokes: number;
   /** The body's mesh is not closed: its circles and lassos colour whole triangles instead of being cut in. */
   wholeFaces: boolean;
   workspace: WorkplaneWorkspaceSettings;
   onChange: (patch: Partial<PaintToolSettings>) => void;
+  /** Picks a colour off a body in the view, or stops waiting for that click. */
+  onPickColor: () => void;
+  /** Turns a colour the bodies show into another one, everywhere on them. */
+  onReplaceColor: (from: string, to: string) => void;
   onClear: () => void;
   /** Fill gaps: a stroke that gives specks smaller than the area set the colour round them. */
   onFillGaps: () => void;
+  /** Smooth borders, all of them at once: a stroke that smooths every border of the bodies. */
+  onSmoothAll: () => void;
   onClose: () => void;
 }) {
   useLanguage();
@@ -57,33 +78,44 @@ export function PaintPanel({
   const colorInputRef = useRef<HTMLInputElement>(null);
   const changeRef = useRef(onChange);
   changeRef.current = onChange;
+  const smoothing = settings.mode === "smooth";
   // The browser's picker reports every movement; the colour counts when it is closed (the change event), as on the colour card.
+  // The tool that smooths shows no colours: coming back from it, the picker is a new one and is listened to anew.
   useEffect(() => {
     const input = colorInputRef.current;
     if (!input) return;
     const commit = () => changeRef.current({ color: input.value, erase: false });
     input.addEventListener("change", commit);
     return () => input.removeEventListener("change", commit);
-  }, []);
+  }, [smoothing]);
   useEffect(() => {
     const input = colorInputRef.current;
     if (input && input.value.toLowerCase() !== settings.color.toLowerCase()) input.value = settings.color;
-  }, [settings.color]);
-  const hint = settings.erase ? t(`paint.hint.erase.${settings.mode}`) : t(`paint.hint.${settings.mode}`);
+  }, [settings.color, smoothing]);
+  // The brush that smooths has no colour, so no eraser either.
+  const hint = picking ? t("paint.hint.pick") : settings.mode === "smooth" ? t("paint.hint.smooth") : settings.erase ? t(`paint.hint.erase.${settings.mode}`) : t(`paint.hint.${settings.mode}`);
+  const mirrored = settings.mirrorX || settings.mirrorY || settings.mirrorZ;
+  // The colour to replace counts as long as the bodies show it and it is not the one it would become.
+  const replaceable = shownColors.filter((color) => color !== settings.color);
+  const [replaceChoice, setReplaceChoice] = useState<string | null>(null);
+  const replaceFrom = replaceable.find((color) => color === replaceChoice) ?? null;
 
-  const swatches = (label: string, list: readonly string[]) => (
+  // While the colour picker waits, the eraser is not what a click does, though it was on: pressed then, it is taken again.
+  const erasing = settings.erase && !picking;
+
+  const swatches = (label: string, list: readonly string[], chosen = settings.erase ? null : settings.color, choose = (color: string) => onChange({ color, erase: false })) => (
     <div className="color-grid" role="radiogroup" aria-label={label}>
       {list.map((color) => (
         <button
           key={color}
           type="button"
           role="radio"
-          aria-checked={!settings.erase && settings.color === color}
-          className={!settings.erase && settings.color === color ? "selected" : ""}
+          aria-checked={chosen === color}
+          className={chosen === color ? "selected" : ""}
           style={{ "--shape-swatch": color } as CSSProperties}
           title={color.toUpperCase()}
           aria-label={t("aria.setColor", { color })}
-          onClick={() => onChange({ color, erase: false })}
+          onClick={() => choose(color)}
         />
       ))}
     </div>
@@ -128,6 +160,76 @@ export function PaintPanel({
         </div>
       </div>
 
+      <div className="edge-modifier-field shell-openings paint-mirror" role="group" aria-label={t("paint.mirror")}>
+        <span {...settingHintProps(t("paint.mirror"), t("paint.mirrorHint"))}>{t("paint.mirror")}</span>
+        <div className="shell-opening-options">
+          {PAINT_MIRROR_AXES.map((axis) => {
+            const on = settings[MIRROR_SETTING[axis]];
+            return (
+              <button
+                key={axis}
+                type="button"
+                aria-pressed={on}
+                className={on ? "active" : ""}
+                title={t(`paint.mirror.${axis}Hint`)}
+                onClick={() => onChange({ [MIRROR_SETTING[axis]]: !on })}
+              >
+                {t(`paint.mirror.${axis}`)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {mirrored ? <p className="cylinder-wrap-hint">{t("paint.mirrorHint")}</p> : null}
+
+      {smoothing ? (<>
+        <EdgeModifierSlider
+          label={t("paint.smoothStrength")}
+          hint={t("paint.smoothStrengthHint")}
+          value={settings.smoothStrength}
+          min={PAINT_SMOOTH_MIN_STRENGTH}
+          max={PAINT_SMOOTH_MAX_STRENGTH}
+          step={0.1}
+          coarse={{ step: 0.1, max: 10 }}
+          workspace={workspace}
+          length
+          onChange={(value) => onChange({ smoothStrength: value })}
+        />
+        <p className="cylinder-wrap-hint">{t("paint.smoothStrengthHint")}</p>
+        <EdgeModifierSlider
+          label={t("paint.smoothAngle")}
+          hint={t("paint.smoothAngleHint")}
+          value={settings.smoothAngle}
+          min={PAINT_SMOOTH_MIN_ANGLE}
+          max={PAINT_SMOOTH_MAX_ANGLE}
+          step={5}
+          unit="°"
+          workspace={workspace}
+          onChange={(value) => onChange({ smoothAngle: value })}
+        />
+        <p className="cylinder-wrap-hint">{t("paint.smoothAngleHint")}</p>
+        <EdgeModifierSlider
+          label={t("paint.smoothBrush")}
+          value={settings.diameter}
+          min={PAINT_MIN_DIAMETER}
+          max={100}
+          step={0.5}
+          coarse={{ step: 0.5, max: 100 }}
+          workspace={workspace}
+          length
+          onChange={(value) => onChange({ diameter: value })}
+        />
+        <p className="cylinder-wrap-hint">{t("paint.smoothBrushHint")}</p>
+        <div className="paint-gaps">
+          <button type="button" className="paint-eraser paint-gaps-button" disabled={!strokes} onClick={onSmoothAll}>
+            <Spline size={16} />
+            {t("paint.smoothAll")}
+          </button>
+          <p className="cylinder-wrap-hint">{t("paint.smoothAllHint")}</p>
+        </div>
+      </>) : null}
+
+      {smoothing ? null : (
       <div className="edge-modifier-field paint-colors">
         <span>{t("paint.color")}</span>
         <div className="paint-color-row">
@@ -139,17 +241,30 @@ export function PaintPanel({
             <span>{settings.color.toUpperCase()}</span>
           </label>
         </div>
-        <button
-          type="button"
-          className={settings.erase ? "paint-eraser active" : "paint-eraser"}
-          aria-pressed={settings.erase}
-          title={t("paint.eraserHint")}
-          onClick={() => onChange({ erase: !settings.erase })}
-        >
-          <Eraser size={16} />
-          {t("paint.eraser")}
-        </button>
+        <div className="paint-color-tools">
+          <button
+            type="button"
+            className={picking ? "paint-eraser active" : "paint-eraser"}
+            aria-pressed={picking}
+            title={t("paint.pickHint")}
+            onClick={onPickColor}
+          >
+            <Pipette size={16} />
+            {t("paint.pick")}
+          </button>
+          <button
+            type="button"
+            className={erasing ? "paint-eraser active" : "paint-eraser"}
+            aria-pressed={erasing}
+            title={t("paint.eraserHint")}
+            onClick={() => onChange({ erase: !erasing })}
+          >
+            <Eraser size={16} />
+            {t("paint.eraser")}
+          </button>
+        </div>
       </div>
+      )}
 
       {settings.mode === "fill" ? (
         <EdgeModifierSlider
@@ -206,7 +321,10 @@ export function PaintPanel({
         </label>
         <p className="cylinder-wrap-hint">{t("paint.pressureHint")}</p>
       </>) : null}
-      {settings.mode === "fill" ? <p className="cylinder-wrap-hint">{t("paint.angleHint")}</p> : null}
+      {settings.mode === "fill" ? (<>
+        <p className="cylinder-wrap-hint">{t("paint.angleHint")}</p>
+        <p className="cylinder-wrap-hint">{t("paint.fillHint")}</p>
+      </>) : null}
       {settings.mode === "lasso" || settings.mode === "magnet" ? (<>
         <EdgeModifierSlider
           label={t("paint.smooth")}
@@ -239,6 +357,25 @@ export function PaintPanel({
         <button type="button" className="paint-eraser paint-gaps-button" disabled={!strokes} onClick={onFillGaps}>{t("paint.gaps")}</button>
         <p className="cylinder-wrap-hint">{t("paint.gapsHint")}</p>
       </div>
+      {replaceable.length ? (
+        <div className="paint-gaps paint-replace">
+          <span {...settingHintProps(t("paint.replace"), t("paint.replaceHint"))}>{t("paint.replace")}</span>
+          <div className="paint-color-row">{swatches(t("paint.replace"), replaceable, replaceFrom, setReplaceChoice)}</div>
+          <button
+            type="button"
+            className="paint-eraser paint-gaps-button"
+            disabled={!replaceFrom}
+            onClick={() => {
+              if (replaceFrom) onReplaceColor(replaceFrom, settings.color);
+            }}
+          >
+            {replaceFrom ? <i className="paint-replace-swatch" style={{ backgroundColor: replaceFrom }} aria-hidden="true" /> : null}
+            {t("paint.replaceButton", { color: settings.color.toUpperCase() })}
+            <i className="paint-replace-swatch" style={{ backgroundColor: settings.color }} aria-hidden="true" />
+          </button>
+          <p className="cylinder-wrap-hint">{t("paint.replaceHint")}</p>
+        </div>
+      ) : null}
       <p className="cylinder-wrap-hint paint-count">
         {strokes ? t(bodies > 1 ? "paint.strokesMany" : "paint.strokes", { count: strokes }) : t(bodies > 1 ? "paint.noStrokesMany" : "paint.noStrokes")}
       </p>

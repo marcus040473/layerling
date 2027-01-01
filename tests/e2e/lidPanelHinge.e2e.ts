@@ -166,6 +166,64 @@ describe("the lid's panel with a hinge", () => {
     expect(texts(on.panel)).toContain("the lid's knuckles are open clips");
   });
 
+  it("offers two dots instead of a pin with the hinge outside only, and then nothing that only a pin has (Discussion #2924)", () => {
+    const off = mount({ hinge: true });
+    const dots = checkbox(off.panel, "Two dots instead of a pin")!;
+    expect(dots).not.toBeNull();
+    expect(dots.checked).toBe(false);
+    expect(slider(off.panel, "Dots reach in (0 = automatic)")).toBeNull();
+    expect(texts(off.panel)).not.toContain("no pin that can break");
+    act(() => dots.click());
+    expect(off.changes.at(-1)).toEqual({ hingeDots: true });
+    act(() => root?.unmount());
+    const on = mount({ hinge: true, hingeDots: true, hingeSnap: true, hingePrintPin: true });
+    expect(checkbox(on.panel, "Two dots instead of a pin")!.checked).toBe(true);
+    expect(texts(on.panel)).toContain("no pin that can break");
+    expect(slider(on.panel, "Dots reach in (0 = automatic)")!.value).toBe("0");
+    for (const label of ["Hinge clearance", "Play round the dots"]) expect(slider(on.panel, label), label).not.toBeNull();
+    for (const label of ["Pin diameter", "Pin play (per side)", "Knuckles (0 = automatic)"]) expect(slider(on.panel, label), label).toBeNull();
+    for (const label of ["Snap-in hinge", "Print the pin too", "Teardrop pin holes (no droop when printed)"]) expect(checkbox(on.panel, label), label).toBeNull();
+    act(() => root?.unmount());
+    // Neither in the wall nor on pivot pins, where it is not asked for either; a lid over the top has it, whatever style was left over.
+    for (const hingeStyle of ["flush", "pivot"] as const) {
+      const other = mount({ hinge: true, hingeStyle, hingeDots: true });
+      expect(checkbox(other.panel, "Two dots instead of a pin"), hingeStyle).toBeNull();
+      expect(slider(other.panel, "Pin diameter"), hingeStyle).not.toBeNull();
+      act(() => root?.unmount());
+    }
+    const cap = mount({ type: "cap", hinge: true, hingeStyle: "flush", hingeDots: true });
+    expect(checkbox(cap.panel, "Two dots instead of a pin")!.checked).toBe(true);
+  });
+
+  it("steps from automatic up to the smallest dots and from those down to automatic again (Discussion #2924)", () => {
+    const step = (from: number, to: number) => {
+      const { panel, changes } = mount({ hinge: true, hingeDots: true, hingeDotReach: from });
+      const input = slider(panel, "Dots reach in (0 = automatic)")!;
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, String(to));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      act(() => root?.unmount());
+      return changes.at(-1);
+    };
+    expect(step(0, 0.05)).toEqual({ hingeDotReach: 0.3 });
+    expect(step(0.3, 0.25)).toEqual({ hingeDotReach: 0 });
+    expect(step(0.3, 0.35)).toEqual({ hingeDotReach: 0.35 });
+    expect(step(1.15, 1.2)).toEqual({ hingeDotReach: 1.2 });
+  });
+
+  it("says why a gasket does not go with a hinge on two dots (Discussion #2924)", () => {
+    const { panel } = mount({ hinge: true, hingeDots: true, gasket: true });
+    const gasket = panel.querySelector<HTMLInputElement>('[data-testid="lid-gasket"]')!;
+    expect(gasket.disabled).toBe(true);
+    expect(texts(panel)).toContain("A gasket pushes the lid up harder than the hinge's two dots can hold.");
+    act(() => root?.unmount());
+    const flush = mount({ hinge: true, hingeStyle: "flush", hingeDots: true, gasket: true });
+    expect(texts(flush.panel)).toContain("not with a flush hinge");
+    act(() => root?.unmount());
+    expect(mount({ hinge: true, gasket: true }).panel.querySelector<HTMLInputElement>('[data-testid="lid-gasket"]')!.disabled).toBe(false);
+  });
+
   it("goes with a lid that pushes in, a flat one or a cap, and says so for one with a lip and a rim", () => {
     const both = mount({ type: "both", hinge: true });
     const hinge = checkbox(both.panel, "Hinge")!;
@@ -270,7 +328,7 @@ describe("the lid's panel with a screw lid (Discussion #1393)", () => {
     const { panel, changes } = mount();
     const group = panel.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Kind"]')!;
     const kinds = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-    expect(kinds.map((button) => button.textContent)).toEqual(["Push in", "Over the top", "Both sides", "Flat", "Screw on", "Screw in", "Bayonet", "Slide-in", "Slide-over"]);
+    expect(kinds.map((button) => button.textContent)).toEqual(["Push in", "Over the top", "Both sides", "Flat", "Screw on", "Screw in", "Bayonet", "Bayonet inside", "Slide-in", "Slide-over"]);
     expect(group.querySelector('[aria-checked="true"]')?.textContent).toBe("Push in");
     act(() => kinds[4].click());
     expect(changes.at(-1)).toEqual({ type: "screw" });
@@ -406,6 +464,35 @@ describe("the lid's panel with a bayonet lid (Discussion #1424)", () => {
     expect(texts(panel)).not.toContain("A screw lid holds by its thread");
     expect(texts(panel)).not.toContain("A hinge goes with a lid that pushes in or a flat one.");
     expect(texts(panel)).not.toContain("Magnet diameter");
+  });
+});
+
+describe("the lid's panel with a bayonet lid inside the opening (Discussion #3267)", () => {
+  it("offers it beside the bayonet cap, and names the plug where the cap has its rim", () => {
+    const { panel, changes } = mount();
+    const group = panel.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Kind"]')!;
+    const kind = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')][7];
+    expect(kind.textContent).toBe("Bayonet inside");
+    expect(kind.title).toContain("The body's outside stays smooth.");
+    act(() => kind.click());
+    expect(changes.at(-1)).toEqual({ type: "bayonetIn" });
+    act(() => root?.unmount());
+    const chosen = mount({ type: "bayonetIn" }).panel;
+    expect(slider(chosen, "Plug depth")!.value).toBe("8");
+    for (const name of ["Lugs", "Turn (0 = automatic)", "Gap in height", "Detent height", "Gap per side", "Plug wall"]) expect(slider(chosen, name), name).not.toBeNull();
+    for (const name of ["Rim depth", "Rim wall", "Lip depth", "Lip wall", "Thread pitch"]) expect(slider(chosen, name), name).toBeNull();
+    expect(texts(chosen)).toContain("3 lugs inside the top of the body's opening, sized from its diameter, and an L-shaped slot for each round the outside of the lid's plug. Push the lid down over them and turn it 40° clockwise until it clicks.");
+    expect(texts(chosen)).not.toContain("on the outside of the body's top");
+  });
+
+  it("switches off what a bayonet cap does not take either, and the extras only a cap has", () => {
+    const { panel } = mount({ type: "bayonetIn", magnets: true, hinge: true, clickBumps: true, handle: "notch" });
+    for (const name of ["Magnets in the corners", "Hinge", "Click bumps"]) {
+      const box = checkbox(panel, name)!;
+      expect(box.checked, name).toBe(false);
+      expect(box.disabled, name).toBe(true);
+    }
+    expect(texts(panel).split("A bayonet lid holds by its lugs: magnets, a hinge, click bumps and a handle do not go with it.").length).toBe(2);
   });
 });
 
@@ -579,10 +666,10 @@ describe("the lid's panel with a slide-in lid (Discussion #1443)", () => {
     const { panel, changes } = mount();
     const group = panel.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Kind"]')!;
     const kinds = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-    expect(kinds[7].textContent).toBe("Slide-in");
-    expect(kinds[7].title).toContain("like on a wooden pencil box");
+    expect(kinds[8].textContent).toBe("Slide-in");
+    expect(kinds[8].title).toContain("like on a wooden pencil box");
     expect(group.querySelector('[aria-checked="true"]')?.textContent).toBe("Push in");
-    act(() => kinds[7].click());
+    act(() => kinds[8].click());
     expect(changes.at(-1)).toEqual({ type: "slide" });
   });
 
@@ -679,7 +766,7 @@ describe("the lid's panel with a lid that slides over the box (drucktipps3d.de f
   it("offers it as the last kind and asks for the side, the skirts' depth and wall, but no frame", () => {
     const picked = mount();
     const kinds = [...picked.panel.querySelectorAll<HTMLButtonElement>('[role="radiogroup"][aria-label="Kind"] [role="radio"]')];
-    act(() => kinds[8].click());
+    act(() => kinds[9].click());
     expect(picked.changes.at(-1)).toEqual({ type: "slideOver" });
     act(() => root?.unmount());
     const { panel, changes } = mount({ type: "slideOver" });

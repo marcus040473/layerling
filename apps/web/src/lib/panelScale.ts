@@ -1,3 +1,6 @@
+import { PANEL_SCALE_CHOICES, PANEL_SCALE_DEFAULTS, PANEL_SCALE_KEYS, PANEL_SCALE_LIMITS, PANEL_SCALE_NUMBER_MODES, PANEL_SCALE_TYPES, type PanelScaleNumberKey, type PanelScaleNumbers, type PanelScaleSettings, type PanelScaleType, isPanelScaleChoice, isPanelScaleSwitch, isPanelScaleText, normalizePanelScaleLabels, PANEL_SCALE_LABELS_MAX_LENGTH } from "@/lib/panelScaleLimits";
+export { PANEL_SCALE_TYPES, PANEL_SCALE_NUMBER_MODES, PANEL_SCALE_DEFAULTS, PANEL_SCALE_KEYS, PANEL_SCALE_CHOICES, isPanelScaleChoice, PANEL_SCALE_SWITCHES, isPanelScaleSwitch, isPanelScaleText, normalizePanelScaleLabels, PANEL_SCALE_LABELS_MAX_LENGTH, PANEL_SCALE_LIMITS, type PanelScaleType, type PanelScaleNumbers, type PanelScaleSettings, type PanelScaleNumberKey, type PanelScaleChoiceKey, type PanelScaleSwitchKey } from "@/lib/panelScaleLimits";
+
 /**
  * Panel scale (Discussion #2731): graduated markings and numbers for electronics front panels -
  * either a circular dial around a rotary knob or a linear scale beside a slider/fader.
@@ -10,73 +13,18 @@
  * font layout (panelScaleText.ts), exact B-Rep solid (panelScaleSolid.ts), inspector and tests.
  */
 
-export type PanelScaleType = "dial" | "linear";
-export type PanelScaleNumbers = "outside" | "left" | "right" | "none";
-
-export const PANEL_SCALE_TYPES: readonly PanelScaleType[] = ["dial", "linear"];
-export const PANEL_SCALE_NUMBER_MODES: readonly PanelScaleNumbers[] = ["outside", "left", "right", "none"];
-
 export const DEFAULT_PANEL_SCALE_HEIGHT = 0.6;
 export const DEFAULT_PANEL_SCALE_SHAFT_DIAMETER = 7;
 export const DEFAULT_PANEL_SCALE_SLOT_WIDTH = 2;
 /** Clearance between the linear ticks' baseline and the companion slider slot edge, in mm. */
 export const PANEL_SCALE_SLOT_CLEARANCE = 2;
-
-export const PANEL_SCALE_DEFAULTS = {
-  panelScaleType: "dial" as PanelScaleType,
-  panelScaleDiameter: 24,
-  panelScaleAngle: 270,
-  panelScaleLength: 60,
-  panelScaleFrom: 0,
-  panelScaleTo: 10,
-  panelScaleSteps: 10,
-  panelScaleMinor: 1,
-  panelScaleTickLength: 4,
-  panelScaleTickWidth: 0.8,
-  panelScaleTextSize: 4.5,
-  panelScaleNumbers: "outside" as PanelScaleNumbers,
-  panelScaleArc: false,
-};
-
-export type PanelScaleSettings = typeof PANEL_SCALE_DEFAULTS;
 export type PanelScaleFields = Partial<PanelScaleSettings>;
-export type PanelScaleNumberKey = {
-  [K in keyof PanelScaleSettings]: PanelScaleSettings[K] extends number ? K : never;
-}[keyof PanelScaleSettings];
-
-export const PANEL_SCALE_KEYS = Object.keys(PANEL_SCALE_DEFAULTS) as (keyof PanelScaleSettings)[];
-
-export const PANEL_SCALE_CHOICES = {
-  panelScaleType: PANEL_SCALE_TYPES,
-  panelScaleNumbers: PANEL_SCALE_NUMBER_MODES,
-} as const satisfies Partial<Record<keyof PanelScaleSettings, readonly string[]>>;
-export type PanelScaleChoiceKey = keyof typeof PANEL_SCALE_CHOICES;
-export const isPanelScaleChoice = (key: string): key is PanelScaleChoiceKey => key in PANEL_SCALE_CHOICES;
-
-export const PANEL_SCALE_SWITCHES = ["panelScaleArc"] as const;
-export type PanelScaleSwitchKey = (typeof PANEL_SCALE_SWITCHES)[number];
-export const isPanelScaleSwitch = (key: string): key is PanelScaleSwitchKey =>
-  (PANEL_SCALE_SWITCHES as readonly string[]).includes(key);
 
 /** Number settings that must be integers. */
 const INTEGER_KEYS = new Set<PanelScaleNumberKey>(["panelScaleSteps", "panelScaleMinor"]);
 
-/** Number settings that may be negative (the scale's first and last values). */
-export const PANEL_SCALE_SIGNED_KEYS = new Set<PanelScaleNumberKey>(["panelScaleFrom", "panelScaleTo"]);
-
-/** What each number setting may be, in mm, degrees or count. */
-export const PANEL_SCALE_LIMITS: Record<PanelScaleNumberKey, { min: number; max: number }> = {
-  panelScaleDiameter: { min: 6, max: 300 },
-  panelScaleAngle: { min: 30, max: 360 },
-  panelScaleLength: { min: 10, max: 400 },
-  panelScaleFrom: { min: -10000, max: 10000 },
-  panelScaleTo: { min: -10000, max: 10000 },
-  panelScaleSteps: { min: 1, max: 60 },
-  panelScaleMinor: { min: 0, max: 9 },
-  panelScaleTickLength: { min: 1, max: 30 },
-  panelScaleTickWidth: { min: 0.3, max: 5 },
-  panelScaleTextSize: { min: 2, max: 30 },
-};
+/** Number settings that may be negative (the scale's first and last values, and the turn of the arc). */
+export const PANEL_SCALE_SIGNED_KEYS = new Set<PanelScaleNumberKey>(["panelScaleFrom", "panelScaleTo", "panelScaleRotation"]);
 
 /** Maximum number of individual solids built as an exact OCCT B-Rep before falling back to mesh. */
 export const PANEL_SCALE_EXACT_MAX_SOLIDS = 500;
@@ -94,7 +42,6 @@ const MIN_LABEL_TICK_GAP = 0.8;
 /** Minimum clear gap between adjacent number bounding boxes. */
 const LABEL_NEIGHBOR_GAP_RATIO = 0.15;
 const MIN_LABEL_NEIGHBOR_GAP = 0.4;
-const EPS = 1e-9;
 
 export type Point2D = { x: number; z: number };
 
@@ -167,9 +114,72 @@ export function panelScaleSettings(fields: PanelScaleFields): PanelScaleSettings
       if (isPanelScaleSwitch(key)) {
         return [key, typeof fields[key] === "boolean" ? fields[key] : PANEL_SCALE_DEFAULTS[key]];
       }
+      if (isPanelScaleText(key)) return [key, normalizePanelScaleLabels(fields[key]) ?? PANEL_SCALE_DEFAULTS[key]];
       return [key, normalizePanelScaleNumber(key, fields[key])];
     }),
   ) as PanelScaleSettings;
+}
+
+/** The most words a scale takes: as many major ticks as the steps allow. */
+const MAX_WORDS = PANEL_SCALE_LIMITS.panelScaleSteps.max;
+
+/** Direction and zero-width marks a copied Arabic/Hebrew label can carry; alone they draw no glyph. */
+const INVISIBLE_MARKS = /[\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+
+/**
+ * The words of a scale (drucktipps3d forum: AUX, CD, Radio on an input selector), one per major tick, or none for a
+ * scale of numbers. An empty place between two commas is a tick without a word; one at the end is a comma being typed.
+ */
+export function panelScaleWords(labels: string): string[] {
+  const words = labels
+    .split(/[,;\u060C\u061B\u3001\uFF0C\uFF1B]/)
+    .slice(0, MAX_WORDS)
+    .map((word) => {
+      const cleaned = word.trim().replace(/\s+/g, " ");
+      return cleaned.replace(INVISIBLE_MARKS, "").trim() ? cleaned : "";
+    });
+  while (words.length > 0 && !words[words.length - 1]) words.pop();
+  return words;
+}
+
+/** Validates panelScale parameters passed through the AI bridge (MCP), refusing unknown choices, out-of-range numbers or contradictory mode options. */
+export function validatePanelScaleMcpParams(params: Record<string, unknown>, currentType?: PanelScaleType): void {
+  if (params.panelScaleType !== undefined && !(PANEL_SCALE_TYPES as readonly unknown[]).includes(params.panelScaleType)) {
+    throw new Error(`panelScaleType must be one of ${PANEL_SCALE_TYPES.join(", ")}`);
+  }
+  if (params.panelScaleNumbers !== undefined && !(PANEL_SCALE_NUMBER_MODES as readonly unknown[]).includes(params.panelScaleNumbers)) {
+    throw new Error(`panelScaleNumbers must be one of ${PANEL_SCALE_NUMBER_MODES.join(", ")}`);
+  }
+  if (params.panelScaleArc !== undefined && typeof params.panelScaleArc !== "boolean") {
+    throw new Error("panelScaleArc must be true or false");
+  }
+  if (params.panelScaleLabels !== undefined && (typeof params.panelScaleLabels !== "string" || params.panelScaleLabels.length > PANEL_SCALE_LABELS_MAX_LENGTH)) {
+    throw new Error(`panelScaleLabels must be a text of at most ${PANEL_SCALE_LABELS_MAX_LENGTH} characters`);
+  }
+  const type: PanelScaleType = (PANEL_SCALE_TYPES as readonly unknown[]).includes(params.panelScaleType)
+    ? (params.panelScaleType as PanelScaleType)
+    : currentType ?? PANEL_SCALE_DEFAULTS.panelScaleType;
+  if (type === "linear" && params.panelScaleArc === true) {
+    throw new Error("panelScaleArc is only available on dial panel scales");
+  }
+  if (type === "linear" && typeof params.panelScaleRotation === "number" && params.panelScaleRotation !== 0) {
+    throw new Error("panelScaleRotation is only available on dial panel scales");
+  }
+  // "left" and "right" are taken on a dial too: a straight scale reports them, and a dial draws its numbers outside then.
+  for (const key of Object.keys(PANEL_SCALE_LIMITS) as PanelScaleNumberKey[]) {
+    const value = params[key];
+    if (value === undefined) continue;
+    const { min, max } = PANEL_SCALE_LIMITS[key];
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new Error(`${key} must be a number between ${min} and ${max}`);
+    }
+    if (INTEGER_KEYS.has(key) && !Number.isInteger(value)) {
+      throw new Error(`${key} must be an integer between ${min} and ${max}`);
+    }
+    if (value < min || value > max) {
+      throw new Error(`${key} must be between ${min} and ${max}`);
+    }
+  }
 }
 
 /** Whether numbers are shown for a dial scale. */
@@ -249,10 +259,15 @@ function selectNonOverlappingLabels(
   if (allClear(candidates)) return { kept: candidates, thinned: false };
 
   const n = candidates.length;
+  const endsCollide = !fullCircle && !boxesClear(labelAabb(candidates[0]), labelAabb(candidates[n - 1]), minGap);
+  if (endsCollide && n > 2) {
+    const withoutLast = candidates.slice(0, -1);
+    if (allClear(withoutLast)) return { kept: withoutLast, thinned: true };
+  }
   for (let stride = 2; stride < n; stride += 1) {
     const indices: number[] = [];
     for (let i = 0; i < n; i += stride) indices.push(i);
-    if (!fullCircle && indices[indices.length - 1] !== n - 1) {
+    if (!fullCircle && !endsCollide && indices[indices.length - 1] !== n - 1) {
       const last = candidates[n - 1];
       const prev = candidates[indices[indices.length - 1]];
       if (boxesClear(labelAabb(prev), labelAabb(last), minGap)) {
@@ -263,6 +278,12 @@ function selectNonOverlappingLabels(
     if (subset.length >= 2 && allClear(subset)) {
       return { kept: subset, thinned: true };
     }
+    if (endsCollide && indices[indices.length - 1] === n - 1 && indices.length >= 3) {
+      const withoutLast = indices.slice(0, -1).map((i) => candidates[i]);
+      if (allClear(withoutLast)) {
+        return { kept: withoutLast, thinned: true };
+      }
+    }
   }
 
   // Fallback: first and last (if clear), else first alone.
@@ -270,6 +291,15 @@ function selectNonOverlappingLabels(
     return { kept: [candidates[0], candidates[n - 1]], thinned: true };
   }
   return { kept: [candidates[0]], thinned: true };
+}
+
+/** Words have no regular spacing to keep: each one that clears those before it stays, so as few as possible go missing. */
+function selectNonOverlappingWords(candidates: PanelScaleLabel[], minGap: number): { kept: PanelScaleLabel[]; thinned: boolean } {
+  const kept: PanelScaleLabel[] = [];
+  for (const candidate of candidates) {
+    if (kept.every((label) => boxesClear(labelAabb(label), labelAabb(candidate), minGap))) kept.push(candidate);
+  }
+  return { kept, thinned: kept.length < candidates.length };
 }
 
 /** Builds a radial rectangle starting at r0 and ending at r1 along clockwise-from-12-o'clock angle `theta`. */
@@ -342,6 +372,9 @@ export function panelScaleLayout(
   const labelGap = panelScaleLabelGap(s.panelScaleTextSize);
   const neighborGap = Math.max(MIN_LABEL_NEIGHBOR_GAP, s.panelScaleTextSize * LABEL_NEIGHBOR_GAP_RATIO);
 
+  const words = panelScaleWords(s.panelScaleLabels);
+  const hasWords = words.length > 0;
+
   const ticks: PanelScaleTick[] = [];
   let arc: PanelScaleArc | null = null;
   let labels: PanelScaleLabel[] = [];
@@ -352,22 +385,31 @@ export function panelScaleLayout(
     const rInner = s.panelScaleDiameter / 2;
     const sweepRad = (s.panelScaleAngle * Math.PI) / 180;
     const fullCircle = s.panelScaleAngle >= 360 - 1e-6;
-    const thetaStart = -sweepRad / 2;
+    const gapAngle = Math.max(0, Math.PI * 2 - sweepRad);
+    const endGapTooNarrow =
+      !fullCircle &&
+      gapAngle < Math.PI &&
+      2 * rInner * Math.tan(Math.min(Math.PI * 0.45, gapAngle / 2)) < MIN_EFF_TICK_WIDTH + MIN_TICK_GAP;
+    const omitEndTick = fullCircle || endGapTooNarrow;
+    const thetaStart = -sweepRad / 2 + (s.panelScaleRotation * Math.PI) / 180;
+    // One major tick per word; without an end tick the words share out the whole sweep, so the last one keeps its tick.
+    const steps = hasWords ? (omitEndTick ? words.length : Math.max(1, words.length - 1)) : s.panelScaleSteps;
 
     // Ensure major ticks never touch at the inner radius, reducing stride or narrowing width if crowded.
-    const rawMajorStep = sweepRad / s.panelScaleSteps;
+    const rawMajorStep = sweepRad / steps;
     let majorStride = 1;
     while (
-      majorStride < s.panelScaleSteps &&
+      majorStride < steps &&
       2 * rInner * Math.sin(Math.min(Math.PI * 0.9, (rawMajorStep * majorStride) / 2)) < MIN_EFF_TICK_WIDTH + MIN_TICK_GAP
     ) {
       majorStride += 1;
     }
-    const effectiveMajorCount = majorStride === 1 ? s.panelScaleSteps : Math.max(1, Math.floor(s.panelScaleSteps / majorStride));
+    const effectiveMajorCount = majorStride === 1 ? steps : Math.max(1, Math.floor(steps / majorStride));
     const majorAngleStep = sweepRad / effectiveMajorCount;
+    const widthStep = omitEndTick ? majorAngleStep : Math.min(majorAngleStep, gapAngle);
     const maxMajorWidth = Math.max(
       MIN_EFF_TICK_WIDTH,
-      2 * rInner * Math.tan(Math.min(Math.PI * 0.45, majorAngleStep / 2)) - MIN_TICK_GAP,
+      2 * rInner * Math.tan(Math.min(Math.PI * 0.45, widthStep / 2)) - MIN_TICK_GAP,
     );
     const effMajorW = Math.min(s.panelScaleTickWidth, maxMajorWidth);
     const effMinorWDesired = Math.max(MIN_EFF_TICK_WIDTH, effMajorW * MINOR_WIDTH_RATIO);
@@ -391,7 +433,7 @@ export function panelScaleLayout(
         )
       : effMinorWDesired;
 
-    if (majorStride > 1 || effMinor < s.panelScaleMinor || effMajorW < s.panelScaleTickWidth - 1e-4) {
+    if ((endGapTooNarrow && !hasWords) || majorStride > 1 || effMinor < s.panelScaleMinor || effMajorW < s.panelScaleTickWidth - 1e-4) {
       warnings.push("crowdedTicks");
     }
 
@@ -418,34 +460,38 @@ export function panelScaleLayout(
       };
     }
 
-    // At 360 deg, the last major tick (i === effectiveMajorCount) coincides with i === 0, so omit it cleanly.
-    const majorTickTotal = fullCircle ? effectiveMajorCount : effectiveMajorCount + 1;
+    // At 360 deg (or when the bottom gap is too narrow for two ticks), omit the last major tick cleanly.
+    const majorTickTotal = omitEndTick ? effectiveMajorCount : effectiveMajorCount + 1;
     const rTickMax = Math.hypot(rInner + majorLen, effMajorW / 2);
     const labelCandidates: PanelScaleLabel[] = [];
 
     for (let i = 0; i < majorTickTotal; i += 1) {
       const theta = thetaStart + i * majorAngleStep;
       ticks.push(radialTick(theta, tickStartR, rInner + majorLen, effMajorW, true));
+      // With ticks left out for want of room, the word whose own place is nearest to this tick; the last tick keeps the last word.
+      const word = words[Math.round((i * steps) / effectiveMajorCount)] ?? "";
 
-      if (panelScaleDialShowsNumbers(s.panelScaleNumbers)) {
+      if (panelScaleDialShowsNumbers(s.panelScaleNumbers) && (!hasWords || word)) {
         const t = i / effectiveMajorCount;
         const val = s.panelScaleFrom + (s.panelScaleTo - s.panelScaleFrom) * t;
-        const text = formatPanelScaleValue(val);
+        const text = hasWords ? word : formatPanelScaleValue(val);
         const box = measureLabel(text, s.panelScaleTextSize);
-        const hw = box.width / 2;
-        const hh = box.height / 2;
-        const sinT = Math.sin(theta);
-        const cosT = Math.cos(theta);
-        // Separating-hyperplane radius guarantees every corner of the upright box clears rTickMax by >= labelGap.
-        const rCenter = rTickMax + labelGap + hw * Math.abs(sinT) + hh * Math.abs(cosT);
-        labelCandidates.push({
-          text,
-          value: val,
-          cx: rCenter * sinT,
-          cz: -rCenter * cosT,
-          width: box.width,
-          height: box.height,
-        });
+        if (box.width > 0 && box.height > 0) {
+          const hw = box.width / 2;
+          const hh = box.height / 2;
+          const sinT = Math.sin(theta);
+          const cosT = Math.cos(theta);
+          // Separating-hyperplane radius guarantees every corner of the upright box clears rTickMax by >= labelGap.
+          const rCenter = rTickMax + labelGap + hw * Math.abs(sinT) + hh * Math.abs(cosT);
+          labelCandidates.push({
+            text,
+            value: val,
+            cx: rCenter * sinT,
+            cz: -rCenter * cosT,
+            width: box.width,
+            height: box.height,
+          });
+        }
       }
 
       // Intermediate ticks for the interval [i, i + 1].
@@ -458,7 +504,7 @@ export function panelScaleLayout(
     }
 
     if (labelCandidates.length > 0) {
-      const { kept, thinned } = selectNonOverlappingLabels(labelCandidates, neighborGap, fullCircle);
+      const { kept, thinned } = hasWords ? selectNonOverlappingWords(labelCandidates, neighborGap) : selectNonOverlappingLabels(labelCandidates, neighborGap, omitEndTick);
       labels = kept;
       if (thinned) warnings.push("labelsThinned");
     }
@@ -466,18 +512,19 @@ export function panelScaleLayout(
   } else {
     // Linear scale along Z: from (+length/2, bottom) up to (-length/2, top).
     const length = s.panelScaleLength;
+    const steps = hasWords ? Math.max(1, words.length - 1) : s.panelScaleSteps;
     const numberSide = panelScaleLinearNumberSide(s.panelScaleNumbers);
     // Numbers left (or none): ticks extend left from baseline x = 0, slot sits right (+1).
     // Numbers right: ticks extend right from baseline x = 0, slot sits left (-1).
     const tickDir = numberSide === "right" ? 1 : -1;
     linearSlotSide = numberSide === "right" ? -1 : 1;
 
-    const rawMajorPitch = length / s.panelScaleSteps;
+    const rawMajorPitch = length / steps;
     let majorStride = 1;
-    while (majorStride < s.panelScaleSteps && rawMajorPitch * majorStride < MIN_EFF_TICK_WIDTH + MIN_TICK_GAP) {
+    while (majorStride < steps && rawMajorPitch * majorStride < MIN_EFF_TICK_WIDTH + MIN_TICK_GAP) {
       majorStride += 1;
     }
-    const effectiveMajorCount = majorStride === 1 ? s.panelScaleSteps : Math.max(1, Math.floor(s.panelScaleSteps / majorStride));
+    const effectiveMajorCount = majorStride === 1 ? steps : Math.max(1, Math.floor(steps / majorStride));
     const majorPitch = length / effectiveMajorCount;
     const effMajorW = Math.min(s.panelScaleTickWidth, Math.max(MIN_EFF_TICK_WIDTH, majorPitch - MIN_TICK_GAP));
     const effMinorWDesired = Math.max(MIN_EFF_TICK_WIDTH, effMajorW * MINOR_WIDTH_RATIO);
@@ -503,21 +550,25 @@ export function panelScaleLayout(
     for (let i = 0; i <= effectiveMajorCount; i += 1) {
       const z = length / 2 - i * majorPitch;
       ticks.push(horizontalTick(0, tickDir * majorLen, z, effMajorW, true));
+      // With ticks left out for want of room, the word whose own place is nearest to this tick; the last tick keeps the last word.
+      const word = words[Math.round((i * steps) / effectiveMajorCount)] ?? "";
 
-      if (numberSide !== "none") {
+      if (numberSide !== "none" && (!hasWords || word)) {
         const t = i / effectiveMajorCount;
         const val = s.panelScaleFrom + (s.panelScaleTo - s.panelScaleFrom) * t;
-        const text = formatPanelScaleValue(val);
+        const text = hasWords ? word : formatPanelScaleValue(val);
         const box = measureLabel(text, s.panelScaleTextSize);
-        const cx = tickDir * (majorLen + labelGap + box.width / 2);
-        labelCandidates.push({
-          text,
-          value: val,
-          cx,
-          cz: z,
-          width: box.width,
-          height: box.height,
-        });
+        if (box.width > 0 && box.height > 0) {
+          const cx = tickDir * (majorLen + labelGap + box.width / 2);
+          labelCandidates.push({
+            text,
+            value: val,
+            cx,
+            cz: z,
+            width: box.width,
+            height: box.height,
+          });
+        }
       }
 
       if (effMinor > 0 && i < effectiveMajorCount) {
@@ -529,7 +580,7 @@ export function panelScaleLayout(
     }
 
     if (labelCandidates.length > 0) {
-      const { kept, thinned } = selectNonOverlappingLabels(labelCandidates, neighborGap, false);
+      const { kept, thinned } = hasWords ? selectNonOverlappingWords(labelCandidates, neighborGap) : selectNonOverlappingLabels(labelCandidates, neighborGap, false);
       labels = kept;
       if (thinned) warnings.push("labelsThinned");
     }
@@ -582,16 +633,6 @@ export function panelScaleLayout(
     height: safeHeight,
     warnings,
   };
-}
-
-/** Natural bounding box of the panel scale in mm. */
-export function panelScaleNaturalSize(
-  fields: PanelScaleFields,
-  height = DEFAULT_PANEL_SCALE_HEIGHT,
-  measureLabel?: LabelMeasurer,
-): { width: number; depth: number; height: number } {
-  const layout = panelScaleLayout(fields, height, measureLabel);
-  return { width: layout.width, depth: layout.depth, height: layout.height };
 }
 
 /**

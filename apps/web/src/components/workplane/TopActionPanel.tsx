@@ -15,7 +15,7 @@ import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, read
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, tPlural, type MessageKey } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
-import { parseLengthInput } from "@/lib/measurementUnits";
+import { formatCurrentLengthWithUnit, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ToolbarImportIcon } from "../icons";
 import { AttachmentsPanel } from "./AttachmentsPanel";
@@ -242,7 +242,9 @@ export function TopActionPanel({
   const [bridgesOn, setBridgesOn] = useState(false);
   const [bridges, setBridges] = useState<StencilBridgeOptions>(DEFAULT_STENCIL_BRIDGES);
   // One body with a name of its own is exported under that name, unless it is all there is in the design; a design file keeps the design's name.
-  const ownObjectName = estimateShapes.length === 1 && hasOwnShapeName(estimateShapes[0]) ? estimateShapes[0].name!.trim() : null;
+  // The loose holes that cut a selection come along with it (selectionExportShapes) and do not make it two.
+  const namingShapes = selectionLeavesOut ? estimateShapes.filter((shape) => !shape.hole) : estimateShapes;
+  const ownObjectName = namingShapes.length === 1 && hasOwnShapeName(namingShapes[0]) ? namingShapes[0].name!.trim() : null;
   // One build plate chosen (#1860): the file starts out under the plate's name, not the design's.
   const chosenPlate = plateScope && typeof plateScope.value === "number" && exportFormat !== "lyl" && exportFormat !== "png" ? plateScope.value : null;
   const suggestedName = suggestedExportName(
@@ -1198,7 +1200,7 @@ function StencilBridgeControls({ on, options, onToggle, onChange }: { on: boolea
           <label>
             <strong {...settingHintProps(t("export.bridgeWidth"), t("export.bridgeWidthHint"))}>{t("export.bridgeWidth")}</strong>{" "}
             <select aria-label={t("export.bridgeWidth")} value={String(options.width)} onChange={(event) => onChange(normalizedStencilBridges({ ...options, width: Number(event.target.value) }))}>
-              {BRIDGE_WIDTHS.map((width) => <option key={width} value={String(width)}>{`${width} mm`}</option>)}
+              {BRIDGE_WIDTHS.map((width) => <option key={width} value={String(width)}>{formatCurrentLengthWithUnit(width, 2)}</option>)}
             </select>
           </label>
           <label>

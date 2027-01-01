@@ -3885,6 +3885,28 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   margin-top: 10px;
 }
 
+/* The three shapes of a puzzle's tabs, each drawn as it is cut, and a note of its own under the count of pieces. */
+.jigsaw-panel .jigsaw-tab-shapes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jigsaw-panel .jigsaw-tab-shapes button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+}
+
+.jigsaw-panel .jigsaw-tab-shapes svg {
+  width: 100%;
+  max-width: 64px;
+  height: 26px;
+}
+
+.jigsaw-panel .shell-openings-summary + .shell-openings-summary {
+  margin-top: 4px;
+}
+
 .hole-pattern-panel .hole-pattern-modes .shell-opening-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -3979,6 +4001,16 @@ html[data-theme="dark"] .model-scale-result {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Smooth borders, the one tool that paints nothing, has the row under the others to itself. */
+.paint-panel .shell-opening-options > button:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+/* The mirror's three sides under the tools, a little apart from them. */
+.paint-panel .paint-mirror {
+  margin-top: 8px;
+}
+
 /* The colours to paint with, a colour of one's own under them, and the eraser beside it. */
 .paint-color-row {
   display: grid;
@@ -4010,6 +4042,13 @@ html[data-theme="dark"] .model-scale-result {
   border: 1px solid #d8c8b7;
   border-radius: 7px;
   cursor: pointer;
+}
+
+/* The colour picker and the eraser side by side. */
+.paint-color-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
 }
 
 .paint-eraser.active {
@@ -4104,6 +4143,11 @@ html[data-theme="dark"] .model-scale-result {
 .shell-closed-option {
   grid-template-columns: minmax(0, 1fr);
   margin-top: 6px;
+}
+
+/* One button on its own, such as a value the tool suggests. */
+.shell-opening-options.spot-single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .shell-openings-summary {
@@ -4584,8 +4628,8 @@ html[data-theme="dark"] .lid-preview {
   padding: 0 7px;
 }
 
-/* The magnet pocket's typed measures (and the thread insert's own size): boxes like the selects beside them. */
-.magnet-pocket-panel .edge-modifier-field input[type="text"] {
+/* The magnet pocket's typed measures, and the thread insert's own size and its spot: boxes like the selects beside them. */
+.thread-insert-panel .edge-modifier-field:not(.edge-modifier-slider) input[type="text"] {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -9943,8 +9987,20 @@ html[data-theme="dark"] .inspector-bundle-note {
   line-height: 1.35;
 }
 
+.fit-piece {
+  margin-top: 10px;
+  padding-top: 4px;
+  border-top: 1px solid #ede5d6;
+}
+
+.fit-piece .edge-modifier-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
 /* The print check (Druck prüfen): the nozzle as buttons with a field for any other, and a line for each of its five
-   checks - green when it found nothing, amber with what and where, and a Show button that points the view at it. */
+   checks - green when it found nothing, amber with what and where, and a button that shows it in the view or hides it. */
 .print-check-nozzles {
   grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr);
 }
@@ -10090,6 +10146,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 }
 
 .print-check-show:hover:not(:disabled),
+.print-check-show.shown,
 .print-check-show[aria-pressed="true"] {
   background: #fff1e0;
   border-color: #e08a2c;
@@ -10571,7 +10628,7 @@ html[data-theme="dark"] .touch-multi-select {
 
 .corner-ruler-handle {
   fill: #ffffff;
-  stroke: #b66108;
+  stroke: var(--corner-ruler-color, #b66108);
   stroke-width: 2.4;
   vector-effect: non-scaling-stroke;
   pointer-events: all;
@@ -10588,7 +10645,7 @@ html[data-theme="dark"] .touch-multi-select {
    The pointer follows the arm's direction on the screen (cornerRulerArmCursor, Discussion #1743); ew-resize is the fallback. */
 .corner-ruler-end-handle {
   fill: #ffffff;
-  stroke: #b66108;
+  stroke: var(--corner-ruler-color, #b66108);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
   pointer-events: all;
@@ -11870,8 +11927,10 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  width: 58px;
-  padding: 4px 6px;
+  /* The direction buttons stand on the side they turn to, in every language. */
+  direction: ltr;
+  width: 112px;
+  padding: 2px 3px;
   border-radius: 4px;
   border: 1px solid rgba(224, 210, 196, 0.92);
   background: rgba(255, 255, 255, 0.98);
@@ -11883,6 +11942,13 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   transform: translate3d(var(--overlay-x, 0), var(--overlay-y, 0), 0) translate(-50%, -50%);
   will-change: transform;
   box-shadow: 0 2px 8px rgba(58, 40, 20, 0.15);
+}
+
+/* Put into the editor stage where no part of the view is free for it: a phone with its panel open.
+   Above the panel, tool windows and status notices (50), below modal dialogs (55). */
+.rotation-edit.over-all {
+  position: fixed;
+  z-index: 52;
 }
 
 .rotation-edit input {
@@ -11898,6 +11964,29 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
 
 .rotation-edit span {
   color: #796550;
+}
+
+.rotation-edit .rotation-direction {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #796550;
+  cursor: pointer;
+}
+
+.rotation-edit .rotation-direction:hover {
+  background: rgba(196, 107, 26, 0.14);
+}
+
+.rotation-edit .rotation-direction[aria-pressed="true"] {
+  background: #b45f14;
+  color: #fff;
 }
 
 .rotation-angle-badge {
@@ -14401,6 +14490,140 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
   background: #e9e1d4;
 }
 
+/* A lithophane's photo as it looks with the light on (Discussion #2976): dark all round in every theme, as a lit picture is
+   looked at, with a little of its light on the wall behind it. */
+.lithophane-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #17120e;
+  border: 1px solid #2f261c;
+  border-radius: 10px;
+}
+
+.lithophane-preview.dropping {
+  border-color: #f59b36;
+  box-shadow: 0 0 0 2px rgba(245, 155, 54, 0.45);
+}
+
+.lithophane-preview canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 26px rgba(255, 190, 112, 0.34);
+}
+
+.lithophane-preview canvas.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.lithophane-preview canvas.movable:active {
+  cursor: grabbing;
+}
+
+.lithophane-preview-count {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  color: #ffe2b8;
+  font: 700 12px/1.2 var(--font-ui);
+  background: rgba(23, 18, 14, 0.78);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.lithophane-photo-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lithophane-photo-actions button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 6px 4px;
+  color: #6d4b28;
+  font: 700 12px/1.15 var(--font-ui);
+  overflow-wrap: anywhere;
+  background: #ffffff;
+  border: 1px solid #d8c5b1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lithophane-photo-actions button:hover:not(:disabled) {
+  color: #98540d;
+  background: #f8f4ed;
+  border-color: #d1995e;
+}
+
+.lithophane-photo-actions button[aria-pressed="true"] {
+  color: #8a4b06;
+  background: #fdeedb;
+  border-color: #e0821f;
+}
+
+.lithophane-photo-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.shade-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+}
+
+.shade-photos button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 3px;
+  overflow: hidden;
+  background: #171310;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.shade-photos button.selected {
+  border-color: #e0821f;
+}
+
+.shade-photos button canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 3px;
+}
+
+.shade-photos button.shade-photo-add {
+  color: inherit;
+  background: transparent;
+  border: 2px dashed currentColor;
+  opacity: 0.6;
+}
+
+.shade-photos button.shade-photo-add:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.shade-photos button:disabled {
+  cursor: not-allowed;
+}
+
+.shape-inspector .cylinder-wrap-hint.lithophane-warning {
+  color: #b03a1e;
+}
+
 /* One's own picture or text as the pattern, and the line that offers to keep a lid's neck smooth. */
 .vase-own-picture,
 .vase-neck-hint {
@@ -15844,10 +16067,23 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
   border-bottom: 1px solid var(--border);
 }
 
+/* Fixed positioning on .editor-body and container containment on .workplane-stage each create a stacking
+   context: lift both above floating tool panels (.edge-modifier-panel at 46, .vase-drawing-window at 47,
+   top panels at 48, notices at 50) while a modal is open so tool panels never cover the dialog. */
+.editor-body:has(.workspace-modal),
+.workplane-stage:has(> .workspace-modal) {
+  z-index: 55;
+}
+
+/* What the program reports (50) stays readable in front of the dialog, as it was before. */
+body:has(.workspace-modal) .editor-status {
+  z-index: 56;
+}
+
 .workspace-modal {
   position: absolute;
   inset: 0;
-  z-index: 30;
+  z-index: 55;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   align-items: start;
@@ -16244,6 +16480,8 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
   display: flex;
   align-items: center;
   gap: 8px;
+  /* Without it the box is only as wide as the right half of the window and the text stacks up beside the buttons. */
+  width: max-content;
   max-width: min(640px, calc(100vw - 32px));
   padding: 8px 6px 8px 14px;
   color: #8a3b00;
@@ -16324,11 +16562,11 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
 
 /* Above the warning that a body leaves the build volume, and above the open group's bar with it. */
 .overhang-figures.stacked-1 {
-  bottom: calc(88px + var(--plate-bar-room, 0px));
+  bottom: calc(88px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
 }
 
 .overhang-figures.stacked-2 {
-  bottom: calc(148px + var(--plate-bar-room, 0px));
+  bottom: calc(148px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
 }
 
 /* The hatching's own red and white, so the line reads as the hatched faces' figure. */
@@ -16938,21 +17176,23 @@ html[data-theme="dark"] .workspace-custom-snap-add:not(:disabled):hover {
 
 .workspace-dimensions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
   margin-left: 153px;
 }
 
 .workspace-dimensions label {
   display: grid;
   gap: 6px;
+  min-width: 0;
   color: #7a6550;
   font-size: 13px;
   font-weight: 600;
 }
 
 .workspace-dimensions input {
-  width: 80px;
+  width: 88px;
+  min-width: 0;
   height: 34px;
   padding: 0 7px;
   color: #563e24;
@@ -16960,6 +17200,33 @@ html[data-theme="dark"] .workspace-custom-snap-add:not(:disabled):hover {
   border: 1px solid #dacfc2;
   border-radius: 2px;
   font-weight: 600;
+}
+
+.workspace-length-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.workspace-length-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workspace-dimensions .workspace-length-field input {
+  flex: 0 1 88px;
+}
+
+.workspace-length-unit {
+  flex: 0 0 auto;
+  color: #756657;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workspace-shape-limit-field {
+  flex: 0 0 auto;
 }
 
 .workspace-shape-picker {
@@ -17533,6 +17800,40 @@ html[data-theme="dark"] .workspace-reset-row button {
 
   .workspace-modal-footer {
     padding-inline: 16px;
+  }
+
+  .workspace-dimensions {
+    margin-left: 0;
+    gap: 12px;
+  }
+
+  .workspace-dimensions .workspace-length-field input {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .workspace-shape-dimensions,
+  .workspace-shape-special-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-shape-limit {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .workspace-shape-limit-field {
+    width: 100%;
+  }
+
+  .workspace-shape-limit input {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .workspace-custom-snap-steps {
+    white-space: normal;
+    text-align: right;
   }
 
   .action-buttons button {
@@ -18233,7 +18534,7 @@ html[data-theme="dark"] .edge-modifier-quick-actions button,
 html[data-theme="dark"] .edge-modifier-footer .secondary,
 html[data-theme="dark"] .edge-modifier-field.tool-roles button,
 html[data-theme="dark"] .edge-modifier-field select,
-html[data-theme="dark"] .magnet-pocket-panel .edge-modifier-field input[type="text"],
+html[data-theme="dark"] .thread-insert-panel .edge-modifier-field:not(.edge-modifier-slider) input[type="text"],
 html[data-theme="dark"] .split-axis-control button,
 html[data-theme="dark"] .split-position-value input,
 html[data-theme="dark"] .split-position-pick:not(.active),
@@ -18265,6 +18566,10 @@ html[data-theme="dark"] .workspace-printer-info {
 }
 
 html[data-theme="dark"] .workspace-printer-play-field {
+  color: #b9a58f;
+}
+
+html[data-theme="dark"] .workspace-length-unit {
   color: #b9a58f;
 }
 
@@ -18368,6 +18673,10 @@ html[data-theme="dark"] .clearance-row.active {
   background: #45311b;
 }
 
+html[data-theme="dark"] .fit-piece {
+  border-top-color: #53412f;
+}
+
 html[data-theme="dark"] .print-check-nozzle-field {
   background: #35281b;
   border-color: #5a4633;
@@ -18417,6 +18726,7 @@ html[data-theme="dark"] .print-check-show {
 }
 
 html[data-theme="dark"] .print-check-show:hover:not(:disabled),
+html[data-theme="dark"] .print-check-show.shown,
 html[data-theme="dark"] .print-check-show[aria-pressed="true"] {
   background: #4a3217;
   border-color: #c7772a;
@@ -18781,6 +19091,28 @@ html[data-theme="dark"] .vase-print-verdict.supports {
 html[data-theme="dark"] .vase-print-verdict.notes {
   color: #d8ccb8;
   background: #2a2016;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button {
+  color: #eadccd;
+  background: #2b251f;
+  border-color: #51463a;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button:hover:not(:disabled) {
+  color: #ffd39c;
+  background: #3a3128;
+  border-color: #8a6a45;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button[aria-pressed="true"] {
+  color: #ffd39c;
+  background: #4a3620;
+  border-color: #c98433;
+}
+
+html[data-theme="dark"] .shape-inspector .cylinder-wrap-hint.lithophane-warning {
+  color: #ff9d85;
 }
 
 html[data-theme="dark"] .vase-tile-picture {
@@ -21159,7 +21491,7 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 
 .open-group-banner {
   position: fixed;
-  bottom: calc(88px + var(--plate-bar-room, 0px));
+  bottom: calc(88px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
   left: 50%;
   z-index: 41;
   display: flex;
@@ -22822,6 +23154,53 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   overflow-y: auto;
 }
 
+/* The saved sets of settings: the list with its bin, and a name to save the settings under. */
+.tool-insert-presets {
+  display: grid;
+  gap: 6px;
+}
+
+.tool-insert-presets > span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tool-insert-preset-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.tool-insert-preset-row > select,
+.tool-insert-preset-row > input {
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  color: #1d2b3a;
+  font: inherit;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-preset-row > button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  color: #1d2b3a;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-preset-row > button:disabled {
+  opacity: 0.5;
+}
+
 .tool-insert-label-row {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) 32px;
@@ -22881,12 +23260,163 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   font-size: 12px;
 }
 
+/* The light letters window: the sign lit against the dark, whatever the theme, for a glowing sign is judged by its light. */
+.light-letters-panel .light-letters-preview {
+  display: grid;
+  height: 190px;
+  place-items: center;
+  padding: 8px;
+  background: #1c2129;
+  border: 1px solid #39424f;
+  border-radius: 8px;
+}
+
+.light-letters-preview > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.light-letters-base {
+  fill: #3a4452;
+}
+
+.light-letters-wall {
+  fill: #7d8a9b;
+}
+
+.light-letters-room {
+  fill: #ffe7a3;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 120, 0.75));
+}
+
+.light-letters-opening {
+  fill: #e0b45c;
+}
+
+.light-letters-narrow {
+  fill: #e5484d;
+}
+
+.light-letters-strip {
+  fill: none;
+  stroke: #ff8a1f;
+  stroke-linecap: round;
+}
+
+.light-letters-hole {
+  fill: #1c2129;
+  stroke: #ffffff;
+}
+
+.light-letters-socket {
+  fill: #2c3542;
+  stroke: #7d8a9b;
+}
+
+/* The dots that are put elsewhere by hand, ringed so that they are seen on the light and on the dark. */
+.light-letters-handle {
+  fill: rgba(47, 140, 255, 0.35);
+  stroke: #2f8cff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+  touch-action: none;
+}
+
+.light-letters-handle:hover,
+.light-letters-handle:focus-visible,
+.light-letters-handle.held {
+  fill: rgba(47, 140, 255, 0.7);
+  outline: none;
+}
+
+.light-letters-handle.held {
+  cursor: grabbing;
+}
+
+.light-letters-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.light-letters-places button {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.light-letters-places button:disabled {
+  opacity: 0.5;
+}
+
+.light-letters-panel .light-letters-preview.light-letters-stand-preview {
+  position: static;
+  height: 130px;
+}
+
+.light-letters-section {
+  margin-top: 6px;
+  padding-top: 10px;
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.light-letters-notes {
+  display: grid;
+  gap: 4px;
+}
+
+.light-letters-panel .light-letters-warning {
+  color: #b02f17;
+}
+
+.light-letters-panel .light-letters-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.light-letters-panel .light-letters-widths {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* The window is long: the button stays in reach, and on a high screen the picture in sight while a setting below it changes. */
+.light-letters-footer {
+  position: sticky;
+  /* Down to the window's edge, over the room round what scrolls. */
+  bottom: -14px;
+  z-index: 2;
+  display: grid;
+  margin: -6px 0 -14px;
+  padding: 8px 0 14px;
+  background: inherit;
+}
+
+@media (min-height: 760px) {
+  .light-letters-panel .light-letters-preview {
+    position: sticky;
+    top: -14px;
+    z-index: 2;
+  }
+}
+
+html[data-theme="dark"] .light-letters-panel .light-letters-warning {
+  color: #ff8a70;
+}
+
 html[data-theme="dark"] .tool-insert-paper select {
   color: #ddccb9;
   background: #35281b;
   border-color: #5e4c3a;
 }
 
+html[data-theme="dark"] .tool-insert-preset-row > select,
+html[data-theme="dark"] .tool-insert-preset-row > input,
+html[data-theme="dark"] .top-action-body .tool-insert-preset-row > button,
 html[data-theme="dark"] .tool-insert-label-row > input,
 html[data-theme="dark"] .top-action-body .tool-insert-label-row > button:not([aria-pressed="true"]) {
   color: #ddccb9;
@@ -24706,6 +25236,20 @@ html[data-theme="dark"] .layer-view-chart path {
   opacity: 0.55;
 }
 
+/* Replacing a colour: the colours the body shows, and the button with the one that goes and the one that comes. */
+.paint-panel .paint-replace > span {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.paint-replace-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+}
+
 /* The material look at the bottom of the colour card (Discussion #1529): finishes as small chips, ready materials as swatches with their name. */
 .finish-choices {
   display: flex;
@@ -25129,4 +25673,87 @@ html[lang="he"] {
 }
 :where(html[lang="ar"], html[lang="he"]) :where(p, h1, h2, h3, h4, li, dt, dd, strong, small, label, button, a, span, summary, .edge-modifier-selection-help) {
   unicode-bidi: plaintext;
+}
+
+/* Touch screens: give Print Check and Settings controls a comfortable 40 px hit target. */
+@media (pointer: coarse) {
+  .print-check-panel .edge-modifier-header button,
+  .print-check-panel .edge-modifier-header .guide-help-link {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .print-check-nozzles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .print-check-nozzles button {
+    min-height: 40px;
+  }
+
+  .print-check-nozzle-field {
+    grid-column: 1 / -1;
+    min-height: 42px;
+  }
+
+  .print-check-nozzle-field input {
+    min-height: 40px;
+  }
+
+  .print-check-show {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+
+  .print-check-panel .edge-modifier-footer button,
+  .print-check-panel .edge-modifier-footer a {
+    min-height: 40px;
+  }
+
+  .workspace-settings-search input,
+  .workspace-select select,
+  .workspace-printer-play-field input,
+  .workspace-wheel-step-field input,
+  .workspace-dimensions input,
+  .workspace-shape-picker-control select,
+  .workspace-shape-dimensions input,
+  .workspace-shape-special-fields input,
+  .workspace-shape-special-fields select,
+  .workspace-shape-limit input,
+  .workspace-custom-snap-row input {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .workspace-modal-header .guide-help-link {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .workspace-custom-snap-row button,
+  .workspace-custom-snap-add,
+  .workspace-shape-card-heading button,
+  .workspace-reset-row button,
+  .workspace-modal .make-default-button {
+    min-height: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .dashboard-topbar .theme-switch-button,
+  .whats-new-done {
+    min-height: 40px;
+  }
+
+  .whats-new-close,
+  .dashboard-welcome-hide {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
 }

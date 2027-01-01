@@ -42,6 +42,7 @@ export const SETTING_PICTURE_IDS = [
   "egg-open-wall",
   "bell-end",
   "curved-branch",
+  "centre-to-opening",
 ] as const;
 
 export type SettingPictureId = (typeof SETTING_PICTURE_IDS)[number];
@@ -90,9 +91,12 @@ export const PROPERTY_PICTURE: Partial<Record<string, SettingPictureId>> = {
   shelfConnectorClearance: "clearance",
   pipeFittingClearance: "clearance",
   bellClearance: "clearance",
+  channelDovetailGap: "clearance",
   bellEnd: "bell-end",
   bellDepth: "bell-end",
   pipeFittingCurvedBranch: "curved-branch",
+  pipeFittingEndACentre: "centre-to-opening",
+  pipeFittingEndBCentre: "centre-to-opening",
   pipeClampPlay: "clearance",
   teeth: "gear-teeth",
   gearModule: "gear-teeth",
@@ -138,6 +142,7 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   cornerSeparate: "prop.cornerSeparateHint",
   endsSeparate: "prop.endsSeparateHint",
   boxFrame: "prop.boxFrameHint",
+  boxFrameEven: "prop.boxFrameEvenHint",
   boxFrameInnerLinked: "prop.boxFrameInnerLinkedHint",
   boxFrameInnerEach: "prop.boxFrameInnerEachHint",
   boxFrameInnerRadius: "prop.boxFrameInnerRadiusHint",
@@ -168,6 +173,8 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   torusAngle: "prop.torusAngleHint",
   torusWall: "prop.torusWallHint",
   taperKeepProportions: "prop.taperKeepProportionsHint",
+  taperAngleWidth: "prop.taperAngleHint",
+  taperAngleDepth: "prop.taperAngleHint",
   slopeAngle: "prop.slopeAngleHint",
   slopeSide: "prop.slopeSideHint",
   narrowSide: "prop.narrowSideHint",
@@ -321,6 +328,7 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   shelfConnectorAlign: "prop.shelfConnectorAlignHint",
   shelfConnectorBaseScrews: "prop.shelfConnectorBaseScrewsHint",
   shelfConnectorSideScrews: "prop.shelfConnectorSideScrewsHint",
+  shelfConnectorCountersinkInside: "prop.shelfConnectorCountersinkInsideHint",
   pipeFittingType: "prop.pipeFittingTypeHint",
   pipeFittingCurvedBranch: "prop.pipeFittingCurvedBranchHint",
   pipeFittingAngle: "prop.pipeFittingAngleHint",
@@ -334,12 +342,16 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   pipeFittingEndAConnection: "prop.pipeFittingConnectionHint",
   pipeFittingEndBConnection: "prop.pipeFittingConnectionHint",
   pipeFittingEndCConnection: "prop.pipeFittingConnectionHint",
+  pipeFittingEndACentre: "prop.pipeFittingCentreHint",
+  pipeFittingEndBCentre: "prop.pipeFittingCentreHint",
   pipeFittingEndALength: "prop.pipeFittingLengthHint",
   pipeFittingEndBLength: "prop.pipeFittingLengthHint",
   pipeFittingEndCLength: "prop.pipeFittingLengthHint",
   bellEnd: "prop.bellEndHint",
   bellDepth: "prop.bellDepthHint",
   bellClearance: "prop.bellClearanceHint",
+  channelDovetail: "prop.channelDovetailHint",
+  channelDovetailGap: "prop.channelDovetailGapHint",
   honeycombCellSize: "prop.honeycombCellSizeHint",
   honeycombWallThickness: "prop.honeycombWallThicknessHint",
   honeycombFrameWidth: "prop.honeycombFrameWidthHint",
@@ -528,6 +540,8 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   towerPlay: "prop.towerPlayHint",
   panelScaleType: "prop.panelScaleTypeHint",
   panelScaleAngle: "prop.panelScaleAngleHint",
+  panelScaleRotation: "prop.panelScaleRotationHint",
+  panelScaleLabels: "prop.panelScaleLabelsHint",
   panelScaleSteps: "prop.panelScaleStepsHint",
   panelScaleMinor: "prop.panelScaleMinorHint",
   panelScaleArc: "prop.panelScaleArcHint",
@@ -600,7 +614,7 @@ export function inlineHelpCardFor(hit: Element | null): InlineSettingCard | null
     const namedInLabel = label.querySelector<HTMLElement>(`[${SETTING_CARD_TEXT}]`);
     if (namedInLabel) return readInlineCard(namedInLabel);
   }
-  const row = hit.closest(".range-property, .select-property, .check-property, .text-property, .edge-modifier-field, .edge-modifier-check");
+  const row = hit.closest(".range-property, .select-property, .check-property, .text-property, .edge-modifier-field, .edge-modifier-check, .split-position-control, .mesh-compare-check, .icon-tag-width");
   if (!row) return null;
   const named = row.querySelector<HTMLElement>(`[${SETTING_CARD_TEXT}]`);
   return named ? readInlineCard(named) : null;

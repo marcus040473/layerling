@@ -373,7 +373,7 @@ Les congés et les chanfreins sur les arêtes disparaissent lorsque le corps est
 
 ## Murs inclinés, pour les tampons
 
-Une esquisse extrudée comporte des parois verticales. Un tampon, une matrice de gaufrage ou un poinçon doivent être inclinés, à l'extérieur comme à l'intérieur, avec la même épaisseur de paroi sur toute la longueur. Layerling n'a pas d'angle de dépouille pour une extrusion, mais pour des contours simples, {{ui:inspector.taper}} vous y amène. Une méthode qui fonctionne :
+Une esquisse extrudée comporte des parois verticales. Un tampon, une matrice de gaufrage ou un poinçon doivent être inclinés, à l'extérieur comme à l'intérieur, avec la même épaisseur de paroi sur toute la longueur. layerling n'a pas d'angle de dépouille pour une extrusion, mais pour des contours simples, {{ui:inspector.taper}} vous y amène. Une méthode qui fonctionne :
 
 1. Dessinez le contour avec le trou dont il a besoin et faites-en un corps. Dupliquez le corps ([[Ctrl]]+[[D]]).
 2. Sur le premier corps, activez {{ui:prop.sketchSilhouette}} pour que le trou soit rempli et donnez-lui un fond plus large que le haut avec {{ui:inspector.taper}}.
@@ -412,12 +412,13 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | Clé | Effet |
 | --- | --- |
 | [[Esc]] | reposer l'outil de note ; sinon terminer la ligne en cours, puis reposer l'outil (retour à {{ui:sketch.select}}), puis effacer la sélection |
-| [[Suppr]] | supprimer l'élément sélectionné |
+| [[Suppr]], [[Retour arrière]] | supprimer l'élément sélectionné |
 | [[Ctrl]]+[[C]] | copier la sélection |
 | [[Ctrl]]+[[X]] | couper la sélection |
 | [[Ctrl]]+[[V]] | coller |
 | [[Ctrl]]+[[D]] | dupliquer la sélection |
 | [[Ctrl]]+[[Z]] | annuler |
+| [[Ctrl]]+[[Maj]]+[[Z]], [[Ctrl]]+[[Y]] | rétablir |
 | [[Ctrl]]+[[A]] | sélectionner tous les points et toutes les lignes |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Maj]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |

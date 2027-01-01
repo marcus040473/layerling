@@ -8,12 +8,14 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures } from "@/lib/lidDrawLatch";
 import { MAX_LID_GASKET_DEPTH, MAX_LID_GASKET_RISE, MAX_LID_GASKET_WIDTH, MIN_LID_GASKET_DEPTH, MIN_LID_GASKET_RING, MIN_LID_GASKET_RISE, MIN_LID_GASKET_WIDTH, lidGasketRim, lidGasketRing } from "@/lib/lidGasket";
+import { MAX_LID_HINGE_DOT_REACH, MIN_LID_HINGE_DOT_REACH, normalizeLidHingeDotReach } from "@/lib/lidHingeDots";
 import { MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH } from "@/lib/lidHookClasp";
 import { MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
 import { LidLatchPicture } from "@/components/workplane/LidLatchPictures";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MAX_TEXT_SPACING, MIN_TEXT_SPACING } from "@/lib/textGeometry";
+import { formatThreadPlayWarning } from "@/lib/threadGeometry";
 import { lidTurnsWithHinge } from "@/lib/lidGroup";
 import {
   LID_FITS,
@@ -57,6 +59,7 @@ import {
   MIN_BAYONET_AXIAL_GAP,
   MIN_BAYONET_DEPTH,
   MIN_BAYONET_LUGS,
+  MIN_BAYONET_TURN,
   MIN_CLICK_BUMP_HEIGHT,
   MIN_FLIP_TOP_OPENING,
   MIN_HINGE_GAP,
@@ -78,6 +81,7 @@ import {
   lidFlipTopFits,
   lidGasketFits,
   lidHandleFits,
+  lidHingeHasDots,
   lidHingeStyle,
   lidLatchesFit,
   lidStackTopFits,
@@ -99,6 +103,7 @@ import {
   MIN_LID_SLIDER_WIDTH,
   lidNeckDiameter,
   lidNeckFit,
+  lidIsBayonet,
   lidTakesExtras,
   lidTakesMagnets,
   lidStandardThread,
@@ -140,7 +145,7 @@ import {
 import { MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchMeasures } from "@/lib/lidLatch";
 import { numberLocale, t } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
-import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { formatLengthWithUnit, lengthDisplayUnit, parseMeasurementInput } from "@/lib/measurementUnits";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { useLanguage } from "@/lib/useLanguage";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
@@ -257,6 +262,8 @@ export function LidPanel({
   const hingeFits = LID_HINGE_TYPES.includes(settings.type);
   // A cap's hinge is always outside, below its rim: it has no style to pick.
   const hingeStyle = lidHingeStyle(settings);
+  // Two dots instead of a pin (Discussion #2924), which only a hinge outside takes.
+  const hingeDots = lidHingeHasDots(settings);
   // What the split goes by: the hinge as Make lid applies it (a kind with no hinge has none), not the raw setting left over from another kind.
   const splitHinge = { hinge: settings.hinge && hingeFits, hingeSide: settings.hingeSide, split: settings.split };
   // Click bumps stand on a lip or a rim; a pivot lid has neither, nor an edge for a tab or a finger.
@@ -268,7 +275,9 @@ export function LidPanel({
   const extras = lidTakesExtras(settings);
   const screw = settings.type === "screw";
   const screwIn = settings.type === "screwIn";
-  const bayonet = settings.type === "bayonet";
+  const bayonet = lidIsBayonet(settings);
+  // Its lugs inside the opening (Discussion #3267): the slots are on a plug instead of in a cap.
+  const bayonetIn = settings.type === "bayonetIn";
   // A lid that slides over the box (`slideOver`) shares the slide-in lid's side and click bump; its skirts take the cap's
   // depth and wall, and it has no frame.
   const slideOver = settings.type === "slideOver";
@@ -277,6 +286,9 @@ export function LidPanel({
   // A standard's thread sets its own pitch and turns: their sliders give way to what the standard is and what it takes.
   const neckStandard = screw && settings.threadStandard !== "own" ? settings.threadStandard : null;
   const standard = neckStandard ? lidStandardThread(neckStandard) : null;
+  const threadPlayWarning = (screw || screwIn)
+    ? formatThreadPlayWarning(standard ? (standard.major - standard.clear) / 2 : thread.depth, settings.gap, lenWs)
+    : undefined;
   // A flip-top's flap and hinge need a plate thick enough for them: thinner, it says how thick.
   const flipTopFits = lidFlipTopFits(settings);
   const flipTopNeeds = flipTopThickness(settings);
@@ -291,6 +303,7 @@ export function LidPanel({
   const latchesFit = lidLatchesFit(settings) && !(settings.hinge && hingeStyle === "pivot");
   // A gasket lies in a rim the lid's plate presses on; its ring as it comes out of the settings.
   const gasketFits = lidGasketFits(settings);
+  const gasketRefused = lidGasketFits({ ...settings, hingeDots: false }) ? "lid.error.gasketDots" : "lid.error.gasketType";
   const gasketRing = lidGasketRing({ width: settings.gasketWidth, depth: settings.gasketDepth, rise: settings.gasketRise });
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel lid-panel" ariaLabel={title}>
@@ -439,6 +452,7 @@ export function LidPanel({
           onChange={(value) => onChange({ gap: value })}
         />
         {fromPrinterPlay("lid.gap", settings.gap, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
+        {threadPlayWarning ? <span className="shell-openings-summary property-hint property-warning" role="status" data-testid="lid-thread-play-warning">{threadPlayWarning}</span> : null}
         {/* A screw lid's rim, and a screw-in lid's plug, reach down as far as their thread goes: the pitch times the turns. */}
         {(screw && !standard) || screwIn ? (<>
           <EdgeModifierSlider
@@ -483,7 +497,7 @@ export function LidPanel({
           {/* How many lugs, how far the cap's rim reaches down over them, and its room along the axis above the ledge. */}
           <EdgeModifierSlider
             label={t("lid.bayonetLugs")}
-            hint={t("lid.bayonetLugsHint")}
+            hint={t(bayonetIn ? "lid.bayonetInLugsHint" : "lid.bayonetLugsHint")}
             value={settings.bayonetLugs}
             min={MIN_BAYONET_LUGS}
             max={MAX_BAYONET_LUGS}
@@ -501,6 +515,7 @@ export function LidPanel({
             min={0}
             max={MAX_BAYONET_TURN}
             step={5}
+            gap={{ from: 0, to: MIN_BAYONET_TURN }}
             unit="°"
             workspace={workspace}
             decimals={0}
@@ -509,7 +524,7 @@ export function LidPanel({
           />
           {settings.bayonetTurn > 0 ? <span className="shell-openings-summary">{t("lid.bayonetTurnHint")}</span> : null}
           <EdgeModifierSlider
-            label={t("lid.depthCap")}
+            label={t(bayonetIn ? "lid.depthPlug" : "lid.depthCap")}
             value={settings.bayonetDepth}
             min={MIN_BAYONET_DEPTH}
             max={MAX_BAYONET_DEPTH}
@@ -600,7 +615,7 @@ export function LidPanel({
         {/* A slide-in lid has neither lip nor rim: its tongues follow the walls' grooves. */}
         {slide && !slideOver ? null : (
           <EdgeModifierSlider
-            label={t(screwIn ? "lid.wallPlug" : settings.type === "cap" || screw || bayonet || slideOver ? "lid.wallCap" : settings.type === "both" ? "lid.wallBoth" : "lid.wall")}
+            label={t(screwIn || bayonetIn ? "lid.wallPlug" : settings.type === "cap" || screw || bayonet || slideOver ? "lid.wallCap" : settings.type === "both" ? "lid.wallBoth" : "lid.wall")}
             value={settings.wall}
             min={MIN_LID_WALL}
             max={MAX_LID_WALL}
@@ -648,7 +663,7 @@ export function LidPanel({
             onChange={(value) => onChange({ bayonetDetent: value })}
           />
           <span className="shell-openings-summary">{t("lid.bayonetDetentHint")}</span>
-          <span className="shell-openings-summary">{t("lid.bayonetHint", { count: settings.bayonetLugs, turn: plainNum(settings.bayonetTurn || bayonetTurn(settings.bayonetLugs)) })}</span>
+          <span className="shell-openings-summary">{t(bayonetIn ? "lid.bayonetInHint" : "lid.bayonetHint", { count: settings.bayonetLugs, turn: plainNum(settings.bayonetTurn || bayonetTurn(settings.bayonetLugs)) })}</span>
         </>) : null}
         {/* The body widened below a screw cap to the cap's width, so the two close flush (Discussion #2148); not with a tether, whose ring goes round the body there. */}
         {lidFlushBaseFits(settings) && !settings.tether ? (<>
@@ -955,17 +970,41 @@ export function LidPanel({
             ))}
           </div>
         </div>
-        <EdgeModifierSlider
-          label={t("lid.hingePin")}
-          value={settings.hingePin}
-          min={MIN_HINGE_PIN}
-          max={MAX_HINGE_PIN}
-          step={0.05}
-          workspace={workspace}
-          length
-          disabled={busy}
-          onChange={(value) => onChange({ hingePin: value })}
-        />
+        {/* Outside, a small box's lid can turn on two dots that click into it instead of on a pin (Discussion #2924). */}
+        {hingeStyle === "outside" ? (<>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.hingeDots} disabled={busy} onChange={(event) => onChange({ hingeDots: event.target.checked })} />
+            <span {...settingHintProps(t("lid.hingeDots"), t("lid.hingeDotsHint"))}>{t("lid.hingeDots")}</span>
+          </label>
+          {hingeDots ? <span className="shell-openings-summary">{t("lid.hingeDotsHint")}</span> : null}
+        </>) : null}
+        {hingeDots ? (
+          <EdgeModifierSlider
+            label={t("lid.hingeDotReach")}
+            hint={t("lid.hingeDotReachHint")}
+            value={settings.hingeDotReach}
+            min={0}
+            max={MAX_LID_HINGE_DOT_REACH}
+            step={0.05}
+            gap={{ from: 0, to: MIN_LID_HINGE_DOT_REACH }}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onChange({ hingeDotReach: normalizeLidHingeDotReach(value) })}
+          />
+        ) : (
+          <EdgeModifierSlider
+            label={t("lid.hingePin")}
+            value={settings.hingePin}
+            min={MIN_HINGE_PIN}
+            max={MAX_HINGE_PIN}
+            step={0.05}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onChange({ hingePin: value })}
+          />
+        )}
         <EdgeModifierSlider
           label={t("lid.hingeGap")}
           hint={t("lid.hingeGapHint")}
@@ -980,8 +1019,8 @@ export function LidPanel({
           onChange={(value) => onChange({ hingeGap: value })}
         />
         <EdgeModifierSlider
-          label={t("lid.hingePinPlay")}
-          hint={t("lid.hingePinPlayHint")}
+          label={t(hingeDots ? "lid.hingeDotPlay" : "lid.hingePinPlay")}
+          hint={t(hingeDots ? "lid.hingeDotPlayHint" : "lid.hingePinPlayHint")}
           picture="clearance"
           value={settings.hingePinPlay}
           min={MIN_HINGE_PIN_PLAY}
@@ -994,7 +1033,9 @@ export function LidPanel({
         />
         {fromPrinterPlay("lid.hingePinPlay", settings.hingePinPlay, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
         {/* The play is only in the lid's holes: in the body's the pin sits tight, so it does not slide out (#1220). */}
-        <span className="shell-openings-summary">{t("lid.hingePinPlayHint")}</span>
+        <span className="shell-openings-summary">{t(hingeDots ? "lid.hingeDotPlayHint" : "lid.hingePinPlayHint")}</span>
+        {/* What only a hinge with a pin has: two dots need neither its knuckles nor its holes. */}
+        {hingeDots ? null : (<>
         {/* A pivot lid turns on two pins and has no knuckles to count. */}
         {hingeStyle === "pivot" ? null : (
           <EdgeModifierSlider
@@ -1004,6 +1045,8 @@ export function LidPanel({
             min={0}
             max={MAX_HINGE_KNUCKLES}
             step={1}
+            buttonStep={2}
+            gap={{ from: 0, to: 3 }}
             workspace={workspace}
             decimals={0}
             disabled={busy}
@@ -1043,6 +1086,7 @@ export function LidPanel({
           {settings.hingeWallFill ? <span className="shell-openings-summary">{t("lid.hingeWallFillHint")}</span> : null}
         </>) : null}
         <span className="shell-openings-summary">{t("lid.hingeHint", { diameter: millimetres(Math.round(2 * hingeKnuckleRadius(settings) * 10) / 10) })}</span>
+        </>)}
       </>) : null}
 
       {/* Latches: a clip over a pin on the body and one on the lid, on the side the lid opens at (and the back without a hinge). */}
@@ -1170,9 +1214,9 @@ export function LidPanel({
       {/* A gasket: a groove all round in the rim and a soft ring for it, a part of its own beside the lid. */}
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.gasket && gasketFits} disabled={busy || !gasketFits} onChange={(event) => onChange({ gasket: event.target.checked })} data-testid="lid-gasket" />
-        <span {...settingHintProps(t("lid.gasket"), gasketFits ? t("lid.gasketHint", { width: millimetres(Math.round(gasketRing.width * 100) / 100), height: millimetres(Math.round(gasketRing.height * 100) / 100), wall: millimetres(Math.round(lidGasketRim(settings.gasketWidth) * 100) / 100) }) : t("lid.error.gasketType"))}>{t("lid.gasket")}</span>
+        <span {...settingHintProps(t("lid.gasket"), gasketFits ? t("lid.gasketHint", { width: millimetres(Math.round(gasketRing.width * 100) / 100), height: millimetres(Math.round(gasketRing.height * 100) / 100), wall: millimetres(Math.round(lidGasketRim(settings.gasketWidth) * 100) / 100) }) : t(gasketRefused))}>{t("lid.gasket")}</span>
       </label>
-      {settings.gasket && !gasketFits ? <span className="shell-openings-summary">{t("lid.error.gasketType")}</span> : null}
+      {settings.gasket && !gasketFits ? <span className="shell-openings-summary">{t(gasketRefused)}</span> : null}
       {settings.gasket && gasketFits ? (<>
         <EdgeModifierSlider label={t("lid.gasketWidth")} value={settings.gasketWidth} min={MIN_LID_GASKET_WIDTH} max={MAX_LID_GASKET_WIDTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ gasketWidth: value })} />
         <EdgeModifierSlider label={t("lid.gasketDepth")} value={settings.gasketDepth} min={MIN_LID_GASKET_DEPTH} max={MAX_LID_GASKET_DEPTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ gasketDepth: value })} />
@@ -1447,6 +1491,7 @@ export function LidPanel({
               min={0}
               max={MAX_LID_LABEL_SIZE}
               step={0.5}
+              gap={{ from: 0, to: MIN_LID_LABEL_SIZE }}
               workspace={workspace}
               length
               disabled={busy}
@@ -1557,7 +1602,7 @@ function LidRoomsPlan({ rooms, labels, turn = 0 }: { rooms: { outline: [number, 
  */
 function LidSplitCountsField({ counts, busy, onChange }: { counts: readonly number[]; busy: boolean; onChange: (counts: number[]) => void }) {
   const [text, setText] = useState(counts.join(", "));
-  const parsed = (value: string) => value.split(/[\s,;+]+/).map(Number).filter((count) => Number.isFinite(count) && count >= 1).map(Math.round);
+  const parsed = (value: string) => value.split(/[\s,;+\u060C\uFF0C]+/).map((part) => parseMeasurementInput(part)).filter((count) => Number.isFinite(count) && count >= 1).map(Math.round);
   // Counts changed from elsewhere (another body's lid, the AI interface): shown as they are now.
   useEffect(() => {
     if (parsed(text).join(",") !== counts.join(",")) setText(counts.join(", "));

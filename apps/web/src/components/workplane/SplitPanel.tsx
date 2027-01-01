@@ -218,14 +218,32 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
 }) {
   const formatted = formatMeasurementNumber(value, workspace.accuracy, step);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(formatted);
-  useEffect(() => {
-    if (!editing) setDraft(formatted);
-  }, [formatted, editing]);
-  // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
+  const [draft, setDraftState] = useState(formatted);
+  const draftRef = useRef(draft);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  const unitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
+  const prevUnitRef = useRef({ key: unitKey, workspace });
+  useEffect(() => {
+    const prevUnit = prevUnitRef.current;
+    const unitChanged = prevUnit.key !== unitKey;
+    prevUnitRef.current = { key: unitKey, workspace };
+    if (!editing || !editedRef.current) {
+      setDraft(formatted);
+    } else if (unitChanged) {
+      const parsed = parseLengthInput(draftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        setDraft(formatMeasurementNumber(millimetersToDisplay(mm, workspace), workspace.accuracy, step));
+      }
+    }
+  }, [formatted, editing, step, unitKey, workspace]);
   const commit = () => {
+    const currentDraft = draftRef.current;
     if (cancelledRef.current) {
       cancelledRef.current = false;
       editedRef.current = false;
@@ -237,7 +255,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
       return;
     }
     editedRef.current = false;
-    const parsed = parseLengthInput(draft, workspace);
+    const parsed = parseLengthInput(currentDraft, workspace);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
   };
@@ -247,7 +265,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
       <span className="split-position-value">
         <input
           type="text"
-          inputMode="decimal"
+          inputMode="text"
           value={editing ? draft : formatted}
           aria-label={t("split.fromFaceAria")}
           title={t("split.fromFaceHint")}
@@ -457,13 +475,25 @@ export function SplitPanel({
   const applyDisplayPosition = (value: number) => {
     if (Number.isFinite(value)) onPositionChange(splitPositionFromShown(axis, displayToMillimeters(value, workspace)));
   };
-  useEffect(() => {
-    if (!positionEditing) setPositionDraft(formattedPosition);
-  }, [formattedPosition, positionEditing]);
-  // The mouse wheel in the clicked field (#536); what it wrote stays as it is when the field is left.
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
   const positionEditedRef = useRef(false);
+  const positionUnitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
+  const prevPositionUnitRef = useRef({ key: positionUnitKey, workspace });
+  useEffect(() => {
+    const prevUnit = prevPositionUnitRef.current;
+    const unitChanged = prevUnit.key !== positionUnitKey;
+    prevPositionUnitRef.current = { key: positionUnitKey, workspace };
+    if (!positionEditing || !positionEditedRef.current) {
+      setPositionDraft(formattedPosition);
+    } else if (unitChanged) {
+      const parsed = parseLengthInput(positionDraftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        setPositionDraft(formatMeasurementNumber(millimetersToDisplay(mm, workspace), workspace.accuracy, displayStep));
+      }
+    }
+  }, [displayStep, formattedPosition, positionEditing, positionUnitKey, workspace]);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
     const parsed = parseLengthInput(positionDraftRef.current, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
@@ -509,7 +539,8 @@ export function SplitPanel({
         inchFractions: false,
         accuracy: workspace.accuracy,
       });
-      const nextDisplay = Math.min(displayMax, Math.max(displayMin, wheelNextValue(from, direction, base, modifiers)));
+      const rawDisplay = Math.min(displayMax, Math.max(displayMin, wheelNextValue(from, direction, base, modifiers)));
+      const nextDisplay = direction < 0 && rawDisplay <= displayMin + STEP_LIMIT_EPS ? displayMin : direction > 0 && rawDisplay >= displayMax - STEP_LIMIT_EPS ? displayMax : rawDisplay;
       const shown = formatMeasurementNumber(nextDisplay, workspace.accuracy, displayStep);
       positionWheelShownRef.current = shown;
       positionEditedRef.current = false;
@@ -643,10 +674,11 @@ export function SplitPanel({
                 <input
                   ref={positionInputRef}
                   type="text"
-                  inputMode="decimal"
+                  inputMode={unit === "in" || displayMin < 0 ? "text" : "decimal"}
                   value={positionEditing ? positionDraft : formattedPosition}
                   aria-label={t("split.positionAria")}
                   aria-describedby="split-position-unit"
+                  aria-description={t("split.positionHint")}
                   disabled={positionLocked}
                   onFocus={(event) => {
                     positionCancelledRef.current = false;
@@ -849,6 +881,7 @@ export function SplitPanel({
             max={PATTERN_PERIOD_MAX}
             step={0.01}
             coarse={{ step: 0.1, max: 50 }}
+            gap={{ from: 0, to: PATTERN_PERIOD_MIN }}
             decimals={2}
             workspace={workspace}
             length
@@ -940,6 +973,7 @@ export function SplitPanel({
             min={0}
             max={MAX_LIP_WIDTH}
             step={0.2}
+            gap={{ from: 0, to: MIN_LIP_WIDTH }}
             workspace={workspace}
             length
             disabled={busy}
@@ -997,6 +1031,7 @@ export function SplitPanel({
             min={0}
             max={MAX_DOVETAIL_STOP}
             step={0.5}
+            gap={{ from: 0, to: MIN_DOVETAIL_STOP }}
             workspace={workspace}
             length
             disabled={busy}
@@ -1081,6 +1116,7 @@ export function SplitPanel({
             min={0}
             max={MAX_TEETH_EDGE}
             step={0.5}
+            gap={{ from: 0, to: 0.5 }}
             workspace={workspace}
             length
             disabled={busy}
@@ -1326,7 +1362,7 @@ function SplitFitSection({ bed, source, margin, plan, overhang, refusal, workspa
       {bed.round ? null : (
         <EdgeModifierSlider label={t("split.fitDepth")} value={bed.depth} min={SPLIT_FIT_BED_MIN} max={SPLIT_FIT_BED_MAX} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ depth: value })} />
       )}
-      <EdgeModifierSlider label={t("split.fitHeight")} hint={t("split.fitHeightHint")} value={bed.height} min={0} max={SPLIT_FIT_BED_MAX} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ height: value })} />
+      <EdgeModifierSlider label={t("split.fitHeight")} hint={t("split.fitHeightHint")} value={bed.height} min={0} max={SPLIT_FIT_BED_MAX} step={1} gap={{ from: 0, to: SPLIT_FIT_BED_MIN }} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ height: value })} />
       <EdgeModifierSlider label={t("split.fitMargin")} hint={t("split.fitHelp")} value={margin} min={0} max={SPLIT_FIT_MARGIN_MAX} step={0.5} workspace={workspace} length disabled={busy} onChange={onMarginChange} />
       <div className="split-connector-summary split-fit-summary" role="status">
         {ready ? (
@@ -1454,10 +1490,11 @@ function SplitRotationControl({
       <input
         ref={inputRef}
         type="text"
-        inputMode="decimal"
+        inputMode="text"
         value={editing ? draft : formatted}
         aria-label={t("split.rotationAria", { axis: axisLabel })}
         aria-describedby={unitId}
+        aria-description={t("split.rotationHint")}
         disabled={busy}
         onFocus={(event) => {
           wheelShownRef.current = formatted;

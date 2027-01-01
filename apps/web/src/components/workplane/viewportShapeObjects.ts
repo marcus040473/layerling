@@ -50,7 +50,7 @@ import { createGridfinityGeometry, gridfinityLabelTextGiven } from "@/lib/gridfi
 import { gridfinityLabelLetters } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor, gridfinityLetterGroups, gridfinityLettersInBox } from "@/lib/gridfinityLetterColor";
 import { createKnurlGeometry } from "@/lib/knurlGeometry";
-import { createVaseGeometry, fittedVaseMesh } from "@/lib/vaseShape";
+import { createVaseGeometry, fittedVaseMesh, vaseShadeLight } from "@/lib/vaseShape";
 import { vaseDraftBuild, vaseDraftBuildChangeCount, vaseSettingsKey } from "@/lib/vaseSettings";
 import { createTeardropGeometry } from "@/lib/teardropGeometry";
 import { createKeyholeGeometry } from "@/lib/keyholeShape";
@@ -91,8 +91,15 @@ import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
+import { LITHOPHANE_GLOW_ATTRIBUTE, createLithophaneGeometry, createLithophaneStandGeometry, lithophaneGlows } from "@/lib/lithophane/geometry";
+import type { ShadeLight } from "@/lib/lithophane/shade";
+import { LITHOPHANE_GLOW_GLSL } from "@/lib/lithophane/thickness";
+import { lithophaneSettingsKey } from "@/lib/lithophane/settings";
+import { lithophaneStandSettingsKey } from "@/lib/lithophane/stand";
 import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, localGroupBounds } from "@/lib/editorMeshCore";
+import { groupedContentScale } from "@/lib/groupScale";
+import { changesExtentAsHole } from "@/lib/holeRoom";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -565,6 +572,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     boxFrameX: shape.boxFrameX,
     boxFrameY: shape.boxFrameY,
     boxFrameZ: shape.boxFrameZ,
+    boxFrameEven: shape.boxFrameEven,
     boxFrameInnerOwn: shape.boxFrameInnerOwn,
     boxFrameInnerRadius: shape.boxFrameInnerRadius,
     boxFrameInnerEach: shape.boxFrameInnerEach,
@@ -632,6 +640,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     shelfConnectorBraceSize: shape.shelfConnectorBraceSize,
     shelfConnectorBaseScrews: shape.shelfConnectorBaseScrews,
     shelfConnectorSideScrews: shape.shelfConnectorSideScrews,
+    shelfConnectorCountersinkInside: shape.shelfConnectorCountersinkInside,
     shelfConnectorScrewHole: shape.shelfConnectorScrewHole,
     shelfConnectorScrewHead: shape.shelfConnectorScrewHead,
     shelfConnectorStandOnCorner: shape.shelfConnectorStandOnCorner,
@@ -645,15 +654,19 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     pipeFittingEndAConnection: shape.pipeFittingEndAConnection,
     pipeFittingEndADiameter: shape.pipeFittingEndADiameter,
     pipeFittingEndALength: shape.pipeFittingEndALength,
+    pipeFittingEndACentre: shape.pipeFittingEndACentre,
     pipeFittingEndBConnection: shape.pipeFittingEndBConnection,
     pipeFittingEndBDiameter: shape.pipeFittingEndBDiameter,
     pipeFittingEndBLength: shape.pipeFittingEndBLength,
+    pipeFittingEndBCentre: shape.pipeFittingEndBCentre,
     pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
     pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
     pipeFittingEndCLength: shape.pipeFittingEndCLength,
     bellEnd: shape.bellEnd,
     bellDepth: shape.bellDepth,
     bellClearance: shape.bellClearance,
+    channelDovetail: shape.channelDovetail,
+    channelDovetailGap: shape.channelDovetailGap,
     bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
@@ -686,6 +699,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     eggOpenWallWeb: shape.eggOpenWallWeb,
     eggOpenWallSeed: shape.eggOpenWallSeed,
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    eggV2: shape.eggV2,
     // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
     eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
@@ -752,6 +766,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     boreForm: shape.boreForm,
     boreFlat: shape.boreFlat,
     boreTeeth: shape.boreTeeth,
+    boreKeyWidth: shape.boreKeyWidth,
     boreClearance: shape.boreClearance,
     boreRotation: shape.boreRotation,
     hirthSteepFlank: shape.hirthSteepFlank,
@@ -990,6 +1005,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerMinRod: shape.towerMinRod,
     towerKernel: shape.kind === "latticeTower" ? manifoldRevision() : undefined,
     panelScaleType: shape.panelScaleType,
     panelScaleDiameter: shape.panelScaleDiameter,
@@ -1004,6 +1020,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    panelScaleRotation: shape.panelScaleRotation,
+    panelScaleLabels: shape.panelScaleLabels,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
     brickType: shape.brickType,
@@ -1255,6 +1273,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     // A building part is joined into one body once the kernel is there (archPartShape.ts).
     archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
+    lithophane: shape.kind === "lithophane" ? `${lithophaneSettingsKey(shape.lithophane)}${lithophaneGlows(shape) ? "~lit" : ""}` : undefined,
+    lithophaneStand: shape.kind === "lithophaneStand" ? lithophaneStandSettingsKey(shape.lithophaneStand) : undefined,
     // A frame's keyhole hangers are cut once the kernel is there (pictureFrameShape.ts).
     pictureFrameKernel: shape.kind === "pictureFrame" ? pictureFrameKernelRevision(shape.pictureFrame) : undefined,
     loftTiltX: shape.loftTiltX,
@@ -1659,6 +1679,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     shelfConnectorBraceSize: shape.shelfConnectorBraceSize,
     shelfConnectorBaseScrews: shape.shelfConnectorBaseScrews,
     shelfConnectorSideScrews: shape.shelfConnectorSideScrews,
+    shelfConnectorCountersinkInside: shape.shelfConnectorCountersinkInside,
     shelfConnectorScrewHole: shape.shelfConnectorScrewHole,
     shelfConnectorScrewHead: shape.shelfConnectorScrewHead,
     shelfConnectorStandOnCorner: shape.shelfConnectorStandOnCorner,
@@ -1672,15 +1693,19 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeFittingEndAConnection: shape.pipeFittingEndAConnection,
     pipeFittingEndADiameter: shape.pipeFittingEndADiameter,
     pipeFittingEndALength: shape.pipeFittingEndALength,
+    pipeFittingEndACentre: shape.pipeFittingEndACentre,
     pipeFittingEndBConnection: shape.pipeFittingEndBConnection,
     pipeFittingEndBDiameter: shape.pipeFittingEndBDiameter,
     pipeFittingEndBLength: shape.pipeFittingEndBLength,
+    pipeFittingEndBCentre: shape.pipeFittingEndBCentre,
     pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
     pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
     pipeFittingEndCLength: shape.pipeFittingEndCLength,
     bellEnd: shape.bellEnd,
     bellDepth: shape.bellDepth,
     bellClearance: shape.bellClearance,
+    channelDovetail: shape.channelDovetail,
+    channelDovetailGap: shape.channelDovetailGap,
     bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
@@ -1713,6 +1738,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggOpenWallWeb: shape.eggOpenWallWeb,
     eggOpenWallSeed: shape.eggOpenWallSeed,
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    eggV2: shape.eggV2,
     // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
     eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
@@ -1779,6 +1805,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     boreForm: shape.boreForm,
     boreFlat: shape.boreFlat,
     boreTeeth: shape.boreTeeth,
+    boreKeyWidth: shape.boreKeyWidth,
     boreClearance: shape.boreClearance,
     boreRotation: shape.boreRotation,
     hirthSteepFlank: shape.hirthSteepFlank,
@@ -2017,6 +2044,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerMinRod: shape.towerMinRod,
     towerKernel: shape.kind === "latticeTower" ? manifoldRevision() : undefined,
     panelScaleType: shape.panelScaleType,
     panelScaleDiameter: shape.panelScaleDiameter,
@@ -2031,6 +2059,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    panelScaleRotation: shape.panelScaleRotation,
+    panelScaleLabels: shape.panelScaleLabels,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
     brickType: shape.brickType,
@@ -2284,6 +2314,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     // A building part is joined into one body once the kernel is there (archPartShape.ts).
     archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
+    lithophane: shape.kind === "lithophane" ? `${lithophaneSettingsKey(shape.lithophane)}${lithophaneGlows(shape) ? "~lit" : ""}` : undefined,
+    lithophaneStand: shape.kind === "lithophaneStand" ? lithophaneStandSettingsKey(shape.lithophaneStand) : undefined,
     // A frame's keyhole hangers are cut once the kernel is there (pictureFrameShape.ts).
     pictureFrameKernel: shape.kind === "pictureFrame" ? pictureFrameKernelRevision(shape.pictureFrame) : undefined,
     loftTiltX: shape.loftTiltX,
@@ -2845,6 +2877,11 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   // The faces Delete face and Align faces light up are cut like the body under them.
   state.cadFaceLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.layFlatHoverLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  state.paintFillLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  // The lines "Smooth borders" would lay run on the body's surface: cut with it. The mirrors and their pointers stand free.
+  state.paintGuideLayer?.children.forEach((child) => {
+    if (child.name === "PaintSmoothLines") setPlanes((child as THREE.Mesh).material as THREE.Material);
+  });
   state.flushHatchLayer?.traverse((child) => {
     if (child instanceof THREE.Mesh && !Array.isArray(child.material)) {
       setPlanes(child.material);
@@ -4059,6 +4096,8 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
     bellEnd: shape.bellEnd,
     bellDepth: shape.bellDepth,
     bellClearance: shape.bellClearance,
+    channelDovetail: shape.channelDovetail,
+    channelDovetailGap: shape.channelDovetailGap,
     bellCut: shape.bellCut,
   }, segment.index);
   if (!geometry) return;
@@ -4313,7 +4352,7 @@ export function shownRoundWithoutPaint(shape: WorkplaneShape): boolean {
   if (shape.importedMesh) return !shapeHasShapeDeform(shape) && hasRoundedNormals(shape.importedMesh);
   if (shapeFlare(shape)) return false;
   if (shape.kind === "cylinder" || shape.kind === "ellipse") return shapeCylinderSlice(shape) === undefined;
-  return shape.kind === "sphere" || shape.kind === "cone" || shape.kind === "scribble";
+  return shape.kind === "sphere" || shape.kind === "cone" || shape.kind === "scribble" || shape.kind === "lithophane";
 }
 
 /** The drawn surface of bodies without their paint, by the geometry they share: a stroke added to a large body finds its tree. */
@@ -4348,7 +4387,8 @@ function unpaintedSurface(shape: WorkplaneShape): DrawnSurface | null {
  * bands from the angles between them, with paint as without (taperGeometryForShape).
  */
 function paintedRoundGeometry(shape: WorkplaneShape, indexed: THREE.BufferGeometry): THREE.BufferGeometry {
-  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) return toCreasedNormals(indexed, Math.PI / 6);
+  // A photo's relief has too many small faces to look each of them up on the body without its paint.
+  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || shape.kind === "lithophane") return toCreasedNormals(indexed, Math.PI / 6);
   const surface = unpaintedSurface(shape);
   if (!surface) return toCreasedNormals(indexed, Math.PI / 6);
   const geometry = indexed.toNonIndexed();
@@ -4499,9 +4539,18 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   const metalness = shape.hole ? 0.02 : finish.metalness;
   const pattern = shape.hole ? undefined : finish.pattern;
   const reflection = shape.hole ? 0 : finish.reflection;
+  // Painted parts have colours of their own, which one light of its own would wash out.
+  const glow = shape.hole || vertexColors ? 0 : finish.glow ?? 0;
   const depthBias = shapeSurfacePolygonOffset(Boolean(shape.hole), selected, depthRank);
+  // A lithophane with its light on shines by itself, in the light worked out for each of its points (Discussion #2976).
+  const lit = !look && !vertexColors && lithophaneGlows(shape);
+  // So does a lampshade with photos in its wall, from a picture of its light laid round it.
+  const shade = look || vertexColors || shape.kind !== "vase" || shape.hole || shape.importedMesh || shape.groupedShapes?.length ? null
+    : vaseShadeLight({ id: shape.id, width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height, vase: shape.vase });
   const key = JSON.stringify({
     color,
+    ...(lit ? { lit } : {}),
+    ...(shade ? { shade: [shadeLightId(shade.light), shade.map] } : {}),
     vertexColors,
     transparent: Boolean(shape.hole) || seeThrough,
     opacity: shape.hole ? holeOpacity(shape) : seeThrough ? TRANSPARENT_SOLID_OPACITY : 1,
@@ -4509,6 +4558,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
     metalness,
     pattern,
     reflection,
+    glow,
     depthWrite: !seeThrough,
     depthBias: depthBias.bias,
     side: "double",
@@ -4532,11 +4582,17 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
     polygonOffsetUnits: depthBias.polygonOffsetUnits,
     side: THREE.DoubleSide,
   });
+  if (glow > 0) {
+    material.emissive.set(color);
+    material.emissiveIntensity = glow;
+  }
   if (reflection > 0) {
     material.envMap = finishEnvironmentTexture();
     material.envMapIntensity = reflection;
   }
-  if (!shape.hole) addOverhangTint(material, pattern);
+  if (!shape.hole) addOverhangTint(material, pattern, glow);
+  if (lit) addLithophaneLight(material);
+  if (shade) addShadeLight(material, shade);
   material.userData.cached = true;
   material.userData.sharedShapeMaterialKey = key;
   sharedShapeMaterialCache.set(key, { material, users: 0 });
@@ -4544,16 +4600,92 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
 }
 
 /**
+ * The light of a lithophane: each point shines in its own brightness instead of being shaded, whatever the lamps of the
+ * scene. While the overhangs are shown the body is shaded as any other, so their hatching can be seen; and so are points
+ * without light of their own (a twisted group cuts its parts anew and leaves it behind).
+ */
+function addLithophaneLight(material: THREE.MeshStandardMaterial) {
+  const hatch = material.onBeforeCompile;
+  const name = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    hatch.call(material, shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>\nattribute vec3 ${LITHOPHANE_GLOW_ATTRIBUTE};\nvarying vec3 vLithophaneGlow;`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvLithophaneGlow = ${LITHOPHANE_GLOW_ATTRIBUTE};`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vLithophaneGlow;")
+      .replace(
+        "#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\nif ( uOverhangOn < 0.5 && vLithophaneGlow.r > 0.0 ) {\n\ttotalEmissiveRadiance = vLithophaneGlow;\n\tdiffuseColor.rgb = vec3( 0.0 );\n\troughnessFactor = 1.0;\n}",
+      );
+  };
+  material.customProgramCacheKey = () => `${name}-lithophane`;
+}
+
+const shadeLightIds = new WeakMap<ShadeLight, number>();
+let shadeLightCount = 0;
+/** A number for a shade's light, for the keys of materials. */
+function shadeLightId(light: ShadeLight) {
+  let id = shadeLightIds.get(light);
+  if (id === undefined) shadeLightIds.set(light, (id = shadeLightCount += 1));
+  return id;
+}
+
+/** The light of a lampshade with photos in its wall: each point shines as its place round the axis and its height say. */
+function addShadeLight(material: THREE.MeshStandardMaterial, { light, map, up }: NonNullable<ReturnType<typeof vaseShadeLight>>) {
+  const texture = new THREE.DataTexture(light.values, light.width, light.height, THREE.RedFormat, THREE.UnsignedByteType);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.unpackAlignment = 1;
+  texture.needsUpdate = true;
+  material.addEventListener("dispose", () => texture.dispose());
+  const hatch = material.onBeforeCompile;
+  const name = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    hatch.call(material, shader, renderer);
+    // The shape's point turned back to the vase's own axes, z up (fittedVaseMesh).
+    Object.assign(shader.uniforms, {
+      uShadeLight: { value: texture },
+      uShadeScale: { value: new THREE.Vector2(1 / map.sx, -1 / map.sz) },
+      uShadeMiddle: { value: new THREE.Vector2(map.cx, map.cy) },
+      uShadeUp: { value: new THREE.Vector2(up.scale, up.from) },
+    });
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShadeAt = position;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;\nuniform sampler2D uShadeLight;\nuniform vec2 uShadeScale;\nuniform vec2 uShadeMiddle;\nuniform vec2 uShadeUp;")
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+if ( uOverhangOn < 0.5 ) {
+\tvec2 shadeAt = vShadeAt.xz * uShadeScale + uShadeMiddle;
+\tfloat shadeLight = textureLod( uShadeLight, vec2( atan( shadeAt.y, shadeAt.x ) / 6.283185307, vShadeAt.y * uShadeUp.x + uShadeUp.y ), 0.0 ).r;
+\t// Seen at a slant the light goes a longer way through the wall: a round shade gets darker towards its sides.
+\tshadeLight *= mix( 0.6, 1.0, sqrt( abs( dot( normal, normalize( vViewPosition ) ) ) ) );
+\ttotalEmissiveRadiance = ${LITHOPHANE_GLOW_GLSL("shadeLight")};
+\tdiffuseColor.rgb = vec3( 0.0 );
+\troughnessFactor = 1.0;
+}`,
+      );
+  };
+  material.customProgramCacheKey = () => `${name}-shade`;
+}
+
+/**
  * Overhangs hatched red and white, so they show on a red body too - worked out per pixel from the face's own normal in world
  * space - steeper than the limit towards the ground and not lying on the
  * plate. Same rule as overhangArea() for MCP.
  */
-export function addOverhangTint(material: THREE.MeshStandardMaterial, pattern?: ShapeFinishPattern) {
+export function addOverhangTint(material: THREE.MeshStandardMaterial, pattern?: ShapeFinishPattern, glow = 0) {
   // The pattern of a material look (Discussion #1529) goes in first, so the overhang hatching still covers it.
   const patternVertex = pattern ? `\n${FINISH_PATTERN_VERTEX_DECLARATION}` : "";
   const patternPosition = pattern ? `\n${FINISH_PATTERN_VERTEX}` : "";
   const patternDeclaration = pattern ? `\n${FINISH_PATTERN_FRAGMENT_DECLARATION}` : "";
-  const patternColor = pattern ? `\n${finishPatternFragment(pattern)}` : "";
+  // The scene's light on top of a body's own would wash its colour out to white: most of what it shows is its own. The
+  // material keeps its colour as it is, for that is read as the body's.
+  const ownLight = glow > 0 ? `\ndiffuseColor.rgb *= ${(1 - glow).toFixed(3)};` : "";
+  const patternColor = `${pattern ? `\n${finishPatternFragment(pattern)}` : ""}${ownLight}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, overhangUniforms);
     shader.vertexShader = shader.vertexShader
@@ -4572,7 +4704,7 @@ export function addOverhangTint(material: THREE.MeshStandardMaterial, pattern?: 
         `#include <color_fragment>${patternColor}\nif ( uOverhangOn > 0.5 && vOverhangY > uOverhangPlateY && -normalize( vOverhangNormal ).y > uOverhangLimit ) diffuseColor.rgb = mod( gl_FragCoord.x + gl_FragCoord.y, 14.0 ) < 7.0 ? uOverhangColor : vec3( 1.0, 0.86, 0.82 );`,
       );
   };
-  material.customProgramCacheKey = () => (pattern ? `layerling-overhang-${pattern}` : "layerling-overhang");
+  material.customProgramCacheKey = () => `layerling-overhang${pattern ? `-${pattern}` : ""}${glow > 0 ? `-glow-${glow}` : ""}`;
 }
 
 
@@ -4671,6 +4803,19 @@ export function enableAcceleratedMeshPicking(mesh: THREE.Mesh, geometry: THREE.B
   }
 }
 
+/**
+ * Whether a group's parts no longer fill the frame they were grouped in, because parts that have another
+ * extent as a hole became holes or solids since (#3258). The merged mesh is fitted into the frame, so such a group is drawn from its parts.
+ */
+function outgrowsItsFrame(shape: WorkplaneShape): boolean {
+  if (!changesExtentAsHole(shape)) return false;
+  const bounds = measuredForView(() => localGroupBounds(shape.groupedShapes ?? []));
+  const apart = (base: number | undefined, min: number, max: number) => base !== undefined && Math.abs(base - (max - min)) > 2e-3;
+  return apart(shape.groupedBaseWidth, bounds.minX, bounds.maxX)
+    || apart(shape.groupedBaseHeight, bounds.minY, bounds.maxY)
+    || apart(shape.groupedBaseDepth, bounds.minZ, bounds.maxZ);
+}
+
 export function createShapeObject(
   shape: WorkplaneShape,
   showEdges = false,
@@ -4706,7 +4851,7 @@ export function createShapeObject(
     // children remain untouched; until then (or if merging is unsupported) the established separate-part view stays.
     if (shape.groupOperation !== "bundle" && shape.groupOperation !== "hull" && shape.groupOperation !== "blend" && !shape.hole) {
       const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
-      const displayMesh = visibleParts.length === shape.groupedShapes.length ? displayMeshForGroup(shape) : null;
+      const displayMesh = visibleParts.length === shape.groupedShapes.length && !outgrowsItsFrame(shape) ? displayMeshForGroup(shape) : null;
       if (displayMesh) {
         const merged = createShapeObject({
           ...mergedGroupLook(shape),
@@ -4742,7 +4887,11 @@ export function createShapeObject(
       contentBox.union(new THREE.Box3(new THREE.Vector3(hidden.minX, hidden.minY, hidden.minZ), new THREE.Vector3(hidden.maxX, hidden.maxY, hidden.maxZ)));
     }
     const contentSize = contentBox.getSize(new THREE.Vector3());
-    content.scale.set(
+    // Some parts have another extent as a hole than the frame they were grouped in (a dovetail grows by its clearance): fitted into that frame,
+    // it was drawn squeezed and its neighbours too small, while the cut took all of them at their size (#3258). Such a
+    // group is stretched as its mesh is (groupedContentMesh).
+    if (changesExtentAsHole(shape)) content.scale.set(...groupedContentScale(shape, measuredForView(() => localGroupBounds(shape.groupedShapes ?? []))));
+    else content.scale.set(
       shapeWidth(shape) / Math.max(0.001, contentSize.x),
       shape.height / Math.max(0.001, contentSize.y),
       shapeDepth(shape) / Math.max(0.001, contentSize.z),
@@ -5197,6 +5346,7 @@ export function createShapeObject(
         boreForm: shape.boreForm,
         boreFlat: shape.boreFlat,
         boreTeeth: shape.boreTeeth,
+        boreKeyWidth: shape.boreKeyWidth,
         boreClearance: shape.boreClearance,
         boreRotation: shape.boreRotation,
         gearType: shape.gearType,
@@ -5255,6 +5405,8 @@ export function createShapeObject(
         bellEnd: shape.bellEnd,
         bellDepth: shape.bellDepth,
         bellClearance: shape.bellClearance,
+        channelDovetail: shape.channelDovetail,
+        channelDovetailGap: shape.channelDovetailGap,
         bellCut: shape.bellCut,
       })), material, shape);
       break;
@@ -5338,6 +5490,12 @@ export function createShapeObject(
       break;
     case "pictureFrame":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPictureFrameGeometry(shape)), material, shape);
+      break;
+    case "lithophane":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createLithophaneGeometry(shape)), material, shape);
+      break;
+    case "lithophaneStand":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createLithophaneStandGeometry(shape)), material, shape);
       break;
     case "windowFrame":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createWindowFrameGeometry({ ...shape, width, depth, height })), material, shape);
@@ -6008,10 +6166,11 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "panelScale", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "pipeFitting", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "lithophaneStand", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "panelScale", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "pipeFitting", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
-  const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
+  // A lithophane's relief is one small edge beside the other: it never gets lines.
+  const frameTriangleCount = shape.kind === "lithophane" ? Infinity : shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
   // Painting cuts a body into many more triangles than it had, imported or not. The CAD kernel's own edges, drawn where a
   // chosen body has them, cost nothing.
   const cadEdgesShown = Boolean(group.userData.showEdges && shape.importedMesh && shape.cadDisplayEdgesVersion === 2 && shape.cadDisplayEdges?.length);
@@ -6044,7 +6203,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "marbleTrack" || shape.kind === "latticeTower" || shape.kind === "panelScale" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "marbleTrack" || shape.kind === "latticeTower" || shape.kind === "panelScale" || shape.kind === "lithophaneStand" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.
@@ -6443,7 +6602,9 @@ function partColorInputOf(mesh: NonNullable<WorkplaneShape["importedMesh"]>, par
               const positions = new Float32Array(list.length * 9);
               list.forEach((face, at) => face.forEach((corner, k) => positions.set(vertices[corner], at * 9 + k * 3)));
               const { r, g, b } = new THREE.Color(key);
-              sources.push({ positions, groups: [], color: [r, g, b], partKey: `${part.id}/${index}#${key}`, order: partIndex, mirrored: false });
+              const own = new THREE.Color(color);
+              const paintOn = byColor.size > 1 ? { body: `${part.id}/${index}`, color: [own.r, own.g, own.b] as [number, number, number] } : undefined;
+              sources.push({ positions, groups: [], color: [r, g, b], partKey: `${part.id}/${index}#${key}`, order: partIndex, mirrored: false, ...(paintOn ? { paintOn } : {}) });
             });
           });
           return;
@@ -6512,7 +6673,9 @@ function partColorInputOf(mesh: NonNullable<WorkplaneShape["importedMesh"]>, par
           const { r, g, b } = material instanceof THREE.MeshStandardMaterial ? material.color : new THREE.Color(part.color);
           // A paint colour's faces meet the part's own colour along an edge that changes the colour: a key of their own.
           const partKey = nodePainted && range ? `${part.id}:${part.groupedShapes?.length ? node.id : ""}#${range.materialIndex}` : part.groupedShapes?.length ? `${part.id}:${node.id}` : part.id;
-          sources.push({ positions, groups: geometry.groups, color: [r, g, b], partKey, order: partIndex, mirrored: (node.matrixWorld.determinant() < 0) !== insideOut });
+          // Each colour of a painted part is an open surface: what lies inside the part has its own colour, the first material's.
+          const own = nodePainted && ranges.length > 1 && Array.isArray(node.material) && node.material[0] instanceof THREE.MeshStandardMaterial ? node.material[0].color : null;
+          sources.push({ positions, groups: geometry.groups, color: [r, g, b], partKey, order: partIndex, mirrored: (node.matrixWorld.determinant() < 0) !== insideOut, ...(own ? { paintOn: { body: `${part.id}:${node.id}`, color: [own.r, own.g, own.b] as [number, number, number] } } : {}) });
         });
         if (flat !== source) flat.dispose();
       });

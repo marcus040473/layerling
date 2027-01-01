@@ -61,7 +61,7 @@ describe("selection export (5.1)", () => {
   it("hidden loose holes and non-solids stay out of what is written and decided", () => {
     const body = bodyOf("function selectionExportShapes(", 1500);
     expect(body).toContain("!shape.hole && !isNonSolidShape(shape)");
-    expect(body).toContain("if (!shape.hole || shape.hidden || chosen.has(shape.id)) return false;");
+    expect(body).toContain("const reaching = looseHolesAlone(selected, all).filter((shape) => {");
   });
 });
 
@@ -92,7 +92,7 @@ describe("Gridfinity labels (11)", () => {
     // Discussion #2509: typed words are one step, and a text typed and taken back gives the label as the typing found it.
     expect(editor).toContain("if (!label || !bin || bodyLocked(label) || historyViewStateRef.current) return null;");
     expect(editor).toContain("const start = (typing && interactionStartShapesRef.current?.find((shape) => shape.id === label.id)) || label;");
-    expect(editor).toContain("    if (typing) {\n      setShapes((current) => {\n        const scene = withNext(current);\n        interactionHistoryChangedRef.current = true;");
+    expect(editor).toContain("    if (typing) {\n      const scene = withNext(shapesRef.current);\n      interactionHistoryChangedRef.current = true;");
     expect(editor).toContain("gridfinityLabelText={historyViewState ? null : gridfinityLabelTextControls}");
     expect(editor).toContain('if (others.length) throw new Error(`Pass labelText on its own: not with ${others.join(", ")}`);');
   });

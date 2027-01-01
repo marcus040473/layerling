@@ -96,7 +96,7 @@ Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [K
 
 ### Fungerar layerling utan internet?
 
-Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov.
+Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov. Av gränssnittets språk innehåller offlinekopian engelska och dem du använder här; välj ett annat en gång medan du är ansluten, så fungerar även det offline.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app)
 
@@ -390,17 +390,41 @@ En grupp som får ny storlek sträcker ut allt i den, som om det vore ritat på 
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 
+### Varför blir min laxstjärt större när jag gör den till ett hål?
+
+För att den andra halvan ska kunna glida in: som hål blir en {{ui:shape.dovetail}} större på varje sida med värdet i {{ui:prop.dovetailClearance}}, 0,2 mm från början. Bredden och längden som visas är fortfarande den solida formens. Samma sak gäller {{ui:shape.profileBar}}. Behöver du bara en trapets ställer du {{ui:prop.dovetailClearance}} på 0, så blir hålet exakt lika stort som den solida formen. Sitter delen i en grupp öppnar du den med {{ui:group.edit}} och markerar delen.
+
+Mer: [Laxstjärt](chapter:threads-and-mechanics#laxstjaert)
+
+### Hur vrider jag laxstjärtarna när jag delar en del?
+
+I inställningarna för laxstjärten, inte med planet: med {{ui:split.connectors.dovetail}} valt stänger du av {{ui:split.dovetailAutoTurn}} och ställer in {{ui:split.dovetailTurn}}. 0 lägger tungorna på längden, 90 på tvären, och en vinkel däremellan vrider dem lika mycket. {{ui:split.connectorCount}} bestämmer hur många tungor som står bredvid varandra. Att vrida hela designen hjälper inte, eftersom den automatiska riktningen följer snittytan.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ### Varför behåller min gänga samma storlek när jag gör en grupp större?
 
-En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern.
+En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern. Ett gängat hål som är skuret direkt i en tunn rund ring, utan egen borrning, växer också med ringen.
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
+
+### Varför mäter mitt gängade hål mindre än måttet jag skrev in?
+
+Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter. Är hålet smalare i ena änden än i den andra är gängan konisk, ofta kvar från en NPT-rörstorlek vars mått ändrades senare. Klicka på {{ui:inspector.threadMakeStraight}} i egenskaperna, både för hålet och för bulten. {{ui:prop.clearance}} räknas bara för {{ui:thread.bore}}: en {{ui:thread.rod}} som används som hål har inget spelrum.
+
+Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
 
 ### Varför förblir min cylinder rund när jag drar i en sida?
 
 En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, en som är lindad, skuren till en bit eller grupperad, eller en som redan gjorts om till ett nät, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.
 
 Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
+
+### Storleken på min del ändras när jag rullar mushjulet. Hur hindrar jag det?
+
+När du har klickat i ett talfält ändrar mushjulet talet så länge pekaren är över fältet, med [[Ctrl]] i små steg. Klicka på en tom plats när du har skrivit, så reagerar fältet inte längre. Vill du skydda storleken varaktigt markerar du delen och klickar på skölden högst upp i inställningarna ({{ui:contextMenu.lockShape}}) eller trycker [[Ctrl]]+[[Skift]]+[[L]]: delen kan fortfarande flyttas, vridas och grupperas, men behåller sin storlek. Samma klick eller kortkommando låser upp den.
+
+Mer: [Markera](chapter:select-and-arrange#selecting)
 
 ### Varför misslyckas grupperingen, eller varför har resultatet glipor?
 
@@ -502,6 +526,14 @@ Med fler än två bitar kan du inte placera varje snitt för hand. För snitt p�
 
 Mer: [Dela](chapter:solids-and-holes#dela)
 
+### Hur delar jag bara en del av en modell, till exempel väggarna i ett hus utan taket?
+
+{{ui:split.title}} skär bara i det som är markerat, och planet går alltid rakt igenom. Är taket ett eget objekt markerar du bara väggarna och delar dem; taket förblir helt. Ligger båda i en grupp klickar du först på {{ui:editor.tool.ungroup}}.
+
+Är huset en enda kropp tar du av taket först: sätt {{ui:split.orientation}} till **Z**, flytta planet till strax under taket och dela. Markera sedan bara den nedre delen och dela den där du vill. För ett andra snitt tvärs över det första markerar du båda halvorna.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ### Hur väljer jag vilken halva vid delning som får tapparna?
 
 Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} och {{ui:split.connectors.snaps}} sitter tapparna, kanten, fjädern eller fenorna alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget, spåret eller slitsen hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas. En laxstjärt byter dem själv vid ett snitt där minushalvan har plats för fler av spåren än plushalvan, som på en del som gjorts tjockare på ena sidan av snittet; så behåller varje snitt sina tungor.
@@ -550,6 +582,12 @@ Placera texten så att den når lika djupt in i delen som den ska vara infälld,
 
 Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Finns det en lista över alla former och deras inställningar?
+
+Ja. [Formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-sv.pdf) visar varje form i biblioteket med alla inställningar: startvärde, hur långt den går och vad den gör. Den skapas på nytt vid varje version.
+
+Mer: [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick)
+
 ### Hur fäller jag in en logotyp till ett bestämt djup i en del?
 
 Placera logotypen, till exempel en skiss eller en importerad SVG, framför ytan den ska in i, till exempel ovanför ett lock; de två behöver inte röra vid varandra. Markera först logotypen, sedan delen, och klicka på {{ui:editor.tool.punch}}. Välj {{ui:punch.depthLimit}}, ange {{ui:punch.depth}}, till exempel 1 mm, och klicka på {{ui:punch.apply}}: delen får en ficka med plan botten i logotypens form. Logotypen ligger kvar där den är; ta bort eller dölj den om du inte längre behöver den. Ska en bit i en andra färg ligga i fickan, ange ett {{ui:punch.clearance}} så att den passar i.
@@ -561,6 +599,12 @@ Mer: [Stansa en kontur genom en kropp](chapter:solids-and-holes#stansa-en-kontur
 Rita varje tvärsnitt (spant) som en egen skiss eller importera det som en SVG, vart och ett med en kontur. Stapla dem platt liggande, vart och ett på den höjd där det sitter längs skrovet, markera alla, upp till tolv, och klicka på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i inställningarna leder väggarna i en kurva genom alla tvärsnitten. Vrid sedan den färdiga kroppen för att lägga skrovet ner. Vill du ändra ett tvärsnitt senare öppnar du kroppen med {{ui:group.edit}}.
 
 Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#snitt)
+
+### Hur gör jag ett pussel av en bild?
+
+Lägg bilden som referensbild över en platt platta och klicka på {{ui:referenceImage.paint}} på dess kort. Markera sedan plattan och klicka på {{ui:editor.tool.jigsaw}}. Färgerna blir kvar på bitarna; exportera som 3MF för flera färger.
+
+Mer: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#pussel)
 
 ### Kan jag skriva ut formbiblioteket?
 
@@ -588,6 +632,12 @@ layerlings 3MF har inga egna plattor: Bambu Studio och OrcaSlicer läser bara pl
 
 Mer: [Exportera](chapter:files-and-saving#exportera)
 
+### Kan jag designa något som är större än min skrivares platta?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listan {{ui:workspace.size}} upp till 2000 × 2000 mm, och i {{ui:workspace.width}} och {{ui:workspace.length}} kan du skriva upp till 5000 mm. När du vill skriva ut gör du först en kopia med {{ui:dashboard.openCopy}} i designens meny på startsidan, för nästa steg flyttar isär delarna. I kopian väljer du din skrivare på samma ställe under {{ui:workspace.printer}}: då är varje byggplatta lika stor som skrivarens. Markera en del som är för stor och dela den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klicka sedan, utan att något är markerat, på {{ui:editor.tool.buildPlates}} och i listen på {{ui:plates.arrange}}; det som inte får plats på en platta står kvar där det är, och [[D]] sänker ned markerade delar som hänger i luften.
+
+Mer: [Byggplattor](chapter:view-and-workplane#byggplattor)
+
 ### Hur får jag in mina färger i slicern?
 
 Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i flera färger har målningen på sina ytor. Bambu Studio och OrcaSlicer frågar vid öppning hur färgerna ska fördelas på dina filament. Varje kropp kommer in med sin färgs filament, som du kan ändra i slicern; en kropp i flera färger har också sina ytor målade med sina filament, så att även OrcaSlicer och slicers som bygger på den tar med de färgerna. Exportfönstret visar färgerna under {{ui:export.colors.title}}, numrerade i den ordning slicern gör dem till filament 1, 2, 3 …: kommer färgerna ombytta i utskriften, kontrollera vilket filament varje nummer fick. Två nästan likadana färger blir ändå två filament; {{ui:export.colors.merge}} gör dem till en.
@@ -606,7 +656,7 @@ Mer: [Dela](chapter:solids-and-holes#dela)
 
 ### Mina delar passar inte i varandra. Hur mycket spelrum behöver de?
 
-Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skriv ut den lilla plattan med sju hål, hitta det trängsta hålet där stiftet fortfarande går att vrida, och ange det värdet som din skrivares spel. Nya lock, laxstjärtar och gängor utgår sedan från det.
+Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skriv ut den lilla plattan med sju hål, hitta det trängsta hålet där stiftet fortfarande går att vrida, och ange det värdet som din skrivares spel. Nya lock, laxstjärtar och gängor utgår sedan från det. Sitter delarna redan i varandra i din design klickar du på paret i listan för {{ui:editor.tool.clearance}} och sedan på {{ui:fitPiece.make}}: bara stället som måste passa kommer ut, som två små bitar att skriva ut först.
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
 
@@ -643,13 +693,13 @@ Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-e
 
 ### Lockgångjärn och lås: vilket ska jag välja?
 
-Bland gångjärn under {{ui:lid.hingeStyle}} öppnar {{ui:lid.hingeStyle.outside}} bredast och stöder stiftlösa {{ui:lid.hingeSnap}}-klämmor och delade lock, {{ui:lid.hingeStyle.flush}} döljer lederna i väggen (öppnar ca 140°), och {{ui:lid.hingeStyle.pivot}} låter ett infällt lock vridas på sidopinnar (ca 95°). Bland lås under {{ui:lid.latchStyle}} drar {{ui:lid.latchStyle.draw}} hårdast (bäst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} skrivs ut direkt på locket utan lösa delar och klämlås kan även skrivas ut på plats med {{ui:lid.latchInPlace}}. Om du skriver ut i PLA och öppnar lådan ofta, välj {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, som låser utan att böja plast.
+Bland gångjärn under {{ui:lid.hingeStyle}} öppnar {{ui:lid.hingeStyle.outside}} bredast och stöder stiftlösa {{ui:lid.hingeSnap}}-klämmor och delade lock, {{ui:lid.hingeStyle.flush}} döljer lederna i väggen (öppnar ca 140°), och {{ui:lid.hingeStyle.pivot}} låter ett infällt lock vridas på sidopinnar (ca 95°). På en liten låda klarar sig {{ui:lid.hingeDots}} utan en sprint som kan gå av: två knoppar klickar in i locket. Bland lås under {{ui:lid.latchStyle}} drar {{ui:lid.latchStyle.draw}} hårdast (bäst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} skrivs ut direkt på locket utan lösa delar och klämlås kan även skrivas ut på plats med {{ui:lid.latchInPlace}}. Om du skriver ut i PLA och öppnar lådan ofta, välj {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, som låser utan att böja plast.
 
 Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-en-oeppen-kropp)
 
 ### Varför säger layerling att en del inte får plats i skrivaren?
 
-Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}.
+Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}. Vill du inte se meddelandet, klicka på {{ui:status.bedOverhangOff}} i det.
 
 Mer: [När något inte får plats](chapter:printing#naer-nagot-inte-far-plats)
 

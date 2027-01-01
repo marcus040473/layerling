@@ -1,5 +1,6 @@
 
 import { linearCarriageOf, linearRailOf } from "@/lib/editorLinearRail";
+import { normalizeLightLettersRecord } from "@/lib/lightLetters";
 import { offersSmoothLoft } from "@/lib/sketchLoft";
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
@@ -8,19 +9,22 @@ import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, norma
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFittingPlan } from "@/lib/pipeFittingPlan";
+import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings, panelScaleWords } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { channelDovetailPlan } from "@/lib/uChannelDovetail";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
 import { normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
-import { eggSides, isParametricEgg } from "@/lib/eggPlan";
+import { eggHasOpenWall, eggPlan, eggSides, isParametricEgg, MIN_EGG_HOLE, MIN_EGG_NECK } from "@/lib/eggPlan";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { washerSizeFor } from "@/lib/washerSizes";
 import { customFontList } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
+import { heldTaperAngle } from "@/lib/taperAngle";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { offersGroupResize } from "@/lib/groupScale";
 import { drawnBlendRadius } from "@/lib/blendLimits";
@@ -31,10 +35,11 @@ import { DEFAULT_NARROWER_WIDTH } from "@/lib/textFillChoice";
 import { surfaceTextureEntry } from "@/lib/surfaceTextureShape";
 import { type LayerlingMcpShapeSummary } from "@/lib/layerlingMcpProtocol";
 import { vaseSettingsWithoutPictureData } from "@/lib/vaseRelief";
-import { vaseSettingsChanges } from "@/lib/vaseSettings";
+import { vaseSettingsChanges, vaseSettingsInFrame } from "@/lib/vaseSettings";
 import { normalizePatties } from "@/lib/pattiesSettings";
 import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
+import { mcpLithophaneReport, mcpShadePhotosReport } from "@/lib/lithophane/mcp";
 import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
@@ -121,7 +126,8 @@ const MCP_FOLLOWING_SIDE_KINDS = new Set<ShapeKind>(["cylinder", "ellipse", "con
 function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number | boolean> | undefined {
   const settings: Record<string, string | number | boolean> = {};
   MCP_SHAPE_SETTING_KEYS.forEach((key) => {
-    const value = shape[key];
+    // A typed angle counts only while the body still has it (taperAngle.ts).
+    const value = key === "taperAngleWidth" ? heldTaperAngle(shape, "width") : key === "taperAngleDepth" ? heldTaperAngle(shape, "depth") : shape[key];
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       settings[key] = value;
     } else if (key === "gridfinityOutline" && Array.isArray(value)) {
@@ -138,6 +144,8 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       // The vase's many settings go out as text too, only those that differ from the defaults; one's own picture for a
       // relief by its size alone (given back so, the vase keeps the picture it has).
       settings[key] = JSON.stringify(vaseSettingsWithoutPictureData(vaseSettingsChanges(value)));
+      const frame = { width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height };
+      Object.assign(settings, mcpShadePhotosReport(vaseSettingsInFrame(value, frame.width, frame.depth, frame.height), frame));
     } else if (key === "pictureFrame" && value && typeof value === "object") {
       // A picture frame's settings go out whole, as text: sent back as they are, they give the same frame.
       settings[key] = JSON.stringify(normalizePictureFrameSettings(shape.pictureFrame));
@@ -149,6 +157,9 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       const turn = pictureFrameTurnLayout(shape.pictureFrame);
       if (turn.noRoom) settings.pictureFrameTurnButtonsNoRoom = true;
       else if (turn.buttons.length) settings.pictureFrameTurnButtons = turn.buttons.length;
+    } else if ((key === "lithophane" || key === "lithophaneStand") && shape.kind === key && !shape.importedMesh && !shape.groupedShapes?.length) {
+      // A lithophane's settings and its stand's, whole as text; the photo by its size alone (lithophane/mcp.ts).
+      Object.assign(settings, mcpLithophaneReport(shape));
     } else if (key === "patties" && shape.patties) {
       // A pattern plate's settings go out whole, as text: sent back as they are, they give the same plate.
       settings[key] = JSON.stringify(normalizePatties(shape.patties));
@@ -167,6 +178,16 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   // An egg says how many sides it is drawn with: halves that go into each other are never coarser than their size asks.
   if (isParametricEgg(shape)) {
     settings.sides = eggSides(shape);
+    // The hole and the neck as built: a small egg has room for less than was asked. Not below what the bridge takes back.
+    const plan = eggPlan(shape);
+    const hole = Math.round(plan.holeRadius * 2e3) / 1e3;
+    if (typeof settings.eggHole === "number" && settings.eggHole > hole && hole >= MIN_EGG_HOLE) settings.eggHole = hole;
+    const neck = plan.joint ? Math.floor(plan.joint.neck * 1e3) / 1e3 : 0;
+    if (typeof settings.eggNeck === "number" && plan.parts !== "hinge" && settings.eggNeck > neck && neck >= MIN_EGG_NECK) settings.eggNeck = neck;
+    // An open wall kept from halves means nothing on an egg in one piece, and the bridge would refuse it if sent back.
+    if (!eggHasOpenWall(shape)) {
+      for (const key of ["eggOpenWall", "eggOpenWallCell", "eggOpenWallWeb", "eggOpenWallSeed", "eggOpenWallSupportFree"]) delete settings[key];
+    }
     if (shape.sides === undefined) settings.sidesFollowSize = true;
   }
   // Ein Uebergang meldet seine Enden so, wie der Koerper sie zeigt, nicht wie sie gespeichert sind (#188).
@@ -187,6 +208,11 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   if (shape.kind === "pipeFitting" && !shape.importedMesh && !shape.groupedShapes?.length) {
     for (const key of PIPE_FITTING_KEYS) delete settings[key];
     Object.assign(settings, mcpPipeFittingSettings(shape));
+  }
+  // A panel scale reports only active resolved values for its dial or linear mode, matching ShapeInspector.
+  if (shape.kind === "panelScale" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    for (const key of PANEL_SCALE_KEYS) delete settings[key];
+    Object.assign(settings, mcpPanelScaleSettings(shape));
   }
   // Tube and Bent Tube report active resolved bell end settings (matching ShapeInspector).
   if ((shape.kind === "tube" || shape.kind === "ring") && !shape.importedMesh && !shape.groupedShapes?.length) {
@@ -211,6 +237,17 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       delete settings.bellEnd;
       delete settings.bellDepth;
       delete settings.bellClearance;
+    }
+    // The dovetail ends as built: none on another profile or where the channel has no room for them.
+    const dovetail = channelDovetailPlan(bentTubeSettings(shape));
+    if (dovetail.mode !== "none") {
+      settings.channelDovetail = dovetail.mode;
+      // Only a socket carries the gap.
+      if (dovetail.mode === "end") delete settings.channelDovetailGap;
+      else settings.channelDovetailGap = dovetail.gap;
+    } else {
+      delete settings.channelDovetail;
+      delete settings.channelDovetailGap;
     }
   }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
@@ -306,6 +343,12 @@ function mcpSurfaceTextureSummary(shape: WorkplaneShape) {
   };
 }
 
+/** A sign's settings as layerling reads them, not as a file happens to hold them. */
+function lightLettersSummary(shape: WorkplaneShape) {
+  const record = shape.lightLetters ? normalizeLightLettersRecord(shape.lightLetters) : null;
+  return record ? { lightLetters: { settings: record.settings, ...(record.outline ? { outline: true as const } : {}) } } : {};
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
@@ -382,6 +425,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),
     ...(shape.cylinderWrap ? { cylinderWrap: shape.cylinderWrap } : {}),
+    // A picture laid out as a guide (#680): in the list it reads as a box, and it is never printed.
+    ...(shape.imagePlate ? { referenceImage: true } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
     ...(shape.keepShapeZone ? { keepShapeZone: true } : {}),
     // A rounded box's own radius at each corner (back left, back right, front right, front left); cornerFillet set
@@ -409,6 +454,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
     // The settings only: the pockets' outlines are long and say nothing a caller needs.
     ...(shape.toolInsert ? { toolInsert: { settings: shape.toolInsert.settings, pockets: shape.toolInsert.pockets.rings.length } } : {}),
+    // A glowing sign: its settings; an outline it was made from is long too, so only whether there is one.
+    ...lightLettersSummary(shape),
     // A surface texture: its settings (without raw pixel data or letter outlines), masks as a count, and whether it can still be changed.
     ...(shape.surfaceTexture ? { surfaceTexture: mcpSurfaceTextureSummary(shape) } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),
@@ -630,6 +677,7 @@ function mcpTurningKnobSettings(shape: WorkplaneShape): Record<string, string | 
       out.boreForm = plan.boreForm;
       out.boreFlat = plan.boreFlat;
       if (plan.boreForm === "spline") out.boreTeeth = plan.boreTeeth;
+      if (plan.boreForm === "keyway") out.boreKeyWidth = plan.boreKeyWidth;
       if (plan.boreRotation !== 0) out.boreRotation = plan.boreRotation;
     }
     if (plan.boreClearance > 0) out.boreClearance = plan.boreClearance;
@@ -674,6 +722,7 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
   if ((!is3d && plan.baseScrewsEnabled) || plan.sideScrewsEnabled) {
     out.shelfConnectorScrewHole = plan.screwHole;
     out.shelfConnectorScrewHead = plan.screwHead;
+    out.shelfConnectorCountersinkInside = plan.countersinkInside;
   }
   return out;
 }
@@ -693,9 +742,11 @@ function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | 
     pipeFittingEndAConnection: plan.ends.a.connection,
     pipeFittingEndADiameter: plan.ends.a.diameter,
     pipeFittingEndALength: plan.ends.a.length,
+    ...(plan.type === "elbow" ? { pipeFittingEndACentre: plan.ends.a.centre } : {}),
     pipeFittingEndBConnection: plan.ends.b.connection,
     pipeFittingEndBDiameter: plan.ends.b.diameter,
     pipeFittingEndBLength: plan.ends.b.length,
+    ...(plan.type === "elbow" ? { pipeFittingEndBCentre: plan.ends.b.centre } : {}),
   };
   if (hasBranch) {
     out.pipeFittingEndCConnection = plan.ends.c.connection;
@@ -703,4 +754,27 @@ function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | 
     out.pipeFittingEndCLength = plan.ends.c.length;
   }
   return out;
+}
+
+/** The panel scale's active values as built (panelScaleSettings), matching ShapeInspector. */
+function mcpPanelScaleSettings(shape: WorkplaneShape): Record<string, string | number | boolean> {
+  const s = panelScaleSettings(shape);
+  const isDial = s.panelScaleType === "dial";
+  return {
+    panelScaleType: s.panelScaleType,
+    ...(isDial
+      ? { panelScaleDiameter: s.panelScaleDiameter, panelScaleAngle: s.panelScaleAngle, panelScaleRotation: s.panelScaleRotation, panelScaleArc: s.panelScaleArc }
+      : { panelScaleLength: s.panelScaleLength }),
+    // Words set the major ticks themselves; the values and steps are only read without them.
+    ...(panelScaleWords(s.panelScaleLabels).length > 0
+      ? { panelScaleLabels: s.panelScaleLabels }
+      : { panelScaleFrom: s.panelScaleFrom, panelScaleTo: s.panelScaleTo, panelScaleSteps: s.panelScaleSteps }),
+    panelScaleMinor: s.panelScaleMinor,
+    panelScaleTickLength: s.panelScaleTickLength,
+    panelScaleTickWidth: s.panelScaleTickWidth,
+    panelScaleTextSize: s.panelScaleTextSize,
+    panelScaleNumbers: isDial
+      ? (panelScaleDialShowsNumbers(s.panelScaleNumbers) ? "outside" : "none")
+      : panelScaleLinearNumberSide(s.panelScaleNumbers),
+  };
 }

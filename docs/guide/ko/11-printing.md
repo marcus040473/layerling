@@ -12,8 +12,8 @@ summary: 사용하는 프린터를 선택하고, 크기가 맞지 않을 때 경
 프린터를 선택하면 다음 세 가지가 적용됩니다.
 
 - 작업 평면이 출력 베드의 크기에 맞춰집니다.
-- 작업 평면의 모서리에 프린터 이름과 빌드 볼륨이 표시됩니다. 글자가 작업을 가린다면 {{ui:workspace.workplane}} 아래의 {{ui:workspace.showPlateLabels}} 옵션을 끄세요. 왼쪽 앞에 표시되는 디자인 이름도 함께 숨겨집니다.
-- 부품이 출력 영역에 맞지 않으면 layerling이 **경고**를 표시합니다. 플레이트 옆에 부품을 두어도 메시지가 나오지 않게 하려면 {{ui:workspace.workplane}}에서 {{ui:workspace.warnBedOverhang}}을(를) 끄세요. 내보낼 때는 계속 경고합니다.
+- 작업 평면의 모서리에 프린터 이름과 빌드 볼륨이 표시됩니다. 글자가 작업을 가린다면 {{ui:workspace.workplane}} 아래의 {{ui:workspace.showPlateLabels}} 옵션을 끄세요. 왼쪽 앞에 표시되는 디자인 이름도 함께 숨겨집니다. Bambu Lab H2D, H2D Pro, H2C, X2D에서는 두 노즐 중 하나만 닿는 띠 영역도 플레이트에 음영으로 표시됩니다.
+- 부품이 출력 영역에 맞지 않으면 layerling이 **경고**를 표시합니다. 플레이트 옆에 부품을 두어도 메시지가 나오지 않게 하려면 {{ui:workspace.workplane}}에서 {{ui:workspace.warnBedOverhang}}을(를) 끄세요. 내보낼 때는 계속 경고합니다. 메시지의 {{ui:status.bedOverhangOff}}을(를) 눌러도 같습니다.
 
 대부분의 프린터 프로필은 OrcaSlicer에서 가져온 것입니다. 프린터를 지정하지 않고 작업하려면 {{ui:workspace.printerNone}} 항목을 선택하세요. 작업 평면 크기를 직접 입력하여 설정할 수도 있습니다.
 
@@ -83,7 +83,7 @@ FLSun, SeeMeCNC 또는 Anycubic Predator와 같은 델타 프린터는 원형 �
 그대로 출력한 뒤 모따기된 쪽이 먼저 들어가도록 핀을 가장 좁은 구멍부터 순서대로 끼워 보세요. **핀이 뻑뻑하지 않고 겨우 돌아가는 가장 작은 구멍**의 수치가 사용하는 프린터의 유격입니다. 해당 숫자를 {{ui:workspace.printerPlay}} 필드에 입력하거나 필드 아래의 값 목록에서 클릭하세요. 이 유격은 한쪽 면 기준 밀리미터(mm) 단위이며, 브라우저에 저장되어 모든 디자인에 유지됩니다. 필드가 비어 있으면 아직 측정하지 않았음을 뜻합니다.
 프린터를 여러 대 사용한다면 먼저 {{ui:workspace.printer}} 항목에서 출력할 프린터를 선택하세요. 각 프린터마다 고유의 유격 값이 저장되며, 이후 새로 적용하는 기능들은 현재 디자인에 설정된 프린터의 유격 값을 기본값으로 시작합니다. 유격이 저장되지 않은 프린터는 프린터를 선택하지 않았을 때 설정한 유격 값을 사용합니다.
 
-유격을 설정하고 나면, 이후 새로 생성하는 요소들은 내장 기본값 대신 이 유격 값으로 시작합니다. {{ui:editor.tool.lid}} 도구의 {{ui:lid.gap}} 및 {{ui:lid.hingePinPlay}}, 새로 만드는 {{ui:shape.dovetail}}, {{ui:shape.profileBar}}, {{ui:shape.snapFit}}, {{ui:shape.bearing}}, {{ui:shape.egg}}, {{ui:shape.foldingHandle}}, {{ui:shape.frenchCleat}} 및 {{ui:shape.energyChain}}과 U 채널의 {{ui:prop.uChannelLid}} 유격, 새 너트나 탭 구멍의 {{ui:prop.clearance}}(전체 지름에 걸친 여유 공간이므로 유격의 2배 적용), 그리고 {{ui:editor.tool.clearance}} 도구의 {{ui:clearance.threshold}}가 이에 해당합니다. {{ui:editor.tool.split}} 도구에 포함된 모든 커넥터의 {{ui:split.connectorClearance}} 역시 마찬가지입니다. 벽 방향이 {{ui:shell.direction.outward}}일 때 {{ui:editor.tool.hollow}} 도구의 {{ui:cutOut.clearance}}도 이 값에서 시작합니다. 해당 필드에 이 값이 그대로 유지되는 동안에는 옆에 “{{ui:printerPlay.fromFitTest}}” 표시가 나타나 출처를 알려줍니다. 일체형으로 출력되는 경첩과 {{ui:editor.tool.flexi}} 도구의 관절은 0.4 mm 값을 유지합니다. 한 번에 출력되는 부품은 레이어 사이 간격도 열려 있어야 하는데, 따로 출력한 핀으로는 이 간격을 측정할 수 없기 때문입니다. 자석({{ui:editor.tool.split}}의 자석 제외)이나 Gridfinity 키를 압입할 공간, 기성품 소켓이나 회로 기판이 들어갈 공간 역시 각자의 고유 값을 유지합니다. 이미 디자인에 배치된 바디나 기존 디자인을 열었을 때의 바디는 절대 변경되지 않습니다.
+유격을 설정하고 나면, 이후 새로 생성하는 요소들은 내장 기본값 대신 이 유격 값으로 시작합니다. {{ui:editor.tool.lid}} 도구의 {{ui:lid.gap}} 및 {{ui:lid.hingePinPlay}}, 새로 만드는 {{ui:shape.dovetail}}, {{ui:shape.profileBar}}, {{ui:shape.snapFit}}, {{ui:shape.bearing}}, {{ui:shape.egg}}, {{ui:shape.foldingHandle}}, {{ui:shape.frenchCleat}} 및 {{ui:shape.energyChain}}과 U 채널의 {{ui:prop.uChannelLid}} 유격, 새 너트나 탭 구멍의 {{ui:prop.clearance}}(전체 지름에 걸친 여유 공간이므로 유격의 2배 적용), 그리고 {{ui:editor.tool.clearance}} 도구의 {{ui:clearance.threshold}}가 이에 해당합니다. {{ui:editor.tool.split}} 도구에 포함된 모든 커넥터의 {{ui:split.connectorClearance}} 역시 마찬가지입니다. {{ui:editor.tool.jigsaw}} 도구의 {{ui:jigsaw.play}}도 이 값에서 시작합니다. 벽 방향이 {{ui:shell.direction.outward}}일 때 {{ui:editor.tool.hollow}} 도구의 {{ui:cutOut.clearance}}도 이 값에서 시작합니다. 해당 필드에 이 값이 그대로 유지되는 동안에는 옆에 “{{ui:printerPlay.fromFitTest}}” 표시가 나타나 출처를 알려줍니다. 일체형으로 출력되는 경첩과 {{ui:editor.tool.flexi}} 도구의 관절은 0.4 mm 값을 유지합니다. 한 번에 출력되는 부품은 레이어 사이 간격도 열려 있어야 하는데, 따로 출력한 핀으로는 이 간격을 측정할 수 없기 때문입니다. 자석({{ui:editor.tool.split}}의 자석 제외)이나 Gridfinity 키를 압입할 공간, 기성품 소켓이나 회로 기판이 들어갈 공간 역시 각자의 고유 값을 유지합니다. 이미 디자인에 배치된 바디나 기존 디자인을 열었을 때의 바디는 절대 변경되지 않습니다.
 
 ## 종이로 크기 확인하기
 
@@ -109,7 +109,7 @@ FLSun, SeeMeCNC 또는 Anycubic Predator와 같은 델타 프린터는 원형 �
 
 ![오른쪽 벽 두께가 0.6 mm에 불과한 트레이입니다. 출력 점검이 해당 부위를 빨간색으로 표시하고 창에 이름을 나타냅니다.](shot:print-check)
 
-항목 줄의 {{ui:printCheck.show}} 버튼을 누르면 카메라가 해당 위치로 이동합니다. 공중에 뜬 부품, 접지 면적이 부족한 부품, 열린 메시는 자동으로 선택되며, 오버행의 경우 **오버행 표시**가 켜졌다가 창을 닫으면 다시 꺼집니다(직접 켠 경우에는 켜진 채 유지됨). 서로 겹친 바디들은 슬라이서가 하나로 합쳐 출력하는 것과 마찬가지로 합쳐진 상태로 검사합니다. 창을 열어 둔 상태에서 디자인을 수정하면 {{ui:printCheck.stale}} 표시가 나타납니다. 해당 표시나 {{ui:printCheck.checkAgain}} 버튼을 클릭해 다시 검사하세요. [[Esc]] 키를 누르면 창이 닫힙니다. 검사 과정에서는 디자인의 어떤 부분도 변경되지 않습니다. AI는 `layerling_check_print` 도구로 동일한 검사를 실행할 수 있습니다. 이 창은 검사만 수행할 뿐 출력이나 저장은 하지 않으므로, 실제 출력하려면 {{ui:editor.group.file}} 그룹의 {{ui:editor.export}} 버튼으로 슬라이서용 파일을 내보내세요. 창 안의 {{ui:printCheck.openExport}} 버튼을 누르면 점검 창을 닫고 바로 내보내기 화면을 엽니다.
+항목 줄의 {{ui:printCheck.show}} 버튼을 누르면 카메라가 해당 위치로 이동합니다. 공중에 뜬 부품, 접지 면적이 부족한 부품, 열린 메시는 자동으로 선택되며, 오버행의 경우 **오버행 표시**가 켜집니다. 점검 결과가 화면에 표시되어 있는 동안에는 해당 버튼이 {{ui:printCheck.hide}}(으)로 바뀌고, 누르면 다시 사라지므로 결과를 하나만 따로 볼 수 있습니다. 얇은 벽은 처음부터 표시됩니다. 창을 닫으면 **오버행 표시**는 점검 전과 같이 켜지거나 꺼진 상태로 돌아갑니다(그 사이에 직접 바꾼 경우에는 그대로 유지됨). 서로 겹친 바디들은 슬라이서가 하나로 합쳐 출력하는 것과 마찬가지로 합쳐진 상태로 검사합니다. 창을 열어 둔 상태에서 디자인을 수정하면 {{ui:printCheck.stale}} 표시가 나타납니다. 해당 표시나 {{ui:printCheck.checkAgain}} 버튼을 클릭해 다시 검사하세요. [[Esc]] 키를 누르면 창이 닫힙니다. 검사 과정에서는 디자인의 어떤 부분도 변경되지 않습니다. AI는 `layerling_check_print` 도구로 동일한 검사를 실행할 수 있습니다. 이 창은 검사만 수행할 뿐 출력이나 저장은 하지 않으므로, 실제 출력하려면 {{ui:editor.group.file}} 그룹의 {{ui:editor.export}} 버튼으로 슬라이서용 파일을 내보내세요. 창 안의 {{ui:printCheck.openExport}} 버튼을 누르면 점검 창을 닫고 바로 내보내기 화면을 엽니다.
 
 ### 출력 분석 및 레이어 보기
 

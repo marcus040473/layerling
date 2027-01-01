@@ -67,6 +67,8 @@ export type ShapeKind =
   | "ruler"
   | "archPart"
   | "pictureFrame"
+  | "lithophane"
+  | "lithophaneStand"
   | "windowFrame"
   | "vesaPlate"
   | "pipeClamp"
@@ -115,7 +117,7 @@ export type BentTubeSegment = {
   roll: number;
 };
 
-export type PulleyGroove = "gt2" | "v" | "round";
+export type PulleyGroove = "gt2" | "htd3" | "htd5" | "htd8" | "t5" | "at5" | "v" | "round";
 export type PulleyBearing = "none" | "623" | "625" | "688" | "608" | "6001";
 
 export type ShapeAsset = {
@@ -305,6 +307,7 @@ export type ShapeCustomization = {
   shelfConnectorBaseScrews?: boolean;
   /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
@@ -315,7 +318,7 @@ export type ShapeCustomization = {
   pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
   /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
   pipeFittingCurvedBranch?: boolean;
-  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
+  /** Pipe fitting: bend angle (elbow 15..180 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
   /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
@@ -331,12 +334,16 @@ export type ShapeCustomization = {
   pipeFittingEndADiameter?: number;
   /** Pipe fitting: end A socket depth or spigot reach, mm. */
   pipeFittingEndALength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end A's opening, mm; unset = as short as it goes. */
+  pipeFittingEndACentre?: number;
   /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
   pipeFittingEndBConnection?: "socket" | "spigot";
   /** Pipe fitting: end B nominal pipe diameter, mm. */
   pipeFittingEndBDiameter?: number;
   /** Pipe fitting: end B socket depth or spigot reach, mm. */
   pipeFittingEndBLength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end B's opening, mm; unset = as short as it goes. */
+  pipeFittingEndBCentre?: number;
   /** Pipe fitting (tee & wye): end C (branch) connection type. */
   pipeFittingEndCConnection?: "socket" | "spigot";
   /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
@@ -399,6 +406,8 @@ export type ShapeCustomization = {
   eggOpenWallWeb?: number;
   eggOpenWallSeed?: number;
   eggOpenWallSupportFree?: boolean;
+  /** Version gate for new eggs, whose hollow halves and shells have a ceiling of 45 degrees, no level step above the socket and steeper cell tops; missing on older saved designs so released eggs keep their body. */
+  eggV2?: true;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
   eggToothHeight?: number;
@@ -455,11 +464,13 @@ export type ShapeCustomization = {
   toothWidth?: number;
   centerHoleSize?: number;
   /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
-  boreForm?: "round" | "d" | "doubleD" | "spline";
+  boreForm?: "round" | "d" | "doubleD" | "spline" | "keyway";
   /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
   /** How many splines a splined centre hole has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway in the centre hole is, in mm; missing is DIN 6885-1's width for the diameter. Its depth in the hub is boreFlat. */
+  boreKeyWidth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
@@ -742,6 +753,8 @@ export type ShapeCustomization = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerScale?: number;
+  towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;
@@ -756,6 +769,8 @@ export type ShapeCustomization = {
   panelScaleTextSize?: number;
   panelScaleNumbers?: "outside" | "left" | "right" | "none";
   panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -829,6 +844,10 @@ export type ShapeCustomization = {
   bellDepth?: number;
   /** Tube and Bent Tube (Discussion #3229): radial push-fit clearance per side in mm (0 to 2). */
   bellClearance?: number;
+  /** U channel (a bent tube's profile) only: a dovetail socket in the floor at the start, a tail at the end, or both, to click channels together (Discussion #3236). */
+  channelDovetail?: "none" | "start" | "end" | "both";
+  /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
+  channelDovetailGap?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
@@ -1246,6 +1265,8 @@ export type ShapeCustomization = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** An even wall while the opening up is 0 (a tube): thinner than the corners' rounding if set so, the opening's corners following the outside at the wall's distance (Discussion #3240). Unset in older designs, which keep their look. */
+  boxFrameEven?: boolean;
   /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
   boxFrameInnerOwn?: boolean;
   /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */
@@ -2186,6 +2207,7 @@ export type WorkplaneShape = {
   shelfConnectorBaseScrews?: boolean;
   /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
@@ -2196,7 +2218,7 @@ export type WorkplaneShape = {
   pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
   /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
   pipeFittingCurvedBranch?: boolean;
-  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
+  /** Pipe fitting: bend angle (elbow 15..180 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
   /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
@@ -2212,12 +2234,16 @@ export type WorkplaneShape = {
   pipeFittingEndADiameter?: number;
   /** Pipe fitting: end A socket depth or spigot reach, mm. */
   pipeFittingEndALength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end A's opening, mm; unset = as short as it goes. */
+  pipeFittingEndACentre?: number;
   /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
   pipeFittingEndBConnection?: "socket" | "spigot";
   /** Pipe fitting: end B nominal pipe diameter, mm. */
   pipeFittingEndBDiameter?: number;
   /** Pipe fitting: end B socket depth or spigot reach, mm. */
   pipeFittingEndBLength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end B's opening, mm; unset = as short as it goes. */
+  pipeFittingEndBCentre?: number;
   /** Pipe fitting (tee & wye): end C (branch) connection type. */
   pipeFittingEndCConnection?: "socket" | "spigot";
   /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
@@ -2280,6 +2306,8 @@ export type WorkplaneShape = {
   eggOpenWallWeb?: number;
   eggOpenWallSeed?: number;
   eggOpenWallSupportFree?: boolean;
+  /** Version gate for new eggs, whose hollow halves and shells have a ceiling of 45 degrees, no level step above the socket and steeper cell tops; missing on older saved designs so released eggs keep their body. */
+  eggV2?: true;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
   eggToothHeight?: number;
@@ -2342,6 +2370,9 @@ export type WorkplaneShape = {
   taperBottomScale?: number;
   /** Keep proportions in the Taper card (#1229): Length and Width of one end change together. */
   taperKeepProportions?: boolean;
+  /** The typed angle (degrees from upright, above 0 wider at the top) of the left and right side, and of the front and back (Discussion #3292). The ends above are what is drawn; see taperAngle.ts. */
+  taperAngleWidth?: number;
+  taperAngleDepth?: number;
   /** Rotates the top face relative to the base, in degrees, for a twisted extrusion. */
   extrudeTwist?: number;
   /** Shifts the top face along the shape's local X axis, in mm. */
@@ -2389,11 +2420,13 @@ export type WorkplaneShape = {
   toothWidth?: number;
   centerHoleSize?: number;
   /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
-  boreForm?: "round" | "d" | "doubleD" | "spline";
+  boreForm?: "round" | "d" | "doubleD" | "spline" | "keyway";
   /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
   /** How many splines a splined centre hole has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway in the centre hole is, in mm; missing is DIN 6885-1's width for the diameter. Its depth in the hub is boreFlat. */
+  boreKeyWidth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
@@ -2682,6 +2715,8 @@ export type WorkplaneShape = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerScale?: number;
+  towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;
@@ -2696,6 +2731,8 @@ export type WorkplaneShape = {
   panelScaleTextSize?: number;
   panelScaleNumbers?: "outside" | "left" | "right" | "none";
   panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2774,6 +2811,10 @@ export type WorkplaneShape = {
   bellDepth?: number;
   /** Tube and Bent Tube (Discussion #3229): radial push-fit clearance per side in mm (0 to 2). */
   bellClearance?: number;
+  /** U channel (a bent tube's profile) only: a dovetail socket in the floor at the start, a tail at the end, or both, to click channels together (Discussion #3236). */
+  channelDovetail?: "none" | "start" | "end" | "both";
+  /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
+  channelDovetailGap?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /**
@@ -3272,6 +3313,13 @@ export type WorkplaneShape = {
    * glass, mat and backing. Its box is the frame's own size; every setting builds it anew (Discussion #2448).
    */
   pictureFrame?: import("@/lib/pictureFrame/frameSettings").PictureFrameSettings;
+  /**
+   * Lithophane (lib/lithophane/, Discussion #2976): the photo, how it is shown, the form and the thicknesses. Its box's
+   * width and height are the picture's; its depth follows from the form and the thickness (lithophaneBox).
+   */
+  lithophane?: import("@/lib/lithophane/settings").LithophaneSettings;
+  /** The stand of a lithophane (lib/lithophane/stand.ts): a bar with a slot, or a base for a lamp with room for its light. */
+  lithophaneStand?: import("@/lib/lithophane/stand").LithophaneStandSettings;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
   /** Torus: how far the tube's cut runs round its own middle, centred on its bottom, the gap opening at the top, in degrees (1 to 360; 180 is the lower half with a flat top). */
@@ -3286,6 +3334,8 @@ export type WorkplaneShape = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** An even wall while the opening up is 0 (a tube): thinner than the corners' rounding if set so, the opening's corners following the outside at the wall's distance (Discussion #3240). Unset in older designs, which keep their look. */
+  boxFrameEven?: boolean;
   /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
   boxFrameInnerOwn?: boolean;
   /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */
@@ -3548,6 +3598,8 @@ export type WorkplaneShape = {
    * its window again and make it anew where it stands. On the group of the tray and its holes.
    */
   toolInsert?: import("@/lib/toolInsert").ToolInsertRecord;
+  /** Set on a bundle that is a glowing sign: its settings, and the outline it was made from when it is no text (editorLightLetters.ts). */
+  lightLetters?: import("@/lib/lightLetters").LightLettersRecord;
   /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use

@@ -96,7 +96,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### layerling 沒有網路能用嗎？
 
-可以。第一次造訪之後，沒有網路也能啟動，最好安裝為應用程式——離線副本在背景儲存完畢後，CAD 核心也會保留在你的電腦上。只有日文與中文字元集以及指南中的圖片會依需求下載。
+可以。第一次造訪之後，沒有網路也能啟動，最好安裝為應用程式——離線副本在背景儲存完畢後，CAD 核心也會保留在你的電腦上。只有日文與中文字元集以及指南中的圖片會依需求下載。介面語言中，離線副本包含英文和你在這裡使用的語言；其他語言只要在連線時選擇一次，之後離線也能使用。
 
 更多：[安裝為應用程式](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,17 +390,41 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 為什麼把燕尾改為孔後會變大？
+
+這樣另一半才能滑進去：{{ui:shape.dovetail}}作為孔時，每邊會依{{ui:prop.dovetailClearance}}增大，起始值為 0.2 mm。顯示的寬度和長度仍是實體的尺寸。{{ui:shape.profileBar}}也是如此。如果只需要一個梯形，請把{{ui:prop.dovetailClearance}}設為 0，孔就與實體完全一樣大。如果零件在群組中，請用{{ui:group.edit}}開啟群組，再選取該零件進行修改。
+
+更多：[燕尾](chapter:threads-and-mechanics#dovetail)
+
+### 分割零件時如何改變鳩尾榫的方向？
+
+在鳩尾榫設定裡改，而不是轉動平面：選擇{{ui:split.connectors.dovetail}}後，關閉{{ui:split.dovetailAutoTurn}}，再設定{{ui:split.dovetailTurn}}。0 讓榫舌沿長度方向，90 沿橫向，中間的角度則轉動相應的量。{{ui:split.connectorCount}}決定並排放幾條榫舌。旋轉整個設計沒有用，因為自動方向跟隨切割面。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 為什麼把群組調大時，我的螺紋尺寸保持不變？
 
-位於平板中或周圍沒有圓壁的螺紋會保持原尺寸，讓螺絲依然合適。貼在圓形物體（例如罐子或蓋子）壁面上的螺紋，當你把群組在垂直於軸線的兩個方向等比例調大時，直徑會隨它一起變大。螺距保持不變。把兩半（罐子和蓋子）按同樣方式調整大小，它們就能繼續旋合。如果想自己設定直徑，請開啟群組或取消群組，選取螺紋後輸入直徑。
+位於平板中或周圍沒有圓壁的螺紋會保持原尺寸，讓螺絲依然合適。貼在圓形物體（例如罐子或蓋子）壁面上的螺紋，當你把群組在垂直於軸線的兩個方向等比例調大時，直徑會隨它一起變大。螺距保持不變。把兩半（罐子和蓋子）按同樣方式調整大小，它們就能繼續旋合。如果想自己設定直徑，請開啟群組或取消群組，選取螺紋後輸入直徑。直接切在薄圓環上、沒有單獨內孔的螺紋孔，也會隨圓環一起變大。
 
 更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### 為什麼我的螺紋孔量起來比輸入的尺寸小？
+
+檢視中螺紋孔上顯示的寬度包含孔口的倒角，而倒角比螺紋本身更寬。如果在那裡輸入 97.5 mm，螺距為 2 mm 的螺紋實際約為 95.3 mm，螺距也會略有變化。請改為在屬性面板的{{ui:prop.diameter}}中輸入尺寸，孔和與之配合的螺栓都要輸入，並讓兩者的{{ui:prop.pitch}}相同。這樣{{ui:prop.clearance}}會加到孔上，使孔變寬，絕不會變窄。如果在螺紋牙尖之間測量，任何螺紋孔都比它的直徑窄。如果孔的一端比另一端窄，表示螺紋是錐形的，通常是選過 NPT 管尺寸、之後又改了尺寸而留下的。請在屬性中點擊{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只對{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}沒有間隙。
+
+更多：[3D 列印用的螺紋](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### 為什麼拉一側時圓柱仍然是圓的？
 
 圓柱只有一個直徑，所以每個控點都會同時改變兩側，無論 {{ui:inspector.keepProportions}} 是否開啟。要得到橢圓，選取圓柱，在它的屬性中點選 {{ui:inspector.makeEllipse}}：它會變成 {{ui:shape.ellipse}}，仍是同一個實體，之後可以分別設定長度和寬度。帶倒角、圓角或壁厚的圓柱，經過包覆、切塊或群組的圓柱，以及已經轉成網格的圓柱，無法這樣轉換；這些情況請一開始就使用 {{ui:shape.ellipse}}。
 
 更多：[形狀的設定](chapter:shapes#the-shape-s-settings)
+
+### 轉動滑鼠滾輪時，零件的尺寸會改變。如何避免？
+
+點擊數字欄位後，只要指標停在該欄位上，滑鼠滾輪就會改變其中的數字；按住 [[Ctrl]] 時步進更小。輸入後點擊空白處，該欄位就不再回應。若要長期保護尺寸，請選取零件並點擊設定頂端的盾牌圖示（{{ui:contextMenu.lockShape}}），或按 [[Ctrl]]+[[Shift]]+[[L]]：零件仍可移動、旋轉和群組，但尺寸保持不變。再次點擊或按同一快速鍵即可解鎖。
+
+更多：[選取](chapter:select-and-arrange#selecting)
 
 ### 為什麼群組失敗？為什麼結果有缺口？
 
@@ -502,6 +526,14 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[分割](chapter:solids-and-holes#splitting)
 
+### 如何只分割模型的一部分，例如只切房子的牆而不切屋頂？
+
+{{ui:split.title}} 只切割選取的物件，而且切面總是貫穿整個選取範圍。如果屋頂是單獨的物件，只選取牆體進行分割即可，屋頂會保持完整。如果兩者在同一個群組裡，請先點擊 {{ui:editor.tool.ungroup}}。
+
+如果整棟房子是一個實體，請先把屋頂切下來：將 {{ui:split.orientation}} 設為 **Z**，把切面移到屋頂正下方並分割。然後只選取下面的部分，在需要的位置分割。若要再切一刀與第一刀交叉，請同時選取兩半。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 如何選擇分割時哪一半帶凸銷？
 
 使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} 和 {{ui:split.connectors.snaps}} 時，凸銷、止口、榫舌或夾持片始終位於切割平面箭頭後方的一半（負側），孔、凹槽、榫槽或插槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.title}} 視窗中的 {{ui:split.swapSides}}，即可原地將平面翻轉 180°——在不移動切面的情況下互換兩半的角色。燕尾榫在某一刀中，如果帶減號的那一半比帶加號的那一半能容納更多凹槽（例如零件只在切口一側加厚），會自動互換兩半的角色，這樣每一刀都能保留它的榫舌。
@@ -550,6 +582,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[從一個實體中挖出另一個實體](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 有沒有列出所有形狀及其設定的清單？
+
+有。[形狀目錄（PDF）](https://layerling.com/downloads/layerling-shapes-zh-tw.pdf)列出形狀庫中的每個形狀及其全部設定：初始值、範圍與作用。每次發布時都會重新產生。
+
+更多：[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance)
+
 ### 如何在零件上將標誌凹陷到指定深度？
 
 將標誌（例如草圖或匯入的 SVG）放在要切入的面前面，例如蓋子上方；兩者不必接觸。先選取標誌，再選取零件，點擊 {{ui:editor.tool.punch}}。選擇 {{ui:punch.depthLimit}}，設定 {{ui:punch.depth}}（例如 1 公釐），再點擊 {{ui:punch.apply}}：零件上就會出現一個標誌形狀的平底凹槽。標誌留在原處；不再需要時可以刪除或隱藏。如果凹槽裡要嵌入第二種顏色的零件，請設定 {{ui:punch.clearance}} 以便裝入。
@@ -561,6 +599,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 將每個橫截面（肋骨）分別繪製成獨立草圖或作為 SVG 匯入，每個包含一個輪廓。將它們平放堆疊，每個放在沿船體對應的高度上，全部選取（最多十二個），然後點擊 {{ui:editor.tool.loftSketches}}。設定中的 {{ui:inspector.loftSmooth}} 會讓側壁以一條平滑曲線穿過所有截面。完成後旋轉實體，將船體放平。之後若要修改某個橫截面，請用 {{ui:group.edit}} 開啟該實體。
 
 更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
+### 怎樣把一張圖片做成拼圖？
+
+把圖片作為參考圖片放在一塊平板上方，點擊其卡片上的 {{ui:referenceImage.paint}}。然後選取平板，點擊 {{ui:editor.tool.jigsaw}}。顏色會留在拼圖片上；需要多種顏色時，請匯出為 3MF。
+
+更多：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### 可以列印形狀圖庫嗎？
 
@@ -588,6 +632,12 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 更多：[匯出](chapter:files-and-saving#exporting)
 
+### 我能設計比印表機熱床更大的東西嗎？
+
+可以。在{{ui:workspace.title}}的{{ui:workspace.workplane}}中，{{ui:workspace.size}}清單最大可選 2000 × 2000 公釐，{{ui:workspace.width}}和{{ui:workspace.length}}各可輸入最多 5000 公釐。要列印時，請先在開始頁面該設計的選單中用{{ui:dashboard.openCopy}}建立副本，因為接下來的步驟會把零件彼此移開。在副本中，於同一位置的{{ui:workspace.printer}}裡選擇你的印表機：每個列印板就會與它的熱床一樣大。零件太大時，選取它，用{{ui:editor.tool.split}}中的{{ui:split.modeFit}}切開。然後在不選取任何東西的情況下，按一下{{ui:editor.tool.buildPlates}}，再按一下列中的{{ui:plates.arrange}}；列印板放不下的會留在原處，懸在空中的零件選取後按 [[D]] 即可落下。
+
+更多：[列印板](chapter:view-and-workplane#build-plates)
+
 ### 怎樣把我的顏色帶進切片軟體？
 
 匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。每個實體都會以其顏色對應的線材匯入，你可以在切片軟體中更改；有多種顏色的實體還會用對應的線材為其面塗色，這樣 OrcaSlicer 以及基於它的切片軟體也能帶上這些顏色。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。
@@ -606,7 +656,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 ### 我的零件裝不進彼此。需要多少間隙？
 
-通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。
+通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。如果零件在設計中已經套在一起，請在 {{ui:editor.tool.clearance}} 的清單中選取這一對，再點擊 {{ui:fitPiece.make}}：只會切出需要配合的部位，成為兩個可以先列印的小零件。
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -643,13 +693,13 @@ layerling 不模擬運動、關節或流動，但您可以逐一位置檢查零�
 
 ### 蓋子的鉸鏈與扣具應該選哪一種？
 
-{{ui:lid.hingeStyle}} 下的鉸鏈中，{{ui:lid.hingeStyle.outside}} 開啟角度最大並支援免銷軸 {{ui:lid.hingeSnap}} 卡扣與分割蓋，{{ui:lid.hingeStyle.flush}} 將鉸鏈隱藏於壁內（開啟約 140°），{{ui:lid.hingeStyle.pivot}} 讓內嵌蓋繞兩側銷軸翻轉（約 95°）。{{ui:lid.latchStyle}} 下的扣具中，{{ui:lid.latchStyle.draw}} 拉緊力最強（最適合搭配 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印於蓋上無散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一體列印。若以 PLA 列印且經常開合，請選擇不彎折塑膠的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
+{{ui:lid.hingeStyle}} 下的鉸鏈中，{{ui:lid.hingeStyle.outside}} 開啟角度最大並支援免銷軸 {{ui:lid.hingeSnap}} 卡扣與分割蓋，{{ui:lid.hingeStyle.flush}} 將鉸鏈隱藏於壁內（開啟約 140°），{{ui:lid.hingeStyle.pivot}} 讓內嵌蓋繞兩側銷軸翻轉（約 95°）。小盒子可以用{{ui:lid.hingeDots}}，不需要會斷的銷釘：兩個凸點喀一聲卡進蓋子。{{ui:lid.latchStyle}} 下的扣具中，{{ui:lid.latchStyle.draw}} 拉緊力最強（最適合搭配 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印於蓋上無散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一體列印。若以 PLA 列印且經常開合，請選擇不彎折塑膠的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
 
 更多：[為開口的物體做蓋子](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 
 ### 為什麼 layerling 說某個零件放不進印表機？
 
-該零件超出列印板邊緣，或高度超過你所選印表機能列印的高度。這只是提示，可以關閉。請在設定中選擇你的印表機，或用 {{ui:editor.tool.split}} 切開過大的零件。
+該零件超出列印板邊緣，或高度超過你所選印表機能列印的高度。這只是提示，可以關閉。請在設定中選擇你的印表機，或用 {{ui:editor.tool.split}} 切開過大的零件。如果不想看到該提示，請點擊其中的 {{ui:status.bedOverhangOff}}。
 
 更多：[零件放不下時](chapter:printing#when-something-does-not-fit)
 

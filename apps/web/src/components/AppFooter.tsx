@@ -1,7 +1,8 @@
 "use client";
 
 import { Heart, Sparkles } from "lucide-react";
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { isSchoolEmbed } from "@/lib/embedMode";
 import { useFocusFooterPeek } from "@/lib/focusMode";
 import { guideHref, logosHref } from "@/lib/guideLinks";
 import { LANGUAGE_INFO, t, type Language } from "@/lib/i18n";
@@ -12,7 +13,12 @@ import { useAppUpdate } from "@/lib/useAppUpdate";
 import { SHOW_WHATS_NEW_EVENT } from "@/lib/useWhatsNew";
 import { InstallAppHint } from "@/components/InstallAppHint";
 import { TabletHint } from "@/components/TabletHint";
-import { PenHoverTips } from "@/components/PenHoverTips";
+import { lazyPanel } from "@/lib/lazyPanel";
+
+const PenHoverTips = lazyPanel<NonNullable<ComponentProps<typeof import("@/components/PenHoverTips").PenHoverTips>>>(
+  () => import("@/components/PenHoverTips").then((mod) => mod.PenHoverTips),
+  () => null,
+);
 import { SupportNudge } from "@/components/SupportNudge";
 import { supportCardEnabled, supportLink, type SupportSettings } from "@/lib/supportLink";
 
@@ -133,14 +139,17 @@ export const AppFooter = memo(function AppFooter({
   const language = useLanguage();
   const simpleMode = useSimpleMode();
   const sponsor = supportLink(SUPPORT_SETTINGS, language);
+  const discord = LANGUAGE_INFO[language].discord;
   const { update: hookUpdate } = useAppUpdate(version, updateInfo === undefined && !simpleMode);
   const update = updateInfo !== undefined ? updateInfo : hookUpdate;
   // On someone's own computer the release page does not say how to update,
   // so the notice points at the steps instead. Decided after mount: the
   // exported page cannot know where it will be opened.
   const [runsLocally, setRunsLocally] = useState(false);
+  const [hideFacebook, setHideFacebook] = useState(false);
   useEffect(() => {
     setRunsLocally(runsOnThisComputer());
+    setHideFacebook(isSchoolEmbed());
   }, []);
 
   const footerRef = useRef<HTMLElement | null>(null);
@@ -217,10 +226,17 @@ export const AppFooter = memo(function AppFooter({
           <a href={communityUrl(language)} target="_blank" rel="noreferrer" key="community" title={t("dashboard.forum")}>
             {t("dashboard.forum")}
           </a>,
+          discord ? (
+            <a href={discord.url} target="_blank" rel="noreferrer" key="discord" title={discord.hint}>
+              Discord
+            </a>
+          ) : null,
           // Short names keep both halves of the footer on one line: the longer wording is the tooltip.
-          <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noreferrer" key="facebook" title={t("dashboard.facebookGroup")}>
-            Facebook
-          </a>,
+          !hideFacebook ? (
+            <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noreferrer" key="facebook" title={t("dashboard.facebookGroup")}>
+              Facebook
+            </a>
+          ) : null,
           // Logos, profile banners and badges to download: on the start page only, the editor's row is full (there the
           // command search finds the page). The short word keeps the row on one line, the tooltip says the rest.
           variant === "dashboard" ? (

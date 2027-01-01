@@ -12,8 +12,8 @@ summary: 選擇自己的印表機、在零件放不下時收到警告，以及�
 會發生三件事：
 
 - 工作平面會採用列印平台的尺寸。
-- 工作平面的角落會顯示印表機名稱與其成型空間。如果這些文字擋住視線，可以用 {{ui:workspace.showPlateLabels}} 關閉（在 {{ui:workspace.workplane}} 下）；左前方的設計名稱也一樣。
-- 零件放不下時，layerling 會**警告**。想把零件放在平台旁而不出現提示，請在{{ui:workspace.workplane}}中關閉{{ui:workspace.warnBedOverhang}}；匯出時仍會警告。
+- 工作平面的角落會顯示印表機名稱與其成型空間。如果這些文字擋住視線，可以用 {{ui:workspace.showPlateLabels}} 關閉（在 {{ui:workspace.workplane}} 下）；左前方的設計名稱也一樣。使用 Bambu Lab H2D、H2D Pro、H2C 或 X2D 時，列印板上也會以陰影標出兩個噴嘴中只有一個能到達的長條區域。
+- 零件放不下時，layerling 會**警告**。想把零件放在平台旁而不出現提示，請在{{ui:workspace.workplane}}中關閉{{ui:workspace.warnBedOverhang}}；匯出時仍會警告。點擊提示中的 {{ui:status.bedOverhangOff}} 效果相同。
 
 大多數印表機設定來自 OrcaSlicer。如果不想使用印表機，選擇 {{ui:workspace.printerNone}}。也可以手動設定工作平面的尺寸。
 
@@ -83,7 +83,7 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 依它擺放的樣子列印，然後把銷釘有倒角的一端朝前，從最緊的孔開始依序插入。**銷釘仍能轉動的最緊的那個孔**就是你的印表機的間隙。在{{ui:workspace.printerPlay}}中輸入這個數字，或在輸入框下方的數值中點選它。間隙以每側計，單位為公釐，瀏覽器會為所有設計保存它；輸入框空白表示尚未量測。
 如果有多台印表機，請先在 {{ui:workspace.printer}} 中選擇要用的那台：每台印表機都保存自己的間隙，新的使用從設計所設印表機的間隙開始。沒有自己間隙的印表機使用未選擇印表機時設定的間隙。
 
-從此以後，新的使用都會以這個間隙而不是內建數值為起點：{{ui:editor.tool.lid}}工具中的{{ui:lid.gap}}和{{ui:lid.hingePinPlay}}，新建{{ui:shape.dovetail}}、{{ui:shape.profileBar}}、{{ui:shape.snapFit}}、{{ui:shape.bearing}}、{{ui:shape.egg}}、{{ui:shape.foldingHandle}}、{{ui:shape.frenchCleat}}和{{ui:shape.energyChain}}的間隙，以及 U 形槽{{ui:prop.uChannelLid}}的間隙，新建螺帽或螺紋孔的{{ui:prop.clearance}}——取間隙的兩倍，因為它是整個直徑上的餘量——以及{{ui:editor.tool.clearance}}中的{{ui:clearance.threshold}}。{{ui:editor.tool.split}}中所有連接件的{{ui:split.connectorClearance}}也是如此。壁{{ui:shell.direction.outward}}生長時，{{ui:editor.tool.hollow}}中的{{ui:cutOut.clearance}}也從該值開始。只要這樣的欄位仍保持該數值，旁邊的「{{ui:printerPlay.fromFitTest}}」就會說明這個數字的來源。一體列印的鉸鏈和{{ui:editor.tool.flexi}}工具的關節保持 0.4 mm：一體列印時，它們的縫隙在層與層之間也必須保持開啟，而單獨列印的銷釘量不出這一點。壓入磁鐵（{{ui:editor.tool.split}}的磁鐵除外）或 Gridfinity 鍵的餘量，以及為買來的插座或電路板留的餘量，也都保持各自的數值。設計中已有的實體永遠不會改變，你開啟的設計也不會。
+從此以後，新的使用都會以這個間隙而不是內建數值為起點：{{ui:editor.tool.lid}}工具中的{{ui:lid.gap}}和{{ui:lid.hingePinPlay}}，新建{{ui:shape.dovetail}}、{{ui:shape.profileBar}}、{{ui:shape.snapFit}}、{{ui:shape.bearing}}、{{ui:shape.egg}}、{{ui:shape.foldingHandle}}、{{ui:shape.frenchCleat}}和{{ui:shape.energyChain}}的間隙，以及 U 形槽{{ui:prop.uChannelLid}}的間隙，新建螺帽或螺紋孔的{{ui:prop.clearance}}——取間隙的兩倍，因為它是整個直徑上的餘量——以及{{ui:editor.tool.clearance}}中的{{ui:clearance.threshold}}。{{ui:editor.tool.split}}中所有連接件的{{ui:split.connectorClearance}}也是如此。{{ui:editor.tool.jigsaw}}中的{{ui:jigsaw.play}}也從該值開始。壁{{ui:shell.direction.outward}}生長時，{{ui:editor.tool.hollow}}中的{{ui:cutOut.clearance}}也從該值開始。只要這樣的欄位仍保持該數值，旁邊的「{{ui:printerPlay.fromFitTest}}」就會說明這個數字的來源。一體列印的鉸鏈和{{ui:editor.tool.flexi}}工具的關節保持 0.4 mm：一體列印時，它們的縫隙在層與層之間也必須保持開啟，而單獨列印的銷釘量不出這一點。壓入磁鐵（{{ui:editor.tool.split}}的磁鐵除外）或 Gridfinity 鍵的餘量，以及為買來的插座或電路板留的餘量，也都保持各自的數值。設計中已有的實體永遠不會改變，你開啟的設計也不會。
 
 ## 在紙上檢查尺寸
 
@@ -109,7 +109,7 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 
 ![右側壁只有 0.6 mm 厚的托盤：列印檢查把它塗成紅色，並在視窗中列出。](shot:print-check)
 
-點選某一行的{{ui:printCheck.show}}會把相機移到那裡；它會選取懸空的零件、接觸過少的零件和開放網格，對於懸垂則會開啟**顯示懸垂**，並在關閉視窗時再次關閉它（手動開啟的則保持開啟）。互相重疊的實體會合併後再檢查，就像切片軟體合併它們那樣。如果視窗開啟時修改了設計，會顯示{{ui:printCheck.stale}}；點選它或{{ui:printCheck.checkAgain}}即可。[[Esc]] 關閉視窗。設計本身不會改變。AI 可以用 `layerling_check_print` 做同樣的檢查。這個視窗只做檢查，不會列印或儲存任何內容：要列印，請用 {{ui:editor.group.file}} 群組中的 {{ui:editor.export}} 為切片軟體匯出模型。視窗中的 {{ui:printCheck.openExport}} 會關閉檢查並開啟匯出。
+點選某一行的{{ui:printCheck.show}}會把相機移到那裡；它會選取懸空的零件、接觸過少的零件和開放網格，對於懸垂則會開啟**顯示懸垂**。某個發現項目正在顯示時，它的按鈕會變為{{ui:printCheck.hide}}，點選即可再次隱藏，這樣就能單獨查看一個發現項目。過薄的壁從一開始就會顯示。關閉視窗時，**顯示懸垂**會恢復為檢查之前的開啟或關閉狀態（如果期間手動切換過，則保持不變）。互相重疊的實體會合併後再檢查，就像切片軟體合併它們那樣。如果視窗開啟時修改了設計，會顯示{{ui:printCheck.stale}}；點選它或{{ui:printCheck.checkAgain}}即可。[[Esc]] 關閉視窗。設計本身不會改變。AI 可以用 `layerling_check_print` 做同樣的檢查。這個視窗只做檢查，不會列印或儲存任何內容：要列印，請用 {{ui:editor.group.file}} 群組中的 {{ui:editor.export}} 為切片軟體匯出模型。視窗中的 {{ui:printCheck.openExport}} 會關閉檢查並開啟匯出。
 
 ### 列印分析與分層檢視
 

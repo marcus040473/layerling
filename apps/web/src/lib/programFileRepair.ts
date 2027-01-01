@@ -1,3 +1,7 @@
+import { loadedAlongside } from "@/lib/loadAlongside";
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
+import { isProgramLoadError } from "@/lib/programLoadError";
+
 /**
  * A file of the program that is damaged on this computer (Issue #3036). webpack says "(missing: <address>)" when a
  * file arrived and did not contain its part of the program; a file that did not arrive at all is "(error: ...)". Files
@@ -20,6 +24,21 @@ export function damagedProgramFile(message: string, origin: string): string | nu
   }
 }
 
+/**
+ * The address this page or worker came from, null outside a browser. Asked of `location`, which a worker has as well: the
+ * production build takes `typeof window` for "object" in a worker too, and reading the window there threw "window is not
+ * defined" in place of asking for the file once more.
+ */
+function ownOrigin(): string | null {
+  return typeof location === "undefined" ? null : location.origin;
+}
+
+/** The path of the damaged file an error names, when it is one of this address. */
+function damagedFileHere(error: unknown): string | null {
+  const origin = ownOrigin();
+  return origin === null ? null : damagedProgramFile(String(error), origin);
+}
+
 /** Repairs under way, by path: two at once would each take the file out of the store the other one is filling. */
 const underWay = new Map<string, Promise<boolean>>();
 
@@ -28,7 +47,7 @@ const underWay = new Map<string, Promise<boolean>>();
  * file at a time over all tabs as well: another one could put the damaged copy back over the good one of the first.
  */
 export function repairProgramFile(error: unknown): Promise<boolean> {
-  const path = typeof window === "undefined" ? null : damagedProgramFile(String(error), window.location.origin);
+  const path = damagedFileHere(error);
   if (!path) return Promise.resolve(false);
   const running = underWay.get(path);
   if (running) return running;
@@ -57,7 +76,7 @@ async function replaceFileAlone(path: string): Promise<boolean> {
 async function replaceFile(path: string): Promise<boolean> {
   const taken: Array<{ store: Cache; copy: Response }> = [];
   try {
-    if ("caches" in window) {
+    if (typeof caches !== "undefined") {
       for (const name of await caches.keys()) {
         if (!name.startsWith("layerling-")) continue;
         const store = await caches.open(name);
@@ -93,14 +112,14 @@ async function replaceFile(path: string): Promise<boolean> {
  * Loads a part of the program, and asks once more when that fails. A damaged file is replaced first; an error names only
  * one, and the editor alone consists of some fifty, so it goes on for as long as each try names another one.
  */
-export async function loadRepairing<T>(load: () => Promise<T>): Promise<T> {
+export async function loadFileRepairing<T>(load: () => Promise<T>): Promise<T> {
   const replaced = new Set<string>();
   let askedAgain = false;
   for (;;) {
     try {
       return await load();
     } catch (error) {
-      const path = typeof window === "undefined" ? null : damagedProgramFile(String(error), window.location.origin);
+      const path = damagedFileHere(error);
       if (path && !replaced.has(path)) {
         replaced.add(path);
         if (await repairProgramFile(error)) continue;
@@ -109,4 +128,30 @@ export async function loadRepairing<T>(load: () => Promise<T>): Promise<T> {
       askedAgain = true;
     }
   }
+}
+
+/**
+ * Loads a part of the program as loadFileRepairing does, together with what all of them need, asked for at the same
+ * time. `dataOnly` for a file that shows no text of the interface, as the start page loads one or two by itself.
+ */
+export async function loadRepairing<T>(load: () => Promise<T>, { dataOnly = false }: { dataOnly?: boolean } = {}): Promise<T> {
+  const also = dataOnly ? undefined : loadedAlongside();
+  if (!also) return loadFileRepairing(load);
+  return (await Promise.all([loadFileRepairing(load), also]))[0];
+}
+
+/** Tells the open page that a program file could not be loaded, so it can check for a newer version at once. */
+export function reportProgramFileMissing(detail: unknown): void {
+  try {
+    if (typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(detail ?? "") }));
+    }
+  } catch {
+    // No window in a worker.
+  }
+}
+
+/** Notifies the open page when a caught failure is a missing/broken program chunk or WebAssembly engine. */
+export function reportIfProgramLoadError(error: unknown): void {
+  if (isProgramLoadError(error)) reportProgramFileMissing(error);
 }

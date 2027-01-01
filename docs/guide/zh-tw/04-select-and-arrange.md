@@ -106,6 +106,8 @@ summary: 選取形狀、在物件清單中找到它們、對齊、鏡像、旋�
 
 可以用形狀上的弧形箭頭、設定中的數值，或按 [[R]] 以 45° 為步長旋轉。在旋轉圓環上拖曳時，旋轉會吸附到每個刻度，也就是每 22.5°；按住 [[Shift]] 可更精細，並會每隔 11.25° 出現額外刻度。按一下弧形箭頭而不拖曳時，圓環會保持顯示，並附有一個數值欄位：輸入角度，或按一下某個刻度，形狀就會從目前位置旋轉相應的角度。在圓環外拖曳可自由旋轉，步長為 1°，按住 [[Shift]] 則為 45°。要旋轉不足一度的角度，請按住箭頭並滾動滑鼠滾輪：每格 0.1°，按住 [[Ctrl]] 為 0.01°。可在設定的 {{ui:workspace.wheelTurnStep}} 中變更此步長。通常選取範圍會繞其中心旋轉。有時不該如此，例如要讓一根傾斜的管在其端部繼續旋轉。這時可用 {{ui:editor.tool.rotationPivot}}：之後點擊某個面。平面會提供其中心，例如管端的軸線。點擊圓孔的孔壁或銷釘的外側，會得到它的軸線，旋轉中心正好位於孔的中心。選取範圍現在會繞該點旋轉。再次點擊該工具可移除旋轉中心。
 
+數值欄位旁的 {{ui:transform.turnCounterclockwise}} 和 {{ui:transform.turnClockwise}} 會讓形狀從目前位置依輸入的數值繼續旋轉，方向與螢幕上看到的一致，不需負號。兩者都未選擇時，數值就是單一形狀要轉到的角度，與 {{ui:inspector.rotation}} 顯示的相同；多個形狀一起旋轉，或形狀還繞其他軸傾斜時，則依該數值繼續旋轉。
+
 通常彎箭頭會隨形狀一起轉動：形狀傾斜時，箭頭沿形狀自身的軸。如果希望上方永遠是上方，請在設定中開啟{{ui:workspace.rotationArrowsOnPlate}}。此時箭頭繞列印板（或所放置工作平面）的軸旋轉，在箭頭處輸入的數字會讓形狀再轉相應的度數，尺寸控點仍跟隨形狀。
 
 角度會隨實體保留。在其設定中，{{ui:inspector.rotation}} 以 {{ui:prop.rotateX}}、{{ui:prop.rotateY}} 和 {{ui:prop.rotateZ}} 顯示角度，命名與位置相同：Y 橫越平台，Z 向上。在那裡輸入角度，實體便會轉到該角度——繞其中心，或繞它自己的旋轉中心（如果有）。選取轉過的實體時，其角度也會顯示在工作平面上它下方；設定中的 {{ui:workspace.showRotationAngles}} 可關閉此顯示。
@@ -183,10 +185,10 @@ summary: 選取形狀、在物件清單中找到它們、對齊、鏡像、旋�
    - **{{ui:holePattern.wall}}：** 同一距離的另一種說法：相鄰兩個孔之間留下的壁，也就是列印件中的壁厚。設定它，中心距會隨之變化（矩形與槽孔的列距也一樣），反之亦然。對於六邊形、矩形和槽孔，layerling 會量測它們邊緣之間的最短距離。
    - **{{ui:holePattern.arrangement}}：** {{ui:holePattern.arrangement.grid}} 將孔排成列與欄。{{ui:holePattern.arrangement.staggered}} 將每隔一列錯開半個間距，並讓列更靠近，使每個孔到相鄰孔的距離相同——用於六邊形時便形成蜂巢。
    - **{{ui:holePattern.perRow}}**和**{{ui:holePattern.rowCount}}**用於在平面上以{{ui:holePattern.arrangement.grid}}或{{ui:holePattern.arrangement.staggered}}排列時指定數量：0 表示放得下多少就放多少。交錯排列時每隔一列少一個孔，因此 10 和 5 得到 10、9、10、9、10，共 48 個孔。孔以中部為中心排列，不會被邊緣切掉；放不下全部時面板會提示。列沿面的較長邊排列。
-   - **{{ui:holePattern.arrangement.perimeter}}：** 改為沿面的外邊緣放一圈孔，向內縮進 {{ui:holePattern.margin}}——例如蓋子或板子四周的螺絲孔。{{ui:holePattern.perimeterBy}} {{ui:holePattern.perimeterBy.spacing}} 大致保持間距，{{ui:holePattern.perimeterBy.count}} 則設定 {{ui:holePattern.perimeterCount}}；兩種方式都會把間距調勻，讓這一圈無縫閉合。{{ui:holePattern.perimeterCorners}}（預設開啟）在每個角放一個孔，並把角之間的每條邊平均分配。在圓形面上，或取消勾選時，孔從頂部開始平均繞一圈，{{ui:holePattern.perimeterStart}} 可沿邊緣移動整圈孔。
+   - **{{ui:holePattern.arrangement.perimeter}}：** 改為沿面的外邊緣放一圈孔，向內縮進 {{ui:holePattern.margin}}——例如蓋子或板子四周的螺絲孔。{{ui:holePattern.perimeterBy}} {{ui:holePattern.perimeterBy.spacing}} 大致保持間距，{{ui:holePattern.perimeterBy.count}} 則設定 {{ui:holePattern.perimeterCount}}；兩種方式都會把間距調勻，讓這一圈無縫閉合。{{ui:holePattern.perimeterCorners}}（預設開啟）在每個角放一個孔，並把角之間的每條邊平均分配。在圓形面上，或取消勾選時，孔從頂部開始平均繞一圈，{{ui:holePattern.perimeterStart}} 可沿邊緣移動整圈孔。距離只從外邊緣算起，因此這圈孔會隨距離向內移動，例如在法蘭上。孔與面的內側邊緣（開口或凸起部分的根部）或窄處另一孔至少保持 0.4 mm；做不到的孔會被省略，視窗會顯示有多少個。
    - **{{ui:holePattern.arrangement.random}}：** 在面或圓形側壁上隨機散布孔，數量由 {{ui:holePattern.perimeterCount}} 決定。此時 {{ui:holePattern.spacing}} 是任意兩個孔之間的最小距離，在側壁上依繞行較短的一側量測。需要時會把它調大，因此無論孔如何旋轉，在面上都不會彼此重疊。{{ui:holePattern.randomSeed}} 決定孔的位置：相同的數字加上相同的設定會再次得到相同的孔，旁邊的骰子（{{ui:holePattern.randomSeedNew}}）則另選一個。如果放不下這麼多孔，就會少產生一些，視窗會顯示實際數量。{{ui:holePattern.randomSizeSpread}} 和 {{ui:holePattern.randomTurnSpread}} 讓各個孔互不相同，適合不應該看起來一模一樣的凸點、石頭或樹木：每個孔最多縮小或放大這個百分比，並向任一方向最多旋轉這個角度。初始值為 0 時，所有孔都相同。間距和邊距依最大的孔計算，因此差異大時能放下的孔較少。孔的深度不變；自選形狀則整體縮放，高度也一起變化。{{ui:shape.counterbore}}和{{ui:shape.countersink}}的大小不變；{{ui:holePattern.form.round}}和{{ui:holePattern.form.teardrop}}不旋轉。
    - **{{ui:holePattern.centerHole}}：** 用於 {{ui:holePattern.arrangement.perimeter}} 和 {{ui:holePattern.mode.mounting}} 分頁（不適用於 19 吋機架）。勾選後，在面的中間再加一個與其他孔相同的孔——例如花盆底部的排水孔。它不計入孔數。對於一般的圓孔、方孔、六邊形孔和水滴形孔，可以用 {{ui:holePattern.centerHoleOwnSize}} 單獨設定 {{ui:holePattern.centerHoleSize}}。如果面的中間是空的，或者這個孔會離其他孔太近，就不會產生，並有一行提示說明。
-   - **{{ui:holePattern.margin}}：** 孔與面邊緣之間的淨距離。只有完全位於「面減去此邊距」範圍內的孔才會製作；任何會超出該範圍的孔都會被略過。面中的開口周圍也會保留此邊距。邊距為 0 時，格狀或交錯排列中的普通通孔會被邊緣截斷，而不是被略過，因此格柵或蜂巢可以一直延伸到邊緣（只會擦到邊緣的孔仍會被略過；沉頭柱孔、沉頭錐孔、盲孔、自訂形狀與圓形側壁仍限於面內）。欄位下方有一行說明。
+   - **{{ui:holePattern.margin}}：** 孔與面邊緣之間的淨距離。只有完全位於「面減去此邊距」範圍內的孔才會製作；任何會超出該範圍的孔都會被略過。面中的開口周圍也會保留此邊距。邊距為 0 時，格狀或交錯排列中的普通通孔會被邊緣截斷，而不是被略過，因此格柵或蜂巢可以一直延伸到邊緣（只會擦到邊緣的孔仍會被略過；沉頭柱孔、沉頭錐孔、盲孔、自訂形狀與圓形側壁仍限於面內）。欄位下方有一行說明。使用{{ui:holePattern.arrangement.perimeter}}時，距離只從外邊緣算起。
    - **{{ui:holePattern.edgeBorder}}：** 僅在邊距為 0 時顯示，範圍 0 到 10 mm。大於 0 時，沿邊緣與面上的開口周圍保留這麼寬的實心邊框，孔在邊框開始處被截斷，因此邊緣平整。邊框是一個獨立實體（「Frame」），厚度與面後方的實體相同，並與打孔後的實體編成一組。在鋪設孔格的各種方式中，選用留下比孔間壁更細的窄條最少的那一種；一行提示會統計剩下的窄條數量，稍微改變大小或間距可以讓它們移位。
    - **{{ui:holePattern.topLayer}}：** 用於平面與普通孔。勾選後給出 {{ui:holePattern.topLayerThickness}}（初始為 1 mm）與 {{ui:holePattern.topLayerColor}}：孔只穿過這一層。點擊「建立」後，實體變成由兩個實體組成的綁定：一個是所選顏色的網格（如有邊框也包含在內），另一個是去掉網格後的實體，保持自己的顏色，下部實心，並把網格的孔填滿到表面。這樣表面是平的，面朝下列印時兩種顏色都從最初幾層開始，無需架橋，孔格中也不需要支撐。3MF 中兩者為各自顏色的獨立實體。
    - **{{ui:holePattern.depth}}：** {{ui:holePattern.depth.through}}（預設）會切穿整面壁。使用 {{ui:holePattern.depth.custom}} 時，以公釐為單位給出深度，例如用於凹槽。帶錐形沉頭孔或沉頭孔的通孔，可以用 {{ui:holePattern.headOnFarSide.countersink}} 或 {{ui:holePattern.headOnFarSide.counterbore}} 把頭部放到壁的內側，例如從裡面鎖緊的盒子：孔的位置不變，只穿過這一側的壁。
@@ -214,10 +216,24 @@ AI 可以透過 MCP 橋接使用 `layerling_perforate_face` 完成同樣的事�
 
 1. 在視窗中選擇 {{ui:threadInsert.size}}：M2 至 M8、較短的 M3、M4 和 M5，或 1/4-20。選 {{ui:threadInsert.custom}} 時，輸入孔徑和嵌件長度；孔周圍必須保留的壁厚由孔徑決定。視窗會顯示孔的直徑和深度以及這個壁厚。
 2. 點擊零件上的位置。平面可以，圓柱或圓管的外側壁也可以；其他曲面會被拒絕並給出提示。圓環顯示孔：當零件在孔旁的壁厚和孔後的深度都滿足嵌件的需要時為綠色，其中任何一項不足時為紅色。紅色會說明是哪一項、差多少，以及孔周圍的零件需要多寬。
-3. 在零件上拖曳即可移動圓環，也可以在 {{ui:threadInsert.position}} 下輸入到平面左邊緣和下邊緣的距離。{{ui:threadInsert.center}} 會把它放到面的中心，紫色標記顯示該中心。每次移動都會重新量測。 {{ui:threadInsert.corner}} 選擇距離從哪個角算起，{{ui:threadInsert.allCorners}} 會依這些距離在四個角各做一個。{{ui:magnetPocket.title}} 視窗也有這兩項；四個都做時，與該面相接的零件不會得到凹槽。
+3. 在零件上拖曳即可移動圓環，也可以在 {{ui:threadInsert.position}} 下輸入到平面左邊緣和下邊緣的距離。{{ui:threadInsert.center}} 會把它放到面的中心，紫色標記顯示該中心。每次移動都會重新量測。{{ui:threadInsert.corner}} 選擇距離從哪個角算起。要做不只一個孔，請看下一節。
 4. {{ui:threadInsert.repick}} 可選擇另一個位置，[[Esc]] 關閉工具。只有 {{ui:threadInsert.apply}} 才會製作孔，而且只在圓環為綠色的位置。之後工具仍在零件上保持開啟，下一次點擊就開始下一個孔；{{ui:threadInsert.done}} 關閉工具。如果開啟時沒有選取任何東西，工具會等你點擊零件。
 
 這個孔是與實體群組的一般孔形狀，就像孔陣列的孔一樣，CAD 核心會把它切成真正的圓柱，所以孔壁是精確的。{{ui:editor.tool.ungroup}} 會再次釋放這個孔。孔的深度等於嵌件的長度，並略微伸出面外，以便乾淨地開口。AI 可以透過 MCP 橋接使用 `layerling_thread_insert` 完成同樣的事（參見 [AI 與 MCP](chapter:ai-with-mcp) 一章）。
+
+## 一次做多個孔
+
+{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 視窗一開始只做一個孔。在 {{ui:spots.arrangement}} 中，可以用你點擊的位置為基準一次排好幾個，平面可以，圓柱或圓管的外側壁也可以：
+
+- **{{ui:spots.arrangement.row}}：** 設定孔數。{{ui:spots.row.by.edges}} 把孔均分在面的兩側邊緣之間，{{ui:spots.row.by.spacing}} 設定孔與孔相距多遠。在你另選 {{ui:spots.row.angle}} 之前，這一列沿著面較長的方向排列。
+- **{{ui:spots.arrangement.circle}}：** 可以圍繞你點擊的位置、{{ui:spots.circle.center.face}} 或 {{ui:spots.circle.center.round}} 排列。在圓環上，隨便點一下就夠了：圓會對準圓環的中心，並從環壁的正中間穿過。{{ui:spots.circle.span}} 小於 360° 時就是一段圓弧。
+- **{{ui:spots.arrangement.edge}}：** 與邊緣保持相同的距離排一整圈，例如用於圓角盒子的蓋子；可以依數量或依間距來排，也可以讓每個角上都有一個孔。
+- **{{ui:threadInsert.allCorners}}：** 四個角各做一個，距離與你點擊的位置相同。
+- **{{ui:spots.arrangement.round}}：** 在圓柱或圓管上，孔繞著側壁排一圈，全都朝向軸線。
+
+製作之前，每個位置都會用圓環標出：綠色表示放得下，紅色表示放不下；視窗會依紅色圓環旁邊的編號說明原因。只要有一處是紅色，就一個都不做；勾選 {{ui:spots.leaveOut}} 後，會做出其餘的孔。{{ui:spots.side}} 會把這些孔再做一遍：{{ui:spots.side.opposite}} 做在第一組孔的正後方，{{ui:spots.side.faces}} 做在你點擊的每個面上，到所選角的距離保持不變。所有的孔算作一個步驟，復原一次就會全部取消。一次做多個磁鐵槽時，與該面相接的零件不會得到凹槽。
+
+![圓環壁上的四個螺紋嵌件：點一下，就會給出圓心和直徑的建議值。](shot:several-holes)
 
 ## 磁鐵槽
 
@@ -225,12 +241,26 @@ AI 可以透過 MCP 橋接使用 `layerling_perforate_face` 完成同樣的事�
 
 1. 選擇 {{ui:magnetPocket.size}}，從 2 × 1 到 12 × 3 公釐，或輸入磁鐵的直徑和高度。{{ui:magnetPocket.gap}} 是磁鐵四周每側的間隙，預設 0.1 公釐，形狀為 {{ui:holePattern.form.hexagon}} 時預設 -0.05 公釐；編輯器開啟期間，每種形狀各自保留自己的值。{{ui:magnetPocket.well}} 預設開啟。視窗會顯示磁鐵槽的尺寸。{{ui:magnetPocket.shape}} – {{ui:holePattern.form.hexagon}}：磁鐵貼著六個平邊，邊角留出空間給膠水。小於 0 時（最低 -0.3 公釐），磁鐵槽比磁鐵略小，不用膠水也能固定磁鐵。很多磁鐵比標示尺寸略小，請先用游標卡尺量一下，再列印一個小樣試試鬆緊。{{ui:magnetPocket.chamfer}} 把開口邊緣做成 45° 斜面，讓磁鐵更容易放入。
 2. 在零件上點擊位置：平面，或圓柱、圓管的外壁，和螺紋嵌件一樣。圓環顯示槽的位置：綠色表示旁邊有 1 公釐壁厚、後面有足夠深度，紅色表示不夠，並說明原因。可以拖曳、輸入位置，或移到面的中心。
-3. {{ui:magnetPocket.both}}（預設開啟）會找在此處貼著這個面、距離不超過 1 公釐的零件：關節的另一半，擺在裝配位置。它會在正對面得到同樣的槽，讓兩塊磁鐵對上；第二個圓環顯示它，視窗裡一行文字說明為什麼某個零件沒有槽。要點到被另一個零件擋住的面，可先隱藏那個零件：它仍會得到自己的槽。它保持隱藏，直到你重新顯示它。視窗會記住 {{ui:magnetPocket.well}} 和 {{ui:magnetPocket.both}} 是否勾選，下次開啟 Layerling 時也一樣。
+3. {{ui:magnetPocket.both}}（預設開啟）會找在此處貼著這個面、距離不超過 1 公釐的零件：關節的另一半，擺在裝配位置。它會在正對面得到同樣的槽，讓兩塊磁鐵對上；第二個圓環顯示它，視窗裡有一行文字會顯示該零件的名稱，或說明為什麼它沒有槽（該處沒有零件、曲面或材料太少）。要點到被另一個零件擋住的面，可先隱藏那個零件：它仍會得到自己的槽。它保持隱藏，直到你重新顯示它。視窗會記住 {{ui:magnetPocket.well}} 和 {{ui:magnetPocket.both}} 是否勾選，下次開啟 layerling 時也一樣。
 4. 只有點 {{ui:magnetPocket.apply}} 才會真正開槽。{{ui:threadInsert.repick}} 可另選位置。之後工具仍在零件上保持開啟，可以用同一尺寸或其他尺寸開下一個槽，一個零件的所有磁鐵一次就能放好；每個槽都可以單獨復原。{{ui:threadInsert.done}} 或 [[Esc]] 關閉工具。如果開啟時沒有選取任何東西，工具會等你點擊零件。
 
 ![磁鐵槽視窗：圓環標出磁鐵的位置，上面的透明圓柱體也會得到同樣的槽。](shot:magnet-pocket)
 
 每個槽都是普通的孔，與它的零件組成群組；{{ui:editor.tool.ungroup}} 可以把它釋放出來。壓入磁鐵前，先把每對合在一起確認相吸，並標出朝外的一面。分割工具也提供磁鐵作為連接件。AI 也可以透過 `layerling_magnet_pocket` 完成同樣的操作（見章節 [AI 與 MCP](chapter:ai-with-mcp)）。
+
+## 鑽孔治具
+
+要用螺絲把列印件鎖在木頭或金屬上，那上面也得有同樣的孔。{{ui:drillJig.title}} 是一塊列印出來、帶導引孔的板子：把它放在工件（要鑽孔的木頭或金屬）上，它會把鑽頭引到正確的位置，並讓鑽頭保持垂直。用來做治具的零件不會改變。如果只是想在木板上鑽孔，就畫一個和木板一樣大的長方體，再用它來做治具。
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. 選取一個實體，打開形狀庫，在 {{ui:library.section.holes}} 下點擊 {{ui:drillJig.title}}，然後點擊治具要貼著的面。如果這個面上有圓孔，治具就會採用這些孔，不管是螺紋嵌件孔、孔陣列、你自己放的孔，還是匯入零件上的孔；{{ui:drillJig.source.spots}} 則可以另外排孔，排列方式與上文相同。螺紋嵌件視窗裡有 {{ui:drillJig.fromSpots}}，點擊後會帶著那裡排好的位置開啟治具。
+2. 在 {{ui:drillJig.use}} 中選擇孔要用來做什麼，{{ui:drillJig.size}} 會設好對應的鑽頭，適用於 M2 至 M8、#4-40 至 5/16-18 以及常見的木螺絲。{{ui:drillJig.use.own}} 可以使用任何鑽頭。勾選 {{ui:drillJig.bushing}} 後，導引孔會做成可以壓入鋼製襯套的尺寸；視窗會標明與你的鑽頭相配的襯套。
+3. {{ui:drillJig.stop}} 只列出適合這個面的方式：扣住一條或兩條邊的擋邊、插入圓形開口的定位銷，或者套在圓盤外面的圍邊。{{ui:drillJig.marks}} 會加上細線和缺口，方便把治具對準畫在工件上的十字線。
+4. {{ui:drillJig.thickness}} 是鑽頭受到引導的長度，至少取鑽頭直徑的兩倍，才能鑽得直。{{ui:drillJig.label}} 把規格刻在頂面；夾具搆不到時，可以用 {{ui:drillJig.screws}} 來固定治具。其餘設定在 {{ui:supportRib.more}} 下。
+5. {{ui:drillJig.apply}} 會把治具放在零件旁邊，方向正好不需支撐就能列印。如果此零件要用螺絲固定到工件上，而你從貼合面鑽孔，請勾選 {{ui:drillJig.mirror}}：從那一面看，孔的位置是左右相反的。
+
+在圓管的側壁上，治具呈鞍形；如果孔繞圓管一圈，治具就是套在管端的套筒。第一次列印出來後，先用鑽頭試一下：如果太緊，就把 {{ui:drillJig.play}} 調大一點。治具是由長方體和圓柱體組成的一般群組，在 STEP 檔案中同樣是精確的，用 {{ui:editor.tool.ungroup}} 就能把它拆開。AI 可以用 `layerling_drilling_jig` 製作治具（參見 [AI 與 MCP](chapter:ai-with-mcp) 一章）。
 
 ## 將面推出或推入
 
@@ -307,4 +337,4 @@ AI 可以透過 MCP 橋接使用 `layerling_push_face` 完成同樣的事（參�
 
 整個歷史達到約 200 MB 時，會有一則訊息說明，每個設計一次，帶著同一個 {{ui:notice.projectHistoryTrimmedOpen}} 按鈕。歷史很大時儲存會變慢，還可能讓瀏覽器達到記憶體上限。步驟的數量說明不了多少：幾個產生新網格的步驟，例如表面紋理，比幾百次移動還重。達到約 400 MB 時會出現第二則更緊急的提示。
 
-頁尾中間的小條一眼就能看出歷史紀錄或瀏覽器中 layerling 儲存空間的佔用情況：它從綠色經黃色、橘色填到紅色。指向它會顯示具體數字，點擊則開啟這份帶大小的步驟列表。在專注模式下，它位於檢視底部。
+頁尾中間的小條一眼就能看出歷史紀錄或瀏覽器中 layerling 儲存空間的佔用情況：它從綠色經黃色、橘色填到紅色。指向它會顯示具體數字，點擊則開啟這份帶大小的步驟列表。在專注模式下，它位於檢視底部。如果不需要它，可以在設定中關閉{{ui:workspace.memoryBar}}。一旦變成橘色，它會自動重新出現。

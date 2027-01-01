@@ -129,7 +129,7 @@ function normalizeNumberToken(token: string) {
  * "1-5/8", "1⅝". Returns null for anything else so decimals take their usual path.
  */
 function parseFractionInput(value: string) {
-  const text = normalizeNumericChars(value).trim().replace(/ /g, " ");
+  const text = normalizeNumericChars(value).trim().replace(/[\u00a0\u202f\u2009]/g, " ");
   // A whole number and its fraction are joined by spaces or by one hyphen standing alone ("1-5/8"), and the hyphen
   // only before a proper inch fraction: "2 - 5/8", "20-6/2" and "100 - 10/2" are differences (Antigravity round 33).
   const vulgar = /^([+-]?)(?:(\d+)(\s*|-))?([½¼¾⅛⅜⅝⅞])$/.exec(text);
@@ -244,11 +244,11 @@ export function evaluateArithmetic(text: string) {
 function withInchFractionsBracketed(text: string) {
   let out = text;
   if (out.includes("/")) {
-    out = out.replace(/(?<![\d.,])(\d+)[ \u00a0]+([1-9]\d*)\/(\d+)(?![\d.,])/g, (whole: string, units: string, numerator: string, denominator: string) =>
+    out = out.replace(/(?<![\d.,])(\d+)[ \u00a0\u202f\u2009]+([1-9]\d*)\/(\d+)(?![\d.,])/g, (whole: string, units: string, numerator: string, denominator: string) =>
       Number(numerator) < Number(denominator) ? `(${units}+${numerator}/${denominator})` : whole);
   }
   if (/[\u00bd\u00bc\u00be\u215b\u215c\u215d\u215e]/.test(out)) {
-    out = out.replace(/(?<![\d.,])(?:(\d+)[ \u00a0]*)?([\u00bd\u00bc\u00be\u215b\u215c\u215d\u215e])/g, (_whole: string, units: string | undefined, vulgar: string) =>
+    out = out.replace(/(?<![\d.,])(?:(\d+)[ \u00a0\u202f\u2009]*)?([\u00bd\u00bc\u00be\u215b\u215c\u215d\u215e])/g, (_whole: string, units: string | undefined, vulgar: string) =>
       `(${units ?? 0}+${VULGAR_FRACTIONS[vulgar]})`);
   }
   return out;
@@ -278,11 +278,11 @@ const TYPED_LENGTH_UNITS: ReadonlyArray<readonly [spellings: string, millimeters
   ["inches|inch|zoll|in|''|[\"\\u2033\\u201d]", MILLIMETERS_PER_INCH],
   ["feet|foot|ft|['\\u2032\\u2019]", MILLIMETERS_PER_FOOT],
   ["studs|stud", MILLIMETERS_PER_STUD],
-  ["mm|\\u043c\\u043c|\\u0645\\u0645|\\u339c", 1],
-  ["cm|\\u0441\\u043c|\\u0633\\u0645|\\u339d", 10],
+  ["mm|\\u043c\\u043c|\\u0645\\u0644\\u0645|\\u0645\\u0645|\\u05de[\"\\u05f4]\\u05de|\\u339c", 1],
+  ["cm|\\u0441\\u043c|\\u0633\\u0645|\\u05e1[\"\\u05f4]\\u05de|\\u339d", 10],
   ["m|\\u043c|\\u0645", 1000],
 ];
-const TYPED_UNIT = `(?:${TYPED_LENGTH_UNITS.map(([spellings]) => spellings).join("|")})(?![a-z\\u0430-\\u044f\\u0454\\u0456\\u0457\\u0491\\u0621-\\u064a])`;
+const TYPED_UNIT = `(?:${TYPED_LENGTH_UNITS.map(([spellings]) => spellings).join("|")})(?![a-z\\u0430-\\u044f\\u0454\\u0456\\u0457\\u0491\\u05d0-\\u05ea\\u0621-\\u064a])`;
 // 12.5, .5 or 1 000; as a fraction 1 5/8, 5/8 or 1\u215d (1 200/4 is twelve hundred, divided)
 const TYPED_NUMBER = "(?:\\d{1,3}(?:\\s\\d{3})+(?!\\d)(?:[.,]\\d+)?|[.,]?\\d[\\d.,]*)";
 const TYPED_VULGAR = "(?:\\d+\\s*)?[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]";
@@ -517,6 +517,11 @@ export function currentLengthDisplayUnit(): LengthDisplayUnit {
   return lengthDisplayUnit(lengthUnit);
 }
 
+/** Whether inches are shown as fractions or decimals on the workplane right now. */
+export function currentInchFormat() {
+  return lengthUnit.inchFormat;
+}
+
 /** The label of the unit the workplane labels are shown in right now ("mm", "in", ...). */
 export function currentLengthUnitLabel() {
   return lengthDisplayUnit(lengthUnit).label;
@@ -525,6 +530,11 @@ export function currentLengthUnitLabel() {
 /** Whether inches read as fractions: the default, unless the workspace asks for decimals. */
 export function showsInchFractions(workspace: { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] }) {
   return workspace.inchFormat !== "decimal";
+}
+
+/** Whether the active workplane/sketch length unit currently formats inches as fractions. */
+export function currentShowsInchFractions() {
+  return showsInchFractions(lengthUnit);
 }
 
 /** Smallest positive distance (in mm) that does not format as zero in the active workspace length unit at `accuracy`. */
@@ -611,4 +621,23 @@ export function formatLengthShort(
 /** {@link formatLengthShort} in the unit the workplane labels are shown in right now, for the labels drawn over the view. */
 export function formatCurrentLengthShort(valueMm: number) {
   return formatLengthShort(valueMm, lengthUnit);
+}
+
+/** The unit the workplane labels are shown in right now. */
+export const currentLengthUnit = () => lengthUnit;
+
+/**
+ * A least length as it is written down for somebody to type in: rounded up to what the unit shows in full (a 64th of an
+ * inch, or a hundredth of a unit), so what is typed is never a hair too little.
+ */
+export function leastLengthShown(valueMm: number, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] }) {
+  const unit = lengthDisplayUnit(workspace);
+  if (unit.millimetersPerUnit <= 1) return valueMm;
+  const step = unit.millimetersPerUnit / (unit.label === "in" && showsInchFractions(workspace) ? 64 : 100);
+  return Math.ceil(valueMm / step - 1e-9) * step;
+}
+
+/** {@link formatLengthWithUnit} in the unit the workplane labels are shown in right now, for notices and error messages. */
+export function formatCurrentLengthWithUnit(valueMm: number, accuracy: MeasurementAccuracy = 2) {
+  return formatLengthWithUnit(valueMm, { ...lengthUnit, accuracy });
 }

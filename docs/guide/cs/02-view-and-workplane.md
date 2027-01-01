@@ -33,7 +33,7 @@ Rychlost přiblížení nastavuje {{ui:workspace.zoomSpeed}} v části {{ui:work
 
 Na tabletu nebo telefonu dvěma prsty přibližujete a oddalujete a společným posunem prstů posouváte pohled. Jeden prst na prázdném místě otáčí pohledem a klepnutí tam zruší výběr; na tvaru nebo úchytu pracuje s modelem jako levé tlačítko myši. Chcete-li otáčet pohledem i prstem, který začíná na tvaru, zapněte {{ui:camera.touchRotate}} v liště pohledu. Volba se zobrazuje jen na dotykových zařízeních.
 
-Grafický tablet s perem se chová jako myš: hrot zastupuje levé tlačítko, boční tlačítko pravé, tedy otáčení a místní nabídku. Tlačítkům tabletu lze v jeho ovladači přiřadit [klávesové zkratky](chapter:shortcuts) Layerlingu.
+Grafický tablet s perem se chová jako myš: hrot zastupuje levé tlačítko, boční tlačítko pravé, tedy otáčení a místní nabídku. Tlačítkům tabletu lze v jeho ovladači přiřadit [klávesové zkratky](chapter:shortcuts) layerlingu.
 
 **Na tabletu používejte pokud možno dotykové pero.** Jeho hrot je přesnější než prst a nezakrývá cíl. Snáze tak zasáhnete malé body, tenké čáry, úchyty náčrtu, měřicí body i hrany a delší práce je méně únavná. layerling sice pro prst zvětšuje oblast, ve které se tyto prvky dají zachytit, pero však zůstává přesnější. Platí to pro pero, které tablet rozpozná jako pero (S Pen, Apple Pencil a podobně); obyčejný stylus s gumovou špičkou se pro obrazovku počítá jako prst a není přesnější. Takové pero chytá úchyty u výběru jen tam, kde jsou, jako myš, ne už ze vzdálenosti prstu. Prstem nebo perem se posuvník pohne, jen když uchopíte jeho jezdec a táhnete do strany: tah, který začne jinde na liště, posune panel a hodnotu nechá, jak je.
 
@@ -219,6 +219,8 @@ Co odeberete, chybí jen na pásu: vyhledávání příkazů ([[Ctrl]]+[[K]]) to
 
 {{ui:workspace.ribbonFold}} pod volbou {{ui:workspace.ribbonGroupShown}} v seznamu skupiny určuje, co skupina udělá, když okno nemá místo pro všechny. {{ui:workspace.ribbonFoldAuto}} je výchozí: jako první se sbalí nejméně používané skupiny. {{ui:workspace.ribbonFoldAlways}} drží skupinu sbalenou do jednoho tlačítka i v širokém okně, takže zabírá málo místa a je stále po ruce. {{ui:workspace.ribbonFoldKeep}} ji sbalí až po všech ostatních. {{ui:workspace.ribbonResetOrder}} vrátí i tuto volbu. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} a {{ui:editor.section.surface}} jsou čtyři samostatné skupiny: každou lze posouvat, sbalit a odebrat zvlášť. {{ui:workspace.ribbonFoldAll}} nahoře v seznamu sbalí všechny skupiny najednou, takže pás nástrojů zůstane krátký a každá skupina se otevře pod myší; {{ui:workspace.ribbonUnfoldAll}} to vrátí.
 
+Totéž jde i přímo v pásu: klikněte pravým tlačítkem na název skupiny (na tabletu ho chvíli podržte). V nabídce zvolíte, jak se sbaluje, posunete ji doleva nebo doprava, odeberete ji z pásu nebo otevřete {{ui:ribbonMenu.settings}} Odebranou skupinu vrátíte v nastavení. V jednoduchém režimu tato nabídka není.
+
 {{ui:favorites.title}} shromáždí nástroje, které používáte nejvíc, z libovolných skupin na jednom místě. Klikněte pravým tlačítkem na tlačítko pásu nástrojů nebo na tvar knihovny a zvolte {{ui:favorites.add}}; na tabletu ho místo toho chvíli podržte. Totéž udělá hvězdička u tlačítka v seznamu výše. Oblíbené stojí jako vlastní skupina vedle {{ui:editor.group.file}}. Přetáhněte její název dolů do pohledu a budou plavat nad pohledem jako lišta, podobně jako lišta měření: první tlačítko ji sbalí, tažením za něj ji přesunete a puštěná nad pásem nástrojů se do něj vrátí. Úchyt vpravo dole určuje, kolik tlačítek stojí vedle sebe, od jednoho sloupce po jeden řádek. Pořadí změníte přetažením oblíbeného na jiné (na tabletu ho chvíli podržte a pak přesuňte) nebo pravým kliknutím. Oblíbené zůstane, i když jeho tlačítko odeberete z jeho skupiny. Vše se uchovává v tomto prohlížeči a ukládá se do souboru {{ui:workspace.exportSettings}}. Když v nastavení pod {{ui:favorites.title}} vypnete {{ui:workspace.ribbonGroupShown}}, oblíbené zmizí z pásu i jako plovoucí lišta; knihovna si své oblíbené ponechá a označené položky zůstanou v seznamu v nastavení.
 
 ### Vzhled: rychlý režim
@@ -227,7 +229,7 @@ Co odeberete, chybí jen na pásu: vyhledávání příkazů ([[Ctrl]]+[[K]]) to
 
 ### Vzhled: barvy pracovní plochy a náčrtu
 
-Barvy pracovní plochy se nastavují v {{ui:workspace.appearance}}: {{ui:workspace.backgroundColor}} a {{ui:workspace.surfaceColor}} pro světlý motiv (tmavé motivy mají vlastní), vedle barvy mřížky v {{ui:workspace.workplane}}. Každá barva je tlačítko, které ji ukazuje. Kliknutí otevře malé okno s barevným polem, řadou hotových barev, polem pro hexadecimální hodnotu a šipkou, která barvu vrátí na výchozí hodnotu Layerlingu. [[Enter]] převezme zadanou hexadecimální hodnotu, stejně jako kliknutí mimo okno.
+Barvy pracovní plochy se nastavují v {{ui:workspace.appearance}}: {{ui:workspace.backgroundColor}} a {{ui:workspace.surfaceColor}} pro světlý motiv (tmavé motivy mají vlastní), vedle barvy mřížky v {{ui:workspace.workplane}}. Každá barva je tlačítko, které ji ukazuje. Kliknutí otevře malé okno s barevným polem, řadou hotových barev, polem pro hexadecimální hodnotu a šipkou, která barvu vrátí na výchozí hodnotu layerlingu. [[Enter]] převezme zadanou hexadecimální hodnotu, stejně jako kliknutí mimo okno.
 
 Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno kolem listu, {{ui:workspace.sketchPlateColor}} pro list pod mřížkou a {{ui:workspace.sketchGridColor}}, vše pro světlý motiv. {{ui:workspace.sketchGridMajorColor}} dá tmavším čarám mřížky náčrtu vlastní barvu; bez ní se kreslí z barvy mřížky. {{ui:workspace.sketchMatch}} převezme jedním kliknutím barvy pracovní plochy, i barvu tmavších čar. Okno nastavení lze otevřít i při kreslení náčrtu, nové barvy tam uvidíte ihned.
 
@@ -328,6 +330,8 @@ V {{ui:workspace.customSnapGrids}} přidáte vlastní pojmenovanou rozteč v mil
 
 {{ui:workspace.browserBackLeaves}}: Zpět v prohlížeči vede z návrhu na úvodní stránku. Vypněte to, když vás naklápěcí kolečko nebo boční tlačítko myši omylem vyhodí z návrhu; Zpět pak nechá návrh otevřený a tlačítkem domů ho dál opustíte. Dokud držíte prostřední tlačítko a posouváte pohled, Zpět se v každém případě ignoruje.
 
+{{ui:workspace.cornerRulerColor}}: ramena, dílky a úchyty úhelníku dostanou tuto barvu, a to v každém návrhu v tomto prohlížeči. Bez vlastní barvy jsou ve světlých motivech hnědé a v tmavých oranžové; kulatá šipka v poli barvy to vrátí.
+
 {{ui:workspace.startWithCornerRuler}}: každý nový návrh v tomto prohlížeči pak začne s úhelníkem v počátku souřadnic, viz [Měření a poznámky](chapter:measuring-and-notes). Stávající návrhy zůstanou, jak jsou, a úhelník, který z návrhu odstraníte, se už nevrátí. Pod tím nabízí {{ui:workspace.startCornerRulerPlace}} volbu {{ui:workspace.startCornerRulerPlace.origin}} nebo {{ui:workspace.startCornerRulerPlace.plateCorner}}: úhelník pak pokryje podložku návrhu, s rohem vpředu vlevo.
 
 ### Pracovní rovina: podložka a tiskárna
@@ -363,4 +367,4 @@ Vše se počítá a vykresluje v prohlížeči. Starší počítač, slabší gr
 - **Jednotlivé volby:** bez rychlého režimu můžete vypnout pouze {{ui:workspace.showShadows}} nebo {{ui:workspace.edgeLines}}.
 - **Grafická karta:** v Chrome otevřete `chrome://gpu`, v Edge `edge://gpu`. U WebGL má být „Hardware accelerated“. „Software only“ znamená vypnutou hardwarovou akceleraci. Ve Windows lze také v Nastavení → Systém → Obrazovka → Grafika nastavit pro prohlížeč vysoký výkon, aby používal samostatnou grafiku místo slabší integrované.
 - **Zjednodušení importované sítě:** stovky tisíc trojúhelníků zpomalí každý pohled. Postup je v kapitole o souborech v části o zjednodušení sítě.
-- **Zavření ostatních karet:** všechny otevřené karty Layerlingu i jiné 3D stránky sdílejí stejnou grafickou kartu.
+- **Zavření ostatních karet:** všechny otevřené karty layerlingu i jiné 3D stránky sdílejí stejnou grafickou kartu.

@@ -9,6 +9,7 @@ import type { SnapFitFields } from "@/lib/snapFit";
 import type { RibFields } from "@/lib/rib";
 import type { PipeClampFields } from "@/lib/pipeClamp";
 import type { FrameSolidFields } from "@/lib/pictureFrame/frameSolid";
+import type { LithophaneStandSolidFields } from "@/lib/lithophane/standSolid";
 import type { PattiesSolidFields } from "@/lib/pattiesSolid";
 import type { SkadisCadPart } from "@/lib/skadisGeometry";
 import type { ArchSolidPlan } from "@/lib/archPartSolid";
@@ -123,6 +124,8 @@ export type CadModifierBoreFlat = {
    * bore is as wide as +/- `tip` round its middle (radians), its straight flanks end at +/- `foot`; the first lies on +x.
    */
   spline?: { teeth: number; tip: number; foot: number };
+  /** A round bore with a slot for a parallel key instead of flats: `offset` is then the slot's floor, further out than the round part, and `half` half its width. */
+  keyway?: { half: number };
   /** Rotation of the flats or splines about the axis in radians, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
   rotation?: number;
 };
@@ -150,7 +153,9 @@ export type CadModifierSweepPiece =
       length: number;
       outer: Array<{ s: number; r: number }>;
       inner?: Array<{ s: number; r: number }>;
-    };
+    }
+  /** An end piece given as closed flat faces (each >= 3 corners) in the path's own frame, all but the section where the next piece goes on. */
+  | { kind: "faces"; frame: number[]; length: number; faces: Array<Array<[number, number, number]>> };
 
 /**
  * A catalog shape whose body is its outline pushed straight up (or a section turned around an axis): the CAD worker
@@ -623,6 +628,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "snapFit"; fields: SnapFitFields }
   | { kind: "latch"; fields: LatchFields }
   | { kind: "pictureFrame"; fields: FrameSolidFields }
+  | { kind: "lithophaneStand"; fields: LithophaneStandSolidFields }
   | { kind: "patties"; fields: PattiesSolidFields }
   | { kind: "skadis"; fields: SkadisCadPart }
   | { kind: "archPart"; fields: ArchSolidPlan }
@@ -818,7 +824,9 @@ export type CadModifierWorkerRequest =
       sessionId?: number;
     }
   // The largest size up to `amount` at which the picked edges still take the chamfer or fillet (Discussion #1635):
-  // `amount` is the refused one. A variable fillet keeps the ratio of its two ends.
+  // `amount` is the refused one. A variable fillet keeps the ratio of its two ends. With `upTo` the edges take `amount`
+  // already, and the largest size from there up to `upTo` is searched (Discussion #3261); the answer is null when the
+  // search cannot build `amount` itself, and `amount` when nothing larger fits.
   | {
       type: "largest";
       requestId: number;
@@ -828,6 +836,7 @@ export type CadModifierWorkerRequest =
       chamferAngle: number;
       endAmount?: number;
       sideAmount?: number;
+      upTo?: number;
       concave?: boolean;
       outward?: boolean;
       // As for "preview".

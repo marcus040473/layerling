@@ -446,7 +446,7 @@ export function holeExitShift(settings: Parameters<typeof holeTiltRadians>[0], w
 }
 
 /** The convex hull of some points (monotone chain), counter-clockwise. */
-function convexHull(points: readonly Point2[]): Point2[] {
+export function convexHull(points: readonly Point2[]): Point2[] {
   const sorted = [...points].sort((a, b) => a.u - b.u || a.v - b.v);
   if (sorted.length < 3) return sorted;
   const cross = (o: Point2, a: Point2, b: Point2) => (a.u - o.u) * (b.v - o.v) - (a.v - o.v) * (b.u - o.u);
@@ -746,6 +746,8 @@ function loopSegments(loops: readonly Point2[][]): Segment[] {
   return segments;
 }
 
+export type HolePatternRing = { length: number; onCorners: boolean; skipped: number };
+
 export type HolePatternResult = {
   /** Hole centres in the face's frame. */
   centers: Point2[];
@@ -753,8 +755,11 @@ export type HolePatternResult = {
   tooMany: boolean;
   /** Rows and columns of the lattice that was used (rows that carry at least one hole). */
   rows: number;
-  /** Perimeter only: how long the line is the holes go round on, and whether they sit on its corners. */
-  ring?: { length: number; onCorners: boolean };
+  /**
+   * Perimeter only: how long the line is the holes go round on, whether they sit on its corners, and how many of them
+   * were left out because they would come too close to the face's inner edge (Discussion #3235).
+   */
+  ring?: HolePatternRing;
   /** Mounting holes only: the face is round, so the holes go evenly round a circle instead of into corners. */
   roundFace?: boolean;
   /** Mounting holes on a round face: the diameter of the circle through the holes' middles (the bolt circle). */
@@ -849,7 +854,7 @@ export function rackPanelFit(height: number): { units: number; spacing: number; 
 }
 
 /** The smallest rectangle round a face's hull: it lies along one of the hull's sides; the face's own x wins a tie. */
-function outlineBox(hull: readonly Point2[]) {
+export function outlineBox(hull: readonly Point2[]) {
   let best: { angle: number; area: number; minA: number; maxA: number; minB: number; maxB: number } | null = null;
   const angles = [0, ...hull.map((point, index) => {
     const next = hull[(index + 1) % hull.length];
@@ -1390,7 +1395,7 @@ export function faceMiddle(loops: readonly Point2[][]): Point2 | null {
 }
 
 /** The middle and radius of an outline that is a circle (its hull's corners all as far from the middle), or null. */
-function roundOutline(hull: readonly Point2[]): { u: number; v: number; radius: number } | null {
+export function roundOutline(hull: readonly Point2[]): { u: number; v: number; radius: number } | null {
   if (hull.length < 12) return null;
   const us = hull.map((point) => point.u);
   const vs = hull.map((point) => point.v);
@@ -1496,8 +1501,20 @@ export function holePatternCenters(
     }
     const ring = perimeterRing(runtime, loops, settings, wall);
     if (ring.tooMany) return { ...empty, tooMany: true };
-    const centers = ring.centers.filter(fits);
-    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners } };
+    // The margin counts from the outer edge alone, so the ring moves in with it. The inner edges - openings, or where a
+    // duct rises from its flange - only have to stay whole (Discussion #3235).
+    const outer = outerLoop(loops);
+    // At a margin of 0 the holes touch the outer edge; a micron smaller, a point on that edge counts as inside, also
+    // with the kernel's rounding of the line they go round on.
+    const slim = (length: number) => Math.sign(length) * Math.max(0, Math.abs(length) - 1e-3);
+    const touching = footprint.map((corner) => ({ u: slim(corner.u), v: slim(corner.v) }));
+    const keepsMargin = holeFitter((point) => insideRegion([outer], point), loopSegments([outer]), touching, margin);
+    const inner = loops.filter((loop) => loop !== outer);
+    const clearsInner = holeFitter((point) => !inner.some((loop) => insideRegion([loop], point)), loopSegments(inner), footprint, HOLE_PATTERN_MIN_WALL);
+    // Counted apart: what the inner edge or another ring hole on a narrow neck leaves out is counted in `skipped`.
+    const atMargin = ring.centers.filter(keepsMargin);
+    const centers = separateRingHoles(atMargin.filter(clearsInner), settings);
+    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners, skipped: atMargin.length - centers.length } };
   }
 
   const perRow = normalizeHoleCount(settings.perRow);
@@ -1746,6 +1763,11 @@ function loopArea(loop: readonly Point2[]) {
 /** A closed line measured along its length: its corners, and how far each one lies along it from the first. */
 type MeasuredPath = { points: Point2[]; along: number[]; length: number };
 
+/** The outline round the whole face: the loop with the largest area. The others are its openings. */
+export function outerLoop(loops: readonly Point2[][]) {
+  return loops.reduce((best, loop) => (Math.abs(loopArea(loop)) > Math.abs(loopArea(best)) ? loop : best));
+}
+
 function measuredPath(points: Point2[]): MeasuredPath {
   const along = [0];
   for (let i = 1; i <= points.length; i += 1) {
@@ -1793,6 +1815,55 @@ function shareOut(lengths: readonly number[], total: number) {
 }
 
 /**
+ * The line `inset` in from a face's outer edge that a ring of holes goes round on, counter-clockwise in the face's frame,
+ * and where its corners lie along it (none without `withCorners`). Null where the edge leaves no room for one.
+ */
+function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: number, withCorners: boolean): { path: MeasuredPath; cornerAlong: number[] } | null {
+  const made: { delete(): void }[] = [];
+  let polygons: Point2[][];
+  try {
+    const region = new runtime.CrossSection([outer.map((point): [number, number] => [point.u, point.v])], "EvenOdd");
+    made.push(region);
+    // Round keeps a notch in the edge a smooth bend for the ring; the face's own corners stay corners.
+    // Finer arcs on larger insets keep chord sag below `touching`'s 1e-3 mm slack so holes on inward corners stay.
+    const arcSegments = inset > 5e-4 ? Math.max(48, Math.ceil(Math.PI / (2 * Math.asin(Math.sqrt(5e-4 / (2 * inset)))))) : 48;
+    const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, arcSegments) : region;
+    if (shrunk !== region) made.push(shrunk);
+    const simple = shrunk.simplify(1e-6);
+    made.push(simple);
+    polygons = simple.toPolygons().map((polygon) => polygon.map((point) => ({ u: point[0], v: point[1] })));
+  } finally {
+    made.forEach((section) => freeManifold(section));
+  }
+  if (!polygons.length) return null;
+  let line = polygons.reduce((best, polygon) => (Math.abs(loopArea(polygon)) > Math.abs(loopArea(best)) ? polygon : best));
+  if (line.length < 3) return null;
+  // Counter-clockwise in the face's frame, so the ring runs the same way on every face.
+  if (loopArea(line) < 0) line = [...line].reverse();
+
+  const turnAt = (index: number) => {
+    const a = line[(index - 1 + line.length) % line.length];
+    const b = line[index];
+    const c = line[(index + 1) % line.length];
+    const into = Math.atan2(b.v - a.v, b.u - a.u);
+    const out = Math.atan2(c.v - b.v, c.u - b.u);
+    return Math.abs(Math.atan2(Math.sin(out - into), Math.cos(out - into)));
+  };
+  const corners = withCorners ? line.map((_, index) => index).filter((index) => turnAt(index) >= PERIMETER_CORNER_TURN) : [];
+  // The topmost corner (the left one of two at the same height) starts the ring: on a plate, a corner at the top.
+  const topmost = (indices: number[]) => indices.reduce((best, index) => {
+    const p = line[index];
+    const q = line[best];
+    return p.v > q.v + 1e-4 || (Math.abs(p.v - q.v) <= 1e-4 && p.u < q.u) ? index : best;
+  }, indices[0]);
+  const first = topmost(corners.length ? corners : line.map((_, index) => index));
+  const path = measuredPath([...line.slice(first), ...line.slice(0, first)]);
+  if (path.length < EPSILON) return null;
+  const cornerAlong = corners.map((index) => path.along[(index - first + line.length) % line.length]).sort((a, b) => a - b);
+  return { path, cornerAlong };
+}
+
+/**
  * The hole centres of a ring along the face's outer edge (#1232), before they are checked against the face: the
  * edge is set in by the margin and half a hole, so each hole keeps the margin to it, and the holes go round that
  * line evenly with no gap where the ring closes. With corner holes every bend sharper than a circle's facets gets a
@@ -1808,58 +1879,24 @@ function perimeterRing(
   wall: number,
 ): { centers: Point2[]; tooMany: boolean; length: number; onCorners: boolean } {
   const none = { centers: [], tooMany: false, length: 0, onCorners: false };
-  const outer = loops.reduce((best, loop) => (Math.abs(loopArea(loop)) > Math.abs(loopArea(best)) ? loop : best));
+  const outer = outerLoop(loops);
   const size = holeFootprintSize(settings);
   // A hole sloping through the wall is longer on the face and comes out shifted; the ring keeps clear of both ends.
   const squash = tiltSquash(settings);
   const shift = Math.abs(holeExitShift(settings, wall).v);
-  // A turned square or rectangle reaches further out at its corners than half its unturned side; keeping the ring clear
-  // of the turned footprint prevents every diamond hole from being rejected against the face's margin.
+  // A turned square or rectangle reaches further out at its corners than half its unturned side, and a sloped hole uses
+  // a circumscribed footprint polygon: keeping the ring clear of the full footprint prevents holes from being rejected
+  // against the face's outer margin.
   let reach = Math.max(size.width, size.height / squash) / 2;
-  if (holeTurn(settings) !== 0) {
+  if (holeTurn(settings) !== 0 || squash < 1) {
     for (const point of holeFootprintPolygon(settings)) {
       reach = Math.max(reach, Math.abs(point.u), Math.abs(point.v));
     }
   }
   const inset = Math.max(0, settings.margin) + reach + shift;
-  const made: { delete(): void }[] = [];
-  let polygons: Point2[][];
-  try {
-    const region = new runtime.CrossSection([outer.map((point): [number, number] => [point.u, point.v])], "EvenOdd");
-    made.push(region);
-    // Round keeps a notch in the edge a smooth bend for the ring; the face's own corners stay corners.
-    const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, 48) : region;
-    if (shrunk !== region) made.push(shrunk);
-    const simple = shrunk.simplify(1e-6);
-    made.push(simple);
-    polygons = simple.toPolygons().map((polygon) => polygon.map((point) => ({ u: point[0], v: point[1] })));
-  } finally {
-    made.forEach((section) => freeManifold(section));
-  }
-  if (!polygons.length) return none;
-  let line = polygons.reduce((best, polygon) => (Math.abs(loopArea(polygon)) > Math.abs(loopArea(best)) ? polygon : best));
-  if (line.length < 3) return none;
-  // Counter-clockwise in the face's frame, so the ring runs the same way on every face.
-  if (loopArea(line) < 0) line = [...line].reverse();
-
-  const turnAt = (index: number) => {
-    const a = line[(index - 1 + line.length) % line.length];
-    const b = line[index];
-    const c = line[(index + 1) % line.length];
-    const into = Math.atan2(b.v - a.v, b.u - a.u);
-    const out = Math.atan2(c.v - b.v, c.u - b.u);
-    return Math.abs(Math.atan2(Math.sin(out - into), Math.cos(out - into)));
-  };
-  const corners = settings.perimeterCorners === false ? [] : line.map((_, index) => index).filter((index) => turnAt(index) >= PERIMETER_CORNER_TURN);
-  // The topmost corner (the left one of two at the same height) starts the ring: on a plate, a corner at the top.
-  const topmost = (indices: number[]) => indices.reduce((best, index) => {
-    const p = line[index];
-    const q = line[best];
-    return p.v > q.v + 1e-4 || (Math.abs(p.v - q.v) <= 1e-4 && p.u < q.u) ? index : best;
-  }, indices[0]);
-  const first = topmost(corners.length ? corners : line.map((_, index) => index));
-  const path = measuredPath([...line.slice(first), ...line.slice(0, first)]);
-  if (path.length < EPSILON) return none;
+  const edge = edgeLine(runtime, outer, inset, settings.perimeterCorners !== false);
+  if (!edge) return none;
+  const { path, cornerAlong } = edge;
 
   const minStep = holePatternMinSpacing({ ...settings, arrangement: "grid" });
   const spacing = Math.max(minStep, settings.spacing);
@@ -1871,7 +1908,6 @@ function perimeterRing(
   const total = Math.min(wanted, most);
   if (total > (settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES)) return { ...none, tooMany: true };
 
-  const cornerAlong = corners.map((index) => path.along[(index - first + line.length) % line.length]).sort((a, b) => a - b);
   const centers: Point2[] = [];
   // By spacing every side gets at least its corner's hole; a number too small for the corners goes round evenly.
   const onCorners = cornerAlong.length >= 2 && (settings.perimeterBy !== "count" || total >= cornerAlong.length);
@@ -1887,6 +1923,130 @@ function perimeterRing(
     for (let k = 0; k < total; k += 1) centers.push(pointAlong(path, start + (path.length * k) / total));
   }
   return { centers, tooMany: false, length: path.length, onCorners };
+}
+
+export type EdgeSpotsResult = {
+  /** The spots in the face's frame, clockwise as the face is looked at. */
+  centers: Point2[];
+  /** How long the line is they go round on, and how many corners it has. */
+  length: number;
+  corners: number;
+  onCorners: boolean;
+};
+
+/**
+ * Single spots along a face's outer edge, for the tools that place spots one by one (spotPattern.ts): the line of the
+ * ring above, `distance` in from the edge to the spots' middles. A set `count` or, without one, about `spacing` apart,
+ * shared out evenly either way; with `corners` one on every corner of the line, else the first one lies straight above
+ * the face's middle, `start` further on. None is left out here: whoever asks checks each spot. Null where the line has
+ * no room on the face, `tooMany` past `most`.
+ */
+export function edgeSpots(
+  runtime: ManifoldToplevel,
+  loops: readonly Point2[][],
+  options: { distance: number; count?: number; spacing: number; corners: boolean; start: number; most: number },
+): EdgeSpotsResult | "tooMany" | null {
+  const closed = loops.filter((loop) => loop.length >= 3);
+  if (!closed.length) return null;
+  // The corners are looked for either way, so whoever asks knows whether there are any to put spots on.
+  const edge = edgeLine(runtime, outerLoop(closed), Math.max(0, options.distance), true);
+  if (!edge) return null;
+  const { path, cornerAlong } = edge;
+  const spacing = Math.max(HOLE_PATTERN_MIN_SIZE, options.spacing);
+  const total = Math.max(1, Math.round(options.count ?? path.length / spacing));
+  const onCorners = options.corners && cornerAlong.length >= 2 && (options.count === undefined || total >= cornerAlong.length);
+  const placed = { length: path.length, corners: cornerAlong.length, onCorners };
+  if (total > options.most) return "tooMany";
+  if (onCorners) {
+    const sides = cornerAlong.map((start, index) => (index + 1 < cornerAlong.length ? cornerAlong[index + 1] : path.length) - start);
+    const counts = options.count === undefined ? sides.map((side) => Math.max(1, Math.round(side / spacing))) : shareOut(sides, total);
+    if (counts.reduce((sum, count) => sum + count, 0) > options.most) return "tooMany";
+    return {
+      ...placed,
+      centers: sides.flatMap((side, index) => Array.from({ length: counts[index] }, (_, k) => pointAlong(path, cornerAlong[index] + (side * k) / counts[index]))),
+    };
+  }
+  const start = alongAtTop(path) + options.start;
+  return { ...placed, centers: Array.from({ length: total }, (_, k) => pointAlong(path, start + (path.length * k) / total)) };
+}
+
+/** Where along a closed line its upper side (the smallest `v`) crosses the upright through its middle. */
+function alongAtTop(path: MeasuredPath) {
+  const us = path.points.map((point) => point.u);
+  const middle = (Math.min(...us) + Math.max(...us)) / 2;
+  let best = { v: Infinity, along: 0 };
+  path.points.forEach((a, index) => {
+    const b = path.points[(index + 1) % path.points.length];
+    if ((a.u > middle) === (b.u > middle)) return;
+    const share = (middle - a.u) / (b.u - a.u);
+    const v = a.v + (b.v - a.v) * share;
+    if (v < best.v) best = { v, along: path.along[index] + (path.along[index + 1] - path.along[index]) * share };
+  });
+  return best.along;
+}
+
+/**
+ * Drops ring holes that would overlap or leave less than `HOLE_PATTERN_MIN_WALL` between them (e.g. across a narrow
+ * neck). Holes without a conflict always stay so the ring stays even where the face is wide; among conflicting holes
+ * the one with the fewest remaining conflicts is kept first (earliest along the ring on a tie) so as many as possible
+ * stay deterministically.
+ */
+function separateRingHoles(centers: Point2[], settings: HolePatternSettings): Point2[] {
+  const count = centers.length;
+  if (count <= 1) return centers;
+  const polygon = holeCrossSection(settings);
+  const squash = tiltSquash(settings);
+  const gap = HOLE_PATTERN_MIN_WALL - EPSILON;
+  const reach = footprintReach(polygon, HOLE_PATTERN_MIN_WALL);
+  const conflicts: number[][] = Array.from({ length: count }, () => []);
+  let hasConflict = false;
+  for (let i = 0; i < count; i += 1) {
+    const a = centers[i];
+    for (let j = i + 1; j < count; j += 1) {
+      const b = centers[j];
+      const dU = b.u - a.u;
+      if (Math.abs(dU) >= reach.u) continue;
+      const dV = (b.v - a.v) * squash;
+      if (Math.abs(dV) >= reach.v) continue;
+      if (footprintsCloserThan(polygon, dU, dV, gap)) {
+        conflicts[i].push(j);
+        conflicts[j].push(i);
+        hasConflict = true;
+      }
+    }
+  }
+  if (!hasConflict) return centers;
+  // 0 = undecided, 1 = kept, -1 = dropped.
+  const state = new Int8Array(count);
+  const degree = conflicts.map((list) => list.length);
+  let remaining = 0;
+  for (let i = 0; i < count; i += 1) {
+    if (degree[i] === 0) state[i] = 1;
+    else remaining += 1;
+  }
+  while (remaining > 0) {
+    let pick = -1;
+    let lowest = Infinity;
+    for (let i = 0; i < count; i += 1) {
+      if (state[i] === 0 && degree[i] < lowest) {
+        lowest = degree[i];
+        pick = i;
+        if (lowest === 0) break;
+      }
+    }
+    if (pick < 0) break;
+    state[pick] = 1;
+    remaining -= 1;
+    for (const neighbor of conflicts[pick]) {
+      if (state[neighbor] !== 0) continue;
+      state[neighbor] = -1;
+      remaining -= 1;
+      for (const other of conflicts[neighbor]) {
+        if (state[other] === 0) degree[other] -= 1;
+      }
+    }
+  }
+  return centers.filter((_, index) => state[index] === 1);
 }
 
 /** A rectangle as an outline, for tests and for faces known to be plain rectangles. */

@@ -7,6 +7,7 @@ import { forEachImportedMeshWorldPoint, meshAabb, framingMeshForShape, shapeAabb
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { withTaperAngles } from "@/lib/taperAngle";
 import { bodyLocked } from "@/lib/shapeLock";
 import { selectionHoldsFollowingPart } from "@/lib/followingParts";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isOvalFootprint, shapeDepth, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
@@ -222,20 +223,20 @@ export function ownSizeAlong(shape: WorkplaneShape, direction: Vec): OwnSize | n
  */
 export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: number): WorkplaneShape {
   // A GT2 pulley (Discussion #1319) takes a size as teeth and belt width, the nearest it allows.
-  if (size === "height") return canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, { height: Math.max(MIN_SIZE, shape.height * factor) }) });
+  if (size === "height") return canonicalizeShape({ ...shape, ...withTaperAngles(shape, pulleySizedPatch(shape, { height: Math.max(MIN_SIZE, shape.height * factor) })) });
   // A round part scales both ways at once: one way only, a tapered cylinder came out round with an oval taper.
   const round = staysRoundWhenSized(shape);
   const flat = Math.min(shapeWidth(shape), shapeDepth(shape)) <= 1e-9;
   const diameter = round && !flat && isOvalFootprint(shape) && Math.abs(factor - 1) > 1e-9 ? (size === "width" ? shapeWidth(shape) : shapeDepth(shape)) * factor : null;
   const scaleX = diameter !== null ? diameter / shapeWidth(shape) : size === "width" || round ? factor : 1;
   const scaleZ = diameter !== null ? diameter / shapeDepth(shape) : size === "depth" || round ? factor : 1;
-  const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });
-  // Gridfinity, Skadis, building bricks, Braille, turning knobs and shelf connectors snap/clamp horizontal axes independently, so a snapped axis must not trigger a uniform fallback.
-  if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting") return sized;
+  const sized = canonicalizeShape({ ...shape, ...withTaperAngles(shape, pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ))) });
+  // Gridfinity, Skadis, building bricks, Braille, turning knobs, shelf connectors, pipe fittings, eggs, latches and hinges snap/clamp horizontal axes independently, so a snapped axis must not trigger a uniform fallback.
+  if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "egg" || shape.kind === "latch" || shape.kind === "hinge") return sized;
   const wanted = size === "width" ? shapeWidth(shape) * factor : shapeDepth(shape) * factor;
   const got = size === "width" ? shapeWidth(sized) : shapeDepth(sized);
   if (Math.abs(got - wanted) <= ALIGN_EPSILON) return sized;
-  return canonicalizeShape({ ...shape, ...scaledHorizontalShapePatch(shape, factor, factor) });
+  return canonicalizeShape({ ...shape, ...withTaperAngles(shape, scaledHorizontalShapePatch(shape, factor, factor)) });
 }
 
 /**
@@ -291,16 +292,27 @@ function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, targ
   for (const along of ALIGN_AXES) {
     const now = range(bounds, along);
     const before = range(start, along);
+    const direction = frame[along];
     // Keep the fixed anchor of the stretch when a part clamps or snaps to discrete sizes (pulley teeth, grid units, min bounds):
     // max fixes min, min fixes max, center fixes the middle. When unclamped all three give the same shift.
+    // On an orthogonal world-vertical axis, a body standing on the plate stays on it when its height follows the stretch;
+    // one that is not on the plate (or whose height did not follow) keeps its middle.
+    const verticalUp = Math.abs(direction.x) <= 1e-6 && Math.abs(direction.z) <= 1e-6 && direction.y >= ALONG;
+    const verticalDown = Math.abs(direction.x) <= 1e-6 && Math.abs(direction.z) <= 1e-6 && direction.y <= -ALONG;
+    const heightFollowed = Math.abs((now.max - now.min) - (before.max - before.min)) > ALIGN_EPSILON;
+    const keepsPlate = along !== axis && heightFollowed && (
+      (verticalUp && Math.abs(before.min) <= ALIGN_EPSILON)
+      || (verticalDown && Math.abs(before.max) <= ALIGN_EPSILON)
+    );
     const delta = along === axis
       ? target === "max"
         ? wanted.min - now.min
         : target === "min"
           ? wanted.max - now.max
           : (wanted.min + wanted.max) / 2 - (now.min + now.max) / 2
-      : (before.min + before.max) / 2 - (now.min + now.max) / 2;
-    const direction = frame[along];
+      : keepsPlate
+        ? (verticalUp ? before.min - now.min : before.max - now.max)
+        : (before.min + before.max) / 2 - (now.min + now.max) / 2;
     shift.x += direction.x * delta;
     shift.y += direction.y * delta;
     shift.z += direction.z * delta;

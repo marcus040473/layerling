@@ -4,6 +4,7 @@ import { gemstoneScaledPatch } from "@/lib/gemstone";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
+import { boxFrameEvenFootprintPatch } from "@/lib/boxFrame";
 import { eggScaledPatch, eggSize, isParametricEgg } from "@/lib/eggPlan";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { houseRoofScaledPatch } from "@/lib/houseRoof";
@@ -14,6 +15,7 @@ import { pipeFittingScaledPatch } from "@/lib/pipeFittingPlan";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { withTaperAngles } from "@/lib/taperAngle";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { normalizeSkadisPart, skadisDepthForHolder, skadisHolderDepth } from "@/lib/skadisGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
@@ -53,6 +55,8 @@ export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, sc
   if ((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame) {
     if (shape.boxFrameX) patch.boxFrameX = shape.boxFrameX * scaleX;
     if (shape.boxFrameY) patch.boxFrameY = shape.boxFrameY * scaleZ;
+    // A tube with an even wall keeps it even when only one side is pulled.
+    Object.assign(patch, boxFrameEvenFootprintPatch(shape, scaleX, scaleZ));
   }
   if (shape.extrudeTopOffsetX) patch.extrudeTopOffsetX = shape.extrudeTopOffsetX * scaleX;
   if (shape.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = shape.extrudeTopOffsetZ * scaleZ;
@@ -87,6 +91,7 @@ export function keptProportionsPatch(shape: WorkplaneShape, scaleX: number, scal
   const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
   return {
     ...(scaledSlopePatch(shape, { x: scaleX, z: scaleZ, height: scaleHeight }) ?? {}),
+    ...(plain && shape.kind === "cagedLadder" ? cagedLadderMeasuresPatch(shape, scaleHeight) : {}),
     ...(plain ? innerMeasuresScaledPatch(shape, scaleX, scaleZ, scaleHeight) : {}),
   };
 }
@@ -130,18 +135,24 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
  * across. Its box is the new settings' own, stretched as much as the old box stretched the old ladder.
  */
 export function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
-  const settings = cagedLadderSettings(shape);
-  const patch: Partial<WorkplaneShape> = {};
-  for (const key of CAGED_LADDER_KEYS) {
-    if (key === "ladderCage" || CAGED_LADDER_LIMITS[key].whole) continue;
-    patch[key] = settings[key] * factor;
-  }
+  const patch = cagedLadderMeasuresPatch(shape, factor);
   const before = cagedLadderNaturalSize(shape);
   const after = cagedLadderNaturalSize({ ...shape, ...patch });
   const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
   const width = after.width * ratio(shapeWidth(shape), before.width);
   const depth = after.depth * ratio(shapeDepth(shape), before.depth);
   return { ...patch, width, depth, size: resizedShapeSize(width, depth) };
+}
+
+/** Its measures alone: a drag sets the box itself, each side on the grid. */
+function cagedLadderMeasuresPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
+  const settings = cagedLadderSettings(shape);
+  const patch: Partial<WorkplaneShape> = {};
+  for (const key of CAGED_LADDER_KEYS) {
+    if (key === "ladderCage" || CAGED_LADDER_LIMITS[key].whole) continue;
+    patch[key] = settings[key] * factor;
+  }
+  return patch;
 }
 
 /** Whether every millimetre measure of a caged ladder scaled by `factor` without hitting its limits. */
@@ -311,7 +322,7 @@ export function scaleShapesByPercent(
           z: cleanNearZero(next.z, 0.0005),
           elevation: cleanNearZero(next.y - (eggScaled.height ?? height) / 2, 0.0005),
         }
-      : pulleySizedPatch(shape, {
+      : withTaperAngles(shape, pulleySizedPatch(shape, {
           ...scaledHorizontalShapePatch(shape, factor, depthFactor),
           ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
           ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
@@ -320,10 +331,10 @@ export function scaleShapesByPercent(
           x: cleanNearZero(next.x, 0.0005),
           z: cleanNearZero(next.z, 0.0005),
           elevation: cleanNearZero(next.y - height / 2, 0.0005),
-        });
+        }));
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
-        : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
+        : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread" || shape.kind === "lithophane" || shape.kind === "lithophaneStand") ? canonicalScaledPatch(shape, patch)
           : null;
     if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch" || ((shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape))))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the

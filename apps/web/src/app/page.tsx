@@ -63,7 +63,7 @@ import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppT
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
-import { detectLanguage, getRequestedLanguage, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
+import { detectLanguage, getRequestedLanguage, loadAllSentences, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { recoveredLylProjectNotice, shouldProbeLylRecovery } from "@/lib/lylRecoveryNotice";
 import { localizedError, localizedThrownError } from "@/lib/userErrors";
@@ -124,7 +124,7 @@ import {
   placementWorkplaneFingerprint,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplaneFrame";
-import { loadRepairing } from "@/lib/programFileRepair";
+import { loadRepairing, reportIfProgramLoadError } from "@/lib/programFileRepair";
 import { ensureVasePatternMaps, historyNeedsVasePatternMaps, shapesNeedVasePatternMaps, vasePatternMapsReady as areVasePatternMapsReady } from "@/lib/vasePatternMaps";
 import { dedupeProjectAssets, dedupeProjectAssetsKeepingBytes } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
@@ -472,6 +472,8 @@ function loadEditorModule() {
   // Fonts of one's own kept in this browser come along; without them the built-in ones still work.
   editorModulePromise ??= Promise.all([
     import("@/components/LayerlingEditor"),
+    // The start page has only its own sentences.
+    loadAllSentences(),
     // The editor reports its designs to the start page, which stores them by the history's rules.
     loadEditorHistory(),
     // The typefaces' loaders come with the editor too: the start page draws no text of its own.
@@ -3944,6 +3946,7 @@ export default function Home() {
         releaseIdleProjectShapesRef.current();
         forgetIdlePackingCaches();
       });
+    return revision;
   }, [clearUnsavedProject, diagnoseSaveFailure, forgetIdlePackingCaches]);
 
   const updateProjectShapesRef = useRef(updateProjectShapes);
@@ -5898,6 +5901,7 @@ export default function Home() {
       // The ZIP code may fail to load (offline, a newer release on the server): the backup is then not read either.
       backupZip = await loadBackupZip();
     } catch (error) {
+      reportIfProgramLoadError(error);
       setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
@@ -6503,6 +6507,7 @@ export default function Home() {
         } catch (error) {
           // The ZIP code did not load (offline, a newer release on the server), or a file could not be read (taken
           // away meanwhile): a ZIP cannot be told from a backup now.
+          reportIfProgramLoadError(error);
           setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.backupNotReadable", { name: zips[0].name }));
           return;
         }
@@ -6530,6 +6535,7 @@ export default function Home() {
         modelImport = await loadRepairing(() => import("@/lib/modelImport"));
       } catch (error) {
         // The import code did not load (offline, a newer release on the server): a word instead of nothing at all.
+        reportIfProgramLoadError(error);
         setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.importProjectFailed"));
         return;
       }
@@ -6581,6 +6587,7 @@ export default function Home() {
         setProjects((current) => [placed, ...current]);
         openEditor(project.id, { allowMissingFromStorage: true });
       } catch (error) {
+        reportIfProgramLoadError(error);
         setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.importProjectFailed"));
       }
     },

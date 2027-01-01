@@ -5,10 +5,10 @@ import {
   estimatePanelScaleLabelBox,
   panelScaleLayout,
   type PanelScaleFields,
-  type PanelScaleLabel,
   type PanelScaleLayout,
 } from "@/lib/panelScale";
 import { fontChangeCount, textFont, textFontsLoaded } from "@/lib/textFonts";
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 import { straightTextShapes } from "@/lib/textGeometry";
 
 /**
@@ -36,6 +36,12 @@ type MeasuredGlyphs = {
 let cacheRevision = -1;
 const measuredCache = new Map<string, MeasuredGlyphs>();
 let cachedCapital = 0;
+
+registerSessionCacheCleanup(() => {
+  measuredCache.clear();
+  cachedCapital = 0;
+  cacheRevision = -1;
+});
 
 function ensureCacheFresh() {
   const rev = fontChangeCount();
@@ -99,10 +105,11 @@ function measuredText(text: string): MeasuredGlyphs {
 export function measurePanelScaleLabel(text: string, textSize: number): { width: number; height: number } {
   if (!textFontsLoaded() || !text) return estimatePanelScaleLabelBox(text, textSize);
   const m = measuredText(text);
+  if (m.shapes.length === 0) return { width: 0, height: 0 };
   const scale = textSize / m.capital;
   const width = (m.maxX - m.minX) * scale;
   const height = (m.maxY - m.minY) * scale;
-  if (!(width > 0 && height > 0)) return estimatePanelScaleLabelBox(text, textSize);
+  if (!(width > 0 && height > 0)) return { width: 0, height: 0 };
   return { width, height };
 }
 
@@ -209,8 +216,4 @@ export function panelScaleGlyphLoops(layout: PanelScaleLayout): CadModifierProfi
     if (ok) result.push([outer, ...holes]);
   }
   return result;
-}
-
-export function panelScaleLabelCount(labels: readonly PanelScaleLabel[]): number {
-  return labels.length;
 }
