@@ -410,7 +410,7 @@ Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](cha
 
 ### Porque é que o meu furo roscado mede menos do que o tamanho que escrevi?
 
-A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga.
+A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga. A linha por baixo de {{ui:prop.diameter}} mostra as duas larguras, e {{ui:thread.counterpart}} adiciona uma peça que serve, com a folga incluída.
 
 Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +512,14 @@ Na janela {{ui:editor.tool.hollow}}, ativa {{ui:shell.floorOwn}} e define {{ui:s
 
 Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Como faço um organizador com compartimentos para uma gaveta?
+
+Adiciona uma caixa um pouco menor do que o interior da gaveta, clica em {{ui:editor.tool.hollow}} e deixa aberta apenas a face {{ui:shell.side.top}}. Abre {{ui:shell.extras}} e ativa {{ui:shell.dividers}}: com {{ui:shell.dividersGrid}} defines quantas ficam na largura e no comprimento; com {{ui:shell.dividersManual}} colocas cada parede, pelo que os compartimentos podem ter tamanhos diferentes. Depois clica em {{ui:shell.apply}}. Para mudar as divisórias mais tarde, abre {{ui:editor.tool.hollow}} nessa caixa outra vez.
+
+Se começares pela caixa exterior, marca {{ui:shell.insert}}: as divisórias passam a ser um tabuleiro separado que cabe dentro. Uma gaveta com um lado aberto só aceita um tabuleiro solto sem divisórias; para uma gaveta dividida, imprime o encaixe como peça própria e coloca-o dentro.
+
+Mais informações: [Esvaziar corpos](chapter:edges-and-hollowing#esvaziar-corpos)
+
 ### Porque ficam as cópias de um padrão circular tão afastadas?
 
 Um padrão circular roda as cópias em torno de um centro, e a distância da peça a esse centro é o raio. Se não definires um ponto de rotação, o centro é o meio da base. Uma peça afastada do meio fica por isso com um círculo grande. Para um anel justo, põe {{ui:array.centerX}} e {{ui:array.centerY}} do padrão num ponto ao lado da peça, a uma distância dela igual ao raio que o anel deve ter, ou clica numa face perto desse ponto com {{ui:editor.tool.rotationPivot}} antes de abrires o padrão.
@@ -531,6 +539,8 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 {{ui:split.title}} só corta o que está selecionado, e o plano atravessa-o sempre por completo. Se o telhado for um objeto à parte, seleciona só as paredes e divide-as; o telhado fica inteiro. Se ambos estiverem num grupo, clica primeiro em {{ui:editor.tool.ungroup}}.
 
 Se a casa for um único corpo, separa primeiro o telhado: define {{ui:split.orientation}} como **Z**, move o plano para logo abaixo do telhado e divide. Depois seleciona só a parte de baixo e divide-a onde quiseres. Para um segundo corte que cruze o primeiro, seleciona as duas metades.
+
+Para cortar num só sítio, por exemplo um dedo de uma figura, usa a forma {{ui:shape.box}} como ferramenta de corte. Adiciona-a, define-a como {{ui:inspector.hole}} e posiciona-a e roda-a de modo a cobrir tudo para além do corte e nada mais: a sua face é o plano de corte. Seleciona o modelo e a forma {{ui:shape.box}} e clica em {{ui:editor.tool.group}}. Para manter o pedaço cortado como uma peça própria, deixa a forma {{ui:shape.box}} como {{ui:inspector.solid}}, seleciona ambos, clica em {{ui:editor.tool.cutOut}} com o modelo como {{ui:cutOut.host}}, ativa {{ui:cutOut.keepBoth}} e define {{ui:cutOut.clearance}} como 0.
 
 Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 

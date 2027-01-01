@@ -519,6 +519,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 除了 {{ui:surfaceTexture.grooves}}、{{ui:surfaceTexture.knurl}}、{{ui:surfaceTexture.honeycomb}} 和 {{ui:surfaceTexture.bumps}}，還有更多圖案。{{ui:surfaceTexture.cells}} 是像鋪路石或乾裂泥土那樣的不規則單元；接縫像蜂巢一樣切得乾淨，換一個 {{ui:inspector.surfaceSeed}} 就重新排布。{{ui:surfaceTexture.hammered}} 是相互重疊的圓形凹坑，像手工鎚打銅杯上的鎚痕，每個大小和深淺略有不同；換一個 {{ui:inspector.surfaceSeed}} 也會重新排布。{{ui:surfaceTexture.topographic}} 在起伏的地形上畫出地圖的等高線，線條凸起，地勢越陡越密；在 {{ui:inspector.surfaceCrackStyle}} 中選擇 {{ui:surfaceTexture.topoStyleTerraces}}，則把地形本身做成一級級台階，換一個 {{ui:inspector.surfaceSeed}} 會得到另一片地形。{{ui:surfaceTexture.knit}}、{{ui:surfaceTexture.rope}} 和 {{ui:surfaceTexture.weave}} 模仿針織線圈、纏繞的繩子以及由立條和編條編成的籃子；它們預設凸起、圓潤，大小與原物相當。{{ui:surfaceTexture.grain}} 讓表面變得細微粗糙，像噴砂過一樣；顆粒分布在空間中，沒有接縫，也不會拉伸。{{ui:surfaceTexture.wrinkle}} 模仿皺紋漆在氣門室蓋或老式儀器上留下的細密蜿蜒的紋脊；它像顆粒一樣位於空間中，{{ui:inspector.surfaceCoverageWrinkle}} 決定紋脊的飽滿程度，換一個 {{ui:inspector.surfaceSeed}} 會重新起皺。{{ui:surfaceTexture.image}} 把一張灰階圖當作高度圖：可用現成的木紋、地形或磨石子，也可用 {{ui:inspector.surfaceImageLoad}} 載入自己的圖。其中四張是圓形的：{{ui:surfaceTexture.imageSpiral}}、{{ui:surfaceTexture.imageDartboard}} 和 {{ui:surfaceTexture.imageCircles}}（互相疊放的抽象圓形）；螺旋和飛鏢靶填滿圖塊中間的圓盤，所以選 {{ui:surfaceTexture.tilingOnce}} 時，它們只圍繞你放置的位置出現一次。{{ui:surfaceTexture.imageTreeRings}} 是鋸開的樹幹斷面：年輪圍繞髓心，帶幾道乾裂，外圈是樹皮；它也位於圖塊中間。亮處成為完整深度；{{ui:inspector.surfaceSpacingImage}} 設定一塊拼貼的寬度，在 {{ui:inspector.surfaceImageTiling}} 下，拼貼可以重複、鏡像或錯位。選擇 {{ui:surfaceTexture.tilingKaleidoscope}} 時，拼貼除了鏡像，還會沿對角線對折：圖片的一小塊就變成沒有接縫的紋飾，像萬花筒裡看到的那樣。透明背景上的深色圖畫（例如 SVG 裡的黑色線條）按其線條計算：線條變成最大深度。選擇 {{ui:surfaceTexture.tilingOnce}} 時，圖片像標籤一樣只壓印一次：{{ui:inspector.surfaceTextAround}} 和 {{ui:inspector.surfaceTextHeight}} 像文字一樣決定它的中心，{{ui:inspector.surfaceImageWidth}} 設定它的寬度，旁邊的表面保持平滑。選了面時，它總是落在這些面上，即使 {{ui:inspector.surfaceTextAround}} 和 {{ui:inspector.surfaceTextHeight}} 指向別處。 雙色的圖案（SVG、PNG 或 JPEG）在一次性壓上時，會像文字一樣沿著輪廓切出，因此斜線和曲線乾淨俐落，不會出現階梯。
 
+{{ui:surfaceTexture.tufted}}讓物體像帶鈕扣的沙發、絎縫包或羽絨外套那樣鼓起軟墊。{{ui:inspector.surfaceTuftStyle}}決定軟墊如何排列，{{ui:inspector.surfaceTuftSeam}}決定如何縫製，{{ui:inspector.surfaceTuftButton}}決定縫線交會處放哪種鈕扣，或不放。軟墊和鈕扣可各有自己的表面，例如皮革或亞麻；在{{ui:inspector.surfaceTuftButtonSurface}}中甚至可以在每個鈕扣上放一張圖像。完整的軟墊繞圓形物體一圈，沒有接縫；在盒子上，每個面都有自己的區域，並沿邊緣留出光滑的邊框。使用{{ui:inspector.surfacePatternPart}}和{{ui:inspector.surfaceTuftButtonPart}}時，只有鈕扣成為用於第二種顏色的獨立零件。在直立的牆面上，{{ui:inspector.surfaceDepth}}不超過{{ui:inspector.surfaceSpacingTufted}}約四分之一時不需支撐即可列印。在球體、蛋形或穹頂上，{{ui:surfaceTexture.even}}會讓軟墊直到頂部都保持大致相同的大小。
+
 {{ui:surfaceTexture.carbon}} 在實體上鋪斜紋編織的碳纖維：直向帶和橫向帶互相上下穿插，每條帶錯開一條帶的位置，於是出現熟悉的斜紋。{{ui:inspector.surfaceCarbonWeave}} 可選 {{ui:surfaceTexture.carbonTwill22}}（大多數碳纖維件的均勻編織），或 {{ui:surfaceTexture.carbonTwill21}} 和 {{ui:surfaceTexture.carbonTwill31}}，後兩者直向帶顯得長、橫向帶顯得短。{{ui:inspector.surfaceSpacingCarbon}} 設定直向帶的寬度；{{ui:inspector.surfaceCarbonCross}} 讓橫向帶更寬或更窄，得到不均勻的編織（0：一樣寬）。繞實體一圈時，帶寬會略作取整，使編織無接縫地閉合。單根纖維對列印來說太細了：看得見的是帶和它們的交叉。
 
 {{ui:surfaceTexture.bricks}} 在實體上鋪一面磚牆，接縫像砂漿一樣凹下。{{ui:inspector.surfaceBrickBond}} 選擇磚的砌法：大多數牆用的 {{ui:surfaceTexture.bondRunning}}、{{ui:surfaceTexture.bondStack}}，或在長磚之間夾短磚（{{ui:surfaceTexture.bondEnglish}}、{{ui:surfaceTexture.bondEnglishCross}}、{{ui:surfaceTexture.bondFlemish}}）。{{ui:inspector.surfaceSpacingBricks}} 和 {{ui:inspector.surfaceBrickHeight}} 從接縫量到接縫，並略作取整，使整塊磚正好排下：繞杯子一圈、盒子側面從稜到稜、從底到頂；{{ui:inspector.surfaceBrickJoint}} 設定接縫寬度。在 {{ui:inspector.more}} 下，{{ui:inspector.surfaceBrickVary}} 讓每塊磚凹得深淺略有不同，像舊牆一樣。
@@ -560,10 +562,10 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ![{{ui:paint.title}}](shot:tool-paint)
 
-- {{ui:paint.mode.fill}}：點擊一下，把面一直填色到它的銳利邊緣，就像繪圖軟體裡的油漆桶：長方體的頂面、圓柱的側壁、凹槽的底面或孔的內壁，各點一下即可。{{ui:paint.angle}} 決定邊緣要多銳利才會讓填色停下；設為 90° 時會越過長方體的稜邊。點擊之前，會填色的區域會在指標下亮起；按住 [[Ctrl]] 滾動滑鼠滾輪，可以邊看邊調大或調小角度。
+- {{ui:paint.mode.fill}}：點擊一下，把面一直填色到它的銳利邊緣，就像繪圖軟體裡的油漆桶：長方體的頂面、圓柱的側壁、凹槽的底面或孔的內壁，各點一下即可。{{ui:paint.angle}} 決定邊緣要多銳利才會讓填色停下；設為 90° 時會越過長方體的稜邊。點擊之前，會填色的區域會在指標下亮起；按住 [[Ctrl]] 滾動滑鼠滾輪，可以邊看邊調大或調小角度。按住按鍵拖曳，會填色經過的每一個區域，也可以從一個選取的實體拖到另一個：先設好角度，再劃過一整排面。放開之前這些區域一直亮著；它們合起來只算一步復原，放開前按 [[Esc]] 則什麼也不畫。
 - {{ui:paint.mode.circle}}：點擊一下，在表面上放一個設定 {{ui:paint.diameter}} 的圓斑，圓心就在點擊處，曲面上也可以。它會在實體的銳利邊緣停下，也不會透到壁的背面。
 - {{ui:paint.mode.brush}}：在實體上按住滑鼠鍵或筆，畫出一條寬 {{ui:paint.diameter}} 的線。線條沿表面越過曲面和邊緣，絕不會透到牆的背面。使用筆或繪圖板時，{{ui:paint.pressure}} 讓輕觸畫得更細，最細為直徑的五分之一：適合畫眼睛、牙齒和細線。按住 [[Ctrl]] 滾動滑鼠滾輪，或按 [ 與 ] 鍵，可放大或縮小筆刷與圓圈；實體上的半透明球體會顯示塗抹範圍。開啟 {{ui:paint.ball}} 後，圓形和筆刷會像切片軟體的球體一樣，塗滿球內的一切，也包括邊緣周圍和凹處。
-- {{ui:paint.mode.height}}：點擊即在該高度繞整個實體畫一條高 {{ui:paint.band}} 的水平帶，像頭帶一樣；半透明的環顯示它經過的位置。
+- {{ui:paint.mode.height}}：點擊即在該高度繞整個實體畫一條高 {{ui:paint.band}} 的水平帶，像頭帶一樣；半透明的環顯示它經過的位置。指標旁的數字顯示它從哪裡到哪裡，從實體最低點算起。要精確定位，請在{{ui:paint.bandFrom}}中輸入其下邊緣的高度，然後點擊{{ui:paint.bandPaint}}。
 - {{ui:paint.mode.lasso}}：按住滑鼠鍵圈出一塊區域。區域內看得見的部分會被上色，實體後面的背面不會。
 - {{ui:paint.mode.magnet}}：大致沿邊緣點擊，線會自動找到邊緣：表面轉折處、實體相對背後的輪廓，或已有顏色的邊界。點擊第一個點、雙擊或按 [[Enter]] 封閉；[[Backspace]] 撤回最後一個點，[[Esc]] 放棄這條線。內部可見的部分會被上色，與套索相同：要填滿用筆刷勾過邊的眼睛，沿它的邊緣點一圈即可。它也能感知雕刻表面的柔和起伏，例如眼窩的邊緣。{{ui:paint.smooth}} 會在套用前把線條抹平，套索也一樣；角保持不變。
 
@@ -597,7 +599,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 新花瓶是光滑的。{{ui:inspector.vasePattern}}卡片把每種圖案顯示為帶圖片的圖塊，圖片按花瓶實際得到的樣子計算。除了凹槽、條紋、Voronoi 縫和刻面，還有凸起的浮雕，例如{{ui:vase.effectPetals}}、{{ui:vase.effectTulipLeaves}}、{{ui:vase.effectScales}}或{{ui:vase.effectHexagons}}，由公式計算的圖案，例如{{ui:vase.effectBricks}}、{{ui:vase.effectKnit}}或{{ui:vase.effectHammered}}，以及帶有一排專屬葉形的{{ui:vase.effectLeaves}}；選擇{{ui:vase.leafOwn}}可以自己畫半片葉子。{{ui:vase.effectPicture}}把你自己的圖片或輸入的{{ui:prop.vasePatternText}}作為浮雕放到花瓶上：亮處凸起，暗處更深，可以鋪滿、繞瓶一圈成帶，或只放一次。浮雕貼合花瓶本身的造型，其間的底面下沉{{ui:prop.vaseReliefDepth}}，因此沒有任何部分超出輪廓；{{ui:prop.vasePatternCount}}表示圖案繞瓶幾次，{{ui:prop.vaseZoneFrom}}和{{ui:prop.vaseZoneTo}}表示從哪裡開始、到哪裡結束。花瓶變窄的地方，圖案隨之變小；{{ui:prop.vaseLeafFixed}}讓它保持同樣大小，改為在瓶頸處少排幾個。{{ui:inspector.more}}下有更細的設定和{{ui:prop.vasePrintFriendly}}，它一開始就是開啟的：浮雕的每條下邊緣最多以 45° 上升，花瓶無需支撐即可列印。如果圖案伸到放蓋子的瓶頸裡，卡片會提議讓瓶頸保持光滑。拖動滑桿時，視圖先粗略顯示花瓶，放開後再完整產生。
 
-花瓶設定上方的 {{ui:inspector.vaseDraw}} 會在工作區上方開啟一個獨立的大視窗：在裡面以真實公釐親手繪製花瓶。拖曳標題列可移動視窗，拖曳角落可放大；檢視中的花瓶會跟隨每一次更改。{{ui:vaseDraw.tabProfile}} 從側面顯示花瓶：拖曳各點，最上面的點決定高度，最寬的點決定直徑；{{ui:vaseDraw.handle}} 給點一個角度，{{ui:vaseDraw.corner}} 讓它成為折角。{{ui:vaseDraw.tabSection}} 從上方顯示截面，{{ui:prop.vaseDrawSymmetry}} 會鏡像或重複你畫的內容。{{ui:vaseDraw.tabTwist}} 把旋轉畫成一條沿高度的曲線。繪圖軟體的 SVG 檔案可以成為截面或瓶身形狀，樣品花瓶的網格（STL、3MF、OBJ）可以成為瓶身形狀。可以把花瓶照片放在繪圖後面描繪，或用 {{ui:vaseDraw.takeOutline}} 擷取它的輪廓。{{ui:vaseDraw.trace}} 用設定做同樣的事：{{ui:vaseDraw.traceThreshold}} 決定實體要多明顯地與背景區分，{{ui:vaseDraw.tracePoints}}（3 到 40）和 {{ui:vaseDraw.traceCorners}}；新的瓶身形狀先以紅色顯示在照片上，按 {{ui:vaseDraw.traceApply}} 後成為花瓶的形狀。花瓶放在雜亂背景前（書架、房間）時，搜尋找不到它；這時用 **{{ui:vaseDraw.traceLasso}}** 抓住它：圍繞花瓶大致點擊，兩次點擊之間線條會自動沿邊緣走，點擊第一個點、按兩下或按 [[Enter]] 閉合。瓶身形狀隨後來自套索；{{ui:vaseDraw.traceLassoOff}} 讓搜尋重新尋找。滑鼠拖曳一次就是一步復原；拖曳時，檢視會粗略顯示花瓶。瓶身形狀畫在軸線左側，與要旋轉的草圖一樣；右側是它的鏡像。畫完後，按底部的**{{ui:inspector.vaseDrawDone}}**關閉視窗：畫的內容已經在花瓶上了。
+花瓶設定上方的 {{ui:inspector.vaseDraw}} 會在工作區上方開啟一個獨立的大視窗：在裡面以真實公釐親手繪製花瓶。拖曳標題列可移動視窗，拖曳角落可放大；檢視中的花瓶會跟隨每一次更改。{{ui:vaseDraw.tabProfile}} 從側面顯示花瓶：拖曳各點，最上面的點決定高度，最寬的點決定直徑；{{ui:vaseDraw.handle}} 給點一個角度，{{ui:vaseDraw.corner}} 讓它成為折角。{{ui:vaseDraw.tabSection}} 從上方顯示截面，{{ui:prop.vaseDrawSymmetry}} 會鏡像或重複你畫的內容。設定中的圓形或多邊形在這裡直接帶有可拖曳的點，繪圖旁邊的 {{ui:vaseDraw.groupShapes}} 提供星形、齒輪、心形等作為起點，它們的點同樣可以拖曳。{{ui:vaseDraw.tabTwist}} 把旋轉畫成一條沿高度的曲線。繪圖軟體的 SVG 檔案可以成為截面或瓶身形狀，樣品花瓶的網格（STL、3MF、OBJ）可以成為瓶身形狀。可以把花瓶照片放在繪圖後面描繪，或用 {{ui:vaseDraw.takeOutline}} 擷取它的輪廓。{{ui:vaseDraw.trace}} 用設定做同樣的事：{{ui:vaseDraw.traceThreshold}} 決定實體要多明顯地與背景區分，{{ui:vaseDraw.tracePoints}}（3 到 40）和 {{ui:vaseDraw.traceCorners}}；新的瓶身形狀先以紅色顯示在照片上，按 {{ui:vaseDraw.traceApply}} 後成為花瓶的形狀。花瓶放在雜亂背景前（書架、房間）時，搜尋找不到它；這時用 **{{ui:vaseDraw.traceLasso}}** 抓住它：圍繞花瓶大致點擊，兩次點擊之間線條會自動沿邊緣走，點擊第一個點、按兩下或按 [[Enter]] 閉合。瓶身形狀隨後來自套索；{{ui:vaseDraw.traceLassoOff}} 讓搜尋重新尋找。滑鼠拖曳一次就是一步復原；拖曳時，檢視會粗略顯示花瓶。瓶身形狀畫在軸線左側，與要旋轉的草圖一樣；右側是它的鏡像。畫完後，按底部的**{{ui:inspector.vaseDrawDone}}**關閉視窗：畫的內容已經在花瓶上了。
 
 ![繪製花瓶的視窗：毫米方格上帶有點的輪廓，旁邊是所選點的輸入欄位。](shot:vase-drawing)
 
@@ -606,6 +608,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 {{ui:inspector.vaseForm}}卡片頂部的{{ui:vase.purpose}}說明這個形體的用途：{{ui:shape.vase}}或{{ui:vase.purposePot}}（形狀庫裡也有花盆自己的圖塊）。花盆有自己的造型（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、真正的盆壁、排水孔和托盤，還有一張{{ui:vase.purposePot}}卡片，放著與它相關的一切。用{{ui:prop.vaseDrainHoles}}可以開啟或關閉這些孔；它下面的各列設定孔的數量和寬度。{{ui:prop.vaseDrainCenter}}在中間開一個單獨設定大小的孔；{{ui:prop.vaseDrainAround}}排在可調的{{ui:prop.vaseDrainRing}}上（為 0 時依底部大小選擇），從{{ui:prop.vaseDrainStartAngle}}開始。放不下的孔會被省去，檢查會說明原因。原因也會直接顯示在孔的設定項下方。{{ui:prop.vaseSaucer}}提供花盆所站的托盤，可選{{ui:vase.saucerFormPlate}}或{{ui:vase.saucerFormHug}}，水平的，或帶{{ui:prop.vaseSaucerRise}}，環抱半個花盆；{{ui:vase.saucerDocked}}是齊平裝在花盆下方、向下延續其輪廓的碗，用銷釘或磁鐵固定。{{ui:prop.vaseInnerPot}}加入一個底部有孔、澆水時可取出的內盆；即使花盆有鰭片或拱形，它也與內壁保持距離。{{ui:prop.vaseWallMount}}給花盆一個帶導軌的平背，並產生一個鎖在牆上的支架；花盆從上方插入，擋住螺絲。{{ui:vase.partsAssemble}}把托盤、內盆、蓋子或支架組裝在花盆周圍，查看是否合適，並互相檢查：卡片會列出每一對相互穿插的零件，或顯示{{ui:vase.assemblyFits}}{{ui:inspector.vasePartsMake}}會把它們重新擺開以便列印。
 
 {{ui:vase.purpose}}下的第三個選項是{{ui:prop.vaseLamp}}（形狀庫裡也有它自己的圖塊）。它有無需支撐即可列印的燈罩造型（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、薄壁和燈座支架：設定{{ui:prop.vaseLampSpokes}}後，燈座周圍的板變成由輻條撐起的圓環，讓光線和熱空氣通過。{{ui:vase.lampOnBase}}把無底的燈罩放在一個單獨的底座上，底座裡裝 LED 圓片或螺口燈座（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）；電線從底腳後面引出。{{ui:vase.lampWall}}做成壁燈：燈罩的前半部分帶平背，另有一塊帶螺絲孔的背板作為單獨零件。{{ui:prop.vaseLampBulb}}把常見燈泡（或你自己的尺寸）放進燈罩比對：列印檢查會說明它能否放下以及離罩壁有多近。在切片軟體的花瓶模式下，燈罩立在底座上或 LED 燈餅上方，列印時不帶底層。
+
+{{ui:vase.profileShadeEnds}}讓燈罩中間保持筆直，只收窄兩端。{{ui:prop.vaseEndTop}}和{{ui:prop.vaseEndBottom}}設定離各端多遠開始收窄，{{ui:prop.vaseEndTopWidth}}和{{ui:prop.vaseEndBottomWidth}}設定端部有多窄，{{ui:prop.vaseEndForm}}決定壁是向內彎曲還是傾斜。頂部和底部以燈罩在檢視中的擺放為準。端部在很短的高度內收得越多，懸垂就越大；列印檢查會提示何時需要支撐。
 
 {{ui:shade.card}} 卡片把照片做進燈罩的壁裡：壁隨照片變薄變厚，開燈後照片就會浮現。圓錐、鐘形、穹頂和鼓形的燈罩都可以，有稜角的燈罩也可以。只需點擊 {{ui:shade.start}}。{{ui:shade.addPhoto}} 最多可放入八張不同的照片；{{ui:shade.count}} 多於照片時，照片會輪流出現。選擇 {{ui:shade.layout.frames}} 時，圖片大小相同，四周是平整的壁面，{{ui:shade.fit}} 會把圖片放大到燈罩允許的最大尺寸。選擇 {{ui:shade.layout.around}} 時，照片共同占滿整個燈罩，彼此之間隔著平整的條帶。圖片沿壁面量測，所以無論燈罩多麼傾斜，人臉都不會被壓扁。浮雕在內側，因此燈罩在開燈之前看起來是光滑的；在 {{ui:lithophane.relief}} 中可以把它改到外側。燈罩的圖樣到照片處為止。懸掛式燈罩是倒過來列印的，所以照片在檢視中是倒著的。帶照片的燈罩不要用花瓶模式列印，因為它的壁並非處處一樣厚。
 
@@ -784,6 +788,10 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 要在設計中把部件組合起來，請按中心對齊，再把每個部件抬高，直到它的底部立在下面塔腿的頂端。這時插銷正好在孔裡。
 
+要讓塔架向上逐漸變窄，請在標準節或頂節中把 {{ui:latticeTower.faceTop}} 設得比 {{ui:latticeTower.face}} 小。上面的下一個部件再把這個值用作 {{ui:latticeTower.face}}。三條腿時，這些部件的中心並不上下對齊，所以請用 {{ui:mate.mode.point}} 把它們組合起來。
+
+{{ui:latticeTower.part}} 中的 {{ui:latticeTower.wallBracket}} 把塔架固定在牆上。兩個圓環套住兩條塔腿，兩顆螺絲把板條固定在牆上。{{ui:latticeTower.reach}} 量到塔腿的中心。它平放列印。它裝在兩節標準節相接的地方：先從上方把圓環套到塔腿上，再裝上下一節。兩節的 {{ui:latticeTower.end}} 加起來必須大於 {{ui:latticeTower.bracketHeight}}。如果塔架向上變窄，請把支架的 {{ui:latticeTower.face}} 設為塔架在該連接處的值；如果圓環太緊，請增大 {{ui:latticeTower.play}}。
+
 ## 管夾
 
 {{ui:shape.pipeClamp}}包住管子或圓桿，用螺絲與螺帽鎖緊，位於{{ui:library.section.connections}}中。它依列印方向平放，管軸垂直，螺絲水平。
@@ -831,6 +839,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 縮小一半。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}數值在 {{ui:brick.playTubes}} / {{ui:brick.playPins}} 中設定。
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 數值為 0 時，標準尺寸下孔寬 4.8 mm；它不隨 {{ui:brick.play}} 變化。開啟 {{ui:brick.playUnderOwn}} 即可看到此項。
 - {{ui:brick.wall}}：{{ui:brick.wallHint}}標準尺寸下通常為 1.2 mm，從 1.5 mm 起壁面會接觸到下方的凸點。先拿一塊積木試試：壁越厚，積木越難拔開。{{ui:brick.playForAll}} 也會一併傳遞壁厚。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
@@ -940,6 +949,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ## 輪胎與輪圈
 
 {{ui:library.section.mechanics}} 中的 {{ui:shape.tyre}} 和 {{ui:shape.rim}} 是彼此相配的兩個形狀，用於模型汽車、卡車和曳引機，也可以用來做你自己的小輪子。兩者都平放，車軸朝上，車輪的外側在上面。
+
+![裝入輪圈的輪胎，旁邊是輪胎的設定。](shot:tyre-rim)
 
 - **從範本開始：** {{ui:wheel.preset}} 提供七種現成的車輪：{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}} 和 {{ui:wheel.preset.slick}}。範本會填好所有設定，同一個範本的輪胎和輪圈彼此相配。
 - **依真實輪胎決定尺寸：** 把真實輪胎上標示的規格輸入 {{ui:wheel.designation}}，例如 205/55 R16、31x10.5 R15、335/80 R20、7.50-16 或 1300x530-533，再選擇模型的 {{ui:wheel.scale}}，從 1:5 到 1:160，也可以用自己的比例。公釐尺寸由這兩項算出。你也可以把這一欄留空，自己輸入 {{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}} 和 {{ui:wheel.flange}}。胎紋、輪轂和其他細節也會隨尺寸放大或縮小。

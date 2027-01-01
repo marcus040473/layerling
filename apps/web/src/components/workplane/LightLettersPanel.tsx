@@ -6,7 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { FontPicker } from "@/components/workplane/FontPicker";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { callOffGeometryTask, lightLettersPlanOffThread } from "@/lib/geometryWorker";
 import { lightLetterPoses, lightLettersProblemText, lightOutlineFromSvg, loadLightLetterFonts } from "@/lib/editorLightLetters";
 import { FONT_MANAGER_OPTION, requestFontManager } from "@/lib/fontManagerEvents";
 import { numberLocale, t } from "@/lib/i18n";
@@ -36,7 +36,7 @@ import {
   type LightOutline,
   type LightRing,
 } from "@/lib/lightLetters";
-import { lightLettersPlan, type LightLettersPlan } from "@/lib/lightLettersPlan";
+import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { formatLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
 import { fromPrinterPlay, getPrinterPlay, printerPlayStart } from "@/lib/printerPlay";
 import { settingHintProps } from "@/lib/settingHelpCard";
@@ -64,6 +64,15 @@ type Handle = { kind: LightLetterSpot["kind"]; letter: number; x: number; z: num
 
 /** What the handles do: put to another place, or taken away. */
 type Handling = { onMove?: (index: number, x: number, z: number) => void; onRemove?: (index: number) => void };
+
+/** Keys handled by the preview's draggable dots: kept from the 3D editor behind the panel (ShellWallsPlan.tsx). */
+const HANDLE_KEYS = new Set(["Delete", "Backspace", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+const keepHandleKeys = (event: React.KeyboardEvent<SVGSVGElement>) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || !HANDLE_KEYS.has(event.key)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.nativeEvent.stopPropagation();
+};
 
 /** Dots on a picture that are taken with the mouse, a finger or the arrow keys and put elsewhere. */
 function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readonly Handle[]; radius: number } & Handling) {
@@ -105,12 +114,18 @@ function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readon
         onPointerCancel={() => setHeld(null)}
         onDoubleClick={() => onRemove?.(index)}
         onKeyDown={(event) => {
+          if (event.ctrlKey || event.metaKey || event.altKey) return;
           const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
           if (!way && event.key !== "Delete" && event.key !== "Backspace") return;
           event.preventDefault();
           event.stopPropagation();
+          event.nativeEvent.stopPropagation();
           if (way) onMove?.(index, handle.x + way[0] * (event.shiftKey ? 5 : 1), handle.z + way[1] * (event.shiftKey ? 5 : 1));
-          else onRemove?.(index);
+          else {
+            // Keep focus on the preview SVG so a second Delete does not fall through to the 3D scene.
+            event.currentTarget.ownerSVGElement?.focus({ preventScroll: true });
+            onRemove?.(index);
+          }
         }}
       >
         <title>{t(`lightLetters.place.${handle.kind}`)}</title>
@@ -141,7 +156,7 @@ function LightLettersPicture({ plan, ...handling }: { plan: LightLettersPlan } &
   // The dots stand for the LEDs of a usual strip, 60 to the metre, but never so many that they run into one another.
   const dot = Math.max(frame.width / 170, 1.2);
   return (
-    <svg viewBox={`${frame.x} ${frame.z} ${frame.width} ${frame.height}`} role="group" aria-label={t("lightLetters.preview")} data-testid="light-letters-picture">
+    <svg viewBox={`${frame.x} ${frame.z} ${frame.width} ${frame.height}`} role="group" aria-label={t("lightLetters.preview")} tabIndex={-1} data-testid="light-letters-picture" onKeyDown={keepHandleKeys}>
       <path className="light-letters-socket" d={paths.sockets} strokeWidth={dot / 4} />
       <path className="light-letters-base" d={paths.base} />
       <path className="light-letters-wall" d={paths.letters} fillRule="evenodd" />
@@ -169,7 +184,7 @@ function LightStandsPicture({ plan, screw, ...handling }: { plan: LightLettersPl
   const edge = 0.04 * (maxX - minX) + 4;
   const [width, height] = [maxX - minX + 2 * edge, maxZ - minZ + 2 * edge];
   return (
-    <svg viewBox={`${minX - edge} ${minZ - edge} ${width} ${height}`} role="group" aria-label={t("lightLetters.standPreview")} data-testid="light-letters-stand-picture">
+    <svg viewBox={`${minX - edge} ${minZ - edge} ${width} ${height}`} role="group" aria-label={t("lightLetters.standPreview")} tabIndex={-1} data-testid="light-letters-stand-picture" onKeyDown={keepHandleKeys}>
       {stands.map(({ box, slots, screws }, index) => (
         <g key={index}>
           <rect className="light-letters-socket" x={box.minX} y={box.minZ} width={box.maxX - box.minX} height={box.maxZ - box.minZ} strokeWidth={width / 500} />
@@ -198,7 +213,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   /** Reads that body's outline seen from above, or throws with a sentence. */
   onTakeSelection: (id: string) => Promise<LightOutline>;
   onClose: () => void;
-  onCreate: (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress: (done: number, total: number) => void) => Promise<string | void>;
+  onCreate: (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress: (done: number, total: number) => void, plan?: LightLettersPlan | null) => Promise<string | void>;
 }) {
   useLanguage();
   const printerPlay = usePrinterPlay();
@@ -206,7 +221,8 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   const [start] = useState(() => editing?.record ?? null);
   const [settings, setSettings] = useState<LightLettersSettings>(() => start?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance });
   const [taken, setTaken] = useState<Taken | null>(() => (start?.outline ? { outline: start.outline, name: "", bodyId: null } : null));
-  const [plan, setPlan] = useState<LightLettersPlan | null>(null);
+  const [planned, setPlanned] = useState<{ plan: LightLettersPlan; key: string; outline: LightOutline | null; fontRound: number } | null>(null);
+  const plan = planned?.plan ?? null;
   const [ownWidth, setOwnWidth] = useState(() => !LIGHT_LETTER_STRIP_WIDTHS.some((width) => width === (start?.settings.strip ?? LIGHT_LETTERS_DEFAULTS.strip)));
   const [fontRound, setFontRound] = useState(0);
   const [reading, setReading] = useState(false);
@@ -236,24 +252,25 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   const planSettingsRef = useRef(settings);
   planSettingsRef.current = settings;
 
-  // The sign worked out anew a moment after a setting last changed, once the letters are here.
+  // The sign worked out anew off the main thread a moment after a setting last changed, once the letters are here.
   useEffect(() => {
-    let wanted = true;
+    const controller = new AbortController();
     const current = planSettingsRef.current;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
           await loadLightLetterFonts(current);
-          const runtime = await getManifoldRuntime();
-          if (wanted) setPlan(lightLettersPlan(runtime, current, outline));
+          if (controller.signal.aborted) return;
+          const next = await lightLettersPlanOffThread(current, outline, controller.signal, true);
+          if (!controller.signal.aborted) setPlanned({ plan: next, key: planKey, outline, fontRound });
         } catch (reason) {
-          if (wanted) setError(localizedThrownError(reason, t("lightLetters.failed")));
+          if (!controller.signal.aborted) setError(localizedThrownError(reason, t("lightLetters.failed")));
         }
       })();
     }, PLAN_PAUSE);
     return () => {
-      wanted = false;
       window.clearTimeout(timer);
+      callOffGeometryTask(controller, !aliveRef.current);
     };
   }, [planKey, outline, fontRound]);
 
@@ -295,9 +312,10 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
 
   const create = async () => {
     setError("");
-    setProgress({ done: 0, total: plan?.parts.length ?? 0 });
+    const reusable = planned && !planned.plan.problem && planned.key === planKey && planned.outline === outline && planned.fontRound === fontRound ? planned.plan : null;
+    setProgress({ done: 0, total: reusable?.parts.length ?? plan?.parts.length ?? 0 });
     try {
-      await onCreate(settings, outline, settings.source === "outline" ? taken?.bodyId ?? null : null, (done, total) => { if (aliveRef.current) setProgress({ done, total }); });
+      await onCreate(settings, outline, settings.source === "outline" ? taken?.bodyId ?? null : null, (done, total) => { if (aliveRef.current) setProgress({ done, total }); }, reusable);
     } catch (reason) {
       if (aliveRef.current) setError(localizedThrownError(reason, t("lightLetters.failed")));
     } finally {

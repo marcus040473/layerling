@@ -736,10 +736,11 @@ export type ShapeCustomization = {
   marbleTrackSolid?: boolean;
   marbleTrackPinHole?: number;
   /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
-  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPart?: "section" | "top" | "basePlate" | "topPlate" | "wallBracket";
   towerPlan?: "triangle" | "square";
   towerBracing?: "rungs" | "cross" | "zigzag";
   towerFace?: number;
+  towerFaceTop?: number;
   towerLeg?: number;
   towerBrace?: number;
   towerHeight?: number;
@@ -755,6 +756,8 @@ export type ShapeCustomization = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerReach?: number;
+  towerBracketHeight?: number;
   towerScale?: number;
   towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
@@ -882,6 +885,8 @@ export type ShapeCustomization = {
   brickPlayUnder?: number;
   /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
   brickPlayPins?: number;
+  /** The fit of the round holes inside the tubes, in mm, added to them; left out, they are as wide as a stud (Discussion #1865). */
+  brickPlayBore?: number;
   /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
   brickWall?: number;
   brickArm?: number;
@@ -1027,6 +1032,12 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin or tray: a ridge in every label slot that holds its label, the label itself unchanged (Discussion #2509). */
+  gridfinityLabelCatch?: boolean;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a shelf's slot, 0.1 to 0.6 mm; missing is 0.25, 0 is none. */
+  gridfinityLabelCatchShelf?: number;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a wall's pocket and on a wedge, 0.1 to 0.6 mm; missing is 0.15, 0 is none. */
+  gridfinityLabelCatchWall?: number;
   /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   /** Gridfinity bin or tray: a wall label on the front wall. */
@@ -1252,6 +1263,11 @@ export type ShapeCustomization = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  /**
+   * Skådis board split for a print bed (skadisSplitBed): every piece gets screw holes of its own in its corners, and a
+   * screw spacing counts within each piece (Discussion #2674). Unset or false, the whole board shares its screw holes.
+   */
+  skadisPieceScrews?: boolean;
   /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
@@ -2763,10 +2779,11 @@ export type WorkplaneShape = {
   marbleTrackSolid?: boolean;
   marbleTrackPinHole?: number;
   /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
-  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPart?: "section" | "top" | "basePlate" | "topPlate" | "wallBracket";
   towerPlan?: "triangle" | "square";
   towerBracing?: "rungs" | "cross" | "zigzag";
   towerFace?: number;
+  towerFaceTop?: number;
   towerLeg?: number;
   towerBrace?: number;
   towerHeight?: number;
@@ -2782,6 +2799,8 @@ export type WorkplaneShape = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerReach?: number;
+  towerBracketHeight?: number;
   towerScale?: number;
   towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
@@ -2911,6 +2930,8 @@ export type WorkplaneShape = {
   brickPlayUnder?: number;
   /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
   brickPlayPins?: number;
+  /** The fit of the round holes inside the tubes, in mm, added to them; left out, they are as wide as a stud (Discussion #1865). */
+  brickPlayBore?: number;
   /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
   brickWall?: number;
   brickArm?: number;
@@ -3075,6 +3096,12 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin or tray: a ridge in every label slot that holds its label, the label itself unchanged (Discussion #2509). */
+  gridfinityLabelCatch?: boolean;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a shelf's slot, 0.1 to 0.6 mm; missing is 0.25, 0 is none. */
+  gridfinityLabelCatchShelf?: number;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a wall's pocket and on a wedge, 0.1 to 0.6 mm; missing is 0.15, 0 is none. */
+  gridfinityLabelCatchWall?: number;
   /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   /** Gridfinity bin or tray: a wall label on the front wall. */
@@ -3320,6 +3347,7 @@ export type WorkplaneShape = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  skadisPieceScrews?: boolean;
   /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.

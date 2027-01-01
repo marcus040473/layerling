@@ -329,7 +329,7 @@ import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { latticeTowerNaturalSize, latticeTowerSettings } from "@/lib/latticeTower";
 import { DEFAULT_PANEL_SCALE_HEIGHT, panelScaleSettings } from "@/lib/panelScale";
 import { panelScaleResolvedSize } from "@/lib/panelScaleText";
-import { isWheelKind, WHEEL_KEYS, wheelStartFields } from "@/lib/modelWheel";
+import { isWheelKind, WHEEL_KEYS, wheelStartFields, type WheelFields } from "@/lib/modelWheel";
 import { wheelNaturalSize } from "@/lib/modelWheelPlan";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
@@ -1889,6 +1889,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     towerPlan: shape.towerPlan,
     towerBracing: shape.towerBracing,
     towerFace: shape.towerFace,
+    towerFaceTop: shape.towerFaceTop,
     towerLeg: shape.towerLeg,
     towerBrace: shape.towerBrace,
     towerHeight: shape.towerHeight,
@@ -1904,6 +1905,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerReach: shape.towerReach,
+    towerBracketHeight: shape.towerBracketHeight,
     towerScale: shape.towerScale,
     towerMinRod: shape.towerMinRod,
     panelScaleType: shape.panelScaleType,
@@ -1921,8 +1924,6 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     panelScaleArc: shape.panelScaleArc,
     panelScaleRotation: shape.panelScaleRotation,
     panelScaleLabels: shape.panelScaleLabels,
-    // A tyre's and a rim's settings (lib/modelWheel.ts), every one of them.
-    ...(Object.fromEntries(WHEEL_KEYS.map((key) => [key, shape[key]])) as Pick<WorkplaneShape, (typeof WHEEL_KEYS)[number]>),
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -1960,6 +1961,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     brickPlay: shape.brickPlay,
     brickPlayUnder: shape.brickPlayUnder,
     brickPlayPins: shape.brickPlayPins,
+    brickPlayBore: shape.brickPlayBore,
     brickWall: shape.brickWall,
     brickArm: shape.brickArm,
     brickV2: shape.brickV2 === true ? true : undefined,
@@ -2032,6 +2034,9 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     gridfinityLabelCorner: shape.gridfinityLabelCorner,
     gridfinityLabelCornerSize: shape.gridfinityLabelCornerSize,
     gridfinityLabelSwap: shape.gridfinityLabelSwap,
+    gridfinityLabelCatch: shape.gridfinityLabelCatch,
+    gridfinityLabelCatchShelf: shape.gridfinityLabelCatchShelf,
+    gridfinityLabelCatchWall: shape.gridfinityLabelCatchWall,
     gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack,
     gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
     gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
@@ -2133,6 +2138,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisSplitBed: shape.skadisSplitBed,
     skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisScrewSize: shape.skadisScrewSize,
+    skadisPieceScrews: shape.skadisPieceScrews,
     skadisDividersX: shape.skadisDividersX,
     skadisDividersZ: shape.skadisDividersZ,
     skadisDividerThickness: shape.skadisDividerThickness,
@@ -2272,7 +2278,10 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     groupOperation: shape.groupOperation,
     locked: shape.locked ?? false,
     hidden: shape.hidden ?? false,
-  }));
+  },
+  // A tyre's and a rim's settings (lib/modelWheel.ts), every one of them: apart, because a spread inside the list above
+  // makes building it several times slower for every shape.
+  isWheelKind(shape.kind) ? Object.fromEntries(WHEEL_KEYS.map((key) => [key, shape[key]])) as WheelFields : null));
 }
 
 /**
@@ -3190,6 +3199,9 @@ export function makeShapeFromAsset(
     gridfinityLabelCorner: customization.gridfinityLabelCorner,
     gridfinityLabelCornerSize: customization.gridfinityLabelCornerSize,
     gridfinityLabelSwap: customization.gridfinityLabelSwap,
+    gridfinityLabelCatch: customization.gridfinityLabelCatch,
+    gridfinityLabelCatchShelf: customization.gridfinityLabelCatchShelf,
+    gridfinityLabelCatchWall: customization.gridfinityLabelCatchWall,
     gridfinityLabelOutsideBack: customization.gridfinityLabelOutsideBack,
     gridfinityLabelOutsideFront: customization.gridfinityLabelOutsideFront,
     gridfinityLabelOutsideLeft: customization.gridfinityLabelOutsideLeft,
@@ -3341,6 +3353,8 @@ export function makeShapeFromAsset(
     skadisScrewSpacing: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSpacing(customization.skadisScrewSpacing) > 0 ? normalizeSkadisScrewSpacing(customization.skadisScrewSpacing) : undefined,
     // The screw the holes are made for (Discussion #2674): kept only where it is not the usual 4 mm one.
     skadisScrewSize: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSize(customization.skadisScrewSize) !== DEFAULT_SKADIS_SCREW_SIZE ? normalizeSkadisScrewSize(customization.skadisScrewSize) : undefined,
+    // Screw holes in every piece of a split board (Discussion #2674): only with screw holes and a split.
+    skadisPieceScrews: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisSplitBed(customization.skadisSplitBed) > 0 && customization.skadisPieceScrews === true ? true : undefined,
     // The board's open edges (Discussion #1427), closed all round unless asked for.
     skadisOpenEdges: skadisPart === "board" ? skadisOpenEdgesValue(normalizeSkadisOpenEdges(customization.skadisOpenEdges)) : undefined,
   },
@@ -3470,6 +3484,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Insert tray": "toolInsert.part.tray",
   "Insert pockets": "toolInsert.part.pockets",
   "Grip recess": "toolInsert.part.grip",
+  "Insert test print": "toolInsert.test",
+  "Insert test frame": "toolInsert.testFrame",
   Board: "sbcBoard.board",
   // The roof (#1931) is a polygon from the library, not the toolbar, so its name is not found among the toolbar shapes.
   Roof: "shape.roof",

@@ -410,7 +410,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 為什麼我的螺紋孔量起來比輸入的尺寸小？
 
-檢視中螺紋孔上顯示的寬度包含孔口的倒角，而倒角比螺紋本身更寬。如果在那裡輸入 97.5 mm，螺距為 2 mm 的螺紋實際約為 95.3 mm，螺距也會略有變化。請改為在屬性面板的{{ui:prop.diameter}}中輸入尺寸，孔和與之配合的螺栓都要輸入，並讓兩者的{{ui:prop.pitch}}相同。這樣{{ui:prop.clearance}}會加到孔上，使孔變寬，絕不會變窄。如果在螺紋牙尖之間測量，任何螺紋孔都比它的直徑窄。如果孔的一端比另一端窄，表示螺紋是錐形的，通常是選過 NPT 管尺寸、之後又改了尺寸而留下的。請在屬性中點擊{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只對{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}沒有間隙。
+檢視中螺紋孔上顯示的寬度包含孔口的倒角，而倒角比螺紋本身更寬。如果在那裡輸入 97.5 mm，螺距為 2 mm 的螺紋實際約為 95.3 mm，螺距也會略有變化。請改為在屬性面板的{{ui:prop.diameter}}中輸入尺寸，孔和與之配合的螺栓都要輸入，並讓兩者的{{ui:prop.pitch}}相同。這樣{{ui:prop.clearance}}會加到孔上，使孔變寬，絕不會變窄。如果在螺紋牙尖之間測量，任何螺紋孔都比它的直徑窄。如果孔的一端比另一端窄，表示螺紋是錐形的，通常是選過 NPT 管尺寸、之後又改了尺寸而留下的。請在屬性中點擊{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只對{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}沒有間隙。{{ui:prop.diameter}}下方的一行顯示這兩個寬度，{{ui:thread.counterpart}}會加入一個已含間隙的配合零件。
 
 更多：[3D 列印用的螺紋](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +512,14 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[將面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### 怎樣替抽屜做一個分格內盒？
+
+加入一個比抽屜內部略小的盒子，點選 {{ui:editor.tool.hollow}}，只讓 {{ui:shell.side.top}} 敞開。展開 {{ui:shell.extras}} 並開啟 {{ui:shell.dividers}}：用 {{ui:shell.dividersGrid}} 設定橫向與縱向各有幾片，用 {{ui:shell.dividersManual}} 自己放置每一道壁，格子大小就可以不同。然後點選 {{ui:shell.apply}}。之後想改隔板，在這個盒子上再次開啟 {{ui:editor.tool.hollow}} 即可。
+
+如果從外盒開始，請勾選 {{ui:shell.insert}}：隔板會變成可放入內部的獨立托盤。一側敞開的抽屜只能做不帶隔板的活動托盤，因此要做分格抽屜，請把內盒單獨列印成一個零件再放進去。
+
+更多：[實體抽殼](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 為什麼圓形陣列的副本離得這麼遠？
 
 圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件旁邊的一點，它到零件的距離等於圓環應有的半徑；或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊該點附近的一個面。
@@ -531,6 +539,8 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 {{ui:split.title}} 只切割選取的物件，而且切面總是貫穿整個選取範圍。如果屋頂是單獨的物件，只選取牆體進行分割即可，屋頂會保持完整。如果兩者在同一個群組裡，請先點擊 {{ui:editor.tool.ungroup}}。
 
 如果整棟房子是一個實體，請先把屋頂切下來：將 {{ui:split.orientation}} 設為 **Z**，把切面移到屋頂正下方並分割。然後只選取下面的部分，在需要的位置分割。若要再切一刀與第一刀交叉，請同時選取兩半。
+
+如果只想切一處，例如切掉人偶的一根手指，可以用{{ui:shape.box}}當刀具。新增它，設為{{ui:inspector.hole}}，再移動和旋轉，讓它蓋住切口以外的全部部分而不碰到別處：它的面就是切割面。選取模型和{{ui:shape.box}}，按一下{{ui:editor.tool.group}}。若要把切下的部分保留為單獨的零件，讓{{ui:shape.box}}保持{{ui:inspector.solid}}，同時選取兩者，按一下{{ui:editor.tool.cutOut}}，將模型設為{{ui:cutOut.host}}，開啟{{ui:cutOut.keepBoth}}，並把{{ui:cutOut.clearance}}設為 0。
 
 更多：[分割](chapter:solids-and-holes#splitting)
 

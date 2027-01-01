@@ -410,7 +410,7 @@ Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:s
 
 ### Zakaj je moja navojna luknja manjša od vpisane mere?
 
-Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti.
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti. Vrstica pod poljem {{ui:prop.diameter}} pokaže obe širini, {{ui:thread.counterpart}} pa doda ujemajoči se del z zračnostjo vred.
 
 Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 
@@ -512,6 +512,14 @@ V oknu {{ui:editor.tool.hollow}} vklopi {{ui:shell.floorOwn}} in nastavi {{ui:sh
 
 Več: [Vlečenje ploskve navzven ali navznoter](chapter:select-and-arrange#vlecenje-ploskve-navzven-ali-navznoter)
 
+### Kako naredim vložek s predalčki za predal?
+
+Dodaj škatlo, ki je nekoliko manjša od notranjosti predala, klikni {{ui:editor.tool.hollow}} in pusti odprto samo stran {{ui:shell.side.top}}. Razpri {{ui:shell.extras}} in vklopi {{ui:shell.dividers}}: z {{ui:shell.dividersGrid}} nastaviš, koliko jih gre počez in po dolgem, z {{ui:shell.dividersManual}} vsako steno postaviš sam, zato so predelki lahko različno veliki. Nato klikni {{ui:shell.apply}}. Če želiš predelne stene pozneje spremeniti, znova odpri {{ui:editor.tool.hollow}} na tej škatli.
+
+Če začneš z zunanjo škatlo, obkljukaj {{ui:shell.insert}}: predelne stene postanejo ločen pladenj, ki se prilega noter. Predal z odprto stranico dobi le prost pladenj brez predelnih sten, zato za razdeljen predal vložek natisni kot samostojen del in ga vstavi.
+
+Več: [Izdolbljenje teles](chapter:edges-and-hollowing#izdolbljenje-teles)
+
 ### Zakaj so kopije krožnega polja tako daleč narazen?
 
 Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš vrtišča, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na točko ob delu, ki je od njega oddaljena toliko, kolikor naj meri polmer obroča, ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev blizu te točke.
@@ -531,6 +539,8 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 {{ui:split.title}} reže samo tisto, kar je izbrano, ravnina pa gre vedno skozi celoto. Če je streha samostojen predmet, izberi samo stene in jih razdeli; streha ostane cela. Če sta oba v skupini, najprej klikni {{ui:editor.tool.ungroup}}.
 
 Če je hiša eno samo telo, najprej odreži streho: nastavi {{ui:split.orientation}} na **Z**, premakni ravnino tik pod streho in razdeli. Nato izberi samo spodnji del in ga razdeli, kjer želiš. Za drugi rez prečno na prvega izberi obe polovici.
+
+Če želiš rezati le na enem mestu, na primer odrezati prst figuri, uporabi obliko {{ui:shape.box}} kot rezalno orodje. Dodaj jo, nastavi na {{ui:inspector.hole}}, nato jo postavi in zavrti tako, da pokrije vse za rezom in nič drugega: njena ploskev je rezalna ravnina. Izberi model in obliko {{ui:shape.box}} ter klikni {{ui:editor.tool.group}}. Če naj odrezani kos ostane samostojen del, pusti obliko {{ui:shape.box}} kot {{ui:inspector.solid}}, izberi oba, klikni {{ui:editor.tool.cutOut}} z modelom kot {{ui:cutOut.host}}, vklopi {{ui:cutOut.keepBoth}} in nastavi {{ui:cutOut.clearance}} na 0.
 
 Več: [Rezanje](chapter:solids-and-holes#rezanje)
 

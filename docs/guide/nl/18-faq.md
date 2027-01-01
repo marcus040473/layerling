@@ -410,7 +410,7 @@ Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](ch
 
 ### Waarom is mijn getapte gat kleiner dan de maat die ik heb ingetypt?
 
-De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter. Is het gat aan het ene uiteinde nauwer dan aan het andere, dan is de schroefdraad conisch, vaak nog van een NPT-buismaat waarvan de maten later zijn veranderd. Klik in de eigenschappen op {{ui:inspector.threadMakeStraight}}, bij het gat en bij de bout. {{ui:prop.clearance}} telt alleen voor een {{ui:thread.bore}}: een {{ui:thread.rod}} als gat heeft geen speling.
+De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter. Is het gat aan het ene uiteinde nauwer dan aan het andere, dan is de schroefdraad conisch, vaak nog van een NPT-buismaat waarvan de maten later zijn veranderd. Klik in de eigenschappen op {{ui:inspector.threadMakeStraight}}, bij het gat en bij de bout. {{ui:prop.clearance}} telt alleen voor een {{ui:thread.bore}}: een {{ui:thread.rod}} als gat heeft geen speling. De regel onder {{ui:prop.diameter}} toont beide breedtes, en {{ui:thread.counterpart}} voegt een passend deel toe, speling inbegrepen.
 
 Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
 
@@ -512,6 +512,14 @@ Zet in het venster {{ui:editor.tool.hollow}} de optie {{ui:shell.floorOwn}} aan 
 
 Meer: [Een vlak naar buiten of naar binnen trekken](chapter:select-and-arrange#een-vlak-naar-buiten-of-naar-binnen-trekken)
 
+### Hoe maak ik een inzet met vakjes voor een lade?
+
+Voeg een doos toe die iets kleiner is dan de binnenkant van de lade, klik op {{ui:editor.tool.hollow}} en laat alleen {{ui:shell.side.top}} open. Klap {{ui:shell.extras}} uit en zet {{ui:shell.dividers}} aan: met {{ui:shell.dividersGrid}} stel je in hoeveel er dwars en in de lengte komen, met {{ui:shell.dividersManual}} zet je elke wand zelf, zodat de vakken verschillend groot kunnen zijn. Klik daarna op {{ui:shell.apply}}. Wil je de tussenschotten later aanpassen, open dan {{ui:editor.tool.hollow}} opnieuw bij die doos.
+
+Begin je in plaats daarvan met de buitenste doos, vink dan {{ui:shell.insert}} aan: de tussenschotten worden een losse bak die erin past. Een lade met een open zijde krijgt alleen een losse bak zonder tussenschotten, dus print voor een ingedeelde lade de inzet als apart onderdeel en leg die erin.
+
+Meer: [Lichamen uithollen](chapter:edges-and-hollowing#lichamen-uithollen)
+
 ### Waarom liggen de kopieën van een cirkelpatroon zo ver uit elkaar?
 
 Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op een punt naast het onderdeel, zo ver ervandaan als de straal van de ring moet zijn, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak dicht bij dat punt.
@@ -531,6 +539,8 @@ Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 {{ui:split.title}} snijdt alleen wat geselecteerd is, en het vlak gaat er altijd helemaal doorheen. Is het dak een eigen object, selecteer dan alleen de muren en splits die; het dak blijft heel. Zitten beide in een groep, klik dan eerst op {{ui:editor.tool.ungroup}}.
 
 Is het huis één lichaam, haal dan eerst het dak eraf: zet {{ui:split.orientation}} op **Z**, schuif het vlak tot net onder het dak en splits. Selecteer daarna alleen het onderste deel en splits dat waar je wilt. Voor een tweede snede dwars op de eerste selecteer je beide helften.
+
+Moet er maar op één plek gesneden worden, bijvoorbeeld een vinger van een figuur, gebruik dan {{ui:shape.box}} als snijgereedschap. Voeg hem toe, zet hem op {{ui:inspector.hole}} en plaats en draai hem zo dat hij alles voorbij de snede bedekt en verder niets: zijn vlak is het snijvlak. Selecteer het model en {{ui:shape.box}} en klik op {{ui:editor.tool.group}}. Wil je het afgesneden stuk als apart onderdeel houden, laat {{ui:shape.box}} dan op {{ui:inspector.solid}}, selecteer beide, klik op {{ui:editor.tool.cutOut}} met het model als {{ui:cutOut.host}}, zet {{ui:cutOut.keepBoth}} aan en stel {{ui:cutOut.clearance}} in op 0.
 
 Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 

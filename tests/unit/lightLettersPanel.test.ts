@@ -145,7 +145,7 @@ describe("the light letters window", () => {
     await click(host, "selection");
     expect(path(host, "wall").match(/M/g)).toHaveLength(1);
     await click(host, "ok");
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ source: "outline", height: 60 }), TRIANGLE, "heart-1", expect.any(Function));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ source: "outline", height: 60 }), TRIANGLE, "heart-1", expect.any(Function), expect.objectContaining({ problem: null }));
   });
 
   it("stays where it is when a sign that is there takes another outline, and says no other", async () => {
@@ -196,7 +196,7 @@ describe("the light letters window", () => {
     expect(find(host, "ok")!.textContent).toBe("Make them anew");
     await click(host, "ok");
     // Not from a body in the design: nothing there makes room for it.
-    expect(create).toHaveBeenCalledWith(record.settings, TRIANGLE, null, expect.any(Function));
+    expect(create).toHaveBeenCalledWith(record.settings, TRIANGLE, null, expect.any(Function), expect.objectContaining({ problem: null }));
   });
 
   it("counts the parts while they are built, and shows why a sign could not be made", async () => {
@@ -347,7 +347,7 @@ describe("light letters in the library", () => {
 
   it("let Escape close the window for one's own fonts first, and a window opened anew stop what was being built", () => {
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
-    expect(editor).toContain(": lightLettersPanelOpen && !fontManagerOpen ? () => setLightLettersPanelOpen(false)");
+    expect(editor).toContain(": lightLettersPanelOpen ? () => setLightLettersPanelOpen(false)");
     expect(editor).toMatch(/const openLightLetters = useCallback\([\s\S]{0,500}?lightLettersAbortRef\.current\?\.abort\(\);/);
   });
 

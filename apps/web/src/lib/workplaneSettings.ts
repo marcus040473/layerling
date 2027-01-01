@@ -69,6 +69,7 @@ import {
   MIN_RATCHET_TOOTH_DEPTH,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
   MIN_GRIDFINITY_LABEL_WEDGE_ANGLE,
+  normalizeGridfinityLabelCatchHeight,
   normalizeGridfinityLabelWedgePull,
   MIN_HIRTH_STEEP_FLANK,
   MIN_HIRTH_TEETH,
@@ -1021,8 +1022,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.boreRotation = turned || undefined;
       // The underside's own fit (Discussion #1865); null takes it away, so the underside follows the fit again.
       entry.brickPlayUnder = source.brickPlayUnder === null ? undefined : optionalShapeNumber(source.brickPlayUnder, fallbackEntry?.brickPlayUnder, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
-      // The pins' own fit and the wall thickness are taken away by null in the same way.
+      // The pins' own fit, that of the holes in the tubes and the wall thickness are taken away by null in the same way.
       entry.brickPlayPins = source.brickPlayPins === null ? undefined : optionalShapeNumber(source.brickPlayPins, fallbackEntry?.brickPlayPins, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
+      entry.brickPlayBore = source.brickPlayBore === null ? undefined : optionalShapeNumber(source.brickPlayBore, fallbackEntry?.brickPlayBore, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
       entry.brickWall = source.brickWall === null ? undefined : optionalShapeNumber(source.brickWall, fallbackEntry?.brickWall, BRICK_WALL_LIMITS.min, BRICK_WALL_LIMITS.max);
     }
     if (kind === "braille") {
@@ -1176,6 +1178,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityLabelCorner = source.gridfinityLabelCorner === "round" || source.gridfinityLabelCorner === "chamfer" ? source.gridfinityLabelCorner : fallbackEntry?.gridfinityLabelCorner;
       entry.gridfinityLabelCornerSize = optionalShapeNumber(source.gridfinityLabelCornerSize, fallbackEntry?.gridfinityLabelCornerSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gridfinityLabelSwap = typeof source.gridfinityLabelSwap === "boolean" ? source.gridfinityLabelSwap : fallbackEntry?.gridfinityLabelSwap;
+      entry.gridfinityLabelCatch = typeof source.gridfinityLabelCatch === "boolean" ? source.gridfinityLabelCatch : fallbackEntry?.gridfinityLabelCatch;
+      entry.gridfinityLabelCatchShelf = normalizeGridfinityLabelCatchHeight(source.gridfinityLabelCatchShelf) ?? fallbackEntry?.gridfinityLabelCatchShelf;
+      entry.gridfinityLabelCatchWall = normalizeGridfinityLabelCatchHeight(source.gridfinityLabelCatchWall) ?? fallbackEntry?.gridfinityLabelCatchWall;
       entry.gridfinityLabelOutsideBack = source.gridfinityLabelOutsideBack === "wall" || source.gridfinityLabelOutsideBack === "wedge" ? source.gridfinityLabelOutsideBack : fallbackEntry?.gridfinityLabelOutsideBack;
       entry.gridfinityLabelOutsideFront = source.gridfinityLabelOutsideFront === "wall" || source.gridfinityLabelOutsideFront === "wedge" ? source.gridfinityLabelOutsideFront : fallbackEntry?.gridfinityLabelOutsideFront;
       entry.gridfinityLabelOutsideLeft = source.gridfinityLabelOutsideLeft === "wall" || source.gridfinityLabelOutsideLeft === "wedge" ? source.gridfinityLabelOutsideLeft : fallbackEntry?.gridfinityLabelOutsideLeft;
@@ -1323,7 +1328,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       const screwHoles = source.skadisScrewHoles ?? fallbackEntry?.skadisScrewHoles;
       entry.skadisScrewHoles = typeof screwHoles === "boolean" ? screwHoles : undefined;
       // The bin's label holder, the bin's and cup's grip notches and the hook's snap lock: off and their defaults unless set.
-      for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock"] as const) {
+      for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock", "skadisPieceScrews"] as const) {
         const value = source[key] ?? fallbackEntry?.[key];
         entry[key] = typeof value === "boolean" ? value : undefined;
       }

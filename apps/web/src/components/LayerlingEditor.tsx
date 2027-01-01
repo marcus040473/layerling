@@ -100,7 +100,7 @@ import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
 import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
-import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
@@ -111,6 +111,7 @@ import {
   MAX_TOOL_INSERT_CHAMFER,
   MAX_TOOL_INSERT_SMOOTHING,
   MAX_TOOL_INSERT_GRIP,
+  MAX_TOOL_INSERT_GRIP_DEPTH,
   MAX_TOOL_INSERT_GRIPS,
   MAX_TOOL_INSERT_POCKET_DEPTH,
   MAX_TOOL_INSERT_RIM,
@@ -121,6 +122,7 @@ import {
   MAX_TOOL_INSERT_LABEL_DEPTH,
   MAX_TOOL_INSERT_LABEL_SIZE,
   MIN_TOOL_INSERT_GRIP,
+  MIN_TOOL_INSERT_GRIP_DEPTH,
   MIN_TOOL_INSERT_LABEL_DEPTH,
   MIN_TOOL_INSERT_LABEL_SIZE,
   MIN_TOOL_INSERT_POCKET_DEPTH,
@@ -131,11 +133,13 @@ import {
   pocketOutline,
   TOOL_INSERT_DEFAULTS,
   toolField,
+  toolInsertGripDepth,
   toolInsertGripPlaces,
   type PocketOutline,
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { mcpToolInsertTest, type ToolInsertTest } from "@/lib/toolInsertTest";
 import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, numberedPockets, toolInsertLayout } from "@/lib/toolInsertLabels";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
@@ -206,9 +210,9 @@ import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAGNET_POCKET_START_GAPS, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, changeMagnetPocketSpec, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { readMagnetPocketTicks, rememberMagnetPocketTicks } from "@/lib/magnetPocketMemory";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintSmoothStroke, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder, type PaintedMesh } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBandStroke, paintBodiesSpan, fillStrokesThatPaint, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintSmoothStroke, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder, type PaintedMesh } from "@/lib/paintMesh";
 import { mirroredPaintStrokes, normalizePaintMirror } from "@/lib/paintMirror";
-import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintMirrorAxes, paintStartColor, paintStrokeCuts, steppedFillAngle, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, PAINT_MIRROR_AXES, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintMirrorAxes, paintStartColor, paintStrokeCuts, steppedFillAngle, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_BAND_FROM, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, PAINT_MIRROR_AXES, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -478,6 +482,7 @@ import { wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, notesOnRebuiltBody, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { surfaceTextureSizesToRefill } from "@/lib/surfaceTextureScale";
 import { roofAsSaved, SURFACE_TEXTURE_MAX_MASK_TRIANGLES, surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
@@ -492,6 +497,7 @@ import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { withKeptBrickFit } from "@/lib/brickFit";
 import { brickFitTestBricks, brickFitTestShape } from "@/lib/brickFitTest";
 import { pipeTestRings, pipeTestRingsShape } from "@/lib/pipeTestRings";
+import { threadCounterpartShape } from "@/lib/threadCounterpart";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
 import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
@@ -20034,9 +20040,10 @@ export function LayerlingEditor({
   /**
    * A stroke onto the painted bodies `ids`, as one step of the history: `strokesOf` makes it for each of them, the
    * stroke itself first and then what the mirror makes of it. A body on which it finds nothing is left as it is.
+   * Strokes given as a list of their own are laid in one go, as many as the body has room for: the areas of a dragged fill.
    * `smoothing`: the strokes smooth borders instead of painting, and the status line says so.
    */
-  const addPaintStroke = useCallback((ids: readonly string[], cuts: boolean, strokesOf: (source: WorkplaneShape, all: readonly WorkplaneShape[]) => ReadonlyArray<PaintStroke | null>, smoothing = false) => {
+  const addPaintStroke = useCallback((ids: readonly string[], cuts: boolean, strokesOf: (source: WorkplaneShape, all: readonly WorkplaneShape[]) => ReadonlyArray<PaintStroke | readonly PaintStroke[] | null>, smoothing = false) => {
     const tool = paintTool;
     if (!tool) return;
     // As the bodies are when the stroke is drawn, not when its turn comes: one moved while it waits was not painted there.
@@ -20069,6 +20076,7 @@ export function LayerlingEditor({
       let color: string | undefined;
       let full = false;
       let limited = false;
+      let cutShort = false;
       let breath = performance.now();
       for (const source of sources) {
         if (performance.now() - breath > 80) {
@@ -20079,10 +20087,13 @@ export function LayerlingEditor({
           if (!stillPainting() || sources.some((entry) => !now.has(entry))) return;
         }
         let next = source;
-        for (const [index, stroke] of strokesOf(source, all).entries()) {
-          if (!stroke) continue;
-          color ??= stroke.color;
-          const more = { ...next, paint: [...(next.paint ?? []), stroke] };
+        for (const [index, entry] of strokesOf(source, all).entries()) {
+          const given = !entry ? [] : "mode" in entry ? [entry] : entry;
+          if (!given.length) continue;
+          const room = Math.max(1, PAINT_MAX_STROKES - (next.paint?.length ?? 0));
+          const strokes = given.slice(0, room);
+          color ??= strokes[0].color;
+          const more = { ...next, paint: [...(next.paint ?? []), ...strokes] };
           // Laid now, the painted mesh is ready for the view; a stroke that found nothing would only sit in the file.
           const laid = paintedBodyMesh(more);
           const was = paintedBodyMesh(next);
@@ -20092,6 +20103,7 @@ export function LayerlingEditor({
             full = true;
             break;
           }
+          cutShort ||= strokes.length < given.length;
           limited ||= (laid?.smoothLimited ?? 0) > (was?.smoothLimited ?? 0);
           next = more;
         }
@@ -20109,6 +20121,7 @@ export function LayerlingEditor({
       }
       commitShapes(shapesRef.current.map((shape) => painted.get(shape.id) ?? shape), selectedIdsRef.current, t(smoothing ? "status.paintSmoothed" : color ? "status.paintAdded" : "status.paintErased"));
       if (limited) setNotice(t("status.paintSmoothLimited"), true);
+      if (cutShort) setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
     };
     const run = paintRunRef.current.then(lay);
     paintRunRef.current = run.catch(() => undefined);
@@ -20124,12 +20137,34 @@ export function LayerlingEditor({
     }
     // A band runs level round every body it meets at that height; a fill or a circle is the clicked body's own.
     const ids = tool.settings.mode === "height" ? tool.sourceIds : [pick.shapeId];
+    if (tool.settings.mode === "height") {
+      // The height clicked goes into the panel's field: it says where the band lies, and the next one is set from there (Discussion #3216).
+      const span = paintBodiesSpan(paintSourcesOf(tool).filter((source) => !source.hidden));
+      if (span) changePaintSettings({ bandFrom: Math.round((pick.point.y - tool.settings.band / 2 - span.bottom) * 100) / 100 });
+    }
     void addPaintStroke(ids, tool.settings.mode !== "fill", (source) => withPaintMirror(source, paintStrokeAt(source, pick.point, pick.normal, tool.settings), tool.settings));
-  }, [addPaintStroke, paintTool]);
+  }, [addPaintStroke, changePaintSettings, paintSourcesOf, paintTool]);
+
+  /** The height band at the height set in the panel, counted from the lowest point of the painted bodies (Discussion #3216). */
+  const paintBandAtHeight = useCallback(() => {
+    const tool = paintTool;
+    const span = tool && paintBodiesSpan(paintSourcesOf(tool).filter((source) => !source.hidden));
+    if (!tool || !span) return;
+    const from = span.bottom + tool.settings.bandFrom;
+    void addPaintStroke(tool.sourceIds, true, (source) => withPaintMirror(source, paintBandStroke(source, from, tool.settings), tool.settings));
+  }, [addPaintStroke, paintSourcesOf, paintTool]);
 
   const paintBrush = useCallback((samples: PaintBrushSample[]) => {
     const tool = paintTool;
     if (!tool || !samples.length) return;
+    if (tool.settings.mode === "fill") {
+      // Dragged over several areas: each body takes the fills that fell on it, and what the mirror makes of them.
+      void addPaintStroke(tool.sourceIds.filter((id) => samples.some((sample) => sample.shapeId === id)), false, (source) => [
+        fillStrokesThatPaint(source, samples.filter((sample) => sample.shapeId === source.id).flatMap((sample) =>
+          withPaintMirror(source, paintStrokeAt(source, sample.point, sample.normal, tool.settings), tool.settings))),
+      ]);
+      return;
+    }
     // A line drawn over several bodies is a line on each: one for every stretch it stayed on the body.
     const runs: Array<{ id: string; samples: PaintBrushSample[] }> = [];
     for (const sample of samples) {
@@ -20252,6 +20287,10 @@ export function LayerlingEditor({
     const ids = new Set(paintTool.sourceIds);
     return shapes.filter((shape) => ids.has(shape.id));
   }, [paintTool, shapes]);
+
+  /** From where to where the painted bodies reach, for the height band: its height is counted from their lowest point. */
+  const paintBandOut = paintTool?.settings.mode === "height";
+  const paintedSpan = useMemo(() => (paintBandOut ? paintBodiesSpan(paintedBodies.filter((shape) => !shape.hidden)) : null), [paintBandOut, paintedBodies]);
 
   /** The colours the painted bodies show, each once, for the panel to replace. */
   const paintedColors = useMemo(() => [...new Set(paintedBodies.filter((shape) => !shape.hidden).flatMap(shownPaintColors))], [paintedBodies]);
@@ -25362,9 +25401,9 @@ export function LayerlingEditor({
   }, [droppedUnderHistory]);
 
   /** The light letters window's button: the sign on the middle of the plate, or where the body lay whose outline it was made from, selected. */
-  const createLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress?: (done: number, total: number) => void) => {
+  const createLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress?: (done: number, total: number) => void, plan?: LightLettersPlan | null) => {
     const sourceHistoryJump = historyJumpRef.current;
-    const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress }));
+    const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress, plan }));
     if (!built) return;
     // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
     if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
@@ -25377,13 +25416,13 @@ export function LayerlingEditor({
   }, [buildLightLetters, commitShapes, ontoActivePlate]);
 
   /** The same button when the window was opened again for a sign: made anew where it stands. Changed or removed meanwhile, nothing is replaced and the window says so. */
-  const updateLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, _bodyId: string | null, onProgress?: (done: number, total: number) => void) => {
+  const updateLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, _bodyId: string | null, onProgress?: (done: number, total: number) => void, plan?: LightLettersPlan | null) => {
     const current = lightLettersEditId ? shapesRef.current.find((shape) => shape.id === lightLettersEditId) : undefined;
     if (!current || !lightLettersOf(current)) throw new Error(t("lightLetters.editGone"));
     if (bodyLocked(current)) throw new Error(bodyLockRefusalMessage([current]));
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceHistoryJump = historyJumpRef.current;
-    const next = await buildLightLetters((options) => regeneratedLightLettersShape(current, settings, outline, { ...options, onProgress }));
+    const next = await buildLightLetters((options) => regeneratedLightLettersShape(current, settings, outline, { ...options, onProgress, plan }));
     if (!next) return;
     // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
     if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
@@ -25665,15 +25704,26 @@ export function LayerlingEditor({
     const tool = threadInsertTool;
     if (tool?.kind !== "jig" || !tool.face || tool.busy || drillJigPlaces.length === 0) return;
     const live = shapesRef.current.find((shape) => shape.id === tool.sourceId);
-    if (!live || tool.geometryFingerprint !== projectShapesFingerprint([live])) {
+    if (!live || live.hidden || tool.geometryFingerprint !== projectShapesFingerprint([live])) {
       setNotice(t("threadInsert.status.changed"), true);
       return;
     }
+    const sourceHistoryJump = historyJumpRef.current;
+    const changed = () => {
+      if (historyJumpRef.current !== sourceHistoryJump) return true;
+      const current = shapesRef.current.find((shape) => shape.id === tool.sourceId);
+      return !current || current.hidden || projectShapesFingerprint([current]) !== tool.geometryFingerprint;
+    };
     setThreadInsertTool({ ...tool, busy: true });
     const run = threadInsertRunRef.current;
-    const made = await placeDrillJig(tool.face, drillJigPlaces, drillJig, drillJigFrom === "spots" ? spotState?.middle : undefined, () => threadInsertRunRef.current !== run);
+    const made = await placeDrillJig(tool.face, drillJigPlaces, drillJig, drillJigFrom === "spots" ? spotState?.middle : undefined, () => threadInsertRunRef.current !== run || changed());
     // Made, the jig is selected and the window closes; otherwise it stays open with what was set.
     if (threadInsertRunRef.current !== run) return;
+    if (changed()) {
+      closeThreadInsert();
+      setNotice(t("threadInsert.status.changedWhile"));
+      return;
+    }
     if ("error" in made) setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
     else closeThreadInsert();
   }, [threadInsertTool, drillJig, drillJigFrom, drillJigPlaces, spotState?.middle, placeDrillJig, closeThreadInsert]);
@@ -25729,6 +25779,36 @@ export function LayerlingEditor({
     (fitting: WorkplaneShape) => placeTestPiece(async () => pipeTestRingsShape(fitting), t("status.pipeTestRingsAdded", { field: t("prop.pipeFittingClearance") })),
     [placeTestPiece],
   );
+
+  /** What screws together with a thread (threadCounterpart.ts, Discussion #3213), with the play a new nut starts with. */
+  const placeThreadCounterpart = useCallback(
+    (thread: WorkplaneShape) => {
+      const start = withPrinterPlay("thread", workspaceSettingsRef.current.shapeCustomizations.thread, getPrinterPlay())?.threadClearance;
+      const made = threadCounterpartShape(thread, start);
+      return placeTestPiece(async () => made, t("status.threadCounterpartAdded", { part: made.name }));
+    },
+    [placeTestPiece],
+  );
+
+  /** The test print of a tool insert (toolInsertTest.ts, Discussion #2427): the window's button and the MCP tool place it. */
+  const placeToolInsertTest = useCallback(
+    (outline: PocketOutline, settings: ToolInsertSettings, test: Partial<ToolInsertTest>, name?: string, dropped?: () => boolean) => placeTestPiece(
+      async () => {
+        const made = await toolInsertTestShape(outline, settings, test, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        return name ? canonicalizeShape({ ...made, name }) : made;
+      },
+      t("status.toolInsertTestAdded", { field: t("toolInsert.clearance") }),
+      { building: t("toolInsert.building"), failed: t("toolInsert.testFailed") },
+      dropped,
+    ),
+    [placeTestPiece],
+  );
+  // The window stays open, so the insert itself can be made from the same photo; closed meanwhile, nothing is placed.
+  const makeToolInsertTest = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings, test: ToolInsertTest) => {
+    const run = ++toolInsertCreateRunRef.current;
+    const made = await placeToolInsertTest(outline, settings, test, undefined, () => toolInsertCreateRunRef.current !== run);
+    return "error" in made ? made.error : null;
+  }, [placeToolInsertTest]);
 
   /** The SBC board card: another board, clearance or reach, made again where the selected board stands. */
   const regenerateSelectedSbcBoard = useCallback(async (settings: SbcBoardSettings) => {
@@ -27287,7 +27367,7 @@ export function LayerlingEditor({
                     ...shapeParams,
                   }
                   : shapeParams,
-              ), workspaceSettingsRef.current.shapeCustomizations, { under: shapeParams.brickPlayUnder === null, pins: shapeParams.brickPlayPins === null, wall: shapeParams.brickWall === null }), getPrinterPlay()),
+              ), workspaceSettingsRef.current.shapeCustomizations, { under: shapeParams.brickPlayUnder === null, pins: shapeParams.brickPlayPins === null, bore: shapeParams.brickPlayBore === null, wall: shapeParams.brickWall === null }), getPrinterPlay()),
               ...(kind === "skadis" ? mcpSkadisMarks(params) : {}),
               // The roof's mark is no shape default either (see update_object), so it is handed in here.
               ...(roof || (kind === "polygon" && params.polygonRoof === true) ? { sides: 3, polygonFlat: false, polygonRoof: true } : {}),
@@ -28091,8 +28171,9 @@ export function LayerlingEditor({
           if (typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) patch.boreRotation = normalizeBoreRotation(params.boreRotation) || undefined;
           // The underside's own fit is taken away with null, so that it follows brickPlay again (Discussion #1865).
           if (params.brickPlayUnder === null) patch.brickPlayUnder = undefined;
-          // So are the pins' own fit, to follow the underside, and the wall thickness, to be the usual one.
+          // So are the pins' own fit, to follow the underside, that of the holes in the tubes and the wall thickness, to be the usual one.
           if (params.brickPlayPins === null) patch.brickPlayPins = undefined;
+          if (params.brickPlayBore === null) patch.brickPlayBore = undefined;
           if (params.brickWall === null) patch.brickWall = undefined;
           Object.assign(patch, brickUpdatePatch(target, patch));
         }
@@ -29504,6 +29585,9 @@ export function LayerlingEditor({
           const angle = paintRange(raw.angle, PAINT_MIN_ANGLE, PAINT_MAX_ANGLE, `strokes[${index}].angle`);
           const diameter = paintRange(raw.diameter, PAINT_MIN_DIAMETER, PAINT_MAX_DIAMETER, `strokes[${index}].diameter`);
           const band = paintRange(raw.band, PAINT_MIN_BAND, PAINT_MAX_BAND, `strokes[${index}].band`);
+          const from = paintRange(raw.from, -PAINT_MAX_BAND, PAINT_MAX_BAND_FROM, `strokes[${index}].from`);
+          if (from !== undefined && mode !== "height") throw new Error(`strokes[${index}].from is for mode height only`);
+          if (from !== undefined && raw.point !== undefined && raw.point !== null) throw new Error(`strokes[${index}] takes point or from, not both`);
           const erase = raw.erase === true || raw.color === null;
           const color = erase ? DEFAULT_PAINT_TOOL.color : normalizeHexColor(typeof raw.color === "string" ? raw.color : undefined);
           if (!color) throw new Error(`strokes[${index}].color must be a colour as #rrggbb (or erase: true)`);
@@ -29531,6 +29615,9 @@ export function LayerlingEditor({
               return { point, normal };
             });
             stroke = paintBrushStroke(target, samples, settings);
+          } else if (from !== undefined) {
+            const span = paintBodiesSpan([target]);
+            stroke = span && paintBandStroke(target, span.bottom + from, settings);
           } else {
             const point = vec3(raw.point);
             if (!point) throw new Error(`strokes[${index}].point must be [x, y, z] on the body's surface (y is the height)`);
@@ -30277,11 +30364,12 @@ export function LayerlingEditor({
         const ranges: Array<[keyof typeof params & string, number, number]> = [
           ["sensitivity", 0, 100], ["clearance", MIN_TOOL_INSERT_CLEARANCE, MAX_TOOL_INSERT_CLEARANCE], ["pocketDepth", MIN_TOOL_INSERT_POCKET_DEPTH, MAX_TOOL_INSERT_POCKET_DEPTH],
           ["floor", MIN_TOOL_INSERT_FLOOR, MAX_TOOL_INSERT_FLOOR], ["chamfer", 0, MAX_TOOL_INSERT_CHAMFER], ["smoothing", 0, MAX_TOOL_INSERT_SMOOTHING], ["rim", MIN_TOOL_INSERT_RIM, MAX_TOOL_INSERT_RIM], ["width", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE], ["depth", MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE],
-          ["cornerRadius", 0, MAX_TOOL_INSERT_CORNER_RADIUS], ["gripDiameter", MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP], ["labelSize", MIN_TOOL_INSERT_LABEL_SIZE, MAX_TOOL_INSERT_LABEL_SIZE], ["labelDepth", MIN_TOOL_INSERT_LABEL_DEPTH, MAX_TOOL_INSERT_LABEL_DEPTH], ["drawingWidth", MIN_DRAWING_WIDTH, MAX_DRAWING_WIDTH],
+          ["cornerRadius", 0, MAX_TOOL_INSERT_CORNER_RADIUS], ["gripDiameter", MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP], ["gripDepth", 0, MAX_TOOL_INSERT_GRIP_DEPTH], ["labelSize", MIN_TOOL_INSERT_LABEL_SIZE, MAX_TOOL_INSERT_LABEL_SIZE], ["labelDepth", MIN_TOOL_INSERT_LABEL_DEPTH, MAX_TOOL_INSERT_LABEL_DEPTH], ["drawingWidth", MIN_DRAWING_WIDTH, MAX_DRAWING_WIDTH],
           ["paperWidth", MIN_PAPER_SIDE, MAX_PAPER_SIDE], ["paperHeight", MIN_PAPER_SIDE, MAX_PAPER_SIDE],
         ];
         for (const [key, min, max] of ranges) if (params[key] !== undefined && !inRange(params[key], min, max)) throw new Error(`${key} must be ${min} to ${max}`);
         if (params.base !== undefined && params.base !== "box" && params.base !== "gridfinity") throw new Error("base must be box or gridfinity");
+        if (typeof params.gripDepth === "number" && params.gripDepth > 0 && params.gripDepth < MIN_TOOL_INSERT_GRIP_DEPTH) throw new Error(`gripDepth must be 0 (as deep as the pockets) or ${MIN_TOOL_INSERT_GRIP_DEPTH} to ${MAX_TOOL_INSERT_GRIP_DEPTH}`);
         if (params.gripShape !== undefined && params.gripShape !== "straight" && params.gripShape !== "round") throw new Error("gripShape must be straight or round");
         if (params.magnets !== undefined && typeof params.magnets !== "boolean") throw new Error("magnets must be true or false");
         if (params.name !== undefined && typeof params.name !== "string") throw new Error("name must be a text");
@@ -30359,6 +30447,7 @@ export function LayerlingEditor({
           ...(typeof params.width === "number" && typeof params.depth === "number" ? { fixedSize: true, width: params.width, depth: params.depth } : {}),
           ...(typeof params.cornerRadius === "number" ? { cornerRadius: params.cornerRadius } : {}),
           ...(typeof params.gripDiameter === "number" ? { gripDiameter: params.gripDiameter } : {}),
+          ...(typeof params.gripDepth === "number" ? { gripDepth: params.gripDepth } : {}),
           ...(params.gripShape === "round" ? { gripShape: "round" as const } : {}),
           ...(params.halfGrid === true ? { halfGrid: true } : {}),
           ...(params.magnets === true ? { magnets: true } : {}),
@@ -30383,16 +30472,34 @@ export function LayerlingEditor({
           throw new Error(`grips must be up to ${MAX_TOOL_INSERT_GRIPS} objects with x and z in mm from the insert's middle`);
         }
         const settings = normalizeToolInsertSettings({ ...labelled, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
+        // Instead of the insert, its thin test print (Discussion #2427), placed as the window's button places it.
+        if (params.testPrint !== undefined) {
+          const given = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : undefined;
+          const made = await placeToolInsertTest(outline, settings, mcpToolInsertTest(params.testPrint, order), given);
+          if ("error" in made) throw new Error(made.error);
+          return {
+            object: mcpShapeSummary(made.shape),
+            pockets: outline.rings.length,
+            size: { width: made.shape.width, depth: made.shape.depth, height: made.shape.height },
+            insertSize: { width: plan.width, depth: plan.depth, height: plan.height },
+            pocketPlaces: mcpToolInsertPockets(outline, settings, order),
+            sensitivity: settings.sensitivity,
+            ...(sheet ? { sheet } : {}),
+            ...(page ? { page } : {}),
+          };
+        }
         const built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
         const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}) });
         commitShapes([...currentShapes(), shape], shape.id, t("status.toolInsertAdded"));
+        const gripsCut = toolInsertGripPlaces(settings, plan).length;
         return {
           object: mcpShapeSummary(shape),
           pockets: outline.rings.length,
           size: { width: plan.width, depth: plan.depth, height: plan.height },
           ...(plan.cells ? { cells: plan.cells } : {}),
-          grips: toolInsertGripPlaces(settings, plan).length,
+          grips: gripsCut,
+          ...(gripsCut ? { gripDepth: toolInsertGripDepth(settings, plan) } : {}),
           pocketPlaces: mcpToolInsertPockets(outline, settings, order),
           sensitivity: settings.sensitivity,
           ...(sheet ? { sheet } : {}),
@@ -31160,6 +31267,7 @@ export function LayerlingEditor({
             sliderPlay: params.sliderPlay,
             latchLabel: params.latchLabel,
             stackTop: params.stackTop,
+            stackNoFoot: params.stackNoFoot,
             gasket: params.gasket,
             gasketWidth: params.gasketWidth,
             gasketDepth: params.gasketDepth,
@@ -31493,7 +31601,7 @@ export function LayerlingEditor({
         if (!under && !canTextureSurface(target)) throw new Error("This object cannot be textured; a bundle or a measuring tool has no body of its own");
         const source = under ?? target;
         // A choice the bridge does not know is refused rather than quietly replaced by the default.
-        const choices: Record<string, readonly string[]> = { pattern: SURFACE_TEXTURE_PATTERNS, profile: SURFACE_TEXTURE_PROFILES, direction: SURFACE_TEXTURE_DIRECTIONS, projection: SURFACE_TEXTURE_PROJECTIONS, axis: SURFACE_TEXTURE_AXES, detail: SURFACE_TEXTURE_DETAILS, topoStyle: SURFACE_TEXTURE_TOPO_STYLES, crackStyle: SURFACE_TEXTURE_CRACK_STYLES, crackStart: SURFACE_TEXTURE_CRACK_STARTS, carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES, brickBond: SURFACE_TEXTURE_BRICK_BONDS, sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS, roofType: SURFACE_TEXTURE_ROOF_TYPES, timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS, barkType: SURFACE_TEXTURE_BARK_TYPES, woodType: SURFACE_TEXTURE_WOOD_TYPES, woodCut: SURFACE_TEXTURE_WOOD_CUTS, image: SURFACE_TEXTURE_IMAGES, imageTiling: SURFACE_TEXTURE_TILINGS, bumpGrid: SURFACE_TEXTURE_BUMP_GRIDS, capStyle: SURFACE_TEXTURE_CAP_STYLES, capEdge: SURFACE_TEXTURE_CAP_EDGES };
+        const choices: Record<string, readonly string[]> = { pattern: SURFACE_TEXTURE_PATTERNS, profile: SURFACE_TEXTURE_PROFILES, direction: SURFACE_TEXTURE_DIRECTIONS, projection: SURFACE_TEXTURE_PROJECTIONS, axis: SURFACE_TEXTURE_AXES, detail: SURFACE_TEXTURE_DETAILS, topoStyle: SURFACE_TEXTURE_TOPO_STYLES, crackStyle: SURFACE_TEXTURE_CRACK_STYLES, crackStart: SURFACE_TEXTURE_CRACK_STARTS, carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES, brickBond: SURFACE_TEXTURE_BRICK_BONDS, sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS, roofType: SURFACE_TEXTURE_ROOF_TYPES, timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS, barkType: SURFACE_TEXTURE_BARK_TYPES, woodType: SURFACE_TEXTURE_WOOD_TYPES, woodCut: SURFACE_TEXTURE_WOOD_CUTS, image: SURFACE_TEXTURE_IMAGES, imageTiling: SURFACE_TEXTURE_TILINGS, bumpGrid: SURFACE_TEXTURE_BUMP_GRIDS, capStyle: SURFACE_TEXTURE_CAP_STYLES, capEdge: SURFACE_TEXTURE_CAP_EDGES, tuftStyle: TUFT_STYLES, tuftSeam: TUFT_SEAMS, tuftSurface: TUFT_SURFACES, tuftButton: TUFT_BUTTONS, tuftButtonSurface: TUFT_BUTTON_SURFACES };
         // A region drawn on a face (Discussion #1579) instead of faces: refused when it is no outline, or given with faces.
         const regionError = (given: Record<string, unknown>, where: string) => {
           if (given.region === undefined || given.region === null) return;
@@ -31517,7 +31625,7 @@ export function LayerlingEditor({
             if (key === "timberGrain" && isBool(given[key])) return;
             if (!omitted(given[key]) && !isNum(given[key])) throw new Error(`${where}${key} must be a number`);
           });
-          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical", "roofPerCourse"].forEach((key) => {
+          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical", "roofPerCourse", "tuftButtonPart"].forEach((key) => {
             if (omitted(given[key]) || (key === "textVertical" && given[key] === null)) return;
             if (!isBool(given[key], lenient || key === "textVertical")) throw new Error(`${where}${key} must be true or false`);
           });
@@ -34015,6 +34123,7 @@ export function LayerlingEditor({
     placeFitTest,
     placeBrickFitTest,
     placePipeTestRings,
+    placeToolInsertTest,
     holePatternGroup,
     alignSizeLimit,
     buildSectionSvg,
@@ -36720,6 +36829,12 @@ export function LayerlingEditor({
       if (event.key === "Escape") {
         // A drag that the work area cancels with this key is all the key does (#440).
         if (projectInteractionActiveRef.current || escapeWasHandled(event)) return;
+        // The window for one's own fonts lies over every tool and top panel and closes first (#3276).
+        if (fontManagerOpen) {
+          event.preventDefault();
+          setFontManagerOpen(false);
+          return;
+        }
         // Export, Import and Attachments sit above tool panels and close first.
         if (topPanel) {
           event.preventDefault();
@@ -36877,11 +36992,9 @@ export function LayerlingEditor({
           : iconTagPanelOpen ? () => setIconTagPanelOpen(false)
           : qrCodePanelOpen ? () => setQrCodePanelOpen(false)
           : toolInsertPanelOpen ? () => setToolInsertPanelOpen(false)
-          // The window for one's own fonts, opened from its font list, lies over it and closes first.
-          : lightLettersPanelOpen && !fontManagerOpen ? () => setLightLettersPanelOpen(false)
+          : lightLettersPanelOpen ? () => setLightLettersPanelOpen(false)
           : threadInsertTool ? closeThreadInsert
           : layerCheckTool ? closeLayerCheck
-          : fontManagerOpen ? () => setFontManagerOpen(false)
           : null;
         if (panelCancel) {
           event.preventDefault();
@@ -38494,6 +38607,7 @@ export function LayerlingEditor({
           onMakeFitTest={() => void placeFitTest()}
           onMakeBrickFitTest={(scale) => void placeBrickFitTest(scale)}
           onMakePipeTestRings={(fitting) => void placePipeTestRings(fitting)}
+          onMakeThreadCounterpart={historyViewState || presentationOn ? undefined : (thread) => void placeThreadCounterpart(thread)}
           onAlignAnchorChange={chooseAlignAnchor}
           onAlignPreview={previewAlignSelection}
           onAlignPreviewClear={clearAlignPreview}
@@ -38684,6 +38798,8 @@ export function LayerlingEditor({
             pressure: paintTool.settings.mode === "smooth" ? false : paintTool.settings.pressure,
             smooth: paintTool.settings.smooth,
             band: paintTool.settings.band,
+            bandFrom: paintTool.settings.bandFrom,
+            bandFloor: paintedSpan?.bottom,
             smoothStrength: paintTool.settings.smoothStrength,
             smoothAngle: paintTool.settings.smoothAngle,
             mirrorX: paintTool.settings.mirrorX,
@@ -39123,6 +39239,7 @@ export function LayerlingEditor({
           shownColors={paintedColors}
           strokes={paintedBodies.reduce((sum, shape) => sum + (shape.paint?.length ?? 0), 0)}
           wholeFaces={paintedBodies.some(paintColoursWholeFaces)}
+          bodyHeight={paintedSpan ? paintedSpan.top - paintedSpan.bottom : 0}
           workspace={workspaceSettings}
           onChange={changePaintSettings}
           onPickColor={togglePaintPicker}
@@ -39130,6 +39247,7 @@ export function LayerlingEditor({
           onClear={clearPaint}
           onFillGaps={fillPaintGaps}
           onSmoothAll={smoothPaintBorders}
+          onPaintBand={paintBandAtHeight}
           onClose={() => {
             setPaintTool(null);
             setNotice(t("status.paintClosed"));
@@ -39828,6 +39946,7 @@ export function LayerlingEditor({
           selection={toolInsertSelection}
           onClose={() => setToolInsertPanelOpen(false)}
           onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
+          onTestPrint={makeToolInsertTest}
         />
       ) : null}
       {lightLettersPanelOpen && !historyViewState ? (

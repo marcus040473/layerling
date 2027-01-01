@@ -410,7 +410,7 @@ Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçalar
 
 ### Diş açılmış deliğim neden yazdığım ölçüden küçük çıkıyor?
 
-Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır. Deliğin bir ucu diğerinden darsa diş koniktir; bu çoğu zaman, ölçüleri sonradan değiştirilen bir NPT boru boyutundan kalır. Özelliklerde {{ui:inspector.threadMakeStraight}} düğmesine hem delik hem de cıvata için tıklayın. {{ui:prop.clearance}} yalnızca {{ui:thread.bore}} için geçerlidir: delik olarak kullanılan {{ui:thread.rod}} boşluksuzdur.
+Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır. Deliğin bir ucu diğerinden darsa diş koniktir; bu çoğu zaman, ölçüleri sonradan değiştirilen bir NPT boru boyutundan kalır. Özelliklerde {{ui:inspector.threadMakeStraight}} düğmesine hem delik hem de cıvata için tıklayın. {{ui:prop.clearance}} yalnızca {{ui:thread.bore}} için geçerlidir: delik olarak kullanılan {{ui:thread.rod}} boşluksuzdur. {{ui:prop.diameter}} altındaki satır her iki genişliği gösterir, {{ui:thread.counterpart}} ise boşluğu dahil uyan bir parça ekler.
 
 Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +512,14 @@ Daha fazla bilgi: [Eşit boşluklar](chapter:select-and-arrange#equal-gaps)
 
 Daha fazla bilgi: [Bir yüzeyi dışa veya içe itme](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Bir çekmece için bölmeli iç parça nasıl yaparım?
+
+Çekmecenin içinden biraz küçük bir kutu ekleyin, {{ui:editor.tool.hollow}} aracına tıklayın ve yalnızca {{ui:shell.side.top}} yüzünü açık bırakın. {{ui:shell.extras}} bölümünü açıp {{ui:shell.dividers}} seçeneğini etkinleştirin: {{ui:shell.dividersGrid}} ile enine ve boyuna kaç tane olacağını ayarlarsınız, {{ui:shell.dividersManual}} ile her duvarı kendiniz yerleştirirsiniz; böylece gözler farklı boyutlarda olabilir. Ardından {{ui:shell.apply}} düğmesine tıklayın. Bölmeleri sonradan değiştirmek için o kutuda {{ui:editor.tool.hollow}} aracını yeniden açın.
+
+Bunun yerine dış kutudan başlıyorsanız {{ui:shell.insert}} seçeneğini işaretleyin: bölmeler içine oturan ayrı bir tepsi olur. Bir yanı açık çekmece yalnızca bölmesiz gevşek bir tepsi alır; bölmeli bir çekmece için iç parçayı ayrı bir parça olarak basıp içine koyun.
+
+Daha fazla bilgi: [Gövdelerin içini boşaltma](chapter:edges-and-hollowing#goevdelerin-icini-bosaltma)
+
 ### Dairesel çoğaltma kopyaları neden birbirinden bu kadar uzak?
 
 Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o merkeze olan mesafe yarıçaptır. Bir dönme ekseni belirlemediğiniz sürece merkez, tablanın ortasıdır. Bu nedenle ortadan uzakta duran bir parça geniş bir daire oluşturur. Sıkı bir halka için çoğaltma ayarlarındaki {{ui:array.centerX}} ve {{ui:array.centerY}} değerlerini parçanın yanında, ondan halkanın istenen yarıçapı kadar uzakta bulunan bir noktaya ayarlayın veya çoğaltmayı açmadan önce {{ui:editor.tool.rotationPivot}} ile bu noktaya yakın bir yüzeye tıklayın.
@@ -531,6 +539,8 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 {{ui:split.title}} yalnızca seçili olanı keser ve düzlem her zaman seçimin tamamından geçer. Çatı ayrı bir nesneyse yalnızca duvarları seçip bölün; çatı bütün kalır. İkisi bir gruptaysa önce {{ui:editor.tool.ungroup}} düğmesine tıklayın.
 
 Ev tek bir gövdeyse önce çatıyı ayırın: {{ui:split.orientation}} ayarını **Z** yapın, düzlemi çatının hemen altına taşıyın ve bölün. Ardından yalnızca alt parçayı seçip istediğiniz yerden bölün. İlk kesimi çaprazlayan ikinci bir kesim için iki yarıyı da seçin.
+
+Yalnızca tek bir yerden kesmek için, örneğin bir figürün parmağını, kesici olarak {{ui:shape.box}} şeklini kullanın. Ekleyin, {{ui:inspector.hole}} yapın, sonra kesimin ötesindeki her şeyi ve yalnızca onu kaplayacak şekilde yerleştirip döndürün: yüzü kesme düzlemidir. Modeli ve {{ui:shape.box}} şeklini seçip {{ui:editor.tool.group}} düğmesine tıklayın. Kesilen parçayı ayrı bir parça olarak tutmak için {{ui:shape.box}} şeklini {{ui:inspector.solid}} bırakın, ikisini seçin, {{ui:editor.tool.cutOut}} düğmesine tıklayın, model {{ui:cutOut.host}} olsun, {{ui:cutOut.keepBoth}} seçeneğini açın ve {{ui:cutOut.clearance}} değerini 0 yapın.
 
 Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 

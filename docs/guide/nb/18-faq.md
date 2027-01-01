@@ -410,7 +410,7 @@ Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids
 
 ### Hvorfor måler det gjengede hullet mitt mindre enn målet jeg skrev inn?
 
-Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin. Er hullet smalere i den ene enden enn i den andre, er gjengen konisk, ofte fra en NPT-rørstørrelse der målene ble endret senere. Klikk på {{ui:inspector.threadMakeStraight}} i egenskapene, både for hullet og for bolten. {{ui:prop.clearance}} gjelder bare for {{ui:thread.bore}}: en {{ui:thread.rod}} brukt som hull har ingen klaring.
+Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin. Er hullet smalere i den ene enden enn i den andre, er gjengen konisk, ofte fra en NPT-rørstørrelse der målene ble endret senere. Klikk på {{ui:inspector.threadMakeStraight}} i egenskapene, både for hullet og for bolten. {{ui:prop.clearance}} gjelder bare for {{ui:thread.bore}}: en {{ui:thread.rod}} brukt som hull har ingen klaring. Linjen under {{ui:prop.diameter}} viser begge breddene, og {{ui:thread.counterpart}} legger til en del som passer, med klaring.
 
 Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -512,6 +512,14 @@ I vinduet {{ui:editor.tool.hollow}} slår du på {{ui:shell.floorOwn}} og stille
 
 Mer: [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Hvordan lager jeg et innlegg med rom til en skuff?
+
+Legg til en boks som er litt mindre enn innsiden av skuffen, klikk på {{ui:editor.tool.hollow}} og la bare {{ui:shell.side.top}} være åpen. Fold ut {{ui:shell.extras}} og slå på {{ui:shell.dividers}}: med {{ui:shell.dividersGrid}} angir du hvor mange som går på tvers og på langs, med {{ui:shell.dividersManual}} plasserer du hver vegg selv, så rommene kan ha ulik størrelse. Klikk deretter på {{ui:shell.apply}}. Vil du endre skilleveggene senere, åpner du {{ui:editor.tool.hollow}} på den boksen igjen.
+
+Starter du i stedet med den ytre boksen, huker du av for {{ui:shell.insert}}: skilleveggene blir et eget brett som passer nedi. En skuff med en åpen side får bare et løst brett uten skillevegger, så til en inndelt skuff skriver du ut innlegget som en egen del og legger det i.
+
+Mer: [Hule ut legemer](chapter:edges-and-hollowing#hule-ut-legemer)
+
 ### Hvorfor ligger kopiene i et sirkelmønster så langt fra hverandre?
 
 Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtpunktet er radiusen. Har du ikke satt et rotasjonspunkt, er midtpunktet midten av platen. En del utenfor midten får derfor en stor sirkel. For en tett ring setter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til et punkt ved siden av delen, så langt fra den som radiusen på ringen skal være, eller du klikker på en flate nær det punktet med {{ui:editor.tool.rotationPivot}} før du åpner mønsteret.
@@ -531,6 +539,8 @@ Mer: [Deling](chapter:solids-and-holes#deling)
 {{ui:split.title}} skjærer bare i det som er valgt, og planet går alltid helt gjennom. Er taket et eget objekt, velger du bare veggene og deler dem; taket forblir helt. Er begge i en gruppe, klikker du først på {{ui:editor.tool.ungroup}}.
 
 Er huset én enkelt kropp, skjærer du av taket først: sett {{ui:split.orientation}} til **Z**, flytt planet til rett under taket og del. Velg deretter bare den nederste delen og del den der du vil. Til et snitt nummer to på tvers av det første velger du begge halvdelene.
+
+Skal du bare kutte på ett sted, for eksempel en finger av en figur, bruker du {{ui:shape.box}} som skjæreverktøy. Legg den til, sett den til {{ui:inspector.hole}}, og plasser og drei den slik at den dekker alt bortenfor snittet og ingenting annet: flaten er snittplanet. Velg modellen og {{ui:shape.box}}, og klikk på {{ui:editor.tool.group}}. Vil du beholde det avkuttede stykket som en egen del, lar du {{ui:shape.box}} være {{ui:inspector.solid}}, velger begge, klikker på {{ui:editor.tool.cutOut}} med modellen som {{ui:cutOut.host}}, slår på {{ui:cutOut.keepBoth}} og setter {{ui:cutOut.clearance}} til 0.
 
 Mer: [Deling](chapter:solids-and-holes#deling)
 
