@@ -110,7 +110,10 @@ describe("a vase or lampshade narrowed at its ends, each from a height of its ow
     // A top that closes in too flat overhangs on its inside, also when it does so within the last millimetre.
     expect(overhang({ taperBaseHeight: 0, taperTopHeight: 20, taperTopWidth: 50 })).toBe(true);
     expect(overhang({ taperBaseHeight: 0, taperTopHeight: 1, taperTopWidth: 50 })).toBe(true);
+    expect(overhang({ taperBaseHeight: 0, taperTopHeight: 0.3, taperTopWidth: 50 })).toBe(true);
     expect(overhang({ taperBaseHeight: 0, taperTopHeight: 40, taperTopWidth: 85 })).toBe(false);
+    // Below a teapot lid the rest of a narrowed top still belongs to the body.
+    expect(overhang({ taperBaseHeight: 0, taperTopHeight: 60, taperTopWidth: 20, lidMode: "kanne", lidHeight: 20 })).toBe(true);
   });
 
   it("is a setting like the others: kept in the frame, told apart from the defaults, no exact body", () => {
