@@ -483,6 +483,21 @@ describe("a vase in its settings", () => {
     expect(selectNamed(facets.panel, "Bottom edge")).toBeUndefined();
   });
 
+  it("narrows the top and the bottom, each from a height of its own, straight or round (Discussion #3246)", () => {
+    const { panel, calls } = mount();
+    const rows = ["Taper height at the top", "Width at the top (%)", "Taper height at the bottom", "Width at the bottom (%)"];
+    expect(selectNamed(panel, "Taper")?.value).toBe("keine");
+    for (const row of rows) expect(rangeNamed(panel, row), row).toBeUndefined();
+    choose(selectNamed(panel, "Taper")!, "rund");
+    expect(calls.updates.at(-1)?.vase?.taper).toBe("rund");
+    const round = mount({ vase: { ...calls.updates.at(-1)!.vase! } });
+    for (const row of rows) expect(rangeNamed(round.panel, row), row).toBeDefined();
+    type(rangeNamed(round.panel, rows[0])!.querySelector<HTMLInputElement>("input.property-number, input[type=number], input[type=text]")!, "25");
+    expect(round.calls.updates.at(-1)?.vase).toMatchObject({ taper: "rund", taperTopHeight: 25, taperBaseHeight: 40 });
+    type(rangeNamed(round.panel, rows[3])!.querySelector<HTMLInputElement>("input.property-number, input[type=number], input[type=text]")!, "70");
+    expect(round.calls.updates.at(-1)?.vase).toMatchObject({ taperBaseWidth: 70 });
+  });
+
   it("lays its accessories out from their card", () => {
     const { panel, calls } = mount();
     act(() => header(panel, "Accessories").click());

@@ -56,6 +56,16 @@ function check({ vertices, indices }: { vertices: Float64Array; indices: Uint32A
   return { open: [...edges.values()].filter((n) => n !== 0).length, flat, volume };
 }
 
+describe("photos on a lampshade narrowed at its ends (Discussion #3246)", () => {
+  it.each(["gerade", "rund"])("lie in the wall of a closed body, %s", (taper) => {
+    const vase = shade({ photos: [{ photo: ramp }], count: 3 }, { profile: "zylinder", taper, taperTopHeight: 50, taperTopWidth: 70, taperBaseHeight: 50, taperBaseWidth: 70 } as Partial<VaseSettings>);
+    expect(shadePhotosBlocker(vase)).toBeNull();
+    const body = check(buildVase(vase, { photos: shadeField }));
+    expect(body).toMatchObject({ open: 0, flat: 0 });
+    expect(body.volume).toBeGreaterThan(0);
+  });
+});
+
 describe("the settings of a lampshade's photos", () => {
   it("bring every number into its limits and take the default for what is none", () => {
     for (const key of Object.keys(SHADE_LIMITS) as ShadeNumberKey[]) {

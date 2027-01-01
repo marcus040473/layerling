@@ -588,6 +588,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ![花瓶及其设置：先是直径和高度，下方各自的卡片上是造型和图案。](shot:vase)
 
 - {{ui:prop.vaseProfile}}：瓶形、鼓肚、带颈的碗、桶形、圆柱或漏斗。高度和最大直径是该形状自己的尺寸：拖动手柄，或输入 {{ui:prop.vaseDiameter}} 和 {{ui:prop.height}}。
+- {{ui:inspector.taper}}：收窄顶部和底部，中间保持不变；{{ui:vase.taperStraight}}像圆锥，{{ui:vase.taperRound}}像一段弧。{{ui:prop.vaseTaperTop}}和{{ui:prop.vaseTaperBase}}决定从离两端多远处开始收窄（0 表示该端保持不变），{{ui:prop.vaseTaperTopWidth}}和{{ui:prop.vaseTaperBaseWidth}}决定端部还剩多宽。把{{ui:prop.vaseProfile}}选为{{ui:vase.profileCylinder}}时，中间是直的，就像许多玻璃灯罩那样。
 - {{ui:prop.vaseSection}}：圆、圆角多边形或波浪（柔和、尖形、拱形或鳍形）。{{ui:prop.vaseTwist}} 让截面沿高度旋转，{{ui:prop.vaseSway}} 让它来回摆动。
 - {{ui:prop.vaseVaseMode}}：打开时，花瓶是供切片软件花瓶模式（也叫螺旋化）使用的实心体：切片软件以螺旋方式只打印一层壁，省去顶面和填充。{{ui:prop.vasePrintView}}按打印出来的样子显示它，即顶部开口的薄壁容器；关闭后显示实心体。关闭{{ui:prop.vaseVaseMode}}时，花瓶有真正的瓶壁和瓶底，按普通方式打印。{{ui:prop.vaseBottom}}为 0 mm 时，空心花瓶没有底：两端开口的管子，可做喇叭口、吹嘴和管道。{{ui:prop.vaseRimEdge}}和{{ui:prop.vaseBaseEdge}}可将上沿和底部的外边缘倒圆或倒角，各有自己的{{ui:lid.topEdgeSize}}。空心花瓶的上沿内外两侧都会成形，每侧最多取壁厚的一半，这样就是完全圆润的瓶口；壁上的图案和表面纹理保持不变。
 

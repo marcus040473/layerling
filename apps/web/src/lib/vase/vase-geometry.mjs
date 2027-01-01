@@ -59,6 +59,8 @@ export const WAVE_STYLES = { weich: 'Weich', spitz: 'Spitz', bogen: 'Bögen', la
 export const INNER_SHAPES = { folgt: 'Folgt der Form', rund: 'Rund' }
 /** Edge of the rim at the top and of the bottom: straight, a quarter circle, or a 45° chamfer. */
 export const EDGE_STYLES = { gerade: 'Gerade', rund: 'Rund', fase: 'Fase' }
+/** The ends of the body drawn in from a height of their own: not at all, in a straight slope, or in a round arc. */
+export const TAPERS = { keine: 'Keine', gerade: 'Gerade', rund: 'Rund' }
 /** Outside the height range the cross-section becomes round: on the mean radius, at the tips or at the troughs. */
 export const SECTION_OUTSIDE = { mitte: 'Mitte', spitzen: 'Außen an den Spitzen', grund: 'Innen am Grund' }
 export const LEG_MODES = { keine: 'Keine', stecken: 'Zum Einstecken', angeformt: 'Angeformt', staender: 'Ständer' }
@@ -152,6 +154,16 @@ export const DEFAULTS = Object.freeze({
   purpose: 'vase',
   height: 180,
   diameter: 90,
+  /**
+   * The ends drawn in (Discussion #3246): from `taperTopHeight` mm below the rim the body narrows to `taperTopWidth` %
+   * of the width its form has there, and the same at the bottom; between the two it stays as its form is. A height of
+   * 0 leaves that end as it is.
+   */
+  taper: 'keine',
+  taperTopHeight: 40,
+  taperTopWidth: 85,
+  taperBaseHeight: 40,
+  taperBaseWidth: 85,
   ribCount: 48,
   ribDepth: 1.6,
   grooveWidth: 0.55,
@@ -411,6 +423,10 @@ export const DEFAULTS = Object.freeze({
 export const LIMITS = {
   height: [20, 400],
   diameter: [10, 300],
+  taperTopHeight: [0, 400],
+  taperTopWidth: [20, 100],
+  taperBaseHeight: [0, 400],
+  taperBaseWidth: [20, 100],
   ribCount: [0, 240],
   ribDepth: [0, 10],
   grooveWidth: [0.1, 1],
@@ -602,6 +618,7 @@ export function normalizeParams(input = {}) {
   if (!LEAF_LAYOUTS[p.leafLayout]) p.leafLayout = DEFAULTS.leafLayout
   for (const key of ['saucerRibs', 'saucerSpout', 'saucerGrip']) if (!YES_NO[p[key]]) p[key] = DEFAULTS[key]
   if (!PROFILES[p.profile] && p.profile !== 'gezeichnet') p.profile = DEFAULTS.profile
+  if (!TAPERS[p.taper]) p.taper = DEFAULTS.taper
   if (!PURPOSES[p.purpose]) p.purpose = DEFAULTS.purpose
   if (!SECTIONS[p.section]) p.section = DEFAULTS.section
   if (!SECTIONS2[p.section2]) p.section2 = DEFAULTS.section2
@@ -1523,6 +1540,41 @@ export function twistParameter(p, R, H) {
   }
 }
 
+/** How far round an arc of a tapered end may go (radians): from there the wall would lie nearly flat. */
+const TAPER_ARC = (75 * Math.PI) / 180
+
+/**
+ * The ends drawn in (`taper`): `at(z)` is the share of the body form's width left at the height z (mm), `top` and
+ * `base` are the heights the ends take up. Null when neither end narrows. Two ends that are together taller than the
+ * body share it in their proportion. A round end leaves the wall without a kink: it is the circle that touches the wall
+ * there and runs through the rim; an end wider than that circle can reach (75 degrees of it) is the same arc stretched.
+ */
+export function taperedEnds(p) {
+  if (p.taper === 'keine') return null
+  let top = p.taperTopWidth < 100 ? p.taperTopHeight : 0
+  let base = p.taperBaseWidth < 100 ? p.taperBaseHeight : 0
+  if (top <= 0 && base <= 0) return null
+  const fit = Math.min(1, p.height / (top + base))
+  top *= fit
+  base *= fit
+  // The share of the whole narrowing at `s`, 0 where the end starts and 1 at the rim.
+  const curve = (height, width) => {
+    const lost = 1 - width / 100
+    if (p.taper === 'gerade') return (s) => lost * s
+    const arc = Math.min(TAPER_ARC, 2 * Math.atan((lost * p.diameter) / 2 / height))
+    const sin = Math.sin(arc), depth = 1 - Math.cos(arc)
+    return (s) => (lost * (1 - Math.sqrt(1 - (s * sin) ** 2))) / depth
+  }
+  const topLoss = top > 0 ? curve(top, p.taperTopWidth) : null
+  const baseLoss = base > 0 ? curve(base, p.taperBaseWidth) : null
+  const at = (z) => {
+    if (topLoss && z > p.height - top) return 1 - topLoss(Math.min(1, (z - p.height + top) / top))
+    if (baseLoss && z < base) return 1 - baseLoss(Math.min(1, (base - z) / base))
+    return 1
+  }
+  return { top, base, at }
+}
+
 /**
  * Shape of the vase without the surface effect, for the bottom, accessories and inserts: radius per
  * angle and height (mm), rotation, cross-section. `outerAt(theta, z)` is the outer wall.
@@ -1530,10 +1582,18 @@ export function twistParameter(p, R, H) {
 export function vaseShape(input, floorTop) {
   const p = normalizeParams(input)
   const profilePts = p.profile === 'gezeichnet' ? (p.profilePoints ?? DRAW_PROFILE.map((pt) => [...pt])) : PROFILES[p.profile].points
-  const profileMax = Math.max(...profilePts.map((pt) => pt[1]))
-  const radiusAt = profileFunction(profilePts)
   const maxR = p.diameter / 2
   const H = p.height
+  const form = profileFunction(profilePts)
+  const ends = taperedEnds(p)
+  const radiusAt = ends ? (t) => form(t) * ends.at(t * H) : form
+  let profileMax = Math.max(...profilePts.map((pt) => pt[1]))
+  if (ends) {
+    // Where a form is widest at an end that is drawn in, its widest place is a new one: it still has the diameter.
+    profileMax = 0
+    for (const t of [...profilePts.map((pt) => pt[0]), ends.base / H, 1 - ends.top / H]) profileMax = Math.max(profileMax, radiusAt(t))
+    for (let k = 0; k <= 800; k++) profileMax = Math.max(profileMax, radiusAt(k / 800))
+  }
   // Rotation of the cross-section at height t (0..1): twist plus sway, or the twist curve. Patterns turn along with it.
   const rotation = rotationFunction(p)
   const first = sectionTable(p)
@@ -1715,7 +1775,7 @@ export function vaseShape(input, floorTop) {
   }
   /** The inner wall where the wall is `thickness` mm thick and carries no pattern. */
   const innerBehind = (theta, z, thickness) => capInner(theta, z, behind(theta, z, thickness))
-  return { p, H, maxR, R, rotation, twistT, turnedAt, behind, innerBehind, section, sectionAt, outerAt, minOuterAt, innerAt, baseInnerAt, rimAt, lowpolyVertex, lid, neck, threadFits, threadThin, wall }
+  return { p, H, maxR, R, ends, rotation, twistT, turnedAt, behind, innerBehind, section, sectionAt, outerAt, minOuterAt, innerAt, baseInnerAt, rimAt, lowpolyVertex, lid, neck, threadFits, threadThin, wall }
 }
 
 /** Does a circle (cx, cy, r) with a margin of `margin` lie entirely inside the rim `radiusAt(angle)`? */
@@ -2651,6 +2711,9 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
     const steps = { entwurf: 4, standard: 8, fein: 12 }[p.quality]
     const wanted = edge.rim > 0 ? edgeRowDistances(p.rimEdge, edge.rim, steps).map((d) => Htop - d) : []
     if (base && edge.base > 0) wanted.push(...edgeRowDistances(p.baseEdge, edge.base, steps))
+    // The heights at which the ends start to narrow get a row, so a straight slope begins with a clean edge.
+    // (Facets keep their own rows.)
+    if (shape.ends && !lowpoly) wanted.push(shape.ends.base, H - shape.ends.top)
     const out = [...zs]
     for (const z of wanted) {
       if (z <= a + 1e-6 || z >= b - 1e-6) continue

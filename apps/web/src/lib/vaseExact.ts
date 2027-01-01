@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { DRAW_PROFILE, PROFILES, floorLayout, profileSpline } from "@/lib/vase/vase-geometry.mjs";
+import { DRAW_PROFILE, PROFILES, floorLayout, profileSpline, taperedEnds } from "@/lib/vase/vase-geometry.mjs";
 import type { CadModifierProfileLoop, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
 import { DEFAULT_VASE_SIZE, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
 
@@ -37,6 +37,7 @@ type Point = { x: number; z: number };
 export function vaseExactBlocker(vase: VaseSettings): string | null {
   if (vase.section !== "kreis" || vase.section2 !== "keiner") return "section";
   if (vase.effect !== "keine") return "effect";
+  if (taperedEnds(vase)) return "taper";
   if (vase.cutout !== "keine") return "cutout";
   if (vase.reinforce !== "keine") return "reinforce";
   if (vase.lidMode !== "keiner") return "lidMode";

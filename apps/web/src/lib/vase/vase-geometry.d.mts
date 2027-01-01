@@ -6,7 +6,7 @@ import type { VaseOwnPicture } from "./vase-own-picture.mjs";
 export type { VaseOwnPicture };
 
 export type VaseNumberKey =
-  | "height" | "diameter" | "ribCount" | "ribDepth" | "grooveWidth" | "twist" | "swayAngle" | "swayCount"
+  | "height" | "diameter" | "taperTopHeight" | "taperTopWidth" | "taperBaseHeight" | "taperBaseWidth" | "ribCount" | "ribDepth" | "grooveWidth" | "twist" | "swayAngle" | "swayCount"
   | "sectionZoneFrom" | "sectionZoneTo" | "sectionZoneFade"
   | "section2Sides" | "section2Round" | "section2Waves" | "section2WaveAmp" | "section2From" | "section2To"
   | "waveAmplitude" | "waveCount" | "zoneFrom" | "zoneTo" | "zoneFade" | "wall" | "bottom" | "rimEdgeSize" | "baseEdgeSize"
@@ -25,7 +25,7 @@ export type VaseNumberKey =
   | "leafSize" | "leafOverlap" | "leafTilt" | "leafCurve" | "leafAspect";
 
 export type VaseChoiceKey =
-  | "profile" | "purpose" | "ribShape" | "twistMode" | "twistAlong" | "material" | "sectionOutside"
+  | "profile" | "purpose" | "taper" | "ribShape" | "twistMode" | "twistAlong" | "material" | "sectionOutside"
   | "section2" | "section2WaveStyle" | "body" | "innerShape" | "rimEdge" | "baseEdge"
   | "drainCenter" | "legMode" | "legShape" | "saucerMode" | "saucerRibs" | "saucerSpout" | "saucerGrip" | "saucerForm" | "saucerHold" | "wallMount" | "insertMode"
   | "lidMode" | "lidGrip" | "lidKnob" | "quality" | "cutout" | "cutoutEdge" | "watertight" | "printView" | "lamp" | "lampSocket" | "lampBulb" | "lampBaseShape" | "lampBaseLight" | "reinforce"
@@ -96,6 +96,8 @@ export function isReliefPattern(effect: string): boolean;
 /** Whether a pattern family comes from a picture (its roundness, joints and band width do not apply). */
 export function isPicturePattern(effect: string): boolean;
 /** The vase's profile as a function of the height share 0..1 (radius share 0..1). */
+/** The ends drawn in (`taper`): the heights they take up (mm) and the share of the form's width left at a height; null when neither narrows. */
+export function taperedEnds(p: VaseSettings): { top: number; base: number; at: (z: number) => number } | null;
 export function profileFunction(points: ReadonlyArray<ReadonlyArray<number | null>>): (x: number) => number;
 /**
  * The vase's profile as cubic Hermite pieces: knots `xs` (height share), values `ys` (radius share), the slope at each

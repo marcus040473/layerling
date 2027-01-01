@@ -588,6 +588,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ![花びんとその設定。最初に直径と高さがあり、その下に形と模様がそれぞれのカードで並びます。](shot:vase)
 
 - {{ui:prop.vaseProfile}}：ボトル、ふくらみ、くびれ鉢、たる、円柱、じょうごから選べます。高さといちばん広い部分の直径がこのシェイプ自身のサイズなので、ハンドルをドラッグするか、{{ui:prop.vaseDiameter}}と{{ui:prop.height}}に入力します。
+- {{ui:inspector.taper}}：上と下を細くし、中央はそのまま残します。{{ui:vase.taperStraight}}は円すいのように、{{ui:vase.taperRound}}は弧のように細くなります。{{ui:prop.vaseTaperTop}}と{{ui:prop.vaseTaperBase}}は端からどれだけ離れたところで細くなり始めるか（0 ならその端はそのまま）、{{ui:prop.vaseTaperTopWidth}}と{{ui:prop.vaseTaperBaseWidth}}は端に残る幅を決めます。{{ui:prop.vaseProfile}}を{{ui:vase.profileCylinder}}にすると、ガラスのランプシェードによくあるように中央がまっすぐになります。
 - {{ui:prop.vaseSection}}：円、角丸多角形、波型（やわらか・とがった・アーチ・ひれ）があります。{{ui:prop.vaseTwist}}で上に向かってねじり、{{ui:prop.vaseSway}}で行ったり来たりゆらせます。
 - {{ui:prop.vaseVaseMode}}：オンにすると、スライサーの花びんモード（らせんモードとも呼ばれます）向けの中身のつまったボディになります。スライサーが 1 本の壁をらせん状に積み上げて、上面とインフィルを省いて印刷します。{{ui:prop.vasePrintView}}をオンにすると実際に印刷されるとおりの上があいたうすい容器として見え、オフにすると中身のつまったボディで見えます。{{ui:prop.vaseVaseMode}}をオフにすると、ふつうに印刷するための本物の壁と底がつきます。{{ui:prop.vaseBottom}}を 0 mm にすると底のない中空の花びん（ベル、吹き口、パイプのように両はしがあいた筒）になります。{{ui:prop.vaseRimEdge}}と{{ui:prop.vaseBaseEdge}}で上のふちと底の外側の角をそれぞれ{{ui:lid.topEdgeSize}}で丸めたり面取りしたりできます。中空の花びんでは、上のふちが外側と内側の両方から（それぞれ最大で壁の厚さの半分まで）形作られるので、完全に丸いふちになります。壁の模様や表面テクスチャはそのまますべて保たれます。
 

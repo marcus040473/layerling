@@ -588,6 +588,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 ![꽃병과 그 설정: 지름과 높이가 먼저 나오고, 아래에 형태와 패턴이 각각 별도 카드로 배치됩니다.](shot:vase)
 
 - {{ui:prop.vaseProfile}}: 병, 배부른 항아리, 목이 있는 그릇, 통형, 원기둥, 깔때기 형태 중 선택합니다. 높이와 가장 넓은 곳의 지름이 도형의 기본 치수이므로 핸들을 드래그하거나 {{ui:prop.vaseDiameter}} 및 {{ui:prop.height}} 값을 입력하세요.
+- {{ui:inspector.taper}}: 위와 아래를 좁히고 가운데는 그대로 둡니다. {{ui:vase.taperStraight}}은 원뿔처럼, {{ui:vase.taperRound}}는 호처럼 좁아집니다. {{ui:prop.vaseTaperTop}} 및 {{ui:prop.vaseTaperBase}} 값은 끝에서 얼마나 떨어진 곳부터 좁아지는지(0이면 그 끝은 그대로), {{ui:prop.vaseTaperTopWidth}} 및 {{ui:prop.vaseTaperBaseWidth}} 값은 끝에 남는 너비를 정합니다. {{ui:prop.vaseProfile}}에서 {{ui:vase.profileCylinder}}을 고르면 많은 유리 전등갓처럼 가운데가 곧습니다.
 - {{ui:prop.vaseSection}}: 원형, 모서리가 둥근 다각형, 물결 무늬(부드러운 파형, 뾰족한 파형, 아치형, 날개형) 중 선택합니다. {{ui:prop.vaseTwist}}는 높이에 따라 단면을 비틀고, {{ui:prop.vaseSway}}는 중심축이 좌우로 물결치듯 휘어지게 만듭니다.
 - {{ui:prop.vaseVaseMode}}: 이 옵션을 켜면 슬라이서의 꽃병 모드(Spiralize, 나선형 출력)에 맞춘 속이 꽉 찬(Solid) 바디로 생성됩니다. 슬라이서가 윗면과 내부 채움을 생략하고 외벽 한 줄만 나선형으로 출력하게 됩니다. {{ui:prop.vasePrintView}} 옵션을 켜면 실제 출력될 윗면이 열린 얇은 용기 형태로 미리 볼 수 있고, 끄면 솔리드 바디 상태로 보입니다. {{ui:prop.vaseVaseMode}} 옵션을 끄면 일반 출력을 위해 실제 두께를 가진 벽과 바닥이 생성됩니다. {{ui:prop.vaseBottom}} 값을 0 mm로 두면 바닥이 없는 속 빈 꽃병, 즉 종이나 마우스피스, 파이프처럼 양끝이 뚫린 관 형태가 됩니다. {{ui:prop.vaseRimEdge}}와 {{ui:prop.vaseBaseEdge}}는 각각 상단 입구 테두리와 바닥 바깥 모서리를 둥글게(모깎기) 하거나 각지게 깎으며(모따기), 각각의 {{ui:lid.topEdgeSize}} 값으로 크기를 정합니다. 속이 빈 꽃병의 경우 상단 입구는 안쪽과 바깥쪽 양쪽 모서리가 최대 벽 두께의 절반씩 깎이므로 완전히 둥근 입술 모양의 테두리를 만들 수 있으며, 벽면의 패턴이나 표면 텍스처도 손상되지 않고 유지됩니다.
 
