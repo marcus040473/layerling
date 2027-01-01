@@ -410,7 +410,7 @@ Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:s
 
 ### Proč má můj závitový otvor menší rozměr, než jaký jsem zadal?
 
-Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr. Je-li otvor na jednom konci užší než na druhém, je závit kuželový, často ještě z velikosti trubky NPT, jejíž rozměry se později změnily. Klikněte ve vlastnostech na {{ui:inspector.threadMakeStraight}}, u otvoru i u šroubu. Hodnota {{ui:prop.clearance}} platí jen pro typ {{ui:thread.bore}}: {{ui:thread.rod}} použitá jako otvor nemá žádnou vůli.
+Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr. Je-li otvor na jednom konci užší než na druhém, je závit kuželový, často ještě z velikosti trubky NPT, jejíž rozměry se později změnily. Klikněte ve vlastnostech na {{ui:inspector.threadMakeStraight}}, u otvoru i u šroubu. Hodnota {{ui:prop.clearance}} platí jen pro typ {{ui:thread.bore}}: {{ui:thread.rod}} použitá jako otvor nemá žádnou vůli. Řádek pod polem {{ui:prop.diameter}} ukazuje obě šířky a {{ui:thread.counterpart}} přidá pasující díl i s vůlí.
 
 Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 
@@ -511,6 +511,14 @@ Více: [Stejné mezery](chapter:select-and-arrange#stejne-mezery)
 V okně {{ui:editor.tool.hollow}} zapněte {{ui:shell.floorOwn}} a nastavte {{ui:shell.floorThickness}}, například 4 mm pod 2 mm silnými stěnami. Pokud už je těleso duté, vyberte ho a otevřete {{ui:faceTool.title}} ve skupině {{ui:editor.section.mirrorPattern}}, klikněte na vnitřní stranu dna, zvolte {{ui:faceTool.direction.out}}, {{ui:faceTool.inset}} nechte na 0 a {{ui:faceTool.depth}} nastavte na tloušťku navíc, například 2 mm pro 4 mm silné dno pod 2 mm silnými stěnami. Pak klikněte na {{ui:faceTool.apply}}. Vnější rozměry zůstanou, jaké jsou.
 
 Více: [Vysunutí plochy ven nebo dovnitř](chapter:select-and-arrange#vysunuti-plochy-ven-nebo-dovnitr)
+
+### Jak vyrobím vložku s přihrádkami do šuplíku?
+
+Přidejte kvádr o něco menší než vnitřek šuplíku, klikněte na {{ui:editor.tool.hollow}} a nechte otevřenou jen stranu {{ui:shell.side.top}}. Rozbalte {{ui:shell.extras}} a zapněte {{ui:shell.dividers}}: v režimu {{ui:shell.dividersGrid}} nastavíte, kolik jich jde napříč a podél, v režimu {{ui:shell.dividersManual}} umístíte každou stěnu sami, takže přihrádky mohou být různě velké. Pak klikněte na {{ui:shell.apply}}. Chcete-li přepážky později změnit, otevřete u toho kvádru znovu {{ui:editor.tool.hollow}}.
+
+Pokud místo toho začínáte od vnější krabice, zaškrtněte {{ui:shell.insert}}: z přepážek se stane samostatná miska, která se dovnitř vejde. Šuplík s otevřenou stranou dostane jen volnou misku bez přepážek, proto pro dělený šuplík vytiskněte vložku jako samostatný díl a vložte ji dovnitř.
+
+Více: [Vytváření dutin](chapter:edges-and-hollowing#vytvareni-dutin)
 
 ### Proč jsou kopie kruhového vzoru tak daleko od sebe?
 

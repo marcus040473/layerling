@@ -410,7 +410,7 @@ Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:s
 
 ### Zakaj je moja navojna luknja manjša od vpisane mere?
 
-Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti.
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti. Vrstica pod poljem {{ui:prop.diameter}} pokaže obe širini, {{ui:thread.counterpart}} pa doda ujemajoči se del z zračnostjo vred.
 
 Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 
@@ -511,6 +511,14 @@ Več: [Enaki razmiki](chapter:select-and-arrange#enaki-razmiki)
 V oknu {{ui:editor.tool.hollow}} vklopi {{ui:shell.floorOwn}} in nastavi {{ui:shell.floorThickness}}, na primer 4 mm pod 2 mm debelimi stenami. Če je telo že izdolbljeno, ga izberi in odpri {{ui:faceTool.title}} v skupini {{ui:editor.section.mirrorPattern}}, klikni na notranjo stran dna, izberi {{ui:faceTool.direction.out}}, pusti {{ui:faceTool.inset}} pri 0 in nastavi {{ui:faceTool.depth}} na dodatno debelino, na primer 2 mm za 4 mm debelo dno pod 2 mm debelimi stenami. Nato klikni {{ui:faceTool.apply}}. Zunanje mere ostanejo take, kot so.
 
 Več: [Vlečenje ploskve navzven ali navznoter](chapter:select-and-arrange#vlecenje-ploskve-navzven-ali-navznoter)
+
+### Kako naredim vložek s predalčki za predal?
+
+Dodaj škatlo, ki je nekoliko manjša od notranjosti predala, klikni {{ui:editor.tool.hollow}} in pusti odprto samo stran {{ui:shell.side.top}}. Razpri {{ui:shell.extras}} in vklopi {{ui:shell.dividers}}: z {{ui:shell.dividersGrid}} nastaviš, koliko jih gre počez in po dolgem, z {{ui:shell.dividersManual}} vsako steno postaviš sam, zato so predelki lahko različno veliki. Nato klikni {{ui:shell.apply}}. Če želiš predelne stene pozneje spremeniti, znova odpri {{ui:editor.tool.hollow}} na tej škatli.
+
+Če začneš z zunanjo škatlo, obkljukaj {{ui:shell.insert}}: predelne stene postanejo ločen pladenj, ki se prilega noter. Predal z odprto stranico dobi le prost pladenj brez predelnih sten, zato za razdeljen predal vložek natisni kot samostojen del in ga vstavi.
+
+Več: [Izdolbljenje teles](chapter:edges-and-hollowing#izdolbljenje-teles)
 
 ### Zakaj so kopije krožnega polja tako daleč narazen?
 

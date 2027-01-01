@@ -410,7 +410,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 탭 구멍이 입력한 크기보다 작게 측정되는 이유는 무엇인가요?
 
-화면에서 탭 구멍에 표시되는 너비에는 입구의 모따기가 포함되며, 모따기는 나사산 자체보다 넓습니다. 그곳에 97.5mm를 입력하면 피치가 2mm인 나사산은 약 95.3mm가 되고 피치도 조금 바뀝니다. 대신 속성 패널의 {{ui:prop.diameter}} 항목에 크기를 입력하세요. 구멍과 여기에 맞는 볼트에 모두 입력하고 {{ui:prop.pitch}} 값도 똑같이 맞추세요. 그러면 {{ui:prop.clearance}} 값이 구멍에 더해져 구멍이 넓어지며, 좁아지는 일은 없습니다. 나사산 끝과 끝 사이를 재면 모든 탭 구멍은 지름보다 좁습니다. 구멍의 한쪽 끝이 다른 쪽보다 좁다면 나사산이 테이퍼형입니다. NPT 관 크기를 고른 뒤 치수를 바꾸면 이렇게 남는 경우가 많습니다. 구멍과 볼트 모두 속성에서 {{ui:inspector.threadMakeStraight}} 버튼을 클릭하세요. {{ui:prop.clearance}} 값은 {{ui:thread.bore}}에만 적용됩니다. 구멍으로 쓰는 {{ui:thread.rod}}에는 유격이 없습니다.
+화면에서 탭 구멍에 표시되는 너비에는 입구의 모따기가 포함되며, 모따기는 나사산 자체보다 넓습니다. 그곳에 97.5mm를 입력하면 피치가 2mm인 나사산은 약 95.3mm가 되고 피치도 조금 바뀝니다. 대신 속성 패널의 {{ui:prop.diameter}} 항목에 크기를 입력하세요. 구멍과 여기에 맞는 볼트에 모두 입력하고 {{ui:prop.pitch}} 값도 똑같이 맞추세요. 그러면 {{ui:prop.clearance}} 값이 구멍에 더해져 구멍이 넓어지며, 좁아지는 일은 없습니다. 나사산 끝과 끝 사이를 재면 모든 탭 구멍은 지름보다 좁습니다. 구멍의 한쪽 끝이 다른 쪽보다 좁다면 나사산이 테이퍼형입니다. NPT 관 크기를 고른 뒤 치수를 바꾸면 이렇게 남는 경우가 많습니다. 구멍과 볼트 모두 속성에서 {{ui:inspector.threadMakeStraight}} 버튼을 클릭하세요. {{ui:prop.clearance}} 값은 {{ui:thread.bore}}에만 적용됩니다. 구멍으로 쓰는 {{ui:thread.rod}}에는 유격이 없습니다. {{ui:prop.diameter}} 아래 줄에 두 너비가 모두 나오고, {{ui:thread.counterpart}}는 유격을 포함해 맞는 부품을 추가합니다.
 
 자세히 보기: [3D 프린팅용 나사산](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 {{ui:editor.tool.hollow}} 창에서 {{ui:shell.floorOwn}} 옵션을 켜고 {{ui:shell.floorThickness}} 값을 정하세요(예: 2 mm 벽 아래에 4 mm). 바디의 속이 이미 비어 있다면 바디를 선택하고, {{ui:editor.section.mirrorPattern}} 그룹에서 {{ui:faceTool.title}} 도구를 여세요. 바닥의 안쪽 면을 클릭하고 방향을 {{ui:faceTool.direction.out}} 옵션으로 선택한 뒤, {{ui:faceTool.inset}} 값은 0으로 두고 {{ui:faceTool.depth}} 값에 추가할 두께(예: 2 mm 벽 아래에 4 mm 바닥을 만들려면 2 mm)를 입력합니다. 그런 다음 {{ui:faceTool.apply}} 버튼을 클릭하세요. 바깥쪽 크기는 그대로 유지됩니다.
 
 자세히 보기: [면 밀어내기 및 파내기](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 서랍에 넣을 칸막이 인서트는 어떻게 만드나요?
+
+서랍 안쪽보다 약간 작은 상자를 추가하고 {{ui:editor.tool.hollow}}를 클릭한 뒤 {{ui:shell.side.top}}만 열어 둡니다. {{ui:shell.extras}}를 펼치고 {{ui:shell.dividers}}를 켭니다. {{ui:shell.dividersGrid}}에서는 가로와 세로 개수를 정하고, {{ui:shell.dividersManual}}에서는 벽을 하나씩 직접 배치하므로 칸 크기를 다르게 할 수 있습니다. 그런 다음 {{ui:shell.apply}}를 클릭합니다. 나중에 칸막이를 바꾸려면 그 상자에서 {{ui:editor.tool.hollow}}를 다시 여세요.
+
+바깥 상자에서 시작한다면 {{ui:shell.insert}}를 선택하세요. 칸막이가 안에 들어가는 별도의 트레이가 됩니다. 한쪽이 열린 서랍에는 칸막이 없는 분리형 트레이만 만들 수 있으므로, 칸이 나뉜 서랍은 인서트를 별도의 부품으로 출력해 넣으세요.
+
+자세히 보기: [바디 속 비우기](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 원형 패턴의 사본이 왜 이렇게 멀리 떨어지나요?
 

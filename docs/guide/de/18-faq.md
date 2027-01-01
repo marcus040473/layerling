@@ -410,7 +410,7 @@ Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:sol
 
 ### Warum misst mein Gewindeloch weniger, als ich eingetippt habe?
 
-Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser. Ist das Loch an einem Ende enger als am anderen, ist das Gewinde kegelig, oft noch von einer NPT-Rohrgröße, deren Maße später geändert wurden. Klicke in den Eigenschaften auf {{ui:inspector.threadMakeStraight}}, beim Loch und beim Bolzen. {{ui:prop.clearance}} zählt nur beim {{ui:thread.bore}}: Eine {{ui:thread.rod}} als Loch hat kein Spiel.
+Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser. Ist das Loch an einem Ende enger als am anderen, ist das Gewinde kegelig, oft noch von einer NPT-Rohrgröße, deren Maße später geändert wurden. Klicke in den Eigenschaften auf {{ui:inspector.threadMakeStraight}}, beim Loch und beim Bolzen. {{ui:prop.clearance}} zählt nur beim {{ui:thread.bore}}: Eine {{ui:thread.rod}} als Loch hat kein Spiel. Die Zeile unter {{ui:prop.diameter}} zeigt beide Maße, und {{ui:thread.counterpart}} legt ein passendes Teil dazu, Spiel inbegriffen.
 
 Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fuer-den-3d-druck)
 
@@ -511,6 +511,14 @@ Mehr dazu: [Gleiche Abstände](chapter:select-and-arrange#gleiche-abstaende)
 Schalte im Fenster {{ui:editor.tool.hollow}} die Option {{ui:shell.floorOwn}} ein und stelle {{ui:shell.floorThickness}} ein, zum Beispiel 4 mm unter 2 mm Wänden. Ist der Körper schon ausgehöhlt, wähle ihn aus und öffne {{ui:faceTool.title}} in der Gruppe {{ui:editor.section.mirrorPattern}}, klicke auf die Innenseite des Bodens, wähle {{ui:faceTool.direction.out}}, lass {{ui:faceTool.inset}} auf 0 und stelle {{ui:faceTool.depth}} auf die zusätzliche Dicke ein, zum Beispiel 2 mm für einen 4 mm dicken Boden unter 2 mm Wänden. Klicke dann auf {{ui:faceTool.apply}}. Die Außenmaße bleiben, wie sie sind.
 
 Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:select-and-arrange#eine-flaeche-heraus-oder-hineinziehen)
+
+### Wie mache ich einen Einsatz mit Fächern für eine Schublade?
+
+Lege einen Quader an, der etwas kleiner ist als das Innere der Schublade, klicke auf {{ui:editor.tool.hollow}} und lass nur die Seite {{ui:shell.side.top}} offen. Klappe {{ui:shell.extras}} auf und schalte {{ui:shell.dividers}} ein: Mit {{ui:shell.dividersGrid}} stellst du ein, wie viele quer und längs stehen, mit {{ui:shell.dividersManual}} setzt du jede Wand selbst, sodass die Fächer verschieden groß sein können. Klicke dann auf {{ui:shell.apply}}. Um die Trennwände später zu ändern, öffnest du {{ui:editor.tool.hollow}} bei diesem Quader noch einmal.
+
+Gehst du stattdessen von der äußeren Kiste aus, setze den Haken bei {{ui:shell.insert}}: Dann werden die Trennwände zu einer eigenen Schale, die hineinpasst. Eine Schublade mit offener Seite bekommt nur eine lose Schale ohne Trennwände. Für eine unterteilte Schublade druckst du den Einsatz deshalb als eigenes Teil und legst ihn hinein.
+
+Mehr dazu: [Körper aushöhlen](chapter:edges-and-hollowing#koerper-aushoehlen)
 
 ### Warum liegen die Kopien eines Kreismusters so weit auseinander?
 

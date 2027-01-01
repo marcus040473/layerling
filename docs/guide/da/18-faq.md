@@ -410,7 +410,7 @@ Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:sol
 
 ### Hvorfor måler mit gevindhul mindre end det mål, jeg skrev?
 
-Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter. Er hullet smallere i den ene ende end i den anden, er gevindet konisk, ofte fra en NPT-rørstørrelse, hvis mål blev ændret senere. Klik på {{ui:inspector.threadMakeStraight}} i egenskaberne, både for hullet og for bolten. {{ui:prop.clearance}} gælder kun for {{ui:thread.bore}}: en {{ui:thread.rod}} brugt som hul har intet spillerum.
+Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter. Er hullet smallere i den ene ende end i den anden, er gevindet konisk, ofte fra en NPT-rørstørrelse, hvis mål blev ændret senere. Klik på {{ui:inspector.threadMakeStraight}} i egenskaberne, både for hullet og for bolten. {{ui:prop.clearance}} gælder kun for {{ui:thread.bore}}: en {{ui:thread.rod}} brugt som hul har intet spillerum. Linjen under {{ui:prop.diameter}} viser begge bredder, og {{ui:thread.counterpart}} tilføjer en del, der passer, med spillerum.
 
 Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
 
@@ -511,6 +511,14 @@ Mere: [Lige store mellemrum](chapter:select-and-arrange#lige-store-mellemrum)
 I vinduet {{ui:editor.tool.hollow}} slår du {{ui:shell.floorOwn}} til og indstiller {{ui:shell.floorThickness}}, for eksempel 4 mm under 2 mm tykke vægge. Er legemet allerede hult, vælger du det og åbner {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klikker på indersiden af bunden, vælger {{ui:faceTool.direction.out}}, lader {{ui:faceTool.inset}} stå på 0 og sætter {{ui:faceTool.depth}} til den ekstra tykkelse, for eksempel 2 mm til en 4 mm tyk bund under 2 mm tykke vægge. Klik derefter på {{ui:faceTool.apply}}. Ydermålene forbliver, som de er.
 
 Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
+
+### Hvordan laver jeg et indlæg med rum til en skuffe?
+
+Tilføj en kasse, der er lidt mindre end skuffens inderside, klik på {{ui:editor.tool.hollow}}, og lad kun {{ui:shell.side.top}} være åben. Fold {{ui:shell.extras}} ud, og slå {{ui:shell.dividers}} til: med {{ui:shell.dividersGrid}} indstiller du, hvor mange der går på tværs og på langs, med {{ui:shell.dividersManual}} placerer du selv hver væg, så rummene kan have forskellig størrelse. Klik derefter på {{ui:shell.apply}}. Vil du ændre skillevæggene senere, så åbn {{ui:editor.tool.hollow}} på den kasse igen.
+
+Starter du i stedet fra den ydre kasse, så sæt hak ved {{ui:shell.insert}}: skillevæggene bliver til en selvstændig bakke, der passer ned i den. En skuffe med en åben side får kun en løs bakke uden skillevægge, så til en opdelt skuffe printer du indlægget som en selvstændig del og lægger det i.
+
+Mere: [Udhuling af former](chapter:edges-and-hollowing#udhuling-af-former)
 
 ### Hvorfor ligger kopierne i et cirkelmønster så langt fra hinanden?
 

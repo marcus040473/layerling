@@ -410,7 +410,7 @@ More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes
 
 ### Why does my threaded hole measure smaller than the size I typed?
 
-The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter. If the hole is narrower at one end than at the other, the thread is tapered, often left over from an NPT pipe size whose measures were changed later. Click {{ui:inspector.threadMakeStraight}} in the properties, for the hole and for the bolt. The {{ui:prop.clearance}} only counts for a {{ui:thread.bore}}: a {{ui:thread.rod}} set as a hole has no play.
+The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter. If the hole is narrower at one end than at the other, the thread is tapered, often left over from an NPT pipe size whose measures were changed later. Click {{ui:inspector.threadMakeStraight}} in the properties, for the hole and for the bolt. The {{ui:prop.clearance}} only counts for a {{ui:thread.bore}}: a {{ui:thread.rod}} set as a hole has no play. The line under {{ui:prop.diameter}} shows both widths, and {{ui:thread.counterpart}} adds a part that fits, clearance included.
 
 More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 In the {{ui:editor.tool.hollow}} window switch on {{ui:shell.floorOwn}} and set {{ui:shell.floorThickness}}, for example 4 mm under 2 mm walls. If the body is hollow already, select it and open {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group, click the inside of the floor, choose {{ui:faceTool.direction.out}}, leave {{ui:faceTool.inset}} at 0 and set {{ui:faceTool.depth}} to the extra thickness, for example 2 mm for a 4 mm floor under 2 mm walls. Then click {{ui:faceTool.apply}}. The outside size stays as it is.
 
 More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### How do I make an insert with compartments for a drawer?
+
+Add a box a little smaller than the inside of the drawer, click {{ui:editor.tool.hollow}} and leave only the {{ui:shell.side.top}} open. Unfold {{ui:shell.extras}} and switch on {{ui:shell.dividers}}: with {{ui:shell.dividersGrid}} you set how many go across and along, with {{ui:shell.dividersManual}} you place each wall yourself, so the compartments can differ in size. Then click {{ui:shell.apply}}. To change the dividers later, open {{ui:editor.tool.hollow}} on that box again.
+
+If you start from the outer box instead, tick {{ui:shell.insert}}: the dividers then become a separate tray that fits inside. A drawer with one side open only takes a loose tray without dividers, so for a divided drawer, print the insert as a part of its own and put it in.
+
+More: [Hollowing bodies](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### Why are the copies of a circle pattern so far apart?
 

@@ -410,7 +410,7 @@ Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequena
 
 ### Por que meu furo roscado mede menos do que o tamanho que digitei?
 
-A largura mostrada na vista em um furo roscado inclui o chanfro da boca, que é mais largo que a própria rosca. Se você digitar 97,5 mm ali, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, digite a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dê aos dois o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e o deixa mais largo, nunca mais estreito. Medido entre as pontas da rosca, todo furo roscado é mais estreito que o seu diâmetro. Se o furo é mais estreito em uma ponta do que na outra, a rosca é cônica, muitas vezes herdada de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clique em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só vale para {{ui:thread.bore}}: uma {{ui:thread.rod}} usada como furo não tem folga.
+A largura mostrada na vista em um furo roscado inclui o chanfro da boca, que é mais largo que a própria rosca. Se você digitar 97,5 mm ali, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, digite a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dê aos dois o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e o deixa mais largo, nunca mais estreito. Medido entre as pontas da rosca, todo furo roscado é mais estreito que o seu diâmetro. Se o furo é mais estreito em uma ponta do que na outra, a rosca é cônica, muitas vezes herdada de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clique em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só vale para {{ui:thread.bore}}: uma {{ui:thread.rod}} usada como furo não tem folga. A linha abaixo de {{ui:prop.diameter}} mostra as duas larguras, e {{ui:thread.counterpart}} adiciona uma peça que serve, com a folga incluída.
 
 Saiba mais: [Roscas para impressão 3D](chapter:threads-and-mechanics#roscas-para-impressao-3d)
 
@@ -511,6 +511,14 @@ Saiba mais: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 Na janela {{ui:editor.tool.hollow}}, ative {{ui:shell.floorOwn}} e defina {{ui:shell.floorThickness}}, por exemplo 4 mm sob paredes de 2 mm. Se o corpo já estiver vazado, selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho externo continua como está.
 
 Saiba mais: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Como faço um organizador com compartimentos para uma gaveta?
+
+Adicione uma caixa um pouco menor que o interior da gaveta, clique em {{ui:editor.tool.hollow}} e deixe aberta apenas a face {{ui:shell.side.top}}. Expanda {{ui:shell.extras}} e ative {{ui:shell.dividers}}: com {{ui:shell.dividersGrid}} você define quantas vão na largura e no comprimento; com {{ui:shell.dividersManual}} você posiciona cada parede, então os compartimentos podem ter tamanhos diferentes. Depois clique em {{ui:shell.apply}}. Para mudar as divisórias mais tarde, abra {{ui:editor.tool.hollow}} nessa caixa de novo.
+
+Se começar pela caixa externa, marque {{ui:shell.insert}}: as divisórias viram uma bandeja separada que cabe dentro. Uma gaveta com um lado aberto só aceita uma bandeja solta sem divisórias; então, para uma gaveta dividida, imprima o encaixe como peça própria e coloque-o dentro.
+
+Saiba mais: [Vazando corpos](chapter:edges-and-hollowing#vazando-corpos)
 
 ### Por que as cópias de um padrão circular ficam tão afastadas?
 

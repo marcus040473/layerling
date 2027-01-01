@@ -410,7 +410,7 @@ Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttämine
 
 ### Miksi kierteitetty reikäni on pienempi kuin kirjoittamani mitta?
 
-Näkymässä kierteitetyn reiän kohdalla näkyvä leveys sisältää suuaukon viisteen, joka on leveämpi kuin itse kierre. Jos kirjoitat siihen 97,5 mm, kierteestä, jonka nousu on 2 mm, tulee noin 95,3 mm, ja myös nousu muuttuu hieman. Kirjoita mitta sen sijaan ominaisuuspaneelin kenttään {{ui:prop.diameter}} sekä reiälle että siihen sopivalle pultille, ja anna molemmille sama arvo kentässä {{ui:prop.pitch}}. Kentän {{ui:prop.clearance}} arvo lisätään silloin reikään ja tekee siitä leveämmän, ei koskaan kapeampaa. Kierteen kärkien välistä mitattuna jokainen kierteitetty reikä on halkaisijaansa kapeampi. Jos reikä on toisesta päästä kapeampi kuin toisesta, kierre on kartiomainen. Usein se on jäänyt NPT-putkikoosta, jonka mittoja on muutettu myöhemmin. Napsauta ominaisuuksissa {{ui:inspector.threadMakeStraight}} sekä reiälle että pultille. {{ui:prop.clearance}} vaikuttaa vain tyyppiin {{ui:thread.bore}}: reikänä käytetyllä tyypillä {{ui:thread.rod}} ei ole välystä.
+Näkymässä kierteitetyn reiän kohdalla näkyvä leveys sisältää suuaukon viisteen, joka on leveämpi kuin itse kierre. Jos kirjoitat siihen 97,5 mm, kierteestä, jonka nousu on 2 mm, tulee noin 95,3 mm, ja myös nousu muuttuu hieman. Kirjoita mitta sen sijaan ominaisuuspaneelin kenttään {{ui:prop.diameter}} sekä reiälle että siihen sopivalle pultille, ja anna molemmille sama arvo kentässä {{ui:prop.pitch}}. Kentän {{ui:prop.clearance}} arvo lisätään silloin reikään ja tekee siitä leveämmän, ei koskaan kapeampaa. Kierteen kärkien välistä mitattuna jokainen kierteitetty reikä on halkaisijaansa kapeampi. Jos reikä on toisesta päästä kapeampi kuin toisesta, kierre on kartiomainen. Usein se on jäänyt NPT-putkikoosta, jonka mittoja on muutettu myöhemmin. Napsauta ominaisuuksissa {{ui:inspector.threadMakeStraight}} sekä reiälle että pultille. {{ui:prop.clearance}} vaikuttaa vain tyyppiin {{ui:thread.bore}}: reikänä käytetyllä tyypillä {{ui:thread.rod}} ei ole välystä. Kentän {{ui:prop.diameter}} alla oleva rivi näyttää molemmat leveydet, ja {{ui:thread.counterpart}} lisää sopivan osan välyksineen.
 
 Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ Lisätietoja: [Tasaiset välit](chapter:select-and-arrange#equal-gaps)
 Kytke ikkunassa {{ui:editor.tool.hollow}} päälle {{ui:shell.floorOwn}} ja aseta kenttään {{ui:shell.floorThickness}} esimerkiksi 4 mm, kun seinämät ovat 2 mm. Jos kappale on jo ontto, valitse se ja avaa ryhmästä {{ui:editor.section.mirrorPattern}} työkalu {{ui:faceTool.title}}, napsauta pohjan sisäpintaa, valitse {{ui:faceTool.direction.out}}, jätä kenttä {{ui:faceTool.inset}} arvoon 0 ja aseta kenttään {{ui:faceTool.depth}} tarvittava lisäpaksuus, esimerkiksi 2 mm, jos haluat 4 mm paksun pohjan 2 mm seinämien alle. Napsauta lopuksi {{ui:faceTool.apply}}. Ulkomitat pysyvät ennallaan.
 
 Lisätietoja: [Pinnan työntäminen ulos tai sisään](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Miten teen lokerikon laatikon sisään?
+
+Lisää laatikko, joka on hieman vetolaatikon sisämittaa pienempi, napsauta {{ui:editor.tool.hollow}} ja jätä auki vain {{ui:shell.side.top}}. Avaa {{ui:shell.extras}} ja ota käyttöön {{ui:shell.dividers}}: {{ui:shell.dividersGrid}}-tilassa asetat, montako seinää tulee poikittain ja pitkittäin, {{ui:shell.dividersManual}}-tilassa sijoitat jokaisen seinän itse, joten lokerot voivat olla erikokoisia. Napsauta sitten {{ui:shell.apply}}. Jos haluat muuttaa väliseiniä myöhemmin, avaa {{ui:editor.tool.hollow}} samalle laatikolle uudelleen.
+
+Jos aloitat ulommasta laatikosta, valitse {{ui:shell.insert}}: väliseinistä tulee erillinen kaukalo, joka mahtuu sisään. Yhdeltä sivulta avoimeen vetolaatikkoon saa vain irtokaukalon ilman väliseiniä, joten jaettua vetolaatikkoa varten tulosta lokerikko omana osanaan ja aseta se sisään.
+
+Lisätietoja: [Kappaleiden kovertaminen ontoksi](chapter:edges-and-hollowing#kappaleiden-kovertaminen-ontoksi)
 
 ### Miksi ympyräkuvion kopiot ovat niin kaukana toisistaan?
 

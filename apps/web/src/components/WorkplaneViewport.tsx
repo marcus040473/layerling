@@ -324,6 +324,8 @@ type WorkplaneViewportProps = {
   onMakeBrickFitTest?: (scale: BrickFixedScale) => void;
   /** Places the test rings of this pipe fitting (pipeTestRings.ts), from the button in its settings. */
   onMakePipeTestRings?: (fitting: WorkplaneShape) => void;
+  /** Places the part that screws together with this thread (threadCounterpart.ts), from the button in its settings. */
+  onMakeThreadCounterpart?: (thread: WorkplaneShape) => void;
   /** Shape following the cursor until a click drops it. Null places immediately. */
   cruiseAsset?: ShapeAsset | null;
   /** Puts down the shape on the pointer when a tool here takes over the click. */
@@ -461,6 +463,8 @@ type WorkplaneViewportProps = {
   onArchPartCutout?: () => void;
   /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on a panel scale. */
   onPanelScaleHole?: (measure?: number) => void;
+  /** Lays the rim into the selected tyre, or the tyre onto the selected rim (Discussion #2875). */
+  onWheelCompanion?: () => void;
   /** Adds what a lithophane stands on, or a picture frame it goes into, beside it. */
   onLithophaneCompanion?: (kind: LithophaneCompanionKind) => void;
   /** Puts the selected D-Sub opening's screw holes beside it. */
@@ -2822,6 +2826,7 @@ export function WorkplaneViewport({
   onMakeFitTest,
   onMakeBrickFitTest,
   onMakePipeTestRings,
+  onMakeThreadCounterpart,
   cruiseAsset = null,
   carryIds = null,
   onCarryDrop,
@@ -2907,6 +2912,7 @@ export function WorkplaneViewport({
   onFixKeyringTab,
   onArchPartCutout,
   onPanelScaleHole,
+  onWheelCompanion,
   onLithophaneCompanion,
   onPortPresetWithScrewHoles,
   uChannelHasLid,
@@ -14908,6 +14914,7 @@ export function WorkplaneViewport({
           } : undefined}
           onMakeBrickFitTest={onMakeBrickFitTest}
           onMakePipeTestRings={onMakePipeTestRings}
+          onMakeThreadCounterpart={onMakeThreadCounterpart}
           onSnapChange={chooseSnapGrid}
           onSnapOpenChange={setSnapOpen}
           onObjectSnapChange={changeObjectSnap}
@@ -14961,6 +14968,7 @@ export function WorkplaneViewport({
           onFixKeyringTab={onFixKeyringTab}
           onArchPartCutout={onArchPartCutout}
           onPanelScaleHole={onPanelScaleHole}
+          onWheelCompanion={onWheelCompanion}
           onLithophaneCompanion={onLithophaneCompanion}
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           uChannelHasLid={uChannelHasLid}

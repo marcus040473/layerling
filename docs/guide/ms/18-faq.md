@@ -410,7 +410,7 @@ Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:so
 
 ### Mengapa lubang berulir saya lebih kecil daripada saiz yang saya taip?
 
-Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya. Jika lubang lebih sempit di satu hujung berbanding hujung yang lain, ulirnya tirus, selalunya kekal daripada saiz paip NPT yang ukurannya diubah kemudian. Klik {{ui:inspector.threadMakeStraight}} dalam sifat, untuk lubang dan untuk bolt. {{ui:prop.clearance}} hanya dikira bagi {{ui:thread.bore}}: {{ui:thread.rod}} yang dijadikan lubang tiada kelonggaran.
+Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya. Jika lubang lebih sempit di satu hujung berbanding hujung yang lain, ulirnya tirus, selalunya kekal daripada saiz paip NPT yang ukurannya diubah kemudian. Klik {{ui:inspector.threadMakeStraight}} dalam sifat, untuk lubang dan untuk bolt. {{ui:prop.clearance}} hanya dikira bagi {{ui:thread.bore}}: {{ui:thread.rod}} yang dijadikan lubang tiada kelonggaran. Baris di bawah {{ui:prop.diameter}} menunjukkan kedua-dua lebar, dan {{ui:thread.counterpart}} menambah bahagian yang sepadan, termasuk kelegaan.
 
 Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ Lagi: [Jurang sekata](chapter:select-and-arrange#equal-gaps)
 Dalam tetingkap {{ui:editor.tool.hollow}}, hidupkan {{ui:shell.floorOwn}} dan tetapkan {{ui:shell.floorThickness}}, contohnya 4 mm di bawah dinding 2 mm. Jika badan itu sudah berongga, pilihnya dan buka {{ui:faceTool.title}} dalam kumpulan {{ui:editor.section.mirrorPattern}}, klik bahagian dalam lantai, pilih {{ui:faceTool.direction.out}}, biarkan {{ui:faceTool.inset}} pada 0 dan tetapkan {{ui:faceTool.depth}} kepada ketebalan tambahan, contohnya 2 mm untuk lantai 4 mm di bawah dinding 2 mm. Kemudian klik {{ui:faceTool.apply}}. Saiz luar kekal seperti sedia ada.
 
 Lagi: [Menolak muka keluar atau ke dalam](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Bagaimana saya membuat sisipan berpetak untuk laci?
+
+Tambah sebuah kotak yang sedikit lebih kecil daripada bahagian dalam laci, klik {{ui:editor.tool.hollow}} dan biarkan hanya {{ui:shell.side.top}} terbuka. Buka {{ui:shell.extras}} dan hidupkan {{ui:shell.dividers}}: dengan {{ui:shell.dividersGrid}} anda menetapkan bilangan melintang dan memanjang, dengan {{ui:shell.dividersManual}} anda meletakkan setiap dinding sendiri, jadi petak boleh berbeza saiz. Kemudian klik {{ui:shell.apply}}. Untuk mengubah pembahagi kemudian, buka {{ui:editor.tool.hollow}} pada kotak itu sekali lagi.
+
+Jika anda bermula daripada kotak luar, tandakan {{ui:shell.insert}}: pembahagi menjadi dulang berasingan yang muat di dalamnya. Laci dengan satu sisi terbuka hanya menerima dulang longgar tanpa pembahagi, jadi untuk laci berpetak, cetak sisipan sebagai bahagian tersendiri dan masukkannya.
+
+Lagi: [Mengosongkan badan](chapter:edges-and-hollowing#mengosongkan-badan)
 
 ### Mengapa salinan corak bulatan begitu berjauhan antara satu sama lain?
 

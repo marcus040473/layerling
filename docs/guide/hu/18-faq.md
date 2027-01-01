@@ -410,7 +410,7 @@ Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapt
 
 ### Miért kisebb a menetes furatom, mint a beírt méret?
 
-A nézetben a menetes furatnál látható szélességbe a nyílás letörése is beleszámít, az pedig szélesebb magánál a menetnél. Ha oda 97,5 mm-t írsz, egy 2 mm emelkedésű menet körülbelül 95,3 mm lesz, és az emelkedés is változik egy kicsit. Írd a méretet inkább a tulajdonságpanel {{ui:prop.diameter}} mezőjébe a furatnál és a hozzá való csavarnál is, és a {{ui:prop.pitch}} mezőben adj meg mindkettőnek azonos értéket. A {{ui:prop.clearance}} értéke ekkor hozzáadódik a furathoz, és szélesebbé teszi, sosem szűkebbé. A menet csúcsai között mérve minden menetes furat szűkebb az átmérőjénél. Ha a furat az egyik végén szűkebb, mint a másikon, a menet kúpos, gyakran egy olyan NPT csőméretből maradt így, amelynek a méreteit később módosították. Kattints a tulajdonságoknál a(z) {{ui:inspector.threadMakeStraight}} gombra a furatnál és a csavarnál is. A(z) {{ui:prop.clearance}} értéke csak ennél számít: {{ui:thread.bore}}. A lyukként használt {{ui:thread.rod}} nem kap holtjátékot.
+A nézetben a menetes furatnál látható szélességbe a nyílás letörése is beleszámít, az pedig szélesebb magánál a menetnél. Ha oda 97,5 mm-t írsz, egy 2 mm emelkedésű menet körülbelül 95,3 mm lesz, és az emelkedés is változik egy kicsit. Írd a méretet inkább a tulajdonságpanel {{ui:prop.diameter}} mezőjébe a furatnál és a hozzá való csavarnál is, és a {{ui:prop.pitch}} mezőben adj meg mindkettőnek azonos értéket. A {{ui:prop.clearance}} értéke ekkor hozzáadódik a furathoz, és szélesebbé teszi, sosem szűkebbé. A menet csúcsai között mérve minden menetes furat szűkebb az átmérőjénél. Ha a furat az egyik végén szűkebb, mint a másikon, a menet kúpos, gyakran egy olyan NPT csőméretből maradt így, amelynek a méreteit később módosították. Kattints a tulajdonságoknál a(z) {{ui:inspector.threadMakeStraight}} gombra a furatnál és a csavarnál is. A(z) {{ui:prop.clearance}} értéke csak ennél számít: {{ui:thread.bore}}. A lyukként használt {{ui:thread.rod}} nem kap holtjátékot. A(z) {{ui:prop.diameter}} alatti sor mindkét méretet mutatja, a(z) {{ui:thread.counterpart}} pedig hozzáad egy illeszkedő alkatrészt, hézaggal együtt.
 
 Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
 
@@ -511,6 +511,14 @@ Bővebben: [Egyenlő közök](chapter:select-and-arrange#egyenlo-koezoek)
 A {{ui:editor.tool.hollow}} ablakában kapcsold be a {{ui:shell.floorOwn}} lehetőséget, és állítsd be az {{ui:shell.floorThickness}} értékét, például 4 mm-re 2 mm vastag falak alatt. Ha a test már üreges, jelöld ki, nyisd meg a {{ui:faceTool.title}} eszközt a {{ui:editor.section.mirrorPattern}} csoportban, kattints az alj belső oldalára, válaszd a {{ui:faceTool.direction.out}} lehetőséget, hagyd a {{ui:faceTool.inset}} értékét 0-n, a {{ui:faceTool.depth}} értékét pedig állítsd a többletvastagságra, például 2 mm-re egy 4 mm vastag aljhoz 2 mm vastag falak alatt. Ezután kattints a {{ui:faceTool.apply}} gombra. A külső méret változatlan marad.
 
 Bővebben: [Lap kitolása vagy benyomása](chapter:select-and-arrange#lap-kitolasa-vagy-benyomasa)
+
+### Hogyan készítek rekeszes betétet egy fiókba?
+
+Adj hozzá egy, a fiók belsejénél kicsit kisebb dobozt, kattints a {{ui:editor.tool.hollow}} eszközre, és csak a {{ui:shell.side.top}} oldalt hagyd nyitva. Nyisd le a {{ui:shell.extras}} részt, és kapcsold be a {{ui:shell.dividers}} lehetőséget: a {{ui:shell.dividersGrid}} módban beállítod, hány legyen keresztben és hosszában, a {{ui:shell.dividersManual}} módban magad helyezed el az egyes falakat, így a rekeszek eltérő méretűek lehetnek. Ezután kattints a {{ui:shell.apply}} gombra. Ha később módosítani akarod a válaszfalakat, nyisd meg újra a {{ui:editor.tool.hollow}} eszközt azon a dobozon.
+
+Ha inkább a külső dobozból indulsz, jelöld be a {{ui:shell.insert}} lehetőséget: a válaszfalak külön tálcává válnak, amely belefér. Egy egyik oldalán nyitott fiók csak válaszfal nélküli laza tálcát kap, ezért osztott fiókhoz nyomtasd ki a betétet külön alkatrészként, és tedd bele.
+
+Bővebben: [Testek kiüregelése](chapter:edges-and-hollowing#testek-kiueregelese)
 
 ### Miért vannak a körminta másolatai ilyen messze egymástól?
 

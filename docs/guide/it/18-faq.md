@@ -410,7 +410,7 @@ Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](
 
 ### Perché il mio foro filettato misura meno di quanto ho digitato?
 
-La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro. Se il foro è più stretto a un'estremità che all'altra, la filettatura è conica, spesso perché deriva da una misura per tubi NPT modificata in seguito. Fai clic su {{ui:inspector.threadMakeStraight}} nelle proprietà, per il foro e per la vite. {{ui:prop.clearance}} vale solo per {{ui:thread.bore}}: una {{ui:thread.rod}} usata come foro non ha gioco.
+La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro. Se il foro è più stretto a un'estremità che all'altra, la filettatura è conica, spesso perché deriva da una misura per tubi NPT modificata in seguito. Fai clic su {{ui:inspector.threadMakeStraight}} nelle proprietà, per il foro e per la vite. {{ui:prop.clearance}} vale solo per {{ui:thread.bore}}: una {{ui:thread.rod}} usata come foro non ha gioco. La riga sotto {{ui:prop.diameter}} mostra entrambe le larghezze, e {{ui:thread.counterpart}} aggiunge un pezzo adatto, gioco compreso.
 
 Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
 
@@ -511,6 +511,14 @@ Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-u
 Nella finestra {{ui:editor.tool.hollow}} attiva {{ui:shell.floorOwn}} e imposta {{ui:shell.floorThickness}}, per esempio 4 mm sotto pareti di 2 mm. Se il corpo è già cavo, selezionalo e apri {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}}, fai clic sull’interno del fondo, scegli {{ui:faceTool.direction.out}}, lascia {{ui:faceTool.inset}} a 0 e imposta {{ui:faceTool.depth}} sullo spessore aggiuntivo, per esempio 2 mm per un fondo di 4 mm sotto pareti di 2 mm. Poi fai clic su {{ui:faceTool.apply}}. Le dimensioni esterne restano quelle che sono.
 
 Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
+
+### Come faccio un inserto con scomparti per un cassetto?
+
+Aggiungi un box un po' più piccolo dell'interno del cassetto, clicca {{ui:editor.tool.hollow}} e lascia aperta solo la faccia {{ui:shell.side.top}}. Apri {{ui:shell.extras}} e attiva {{ui:shell.dividers}}: con {{ui:shell.dividersGrid}} imposti quanti vanno di traverso e per lungo, con {{ui:shell.dividersManual}} posizioni tu ogni parete, così gli scomparti possono avere misure diverse. Poi clicca {{ui:shell.apply}}. Per cambiare i divisori in seguito, riapri {{ui:editor.tool.hollow}} su quel box.
+
+Se invece parti dalla scatola esterna, spunta {{ui:shell.insert}}: i divisori diventano un vassoio a parte che sta all'interno. Un cassetto con un lato aperto accetta solo un vassoio sfuso senza divisori, quindi per un cassetto suddiviso stampa l'inserto come pezzo a sé e mettilo dentro.
+
+Per saperne di più: [Svuotare i corpi](chapter:edges-and-hollowing#svuotare-i-corpi)
 
 ### Perché le copie di uno schema circolare sono così distanti?
 

@@ -410,7 +410,7 @@ Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids
 
 ### Hvorfor måler det gjengede hullet mitt mindre enn målet jeg skrev inn?
 
-Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin. Er hullet smalere i den ene enden enn i den andre, er gjengen konisk, ofte fra en NPT-rørstørrelse der målene ble endret senere. Klikk på {{ui:inspector.threadMakeStraight}} i egenskapene, både for hullet og for bolten. {{ui:prop.clearance}} gjelder bare for {{ui:thread.bore}}: en {{ui:thread.rod}} brukt som hull har ingen klaring.
+Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin. Er hullet smalere i den ene enden enn i den andre, er gjengen konisk, ofte fra en NPT-rørstørrelse der målene ble endret senere. Klikk på {{ui:inspector.threadMakeStraight}} i egenskapene, både for hullet og for bolten. {{ui:prop.clearance}} gjelder bare for {{ui:thread.bore}}: en {{ui:thread.rod}} brukt som hull har ingen klaring. Linjen under {{ui:prop.diameter}} viser begge breddene, og {{ui:thread.counterpart}} legger til en del som passer, med klaring.
 
 Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ Mer: [Lik avstand](chapter:select-and-arrange#equal-gaps)
 I vinduet {{ui:editor.tool.hollow}} slår du på {{ui:shell.floorOwn}} og stiller inn {{ui:shell.floorThickness}}, for eksempel 4 mm under 2 mm vegger. Er legemet allerede hult, velger du det og åpner {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klikker på innsiden av bunnen, velger {{ui:faceTool.direction.out}}, lar {{ui:faceTool.inset}} stå på 0 og setter {{ui:faceTool.depth}} til den ekstra tykkelsen, for eksempel 2 mm for en 4 mm bunn under 2 mm vegger. Klikk deretter på {{ui:faceTool.apply}}. Yttermålet forblir som det er.
 
 Mer: [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Hvordan lager jeg et innlegg med rom til en skuff?
+
+Legg til en boks som er litt mindre enn innsiden av skuffen, klikk på {{ui:editor.tool.hollow}} og la bare {{ui:shell.side.top}} være åpen. Fold ut {{ui:shell.extras}} og slå på {{ui:shell.dividers}}: med {{ui:shell.dividersGrid}} angir du hvor mange som går på tvers og på langs, med {{ui:shell.dividersManual}} plasserer du hver vegg selv, så rommene kan ha ulik størrelse. Klikk deretter på {{ui:shell.apply}}. Vil du endre skilleveggene senere, åpner du {{ui:editor.tool.hollow}} på den boksen igjen.
+
+Starter du i stedet med den ytre boksen, huker du av for {{ui:shell.insert}}: skilleveggene blir et eget brett som passer nedi. En skuff med en åpen side får bare et løst brett uten skillevegger, så til en inndelt skuff skriver du ut innlegget som en egen del og legger det i.
+
+Mer: [Hule ut legemer](chapter:edges-and-hollowing#hule-ut-legemer)
 
 ### Hvorfor ligger kopiene i et sirkelmønster så langt fra hverandre?
 

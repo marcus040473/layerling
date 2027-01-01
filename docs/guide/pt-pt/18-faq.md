@@ -410,7 +410,7 @@ Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](cha
 
 ### Porque é que o meu furo roscado mede menos do que o tamanho que escrevi?
 
-A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga.
+A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga. A linha por baixo de {{ui:prop.diameter}} mostra as duas larguras, e {{ui:thread.counterpart}} adiciona uma peça que serve, com a folga incluída.
 
 Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ Mais informações: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 Na janela {{ui:editor.tool.hollow}}, ativa {{ui:shell.floorOwn}} e define {{ui:shell.floorThickness}}, por exemplo 4 mm sob paredes de 2 mm. Se o corpo já tiver a cavidade criada, seleciona-o e abre {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clica no lado de dentro do fundo, escolhe {{ui:faceTool.direction.out}}, deixa {{ui:faceTool.inset}} em 0 e define {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clica em {{ui:faceTool.apply}}. O tamanho exterior mantém-se como está.
 
 Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Como faço um organizador com compartimentos para uma gaveta?
+
+Adiciona uma caixa um pouco menor do que o interior da gaveta, clica em {{ui:editor.tool.hollow}} e deixa aberta apenas a face {{ui:shell.side.top}}. Abre {{ui:shell.extras}} e ativa {{ui:shell.dividers}}: com {{ui:shell.dividersGrid}} defines quantas ficam na largura e no comprimento; com {{ui:shell.dividersManual}} colocas cada parede, pelo que os compartimentos podem ter tamanhos diferentes. Depois clica em {{ui:shell.apply}}. Para mudar as divisórias mais tarde, abre {{ui:editor.tool.hollow}} nessa caixa outra vez.
+
+Se começares pela caixa exterior, marca {{ui:shell.insert}}: as divisórias passam a ser um tabuleiro separado que cabe dentro. Uma gaveta com um lado aberto só aceita um tabuleiro solto sem divisórias; para uma gaveta dividida, imprime o encaixe como peça própria e coloca-o dentro.
+
+Mais informações: [Esvaziar corpos](chapter:edges-and-hollowing#esvaziar-corpos)
 
 ### Porque ficam as cópias de um padrão circular tão afastadas?
 

@@ -410,7 +410,7 @@ Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas 
 
 ### ¿Por qué mi orificio roscado mide menos de lo que escribí?
 
-El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro. Si el orificio es más estrecho en un extremo que en el otro, la rosca es cónica, a menudo porque viene de un tamaño de tubo NPT cuyas medidas se cambiaron después. Haz clic en {{ui:inspector.threadMakeStraight}} en las propiedades, tanto para el orificio como para el tornillo. {{ui:prop.clearance}} solo cuenta para {{ui:thread.bore}}: una {{ui:thread.rod}} usada como orificio no tiene holgura.
+El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro. Si el orificio es más estrecho en un extremo que en el otro, la rosca es cónica, a menudo porque viene de un tamaño de tubo NPT cuyas medidas se cambiaron después. Haz clic en {{ui:inspector.threadMakeStraight}} en las propiedades, tanto para el orificio como para el tornillo. {{ui:prop.clearance}} solo cuenta para {{ui:thread.bore}}: una {{ui:thread.rod}} usada como orificio no tiene holgura. La línea bajo {{ui:prop.diameter}} muestra ambas medidas, y {{ui:thread.counterpart}} añade una pieza que encaja, con la holgura incluida.
 
 Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#roscas-para-impresion-3d)
 
@@ -511,6 +511,14 @@ Más información: [Espaciado igual](chapter:select-and-arrange#espaciado-igual)
 En la ventana {{ui:editor.tool.hollow}}, activa {{ui:shell.floorOwn}} y ajusta {{ui:shell.floorThickness}}, por ejemplo 4 mm bajo paredes de 2 mm. Si el cuerpo ya está vaciado, selecciónalo y abre {{ui:faceTool.title}} en el grupo {{ui:editor.section.mirrorPattern}}, haz clic en el interior del fondo, elige {{ui:faceTool.direction.out}}, deja {{ui:faceTool.inset}} en 0 y pon {{ui:faceTool.depth}} en el grosor adicional, por ejemplo 2 mm para un fondo de 4 mm bajo paredes de 2 mm. Después haz clic en {{ui:faceTool.apply}}. El tamaño exterior se mantiene como estaba.
 
 Más información: [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
+
+### ¿Cómo hago un separador con compartimentos para un cajón?
+
+Añade una caja un poco más pequeña que el interior del cajón, haz clic en {{ui:editor.tool.hollow}} y deja abierta solo la cara {{ui:shell.side.top}}. Despliega {{ui:shell.extras}} y activa {{ui:shell.dividers}}: con {{ui:shell.dividersGrid}} indicas cuántos van a lo ancho y a lo largo; con {{ui:shell.dividersManual}} colocas cada pared tú mismo, así los compartimentos pueden tener tamaños distintos. Después haz clic en {{ui:shell.apply}}. Para cambiar los separadores más tarde, abre otra vez {{ui:editor.tool.hollow}} en esa caja.
+
+Si partes de la caja exterior, marca {{ui:shell.insert}}: los separadores pasan a ser una bandeja aparte que cabe dentro. Un cajón con un lado abierto solo admite una bandeja suelta sin separadores, así que para un cajón dividido imprime el inserto como pieza propia y mételo dentro.
+
+Más información: [Vaciar cuerpos](chapter:edges-and-hollowing#vaciar-cuerpos)
 
 ### ¿Por qué las copias de un patrón circular quedan tan separadas?
 

@@ -410,7 +410,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 为什么我的螺纹孔量出来比输入的尺寸小？
 
-视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。如果孔的一端比另一端窄，说明螺纹是锥形的，通常是选过 NPT 管尺寸、之后又改了尺寸而留下的。请在属性中点击{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只对{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}没有间隙。
+视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。如果孔的一端比另一端窄，说明螺纹是锥形的，通常是选过 NPT 管尺寸、之后又改了尺寸而留下的。请在属性中点击{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只对{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}没有间隙。{{ui:prop.diameter}}下方的一行显示这两个宽度，{{ui:thread.counterpart}}会添加一个已含间隙的配合零件。
 
 更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 在 {{ui:editor.tool.hollow}} 窗口中开启 {{ui:shell.floorOwn}} 并设置 {{ui:shell.floorThickness}}，例如 2 mm 的侧壁配 4 mm 的底部。如果实体已经掏空，就选中它，在 {{ui:editor.section.mirrorPattern}} 组中打开 {{ui:faceTool.title}}，点击底部内侧，选择 {{ui:faceTool.direction.out}}，将 {{ui:faceTool.inset}} 保持为 0，并把 {{ui:faceTool.depth}} 设为额外增加的厚度，例如在 2 mm 的侧壁下做 4 mm 厚的底部，就设为 2 mm。然后点击 {{ui:faceTool.apply}}。外形尺寸保持不变。
 
 更多：[将面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 怎样给抽屉做一个分格内胆？
+
+添加一个比抽屉内部略小的盒子，点击 {{ui:editor.tool.hollow}}，只让 {{ui:shell.side.top}} 敞开。展开 {{ui:shell.extras}} 并打开 {{ui:shell.dividers}}：用 {{ui:shell.dividersGrid}} 设置横向和纵向各有几块，用 {{ui:shell.dividersManual}} 自己放置每一道壁，这样格子大小可以不同。然后点击 {{ui:shell.apply}}。以后想改隔板，在这个盒子上再次打开 {{ui:editor.tool.hollow}} 即可。
+
+如果从外盒开始，请勾选 {{ui:shell.insert}}：隔板会变成可放入内部的独立托盘。一侧敞开的抽屉只能做不带隔板的活动托盘，因此要做分格抽屉，请把内胆单独打印成一个零件再放进去。
+
+更多：[抽壳实体](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 为什么圆形阵列的副本离得这么远？
 

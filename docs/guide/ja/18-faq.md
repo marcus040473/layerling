@@ -410,7 +410,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 ### ねじ穴が入力したサイズより小さくなるのはなぜですか？
 
-ビューでねじ穴に表示される幅には、入口の面取りが含まれています。面取りはねじそのものより広がっています。そこに 97.5 mm と入力すると、ピッチ 2 mm のねじは約 95.3 mm になり、ピッチも少し変わります。代わりに、プロパティパネルの{{ui:prop.diameter}}に寸法を入力してください。穴と、それに合うボルトの両方に入力し、{{ui:prop.pitch}}も同じ値にします。すると{{ui:prop.clearance}}の値が穴に加わり、穴は広くなります。狭くなることはありません。ねじ山の先端どうしの間で測ると、どのねじ穴も直径より狭くなります。穴の片方の端がもう片方より狭い場合、ねじはテーパーになっています。NPT の管サイズを選んだあとで寸法を変えると、テーパーが残ることがよくあります。穴とボルトの両方で、プロパティの{{ui:inspector.threadMakeStraight}}をクリックしてください。{{ui:prop.clearance}}が効くのは{{ui:thread.bore}}だけです。穴として使う{{ui:thread.rod}}には遊びがありません。
+ビューでねじ穴に表示される幅には、入口の面取りが含まれています。面取りはねじそのものより広がっています。そこに 97.5 mm と入力すると、ピッチ 2 mm のねじは約 95.3 mm になり、ピッチも少し変わります。代わりに、プロパティパネルの{{ui:prop.diameter}}に寸法を入力してください。穴と、それに合うボルトの両方に入力し、{{ui:prop.pitch}}も同じ値にします。すると{{ui:prop.clearance}}の値が穴に加わり、穴は広くなります。狭くなることはありません。ねじ山の先端どうしの間で測ると、どのねじ穴も直径より狭くなります。穴の片方の端がもう片方より狭い場合、ねじはテーパーになっています。NPT の管サイズを選んだあとで寸法を変えると、テーパーが残ることがよくあります。穴とボルトの両方で、プロパティの{{ui:inspector.threadMakeStraight}}をクリックしてください。{{ui:prop.clearance}}が効くのは{{ui:thread.bore}}だけです。穴として使う{{ui:thread.rod}}には遊びがありません。{{ui:prop.diameter}}の下の行に両方の幅が表示され、{{ui:thread.counterpart}}でクリアランス込みの合う部品を追加できます。
 
 くわしくは：[3D プリント用のねじ](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 {{ui:editor.tool.hollow}}のウィンドウで{{ui:shell.floorOwn}}をオンにし、{{ui:shell.floorThickness}}を決めます（たとえば 2 mm の壁に対して 4 mm）。ボディがすでに中空のときは、そのボディを選んで{{ui:editor.section.mirrorPattern}}グループにある{{ui:faceTool.title}}を開きます。底の内側の面をクリックして{{ui:faceTool.direction.out}}を選び、{{ui:faceTool.inset}}を 0 のままにして、{{ui:faceTool.depth}}に増やしたいぶんの厚さを入れます（たとえば 2 mm の壁で底を 4 mm にしたいときは 2 mm）。そのあと{{ui:faceTool.apply}}をクリックします。外側の大きさはそのまま変わりません。
 
 くわしくは：[面を外に押し出す・内にへこませる](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 引き出し用の仕切り付き中箱を作るには？
+
+引き出しの内側より少し小さい箱を追加し、{{ui:editor.tool.hollow}} をクリックして {{ui:shell.side.top}} だけを開けます。{{ui:shell.extras}} を開いて {{ui:shell.dividers}} をオンにします。{{ui:shell.dividersGrid}} では横と縦の枚数を指定し、{{ui:shell.dividersManual}} では壁を一枚ずつ自分で置くので、区画の大きさを変えられます。最後に {{ui:shell.apply}} をクリックします。あとで仕切りを変えるには、その箱で {{ui:editor.tool.hollow}} をもう一度開きます。
+
+外側の箱から作る場合は {{ui:shell.insert}} にチェックを入れると、仕切りが中に収まる別のトレイになります。側面が開いた引き出しには、仕切りのない取り出しトレイしか作れないため、仕切り付きにするには中箱を別の部品として印刷して中に入れてください。
+
+くわしくは：[ボディを中空にする](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 円形パターンのコピーが大きく離れるのはなぜですか？
 

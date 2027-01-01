@@ -410,7 +410,7 @@ Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](
 
 ### De ce gaura mea filetată este mai mică decât mărimea pe care am scris-o?
 
-Lățimea afișată în vedere la o gaură filetată include teșitura de la gură, care este mai largă decât filetul însuși. Dacă scrii acolo 97,5 mm, un filet cu pasul de 2 mm iese de aproximativ 95,3 mm, iar pasul se schimbă și el puțin. Scrie în schimb mărimea la {{ui:prop.diameter}} în panoul de proprietăți, pentru gaură și pentru șurubul potrivit, și dă-le amândurora aceeași valoare la {{ui:prop.pitch}}. Valoarea {{ui:prop.clearance}} se adaugă apoi la gaură și o face mai largă, niciodată mai îngustă. Măsurată între vârfurile filetului, orice gaură filetată este mai îngustă decât diametrul ei. Dacă gaura este mai îngustă la un capăt decât la celălalt, filetul este conic, adesea rămas de la o mărime de țeavă NPT ale cărei dimensiuni au fost schimbate ulterior. Apasă {{ui:inspector.threadMakeStraight}} în proprietăți, atât la gaură, cât și la șurub. {{ui:prop.clearance}} contează doar pentru {{ui:thread.bore}}: o {{ui:thread.rod}} folosită ca gaură nu are joc.
+Lățimea afișată în vedere la o gaură filetată include teșitura de la gură, care este mai largă decât filetul însuși. Dacă scrii acolo 97,5 mm, un filet cu pasul de 2 mm iese de aproximativ 95,3 mm, iar pasul se schimbă și el puțin. Scrie în schimb mărimea la {{ui:prop.diameter}} în panoul de proprietăți, pentru gaură și pentru șurubul potrivit, și dă-le amândurora aceeași valoare la {{ui:prop.pitch}}. Valoarea {{ui:prop.clearance}} se adaugă apoi la gaură și o face mai largă, niciodată mai îngustă. Măsurată între vârfurile filetului, orice gaură filetată este mai îngustă decât diametrul ei. Dacă gaura este mai îngustă la un capăt decât la celălalt, filetul este conic, adesea rămas de la o mărime de țeavă NPT ale cărei dimensiuni au fost schimbate ulterior. Apasă {{ui:inspector.threadMakeStraight}} în proprietăți, atât la gaură, cât și la șurub. {{ui:prop.clearance}} contează doar pentru {{ui:thread.bore}}: o {{ui:thread.rod}} folosită ca gaură nu are joc. Rândul de sub {{ui:prop.diameter}} arată ambele lățimi, iar {{ui:thread.counterpart}} adaugă o piesă potrivită, cu jocul inclus.
 
 Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -511,6 +511,14 @@ Mai mult: [Goluri egale](chapter:select-and-arrange#equal-gaps)
 În fereastra {{ui:editor.tool.hollow}} activează {{ui:shell.floorOwn}} și stabilește {{ui:shell.floorThickness}}, de exemplu 4 mm sub pereți de 2 mm. Când corpul este deja gol în interior, selectează-l și deschide {{ui:faceTool.title}} din grupul {{ui:editor.section.mirrorPattern}}, fă clic pe interiorul fundului, alege {{ui:faceTool.direction.out}}, lasă {{ui:faceTool.inset}} la 0 și stabilește {{ui:faceTool.depth}} la grosimea suplimentară, de exemplu 2 mm pentru un fund de 4 mm sub pereți de 2 mm. Apoi fă clic pe {{ui:faceTool.apply}}. Dimensiunea exterioară rămâne neschimbată.
 
 Mai mult: [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Cum fac un organizator cu compartimente pentru un sertar?
+
+Adaugă o cutie puțin mai mică decât interiorul sertarului, dă clic pe {{ui:editor.tool.hollow}} și lasă deschisă doar fața {{ui:shell.side.top}}. Desfă {{ui:shell.extras}} și activează {{ui:shell.dividers}}: cu {{ui:shell.dividersGrid}} stabilești câte merg în lățime și în lungime, cu {{ui:shell.dividersManual}} pui tu fiecare perete, astfel compartimentele pot avea mărimi diferite. Apoi dă clic pe {{ui:shell.apply}}. Pentru a schimba separatoarele mai târziu, deschide din nou {{ui:editor.tool.hollow}} pe acea cutie.
+
+Dacă pornești de la cutia exterioară, bifează {{ui:shell.insert}}: separatoarele devin o tavă separată care intră în interior. Un sertar cu o latură deschisă primește doar o tavă liberă fără separatoare, așa că pentru un sertar compartimentat tipărește inserția ca piesă separată și pune-o înăuntru.
+
+Mai mult: [Scobirea corpurilor](chapter:edges-and-hollowing#scobirea-corpurilor)
 
 ### De ce sunt copiile unui model circular atât de departe una de alta?
 

@@ -410,7 +410,7 @@ Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solid
 
 ### Dlaczego mój otwór gwintowany jest mniejszy niż wpisany rozmiar?
 
-Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica. Jeśli otwór jest z jednej strony węższy niż z drugiej, gwint jest stożkowy, często po rozmiarze rury NPT, którego wymiary później zmieniono. Kliknij {{ui:inspector.threadMakeStraight}} we właściwościach, dla otworu i dla śruby. {{ui:prop.clearance}} liczy się tylko dla typu {{ui:thread.bore}}: {{ui:thread.rod}} użyty jako otwór nie ma luzu.
+Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica. Jeśli otwór jest z jednej strony węższy niż z drugiej, gwint jest stożkowy, często po rozmiarze rury NPT, którego wymiary później zmieniono. Kliknij {{ui:inspector.threadMakeStraight}} we właściwościach, dla otworu i dla śruby. {{ui:prop.clearance}} liczy się tylko dla typu {{ui:thread.bore}}: {{ui:thread.rod}} użyty jako otwór nie ma luzu. Wiersz pod polem {{ui:prop.diameter}} pokazuje obie szerokości, a {{ui:thread.counterpart}} dodaje pasującą część razem z luzem.
 
 Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
 
@@ -511,6 +511,14 @@ Więcej: [Równe odstępy](chapter:select-and-arrange#rowne-odstepy)
 W oknie {{ui:editor.tool.hollow}} włącz {{ui:shell.floorOwn}} i ustaw {{ui:shell.floorThickness}}, na przykład 4 mm pod ściankami o grubości 2 mm. Jeśli bryła jest już wydrążona, zaznacz ją i otwórz {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}}, kliknij wnętrze dna, wybierz {{ui:faceTool.direction.out}}, zostaw {{ui:faceTool.inset}} na 0 i ustaw {{ui:faceTool.depth}} na dodatkową grubość, na przykład 2 mm dla dna o grubości 4 mm pod ściankami o grubości 2 mm. Potem kliknij {{ui:faceTool.apply}}. Wymiary zewnętrzne pozostają bez zmian.
 
 Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
+
+### Jak zrobić wkład z przegródkami do szuflady?
+
+Dodaj pudełko nieco mniejsze niż wnętrze szuflady, kliknij {{ui:editor.tool.hollow}} i zostaw otwartą tylko ściankę {{ui:shell.side.top}}. Rozwiń {{ui:shell.extras}} i włącz {{ui:shell.dividers}}: w trybie {{ui:shell.dividersGrid}} ustawiasz, ile przegród idzie w poprzek i wzdłuż, w trybie {{ui:shell.dividersManual}} sam ustawiasz każdą ściankę, więc przegródki mogą mieć różne rozmiary. Potem kliknij {{ui:shell.apply}}. Aby później zmienić przegrody, ponownie otwórz {{ui:editor.tool.hollow}} na tym pudełku.
+
+Jeśli zaczynasz od pudełka zewnętrznego, zaznacz {{ui:shell.insert}}: przegrody stają się osobną tacką, która mieści się w środku. Szuflada z otwartym bokiem dostaje tylko luźną tackę bez przegród, dlatego do dzielonej szuflady wydrukuj wkład jako osobną część i włóż go do środka.
+
+Więcej: [Drążenie brył](chapter:edges-and-hollowing#drazenie-bryl)
 
 ### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
 

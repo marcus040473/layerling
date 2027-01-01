@@ -410,7 +410,7 @@ Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-
 
 ### Varför mäter mitt gängade hål mindre än måttet jag skrev in?
 
-Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter. Är hålet smalare i ena änden än i den andra är gängan konisk, ofta kvar från en NPT-rörstorlek vars mått ändrades senare. Klicka på {{ui:inspector.threadMakeStraight}} i egenskaperna, både för hålet och för bulten. {{ui:prop.clearance}} räknas bara för {{ui:thread.bore}}: en {{ui:thread.rod}} som används som hål har inget spelrum.
+Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter. Är hålet smalare i ena änden än i den andra är gängan konisk, ofta kvar från en NPT-rörstorlek vars mått ändrades senare. Klicka på {{ui:inspector.threadMakeStraight}} i egenskaperna, både för hålet och för bulten. {{ui:prop.clearance}} räknas bara för {{ui:thread.bore}}: en {{ui:thread.rod}} som används som hål har inget spelrum. Raden under {{ui:prop.diameter}} visar båda bredderna, och {{ui:thread.counterpart}} lägger till en del som passar, med spelet inräknat.
 
 Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
 
@@ -511,6 +511,14 @@ Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ in {{ui:shell.floorThickness}}, till exempel 4 mm under 2 mm tjocka väggar. Är kroppen redan urgröpt markerar du den och öppnar {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klickar på insidan av botten, väljer {{ui:faceTool.direction.out}}, låter {{ui:faceTool.inset}} stå på 0 och ställer in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
+
+### Hur gör jag en insats med fack till en låda?
+
+Lägg till en låda som är lite mindre än insidan av byrålådan, klicka på {{ui:editor.tool.hollow}} och låt bara {{ui:shell.side.top}} vara öppen. Fäll ut {{ui:shell.extras}} och slå på {{ui:shell.dividers}}: med {{ui:shell.dividersGrid}} anger du hur många som går på tvären och på längden, med {{ui:shell.dividersManual}} placerar du varje vägg själv, så att facken kan ha olika storlek. Klicka sedan på {{ui:shell.apply}}. Vill du ändra mellanväggarna senare öppnar du {{ui:editor.tool.hollow}} på den lådan igen.
+
+Börjar du i stället med ytterlådan kryssar du i {{ui:shell.insert}}: mellanväggarna blir en egen bricka som passar inuti. En byrålåda med en öppen sida får bara en lös bricka utan mellanväggar, så för en indelad byrålåda skriver du ut insatsen som en egen del och lägger den i.
+
+Mer: [Gröpa ur kroppar](chapter:edges-and-hollowing#groepa-ur-kroppar)
 
 ### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
 
