@@ -2305,7 +2305,13 @@ export function vaseChecks(input) {
   const ranges = []
   // With a teapot lid the body ends at the cut; the lid prints upside down and is checked as it lies (below).
   const teapot = p.lidMode === 'kanne' ? floorLayout(p).teapot : null
-  for (let z = dz; z < (teapot ? teapot.cut : H) - dz; z += 1) {
+  const heights = []
+  for (let z = dz; z < (teapot ? teapot.cut : H) - dz; z += 1) heights.push(z)
+  // A top drawn in (`taper`) overhangs on its inside. The steps stop short of the last millimetre, where a low one may
+  // have all of its slope. (With a teapot lid that end is the lid's, which is checked as it lies.)
+  const closesFrom = shape.ends?.top > 0 && !teapot ? H - shape.ends.top : Infinity
+  if (closesFrom < H) heights.push(H - dz)
+  for (const z of heights) {
     let rowWorst = 0
     for (let k = 0; k < N; k++) {
       const th = (2 * Math.PI * k) / N
@@ -2315,6 +2321,7 @@ export function vaseChecks(input) {
       // Normal (r, -r_theta, -r r_z) in the co-rotating frame; pointing down when r_z > 0.
       const nz = (-r * rZ) / Math.hypot(r, rTheta, r * rZ)
       if (-nz > rowWorst) rowWorst = -nz
+      if (z > closesFrom && nz > rowWorst) rowWorst = nz
     }
     if (rowWorst > limit) {
       const last = ranges.at(-1)

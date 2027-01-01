@@ -107,6 +107,10 @@ describe("a vase or lampshade narrowed at its ends, each from a height of its ow
     const overhang = (settings: object) => vaseChecks({ ...SHADE, taper: "gerade", ...settings }).some((note) => note.startsWith("Überhang"));
     expect(overhang({ taperBaseHeight: 20, taperBaseWidth: 50 })).toBe(true);
     expect(overhang({ taperBaseHeight: 40, taperBaseWidth: 85 })).toBe(false);
+    // A top that closes in too flat overhangs on its inside, also when it does so within the last millimetre.
+    expect(overhang({ taperBaseHeight: 0, taperTopHeight: 20, taperTopWidth: 50 })).toBe(true);
+    expect(overhang({ taperBaseHeight: 0, taperTopHeight: 1, taperTopWidth: 50 })).toBe(true);
+    expect(overhang({ taperBaseHeight: 0, taperTopHeight: 40, taperTopWidth: 85 })).toBe(false);
   });
 
   it("is a setting like the others: kept in the frame, told apart from the defaults, no exact body", () => {
