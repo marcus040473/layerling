@@ -14,7 +14,7 @@ import { sanitizeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefault
 import { portableSurfaceTexture } from "@/lib/surfaceTextureMemory";
 import { collapseShortEdges, flipSmoother, prepareSurfaceBase, RANK_FIXED, sliceByField, subdivide, surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { SURFACE_TEXTURE_LABELS, surfaceTextureLayersToMake } from "@/lib/surfaceTextureShape";
-import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
+import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_RIMS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 
 /*
@@ -88,16 +88,17 @@ const meshVolume = ({ vertices: v, indices: I }: { vertices: Float64Array; indic
 describe("the tufted pattern's settings", () => {
   it("is a pattern of its own with a name for every choice, and starts raised with buttons", () => {
     expect(SURFACE_TEXTURE_PATTERNS).toContain("tufted");
-    expect(normalizeSurfaceTexture({ pattern: "tufted" })).toMatchObject({ spacing: 12, depth: 2, direction: "outward", tuftStyle: "diamond", tuftSeam: "crease", tuftButton: "round", tuftSurface: "smooth", tuftButtonSurface: "smooth", tuftButtonPart: false });
+    expect(normalizeSurfaceTexture({ pattern: "tufted" })).toMatchObject({ spacing: 12, depth: 2, direction: "outward", tuftStyle: "diamond", tuftSeam: "crease", tuftButton: "round", tuftSurface: "smooth", tuftButtonSurface: "smooth", tuftButtonPart: false, tuftRim: "plain" });
     expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftStyle)).toEqual([...TUFT_STYLES]);
     expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftSeam)).toEqual([...TUFT_SEAMS]);
+    expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftRim)).toEqual([...TUFT_RIMS]);
     expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftButton)).toEqual([...TUFT_BUTTONS]);
     expect(Object.keys(SURFACE_TEXTURE_LABELS.tuftSurface)).toEqual([...TUFT_BUTTON_SURFACES]);
   });
 
   it("keeps every number within its limits and replaces a choice it does not know", () => {
     const keys = Object.keys(SURFACE_TEXTURE_LIMITS).filter((key) => key.startsWith("tuft")) as (keyof typeof SURFACE_TEXTURE_LIMITS)[];
-    expect(keys).toHaveLength(12);
+    expect(keys).toHaveLength(13);
     const low = normalizeSurfaceTexture({ pattern: "tufted", ...Object.fromEntries(keys.map((key) => [key, -1e6])) }) as unknown as Record<string, number>;
     const high = normalizeSurfaceTexture({ pattern: "tufted", ...Object.fromEntries(keys.map((key) => [key, 1e6])) }) as unknown as Record<string, number>;
     for (const key of keys) expect([low[key], high[key]], key).toEqual([...SURFACE_TEXTURE_LIMITS[key]]);
@@ -109,7 +110,7 @@ describe("the tufted pattern's settings", () => {
     const tool = (tools as unknown as { name: string; inputSchema: { properties: Record<string, Property> } }[]).find((entry) => entry.name === "layerling_texture_surface")!;
     const given = tool.inputSchema.properties;
     expect(given.pattern.enum).toContain("tufted");
-    const choices: Record<string, readonly string[]> = { tuftStyle: TUFT_STYLES, tuftSeam: TUFT_SEAMS, tuftSurface: TUFT_SURFACES, tuftButton: TUFT_BUTTONS, tuftButtonSurface: TUFT_BUTTON_SURFACES };
+    const choices: Record<string, readonly string[]> = { tuftStyle: TUFT_STYLES, tuftSeam: TUFT_SEAMS, tuftRim: TUFT_RIMS, tuftSurface: TUFT_SURFACES, tuftButton: TUFT_BUTTONS, tuftButtonSurface: TUFT_BUTTON_SURFACES };
     for (const [key, values] of Object.entries(choices)) expect(given[key].enum, key).toEqual([...values]);
     const start = normalizeSurfaceTexture({ pattern: "tufted" }) as unknown as Record<string, unknown>;
     for (const key of Object.keys(start).filter((name) => name.startsWith("tuft"))) {
@@ -233,6 +234,21 @@ describe("the tufted pattern's cushions", () => {
   });
 });
 
+/** Which share of a body's surface hangs over further than 60 degrees. */
+function hangingShare({ vertices: v, indices: I }: { vertices: Float64Array; indices: Uint32Array }) {
+  let hanging = 0, all = 0;
+  for (let t = 0; t < I.length; t += 3) {
+    const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+    const p = [0, 1, 2].map((k) => v[b + k] - v[a + k]), q = [0, 1, 2].map((k) => v[c + k] - v[a + k]);
+    const n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+    const area = Math.hypot(...n) / 2;
+    all += area;
+    // What lies on the bed does not hang.
+    if (v[a + 1] + v[b + 1] + v[c + 1] > 0.3 && n[1] / (2 * area || 1) < -Math.sin(Math.PI / 3)) hanging += area;
+  }
+  return hanging / all;
+}
+
 describe("tufting made on bodies", () => {
   const made = new Map<string, ReturnType<typeof layoutOf>>();
   beforeAll(() => {
@@ -258,20 +274,7 @@ describe("tufting made on bodies", () => {
   });
 
   it("prints on upright walls without supports: hardly any of it hangs over further than 60 degrees", () => {
-    for (const name of ["box", "cylinder", "octagon", "lampshade"]) {
-      const { vertices: v, indices: I } = made.get(name)!;
-      let hanging = 0, all = 0;
-      for (let t = 0; t < I.length; t += 3) {
-        const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
-        const p = [0, 1, 2].map((k) => v[b + k] - v[a + k]), q = [0, 1, 2].map((k) => v[c + k] - v[a + k]);
-        const n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
-        const area = Math.hypot(...n) / 2;
-        all += area;
-        // What lies on the bed does not hang.
-        if (v[a + 1] + v[b + 1] + v[c + 1] > 0.3 && n[1] / (2 * area || 1) < -Math.sin(Math.PI / 3)) hanging += area;
-      }
-      expect(hanging / all, name).toBeLessThan(0.01);
-    }
+    for (const name of ["box", "cylinder", "octagon", "lampshade"]) expect(hangingShare(made.get(name)!), name).toBeLessThan(0.01);
   });
 
   it("leaves a plain frame along a pyramid's slanted edges, where the cushions of two sides would meet", () => {
@@ -310,6 +313,78 @@ describe("tufting made on bodies", () => {
       for (const { indices } of [apart.part!, apart.under!]) expect(surfaceMeshReport(indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
     }
   }, 60_000);
+});
+
+describe("the roll along tufting's edges", () => {
+  const made = new Map<string, ReturnType<typeof layoutOf>>();
+  beforeAll(() => {
+    for (const name of ["box", "cylinder", "cup", "pyramid"]) made.set(name, layoutOf(BODIES[name], { tuftRim: "stitched", tuftRimWidth: 4, topFree: 0 }));
+  }, 120_000);
+
+  it("leaves the bodies closed, goes no further out than the depth, and prints without supports", () => {
+    for (const [name, result] of made) expect(surfaceMeshReport(result.indices), name).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+    for (const name of ["box", "cylinder"]) {
+      const { vertices: v, indices: I } = made.get(name)!;
+      for (const i of new Set(I)) {
+        const [x, z] = [Math.abs(v[i * 3]), Math.abs(v[i * 3 + 2])];
+        expect(name === "box" ? Math.max(x, z) : Math.hypot(x, z)).toBeLessThan((name === "box" ? 20 : 18) + 2 + 1e-3);
+      }
+      expect(hangingShare(made.get(name)!), name).toBeLessThan(0.02);
+    }
+  });
+
+  it("rises round beside the edge and comes down to the body again on both sides, a seam of stitches beside it", () => {
+    const at = (settings: Settings) => {
+      const s = normalizeSurfaceTexture({ pattern: "tufted", tuftRimWidth: 4, ...settings });
+      const layout = makeSurfaceTextureLayout(prepareSurfaceBase(insideToScreenPositions(BODIES.box)), s);
+      return (x: number, y: number) => surfaceTextureValueAt(x, -20, y, 0, -1, 0, s, layout);
+    };
+    const middle = (value: ReturnType<typeof at>, from: number, to: number) => Math.max(...Array.from({ length: 41 }, (_, k) => value(0, from + ((to - from) * k) / 40)));
+    const plain = at({}), piping = at({ tuftRim: "piping" }), stitched = at({ tuftRim: "stitched" });
+    // From the front's bottom edge: 1 mm of frame, as without a roll, then the roll's 4 mm, then the cushions.
+    for (const value of [plain, piping, stitched]) expect(middle(value, 0, 0.99)).toBe(0);
+    expect(middle(piping, 2, 4)).toBeGreaterThan(0.8);
+    expect(piping(0, 5)).toBeLessThan(0.05);
+    expect(middle(piping, 7, 9)).toBeGreaterThan(0.5);
+    // A seam takes a share of that width, and along it the stitches go up and down.
+    expect(middle(stitched, 2, 3.5)).toBeGreaterThan(0.5);
+    expect(stitched(0, 5)).toBeLessThan(0.05);
+    const along = Array.from({ length: 200 }, (_, k) => stitched(-8 + k * 0.08, 4.5));
+    expect(Math.max(...along) - Math.min(...along)).toBeGreaterThan(0.1);
+  });
+
+  it("is straight between the places it is cut at on a round body: no pimples along its rings", () => {
+    const { vertices: v, indices: I } = made.get("cylinder")!;
+    // The roll at the foot of the wall: every place at one height lies equally far out.
+    const rings = new Map<number, number[]>();
+    for (const i of new Set(I)) {
+      const [out, y] = [Math.hypot(v[i * 3], v[i * 3 + 2]), v[i * 3 + 1]];
+      if (y > 0.5 && y < 2.5 && out > 18) rings.set(Math.round(y * 50), [...(rings.get(Math.round(y * 50)) ?? []), out]);
+    }
+    expect(rings.size).toBeGreaterThan(2);
+    for (const [height, outs] of rings) expect(Math.max(...outs) - Math.min(...outs), String(height)).toBeLessThan(0.15);
+  });
+
+  it("gives a cut stone no thorns at its corners where the buttons are a part of their own", () => {
+    const { part } = layoutOf(BODIES.box, { spacing: 20, patternPart: true, tuftButtonPart: true, tuftButton: "faceted", tuftButtonSize: 6, tuftSurface: "smooth" });
+    expect(surfaceMeshReport(part!.indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+    // Button by button, over the triangles that hang together: none reaches further from its middle than the corners
+    // of an octagon 6 mm from side to side.
+    const { vertices: v, indices: I } = part!;
+    const parent = Array.from({ length: v.length / 3 }, (_, i) => i);
+    const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i])));
+    for (let t = 0; t < I.length; t += 3) for (const k of [1, 2]) parent[root(I[t + k])] = root(I[t]);
+    const buttons = new Map<number, number[]>();
+    for (const i of new Set(I)) buttons.set(root(i), [...(buttons.get(root(i)) ?? []), i]);
+    expect(buttons.size).toBeGreaterThan(3);
+    for (const places of buttons.values()) {
+      const spans = [0, 1, 2].map((axis) => places.map((i) => v[i * 3 + axis])).map((given) => [Math.min(...given), Math.max(...given)]);
+      const middles = spans.map(([low, high]) => (low + high) / 2);
+      // The thin way through a button is the way out of its face.
+      const out = spans.map(([low, high]) => high - low).reduce((least, size, axis, all) => (size < all[least] ? axis : least), 0);
+      for (const i of places) expect(Math.hypot(...[0, 1, 2].filter((axis) => axis !== out).map((axis) => v[i * 3 + axis] - middles[axis]))).toBeLessThan(3 / Math.cos(Math.PI / 8) + 0.03);
+    }
+  });
 });
 
 describe("what tufting needs of the mesh", () => {
@@ -397,5 +472,21 @@ describe("what tufting needs of the mesh", () => {
       const twice = (moved[q] - moved[p]) * (moved[r + 1] - moved[p + 1]) - (moved[q + 1] - moved[p + 1]) * (moved[r] - moved[p]);
       expect(twice).toBeGreaterThan(0.5);
     }
+  });
+});
+
+describe("tufting beyond the budget", () => {
+  it("gives up early on tiny cushions, closed and said to be limited, instead of cutting for minutes", () => {
+    const limit = 60000;
+    const made = createSurfaceTextureSession(BODIES.box).apply(normalizeSurfaceTexture({ pattern: "tufted", spacing: 0.5, detail: "coarse" }), { maxTriangles: limit });
+    expect(made.stats.limited).toBe(true);
+    expect(made.stats.triangles).toBeLessThanOrEqual(limit);
+    expect(surfaceMeshReport(made.indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+  }, 60_000);
+
+  it("says the width the cushions have round a cylinder, not the one asked for", () => {
+    const { stats } = createSurfaceTextureSession(BODIES.cylinder).apply(normalizeSurfaceTexture({ pattern: "tufted", spacing: 12, detail: "coarse" }));
+    expect(stats.around).toBe(9);
+    expect(stats.spacing).toBeCloseTo((2 * Math.PI * 18) / 9, 1);
   });
 });

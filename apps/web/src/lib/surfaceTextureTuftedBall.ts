@@ -44,7 +44,9 @@ export type TuftBall = {
   size: () => number;
   /** How far inside the tufting's ends it lies, mm (Infinity: it has none). */
   within: () => number;
-  /** The same for a place (u, v) of the lattice of `chart`. */
+  /** How far round the axis it lies, mm along the nearer end, and how long that end is. */
+  round: () => [number, number];
+  /** The same as `within` for a place (u, v) of the lattice of `chart`. */
   withinAt: (chart: number, u: number, v: number) => number;
   /** From a place (u, v) of the lattice of `chart` to the point asked about. */
   from: (chart: number, u: number, v: number) => TuftBallOffset;
@@ -399,6 +401,11 @@ export function tuftBall(body: TuftBallBody, kind: TuftBallKind, asked: number):
     from > 2 ? along[from] + body.shortTop : -Infinity,
     to < STEPS - 2 ? along[to] - body.shortBottom : Infinity,
   ];
+  /** How far from the axis the tufting's ends lie. */
+  const endRadius = ends.map((end) => {
+    const k = Number.isFinite(end) ? along.findIndex((at) => at >= end) : -1;
+    return k < 0 ? 0 : round[k] * Math.sin(turns[k]);
+  });
   const inEnds = (at: number) => Math.min(at - ends[0], ends[1] - at);
   const spotAt = (f: number, u: number, v: number): Spot => {
     const key = Math.round(u * 50) * 2 ** 24 + Math.round(v * 50);
@@ -453,6 +460,10 @@ export function tuftBall(body: TuftBallBody, kind: TuftBallKind, asked: number):
     place: (f) => placeOf(way, f),
     beside: (plane) => dot(way, planes[plane]) * here,
     within: () => inEnds(arc),
+    round: () => {
+      const wide = endRadius[arc - ends[0] < ends[1] - arc ? 0 : 1];
+      return [(Math.atan2(way[1], way[0]) + Math.PI) * wide, 2 * Math.PI * wide];
+    },
     withinAt: (f, u, v) => spotAt(f, u, v).within,
     from: (f, u, v) => {
       const spot = spotAt(f, u, v);

@@ -41,7 +41,7 @@ Claude chats read Stefan's discussions, issues and PRs through Marcus's n8n work
 5. No debug writes in tests or sources (`writeFileSync` to /tmp or /dev/null, `console.log`); a guard test checks that.
 6. **The review loop.** New work starts from Stefan's newest `upstream/main`, one topic per branch. Before any work is
    reported as finished it goes through `uebergabe/PRUEFSCHLEIFE.md`: all checks green, then Google Gemini reads the
-   change (`uebergabe/werkzeuge/gegenlesen.mjs`), every point is checked and fixed, at most 5 rounds, then a status
+   change (through Marcus's n8n workflow, or else `uebergabe/werkzeuge/gegenlesen.mjs`), every point is checked and fixed, at most 5 rounds, then a status
    report to Marcus. A helper without the key for Gemini says so in its report instead of skipping this silently.
 
 ## Setup
