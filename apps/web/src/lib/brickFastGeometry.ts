@@ -575,7 +575,7 @@ export function fastBrickPiece(rt: Runtime, keep: Keep, settings: BrickSettings,
   const W = settings.brickWidth;
   if (L < 4 || W < 4 || L * W < FAST_CELL_THRESHOLD) return null;
   const type = settings.brickType;
-  if (type === "block" || type === "plate" || type === "tile" || type === "baseplate") {
+  if (type === "block") {
     return buildIndexedRectBrick(rt, keep, settings, m, settings.brickHollow);
   }
   if (type === "door" || type === "window") {
