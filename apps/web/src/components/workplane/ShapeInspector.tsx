@@ -14625,7 +14625,7 @@ export function ShapeInspector({
                 {(() => {
                   // What the tilted body measures in space, read only: its own measures cannot say how high it stands (#1730).
                   const box = measuredForView(() => alignBounds(shape));
-                  const size = (value: number) => shownNumber(formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1));
+                  const size = (value: number) => shownNumber(formatLengthMm(value, workspace.accuracy, workspace));
                   return (
                     <p className="cylinder-wrap-hint">
                       {t("prop.tiltedOverall", { length: size(box.maxZ - box.minZ), width: size(box.maxX - box.minX), height: size(box.maxY - box.minY), unit: lengthDisplayUnit(workspace).label })}
@@ -16306,7 +16306,7 @@ function NameTagCard({
   // A long text takes no letter edge (MAX_EDGED_TEXT_LENGTH): the buttons are greyed out and a line says why.
   const edgeAllowed = textAllowsEdge(source);
   const writeLayers = (next: TextLayer[]) => onLayerText({ layers: next });
-  const shown = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
+  const shown = (value: number) => shownNumber(formatLengthMm(value, workspace.accuracy, workspace));
   // The finished width, as for an icon tag (Discussion #2059): the letter size that gives it follows from the letters' width now.
   const finishedNow = nameTagFinishedWidth(source, layers);
   const finishedAt = (letters: number) => nameTagFinishedWidth({ ...source, ...textLetterSizePatch(source, letters) }, layers);
@@ -17869,7 +17869,7 @@ function IconTagCard({ shapeId, controls, layerSteps, workspace, disabled, onInt
     { id: "iconWidth", label: t("iconTag.iconWidth"), value: iconTagFinishedWidth(stack), min: MIN_ICON_TAG_WIDTH + 2 * iconLayersReach(stack.layers), max: MAX_ICON_TAG_WIDTH + 2 * iconLayersReach(stack.layers), step: 0.5, hint: t("iconTag.iconWidthHint"), onChange: (finishedWidth) => onLayer({ finishedWidth }) },
     { id: "iconTagCount", label: t("iconTag.count"), value: count, min: 1, max: MAX_ICON_TAGS, step: 1, hint: t("iconTag.countHint"), onChange: (value) => { setFitNote(false); setCount(normalizeIconTagCount(value)); } },
   ];
-  const shown = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
+  const shown = (value: number) => shownNumber(formatLengthMm(value, workspace.accuracy, workspace));
   const fill = () => {
     const fits = iconTagFitCount(controls.footprint, plate);
     setFitNote(fits === 0);
@@ -20752,7 +20752,7 @@ export function GroupHolesCard({
         />
         {circles.map((circle, index) => {
           const key = circle.paths.map((path) => path.join(".")).join("|");
-          const holeSize = formatPropertyNumber(millimetersToDisplay(circle.holeDiameter, workspace), workspace.accuracy, 0.1);
+          const holeSize = shownNumber(formatLengthMm(circle.holeDiameter, workspace.accuracy, workspace));
           return (
             <RangeProperty
               key={key}

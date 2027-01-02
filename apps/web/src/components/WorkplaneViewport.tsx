@@ -108,7 +108,7 @@ import type { TurnPictures } from "@/lib/turnRecording";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
-import { currentZeroThresholdMm, displayStepFromMillimeters, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
+import { currentZeroThresholdMm, displayStepFromMillimeters, displayToMillimeters, formatFractionalInches, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, showsInchFractions, parseLengthInput } from "@/lib/measurementUnits";
 import { computeCornerRulerRelativeCoordinates, cornerRulerArmLength, cornerRulerElevationArmLength, toggledCornerRulerArms, cornerRulerAxisModes, cornerRulerPlateArms, cornerRulerFrameForWorkplane, cornerRulerShiftVector, pointAlongRuler, rotateCornerRulerFrame, rulerDimensionMatch, toggledCornerRulerAxis, toggledCornerRulerMode, type CornerRulerAxis, type RulerDimensionField } from "@/lib/rulerDimensions";
 import { createMoveDimensionOverlay, type MoveDimensionAxis, type MoveDimensionOverlayData, moveDimensionHolds, typedMoveDelta } from "@/lib/moveDimensionLines";
 import { computeOriginAxisDistance, createOriginDimensionOverlay, type OriginDimensionOverlayData } from "@/lib/originDimensionLines";
@@ -3340,7 +3340,7 @@ export function WorkplaneViewport({
     const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(sign * settings.offset, display);
     const base = lengthFieldWheelStep(wheelBaseStep(millimetersToDisplay(bounds.min, display), millimetersToDisplay(bounds.max, display), 0, lengthDisplayUnit(display).label === "in"));
     const next = wheelNextValue(current, direction, base, keys);
-    const shown = String(Math.round(next * 1000) / 1000 || 0);
+    const shown = formatSectionOffsetDisplay(next, display);
     sectionOffsetDraftRef.current = shown;
     setSectionOffsetDraft(shown);
     sectionWheelShownRef.current = shown;
@@ -3357,7 +3357,7 @@ export function WorkplaneViewport({
     const sign = sectionSettingsRef.current.axis === "z" ? -1 : 1;
     const wheelShown = sectionWheelShownRef.current;
     if (!sectionOffsetEditedRef.current || (wheelShown !== null && sectionOffsetDraftRef.current === wheelShown)) {
-      const nextShown = String(Math.round(millimetersToDisplay(sign * sectionSettingsRef.current.offset, workspace) * 1000) / 1000 || 0);
+      const nextShown = formatSectionOffsetDisplay(millimetersToDisplay(sign * sectionSettingsRef.current.offset, workspace), workspace);
       sectionWheelShownRef.current = null;
       sectionOffsetDraftRef.current = nextShown;
       setSectionOffsetDraft(nextShown);
@@ -3365,7 +3365,7 @@ export function WorkplaneViewport({
       const parsed = parseLengthInput(sectionOffsetDraftRef.current, prevUnit.workspace);
       if (Number.isFinite(parsed)) {
         const mm = displayToMillimeters(parsed, prevUnit.workspace);
-        const nextShown = String(Math.round(millimetersToDisplay(mm, workspace) * 1000) / 1000 || 0);
+        const nextShown = formatSectionOffsetDisplay(millimetersToDisplay(mm, workspace), workspace);
         sectionWheelShownRef.current = null;
         sectionOffsetDraftRef.current = nextShown;
         setSectionOffsetDraft(nextShown);
@@ -14098,7 +14098,8 @@ export function WorkplaneViewport({
                 const fine = sectionFineWindow(bounds);
                 // The Y cut counts towards the back like the position fields (#182); inside it is z.
                 const sign = sectionSettings.axis === "z" ? -1 : 1;
-                const shown = Math.round(millimetersToDisplay(sign * sectionSettings.offset, workspace) * 1000) / 1000 || 0;
+                const valueDisplay = millimetersToDisplay(sign * sectionSettings.offset, workspace);
+                const shown = formatSectionOffsetDisplay(valueDisplay, workspace);
                 const finishFine = () => {
                   sectionFineCleanupRef.current?.();
                   sectionFineCleanupRef.current = null;
@@ -14117,12 +14118,12 @@ export function WorkplaneViewport({
                       type="text"
                       inputMode={lengthDisplayUnit(workspace).label === "in" || sectionMinDisplay < 0 ? "text" : "decimal"}
                       className="section-number-input"
-                      value={sectionOffsetDraft ?? String(shown)}
+                      value={sectionOffsetDraft ?? shown}
                       onFocus={(e) => {
                         sectionWheelShownRef.current = null;
                         sectionOffsetEditedRef.current = false;
                         sectionOffsetCancelRef.current = false;
-                        setSectionOffsetDraft(String(shown));
+                        setSectionOffsetDraft(shown);
                         e.currentTarget.select();
                       }}
                       onInput={() => {
@@ -14189,7 +14190,7 @@ export function WorkplaneViewport({
                       {showSectionStepButtons ? (
                         <SectionOffsetStepper
                           label={t("camera.sectionOffset")}
-                          valueDisplay={shown}
+                          valueDisplay={valueDisplay}
                           minDisplay={sectionMinDisplay}
                           maxDisplay={sectionMaxDisplay}
                           draft={sectionOffsetDraft}
@@ -14197,7 +14198,7 @@ export function WorkplaneViewport({
                           workspace={workspace}
                           inputRef={sectionOffsetInputRef}
                           onStep={(nextDisplay) => {
-                            const shownNext = String(Math.round(nextDisplay * 1000) / 1000 || 0);
+                            const shownNext = formatSectionOffsetDisplay(nextDisplay, workspace);
                             sectionWheelShownRef.current = shownNext;
                             sectionOffsetEditedRef.current = false;
                             if (sectionOffsetDraft !== null) setSectionOffsetDraft(shownNext);
@@ -15898,6 +15899,22 @@ function prepareCruiseGhost(object: THREE.Object3D) {
   trimSharedShapeMaterialCache();
 }
 
+/** Formats a section plane offset (already in workspace display units) for the section input field. */
+export function formatSectionOffsetDisplay(
+  valueDisplay: number,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "inchFormat">,
+): string {
+  const unit = lengthDisplayUnit(workspace);
+  if (unit.label === "in" && showsInchFractions(workspace)) {
+    const fraction = formatFractionalInches(valueDisplay);
+    if (fraction !== "0" || Math.abs(valueDisplay) < 0.5e-6) return fraction;
+  }
+  const decimals = unit.millimetersPerUnit >= 100 ? 5 : 3;
+  const factor = 10 ** decimals;
+  const rounded = Math.round(valueDisplay * factor) / factor;
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+}
+
 function SectionOffsetStepper({
   label,
   valueDisplay,
@@ -15952,7 +15969,7 @@ function SectionOffsetStepper({
         controlStep: displayStepFromMillimeters(0.1, workspace),
         explicitStep: 0.1,
         unit,
-        inchFractions: false,
+        inchFractions: showsInchFractions(workspace),
         accuracy: workspace.accuracy,
       });
       const nextDisplay = Math.min(maxDisplay, Math.max(minDisplay, wheelNextValue(from, direction, base, modifiers)));

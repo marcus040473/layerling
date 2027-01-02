@@ -5,7 +5,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { shownNumber, t } from "@/lib/i18n";
-import { formatLengthMm, formatMeasurementNumber, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { formatFractionalInches, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, showsInchFractions } from "@/lib/measurementUnits";
 import { MODEL_SCALE_PRESETS, MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, modelScalePercentInRange, type ModelScaleAxis } from "@/lib/modelScale";
 import { isUnchangedPercent, SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, type ScaleByPercentMode } from "@/lib/scaleByPercent";
 import { useLanguage } from "@/lib/useLanguage";
@@ -200,7 +200,14 @@ function ModelScaleFields({
   const percent = scalePercentToApply(settings, selectionSize);
   const inRange = modelScalePercentInRange(percent);
   const unit = lengthDisplayUnit(workspace).label;
-  const scaled = (value: number) => shownNumber(formatLengthMm(value * percent / 100, workspace.accuracy, workspace));
+  const scaled = (value: number) => {
+    const shown = millimetersToDisplay((value * percent) / 100, workspace);
+    if (unit === "in" && showsInchFractions(workspace)) {
+      const fraction = formatFractionalInches(shown);
+      if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return shownNumber(fraction);
+    }
+    return shownNumber(formatMeasurementNumber(shown, workspace.accuracy));
+  };
   // Enter in a field applies at once, with the value just typed (#760).
   const applyWith = (patch: Partial<ScalePercentSettings>) => {
     const next = scalePercentToApply({ ...settings, ...patch }, selectionSize);

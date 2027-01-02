@@ -139,7 +139,7 @@ import {
   writeStartWithCornerRuler,
   type StartCornerRulerPlace,
 } from "@/lib/cornerRulerStore";
-import { formatLengthWithUnit, lengthDisplayUnit, measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, showsInchFractions, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
+import { formatGapWithUnit, formatLengthWithUnit, lengthDisplayUnit, measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, showsInchFractions, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
 import { shapeAssetDefaultDimensions, shapeAssetLabel, shapeAssetSpecialDefaults, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_HOLE_COLOR, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_GRID_BLOCK_SIZE, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MAX_WORKSPACE_SIZE, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, MIN_GRID_BLOCK_SIZE, MIN_WORKSPACE_SIZE, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, snapGridStep, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, normalizeFlushFaces, normalizeHoleColorMode, normalizeMouseScheme, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
 import { storeViewHabits } from "@/lib/viewHabits";
@@ -2649,6 +2649,7 @@ export function WorkspaceSettingsModal({
                               ? clamp(Number(effectiveValue), field.min, field.max)
                               : Number(effectiveValue);
                             const isLength = field.unit === "mm";
+                            const isNarrowLength = isLength && (selectedShapePlayStart[field.key] !== undefined || (field.max <= 5 && field.step !== undefined && field.step <= 0.1));
                             return (
                               <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${field.key}`}>
                                 <span {...settingHintProps(field.label, fieldHint)}>{field.label}</span>
@@ -2660,6 +2661,7 @@ export function WorkspaceSettingsModal({
                                       workspace={workspace}
                                       minMm={field.min}
                                       maxMm={field.max}
+                                      trimTrailingZeros={isNarrowLength}
                                       allowEmpty
                                       onCommitMm={(mm) => setShapeSpecialLength(field, mm)}
                                     />
@@ -2686,7 +2688,7 @@ export function WorkspaceSettingsModal({
                                 )}
                                 <small>{t(selectedShapePlayStart[field.key] !== undefined ? "workspace.fitTestDefault" : "workspace.appDefault", {
                                     value: isLength
-                                      ? formatLengthWithUnit(field.defaultValue, workspace)
+                                      ? (isNarrowLength ? formatGapWithUnit(field.defaultValue, workspace) : formatLengthWithUnit(field.defaultValue, workspace))
                                       : `${field.step === 1 ? Math.round(field.defaultValue) : shownNumber(Number(field.defaultValue.toFixed(workspace.accuracy)))}${field.unit ? ` ${field.unit}` : ""}`,
                                   })}</small>
                               </label>
