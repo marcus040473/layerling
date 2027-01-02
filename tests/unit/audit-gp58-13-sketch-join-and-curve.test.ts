@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { orientedOpenPath, orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { changesLockedOutline, withoutDanglingSegments } from "@/lib/sketchLock";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
 import { sketchNumbersUsable } from "@/lib/sketchNumbers";
 import { joinOpenEnds } from "@/lib/sketchPointJoin";
 import { addLineIntersectionPoints, onlyMovesPoints } from "@/lib/sketchPointRefinement";
+import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import { collapseSketchSelection, remapSketchSelection, withMovedSketchPartsAndJoinedOpenEnds, type SketchImagePlace, type SketchSelection } from "@/lib/sketchSelection";
-import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
+import { cloneSketchProfile, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
 import type { SketchPoint, SketchProfile } from "@/types/layerling";
 import { editorPiece, editorSource } from "./editorPiece";
 
@@ -143,5 +145,138 @@ describe("Audit gp58-13: editor transform/mirror open-end join paths", () => {
     expect(h.state.profile.segments).toHaveLength(4);
     expect(h.state.history).toHaveLength(2);
     expect(h.state.selection).toEqual({ kind: "segment", id: h.state.profile.segments[3].id });
+  });
+
+  it("preserves construction curve handles on joined outline open ends and refuses colliding handle slots", () => {
+    // 1) Outline straight end carrying a construction curve -> joins straight end and keeps curve handle
+    const profile: SketchProfile = {
+      points: [
+        { id: "a0", x: -20, z: 0 },
+        { id: "a1", x: 0, z: 0 },
+        { id: "b0", x: 10, z: 0, handleOut: { x: 15, z: 15 } },
+        { id: "b1", x: 30, z: 0 },
+        { id: "c1", x: 10, z: 30, handleIn: { x: 20, z: 25 } },
+      ],
+      segments: [
+        { id: "sa", startId: "a0", endId: "a1", kind: "line" },
+        { id: "sb", startId: "b0", endId: "b1", kind: "line" },
+        { id: "cc", startId: "b0", endId: "c1", kind: "bezier", construction: true },
+      ],
+    };
+    const h = buildEditorTransformHarness(profile, { kind: "multiple", pointIds: ["b0", "b1"], segmentIds: ["sb"] });
+    h.render().transformSketchPoints([
+      { id: "b0", x: 0, z: 0, handleOut: { x: 5, z: 15 } },
+      { id: "b1", x: 20, z: 0 },
+    ]);
+    expect(h.state.profile.points.some((p) => p.id === "b0")).toBe(false);
+    const cc = h.state.profile.segments.find((s) => s.id === "cc")!;
+    expect(cc.startId).toBe("a1");
+    expect(isSegmentCurved(h.state.profile, cc)).toBe(true);
+    expect(h.state.profile.points.find((p) => p.id === "a1")?.handleOut).toEqual({ x: 5, z: 15 });
+
+    // 2) Target a1 already holds handleOut with an outline curve -> refuse merge instead of hijacking construction curve handle
+    const colliding: SketchProfile = {
+      ...profile,
+      points: profile.points.map((p) =>
+        p.id === "a0" ? { ...p, handleIn: { x: -10, z: -10 } }
+          : p.id === "a1" ? { ...p, handleOut: { x: -5, z: -15 } }
+            : p),
+      segments: profile.segments.map((s) => (s.id === "sa" ? { id: "sa", startId: "a1", endId: "a0", kind: "bezier" as const } : s)),
+    };
+    const h2 = buildEditorTransformHarness(colliding, { kind: "multiple", pointIds: ["b0", "b1"], segmentIds: ["sb"] });
+    h2.render().transformSketchPoints([
+      { id: "b0", x: 0, z: 0, handleOut: { x: 5, z: 15 } },
+      { id: "b1", x: 20, z: 0 },
+    ]);
+    expect(h2.state.profile.points.some((p) => p.id === "b0")).toBe(true);
+    expect(h2.state.profile.points.find((p) => p.id === "b0")?.handleOut).toEqual({ x: 5, z: 15 });
+    expect(h2.state.profile.points.find((p) => p.id === "a1")?.handleOut).toEqual({ x: -5, z: -15 });
+  });
+
+  it("does not weld two straight lines between the same endpoints into duplicate straight segments", () => {
+    // Moving a straight line onto another identical straight line
+    const twoLines: SketchProfile = {
+      points: [
+        { id: "t0", x: 0, z: 0 },
+        { id: "t1", x: 20, z: 0 },
+        { id: "p0", x: 0, z: 10 },
+        { id: "p1", x: 20, z: 10 },
+      ],
+      segments: [
+        { id: "st", startId: "t0", endId: "t1", kind: "line" },
+        { id: "sp", startId: "p0", endId: "p1", kind: "line" },
+      ],
+    };
+    const h = buildEditorTransformHarness(twoLines, { kind: "segment", id: "sp" });
+    h.render().transformSketchPoints([{ id: "p0", x: 0, z: 0 }, { id: "p1", x: 20, z: 0 }]);
+    const sameEndpoints = h.state.profile.segments.filter((s) =>
+      (s.startId === "t0" && s.endId === "t1") || (s.startId === "t1" && s.endId === "t0"));
+    expect(sameEndpoints).toHaveLength(1);
+
+    // Mirroring a horizontal line symmetric across x = 0 must not create two duplicate straight segments between a and b
+    const symLine: SketchProfile = {
+      points: [{ id: "a", x: -10, z: 0 }, { id: "b", x: 10, z: 0 }],
+      segments: [{ id: "ab", startId: "a", endId: "b", kind: "line" }],
+    };
+    const hm = buildEditorTransformHarness(symLine, { kind: "segment", id: "ab" });
+    hm.render().mirrorSketchSelectionAction("vertical");
+    const dupAB = hm.state.profile.segments.filter((s) =>
+      (s.startId === "a" && s.endId === "b") || (s.startId === "b" && s.endId === "a"));
+    expect(dupAB).toHaveLength(1);
+  });
+
+  it("keeps one-sided stroked straight anchor direction when joining a later-drawn curve", () => {
+    const stroked: SketchProfile = {
+      stroke: { width: 3, align: "center", join: "miter", cap: "flat", side: "left" },
+      points: [
+        { id: "a", x: 0, z: 0 },
+        { id: "b", x: -30, z: 0 },
+        { id: "c", x: 10, z: 0, handleOut: { x: 20, z: -15 } },
+        { id: "d", x: 40, z: 0, handleIn: { x: 30, z: -15 } },
+      ],
+      segments: [
+        { id: "ab", startId: "a", endId: "b", kind: "line" },
+        { id: "cd", startId: "c", endId: "d", kind: "bezier" },
+      ],
+    };
+    const h = buildEditorTransformHarness(stroked, { kind: "segment", id: "cd" });
+    h.render().transformSketchPoints([
+      { id: "c", x: 0, z: 0, handleOut: { x: 10, z: -15 } },
+      { id: "d", x: 30, z: 0, handleIn: { x: 20, z: -15 } },
+    ]);
+    // Anchor ab keeps its drawn direction a -> b; curve cd reverses to d -> a instead.
+    expect(h.state.profile.segments.find((s) => s.id === "ab")).toMatchObject({ startId: "a", endId: "b" });
+    expect(h.state.profile.segments.find((s) => s.id === "cd")).toMatchObject({ startId: "d", endId: "a" });
+    const oriented = orientedOpenPath(orderedCadSketchPaths(h.state.profile)[0], h.state.profile.segments);
+    expect(oriented.points.map((p) => p.id)).toEqual(["d", "a", "b"]);
+  });
+
+  it("freezes smooth curve segments at a joined open end even when meeting a straight line", () => {
+    const smoothAndLine: SketchProfile = withSmoothSketchHandles({
+      points: [
+        { id: "s0", x: 0, z: 0 },
+        { id: "s1", x: 15, z: 10 },
+        { id: "s2", x: 30, z: 0 },
+        { id: "l0", x: 40, z: 0 },
+        { id: "l1", x: 40, z: -30 },
+      ],
+      segments: [
+        { id: "ss0", startId: "s0", endId: "s1", kind: "smooth" },
+        { id: "ss1", startId: "s1", endId: "s2", kind: "smooth" },
+        { id: "ll0", startId: "l0", endId: "l1", kind: "line" },
+      ],
+    });
+    const moved = smoothAndLine.points.slice(0, 3).map((pt) => ({
+      ...pt,
+      x: pt.x + 10,
+      handleIn: pt.handleIn ? { x: pt.handleIn.x + 10, z: pt.handleIn.z } : undefined,
+      handleOut: pt.handleOut ? { x: pt.handleOut.x + 10, z: pt.handleOut.z } : undefined,
+    }));
+    const h = buildEditorTransformHarness(smoothAndLine, { kind: "multiple", pointIds: ["s0", "s1", "s2"], segmentIds: ["ss0", "ss1"] });
+    h.render().transformSketchPoints(moved);
+    expect(h.state.profile.segments.find((s) => s.id === "ss1")?.kind).toBe("bezier");
+    const l0Before = h.state.profile.points.find((p) => p.id === "l0")!.handleIn!;
+    const afterResmooth = withSmoothSketchHandles(h.state.profile);
+    expect(afterResmooth.points.find((p) => p.id === "l0")!.handleIn).toEqual(l0Before);
   });
 });

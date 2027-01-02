@@ -30,6 +30,62 @@ function joinsByConstruction(profile: SketchProfile, pointId: string) {
 }
 
 const isLine = (segment: SketchSegment) => (segment.kind ?? "line") === "line";
+const otherEndOf = (segment: SketchSegment, pointId: string) => (segment.startId === pointId ? segment.endId : segment.startId);
+const wouldDuplicateStraightSide = (draggedSide: SketchSegment, targetSide: SketchSegment, draggedId: string, targetId: string) =>
+  isLine(draggedSide) && isLine(targetSide) && otherEndOf(draggedSide, draggedId) === otherEndOf(targetSide, targetId);
+
+function mergeIncidentCurveHandles(
+  dragged: SketchPoint,
+  targetPoint: SketchPoint,
+  draggedSide: SketchSegment,
+  draggedStarts: boolean,
+  draggedIncident: Iterable<SketchSegment>,
+  targetIncident: Iterable<SketchSegment>,
+): SketchPoint | null {
+  let extraOut = false;
+  let extraIn = false;
+  let collapsedBridgeOut = false;
+  let collapsedBridgeIn = false;
+  for (const seg of draggedIncident) {
+    if (seg.id === draggedSide.id) continue;
+    const collapses = (seg.startId === dragged.id && seg.endId === targetPoint.id)
+      || (seg.endId === dragged.id && seg.startId === targetPoint.id);
+    if (collapses) {
+      if (!isLine(seg)) {
+        if (seg.startId === targetPoint.id) collapsedBridgeOut = true;
+        if (seg.endId === targetPoint.id) collapsedBridgeIn = true;
+      }
+      continue;
+    }
+    if (!isLine(seg)) {
+      if (seg.startId === dragged.id) extraOut = true;
+      if (seg.endId === dragged.id) extraIn = true;
+    }
+  }
+  let targetHoldsOut = !isLine(draggedSide) && draggedStarts;
+  let targetHoldsIn = !isLine(draggedSide) && !draggedStarts;
+  for (const seg of targetIncident) {
+    const collapses = (seg.startId === dragged.id && seg.endId === targetPoint.id)
+      || (seg.endId === dragged.id && seg.startId === targetPoint.id);
+    if (collapses || isLine(seg)) continue;
+    if (seg.startId === targetPoint.id) targetHoldsOut = true;
+    if (seg.endId === targetPoint.id) targetHoldsIn = true;
+  }
+  if ((extraOut && targetHoldsOut) || (extraIn && targetHoldsIn)) return null;
+  // Only a surviving curve bends by a handle; dangling handles from straight sides stay behind.
+  const draggedHandle = isLine(draggedSide) ? undefined : draggedStarts ? dragged.handleOut : dragged.handleIn;
+  const merged: SketchPoint = { ...targetPoint };
+  if (collapsedBridgeOut && !targetHoldsOut && !extraOut) delete merged.handleOut;
+  if (collapsedBridgeIn && !targetHoldsIn && !extraIn) delete merged.handleIn;
+  if (draggedHandle) {
+    if (draggedStarts) merged.handleOut = { ...draggedHandle };
+    else merged.handleIn = { ...draggedHandle };
+  }
+  if (extraOut && dragged.handleOut) merged.handleOut = { ...dragged.handleOut };
+  if (extraIn && dragged.handleIn) merged.handleIn = { ...dragged.handleIn };
+  if (merged.handleIn && merged.handleOut) merged.mode = "split";
+  return merged;
+}
 
 type OpenEndSearchOptions = {
   allowedTargetIds?: ReadonlySet<string>;
@@ -52,12 +108,12 @@ function openEndsUnder(profile: SketchProfile, pointId: string, options?: OpenEn
     if (options?.allowedTargetIds && !options.allowedTargetIds.has(point.id)) continue;
     if (options?.excludeTarget?.(point)) continue;
     const distance = Math.hypot(point.x - dragged.x, point.z - dragged.z);
-    if (distance > tolerance) continue;
+    if (!(distance <= tolerance)) continue;
     if (joinsByConstruction(profile, point.id) !== construction) continue;
     const sides = sidesOf(profile, point.id, construction);
     if (sides.length !== 1) continue;
-    // A side that runs between the two would shrink to nothing.
-    if (sides[0].id === joining.id) continue;
+    // A side that runs between the two would shrink to nothing, and two straight sides to the same far point would double up.
+    if (sides[0].id === joining.id || wouldDuplicateStraightSide(joining, sides[0], pointId, point.id)) continue;
     matches.push({ point, distance });
   }
   matches.sort((a, b) => a.distance - b.distance);
@@ -222,6 +278,30 @@ export function joinOpenEnds(
     targetSide = sidesOf(working, target.id, construction)[0];
     draggedStarts = draggedSide.startId === dragged.id;
     targetStarts = targetSide.startId === targetPoint.id;
+  } else if (draggedStarts === targetStarts && isLine(draggedSide) !== isLine(targetSide) && !construction && working.stroke?.side) {
+    // On a one-sided stroked open path, turning a protected straight anchor would mirror the stroke (#3115);
+    // reverse the meeting curve chain instead so the anchor keeps its drawn direction.
+    const protectedIds = protectedAnchorsForJoin(working, dragged.id, targetPoint.id, construction);
+    const straightSide = isLine(draggedSide) ? draggedSide : targetSide;
+    if (protectedIds.has(straightSide.id)) {
+      const curvePoint = isLine(draggedSide) ? targetPoint : dragged;
+      const straightPoint = isLine(draggedSide) ? dragged : targetPoint;
+      const slot: CurveHandleSlot = draggedStarts ? "handleOut" : "handleIn";
+      const chain = findReversibleCurveChain(working, curvePoint.id, slot, {
+        excludeSegmentIds: new Set([straightSide.id]),
+        forbiddenPointIds: new Set([straightPoint.id]),
+        protectedSegmentIds: protectedIds,
+      });
+      if (!chain) return null;
+      working = cloneSketchProfile(working);
+      reverseCurveChainInPlace(working, chain, { pointId: curvePoint.id, slot });
+      dragged = working.points.find((point) => point.id === pointId)!;
+      targetPoint = working.points.find((point) => point.id === target.id)!;
+      draggedSide = sidesOf(working, pointId, construction)[0];
+      targetSide = sidesOf(working, target.id, construction)[0];
+      draggedStarts = draggedSide.startId === dragged.id;
+      targetStarts = targetSide.startId === targetPoint.id;
+    }
   }
 
   // Both start here, or both end here: the straight one is turned round, so the outline runs on in one direction
@@ -234,14 +314,10 @@ export function joinOpenEnds(
       : isLine(draggedSide)
         ? draggedSide
         : targetSide;
-  // Only a curve bends by a handle; what a point with a straight side still carries is left behind.
-  const draggedHandle = isLine(draggedSide) ? undefined : draggedStarts ? dragged.handleOut : dragged.handleIn;
-  const merged: SketchPoint = { ...targetPoint };
-  if (draggedHandle) {
-    if (draggedStarts) merged.handleOut = { ...draggedHandle };
-    else merged.handleIn = { ...draggedHandle };
-    if (merged.handleIn && merged.handleOut) merged.mode = "split";
-  }
+  const draggedIncident = working.segments.filter((segment) => segment.startId === pointId || segment.endId === pointId);
+  const targetIncident = working.segments.filter((segment) => segment.startId === targetPoint.id || segment.endId === targetPoint.id);
+  const merged = mergeIncidentCurveHandles(dragged, targetPoint, draggedSide, draggedStarts, draggedIncident, targetIncident);
+  if (!merged) return null;
   const result: SketchProfile = {
     ...working,
     points: working.points.filter((point) => point.id !== pointId).map((point) => (point.id === targetPoint.id ? merged : point)),
@@ -256,9 +332,7 @@ export function joinOpenEnds(
       return [segment.id === turns?.id ? { ...joined, startId: joined.endId, endId: joined.startId } : joined];
     }),
   };
-  if (merged.handleIn && merged.handleOut) {
-    withoutSmoothSidesAt(result, new Set([targetPoint.id]));
-  }
+  withoutSmoothSidesAt(result, new Set([targetPoint.id]));
   return result;
 }
 
@@ -439,7 +513,7 @@ export function joinPlacedOpenEnds(
           if (consumedTargets.has(entry.point.id)) continue;
           if (entry.sideId === placedEntry.sideId) continue;
           const distance = Math.hypot(entry.point.x - px, entry.point.z - pz);
-          if (distance > tolerance) continue;
+          if (!(distance <= tolerance)) continue;
           if (beforePlaced) {
             const beforeTarget = beforeById!.get(entry.point.id);
             if (beforeTarget && Math.hypot(beforePlaced.x - beforeTarget.x, beforePlaced.z - beforeTarget.z) <= tolerance) {
@@ -463,12 +537,17 @@ export function joinPlacedOpenEnds(
       const draggedSide = workingSegments!.get(placedEntry.sideId);
       const targetSide = workingSegments!.get(candidate.entry.sideId);
       if (!dragged || !targetPoint || !draggedSide || !targetSide) continue;
+      if (draggedSide.id === targetSide.id || wouldDuplicateStraightSide(draggedSide, targetSide, pointId, targetId)) continue;
 
       const draggedStarts = draggedSide.startId === dragged.id;
       const targetStarts = targetSide.startId === targetPoint.id;
 
-      if (draggedStarts === targetStarts && !isLine(draggedSide) && !isLine(targetSide)) {
-        // Conflicting curves need curve-chain reversal: flush pending mutations and delegate to joinOpenEnds.
+      const needsCurveReversal = draggedStarts === targetStarts && (
+        (!isLine(draggedSide) && !isLine(targetSide))
+        || (isLine(draggedSide) !== isLine(targetSide) && !placedEntry.construction && Boolean(current.stroke?.side))
+      );
+      if (needsCurveReversal) {
+        // Conflicting curves or protected one-sided stroked anchors need curve-chain reversal: flush and delegate.
         materialize();
         const joined = joinOpenEnds(current, pointId, { targetId, tolerance });
         if (!joined) continue;
@@ -492,13 +571,24 @@ export function joinPlacedOpenEnds(
             ? draggedSide
             : targetSide;
 
-      const draggedHandle = isLine(draggedSide) ? undefined : draggedStarts ? dragged.handleOut : dragged.handleIn;
-      const mergedPoint: SketchPoint = { ...targetPoint };
-      if (draggedHandle) {
-        if (draggedStarts) mergedPoint.handleOut = { ...draggedHandle };
-        else mergedPoint.handleIn = { ...draggedHandle };
-        if (mergedPoint.handleIn && mergedPoint.handleOut) mergedPoint.mode = "split";
+      const draggedIncidentIds = incidentSegments!.get(pointId);
+      const targetIncidentIds = incidentSegments!.get(targetPoint.id);
+      const draggedIncidentList: SketchSegment[] = [];
+      if (draggedIncidentIds) {
+        for (const segId of draggedIncidentIds) {
+          const seg = workingSegments!.get(segId);
+          if (seg) draggedIncidentList.push(seg);
+        }
       }
+      const targetIncidentList: SketchSegment[] = [];
+      if (targetIncidentIds) {
+        for (const segId of targetIncidentIds) {
+          const seg = workingSegments!.get(segId);
+          if (seg) targetIncidentList.push(seg);
+        }
+      }
+      const mergedPoint = mergeIncidentCurveHandles(dragged, targetPoint, draggedSide, draggedStarts, draggedIncidentList, targetIncidentList);
+      if (!mergedPoint) continue;
       workingPoints!.set(targetPoint.id, mergedPoint);
       workingPoints!.delete(pointId);
 
@@ -538,9 +628,7 @@ export function joinPlacedOpenEnds(
           });
         }
       }
-      if (mergedPoint.handleIn && mergedPoint.handleOut) {
-        splitPointIds.add(targetPoint.id);
-      }
+      splitPointIds.add(targetPoint.id);
       dirty = true;
       consumedTargets.add(targetId);
       merged.set(pointId, targetId);
