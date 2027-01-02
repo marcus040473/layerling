@@ -18,6 +18,7 @@ import {
   platesRenamed,
   platesWithAdded,
   platesPerRow,
+  sharedPlateOfSelection,
   shapeMovedBy,
   shapesMovedToPlate,
 } from "@/lib/buildPlates";
@@ -46,14 +47,17 @@ export function useBuildPlates({
   snapGridRef,
   shapes,
   shapesRef,
+  selectedIds,
   selectedIdsRef,
   selectedCount,
+  selectionFollowPaused = false,
   overhangs,
   roundPlate,
   commitShapes,
   updateWorkspace,
   setNotice,
   historyPlatesRef,
+  plateChangeRef,
   platesWrittenOutsideHistory,
 }: {
   workspace: WorkplaneWorkspaceSettings;
@@ -61,8 +65,11 @@ export function useBuildPlates({
   snapGridRef: MutableRefObject<GridSize>;
   shapes: readonly WorkplaneShape[];
   shapesRef: MutableRefObject<WorkplaneShape[]>;
+  selectedIds?: readonly string[];
   selectedIdsRef: MutableRefObject<string[]>;
   selectedCount: number;
+  /** Pauses selection-driven active-plate sync while dragging or viewing an older history state (#3372). */
+  selectionFollowPaused?: boolean;
   overhangs: readonly BedOverhang[];
   roundPlate: boolean;
   /**
@@ -74,6 +81,8 @@ export function useBuildPlates({
   setNotice: (message: string, warn?: boolean) => void;
   /** Set by Undo and Redo when they put other plates back: a plate the view looked at that went away takes the view along (#2849). */
   historyPlatesRef?: MutableRefObject<boolean>;
+  /** Set by Undo and Redo whenever a step changed the plates, so a selection does not pull the active plate away (#3372). */
+  plateChangeRef?: MutableRefObject<boolean>;
   /**
    * A plate added or renamed, which is no step of its own: the history keeps the plates as now written, so Redo does not
    * put back older ones (#2849).
@@ -83,6 +92,14 @@ export function useBuildPlates({
   const count = plateCount(workspace);
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
+  /** Increments only on explicit plate switches or plate changes, not when active follows a selection (#3372). */
+  const [plateSwitch, setPlateSwitch] = useState(0);
+  const activatePlate = useCallback((index: number, manual: boolean) => {
+    const changed = index !== activeRef.current;
+    activeRef.current = index;
+    setActive(index);
+    if (manual && changed) setPlateSwitch((current) => current + 1);
+  }, []);
   const [wanted, setWanted] = useState(false);
   const [hidden, setHidden] = useState(false);
   /** What the export window writes while the design has several plates: all of them, one file per plate, or one plate. */
@@ -128,19 +145,19 @@ export function useBuildPlates({
     const fromHistory = historyPlatesRef?.current ?? false;
     if (historyPlatesRef) historyPlatesRef.current = false;
     if (active >= count) {
-      activeRef.current = count - 1;
-      setActive(count - 1);
+      activatePlate(count - 1, true);
       // Undo or Redo took the plate away: the view goes to the one active now (Antigravity, #2849). Not when another
       // design opens with fewer plates: it keeps the view it was saved with.
       if (fromHistory) frame(count - 1);
     }
-  }, [active, count, frame, historyPlatesRef]);
+  }, [activatePlate, active, count, frame, historyPlatesRef]);
+
+  const selectionFollowSuppressedRef = useRef(false);
 
   const select = useCallback((index: number) => {
-    activeRef.current = index;
-    setActive(index);
+    activatePlate(index, true);
     frame(index);
-  }, [frame]);
+  }, [activatePlate, frame]);
 
   const add = useCallback(() => {
     const names = platesWithAdded(workspaceRef.current);
@@ -148,17 +165,17 @@ export function useBuildPlates({
       setNotice(t("plates.full", { max: MAX_BUILD_PLATES }), true);
       return null;
     }
+    selectionFollowSuppressedRef.current = true;
     writePlates(names);
     platesWrittenOutsideHistory?.(normalizePlateNames(names));
     const index = names.length - 1;
-    activeRef.current = index;
-    setActive(index);
+    activatePlate(index, true);
     setWanted(true);
     setHidden(false);
     frame(index);
     setNotice(t("status.plateAdded", { plate: plateDisplayLabel({ ...workspaceRef.current, plates: names }, index) }));
     return index;
-  }, [frame, platesWrittenOutsideHistory, setNotice, workspaceRef, writePlates]);
+  }, [activatePlate, frame, platesWrittenOutsideHistory, setNotice, workspaceRef, writePlates]);
 
   const rename = useCallback((index: number, name: string) => {
     const names = platesRenamed(workspaceRef.current, index, name);
@@ -174,11 +191,11 @@ export function useBuildPlates({
     // The bodies first: a refused step (History view, a shape lock) left the plates moved under bodies that were not
     // (Antigravity round 32). The plates are only names, so writing them after the bodies changes nothing else.
     if (commitShapes(result.shapes, selectedIdsRef.current, t("status.plateMoved", { plate: label, number: to + 1 }), historyPlateChange(platesBefore, normalizePlateNames(result.plates))) === false) return;
+    selectionFollowSuppressedRef.current = true;
     writePlates(result.plates);
-    activeRef.current = to;
-    setActive(to);
+    activatePlate(to, true);
     frame(to);
-  }, [commitShapes, frame, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
+  }, [activatePlate, commitShapes, frame, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
 
   const remove = useCallback((index: number) => {
     const before = workspaceRef.current;
@@ -189,15 +206,15 @@ export function useBuildPlates({
     if (commitShapes(result.shapes, selectedIdsRef.current, onIt > 0
       ? t("status.plateRemovedMoved", { plate: label, count: onIt, target: plateDisplayLabel({ ...before, plates: result.plates }, 0) })
       : t("status.plateRemoved", { plate: label }), historyPlateChange(before.plates, normalizePlateNames(result.plates))) === false) return;
+    selectionFollowSuppressedRef.current = true;
     writePlates(result.plates);
     // The active plate stays the one it was; removing a plate before it moves it one place on (Antigravity, #2849).
     const current = activeRef.current;
     const next = current > index ? current - 1 : Math.max(0, Math.min(current, plateCount({ ...before, plates: result.plates }) - 1));
-    activeRef.current = next;
-    setActive(next);
+    activatePlate(next, true);
     // The view goes along when the plate it looked at was removed or moved: it still looked at where that stood (#2849).
     if (current >= index) frame(next);
-  }, [commitShapes, frame, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
+  }, [activatePlate, commitShapes, frame, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
 
   /** Hides or shows every shape on `index` (defaults to active plate) in one undo step (Discussion #3339). */
   const setPlateHidden = useCallback((index: number, forceHidden?: boolean) => {
@@ -235,12 +252,56 @@ export function useBuildPlates({
     return result;
   }, [commitShapes, selectedIdsRef, setNotice, shapesRef, workspaceRef]);
 
-  /** The view was centred on plate `index` (a double click on it): it becomes the active one, the view stays (#2849). */
-  const follow = useCallback((index: number) => {
+  /** The view was centred on plate `index`, or the selection moved there: it becomes the active one, the view stays (#2849, #3372). */
+  const follow = useCallback((index: number, manual = true) => {
     if (index === activeRef.current || index < 0 || index >= plateCount(workspaceRef.current)) return;
-    activeRef.current = index;
-    setActive(index);
-  }, [workspaceRef]);
+    activatePlate(index, manual);
+  }, [activatePlate, workspaceRef]);
+
+  // Selecting bodies that all stand on one plate, or moving the selection onto another plate, makes that plate active
+  // without moving the view (Discussion #3372). Explicit bar clicks win until the selection or its plate changes again,
+  // and plate layout/reorder/removal changes keep #2849's active-plate rules.
+  const lastPlateLayoutRef = useRef({
+    count,
+    width: workspace.width,
+    depth: workspace.depth,
+    perRow: platesPerRow(workspace),
+    platesKey: workspace.plates?.join("\0") ?? "",
+  });
+  const lastSelectionRef = useRef<{ key: string; plate: number | null } | null>(null);
+  useEffect(() => {
+    const prevLayout = lastPlateLayoutRef.current;
+    const nextPerRow = platesPerRow(workspace);
+    const nextPlatesKey = workspace.plates?.join("\0") ?? "";
+    const layoutChanged = prevLayout.count !== count
+      || prevLayout.width !== workspace.width
+      || prevLayout.depth !== workspace.depth
+      || prevLayout.perRow !== nextPerRow
+      || prevLayout.platesKey !== nextPlatesKey;
+    lastPlateLayoutRef.current = {
+      count,
+      width: workspace.width,
+      depth: workspace.depth,
+      perRow: nextPerRow,
+      platesKey: nextPlatesKey,
+    };
+    const suppressed = selectionFollowSuppressedRef.current || Boolean(plateChangeRef?.current);
+    selectionFollowSuppressedRef.current = false;
+    if (plateChangeRef) plateChangeRef.current = false;
+
+    if (selectionFollowPaused) return;
+
+    const currentIds = selectedIds ?? [];
+    const key = currentIds.join("\0");
+    const plate = sharedPlateOfSelection(workspace, shapes, currentIds);
+    const prev = lastSelectionRef.current;
+    lastSelectionRef.current = { key, plate };
+
+    if (!prev || layoutChanged || suppressed || plate === null) return;
+    if (key !== prev.key || plate !== prev.plate) {
+      follow(plate, false);
+    }
+  }, [count, follow, plateChangeRef, selectedIds, selectionFollowPaused, shapes, workspace]);
 
   /** The selection onto plate `target`, at the same spot on it; -1 puts it on a new plate. */
   const moveSelectionToPlate = useCallback((target: number, only?: readonly string[]): number | null => {
@@ -267,11 +328,10 @@ export function useBuildPlates({
       setWanted(true);
       setHidden(false);
     }
-    activeRef.current = index;
-    setActive(index);
+    activatePlate(index, true);
     frame(index);
     return index;
-  }, [commitShapes, frame, selectedIdsRef, setNotice, shapesRef, workspaceRef, writePlates]);
+  }, [activatePlate, commitShapes, frame, selectedIdsRef, setNotice, shapesRef, workspaceRef, writePlates]);
 
   /**
    * "Arrange on plates": the selection, or every body, row by row onto the plates, adding plates as needed.
@@ -344,7 +404,10 @@ export function useBuildPlates({
    * names written when there are new ones, and the bar opened on all of them.
    */
   const showPlates = useCallback((names: string[]) => {
-    if (names.length !== plateCount(workspaceRef.current)) writePlates(names);
+    if (names.length !== plateCount(workspaceRef.current)) {
+      selectionFollowSuppressedRef.current = true;
+      writePlates(names);
+    }
     setWanted(true);
     setHidden(false);
     frame(0, names.length - 1);
@@ -353,6 +416,7 @@ export function useBuildPlates({
   /** How many plates stand in a row, 0 for all of them (Discussion #2073); the bodies move with their plates. */
   const setPerRow = useCallback((perRow: number) => {
     const wantedPerRow = perRow > 0 && perRow < MAX_BUILD_PLATES ? Math.round(perRow) : undefined;
+    selectionFollowSuppressedRef.current = true;
     updateWorkspace({ workspace: { ...workspaceRef.current, platesPerRow: wantedPerRow }, snap: snapGridRef.current });
     setWanted(true);
     setHidden(false);
@@ -392,6 +456,7 @@ export function useBuildPlates({
     exportPlate: count > 1 ? exportPlate : "all" as const,
     setExportPlate,
     active,
+    plateSwitch,
     plates,
     barOpen,
     selectedCount,
