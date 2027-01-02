@@ -343,7 +343,7 @@ import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch, turnsAtAll, withReadableAngles } from "@/lib/geometryRotation";
 import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned, shapePivotFromWorld, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { createLocalId } from "@/lib/localIds";
-import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
+import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, shapesAfterOpenGroupReturn, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
 import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAddition, exportNameWithoutEnding, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
@@ -23537,7 +23537,7 @@ export function LayerlingEditor({
     if (!historyViewStateRef.current) notesRef.current = notesPutBack(notesRef.current, session.notes);
     commitOpenGroupTransition(
       levels.slice(0, -1),
-      [...shapesRef.current.filter((shape) => !parts.has(shape.id)), session.original],
+      shapesAfterOpenGroupReturn(shapesRef.current, parts, session.original),
       session.original.id,
       message,
     );
@@ -23681,9 +23681,10 @@ export function LayerlingEditor({
       }
       const linked = parts.length ? withGroupLinksOnPart(byId.get(parts[0].id) ?? parts[0], original) : null;
       const linkedChanged = Boolean(linked && linked !== byId.get(parts[0].id));
-      const nextShapes = linkedChanged
+      const nextShapes = relinkCrossBodyLinks(linkedChanged
         ? shapesRef.current.map((shape) => (shape.id === linked!.id ? linked! : shape))
-        : shapesRef.current;
+        : shapesRef.current);
+      const shapesChanged = linkedChanged || nextShapes !== shapesRef.current;
       // The group is not coming back: its notes go to the part left, or stay where they stand.
       // Compute before commitOpenGroupTransition so held group notes are re-anchored rather than detached, and written in the same Undo step.
       const notesLeft = notesAfterShapeChange(
@@ -23692,10 +23693,10 @@ export function LayerlingEditor({
         nextShapes,
         new Set(outer.map((level) => level.original.id)),
       );
-      if (linkedChanged) {
+      if (shapesChanged) {
         // The part takes over the group's links: a step of its own, so Undo gives the group back as it was.
         notesRef.current = notesLeft;
-        commitOpenGroupTransition(outer, nextShapes, linked!.id, t("status.groupOnePartLeft"));
+        commitOpenGroupTransition(outer, nextShapes, linked?.id ?? null, t("status.groupOnePartLeft"));
       } else {
         if (notesLeft !== notesRef.current) {
           setOpenGroupLevels(outer);
@@ -23741,7 +23742,7 @@ export function LayerlingEditor({
         && lidGroupBoxChanged(madeToKeep(() => restoreGroupedChildren(original.hidden ? { ...original, hidden: false } : original)), parts);
       commitOpenGroupTransition(
         openGroupsRef.current.slice(0, -1).map((level, index, outer) => (index === outer.length - 1 ? withPaintOfClosedGroup(level, original.id, regrouped, parts, session.painted) : level)),
-        [...shapesRef.current.filter((shape) => !partIds.has(shape.id)), regrouped],
+        shapesAfterOpenGroupReturn(shapesRef.current, partIds, regrouped),
         regrouped.id,
         message,
       );
@@ -23850,7 +23851,7 @@ export function LayerlingEditor({
     if (rest.length < 2) {
       // Nothing left to group: the other part takes the group's place.
       const left = rest[0] ? withGroupLinksOnPart(rest[0], group) : undefined;
-      const held = commitGroupPartsStep(place(shapesRef.current.flatMap((shape) => (shape.id === group.id ? (left ? [left] : []) : [shape]))), taken.id, `${message} ${t("status.groupOnePartLeft")}`);
+      const held = commitGroupPartsStep(relinkCrossBodyLinks(place(shapesRef.current.flatMap((shape) => (shape.id === group.id ? (left ? [left] : []) : [shape])))), taken.id, `${message} ${t("status.groupOnePartLeft")}`);
       if (held) return refuseOpenGroupStep(held);
       return { ok: true, message, partIds: left ? [taken.id, left.id] : [taken.id] };
     }
@@ -23869,7 +23870,7 @@ export function LayerlingEditor({
       }
       if (!result.group) return refuseOpenGroupStep(result.failure);
       const regrouped = result.group;
-      const held = commitGroupPartsStep(place(shapesRef.current.map((shape) => (shape.id === group.id ? regrouped : shape))), taken.id, result.mergeWarning || message, false, (current) => notesAfterGroupPartsChange(current, group, regrouped, { taken }));
+      const held = commitGroupPartsStep(relinkCrossBodyLinks(place(shapesRef.current.map((shape) => (shape.id === group.id ? regrouped : shape)))), taken.id, result.mergeWarning || message, false, (current) => notesAfterGroupPartsChange(current, group, regrouped, { taken }));
       if (held) return refuseOpenGroupStep(held);
       return { ok: true, message, partIds: [taken.id], groupId: regrouped.id };
     } finally {
