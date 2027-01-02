@@ -1,3 +1,4 @@
+import { joinPlacedOpenEnds } from "@/lib/sketchPointJoin";
 import type { SketchImage, SketchPoint, SketchProfile } from "@/types/layerling";
 
 export type SketchSelection =
@@ -197,6 +198,47 @@ export function withMovedSketchParts(profile: SketchProfile, points: readonly Sk
       return place ? { ...image, x: place.x, z: place.z } : image;
     }),
   };
+}
+
+/**
+ * Applies moved/transformed points and pictures, then joins any moved open ends that just landed on
+ * unmoved open ends (#3360). Pairs that already lay on top of each other before the move stay apart.
+ */
+export function withMovedSketchPartsAndJoinedOpenEnds(
+  profile: SketchProfile,
+  points: readonly SketchPoint[],
+  images?: readonly SketchImagePlace[],
+): { profile: SketchProfile; merged: Map<string, string> } {
+  const moved = withMovedSketchParts(profile, points, images);
+  const movedIds: string[] = [];
+  const unmovedIds: string[] = [];
+  for (let index = 0; index < profile.points.length; index += 1) {
+    const before = profile.points[index];
+    const after = moved.points[index];
+    if (!after) continue;
+    if (Math.hypot(after.x - before.x, after.z - before.z) > 1e-9) movedIds.push(after.id);
+    else unmovedIds.push(after.id);
+  }
+  const joined = joinPlacedOpenEnds(moved, movedIds, unmovedIds, { before: profile });
+  return joined ?? { profile: moved, merged: new Map() };
+}
+
+/** Replaces merged point ids in a selection so every selected point id still refers to a live point (#3360). */
+export function remapSketchSelection(selected: SketchSelection, merged: ReadonlyMap<string, string>): SketchSelection {
+  if (!selected || merged.size === 0) return selected;
+  const resolve = (id: string) => {
+    let current = id;
+    const seen = new Set<string>();
+    while (merged.has(current) && !seen.has(current)) {
+      seen.add(current);
+      current = merged.get(current)!;
+    }
+    return current;
+  };
+  if (selected.kind === "point") return { kind: "point", id: resolve(selected.id) };
+  if (selected.kind !== "multiple") return selected;
+  const pointIds = [...new Set(selected.pointIds.map(resolve))];
+  return collapseSketchSelection(pointIds, [...selected.segmentIds], [...(selected.imageIds ?? [])]);
 }
 
 /**

@@ -54,13 +54,38 @@ describe("closing a gap by dragging an open end onto the other (#698)", () => {
     expect(joined.points.find((point) => point.id === "a")).toMatchObject({ handleOut: { x: 5, z: -10 }, handleIn: { x: -5, z: 8 }, mode: "split" });
   });
 
-  it("leaves two curved sides that would both start there as they are", () => {
+  it("reverses one curve when two curved sides both start at the joined point, keeping exact geometry (#3360)", () => {
     const profile: SketchProfile = {
       points: [
         { id: "a", x: 0, z: 0, handleOut: { x: 5, z: -10 } },
         { id: "b", x: 40, z: 0, handleIn: { x: 30, z: 5 } },
         { id: "c", x: 0, z: 0, handleOut: { x: -5, z: 8 } },
         { id: "d", x: -40, z: 0, handleIn: { x: -30, z: 5 } },
+      ],
+      segments: [
+        { id: "ab", startId: "a", endId: "b", kind: "bezier" },
+        { id: "cd", startId: "c", endId: "d", kind: "bezier" },
+      ],
+    };
+    const joined = joinOpenEnds(profile, "c")!;
+    expect(joined).not.toBeNull();
+    expect(joined.points.map((point) => point.id)).toEqual(["a", "b", "d"]);
+    expect(joined.segments.find((segment) => segment.id === "cd")).toMatchObject({ startId: "d", endId: "a" });
+    expect(joined.points.find((point) => point.id === "a")).toMatchObject({
+      handleOut: { x: 5, z: -10 },
+      handleIn: { x: -5, z: 8 },
+      mode: "split",
+    });
+    expect(joined.points.find((point) => point.id === "d")).toMatchObject({ handleOut: { x: -30, z: 5 } });
+  });
+
+  it("leaves two curved sides apart when neither curve chain can be reversed (locked far ends)", () => {
+    const profile: SketchProfile = {
+      points: [
+        { id: "a", x: 0, z: 0, handleOut: { x: 5, z: -10 } },
+        { id: "b", x: 40, z: 0, handleIn: { x: 30, z: 5 }, locked: true },
+        { id: "c", x: 0, z: 0, handleOut: { x: -5, z: 8 } },
+        { id: "d", x: -40, z: 0, handleIn: { x: -30, z: 5 }, locked: true },
       ],
       segments: [
         { id: "ab", startId: "a", endId: "b", kind: "bezier" },
