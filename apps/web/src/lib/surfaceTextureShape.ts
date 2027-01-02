@@ -15,6 +15,7 @@ import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { loadedManifoldRuntime, madeToKeep } from "@/lib/manifoldHandle";
+import { bodyLocked } from "@/lib/shapeLock";
 import { t, type MessageKey } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import {
@@ -724,40 +725,79 @@ function placedMesh(positions: ArrayLike<number>) {
 
 /**
  * The gold of a body's cracks as a part of its own: it sits in the notch of the textured body, in gold,
- * remembering whose it is - a texture made again or taken off takes it along.
+ * remembering whose it is - a texture made again or taken off takes it along. When `existing` is passed,
+ * keeps its id, name, colour, hidden/lock flags, folder, and preserved look metadata so renaming, recolouring,
+ * hiding or organizing the gold survives resize, lid changes, and texture updates.
  */
-export function surfaceTextureGoldShape(body: WorkplaneShape, positions: ArrayLike<number>, name: string): WorkplaneShape | null {
+export function surfaceTextureGoldShape(body: WorkplaneShape, positions: ArrayLike<number>, name: string, existing?: WorkplaneShape | null): WorkplaneShape | null {
   if (positions.length < 9) return null;
-  return canonicalizeShape({
-    id: createLocalId("mesh"),
-    name,
+  const fresh = canonicalizeShape({
+    id: existing ? existing.id : createLocalId("mesh"),
+    name: existing ? existing.name : name,
     kind: "mesh",
-    color: SURFACE_TEXTURE_GOLD,
+    color: existing ? existing.color : SURFACE_TEXTURE_GOLD,
     rotation: 0,
     rotationX: 0,
     rotationZ: 0,
     ...placedMesh(positions),
     surfaceFillOf: body.id,
-    hidden: body.hidden,
-    // The gold goes in the folder of its body (Antigravity round 33).
-    listFolder: body.listFolder,
+    hidden: existing ? existing.hidden : body.hidden,
+    // The gold goes in the folder of its body (Antigravity round 33), or stays in its own folder if moved.
+    listFolder: existing ? existing.listFolder : body.listFolder,
+    ...(existing?.locked ? { locked: existing.locked } : {}),
+    ...(existing?.shapeLocked ? { shapeLocked: existing.shapeLocked } : {}),
+    ...(existing?.pinnedSizes ? { pinnedSizes: existing.pinnedSizes } : {}),
+    ...(existing?.pinnedSelections ? { pinnedSelections: existing.pinnedSelections } : {}),
   });
+  return existing ? canonicalizeShape(carryPreservedShapeMetadata(existing, fresh)) : fresh;
+}
+
+export type SurfaceFillRebuild =
+  | { mode: "absent" }
+  | { mode: "locked"; existing: WorkplaneShape }
+  | { mode: "remove"; existing: WorkplaneShape }
+  | { mode: "update"; existing: WorkplaneShape; gold: WorkplaneShape };
+
+/**
+ * Decides how an existing crack-gold filler (`surfaceFillOf === bodyId`) should follow a rebuilt/re-textured body:
+ * - Absent (deleted by user): never recreates it.
+ * - Locked (`locked` or `shapeLocked`): leaves it untouched and locked.
+ * - Unlocked with fresh fill positions: rebuilds in-place preserving id, name, colour, hidden state, and metadata.
+ * - Unlocked without fill positions: removes the stale filler.
+ */
+export function updatedSurfaceFillForRebuild(
+  shapes: readonly WorkplaneShape[],
+  bodyId: string,
+  textured: WorkplaneShape,
+  fill: ArrayLike<number> | undefined,
+  defaultName: string,
+): SurfaceFillRebuild {
+  const existing = shapes.find((shape) => shape.surfaceFillOf === bodyId);
+  if (!existing) return { mode: "absent" };
+  if (bodyLocked(existing)) return { mode: "locked", existing };
+  const gold = fill && fill.length >= 9 ? surfaceTextureGoldShape(textured, fill, defaultName, existing) : null;
+  return gold ? { mode: "update", existing, gold } : { mode: "remove", existing };
 }
 
 /**
  * The scene with a body in place of the one with this id (textured anew, or the texture taken off), and the gold of
- * its cracks: the gold made before gives way, new gold (if any) comes in after the body.
+ * its cracks: when `gold` updates an existing filler under the same id, it replaces it in place; otherwise old gold
+ * gives way and new gold (if any) comes in after the body.
  */
 export function sceneWithSurfaceBody(shapes: readonly WorkplaneShape[], id: string, body: WorkplaneShape, gold: WorkplaneShape | null) {
+  const replaceInPlace = Boolean(gold && shapes.some((shape) => shape.surfaceFillOf === id && shape.id === gold.id));
   const out: WorkplaneShape[] = [];
   for (const shape of shapes) {
-    if (shape.surfaceFillOf === id) continue;
+    if (shape.surfaceFillOf === id) {
+      if (replaceInPlace && gold && shape.id === gold.id) out.push(gold);
+      continue;
+    }
     if (shape.id !== id) {
       out.push(shape);
       continue;
     }
     out.push(body);
-    if (gold) out.push(gold);
+    if (gold && !replaceInPlace) out.push(gold);
   }
   return out;
 }

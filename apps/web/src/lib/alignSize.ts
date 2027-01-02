@@ -10,7 +10,7 @@ import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { withTaperAngles } from "@/lib/taperAngle";
 import { bodyLocked } from "@/lib/shapeLock";
 import { selectionHoldsFollowingPart } from "@/lib/followingParts";
-import { canonicalizeShape, cleanNearZero, hasFixedSize, isOvalFootprint, shapeDepth, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, hasCylinderAxisWrapBox, hasFixedSize, isOvalFootprint, shapeDepth, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -55,7 +55,7 @@ function framingMesh(shape: WorkplaneShape) {
 export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
   // An import is read corner by corner in place, as meshAabb reads it on the plate, without its mesh of a
   // million small arrays (Antigravity round 40).
-  if (!(shape.cylinderWrap && shape.importedMesh)) {
+  if (!(hasCylinderAxisWrapBox(shape) && shape.importedMesh)) {
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;
@@ -78,7 +78,7 @@ export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
     });
     if (walked && any) return { minX, maxX, minY, maxY, minZ, maxZ };
   }
-  const mesh = shape.cylinderWrap && shape.importedMesh ? null : framingMesh(shape);
+  const mesh = hasCylinderAxisWrapBox(shape) && shape.importedMesh ? null : framingMesh(shape);
   const own = mesh && mesh.vertices.length > 0 ? cuboidAlongAxes(mesh.vertices, axes) : null;
   if (own) return own;
   const box = shapeAabb(shape);

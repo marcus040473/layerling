@@ -171,4 +171,30 @@ describe("audit gp57-06: splitting and stretching a surface pattern bundle (tuft
     expect(colors).toEqual(new Set([CUSHION_COLOR, BUTTON_COLOR]));
     expect((await exportSolidVolume([body])).volumeMm3).toBeGreaterThan(origVol);
   }, 60_000);
+
+  it("keeps both part colours and watertightness on replace-stretch even when the plane lies between buttons", async () => {
+    const bundle = makeTuftedButtonBundle();
+
+    const replaceOut = await splitShapesByPlaneInColors(
+      [bundle],
+      { axis: "y", normal: [0, 1, 0], position: 10 },
+      () => true,
+      undefined,
+      undefined,
+      6,
+      rebuildAsEditor,
+      { fill: "replace" },
+    );
+    expect(replaceOut.status).toBe("done");
+    if (replaceOut.status !== "done") return;
+
+    const replaced = replaceOut.replacements.get(bundle.id) ?? [];
+    expect(replaced).toHaveLength(1);
+    const [body] = replaced;
+    expect(openEdges(meshForShape(body))).toBe(0);
+
+    const mf = await meshExportFileInColors([body], "3mf", "replaced");
+    const colors = new Set((mf.filamentColors ?? []).filter(Boolean).map((c) => c!.toLowerCase()));
+    expect(colors).toEqual(new Set([CUSHION_COLOR, BUTTON_COLOR]));
+  }, 60_000);
 });

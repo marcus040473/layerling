@@ -509,6 +509,8 @@ Enquanto a janela estiver aberta, planos de corte translúcidos com marcas numer
 
 Com {{ui:flexi.bend}} definido como {{ui:flexi.bend.fold}}, os elos dobram para cima e para baixo em vez disso, como as faixas de um chaveiro flexi, um ovo ou uma pulseira. Cada corte vira então uma dobradiça deitada atravessada pelo sólido a meia altura: três ou cinco nós lado a lado pertencendo alternadamente aos dois elos, com um cone a 45° em cada nó de um elo encaixando no nó vizinho do outro. Ao lado dos nós, o corte é um V visto de lado, aberto até {{ui:flexi.fold}}. A dobradiça pega o tamanho da altura do sólido, então não há diâmetro de articulação para definir; o sólido deve ter pelo menos 3,5 mm de altura onde ficam as dobradiças (5 mm ou mais segura melhor) e cerca de 12 mm de largura.
 
+Com {{ui:flexi.bend}} em {{ui:flexi.bend.any}}, os elos dobram para os lados, para cima e para baixo. Em cada corte, um elo termina em uma esfera com um canal escavado em volta de uma barra interna e o próximo traz um anel vertical ao redor dessa barra, com a base achatada sobre a mesa. As faces externas abrem em cone pela metade de {{ui:flexi.swingAny}} (10° a 35°, padrão 25°). Com {{ui:flexi.autoSize}} marcado, escolhe-se o maior diâmetro de esfera até o tamanho padrão que cabe na altura e largura; desmarcado, você define {{ui:flexi.sizeAny}}. Com 0,4 mm de folga e 25°, o sólido precisa de pelo menos cerca de 5,9 mm de altura e 7,5 mm de largura (cerca de 7,5 × 9,5 mm no tamanho padrão).
+
 O resultado é um conjunto de elos (malhas) que você imprime como está deitado. Se não gostar do corte, desfaça e tente outros valores. Um primeiro teste com duas ou três articulações mostra se a folga serve para a sua impressora.
 
 ## Serrilhado

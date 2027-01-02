@@ -11,6 +11,7 @@ export type BoundedZipEntry = {
 export type BoundedUnzipOptions = {
   filter?: (entry: BoundedZipEntry) => boolean;
   maxTotalBytes?: number;
+  maxEntries?: number;
   onTooLarge?: () => Error;
   /** Read names without the UTF-8 mark as the programs mean them that leave it out (unmarkedZipName), for a ZIP of a person's files. */
   unmarkedNames?: boolean;
@@ -119,6 +120,8 @@ export function unzipBoundedEntries(bytes: Uint8Array, options: BoundedUnzipOpti
 
   const files: Record<string, Uint8Array> = Object.create(null);
   const maxTotal = options.maxTotalBytes ?? Infinity;
+  const maxEntries = options.maxEntries ?? Infinity;
+  let matchedEntries = 0;
   let claimedTotal = 0;
   let actualTotal = 0;
   let offset = centralOffset;
@@ -161,6 +164,9 @@ export function unzipBoundedEntries(bytes: Uint8Array, options: BoundedUnzipOpti
     offset = end;
 
     if (options.filter && !options.filter({ name, originalSize: expanded, size: packed, crc32: checksum })) continue;
+    if ((matchedEntries += 1) > maxEntries) {
+      throw options.onTooLarge ? options.onTooLarge() : new Error("ZIP archive exceeds entry limit");
+    }
     if (flags & 1) throw new Error("Encrypted ZIP archives are not supported");
 
     claimedTotal += expanded;

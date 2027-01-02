@@ -510,6 +510,8 @@ While the window is open, translucent cut planes with numbered marks show on the
 
 With {{ui:flexi.bend}} set to {{ui:flexi.bend.fold}}, the links fold up and down instead, like the bands of a flexi keychain, an egg or a bracelet. Every cut then becomes a hinge lying flat across the body at half its height: three or five knuckles side by side that belong to the two links in turn, with a cone at 45° on each knuckle of the one link reaching into the next knuckle of the other. Beside the knuckles the cut is a V seen from the side, open as far as {{ui:flexi.fold}}. The hinge takes its size from the body's height, so there is no joint size to set; the body should be 3.5 mm high at least where the hinges go (5 mm or more holds better) and about 12 mm wide.
 
+With {{ui:flexi.bend}} set to {{ui:flexi.bend.any}}, the links bend sideways, up and down. At every cut, one link ends in a ball with a carved channel around an inner crossbar, and the next link carries an upright ring running round that crossbar with its foot flattened onto the plate. The outer faces open as cones to both sides by half of {{ui:flexi.swingAny}} (10° to 35°, default 25°). With {{ui:flexi.autoSize}} ticked, each joint picks the largest ball diameter up to standard size that fits the body's height and width; untick it to set {{ui:flexi.sizeAny}} yourself. At 0.4 mm clearance and 25° bend, the body needs at least about 5.9 mm height and 7.5 mm width where a joint sits (about 7.5 × 9.5 mm at standard size).
+
 The result is a bundle of links (meshes) that you print as it lies. If you do not like the cut, undo it and try other values. A first test print with two or three joints shows whether the clearance suits your printer.
 
 ## Knurling

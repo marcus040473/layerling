@@ -6,7 +6,7 @@ import { importExtensionSupported } from "@/lib/importExtensions";
 import { attachProjectAsset, projectAssetFromBytes, sourceFormatForFileName } from "@/lib/projectAssets";
 import { readImportColor, readKeepMeshPosition, readKeepSvgPage } from "@/lib/importPreferences";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
-import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport, type CrossingOutlines } from "@/lib/svgImport";
+import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport, resolveSvgTextEntities, validateSvgSourcePreflight, type CrossingOutlines } from "@/lib/svgImport";
 import { importedShapesFrom3mf, type HeightColourPlan } from "@/lib/threemfImport";
 import { sketchProfileFromSvg, sketchProfileFromSvgPaths, svgSketchHasCrossingOutlines } from "@/lib/svgSketch";
 import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
@@ -33,6 +33,8 @@ export type ImportFailure = { fileName: string; reason: string };
  */
 /** What the model files of an imported ZIP may unpack to together, as its directory claims it. */
 const IMPORT_ZIP_UNPACKED_BYTES = 1024 * 1024 * 1024;
+/** At most this many model/material files are unpacked from one imported ZIP so tiny-part ZIP floods cannot stall the editor. */
+export const IMPORT_ZIP_MAX_ENTRIES = 1000;
 
 /** Where a file of the import lay: its folder and name, in the ZIP it came out of (`place` tells several ZIPs apart). */
 type FilePlace = { place: string; path: string };
@@ -97,8 +99,9 @@ async function prepareImportFiles(files: readonly File[]) {
       const entries = unzipBoundedEntries(new Uint8Array(await file.arrayBuffer()), {
         filter: (entry) => !(/[\\/]$/.test(entry.name) || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|[\\/])__MACOSX[\\/]/.test(entry.name)),
         maxTotalBytes: IMPORT_ZIP_UNPACKED_BYTES,
+        maxEntries: IMPORT_ZIP_MAX_ENTRIES,
         unmarkedNames: true,
-        onTooLarge: () => new Error("ZIP unpacks to more than 1 GB"),
+        onTooLarge: () => new Error("ZIP exceeds import safety limits"),
       });
       const inside = Object.entries(entries).map(([name, bytes]) => {
         const unpacked = new File([bytes as BlobPart], name.split(/[\\/]/).pop() || name);
@@ -166,6 +169,8 @@ export async function importModelFiles(
   options: {
     onProgress?: (index: number, total: number, file: File, isStep: boolean) => void;
     cancelled?: () => boolean;
+    /** Aborted when the editor switches designs or unmounts, stopping off-thread STEP/STL/OBJ/3MF worker jobs immediately. */
+    signal?: AbortSignal;
     /**
      * Builds an SVG as a sketch body (#197), given the mesh the import would make otherwise and
      * the sketch of its outlines. Null keeps the mesh - so does an import without it. `keepsPlace`: the drawing
@@ -320,7 +325,7 @@ export async function importModelFiles(
       if (isObj || is3mf) {
         const objSource = isObj ? new TextDecoder().decode(bytes) : "";
         const colored = isObj
-          ? await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromObjOffThread(file.name, objSource, mtlSourcesFor(objSource, file.name, prepared.places.get(file), prepared.mtlSources), placement)
+          ? await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromObjOffThread(file.name, objSource, mtlSourcesFor(objSource, file.name, prepared.places.get(file), prepared.mtlSources), placement, options.signal)
           : importedShapesFrom3mf(file.name, buffer, placement);
         if (options.cancelled?.()) return null;
         refuseBodiesTooLargeToStore(colored.shapes);
@@ -340,7 +345,7 @@ export async function importModelFiles(
           for (const [shapeIndex, part] of colored.shapes.entries()) {
             if (options.cancelled?.()) return null;
             const plan = colored.heightChanges.get(shapeIndex);
-            const cut = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
+            const cut = plan ? await splitShapeIntoHeightBandsOffThread(part, plan, options.signal) : null;
             if (options.cancelled?.()) return null;
             if (plan && !cut) uncut += 1;
             // Faces painted in the slicer go with the bands, each band taking the paint on its own faces.
@@ -375,7 +380,7 @@ export async function importModelFiles(
         shape = colored.shapes[0];
       } else if (isStep) {
         // Read off the page: several solids come in as one body each (#830), anything else as one body.
-        const step = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromStepOffThread(file.name, buffer);
+        const step = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromStepOffThread(file.name, buffer, options.signal);
         if (options.cancelled?.()) return null;
         refuseBodiesTooLargeToStore(step.shapes);
         if (step.assembly) {
@@ -399,6 +404,12 @@ export async function importModelFiles(
           bytes = new TextEncoder().encode(text);
           assetName = `${file.name.replace(/\.[^.]+$/, "")}.svg`;
           assetType = "image/svg+xml";
+        } else {
+          // Run size, DTD/entity, NaN and complexity guards before prepareSvgImport or scaleSvgText:
+          // scaleSvgText parses and re-serializes via DOMParser, which would strip <!DOCTYPE ... [<!ENTITY ...>]>
+          // and spend seconds on 100k-element or oversized physical-unit SVGs before validateSvgSourcePreflight sees them.
+          text = resolveSvgTextEntities(text);
+          validateSvgSourcePreflight(text);
         }
         // The mesh lies mirrored top to bottom - turned up out of the drawing - and older designs
         // rebuild it so from their file. A new import mirrors it back to read right from above (#197).
@@ -534,7 +545,7 @@ export async function importModelFiles(
         }
       } else {
         // Read off the page (lib/geometryWorker.ts), loaded only when a file needs it.
-        shape = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapeFromStlOffThread(file.name, buffer, placement);
+        shape = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapeFromStlOffThread(file.name, buffer, placement, options.signal);
         if (options.cancelled?.()) return null;
         refuseBodiesTooLargeToStore([shape]);
       }
@@ -548,6 +559,7 @@ export async function importModelFiles(
       }
       result.importedFileNames.push(file.name);
     } catch (error) {
+      if (options.cancelled?.() || options.signal?.aborted) return null;
       reportIfProgramLoadError(error);
       result.failures.push({
         fileName: file.name,

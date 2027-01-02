@@ -138,7 +138,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // The kernel's memory gave out elsewhere, as in a STEP export: the browsers' own words for it (Chrome, Safari, Firefox,
   // then the C++ library's). They came up raw; the sentence above speaks of the edge tool. "Aborted()" without a reason is
   // the solid kernel's own word for an allocation that failed; with one it is a load that did.
-  { pattern: /memory access out of bounds|out of bounds memory access|\bindex (?:is )?out of bounds|cannot enlarge memory|\bbad_alloc\b|^Aborted\((?:OOM)?\)/i, key: "error.outOfMemory" },
+  { pattern: /memory access out of bounds|out of bounds memory access|\bindex (?:is )?out of bounds|cannot enlarge memory|\bbad_alloc\b|maximum call stack size exceeded|too much recursion|(?:^|:\s*)Aborted\((?:OOM)?\)/i, key: "error.outOfMemory" },
   // A wall with loose bricks that cannot be broken off (Discussion #3107, editorBrickRuin.ts).
   { pattern: /bricks with plaster over them cannot be broken off/i, key: "ruin.errorPlaster" },
   { pattern: /the shape covers no bricks/i, key: "ruin.errorMiss" },
@@ -171,7 +171,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // Thrown for an extrusion too, which has no axis: it used to read "... on the left side of the revolve axis" there.
   { pattern: /No closed profile found/i, key: "status.closeProfile" },
   // Thrown for an extrusion as well, which revolves nothing (#2305): it read "could not be revolved" there.
-  { pattern: /OpenCascade produced invalid sketch topology/i, key: "error.sketchNotValid" },
+  { pattern: /OpenCascade produced invalid sketch topology|The CAD kernel could not build this sketch/i, key: "error.sketchNotValid" },
   { pattern: /revolve profile has no filled area/i, key: "error.revolveNoArea" },
   { pattern: /profile could not be revolved into a valid solid/i, key: "error.revolveNotValid" },
   { pattern: /All profile paths are open/i, key: "error.sketchOpenPaths" },
@@ -342,7 +342,7 @@ export const ERROR_RULES: ErrorRule[] = [
 ];
 
 const GERMAN_HINT = /\b(der|die|das|dem|den|nicht|und|ein|eine|einen|wurde|konnte|bitte|keine|kein|wird|ist|mit|für)\b|[äöüß]/i;
-const ENGLISH_HINT = /\b(the|is|are|not|could|cannot|must|has|have|no|contains|invalid|failed|unable|file|too|was|were|to|of|and|or|missing|unexpected)\b/i;
+const ENGLISH_HINT = /\b(the|is|are|not|could|cannot|must|has|have|no|contains|invalid|failed|unable|file|too|was|were|to|of|and|or|missing|unexpected|unreachable)\b/i;
 
 const ENGLISH_WORDS = new RegExp(ENGLISH_HINT.source, "gi");
 

@@ -194,4 +194,69 @@ describe("Audit gp57-62: tool panel focus on open and return to visible toolbar/
     act(() => root!.render(null));
     expect(document.activeElement).toBe(opener);
   });
+
+  it("returns focus to [data-collapse-trigger] when opened from [data-more-box] inside a collapsed ribbon group", () => {
+    const section = document.createElement("div");
+    section.className = "toolbar-section";
+    section.setAttribute("data-collapsed", "");
+    const collapseTrigger = document.createElement("button");
+    collapseTrigger.type = "button";
+    collapseTrigger.setAttribute("data-collapse-trigger", "");
+    const moreWrap = document.createElement("span");
+    moreWrap.setAttribute("data-more", "");
+    const moreTrigger = document.createElement("button");
+    moreTrigger.type = "button";
+    moreTrigger.setAttribute("data-more-trigger", "");
+    const moreBox = document.createElement("div");
+    moreBox.setAttribute("data-more-box", "");
+    const inner = document.createElement("button");
+    inner.type = "button";
+    moreBox.appendChild(inner);
+    moreWrap.append(moreTrigger, moreBox);
+    section.append(collapseTrigger, moreWrap);
+    document.body.appendChild(section);
+    extras.push(section);
+
+    inner.focus();
+    mount(
+      createElement(MovableToolPanel, {
+        className: "split-panel",
+        ariaLabel: "Split",
+        focusOnOpen: true,
+        children: () => createElement("button", { type: "button" }, "Apply"),
+      }),
+    );
+
+    expect(document.activeElement).toBe(host!.querySelector("aside"));
+    act(() => root!.render(null));
+    expect(document.activeElement).toBe(collapseTrigger);
+  });
+
+  it("returns focus to [data-favorite-id='shapes-panel'] when Shapes is hidden from the ribbon", () => {
+    const favTrigger = document.createElement("button");
+    favTrigger.type = "button";
+    favTrigger.setAttribute("data-favorite-id", "shapes-panel");
+    const menu = document.createElement("div");
+    menu.className = "shape-menu-panel";
+    const shapeBtn = document.createElement("button");
+    shapeBtn.type = "button";
+    menu.appendChild(shapeBtn);
+    document.body.append(favTrigger, menu);
+    extras.push(favTrigger, menu);
+
+    shapeBtn.focus();
+    mount(
+      createElement(MovableToolPanel, {
+        className: "light-letters-panel",
+        ariaLabel: "Light letters",
+        focusOnOpen: true,
+        children: () => createElement("button", { type: "button" }, "Create"),
+      }),
+    );
+    menu.remove();
+
+    expect(document.activeElement).toBe(host!.querySelector("aside"));
+    act(() => root!.render(null));
+    expect(document.activeElement).toBe(favTrigger);
+  });
 });

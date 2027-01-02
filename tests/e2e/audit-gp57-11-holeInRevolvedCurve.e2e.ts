@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { checkedFuse, checkedHoleCut } from "@/lib/cadFuzzyCut";
+import { hasCutTurnedCurve } from "@/lib/cadQuickVolume";
 import { buildRevolvedSketchSolid } from "@/lib/cadSketchRevolve";
 import { sketchPrimitiveGeometry } from "@/lib/sketchPrimitives";
 import type { SketchProfile } from "@/types/layerling";
@@ -43,7 +44,7 @@ function meshed(cad: OcctKernel, shape: ShapeHandle) {
 /** What the kernel was asked over a turned free wall; answered by the mesh, so that asking does not take minutes here. */
 function askedOver(cad: OcctKernel) {
   const asked: number[] = [];
-  const turned = (shape: ShapeHandle) => cad.getSubShapes(shape, "face").some((face) => cad.surfaceType(face) === "revolution");
+  const turned = (shape: ShapeHandle) => hasCutTurnedCurve(cad, shape);
   const area = cad.getSurfaceArea.bind(cad);
   vi.spyOn(cad, "getSurfaceArea").mockImplementation((shape) => {
     if (!turned(shape)) return area(shape);

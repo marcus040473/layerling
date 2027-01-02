@@ -25,7 +25,8 @@ export function isRoundHole(part: WorkplaneShape) {
 
 /** Whether the holes inside this part may be changed through the group around it. */
 export function opensForHoles(part: WorkplaneShape) {
-  return Boolean(part.groupedShapes?.length) && part.groupOperation !== "bundle" && !part.sbcBoard && !part.fan && !part.stepperMotor && !part.linearRail && !part.linearCarriage && !part.foldingHandle && !part.frenchCleat && !part.drawerCabinet && !part.energyChain && !part.toolInsert && !part.lightLetters && !part.qrCode && !part.layeredText && !part.layeredIcon && !shapeHasShapeDeform(part) && !part.cylinderWrap;
+  const cutsHoles = !part.groupOperation || part.groupOperation === "group" || (part.groupOperation === "hull" && Boolean(part.hullKeepHoles));
+  return Boolean(part.groupedShapes?.length) && cutsHoles && !part.sbcBoard && !part.fan && !part.stepperMotor && !part.linearRail && !part.linearCarriage && !part.foldingHandle && !part.frenchCleat && !part.drawerCabinet && !part.energyChain && !part.toolInsert && !part.lightLetters && !part.qrCode && !part.layeredText && !part.layeredIcon && !shapeHasShapeDeform(part) && !part.cylinderWrap;
 }
 
 export function groupRoundHoles(group: WorkplaneShape, prefix: number[] = []): GroupHole[] {
@@ -209,6 +210,7 @@ export async function withHoleDiameters(
   rebuild: (original: WorkplaneShape, parts: WorkplaneShape[]) => Promise<WorkplaneShape | null>,
   prefix: number[] = [],
 ): Promise<WorkplaneShape | null> {
+  if (!opensForHoles(group)) return group;
   const parts = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group);
   let changed = false;
   const next: WorkplaneShape[] = [];

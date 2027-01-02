@@ -58,8 +58,8 @@ function escapeXml(value: string) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    // Control characters and U+FFFE/U+FFFF non-characters are not allowed in XML 1.0 at all.
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "");
+    // Control characters (including DEL) and U+FFFE/U+FFFF non-characters are stripped from XML output.
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ufffe\uffff]/g, "");
 }
 
 function displayColor(color: string | undefined) {
@@ -185,7 +185,8 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportBody[], metadata: Thr
     .map((color, index) => `<base name="${escapeXml(unusedName(index))}" displaycolor="${color}"/>`)
     .join("");
   const colorGroups = colors.map((color, index) => `  <m:colorgroup id="${colorGroupId(index)}"><m:color color="${color}"/></m:colorgroup>\n`).join("");
-  const title = metadata.title?.trim() ? `  <metadata name="Title">${escapeXml(metadata.title.trim())}</metadata>\n` : "";
+  const cleanedTitle = metadata.title ? escapeXml(metadata.title).trim() : "";
+  const title = cleanedTitle ? `  <metadata name="Title">${cleanedTitle}</metadata>\n` : "";
   // Written piece by piece into bytes (textChunks.ts): the model of a large mesh is not held as one text.
   const model = new TextChunks();
   model.write(`<?xml version="1.0" encoding="UTF-8"?>
@@ -200,7 +201,7 @@ ${colorGroups}`);
     // A body whose own colour is on none of its faces points at the colour of its first face.
     const ownIndex = slots.indexOf(displayColor(mesh.color));
     const colorIndex = ownIndex >= 0 ? ownIndex : slots.indexOf(displayColor(faceColors?.[welded.kept[0]]));
-    const name = escapeXml(mesh.name || `Body ${index + 1}`);
+    const name = escapeXml(mesh.name).trim() || `Body ${index + 1}`;
     // A body without colours of its faces is all in its own: no list of a colour per triangle is made for it, which
     // was a list of half a million entries for a large imported mesh.
     // Each face colour is normalised and looked up in the slots once, not for every triangle, and the numbers are kept

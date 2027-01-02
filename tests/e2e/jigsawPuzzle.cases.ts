@@ -1,4 +1,7 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+// The tests of jigsawPuzzle.part1.e2e.ts to part3.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect, vi } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 8, 15]);
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { WorkplaneShape } from "@/types/layerling";

@@ -114,8 +114,8 @@ export function offersSmoothLoft(shape: Pick<WorkplaneShape, "groupOperation" | 
  * standing and then turned - has its sketches standing on edge, which make no loft: they are turned back with it about
  * its middle, lofted upright, and the new body is turned as the old one was (Discussion #3164).
  */
-export async function rebuildSketchLoft(original: WorkplaneShape, parts: readonly WorkplaneShape[]): Promise<SketchLoftResult> {
-  const options = { smooth: original.sketchLoftSmooth };
+export async function rebuildSketchLoft(original: WorkplaneShape, parts: readonly WorkplaneShape[], signal?: AbortSignal): Promise<SketchLoftResult> {
+  const options = { smooth: original.sketchLoftSmooth, signal };
   if (!tipped(original) || !parts.some(tipped)) return buildSketchLoftFromSelection(parts, options);
   const turn = quaternionForShape(original);
   const middle = new THREE.Vector3(original.x, (original.elevation ?? 0) + original.height / 2, original.z);
@@ -125,7 +125,7 @@ export async function rebuildSketchLoft(original: WorkplaneShape, parts: readonl
 }
 
 /** The loft of sketch bodies, as a group holding them; the same for the button, Edit group and the MCP. */
-export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneShape[], options: { smooth?: boolean } = {}): Promise<SketchLoftResult> {
+export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneShape[], options: { smooth?: boolean; signal?: AbortSignal } = {}): Promise<SketchLoftResult> {
   const parts = sketchLoftParts(shapes);
   if (!parts.ok) return { group: null, failureNotice: parts.reason };
   const bodies = parts.sections.map(({ body }) => body);
@@ -134,6 +134,7 @@ export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneSha
     const body = await cadShapeFromSketchLoft(
       await Promise.all(parts.sections.map(({ body: part, y }) => loftSection(part as WorkplaneShape & { sketchProfile: SketchProfile }, y))),
       smooth,
+      options.signal,
     );
     const group = canonicalizeShape({
       ...body,

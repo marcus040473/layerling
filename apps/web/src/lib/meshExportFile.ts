@@ -111,10 +111,12 @@ function standaloneImportedMeshes(shapes: readonly WorkplaneShape[], keepOverlap
 export function importedMeshesStlFile(shapes: readonly WorkplaneShape[], options: MeshExportOptions = {}): MeshExportFile | null {
   const soups = standaloneImportedMeshes(shapes, options.keepOverlaps);
   if (!soups) return null;
+  const bytes = new Uint8Array(exportTriangleSoupsToStl(soups));
+  const triangles = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(80, true);
   return {
-    bytes: new Uint8Array(exportTriangleSoupsToStl(soups)),
+    bytes,
     bodies: soups.length,
-    triangles: soups.reduce((total, soup) => total + soup.positions.length / 9, 0),
+    triangles,
     merged: 0,
     failed: 0,
     splinters: 0,
@@ -139,8 +141,8 @@ export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[]
   // Kept as they are, the bodies stay in the order of the design, as the long way leaves them then.
   const ordered = colours.length > 1 && !options.keepOverlaps ? colours.flat().map((index) => soups[index]) : soups;
   const bodies = ordered.map(({ shape, positions, reversed }): ExportSoup => ({
-    // The name the long way's mesh carries (meshForShape), which a 3MF replaces by the body's own where it has one.
-    name: format === "3mf" && shape.name ? shape.name : shape.name.replace(/[^a-z0-9_-]+/gi, "_") || "shape",
+    // Preserve the body's own UTF-8 name for both 3MF and OBJ (matching joinedMeshExportFile); each writer strips control chars.
+    name: shape.name || "shape",
     color: resolvedExportColor(shape),
     positions,
     reversed,
@@ -200,12 +202,17 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
       // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
       bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: options.colorOrder ?? exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail });
     } else {
-      const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: faceColorsOf(mesh, index) }));
+      const bodies = joined.meshes.map((mesh, index) => {
+        const source = cutSolids[joined.quellen[index]];
+        return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: faceColorsOf(mesh, index) };
+      });
       bytes = exportMeshesToObjBytes(bodies);
     }
     written = {
       bodies: joined.meshes.length,
-      triangles: joined.meshes.reduce((total, mesh) => total + mesh.faces.length, 0),
+      triangles: format === "stl"
+        ? new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(80, true)
+        : joined.meshes.reduce((total, mesh) => total + mesh.faces.length, 0),
       merged: joined.verschmolzen,
       failed: joined.gescheitert + holeCutsFailed,
       splinters: joined.splinters,

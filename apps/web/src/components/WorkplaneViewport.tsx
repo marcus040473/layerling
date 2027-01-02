@@ -429,6 +429,8 @@ type WorkplaneViewportProps = {
   onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
   /** Takes the selected body's texture off; only while the body keeps what was under it. */
   onRemoveSurfaceTexture?: () => void;
+  /** Whether a separate crack-gold filler (`surfaceFillOf`) still exists in the scene for the selected body. */
+  hasSurfaceFill?: boolean;
   /** Whether the surface texture card is open; the toolbar opens and closes it too. */
   surfaceTextureOpen?: boolean;
   onSurfaceTextureOpenChange?: (open: boolean) => void;
@@ -2916,6 +2918,7 @@ export function WorkplaneViewport({
   onDeformKeepingZones,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
+  hasSurfaceFill,
   surfaceTextureOpen,
   onSurfaceTextureOpenChange,
   surfaceFacePicking,
@@ -12570,12 +12573,12 @@ export function WorkplaneViewport({
         finishSplitHover: (clientX, clientY) => {
           setSplitDragReadout(null);
           if (!splitActiveRef.current && splitConnectorMarksRef.current?.jointMarks?.length) {
-            const hit = state ? pickSplitJointMark(state, clientX, clientY, event.pointerType) : null;
+            const hit = event.pointerType === "touch" ? null : (state ? pickSplitJointMark(state, clientX, clientY, event.pointerType) : null);
             setSplitHandleState(hit !== null ? "hover" : null);
             setSplitActiveJointIndex(hit);
           } else {
             setSplitActiveJointIndex(null);
-            setSplitHandleState(state && pickSplitPlaneHandle(state, clientX, clientY) ? "hover" : null);
+            setSplitHandleState(event.pointerType === "touch" ? null : (state && pickSplitPlaneHandle(state, clientX, clientY) ? "hover" : null));
           }
         },
         enableControls: () => {
@@ -15259,6 +15262,7 @@ export function WorkplaneViewport({
           wrapBodyShape={shapeInDesign ?? selectedShape}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}
+          hasSurfaceFill={hasSurfaceFill}
           surfaceTextureOpen={surfaceTextureOpen}
           onSurfaceTextureOpenChange={onSurfaceTextureOpenChange}
           surfaceFacePicking={surfaceFacePicking}

@@ -21,6 +21,26 @@
   },
   {
     "title": {
+      "en": "Flexi joints: links that bend in all directions",
+      "de": "Flexi-Gelenke: Glieder, die sich in alle Richtungen biegen",
+      "da": "Flexi-led: led, der bøjer i alle retninger"
+    },
+    "body": {
+      "en": "Until now the links of a flexi figure moved either to the sides or up and down. With the new choice “In all directions” they do both. Each link ends in a ball with a small bar inside, and a ring on the next link runs round that bar, so the links hold together. The body should be about 6 mm high and 7.5 mm wide where a joint goes.",
+      "de": "Bisher bewegten sich die Glieder einer Flexi-Figur entweder zur Seite oder auf und ab. Mit der neuen Auswahl „In alle Richtungen“ geht beides. Jedes Glied endet in einer Kugel mit einem kleinen Steg darin, und ein Ring am nächsten Glied läuft um diesen Steg, so halten die Glieder zusammen. Am Gelenk sollte der Körper etwa 6 mm hoch und 7,5 mm breit sein.",
+      "da": "Hidtil bevægede leddene i en flexi-figur sig enten til siderne eller op og ned. Med det nye valg “I alle retninger” kan de begge dele. Hvert led ender i en kugle med en lille stang indeni, og en ring på det næste led løber rundt om stangen, så leddene holder sammen. Emnet bør være cirka 6 mm højt og 7,5 mm bredt, hvor et led sidder."
+    },
+    "guide": {
+      "section": "flexi"
+    },
+    "image": {
+      "file": "flexi-any.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
       "en": "Flexi joints: put every joint where you want it",
       "de": "Flexi-Gelenke: jedes Gelenk dorthin, wo du es willst",
       "da": "Flexi-led: sæt hvert led, hvor du vil have det"
@@ -32,6 +52,11 @@
     },
     "guide": {
       "section": "flexi"
+    },
+    "image": {
+      "file": "flexi-positions.jpg",
+      "width": 1200,
+      "height": 750
     }
   },
   {

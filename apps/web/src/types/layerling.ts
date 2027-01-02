@@ -3852,9 +3852,12 @@ export type WorkplaneShape = {
   /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
-   * that box rather than the arc the mesh actually covers.
+   * that box rather than the arc the mesh actually covers. Once a CAD step
+   * (`shapeFromCadMesh`) or mesh offset re-centres the mesh onto its own arc
+   * bounding box, `recentered` is set so the double-wrap guard (#329) remains
+   * active while aligning, measuring and snapping use the rotated mesh vertices.
    */
-  cylinderWrap?: { diameter: number; inward?: boolean; fullCircle?: boolean };
+  cylinderWrap?: { diameter: number; inward?: boolean; fullCircle?: boolean; recentered?: boolean };
   /**
    * Set on a body made by a surface texture (grooves, knurling, honeycomb, bumps): the
    * settings it was made with. The body is a mesh with the relief; undo takes it back.

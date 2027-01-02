@@ -101,7 +101,7 @@ import { countSlicedFacesForTwist, meshForTwist, TWIST_MAX_SUBDIVIDE_FACES, twis
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { isProgramLoadError } from "@/lib/programLoadError";
-import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, shapeHasShapeDeform, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, hasCylinderAxisWrapBox, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, shapeHasShapeDeform, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type Vec3 = [number, number, number];
@@ -219,7 +219,16 @@ function sanitizeName(name: string) {
  * The extent a taper or twist works over: its lowest and highest point and the middle it turns about. Left out, it is
  * the mesh's own extent. One part of a group passes the group's, so it turns as it does inside the whole (#1648).
  */
-export type DeformFrame = { minY: number; maxY: number; centerX: number; centerZ: number };
+export type DeformFrame = {
+  minY: number;
+  maxY: number;
+  centerX: number;
+  centerZ: number;
+  minX?: number;
+  maxX?: number;
+  minZ?: number;
+  maxZ?: number;
+};
 
 /** The extent of a mesh as a taper or twist sees it, before transformMesh. */
 export function deformFrameOf(vertices: readonly Vec3[]): DeformFrame | undefined {
@@ -240,7 +249,7 @@ export function deformFrameOf(vertices: readonly Vec3[]): DeformFrame | undefine
     if (z < minZ) minZ = z;
     if (z > maxZ) maxZ = z;
   }
-  return { minY, maxY, centerX: (minX + maxX) / 2, centerZ: (minZ + maxZ) / 2 };
+  return { minY, maxY, centerX: (minX + maxX) / 2, centerZ: (minZ + maxZ) / 2, minX, maxX, minZ, maxZ };
 }
 
 /**
@@ -394,7 +403,7 @@ export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: Def
     };
   }
 
-  const extent = (tapered || deformed)
+  const extent = (tapered || deformed || along)
     ? (frame ?? (mesh.vertices.length ? deformFrameOf(mesh.vertices as Vec3[]) : undefined))
     : undefined;
   // A twist needs vertices partway up to turn: cut the mesh into bands first, as the viewport does (#184).
@@ -411,7 +420,7 @@ export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: Def
     : (mesh.vertices as Vec3[]);
   // A slope along (slopeAlong.ts) lowers the top towards one end, after the taper and the twist, as the viewport does.
   const sloped = along
-    ? slopeMesh(local, mesh.faces as Array<[number, number, number]>, shape)
+    ? slopeMesh(local, mesh.faces as Array<[number, number, number]>, shape, frame)
     : { vertices: local, faces: mesh.faces as Array<[number, number, number]> };
   const centerY = shape.height / 2;
   const m = shapeRotationMatrix(shape).elements;
@@ -2496,7 +2505,7 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
   // A wrapped body covers only an arc; its box around the cylinder's axis is what
   // makes "centre on the cylinder" put it on that cylinder's wall (#106). Tipped over, that box no longer stands as the
   // body does, so its corners are turned like any other body's (Antigravity round 39, point 24.1).
-  if (shape.cylinderWrap && shape.importedMesh && !ofVertices && !shape.rotationX && !shape.rotationZ) return shapeAabb(shape);
+  if (shape.cylinderWrap && shape.importedMesh && !ofVertices && !shape.rotationX && !shape.rotationZ && hasCylinderAxisWrapBox(shape)) return shapeAabb(shape);
 
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
