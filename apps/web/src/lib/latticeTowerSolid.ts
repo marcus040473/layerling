@@ -22,12 +22,16 @@ export function latticeTowerSolid(cad: OcctKernel, fields: LatticeTowerFields, s
   });
 }
 
-function rodSolid(cad: OcctKernel, own: OwnShape, { from, to, radius, level }: LatticeTowerRod) {
+/** Golden angle in radians: spins each cylinder's seam to a distinct orientation so tangent equal-radius braces do not share seam edges on their grazing intersection. */
+const SEAM_SPIN_ANGLES = [0, 2.399963229728653, 0.73] as const;
+
+function rodSolid(cad: OcctKernel, own: OwnShape, { from, to, radius, level }: LatticeTowerRod, seamSpin = 0) {
   const [x, y, z] = [to.x - from.x, to.y - from.y, to.z - from.z];
   if (level) return own(cad.extrude(own(cad.makeFace(own(cad.makeWire([own(cad.makeCircleEdge(from, { x: 0, y: 1, z: 0 }, radius))])))), x, y, z));
   const length = Math.hypot(x, y, z);
   // The kernel's cylinder stands on z: laid along the rod about the axis square to both.
   let rod = own(cad.makeCylinder(radius, length));
+  if (seamSpin !== 0) rod = own(cad.rotate(rod, { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 0, z: 1 } }, seamSpin));
   const turn = Math.acos(Math.max(-1, Math.min(1, z / length)));
   const across = Math.hypot(x, y);
   // A rod straight along -z has no such axis: any level one turns it over.
@@ -60,19 +64,45 @@ function plateSolid(cad: OcctKernel, own: OwnShape, { corners, radius, height }:
   return own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, height, 0));
 }
 
+function solidsOf(cad: OcctKernel, own: OwnShape, shape: ShapeHandle): ShapeHandle[] {
+  return cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
+}
+
+function validSingleSolid(cad: OcctKernel, own: OwnShape, shape: ShapeHandle): ShapeHandle | null {
+  const solids = solidsOf(cad, own, shape);
+  if (solids.length !== 1) return null;
+  return cad.isValid(solids[0]) && cad.getVolume(solids[0]) > 0 ? solids[0] : null;
+}
+
 function buildLatticeTowerSolid(cad: OcctKernel, own: OwnShape, layout: LatticeTowerLayout): ShapeHandle {
-  const pieces = layout.rods.map((rod) => rodSolid(cad, own, rod));
-  if (layout.plate) pieces.push(plateSolid(cad, own, layout.plate));
-  for (const corners of layout.strips) pieces.push(plateSolid(cad, own, { corners, radius: 0, height: layout.height }));
-  for (const rib of layout.ribs) {
-    const side = latticeTowerRibSide(rib);
-    const outline = latticeTowerRibOutline(rib, layout.plate!.height).map(({ x, y, z }) => ({ x: x - side.x, y, z: z - side.z }));
-    pieces.push(own(cad.extrude(outlineFace(cad, own, outline), 2 * side.x, 0, 2 * side.z)));
+  const buildPieces = (spinStep: number) => {
+    const pieces = layout.rods.map((rod, index) => rodSolid(cad, own, rod, spinStep ? (index + 1) * spinStep : 0));
+    if (layout.plate) pieces.push(plateSolid(cad, own, layout.plate));
+    for (const corners of layout.strips) pieces.push(plateSolid(cad, own, { corners, radius: 0, height: layout.height }));
+    for (const rib of layout.ribs) {
+      const side = latticeTowerRibSide(rib);
+      const outline = latticeTowerRibOutline(rib, layout.plate!.height).map(({ x, y, z }) => ({ x: x - side.x, y, z: z - side.z }));
+      pieces.push(own(cad.extrude(outlineFace(cad, own, outline), 2 * side.x, 0, 2 * side.z)));
+    }
+    return pieces;
+  };
+  let lastCount = 0;
+  // Try unspun seams first so saved designs keep identical face/edge numbering; when equal-radius braces
+  // meet at a shallow angle outside the leg, their default cylinder seams can coincide on the grazing
+  // intersection and make OCCT fuseAll drop the solid, so retry with rotated cylinder seams.
+  for (const spinStep of SEAM_SPIN_ANGLES) {
+    const pieces = buildPieces(spinStep);
+    let body = pieces.length === 1 ? pieces[0] : own(cad.fuseAll(pieces));
+    const joinedSolids = solidsOf(cad, own, body);
+    lastCount = joinedSolids.length;
+    if (joinedSolids.length !== 1 || !cad.isValid(joinedSolids[0]) || !(cad.getVolume(joinedSolids[0]) > 0)) continue;
+    for (let i = 0; i < layout.holes.length; i += 1) {
+      body = own(cad.cut(body, rodSolid(cad, own, layout.holes[i], spinStep ? (i + 1) * spinStep : 0)));
+    }
+    const unified = own(cad.unifySameDomain(body));
+    const result = validSingleSolid(cad, own, unified) ?? validSingleSolid(cad, own, body);
+    if (result) return result;
+    lastCount = solidsOf(cad, own, unified).length;
   }
-  let body = pieces.length === 1 ? pieces[0] : own(cad.fuseAll(pieces));
-  for (const hole of layout.holes) body = own(cad.cut(body, rodSolid(cad, own, hole)));
-  body = own(cad.unifySameDomain(body));
-  const solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid").map(own);
-  if (solids.length !== 1) throw new Error(`The lattice tower came out as ${solids.length} solids`);
-  return solids[0];
+  throw new Error(`The lattice tower came out as ${lastCount} solids`);
 }
