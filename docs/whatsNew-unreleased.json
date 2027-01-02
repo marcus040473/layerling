@@ -88,5 +88,65 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Nordic Cup: several round cups on one mount",
+      "de": "Nordic Cup: mehrere runde Becher an einer Halterung",
+      "da": "Nordic Cup: flere runde bægre på ét beslag"
+    },
+    "body": {
+      "en": "Type one number for each cup into the new field “Cup diameters”, for example 60 90 30. Each number is the diameter inside, so you can simply measure what should go in. Width and depth set themselves, and all cups hang on one back with the hooks.",
+      "de": "Gib in das neue Feld „Becherdurchmesser“ für jeden Becher eine Zahl ein, zum Beispiel 60 90 30. Jede Zahl ist der Durchmesser innen, du kannst also einfach messen, was hinein soll. Breite und Tiefe stellen sich von selbst ein, und alle Becher hängen an einer Rückwand mit den Haken.",
+      "da": "Skriv ét tal for hvert bæger i det nye felt “Bægrenes diametre”, for eksempel 60 90 30. Hvert tal er diameteren indvendigt, så du kan bare måle det, der skal stå i. Bredde og dybde indstiller sig selv, og alle bægre hænger på én bagplade med krogene."
+    },
+    "guide": {
+      "section": "skadis"
+    },
+    "image": {
+      "file": "nordic-cup-row.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Box: a loose insert to lift out",
+      "de": "Nordic Box: ein loser Einsatz zum Herausnehmen",
+      "da": "Nordic Box: en løs indsats til at løfte ud"
+    },
+    "body": {
+      "en": "The loose insert no longer needs a divider. The box stays on the board and you lift out only the insert. With “Notch in the box only” the insert keeps its whole wall behind the grip notch, so you can take hold of it.",
+      "de": "Der lose Einsatz braucht keine Trennwand mehr. Die Box bleibt an der Wand, und du nimmst nur den Einsatz heraus. Mit „Mulde nur in der Kiste“ behält der Einsatz hinter der Griffmulde seine ganze Wand, so kannst du ihn gut greifen.",
+      "da": "Den løse indsats behøver ikke længere en skillevæg. Boksen bliver på tavlen, og du løfter kun indsatsen ud. Med “Kun fordybning i boksen” beholder indsatsen hele sin væg bag gribefordybningen, så du kan få fat i den."
+    },
+    "guide": {
+      "section": "skadis"
+    },
+    "image": {
+      "file": "nordic-box-insert.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
+      "en": "Lid: choose the number of click bumps",
+      "de": "Deckel: Zahl der Rastnoppen wählen",
+      "da": "Låg: vælg antallet af klikknopper"
+    },
+    "body": {
+      "en": "A long lid holds better with more click bumps. In the “Lid” window you can now set how many the longest side gets, up to 20. Shorter sides get fewer to match, at least one each. At 0 the number is picked for you, as before.",
+      "de": "Ein langer Deckel hält mit mehr Rastnoppen besser. Im Fenster „Deckel“ stellst du jetzt ein, wie viele die längste Seite bekommt, bis zu 20. Kürzere Seiten bekommen passend weniger, mindestens eine. Bei 0 wird die Zahl wie bisher für dich gewählt.",
+      "da": "Et langt låg holder bedre med flere klikknopper. I vinduet “Låg” kan du nu indstille, hvor mange den længste side får, op til 20. Kortere sider får færre i forhold, mindst én hver. Ved 0 vælges antallet for dig som hidtil."
+    },
+    "guide": {
+      "section": "lid"
+    },
+    "image": {
+      "file": "lid-bump-count.jpg",
+      "width": 1200,
+      "height": 750
+    }
   }
 ]
