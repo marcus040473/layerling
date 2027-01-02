@@ -6,7 +6,11 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Flexi joints: place every joint yourself, with a preview on the body (Discussion #3358, idea by Romeo26222):** While the window is open, translucent planes with numbered marks show where each joint will sit. Drag a mark along the body to move its joint, with the snap grid, or choose **One by one** and type the distances; joints can be added, removed and spread evenly again. A joint that does not fit is shown in red. MCP: `positions` in `layerling_flexi_joints`.
+
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
+
+- **Sketch: mirrored and moved lines now close the outline (Discussion #3360, reported by bobrrr1967):** An end that a mirrored or moved part laid exactly on a free end stayed a second point on top of it, so the sketch counted as open although it looked closed. Such ends now become one point. And a straight line between two curves can be curved: before, it was refused because the handles were taken, although the sketch had room for it.
 
 - **Cut out: a building of many walls leaves clean slots in a plate (comment on PR #2758, Tournesol01):** Cutting a group of touching walls out of a plate could leave thin triangular skins across the slots, and whole walls looked as if they had not been cut. The slots are now open and clean, in the view and in STL files, also with the plate or the building turned.
 
