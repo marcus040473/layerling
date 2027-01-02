@@ -1080,7 +1080,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "flexi.lineError.missesBody": "Линия {line} не пересекает тело. Переместите её на тело.",
   "flexi.lineError.hingeOutside": "Линия {line}: петля не помещается целиком в теле. Переместите петлю, сдвиньте линию или выберите меньший размер.",
   "flexi.lineError.stretchNoHinge": "Линия {line} отрезает участок тела без петли, из-за чего деталь отделится. Добавьте петлю на этом участке.",
-  "flexi.lineError.notSeparated": "Линия {line} не разделяет тело: оно всё ещё держится вокруг неё. Разрежь и другую сторону по той же прямой.",
+  "flexi.lineError.notSeparated": "Линия {line} не разделяет тело: оно всё ещё держится вокруг неё. Разрежьте и другую сторону по той же прямой.",
   "flexi.lineError.linesCross": "Линия {line} пересекает линию {other} или их полосы реза соприкасаются. Разведите их дальше друг от друга.",
   "flexi.lineError.tooLow": "Линия {line}: высота тела там всего {size}; для петли нужно не менее {need}.",
   "flexi.lineError.tooLowClearance": "Линия {line}: высота тела там всего {size}; для петли нужно не менее {need} (или зазор не более {clearance}).",
