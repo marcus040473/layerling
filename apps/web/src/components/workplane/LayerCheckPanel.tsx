@@ -13,7 +13,7 @@ import { pressedKey } from "@/lib/keyPressed";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { countFindings, filterFindings, type Finding, type FindingKind } from "@/lib/findings";
 import { t } from "@/lib/i18n";
-import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { LAYER_CHECK_LIMITS, layerCheckMinimumWall, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
@@ -287,6 +287,7 @@ export function LayerCheckPanel({
     }
   };
 
+  const isMm = lengthDisplayUnit(workspace).label === "mm";
   const sliderHint = (name: Limited) =>
     name === "minWall"
       ? t("layerCheck.minWallHint", { wall: length(2 * settings.nozzle) })
@@ -301,6 +302,7 @@ export function LayerCheckPanel({
       step={step}
       workspace={workspace}
       length={!unit}
+      narrow={name === "layerHeight" || name === "minWall"}
       unit={unit}
       // Not disabled while a check runs: each step starts one, and a disabled range lets go of the pointer after the
       // first step (Antigravity, round 31). A newer check stops the one before it.
@@ -333,7 +335,7 @@ export function LayerCheckPanel({
           <div className="shell-opening-options">
             {[0.1, 0.12, 0.16, 0.2, 0.28].map((height) => (
               <button key={height} type="button" aria-pressed={Math.abs(settings.layerHeight - height) < 1e-9} className={Math.abs(settings.layerHeight - height) < 1e-9 ? "active" : ""} disabled={running} onClick={() => onChange({ layerHeight: height })}>
-                {formatEstimateNumber(height, 2)}
+                {isMm ? formatEstimateNumber(height, 2) : `${formatEstimateNumber(height, 2)} mm`}
               </button>
             ))}
           </div>
@@ -343,7 +345,7 @@ export function LayerCheckPanel({
           <div className="shell-opening-options">
             {[0.2, 0.4, 0.6, 0.8].map((nozzle) => (
               <button key={nozzle} type="button" aria-pressed={Math.abs(settings.nozzle - nozzle) < 1e-9} className={Math.abs(settings.nozzle - nozzle) < 1e-9 ? "active" : ""} disabled={running} onClick={() => onChange({ nozzle })}>
-                {formatEstimateNumber(nozzle, 1)}
+                {isMm ? formatEstimateNumber(nozzle, 1) : `${formatEstimateNumber(nozzle, 1)} mm`}
               </button>
             ))}
           </div>
