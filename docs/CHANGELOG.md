@@ -49,7 +49,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **STEP export:** Timing pulleys, knurled bodies, caged ladders and panel scales are written two to five times faster. Lattice towers with wide, shallow braces come out as exact bodies instead of being refused.
 - **Clamping bricks:** Large bricks from 16 x 16 studs up are built several times faster.
 - **Hinges, gears and tori:** Making a hinge's knuckle thicker than the open hinge is wide takes the width along. Gears with a module below 0.1 mm and tori below 0.2 mm, which came out empty, can no longer be set; saved designs stay as they are.
-- **Tavern sign:** The guild sign of the architecture parts is a closed mesh again.
+- **Tavern sign and factory chimney:** Both architecture parts are a closed mesh again.
 - **Bodies with a surface pattern as a part of its own:** STL, 3MF and the weight estimate are ready many times faster. Mirrored groups and bundles of several colours keep their colours when they are stretched or shortened.
 - **Flexi joints on drawn lines:** A piece that stays loose is blamed on the line that lacks a hinge, and a stretch too narrow names the least width that works. Escape and a second finger call off a line being drawn, and the active **Draw line** button shows in the dark theme.
 - **Checks in inches, feet, centimetres and metres:** **Check print**, **Check clearance**, the layer view, the mold window and the overhang line give areas and volumes in the units of the work area. The nozzle stays in millimetres.
