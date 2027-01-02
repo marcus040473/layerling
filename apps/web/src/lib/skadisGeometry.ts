@@ -842,7 +842,7 @@ export type SkadisGeometryOptions = Pick<
  * The bin's label holder and dividers, the bin's and cup's grip notches and hooks in every row, and the board's slot
  * chamfer, split and hooks.
  */
-export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisPieceScrews" | "skadisBoardHooks" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisCompartmentWidths" | "skadisHookEveryRow" | "skadisHookMarks" | "skadisHookCount" | "skadisBoardPattern" | "skadisPatternRib";
+export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchBoxOnly" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisPieceScrews" | "skadisBoardHooks" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisInsert" | "skadisCompartmentWidths" | "skadisHookEveryRow" | "skadisHookMarks" | "skadisHookCount" | "skadisBoardPattern" | "skadisPatternRib";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -2126,6 +2126,8 @@ export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
  * They follow the bin's inside, its rounded front corners and a label holder's pocket too, and end in its walls. As a
  * loose insert they stand on a thin plate of their own inside a thin wall, 0.25 mm smaller all round than the bin's
  * inside, as the Hollow tool's insert is, and lie in the bin as one more body that Separate parts lays out for printing.
+ * The loose insert can also be had without any divider (Discussion #3354): a plain tray to lift out of a bin whose hooks
+ * stay locked in the board.
  */
 export const DEFAULT_SKADIS_DIVIDER_THICKNESS = 1.2;
 /** The loose insert's plate under its dividers and its play to the bin's wall, in mm, as the Hollow tool's insert has. */
@@ -2172,7 +2174,17 @@ export function skadisCompartmentWidthsSetting(value: unknown, part?: string | n
   return normalizeSkadisPart(part) === "bin" ? widths : undefined;
 }
 
-type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisSnapLock" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisCompartmentWidths">;
+/**
+ * Whether the bin has a loose insert: asked for as such, with dividers or without (skadisInsert, Discussion #3354), or as
+ * designs saved before that have it, where it was made of the dividers (skadisDividerInsert). That older switch does
+ * nothing without a divider: it stayed on unseen when the dividers were taken away, and such a design opens as it was.
+ */
+export function skadisHasInsert(options: Partial<Pick<WorkplaneShape, "skadisPart" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerInsert" | "skadisInsert">>): boolean {
+  if (normalizeSkadisPart(options.skadisPart) !== "bin") return false;
+  return options.skadisInsert === true || (options.skadisDividerInsert === true && normalizeSkadisDividers(options.skadisDividersX) + normalizeSkadisDividers(options.skadisDividersZ) > 0);
+}
+
+type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisSnapLock" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisInsert" | "skadisCompartmentWidths">;
 
 export type SkadisDividerPlan = {
   /** The room the dividers stand in, in the floor plane: x across, z from the back to the front, and its rounded front corners. */
@@ -2198,13 +2210,14 @@ export type SkadisDividerPlan = {
   compartmentWidths: number[];
 };
 
-/** The dividers a bin of these settings gets, or null when it has none or no room for them. */
+/** The dividers and the loose insert a bin of these settings gets, or null when it has neither or no room for them. */
 export function skadisDividerPlan(options: SkadisDividerOptions): SkadisDividerPlan | null {
   const plan = skadisPartPlan(options as SkadisGeometryOptions);
   if (plan.part !== "bin") return null;
   const nx = normalizeSkadisDividers(options.skadisDividersX);
   const nz = normalizeSkadisDividers(options.skadisDividersZ);
-  if (nx === 0 && nz === 0) return null;
+  const loose = skadisHasInsert(options);
+  if (nx === 0 && nz === 0 && !loose) return null;
   const { width, height, wall, back, plateBack, corner } = plan;
   const floor = Math.max(plan.floor, 0);
   const sized = skadisRaised(options, plan);
@@ -2217,7 +2230,7 @@ export function skadisDividerPlan(options: SkadisDividerOptions): SkadisDividerP
   let inner = Math.max(0, corner - wall);
   let bottom = floor;
   let insert: SkadisDividerPlan["insert"] = null;
-  if (options.skadisDividerInsert === true) {
+  if (loose) {
     // The insert's outer wall 0.25 mm inside the bin's, as thick as a divider, on its plate on the bin's floor.
     const outline = { x0: x0 + SKADIS_INSERT_PLAY, x1: x1 - SKADIS_INSERT_PLAY, z0: z0 + SKADIS_INSERT_PLAY, z1: z1 - SKADIS_INSERT_PLAY, corner: Math.max(0, inner - SKADIS_INSERT_PLAY), plate: SKADIS_INSERT_PLATE, wall: thickness };
     insert = outline;
@@ -2904,7 +2917,8 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
         const tray = keep(standing(outer, floor, dividers.top).subtract(standing(innerRing, dividers.bottom, dividers.top + 1)));
         insert = standingWalls ? keep(Manifold.union([tray, standingWalls])) : tray;
         // A grip notch goes through the insert's wall too, so that fingers still reach in; its dividers stay whole.
-        const band = notchBand(innerRing);
+        // With the notches in the box only (Discussion #3354) its wall stays whole, for fingers to take hold of.
+        const band = options.skadisNotchBoxOnly === true ? null : notchBand(innerRing);
         if (band) insert = keep(insert.subtract(band));
       } else if (standingWalls) {
         body = keep(Manifold.union([body, standingWalls]));
@@ -3824,6 +3838,7 @@ export function skadisCadHolder(shape: SkadisGeometryOptions & { skadisRound?: n
       outer: room(own.x0, own.z0, own.x1, own.z1, own.corner),
       inner: room(own.x0 + own.wall, own.z0 + own.wall, own.x1 - own.wall, own.z1 - own.wall, dividers.corner),
       bottom: floor + SKADIS_INSERT_LIFT,
+      notched: shape.skadisNotchBoxOnly !== true,
     },
     label: label && {
       rail: label.width / 2 + SKADIS_LABEL_PLAY + SKADIS_LABEL_RAIL,

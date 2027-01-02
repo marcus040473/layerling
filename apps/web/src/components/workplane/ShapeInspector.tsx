@@ -474,6 +474,7 @@ import {
   normalizeSkadisDividers,
   normalizeSkadisDividerThickness,
   skadisDividerPlan,
+  skadisHasInsert,
   skadisCompartmentShares,
   skadisCompartmentWidthsPatch,
   normalizeSkadisCompartmentWidths,
@@ -2869,6 +2870,8 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisDividerThickness: next === "bin" ? shape.skadisDividerThickness : undefined,
         skadisDividerHeight: next === "bin" ? shape.skadisDividerHeight : undefined,
         skadisDividerInsert: next === "bin" ? shape.skadisDividerInsert : undefined,
+        skadisInsert: next === "bin" ? shape.skadisInsert : undefined,
+        skadisNotchBoxOnly: next === "bin" ? shape.skadisNotchBoxOnly : undefined,
         skadisCompartmentWidths: next === "bin" ? shape.skadisCompartmentWidths : undefined,
       });
     },
@@ -3494,6 +3497,8 @@ function skadisPartProperties(
       { id: "skadisNotchWidth", label: t("prop.skadisNotchWidth"), value: normalizeSkadisNotchWidth(shape.skadisNotchWidth), min: MIN_SKADIS_NOTCH_WIDTH, max: MAX_SKADIS_NOTCH_WIDTH, typedMax: MAX_SKADIS_NOTCH_WIDTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchWidth: normalizeSkadisNotchWidth(value) }) },
       { id: "skadisNotchDepth", label: t("prop.skadisNotchDepth"), value: normalizeSkadisNotchDepth(shape.skadisNotchDepth), min: MIN_SKADIS_NOTCH_DEPTH, max: MAX_SKADIS_NOTCH_DEPTH, step: 0.5, onChange: (value) => onUpdate({ skadisNotchDepth: normalizeSkadisNotchDepth(value) }) },
     );
+    // With a loose insert the notches can leave its wall whole, so that it can be gripped through the box (Discussion #3354).
+    if (skadisHasInsert(shape)) rows.push({ type: "toggle", id: "skadisNotchBoxOnly", label: t("prop.skadisNotchBoxOnly"), value: shape.skadisNotchBoxOnly === true, hint: t("skadis.notchBoxOnlyHint"), onChange: (value) => onUpdate({ skadisNotchBoxOnly: value ? true : undefined }) });
   }
   // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one. With
   // the places picked by hand it only fills the places the marks do not reach yet, so it is not offered then.
@@ -3624,6 +3629,10 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   const countX = normalizeSkadisDividers(shape.skadisDividersX);
   const countZ = normalizeSkadisDividers(shape.skadisDividersZ);
   const plan = skadisDividerPlan({ ...shape, width });
+  const divided = countX + countZ > 0;
+  const loose = skadisHasInsert(shape);
+  // An insert that older settings made of the dividers stays when the last divider goes (Discussion #3354).
+  const keepInsert = loose ? { skadisInsert: true, skadisDividerInsert: undefined } : {};
   // Compartments with widths of their own (Discussion #3303) show what they come to without the i being pressed.
   const shares = skadisCompartmentShares(shape);
   const note = shares && plan
@@ -3635,7 +3644,7 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
       ? t("skadis.dividersCount", { count: plan.compartments, width: formatInspectorLengthNumber(plan.compartmentWidth, workspace), depth: formatInspectorLength(plan.compartmentDepth, workspace) })
       : t("skadis.dividersNoRoom");
   const rows: ShapePropertyConfig[] = [
-    { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined, skadisCompartmentWidths: undefined }) },
+    { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined, skadisCompartmentWidths: undefined, ...keepInsert }) },
     {
       type: "text",
       id: "skadisCompartmentWidths",
@@ -3647,21 +3656,31 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
       // the dividers evenly.
       onChange: (value) => {
         const widths = normalizeSkadisCompartmentWidths(value);
-        if (widths || !value.trim()) onUpdate(skadisCompartmentWidthsPatch(widths || undefined));
+        if (widths || !value.trim()) onUpdate({ ...skadisCompartmentWidthsPatch(widths || undefined), ...keepInsert });
       },
     },
-    { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, note, warning: shares && !plan ? t("skadis.dividersNoRoom") : undefined, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined }) },
+    { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, note, warning: shares && !plan ? t("skadis.dividersNoRoom") : undefined, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined, ...keepInsert }) },
   ];
-  if (countX + countZ === 0) return rows;
+  const play = formatGapWithUnit(SKADIS_INSERT_PLAY, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy });
+  const insertRow: ShapePropertyConfig = {
+    type: "toggle",
+    id: "skadisInsert",
+    label: t("prop.skadisDividerInsert"),
+    value: loose,
+    hint: loose && !divided && !plan ? t("skadis.insertNoRoom") : t(divided ? "skadis.dividerInsertHint" : "skadis.insertHint", { play }),
+    onChange: (value) => onUpdate({ skadisInsert: value ? true : undefined, skadisDividerInsert: undefined }),
+  };
+  // Without dividers only the insert is offered, and with it its wall and its height.
+  if (!divided && !loose) return [...rows, insertRow];
   const floor = normalizeSkadisFloor(shape.skadisFloor, "bin");
   // A loose insert stands on its own plate, which counts in the height (as skadisDividerPlan has it).
-  const lowest = MIN_SKADIS_DIVIDER_HEIGHT + (shape.skadisDividerInsert === true ? SKADIS_INSERT_PLATE : 0);
+  const lowest = MIN_SKADIS_DIVIDER_HEIGHT + (loose ? SKADIS_INSERT_PLATE : 0);
   const highest = Math.max(lowest, shape.height - floor);
   const thickness = normalizeSkadisDividerThickness(shape.skadisDividerThickness);
   rows.push(
     {
       id: "skadisDividerThickness",
-      label: t("prop.skadisDividerThickness"),
+      label: t(divided ? "prop.skadisDividerThickness" : "prop.skadisInsertWall"),
       value: thickness,
       min: MIN_SKADIS_DIVIDER_THICKNESS,
       max: MAX_SKADIS_DIVIDER_THICKNESS,
@@ -3673,16 +3692,16 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
     },
     {
       id: "skadisDividerHeight",
-      label: t("prop.skadisDividerHeight"),
+      label: t(divided ? "prop.skadisDividerHeight" : "prop.skadisInsertHeight"),
       value: plan ? plan.top - floor : Math.min(highest, shape.skadisDividerHeight ?? highest),
       min: lowest,
       max: highest,
       step: 0.5,
-      hint: t("skadis.dividerHeightHint"),
+      hint: t(divided ? "skadis.dividerHeightHint" : "skadis.insertHeightHint"),
       // Pulled all the way up, the dividers reach the rim and follow it when the box grows taller.
       onChange: (value) => onUpdate({ skadisDividerHeight: value >= highest - 1e-6 ? undefined : Math.max(lowest, value) }),
     },
-    { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: formatGapWithUnit(SKADIS_INSERT_PLAY, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy }) }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
+    insertRow,
   );
   return rows;
 }

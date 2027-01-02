@@ -1316,6 +1316,13 @@ export type ShapeCustomization = {
    */
   skadisDividerInsert?: boolean;
   /**
+   * Nordic Box: a loose insert to lift out, with its dividers or without any (Discussion #3354). Designs saved before it
+   * have skadisDividerInsert, which counts with dividers only.
+   */
+  skadisInsert?: boolean;
+  /** Nordic Box with a loose insert: the grip notches are cut into the box only and leave the insert's wall whole. */
+  skadisNotchBoxOnly?: boolean;
+  /**
    * Nordic Box: how wide its compartments are from left to right (Discussion #3303), two or more numbers split by spaces
    * such as "60 90 30", shared out over the inside in that ratio. They count with one divider across less than numbers
    * (skadisDividersX); unset or with another count, the dividers across stand evenly.
@@ -3436,6 +3443,8 @@ export type WorkplaneShape = {
    * comes out with Separate parts.
    */
   skadisDividerInsert?: boolean;
+  skadisInsert?: boolean;
+  skadisNotchBoxOnly?: boolean;
   /**
    * Nordic Box: how wide its compartments are from left to right (Discussion #3303), two or more numbers split by spaces
    * such as "60 90 30", shared out over the inside in that ratio. They count with one divider across less than numbers

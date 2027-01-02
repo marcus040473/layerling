@@ -84,6 +84,14 @@ describe("gp33-84: a setting without effect is named in the answer", () => {
     const having = await ask("create_shape", { ...box, skadisDividersX: 2 });
     expect(having.error).toBeUndefined();
     expect(having.data).not.toHaveProperty("note");
+    await act(async () => root?.unmount());
+    // The insert without dividers (Discussion #3354), and the notches in the box only, which need it and a notch.
+    const plain = { ...box, skadisDividerInsert: undefined, skadisInsert: true, skadisNotchLeft: true, skadisNotchBoxOnly: true };
+    expect((await ask("create_shape", plain)).data).not.toHaveProperty("note");
+    await act(async () => root?.unmount());
+    expect((await ask("create_shape", { ...plain, skadisNotchLeft: undefined })).data!.note).toMatch(/^skadisNotchBoxOnly had no effect/);
+    await act(async () => root?.unmount());
+    expect((await ask("create_shape", { ...plain, width: 7 })).data!.note).toMatch(/skadisInsert had no effect/);
   });
 
   it("gp33-84 click steps of a slide lid", () => {
