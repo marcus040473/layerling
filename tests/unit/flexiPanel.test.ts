@@ -169,6 +169,21 @@ describe("FlexiPanel placement choices and custom joint list", () => {
     expect(rows[0].classList.contains("is-error")).toBe(false);
     expect(rows[1].classList.contains("is-error")).toBe(true);
   });
+
+  it("shows In all directions choice with ball-and-ring summary, 10..35° bend slider, and ball diameter", () => {
+    act(() => {
+      root.render(createElement(Harness, {
+        initial: { ...baseSettings, bend: "any", swing: 25, autoSize: false, size: 9.5 },
+      }));
+    });
+    expect(buttonByText("In all directions").getAttribute("aria-checked")).toBe("true");
+    expect(host.textContent).toContain("ball-and-ring joint");
+    expect(host.textContent).toContain("Bend in all directions");
+    expect(host.textContent).toContain("Ball diameter");
+    const sliders = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="range"]'));
+    const bendSlider = sliders.find((el) => el.min === "10" && el.max === "35");
+    expect(bendSlider).toBeDefined();
+  });
 });
 
 describe("Flexi joint preview marks in syncSplitPlane", () => {

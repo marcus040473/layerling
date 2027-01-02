@@ -35,8 +35,8 @@ const DEFAULT_FLEXI_WORKSPACE: FlexiLengthWorkspace = { units: "Metric (Default)
 /** The axis of the scene the links follow: x, or z (the depth, shown as Y). */
 export type FlexiAxis = "x" | "z";
 
-/** Which way the links move: to the sides, in the plate's plane, or up and down, folding about the cut. */
-export type FlexiBend = "side" | "fold";
+/** Which way the links move: to the sides, in the plate's plane; up and down, folding about the cut; or in all directions. */
+export type FlexiBend = "side" | "fold" | "any";
 
 /**
  * How many joints (left out: as many as the body's length and width suggest), the clearance and the swing to either side,
@@ -66,6 +66,21 @@ export const MAX_FLEXI_SWING = 60;
 /** How far folding links bend up and down at most, and by default. */
 export const MAX_FLEXI_FOLD = 90;
 export const DEFAULT_FLEXI_FOLD = 45;
+/** How far all-direction links bend (sideways, up and down): min, max and default, in degrees. */
+export const MIN_FLEXI_ANY_SWING = 10;
+export const MAX_FLEXI_ANY_SWING = 35;
+export const DEFAULT_FLEXI_ANY_SWING = 25;
+/** Scale limits for all-direction ball-and-ring joints: smallest allowed, automatic ceiling, and largest allowed. */
+export const MIN_ANY_SCALE = 0.75;
+export const AUTO_ANY_SCALE = 1;
+export const MAX_ANY_SCALE = 1.8;
+/** All-direction joint ratios at scale k: ring tube radius, crossbar radius, ball wall, foot flattening, extra sag gap under crossbar, and roll clearance (degrees). */
+const ANY_TUBE = 1.1;
+const ANY_BAR = 1.3;
+const ANY_WALL = 2;
+const ANY_FLAT = 0.7;
+const ANY_SAG_GAP = 0.2;
+const ANY_ROLL = 8;
 /** The lowest body a folding hinge fits in, in mm. */
 export const MIN_FOLD_HEIGHT = 3.5;
 export const MAX_FLEXI_JOINTS = 30;
@@ -103,15 +118,29 @@ export function normalizeFlexiOptions(value?: Partial<Record<keyof FlexiOptions,
   if (bend === "fold") {
     result.bend = "fold";
     result.swing = DEFAULT_FLEXI_FOLD;
+  } else if (bend === "any") {
+    result.bend = "any";
+    result.swing = DEFAULT_FLEXI_ANY_SWING;
   }
   const joints = finiteNumber(value?.joints);
   if (joints !== null && joints >= 1) result.joints = clamp(Math.round(joints), 1, MAX_FLEXI_JOINTS);
   const clearance = finiteNumber(value?.clearance);
   if (clearance !== null) result.clearance = clamp(clearance, MIN_FLEXI_CLEARANCE, MAX_FLEXI_CLEARANCE);
   const swing = finiteNumber(value?.swing);
-  if (swing !== null) result.swing = clamp(swing, MIN_FLEXI_SWING, result.bend === "fold" ? MAX_FLEXI_FOLD : MAX_FLEXI_SWING);
+  if (swing !== null) {
+    const minSwing = result.bend === "any" ? MIN_FLEXI_ANY_SWING : MIN_FLEXI_SWING;
+    const maxSwing = result.bend === "fold" ? MAX_FLEXI_FOLD : result.bend === "any" ? MAX_FLEXI_ANY_SWING : MAX_FLEXI_SWING;
+    result.swing = clamp(swing, minSwing, maxSwing);
+  }
   const size = finiteNumber(value?.size);
-  if (size !== null && size > 0) result.size = clamp(size, 2 * MIN_KNUCKLE, 2 * MAX_KNUCKLE);
+  if (size !== null && size > 0) {
+    if (result.bend === "any") {
+      const range = flexiAnySizeRange(result.clearance, result.swing);
+      result.size = clamp(size, range.min, range.max);
+    } else {
+      result.size = clamp(size, 2 * MIN_KNUCKLE, 2 * MAX_KNUCKLE);
+    }
+  }
   const start = finiteNumber(value?.start);
   if (start !== null && start > 0) result.start = start;
   const end = finiteNumber(value?.end);
@@ -359,6 +388,7 @@ export type FlexiError =
   | { code: "notClosed" | "tooShort" | "kernel"; message?: string }
   | { code: "tooThin" | "tooFlat" | "tooClose" | "empty"; joint: number; value?: number }
   | { code: "foldTooThin"; joint: number; value: number; need: number }
+  | { code: "anyTooFlat"; joint: number; value: number; need: number }
   | { code: "foldTwoParts"; joint: number };
 
 type Frame = { along: [number, number, number]; side: [number, number, number] };
@@ -803,7 +833,256 @@ function foldSides(runtime: ManifoldToplevel, plan: FlexiFoldPlan, clearance: nu
   return { a, b };
 }
 
-export type FlexiResult = { links: ManifoldSolid[]; plans: FlexiJointPlan[]; folds: FlexiFoldPlan[] } | { error: FlexiError };
+export type FlexiAnyPlan = {
+  /** Where along the axis (u) and to the side (v) the joint stands, and the body's bottom and top there (w). */
+  u: number;
+  v: number;
+  bottom: number;
+  top: number;
+  /** Scale factor k (0.75..1.8) and derived ring/ball measures, in mm. */
+  scale: number;
+  rt: number;
+  bar: number;
+  Rc: number;
+  Rb: number;
+  /** Pivot height above the body's bottom at the joint, in mm. */
+  c: number;
+  /** Maximum bend angle in all directions (radians). */
+  swing: number;
+  /** Half the body's width across the cut, from v. */
+  halfWidth: number;
+};
+
+/** Dimensions of an all-direction ball-and-ring joint at scale `scale` (0.75..1.8), clearance (mm) and swing (degrees). */
+export function flexiAnyProfile(scale: number, clearance: number, swingDegrees: number) {
+  const swing = (swingDegrees * Math.PI) / 180;
+  const rt = ANY_TUBE * scale;
+  const bar = ANY_BAR * scale;
+  const Rc = bar + clearance + ANY_SAG_GAP + rt;
+  const reach = Rc * Math.sin(swing) + rt + clearance;
+  const Rb = reach + ANY_WALL * scale;
+  const c = Rc + rt * (1 - ANY_FLAT);
+  return { scale, rt, bar, Rc, Rb, c, swing, minHeight: c + Rc + rt, minWidth: 2 * Rb };
+}
+
+/** Scale factor k whose ball diameter (2 * Rb) equals `diameter` at the given clearance and swing (degrees). */
+export function flexiAnyScaleForDiameter(diameter: number, clearance: number, swingDegrees: number) {
+  const sinA = Math.sin((swingDegrees * Math.PI) / 180);
+  const coeff = (ANY_BAR + ANY_TUBE) * sinA + ANY_TUBE + ANY_WALL;
+  const offset = (clearance + ANY_SAG_GAP) * sinA + clearance;
+  return (diameter / 2 - offset) / coeff;
+}
+
+/** Largest scale factor k whose minimum height (c + Rc + rt) fits in `height` at the given clearance. */
+export function flexiAnyScaleForHeight(height: number, clearance: number) {
+  const coeff = 2 * (ANY_BAR + ANY_TUBE) + (2 - ANY_FLAT) * ANY_TUBE;
+  const offset = 2 * (clearance + ANY_SAG_GAP);
+  return (height - offset) / coeff;
+}
+
+/** Allowed ball diameter range (min, automatic ceiling, max) in mm for an all-direction joint. */
+export function flexiAnySizeRange(clearance: number, swingDegrees: number) {
+  return {
+    min: flexiAnyProfile(MIN_ANY_SCALE, clearance, swingDegrees).minWidth,
+    auto: flexiAnyProfile(AUTO_ANY_SCALE, clearance, swingDegrees).minWidth,
+    max: flexiAnyProfile(MAX_ANY_SCALE, clearance, swingDegrees).minWidth,
+  };
+}
+
+/**
+ * Minimum distance between two neighbouring all-direction joints: room for the left ball cutout and right ring channel
+ * with solid wall between them, and so the two open cones never meet at the body's edges.
+ */
+export function flexiAnyMinimumSpacing(
+  previous: Pick<FlexiAnyPlan, "v" | "bottom" | "top" | "Rb" | "Rc" | "rt" | "c" | "swing" | "halfWidth">,
+  next: Pick<FlexiAnyPlan, "v" | "bottom" | "top" | "Rb" | "Rc" | "rt" | "c" | "swing" | "halfWidth">,
+  clearance: number,
+) {
+  const ballGap = previous.Rb + next.Rc + next.rt + 2 * clearance + 1.2;
+  const vEdges = [Math.min(previous.v - previous.halfWidth, next.v - next.halfWidth), Math.max(previous.v + previous.halfWidth, next.v + next.halfWidth)];
+  const wEdges = [Math.min(previous.bottom, next.bottom), Math.max(previous.top, next.top)];
+  const prevW = previous.bottom + previous.c;
+  const nextW = next.bottom + next.c;
+  let vOpen = 0;
+  for (const y of vEdges) {
+    for (const z of wEdges) {
+      const open = Math.hypot(y - previous.v, z - prevW) * Math.tan(previous.swing / 2)
+        + Math.hypot(y - next.v, z - nextW) * Math.tan(next.swing / 2);
+      if (open > vOpen) vOpen = open;
+    }
+  }
+  return Math.max(ballGap, flexiVShift(previous.swing, clearance) + flexiVShift(next.swing, clearance) + 0.5 + vOpen);
+}
+
+/**
+ * Plans all-direction ball-and-ring joints along `positions`, sizing each to the body's height and width at its cut and
+ * checking that the ball lies inside the body there; or returns the failing joint and reason.
+ */
+function planAnyJoints(
+  runtime: ManifoldToplevel,
+  body: ManifoldSolid,
+  positions: readonly number[],
+  options: FlexiOptions,
+  boundsMinU: number,
+  boundsMaxU: number,
+  created: { delete?: () => void }[],
+): FlexiAnyPlan[] | FlexiError {
+  const track = <T extends { delete?: () => void }>(value: T) => {
+    created.push(value);
+    return value;
+  };
+  const alongUp = track(body.transform(ALONG_UP));
+  const minProfile = flexiAnyProfile(MIN_ANY_SCALE, options.clearance, options.swing);
+  const plans: FlexiAnyPlan[] = [];
+  for (const [index, u] of positions.entries()) {
+    const previous = plans[plans.length - 1];
+    if (previous && u - previous.u <= 1e-9) {
+      return { code: "tooClose", joint: index + 1, value: flexiAnyMinimumSpacing(previous, previous, options.clearance) };
+    }
+    const site = jointSite(runtime, alongUp, u, created);
+    if (!site) return { code: "tooThin", joint: index + 1, value: 0 };
+    if (site.parts > 1) return { code: "foldTwoParts", joint: index + 1 };
+    const height = site.top - site.bottom;
+    if (height < minProfile.minHeight - 1e-6) {
+      return { code: "anyTooFlat", joint: index + 1, value: height, need: minProfile.minHeight };
+    }
+    if (2 * site.halfWidth < minProfile.minWidth - 1e-6) {
+      return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
+    }
+    const byHeight = flexiAnyScaleForHeight(height, options.clearance);
+    const byWidth = flexiAnyScaleForDiameter(2 * site.halfWidth, options.clearance, options.swing);
+    const requested = options.size !== undefined
+      ? clamp(flexiAnyScaleForDiameter(options.size, options.clearance, options.swing), MIN_ANY_SCALE, MAX_ANY_SCALE)
+      : AUTO_ANY_SCALE;
+    let scale = Math.min(requested, byHeight, byWidth);
+    if (scale < MIN_ANY_SCALE - 1e-6) {
+      if (byHeight < byWidth) return { code: "anyTooFlat", joint: index + 1, value: height, need: minProfile.minHeight };
+      return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
+    }
+    scale = Math.max(MIN_ANY_SCALE, scale);
+    let plan: FlexiAnyPlan | null = null;
+    for (;;) {
+      const profile = flexiAnyProfile(scale, options.clearance, options.swing);
+      const sphere = track(runtime.Manifold.sphere(profile.Rb, 32));
+      const placed = track(sphere.translate([u, site.v, site.bottom + profile.c]));
+      const trimBot = track(placed.trimByPlane([0, 0, 1], site.bottom));
+      const probe = track(trimBot.trimByPlane([0, 0, -1], -site.top));
+      const inside = track(body.intersect(probe));
+      if (probe.volume() > 1e-6 && inside.volume() >= 0.97 * probe.volume()) {
+        plan = {
+          u,
+          v: site.v,
+          bottom: site.bottom,
+          top: site.top,
+          scale: profile.scale,
+          rt: profile.rt,
+          bar: profile.bar,
+          Rc: profile.Rc,
+          Rb: profile.Rb,
+          c: profile.c,
+          swing: profile.swing,
+          halfWidth: site.halfWidth,
+        };
+        break;
+      }
+      if (scale <= MIN_ANY_SCALE + 1e-6) break;
+      const nextScale = scale * 0.85;
+      scale = nextScale < MIN_ANY_SCALE ? MIN_ANY_SCALE : nextScale;
+    }
+    if (!plan) {
+      if (u - minProfile.Rb < boundsMinU - 1e-6 || u + minProfile.Rc + minProfile.rt > boundsMaxU + 1e-6) {
+        return { code: "tooShort" };
+      }
+      return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
+    }
+    if (previous && plan.u - previous.u < flexiAnyMinimumSpacing(previous, plan, options.clearance)) {
+      return { code: "tooClose", joint: index + 1, value: flexiAnyMinimumSpacing(previous, plan, options.clearance) };
+    }
+    plans.push(plan);
+  }
+  return plans;
+}
+
+/**
+ * The two sides of an all-direction joint (ported from the verified kernel probe):
+ * - Side A (-u): outer cone + ball of radius Rb round pivot P, with the swept ring channel and stub cone carved out,
+ *   leaving a solid crossbar inside the ball.
+ * - Side B (+u): outer cone minus the cleared ball, plus an upright torus ring round P and a stub to its body.
+ * Identical `(scale, swing)` joints share their origin-centred template and only translate to their pivot.
+ */
+function anySides(
+  runtime: ManifoldToplevel,
+  plan: FlexiAnyPlan,
+  clearance: number,
+  far: number,
+  created: { delete?: () => void }[],
+  templateCache: Map<string, { a: ManifoldSolid; b: ManifoldSolid }>,
+) {
+  const track = <T extends { delete?: () => void }>(value: T) => {
+    created.push(value);
+    return value;
+  };
+  const key = `${plan.scale.toFixed(6)}:${plan.swing.toFixed(6)}`;
+  let template = templateCache.get(key);
+  if (!template) {
+    const N = 48;
+    const { Rc, rt, Rb, swing: a } = plan;
+    const swingDeg = (a * 180) / Math.PI;
+    const alongU = (m: ManifoldSolid) => track(m.rotate([0, 90, 0]));
+    const torus = (major: number, minor: number) => {
+      const circle = track(runtime.CrossSection.circle(minor, 32));
+      const shifted = track(circle.translate([major, 0]));
+      const revolved = track(shifted.revolve(N));
+      return track(revolved.rotate([90, 0, 0]));
+    };
+    const cone = (dir: 1 | -1) => {
+      const r = far;
+      const h = r * Math.tan(a / 2);
+      const profile = track(runtime.CrossSection.ofPolygons([[[0, 0], [r, h], [r, far], [0, far]]]));
+      const revolved = track(profile.revolve(N));
+      return track(revolved.rotate([0, dir > 0 ? 90 : -90, 0]));
+    };
+    const shift = clearance / 2 / Math.cos(a / 2);
+    const ring = torus(Rc, rt);
+    const stubCyl = track(runtime.Manifold.cylinder(Rb + clearance + 2 * rt - Rc, rt, rt, 32));
+    const stub = alongU(track(stubCyl.translate([0, 0, Rc])));
+
+    const big = torus(Rc, rt + clearance);
+    const grown: ManifoldSolid[] = [];
+    for (let step = -4; step <= 4; step += 1) {
+      const yaw = (swingDeg * step) / 4;
+      for (const roll of [-ANY_ROLL, 0, ANY_ROLL]) {
+        const rolled = roll === 0 ? big : track(big.rotate([roll, 0, 0]));
+        grown.push(yaw === 0 ? rolled : track(rolled.rotate([0, 0, yaw])));
+      }
+    }
+    const slotLen = Rb + clearance + 2;
+    const slotCone = alongU(track(runtime.Manifold.cylinder(slotLen, rt + clearance, rt + clearance + slotLen * Math.tan(a), N)));
+    const slotInner = track(runtime.Manifold.sphere(Rc * Math.cos(a) * 0.98, N));
+    const slot = track(slotCone.subtract(slotInner));
+    const channel = track(runtime.Manifold.union([...grown, slot]));
+
+    const coneA = track(cone(-1).translate([-shift, 0, 0]));
+    const ballA = track(runtime.Manifold.sphere(Rb, 64));
+    const solidA = track(coneA.add(ballA));
+    const localA = track(solidA.subtract(channel));
+
+    const coneB = track(cone(1).translate([shift, 0, 0]));
+    const clearBall = track(runtime.Manifold.sphere(Rb + clearance, 64));
+    const outerB = track(coneB.subtract(clearBall));
+    const localB = track(runtime.Manifold.union([outerB, ring, stub]));
+
+    template = { a: localA, b: localB };
+    templateCache.set(key, template);
+  }
+  const offset: [number, number, number] = [plan.u, plan.v, plan.bottom + plan.c];
+  return {
+    a: track(template.a.translate(offset)),
+    b: track(template.b.translate(offset)),
+  };
+}
+
+export type FlexiResult = { links: ManifoldSolid[]; plans: FlexiJointPlan[]; folds: FlexiFoldPlan[]; anys: FlexiAnyPlan[] } | { error: FlexiError };
 
 /**
  * How many joints a body `length` long and `width` wide gets when none are asked for: as many as leave links long enough
@@ -830,6 +1109,18 @@ export function automaticFoldJoints(length: number, height?: number, clearance =
   return clamp(Math.min(byBand, Math.floor((length - 1e-6) / spacing) - 1), 1, 15);
 }
 
+/** How many all-direction joints a body `length` long, `width` wide and `height` high gets when none are asked for. */
+export function automaticAnyJoints(length: number, width: number, height?: number, clearance = FLEXI_DEFAULTS.clearance, swing = DEFAULT_FLEXI_ANY_SWING) {
+  const byWidth = flexiAnyScaleForDiameter(width, clearance, swing);
+  const byHeight = height !== undefined && height > 0 ? flexiAnyScaleForHeight(height, clearance) : AUTO_ANY_SCALE;
+  const scale = clamp(Math.min(AUTO_ANY_SCALE, byWidth, byHeight), MIN_ANY_SCALE, AUTO_ANY_SCALE);
+  const profile = flexiAnyProfile(scale, clearance, swing);
+  const top = height !== undefined && height > 0 ? height : profile.minHeight;
+  const sample = { v: 0, bottom: 0, top, halfWidth: width / 2, ...profile };
+  const spacing = flexiAnyMinimumSpacing(sample, sample, clearance);
+  return clamp(Math.floor((length - 1e-6) / spacing) - 1, 1, 15);
+}
+
 /**
  * Cuts a closed body (in the scene's coordinates) into links with a joint between each two, as `options` asks. The
  * links come back in the scene's coordinates, from the body's start along the axis to its end; the caller frees them.
@@ -850,15 +1141,18 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
     const bounds = local.boundingBox();
     const length = bounds.max[0] - bounds.min[0];
     const width = bounds.max[1] - bounds.min[1];
+    const height = bounds.max[2] - bounds.min[2];
     const low = bounds.min[2] - 1;
     const high = bounds.max[2] + 1;
     const far = 4 * Math.hypot(length, width, high - low) + 20;
-    const fold = options.bend === "fold";
+    const bend: FlexiBend = options.bend ?? "side";
+    const fold = bend === "fold";
+    const any = bend === "any";
     const customPositions = options.positions && options.positions.length > 0 ? options.positions : null;
     let count = customPositions
       ? customPositions.length
-      : (options.joints ?? (fold ? automaticFoldJoints(length) : automaticFlexiJoints(length, width, options.clearance, options.swing)));
-    let plans: FlexiJointPlan[] | FlexiFoldPlan[] | FlexiError;
+      : (options.joints ?? (fold ? automaticFoldJoints(length) : any ? automaticAnyJoints(length, width, height, options.clearance, options.swing) : automaticFlexiJoints(length, width, options.clearance, options.swing)));
+    let plans: FlexiJointPlan[] | FlexiFoldPlan[] | FlexiAnyPlan[] | FlexiError;
     // As many joints as suit the body but one of which cuts a link apart: fewer may all stand where none does.
     let apart: FlexiJointPlan[] | null = null;
     for (;;) {
@@ -871,19 +1165,26 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
       ) {
         return { error: { code: "tooShort" } };
       }
-      plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
-      const cutsApart = !fold && !("code" in plans) && (plans as FlexiJointPlan[]).some((plan) => plan.apart);
+      plans = fold
+        ? planFolds(runtime, local, positions, options, created)
+        : any
+          ? planAnyJoints(runtime, local, positions, options, bounds.min[0], bounds.max[0], created)
+          : planJoints(runtime, local, positions, options, low, high, far, created);
+      const cutsApart = bend === "side" && !("code" in plans) && (plans as FlexiJointPlan[]).some((plan) => plan.apart);
       if (cutsApart) apart ??= plans as FlexiJointPlan[];
       if (customPositions || options.joints !== undefined || count <= 1) break;
-      if (!cutsApart && (!("code" in plans) || (plans.code !== "tooClose" && !(fold && plans.code === "tooShort") && !apart))) break;
+      if (!cutsApart && (!("code" in plans) || (plans.code !== "tooClose" && !((fold || any) && plans.code === "tooShort") && !apart))) break;
       count -= 1;
     }
     if (apart && ("code" in plans || (plans as FlexiJointPlan[]).some((plan) => plan.apart))) plans = apart;
     if ("code" in plans) return { error: plans };
 
+    const anyTemplates = new Map<string, { a: ManifoldSolid; b: ManifoldSolid }>();
     const sides = fold
       ? (plans as FlexiFoldPlan[]).map((plan) => foldSides(runtime, plan, options.clearance, low, high, far, created))
-      : (plans as FlexiJointPlan[]).map((plan) => jointSides(runtime, plan, options.clearance, low, high, far, created));
+      : any
+        ? (plans as FlexiAnyPlan[]).map((plan) => anySides(runtime, plan, options.clearance, far, created, anyTemplates))
+        : (plans as FlexiJointPlan[]).map((plan) => jointSides(runtime, plan, options.clearance, low, high, far, created));
     for (let index = 0; index <= plans.length; index += 1) {
       const before = index > 0 ? sides[index - 1].b : null;
       const after = index < plans.length ? sides[index].a : null;
@@ -898,7 +1199,11 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
       links.push(link.transform(toWorld(frame)));
     }
     handedOver = true;
-    return fold ? { links, plans: [], folds: plans as FlexiFoldPlan[] } : { links, plans: plans as FlexiJointPlan[], folds: [] };
+    return fold
+      ? { links, plans: [], folds: plans as FlexiFoldPlan[], anys: [] }
+      : any
+        ? { links, plans: [], folds: [], anys: plans as FlexiAnyPlan[] }
+        : { links, plans: plans as FlexiJointPlan[], folds: [], anys: [] };
   } catch (error) {
     noteManifoldFault(error);
     return { error: { code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") } };
@@ -923,6 +1228,8 @@ export function flexiErrorMessage(error: FlexiError, workspace: FlexiLengthWorks
       return t("flexi.error.foldTwoParts", { joint: error.joint });
     case "tooFlat":
       return t("flexi.error.tooFlat", { joint: error.joint, size: length(error.value) });
+    case "anyTooFlat":
+      return t("flexi.error.anyTooFlat", { joint: error.joint, size: length(error.value), need: length(error.need) });
     case "tooClose":
       return t("flexi.error.tooClose", { joint: error.joint, size: length(error.value) });
     case "empty":
@@ -1124,10 +1431,10 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
       if (!shape) return { links: null, error: flexiErrorMessage({ code: "empty", joint: index + 1 }) };
       links.push(canonicalizeShape({ ...shape, hidden: false }));
     }
-    const swing = Math.min(...[...result.plans, ...result.folds].map((plan) => (plan.swing * 180) / Math.PI));
+    const swing = Math.min(...[...result.plans, ...result.folds, ...result.anys].map((plan) => (plan.swing * 180) / Math.PI));
     const box = body.boundingBox();
     const axis = given.axis ?? (box.max[0] - box.min[0] >= box.max[2] - box.min[2] ? "x" : "z");
-    return { links, joints: result.plans.length + result.folds.length, swing: Math.round(swing), axis, bend: given.bend ?? "side" };
+    return { links, joints: result.plans.length + result.folds.length + result.anys.length, swing: Math.round(swing), axis, bend: given.bend ?? "side" };
   } catch (error) {
     noteManifoldFault(error);
     return { links: null, error: flexiErrorMessage({ code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") }) };

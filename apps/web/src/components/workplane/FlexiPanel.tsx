@@ -7,13 +7,16 @@ import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { SettingsLengthInput } from "@/components/workplane/SettingsLengthInput";
 import {
   flexiAddJointPosition,
+  flexiAnySizeRange,
   flexiJointEndMargin,
   flexiSetJointPosition,
   flexiSpreadPositions,
+  MAX_FLEXI_ANY_SWING,
   MAX_FLEXI_CLEARANCE,
   MAX_FLEXI_FOLD,
   MAX_FLEXI_JOINTS,
   MAX_FLEXI_SWING,
+  MIN_FLEXI_ANY_SWING,
   MIN_FLEXI_CLEARANCE,
   MIN_FLEXI_SWING,
   type FlexiBend,
@@ -43,7 +46,7 @@ export type FlexiToolSettings = {
 };
 
 const AXES: readonly FlexiToolSettings["axis"][] = ["auto", "x", "z"];
-const BENDS: readonly FlexiBend[] = ["side", "fold"];
+const BENDS: readonly FlexiBend[] = ["side", "fold", "any"];
 const PLACEMENTS: readonly FlexiPlacement[] = ["even", "ends", "custom"];
 
 /**
@@ -80,6 +83,10 @@ export function FlexiPanel({
   const title = t("flexi.title");
   const endMax = Math.max(1, Math.round(length / 2));
   const fold = settings.bend === "fold";
+  const any = settings.bend === "any";
+  const anyRange = any ? flexiAnySizeRange(settings.clearance, settings.swing) : null;
+  const sizeMin = anyRange ? Math.ceil(anyRange.min * 10) / 10 : 4;
+  const sizeMax = anyRange ? Math.floor(anyRange.max * 10) / 10 : 30;
   const custom = settings.placement === "custom";
   const unitLabel = lengthDisplayUnit(workspace).label;
   const endMargin = flexiJointEndMargin(length);
@@ -118,7 +125,7 @@ export function FlexiPanel({
 
       <div className="edge-modifier-target">
         <strong>{targetName}</strong>
-        <span>{t(fold ? "flexi.helpFold" : "flexi.help")}</span>
+        <span>{t(fold ? "flexi.helpFold" : any ? "flexi.helpAny" : "flexi.help")}</span>
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("flexi.axis")}>
@@ -141,7 +148,7 @@ export function FlexiPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("flexi.bend")}>
-        <span {...settingHintProps(t("flexi.bend"), t(fold ? "flexi.helpFold" : "flexi.help"))}>{t("flexi.bend")}</span>
+        <span {...settingHintProps(t("flexi.bend"), t(fold ? "flexi.helpFold" : any ? "flexi.helpAny" : "flexi.help"))}>{t("flexi.bend")}</span>
         <div className="shell-opening-options">
           {BENDS.map((option) => (
             <button
@@ -189,11 +196,11 @@ export function FlexiPanel({
       <span className="shell-openings-summary">{t("flexi.clearanceHint")}</span>
 
       <EdgeModifierSlider
-        label={t(fold ? "flexi.fold" : "flexi.swing")}
-        hint={t(fold ? "flexi.foldHint" : "flexi.swingHint")}
+        label={t(fold ? "flexi.fold" : any ? "flexi.swingAny" : "flexi.swing")}
+        hint={t(fold ? "flexi.foldHint" : any ? "flexi.swingAnyHint" : "flexi.swingHint")}
         value={settings.swing}
-        min={MIN_FLEXI_SWING}
-        max={fold ? MAX_FLEXI_FOLD : MAX_FLEXI_SWING}
+        min={any ? MIN_FLEXI_ANY_SWING : MIN_FLEXI_SWING}
+        max={fold ? MAX_FLEXI_FOLD : any ? MAX_FLEXI_ANY_SWING : MAX_FLEXI_SWING}
         step={1}
         unit="°"
         workspace={workspace}
@@ -204,16 +211,16 @@ export function FlexiPanel({
       {fold ? null : (
         <label className="edge-modifier-field offset-copy">
           <input type="checkbox" checked={settings.autoSize} disabled={busy} onChange={(event) => onChange({ autoSize: event.target.checked })} />
-          <span {...settingHintProps(t("flexi.autoSize"), t("flexi.autoSizeHint"))}>{t("flexi.autoSize")}</span>
+          <span {...settingHintProps(t("flexi.autoSize"), t(any ? "flexi.autoSizeAnyHint" : "flexi.autoSizeHint"))}>{t("flexi.autoSize")}</span>
         </label>
       )}
       {fold || settings.autoSize ? null : (
         <EdgeModifierSlider
-          label={t("flexi.size")}
-          hint={t("flexi.sizeHint")}
-          value={settings.size}
-          min={4}
-          max={30}
+          label={t(any ? "flexi.sizeAny" : "flexi.size")}
+          hint={t(any ? "flexi.sizeAnyHint" : "flexi.sizeHint")}
+          value={Math.min(sizeMax, Math.max(sizeMin, settings.size))}
+          min={sizeMin}
+          max={sizeMax}
           step={0.5}
           workspace={workspace}
           length

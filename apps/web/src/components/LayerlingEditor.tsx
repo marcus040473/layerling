@@ -66,7 +66,7 @@ import { selectionTakesBaseline, textHasBaseline, textsOnOneBaseline, type Basel
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, validateJigsawMcpParams, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
-import { automaticFlexiJoints, automaticFoldJoints, buildFlexiPreview, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiExtent, type FlexiOptions } from "@/lib/flexiJoints";
+import { automaticAnyJoints, automaticFlexiJoints, automaticFoldJoints, buildFlexiPreview, DEFAULT_FLEXI_ANY_SWING, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiAnySizeRange, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiExtent, type FlexiOptions } from "@/lib/flexiJoints";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, hollowBoxHasFollowingParts, leaveBody, partsLaidOver, partsOverlayKeepingBody, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
@@ -15251,7 +15251,7 @@ export function LayerlingEditor({
     const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("flexi.name", { name: flexiBody ? displayShapeName(flexiBody) : "" }), groupOperation: "bundle" }), activeRotationPivot);
     const paintRemoved = targets.some((shape) => lostItsColors(shape, body)) || (exportColorOrder(targets).length > 1 && exportColorOrder([body]).length <= 1);
     const consumed = new Set(targets.map((shape) => shape.id));
-    const flexiDone = t(result.bend === "fold" ? "status.flexiFolded" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing });
+    const flexiDone = t(result.bend === "fold" ? "status.flexiFolded" : result.bend === "any" ? "status.flexiAny" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing });
     const notice = paintRemoved ? `${flexiDone.replace(/[.。]$/, "")}. ${t("status.paintCleared")}` : flexiDone;
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body], body.id, notice)) {
       return { ok: false as const, message: commitRefusalRef.current ?? t("flexi.error.changed"), errorJoint: undefined };
@@ -31942,7 +31942,7 @@ export function LayerlingEditor({
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the objects to make flexi links from");
         mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
-        mcpCheckEnum(params.bend, ["side", "fold"], "bend", { caseInsensitive: true });
+        mcpCheckEnum(params.bend, ["side", "fold", "any"], "bend", { caseInsensitive: true });
         mcpCheckFiniteNumbers(params, ["joints", "clearance", "swing", "size"], { allowNumericString: true });
         mcpCheckPositiveNumbers(params, ["start", "end"], { allowZero: true, allowNumericString: true });
         if (params.positions !== undefined && params.positions !== null) {
@@ -40516,8 +40516,13 @@ export function LayerlingEditor({
               const nextLength = nextAxis === "x" ? extent.x : nextAxis === "z" ? extent.z : Math.max(extent.x, extent.z);
               const endMax = Math.max(1, Math.floor(nextLength / 2));
               // Another way of bending suggests its own joints and angle.
+              const nextWidth = nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z);
               const turned = patch.bend && patch.bend !== current.bend
-                ? { joints: patch.bend === "fold" ? automaticFoldJoints(nextLength, extent.y, current.clearance) : automaticFlexiJoints(nextLength, nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
+                ? patch.bend === "fold"
+                  ? { joints: automaticFoldJoints(nextLength, extent.y, current.clearance), swing: DEFAULT_FLEXI_FOLD }
+                  : patch.bend === "any"
+                    ? { joints: automaticAnyJoints(nextLength, nextWidth, extent.y, current.clearance, DEFAULT_FLEXI_ANY_SWING), swing: DEFAULT_FLEXI_ANY_SWING, size: Math.round(flexiAnySizeRange(current.clearance, DEFAULT_FLEXI_ANY_SWING).auto * 2) / 2 }
+                    : { joints: automaticFlexiJoints(nextLength, nextWidth), swing: FLEXI_DEFAULTS.swing, size: 12 }
                 : {};
               const next = { ...current, ...turned, ...patch, ownSettings: true, error: null };
               return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax), errorJoint: null, positions: next.placement === "custom" ? flexiFitCustomPositions(next.positions, nextLength) : next.positions };

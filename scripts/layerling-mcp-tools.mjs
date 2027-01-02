@@ -1975,7 +1975,7 @@ export const tools = [
   },
   {
     name: "layerling_flexi_joints",
-    description: "Cut a body lying flat on the plate across its length into print-in-place flexi links (solids joined, holes cut; returned as meshes in one bundle from start to end). Each joint is captive and prints without support. axis: X or Y (default longer side); joints (auto if omitted, stepping down if too close); clearance in mm (0.1–1, default 0.4); swing in degrees (5–60, default 30; a smaller swing may be used on a small joint and is reported in the answer); size: knuckle diameter in mm (auto up to 12); start/end: first/last joint distance from ends in mm (default equal links); positions: unique mm distances from body start along axis (up to 30; overrides joints/start/end and never drops a joint; duplicates or >30 refused). bend: \"side\" (default, upright 45° cones, needs ~6 mm high × 12 mm wide) or \"fold\" (links fold up and down on a flat hinge at half height, 3–5 knuckles, swing 5–90 default 45, size unused, needs ≥3.5 mm high and ~12 mm wide, bands ~11 mm; refused where the body lies in two parts side by side). Failing joint is named. Returns bundle, joints, links, smallest swing, axis, bend.",
+    description: "Cut a body lying flat on the plate across its length into print-in-place flexi links (solids joined, holes cut; returned as meshes in one bundle from start to end). Each joint is captive (side/fold print without support). axis: X or Y (default longer side); joints (auto if omitted, stepping down if too close); clearance in mm (0.1–1, default 0.4); swing in degrees (5–60, default 30; a smaller swing may be used on a small joint and is reported in the answer); size: knuckle diameter in mm (auto up to 12; ball diameter for \"any\"); start/end: first/last joint distance from ends in mm (default equal links); positions: unique mm distances from body start along axis (up to 30; overrides joints/start/end and never drops a joint; duplicates or >30 refused). bend: \"side\" (default, upright 45° cones, needs ~6 mm high × 12 mm wide), \"fold\" (links fold up and down on a flat hinge at half height, 3–5 knuckles, swing 5–90 default 45, size unused, needs ≥3.5 mm high and ~12 mm wide, bands ~11 mm; refused where the body lies in two parts side by side), or \"any\" (ball-and-ring joint bending sideways, up and down; swing 10–35 default 25, size is ball diameter auto up to 1× (~9.5 mm) from 0.75× (~7.5 mm) to 1.8× (~16.1 mm), needs ≥5.9 × 7.5 mm at 0.4 mm/25°, ~7.5 × 9.5 mm at 1×; refused on two side-by-side parts). Failing joint is named. Returns bundle, joints, links, smallest swing, axis, bend.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["ids"],
@@ -1983,7 +1983,7 @@ export const tools = [
         ...editorTargetSchema.properties,
         ids: { type: "array", items: { type: "string" } },
         axis: { type: "string", enum: ["X", "Y"] },
-        bend: { type: "string", enum: ["side", "fold"] },
+        bend: { type: "string", enum: ["side", "fold", "any"] },
         joints: { type: "number" },
         clearance: { type: "number" },
         swing: { type: "number" },

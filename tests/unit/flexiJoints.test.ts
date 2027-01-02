@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  automaticAnyJoints,
   automaticFlexiJoints,
   buildFlexiPreview,
+  DEFAULT_FLEXI_ANY_SWING,
   flexiAddJointPosition,
+  flexiAnyMinimumSpacing,
+  flexiAnyProfile,
+  flexiAnyScaleForDiameter,
+  flexiAnyScaleForHeight,
+  flexiAnySizeRange,
   flexiDragJointPosition,
+  flexiErrorMessage,
   flexiExtentFromBounds,
   flexiFitCustomPositions,
   flexiJointPositions,
@@ -13,7 +21,11 @@ import {
   flexiRingRadius,
   flexiSetJointPosition,
   flexiSpreadPositions,
+  MAX_ANY_SCALE,
+  MAX_FLEXI_ANY_SWING,
   MAX_FLEXI_JOINTS,
+  MIN_ANY_SCALE,
+  MIN_FLEXI_ANY_SWING,
   normalizeFlexiOptions,
 } from "@/lib/flexiJoints";
 import { splitPlanePreview, splitPlanePreviewForBounds } from "@/lib/modelSplit";
@@ -176,5 +188,51 @@ describe("the joint's measures", () => {
     expect(small).not.toBeNull();
     expect(small!.swing).toBeLessThan(60 * Math.PI / 180);
     expect(flexiNeck(1, 0.5, 1, 30)).toBeNull();
+  });
+});
+
+describe("all-direction flexi joints (bend: any)", () => {
+  it("normalizes bend any defaults and clamps swing (10..35) and ball diameter", () => {
+    expect(normalizeFlexiOptions({ bend: "any" })).toEqual({ bend: "any", clearance: 0.4, swing: DEFAULT_FLEXI_ANY_SWING });
+    expect(normalizeFlexiOptions({ bend: "any", swing: 5 }).swing).toBe(MIN_FLEXI_ANY_SWING);
+    expect(normalizeFlexiOptions({ bend: "any", swing: 60 }).swing).toBe(MAX_FLEXI_ANY_SWING);
+    const range = flexiAnySizeRange(0.4, 25);
+    expect(range.min).toBeCloseTo(7.48, 2);
+    expect(range.auto).toBeCloseTo(9.54, 2);
+    expect(range.max).toBeCloseTo(16.12, 2);
+    expect(normalizeFlexiOptions({ bend: "any", size: 2 }).size).toBeCloseTo(range.min, 5);
+    expect(normalizeFlexiOptions({ bend: "any", size: 30 }).size).toBeCloseTo(range.max, 5);
+    expect(normalizeFlexiOptions({ bend: "any", size: 11 }).size).toBeCloseTo(11, 5);
+  });
+
+  it("matches the verified probe geometry numbers at k=1 and k=0.75", () => {
+    const p1 = flexiAnyProfile(1, 0.4, 25);
+    expect(p1.minHeight).toBeCloseTo(7.43, 2);
+    expect(p1.minWidth).toBeCloseTo(9.54, 2);
+    expect(flexiAnyScaleForDiameter(p1.minWidth, 0.4, 25)).toBeCloseTo(1, 6);
+    expect(flexiAnyScaleForHeight(p1.minHeight, 0.4)).toBeCloseTo(1, 6);
+
+    const pMin = flexiAnyProfile(MIN_ANY_SCALE, 0.4, 25);
+    expect(pMin.minHeight).toBeCloseTo(5.87, 2);
+    expect(pMin.minWidth).toBeCloseTo(7.48, 2);
+
+    const pMax = flexiAnyProfile(MAX_ANY_SCALE, 0.4, 25);
+    expect(pMax.scale).toBe(MAX_ANY_SCALE);
+    expect(pMax.minWidth).toBeCloseTo(16.12, 2);
+  });
+
+  it("computes minimum spacing for narrow and wide bodies and suggests automatic joint counts", () => {
+    const p = flexiAnyProfile(1, 0.4, 25);
+    const narrow = { v: 0, bottom: 0, top: 9, halfWidth: 7, ...p };
+    const narrowGap = flexiAnyMinimumSpacing(narrow, narrow, 0.4);
+    expect(narrowGap).toBeCloseTo(p.Rb + p.Rc + p.rt + 0.8 + 1.2, 5);
+
+    const wide = { v: 0, bottom: 0, top: 10, halfWidth: 25, ...flexiAnyProfile(1, 0.4, 35) };
+    const wideGap = flexiAnyMinimumSpacing(wide, wide, 0.4);
+    expect(wideGap).toBeGreaterThan(wide.Rb + wide.Rc + wide.rt + 0.8 + 1.2);
+
+    expect(automaticAnyJoints(100, 14, 9)).toBeGreaterThanOrEqual(5);
+    expect(automaticAnyJoints(25, 14, 9)).toBe(1);
+    expect(flexiErrorMessage({ code: "anyTooFlat", joint: 2, value: 4.5, need: 5.87 })).toContain("2");
   });
 });
