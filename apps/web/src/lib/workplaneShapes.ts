@@ -2187,6 +2187,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.cylinderWrap?.recentered === b.cylinderWrap?.recentered &&
     JSON.stringify(a.surfaceTexture ?? null) === JSON.stringify(b.surfaceTexture ?? null) &&
     JSON.stringify(a.surfaceTextureLayers ?? null) === JSON.stringify(b.surfaceTextureLayers ?? null) &&
+    Boolean(a.surfacePatternPair) === Boolean(b.surfacePatternPair) &&
     a.surfaceTextureMask === b.surfaceTextureMask &&
     a.keepShapeZone === b.keepShapeZone &&
     a.surfaceFillOf === b.surfaceFillOf &&

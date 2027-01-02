@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { remadeLidLooseParts, remadeLidLoosePartIds, remadeLidTurns } from "@/components/LayerlingEditor";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
+import { combineAbortSignals } from "@/lib/hollowCallOff";
 import { boundsForShapes } from "@/lib/editorMeshCore";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { lidBodyUp, lidGroupColours, lidGroupFlattened, lidGroupOwnParts, lidGroupWithBoxMetadata, lidPartsTurned, lidPlaceAgain, lidsAllOnTop, lidsOf } from "@/lib/lidGroup";
@@ -47,7 +48,7 @@ async function remadeList(box: WorkplaneShape, list: WorkplaneShape[], how: Reco
       projectShapesFingerprint, boundsForShapes, lidBodyUp, lidPlaceAgain, lidsAllOnTop, lidsOf, lidPartsTurned, normalizeLidOptions, remadeLidLooseParts, remadeLidLoosePartIds, remadeLidTurns,
       lidGroupColours, lidGroupFlattened, lidGroupOwnParts, lidGroupWithBoxMetadata, restoreGroupedChildren, localizedThrownError: (error: Error) => error.message,
       buildGroupedShapeOffThread: async (parts: WorkplaneShape[]) => (refuse ? { group: null, failureNotice: refuse } : { group: groupedShape(parts) }),
-      workspaceSettingsRef: { current: { booleanTriangleLimit: 1 } }, geometryAbortRef: { current: null },
+      workspaceSettingsRef: { current: { booleanTriangleLimit: 1 } }, geometryAbortRef: { current: null }, combineAbortSignals,
       carryPreservedShapeMetadata, canonicalizeShape, shapeWidth, shapeDepth,
     }),
     "withLidsRemade",

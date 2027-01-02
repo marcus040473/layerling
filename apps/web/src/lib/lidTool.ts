@@ -2216,8 +2216,9 @@ type ClickBumpPlace = { point: Point; outward: Point; along: Point; reach: numbe
  * With a `count` (Discussion #3344) a side as long as `longest` gets that many, evenly spread, and a shorter one fewer in
  * proportion, but at least one; an outline without straight sides gets `count` round it. Each has BUMP_MIN_SIDE mm of its
  * side to itself, so a side too short for its share gets as many as fit. Without `longest` it is the longest side here.
+ * On an outline without straight sides, `start` says which side the first bump goes on (default the front, `[0, -1]`).
  */
-export function clickBumpPlaces(polygons: readonly (readonly Point[])[], count = 0, longest?: number): ClickBumpPlace[] {
+export function clickBumpPlaces(polygons: readonly (readonly Point[])[], count = 0, longest?: number, start: Point = OPEN_SIDE_DIRECTION.back): ClickBumpPlace[] {
   const sides: { from: Point; to: Point; length: number; angle: number }[] = [];
   const places: ClickBumpPlace[] = [];
   const fitting = (length: number) => Math.max(1, Math.floor(length / BUMP_MIN_SIDE + 1e-6));
@@ -2252,18 +2253,25 @@ export function clickBumpPlaces(polygons: readonly (readonly Point[])[], count =
   if (!largest || largest.length < 3) return [];
   const edges = edgesOf(largest);
   const total = edges.reduce((sum, edge) => sum + edge.length, 0);
-  // The first at the front: where the line along y through the middle across meets the contour at its least y.
+  // The first on the `start` side (default front, `[0, -1]`): where the ray from the box's middle along `start` meets the contour farthest out.
   const xs = largest.map(([x]) => x);
-  const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const ys = largest.map(([, y]) => y);
+  const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const [sx, sy] = start;
   let first = 0;
-  let frontY = Infinity;
+  let farthest = -Infinity;
   let run = 0;
   for (const edge of edges) {
-    if ((edge.from[0] - middle) * (edge.to[0] - middle) <= 0 && edge.from[0] !== edge.to[0]) {
-      const along = (middle - edge.from[0]) / (edge.to[0] - edge.from[0]);
-      const y = edge.from[1] + along * (edge.to[1] - edge.from[1]);
-      if (y < frontY) {
-        frontY = y;
+    const d0 = (edge.from[0] - midX) * sy - (edge.from[1] - midY) * sx;
+    const d1 = (edge.to[0] - midX) * sy - (edge.to[1] - midY) * sx;
+    if (d0 * d1 <= 0 && d0 !== d1) {
+      const along = d0 / (d0 - d1);
+      const px = edge.from[0] + along * (edge.to[0] - edge.from[0]);
+      const py = edge.from[1] + along * (edge.to[1] - edge.from[1]);
+      const reach = (px - midX) * sx + (py - midY) * sy;
+      if (reach > farthest) {
+        farthest = reach;
         first = run + along * edge.length;
       }
     }
@@ -7708,6 +7716,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const reach = options.clickBumpHeight;
       const inward = options.gap + reach - BUMP_RADIUS;
       const hingeWay: Point = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)];
+      const roundStart: Point = options.hinge ? OPEN_SIDE_DIRECTION[options.hingeSide] : OPEN_SIDE_DIRECTION.back;
       const round = (offset: number) => keep(created, opening.offset(offset, "Round", 2, 48));
       // The faces they stand on: the lip in each part of the opening, or the rim's inside. A bump facing a wall between two
       // parts stays in the side's middle where that wall keeps DIMPLE_SKIN with a dimple from the other side as well
@@ -7742,7 +7751,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const asideElsewhere = (number: number) => {
         movedAside ??= rooms.map((room) => {
           const walls = wallsOf(room);
-          return clickBumpPlaces(keep(created, room.offset(-options.gap, "Round", 2, 48)).toPolygons() as Point[][], options.clickBumpCount, longest)
+          return clickBumpPlaces(keep(created, room.offset(-options.gap, "Round", 2, 48)).toPolygons() as Point[][], options.clickBumpCount, longest, roundStart)
             .flatMap((place) => {
               const middle: Point = [place.point[0] + place.outward[0] * inward, place.point[1] + place.outward[1] * inward];
               const centre = meets(middle, walls.others) ? aside(place, walls) : null;
@@ -7797,13 +7806,13 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         const sides = (rooms.length > 1 ? rooms : [null]).flatMap((room) => {
           const contour = room ? keep(created, room.offset(-options.gap, "Round", 2, 48)) : faces[0].contour;
           const look = dividersOnly && room ? dividerLook(room) : () => true;
-          return clickBumpPlaces(contour.toPolygons() as Point[][]).filter((place) => !staysFree(place) && look(place));
+          return clickBumpPlaces(contour.toPolygons() as Point[][], 0, undefined, roundStart).filter((place) => !staysFree(place) && look(place));
         });
         longest = sides.reduce((most, { side }) => Math.max(most, side), 0) || undefined;
       }
       for (const [number, face] of faces.entries()) {
         const onDivider = dividersOnly ? dividerLook(pieces[number]) : () => true;
-        for (const place of clickBumpPlaces(face.contour.toPolygons() as Point[][], options.clickBumpCount, longest)) {
+        for (const place of clickBumpPlaces(face.contour.toPolygons() as Point[][], options.clickBumpCount, longest, roundStart)) {
           const { point, outward, along, reach: sideReach } = place;
           if (staysFree(place) || !onDivider(place)) continue;
           const way = onLip ? outward : [-outward[0], -outward[1]];

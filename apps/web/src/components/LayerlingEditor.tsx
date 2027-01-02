@@ -4508,6 +4508,7 @@ export function LayerlingEditor({
   const lidApplyRunRef = useRef(0);
   // Stops what the tool window at work has in the workers when it is told to cancel (callOffToolWork).
   const toolWorkAbortRef = useRef<AbortController | null>(null);
+  const callOffToolWorkForHistoryRef = useRef<(() => boolean) | null>(null);
   const flexiApplyRunRef = useRef(0);
   const jigsawApplyRunRef = useRef(0);
   const faceToolApplyRunRef = useRef(0);
@@ -11805,6 +11806,12 @@ export function LayerlingEditor({
     }
     // A workplane that comes back or goes away is a step of its own - say so (#246).
     const workplaneChanged = placementWorkplaneFingerprint(resolved.placementWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
+    // Cancel any in-flight tool window apply (Flexi, Lid, Mold, Hole Pattern, etc.) so Undo/Redo never leaves a
+    // panel stuck busy on an obsolete worker run or leaves a stale Flexi/Lid/Mold error standing after body changes.
+    callOffToolWorkForHistoryRef.current?.();
+    setFlexiTool((current) => (current && (current.error || current.errorJoint !== null) ? { ...current, error: null, errorJoint: null } : current));
+    setLidTool((current) => (current && current.error ? { ...current, error: null } : current));
+    setMoldTool((current) => (current && current.error ? { ...current, error: null } : current));
     historyIndexRef.current = resolved.index;
     historyJumpRef.current += 1;
     keyRunRef.current = null;
@@ -13104,8 +13111,10 @@ export function LayerlingEditor({
             if (before) notesRef.current = notesAfterStretch(notesRef.current, before, parts[0], usedPlane, stretch, stretchOptions?.fill);
           }
         }
-        const stretched = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
-        commitShapes(nextShapes, nextSelection, stretchPlane?.moved ? `${stretched}; ${t("status.stretchBesideZones")}` : stretched);
+        const stretchedBase = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
+        const stretchedWithZones = stretchPlane?.moved ? `${stretchedBase}; ${t("status.stretchBesideZones")}` : stretchedBase;
+        const stretchedNotice = outcome.colorsLost ? `${stretchedWithZones.replace(/\.$/, "")}. ${t("status.paintCleared")}` : stretchedWithZones;
+        commitShapes(nextShapes, nextSelection, stretchedNotice);
         return;
       }
       commitShapes(
@@ -15911,7 +15920,15 @@ export function LayerlingEditor({
       centred = lidSetToPlateMiddle(workspaceSettingsRef.current, list.filter((shape) => boxIds.has(shape.id)), list.filter((shape) => ids.has(shape.id)));
       return lidSetMoved(list, ids, centred);
     };
-    if (!stillWanted() || signal?.aborted) return { ok: false as const, message: "" };
+    if (!stillWanted() || signal?.aborted || geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
+    const withLidSignal = async <T,>(run: (active?: AbortSignal) => Promise<T>): Promise<T> => {
+      const combined = combineAbortSignals(geometryAbortRef.current?.signal, signal);
+      try {
+        return await run(combined.signal);
+      } finally {
+        combined.dispose();
+      }
+    };
     setNotice(t("lid.working"), true);
     // A body that has magnets' pockets or screws' holes from an earlier lid (Discussion #1985): the new lid's magnets or
     // screws take their place, posts and all. A lid that brings none leaves the body as it is, and is worked out as if
@@ -15924,14 +15941,18 @@ export function LayerlingEditor({
     const lidTargets = withoutCorners.targets;
     const bodyTargets = replacesCorners ? lidTargets : targets;
     // A box whose dividers are a loose insert is taken with them fixed in it: a lip and a label for every compartment.
-    const geometry = await lidGeometryTargets(lidTargets, signal);
+    const geometry = await withLidSignal((active) => lidGeometryTargets(lidTargets, active));
     if (changed()) return fail(t("lid.error.changed"));
     const twinned = geometry[0] !== lidTargets[0];
     // Called off, the worker's task never comes back: whoever waits for this lid is told so at once.
-    const result = await new Promise<Awaited<ReturnType<typeof lidForShapesOffThread>> | null>((resolve, reject) => {
-      signal?.addEventListener("abort", () => resolve(null), { once: true });
-      lidForShapesOffThread(geometry, options, signal, workspaceSettingsRef.current).then(resolve, reject);
-    });
+    const result = await withLidSignal((active) => new Promise<Awaited<ReturnType<typeof lidForShapesOffThread>> | null>((resolve, reject) => {
+      if (active?.aborted) {
+        resolve(null);
+        return;
+      }
+      active?.addEventListener("abort", () => resolve(null), { once: true });
+      lidForShapesOffThread(geometry, options, active, workspaceSettingsRef.current).then(resolve, reject);
+    }));
     if (!result) return { ok: false as const, message: "" };
     if (!result.lid) return fail(result.error);
     if (changed()) return fail(t("lid.error.changed"));
@@ -15958,7 +15979,7 @@ export function LayerlingEditor({
     // A lip or a rim that follows a leaning wall (issue #1868) stays the mesh lid: the exact one is upright. So does a lid
     // that leaves an opening through the body open (Discussion #1988): the exact one would close it.
     // Labelled, it stays the mesh lid too: the labels' places are worked out on it as it lies.
-    let lid = (result.leaning || result.openings || result.labels?.length || twinned ? null : await exactLid(lidTargets, options, result.lid, result.magnets, signal)) ?? result.lid;
+    let lid = (result.leaning || result.openings || result.labels?.length || twinned ? null : await withLidSignal((active) => exactLid(lidTargets, options, result.lid, result.magnets, active))) ?? result.lid;
     if (changed()) return fail(t("lid.error.changed"));
     // The compartments' labels: texts cut into the plate, so they can be changed later as any text can; in the face that
     // lies on the plate, mirrored front to back so they read right once the lid is turned over.
@@ -15967,7 +15988,7 @@ export function LayerlingEditor({
       const textAsset = toolbarShapeAssets.find((entry) => entry.kind === "text");
       if (textAsset) {
         const holes = lidLabelHoles(lid.id, result.labels, textAsset);
-        const engraved = await buildGroupedShapeOffThread([lid, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const engraved = await withLidSignal((active) => buildGroupedShapeOffThread([lid, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, active));
         if (changed()) return fail(t("lid.error.changed"));
         if (engraved.group) {
           lid = canonicalizeShape({ ...engraved.group, groupOperation: "group", name: lid.name });
@@ -15997,7 +16018,8 @@ export function LayerlingEditor({
           const text = makeShapeFromAsset(textAsset, { x: spot.point[0], z: spot.point[2], elevation: spot.point[1] - 0.1 });
           return canonicalizeShape({ ...text, id: createLocalId(`${sliders.id}-label-${index}`), text: label, width, depth: height, height: 0.7, hole: true, mirrorZ: true, ...(spot.turn ? { rotation: spot.turn } : {}), name: label });
         });
-        const engraved = await buildGroupedShapeOffThread([sliders, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const engraved = await withLidSignal((active) => buildGroupedShapeOffThread([sliders, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, active));
+        if (changed()) return fail(t("lid.error.changed"));
         if (engraved.group) latch = { ...latch, clips: canonicalizeShape({ ...engraved.group, groupOperation: "group", name: sliders.name }) };
       }
     }
@@ -16134,7 +16156,7 @@ export function LayerlingEditor({
     // A lone box's pins go on the group made of it and the lid's parts, not on the box inside it (Discussion #2464); a box taken out of an old lid group keeps its own;
     // of several bodies each keeps its own inside the group, and one lid group whose magnets are remade keeps its own. Pins shared by a selection named the old ids: they go.
     const singleBox = targets.length === 1 && !targets[0].hole && bodyTargets.length === 1 && !bodyTargets[0].hole && bodyTargets[0].id === targets[0].id;
-    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : []), ...(gasket?.rim ? [gasket.rim] : [])], pockets }, (shapes) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal));
+    const grouped = await groupedWithMagnets(bodyTargets.map((shape) => (shape.pinnedSelections || (singleBox && shape.pinnedSizes) ? { ...shape, pinnedSizes: singleBox ? undefined : shape.pinnedSizes, pinnedSelections: undefined } : shape)), { posts: [...posts, ...(hinge ? [hinge.knuckles] : []), ...(latch ? [latch.body] : []), ...boltLabels, ...(screwThread ? [screwThread] : []), ...(bayonet ? [bayonet.lugs] : []), ...(tether ? [tether.bead] : []), ...(gasket?.rim ? [gasket.rim] : [])], pockets }, (shapes) => withLidSignal((active) => buildGroupedShapeOffThread(shapes, workspaceSettingsRef.current.booleanTriangleLimit, active)));
     if (changed()) return fail(t("lid.error.changed"));
     if (!grouped.group) return fail(grouped.failureNotice ? localizedError(grouped.failureNotice) : t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
     const boxSource = targets.find((shape) => !shape.hole);
@@ -16301,8 +16323,16 @@ export function LayerlingEditor({
     const source = how.from ?? standing;
     const own = lids.length ? lidGroupOwnParts(source, how.isBox) : { parts: [], lidParts: false };
     // The box, or the group of it and the lid's parts, with the person's own parts in it again, under its id and look.
+    const withRemadeSignal = async <T,>(run: (active?: AbortSignal) => Promise<T>): Promise<T> => {
+      const combined = combineAbortSignals(geometryAbortRef.current?.signal, how.signal);
+      try {
+        return await run(combined.signal);
+      } finally {
+        combined.dispose();
+      }
+    };
     const withOwn = async (of: WorkplaneShape, parts: WorkplaneShape[]) => {
-      const built = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const built = await withRemadeSignal((active) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, active));
       if (!built.group) throw new Error(built.failureNotice || t("status.groupChanged"));
       return canonicalizeShape({ ...lidGroupWithBoxMetadata(source.hidden ? { ...of, hidden: true } : of, { ...built.group, groupOperation: "group", id: of.id, name: of.name }), pinnedSelections: of.pinnedSelections, ...lidGroupColours(source) });
     };
@@ -16358,7 +16388,9 @@ export function LayerlingEditor({
       const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), hidden: false, pinnedSizes: undefined, pinnedSelections: undefined };
       // Labels stay with their compartments where the box has other ones now; set anew in the panel, they are as set.
       const labels = Array.isArray(link.options.labels) ? link.options.labels.map((label) => (typeof label === "string" ? label : "")) : [];
-      const rooms = !how.change && link.rooms?.length && labels.some(Boolean) ? await lidRoomsOffThread(await lidGeometryTargets([inner], how.signal)) : null;
+      const rooms = !how.change && link.rooms?.length && labels.some(Boolean)
+        ? await withRemadeSignal(async (active) => lidRoomsOffThread(await lidGeometryTargets([inner], active), active))
+        : null;
       if (!wanted()) {
         workDone();
         return { shapes: given, remade: 0, failed: null, last: null };
@@ -18049,7 +18081,7 @@ export function LayerlingEditor({
       })()
         .catch((error: unknown) => {
           const message = error instanceof Error ? error.message : String(error);
-          if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || changedMeanwhile(error)) return;
+          if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || changedMeanwhile(error) || (error instanceof Error && error.name === "AbortError") || Boolean(surfaceTextureAbortRef.current?.signal.aborted)) return;
           if (mustFit) {
             settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, message === "not rebuilt" || message === "no texture" ? t("status.shellRebuildFailed") : localizedError(message), workerStopped(error));
             return;
@@ -22878,7 +22910,7 @@ export function LayerlingEditor({
     setNotice(t("status.hulling"));
     let result: Awaited<ReturnType<typeof buildHullShapeFromSelection>>;
     try {
-      result = await wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal);
+      result = await rejectOnAbort(wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal), geometryAbortRef.current?.signal);
     } catch (error) {
       if (droppedUnderHistory(sourceProjectId)) return;
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
@@ -23479,14 +23511,14 @@ export function LayerlingEditor({
    * Cancel, the x or Escape while a tool window calculates: its result is dropped and the window stays with its settings,
    * as Offset, Hollow, Delete face and Split do it. False where none is at work: the window closes then.
    */
-  const callOffToolWork = useCallback(() => {
+  const cancelBusyToolWork = useCallback((notify: boolean) => {
     const atWork: [boolean | undefined, { current: number }, () => void][] = [
       [lidTool?.busy, lidApplyRunRef, () => setLidTool((current) => current && { ...current, busy: false, error: null })],
       [moldTool?.busy, moldApplyRunRef, () => setMoldTool((current) => current && { ...current, busy: false, error: null })],
       [cableTool?.busy, cableApplyRunRef, () => setCableTool((current) => current && { ...current, busy: false, error: null })],
       [cutOutTool?.busy, cutOutRunRef, () => setCutOutTool((current) => current && { ...current, busy: false, error: null })],
       [punchTool?.busy, punchRunRef, () => setPunchTool((current) => current && { ...current, busy: false, error: null })],
-      [flexiTool?.busy, flexiApplyRunRef, () => setFlexiTool((current) => current && { ...current, busy: false, error: null })],
+      [flexiTool?.busy, flexiApplyRunRef, () => setFlexiTool((current) => current && { ...current, busy: false, error: null, errorJoint: null })],
       [jigsawTool?.busy, jigsawApplyRunRef, () => setJigsawTool((current) => current && { ...current, busy: false, error: null })],
       [cookieCutterTool?.busy, cookieCutterRunRef, () => setCookieCutterTool((current) => current && { ...current, busy: false, error: null })],
       [adapterTool?.busy, adapterRunRef, () => setAdapterTool((current) => current && { ...current, busy: false, error: null })],
@@ -23499,11 +23531,16 @@ export function LayerlingEditor({
     run.current += 1;
     toolWorkAbortRef.current?.abort();
     toolWorkAbortRef.current = null;
-    if (moldTool?.busy) moldApplyAbortRef.current?.abort();
+    if (moldTool?.busy) {
+      moldApplyAbortRef.current?.abort();
+      moldApplyAbortRef.current = null;
+    }
     free();
-    setNotice(t("status.dragCancelled"));
+    if (notify) setNotice(t("status.dragCancelled"));
     return true;
   }, [adapterTool?.busy, cableTool?.busy, cookieCutterTool?.busy, cutOutTool?.busy, flexiTool?.busy, jigsawTool?.busy, holePatternTool?.busy, lidTool?.busy, moldTool?.busy, punchTool?.busy]);
+  const callOffToolWork = useCallback(() => cancelBusyToolWork(true), [cancelBusyToolWork]);
+  callOffToolWorkForHistoryRef.current = () => cancelBusyToolWork(false);
   // Closed at work by its toolbar button: nothing goes on for it either. Under the History view the run goes on to its end,
   // which says there why it was not laid in (droppedUnderHistory).
   const toolWindowOpen = Boolean(lidTool || cableTool || cutOutTool || punchTool || flexiTool || jigsawTool || cookieCutterTool || adapterTool || holePatternTool);
@@ -23658,9 +23695,9 @@ export function LayerlingEditor({
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
       result = operation === "intersection"
-        ? await wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal)
+        ? await rejectOnAbort(wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal), geometryAbortRef.current?.signal)
         : operation === "hull"
-          ? await wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), geometryAbortRef.current?.signal)
+          ? await rejectOnAbort(wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), geometryAbortRef.current?.signal), geometryAbortRef.current?.signal)
           : operation === "blend"
           ? await buildBlendShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
@@ -23694,6 +23731,7 @@ export function LayerlingEditor({
       ...(original.formulas ? { formulas: original.formulas } : {}),
       ...(original.shapeLocked ? { shapeLocked: original.shapeLocked } : {}),
       ...(original.surfaceTextureMask ? { surfaceTextureMask: original.surfaceTextureMask } : {}),
+      ...(original.surfacePatternPair ? { surfacePatternPair: true } : {}),
       ...(original.keepShapeZone ? { keepShapeZone: original.keepShapeZone } : {}),
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
       // One that never had the choice stays so: the cut now sets it on its own for a body of several colours (Discussion #2604).
@@ -24938,9 +24976,9 @@ export function LayerlingEditor({
       used = first;
       usedLayers = more as SurfaceTextureSettings[];
       // Several layers are made one after the other on the same body, each on the faces it takes (see surfaceTextureLayersToMake).
-      let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source));
       const combined = combineAbortSignals(surfaceTextureAbortRef.current?.signal, runAbort.signal);
       try {
+        let positions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(source), combined.signal), combined.signal);
         for (const layer of surfaceTextureLayersToMake(used, usedLayers)) {
           if (gone()) return dropped();
           // The architectural parts glued onto the body keep the pattern away from under them (archPartWall.ts).
@@ -25015,21 +25053,21 @@ export function LayerlingEditor({
   }, [dismissNotice, setNotice]);
 
   /** Lays a surface texture onto the selected body, as the texture card's Apply does. */
-  const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []) => {
+  const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []): Promise<boolean> => {
     if (selectedShapes.length !== 1 || !selectedShape) {
       setNotice(t("status.selectOneToTexture"));
-      return;
+      return false;
     }
     const current = selectedShape;
-    if (!mayLayBricksAnew([current])) return;
+    if (!mayLayBricksAnew([current])) return false;
     const made = await makeSurfaceTexture(current, settings, layers);
-    if (!made) return;
+    if (!made) return false;
     if (typeof made === "string") {
       setNotice(made);
-      return;
+      return false;
     }
     // The gold of cracks made before gives way; new gold comes in as a part of its own.
-    commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, made.textured, made.gold), [made.textured.id], made.message);
+    return commitShapes(sceneWithSurfaceBody(shapesRef.current, current.id, made.textured, made.gold), [made.textured.id], made.message);
   }, [commitShapes, makeSurfaceTexture, selectedShape, selectedShapes.length]);
 
   /**
@@ -32765,7 +32803,7 @@ export function LayerlingEditor({
         // The pattern as a part of its own: raised or cut in, the same on every layer - else there would be no body under it.
         if (settings.patternPart && !surfacePatternPartWay(settings, layerSettings)) throw new Error("patternPart needs the pattern raised (direction outward) or cut in (inward), the same on every layer");
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-        let layerPositions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source), surfaceTextureAbortRef.current?.signal);
+        let layerPositions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(source), surfaceTextureAbortRef.current?.signal), surfaceTextureAbortRef.current?.signal);
         for (const layer of surfaceTextureLayersToMake(settings, layerSettings)) {
           const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions), undefined, surfaceTextureAbortRef.current?.signal);
           outcomes.push(made);
@@ -33304,10 +33342,11 @@ export function LayerlingEditor({
               if (before) notesRef.current = notesAfterStretch(notesRef.current, before, replaced[0], mcpStretchPlane, stretch, stretchFill);
             }
           }
+          const mcpStretchNotice = withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles);
           commitShapes(
             replaceInFolders(currentShapes(), outcome.replacements),
             parts.map((shape) => shape.id),
-            withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles),
+            outcome.colorsLost ? `${mcpStretchNotice.replace(/\.$/, "")}. ${t("status.paintCleared")}` : mcpStretchNotice,
           );
           // Where the plane went through a keep-shape zone, the stretch was made beside it: the position it was made at.
           const besideZones = zoneClear?.moved ? { stretchedBesideZonesAt: (stretchMinus || swapSides) ? -mcpStretchPlane.position : mcpStretchPlane.position } : {};
@@ -33325,6 +33364,7 @@ export function LayerlingEditor({
             ...(outcome.pattern ? { patternSpacing: outcome.pattern.period, patternCopies: outcome.pattern.copies } : {}),
             stretchedIds: [...outcome.replacements.keys()],
             ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
+            ...(outcome.colorsLost ? { paintRemoved: true } : {}),
             objects: parts.map(committedSummary),
           }, params, rotationFields);
         }
@@ -41490,7 +41530,7 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
     return made ? { body: made } : null;
   }
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-  let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal);
+  let positions: Float64Array = await rejectOnAbort(wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal), signal);
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {
     const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapes, positions), undefined, signal);
     outcomes.push(made);

@@ -81,6 +81,8 @@ const ANY_WALL = 2;
 const ANY_FLAT = 0.7;
 const ANY_SAG_GAP = 0.2;
 const ANY_ROLL = 8;
+/** Removes sub-micron slivers left where rotated channel toruses meet tangentially, which collapse into non-manifold edges on 1e-4 mm weld. */
+const ANY_SLIVER_TOLERANCE = 2e-3;
 /** The lowest body a folding hinge fits in, in mm. */
 export const MIN_FOLD_HEIGHT = 3.5;
 export const MAX_FLEXI_JOINTS = 30;
@@ -974,38 +976,48 @@ function planAnyJoints(
       return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     }
     scale = Math.max(MIN_ANY_SCALE, scale);
+    const leftNeed = (profile: ReturnType<typeof flexiAnyProfile>) => Math.max(profile.Rb, profile.Rc + profile.rt + options.clearance);
+    const rightNeed = (profile: ReturnType<typeof flexiAnyProfile>) => profile.Rb + options.clearance + profile.rt;
     let plan: FlexiAnyPlan | null = null;
     for (;;) {
       const profile = flexiAnyProfile(scale, options.clearance, options.swing);
-      const sphere = track(runtime.Manifold.sphere(profile.Rb, 32));
-      const placed = track(sphere.translate([u, site.v, site.bottom + profile.c]));
-      const trimBot = track(placed.trimByPlane([0, 0, 1], site.bottom));
-      const probe = track(trimBot.trimByPlane([0, 0, -1], -site.top));
-      const inside = track(body.intersect(probe));
-      if (probe.volume() > 1e-6 && inside.volume() >= 0.97 * probe.volume()) {
-        plan = {
-          u,
-          v: site.v,
-          bottom: site.bottom,
-          top: site.top,
-          scale: profile.scale,
-          rt: profile.rt,
-          bar: profile.bar,
-          Rc: profile.Rc,
-          Rb: profile.Rb,
-          c: profile.c,
-          swing: profile.swing,
-          halfWidth: site.halfWidth,
-        };
-        break;
+      if (u - leftNeed(profile) >= boundsMinU - 1e-6 && u + rightNeed(profile) <= boundsMaxU + 1e-6) {
+        const sphere = track(runtime.Manifold.sphere(profile.Rb, 32));
+        const placed = track(sphere.translate([u, site.v, site.bottom + profile.c]));
+        const trimBot = track(placed.trimByPlane([0, 0, 1], site.bottom));
+        const probe = track(trimBot.trimByPlane([0, 0, -1], -site.top));
+        const inside = track(body.intersect(probe));
+        if (probe.volume() > 1e-6 && inside.volume() >= 0.97 * probe.volume()) {
+          // Verify the ring's stub anchors into solid material behind clearBall (Rb + clearance) so Link B stays whole.
+          const anchorCyl = track(runtime.Manifold.cylinder(profile.rt, profile.rt, profile.rt, 16));
+          const anchor = track(track(anchorCyl.rotate([0, 90, 0])).translate([u + profile.Rb + options.clearance, site.v, site.bottom + profile.c]));
+          const anchorInside = track(body.intersect(anchor));
+          if (anchor.volume() > 1e-6 && anchorInside.volume() >= 0.9 * anchor.volume()) {
+            plan = {
+              u,
+              v: site.v,
+              bottom: site.bottom,
+              top: site.top,
+              scale: profile.scale,
+              rt: profile.rt,
+              bar: profile.bar,
+              Rc: profile.Rc,
+              Rb: profile.Rb,
+              c: profile.c,
+              swing: profile.swing,
+              halfWidth: site.halfWidth,
+            };
+            break;
+          }
+        }
       }
       if (scale <= MIN_ANY_SCALE + 1e-6) break;
       const nextScale = scale * 0.85;
       scale = nextScale < MIN_ANY_SCALE ? MIN_ANY_SCALE : nextScale;
     }
     if (!plan) {
-      if (u - minProfile.Rb < boundsMinU - 1e-6 || u + minProfile.Rc + minProfile.rt > boundsMaxU + 1e-6) {
-        return { code: "tooShort" };
+      if (u - leftNeed(minProfile) < boundsMinU - 1e-6 || u + rightNeed(minProfile) > boundsMaxU + 1e-6) {
+        return { code: "tooShort", joint: index + 1 };
       }
       return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     }
@@ -1075,12 +1087,12 @@ function anySides(
     const slotCone = alongU(track(runtime.Manifold.cylinder(slotLen, rt + clearance, rt + clearance + slotLen * Math.tan(a), N)));
     const slotInner = track(runtime.Manifold.sphere(Rc * Math.cos(a) * 0.98, N));
     const slot = track(slotCone.subtract(slotInner));
-    const channel = track(runtime.Manifold.union([...grown, slot]));
+    const channel = track(track(runtime.Manifold.union([...grown, slot])).simplify(ANY_SLIVER_TOLERANCE));
 
     const coneA = track(cone(-1).translate([-shift, 0, 0]));
     const ballA = track(runtime.Manifold.sphere(Rb, 48));
     const solidA = track(coneA.add(ballA));
-    const localA = track(solidA.subtract(channel));
+    const localA = track(track(solidA.subtract(channel)).simplify(ANY_SLIVER_TOLERANCE));
 
     const coneB = track(cone(1).translate([shift, 0, 0]));
     const clearBall = track(runtime.Manifold.sphere(Rb + clearance, 48));
