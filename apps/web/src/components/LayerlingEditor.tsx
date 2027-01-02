@@ -22695,7 +22695,15 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.hulling"));
-    const result = await wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit));
+    let result: Awaited<ReturnType<typeof buildHullShapeFromSelection>>;
+    try {
+      result = await wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal);
+    } catch (error) {
+      if (droppedUnderHistory(sourceProjectId)) return;
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
+      setNotice(localizedThrownError(error), true);
+      return;
+    }
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -23469,9 +23477,9 @@ export function LayerlingEditor({
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
       result = operation === "intersection"
-        ? await wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit))
+        ? await wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal)
         : operation === "hull"
-          ? await wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }))
+          ? await wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), geometryAbortRef.current?.signal)
           : operation === "blend"
           ? await buildBlendShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
