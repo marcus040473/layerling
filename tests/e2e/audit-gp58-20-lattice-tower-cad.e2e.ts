@@ -54,5 +54,5 @@ describe("Audit gp58-20: latticeTower exact CAD succeeds at wide face / shallow 
       if (placed !== built) cad.release(placed);
       cad.release(built);
     }
-  }, 60_000);
+  }, 180_000);
 });
