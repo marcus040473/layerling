@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Sketches and lofts: smoother curved walls in the print",
+      "de": "Skizzen und Übergänge: glattere Wölbungen im Druck",
+      "da": "Skitser og overgange: glattere buede flader i printet"
+    },
+    "body": {
+      "en": "Large, gently curved bodies, such as a wing section between two sketches, could show flat facets in the print. Extruded sketches and lofts now have the Smoothness setting too: Standard, Fine or Extra fine. You find it in the panel on the right when the body is selected.\n\nSet it before you split the body, so the pieces are fine as well. Finer means more triangles, so use it where you can see the facets.",
+      "de": "Große, sanft gewölbte Körper, etwa ein Flügelstück zwischen zwei Skizzen, konnten im Druck flache Facetten zeigen. Hochgezogene Skizzen und Übergänge haben jetzt auch die Einstellung Glätte: Standard, Fein oder Sehr fein. Du findest sie rechts im Fenster, wenn der Körper ausgewählt ist.\n\nStelle sie ein, bevor du den Körper teilst, dann sind auch die Stücke fein. Feiner heißt mehr Dreiecke, nimm es also dort, wo man die Facetten sieht.",
+      "da": "Store, svagt buede legemer, for eksempel et vingestykke mellem to skitser, kunne vise flade facetter i printet. Ekstruderede skitser og overgange har nu også indstillingen for glathed med tre trin. Du finder den i panelet til højre, når legemet er valgt.\n\nIndstil den, før du deler legemet, så stykkerne også bliver fine. Finere betyder flere trekanter, så brug det dér, hvor facetterne kan ses."
+    },
+    "guide": {
+      "section": "intersection"
+    }
+  },
+  {
+    "title": {
       "en": "Drawer cabinet: printed flat, slotted together",
       "de": "Schubladenschrank: flach gedruckt, zusammengesteckt",
       "da": "Skuffeskab: printet fladt og samlet i riller"
