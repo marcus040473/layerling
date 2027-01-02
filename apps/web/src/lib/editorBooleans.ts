@@ -4326,7 +4326,11 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
             // Not for a body cut along its paint: folding thin triangles merged the rim of a painted patch into its
             // neighbours and the patch went out in the body's own colour (paintExport.e2e). Unpainted bodies exported
             // to 3MF/OBJ still fold away unwidened 0.001 mm skins over flush openings (#2758).
-            if (!paintedMeshes[index]) rest = foldCutterPaddingSteps(rest, created);
+            if (!paintedMeshes[index]) {
+              const folded = foldCutterPaddingSteps(rest, created);
+              // With nothing to fold, the triangles keep their order: the same design gives the same file (round 26).
+              if (!options.painted || folded.numTri() < rest.numTri()) rest = folded;
+            }
             if (rest.numTri() > 0) result = manifoldMeshToMeshData(rest.getMesh(), mesh.name);
             else emptied = true;
           }

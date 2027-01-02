@@ -498,6 +498,8 @@ Dokud je okno otevřené, ukazují průsvitné řezné roviny s očíslovanými 
 
 S volbou {{ui:flexi.bend}} na {{ui:flexi.bend.fold}} se články místo toho ohýbají nahoru a dolů jako pásy flexi přívěsku na klíče, vajíčka nebo náramku. Z každého řezu je pak kloub ležící naplocho napříč tělesem v polovině jeho výšky: tři nebo pět kloubních válečků vedle sebe, které střídavě patří oběma článkům, a na každém válečku jednoho článku kužel se sklonem 45°, který zapadá do dalšího válečku druhého. Vedle válečků je řez při pohledu z boku ve tvaru V, otevřený tak, jak udává {{ui:flexi.fold}}. Velikost kloubu se řídí výškou tělesa, velikost kloubu se tu tedy nenastavuje; tam, kde jsou klouby, by mělo být těleso aspoň 3,5 mm vysoké (od 5 mm drží lépe) a asi 12 mm široké.
 
+Při nastavení {{ui:flexi.bend}} na {{ui:flexi.bend.any}} se články ohýbají do stran i nahoru a dolů. V každém řezu končí jeden článek koulí s vybraným kanálem kolem vnitřní příčky a sousední článek nese svislý kroužek kolem této příčky se zploštělou patkou na podložce. Vnější plochy se rozvírají kuželově o polovinu {{ui:flexi.swingAny}} (10° až 35°, výchozí 25°). Při zapnutém {{ui:flexi.autoSize}} se zvolí největší průměr koule do standardní velikosti podle výšky a šířky tělesa; bez něj nastavíte {{ui:flexi.sizeAny}} ručně. Při vůli 0,4 mm a ohybu 25° potřebuje těleso v místě kloubu alespoň asi 5,9 mm výšky a 7,5 mm šířky (asi 7,5 × 9,5 mm ve standardní velikosti).
+
 Výsledkem je seskupení článků (sítí), které tisknete tak, jak leží. Když se vám rozdělení nelíbí, vraťte ho zpět a zkuste jiné hodnoty. První zkušební tisk se dvěma nebo třemi klouby ukáže, jestli vůle sedí vaší tiskárně.
 
 ## Rýhované úchopy
