@@ -81,7 +81,7 @@ import { StepButton } from "@/components/workplane/StepButton";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
 import { createLatestRunner, type LatestRunner } from "@/lib/latestRunner";
-import { onManifoldReady } from "@/lib/manifoldHandle";
+import { manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
 import { PAINT_DEFAULT_ANGLE, paintMirrorAxes, pressureDiameter, type PaintToolMode } from "@/lib/paint";
 import { smoothOutline } from "@/lib/outlineSmooth";
 import { forgetPaintFillAreas, preparePaintFillAreas, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
@@ -1253,9 +1253,14 @@ function tapePointToSegmentDistance(point: THREE.Vector3, start: THREE.Vector3, 
   return point.distanceTo(start.clone().addScaledVector(delta, amount));
 }
 
-/** A body whose drawing is not built yet (a design just opened) cannot say whether a measurement still fits it (#881). */
-function tapeObjectBuilt(state: ThreeState, shapeId: string) {
-  return findShapeObject(state, shapeId) !== null;
+/**
+ * A body whose drawing is not built yet (a design just opened) cannot say whether a measurement still fits it (#881).
+ * Nor can one in a form it already had while the mesh kernel is still loading: entry stairs, a brick or a rim are their
+ * stand-ins until then, without most of the corners that were measured.
+ */
+function tapeObjectBuilt(state: ThreeState, shape: WorkplaneShape, before: WorkplaneShape | undefined) {
+  if (manifoldRevision() === 0 && (!before || before === shape || tapeShapeTopologyKey(before) === tapeShapeTopologyKey(shape))) return false;
+  return findShapeObject(state, shape.id) !== null;
 }
 
 function tapeAttachmentMatchesTopology(state: ThreeState, attachment: TapeAttachment) {
@@ -6941,7 +6946,7 @@ export function WorkplaneViewport({
       const edge = segment.edge;
       if (!edge || !state || resizedEdges.has(segment.id)) return;
       const attachedShape = shapeById.get(edge.shapeId);
-      if (!attachedShape || attachedShape.hidden || !tapeObjectBuilt(state, edge.shapeId) || tapeEdgeMatchesTopology(state, edge)) return;
+      if (!attachedShape || attachedShape.hidden || !tapeObjectBuilt(state, attachedShape, previousShapes.get(edge.shapeId)) || tapeEdgeMatchesTopology(state, edge)) return;
       const resized = tapeResizedRoundEdge(state, edge, previousShapes.get(edge.shapeId));
       if (!resized) return;
       resizedEdges.set(segment.id, resized.edge);
@@ -6959,11 +6964,12 @@ export function WorkplaneViewport({
       if (moved) return moved;
       if (!point.attachment) return point;
       const attachedShape = shapeById.get(point.attachment.shapeId);
-      if (!attachedShape || (state && !attachedShape.hidden && tapeObjectBuilt(state, point.attachment.shapeId) && !tapeAttachmentMatchesTopology(state, point.attachment))) {
+      const built = Boolean(state && attachedShape && tapeObjectBuilt(state, attachedShape, previousShapes.get(attachedShape.id)));
+      if (!attachedShape || (state && !attachedShape.hidden && built && !tapeAttachmentMatchesTopology(state, point.attachment))) {
         removedPointIds.add(point.id);
         return point;
       }
-      const object = state ? findShapeObject(state, point.attachment.shapeId) : null;
+      const object = state && built ? findShapeObject(state, point.attachment.shapeId) : null;
       const topologyKey = object?.userData.tapeTopologyKey as string | undefined;
       if (topologyKey && topologyKey !== point.attachment.topologyKey) {
         metadataChanged = true;
@@ -6977,11 +6983,12 @@ export function WorkplaneViewport({
       if (resized) return { ...segment, edge: resized };
       if (!segment.edge) return segment;
       const attachedShape = shapeById.get(segment.edge.shapeId);
-      if (!attachedShape || (state && !attachedShape.hidden && tapeObjectBuilt(state, segment.edge.shapeId) && !tapeEdgeMatchesTopology(state, segment.edge))) {
+      const built = Boolean(state && attachedShape && tapeObjectBuilt(state, attachedShape, previousShapes.get(attachedShape.id)));
+      if (!attachedShape || (state && !attachedShape.hidden && built && !tapeEdgeMatchesTopology(state, segment.edge))) {
         invalidEdgeSegments.add(segment.id);
         return segment;
       }
-      const object = state ? findShapeObject(state, segment.edge.shapeId) : null;
+      const object = state && built ? findShapeObject(state, segment.edge.shapeId) : null;
       const topologyKey = object?.userData.tapeTopologyKey as string | undefined;
       if (topologyKey && topologyKey !== segment.edge.topologyKey) {
         metadataChanged = true;
@@ -7030,7 +7037,8 @@ export function WorkplaneViewport({
       startElement: startRemoved || elementStale ? null : current.startElement,
       hoverElement: null,
     });
-  }, [historyViewActive, shapes, storeTapeModel]);
+    // drawRound: once the kernel has loaded, the bodies drawn whole are looked at again.
+  }, [historyViewActive, shapes, drawRound, storeTapeModel]);
 
   const setTapeActive = useCallback((active: boolean) => {
     tapeModeRef.current = active;
