@@ -105,6 +105,12 @@ describe("the number of click bumps on the longest side", () => {
     }
   });
 
+  it("measures a cap over compartments by its own rim, not by theirs", { timeout: 60_000 }, async () => {
+    const { dimples } = made(await box(200, 80, 4), { type: "cap", clickBumpCount: 5 });
+    expect(dimples.filter(({ z }) => z > 35)).toHaveLength(5);
+    expect(dimples).toHaveLength(14);
+  });
+
   it("does not take the cut of a split cap for its longest side", { timeout: 60_000 }, async () => {
     const { dimples } = made(await box(120, 80, 3), { type: "cap", split: "each", clickBumpCount: 2 });
     // The outer lids' longest side is the box's 80 mm end, the middle one's its piece of the front and back.
@@ -139,5 +145,6 @@ describe("the number of click bumps on the longest side", () => {
     expect(idleSettingNote("make_lid", { type: "slide", clickBumps: true, clickBumpCount: 5 }, { slide: {} }, [])).toMatch(/^clickBumpCount had no effect/);
     expect(idleSettingNote("make_lid", { clickBumpCount: 5 }, { object: {} }, [])).toMatch(/^clickBumpCount had no effect/);
     expect(idleSettingNote("make_lid", { clickBumpCount: 0 }, { object: {} }, [])).toBeNull();
+    expect(idleSettingNote("make_lid", { type: "slide", clickBumpCount: "0" }, { slide: {} }, [])).toBeNull();
   });
 });

@@ -139,7 +139,8 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
     const idle = ["slideStopBumps", "slideStopHeight"].filter((name) => given(params[name]));
     if (idle.length) return `${idle.join(", ")} had no effect: they shape the bumps of slideStops, which this lid does not have.`;
   }
-  if (action === "make_lid" && asked(params, ["clickBumpCount"]).length && !lidClickBumpCountFits(normalizeLidOptions(params as Partial<LidOptions>))) {
+  const lid = action === "make_lid" ? normalizeLidOptions(params as Partial<LidOptions>) : null;
+  if (lid && lid.clickBumpCount > 0 && !lidClickBumpCountFits(lid)) {
     return "clickBumpCount had no effect: it needs clickBumps on a lid with a lip or a rim, not one that slides in or over, which has bumps of its own at its end.";
   }
   if (action === "make_lid" && on(params.stackNoFoot) && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: on(params.stackTop) })) {
