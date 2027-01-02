@@ -17,18 +17,20 @@ const REACH = (80 * Math.PI) / 180
  * a groove too narrow for the ball closes on the inside instead of leaving the wall too thin. `row(z)` hands back the
  * measured outer radii of a grid row, or null where there is none at that height.
  */
-export function offsetInwards({ radiusAt, zs, columns, turnAt, wall, finer = 1 }) {
+export function offsetInwards({ radiusAt, zs, columns, turnAt, wall, finer = 1, meshSplit = false }) {
   const step = (2 * Math.PI) / columns
   const field = new Float64Array(zs.length * columns)
   const turns = zs.map((z) => turnAt(z))
   const rowAt = new Map()
-  let widest = 0
+  let widest = 0, narrowest = Infinity
   zs.forEach((z, i) => {
     rowAt.set(z, i)
+    const rowTurn = meshSplit ? 0 : turns[i]
     for (let j = 0; j < columns; j++) {
-      const r = radiusAt((2 * Math.PI * j) / columns + turns[i], z)
+      const r = radiusAt((2 * Math.PI * j) / columns + rowTurn, z)
       field[i * columns + j] = r
       if (r > widest) widest = r
+      if (r < narrowest) narrowest = r
     }
   })
   const dz = (zs[zs.length - 1] - zs[0]) / (zs.length - 1)
@@ -37,7 +39,7 @@ export function offsetInwards({ radiusAt, zs, columns, turnAt, wall, finer = 1 }
     const rate = Math.abs(turns[i] - turns[i - 1]) / (zs[i] - zs[i - 1])
     if (rate > maxTurnRate) maxTurnRate = rate
   }
-  const cell = Math.min(widest * step, dz / Math.hypot(1, widest * maxTurnRate))
+  const cell = Math.min(Math.max(1, narrowest) * step, dz / Math.hypot(1, widest * maxTurnRate))
   const half = Math.min(LEVELS[1] >> 1, Math.max(LEVELS[0] >> 1, Math.ceil(wall / cell)))
   const angles = Array.from({ length: 2 * half + 1 }, (_, k) => (REACH * (k - half)) / half)
   const sines = angles.map(Math.sin), cosines = angles.map(Math.cos)
@@ -61,42 +63,127 @@ export function offsetInwards({ radiusAt, zs, columns, turnAt, wall, finer = 1 }
         else high = mid
       }
       const share = Math.min(1, Math.max(0, (at - zs[low]) / (zs[high] - zs[low])))
-      const turn = turns[low] + (turns[high] - turns[low]) * share
+      const turn = meshSplit ? 0 : turns[low] + (turns[high] - turns[low]) * share
       levels.push({ low, high, share, turn, reach: wall * cosines[k] })
     }
     return levels
   }
-  /** The measured wall at a level, interpolated along the grid's own turn between two rows. */
+  /** The measured wall at a level, interpolated along the grid's own turn between two rows (or its actual triangles when meshSplit). */
   const outerAt = (level, theta) => {
     const x = (theta - level.turn) / step
     const whole = Math.floor(x), f = x - whole
     let j = whole % columns
     if (j < 0) j += columns
     const k = j + 1 === columns ? 0 : j + 1
-    let low = 0
-    if (level.share < 1) {
+    if (level.share <= 0) {
       const base = level.low * columns
-      low = field[base + j] + (field[base + k] - field[base + j]) * f
+      return field[base + j] + (field[base + k] - field[base + j]) * f
     }
-    if (level.share <= 0) return low
-    const base = level.high * columns
-    const high = field[base + j] + (field[base + k] - field[base + j]) * f
+    if (level.share >= 1) {
+      const base = level.high * columns
+      return field[base + j] + (field[base + k] - field[base + j]) * f
+    }
+    const lowBase = level.low * columns, highBase = level.high * columns
+    const r00 = field[lowBase + j], r01 = field[lowBase + k]
+    const r10 = field[highBase + j], r11 = field[highBase + k]
+    if (meshSplit) {
+      // Exact outer mesh quad split along diagonal (j, low) -> (k, high).
+      const s = level.share
+      return f >= s ? r00 + f * (r01 - r00) + s * (r11 - r01) : r00 + s * (r10 - r00) + f * (r11 - r10)
+    }
+    const low = r00 + (r01 - r00) * f
+    const high = r10 + (r11 - r10) * f
     return low * (1 - level.share) + high * level.share
+  }
+  const atPoint = (thetaVal, zVal) => {
+    let low = 0, high = zs.length - 1
+    while (high - low > 1) {
+      const mid = (low + high) >> 1
+      if (zs[mid] <= zVal) low = mid
+      else high = mid
+    }
+    const share = Math.min(1, Math.max(0, (zVal - zs[low]) / (zs[high] - zs[low])))
+    const turn = meshSplit ? 0 : turns[low] + (turns[high] - turns[low]) * share
+    return outerAt({ low, high, share, turn, reach: 0 }, thetaVal)
   }
   const at = (theta, z) => {
     const rows = levelsAt(z)
     const middle = rows.find((level) => level.reach === wall) ?? rows[0]
     const around = Math.max(1, outerAt(middle, theta))
+    // Use exact cylindrical polar distance where wall is a sizeable share of the radius (narrow bowl/neck, thick wall).
+    const polar = wall > 0.08 * around
+    const innerRef = polar ? Math.max(1, around - wall) : around
     let inner = Infinity
     for (const level of rows) {
-      for (let k = 0; k < angles.length; k++) {
-        const r = outerAt(level, theta + (level.reach * sines[k]) / around) - level.reach * cosines[k]
-        if (r < inner) inner = r
+      const h = level.reach
+      if (polar) {
+        const span = Math.min(Math.PI / 2, h / innerRef)
+        for (let k = 0; k < angles.length; k++) {
+          const dtheta = span * sines[k]
+          const rOut = outerAt(level, theta + dtheta)
+          const s = rOut * Math.sin(dtheta)
+          if (Math.abs(s) < h) {
+            const r = rOut * Math.cos(dtheta) - Math.sqrt(h * h - s * s)
+            if (r < inner) inner = r
+          }
+        }
+      } else {
+        for (let k = 0; k < angles.length; k++) {
+          const r = outerAt(level, theta + (h * sines[k]) / around) - h * cosines[k]
+          if (r < inner) inner = r
+        }
+      }
+    }
+    // When the outer wall is sliced finer than the inner mesh (Voronoi, finer > 1), guard every adjacent inner mesh quad
+    // against sub-grid grooves inside the quad or along its edges without thickening smooth sloped flanks.
+    const meshStep = step * finer, dx = around * meshStep
+    const meshDz = dz * finer
+    if (finer > 1) {
+      const rA = outerAt(middle, theta)
+      const zMin = zs[0], zMax = zs[zs.length - 1]
+      for (const su of [-1, 1]) {
+        const rB = outerAt(middle, theta + su * meshStep)
+        for (let a = 1; a < finer; a++) {
+          const u = a / finer, tm = theta + su * u * meshStep
+          const rM = outerAt(middle, tm)
+          if (rM < (1 - u) * rA + u * rB - 0.01) {
+            const cap = rM - wall + (0.025 * wall) / (1 - u)
+            if (cap < inner) inner = cap
+          }
+        }
+      }
+      for (const sv of [-1, 1]) {
+        const zEnd = z + sv * meshDz
+        if (zEnd < zMin || zEnd > zMax) continue
+        const rC = atPoint(theta, zEnd)
+        for (let b = 1; b < finer; b++) {
+          const v = b / finer, zm = z + sv * v * meshDz
+          const rM = atPoint(theta, zm)
+          if (rM < (1 - v) * rA + v * rC - 0.01) {
+            const cap = rM - wall + (0.025 * wall) / (1 - v)
+            if (cap < inner) inner = cap
+          }
+        }
+        for (const su of [-1, 1]) {
+          const rB = outerAt(middle, theta + su * meshStep)
+          const rD = atPoint(theta + su * meshStep, zEnd)
+          for (let a = 1; a < finer; a++) {
+            const u = a / finer, tm = theta + su * u * meshStep
+            for (let b = 1; b < finer; b++) {
+              const v = b / finer, zm = z + sv * v * meshDz
+              const rM = atPoint(tm, zm)
+              const rPlane = (1 - u) * (1 - v) * rA + u * (1 - v) * rB + (1 - u) * v * rC + u * v * rD
+              if (rM < rPlane - 0.01) {
+                const cap = rM - wall + (0.025 * wall) / ((1 - u) * (1 - v))
+                if (cap < inner) inner = cap
+              }
+            }
+          }
+        }
       }
     }
     // When a mesh column or row is wider than the wall, a straight chord between two grid points can cut across a
     // sharp concave corner at the neighbour: keep the chord away without thickening smooth flanks.
-    const meshStep = step * finer, dx = around * meshStep
     if (dx > wall) {
       const r0 = outerAt(middle, theta)
       for (const side of [-1, 1]) {
@@ -109,33 +196,21 @@ export function offsetInwards({ radiusAt, zs, columns, turnAt, wall, finer = 1 }
         if (cap < inner) inner = cap
       }
     }
-    const meshDz = dz * finer
     if (meshDz > wall || (finer > 1 && maxTurnRate > 0 && meshDz > 0.7 * wall)) {
-      const atZ = (zVal) => {
-        let low = 0, high = zs.length - 1
-        while (high - low > 1) {
-          const mid = (low + high) >> 1
-          if (zs[mid] <= zVal) low = mid
-          else high = mid
-        }
-        const share = Math.min(1, Math.max(0, (zVal - zs[low]) / (zs[high] - zs[low])))
-        const turn = turns[low] + (turns[high] - turns[low]) * share
-        return outerAt({ low, high, share, turn, reach: 0 }, theta)
-      }
       const r0 = outerAt(middle, theta)
       for (const side of [-1, 1]) {
         const z1 = z + side * meshDz
         if (z1 < zs[0] || z1 > zs[zs.length - 1]) continue
-        let r1 = atZ(z1)
+        let r1 = atPoint(theta, z1)
         if (finer > 1) {
           for (let m = 1; m <= 4 * finer + 4; m++) {
             const zm = Math.min(zs[zs.length - 1], Math.max(zs[0], z + side * m * 0.25 * dz))
-            r1 = Math.min(r1, atZ(zm))
+            r1 = Math.min(r1, atPoint(theta, zm))
           }
         }
         if (r1 >= r0) continue
         const z2 = Math.min(zs[zs.length - 1], Math.max(zs[0], z + 2 * side * meshDz))
-        const r2 = atZ(z2)
+        const r2 = atPoint(theta, z2)
         const s2 = Math.max(0, (r1 - r2) / meshDz)
         const cap = r1 - wall * Math.hypot(1, s2) + meshDz * s2
         if (cap < inner) inner = cap

@@ -2726,7 +2726,7 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
       const base = R(z) * sectionAt(theta, z), depth = effectAt(theta, z, base)
       return base - (plainAt && depth !== 0 ? depth * plainAt(theta, z, base) : depth)
     },
-    zs: reliefRows ?? rowHeights(0, Htop, H / rows / finer, []), columns: segments * finer, turnAt: gridTurn ?? turnedAt, wall: p.wall, finer,
+    zs: reliefRows ?? rowHeights(0, Htop, H / rows / finer, []), columns: segments * finer, turnAt: gridTurn ?? turnedAt, wall: p.wall, finer, meshSplit: !gridTurn && finer === 1,
   }) : null
   const smoothAt = offset ? smoothInsideAt(layout) : null
   const innerWallAt = offset ? (theta, z) => {
