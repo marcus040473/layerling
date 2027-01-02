@@ -32411,7 +32411,7 @@ export function LayerlingEditor({
           if (!settings.patternPart) throw new Error("brickLoose needs patternPart true");
           if (!laysLooseBricks(settings, layerSettings)) throw new Error("brickLoose needs the bricks to be the only layer");
           if (source.hole) throw new Error("A hole cannot get loose bricks");
-          const { made, count, plaster, curved, tooMany } = await bodyWithLooseBricks(source, target, settings, currentShapes());
+          const { made, count, plaster, curved, tooMany } = await bodyWithLooseBricks(source, target, settings, currentShapes(), surfaceTextureAbortRef.current?.signal);
           if (findShape(target.id) !== target) throw new Error("The object changed while the bricks were computed; texture it again");
           if (tooMany) throw new Error(`These would be more than ${LOOSE_BRICKS_MAX} loose bricks: make spacing and brickHeight larger, or pick fewer faces`);
           if (!made) throw new Error(curved ? "Loose bricks lie on flat faces only, and every face that would get them is round" : "No part of this body gets the pattern: check faces, outside and inside, bottomFree and topFree, and zoneFrom and zoneTo");
@@ -32423,7 +32423,7 @@ export function LayerlingEditor({
         // The pattern as a part of its own: raised or cut in, the same on every layer - else there would be no body under it.
         if (settings.patternPart && !surfacePatternPartWay(settings, layerSettings)) throw new Error("patternPart needs the pattern raised (direction outward) or cut in (inward), the same on every layer");
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-        let layerPositions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source));
+        let layerPositions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source), surfaceTextureAbortRef.current?.signal);
         for (const layer of surfaceTextureLayersToMake(settings, layerSettings)) {
           const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions), undefined, surfaceTextureAbortRef.current?.signal);
           outcomes.push(made);
@@ -41127,9 +41127,9 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
   const layers = (stale.surfaceTextureLayers ?? []).map(surfaceTextureAsMade);
   // Bricks someone worked on are not laid anew unasked.
   if (looseBricksChanged(stale)) return null;
-  if (laysLooseBricks(settings, layers) && !rebuilt.hole) return (await bodyWithLooseBricks(rebuilt, stale, settings, shapes)).made;
+  if (laysLooseBricks(settings, layers) && !rebuilt.hole) return (await bodyWithLooseBricks(rebuilt, stale, settings, shapes, signal)).made;
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-  let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt));
+  let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal);
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {
     const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapes, positions), undefined, signal);
     outcomes.push(made);
