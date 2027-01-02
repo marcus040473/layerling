@@ -6,7 +6,33 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Printable PDFs corrected:** The standard parts PDF listed counterbore and countersink sizes for screws that have none, such as an M24 countersink; these rows now show a dash. The 3D printing PDF names the range for a bearing's clearance. In Arabic and Hebrew, formulas, shortcuts and units read in the right order, and Thai uses the right word for a dovetail. These PDFs were replaced on layerling.com without a release.
+
+- **Easier to read:** Stronger contrast for **Back up now**, for the labels of the selection fields and for the unit at a sketch's corner size, buttons that stayed white in the dark look, and a visible focus ring in the command search.
+
+- **Small gaps in inches:** The gap of a U channel's own lid and the bridge layer of a counterbore showed as 0 in a workplane in inches. They now show their value, such as 0.0079.
+
+- **AI tools, small corrections:** New number settings of 2.1 refuse text instead of ignoring it, an object named twice counts once, a light sign changed from an outline to text takes the middle of the strokes again, settings that do not fit the kind of sign are named in the answer, and a cancelled thread match says so.
+
+## 2.1.0
+
+- **Printable PDFs in 28 languages, on a page of their own:** Six new PDFs join the shape catalogue: **Tools, Settings & Shortcuts**, a two-page shortcut and mouse card, 3D printing and clearances, sketch mode, a quick start for beginners and schools, and standard parts with their sizes. They are written from the program's own texts and values, so they match the version in use. The page is linked as **PDFs** in the footer of the start page and of the user guide and found by the command search; the settings and the keyboard shortcuts have a button for theirs. Every PDF opens in a new tab, from the user guide as well.
+
+- **Two tabs: work that was not saved is kept as a copy:** Where the browser could not store a design and another tab stored a newer state of it, the state that was only in the open page was lost without a word. It now stays as a design of its own in the same folder, with "unsaved" and the time in its name, also when a sketch, a group or a drag was still open. The start page marks every design whose newest state is not stored yet with **Not saved**.
+
+- **Reloading no longer says that a design did not open:** With the same design open in two tabs, reloading one of them could lead to the start page with the note that the design did not open last time, though nothing was wrong. Each tab now keeps its own record.
+
+- **Roof gutter and matching threads, small corrections:** The bends of a downpipe that stands only a little off the gutter no longer fold into themselves. **Match the threads** leaves a part with a locked shape alone, works whichever part was selected first, and an assistant that names parts that do not exist is told so.
+
+- **FAQ: thin pins and screw holes that hold (Discussion #3327, idea by uninteressant2026):** A new question explains how very narrow slots inside a part make the slicer lay extra walls where a pin or a screw hole would break, how far they should stay from the outside and why they must end inside the part. In every language of the guide.
+
 - **Heart: the tip points to the front:** A newly inserted heart lay with its tip at the back of the workplane, upside down seen from the front. It now comes in the right way round, and its palette icon shows it so. Hearts already in saved designs stay as they are.
+
+- **Nordic Board: hooks on the back, to hang it without screws (Discussion #3342; PR #3355 by @marcus040473):** The new switch **Hooks on the back** puts hooks along the top of the back of a Nordic Board, 40 mm apart in the free places between the slots, to hang it in the slots of another pegboard or of a rail about 5 mm thick. They take the place of the screw holes, whose settings are kept for when the hooks are switched off again. It works with the open patterns, open edges and the split for a print bed; a hook that would stand past a strongly rounded corner is left out. MCP: `skadisBoardHooks`.
+
+- **Nordic Box: compartments of different widths (Discussion #3303; PR #3356 by @marcus040473):** The new field **Compartment widths** takes a number for each compartment from left to right, such as `60 90 30`. The inside is shared out in that ratio, and numbers that add up to the clear width come out exactly as typed. The dividers follow, fixed or as a loose insert, and with **Grip notch front** on every compartment gets a notch of its own. Without widths nothing changes. MCP: `skadisCompartmentWidths`.
+
+- **U channel: a lid with settings of its own (Discussion #2929; PR #3353 by @plazmabokor):** A new switch below **Snap-on lid**, **Lid follows the channel**, on as before. Switched off on the channel or on the lid, the lid keeps its form and gets its own length, bends, side branch, wall, width of the channel it fits, and gap of its hooks. So one lid can run across the joint of two channels, or be made longer to cut to size. It is moved and exported on its own as before, and now also stays when its channel is deleted. Switched on again it takes the channel's settings back.
 
 - **Threads: two parts that line up when tight (Discussion #3352, asked by edd117-666):** Draw a cap and its body as they should sit when screwed tight, select both and choose **Match the threads** in the panel, the context menu or the command search. The part selected first stays (a locked part never changes); on the other the new setting **Thread start angle** is set so that the loaded flanks touch there, with the play between the threads taken up. It works for plain threads and for threads inside groups, which are built again in place, for all five profiles, several starts, left-hand, lying, turned and mirrored parts. Where it cannot work it says why, for example with different pitches, tapered threads or a stretched group. **Thread start angle** can also be typed on any thread, 0 to 359.99 degrees, to correct the last few degrees after a test print; the guide says which way to turn it. Designs without it stay as they were. For AI assistants: `layerling_match_threads` and `threadStartAngle`.
 

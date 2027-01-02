@@ -11,6 +11,7 @@ import {
   threadSettings,
   type ThreadSettings,
 } from "@/lib/threadGeometry";
+import { bodyLocked } from "@/lib/shapeLock";
 import { mirrorSign, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { MessageKey } from "@/lib/i18n";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -566,6 +567,14 @@ function checkPair(a: ExtractedThread, b: ExtractedThread): PairCheckResult {
 }
 
 /**
+ * The selected shapes in the order they were picked: the first stays, the second changes. The button and the menu asked
+ * with the scene's order, so they could be off for a pair the command takes, or on for one it refuses.
+ */
+export function shapesInPickedOrder(shapes: readonly WorkplaneShape[], ids: readonly string[]): WorkplaneShape[] {
+  return [...new Set(ids)].map((id) => shapes.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
+}
+
+/**
  * Computes the thread-matching plan for two selected shapes (plain threads or groups holding threads).
  * Pure and synchronous; does not mutate any shapes.
  */
@@ -604,11 +613,13 @@ export function planThreadMatch(shapes: readonly WorkplaneShape[]): ThreadMatchP
 
   const pair = validPairs[0];
 
-  // Convention: a locked shape never changes; otherwise first selected stays and second selected changes.
-  if (shapes[0].locked && shapes[1].locked) {
+  // Convention: a locked shape never changes, nor does one whose shape is locked or that holds such a part (Ctrl+Shift+L);
+  // otherwise first selected stays and second selected changes.
+  const secondLocked = bodyLocked(shapes[1]);
+  if (secondLocked && bodyLocked(shapes[0])) {
     return { ok: false, reason: "bothLocked" };
   }
-  const targetIndex: 0 | 1 = shapes[1].locked ? 0 : 1;
+  const targetIndex: 0 | 1 = secondLocked ? 0 : 1;
   const targetThread = pair.ext.topIndex === targetIndex ? pair.ext : pair.int;
   if (targetThread.hasEdgeTreatments) {
     return { ok: false, reason: "threadHasEdgeTreatments" };

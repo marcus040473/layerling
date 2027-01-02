@@ -9,9 +9,9 @@ import { normalizeScrewHoleBridge } from "@/lib/screwHoleGeometry";
 import { normalizeShaftBoreForm } from "@/lib/shaftBore";
 import { normalizeShellGrid, shellGridMagnetHole } from "@/lib/shellGridLimits";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
-import { skadisDividerPlan } from "@/lib/skadisGeometry";
+import { normalizeSkadisPart, skadisBoardHookPlaces, skadisDividerPlan } from "@/lib/skadisGeometry";
 import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
-import { shapeSupportsTaper } from "@/lib/workplaneShapes";
+import { shapeDepth, shapeSupportsTaper, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -102,6 +102,17 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
   if (shape.kind === "skadis" && params.skadisPieceScrews === true && shape.skadisPieceScrews !== true) {
     notes.push("skadisPieceScrews had no effect: it needs skadisPart board with screw holes, split with skadisSplitBed.");
   }
+  if (shape.kind === "skadis" && params.skadisBoardHooks === true) {
+    if (shape.skadisBoardHooks !== true) notes.push("skadisBoardHooks had no effect: it needs skadisPart board.");
+    else if (skadisBoardHookPlaces({ ...shape, width: shapeWidth(shape) }).length === 0) notes.push("skadisBoardHooks had no effect: the board has one slot only and no free place beside it for a hook; make it wider or taller.");
+  }
+  if (shape.kind === "skadis" && shape.skadisBoardHooks === true) {
+    say(asked(params, ["skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisPieceScrews"]), "a board with hooks on its back (skadisBoardHooks) has no screw holes");
+  }
+  if (shape.kind === "skadis" && typeof params.skadisCompartmentWidths === "string" && params.skadisCompartmentWidths.trim()) {
+    if (normalizeSkadisPart(shape.skadisPart) !== "bin") notes.push("skadisCompartmentWidths had no effect: it needs skadisPart bin.");
+    else if (!skadisDividerPlan({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) })) notes.push("skadisCompartmentWidths had no effect: the dividers do not fit in this box (every compartment needs at least 1 mm and the box enough depth and height).");
+  }
   if (shape.kind === "bentTube" && asked(params, ["channelDovetail", "channelDovetailGap"]).length) {
     const settings = bentTubeSettings(shape);
     const { mode } = channelDovetailPlan(settings);
@@ -184,6 +195,24 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
       notes.push("reach had no effect: an end that pushes on begins at the body, not inside it.");
     }
     if (notes.length) return notes.join(" ");
+  }
+  if (action === "add_moulding" && params.profile === "gutter" && (answer as { pipes?: unknown }).pipes === "none") {
+    const idle = [
+      ...(given(params.pipeDiameter) ? ["pipeDiameter"] : []),
+      ...(on(params.hollowPipe) ? ["hollowPipe"] : []),
+      ...(on(params.pipeBrackets) ? ["pipeBrackets"] : []),
+    ];
+    if (idle.length) return `${idle.join(", ")} had no effect: this gutter has no downpipes (pipes is "none").`;
+  }
+  if (action === "create_light_letters") {
+    const shape = shapes.find((candidate) => candidate.id === object?.id);
+    const form = shape?.lightLetters?.settings.form ?? (params.form === "channel" ? "channel" : "box");
+    const idle = (form === "channel"
+      ? ["depth", "cover", "coverThickness", "strip", "stripHeight", "stripPlace", "guide", "lit"]
+      : ["tube", "tubeHeight", "proud", "bend", "way", "corners", "endRoom", "cutStep", "channelFloor"]).filter((name) => given(params[name]));
+    if (idle.length) {
+      return `${idle.join(", ")} had no effect: they only apply when form is "${form === "channel" ? "box" : "channel"}".`;
+    }
   }
   if (action === "create_shape" || action === "update_object") {
     const notes: string[] = [];

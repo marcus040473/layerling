@@ -119,7 +119,7 @@ export function renderFooter({ language, messages, environment, version, chapter
   left.push(link(info.communityUrl, messages["dashboard.forum"], external));
   if (info.discord) left.push(link(info.discord.url, "Discord", `${external} title="${escapeHtml(info.discord.hint)}"`));
   left.push(link(FACEBOOK_GROUP, "Facebook", `${external}${title("dashboard.facebookGroup")}`));
-  left.push(link(`/pdfs.html?lang=${language}`, "PDFs", title("dashboard.pdfsLink")));
+  left.push(link(`/pdfs.html?lang=${language}`, "PDFs", ` target="_blank"${external}${title("dashboard.pdfsLink")}`));
   left.push(link(`/logos.html?lang=${language}`, "Logos", title("dashboard.logosLink")));
   const right = [
     link(`${SOURCE_CODE}/blob/main/${info.readme}`, "GitHub", `${external}${title("dashboard.projectOnGitHub")}`),
@@ -286,7 +286,9 @@ export function renderInline(text, context) {
       // "support:" is this installation's donation page; a paragraph with it is left out where there is none.
       if (target === "support:") return `<a href="${escapeHtml(supportUrl(context.environment ?? {}, context.language))}" rel="noopener">${label}</a>`;
       const external = /^https?:\/\//.test(target);
-      return `<a href="${target}"${external ? ' rel="noopener"' : ""}>${label}</a>`;
+      // A printable PDF opens beside the guide, as it does from the program.
+      const pdf = external && /\.pdf$/i.test(target);
+      return `<a href="${target}"${pdf ? ' target="_blank"' : ""}${external ? ' rel="noopener"' : ""}>${label}</a>`;
     });
   }
   if (work.includes("*")) {
@@ -2108,9 +2110,15 @@ export async function buildGuide({ log = console.log } = {}) {
   }
   if (pendingWrites) await pendingWrites;
 
-  // The support and logo pages are indexed and linked from every guide; each is one page that picks its language
-  // itself (?lang= only chooses it), so each goes in once.
-  const urls = [{ path: "/", alternates: {} }, { path: "/support.html", alternates: {} }, { path: "/pdfs.html", alternates: {} }, { path: "/logos.html", alternates: {} }, ...result.pages];
+  // The app, support, PDF and logo pages are indexed and linked from every guide; each is one URL that picks its
+  // language itself (?lang= only chooses it), so each goes in once with x-default only.
+  const urls = [
+    { path: "/", alternates: { "x-default": "/" } },
+    { path: "/support.html", alternates: { "x-default": "/support.html" } },
+    { path: "/pdfs.html", alternates: { "x-default": "/pdfs.html" } },
+    { path: "/logos.html", alternates: { "x-default": "/logos.html" } },
+    ...result.pages,
+  ];
   const entry = ({ path, alternates }) => {
     const links = Object.entries(withDefaultLanguage(alternates)).map(([code, href]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href}"/>`).join("");
     return `  <url>\n    <loc>${SITE}${path}</loc>${links}\n  </url>`;

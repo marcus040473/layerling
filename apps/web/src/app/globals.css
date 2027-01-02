@@ -1912,6 +1912,16 @@ body:has(.install-app-hint-floating:not(.tablet-hint)) .install-app-hint.install
   outline: 0;
 }
 
+.command-palette-search input:focus-visible {
+  outline: 2px solid #b05a06;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+html[data-theme="dark"] .command-palette-search input:focus-visible {
+  outline-color: var(--primary);
+}
+
 .command-palette-search input::placeholder {
   color: var(--muted-strong);
   font-weight: 500;
@@ -3539,6 +3549,41 @@ html[data-theme="dark"] .dashboard-description-hint {
   margin-top: 6px;
 }
 
+/* Persistent badge on cards whose newest state is not saved and lives only in this tab.
+   Placed in normal flow below the card button so it never overlaps the favorite star,
+   menu trigger, selection check, or search folder badge in grid, list, 360 px, or RTL. */
+.project-card-unsaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 3px 7px;
+  color: #a31624;
+  background: #fdecee;
+  border: 1px solid #e8aeb4;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.project-card-unsaved svg {
+  flex-shrink: 0;
+}
+
+.project-card-unsaved span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-list .project-card-unsaved {
+  margin-top: 6px;
+}
+
 /* Die Trefferzeile steht an der Stelle der Pfadzeile und wird wie sie
    gelesen - nur ist sie ein Satz und kein Weg. */
 .store-search-line {
@@ -4465,6 +4510,32 @@ html[data-theme="dark"] .edge-modifier-field.tool-roles .cut-out-parts-more {
 .lid-change-rooms:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+html[data-theme="dark"] .box-actions-card {
+  color: var(--foreground);
+  background: var(--tile);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .box-actions-card > span {
+  color: var(--muted-strong);
+}
+
+html[data-theme="dark"] .box-actions-buttons button,
+html[data-theme="dark"] .tool-next-step button,
+html[data-theme="dark"] .lid-change-rooms {
+  color: var(--foreground);
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .box-actions-buttons button:hover:not(:disabled),
+html[data-theme="dark"] .tool-next-step button:hover:not(:disabled),
+html[data-theme="dark"] .lid-change-rooms:hover:not(:disabled) {
+  color: #ffb866;
+  background: var(--tile-hover);
+  border-color: var(--primary);
 }
 
 /* The step after a tool, above its Cancel and Apply: a button as wide as the panel. */
@@ -9222,7 +9293,7 @@ html[data-theme="dark"] .sketch-stroke-note {
 .sketch-corner-unit {
   font-size: 11px;
   font-weight: 600;
-  color: #907d6a;
+  color: var(--muted-strong);
 }
 
 .sketch-corner-submit,
@@ -13942,7 +14013,7 @@ html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .mesh-compare-
 .text-property {
   display: grid;
   gap: 8px;
-  color: #867563;
+  color: var(--muted-strong);
   font-size: 15px;
   font-weight: 650;
 }
@@ -13955,7 +14026,7 @@ html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .mesh-compare-
   grid-template-columns: fit-content(55%) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  color: #867563;
+  color: var(--muted-strong);
   font-size: 15px;
   font-weight: 650;
 }
@@ -15247,7 +15318,7 @@ html[data-theme="dark"] .name-tag-color-pick {
   grid-template-columns: 92px repeat(3, minmax(0, 1fr));
   align-items: center;
   gap: 6px;
-  color: #867563;
+  color: var(--muted-strong);
   font-size: 15px;
   font-weight: 650;
 }
@@ -18199,6 +18270,12 @@ html[data-theme="dark"] .project-card-folder:focus-visible {
   color: #ffc383;
   background: #3a2c16;
   border-color: #6b4f27;
+}
+
+html[data-theme="dark"] .project-card-unsaved {
+  color: #ffd1d6;
+  background: #47181f;
+  border-color: #9e3542;
 }
 
 html[data-theme="dark"] .store-trail button:hover:not(:disabled) {
