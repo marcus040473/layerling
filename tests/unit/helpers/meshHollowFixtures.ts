@@ -64,12 +64,36 @@ export const meshOf = (positions: number[]): MeshData => {
   return { vertices, faces: Array.from({ length: vertices.length / 3 }, (_, t) => [3 * t, 3 * t + 1, 3 * t + 2]) } as MeshData;
 };
 
+const bvhCache = new WeakMap<MeshData, MeshBVH>();
+
+function bvhOf(outside: MeshData): MeshBVH {
+  let bvh = bvhCache.get(outside);
+  if (bvh) return bvh;
+  const verts = new Float32Array(outside.vertices.length * 3);
+  for (let i = 0; i < outside.vertices.length; i += 1) {
+    const v = outside.vertices[i];
+    verts[i * 3] = v[0];
+    verts[i * 3 + 1] = v[1];
+    verts[i * 3 + 2] = v[2];
+  }
+  const indices = new Uint32Array(outside.faces.length * 3);
+  for (let i = 0; i < outside.faces.length; i += 1) {
+    const f = outside.faces[i];
+    indices[i * 3] = f[0];
+    indices[i * 3 + 1] = f[1];
+    indices[i * 3 + 2] = f[2];
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+  bvh = new MeshBVH(geometry);
+  bvhCache.set(outside, bvh);
+  return bvh;
+}
+
 /** How far the corners of the cavity lie from the outside: the wall as a print gets it. `skip`: corners in an open side. */
 export function wallRange(outside: MeshData, positions: number[], skip: (p: THREE.Vector3) => boolean = () => false) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(outside.vertices.flat()), 3));
-  geometry.setIndex(outside.faces.flat());
-  const bvh = new MeshBVH(geometry);
+  const bvh = bvhOf(outside);
   const p = new THREE.Vector3();
   let min = Infinity, max = 0;
   for (let i = 0; i < positions.length; i += 3) {

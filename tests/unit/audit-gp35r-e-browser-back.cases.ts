@@ -158,11 +158,11 @@ vi.setConfig({ testTimeout: 90000, hookTimeout: 240000 });
 
 /** Lets `ms` of the page's own waiting pass, and what no clock moves (packing, loading a module) come through. */
 async function pass(ms: number) {
-  for (let left = ms; left > 0; left -= 100) {
-    await act(async () => { await vi.advanceTimersByTimeAsync(Math.min(100, left)); });
-    if (left % 500 === 0) await act(async () => { await new Promise((resolve) => realPause(resolve, 0)); });
+  for (let left = ms; left > 0; left -= 500) {
+    await act(async () => { await vi.advanceTimersByTimeAsync(Math.min(500, left)); });
+    await act(async () => { await new Promise((resolve) => realPause(resolve, 0)); });
   }
-  for (let turn = 0; turn < 6; turn += 1) await act(async () => { await new Promise((resolve) => realPause(resolve, 2)); });
+  for (let turn = 0; turn < 2; turn += 1) await act(async () => { await new Promise((resolve) => realPause(resolve, 0)); });
 }
 const said = () => [...document.querySelectorAll("[role=status], [role=alert]")].map((entry) => entry.textContent).join(" | ");
 /** Until something is so, however slow the machine is. */
@@ -322,10 +322,13 @@ const onServer = async () => look(await unpack(server.bytes));
 const width = (value: number, id = "a") => act(async () => view().onUpdateShape(id, { width: value }));
 const offline = () => new Response(JSON.stringify({ error: "down" }), { status: 503 });
 
+let initialServerBytes: Uint8Array;
 beforeAll(async () => {
   await import("@/components/LayerlingEditor");
   await import("@/components/workplane/TopActionPanel");
   await import("@/lib/lylProject");
+  await elsewhere(() => {});
+  initialServerBytes = server.bytes.slice();
   // In the unsplit file, test 1 called outside() so subsequent tests never started on a brand-new tab (history.length === 1).
   if (((globalThis as { testPart?: number }).testPart ?? 1) > 1) {
     window.history.pushState(null, "", "/outside");
@@ -350,10 +353,9 @@ beforeEach(async () => {
   window.localStorage.setItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY, "1");
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
-  Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true, hold: null });
+  Object.assign(server, { bytes: initialServerBytes.slice(), revision: 2, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true, hold: null });
   Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [] });
   seen.stored.clear();
-  await elsewhere(() => {});
 });
 afterEach(async () => {
   await act(async () => root?.unmount());
