@@ -892,6 +892,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     threadBoltClearance: shape.threadBoltClearance,
     threadAxialClearance: shape.threadAxialClearance,
     threadStarts: shape.threadStarts,
+    threadStartAngle: shape.threadStartAngle,
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
@@ -929,6 +930,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     starQuality: shape.starQuality,
     heartTipFillet: shape.heartTipFillet,
     heartQuality: shape.heartQuality,
+    heartTipFront: shape.heartTipFront ? true : undefined,
     crescentThickness: shape.crescentThickness,
     crescentTipFillet: shape.crescentTipFillet,
     crescentQuality: shape.crescentQuality,
@@ -1957,6 +1959,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     threadBoltClearance: shape.threadBoltClearance,
     threadAxialClearance: shape.threadAxialClearance,
     threadStarts: shape.threadStarts,
+    threadStartAngle: shape.threadStartAngle,
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
@@ -1994,6 +1997,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     starQuality: shape.starQuality,
     heartTipFillet: shape.heartTipFillet,
     heartQuality: shape.heartQuality,
+    heartTipFront: shape.heartTipFront ? true : undefined,
     crescentThickness: shape.crescentThickness,
     crescentTipFillet: shape.crescentTipFillet,
     crescentQuality: shape.crescentQuality,
@@ -5490,6 +5494,7 @@ export function createShapeObject(
         height,
         heartTipFillet: shape.heartTipFillet,
         heartQuality: shape.heartQuality,
+        heartTipFront: shape.heartTipFront,
       })), material, shape);
       break;
     case "sector":
@@ -5624,6 +5629,7 @@ export function createShapeObject(
         threadBoltClearance: shape.threadBoltClearance,
         threadAxialClearance: shape.threadAxialClearance,
         threadStarts: shape.threadStarts,
+    threadStartAngle: shape.threadStartAngle,
         threadDepth: shape.threadDepth,
         threadFlankAngle: shape.threadFlankAngle,
         threadQuality: shape.threadQuality,

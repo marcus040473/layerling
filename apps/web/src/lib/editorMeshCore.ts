@@ -826,6 +826,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         height,
         heartTipFillet: shape.heartTipFillet,
         heartQuality: shape.heartQuality,
+        heartTipFront: shape.heartTipFront,
       });
       break;
     case "sector":
@@ -1195,6 +1196,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         threadBoltClearance: shape.threadBoltClearance,
         threadAxialClearance: shape.threadAxialClearance,
         threadStarts: shape.threadStarts,
+        threadStartAngle: shape.threadStartAngle,
         threadDepth: shape.threadDepth,
         threadFlankAngle: shape.threadFlankAngle,
         threadQuality: shape.threadQuality,

@@ -4,7 +4,7 @@ import { Heart, Sparkles } from "lucide-react";
 import { memo, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { isSchoolEmbed } from "@/lib/embedMode";
 import { useFocusFooterPeek } from "@/lib/focusMode";
-import { guideHref, logosHref } from "@/lib/guideLinks";
+import { guideHref, logosHref, pdfsHref } from "@/lib/guideLinks";
 import { LANGUAGE_INFO, t, type Language } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useSimpleMode } from "@/lib/useSimpleMode";
@@ -240,6 +240,11 @@ export const AppFooter = memo(function AppFooter({
           ) : null,
           // Logos, profile banners and badges to download: on the start page only, the editor's row is full (there the
           // command search finds the page). The short word keeps the row on one line, the tooltip says the rest.
+          variant === "dashboard" ? (
+            <a href={pdfsHref(language)} target="_blank" rel="noreferrer" key="pdfs" title={t("dashboard.pdfsLink")}>
+              PDFs
+            </a>
+          ) : null,
           variant === "dashboard" ? (
             <a href={logosHref(language)} target="_blank" rel="noreferrer" key="logos" title={t("dashboard.logosLink")}>
               Logos
