@@ -149,4 +149,59 @@ describe("flexi joints (real Manifold kernel)", () => {
       dispose([bar, ...result.links]);
     }
   });
+
+  it("places joints at custom positions on a 120 x 20 x 8 bar for both side and fold, and keeps default results unchanged", async () => {
+    const kernel = await runtime();
+    const bar = kernel.Manifold.cube([120, 8, 20], true).translate([0, 4, 0]);
+    const created: Solid[] = [bar];
+    try {
+      for (const bend of ["side", "fold"] as const) {
+        // Unsorted input + joints/start/end passed alongside: positions takes precedence, sorts, and keeps every joint.
+        const result = articulateSolid(kernel, bar, normalizeFlexiOptions({
+          bend,
+          joints: 1,
+          start: 10,
+          end: 10,
+          clearance: 0.4,
+          positions: [100, 25, 45],
+        }));
+        if ("error" in result) throw new Error(`${bend} failed: ${JSON.stringify(result.error)}`);
+        created.push(...result.links);
+        expect(result.links).toHaveLength(4);
+        const cuts = bend === "fold" ? result.folds.map((f) => f.u) : result.plans.map((p) => p.u);
+        expect(cuts).toEqual([-35, -15, 40]);
+        // Each link spans from the cut before it to the cut after it (outer edges at -60 and +60; knuckles reach slightly across cuts).
+        const boxes = result.links.map((link) => link.boundingBox());
+        expect(boxes[0].min[0]).toBeCloseTo(-60, 4);
+        expect(boxes[3].max[0]).toBeCloseTo(60, 4);
+        // Expected nominal link lengths: 25, 20, 55, 20 (link 2 is clearly longest, links 1 and 3 shorter).
+        const lengths = boxes.map((b) => b.max[0] - b.min[0]);
+        expect(lengths[2]).toBeGreaterThan(lengths[0] + 15);
+        expect(lengths[2]).toBeGreaterThan(lengths[1] + 20);
+        expect(lengths[2]).toBeGreaterThan(lengths[3] + 20);
+        // No two links touch.
+        for (let first = 0; first < result.links.length; first += 1) {
+          for (let second = first + 1; second < result.links.length; second += 1) {
+            expect(result.links[first].minGap(result.links[second], 2)).toBeGreaterThan(0.25);
+          }
+        }
+        // Without positions, results are unchanged (even spacing with joints: 3 => cuts at -30, 0, 30).
+        const plain = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend, joints: 3, clearance: 0.4 }));
+        if ("error" in plain) throw new Error(`${bend} plain failed: ${JSON.stringify(plain.error)}`);
+        created.push(...plain.links);
+        expect(plain.links).toHaveLength(4);
+        const plainCuts = bend === "fold" ? plain.folds.map((f) => f.u) : plain.plans.map((p) => p.u);
+        expect(plainCuts).toEqual([-30, 0, 30]);
+      }
+
+      // Two joints too close fail with the right 1-based joint number and are never silently dropped.
+      const tooCloseSide = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "side", positions: [25, 30, 100] }));
+      expect("error" in tooCloseSide && tooCloseSide.error).toMatchObject({ code: "tooClose", joint: 2 });
+
+      const tooCloseFold = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "fold", positions: [25, 30, 100] }));
+      expect("error" in tooCloseFold && tooCloseFold.error).toMatchObject({ code: "tooClose", joint: 2 });
+    } finally {
+      dispose(created);
+    }
+  });
 });

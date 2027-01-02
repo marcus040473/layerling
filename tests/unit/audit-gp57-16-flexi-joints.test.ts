@@ -36,4 +36,22 @@ describe("audit gp57-16: flexi_joints refuses negative start and end", () => {
     await runMcpAction("flexi_joints", { ids: ["b1"], start: null, end: "" }, scope);
     expect(calls).toHaveLength(3);
   });
+
+  it("validates positions array and refuses wrong types or non-positive entries", async () => {
+    const calls: Record<string, unknown>[] = [];
+    const scope = makeScope((asked) => { calls.push(asked); });
+    await expect(runMcpAction("flexi_joints", { ids: ["b1"], positions: "25,45" }, scope)).rejects.toThrow("positions must be an array of finite numbers");
+    await expect(runMcpAction("flexi_joints", { ids: ["b1"], positions: 25 }, scope)).rejects.toThrow("positions must be an array of finite numbers");
+    await expect(runMcpAction("flexi_joints", { ids: ["b1"], positions: ["25"] }, scope)).rejects.toThrow("positions must be an array of finite numbers");
+    await expect(runMcpAction("flexi_joints", { ids: ["b1"], positions: [25, NaN] }, scope)).rejects.toThrow("positions must be an array of finite numbers");
+    await expect(runMcpAction("flexi_joints", { ids: ["b1"], positions: [25, -5] }, scope)).rejects.toThrow("positions must be greater than 0");
+    await expect(runMcpAction("flexi_joints", { ids: ["b1"], positions: [0, 25] }, scope)).rejects.toThrow("positions must be greater than 0");
+    expect(calls).toHaveLength(0);
+
+    await runMcpAction("flexi_joints", { ids: ["b1"], positions: [25, 45, 100] }, scope);
+    await runMcpAction("flexi_joints", { ids: ["b1"], positions: [] }, scope);
+    await runMcpAction("flexi_joints", { ids: ["b1"], positions: null }, scope);
+    expect(calls).toHaveLength(3);
+    expect(calls[0].positions).toEqual([25, 45, 100]);
+  });
 });
