@@ -5,6 +5,7 @@ import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL
 import { sketchNumbersUsable } from "@/lib/sketchNumbers";
 import { joinOpenEnds } from "@/lib/sketchPointJoin";
 import { addLineIntersectionPoints, onlyMovesPoints } from "@/lib/sketchPointRefinement";
+import { bendSketchSegment, canBendSketchSegment, pickBendSegment } from "@/lib/sketchSegmentBend";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import { collapseSketchSelection, remapSketchSelection, withMovedSketchPartsAndJoinedOpenEnds, type SketchImagePlace, type SketchSelection } from "@/lib/sketchSelection";
 import { cloneSketchProfile, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -278,5 +279,23 @@ describe("Audit gp58-13: editor transform/mirror open-end join paths", () => {
     const l0Before = h.state.profile.points.find((p) => p.id === "l0")!.handleIn!;
     const afterResmooth = withSmoothSketchHandles(h.state.profile);
     expect(afterResmooth.points.find((p) => p.id === "l0")!.handleIn).toEqual(l0Before);
+  });
+
+  it("refuses to pick an unbendable one-sided stroked anchor in pickBendSegment, matching canBendSketchSegment", () => {
+    const strokedBend: SketchProfile = {
+      stroke: { width: 3, align: "center", join: "miter", cap: "flat", side: "left" },
+      points: [
+        { id: "p0", x: -20, z: 20, handleIn: { x: -20, z: 10 }, locked: true },
+        { id: "p1", x: 0, z: 0, handleOut: { x: -10, z: 10 } },
+        { id: "p2", x: 30, z: 0 },
+      ],
+      segments: [
+        { id: "anchor", startId: "p1", endId: "p2", kind: "line" },
+        { id: "c1", startId: "p1", endId: "p0", kind: "bezier" },
+      ],
+    };
+    expect(canBendSketchSegment(strokedBend, "anchor")).toBe(false);
+    expect(bendSketchSegment(strokedBend, "anchor", { x: 15, z: -10 }, 0.5)).toBeNull();
+    expect(pickBendSegment(strokedBend, { x: 15, z: 0 }, 2, 0.5)).toBeNull();
   });
 });
