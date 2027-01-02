@@ -78,7 +78,7 @@ export function FlexiPanel({
 }) {
   useLanguage();
   const title = t("flexi.title");
-  const endMax = Math.max(1, Math.round(length / 2));
+  const endMax = Math.max(1, Math.floor(length / 2));
   const fold = settings.bend === "fold";
   const custom = settings.placement === "custom";
   const unitLabel = lengthDisplayUnit(workspace).label;

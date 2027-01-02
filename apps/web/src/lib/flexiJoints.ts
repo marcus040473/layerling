@@ -233,7 +233,10 @@ export function flexiFitCustomPositions(positions: readonly number[], length: nu
   if (!(length > 0)) return [];
   const margin = length > 2 ? 1 : 0;
   const allInside = positions.length > 0 && positions.every((pos) => Number.isFinite(pos) && pos > margin && pos < length - margin);
-  if (allInside) return [...positions].sort((a, b) => a - b);
+  if (allInside) {
+    const sorted = [...positions].sort((a, b) => a - b);
+    if (sorted.every((pos, index) => index === 0 || pos - sorted[index - 1] > 1e-6)) return sorted;
+  }
   return flexiSpreadPositions(length, count);
 }
 
@@ -241,19 +244,23 @@ export function flexiFitCustomPositions(positions: readonly number[], length: nu
 export function flexiAddJointPosition(positions: readonly number[], length: number) {
   if (!(length > 0) || positions.length >= MAX_FLEXI_JOINTS) return null;
   const sorted = [...positions].filter((pos) => Number.isFinite(pos) && pos > 0 && pos < length).sort((a, b) => a - b);
+  const margin = flexiJointEndMargin(length);
+  const low = margin;
+  const high = Math.max(low, length - margin);
   const stops = [0, ...sorted, length];
-  let bestStart = 0;
+  let bestAdded: number | null = null;
   let bestSpan = -1;
   for (let index = 0; index + 1 < stops.length; index += 1) {
     const span = stops[index + 1] - stops[index];
-    if (span > bestSpan) {
-      bestSpan = span;
-      bestStart = stops[index];
-    }
+    if (span <= bestSpan) continue;
+    const candidate = cleanFlexiMm(clamp(stops[index] + span / 2, low, high));
+    if (!(candidate > 0 && candidate < length)) continue;
+    if (sorted.some((pos) => Math.abs(pos - candidate) <= 1e-6)) continue;
+    bestSpan = span;
+    bestAdded = candidate;
   }
-  const added = cleanFlexiMm(bestStart + bestSpan / 2);
-  if (!(added > 0 && added < length) || sorted.some((pos) => Math.abs(pos - added) <= 1e-6)) return null;
-  return [...sorted, added].sort((a, b) => a - b);
+  if (bestAdded === null) return null;
+  return [...sorted, bestAdded].sort((a, b) => a - b);
 }
 
 /**
@@ -356,7 +363,8 @@ export function flexiMinimumSpacing(previous: Pick<FlexiJointPlan, "v" | "ring" 
 }
 
 export type FlexiError =
-  | { code: "notClosed" | "tooShort" | "kernel"; message?: string }
+  | { code: "notClosed" | "kernel"; message?: string }
+  | { code: "tooShort"; joint?: number }
   | { code: "tooThin" | "tooFlat" | "tooClose" | "empty"; joint: number; value?: number }
   | { code: "foldTooThin"; joint: number; value: number; need: number }
   | { code: "foldTwoParts"; joint: number };
@@ -433,6 +441,8 @@ function planJoints(
   body: ManifoldSolid,
   positions: readonly number[],
   options: FlexiOptions,
+  minU: number,
+  maxU: number,
   low: number,
   high: number,
   far: number,
@@ -511,7 +521,11 @@ function planJoints(
       knuckle *= 0.85;
     }
     plan ??= largest;
-    if (!plan) return splitLink0 ? { code: "tooShort" } : { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
+    if (!plan) {
+      const minRing = flexiRingRadius(MIN_KNUCKLE, options.clearance);
+      if (splitLink0 || u - minRing < minU || u + minRing > maxU) return { code: "tooShort", joint: index + 1 };
+      return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
+    }
     if (previous && plan.u - previous.u < flexiMinimumSpacing(previous, plan, options.clearance)) {
       return { code: "tooClose", joint: index + 1, value: flexiMinimumSpacing(previous, plan, options.clearance) };
     }
@@ -721,7 +735,7 @@ function planFolds(runtime: ManifoldToplevel, body: ManifoldSolid, positions: re
     for (const offset of [-tall.radius - options.clearance, tall.radius + options.clearance]) {
       const beside = jointSite(runtime, alongUp, u + offset, created);
       // The knuckles reach past the body's end.
-      if (!beside) return { code: "tooShort" };
+      if (!beside) return { code: "tooShort", joint: index + 1 };
       from = Math.max(from, beside.v - beside.halfWidth);
       to = Math.min(to, beside.v + beside.halfWidth);
     }
@@ -865,13 +879,14 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
       const positions = customPositions
         ? customPositions.map((offset) => bounds.min[0] + offset)
         : flexiJointPositions(bounds.min[0], bounds.max[0], count, options.start, options.end);
-      if (
-        positions.some((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1)
-        || (!customPositions && positions.some((u, index) => index > 0 && u <= positions[index - 1]))
-      ) {
+      const outOfBounds = positions.findIndex((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1);
+      if (outOfBounds >= 0) {
+        return { error: customPositions ? { code: "tooShort", joint: outOfBounds + 1 } : { code: "tooShort" } };
+      }
+      if (!customPositions && positions.some((u, index) => index > 0 && u <= positions[index - 1])) {
         return { error: { code: "tooShort" } };
       }
-      plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
+      plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, bounds.min[0], bounds.max[0], low, high, far, created);
       const cutsApart = !fold && !("code" in plans) && (plans as FlexiJointPlan[]).some((plan) => plan.apart);
       if (cutsApart) apart ??= plans as FlexiJointPlan[];
       if (customPositions || options.joints !== undefined || count <= 1) break;
