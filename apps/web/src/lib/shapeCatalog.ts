@@ -2212,6 +2212,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisInsert: shape.skadisInsert,
     skadisNotchBoxOnly: shape.skadisNotchBoxOnly,
     skadisCompartmentWidths: shape.skadisCompartmentWidths,
+    skadisCupDiameters: shape.skadisCupDiameters,
     skadisOpenEdges: shape.skadisOpenEdges,
     skadisRailSlot: shape.skadisRailSlot,
     skadisBoardPattern: shape.skadisBoardPattern,
@@ -3440,6 +3441,8 @@ export function makeShapeFromAsset(
     skadisHookMarks: skadisPart === "hook" || skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisHookMarks(customization.skadisHookMarks) ?? undefined : undefined,
     // How many of them side by side (Discussion #3172), or one at every slot.
     skadisHookCount: skadisPart === "hook" || skadisPart === "bin" || skadisPart === "cup" ? normalizeSkadisHookCount(customization.skadisHookCount) || undefined : undefined,
+    // Several cups in a row on one mount (Discussion #3303), the cup's: their diameters inside, or one cup.
+    skadisCupDiameters: skadisPart === "cup" ? normalizeSkadisCompartmentWidths(customization.skadisCupDiameters) ?? undefined : undefined,
     skadisNotchWidth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchWidth !== undefined ? normalizeSkadisNotchWidth(customization.skadisNotchWidth) : undefined,
     skadisNotchDepth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchDepth !== undefined ? normalizeSkadisNotchDepth(customization.skadisNotchDepth) : undefined,
   } : null,

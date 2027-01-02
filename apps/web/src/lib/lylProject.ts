@@ -4047,6 +4047,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.skadisCompartmentWidths !== undefined && normalizeSkadisCompartmentWidths(definition.skadisCompartmentWidths) === null) {
       throw new Error(`${label}.skadisCompartmentWidths must be numbers above 0 split by spaces, at most ${MAX_SKADIS_DIVIDERS + 1}`);
     }
+    // The diameters of several cups in a row (Discussion #3303): a design saved before them has single cups.
+    if (definition.skadisCupDiameters !== undefined && normalizeSkadisCompartmentWidths(definition.skadisCupDiameters) === null) {
+      throw new Error(`${label}.skadisCupDiameters must be numbers above 0 split by spaces, at most ${MAX_SKADIS_DIVIDERS + 1}`);
+    }
     // Hooks and pegs placed by hand on the back: a design saved before them places them itself, as it did.
     if (definition.skadisHookMarks !== undefined && normalizeSkadisHookMarks(definition.skadisHookMarks) === null) {
       throw new Error(`${label}.skadisHookMarks must be rows of H, P or - split by /, at most ${MAX_SKADIS_HOOK_MARK_ROWS} rows of ${MAX_SKADIS_HOOK_MARK_COLUMNS}`);

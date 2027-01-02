@@ -535,6 +535,7 @@ export const settingKinds = {
   skadisInsert: ["skadis"],
   skadisNotchBoxOnly: ["skadis"],
   skadisCompartmentWidths: ["skadis"],
+  skadisCupDiameters: ["skadis"],
   skadisOpenEdges: ["skadis"],
   skadisRailSlot: ["skadis"],
   skadisBoardPattern: ["skadis"],

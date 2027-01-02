@@ -1329,6 +1329,12 @@ export type ShapeCustomization = {
    */
   skadisCompartmentWidths?: string;
   /**
+   * Nordic Cup: several round cups in a row on one mount (Discussion #3303), two or more numbers from left to right split
+   * by spaces such as "60 90 30", each cup's diameter inside. The shape's width and depth are set to what they need
+   * (skadisCupRowSize); drawn to another size, the cups share it in that ratio. Unset is a single cup.
+   */
+  skadisCupDiameters?: string;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -3451,6 +3457,12 @@ export type WorkplaneShape = {
    * (skadisDividersX); unset or with another count, the dividers across stand evenly.
    */
   skadisCompartmentWidths?: string;
+  /**
+   * Nordic Cup: several round cups in a row on one mount (Discussion #3303), two or more numbers from left to right split
+   * by spaces such as "60 90 30", each cup's diameter inside. The shape's width and depth are set to what they need
+   * (skadisCupRowSize); drawn to another size, the cups share it in that ratio. Unset is a single cup.
+   */
+  skadisCupDiameters?: string;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,

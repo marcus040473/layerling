@@ -477,6 +477,12 @@ import {
   skadisHasInsert,
   skadisCompartmentShares,
   skadisCompartmentWidthsPatch,
+  MAX_SKADIS_CUP_ROW_DEPTH,
+  MAX_SKADIS_CUP_ROW_WIDTH,
+  skadisCupRowHolder,
+  skadisCupRowInside,
+  skadisCupRowIsRound,
+  skadisCupRowPatch,
   normalizeSkadisCompartmentWidths,
   DEFAULT_SKADIS_DIVIDER_THICKNESS,
   SKADIS_INSERT_PLATE,
@@ -2817,7 +2823,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisBoardHooks: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisCupDiameters: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisBoardHooks: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -2873,6 +2879,8 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisInsert: next === "bin" ? shape.skadisInsert : undefined,
         skadisNotchBoxOnly: next === "bin" ? shape.skadisNotchBoxOnly : undefined,
         skadisCompartmentWidths: next === "bin" ? shape.skadisCompartmentWidths : undefined,
+        // Several cups in a row are the cup's (Discussion #3303); a new cup starts as one.
+        skadisCupDiameters: undefined,
       });
     },
   };
@@ -3427,7 +3435,35 @@ function skadisPartProperties(
   const minHolder = snapLock ? skadisHolderDepth(skadisSnapLockBox({ ...shape, width, depth: 0 }).depth, clearance) : minimum.width;
   const setHolder = (value: number) => onUpdate({ depth: skadisDepthForHolder(Math.max(minHolder, value), clearance) }, { resizeAxis: "depth" });
   const rows: ShapePropertyConfig[] = [skadisPartChoice(shape, onUpdate, workspace)];
+  // Several cups in a row (Discussion #3303): the width is the row's, and round cups stay round and, with another wall,
+  // as wide inside. `angle`: the size follows from the cups, so "Keep proportions" must not scale the height with it.
+  const cups = skadisCupRowInside({ ...shape, width, depth });
+  const roundCups = skadisCupRowIsRound({ ...shape, width, depth });
+  const sizeCups = (patch: Partial<WorkplaneShape>, size: { width: number; depth: number }) => onUpdate({ ...patch, ...size, size: resizedShapeSize(size.width, size.depth) }, { resizeAxis: "width", angle: true });
   if (part === "cup") {
+    rows.push(skadisCupDiametersRow(shape, cups, (diameters) => {
+      if (diameters || shape.skadisCupDiameters) sizeCups({ skadisCupDiameters: diameters }, skadisCupRowPatch(shape, diameters, holder));
+    }, workspace));
+  }
+  if (part === "cup" && cups) {
+    rows.push(
+      {
+        id: "width",
+        label: t("prop.width"),
+        value: width,
+        min: minimum.width,
+        max: MAX_SKADIS_CUP_ROW_WIDTH,
+        hint: hooksHint,
+        note: t("skadis.cupsSized", { count: cups.length, sizes: `${cups.map((cup) => [cup.width, ...(roundCups ? [] : [cup.depth])].map((each) => formatInspectorLengthNumber(each, workspace)).join(" × ")).join(" / ")} ${lengthDisplayUnit(workspace).label}` }),
+        onChange: (value) => {
+          const next = Math.max(minimum.width, value);
+          if (roundCups) sizeCups({}, { width: next, depth: skadisDepthForHolder(skadisCupRowHolder(cups.map((cup) => cup.width), next, wall), clearance) });
+          else onUpdate({ width: next, size: resizedShapeSize(next, depth) }, { resizeAxis: "width" });
+        },
+      },
+      { id: "skadisHolder", label: t("prop.skadisCupDepth"), value: holder, min: minHolder, max: MAX_SKADIS_CUP_ROW_DEPTH, onChange: setHolder },
+    );
+  } else if (part === "cup") {
     rows.push(
       {
         id: "skadisDiameter",
@@ -3459,7 +3495,11 @@ function skadisPartProperties(
       min: MIN_SKADIS_WALL,
       max: MAX_SKADIS_WALL,
       step: 0.1,
-      onChange: (value) => onUpdate({ skadisWall: normalizeSkadisWall(value) }),
+      onChange: (value) => {
+        const next = normalizeSkadisWall(value);
+        if (cups && roundCups) sizeCups({ skadisWall: next }, skadisCupRowPatch({ ...shape, skadisWall: next }, cups.map((cup) => cup.width).join(" "), holder));
+        else onUpdate({ skadisWall: next });
+      },
     },
     {
       id: "skadisFloor",
@@ -3503,7 +3543,7 @@ function skadisPartProperties(
   // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one. With
   // the places picked by hand it only fills the places the marks do not reach yet, so it is not offered then.
   if (!marks) rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
-  if (!marks) rows.push(skadisHookCountRow(shape, layout, slots.columns.length, width, part === "bin" ? 1000 : 400, onUpdate));
+  if (!marks) rows.push(skadisHookCountRow(shape, layout, slots.columns.length, width, part === "bin" ? 1000 : cups ? MAX_SKADIS_CUP_ROW_WIDTH : 400, onUpdate));
   rows.push(skadisHookMarksRow(shape, slots, everyRow, onUpdate));
   rows.push({
     type: "toggle",
@@ -3519,6 +3559,32 @@ function skadisPartProperties(
   });
   rows.push(clearanceRow, ...skadisRoundingRows(shape, onUpdate, workspace));
   return rows;
+}
+
+/**
+ * The diameters of several Nordic Cups in a row (Discussion #3303), in the unit shown: typed, they set the width and the
+ * depth the round cups need. A text that is no row yet, as while typing the first number, leaves the cup as it is; an
+ * empty field makes it one cup. The field shows what the cups measure inside, also after the row was drawn to another
+ * size; a row without room for them says so, and the line under the width how large they are.
+ */
+function skadisCupDiametersRow(shape: WorkplaneShape, cups: Array<{ width: number; depth: number }> | null, onDiameters: (diameters: string | undefined) => void, workspace: WorkplaneWorkspaceSettings): ShapePropertyConfig {
+  const { millimetersPerUnit } = lengthDisplayUnit(workspace);
+  // Hundredths of a millimetre, as they are stored, in the unit shown.
+  const decimals = 2 + Math.round(Math.log10(millimetersPerUnit));
+  const shown = cups ? cups.map((cup) => cup.width) : normalizeSkadisCompartmentWidths(shape.skadisCupDiameters)?.split(" ").map(Number) ?? [];
+  return {
+    type: "text",
+    id: "skadisCupDiameters",
+    label: t("prop.skadisCupDiameters"),
+    value: shown.map((each) => Number(millimetersToDisplay(each, workspace).toFixed(decimals))).join(" "),
+    maxLength: 240,
+    hint: t("skadis.cupDiametersHint"),
+    warning: shape.skadisCupDiameters && !cups ? t("skadis.cupsNoRoom") : undefined,
+    onChange: (value) => {
+      const diameters = normalizeSkadisCompartmentWidths(value, millimetersPerUnit);
+      if (diameters || !value.trim()) onDiameters(diameters || undefined);
+    },
+  };
 }
 
 /** The line under the width while the hooks are placed by hand: how many hooks, pegs and empty places there are. */
@@ -3554,7 +3620,10 @@ function skadisHookCountRow(shape: WorkplaneShape, layout: SkadisLayout, slots: 
       }
       const depth = shapeDepth(shape);
       const round = normalizeSkadisPart(shape.skadisPart) === "cup" && Math.abs(skadisHolderDepth(depth, clearance) - width) < 1e-6;
-      const nextDepth = round ? skadisDepthForHolder(least, clearance) : depth;
+      const cups = skadisCupRowIsRound({ ...shape, width, depth }) ? skadisCupRowInside({ ...shape, width, depth }) : null;
+      const nextDepth = cups
+        ? skadisDepthForHolder(skadisCupRowHolder(cups.map((cup) => cup.width), least, shape.skadisWall), clearance)
+        : round ? skadisDepthForHolder(least, clearance) : depth;
       // `angle`: the width follows from the number, so "Keep proportions" must not scale the height and the plate with it.
       onUpdate({ skadisHookCount: count, width: least, depth: nextDepth, size: resizedShapeSize(least, nextDepth) }, { resizeAxis: "width", angle: true });
     },

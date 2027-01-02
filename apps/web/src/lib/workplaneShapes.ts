@@ -1820,6 +1820,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisInsert === b.skadisInsert &&
     a.skadisNotchBoxOnly === b.skadisNotchBoxOnly &&
     a.skadisCompartmentWidths === b.skadisCompartmentWidths &&
+    a.skadisCupDiameters === b.skadisCupDiameters &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
     a.skadisRailSlot === b.skadisRailSlot &&
     a.skadisBoardPattern === b.skadisBoardPattern &&
