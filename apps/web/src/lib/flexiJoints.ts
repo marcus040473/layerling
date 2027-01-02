@@ -81,6 +81,8 @@ const ANY_WALL = 2;
 const ANY_FLAT = 0.7;
 const ANY_SAG_GAP = 0.2;
 const ANY_ROLL = 8;
+/** Removes sub-micron slivers left where rotated channel toruses meet tangentially, which collapse into non-manifold edges on 1e-4 mm weld. */
+const ANY_SLIVER_TOLERANCE = 2e-3;
 /** The lowest body a folding hinge fits in, in mm. */
 export const MIN_FOLD_HEIGHT = 3.5;
 export const MAX_FLEXI_JOINTS = 30;
@@ -1085,12 +1087,12 @@ function anySides(
     const slotCone = alongU(track(runtime.Manifold.cylinder(slotLen, rt + clearance, rt + clearance + slotLen * Math.tan(a), N)));
     const slotInner = track(runtime.Manifold.sphere(Rc * Math.cos(a) * 0.98, N));
     const slot = track(slotCone.subtract(slotInner));
-    const channel = track(runtime.Manifold.union([...grown, slot]));
+    const channel = track(track(runtime.Manifold.union([...grown, slot])).simplify(ANY_SLIVER_TOLERANCE));
 
     const coneA = track(cone(-1).translate([-shift, 0, 0]));
     const ballA = track(runtime.Manifold.sphere(Rb, 48));
     const solidA = track(coneA.add(ballA));
-    const localA = track(solidA.subtract(channel));
+    const localA = track(track(solidA.subtract(channel)).simplify(ANY_SLIVER_TOLERANCE));
 
     const coneB = track(cone(1).translate([shift, 0, 0]));
     const clearBall = track(runtime.Manifold.sphere(Rb + clearance, 48));
