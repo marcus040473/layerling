@@ -22758,7 +22758,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.lofting"), true);
-    const result = await buildSketchLoftFromSelection(targets, options);
+    const result = await buildSketchLoftFromSelection(targets, { ...options, signal: geometryAbortRef.current?.signal });
     if (historyViewStateRef.current) {
       return fail(t("status.historyViewBlocksEdits"));
     }
@@ -22904,7 +22904,7 @@ export function LayerlingEditor({
       }
       const profiles = cookieCutterProfiles(outline, options);
       const color = targets[0].color;
-      const extrude = (profile: SketchProfile, height: number) => cadShapeFromSketchProfile(profile, height, null);
+      const extrude = (profile: SketchProfile, height: number) => cadShapeFromSketchProfile(profile, height, null, abortSignal);
       // An outline with steps shorter than the edge's chamfer cannot take it; the cutter is built with a flat top then, and says so.
       let edgeLeftOut = false;
       const extrudeWall = (profile: SketchProfile, height: number) => extrude(profile, height).catch((error: unknown) => {
@@ -23476,7 +23476,7 @@ export function LayerlingEditor({
           ? await buildBlendShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
-          ? await rebuildSketchLoft(original, original.hole ? buildParts.map((part) => withHoleMode(part, false)) : buildParts)
+          ? await rebuildSketchLoft(original, original.hole ? buildParts.map((part) => withHoleMode(part, false)) : buildParts, geometryAbortRef.current?.signal)
           : operation === "bundle"
           ? { group: madeToKeep(() => groupedShape(buildParts)) }
           : await buildGroupedShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
@@ -24711,11 +24711,14 @@ export function LayerlingEditor({
     // Every brick a body of its own: straight blocks on the body as it is, no relief.
     if (laysLooseBricks(settings, layers) && !source.hole) {
       let laid: Awaited<ReturnType<typeof bodyWithLooseBricks>>;
+      const combined = combineAbortSignals(surfaceTextureAbortRef.current?.signal, runAbort.signal);
       try {
-        laid = await bodyWithLooseBricks(source, current, { ...settings, masks }, shapesRef.current);
+        laid = await bodyWithLooseBricks(source, current, { ...settings, masks }, shapesRef.current, combined.signal);
       } catch (error) {
         if (gone()) return dropped();
         return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
+      } finally {
+        combined.dispose();
       }
       if (overtaken() || geometryAbortRef.current?.signal.aborted) return dropped();
       if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return dropped();
@@ -37101,6 +37104,7 @@ export function LayerlingEditor({
     const { importFailureReason, importFailureSummary, importModelFiles } = modelImport;
     const result = await importModelFiles(selected, {
       cancelled: () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId,
+      signal: geometryAbortRef.current?.signal,
       svgKeepPagePosition: importOptions?.keepSvgPage,
       // Through the AI bridge it is asked for in the call; in the editor the import window's setting counts (Issue #1939).
       keepMeshPosition: importOptions?.keepMeshPosition,
@@ -37115,10 +37119,10 @@ export function LayerlingEditor({
       // An SVG comes in as a sketch body, its fill changeable afterwards (#197); should the
       // kernel build it differently from the mesh, the mesh stays.
       // A DXF comes in as sketch bodies of its outlines, its holes loose holes beside them (#774).
-      sketchFromProfile: async (profile, height) => canonicalizeShape(await cadShapeFromSketchProfile(profile, height)),
+      sketchFromProfile: async (profile, height) => canonicalizeShape(await cadShapeFromSketchProfile(profile, height, null, geometryAbortRef.current?.signal)),
       svgAsSketch: async (mesh, profile, keepsPlace) => {
         const closedBody = async (source: SketchProfile) => {
-          const body = await cadShapeFromSketchProfile(source, mesh.height).catch(() => null);
+          const body = await cadShapeFromSketchProfile(source, mesh.height, null, geometryAbortRef.current?.signal).catch(() => null);
           return body && svgSketchIsClosed(body) ? body : null;
         };
         let built = await closedBody(profile);

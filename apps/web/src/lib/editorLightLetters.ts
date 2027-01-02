@@ -222,12 +222,12 @@ async function partShape(layers: LightLayer[], name: string, color: string, sign
   let body: WorkplaneShape | null = null;
   if (prisms.length === layers.length) {
     try {
-      const built = await cadShapeFromPrisms(prisms, mesh.volume, DEFLECTION);
+      const built = await cadShapeFromPrisms(prisms, mesh.volume, DEFLECTION, signal);
       // Its facets are measured too: they are what is seen and printed.
       if (built?.importedMesh && Math.abs(triangleVolume(built.importedMesh.positions) - mesh.volume) <= Math.max(0.004 * mesh.volume, 1)) body = built;
     } catch (error) {
-      // A program file that is missing is said; anything else leaves the mesh.
-      if (isProgramLoadError(error)) throw error;
+      // Aborted or a program file that is missing is propagated; anything else leaves the mesh.
+      if (signal?.aborted || (error instanceof Error && error.name === "AbortError") || isProgramLoadError(error)) throw error;
     }
   }
   body ??= clearanceMeshShape(createLocalId("light-letters"), name, color, mesh.positions);
