@@ -5,12 +5,27 @@ import { ungroupedParts } from "@/lib/ungroupAllLevels";
 import { canonicalizeShape, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
+/** Top-level display/edit flags whose default is `false` (explicit `false` equals omitted `undefined`). */
+const FALSE_DEFAULT_PART_KEYS = new Set<string>([
+  "hidden",
+  "hole",
+  "transparent",
+  "shapeLocked",
+  "mirrorX",
+  "mirrorY",
+  "mirrorZ",
+  "nameTyped",
+]);
+
 /** A part as text, to tell whether it was changed: without what opening a group gives it, a tiny rounding apart. */
 function partAsText(part: WorkplaneShape): string {
   const { id: _id, locked: _locked, listFolder: _listFolder, ...own } = canonicalizeShape(part);
-  return JSON.stringify(own, (key, value) => {
+  const normalizedOwn = { ...own } as Record<string, unknown>;
+  for (const flag of FALSE_DEFAULT_PART_KEYS) {
+    if (normalizedOwn[flag] === false) delete normalizedOwn[flag];
+  }
+  return JSON.stringify(normalizedOwn, (key, value) => {
     if (typeof value === "number") return Math.round(value * 1e4) / 1e4 + 0;
-    if (value === false) return undefined;
     if (!value || typeof value !== "object" || Array.isArray(value)) return value;
     return Object.fromEntries(Object.entries(value).filter(([name]) => key !== "groupedShapes" || name !== "id").sort(([left], [right]) => (left < right ? -1 : 1)));
   });
