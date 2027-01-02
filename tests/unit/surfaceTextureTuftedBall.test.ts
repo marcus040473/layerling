@@ -315,6 +315,17 @@ describe("tufting a ball, an egg or a dome", () => {
     expect(highest({ margin: 5 }, 6, 8)).toBeGreaterThan(1);
   }, 60_000);
 
+  it("is cut anew where a height band is moved by little", () => {
+    const dome = turned([[0, 0], ...profile(24, (t): [number, number] => [t === 1 ? 0 : 32 * Math.cos((Math.PI / 2) * t), 32 * Math.sin((Math.PI / 2) * t)])], 96);
+    const band = (by: number) => tufted({ projection: "even", spacing: 12, depth: 1.5, tuftRim: "piping", tuftRimWidth: 4, direction: "inward", zoneFrom: 25 + by, zoneTo: 75 - by });
+    const session = createSurfaceTextureSession(onScreen(dome));
+    session.apply(band(0), {});
+    const moved = session.apply(band(0.1), {}), fresh = createSurfaceTextureSession(onScreen(dome)).apply(band(0.1), {});
+    expect(moved.stats.projection).toBe("even");
+    expect(moved.vertices.length).toBe(fresh.vertices.length);
+    expect(moved.vertices.every((at, k) => at === fresh.vertices[k])).toBe(true);
+  }, 60_000);
+
   it("has the roll along the foot of a dome and none at its top", () => {
     const made = applySurfaceTexture(onScreen(paraboloid()), tufted({ projection: "even", tuftButton: "none", tuftRim: "stitched", tuftRimWidth: 5, depth: 1.5, keepEdges: true }), {});
     const report = surfaceMeshReport(made.indices, made.vertices.length / 3, false);
