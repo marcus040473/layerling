@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// The tests of audit-gp34-66-pole-faces-step-eggs.part1.e2e.ts to part3.e2e.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 2, 3]);
 import { cad, meshVolume, share, verifyEggPoleStepRoundtrip } from "./helpers/poleFacesStepHarness";
 import { eggHalvesSolid } from "@/lib/eggSolid";
 import type { EggParts } from "@/lib/eggPlan";
