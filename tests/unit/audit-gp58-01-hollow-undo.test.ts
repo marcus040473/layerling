@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LayerlingEditor } from "@/components/LayerlingEditor";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
 import { sceneShape } from "@/lib/shapeCatalog";
@@ -74,7 +75,6 @@ afterEach(async () => {
 
 describe("Audit gp58-01: Hollow and Carry do not auto-apply or linger on Undo/Redo", () => {
   it("pressing Undo while Hollow is open closes Hollow without applying it or wiping Redo, and clears Carry mode", async () => {
-    const { LayerlingEditor } = await import("@/components/LayerlingEditor");
     const shellRequests: Array<{ type: string; requestId: number }> = [];
 
     class FakeCadWorker {

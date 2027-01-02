@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LayerlingEditor } from "@/components/LayerlingEditor";
 import { editorHistoryEntry, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { sceneShape } from "@/lib/shapeCatalog";
@@ -82,7 +83,6 @@ async function mountEditor(initial: {
   historyIndex?: number;
   workspace?: WorkplaneWorkspaceSettings;
 }) {
-  const { LayerlingEditor } = await import("@/components/LayerlingEditor");
   const queue: object[] = [];
   const answers = new Map<string, (answer: McpAnswer) => void>();
   let wake = () => {};
