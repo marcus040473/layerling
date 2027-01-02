@@ -1975,7 +1975,7 @@ export const tools = [
   },
   {
     name: "layerling_flexi_joints",
-    description: "Cut a flat body into print-in-place flexi links (solids joined, holes cut; returned as one mesh bundle from start to end). axis: X or Y (default longer side); joints (auto if omitted, stepping down if too close); clearance in mm (0.1–1, default 0.4); swing in degrees (5–60, default 30); size: knuckle diameter in mm (auto up to 12); start/end: first/last joint distance from ends in mm (default equal links); positions: mm distances from body start along axis (up to 30; overrides joints/start/end and never drops a joint). bend: \"side\" (default, upright 45° cones, needs ~6 mm high × 12 mm wide) or \"fold\" (flat hinge at half height, 3–5 knuckles, swing 5–90 default 45, size unused, needs ≥3.5 mm high and ~12 mm wide, bands ~11 mm). Failing joint is named. Returns bundle, joints, links, smallest swing, axis, bend.",
+    description: "Cut a body lying flat on the plate across its length into print-in-place flexi links (solids joined, holes cut; returned as meshes in one bundle from start to end). Each joint is captive and prints without support. axis: X or Y (default longer side); joints (auto if omitted, stepping down if too close); clearance in mm (0.1–1, default 0.4); swing in degrees (5–60, default 30; a smaller swing may be used on a small joint and is reported in the answer); size: knuckle diameter in mm (auto up to 12); start/end: first/last joint distance from ends in mm (default equal links); positions: unique mm distances from body start along axis (up to 30; overrides joints/start/end and never drops a joint; duplicates or >30 refused). bend: \"side\" (default, upright 45° cones, needs ~6 mm high × 12 mm wide) or \"fold\" (links fold up and down on a flat hinge at half height, 3–5 knuckles, swing 5–90 default 45, size unused, needs ≥3.5 mm high and ~12 mm wide, bands ~11 mm; refused where the body lies in two parts side by side). Failing joint is named. Returns bundle, joints, links, smallest swing, axis, bend.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["ids"],
@@ -1990,7 +1990,7 @@ export const tools = [
         size: { type: "number" },
         start: { type: "number" },
         end: { type: "number" },
-        positions: { type: "array", items: { type: "number" }, description: "Joint distances in mm from body start along axis (up to 30); overrides joints, start and end." },
+        positions: { type: "array", items: { type: "number" }, description: "Unique joint distances in mm from body start along axis (up to 30); overrides joints, start and end." },
       },
     },
   },

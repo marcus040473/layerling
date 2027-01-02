@@ -66,7 +66,7 @@ import { selectionTakesBaseline, textHasBaseline, textsOnOneBaseline, type Basel
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, validateJigsawMcpParams, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
-import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
+import { automaticFlexiJoints, automaticFoldJoints, buildFlexiPreview, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiExtent, type FlexiOptions } from "@/lib/flexiJoints";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
@@ -194,7 +194,7 @@ import { defaultPunchDepth, MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, meshSpanAlo
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS, normalizeCookieCutterSettings } from "./workplane/panelDefaults";
 import type { FlexiPlacement, FlexiToolSettings } from "./workplane/FlexiPanel";
-import type { SplitConnectorMarks, SplitJointMark } from "./workplane/viewportScene";
+import type { SplitConnectorMarks } from "./workplane/viewportScene";
 import type { JigsawPreviewFacts, JigsawToolSettings } from "./workplane/JigsawPanel";
 import { ALL_MATE_AXES, applyMateFaceMotion, faceCentre, matePicksMoved, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
 import { roundFaceNear } from "@/lib/roundFaceAxis";
@@ -279,7 +279,7 @@ import { PlateBar } from "@/components/workplane/PlateBar";
 import { stepNothingMessage, stepSkipNote } from "@/lib/stepSkipNote";
 import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPlanePreview, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type ModelSplitPlane, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type ModelSplitPlane, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
 import { pictureFrameStopsOffset } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameSplitKeepClear } from "@/lib/pictureFrame/frameSplitClear";
@@ -580,12 +580,12 @@ import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/holl
 import { calledOffRefusalLasts, exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, jigsawOutlineOffThread, jigsawShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, fitPieceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, flexiBodyBoundsOffThread, jigsawOutlineOffThread, jigsawShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, fitPieceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { type EdgeToolPart, clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, separateBundleParts, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { type EdgeToolPart, clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, targetsHaveCutters, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, separateBundleParts, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { useViewBars } from "@/lib/viewBars";
 import { stepAxisVector, type SelectionStep, type StepAxis } from "@/lib/stepCommands";
@@ -5280,7 +5280,7 @@ export function LayerlingEditor({
   const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; depthMode: "through" | "depth"; depth: number; removeLoose: boolean; busy: boolean; error: string | null; ruin?: RuinSettings } | null>(null);
   const [ruinShown, setRuinShown] = useState<{ key: string; house: WorkplaneShape | null; shape: WorkplaneShape | null; fallen: number | null; error: string | null } | null>(null);
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
-  const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null; errorJoint: number | null }) | null>(null);
+  const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; ownSettings?: boolean; busy: boolean; error: string | null; errorJoint: number | null }) | null>(null);
   /** Jigsaw puzzle: the bodies `targetIds` are cut into pieces; `preview` holds the cuts shown on them. */
   const [jigsawTool, setJigsawTool] = useState<(JigsawToolSettings & { targetIds: string[]; ownCounts?: boolean; busy: boolean; error: string | null }) | null>(null);
   /** A lid (#1009) for the bodies `targetIds`, open at the top; it comes out beside them. */
@@ -15369,6 +15369,7 @@ export function LayerlingEditor({
     const initialJoints = automaticFlexiJoints(length, width);
     setFlexiTool({
       targetIds: targets.map((shape) => shape.id),
+      ownSettings: false,
       axis: "auto",
       bend: "side",
       joints: initialJoints,
@@ -15386,6 +15387,67 @@ export function LayerlingEditor({
     });
   }, [busyBodyPanel, closeConflictingTools, closeOtherBodyTools, flexiExtent, flexiTool, refuseLockedSelection, selectedShapes, refuseBodyLockedSelection]);
 
+  // Measure Flexi's target extent once per target change: fast AABB for plain solids, and off-thread cut-body bounds
+  // when holes are selected so preview marks, panel distances, and Apply all measure from the exact same body start.
+  const flexiTargetKey = flexiTool && historyViewState === null ? flexiTool.targetIds.join("\0") : "";
+  const flexiTargetShapesRef = useRef<WorkplaneShape[]>([]);
+  const flexiTargetShapes = useMemo(() => {
+    const next = flexiTool && historyViewState === null ? shapes.filter((shape) => flexiTool.targetIds.includes(shape.id) && !isNonSolidShape(shape) && !shape.hidden) : [];
+    const previous = flexiTargetShapesRef.current;
+    if (next.length === previous.length && next.every((shape, index) => shape === previous[index])) return previous;
+    flexiTargetShapesRef.current = next;
+    return next;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- targets are read through their key
+  }, [shapes, flexiTargetKey]);
+  const flexiSolidExtent = useMemo(() => {
+    if (!flexiTargetShapes.length) return null;
+    return measuredForView(() => flexiExtent(flexiTargetShapes));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flexiExtent, flexiTargetShapes, splitKernel]);
+  const flexiNeedsCutBounds = useMemo(() => targetsHaveCutters(flexiTargetShapes), [flexiTargetShapes]);
+  const [flexiCutBounds, setFlexiCutBounds] = useState<{ targets: WorkplaneShape[]; bounds: FlexiExtent | null } | null>(null);
+  useEffect(() => {
+    if (!flexiTargetShapes.length || !flexiNeedsCutBounds) {
+      setFlexiCutBounds(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    void flexiBodyBoundsOffThread(flexiTargetShapes, controller.signal).then((bounds) => {
+      if (!controller.signal.aborted) setFlexiCutBounds({ targets: flexiTargetShapes, bounds });
+    }).catch(() => {
+      if (!controller.signal.aborted) setFlexiCutBounds({ targets: flexiTargetShapes, bounds: null });
+    });
+    return () => {
+      controller.abort();
+    };
+  }, [flexiNeedsCutBounds, flexiTargetShapes, splitKernel]);
+  const flexiCutReady = !flexiNeedsCutBounds || flexiCutBounds?.targets === flexiTargetShapes;
+  const flexiActiveExtent = useMemo<FlexiExtent | null>(() => {
+    if (!flexiTargetShapes.length) return null;
+    if (flexiNeedsCutBounds && flexiCutBounds?.targets === flexiTargetShapes && flexiCutBounds.bounds) {
+      return flexiCutBounds.bounds;
+    }
+    return flexiSolidExtent;
+  }, [flexiCutBounds, flexiNeedsCutBounds, flexiSolidExtent, flexiTargetShapes]);
+
+  // Once the cut body's bounds arrive, update untouched initial defaults to match the body after holes are subtracted.
+  useEffect(() => {
+    const cut = flexiNeedsCutBounds && flexiCutBounds?.targets === flexiTargetShapes ? flexiCutBounds.bounds : null;
+    if (!cut) return;
+    setFlexiTool((current) => {
+      if (!current || current.ownSettings || current.busy) return current;
+      const [length, width] = cut.x >= cut.z ? [cut.x, cut.z] : [cut.z, cut.x];
+      const initialJoints = automaticFlexiJoints(length, width);
+      return {
+        ...current,
+        joints: initialJoints,
+        start: Math.round(length / 5),
+        end: Math.round(length / 5),
+        positions: flexiSpreadPositions(length, initialJoints),
+      };
+    });
+  }, [flexiCutBounds, flexiNeedsCutBounds, flexiTargetShapes]);
+
   const applyFlexiTool = useCallback(() => {
     if (!flexiTool || flexiTool.busy) return;
     const targets = shapesRef.current.filter((shape) => flexiTool.targetIds.includes(shape.id));
@@ -15394,10 +15456,10 @@ export function LayerlingEditor({
       return;
     }
     const { axis, bend, joints, clearance, swing, autoSize, size, placement, start, end, positions } = flexiTool;
-    const extent = madeToKeep(() => flexiExtent(targets));
+    const extent = flexiActiveExtent ?? madeToKeep(() => flexiExtent(targets));
     const length = axis === "x" ? extent.x : axis === "z" ? extent.z : Math.max(extent.x, extent.z);
     const endMax = Math.max(1, Math.floor(length / 2));
-    const customPositions = placement === "custom" ? flexiFitCustomPositions(positions, length) : undefined;
+    const customPositions = placement === "custom" ? (flexiCutReady ? flexiFitCustomPositions(positions, length) : [...positions]) : undefined;
     const sourceProjectId = projectInfoRef.current.projectId;
     setFlexiTool((current) => current ? { ...current, busy: true, error: null, errorJoint: null } : current);
     const run = flexiApplyRunRef.current;
@@ -15427,7 +15489,7 @@ export function LayerlingEditor({
       setNotice(message, true);
       setFlexiTool((current) => current ? { ...current, busy: false, error: message, errorJoint: null } : current);
     });
-  }, [droppedUnderHistory, flexiExtent, flexiTool, makeFlexi]);
+  }, [droppedUnderHistory, flexiActiveExtent, flexiCutReady, flexiExtent, flexiTool, makeFlexi]);
   const flexiToolOpen = Boolean(flexiTool);
   useEffect(() => {
     if (!flexiToolOpen) flexiApplyRunRef.current += 1;
@@ -15445,83 +15507,19 @@ export function LayerlingEditor({
   }, [alignFramePickMode, alignMode, arrayTool, cableTool, adapterTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, faceTool, flexiTool?.busy, jigsawTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShapes, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
 
   // Live preview of Flexi joint cuts in the viewport (Discussion #3358), reusing Split's plane and marks layer.
-  const flexiTargetKey = flexiTool && historyViewState === null ? flexiTool.targetIds.join("\0") : "";
-  const flexiTargetShapesRef = useRef<WorkplaneShape[]>([]);
-  const flexiTargetShapes = useMemo(() => {
-    const next = flexiTool && historyViewState === null ? shapes.filter((shape) => flexiTool.targetIds.includes(shape.id) && !isNonSolidShape(shape) && !shape.hidden) : [];
-    const previous = flexiTargetShapesRef.current;
-    if (next.length === previous.length && next.every((shape, index) => shape === previous[index])) return previous;
-    flexiTargetShapesRef.current = next;
-    return next;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- targets are read through their key
-  }, [shapes, flexiTargetKey]);
-  const flexiTargetPoints = useMemo(() => {
-    if (!flexiTargetShapes.length) return [];
-    const solids = flexiTargetShapes.filter((shape) => !shape.hole);
-    const measured = solids.length ? solids : flexiTargetShapes;
-    return measuredForView(() => measured.flatMap((shape) => meshForShape(shape).vertices));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flexiTargetShapes, splitKernel]);
+  // All planes are parallel, so buildFlexiPreview shifts only the centre per joint in O(joints) without touching vertices.
   const flexiPreview = useMemo<{ plane: ModelSplitPlane; marks: SplitConnectorMarks; startCoord: number; length: number } | null>(() => {
-    if (!flexiTool || historyViewState !== null || !flexiTargetShapes.length || !flexiTargetPoints.length) return null;
-    const extent = measuredForView(() => flexiExtent(flexiTargetShapes));
-    const axis = flexiTool.axis === "auto" ? (extent.x >= extent.z ? "x" : "z") : flexiTool.axis;
-    const length = axis === "x" ? extent.x : extent.z;
-    if (!(length > 0)) return null;
-    const startCoord = axis === "x" ? extent.minX : extent.minZ;
-    const endCoord = axis === "x" ? extent.maxX : extent.maxZ;
-    const endMax = Math.max(1, Math.floor(length / 2));
-    const offsets = flexiTool.placement === "custom"
-      ? flexiFitCustomPositions(flexiTool.positions, length)
-      : flexiTool.placement === "ends"
-        ? flexiSpreadPositions(length, flexiTool.joints, Math.min(flexiTool.start, endMax), Math.min(flexiTool.end, endMax))
-        : flexiSpreadPositions(length, flexiTool.joints);
-    if (!offsets.length) return null;
-    const normal: [number, number, number] = axis === "x" ? [1, 0, 0] : [0, 0, 1];
-    const midX = (extent.minX + extent.maxX) / 2;
-    const midY = (extent.minY + extent.maxY) / 2;
-    const midZ = (extent.minZ + extent.maxZ) / 2;
-    const size = Math.max(10, Math.hypot(extent.x, extent.y, extent.z) * 1.1);
-    const planes: ModelSplitPlane[] = [];
-    const jointMarks: SplitJointMark[] = [];
-    offsets.forEach((offset, index) => {
-      const worldPos = startCoord + offset;
-      const origin: [number, number, number] = axis === "x" ? [worldPos, midY, midZ] : [midX, midY, worldPos];
-      const preview = splitPlanePreview(flexiTargetPoints, normal, origin);
-      planes.push({
-        axis,
-        rotation: NO_SPLIT_ROTATION,
-        normal,
-        origin,
-        position: worldPos,
-        min: startCoord,
-        max: endCoord,
-        size,
-        preview,
-        fixed: true,
-      });
-      jointMarks.push({
-        number: index + 1,
-        index,
-        point: [
-          preview.center[0] + preview.v[0] * (preview.height / 2),
-          preview.center[1] + preview.v[1] * (preview.height / 2),
-          preview.center[2] + preview.v[2] * (preview.height / 2),
-        ],
-        position: worldPos,
-        offsetMm: offset,
-        error: flexiTool.errorJoint === index + 1,
-      });
-    });
-    const [first, ...others] = planes;
+    if (!flexiTool || historyViewState !== null || !flexiActiveExtent || !flexiCutReady) return null;
+    const built = buildFlexiPreview(flexiActiveExtent, flexiTool);
+    if (!built) return null;
+    const [first, ...others] = built.planes;
     return {
       plane: { ...first, others, fixed: true },
-      marks: { points: [], radius: 0, jointMarks },
-      startCoord,
-      length,
+      marks: { points: [], radius: 0, jointMarks: built.jointMarks },
+      startCoord: built.startCoord,
+      length: built.length,
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flexiExtent, flexiTargetPoints, flexiTargetShapes, flexiTool, historyViewState, splitKernel]);
+  }, [flexiActiveExtent, flexiCutReady, flexiTool, historyViewState]);
 
   // Keep custom joint positions inside the body if its length changes while the panel is open; re-spread evenly if any fall outside.
   const flexiActiveLength = flexiPreview?.length ?? 0;
@@ -15532,13 +15530,14 @@ export function LayerlingEditor({
     setFlexiTool((current) => (current && current.placement === "custom" ? { ...current, positions: fitted, error: null, errorJoint: null } : current));
   }, [flexiActiveLength, flexiTool]);
 
-  const flexiDragSnapshotRef = useRef<{ placement: FlexiPlacement; positions: number[]; joints: number; error: string | null; errorJoint: number | null } | null>(null);
+  const flexiDragSnapshotRef = useRef<{ placement: FlexiPlacement; positions: number[]; joints: number; ownSettings?: boolean; error: string | null; errorJoint: number | null } | null>(null);
   const startFlexiJointDrag = useCallback(() => {
     if (!flexiTool) return;
     flexiDragSnapshotRef.current = {
       placement: flexiTool.placement,
       positions: [...flexiTool.positions],
       joints: flexiTool.joints,
+      ownSettings: flexiTool.ownSettings,
       error: flexiTool.error,
       errorJoint: flexiTool.errorJoint,
     };
@@ -15556,7 +15555,7 @@ export function LayerlingEditor({
           ? flexiSpreadPositions(length, current.joints, Math.min(current.start, endMax), Math.min(current.end, endMax))
           : flexiSpreadPositions(length, current.joints);
       const nextPositions = flexiDragJointPosition(base, index, targetMm, length, stepMm);
-      return { ...current, placement: "custom", positions: nextPositions, joints: nextPositions.length, error: null, errorJoint: null };
+      return { ...current, ownSettings: true, placement: "custom", positions: nextPositions, joints: nextPositions.length, error: null, errorJoint: null };
     });
   }, [flexiPreview]);
   const cancelFlexiJointDrag = useCallback(() => {
@@ -31969,9 +31968,13 @@ export function LayerlingEditor({
         mcpCheckPositiveNumbers(params, ["start", "end"], { allowZero: true, allowNumericString: true });
         if (params.positions !== undefined && params.positions !== null) {
           if (!Array.isArray(params.positions)) throw new Error("positions must be an array of finite numbers");
+          if (params.positions.length > 30) throw new Error("positions can have at most 30 joints");
+          const seen: number[] = [];
           for (const entry of params.positions) {
             if (typeof entry !== "number" || !Number.isFinite(entry)) throw new Error("positions must be an array of finite numbers");
             if (entry <= 0) throw new Error("positions must be greater than 0");
+            if (seen.some((prev) => Math.abs(prev - entry) <= 1e-9)) throw new Error("positions must not contain duplicate values");
+            seen.push(entry);
           }
         }
         const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end, positions: params.positions };
@@ -39700,9 +39703,9 @@ export function LayerlingEditor({
           onSplitSurfacePick={pickSplitSurface}
           splitSpotPick={Boolean(splitSession?.spotPicking && splitSession.mode === "split" && connectorKindTakesSpots(splitSession.connectors.kind))}
           onSplitSpotPick={pickSplitSpot}
-          onSplitJointMarkDragStart={flexiPreview ? startFlexiJointDrag : undefined}
-          onSplitJointMarkDrag={flexiPreview ? dragFlexiJoint : undefined}
-          onSplitJointMarkDragCancel={flexiPreview ? cancelFlexiJointDrag : undefined}
+          onSplitJointMarkDragStart={flexiPreview && !flexiTool?.busy ? startFlexiJointDrag : undefined}
+          onSplitJointMarkDrag={flexiPreview && !flexiTool?.busy ? dragFlexiJoint : undefined}
+          onSplitJointMarkDragCancel={flexiPreview && !flexiTool?.busy ? cancelFlexiJointDrag : undefined}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           presentationMode={viewMode.mode === "presentation"}
@@ -40515,8 +40518,8 @@ export function LayerlingEditor({
         />
       ) : null}
       {flexiTool ? (() => {
-        const targets = shapesRef.current.filter((shape) => flexiTool.targetIds.includes(shape.id));
-        const extent = measuredForView(() => flexiExtent(targets.length ? targets : selectedShapes));
+        const targets = flexiTargetShapes.length ? flexiTargetShapes : shapesRef.current.filter((shape) => flexiTool.targetIds.includes(shape.id));
+        const extent = flexiActiveExtent ?? { x: 0, y: 0, z: 0, minX: 0, maxX: 0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 };
         const length = flexiTool.axis === "x" ? extent.x : flexiTool.axis === "z" ? extent.z : Math.max(extent.x, extent.z);
         return (
           <FlexiPanel
@@ -40536,7 +40539,7 @@ export function LayerlingEditor({
               const turned = patch.bend && patch.bend !== current.bend
                 ? { joints: patch.bend === "fold" ? automaticFoldJoints(nextLength, extent.y, current.clearance) : automaticFlexiJoints(nextLength, nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
                 : {};
-              const next = { ...current, ...turned, ...patch, error: null };
+              const next = { ...current, ...turned, ...patch, ownSettings: true, error: null };
               return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax), errorJoint: null, positions: next.placement === "custom" ? flexiFitCustomPositions(next.positions, nextLength) : next.positions };
             })}
             onApply={applyFlexiTool}

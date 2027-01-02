@@ -1539,11 +1539,6 @@ export function splitCutOutlinePoints(state: ThreeState, plane: ModelSplitPlane,
 }
 
 /**
- * The middles of a split's connectors on the plane, in world space, and the radius of their holes (Discussion #832); for a
- * dovetail, the outlines of its tongues instead, each its foot and its wide top, four corners each, and `rise`, how far and
- * which way the top stands out of the plane.
- */
-/**
  * One numbered joint mark drawn on a preview plane (Flexi joints, Discussion #3358): dragged along the plane's normal
  * to place the joint, and shown in the error colour when Apply named that joint.
  */
@@ -1562,6 +1557,11 @@ export type SplitJointMark = {
   error?: boolean;
 };
 
+/**
+ * The middles of a split's connectors on the plane, in world space, and the radius of their holes (Discussion #832); for a
+ * dovetail, the outlines of its tongues instead, each its foot and its wide top, four corners each, and `rise`, how far and
+ * which way the top stands out of the plane.
+ */
 export type SplitConnectorMarks = {
   points: ReadonlyArray<readonly [number, number, number]>;
   /** The normal of the plane each point lies on, where the planes face different ways; otherwise the plane's normal. */

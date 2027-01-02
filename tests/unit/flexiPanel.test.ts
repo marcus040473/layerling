@@ -133,6 +133,26 @@ describe("FlexiPanel placement choices and custom joint list", () => {
     expect(readValues()).toEqual(["30", "60", "90"]);
   });
 
+  it("never lets typing a neighbour's exact position collapse two rows onto the same place", () => {
+    act(() => {
+      root.render(createElement(Harness, {
+        initial: { ...baseSettings, placement: "custom", positions: [45, 80] },
+      }));
+    });
+    const inputs = () => Array.from(host.querySelectorAll<HTMLInputElement>(".flexi-position-input"));
+    expect(inputs().map((el) => el.value)).toEqual(["45", "80"]);
+    // Focus, type 45 into the second joint field, and press Enter.
+    const second = inputs()[1];
+    const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    act(() => {
+      second.focus();
+      nativeSetter.call(second, "45");
+      second.dispatchEvent(new Event("input", { bubbles: true }));
+      second.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    expect(inputs().map((el) => el.value)).toEqual(["45", "45.5"]);
+  });
+
   it("displays joint distances in inches and highlights the errored joint row", () => {
     const imperial = workspaceForUnits(DEFAULT_WORKPLANE_WORKSPACE, "Imperial");
     act(() => {

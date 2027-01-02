@@ -9,7 +9,7 @@ import type { AdapterOptions } from "@/lib/adapterOptions";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
 import { fitPiece, type FitPair } from "@/lib/fitPiece";
 import { adapterForShapes } from "@/lib/adapterBody";
-import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions } from "@/lib/flexiJoints";
+import { articulateShapes, flexiBodyBounds, type FlexiLengthWorkspace, type FlexiOptions } from "@/lib/flexiJoints";
 import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
 import type { LightLettersSettings, LightOutline } from "@/lib/lightLetters";
@@ -141,6 +141,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "flexi") {
       const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: FlexiOptions; workspace?: FlexiLengthWorkspace };
       result = await articulateShapes(targets, options, workspace);
+    } else if (request.task === "flexiBounds") {
+      const { targets } = args as { targets: WorkplaneShape[] };
+      result = await flexiBodyBounds(targets);
     } else if (request.task === "jigsaw") {
       const { targets, options, outline, workspace, exactTargets } = args as { targets: WorkplaneShape[]; options: JigsawOptions; outline?: JigsawOutline | null; workspace?: FlexiLengthWorkspace; exactTargets?: WorkplaneShape[] };
       result = await jigsawShapes(targets, options, outline, workspace, exactTargets);

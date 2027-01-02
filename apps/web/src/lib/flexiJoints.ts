@@ -6,7 +6,7 @@ import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
-import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { NO_SPLIT_ROTATION, splitPlanePreviewForBounds, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
@@ -120,15 +120,9 @@ export function normalizeFlexiOptions(value?: Partial<Record<keyof FlexiOptions,
     const sorted = value.positions
       .filter((entry): entry is number => typeof entry === "number" && Number.isFinite(entry))
       .map((entry) => (Object.is(entry, -0) ? 0 : entry))
-      .sort((first, second) => first - second);
-    const unique: number[] = [];
-    for (const entry of sorted) {
-      if (unique.length === 0 || Math.abs(entry - unique[unique.length - 1]) > 1e-9) {
-        unique.push(entry);
-        if (unique.length >= MAX_FLEXI_JOINTS) break;
-      }
-    }
-    if (unique.length > 0) result.positions = unique;
+      .sort((first, second) => first - second)
+      .slice(0, MAX_FLEXI_JOINTS);
+    if (sorted.length > 0) result.positions = sorted;
   }
   return result;
 }
@@ -258,8 +252,52 @@ export function flexiAddJointPosition(positions: readonly number[], length: numb
     }
   }
   const added = cleanFlexiMm(bestStart + bestSpan / 2);
-  if (!(added > 0 && added < length)) return null;
+  if (!(added > 0 && added < length) || sorted.some((pos) => Math.abs(pos - added) <= 1e-6)) return null;
   return [...sorted, added].sort((a, b) => a - b);
+}
+
+/**
+ * Sets joint `index` to `targetMm` (distance from body start) in the panel, clamping inside the body and keeping it at
+ * least the interactive minimum gap away from every other joint so two joints never land on the same place.
+ */
+export function flexiSetJointPosition(positions: readonly number[], index: number, targetMm: number, length: number) {
+  if (index < 0 || index >= positions.length || !(length > 0) || !Number.isFinite(targetMm)) return [...positions];
+  const margin = flexiJointEndMargin(length);
+  const low = margin;
+  const high = Math.max(low, length - margin);
+  const clamped = cleanFlexiMm(clamp(targetMm, low, high));
+  const others = positions.filter((_, i) => i !== index).sort((a, b) => a - b);
+  if (others.length === 0) return [clamped];
+  const gap = Math.min(MIN_INTERACTIVE_JOINT_GAP, Math.max(0.05, (high - low) / Math.max(2, positions.length * 2)));
+  if (others.every((other) => Math.abs(clamped - other) >= gap - 1e-9)) {
+    return [...others, clamped].sort((a, b) => a - b);
+  }
+  const previousValue = positions[index];
+  let best: number | null = null;
+  let bestDist = Number.POSITIVE_INFINITY;
+  let bestSidePenalty = Number.POSITIVE_INFINITY;
+  const tryInterval = (start: number, end: number) => {
+    if (end < start - 1e-9) return;
+    const candidate = cleanFlexiMm(clamp(clamped, start, end));
+    if (candidate < low - 1e-9 || candidate > high + 1e-9) return;
+    if (others.some((other) => Math.abs(candidate - other) < gap - 1e-6)) return;
+    const dist = Math.abs(candidate - clamped);
+    // On a tie, stay on the side the joint came from so typing a neighbour's value stops just short of it.
+    const sidePenalty = previousValue < clamped ? (candidate <= clamped ? 0 : 1) : previousValue > clamped ? (candidate >= clamped ? 0 : 1) : 0;
+    if (dist < bestDist - 1e-6 || (Math.abs(dist - bestDist) <= 1e-6 && sidePenalty < bestSidePenalty)) {
+      best = candidate;
+      bestDist = dist;
+      bestSidePenalty = sidePenalty;
+    }
+  };
+  let cursor = low;
+  for (const other of others) {
+    tryInterval(cursor, Math.min(high, other - gap));
+    cursor = Math.max(cursor, other + gap);
+  }
+  tryInterval(cursor, high);
+  if (best === null) return [...positions];
+  return [...others, best].sort((a, b) => a - b);
 }
 
 /**
@@ -404,6 +442,10 @@ function planJoints(
   created.push(alongUp);
   const plans: FlexiJointPlan[] = [];
   for (const [index, u] of positions.entries()) {
+    const previous = plans[plans.length - 1];
+    if (previous && u - previous.u <= 1e-9) {
+      return { code: "tooClose", joint: index + 1, value: flexiMinimumSpacing(previous, previous, options.clearance) };
+    }
     const site = jointSite(runtime, alongUp, u, created);
     if (!site) return { code: "tooThin", joint: index + 1, value: 0 };
     // The cut goes through two parts lying side by side (a U, a ring, a hook beside the stem): the joint would hold only
@@ -470,7 +512,6 @@ function planJoints(
     }
     plan ??= largest;
     if (!plan) return splitLink0 ? { code: "tooShort" } : { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
-    const previous = plans[plans.length - 1];
     if (previous && plan.u - previous.u < flexiMinimumSpacing(previous, plan, options.clearance)) {
       return { code: "tooClose", joint: index + 1, value: flexiMinimumSpacing(previous, plan, options.clearance) };
     }
@@ -663,6 +704,10 @@ function planFolds(runtime: ManifoldToplevel, body: ManifoldSolid, positions: re
   created.push(alongUp);
   const plans: FlexiFoldPlan[] = [];
   for (const [index, u] of positions.entries()) {
+    const previous = plans[plans.length - 1];
+    if (previous && u - previous.u <= 1e-9) {
+      return { code: "tooClose", joint: index + 1, value: flexiFoldSpacing(previous, previous, options.clearance) };
+    }
     const site = jointSite(runtime, alongUp, u, created);
     if (!site) return { code: "tooThin", joint: index + 1, value: 0 };
     // The cut goes through two parts lying side by side (a hook beside the stem): the hinge would hold only one of them,
@@ -687,7 +732,6 @@ function planFolds(runtime: ManifoldToplevel, body: ManifoldSolid, positions: re
     const bounds = profile ? flexiFoldBounds(from, to, flexiFoldKnuckleWidth(profile.reach, options.clearance)) : null;
     if (!profile || !bounds) return { code: "foldTooThin", joint: index + 1, value: to - from, need: flexiFoldMinimumWidth(options.clearance) };
     const plan: FlexiFoldPlan = { u, w: (site.bottom + site.top) / 2, bottom: site.bottom, top: site.top, ...profile, bounds, swing: (options.swing * Math.PI) / 180 };
-    const previous = plans[plans.length - 1];
     if (previous && plan.u - previous.u < flexiFoldSpacing(previous, plan, options.clearance)) {
       return { code: "tooClose", joint: index + 1, value: flexiFoldSpacing(previous, plan, options.clearance) };
     }
@@ -821,7 +865,10 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
       const positions = customPositions
         ? customPositions.map((offset) => bounds.min[0] + offset)
         : flexiJointPositions(bounds.min[0], bounds.max[0], count, options.start, options.end);
-      if (positions.some((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1) || positions.some((u, index) => index > 0 && u <= positions[index - 1])) {
+      if (
+        positions.some((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1)
+        || (!customPositions && positions.some((u, index) => index > 0 && u <= positions[index - 1]))
+      ) {
         return { error: { code: "tooShort" } };
       }
       plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
@@ -893,6 +940,153 @@ function positionsOf(mesh: ReturnType<ManifoldSolid["getMesh"]>) {
     positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
   }
   return positions;
+}
+
+export type FlexiExtent = {
+  x: number;
+  y: number;
+  z: number;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  minZ: number;
+  maxZ: number;
+};
+
+export function flexiExtentFromBounds(bounds: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }): FlexiExtent {
+  return {
+    x: bounds.maxX - bounds.minX,
+    y: bounds.maxY - bounds.minY,
+    z: bounds.maxZ - bounds.minZ,
+    minX: bounds.minX,
+    maxX: bounds.maxX,
+    minY: bounds.minY,
+    maxY: bounds.maxY,
+    minZ: bounds.minZ,
+    maxZ: bounds.maxZ,
+  };
+}
+
+export type FlexiPreviewJointMark = {
+  number: number;
+  index: number;
+  point: [number, number, number];
+  position: number;
+  offsetMm: number;
+  error: boolean;
+};
+
+/**
+ * Parallel cut-plane previews and numbered marks for the Flexi tool from a pre-measured extent.
+ * Runs in O(joints) without touching mesh vertices: all planes share the same cross-section reach and only shift
+ * their centre along the cut axis.
+ */
+export function buildFlexiPreview(
+  extent: FlexiExtent,
+  settings: {
+    axis: "auto" | FlexiAxis;
+    placement: "even" | "ends" | "custom";
+    joints: number;
+    start: number;
+    end: number;
+    positions: readonly number[];
+    errorJoint?: number | null;
+  },
+): {
+  axis: FlexiAxis;
+  startCoord: number;
+  endCoord: number;
+  length: number;
+  offsets: number[];
+  planes: ModelSplitPlane[];
+  jointMarks: FlexiPreviewJointMark[];
+} | null {
+  const axis: FlexiAxis = settings.axis === "auto" ? (extent.x >= extent.z ? "x" : "z") : settings.axis;
+  const length = axis === "x" ? extent.x : extent.z;
+  if (!(length > 0)) return null;
+  const startCoord = axis === "x" ? extent.minX : extent.minZ;
+  const endCoord = axis === "x" ? extent.maxX : extent.maxZ;
+  const endMax = Math.max(1, Math.floor(length / 2));
+  const offsets = settings.placement === "custom"
+    ? flexiFitCustomPositions(settings.positions, length)
+    : settings.placement === "ends"
+      ? flexiSpreadPositions(length, settings.joints, Math.min(settings.start, endMax), Math.min(settings.end, endMax))
+      : flexiSpreadPositions(length, settings.joints);
+  if (!offsets.length) return null;
+  const normal: [number, number, number] = axis === "x" ? [1, 0, 0] : [0, 0, 1];
+  const midX = (extent.minX + extent.maxX) / 2;
+  const midY = (extent.minY + extent.maxY) / 2;
+  const midZ = (extent.minZ + extent.maxZ) / 2;
+  const size = Math.max(10, Math.hypot(extent.x, extent.y, extent.z) * 1.1);
+  // All joint planes are parallel along `axis`, so their cross-section reach is computed once and only the centre shifts.
+  const basePreview = splitPlanePreviewForBounds(extent, axis, startCoord);
+  const topOffsetX = basePreview.v[0] * (basePreview.height / 2);
+  const topOffsetY = basePreview.v[1] * (basePreview.height / 2);
+  const topOffsetZ = basePreview.v[2] * (basePreview.height / 2);
+  const planes: ModelSplitPlane[] = [];
+  const jointMarks: FlexiPreviewJointMark[] = [];
+  for (let index = 0; index < offsets.length; index += 1) {
+    const offset = offsets[index];
+    const worldPos = startCoord + offset;
+    const cleanPos = Math.abs(worldPos) < 1e-9 ? 0 : worldPos;
+    const origin: [number, number, number] = axis === "x" ? [worldPos, midY, midZ] : [midX, midY, worldPos];
+    const center: [number, number, number] = axis === "x"
+      ? [cleanPos, basePreview.center[1], basePreview.center[2]]
+      : [basePreview.center[0], basePreview.center[1], cleanPos];
+    const preview = { ...basePreview, center };
+    planes.push({
+      axis,
+      rotation: NO_SPLIT_ROTATION,
+      normal,
+      origin,
+      position: worldPos,
+      min: startCoord,
+      max: endCoord,
+      size,
+      preview,
+      fixed: true,
+    });
+    jointMarks.push({
+      number: index + 1,
+      index,
+      point: [center[0] + topOffsetX, center[1] + topOffsetY, center[2] + topOffsetZ],
+      position: worldPos,
+      offsetMm: offset,
+      error: settings.errorJoint === index + 1,
+    });
+  }
+  return { axis, startCoord, endCoord, length, offsets, planes, jointMarks };
+}
+
+/**
+ * World bounding box of the joined body after holes are subtracted, matching the exact solid `articulateShapes` cuts.
+ * Called once per target change off-thread when targets include holes so preview marks match where joints are built.
+ */
+export async function flexiBodyBounds(targets: readonly WorkplaneShape[]): Promise<FlexiExtent | null> {
+  const shown = targets.filter((shape) => !shape.hidden);
+  const solids = shown.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  if (!solids.length) return null;
+  const created: ManifoldSolid[] = [];
+  try {
+    const runtime = await getManifoldRuntime();
+    const body = targetsToManifoldSolid(runtime, shown, created);
+    if (!body) return null;
+    const box = body.boundingBox();
+    return flexiExtentFromBounds({
+      minX: box.min[0],
+      maxX: box.max[0],
+      minY: box.min[1],
+      maxY: box.max[1],
+      minZ: box.min[2],
+      maxZ: box.max[2],
+    });
+  } catch (error) {
+    noteManifoldFault(error);
+    return null;
+  } finally {
+    Array.from(new Set(created)).forEach(disposeManifold);
+  }
 }
 
 export type FlexiShapesResult =

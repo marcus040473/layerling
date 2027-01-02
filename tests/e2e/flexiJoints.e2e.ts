@@ -1,6 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import Module from "manifold-3d";
-import { articulateSolid, automaticFlexiJoints, normalizeFlexiOptions } from "@/lib/flexiJoints";
+import { articulateShapes, articulateSolid, automaticFlexiJoints, buildFlexiPreview, flexiBodyBounds, normalizeFlexiOptions } from "@/lib/flexiJoints";
+import { targetsHaveCutters, targetsToManifoldSolid } from "@/lib/editorBooleans";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import type { WorkplaneShape } from "@/types/layerling";
+
+const kernelHolder = vi.hoisted(() => ({ runtime: null as Promise<unknown> | null }));
+vi.mock("@/lib/editorMeshCore", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/editorMeshCore")>()),
+  getManifoldRuntime: () => kernelHolder.runtime,
+}));
+beforeAll(async () => {
+  kernelHolder.runtime = Module().then((loaded) => {
+    loaded.setup();
+    rememberManifoldRuntime(loaded);
+    return loaded;
+  });
+  await kernelHolder.runtime;
+});
+
+function boxShape(id: string, x: number, z: number, elevation: number, width: number, height: number, depth: number, extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
+  return { id, name: id, kind: "box", color: "#3b82f6", x, z, elevation, size: Math.max(width, depth), width, depth, height, rotation: 0, locked: false, hidden: false, ...extra } as WorkplaneShape;
+}
 
 type Solid = { delete?: () => void };
 
@@ -200,6 +221,75 @@ describe("flexi joints (real Manifold kernel)", () => {
 
       const tooCloseFold = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "fold", positions: [25, 30, 100] }));
       expect("error" in tooCloseFold && tooCloseFold.error).toMatchObject({ code: "tooClose", joint: 2 });
+
+      // Duplicate positions are never silently dropped and report tooClose on the exact 1-based joint number.
+      const dupSide = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "side", positions: [45, 45, 100] }));
+      expect("error" in dupSide && dupSide.error).toMatchObject({ code: "tooClose", joint: 2 });
+
+      const dupFold = articulateSolid(kernel, bar, normalizeFlexiOptions({ bend: "fold", positions: [45, 45, 100] }));
+      expect("error" in dupFold && dupFold.error).toMatchObject({ code: "tooClose", joint: 2 });
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("aligns preview marks with built joints when a hole cuts away the start of the body", async () => {
+    const kernel = await runtime();
+    // Bar 120 x 8 x 20 over x = 0..120, hole cutting away x = 0..20 -> remaining solid is x = 20..120 (length 100).
+    const bar = boxShape("bar-hole-test", 60, 0, 0, 120, 8, 20);
+    const hole = boxShape("hole-start-test", 10, 0, -1, 20, 10, 24, { hole: true });
+    const targets = [bar, hole];
+    expect(targetsHaveCutters(targets)).toBe(true);
+
+    const cutExtent = await flexiBodyBounds(targets);
+    expect(cutExtent).not.toBeNull();
+    // targetsToManifoldSolid pads cutters by CUTTER_PADDING (~0.001 mm), so minX is ~20.001 and matches articulateSolid.
+    expect(cutExtent!.minX).toBeCloseTo(20, 2);
+    expect(cutExtent!.maxX).toBeCloseTo(120, 2);
+    expect(cutExtent!.x).toBeCloseTo(100, 2);
+
+    const created: Solid[] = [];
+    try {
+      const solid = targetsToManifoldSolid(kernel, targets, created as never)!;
+      expect(solid).not.toBeNull();
+
+      // 1) One by one: positions [45, 80] -> joints built at ~65 and ~100; preview marks match built cuts exactly.
+      const customPreview = buildFlexiPreview(cutExtent!, { axis: "auto", placement: "custom", joints: 2, start: 20, end: 20, positions: [45, 80] });
+      const customResult = articulateSolid(kernel, solid, normalizeFlexiOptions({ positions: [45, 80] }));
+      if ("error" in customResult) throw new Error(JSON.stringify(customResult.error));
+      created.push(...customResult.links);
+      expect(customPreview!.jointMarks).toHaveLength(2);
+      expect(customResult.plans).toHaveLength(2);
+      customPreview!.jointMarks.forEach((mark, index) => {
+        expect(mark.position).toBeCloseTo(customResult.plans[index].u, 4);
+      });
+      expect(customPreview!.jointMarks[0].position).toBeCloseTo(65, 2);
+      expect(customPreview!.jointMarks[1].position).toBeCloseTo(100, 2);
+
+      // 2) Evenly: 3 joints -> built at ~45, ~70, ~95; preview marks match built cuts.
+      const evenPreview = buildFlexiPreview(cutExtent!, { axis: "auto", placement: "even", joints: 3, start: 20, end: 20, positions: [] });
+      const evenResult = articulateSolid(kernel, solid, normalizeFlexiOptions({ joints: 3 }));
+      if ("error" in evenResult) throw new Error(JSON.stringify(evenResult.error));
+      created.push(...evenResult.links);
+      expect(evenPreview!.jointMarks).toHaveLength(3);
+      evenPreview!.jointMarks.forEach((mark, index) => {
+        expect(mark.position).toBeCloseTo(evenResult.plans[index].u, 2);
+      });
+
+      // 3) First to last: 3 joints, start 20, end 20 -> built at ~40, ~70, ~100; preview marks match built cuts.
+      const endsPreview = buildFlexiPreview(cutExtent!, { axis: "auto", placement: "ends", joints: 3, start: 20, end: 20, positions: [] });
+      const endsResult = articulateSolid(kernel, solid, normalizeFlexiOptions({ joints: 3, start: 20, end: 20 }));
+      if ("error" in endsResult) throw new Error(JSON.stringify(endsResult.error));
+      created.push(...endsResult.links);
+      expect(endsPreview!.jointMarks).toHaveLength(3);
+      endsPreview!.jointMarks.forEach((mark, index) => {
+        expect(mark.position).toBeCloseTo(endsResult.plans[index].u, 2);
+      });
+
+      // End-to-end via articulateShapes too: 3 links spanning x = 20..120.
+      const shaped = await articulateShapes(targets, normalizeFlexiOptions({ positions: [45, 80] }));
+      expect(shaped.links).not.toBeNull();
+      expect(shaped.links).toHaveLength(3);
     } finally {
       dispose(created);
     }

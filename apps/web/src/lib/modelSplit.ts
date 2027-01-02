@@ -382,6 +382,28 @@ export function splitPlanePreview(points: readonly Point3[], normal: Point3, ori
   return previewOfReach(origin, u, v, minU, maxU, minV, maxV);
 }
 
+/**
+ * The preview rectangle of an axis-aligned plane (`x` or `z`, zero tilt) from a pre-measured bounding box:
+ * matches `splitPlanePreview(points, normal, origin)` for the same points without scanning vertices per plane.
+ */
+export function splitPlanePreviewForBounds(
+  bounds: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number },
+  axis: "x" | "z",
+  position: number,
+): SplitPlanePreview {
+  const midX = (bounds.minX + bounds.maxX) / 2;
+  const midY = (bounds.minY + bounds.maxY) / 2;
+  const midZ = (bounds.minZ + bounds.maxZ) / 2;
+  if (axis === "x") {
+    const halfU = (bounds.maxZ - bounds.minZ) / 2;
+    const halfV = (bounds.maxY - bounds.minY) / 2;
+    return previewOfReach([position, midY, midZ], [0, 0, -1], [0, 1, 0], -halfU, halfU, -halfV, halfV);
+  }
+  const halfU = (bounds.maxX - bounds.minX) / 2;
+  const halfV = (bounds.maxY - bounds.minY) / 2;
+  return previewOfReach([midX, midY, position], [1, 0, 0], [0, 1, 0], -halfU, halfU, -halfV, halfV);
+}
+
 /** The two axes a split plane is drawn by: v follows the scene's up (y) wherever the plane allows, u lies across. */
 function splitPlaneAxes(normal: Point3): { u: [number, number, number]; v: [number, number, number] } {
   const reference: Point3 = Math.abs(normal[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];

@@ -8,6 +8,7 @@ import { SettingsLengthInput } from "@/components/workplane/SettingsLengthInput"
 import {
   flexiAddJointPosition,
   flexiJointEndMargin,
+  flexiSetJointPosition,
   flexiSpreadPositions,
   MAX_FLEXI_CLEARANCE,
   MAX_FLEXI_FOLD,
@@ -290,11 +291,7 @@ export function FlexiPanel({
                       disabled={busy}
                       onCommitMm={(mm) => {
                         if (mm === null || !Number.isFinite(mm)) return;
-                        const clamped = Math.min(maxJointMm, Math.max(minJointMm, mm));
-                        const next = settings.positions.slice();
-                        next[index] = Math.round(clamped * 100) / 100;
-                        next.sort((a, b) => a - b);
-                        onChange({ positions: next });
+                        onChange({ positions: flexiSetJointPosition(settings.positions, index, mm, length) });
                       }}
                     />
                     <span className="flexi-position-unit">{unitLabel}</span>
