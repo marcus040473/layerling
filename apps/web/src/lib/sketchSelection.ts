@@ -223,8 +223,15 @@ export function withMovedSketchPartsAndJoinedOpenEnds(
   return joined ?? { profile: moved, merged: new Map() };
 }
 
-/** Replaces merged point ids in a selection so every selected point id still refers to a live point (#3360). */
-export function remapSketchSelection(selected: SketchSelection, merged: ReadonlyMap<string, string>): SketchSelection {
+/**
+ * Replaces merged point ids in a selection and drops segments that collapsed to zero length during the join
+ * so every selected id still refers to a live entity (#3360).
+ */
+export function remapSketchSelection(
+  selected: SketchSelection,
+  merged: ReadonlyMap<string, string>,
+  profile?: Pick<SketchProfile, "segments">,
+): SketchSelection {
   if (!selected || merged.size === 0) return selected;
   const resolve = (id: string) => {
     let current = id;
@@ -235,10 +242,15 @@ export function remapSketchSelection(selected: SketchSelection, merged: Readonly
     }
     return current;
   };
+  const survivingSegments = profile ? new Set(profile.segments.map((segment) => segment.id)) : null;
   if (selected.kind === "point") return { kind: "point", id: resolve(selected.id) };
+  if (selected.kind === "segment") return survivingSegments && !survivingSegments.has(selected.id) ? null : selected;
   if (selected.kind !== "multiple") return selected;
   const pointIds = [...new Set(selected.pointIds.map(resolve))];
-  return collapseSketchSelection(pointIds, [...selected.segmentIds], [...(selected.imageIds ?? [])]);
+  const segmentIds = survivingSegments
+    ? selected.segmentIds.filter((id) => survivingSegments.has(id))
+    : [...selected.segmentIds];
+  return collapseSketchSelection(pointIds, segmentIds, [...(selected.imageIds ?? [])]);
 }
 
 /**

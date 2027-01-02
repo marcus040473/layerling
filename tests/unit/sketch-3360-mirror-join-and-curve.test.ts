@@ -187,7 +187,7 @@ describe("Discussion #3360: mirror joins open ends and curves between two curves
 
     // Remapping the selection replaces merged ids with surviving ids so every pointId exists.
     const beforeSel: SketchSelection = { kind: "multiple", pointIds: mirrored.pointIds, segmentIds: mirrored.segmentIds };
-    const afterSel = remapSketchSelection(beforeSel, merged);
+    const afterSel = remapSketchSelection(beforeSel, merged, joined);
     expect(afterSel?.kind).toBe("multiple");
     if (afterSel?.kind === "multiple") {
       const liveIds = new Set(joined.points.map((p) => p.id));
@@ -374,5 +374,95 @@ describe("Discussion #3360: mirror joins open ends and curves between two curves
     const c = joined.profile.points.find((p) => p.id === "c")!;
     expect(c.mode).toBe("split");
     expect(joined.profile.segments.find((s) => s.id === "bc")?.kind).toBe("bezier");
+  });
+
+  it("drops collapsed construction segment ids from selection when open ends merge", () => {
+    const profile: SketchProfile = {
+      points: [
+        { id: "a0", x: -20, z: 0 },
+        { id: "a1", x: 0, z: 0 },
+        { id: "b0", x: 10, z: 0 },
+        { id: "b1", x: 30, z: 0 },
+      ],
+      segments: [
+        { id: "sA", startId: "a0", endId: "a1", kind: "line" },
+        { id: "sB", startId: "b0", endId: "b1", kind: "line" },
+        // Construction line bridging the two open ends a1 and b0; collapses when b0 moves onto a1.
+        { id: "bridge", startId: "a1", endId: "b0", kind: "line", construction: true },
+      ],
+    };
+    const moved: SketchPoint[] = [
+      { id: "b0", x: 0, z: 0 },
+      { id: "b1", x: 20, z: 0 },
+    ];
+    const { profile: joined, merged } = withMovedSketchPartsAndJoinedOpenEnds(profile, moved);
+    expect(merged.get("b0")).toBe("a1");
+    expect(joined.segments.some((s) => s.id === "bridge")).toBe(false);
+
+    // Multi-selection containing the collapsed construction line filters it out.
+    const multiSel: SketchSelection = { kind: "multiple", pointIds: ["b0", "b1"], segmentIds: ["sB", "bridge"] };
+    const remappedMulti = remapSketchSelection(multiSel, merged, joined);
+    expect(remappedMulti).toEqual({ kind: "multiple", pointIds: ["a1", "b1"], segmentIds: ["sB"], imageIds: [] });
+
+    // Single selection of the collapsed construction line clears to null.
+    const singleCollapsed: SketchSelection = { kind: "segment", id: "bridge" };
+    expect(remapSketchSelection(singleCollapsed, merged, joined)).toBeNull();
+  });
+
+  it("handles large closed rings and many open lines without quadratic blowup", () => {
+    // Case 1: Closed ring of 4000 points shifted by 1 mm + 1 unmoved isolated point.
+    const ringCount = 4000;
+    const ringPoints: SketchPoint[] = Array.from({ length: ringCount }, (_, i) => {
+      const angle = (2 * Math.PI * i) / ringCount;
+      return { id: `r${i}`, x: Math.cos(angle) * 100, z: Math.sin(angle) * 100 };
+    });
+    const ringSegments = Array.from({ length: ringCount }, (_, i) => ({
+      id: `rs${i}`,
+      startId: `r${i}`,
+      endId: `r${(i + 1) % ringCount}`,
+      kind: "line" as const,
+    }));
+    const ringProfile: SketchProfile = {
+      points: [...ringPoints, { id: "solo", x: 0, z: 0 }],
+      segments: ringSegments,
+    };
+    const shiftedRing = ringPoints.map((p) => ({ ...p, x: p.x + 1 }));
+    const ringResult = withMovedSketchPartsAndJoinedOpenEnds(ringProfile, shiftedRing);
+    expect(ringResult.merged.size).toBe(0);
+    expect(ringResult.profile.points).toHaveLength(ringCount + 1);
+
+    // Case 2: 2000 moved open lines and 2000 unmoved open lines (both disjoint and joining).
+    const lineCount = 2000;
+    const openPoints: SketchPoint[] = [];
+    const openSegments: SketchProfile["segments"] = [];
+    const movedDisjoint: SketchPoint[] = [];
+    const movedOntoTarget: SketchPoint[] = [];
+    for (let i = 0; i < lineCount; i += 1) {
+      const z = i * 2;
+      openPoints.push(
+        { id: `u0_${i}`, x: 0, z },
+        { id: `u1_${i}`, x: 10, z },
+        { id: `m0_${i}`, x: 20, z },
+        { id: `m1_${i}`, x: 30, z },
+      );
+      openSegments.push(
+        { id: `us_${i}`, startId: `u0_${i}`, endId: `u1_${i}`, kind: "line" },
+        { id: `ms_${i}`, startId: `m0_${i}`, endId: `m1_${i}`, kind: "line" },
+      );
+      movedDisjoint.push({ id: `m0_${i}`, x: 21, z }, { id: `m1_${i}`, x: 31, z });
+      movedOntoTarget.push({ id: `m0_${i}`, x: 10, z }, { id: `m1_${i}`, x: 20, z });
+    }
+    const manyOpenProfile: SketchProfile = { points: openPoints, segments: openSegments };
+
+    const disjointResult = withMovedSketchPartsAndJoinedOpenEnds(manyOpenProfile, movedDisjoint);
+    expect(disjointResult.merged.size).toBe(0);
+    expect(disjointResult.profile.points).toHaveLength(lineCount * 4);
+
+    const joinedResult = withMovedSketchPartsAndJoinedOpenEnds(manyOpenProfile, movedOntoTarget);
+    expect(joinedResult.merged.size).toBe(lineCount);
+    expect(joinedResult.profile.points).toHaveLength(lineCount * 3);
+    expect(joinedResult.profile.segments).toHaveLength(lineCount * 2);
+    expect(joinedResult.merged.get("m0_0")).toBe("u1_0");
+    expect(joinedResult.merged.get(`m0_${lineCount - 1}`)).toBe(`u1_${lineCount - 1}`);
   });
 });

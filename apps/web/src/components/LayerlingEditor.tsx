@@ -9656,7 +9656,7 @@ export function LayerlingEditor({
     const { profile: next, merged } = withMovedSketchPartsAndJoinedOpenEnds(sketchProfile, points, images);
     if (!commitSketchProfile(next, message, merged.size ? undefined : keyRunKey)) return;
     if (merged.size > 0) {
-      setSketchSelection((current) => remapSketchSelection(current, merged));
+      setSketchSelection((current) => remapSketchSelection(current, merged, next));
       setSketchActivePointId((current) => (current && merged.has(current) ? merged.get(current)! : current));
     }
   }, [commitSketchProfile, sketchProfile]);

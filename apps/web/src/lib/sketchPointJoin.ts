@@ -268,6 +268,13 @@ export type JoinPlacedOpenEndsResult = {
   merged: Map<string, string>;
 };
 
+type OpenEndEntry = {
+  point: SketchPoint;
+  construction: boolean;
+  sideId: string;
+  order: number;
+};
+
 /**
  * Joins open ends from `placedIds` that were just laid onto open ends in `targetIds` (after mirroring,
  * moving, nudging, rotating, or scaling multiple points/lines, #3360). Pairs that already lay on top of
@@ -281,37 +288,265 @@ export function joinPlacedOpenEnds(
 ): JoinPlacedOpenEndsResult | null {
   const placed = [...new Set(placedIds)];
   const placedSet = new Set(placed);
-  const targets = new Set<string>();
+  const targetSet = new Set<string>();
   for (const id of targetIds) {
-    if (!placedSet.has(id)) targets.add(id);
+    if (!placedSet.has(id)) targetSet.add(id);
   }
-  if (placed.length === 0 || targets.size === 0) return null;
+  if (placed.length === 0 || targetSet.size === 0) return null;
+
+  // Count outline and construction degrees once so closed rings and interior points exit in O(P + S).
+  const solidCount = new Map<string, number>();
+  const constructionCount = new Map<string, number>();
+  const solidSide = new Map<string, SketchSegment>();
+  const constructionSide = new Map<string, SketchSegment>();
+  for (const segment of profile.segments) {
+    const construction = isConstructionSegment(segment);
+    const counts = construction ? constructionCount : solidCount;
+    const sides = construction ? constructionSide : solidSide;
+    counts.set(segment.startId, (counts.get(segment.startId) ?? 0) + 1);
+    counts.set(segment.endId, (counts.get(segment.endId) ?? 0) + 1);
+    sides.set(segment.startId, segment);
+    sides.set(segment.endId, segment);
+  }
+
+  const placedOpenById = new Map<string, OpenEndEntry>();
+  const targetSolid: OpenEndEntry[] = [];
+  const targetConstruction: OpenEndEntry[] = [];
+  let hasPlacedSolid = false;
+  let hasPlacedConstruction = false;
+
+  for (let order = 0; order < profile.points.length; order += 1) {
+    const point = profile.points[order];
+    if (point.locked) continue;
+    const solid = solidCount.get(point.id) ?? 0;
+    let construction: boolean;
+    let sideId: string;
+    if (solid === 1) {
+      construction = false;
+      sideId = solidSide.get(point.id)!.id;
+    } else if (solid === 0 && constructionCount.get(point.id) === 1) {
+      construction = true;
+      sideId = constructionSide.get(point.id)!.id;
+    } else {
+      continue;
+    }
+    if (placedSet.has(point.id)) {
+      placedOpenById.set(point.id, { point, construction, sideId, order });
+      if (construction) hasPlacedConstruction = true;
+      else hasPlacedSolid = true;
+    } else if (targetSet.has(point.id)) {
+      const entry: OpenEndEntry = { point, construction, sideId, order };
+      if (construction) targetConstruction.push(entry);
+      else targetSolid.push(entry);
+    }
+  }
+
+  const canJoinSolid = hasPlacedSolid && targetSolid.length > 0;
+  const canJoinConstruction = hasPlacedConstruction && targetConstruction.length > 0;
+  if (!canJoinSolid && !canJoinConstruction) return null;
 
   const tolerance = options?.tolerance ?? OPEN_END_JOIN_TOLERANCE;
+  const cellSize = Math.max(tolerance, 1e-6);
+  const cellKey = (cx: number, cz: number) => `${cx},${cz}`;
+  const buildGrid = (entries: readonly OpenEndEntry[]) => {
+    const grid = new Map<string, OpenEndEntry[]>();
+    for (const entry of entries) {
+      const cx = Math.floor(entry.point.x / cellSize);
+      const cz = Math.floor(entry.point.z / cellSize);
+      const key = cellKey(cx, cz);
+      const bucket = grid.get(key);
+      if (bucket) bucket.push(entry);
+      else grid.set(key, [entry]);
+    }
+    return grid;
+  };
+  const solidGrid = canJoinSolid ? buildGrid(targetSolid) : null;
+  const constructionGrid = canJoinConstruction ? buildGrid(targetConstruction) : null;
   const beforeById = options?.before ? new Map(options.before.points.map((point) => [point.id, point])) : null;
+
   let current = profile;
   const merged = new Map<string, string>();
+  const consumedTargets = new Set<string>();
+
+  // Lazy indexed working state so large batches of joins stay O(K) instead of copying arrays per join.
+  let workingPoints: Map<string, SketchPoint> | null = null;
+  let workingSegments: Map<string, SketchSegment> | null = null;
+  let segmentOrder: Map<string, number> | null = null;
+  let incidentSegments: Map<string, Set<string>> | null = null;
+  const splitPointIds = new Set<string>();
+  let dirty = false;
+
+  const initWorking = () => {
+    if (workingPoints) return;
+    workingPoints = new Map(current.points.map((point) => [point.id, point]));
+    workingSegments = new Map(current.segments.map((segment) => [segment.id, segment]));
+    segmentOrder = new Map(current.segments.map((segment, index) => [segment.id, index]));
+    incidentSegments = new Map();
+    for (const segment of current.segments) {
+      let startSet = incidentSegments.get(segment.startId);
+      if (!startSet) {
+        startSet = new Set();
+        incidentSegments.set(segment.startId, startSet);
+      }
+      startSet.add(segment.id);
+      let endSet = incidentSegments.get(segment.endId);
+      if (!endSet) {
+        endSet = new Set();
+        incidentSegments.set(segment.endId, endSet);
+      }
+      endSet.add(segment.id);
+    }
+  };
+
+  const materialize = (): SketchProfile => {
+    if (!dirty || !workingPoints || !workingSegments) return current;
+    const nextProfile: SketchProfile = {
+      ...current,
+      points: current.points
+        .filter((point) => workingPoints!.has(point.id))
+        .map((point) => workingPoints!.get(point.id)!),
+      segments: current.segments
+        .filter((segment) => workingSegments!.has(segment.id))
+        .map((segment) => workingSegments!.get(segment.id)!),
+    };
+    if (splitPointIds.size > 0) {
+      withoutSmoothSidesAt(nextProfile, splitPointIds);
+      splitPointIds.clear();
+    }
+    current = nextProfile;
+    dirty = false;
+    return current;
+  };
 
   for (const pointId of placed) {
+    const placedEntry = placedOpenById.get(pointId);
+    if (!placedEntry) continue;
+    const grid = placedEntry.construction ? constructionGrid : solidGrid;
+    if (!grid) continue;
+
+    const px = placedEntry.point.x;
+    const pz = placedEntry.point.z;
+    const cx = Math.floor(px / cellSize);
+    const cz = Math.floor(pz / cellSize);
     const beforePlaced = beforeById?.get(pointId);
-    const candidates = openEndsUnder(current, pointId, {
-      allowedTargetIds: targets,
-      tolerance,
-      excludeTarget: beforePlaced
-        ? (candidate) => {
-          const beforeTarget = beforeById!.get(candidate.id);
-          return Boolean(beforeTarget && Math.hypot(beforePlaced.x - beforeTarget.x, beforePlaced.z - beforeTarget.z) <= tolerance);
+    const candidates: Array<{ entry: OpenEndEntry; distance: number }> = [];
+
+    for (let dx = -1; dx <= 1; dx += 1) {
+      for (let dz = -1; dz <= 1; dz += 1) {
+        const bucket = grid.get(cellKey(cx + dx, cz + dz));
+        if (!bucket) continue;
+        for (const entry of bucket) {
+          if (consumedTargets.has(entry.point.id)) continue;
+          if (entry.sideId === placedEntry.sideId) continue;
+          const distance = Math.hypot(entry.point.x - px, entry.point.z - pz);
+          if (distance > tolerance) continue;
+          if (beforePlaced) {
+            const beforeTarget = beforeById!.get(entry.point.id);
+            if (beforeTarget && Math.hypot(beforePlaced.x - beforeTarget.x, beforePlaced.z - beforeTarget.z) <= tolerance) {
+              continue;
+            }
+          }
+          candidates.push({ entry, distance });
         }
-        : undefined,
-    });
+      }
+    }
+    if (candidates.length === 0) continue;
+    if (candidates.length > 1) {
+      candidates.sort((a, b) => a.distance - b.distance || a.entry.order - b.entry.order);
+    }
+
     for (const candidate of candidates) {
-      const joined = joinOpenEnds(current, pointId, { targetId: candidate.id, tolerance });
-      if (!joined) continue;
-      current = joined;
-      merged.set(pointId, candidate.id);
+      const targetId = candidate.entry.point.id;
+      initWorking();
+      const dragged = workingPoints!.get(pointId);
+      const targetPoint = workingPoints!.get(targetId);
+      const draggedSide = workingSegments!.get(placedEntry.sideId);
+      const targetSide = workingSegments!.get(candidate.entry.sideId);
+      if (!dragged || !targetPoint || !draggedSide || !targetSide) continue;
+
+      const draggedStarts = draggedSide.startId === dragged.id;
+      const targetStarts = targetSide.startId === targetPoint.id;
+
+      if (draggedStarts === targetStarts && !isLine(draggedSide) && !isLine(targetSide)) {
+        // Conflicting curves need curve-chain reversal: flush pending mutations and delegate to joinOpenEnds.
+        materialize();
+        const joined = joinOpenEnds(current, pointId, { targetId, tolerance });
+        if (!joined) continue;
+        current = joined;
+        workingPoints = null;
+        workingSegments = null;
+        segmentOrder = null;
+        incidentSegments = null;
+        consumedTargets.add(targetId);
+        merged.set(pointId, targetId);
+        break;
+      }
+
+      const draggedIndex = segmentOrder!.get(draggedSide.id) ?? -1;
+      const targetIndex = segmentOrder!.get(targetSide.id) ?? -1;
+      const turns = draggedStarts !== targetStarts
+        ? null
+        : isLine(draggedSide) && isLine(targetSide)
+          ? (draggedIndex >= 0 && targetIndex >= 0 && draggedIndex < targetIndex ? targetSide : draggedSide)
+          : isLine(draggedSide)
+            ? draggedSide
+            : targetSide;
+
+      const draggedHandle = isLine(draggedSide) ? undefined : draggedStarts ? dragged.handleOut : dragged.handleIn;
+      const mergedPoint: SketchPoint = { ...targetPoint };
+      if (draggedHandle) {
+        if (draggedStarts) mergedPoint.handleOut = { ...draggedHandle };
+        else mergedPoint.handleIn = { ...draggedHandle };
+        if (mergedPoint.handleIn && mergedPoint.handleOut) mergedPoint.mode = "split";
+      }
+      workingPoints!.set(targetPoint.id, mergedPoint);
+      workingPoints!.delete(pointId);
+
+      let targetIncident = incidentSegments!.get(targetPoint.id);
+      if (!targetIncident) {
+        targetIncident = new Set();
+        incidentSegments!.set(targetPoint.id, targetIncident);
+      }
+      const draggedIncident = incidentSegments!.get(pointId);
+      if (draggedIncident) {
+        for (const segId of draggedIncident) {
+          const segment = workingSegments!.get(segId);
+          if (!segment) continue;
+          const startId = segment.startId === pointId ? targetPoint.id : segment.startId;
+          const endId = segment.endId === pointId ? targetPoint.id : segment.endId;
+          if (startId === endId) {
+            // A construction line that ran between the two open ends collapses to zero length once they merge.
+            workingSegments!.delete(segId);
+            targetIncident.delete(segId);
+            continue;
+          }
+          const updated: SketchSegment = turns && segId === turns.id
+            ? { ...segment, startId: endId, endId: startId }
+            : { ...segment, startId, endId };
+          workingSegments!.set(segId, updated);
+          targetIncident.add(segId);
+        }
+        incidentSegments!.delete(pointId);
+      }
+      if (turns && turns.id === targetSide.id) {
+        const currentTargetSide = workingSegments!.get(targetSide.id);
+        if (currentTargetSide) {
+          workingSegments!.set(targetSide.id, {
+            ...currentTargetSide,
+            startId: currentTargetSide.endId,
+            endId: currentTargetSide.startId,
+          });
+        }
+      }
+      if (mergedPoint.handleIn && mergedPoint.handleOut) {
+        splitPointIds.add(targetPoint.id);
+      }
+      dirty = true;
+      consumedTargets.add(targetId);
+      merged.set(pointId, targetId);
       break;
     }
   }
 
-  return merged.size > 0 ? { profile: current, merged } : null;
+  return merged.size > 0 ? { profile: materialize(), merged } : null;
 }
