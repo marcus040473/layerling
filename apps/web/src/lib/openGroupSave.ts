@@ -9,6 +9,7 @@ import {
   type EditorHistoryExportLimit,
   type EditorHistoryState,
 } from "@/lib/editorHistory";
+import { withPartsFollowing } from "@/lib/followingParts";
 import {
   groupDeformOf,
   groupLinksOf,
@@ -41,7 +42,7 @@ import { rebuiltGroupTransparency } from "@/lib/selectionTransparency";
 import { withNameOf } from "@/lib/shapeCatalog";
 import { reopenedLooseBricks } from "@/lib/surfaceTextureShape";
 import { ungroupedParts } from "@/lib/ungroupAllLevels";
-import { canonicalizeShape, shapeHasShapeDeform, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, relinkCrossBodyLinks, shapeHasShapeDeform, withHoleMode } from "@/lib/workplaneShapes";
 import type { PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -208,10 +209,26 @@ function normalizeCrossBodyLinksForUntouched(shape: WorkplaneShape): WorkplaneSh
   return out ?? shape;
 }
 
+/** Top-level display/edit flags whose default is `false` (explicit `false` equals omitted `undefined`). */
+const FALSE_DEFAULT_PART_KEYS = new Set<string>([
+  "hidden",
+  "hole",
+  "transparent",
+  "shapeLocked",
+  "mirrorX",
+  "mirrorY",
+  "mirrorZ",
+  "nameTyped",
+]);
+
 /** Compact part text for untouched checks: uses cached signatures for heavy meshes/BREPs so huge imports stay O(1). */
 function compactPartText(part: WorkplaneShape): string {
   const { id: _id, locked: _locked, listFolder: _listFolder, ...own } = normalizeCrossBodyLinksForUntouched(canonicalizeShape(part));
-  return JSON.stringify(own, (key, value) => {
+  const normalizedOwn = { ...own } as Record<string, unknown>;
+  for (const flag of FALSE_DEFAULT_PART_KEYS) {
+    if (normalizedOwn[flag] === false) delete normalizedOwn[flag];
+  }
+  return JSON.stringify(normalizedOwn, (key, value) => {
     if (COMPACT_RESOURCE_KEYS.has(key) && value && typeof value === "object") {
       return objectResourceSignature(value as object).fingerprint;
     }
@@ -219,7 +236,6 @@ function compactPartText(part: WorkplaneShape): string {
       return stringResourceSignature(value).fingerprint;
     }
     if (typeof value === "number") return Math.round(value * 1e4) / 1e4 + 0;
-    if (value === false) return undefined;
     if (!value || typeof value !== "object" || Array.isArray(value)) return value;
     return Object.fromEntries(
       Object.entries(value)
@@ -408,9 +424,10 @@ function collapseSingleOrEmptyLevel(
   const byId = new Map(workingShapes.map((shape) => [shape.id, shape]));
   const rawPart = parts.length === 1 ? (byId.get(parts[0]!.id) ?? parts[0]!) : null;
   const linked = rawPart ? withGroupLinksOnPart(rawPart, original) : null;
-  const nextShapes = linked && linked !== rawPart
+  const rawNextShapes = linked && linked !== rawPart
     ? workingShapes.map((shape) => (shape.id === linked.id ? linked : shape))
     : workingShapes;
+  const nextShapes = withPartsFollowing(workingShapes, relinkCrossBodyLinks(rawNextShapes));
   const nextNotes = notesAfterShapeChange(
     workingNotes,
     workingShapes.filter((shape) => shape.id !== parts[0]?.id),
@@ -441,13 +458,16 @@ function applyClosedLevel(
   }
   const partIds = new Set(parts.map((shape) => shape.id));
   const remaining = workingShapes.filter((shape) => !partIds.has(shape.id));
-  let nextShapes: WorkplaneShape[];
-  if (levelIndex === 0 && regrouped === session.original && typeof session.originalIndex === "number" && session.originalIndex >= 0) {
-    const at = Math.min(session.originalIndex, remaining.length);
-    nextShapes = [...remaining.slice(0, at), regrouped, ...remaining.slice(at)];
+  const untouchedOrder = levelIndex === 0 && regrouped === session.original && typeof session.originalIndex === "number" && session.originalIndex >= 0;
+  let rawNextShapes: WorkplaneShape[];
+  if (untouchedOrder) {
+    const at = Math.min(session.originalIndex!, remaining.length);
+    rawNextShapes = [...remaining.slice(0, at), regrouped, ...remaining.slice(at)];
   } else {
-    nextShapes = [...remaining, regrouped];
+    rawNextShapes = [...remaining, regrouped];
   }
+  const relinked = relinkCrossBodyLinks(rawNextShapes);
+  const nextShapes = withPartsFollowing(workingShapes, relinked);
   const nextNotes = notesAfterShapeChange(
     workingNotes,
     workingShapes,

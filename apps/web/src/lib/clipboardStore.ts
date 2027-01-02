@@ -29,6 +29,8 @@ const PAYLOAD_KEY = "latest";
 const PACK_CHUNK_FLOATS = 450_000;
 const DB_OPEN_TIMEOUT_MS = 10_000;
 const CROSS_TAB_FLUSH_WAIT_MS = 4_000;
+/** How long a copying tab has to answer `flush` before it counts as closed: one busy with the copy answers late. */
+const CROSS_TAB_FLUSH_ACK_MS = 1_000;
 
 export type ImportedMeshResource = NonNullable<WorkplaneShape["importedMesh"]>;
 
@@ -63,7 +65,9 @@ type ClipboardChannelMessage =
   | { type: "pending"; copiedAt: number }
   | { type: "ready"; copiedAt: number }
   | { type: "cleared"; copiedAt: number }
-  | { type: "flush"; copiedAt: number };
+  | { type: "failed"; copiedAt: number }
+  | { type: "flush"; copiedAt: number }
+  | { type: "flushing"; copiedAt: number };
 
 export type ClipboardStoreEnv = {
   indexedDB?: IDBFactory | null;
@@ -398,7 +402,7 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
   let localInFlight: { copiedAt: number; flush: () => void; done: Promise<boolean> } | null = null;
   let remotePendingCopiedAt = 0;
   let remoteReadyCopiedAt = 0;
-  const readyWaiters = new Set<{ copiedAt: number; resolve: () => void }>();
+  const readyWaiters = new Set<{ copiedAt: number; resolve: () => void; onAck?: () => void }>();
   const listeners = new Set<(meta: StoredClipboardMeta | null) => void>();
 
   let channel: BroadcastChannel | null = null;
@@ -440,16 +444,23 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
         resolveWaitersUpTo(msg.copiedAt);
         notifyListeners({ copiedAt: msg.copiedAt, large: true });
       } else if (msg.type === "cleared") {
-        if (msg.copiedAt >= remotePendingCopiedAt) {
-          remotePendingCopiedAt = 0;
-          remoteReadyCopiedAt = Math.max(remoteReadyCopiedAt, msg.copiedAt);
-          persistedResourceIds.clear();
-          resolveWaitersUpTo(msg.copiedAt);
-          notifyListeners(null);
-        }
+        if (msg.copiedAt >= remotePendingCopiedAt) remotePendingCopiedAt = 0;
+        if (msg.copiedAt >= remoteReadyCopiedAt) remoteReadyCopiedAt = 0;
+        persistedResourceIds.clear();
+        resolveWaitersUpTo(msg.copiedAt);
+        notifyListeners(null);
+      } else if (msg.type === "failed") {
+        if (msg.copiedAt >= remotePendingCopiedAt) remotePendingCopiedAt = 0;
+        resolveWaitersUpTo(msg.copiedAt);
+        notifyListeners(readMeta());
       } else if (msg.type === "flush") {
         if (localInFlight && localInFlight.copiedAt >= msg.copiedAt) {
+          post({ type: "flushing", copiedAt: localInFlight.copiedAt });
           localInFlight.flush();
+        }
+      } else if (msg.type === "flushing") {
+        for (const waiter of [...readyWaiters]) {
+          if (msg.copiedAt >= waiter.copiedAt) waiter.onAck?.();
         }
       }
     };
@@ -482,7 +493,10 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
 
     const done = (async (): Promise<boolean> => {
       if (!env.indexedDB) {
-        if (generation === writeGeneration) removeMetaFromStorage(env.localStorage);
+        if (generation === writeGeneration) {
+          removeMetaFromStorage(env.localStorage);
+          post({ type: "failed", copiedAt });
+        }
         return false;
       }
       // Yield once so the Copy/Cut frame paints before any packing begins, unless flushed right away.
@@ -537,7 +551,10 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
         db = await openClipboardDb(env.indexedDB, true);
         if (!db || generation !== writeGeneration) {
           db?.close();
-          if (!db && generation === writeGeneration) removeMetaFromStorage(env.localStorage);
+          if (!db && generation === writeGeneration) {
+            removeMetaFromStorage(env.localStorage);
+            post({ type: "failed", copiedAt });
+          }
           return false;
         }
         const neededIds = new Set(resources.keys());
@@ -594,8 +611,10 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
         });
         db.close();
         if (committed) {
-          persistedResourceIds = neededIds;
-          post({ type: "ready", copiedAt });
+          if (generation === writeGeneration) {
+            persistedResourceIds = neededIds;
+            post({ type: "ready", copiedAt });
+          }
           return true;
         }
         // If aborted solely because another tab cleared cached resources, retry once cleanly.
@@ -605,7 +624,10 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
         return false;
       } catch {
         db?.close();
-        if (generation === writeGeneration) removeMetaFromStorage(env.localStorage);
+        if (generation === writeGeneration) {
+          removeMetaFromStorage(env.localStorage);
+          post({ type: "failed", copiedAt });
+        }
         return false;
       } finally {
         if (localInFlight?.copiedAt === copiedAt) localInFlight = null;
@@ -677,31 +699,58 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
     // newer large copy, skip IndexedDB completely (0.005 ms on same-tab paste!).
     if (minCopiedAt > 0 && expectedAt <= minCopiedAt) return null;
 
+    let deadPendingTargetAt = 0;
     if (localInFlight && localInFlight.copiedAt > minCopiedAt) {
       await flushPendingWrite();
     } else if (remotePendingCopiedAt > minCopiedAt && remoteReadyCopiedAt < remotePendingCopiedAt) {
       const targetAt = remotePendingCopiedAt;
+      let acked = false;
       await new Promise<void>((resolve) => {
         let done = false;
         const finish = () => {
           if (done) return;
           done = true;
           clearTimeout(timer as unknown as ReturnType<typeof setTimeout>);
+          clearTimeout(ackTimer as unknown as ReturnType<typeof setTimeout>);
           readyWaiters.delete(waiter);
           resolve();
         };
-        const waiter = { copiedAt: targetAt, resolve: finish };
+        const waiter = {
+          copiedAt: targetAt,
+          resolve: finish,
+          onAck: () => {
+            acked = true;
+            clearTimeout(ackTimer as unknown as ReturnType<typeof setTimeout>);
+          },
+        };
         readyWaiters.add(waiter);
+        const ackTimer = setTimeout(() => {
+          if (!acked) {
+            deadPendingTargetAt = targetAt;
+            if (remotePendingCopiedAt === targetAt) remotePendingCopiedAt = 0;
+            finish();
+          }
+        }, CROSS_TAB_FLUSH_ACK_MS) as unknown as { unref?: () => void };
+        ackTimer.unref?.();
         const timer = setTimeout(finish, CROSS_TAB_FLUSH_WAIT_MS) as unknown as { unref?: () => void };
         timer.unref?.();
         post({ type: "flush", copiedAt: targetAt });
       });
     }
 
+    const clearDeadMeta = () => {
+      if (deadPendingTargetAt > 0 && readMetaFromStorage(env.localStorage)?.copiedAt === deadPendingTargetAt) {
+        removeMetaFromStorage(env.localStorage);
+      }
+    };
+
     let db: IDBDatabase | null = null;
     try {
       db = await openClipboardDb(env.indexedDB, false);
-      if (!db) return null;
+      if (!db) {
+        clearDeadMeta();
+        return null;
+      }
       const record = await new Promise<StoredClipboardRecord | null>((resolve, reject) => {
         const tx = db!.transaction(CLIPBOARD_PAYLOAD_STORE, "readonly");
         const req = tx.objectStore(CLIPBOARD_PAYLOAD_STORE).get(PAYLOAD_KEY);
@@ -709,9 +758,11 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
         req.onerror = () => reject(req.error ?? new Error("Could not read clipboard payload"));
       });
       if (!record || !Array.isArray(record.shapes) || record.shapes.length === 0 || record.copiedAt <= minCopiedAt) {
+        if (!record || record.copiedAt < deadPendingTargetAt) clearDeadMeta();
         db.close();
         return null;
       }
+      if (record.copiedAt < deadPendingTargetAt) clearDeadMeta();
 
       const neededIds = collectReferencedResourceIds(record.shapes);
       const resolved = collectKnownMeshesByResourceId(knownShapes);
@@ -745,6 +796,7 @@ export function createLargeClipboardController(envOverrides?: ClipboardStoreEnv)
         : { copiedAt: record.copiedAt, shapes: hydrated };
     } catch {
       db?.close();
+      clearDeadMeta();
       return null;
     }
   };

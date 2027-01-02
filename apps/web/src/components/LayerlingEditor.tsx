@@ -4166,6 +4166,8 @@ export function LayerlingEditor({
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
     clearSketchDraftUpTo?: number;
+    /** A save that comes late: it may only take the place of this revision, and only while the design is not open again. */
+    onlyOverRevision?: number;
   }) => number | void;
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
   /** Whether the design's card has no picture; the editor then takes one once the design is open. */
@@ -4894,6 +4896,8 @@ export function LayerlingEditor({
   const openGroupHeavyTimerRef = useRef<number | null>(null);
   const openGroupSaveInFlightRef = useRef<{ key: string; promise: Promise<ClosedOpenGroupOutcome> } | null>(null);
   const pagehideProjectSaveRef = useRef(false);
+  const beforeUnloadProjectSaveRef = useRef(false);
+  const switchProjectSaveRef = useRef(false);
   const [openGroupSaveRound, setOpenGroupSaveRound] = useState(0);
   const rebuildGroupForSaveRef = useRef<((
     original: WorkplaneShape,
@@ -7471,12 +7475,13 @@ export function LayerlingEditor({
     const emittedNotes = closed ? closed.notes : notesRef.current;
     const emittedMeta = projectMetaFingerprint(emittedNotes, projectAttachmentsRef.current);
     const liveMeta = projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current);
-    // Avoid spamming duplicate fallback writes when neither the fallback closed group nor outside bodies/notes changed.
+    // Avoid spamming duplicate fallback writes (including on immediate flushes like beforeunload/visibilitychange,
+    // which would otherwise re-queue an already-saved fallback and trigger a false "Leave page?" warning), and avoid
+    // letting pagehide supersede an identical emergency parachute write that beforeunload just queued.
     if (
-      isFallback
+      (isFallback || isEmergencyLoosePagehide)
       && emittedSerialized === lastProjectShapesEchoRef.current
       && emittedMeta === lastProjectMetaEchoRef.current
-      && !immediateProjectSaveRef.current
     ) {
       return;
     }
@@ -7526,9 +7531,15 @@ export function LayerlingEditor({
     urgent: boolean,
   ) => {
     const rebuild = rebuildGroupForSaveRef.current;
-    if (!rebuild || editorClosedRef.current || !projectId) return;
+    if (!rebuild || editorClosedRef.current || !projectId) {
+      if (!openGroupSaveInFlightRef.current) openGroupSavePendingRef.current = false;
+      return;
+    }
     const workKey = openGroupWorkKey(levels, canonicalNext);
-    if (failedOpenGroupKeysRef.current.has(workKey)) return;
+    if (failedOpenGroupKeysRef.current.has(workKey)) {
+      if (!openGroupSaveInFlightRef.current) openGroupSavePendingRef.current = false;
+      return;
+    }
     // Anti-starvation: never abort & respawn the worker when another background rebuild is already running.
     // Let the in-flight pass complete and save its progress, then coalesce into one trailing pass for the latest state.
     if (openGroupSaveInFlightRef.current) {
@@ -7662,10 +7673,81 @@ export function LayerlingEditor({
       }
       const workKey = openGroupWorkKey(levels, canonicalNext);
       const knownInvalid = failedOpenGroupKeysRef.current.has(workKey);
-      // On actual tab teardown (`pagehide`), async worker rebuilds will never finish: if a valid inside-group edit
-      // is unbuilt, synchronously flush the live shapes (as main did) so zero inside or outside work is ever lost.
-      if (pagehideProjectSaveRef.current && !knownInvalid) {
+      // On actual tab teardown (`beforeunload` / `pagehide`), async worker rebuilds may not finish before the document
+      // unloads: synchronously flush the live shapes (as main did) so zero inside or outside work is lost, while
+      // `beforeunload` also keeps the background rebuild armed so staying on the page writes the closed group next.
+      if ((pagehideProjectSaveRef.current || beforeUnloadProjectSaveRef.current) && !knownInvalid) {
         emitClosedOrFallbackSnapshot(canonicalNext, serialized, null, false, true);
+        if (beforeUnloadProjectSaveRef.current) {
+          startBackgroundOpenGroupClose(canonicalNext, levels, true);
+        }
+        return;
+      }
+      // On a direct design switch (`openEditor` switching projectId while this tab stays alive), hand on the parts as
+      // they are immediately, as on teardown, so a quick return finds every edit, and finish rebuilding the leaving design in a detached pass. `SafeModeErrorBoundary` is keyed by
+      // `activeProjectId`, so the outgoing editor unmounts right after this event while `onProjectShapesChange` stays
+      // mounted on `Home` and still guards against deleted designs.
+      if (switchProjectSaveRef.current && !knownInvalid) {
+        emitClosedOrFallbackSnapshot(canonicalNext, serialized, null, false, true);
+        const onlyOverRevision = lastSentRevisionRef.current;
+        const rebuild = rebuildGroupForSaveRef.current;
+        cancelBackgroundOpenGroupSave();
+        if (rebuild && !editorClosedRef.current) {
+          const sourceProjectId = projectId;
+          const notesSnapshot = notesRef.current.slice();
+          const levelsSnapshot = levels.slice();
+          const infoSnapshot = { ...projectInfoRef.current };
+          const workspaceSnapshot = workspaceSettingsRef.current;
+          const snapGridSnapshot = snapGridRef.current;
+          const elevationSnapshot = placementElevationRef.current;
+          const workplaneSnapshot = placementWorkplaneRef.current;
+          const historySnapshot = historyRef.current.slice();
+          const historyIndexSnapshot = historyIndexRef.current;
+          const selectedSnapshot = selectedIdsRef.current.slice();
+          const assetsSnapshot = projectAssetsRef.current.slice();
+          const attachmentsSnapshot = projectAttachmentsRef.current.slice();
+          const openCountsSnapshot = new Map<string, number>();
+          openGroupHistoryRef.current.forEach((entryLevels, fp) => {
+            openCountsSnapshot.set(fp, entryLevels.length);
+          });
+          const saveCallback = onProjectShapesChange;
+          void closeOpenGroupsAsync(
+            canonicalNext,
+            notesSnapshot,
+            levelsSnapshot,
+            (original, parts, painted) => rebuild(original, parts, painted, { quiet: true, signal: undefined }),
+          ).then((outcome) => {
+            if (!outcome.ok) return;
+            const stored = historyForClosedOpenGroups(
+              historySnapshot,
+              historyIndexSnapshot,
+              (entry) => openCountsSnapshot.get(entry.fingerprint) ?? 0,
+              outcome.shapes,
+              outcome.notes,
+              closedSelectionIds(selectedSnapshot, outcome.shapes, levelsSnapshot),
+              workplaneSnapshot,
+              workspaceSnapshot.historyLimit,
+              Date.now(),
+            );
+            saveCallback({
+              projectId: sourceProjectId,
+              shapes: outcome.shapes,
+              history: stored.entries,
+              historyIndex: stored.index,
+              assets: assetsSnapshot,
+              attachments: attachmentsSnapshot,
+              projectName: infoSnapshot.projectName,
+              projectCreatedAt: infoSnapshot.projectCreatedAt,
+              workspace: workspaceSnapshot,
+              snapGrid: snapGridSnapshot,
+              placementElevation: elevationSnapshot,
+              placementWorkplane: workplaneSnapshot,
+              sketchPlacementWorkplane: workplaneSnapshot,
+              immediate: true,
+              onlyOverRevision,
+            });
+          }).catch(() => undefined);
+        }
         return;
       }
       const isHeavyDeferred = !knownInvalid
@@ -7712,7 +7794,10 @@ export function LayerlingEditor({
         openGroupSavePendingRef.current = true;
         openGroupHeavyTimerRef.current = window.setTimeout(() => {
           openGroupHeavyTimerRef.current = null;
-          if (editorClosedRef.current || projectInteractionActiveRef.current || openGroupsRef.current.length === 0) return;
+          if (editorClosedRef.current || projectInteractionActiveRef.current || openGroupsRef.current.length === 0) {
+            if (!openGroupSaveInFlightRef.current) openGroupSavePendingRef.current = false;
+            return;
+          }
           const latestCanonical = canonicalShapeList(shapesRef.current);
           startBackgroundOpenGroupClose(latestCanonical, openGroupsRef.current, false);
         }, HEAVY_OPEN_GROUP_REBUILD_IDLE_MS);
@@ -7873,8 +7958,18 @@ export function LayerlingEditor({
     };
     // The offer to reload after an update asks for the open design to be written first;
     // pagehide can fire while visibilityState is still "visible" (reload/navigation), so flush unconditionally.
-    const saveNow = () => {
-      saveProjectShapesNow();
+    const saveNow = (event?: Event) => {
+      const reason = (event as CustomEvent<{ reason?: string }> | undefined)?.detail?.reason;
+      const isBeforeUnload = reason === "beforeunload";
+      const isSwitch = reason === "switch";
+      if (isBeforeUnload) beforeUnloadProjectSaveRef.current = true;
+      if (isSwitch) switchProjectSaveRef.current = true;
+      try {
+        saveProjectShapesNow();
+      } finally {
+        if (isBeforeUnload) beforeUnloadProjectSaveRef.current = false;
+        if (isSwitch) switchProjectSaveRef.current = false;
+      }
       flushServerSaveNowRef.current();
     };
     const saveOnPageHide = () => {
@@ -24660,7 +24755,7 @@ export function LayerlingEditor({
           ? await buildBlendShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, signal, { quiet, stopAtWork: quiet })
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
-          ? await rebuildSketchLoft(original, original.hole ? buildParts.map((part) => withHoleMode(part, false)) : buildParts, geometryAbortRef.current?.signal)
+          ? await rebuildSketchLoft(original, original.hole ? buildParts.map((part) => withHoleMode(part, false)) : buildParts, signal)
           : operation === "bundle"
           ? { group: madeToKeep(() => groupedShape(buildParts)) }
           : await buildGroupedShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, signal, { quiet, stopAtWork: quiet });

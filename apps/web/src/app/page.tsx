@@ -1,6 +1,7 @@
 "use client";
 
 import { sliceStartSafe } from "@/lib/exportNames";
+import { lateSaveStillFits } from "@/lib/lateSave";
 import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import {
@@ -3362,7 +3363,7 @@ export default function Home() {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
       // before it hands them on), so the tab would close without a word. Asking the editor to hand them on now
       // is done at once and does nothing when nothing waits.
-      window.dispatchEvent(new Event(SAVE_NOW_EVENT));
+      window.dispatchEvent(new CustomEvent(SAVE_NOW_EVENT, { detail: { reason: "beforeunload" } }));
       // Also once a save has failed: the newest state lives only in this tab then (#1652).
       if (!hasPendingSave() && unsavedProjectsRef.current.size === 0 && !hasUnstoredSketchDrafts()) return;
       // "Reload anyway" in the update notice was the answer already (#1639).
@@ -3950,7 +3951,7 @@ export default function Home() {
     // manager), and the editor is taken down with it: what waits there for a pause, a half drawn sketch too, is stored
     // first. Here and not as the editor goes: it goes as well where its design was deleted or replaced by a backup.
     const leaving = activeProjectIdRef.current;
-    if (leaving && leaving !== projectId) window.dispatchEvent(new Event(SAVE_NOW_EVENT));
+    if (leaving && leaving !== projectId) window.dispatchEvent(new CustomEvent(SAVE_NOW_EVENT, { detail: { reason: "switch" } }));
     if (projectId && typeof window !== "undefined" && !options.allowMissingFromStorage) {
       const deleted = isDesignDeleted(deletedProjectIdsRef.current, readDeletedDesignMarks());
       const storedProjects = joinDesignLists(readStoredProjects(undefined, deleted).projects, projectsRef.current, deleted);
@@ -4425,9 +4426,21 @@ export default function Home() {
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
     clearSketchDraftUpTo?: number;
+    onlyOverRevision?: number;
   }) => {
     // Deleted meanwhile, here or in another tab: what its editor still hands on would bring its shapes back.
     if (isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId)) return;
+    // Every save gets the newest revision, a late one too: it would write over what was changed since.
+    if (snapshot.onlyOverRevision !== undefined && !lateSaveStillFits(
+      snapshot.onlyOverRevision,
+      [
+        projectShapesByIdRef.current[snapshot.projectId]?.revision,
+        projectsRef.current.find((project) => project.id === snapshot.projectId)?.revision,
+        newestRequestedRevision.get(snapshot.projectId),
+        otherTabSavedRevisionRef.current.has(snapshot.projectId) ? Infinity : undefined,
+      ],
+      activeProjectIdRef.current === snapshot.projectId,
+    )) return;
     // Newer than every revision the design has, or the cache and the storage below would throw this edit away (#1652).
     const revision = nextProjectRevision(
       Date.now(),

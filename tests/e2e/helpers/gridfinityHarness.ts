@@ -31,8 +31,45 @@ export function plate(extra: Partial<CadModifierGridfinityPart> = {}): CadModifi
   return { width: 84, depth: 42, height: 5, gridfinityType: "baseplate", gridfinityLip: false, gridfinityMagnets: false, ...extra };
 }
 
+const meshMetricsCache = new Map<string, { volume: number; min: number[]; max: number[] }>();
+const solidCache = new Map<string, ShapeHandle>();
+
+function meshMetrics(part: CadModifierGridfinityPart) {
+  const key = JSON.stringify(part);
+  let metrics = meshMetricsCache.get(key);
+  if (!metrics) {
+    const triangles = gridfinityLabelledTriangles(runtime, part);
+    const min = [Infinity, Infinity, Infinity];
+    const max = [-Infinity, -Infinity, -Infinity];
+    for (const tri of triangles) {
+      for (const v of tri) {
+        if (v[0] < min[0]) min[0] = v[0];
+        if (v[1] < min[1]) min[1] = v[1];
+        if (v[2] < min[2]) min[2] = v[2];
+        if (v[0] > max[0]) max[0] = v[0];
+        if (v[1] > max[1]) max[1] = v[1];
+        if (v[2] > max[2]) max[2] = v[2];
+      }
+    }
+    metrics = { volume: trianglesVolume(triangles), min, max };
+    meshMetricsCache.set(key, metrics);
+  }
+  return metrics;
+}
+
+/** Share repeated Gridfinity solids within a file (OCCT operations do not mutate the input solid). */
+export function cachedSolid(part: CadModifierGridfinityPart): ShapeHandle {
+  const key = JSON.stringify(part);
+  let solid = solidCache.get(key);
+  if (!solid) {
+    solid = gridfinityPartSolid(cad, part);
+    solidCache.set(key, solid);
+  }
+  return solid;
+}
+
 export function meshVolume(part: CadModifierGridfinityPart) {
-  return trianglesVolume(gridfinityLabelledTriangles(runtime, part));
+  return meshMetrics(part).volume;
 }
 
 export function trianglesVolume(triangles: number[][][]) {
@@ -40,10 +77,8 @@ export function trianglesVolume(triangles: number[][][]) {
 }
 
 export function meshBounds(part: CadModifierGridfinityPart) {
-  const min = [Infinity, Infinity, Infinity];
-  const max = [-Infinity, -Infinity, -Infinity];
-  gridfinityLabelledTriangles(runtime, part).flat().forEach((v) => v.forEach((n, i) => { min[i] = Math.min(min[i], n); max[i] = Math.max(max[i], n); }));
-  return { min, max };
+  const { min, max } = meshMetrics(part);
+  return { min: [...min], max: [...max] };
 }
 
 export function overlap(a: ShapeHandle, b: ShapeHandle) {
@@ -67,7 +102,7 @@ export function material(solid: ShapeHandle, x: number, z: number, y0: number, y
 /** One valid solid with the mesh's volume and box, and no edge shorter than the kernel keeps. */
 export function expectBuilt(part: CadModifierGridfinityPart, tolerance = 0.002) {
   const context = JSON.stringify(part);
-  const solid = gridfinityPartSolid(cad, part);
+  const solid = cachedSolid(part);
   expect(cad.isValid(solid), context).toBe(true);
   expect(cad.isSolid(solid) ? 1 : cad.getSubShapes(solid, "solid").length, context).toBe(1);
   const exact = Math.abs(cad.getVolume(solid));

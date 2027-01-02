@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { WorkplaneShape } from "@/types/layerling";
-import { cadProfileSolidMismatch } from "@/lib/cadProfileSolid";
-import { body, cad, shape, trueBounds } from "./helpers/taperedBodiesHarness";
+import { body, shape, trueBounds } from "./helpers/taperedBodiesHarness";
+import { checkTaperedOutline, outlinePlacementsOf } from "./helpers/taperedOutlinesCheck";
 
 /*
  * Tapered and leaning outline shapes (stars, hearts, slots, honeycombs, window frames, knurls) as exact lofts.
- * Kept in its own file so it runs in parallel with cadTaperedBodies.e2e.ts and cadTaperedTwists.e2e.ts.
+ * Heavy chamfered/leaning/round knurl cases live in cadTaperedOutlinesRoundKnurl.e2e.ts and
+ * cadTaperedOutlinesChamferedKnurls.e2e.ts so CI runs them in parallel with cadTaperedBodies.e2e.ts and cadTaperedTwists.e2e.ts.
  */
 
 describe("tapered and leaning outline shapes: exact lofts", () => {
@@ -26,27 +27,14 @@ describe("tapered and leaning outline shapes: exact lofts", () => {
     // #630: a knurl takes taper, lean and twist; its 45 degree ends narrow with it.
     ["a tapered knurl without chamfer", shape("knurl", { width: 30, depth: 30, height: 20, knurlCount: 24, knurlDepth: 1, knurlChamfer: 0, taperTopWidth: 18, taperTopDepth: 18 })],
     ["a tapered knurl with chamfered ends", shape("knurl", { width: 30, depth: 30, height: 20, knurlCount: 24, knurlDepth: 1, knurlChamfer: 1.5, taperTopWidth: 18, taperTopDepth: 18 })],
-    ["a tapered, leaning round knurl with chamfered ends", shape("knurl", { width: 30, depth: 30, height: 20, knurlPattern: "round", knurlCount: 20, knurlDepth: 1, knurlChamfer: 1, taperBottomWidth: 24, taperBottomDepth: 24, taperTopWidth: 36, taperTopDepth: 36, extrudeTopOffsetX: 4, extrudeTopOffsetZ: -3 })],
-    ["a twisted knurl with chamfered ends", shape("knurl", { width: 30, depth: 30, height: 20, knurlCount: 16, knurlDepth: 1, knurlChamfer: 1, extrudeTwist: 45 })],
     ["a twisted knurl without chamfer", shape("knurl", { width: 30, depth: 30, height: 20, knurlCount: 16, knurlDepth: 1, knurlChamfer: 0, extrudeTwist: 45 })],
     // Chamfers from a quarter of the height up to the largest the panel allows: the two cones nearly meet in the middle.
     ["a tapered knurl chamfered a quarter of its height", shape("knurl", { height: 10, knurlCount: 24, knurlDepth: 0.6, knurlChamfer: 2.5, taperTopWidth: 16, taperTopDepth: 16 })],
     ["a tapered knurl with the largest chamfer", shape("knurl", { height: 10, knurlCount: 24, knurlDepth: 0.6, knurlChamfer: 4.95, taperTopWidth: 16, taperTopDepth: 16 })],
-    ["a leaning knurl with a large chamfer", shape("knurl", { height: 10, knurlCount: 24, knurlDepth: 0.6, knurlChamfer: 3, extrudeTopOffsetX: 3 })],
-    ["a tapered, leaning round knurl with a large chamfer", shape("knurl", { height: 10, knurlPattern: "round", knurlCount: 18, knurlDepth: 0.6, knurlChamfer: 4, taperTopWidth: 16, taperTopDepth: 16, extrudeTopOffsetX: 3 })],
   ];
 
-  const outlinePlacement = { x: 12.5, z: -7, elevation: 4, rotation: 33, rotationX: 90, rotationZ: 15, mirrorX: true };
-  const outlinePlacements: Array<[string, string, WorkplaneShape]> = outlineCases.flatMap(([name, source]) => [
-    [name, "where the display mesh stands", source],
-    [name, "turned and mirrored", { ...source, ...outlinePlacement }],
-  ]);
-
-  it.each(outlinePlacements)("builds %s %s", (_name, _place, placed) => {
-    const { solid, expected } = body(placed);
-    expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
-    trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.15));
-    expect(Math.abs(cad.getVolume(solid) / expected.volume - 1)).toBeLessThan(0.015);
+  it.each(outlinePlacementsOf(outlineCases))("builds %s %s", (_name, _place, placed) => {
+    checkTaperedOutline(placed);
   });
 
   // Fine grooves twisted: the smooth loft must not swing out between its sections.

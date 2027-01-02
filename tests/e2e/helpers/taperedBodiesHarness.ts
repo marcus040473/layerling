@@ -125,13 +125,22 @@ export function taperedVolume(area: number, height: number, a0: number, c0: numb
   return area * height * (a0 * c0 + (a0 * (c1 - c0) + c0 * (a1 - a0)) / 2 + ((a1 - a0) * (c1 - c0)) / 3);
 }
 
+const localSolidCache = new Map<string, ShapeHandle>();
+
 export function body(source: WorkplaneShape, kind: "loft" | "extrusion" = "loft") {
   const profile = cadModifierProfileForShape(source);
   expect(profile?.kind).toBe(kind);
   const mesh = worldMesh(source);
   const expected = cadProfileExpectation(mesh.vertices, mesh.faces);
   const part = { ...(profile as CadModifierProfilePart), expected };
-  const local = profileExtrusionSolid(cad, part);
+  // profileExtrusionSolid builds the local solid independently of part.transform and part.expected;
+  // reuse it across placements (e.g. unplaced vs turned and mirrored) within the same file.
+  const localKey = JSON.stringify({ ...profile, transform: undefined, expected: undefined });
+  let local = localSolidCache.get(localKey);
+  if (!local) {
+    local = profileExtrusionSolid(cad, part);
+    localSolidCache.set(localKey, local);
+  }
   const t = part.transform;
   const solid = !t ? local : cadTransformRequiresGeneralTransform(t) ? cad.generalTransform(local, t) : cad.transform(local, t);
   expect(cad.isSolid(solid)).toBe(true);
