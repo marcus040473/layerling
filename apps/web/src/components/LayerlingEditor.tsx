@@ -40965,7 +40965,8 @@ export function LayerlingEditor({
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           presentationMode={viewMode.mode === "presentation"}
-          xrayView={xrayView}
+          // The presentation shows the design as it is.
+          xrayView={xrayView && !presentationOn}
           onToggleXray={() => setXrayView((current) => !current)}
           presentationPlates={plateIds}
           onToggleWorkplaneHidden={() => {

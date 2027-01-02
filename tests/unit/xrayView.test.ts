@@ -38,6 +38,16 @@ describe("X-ray view", () => {
     expect(xrayLook(hidden)).toBe(hidden);
   });
 
+  it("leaves a tool's preview solid, such as the red overlap of Check clearance", () => {
+    const overlap = body({ id: "clearance-overlap-0", previewOnly: true, locked: true });
+    expect(xrayLook(overlap)).toBe(overlap);
+  });
+
+  it("stays out of the presentation, which shows the design as it is", () => {
+    const editorSource = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    expect(editorSource).toContain("xrayView={xrayView && !presentationOn}");
+  });
+
   it("suspends X-ray inside showWholeDesign for design thumbnails and restores it afterwards", () => {
     const shape = body({ id: "solid-1" });
     const state = {
