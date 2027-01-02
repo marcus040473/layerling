@@ -681,12 +681,12 @@ export function tuftRimShare(u: number, v: number, f: TuftFrame) {
   return RIM.share;
 }
 
-/** The places of a roll to cut the mesh along, its seam's sides and the plain frame's wall included; `outlined`: outlines end it too (see TuftPoint.edge), `framed`: it ends short of the edge. */
-export function tuftRimCuts(f: TuftFrame, outlined: boolean, framed: boolean) {
+/** The places of a roll to cut the mesh along, its seam's sides and the plain frame's wall included; `outlined`: outlines end it too (see TuftPoint.edge), `framed`: it ends short of the edge, `narrowed`: on some outlined face it has no seam for want of room. */
+export function tuftRimCuts(f: TuftFrame, outlined: boolean, framed: boolean, narrowed = false) {
   if (!f.rim) return [];
   const { u, v, edge, seamU, seamV, seamEdge, steps } = f.rim;
   const places = new Set<number>([0]);
-  const ways = f.ball ? [[edge, seamEdge]] : [...(f.rangeU ? [[u, seamU]] : []), ...(f.rangeV ? [[v, seamV]] : []), ...(outlined ? [[edge, seamEdge]] : [])];
+  const ways = f.ball ? [[edge, seamEdge]] : [...(f.rangeU ? [[u, seamU]] : []), ...(f.rangeV ? [[v, seamV]] : []), ...(outlined ? [[edge, seamEdge], ...(narrowed && seamEdge > 0 ? [[edge, 0]] : [])] : [])];
   for (const [width, seam] of ways) {
     const from = seam / width;
     if (from > 0) places.add(from / 2);

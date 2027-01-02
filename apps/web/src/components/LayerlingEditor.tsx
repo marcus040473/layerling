@@ -258,7 +258,7 @@ import { clampShellStackHeight, normalizeShellStackFoot, SHELL_STACK_GRIP_SIDES,
 import { normalizeShellFloor, shellFloorApplies, shellMaxFloor } from "@/lib/shellFloor";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
 import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
-import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellDrawerMustFit, shellDrawerOffered, shellGridEstimate, shellKeptForOpenings, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
+import { DIVIDERS_WITH_GRID_MESSAGE, mcpShellGridMagnetParams, type ShellGridMagnet, shellGridFloor, shellGridToolSettings, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellDrawerMustFit, shellDrawerOffered, shellGridEstimate, shellKeptForOpenings, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
 import { shellPocketOutlines } from "@/lib/shellWalls";
 import { RAILS_NEED_SIDE_MESSAGE, SHELL_RAIL_KINDS, clampShellRailSize, shellRailSeat } from "@/lib/shellRailLimits";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShelfCount, clampShellShelfHeight, clampShellShelfSpacing, clampShellShelfWidth, shellShelfEntry } from "@/lib/shellShelfLimits";
@@ -270,7 +270,7 @@ import { createLatestJobRunner, shellPreviewGroup, shellPreviewKey } from "@/lib
 import { arrayOverallSize, boxFootprint, turnedFootprint, type ArrayFootprint, type ArrayPlacement } from "@/lib/arrayOverallSize";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, PLATE_GAP, hiddenPlates, isPlateHidden, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
@@ -476,6 +476,7 @@ import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugRepo
 import { formatGapWithUnit, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { setFieldSnapStep, setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
+import { holdPageZoom } from "@/lib/holdPageZoom";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { joinWrapBounds, meshWrapBounds, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
@@ -776,9 +777,9 @@ function shellToolFloor(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTo
   return own === null ? tool.thickness : Math.min(own, shellMaxFloor(body.height, tool.thickness, tool.openings));
 }
 /** About how high dividers stand from the floor to the rim in a body hollowed with these settings, in mm. */
-function shellDividerFullHeight(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTool & { gridMagnets?: boolean; gridScrews?: boolean }) {
+function shellDividerFullHeight(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTool & { gridMagnets?: boolean; gridMagnet?: ShellGridMagnet; gridScrews?: boolean }) {
   const own = shellToolFloor(body, tool);
-  const floor = (tool.gridCells ?? 0) > 0 ? shellGridFloor({ magnets: tool.gridMagnets, screws: tool.gridScrews }) : own;
+  const floor = (tool.gridCells ?? 0) > 0 ? shellGridFloor({ magnets: tool.gridMagnets, magnet: tool.gridMagnet, screws: tool.gridScrews }) : own;
   return Math.max(0, Math.round((body.height - floor) * 10) / 10);
 }
 
@@ -4308,6 +4309,9 @@ export function LayerlingEditor({
   }, [workspaceSettings]);
   // Every number field without a wheel of its own takes the wheel once clicked into.
   useEffect(() => installWheelForNumberFields(window), []);
+  // Ctrl/Cmd + wheel (and trackpad pinch) never zoom the browser page while the editor is open (Discussion #2837).
+  // Installed after installWheelForNumberFields so focused number fields still step first in the bubble phase.
+  useEffect(() => (editorOpen ? holdPageZoom(window) : undefined), [editorOpen]);
   // Hover hints off (Discussion #2400): the browser's own title hints are taken away while the mouse is over them.
   // Or only over the 3D view and the sketch, with the ribbon's hints kept (Discussion #2459).
   useEffect(
@@ -5177,7 +5181,7 @@ export function LayerlingEditor({
    */
   const shellRunRef = useRef(0);
   const shellCancelAbortRef = useRef<AbortController | null>(null);
-  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; copyAs?: OffsetCopyRole; thickness: number; openings: ShellOpenings; edges: ShellEdges; outward?: boolean; clearance?: number; keepOriginal?: boolean; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; floor?: number | null; openWall?: ShellOpenWall | null; busy: boolean; cancelDisabled?: boolean; cancelled?: boolean; error: string | null; simplifyId?: string } | null>(null);
+  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; copyAs?: OffsetCopyRole; thickness: number; openings: ShellOpenings; edges: ShellEdges; outward?: boolean; clearance?: number; keepOriginal?: boolean; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridMagnet?: ShellGridMagnet; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; floor?: number | null; openWall?: ShellOpenWall | null; busy: boolean; cancelDisabled?: boolean; cancelled?: boolean; error: string | null; simplifyId?: string } | null>(null);
   const shellToolKind = shellTool ? (shellTool.mode ?? "hollow") : null;
   useEffect(() => {
     shellRunRef.current += 1;
@@ -8247,7 +8251,7 @@ export function LayerlingEditor({
     const relay = feature.kind === "fillet" || feature.kind === "chamfer" || feature.kind === "chamfillet" ? newerEdgeTreatmentsToRelay(selectedShape, entry.id) : null;
     if (feature.kind === "shell") {
       closeConflictingTools("shell");
-      setShellTool({ thickness: feature.amount, openings: feature.openings ?? "top", edges: feature.shellEdges ?? "round", ...(feature.shellOutward ? { outward: true, clearance: feature.shellClearance ?? 0 } : {}), ...(feature.shellStack ? { stack: feature.shellStack } : {}), ...(feature.shellStackFoot ? { stackFoot: feature.shellStackFoot } : {}), ...(feature.shellGrid ? { gridCells: feature.shellGrid.cells, gridFit: feature.shellGrid.fit === true, gridMagnets: feature.shellGrid.magnets === true, gridScrews: feature.shellGrid.screws === true } : {}), ...(feature.shellDividers ? { dividers: feature.shellDividers } : {}), ...(feature.shellShelf ? { shelf: feature.shellShelf, shelfHeight: feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(feature.shellShelfSlope ? { shelfSlope: true } : {}), ...(feature.shellShelfCount ? { shelfCount: feature.shellShelfCount, shelfSpacing: feature.shellShelfSpacing } : {}) } : {}), ...(feature.shellFloor ? { floor: feature.shellFloor } : {}), busy: false, error: null });
+      setShellTool({ thickness: feature.amount, openings: feature.openings ?? "top", edges: feature.shellEdges ?? "round", ...(feature.shellOutward ? { outward: true, clearance: feature.shellClearance ?? 0 } : {}), ...(feature.shellStack ? { stack: feature.shellStack } : {}), ...(feature.shellStackFoot ? { stackFoot: feature.shellStackFoot } : {}), ...(feature.shellGrid ? shellGridToolSettings(feature.shellGrid) : {}), ...(feature.shellDividers ? { dividers: feature.shellDividers } : {}), ...(feature.shellShelf ? { shelf: feature.shellShelf, shelfHeight: feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(feature.shellShelfSlope ? { shelfSlope: true } : {}), ...(feature.shellShelfCount ? { shelfCount: feature.shellShelfCount, shelfSpacing: feature.shellShelfSpacing } : {}) } : {}), ...(feature.shellFloor ? { floor: feature.shellFloor } : {}), busy: false, error: null });
     } else if (feature.kind === "offset") {
       closeConflictingTools("shell");
       setShellTool({ mode: "offset", thickness: feature.amount, shrink: feature.offsetShrink === true, sideways: feature.offsetSideways === true, keepCopy: false, copyAs: "hole", openings: "none", edges: feature.shellEdges ?? "round", busy: false, error: null });
@@ -14424,7 +14428,7 @@ export function LayerlingEditor({
         ...(hollow.shellOutward ? { outward: true, clearance: hollow.shellClearance ?? 0 } : {}),
         ...(hollow.shellStack ? { stack: hollow.shellStack } : {}),
         ...(hollow.shellStackFoot ? { stackFoot: hollow.shellStackFoot } : {}),
-        ...(hollow.shellGrid ? { gridCells: hollow.shellGrid.cells, gridFit: hollow.shellGrid.fit === true, ...(hollow.shellGrid.magnets ? { gridMagnets: true } : {}), ...(hollow.shellGrid.screws ? { gridScrews: true } : {}) } : {}),
+        ...(hollow.shellGrid ? shellGridToolSettings(hollow.shellGrid) : {}),
         ...(hollow.shellDividers ? { dividers: hollow.shellDividers } : {}),
         ...(hollow.shellShelf ? { shelf: hollow.shellShelf, shelfHeight: hollow.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(hollow.shellShelfSlope ? { shelfSlope: true } : {}), ...(hollow.shellShelfCount ? { shelfCount: hollow.shellShelfCount, shelfSpacing: hollow.shellShelfSpacing } : {}) } : {}),
         ...(hollow.shellFloor ? { floor: hollow.shellFloor } : {}),
@@ -16860,7 +16864,7 @@ export function LayerlingEditor({
     const inner = shellSizingBody(target);
     const gridMax = shellGridEstimate(shapeWidth(inner), shapeDepth(inner), thickness).max;
     const gridCells = tool.gridCells ?? 0;
-    const grid = normalizeShellGrid({ cells: gridCells > 0 && gridCells >= gridMax ? MAX_SHELL_GRID_CELLS : gridCells, fit: tool.gridFit, magnets: tool.gridMagnets, screws: tool.gridScrews });
+    const grid = normalizeShellGrid({ cells: gridCells > 0 && gridCells >= gridMax ? MAX_SHELL_GRID_CELLS : gridCells, fit: tool.gridFit, magnets: tool.gridMagnets, magnet: tool.gridMagnet, screws: tool.gridScrews });
     // Not with a Gridfinity floor: its bins fill the cells.
     const dividers = grid ? null : normalizeShellDividers(tool.dividers);
     const shelf = tool.shelf ? { width: tool.shelf, height: tool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(tool.shelfSlope ? { slope: true } : {}), ...((tool.shelfCount ?? 1) > 1 ? { count: tool.shelfCount, spacing: tool.shelfSpacing ?? DEFAULT_SHELL_SHELF_SPACING } : {}) } : undefined;
@@ -32517,10 +32521,11 @@ export function LayerlingEditor({
         if (params.stackGripSides !== undefined && (!Array.isArray(params.stackGripSides) || params.stackGripSides.some((side) => !SHELL_STACK_GRIP_SIDES.includes(side as ShellStackGripSide)))) {
           throw new Error(`stackGripSides must be a list of ${SHELL_STACK_GRIP_SIDES.join(", ")}`);
         }
-        mcpCheckFiniteNumbers(params, ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "stackGripDepth", "stackGripHeight", "dividersX", "dividersZ", "dividerHeight", "dividerThickness", "scoopRadius", "insertPlay", "insertKnobSize", "insertRailSize", "shelfHeight", "shelfCount", "shelfSpacing", "openWallCell", "openWallWeb", "openWallSeed"]);
+        mcpCheckFiniteNumbers(params, ["gridCells", "gridMagnetDiameter", "gridMagnetHeight", "gridMagnetGap", "stackGrip", "stackGripAt", "pocketFill", "stackGripDepth", "stackGripHeight", "dividersX", "dividersZ", "dividerHeight", "dividerThickness", "scoopRadius", "insertPlay", "insertKnobSize", "insertRailSize", "shelfHeight", "shelfCount", "shelfSpacing", "openWallCell", "openWallWeb", "openWallSeed"]);
         mcpCheckPositiveNumbers(params, ["thickness", "floor"]);
         mcpCheckPositiveNumbers(params, ["stack", "shelf", "clearance"], { allowZero: true });
         mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
+        mcpCheckEnum(params.gridMagnetShape, ["round", "hex"], "gridMagnetShape");
         mcpCheckEnum(params.insertKnob, SHELL_INSERT_KNOB_KINDS, "insertKnob");
         mcpCheckEnum(params.insertRails, SHELL_RAIL_KINDS, "insertRails");
         mcpCheckEnum(params.insertFront, SHELL_INSERT_FRONT_KINDS, "insertFront");
@@ -32540,7 +32545,7 @@ export function LayerlingEditor({
         // Outward the outer corners are sharp unless asked otherwise, as in the Hollow panel.
         const edges: ShellEdges = params.edges === "sharp" || (params.outward === true && params.edges !== "round") ? "sharp" : "round";
         const stack = typeof params.stack === "number" && params.stack > 0 ? clampShellStackHeight(params.stack) : 0;
-        const grid = normalizeShellGrid({ cells: params.gridCells, fit: params.gridFit === true, magnets: params.gridMagnets === true, screws: params.gridScrews === true });
+        const grid = normalizeShellGrid({ cells: params.gridCells, fit: params.gridFit === true, magnets: params.gridMagnets === true, magnet: { diameter: params.gridMagnetDiameter, height: params.gridMagnetHeight, gap: params.gridMagnetGap, shape: params.gridMagnetShape }, screws: params.gridScrews === true });
         const dividers = normalizeShellDividers({ x: params.dividersX, z: params.dividersZ, height: params.dividerHeight, thickness: params.dividerThickness, ...(params.dividerWalls !== undefined ? { manual: true, walls: shellSettingsList(params.dividerWalls) } : {}), ...(params.scoops !== undefined ? { scoops: shellSettingsList(params.scoops), scoopRadius: params.scoopRadius } : {}), ...(params.pockets !== undefined ? { pockets: shellSettingsList(params.pockets), pocketFill: params.pocketFill } : {}), ...(params.dividerInsert === true ? { insert: true, insertPlay: params.insertPlay, insertKnob: params.insertKnob, insertKnobSize: params.insertKnobSize, insertRails: params.insertRails, insertRailSize: params.insertRailSize, insertFront: params.insertFront } : {}) });
         if (grid && dividers) throw new Error(DIVIDERS_WITH_GRID_MESSAGE);
         const stackFoot = stack > 0 ? normalizeShellStackFoot({ hollow: params.stackHollow === true, grip: params.stackGrip, gripDepth: params.stackGripDepth, gripSides: params.stackGripSides, gripHeight: params.stackGripHeight, gripAt: params.stackGripAt }) : null;
@@ -32630,7 +32635,7 @@ export function LayerlingEditor({
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
         const standing = lids.shapes.find((shape) => shape.id === modifiedShape.id) ?? modifiedShape;
-        return withMcpLimitNote({ object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true, clearance, ...(clearance > 0 ? { clearanceSides } : {}) } : {}), ...(keepsOriginal ? { original: target.id } : {}), ...(outwardHollowNote(body, modifiedShape, keepsOriginal) ? { paintRemoved: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) }, { ...params, ...lists }, mcpHollowUsed({ thickness, floor, clearance: outward ? clearance : null, stack, stackFoot, grid, dividers, shelf, openWall }));
+        return withMcpLimitNote({ object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true, clearance, ...(clearance > 0 ? { clearanceSides } : {}) } : {}), ...(keepsOriginal ? { original: target.id } : {}), ...(outwardHollowNote(body, modifiedShape, keepsOriginal) ? { paintRemoved: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true, ...mcpShellGridMagnetParams(grid.magnet) } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) }, { ...params, ...lists }, mcpHollowUsed({ thickness, floor, clearance: outward ? clearance : null, stack, stackFoot, grid, dividers, shelf, openWall }));
       }
 
       if (command.action === "offset_object") {
@@ -33678,7 +33683,7 @@ export function LayerlingEditor({
 
       if (command.action === "build_plates") {
         // The build plates of the design (Discussion #456), as the plate bar handles them. Plates count from 1 here.
-        mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show"], "action");
+        mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show", "hide"], "action");
         const op = params.action === undefined ? "list" : mcpString(params.action, "list");
         const plateArg = (value: unknown, name: string) => {
           const number = mcpCoordinate(value);
@@ -33721,19 +33726,45 @@ export function LayerlingEditor({
           const perRow = mcpCoordinate(params.perRow);
           if (!Number.isInteger(perRow) || perRow < 0 || perRow >= MAX_BUILD_PLATES) throw new Error(`perRow must be a whole number from 0 (all plates in one row) to ${MAX_BUILD_PLATES - 1}`);
           buildPlates.setPerRow(perRow);
+        } else if (op === "hide") {
+          if (params.others !== undefined && typeof params.others !== "boolean") throw new Error("others must be true or false");
+          const index = plateArg(params.plate, "plate");
+          commitRefusalRef.current = null;
+          if (params.others === true) {
+            const result = buildPlates.toggleOtherPlatesHidden(index, true);
+            if (result.noOthers) throw new Error(t("plates.noOtherBodies"));
+            if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+            extra = { hiddenOthersOf: index + 1, changed: result.changed };
+          } else {
+            const result = buildPlates.setPlateHidden(index, true);
+            if (result.empty) throw new Error(t("plates.hideEmpty"));
+            if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+            extra = { hidden: index + 1, changed: result.changed };
+          }
         } else if (op === "show") {
           const from = params.plate === undefined ? 0 : plateArg(params.plate, "plate");
           const to = params.plate === undefined ? buildPlateCount(workspaceSettingsRef.current) - 1 : from;
-          if (params.plate !== undefined) buildPlates.select(from);
-          else window.layerlingFramePlates?.(from, to);
+          if (params.plate !== undefined) {
+            // Only a plate hidden as a whole: looking at one leaves the bodies hidden on their own alone.
+            if (isPlateHidden(workspaceSettingsRef.current, shapesRef.current, from)) {
+              commitRefusalRef.current = null;
+              const result = buildPlates.setPlateHidden(from, false);
+              if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+              extra = { shown: from + 1, changed: result.changed };
+            }
+            buildPlates.select(from);
+          } else {
+            window.layerlingFramePlates?.(from, to);
+          }
         } else if (op !== "list") {
-          throw new Error("action must be list, add, rename, remove, move, move_objects, arrange, layout or show");
+          throw new Error("action must be list, add, rename, remove, move, move_objects, arrange, layout, show or hide");
         }
         const workspaceNow = viewedWorkspace();
         const shapesNow = viewedShapes();
         const count = buildPlateCount(workspaceNow);
         const bed = printerPresetById(workspaceNow.printer);
         const outside = bed ? plateOverhangs(shapesNow, workspaceNow, bed) : [];
+        const hiddenByPlate = hiddenPlates(workspaceNow, shapesNow);
         return {
           ...extra,
           width: workspaceNow.width,
@@ -33746,6 +33777,7 @@ export function LayerlingEditor({
             label: plateDisplayLabel(workspaceNow, index),
             centerX: plateCenterX(workspaceNow, index),
             centerZ: plateCenterZ(workspaceNow, index),
+            hidden: hiddenByPlate[index],
             ids: shapesNow.filter((shape) => plateOfShape(workspaceNow, shape) === index).map((shape) => shape.id),
             outsideIds: outside.filter((overhang) => plateOfShape(workspaceNow, overhang.shape) === index).map((overhang) => overhang.shape.id),
           })),
@@ -38100,6 +38132,8 @@ export function LayerlingEditor({
     onSnap: snapSelected,
     onShowHidden: showHidden,
     onHideOthers: () => { hideOthers(); },
+    onTogglePlateHidden: () => { buildPlates.togglePlateHidden(); },
+    onHideOtherPlates: () => { buildPlates.toggleOtherPlatesHidden(); },
     onInvertSelection: () => { invertSelection(); },
     onSelectSameColor: () => { selectSameColor(); },
     onKeepSelection: keepSelection,
@@ -38295,6 +38329,7 @@ export function LayerlingEditor({
     onRename: buildPlates.rename,
     onMove: (from: number, to: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.move(from, to); },
     onRemove: (index: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); },
+    onToggleHidden: (others: boolean) => { if (others) buildPlates.toggleOtherPlatesHidden(); else buildPlates.togglePlateHidden(); },
     onArrange: () => { if (!refusePlateChangeInOpenGroup()) buildPlates.arrange(); },
     onPerRow: (perRow: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.setPerRow(perRow); },
     onExport: exportActivePlate,
@@ -38315,6 +38350,7 @@ export function LayerlingEditor({
         onRename={plateBarHandlers.onRename}
         onMove={plateBarHandlers.onMove}
         onRemove={plateBarHandlers.onRemove}
+        onToggleHidden={plateBarHandlers.onToggleHidden}
         onArrange={plateBarHandlers.onArrange}
         perRow={buildPlates.perRow}
         onPerRow={plateBarHandlers.onPerRow}
@@ -38336,6 +38372,7 @@ export function LayerlingEditor({
       plateBarHandlers.onRename,
       plateBarHandlers.onMove,
       plateBarHandlers.onRemove,
+      plateBarHandlers.onToggleHidden,
       plateBarHandlers.onArrange,
       plateBarHandlers.onPerRow,
       plateBarHandlers.onExport,
@@ -38542,6 +38579,11 @@ export function LayerlingEditor({
         onSnap={toolbarHandlers.onSnap}
         onShowHidden={toolbarHandlers.onShowHidden}
         onHideOthers={toolbarHandlers.onHideOthers}
+        onTogglePlateHidden={toolbarHandlers.onTogglePlateHidden}
+        canTogglePlateHidden={!plateBarDisabled && buildPlates.count > 1 && (buildPlates.plates[buildPlates.active]?.bodies ?? 0) > 0}
+        activePlateHidden={Boolean(buildPlates.plates[buildPlates.active]?.hidden)}
+        onHideOtherPlates={toolbarHandlers.onHideOtherPlates}
+        canHideOtherPlates={!plateBarDisabled && buildPlates.count > 1 && buildPlates.plates.some((plate, index) => index !== buildPlates.active && plate.bodies > 0)}
         onInvertSelection={toolbarHandlers.onInvertSelection}
         onSelectSameColor={toolbarHandlers.onSelectSameColor}
         onKeepSelection={toolbarHandlers.onKeepSelection}
@@ -39838,6 +39880,8 @@ export function LayerlingEditor({
           gridFit={shellTool.gridFit === true}
           gridMagnets={shellTool.gridMagnets === true}
           onGridMagnetsChange={(magnets) => setShellTool((current) => current ? { ...current, gridMagnets: magnets, cancelled: false, error: null } : current)}
+          gridMagnet={shellTool.gridMagnet}
+          onGridMagnetChange={(magnet) => setShellTool((current) => current ? { ...current, gridMagnet: { ...current.gridMagnet, ...magnet }, cancelled: false, error: null } : current)}
           gridScrews={shellTool.gridScrews === true}
           onGridScrewsChange={(screws) => setShellTool((current) => current ? { ...current, gridScrews: screws, cancelled: false, error: null } : current)}
           gridMax={shellGridEstimate(shapeWidth(shellSizeBody), shapeDepth(shellSizeBody), shellTool.thickness).max}

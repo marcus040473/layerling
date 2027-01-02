@@ -44,6 +44,8 @@ export type TuftBall = {
   size: () => number;
   /** How far inside the tufting's ends it lies, mm (Infinity: it has none). */
   within: () => number;
+  /** How wide the roll along its ends comes out (see TuftBallBody.roll), mm: what is asked for, or half of what there is for two. */
+  roll: number;
   /** How far round the axis it lies, mm along the nearer end, and how long that end is. */
   round: () => [number, number];
   /** The same as `within` for a place (u, v) of the lattice of `chart`. */
@@ -69,6 +71,8 @@ export type TuftBallBody = {
   /** How far short of a smooth top and bottom it ends, mm. */
   shortTop: number;
   shortBottom: number;
+  /** How much of that is a roll along its ends, which takes less where two do not fit between them. */
+  roll?: number;
 };
 
 /** In as many steps from the top to the bottom the body's outline is taken, and in as many parts round. */
@@ -136,17 +140,23 @@ function outline(P: Float64Array) {
     const lo = known[at], hi = known[Math.min(known.length - 1, at + (k >= lo ? 1 : 0))];
     if (!out[k]) out[k] = hi > lo ? out[lo] + ((k - lo) / (hi - lo)) * (out[hi] - out[lo]) : out[lo];
   }
-  // A body of flat faces has small steps in its outline that are not its shape.
-  const smooth = Float64Array.from(out, (_, k) => {
+  return { radius: out, oval };
+}
+
+/**
+ * The outline without the small steps of a body of flat faces, which are not its shape, from step `from` to `to`. Beyond
+ * these it goes on as it ends: the floor a dome stands on, taken in, made the last millimetres above it seem far longer.
+ */
+function smoothed(radius: Float64Array, from: number, to: number) {
+  return Float64Array.from(radius, (_, k) => {
     let sum = 0, count = 0;
     for (let d = -6; d <= 6; d += 1) {
       const at = k + d;
-      sum += out[at < 0 ? -1 - at : at >= STEPS ? 2 * STEPS - 1 - at : at];
+      sum += radius[clamp(at < 0 ? -1 - at : at >= STEPS ? 2 * STEPS - 1 - at : at, from, to)];
       count += 1;
     }
     return sum / count;
   });
-  return { radius: smooth, oval };
 }
 
 /** A cube's squares blown up are narrowest at its corners, and this much there. */
@@ -242,7 +252,7 @@ function blownUp(body: TuftBallBody, z: number) {
   if (!(last > first) || aside > ASIDE_MOST * area) return null;
 
   // Per step down from the top: the way along the surface, and the height on the ball that keeps every angle.
-  const R = line.radius;
+  const R = smoothed(line.radius, clamp(Math.floor(first / step), 0, STEPS - 1), clamp(Math.ceil(last / step) - 1, 0, STEPS - 1));
   const along = new Float64Array(STEPS + 1), drift = new Float64Array(STEPS + 1);
   for (let k = 0; k < STEPS; k += 1) {
     const at = clamp(k, 1, STEPS - 2), turn = (k + 0.5) * step, flat = Math.min(1, turn / POLE, (Math.PI - turn) / POLE);
@@ -401,6 +411,13 @@ export function tuftBall(body: TuftBallBody, kind: TuftBallKind, asked: number):
     from > 2 ? along[from] + body.shortTop : -Infinity,
     to < STEPS - 2 ? along[to] - body.shortBottom : Infinity,
   ];
+  // Between two ends too close for two rolls these take all there is, a crease in the middle.
+  let roll = body.roll ?? 0;
+  const lacking = (ends[0] - ends[1]) / 2;
+  if (lacking > 0 && lacking < roll) {
+    roll -= lacking;
+    ends[0] = ends[1] = (ends[0] + ends[1]) / 2;
+  }
   /** How far from the axis the tufting's ends lie. */
   const endRadius = ends.map((end) => {
     const k = Number.isFinite(end) ? along.findIndex((at) => at >= end) : -1;
@@ -460,6 +477,7 @@ export function tuftBall(body: TuftBallBody, kind: TuftBallKind, asked: number):
     place: (f) => placeOf(way, f),
     beside: (plane) => dot(way, planes[plane]) * here,
     within: () => inEnds(arc),
+    roll,
     round: () => {
       const wide = endRadius[arc - ends[0] < ends[1] - arc ? 0 : 1];
       return [(Math.atan2(way[1], way[0]) + Math.PI) * wide, 2 * Math.PI * wide];
