@@ -69,6 +69,7 @@ function hasParametricState(shape: WorkplaneShape): boolean {
     || shape.linearCarriage
     || shape.foldingHandle
     || shape.frenchCleat
+    || shape.drawerCabinet
     || shape.sbcBoard
     || shape.toolInsert
     || shape.lightLetters
@@ -140,6 +141,7 @@ function repairLeafMeshShape(shape: WorkplaneShape): { shape: WorkplaneShape; cl
     linearCarriage: undefined,
     foldingHandle: undefined,
     frenchCleat: undefined,
+    drawerCabinet: undefined,
     sbcBoard: undefined,
     toolInsert: undefined,
     lightLetters: undefined,

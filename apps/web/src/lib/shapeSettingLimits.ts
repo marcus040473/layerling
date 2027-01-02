@@ -221,9 +221,10 @@ export const MAX_SKADIS_COMPARTMENT_SHARE = 1000;
  * compartment from left to right, split by single spaces. Typed, they may also be split by commas or semicolons; a comma
  * inside a number is a decimal comma where spaces or semicolons alone split the numbers ("12,5 30"). Anything else, a
  * number that is not above 0 or too many of them is refused (null), and fewer than two are no widths at all (undefined),
- * so the compartments are all the same.
+ * so the compartments are all the same. The diameters of several Nordic Cups in a row (skadisCupDiameters) are kept in
+ * the same form, in mm: `unit` is how many mm a number typed in another unit stands for. Fewer than two are a single cup.
  */
-export function normalizeSkadisCompartmentWidths(value: unknown): string | undefined | null {
+export function normalizeSkadisCompartmentWidths(value: unknown, unit = 1): string | undefined | null {
   if (value === undefined || value === null) return undefined;
   if (typeof value !== "string") return null;
   const text = value.replace(/[，、]/g, ", ").replace(/^[\s,;]+|[\s,;]+$/g, "");
@@ -231,7 +232,7 @@ export function normalizeSkadisCompartmentWidths(value: unknown): string | undef
   const commasSplit = /,[\s;]|[\s;],/.test(text) || !/[\s;]/.test(text);
   const parts = commasSplit ? text.split(/[\s,;]+/) : text.replace(/,/g, ".").split(/[\s;]+/);
   if (parts.length > MAX_SKADIS_DIVIDERS + 1 || parts.some((part) => !/^(\d+\.?\d*|\.\d+)$/.test(part))) return null;
-  const widths = parts.map((part) => Math.round(Number(part) * 100) / 100);
+  const widths = parts.map((part) => Math.round(Number(part) * unit * 100) / 100);
   if (widths.some((width) => !(width > 0) || width > MAX_SKADIS_COMPARTMENT_SHARE)) return null;
   return widths.length < 2 ? undefined : widths.join(" ");
 }

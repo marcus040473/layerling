@@ -50,6 +50,7 @@ import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_ORDER, linearFirstHoleRange, MAX_LINEAR_CLEARANCE, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP, MAX_LINEAR_RAIL_LENGTH, MAX_LINEAR_REACH, MIN_LINEAR_RAIL_LENGTH } from "@/lib/linearRails";
 import { MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
+import { DRAWER_CABINET_HANDLES, DRAWER_CABINET_LIMITS, DRAWER_CABINET_PARTS } from "@/lib/drawerCabinet";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS } from "@/lib/frenchCleat";
 import { pattiesSettingsProblem } from "@/lib/pattiesSettings";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
@@ -2884,6 +2885,22 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       }
     }
   }
+  // A drawer cabinet's settings (Discussion #3322): known parts and handle, every measure within its limits, whole compartments.
+  if (definition.drawerCabinet !== undefined) {
+    const cabinet = definition.drawerCabinet as Record<string, unknown> | null;
+    if (!cabinet || typeof cabinet !== "object" || !DRAWER_CABINET_PARTS.includes(cabinet.part as never)) {
+      throw new Error(`${label}.drawerCabinet.part must be one of ${DRAWER_CABINET_PARTS.join(", ")}`);
+    }
+    if (!DRAWER_CABINET_HANDLES.includes(cabinet.handle as never)) {
+      throw new Error(`${label}.drawerCabinet.handle must be one of ${DRAWER_CABINET_HANDLES.join(", ")}`);
+    }
+    for (const [key, limits] of Object.entries(DRAWER_CABINET_LIMITS)) {
+      const value = cabinet[key];
+      if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max || ((key === "columns" || key === "rows") && !Number.isInteger(value))) {
+        throw new Error(`${label}.drawerCabinet.${key} is outside the supported range`);
+      }
+    }
+  }
   // An energy chain's settings: a known size, a whole number of links, and two switches.
   if (definition.energyChain !== undefined) {
     const chain = definition.energyChain as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown } | null;
@@ -4040,12 +4057,16 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder, the grip notches and the snap lock: a design saved before them has none, off as it was.
-    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock", "skadisPieceScrews", "skadisBoardHooks"] as const) {
+    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisInsert", "skadisNotchBoxOnly", "skadisHookEveryRow", "skadisSnapLock", "skadisPieceScrews", "skadisBoardHooks"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
     // The box's compartment widths (Discussion #3303): a design saved before them has none, its dividers evenly spaced.
     if (definition.skadisCompartmentWidths !== undefined && normalizeSkadisCompartmentWidths(definition.skadisCompartmentWidths) === null) {
       throw new Error(`${label}.skadisCompartmentWidths must be numbers above 0 split by spaces, at most ${MAX_SKADIS_DIVIDERS + 1}`);
+    }
+    // The diameters of several cups in a row (Discussion #3303): a design saved before them has single cups.
+    if (definition.skadisCupDiameters !== undefined && normalizeSkadisCompartmentWidths(definition.skadisCupDiameters) === null) {
+      throw new Error(`${label}.skadisCupDiameters must be numbers above 0 split by spaces, at most ${MAX_SKADIS_DIVIDERS + 1}`);
     }
     // Hooks and pegs placed by hand on the back: a design saved before them places them itself, as it did.
     if (definition.skadisHookMarks !== undefined && normalizeSkadisHookMarks(definition.skadisHookMarks) === null) {

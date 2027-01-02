@@ -1817,7 +1817,10 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisDividerThickness === b.skadisDividerThickness &&
     a.skadisDividerHeight === b.skadisDividerHeight &&
     a.skadisDividerInsert === b.skadisDividerInsert &&
+    a.skadisInsert === b.skadisInsert &&
+    a.skadisNotchBoxOnly === b.skadisNotchBoxOnly &&
     a.skadisCompartmentWidths === b.skadisCompartmentWidths &&
+    a.skadisCupDiameters === b.skadisCupDiameters &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
     a.skadisRailSlot === b.skadisRailSlot &&
     a.skadisBoardPattern === b.skadisBoardPattern &&
@@ -2234,6 +2237,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     JSON.stringify(a.linearCarriage ?? null) === JSON.stringify(b.linearCarriage ?? null) &&
     JSON.stringify(a.foldingHandle ?? null) === JSON.stringify(b.foldingHandle ?? null) &&
     JSON.stringify(a.frenchCleat ?? null) === JSON.stringify(b.frenchCleat ?? null) &&
+    JSON.stringify(a.drawerCabinet ?? null) === JSON.stringify(b.drawerCabinet ?? null) &&
     JSON.stringify(a.energyChain ?? null) === JSON.stringify(b.energyChain ?? null) &&
     JSON.stringify(a.energyChainPart ?? null) === JSON.stringify(b.energyChainPart ?? null) &&
     JSON.stringify(a.toolInsert ?? null) === JSON.stringify(b.toolInsert ?? null) &&
