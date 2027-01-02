@@ -14425,7 +14425,8 @@ export function LayerlingEditor({
       // Its folder in the object list and its links too: it is built again under the same id (Antigravity round 33).
       if (!meshed) return null;
       const offsetFeature = { kind: "offset" as const, amount: distance, edgeCount: 0, openings: "none" as const, ...(shrink ? { offsetShrink: true } : {}) };
-      const offset = shapeWithEdgeTreatmentRecord(carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed))), source, offsetFeature, true, Date.now());
+      const wrappedFlag = source.cylinderWrap ? { cylinderWrap: { ...source.cylinderWrap, recentered: true } } : {};
+      const offset = shapeWithEdgeTreatmentRecord(carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, { ...meshed, ...wrappedFlag }))), source, offsetFeature, true, Date.now());
       // Its paint as well, laid on the grown surface as the kernel's way lays it.
       if (source.groupedShapes?.length && groupShowsPartColors(source)) return withGroupColorsAsPaint(source, offset, { newSurface: false });
       return source.paint?.length && canPaintShape(offset) ? withRebasedPaint(source, offset) : offset;

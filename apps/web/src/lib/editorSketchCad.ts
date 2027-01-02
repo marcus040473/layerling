@@ -817,6 +817,9 @@ export function shapeFromCadMesh(
       depth,
       height,
     },
+    // The mesh is now centred on its own arc AABB rather than the cylinder axis: keep cylinderWrap so the double-wrap
+    // guard (#329) stays active, but mark it recentered so rotated align/measure/snap use the actual mesh vertices.
+    cylinderWrap: source.cylinderWrap ? { ...source.cylinderWrap, recentered: true } : undefined,
     cadPrimitiveFrame: undefined,
     energyChainPart: undefined,
     // The turn and place are baked in now: a sketch body keeps where its sketch lay, for Edit sketch (#1006).

@@ -101,7 +101,7 @@ import { countSlicedFacesForTwist, meshForTwist, TWIST_MAX_SUBDIVIDE_FACES, twis
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { isProgramLoadError } from "@/lib/programLoadError";
-import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, shapeHasShapeDeform, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, hasCylinderAxisWrapBox, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, shapeHasShapeDeform, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type Vec3 = [number, number, number];
@@ -2505,7 +2505,7 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
   // A wrapped body covers only an arc; its box around the cylinder's axis is what
   // makes "centre on the cylinder" put it on that cylinder's wall (#106). Tipped over, that box no longer stands as the
   // body does, so its corners are turned like any other body's (Antigravity round 39, point 24.1).
-  if (shape.cylinderWrap && shape.importedMesh && !ofVertices && !shape.rotationX && !shape.rotationZ) return shapeAabb(shape);
+  if (shape.cylinderWrap && shape.importedMesh && !ofVertices && !shape.rotationX && !shape.rotationZ && hasCylinderAxisWrapBox(shape)) return shapeAabb(shape);
 
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;

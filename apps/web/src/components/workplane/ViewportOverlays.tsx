@@ -23,7 +23,7 @@ import { FLUSH_INPUT_DRAFTS_EVENT, keepTypingOnPress } from "@/lib/blurActiveTex
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
-import { deformsAboutOrigin, extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { deformsAboutOrigin, extrudeTwistPivot, hasCylinderAxisWrapBox, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { type RotationAxis } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
 import type { AlignAxis, MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -3143,7 +3143,7 @@ function importedShapeProjectionBounds(
   // A body wrapped round a cylinder keeps the cylinder as its box, the same one the properties show and the
   // alignment centres; its points cover only an arc and an engraving reaches a hair past it, so measuring
   // them showed 92.30 by 91.72 for a 92.2 mm wrap, and typing 92.2 changed nothing (#987).
-  if (!shape.importedMesh?.positions.length || shape.cylinderWrap) {
+  if (!shape.importedMesh?.positions.length || hasCylinderAxisWrapBox(shape)) {
     return null;
   }
 
@@ -3414,7 +3414,7 @@ const FILLS_HEIGHT_MM = 0.001;
 const measuredBackMatrix = new THREE.Matrix4();
 
 export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3, toKeep = false): { min: THREE.Vector3; max: THREE.Vector3 } {
-  if (shape.importedMesh?.positions.length || shape.cylinderWrap || isNonSolidShape(shape) || measuresByBox(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+  if (shape.importedMesh?.positions.length || hasCylinderAxisWrapBox(shape) || isNonSolidShape(shape) || measuresByBox(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
   // Leaning, twisted or sloped, and as a slice, a sector or a star, a body does not reach its box even standing straight.
   const fillsBox = !shapeHasExtrudeDeform(shape) && !shapeHasAlongDeform(shape) && !deformsAboutOrigin(shape);
   if (fillsBox && standsAlongAxes(shape, [xAxis, yAxis, zAxis])) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);

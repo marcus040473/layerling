@@ -539,6 +539,16 @@ export function deformsAboutOrigin(shape: WorkplaneShape["kind"] | Pick<Workplan
   return false;
 }
 
+/**
+ * Whether a wrapped body's box is still centred on the cylinder's axis (#106, #987), so aligning, snapping and
+ * measuring use that box rather than the arc the mesh covers. False once a CAD step (`shapeFromCadMesh`) or mesh
+ * offset has re-centred the mesh onto its own arc bounding box (`cylinderWrap.recentered`, or `cadBrepFrame` in
+ * older saved designs).
+ */
+export function hasCylinderAxisWrapBox(shape: Pick<WorkplaneShape, "cylinderWrap" | "cadBrepFrame">): boolean {
+  return Boolean(shape.cylinderWrap && !shape.cylinderWrap.recentered && !shape.cadBrepFrame);
+}
+
 export function shapeHasExtrudeDeform(shape: WorkplaneShape) {
   if (!shapeSupportsExtrudeDeform(shape.kind)) return false;
   return Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || Math.abs(shape.extrudeTopOffsetX ?? 0) > 1e-6 || Math.abs(shape.extrudeTopOffsetZ ?? 0) > 1e-6;
@@ -2168,6 +2178,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.knurlChamfer === b.knurlChamfer &&
     a.cylinderWrap?.inward === b.cylinderWrap?.inward &&
     a.cylinderWrap?.fullCircle === b.cylinderWrap?.fullCircle &&
+    a.cylinderWrap?.recentered === b.cylinderWrap?.recentered &&
     JSON.stringify(a.surfaceTexture ?? null) === JSON.stringify(b.surfaceTexture ?? null) &&
     JSON.stringify(a.surfaceTextureLayers ?? null) === JSON.stringify(b.surfaceTextureLayers ?? null) &&
     a.surfaceTextureMask === b.surfaceTextureMask &&
