@@ -29,10 +29,15 @@ type Matrix4x3 = readonly [
 
 const IDENTITY_M: Matrix4x3 = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
 
-function parseMatrix(attr: string | null): Matrix4x3 {
+function parseMatrix(attr: string | null, saved = false): Matrix4x3 {
   if (!attr) return IDENTITY_M;
-  const values = attr.trim().split(/\s+/).map(Number);
-  if (values.length !== 12 || values.some((v) => !Number.isFinite(v))) return IDENTITY_M;
+  const trimmed = attr.trim();
+  if (!trimmed) return IDENTITY_M;
+  const values = trimmed.split(/\s+/).map(Number);
+  if (values.length !== 12 || values.some((v) => !Number.isFinite(v))) {
+    if (saved) return IDENTITY_M;
+    throw new Error("3MF transform attribute is invalid");
+  }
   return values as unknown as Matrix4x3;
 }
 
@@ -623,6 +628,9 @@ function stripFastMeshBlocks(xml: string, saved: boolean) {
 }
 
 function parseXmlString(xml: string, what: string) {
+  if (/<!(?:DOCTYPE|ENTITY)\b/i.test(xml)) {
+    throw new Error(`3MF ${what === "3MF XML" ? "XML" : what} must not contain DOCTYPE or ENTITY declarations`);
+  }
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   const parseError = doc.querySelector("parsererror");
   if (parseError) throw new Error(`${what} is invalid: ${parseError.textContent?.slice(0, 120)}`);
@@ -1401,7 +1409,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
         // Component first, then the transform of whatever contains it. The
         // first level of components are the slicer's parts of the object. The component's offset is in the unit of the
         // file it is written in, not of the file its object is in.
-        addObject(targetPart, targetPath, compId, compObj, combineTransforms(transform, transformInMillimetres(parseMatrix(comp.getAttribute("transform")), part.unitScale)), depth + 1, {
+        addObject(targetPart, targetPath, compId, compObj, combineTransforms(transform, transformInMillimetres(parseMatrix(comp.getAttribute("transform"), part.saved), part.unitScale)), depth + 1, {
           buildObjectId: context.buildObjectId,
           item: context.item,
           partId: context.partId ?? compId,
@@ -1434,7 +1442,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     const item = items[i];
     const objectId = item.getAttribute("objectid");
     if (!objectId) continue;
-    const transform = transformInMillimetres(parseMatrix(item.getAttribute("transform")), main.unitScale);
+    const transform = transformInMillimetres(parseMatrix(item.getAttribute("transform"), main.saved), main.unitScale);
 
     const rawPath = rawComponentPath(item);
     const externalPath = rawPath ? resolvePackagePath(rawPath, mainPath, keyByLowerCase) : null;
