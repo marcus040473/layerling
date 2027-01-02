@@ -16213,7 +16213,7 @@ export function LayerlingEditor({
       const moved = targets.length === 1
         ? remaining.map((shape) => {
             let next = shape;
-            if (next.insertFor?.body === targets[0].id) next = { ...next, insertFor: { ...next.insertFor, body: body.id } };
+            if (shape.insertFor?.body === targets[0].id) next = { ...next, insertFor: { ...shape.insertFor, body: body.id } };
             if (next.surfaceFillOf === targets[0].id) next = { ...next, surfaceFillOf: body.id };
             return next;
           })

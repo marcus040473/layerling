@@ -22,6 +22,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
     const selectScope = {
       mcpObjectIds: () => [],
       projectInfoRef: { current: { projectId: "p1" } },
+      historyJumpRef: { current: 0 },
       readSelectionSets: () => [],
       writeSelectionSets: () => {},
       selectionSets: { remove: () => true },
@@ -43,6 +44,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
     let listAllCalls = 0;
     const backupScope = {
       projectInfoRef: { current: { projectId: "p1" } },
+      historyJumpRef: { current: 0 },
       listFileBackups: async () => { listAllCalls += 1; return []; },
       fileBackupsOfDesign: async () => [],
       linkedLylFile: () => null,
@@ -92,6 +94,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
   it("validates boolean flags in create_qr_code, create_sbc_board, create_fan, create_stepper_motor, create_linear_rail, sketch_from_section, export_drawing, export_mesh", async () => {
     const qrScope = {
       projectInfoRef: { current: { projectId: "p1" } },
+      historyJumpRef: { current: 0 },
       QR_ERROR_CORRECTIONS: ["L", "M", "Q", "H"],
       QR_STYLES: ["code", "raised", "engraved"],
       MIN_QR_WIDTH: 10,
@@ -121,6 +124,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
 
     const sbcScope = {
       projectInfoRef: { current: { projectId: "p1" } },
+      historyJumpRef: { current: 0 },
       DEFAULT_SBC_BOARD: "pi5",
       SBC_BOARD_ORDER: ["pi5"],
       MAX_SBC_CLEARANCE: 2,
@@ -144,6 +148,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
 
     const fanScope = {
       projectInfoRef: { current: { projectId: "p1" } },
+      historyJumpRef: { current: 0 },
       DEFAULT_FAN: "40mm",
       FAN_ORDER: ["40mm"],
       MAX_FAN_CLEARANCE: 2,
@@ -215,6 +220,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
       getSectionBounds: () => ({ center: 0 }),
       sketchActiveRef: { current: false },
       projectInfoRef: { current: { projectId: "p1" } },
+      historyJumpRef: { current: 0 },
       projectShapesFingerprint: () => "fp",
       sectionSketchAt: async ({ flipped }: { flipped: boolean }) => {
         receivedFlipped = flipped;
