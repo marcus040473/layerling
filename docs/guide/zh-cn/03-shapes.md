@@ -613,6 +613,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:vase.profileShadeEnds}}让灯罩中间保持笔直，只收窄两端。{{ui:prop.vaseEndTop}}和{{ui:prop.vaseEndBottom}}设定离各端多远开始收窄，{{ui:prop.vaseEndTopWidth}}和{{ui:prop.vaseEndBottomWidth}}设定端部有多窄，{{ui:prop.vaseEndForm}}决定壁是向内弯曲还是倾斜。顶部和底部以灯罩在视图中的摆放为准。端部在很短的高度内收得越多，悬垂就越大；打印检查会提示何时需要支撑。
 
+图案凸起的地方会让灯罩的壁变厚，挡住光线。在{{ui:prop.vaseInner}}下选择{{ui:vase.innerPattern}}，图案也会出现在内侧：壁厚处处大致等于{{ui:prop.vaseWall}}的值，透光均匀，也更省耗材。灯罩有图案后才会出现这个选项，{{ui:vase.effectFacets}}除外。空心花瓶也同样适用；颈部装有盖子或内胆的地方，内侧保持光滑。
+
 {{ui:shade.card}} 卡片把照片做进灯罩的壁里：壁随照片变薄变厚，开灯后照片就会显现。圆锥、钟形、穹顶和鼓形的灯罩都可以，有棱角的灯罩也可以。只需点击 {{ui:shade.start}}。{{ui:shade.addPhoto}} 最多可放入八张不同的照片；{{ui:shade.count}} 多于照片时，照片会轮流出现。选择 {{ui:shade.layout.frames}} 时，图片大小相同，四周是平整的壁面，{{ui:shade.fit}} 会把图片放大到灯罩允许的最大尺寸。选择 {{ui:shade.layout.around}} 时，照片共同占满整个灯罩，彼此之间隔着平整的条带。图片沿壁面测量，所以无论灯罩多么倾斜，人脸都不会被压扁。浮雕在内侧，因此灯罩在开灯之前看起来是光滑的；在 {{ui:lithophane.relief}} 中可以把它改到外侧。灯罩的图案到照片处为止。悬挂式灯罩是倒过来打印的，所以照片在视图中是倒着的。带照片的灯罩不要用花瓶模式打印，因为它的壁并非处处一样厚。
 
 {{ui:inspector.vaseFloor}} 卡片收纳实体在形状之外还需要的东西。空心花瓶上：带朝向排水孔坡度的排水孔、空心底脚、镂空的壁（{{ui:prop.vaseCutout}}：Voronoi、蜂窝、菱形或圆形，适合灯笼和篮子），以及 {{ui:prop.vaseLamp}}：吊挂、装在灯座上、罩在 LED 灯片上、放在自带底座上或装在墙上。实心花瓶上，{{ui:prop.vaseReinforce}} 会切出细缝，切片软件在花瓶模式下借此一次打印出内部加强筋或双层壁。橡胶脚垫的凹槽两种都可用。{{ui:prop.vaseRubberFootRing}}和{{ui:prop.vaseRubberFootStartAngle}}决定凹槽的位置，与排水孔的孔圆相同；为 0 时每个凹槽靠近边缘。会落在凹槽上的排水孔将被省略，检查会说明。{{ui:prop.vaseWatertight}} 把空心花瓶的壁和底加厚到至少 1.6 mm。

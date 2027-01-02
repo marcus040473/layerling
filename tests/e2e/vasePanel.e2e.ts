@@ -440,6 +440,24 @@ describe("a vase in its settings", () => {
     expect(selectNamed(none.panel, "Taper form")).toBeUndefined();
   });
 
+  it("lets the inner wall follow the pattern where there is one, and says what is built where there is none", () => {
+    const options = (vase: Record<string, unknown>) => {
+      const mounted = mount({ width: 150, depth: 150, height: 150, vase: normalizeVaseSettings({ purpose: "lampe", body: "hohl", lamp: "haengend", profile: "schirmEnden", ...vase }) });
+      const select = selectNamed(mounted.panel, "Inner wall")!;
+      return { ...mounted, select, values: [...select.options].map((option) => option.textContent) };
+    };
+    const grooves = options({ effect: "rillen" });
+    expect(grooves.values).toEqual(["Follows the outline", "Follows the pattern", "Round"]);
+    choose(grooves.select, "muster");
+    expect(grooves.calls.updates.at(-1)?.vase).toMatchObject({ innerShape: "muster", effect: "rillen" });
+    expect(options({ effect: "waben", innerShape: "muster" }).select.value).toBe("muster");
+    for (const without of [{ effect: "keine" }, { effect: "lowpoly" }, { effect: "rillen", ribDepth: 0 }]) {
+      const { select, values } = options({ ...without, innerShape: "muster" });
+      expect(values).toEqual(["Follows the outline", "Round"]);
+      expect(select.value).toBe("folgt");
+    }
+  });
+
   it("gives a lampshade its forms and a card of its own: socket, carrier, bulb check, base and wall light", () => {
     const { panel, calls } = mount();
     const use = (target: HTMLElement, name: string) => [...target.querySelectorAll<HTMLButtonElement>(".gear-type-property[aria-label='Use'] button")].find((entry) => entry.textContent === name)!;
