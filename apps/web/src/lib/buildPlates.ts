@@ -529,16 +529,6 @@ export type PlatePacking = {
 };
 
 /**
- * "Arrange on plates": the bodies `ids` laid out row by row from the plates' back left corner, the largest
- * first, PLATE_PACK_MARGIN apart and from the edges, onto the plates in turn and onto new ones while the
- * design can hold more. A round plate packs into the square inside its circle. The bodies keep their
- * turn and height; only where they stand on the plate changes. With `onto` only those plates are filled,
- * in that order, and with `bed` only the printer's bed in the middle of each plate (Discussion #2242).
- * A hidden body is not printed and stays where it is; a loose hole is no part of its own: it goes with the chosen
- * body it lies over most, else it stays (round 30). A body left over stays where it is, and the others are packed
- * round it, as round a locked one.
- */
-/**
  * Per-plate spatial index of `held` footprints for `packOntoPlates`.
  * Preserves the exact `past = Math.max(past, footprint.maxX + margin)` collision test while
  * avoiding O(N^2) scans over all held/overflowing obstacles on every placement step.
@@ -616,6 +606,16 @@ export function createPlateObstacleIndex(
   };
 }
 
+/**
+ * "Arrange on plates": the bodies `ids` laid out row by row from the plates' back left corner, the largest
+ * first, PLATE_PACK_MARGIN apart and from the edges, onto the plates in turn and onto new ones while the
+ * design can hold more. A round plate packs into the square inside its circle. The bodies keep their
+ * turn and height; only where they stand on the plate changes. With `onto` only those plates are filled,
+ * in that order, and with `bed` only the printer's bed in the middle of each plate (Discussion #2242).
+ * A hidden body is not printed and stays where it is; a loose hole is no part of its own: it goes with the chosen
+ * body it lies over most, else it stays (round 30). A body left over stays where it is, and the others are packed
+ * round it, as round a locked one.
+ */
 export function packOntoPlates(
   workspace: PlateWorkspace,
   shapes: readonly WorkplaneShape[],
