@@ -73,6 +73,7 @@ summary: תנועה בסצנה, מבט ישר על הגוף, והנחת צורו
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | מסתיר את מישור העבודה שעל פאה (רק כשהוא אינו במקומו הרגיל על משטח ההדפסה) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | מחזיר את מישור העבודה אל משטח ההדפסה (רק כשהוא אינו במקומו הרגיל שם) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | פותח את התצוגה בחתך כדי להסתכל פנימה |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | מודד בין נקודות וקצוות |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | מניח משולש זווית עם סרגל בפינה |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | מודד זווית בין נקודות או פאות, או של קו מול הצירים |  |

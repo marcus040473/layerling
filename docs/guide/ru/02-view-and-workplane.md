@@ -73,6 +73,7 @@ summary: Как перемещаться по сцене, смотреть пр�
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Скрывает рабочую плоскость на грани (только пока она не на своём обычном месте на базовой пластине) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Возвращает рабочую плоскость на базовую пластину (только пока она там не на своём обычном месте) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Разрезает вид, чтобы заглянуть внутрь |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Измеряет между точками и рёбрами |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Прикладывает угольник со шкалой к углу |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Измеряет угол между точками или гранями или угол линии относительно осей |  |

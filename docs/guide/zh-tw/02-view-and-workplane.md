@@ -73,6 +73,7 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隱藏面上的工作平面（僅當它不在底板上的正常位置時） |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（僅當它不在底板上的正常位置時） | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | 剖開視圖查看內部 |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 量測點和邊之間的距離 |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 在角上放置帶刻度的角尺 |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 量測點或面之間的角度，或線相對於座標軸的角度 |  |

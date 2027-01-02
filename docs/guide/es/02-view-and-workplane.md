@@ -73,6 +73,7 @@ En el borde izquierdo hay una barra estrecha. Todos sus botones, de arriba abajo
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Oculta el plano de trabajo sobre una cara (solo mientras no está en su sitio normal sobre la placa base) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Devuelve el plano de trabajo a la placa base (solo mientras no está en su sitio normal sobre ella) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Abre la vista en corte para mirar dentro |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mide entre puntos y aristas |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Coloca una escuadra con escala en una esquina |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mide un ángulo entre puntos o caras, o de una línea respecto a los ejes |  |

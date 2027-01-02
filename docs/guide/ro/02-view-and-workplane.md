@@ -73,6 +73,7 @@ La marginea din stânga se află o bară îngustă. Fiecare buton, de sus în jo
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ascunde planul de lucru de pe o față (doar cât timp nu se află la locul lui obișnuit pe placa de bază) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Pune planul de lucru la loc pe placa de bază (doar cât timp nu se află acolo la locul lui obișnuit) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Taie vizualizarea pentru a privi înăuntru |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Măsoară între puncte și muchii |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Așază o echeră cu scară într-un colț |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Măsoară un unghi între puncte sau fețe, sau al unei linii față de axe |  |

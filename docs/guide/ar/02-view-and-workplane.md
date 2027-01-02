@@ -73,6 +73,7 @@ summary: التنقل حول المشهد، النظر مباشرة، ووضع �
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | يخفي سطح العمل على وجه (فقط ما دام في غير موضعه المعتاد على اللوح الأساسي) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | يعيد سطح العمل إلى اللوح الأساسي (فقط ما دام في غير موضعه المعتاد هناك) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | يقطع العرض لرؤية الداخل |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | يقيس بين النقاط والحواف |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | يضع زاوية قائمة بمقياس عند ركن |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | يقيس زاوية بين نقاط أو أوجه، أو زاوية خط مقابل المحاور |  |

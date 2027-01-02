@@ -8848,6 +8848,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.protractorAxes": "Rapporteur : cliquez sur le début et la fin d'une ligne.",
   "status.protractorFlatFace": "Cette face est courbe : le rapporteur mesure entre des faces planes.",
   "camera.sectionView": "Vue en coupe",
+  "camera.xray": "Rayons X",
+  "camera.xrayHint": "Rayons X : voir à travers chaque corps, groupes compris, chaque pièce dans sa couleur. Seule la vue change",
   "camera.sectionActive": "Coupe active",
   "camera.sectionInactive": "Coupe inactive",
   "camera.sectionAxis": "Axe",

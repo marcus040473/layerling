@@ -73,6 +73,7 @@ Na borda esquerda fica uma barra estreita. Cada botão, de cima para baixo, em r
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Oculta o plano de trabalho em uma face (apenas enquanto ele não estiver no lugar normal sobre a base) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Devolve o plano de trabalho à base (apenas enquanto ele não estiver no lugar normal sobre ela) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Abre a vista em corte para olhar por dentro |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mede entre pontos e arestas |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Coloca um esquadro graduado em um canto |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mede o ângulo entre pontos ou faces, ou de uma linha em relação aos eixos |  |

@@ -73,6 +73,7 @@ summary: การเลื่อนดูรอบฉาก การมอง�
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | ซ่อนระนาบทำงานที่วางอยู่บนพื้นผิว (แสดงเฉพาะเมื่อไม่ได้อยู่ในตำแหน่งปกติบนแผ่นฐาน) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | ย้ายระนาบทำงานกลับไปยังฐานพิมพ์หลัก (แสดงเฉพาะเมื่อไม่ได้อยู่ในตำแหน่งปกติบนฐานนั้น) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | ตัดผ่ามุมมองเพื่อดูด้านใน |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | วัดระยะระหว่างจุดและขอบ |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | วางไม้ฉากพร้อมสเกลวัดที่มุมชิ้นงาน |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | วัดมุมระหว่างจุดหรือพื้นผิว หรือมุมของเส้นเทียบกับแกน |  |

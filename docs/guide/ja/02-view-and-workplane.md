@@ -73,6 +73,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 面の上にある作業平面をかくします（ベースプレートのいつもの位置にないときだけ） |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 作業平面をベースプレートにもどします（ベースプレートのいつもの位置にないときだけ） | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | ビューを切り開いて中を見ます |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 点やエッジのあいだの距離を測ります |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 角に目盛りつきの直角定規を置きます |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 点や面のあいだの角度、または軸に対する線の角度を測ります |  |

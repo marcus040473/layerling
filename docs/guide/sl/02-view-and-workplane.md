@@ -73,6 +73,7 @@ Ob levem robu je ozka vrstica. Vsi njeni gumbi od zgoraj navzdol na en pogled; g
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skrije delovno ravnino na ploskvi (samo kadar ni na svojem običajnem mestu na osnovni plošči) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Vrne delovno ravnino na osnovno ploščo (samo kadar tam ni na svojem običajnem mestu) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Prereže pogled, da pogledaš noter |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meri med točkami in robovi |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Prisloni kotnik z merilom k vogalu |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meri kot med točkami ali ploskvami ali črte glede na osi |  |

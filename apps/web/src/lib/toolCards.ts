@@ -95,6 +95,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "view-workplane-visible": { chapter: "02", section: "the-view-bar", key: "camera.hideFaceWorkplane", from: "table" },
   "view-workplane-reset": { chapter: "02", section: "the-view-bar", key: "camera.resetWorkplane", from: "table" },
   "view-section": { chapter: "02", section: "the-view-bar", key: "camera.sectionView", from: "table" },
+  "view-xray": { chapter: "02", section: "the-view-bar", key: "camera.xray", from: "table" },
   "view-tape": { chapter: "02", section: "the-view-bar", key: "camera.tapeTools", from: "table" },
   "view-corner-ruler": { chapter: "02", section: "the-view-bar", key: "camera.cornerRulerTool", from: "table" },
   "view-protractor": { chapter: "02", section: "the-view-bar", key: "camera.protractor", from: "table" },

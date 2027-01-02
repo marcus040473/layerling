@@ -73,6 +73,7 @@ U levého okraje je úzká lišta. Všechna její tlačítka shora dolů na jede
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skryje pracovní rovinu na ploše (jen když není na svém obvyklém místě na základní desce) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Vrátí pracovní rovinu na základní desku (jen když tam není na svém obvyklém místě) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Rozřízne pohled, aby šlo nahlédnout dovnitř |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Měří mezi body a hranami |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Přiloží úhelník se stupnicí k rohu |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Měří úhel mezi body nebo plochami, nebo čáry vůči osám |  |

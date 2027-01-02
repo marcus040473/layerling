@@ -73,6 +73,7 @@ Am linken Rand liegt eine schmale Leiste. Alle ihre Knöpfe von oben nach unten 
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Blendet die Arbeitsebene auf einer Fläche aus (nur solange sie nicht an ihrem normalen Platz auf der Grundplatte liegt) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt die Arbeitsebene zurück auf die Grundplatte (nur solange sie dort nicht an ihrem normalen Platz liegt) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Schneidet die Ansicht auf, um hineinzuschauen |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misst zwischen Punkten und Kanten |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt einen Anschlagwinkel mit Maßstab an eine Ecke |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misst einen Winkel zwischen Punkten oder Flächen, oder einer Linie gegen die Achsen |  |
