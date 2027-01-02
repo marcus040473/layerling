@@ -46,9 +46,13 @@ function leaveFieldOnEscape(event: ReactKeyboardEvent<HTMLElement>) {
   // What a field opens over the page (the list of fonts) is no part of the window, though React hands its keys on.
   if (!(field instanceof HTMLElement) || !event.currentTarget.contains(field) || !isTypingTarget(field)) return;
   if (isNonTextControl(field) && !(field instanceof HTMLSelectElement)) return;
+  const panel = event.currentTarget;
   event.preventDefault();
   markEscapeHandled(event.nativeEvent);
   field.blur();
+  if (panel.hasAttribute("tabindex") && (!document.activeElement || document.activeElement === document.body)) {
+    panel.focus({ preventScroll: true });
+  }
 }
 
 /** The keys a tool window uses itself, also where it is shown large (the tool insert). What a control inside has used already is left alone, and so is what a control opened over the page. */
@@ -127,7 +131,7 @@ export function MovableToolPanel({
       ref={movable.panelRef}
       className={`${className} ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
       style={movable.style}
-      tabIndex={focusOnOpen ? -1 : undefined}
+      tabIndex={-1}
       aria-label={ariaLabel}
       data-help-panel={ariaLabel}
       data-low={typeof maxHeight === "number" && maxHeight < LOW_PANEL_HEIGHT ? "" : undefined}
