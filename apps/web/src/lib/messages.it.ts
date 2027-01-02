@@ -6696,7 +6696,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "Standard",
   "prop.revolveSmoothnessFine": "Fine",
   "prop.revolveSmoothnessExtraFine": "Molto fine",
-  "prop.revolveSmoothnessHint": "Quanto finemente le facce rotonde sono divise in sfaccettature. Più fine nasconde le sfaccettature su un grande corpo rotondo, ma dà più triangoli e un progetto più lento.",
+  "prop.revolveSmoothnessHint": "Quanto finemente le facce curve vengono divise in sfaccettature. Più fine nasconde le sfaccettature su un grande corpo curvo, ma genera più triangoli e rallenta il progetto.",
   "prop.steps": "Passaggi",
   "prop.torusSides": "Lati dell'anello",
   "prop.torusSteps": "Passaggi del tubo",

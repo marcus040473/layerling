@@ -6955,7 +6955,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.revolveSmoothnessStandard": "Standardowa",
   "prop.revolveSmoothnessFine": "Wysoka",
   "prop.revolveSmoothnessExtraFine": "Bardzo wysoka",
-  "prop.revolveSmoothnessHint": "Jak drobno okrągłe ściany są dzielone na fasetki. Wyższa ukrywa fasetki na dużej okrągłej bryle, ale daje więcej trójkątów i wolniejszy projekt.",
+  "prop.revolveSmoothnessHint": "Jak drobno zakrzywione ściany są dzielone na fasetki. Drobniej ukrywa fasetki na dużym zakrzywionym obiekcie, ale daje więcej trójkątów i wolniejszy projekt.",
   "prop.steps": "Kroki",
   "prop.torusSides": "Boki pierścienia",
   "prop.torusSteps": "Kroki rury",

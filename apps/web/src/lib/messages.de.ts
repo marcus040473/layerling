@@ -6611,7 +6611,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.revolveSmoothnessStandard": "Standard",
   "prop.revolveSmoothnessFine": "Fein",
   "prop.revolveSmoothnessExtraFine": "Sehr fein",
-  "prop.revolveSmoothnessHint": "Wie fein die runden Flächen in Facetten geteilt werden. Feiner versteckt die Facetten an einem großen runden Körper, ergibt aber mehr Dreiecke und einen langsameren Entwurf.",
+  "prop.revolveSmoothnessHint": "Wie fein gewölbte Flächen in Facetten geteilt werden. Feiner versteckt sie an einem großen gewölbten Körper, ergibt aber mehr Dreiecke und einen langsameren Entwurf.",
   "prop.steps": "Stufen",
   "prop.torusSides": "Seiten am Ring",
   "prop.torusSteps": "Stufen am Wulst",

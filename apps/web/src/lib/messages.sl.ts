@@ -4936,7 +4936,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.revolveSmoothnessStandard": "Standardna",
   "prop.revolveSmoothnessFine": "Fina",
   "prop.revolveSmoothnessExtraFine": "Zelo fina",
-  "prop.revolveSmoothnessHint": "Kako fino so okrogle ploskve razdeljene na facete. Finejša skrije facete na velikem okroglem telesu, a da več trikotnikov in počasnejši načrt.",
+  "prop.revolveSmoothnessHint": "Kako drobno so ukrivljene ploskve razdeljene v fasete. Drobneje skrije fasete na velikem ukrivljenem telesu, a da več trikotnikov in počasnejši načrt.",
   "prop.steps": "Koraki",
   "prop.teeth": "Zobje",
   "prop.helixAngle": "Kot vijačnice",

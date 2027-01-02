@@ -1952,8 +1952,9 @@ export type FlatSpringEnds = "eye" | "tab" | "none";
  */
 export type ThreadProfile = "v" | "trapezoidal" | "round" | "whitworth" | "custom";
 
-/** A finer cut of an exact revolved body than the usual: see SketchRevolveSettings.smoothness. */
+/** A finer cut of an exact sketch body (revolve, extrude, sweep or loft) than the usual. */
 export type SketchRevolveSmoothness = "fine" | "extraFine";
+export type SketchSmoothness = SketchRevolveSmoothness;
 
 export type SketchRevolveSettings = {
   startAngle: number;
@@ -3985,6 +3986,11 @@ export type WorkplaneShape = {
   sketchProfile?: SketchProfile;
   sketchOperation?: SketchOperation;
   sketchRevolve?: SketchRevolveSettings;
+  /**
+   * How finely an exact extruded or swept sketch body, or a sketch loft, is cut into facets (Discussion #3380):
+   * left out the usual fineness of a sketch body, finer for large curved faces whose facets show on a print.
+   */
+  sketchSmoothness?: SketchSmoothness;
   edgeTreatments?: EdgeTreatmentFeature[];
   edgeTreatmentHistory?: EdgeTreatmentHistoryEntry[];
   cadDisplayEdges?: CadDisplayEdge[];

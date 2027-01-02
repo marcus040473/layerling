@@ -1,5 +1,5 @@
 import { cadModifierBaseDeflection, cadModifierCappedDeflection } from "@/lib/cadModifierRuntime";
-import { sketchCadDeflection, sketchRevolveCadDeflection } from "@/lib/sketchCadDeflection";
+import { SKETCH_SMOOTHNESS, sketchRevolveCadDeflection, sketchSmoothCadDeflection } from "@/lib/sketchCadDeflection";
 import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -54,7 +54,8 @@ export function relievedCadDeflection(shape: WorkplaneShape): CadModifierDeflect
     if (kind === "fillet" || kind === "chamfer" || kind === "chamfillet") fold(cadModifierBaseDeflection("standard", Math.min(amount, endAmount ?? amount, sideAmount ?? amount)));
     fold(entry.before.cadMeshDeflection);
   });
-  if (shape.sketchProfile) fold(shape.sketchRevolve ? sketchRevolveCadDeflection(shape.sketchProfile, shape.sketchRevolve.smoothness) : sketchCadDeflection(shape.sketchProfile));
+  if (shape.sketchProfile) fold(shape.sketchRevolve ? sketchRevolveCadDeflection(shape.sketchProfile, shape.sketchRevolve.smoothness) : sketchSmoothCadDeflection(shape.sketchProfile, shape.sketchSmoothness));
+  else if (shape.groupOperation === "loft" && shape.sketchSmoothness) fold(SKETCH_SMOOTHNESS[shape.sketchSmoothness]);
   if (!Number.isFinite(linear)) return cadModifierBaseDeflection("standard", 1);
   return { linear, angular };
 }

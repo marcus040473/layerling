@@ -6612,7 +6612,7 @@ export const MESSAGES_EN = {
   "prop.revolveSmoothnessStandard": "Standard",
   "prop.revolveSmoothnessFine": "Fine",
   "prop.revolveSmoothnessExtraFine": "Extra fine",
-  "prop.revolveSmoothnessHint": "How finely the round faces are cut into facets. Finer hides the facets on a large round body, but makes more triangles and a slower design.",
+  "prop.revolveSmoothnessHint": "How finely curved faces are cut into facets. Finer hides the facets on a large curved body, but makes more triangles and a slower design.",
   "prop.steps": "Steps",
   "prop.torusSides": "Ring sides",
   "prop.torusSteps": "Tube steps",

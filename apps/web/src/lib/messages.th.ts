@@ -6595,7 +6595,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "มาตรฐาน",
   "prop.revolveSmoothnessFine": "ละเอียด",
   "prop.revolveSmoothnessExtraFine": "ละเอียดมาก",
-  "prop.revolveSmoothnessHint": "ผิวโค้งถูกแบ่งเป็นเหลี่ยมละเอียดแค่ไหน ยิ่งละเอียดยิ่งซ่อนรอยเหลี่ยมบนชิ้นงานกลมขนาดใหญ่ได้ แต่ได้สามเหลี่ยมมากขึ้นและดีไซน์ช้าลง",
+  "prop.revolveSmoothnessHint": "ความละเอียดในการแบ่งผิวโค้งเป็นเหลี่ยม ยิ่งละเอียดยิ่งซ่อนรอยเหลี่ยมบนชิ้นงานโค้งขนาดใหญ่ได้ แต่ได้สามเหลี่ยมมากขึ้นและดีไซน์ช้าลง",
   "prop.steps": "จำนวนขั้น",
   "prop.torusSides": "จำนวนด้านของวงแหวน",
   "prop.torusSteps": "จำนวนขั้นของท่อ",

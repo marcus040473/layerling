@@ -6703,7 +6703,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "Standard",
   "prop.revolveSmoothnessFine": "Fin",
   "prop.revolveSmoothnessExtraFine": "Extra fin",
-  "prop.revolveSmoothnessHint": "Hur fint runda ytor delas upp i fasetter. Finare döljer fasetterna på en stor rund kropp, men ger fler trianglar och en långsammare design.",
+  "prop.revolveSmoothnessHint": "Hur fint välvda ytor delas upp i fasetter. Finare döljer fasetterna på en stor välvd kropp, men ger fler trianglar och en långsammare design.",
   "prop.steps": "Steg",
   "prop.torusSides": "Ringsidor",
   "prop.torusSteps": "Rörsteg",

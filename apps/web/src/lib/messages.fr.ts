@@ -6610,7 +6610,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.revolveSmoothnessStandard": "Standard",
   "prop.revolveSmoothnessFine": "Fine",
   "prop.revolveSmoothnessExtraFine": "Très fine",
-  "prop.revolveSmoothnessHint": "La finesse avec laquelle les faces rondes sont découpées en facettes. Plus fin cache les facettes d'un grand corps rond, mais donne plus de triangles et un design plus lent.",
+  "prop.revolveSmoothnessHint": "Finesse avec laquelle les faces courbes sont découpées en facettes. Plus fin masque les facettes sur un grand corps courbe, mais produit plus de triangles et ralentit le projet.",
   "prop.steps": "Subdivisions",
   "prop.torusSides": "Côtés de l'anneau",
   "prop.torusSteps": "Subdivisions du tube",

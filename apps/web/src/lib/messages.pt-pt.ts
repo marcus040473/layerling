@@ -6595,7 +6595,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "Normal",
   "prop.revolveSmoothnessFine": "Fina",
   "prop.revolveSmoothnessExtraFine": "Muito fina",
-  "prop.revolveSmoothnessHint": "Define o grau de subdivisão das faces curvas em facetas. Uma subdivisão mais fina disfarça as facetas num sólido curvo grande, mas cria mais triângulos e torna o projeto mais lento.",
+  "prop.revolveSmoothnessHint": "Quão finamente as faces curvas são divididas em facetas. Mais fino oculta as facetas num corpo curvo grande, mas gera mais triângulos e um projeto mais lento.",
   "prop.steps": "Passos",
   "prop.torusSides": "Lados do anel",
   "prop.torusSteps": "Passos do tubo",

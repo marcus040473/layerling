@@ -1,7 +1,7 @@
 import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
 import type { CableCut } from "@/lib/tagCableOffset";
 import type { SketchLoftSection } from "@/lib/cadSketchLoft";
-import type { SketchInset, SketchProfile, SketchRevolveSmoothness, SketchStroke } from "@/types/layerling";
+import type { SketchInset, SketchProfile, SketchRevolveSmoothness, SketchSmoothness, SketchStroke } from "@/types/layerling";
 
 /** One layer of a body built in straight layers (cadPrismStack.ts): an outline pulled up from `from` to `to`, added to the body or cut out of it. */
 export type SketchPrism = {
@@ -48,6 +48,8 @@ export type SketchCadBuildRequest = SketchCadRemeshRequest | {
   prisms?: SketchPrism[];
   /** What a body in layers holds, in mm³, as the 2D kernel works it out: the CAD kernel's is measured against it. */
   volume?: number;
+  /** Finer tessellation of an exact extruded, swept or lofted sketch body (Discussion #3380). */
+  smoothness?: SketchSmoothness;
   deflection?: CadModifierDeflection;
 };
 

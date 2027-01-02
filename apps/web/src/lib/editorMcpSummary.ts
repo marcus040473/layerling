@@ -476,6 +476,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     sketchSegmentCount: shape.sketchProfile?.segments.length ?? 0,
     ...(shape.sketchOperation ? { sketchOperation: shape.sketchOperation } : {}),
     ...(shape.sketchRevolve?.smoothness ? { revolveSmoothness: shape.sketchRevolve.smoothness } : {}),
+    ...(shape.sketchSmoothness ? { sketchSmoothness: shape.sketchSmoothness } : {}),
     ...(shape.sketchProfile && shape.sketchOperation !== "revolve" && shape.sketchOperation !== "sweep"
       ? { sketchStroke: shape.sketchProfile.stroke ?? null, silhouette: Boolean(shape.sketchProfile.silhouette), sketchInset: shape.sketchProfile.inset ?? null }
       : {}),

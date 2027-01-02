@@ -6595,7 +6595,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.revolveSmoothnessStandard": "Vakio",
   "prop.revolveSmoothnessFine": "Hieno",
   "prop.revolveSmoothnessExtraFine": "Erittäin hieno",
-  "prop.revolveSmoothnessHint": "Kuinka tiheästi pyöreät pinnat jaetaan tahkoiksi. Hienompi asetus häivyttää tahkot suurella pyöreällä kappaleella, mutta tuottaa enemmän kolmioita ja tekee suunnitelmasta hitaamman.",
+  "prop.revolveSmoothnessHint": "Kuinka hienosti kaarevat pinnat jaetaan tahkoihin. Hienompi piilottaa tahkot suuressa kaarevassa kappaleessa, mutta lisää kolmioita ja hidastaa mallia.",
   "prop.steps": "Askeleet",
   "prop.torusSides": "Renkaan sivut",
   "prop.torusSteps": "Putken askeleet",

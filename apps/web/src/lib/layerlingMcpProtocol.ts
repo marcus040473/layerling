@@ -88,6 +88,8 @@ export type LayerlingMcpShapeSummary = {
   sketchOperation?: WorkplaneShape["sketchOperation"];
   /** Fineness of an exact revolved sketch body, when finer than standard. */
   revolveSmoothness?: NonNullable<WorkplaneShape["sketchRevolve"]>["smoothness"];
+  /** Fineness of an exact extruded or swept sketch body or a sketch loft, when finer than standard (Discussion #3380). */
+  sketchSmoothness?: WorkplaneShape["sketchSmoothness"];
   /** A sketch body's fill (#197): its stroke or null, whether holes are left out, its inset. */
   sketchStroke?: NonNullable<WorkplaneShape["sketchProfile"]>["stroke"] | null;
   silhouette?: boolean;

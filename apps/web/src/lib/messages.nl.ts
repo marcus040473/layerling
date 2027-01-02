@@ -6612,7 +6612,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.revolveSmoothnessStandard": "Standaard",
   "prop.revolveSmoothnessFine": "Fijn",
   "prop.revolveSmoothnessExtraFine": "Zeer fijn",
-  "prop.revolveSmoothnessHint": "Hoe fijn de ronde vlakken in facetten worden verdeeld. Fijner verbergt de facetten op een groot rond lichaam, maar geeft meer driehoeken en een trager ontwerp.",
+  "prop.revolveSmoothnessHint": "Hoe fijn gebogen vlakken in facetten worden verdeeld. Fijner verbergt de facetten op een groot gebogen lichaam, maar geeft meer driehoeken en een trager ontwerp.",
   "prop.steps": "Stappen",
   "prop.torusSides": "Ringzijden",
   "prop.torusSteps": "Buisstappen",

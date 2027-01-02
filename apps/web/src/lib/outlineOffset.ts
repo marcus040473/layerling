@@ -27,7 +27,7 @@ import { textLogoOf } from "@/lib/textLogo";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { CadModifierMeshPart } from "@/lib/cadModifierTypes";
 import { HollowCalledOff } from "@/lib/hollowCallOff";
-import type { ShellEdges, SketchProfile, TagCable, WorkplaneShape } from "@/types/layerling";
+import type { ShellEdges, SketchProfile, SketchSmoothness, TagCable, WorkplaneShape } from "@/types/layerling";
 
 /*
  * Offset and Cut out through a body's outline (Facebook group, 25.12.2026): a text, a sketch or an SVG extruded straight
@@ -400,11 +400,11 @@ function bodyOfPlan(plan: OutlineOffsetPlan, exact: WorkplaneShape | null): Work
   [flat, drawn].forEach((geometry) => geometry.dispose());
   if (!mesh) return null;
   if (!exact?.cadBrep) return { ...mesh, cadBrep: undefined, cadBrepFrame: undefined, cadMeshDeflection: undefined, sketchPose: undefined };
-  return { ...mesh, sketchProfile: exact.sketchProfile, sketchOperation: exact.sketchOperation, sketchPose: undefined };
+  return { ...mesh, sketchProfile: exact.sketchProfile, sketchOperation: exact.sketchOperation, ...(exact.sketchSmoothness ? { sketchSmoothness: exact.sketchSmoothness } : {}), sketchPose: undefined };
 }
 
-type Extrude = (profile: SketchProfile, height: number, cable?: { cut: CableCut; bounds: OutlineOffsetPlan["bounds"] }) => Promise<WorkplaneShape | null>;
-const extrudeOnKernel: Extrude = (profile, height, cable) => (cable ? cadShapeFromCableTag(profile, height, cable) : cadShapeFromSketchProfile(profile, height));
+type Extrude = (profile: SketchProfile, height: number, cable?: { cut: CableCut; bounds: OutlineOffsetPlan["bounds"] }, smoothness?: SketchSmoothness) => Promise<WorkplaneShape | null>;
+const extrudeOnKernel: Extrude = (profile, height, cable, smoothness) => (cable ? cadShapeFromCableTag(profile, height, cable) : cadShapeFromSketchProfile(profile, height, null, undefined, smoothness));
 
 /** A flat body offset through its outline, standing where it stood: an exact body of the grown sketch, or its mesh. */
 export async function outlineOffsetShape(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, extrude: Extrude = extrudeOnKernel, cable = false, signal?: AbortSignal): Promise<WorkplaneShape | null> {
@@ -413,7 +413,7 @@ export async function outlineOffsetShape(shape: WorkplaneShape, distance: number
   const plan = outlineOffsetPlan(await getManifoldRuntime(), shape, distance, shrink, edges, sideways, cable);
   if (signal?.aborted) throw new HollowCalledOff();
   if (!plan) return null;
-  const exact = plan.profile ? await extrude(plan.profile, plan.height, plan.cable && { cut: plan.cable, bounds: plan.bounds }).catch(() => null) : null;
+  const exact = plan.profile ? await extrude(plan.profile, plan.height, plan.cable && { cut: plan.cable, bounds: plan.bounds }, shape.sketchSmoothness).catch(() => null) : null;
   if (signal?.aborted) throw new HollowCalledOff();
   const body = bodyOfPlan(plan, exact && builtAsPlanned(exact, plan) ? exact : null);
   if (!body) return null;
