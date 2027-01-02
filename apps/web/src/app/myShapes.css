@@ -181,15 +181,15 @@
 
 .my-shape-tile-actions {
   position: absolute;
-  top: 50%;
-  right: 6px;
+  top: 3px;
+  right: 3px;
   display: flex;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   background: rgba(255, 255, 255, 0.94);
-  border-radius: 6px;
-  transform: translateY(-50%);
+  border-radius: 5px;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 120ms ease;
 }
 
@@ -198,16 +198,45 @@
 .my-shape-tile:hover .my-shape-tile-actions,
 .my-shape-tile:focus-within .my-shape-tile-actions {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .my-shape-tile-actions:has(.danger) {
   opacity: 1;
+  pointer-events: auto;
+}
+
+/* In icons-only mode each tile is ~58px wide, so overlaying actions across the tile covered the entire shape and
+   prevented dragging it onto the workplane. Place the action bar below the icon in normal flow instead. */
+.shape-menu-icons-only .my-shape-tile {
+  display: flex;
+  flex-direction: column;
+}
+
+.shape-menu-icons-only .my-shape-tile-actions {
+  position: static;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 2px;
+  border-radius: 0 0 4px 4px;
+}
+
+.shape-menu-icons-only .my-shape-tile-action {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+}
+
+.shape-menu-icons-only .my-shape-tile-action svg {
+  width: 12px;
+  height: 12px;
 }
 
 /* Without a mouse the buttons are always there, so the name makes room. */
 @media (hover: none) {
   .my-shape-tile-actions {
     opacity: 1;
+    pointer-events: auto;
   }
 
   .my-shape-tile .shape-menu-item {
@@ -220,6 +249,11 @@
 
   .my-shape-tile .shape-menu-item:has(+ .my-shape-tile-actions[data-count="4"]) {
     padding-right: 118px;
+  }
+
+  .shape-menu-icons-only .my-shape-tile .shape-menu-item,
+  .shape-menu-icons-only .my-shape-tile .shape-menu-item:has(+ .my-shape-tile-actions[data-count]) {
+    padding-right: 5px;
   }
 
   .my-shapes-folder-actions {
@@ -250,6 +284,20 @@
 .my-shape-tile-action svg {
   width: 14px;
   height: 14px;
+}
+
+@media (hover: hover) {
+  .my-shape-tile-actions .my-shape-tile-action {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+
+  .my-shape-tile-actions .my-shape-tile-action svg {
+    width: 13px;
+    height: 13px;
+  }
 }
 
 .my-shape-tile-action:hover {
