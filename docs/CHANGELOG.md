@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Drawer cabinet (Discussion #3322; PR #3357 by @marcus040473):** A new shape under Systems: a small cabinet for screws and electronic parts whose walls are printed flat and slotted together, with the drawers that fit it. The outside size and the number of drawers are set on its card; all parts are exact bodies for STEP, and AI tools can create it.
+
 - **Cookie cutter with many outlines: several times faster:** A cutter around dozens of outlines, such as a whole line of text or a pattern, had become slower since 2.0. It is now built several times faster, with the same walls and rim.
 
 - **STEP export: sketched domes and vases in about a second:** A free curve revolved into a body and cut by a hole or another part could take minutes to write, and now takes about a second. Lost or doubled pieces in such a cut are found more reliably.

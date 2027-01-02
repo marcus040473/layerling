@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Systems",
+      "de": "Systeme",
+      "da": "Systemer"
+    },
+    "title": {
+      "en": "Drawer cabinet: printed flat, slotted together",
+      "de": "Schubladenschrank: flach gedruckt, zusammengesteckt",
+      "da": "Skuffeskab: printet fladt og samlet i riller"
+    },
+    "body": {
+      "en": "A new shape under Systems: a small cabinet for screws and electronic parts. Its walls are printed flat and slotted together, and the drawers fit it.\n\nYou choose the outside size and how many drawers sit side by side and above each other. The walls, their grooves and the drawers follow from that, and the card says how many drawers to print and how much room each one has.\n\nMake all walls with one drawer, only the walls, only a drawer, or the finished cabinet to look at. The drawers get a pull, a notch or no handle. Ungroup the result to get the parts one by one.",
+      "de": "Eine neue Form unter Systeme: ein kleiner Schrank für Schrauben und Elektronikteile. Seine Wände werden flach gedruckt und zusammengesteckt, die Schubladen passen dazu.\n\nDu wählst die Außenmaße und wie viele Schubladen neben- und übereinander sitzen. Wände, Nuten und Schubladen ergeben sich daraus, und die Karte der Form sagt, wie oft die Schublade zu drucken ist und wie viel Platz jede hat.\n\nErzeugt werden alle Wände mit einer Schublade, nur die Wände, nur eine Schublade oder der fertige Schrank zum Ansehen. Die Schubladen bekommen einen Griff, eine Griffmulde oder keins von beidem. Aufgelöst gibt die Gruppe die Teile einzeln her.",
+      "da": "En ny form under Systemer: et lille skab til skruer og elektronikdele. Væggene printes fladt og samles i riller, og skufferne passer til.\n\nDu vælger de udvendige mål og antallet af skuffer ved siden af og over hinanden. Vægge, riller og skuffer følger af det, og formens kort viser, hvor mange skuffer der skal printes, og hvor meget plads hver har.\n\nLav alle vægge med én skuffe, kun væggene, kun en skuffe eller det færdige skab til at se på. Skufferne får et greb, et indhak eller intet håndtag. Opløs gruppen for at få delene enkeltvis."
+    },
+    "image": {
+      "file": "drawer-cabinet.jpg",
+      "width": 1200,
+      "height": 1001
+    },
+    "guide": {
+      "section": "drawerCabinet"
+    }
+  }
+]
