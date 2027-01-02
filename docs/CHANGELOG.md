@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
 
+- **Cut out: a building of many walls leaves clean slots in a plate (comment on PR #2758, Tournesol01):** Cutting a group of touching walls out of a plate could leave thin triangular skins across the slots, and whole walls looked as if they had not been cut. The slots are now open and clean, in the view and in STL files, also with the plate or the building turned.
+
 - **Cookie cutter with many outlines: several times faster:** A cutter around dozens of outlines, such as a whole line of text or a pattern, had become slower since 2.0. It is now built several times faster, with the same walls and rim.
 
 - **STEP export: sketched domes and vases in about a second:** A free curve revolved into a body and cut by a hole or another part could take minutes to write, and now takes about a second. Lost or doubled pieces in such a cut are found more reliably.
