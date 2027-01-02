@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { sketchProfileWithArc } from "@/lib/sketchArc";
 import { orientedOpenPath, orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { changesLockedOutline, withoutDanglingSegments } from "@/lib/sketchLock";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
 import { sketchNumbersUsable } from "@/lib/sketchNumbers";
 import { joinOpenEnds } from "@/lib/sketchPointJoin";
 import { addLineIntersectionPoints, onlyMovesPoints } from "@/lib/sketchPointRefinement";
+import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { bendSketchSegment, canBendSketchSegment, pickBendSegment } from "@/lib/sketchSegmentBend";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import { collapseSketchSelection, remapSketchSelection, withMovedSketchPartsAndJoinedOpenEnds, type SketchImagePlace, type SketchSelection } from "@/lib/sketchSelection";
@@ -297,5 +299,38 @@ describe("Audit gp58-13: editor transform/mirror open-end join paths", () => {
     expect(canBendSketchSegment(strokedBend, "anchor")).toBe(false);
     expect(bendSketchSegment(strokedBend, "anchor", { x: 15, z: -10 }, 0.5)).toBeNull();
     expect(pickBendSegment(strokedBend, { x: 15, z: 0 }, 2, 0.5)).toBeNull();
+  });
+
+  it("reverses blocking curve chain instead of creating duplicate handle slots when deleting a corner on a mirrored-arc outline", () => {
+    const base: SketchProfile = {
+      points: [
+        { id: "p0", x: -15, z: -15, mode: "corner" },
+        { id: "p1", x: 15, z: -15, mode: "corner" },
+        { id: "p2", x: 15, z: 15, mode: "corner" },
+        { id: "p3", x: -15, z: 15, mode: "corner" },
+      ],
+      segments: [
+        { id: "top", startId: "p0", endId: "p1", kind: "line" },
+        { id: "bottom", startId: "p2", endId: "p3", kind: "line" },
+      ],
+    };
+    const withArc = sketchProfileWithArc(base, { x: 15, z: -15, pointId: "p1" }, { x: 24, z: 0 }, { x: 15, z: 15, pointId: "p2" })!;
+    const arcIds = withArc.profile.segments.filter((s) => (s.kind ?? "line") !== "line").map((s) => s.id);
+    const h = buildEditorTransformHarness(withArc.profile, { kind: "multiple", pointIds: [], segmentIds: arcIds });
+    h.render().mirrorSketchSelectionAction("vertical");
+    expect(orderedCadSketchPaths(h.state.profile)[0].closed).toBe(true);
+
+    // Delete corner p3 (between straight bottom and left mirrored arc): must not leave two curves sharing handleIn/handleOut.
+    const afterDelete = sketchProfileWithoutPoint(h.state.profile, "p3");
+    const outUsed = new Set<string>();
+    const inUsed = new Set<string>();
+    for (const seg of afterDelete.segments) {
+      if ((seg.kind ?? "line") === "line") continue;
+      expect(outUsed.has(seg.startId), `duplicate handleOut at ${seg.startId}`).toBe(false);
+      expect(inUsed.has(seg.endId), `duplicate handleIn at ${seg.endId}`).toBe(false);
+      outUsed.add(seg.startId);
+      inUsed.add(seg.endId);
+    }
+    expect(orderedCadSketchPaths(afterDelete)[0].closed).toBe(true);
   });
 });
