@@ -42,14 +42,14 @@ describe("#20 a palm or another pointer does not end a body or box drag of the m
   const down = slice(viewport, "const handlePointerDown = useCallback(", "const startedRightPress = startRightPress(event);");
 
   it("finds a drag or box held by another pointer, except a finger's drag under a second finger", () => {
-    // Round 31: brush, lasso and the mold's direction count too.
-    expect(down).toContain("[dragRef.current, marqueeRef.current, paintBrushRef.current, paintLassoRef.current, moldDragRef.current].some((drag) => drag");
+    // Round 31: brush, lasso and the mold's direction count too; GP58-25 adds flexi hinge line drags.
+    expect(down).toContain("[dragRef.current, marqueeRef.current, paintBrushRef.current, paintLassoRef.current, moldDragRef.current, flexiLineDragRef.current].some((drag) => drag");
     expect(down).toContain("!pointerOwnsDrag(drag, event.pointerId, heldPointer)");
     expect(down).toContain('!(event.pointerType === "touch" && touchPointersRef.current.has(drag.pointerId))');
   });
 
   it("neither hands it to the camera nor goes on to pick or box", () => {
-    expect(down).toContain("if (wantsCamera && !transformRef.current && !splitDragRef.current && !foreignDragHeld) {");
+    expect(down).toContain('if (wantsCamera && !transformRef.current && !splitDragRef.current && !(flexiLineDragRef.current?.mode === "edit") && !foreignDragHeld) {');
     expect(down).toContain("|| foreignDragHeld) return;");
     expect(down.indexOf("const foreignDragHeld")).toBeLessThan(down.indexOf('if (event.pointerType === "touch") {'));
   });

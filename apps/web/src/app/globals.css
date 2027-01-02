@@ -4379,7 +4379,8 @@ html[data-theme="dark"] .shell-openings-summary {
   gap: 8px;
 }
 
-.flexi-lines-actions button.active {
+.flexi-positions-actions.flexi-lines-actions button.active,
+.flexi-positions-actions.flexi-lines-actions button.active:hover:not(:disabled) {
   background: var(--accent, #d97813);
   border-color: var(--accent, #d97813);
   color: #ffffff;
@@ -19098,6 +19099,13 @@ html[data-theme="dark"] .flexi-position-remove:hover:not(:disabled) {
 html[data-theme="dark"] .flexi-positions-actions button:hover:not(:disabled) {
   background: #443322;
   border-color: #7d6349;
+}
+
+html[data-theme="dark"] .flexi-positions-actions.flexi-lines-actions button.active,
+html[data-theme="dark"] .flexi-positions-actions.flexi-lines-actions button.active:hover:not(:disabled) {
+  background: var(--accent, #d97813);
+  border-color: var(--accent, #d97813);
+  color: #ffffff;
 }
 
 html[data-theme="dark"] .flexi-line-card {

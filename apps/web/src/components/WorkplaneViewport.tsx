@@ -9773,10 +9773,17 @@ export function WorkplaneViewport({
   }, [jigsawPreview]);
   useEffect(() => {
     const state = threeRef.current;
+    if (!flexiLinesOverlay && flexiLineDragRef.current) {
+      flexiLineDragRef.current = null;
+      setFlexiLineDraft(null);
+      setFlexiLineReadout(null);
+      if (state) state.controls.enabled = true;
+      onInteractionActiveChange?.(false);
+    }
     if (state) {
       syncFlexiLinesOverlay(state, flexiLinesOverlay ? { ...flexiLinesOverlay, draft: flexiLineDraft } : null);
     }
-  }, [flexiLinesOverlay, flexiLineDraft]);
+  }, [flexiLinesOverlay, flexiLineDraft, onInteractionActiveChange]);
   // Stretch's see-through result while the Split panel is in Stretch (Discussion #2235).
   useEffect(() => {
     const state = threeRef.current;
@@ -10937,9 +10944,9 @@ export function WorkplaneViewport({
       // touches the view) is not ended or taken over by this one. A second finger on a drag a finger makes still hands
       // the view to the camera (Antigravity, round 30).
       const heldPointer = (id: number) => pointersHeldRef.current.has(id);
-      // A brush line, a lasso or the mold's direction being drawn by a held pen or mouse counts the same: a palm on the
+      // A brush line, a lasso, a flexi hinge line or the mold's direction being drawn by a held pen or mouse counts the same: a palm on the
       // view took the press over and began a new line, and the pen's was lost (Antigravity, round 31).
-      const foreignDragHeld = [dragRef.current, marqueeRef.current, paintBrushRef.current, paintLassoRef.current, moldDragRef.current].some((drag) => drag
+      const foreignDragHeld = [dragRef.current, marqueeRef.current, paintBrushRef.current, paintLassoRef.current, moldDragRef.current, flexiLineDragRef.current].some((drag) => drag
         && !pointerOwnsDrag(drag, event.pointerId, heldPointer)
         && !(event.pointerType === "touch" && touchPointersRef.current.has(drag.pointerId)));
       // Ein Finger ist fuer den Browser die linke Taste. Ab dem zweiten gehoert
@@ -10967,7 +10974,7 @@ export function WorkplaneViewport({
         const wantsCamera = touchPointersRef.current.size >= 2 || touchRotateRef.current;
         // Wer gerade an einem Anfasser zieht, meint auch das - dann bleibt
         // alles, wie es ist.
-        if (wantsCamera && !transformRef.current && !splitDragRef.current && !foreignDragHeld) {
+        if (wantsCamera && !transformRef.current && !splitDragRef.current && !(flexiLineDragRef.current?.mode === "edit") && !foreignDragHeld) {
           // A brush line or lasso a finger began is no line once a second finger turns the view: lifting the first finger
           // painted what it had drawn so far (Antigravity, round 31). The mold's direction stays where it was dragged.
           dropPaintStroke("brush");
@@ -10975,6 +10982,12 @@ export function WorkplaneViewport({
           // A magnetic lasso's clicks are places in the view as it was; turning it would leave them on other parts of the
           // model, and the lasso held the camera still (controls off) besides (Antigravity round 32).
           if (paintMagnetRef.current) endPaintMagnet(false);
+          if (flexiLineDragRef.current) {
+            flexiLineDragRef.current = null;
+            setFlexiLineDraft(null);
+            setFlexiLineReadout(null);
+            onInteractionActiveChange?.(false);
+          }
           moldDragRef.current = null;
           cancelGestureForCamera();
           cameraTouchRef.current = true;
@@ -10985,7 +10998,7 @@ export function WorkplaneViewport({
       }
       // While a handle or the split plane is dragged, another finger or the pen on the view does nothing: it neither
       // turns the view nor clears the selection under the drag (Antigravity, round 28).
-      if (!pointerOwnsDrag(transformRef.current, event.pointerId, heldPointer) || !pointerOwnsDrag(splitDragRef.current, event.pointerId, heldPointer) || foreignDragHeld) return;
+      if (!pointerOwnsDrag(transformRef.current, event.pointerId, heldPointer) || !pointerOwnsDrag(splitDragRef.current, event.pointerId, heldPointer) || !pointerOwnsDrag(flexiLineDragRef.current, event.pointerId, heldPointer) || foreignDragHeld) return;
       // The right button turns the view; only a press that stayed within a few
       // pixels and was not ended by the hanging-drag guard opens the menu
       // (finishDrag, #2507). A pen's barrel button reports as button 2 of a
@@ -12070,8 +12083,12 @@ export function WorkplaneViewport({
           });
           const line = overlay.resolved[activeFlexiLineDrag.lineIndex];
           if (line) {
-            const p0 = activeFlexiLineDrag.kind === "from" ? pt : line.from;
-            const p1 = activeFlexiLineDrag.kind === "to" ? pt : line.to;
+            const p0 = activeFlexiLineDrag.kind === "from"
+              ? (event.shiftKey ? snapFlexiLineAngle15(line.to, pt) : pt)
+              : line.from;
+            const p1 = activeFlexiLineDrag.kind === "to"
+              ? (event.shiftKey ? snapFlexiLineAngle15(line.from, pt) : pt)
+              : line.to;
             const angle = Math.round((Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180) / Math.PI);
             setFlexiLineReadout({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, text: `${angle}°` });
           }
@@ -14166,11 +14183,11 @@ export function WorkplaneViewport({
       const editsHeld = editorEditKeysHeld();
       // W waits until what is being dragged is let go: the workplane tool would take the pointer from it halfway.
       const dragging = Boolean(
-        transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current
+        transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current || flexiLineDragRef.current
         || pivotDragCleanupRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current,
       );
       let nextSnap: GridSize | null;
-      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
+      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current || flexiLineDragRef.current || pivotDragCleanupRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
         event.preventDefault();
         markEscapeHandled(event);
         cancelActiveDragRef.current();
