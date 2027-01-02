@@ -4225,9 +4225,40 @@ function rolledFrame(s: SurfaceTextureSettings, rangeU: TuftRange, rangeV: TuftR
   return frame;
 }
 
-/** How far from the edge a roll starts, mm, beside the wall of sunk tufting: what is kept smooth there. */
-function tuftRimMargin(s: SurfaceTextureSettings) {
-  return s.keepEdges ? s.margin : 0;
+/** An edge where the pattern meets what stays smooth: its ends, and the face with the pattern. */
+type SmoothBorder = { p: number; q: number; face: number };
+
+/** The edges between the faces that stay smooth and the others: a frame runs along these, whatever is set for sharp edges. */
+function smoothBorders(base: SurfaceBase, smooth: ArrayLike<number>) {
+  const I = base.indices;
+  const edges = new EdgeTable(I.length);
+  const out: SmoothBorder[] = [];
+  for (let h = 0; h < I.length; h += 1) {
+    const f = Math.floor(h / 3), p = I[h], q = I[f * 3 + ((h + 1) % 3)];
+    const other = edges.get(p, q);
+    if (other < 0) edges.set(p, q, f);
+    else if (Boolean(smooth[f]) !== Boolean(smooth[other])) out.push({ p, q, face: smooth[f] ? other : f });
+  }
+  return out;
+}
+
+/** The faces a smooth top and bottom take, by their slope alone. */
+function levelFaces(base: SurfaceBase, s: SurfaceTextureSettings) {
+  const fn = surfaceFaceNormals(base);
+  const cosBottom = Math.cos((s.bottomFree * Math.PI) / 180), cosTop = Math.cos((s.topFree * Math.PI) / 180);
+  return Uint8Array.from({ length: fn.length / 3 }, (_, f) => ((s.bottomFree > 0 && -fn[f * 3 + 2] >= cosBottom) || (s.topFree > 0 && fn[f * 3 + 2] >= cosTop) ? 1 : 0));
+}
+
+/**
+ * How far from the two ends of what gets tufting along axis `k` a roll starts, mm: the frame there (see `margin`), which
+ * lies beside what stays smooth only.
+ */
+function rollMargins(base: SurfaceBase, s: SurfaceTextureSettings, k: number, from: number, to: number, borders: SmoothBorder[]): [number, number] {
+  if (s.keepEdges || s.margin <= 0) return [s.margin, s.margin];
+  const v = base.vertices, fn = surfaceFaceNormals(base);
+  const band = k === 2 && !placePicked(s);
+  const beside = (end: number) => borders.some(({ p, q, face }) => Math.abs(fn[face * 3 + k]) < 0.7 && Math.abs(v[p * 3 + k] - end) < 1e-3 && Math.abs(v[q * 3 + k] - end) < 1e-3);
+  return [(band && s.zoneFrom > 0) || beside(from) ? s.margin : 0, (band && s.zoneTo < 100) || beside(to) ? s.margin : 0];
 }
 
 /** So far beyond a height band's end, mm, the foot of a roll laid on a ball is not cut off. */
@@ -4278,8 +4309,11 @@ function dressTufts(frames: TuftFrame[], s: SurfaceTextureSettings) {
   if (s.tuftRim !== "plain") for (const frame of frames) frame.rim ??= { u: width, v: width, edge: width, seamU: seam, seamV: seam, seamEdge: seam, steps: RIM_STEPS[s.detail] };
 }
 
+/** What stays smooth within this share of a ball's height from its top or bottom ends the tufting there. */
+const END_SHARE = 0.25;
+
 /** Tufted evenly: the ball the kept faces are laid on (none for a body that is not like one), its middle on the axis. */
-function fitTuftBall(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array, layout: SurfaceTextureLayout) {
+function fitTuftBall(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array, layout: SurfaceTextureLayout, smooth: ArrayLike<number> | null) {
   layout.tuftBall = layout.tufts = undefined;
   const ax = AXIS_INDEX[s.axis], [i1, i2] = acrossAxes(s.axis);
   const v = base.vertices, I = base.indices;
@@ -4310,9 +4344,18 @@ function fitTuftBall(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Ar
   }
   const [front] = TEXT_FRONT[s.axis];
   const roll = s.tuftRim === "plain" ? 0 : s.tuftRimWidth;
-  const short = (roll > 0 ? tuftRimMargin(s) : s.fade + s.margin) + tuftWall(s) + roll;
+  const short = s.fade + s.margin + tuftWall(s) + roll;
+  // With a roll, no frame at an end beside which nothing stays smooth: a bowl's rim with the pattern on it.
+  const unframed = [false, false];
+  if (roll > 0 && s.margin > 0 && !s.keepEdges) {
+    const borders = smoothBorders(base, smooth ?? levelFaces(base, s));
+    const near = (end: number) => borders.some(({ p, q }) => [p, q].every((i) => Math.abs(v[i * 3 + ax] - end) < END_SHARE * (top - bottom)));
+    const ended = ax === 2 && !placePicked(s);
+    unframed[0] = !(ended && s.zoneTo < 100) && !near(top);
+    unframed[1] = !(ended && s.zoneFrom > 0) && !near(bottom);
+  }
   const band = ax === 2 && !placePicked(s) && (s.zoneFrom > 0 || s.zoneTo < 100);
-  const ball = tuftBall({ triangles, kept: faces, bottom, top, widest: (lowest + highest) / 2, low: band ? base.min[2] + (s.zoneFrom / 100) * base.size[2] : -Infinity, high: band ? base.min[2] + (s.zoneTo / 100) * base.size[2] : Infinity, front: Math.atan2(front[i2], front[i1]), shortTop: short, shortBottom: short, roll }, tuftBallKind(s.tuftStyle), s.spacing);
+  const ball = tuftBall({ triangles, kept: faces, bottom, top, widest: (lowest + highest) / 2, low: band ? base.min[2] + (s.zoneFrom / 100) * base.size[2] : -Infinity, high: band ? base.min[2] + (s.zoneTo / 100) * base.size[2] : Infinity, front: Math.atan2(front[i2], front[i1]), shortTop: short - (unframed[0] ? s.margin : 0), shortBottom: short - (unframed[1] ? s.margin : 0), roll }, tuftBallKind(s.tuftStyle), s.spacing);
   if (!ball) return;
   layout.tuftBall = ball;
   layout.tufts = tuftBallFrames(ball);
@@ -4454,10 +4497,11 @@ function tuftNarrow(layout: SurfaceTextureLayout) {
  * Tufted: its lattice fitted to what gets it, per plane it is seen in and round the axis (see tuftFrame). It ends where
  * the slope or wall next to what stays smooth begins (see keptRanges), so the outermost cushions are whole too, with a
  * plain frame round them. A top or bottom round the axis is not fitted: a cushion in its middle, cut off by the rim.
+ * `smooth`: the faces that stay smooth, where more than their slope says so.
  */
-function fitTufts(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array, layout: SurfaceTextureLayout) {
+function fitTufts(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array, layout: SurfaceTextureLayout, smooth: ArrayLike<number> | null = null) {
   if (s.projection === "even") {
-    fitTuftBall(base, s, kept, layout);
+    fitTuftBall(base, s, kept, layout, smooth);
     return;
   }
   // Sunk in, the plain frame's wall leans at 45 degrees: upright, the one at the top hung over the cushions like a ledge.
@@ -4471,8 +4515,14 @@ function fitTufts(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array
   const rolled = s.tuftRim !== "plain";
   if (rolled) {
     // A roll runs along every edge, whatever is kept smooth there.
-    const edged = keptRanges(base, { ...s, keepEdges: true, margin: tuftRimMargin(s) + wall }, kept);
-    for (let k = 0; k < 3; k += 1) ranges[k] = edged[k];
+    const edged = keptRanges(base, { ...s, keepEdges: true, margin: wall }, kept);
+    const ends = keptRanges(base, { ...s, fade: 0, margin: 0 }, kept);
+    const borders = s.keepEdges || s.margin <= 0 ? [] : smoothBorders(base, smooth ?? levelFaces(base, s));
+    for (let k = 0; k < 3; k += 1) {
+      const [low, high] = edged[k];
+      const [below, above] = rollMargins(base, s, k, ...ends[k], borders);
+      ranges[k] = high - above > low + below ? [low + below, high - above] : [low, high];
+    }
   }
   const round = s.projection === "cylinder";
   const [i1, i2] = acrossAxes(s.axis);
@@ -9264,6 +9314,14 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     return soundOr(mesh, out);
   }
 
+  /** How wide the frame along an edge is where sharp ones are not kept smooth, mm: beside what stays smooth it is there all the same, and a roll starts beyond it. */
+  function framedEdges(s: SurfaceTextureSettings, smooth: ArrayLike<number>) {
+    if (s.tuftRim === "plain" || s.keepEdges || s.margin <= 0) return () => 0;
+    const edges = new EdgeTable(1024);
+    for (const { p, q } of smoothBorders(base, smooth)) edges.set(p, q, 1);
+    return (p: number, q: number) => (edges.get(p, q) > 0 ? s.margin : 0);
+  }
+
   /**
    * Tufted round the axis: each flat top or bottom with the pattern by its outline, whatever its shape (a disc, a ring, a
    * hexagon), short of what the slope or wall at a sharp edge takes.
@@ -9287,13 +9345,15 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       }
     }
     const short = (s.keepEdges ? s.fade + s.margin : 0) + tuftWall(s) + (s.tuftRim === "plain" ? 0 : s.tuftRimWidth);
+    const framed = framedEdges(s, smooth);
     return new Map([...outlines].map(([key, edges]) => {
       const sides = [...edges.values()];
+      const frames = Float64Array.from(sides, ([p, q]) => framed(p, q));
       const lines = Float64Array.from(sides.flatMap(([p, q]) => [v[p * 3 + i1], v[p * 3 + i2], v[q * 3 + i1], v[q * 3 + i2]]));
       const along = s.tuftRim === "stitched" ? alongOutline(sides, v) : null;
       const reachAt = (a: number, b: number) => {
         let least = Infinity;
-        for (let k = 0; k < lines.length; k += 4) least = Math.min(least, segmentReach(lines[k] - a, lines[k + 1] - b, lines[k + 2] - a, lines[k + 3] - b));
+        for (let k = 0; k < lines.length; k += 4) least = Math.min(least, segmentReach(lines[k] - a, lines[k + 1] - b, lines[k + 2] - a, lines[k + 3] - b) - frames[k / 4]);
         return least;
       };
       // A face as narrow as a cup's rim: two rolls fill it, as wide as they have room.
@@ -9316,7 +9376,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       return [key, (a: number, b: number) => {
         let least = Infinity, at = 0;
         for (let k = 0; k < lines.length; k += 4) {
-          const reach = segmentReach(lines[k] - a, lines[k + 1] - b, lines[k + 2] - a, lines[k + 3] - b);
+          const reach = segmentReach(lines[k] - a, lines[k + 1] - b, lines[k + 2] - a, lines[k + 3] - b) - frames[k / 4];
           if (reach < least) [least, at] = [reach, k];
         }
         if (along) {
@@ -9354,6 +9414,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     }
     const dot = (f: number, g: number) => fn[f * 3] * fn[g * 3] + fn[f * 3 + 1] * fn[g * 3 + 1] + fn[f * 3 + 2] * fn[g * 3 + 2];
     const wall = (s.keepEdges ? s.fade + s.margin : 0) + tuftWall(s) + (s.tuftRim === "plain" ? 0 : s.tuftRimWidth);
+    const framed = framedEdges(s, smooth);
     const taken = new Uint8Array(T);
     const sides: TuftSide[] = [];
     for (let first = 0; first < T; first += 1) {
@@ -9387,6 +9448,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const p0 = I[first * 3] * 3;
       const at = normal[0] * v[p0] + normal[1] * v[p0 + 1] + normal[2] * v[p0 + 2];
       const ends = Float64Array.from(lines.flatMap((p) => [v[p * 3], v[p * 3 + 1], v[p * 3 + 2]]));
+      const frames = Float64Array.from({ length: lines.length / 2 }, (_, k) => framed(lines[k * 2], lines[k * 2 + 1]));
       const along = s.tuftRim === "stitched" ? alongOutline(Array.from({ length: lines.length / 2 }, (_, k) => [lines[k * 2], lines[k * 2 + 1]]), v) : null;
       const spot = [0, 0, 0];
       sides.push({
@@ -9402,7 +9464,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
             const dx = ends[e + 3] - ends[e], dy = ends[e + 4] - ends[e + 1], dz = ends[e + 5] - ends[e + 2];
             const px = spot[0] - ends[e], py = spot[1] - ends[e + 1], pz = spot[2] - ends[e + 2];
             const share = clamp((px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1);
-            const reach = (px - share * dx) ** 2 + (py - share * dy) ** 2 + (pz - share * dz) ** 2;
+            const reach = Math.hypot(px - share * dx, py - share * dy, pz - share * dz) - frames[e / 6];
             if (reach >= least) continue;
             least = reach;
             TUFT_EDGE_AT[2] = 1;
@@ -9410,7 +9472,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
             TUFT_EDGE_AT[0] = along[e / 3] + share * Math.hypot(dx, dy, dz);
             TUFT_EDGE_AT[1] = along[e / 3 + 1];
           }
-          return Math.sqrt(least) - wall;
+          return least - wall;
         },
       });
       if (sides.length > TUFT_SIDES_MOST) return undefined;
@@ -9586,7 +9648,14 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           const places = endCuts(ends[way]).filter((place) => place < 0.9 * half);
           out = cutAt(out, group, [...places.map((place) => -half + place), ...places.map((place) => half - place)].sort((a, b) => a - b), Infinity, (u, v) => (way === 0 ? u : v) - at, rolled ? (u, v, f) => tuftRimShare(u, v, f) <= 1e-9 : null);
         }
-        if (rolled) out = cutAt(out, group, tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), tuftRimMargin(s) + tuftWall(s) > 0 || s.zoneFrom > 0 || s.zoneTo < 100, Boolean(layout.tuftCapsNarrow)), 1e6, tuftRimShare);
+        // Two rolls that meet: the crease between them first. A triangle across it reached up either, its heights in between unseen.
+        if (rolled && ball && ball.apartEnds < 2 * edge) out = cutAt(out, group, [0], 1e6, () => ball.offMiddle());
+        if (frame.rim) {
+          // In mm, as all else that is cut: as a share of a wide roll its foot was taken to lie on a cut a tenth of a mm beside it.
+          const wide = Math.min(frame.rim.u, frame.rim.v, frame.rim.edge);
+          const cuts = tuftRimCuts(frame, s.projection === "cylinder" ? chart !== TUFT_ROUND : Boolean(layout.tuftSides), s.margin + tuftWall(s) > 0 || s.zoneFrom > 0 || s.zoneTo < 100, Boolean(layout.tuftCapsNarrow));
+          out = cutAt(out, group, cuts.map((share) => share * wide), 1e6, (u, v, f) => tuftRimShare(u, v, f) * wide);
+        }
         if (ball) out = cutAt(out, group, endCuts(ends[2]), 1e6, () => ball.within());
         else if (chart !== TUFT_ROUND && (layout.tuftCaps || layout.tuftSides)) out = cutAt(out, group, endCuts(ends[2]), 1e6, (u, v, f) => (f.point.edge ? f.point.edge(u, v) : 1e6));
         const inside = (u: number, v: number) => (!frame.rangeU || (u >= frame.rangeU[0] && u <= frame.rangeU[1])) && (!frame.rangeV || (v >= frame.rangeV[0] && v <= frame.rangeV[1]));
@@ -11051,9 +11120,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     }
     // Cushions as well.
     if (s.pattern === "tufted") {
-      const smooth = smoothBaseVertices(s, layout).points;
+      const { points: smooth, faces: smoothFaces } = smoothBaseVertices(s, layout);
       const kept = Uint8Array.from(smooth, (sm, i) => (sm || baseSkip?.[i] ? 0 : 1));
-      if (kept.includes(1)) fitTufts(base, s, kept, layout);
+      if (kept.includes(1)) fitTufts(base, s, kept, layout, smoothFaces);
       if (s.projection === "even" && !(layout.tuftBall && (asked.projection === "even" || layout.tuftBall.uneven <= TUFT_BALL_UNEVEN))) return putOn({ ...asked, projection: "auto" }, options, false);
     }
     // A top or bottom round the axis with the pattern (picked, or not kept smooth): the pattern lies flat there or runs

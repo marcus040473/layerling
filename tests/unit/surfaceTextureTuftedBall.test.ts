@@ -278,6 +278,43 @@ describe("tufting a ball, an egg or a dome", () => {
     }
   }, 60_000);
 
+  it("ends two rolls that fill a low height band in clean lines, also the crease between them", () => {
+    const size = 32;
+    const ball = turned(profile(48, (t) => [t === 0 || t === 1 ? 0 : size * Math.sin(Math.PI * t), -size * Math.cos(Math.PI * t)]), 96);
+    for (const [tuftRimWidth, zoneFrom, zoneTo] of [[8, 42, 58], [20, 40, 61]]) {
+      const { vertices: v, indices: I } = applySurfaceTexture(onScreen(ball), { pattern: "tufted", tuftRim: "piping", tuftRimWidth, zoneFrom, zoneTo }, {});
+      const off = (i: number) => Math.hypot(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]) - size;
+      const top = (size * (zoneTo - 50)) / 50, middle = (size * (zoneFrom + zoneTo - 100)) / 100;
+      const feet: number[] = [];
+      let across = 0;
+      for (let k = 0; k < I.length; k += 1) {
+        const ends = [I[k], I[k - (k % 3) + ((k + 1) % 3)]];
+        const [low, high] = v[ends[0] * 3 + 1] < v[ends[1] * 3 + 1] ? ends : ends.reverse();
+        if (v[high * 3 + 1] > top - 0.8 && off(high) < 0.03 && off(low) > 0.25) feet.push(v[high * 3 + 1]);
+        if (v[high * 3 + 1] > middle + 0.15 && v[low * 3 + 1] < middle - 0.15) across += 1;
+      }
+      expect(feet.length, String(zoneFrom)).toBeGreaterThan(100);
+      expect(Math.max(...feet) - Math.min(...feet), String(zoneFrom)).toBeLessThan(0.1);
+      expect(across, String(zoneFrom)).toBe(0);
+    }
+  }, 60_000);
+
+  it("has the roll beyond the frame beside what stays smooth, also where sharp edges are not kept smooth", () => {
+    const highest = (settings: Record<string, unknown>, from: number, to: number) => {
+      const { vertices: v } = applySurfaceTexture(onScreen(sphere()), tufted({ projection: "even", tuftButton: "none", tuftRim: "piping", tuftRimWidth: 4, depth: 1.5, keepEdges: false, zoneFrom: 20, zoneTo: 80, ...settings }), {});
+      let most = 0;
+      // By how far along the ball it lies from the band's upper end.
+      for (let i = 0; i < v.length; i += 3) {
+        const way = R * (Math.asin(0.6) - Math.asin(v[i + 1] / Math.hypot(v[i], v[i + 1], v[i + 2])));
+        if (way > from && way < to) most = Math.max(most, Math.hypot(v[i], v[i + 1], v[i + 2]) - R);
+      }
+      return most;
+    };
+    expect(highest({ margin: 0 }, 1, 3)).toBeGreaterThan(1);
+    expect(highest({ margin: 5 }, 0.2, 4.2)).toBeLessThan(0.05);
+    expect(highest({ margin: 5 }, 6, 8)).toBeGreaterThan(1);
+  }, 60_000);
+
   it("has the roll along the foot of a dome and none at its top", () => {
     const made = applySurfaceTexture(onScreen(paraboloid()), tufted({ projection: "even", tuftButton: "none", tuftRim: "stitched", tuftRimWidth: 5, depth: 1.5, keepEdges: true }), {});
     const report = surfaceMeshReport(made.indices, made.vertices.length / 3, false);

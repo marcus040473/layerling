@@ -365,17 +365,48 @@ describe("the roll along tufting's edges", () => {
     for (const [height, outs] of rings) expect(Math.max(...outs) - Math.min(...outs), String(height)).toBeLessThan(0.15);
   });
 
-  it("starts at the edge itself where edges are not kept smooth, whatever margin is set", () => {
+  it("starts at the edge itself where edges are not kept smooth and nothing beside them is, whatever margin is set", () => {
     for (const name of ["box", "cylinder"]) {
       const at = (margin: number) => {
         const s = normalizeSurfaceTexture({ pattern: "tufted", tuftRim: "piping", tuftRimWidth: 4, direction: "outward", keepEdges: false, bottomFree: 0, projection: name === "box" ? "allRound" : "cylinder", margin });
         const layout = makeSurfaceTextureLayout(prepareSurfaceBase(insideToScreenPositions(BODIES[name])), s);
-        return Array.from({ length: 60 }, (_, k) => surfaceTextureValueAt(0, name === "box" ? -20 : -18, k / 10, 0, -1, 0, s, layout));
+        return Array.from({ length: 40 }, (_, k) => surfaceTextureValueAt(0, name === "box" ? -20 : -18, k / 10, 0, -1, 0, s, layout));
       };
       expect(at(5), name).toEqual(at(0));
-      expect(Math.max(...at(5).slice(0, 40)), name).toBeGreaterThan(0.8);
+      expect(Math.max(...at(5)), name).toBeGreaterThan(0.8);
     }
   });
+
+  it("lies beyond the frame beside what stays smooth, and at the edge everywhere else", () => {
+    // How far a side stands out between two heights, and its flat top between two ways in from the edge.
+    const made = (name: string, settings: Settings) => layoutOf(BODIES[name], { tuftRim: "piping", tuftRimWidth: 4, direction: "outward", tuftButton: "none", keepEdges: false, margin: 5, ...settings });
+    /** Cut through its middle: [how far out, how high] wherever an edge crosses it. Flat stretches have no points of their own. */
+    const section = ({ vertices: v, indices: I }: ReturnType<typeof layoutOf>) => {
+      const out: [number, number][] = [];
+      for (let k = 0; k < I.length; k += 1) {
+        const p = I[k] * 3, q = I[k - (k % 3) + ((k + 1) % 3)] * 3;
+        if (v[p] < 0 === v[q] < 0) continue;
+        const share = v[p] / (v[p] - v[q]);
+        out.push([Math.abs(v[p + 2] + share * (v[q + 2] - v[p + 2])), v[p + 1] + share * (v[q + 1] - v[p + 1])]);
+      }
+      return out;
+    };
+    const most = (result: ReturnType<typeof layoutOf>, size: number, from: number, to: number) => Math.max(...section(result).filter(([, y]) => y > from && y < to).map(([out]) => out - size));
+    for (const [name, size] of [["box", 20], ["cylinder", 18]] as const) {
+      const result = made(name, { topFree: 30, bottomFree: 0 });
+      // The top stays smooth: 5 mm of frame, then the roll. Nothing does at the bottom: the roll right away.
+      expect(most(result, size, 35.2, 39.5), `${name} top`).toBeLessThan(0.05);
+      expect(most(result, size, 32, 34), `${name} top`).toBeGreaterThan(1);
+      expect(most(result, size, 1, 3), `${name} bottom`).toBeGreaterThan(1);
+    }
+    // A flat top with the pattern where the wall stays smooth has its frame; a wall beside it has the roll at the edge.
+    const cap = (settings: Settings, from: number, to: number) => {
+      return Math.max(...section(made("cylinder", { topFree: 0, ...settings })).filter(([out, y]) => y > 39.5 && 18 - out > from && 18 - out < to).map(([, y]) => y - 40));
+    };
+    expect(cap({}, 1, 3)).toBeGreaterThan(1);
+    expect(cap({ outside: false }, 0.2, 4.5)).toBeLessThan(0.05);
+    expect(cap({ outside: false }, 6, 8)).toBeGreaterThan(1);
+  }, 120_000);
 
   it("is cut as round on a face too narrow for its seam as on the others", () => {
     const frame = { rim: { u: 4, v: 4, edge: 4, seamU: 1, seamV: 1, seamEdge: 1, steps: 8 }, rangeU: null, rangeV: null, ball: null, wall: 0.3 } as unknown as Parameters<typeof tuftRimCuts>[0];
