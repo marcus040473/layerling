@@ -33,6 +33,8 @@ export type ImportFailure = { fileName: string; reason: string };
  */
 /** What the model files of an imported ZIP may unpack to together, as its directory claims it. */
 const IMPORT_ZIP_UNPACKED_BYTES = 1024 * 1024 * 1024;
+/** At most this many model/material files are unpacked from one imported ZIP so tiny-part ZIP floods cannot stall the editor. */
+export const IMPORT_ZIP_MAX_ENTRIES = 1000;
 
 /** Where a file of the import lay: its folder and name, in the ZIP it came out of (`place` tells several ZIPs apart). */
 type FilePlace = { place: string; path: string };
@@ -97,8 +99,9 @@ async function prepareImportFiles(files: readonly File[]) {
       const entries = unzipBoundedEntries(new Uint8Array(await file.arrayBuffer()), {
         filter: (entry) => !(/[\\/]$/.test(entry.name) || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|[\\/])__MACOSX[\\/]/.test(entry.name)),
         maxTotalBytes: IMPORT_ZIP_UNPACKED_BYTES,
+        maxEntries: IMPORT_ZIP_MAX_ENTRIES,
         unmarkedNames: true,
-        onTooLarge: () => new Error("ZIP unpacks to more than 1 GB"),
+        onTooLarge: () => new Error("ZIP exceeds import safety limits"),
       });
       const inside = Object.entries(entries).map(([name, bytes]) => {
         const unpacked = new File([bytes as BlobPart], name.split(/[\\/]/).pop() || name);
