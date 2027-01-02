@@ -3864,6 +3864,12 @@ export type WorkplaneShape = {
    */
   surfaceTextureLayers?: import("@/lib/surfaceTexture").SurfaceTextureSettings[];
   /**
+   * True on a stretched surface-pattern bundle whose live `surfaceTexture` was cleared because the geometry was stretched:
+   * its body and pattern children still lie flush along the pattern wall, so export keeps them as clean separate closed
+   * shells when unioning them would add faults, and further stretches keep stretching them part by part.
+   */
+  surfacePatternPair?: boolean;
+  /**
    * A helper for another body's surface texture: where this convex body reaches into it, the
    * texture stays away ("exclude") or goes only there ("only"). It counts when that body gets its
    * texture, also while this one is hidden.

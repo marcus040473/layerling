@@ -13092,8 +13092,10 @@ export function LayerlingEditor({
             if (before) notesRef.current = notesAfterStretch(notesRef.current, before, parts[0], usedPlane, stretch, stretchOptions?.fill);
           }
         }
-        const stretched = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
-        commitShapes(nextShapes, nextSelection, stretchPlane?.moved ? `${stretched}; ${t("status.stretchBesideZones")}` : stretched);
+        const stretchedBase = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
+        const stretchedWithZones = stretchPlane?.moved ? `${stretchedBase}; ${t("status.stretchBesideZones")}` : stretchedBase;
+        const stretchedNotice = outcome.colorsLost ? `${stretchedWithZones.replace(/\.$/, "")}. ${t("status.paintCleared")}` : stretchedWithZones;
+        commitShapes(nextShapes, nextSelection, stretchedNotice);
         return;
       }
       commitShapes(
@@ -23682,6 +23684,7 @@ export function LayerlingEditor({
       ...(original.formulas ? { formulas: original.formulas } : {}),
       ...(original.shapeLocked ? { shapeLocked: original.shapeLocked } : {}),
       ...(original.surfaceTextureMask ? { surfaceTextureMask: original.surfaceTextureMask } : {}),
+      ...(original.surfacePatternPair ? { surfacePatternPair: true } : {}),
       ...(original.keepShapeZone ? { keepShapeZone: original.keepShapeZone } : {}),
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
       // One that never had the choice stays so: the cut now sets it on its own for a body of several colours (Discussion #2604).
@@ -33198,10 +33201,11 @@ export function LayerlingEditor({
               if (before) notesRef.current = notesAfterStretch(notesRef.current, before, replaced[0], mcpStretchPlane, stretch, stretchFill);
             }
           }
+          const mcpStretchNotice = withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles);
           commitShapes(
             replaceInFolders(currentShapes(), outcome.replacements),
             parts.map((shape) => shape.id),
-            withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles),
+            outcome.colorsLost ? `${mcpStretchNotice.replace(/\.$/, "")}. ${t("status.paintCleared")}` : mcpStretchNotice,
           );
           // Where the plane went through a keep-shape zone, the stretch was made beside it: the position it was made at.
           const besideZones = zoneClear?.moved ? { stretchedBesideZonesAt: (stretchMinus || swapSides) ? -mcpStretchPlane.position : mcpStretchPlane.position } : {};
@@ -33219,6 +33223,7 @@ export function LayerlingEditor({
             ...(outcome.pattern ? { patternSpacing: outcome.pattern.period, patternCopies: outcome.pattern.copies } : {}),
             stretchedIds: [...outcome.replacements.keys()],
             ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
+            ...(outcome.colorsLost ? { paintRemoved: true } : {}),
             objects: parts.map(committedSummary),
           }, params, rotationFields);
         }
