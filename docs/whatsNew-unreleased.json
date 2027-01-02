@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "title": {
+      "en": "Favourites: now also magnet pocket, thread insert and drilling jig",
+      "de": "Favoriten: jetzt auch Magnet-Tasche, Gewindeeinsatz und Bohrschablone",
+      "da": "Favoritter: nu også magnetlomme, gevindindsats og boreskabelon"
+    },
+    "body": {
+      "en": "These three in the shape library open a tool and could not be marked as favourites until now. Right-click one of them, or hold it for a moment on a tablet, and add it to the favourites. It then stands in the favourites bar and under Favourites in the library, and a click opens the tool.",
+      "de": "Diese drei in der Formenbibliothek öffnen ein Werkzeug und ließen sich bisher nicht als Favorit merken. Klicke eine davon mit rechts an oder halte sie auf dem Tablet kurz gedrückt und nimm sie in die Favoriten auf. Sie steht dann in der Favoritenleiste und in der Bibliothek unter Favoriten, und ein Klick öffnet das Werkzeug.",
+      "da": "Disse tre i formbiblioteket åbner et værktøj og kunne hidtil ikke markeres som favoritter. Højreklik på en af dem, eller hold den nede et øjeblik på en tablet, og føj den til favoritterne. Den står derefter i favoritlinjen og i biblioteket under Favoritter, og et klik åbner værktøjet."
+    },
+    "guide": {
+      "section": "ribbonButtons"
+    }
+  }
+]
