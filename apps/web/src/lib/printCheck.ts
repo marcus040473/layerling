@@ -992,20 +992,10 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       }
       return built;
     };
-    for (let i = 0; i < pieces.length; i += 1) {
-      for (let j = i + 1; j < pieces.length; j += 1) {
-        if (pieces[i].belowPlate || pieces[j].belowPlate || (pieces[i].onPlate && pieces[j].onPlate) || find(i) === find(j)) continue;
-        const boxMag = Math.max(
-          Math.abs(pieces[i].box.min[0]), Math.abs(pieces[i].box.min[1]), Math.abs(pieces[i].box.min[2]),
-          Math.abs(pieces[i].box.max[0]), Math.abs(pieces[i].box.max[1]), Math.abs(pieces[i].box.max[2]),
-          Math.abs(pieces[j].box.min[0]), Math.abs(pieces[j].box.min[1]), Math.abs(pieces[j].box.min[2]),
-          Math.abs(pieces[j].box.max[0]), Math.abs(pieces[j].box.max[1]), Math.abs(pieces[j].box.max[2]),
-        );
-        const touchLimit = PRINT_CHECK_TOUCH_MM + Math.max(TOUCH_TOLERANCE, boxMag * 2 ** -22);
-        if (!clearanceBoxesNear(pieces[i].box, pieces[j].box, touchLimit)) continue;
-        const hit = closestPointsBetweenGeometries(geometryOfPiece(i), geometryOfPiece(j), touchLimit, touchLimit);
-        if (hit && hit.distance <= touchLimit) root[find(i)] = find(j);
-      }
+    for (const { i, j, touchLimit } of floatingPieceCandidatePairs(pieces)) {
+      if (find(i) === find(j)) continue;
+      const hit = closestPointsBetweenGeometries(geometryOfPiece(i), geometryOfPiece(j), touchLimit, touchLimit);
+      if (hit && hit.distance <= touchLimit) root[find(i)] = find(j);
     }
     const standing = new Set(pieces.flatMap((piece, index) => (piece.onPlate ? [find(index)] : [])));
     pieces.forEach((piece, index) => {
@@ -1026,6 +1016,77 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       }
     }
   }
+}
+
+/**
+ * Finds all candidate touching piece pairs `(i < j)` needed to decide which pieces stand on the plate,
+ * via sweep-and-prune along the least crowded axis using each piece's exact touch-limit inflation.
+ * Returns empty immediately when no floating candidate exists.
+ */
+export function floatingPieceCandidatePairs(
+  pieces: readonly Pick<PrintCheckPiece, "box" | "onPlate" | "belowPlate">[],
+): Array<{ i: number; j: number; touchLimit: number }> {
+  const hasFloatingCandidate = pieces.some((piece) => !piece.belowPlate && !piece.onPlate);
+  if (!hasFloatingCandidate) return [];
+  const eligible: number[] = [];
+  const ownLimits = new Float64Array(pieces.length);
+  for (let i = 0; i < pieces.length; i += 1) {
+    if (pieces[i].belowPlate) continue;
+    eligible.push(i);
+    const box = pieces[i].box;
+    const mag = Math.max(
+      Math.abs(box.min[0]), Math.abs(box.min[1]), Math.abs(box.min[2]),
+      Math.abs(box.max[0]), Math.abs(box.max[1]), Math.abs(box.max[2]),
+    );
+    ownLimits[i] = PRINT_CHECK_TOUCH_MM + Math.max(TOUCH_TOLERANCE, mag * 2 ** -22);
+  }
+  if (eligible.length < 2) return [];
+  let sweepAxis: 0 | 1 | 2 = 0;
+  let bestCrowding = Number.POSITIVE_INFINITY;
+  for (const axis of [0, 1, 2] as const) {
+    let from = Number.POSITIVE_INFINITY;
+    let to = Number.NEGATIVE_INFINITY;
+    let filled = 0;
+    for (let k = 0; k < eligible.length; k += 1) {
+      const idx = eligible[k];
+      const lim = ownLimits[idx];
+      const lo = pieces[idx].box.min[axis] - lim;
+      const hi = pieces[idx].box.max[axis] + lim;
+      if (lo < from) from = lo;
+      if (hi > to) to = hi;
+      filled += Math.max(0, hi - lo);
+    }
+    const crowding = filled / Math.max(1e-3, to - from);
+    if (crowding < bestCrowding) {
+      bestCrowding = crowding;
+      sweepAxis = axis;
+    }
+  }
+  const loVals = new Float64Array(pieces.length);
+  const hiVals = new Float64Array(pieces.length);
+  for (let k = 0; k < eligible.length; k += 1) {
+    const idx = eligible[k];
+    const lim = ownLimits[idx];
+    loVals[idx] = pieces[idx].box.min[sweepAxis] - lim;
+    hiVals[idx] = pieces[idx].box.max[sweepAxis] + lim;
+  }
+  eligible.sort((a, b) => loVals[a] - loVals[b]);
+  const nearPairs: Array<{ i: number; j: number; touchLimit: number }> = [];
+  for (let a = 0; a < eligible.length; a += 1) {
+    const idxA = eligible[a];
+    const hiA = hiVals[idxA];
+    const onPlateA = pieces[idxA].onPlate;
+    for (let b = a + 1; b < eligible.length; b += 1) {
+      const idxB = eligible[b];
+      if (loVals[idxB] > hiA) break;
+      if (onPlateA && pieces[idxB].onPlate) continue;
+      const touchLimit = ownLimits[idxA] >= ownLimits[idxB] ? ownLimits[idxA] : ownLimits[idxB];
+      if (!clearanceBoxesNear(pieces[idxA].box, pieces[idxB].box, touchLimit)) continue;
+      nearPairs.push(idxA < idxB ? { i: idxA, j: idxB, touchLimit } : { i: idxB, j: idxA, touchLimit });
+    }
+  }
+  nearPairs.sort((p, q) => p.i - q.i || p.j - q.j);
+  return nearPairs;
 }
 
 /** The pieces the check warns about, in the order of the panel. */

@@ -1140,35 +1140,84 @@ export function* flushHatchSteps(
     return { ...empty, skippedBodyIds };
   }
 
-  // Build candidate body pairs via AABB broadphase.
-  const pairs: Array<[typeof preparedList[number], typeof preparedList[number], number]> = [];
-  if (mode === "selected") {
-    for (let i = 0; i < preparedList.length; i += 1) {
-      const a = preparedList[i];
-      if (!selectedSet.has(a.prepared.id)) continue;
-      for (let j = 0; j < preparedList.length; j += 1) {
-        const b = preparedList[j];
-        if (a === b) continue;
-        // If both bodies are selected, test the pair only once (i < j).
-        if (selectedSet.has(b.prepared.id) && j < i) continue;
-        const tol = flushDistanceTolerance(a.prepared.bounds, b.prepared.bounds, minDistTol);
-        if (boxesOverlapWithMargin(a.prepared.bounds, b.prepared.bounds, tol * 2)) {
-          pairs.push([a, b, tol]);
-        }
-      }
+  // Build candidate body pairs via sweep-and-prune AABB broadphase.
+  // Because flushDistanceTolerance(A, B) === max(ownTol(A), ownTol(B)), inflating each body's
+  // interval by its own 2 * ownTol guarantees lo(B) <= hi(A) for every overlapping pair without
+  // testing all O(N^2) pairs when many bodies (e.g. Select All on 3,000 shapes) are active.
+  const count = preparedList.length;
+  const ownTols = new Float64Array(count);
+  const isSelected = mode === "selected" ? new Uint8Array(count) : null;
+  for (let i = 0; i < count; i += 1) {
+    const entry = preparedList[i];
+    ownTols[i] = flushDistanceTolerance(entry.prepared.bounds, entry.prepared.bounds, minDistTol);
+    if (isSelected && selectedSet.has(entry.prepared.id)) isSelected[i] = 1;
+  }
+
+  let sweepAxis: 0 | 1 | 2 = 0;
+  let bestCrowding = Number.POSITIVE_INFINITY;
+  for (const axis of [0, 1, 2] as const) {
+    let from = Number.POSITIVE_INFINITY;
+    let to = Number.NEGATIVE_INFINITY;
+    let filled = 0;
+    for (let i = 0; i < count; i += 1) {
+      const b = preparedList[i].prepared.bounds;
+      const pad = ownTols[i] * 2;
+      const lo = (axis === 0 ? b.min.x : axis === 1 ? b.min.y : b.min.z) - pad;
+      const hi = (axis === 0 ? b.max.x : axis === 1 ? b.max.y : b.max.z) + pad;
+      if (lo < from) from = lo;
+      if (hi > to) to = hi;
+      filled += Math.max(0, hi - lo);
     }
-  } else {
-    for (let i = 0; i < preparedList.length; i += 1) {
-      const a = preparedList[i];
-      for (let j = i + 1; j < preparedList.length; j += 1) {
-        const b = preparedList[j];
-        const tol = flushDistanceTolerance(a.prepared.bounds, b.prepared.bounds, minDistTol);
-        if (boxesOverlapWithMargin(a.prepared.bounds, b.prepared.bounds, tol * 2)) {
-          pairs.push([a, b, tol]);
+    const crowding = filled / Math.max(1e-3, to - from);
+    if (crowding < bestCrowding) {
+      bestCrowding = crowding;
+      sweepAxis = axis;
+    }
+  }
+
+  const loVals = new Float64Array(count);
+  const hiVals = new Float64Array(count);
+  const order = new Int32Array(count);
+  for (let i = 0; i < count; i += 1) {
+    const b = preparedList[i].prepared.bounds;
+    const pad = ownTols[i] * 2;
+    loVals[i] = (sweepAxis === 0 ? b.min.x : sweepAxis === 1 ? b.min.y : b.min.z) - pad;
+    hiVals[i] = (sweepAxis === 0 ? b.max.x : sweepAxis === 1 ? b.max.y : b.max.z) + pad;
+    order[i] = i;
+  }
+  order.sort((a, b) => loVals[a] - loVals[b]);
+
+  const matchedPairs: Array<{ first: number; second: number; tol: number }> = [];
+  for (let oi = 0; oi < count; oi += 1) {
+    const i = order[oi];
+    const hiI = hiVals[i];
+    const a = preparedList[i];
+    const selI = isSelected ? isSelected[i] === 1 : true;
+    for (let oj = oi + 1; oj < count; oj += 1) {
+      const j = order[oj];
+      if (loVals[j] > hiI) break;
+      const selJ = isSelected ? isSelected[j] === 1 : true;
+      if (!selI && !selJ) continue;
+      const b = preparedList[j];
+      const tol = ownTols[i] >= ownTols[j] ? ownTols[i] : ownTols[j];
+      if (!boxesOverlapWithMargin(a.prepared.bounds, b.prepared.bounds, tol * 2)) continue;
+      if (mode === "selected") {
+        if (selI && selJ) {
+          matchedPairs.push(i < j ? { first: i, second: j, tol } : { first: j, second: i, tol });
+        } else if (selI) {
+          matchedPairs.push({ first: i, second: j, tol });
+        } else {
+          matchedPairs.push({ first: j, second: i, tol });
         }
+      } else {
+        matchedPairs.push(i < j ? { first: i, second: j, tol } : { first: j, second: i, tol });
       }
     }
   }
+  matchedPairs.sort((p, q) => p.first - q.first || p.second - q.second);
+  const pairs: Array<[typeof preparedList[number], typeof preparedList[number], number]> = matchedPairs.map(
+    ({ first, second, tol }) => [preparedList[first], preparedList[second], tol],
+  );
 
   if (pairs.length === 0) {
     return { ...empty, skippedBodyIds };

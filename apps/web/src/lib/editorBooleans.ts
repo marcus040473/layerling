@@ -63,7 +63,7 @@ import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGro
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas, type BodyVolumeAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
-import { boundsOverlap, exportColorGroups, meshBounds, overlappingExportClusters } from "@/lib/exportUnion";
+import { boundsOverlap, exportColorGroups, meshBounds, overlappingBoundsPairs, overlappingCrossBoundsPairs, overlappingExportClusters } from "@/lib/exportUnion";
 import type { BlendDetail, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
@@ -4202,33 +4202,50 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
       solid: ManifoldSolid | null;
       built: boolean;
     };
-    const cutters: (LooseCutterEntry | null)[] = holes.map((hole, holeIndex) => {
+    const roughHoleQueries: Array<{ bounds: ReturnType<typeof meshBounds>; tolerance: number } | null> = holes.map(() => null);
+    const paddedHoles = holes.map((hole, holeIndex) => {
       const padded = paddedCutterShape(hole);
-      const holeScope = holeScopes[holeIndex];
       if (wallWidenedCutters.has(padded)) {
-        const roughBounds = boundsForShapesOfVertices([hole]);
-        const maybeReaches = solidBounds.some((bounds, solidIndex) => {
-          const scope = solidScopes[solidIndex];
-          return (scope === undefined || holeScope !== scope)
-            && Boolean(bounds && boundsOverlap(bounds, roughBounds, roughMargin));
-        });
-        if (!maybeReaches) return null;
-        return { padded, wallWidened: true, roughBounds, exactBounds: null, data: null, solid: null, built: false };
+        roughHoleQueries[holeIndex] = { bounds: boundsForShapesOfVertices([hole]), tolerance: roughMargin };
+      }
+      return padded;
+    });
+    const wallWidenedReaches = new Set<number>();
+    if (roughHoleQueries.some(Boolean)) {
+      for (const [solidIndex, holeIndex] of overlappingCrossBoundsPairs(solidBounds, roughHoleQueries)) {
+        const scope = solidScopes[solidIndex];
+        if (scope === undefined || holeScopes[holeIndex] !== scope) wallWidenedReaches.add(holeIndex);
+      }
+    }
+    const cutters: (LooseCutterEntry | null)[] = holes.map((_, holeIndex) => {
+      const padded = paddedHoles[holeIndex];
+      const roughQuery = roughHoleQueries[holeIndex];
+      if (roughQuery) {
+        if (!wallWidenedReaches.has(holeIndex)) return null;
+        return { padded, wallWidened: true, roughBounds: roughQuery.bounds, exactBounds: null, data: null, solid: null, built: false };
       }
       const data = meshForShape(padded);
       const bounds = meshBounds(data.vertices);
       return { padded, wallWidened: false, roughBounds: bounds, exactBounds: bounds, data, solid: null, built: false };
     });
-    const candidates = solidBounds.map((bounds, solidIndex) => {
+    const candidateIndices: number[][] = solidBounds.map(() => []);
+    const cutterQueries = cutters.map((entry) => {
+      if (!entry) return null;
+      return entry.exactBounds
+        ? { bounds: entry.exactBounds, tolerance: -1e-4 }
+        : entry.roughBounds
+          ? { bounds: entry.roughBounds, tolerance: roughMargin }
+          : null;
+    });
+    for (const [solidIndex, holeIndex] of overlappingCrossBoundsPairs(solidBounds, cutterQueries)) {
       const scope = solidScopes[solidIndex];
-      return cutters.filter((entry, index): entry is LooseCutterEntry => Boolean(
-        entry
-        && (scope === undefined || holeScopes[index] !== scope)
-        && bounds
-        && (entry.exactBounds
-          ? boundsOverlap(bounds, entry.exactBounds, -1e-4)
-          : entry.roughBounds && boundsOverlap(bounds, entry.roughBounds, roughMargin)),
-      ));
+      if (scope === undefined || holeScopes[holeIndex] !== scope) {
+        candidateIndices[solidIndex].push(holeIndex);
+      }
+    }
+    const candidates: LooseCutterEntry[][] = candidateIndices.map((indices) => {
+      if (indices.length > 1) indices.sort((a, b) => a - b);
+      return indices.map((index) => cutters[index]!);
     });
     if (candidates.every((list) => list.length === 0)) return untouched;
     const keptSolids: WorkplaneShape[] = [];
@@ -5428,12 +5445,18 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
 
   const grenzen = koerper.map((entry) => meshBounds(entry.mesh.vertices));
   // Echte Durchdringung, kein blosses Beruehren: das schneidet nichts weg.
-  const durchdringt = (a: number, b: number) => {
-    const ka = grenzen[a];
-    const kb = grenzen[b];
-    return Boolean(ka && kb && boundsOverlap(ka, kb, -1e-4));
-  };
-  const runtime = koerper.some((_, a) => koerper.some((entry, b) => entry.farbe !== koerper[a].farbe && durchdringt(a, b)))
+  const fremdeNachbarn: number[][] = koerper.map(() => []);
+  let hatFremdeNachbarn = false;
+  for (const [a, b] of overlappingBoundsPairs(grenzen, -1e-4)) {
+    if (koerper[a].farbe === koerper[b].farbe) continue;
+    fremdeNachbarn[a].push(b);
+    fremdeNachbarn[b].push(a);
+    hatFremdeNachbarn = true;
+  }
+  for (const liste of fremdeNachbarn) {
+    if (liste.length > 1) liste.sort((a, b) => a - b);
+  }
+  const runtime = hatFremdeNachbarn
     ? await getManifoldRuntime().catch(() => null)
     : null;
 
@@ -5443,9 +5466,9 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
   const gezeichnet: DrawnMesh[][] = [];
 
   /** The bodies of another colour that reach a body and came later: the shapes that cut it (Discussion #79). */
-  const spaeter = (index: number) => koerper
-    .map((other, otherIndex) => ({ other, otherIndex }))
-    .filter(({ other, otherIndex }) => other.farbe !== koerper[index].farbe && other.quelle > koerper[index].quelle && durchdringt(index, otherIndex));
+  const spaeter = (index: number) => fremdeNachbarn[index]
+    .filter((otherIndex) => koerper[otherIndex].quelle > koerper[index].quelle)
+    .map((otherIndex) => ({ other: koerper[otherIndex], otherIndex }));
 
   /** A body with the cutters taken off: what is left, nothing (`leer`), or a cut that did not work (`rest` and `leer` both null/false). */
   const abziehen = (entry: (typeof koerper)[number], schneider: { other: (typeof koerper)[number] }[]) => {
@@ -5524,10 +5547,10 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
    * and one cutter more would only draw other triangles. One that was raised (below) cuts wherever it is.
    */
   const schneiderFuer = (index: number): Nachbar[] => {
-    const { farbe, quelle } = koerper[index];
-    const nachbarn = koerper
-      .map((other, otherIndex) => ({ other, otherIndex }))
-      .filter(({ other, otherIndex }) => other.farbe !== farbe && ebene[otherIndex] >= ebene[index] && durchdringt(index, otherIndex));
+    const { quelle } = koerper[index];
+    const nachbarn = fremdeNachbarn[index]
+      .filter((otherIndex) => ebene[otherIndex] >= ebene[index])
+      .map((otherIndex) => ({ other: koerper[otherIndex], otherIndex }));
     return [
       ...nachbarn.filter(({ other, otherIndex }) => ebene[otherIndex] === ebene[index] && other.quelle > quelle),
       ...nachbarn.filter(({ other, otherIndex }) => ebene[otherIndex] > ebene[index] && (other.quelle < quelle || gehoben.has(otherIndex))),
@@ -5552,12 +5575,12 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
       ebene[jetzt] = Math.max(...schneiderVon[jetzt].map(({ otherIndex }) => ebene[otherIndex])) + 1;
       gehoben.add(jetzt);
       schneiderVon = schneiderVon.slice();
-      koerper.forEach(({ farbe }, index) => {
-        if (index !== jetzt && (farbe === koerper[jetzt].farbe || !durchdringt(index, jetzt))) return;
+      const betroffen = [jetzt, ...fremdeNachbarn[jetzt]];
+      for (const index of betroffen) {
         schneiderVon[index] = schneiderFuer(index);
         if (schneiderVon[index].length > 0 && geschnitten(index, schneiderVon[index]).leer) verloren.add(index);
         else verloren.delete(index);
-      });
+      }
       if (verloren.size < wenigste) {
         wenigste = verloren.size;
         beste = schneiderVon;
