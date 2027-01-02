@@ -507,6 +507,20 @@ describe("the roll along tufting's edges", () => {
     }, 120_000);
   });
 
+  it("is cut alike on both slopes of a roof up to its ridge, which both are seen from above", () => {
+    const top = 10 + 20 * Math.tan((35 * Math.PI) / 180);
+    // A prism laid on its side: its ridge along z, from 0 to 50.
+    const gable = prism([[-20, 0], [20, 0], [20, 10], [0, top], [-20, 10]], 50).map((_, k, p) => (k % 3 === 0 ? p[k] : k % 3 === 1 ? -p[k + 1] : p[k - 1]));
+    const { vertices: v, indices } = layoutOf(gable, { spacing: 12, depth: 1.5, tuftRim: "piping", tuftRimWidth: 5, detail: "coarse", topFree: 0, projection: "allRound" });
+    expect(surfaceMeshReport(indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+    for (const end of [0, 50]) {
+      const near: number[][] = [];
+      for (let p = 0; p < v.length; p += 3) if (Math.hypot(v[p], v[p + 1] - top) < 1.2 && Math.abs(v[p + 2] - 25) < 24.8 && Math.abs(v[p + 2] - end) < 3) near.push([v[p], v[p + 1], v[p + 2]]);
+      expect(near.length).toBeGreaterThan(6);
+      for (const [x, y, z] of near) expect(Math.min(...near.map((q) => Math.hypot(q[0] + x, q[1] - y, q[2] - z))), `${x} ${y} ${z}`).toBeLessThan(0.05);
+    }
+  }, 60_000);
+
   it("is cut as round on a face too narrow for its seam as on the others", () => {
     const frame = { rim: { u: 4, v: 4, edge: 4, seamU: 1, seamV: 1, seamEdge: 1, steps: 8 }, rangeU: null, rangeV: null, ball: null, wall: 0.3 } as unknown as Parameters<typeof tuftRimCuts>[0];
     const feet = Array.from({ length: 8 }, (_, k) => (1 - Math.cos((Math.PI * k) / 8)) / 2);
