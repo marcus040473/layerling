@@ -10801,11 +10801,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       let cut = first, curTris = mesh.indices.length / 3;
       // No room for the cuts: seams went without their stitches and buttons came out jagged. Rather a coarser grid,
       // sized from the measured growth instead of creeping up pass by pass.
-      for (let tries = 0; cut.uncut && regrid && tries < 2; tries += 1) {
+      for (let tries = 0; cut.uncut && regrid && tries < 6; tries += 1) {
         const need = cut.need && Number.isFinite(cut.need) ? cut.need : curTris * TUFT_CUT_GROWTH;
         const added = Math.max(0, need - curTris);
-        // If the cuts alone already take nearly the whole budget on a coarsened grid, another pass cannot make room.
-        if (tries > 0 && added >= 0.8 * maxTriangles) break;
+        // The cuts shrink far less than the grid does. Only where they fill the budget by themselves is another pass in vain.
+        if (tries > 0 && added >= maxTriangles) break;
         const target = 0.88 * maxTriangles;
         // Grid triangles scale as 1/k², cut triangles roughly as 1/k: solve curTris/k² + added/k = target.
         const inv = (-added + Math.sqrt(added * added + 4 * curTris * target)) / (2 * Math.max(1, curTris));
