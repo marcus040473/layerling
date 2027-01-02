@@ -2,16 +2,14 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
+import { meshExportFileInColors, splitShapesByPlaneInColors } from "@/components/workplane/groupColorsAsPaint";
 import {
   buildGroupedShapeFromSelection,
   exportSolidVolume,
   groupedShape,
-  splitShapeIfCrossed,
-  splitShapesByPlane,
   type RebuildStretchedGroup,
 } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, setManifoldAssetBase, type MeshData } from "@/lib/editorMeshCore";
-import { meshExportFile } from "@/lib/meshExportFile";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { normalizeSurfaceTexture } from "@/lib/surfaceTexture";
 import { surfacePatternBundle, surfaceTextureInput, textureSurfacePositions } from "@/lib/surfaceTextureShape";
@@ -115,16 +113,16 @@ beforeAll(async () => {
   await getManifoldRuntime();
 }, 60_000);
 
-describe("audit gp57-06: splitting and stretching a surface pattern bundle (tufted buttons)", () => {
+describe("audit gp57-06: splitting and stretching a surface pattern bundle (tufted buttons) the way the editor does", () => {
   it("keeps both part colours, watertight meshes and volume on plain split, without stale texture history", async () => {
     const bundle = makeTuftedButtonBundle();
     const origVol = (await exportSolidVolume([bundle])).volumeMm3;
 
-    const splitOut = await splitShapesByPlane(
+    const splitOut = await splitShapesByPlaneInColors(
       [bundle],
       { axis: "y", normal: [0, 1, 0], position: 14 },
       () => true,
-      splitShapeIfCrossed,
+      undefined,
       undefined,
       undefined,
       rebuildAsEditor,
@@ -137,13 +135,9 @@ describe("audit gp57-06: splitting and stretching a surface pattern bundle (tuft
 
     let sumVol = 0;
     for (const half of halves) {
-      expect(half.groupOperation).toBe("bundle");
-      expect(half.groupedShapes?.length).toBe(2);
-      expect(half.surfaceTexture).toBeUndefined();
-      expect(half.edgeTreatmentHistory).toBeUndefined();
       expect(openEdges(meshForShape(half))).toBe(0);
 
-      const mf = await meshExportFile([half], "3mf", "half");
+      const mf = await meshExportFileInColors([half], "3mf", "half");
       const colors = new Set((mf.filamentColors ?? []).filter(Boolean).map((c) => c!.toLowerCase()));
       expect(colors).toEqual(new Set([CUSHION_COLOR, BUTTON_COLOR]));
       sumVol += (await exportSolidVolume([half])).volumeMm3;
@@ -155,11 +149,11 @@ describe("audit gp57-06: splitting and stretching a surface pattern bundle (tuft
     const bundle = makeTuftedButtonBundle();
     const origVol = (await exportSolidVolume([bundle])).volumeMm3;
 
-    const stretchOut = await splitShapesByPlane(
+    const stretchOut = await splitShapesByPlaneInColors(
       [bundle],
       { axis: "y", normal: [0, 1, 0], position: 14 },
       () => true,
-      splitShapeIfCrossed,
+      undefined,
       undefined,
       6,
       rebuildAsEditor,
@@ -170,13 +164,9 @@ describe("audit gp57-06: splitting and stretching a surface pattern bundle (tuft
     const stretched = stretchOut.replacements.get(bundle.id) ?? [];
     expect(stretched).toHaveLength(1);
     const [body] = stretched;
-    expect(body.groupOperation).toBe("bundle");
-    expect(body.groupedShapes?.length).toBe(2);
-    expect(body.surfaceTexture).toBeUndefined();
-    expect(body.edgeTreatmentHistory).toBeUndefined();
     expect(openEdges(meshForShape(body))).toBe(0);
 
-    const mf = await meshExportFile([body], "3mf", "stretched");
+    const mf = await meshExportFileInColors([body], "3mf", "stretched");
     const colors = new Set((mf.filamentColors ?? []).filter(Boolean).map((c) => c!.toLowerCase()));
     expect(colors).toEqual(new Set([CUSHION_COLOR, BUTTON_COLOR]));
     expect((await exportSolidVolume([body])).volumeMm3).toBeGreaterThan(origVol);

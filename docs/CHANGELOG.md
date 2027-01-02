@@ -14,6 +14,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **User guide brought up to 2.1:** Some chapters showed placeholders such as `{unit}` instead of text. The printable PDFs, the roof gutter's forms, light letters without a cover, threads up to 500 mm, the unit switch in the sketch, the brick's own fits underneath and the sorting of folders are now described, in every language.
 
+- **Stretching upholstery keeps the buttons' colour:** A body with its surface pattern as a part of its own, such as upholstery with buttons in another colour, came out of **Stretch** in one colour. It now keeps both.
+
+- **Measurements stay when a design opens:** Tape measurements on bodies such as entry stairs, bricks or rims could vanish where the design opened before the geometry kernel was ready.
+
+- **A damaged preview image no longer keeps a design closed:** A `.lyl` file or a backup whose small preview picture is damaged now opens, without the picture.
+
+- **Turning knob and surface patterns, small corrections:** Saved defaults of the turning knob no longer hold its width and depth, which follow from its other settings. A surface pattern still being worked out is called off when you switch to another design.
+
 - **Printable PDFs corrected:** The standard parts PDF listed counterbore and countersink sizes for screws that have none, such as an M24 countersink; these rows now show a dash. The 3D printing PDF names the range for a bearing's clearance. In Arabic and Hebrew, formulas, shortcuts and units read in the right order, and Thai uses the right word for a dovetail. These PDFs were replaced on layerling.com without a release.
 
 - **Easier to read:** Stronger contrast for **Back up now**, for the labels of the selection fields and for the unit at a sketch's corner size, buttons that stayed white in the dark look, and a visible focus ring in the command search.

@@ -2938,11 +2938,11 @@ export function shorterStretchPart(shape: WorkplaneShape, plane: SplitPlaneArgs,
 }
 
 /**
- * Whether a group or bundle can be split or stretched part by part: any group that `groupCanKeepParts` allows,
- * plus a surface-pattern bundle (e.g. tufted upholstery with separate-colour buttons or raised pattern parts),
- * whose children already carry the textured body and pattern mesh so splitting them preserves both colours.
+ * Whether a group is stretched part by part: what `groupCanKeepParts` allows, and a body with its surface pattern as a part
+ * of its own (upholstery with buttons in another colour). Stretched as one body that one lost the pattern's colour. Split, it
+ * is cut as one body and takes its colours as paint (splitShapesByPlaneInColors), without the floor hidden under the pattern.
  */
-function groupCanSplitByParts(shape: WorkplaneShape): boolean {
+function groupCanStretchByParts(shape: WorkplaneShape): boolean {
   if (groupCanKeepParts(shape)) return true;
   return shape.groupOperation === "bundle"
     && Boolean(shape.surfaceTexture)
@@ -2988,7 +2988,7 @@ async function stretchGroupByParts(
       if (!child.hidden) crossed = true;
       continue;
     }
-    if (shorter && !(groupCanSplitByParts(child) && child.groupedShapes?.length)) {
+    if (shorter && !(groupCanStretchByParts(child) && child.groupedShapes?.length)) {
       const trimmed = await splitOne(child, { ...plane, position: shorter.at });
       if ("missed" in trimmed) {
         if (!child.hidden) {
@@ -3008,7 +3008,7 @@ async function stretchGroupByParts(
       next.push(shorter.keep === "before" ? kept : shiftedShape(kept, offset));
       continue;
     }
-    const result: StretchPartsResult | null = groupCanSplitByParts(child)
+    const result: StretchPartsResult | null = groupCanStretchByParts(child)
       ? await stretchGroupByParts(child, plane, stretch, splitOne, rebuildGroup, offset, stretchOptions)
       : await splitOne(child, plane, undefined, stretch, stretchOptions);
     if (!result) return null;
@@ -3101,7 +3101,6 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
     gridfinityLabelOwnText: undefined,
     surfaceTextureMask: undefined,
     keepShapeZone: undefined,
-    ...(group.surfaceTexture ? { edgeTreatmentHistory: undefined } : {}),
   });
 }
 
@@ -3139,7 +3138,7 @@ async function splitGroupByParts(
       continue;
     }
     // Whether the plane crosses a solid is asked where it is cut, off the page: for a large part that builds its mesh.
-    const result = (groupCanSplitByParts(child) ? await splitGroupByParts(child, plane, splitOne, rebuildGroup) : null)
+    const result = (groupCanKeepParts(child) ? await splitGroupByParts(child, plane, splitOne, rebuildGroup) : null)
       ?? await splitOne(child, plane);
     if ("missed" in result) {
       (result.beyond ? positive : negative).push(child);
@@ -3205,9 +3204,9 @@ export async function splitShapesByPlane(
   for (const shape of targets) {
     // Without connectors a group keeps its parts; connectors are laid out on the cut face of one body. A group that
     // cannot go part by part (null) is cut or stretched as one body.
-    const result: StretchPartsResult | Awaited<ReturnType<typeof splitShapeIfCrossed>> = (stretch !== undefined && rebuildGroup && groupCanSplitByParts(shape)
+    const result: StretchPartsResult | Awaited<ReturnType<typeof splitShapeIfCrossed>> = (stretch !== undefined && rebuildGroup && groupCanStretchByParts(shape)
       ? await stretchGroupByParts(shape, plane, stretch, splitOne, rebuildGroup, offset, partOptions)
-      : stretch === undefined && !asked && rebuildGroup && groupCanSplitByParts(shape)
+      : stretch === undefined && !asked && rebuildGroup && groupCanKeepParts(shape)
         ? await splitGroupByParts(shape, plane, splitOne, rebuildGroup)
         : null)
       ?? await splitOne(shape, plane, asked, stretch, partOptions);
