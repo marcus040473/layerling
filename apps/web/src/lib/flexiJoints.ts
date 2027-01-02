@@ -42,8 +42,9 @@ export type FlexiBend = "side" | "fold";
  * How many joints (left out: as many as the body's length and width suggest), the clearance and the swing to either side,
  * in mm and degrees; the knuckle's diameter at its widest (left out: the largest that fits, up to 12 mm); how far the
  * first joint lies from the body's start and the last from its end along the axis, in mm (left out: the links are as long
- * as one another). With `bend` "fold" the swing is how far the links fold up and down, and the hinge takes its size from
- * the body's height.
+ * as one another); or `positions`, the distance of each joint from the body's start along the axis in mm (when given and
+ * not empty, it decides the count and the places, and `joints`, `start` and `end` are ignored). With `bend` "fold" the
+ * swing is how far the links fold up and down, and the hinge takes its size from the body's height.
  */
 export type FlexiOptions = {
   axis?: FlexiAxis;
@@ -54,6 +55,7 @@ export type FlexiOptions = {
   size?: number;
   start?: number;
   end?: number;
+  positions?: number[];
 };
 
 export const FLEXI_DEFAULTS: FlexiOptions = { clearance: 0.4, swing: 30 };
@@ -114,6 +116,20 @@ export function normalizeFlexiOptions(value?: Partial<Record<keyof FlexiOptions,
   if (start !== null && start > 0) result.start = start;
   const end = finiteNumber(value?.end);
   if (end !== null && end > 0) result.end = end;
+  if (Array.isArray(value?.positions)) {
+    const sorted = value.positions
+      .filter((entry): entry is number => typeof entry === "number" && Number.isFinite(entry))
+      .map((entry) => (Object.is(entry, -0) ? 0 : entry))
+      .sort((first, second) => first - second);
+    const unique: number[] = [];
+    for (const entry of sorted) {
+      if (unique.length === 0 || Math.abs(entry - unique[unique.length - 1]) > 1e-9) {
+        unique.push(entry);
+        if (unique.length >= MAX_FLEXI_JOINTS) break;
+      }
+    }
+    if (unique.length > 0) result.positions = unique;
+  }
   return result;
 }
 
@@ -192,6 +208,87 @@ export function flexiJointPositions(min: number, max: number, count: number, sta
   const first = start !== undefined ? min + start : min + length / (count + 1);
   const last = end !== undefined ? max - end : max - length / (count + 1);
   return Array.from({ length: count }, (_, index) => first + ((last - first) * index) / (count - 1));
+}
+
+function cleanFlexiMm(value: number) {
+  const rounded = Math.round(value * 100) / 100;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+/** Minimum distance a placed joint stays inside either end of a body `length` long, in mm. */
+export function flexiJointEndMargin(length: number) {
+  if (!(length > 0)) return 0;
+  return length > 2.2 ? 1.05 : length / 4;
+}
+
+/** Minimum distance between two placed joints during interactive drag or edit, in mm. */
+const MIN_INTERACTIVE_JOINT_GAP = 0.5;
+
+/** Joint distances from the body's start along a body `length` long, rounded cleanly for the panel. */
+export function flexiSpreadPositions(length: number, count: number, start?: number, end?: number) {
+  const safeCount = clamp(Math.round(count) || 1, 1, MAX_FLEXI_JOINTS);
+  return flexiJointPositions(0, length, safeCount, start, end).map(cleanFlexiMm);
+}
+
+/**
+ * Keeps custom joint distances when every one still lies inside a body `length` long; if any falls outside
+ * (for example after switching axis or shortening the body), spreads the same number of joints evenly again.
+ */
+export function flexiFitCustomPositions(positions: readonly number[], length: number) {
+  const count = clamp(positions.length || 1, 1, MAX_FLEXI_JOINTS);
+  if (!(length > 0)) return [];
+  const margin = length > 2 ? 1 : 0;
+  const allInside = positions.length > 0 && positions.every((pos) => Number.isFinite(pos) && pos > margin && pos < length - margin);
+  if (allInside) return [...positions].sort((a, b) => a - b);
+  return flexiSpreadPositions(length, count);
+}
+
+/** Inserts one new joint in the middle of the longest link, or returns null once at MAX_FLEXI_JOINTS. */
+export function flexiAddJointPosition(positions: readonly number[], length: number) {
+  if (!(length > 0) || positions.length >= MAX_FLEXI_JOINTS) return null;
+  const sorted = [...positions].filter((pos) => Number.isFinite(pos) && pos > 0 && pos < length).sort((a, b) => a - b);
+  const stops = [0, ...sorted, length];
+  let bestStart = 0;
+  let bestSpan = -1;
+  for (let index = 0; index + 1 < stops.length; index += 1) {
+    const span = stops[index + 1] - stops[index];
+    if (span > bestSpan) {
+      bestSpan = span;
+      bestStart = stops[index];
+    }
+  }
+  const added = cleanFlexiMm(bestStart + bestSpan / 2);
+  if (!(added > 0 && added < length)) return null;
+  return [...sorted, added].sort((a, b) => a - b);
+}
+
+/**
+ * Moves joint `index` towards `targetMm` (distance from body start), snapping to `stepMm` when > 0 (otherwise tenths
+ * of a millimetre) and clamping so it never crosses a neighbour or leaves the body.
+ */
+export function flexiDragJointPosition(positions: readonly number[], index: number, targetMm: number, length: number, stepMm: number) {
+  if (index < 0 || index >= positions.length || !(length > 0)) return [...positions];
+  const margin = flexiJointEndMargin(length);
+  const prev = index > 0 ? positions[index - 1] : undefined;
+  const next = index + 1 < positions.length ? positions[index + 1] : undefined;
+  const gapPrev = prev !== undefined ? Math.min(MIN_INTERACTIVE_JOINT_GAP, Math.max(0.05, ((next ?? length) - prev) / 3)) : 0;
+  const gapNext = next !== undefined ? Math.min(MIN_INTERACTIVE_JOINT_GAP, Math.max(0.05, (next - (prev ?? 0)) / 3)) : 0;
+  const low = prev !== undefined ? prev + gapPrev : margin;
+  const high = next !== undefined ? next - gapNext : length - margin;
+  if (!(high >= low)) return [...positions];
+  let snapped: number;
+  if (stepMm > 0) {
+    const raw = Math.round(targetMm / stepMm) * stepMm;
+    const minStep = Math.ceil((low - 1e-9) / stepMm) * stepMm;
+    const maxStep = Math.floor((high + 1e-9) / stepMm) * stepMm;
+    snapped = minStep <= maxStep ? clamp(raw, minStep, maxStep) : clamp(raw, low, high);
+    snapped = Math.round(snapped * 1e4) / 1e4;
+  } else {
+    snapped = clamp(Math.round(targetMm * 10) / 10, low, high);
+  }
+  const result = [...positions];
+  result[index] = Object.is(snapped, -0) ? 0 : snapped;
+  return result;
 }
 
 /** How far the side of a joint's V lies off its apex along the axis: half the clearance off the V's ray (as jointSides). */
@@ -713,19 +810,24 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
     const high = bounds.max[2] + 1;
     const far = 4 * Math.hypot(length, width, high - low) + 20;
     const fold = options.bend === "fold";
-    let count = options.joints ?? (fold ? automaticFoldJoints(length) : automaticFlexiJoints(length, width, options.clearance, options.swing));
+    const customPositions = options.positions && options.positions.length > 0 ? options.positions : null;
+    let count = customPositions
+      ? customPositions.length
+      : (options.joints ?? (fold ? automaticFoldJoints(length) : automaticFlexiJoints(length, width, options.clearance, options.swing)));
     let plans: FlexiJointPlan[] | FlexiFoldPlan[] | FlexiError;
     // As many joints as suit the body but one of which cuts a link apart: fewer may all stand where none does.
     let apart: FlexiJointPlan[] | null = null;
     for (;;) {
-      const positions = flexiJointPositions(bounds.min[0], bounds.max[0], count, options.start, options.end);
+      const positions = customPositions
+        ? customPositions.map((offset) => bounds.min[0] + offset)
+        : flexiJointPositions(bounds.min[0], bounds.max[0], count, options.start, options.end);
       if (positions.some((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1) || positions.some((u, index) => index > 0 && u <= positions[index - 1])) {
         return { error: { code: "tooShort" } };
       }
       plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
       const cutsApart = !fold && !("code" in plans) && (plans as FlexiJointPlan[]).some((plan) => plan.apart);
       if (cutsApart) apart ??= plans as FlexiJointPlan[];
-      if (options.joints !== undefined || count <= 1) break;
+      if (customPositions || options.joints !== undefined || count <= 1) break;
       if (!cutsApart && (!("code" in plans) || (plans.code !== "tooClose" && !(fold && plans.code === "tooShort") && !apart))) break;
       count -= 1;
     }
@@ -795,7 +897,7 @@ function positionsOf(mesh: ReturnType<ManifoldSolid["getMesh"]>) {
 
 export type FlexiShapesResult =
   | { links: WorkplaneShape[]; joints: number; swing: number; axis: FlexiAxis; bend: FlexiBend }
-  | { links: null; error: string };
+  | { links: null; error: string; errorJoint?: number };
 
 /**
  * The selected bodies made into links: the solids joined, the holes among them cut away, then cut into links with joints
@@ -815,7 +917,10 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
       return { links: null, error: flexiErrorMessage({ code: "notClosed" }, workspace) };
     }
     const result = articulateSolid(runtime, body, given);
-    if ("error" in result) return { links: null, error: flexiErrorMessage(result.error, workspace) };
+    if ("error" in result) {
+      const errorJoint = "joint" in result.error && result.error.code !== "empty" ? result.error.joint : undefined;
+      return { links: null, error: flexiErrorMessage(result.error, workspace), errorJoint };
+    }
     created.push(...result.links);
     const source = solids[0];
     const links: WorkplaneShape[] = [];
