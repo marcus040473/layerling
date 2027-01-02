@@ -152,6 +152,23 @@ describe("OBJ import with colours (Discussion #79)", () => {
     expect(parseMtlColors("newmtl a\nKd 1 0.5 0\nnewmtl b\nKd 255 128 0\n")).toEqual(new Map([["a", "#ff8000"], ["b", "#ff8000"]]));
   });
 
+  it("reads a near-black Kd in a 0..255 file as near-black, wherever it stands", () => {
+    expect([...parseMtlColors("newmtl a\nKd 1 1 1\nnewmtl b\nKd 200 30 30\nnewmtl c\nKd 0 1 0\n").values()]).toEqual(["#010101", "#c81e1e", "#000100"]);
+    expect([...parseMtlColors("newmtl a\nKd 1 1 1\nnewmtl b\nKd 0 1 0\n").values()]).toEqual(["#ffffff", "#00ff00"]);
+  });
+
+  it.each([
+    ["0..255, the dark one first", ["1 1 1", "200 30 30", "0 1 0"], ["#010101", "#c81e1e", "#000100"]],
+    ["0..255, the dark one last", ["200 30 30", "0 0 0", "1 1 1"], ["#c81e1e", "#000000", "#010101"]],
+    ["0..1, whole numbers only", ["1 1 1", "0 1 0"], ["#ffffff", "#00ff00"]],
+    ["both scales in one file", ["1 1 1", "1 0.5 0", "255 128 0"], ["#ffffff", "#ff8000"]],
+  ])("reads vertex colours in %s", (_name, colors, expected) => {
+    const obj = colors.map((color, index) => [
+      `v ${index * 10} 0 0 ${color}`, `v ${index * 10 + 5} 0 0 ${color}`, `v ${index * 10} 5 0 ${color}`, "f -3 -2 -1",
+    ].join("\n")).join("\n");
+    expect(importedShapesFromObj("teil.obj", obj).shapes.map((shape) => shape.color)).toEqual(expected);
+  });
+
   it("survives saving and opening the design", async () => {
     const obj = exportMeshesToObj([
       box("Halter", "#1a1a1a", [0, 0, 0], [40, 3, 20]),
