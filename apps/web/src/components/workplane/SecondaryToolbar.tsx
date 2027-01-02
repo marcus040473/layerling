@@ -999,11 +999,14 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
     onTopPanel(null);
     onToolbarModeChange(mode);
   };
+  // A library tool (thread insert, magnet pocket, drilling jig) opens with one solid selected, while already open,
+  // or with nothing selected (waits for the part to be clicked, Discussion #2479); used in the library and favourites.
+  const canOpenLibraryTool = canHolePattern || threadInsertActive || !hasSelection;
   const addShapeFromMenu = (shape: ShapeAsset) => {
     if (LIBRARY_TOOL_IDS.has(shape.id)) {
       // Opened with nothing selected, the tool waits for the part to be clicked (Discussion #2479); it is kept under
       // "Recently used" as a shape put in is.
-      if (canHolePattern || threadInsertActive || !hasSelection) {
+      if (canOpenLibraryTool) {
         if (shape.id === "magnetPocket") onMagnetPocket();
         else if (shape.id === "drillJig") onDrillJig();
         else onThreadInsert();
@@ -1433,25 +1436,31 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
     // A building part's tile stands for its whole style: the number on it says how many parts that is (Issue #2510).
     const partCount = shape.kind === "archPart" ? archPartEntryPartCount(shape.id) : 0;
     const tileTitle = shapeAssetTileTitle(shape);
+    const isLibraryTool = LIBRARY_TOOL_IDS.has(shape.id);
+    const disabled = isLibraryTool && !canOpenLibraryTool;
+    const missing = disabled ? missingForTool({ id: `shape-${shape.id}`, enabled: false, needs: need("oneSolid") }, historyViewActive, selectionFacts) : null;
+    // Switched off by aria-disabled, not native disabled: a disabled button drops pointer and context-menu events, so
+    // right click and long press would fail to open the favourites menu while the selection does not fit (Discussion #2963).
     return (
       <button
-        className="shape-menu-item"
+        className={`shape-menu-item${disabled ? " disabled" : ""}`}
         key={shape.id}
         type="button"
         data-tool-card={`shape-${shape.id}`}
         data-help={shapeAssetLabel(shape)}
         data-help-keep=""
-        data-favorite-id={LIBRARY_TOOL_IDS.has(shape.id) ? undefined : `shape-${shape.id}`}
-        title={tileTitle}
+        data-favorite-id={`shape-${shape.id}`}
+        title={missing ? `${tileTitle}: ${missing}` : tileTitle}
         aria-label={tileTitle}
         style={{ "--shape-default-color": shapeAssetColor(shape, shapeCustomizations[shape.kind]) } as CSSProperties}
-        draggable={!coarsePointer && !LIBRARY_TOOL_IDS.has(shape.id)}
-        disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive && hasSelection}
+        draggable={!coarsePointer && !isLibraryTool}
+        aria-disabled={disabled ? true : undefined}
         onClick={() => {
           if (suppressNextShapeClickRef.current) {
             suppressNextShapeClickRef.current = false;
             return;
           }
+          if (disabled) return;
           addShapeFromMenu(shape);
         }}
         onPointerDown={(event) => {
@@ -1469,7 +1478,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
           if (longPressFiredRef.current) {
             return;
           }
-          if (!start || start.id !== shape.id || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
+          if (disabled || !start || start.id !== shape.id || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
             return;
           }
           event.preventDefault();
@@ -1492,7 +1501,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
           if (longPressFiredRef.current) {
             return;
           }
-          if (!touch || !start || start.id !== shape.id || Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 8) {
+          if (disabled || !touch || !start || start.id !== shape.id || Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 8) {
             return;
           }
           event.preventDefault();
@@ -1503,7 +1512,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
           addShapeFromMenu(shape);
         }}
         onDragStart={(event) => {
-          if (LIBRARY_TOOL_IDS.has(shape.id)) {
+          if (isLibraryTool) {
             event.preventDefault();
             return;
           }
@@ -1973,7 +1982,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   const favoriteLabels: Record<string, string> = { import: t("editor.import") };
   favoriteSources.forEach(({ tool }, id) => { favoriteLabels[id] = tool.label; });
   libraryShapeAssets.forEach((shape) => {
-    if (!LIBRARY_TOOL_IDS.has(shape.id)) favoriteLabels[`shape-${shape.id}`] = shapeAssetMenuLabel(shape).replace(/\s+/g, " ");
+    favoriteLabels[`shape-${shape.id}`] = shapeAssetMenuLabel(shape).replace(/\s+/g, " ");
   });
   setFavoriteToolLabels(favoriteLabels);
   commandOfferedRef.current = (id: string) => {
@@ -1998,22 +2007,25 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
     // The clip shows its dot here too while the design has attachments.
     const badge = id === "attachments" && attachmentCount > 0 ? { className: "has-attachments", node: <span className="attachments-indicator" aria-hidden="true" /> } : undefined;
     if (source) return shown ? [{ id, label: source.tool.label, group: source.group, node: toolButton(source.tool, false, true, badge) }] : [];
-    const shape = id.startsWith("shape-") ? shownShapeAssets.find((entry) => `shape-${entry.id}` === id && !LIBRARY_TOOL_IDS.has(entry.id)) : undefined;
+    const shape = id.startsWith("shape-") ? shownShapeAssets.find((entry) => `shape-${entry.id}` === id) : undefined;
     if (!shape) return [];
     const label = favoriteLabels[id];
+    const isLibraryTool = LIBRARY_TOOL_IDS.has(shape.id);
+    const enabled = !historyViewActive && (!isLibraryTool || canOpenLibraryTool);
+    const missing = missingForTool({ id, enabled, needs: isLibraryTool ? need("oneSolid") : undefined }, historyViewActive, selectionFacts);
     return [{
       id,
       label,
       group: "shapes",
       node: (
         <button
-          className={`toolbar-icon favorite-shape-button ${historyViewActive ? "disabled" : ""}`}
+          className={`toolbar-icon favorite-shape-button ${enabled ? "" : "disabled"}`}
           type="button"
           data-favorite-id={id}
           aria-label={label}
-          title={historyViewActive ? `${label}: ${t("editor.needs.historyView")}` : label}
-          aria-disabled={historyViewActive ? true : undefined}
-          onClick={historyViewActive ? undefined : () => addShapeFromMenu(shape)}
+          title={missing ? `${label}: ${missing}` : label}
+          aria-disabled={enabled ? undefined : true}
+          onClick={enabled ? () => addShapeFromMenu(shape) : missing && onNotice ? () => onNotice(missing) : undefined}
         >
           <img src={shape.menuIcon} alt="" draggable={false} />
         </button>
