@@ -840,7 +840,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} はタイル、{{ui:brick.studs.center}} はずらしプレートになります。{{ui:brick.hollow}} は下のポッチをつかむチューブを付けます。オフにすると、基礎板のように裏面が詰まります。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} はすべてを 2 倍に、{{ui:brick.scale.mini}} は半分にします。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}値は {{ui:brick.playTubes}} / {{ui:brick.playPins}} で設定します。
+- {{ui:brick.playUnderOwn}}は、上面のポッチと下面で別の値が必要なプリンター向けです。有効にすると、{{ui:brick.playTubes}}は幅の広いブロック下面のチューブ、{{ui:brick.playPins}}は幅1ポッチのブロック下面の細いピン、{{ui:brick.play}}は上面のポッチだけを調節します。選択中のブロックにある項目だけが表示され（幅1ポッチでは{{ui:brick.playPins}}のみ、幅の広いブロックでは{{ui:brick.playTubes}}と{{ui:brick.playBore}}）、サイズを変えても非表示の値は保持されます。オフの間は下面も{{ui:brick.play}}に従います。ポッチ用の穴と切り抜き用の下面にはポッチ用のはめ合いはなく、下面用のみです。
 - {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 0 のとき、穴の幅は標準サイズで 4.8 mm です。{{ui:brick.play}} には連動しません。表示するには {{ui:brick.playUnderOwn}} をオンにします。
 - {{ui:brick.wall}}：{{ui:brick.wallHint}}標準サイズでは 1.2 mm が一般的で、1.5 mm 以上では壁が下のポッチに触れます。まず 1 個のブロックで試してください。壁が厚いほどブロックを外しにくくなります。{{ui:brick.playForAll}} は壁の厚さも引き継ぎます。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
