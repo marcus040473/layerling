@@ -12568,12 +12568,12 @@ export function WorkplaneViewport({
         finishSplitHover: (clientX, clientY) => {
           setSplitDragReadout(null);
           if (!splitActiveRef.current && splitConnectorMarksRef.current?.jointMarks?.length) {
-            const hit = state ? pickSplitJointMark(state, clientX, clientY, event.pointerType) : null;
+            const hit = event.pointerType === "touch" ? null : (state ? pickSplitJointMark(state, clientX, clientY, event.pointerType) : null);
             setSplitHandleState(hit !== null ? "hover" : null);
             setSplitActiveJointIndex(hit);
           } else {
             setSplitActiveJointIndex(null);
-            setSplitHandleState(state && pickSplitPlaneHandle(state, clientX, clientY) ? "hover" : null);
+            setSplitHandleState(event.pointerType === "touch" ? null : (state && pickSplitPlaneHandle(state, clientX, clientY) ? "hover" : null));
           }
         },
         enableControls: () => {

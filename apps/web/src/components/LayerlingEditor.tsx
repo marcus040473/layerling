@@ -15266,7 +15266,7 @@ export function LayerlingEditor({
   /** How long the bodies are along x and along z (the depth), as the flexi tool cuts them. */
   const flexiExtent = useCallback((targets: WorkplaneShape[]) => {
     const s = targets.filter((t) => !t.hole);
-    const bounds = boundsForShapes(s.length ? s : targets);
+    const bounds = boundsForShapesOfVertices(s.length ? s : targets);
     return { x: bounds.maxX - bounds.minX, y: bounds.maxY - bounds.minY, z: bounds.maxZ - bounds.minZ, minX: bounds.minX, maxX: bounds.maxX, minY: bounds.minY, maxY: bounds.maxY, minZ: bounds.minZ, maxZ: bounds.maxZ };
   }, []);
 
@@ -15475,7 +15475,7 @@ export function LayerlingEditor({
       const base = current.placement === "custom"
         ? flexiFitCustomPositions(current.positions, length)
         : current.placement === "ends"
-          ? flexiSpreadPositions(length, current.joints, Math.min(current.start, endMax), Math.min(current.end, endMax))
+          ? flexiFitCustomPositions(flexiSpreadPositions(length, current.joints, Math.min(current.start, endMax), Math.min(current.end, endMax)), length)
           : flexiSpreadPositions(length, current.joints);
       const nextPositions = flexiDragJointPosition(base, index, targetMm, length, stepMm);
       return { ...current, ownSettings: true, placement: "custom", positions: nextPositions, joints: nextPositions.length, error: null, errorJoint: null };
