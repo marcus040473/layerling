@@ -23601,7 +23601,7 @@ export function LayerlingEditor({
       if (shapesChanged) {
         // The part takes over the group's links: a step of its own, so Undo gives the group back as it was.
         notesRef.current = notesLeft;
-        commitOpenGroupTransition(outer, nextShapes, linked?.id ?? null, t("status.groupOnePartLeft"));
+        commitOpenGroupTransition(outer, nextShapes, linked?.id ?? [], t("status.groupOnePartLeft"));
       } else {
         if (notesLeft !== notesRef.current) {
           setOpenGroupLevels(outer);
