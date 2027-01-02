@@ -44,6 +44,33 @@ export function offsetInwards({ radiusAt, zs, columns, turnAt, wall, finer = 1, 
   const angles = Array.from({ length: 2 * half + 1 }, (_, k) => (REACH * (k - half)) / half)
   const sines = angles.map(Math.sin), cosines = angles.map(Math.cos)
 
+  // The least radius within `reachColumns` columns of each grid point: a level that cannot come further in than what was
+  // found already is left out, which changes nothing but the time.
+  const reachColumns = Math.min(columns >> 1, Math.ceil(wall / (Math.max(1, widest / 2) * step)) + 2)
+  const least = new Float64Array(field.length)
+  for (let i = 0; i < zs.length; i++) {
+    const base = i * columns
+    const queue = new Int32Array(columns + 2 * reachColumns + 1)
+    const valueAt = (j) => field[base + ((j + columns) % columns)]
+    let head = 0, tail = 0
+    for (let j = -reachColumns; j < columns + reachColumns; j++) {
+      const r = valueAt(j)
+      while (tail > head && valueAt(queue[tail - 1]) >= r) tail--
+      queue[tail++] = j
+      const middle = j - reachColumns
+      if (middle < 0) continue
+      while (queue[head] < middle - reachColumns) head++
+      least[base + middle] = valueAt(queue[head])
+    }
+  }
+  /** The least radius round `theta` on a level, or 0 where the samples reach further than `least` was taken. */
+  const leastAt = (level, theta, span) => {
+    if (span / step + 1 > reachColumns) return 0
+    let j = Math.floor((theta - level.turn) / step) % columns
+    if (j < 0) j += columns
+    return Math.min(least[level.low * columns + j], least[level.high * columns + j])
+  }
+
   // The rows a height looks at are the same for the whole row of the wall that is asked there.
   let lastZ = NaN
   /** @type {{ low: number, high: number, share: number, turn: number, reach: number }[]} */
@@ -114,10 +141,14 @@ export function offsetInwards({ radiusAt, zs, columns, turnAt, wall, finer = 1, 
     const polar = wall > 0.08 * around
     const innerRef = polar ? Math.max(1, around - wall) : around
     let inner = Infinity
-    for (const level of rows) {
+    for (let n = -1; n < rows.length; n++) {
+      // The level of the point itself first: it mostly decides, and the others can then be left out.
+      const level = n < 0 ? middle : rows[n]
+      if (n >= 0 && level === middle) continue
       const h = level.reach
       if (polar) {
         const span = Math.min(Math.PI / 2, h / innerRef)
+        if (leastAt(level, theta, span) * Math.cos(span) - h >= inner) continue
         for (let k = 0; k < angles.length; k++) {
           const dtheta = span * sines[k]
           const rOut = outerAt(level, theta + dtheta)
@@ -128,6 +159,7 @@ export function offsetInwards({ radiusAt, zs, columns, turnAt, wall, finer = 1, 
           }
         }
       } else {
+        if (leastAt(level, theta, h / around) - h >= inner) continue
         for (let k = 0; k < angles.length; k++) {
           const r = outerAt(level, theta + (h * sines[k]) / around) - h * cosines[k]
           if (r < inner) inner = r
