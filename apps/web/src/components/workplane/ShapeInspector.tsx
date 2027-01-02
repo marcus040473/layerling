@@ -17694,7 +17694,9 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
                 <span>{t("referenceImage.distance", { unit: lengthDisplayUnit(workspace).label })}</span>
                 <input
                   type="text"
-                  inputMode="decimal"
+                  inputMode={lengthDisplayUnit(workspace).label === "in" ? "text" : "decimal"}
+                  data-wheel-step="length"
+                  data-wheel-min={millimetersToDisplay(0.01, workspace)}
                   value={distance}
                   autoFocus
                   aria-invalid={!ready}

@@ -5670,9 +5670,12 @@ export function ExtrudeHeightField({
       {t("sketch.extrudeHeight")}
       <input
         type="text"
-        inputMode="decimal"
+        inputMode={unit.label === "in" ? "text" : "decimal"}
         dir="ltr"
         data-sketch-extrude-height="true"
+        data-wheel-step="length"
+        data-wheel-min={MIN_SKETCH_EXTRUDE_HEIGHT / unit.millimetersPerUnit}
+        data-wheel-max={MAX_SKETCH_EXTRUDE_HEIGHT / unit.millimetersPerUnit}
         aria-label={hint}
         aria-invalid={!valid}
         value={draft}
@@ -5870,8 +5873,9 @@ function SketchImageInspector({
                 <input
                   className="sketch-image-number-input"
                   type="text"
-                  inputMode="decimal"
+                  inputMode={currentLengthUnitLabel() === "in" ? "text" : "decimal"}
                   data-wheel-step="length"
+                  data-wheel-min={0.01 / currentLengthDisplayUnit().millimetersPerUnit}
                   autoFocus
                   value={calibrateDraft}
                   onFocus={(event) => selectWholeValue(event.currentTarget)}
@@ -6420,6 +6424,9 @@ export function SketchImageRange({
       className="sketch-image-number-input"
       type="text"
       inputMode={min < 0 || (isLength && displayUnit === "in") ? "text" : "decimal"}
+      data-wheel-step={isLength ? "length" : whole ? "1" : undefined}
+      data-wheel-min={displayMin}
+      data-wheel-max={displayMax}
       onFocus={(event) => {
         cancelledRef.current = false;
         editedRef.current = false;
