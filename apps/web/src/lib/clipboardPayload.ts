@@ -61,3 +61,121 @@ export function newestClipboard<T>(candidates: Array<ClipboardPayload<T> | null 
   }
   return best;
 }
+
+/**
+ * Reads only the `copiedAt` stamp from the start of a serialised clipboard payload without running `JSON.parse` on
+ * megabytes of mesh coordinates. Returns `0` for a legacy bare-array payload, a finite non-negative integer when the
+ * header names `copiedAt`, or `null` when the header does not match our encoding (caller may still fall back to full
+ * decoding).
+ */
+export function peekClipboardCopiedAt(text: string): number | null {
+  const head = text.slice(0, 96).trimStart();
+  if (!head) return null;
+  if (head[0] === "[") return 0;
+  const match = /^\{\s*"copiedAt"\s*:\s*(\d+)/.exec(head);
+  if (!match) return null;
+  const stamp = Number(match[1]);
+  return Number.isFinite(stamp) && stamp >= 0 ? stamp : null;
+}
+
+/**
+ * Whether `text` may hold a copy strictly newer than `minCopiedAt`. When `false`, decoding can be skipped completely
+ * because an in-memory copy is already at least as new.
+ */
+export function clipboardTextCouldBeNewer(text: string, minCopiedAt: number): boolean {
+  if (!(minCopiedAt > 0)) return true;
+  const stamp = peekClipboardCopiedAt(text);
+  return stamp === null || stamp > minCopiedAt;
+}
+
+/** Strictly increasing timestamp for a new copy, even when two copies happen in the same millisecond. */
+export function nextClipboardCopiedAt(now: number, ...known: Array<number | null | undefined>): number {
+  let newest = 0;
+  for (const stamp of known) {
+    if (typeof stamp === "number" && Number.isFinite(stamp) && stamp > newest) newest = Math.floor(stamp);
+  }
+  const current = Number.isFinite(now) ? Math.max(0, Math.floor(now)) : 0;
+  return Math.max(current, newest + 1);
+}
+
+type ShapeSizeLike = {
+  importedMesh?: { positions?: readonly unknown[]; normals?: readonly unknown[]; brepStep?: string };
+  cadBrep?: string;
+  cadDisplayEdges?: readonly { points?: readonly unknown[] }[];
+  imagePlate?: { dataUrl?: string };
+  paint?: readonly { path?: readonly unknown[]; normals?: readonly unknown[]; diameters?: readonly unknown[]; outline?: readonly unknown[]; faces?: readonly unknown[] }[];
+  sketchProfile?: { points?: readonly unknown[]; segments?: readonly unknown[]; images?: readonly { dataUrl?: string }[] };
+  groupedShapes?: readonly ShapeSizeLike[];
+  edgeTreatmentHistory?: readonly { before?: ShapeSizeLike }[];
+};
+
+/**
+ * Conservative upper-bound estimate of how many characters `serializeShapesForSync(shapes)` would take, stopping as
+ * soon as `limit` is exceeded so large imports (300k-1M triangles) are detected in O(1) without touching their arrays.
+ */
+export function exceedsClipboardTextLimit(shapes: readonly ShapeSizeLike[], limit = LOCAL_CLIPBOARD_LIMIT): boolean {
+  let estimated = 64;
+  const visit = (shape: ShapeSizeLike): boolean => {
+    estimated += 480;
+    if (estimated > limit) return true;
+    const mesh = shape.importedMesh;
+    if (mesh) {
+      const coords = (mesh.positions?.length ?? 0) + (mesh.normals?.length ?? 0);
+      estimated += coords * 16 + (mesh.brepStep?.length ?? 0) + 256;
+      if (estimated > limit) return true;
+    }
+    if (shape.cadBrep) {
+      estimated += shape.cadBrep.length;
+      if (estimated > limit) return true;
+    }
+    if (shape.imagePlate?.dataUrl) {
+      estimated += shape.imagePlate.dataUrl.length;
+      if (estimated > limit) return true;
+    }
+    if (shape.cadDisplayEdges) {
+      for (let i = 0; i < shape.cadDisplayEdges.length; i += 1) {
+        estimated += (shape.cadDisplayEdges[i]?.points?.length ?? 0) * 12 + 32;
+        if (estimated > limit) return true;
+      }
+    }
+    if (shape.paint) {
+      for (let i = 0; i < shape.paint.length; i += 1) {
+        const stroke = shape.paint[i];
+        estimated +=
+          (stroke?.path?.length ?? 0) * 36
+          + (stroke?.normals?.length ?? 0) * 36
+          + (stroke?.diameters?.length ?? 0) * 10
+          + (stroke?.outline?.length ?? 0) * 24
+          + (stroke?.faces?.length ?? 0) * 8
+          + 120;
+        if (estimated > limit) return true;
+      }
+    }
+    if (shape.sketchProfile) {
+      estimated += (shape.sketchProfile.points?.length ?? 0) * 48 + (shape.sketchProfile.segments?.length ?? 0) * 96;
+      if (shape.sketchProfile.images) {
+        for (let i = 0; i < shape.sketchProfile.images.length; i += 1) {
+          estimated += shape.sketchProfile.images[i]?.dataUrl?.length ?? 0;
+          if (estimated > limit) return true;
+        }
+      }
+      if (estimated > limit) return true;
+    }
+    if (shape.groupedShapes) {
+      for (let i = 0; i < shape.groupedShapes.length; i += 1) {
+        if (visit(shape.groupedShapes[i])) return true;
+      }
+    }
+    if (shape.edgeTreatmentHistory) {
+      for (let i = 0; i < shape.edgeTreatmentHistory.length; i += 1) {
+        const before = shape.edgeTreatmentHistory[i]?.before;
+        if (before && visit(before)) return true;
+      }
+    }
+    return false;
+  };
+  for (let i = 0; i < shapes.length; i += 1) {
+    if (visit(shapes[i])) return true;
+  }
+  return false;
+}
