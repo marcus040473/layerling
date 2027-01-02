@@ -2,15 +2,31 @@
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { Check, LoaderCircle, X } from "lucide-react";
+import { Check, LoaderCircle, Plus, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { MAX_FLEXI_CLEARANCE, MAX_FLEXI_FOLD, MAX_FLEXI_JOINTS, MAX_FLEXI_SWING, MIN_FLEXI_CLEARANCE, MIN_FLEXI_SWING, type FlexiBend } from "@/lib/flexiJoints";
+import { SettingsLengthInput } from "@/components/workplane/SettingsLengthInput";
+import {
+  flexiAddJointPosition,
+  flexiJointEndMargin,
+  flexiSpreadPositions,
+  MAX_FLEXI_CLEARANCE,
+  MAX_FLEXI_FOLD,
+  MAX_FLEXI_JOINTS,
+  MAX_FLEXI_SWING,
+  MIN_FLEXI_CLEARANCE,
+  MIN_FLEXI_SWING,
+  type FlexiBend,
+} from "@/lib/flexiJoints";
 import { t } from "@/lib/i18n";
+import { lengthDisplayUnit } from "@/lib/measurementUnits";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
-/** What the panel edits: the axis ("auto" is the body's longer side), the joints, and the knuckle's size and the end links when not left to the tool. */
+/** How the joints are placed along the body: evenly spaced, between start/end margins, or one by one. */
+export type FlexiPlacement = "even" | "ends" | "custom";
+
+/** What the panel edits: the axis ("auto" is the body's longer side), the joints, and the knuckle's size and placement. */
 export type FlexiToolSettings = {
   axis: "auto" | "x" | "z";
   bend: FlexiBend;
@@ -19,13 +35,15 @@ export type FlexiToolSettings = {
   swing: number;
   autoSize: boolean;
   size: number;
-  evenLinks: boolean;
+  placement: FlexiPlacement;
   start: number;
   end: number;
+  positions: number[];
 };
 
 const AXES: readonly FlexiToolSettings["axis"][] = ["auto", "x", "z"];
 const BENDS: readonly FlexiBend[] = ["side", "fold"];
+const PLACEMENTS: readonly FlexiPlacement[] = ["even", "ends", "custom"];
 
 /**
  * Flexi joints (Liane's mail, 29.10.2026): a flat body cut into links along its length, with a joint printed in place
@@ -39,6 +57,7 @@ export function FlexiPanel({
   workspace,
   busy,
   error,
+  errorJoint = null,
   onChange,
   onApply,
   onCancel,
@@ -50,6 +69,8 @@ export function FlexiPanel({
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   error: string | null;
+  /** 1-based joint number named by the last Apply error, highlighted until settings change. */
+  errorJoint?: number | null;
   onChange: (patch: Partial<FlexiToolSettings>) => void;
   onApply: () => void;
   onCancel: () => void;
@@ -58,6 +79,28 @@ export function FlexiPanel({
   const title = t("flexi.title");
   const endMax = Math.max(1, Math.round(length / 2));
   const fold = settings.bend === "fold";
+  const custom = settings.placement === "custom";
+  const unitLabel = lengthDisplayUnit(workspace).label;
+  const endMargin = flexiJointEndMargin(length);
+  const minJointMm = endMargin;
+  const maxJointMm = Math.max(minJointMm, length - endMargin);
+
+  const choosePlacement = (option: FlexiPlacement) => {
+    if (option === settings.placement) return;
+    if (option === "custom") {
+      const current = settings.placement === "ends"
+        ? flexiSpreadPositions(length, settings.joints, Math.min(settings.start, endMax), Math.min(settings.end, endMax))
+        : flexiSpreadPositions(length, settings.joints);
+      onChange({ placement: "custom", positions: current });
+      return;
+    }
+    if (settings.placement === "custom") {
+      const count = Math.min(MAX_FLEXI_JOINTS, Math.max(1, settings.positions.length || settings.joints));
+      onChange({ placement: option, joints: count });
+      return;
+    }
+    onChange({ placement: option });
+  };
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel flexi-panel" ariaLabel={title}>
       {(handleProps) => (<>
@@ -115,17 +158,19 @@ export function FlexiPanel({
         </div>
       </div>
 
-      <EdgeModifierSlider
-        label={t("flexi.joints")}
-        hint={t("flexi.jointsHint")}
-        value={settings.joints}
-        min={1}
-        max={MAX_FLEXI_JOINTS}
-        step={1}
-        workspace={workspace}
-        disabled={busy}
-        onChange={(value) => onChange({ joints: Math.round(value) })}
-      />
+      {custom ? null : (
+        <EdgeModifierSlider
+          label={t("flexi.joints")}
+          hint={t("flexi.jointsHint")}
+          value={settings.joints}
+          min={1}
+          max={MAX_FLEXI_JOINTS}
+          step={1}
+          workspace={workspace}
+          disabled={busy}
+          onChange={(value) => onChange({ joints: Math.round(value) })}
+        />
+      )}
 
       <EdgeModifierSlider
         label={t("flexi.clearance")}
@@ -176,11 +221,27 @@ export function FlexiPanel({
         />
       )}
 
-      <label className="edge-modifier-field offset-copy">
-        <input type="checkbox" checked={settings.evenLinks} disabled={busy} onChange={(event) => onChange({ evenLinks: event.target.checked })} />
-        <span {...settingHintProps(t("flexi.evenLinks"), t("flexi.evenLinksHint"))}>{t("flexi.evenLinks")}</span>
-      </label>
-      {settings.evenLinks ? null : (<>
+      <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("flexi.placement")}>
+        <span {...settingHintProps(t("flexi.placement"), t("flexi.placementHint"))}>{t("flexi.placement")}</span>
+        <div className="shell-opening-options flexi-placement-options">
+          {PLACEMENTS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={settings.placement === option}
+              className={settings.placement === option ? "active" : ""}
+              disabled={busy}
+              {...settingHintProps(t(`flexi.placement.${option}`), t(`flexi.placement.${option}Hint`))}
+              onClick={() => choosePlacement(option)}
+            >
+              {t(`flexi.placement.${option}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {settings.placement === "ends" ? (<>
         <EdgeModifierSlider
           label={t("flexi.start")}
           hint={t("flexi.startHint")}
@@ -205,7 +266,82 @@ export function FlexiPanel({
           disabled={busy}
           onChange={(value) => onChange({ end: value })}
         />
-      </>)}
+      </>) : null}
+
+      {custom ? (
+        <div className="edge-modifier-field flexi-positions-field">
+          <span {...settingHintProps(t("flexi.positions"), t("flexi.positionsHint"))}>{t("flexi.positions")}</span>
+          <div className="flexi-positions-list">
+            {settings.positions.map((pos, index) => {
+              const jointNumber = index + 1;
+              const isError = errorJoint === jointNumber;
+              return (
+                <div key={index} className={`flexi-position-row${isError ? " is-error" : ""}`}>
+                  <span className="flexi-position-badge" aria-hidden="true">{jointNumber}</span>
+                  <div className="flexi-position-input-wrap">
+                    <SettingsLengthInput
+                      className="flexi-position-input"
+                      valueMm={pos}
+                      workspace={workspace}
+                      minMm={minJointMm}
+                      maxMm={maxJointMm}
+                      trimTrailingZeros
+                      ariaLabel={t("flexi.jointPositionAria", { number: jointNumber })}
+                      disabled={busy}
+                      onCommitMm={(mm) => {
+                        if (mm === null || !Number.isFinite(mm)) return;
+                        const clamped = Math.min(maxJointMm, Math.max(minJointMm, mm));
+                        const next = settings.positions.slice();
+                        next[index] = Math.round(clamped * 100) / 100;
+                        next.sort((a, b) => a - b);
+                        onChange({ positions: next });
+                      }}
+                    />
+                    <span className="flexi-position-unit">{unitLabel}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="flexi-position-remove"
+                    aria-label={t("flexi.removeJoint", { number: jointNumber })}
+                    title={t("flexi.removeJoint", { number: jointNumber })}
+                    disabled={busy || settings.positions.length <= 1}
+                    onClick={() => {
+                      if (settings.positions.length <= 1) return;
+                      onChange({ positions: settings.positions.filter((_, i) => i !== index) });
+                    }}
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <div className="flexi-positions-actions">
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy || settings.positions.length >= MAX_FLEXI_JOINTS}
+              {...settingHintProps(t("flexi.addJoint"), t("flexi.addJointHint"))}
+              onClick={() => {
+                const next = flexiAddJointPosition(settings.positions, length);
+                if (next) onChange({ positions: next });
+              }}
+            >
+              <Plus size={15} />
+              {t("flexi.addJoint")}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy || settings.positions.length === 0}
+              {...settingHintProps(t("flexi.spreadEvenly"), t("flexi.spreadEvenlyHint"))}
+              onClick={() => onChange({ positions: flexiSpreadPositions(length, settings.positions.length) })}
+            >
+              {t("flexi.spreadEvenly")}
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {error ? <div className="edge-modifier-error" role="alert">{error}</div> : null}
       <div className="edge-modifier-footer">

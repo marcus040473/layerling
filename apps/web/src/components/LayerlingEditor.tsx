@@ -66,7 +66,7 @@ import { selectionTakesBaseline, textHasBaseline, textsOnOneBaseline, type Basel
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, validateJigsawMcpParams, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
-import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
+import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
@@ -193,7 +193,8 @@ import type { SketchMeasurement, SketchPrimitive, SketchSelection, SketchTool } 
 import { defaultPunchDepth, MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, meshSpanAlong, MIN_PUNCH_DEPTH, punchAxisBetween, punchHoleShape, punchPlan, punchSideName } from "@/lib/punchTool";
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS, normalizeCookieCutterSettings } from "./workplane/panelDefaults";
-import type { FlexiToolSettings } from "./workplane/FlexiPanel";
+import type { FlexiPlacement, FlexiToolSettings } from "./workplane/FlexiPanel";
+import type { SplitConnectorMarks, SplitJointMark } from "./workplane/viewportScene";
 import type { JigsawPreviewFacts, JigsawToolSettings } from "./workplane/JigsawPanel";
 import { ALL_MATE_AXES, applyMateFaceMotion, faceCentre, matePicksMoved, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
 import { roundFaceNear } from "@/lib/roundFaceAxis";
@@ -278,7 +279,7 @@ import { PlateBar } from "@/components/workplane/PlateBar";
 import { stepNothingMessage, stepSkipNote } from "@/lib/stepSkipNote";
 import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPlanePreview, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type ModelSplitPlane, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
 import { pictureFrameStopsOffset } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameSplitKeepClear } from "@/lib/pictureFrame/frameSplitClear";
@@ -5279,7 +5280,7 @@ export function LayerlingEditor({
   const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; depthMode: "through" | "depth"; depth: number; removeLoose: boolean; busy: boolean; error: string | null; ruin?: RuinSettings } | null>(null);
   const [ruinShown, setRuinShown] = useState<{ key: string; house: WorkplaneShape | null; shape: WorkplaneShape | null; fallen: number | null; error: string | null } | null>(null);
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
-  const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
+  const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null; errorJoint: number | null }) | null>(null);
   /** Jigsaw puzzle: the bodies `targetIds` are cut into pieces; `preview` holds the cuts shown on them. */
   const [jigsawTool, setJigsawTool] = useState<(JigsawToolSettings & { targetIds: string[]; ownCounts?: boolean; busy: boolean; error: string | null }) | null>(null);
   /** A lid (#1009) for the bodies `targetIds`, open at the top; it comes out beside them. */
@@ -15305,9 +15306,9 @@ export function LayerlingEditor({
    */
   // `stillWanted`: false once the panel that asked was closed meanwhile; nothing is laid in then, and nothing said.
   const makeFlexi = useCallback(async (given?: Partial<Record<keyof FlexiOptions, unknown>>, only?: readonly WorkplaneShape[], stillWanted: () => boolean = () => true, cancel?: AbortSignal) => {
-    const fail = (message: string) => {
+    const fail = (message: string, errorJoint?: number) => {
       if (stillWanted()) setNotice(message);
-      return { ok: false as const, message };
+      return { ok: false as const, message, errorJoint };
     };
     const targets = (only ?? selectedShapes).filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
     if (!targets.some((shape) => !shape.hole)) return fail(t("flexi.error.needsBody"));
@@ -15323,8 +15324,8 @@ export function LayerlingEditor({
       accuracy: workspaceSettingsRef.current.accuracy,
       inchFormat: workspaceSettingsRef.current.inchFormat,
     });
-    if (geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
-    if (!result.links) return fail(result.error);
+    if (geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "", errorJoint: undefined };
+    if (!result.links) return fail(result.error, result.errorJoint);
     if (!stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       return fail(t("flexi.error.changed"));
     }
@@ -15334,15 +15335,16 @@ export function LayerlingEditor({
     const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("flexi.name", { name: flexiBody ? displayShapeName(flexiBody) : "" }), groupOperation: "bundle" }), activeRotationPivot);
     const consumed = new Set(targets.map((shape) => shape.id));
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body], body.id, t(result.bend === "fold" ? "status.flexiFolded" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing }))) {
-      return { ok: false as const, message: commitRefusalRef.current ?? t("flexi.error.changed") };
+      return { ok: false as const, message: commitRefusalRef.current ?? t("flexi.error.changed"), errorJoint: undefined };
     }
     return { ok: true as const, id: body.id, joints: result.joints, links: result.links.length, swing: result.swing, axis: result.axis, bend: result.bend };
   }, [commitShapes, selectedShapes, activeRotationPivot]);
 
   /** How long the bodies are along x and along z (the depth), as the flexi tool cuts them. */
   const flexiExtent = useCallback((targets: WorkplaneShape[]) => {
-    const bounds = boundsForShapes(targets);
-    return { x: bounds.maxX - bounds.minX, y: bounds.maxY - bounds.minY, z: bounds.maxZ - bounds.minZ };
+    const s = targets.filter((t) => !t.hole);
+    const bounds = boundsForShapes(s.length ? s : targets);
+    return { x: bounds.maxX - bounds.minX, y: bounds.maxY - bounds.minY, z: bounds.maxZ - bounds.minZ, minX: bounds.minX, maxX: bounds.maxX, minY: bounds.minY, maxY: bounds.maxY, minZ: bounds.minZ, maxZ: bounds.maxZ };
   }, []);
 
   const startFlexiTool = useCallback(() => {
@@ -15364,20 +15366,23 @@ export function LayerlingEditor({
     closeOtherBodyTools("flexi");
     const extent = measuredForView(() => flexiExtent(targets));
     const [length, width] = extent.x >= extent.z ? [extent.x, extent.z] : [extent.z, extent.x];
+    const initialJoints = automaticFlexiJoints(length, width);
     setFlexiTool({
       targetIds: targets.map((shape) => shape.id),
       axis: "auto",
       bend: "side",
-      joints: automaticFlexiJoints(length, width),
+      joints: initialJoints,
       clearance: FLEXI_DEFAULTS.clearance,
       swing: FLEXI_DEFAULTS.swing,
       autoSize: true,
       size: 12,
-      evenLinks: true,
+      placement: "even",
       start: Math.round(length / 5),
       end: Math.round(length / 5),
+      positions: flexiSpreadPositions(length, initialJoints),
       busy: false,
       error: null,
+      errorJoint: null,
     });
   }, [busyBodyPanel, closeConflictingTools, closeOtherBodyTools, flexiExtent, flexiTool, refuseLockedSelection, selectedShapes, refuseBodyLockedSelection]);
 
@@ -15388,12 +15393,13 @@ export function LayerlingEditor({
       setFlexiTool(null);
       return;
     }
-    const { axis, bend, joints, clearance, swing, autoSize, size, evenLinks, start, end } = flexiTool;
+    const { axis, bend, joints, clearance, swing, autoSize, size, placement, start, end, positions } = flexiTool;
     const extent = madeToKeep(() => flexiExtent(targets));
     const length = axis === "x" ? extent.x : axis === "z" ? extent.z : Math.max(extent.x, extent.z);
     const endMax = Math.max(1, Math.floor(length / 2));
+    const customPositions = placement === "custom" ? flexiFitCustomPositions(positions, length) : undefined;
     const sourceProjectId = projectInfoRef.current.projectId;
-    setFlexiTool((current) => current ? { ...current, busy: true, error: null } : current);
+    setFlexiTool((current) => current ? { ...current, busy: true, error: null, errorJoint: null } : current);
     const run = flexiApplyRunRef.current;
     const stillWanted = () => flexiApplyRunRef.current === run;
     const abort = new AbortController();
@@ -15401,24 +15407,25 @@ export function LayerlingEditor({
     void makeFlexi({
       axis: axis === "auto" ? undefined : axis,
       bend,
-      joints,
+      joints: placement === "custom" ? undefined : joints,
       clearance,
       swing,
       size: autoSize ? undefined : size,
-      start: evenLinks ? undefined : Math.min(start, endMax),
-      end: evenLinks ? undefined : Math.min(end, endMax),
+      start: placement === "ends" ? Math.min(start, endMax) : undefined,
+      end: placement === "ends" ? Math.min(end, endMax) : undefined,
+      positions: customPositions,
     }, targets, stillWanted, abort.signal).then((result) => {
       if (droppedUnderHistory(sourceProjectId, flexiApplyRunRef, run)) return;
       if (!stillWanted()) return;
       if (result.ok) setFlexiTool(null);
-      else setFlexiTool((current) => current ? { ...current, busy: false, error: result.message } : current);
+      else setFlexiTool((current) => current ? { ...current, busy: false, error: result.message, errorJoint: result.errorJoint ?? null } : current);
     }).catch((error: unknown) => {
       if (droppedUnderHistory(sourceProjectId, flexiApplyRunRef, run)) return;
       if (!stillWanted()) return;
       // A build that threw (the worker, the kernel): the panel would stay busy for good, and held by the selection.
       const message = localizedError(error instanceof Error ? error.message : String(error));
       setNotice(message, true);
-      setFlexiTool((current) => current ? { ...current, busy: false, error: message } : current);
+      setFlexiTool((current) => current ? { ...current, busy: false, error: message, errorJoint: null } : current);
     });
   }, [droppedUnderHistory, flexiExtent, flexiTool, makeFlexi]);
   const flexiToolOpen = Boolean(flexiTool);
@@ -15436,6 +15443,128 @@ export function LayerlingEditor({
     const eligible = selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
     setFlexiTool((current) => current && !current.busy && (otherToolOpen || !(eligible.length === current.targetIds.length && current.targetIds.every((id) => eligible.some((shape) => shape.id === id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
   }, [alignFramePickMode, alignMode, arrayTool, cableTool, adapterTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, faceTool, flexiTool?.busy, jigsawTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShapes, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
+
+  // Live preview of Flexi joint cuts in the viewport (Discussion #3358), reusing Split's plane and marks layer.
+  const flexiTargetKey = flexiTool && historyViewState === null ? flexiTool.targetIds.join("\0") : "";
+  const flexiTargetShapesRef = useRef<WorkplaneShape[]>([]);
+  const flexiTargetShapes = useMemo(() => {
+    const next = flexiTool && historyViewState === null ? shapes.filter((shape) => flexiTool.targetIds.includes(shape.id) && !isNonSolidShape(shape) && !shape.hidden) : [];
+    const previous = flexiTargetShapesRef.current;
+    if (next.length === previous.length && next.every((shape, index) => shape === previous[index])) return previous;
+    flexiTargetShapesRef.current = next;
+    return next;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- targets are read through their key
+  }, [shapes, flexiTargetKey]);
+  const flexiTargetPoints = useMemo(() => {
+    if (!flexiTargetShapes.length) return [];
+    const solids = flexiTargetShapes.filter((shape) => !shape.hole);
+    const measured = solids.length ? solids : flexiTargetShapes;
+    return measuredForView(() => measured.flatMap((shape) => meshForShape(shape).vertices));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flexiTargetShapes, splitKernel]);
+  const flexiPreview = useMemo<{ plane: ModelSplitPlane; marks: SplitConnectorMarks; startCoord: number; length: number } | null>(() => {
+    if (!flexiTool || historyViewState !== null || !flexiTargetShapes.length || !flexiTargetPoints.length) return null;
+    const extent = measuredForView(() => flexiExtent(flexiTargetShapes));
+    const axis = flexiTool.axis === "auto" ? (extent.x >= extent.z ? "x" : "z") : flexiTool.axis;
+    const length = axis === "x" ? extent.x : extent.z;
+    if (!(length > 0)) return null;
+    const startCoord = axis === "x" ? extent.minX : extent.minZ;
+    const endCoord = axis === "x" ? extent.maxX : extent.maxZ;
+    const endMax = Math.max(1, Math.floor(length / 2));
+    const offsets = flexiTool.placement === "custom"
+      ? flexiFitCustomPositions(flexiTool.positions, length)
+      : flexiTool.placement === "ends"
+        ? flexiSpreadPositions(length, flexiTool.joints, Math.min(flexiTool.start, endMax), Math.min(flexiTool.end, endMax))
+        : flexiSpreadPositions(length, flexiTool.joints);
+    if (!offsets.length) return null;
+    const normal: [number, number, number] = axis === "x" ? [1, 0, 0] : [0, 0, 1];
+    const midX = (extent.minX + extent.maxX) / 2;
+    const midY = (extent.minY + extent.maxY) / 2;
+    const midZ = (extent.minZ + extent.maxZ) / 2;
+    const size = Math.max(10, Math.hypot(extent.x, extent.y, extent.z) * 1.1);
+    const planes: ModelSplitPlane[] = [];
+    const jointMarks: SplitJointMark[] = [];
+    offsets.forEach((offset, index) => {
+      const worldPos = startCoord + offset;
+      const origin: [number, number, number] = axis === "x" ? [worldPos, midY, midZ] : [midX, midY, worldPos];
+      const preview = splitPlanePreview(flexiTargetPoints, normal, origin);
+      planes.push({
+        axis,
+        rotation: NO_SPLIT_ROTATION,
+        normal,
+        origin,
+        position: worldPos,
+        min: startCoord,
+        max: endCoord,
+        size,
+        preview,
+        fixed: true,
+      });
+      jointMarks.push({
+        number: index + 1,
+        index,
+        point: [
+          preview.center[0] + preview.v[0] * (preview.height / 2),
+          preview.center[1] + preview.v[1] * (preview.height / 2),
+          preview.center[2] + preview.v[2] * (preview.height / 2),
+        ],
+        position: worldPos,
+        offsetMm: offset,
+        error: flexiTool.errorJoint === index + 1,
+      });
+    });
+    const [first, ...others] = planes;
+    return {
+      plane: { ...first, others, fixed: true },
+      marks: { points: [], radius: 0, jointMarks },
+      startCoord,
+      length,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flexiExtent, flexiTargetPoints, flexiTargetShapes, flexiTool, historyViewState, splitKernel]);
+
+  // Keep custom joint positions inside the body if its length changes while the panel is open; re-spread evenly if any fall outside.
+  const flexiActiveLength = flexiPreview?.length ?? 0;
+  useEffect(() => {
+    if (!flexiTool || flexiTool.placement !== "custom" || !(flexiActiveLength > 0)) return;
+    const fitted = flexiFitCustomPositions(flexiTool.positions, flexiActiveLength);
+    if (fitted.length === flexiTool.positions.length && fitted.every((value, index) => Math.abs(value - flexiTool.positions[index]) < 1e-6)) return;
+    setFlexiTool((current) => (current && current.placement === "custom" ? { ...current, positions: fitted, error: null, errorJoint: null } : current));
+  }, [flexiActiveLength, flexiTool]);
+
+  const flexiDragSnapshotRef = useRef<{ placement: FlexiPlacement; positions: number[]; joints: number; error: string | null; errorJoint: number | null } | null>(null);
+  const startFlexiJointDrag = useCallback(() => {
+    if (!flexiTool) return;
+    flexiDragSnapshotRef.current = {
+      placement: flexiTool.placement,
+      positions: [...flexiTool.positions],
+      joints: flexiTool.joints,
+      error: flexiTool.error,
+      errorJoint: flexiTool.errorJoint,
+    };
+  }, [flexiTool]);
+  const dragFlexiJoint = useCallback((index: number, worldPosition: number, stepMm: number) => {
+    if (!flexiPreview) return;
+    const targetMm = worldPosition - flexiPreview.startCoord;
+    const length = flexiPreview.length;
+    setFlexiTool((current) => {
+      if (!current || current.busy) return current;
+      const endMax = Math.max(1, Math.floor(length / 2));
+      const base = current.placement === "custom"
+        ? flexiFitCustomPositions(current.positions, length)
+        : current.placement === "ends"
+          ? flexiSpreadPositions(length, current.joints, Math.min(current.start, endMax), Math.min(current.end, endMax))
+          : flexiSpreadPositions(length, current.joints);
+      const nextPositions = flexiDragJointPosition(base, index, targetMm, length, stepMm);
+      return { ...current, placement: "custom", positions: nextPositions, joints: nextPositions.length, error: null, errorJoint: null };
+    });
+  }, [flexiPreview]);
+  const cancelFlexiJointDrag = useCallback(() => {
+    const snap = flexiDragSnapshotRef.current;
+    flexiDragSnapshotRef.current = null;
+    if (!snap) return;
+    setFlexiTool((current) => (current ? { ...current, ...snap } : current));
+  }, []);
 
   /**
    * A jigsaw puzzle from the selection: the solids joined and the holes among them cut away, then cut into pieces, as a
@@ -31838,12 +31967,23 @@ export function LayerlingEditor({
         mcpCheckEnum(params.bend, ["side", "fold"], "bend", { caseInsensitive: true });
         mcpCheckFiniteNumbers(params, ["joints", "clearance", "swing", "size"], { allowNumericString: true });
         mcpCheckPositiveNumbers(params, ["start", "end"], { allowZero: true, allowNumericString: true });
-        const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end };
+        if (params.positions !== undefined && params.positions !== null) {
+          if (!Array.isArray(params.positions)) throw new Error("positions must be an array of finite numbers");
+          for (const entry of params.positions) {
+            if (typeof entry !== "number" || !Number.isFinite(entry)) throw new Error("positions must be an array of finite numbers");
+            if (entry <= 0) throw new Error("positions must be greater than 0");
+          }
+        }
+        const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end, positions: params.positions };
         const result = await makeFlexi(asked, targets);
         if (!result.ok) throw new Error(result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
-        const { clearance, size } = normalizeFlexiOptions(asked);
-        return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend }, asked, { joints: result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size });
+        const { clearance, size, positions } = normalizeFlexiOptions(asked);
+        return withMcpLimitNote(
+          { object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend },
+          asked,
+          { joints: positions ? undefined : result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size },
+        );
       }
 
       if (command.action === "jigsaw_puzzle") {
@@ -39550,8 +39690,8 @@ export function LayerlingEditor({
           mirrorReferenceShapes={shapes}
           splitActive={Boolean(splitSession) || historyViewState !== null}
           historyViewActive={historyViewState !== null}
-          splitPlane={splitViewPlane}
-          splitConnectorMarks={splitConnectorMarks}
+          splitPlane={splitViewPlane ?? flexiPreview?.plane ?? null}
+          splitConnectorMarks={splitViewPlane ? splitConnectorMarks : (flexiPreview?.marks ?? null)}
           splitStretchLength={splitSession && splitSession.mode === "stretch" ? splitSession.stretch : null}
           splitStretchFlipped={Boolean(splitSession && splitSession.mode === "stretch" && splitSession.stretchFlipped)}
           splitStretchPreview={splitSession && splitSession.mode === "stretch" ? splitStretchPreview : null}
@@ -39560,6 +39700,9 @@ export function LayerlingEditor({
           onSplitSurfacePick={pickSplitSurface}
           splitSpotPick={Boolean(splitSession?.spotPicking && splitSession.mode === "split" && connectorKindTakesSpots(splitSession.connectors.kind))}
           onSplitSpotPick={pickSplitSpot}
+          onSplitJointMarkDragStart={flexiPreview ? startFlexiJointDrag : undefined}
+          onSplitJointMarkDrag={flexiPreview ? dragFlexiJoint : undefined}
+          onSplitJointMarkDragCancel={flexiPreview ? cancelFlexiJointDrag : undefined}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           presentationMode={viewMode.mode === "presentation"}
@@ -40383,6 +40526,7 @@ export function LayerlingEditor({
             workspace={workspaceSettings}
             busy={flexiTool.busy}
             error={flexiTool.error}
+            errorJoint={flexiTool.errorJoint}
             onChange={(patch) => setFlexiTool((current) => {
               if (!current) return current;
               const nextAxis = patch.axis ?? current.axis;
@@ -40393,7 +40537,7 @@ export function LayerlingEditor({
                 ? { joints: patch.bend === "fold" ? automaticFoldJoints(nextLength, extent.y, current.clearance) : automaticFlexiJoints(nextLength, nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
                 : {};
               const next = { ...current, ...turned, ...patch, error: null };
-              return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax) };
+              return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax), errorJoint: null, positions: next.placement === "custom" ? flexiFitCustomPositions(next.positions, nextLength) : next.positions };
             })}
             onApply={applyFlexiTool}
             onCancel={() => { if (!callOffToolWork()) setFlexiTool(null); }}

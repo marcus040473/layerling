@@ -1543,6 +1543,25 @@ export function splitCutOutlinePoints(state: ThreeState, plane: ModelSplitPlane,
  * dovetail, the outlines of its tongues instead, each its foot and its wide top, four corners each, and `rise`, how far and
  * which way the top stands out of the plane.
  */
+/**
+ * One numbered joint mark drawn on a preview plane (Flexi joints, Discussion #3358): dragged along the plane's normal
+ * to place the joint, and shown in the error colour when Apply named that joint.
+ */
+export type SplitJointMark = {
+  /** 1-based joint number shown on the mark (matches error messages). */
+  number: number;
+  /** 0-based index in the active joints list. */
+  index: number;
+  /** World-space position of the mark badge (top middle of the cut plane). */
+  point: readonly [number, number, number];
+  /** World-space position of the cut plane along its axis. */
+  position: number;
+  /** Distance from the body's start along the axis, in mm (shown in the drag readout). */
+  offsetMm: number;
+  /** True when Apply reported an error naming this joint. */
+  error?: boolean;
+};
+
 export type SplitConnectorMarks = {
   points: ReadonlyArray<readonly [number, number, number]>;
   /** The normal of the plane each point lies on, where the planes face different ways; otherwise the plane's normal. */
@@ -1557,6 +1576,8 @@ export type SplitConnectorMarks = {
   teeth?: ReadonlyArray<{ front: ReadonlyArray<readonly [number, number, number]>; back: ReadonlyArray<readonly [number, number, number]> }>;
   /** The spots set by hand (Discussion #2695), on the plane: each a small cross, also where it got no connector. */
   spots?: ReadonlyArray<readonly [number, number, number]>;
+  /** Numbered draggable marks for multi-plane previews such as Flexi joints (Discussion #3358). */
+  jointMarks?: ReadonlyArray<SplitJointMark>;
 };
 
 /**
@@ -1571,28 +1592,24 @@ const SPLIT_ARROW_MIN_CONE_WIDTH_PX = 10;
 const SPLIT_ARROW_MIN_SHAFT_RADIUS_PX = 1.4;
 const SPLIT_ARROW_MIN_HALO_GROW_PX = 1.7;
 const SPLIT_ARROW_FALLBACK_MM = 12;
+const SPLIT_JOINT_BADGE_PX = 26;
+const SPLIT_JOINT_BADGE_FALLBACK_MM = 6;
+const SPLIT_JOINT_MARKS_GROUP_NAME = "SplitJointMarks";
 
 const splitArrowCenter = new THREE.Vector3();
 const splitArrowCameraPos = new THREE.Vector3();
 const splitArrowCameraLook = new THREE.Vector3();
 const splitArrowViewport = new THREE.Vector2();
 
-/**
- * Scales the split plane's drag arrow (shaft, cone, halo and hit ball) to keep SPLIT_ARROW_LENGTH_PX CSS pixels
- * long at the current camera and viewport height. Works for both perspective and orthographic cameras, and for
- * both the main 3D view and the second view.
- */
-export function updateSplitPlaneArrowScale(
-  container: THREE.Object3D | null | undefined,
-  camera: THREE.Camera | null | undefined,
+function scaleScreenSizedGroup(
+  group: THREE.Object3D,
+  camera: THREE.Camera,
   viewportHeight: number,
+  pixelSize: number,
+  fallbackMm: number,
 ) {
-  if (!container || !camera) return;
-  const arrowRoot = container.getObjectByName(SPLIT_ARROW_GROUP_NAME);
-  if (!arrowRoot) return;
-  camera.updateMatrixWorld();
-  arrowRoot.getWorldPosition(splitArrowCenter);
-  let worldLength = SPLIT_ARROW_FALLBACK_MM;
+  group.getWorldPosition(splitArrowCenter);
+  let worldLength = fallbackMm;
   if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
     const persp = camera as THREE.PerspectiveCamera;
     camera.getWorldPosition(splitArrowCameraPos);
@@ -1602,8 +1619,8 @@ export function updateSplitPlaneArrowScale(
       { perspective: true, fovDegrees: persp.fov, zoom: persp.zoom },
       depth,
       viewportHeight,
-      SPLIT_ARROW_LENGTH_PX,
-      SPLIT_ARROW_FALLBACK_MM,
+      pixelSize,
+      fallbackMm,
     );
   } else if ((camera as THREE.OrthographicCamera).isOrthographicCamera) {
     const ortho = camera as THREE.OrthographicCamera;
@@ -1611,14 +1628,65 @@ export function updateSplitPlaneArrowScale(
       { perspective: false, top: ortho.top, bottom: ortho.bottom, zoom: ortho.zoom },
       0,
       viewportHeight,
-      SPLIT_ARROW_LENGTH_PX,
-      SPLIT_ARROW_FALLBACK_MM,
+      pixelSize,
+      fallbackMm,
     );
   }
-  const nextScale = worldLength / SPLIT_ARROW_LENGTH_PX;
-  if (Math.abs(arrowRoot.scale.x - nextScale) <= 1e-9) return;
-  arrowRoot.scale.setScalar(nextScale);
-  arrowRoot.updateMatrixWorld(true);
+  const nextScale = worldLength / pixelSize;
+  if (Math.abs(group.scale.x - nextScale) <= 1e-9) return;
+  group.scale.setScalar(nextScale);
+  group.updateMatrixWorld(true);
+}
+
+/**
+ * Scales the split plane's drag arrow (shaft, cone, halo and hit ball) and any numbered joint mark badges to keep
+ * constant CSS-pixel sizes at the current camera and viewport height. Works for both perspective and orthographic
+ * cameras, and for both the main 3D view and the second view.
+ */
+export function updateSplitPlaneArrowScale(
+  container: THREE.Object3D | null | undefined,
+  camera: THREE.Camera | null | undefined,
+  viewportHeight: number,
+) {
+  if (!container || !camera) return;
+  camera.updateMatrixWorld();
+  const arrowRoot = container.getObjectByName(SPLIT_ARROW_GROUP_NAME);
+  if (arrowRoot) {
+    scaleScreenSizedGroup(arrowRoot, camera, viewportHeight, SPLIT_ARROW_LENGTH_PX, SPLIT_ARROW_FALLBACK_MM);
+  }
+  const jointMarks = container.getObjectByName(SPLIT_JOINT_MARKS_GROUP_NAME);
+  if (jointMarks) {
+    for (const badge of jointMarks.children) {
+      if (badge.userData.splitJointMarkScale === true) {
+        scaleScreenSizedGroup(badge, camera, viewportHeight, SPLIT_JOINT_BADGE_PX, SPLIT_JOINT_BADGE_FALLBACK_MM);
+      }
+    }
+  }
+}
+
+function createSplitJointBadgeTexture(number: number, tone: "normal" | "active" | "error") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext("2d");
+  if (context) {
+    const fill = tone === "error" ? "#dc2626" : tone === "active" ? "#f0973a" : "#d07313";
+    context.beginPath();
+    context.arc(32, 32, 28, 0, Math.PI * 2);
+    context.fillStyle = fill;
+    context.fill();
+    context.lineWidth = tone === "active" ? 6 : 4.5;
+    context.strokeStyle = "#ffffff";
+    context.stroke();
+    context.fillStyle = "#ffffff";
+    context.font = number >= 10 ? `700 28px ${WORKPLANE_LABEL_FONT_STACK}` : `700 34px ${WORKPLANE_LABEL_FONT_STACK}`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(String(number), 32, 33);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 /** The way a connector mark faces: along the normal of the plane its point lies on, where the marks carry one. */
@@ -1630,7 +1698,7 @@ function splitMarkNormal(plane: ModelSplitPlane, marks: SplitConnectorMarks, ind
 /** Half the length of each arm of the cross that marks a connector spot set by hand, in mm. */
 const SPLIT_SPOT_ARM = 2;
 
-export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false) {
+export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false, activeJointIndex: number | null = null) {
   if (!state) return;
   const hadPlane = state.splitLayer.visible || state.splitLayer.children.length > 0;
   disposeChildren(state.splitLayer);
@@ -1641,6 +1709,14 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   }
 
   const size = Math.max(10, plane.size);
+  const jointMarks = connectorMarks?.jointMarks;
+  const planeStyleFor = (index: number) => {
+    const mark = jointMarks?.[index];
+    if (mark?.error) return { fill: "#dc2626", fillOpacity: 0.3, border: "#b91c1c" };
+    if (mark && activeJointIndex === mark.index) return { fill: "#f0973a", fillOpacity: 0.32, border: "#d97706" };
+    return { fill: "#d07313", fillOpacity: 0.24, border: "#b35f07" };
+  };
+  const firstStyle = planeStyleFor(0);
   // The rectangle fits the part on the plane (Issue #1606); its middle carries the arrow.
   const { center, u, v, width, height } = plane.preview;
   const root = new THREE.Group();
@@ -1657,40 +1733,43 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   const surface = new THREE.Mesh(
     new THREE.PlaneGeometry(width, height),
     new THREE.MeshBasicMaterial({
-      color: "#d07313",
+      color: firstStyle.fill,
       transparent: true,
-      opacity: 0.24,
+      opacity: firstStyle.fillOpacity,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),
   );
   surface.renderOrder = 900;
+  if (jointMarks?.[0]) surface.userData.splitJointMarkIndex = jointMarks[0].index;
   root.add(surface);
 
   const borderGeometry = new THREE.EdgesGeometry(surface.geometry);
   const borderBehind = new THREE.LineSegments(
     borderGeometry,
-    new THREE.LineBasicMaterial({ color: "#b35f07", transparent: true, opacity: 0.3, depthTest: false }),
+    new THREE.LineBasicMaterial({ color: firstStyle.border, transparent: true, opacity: 0.3, depthTest: false }),
   );
   borderBehind.renderOrder = 900;
   root.add(borderBehind);
   const border = new THREE.LineSegments(
     borderGeometry,
-    new THREE.LineBasicMaterial({ color: "#b35f07", transparent: true, opacity: 0.95 }),
+    new THREE.LineBasicMaterial({ color: firstStyle.border, transparent: true, opacity: 0.95 }),
   );
   border.renderOrder = 901;
   root.add(border);
 
-  const crossGeometry = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(-width / 2, 0, 0), new THREE.Vector3(width / 2, 0, 0),
-    new THREE.Vector3(0, -height / 2, 0), new THREE.Vector3(0, height / 2, 0),
-  ]);
-  const cross = new THREE.LineSegments(
-    crossGeometry,
-    new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.8 }),
-  );
-  cross.renderOrder = 902;
-  root.add(cross);
+  if (!jointMarks?.length) {
+    const crossGeometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-width / 2, 0, 0), new THREE.Vector3(width / 2, 0, 0),
+      new THREE.Vector3(0, -height / 2, 0), new THREE.Vector3(0, height / 2, 0),
+    ]);
+    const cross = new THREE.LineSegments(
+      crossGeometry,
+      new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.8 }),
+    );
+    cross.renderOrder = 902;
+    root.add(cross);
+  }
 
   // Into more pieces the planes stand where the count puts them (Discussion #2244), and to fit the printer where the plate
   // puts them: no arrow to drag them by.
@@ -1773,7 +1852,10 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   state.splitLayer.add(root);
 
   // The further planes of a cut into more pieces, each drawn as the first one, without the arrow.
-  plane.others?.forEach((other) => {
+  plane.others?.forEach((other, otherIndex) => {
+    const planeIndex = otherIndex + 1;
+    const style = planeStyleFor(planeIndex);
+    const ownStyle = Boolean(jointMarks?.length);
     const { center: otherCenter, u: otherU, v: otherV, width: otherWidth, height: otherHeight } = other.preview;
     const group = new THREE.Group();
     group.name = "SplitPiecePlane";
@@ -1783,12 +1865,22 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       new THREE.Vector3(...otherV),
       new THREE.Vector3(...other.normal).normalize(),
     ));
-    const otherSurface = new THREE.Mesh(new THREE.PlaneGeometry(otherWidth, otherHeight), surface.material);
+    const otherSurfaceMaterial = ownStyle
+      ? new THREE.MeshBasicMaterial({ color: style.fill, transparent: true, opacity: style.fillOpacity, side: THREE.DoubleSide, depthWrite: false })
+      : surface.material;
+    const otherSurface = new THREE.Mesh(new THREE.PlaneGeometry(otherWidth, otherHeight), otherSurfaceMaterial);
     otherSurface.renderOrder = 900;
+    if (jointMarks?.[planeIndex]) otherSurface.userData.splitJointMarkIndex = jointMarks[planeIndex].index;
     const otherBorderGeometry = new THREE.EdgesGeometry(otherSurface.geometry);
-    const otherBorderBehind = new THREE.LineSegments(otherBorderGeometry, borderBehind.material);
+    const otherBorderBehind = new THREE.LineSegments(
+      otherBorderGeometry,
+      ownStyle ? new THREE.LineBasicMaterial({ color: style.border, transparent: true, opacity: 0.3, depthTest: false }) : borderBehind.material,
+    );
     otherBorderBehind.renderOrder = 900;
-    const otherBorder = new THREE.LineSegments(otherBorderGeometry, border.material);
+    const otherBorder = new THREE.LineSegments(
+      otherBorderGeometry,
+      ownStyle ? new THREE.LineBasicMaterial({ color: style.border, transparent: true, opacity: 0.95 }) : border.material,
+    );
     otherBorder.renderOrder = 901;
     group.add(otherSurface, otherBorderBehind, otherBorder);
     group.traverse((child) => child.layers.set(RENDER_LAYER_PREVIEWS));
@@ -2005,6 +2097,45 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
         part.layers.set(RENDER_LAYER_PREVIEWS);
         marks.add(part);
       });
+    });
+    state.splitLayer.add(marks);
+  }
+  if (jointMarks?.length) {
+    const marks = new THREE.Group();
+    marks.name = SPLIT_JOINT_MARKS_GROUP_NAME;
+    const hitGeometry = new THREE.SphereGeometry(SPLIT_JOINT_BADGE_PX * 0.72, 12, 8);
+    const hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
+    jointMarks.forEach((mark) => {
+      const tone = mark.error ? "error" : activeJointIndex === mark.index ? "active" : "normal";
+      const badgeGroup = new THREE.Group();
+      badgeGroup.name = `SplitJointMark-${mark.number}`;
+      badgeGroup.position.set(mark.point[0], mark.point[1], mark.point[2]);
+      badgeGroup.scale.setScalar(SPLIT_JOINT_BADGE_FALLBACK_MM / SPLIT_JOINT_BADGE_PX);
+      badgeGroup.userData.splitJointMarkScale = true;
+
+      const texture = createSplitJointBadgeTexture(mark.number, tone);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      }));
+      // Three.js shares one unit quad across all sprites; mark it cached so disposeChildren only frees the texture and material.
+      sprite.geometry.userData.cached = true;
+      sprite.scale.set(SPLIT_JOINT_BADGE_PX, SPLIT_JOINT_BADGE_PX, 1);
+      sprite.position.set(0, SPLIT_JOINT_BADGE_PX * 0.6, 0);
+      sprite.renderOrder = mark.error ? 912 : activeJointIndex === mark.index ? 911 : 910;
+      sprite.raycast = () => {};
+      badgeGroup.add(sprite);
+
+      const hit = new THREE.Mesh(hitGeometry, hitMaterial);
+      hit.position.set(0, SPLIT_JOINT_BADGE_PX * 0.6, 0);
+      hit.userData.splitJointMarkIndex = mark.index;
+      hit.userData.splitJointMarkBadge = true;
+      badgeGroup.add(hit);
+
+      badgeGroup.traverse((child) => child.layers.set(RENDER_LAYER_PREVIEWS));
+      marks.add(badgeGroup);
     });
     state.splitLayer.add(marks);
   }
