@@ -1,15 +1,21 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
-import { meshForShape, type Vec3 } from "@/lib/editorMeshCore";
+import { meshForShape } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
-import { hollowedAsMesh, meshHollowPositions, meshHollowRoute } from "@/lib/meshHollow";
+import { hollowedAsMesh, meshHollowRoute } from "@/lib/meshHollow";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { edgeTreatmentAppliedFrame, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { shellNeedingRebuild, shellRebuildReference } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
-import { asMesh, catalog, grooved, hollowed, initMeshHollowRuntime, meshBody, pebble, volumeOf, wallRange } from "./helpers/meshHollowFixtures";
+import { grooved, hollowed, initMeshHollowRuntime, wallRange } from "./helpers/meshHollowFixtures";
+
+/*
+ * Textured body re-hollowed after resize and .lyl save/reload.
+ * Open-bottle thickness and level-by-level grid routing checks live in
+ * meshHollowBottleAndLevels.test.ts so CI runs them in parallel.
+ */
 
 let runtime: ManifoldToplevel;
 beforeAll(async () => {
@@ -41,30 +47,5 @@ describe("a textured body hollowed again after resize and reload", { timeout: 60
       expect(min).toBeGreaterThan(2 * 0.995);
       expect(max).toBeLessThan(2 * 1.25);
     }
-  });
-
-  it("does not leave a side shut that was asked for open", async () => {
-    // A bottle whose neck is thinner than two walls: hollowing its belly alone would look like nothing went wrong.
-    const profile = [[0, 0], [20, 0], [20, 20], [6, 34], [6, 44], [0, 44]];
-    const at = (n: number, step: number): Vec3 => [profile[n][0] * Math.cos((step * Math.PI) / 16), profile[n][1], profile[n][0] * Math.sin((step * Math.PI) / 16)];
-    const positions: number[] = [];
-    for (let n = 0; n < profile.length - 1; n++) for (let step = 0; step < 32; step++) {
-      const [a, b, c, d] = [at(n, step), at(n + 1, step), at(n + 1, step + 1), at(n, step + 1)];
-      if (n > 0) positions.push(...a, ...c, ...d);
-      if (n < profile.length - 2) positions.push(...a, ...b, ...c);
-    }
-    const bottle = meshBody(positions);
-    expect(volumeOf(runtime, meshForShape(bottle))).toBeGreaterThan(0);
-    expect(await meshHollowPositions(bottle, 7, ["top"], {}, runtime)).toEqual({ tooThick: true });
-    expect(await meshHollowPositions(bottle, 7, [], {}, runtime)).toHaveProperty("positions");
-    expect(await meshHollowPositions(bottle, 2, ["top"], {}, runtime)).toHaveProperty("positions");
-  });
-});
-
-describe("level by level before the grid", { timeout: 60_000 }, () => {
-  it("takes the grid only where a body is not one outline from end to end", async () => {
-    expect(await meshHollowPositions(asMesh(catalog("box")), 2, ["top"], { levels: true }, runtime)).toMatchObject({ onGrid: false });
-    expect(await meshHollowPositions(pebble(), 2, [], { levels: true }, runtime)).toMatchObject({ onGrid: true });
-    expect(await meshHollowPositions(grooved(), 2, ["top"], { levels: true }, runtime)).toMatchObject({ onGrid: true });
   });
 });
