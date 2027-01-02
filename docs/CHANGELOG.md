@@ -56,7 +56,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **My shapes:** In Arabic and Hebrew the buttons of a tile no longer cover its picture, and renaming, deleting and moving have room in a narrow shape list that shows pictures only.
 - **Calling off Split, Flexi joints, Jigsaw puzzle, Mold and STEP export:** The next step starts at once instead of waiting for the one called off.
 - **Flexi joints on stepped bodies:** Lines can be drawn over the whole body where its plate is lower than half its height, and the ends of a line are easier to take with a finger.
-- **Sketch:** An open end dropped on another one stays selected as the point both became. A **SKÅDIS** board too low for screw holes turns and mirrors round its own middle.
+- **Sketch:** An open end dropped on another one stays selected as the point both became.
 - **Copying large imports:** Copy, cut and paste of bodies with hundreds of thousands of triangles no longer hold up the editor. Another tab and a reloaded page paste them too, and so do other browsers and the desktop app up to about 500,000 triangles.
 - **Done on an unchanged group:** A stretched group or bundle that was opened and closed without a change stays exactly as it was. Before, a tube in it could get its old wall back.
 - **Damaged and mislabelled files:** A picture, a PDF or a ZIP that was only renamed to .stl is refused instead of giving random triangles, and damaged .lyl files are explained in your language.

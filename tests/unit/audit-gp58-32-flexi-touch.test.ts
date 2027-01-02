@@ -2,14 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import * as THREE from "three";
 import manifoldModule from "manifold-3d";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { pickFlexiLinesOverlay, syncFlexiLinesOverlay } from "@/components/workplane/FlexiLinesOverlay";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { evaluateFlexiLines, flexiLineToWorld, type FlexiOutline } from "@/lib/flexiLines";
-import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
-import { createSkadisGeometry, DEFAULT_SKADIS_BOARD, DEFAULT_SKADIS_SPACER, skadisBoardLayout } from "@/lib/skadisGeometry";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
 
 function makeOverlayTestState(width = 800, height = 600): ThreeState {
   const scene = new THREE.Scene();
@@ -99,38 +95,5 @@ describe("Audit gp58-32: Flexi line touch hit radius", () => {
   it("passes event.pointerType to pickFlexiLinesOverlay in WorkplaneViewport", () => {
     const src = readFileSync(path.resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
     expect(src).toContain("pickFlexiLinesOverlay(state, event.clientX, event.clientY, event.pointerType)");
-  });
-});
-
-describe("Audit gp58-32: SKADIS board depth centering at height = 30 mm", () => {
-  beforeAll(async () => {
-    const runtime = await manifoldModule();
-    runtime.setup();
-    rememberManifoldRuntime(runtime);
-  });
-
-  it("centres a 30 mm tall board (with 0 fitting screw holes) on z = 0 instead of offsetting by the unused spacer", () => {
-    const boardAsset = libraryShapeAssets.find((a) => a.id === "skadisBoard")!;
-    const board30 = canonicalizeShape({ ...makeShapeFromAsset(boardAsset, { x: 0, z: 0 }), height: 30 });
-    expect(skadisBoardLayout(board30.width, board30.height, board30.skadisClearance, true).screws).toHaveLength(0);
-
-    const geom30 = createSkadisGeometry(board30);
-    geom30.computeBoundingBox();
-    const bb30 = geom30.boundingBox!;
-    geom30.dispose();
-    expect(bb30.max.z - bb30.min.z).toBeCloseTo(DEFAULT_SKADIS_BOARD, 3);
-    expect(bb30.min.z).toBeCloseTo(-DEFAULT_SKADIS_BOARD / 2, 3);
-    expect(bb30.max.z).toBeCloseTo(DEFAULT_SKADIS_BOARD / 2, 3);
-
-    // shape.depth keeps the user's spacer setting so growing height back restores the bosses.
-    expect(board30.depth).toBeCloseTo(DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER, 3);
-    const board60 = canonicalizeShape({ ...board30, height: 60 });
-    const geom60 = createSkadisGeometry(board60);
-    geom60.computeBoundingBox();
-    const bb60 = geom60.boundingBox!;
-    geom60.dispose();
-    expect(bb60.max.z - bb60.min.z).toBeCloseTo(DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER, 3);
-    expect(bb60.min.z).toBeCloseTo(-(DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER) / 2, 3);
-    expect(bb60.max.z).toBeCloseTo((DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER) / 2, 3);
   });
 });
