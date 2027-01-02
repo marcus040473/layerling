@@ -21,6 +21,26 @@
   },
   {
     "title": {
+      "en": "Flexi joints: hinges on lines you draw yourself",
+      "de": "Flexi-Gelenke: Scharniere auf selbst gezeichneten Linien",
+      "da": "Flexi-led: hængsler på linjer, du selv tegner"
+    },
+    "body": {
+      "en": "Make the wings of a flat butterfly fold: with “Links move” set to “Up and down”, choose “Own lines” and draw lines across the body at any angle. Each line becomes a cut with one or more folding hinges.\n\nDrag the ends, the whole line or a single hinge, or type angle and position. You choose how many hinges a line has and whether they are thin, medium or thick, and one click mirrors a line to the other side. A line that does not work turns red and says why.",
+      "de": "Lass die Flügel eines flachen Schmetterlings klappen: Stelle die Bewegung der Glieder auf „Auf und ab“, wähle „Eigene Linien“ und zeichne Linien in beliebigem Winkel über den Körper. Aus jeder Linie wird ein Schnitt mit einem oder mehreren Klappscharnieren.\n\nZiehe die Enden, die ganze Linie oder ein einzelnes Scharnier, oder gib Winkel und Position ein. Du bestimmst, wie viele Scharniere eine Linie hat und ob sie schmal, mittel oder breit sind, und ein Klick spiegelt eine Linie auf die andere Seite. Eine Linie, die nicht geht, wird rot und nennt den Grund.",
+      "da": "Få vingerne på en flad sommerfugl til at folde: Sæt leddenes bevægelse til “Op og ned”, vælg “Egne linjer”, og tegn linjer hen over emnet i en vilkårlig vinkel. Hver linje bliver til et snit med et eller flere foldehængsler.\n\nTræk i enderne, hele linjen eller et enkelt hængsel, eller skriv vinkel og position. Du bestemmer, hvor mange hængsler en linje har, og om de er smalle, mellem eller brede, og ét klik spejler en linje til den anden side. En linje, der ikke virker, bliver rød og fortæller hvorfor."
+    },
+    "guide": {
+      "section": "flexi"
+    },
+    "image": {
+      "file": "flexi-lines.jpg",
+      "width": 1200,
+      "height": 750
+    }
+  },
+  {
+    "title": {
       "en": "Flexi joints: links that bend in all directions",
       "de": "Flexi-Gelenke: Glieder, die sich in alle Richtungen biegen",
       "da": "Flexi-led: led, der bøjer i alle retninger"
