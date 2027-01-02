@@ -224,7 +224,7 @@ import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_EDGE_BORDER, HOLE_PATTERN_MAX_HO
 import { holePatternAsksKernel, holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
-import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib/groupKeepParts";
+import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup, resizedDuplicateKeepPartsBaselines } from "@/lib/groupKeepParts";
 import { offersGroupResize } from "@/lib/groupScale";
 import { holeRoomSummary } from "@/lib/holeRoom";
 import { addCustomFontFile, customFontErrorMessage } from "@/lib/customFontFile";
@@ -11502,6 +11502,9 @@ export function LayerlingEditor({
     const clones = cloneWorkplaneShapesWithFreshIds(selectedShapes, "copy");
     const duplicates = clones.map((clone, index) =>
       applyShapeMoveDelta(nameCopy(clone, copyNamePatterns()), deltas[index]));
+    for (const [id, baseline] of resizedDuplicateKeepPartsBaselines(clones, duplicates)) {
+      keptPartsBaselinesRef.current.set(id, baseline);
+    }
     commitShapes(
       [...shapes, ...duplicates],
       duplicates.map((shape) => shape.id),
