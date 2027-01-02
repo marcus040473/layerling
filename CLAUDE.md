@@ -11,6 +11,10 @@
   2026), no longer into `marcus`. The steps, the checklist (AI interface,
   limits, reset, interplay with other features, real examples) and the report are in `uebergabe/PRUEFSCHLEIFE.md`:
   **read it before you report any work as finished.**
+- **Cross-check with Google AI Studio (Gemini) always through n8n first**, for code and for pictures (Marcus's standing
+  order, 1 January 2027): workflow "Layerling · Gegenprobe mit Google AI Studio" (id `Z8OHag0jNxuoQ4ya`, n8n MCP tool
+  `execute_workflow`, trigger node "Auftrag"). How to call it is in `uebergabe/PRUEFSCHLEIFE.md`, section "The
+  cross-check through n8n". The script `gegenlesen.mjs` is only the fallback.
 - **Reading GitHub:** read henmedia/layerling's discussions, issues and pull requests through Marcus's read-only n8n
   workflow "Layerling · GitHub lesen (nur lesen)" (id `3J7wrbfetyPlLkDo`, n8n MCP tool `execute_workflow`, trigger
   node "Anfrage", `body.modus` = `liste` / `diskussion` / `issues`). How to call it and read the result is in

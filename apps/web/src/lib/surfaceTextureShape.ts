@@ -53,7 +53,7 @@ import {
 } from "@/lib/surfaceTexture";
 import * as THREE from "three";
 import type { LooseBrick } from "@/lib/surfaceTextureLooseBricks";
-import type { TuftButton, TuftButtonSurface, TuftSeam, TuftStyle } from "@/lib/surfaceTextureTufted";
+import type { TuftButton, TuftButtonSurface, TuftRim, TuftSeam, TuftStyle } from "@/lib/surfaceTextureTufted";
 import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { canonicalizeShape, cleanNearZero, isNonSolidShape, shapeDepth, shapeHasExtrudeDeform, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
@@ -188,6 +188,7 @@ export const SURFACE_TEXTURE_LABELS: {
   tiling: Record<SurfaceTextureTiling, MessageKey>;
   tuftStyle: Record<TuftStyle, MessageKey>;
   tuftSeam: Record<TuftSeam, MessageKey>;
+  tuftRim: Record<TuftRim, MessageKey>;
   tuftButton: Record<TuftButton, MessageKey>;
   /** What tufting's cushions and its buttons are covered with: the buttons have a few more. */
   tuftSurface: Record<TuftButtonSurface, MessageKey>;
@@ -302,6 +303,7 @@ export const SURFACE_TEXTURE_LABELS: {
   tiling: { repeat: "surfaceTexture.tilingRepeat", mirror: "surfaceTexture.tilingMirror", kaleidoscope: "surfaceTexture.tilingKaleidoscope", staggered: "surfaceTexture.tilingStaggered", once: "surfaceTexture.tilingOnce" },
   tuftStyle: { diamond: "surfaceTexture.tuftDiamond", square: "surfaceTexture.tuftSquare", offset: "surfaceTexture.tuftOffset", hexagon: "surfaceTexture.tuftHexagon", channels: "surfaceTexture.tuftChannels", puffer: "surfaceTexture.tuftPuffer" },
   tuftSeam: { crease: "surfaceTexture.tuftSeamCrease", flat: "surfaceTexture.tuftSeamFlat", cord: "surfaceTexture.tuftSeamCord", stitched: "surfaceTexture.tuftSeamStitched" },
+  tuftRim: { plain: "surfaceTexture.tuftRimPlain", piping: "surfaceTexture.tuftRimPiping", stitched: "surfaceTexture.tuftRimStitched" },
   tuftButton: { none: "surfaceTexture.tuftButtonNone", round: "surfaceTexture.tuftButtonRound", flat: "surfaceTexture.tuftButtonFlat", ring: "surfaceTexture.tuftButtonRing", faceted: "surfaceTexture.tuftButtonFaceted", square: "surfaceTexture.tuftButtonSquare" },
   tuftSurface: {
     smooth: "surfaceTexture.tuftSmooth",
