@@ -67,6 +67,8 @@ import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, validateJigsawMcpParams, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { automaticAnyJoints, automaticFlexiJoints, automaticFoldJoints, buildFlexiPreview, DEFAULT_FLEXI_ANY_SWING, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiAnySizeRange, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiExtent, type FlexiOptions } from "@/lib/flexiJoints";
+import { dragFlexiLineHinge, evaluateFlexiLines, MAX_FLEXI_LINES, snapFlexiLineAngle15, type FlexiLineDraft, type FlexiOutline, type FlexiPoint2, type ResolvedFlexiLine } from "@/lib/flexiLines";
+import type { FlexiLinesOverlayData } from "@/components/workplane/FlexiLinesOverlay";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, hollowBoxHasFollowingParts, leaveBody, partsLaidOver, partsOverlayKeepingBody, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
@@ -583,7 +585,7 @@ import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/holl
 import { calledOffRefusalLasts, exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, flexiBodyBoundsOffThread, jigsawOutlineOffThread, jigsawShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, fitPieceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, flexiBodyBoundsOffThread, flexiBodyOutlineOffThread, jigsawOutlineOffThread, jigsawShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, fitPieceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
@@ -15330,6 +15332,8 @@ export function LayerlingEditor({
       start: Math.round(length / 5),
       end: Math.round(length / 5),
       positions: flexiSpreadPositions(length, initialJoints),
+      lines: [],
+      drawingLine: false,
       busy: false,
       error: null,
       errorJoint: null,
@@ -15397,6 +15401,107 @@ export function LayerlingEditor({
     });
   }, [flexiCutBounds, flexiNeedsCutBounds, flexiTargetShapes]);
 
+  const flexiNeedsOutline = Boolean(flexiTool && flexiTool.bend === "fold" && flexiTool.placement === "lines" && flexiTargetShapes.length);
+  const [flexiOutlineState, setFlexiOutlineState] = useState<{ targets: WorkplaneShape[]; outline: FlexiOutline | null } | null>(null);
+  useEffect(() => {
+    if (!flexiNeedsOutline) {
+      setFlexiOutlineState(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    void flexiBodyOutlineOffThread(flexiTargetShapes, controller.signal).then((outline) => {
+      if (!controller.signal.aborted) setFlexiOutlineState({ targets: flexiTargetShapes, outline });
+    }).catch(() => {
+      if (!controller.signal.aborted) setFlexiOutlineState({ targets: flexiTargetShapes, outline: null });
+    });
+    return () => {
+      controller.abort();
+    };
+  }, [flexiNeedsOutline, flexiTargetShapes, splitKernel]);
+  const flexiActiveOutline = flexiOutlineState && flexiOutlineState.targets === flexiTargetShapes ? flexiOutlineState.outline : null;
+  const flexiResolvedLines = useMemo<ResolvedFlexiLine[]>(() => {
+    if (!flexiTool || flexiTool.bend !== "fold" || flexiTool.placement !== "lines" || !flexiActiveOutline) return [];
+    return evaluateFlexiLines(flexiActiveOutline, flexiTool.lines ?? [], flexiTool.clearance, flexiTool.swing).resolved;
+  }, [flexiActiveOutline, flexiTool]);
+  const flexiLinesOverlay = useMemo<FlexiLinesOverlayData | null>(() => {
+    if (!flexiTool || historyViewState !== null || flexiTool.bend !== "fold" || flexiTool.placement !== "lines" || !flexiActiveOutline) return null;
+    return {
+      outline: flexiActiveOutline,
+      resolved: flexiResolvedLines,
+      clearance: flexiTool.clearance,
+      drawing: Boolean(flexiTool.drawingLine) && !flexiTool.busy,
+    };
+  }, [flexiActiveOutline, flexiResolvedLines, flexiTool, historyViewState]);
+
+  const flexiLineDragSnapshotRef = useRef<FlexiLineDraft[] | null>(null);
+  const startFlexiLineDrag = useCallback(() => {
+    if (!flexiTool) return;
+    flexiLineDragSnapshotRef.current = (flexiTool.lines ?? []).map((line) => ({
+      ...line,
+      from: [...line.from] as FlexiPoint2,
+      to: [...line.to] as FlexiPoint2,
+      hinges: Array.isArray(line.hinges) ? [...line.hinges] : line.hinges,
+    }));
+  }, [flexiTool]);
+  const commitFlexiLineDraw = useCallback((from: FlexiPoint2, to: FlexiPoint2) => {
+    setFlexiTool((current) => {
+      if (!current || current.busy) return current;
+      const existing = current.lines ?? [];
+      if (existing.length >= MAX_FLEXI_LINES) return { ...current, drawingLine: false };
+      return {
+        ...current,
+        ownSettings: true,
+        lines: [...existing, { id: createLocalId("flexi-line"), from, to }],
+        error: null,
+        errorJoint: null,
+      };
+    });
+  }, []);
+  const dragFlexiLine = useCallback((update: {
+    lineIndex: number;
+    kind: "from" | "to" | "line" | "hinge";
+    point?: FlexiPoint2;
+    delta?: FlexiPoint2;
+    hingeIndex?: number;
+    targetV?: number;
+    shiftKey?: boolean;
+  }) => {
+    setFlexiTool((current) => {
+      if (!current || current.busy) return current;
+      const existing = current.lines ?? [];
+      const line = existing[update.lineIndex];
+      if (!line) return current;
+      let updated: FlexiLineDraft = line;
+      if (update.kind === "from" && update.point) {
+        const nextFrom = update.shiftKey ? snapFlexiLineAngle15(line.to, update.point) : update.point;
+        updated = { ...line, from: nextFrom };
+      } else if (update.kind === "to" && update.point) {
+        const nextTo = update.shiftKey ? snapFlexiLineAngle15(line.from, update.point) : update.point;
+        updated = { ...line, to: nextTo };
+      } else if (update.kind === "line" && update.delta) {
+        const base = flexiLineDragSnapshotRef.current?.[update.lineIndex] ?? line;
+        updated = {
+          ...line,
+          from: [Math.round((base.from[0] + update.delta[0]) * 100) / 100, Math.round((base.from[1] + update.delta[1]) * 100) / 100],
+          to: [Math.round((base.to[0] + update.delta[0]) * 100) / 100, Math.round((base.to[1] + update.delta[1]) * 100) / 100],
+        };
+      } else if (update.kind === "hinge" && update.hingeIndex !== undefined && update.targetV !== undefined) {
+        const resolved = flexiResolvedLines[update.lineIndex];
+        if (resolved) {
+          updated = { ...line, hinges: dragFlexiLineHinge(resolved, update.hingeIndex, update.targetV, current.clearance) };
+        }
+      }
+      const nextLines = existing.map((item, idx) => (idx === update.lineIndex ? updated : item));
+      return { ...current, ownSettings: true, lines: nextLines, error: null, errorJoint: null };
+    });
+  }, [flexiResolvedLines]);
+  const cancelFlexiLineDrag = useCallback(() => {
+    const snap = flexiLineDragSnapshotRef.current;
+    flexiLineDragSnapshotRef.current = null;
+    if (!snap) return;
+    setFlexiTool((current) => (current ? { ...current, lines: snap } : current));
+  }, []);
+
   const applyFlexiTool = useCallback(() => {
     if (!flexiTool || flexiTool.busy) return;
     const targets = shapesRef.current.filter((shape) => flexiTool.targetIds.includes(shape.id));
@@ -15404,13 +15509,16 @@ export function LayerlingEditor({
       setFlexiTool(null);
       return;
     }
-    const { axis, bend, joints, clearance, swing, autoSize, size, placement, start, end, positions } = flexiTool;
+    const { axis, bend, joints, clearance, swing, autoSize, size, placement, start, end, positions, lines } = flexiTool;
     const extent = flexiActiveExtent ?? madeToKeep(() => flexiExtent(targets));
     const length = axis === "x" ? extent.x : axis === "z" ? extent.z : Math.max(extent.x, extent.z);
     const endMax = Math.max(1, Math.floor(length / 2));
     const customPositions = placement === "custom" ? (flexiCutReady ? flexiFitCustomPositions(positions, length) : [...positions]) : undefined;
+    const customLines = bend === "fold" && placement === "lines" && lines && lines.length > 0
+      ? lines.map(({ id: _id, ...rest }) => rest)
+      : undefined;
     const sourceProjectId = projectInfoRef.current.projectId;
-    setFlexiTool((current) => current ? { ...current, busy: true, error: null, errorJoint: null } : current);
+    setFlexiTool((current) => current ? { ...current, busy: true, drawingLine: false, error: null, errorJoint: null } : current);
     const run = flexiApplyRunRef.current;
     const stillWanted = () => flexiApplyRunRef.current === run;
     const abort = new AbortController();
@@ -15418,13 +15526,14 @@ export function LayerlingEditor({
     void makeFlexi({
       axis: axis === "auto" ? undefined : axis,
       bend,
-      joints: placement === "custom" ? undefined : joints,
+      joints: placement === "custom" || placement === "lines" ? undefined : joints,
       clearance,
       swing,
       size: autoSize ? undefined : size,
       start: placement === "ends" ? Math.min(start, endMax) : undefined,
       end: placement === "ends" ? Math.min(end, endMax) : undefined,
       positions: customPositions,
+      lines: customLines,
     }, targets, stillWanted, abort.signal).then((result) => {
       if (droppedUnderHistory(sourceProjectId, flexiApplyRunRef, run)) return;
       if (!stillWanted()) return;
@@ -15458,8 +15567,8 @@ export function LayerlingEditor({
   // Live preview of Flexi joint cuts in the viewport (Discussion #3358), reusing Split's plane and marks layer.
   // All planes are parallel, so buildFlexiPreview shifts only the centre per joint in O(joints) without touching vertices.
   const flexiPreview = useMemo<{ plane: ModelSplitPlane; marks: SplitConnectorMarks; startCoord: number; length: number } | null>(() => {
-    if (!flexiTool || historyViewState !== null || !flexiActiveExtent || !flexiCutReady) return null;
-    const built = buildFlexiPreview(flexiActiveExtent, flexiTool);
+    if (!flexiTool || historyViewState !== null || !flexiActiveExtent || !flexiCutReady || flexiTool.placement === "lines") return null;
+    const built = buildFlexiPreview(flexiActiveExtent, { ...flexiTool, placement: flexiTool.placement });
     if (!built) return null;
     const [first, ...others] = built.planes;
     return {
@@ -32130,15 +32239,48 @@ export function LayerlingEditor({
             seen.push(entry);
           }
         }
-        const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end, positions: params.positions };
+        if (params.lines !== undefined && params.lines !== null) {
+          if (!Array.isArray(params.lines)) throw new Error("lines must be an array of line objects");
+          if (params.lines.length > 30) throw new Error("lines can have at most 30 lines");
+          const bendVal = typeof params.bend === "string" ? params.bend.trim().toLowerCase() : "";
+          if (params.lines.length > 0 && bendVal !== "fold") {
+            throw new Error("lines is only supported with bend: \"fold\"");
+          }
+          for (let i = 0; i < params.lines.length; i += 1) {
+            const entry = params.lines[i] as Record<string, unknown> | null;
+            if (!entry || typeof entry !== "object") throw new Error(`lines[${i}] must be an object with from and to`);
+            for (const key of ["from", "to"] as const) {
+              const pt = entry[key];
+              if (!Array.isArray(pt) || pt.length !== 2 || typeof pt[0] !== "number" || typeof pt[1] !== "number" || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) {
+                throw new Error(`lines[${i}].${key} must be [x, y] of two finite numbers`);
+              }
+            }
+            if (entry.size !== undefined && entry.size !== null) {
+              mcpCheckEnum(entry.size, ["thin", "medium", "thick"], `lines[${i}].size`, { caseInsensitive: true });
+            }
+            if (entry.hinges !== undefined && entry.hinges !== null) {
+              if (Array.isArray(entry.hinges)) {
+                if (entry.hinges.length > 12) throw new Error(`lines[${i}].hinges can have at most 12 hinges`);
+                for (const h of entry.hinges) {
+                  if (typeof h !== "number" || !Number.isFinite(h) || h <= 0) {
+                    throw new Error(`lines[${i}].hinges must be an array of positive numbers`);
+                  }
+                }
+              } else if (typeof entry.hinges !== "number" || !Number.isFinite(entry.hinges) || entry.hinges < 1 || entry.hinges > 12) {
+                throw new Error(`lines[${i}].hinges must be a count (1-12) or array of positive distances`);
+              }
+            }
+          }
+        }
+        const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end, positions: params.positions, lines: params.lines };
         const result = await makeFlexi(asked, targets);
         if (!result.ok) throw new Error(result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
-        const { clearance, size, positions } = normalizeFlexiOptions(asked);
+        const { clearance, size, positions, lines } = normalizeFlexiOptions(asked);
         return withMcpLimitNote(
           { object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend, ...(result.paintRemoved ? { paintRemoved: true } : {}) },
           asked,
-          { joints: positions ? undefined : result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size },
+          { joints: positions || lines ? undefined : result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size },
         );
       }
 
@@ -38240,7 +38382,7 @@ export function LayerlingEditor({
             // Ruin had only the shape selected; both are again, as with its Cancel button.
             if (punchTool.ruin) setSelectedIds([punchTool.targetId, punchTool.punchId]);
           })
-          : flexiTool ? (flexiTool.busy ? callOffToolWork : () => setFlexiTool(null))
+          : flexiTool ? (flexiTool.busy ? callOffToolWork : flexiTool.drawingLine ? () => setFlexiTool((current) => current ? { ...current, drawingLine: false } : current) : () => setFlexiTool(null))
           : jigsawTool ? (jigsawTool.busy ? callOffToolWork : () => setJigsawTool(null))
           : cookieCutterTool ? (cookieCutterTool.busy ? callOffToolWork : () => setCookieCutterTool(null))
           : adapterTool ? (adapterTool.busy ? callOffToolWork : adapterTool.picking ? () => setAdapterTool((current) => (current ? { ...current, picking: false } : current)) : () => setAdapterTool(null))
@@ -39869,6 +40011,11 @@ export function LayerlingEditor({
           onSplitJointMarkDragStart={flexiPreview && !flexiTool?.busy ? startFlexiJointDrag : undefined}
           onSplitJointMarkDrag={flexiPreview && !flexiTool?.busy ? dragFlexiJoint : undefined}
           onSplitJointMarkDragCancel={flexiPreview && !flexiTool?.busy ? cancelFlexiJointDrag : undefined}
+          flexiLinesOverlay={flexiLinesOverlay}
+          onFlexiLineDrawCommit={flexiLinesOverlay && !flexiTool?.busy ? commitFlexiLineDraw : undefined}
+          onFlexiLineDragStart={flexiLinesOverlay && !flexiTool?.busy ? startFlexiLineDrag : undefined}
+          onFlexiLineDrag={flexiLinesOverlay && !flexiTool?.busy ? dragFlexiLine : undefined}
+          onFlexiLineDragCancel={flexiLinesOverlay && !flexiTool?.busy ? cancelFlexiLineDrag : undefined}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           presentationMode={viewMode.mode === "presentation"}
@@ -40691,6 +40838,8 @@ export function LayerlingEditor({
             targetName={targets.map(displayShapeName).join(", ")}
             settings={flexiTool}
             length={length}
+            outline={flexiActiveOutline}
+            resolvedLines={flexiResolvedLines}
             workspace={workspaceSettings}
             busy={flexiTool.busy}
             error={flexiTool.error}
@@ -40700,14 +40849,14 @@ export function LayerlingEditor({
               const nextAxis = patch.axis ?? current.axis;
               const nextLength = nextAxis === "x" ? extent.x : nextAxis === "z" ? extent.z : Math.max(extent.x, extent.z);
               const endMax = Math.max(1, Math.floor(nextLength / 2));
-              // Another way of bending suggests its own joints and angle.
+              // Another way of bending suggests its own joints and angle; leaving "fold" exits "lines" mode while keeping saved lines.
               const nextWidth = nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z);
               const turned = patch.bend && patch.bend !== current.bend
                 ? patch.bend === "fold"
                   ? { joints: automaticFoldJoints(nextLength, extent.y, current.clearance), swing: DEFAULT_FLEXI_FOLD }
                   : patch.bend === "any"
-                    ? { joints: automaticAnyJoints(nextLength, nextWidth, extent.y, current.clearance, DEFAULT_FLEXI_ANY_SWING), swing: DEFAULT_FLEXI_ANY_SWING, size: Math.round(flexiAnySizeRange(current.clearance, DEFAULT_FLEXI_ANY_SWING).auto * 2) / 2 }
-                    : { joints: automaticFlexiJoints(nextLength, nextWidth), swing: FLEXI_DEFAULTS.swing, size: 12 }
+                    ? { joints: automaticAnyJoints(nextLength, nextWidth, extent.y, current.clearance, DEFAULT_FLEXI_ANY_SWING), swing: DEFAULT_FLEXI_ANY_SWING, size: Math.round(flexiAnySizeRange(current.clearance, DEFAULT_FLEXI_ANY_SWING).auto * 2) / 2, ...(current.placement === "lines" ? { placement: "even" as const, drawingLine: false } : {}) }
+                    : { joints: automaticFlexiJoints(nextLength, nextWidth), swing: FLEXI_DEFAULTS.swing, size: 12, ...(current.placement === "lines" ? { placement: "even" as const, drawingLine: false } : {}) }
                 : {};
               const next = { ...current, ...turned, ...patch, ownSettings: true, error: null };
               return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax), errorJoint: null, positions: next.placement === "custom" ? flexiFitCustomPositions(next.positions, nextLength) : next.positions };

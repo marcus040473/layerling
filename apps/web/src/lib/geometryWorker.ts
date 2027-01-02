@@ -14,7 +14,8 @@ import { fitPiece, type FitPair, type FitPieceResult } from "@/lib/fitPiece";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
 import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline, type JigsawOutlineResult, type JigsawShapesResult } from "@/lib/jigsawPuzzle";
-import { articulateShapes, flexiBodyBounds, type FlexiExtent, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
+import { articulateShapes, flexiBodyBounds, flexiBodyOutline, type FlexiExtent, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
+import type { FlexiOutline } from "@/lib/flexiLines";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { normalizeLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
 import { extractLightTextLines, lightLettersPlan, type LightLayer, type LightLettersPlan } from "@/lib/lightLettersPlan";
@@ -668,6 +669,13 @@ export function flexiBodyBoundsOffThread(targets: readonly WorkplaneShape[], sig
   const onPage = () => flexiBodyBounds([...targets]);
   if (containsText([...targets])) return runFallback(onPage, signal, targets);
   return runGeometryTask<FlexiExtent | null>("flexiBounds", { targets: [...targets] }, onPage, () => null, signal, true);
+}
+
+/** flexiBodyOutline (lib/flexiJoints.ts) off the page, quietly: mid-height body outline for live custom-line validation. */
+export function flexiBodyOutlineOffThread(targets: readonly WorkplaneShape[], signal?: AbortSignal): Promise<FlexiOutline | null> {
+  const onPage = () => flexiBodyOutline([...targets]);
+  if (containsText([...targets])) return runFallback(onPage, signal, targets);
+  return runGeometryTask<FlexiOutline | null>("flexiOutline", { targets: [...targets] }, onPage, () => null, signal, true);
 }
 
 /** jigsawOutline (lib/jigsawPuzzle.ts) off the page: what the bodies look like from above, for the preview of the cuts. */

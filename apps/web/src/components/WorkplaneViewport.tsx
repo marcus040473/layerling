@@ -214,6 +214,8 @@ import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurve
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { syncJigsawPreviewOverlay, type JigsawPreviewLines } from "./workplane/JigsawPreviewOverlay";
+import { flexiLinePlanePoint, pickFlexiLinesOverlay, syncFlexiLinesOverlay, type FlexiLinesOverlayData } from "./workplane/FlexiLinesOverlay";
+import { snapFlexiLineAngle15, type FlexiPoint2 } from "@/lib/flexiLines";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, withTapeTopologyKeys, followTapeEdges, tapeEdgesOfShape, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
@@ -294,6 +296,20 @@ type WorkplaneViewportProps = {
   onSplitJointMarkDragStart?: (index: number) => void;
   onSplitJointMarkDrag?: (index: number, position: number, snapStep: number) => void;
   onSplitJointMarkDragCancel?: () => void;
+  /** Custom hinge lines overlay for folding Flexi joints (Discussion #3362). */
+  flexiLinesOverlay?: FlexiLinesOverlayData | null;
+  onFlexiLineDrawCommit?: (from: FlexiPoint2, to: FlexiPoint2) => void;
+  onFlexiLineDragStart?: () => void;
+  onFlexiLineDrag?: (update: {
+    lineIndex: number;
+    kind: "from" | "to" | "line" | "hinge";
+    point?: FlexiPoint2;
+    delta?: FlexiPoint2;
+    hingeIndex?: number;
+    targetV?: number;
+    shiftKey?: boolean;
+  }) => void;
+  onFlexiLineDragCancel?: () => void;
   placementWorkplane: PlacementWorkplane;
   /** Die gesetzte Arbeitsebene gilt weiter, wird aber nicht gezeichnet. */
   workplaneHidden?: boolean;
@@ -2928,6 +2944,11 @@ export function WorkplaneViewport({
   onSplitJointMarkDragStart,
   onSplitJointMarkDrag,
   onSplitJointMarkDragCancel,
+  flexiLinesOverlay = null,
+  onFlexiLineDrawCommit,
+  onFlexiLineDragStart,
+  onFlexiLineDrag,
+  onFlexiLineDragCancel,
   placementWorkplane,
   workplaneHidden = false,
   presentationMode = false,
@@ -4483,6 +4504,31 @@ export function WorkplaneViewport({
   onSplitJointMarkDragRef.current = onSplitJointMarkDrag;
   const onSplitJointMarkDragCancelRef = useRef(onSplitJointMarkDragCancel);
   onSplitJointMarkDragCancelRef.current = onSplitJointMarkDragCancel;
+  const flexiLinesOverlayRef = useRef(flexiLinesOverlay);
+  flexiLinesOverlayRef.current = flexiLinesOverlay;
+  const onFlexiLineDrawCommitRef = useRef(onFlexiLineDrawCommit);
+  onFlexiLineDrawCommitRef.current = onFlexiLineDrawCommit;
+  const onFlexiLineDragStartRef = useRef(onFlexiLineDragStart);
+  onFlexiLineDragStartRef.current = onFlexiLineDragStart;
+  const onFlexiLineDragRef = useRef(onFlexiLineDrag);
+  onFlexiLineDragRef.current = onFlexiLineDrag;
+  const onFlexiLineDragCancelRef = useRef(onFlexiLineDragCancel);
+  onFlexiLineDragCancelRef.current = onFlexiLineDragCancel;
+  const flexiLineDragRef = useRef<
+    | { pointerId: number; mode: "draw"; from: FlexiPoint2; to: FlexiPoint2 }
+    | {
+        pointerId: number;
+        mode: "edit";
+        lineIndex: number;
+        kind: "from" | "to" | "line" | "hinge";
+        hingeIndex?: number;
+        startPt: FlexiPoint2;
+        hasMoved: boolean;
+      }
+    | null
+  >(null);
+  const [flexiLineDraft, setFlexiLineDraft] = useState<{ from: FlexiPoint2; to: FlexiPoint2 } | null>(null);
+  const [flexiLineReadout, setFlexiLineReadout] = useState<{ x: number; y: number; text: string } | null>(null);
   const [splitPickOverFace, setSplitPickOverFace] = useState(false);
   const splitDragRef = useRef<SplitPlaneDragState | null>(null);
   // The knob of the free mold direction while it is dragged, and the newest preview and callback for the pointer handlers.
@@ -6527,6 +6573,7 @@ export function WorkplaneViewport({
       syncCurvedTextCircleOverlay(state, null);
       syncLidPreviewOverlay(state, null);
       syncJigsawPreviewOverlay(state, null);
+      syncFlexiLinesOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
       syncLayerViewOverlay(state, null);
       disposeGuideLinesOverlay(state);
@@ -9722,6 +9769,12 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncJigsawPreviewOverlay(state, jigsawPreview);
   }, [jigsawPreview]);
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) {
+      syncFlexiLinesOverlay(state, flexiLinesOverlay ? { ...flexiLinesOverlay, draft: flexiLineDraft } : null);
+    }
+  }, [flexiLinesOverlay, flexiLineDraft]);
   // Stretch's see-through result while the Split panel is in Stretch (Discussion #2235).
   useEffect(() => {
     const state = threeRef.current;
@@ -11026,6 +11079,47 @@ export function WorkplaneViewport({
         onInteractionActiveChange?.(true);
         return;
       }
+      if (flexiLinesOverlayRef.current) {
+        const overlay = flexiLinesOverlayRef.current;
+        if (overlay.drawing) {
+          const pt = flexiLinePlanePoint(state, event.clientX, event.clientY, overlay.outline);
+          if (pt) {
+            event.preventDefault();
+            capturePointer(event.currentTarget, event.pointerId);
+            dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
+            flexiLineDragRef.current = { pointerId: event.pointerId, mode: "draw", from: pt, to: pt };
+            setFlexiLineDraft({ from: pt, to: pt });
+            const bounds = state.renderer.domElement.getBoundingClientRect();
+            setFlexiLineReadout({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, text: "0°" });
+            state.controls.enabled = false;
+            onInteractionActiveChange?.(true);
+            return;
+          }
+        } else if (onFlexiLineDragRef.current) {
+          const hit = pickFlexiLinesOverlay(state, event.clientX, event.clientY);
+          if (hit) {
+            const pt = flexiLinePlanePoint(state, event.clientX, event.clientY, overlay.outline);
+            if (pt) {
+              event.preventDefault();
+              capturePointer(event.currentTarget, event.pointerId);
+              dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
+              flexiLineDragRef.current = {
+                pointerId: event.pointerId,
+                mode: "edit",
+                lineIndex: hit.lineIndex,
+                kind: hit.kind,
+                hingeIndex: hit.hingeIndex,
+                startPt: pt,
+                hasMoved: false,
+              };
+              state.controls.enabled = false;
+              onInteractionActiveChange?.(true);
+              onFlexiLineDragStartRef.current?.();
+              return;
+            }
+          }
+        }
+      }
       if (splitPlaneRef.current && splitConnectorMarksRef.current?.jointMarks?.length && onSplitJointMarkDragRef.current) {
         const plane = splitPlaneRef.current;
         const hitIndex = pickSplitJointMark(state, event.clientX, event.clientY, event.pointerType);
@@ -11948,6 +12042,58 @@ export function WorkplaneViewport({
         }
         return;
       }
+      const activeFlexiLineDrag = flexiLineDragRef.current;
+      if (activeFlexiLineDrag) {
+        const state = threeRef.current;
+        const overlay = flexiLinesOverlayRef.current;
+        if (!state || !overlay || activeFlexiLineDrag.pointerId !== event.pointerId) return;
+        const pt = flexiLinePlanePoint(state, event.clientX, event.clientY, overlay.outline);
+        if (!pt) return;
+        const bounds = state.renderer.domElement.getBoundingClientRect();
+        if (activeFlexiLineDrag.mode === "draw") {
+          const to = event.shiftKey ? snapFlexiLineAngle15(activeFlexiLineDrag.from, pt) : pt;
+          activeFlexiLineDrag.to = to;
+          setFlexiLineDraft({ from: activeFlexiLineDrag.from, to });
+          const angle = Math.round((Math.atan2(to[1] - activeFlexiLineDrag.from[1], to[0] - activeFlexiLineDrag.from[0]) * 180) / Math.PI);
+          setFlexiLineReadout({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, text: `${angle}°` });
+          return;
+        }
+        activeFlexiLineDrag.hasMoved = true;
+        if (activeFlexiLineDrag.kind === "from" || activeFlexiLineDrag.kind === "to") {
+          onFlexiLineDragRef.current?.({
+            lineIndex: activeFlexiLineDrag.lineIndex,
+            kind: activeFlexiLineDrag.kind,
+            point: pt,
+            shiftKey: event.shiftKey,
+          });
+          const line = overlay.resolved[activeFlexiLineDrag.lineIndex];
+          if (line) {
+            const p0 = activeFlexiLineDrag.kind === "from" ? pt : line.from;
+            const p1 = activeFlexiLineDrag.kind === "to" ? pt : line.to;
+            const angle = Math.round((Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180) / Math.PI);
+            setFlexiLineReadout({ x: event.clientX - bounds.left, y: event.clientY - bounds.top, text: `${angle}°` });
+          }
+        } else if (activeFlexiLineDrag.kind === "line") {
+          const delta: FlexiPoint2 = [pt[0] - activeFlexiLineDrag.startPt[0], pt[1] - activeFlexiLineDrag.startPt[1]];
+          onFlexiLineDragRef.current?.({
+            lineIndex: activeFlexiLineDrag.lineIndex,
+            kind: "line",
+            delta,
+          });
+        } else if (activeFlexiLineDrag.kind === "hinge" && activeFlexiLineDrag.hingeIndex !== undefined) {
+          const line = overlay.resolved[activeFlexiLineDrag.lineIndex];
+          if (line) {
+            const targetV = (pt[0] - line.from[0]) * line.dir[0] + (pt[1] - line.from[1]) * line.dir[1];
+            onFlexiLineDragRef.current?.({
+              lineIndex: activeFlexiLineDrag.lineIndex,
+              kind: "hinge",
+              hingeIndex: activeFlexiLineDrag.hingeIndex,
+              targetV,
+            });
+          }
+        }
+        return;
+      }
       const activeJointDrag = splitDragRef.current;
       if (activeJointDrag && activeJointDrag.jointIndex !== undefined) {
         const state = threeRef.current;
@@ -12508,6 +12654,18 @@ export function WorkplaneViewport({
       pivotDragCleanupRef.current();
       return true;
     }
+    const flexiLineDrag = flexiLineDragRef.current;
+    if (flexiLineDrag) {
+      flexiLineDragRef.current = null;
+      setFlexiLineDraft(null);
+      setFlexiLineReadout(null);
+      if (flexiLineDrag.mode === "edit" && flexiLineDrag.hasMoved) {
+        onFlexiLineDragCancelRef.current?.();
+      }
+      if (state) state.controls.enabled = true;
+      onInteractionActiveChange?.(false);
+      return true;
+    }
     const splitDrag = splitDragRef.current;
     if (splitDrag) {
       splitDragRef.current = null;
@@ -12679,6 +12837,27 @@ export function WorkplaneViewport({
         return;
       }
       const state = threeRef.current;
+      const activeFlexiLine = flexiLineDragRef.current;
+      if (activeFlexiLine && activeFlexiLine.pointerId === event.pointerId) {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+        flexiLineDragRef.current = null;
+        setFlexiLineDraft(null);
+        setFlexiLineReadout(null);
+        if (cancelled) {
+          if (activeFlexiLine.mode === "edit" && activeFlexiLine.hasMoved) {
+            onFlexiLineDragCancelRef.current?.();
+          }
+        } else if (activeFlexiLine.mode === "draw") {
+          if (Math.hypot(activeFlexiLine.to[0] - activeFlexiLine.from[0], activeFlexiLine.to[1] - activeFlexiLine.from[1]) >= 2) {
+            onFlexiLineDrawCommitRef.current?.(activeFlexiLine.from, activeFlexiLine.to);
+          }
+        }
+        if (state) state.controls.enabled = true;
+        onInteractionActiveChange?.(false);
+        return;
+      }
       if (finishMoldOrSplitDragPointer({
         event,
         cancelled,
@@ -15019,6 +15198,11 @@ export function WorkplaneViewport({
           {splitActive && splitPlane && splitDragReadout && splitDragReadout.jointIndex === undefined ? (
             <div className="dimension-label split-drag-readout" style={{ left: splitDragReadout.x, top: splitDragReadout.y }}>
               {signedLengthText(splitShownDistance(splitPlane.axis, splitDragReadout.startPosition, splitPlane.position), workspace)}
+            </div>
+          ) : null}
+          {flexiLineReadout ? (
+            <div className="dimension-label split-drag-readout" style={{ left: flexiLineReadout.x, top: flexiLineReadout.y }}>
+              {flexiLineReadout.text}
             </div>
           ) : null}
           {!splitActive && splitDragReadout && splitDragReadout.jointIndex !== undefined && splitConnectorMarks?.jointMarks?.[splitDragReadout.jointIndex] ? (() => {
