@@ -85,7 +85,7 @@ Kinds of points the loop missed and Stefan's review found (look for these as wel
 ## The cross-check through n8n (always use this first)
 
 Marcus's order of 1 January 2027, for every chat: the cross-check with Google AI Studio (Gemini) runs through his n8n,
-for code **and for pictures**. The key there has billing, so the strongest model works and the free tier's limit
+for code **and for pictures**. The key there has billing, so the paid models work and the free tier's limit
 (error 429) does not stop it.
 
 - Workflow **"Layerling · Gegenprobe mit Google AI Studio"**, id `Z8OHag0jNxuoQ4ya`, folder "Layerling (privat)". It
@@ -93,7 +93,7 @@ for code **and for pictures**. The key there has billing, so the strongest model
   `executionMode: "manual"`, `triggerNodeName: "Auftrag"`, `inputs: { webhookData: { method: "POST", body: { ... } } }`.
   Then `get_workflow_execution` without data until `status` is `success`, then once with `includeData: true` and
   `nodeNames: ["Ergebnis"]` (`ok`, `modell`, `ende`, `text`).
-- **A change:** `{ modell: "gemini-4-carbon", basis: "<40 characters>", kopf: "<40 characters>", dateien: ["path", ...],
+- **A change:** `{ modell: "gemini-4-hydrogen", basis: "<40 characters>", kopf: "<40 characters>", dateien: ["path", ...],
   auftrag: "...", antworten: "..." }`. `basis` is `upstream/main` as merged into the branch, `kopf` the pushed head.
   `dateien` are the changed source files sent in full besides the diff (the more, the fewer wrong points); `auftrag` says
   what to look at, `antworten` has the earlier points and what became of each. The checklist below is built in, and the
@@ -101,9 +101,11 @@ for code **and for pictures**. The key there has billing, so the strongest model
 - **Pictures:** `{ modell: "gemini-4-carbon", bilder: ["https://raw.githubusercontent.com/marcus040473/layerling/<commit>/....png"],
   auftrag: "<what it shows and what to judge>" }`. The pictures must be pushed to the fork first
   (`uebergabe/pr-media/<topic>/`). **Every new shape or surface is looked at this way**, whole bodies and close-ups.
-- **Size:** the strong models have 32,768 tokens for thinking and answer together. Too much material at once ends
-  without an answer (`ok: false`, `ende: "CONTINUATION"`). Then leave very large files (`surfaceTexture.ts`,
-  `LayerlingEditor.tsx`) to the diff, set `denken: "medium"`, or send in parts. A run takes 1 to 10 minutes.
+- **Which model:** `gemini-4-hydrogen` for a change (65,536 tokens for thinking and answer together, two minutes a run),
+  `gemini-4-carbon` for pictures. Carbon has only 32,768 tokens: asked about a change it twice used them all up
+  thinking and answered nothing (`ok: false`, `ende: "CONTINUATION"`), even with few files and `denken: "medium"`.
+- **Size:** should hydrogen end that way too, leave very large files (`surfaceTexture.ts`, `LayerlingEditor.tsx`) to
+  the diff, or send in parts.
 - The trigger node "Modelle" lists the models the key can use.
 - The workflow does not count rounds: at most 5, as above, and the report names them and the model.
 - Each run costs a little money. Send a finished state, not every small step.
