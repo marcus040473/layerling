@@ -37,6 +37,14 @@ function makeHollow(id: string, dividers?: Record<string, unknown>): WorkplaneSh
       before: base,
       appliedFrame: { x: 0, z: 0, elevation: 0, width: 60, depth: 40, height: 30, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: false, mirrorY: false, mirrorZ: false },
     }],
+    importedMesh: {
+      positions: [-30, 0, -20, 30, 0, -20, 0, 30, 20],
+      baseWidth: 60,
+      baseDepth: 40,
+      baseHeight: 30,
+      triangleCount: 1,
+      sourceFormat: "json",
+    },
   } as unknown as WorkplaneShape);
 }
 
