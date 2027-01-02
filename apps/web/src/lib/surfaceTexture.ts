@@ -9436,14 +9436,15 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // Up the walls first, a row as low as the grid is fine beside a top and a bottom with the pattern on them: the points
     // their cuts leave on the edge then reach no further than that, or the cushions' leather was drawn out below it.
     const capped = round >= 0 && mesh.parents.some((f) => !smoothFace[f] && !wall(f));
-    for (const k of round < 0 ? [0, 1, 2] : [...(capped && 2 * side < base.size[round] ? [round] : []), round, ...acrossAxes(s.axis)]) {
+    const low = capped && 2 * side < base.size[round];
+    for (const [at, k] of (round < 0 ? [0, 1, 2] : [...(low ? [round] : []), round, ...acrossAxes(s.axis)]).entries()) {
       const [a, b] = projectionAxes(k);
       const v = out.vertices, parents = out.parents;
       const field = Float64Array.from({ length: v.length / 3 }, (_, i) => v[i * 3 + k] - base.min[k]);
       const sliced = Uint8Array.from({ length: parents.length }, (_, f) => (!smoothFace[parents[f]] && Math.abs(fn[parents[f] * 3 + k]) < 0.7 && (round < 0 || k === round || !wall(parents[f])) ? 1 : 0));
       // A whole number of them from end to end of the body.
       const size = base.size[k] / Math.max(1, Math.ceil(base.size[k] / P - 1e-6));
-      const ends = out === mesh && capped;
+      const ends = low && at === 0;
       // Along the cut: on a straight face one of the two others stays the same.
       if (sliced.includes(1)) out = sliceByField(out, field, (i, j) => field[j] - field[i], ends ? 1e7 : size, ends ? [side, base.size[k] - side] : [0], sliced, (i, j) => v[j * 3 + a] - v[i * 3 + a] + v[j * 3 + b] - v[i * 3 + b]);
     }
@@ -10770,6 +10771,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       for (let tries = 0; cut.uncut && regrid && tries < 6; tries += 1) {
         edge *= Math.max(1.12, tries > 0 ? 0 : Math.sqrt(mesh.indices.length / 3 / (TUFT_CUT_SHARE * maxTriangles)));
         raised = true;
+        // Not along a border round a rim again: those cuts left the seams' less room, and the border itself came out coarser.
         const next = cornered(regrid(edge));
         if (!next.limited && (next.indices.length / 3) * TUFT_CUT_GROWTH <= maxTriangles) cut = tuftCuts(next, s, layout, edge, scale, maxTriangles, smooth.faces, true);
       }

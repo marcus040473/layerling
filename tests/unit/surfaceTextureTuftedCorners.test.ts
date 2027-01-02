@@ -87,4 +87,18 @@ describe("tufting at a body's edges", () => {
     for (let i = 0; i < v.length; i += 3) if (Math.max(Math.abs(v[i]), Math.abs(v[i + 2])) > 14.9 && Math.abs(v[i + 1] - 15) < 1e-4) seam += 1;
     expect(seam).toBeGreaterThan(100);
   }, 60_000);
+
+  it("covers a top alone in an even grid round the axis, as it does along with the walls", () => {
+    const { vertices: v, indices: I } = layoutOf(BODIES.box, { ...LEATHER, projection: "cylinder", topFree: 0, outside: false, inside: false }, 120_000);
+    expect(surfaceMeshReport(I)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+    // Cut along one of its two axes at the ends only, it came out in strips, half as fine.
+    const edges: number[] = [];
+    for (let t = 0; t < I.length; t += 3) {
+      const p = [0, 1, 2].map((k) => [0, 1, 2].map((c) => v[I[t + k] * 3 + c]));
+      if (Math.min(p[0][1], p[1][1], p[2][1]) < 39.9) continue;
+      edges.push(Math.max(...[0, 1, 2].map((k) => Math.hypot(...[0, 1, 2].map((c) => p[k][c] - p[(k + 1) % 3][c])))));
+    }
+    edges.sort((a, b) => a - b);
+    expect(edges[edges.length >> 1]).toBeLessThan(0.4);
+  }, 60_000);
 });
