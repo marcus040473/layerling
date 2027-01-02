@@ -428,6 +428,10 @@ describe("the surface texture card in a shape's settings", () => {
     expect(selectWith(panel, "topography")).toBeUndefined();
     choose(selectWith(panel, "stitched")!, "stitched");
     expect(rangeNamed(panel, "Seam width")?.value).toBe("0.80");
+    // The edge: plain at first, a roll has a width.
+    expect(rangeNamed(panel, "Roll width")).toBeUndefined();
+    choose(selectWith(panel, "piping")!, "piping");
+    expect(rangeNamed(panel, "Roll width")?.value).toBe("3.00");
     choose(selectWith(panel, "leather")!, "leather");
     expect(rangeNamed(panel, "Cover spacing")?.value).toBe("1.60");
     choose(selectWith(panel, "rings")!, "image");
@@ -441,7 +445,7 @@ describe("the surface texture card in a shape's settings", () => {
     // Neither a groove's width nor its profile.
     expect(selectWith(panel, "pointed")).toBeUndefined();
     await act(async () => button(panel, "Apply texture")!.click());
-    expect(calls.applied[0]).toMatchObject({ pattern: "tufted", spacing: 12, depth: 2, direction: "outward", tuftStyle: "square", tuftSeam: "stitched", tuftSurface: "leather", tuftButton: "round", tuftButtonSurface: "image", image: "spiral" });
+    expect(calls.applied[0]).toMatchObject({ pattern: "tufted", spacing: 12, depth: 2, direction: "outward", tuftStyle: "square", tuftSeam: "stitched", tuftRim: "piping", tuftRimWidth: 3, tuftSurface: "leather", tuftButton: "round", tuftButtonSurface: "image", image: "spiral" });
     // Without buttons all their settings go.
     choose(selectWith(panel, "faceted")!, "none");
     expect(rangeNamed(panel, "Button width")).toBeUndefined();
