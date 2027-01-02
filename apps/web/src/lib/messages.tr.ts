@@ -6497,6 +6497,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "Üst genişlik",
   "prop.bottomLength": "Alt uzunluk",
   "prop.bottomWidth": "Alt genişlik",
+  "prop.coneMakeRound": "Yuvarlak yap",
+  "prop.coneMakeRoundHint": "Bu koni oval veya kendine ait bir daralması var, bu yüzden yarıçapları gördüğünüzü göstermiyor. Yuvarlak yap ekrandaki ölçüleri korur ve ikisini de kaldırır.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (yükseklik)",

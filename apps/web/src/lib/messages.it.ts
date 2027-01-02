@@ -6598,6 +6598,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "Larghezza superiore",
   "prop.bottomLength": "Lunghezza inferiore",
   "prop.bottomWidth": "Larghezza inferiore",
+  "prop.coneMakeRound": "Rendi tondo",
+  "prop.coneMakeRoundHint": "Questo cono è ovale o ha una rastremazione propria, quindi i suoi raggi non mostrano ciò che vedi. Rendi tondo mantiene le misure a schermo ed elimina entrambe.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (altezza)",

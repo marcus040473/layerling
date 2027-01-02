@@ -6702,6 +6702,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topWidth": "רוחב עליון",
   "prop.bottomLength": "אורך תחתון",
   "prop.bottomWidth": "רוחב תחתון",
+  "prop.coneMakeRound": "הפוך לעגול",
+  "prop.coneMakeRoundHint": "החרוט הזה סגלגל או נושא התחדדות משלו, ולכן הרדיוסים שלו לא מראים את מה שרואים. 'הפוך לעגול' שומר על המידות שעל המסך ומסיר את שניהם.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (גובה)",

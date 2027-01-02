@@ -7074,6 +7074,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topWidth": "Ширина верха",
   "prop.bottomLength": "Длина низа",
   "prop.bottomWidth": "Ширина низа",
+  "prop.coneMakeRound": "Сделать круглым",
+  "prop.coneMakeRoundHint": "Этот конус овальный или имеет собственное сужение, поэтому его радиусы не показывают то, что вы видите. «Сделать круглым» сохраняет размеры на экране и убирает и то, и другое.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (высота)",

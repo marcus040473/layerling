@@ -71,6 +71,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **User guide brought up to 2.1:** Some chapters showed placeholders such as `{unit}` instead of text. The printable PDFs, the roof gutter's forms, light letters without a cover, threads up to 500 mm, the unit switch in the sketch, the brick's own fits underneath and the sorting of folders are now described, in every language.
 
+- **Cone: top radius, bottom radius and height are the whole cone (quadcom):** Its **Length** and **Width** are gone from the properties. They were the bottom circle told a second way, and setting one made the cone oval without a word. A size typed in the view or a pull at one side keeps a round cone round. An older cone that is oval or carries a taper of its own shows a button **Make round**, which keeps the sizes you see. On every body with a taper, a new width or length now keeps the taper's share of the body instead of leaving its old millimetres behind.
+
 - **Stretching upholstery keeps the buttons' colour:** A body with its surface pattern as a part of its own, such as upholstery with buttons in another colour, came out of **Stretch** in one colour. It now keeps both.
 
 - **Measurements stay when a design opens:** Tape measurements on bodies such as entry stairs, bricks or rims could vanish where the design opened before the geometry kernel was ready.

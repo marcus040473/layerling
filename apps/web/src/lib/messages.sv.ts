@@ -6605,6 +6605,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "Toppbredd",
   "prop.bottomLength": "Bottenlängd",
   "prop.bottomWidth": "Bottenbredd",
+  "prop.coneMakeRound": "Gör rund",
+  "prop.coneMakeRoundHint": "Den här konen är oval eller har en egen avsmalning, så dess radier visar inte det du ser. Gör rund behåller måtten på skärmen och tar bort båda.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (höjd)",

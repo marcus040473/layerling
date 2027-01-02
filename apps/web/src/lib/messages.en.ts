@@ -6514,6 +6514,8 @@ export const MESSAGES_EN = {
   "prop.topWidth": "Top Width",
   "prop.bottomLength": "Bottom Length",
   "prop.bottomWidth": "Bottom Width",
+  "prop.coneMakeRound": "Make round",
+  "prop.coneMakeRoundHint": "This cone is oval or carries a taper of its own, so its radii do not show what you see. Make round keeps the sizes on screen and clears both.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (height)",

@@ -41,18 +41,18 @@ function meshSize(shape: WorkplaneShape) {
   return { x: maxX - minX, y: maxY - minY, z: maxZ - minZ };
 }
 
-describe("Audit gp58-03: cone width at minimum keeps baseRadius and depth consistent", () => {
-  it("does not double width and depth when setting cone width to minimum (0.01 mm)", () => {
+describe("Audit gp58-03: cone at its minimum keeps width, depth and baseRadius consistent", () => {
+  it("does not double width and depth when setting the bottom radius to its minimum (0.005 mm, 0.01 mm wide)", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.id === "cone")!;
     const cone = canonicalizeShape(makeShapeFromAsset(asset));
-    const narrowed = applyRange(cone, "width", 0.01);
+    const narrowed = applyRange(cone, "baseRadius", 0.005);
 
     expect(shapeWidth(narrowed)).toBeCloseTo(0.01, 5);
-    expect(shapeDepth(narrowed)).toBeCloseTo(20, 5);
+    expect(shapeDepth(narrowed)).toBeCloseTo(0.01, 5);
     expect(narrowed.baseRadius).toBeCloseTo(0.005, 5);
 
     const size = meshSize(narrowed);
     expect(size.x).toBeCloseTo(0.01, 3);
-    expect(size.z).toBeCloseTo(20, 1);
+    expect(size.z).toBeCloseTo(0.01, 3);
   });
 });

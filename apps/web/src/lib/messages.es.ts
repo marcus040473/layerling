@@ -6613,6 +6613,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "Anchura superior",
   "prop.bottomLength": "Longitud inferior",
   "prop.bottomWidth": "Anchura inferior",
+  "prop.coneMakeRound": "Hacer redondo",
+  "prop.coneMakeRoundHint": "Este cono es ovalado o tiene un estrechamiento propio, así que sus radios no muestran lo que ves. Hacer redondo conserva las medidas en pantalla y quita ambas cosas.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (altura)",

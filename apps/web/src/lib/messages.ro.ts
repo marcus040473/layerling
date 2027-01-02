@@ -6717,6 +6717,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.topWidth": "Lățimea de sus",
   "prop.bottomLength": "Lungimea de jos",
   "prop.bottomWidth": "Lățimea de jos",
+  "prop.coneMakeRound": "Fă-l rotund",
+  "prop.coneMakeRoundHint": "Acest con este oval sau are o îngustare proprie, așa că razele lui nu arată ce vezi. Fă-l rotund păstrează dimensiunile de pe ecran și le elimină pe amândouă.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (înălțime)",

@@ -6497,6 +6497,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "Lebar Atas",
   "prop.bottomLength": "Panjang Bawah",
   "prop.bottomWidth": "Lebar Bawah",
+  "prop.coneMakeRound": "Jadikan bulat",
+  "prop.coneMakeRoundHint": "Kon ini bujur atau membawa tirusnya sendiri, jadi jejarinya tidak menunjukkan apa yang anda lihat. Jadikan bulat mengekalkan saiz pada skrin dan membuang kedua-duanya.",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (ketinggian)",

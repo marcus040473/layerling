@@ -9765,6 +9765,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.xray": "Рентген",
   "camera.xrayHint": "Рентген: бачити крізь кожне тіло, групи теж, кожна деталь своїм кольором. Змінюється лише вигляд",
   "prop.qualityFollowsSize": "Якість залежить від розміру",
+  "prop.coneMakeRound": "Зробити круглим",
+  "prop.coneMakeRoundHint": "Цей конус овальний або має власне звуження, тому його радіуси не показують того, що видно. «Зробити круглим» зберігає розміри на екрані й прибирає і те, і друге.",
   "workspace.spaceMouse3dx": "Через 3DxWare",
   "workspace.spaceMouseStopAtTop": "Зупиняти нахил зверху і знизу",
   "workspace.spaceMouseStopAtTopHint": "Нахил триває через найвищу точку; якщо позначено «Зупиняти нахил зверху і знизу», він закінчується рівно зверху і рівно знизу, як із мишею.",

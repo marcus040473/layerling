@@ -6505,6 +6505,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "上面の幅",
   "prop.bottomLength": "底面の長さ",
   "prop.bottomWidth": "底面の幅",
+  "prop.coneMakeRound": "円形にする",
+  "prop.coneMakeRoundHint": "この円錐は楕円になっているか独自のテーパーを持っているため、半径が見た目と一致しません。「円形にする」は画面上の寸法を保ったまま両方を解消します。",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z（高さ）",

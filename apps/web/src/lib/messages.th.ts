@@ -6497,6 +6497,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.topWidth": "ความกว้างด้านบน",
   "prop.bottomLength": "ความยาวด้านล่าง",
   "prop.bottomWidth": "ความกว้างด้านล่าง",
+  "prop.coneMakeRound": "ทำให้กลม",
+  "prop.coneMakeRoundHint": "กรวยนี้เป็นวงรีหรือมีการเรียวลงของตัวเอง รัศมีจึงไม่ตรงกับที่เห็น \"ทำให้กลม\" จะคงขนาดบนหน้าจอไว้และล้างทั้งสองอย่างออก",
   "prop.positionX": "X",
   "prop.positionY": "Y",
   "prop.positionZ": "Z (ความสูง)",
