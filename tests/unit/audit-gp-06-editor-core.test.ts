@@ -55,7 +55,7 @@ describe("audit gp-06: editor core history and guards", () => {
   });
 
   it("flushes autosave unconditionally on pagehide (not gated on visibilityState)", () => {
-    const body = section("const saveOnHidden = () => {", 1200);
+    const body = section("const saveOnHidden = () => {", 2400);
     expect(body).toContain('document.addEventListener("visibilitychange", saveOnHidden);');
     // Leaving for good has its own handler: an open group not built yet cannot wait for the worker there.
     expect(body).toMatch(/const saveOnPageHide = \(\) => \{\s*pagehideProjectSaveRef\.current = true;\s*try \{\s*saveProjectShapesNow\(\);/);
