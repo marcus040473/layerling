@@ -90,7 +90,7 @@ describe("the thread insert and magnet pocket tools for several spots", () => {
 
 describe("the tools are put down when their part is out of reach (Antigravity, review of #2515)", () => {
   it("closes them on another build plate or project and when the selection is locked", () => {
-    expect(editor).toContain("useEffect(() => closeThreadInsert, [projectId, buildPlates.active, closeThreadInsert]);");
+    expect(editor).toContain("useEffect(() => closeThreadInsert, [projectId, buildPlates.plateSwitch, closeThreadInsert]);");
     const locked = body("const wasSelectionLockedRef = useRef(selectionLocked);", "}, [closeThreadInsert, edgeModifier,");
     expect(locked).toContain("closeThreadInsert();");
   });

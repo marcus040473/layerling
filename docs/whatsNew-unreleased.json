@@ -228,5 +228,20 @@
       "width": 1200,
       "height": 750
     }
+  },
+  {
+    "title": {
+      "en": "Build plates: copies stay on the plate you work on",
+      "de": "Druckplatten: Kopien bleiben auf der Platte, auf der du arbeitest",
+      "da": "Byggeplader: kopier bliver på den plade, du arbejder på"
+    },
+    "body": {
+      "en": "Select a part, and its plate becomes the active one. What you paste with Ctrl+V, new shapes and imported files then land there, and the view stays where it is.\n\nTo paste onto another plate, copy the part, click that plate in the plate bar and paste.",
+      "de": "Wählst du ein Teil aus, wird seine Platte zur aktiven. Was du mit Strg+V einfügst, neue Formen und importierte Dateien landen dann dort, und die Ansicht bleibt, wo sie ist.\n\nSoll die Kopie auf eine andere Platte, kopiere das Teil, klicke diese Platte in der Plattenleiste an und füge es ein.",
+      "da": "Når du vælger en del, bliver dens plade den aktive. Det, du indsætter med Ctrl+V, nye former og importerede filer lander så dér, og visningen bliver, hvor den er.\n\nSkal kopien over på en anden plade, så kopiér delen, klik på den plade i pladelinjen, og indsæt den."
+    },
+    "guide": {
+      "section": "buildPlates"
+    }
   }
 ]

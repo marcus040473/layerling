@@ -8335,12 +8335,14 @@ export function LayerlingEditor({
    */
   // Undo and Redo that put other plates back: a plate the view looked at that went away takes the view along (#2849).
   const historyPlatesRef = useRef(false);
+  const plateChangeRef = useRef(false);
   const restoreHistoryPlates = useCallback((entries: readonly EditorHistoryEntry[], from: number, to: number) => {
     const across = workspaceAcrossHistoryFollow(entries, from, to, workspaceSettingsRef.current);
     if (!across) return;
     const restored = across.workspace;
     // Only when plates go away: then the plate count changes and the hook takes the flag back (Antigravity round 2).
     historyPlatesRef.current = across.viewFollows;
+    plateChangeRef.current = true;
     // The names, and how the plates lay (size, rows) where a step changed that: the bodies of that state already lie on
     // those plates, so they are not moved again (Antigravity round 37).
     updateProjectWorkspaceSettings(
@@ -8367,14 +8369,17 @@ export function LayerlingEditor({
   // Several build plates side by side (Discussion #456): the bar, the active plate and what its buttons do.
   const buildPlates = useBuildPlates({
     historyPlatesRef,
+    plateChangeRef,
     platesWrittenOutsideHistory,
     workspace: workspaceSettings,
     workspaceRef: workspaceSettingsRef,
     snapGridRef,
     shapes,
     shapesRef,
+    selectedIds,
     selectedIdsRef,
     selectedCount: selectedIds.length,
+    selectionFollowPaused: Boolean(historyViewState) || projectInteractionActive,
     overhangs,
     roundPlate: bedPrinter?.round === true,
     commitShapes: commitPlateShapes,
@@ -20815,8 +20820,8 @@ export function LayerlingEditor({
   }, [threadInsertCurrentFingerprint, threadInsertTool?.sourceId, threadInsertTool?.busy]);
 
   // Another build plate or project: the tool is put down, so one still waiting for its part does not take the first
-  // part clicked there.
-  useEffect(() => closeThreadInsert, [projectId, buildPlates.active, closeThreadInsert]);
+  // part clicked there. Selection-driven plate switches keep it open so clicking a body on another plate still picks it (#3372).
+  useEffect(() => closeThreadInsert, [projectId, buildPlates.plateSwitch, closeThreadInsert]);
 
   // The tool belongs to the body it was started for. Opened with nothing selected, the first part clicked becomes it.
   useEffect(() => {
@@ -25582,7 +25587,7 @@ export function LayerlingEditor({
   useEffect(() => {
     setAlignFramePickMode(false);
     setLayFlatPickMode(false);
-  }, [projectId, buildPlates.active]);
+  }, [projectId, buildPlates.plateSwitch]);
 
   useEffect(() => {
     if (!alignFramePickMode) return;

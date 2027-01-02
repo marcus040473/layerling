@@ -103,6 +103,28 @@ export function plateOfShape(workspace: PlateWorkspace, shape: WorkplaneShape): 
   return plateIndexAt(workspace, (footprint.minX + footprint.maxX) / 2, (footprint.minZ + footprint.maxZ) / 2);
 }
 
+/**
+ * The plate all selected bodies stand on, or null when nothing is selected, only one plate exists,
+ * or the selection spans more than one plate (Discussion #3372).
+ */
+export function sharedPlateOfSelection(
+  workspace: PlateWorkspace,
+  shapes: readonly WorkplaneShape[],
+  selectedIds: readonly string[],
+): number | null {
+  if (plateCount(workspace) <= 1 || selectedIds.length === 0) return null;
+  const ids = selectedIds.length === 1 ? null : new Set(selectedIds);
+  const singleId = selectedIds.length === 1 ? selectedIds[0] : null;
+  let shared: number | null = null;
+  for (const shape of shapes) {
+    if (ids ? !ids.has(shape.id) : shape.id !== singleId) continue;
+    const plate = plateOfShape(workspace, shape);
+    if (shared === null) shared = plate;
+    else if (shared !== plate) return null;
+  }
+  return shared;
+}
+
 /** How far a body's plate lies from the first one, on X: what the inspector takes off its X. */
 export function plateOffsetOfShape(workspace: PlateWorkspace, shape: WorkplaneShape): number {
   return plateCenterX(workspace, plateOfShape(workspace, shape));
