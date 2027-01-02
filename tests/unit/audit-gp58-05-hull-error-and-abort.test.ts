@@ -22,7 +22,9 @@ describe("Audit gp58-05: hullSelected and rebuildGroupFromParts handle kernel er
     expect(end).toBeGreaterThan(start);
     const body = editor.slice(start, end);
 
-    expect(body).toContain("buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal");
-    expect(body).toContain("buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), geometryAbortRef.current?.signal");
+    // A save in the background brings its own signal; everything else follows the editor's.
+    expect(body).toContain('const signal = options && "signal" in options ? options.signal : geometryAbortRef.current?.signal;');
+    expect(body).toContain("buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), signal, quiet), signal)");
+    expect(body).toContain("buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), signal, quiet), signal)");
   });
 });

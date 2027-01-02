@@ -189,7 +189,9 @@ describe("gp33-84: a see-through body stays see-through", () => {
     expect(source).toContain("[source, ...parts.map((part) => ({ ...part, transparent: source.transparent }))]");
     expect(source).toContain("[target, ...parts.map((part) => ({ ...part, transparent: target.transparent }))]");
     expect(source).toContain("[plate, ...bridges.map((bridge) => ({ ...bridge, transparent: plate.transparent }))]");
-    expect(source).toContain("transparent: rebuiltGroupTransparency(original, rebuilt)");
+    const rebuiltGroup = readFileSync(path.resolve("apps/web/src/lib/openGroupSave.ts"), "utf8");
+    expect(source).toContain("finalizeRebuiltGroup(original, result.group");
+    expect(rebuiltGroup).toContain("transparent: rebuiltGroupTransparency(original, rebuilt)");
     expect(source).not.toMatch(/transparent: (params\.)?transparent \|\| undefined/);
   });
 });
