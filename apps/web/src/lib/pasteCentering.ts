@@ -92,15 +92,17 @@ export function pasteAtShift(shapes: WorkplaneShape[], at: PasteSpot, gridStep =
   return { ...shift, x: wholeSteps(shift.x, plateMiddle.x), z: wholeSteps(shift.z, plateMiddle.z) };
 }
 
-/** How far a plain paste sets the copies from the originals, along x and z, at most. */
+/** How far a plain paste sets the copies aside along x and z when the spot is taken, at most. */
 export const PASTE_NUDGE = 12;
-/** The least a plain paste moves the copies, so a copy never lies exactly on its original. */
+/** The least a plain paste moves the copies when the spot is taken, so a copy never lies unseen on an identical body. */
 export const PASTE_NUDGE_MIN = 1;
+/** Tolerance (mm / degrees) for deciding whether a scene body already occupies the same spot as a pasted copy (#3373). */
+export const PASTE_SAME_TOLERANCE = 1e-3;
 
 /**
- * How far a plain paste moves the copies (Discussion #1764): half the larger side of what was copied, seen from above,
- * between 1 and 12 mm. A fixed 12 mm set the copy of a 3 mm part far out of view while zoomed in on it; large parts still
- * move the full 12 mm.
+ * How far a plain paste moves the copies when their spot is taken (Discussion #1764): half the larger side of what was
+ * copied, seen from above, between 1 and 12 mm. A fixed 12 mm set the copy of a 3 mm part far out of view while zoomed
+ * in on it; large parts still move the full 12 mm.
  *
  * With a snap grid set (`gridStep` in millimetres, 0 for off) the move is the nearest whole number of its steps, at
  * least one, so the copy of a part that lies on the grid lies on it too (Discussion #3034).
@@ -126,7 +128,96 @@ export function pasteNudgeFor(parts: { x: number; z: number; width?: number; dep
   return Number((Math.max(1, Math.round(nudge / gridStep)) * gridStep).toFixed(6));
 }
 
-export function pasteNudged<T extends { x: number; z: number; width?: number; depth?: number }>(copies: T[], originals: { x: number; z: number }[], gridStep = 0): T[] {
+export type PasteOccupancyBody = {
+  kind?: string;
+  x: number;
+  z: number;
+  elevation?: number;
+  width?: number;
+  depth?: number;
+  height?: number;
+  rotation?: number;
+  rotationX?: number;
+  rotationZ?: number;
+};
+
+const pasteAngleDiff = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+const cleanPasteCoord = (value: number) => (Math.abs(value) < 1e-9 ? 0 : Number(value.toFixed(6)));
+
+function sameBodyProfile(a: PasteOccupancyBody, b: PasteOccupancyBody, tol: number): boolean {
+  return (a.kind ?? "") === (b.kind ?? "")
+    && Math.abs((a.elevation ?? 0) - (b.elevation ?? 0)) <= tol
+    && Math.abs((a.width ?? 0) - (b.width ?? 0)) <= tol
+    && Math.abs((a.depth ?? 0) - (b.depth ?? 0)) <= tol
+    && Math.abs((a.height ?? 0) - (b.height ?? 0)) <= tol
+    && pasteAngleDiff(a.rotation ?? 0, b.rotation ?? 0) <= tol
+    && pasteAngleDiff(a.rotationX ?? 0, b.rotationX ?? 0) <= tol
+    && pasteAngleDiff(a.rotationZ ?? 0, b.rotationZ ?? 0) <= tol;
+}
+
+/**
+ * Places a plain paste in its final scene coordinates (#3373): exact spot when no identical body of `existing` already
+ * lies there, otherwise moved together by whole multiples of `pasteNudgeFor(copies, gridStep)` along +x/+z until free.
+ *
+ * Uses diagonal bucketing (`x - z`, invariant under equal +x/+z nudges) grouped by `kind` so even scenes with
+ * thousands of bodies resolve in one pass without scanning the scene per step.
+ */
+export function pasteNudged<T extends PasteOccupancyBody>(copies: T[], existing: readonly PasteOccupancyBody[] = [], gridStep = 0): T[] {
+  if (copies.length === 0 || existing.length === 0) return copies;
   const nudge = pasteNudgeFor(copies, gridStep);
-  return copies.map((copy, index) => ({ ...copy, x: (originals[index] ?? copy).x + nudge, z: (originals[index] ?? copy).z + nudge }));
+  if (!(nudge > 0)) return copies;
+  const tol = PASTE_SAME_TOLERANCE;
+  // Diagonal bucket width must exceed 2 * tol so neighbouring buckets (-1, 0, +1) capture every possible match.
+  const bucketWidth = 1;
+  const byKindAndDiag = new Map<string, Map<number, PasteOccupancyBody[]>>();
+  for (const body of existing) {
+    const kind = body.kind ?? "";
+    let diagMap = byKindAndDiag.get(kind);
+    if (!diagMap) {
+      diagMap = new Map();
+      byKindAndDiag.set(kind, diagMap);
+    }
+    const bucket = Math.floor((body.x - body.z) / bucketWidth);
+    let list = diagMap.get(bucket);
+    if (!list) {
+      list = [];
+      diagMap.set(bucket, list);
+    }
+    list.push(body);
+  }
+
+  const maxSteps = existing.length * copies.length + 1;
+  const blockedSteps = new Set<number>();
+  for (const copy of copies) {
+    const diagMap = byKindAndDiag.get(copy.kind ?? "");
+    if (!diagMap) continue;
+    const baseBucket = Math.floor((copy.x - copy.z) / bucketWidth);
+    for (let b = baseBucket - 1; b <= baseBucket + 1; b += 1) {
+      const candidates = diagMap.get(b);
+      if (!candidates) continue;
+      for (const body of candidates) {
+        const dx = body.x - copy.x;
+        const dz = body.z - copy.z;
+        if (Math.abs(dx - dz) > 2 * tol) continue;
+        if (!sameBodyProfile(copy, body, tol)) continue;
+        const lo = Math.max(0, Math.floor((Math.max(dx, dz) - tol) / nudge));
+        const hi = Math.min(maxSteps, Math.ceil((Math.min(dx, dz) + tol) / nudge));
+        for (let s = lo; s <= hi; s += 1) {
+          if (Math.abs(copy.x + s * nudge - body.x) <= tol && Math.abs(copy.z + s * nudge - body.z) <= tol) {
+            blockedSteps.add(s);
+          }
+        }
+      }
+    }
+  }
+
+  let step = 0;
+  while (step < maxSteps && blockedSteps.has(step)) step += 1;
+  if (step === 0) return copies;
+  const shift = step * nudge;
+  return copies.map((copy) => ({
+    ...copy,
+    x: cleanPasteCoord(copy.x + shift),
+    z: cleanPasteCoord(copy.z + shift),
+  }));
 }

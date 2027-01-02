@@ -12388,24 +12388,27 @@ export function LayerlingEditor({
     const existingIds = new Set(shapesRef.current.map((shape) => shape.id));
     const copies = cloneWorkplaneShapesWithFreshIds(sourceClipboard, "paste", existingIds).map((clone) => nameCopy(clone, copyNamePatterns(), true));
     // With "Paste in the middle and drop" the parts come together to the middle of the workplane and stand on it,
-    // wherever the other program had them (#876); else each is moved a little from where it was. Both
-    // this and "Paste here" move by whole steps of the snap grid (Discussion #3034).
+    // wherever the other program had them (#876); else a plain paste puts them in place on the active plate and only
+    // nudges them along when an identical body already lies there (#3373). Both this and "Paste here" move by whole
+    // steps of the snap grid (Discussion #3034).
     const plates = workspaceSettingsRef.current;
     const plate = at ? plateIndexAt(plates, at.origin.x, at.origin.z) : 0;
     const centering = at
       ? pasteAtShift(copies, at, snapGridStep(snapGridRef.current), { x: plateCenterX(plates, plate), z: plateCenterZ(plates, plate) })
       : workspaceSettings.pasteCentered ? madeToKeep(() => pasteCenteringShift(copies, placementWorkplaneRef.current)) : null;
-    const placed = centering
-      ? copies.map((shape) => ({
-        ...shape,
-        x: cleanNearZero(shape.x + centering.x),
-        z: cleanNearZero(shape.z + centering.z),
-        elevation: cleanNearZero((shape.elevation ?? 0) + centering.y),
-      }))
-      : pasteNudged(copies, sourceClipboard, snapGridStep(snapGridRef.current));
     // The copy is kept as if on the first plate: it lands on the plate you are on (Discussion #2124). Centred on a
     // workplane of a face, it stays where that workplane is, and pasted at the pointer where the pointer was.
-    const pasted = centering && (at || !placementWorkplaneIsBase(placementWorkplaneRef.current)) ? placed : ontoActivePlate(placed);
+    const pasted = centering
+      ? (() => {
+        const placed = copies.map((shape) => ({
+          ...shape,
+          x: cleanNearZero(shape.x + centering.x),
+          z: cleanNearZero(shape.z + centering.z),
+          elevation: cleanNearZero((shape.elevation ?? 0) + centering.y),
+        }));
+        return at || !placementWorkplaneIsBase(placementWorkplaneRef.current) ? placed : ontoActivePlate(placed);
+      })()
+      : pasteNudged(ontoActivePlate(copies), shapesRef.current, snapGridStep(snapGridRef.current));
     commitShapes([...shapesRef.current, ...pasted], pasted.map((shape) => shape.id), tPlural(pasted.length, "status.pastedOne", "status.pastedMany"));
   }, [clipboard, commitShapes, ontoActivePlate, workspaceSettings.pasteCentered]);
   pasteShapeRef.current = pasteShape;
