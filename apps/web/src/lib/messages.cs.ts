@@ -12097,7 +12097,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.vaseLampNotchHint": "Šířka výřezu ve spodním okraji pro napájecí kabel; 0 znamená bez výřezu.",
   "prop.vaseWaveStyleHint": "Profil vln kolem průřezu: měkká, špičatá, oblouky nebo lamely.",
   "prop.vaseTwistAlongHint": "Otáčí průřez rovnoměrně s výškou nebo podél zakřivené vnější stěny.",
-  "prop.vaseInnerShapeHint": "Nechá vnitřní stěnu sledovat vnější tvar nebo ji udělá kulatou.",
+  "prop.vaseInnerShapeHint": "Nechá vnitřní stěnu sledovat vnější tvar nebo ji udělá kulatou. Vzory zůstávají jen na vnější straně.",
   "prop.vaseCutoutEdgeHint": "Otvory u horní a spodní hranice čistě uřízne nebo ponechá jen celé otvory.",
   "prop.vasePatternFitHint": "Opakuje obrázek po celé váze nebo jej jednou obtočí jako pás dokola.",
   "prop.vasePatternInvertHint": "Prohodí vystouplé a zapuštěné části vzoru.",

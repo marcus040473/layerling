@@ -11775,7 +11775,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "전원 케이블을 빼기 위해 바닥 테두리에 파는 홈의 너비입니다. 0이면 없습니다.",
   "prop.vaseWaveStyleHint": "단면 둘레의 물결 모양입니다. 부드럽게, 뾰족하게, 아치형 또는 지느러미형 중 선택합니다.",
   "prop.vaseTwistAlongHint": "높이에 따라 단면을 균일하게 비틀거나 휘어진 외곽선을 따라 비틉니다.",
-  "prop.vaseInnerShapeHint": "안쪽 벽이 외곽선 모양을 따르게 하거나 단순한 원형으로 만듭니다.",
+  "prop.vaseInnerShapeHint": "안쪽 벽이 외곽선 모양을 따르게 하거나 단순한 원형으로 만듭니다. 패턴은 바깥쪽에만 남습니다.",
   "prop.vaseCutoutEdgeHint": "위아래 경계에 걸친 구멍을 깔끔하게 자르거나 온전한 구멍만 유지합니다.",
   "prop.vasePatternFitHint": "이미지를 화병 전체에 반복해 채우거나 둘레에 띠 형태로 한 바퀴만 감습니다.",
   "prop.vasePatternInvertHint": "패턴의 튀어나온 부분과 들어간 부분을 서로 바꿉니다.",

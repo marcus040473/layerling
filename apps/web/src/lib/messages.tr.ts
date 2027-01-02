@@ -11775,7 +11775,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.vaseLampNotchHint": "Güç kablosu için alt kenardaki çentiğin genişliği; yok için 0.",
   "prop.vaseWaveStyleHint": "Kesit etrafındaki dalgaların profili: yumuşak, sivri, kemerler veya kanatçıklar.",
   "prop.vaseTwistAlongHint": "Kesiti yükseklikle düzgün biçimde ya da kavisli dış kontur boyunca döndürür.",
-  "prop.vaseInnerShapeHint": "İç duvarın dış hattı izlemesini sağlar veya onu yuvarlak yapar.",
+  "prop.vaseInnerShapeHint": "İç duvarın dış hattı izlemesini sağlar veya onu yuvarlak yapar. Desenler yalnızca dış tarafta kalır.",
   "prop.vaseCutoutEdgeHint": "Üst ve alt sınırlardaki delikleri düzgünce keser ya da yalnızca tam delikleri bırakır.",
   "prop.vasePatternFitHint": "Resmi vazonun her yerinde yineler veya çepeçevre bir şerit olarak bir kez sarar.",
   "prop.vasePatternInvertHint": "Desenin kabartmalı ve çukur kısımlarını yer değiştirir.",
