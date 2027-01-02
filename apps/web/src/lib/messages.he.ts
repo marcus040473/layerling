@@ -2599,6 +2599,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "threadInsert.status.readFailed": "לא ניתן היה לקרוא את הצורה החדשה. יש לבחור את המקום שוב.",
   "threadInsert.status.pickAgain": "החלק השתנה: יש לבחור את המקום שוב.",
   "threadInsert.status.changedWhile": "החלק השתנה בינתיים.",
+  "status.notAddedUndone": "לא נוסף, כי בינתיים ביטלת צעד.",
   "threadInsert.status.changed": "החלק השתנה. המקום נבדק שוב.",
   "threadInsert.status.notReadable": "אי אפשר לקרוא את העקומה הזו בבטחה. לא נוצר חור.",
   "threadInsert.status.pickFace": "יש ללחוץ על פאה של הגוף הנבחר.",

@@ -2619,6 +2619,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "threadInsert.status.readFailed": "Nie udało się odczytać nowego kształtu. Wskaż miejsce jeszcze raz.",
   "threadInsert.status.pickAgain": "Bryła się zmieniła: wskaż miejsce jeszcze raz.",
   "threadInsert.status.changedWhile": "Bryła zmieniła się w międzyczasie.",
+  "status.notAddedUndone": "Nie dodano, bo w międzyczasie cofnięto krok.",
   "threadInsert.status.changed": "Bryła się zmieniła. Miejsce jest sprawdzane ponownie.",
   "threadInsert.status.notReadable": "Tej krzywizny nie da się bezpiecznie odczytać. Otwór nie powstanie.",
   "threadInsert.status.pickFace": "Kliknij ścianę zaznaczonej bryły.",

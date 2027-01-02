@@ -2532,6 +2532,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "새 도형을 읽을 수 없습니다. 위치를 다시 선택하세요.",
   "threadInsert.status.pickAgain": "부품이 변경되었습니다. 위치를 다시 선택하세요.",
   "threadInsert.status.changedWhile": "그사이에 부품이 변경되었습니다.",
+  "status.notAddedUndone": "그사이 한 단계를 실행 취소해서 추가하지 않았습니다.",
   "threadInsert.status.changed": "부품이 변경되어 위치를 다시 확인합니다.",
   "threadInsert.status.notReadable": "이 곡면은 안전하게 읽을 수 없어 구멍이 생성되지 않습니다.",
   "threadInsert.status.pickFace": "선택한 바디의 면을 클릭하세요.",

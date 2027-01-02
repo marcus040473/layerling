@@ -2532,6 +2532,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "Bentuk baharu tidak dapat dibaca. Pilih lokasi sekali lagi.",
   "threadInsert.status.pickAgain": "Bahagian berubah: pilih lokasi sekali lagi.",
   "threadInsert.status.changedWhile": "Bahagian telah berubah sementara itu.",
+  "status.notAddedUndone": "Tidak ditambah kerana anda membuat asal satu langkah sementara itu.",
   "threadInsert.status.changed": "Bahagian telah berubah. Lokasi diperiksa semula.",
   "threadInsert.status.notReadable": "Lengkung ini tidak dapat dibaca dengan selamat. Tiada lubang dibuat.",
   "threadInsert.status.pickFace": "Klik permukaan badan yang dipilih.",

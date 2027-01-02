@@ -2538,6 +2538,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "Az új alakzatot nem sikerült beolvasni. Válaszd ki újra a helyet.",
   "threadInsert.status.pickAgain": "A rész megváltozott: válaszd ki újra a helyet.",
   "threadInsert.status.changedWhile": "A rész időközben megváltozott.",
+  "status.notAddedUndone": "Nem került be, mert közben visszavontál egy lépést.",
   "threadInsert.status.changed": "A rész megváltozott. A hely ellenőrzése újra megtörténik.",
   "threadInsert.status.notReadable": "Ez a görbe nem olvasható be biztonságosan. Nem készült furat.",
   "threadInsert.status.pickFace": "Kattints a kijelölt test egyik lapjára.",

@@ -2538,6 +2538,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "Não foi possível ler a nova forma. Escolha o ponto de novo.",
   "threadInsert.status.pickAgain": "A peça mudou: escolha o ponto de novo.",
   "threadInsert.status.changedWhile": "A peça mudou nesse meio-tempo.",
+  "status.notAddedUndone": "Não foi adicionado porque você desfez uma etapa nesse meio-tempo.",
   "threadInsert.status.changed": "A peça mudou. O ponto é verificado de novo.",
   "threadInsert.status.notReadable": "Não é possível ler esta curva com segurança. Nenhum furo será criado.",
   "threadInsert.status.pickFace": "Clique numa face do sólido selecionado.",

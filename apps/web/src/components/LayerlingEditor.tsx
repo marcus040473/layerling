@@ -67,7 +67,7 @@ import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, validateJigsawMcpParams, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { automaticFlexiJoints, automaticFoldJoints, buildFlexiPreview, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, flexiDragJointPosition, flexiFitCustomPositions, flexiSpreadPositions, normalizeFlexiOptions, type FlexiExtent, type FlexiOptions } from "@/lib/flexiJoints";
-import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
+import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, hollowBoxHasFollowingParts, leaveBody, partsLaidOver, partsOverlayKeepingBody, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
@@ -225,7 +225,7 @@ import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_EDGE_BORDER, HOLE_PATTERN_MAX_HO
 import { holePatternAsksKernel, holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
-import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib/groupKeepParts";
+import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup, resizedDuplicateKeepPartsBaselines } from "@/lib/groupKeepParts";
 import { offersGroupResize } from "@/lib/groupScale";
 import { holeRoomSummary } from "@/lib/holeRoom";
 import { addCustomFontFile, customFontErrorMessage } from "@/lib/customFontFile";
@@ -302,7 +302,7 @@ import { pasteAtShift, pasteCenteringShift, pasteNudged, type PasteSpot } from "
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset, workplaneFootprintBounds } from "@/lib/workplaneCentering";
 import { measuredShapesExtent, pruneUnusedSharedViewportResources, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
-import { hasOneToOneCadComponentMapping } from "@/lib/cadModifierGroups";
+import { applyComponentEdgeTreatmentToGroup } from "@/lib/componentEdgeTreatment";
 import { EXACT_SINCE_MESH_NUMBERED, cadGridfinitySegmentCount, cadModifierEnclosureForShape, hasExactSinceMeshNumberedPart, meshNumberedEdgeEntry, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
@@ -344,7 +344,7 @@ import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch, turnsAtAll, withReadableAngles } from "@/lib/geometryRotation";
 import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned, shapePivotFromWorld, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { createLocalId } from "@/lib/localIds";
-import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
+import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, shapesAfterOpenGroupReturn, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
 import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAddition, exportNameWithoutEnding, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
@@ -572,7 +572,7 @@ import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separ
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { callOffGeometryTask, geometryWorkerUsable, meshHollowPositionsOffThread, meshHollowRunsInWorker, meshOffsetPositionsOffThread, sectionShellPositionsOffThread, openWallPositionsOffThread, openWallRunsInWorker, overhangFiguresOffThread, releaseIdleGeometryWorker, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
+import { callOffGeometryTask, geometryWorkerUsable, meshHollowPositionsOffThread, meshHollowRunsInWorker, meshOffsetPositionsOffThread, rejectOnAbort, sectionShellPositionsOffThread, openWallPositionsOffThread, openWallRunsInWorker, overhangFiguresOffThread, releaseIdleGeometryWorker, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
 import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/colorSplitShapes";
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -1633,43 +1633,6 @@ function applyShapeMoveDelta(source: WorkplaneShape, delta: ShapeMoveDelta): Wor
   return bakeShapeTransformIntoMesh({ ...moved, ...rotationFromQuaternion(delta.rotationDelta) });
 }
 
-function shapeCenterDistance(a: WorkplaneShape, b: WorkplaneShape) {
-  const ax = a.x;
-  const ay = (a.elevation ?? 0) + a.height / 2;
-  const az = a.z;
-  const bx = b.x;
-  const by = (b.elevation ?? 0) + b.height / 2;
-  const bz = b.z;
-  return Math.hypot(ax - bx, ay - by, az - bz);
-}
-
-function shapeDimensionDistance(a: WorkplaneShape, b: WorkplaneShape) {
-  return Math.hypot(shapeWidth(a) - shapeWidth(b), a.height - b.height, shapeDepth(a) - shapeDepth(b));
-}
-
-function matchCadComponentsToSources(sourceParts: WorkplaneShape[], componentPreviews: EdgeModifierComponentPreview[]) {
-  const candidates = componentPreviews.flatMap((component, componentIndex) =>
-    sourceParts.map((source, sourceIndex) => ({
-      component,
-      componentIndex,
-      sourceIndex,
-      score: shapeCenterDistance(component.shape, source) + shapeDimensionDistance(component.shape, source) * 0.25,
-    })),
-  );
-  candidates.sort((a, b) => a.score - b.score);
-
-  const usedComponents = new Set<number>();
-  const usedSources = new Set<number>();
-  const ownerToSourceIndex = new Map<number, number>();
-  candidates.forEach((candidate) => {
-    if (usedComponents.has(candidate.componentIndex) || usedSources.has(candidate.sourceIndex)) return;
-    usedComponents.add(candidate.componentIndex);
-    usedSources.add(candidate.sourceIndex);
-    ownerToSourceIndex.set(candidate.component.owner, candidate.sourceIndex);
-  });
-  return ownerToSourceIndex;
-}
-
 function groupedShapeWithComponentEdgeTreatment(
   base: WorkplaneShape,
   preview: WorkplaneShape,
@@ -1678,78 +1641,11 @@ function groupedShapeWithComponentEdgeTreatment(
   feature: NonNullable<WorkplaneShape["edgeTreatments"]>[number],
   createdAt: number,
 ) {
-  if (
-    !base.groupedShapes?.length ||
-    // A tapered or twisted/leaned group is sent to CAD as one baked final mesh
-    // because the parent deformation cannot be represented by its undeformed
-    // child primitives. Keep the treated result flattened instead of
-    // rebuilding a nested group that would reintroduce the old pre-deform
-    // children.
-    shapeHasShapeDeform(base) ||
-    // A part that grew in the kernel is not at its size here: the result stays one body.
-    sourceParts.some((part) => grownCadSources.has(part)) ||
-    !hasOneToOneCadComponentMapping(sourceParts.length, session.componentPreviews.map((component) => component.owner))
-  ) {
-    return null;
-  }
-
-  const edgeById = new Map(session.edges.map((edge) => [edge.id, edge]));
-  const ownerEdgeCounts = new Map<number, number>();
-  session.selectedEdgeIds.forEach((edgeId) => {
-    const owner = edgeById.get(edgeId)?.owner;
-    if (typeof owner !== "number") return;
-    ownerEdgeCounts.set(owner, (ownerEdgeCounts.get(owner) ?? 0) + 1);
+  return applyComponentEdgeTreatmentToGroup(base, preview, sourceParts, session, feature, createdAt, {
+    isGrown: (part) => grownCadSources.has(part),
+    recordPart: shapeWithEdgeTreatmentRecord,
+    finishGroup: linearPartInItsTurn,
   });
-  if (ownerEdgeCounts.size === 0) {
-    return null;
-  }
-
-  const ownerToSourceIndex = matchCadComponentsToSources(sourceParts, session.componentPreviews);
-  if (ownerToSourceIndex.size !== sourceParts.length) {
-    return null;
-  }
-  const componentByOwner = new Map(session.componentPreviews.map((component) => [component.owner, component]));
-  const updatedSources = [...sourceParts];
-  let changed = false;
-
-  ownerEdgeCounts.forEach((edgeCount, owner) => {
-    const sourceIndex = ownerToSourceIndex.get(owner);
-    const component = componentByOwner.get(owner);
-    if (sourceIndex === undefined || !component) return;
-    const source = sourceParts[sourceIndex];
-    const ownerFeature = { ...feature, edgeCount };
-    const retargeted = canonicalizeShape({
-      ...withPaintFinished(sourceParts[owner] ?? sourceParts[0], component.shape),
-      id: source.id,
-      name: source.name,
-      color: source.color,
-      hole: source.hole || undefined,
-      locked: source.locked,
-      hidden: source.hidden,
-      groupedShapes: source.groupedShapes,
-      groupedBaseWidth: source.groupedBaseWidth,
-      groupedBaseDepth: source.groupedBaseDepth,
-      groupedBaseHeight: source.groupedBaseHeight,
-    });
-    updatedSources[sourceIndex] = shapeWithEdgeTreatmentRecord(retargeted, source, ownerFeature, session.preserveEdgeSize, createdAt);
-    changed = true;
-  });
-
-  if (!changed) {
-    return null;
-  }
-
-  const elevation = preview.elevation ?? 0;
-  return linearPartInItsTurn(base, canonicalizeShape({
-    ...preview,
-    edgeResizeMode: session.preserveEdgeSize ? "preserve" : "scale",
-    edgeTreatments: base.edgeTreatments,
-    edgeTreatmentHistory: base.edgeTreatmentHistory?.length ? compactEdgeTreatmentHistory(base.edgeTreatmentHistory) : undefined,
-    groupedBaseWidth: shapeWidth(preview),
-    groupedBaseDepth: shapeDepth(preview),
-    groupedBaseHeight: preview.height,
-    groupedShapes: updatedSources.map((shape) => cloneAsGroupChild(shape, preview.x, preview.z, elevation)),
-  }));
 }
 
 function edgeTreatmentFeatureCount(shape: WorkplaneShape): number {
@@ -5273,6 +5169,7 @@ export function LayerlingEditor({
   const shellPreviewRunnerRef = useRef(createLatestJobRunner<WorkplaneShape>());
   // What the preview built last, with the key it was built for: kept in an instant when the tool is left (keepHollowing).
   const shellPreviewBuiltRef = useRef<{ key: string; shape: WorkplaneShape } | null>(null);
+  const shellKeepRef = useRef<{ target: WorkplaneShape; tool: NonNullable<typeof shellTool> } | null>(null);
   /** Cut out (#927, #3098): `hostId` gets cavities for all other bodies in `targetIds`, which stay as they are. */
   const [cutOutTool, setCutOutTool] = useState<{ targetIds: string[]; hostId: string; clearance: number; keepBoth: boolean; removeLoose: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
   // `ruin`: the other tool in which one body shows where another one is cut (Discussion #3107), the "punch" there the shape
@@ -7714,6 +7611,7 @@ export function LayerlingEditor({
       // Plates of another size (another printer) or in other rows: the bodies on the later plates keep their spot on theirs (#456).
       // Where that step is refused (History view, a locked shape), the plates stay as they are too: they moved away
       // under the bodies before (Antigravity round 33). Undo and Redo put the bodies back themselves (`bodiesAlreadyPlaced`).
+      let historyAmended = false;
       if (!options?.bodiesAlreadyPlaced) {
         if (plateLayoutChangesHistory(workspaceBefore, nextWorkspace)) {
           if (plateResizeRef.current?.(workspaceBefore, nextWorkspace) === false) return;
@@ -7727,10 +7625,12 @@ export function LayerlingEditor({
             }
             historyRef.current = amended;
             setHistory(amended);
+            historyAmended = true;
           }
         }
       }
       workspaceSettingsRef.current = nextWorkspace;
+      if (historyAmended) syncProjectShapes(shapesRef.current, true);
       if (!nextWorkspace.clickToPlaceShapes && (cruiseAssetRef.current || sketchCruisePrimitiveRef.current)) {
         setCruiseAsset(null);
         setSketchCruisePrimitive(null);
@@ -7755,7 +7655,7 @@ export function LayerlingEditor({
         sketchPlacementWorkplane: placementWorkplaneRef.current,
       });
     },
-    [onProjectWorkspaceChange, placementElevation, projectId],
+    [onProjectWorkspaceChange, placementElevation, projectId, syncProjectShapes],
   );
 
   const changeProjectUnits = useCallback((units: string) => {
@@ -7972,7 +7872,9 @@ export function LayerlingEditor({
     }
     historyRef.current = entries;
     setHistory(entries);
-  }, []);
+    // Persist the amended plateChange entry so reload -> Undo -> Redo does not revert to older plate names (Audit gp58-01).
+    syncProjectShapes(shapesRef.current, true);
+  }, [syncProjectShapes]);
 
   // Several build plates side by side (Discussion #456): the bar, the active plate and what its buttons do.
   const buildPlates = useBuildPlates({
@@ -11298,7 +11200,10 @@ export function LayerlingEditor({
         plan.targetPath,
         plan.newAngle,
         async (parts) => {
-          const built = await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, combined.signal);
+          const built = await rejectOnAbort(
+            buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, combined.signal),
+            combined.signal,
+          );
           if (!built.group) {
             lastBuildFailure = built.failureNotice;
             hadHole = built.hasHole || parts.some((part) => part.hole);
@@ -11503,6 +11408,9 @@ export function LayerlingEditor({
     const clones = cloneWorkplaneShapesWithFreshIds(selectedShapes, "copy");
     const duplicates = clones.map((clone, index) =>
       applyShapeMoveDelta(nameCopy(clone, copyNamePatterns()), deltas[index]));
+    for (const [id, baseline] of resizedDuplicateKeepPartsBaselines(clones, duplicates)) {
+      keptPartsBaselinesRef.current.set(id, baseline);
+    }
     commitShapes(
       [...shapes, ...duplicates],
       duplicates.map((shape) => shape.id),
@@ -11880,6 +11788,12 @@ export function LayerlingEditor({
     historyIndexRef.current = resolved.index;
     historyJumpRef.current += 1;
     keyRunRef.current = null;
+    // Undo/Redo closes an open Hollow/Offset panel without auto-applying its preview (which would wipe Redo),
+    // cancels any in-flight hollow/offset run, and drops a picked-up Carry selection (Audit gp58-01).
+    shellKeepRef.current = null;
+    shellRunRef.current += 1;
+    shellCancelAbortRef.current?.abort();
+    shellCancelAbortRef.current = null;
     shapesRef.current = resolved.shapes;
     selectedIdsRef.current = resolved.selectedIds;
     notesRef.current = resolved.notes;
@@ -11888,6 +11802,8 @@ export function LayerlingEditor({
     setHistoryIndex(resolved.index);
     setMateTool(null);
     setShapes(resolved.shapes);
+    setShellTool(null);
+    setCarryIds(null);
     setOpenGroupLevels(openGroupHistoryRef.current.get(resolved.entry.fingerprint) ?? []);
     setNotes(resolved.notes);
     setSelectedIds(resolved.selectedIds);
@@ -15333,11 +15249,14 @@ export function LayerlingEditor({
     if (!group) return fail(t("flexi.error.empty", { link: 1 }));
     const flexiBody = targets.find((shape) => !shape.hole);
     const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("flexi.name", { name: flexiBody ? displayShapeName(flexiBody) : "" }), groupOperation: "bundle" }), activeRotationPivot);
+    const paintRemoved = targets.some((shape) => lostItsColors(shape, body)) || (exportColorOrder(targets).length > 1 && exportColorOrder([body]).length <= 1);
     const consumed = new Set(targets.map((shape) => shape.id));
-    if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body], body.id, t(result.bend === "fold" ? "status.flexiFolded" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing }))) {
+    const flexiDone = t(result.bend === "fold" ? "status.flexiFolded" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing });
+    const notice = paintRemoved ? `${flexiDone.replace(/[.。]$/, "")}. ${t("status.paintCleared")}` : flexiDone;
+    if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body], body.id, notice)) {
       return { ok: false as const, message: commitRefusalRef.current ?? t("flexi.error.changed"), errorJoint: undefined };
     }
-    return { ok: true as const, id: body.id, joints: result.joints, links: result.links.length, swing: result.swing, axis: result.axis, bend: result.bend };
+    return { ok: true as const, id: body.id, joints: result.joints, links: result.links.length, swing: result.swing, axis: result.axis, bend: result.bend, paintRemoved };
   }, [commitShapes, selectedShapes, activeRotationPivot]);
 
   /** How long the bodies are along x and along z (the depth), as the flexi tool cuts them. */
@@ -15909,12 +15828,12 @@ export function LayerlingEditor({
         const fresh = shellInsertLaid(made.insert, box);
         const old = olds[0];
         const laid = old
-          ? canonicalizeShape({
+          ? canonicalizeShape(carryPreservedShapeMetadata(old, {
             ...fresh, id: old.id, name: old.name, color: old.color,
             ...lidPlaceAgain(old, { x: fresh.x, z: fresh.z, elevation: fresh.elevation, width: shapeWidth(fresh), depth: shapeDepth(fresh) }, box, how.clear === true),
             rotation: old.rotation, rotationX: old.rotationX, rotationZ: old.rotationZ, mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ, ...(old.locked ? { locked: old.locked } : {}),
             pinnedSizes: old.pinnedSizes, pinnedSelections: old.pinnedSelections,
-          })
+          }))
           : fresh;
         const gone = new Set(olds.slice(1).map((shape) => shape.id));
         shapes = old ? shapes.filter((shape) => !gone.has(shape.id)).map((shape) => shape.id === old.id ? laid : shape) : [...shapes, laid];
@@ -17639,7 +17558,6 @@ export function LayerlingEditor({
    * lost every setting. Cancel, the tool's own button and Apply close the tool themselves and are not meant here: by then
    * the tool is gone. A tool that shows an error, or is at work, keeps nothing.
    */
-  const shellKeepRef = useRef<{ target: WorkplaneShape; tool: NonNullable<typeof shellTool> } | null>(null);
   /**
    * The tool closed and what it showed laid on its body, as Apply lays it: what the preview built for these settings as it
    * is, else hollowed now. True once it is made, or the new body's id where the original was kept; false when it changed or went
@@ -18070,21 +17988,24 @@ export function LayerlingEditor({
       void (async () => {
         const rebuilt = await rehollowedShape(under, stale);
         if (!rebuilt) throw new Error("not rebuilt");
-        const textured = await surfaceTexturedAgain(rebuilt, stale, shapesRef.current, surfaceTextureAbortRef.current?.signal);
-        if (!textured) throw new Error("no texture");
-        // Its drawer goes by the box under the texture, and by the same rule as an untextured one's.
+        // Its lids and loose insert go by the box under the texture, before the texture is laid on it again (as changeLid does).
         const box = canonicalizeShape(rebuilt);
         const before = shapesRef.current.map((shape) => shape.id === stale.id ? box : shape);
-        const parts = mustFit ? { remade: 0, failed: null, ...await withInsertRemade(before, box, { clear: true }) } : null;
+        const follows = hollowBoxHasFollowingParts(shapesRef.current, box, stale);
+        const parts = follows ? await withPartsRemade(before, box, { clear: true }) : null;
         if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return;
         const refusal = parts ? drawerRefusal(box, parts) : null;
         if (refusal) {
           settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, refusal);
           return;
         }
-        if (replaceRebuiltShape(stale.id, fingerprint, textured, parts?.insert ? { before, after: parts.shapes } : undefined)) {
+        const remadeBox = parts?.shapes.find((shape) => shape.id === stale.id) ?? box;
+        const textured = await surfaceTexturedAgain(remadeBox, stale, parts?.shapes ?? shapesRef.current, surfaceTextureAbortRef.current?.signal);
+        if (!textured) throw new Error("no texture");
+        if (editorClosedRef.current || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return;
+        if (replaceRebuiltShape(stale.id, fingerprint, textured, partsOverlayKeepingBody(stale.id, box, before, parts))) {
           const said = drawerRebuildEditorRef.current.rebuiltNote(rebuilt);
-          setNotice(parts ? partsRemadeNote(said, parts) : said, Boolean(parts?.insertFailed));
+          setNotice(parts ? partsRemadeNote(said, parts) : said, Boolean(parts?.insertFailed || parts?.failed !== null));
         }
       })()
         .catch((error: unknown) => {
@@ -18103,7 +18024,7 @@ export function LayerlingEditor({
         });
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool, textureRebuildRound, withInsertRemade]);
+  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool, textureRebuildRound, withPartsRemade]);
 
   /**
    * "Fit the body to the neck" (issue #1482): the body's top made as wide as a standard's neck under the thread
@@ -22915,7 +22836,15 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.hulling"));
-    const result = await wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit));
+    let result: Awaited<ReturnType<typeof buildHullShapeFromSelection>>;
+    try {
+      result = await wholeOnThePage(() => buildHullShapeFromSelection(groupable, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal);
+    } catch (error) {
+      if (droppedUnderHistory(sourceProjectId)) return;
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
+      setNotice(localizedThrownError(error), true);
+      return;
+    }
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -22978,7 +22907,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.lofting"), true);
-    const result = await buildSketchLoftFromSelection(targets, options);
+    const result = await buildSketchLoftFromSelection(targets, { ...options, signal: geometryAbortRef.current?.signal });
     if (historyViewStateRef.current) {
       return fail(t("status.historyViewBlocksEdits"));
     }
@@ -23124,7 +23053,7 @@ export function LayerlingEditor({
       }
       const profiles = cookieCutterProfiles(outline, options);
       const color = targets[0].color;
-      const extrude = (profile: SketchProfile, height: number) => cadShapeFromSketchProfile(profile, height, null);
+      const extrude = (profile: SketchProfile, height: number) => cadShapeFromSketchProfile(profile, height, null, abortSignal);
       // An outline with steps shorter than the edge's chamfer cannot take it; the cutter is built with a flat top then, and says so.
       let edgeLeftOut = false;
       const extrudeWall = (profile: SketchProfile, height: number) => extrude(profile, height).catch((error: unknown) => {
@@ -23665,7 +23594,7 @@ export function LayerlingEditor({
     if (!historyViewStateRef.current) notesRef.current = notesPutBack(notesRef.current, session.notes);
     commitOpenGroupTransition(
       levels.slice(0, -1),
-      [...shapesRef.current.filter((shape) => !parts.has(shape.id)), session.original],
+      shapesAfterOpenGroupReturn(shapesRef.current, parts, session.original),
       session.original.id,
       message,
     );
@@ -23689,14 +23618,14 @@ export function LayerlingEditor({
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
       result = operation === "intersection"
-        ? await wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit))
+        ? await wholeOnThePage(() => buildIntersectionShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit), geometryAbortRef.current?.signal)
         : operation === "hull"
-          ? await wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }))
+          ? await wholeOnThePage(() => buildHullShapeFromSelection(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) }), geometryAbortRef.current?.signal)
           : operation === "blend"
           ? await buildBlendShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
-          ? await rebuildSketchLoft(original, original.hole ? buildParts.map((part) => withHoleMode(part, false)) : buildParts)
+          ? await rebuildSketchLoft(original, original.hole ? buildParts.map((part) => withHoleMode(part, false)) : buildParts, geometryAbortRef.current?.signal)
           : operation === "bundle"
           ? { group: madeToKeep(() => groupedShape(buildParts)) }
           : await buildGroupedShapeOffThread(buildParts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
@@ -23809,9 +23738,10 @@ export function LayerlingEditor({
       }
       const linked = parts.length ? withGroupLinksOnPart(byId.get(parts[0].id) ?? parts[0], original) : null;
       const linkedChanged = Boolean(linked && linked !== byId.get(parts[0].id));
-      const nextShapes = linkedChanged
+      const nextShapes = relinkCrossBodyLinks(linkedChanged
         ? shapesRef.current.map((shape) => (shape.id === linked!.id ? linked! : shape))
-        : shapesRef.current;
+        : shapesRef.current);
+      const shapesChanged = linkedChanged || nextShapes !== shapesRef.current;
       // The group is not coming back: its notes go to the part left, or stay where they stand.
       // Compute before commitOpenGroupTransition so held group notes are re-anchored rather than detached, and written in the same Undo step.
       const notesLeft = notesAfterShapeChange(
@@ -23820,10 +23750,10 @@ export function LayerlingEditor({
         nextShapes,
         new Set(outer.map((level) => level.original.id)),
       );
-      if (linkedChanged) {
+      if (shapesChanged) {
         // The part takes over the group's links: a step of its own, so Undo gives the group back as it was.
         notesRef.current = notesLeft;
-        commitOpenGroupTransition(outer, nextShapes, linked!.id, t("status.groupOnePartLeft"));
+        commitOpenGroupTransition(outer, nextShapes, linked?.id ?? [], t("status.groupOnePartLeft"));
       } else {
         if (notesLeft !== notesRef.current) {
           setOpenGroupLevels(outer);
@@ -23869,7 +23799,7 @@ export function LayerlingEditor({
         && lidGroupBoxChanged(madeToKeep(() => restoreGroupedChildren(original.hidden ? { ...original, hidden: false } : original)), parts);
       commitOpenGroupTransition(
         openGroupsRef.current.slice(0, -1).map((level, index, outer) => (index === outer.length - 1 ? withPaintOfClosedGroup(level, original.id, regrouped, parts, session.painted) : level)),
-        [...shapesRef.current.filter((shape) => !partIds.has(shape.id)), regrouped],
+        shapesAfterOpenGroupReturn(shapesRef.current, partIds, regrouped),
         regrouped.id,
         message,
       );
@@ -23978,7 +23908,7 @@ export function LayerlingEditor({
     if (rest.length < 2) {
       // Nothing left to group: the other part takes the group's place.
       const left = rest[0] ? withGroupLinksOnPart(rest[0], group) : undefined;
-      const held = commitGroupPartsStep(place(shapesRef.current.flatMap((shape) => (shape.id === group.id ? (left ? [left] : []) : [shape]))), taken.id, `${message} ${t("status.groupOnePartLeft")}`);
+      const held = commitGroupPartsStep(relinkCrossBodyLinks(place(shapesRef.current.flatMap((shape) => (shape.id === group.id ? (left ? [left] : []) : [shape])))), taken.id, `${message} ${t("status.groupOnePartLeft")}`);
       if (held) return refuseOpenGroupStep(held);
       return { ok: true, message, partIds: left ? [taken.id, left.id] : [taken.id] };
     }
@@ -23997,7 +23927,7 @@ export function LayerlingEditor({
       }
       if (!result.group) return refuseOpenGroupStep(result.failure);
       const regrouped = result.group;
-      const held = commitGroupPartsStep(place(shapesRef.current.map((shape) => (shape.id === group.id ? regrouped : shape))), taken.id, result.mergeWarning || message, false, (current) => notesAfterGroupPartsChange(current, group, regrouped, { taken }));
+      const held = commitGroupPartsStep(relinkCrossBodyLinks(place(shapesRef.current.map((shape) => (shape.id === group.id ? regrouped : shape)))), taken.id, result.mergeWarning || message, false, (current) => notesAfterGroupPartsChange(current, group, regrouped, { taken }));
       if (held) return refuseOpenGroupStep(held);
       return { ok: true, message, partIds: [taken.id], groupId: regrouped.id };
     } finally {
@@ -24930,11 +24860,14 @@ export function LayerlingEditor({
     // Every brick a body of its own: straight blocks on the body as it is, no relief.
     if (laysLooseBricks(settings, layers) && !source.hole) {
       let laid: Awaited<ReturnType<typeof bodyWithLooseBricks>>;
+      const combined = combineAbortSignals(surfaceTextureAbortRef.current?.signal, runAbort.signal);
       try {
-        laid = await bodyWithLooseBricks(source, current, { ...settings, masks }, shapesRef.current);
+        laid = await bodyWithLooseBricks(source, current, { ...settings, masks }, shapesRef.current, combined.signal);
       } catch (error) {
         if (gone()) return dropped();
         return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
+      } finally {
+        combined.dispose();
       }
       if (overtaken() || geometryAbortRef.current?.signal.aborted) return dropped();
       if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return dropped();
@@ -25894,11 +25827,17 @@ export function LayerlingEditor({
   /** The icon tag window's OK: the SVG (or the traced picture) as a new icon tag on the plate, selected. */
   const createIconTag = useCallback(async (source: IconSource, width: number) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++iconTagCreateRunRef.current;
     const built = await iconTagFromSvg(source.name, source.svg, width, Boolean(source.picture));
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, iconTagCreateRunRef, run)) return;
     if (iconTagCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    // After an Undo a new body would wipe the steps left to redo; where none are left it goes in (Audit gp58-01).
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+      setNotice(t("status.notAddedUndone"), true);
+      return;
+    }
     // On the middle of the plate you are on, as a new shape lands (Antigravity round 27).
     const [tag] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, tag], [tag.id], t("status.iconTagAdded", { name: displayShapeName(tag) }))) return;
@@ -25919,11 +25858,16 @@ export function LayerlingEditor({
   /** The QR code window's OK (#553): the code as a new body on the plate's middle, selected. */
   const createQrCode = useCallback(async (settings: QrCodeSettings, width: number) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++qrCodeCreateRunRef.current;
     const built = await qrCodeShape(settings, width, workspaceSettingsRef.current.booleanTriangleLimit);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, qrCodeCreateRunRef, run)) return;
     if (qrCodeCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+      setNotice(t("status.notAddedUndone"), true);
+      return;
+    }
     const [shape] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.qrCodeAdded"))) return;
     setQrCodePanelOpen(false);
@@ -26221,10 +26165,15 @@ export function LayerlingEditor({
   /** The SBC board from the library (#1098): the default board, standing on the workplane at the point, selected. */
   const placeSbcBoard = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("sbcBoard.building"), true);
     try {
       const built = await wholeOnThePage(() => sbcBoardShape({ board: DEFAULT_SBC_BOARD, clearance: 0, reach: 0 }, workspaceSettingsRef.current.booleanTriangleLimit));
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("status.notAddedUndone"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.sbcBoardAdded", { name: displayShapeName(shape) }));
@@ -26238,10 +26187,15 @@ export function LayerlingEditor({
   /** The fan from the library (Discussion #1962): the default fan, standing on the workplane at the point, selected. */
   const placeFan = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("fan.building"), true);
     try {
       const built = await fanShape({ fan: DEFAULT_FAN, clearance: 0 });
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("status.notAddedUndone"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.fanAdded", { name: displayShapeName(shape) }));
@@ -26255,10 +26209,15 @@ export function LayerlingEditor({
   /** The stepper motor from the library: the default motor, standing on the workplane at the point, selected. */
   const placeStepperMotor = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("stepperMotor.building"), true);
     try {
       const built = await stepperMotorShape({ motor: DEFAULT_STEPPER_MOTOR, clearance: 0 }, workspaceSettingsRef.current.booleanTriangleLimit);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("status.notAddedUndone"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
@@ -26305,11 +26264,16 @@ export function LayerlingEditor({
    */
   const placeFrenchCleat = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("frenchCleat.building"), true);
     try {
       const play = getPrinterPlay();
       const built = await wholeOnThePage(() => frenchCleatShape({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }) }));
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("status.notAddedUndone"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.frenchCleatAdded", { name: displayShapeName(shape) }));
@@ -26326,6 +26290,7 @@ export function LayerlingEditor({
    */
   const placeEnergyChain = useCallback(async (point?: PlacementPoint) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("energyChain.building"), true);
     try {
       // The printer's measured play, where there is one, held to the chain's limits.
@@ -26337,6 +26302,10 @@ export function LayerlingEditor({
       if (geometryAbortRef.current?.signal.aborted) return;
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       if (droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("status.notAddedUndone"), true);
+        return;
+      }
       const base = horizontalPlacementWorkplane();
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, point ?? newShapeOrigin(base)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.energyChainAdded", { name: displayShapeName(shape) }));
@@ -26367,7 +26336,7 @@ export function LayerlingEditor({
       }
       // After an Undo the piece would wipe the steps left to redo. Where there are none, nothing is lost and it goes in.
       if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return { error: t("threadInsert.status.changedWhile") };
       }
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
@@ -26800,9 +26769,14 @@ export function LayerlingEditor({
       return;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     try {
       const prepared = await prepareImportedImage(file);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("status.notAddedUndone"), true);
+        return;
+      }
       const name = file.name.replace(/\.[^.]+$/, "") || t("referenceImage.title");
       const image = placeSketchShape(referenceImageShape(prepared, name, createLocalId("reference-image")), placementWorkplaneRef.current, null);
       const bytes = dataUrlByteLength(prepared.dataUrl);
@@ -27609,7 +27583,7 @@ export function LayerlingEditor({
     backUpMyShapes, loadMyShapeFiles,
   } = useCustomShapes({
     sharedProjectsEnabled, setNotice, commitShapes, setProjectAssets, downloadBlob: downloadBlobFile,
-    shapesRef, selectedIdsRef, notesRef, historyViewStateRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef,
+    shapesRef, selectedIdsRef, notesRef, historyViewStateRef, historyJumpRef, historyIndexRef, historyRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef,
     newShapeOrigin: buildPlates.newShapeOrigin,
   });
   const noticeError = (error: unknown) => setNotice(localizedThrownError(error));
@@ -31371,6 +31345,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_qr_code") {
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const text = typeof params.text === "string" ? params.text : "";
         if (!text) throw new Error("create_qr_code needs a text");
         const errorCorrection = params.errorCorrection ?? "M";
@@ -31397,7 +31372,7 @@ export function LayerlingEditor({
         if (settings.style === "engraved" && settings.codeHeight > settings.plateThickness - 0.2 + 1e-9) throw new Error("The engraving must be at least 0.2 mm shallower than the plate");
         const width = typeof params.width === "number" ? params.width : DEFAULT_QR_WIDTH;
         const built = await qrCodeShape(settings, width, workspaceSettingsRef.current.booleanTriangleLimit);
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the QR code");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the QR code");
         const base = {
           ...built,
           ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
@@ -31416,6 +31391,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_sbc_board") {
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const board = params.board ?? DEFAULT_SBC_BOARD;
         if (typeof board !== "string" || !SBC_BOARD_ORDER.includes(board as SbcBoardType)) throw new Error(`board must be one of ${SBC_BOARD_ORDER.join(", ")}`);
         const clearance = params.clearance ?? 0;
@@ -31442,7 +31418,7 @@ export function LayerlingEditor({
           ...(typeof upReach === "number" ? { upReach } : {}),
           ...(typeof buttonReach === "number" && buttonReach > 0 ? { buttonReach } : {}),
         }, workspaceSettingsRef.current.booleanTriangleLimit);
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the SBC board");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the SBC board");
         const base = {
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -31456,6 +31432,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_fan") {
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const fan = params.fan ?? DEFAULT_FAN;
         if (typeof fan !== "string" || !FAN_ORDER.includes(fan as FanType)) throw new Error(`fan must be one of ${FAN_ORDER.join(", ")}`);
         const clearance = params.clearance ?? 0;
@@ -31473,7 +31450,7 @@ export function LayerlingEditor({
         mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
         const { asHole } = mcpReadSwitches(params, ["asHole"]);
         const built = await fanShape({ fan: fan as FanType, clearance, ...reaches });
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the fan");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the fan");
         const base = {
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -31622,8 +31599,9 @@ export function LayerlingEditor({
         const play = input.play ?? getPrinterPlay();
         const settings = normalizeFrenchCleatSettings({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }), ...input }) ?? FRENCH_CLEAT_DEFAULTS;
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const built = await wholeOnThePage(() => frenchCleatShape(settings));
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the French cleat");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the French cleat");
         const shape = canonicalizeShape({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -31637,6 +31615,7 @@ export function LayerlingEditor({
       if (command.action === "create_energy_chain") {
         // An energy chain as the library places it: every setting optional, each within its limits.
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         if (params.size !== undefined && !(ENERGY_CHAIN_SIZES as readonly string[]).includes(params.size as string)) throw new Error(`size must be one of ${ENERGY_CHAIN_SIZES.join(", ")}`);
         for (const key of ["windows", "ends"] as const) {
           if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
@@ -31659,7 +31638,7 @@ export function LayerlingEditor({
           ...(typeof params.lengthMm === "number" ? { links: linksForLength(size, ends, params.lengthMm) } : {}),
         }) ?? DEFAULT_ENERGY_CHAIN;
         const built = await energyChainShape(settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the energy chain");
+        if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1)) throw new Error("The project changed while creating the energy chain");
         const shape = canonicalizeShape({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -31983,7 +31962,7 @@ export function LayerlingEditor({
         const made = currentShapes().find((shape) => shape.id === result.id);
         const { clearance, size, positions } = normalizeFlexiOptions(asked);
         return withMcpLimitNote(
-          { object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend },
+          { object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend, ...(result.paintRemoved ? { paintRemoved: true } : {}) },
           asked,
           { joints: positions ? undefined : result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size },
         );
@@ -32635,7 +32614,7 @@ export function LayerlingEditor({
           if (!settings.patternPart) throw new Error("brickLoose needs patternPart true");
           if (!laysLooseBricks(settings, layerSettings)) throw new Error("brickLoose needs the bricks to be the only layer");
           if (source.hole) throw new Error("A hole cannot get loose bricks");
-          const { made, count, plaster, curved, tooMany } = await bodyWithLooseBricks(source, target, settings, currentShapes());
+          const { made, count, plaster, curved, tooMany } = await bodyWithLooseBricks(source, target, settings, currentShapes(), surfaceTextureAbortRef.current?.signal);
           if (findShape(target.id) !== target) throw new Error("The object changed while the bricks were computed; texture it again");
           if (tooMany) throw new Error(`These would be more than ${LOOSE_BRICKS_MAX} loose bricks: make spacing and brickHeight larger, or pick fewer faces`);
           if (!made) throw new Error(curved ? "Loose bricks lie on flat faces only, and every face that would get them is round" : "No part of this body gets the pattern: check faces, outside and inside, bottomFree and topFree, and zoneFrom and zoneTo");
@@ -32647,7 +32626,7 @@ export function LayerlingEditor({
         // The pattern as a part of its own: raised or cut in, the same on every layer - else there would be no body under it.
         if (settings.patternPart && !surfacePatternPartWay(settings, layerSettings)) throw new Error("patternPart needs the pattern raised (direction outward) or cut in (inward), the same on every layer");
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-        let layerPositions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source));
+        let layerPositions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source), surfaceTextureAbortRef.current?.signal);
         for (const layer of surfaceTextureLayersToMake(settings, layerSettings)) {
           const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions), undefined, surfaceTextureAbortRef.current?.signal);
           outcomes.push(made);
@@ -37336,6 +37315,7 @@ export function LayerlingEditor({
     const { importFailureReason, importFailureSummary, importModelFiles } = modelImport;
     const result = await importModelFiles(selected, {
       cancelled: () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId,
+      signal: geometryAbortRef.current?.signal,
       svgKeepPagePosition: importOptions?.keepSvgPage,
       // Through the AI bridge it is asked for in the call; in the editor the import window's setting counts (Issue #1939).
       keepMeshPosition: importOptions?.keepMeshPosition,
@@ -37350,10 +37330,10 @@ export function LayerlingEditor({
       // An SVG comes in as a sketch body, its fill changeable afterwards (#197); should the
       // kernel build it differently from the mesh, the mesh stays.
       // A DXF comes in as sketch bodies of its outlines, its holes loose holes beside them (#774).
-      sketchFromProfile: async (profile, height) => canonicalizeShape(await cadShapeFromSketchProfile(profile, height)),
+      sketchFromProfile: async (profile, height) => canonicalizeShape(await cadShapeFromSketchProfile(profile, height, null, geometryAbortRef.current?.signal)),
       svgAsSketch: async (mesh, profile, keepsPlace) => {
         const closedBody = async (source: SketchProfile) => {
-          const body = await cadShapeFromSketchProfile(source, mesh.height).catch(() => null);
+          const body = await cadShapeFromSketchProfile(source, mesh.height, null, geometryAbortRef.current?.signal).catch(() => null);
           return body && svgSketchIsClosed(body) ? body : null;
         };
         let built = await closedBody(profile);
@@ -41354,9 +41334,9 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
   const layers = (stale.surfaceTextureLayers ?? []).map(surfaceTextureAsMade);
   // Bricks someone worked on are not laid anew unasked.
   if (looseBricksChanged(stale)) return null;
-  if (laysLooseBricks(settings, layers) && !rebuilt.hole) return (await bodyWithLooseBricks(rebuilt, stale, settings, shapes)).made;
+  if (laysLooseBricks(settings, layers) && !rebuilt.hole) return (await bodyWithLooseBricks(rebuilt, stale, settings, shapes, signal)).made;
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-  let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt));
+  let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt), signal);
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {
     const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapes, positions), undefined, signal);
     outcomes.push(made);

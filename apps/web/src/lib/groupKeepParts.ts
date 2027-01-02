@@ -39,6 +39,25 @@ export function groupsToKeepParts(before: ReadonlyMap<string, WorkplaneShape>, a
   });
 }
 
+/**
+ * Baselines for Smart Duplicate copies (`duplicateSelected`) that were resized by the duplicate step itself:
+ * a fresh copy id is not in the prior scene, so `groupsToKeepParts` would otherwise leave a `keepParts` duplicate
+ * permanently stretched. Plain (non-resizing) duplicates keep their size and are left untouched.
+ */
+export function resizedDuplicateKeepPartsBaselines(
+  clones: readonly WorkplaneShape[],
+  duplicates: readonly WorkplaneShape[],
+): Array<[string, WorkplaneShape]> {
+  const baselines: Array<[string, WorkplaneShape]> = [];
+  for (let index = 0; index < duplicates.length; index += 1) {
+    const clone = clones[index];
+    const duplicate = duplicates[index];
+    if (!clone || !duplicate || duplicate.locked || !groupKeepsPartsOnResize(duplicate) || !groupStretched(duplicate)) continue;
+    if (!sameSize(clone, duplicate)) baselines.push([duplicate.id, clone]);
+  }
+  return baselines;
+}
+
 /** The groups set to keep their parts that were just resized but stretch everything instead, mirrored or tapered. */
 export function groupsStretchedInstead(before: ReadonlyMap<string, WorkplaneShape>, after: readonly WorkplaneShape[]): WorkplaneShape[] {
   return after.filter((shape) => {

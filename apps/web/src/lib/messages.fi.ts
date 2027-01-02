@@ -2532,6 +2532,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "Uutta muotoa ei voitu lukea. Valitse kohta uudelleen.",
   "threadInsert.status.pickAgain": "Osa muuttui: valitse kohta uudelleen.",
   "threadInsert.status.changedWhile": "Osa muuttui sillä välin.",
+  "status.notAddedUndone": "Ei lisätty, koska kumosit vaiheen sillä välin.",
   "threadInsert.status.changed": "Osa on muuttunut. Kohta tarkistetaan uudelleen.",
   "threadInsert.status.notReadable": "Tätä käyrää ei voi lukea luotettavasti. Reikää ei tehdä.",
   "threadInsert.status.pickFace": "Napsauta valitun kappaleen pintaa.",

@@ -553,13 +553,13 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     const commits: unknown[] = [];
 
     const placeSbcBoard = new Function(
-      "useCallback", "projectInfoRef", "geometryAbortRef", "droppedUnderHistory",
+      "useCallback", "projectInfoRef", "historyJumpRef", "historyIndexRef", "historyRef", "geometryAbortRef", "droppedUnderHistory",
       "setNotice", "t", "wholeOnThePage", "sbcBoardShape", "DEFAULT_SBC_BOARD", "workspaceSettingsRef",
       "placementWorkplaneRef", "canonicalizeShape", "placementPatchForNewShape", "newShapeOrigin",
       "commitShapes", "shapesRef", "displayShapeName", "localizedError",
       sbcCode,
     )(
-      (cb: unknown) => cb, projectInfoRef, geometryAbortRef, () => false,
+      (cb: unknown) => cb, projectInfoRef, { current: 0 }, { current: 0 }, { current: [] }, geometryAbortRef, () => false,
       (m: string) => notices.push(m), (k: string) => k, () => sbcGate, () => ({}), "pi", { current: { booleanTriangleLimit: 100000 } },
       { current: {} }, (s: unknown) => s, () => ({}), () => ({ x: 0, y: 0, z: 0 }),
       (next: unknown) => { commits.push(next); return true; }, { current: [] }, () => "SBC", (m: string) => m,

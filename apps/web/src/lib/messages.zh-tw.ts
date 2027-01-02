@@ -2500,6 +2500,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "無法讀取新的形狀。請重新點擊位置。",
   "threadInsert.status.pickAgain": "零件已變更：請重新點擊位置。",
   "threadInsert.status.changedWhile": "零件在此期間已變更。",
+  "status.notAddedUndone": "未加入，因為你在這段期間復原了一個步驟。",
   "threadInsert.status.changed": "零件已變更，正在重新檢查該位置。",
   "threadInsert.status.notReadable": "無法可靠讀取這條曲線，不會建立孔。",
   "threadInsert.status.pickFace": "點擊所選實體的一個面。",

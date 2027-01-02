@@ -2848,6 +2848,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "threadInsert.status.readFailed": "Nový tvar se nepodařilo přečíst. Vyberte místo znovu.",
   "threadInsert.status.pickAgain": "Díl se změnil: vyberte místo znovu.",
   "threadInsert.status.changedWhile": "Díl se mezitím změnil.",
+  "status.notAddedUndone": "Nepřidáno, protože byl mezitím vrácen krok zpět.",
   "threadInsert.status.changed": "Díl se změnil. Místo se kontroluje znovu.",
   "threadInsert.status.notReadable": "Tuto křivku nelze bezpečně přečíst. Otvor se nevytvoří.",
   "threadInsert.status.pickFace": "Klikněte na plochu vybraného tělesa.",

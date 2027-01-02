@@ -25,15 +25,15 @@ describe("Audit gp-11: MCP async guards in LayerlingEditor", () => {
 
     const qr = sliceBetween('if (command.action === "create_qr_code") {', 'if (command.action === "create_sbc_board") {');
     expect(qr).toContain("const sourceProjectId = projectInfoRef.current.projectId;");
-    expect(qr).toContain("if (projectInfoRef.current.projectId !== sourceProjectId)");
+    expect(qr).toContain("if (projectInfoRef.current.projectId !== sourceProjectId");
 
     const sbc = sliceBetween('if (command.action === "create_sbc_board") {', 'if (command.action === "create_fan") {');
     expect(sbc).toContain("const sourceProjectId = projectInfoRef.current.projectId;");
-    expect(sbc).toContain("if (projectInfoRef.current.projectId !== sourceProjectId)");
+    expect(sbc).toContain("if (projectInfoRef.current.projectId !== sourceProjectId");
 
     const fan = sliceBetween('if (command.action === "create_fan") {', 'if (command.action === "create_folding_handle") {');
     expect(fan).toContain("const sourceProjectId = projectInfoRef.current.projectId;");
-    expect(fan).toContain("if (projectInfoRef.current.projectId !== sourceProjectId)");
+    expect(fan).toContain("if (projectInfoRef.current.projectId !== sourceProjectId");
   });
 
   it("guards target/project and sketchActiveRef after await in sketch_from_face, sketch_from_outline, sketch_from_section", () => {

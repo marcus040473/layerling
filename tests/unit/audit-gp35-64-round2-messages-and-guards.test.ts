@@ -121,12 +121,12 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
     const iconJumpRef = { current: 0 };
     const iconCommits: unknown[] = [];
     const createIconTag = new Function(
-      "useCallback", "projectInfoRef", "historyJumpRef", "iconTagCreateRunRef", "iconTagFromSvg",
+      "useCallback", "projectInfoRef", "historyJumpRef", "historyIndexRef", "historyRef", "iconTagCreateRunRef", "iconTagFromSvg",
       "geometryAbortRef", "droppedUnderHistory", "historyViewStateRef", "ontoActivePlate",
       "commitShapes", "shapesRef", "t", "displayShapeName", "setIconTagPanelOpen", "setNotice",
       createIconCode,
     )(
-      (cb: unknown) => cb, { current: { projectId: "p1" } }, iconJumpRef, { current: 0 },
+      (cb: unknown) => cb, { current: { projectId: "p1" } }, iconJumpRef, { current: 0 }, { current: [] }, { current: 0 },
       async () => { await new Promise<void>((r) => { releaseIcon = r; }); return { id: "ic-1" }; },
       { current: new AbortController() }, () => false, { current: null }, (a: unknown) => a,
       (n: unknown) => { iconCommits.push(n); return true; }, { current: [] }, (k: string) => k, () => "icon", () => undefined, () => undefined,

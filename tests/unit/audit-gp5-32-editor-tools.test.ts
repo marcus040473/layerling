@@ -45,7 +45,7 @@ describe("Audit gp5-32: LayerlingEditor tool lifecycle & settings guards", () =>
 
     const panelIdx = src.indexOf("const turned = patch.bend && patch.bend !== current.bend");
     expect(panelIdx).toBeGreaterThan(-1);
-    const panelBlock = src.slice(panelIdx, panelIdx + 550);
+    const panelBlock = src.slice(panelIdx, src.indexOf("onApply={applyFlexiTool}", panelIdx));
     expect(panelBlock).toContain("endMax");
   });
 

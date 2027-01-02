@@ -9229,6 +9229,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "threadInsert.status.readFailed": "Nove oblike ni bilo mogoče prebrati. Izberi mesto znova.",
   "threadInsert.status.pickAgain": "Telo se je spremenilo: izberi mesto znova.",
   "threadInsert.status.changedWhile": "Telo se je medtem spremenilo.",
+  "status.notAddedUndone": "Ni dodano, ker je bil medtem razveljavljen korak.",
   "threadInsert.status.changed": "Telo se je spremenilo. Mesto se preveri znova.",
   "threadInsert.status.notReadable": "Te krivulje ni mogoče varno prebrati. Luknja se ne naredi.",
   "threadInsert.status.pickFace": "Klikni ploskev izbranega telesa.",

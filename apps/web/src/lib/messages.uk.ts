@@ -2683,6 +2683,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "threadInsert.status.readFailed": "Не вдалося прочитати нову фігуру. Виберіть місце ще раз.",
   "threadInsert.status.pickAgain": "Деталь змінилася: виберіть місце ще раз.",
   "threadInsert.status.changedWhile": "Тим часом деталь змінилася.",
+  "status.notAddedUndone": "Не додано: за цей час було скасовано крок.",
   "threadInsert.status.changed": "Деталь змінилася. Місце перевіряється ще раз.",
   "threadInsert.status.notReadable": "Цю криву неможливо надійно прочитати. Отвір не створюється.",
   "threadInsert.status.pickFace": "Клацніть грань вибраного тіла.",

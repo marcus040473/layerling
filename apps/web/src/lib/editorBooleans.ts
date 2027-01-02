@@ -43,7 +43,7 @@ import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { drawnMeshVolume, meshWithShellsApart, MORE_SHAKES, sameVolume, shakenMesh, SHAKES } from "@/lib/touchingShells";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, withShellsJoined, type SplitConnectorRoom } from "@/lib/manifoldSplit";
-import { cutMeshAlongPaint, knownExportFaceColors, paintedWorldMesh, paintOfExportFaces, rememberExportFaceColors } from "@/lib/paintMesh";
+import { cutMeshAlongPaint, facesBelow, knownExportFaceColors, paintedWorldMesh, paintOfExportFaces, rememberExportFaceColors } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { plateCount, plateOfShape, type PlateWorkspace } from "@/lib/buildPlates";
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
@@ -2791,9 +2791,15 @@ export async function stretchShapeByPlane(
       // Never past the body's end, where a part beyond thinner than the overlap would leave it sticking out.
       const reach = beyondPart ? Math.min(over + 2 * STRETCH_OVERLAP, top - plane.position + STRETCH_OVERLAP) : top - plane.position + STRETCH_OVERLAP;
       const filler = drawnOut(plane.position - 2e-3, plane.position - STRETCH_OVERLAP, reach);
-      if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
-      const pieces: ManifoldSolid[] = beyondPart ? [negative, filler, beyondPart] : [negative, filler];
-      joined = keep(runtime.Manifold.union(pieces));
+      // A plane in a gap between loose pieces (such as tufted upholstery buttons) has no cross-section to draw out:
+      // replacing the band drops pieces inside it and keeps what lies before and beyond it.
+      const pieces: ManifoldSolid[] = [
+        ...(negative.numTri() > 0 ? [negative] : []),
+        ...(filler ? [filler] : []),
+        ...(beyondPart ? [beyondPart] : []),
+      ];
+      if (pieces.length === 0) return { parts: null, error: t("split.error.emptyHalf") };
+      joined = pieces.length === 1 ? pieces[0] : keep(runtime.Manifold.union(pieces));
     } else if (length > 0) {
       // A plain stretch, also for a hole or a part with no pattern when a pattern was asked for.
       // A plane through a gap between loose pieces (the dimples of a lid's hole, one on either side) cuts no material: both
@@ -4108,10 +4114,27 @@ function withoutCutters(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: 
   if (rest.numTri() === 0) return "empty";
   const made = rest.getMesh();
   try {
-    const left = manifoldMeshToMeshData(made, mesh.name);
+    let left = manifoldMeshToMeshData(made, mesh.name);
     // A run of neither is that of walls with one part alone round them, or none.
-    const found = withWallColors(left, runColors(made, runs), parts, shape.color);
-    const walls = runColors(made, new Map([...ofBody].map((run) => [run, "body"]))).map((own) => !own);
+    let found = withWallColors(left, runColors(made, runs), parts, shape.color);
+    let walls = runColors(made, new Map([...ofBody].map((run) => [run, "body"]))).map((own) => !own);
+    // An unwidened cut can leave a 0.001 mm skin over a flush opening (such as a door sill level with a plate, #2758);
+    // fold it away here too and carry each surviving face's colour and wall flag from the pre-fold mesh.
+    if (unwidenedCuts.has(rest)) {
+      const folded = foldCutterPaddingSteps(rest, created);
+      if (folded !== rest && folded.numTri() > 0) {
+        const foldedMade = folded.getMesh();
+        try {
+          const foldedMesh = manifoldMeshToMeshData(foldedMade, mesh.name);
+          const under = facesBelow(foldedMesh, left);
+          left = foldedMesh;
+          found = under.map((face) => (face !== undefined ? found[face] : shape.color));
+          walls = under.map((face) => (face !== undefined ? walls[face] : false));
+        } finally {
+          disposeManifold(foldedMade);
+        }
+      }
+    }
     const result = shavedFacesInColors(runtime, { mesh: left, colors: found }, walls, before) ?? { mesh: left, colors: found };
     rememberExportFaceColors(result.mesh, result.colors);
     return result.mesh;
@@ -4287,8 +4310,9 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
           );
           if (rest.status() === "NoError") {
             // Not for a body cut along its paint: folding thin triangles merged the rim of a painted patch into its
-            // neighbours and the patch went out in the body's own colour (paintExport.e2e).
-            if (!options.painted) rest = foldCutterPaddingSteps(rest, created);
+            // neighbours and the patch went out in the body's own colour (paintExport.e2e). Unpainted bodies exported
+            // to 3MF/OBJ still fold away unwidened 0.001 mm skins over flush openings (#2758).
+            if (!paintedMeshes[index]) rest = foldCutterPaddingSteps(rest, created);
             if (rest.numTri() > 0) result = manifoldMeshToMeshData(rest.getMesh(), mesh.name);
             else emptied = true;
           }

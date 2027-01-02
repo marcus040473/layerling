@@ -2532,6 +2532,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "Den nye formen kunne ikke leses. Velg stedet på nytt.",
   "threadInsert.status.pickAgain": "Delen ble endret: velg stedet på nytt.",
   "threadInsert.status.changedWhile": "Delen ble endret i mellomtiden.",
+  "status.notAddedUndone": "Ikke lagt til, fordi du angret et trinn i mellomtiden.",
   "threadInsert.status.changed": "Delen har endret seg. Stedet kontrolleres på nytt.",
   "threadInsert.status.notReadable": "Denne kurven kan ikke leses sikkert. Det lages ikke noe hull.",
   "threadInsert.status.pickFace": "Klikk på en flate på det valgte legemet.",

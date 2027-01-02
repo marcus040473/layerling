@@ -2544,6 +2544,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "threadInsert.status.readFailed": "De nieuwe vorm kon niet worden gelezen. Kies de plek opnieuw.",
   "threadInsert.status.pickAgain": "Het onderdeel is veranderd: kies de plek opnieuw.",
   "threadInsert.status.changedWhile": "Het onderdeel is intussen veranderd.",
+  "status.notAddedUndone": "Niet toegevoegd, omdat je intussen een stap ongedaan hebt gemaakt.",
   "threadInsert.status.changed": "Het onderdeel is veranderd. De plek wordt opnieuw gecontroleerd.",
   "threadInsert.status.notReadable": "Deze kromme kan niet betrouwbaar worden gelezen. Er wordt geen gat gemaakt.",
   "threadInsert.status.pickFace": "Klik op een vlak van het geselecteerde lichaam.",
