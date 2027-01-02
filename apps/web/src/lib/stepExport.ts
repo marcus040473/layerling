@@ -52,7 +52,7 @@ import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
-import { hasHeavyWall } from "@/lib/cadQuickVolume";
+import { hasCutTurnedCurve, hasHeavyWall, heldByMesh } from "@/lib/cadQuickVolume";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
 import { bodiesComeBack, bodiesToReadBack, FACET_WAYS, facettedBrep, READ_BACK_BUDGET_MS } from "@/lib/stepReadBack";
 import { flushMove } from "@/lib/cadFlushParts";
@@ -745,11 +745,30 @@ function kernelBodyOf(solid: unknown): { kernel: OcctKernel; id: ShapeHandle } |
   return kernel !== null && typeof id === "number" ? { kernel, id: id as ShapeHandle } : null;
 }
 
+function canCheckCutTurnedCurve(kernel: OcctKernel): boolean {
+  return typeof kernel.getSubShapes === "function" && typeof kernel.surfaceType === "function" && typeof kernel.curveType === "function";
+}
+
+function hasCutTurnedCurveSolid(solid: unknown): boolean {
+  const body = kernelBodyOf(solid);
+  if (!body || !canCheckCutTurnedCurve(body.kernel)) return false;
+  try {
+    return hasCutTurnedCurve(body.kernel, body.id);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  }
+}
+
 /** The volume alone. brepjs's measureVolume works out the centre of mass as well, which takes as long again. Null where the kernel cannot tell. */
 function volumeAlone(solid: unknown): number | null {
   const body = kernelBodyOf(solid);
   if (!body) return null;
   try {
+    if (canCheckCutTurnedCurve(body.kernel) && hasCutTurnedCurve(body.kernel, body.id)) {
+      const meshed = heldByMesh(body.kernel, body.id, true);
+      if (meshed !== null) return meshed.volume;
+    }
     const volume = body.kernel.getVolume(body.id);
     return Number.isFinite(volume) ? Math.abs(volume) : null;
   } catch (error) {
@@ -879,7 +898,7 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
       }
     }
     const isSpeck = (solid: (typeof solids)[number]) => {
-      if (volumeTakesLong(solid) && clearlyNoSpeck(solid)) return false;
+      if ((volumeTakesLong(solid) || hasCutTurnedCurveSolid(solid)) && clearlyNoSpeck(solid)) return false;
       const volume = volumeAlone(solid);
       return volume !== null && volume < STEP_BODY_MIN_VOLUME;
     };
@@ -2684,7 +2703,7 @@ function withoutSpecks(brep: Brep, joined: BrepSolid): BrepSolid {
   const solids = brep.getSolids(joined);
   if (solids.length < 2) return joined;
   const kept = solids.filter((solid) => {
-    if (volumeTakesLong(solid)) return true;
+    if (volumeTakesLong(solid) || (hasCutTurnedCurveSolid(solid) && clearlyNoSpeck(solid))) return true;
     const volume = volumeAlone(solid);
     return volume === null || volume >= STEP_BODY_MIN_VOLUME;
   });
@@ -2772,7 +2791,7 @@ function flushBodies(brep: Brep, bodies: BrepSolid[]): { bodies: BrepSolid[]; mo
  */
 function withSeamsMerged(brep: Brep, joined: BrepSolid): BrepSolid {
   const body = kernelBodyOf(joined);
-  if (!body || volumeTakesLong(joined)) return joined;
+  if (!body || volumeTakesLong(joined) || hasCutTurnedCurveSolid(joined)) return joined;
   const { kernel, id } = body;
   let merged: BrepSolid | null = null;
   try {
@@ -2851,10 +2870,14 @@ function joinedWhole(brep: Brep, bodies: BrepSolid[], proof?: MeshProof): BrepSo
     // It may be the measuring that came out wrong: the plain one can still be right measured the other way. With more bodies
     // than joinOneByOne takes, null would leave them all apart: there two joins that hold as much bear each other out. With
     // fewer it joins them in pairs, as both joins can lose the same piece.
-    const [one, two] = [plain, checked].map((solid) => (solid ? volumeAlone(solid) : null));
-    if (checked) deleteSolid(checked);
     const count = spares.reduce((sum, id) => sum + kernel.subShapeCount(id, "solid"), 0);
-    if (count > JOIN_ONE_BY_ONE_LIMIT && one !== null && two !== null && one > 0 && Math.abs(one - two) <= 1e-6 * one + 1e-3) return plain;
+    if (count > JOIN_ONE_BY_ONE_LIMIT) {
+      const [one, two] = [plain, checked].map((solid) => (solid ? volumeAlone(solid) : null));
+      if (checked) deleteSolid(checked);
+      if (one !== null && two !== null && one > 0 && Math.abs(one - two) <= 1e-6 * one + 1e-3) return plain;
+    } else if (checked) {
+      deleteSolid(checked);
+    }
     if (fits(plain, true)) return plain;
     deleteSolid(plain);
     return null;

@@ -34,7 +34,9 @@ export function quickVolume(kernel: OcctKernel, body: ShapeHandle): number {
   } finally {
     releaseHandles(kernel, faces, failed);
   }
-  if (!kinds.has("plane") || [...kinds].every((kind) => ELEMENTARY_SURFACES.has(kind))) return Math.abs(kernel.getVolume(body));
+  if ((!kinds.has("plane") || [...kinds].every((kind) => ELEMENTARY_SURFACES.has(kind))) && !(kinds.has("revolution") && hasCutTurnedCurve(kernel, body))) {
+    return Math.abs(kernel.getVolume(body));
+  }
   const meshed = meshVolume(kernel, body);
   return meshed === null ? Math.abs(kernel.getVolume(body)) : Math.abs(meshed.volume);
 }
