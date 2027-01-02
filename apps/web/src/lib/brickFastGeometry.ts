@@ -573,8 +573,11 @@ function buildFastFrameBrick(rt: Runtime, keep: Keep, settings: BrickSettings, m
 export function fastBrickPiece(rt: Runtime, keep: Keep, settings: BrickSettings, m: BrickMeasures): Manifold | null {
   const L = settings.brickLength;
   const W = settings.brickWidth;
-  if (L < 4 || W < 4 || L * W < FAST_CELL_THRESHOLD) return null;
   const type = settings.brickType;
+  // Keep 16x16 non-hollow baseplates (256 cells, saved in v1.213.0.lyl) on the original path for identical triangle counts;
+  // hollow 16x16 bricks and >16x16 baseplates (up to 48x48) use the fast indexed builder.
+  const minCells = type === "block" && !settings.brickHollow ? 257 : FAST_CELL_THRESHOLD;
+  if (L < 4 || W < 4 || L * W < minCells) return null;
   if (type === "block") {
     return buildIndexedRectBrick(rt, keep, settings, m, settings.brickHollow);
   }
