@@ -64,6 +64,26 @@ export function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>, arrowKeys
   }
 }
 
+/**
+ * Finds the visible button that should receive focus back when a tool panel closes:
+ * a button inside a folded ribbon group, a group's overflow box, or the shape library
+ * is hidden or unmounted once picked, so focusing it drops focus to document.body.
+ */
+export function resolveReturnFocus(element: Element | null): HTMLElement | null {
+  if (!(element instanceof HTMLElement) || element === element.ownerDocument.body) return null;
+  if (element.closest(".shape-menu-panel")) {
+    return element.ownerDocument.querySelector<HTMLElement>(".shape-menu-trigger");
+  }
+  if (element.closest("[data-more-box]")) {
+    return element.closest(".toolbar-section")?.querySelector<HTMLElement>("[data-more-trigger]") ?? element;
+  }
+  const collapsed = element.closest<HTMLElement>(".toolbar-section[data-collapsed]");
+  if (collapsed && !element.closest("[data-collapse-trigger]")) {
+    return collapsed.querySelector<HTMLElement>("[data-collapse-trigger]") ?? element;
+  }
+  return element;
+}
+
 export type MovableHandleProps = ReturnType<typeof useMovablePanel>["handleProps"];
 
 export function MovableToolPanel({
@@ -89,12 +109,15 @@ export function MovableToolPanel({
     const panel = panelRef.current;
     if (!panel) return;
     const active = document.activeElement;
-    const previousFocus = active instanceof HTMLElement && active !== document.body && !panel.contains(active) ? active : null;
+    const previousFocus = active instanceof HTMLElement && active !== document.body && !panel.contains(active)
+      ? (resolveReturnFocus(active) ?? active)
+      : null;
     if (!panel.contains(active)) panel.focus({ preventScroll: true });
     return () => {
       const now = document.activeElement;
-      if (previousFocus?.isConnected && (!now || now === document.body || panel.contains(now))) {
-        previousFocus.focus({ preventScroll: true });
+      if (!now || now === document.body || panel.contains(now)) {
+        const target = resolveReturnFocus(previousFocus) ?? previousFocus;
+        if (target?.isConnected) target.focus({ preventScroll: true });
       }
     };
   }, [focusOnOpen, panelRef]);

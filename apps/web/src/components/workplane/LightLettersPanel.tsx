@@ -521,7 +521,7 @@ export function LightLettersPanel({ workspace, editing = null, form = "box", sel
   </>);
 
   return (
-    <MovableToolPanel className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel light-letters-panel" ariaLabel={title}>
+    <MovableToolPanel className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel light-letters-panel" ariaLabel={title} focusOnOpen>
       {(handleProps) => (<>
       <header className="movable" title={t("panel.moveHint")} {...handleProps}>
         <div className="top-action-heading">
