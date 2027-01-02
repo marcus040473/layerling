@@ -1564,18 +1564,40 @@ function articulateLinesSolid(
       }
     }
     if (visited.size < group.length) {
-      const looseIdx = group.find((i) => !visited.has(i)) ?? group[0];
+      const looseIdx = visited.size < group.length - visited.size ? group[0] : (group.find((i) => !visited.has(i)) ?? group[0]);
       const lb = rawLinks[looseIdx].boundingBox();
       const cx = (lb.min[0] + lb.max[0]) / 2;
       const cy = (lb.min[1] + lb.max[1]) / 2;
+      const pointToSegmentDist = (px: number, py: number, x0: number, y0: number, x1: number, y1: number) => {
+        const sx = x1 - x0;
+        const sy = y1 - y0;
+        const len2 = sx * sx + sy * sy;
+        const t = len2 > 1e-12 ? Math.max(0, Math.min(1, ((px - x0) * sx + (py - y0) * sy) / len2)) : 0;
+        return Math.hypot(px - (x0 + t * sx), py - (y0 + t * sy));
+      };
+      // Prefer the nearest unhinged body stretch so an asymmetrically extended line does not shift blame onto another line.
       let bestLine = resolved[0].number;
       let bestDist = Number.POSITIVE_INFINITY;
+      let bestUnhinged = false;
       for (const r of resolved) {
-        const mx = (r.from[0] + r.to[0]) / 2;
-        const my = (r.from[1] + r.to[1]) / 2;
-        const d = Math.hypot(cx - mx, cy - my);
-        if (d < bestDist) {
-          bestDist = d;
+        const unhinged = r.stretches.filter(([a, b]) => !r.hinges.some((v) => v > a && v < b));
+        const segments = unhinged.length > 0 ? unhinged : (r.stretches.length > 0 ? r.stretches : [[0, r.length] as [number, number]]);
+        const isUnhinged = unhinged.length > 0;
+        let lineDist = Number.POSITIVE_INFINITY;
+        for (const [a, b] of segments) {
+          const d = pointToSegmentDist(
+            cx,
+            cy,
+            r.from[0] + r.dir[0] * a,
+            r.from[1] + r.dir[1] * a,
+            r.from[0] + r.dir[0] * b,
+            r.from[1] + r.dir[1] * b,
+          );
+          if (d < lineDist) lineDist = d;
+        }
+        if ((isUnhinged && !bestUnhinged) || (isUnhinged === bestUnhinged && lineDist < bestDist)) {
+          bestUnhinged = isUnhinged;
+          bestDist = lineDist;
           bestLine = r.number;
         }
       }

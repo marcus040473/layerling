@@ -1050,7 +1050,8 @@ export function evaluateFlexiLines(
           picked = attempt;
           break;
         }
-        if (!picked && attempt.feas.ok) picked = attempt;
+        // When no size fits horizontally, keep the smallest height/clearance-feasible size so `tooNarrow` reports the true minimum span.
+        if (attempt.feas.ok) picked = attempt;
       }
       if (!picked) {
         // No size is feasible at this height/clearance: pick the size with the largest maxClearance (thick > medium > thin).
