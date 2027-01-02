@@ -94,4 +94,20 @@ describe("Audit gp57-58: multi-island stroked sketch avoids O(N^2) common/cut/fu
       cad.releaseSince(mark);
     }
   });
+
+  // Only a line standing outside the outline can reach a neighbour's opening: a centred one starts half its width further in.
+  it("is no result where the one big cut lost an opening", () => {
+    const profile = gridOfSquares(3);
+    const stroke: SketchStroke = { width: 5.2, align: "outside", join: "round", cap: "flat" };
+    const batch = cad.booleanOp.bind(cad);
+    const mark = cad.checkpoint();
+    try {
+      expect(buildStrokedSketchSolid(cad, profile, stroke, 2)).not.toBeNull();
+      const spy = vi.spyOn(cad, "booleanOp").mockImplementation((op, objects, tools, ...rest) => batch(op, objects, tools.slice(1), ...rest));
+      expect(buildStrokedSketchSolid(cad, profile, stroke, 2)).toBeNull();
+      expect(spy).toHaveBeenCalled();
+    } finally {
+      cad.releaseSince(mark);
+    }
+  });
 });

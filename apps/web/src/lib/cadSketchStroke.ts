@@ -396,7 +396,13 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
           const fusedOuters = fuseSpatially(cad, compOuters, compOuterBoxes, own);
           if (!checkReach(fusedOuters, compOuterBoxes)) return null;
           const compInners = indices.map((index) => parts[index].inner).filter((inner): inner is ShapeHandle => inner !== null);
-          built.push(cutAllTools(cad, fusedOuters, compInners, own));
+          const cut = cutAllTools(cad, fusedOuters, compInners, own);
+          // The openings lie apart and inside the walls, so the cut takes away exactly them (each prism stands 1 mm out at
+          // both ends). A wall or an opening lost in the one big cut still leaves a valid, closed solid.
+          const openings = compInners.reduce((sum, inner) => sum + cad.getVolume(inner), 0) * (height / (height + 2));
+          const full = cad.getVolume(fusedOuters);
+          if (Math.abs(full - openings - cad.getVolume(cut)) > 1e-4 * full) return null;
+          built.push(cut);
         }
         result = built.length === 1 ? built[0] : own(cad.makeCompound(built));
       } else {
