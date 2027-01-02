@@ -5168,6 +5168,7 @@ export function LayerlingEditor({
   const shellPreviewRunnerRef = useRef(createLatestJobRunner<WorkplaneShape>());
   // What the preview built last, with the key it was built for: kept in an instant when the tool is left (keepHollowing).
   const shellPreviewBuiltRef = useRef<{ key: string; shape: WorkplaneShape } | null>(null);
+  const shellKeepRef = useRef<{ target: WorkplaneShape; tool: NonNullable<typeof shellTool> } | null>(null);
   /** Cut out (#927, #3098): `hostId` gets cavities for all other bodies in `targetIds`, which stay as they are. */
   const [cutOutTool, setCutOutTool] = useState<{ targetIds: string[]; hostId: string; clearance: number; keepBoth: boolean; removeLoose: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
   // `ruin`: the other tool in which one body shows where another one is cut (Discussion #3107), the "punch" there the shape
@@ -11781,6 +11782,12 @@ export function LayerlingEditor({
     historyIndexRef.current = resolved.index;
     historyJumpRef.current += 1;
     keyRunRef.current = null;
+    // Undo/Redo closes an open Hollow/Offset panel without auto-applying its preview (which would wipe Redo),
+    // cancels any in-flight hollow/offset run, and drops a picked-up Carry selection (Audit gp58-01).
+    shellKeepRef.current = null;
+    shellRunRef.current += 1;
+    shellCancelAbortRef.current?.abort();
+    shellCancelAbortRef.current = null;
     shapesRef.current = resolved.shapes;
     selectedIdsRef.current = resolved.selectedIds;
     notesRef.current = resolved.notes;
@@ -11788,6 +11795,8 @@ export function LayerlingEditor({
     placementElevationRef.current = resolved.placementElevation;
     setHistoryIndex(resolved.index);
     setMateTool(null);
+    setShellTool(null);
+    setCarryIds(null);
     setShapes(resolved.shapes);
     setOpenGroupLevels(openGroupHistoryRef.current.get(resolved.entry.fingerprint) ?? []);
     setNotes(resolved.notes);
@@ -17416,7 +17425,6 @@ export function LayerlingEditor({
    * lost every setting. Cancel, the tool's own button and Apply close the tool themselves and are not meant here: by then
    * the tool is gone. A tool that shows an error, or is at work, keeps nothing.
    */
-  const shellKeepRef = useRef<{ target: WorkplaneShape; tool: NonNullable<typeof shellTool> } | null>(null);
   /**
    * The tool closed and what it showed laid on its body, as Apply lays it: what the preview built for these settings as it
    * is, else hollowed now. True once it is made, or the new body's id where the original was kept; false when it changed or went
