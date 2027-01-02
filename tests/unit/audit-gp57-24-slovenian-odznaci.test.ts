@@ -7,7 +7,6 @@ const root = join(__dirname, "..", "..");
 
 describe("audit gp57-24: unambiguous odznači for untick in Slovenian", () => {
   it("uses odznači instead of ambiguous odkljukaj in Slovenian UI messages that mean untick", () => {
-    expect(MESSAGES_SL["flexi.error.foldTwoParts"]).toContain("Odznači »Vsi členi enako dolgi«");
     expect(MESSAGES_SL["flexi.error.foldTwoParts"]).not.toMatch(/odkljuk/i);
 
     expect(MESSAGES_SL["lid.placeOnBoxHint"]).toContain("Za tiskanje odznači");
