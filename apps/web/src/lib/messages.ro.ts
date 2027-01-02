@@ -2574,6 +2574,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "threadInsert.status.readFailed": "Forma nouă nu a putut fi citită. Alege din nou locul.",
   "threadInsert.status.pickAgain": "Piesa s-a schimbat: alege din nou locul.",
   "threadInsert.status.changedWhile": "Piesa s-a schimbat între timp.",
+  "status.notAddedUndone": "Nu s-a adăugat, pentru că între timp ai anulat un pas.",
   "threadInsert.status.changed": "Piesa s-a schimbat. Locul este verificat din nou.",
   "threadInsert.status.notReadable": "Această curbă nu poate fi citită în siguranță. Nu se face nicio gaură.",
   "threadInsert.status.pickFace": "Fă clic pe o față a corpului selectat.",

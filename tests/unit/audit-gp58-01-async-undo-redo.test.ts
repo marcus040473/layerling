@@ -189,13 +189,21 @@ afterEach(() => {
 });
 
 describe("Audit gp58-01: async UI creators preserve redo steps when Undo happens while building", () => {
-  it.each(uiCases)("%s drops and keeps redo steps on Undo, and notifies user", async (_name, code, extra, args) => {
+  // A file takes long to read and was asked for: it comes in, as any new body after an Undo does.
+  it("a file being imported still comes in after an Undo", async () => {
+    const d = makeDesign();
+    const [, code, extra, args] = uiCases.find(([name]) => name === "importFiles")!;
+    await (run(code, { ...d.scope, ...extra(d, doUndo) }) as (...a: unknown[]) => Promise<unknown>)(...args);
+    expect(d.commits).toHaveLength(1);
+  });
+
+  it.each(uiCases.filter(([name]) => name !== "importFiles"))("%s drops and keeps redo steps on Undo, and notifies user", async (_name, code, extra, args) => {
     const d = makeDesign();
     const fn = run(code, { ...d.scope, ...extra(d, doUndo) }) as (...a: unknown[]) => Promise<unknown>;
     await fn(...args);
     expect(d.commits).toHaveLength(0);
     expect(redoLeft(d)).toBe(1);
-    expect(d.notices).toContain("threadInsert.status.changedWhile");
+    expect(d.notices).toContain("status.notAddedUndone");
   });
 
   it.each(uiCases)("%s still commits when Undo + Redo returned to tip (no redo steps lost)", async (_name, code, extra, args) => {

@@ -2516,6 +2516,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "Yeni şekil okunamadı. Noktayı yeniden seçin.",
   "threadInsert.status.pickAgain": "Parça değişti: noktayı yeniden seçin.",
   "threadInsert.status.changedWhile": "Parça bu sırada değişti.",
+  "status.notAddedUndone": "Eklenmedi, çünkü bu sırada bir adımı geri aldın.",
   "threadInsert.status.changed": "Parça değişti. Nokta yeniden kontrol ediliyor.",
   "threadInsert.status.notReadable": "Bu eğri güvenli bir şekilde okunamıyor. Delik açılmadı.",
   "threadInsert.status.pickFace": "Seçili gövdenin bir yüzeyine tıklayın.",

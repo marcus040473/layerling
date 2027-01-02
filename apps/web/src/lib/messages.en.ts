@@ -2529,6 +2529,7 @@ export const MESSAGES_EN = {
   "threadInsert.status.readFailed": "The new shape could not be read. Pick the spot again.",
   "threadInsert.status.pickAgain": "The part changed: pick the spot again.",
   "threadInsert.status.changedWhile": "The part changed in the meantime.",
+  "status.notAddedUndone": "Not added, because you undid a step in the meantime.",
   "threadInsert.status.changed": "The part has changed. The spot is checked again.",
   "threadInsert.status.notReadable": "This curve cannot be read safely. No hole is made.",
   "threadInsert.status.pickFace": "Click a face of the selected body.",

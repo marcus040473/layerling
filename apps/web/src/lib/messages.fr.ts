@@ -2520,6 +2520,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "threadInsert.status.readFailed": "La nouvelle forme n'a pas pu être lue. Choisissez de nouveau l'endroit.",
   "threadInsert.status.pickAgain": "La pièce a changé : choisissez de nouveau l'endroit.",
   "threadInsert.status.changedWhile": "La pièce a changé entre-temps.",
+  "status.notAddedUndone": "Non ajouté, car tu as annulé une étape entre-temps.",
   "threadInsert.status.changed": "La pièce a changé. L'endroit est vérifié de nouveau.",
   "threadInsert.status.notReadable": "Cette courbe ne peut pas être lue de façon sûre. Aucun trou n'est fait.",
   "threadInsert.status.pickFace": "Cliquez sur une face du corps sélectionné.",

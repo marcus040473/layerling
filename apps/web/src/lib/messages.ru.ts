@@ -2678,6 +2678,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "threadInsert.status.readFailed": "Новую форму не удалось прочитать. Выберите место заново.",
   "threadInsert.status.pickAgain": "Тело изменилось: выберите место заново.",
   "threadInsert.status.changedWhile": "Тем временем тело изменилось.",
+  "status.notAddedUndone": "Не добавлено: за это время был отменён шаг.",
   "threadInsert.status.changed": "Тело изменилось. Место проверяется заново.",
   "threadInsert.status.notReadable": "Эту кривую нельзя надёжно прочитать. Отверстие не создаётся.",
   "threadInsert.status.pickFace": "Щёлкните по грани выделенного тела.",

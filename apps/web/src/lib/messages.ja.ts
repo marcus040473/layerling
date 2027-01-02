@@ -2524,6 +2524,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "新しいシェイプを読み取れませんでした。場所を選び直してください。",
   "threadInsert.status.pickAgain": "パーツが変わりました。場所を選び直してください。",
   "threadInsert.status.changedWhile": "途中でパーツが変わりました。",
+  "status.notAddedUndone": "途中で操作を元に戻したため、追加しませんでした。",
   "threadInsert.status.changed": "パーツが変わりました。場所をもう一度チェックします。",
   "threadInsert.status.notReadable": "この曲面は安全に読み取れないため、穴は作りません。",
   "threadInsert.status.pickFace": "選んだボディの面をクリックしてください。",

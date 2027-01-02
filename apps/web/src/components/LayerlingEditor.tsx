@@ -25707,7 +25707,7 @@ export function LayerlingEditor({
     if (iconTagCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     // After an Undo a new body would wipe the steps left to redo; where none are left it goes in (Audit gp58-01).
     if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-      setNotice(t("threadInsert.status.changedWhile"), true);
+      setNotice(t("status.notAddedUndone"), true);
       return;
     }
     // On the middle of the plate you are on, as a new shape lands (Antigravity round 27).
@@ -25737,7 +25737,7 @@ export function LayerlingEditor({
     if (droppedUnderHistory(sourceProjectId, qrCodeCreateRunRef, run)) return;
     if (qrCodeCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-      setNotice(t("threadInsert.status.changedWhile"), true);
+      setNotice(t("status.notAddedUndone"), true);
       return;
     }
     const [shape] = ontoActivePlate([built]);
@@ -26043,7 +26043,7 @@ export function LayerlingEditor({
       const built = await wholeOnThePage(() => sbcBoardShape({ board: DEFAULT_SBC_BOARD, clearance: 0, reach: 0 }, workspaceSettingsRef.current.booleanTriangleLimit));
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
       if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return;
       }
       const workplane = onFace ?? placementWorkplaneRef.current;
@@ -26065,7 +26065,7 @@ export function LayerlingEditor({
       const built = await fanShape({ fan: DEFAULT_FAN, clearance: 0 });
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
       if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return;
       }
       const workplane = onFace ?? placementWorkplaneRef.current;
@@ -26087,7 +26087,7 @@ export function LayerlingEditor({
       const built = await stepperMotorShape({ motor: DEFAULT_STEPPER_MOTOR, clearance: 0 }, workspaceSettingsRef.current.booleanTriangleLimit);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
       if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return;
       }
       const workplane = onFace ?? placementWorkplaneRef.current;
@@ -26143,7 +26143,7 @@ export function LayerlingEditor({
       const built = await wholeOnThePage(() => frenchCleatShape({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }) }));
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
       if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return;
       }
       const workplane = onFace ?? placementWorkplaneRef.current;
@@ -26175,7 +26175,7 @@ export function LayerlingEditor({
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       if (droppedUnderHistory(sourceProjectId)) return;
       if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return;
       }
       const base = horizontalPlacementWorkplane();
@@ -26208,7 +26208,7 @@ export function LayerlingEditor({
       }
       // After an Undo the piece would wipe the steps left to redo. Where there are none, nothing is lost and it goes in.
       if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return { error: t("threadInsert.status.changedWhile") };
       }
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
@@ -26646,7 +26646,7 @@ export function LayerlingEditor({
       const prepared = await prepareImportedImage(file);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
       if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return;
       }
       const name = file.name.replace(/\.[^.]+$/, "") || t("referenceImage.title");
@@ -37154,7 +37154,6 @@ export function LayerlingEditor({
       return none;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceHistoryJump = historyJumpRef.current;
     let modelImport: Awaited<ReturnType<typeof loadModelImport>>;
     try {
       modelImport = await loadModelImport();
@@ -37259,10 +37258,6 @@ export function LayerlingEditor({
     // design without the bodies that use them, and the view's own message stays (Antigravity round 35).
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
-      return { importedIds: [], failures };
-    }
-    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
-      setNotice(t("threadInsert.status.changedWhile"), true);
       return { importedIds: [], failures };
     }
     const nextAssets = dedupeProjectAssets([...projectAssetsRef.current, ...importedAssets]);

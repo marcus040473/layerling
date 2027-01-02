@@ -2620,6 +2620,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "Den nya formen kunde inte läsas. Välj platsen igen.",
   "threadInsert.status.pickAgain": "Kroppen har ändrats: välj platsen igen.",
   "threadInsert.status.changedWhile": "Kroppen ändrades under tiden.",
+  "status.notAddedUndone": "Inte tillagt, eftersom du ångrade ett steg under tiden.",
   "threadInsert.status.changed": "Kroppen har ändrats. Platsen kontrolleras igen.",
   "threadInsert.status.notReadable": "Den här kurvan kan inte läsas säkert. Inget hål skapas.",
   "threadInsert.status.pickFace": "Klicka på en yta på den markerade kroppen.",

@@ -2528,6 +2528,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "threadInsert.status.readFailed": "Die neue Form ließ sich nicht auslesen. Klicke die Stelle neu an.",
   "threadInsert.status.pickAgain": "Das Teil hat sich geändert: Klicke die Stelle neu an.",
   "threadInsert.status.changedWhile": "Das Teil hat sich inzwischen geändert.",
+  "status.notAddedUndone": "Nicht hinzugefügt, weil du inzwischen einen Schritt rückgängig gemacht hast.",
   "threadInsert.status.changed": "Das Teil hat sich geändert. Die Stelle wird neu geprüft.",
   "threadInsert.status.notReadable": "Diese Rundung lässt sich nicht sicher auslesen. Es wird kein Loch erzeugt.",
   "threadInsert.status.pickFace": "Klicke eine Fläche des ausgewählten Körpers an.",

@@ -261,7 +261,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       && options.historyJumpRef.current !== sourceHistoryJump
       && options.historyIndexRef.current < options.historyRef.current.length - 1
     ) {
-      throw new Error(t("threadInsert.status.changedWhile"));
+      throw new Error(t("status.notAddedUndone"));
     }
     if (restored.shapes.length === 0) throw new Error(t("status.insertDesignEmpty", { name }));
     const placed = placeCustomShape(restored, point ?? options.newShapeOrigin?.(placementWorkplaneRef.current) ?? placementWorkplaneRef.current.origin, notesRef.current);
@@ -296,7 +296,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
         && options.historyJumpRef.current !== sourceHistoryJump
         && options.historyIndexRef.current < options.historyRef.current.length - 1
       ) {
-        setNotice(t("threadInsert.status.changedWhile"), true);
+        setNotice(t("status.notAddedUndone"), true);
         return false;
       }
       if (restored.shapes.length === 0) {

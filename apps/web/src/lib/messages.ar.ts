@@ -2794,6 +2794,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "threadInsert.status.readFailed": "تعذّرت قراءة الشكل الجديد. اختر الموضع مرة أخرى.",
   "threadInsert.status.pickAgain": "تغيّرت القطعة: اختر الموضع مرة أخرى.",
   "threadInsert.status.changedWhile": "تغيّرت القطعة في هذه الأثناء.",
+  "status.notAddedUndone": "لم تتم الإضافة لأنك تراجعت عن خطوة في هذه الأثناء.",
   "threadInsert.status.changed": "تغيّرت القطعة. يُعاد فحص الموضع.",
   "threadInsert.status.notReadable": "لا يمكن قراءة هذا المنحنى بأمان. لن يُنشأ ثقب.",
   "threadInsert.status.pickFace": "انقر على وجه من الجسم المحدد.",

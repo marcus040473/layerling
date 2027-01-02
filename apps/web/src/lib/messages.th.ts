@@ -2516,6 +2516,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "threadInsert.status.readFailed": "อ่านรูปทรงใหม่ไม่ได้ เลือกตำแหน่งอีกครั้ง",
   "threadInsert.status.pickAgain": "ชิ้นส่วนเปลี่ยนไป: เลือกตำแหน่งอีกครั้ง",
   "threadInsert.status.changedWhile": "ชิ้นส่วนเปลี่ยนไประหว่างนั้น",
+  "status.notAddedUndone": "ไม่ได้เพิ่ม เพราะระหว่างนั้นคุณเลิกทำไปหนึ่งขั้นตอน",
   "threadInsert.status.changed": "ชิ้นส่วนเปลี่ยนไป กำลังตรวจสอบตำแหน่งอีกครั้ง",
   "threadInsert.status.notReadable": "อ่านเส้นโค้งนี้ได้ไม่แน่ชัด จึงไม่สร้างรู",
   "threadInsert.status.pickFace": "คลิกผิวหน้าของชิ้นงานที่เลือก",
