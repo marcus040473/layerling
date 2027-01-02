@@ -15234,7 +15234,7 @@ export function LayerlingEditor({
     const paintRemoved = targets.some((shape) => lostItsColors(shape, body)) || (exportColorOrder(targets).length > 1 && exportColorOrder([body]).length <= 1);
     const consumed = new Set(targets.map((shape) => shape.id));
     const flexiDone = t(result.bend === "fold" ? "status.flexiFolded" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing });
-    const notice = paintRemoved ? `${flexiDone}. ${t("status.paintCleared")}` : flexiDone;
+    const notice = paintRemoved ? `${flexiDone.replace(/[.。]$/, "")}. ${t("status.paintCleared")}` : flexiDone;
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body], body.id, notice)) {
       return { ok: false as const, message: commitRefusalRef.current ?? t("flexi.error.changed") };
     }
