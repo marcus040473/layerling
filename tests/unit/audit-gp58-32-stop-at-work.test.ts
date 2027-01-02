@@ -178,6 +178,20 @@ describe("Audit gp58-32: stopAtWork for split, flexi, jigsaw, mold, and stepExpo
     });
   }
 
+  it("keeps the worker when only the quiet stretch preview is called off, as every step of a drag does", async () => {
+    await withFakeWorkers(async ({ workers, gw, flush }) => {
+      const drag = new AbortController();
+      void gw.previewStretchOffThread([makeBox("pA")], { axis: "x", normal: [1, 0, 0], position: 0 }, 10, drag.signal);
+      void gw.buildGroupedShapeOffThread(makeCutPair("next"), 100_000);
+      await flush();
+      expect(workers[0].messages.map((m) => m.task)).toEqual(["split", "group"]);
+      drag.abort();
+      await flush();
+      expect(workers).toHaveLength(1);
+      expect(workers[0].terminated).toBe(false);
+    });
+  });
+
   it("recovers analyseMoldOffThread cleanly after an aborted mold build, while preserving warm moldMasterInWorker on normal completion", async () => {
     await withFakeWorkers(async ({ workers, gw, flush }) => {
       const targets = [makeBox("moldMaster")];

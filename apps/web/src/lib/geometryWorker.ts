@@ -616,7 +616,8 @@ type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
 function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connectors: SplitConnectorOptions | undefined, stretch: number | undefined, signal?: AbortSignal, quiet = false, stretchOptions?: StretchOptions) {
   const onPage = () => splitShapeIfCrossed(shape, plane, connectors, stretch, stretchOptions);
   if (containsText([shape])) return runFallback(onPage, signal, shape);
-  return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}), ...(stretchOptions ? { stretchOptions } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, quiet, undefined, false, true);
+  // The quiet preview is called off with every step of a drag: stopping the worker each time would load the kernels anew.
+  return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}), ...(stretchOptions ? { stretchOptions } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, quiet, undefined, false, !quiet);
 }
 
 /**
