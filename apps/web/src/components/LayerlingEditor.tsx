@@ -301,7 +301,7 @@ import { pasteAtShift, pasteCenteringShift, pasteNudged, type PasteSpot } from "
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset, workplaneFootprintBounds } from "@/lib/workplaneCentering";
 import { measuredShapesExtent, pruneUnusedSharedViewportResources, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
-import { hasOneToOneCadComponentMapping } from "@/lib/cadModifierGroups";
+import { applyComponentEdgeTreatmentToGroup } from "@/lib/componentEdgeTreatment";
 import { EXACT_SINCE_MESH_NUMBERED, cadGridfinitySegmentCount, cadModifierEnclosureForShape, hasExactSinceMeshNumberedPart, meshNumberedEdgeEntry, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
@@ -1632,43 +1632,6 @@ function applyShapeMoveDelta(source: WorkplaneShape, delta: ShapeMoveDelta): Wor
   return bakeShapeTransformIntoMesh({ ...moved, ...rotationFromQuaternion(delta.rotationDelta) });
 }
 
-function shapeCenterDistance(a: WorkplaneShape, b: WorkplaneShape) {
-  const ax = a.x;
-  const ay = (a.elevation ?? 0) + a.height / 2;
-  const az = a.z;
-  const bx = b.x;
-  const by = (b.elevation ?? 0) + b.height / 2;
-  const bz = b.z;
-  return Math.hypot(ax - bx, ay - by, az - bz);
-}
-
-function shapeDimensionDistance(a: WorkplaneShape, b: WorkplaneShape) {
-  return Math.hypot(shapeWidth(a) - shapeWidth(b), a.height - b.height, shapeDepth(a) - shapeDepth(b));
-}
-
-function matchCadComponentsToSources(sourceParts: WorkplaneShape[], componentPreviews: EdgeModifierComponentPreview[]) {
-  const candidates = componentPreviews.flatMap((component, componentIndex) =>
-    sourceParts.map((source, sourceIndex) => ({
-      component,
-      componentIndex,
-      sourceIndex,
-      score: shapeCenterDistance(component.shape, source) + shapeDimensionDistance(component.shape, source) * 0.25,
-    })),
-  );
-  candidates.sort((a, b) => a.score - b.score);
-
-  const usedComponents = new Set<number>();
-  const usedSources = new Set<number>();
-  const ownerToSourceIndex = new Map<number, number>();
-  candidates.forEach((candidate) => {
-    if (usedComponents.has(candidate.componentIndex) || usedSources.has(candidate.sourceIndex)) return;
-    usedComponents.add(candidate.componentIndex);
-    usedSources.add(candidate.sourceIndex);
-    ownerToSourceIndex.set(candidate.component.owner, candidate.sourceIndex);
-  });
-  return ownerToSourceIndex;
-}
-
 function groupedShapeWithComponentEdgeTreatment(
   base: WorkplaneShape,
   preview: WorkplaneShape,
@@ -1677,78 +1640,11 @@ function groupedShapeWithComponentEdgeTreatment(
   feature: NonNullable<WorkplaneShape["edgeTreatments"]>[number],
   createdAt: number,
 ) {
-  if (
-    !base.groupedShapes?.length ||
-    // A tapered or twisted/leaned group is sent to CAD as one baked final mesh
-    // because the parent deformation cannot be represented by its undeformed
-    // child primitives. Keep the treated result flattened instead of
-    // rebuilding a nested group that would reintroduce the old pre-deform
-    // children.
-    shapeHasShapeDeform(base) ||
-    // A part that grew in the kernel is not at its size here: the result stays one body.
-    sourceParts.some((part) => grownCadSources.has(part)) ||
-    !hasOneToOneCadComponentMapping(sourceParts.length, session.componentPreviews.map((component) => component.owner))
-  ) {
-    return null;
-  }
-
-  const edgeById = new Map(session.edges.map((edge) => [edge.id, edge]));
-  const ownerEdgeCounts = new Map<number, number>();
-  session.selectedEdgeIds.forEach((edgeId) => {
-    const owner = edgeById.get(edgeId)?.owner;
-    if (typeof owner !== "number") return;
-    ownerEdgeCounts.set(owner, (ownerEdgeCounts.get(owner) ?? 0) + 1);
+  return applyComponentEdgeTreatmentToGroup(base, preview, sourceParts, session, feature, createdAt, {
+    isGrown: (part) => grownCadSources.has(part),
+    recordPart: shapeWithEdgeTreatmentRecord,
+    finishGroup: linearPartInItsTurn,
   });
-  if (ownerEdgeCounts.size === 0) {
-    return null;
-  }
-
-  const ownerToSourceIndex = matchCadComponentsToSources(sourceParts, session.componentPreviews);
-  if (ownerToSourceIndex.size !== sourceParts.length) {
-    return null;
-  }
-  const componentByOwner = new Map(session.componentPreviews.map((component) => [component.owner, component]));
-  const updatedSources = [...sourceParts];
-  let changed = false;
-
-  ownerEdgeCounts.forEach((edgeCount, owner) => {
-    const sourceIndex = ownerToSourceIndex.get(owner);
-    const component = componentByOwner.get(owner);
-    if (sourceIndex === undefined || !component) return;
-    const source = sourceParts[sourceIndex];
-    const ownerFeature = { ...feature, edgeCount };
-    const retargeted = canonicalizeShape({
-      ...withPaintFinished(sourceParts[owner] ?? sourceParts[0], component.shape),
-      id: source.id,
-      name: source.name,
-      color: source.color,
-      hole: source.hole || undefined,
-      locked: source.locked,
-      hidden: source.hidden,
-      groupedShapes: source.groupedShapes,
-      groupedBaseWidth: source.groupedBaseWidth,
-      groupedBaseDepth: source.groupedBaseDepth,
-      groupedBaseHeight: source.groupedBaseHeight,
-    });
-    updatedSources[sourceIndex] = shapeWithEdgeTreatmentRecord(retargeted, source, ownerFeature, session.preserveEdgeSize, createdAt);
-    changed = true;
-  });
-
-  if (!changed) {
-    return null;
-  }
-
-  const elevation = preview.elevation ?? 0;
-  return linearPartInItsTurn(base, canonicalizeShape({
-    ...preview,
-    edgeResizeMode: session.preserveEdgeSize ? "preserve" : "scale",
-    edgeTreatments: base.edgeTreatments,
-    edgeTreatmentHistory: base.edgeTreatmentHistory?.length ? compactEdgeTreatmentHistory(base.edgeTreatmentHistory) : undefined,
-    groupedBaseWidth: shapeWidth(preview),
-    groupedBaseDepth: shapeDepth(preview),
-    groupedBaseHeight: preview.height,
-    groupedShapes: updatedSources.map((shape) => cloneAsGroupChild(shape, preview.x, preview.z, elevation)),
-  }));
 }
 
 function edgeTreatmentFeatureCount(shape: WorkplaneShape): number {
