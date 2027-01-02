@@ -174,7 +174,9 @@ describe("audit gp48-53: hole bundle ungroup, nested split/stretch, and group de
     const start = editorSource.indexOf("const rebuildGroupFromParts = useCallback");
     const end = editorSource.indexOf("\n  }, []);", start);
     const body = editorSource.slice(start, end);
-    expect(body).toContain("...groupDeformOf(deformOriginal, rebuilt)");
+    expect(body).toContain("finalizeRebuiltGroup(");
+    const saveSource = fs.readFileSync(path.resolve("apps/web/src/lib/openGroupSave.ts"), "utf8");
+    expect(saveSource).toContain("...groupDeformOf(deformOriginal, rebuilt)");
   });
 
   it("leaves the form of a turned or mirrored group alone, and grows its sizes with the group", () => {

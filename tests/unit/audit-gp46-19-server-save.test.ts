@@ -15,7 +15,7 @@ describe("Audit gp46-19: server-file save completeness", () => {
 
   it("wires focused-field flush, and save-now/hide/pagehide into server autosave", () => {
     const editor = readFileSync(path.resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    const effectStart = editor.indexOf("const fingerprint = projectSceneFingerprint(shapes, notes)");
+    const effectStart = editor.indexOf("const fingerprint = closedServerFingerprint(shapes, notes, projectAttachments, openGroups);");
     expect(effectStart).toBeGreaterThan(-1);
     const effectSlice = editor.slice(effectStart, effectStart + 1800);
     // A workplane or settings that come in after a design is opened must not send one nobody touched.

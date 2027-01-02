@@ -8829,6 +8829,56 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   }
 }
 
+function finishGroupedSelection(
+  built: WorkplaneShape | null,
+  selected: WorkplaneShape[],
+  options: { hasSolid: boolean; hasHole: boolean; isBakedImportedMerge: boolean },
+): WorkplaneShape | null {
+  const { hasSolid, hasHole, isBakedImportedMerge } = options;
+  const roomy = built ? withRoomForHiddenParts(built, selected) : null;
+  const inheritedFinish = roomy && !roomy.finish && (hasHole || isBakedImportedMerge || built?.multicolor === false)
+    ? sharedSolidFinish(selected)
+    : undefined;
+  const finished = roomy && inheritedFinish ? { ...roomy, finish: inheritedFinish } : roomy;
+  // A cut makes one mesh, which shows one colour unless told otherwise. A name tag (a bundle of plate, letters and logo)
+  // with a magnet pocket or a thread insert in it came out in the colour of its letters (Discussion #2604): when the
+  // solids cut show two colours or more, the result keeps showing them. So does a group without holes that becomes one
+  // mesh, as with imported bodies: a coloured board grouped to one object came out in one colour (Discussion #2959).
+  const coloured = finished && finished.multicolor === undefined && hasSolid && (hasHole || finished.importedMesh) && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
+  // Paint alone switched it on where the group would be in one colour without it: as one mesh of parts that show no
+  // second colour, or drawn as one body. A group set to Multicolor by hand keeps that choice in the group it goes into.
+  const byHand = (shape: WorkplaneShape) => showsOwnPartColors(shape) && shape.groupOperation !== "bundle" && shape.multicolor === true && !multicolorIsFromPaint(shape);
+  const marked = coloured?.multicolor && selected.some(showsForeignPaint) && !selected.some(byHand)
+    && (coloured.importedMesh ? !showsSeveralColors(selected, false) : groupStartsInOneColour(coloured))
+    ? { ...coloured, multicolorFromPaint: true }
+    : coloured;
+  // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.
+  return marked && withSharedSeeThrough(marked, selected);
+}
+
+/**
+ * Builds a plain group (no holes or imported meshes) or a clean axis-aligned box-minus-box group synchronously,
+ * matching `buildGroupedShapeFromSelection`. Returns `null` when an async geometry kernel pass is needed.
+ */
+export function tryBuildGroupedShapeSync(selected: WorkplaneShape[]): WorkplaneShape | null {
+  const groupable = withMulticolorGroupsOpened(selected);
+  const booleanSelection = expandGroupsForBoolean(selected);
+  const hasSolid = booleanSelection.some((shape) => !shape.hole);
+  const hasHole = booleanSelection.some((shape) => shape.hole) || selected.some(isBundleWithHole);
+  const hasImportedMesh = booleanSelection.some((shape) => (Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape)) || isTurnedCarriage(shape));
+  if (hasImportedMesh) return null;
+  let built: WorkplaneShape | null = null;
+  if (hasSolid && hasHole) {
+    if (selected.some(isBundleWithHole)) return null;
+    const boxBooleanSelection = expandGroupsForBoxBoolean(selected);
+    if (!canUseBoxBoolean(boxBooleanSelection)) return null;
+    built = boxedBooleanMeshShape(boxBooleanSelection, groupable);
+  } else {
+    built = newPlainGroup(groupable);
+  }
+  return built ? finishGroupedSelection(built, selected, { hasSolid, hasHole, isBakedImportedMerge: false }) : null;
+}
+
 async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLimit: number): Promise<GroupBuildResult> {
   const holeTally: HoleFillTallyMap = new Map();
   // What the group carries as its parts; the cut itself is made from what was selected.
@@ -8870,25 +8920,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
     : hasImportedMesh
       ? bakedImportedMerge ?? (groupable.some(showsForeignPaint) ? newPlainGroup(groupable) : groupedShape(groupable))
       : newPlainGroup(groupable);
-  const roomy = built ? withRoomForHiddenParts(built, selected) : null;
-  const inheritedFinish = roomy && !roomy.finish && (hasHole || built === bakedImportedMerge || built?.multicolor === false)
-    ? sharedSolidFinish(selected)
-    : undefined;
-  const finished = roomy && inheritedFinish ? { ...roomy, finish: inheritedFinish } : roomy;
-  // A cut makes one mesh, which shows one colour unless told otherwise. A name tag (a bundle of plate, letters and logo)
-  // with a magnet pocket or a thread insert in it came out in the colour of its letters (Discussion #2604): when the
-  // solids cut show two colours or more, the result keeps showing them. So does a group without holes that becomes one
-  // mesh, as with imported bodies: a coloured board grouped to one object came out in one colour (Discussion #2959).
-  const coloured = finished && finished.multicolor === undefined && hasSolid && (hasHole || finished.importedMesh) && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
-  // Paint alone switched it on where the group would be in one colour without it: as one mesh of parts that show no
-  // second colour, or drawn as one body. A group set to Multicolor by hand keeps that choice in the group it goes into.
-  const byHand = (shape: WorkplaneShape) => showsOwnPartColors(shape) && shape.groupOperation !== "bundle" && shape.multicolor === true && !multicolorIsFromPaint(shape);
-  const marked = coloured?.multicolor && selected.some(showsForeignPaint) && !selected.some(byHand)
-    && (coloured.importedMesh ? !showsSeveralColors(selected, false) : groupStartsInOneColour(coloured))
-    ? { ...coloured, multicolorFromPaint: true }
-    : coloured;
-  // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.
-  const group = marked && withSharedSeeThrough(marked, selected);
+  const group = finishGroupedSelection(built, selected, { hasSolid, hasHole, isBakedImportedMerge: Boolean(built && built === bakedImportedMerge) });
   const consumed = !group && hasSolid && hasHole && (Boolean(manifoldOutcome.consumed) || cutFullyConsumesSolids(booleanSelection));
   // The cut was made, but the fallback left its face open: say so when the cause is gaps in the surface (#346).
   const openGapEdges = group && hasImportedMesh && hasSolid && hasHole && OPEN_CUT_ID.test(group.id)

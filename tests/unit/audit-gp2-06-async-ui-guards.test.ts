@@ -16,13 +16,13 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
   it("captures shapes, notes, and historyToStore atomically after async thumbnail encoding in .lyl export, snapshots, and server saves", () => {
     const lylBlock = sliceBetween("const thumbnailDataUrl = await capturedDesignPicture(", "const { historyTrimmed } = await saveWithLessHistoryIfNeeded(exportedHistory.entries, exportedHistory.index, packDesign");
     const pngPos = lylBlock.indexOf("await projectThumbnailPngBytes(resolvedThumbnail)");
-    const historyPos = lylBlock.indexOf("historyToStore(shapesNow)");
+    const historyPos = lylBlock.indexOf("historyToStore(packedShapes,");
     expect(pngPos).toBeGreaterThan(-1);
     expect(historyPos).toBeGreaterThan(pngPos);
 
     const snapshotBlock = sliceBetween("takeSnapshotRef.current = async () => {", "const pickProjectFile = useCallback");
     const snapPngPos = snapshotBlock.indexOf("await projectThumbnailPngBytes(picture)");
-    const snapHistoryPos = snapshotBlock.indexOf("historyToStore(shapesNow)");
+    const snapHistoryPos = snapshotBlock.indexOf("historyToStore(snapshotShapes,");
     expect(snapPngPos).toBeGreaterThan(-1);
     expect(snapHistoryPos).toBeGreaterThan(snapPngPos);
     expect(snapshotBlock).toContain("window.cancelIdleCallback(idleHandle)");
@@ -30,7 +30,7 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
 
     const serverBlock = sliceBetween("const saveToServerNow = useCallback(", "const saveToServerRef = useRef");
     const serverPngPos = serverBlock.indexOf("await projectThumbnailPngBytes(thumbnailDataUrl)");
-    const serverHistoryPos = serverBlock.indexOf("historyToStore(shapesNow)");
+    const serverHistoryPos = serverBlock.indexOf("historyToStore(serverShapes,");
     expect(serverPngPos).toBeGreaterThan(-1);
     expect(serverHistoryPos).toBeGreaterThan(serverPngPos);
     expect(serverBlock).toContain("if (projectInfoRef.current.projectId !== sourceProjectId) return;\n        await saveSharedProject(");

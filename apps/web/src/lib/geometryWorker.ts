@@ -218,8 +218,8 @@ function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal, args?:
  * For a tool that builds on the page, waiting in between, what it stores or writes: whole, or the kernel's error. Nothing
  * in `make` may call this or a task of the worker: once a kernel broke, those wait until this one is done.
  */
-export function wholeOnThePage<T>(make: () => Promise<T>, signal?: AbortSignal): Promise<T> {
-  return runFallback(make, signal);
+export function wholeOnThePage<T>(make: () => Promise<T>, signal?: AbortSignal, quiet = false): Promise<T> {
+  return runFallback(make, signal, undefined, quiet);
 }
 
 /** Stops the worker, and forgets what it kept. */
@@ -512,9 +512,11 @@ export function buildGroupedShapeOffThread(
   selected: WorkplaneShape[],
   triangleLimit: number,
   signal?: AbortSignal,
-  options?: { checkLoose?: "summary" | "verify" },
+  options?: { checkLoose?: "summary" | "verify"; quiet?: boolean; stopAtWork?: boolean },
 ): Promise<CutGroupBuildResult> {
   const checkLoose = options?.checkLoose;
+  const quiet = Boolean(options?.quiet);
+  const stopAtWork = Boolean(options?.stopAtWork);
   const onPage = async (): Promise<CutGroupBuildResult> => {
     const built = await buildGroupedShapeFromSelection(selected, triangleLimit);
     if (checkLoose && built.group && selected.length >= 2) {
@@ -527,7 +529,7 @@ export function buildGroupedShapeOffThread(
     }
     return built;
   };
-  if (containsText(selected) || !containsKernelWork(selected)) return runFallback(onPage, signal, selected);
+  if (containsText(selected) || !containsKernelWork(selected)) return runFallback(onPage, signal, selected, quiet);
   return runGeometryTask<CutGroupBuildResult>("group", { selected, triangleLimit, ...(checkLoose ? { checkLoose } : {}) }, onPage, () => ({
     group: null,
     booleanSelection: [],
@@ -536,7 +538,7 @@ export function buildGroupedShapeOffThread(
     hasImportedMesh: false,
     consumed: false,
     failureNotice: t("status.computeTimedOut"),
-  }), signal);
+  }), signal, quiet, undefined, false, stopAtWork);
 }
 
 /** Builds grown fallback hole shapes for loose pieces left by a cut, off the page thread. */
@@ -595,10 +597,18 @@ export function verifyCutLooseCandidateOffThread(
 }
 
 /** buildBlendShapeFromSelection (lib/editorBooleans.ts) off the page: one to five seconds. */
-export function buildBlendShapeOffThread(selected: WorkplaneShape[], triangleLimit: number, options: BlendBuildOptions = {}, signal?: AbortSignal): Promise<HullBuildResult> {
+export function buildBlendShapeOffThread(
+  selected: WorkplaneShape[],
+  triangleLimit: number,
+  options: BlendBuildOptions = {},
+  signal?: AbortSignal,
+  runOptions?: { quiet?: boolean; stopAtWork?: boolean },
+): Promise<HullBuildResult> {
+  const quiet = Boolean(runOptions?.quiet);
+  const stopAtWork = Boolean(runOptions?.stopAtWork);
   const onPage = () => buildBlendShapeFromSelection(selected, triangleLimit, options);
-  if (containsText(selected)) return runFallback(onPage, signal, selected);
-  return runGeometryTask<HullBuildResult>("blend", { selected, triangleLimit, options }, onPage, () => ({ group: null, failureNotice: t("status.computeTimedOut") }), signal);
+  if (containsText(selected)) return runFallback(onPage, signal, selected, quiet);
+  return runGeometryTask<HullBuildResult>("blend", { selected, triangleLimit, options }, onPage, () => ({ group: null, failureNotice: t("status.computeTimedOut") }), signal, quiet, undefined, false, stopAtWork);
 }
 
 type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;

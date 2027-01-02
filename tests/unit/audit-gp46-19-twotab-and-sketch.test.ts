@@ -99,6 +99,8 @@ function createIncomingStage() {
       lastProjectShapesSyncRef,
       lastProjectShapesEchoRef,
       lastProjectMetaEchoRef,
+      lastProjectMetaSyncRef: lastProjectMetaEchoRef,
+      openGroupsRef: { current: [] },
       sentToPageRef,
       lastSentRevisionRef,
       localStateHeldRef,

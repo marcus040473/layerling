@@ -106,7 +106,10 @@ describe("Gridfinity labels (11)", () => {
   });
 
   it("the part a group comes down to keeps the group's links", () => {
-    expect(editor).toContain('const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityLabelShelf", "gridfinityLabelOwnText", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;');
+    const openGroupSave = readFileSync("apps/web/src/lib/openGroupSave.ts", "utf8");
+    expect(openGroupSave).toContain('"gridfinityLabelOf"');
+    expect(openGroupSave).toContain('"supportRibFor"');
+    expect(openGroupSave).toContain("export function withGroupLinksOnPart(");
     expect(editor).toContain("withGroupLinksOnPart(rest[0], group)");
     expect(editor).toContain("withGroupLinksOnPart(byId.get(parts[0].id) ?? parts[0], original)");
   });

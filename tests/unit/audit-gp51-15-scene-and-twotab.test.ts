@@ -115,6 +115,8 @@ function createIncomingStage(options: { withRevision?: boolean } = {}) {
       lastProjectShapesSyncRef,
       lastProjectShapesEchoRef,
       lastProjectMetaEchoRef,
+      lastProjectMetaSyncRef: lastProjectMetaEchoRef,
+      openGroupsRef: { current: [] },
       sentToPageRef,
       lastSentRevisionRef,
       localStateHeldRef,
