@@ -183,6 +183,9 @@ function shapeDigest(s: WorkplaneShape) {
   };
 }
 
+const openedAs = new Map<string, { digest: ReturnType<typeof shapeDigest>; parts: string }>();
+const partsJson = (shapes: WorkplaneShape[], ids: string[]) => JSON.stringify(ids.map((id) => shapes.find((shape) => shape.id === id) ?? id));
+
 function compareDigests(a: ReturnType<typeof shapeDigest>[], b: ReturnType<typeof shapeDigest>[], label: string): string | null {
   if (a.length !== b.length) return `${label}: count ${a.length} vs ${b.length}`;
   for (let i = 0; i < a.length; i++) {
@@ -434,7 +437,11 @@ describe("audit gp40-04: seeded random editor sessions (Manifold kernel)", () =>
           } else if (op === "open_group") {
             const g = rng.pick(groups);
             desc = `open_group(${g.id})`;
+            const closedDigest = shapeDigest(g);
             res = await editor.run("open_group", { id: g.id });
+            const opened = await editor.getScene();
+            const level = opened.openGroups?.find((entry) => entry.groupId === g.id);
+            if (res.ok && level) openedAs.set(g.id, { digest: closedDigest, parts: partsJson(opened.rawShapes, level.partIds) });
           } else if (op === "close_group") {
             const cancel = rng.bool(0.3);
             desc = `close_group(cancel=${cancel})`;
@@ -563,6 +570,33 @@ describe("audit gp40-04: seeded random editor sessions (Manifold kernel)", () =>
         }
 
         // End of session laws: save/open, plain-group volume vs kernel parts, export volume, undo to start & redo back
+        // A design saved with a group open holds what Done would have given (order aside: the group goes to the end).
+        const openLevels = (await editor.getScene()).openGroups?.length ?? 0;
+        if (openLevels) {
+          const openScene = await editor.getScene();
+          // Done builds a stretched group anew even if nothing in it changed; the file then keeps the group as it was.
+          const untouched = new Map((openScene.openGroups ?? []).flatMap(({ groupId, partIds }) => {
+            const before = openedAs.get(groupId);
+            return before && before.parts === partsJson(openScene.rawShapes, partIds) ? [[groupId, before.digest] as const] : [];
+          }));
+          const openSave = await editor.run("save_project", {});
+          for (let level = 0; level < openLevels; level++) {
+            const done = await editor.run("close_group", {});
+            if (!done.ok) break;
+          }
+          const closedScene = await editor.getScene();
+          if (!closedScene.openGroups?.length) {
+            expect(openSave.ok, `seed=${seed} save with open group`).toBe(true);
+            const fromOpen = await importLylProject(base64ToUint8Array(openSave.data!.base64 as string));
+            const byId = (list: WorkplaneShape[]) => [...list].sort((one, two) => one.id.localeCompare(two.id)).map(shapeDigest);
+            const wanted = byId(closedScene.rawShapes).map((digest) => untouched.get(digest.id) ?? digest);
+            expect(compareDigests(wanted, byId(fromOpen.shapes), `seed=${seed} open_group_save`), trace.join(" -> ")).toBeNull();
+          } else {
+            // Done refuses these parts: saving to a file must say so too, not write loose parts.
+            expect(openSave.ok, `seed=${seed} save with a group that cannot be built`).toBe(false);
+            while ((await editor.getScene()).openGroups?.length) expect((await editor.run("close_group", { cancel: true })).ok).toBe(true);
+          }
+        }
         const endScene = await editor.getScene();
         const endDig = endScene.rawShapes.map(shapeDigest);
         const sv = await editor.run("save_project", {});

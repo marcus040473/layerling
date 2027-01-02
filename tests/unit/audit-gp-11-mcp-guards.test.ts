@@ -58,6 +58,7 @@ describe("Audit gp-11: MCP async guards in LayerlingEditor", () => {
     const save = sliceBetween('if (command.action === "save_project") {', 'if (command.action === "set_workplane") {');
     expect(save).toContain("const sourceProjectId = projectInfoRef.current.projectId;");
     expect(save).toContain("projectId: sourceProjectId,");
-    expect(save.match(/projectInfoRef\.current\.projectId !== sourceProjectId/g)?.length).toBe(2);
+    // After the picture, after an open group was built for the file, and after the packing.
+    expect(save.match(/projectInfoRef\.current\.projectId !== sourceProjectId/g)?.length).toBe(3);
   });
 });
