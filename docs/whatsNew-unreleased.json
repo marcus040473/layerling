@@ -258,5 +258,35 @@
     "guide": {
       "chapter": "start"
     }
+  },
+  {
+    "title": {
+      "en": "Saving while a group is open: no more loose parts",
+      "de": "Speichern bei geöffneter Gruppe: keine losen Teile mehr",
+      "da": "Gem med en åben gruppe: ingen løse dele mere"
+    },
+    "body": {
+      "en": "If you save, close the page or open another design while a group is open for editing, the design is now stored with the group closed, including what you just changed in it. Before, it came back as loose parts.\n\nThis goes for autosave, files, the server, backups and a second tab. If a change leaves the group impossible to build for the moment, autosave keeps its last good state and everything around it.",
+      "de": "Speicherst du, schließt du die Seite oder öffnest du einen anderen Entwurf, während eine Gruppe zum Bearbeiten offen ist, wird der Entwurf jetzt mit geschlossener Gruppe gespeichert, samt deiner letzten Änderung darin. Bisher kam sie in losen Einzelteilen zurück.\n\nDas gilt für das automatische Speichern, für Dateien, den Server, Sicherungen und einen zweiten Tab. Lässt sich die Gruppe nach einer Änderung gerade nicht berechnen, behält das automatische Speichern ihren letzten guten Stand und alles drumherum.",
+      "da": "Gemmer du, lukker du siden eller åbner du et andet design, mens en gruppe er åben til redigering, gemmes designet nu med gruppen lukket, også med din seneste ændring i den. Før kom den tilbage som løse dele.\n\nDet gælder automatisk lagring, filer, serveren, sikkerhedskopier og en anden fane. Kan gruppen ikke beregnes efter en ændring, beholder den automatiske lagring dens sidste gode tilstand og alt omkring den."
+    },
+    "guide": {
+      "chapter": "solids"
+    }
+  },
+  {
+    "title": {
+      "en": "Large designs: copying, STEP and big bricks are much faster",
+      "de": "Große Entwürfe: Kopieren, STEP und große Steine viel schneller",
+      "da": "Store designs: kopiering, STEP og store klodser er meget hurtigere"
+    },
+    "body": {
+      "en": "Copying and pasting imports with hundreds of thousands of triangles no longer holds up the editor. With thousands of objects, selecting everything, moving a selection and arranging on plates are several times faster.\n\nSTEP files of timing pulleys, knurled bodies and sketched vases are written several times faster, and so are bodies with a surface pattern in STL and 3MF. Clamping bricks from 16 x 16 studs up are built several times faster as well.",
+      "de": "Importe mit Hunderttausenden Dreiecken lassen sich kopieren und einfügen, ohne dass der Editor stockt. Bei Tausenden Objekten gehen Alles auswählen, Verschieben und Anordnen auf Druckplatten um ein Mehrfaches schneller.\n\nSTEP-Dateien von Zahnriemenscheiben, gerändelten Körpern und skizzierten Vasen sind um ein Mehrfaches schneller geschrieben, ebenso Körper mit Oberflächenmuster als STL und 3MF. Auch Klemmbausteine ab 16 x 16 Noppen entstehen um ein Mehrfaches schneller.",
+      "da": "Importer med hundredtusindvis af trekanter kan kopieres og sættes ind, uden at editoren går i stå. Med tusindvis af objekter går det flere gange hurtigere at vælge alt, flytte et udvalg og arrangere på printplader.\n\nSTEP-filer af tandremskiver, riflede emner og skitserede vaser skrives flere gange hurtigere, og det samme gælder emner med overflademønster som STL og 3MF. Klodser fra 16 x 16 knopper og op bygges også flere gange hurtigere."
+    },
+    "guide": {
+      "chapter": "files"
+    }
   }
 ]
