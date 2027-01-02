@@ -7118,6 +7118,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.protractorAxes": "Kotomer: klikni začetek in konec črte.",
   "status.protractorFlatFace": "Ta ploskev je ukrivljena: kotomer meri med ravnimi ploskvami.",
   "camera.sectionView": "Prerez",
+  "camera.xray": "Rentgen",
+  "camera.xrayHint": "Rentgen: pogled skozi vsako telo, tudi skupine, vsak del v svoji barvi. Spremeni se le pogled",
   "camera.sectionActive": "Prerez je vklopljen",
   "camera.sectionInactive": "Prerez je izklopljen",
   "camera.sectionAxis": "Os",

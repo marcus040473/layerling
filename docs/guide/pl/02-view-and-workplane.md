@@ -73,6 +73,7 @@ Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jed
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ukrywa płaszczyznę roboczą na ścianie (tylko gdy nie jest na swoim zwykłym miejscu na płycie bazowej) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Odkłada płaszczyznę roboczą z powrotem na płytę (tylko gdy nie jest tam na swoim zwykłym miejscu) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Rozcina widok, by zajrzeć do środka |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mierzy między punktami i krawędziami |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Przykłada kątownik z podziałką do narożnika |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mierzy kąt między punktami lub ścianami albo linii względem osi |  |

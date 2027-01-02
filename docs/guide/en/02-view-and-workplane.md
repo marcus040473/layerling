@@ -73,6 +73,7 @@ At the left edge is a narrow bar. Every button, from the top, at a glance; the b
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Hides the workplane on a face (only while it is not in its normal place on the base plate) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Puts the workplane back on the base plate (only while it is not in its normal place there) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Cuts the view open to look inside |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Measures between points and edges |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lays a framing square with a scale at a corner |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Measures an angle between points or faces, or of a line against the axes |  |

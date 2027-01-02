@@ -73,6 +73,7 @@ A bal szélen egy keskeny sáv van. Minden gombja fentről lefelé egy pillantá
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Elrejti a lapon lévő munkasíkot (csak amíg nincs a szokásos helyén az alaplapon) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | A munkasíkot visszateszi az alaplapra (csak amíg nincs ott a szokásos helyén) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Felvágja a nézetet, hogy belenézhess |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Pontok és élek között mér |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Skálás derékszöget illeszt egy sarokhoz |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Szöget mér pontok vagy lapok között, vagy egy vonalét a tengelyekhez képest |  |

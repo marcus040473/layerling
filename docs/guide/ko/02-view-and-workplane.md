@@ -73,6 +73,7 @@ summary: 화면을 이동하고, 정면에서 바라보며, 원하는 면 위에
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 면 위에 놓인 작업 평면을 숨깁니다 (기본 플레이트의 원래 위치에 있지 않을 때만 표시) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 작업 평면을 기본 플레이트로 되돌립니다 (기본 플레이트의 원래 위치에 있지 않을 때만 표시) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | 내부를 들여다볼 수 있도록 단면을 잘라 봅니다 |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 점과 모서리 사이의 거리를 측정합니다 |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 모서리에 눈금이 있는 ㄱ자형 직각자를 놓습니다 |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 점이나 면 사이의 각도, 또는 축에 대한 선의 각도를 측정합니다 |  |

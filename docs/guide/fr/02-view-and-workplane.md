@@ -73,6 +73,7 @@ Sur le bord gauche se trouve une barre étroite. Tous ses boutons, de haut en ba
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Masque le plan de travail posé sur une face (seulement tant qu'il n'est pas à sa place normale sur le plateau) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Remet le plan de travail sur le plateau (seulement tant qu'il n'y est pas à sa place normale) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Ouvre la vue en coupe pour regarder à l'intérieur |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mesure entre des points et des arêtes |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Pose une équerre graduée contre un coin |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mesure un angle entre des points ou des faces, ou d'une ligne par rapport aux axes |  |

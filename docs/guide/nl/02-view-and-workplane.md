@@ -73,6 +73,7 @@ Aan de linkerrand staat een smalle balk. Alle knoppen, van boven naar beneden, i
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Verbergt het werkvlak op een vlak (alleen zolang het niet op zijn normale plek op de grondplaat ligt) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt het werkvlak terug op de grondplaat (alleen zolang het daar niet op zijn normale plek ligt) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Snijdt het beeld open om naar binnen te kijken |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meet tussen punten en randen |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt een winkelhaak met schaal tegen een hoek |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meet een hoek tussen punten of vlakken, of van een lijn ten opzichte van de assen |  |

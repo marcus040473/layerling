@@ -297,6 +297,7 @@ import { ShapeContextMenu, type ShapeContextMenuItem } from "./workplane/ShapeCo
 import { NewDesignFromSelectionDialog } from "./workplane/NewDesignFromSelectionDialog";
 import { buildDesignFromSelection, defaultSelectionDesignName, isPlusSelectionModifier, planSelectionRemovalAfterCopy } from "@/lib/newDesignFromSelection";
 import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
+import { xrayLook } from "@/lib/xrayView";
 import { nextSelectionTransparency, rebuiltGroupTransparency, transparencySetting } from "@/lib/selectionTransparency";
 import { applyOffsetResultsToShapes, finishOffsetCopy, hollowedBesideOriginal, resolveOffsetCopyRole, type OffsetCopyRole } from "@/lib/offsetCopy";
 import { shapesBeforeDragWithStep } from "@/lib/dragCancelWithStep";
@@ -4412,6 +4413,8 @@ export function LayerlingEditor({
   const [splitSession, setSplitSession] = useState<SplitSession | null>(null);
   /** Split tool: the parts to cut are shown see-through (view only, the project is not touched; Discussion #2653). */
   const [splitSeeThrough, setSplitSeeThrough] = useState(false);
+  // X-ray: only the view, never saved; Alt+Z or its button in the view bar.
+  const [xrayView, setXrayView] = useState(false);
   const [mirrorPreviewAxis, setMirrorPreviewAxis] = useState<AlignAxis | null>(null);
   // The pivot belongs to the selection it was set for; another selection
   // turns around its own centre again.
@@ -6657,6 +6660,7 @@ export function LayerlingEditor({
       const ghosts = shown.map((shape) => (operands.has(shape.id) && !shape.hole ? { ...shape, transparent: true } : shape));
       shown = intersectPreviewShape ? [...ghosts, intersectPreviewShape] : ghosts;
     }
+    if (xrayView) shown = shown.map(xrayLook);
     if (splitSeeThrough && splitTargetKey) {
       const cutIds = new Set(splitTargetKey.split("\0"));
       shown = shown.map((shape) => (cutIds.has(shape.id) && !shape.hole ? { ...shape, transparent: true } : shape));
@@ -6665,7 +6669,7 @@ export function LayerlingEditor({
       shown = [...shown.map((shape) => (clearanceGhostIds.has(shape.id) ? { ...shape, transparent: true } : shape)), ...clearanceOverlapShapes];
     }
     return shown;
-  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, splitSeeThrough, splitTargetKey, vaseSteps]);
+  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, splitSeeThrough, splitTargetKey, vaseSteps, xrayView]);
   // A revolve sketch on the base plate is a side view: the bodies are shown from the front, as the profile is drawn (#525).
   // Opened again to edit a body that stands upright, it is the same side view: that body stands at its height, not on the plate's workplane.
   const editedRevolveBody = sketchActive && sketchOperation === "revolve" && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
@@ -38642,6 +38646,13 @@ export function LayerlingEditor({
         return;
       }
 
+      // Alt+Z: X-ray, as in Blender - every body see-through, a group's parts each in its colour, for the view only.
+      if (event.altKey && !shortcut && !event.shiftKey && (key === "z" || event.code === "KeyZ")) {
+        event.preventDefault();
+        if (!event.repeat) setXrayView((current) => !current);
+        return;
+      }
+
       // Alt+C and Alt+V copy and paste a texture (Discussion #2333), like a format painter: click a body, press the key.
       // Alt+X takes the texture off the selected bodies.
       const textureKey = surfaceTextureClipboardKey(event);
@@ -40141,6 +40152,8 @@ export function LayerlingEditor({
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           presentationMode={viewMode.mode === "presentation"}
+          xrayView={xrayView}
+          onToggleXray={() => setXrayView((current) => !current)}
           presentationPlates={plateIds}
           onToggleWorkplaneHidden={() => {
             const next = !workplaneHiddenRef.current;

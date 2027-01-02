@@ -73,6 +73,7 @@ Vid vänsterkanten finns ett smalt fält. Alla dess knappar uppifrån och ned i 
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Döljer arbetsytan på en yta (bara medan den inte ligger på sin vanliga plats på grundplattan) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lägger tillbaka arbetsytan på grundplattan (bara medan den inte ligger på sin vanliga plats där) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Skär upp vyn för att titta in |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mäter mellan punkter och kanter |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lägger en vinkelhake med skala mot ett hörn |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mäter en vinkel mellan punkter eller ytor, eller för en linje mot axlarna |  |

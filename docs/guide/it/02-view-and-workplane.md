@@ -73,6 +73,7 @@ Sul bordo sinistro c’è una barra stretta. Tutti i suoi pulsanti, dall’alto 
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Nasconde il piano di lavoro su una faccia (solo mentre non è nella sua posizione normale sulla piastra di base) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Riporta il piano di lavoro sulla piastra di base (solo mentre non è già lì nella sua posizione normale) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Apre la vista in sezione per guardare dentro |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misura tra punti e spigoli |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Appoggia una squadra graduata a un angolo |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misura un angolo tra punti o facce, o di una linea rispetto agli assi |  |

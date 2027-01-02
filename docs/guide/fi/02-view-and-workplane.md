@@ -73,6 +73,7 @@ Vasemmassa reunassa on kapea palkki. Kaikki painikkeet ylhäältä alkaen yhdell
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Piilottaa pinnalla olevan työtason (vain silloin, kun se ei ole tavallisella paikallaan perusalustalla) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Palauttaa työtason perusalustalle (vain silloin, kun se ei ole siellä tavallisella paikallaan) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Leikkaa näkymän auki sisälle katsomista varten |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mittaa pisteiden ja särmien välejä |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Asettaa asteikolla varustetun suorakulman kulmaan |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mittaa kulman pisteiden tai pintojen välillä, tai viivan kulman akseleita vasten |  |

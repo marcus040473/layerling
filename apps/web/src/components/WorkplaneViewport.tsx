@@ -22,7 +22,7 @@ import { applyOnPressOutside, blurActiveTextField, keepFocusFromPress, releaseCo
 import { useNewNoteInView } from "@/lib/useNewNoteInView";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
-import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Cylinder, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Cylinder, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X, Glasses } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
 import type { ThreadMatchPlan } from "@/lib/threadMatch";
@@ -318,6 +318,9 @@ type WorkplaneViewportProps = {
   /** What stands on each build plate where there are several, for the presentation's exploded view. */
   presentationPlates?: () => readonly (readonly string[])[] | undefined;
   onToggleWorkplaneHidden?: () => void;
+  /** X-ray: every body drawn see-through, a group's parts each in its colour; only the view. Alt+Z. */
+  xrayView?: boolean;
+  onToggleXray?: () => void;
   workplaneMode: boolean;
   /** The workplane tool's click starts "Sketch from face" instead (#2127). */
   faceSketchPick?: boolean;
@@ -2954,6 +2957,8 @@ export function WorkplaneViewport({
   presentationMode = false,
   presentationPlates,
   onToggleWorkplaneHidden,
+  xrayView = false,
+  onToggleXray,
   workplaneMode,
   faceSketchPick = false,
   onToggleFaceSketchTool,
@@ -14995,7 +15000,7 @@ export function WorkplaneViewport({
               <ViewScrollbarsIcon size={24} strokeWidth={2.15} aria-hidden="true" />
             </button> : null}
             </div> : null}
-            {barShows("plates", "detail", "section") || workplaneButtonsShown ? <div className="camera-group">
+            {barShows("plates", "detail", "section", "xray") || workplaneButtonsShown ? <div className="camera-group">
             {barShows("plates") ? <div className="workplane-display-control-group">
               <button
                 className={workplaneLayerHidden ? "active" : ""}
@@ -15104,6 +15109,18 @@ export function WorkplaneViewport({
               ) : null}
             </div> : null}
             {barShows("section") ? sectionGroup : null}
+            {onToggleXray && barShows("xray") ? (
+              <button
+                className={xrayView ? "active" : ""}
+                data-tool-card="view-xray"
+                aria-label={t("camera.xray")}
+                aria-pressed={xrayView}
+                title={`${t("camera.xrayHint")} (Alt+Z)`}
+                onClick={onToggleXray}
+              >
+                <Glasses size={22} strokeWidth={2.1} aria-hidden="true" />
+              </button>
+            ) : null}
             </div> : null}
             {viewBars.measureBar || !barShows("tape", "cornerRuler", "protractor") ? null : measureGroup}
             {onNoteTool && onToggleNotes && barShows("note", "noteVisible") ? (

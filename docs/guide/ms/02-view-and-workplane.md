@@ -73,6 +73,7 @@ Di pinggir kiri terdapat bar yang sempit. Setiap butang, dari atas, sepintas lal
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Menyembunyikan satah kerja pada suatu muka (hanya semasa ia tidak berada di tempat biasanya pada plat asas) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Mengembalikan satah kerja ke plat asas (hanya semasa ia tidak berada di tempat biasanya di situ) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Memotong paparan supaya terbuka untuk melihat ke dalam |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mengukur antara titik dan tepi |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Meletakkan sesiku rangka berskala pada bucu |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mengukur sudut antara titik atau muka, atau garisan berbanding paksi |  |

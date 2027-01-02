@@ -73,6 +73,7 @@ Sol kenarda dar bir çubuk vardır. En üstten itibaren her düğmeye bir bakı�
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Bir yüzeydeki çalışma düzlemini gizler (yalnızca taban plakasındaki olağan yerinde değilken) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Çalışma düzlemini taban plakasına geri koyar (yalnızca oradaki olağan yerinde değilken) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | İçini görmek için görünümü kesit olarak açar |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Noktalar ve kenarlar arasını ölçer |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Bir köşeye ölçekli bir gönye yerleştirir |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Noktalar veya yüzeyler arasındaki açıyı ya da bir çizginin eksenlere göre açısını ölçer |  |

@@ -73,6 +73,7 @@ summary: Як рухатися сценою, дивитися прямо й ро
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ховає робочу площину на грані (лише поки вона не на своєму звичайному місці на основній пластині) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Повертає робочу площину на основну пластину (лише поки вона не на своєму звичайному місці) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Розрізає вигляд, щоб зазирнути всередину |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Вимірює між точками й ребрами |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Прикладає до кута косинець зі шкалою |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Вимірює кут між точками або гранями чи кут лінії відносно осей |  |

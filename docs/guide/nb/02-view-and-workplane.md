@@ -73,6 +73,7 @@ Langs venstre kant sitter en smal linje. Her er alle knappene ovenfra og ned på
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbeidsplanet på en flate (bare mens det ikke ligger på sin vanlige plass på grunnplaten) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Setter arbeidsplanet tilbake på grunnplaten (bare mens det ikke ligger på sin vanlige plass der) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Skjærer visningen åpen for å se innvendig |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Måler mellom punkter og kanter |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legger en vinkelhake med skala i et hjørne |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Måler en vinkel mellom punkter eller flater, eller for en linje mot aksene |  |

@@ -73,6 +73,7 @@ Ved venstre kant sidder en smal bjælke. Alle dens knapper oppefra og ned på é
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbejdsplanet på en flade (kun mens det ikke ligger på sin normale plads på grundpladen) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lægger arbejdsplanet tilbage på grundpladen (kun mens det ikke ligger på sin normale plads dér) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Skærer visningen op for at se ind |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Måler mellem punkter og kanter |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lægger en vinkel med skala mod et hjørne |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Måler en vinkel mellem punkter eller flader, eller for en linje mod akserne |  |
