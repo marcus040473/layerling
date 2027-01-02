@@ -4395,9 +4395,6 @@ html[data-theme="dark"] .shell-openings-summary {
 .flexi-lines-list {
   display: grid;
   gap: 8px;
-  max-height: 280px;
-  overflow-y: auto;
-  padding-inline-end: 2px;
 }
 
 .flexi-line-card {

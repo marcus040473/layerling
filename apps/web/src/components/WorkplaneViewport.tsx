@@ -3317,8 +3317,10 @@ export function WorkplaneViewport({
   // The view bar's detail level: which aids are drawn at all. Nothing but drawing asks it - snapping and measuring go on.
   const { flags: detail, peeking, state: detailState } = useDetailLevel("editor");
   // V held shows what Q and Shift+Q put away as well (Discussion #2008).
-  const dimensionsHidden = dimensionsOff && !peeking;
-  const handlesShown = peeking || (!handlesOff && detail.handles);
+  // While hinge lines are drawn on a body, its own handles and sizes would lie over the lines' marks (Discussion #3362).
+  const hingeLinesOpen = Boolean(flexiLinesOverlay);
+  const dimensionsHidden = (dimensionsOff || hingeLinesOpen) && !peeking;
+  const handlesShown = peeking || (!handlesOff && !hingeLinesOpen && detail.handles);
   handlesHiddenRef.current = handlesOff || !detailShows("editor", detailState, "handles");
   const detailRef = useRef(detail);
   detailRef.current = detail;

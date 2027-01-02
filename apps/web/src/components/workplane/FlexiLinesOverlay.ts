@@ -58,6 +58,36 @@ function createLineBadgeTexture(number: number, isError: boolean) {
   return texture;
 }
 
+/** A flat bar `width` wide from `from` to `to`, whole or in dashes, that the pointer passes through. */
+function addBar(group: THREE.Group, from: THREE.Vector3, to: THREE.Vector3, color: number, width: number, dashed: boolean, renderOrder: number) {
+  const length = from.distanceTo(to);
+  if (!(length > 1e-3)) return;
+  const pieces = dashed ? Math.min(199, Math.max(1, Math.round((length / (5 * width) + 1) / 2) * 2 - 1)) : 1;
+  const sideX = ((to.z - from.z) / length) * (width / 2);
+  const sideZ = (-(to.x - from.x) / length) * (width / 2);
+  const corners: number[] = [];
+  const faces: number[] = [];
+  for (let index = 0; index < pieces; index += 2) {
+    const start = from.clone().lerp(to, index / pieces);
+    const end = from.clone().lerp(to, (index + 1) / pieces);
+    const first = corners.length / 3;
+    for (const point of [start, end]) {
+      corners.push(point.x - sideX, point.y, point.z - sideZ, point.x + sideX, point.y, point.z + sideZ);
+    }
+    faces.push(first, first + 1, first + 2, first + 2, first + 1, first + 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(corners, 3));
+  geometry.setIndex(faces);
+  const bar = new THREE.Mesh(
+    geometry,
+    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.95 }),
+  );
+  bar.renderOrder = renderOrder;
+  bar.raycast = () => {};
+  group.add(bar);
+}
+
 /** Draws custom hinge lines, endpoint handles, true-size hinge boxes, numbered badges and error markers. */
 export function syncFlexiLinesOverlay(state: ThreeState, overlay: FlexiLinesOverlayData | null) {
   const previous = groups.get(state);
@@ -85,16 +115,9 @@ export function syncFlexiLinesOverlay(state: ThreeState, overlay: FlexiLinesOver
     const vFrom = new THREE.Vector3(...pFrom);
     const vTo = new THREE.Vector3(...pTo);
 
-    // Main cut line (dashed when invalid so status is not shown by colour alone).
-    const lineGeo = new THREE.BufferGeometry().setFromPoints([vFrom, vTo]);
-    const lineMat = isError
-      ? new THREE.LineDashedMaterial({ color, dashSize: 2.2, gapSize: 1.4, depthTest: false, transparent: true, opacity: 0.95 })
-      : new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.95 });
-    const lineObj = new THREE.Line(lineGeo, lineMat);
-    if (isError) lineObj.computeLineDistances();
-    lineObj.renderOrder = 910;
-    lineObj.raycast = () => {};
-    group.add(lineObj);
+    // Main cut line as a flat bar, since drawn lines are one pixel thin everywhere (in pieces when invalid, so that is
+    // not shown by colour alone).
+    addBar(group, vFrom, vTo, color, handleRadius * 0.4, isError, 910);
 
     // Invisible wide hit bar along the whole line for dragging the whole line.
     if (line.length > 0.5) {
@@ -110,11 +133,11 @@ export function syncFlexiLinesOverlay(state: ThreeState, overlay: FlexiLinesOver
       group.add(hitBar);
     }
 
-    // Endpoint drag handles (from & to).
+    // Endpoint drag handles (from & to). All marks are "transparent" so they are drawn after the grid, which would cover them beside the body.
     for (const [kind, pos] of [["from", vFrom], ["to", vTo]] as const) {
       const knob = new THREE.Mesh(
         new THREE.SphereGeometry(handleRadius, 14, 10),
-        new THREE.MeshBasicMaterial({ color, depthTest: false }),
+        new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true }),
       );
       knob.position.copy(pos);
       knob.renderOrder = 914;
@@ -123,7 +146,7 @@ export function syncFlexiLinesOverlay(state: ThreeState, overlay: FlexiLinesOver
 
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(handleRadius * 1.15, handleRadius * 1.45, 20),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false }),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false, transparent: true }),
       );
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(pos.x, yTop + 0.02, pos.z);
@@ -157,7 +180,7 @@ export function syncFlexiLinesOverlay(state: ThreeState, overlay: FlexiLinesOver
 
       const edges = new THREE.LineSegments(
         new THREE.EdgesGeometry(box.geometry),
-        new THREE.LineBasicMaterial({ color, depthTest: false }),
+        new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true }),
       );
       edges.position.copy(box.position);
       edges.rotation.copy(box.rotation);
@@ -196,7 +219,7 @@ export function syncFlexiLinesOverlay(state: ThreeState, overlay: FlexiLinesOver
       ];
       const cross = new THREE.LineSegments(
         new THREE.BufferGeometry().setFromPoints(crossPts),
-        new THREE.LineBasicMaterial({ color: 0xdc2626, depthTest: false }),
+        new THREE.LineBasicMaterial({ color: 0xdc2626, depthTest: false, transparent: true }),
       );
       cross.renderOrder = 918;
       cross.raycast = () => {};
@@ -204,7 +227,7 @@ export function syncFlexiLinesOverlay(state: ThreeState, overlay: FlexiLinesOver
 
       const spotRing = new THREE.Mesh(
         new THREE.RingGeometry(r * 1.1, r * 1.45, 24),
-        new THREE.MeshBasicMaterial({ color: 0xdc2626, side: THREE.DoubleSide, depthTest: false }),
+        new THREE.MeshBasicMaterial({ color: 0xdc2626, side: THREE.DoubleSide, depthTest: false, transparent: true }),
       );
       spotRing.rotation.x = -Math.PI / 2;
       spotRing.position.set(sp[0], sp[1], sp[2]);
@@ -218,15 +241,7 @@ export function syncFlexiLinesOverlay(state: ThreeState, overlay: FlexiLinesOver
   if (draft) {
     const pFrom = flexiLineToWorld(draft.from, outline, yTop + 0.08);
     const pTo = flexiLineToWorld(draft.to, outline, yTop + 0.08);
-    const draftGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...pFrom), new THREE.Vector3(...pTo)]);
-    const draftLine = new THREE.Line(
-      draftGeo,
-      new THREE.LineDashedMaterial({ color: 0xd97813, dashSize: 2.5, gapSize: 1.5, depthTest: false }),
-    );
-    draftLine.computeLineDistances();
-    draftLine.renderOrder = 915;
-    draftLine.raycast = () => {};
-    group.add(draftLine);
+    addBar(group, new THREE.Vector3(...pFrom), new THREE.Vector3(...pTo), 0xd97813, handleRadius * 0.4, true, 915);
   }
 
   group.traverse((child) => setObjectRenderLayer(child, RENDER_LAYER_HELPERS));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { AlertTriangle, Check, Copy, FlipHorizontal2, LoaderCircle, Pencil, Plus, X } from "lucide-react";
@@ -275,30 +275,20 @@ export function FlexiPanel({
 
   const linesListRef = useRef<HTMLDivElement | null>(null);
   const [errorRowOutOfSight, setErrorRowOutOfSight] = useState(false);
-  const checkErrorRowVisibility = useCallback(() => {
-    const listEl = linesListRef.current;
-    if (!listEl || !firstLineIssue) {
-      setErrorRowOutOfSight(false);
-      return;
-    }
-    if (listEl.scrollHeight <= listEl.clientHeight + 1) {
-      setErrorRowOutOfSight(false);
-      return;
-    }
-    const errEl = listEl.querySelector<HTMLElement>(`.flexi-line-card[data-line-number="${firstLineIssue.line}"] .flexi-line-error`);
-    if (!errEl) {
-      setErrorRowOutOfSight(false);
-      return;
-    }
-    const listRect = listEl.getBoundingClientRect();
-    const errRect = errEl.getBoundingClientRect();
-    const hidden = errRect.bottom <= listRect.top + 4 || errRect.top >= listRect.bottom - 4;
-    setErrorRowOutOfSight(hidden);
-  }, [firstLineIssue]);
-
+  // The row that names the reason may be scrolled out of the window; then the reason is said again beside the buttons.
+  const errorLine = firstLineIssue?.line ?? null;
   useEffect(() => {
-    checkErrorRowVisibility();
-  }, [checkErrorRowVisibility, lines.length]);
+    const errEl = errorLine === null
+      ? null
+      : linesListRef.current?.querySelector<HTMLElement>(`.flexi-line-card[data-line-number="${errorLine}"] .flexi-line-error`);
+    if (!errEl || typeof IntersectionObserver === "undefined") {
+      setErrorRowOutOfSight(false);
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => setErrorRowOutOfSight(!entries[entries.length - 1].isIntersecting));
+    observer.observe(errEl);
+    return () => observer.disconnect();
+  }, [errorLine, lines.length]);
 
   const choosePlacement = (option: FlexiPlacement) => {
     if (option === settings.placement) return;
@@ -601,7 +591,7 @@ export function FlexiPanel({
           {lines.length === 0 ? (
             <p className="flexi-lines-empty">{t("flexi.linesEmpty")}</p>
           ) : (
-            <div className="flexi-lines-list" ref={linesListRef} onScroll={checkErrorRowVisibility}>
+            <div className="flexi-lines-list" ref={linesListRef}>
               {lines.map((line, index) => {
                 const lineNumber = index + 1;
                 const resolved = resolvedLines[index];
