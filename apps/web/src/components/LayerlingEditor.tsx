@@ -32871,13 +32871,14 @@ export function LayerlingEditor({
             }
             if (entry.hinges !== undefined && entry.hinges !== null) {
               if (Array.isArray(entry.hinges)) {
+                if (entry.hinges.length === 0) throw new Error(`lines[${i}].hinges must not be empty`);
                 if (entry.hinges.length > 12) throw new Error(`lines[${i}].hinges can have at most 12 hinges`);
                 for (const h of entry.hinges) {
                   if (typeof h !== "number" || !Number.isFinite(h) || h <= 0) {
                     throw new Error(`lines[${i}].hinges must be an array of positive numbers`);
                   }
                 }
-              } else if (typeof entry.hinges !== "number" || !Number.isFinite(entry.hinges) || entry.hinges < 1 || entry.hinges > 12) {
+              } else if (typeof entry.hinges !== "number" || !Number.isInteger(entry.hinges) || entry.hinges < 1 || entry.hinges > 12) {
                 throw new Error(`lines[${i}].hinges must be a count (1-12) or array of positive distances`);
               }
             }
