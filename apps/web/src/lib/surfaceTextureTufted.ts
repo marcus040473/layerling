@@ -359,10 +359,10 @@ export type TuftRimSizes = { u: number; v: number; edge: number; seamU: number; 
 
 /**
  * Where along an outline the place lies that TuftPoint.edge was asked about last, mm, how long the outline is, and on a
- * face too narrow for two rolls (a cup's rim) the share of their width they come out at, and how much nearer it is there to
- * one of them than to the other, mm.
+ * face two rolls fill (a cup's rim) the share of their width they come out at (0 on others), and how much nearer it is there
+ * to one of them than to the other, mm.
  */
-export const TUFT_EDGE_AT = Float64Array.of(0, 0, 1, 0);
+export const TUFT_EDGE_AT = Float64Array.of(0, 0, 0, 0);
 
 /** What tuftedHeight needs of a place besides the settings. */
 export type TuftFrame = {
@@ -616,7 +616,7 @@ const RIM = { share: 0, width: 1, seam: 0 };
 function rimAt(u: number, v: number, f: TuftFrame, rim: TuftRimSizes) {
   const inU = inside(u, f.rangeU), inV = inside(v, f.rangeV), inEdge = f.ball ? f.ball.on.within() : f.point.edge ? f.point.edge(u, v) : Infinity;
   // Too narrow for two rolls, its whole outline has them, as wide as they have room.
-  const alone = !f.ball && f.point.edge !== null && TUFT_EDGE_AT[2] < 1;
+  const alone = !f.ball && f.point.edge !== null && TUFT_EDGE_AT[2] > 0;
   const a = alone ? 0 : Math.max(0, -inU) / rim.u, b = alone ? 0 : Math.max(0, -inV) / rim.v, c = Math.max(0, -inEdge) / rim.edge;
   // Round a corner it bends, the less the further out: its outer foot follows the face right into its corner. In a quarter
   // circle all over, the corner's tip stood out beside it like a thorn.
@@ -624,8 +624,8 @@ function rimAt(u: number, v: number, f: TuftFrame, rim: TuftRimSizes) {
   const flat = most + (Math.hypot(a, b) - most) * Math.max(0, 1 - most);
   if (c > flat) {
     RIM.share = c;
-    RIM.width = f.ball ? rim.edge : rim.edge * TUFT_EDGE_AT[2];
-    RIM.seam = f.ball || TUFT_EDGE_AT[2] === 1 ? rim.seamEdge : 0;
+    RIM.width = f.ball ? rim.edge : rim.edge * (TUFT_EDGE_AT[2] || 1);
+    RIM.seam = f.ball || TUFT_EDGE_AT[2] === 0 ? rim.seamEdge : 0;
   } else if (flat > 0) {
     const across = a / (a + b);
     RIM.share = flat;
