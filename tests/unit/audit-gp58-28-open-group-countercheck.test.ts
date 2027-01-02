@@ -128,6 +128,8 @@ async function mountEditor(bodies: WorkplaneShape[], projectId = "p-gp58-28") {
 
   const renderWith = (props: { projectId: string; shapes: WorkplaneShape[]; history: EditorHistoryEntry[]; revision: number }) =>
     createElement(LayerlingEditor, {
+      // Mirrors <SafeModeErrorBoundary key={activeProjectId ?? "none"}> in page.tsx so switching projectId unmounts the outgoing editor.
+      key: props.projectId,
       projectId: props.projectId,
       projectName: `Design ${props.projectId}`,
       projectCreatedAt: 1,

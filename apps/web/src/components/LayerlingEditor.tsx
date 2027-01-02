@@ -7677,7 +7677,9 @@ export function LayerlingEditor({
         return;
       }
       // On a direct design switch (`openEditor` switching projectId while this tab stays alive), emit the fallback
-      // immediately and finish rebuilding the leaving design in a detached pass so projectId cleanup cannot lose edits.
+      // immediately and finish rebuilding the leaving design in a detached pass. `SafeModeErrorBoundary` is keyed by
+      // `activeProjectId`, so the outgoing editor unmounts right after this event while `onProjectShapesChange` stays
+      // mounted on `Home` and still guards against deleted designs.
       if (switchProjectSaveRef.current && !knownInvalid) {
         const fallback = closeOpenGroupsWithFallbackSync(
           canonicalNext,
@@ -7690,6 +7692,7 @@ export function LayerlingEditor({
         );
         emitClosedOrFallbackSnapshot(canonicalNext, serialized, fallback, true);
         const rebuild = rebuildGroupForSaveRef.current;
+        cancelBackgroundOpenGroupSave();
         if (rebuild && !editorClosedRef.current) {
           const sourceProjectId = projectId;
           const notesSnapshot = notesRef.current.slice();
@@ -7715,7 +7718,7 @@ export function LayerlingEditor({
             levelsSnapshot,
             (original, parts, painted) => rebuild(original, parts, painted, { quiet: true, signal: undefined }),
           ).then((outcome) => {
-            if (!outcome.ok || editorClosedRef.current) return;
+            if (!outcome.ok) return;
             const stored = historyForClosedOpenGroups(
               historySnapshot,
               historyIndexSnapshot,
