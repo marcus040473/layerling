@@ -43,7 +43,7 @@ import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { drawnMeshVolume, meshWithShellsApart, MORE_SHAKES, sameVolume, shakenMesh, SHAKES } from "@/lib/touchingShells";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, withShellsJoined, type SplitConnectorRoom } from "@/lib/manifoldSplit";
-import { cutMeshAlongPaint, knownExportFaceColors, paintedWorldMesh, paintOfExportFaces, rememberExportFaceColors } from "@/lib/paintMesh";
+import { cutMeshAlongPaint, facesBelow, knownExportFaceColors, paintedWorldMesh, paintOfExportFaces, rememberExportFaceColors } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { plateCount, plateOfShape, type PlateWorkspace } from "@/lib/buildPlates";
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
@@ -4099,10 +4099,27 @@ function withoutCutters(runtime: ManifoldToplevel, shape: WorkplaneShape, mesh: 
   if (rest.numTri() === 0) return "empty";
   const made = rest.getMesh();
   try {
-    const left = manifoldMeshToMeshData(made, mesh.name);
+    let left = manifoldMeshToMeshData(made, mesh.name);
     // A run of neither is that of walls with one part alone round them, or none.
-    const found = withWallColors(left, runColors(made, runs), parts, shape.color);
-    const walls = runColors(made, new Map([...ofBody].map((run) => [run, "body"]))).map((own) => !own);
+    let found = withWallColors(left, runColors(made, runs), parts, shape.color);
+    let walls = runColors(made, new Map([...ofBody].map((run) => [run, "body"]))).map((own) => !own);
+    // An unwidened cut can leave a 0.001 mm skin over a flush opening (such as a door sill level with a plate, #2758);
+    // fold it away here too and carry each surviving face's colour and wall flag from the pre-fold mesh.
+    if (unwidenedCuts.has(rest)) {
+      const folded = foldCutterPaddingSteps(rest, created);
+      if (folded !== rest && folded.numTri() > 0) {
+        const foldedMade = folded.getMesh();
+        try {
+          const foldedMesh = manifoldMeshToMeshData(foldedMade, mesh.name);
+          const under = facesBelow(foldedMesh, left);
+          left = foldedMesh;
+          found = under.map((face) => (face !== undefined ? found[face] : shape.color));
+          walls = under.map((face) => (face !== undefined ? walls[face] : false));
+        } finally {
+          disposeManifold(foldedMade);
+        }
+      }
+    }
     const result = shavedFacesInColors(runtime, { mesh: left, colors: found }, walls, before) ?? { mesh: left, colors: found };
     rememberExportFaceColors(result.mesh, result.colors);
     return result.mesh;
@@ -4278,8 +4295,9 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
           );
           if (rest.status() === "NoError") {
             // Not for a body cut along its paint: folding thin triangles merged the rim of a painted patch into its
-            // neighbours and the patch went out in the body's own colour (paintExport.e2e).
-            if (!options.painted) rest = foldCutterPaddingSteps(rest, created);
+            // neighbours and the patch went out in the body's own colour (paintExport.e2e). Unpainted bodies exported
+            // to 3MF/OBJ still fold away unwidened 0.001 mm skins over flush openings (#2758).
+            if (!paintedMeshes[index]) rest = foldCutterPaddingSteps(rest, created);
             if (rest.numTri() > 0) result = manifoldMeshToMeshData(rest.getMesh(), mesh.name);
             else emptied = true;
           }
