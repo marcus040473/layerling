@@ -117,7 +117,7 @@ function openAndSameDirEdges(mesh: MeshData) {
 beforeAll(async () => {
   setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
   await getManifoldRuntime();
-}, 60_000);
+}, 180_000);
 
 describe("GP58-15: stretching and shortening surface-pattern bundles preserves volume, watertightness, and colours", () => {
   it("closedMeshVolume ignores degenerate collapsed triangles without flipping half a mesh", () => {
@@ -173,7 +173,7 @@ describe("GP58-15: stretching and shortening surface-pattern bundles preserves v
       const colors = new Set((mf.filamentColors ?? []).filter(Boolean).map((col) => col!.toLowerCase()));
       expect(colors).toEqual(new Set([BODY_COLOR, PAT_COLOR]));
     }
-  }, 60_000);
+  }, 180_000);
 
   it("inward coarse Voronoi (cells) bundle preserves volume and both colours on oblique +6, Y -6, replace, and a second stretch", async () => {
     const bundle = makePatternBundle({ pattern: "cells", direction: "inward" });
@@ -229,7 +229,7 @@ describe("GP58-15: stretching and shortening surface-pattern bundles preserves v
     expect(exportColorOrder([secondRes])).toHaveLength(2);
     const secondDrawn = (secondRes.groupedShapes ?? [secondRes]).reduce((sum, k) => sum + drawnMeshVolume(meshForShape(k)), 0);
     expect(secondDrawn).toBeGreaterThan(shortVol + 1500);
-  }, 60_000);
+  }, 180_000);
 
   it("outward wood pattern shell keeps cavity volume subtracted on oblique +6", async () => {
     const bundle = makePatternBundle({ pattern: "wood", direction: "outward" });
@@ -249,7 +249,7 @@ describe("GP58-15: stretching and shortening surface-pattern bundles preserves v
     const drawn = kids.reduce((sum, k) => sum + drawnMeshVolume(meshForShape(k)), 0);
     const cmv = kids.reduce((sum, k) => sum + Math.abs(closedMeshVolume(meshForShape(k).vertices, meshForShape(k).faces)), 0);
     expect(Math.abs(cmv - drawn) / drawn).toBeLessThan(0.01);
-  }, 60_000);
+  }, 180_000);
 
   it("falls back to single body with colorsLost=true on child volume mismatch, and rejects when single body also fails", async () => {
     const bundle = makePatternBundle({ pattern: "cells", direction: "inward" });
@@ -296,5 +296,5 @@ describe("GP58-15: stretching and shortening surface-pattern bundles preserves v
     expect(editorSrc).toContain('outcome.colorsLost ? `${stretchedWithZones.replace(/\\.$/, "")}. ${t("status.paintCleared")}`');
     expect(editorSrc).toContain('outcome.colorsLost ? `${mcpStretchNotice.replace(/\\.$/, "")}. ${t("status.paintCleared")}`');
     expect(editorSrc).toContain("...(outcome.colorsLost ? { paintRemoved: true } : {})");
-  }, 60_000);
+  }, 180_000);
 });

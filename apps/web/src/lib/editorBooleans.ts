@@ -4163,11 +4163,14 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
     // The weight estimate and the drawing take the same two shells (exportSolidVolume, buildDrawing): the volume is then
     // whole where the broken join lost a share of it, and the surface at their meeting faces is counted twice.
     const unionFaults = vereinigt && pairedParts ? stlEdgeFaults(vereinigt) : 0;
-    const pairedLostVolume = Boolean(vereinigt && pairedParts && (() => {
-      const separateVol = gruppe.reduce((sum, index) => sum + Math.abs(closedMeshVolume(meshes[index].vertices, meshes[index].faces)), 0);
-      return separateVol > 0 && !sameVolume(Math.abs(closedMeshVolume(vereinigt.vertices, vereinigt.faces)), separateVol);
-    })());
-    if (vereinigt && pairedParts && (pairedLostVolume || (unionFaults > 0 && stlEdgeFaults(piledMeshes(gruppe.map((index) => meshes[index]))) < unionFaults))) {
+    const cleanerApart = unionFaults > 0 && stlEdgeFaults(piledMeshes(gruppe.map((index) => meshes[index]))) < unionFaults;
+    // Only where the faults leave it open: sorting out how a mesh of many such edges is wound takes minutes. The kernel
+    // winds what it joined the right way round, so its volume is read straight off.
+    const lostVolume = () => {
+      const apart = gruppe.reduce((sum, index) => sum + Math.abs(closedMeshVolume(meshes[index].vertices, meshes[index].faces)), 0);
+      return apart > 0 && !sameVolume(Math.abs(drawnMeshVolume(vereinigt!)), apart);
+    };
+    if (vereinigt && pairedParts && (cleanerApart || lostVolume())) {
       gruppe.forEach((index) => {
         ergebnis.push(meshes[index]);
         quellen.push(index);
