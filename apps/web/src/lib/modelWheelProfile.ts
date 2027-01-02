@@ -316,14 +316,6 @@ export function wheelClosedLoop(parts: readonly (readonly WheelSegment[])[]): Wh
   return out;
 }
 
-/** The area inside a closed outline, positive when it runs counter-clockwise. */
-export function wheelLoopArea(loop: readonly WheelSegment[]): number {
-  const points = wheelChainPoints(loop, 0.005);
-  let twice = 0;
-  for (let index = 0; index + 1 < points.length; index += 1) twice += points[index].u * points[index + 1].r - points[index + 1].u * points[index].r;
-  return twice / 2;
-}
-
 /** How far along a chain, from its start, the chain's nearest point to `point` lies. */
 export function wheelChainPlace(chain: readonly WheelSegment[], point: WheelPoint): number {
   let best = Infinity;

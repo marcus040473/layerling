@@ -225,6 +225,7 @@ Cliquez sur une ligne ou un point.
 => L'esquisse affiche la longueur de la ligne, ou pour un point, les longueurs des lignes qui s'y rejoignent.
 {{ui:sketch.showMeasurements}} dans la barre de vue à gauche masque et affiche ces dimensions lorsqu'elles gênent, par exemple lors du façonnage de courbes. Lorsque le pointeur est posé sur un point, une petite étiquette à côté indique le X et le Y du point, dans l'unité de l'espace de travail, depuis l'origine de l'esquisse, et le suit pendant que vous le faites glisser ; le bouton masque aussi cette étiquette.
 Le {{ui:camera.tapeTools}} dans la barre de vue à gauche mesure la distance entre deux points ; il continue de fonctionner avec les dimensions masquées.
+Le commutateur **mm | in** à côté de {{ui:inspector.snapGrid}} en bas à droite (et dans le menu du clic central) change l'unité du projet directement dans l'esquisse et la vue 3D.
 :::
 
 ![Un contour en forme de L. Au point d'angle sélectionné, en haut à gauche, les longueurs des deux lignes sont affichées en millimètres et l'angle entre elles en degrés.](shot:sketch-outline)

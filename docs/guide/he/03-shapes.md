@@ -840,7 +840,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} נותן אריח, {{ui:brick.studs.center}} לוח מוסט. {{ui:brick.hollow}} נותן את הצינורות שאוחזים בבליטות שמתחת; כשהוא כבוי, הצד התחתון מלא כמו בלוח בסיס.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} מכפיל הכול, {{ui:brick.scale.mini}} מחצה אותו. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם: הדפיסו קודם לבנה של 2 × 2 ונסו אותה על לבנים שיש לכם. הדוק מדי: העלו ב-0.05; רופף מדי: הורידו. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} את הערך קובעים תחת {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playUnderOwn}} מיועד למדפסת שזקוקה לערך אחר בתחתית מאשר על הבליטות: {{ui:brick.playTubes}} קובע אז את הצינורות מתחת ללבנים רחבות יותר, {{ui:brick.playPins}} את הפינים הדקים מתחת ללבנים ברוחב בליטה אחת, ו-{{ui:brick.play}} רק את הבליטות. מוצגות רק ההתאמות הקיימות בלבנה שנבחרה (ברוחב בליטה אחת מוצג רק {{ui:brick.playPins}}, בלבנים רחבות יותר מוצגים {{ui:brick.playTubes}} ו-{{ui:brick.playBore}}), ושינוי הגודל שומר על הערכים המוסתרים. עד שתפעילו זאת, התחתית עוקבת אחרי {{ui:brick.play}}. לחורים עבור בליטות ולתחתית לחיתוך אין התאמה לבליטות, רק לתחתית.
 - {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} בערך 0 רוחב החור הוא 4.8 מ"מ בגודל הרגיל; הוא אינו עוקב אחרי {{ui:brick.play}}. כדי לראות אותו יש להפעיל את {{ui:brick.playUnderOwn}}.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} בגודל הרגיל 1.2 מ״מ הוא הערך המקובל, ומ-1.5 מ״מ ומעלה הדפנות נוגעות בבליטות שמתחת. נסו זאת תחילה על לבנה אחת: דפנות עבות יותר מקשות על הפרדת הלבנים. {{ui:brick.playForAll}} מעביר הלאה גם את עובי הדופן.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}

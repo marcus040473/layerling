@@ -225,6 +225,7 @@ Klik op een lijn of een punt.
 => De schets toont de lengte van de lijn, of bij een punt de lengtes van de lijnen die daar samenkomen.
 {{ui:sketch.showMeasurements}} in de weergavebalk links verbergt en toont deze maten als ze in de weg zitten, bijvoorbeeld bij het vormen van curves. Rust de aanwijzer op een punt, dan toont een klein label ernaast de X en Y van dat punt, in de eenheid van de werkruimte, vanaf de oorsprong van de schets, en het loopt mee terwijl het punt wordt gesleept; de knop verbergt ook dit label.
 De {{ui:camera.tapeTools}} in de weergavebalk links meet de afstand tussen twee punten; hij blijft werken wanneer de maten verborgen zijn.
+De schakelaar **mm | in** naast {{ui:inspector.snapGrid}} rechtsonder (en in het menu van de middelste muisknop) wisselt de eenheid van het ontwerp direct in de schets en in de 3D-weergave.
 :::
 
 ![Een L-vormige omtrek. Bij het geselecteerde hoekpunt linksboven staan de lengtes van de twee lijnen in millimeters, en de hoek ertussen in graden.](shot:sketch-outline)

@@ -614,7 +614,7 @@ More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-bod
 
 ### Is there a list of all shapes and their settings?
 
-Yes. The [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf) lists every shape of the library with every setting, what it starts at, how far it goes and what it does. It is made again with each release.
+Yes. The [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf) lists every shape of the library with every setting, what it starts at, how far it goes and what it does. It is made again with each release. Alongside it, the [printable PDFs](https://layerling.com/pdfs.html?lang=en) page (linked as **PDFs** in the footer) holds six more PDFs in all 28 languages: all tools, settings and shortcuts, a two-page shortcut card, 3D printing and clearances, sketch mode, a quick start for beginners and schools, and standard parts with their sizes.
 
 More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
 

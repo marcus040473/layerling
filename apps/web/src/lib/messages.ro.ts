@@ -12089,7 +12089,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vaseLampNotchHint": "Lățimea crestăturii din marginea de jos pentru cablul de alimentare; 0 pentru fără.",
   "prop.vaseWaveStyleHint": "Profilul undelor din jurul secțiunii: moale, ascuțită, arcade sau aripioare.",
   "prop.vaseTwistAlongHint": "Răsucește secțiunea uniform pe înălțime sau urmând conturul curbat al peretelui exterior.",
-  "prop.vaseInnerShapeHint": "Lasă peretele interior să urmeze conturul exterior sau îl face simplu, rotund.",
+  "prop.vaseInnerShapeHint": "Lasă peretele interior să urmeze conturul exterior sau îl face simplu, rotund. Modelele rămân doar pe exterior.",
   "prop.vaseCutoutEdgeHint": "Taie curat găurile la marginile de sus și de jos sau păstrează doar găuri întregi.",
   "prop.vasePatternFitHint": "Repetă imaginea peste tot pe vază sau o înfășoară o singură dată ca o bandă de jur împrejur.",
   "prop.vasePatternInvertHint": "Inversează părțile în relief și cele adâncite ale modelului.",

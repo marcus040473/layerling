@@ -614,7 +614,7 @@ Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#
 
 ### Adakah senarai semua bentuk dan tetapannya?
 
-Ya. [Katalog bentuk (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
+Ya. [Katalog bentuk (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran. Di samping itu, halaman [PDF boleh cetak](https://layerling.com/pdfs.html?lang=ms) (dipautkan sebagai **PDFs** di pengaki) menghimpunkan enam lagi PDF dalam semua 28 bahasa: semua alat, tetapan dan pintasan, kad pintasan dua halaman, cetakan 3D dan kelegaan, mod lakaran, mula pantas untuk pemula dan sekolah, serta bahagian piawai bersama ukurannya.
 
 Lagi: [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu)
 

@@ -237,18 +237,20 @@ export function renderInline(text, context) {
     });
   }
   work = escapeHtml(work);
-  // {{ui:key|10}} fills the {count} of a sentence that counts something, so "{count} grid steps" reads "10 grid steps".
+  // {{ui:key|value}} fills the placeholder of a label such as "{count} grid steps", "Mark overhangs from {angle}°" or
+  // "Keep {name}, fit the other".
   if (work.includes("{{ui:")) {
     // A card's title names its tool on its own, so it goes without the quotation marks a name in a sentence gets.
     const [open, close] = context.bareNames ? ["", ""] : GUIDE_LANGUAGES[context.language].quotes;
-    work = work.replace(/\{\{ui:([A-Za-z0-9_.-]+)(?:\|(\d+))?\}\}/g, (_, key, count) => {
+    work = work.replace(/\{\{ui:([A-Za-z0-9_.-]+)(?:\|([^}]+))?\}\}/g, (_, key, arg) => {
       const label = context.messages?.[key];
       context.references?.uiKeys.add(key);
       if (label === undefined) throw new Error(`Unknown interface text {{ui:${key}}}`);
-      // Without a number a count in brackets is left out ("Show earlier versions ({count})" is a button whose
-      // number changes); any other {count} needs its number, or the page would print the placeholder.
-      const written = (count === undefined ? label.replace(/\s*[(（]\{count\}[)）]/g, "") : label).replace(/\{count\}/g, count ?? "{count}");
-      if (written.includes("{count}")) throw new Error(`{{ui:${key}}} needs a number: {{ui:${key}|10}}`);
+      // Without a value, a count or unit in brackets is left out ("Show earlier versions ({count})", "Width of the
+      // drawing ({unit})"); any other placeholder needs a value, or the page would print the raw placeholder.
+      let written = arg === undefined ? label.replace(/\s*[(（]\{(?:count|unit)\}[)）]/g, "") : label;
+      if (arg !== undefined) written = written.replace(/\{[a-zA-Z_][a-zA-Z0-9_]*\}/g, arg);
+      if (/\{[a-zA-Z_][a-zA-Z0-9_]*\}/.test(written)) throw new Error(`{{ui:${key}}} needs a value: {{ui:${key}|...}}`);
       // Hint and note entries are full explanatory sentences reused from the interface texts, not button names (#3043).
       if (/(?:Hint|Note)$/.test(key)) return escapeHtml(written);
       return `<strong class="ui">${open}${escapeHtml(written)}${close}</strong>`;

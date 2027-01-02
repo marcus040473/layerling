@@ -614,7 +614,7 @@ Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cu
 
 ### Onko olemassa luetteloa kaikista muodoista ja niiden asetuksista?
 
-Kyllä. [Muotoluettelo (PDF)](https://layerling.com/downloads/layerling-shapes-fi.pdf) esittelee kirjaston jokaisen muodon kaikkine asetuksineen: alkuarvon, arvoalueen ja vaikutuksen. Se tehdään uudelleen jokaisen julkaisun yhteydessä.
+Kyllä. [Muotoluettelo (PDF)](https://layerling.com/downloads/layerling-shapes-fi.pdf) esittelee kirjaston jokaisen muodon kaikkine asetuksineen: alkuarvon, arvoalueen ja vaikutuksen. Se tehdään uudelleen jokaisen julkaisun yhteydessä. Sen rinnalla [tulostettavien PDF-oppaiden](https://layerling.com/pdfs.html?lang=fi) sivu (alatunnisteen linkki **PDFs**) kokoaa kuusi muuta PDF:ää kaikilla 28 kielellä: kaikki työkalut, asetukset ja pikanäppäimet, kaksisivuisen pikanäppäinkortin, 3D-tulostuksen ja välykset, luonnostilan, pikaoppaan aloittelijoille ja kouluille sekä vakio-osat mittoineen.
 
 Lisätietoja: [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-muodot-yhdellae-silmaeyksellae)
 

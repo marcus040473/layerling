@@ -204,12 +204,12 @@ describe("recently used shapes (#1170, #2664)", () => {
 });
 
 describe("favorite shapes and section storage (Discussion #2809)", () => {
-  it("resolves favorite library shapes in the favorites bar's order, maps merged ids and drops tools or unknown ids", () => {
+  it("resolves favorite library shapes and library tools in the favorites bar's order, maps merged ids and drops ribbon tools or unknown ids", () => {
     const resolved = resolveFavoriteShapes(
-      ["fillet", "shape-gear", "export", "shape-unknown", "shape-vesaPlate100", "shape-threadInsert", "shape-magnetPocket", "shape-box", "shape-vesaPlate75"],
+      ["fillet", "shape-gear", "export", "shape-unknown", "shape-vesaPlate100", "shape-threadInsert", "shape-magnetPocket", "shape-box", "shape-drillJig", "shape-vesaPlate75"],
       libraryShapeAssets,
     );
-    expect(resolved.map((shape) => shape.id)).toEqual(["gear", "vesaPlate75", "box"]);
+    expect(resolved.map((shape) => shape.id)).toEqual(["gear", "vesaPlate75", "threadInsert", "magnetPocket", "box", "drillJig"]);
   });
 
   it("keeps recent, favorites and custom in hidden/closed storage across reloads and drops unknown ids", () => {

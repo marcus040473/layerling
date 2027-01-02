@@ -67,6 +67,8 @@
 
 **[全部形状及其设置（PDF）](https://layerling.com/downloads/layerling-shapes-zh-cn.pdf)** – 形状库中的每个形状及其全部设置、取值范围和作用。
 
+**[可打印的 PDF 指南与速查表 (28 种语言)](https://layerling.com/pdfs.html?lang=zh-cn)** – 工具、设置与快捷键、形状目录、快捷键与鼠标速查卡、3D 打印与间隙指南、草图模式快速指南、快速入门与课堂指南、标准件与尺寸参考表。
+
 > **AI 可以和你一起建模。** layerling 自带 MCP 服务器。Claude、Codex、Antigravity 之类的 AI 客户端能看到打开的
 > 编辑器并在其中操作，你看着它完成：添加形状、修改尺寸、倒圆角、读回场景。它在你自己运行的副本上使用；
 > 在 layerling.com 上，AI 连接是关闭的。设置方法见 [layerling MCP Skill](#layerling-mcp-skill)。最简单的

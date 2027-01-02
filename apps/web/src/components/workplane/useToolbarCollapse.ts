@@ -127,6 +127,9 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
     function close(section: HTMLElement) {
       window.clearTimeout(timers.get(section));
       openedByHover.delete(section);
+      if (document.activeElement instanceof Element && section.contains(document.activeElement) && !document.activeElement.closest("[data-collapse-trigger]")) {
+        section.querySelector<HTMLElement>("[data-collapse-trigger]")?.focus({ preventScroll: true });
+      }
       closeMore(section);
       resetOpenBox(section);
     }
@@ -156,6 +159,10 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
     function closeMore(section: HTMLElement) {
       window.clearTimeout(moreTimers.get(section));
       moreOpenedByHover.delete(section);
+      const box = section.querySelector("[data-more-box]");
+      if (document.activeElement instanceof Element && box?.contains(document.activeElement)) {
+        section.querySelector<HTMLElement>("[data-more-trigger]")?.focus({ preventScroll: true });
+      }
       resetMoreBox(section);
     }
     function closeMores(except?: HTMLElement) {

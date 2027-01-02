@@ -67,6 +67,8 @@ Poți și să **îl rulezi tu**: instalează-l ca aplicație (atunci pornește f
 
 **[Toate formele și setările lor (PDF)](https://layerling.com/downloads/layerling-shapes-ro.pdf)** – fiecare formă din bibliotecă cu fiecare setare, intervalul ei și ce face.
 
+**[Ghiduri PDF și fișe de referință tipăribile (28 de limbi)](https://layerling.com/pdfs.html?lang=ro)** – Instrumente, setări și scurtături, Catalogul formelor, Fișă rapidă scurtături & mouse, Ghid printare 3D și toleranțe, Ghid rapid modul schiță, Start rapid și ghid școlar, Referință organe de asamblare & norme.
+
 > **Un AI poate construi împreună cu tine.** layerling vine cu un server MCP: Claude, Codex, Antigravity și alți clienți AI văd editorul
 > tău deschis și construiesc în el în timp ce te uiți – adaugă forme, schimbă cote, rotunjesc muchii, citesc scena. Funcționează pe o copie
 > pe care o rulezi tu; pe layerling.com conexiunea AI este oprită. Configurare: [layerling MCP Skill](#layerling-mcp-skill). Cel mai

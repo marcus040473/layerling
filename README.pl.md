@@ -67,6 +67,8 @@ Możesz go też **uruchomić sam**: zainstalować jako aplikację (startuje wted
 
 **[Wszystkie kształty i ich ustawienia (PDF)](https://layerling.com/downloads/layerling-shapes-pl.pdf)** – każdy kształt z biblioteki z każdym ustawieniem, jego zakresem i działaniem.
 
+**[Poradniki PDF i ściągawki do druku (28 języków)](https://layerling.com/pdfs.html?lang=pl)** – Narzędzia, ustawienia i skróty, Katalog kształtów, Ściągawka skrótów i myszy, Poradnik druku 3D i luzów, Szybki przewodnik trybu szkicu, Szybki start i przewodnik szkolny, Normy i wymiary osprzętu.
+
 > **AI może budować razem z Tobą.** layerling ma serwer MCP: Claude, Codex, Antigravity i inni klienci AI widzą Twój otwarty
 > edytor i budują w nim, a Ty patrzysz – dodają kształty, zmieniają wymiary, zaokrąglają krawędzie, odczytują scenę.
 > Działa to na kopii, którą uruchamiasz sam; na layerling.com połączenie z AI jest wyłączone. Konfiguracja: [Skill MCP layerling](#skill-mcp-layerling). Najprościej:

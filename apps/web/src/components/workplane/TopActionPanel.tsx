@@ -275,20 +275,11 @@ export function TopActionPanel({
   useEffect(() => {
     if (panel !== "export") return;
     const field = exportNameRef.current;
-    const panelEl = field?.closest("aside") ?? null;
-    const active = document.activeElement;
-    const previousFocus = active instanceof HTMLElement && active !== document.body && (!panelEl || !panelEl.contains(active)) ? active : null;
     const touch = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
     if (!touch && field) {
       field.focus({ preventScroll: true });
       field.select();
     }
-    return () => {
-      const now = document.activeElement;
-      if (previousFocus?.isConnected && (!now || now === document.body || panelEl?.contains(now))) {
-        previousFocus.focus({ preventScroll: true });
-      }
-    };
   }, [panel]);
   // Starts at the history setting from the workspace settings, so a project
   // file carries what the editor keeps unless it is changed here.
@@ -479,7 +470,7 @@ export function TopActionPanel({
 
   return (
     // Movable by its title bar like the other tool panels, so it never has to cover the design (as QrCodePanel).
-    <MovableToolPanel className={`top-action-panel icon-tag-panel ${panel === "export" ? "export-action-panel" : panel === "import" || panel === "attachments" ? "import-action-panel" : ""}`} ariaLabel={title}>
+    <MovableToolPanel className={`top-action-panel icon-tag-panel ${panel === "export" ? "export-action-panel" : panel === "import" || panel === "attachments" ? "import-action-panel" : ""}`} ariaLabel={title} focusOnOpen>
       {(handleProps) => (<>
       <header className="movable" title={t("panel.moveHint")} {...handleProps}>
         <div className="top-action-heading">

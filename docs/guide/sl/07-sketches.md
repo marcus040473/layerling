@@ -225,6 +225,7 @@ Klikni črto ali točko.
 => Skica pokaže dolžino črte, pri točki pa dolžine črt, ki se tam srečajo.
 {{ui:sketch.showMeasurements}} v vrstici pogleda na levi skrije in spet pokaže te mere, če motijo, na primer pri oblikovanju krivulj. Ko kazalec miruje na točki, majhna oznaka ob njej pokaže X in Y točke, v enoti delovnega prostora, od izhodišča skice, in ji sledi med vlečenjem; gumb skrije tudi to oznako.
 {{ui:camera.tapeTools}} v vrstici pogleda na levi meri razdaljo med dvema točkama; deluje tudi pri skritih merah.
+Stikalo **mm | in** ob {{ui:inspector.snapGrid}} spodaj desno (in v meniju srednjega klika) spremeni enoto načrta neposredno v skici in v 3D-pogledu.
 :::
 
 ![Obris v obliki črke L. Ob izbranem ogliščku zgoraj levo stojita dolžini obeh črt v milimetrih in kot med njima v stopinjah.](shot:sketch-outline)

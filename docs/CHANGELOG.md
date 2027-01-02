@@ -6,6 +6,28 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Favourites: magnet pocket, thread insert and drilling jig too (Discussion #2963, reported by uggyuggy):** These three cards of the shape library open a tool instead of adding a shape and could not be favourites. Right click or a long press now adds them like any shape, also while the selection does not fit; they stand in the favourites bar and in the library's Favourites section, greyed out with the reason when the tool needs another selection.
+
+- **Sketch: mirrored and moved lines now close the outline (Discussion #3360, reported by bobrrr1967):** An end that a mirrored or moved part laid exactly on a free end stayed a second point on top of it, so the sketch counted as open although it looked closed. Such ends now become one point. And a straight line between two curves can be curved: before, it was refused because the handles were taken, although the sketch had room for it.
+
+- **Cut out: a building of many walls leaves clean slots in a plate (comment on PR #2758, Tournesol01):** Cutting a group of touching walls out of a plate could leave thin triangular skins across the slots, and whole walls looked as if they had not been cut. The slots are now open and clean, in the view and in STL files, also with the plate or the building turned.
+
+- **Cookie cutter with many outlines: several times faster:** A cutter around dozens of outlines, such as a whole line of text or a pattern, had become slower since 2.0. It is now built several times faster, with the same walls and rim.
+
+- **STEP export: sketched domes and vases in about a second:** A free curve revolved into a body and cut by a hole or another part could take minutes to write, and now takes about a second. Lost or doubled pieces in such a cut are found more reliably.
+
+- **Keyboard: the focus stays where you work:** Tool windows take the keyboard when they open and give it back to their button when they close, also where that button sits in a folded group or in the shape library. Escape in a field leaves the field but stays in the window. The handles in the preview of the light letters show which one is selected.
+
+- **User guide brought up to 2.1:** Some chapters showed placeholders such as `{unit}` instead of text. The printable PDFs, the roof gutter's forms, light letters without a cover, threads up to 500 mm, the unit switch in the sketch, the brick's own fits underneath and the sorting of folders are now described, in every language.
+
+- **Stretching upholstery keeps the buttons' colour:** A body with its surface pattern as a part of its own, such as upholstery with buttons in another colour, came out of **Stretch** in one colour. It now keeps both.
+
+- **Measurements stay when a design opens:** Tape measurements on bodies such as entry stairs, bricks or rims could vanish where the design opened before the geometry kernel was ready.
+
+- **A damaged preview image no longer keeps a design closed:** A `.lyl` file or a backup whose small preview picture is damaged now opens, without the picture.
+
+- **Turning knob and surface patterns, small corrections:** Saved defaults of the turning knob no longer hold its width and depth, which follow from its other settings. A surface pattern still being worked out is called off when you switch to another design.
+
 - **Printable PDFs corrected:** The standard parts PDF listed counterbore and countersink sizes for screws that have none, such as an M24 countersink; these rows now show a dash. The 3D printing PDF names the range for a bearing's clearance. In Arabic and Hebrew, formulas, shortcuts and units read in the right order, and Thai uses the right word for a dovetail. These PDFs were replaced on layerling.com without a release.
 
 - **Easier to read:** Stronger contrast for **Back up now**, for the labels of the selection fields and for the unit at a sketch's corner size, buttons that stayed white in the dark look, and a visible focus ring in the command search.
@@ -13,6 +35,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **Small gaps in inches:** The gap of a U channel's own lid and the bridge layer of a counterbore showed as 0 in a workplane in inches. They now show their value, such as 0.0079.
 
 - **AI tools, small corrections:** New number settings of 2.1 refuse text instead of ignoring it, an object named twice counts once, a light sign changed from an outline to text takes the middle of the strokes again, settings that do not fit the kind of sign are named in the answer, and a cancelled thread match says so.
+
+- **Lampshade, vase and plant pot: the help of Inner wall is clearer (Discussion #3246, asked by btTeddy):** It now says that the inner wall follows the outline, while patterns such as grooves stay on the outside only.
 
 ## 2.1.0
 

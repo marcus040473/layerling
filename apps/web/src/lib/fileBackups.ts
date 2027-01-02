@@ -312,7 +312,13 @@ export async function thumbnailOfPackage(bytes: Uint8Array): Promise<string | nu
       maxTotalBytes: 16 * 1024 * 1024,
     });
     const png = files[LYL_THUMBNAIL_FILE];
-    return png && png.byteLength > 0 ? `data:image/png;base64,${base64(png)}` : null;
+    const validPng = Boolean(
+      png
+      && png.byteLength >= 8
+      && png[0] === 0x89 && png[1] === 0x50 && png[2] === 0x4e && png[3] === 0x47
+      && png[4] === 0x0d && png[5] === 0x0a && png[6] === 0x1a && png[7] === 0x0a,
+    );
+    return validPng ? `data:image/png;base64,${base64(png)}` : null;
   } catch {
     return null;
   }

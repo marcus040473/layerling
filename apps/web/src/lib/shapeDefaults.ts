@@ -154,7 +154,7 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // A slotted profile bar starts square, one side alone is both (profileBarStartSize): one of unlike sides or of two cells keeps both (Discussion #3039).
   // An omega starts as a DIN rail and not at the app's own 20 x 20 mm, so it always keeps both (Discussion #1959), and so does an insert.
   const barKeepsSides = shape.kind === "profileBar" && (shape.profileBarType === "omega" || shape.profileBarType === "insert" || (shape.profileBarType === "slotted" && (shape.profileBarDouble === true || !sameValue(shapeWidth(shape), shape.height))));
-  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && shape.kind !== "panelScale" && !onPath) {
+  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && shape.kind !== "panelScale" && shape.kind !== "turningKnob" && !onPath) {
     // A curved arrow starts as a circle, and one measure alone is its diameter (makeShapeFromAsset): a stretched one keeps
     // both, or an oval 40 x 30 came back as a circle of 30.
     const curvedArrow = shape.kind === "arrow" && shape.arrowStyle === "curved";
@@ -196,7 +196,7 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
     if (value === undefined || key in compact || sameValue(value, madeValue) || sameValue(madeValue, startValue)) return;
     missing[key] = value;
   };
-  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && shape.kind !== "panelScale" && !onPath) {
+  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && shape.kind !== "panelScale" && shape.kind !== "turningKnob" && !onPath) {
     keep("width", shapeWidth(shape), shapeWidth(made), shapeWidth(app));
     if (!skadisWithHolder) keep("depth", shapeDepth(shape), shapeDepth(made), shapeDepth(app));
   }

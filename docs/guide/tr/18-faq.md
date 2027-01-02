@@ -614,7 +614,7 @@ Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-hole
 
 ### Tüm şekillerin ve ayarlarının bir listesi var mı?
 
-Evet. [Şekil kataloğu (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+Evet. [Şekil kataloğu (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur. Bunun yanında [yazdırılabilir PDF'ler](https://layerling.com/pdfs.html?lang=tr) sayfası (altbilgide **PDFs** bağlantısı) 28 dilin tamamında altı PDF daha sunar: tüm araçlar, ayarlar ve kısayollar, iki sayfalık kısayol kartı, 3D baskı ve boşluklar, çizim modu, yeni başlayanlar ve okullar için hızlı başlangıç ve ölçüleriyle standart parçalar.
 
 Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
 

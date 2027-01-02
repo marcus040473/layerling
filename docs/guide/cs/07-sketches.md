@@ -225,6 +225,7 @@ Klikněte na čáru nebo bod.
 => Náčrt zobrazí délku čáry, nebo u bodu délky čar, které se v něm stýkají.
 {{ui:sketch.showMeasurements}} v liště pohledu vlevo tyto kóty skryje a znovu zobrazí, když překážejí, například při tvarování křivek. Když ukazatel spočívá na bodu, malý štítek vedle něj ukazuje X a Y bodu v jednotce pracovní plochy od počátku náčrtu a při tažení bodu ho sleduje; tlačítko skryje i tento štítek.
 Nástroj {{ui:camera.tapeTools}} v liště pohledu vlevo měří vzdálenost mezi dvěma body; funguje i při skrytých kótách.
+Přepínač **mm | in** vedle {{ui:inspector.snapGrid}} vpravo dole (a v nabídce prostředního kliknutí) přepíná jednotku návrhu přímo v náčrtu i ve 3D zobrazení.
 :::
 
 ![Obrys tvaru L. U vybraného levého horního rohu jsou délky obou úseček v mm a jejich úhel ve stupních.](shot:sketch-outline)

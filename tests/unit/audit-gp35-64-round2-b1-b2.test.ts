@@ -139,7 +139,7 @@ describe("audit gp35-64 round 2: B1 open sketch under 3D tab & B2 textured hollo
       "rehollowedShape", "surfaceTexturedAgain", "canonicalizeShape", "withInsertRemade", "editorClosedRef",
       "sketchActiveRef", "drawerRefusal", "settleRefusedDrawer", "drawerRebuildEditorRef", "replaceRebuiltShape",
       "setNotice", "partsRemadeNote", "changedMeanwhile", "workerStopped", "t", "localizedError", "leaveBody",
-      "setTextureRebuildRound", "shellRebuildRound", "textureRebuildRound",
+      "setTextureRebuildRound", "shellRebuildRound", "textureRebuildRound", "surfaceTextureAbortRef",
       code,
     )(
       { setTimeout: (fn: () => void) => { timers.push(fn); return timers.length; }, clearTimeout: () => undefined },
@@ -161,7 +161,7 @@ describe("audit gp35-64 round 2: B1 open sketch under 3D tab & B2 textured hollo
       },
       () => undefined, (s: string) => s, () => false, () => false, (k: string) => k, (m: string) => m, () => undefined,
       (updater: (r: number) => number) => { round = updater(round); },
-      0, round,
+      0, round, { current: null },
     ) as () => void;
 
     // Simulate up to 3 effect rounds (if B2 regresses, it keeps finding stale and rebuilding every round!).

@@ -1405,7 +1405,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     );
   }
   return (
-    <MovableToolPanel className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel" ariaLabel={t("toolInsert.title")}>
+    <MovableToolPanel className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel" ariaLabel={t("toolInsert.title")} focusOnOpen>
       {(handleProps) => (<>
       <header className="movable" title={t("panel.moveHint")} {...handleProps}>
         {heading}

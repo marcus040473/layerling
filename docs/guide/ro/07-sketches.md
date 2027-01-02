@@ -225,6 +225,7 @@ Fă clic pe o linie sau pe un punct.
 => Schița arată lungimea liniei sau, pentru un punct, lungimile liniilor care se întâlnesc acolo.
 {{ui:sketch.showMeasurements}} din bara de vizualizare din stânga ascunde și arată aceste cote când te încurcă, de exemplu în timp ce modelezi curbe. Cu cursorul oprit pe un punct, o mică etichetă de lângă el arată X și Y ale punctului, în unitatea spațiului de lucru, față de originea schiței, și îl urmează cât timp este tras; butonul ascunde și această etichetă.
 {{ui:camera.tapeTools}} din bara de vizualizare din stânga măsoară distanța dintre două puncte; funcționează în continuare cu cotele ascunse.
+Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} din dreapta jos (și din meniul clicului din mijloc) schimbă unitatea proiectului direct în schiță și în vizualizarea 3D.
 :::
 
 ![Un contur în formă de L. La punctul de colț selectat, sus în stânga, sunt afișate în milimetri lungimile celor două linii și, în grade, unghiul dintre ele.](shot:sketch-outline)

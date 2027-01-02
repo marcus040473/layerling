@@ -614,7 +614,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 有沒有列出所有形狀及其設定的清單？
 
-有。[形狀目錄（PDF）](https://layerling.com/downloads/layerling-shapes-zh-tw.pdf)列出形狀庫中的每個形狀及其全部設定：初始值、範圍與作用。每次發布時都會重新產生。
+有。[形狀目錄（PDF）](https://layerling.com/downloads/layerling-shapes-zh-tw.pdf)列出形狀庫中的每個形狀及其全部設定：初始值、範圍與作用。每次發布時都會重新產生。 此外，[可列印 PDF](https://layerling.com/pdfs.html?lang=zh-tw) 頁面（頁尾中的 **PDFs** 連結）還提供全部 28 種語言的另外六份 PDF：所有工具、設定與快速鍵、兩頁快速鍵卡片、3D 列印與間隙、草圖模式、初學者與學校快速入門，以及標準件與其尺寸。
 
 更多：[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance)
 

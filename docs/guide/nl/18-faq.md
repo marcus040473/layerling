@@ -614,7 +614,7 @@ Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-
 
 ### Is er een lijst van alle vormen en hun instellingen?
 
-Ja. De [vormencatalogus (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
+Ja. De [vormencatalogus (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt. Daarnaast bevat de pagina met [afdrukbare pdf's](https://layerling.com/pdfs.html?lang=nl) (via **PDFs** in de voettekst) nog zes pdf's in alle 28 talen: alle gereedschappen, instellingen en sneltoetsen, een sneltoetskaart van twee pagina's, 3D-printen en spelingen, de schetsmodus, een snelstart voor beginners en scholen en normdelen met hun maten.
 
 Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
 

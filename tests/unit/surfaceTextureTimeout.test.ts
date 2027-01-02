@@ -38,7 +38,7 @@ describe("a surface texture that takes too long", () => {
     vi.unstubAllGlobals();
   });
 
-  it("ends its worker, lets what waited behind it go, and the next texture runs on a new worker", async () => {
+  it("ends its worker, moves what waited behind it onto a new worker, and keeps later textures working", async () => {
     const { textureSurfaceOffThread } = await import("@/lib/surfaceTextureShape");
     const { normalizeSurfaceTexture } = await import("@/lib/surfaceTexture");
     const settings = normalizeSurfaceTexture({});
@@ -46,27 +46,33 @@ describe("a surface texture that takes too long", () => {
 
     const stuck = textureSurfaceOffThread(soup(), settings);
     const stuckFailed = expect(stuck).rejects.toThrow("The surface texture took too long");
-    // A second one a minute later: it waits behind the first on the same worker.
+    // A second one a minute later stays queued on the host until the first finishes or stops, so its buffer is not lost.
     await vi.advanceTimersByTimeAsync(60_000);
     const waiting = textureSurfaceOffThread(soup(), settings);
-    const waitingFailed = expect(waiting).rejects.toThrow("The surface texture worker stopped");
     expect(FakeWorker.made).toHaveLength(1);
-    expect(FakeWorker.made[0].posted).toHaveLength(2);
+    expect(FakeWorker.made[0].posted).toHaveLength(1);
 
     await vi.advanceTimersByTimeAsync(60_000);
     await stuckFailed;
-    await waitingFailed;
     expect(FakeWorker.made[0].terminated).toBe(true);
 
-    // The next texture starts a new worker and comes back.
-    const next = textureSurfaceOffThread(soup(), settings);
+    // The waiting texture moves immediately onto a fresh worker and resolves cleanly.
     expect(FakeWorker.made).toHaveLength(2);
     expect(FakeWorker.made[1].terminated).toBe(false);
-    const request = FakeWorker.made[1].posted[0];
+    expect(FakeWorker.made[1].posted).toHaveLength(1);
+    const waitingReq = FakeWorker.made[1].posted[0];
+    const waitingPos = new Float64Array(9);
+    FakeWorker.made[1].onmessage?.({ data: { requestId: waitingReq.requestId, positions: waitingPos, stats: { nothing: false } } });
+    await expect(waiting).resolves.toMatchObject({ positions: waitingPos });
+
+    // A later texture reuses the healthy new worker and comes back.
+    const next = textureSurfaceOffThread(soup(), settings);
+    expect(FakeWorker.made).toHaveLength(2);
+    const request = FakeWorker.made[1].posted[1];
     const positions = new Float64Array(9);
     FakeWorker.made[1].onmessage?.({ data: { requestId: request.requestId, positions, stats: { nothing: false } } });
     await expect(next).resolves.toMatchObject({ positions });
-    // The waiting one's own timer went with the worker: nothing fires later.
+    // No stale timer fires later on the healthy worker.
     await vi.advanceTimersByTimeAsync(200_000);
     expect(FakeWorker.made[1].terminated).toBe(false);
   });

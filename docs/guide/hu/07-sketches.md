@@ -225,6 +225,7 @@ Kattints egy vonalra vagy egy pontra.
 => A vázlat megmutatja a vonal hosszát, egy pontnál pedig az ott találkozó vonalak hosszát.
 A bal oldali nézetsávon lévő {{ui:sketch.showMeasurements}} gomb elrejti és megmutatja ezeket a méreteket, ha útban vannak, például görbék alakítása közben. Ha a mutató egy ponton áll, mellette egy kis címke mutatja a pont X és Y értékét, a munkaterület mértékegységében, a vázlat origójától, és húzás közben követi a pontot; a gomb ezt a címkét is elrejti.
 A bal oldali nézetsávon lévő {{ui:camera.tapeTools}} két pont közötti távolságot mér; elrejtett méreteknél is tovább működik.
+A jobb alsó sarokban, a {{ui:inspector.snapGrid}} mellett (és a középső kattintás menüjében) lévő **mm | in** kapcsoló közvetlenül a vázlatban és a 3D nézetben is átváltja a terv mértékegységét.
 :::
 
 ![Egy L alakú körvonal. A kijelölt sarokpontnál, bal felül, a két vonal hossza milliméterben, a köztük lévő szög pedig fokban látszik.](shot:sketch-outline)

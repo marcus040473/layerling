@@ -614,7 +614,7 @@ Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body
 
 ### Findes der en liste over alle former og deres indstillinger?
 
-Ja. [Formkataloget (PDF)](https://layerling.com/downloads/layerling-shapes-da.pdf) viser hver form i biblioteket med alle indstillinger: startværdi, hvor langt den rækker, og hvad den gør. Det laves på ny ved hver udgivelse.
+Ja. [Formkataloget (PDF)](https://layerling.com/downloads/layerling-shapes-da.pdf) viser hver form i biblioteket med alle indstillinger: startværdi, hvor langt den rækker, og hvad den gør. Det laves på ny ved hver udgivelse. Ved siden af samler siden [PDF'er til udskrift](https://layerling.com/pdfs.html?lang=da) (linket **PDFs** i sidefoden) seks andre PDF'er på alle 28 sprog: alle værktøjer, indstillinger og genveje, et tosiders genvejskort, 3D-print og spillerum, skitsetilstand, hurtigstart til begyndere og skoler samt normdele med mål.
 
 Mere: [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang)
 

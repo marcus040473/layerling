@@ -67,6 +67,8 @@ Můžete si ho také **provozovat sami**: nainstalujte ho jako aplikaci (pak se 
 
 **[Všechny tvary a jejich nastavení (PDF)](https://layerling.com/downloads/layerling-shapes-cs.pdf)** – každý tvar z knihovny se všemi nastaveními, jejich rozsahem a účinkem.
 
+**[Tisknutelné PDF příručky a taháky (28 jazyků)](https://layerling.com/pdfs.html?lang=cs)** – Nástroje, nastavení a zkratky, Katalog tvarů, Tahák zkratek a myši, Průvodce 3D tiskem a vůlemi, Rychlý průvodce režimem náčrtu, Rychlý start a školní průvodce, Přehled spojovacího materiálu a norem.
+
 > **AI může stavět společně s vámi.** layerling obsahuje MCP server: Claude, Codex, Antigravity a další AI klienti vidí váš otevřený
 > editor a staví v něm, zatímco se díváte – přidávají tvary, mění rozměry, zaoblují hrany a čtou scénu zpět. Funguje to v kopii,
 > kterou provozujete sami; na layerling.com je připojení AI vypnuté. Nastavení: [layerling MCP Skill](#layerling-mcp-skill). Nejjednodušší

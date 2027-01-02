@@ -172,7 +172,7 @@ import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REA
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { isPdfFile } from "@/lib/pdfPicture";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, madeWhole, manifoldFaults, manifoldRevision, measuredForView, onManifoldReady } from "@/lib/manifoldHandle";
+import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, madeWhole, manifoldFaults, manifoldRevision, measuredForView, noteManifoldFault, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -370,7 +370,7 @@ import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelat
 import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
 import { repeatSketchDuplicate, sketchDuplicateChainSelected, startSketchDuplicateChain, type SketchDuplicateChain } from "@/lib/sketchDuplicateRepeat";
 import { sketchFarthestReach } from "@/lib/sketchBoard";
-import { sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection, withMovedSketchParts, type SketchImagePlace } from "@/lib/sketchSelection";
+import { remapSketchSelection, sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection, withMovedSketchPartsAndJoinedOpenEnds, type SketchImagePlace } from "@/lib/sketchSelection";
 import { applySketchCorners } from "@/lib/sketchFilletChamfer";
 import { rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { revolveAxisShift, revolveAxisWorld } from "@/lib/revolveAxis";
@@ -4746,6 +4746,21 @@ export function LayerlingEditor({
   // Cuts and splits run in a worker (lib/geometryWorker.ts): one that takes a moment says so, and
   // the editor stays usable meanwhile. Leaving the editor calls off what it still had running.
   const geometryAbortRef = useRef<AbortController | null>(null);
+  // Aborted whenever the user switches designs, leaves the editor, or unmounts: stops unneeded surface worker jobs at once.
+  const surfaceTextureAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (!editorOpen) {
+      surfaceTextureAbortRef.current?.abort();
+      surfaceTextureAbortRef.current = null;
+      return;
+    }
+    const controller = new AbortController();
+    surfaceTextureAbortRef.current = controller;
+    return () => {
+      controller.abort();
+      if (surfaceTextureAbortRef.current === controller) surfaceTextureAbortRef.current = null;
+    };
+  }, [projectId, editorOpen]);
   const geometryBusyRef = useRef(false);
   const splitAbortRef = useRef<AbortController | null>(null);
   const matchThreadsAbortRef = useRef<AbortController | null>(null);
@@ -5868,7 +5883,8 @@ export function LayerlingEditor({
         .then((mesh) => {
           if (sketchRevolvePreviewRequestRef.current === requestId) setSketchRevolvePreview(mesh);
         })
-        .catch(() => {
+        .catch((error) => {
+          noteManifoldFault(error);
           if (sketchRevolvePreviewRequestRef.current === requestId) setSketchRevolvePreview(null);
         });
     }, 90);
@@ -8685,7 +8701,8 @@ export function LayerlingEditor({
       let built = currentTarget.sketchProfile;
       try {
         if (runtime) built = revolveBuildProfile(runtime, currentTarget.sketchProfile);
-      } catch {
+      } catch (error) {
+        noteManifoldFault(error);
         built = currentTarget.sketchProfile;
       }
       const bounds = sketchOutlineBounds(built);
@@ -9636,7 +9653,12 @@ export function LayerlingEditor({
 
   const transformSketchPoints = useCallback((points: SketchPoint[], message = "Sketch geometry transformed", keyRunKey?: string, images?: SketchImagePlace[]) => {
     if (!points.length && !images?.length) return;
-    commitSketchProfile(withMovedSketchParts(sketchProfile, points, images), message, keyRunKey);
+    const { profile: next, merged } = withMovedSketchPartsAndJoinedOpenEnds(sketchProfile, points, images);
+    if (!commitSketchProfile(next, message, merged.size ? undefined : keyRunKey)) return;
+    if (merged.size > 0) {
+      setSketchSelection((current) => remapSketchSelection(current, merged, next));
+      setSketchActivePointId((current) => (current && merged.has(current) ? merged.get(current)! : current));
+    }
   }, [commitSketchProfile, sketchProfile]);
 
   const rotateSelectedClosedSketch45 = useCallback(() => {
@@ -9857,7 +9879,10 @@ export function LayerlingEditor({
           if (point) loops.set(loop, [...(loops.get(loop) ?? []), `${point.x} ${point.z}`]);
         });
         setSketchStrokePreview([...loops.values()].map((loop) => `M ${loop.join(" L ")} Z`).join(" "));
-      }).catch(() => setSketchStrokePreview(null));
+      }).catch((error) => {
+        noteManifoldFault(error);
+        setSketchStrokePreview(null);
+      });
     }, 120);
     return () => {
       cancelled = true;
@@ -10387,6 +10412,7 @@ export function LayerlingEditor({
       openGroupHistoryRef.current.clear();
       sketchRebuildFailedRef.current.clear();
       honeycombConvertedRef.current.clear();
+      surfaceTextureRunsRef.current.forEach((entry) => entry.abort.abort());
       surfaceTextureRunsRef.current.clear();
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
@@ -16400,7 +16426,16 @@ export function LayerlingEditor({
     let shapes = next.shapes;
     if (plain !== body) {
       const remade = shapes.find((shape) => shape.id === body.id);
-      const textured = remade ? await surfaceTexturedAgain(remade, body, shapes) : null;
+      const combined = combineAbortSignals(surfaceTextureAbortRef.current?.signal, signal);
+      let textured: WorkplaneShape | null;
+      try {
+        textured = remade ? await surfaceTexturedAgain(remade, body, shapes, combined.signal) : null;
+      } catch (error) {
+        if (combined.signal?.aborted || geometryAbortRef.current?.signal.aborted || !stillWanted()) return { ok: false as const, message: "" };
+        throw error;
+      } finally {
+        combined.dispose();
+      }
       if (geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
       if (!textured) {
         if (stillWanted() && projectInfoRef.current.projectId === sourceProjectId) setNotice(t("lid.error.textureAgain"));
@@ -17907,7 +17942,7 @@ export function LayerlingEditor({
       void (async () => {
         const rebuilt = await rehollowedShape(under, stale);
         if (!rebuilt) throw new Error("not rebuilt");
-        const textured = await surfaceTexturedAgain(rebuilt, stale, shapesRef.current);
+        const textured = await surfaceTexturedAgain(rebuilt, stale, shapesRef.current, surfaceTextureAbortRef.current?.signal);
         if (!textured) throw new Error("no texture");
         // Its drawer goes by the box under the texture, and by the same rule as an untextured one's.
         const box = canonicalizeShape(rebuilt);
@@ -18132,7 +18167,8 @@ export function LayerlingEditor({
           let anchorZ: number | undefined;
           try {
             anchorZ = sketchOutlineBounds(revolveBuildProfile(runtime, sourceProfile))?.maxZ;
-          } catch {
+          } catch (error) {
+            if (noteManifoldFault(error)) throw error;
             anchorZ = undefined;
           }
           const nextProfile = scaledRevolveSketchProfile(sourceProfile, revolveStretch.radiusScale, revolveStretch.heightScale, anchorZ);
@@ -21012,7 +21048,8 @@ export function LayerlingEditor({
           }
           setSupportRibPreview({ shape: supportRibShape("support-rib-preview", t("supportRib.name"), source.color, built.positions), plan: built.plan, problem: null });
         })
-        .catch(() => {
+        .catch((error) => {
+          noteManifoldFault(error);
           if (supportRibPreviewRunRef.current === run) setSupportRibPreview({ shape: null, plan: null, problem: "supportRib.reason.failed" });
         });
     }, 120);
@@ -24714,7 +24751,7 @@ export function LayerlingEditor({
    * is computed on its worker; when the body changed meanwhile, the result is for something else and is dropped. So is
    * the one asked for before on the same body: only what was asked for last counts.
    */
-  const surfaceTextureRunsRef = useRef(new Map<string, symbol>());
+  const surfaceTextureRunsRef = useRef(new Map<string, { run: symbol; abort: AbortController }>());
   const makeSurfaceTexture = useCallback(async (current: WorkplaneShape, settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []): Promise<SurfaceTextureMade | string | null> => {
     // A texture makes the body again: not one that is locked or keeps its shape, nor a group holding such a part.
     if (bodyLocked(current)) return bodyLockRefusalMessage([current]);
@@ -24731,12 +24768,14 @@ export function LayerlingEditor({
     const working = t("status.surfaceTexturing");
     setNotice(working, "working");
     const run = Symbol(current.id);
-    surfaceTextureRunsRef.current.set(current.id, run);
+    const runAbort = new AbortController();
+    surfaceTextureRunsRef.current.get(current.id)?.abort.abort();
+    surfaceTextureRunsRef.current.set(current.id, { run, abort: runAbort });
     const finish = <T,>(result: T): T => {
-      if (surfaceTextureRunsRef.current.get(current.id) === run) surfaceTextureRunsRef.current.delete(current.id);
+      if (surfaceTextureRunsRef.current.get(current.id)?.run === run) surfaceTextureRunsRef.current.delete(current.id);
       return result;
     };
-    const overtaken = () => surfaceTextureRunsRef.current.get(current.id) !== run;
+    const overtaken = () => surfaceTextureRunsRef.current.get(current.id)?.run !== run;
     const gone = () => overtaken() || Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump;
     // For another design nobody asked for it any more: its message goes, a newer one stays - also the same one of the
     // texture that overtook it.
@@ -24799,12 +24838,17 @@ export function LayerlingEditor({
       usedLayers = more as SurfaceTextureSettings[];
       // Several layers are made one after the other on the same body, each on the faces it takes (see surfaceTextureLayersToMake).
       let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source));
-      for (const layer of surfaceTextureLayersToMake(used, usedLayers)) {
-        if (gone()) return dropped();
-        // The architectural parts glued onto the body keep the pattern away from under them (archPartWall.ts).
-        const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, current, shapesRef.current, positions));
-        outcomes.push(made);
-        positions = made.positions;
+      const combined = combineAbortSignals(surfaceTextureAbortRef.current?.signal, runAbort.signal);
+      try {
+        for (const layer of surfaceTextureLayersToMake(used, usedLayers)) {
+          if (gone()) return dropped();
+          // The architectural parts glued onto the body keep the pattern away from under them (archPartWall.ts).
+          const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, current, shapesRef.current, positions), undefined, combined.signal);
+          outcomes.push(made);
+          positions = made.positions;
+        }
+      } finally {
+        combined.dispose();
       }
       outcome = mergedSurfaceTextureOutcome(outcomes);
     } catch (error) {
@@ -32461,7 +32505,7 @@ export function LayerlingEditor({
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
         let layerPositions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source));
         for (const layer of surfaceTextureLayersToMake(settings, layerSettings)) {
-          const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions));
+          const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions), undefined, surfaceTextureAbortRef.current?.signal);
           outcomes.push(made);
           layerPositions = made.positions;
         }
@@ -41156,7 +41200,7 @@ export function LayerlingEditor({
  * `rebuilt` with the texture `stale` carries laid on it again, the same settings and layers; null where none comes out.
  * The building parts among `shapes` keep the texture away from where they sit, as when it was first laid.
  */
-async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneShape, shapes: readonly WorkplaneShape[]): Promise<WorkplaneShape | null> {
+async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneShape, shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<WorkplaneShape | null> {
   if (!stale.surfaceTexture) return rebuilt;
   const settings = surfaceTextureAsMade(stale.surfaceTexture);
   const layers = (stale.surfaceTextureLayers ?? []).map(surfaceTextureAsMade);
@@ -41166,7 +41210,7 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
   let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(rebuilt));
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {
-    const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapes, positions));
+    const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapes, positions), undefined, signal);
     outcomes.push(made);
     positions = made.positions;
   }

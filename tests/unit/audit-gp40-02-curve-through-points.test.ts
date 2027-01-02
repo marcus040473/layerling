@@ -68,7 +68,7 @@ describe("Audit gp40-02: curveThroughPoints preserves open-path direction, locke
     expect(result!.profile.segments.find((s) => s.id === "sb1")!.kind).toBe("bezier");
   });
 
-  it("does not overwrite outer curves' handles when both ends conflict or a T-junction occupies both slots", () => {
+  it("reverses an unlocked outer curve without clobbering it, and refuses when both are locked or a T-junction occupies both slots", () => {
     const profile: SketchProfile = {
       points: [
         { id: "a", x: -10, z: 10, handleIn: { x: -8, z: 5 } },
@@ -84,9 +84,31 @@ describe("Audit gp40-02: curveThroughPoints preserves open-path direction, locke
         { id: "outer2", startId: "p2", endId: "b", kind: "bezier" },
       ],
     };
+    // Since #3360, an unlocked outer curve chain can be reversed cleanly to free the slot while keeping its handles intact.
     const result = curveThroughPoints(profile, ["p0", "p1", "p2"]);
-    // Neither forward nor backward can avoid clobbering an outer curve's handle -> must not corrupt either.
-    expect(result).toBeNull();
+    expect(result).not.toBeNull();
+    const checkCurve = (segId: string, expectedP0: string, expectedP3: string, h1: { x: number; z: number }, h2: { x: number; z: number }) => {
+      const seg = result!.profile.segments.find((s) => s.id === segId)!;
+      const start = result!.profile.points.find((p) => p.id === seg.startId)!;
+      const end = result!.profile.points.find((p) => p.id === seg.endId)!;
+      if (seg.startId === expectedP0 && seg.endId === expectedP3) {
+        expect(start.handleOut).toEqual(h1);
+        expect(end.handleIn).toEqual(h2);
+      } else {
+        expect([seg.startId, seg.endId]).toEqual([expectedP3, expectedP0]);
+        expect(start.handleOut).toEqual(h2);
+        expect(end.handleIn).toEqual(h1);
+      }
+    };
+    checkCurve("outer1", "p0", "a", { x: -3, z: 8 }, { x: -8, z: 5 });
+    checkCurve("outer2", "p2", "b", { x: 23, z: 8 }, { x: 28, z: 5 });
+
+    // When both outer curve chains touch locked points, neither can reverse -> must stay null.
+    const lockedOuter: SketchProfile = {
+      ...profile,
+      points: profile.points.map((p) => (p.id === "a" || p.id === "b" ? { ...p, locked: true } : p)),
+    };
+    expect(curveThroughPoints(lockedOuter, ["p0", "p1", "p2"])).toBeNull();
 
     // T-junction at p0 where two outer curves occupy BOTH handleIn and handleOut of p0:
     const tProfile: SketchProfile = {
