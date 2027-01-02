@@ -142,8 +142,8 @@ describe("Audit gp58-18: SurfaceTextureCard syncs crackGold on hasSurfaceFill ch
     document.body.appendChild(container);
     root = createRoot(container);
 
-    // Seed memory with an earlier completed texture ("waves"), then open a body with "bricks" whose apply aborts.
-    rememberSurfaceTexture(normalizeSurfaceTexture({ ...DEFAULT_SURFACE_TEXTURE, pattern: "waves" }));
+    // Seed memory with an earlier completed texture ("honeycomb"), then open a body with "bricks" whose apply aborts.
+    rememberSurfaceTexture(normalizeSurfaceTexture({ ...DEFAULT_SURFACE_TEXTURE, pattern: "honeycomb" }));
     const brickBody = makeBox("brick-1", {
       surfaceTexture: normalizeSurfaceTexture({ ...DEFAULT_SURFACE_TEXTURE, pattern: "bricks" }),
       edgeTreatmentHistory: [{ id: "st-1", createdAt: 1, feature: { kind: "surfaceTexture" as const, amount: 0 }, before: makeBox("brick-1") }],
@@ -165,7 +165,7 @@ describe("Audit gp58-18: SurfaceTextureCard syncs crackGold on hasSurfaceFill ch
     await clickApply();
 
     expect(abortedApply).toHaveBeenCalledTimes(1);
-    expect(surfaceTextureStart().pattern).toBe("waves");
+    expect(surfaceTextureStart().pattern).toBe("honeycomb");
 
     // Verify LayerlingEditor.textureSelectedSurface returns false when aborted/refused and true on commit.
     const editor = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
