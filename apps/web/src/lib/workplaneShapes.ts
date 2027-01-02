@@ -1113,6 +1113,11 @@ export function staysRoundWhenSized(shape: WorkplaneShape): boolean {
   return circle && ((!shape.importedMesh && !shape.cadBrep) || !isOvalFootprint(shape));
 }
 
+/** A cone that is round, and so stays round on every handle and mark. One already oval takes each direction on its own. */
+export function isRoundCone(shape: WorkplaneShape) {
+  return shape.kind === "cone" && !isOvalFootprint(shape);
+}
+
 /** Whether a body's width and depth differ, though it may be of a kind that is round. */
 export function isOvalFootprint(shape: Pick<WorkplaneShape, "width" | "depth" | "size">) {
   return Math.abs((shape.width ?? shape.size) - (shape.depth ?? shape.size)) > 1e-6;

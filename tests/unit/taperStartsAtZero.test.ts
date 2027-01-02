@@ -4,10 +4,12 @@ import { createRoot, type Root } from "react-dom/client";
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
-import { resizeAnchorPointForFrame, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
+import { cornerKeepsBothSides, resizeAnchorPointForFrame, resizeShapeAlongFrameNormal, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
+import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { mcpConeRoundPatch, mcpFootprintSizePatch } from "@/lib/mcpShapeSettings";
+import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
 import { footprintFollowerPatch } from "@/lib/scaleByPercent";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import {
@@ -90,13 +92,14 @@ describe("a size change keeps the taper", () => {
 });
 
 describe("a round cone stays round", () => {
+  const plate = horizontalPlacementWorkplane();
   function pull(shape: WorkplaneShape, handleKey: string, by: THREE.Vector3) {
-    const frame = selectionFrameForShapes([shape], [shape.id])!;
+    const frame = selectionFrameForShapes([shape], [shape.id], plate)!;
     const signs = resizeSignsForHandle(handleKey);
     const start = frame.center.clone().add(new THREE.Vector3((signs.x * frame.width) / 2, 0, (signs.z * frame.depth) / 2));
     const transform = {
       startShape: shape,
-      items: [{ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: new THREE.Quaternion() }],
+      items: [{ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(shape.rotationX ?? 0), 0, 0)) }],
       selectionFrame: frame,
       scaleStartPoint: start,
       scaleSigns: signs,
@@ -165,6 +168,27 @@ describe("a round cone stays round", () => {
         expect(canonicalizeShape({ ...cone, ...patch } as WorkplaneShape)).toMatchObject(expected);
       }
     }
+  });
+
+  it("keeps a lying cone round and on the plate, at a side handle and at the height handle", () => {
+    const lying = shapeOf("cone", { width: 20, depth: 20, size: 20, height: 30, baseRadius: 10, topRadius: 4, rotationX: 90 });
+    const onPlate = { ...lying, elevation: -worldBoxOfShapes([lying]).min.y };
+    expect(worldBoxOfShapes([onPlate]).min.y).toBeCloseTo(0, 5);
+    const expected = { width: 30, depth: 30, baseRadius: 15, topRadius: 6 };
+
+    const side = pull(onPlate, "right", new THREE.Vector3(10, 0, 0));
+    expect(side).toMatchObject(expected);
+    expect(worldBoxOfShapes([side]).min.y).toBeCloseTo(0, 5);
+
+    const frame = selectionFrameForShapes([onPlate], [onPlate.id], plate)!;
+    const higher = changed(onPlate, resizeShapeAlongFrameNormal(onPlate, frame, frame.height + 10, false));
+    expect(higher).toMatchObject(expected);
+    expect(worldBoxOfShapes([higher]).min.y).toBeCloseTo(0, 5);
+  });
+
+  it("offers no separate snap for width and depth at the corner of a round cone, only of an oval one", () => {
+    expect(cornerKeepsBothSides(shapeOf("cone"))).toBe(false);
+    expect(cornerKeepsBothSides(shapeOf("cone", { depth: 50 }))).toBe(true);
   });
 
   it("leaves an oval cone from an older design to each direction, also when dragged", () => {

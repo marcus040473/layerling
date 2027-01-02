@@ -149,7 +149,7 @@ import { brickFitChanges, brickFitMessage, saveBrickFitForNewDesigns, withBrickF
 import { brickResizesFreely } from "@/lib/brickResize";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
-import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, isOvalFootprint, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource, staysRoundWhenSized } from "@/lib/workplaneShapes";
+import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, isOvalFootprint, isRoundCone, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import type { LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { ownHeightSidePressed, ownSideForMark } from "@/lib/dimensionSides";
 import { SelectionCounter } from "@/components/workplane/SelectionCounter";
@@ -5218,6 +5218,8 @@ export function WorkplaneViewport({
   xrayViewRef.current = xrayView;
   useEffect(() => {
     setXrayView(threeRef.current, xrayView);
+    // Alt+Z in the middle of a drag: what is dragged stays under the pointer.
+    refreshDragPreviewObjects(threeRef.current, dragRef.current);
   }, [xrayView]);
 
   useEffect(() => {
@@ -8981,7 +8983,7 @@ export function WorkplaneViewport({
     const customLimit = workspaceRef.current.shapeCustomizations[shape.kind]?.maxDimension;
     const nextValue = Math.min(customLimit ?? Number.POSITIVE_INFINITY, Math.max(MIN_SHAPE_SIZE, value));
     // One diameter: width and depth both take the value. An oval one keeps its proportions where those are asked for.
-    const round = (staysRoundWhenSized(shape) && !(keepProportions && isOvalFootprint(shape))) || (shape.kind === "cone" && !isOvalFootprint(shape));
+    const round = (staysRoundWhenSized(shape) && !(keepProportions && isOvalFootprint(shape))) || isRoundCone(shape);
     const rememberedAnchor = isCornerRulerMidpoint ? null : lastResizeAnchorRef.current;
     // The held edge was pressed in the workplane's frame; the patch below reads it in the shape's own.
     const convertedAnchor = rememberedAnchor && ownSide && rememberedAnchor.shapeId === shape.id
@@ -9306,7 +9308,7 @@ export function WorkplaneViewport({
     edit.entries.forEach((entry) => {
       if (!editedAxes.has(entry.axis)) return;
       // Both typed on an oval screw hole, sector or curved arrow standing up: it has one diameter from now on, and the width gives it.
-      if (merged.width !== undefined && merged.depth !== undefined && staysRoundWhenSized(shape) && ownAxisForMark(shape, "width") !== "height" && ownAxisForMark(shape, "depth") !== "height") return;
+      if (merged.width !== undefined && merged.depth !== undefined && (isRoundCone(shape) || staysRoundWhenSized(shape)) && ownAxisForMark(shape, "width") !== "height" && ownAxisForMark(shape, "depth") !== "height") return;
       const patch = dimensionPatchFor(working, entry.axis, entry.value);
       if (!patch) return;
       working = { ...working, ...patch };

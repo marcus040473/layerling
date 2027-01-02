@@ -27,7 +27,7 @@ import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
 import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisDepthForHolder, skadisEdgeJoinerDepth, skadisHasSnapLock, skadisHolderDepth, skadisHookDepth, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { keepsProportionsOnAxis } from "@/lib/keepProportions";
-import { canonicalizeShape, cleanNearZero, hasFixedSize, isOvalFootprint, keepsRoundFootprint, staysRoundWhenSized, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, hasFixedSize, isOvalFootprint, isRoundCone, keepsRoundFootprint, staysRoundWhenSized, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
@@ -998,7 +998,7 @@ function resizeShapeFromFrameHandleBox(
   const unmoved = Math.abs(nextWidth - width) < 1e-9 && Math.abs(nextDepth - depth) < 1e-9;
   const ovalStays = isOvalFootprint(shape) && (unmoved || (signs.x && signs.z ? shiftKey : keepOnSides));
   // A round cone stays round on every side or corner handle; an already-oval cone keeps pulling each direction on its own.
-  const roundCone = shape.kind === "cone" && !isOvalFootprint(shape);
+  const roundCone = isRoundCone(shape);
   if (!lying && (keepsRoundFootprint(shape) || roundCone || (staysRoundWhenSized(shape) && !ovalStays)) && (signs.x || signs.z)) {
     const diameter = signs.x && signs.z ? (nextWidth + nextDepth) / 2 : signs.x ? nextWidth : nextDepth;
     nextWidth = diameter;
@@ -1639,7 +1639,7 @@ function resizeShapeFromFrameHandleBox(
       // Rounded, for the frame is measured from the turned body and 38 came out as 37.99999999999999.
       (size) => Math.round(clamp(size, MIN_SHAPE_SIZE, maxSize) * 1e6) / 1e6,
       sideKeepsProportions && !keepsProportionsOnAxis(shape, "height"),
-      staysRoundWhenSized(shape),
+      roundCone || staysRoundWhenSized(shape),
       uniformScale !== 1,
       altKey,
       preScaledTurningKnob,
@@ -2365,7 +2365,7 @@ function resizeShapeAlongFrameNormalBox(
   // keeps its diameter round, and a cone, a star or a tapered body the settings that follow its width and length.
   // Not only alone: in a selection with others the frame is not the lying body's own, but its axis is still sideways.
   if (dimensionAxis.axis !== "height") {
-    const round = keepsRoundFootprint(shape) || (alone && staysRoundWhenSized(shape)) || isParametricThread(shape);
+    const round = keepsRoundFootprint(shape) || isRoundCone(shape) || (alone && staysRoundWhenSized(shape)) || isParametricThread(shape);
     let scaleX = dimensionAxis.axis === "width" || round ? Math.abs(scale) : 1;
     let scaleZ = dimensionAxis.axis === "depth" || round ? Math.abs(scale) : 1;
     // One stored as an oval becomes round at the measure that is pulled (threads keep their own aspect ratio).
@@ -2379,6 +2379,8 @@ function resizeShapeAlongFrameNormalBox(
       ...(typeof sized.width === "number" ? { width: tidy(sized.width) } : {}),
       ...(typeof sized.depth === "number" ? { depth: tidy(sized.depth) } : {}),
       ...(typeof sized.size === "number" ? { size: tidy(sized.size) } : {}),
+      ...(shape.kind === "cone" && sized.baseRadius !== undefined ? { baseRadius: tidy(sized.baseRadius) } : {}),
+      ...(shape.kind === "cone" && sized.topRadius !== undefined ? { topRadius: tidy(sized.topRadius) } : {}),
       elevation: cleanNearZero(tidy(nextCenter.y - shape.height / 2), 0.0005),
     };
   }
@@ -2704,7 +2706,7 @@ export function scaleSelectionItems(
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
   // A pipe clamp keeps its width and depth (Discussion #2523), and a building brick snaps to whole studs.
-  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || isParametricLatch(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape) || ((shape.kind === "shelfConnector" || shape.kind === "pipeFitting") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length)) return false;
+  if (isRoundCone(shape) || staysRoundWhenSized(shape) || isParametricEgg(shape) || isParametricLatch(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape) || ((shape.kind === "shelfConnector" || shape.kind === "pipeFitting") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));
