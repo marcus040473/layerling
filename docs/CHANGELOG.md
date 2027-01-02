@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Flexi joints: links that bend in all directions (Discussion #3358, idea by Romeo26222):** Under **Links move** there is a third choice, **In all directions**. One link ends in a ball with a bar inside, and a ring on the next link runs round that bar, so the links bend sideways, up and down and hold together. The angle can be set from 10° to 35° (25° by default), the ball's size follows the body or is set by hand. The body should be about 6 mm high and 7.5 mm wide where a joint goes. MCP: `bend: "any"` in `layerling_flexi_joints`.
+
 - **Flexi joints: place every joint yourself, with a preview on the body (Discussion #3358, idea by Romeo26222):** While the window is open, translucent planes with numbered marks show where each joint will sit. Drag a mark along the body to move its joint, with the snap grid, or choose **One by one** and type the distances; joints can be added, removed and spread evenly again. A joint that does not fit is shown in red. MCP: `positions` in `layerling_flexi_joints`.
 - **Joining sketched domes, and STEP files with many equal parts, faster again:** Uniting two domes or vases turned from a sketch takes about half as long. A STEP file with many equal plates, such as 25 Gridfinity baseplates, is checked once per kind of plate instead of once per plate.
 - **Undo while something is open or being built:** Undo with the Hollow window open closes it; it used to hollow the body after all and throw the redo steps away. A library part, QR code or picture still being built when you undo is no longer added at the cost of your redo steps, and says so. Names of build plates and added plates survive reloading and undoing.
